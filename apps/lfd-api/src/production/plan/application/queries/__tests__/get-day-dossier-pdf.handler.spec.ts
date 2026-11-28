@@ -26,7 +26,11 @@ import {
 } from "../../../../channels/commerce/__tests__/order-print-colors-doubles.js";
 import { FixedTrancheReading } from "../../__tests__/tranche-reading-doubles.js";
 import { FixedPaperLogo } from "../../../../shared/print/application/__tests__/paper-logo-doubles.js";
-import { FixedPlannedDeliveryNotes } from "../../../../channels/commerce/__tests__/planned-delivery-notes-doubles.js";
+import {
+  FixedDeliveryNotesBorn,
+  FixedPlannedDeliveryNotes,
+} from "../../../../channels/commerce/__tests__/planned-delivery-notes-doubles.js";
+import { DossierDeliveryNotesPendingError } from "../../../domain/errors/dossier-delivery-notes-errors.js";
 import { InMemoryProductionStore } from "../../../../shared/print/application/__tests__/production-store-doubles.js";
 import { OrderSheetPaper, ProductionPaperArchive } from "../../../../shared/print/index.js";
 import { ProductionPaperRenderer } from "../../services/production-paper.service.js";
@@ -103,6 +107,7 @@ function setup(
   colors = new FixedOrderPrintColors(),
   deliveryNotes = FixedPlannedDeliveryNotes.forEveryOrder(),
   tranches = new FixedTrancheReading(),
+  born = new FixedDeliveryNotesBorn(),
 ): {
   handler: GetDayDossierPdfHandler;
   store: InMemoryProductionStore;
@@ -125,6 +130,7 @@ function setup(
       new Days(day),
       renderer,
       new ProductionPaperArchive(store),
+      born,
     ),
     store,
     shelves,
@@ -236,6 +242,74 @@ describe("GetDayDossierPdfHandler", () => {
     const paper = await handler.execute(new GetDayDossierPdfQuery(DAY));
     expect(pdfPages(paper.bytes).join("")).not.toContain("BON DE LIVRAISON");
     expect(store.objects.size).toBe(0);
+  });
+
+  // Régression : un dossier tiré dans les minutes entre l'arrêt et la
+  // naissance des BL sortait sans BL, sans rien dire (2026-11-28).
+  it("refuse le dossier entier tant qu'un BL n'est pas né, puis le tire et le range", async () => {
+    const born = new FixedDeliveryNotesBorn(["ord_1"]);
+    const { handler, store } = setup(
+      closedDay(),
+      new FixedOrderPrintColors(),
+      FixedPlannedDeliveryNotes.forEveryOrder(),
+      new FixedTrancheReading(),
+      born,
+    );
+
+    await expect(handler.execute(new GetDayDossierPdfQuery(DAY))).rejects.toBeInstanceOf(
+      DossierDeliveryNotesPendingError,
+    );
+    expect(store.objects.size).toBe(0);
+
+    born.bear();
+    const paper = await handler.execute(new GetDayDossierPdfQuery(DAY));
+    expect(pdfPages(paper.bytes).join("")).toContain("BON DE LIVRAISON");
+    expect(store.objects.size).toBe(1);
+  });
+
+  it("refuse un extrait qui demande les BL tant qu'ils ne sont pas nés, pas un extrait sans BL", async () => {
+    const born = new FixedDeliveryNotesBorn(["ord_1"]);
+    const { handler } = setup(
+      closedDay(),
+      new FixedOrderPrintColors(),
+      FixedPlannedDeliveryNotes.forEveryOrder(),
+      new FixedTrancheReading(),
+      born,
+    );
+
+    await expect(
+      handler.execute(
+        new GetDayDossierPdfQuery(DAY, {
+          ...WHOLE_DOSSIER,
+          parts: new Set(["orders", "deliveryNotes"]),
+        }),
+      ),
+    ).rejects.toBeInstanceOf(DossierDeliveryNotesPendingError);
+    const extract = await handler.execute(
+      new GetDayDossierPdfQuery(DAY, { ...WHOLE_DOSSIER, parts: new Set(["orders"]) }),
+    );
+    expect(extract.fileName).toBe(`dossier-du-jour-${DAY}-extrait.pdf`);
+  });
+
+  it("ne relit pas les BL pour un dossier déjà rangé", async () => {
+    const born = new FixedDeliveryNotesBorn();
+    const { handler } = setup(
+      closedDay(),
+      new FixedOrderPrintColors(),
+      FixedPlannedDeliveryNotes.forEveryOrder(),
+      new FixedTrancheReading(),
+      born,
+    );
+    await handler.execute(new GetDayDossierPdfQuery(DAY));
+    let asked = 0;
+    const read = born.withoutNote.bind(born);
+    born.withoutNote = (orderIds) => {
+      asked += 1;
+      return read(orderIds);
+    };
+
+    await handler.execute(new GetDayDossierPdfQuery(DAY));
+    expect(asked).toBe(0);
   });
 
   it("tire une sélection du dossier figé sans la ranger, et sans relire l'archive", async () => {

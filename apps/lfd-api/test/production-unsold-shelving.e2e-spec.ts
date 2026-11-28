@@ -106,7 +106,9 @@ async function worksheet(day: string): Promise<ProductionWorksheetView> {
 
 async function dossierText(day: string): Promise<string> {
   const response = await admin(ctx)
-    .get(`/admin/production/batch/${day}/dossier.pdf`)
+    // Sans BL : la journée est fermée à la main, sur des commandes que le
+    // commerce ne connaît pas, et le sujet est le rangement par rayon.
+    .get(`/admin/production/batch/${day}/dossier.pdf?parts=cover,recap,calendar,orders`)
     .buffer()
     .parse((res, callback) => {
       const chunks: Buffer[] = [];

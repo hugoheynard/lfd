@@ -37,7 +37,7 @@ import { DueThresholdsSection } from '../due-thresholds-section/due-thresholds-s
 import { PdfPrinter } from '../../../shared/print-pdf/pdf-printer';
 import { BonReassort } from './bon-reassort/bon-reassort';
 import { DossierWhole } from './dossier-whole';
-import { serverMessageOf } from '../../server-message';
+import { blobRefusalMessage } from '../../../shared/download/blob-refusal';
 import {
   DossierPrintDialog,
   type DossierPrintDialogData,
@@ -301,7 +301,8 @@ export class DossierDuJour {
     try {
       deliver(await this.whole.pdf(this.date()));
     } catch (caught) {
-      this.drawError.set(serverMessageOf(caught));
+      // Le PDF est demandé en `Blob` : un refus aussi, son message s'y lit.
+      this.drawError.set(await blobRefusalMessage(caught));
     } finally {
       this.drawing.set(false);
     }

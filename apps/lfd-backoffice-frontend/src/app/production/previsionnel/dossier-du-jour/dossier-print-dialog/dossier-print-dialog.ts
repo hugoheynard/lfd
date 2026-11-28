@@ -35,6 +35,7 @@ import {
 
 import { DossierPrintService, type FrozenDossierSelection } from '../../../dossier-print.service';
 import { serverMessageOf } from '../../../server-message';
+import { blobRefusalMessage } from '../../../../shared/download/blob-refusal';
 import { GestureIntents } from '../../../../shared/gesture-intents';
 
 /**
@@ -310,8 +311,9 @@ export class DossierPrintDialog implements FoldPanelContent<DossierPrintDialogDa
   private async printFrozen(): Promise<void> {
     try {
       this.present(await this.api.frozenPdf(this.data().date, this.frozenSelection()));
-    } catch {
-      this.error.set('Le dossier n’a pas pu être téléchargé. Vérifiez la connexion et réessayez.');
+    } catch (caught) {
+      // Un refus (BL encore en création) arrive en `Blob` : son message s'y lit.
+      this.error.set(await blobRefusalMessage(caught));
     }
   }
 

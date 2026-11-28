@@ -117,10 +117,10 @@ describe("les fiches de fonction au dossier du jour", () => {
     // Un autre jour : ses fiches n'entrent pas.
     await deposit(await declareEvent("Salon", serviceDay(8)), "autre.pdf", 4);
     await closePlan(ctx);
+    // Le dossier entier attend ses BL, nés chez l'abonné du commerce.
+    await ctx.drain();
 
     const whole = await downloaded(`${BATCH}/dossier.pdf`);
-    // Les fiches seules : le BL du jour naît en tâche de fond après l'arrêt,
-    // si bien que le reste du dossier n'a pas un compte de pages stable.
     const sheets = await downloaded(`${BATCH}/dossier.pdf?parts=functionSheets`);
 
     const total = await pageCountOf(whole);
@@ -139,6 +139,7 @@ describe("les fiches de fonction au dossier du jour", () => {
     const eventId = await declareEvent("Mariage Dupont");
     const sheetId = await deposit(eventId, "deroule.pdf", 2);
     await closePlan(ctx);
+    await ctx.drain();
     await downloaded(`${BATCH}/dossier.pdf`);
 
     await replace(eventId, sheetId, "deroule-v2.pdf", 3);

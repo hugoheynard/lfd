@@ -24,9 +24,11 @@ import { pdfPages } from "../src/platform/pdf/__tests__/pdf-text.js";
 import { Clock } from "../src/platform/time/clock.js";
 import { FixedClock } from "../src/platform/time/fixed-clock.js";
 import { jsonBody, type E2eContext } from "./e2e-harness.js";
+import { createUser } from "./factories.js";
 import {
   bootstrapProductionDay,
   CROISSANT,
+  MEMBER,
   place,
   SERVICE_DAY,
   STAFF,
@@ -58,6 +60,9 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await ctx.reset();
+  // Le client par la fabrique, comme en production : un nom et un e-mail,
+  // que le BL imprime (un compte né d'un jeton nu n'en aurait aucun).
+  await createUser(ctx.prisma, { auth0Sub: MEMBER });
   await switchResupplyOn(ctx);
   clock.set(eveAt("12:00"));
 });

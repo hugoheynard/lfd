@@ -32,6 +32,7 @@ import { Clock } from "../src/platform/time/clock.js";
 import { FixedClock } from "../src/platform/time/fixed-clock.js";
 import { settleCardPayments } from "./card-payments.js";
 import { jsonBody, type E2eContext } from "./e2e-harness.js";
+import { createUser } from "./factories.js";
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
 import {
   bootstrapProductionDay,
@@ -135,6 +136,9 @@ async function counterSendsNamed(labo: string): Promise<string> {
 }
 
 async function customerOrdersAtLabo(labo: string): Promise<void> {
+  // Le client par la fabrique, comme en production : un nom et un e-mail,
+  // que le BL imprime (un compte né d'un jeton nu n'en aurait aucun).
+  await createUser(ctx.prisma, { auth0Sub: MEMBER });
   await ctx
     .asSub(MEMBER)
     .post("/orders")

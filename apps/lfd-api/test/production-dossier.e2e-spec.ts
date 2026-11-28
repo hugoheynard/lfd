@@ -61,6 +61,8 @@ describe("le bon figé à l'arrêt (E1b)", () => {
   it("la clôture fige ce que le commerce a résolu, et la journée le relit de la base", async () => {
     await place(ctx, issued, [{ sku: CROISSANT, quantity: 12 }]);
     await closePlan(ctx);
+    // Les BL naissent après l'arrêt, chez l'abonné du commerce : le dossier les attend.
+    await ctx.drain();
 
     const day = await ctx.app.get(ProductionDayRepository).load(ServiceDay.of(SERVICE_DAY));
     // Une commande sans société, au retrait : la personne tient la raison
@@ -82,6 +84,8 @@ describe("le bon figé à l'arrêt (E1b)", () => {
   it("le dossier imprime le bon figé", async () => {
     await place(ctx, issued, [{ sku: CROISSANT, quantity: 12 }]);
     await closePlan(ctx);
+    // Les BL naissent après l'arrêt, chez l'abonné du commerce : le dossier les attend.
+    await ctx.drain();
 
     // La page de la fiche, cherchée par son titre : la couverture et une page
     // par rayon la précèdent depuis la nouvelle mise en page (2026-10-25).
@@ -94,6 +98,8 @@ describe("le bon figé à l'arrêt (E1b)", () => {
   it("une journée arrêtée avant le lot (colonnes vides) garde le rendu d'avant, sans « undefined »", async () => {
     await place(ctx, issued, [{ sku: CROISSANT, quantity: 12 }]);
     await closePlan(ctx);
+    // Les BL naissent après l'arrêt, chez l'abonné du commerce : le dossier les attend.
+    await ctx.drain();
     // Ce qu'aucun geste ne produit plus : une ligne figée par le binaire d'avant.
     await ctx.prisma.productionOrder.updateMany({
       where: { serviceDay: SERVICE_DAY },
@@ -110,6 +116,8 @@ describe("GET admin/production/batch/:date/dossier.pdf", () => {
   it("sert le dossier d'une journée arrêtée, en PDF à télécharger", async () => {
     await place(ctx, issued, [{ sku: CROISSANT, quantity: 12 }]);
     await closePlan(ctx);
+    // Les BL naissent après l'arrêt, chez l'abonné du commerce : le dossier les attend.
+    await ctx.drain();
 
     const response = await ctx
       .asSub(STAFF)
@@ -143,6 +151,8 @@ describe("GET admin/production/batch/:date/dossier.pdf?parts=…&orders=… — 
   it("ne tire que les fiches de commande, sans ranger l'extrait à la place du dossier", async () => {
     await place(ctx, issued, [{ sku: CROISSANT, quantity: 12 }]);
     await closePlan(ctx);
+    // Les BL naissent après l'arrêt, chez l'abonné du commerce : le dossier les attend.
+    await ctx.drain();
 
     const extract = await dossierPages("?parts=orders");
     expect(extract.length).toBeGreaterThan(0);
@@ -157,12 +167,16 @@ describe("GET admin/production/batch/:date/dossier.pdf?parts=…&orders=… — 
   it("refuse (400) une partie inconnue, en nommant le paramètre", async () => {
     await place(ctx, issued, [{ sku: CROISSANT, quantity: 12 }]);
     await closePlan(ctx);
+    // Les BL naissent après l'arrêt, chez l'abonné du commerce : le dossier les attend.
+    await ctx.drain();
     await ctx.asSub(STAFF).get(`${ROUTE}?parts=menu`).expect(400);
   });
 
   it("refuse (400) une commande que la journée figée ne porte pas", async () => {
     await place(ctx, issued, [{ sku: CROISSANT, quantity: 12 }]);
     await closePlan(ctx);
+    // Les BL naissent après l'arrêt, chez l'abonné du commerce : le dossier les attend.
+    await ctx.drain();
     const response = await ctx.asSub(STAFF).get(`${ROUTE}?orders=ord_inconnue`).expect(400);
     expect(jsonBody<{ message: string }>(response).message).toContain("ord_inconnue");
   });

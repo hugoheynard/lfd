@@ -66,8 +66,12 @@ non arrêté ». Il n'a **pas de BL** : ils ne naissent qu'à l'arrêt, avec la
 confirmation du plan. Il n'est ni archivé, ni envoyé. La fenêtre prévient quand
 la journée a changé depuis la dernière impression.
 
-**Après l'arrêt**, la fenêtre imprime des parties du dossier figé, sans
-bandeau. Un extrait n'est jamais archivé ; sans rien décocher, c'est le
+**Après l'arrêt**, les BL naissent chez le commerce, en différé (quelques
+secondes, jusqu'au passage suivant de la boîte d'envoi). Tant qu'il en manque
+un, le dossier entier, ou un extrait qui demande les BL, est **refusé** :
+« Les bons de livraison sont en cours de création : réessayez dans une
+minute. » L'e-mail les attend de la même façon. Ensuite, la fenêtre imprime
+des parties du dossier figé, sans bandeau. Un extrait n'est jamais archivé ; sans rien décocher, c'est le
 dossier archivé qui sort.
 
 ```mermaid

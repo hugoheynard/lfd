@@ -1,9 +1,13 @@
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
+import { DeliveryNotesBornReader } from "../../../channels/commerce/index.js";
+import type { ProductionDay } from "../../../day/index.js";
 
 import { ProductionDayRepository } from "../../../day/index.js";
 import { ServiceDay } from "../../../day/index.js";
 import { ProductionPaperArchive, type ProductionPaper } from "../../../shared/print/index.js";
 import { ProductionPaperRenderer, dayDossierSlotOf } from "../services/production-paper.service.js";
+import { closedSnapshotOf } from "../services/production-paper-slots.js";
+import { DossierDeliveryNotesPendingError } from "../../domain/errors/dossier-delivery-notes-errors.js";
 import { isWholeDossier } from "../../domain/services/day-dossier-selection.js";
 import { GetDayDossierPdfQuery } from "./get-day-dossier-pdf.query.js";
 
@@ -15,6 +19,15 @@ import { GetDayDossierPdfQuery } from "./get-day-dossier-pdf.query.js";
  * (des parties, des rayons, des commandes) se tire du même dossier figé, mais
  * n'est ni archivée ni lue dans l'archive : l'exemplaire rangé est le papier
  * complet de l'arrêt, et un extrait rangé à sa place le ferait mentir.
+ *
+ * Le dossier entier n'est pas tiré tant qu'une commande n'a pas son BL :
+ * l'abonné du commerce les fait naître après l'arrêt, en différé, et un
+ * dossier tiré entre-temps sortait sans BL sans le dire. L'e-mail obéit à la
+ * même règle (`ensureDeliveryNotesBorn`). Une fois rangé, il est relu sans
+ * cette lecture. Un extrait qui demande les BL obéit à la même règle ; un
+ * extrait sans BL se tire tout de suite.
+ *
+ * @throws {DossierDeliveryNotesPendingError} des BL ne sont pas encore nés.
  */
 @QueryHandler(GetDayDossierPdfQuery)
 export class GetDayDossierPdfHandler implements IQueryHandler<
@@ -25,15 +38,31 @@ export class GetDayDossierPdfHandler implements IQueryHandler<
     private readonly days: ProductionDayRepository,
     private readonly renderer: ProductionPaperRenderer,
     private readonly archive: ProductionPaperArchive,
+    private readonly notes: DeliveryNotesBornReader,
   ) {}
 
   async execute(query: GetDayDossierPdfQuery): Promise<ProductionPaper> {
     const day = await this.days.load(ServiceDay.of(query.serviceDay));
     const slot = dayDossierSlotOf(day);
     if (isWholeDossier(query.selection)) {
-      return this.archive.storedOr(slot, () => this.renderer.dossierOf(day));
+      return this.archive.storedOr(slot, async () => {
+        await this.ensureNotesBorn(day);
+        return this.renderer.dossierOf(day);
+      });
     }
+    // Tiré d'abord : une sélection fausse est refusée pour ce qu'elle est.
     const { bytes } = await this.renderer.dossierOf(day, query.selection);
+    if (query.selection.parts.has("deliveryNotes")) {
+      await this.ensureNotesBorn(day);
+    }
     return { bytes, fileName: slot.fileName.replace(/\.pdf$/u, "-extrait.pdf") };
+  }
+
+  private async ensureNotesBorn(day: ProductionDay): Promise<void> {
+    const orderIds = closedSnapshotOf(day).orders.map((order) => order.orderId);
+    const missing = await this.notes.withoutNote(orderIds);
+    if (missing.length > 0) {
+      throw new DossierDeliveryNotesPendingError(missing.length);
+    }
   }
 }

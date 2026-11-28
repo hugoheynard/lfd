@@ -17,6 +17,7 @@ import { pdfPages } from "../src/platform/pdf/__tests__/pdf-text.js";
 import type { FixedClock } from "../src/platform/time/fixed-clock.js";
 import { settleCardPayments } from "./card-payments.js";
 import { jsonBody, type E2eContext } from "./e2e-harness.js";
+import { createUser } from "./factories.js";
 import { seedDriverRole } from "./delivery-driver-scene.js";
 import { binTypeId } from "./delivery-loading-scene.js";
 import { addVehicle } from "./delivery-rounds-scene.js";
@@ -110,6 +111,9 @@ async function counterSendsNamed(s: VillageScene, village: string): Promise<stri
 
 /** Un client passe un click and collect PAYÉ, à retirer au Village le jour J. */
 async function customerOrdersAtVillage(s: VillageScene, village: string): Promise<void> {
+  // Le client par la fabrique, comme en production : un nom et un e-mail,
+  // que le BL imprime (un compte né d'un jeton nu n'en aurait aucun).
+  await createUser(s.ctx.prisma, { auth0Sub: MEMBER });
   await s.ctx
     .asSub(MEMBER)
     .post("/orders")

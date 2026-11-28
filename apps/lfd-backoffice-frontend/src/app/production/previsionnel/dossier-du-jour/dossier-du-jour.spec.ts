@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import type {
   AtelierSheet,
@@ -49,7 +50,7 @@ interface Doubles {
   readonly drawn: string[];
   readonly printed: Blob[];
   readonly downloaded: string[];
-  failure: Error | null;
+  failure: Error | HttpErrorResponse | null;
 }
 
 const PDF = new Blob(['%PDF']);
@@ -169,6 +170,27 @@ describe('le tirage du dossier', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('[data-draw-error]')).not.toBeNull();
     expect(doubles.printed).toHaveLength(0);
+  });
+
+  it('lit le refus du serveur dans la réponse en Blob : les BL encore en création', async () => {
+    const { fixture, doubles } = await render();
+    const message =
+      'Les bons de livraison sont en cours de création (2 manquants) : réessayez dans une minute.';
+    doubles.failure = new HttpErrorResponse({
+      status: 409,
+      error: new Blob(
+        [JSON.stringify({ code: 'production.dossier.delivery_notes_pending', message })],
+        {
+          type: 'application/json',
+        },
+      ),
+    });
+
+    await fixture.componentInstance['printWhole']();
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('[data-draw-error]')?.textContent).toContain(message);
   });
 
   it('« Choisir les parties… » ouvre la fenêtre de la journée affichée', async () => {
