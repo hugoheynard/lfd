@@ -10,11 +10,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WorkstationsService } from '../../workstations.service';
 import { shelfGrouping } from '../../__tests__/shelf-grouping-fixture';
 import { ProductionService } from '../../production.service';
+import { PdfPrinter } from '../../../shared/print-pdf/pdf-printer';
 import { DossierDuJour } from './dossier-du-jour';
+import { DossierWhole } from './dossier-whole';
 import type { DossierPrintDialogData } from './dossier-print-dialog/dossier-print-dialog';
 
 /**
- * **Le tirage du dossier** : le bouton ouvre la fenêtre d'impression, et
+ * **Le tirage du dossier** : « Imprimer » tire le dossier entier droit à
+ * l'impression ; le menu le télécharge ou ouvre la fenêtre des parties, et
  * l'écran ouvre dans un onglet le PDF qu'elle lui rend.
  */
 
@@ -43,12 +46,18 @@ const SHEET: AtelierSheet = {
 
 interface Doubles {
   readonly opened: { readonly data: DossierPrintDialogData }[];
+  readonly drawn: string[];
+  readonly printed: Blob[];
+  readonly downloaded: string[];
+  failure: Error | null;
 }
+
+const PDF = new Blob(['%PDF']);
 
 async function render(
   day: { sheets?: readonly AtelierSheet[]; resupplies?: ProductionDayResuppliesView } = {},
 ): Promise<{ fixture: ComponentFixture<DossierDuJour>; doubles: Doubles }> {
-  const doubles: Doubles = { opened: [] };
+  const doubles: Doubles = { opened: [], drawn: [], printed: [], downloaded: [], failure: null };
   const batch = async (date: string): Promise<ProductionBatchView> => ({
     date,
     sheets: day.sheets ?? [SHEET],
@@ -75,6 +84,23 @@ async function render(
         useValue: { grouping: async (skus: readonly string[]) => shelfGrouping(skus, []) },
       },
       {
+        provide: DossierWhole,
+        useValue: {
+          pdf: async (date: string): Promise<Blob> => {
+            doubles.drawn.push(date);
+            if (doubles.failure !== null) throw doubles.failure;
+            return PDF;
+          },
+        },
+      },
+      {
+        provide: PdfPrinter,
+        useValue: {
+          print: (blob: Blob) => doubles.printed.push(blob),
+          download: (_blob: Blob, name: string) => doubles.downloaded.push(name),
+        },
+      },
+      {
         provide: FoldPanelHostService,
         useValue: {
           open: (_component: unknown, config: { readonly data: DossierPrintDialogData }) => {
@@ -95,7 +121,7 @@ async function render(
 }
 
 function printButton(el: HTMLElement): HTMLButtonElement {
-  const button = el.querySelector<HTMLButtonElement>('button.pr-print');
+  const button = el.querySelector<HTMLButtonElement>('[data-action="print-whole"]');
   if (button === null) {
     throw new Error('bouton de tirage absent');
   }
@@ -113,12 +139,42 @@ describe('le tirage du dossier', () => {
     vi.restoreAllMocks();
   });
 
-  it('ouvre la fenêtre d’impression de la journée affichée, même plan non arrêté', async () => {
+  it('« Imprimer » tire le dossier entier de la journée affichée et l’imprime, sans fenêtre', async () => {
     const { fixture, doubles } = await render();
-    const el = fixture.nativeElement as HTMLElement;
 
-    expect(printButton(el).disabled).toBe(false);
-    printButton(el).click();
+    printButton(fixture.nativeElement as HTMLElement).click();
+    await fixture.whenStable();
+
+    expect(doubles.drawn).toEqual([fixture.componentInstance.date()]);
+    expect(doubles.printed).toEqual([PDF]);
+    expect(doubles.opened).toHaveLength(0);
+  });
+
+  it('« Télécharger le PDF » enregistre le même dossier sous le nom de la journée', async () => {
+    const { fixture, doubles } = await render();
+
+    await fixture.componentInstance['downloadWhole']();
+
+    expect(doubles.downloaded).toEqual([`dossier-${fixture.componentInstance.date()}.pdf`]);
+    expect(doubles.printed).toHaveLength(0);
+  });
+
+  it('dit pourquoi le dossier n’a pas pu être tiré', async () => {
+    const { fixture, doubles } = await render();
+    doubles.failure = new Error('hors ligne');
+
+    await fixture.componentInstance['printWhole']();
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('[data-draw-error]')).not.toBeNull();
+    expect(doubles.printed).toHaveLength(0);
+  });
+
+  it('« Choisir les parties… » ouvre la fenêtre de la journée affichée', async () => {
+    const { fixture, doubles } = await render();
+
+    fixture.componentInstance['openPrintDialog']();
 
     expect(doubles.opened).toHaveLength(1);
     expect(doubles.opened[0]?.data.date).toBe(fixture.componentInstance.date());
@@ -127,7 +183,7 @@ describe('le tirage du dossier', () => {
   it('ouvre le PDF rendu par la fenêtre dans un onglet', async () => {
     const open = vi.spyOn(window, 'open').mockReturnValue({} as Window);
     const { fixture, doubles } = await render();
-    printButton(fixture.nativeElement as HTMLElement).click();
+    fixture.componentInstance['openPrintDialog']();
 
     const blocked = doubles.opened[0]?.data.present(new Blob(['%PDF']));
 
@@ -138,7 +194,7 @@ describe('le tirage du dossier', () => {
   it('rend l’URL à télécharger quand l’onglet est bloqué, et révoque la précédente', async () => {
     vi.spyOn(window, 'open').mockReturnValue(null);
     const { fixture, doubles } = await render();
-    printButton(fixture.nativeElement as HTMLElement).click();
+    fixture.componentInstance['openPrintDialog']();
     const present = doubles.opened[0]?.data.present;
 
     expect(present?.(new Blob(['%PDF']))).toBe('blob:dossier');

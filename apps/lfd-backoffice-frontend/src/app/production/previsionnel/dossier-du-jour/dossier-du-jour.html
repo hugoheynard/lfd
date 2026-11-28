@@ -28,12 +28,45 @@
       }
     </p>
     <!-- Le tirage est un PDF du serveur, pas l'onglet affiché : provisoire
-         avant l'arrêt, figé après. La fenêtre choisit les parties. -->
-    <button foldButton icon="print" class="pr-print" (click)="openPrintDialog()">
-      Imprimer le dossier
-    </button>
+         avant l'arrêt, figé après. « Imprimer » tire le dossier entier ; le
+         menu le télécharge, ou ouvre la fenêtre qui choisit les parties. -->
+    <div class="pr-print">
+      <button
+        foldButton
+        icon="print"
+        type="button"
+        data-action="print-whole"
+        [loading]="drawing()"
+        (click)="printWhole()"
+      >
+        Imprimer
+      </button>
+      <fold-dropdown placement="bottom-end" ariaLabel="Autres tirages du dossier">
+        <button
+          foldPopoverTrigger="menu"
+          foldButton
+          type="button"
+          emphasis="outline"
+          intent="neutral"
+          aria-label="Autres tirages du dossier"
+          data-action="print-more"
+        >
+          <fold-icon name="more-vertical" [size]="16" />
+        </button>
+        <fold-dropdown-item icon="download" (selected)="downloadWhole()">
+          Télécharger le PDF
+        </fold-dropdown-item>
+        <fold-dropdown-item icon="list" (selected)="openPrintDialog()">
+          Choisir les parties…
+        </fold-dropdown-item>
+      </fold-dropdown>
+    </div>
   }
 </header>
+
+@if (drawError(); as message) {
+  <fold-callout variant="alert" announce data-draw-error>{{ message }}</fold-callout>
+}
 
 <!--
   🔴 Le rangement n'a pas répondu. Le lot reste juste — les commandes et leurs

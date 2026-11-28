@@ -20,6 +20,12 @@
   gap: var(--fold-space-md);
 }
 
+.pr-print {
+  display: flex;
+  gap: var(--fold-space-xs);
+  margin-inline-start: auto;
+}
+
 .pr-when {
   display: flex;
   flex-direction: column;

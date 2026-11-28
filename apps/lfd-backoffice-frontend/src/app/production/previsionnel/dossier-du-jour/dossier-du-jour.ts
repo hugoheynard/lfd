@@ -11,9 +11,13 @@ import {
 import {
   FoldButtonComponent,
   FoldCalloutComponent,
+  FoldDropdownComponent,
+  FoldDropdownItemComponent,
   FoldEmptyStateComponent,
+  FoldIconComponent,
   FoldLoadingStateComponent,
   FoldPanelHostService,
+  FoldPopoverTriggerDirective,
   FoldViewToggleComponent,
   type FoldViewToggleOption,
 } from 'fold-ng';
@@ -30,7 +34,10 @@ import { WorkstationsService } from '../../workstations.service';
 import { ProductionService } from '../../production.service';
 import { DayTranchesSection } from '../day-tranches-section/day-tranches-section';
 import { DueThresholdsSection } from '../due-thresholds-section/due-thresholds-section';
+import { PdfPrinter } from '../../../shared/print-pdf/pdf-printer';
 import { BonReassort } from './bon-reassort/bon-reassort';
+import { DossierWhole } from './dossier-whole';
+import { serverMessageOf } from '../../server-message';
 import {
   DossierPrintDialog,
   type DossierPrintDialogData,
@@ -117,8 +124,12 @@ export function defaultDossierDate(): string {
     FicheProduction,
     FoldButtonComponent,
     FoldCalloutComponent,
+    FoldDropdownComponent,
+    FoldDropdownItemComponent,
     FoldEmptyStateComponent,
+    FoldIconComponent,
     FoldLoadingStateComponent,
+    FoldPopoverTriggerDirective,
     FoldViewToggleComponent,
     PlanVersionsSection,
   ],
@@ -129,6 +140,13 @@ export class DossierDuJour {
   private readonly production = inject(ProductionService);
   private readonly workstations = inject(WorkstationsService);
   private readonly panels = inject(FoldPanelHostService);
+  private readonly whole = inject(DossierWhole);
+  private readonly printer = inject(PdfPrinter);
+
+  /** Un tirage du dossier entier est en cours : le bouton attend. */
+  protected readonly drawing = signal(false);
+  /** Le dossier entier n'a pas pu être tiré : le message du refus. */
+  protected readonly drawError = signal<string | null>(null);
 
   protected readonly state = signal<LoadState>('loading');
   private readonly destroyRef = inject(DestroyRef);
@@ -261,7 +279,35 @@ export class DossierDuJour {
     }
   }
 
-  /** Ouvre la fenêtre d'impression de la journée affichée. */
+  /** « Imprimer » : le dossier entier, droit à la boîte d'impression du navigateur. */
+  protected printWhole(): Promise<void> {
+    return this.drawWhole((pdf) => {
+      this.printer.print(pdf);
+    });
+  }
+
+  /** « Télécharger le PDF » : le même dossier entier, enregistré. */
+  protected downloadWhole(): Promise<void> {
+    const name = `dossier-${this.date()}.pdf`;
+    return this.drawWhole((pdf) => {
+      this.printer.download(pdf, name);
+    });
+  }
+
+  private async drawWhole(deliver: (pdf: Blob) => void): Promise<void> {
+    if (this.drawing()) return;
+    this.drawing.set(true);
+    this.drawError.set(null);
+    try {
+      deliver(await this.whole.pdf(this.date()));
+    } catch (caught) {
+      this.drawError.set(serverMessageOf(caught));
+    } finally {
+      this.drawing.set(false);
+    }
+  }
+
+  /** « Choisir les parties… » : la fenêtre d'impression de la journée affichée. */
   protected openPrintDialog(): void {
     this.panels.open<DossierPrintDialogData>(DossierPrintDialog, {
       data: {
