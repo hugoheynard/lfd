@@ -332,3 +332,5 @@ l'a pas reçu. Journal : « Le dossier du … a été envoyé à N destinataires
 - Le numéro de révision d'une commande n'est pas imprimé sur son bon.
 - Si la transaction de l'envoi est annulée après un envoi, seule la clé
   d'idempotence de Resend (environ 24 h) évite le doublon.
+
+> Plan de refonte de l’écran : [`plan-dossier-du-jour-tableau-de-bord.md`](plan-dossier-du-jour-tableau-de-bord.md).
