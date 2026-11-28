@@ -11,11 +11,11 @@ ou « finit » : [`un-produit-sur-plusieurs-postes.md`](un-produit-sur-plusieurs
 Le paquet que le fournil reçoit pour une journée : un récapitulatif de ce qu'il
 faut fabriquer, puis un bon par commande. Il se lit à deux endroits :
 
-| Où                                                                                                                                                     | Ce que c'est                                                                            | Quand                                                                 |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| **Aperçu à l'écran** — Prévisionnel › Dossier du jour (onglets Récapitulatif / Bons)                                                                   | une lecture, depuis les commandes **en direct**                                         | à tout moment                                                         |
-| **Le PDF** — bouton « Imprimer le dossier », qui ouvre la fenêtre d'impression, `GET /admin/production/batch/:date/dossier.pdf`, et l'envoi par e-mail | **le papier**, depuis ce que l'arrêt a **figé**                                         | une fois le plan **arrêté** ; la fenêtre en imprime aussi des parties |
-| **Le PDF provisoire** — la même fenêtre, avant l'arrêt                                                                                                 | un papier de travail, depuis les commandes **en direct**, « Provisoire 26/11 #3 10:42 » | à tout moment avant l'arrêt ; jamais archivé ni envoyé                |
+| Où                                                                                                                                                     | Ce que c'est                                                                                                               | Quand                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| **Aperçu à l'écran** — Prévisionnel › Dossier du jour (onglets Récapitulatif / Bons)                                                                   | une lecture, depuis les commandes **en direct**                                                                            | à tout moment                                                         |
+| **Le PDF** — bouton « Imprimer le dossier », qui ouvre la fenêtre d'impression, `GET /admin/production/batch/:date/dossier.pdf`, et l'envoi par e-mail | **le papier**, depuis ce que l'arrêt a **figé**                                                                            | une fois le plan **arrêté** ; la fenêtre en imprime aussi des parties |
+| **Le PDF provisoire** — la même fenêtre, avant l'arrêt                                                                                                 | un papier de travail, depuis les commandes **en direct**, tampon rouge « PROVISOIRE · 26/11 · tiré à 10:42 · #3 », sans BL | à tout moment avant l'arrêt ; jamais archivé ni envoyé                |
 
 On n'imprime pas depuis le navigateur : le papier est toujours le PDF du
 serveur.
@@ -59,9 +59,11 @@ couverture et les totaux ne comptent alors que celles-là (les réassorts
 restent dans les totaux).
 
 **Avant l'arrêt**, le papier est **provisoire** : tiré des commandes en
-direct, chaque page porte « Provisoire 26/11 #3 10:42 » (le jour du lot, le
-numéro d'impression de la journée, l'heure de Paris) et le pied « Provisoire —
-plan non arrêté ». Il n'est ni archivé, ni envoyé. La fenêtre prévient quand
+direct, chaque page porte en haut à droite un **tampon rouge encadré**
+« PROVISOIRE », puis « 26/11 · tiré à 10:42 · #3 » (le jour du lot, l'heure de
+Paris, le numéro d'impression de la journée), et le pied « Provisoire — plan
+non arrêté ». Il n'a **pas de BL** : ils ne naissent qu'à l'arrêt, avec la
+confirmation du plan. Il n'est ni archivé, ni envoyé. La fenêtre prévient quand
 la journée a changé depuis la dernière impression.
 
 **Après l'arrêt**, la fenêtre imprime des parties du dossier figé, sans

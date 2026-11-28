@@ -698,3 +698,33 @@ describe("renderDayDossierPdf — un produit sur plusieurs postes", () => {
     expect(recapNameOf("Croissant", "step")).toBe("Croissant · étape");
   });
 });
+
+describe("renderDayDossierPdf — le tampon d'une impression provisoire", () => {
+  // Régression : une impression provisoire a été prise pour le dossier arrêté
+  // et on y a cherché des BL, qui ne naissent qu'à l'arrêt (2026-11-28).
+  it("tamponne « PROVISOIRE » et l'heure du tirage sur chaque page", async () => {
+    const printedAt = new Date("2026-01-15T10:15:00.000Z");
+    const pdf = await rendered(
+      DOSSIER,
+      { ...STAMP, provisional: { run: 2, printedAt } },
+      () => "",
+      NO_COLORS,
+      NO_COLORS,
+    );
+
+    const pages = pdfPages(pdf);
+    expect(pages.length).toBeGreaterThan(1);
+    for (const page of pages) {
+      expect(page).toContain("PROVISOIRE");
+      expect(page).toContain(`${DAY.slice(8, 10)}/${DAY.slice(5, 7)} · tiré à 11:15 · #2`);
+    }
+  });
+
+  it("ne tamponne pas le dossier arrêté", async () => {
+    const pdf = await rendered(DOSSIER, STAMP, () => "", NO_COLORS, NO_COLORS);
+
+    for (const page of pdfPages(pdf)) {
+      expect(page).not.toContain("PROVISOIRE");
+    }
+  });
+});

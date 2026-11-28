@@ -23,6 +23,11 @@ import {
   selectedRecap,
 } from "./day-dossier-selection.js";
 import {
+  BLACK,
+  BOLD,
+  MARGIN_X,
+  MM,
+  PAGE_WIDTH,
   parisDateTime,
   render,
   weekdayShortDate,
@@ -32,8 +37,9 @@ import { contentRightOf, PaperPages } from "../../../../platform/pdf/paper-pages
 import { type PdfOverlay, overlaidPdf } from "../../../../platform/pdf/embedded-pdf.js";
 import {
   PROVISIONAL_FOOTER,
+  PROVISIONAL_STAMP_RED,
   type ProvisionalStamp,
-  provisionalHeader,
+  provisionalStampLines,
 } from "./provisional-stamp.js";
 
 /**
@@ -58,8 +64,8 @@ export interface DossierStamp {
   /** Le tirage : 1 à l'arrêt, plus un à chaque retirage. */
   readonly printRun: number;
   /**
-   * Une impression **provisoire**, tirée avant l'arrêt : chaque page le dit en
-   * tête (« Provisoire 26/11 #4 11:15 ») et au pied. Absente ou `null` : le
+   * Une impression **provisoire**, tirée avant l'arrêt : chaque page le dit par
+   * un tampon rouge en tête (« PROVISOIRE · 26/11 · tiré à 11:15 · #4 ») et au pied. Absente ou `null` : le
    * papier arrêté.
    */
   readonly provisional?: ProvisionalStamp | null;
@@ -150,20 +156,80 @@ export async function renderDayDossierPdf(
       if (parts.has("functionSheets")) {
         overlays = drawFunctionSheets(doc, pages, print.functionSheets ?? []);
       }
-      const header = pageHeader(stamp);
+      // Une impression provisoire n'a pas de bandeau : son tampon le remplace.
+      const header = (stamp.provisional ?? null) === null ? dossierHeader(stamp) : null;
       pages.finish({
         logo: print.logo,
-        headerRight: extract.notice === null ? header : `${header} · ${extract.notice}`,
+        headerRight: [header, extract.notice].filter((text) => text !== null).join(" · "),
         headerRightBold: true,
         footerLeft: functionSheetsFooter(
           stampLine(stamp),
           parts.has("functionSheets") && print.functionSheets === null,
         ),
       });
+      drawProvisionalStamps(doc, stamp.serviceDay, stamp.provisional ?? null);
     },
     true,
   );
   return overlaidPdf(paper, overlays, FUNCTION_SHEET_BAND);
+}
+
+const STAMP_WIDTH = 50 * MM;
+const STAMP_HEIGHT = 14 * MM;
+/** Le haut du tampon : dans la bande d'en-tête, à hauteur du logo. */
+const STAMP_TOP = 8 * MM;
+const STAMP_TILT_DEGREES = -4;
+
+/**
+ * **Le tampon d'une impression provisoire** (Hugo, 2026-11-28) : sur CHAQUE
+ * page, BL compris, « PROVISOIRE » et l'heure du tirage en rouge, encadrés
+ * et légèrement penchés comme un tampon encreur. Le bandeau d'en-tête le
+ * disait déjà, en noir ; une feuille posée au fournil doit le crier — un
+ * provisoire pris pour le dossier arrêté fait chercher des BL qui ne
+ * naissent qu'à l'arrêt.
+ */
+function drawProvisionalStamps(
+  doc: Doc,
+  serviceDay: string,
+  provisional: ProvisionalStamp | null,
+): void {
+  if (provisional === null) {
+    return;
+  }
+  const [title, detail] = provisionalStampLines(serviceDay, provisional);
+  const range = doc.bufferedPageRange();
+  const x = PAGE_WIDTH - MARGIN_X - STAMP_WIDTH - 2 * MM;
+  const y = STAMP_TOP;
+  for (let page = range.start; page < range.start + range.count; page += 1) {
+    doc.switchToPage(page);
+    doc.save();
+    doc.rotate(STAMP_TILT_DEGREES, { origin: [x + STAMP_WIDTH / 2, y + STAMP_HEIGHT / 2] });
+    doc.opacity(0.85);
+    doc
+      .lineWidth(2)
+      .strokeColor(PROVISIONAL_STAMP_RED)
+      .rect(x, y, STAMP_WIDTH, STAMP_HEIGHT)
+      .stroke();
+    doc.fillColor(PROVISIONAL_STAMP_RED);
+    doc
+      .font(BOLD)
+      .fontSize(16)
+      .text(title, x, y + 1.8 * MM, {
+        width: STAMP_WIDTH,
+        align: "center",
+        lineBreak: false,
+      });
+    doc
+      .font(BOLD)
+      .fontSize(9)
+      .text(detail, x, y + 8.6 * MM, {
+        width: STAMP_WIDTH,
+        align: "center",
+        lineBreak: false,
+      });
+    doc.restore();
+  }
+  doc.fillColor(BLACK).strokeColor(BLACK).opacity(1);
 }
 
 /** Ce que la boucle des bons lit au-delà du dossier. */
@@ -299,14 +365,6 @@ export function dossierHeader(
 ): string {
   const planDay = todayOf(stamp.retakenAt ?? stamp.closedAt);
   return `Plan du ${weekdayShortDate(planDay)} pour le ${weekdayShortDate(stamp.serviceDay)} · v${String(stamp.printRun)}`;
-}
-
-/** L'en-tête d'une page : celui du papier arrêté, ou le bandeau provisoire. */
-function pageHeader(stamp: DossierStamp): string {
-  const provisional = stamp.provisional ?? null;
-  return provisional === null
-    ? dossierHeader(stamp)
-    : provisionalHeader(stamp.serviceDay, provisional);
 }
 
 /** Le pied : quand le tirage a été arrêté — et complété ; ou qu'il ne l'est pas. */

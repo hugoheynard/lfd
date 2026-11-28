@@ -22,8 +22,8 @@ const SPECIMEN_RUN = 3;
 
 /**
  * **Rend une impression provisoire d'exemple** par le rendu même du dossier
- * (`renderDayDossierPdf`), sur la journée d'exemple : en-tête « Provisoire
- * JJ/MM #3 hh:mm » et pied « Provisoire — plan non arrêté » sur chaque page.
+ * (`renderDayDossierPdf`), sur la journée d'exemple : tampon « PROVISOIRE »
+ * en tête et pied « Provisoire — plan non arrêté » sur chaque page.
  * Sans QR ni BL : l'exemple du dossier arrêté les montre déjà, celui-ci montre
  * ce qui change.
  */

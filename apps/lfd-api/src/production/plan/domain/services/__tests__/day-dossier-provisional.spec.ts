@@ -7,8 +7,8 @@ import { dayDossierOf } from "../day-dossier.js";
 import { type DossierStamp, renderDayDossierPdf } from "../day-dossier-pdf.js";
 
 /**
- * **Le bandeau d'une impression provisoire** : chaque page dit en tête
- * « Provisoire JJ/MM #n hh:mm » et au pied « Provisoire — plan non arrêté »,
+ * **Le tampon d'une impression provisoire** : chaque page porte en tête le
+ * tampon « PROVISOIRE · JJ/MM · tiré à hh:mm · #n » et au pied « Provisoire — plan non arrêté »,
  * jamais « Arrêté ». Le jour de service n'est que recopié ; l'instant du
  * tirage est dérivé de maintenant.
  */
@@ -60,12 +60,13 @@ async function pages(stamp: DossierStamp): Promise<readonly string[]> {
 }
 
 describe("renderDayDossierPdf — une impression provisoire", () => {
-  it("porte le bandeau provisoire en tête et au pied de chaque page", async () => {
-    const header = `Provisoire 08/10 #4 ${instantToLocal(PRINTED_AT).time}`;
+  it("porte le tampon provisoire en tête et le pied provisoire sur chaque page", async () => {
+    const detail = `08/10 · tiré à ${instantToLocal(PRINTED_AT).time} · #4`;
     const all = await pages(STAMP);
     expect(all.length).toBeGreaterThan(1);
     for (const page of all) {
-      expect(page).toContain(header);
+      expect(page).toContain("PROVISOIRE");
+      expect(page).toContain(detail);
       // Le tiret cadratin ne survit pas à l'extraction du texte : on lit ses deux bords.
       expect(page).toMatch(/Provisoire\W+plan non arrêté/u);
       expect(page).not.toContain("Arrêté");
@@ -73,9 +74,9 @@ describe("renderDayDossierPdf — une impression provisoire", () => {
     }
   });
 
-  it("sans bandeau, le papier arrêté ne dit jamais « Provisoire »", async () => {
+  it("sans tampon, le papier arrêté ne dit jamais « Provisoire »", async () => {
     for (const page of await pages({ ...STAMP, provisional: null })) {
-      expect(page).not.toContain("Provisoire");
+      expect(page).not.toMatch(/provisoire/iu);
     }
   });
 });

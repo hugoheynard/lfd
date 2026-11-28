@@ -177,7 +177,7 @@ export class ProductionPaperRenderer {
   /**
    * **Une impression provisoire du dossier** — les mêmes dessins, tirés de ce
    * que l'arrêt figerait à cet instant (`content`), chaque page portant le
-   * bandeau « Provisoire » (`provisional`). Jamais archivée ici : l'appelant
+   * tampon « PROVISOIRE » (`provisional`). Jamais archivée ici : l'appelant
    * la range sous son numéro.
    *
    * @throws {DossierSelectionUnknownError} la sélection nomme une commande ou
