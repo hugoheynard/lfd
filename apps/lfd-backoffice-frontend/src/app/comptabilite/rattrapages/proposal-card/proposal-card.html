@@ -1,0 +1,34 @@
+<fold-card [attr.data-proposal]="proposal().id">
+  <fold-element-title cardHeader variant="title" [title]="title()" [subtitle]="subtitle()">
+    <fold-badge titleAction [content]="badge().label" [variant]="badge().variant" />
+  </fold-element-title>
+
+  <div class="pc-body">
+    <fold-field-list>
+      <fold-field label="Commande">
+        <a [routerLink]="['/commandes', proposal().orderId]" data-proposal-order>{{
+          proposal().orderReference
+        }}</a>
+      </fold-field>
+      @if (proposal().act.keptOrderId; as keptOrderId) {
+        <fold-field label="Commande gardée">
+          <a [routerLink]="['/commandes', keptOrderId]" data-proposal-kept
+            >Voir la commande gardée</a
+          >
+        </fold-field>
+      }
+      <fold-field label="Motif" [empty]="proposal().reason === ''">
+        <span data-proposal-reason>« {{ proposal().reason }} »</span>
+      </fold-field>
+      <fold-field label="Prévenir le client">{{ notify() }}</fold-field>
+      <fold-field label="Avant">
+        <span data-proposal-before>{{ before() }}</span>
+      </fold-field>
+      <fold-field label="Après">
+        <span data-proposal-after>{{ after() }}</span>
+      </fold-field>
+    </fold-field-list>
+
+    <ng-content />
+  </div>
+</fold-card>

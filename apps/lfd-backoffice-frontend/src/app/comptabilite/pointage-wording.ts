@@ -158,7 +158,8 @@ export function blockersSentence(codes: readonly PointageOrderBlockerCode[]): st
   const parts = codes.map((code) => POINTAGE_ORDER_BLOCKER_LABELS[code]);
   const last = parts.at(-1) ?? '';
   const joined = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} et ${last}` : last;
-  return `Parce que ${joined}.`;
+  // « Parce qu’un rattrapage… » : le français élide devant une voyelle.
+  return /^[aeiouyéh]/i.test(joined) ? `Parce qu’${joined}.` : `Parce que ${joined}.`;
 }
 
 /**

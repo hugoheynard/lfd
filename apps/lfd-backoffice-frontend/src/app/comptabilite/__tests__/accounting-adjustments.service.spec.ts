@@ -94,3 +94,103 @@ describe('AccountingAdjustmentsService — pointage', () => {
     await written;
   });
 });
+
+/**
+ * La validation à deux par le transport : l'aperçu ne porte la commande
+ * gardée que pour un doublon, la liste dit le sort et « les miennes », et
+ * chaque écriture part sous sa clé d'intention.
+ */
+describe('AccountingAdjustmentsService — propositions', () => {
+  let service: AccountingAdjustmentsService;
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    service = TestBed.inject(AccountingAdjustmentsService);
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => {
+    http.verify();
+  });
+
+  const preview = `${BASE}/orders/ord_1/observed-cancellation/preview`;
+
+  it('lit l’aperçu d’une cause, sans commande gardée hors doublon', async () => {
+    const read = service.previewObservedCancellation('ord_1', 'customer_absent', null);
+    const request = http.expectOne((r) => r.url === preview);
+    expect(request.request.params.get('cause')).toBe('customer_absent');
+    expect(request.request.params.has('keptOrderId')).toBe(false);
+    request.flush({ kind: 'refused', code: 'x', message: 'Non.' });
+    expect((await read).kind).toBe('refused');
+  });
+
+  it('lit l’aperçu d’un doublon avec sa commande gardée', async () => {
+    const read = service.previewObservedCancellation('ord_1', 'duplicate', 'ord_2');
+    const request = http.expectOne((r) => r.url === preview);
+    expect(request.request.params.get('keptOrderId')).toBe('ord_2');
+    request.flush({ kind: 'refused', code: 'x', message: 'Non.' });
+    await read;
+  });
+
+  it('propose sous sa clé d’intention', async () => {
+    const payload = {
+      cause: 'customer_absent' as const,
+      keptOrderId: null,
+      reason: '',
+      notifyCustomer: false,
+      seen: { regime: 'account' as const, totalCents: 4_250, capturedCents: 0 },
+    };
+    const sent = service.proposeObservedCancellation('ord_1', payload, 'k-3');
+    const request = http.expectOne(`${BASE}/orders/ord_1/observed-cancellation/proposal`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual(payload);
+    expect(request.request.headers.get(INTENT_KEY_HEADER)).toBe('k-3');
+    request.flush({ id: 'prop_1' }, { status: 201, statusText: 'Created' });
+    expect((await sent).id).toBe('prop_1');
+  });
+
+  it('lit les propositions : un sort, les miennes, une page', async () => {
+    const read = service.proposals({ status: 'pending', mine: true, page: 2, pageSize: 50 });
+    const request = http.expectOne((r) => r.url === `${BASE}/proposals`);
+    expect(request.request.params.get('status')).toBe('pending');
+    expect(request.request.params.get('mine')).toBe('true');
+    expect(request.request.params.get('page')).toBe('2');
+    expect(request.request.params.get('pageSize')).toBe('50');
+    request.flush({ proposals: [], total: 0, page: 2, pageSize: 50 });
+    expect((await read).page).toBe(2);
+  });
+
+  it('lit toutes les propositions quand aucun sort n’est demandé', async () => {
+    const read = service.proposals({ status: null, mine: false, page: 1, pageSize: 1 });
+    const request = http.expectOne((r) => r.url === `${BASE}/proposals`);
+    expect(request.request.params.has('status')).toBe(false);
+    expect(request.request.params.get('mine')).toBe('false');
+    request.flush({ proposals: [], total: 3, page: 1, pageSize: 1 });
+    expect((await read).total).toBe(3);
+  });
+
+  it('valide, refuse et retire sous leur clé d’intention', async () => {
+    const approved = service.approveProposal('prop_1', 'k-4');
+    const approval = http.expectOne(`${BASE}/proposals/prop_1/approval`);
+    expect(approval.request.method).toBe('POST');
+    expect(approval.request.headers.get(INTENT_KEY_HEADER)).toBe('k-4');
+    approval.flush({ adjustmentId: 'adj_1', alreadyApproved: false, result: {} });
+    expect((await approved).adjustmentId).toBe('adj_1');
+
+    const rejected = service.rejectProposal('prop_1', { note: 'Non' }, 'k-5');
+    const rejection = http.expectOne(`${BASE}/proposals/prop_1/rejection`);
+    expect(rejection.request.body).toEqual({ note: 'Non' });
+    expect(rejection.request.headers.get(INTENT_KEY_HEADER)).toBe('k-5');
+    rejection.flush(null, { status: 204, statusText: 'No Content' });
+    await rejected;
+
+    const withdrawn = service.withdrawProposal('prop_1', 'k-6');
+    const withdrawal = http.expectOne(`${BASE}/proposals/prop_1/withdrawal`);
+    expect(withdrawal.request.headers.get(INTENT_KEY_HEADER)).toBe('k-6');
+    withdrawal.flush(null, { status: 204, statusText: 'No Content' });
+    await withdrawn;
+  });
+});

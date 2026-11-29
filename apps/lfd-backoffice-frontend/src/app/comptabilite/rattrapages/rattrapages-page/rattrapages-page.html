@@ -13,13 +13,25 @@
       size="compact"
       activeStyle="fill"
       background="surface"
-      [tabs]="tabs"
+      [tabs]="tabs()"
       [(activeKey)]="tab"
     />
 
     <fold-tab-panel [tabs]="bar" key="closures">
       @if (tab() === 'closures') {
         <app-closures-tab />
+      }
+    </fold-tab-panel>
+
+    <fold-tab-panel [tabs]="bar" key="to-approve">
+      @if (tab() === 'to-approve') {
+        <app-proposals-to-approve-tab (countChange)="awaiting.set($event)" />
+      }
+    </fold-tab-panel>
+
+    <fold-tab-panel [tabs]="bar" key="mine">
+      @if (tab() === 'mine') {
+        <app-my-proposals-tab />
       }
     </fold-tab-panel>
 

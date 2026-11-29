@@ -1,0 +1,17 @@
+.pat-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-lg);
+}
+
+.pat-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fold-space-sm);
+}
+
+.pat-pages {
+  display: flex;
+  justify-content: center;
+}

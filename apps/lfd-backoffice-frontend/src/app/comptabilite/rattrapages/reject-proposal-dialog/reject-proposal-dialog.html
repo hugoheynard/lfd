@@ -1,0 +1,38 @@
+<fold-panel-header title="Refuser la proposition" [subtitle]="subtitle()" closeLabel="Fermer" />
+
+<fold-panel-body>
+  <div class="rpd-body">
+    <fold-textarea label="Note" required [hint]="noteHint()" [(value)]="note" data-reject-note />
+    @if (noteTooLong()) {
+      <fold-callout appearance="inset" variant="warning">
+        La note dépasse {{ noteMax }} caractères.
+      </fold-callout>
+    }
+    <fold-callout appearance="inset" variant="info">
+      Rien ne change sur la commande : la proposition est close, et la facture du client n’est plus
+      retenue par elle.
+    </fold-callout>
+    @if (error(); as message) {
+      <fold-callout appearance="inset" variant="alert" announce data-reject-error>
+        {{ message }}
+      </fold-callout>
+    }
+  </div>
+</fold-panel-body>
+
+<fold-panel-footer align="end">
+  <button foldButton emphasis="outline" intent="neutral" type="button" (click)="close()">
+    Annuler
+  </button>
+  <button
+    foldButton
+    intent="danger"
+    type="button"
+    data-reject-submit
+    [disabled]="!canSubmit()"
+    [loading]="saving()"
+    (click)="submit()"
+  >
+    Refuser
+  </button>
+</fold-panel-footer>

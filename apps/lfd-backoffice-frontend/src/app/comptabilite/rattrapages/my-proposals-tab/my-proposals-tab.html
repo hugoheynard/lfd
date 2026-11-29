@@ -1,0 +1,76 @@
+@if (loading() && rows().length === 0) {
+  <fold-loading message="Lecture de vos propositions…" />
+} @else if (rows().length === 0 && loadError(); as message) {
+  <fold-empty-state tone="alert" title="Impossible de lire vos propositions" [subtitle]="message">
+    <button foldButton type="button" (click)="load(page())">Réessayer</button>
+  </fold-empty-state>
+} @else if (rows().length === 0) {
+  <fold-empty-state
+    title="Aucune proposition"
+    subtitle="Vous n’avez proposé aucun rattrapage. « Constater l’annulation » se propose depuis un client dans sa clôture."
+  >
+    <fold-icon empty-icon name="check" />
+  </fold-empty-state>
+} @else {
+  <div class="mpt-list">
+    @if (loadError(); as message) {
+      <!-- Une relecture a échoué : la liste d'avant reste affichée. -->
+      <fold-callout variant="alert" announce data-my-proposals-partial-error>
+        {{ message }}
+        <button
+          actions
+          foldButton
+          size="sm"
+          emphasis="outline"
+          type="button"
+          (click)="load(page())"
+        >
+          Réessayer
+        </button>
+      </fold-callout>
+    }
+
+    @if (refusal(); as message) {
+      <fold-callout variant="alert" announce data-withdraw-refusal>{{ message }}</fold-callout>
+    }
+
+    @for (row of rows(); track row.id) {
+      <app-proposal-card [proposal]="row.proposal">
+        <fold-callout appearance="inset" variant="neutral" [attr.data-proposal-fate]="row.id">
+          {{ row.fate }}
+          @if (row.withdrawable) {
+            <button
+              actions
+              foldButton
+              size="sm"
+              emphasis="outline"
+              intent="neutral"
+              type="button"
+              [loading]="busyId() === row.id"
+              [disabled]="busyId() !== null"
+              [attr.data-withdraw-proposal]="row.id"
+              (click)="withdraw(row.proposal)"
+            >
+              Retirer
+            </button>
+          }
+        </fold-callout>
+      </app-proposal-card>
+    }
+
+    @if (total() > pageSize) {
+      <div class="mpt-pages">
+        <fold-paginator
+          [currentPage]="page()"
+          [totalItems]="total()"
+          [pageSize]="pageSize"
+          [pageSizeOptions]="[]"
+          [siblingCount]="1"
+          [labels]="paginatorLabels"
+          [disabled]="loading()"
+          (pageChange)="load($event)"
+        />
+      </div>
+    }
+  </div>
+}

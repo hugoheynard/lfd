@@ -1,0 +1,124 @@
+<fold-panel-header title="Constater l’annulation" [subtitle]="subtitle()" closeLabel="Fermer" />
+
+<fold-panel-body>
+  <div class="ocd-body">
+    <fold-listbox
+      label="Cause"
+      required
+      placeholder="Choisir une cause"
+      hint="Pourquoi cette commande ne partira jamais."
+      [options]="causeOptions"
+      [value]="cause()"
+      (selectionChange)="chooseCause($event)"
+      data-observed-cause
+    />
+
+    @if (asksKept()) {
+      @if (noKeptChoice()) {
+        <fold-callout appearance="inset" variant="warning" data-observed-no-kept>
+          Aucun autre bon de ce client dans cette clôture : la commande gardée se choisit parmi eux.
+          Constatez le doublon depuis la clôture où vit la commande gardée.
+        </fold-callout>
+      } @else {
+        <fold-listbox
+          label="Commande gardée"
+          required
+          placeholder="Choisir la commande gardée"
+          hint="Le bon de ce client qui, lui, est gardé."
+          [options]="keptOptions()"
+          [value]="keptOrderId()"
+          (selectionChange)="chooseKept($event)"
+          data-observed-kept
+        />
+      }
+    }
+
+    <fold-textarea
+      label="Motif"
+      optional
+      [hint]="reasonHint()"
+      [(value)]="reason"
+      data-observed-reason
+    />
+    @if (reasonTooLong()) {
+      <fold-callout appearance="inset" variant="warning">
+        Le texte dépasse {{ reasonMax }} caractères.
+      </fold-callout>
+    }
+
+    <fold-checkbox
+      label="Prévenir le client par e-mail"
+      hint="Décochée : le client n’est pas prévenu de cette annulation."
+      [(checked)]="notifyCustomer"
+      data-observed-notify
+    />
+
+    @if (previewing()) {
+      <fold-loading message="Lecture de l’aperçu…" />
+    } @else if (previewError(); as message) {
+      <fold-callout variant="alert" announce data-observed-preview-error>
+        {{ message }}
+        <button
+          actions
+          foldButton
+          size="sm"
+          emphasis="outline"
+          type="button"
+          (click)="readPreview()"
+        >
+          Réessayer
+        </button>
+      </fold-callout>
+    } @else if (refused(); as message) {
+      <fold-callout variant="alert" announce data-observed-refused>{{ message }}</fold-callout>
+    } @else if (closable()) {
+      <fold-field-list data-observed-preview>
+        <fold-field label="Jusqu’où elle est allée">
+          <span data-observed-stage>{{ stage() }}</span>
+        </fold-field>
+        <fold-field label="La marchandise">
+          <span data-observed-goods>{{ goods() }}</span>
+        </fold-field>
+        <fold-field label="Le règlement">
+          <span data-observed-settlement>{{ settlement() }}</span>
+        </fold-field>
+        <fold-field label="L’argent">
+          <ul class="ocd-money" data-observed-money>
+            @for (line of money(); track line) {
+              <li>{{ line }}</li>
+            }
+          </ul>
+        </fold-field>
+      </fold-field-list>
+    }
+
+    @if (closable()) {
+      <fold-callout appearance="inset" variant="warning" data-observed-irreversible>
+        Une annulation ne se défait pas. Rien n’est annulé tout de suite : une autre personne doit
+        valider la proposition.
+      </fold-callout>
+    }
+
+    @if (error(); as message) {
+      <fold-callout appearance="inset" variant="alert" announce data-observed-error>
+        {{ message }}
+      </fold-callout>
+    }
+  </div>
+</fold-panel-body>
+
+<fold-panel-footer align="end">
+  <button foldButton emphasis="outline" intent="neutral" type="button" (click)="close()">
+    Annuler
+  </button>
+  <button
+    foldButton
+    type="button"
+    data-observed-submit
+    [disabled]="!canSubmit()"
+    [loading]="saving()"
+    (click)="submit()"
+  >
+    Proposer
+  </button>
+</fold-panel-footer>

@@ -1,0 +1,120 @@
+@if (loading() && rows().length === 0) {
+  <fold-loading message="Lecture des propositions à valider…" />
+} @else if (rows().length === 0 && loadError(); as message) {
+  <fold-empty-state
+    tone="alert"
+    title="Impossible de lire les propositions à valider"
+    [subtitle]="message"
+  >
+    <button foldButton type="button" (click)="load(page())">Réessayer</button>
+  </fold-empty-state>
+} @else if (rows().length === 0) {
+  <fold-empty-state
+    title="Rien à valider"
+    subtitle="Aucune proposition de rattrapage n’attend de validation."
+  >
+    <fold-icon empty-icon name="check" />
+  </fold-empty-state>
+} @else {
+  <div class="pat-list">
+    @if (loadError(); as message) {
+      <!-- Une relecture a échoué : la liste d'avant reste affichée. -->
+      <fold-callout variant="alert" announce data-proposals-partial-error>
+        {{ message }}
+        <button
+          actions
+          foldButton
+          size="sm"
+          emphasis="outline"
+          type="button"
+          (click)="load(page())"
+        >
+          Réessayer
+        </button>
+      </fold-callout>
+    }
+
+    @if (refusal(); as message) {
+      <fold-callout variant="alert" announce data-proposal-refusal>{{ message }}</fold-callout>
+    }
+
+    @if (!canApprove()) {
+      <fold-callout appearance="inset" variant="info" data-approval-needs-right>
+        Valider et refuser demandent le droit « Validation des rattrapages » : demandez-le à qui le
+        détient.
+      </fold-callout>
+    }
+
+    @for (row of rows(); track row.id) {
+      <app-proposal-card [proposal]="row.proposal">
+        @if (row.executing; as sentence) {
+          <fold-callout appearance="inset" variant="info" [attr.data-proposal-executing]="row.id">
+            {{ sentence }}
+            <button
+              actions
+              foldButton
+              size="sm"
+              emphasis="outline"
+              type="button"
+              [disabled]="loading()"
+              (click)="load(page())"
+            >
+              Recharger
+            </button>
+          </fold-callout>
+        }
+        @if (row.mine; as sentence) {
+          <fold-callout appearance="inset" variant="neutral" [attr.data-proposal-mine]="row.id">
+            {{ sentence }}
+          </fold-callout>
+        }
+        @if (row.canValidate || row.canReject) {
+          <div class="pat-actions">
+            @if (row.canValidate) {
+              <fold-inline-confirm
+                [message]="row.confirmMessage"
+                [labels]="confirmLabels"
+                [loading]="busyId() === row.id"
+                (confirmed)="approve(row.proposal)"
+                [attr.data-approve-proposal]="row.id"
+              >
+                <button foldButton size="sm" type="button" [disabled]="busyId() !== null">
+                  {{ row.validateLabel }}
+                </button>
+              </fold-inline-confirm>
+            }
+            @if (row.canReject) {
+              <button
+                foldButton
+                size="sm"
+                emphasis="outline"
+                intent="danger"
+                type="button"
+                [disabled]="busyId() !== null"
+                [attr.data-reject-proposal]="row.id"
+                (click)="reject(row.proposal)"
+              >
+                Refuser
+              </button>
+            }
+          </div>
+        }
+      </app-proposal-card>
+    }
+
+    @if (pendingTotal() > pageSize) {
+      <div class="pat-pages">
+        <fold-paginator
+          [currentPage]="page()"
+          [totalItems]="pendingTotal()"
+          [pageSize]="pageSize"
+          [pageSizeOptions]="[]"
+          [siblingCount]="1"
+          [labels]="paginatorLabels"
+          [disabled]="loading()"
+          (pageChange)="load($event)"
+        />
+      </div>
+    }
+  </div>
+}

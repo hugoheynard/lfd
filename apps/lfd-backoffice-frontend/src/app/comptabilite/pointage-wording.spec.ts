@@ -100,6 +100,10 @@ describe('pointage-wording', () => {
     expect(blockersSentence(['order_not_pointed', 'order_unsettled'])).toBe(
       'Parce que des bons restent à pointer et des bons ne sont pas encore soldés.',
     );
+    // Une proposition qui attend : le français élide devant « un ».
+    expect(blockersSentence(['adjustment_pending'])).toBe(
+      'Parce qu’un rattrapage proposé attend sa validation.',
+    );
   });
 
   it('la période va du début au jour qui précède la clôture', () => {

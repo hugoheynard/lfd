@@ -7,7 +7,10 @@ import { describe, expect, it } from 'vitest';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { NotifyService } from '../../../notify.service';
-import { AccountingAdjustmentsService } from '../../accounting-adjustments.service';
+import {
+  AccountingAdjustmentsService,
+  type AdjustmentProposalsRequest,
+} from '../../accounting-adjustments.service';
 import { LegalEntitiesService } from '../../legal-entities.service';
 import { FlowRateCurve } from '../flow-rate-curve/flow-rate-curve';
 import { RattrapagesPage } from './rattrapages-page';
@@ -16,7 +19,9 @@ import { RattrapagesPage } from './rattrapages-page';
  * La page porte son titre et ouvre sur l'onglet « Clôtures », qui lit les
  * siennes ; « À constater » lit sa liste quand on l'ouvre, et « Par l'arrêt
  * de sa tournée » ouvre « Arrêts ouverts », qui lit la sienne — et seulement
- * alors.
+ * alors. « À valider » vient après « Clôtures », suivi de « Mes
+ * propositions » ; son compteur n'est lu que pour qui peut valider, et
+ * l'onglet le tient à jour à chaque lecture.
  */
 describe('RattrapagesPage', () => {
   interface Reads {
@@ -24,7 +29,11 @@ describe('RattrapagesPage', () => {
     unconfirmed: number;
   }
 
-  function configure(openStopsReads: Reads): void {
+  function configure(
+    openStopsReads: Reads,
+    permissions: readonly StaffPermission[] = ['b2b_accounting_adjustments:read'],
+    proposalReads: AdjustmentProposalsRequest[] = [],
+  ): void {
     TestBed.configureTestingModule({
       imports: [RattrapagesPage],
       providers: [
@@ -61,6 +70,15 @@ describe('RattrapagesPage', () => {
             // Le taux en tête de page : sa lecture échoue ici, la carte le dit
             // et les onglets restent à l'écran.
             flowRate: () => Promise.reject(new Error('hors sujet')),
+            proposals: (request: AdjustmentProposalsRequest) => {
+              proposalReads.push(request);
+              return Promise.resolve({
+                proposals: [],
+                total: request.status === 'pending' ? 2 : 1,
+                page: 1,
+                pageSize: request.pageSize,
+              });
+            },
             openStops: () => {
               openStopsReads.count += 1;
               return Promise.resolve({
@@ -82,7 +100,7 @@ describe('RattrapagesPage', () => {
         {
           provide: PermissionsStore,
           useValue: {
-            can: (p: StaffPermission) => p === 'b2b_accounting_adjustments:read',
+            can: (p: StaffPermission) => permissions.includes(p),
             identity: () => null,
           },
         },
@@ -154,5 +172,61 @@ describe('RattrapagesPage', () => {
     expect(reads.count).toBe(1);
     expect(page.textContent).toContain('Aucun arrêt ouvert');
     expect(page.querySelector('app-unconfirmed-deliveries-tab')).toBeNull();
+  });
+
+  it('« À valider » suit « Clôtures », puis « Mes propositions », sans compteur lu sans le droit', async () => {
+    const proposalReads: AdjustmentProposalsRequest[] = [];
+    configure({ count: 0, unconfirmed: 0 }, ['b2b_accounting_adjustments:read'], proposalReads);
+    const fixture = TestBed.createComponent(RattrapagesPage);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+
+    const labels = [...page.querySelectorAll<HTMLElement>('[role="tab"]')].map((tab) =>
+      tab.textContent?.trim(),
+    );
+    expect(labels).toEqual([
+      'Clôtures',
+      'À valider',
+      'Mes propositions',
+      'À constater',
+      'Arrêts ouverts',
+    ]);
+    expect(proposalReads).toEqual([]);
+  });
+
+  it('pour qui peut valider, « À valider » porte le nombre de propositions qui attendent', async () => {
+    const proposalReads: AdjustmentProposalsRequest[] = [];
+    configure(
+      { count: 0, unconfirmed: 0 },
+      ['b2b_accounting_adjustments:read', 'b2b_accounting_adjustments_approval:write'],
+      proposalReads,
+    );
+    const fixture = TestBed.createComponent(RattrapagesPage);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+
+    const tab = [...page.querySelectorAll<HTMLElement>('[role="tab"]')].find((element) =>
+      element.textContent?.includes('À valider'),
+    );
+    expect(tab?.textContent).toContain('3');
+    expect(proposalReads.map((read) => [read.status, read.pageSize])).toEqual([
+      ['executing', 1],
+      ['pending', 1],
+    ]);
+  });
+
+  it('« Mes propositions » lit les propositions de l’appelant quand on l’ouvre', async () => {
+    const proposalReads: AdjustmentProposalsRequest[] = [];
+    configure({ count: 0, unconfirmed: 0 }, ['b2b_accounting_adjustments:read'], proposalReads);
+    const fixture = TestBed.createComponent(RattrapagesPage);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    await openTab(fixture, 'Mes propositions');
+
+    expect(proposalReads.map((read) => read.mine)).toEqual([true]);
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Aucune proposition');
   });
 });

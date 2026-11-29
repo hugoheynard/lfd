@@ -9,15 +9,19 @@ import type {
   PointOrdersPayload,
   StaffPermission,
 } from '@lfd/contracts';
-import { FoldPanelRef } from 'fold-ng';
+import { FoldPanelHostService, FoldPanelRef } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { NotifyService } from '../../../notify.service';
 import { AccountingAdjustmentsService } from '../../accounting-adjustments.service';
+import { euros } from '../../invoice-dossier-format';
 import { MonthlyInvoicesService } from '../../monthly-invoices.service';
+import { ObservedCancellationDialog } from '../observed-cancellation-dialog/observed-cancellation-dialog';
 import { ClosurePayerPanel, type ClosurePayerPanelData } from './closure-payer-panel';
 
+/** Un montant tel que l'écran l'écrit (l'espace avant « € » est insécable). */
+const E = euros(4_250);
 /**
  * Ce que ces cas tiennent : un bon dit ses écarts en mots et son pointage
  * (qui, quand, note) ; un bon qui a un écart ne se sélectionne pas ;
@@ -25,7 +29,11 @@ import { ClosurePayerPanel, type ClosurePayerPanelData } from './closure-payer-p
  * refus du serveur s'affiche tel quel, la sélection gardée ; « Dépointer »
  * remet un bon à pointer ; « Émettre » ne s'offre que sur une facture passée
  * retenue entièrement pointée, et seulement avec le droit de la Comptabilité ;
- * sans le droit d'écrire, aucun geste.
+ * sans le droit d'écrire, aucun geste. « Constater l'annulation » s'offre sur
+ * un bon pas pointé qu'aucune proposition n'attend, ouvre son dialogue
+ * par-dessus le panneau avec les autres bons du client, et une proposition
+ * faite se dit puis relit ; l'écart et le bloqueur d'une proposition qui
+ * attend se disent en mots.
  *
  * Des jours seulement affichés : aucun n'est comparé à l'horloge.
  */
@@ -107,6 +115,7 @@ interface Setup {
   readonly permissions: readonly StaffPermission[];
   readonly refusePoint?: string;
   readonly report?: MonthlyInvoiceReportView;
+  readonly proposed?: boolean;
 }
 
 async function render(setup: Setup) {
@@ -115,6 +124,7 @@ async function render(setup: Setup) {
   const issued: unknown[] = [];
   const toasts: string[] = [];
   const closed: unknown[] = [];
+  const opened: { component: unknown; options: { stack?: boolean; data: unknown } }[] = [];
   let reads = 0;
   TestBed.configureTestingModule({
     imports: [ClosurePayerPanel],
@@ -166,6 +176,15 @@ async function render(setup: Setup) {
         useValue: { success: (message: string) => toasts.push(message), error: () => undefined },
       },
       { provide: FoldPanelRef, useValue: { close: (value?: unknown) => closed.push(value) } },
+      {
+        provide: FoldPanelHostService,
+        useValue: {
+          open: (component: unknown, options: { stack?: boolean; data: unknown }) => {
+            opened.push({ component, options });
+            return { closed: Promise.resolve(setup.proposed) };
+          },
+        },
+      },
     ],
   });
   const fixture = TestBed.createComponent(ClosurePayerPanel);
@@ -189,6 +208,7 @@ async function render(setup: Setup) {
     issued,
     toasts,
     closed,
+    opened,
     click,
     settle,
     reads: () => reads,
@@ -371,5 +391,77 @@ describe('ClosurePayerPanel', () => {
     footer[0]?.click();
 
     expect(closed).toEqual([true]);
+  });
+
+  it('« Constater l’annulation » : sur un bon pas pointé qu’aucune proposition n’attend', async () => {
+    const view = viewOf([
+      group({
+        orders: [
+          order(),
+          order({ orderId: 'ord_2', orderNumber: 'CMD-2026-0043', gaps: ['proposal_pending'] }),
+          order({
+            orderId: 'ord_3',
+            orderNumber: 'CMD-2026-0044',
+            pointage: {
+              pointedAt: '2026-11-28T08:30:00.000Z',
+              pointedByStaffId: 'st_me',
+              note: '',
+            },
+          }),
+        ],
+      }),
+    ]);
+    const { page } = await render({ views: [view], permissions: WRITER });
+
+    expect(page.querySelector('[data-propose-cancellation="ord_1"]')).not.toBeNull();
+    expect(page.querySelector('[data-propose-cancellation="ord_2"]')).toBeNull();
+    expect(page.querySelector('[data-propose-cancellation="ord_3"]')).toBeNull();
+    expect(page.querySelector('[data-order-gaps="ord_2"]')?.textContent).toContain(
+      'Un rattrapage proposé attend sa validation',
+    );
+  });
+
+  it('sans le droit d’écrire, pas de « Constater l’annulation »', async () => {
+    const { page } = await render({
+      views: [viewOf([group()])],
+      permissions: ['b2b_accounting_adjustments:read'],
+    });
+
+    expect(page.querySelector('[data-propose-cancellation]')).toBeNull();
+  });
+
+  it('ouvre son dialogue par-dessus, avec les autres bons du client', async () => {
+    const { opened, toasts, reads, click } = await render({
+      views: [viewOf([group()])],
+      permissions: WRITER,
+      proposed: true,
+    });
+
+    await click('[data-propose-cancellation="ord_1"]');
+
+    expect(opened[0]?.component).toBe(ObservedCancellationDialog);
+    expect(opened[0]?.options.stack).toBe(true);
+    expect(opened[0]?.options.data).toEqual({
+      orderId: 'ord_1',
+      orderNumber: 'CMD-2026-0042',
+      payerName: 'Café des Arts',
+      keptChoices: [
+        { orderId: 'ord_2', label: `CMD-2026-0043 — livré le 12 nov. 2026 — ${E}` },
+        { orderId: 'ord_3', label: `CMD-2026-0044 — livré le 12 nov. 2026 — ${E}` },
+      ],
+    });
+    expect(toasts).toEqual(['Proposée : une autre personne doit la valider.']);
+    expect(reads()).toBe(2);
+  });
+
+  it('une proposition qui attend retient la facture, et le dit', async () => {
+    const { page } = await render({
+      views: [viewOf([group({ orderBlockers: ['adjustment_pending'] })], true)],
+      permissions: WRITER,
+    });
+
+    expect(page.querySelector('[data-retained-sentence]')?.textContent).toContain(
+      'Parce qu’un rattrapage proposé attend sa validation.',
+    );
   });
 });

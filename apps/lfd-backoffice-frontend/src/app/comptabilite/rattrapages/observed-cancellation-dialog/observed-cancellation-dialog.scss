@@ -1,0 +1,10 @@
+.ocd-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-lg);
+}
+
+.ocd-money {
+  margin: 0;
+  padding-inline-start: var(--fold-space-lg);
+}

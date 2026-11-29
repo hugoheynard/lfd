@@ -3,7 +3,14 @@ import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import type {
+  AdjustmentProposalApprovalView,
+  AdjustmentProposalStatus,
+  AdjustmentProposalsView,
   CreatedIdResponse,
+  ObservedCancellationCause,
+  ObservedCancellationPreviewView,
+  ProposeObservedCancellationPayload,
+  RejectAdjustmentProposalPayload,
   FlowRateView,
   OpenStopsView,
   PointageClosurePayerView,
@@ -21,11 +28,21 @@ import { intentOptions } from '../shared/gesture-intents';
 const ADJUSTMENTS_URL = `${B2B_API_BASE}/admin/accounting/adjustments`;
 const POINTAGE_HOLD_URL = `${B2B_API_BASE}/admin/accounting/settings/pointage`;
 
+/** Ce que la liste des propositions demande : un sort (ou tous), les siennes ou toutes, une page. */
+export interface AdjustmentProposalsRequest {
+  readonly status: AdjustmentProposalStatus | null;
+  readonly mine: boolean;
+  readonly page: number;
+  readonly pageSize: number;
+}
+
 /**
  * **Les rattrapages de la comptabilité** (plan
  * `documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 19 et § 21). Lire : `b2b_accounting_adjustments:read` ; enregistrer un
- * geste oublié, pointer ou dépointer : `b2b_accounting_adjustments:write`.
+ * § 19, § 21 et § 29). Lire : `b2b_accounting_adjustments:read` ; enregistrer
+ * un geste oublié, pointer, dépointer, proposer ou retirer une proposition :
+ * `b2b_accounting_adjustments:write` ; valider ou refuser :
+ * `b2b_accounting_adjustments_approval:write`.
  * Le réglage « Le pointage retient la facture » (§ 28) est un réglage de la
  * comptabilité : `b2b_accounting:read` pour le lire, `:write` pour le changer.
  */
@@ -159,6 +176,102 @@ export class AccountingAdjustmentsService {
     );
   }
 
+  /**
+   * `GET …/orders/:orderId/observed-cancellation/preview?cause=&keptOrderId=` — ce que
+   * « Constater l'annulation » ferait, ou son refus ; la commande gardée, pour un doublon seul.
+   */
+  async previewObservedCancellation(
+    orderId: string,
+    cause: ObservedCancellationCause,
+    keptOrderId: string | null,
+  ): Promise<ObservedCancellationPreviewView> {
+    let params = new HttpParams().set('cause', cause);
+    if (keptOrderId !== null) {
+      params = params.set('keptOrderId', keptOrderId);
+    }
+    return firstValueFrom(
+      this.http.get<ObservedCancellationPreviewView>(
+        `${observedCancellationUrl(orderId)}/preview`,
+        { params },
+      ),
+    );
+  }
+
+  /**
+   * `POST …/orders/:orderId/observed-cancellation/proposal` — « Proposer »,
+   * avec le `seen` de l'aperçu, une fois par intention. Rien n'est annulé :
+   * une autre personne valide. 409 rédigé (la commande a changé depuis
+   * l'aperçu, une proposition attend déjà…).
+   */
+  async proposeObservedCancellation(
+    orderId: string,
+    payload: ProposeObservedCancellationPayload,
+    intentKey: string,
+  ): Promise<CreatedIdResponse> {
+    return firstValueFrom(
+      this.http.post<CreatedIdResponse>(
+        `${observedCancellationUrl(orderId)}/proposal`,
+        payload,
+        intentOptions(intentKey),
+      ),
+    );
+  }
+
+  /** `GET …/proposals?status=&mine=&page=&pageSize=` — « À valider » et « Mes propositions ». */
+  async proposals(request: AdjustmentProposalsRequest): Promise<AdjustmentProposalsView> {
+    let params = new HttpParams()
+      .set('mine', request.mine ? 'true' : 'false')
+      .set('page', request.page)
+      .set('pageSize', request.pageSize);
+    if (request.status !== null) {
+      params = params.set('status', request.status);
+    }
+    return firstValueFrom(
+      this.http.get<AdjustmentProposalsView>(`${ADJUSTMENTS_URL}/proposals`, { params }),
+    );
+  }
+
+  /**
+   * `POST …/proposals/:id/approval` — « Valider », une fois par intention.
+   * Une proposition déjà validée rend `alreadyApproved`, sans erreur. 403 :
+   * l'auteur sans le droit de valider ses propres rattrapages ; 409 : le
+   * refus du propriétaire, une panne, une validation en cours.
+   */
+  async approveProposal(
+    proposalId: string,
+    intentKey: string,
+  ): Promise<AdjustmentProposalApprovalView> {
+    return firstValueFrom(
+      this.http.post<AdjustmentProposalApprovalView>(
+        `${proposalUrl(proposalId)}/approval`,
+        {},
+        intentOptions(intentKey),
+      ),
+    );
+  }
+
+  /** `POST …/proposals/:id/rejection` — « Refuser », avec sa note, une fois par intention. */
+  async rejectProposal(
+    proposalId: string,
+    payload: RejectAdjustmentProposalPayload,
+    intentKey: string,
+  ): Promise<void> {
+    await firstValueFrom(
+      this.http.post<void>(
+        `${proposalUrl(proposalId)}/rejection`,
+        payload,
+        intentOptions(intentKey),
+      ),
+    );
+  }
+
+  /** `POST …/proposals/:id/withdrawal` — « Retirer » sa proposition, une fois par intention. */
+  async withdrawProposal(proposalId: string, intentKey: string): Promise<void> {
+    await firstValueFrom(
+      this.http.post<void>(`${proposalUrl(proposalId)}/withdrawal`, {}, intentOptions(intentKey)),
+    );
+  }
+
   /** `GET admin/accounting/settings/pointage` — le réglage et sa mise en service. */
   async pointageHold(): Promise<PointageHoldView> {
     return firstValueFrom(this.http.get<PointageHoldView>(POINTAGE_HOLD_URL));
@@ -176,4 +289,12 @@ export class AccountingAdjustmentsService {
 /** L'adresse d'un client dans sa clôture : l'instant ISO porte des `:`, il s'encode. */
 function closurePayerUrl(closesAt: string, companyId: string): string {
   return `${ADJUSTMENTS_URL}/closures/${encodeURIComponent(closesAt)}/companies/${encodeURIComponent(companyId)}`;
+}
+
+function observedCancellationUrl(orderId: string): string {
+  return `${ADJUSTMENTS_URL}/orders/${encodeURIComponent(orderId)}/observed-cancellation`;
+}
+
+function proposalUrl(proposalId: string): string {
+  return `${ADJUSTMENTS_URL}/proposals/${encodeURIComponent(proposalId)}`;
 }

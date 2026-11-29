@@ -144,6 +144,20 @@
                 }
               </ng-template>
               <ng-template foldCell="actions" let-row>
+                @if (of(row).cancellable) {
+                  <button
+                    foldButton
+                    size="sm"
+                    emphasis="outline"
+                    intent="danger"
+                    type="button"
+                    [disabled]="busy()"
+                    [attr.data-propose-cancellation]="of(row).orderId"
+                    (click)="proposeCancellation(of(row).order)"
+                  >
+                    Constater l’annulation
+                  </button>
+                }
                 @if (canWrite() && of(row).order.pointage !== null) {
                   <button
                     foldButton
