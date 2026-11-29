@@ -37,7 +37,7 @@ const MODIFIED_AT = new Intl.DateTimeFormat('fr-FR', {
  *
  * Laisser le « Retrait immédiat » passer sans le stock reçu (⑧) se règle dans
  * « Qui commande », son seul endroit
- * (`documentation/commandes/passation/plan-qui-commande-et-comment.md`,
+ * (`documentation/commandes/passation/qui-commande.md`,
  * § 3.4) : la page en dit l'état par point et y renvoie. La route posant les
  * deux réglages ensemble, la bascule du suivi renvoie ⑧ tel qu'il est lu.
  *

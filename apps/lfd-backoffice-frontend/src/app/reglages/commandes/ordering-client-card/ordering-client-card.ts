@@ -68,7 +68,7 @@ const KIND_OPTIONS: readonly FoldViewToggleOption[] = [
 
 /**
  * **Voir pour un client** — « Qui commande »
- * (`documentation/commandes/passation/plan-qui-commande-et-comment.md`,
+ * (`documentation/commandes/passation/qui-commande.md`,
  * § 3.7). On choisit une société (un sous-compte en est une) ou un
  * particulier ; le serveur dit ce qui vaut pour lui
  * (`GET /admin/ordering-grid/…`, sous `b2b_companies:read`), la grille se

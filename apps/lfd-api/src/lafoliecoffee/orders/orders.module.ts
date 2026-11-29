@@ -441,7 +441,7 @@ import { AdminSupervisionController } from "./http/admin-supervision.controller.
     CompanyOrdersController,
     AdminOrdersController,
     AdminOrderEstimatesController,
-    // « Voir pour un client » de la page « Qui commande » (plan-qui-commande-et-comment.md, § 3.7).
+    // « Voir pour un client » de la page « Qui commande » (qui-commande.md, § 6).
     AdminOrderingGridController,
     ...ORDER_BACKORDER_CONTROLLERS,
     // La commande d'un particulier notée au comptoir, réglée à la caisse de la boutique.

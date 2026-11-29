@@ -4,7 +4,7 @@ import type { OrderCutoffSettingsView } from "./order-cutoff-settings.js";
  * **Par quelle porte une commande vise aujourd'hui**, sans zod : la passation
  * de l'API et la page « Qui commande » du back-office lisent la même règle
  * (`documentation/limites-de-commande/jour-meme-sur-stock.md`,
- * `documentation/commandes/passation/plan-qui-commande-et-comment.md`).
+ * `documentation/commandes/passation/qui-commande.md`).
  *
  * - `public_online` : un particulier, en ligne (sans société) ;
  * - `pro_online` : un pro, en ligne, pour sa société ;

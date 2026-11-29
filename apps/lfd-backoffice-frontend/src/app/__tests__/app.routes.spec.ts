@@ -195,7 +195,7 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   // des routes serveur : l'interrupteur à part (Q5), l'heure limite et
   // l'annulation ensemble.
   // « Qui commande » : l'un des droits de lecture des blocs qu'elle montre
-  // (`plan-qui-commande-et-comment.md`, § 3.1) ; le jour même y a déménagé.
+  // (`qui-commande.md`, § 2) ; le jour même y a déménagé.
   'reglages/commandes/qui-commande': {
     anyOf: [
       'lfc_order_opening:read',

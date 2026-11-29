@@ -15,7 +15,7 @@ export const NOT_YET_READ =
 
 /**
  * **Ce qui vaut pour ce client** — l'encadré de « Voir pour un client »
- * (`documentation/commandes/passation/plan-qui-commande-et-comment.md`,
+ * (`documentation/commandes/passation/qui-commande.md`,
  * § 3.7), en mots. Le serveur a déjà tout décidé (`ClientOrderingFactsView`) :
  * ces lignes ne font que le dire. Pur, sans Angular.
  */

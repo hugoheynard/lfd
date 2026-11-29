@@ -18,7 +18,7 @@ type LoadState = 'loading' | 'ready' | 'error';
 
 /**
  * Ce que l'équipe peut faire pour commander : des droits, pas des réglages
- * (`documentation/commandes/passation/plan-qui-commande-et-comment.md`, § 2.3).
+ * (`documentation/commandes/passation/qui-commande.md`, § 4).
  */
 export const TEAM_GESTURES: readonly {
   readonly key: string;

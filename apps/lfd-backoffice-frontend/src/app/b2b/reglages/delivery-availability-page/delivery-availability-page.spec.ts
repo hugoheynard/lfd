@@ -16,7 +16,7 @@ import { DeliveryAvailabilityPage } from './delivery-availability-page';
  * **L'encart « Disponibilité de la livraison »** : le mode et les marges
  * posent un brouillon, seul « Enregistrer » écrit. À quelles clientèles la
  * livraison est proposée (④) se règle dans « Qui commande »
- * (`plan-qui-commande-et-comment.md`, § 3.4) : la page en dit l'état et y
+ * (`qui-commande.md`, § 3) : la page en dit l'état et y
  * renvoie.
  */
 

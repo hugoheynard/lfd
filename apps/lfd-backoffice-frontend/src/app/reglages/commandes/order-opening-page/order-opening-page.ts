@@ -34,7 +34,7 @@ interface AudienceRow {
  * **Ouverture du e-commerce** — Réglages › Commandes, sous `lfc_order_opening`.
  *
  * Les interrupteurs ① ② se règlent dans « Qui commande », leur seul endroit
- * (`documentation/commandes/passation/plan-qui-commande-et-comment.md`,
+ * (`documentation/commandes/passation/qui-commande.md`,
  * § 3.4) : cette page dit l'état de chaque clientèle et y renvoie. Elle garde
  * ce qui n'a pas sa place dans une grille — l'encadré qui dit, quand la
  * boutique est fermée, à qui et combien d'exemptions jouent (décision de Hugo

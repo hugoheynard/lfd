@@ -7,8 +7,8 @@ import {
 } from "../ordering-grid.values.js";
 
 /**
- * La grille « Qui commande » (plan
- * `documentation/commandes/passation/plan-qui-commande-et-comment.md`, C2) :
+ * La grille « Qui commande »
+ * (`documentation/commandes/passation/qui-commande.md`, § 1) :
  * chaque réglage fermé tour à tour, et la case qu'il ferme ; les règles du
  * code ; un réglage non lu ; un point sur plusieurs.
  */

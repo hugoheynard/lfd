@@ -13,7 +13,7 @@ import {
 /**
  * **Qui commande, et sous quelle forme** — la grille de la page « Qui
  * commande » du back-office, sans zod
- * (`documentation/commandes/passation/plan-qui-commande-et-comment.md`).
+ * (`documentation/commandes/passation/qui-commande.md`).
  *
  * Elle n'a pas de règle à elle : chaque case appelle les prédicats que la
  * passation appelle (`ordersOpenTo`, `deliveryOpenTo`, `pickupOpenTo`,

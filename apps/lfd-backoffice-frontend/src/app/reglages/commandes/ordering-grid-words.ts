@@ -15,7 +15,7 @@ import { frenchDay } from './order-opening-page/opening-rule';
 
 /**
  * **La grille « Qui commande », en mots** — ce que l'écran dit des cases que
- * `orderingGridOf` calcule (`documentation/commandes/passation/plan-qui-commande-et-comment.md`,
+ * `orderingGridOf` calcule (`documentation/commandes/passation/qui-commande.md`,
  * § 3.3). Aucune règle ici : la grille a déjà décidé, ces fonctions ne font que
  * nommer ses raisons. Pur, sans Angular.
  */

@@ -29,7 +29,7 @@ import { AdminCompaniesService } from '../../../comptes-clients/admin-companies.
 import { OrderingGridPage } from './ordering-grid-page';
 
 /**
- * **« Qui commande »** (`plan-qui-commande-et-comment.md`, C3 et C4) : la page
+ * **« Qui commande »** (`qui-commande.md`, § 2 et § 3) : la page
  * lit les réglages permis, calcule la grille par `orderingGridOf`, dit « non
  * lu » d'un réglage manquant, et porte les interrupteurs — un geste appelle la
  * route existante, puis la grille se recalcule ; un refus ne change rien.

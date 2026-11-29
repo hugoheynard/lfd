@@ -1,7 +1,7 @@
 /**
  * E2E de **« Voir pour un client »** et de l'accord entre la grille « Qui
- * commande » et la passation (plan
- * `documentation/commandes/passation/plan-qui-commande-et-comment.md`, C3 et C6).
+ * commande » et la passation
+ * (`documentation/commandes/passation/qui-commande.md`, § 1 et § 6).
  *
  * Ce que seul le vrai SQL prouve : l'exemption lue en base ouvre au client ce
  * que le réglage ferme à sa clientèle, la clientèle d'une société close est

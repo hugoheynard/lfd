@@ -7,7 +7,7 @@ import { GetClientOrderingFactsQuery } from "../application/queries/get-client-o
 
 /**
  * **« Voir pour un client »** de la page « Qui commande »
- * (`plan-qui-commande-et-comment.md`, § 3.7) : ce que le serveur sait d'une
+ * (`qui-commande.md`, § 6) : ce que le serveur sait d'une
  * société ou d'un particulier, que la grille place dans ses cases. Sous le
  * droit de la fiche client (`b2b_companies`, en lecture) : la page montre
  * l'ouverture, le crédit et la nature d'un client, rien de plus que sa fiche.

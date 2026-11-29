@@ -27,7 +27,7 @@ type Deadline =
 
 /**
  * **Les règles du code** — un encadré en lecture sur « Qui commande »
- * (`documentation/commandes/passation/plan-qui-commande-et-comment.md`,
+ * (`documentation/commandes/passation/qui-commande.md`,
  * § 3.6) : le règlement par saisie, le particulier noté par l'équipe, le
  * panier récurrent, le reliquat, et l'heure limite du moment. Rien ne s'y
  * règle : ce sont des décisions, pas des réglages.

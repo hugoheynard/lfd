@@ -10,7 +10,7 @@
 > commande ; **une exemption passe outre** ; la saisie de l'équipe n'y est
 > jamais soumise (décidé par Hugo le 2026-11-23, cf. plus bas). Ces
 > interrupteurs se règlent sur la page « Qui commande »
-> ([`plan-qui-commande-et-comment.md`](plan-qui-commande-et-comment.md)) ; cette
+> ([`qui-commande.md`](qui-commande.md)) ; cette
 > page-ci garde les exemptions. La
 > boutique lit la date qui vise la personne (`firstServiceDay` de
 > `/order-admission/*`, sinon celle de la clientèle par `GET /order-opening`), ne

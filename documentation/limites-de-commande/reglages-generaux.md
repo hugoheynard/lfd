@@ -158,7 +158,7 @@ rien (`OrderCutoffNotice`).
 Il se règle sur la page **Réglages › Commandes › Qui commande**
 (`/reglages/commandes/qui-commande`), dans la carte `same-day-circuit-card`,
 sous `lfc_order_settings` — à côté de la grille qu'il ouvre ou ferme
-([`plan-qui-commande-et-comment.md`](../commandes/passation/plan-qui-commande-et-comment.md)).
+([`qui-commande.md`](../commandes/passation/qui-commande.md)).
 L'ancienne adresse `/reglages/commandes/jour-meme` y redirige.
 
 Depuis le 2026-11-02 (lot L3 du circuit du jour J,

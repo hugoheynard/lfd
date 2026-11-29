@@ -17,7 +17,7 @@ import { OrderOpeningPage } from './order-opening-page';
 /**
  * **Ouverture de la boutique** : l'état de chaque clientèle, l'encadré de
  * fermeture et les exemptions. Les interrupteurs ① ② se règlent dans « Qui
- * commande » (`plan-qui-commande-et-comment.md`, § 3.4) : la page y renvoie.
+ * commande » (`qui-commande.md`, § 3) : la page y renvoie.
  */
 
 const OPEN: OrderOpeningView = {

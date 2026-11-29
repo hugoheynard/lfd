@@ -47,7 +47,7 @@ const ALL_POINTS = 'all';
 
 /**
  * **Qui commande, et comment** — Réglages › Commandes
- * (`documentation/commandes/passation/plan-qui-commande-et-comment.md`).
+ * (`documentation/commandes/passation/qui-commande.md`).
  *
  * La page COMPOSE : chaque réglage reste dans sa table, sous son droit et sa
  * route. Elle lit ceux que l'on a le droit de lire, les passe à

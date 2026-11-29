@@ -43,7 +43,7 @@ export interface PointRow {
 /**
  * **Par point : ⑤ et ⑧** — un tableau point × (retrait pros, retrait
  * particuliers, vente sans stock), sur « Qui commande »
- * (`documentation/commandes/passation/plan-qui-commande-et-comment.md`, § 3.4).
+ * (`documentation/commandes/passation/qui-commande.md`, § 3).
  *
  * ⑤ y est EN LECTURE, avec un lien vers la page du site : il s'enregistre
  * avec tous les rôles du site, et ne déménage pas (décision du 2026-11-29).

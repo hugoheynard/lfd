@@ -102,7 +102,7 @@ export const reglagesRoutes: Routes = [
       // revenir dessus (plan-reglages-commandes.md, §3). Deux droits :
       // l'interrupteur sous `lfc_order_opening`, l'heure limite et
       // l'annulation sous `lfc_order_settings`, comme les routes serveur.
-      // La section mène à « Qui commande » (`plan-qui-commande-et-comment.md`,
+      // La section mène à « Qui commande » (`qui-commande.md`,
       // § 3.1) : la page qui répond d'un coup d'œil, lisible avec le droit de
       // lecture de l'un des blocs qu'elle montre.
       { path: 'commandes', pathMatch: 'full', redirectTo: '/reglages/commandes/qui-commande' },
@@ -141,7 +141,7 @@ export const reglagesRoutes: Routes = [
           ),
       },
       // Le jour même se règle dans « Qui commande », son seul endroit
-      // (`plan-qui-commande-et-comment.md`, § 3.4) ; l'ancienne adresse y mène.
+      // (`qui-commande.md`, § 3) ; l'ancienne adresse y mène.
       { path: 'commandes/jour-meme', redirectTo: '/reglages/commandes/qui-commande' },
       {
         // Où le contrôle qualité se rend (Hugo, 2026-10-26,

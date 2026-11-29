@@ -9,7 +9,7 @@ const ORDERING_GRID = `${B2B_API_BASE}/admin/ordering-grid`;
 
 /**
  * **« Voir pour un client »** — ce que le serveur sait d'un client pour la
- * grille « Qui commande » (`plan-qui-commande-et-comment.md`, § 3.7), sous
+ * grille « Qui commande » (`qui-commande.md`, § 6), sous
  * `b2b_companies` en lecture. Une lecture : rien n'est écrit.
  */
 @Injectable({ providedIn: 'root' })

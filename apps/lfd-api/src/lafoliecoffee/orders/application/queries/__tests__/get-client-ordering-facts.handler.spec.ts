@@ -26,7 +26,7 @@ import { GetClientOrderingFactsHandler } from "../get-client-ordering-facts.hand
 import { GetClientOrderingFactsQuery } from "../get-client-ordering-facts.query.js";
 
 /**
- * « Voir pour un client » (plan `plan-qui-commande-et-comment.md`, § 3.7) :
+ * « Voir pour un client » (`documentation/commandes/passation/qui-commande.md`, § 6) :
  * chaque fait vient de la garde qui le juge à la passation.
  */
 

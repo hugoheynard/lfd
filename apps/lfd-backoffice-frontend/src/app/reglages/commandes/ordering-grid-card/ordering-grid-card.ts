@@ -49,7 +49,7 @@ interface CellView {
 
 /**
  * **La grille « Qui commande »** — cinq saisies en colonnes, cinq formes en
- * lignes (`documentation/commandes/passation/plan-qui-commande-et-comment.md`,
+ * lignes (`documentation/commandes/passation/qui-commande.md`,
  * § 3.3). Elle ne calcule rien : la page lui passe la grille d'`orderingGridOf`,
  * et elle la met en mots. Chaque case dit son état et les numéros des
  * réglages qui en décident ; un clic dit pourquoi, en une phrase.

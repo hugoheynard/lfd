@@ -68,7 +68,7 @@ interface AudienceRow {
 /**
  * **① ② — la boutique ouverte, et à partir de quel jour, par clientèle**.
  * Les interrupteurs de l'ouverture n'existent plus qu'ici, posés sur « Qui
- * commande » (`documentation/commandes/passation/plan-qui-commande-et-comment.md`,
+ * commande » (`documentation/commandes/passation/qui-commande.md`,
  * § 3.4) ; la page Ouverture garde les exemptions (③) et dit l'état.
  *
  * Sous `lfc_order_opening` : la lecture montre, l'écriture bascule. Chaque

@@ -65,7 +65,7 @@ const WITHOUT_CREDIT_OPTIONS = [
  * Lus par la passation depuis le lot L4 ; l'encadré « ne prennent pas encore
  * effet » est retiré au lot L6. Le serveur refuse une durée hors bornes (400).
  * Sous `lfc_order_settings` ; posée sur « Qui commande », son seul endroit
- * (`documentation/commandes/passation/plan-qui-commande-et-comment.md`, § 3.4).
+ * (`documentation/commandes/passation/qui-commande.md`, § 3).
  */
 @Component({
   selector: 'app-same-day-circuit-card',

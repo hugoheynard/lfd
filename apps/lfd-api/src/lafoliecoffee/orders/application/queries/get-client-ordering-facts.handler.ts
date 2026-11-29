@@ -12,7 +12,7 @@ import { GetClientOrderingFactsQuery } from "./get-client-ordering-facts.query.j
 
 /**
  * **Ce que le serveur sait d'un client** pour la page « Qui commande »
- * (`plan-qui-commande-et-comment.md`, § 3.7). Chaque fait vient de la garde
+ * (`qui-commande.md`, § 6). Chaque fait vient de la garde
  * même qui le juge à la passation — la porte de l'ouverture
  * ({@link OrderIntake.standingFor}, exemptions et premier jour compris), le
  * payeur public et le règlement au compte ({@link OrderGuardReader}), la

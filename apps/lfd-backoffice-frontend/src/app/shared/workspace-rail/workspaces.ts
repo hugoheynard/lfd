@@ -389,7 +389,7 @@ export const EXPLOITATION_VIEWS: readonly WorkspaceView[] = [
   // Dans l'ordre de la vie d'une commande : peut-on commander, jusqu'à quand,
   // peut-on revenir dessus (Q7).
   {
-    // « Qui commande, et comment » (`plan-qui-commande-et-comment.md`, § 3.1) :
+    // « Qui commande, et comment » (`qui-commande.md`, § 2) :
     // la première vue de la section, lisible avec l'un des droits des blocs
     // qu'elle montre — comme sa route.
     key: 'commandes-qui-commande',

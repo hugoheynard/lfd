@@ -11,7 +11,7 @@ import { WORKSPACES, WorkspaceCatalogue } from '../workspaces';
 /**
  * **« L'un de ces droits »** (`needsAny`) : « Qui commande » se lit avec le
  * droit de lecture de l'un des blocs qu'elle montre
- * (`plan-qui-commande-et-comment.md`, § 3.1), comme sa route
+ * (`qui-commande.md`, § 2), comme sa route
  * `anyPermissionGuard`. `needs`, lui, exige toujours TOUS ses droits.
  */
 function commandesViews(granted: readonly StaffPermission[]): readonly string[] {

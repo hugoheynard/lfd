@@ -47,7 +47,7 @@ const CLIENTELE: Readonly<Record<CustomerAudience, string>> = {
 /**
  * **④ — à quelles clientèles la livraison est proposée**. L'interrupteur
  * n'existe plus qu'ici, posé sur « Qui commande »
- * (`documentation/commandes/passation/plan-qui-commande-et-comment.md`,
+ * (`documentation/commandes/passation/qui-commande.md`,
  * § 3.4) ; la page des zones garde le mode de fenêtre, les marges et les frais.
  *
  * Les cases posent un BROUILLON : seul « Enregistrer » écrit, et fermer une

@@ -56,7 +56,7 @@ const WINDOW_MODE_HINTS: Readonly<Record<WindowMode, string>> = {
  * demande, avec quelles marges, et ce qu'elle coûte selon le code postal.
  *
  * À quelles clientèles elle est proposée (④) se règle dans « Qui commande »,
- * son seul endroit (`documentation/commandes/passation/plan-qui-commande-et-comment.md`,
+ * son seul endroit (`documentation/commandes/passation/qui-commande.md`,
  * § 3.4) : la page en dit l'état et y renvoie. Le reste pose un BROUILLON ;
  * seul « Enregistrer » écrit. L'écran ne décide rien : il pose le réglage.
  */

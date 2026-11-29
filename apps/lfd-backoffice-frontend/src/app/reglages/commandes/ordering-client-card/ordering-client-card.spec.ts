@@ -15,7 +15,7 @@ import { OrderingGridService } from '../ordering-grid.service';
 import { OrderingClientCard, type ClientChoice } from './ordering-client-card';
 
 /**
- * **Voir pour un client** (`plan-qui-commande-et-comment.md`, § 3.7, C7) : le
+ * **Voir pour un client** (`qui-commande.md`, § 6) : le
  * choix lit ce que le serveur sait du client et le rend à la grille ; une
  * lecture en échec dit « non lu » et rend la grille de principe ; un 404 ou
  * un 409 dit le message du serveur.
