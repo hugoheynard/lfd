@@ -340,6 +340,43 @@ export const ACCOUNTING_FACTS = {
       to: cents().nullable(),
     }),
   ),
+  /**
+   * « Le pointage retient la facture », allumé ou éteint par la comptabilité
+   * (`plan-pointage-avant-facture.md`, § 28). `enabledFrom` : la mise en
+   * service en vigueur après le geste — reposée à chaque allumage.
+   */
+  "accounting_settings.pointage_hold_set": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      from: z.boolean().nullable(),
+      to: z.boolean(),
+      enabledFrom: instant(),
+    }),
+  ),
+  /**
+   * Des bons d'un payeur pointés en un geste, pour la clôture dite. Sujet :
+   * le payeur. `orders` : les références pointées par ce geste, jamais celles
+   * qui l'étaient déjà.
+   */
+  "order_pointage.pointed": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      periodClosesAt: instant(),
+      orders: z.array(z.string().min(1)).min(1),
+      note: z.string(),
+    }),
+  ),
+  /**
+   * Le pointage d'un bon ne vaut plus. Sujet : la commande. `cause` : dépointé
+   * à la main (`staff`), rattrapé après pointage (`adjusted`), ou son solde
+   * corrigé après pointage (`settlement_corrected`).
+   */
+  "order_pointage.retracted": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      cause: z.enum(["staff", "adjusted", "settlement_corrected"]),
+    }),
+  ),
 
   // ─── La fidélité (plan `plan-points-de-fidelite.md`, lot A, 2026-09-26) ───
   // Sujet : le TITULAIRE — la société (`company`) ou la personne (`user`),

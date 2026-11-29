@@ -6,6 +6,7 @@ import {
   OrderHandoverHistoryReader,
   type OrderHandoverHistoryFact,
 } from "../../../../../handover/channels/commerce/index.js";
+import { PointageReader } from "../../../adjustments/domain/ports/pointage.reader.js";
 import type { Invoice } from "../../../domain/entities/invoice.js";
 import { BillingModeDatesReader } from "../../../domain/ports/billing-mode-dates.reader.js";
 import { InvoiceIssuersReader } from "../../../domain/ports/invoice-issuers.reader.js";
@@ -287,4 +288,18 @@ export function weeklySince2026(payerCompanyId: string): FixedPayerModes {
       ],
     },
   ]);
+}
+
+/**
+ * Ce que le pointage répond à la facture : les bons que `unpointed` cite
+ * retiennent leur facture. Vide par défaut — réglage éteint, rien n'est
+ * retenu. Chaque appel est noté : la relecture sous verrou se vérifie.
+ */
+export class FixedPointage extends PointageReader {
+  readonly unpointed = new Set<string>();
+  readonly calls: (readonly string[])[] = [];
+  unpointedAmong(orderIds: readonly string[]): Promise<ReadonlySet<string>> {
+    this.calls.push(orderIds);
+    return Promise.resolve(new Set(orderIds.filter((id) => this.unpointed.has(id))));
+  }
 }

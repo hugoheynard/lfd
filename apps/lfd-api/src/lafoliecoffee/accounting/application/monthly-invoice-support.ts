@@ -60,6 +60,21 @@ export interface MonthlyContext {
 }
 
 /**
+ * Ce que le contexte lit, avant d'être rapporté à une clôture : les payeurs,
+ * leurs sites, et le moyen de chaque payeur dans le temps. La vue par clôture
+ * le lit une fois et en tire le contexte de chaque clôture de sa fenêtre.
+ */
+export interface MonthlyFacts {
+  readonly buyers: ReadonlyMap<string, StatementBuyer>;
+  readonly names: ReadonlyMap<string, string>;
+  readonly mandates: readonly CollectionMandate[];
+  readonly collectionForms: ReadonlyMap<string, CollectionFormName>;
+  readonly receivedOn: ReadonlyMap<string, string | null>;
+  readonly means: PayersCollectionMeans;
+  readonly commitmentRequirements: ReadonlyMap<string, PayerCommitmentSheet>;
+}
+
+/**
  * Lu AVANT le découpage par mandat (E4b) : c'est ce contexte qui le décide.
  *
  * @param at l'instant de l'émission : la forme de prélèvement d'un site y
@@ -72,6 +87,17 @@ export async function readMonthlyContext(
   at: Date,
   periods: MonthlyPeriods,
 ): Promise<MonthlyContext> {
+  const facts = await readMonthlyFacts(readers, payerOrders, at, periods.legalEntityId);
+  return monthlyContextOf(facts, follows, periods.periodStartOf);
+}
+
+/** Les lectures du contexte, une fois pour tous les payeurs. */
+export async function readMonthlyFacts(
+  readers: MonthlyContextReaders,
+  payerOrders: readonly PayerOrders[],
+  at: Date,
+  legalEntityId: string,
+): Promise<MonthlyFacts> {
   const payers = payerOrders.map((payer) => payer.payerId);
   // Tous les bons, non facturables compris : leur mandat range aussi les
   // bons signalés dans la facture de leur mandat (E4b).
@@ -84,21 +110,31 @@ export async function readMonthlyContext(
       readers.reader.companyNames(payers),
       readers.mandates.activeFor(companies),
       readers.reader.collectionFormsAt(sites, at),
-      readers.means.entriesOfPayers(periods.legalEntityId, payers),
+      readers.means.entriesOfPayers(legalEntityId, payers),
       readers.requirements.requirementsOf(payers),
     ]);
-  const receivedOn = new Map(orders.map((order) => [order.orderId, order.receivedOn]));
-  const means = PayersCollectionMeans.of(meansEntries);
-  const collectionMeansOf = (payerId: string): CollectionMeans =>
-    means.at(payerId, periods.periodStartOf(payerId));
   return {
-    follows,
     buyers,
     names,
     mandates,
     collectionForms,
-    receivedOn,
-    collectionMeansOf,
+    receivedOn: new Map(orders.map((order) => [order.orderId, order.receivedOn])),
+    means: PayersCollectionMeans.of(meansEntries),
     commitmentRequirements,
+  };
+}
+
+/** Le contexte d'une clôture : le moyen de chaque payeur, lu au début de SA période. */
+export function monthlyContextOf(
+  facts: MonthlyFacts,
+  follows: readonly BillingFollow[],
+  periodStartOf: (payerId: string) => Date,
+): MonthlyContext {
+  const { means, ...read } = facts;
+  return {
+    follows,
+    ...read,
+    collectionMeansOf: (payerId: string): CollectionMeans =>
+      means.at(payerId, periodStartOf(payerId)),
   };
 }

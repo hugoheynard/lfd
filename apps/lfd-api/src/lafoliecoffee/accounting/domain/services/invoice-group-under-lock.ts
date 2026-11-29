@@ -62,3 +62,31 @@ export function withoutMovedCommitments(
 export function groupOrderIds(group: PayerInvoicePlan): readonly string[] {
   return [...group.billable, ...group.unbillable].map((order) => order.orderId);
 }
+
+/**
+ * **Les bons, marqués de ce que le pointage en dit** : `notPointed` posé sur
+ * ceux que `unpointed` cite, ôté des autres — un bon pointé depuis la
+ * préparation ne retient plus rien, un bon dont le pointage est tombé retient
+ * de nouveau.
+ */
+export function withPointage(
+  orders: readonly InvoiceableOrder[],
+  unpointed: ReadonlySet<string>,
+): readonly InvoiceableOrder[] {
+  return orders.map((order) => {
+    const { notPointed: _previous, ...rest } = order;
+    return unpointed.has(order.orderId) ? { ...rest, notPointed: true } : rest;
+  });
+}
+
+/** Le groupe d'une facture, ses bons relus par {@link withPointage}. */
+export function groupWithPointage(
+  group: PayerInvoicePlan,
+  unpointed: ReadonlySet<string>,
+): PayerInvoicePlan {
+  return {
+    ...group,
+    billable: withPointage(group.billable, unpointed),
+    unbillable: withPointage(group.unbillable, unpointed),
+  };
+}

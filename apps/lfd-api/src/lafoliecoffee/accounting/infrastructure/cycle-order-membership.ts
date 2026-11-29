@@ -126,7 +126,13 @@ export function companyWallWhere(companyIds: readonly string[]): Prisma.OrderWhe
   };
 }
 
-async function invoicingProgress(prisma: PrismaService): Promise<InvoicingProgress> {
+/**
+ * Où en est la facture : son plancher, et la dernière clôture où elle est
+ * passée (une issue rangée, ou une tentative close « émise » / « rien à
+ * facturer »). Partagé avec la vue par clôture du pointage, qui range les bons
+ * à venir par la même règle.
+ */
+export async function invoicingProgress(prisma: PrismaService): Promise<InvoicingProgress> {
   const [floor, outcome, run] = await Promise.all([
     prisma.invoicingFloor.findFirst({ where: { id: true }, select: { floorAt: true } }),
     prisma.invoiceMonthlyOutcome.findFirst({

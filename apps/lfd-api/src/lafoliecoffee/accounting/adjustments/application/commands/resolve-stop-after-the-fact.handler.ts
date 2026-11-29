@@ -14,6 +14,7 @@ import { AccountingAdjustment } from "../../domain/entities/accounting-adjustmen
 import { AccountingAdjustmentLedger } from "../../domain/ports/accounting-adjustment.ledger.js";
 import { AdjustmentReason } from "../../domain/value-objects/adjustment-reason.js";
 import { AdjustmentBell } from "../services/adjustment-bell.js";
+import { PointageFall } from "../services/pointage-fall.js";
 import { resolvedStopNotice } from "../services/adjustment-notices.js";
 import { ResolveStopAfterTheFactCommand } from "./resolve-stop-after-the-fact.command.js";
 
@@ -51,6 +52,7 @@ export class ResolveStopAfterTheFactHandler implements ICommandHandler<
     private readonly desk: StopAdjustmentDesk,
     private readonly ledger: AccountingAdjustmentLedger,
     private readonly bell: AdjustmentBell,
+    private readonly fall: PointageFall,
     private readonly intents: OncePerIntent,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
@@ -102,6 +104,8 @@ export class ResolveStopAfterTheFactHandler implements ICommandHandler<
         intentKey: command.intentKey,
       });
       await this.ledger.record(adjustment);
+      // Rattrapé après pointage : le pointage tombe dans la même unité (§ 28).
+      await this.fall.drop(resolved.orderId, "adjusted", adjustment.recordedAt);
       this.bell.ringAfterCommit(resolvedStopNotice({ ...resolved, adjustment }));
       await seal(adjustment.id);
       return adjustment.id;

@@ -1,15 +1,18 @@
 import { Injectable } from "@nestjs/common";
 
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
+import { PointageReader } from "../../adjustments/domain/ports/pointage.reader.js";
 import { IdGenerator } from "../../../../platform/id/id-generator.js";
 import { DurablePublisher } from "../../../../platform/outbox/durable-publisher.js";
 import { PeriodQuote } from "../../domain/entities/period-quote.js";
+import { InvoiceIssuanceBlockedError } from "../../domain/errors/invoice-errors.js";
 import { PeriodQuoteOrdersTakenError } from "../../domain/errors/period-quote-errors.js";
 import { PeriodQuoteIssuedFact } from "../../domain/events/period-quote-issued.fact.js";
 import { CancelledOrdersReader } from "../../domain/ports/cancelled-orders.reader.js";
 import { OrderBudgetCommitmentsReader } from "../../domain/ports/order-budget-commitments.reader.js";
 import { OrderRowsLock } from "../../domain/ports/order-rows-lock.js";
 import { PeriodQuoteRepository } from "../../domain/ports/period-quote.repository.js";
+import { orderPointageBlockers } from "../../domain/services/order-pointage-blocker.js";
 import { periodTagOf } from "../../domain/services/invoicing-closures.js";
 import type { PayerInvoicePlan } from "../../domain/services/monthly-invoicing.js";
 import { liveGroupUnderLock } from "../live-invoice-group.js";
@@ -21,7 +24,9 @@ import type { Issuance, PayerIssue } from "../monthly-invoice-issuance.js";
  * transaction courte par groupe, comme une facture :
  *
  * 1. les lignes `orders` du groupe verrouillées (`OrderRowsLock`), ses
- *    annulées et ses engagements corrigés retirés — la règle de l'émission ;
+ *    annulées et ses engagements corrigés retirés, ses bons relus par le
+ *    pointage — la règle de l'émission ; un bon qui n'est plus pointé
+ *    refuse le devis (`order_not_pointed`) ;
  * 2. le rang de la période pris au compteur, le devis v1 construit sur les
  *    commandes facturables (empreinte et total calculés par lui) ;
  * 3. le devis et ses commandes rangés en `ON CONFLICT DO NOTHING` : un devis
@@ -41,6 +46,7 @@ export class PeriodQuoteShelver {
     private readonly rows: OrderRowsLock,
     private readonly cancelled: CancelledOrdersReader,
     private readonly commitments: OrderBudgetCommitmentsReader,
+    private readonly pointage: PointageReader,
     private readonly ids: IdGenerator,
     private readonly durable: DurablePublisher,
     private readonly uow: UnitOfWork,
@@ -50,10 +56,18 @@ export class PeriodQuoteShelver {
   shelve(planned: PayerInvoicePlan, issuance: Issuance): Promise<PayerIssue> {
     const { payerId } = planned;
     return this.uow.run(async (): Promise<PayerIssue> => {
-      const { rows, cancelled, commitments } = this;
-      const group = await liveGroupUnderLock({ rows, cancelled, commitments }, planned);
+      const { rows, cancelled, commitments, pointage } = this;
+      const group = await liveGroupUnderLock({ rows, cancelled, commitments, pointage }, planned);
       if (group === null || group.billable.length === 0) {
         return { kind: "void", payerCompanyId: payerId };
+      }
+      // Un pointage tombé depuis la préparation retient le groupe comme la
+      // facture : rien n'est rangé, le refus est signalé.
+      const unpointed = orderPointageBlockers(
+        group.billable.map((order) => ({ ...order, reference: order.orderNumber })),
+      );
+      if (unpointed.length > 0) {
+        throw new InvoiceIssuanceBlockedError(unpointed);
       }
       const quote = await this.draft(group, issuance);
       const kept = await this.quotes.insertAwaiting(quote);

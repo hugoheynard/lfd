@@ -43,3 +43,62 @@ model AccountingAdjustmentMeasure {
   @@map("accounting_adjustment_measure")
   @@schema("public")
 }
+
+/// **LE POINTAGE D'UNE COMMANDE** — « vue par untel, tel jour, avec cette
+/// note » (`plan-pointage-avant-facture.md`, § 6, § 27 et § 28). EN AJOUT :
+/// pointer écrit une ligne, dépointer écrit `retracted_*` une seule fois,
+/// repointer écrit une nouvelle ligne (déclencheur dans
+/// `20261129130000_le_pointage_des_commandes`). Un seul pointage VIVANT par
+/// commande : index unique PARTIEL `order_pointage_live_unique` où
+/// `retracted_at IS NULL`, posé en SQL par la migration (Prisma ne le décrit
+/// pas ; `schema-drift` ne le voit pas comme un écart). Écrit par
+/// `lafoliecoffee/accounting/adjustments/`, lu par l'émission de la facture
+/// par le port `PointageReader` que ce contexte publie.
+model OrderPointage {
+  id                 String    @id
+  /// Opaque : la commande du commerce, sans clé étrangère.
+  orderId            String    @map("order_id")
+  /// Le numéro de la commande au pointage (`ORD-…`) : le journal et l'écran
+  /// la nomment sans relire le commerce.
+  orderReference     String    @map("order_reference")
+  pointedAt          DateTime  @map("pointed_at") @db.Timestamptz(3)
+  /// La fiche staff de qui a pointé.
+  pointedByStaffId   String    @map("pointed_by_staff_id")
+  /// La note saisie, vide s'il n'y en a pas.
+  note               String
+  /// La clé d'intention de l'écran : un geste de pointage, un lot de lignes.
+  intentKey          String    @map("intent_key")
+  retractedAt        DateTime? @map("retracted_at") @db.Timestamptz(3)
+  /// La fiche staff de qui a dépointé ; `NULL` quand le pointage est tombé
+  /// tout seul (un rattrapage, un solde corrigé : `retraction_cause`).
+  retractedByStaffId String?   @map("retracted_by_staff_id")
+  /// Pourquoi le pointage ne vaut plus, liste fermée (CHECK) : `staff`
+  /// (dépointé à la main), `adjusted` (rattrapé après pointage),
+  /// `settlement_corrected` (solde corrigé après pointage).
+  retractionCause    String?   @map("retraction_cause")
+
+  @@index([orderId])
+  @@map("order_pointage")
+  @@schema("public")
+}
+
+/// **« LE POINTAGE RETIENT LA FACTURE »** — le réglage du blocage
+/// (`plan-pointage-avant-facture.md`, § 28). UNE ligne, `id = 'pointage'`
+/// (CHECK). Ligne absente ou `holds = false` : rien n'est retenu. Allumé,
+/// seuls les bons soldés à partir du jour de Paris de `enabled_from` — et
+/// tout bon qui porte un rattrapage — sont tenus d'être pointés. Posée
+/// allumée par la migration `20261129130000_le_pointage_des_commandes` ;
+/// réglée ensuite par la comptabilité, journalisée.
+model OrderPointageHold {
+  /// Toujours `'pointage'`.
+  id               String   @id
+  holds            Boolean
+  /// La mise en service du blocage ; reposée à chaque allumage.
+  enabledFrom      DateTime @map("enabled_from") @db.Timestamptz(3)
+  updatedAt        DateTime @map("updated_at") @db.Timestamptz(3)
+  /// La fiche staff qui l'a réglé ; `NULL` pour la ligne posée par la migration.
+  updatedByStaffId String?  @map("updated_by_staff_id")
+
+  @@map("order_pointage_hold")
+  @@schema("public")
+}

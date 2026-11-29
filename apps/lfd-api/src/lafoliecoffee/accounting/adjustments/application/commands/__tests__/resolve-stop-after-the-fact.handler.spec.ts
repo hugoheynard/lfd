@@ -22,7 +22,10 @@ import {
 import type { AccountingAdjustment } from "../../../domain/entities/accounting-adjustment.js";
 import { AdjustmentReasonInvalidError } from "../../../domain/errors/adjustment-errors.js";
 import { AccountingAdjustmentLedger } from "../../../domain/ports/accounting-adjustment.ledger.js";
+import { RecordingPublisher } from "../../../../../../platform/events/__tests__/recording-publisher.js";
+import { MemoryPointages, StepRowsLock } from "../../__tests__/pointage-doubles.js";
 import { AdjustmentBell } from "../../services/adjustment-bell.js";
+import { PointageFall } from "../../services/pointage-fall.js";
 import {
   ResolveStopAfterTheFactCommand,
   type StopAfterTheFactOutcome,
@@ -155,16 +158,19 @@ function scene() {
   const ledger = new RecordingLedger(log, uow);
   const notifier = new RecordingNotifier();
   const afterCommit = new HeldAfterCommit();
+  // Le journal d'étapes du pointage est à part : les ordres déjà vérifiés ici ne bougent pas.
+  const pointages = new MemoryPointages();
   const handler = new ResolveStopAfterTheFactHandler(
     desk,
     ledger,
     new AdjustmentBell(notifier, new OneAuthor(), afterCommit, new BackgroundWork()),
+    new PointageFall(pointages, new StepRowsLock({ log: [] }), new RecordingPublisher()),
     inMemoryIntents(),
     new FixedIdGenerator("adj"),
     new FixedClock(NOW),
     uow,
   );
-  return { log, uow, desk, ledger, notifier, afterCommit, handler };
+  return { log, uow, desk, ledger, notifier, afterCommit, pointages, handler };
 }
 
 function command(

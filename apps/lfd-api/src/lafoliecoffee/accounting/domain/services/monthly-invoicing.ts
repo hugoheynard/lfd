@@ -68,6 +68,14 @@ export interface InvoiceableOrder {
    * facture : deux engagements, deux factures.
    */
   readonly budgetCommitment: InvoiceBudgetCommitment | null;
+  /**
+   * Le réglage « Le pointage retient la facture » le tient d'être pointé, et
+   * il ne l'est pas (`plan-pointage-avant-facture.md`, § 28) : la facture de
+   * son groupe est retenue (bloqueur `order_not_pointed`), et le groupe n'est
+   * pas rangé en devis. Lu par le port que publient les rattrapages, relu
+   * sous le verrou du groupe. Absent = rien n'est retenu.
+   */
+  readonly notPointed?: boolean;
 }
 
 /** Les bons du mois d'UN payeur légal, dans l'ordre reçu (date de passation). */

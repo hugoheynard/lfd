@@ -38,6 +38,7 @@ import {
   FixedIssuers,
   FixedModeDates,
   FixedPayerModes,
+  FixedPointage,
   MemoryInvoices,
   MemoryOutcomes,
 } from "./monthly-invoice-doubles.js";
@@ -121,6 +122,7 @@ function harness(
   );
   const commitments = new CurrentCommitments(reader);
   const requirements = new FixedCommitmentRequirements();
+  const pointage = new FixedPointage();
   const handler = new IssueMonthlyInvoicesHandler(
     reader,
     new FixedModeDates(),
@@ -141,10 +143,12 @@ function harness(
       new RecordingRowsLock({ log: [] }),
       new FakeCancelled(),
       commitments,
+      pointage,
       new UlidSequence(),
       new RecordingDurable(),
       uow,
     ),
+    pointage,
     new UlidSequence(),
     events,
     clock,

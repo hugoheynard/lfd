@@ -1,0 +1,150 @@
+import type {
+  PointageClosureVerdict,
+  PointageGapCode,
+  PointageOrderBlockerCode,
+} from "@lfd/contracts";
+
+import type { BillingCycle } from "../../../domain/services/billing-cycle.js";
+import type { InvoiceIssuanceBlocker } from "../../../domain/services/invoice-issuance-blockers.js";
+import type {
+  InvoiceableOrder,
+  PayerInvoicePlan,
+} from "../../../domain/services/monthly-invoicing.js";
+import { pointageGapsOf } from "./pointage-gaps.js";
+
+/** Un bon d'une facture de la vue : le bon, son jour de solde, ses écarts. */
+export interface BoardOrder {
+  readonly order: InvoiceableOrder;
+  readonly settledOn: string | null;
+  readonly gaps: readonly PointageGapCode[];
+}
+
+/** Une facture d'une clôture, telle que la vue la juge. */
+export interface BoardGroup {
+  readonly payerId: string;
+  readonly payerName: string;
+  readonly mandateReference: string | null;
+  readonly budgetCommitmentNumber: string | null;
+  readonly period: BillingCycle;
+  readonly orders: readonly BoardOrder[];
+  readonly toPointCount: number;
+  readonly verdict: PointageClosureVerdict;
+  readonly orderBlockers: readonly PointageOrderBlockerCode[];
+  readonly payerBlockers: readonly InvoiceIssuanceBlocker[];
+  readonly periodQuote: boolean;
+  /** Retenue : à émettre avant cet instant. */
+  readonly retainedUntil: Date | null;
+  readonly resumedOn: string | null;
+  readonly retainedMessage: string | null;
+}
+
+/** Ce qu'il faut, en plus du groupe, pour le juger. */
+export interface GroupJudgement {
+  readonly payerName: string;
+  readonly period: BillingCycle;
+  readonly settledOn: ReadonlyMap<string, string | null>;
+  readonly openStops: ReadonlySet<string>;
+  readonly payerBlockers: readonly InvoiceIssuanceBlocker[];
+  readonly periodQuote: boolean;
+  /** Le passage de la clôture suivante du payeur ; `null` : inconnu. */
+  readonly nextIssuesAt: Date | null;
+}
+
+/**
+ * **Ce qui, sur ses bons, retient la facture d'un groupe** — le verdict de v1
+ * (`plan-pointage-avant-facture.md`, § 28, « Les sérieux ») : le pointage, et
+ * les bloqueurs par bon que l'émission lève (`order_unsettled`,
+ * `order_delivery_unknown`), sur les bons qu'elle prendrait. Les manques du
+ * vendeur et de l'acheteur sont dits à part, sur le payeur.
+ */
+export function orderBlockersOf(
+  billable: readonly InvoiceableOrder[],
+): readonly PointageOrderBlockerCode[] {
+  const codes: PointageOrderBlockerCode[] = [];
+  if (billable.some((order) => order.receivedOn === null)) {
+    codes.push("order_delivery_unknown");
+  }
+  if (billable.some((order) => order.settlement === "unsettled")) {
+    codes.push("order_unsettled");
+  }
+  if (billable.some((order) => order.notPointed === true)) {
+    codes.push("order_not_pointed");
+  }
+  return codes;
+}
+
+/**
+ * Une facture à venir (ou d'une clôture pas encore passée) : elle partira, ou
+ * sera retenue — par un bloqueur de ses bons, ou faute d'un seul bon
+ * facturable (l'émission la signale alors).
+ */
+export function pendingGroup(group: PayerInvoicePlan, judgement: GroupJudgement): BoardGroup {
+  const orderBlockers = orderBlockersOf(group.billable);
+  const retained = orderBlockers.length > 0 || group.billable.length === 0;
+  return {
+    ...groupFrame(group, judgement),
+    verdict: retained ? "retained" : "will_leave",
+    orderBlockers,
+    periodQuote: !retained && judgement.periodQuote,
+    retainedUntil: retained ? judgement.nextIssuesAt : null,
+    resumedOn: null,
+    retainedMessage: null,
+  };
+}
+
+/**
+ * Une facture retenue à une clôture passée, dont des bons attendent encore :
+ * à émettre avant la clôture suivante du payeur, sinon ils partiront sur sa
+ * facture (art. 289-I-3, dit à l'écran, § 28).
+ */
+export function retainedGroup(
+  group: PayerInvoicePlan,
+  judgement: GroupJudgement,
+  message: string | null,
+): BoardGroup {
+  return {
+    ...groupFrame(group, judgement),
+    verdict: "retained",
+    orderBlockers: orderBlockersOf(group.billable),
+    periodQuote: false,
+    retainedUntil: judgement.nextIssuesAt,
+    resumedOn: null,
+    retainedMessage: message,
+  };
+}
+
+/** Le cadre commun d'un groupe : qui, quelle période, quels bons et leurs écarts. */
+function groupFrame(
+  group: PayerInvoicePlan,
+  judgement: GroupJudgement,
+): Pick<
+  BoardGroup,
+  | "payerId"
+  | "payerName"
+  | "mandateReference"
+  | "budgetCommitmentNumber"
+  | "period"
+  | "orders"
+  | "toPointCount"
+  | "payerBlockers"
+> {
+  const orders = [...group.billable, ...group.unbillable];
+  return {
+    payerId: group.payerId,
+    payerName: judgement.payerName,
+    mandateReference: group.mandate?.reference ?? null,
+    budgetCommitmentNumber: blankToNull(group.budgetCommitment?.number ?? ""),
+    period: judgement.period,
+    orders: orders.map((order) => ({
+      order,
+      settledOn: judgement.settledOn.get(order.orderId) ?? null,
+      gaps: pointageGapsOf(order, judgement.openStops.has(order.orderId)),
+    })),
+    toPointCount: group.billable.filter((order) => order.notPointed === true).length,
+    payerBlockers: judgement.payerBlockers,
+  };
+}
+
+function blankToNull(value: string): string | null {
+  return value === "" ? null : value;
+}

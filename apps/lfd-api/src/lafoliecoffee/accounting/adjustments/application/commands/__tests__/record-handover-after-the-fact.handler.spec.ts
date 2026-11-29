@@ -22,7 +22,10 @@ import {
 import type { AccountingAdjustment } from "../../../domain/entities/accounting-adjustment.js";
 import { AdjustmentReasonInvalidError } from "../../../domain/errors/adjustment-errors.js";
 import { AccountingAdjustmentLedger } from "../../../domain/ports/accounting-adjustment.ledger.js";
+import { RecordingPublisher } from "../../../../../../platform/events/__tests__/recording-publisher.js";
+import { MemoryPointages, StepRowsLock } from "../../__tests__/pointage-doubles.js";
 import { AdjustmentBell } from "../../services/adjustment-bell.js";
+import { PointageFall } from "../../services/pointage-fall.js";
 import { RecordHandoverAfterTheFactCommand } from "../record-handover-after-the-fact.command.js";
 import { RecordHandoverAfterTheFactHandler } from "../record-handover-after-the-fact.handler.js";
 
@@ -146,16 +149,19 @@ function scene() {
   const ledger = new RecordingLedger(log, uow);
   const notifier = new RecordingNotifier();
   const afterCommit = new HeldAfterCommit();
+  // Le journal d'étapes du pointage est à part : les ordres déjà vérifiés ici ne bougent pas.
+  const pointages = new MemoryPointages();
   const handler = new RecordHandoverAfterTheFactHandler(
     desk,
     ledger,
     new AdjustmentBell(notifier, new OneAuthor(), afterCommit, new BackgroundWork()),
+    new PointageFall(pointages, new StepRowsLock({ log: [] }), new RecordingPublisher()),
     inMemoryIntents(),
     new FixedIdGenerator("adj"),
     new FixedClock(NOW),
     uow,
   );
-  return { log, uow, desk, ledger, notifier, afterCommit, handler };
+  return { log, uow, desk, ledger, notifier, afterCommit, pointages, handler };
 }
 
 function command(
@@ -290,5 +296,29 @@ describe("RecordHandoverAfterTheFactHandler", () => {
       IntentKeyReusedError,
     );
     expect(desk.calls).toHaveLength(1);
+  });
+});
+
+/**
+ * La chute du pointage est une écriture (`plan-pointage-avant-facture.md`,
+ * § 28) : un rattrapage retire le pointage vivant du bon dans SA propre unité.
+ */
+describe("RecordHandoverAfterTheFactHandler — le pointage tombe", () => {
+  it("un bon pointé, rattrapé : son pointage tombe sans auteur, cause « rattrapé »", async () => {
+    const { handler, pointages } = scene();
+    const live = pointages.seed("ord_1", new Date(NOW.getTime() - 3_600_000));
+
+    await handler.execute(command());
+
+    expect(pointages.liveOrderIds()).toEqual([]);
+    expect(live.retraction).toEqual({ at: NOW, byStaffId: null, cause: "adjusted" });
+  });
+
+  it("un bon jamais pointé : rien ne tombe", async () => {
+    const { handler, pointages } = scene();
+
+    await handler.execute(command());
+
+    expect(pointages.rows).toEqual([]);
   });
 });

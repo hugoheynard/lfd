@@ -50,6 +50,16 @@ export const PROOF_PURGE_CAUSE = domain('cause d’effacement d’une preuve de 
   draft_voided: 'Brouillon annulé',
 });
 
+/**
+ * Pourquoi le pointage d'un bon ne vaut plus (`plan-pointage-avant-facture.md`,
+ * § 28) : retiré à la main, ou tombé tout seul.
+ */
+export const POINTAGE_RETRACTION_CAUSE = domain('cause du retrait d’un pointage', {
+  staff: 'Dépointé à la main',
+  adjusted: 'Rattrapé après son pointage',
+  settlement_corrected: 'Solde corrigé après son pointage',
+});
+
 /** L'état d'encaissement d'une commande (lot de prélèvement figé, 2026-10-05). */
 export const ORDER_COLLECTION_STATE = domain(
   'état d’encaissement avant un règlement hors prélèvement',
@@ -158,5 +168,6 @@ export const ACCOUNTING_VALUES: ValueFamily = {
     TEST_SEQUENCE,
     KNOWN_BANK_ACCOUNT_REASON,
     BATCH_ATTESTATION_KIND,
+    POINTAGE_RETRACTION_CAUSE,
   ],
 };

@@ -1,33 +1,18 @@
 import { Injectable } from "@nestjs/common";
 
-import type { Prisma } from "../../../platform/database/client/client.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
-import { COMMERCIAL_INVOICE } from "../domain/entities/invoice.types.js";
 import { MonthlyInvoicingReader } from "../domain/ports/monthly-invoicing.reader.js";
 import type { BillingFollow } from "../domain/ports/statement-billing.reader.js";
 import { invoiceGroupKey, type InvoiceableOrder } from "../domain/services/monthly-invoicing.js";
 import type { CollectionFormName } from "../domain/value-objects/collection-form.js";
 import { budgetCommitmentOf } from "../domain/value-objects/invoice-budget-commitment.js";
-import { billableOrderWhere, unsettledWhere } from "./billable-order-criterion.js";
-import { INVOICEABLE_ORDER_SELECT, toInvoiceableOrder } from "./invoiceable-order.mapper.js";
+import { readInvoicingBase } from "./invoicing-base.reading.js";
 import { ISSUED_OUTCOME, mandateIdOfColumn } from "./prisma-monthly-invoice-outcomes.js";
-import { AWAITING_QUOTE_STATE } from "./prisma-period-quote.repository.js";
 
 /**
- * Un compte ouvert au comptoir n'est pas un payeur du mois tant que le
- * commerce ne l'a pas converti (`plan-comptes-du-comptoir.md`, § 6.2) : sans
- * SIREN ni adresse, il bloquerait la clôture des autres. Écarté ici, par son
- * statut, dans la requête.
- */
-const MONTHLY_PAYER_COMPANY = {
-  status: { not: "counter_opened" },
-} as const satisfies Prisma.CompanyWhereInput;
-
-/**
- * Ce que lit la facture du mois (E4). L'assiette est `billableOrderWhere`,
- * écrite une fois et partagée avec le relevé et le lot ; `invoice_order`
- * n'a pas de relation vers `orders` (l'id est opaque) : deux lectures,
- * jointes en mémoire — c'est ici que « jamais facturé » se juge (lot ZL).
+ * Ce que lit la facture du mois (E4). L'assiette est `readInvoicingBase`,
+ * écrite une fois et partagée avec la vue par clôture et le pointage ; son
+ * critère, `billableOrderWhere`, l'est avec le relevé et le lot.
  */
 @Injectable()
 export class PrismaMonthlyInvoicingReader extends MonthlyInvoicingReader {
@@ -41,36 +26,8 @@ export class PrismaMonthlyInvoicingReader extends MonthlyInvoicingReader {
   }
 
   async uninvoicedOrders(from: Date, to: Date): Promise<readonly InvoiceableOrder[]> {
-    const orders = await this.prisma.order.findMany({
-      // Les bons remis mais pas soldés sont lus AUSSI, marqués : le bloqueur
-      // d'émission les nomme au lieu de les taire (plan E6c2, § 1).
-      where: {
-        OR: [billableOrderWhere(from, to), unsettledWhere(from, to)],
-        company: MONTHLY_PAYER_COMPANY,
-      },
-      orderBy: [{ createdAt: "asc" }, { orderNumber: "asc" }],
-      select: INVOICEABLE_ORDER_SELECT,
-    });
-    const ids = orders.map((order) => order.id);
-    const [invoiced, quoted] = await Promise.all([
-      this.prisma.invoiceOrder.findMany({
-        where: { orderId: { in: ids }, invoiceType: COMMERCIAL_INVOICE },
-        select: { orderId: true },
-      }),
-      // Rangée dans un devis de période en attente (P2 bis) : sa facture
-      // naîtra du devis, la période suivante ne la reprend pas. Un devis
-      // facturé n'a pas à être lu : sa facture porte déjà ses commandes.
-      this.prisma.periodQuoteOrder.findMany({
-        where: { orderId: { in: ids }, quoteState: AWAITING_QUOTE_STATE },
-        select: { orderId: true },
-      }),
-    ]);
-    const taken = new Set([...invoiced, ...quoted].map((row) => row.orderId));
-    return orders.flatMap((order) =>
-      order.companyId === null || taken.has(order.id)
-        ? []
-        : [toInvoiceableOrder(order, order.companyId)],
-    );
+    const base = await readInvoicingBase(this.prisma, from, to);
+    return base.map((row) => row.order);
   }
 
   async billingFollowsOf(companyIds: readonly string[]): Promise<readonly BillingFollow[]> {

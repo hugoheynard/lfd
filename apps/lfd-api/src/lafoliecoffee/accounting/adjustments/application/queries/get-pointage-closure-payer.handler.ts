@@ -1,0 +1,85 @@
+import type { PointageClosurePayerView } from "@lfd/contracts";
+import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
+
+import { NotABillingClosureError } from "../../../domain/errors/monthly-invoice-errors.js";
+import { BillingModeDatesReader } from "../../../domain/ports/billing-mode-dates.reader.js";
+import { PayerBillingModesReader } from "../../../domain/ports/payer-billing-modes.reader.js";
+import {
+  invoicingMomentOf,
+  parsePeriodClosure,
+} from "../../../domain/services/invoicing-closures.js";
+import { readInvoicingCalendar } from "../../../application/invoicing-calendar-support.js";
+import { LivePointagesReader } from "../../domain/ports/live-pointages.reader.js";
+import { PointageHoldReader } from "../../domain/ports/pointage-hold.store.js";
+import { closureBoard } from "../../domain/services/closure-board.js";
+import { ClosureBoardSource } from "../services/closure-board-source.js";
+import { closureFrameOf, holdViewOf, payerGroupViewOf } from "./closure-board.view.js";
+import { GetPointageClosurePayerQuery } from "./get-pointage-closure-payer.query.js";
+
+/**
+ * **Un payeur dans sa clôture** — la page de travail du pointage
+ * (`plan-pointage-avant-facture.md`, § 27, corrigé par le § 28, B2) : ses
+ * factures à cette clôture, rangées comme l'émission les rangerait, avec
+ * chaque bon, son pointage vivant et ses écarts de v1. Une clôture passée
+ * retenue montre les bons qu'aucune facture n'a encore pris.
+ *
+ * La même lecture que la liste, sur la seule clôture demandée : jamais le
+ * dossier de facturation, qui ne voit ni une clôture retenue, ni au-delà de
+ * la période en cours. Elle n'écrit rien.
+ *
+ * @throws {LegalEntityNotFoundError} l'entité n'existe pas.
+ * @throws {NotABillingClosureError} l'instant n'est pas une clôture de l'entité.
+ */
+@QueryHandler(GetPointageClosurePayerQuery)
+export class GetPointageClosurePayerHandler implements IQueryHandler<
+  GetPointageClosurePayerQuery,
+  PointageClosurePayerView
+> {
+  constructor(
+    private readonly source: ClosureBoardSource,
+    private readonly modeDates: BillingModeDatesReader,
+    private readonly payerModes: PayerBillingModesReader,
+    private readonly holds: PointageHoldReader,
+    private readonly pointages: LivePointagesReader,
+  ) {}
+
+  async execute(query: GetPointageClosurePayerQuery): Promise<PointageClosurePayerView> {
+    await this.source.assertEntity(query.legalEntityId);
+    const closesAt = parsePeriodClosure(query.closesAt);
+    const calendar = await readInvoicingCalendar(
+      { modeDates: this.modeDates, payerModes: this.payerModes },
+      query.legalEntityId,
+    );
+    if (!calendar.isClosure(closesAt)) {
+      throw new NotABillingClosureError(closesAt);
+    }
+    const facts = await this.source.read(query.legalEntityId, calendar, [closesAt]);
+    const [closure] = closureBoard(facts, [closesAt]);
+    const groups = (closure?.groups ?? []).filter(
+      (group) => group.payerId === query.payerCompanyId,
+    );
+    const ids = groups.flatMap((group) => group.orders.map((row) => row.order.orderId));
+    const live = await this.pointages.liveOf(ids);
+    const byOrder = new Map(live.map((pointage) => [pointage.orderId, pointage]));
+    return {
+      entityId: query.legalEntityId,
+      ...(closure === undefined ? frameOf(closesAt, facts.now) : closureFrameOf(closure)),
+      payerCompanyId: query.payerCompanyId,
+      hold: holdViewOf(await this.holds.read()),
+      groups: groups.map((group) => payerGroupViewOf(group, byOrder)),
+    };
+  }
+}
+
+/** Le cadre d'une clôture, quand la vue n'en rend pas (`closureBoard` en rend une par demandée). */
+function frameOf(
+  closesAt: Date,
+  now: Date,
+): Pick<PointageClosurePayerView, "closesAt" | "issuesAt" | "passed"> {
+  const issuesAt = invoicingMomentOf(closesAt);
+  return {
+    closesAt: closesAt.toISOString(),
+    issuesAt: issuesAt.toISOString(),
+    passed: issuesAt.getTime() <= now.getTime(),
+  };
+}

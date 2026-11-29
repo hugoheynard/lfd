@@ -1,8 +1,10 @@
+import type { PointageReader } from "../adjustments/domain/ports/pointage.reader.js";
 import type { CancelledOrdersReader } from "../domain/ports/cancelled-orders.reader.js";
 import type { OrderBudgetCommitmentsReader } from "../domain/ports/order-budget-commitments.reader.js";
 import type { OrderRowsLock } from "../domain/ports/order-rows-lock.js";
 import {
   groupOrderIds,
+  groupWithPointage,
   withoutCancelled,
   withoutMovedCommitments,
 } from "../domain/services/invoice-group-under-lock.js";
@@ -13,15 +15,18 @@ export interface LiveGroupReaders {
   readonly rows: OrderRowsLock;
   readonly cancelled: CancelledOrdersReader;
   readonly commitments: OrderBudgetCommitmentsReader;
+  /** Ce que le pointage dit des bons, relu sous le même verrou (§ 28 du plan du pointage). */
+  readonly pointage: PointageReader;
 }
 
 /**
  * **Le groupe d'une clôture sous le verrou de ses lignes `orders`**, moins
  * ses annulées et moins les bons dont l'engagement a été corrigé depuis la
- * préparation (C5.3, E4″) ; `null` s'il est vide. La facture et le devis
- * rangé à la clôture le relisent de la même façon. La correction
- * d'engagement prend le même verrou : elle passe avant (le bon sort d'ici)
- * ou attend la pièce.
+ * préparation (C5.3, E4″), ses bons marqués de ce que le pointage en dit
+ * maintenant ; `null` s'il est vide. La facture et le devis rangé à la
+ * clôture le relisent de la même façon. La correction d'engagement et le
+ * pointage prennent le même verrou : ils passent avant (le bon sort d'ici,
+ * ou change de marque) ou attendent la pièce.
  */
 export async function liveGroupUnderLock(
   readers: LiveGroupReaders,
@@ -35,5 +40,9 @@ export async function liveGroupUnderLock(
   if (live === null) {
     return null;
   }
-  return withoutMovedCommitments(live, await readers.commitments.commitmentsOf(ids));
+  const kept = withoutMovedCommitments(live, await readers.commitments.commitmentsOf(ids));
+  if (kept === null) {
+    return null;
+  }
+  return groupWithPointage(kept, await readers.pointage.unpointedAmong(groupOrderIds(kept)));
 }

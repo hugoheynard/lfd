@@ -53,6 +53,7 @@ import {
   FixedIssuers,
   FixedModeDates,
   FixedPayerModes,
+  FixedPointage,
   MemoryInvoices,
   MemoryOutcomes,
 } from "./monthly-invoice-doubles.js";
@@ -161,6 +162,7 @@ function harness(
   const cancelled = new FakeCancelled();
   const commitments = new CurrentCommitments(reader);
   const requirements = new FixedCommitmentRequirements();
+  const pointage = new FixedPointage();
   const handler = new IssueMonthlyInvoicesHandler(
     reader,
     new FixedModeDates(),
@@ -181,10 +183,12 @@ function harness(
       rows,
       cancelled,
       commitments,
+      pointage,
       new UlidSequence(),
       durable,
       uow,
     ),
+    pointage,
     new UlidSequence(),
     events,
     clock,
@@ -192,7 +196,7 @@ function harness(
   );
   const run = () =>
     handler.execute(new IssueMonthlyInvoicesCommand(ENTITY_ID, options.closure ?? CLOSURE));
-  return { reader, invoices, outcomes, events, durable, mandates, run, steps, cancelled };
+  return { reader, invoices, outcomes, events, durable, mandates, run, steps, cancelled, pointage };
 }
 
 const CHALET_FOLLOWS_PRINCIPAL = {
@@ -523,6 +527,7 @@ describe("IssueMonthlyInvoices — la facture du mois (E4)", () => {
     const h = harness();
     const other = new IssueMonthlyInvoicesCommand("le_other", CLOSURE);
 
+    const pointage = new FixedPointage();
     await expect(
       new IssueMonthlyInvoicesHandler(
         h.reader,
@@ -551,10 +556,12 @@ describe("IssueMonthlyInvoices — la facture du mois (E4)", () => {
           new RecordingRowsLock({ log: [] }),
           new FakeCancelled(),
           new CurrentCommitments(h.reader),
+          pointage,
           new UlidSequence(),
           new RecordingDurable(),
           new DirectUnitOfWork(),
         ),
+        pointage,
         new UlidSequence(),
         h.events,
         new FixedClock(AFTER_MOMENT),
@@ -915,5 +922,79 @@ describe("IssueMonthlyInvoices — l'échéance au virement (V6)", () => {
     expect(invoiceNoticeContent(state, null, "https://exemple.test")?.dueOn).toBe(
       noticeDay("2026-10-30"),
     );
+  });
+});
+
+/**
+ * Le pointage retient la facture (`plan-pointage-avant-facture.md`, § 16 et
+ * § 28) : un bon que le pointage cite retient la facture de son groupe, un
+ * seul manque pour le groupe, relu sous le verrou.
+ */
+describe("IssueMonthlyInvoices — le pointage retient la facture", () => {
+  it("un bon non pointé retient la facture de son payeur, nommé, et les autres partent", async () => {
+    const h = harness();
+    const [port, principal] = [bon("c_port"), bon("c_principal")];
+    h.reader.orders = [port, principal];
+    h.pointage.unpointed.add(port.orderId);
+
+    const report = await h.run();
+
+    expect(report.issued.map((issue) => issue.payerCompanyId)).toEqual(["c_principal"]);
+    expect(report.blocked.map((blocked) => blocked.payerCompanyId)).toEqual(["c_port"]);
+    expect(report.blocked[0]?.message).toContain(
+      `1 bon(s) ne sont pas pointés : ${port.orderNumber}`,
+    );
+    expect(report.blocked[0]?.message).toContain("Comptabilité › Rattrapages");
+    expect(h.outcomes.rows.get(PORT)?.invoiceId).toBeNull();
+  });
+
+  it("nomme les dix premiers bons et compte le reste, en un seul manque", async () => {
+    const h = harness();
+    const orders = Array.from({ length: 12 }, () => bon("c_port"));
+    h.reader.orders = orders;
+    for (const order of orders) {
+      h.pointage.unpointed.add(order.orderId);
+    }
+
+    const report = await h.run();
+
+    const message = report.blocked[0]?.message ?? "";
+    expect(message).toContain("12 bon(s) ne sont pas pointés");
+    expect(message).toContain(`${orders[9]?.orderNumber ?? "?"} et 2 autre(s)`);
+    expect(message).not.toContain(orders[10]?.orderNumber ?? "?");
+    expect(message.match(/ne sont pas pointés/gu)).toHaveLength(1);
+  });
+
+  it("relit le pointage sous le verrou du groupe : pointé entre la préparation et le numéro, il part", async () => {
+    const h = harness();
+    const port = bon("c_port");
+    h.reader.orders = [port];
+    h.pointage.unpointed.add(port.orderId);
+    const original = h.pointage.unpointedAmong.bind(h.pointage);
+    let call = 0;
+    h.pointage.unpointedAmong = (ids) => {
+      call += 1;
+      // La seconde lecture est celle du verrou : le bon a été pointé entre-temps.
+      if (call === 2) {
+        h.pointage.unpointed.delete(port.orderId);
+      }
+      return original(ids);
+    };
+
+    const report = await h.run();
+
+    expect(report.issued.map((issue) => issue.payerCompanyId)).toEqual(["c_port"]);
+    expect(h.pointage.calls).toEqual([[port.orderId], [port.orderId]]);
+    expect(h.steps.log[0]).toBe(`lock:rows:${port.orderId}`);
+  });
+
+  it("réglage éteint (rien de cité) : la facture part comme sans pointage", async () => {
+    const h = harness();
+    h.reader.orders = [bon("c_port")];
+
+    const report = await h.run();
+
+    expect(report.issued).toHaveLength(1);
+    expect(report.blocked).toEqual([]);
   });
 });

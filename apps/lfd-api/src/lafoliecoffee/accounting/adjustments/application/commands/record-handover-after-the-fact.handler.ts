@@ -11,6 +11,7 @@ import { AccountingAdjustment } from "../../domain/entities/accounting-adjustmen
 import { AccountingAdjustmentLedger } from "../../domain/ports/accounting-adjustment.ledger.js";
 import { AdjustmentReason } from "../../domain/value-objects/adjustment-reason.js";
 import { AdjustmentBell } from "../services/adjustment-bell.js";
+import { PointageFall } from "../services/pointage-fall.js";
 import { recordedHandoverNotice } from "../services/adjustment-notices.js";
 import { RecordHandoverAfterTheFactCommand } from "./record-handover-after-the-fact.command.js";
 
@@ -45,6 +46,7 @@ export class RecordHandoverAfterTheFactHandler implements ICommandHandler<
     private readonly desk: HandoverAdjustmentDesk,
     private readonly ledger: AccountingAdjustmentLedger,
     private readonly bell: AdjustmentBell,
+    private readonly fall: PointageFall,
     private readonly intents: OncePerIntent,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
@@ -90,6 +92,8 @@ export class RecordHandoverAfterTheFactHandler implements ICommandHandler<
         intentKey: command.intentKey,
       });
       await this.ledger.record(adjustment);
+      // Rattrapé après pointage : le pointage tombe dans la même unité (§ 28).
+      await this.fall.drop(command.orderId, "adjusted", adjustment.recordedAt);
       this.bell.ringAfterCommit(
         recordedHandoverNotice({
           adjustment,

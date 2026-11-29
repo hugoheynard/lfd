@@ -32,6 +32,7 @@ export interface InvoiceIssuanceBlockerView {
     | "invoice_prefix_missing"
     | "order_delivery_unknown"
     | "order_unsettled"
+    | "order_not_pointed"
     | "buyer_unknown"
     | "buyer_siren_missing"
     | "buyer_vat_missing"

@@ -15,6 +15,33 @@
       "information": false
     },
     {
+      "colonne": "public.order_pointage.pointed_by_staff_id",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre de la comptabilité a pointé un bon avant sa facture — « vu par untel, tel jour » (`order_pointage`, plan-pointage-avant-facture § 27). Le pointage est en ajout seulement ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "public.order_pointage.retracted_by_staff_id",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre de la comptabilité a dépointé un bon (`order_pointage`, plan-pointage-avant-facture § 27) ; vide quand le pointage est tombé tout seul.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "public.order_pointage_hold.updated_by_staff_id",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a allumé ou éteint « Le pointage retient la facture » (`order_pointage_hold`, plan-pointage-avant-facture § 28).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "public.counter_opening_attestations.attested_by_staff_id",
       "personne": "staff",
       "categorie": "auteur-geste",

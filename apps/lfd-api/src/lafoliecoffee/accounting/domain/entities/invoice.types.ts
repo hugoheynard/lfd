@@ -80,6 +80,8 @@ export interface InvoiceOrderReference {
   readonly deliveryNoteNumbers?: readonly string[];
   /** Remis mais pas soldé : le bloqueur arrête la facture (plan E6c2, § 1). Absent = soldé. */
   readonly unsettled?: boolean;
+  /** Tenu d'être pointé et pas pointé : le bloqueur retient la facture (pointage, § 28). Absent = rien. */
+  readonly notPointed?: boolean;
   /**
    * La livraison offerte du bon, figée à l'émission : la pièce la dit sans
    * relire la commande. Absente = rien d'offert, ou pièce émise avant.

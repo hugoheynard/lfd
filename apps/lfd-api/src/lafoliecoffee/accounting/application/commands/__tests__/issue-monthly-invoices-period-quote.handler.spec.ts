@@ -39,6 +39,7 @@ import {
   FixedIssuers,
   FixedModeDates,
   FixedPayerModes,
+  FixedPointage,
   MemoryInvoices,
   MemoryOutcomes,
 } from "./monthly-invoice-doubles.js";
@@ -117,6 +118,7 @@ function harness() {
   });
   const quotes = new MemoryPeriodQuotes(reader.quotedOrders);
   const cancelled = new FakeCancelled();
+  const pointage = new FixedPointage();
   const handler = new IssueMonthlyInvoicesHandler(
     reader,
     new FixedModeDates(),
@@ -137,17 +139,19 @@ function harness() {
       new RecordingRowsLock({ log: [] }),
       cancelled,
       commitments,
+      pointage,
       new UlidSequence(),
       durable,
       uow,
     ),
+    pointage,
     new UlidSequence(),
     events,
     clock,
     uow,
   );
   const run = () => handler.execute(new IssueMonthlyInvoicesCommand(ENTITY_ID, CLOSURE));
-  return { reader, invoices, outcomes, quotes, durable, events, cancelled, run };
+  return { reader, invoices, outcomes, quotes, durable, events, cancelled, pointage, run };
 }
 
 describe("IssueMonthlyInvoices — le devis de période (P2 bis)", () => {
@@ -280,5 +284,48 @@ describe("IssueMonthlyInvoices — le devis de période (P2 bis)", () => {
     expect(report.blocked[0]?.message).toContain("rangées dans un autre devis");
     expect(report.issued.map((issued) => issued.payerCompanyId)).toEqual([SCHOOL]);
     expect(h.durable.facts.map((fact) => fact.type)).toEqual([INVOICE_ISSUED]);
+  });
+});
+
+/**
+ * B3 du § 28 du plan du pointage : le contrôle du pointage passe AVANT le
+ * rangement en devis — un groupe retenu n'est ni facturé ni mis en devis.
+ */
+describe("IssueMonthlyInvoices — le devis de période et le pointage", () => {
+  it("un payeur sur devis dont un bon n'est pas pointé : ni devis, ni facture, retenu et nommé", async () => {
+    const h = harness();
+    const [pointed, unpointed] = [bon(ARMY), bon(ARMY)];
+    h.reader.orders = [pointed, unpointed];
+    h.pointage.unpointed.add(unpointed.orderId);
+
+    const report = await h.run();
+
+    expect(report.quoted).toBe(0);
+    expect(report.issued).toEqual([]);
+    expect(h.quotes.all()).toEqual([]);
+    expect(h.invoices.inserted).toEqual([]);
+    expect(report.blocked.map((blocked) => blocked.payerCompanyId)).toEqual([ARMY]);
+    expect(report.blocked[0]?.message).toContain(`ne sont pas pointés : ${unpointed.orderNumber}`);
+  });
+
+  it("le pointage tombé entre la préparation et le verrou retient le devis, et le dit", async () => {
+    const h = harness();
+    const order = bon(ARMY);
+    h.reader.orders = [order];
+    const original = h.pointage.unpointedAmong.bind(h.pointage);
+    let call = 0;
+    h.pointage.unpointedAmong = (ids) => {
+      call += 1;
+      // La relecture sous verrou du devis : un rattrapage a fait tomber le pointage.
+      if (call === 2) {
+        h.pointage.unpointed.add(order.orderId);
+      }
+      return original(ids);
+    };
+
+    const report = await h.run();
+
+    expect(h.quotes.all()).toEqual([]);
+    expect(report.blocked[0]?.message).toContain("ne sont pas pointés");
   });
 });

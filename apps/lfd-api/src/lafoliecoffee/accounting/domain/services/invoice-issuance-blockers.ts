@@ -43,6 +43,7 @@ export type InvoiceIssuanceBlockerCode =
   | "invoice_prefix_missing"
   | "order_delivery_unknown"
   | "order_unsettled"
+  | "order_not_pointed"
   | "buyer_unknown"
   | "buyer_siren_missing"
   | "buyer_vat_missing"
@@ -169,6 +170,12 @@ export interface InvoiceOrderFacts {
   readonly receivedOn: string | null;
   /** Remis, mais ses montants facturables ne sont pas posés (plan E6c2, § 1). Absent = soldé. */
   readonly unsettled?: boolean;
+  /**
+   * Le réglage « Le pointage retient la facture » le tient d'être pointé, et
+   * il ne l'est pas (`plan-pointage-avant-facture.md`, § 28). Absent = rien
+   * n'est retenu.
+   */
+  readonly notPointed?: boolean;
 }
 
 /**

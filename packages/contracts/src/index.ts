@@ -3805,6 +3805,33 @@ export type {
   StopAdjustmentOutcome,
 } from "./accounting-adjustment.js";
 export {
+  POINTAGE_GAP_CODES,
+  POINTAGE_MAX_CLOSURES,
+  POINTAGE_MAX_ORDERS,
+  POINTAGE_NOTE_MAX,
+  pointageClosurePayerQuerySchema,
+  pointageClosuresQuerySchema,
+  pointOrdersPayloadSchema,
+  setPointageHoldPayloadSchema,
+} from "./accounting-pointage.js";
+export type {
+  PointageClosureGroupView,
+  PointageClosurePayerGroupView,
+  PointageClosurePayerQuery,
+  PointageClosurePayerView,
+  PointageClosuresQuery,
+  PointageClosuresView,
+  PointageClosureVerdict,
+  PointageClosureView,
+  PointageGapCode,
+  PointageHoldView,
+  PointageMarkView,
+  PointageOrderBlockerCode,
+  PointageOrderView,
+  PointOrdersPayload,
+  SetPointageHoldPayload,
+} from "./accounting-pointage.js";
+export {
   FLOW_RATE_FULFILLMENTS,
   FLOW_RATE_MAX_DAYS,
   FLOW_RATE_SETTLEMENTS,

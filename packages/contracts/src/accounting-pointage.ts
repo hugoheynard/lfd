@@ -1,0 +1,197 @@
+import { z } from "zod";
+
+import type { InvoiceIssuanceBlockerView } from "./invoice-dossier.js";
+import type { BillingRhythmKind } from "./legal-entity.js";
+
+/**
+ * **Le pointage avant facture** — la vue par clôture, le pointage des bons et
+ * le réglage qui fait retenir la facture d'un payeur tant que ses bons ne
+ * sont pas pointés
+ * (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
+ * § 16, § 17, § 27 et § 28). Lecture sous `b2b_accounting_adjustments:read`,
+ * pointage sous `:write` ; le réglage sous `b2b_accounting`.
+ */
+
+/** Une fenêtre ne liste pas plus de clôtures : au-delà, la réponse le dit (`truncated`). */
+export const POINTAGE_MAX_CLOSURES = 12;
+
+/** Un geste de pointage ne prend pas plus de bons : une transaction, un verrou. */
+export const POINTAGE_MAX_ORDERS = 500;
+
+/** La note d'un pointage tient en ces caractères. */
+export const POINTAGE_NOTE_MAX = 500;
+
+/**
+ * Les écarts de v1 d'un bon — ceux que le dépôt sait lire (§ 27). Un bon qui
+ * en porte un ne se pointe pas.
+ */
+export const POINTAGE_GAP_CODES = [
+  "unsettled",
+  "awaiting_remainder",
+  "delivery_unknown",
+  "inconsistent",
+  "open_stop",
+] as const;
+export type PointageGapCode = (typeof POINTAGE_GAP_CODES)[number];
+
+/**
+ * Ce qui, sur un bon, retient la facture de son groupe — la part des
+ * bloqueurs de l'émission que la vue sait dire bon par bon.
+ */
+export type PointageOrderBlockerCode =
+  "order_not_pointed" | "order_unsettled" | "order_delivery_unknown";
+
+/**
+ * Le sort d'une facture à sa clôture : `will_leave`, elle partira si rien ne
+ * bouge ; `retained`, un bloqueur la retient (à venir) ou l'a retenue
+ * (passée, ses bons pas encore facturés) ; `resumed`, retenue à sa clôture,
+ * ses bons ont été facturés depuis.
+ */
+export type PointageClosureVerdict = "will_leave" | "retained" | "resumed";
+
+const daySchema = z.iso.date("date attendue au format AAAA-MM-JJ");
+
+/**
+ * `GET admin/accounting/adjustments/closures?entityId=&from=&to=` — les
+ * clôtures de l'entité dont l'instant tombe dans `[from, to[` (jours de
+ * Paris), au plus {@link POINTAGE_MAX_CLOSURES}.
+ */
+export const pointageClosuresQuerySchema = z
+  .object({ entityId: z.string().min(1), from: daySchema, to: daySchema })
+  .refine((query) => query.from < query.to, {
+    path: ["to"],
+    message: "La fin de la fenêtre doit suivre son début.",
+  });
+export type PointageClosuresQuery = z.infer<typeof pointageClosuresQuerySchema>;
+
+/** `GET …/closures/:closesAt/companies/:companyId?entityId=` — l'entité qui facture. */
+export const pointageClosurePayerQuerySchema = z.object({ entityId: z.string().min(1) });
+export type PointageClosurePayerQuery = z.infer<typeof pointageClosurePayerQuerySchema>;
+
+/**
+ * Le réglage « Le pointage retient la facture ». Ligne absente : `holds` faux
+ * et `enabledFrom` `null` — rien n'est retenu.
+ */
+export interface PointageHoldView {
+  readonly holds: boolean;
+  /** ISO — la mise en service ; seuls les bons soldés à partir de son jour de Paris sont tenus. */
+  readonly enabledFrom: string | null;
+}
+
+/** Une facture d'une clôture : un payeur × un mandat × un engagement, comme l'émission. */
+export interface PointageClosureGroupView {
+  readonly payerCompanyId: string;
+  readonly payerName: string;
+  /** La RUM du mandat effectif du groupe ; `null` : aucun. */
+  readonly mandateReference: string | null;
+  /** Le numéro d'engagement du groupe (organisme public) ; `null` : aucun. */
+  readonly budgetCommitmentNumber: string | null;
+  /** ISO — le début de la période du payeur close ici. */
+  readonly periodStartsAt: string;
+  /**
+   * Les bons du groupe : ceux que sa facture prendrait et ceux qu'elle
+   * signalerait hors facture — ou, retenue et passée, ceux qu'aucune facture
+   * n'a encore pris.
+   */
+  readonly orderCount: number;
+  /** Ceux qui retiennent la facture faute d'être pointés. */
+  readonly toPointCount: number;
+  readonly verdict: PointageClosureVerdict;
+  /** Les bloqueurs portés par ses bons, sans doublon. */
+  readonly orderBlockers: readonly PointageOrderBlockerCode[];
+  /** Les manques du vendeur et de l'acheteur (`payerIssuanceBlockers`). */
+  readonly payerBlockers: readonly InvoiceIssuanceBlockerView[];
+  /** Le groupe partira en devis de période (payeur public, numéro sur le devis). */
+  readonly periodQuote: boolean;
+  /**
+   * ISO — retenue : à émettre avant cet instant (le passage de la clôture
+   * suivante du payeur), sinon ses livraisons partiront sur la facture
+   * suivante. `null` hors d'une facture retenue.
+   */
+  readonly retainedUntil: string | null;
+  /** `AAAA-MM-JJ` — reprise : le jour où ses bons ont été facturés. */
+  readonly resumedOn: string | null;
+  /** Le refus rangé à la clôture passée, en clair ; `null` sinon. */
+  readonly retainedMessage: string | null;
+}
+
+/** Une clôture de l'entité : un instant où un groupe de payeurs reçoit sa facture. */
+export interface PointageClosureView {
+  /** ISO — minuit de Paris. */
+  readonly closesAt: string;
+  /** ISO — la veille à 23h55 : l'instant où la facture part. */
+  readonly issuesAt: string;
+  /** La facture de cette clôture est-elle déjà passée ? */
+  readonly passed: boolean;
+  /** Les rythmes qui clôturent ici. */
+  readonly modes: readonly BillingRhythmKind[];
+  readonly orderCount: number;
+  readonly toPointCount: number;
+  readonly retainedCount: number;
+  readonly groups: readonly PointageClosureGroupView[];
+}
+
+export interface PointageClosuresView {
+  readonly entityId: string;
+  readonly hold: PointageHoldView;
+  readonly closures: readonly PointageClosureView[];
+  /** La fenêtre comptait plus de {@link POINTAGE_MAX_CLOSURES} clôtures : la suite n'est pas listée. */
+  readonly truncated: boolean;
+}
+
+/** Le pointage vivant d'un bon. */
+export interface PointageMarkView {
+  /** ISO. */
+  readonly pointedAt: string;
+  /** La fiche staff qui a pointé. */
+  readonly pointedByStaffId: string;
+  readonly note: string;
+}
+
+/** Un bon d'un payeur dans sa clôture. */
+export interface PointageOrderView {
+  readonly orderId: string;
+  readonly orderNumber: string;
+  /** La société qui a commandé — le site, pour un sous-compte. */
+  readonly companyId: string;
+  /** `AAAA-MM-JJ` ; `null` : aucune date de livraison. */
+  readonly receivedOn: string | null;
+  /** `AAAA-MM-JJ` ; `null` : pas soldé. */
+  readonly settledOn: string | null;
+  /** TTC en centimes, celui que la facture lit. */
+  readonly totalCents: number;
+  readonly gaps: readonly PointageGapCode[];
+  /** Il retient la facture faute d'être pointé. */
+  readonly heldForPointage: boolean;
+  readonly pointage: PointageMarkView | null;
+}
+
+/** Une facture du payeur à cette clôture, et ses bons. */
+export interface PointageClosurePayerGroupView extends PointageClosureGroupView {
+  readonly orders: readonly PointageOrderView[];
+}
+
+export interface PointageClosurePayerView {
+  readonly entityId: string;
+  readonly closesAt: string;
+  readonly issuesAt: string;
+  readonly passed: boolean;
+  readonly payerCompanyId: string;
+  readonly hold: PointageHoldView;
+  readonly groups: readonly PointageClosurePayerGroupView[];
+}
+
+/**
+ * `POST …/closures/:closesAt/companies/:companyId/pointage` — pointer ces
+ * bons, en un geste. Refusé EN ENTIER si l'un a un écart ; un bon déjà pointé
+ * est ignoré. La borne du lot est jugée par la commande.
+ */
+export const pointOrdersPayloadSchema = z.strictObject({
+  orderIds: z.array(z.string().min(1)).min(1),
+  note: z.string().default(""),
+});
+export type PointOrdersPayload = z.infer<typeof pointOrdersPayloadSchema>;
+
+/** `PUT admin/accounting/settings/pointage` — allumer ou éteindre le blocage. */
+export const setPointageHoldPayloadSchema = z.strictObject({ holds: z.boolean() });
+export type SetPointageHoldPayload = z.infer<typeof setPointageHoldPayloadSchema>;
