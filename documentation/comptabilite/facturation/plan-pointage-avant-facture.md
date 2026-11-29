@@ -2249,6 +2249,9 @@ déploiement.
   - un bac chargé, une tournée partie ou un arrêt vivant sont refusés en v1,
     avec le geste de sortie ;
   - le client n'est pas prévenu, sauf si l'équipe coche la case.
+  - le complément et le remplacement (§ 35) : le palier de la quantité totale
+    livrée, la remise habituelle du client, et le refus sur une facture déjà
+    partie. Tranchés par Hugo le 2026-11-29.
   - le doublon découvert le matin : la marchandise revient au stock le jour
     même et se met de côté un jour passé (§ 32), et deux questions y restent
     ouvertes.
@@ -2928,3 +2931,17 @@ sequenceDiagram
 13. **L'impression d'une mention par bon sur la facture** (« Complément de… », « En remplacement de… ») : pas ouvert.
 14. **L'acceptation par `lint:import-cycles` et par la matrice des frontières** d'un port des commandes injecté dans `delivery-notes/` pour P7b : direction plausible (`order-billing-closer.ts:7-12`), mais la règle n'a pas été lue.
 15. **P7b ne se bâtit qu'après P6**, qui n'existe pas encore dans le code.
+
+### Tranché par Hugo (2026-11-29) — l'emporte sur les points 1 à 3 ci-dessus
+
+Exemple : 10 croissants commandés, 12 livrés, personne ne l'a saisi.
+
+1. **Le palier** : les 2 croissants en plus se paient au palier de la
+   **quantité totale livrée** de l'article (12), et non au palier de 2. On ne
+   facture jamais plus que si la commande avait été bien saisie.
+2. **La remise habituelle du client** (un pourcentage permanent) s'applique
+   au complément, comme le reliquat la rejoue.
+3. **L'origine déjà facturée** : refus. Le pointage retient la facture, donc
+   le cas ne devrait pas arriver. S'il arrive, on ne touche pas à la facture
+   partie : la sortie est l'avoir, ou la contestation, après coup (P8). La
+   phrase du refus le dit.
