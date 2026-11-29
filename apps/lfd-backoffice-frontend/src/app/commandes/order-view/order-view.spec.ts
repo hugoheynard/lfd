@@ -96,7 +96,8 @@ const panel = (h: RouterTestingHarness, key: string) => {
 
 const DETAIL = [
   'lfd-order-detail',
-  'lfd-order-detail app-order-placed-by[asideTop]',
+  'lfd-order-detail app-order-placed-by[asideMiddle]',
+  'lfd-order-detail app-order-review-card[asideMiddle]',
   'lfd-order-detail app-order-no-show[belowComposition]',
   'lfd-order-detail app-order-shortfall-banner[belowComposition]',
   'lfd-order-detail app-order-shortfall-decision[belowComposition]',
@@ -223,6 +224,13 @@ describe('OrderViewComponent — les onglets', () => {
     ]);
     // L'annulation n'est pas sous la composition : elle clôt le rail droit.
     expect(detail?.querySelector('app-order-cancel[asideBottom]')).not.toBeNull();
+    // Le rail droit, dans l'ordre : le contact, la vérification, puis l'annulation
+    // (montants et acheminement les précèdent dans `lfd-order-detail`, slot `asideMiddle`).
+    const rail = detail?.innerHTML ?? '';
+    const at = (needle: string): number => rail.indexOf(needle);
+    expect(at('<app-order-placed-by')).toBeGreaterThan(-1);
+    expect(at('<app-order-placed-by')).toBeLessThan(at('<app-order-review-card'));
+    expect(at('<app-order-review-card')).toBeLessThan(at('<app-order-cancel'));
     // Rien en pleine largeur sous les trois colonnes : le panneau ne porte que le détail.
     expect(panel(h, 'detail').children).toHaveLength(1);
   });

@@ -68,8 +68,6 @@
             [departed]="departed()"
             (lineSelected)="explain($event)"
           >
-            <!-- Le contact, en tête du rail : la personne à rappeler, d'un geste. -->
-            <app-order-placed-by asideTop [order]="o" />
             <!-- Une commande née d'un reliquat : le lien vers son origine. -->
             <app-order-backorder-origin asideTop [origin]="o.backorderOrigin ?? null" />
             <!-- Un départ décidé : le commandé à côté du livré (facturable). -->
@@ -96,8 +94,11 @@
                 }
               </div>
             }
-            <!-- La vérification d'une commande pro passée par le client seul : rien hors de ce périmètre. -->
-            <app-order-review-card asideTop [order]="o" (changed)="load()" />
+            <!-- Après les montants et l'acheminement : le contact, la personne à
+                 rappeler d'un geste, puis la vérification d'une commande pro
+                 passée par le client seul (rien hors de ce périmètre). -->
+            <app-order-placed-by asideMiddle [order]="o" />
+            <app-order-review-card asideMiddle [order]="o" (changed)="load()" />
 
             <!-- Les limites passées, juste sous le tableau : leur ligne porte le badge « hors délai ». -->
             <app-order-item-limit-overrides-card

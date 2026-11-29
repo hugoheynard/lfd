@@ -389,6 +389,10 @@
             </section>
           }
 
+          <!-- Après les montants et l'acheminement (côté staff : le contact,
+             puis la vérification). Vide par défaut : la boutique n'y voit rien. -->
+          <ng-content select="[asideMiddle]" />
+
           <!-- Le back-office les sort du rail pour son onglet « Documents » (`showDocuments`). -->
           @if (showDocuments() && documents().length > 0) {
             <section class="od-card">
