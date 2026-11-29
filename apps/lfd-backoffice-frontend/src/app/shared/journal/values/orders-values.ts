@@ -70,6 +70,7 @@ export const TRANSFER_UNPLACED_CAUSE = domain('raison d’un transfert sans tour
 export const STOP_DECISION_SOURCE = domain('origine d’une décision sur un arrêt', {
   staff: 'Un commercial',
   setting: 'Le réglage de livraison',
+  adjustment: 'Un rattrapage de la comptabilité',
 });
 
 /**
