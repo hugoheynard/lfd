@@ -213,7 +213,7 @@ export class OrderingGridPage {
   /** Lit un réglage permis ; non permis ou en échec, il reste `null` : « non lu ». */
   private async read<T>(
     allowed: boolean,
-    fetch: () => Promise<T>,
+    load: () => Promise<T>,
     into: { set(value: T | null): void },
   ): Promise<void> {
     if (!allowed) {
@@ -221,7 +221,7 @@ export class OrderingGridPage {
       return;
     }
     try {
-      into.set(await fetch());
+      into.set(await load());
     } catch {
       into.set(null);
     }
