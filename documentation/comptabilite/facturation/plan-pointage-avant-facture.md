@@ -1133,3 +1133,97 @@ premier déploiement ne coûte qu'un commit ; après, c'est une migration.
 **Au déploiement** : accorder `b2b_accounting_adjustments` à l'écran des
 rôles (`:write` à qui rattrape, `:read` au superviseur). Sans ce droit, la
 page reste invisible, sans erreur.
+
+## 23. P10, précisé — le taux de commandes sans rattrapage (2026-11-29)
+
+Conçu sur le § 20, et vérifié contre ce que P3 et P4 ont bâti. Demandé par
+Hugo : « enchaîne avec P10 ».
+
+### La règle, exactement
+
+Pour une période `[from, to[` de jours de Paris :
+
+- **Servies** (le dénominateur) : les commandes dont le **jour demandé**
+  (`orders.requested_delivery_date`) tombe dans la période et **avant
+  aujourd'hui**, ni brouillon, ni annulées. Toutes les clientèles et tous
+  les règlements. Une commande du jour n'entre qu'au lendemain : elle a
+  encore le temps de passer par le flux. Quand l'annulation constatée (R5)
+  existera, une commande close par elle restera au dénominateur.
+- **Rattrapées** : celles qui ont **au moins une ligne** dans
+  `accounting_adjustment`, quelle que soit sa date d'enregistrement.
+- **En souffrance** : celles qui ne sont pas rattrapées, et qui :
+  - ne sont **pas remises** (`handed_over_at` nul) ;
+  - **ou** ont un **arrêt ouvert** sur une tournée partie. La livraison
+    répond par une lecture nommée qu'elle publie (§ 23, « Où »), jamais par
+    une jointure.
+- **Passées par le flux** = servies − rattrapées − en souffrance.
+- **Le taux** = passées / servies, arrondi à l'unité pour l'affichage, avec
+  les trois comptes à côté. Un taux sans ses comptes ne se lit pas.
+
+Une commande compte **une fois** au taux, même avec trois gestes. Les gestes
+se comptent **tous** dans le détail.
+
+### Depuis quand on mesure
+
+Le taux n'a de sens qu'à partir du jour où les rattrapages ont été tracés.
+**Une ligne posée par une migration** donne ce jour :
+`accounting_adjustment_measure(measured_from timestamptz)`, une seule ligne,
+écrite par `INSERT … VALUES (now())` dans la migration de P10. En production,
+c'est donc l'instant du déploiement, et en dev celui de la migration. Pas de
+constante écrite dans le code : elle serait fausse sur l'un des deux.
+
+Une période qui commence avant ce jour est bornée à ce jour et le dit : « mesuré
+depuis le 30 novembre ». Une période qui finit avant rend « non mesuré », et
+jamais 100 %.
+
+### Le détail
+
+- **Par geste** : `handover_recorded`, `stop_handed_over`,
+  `stop_already_handed_over`, `stop_brought_back`, `stop_order_cancelled`. Le
+  nombre de gestes, et le nombre de commandes touchées.
+- **Par motif** (`reason_code`) : c'est lui qui dit quoi réparer dans
+  l'exploitation.
+- **Par mode** : retrait ou livraison (`fulfillment_method`), et au compte,
+  carte ou en boutique. Pour chacun : servies, passées, taux.
+- **La courbe** : le taux semaine par semaine, sur les douze dernières
+  semaines (lundi au dimanche, Paris), bornée au jour de mesure.
+
+### Où
+
+- **Lecture** : `GetFlowRateQuery { from, to }` et son handler, dans
+  `lafoliecoffee/accounting/adjustments/`, avec un port de lecture
+  `FlowRateReader` dont l'adaptateur Prisma **compte en SQL** : `count` et
+  `groupBy` sur `orders` et `accounting_adjustment`, même bloc et même
+  schéma. Jamais en chargeant les commandes.
+- **Les arrêts ouverts** : une lecture nommée de plus, publiée par la
+  livraison dans `delivery/channels/commerce/` à côté de `OpenStopsReader` :
+  `OpenStopOrdersReader.orderIdsServedBetween(from, to)`, qui rend les
+  identifiants de commande des arrêts ouverts dont le jour de tournée tombe
+  dans la période. C'est **le même critère** que la liste de P4, écrit une
+  seule fois dans l'adaptateur.
+- **Route** : `GET admin/accounting/adjustments/flow-rate?from=&to=` sous
+  `b2b_accounting_adjustments:read`. Le contrat `FlowRateView` (taux, trois
+  comptes, `measuredFrom`, `measured: boolean`, détail, courbe).
+- **Écran** :
+  - en tête de Comptabilité › Rattrapages, au-dessus des onglets : le taux
+    du mois en cours, ses trois comptes, un sélecteur de période (ce mois,
+    le mois dernier, douze semaines) et la courbe ;
+  - le détail sous un dépliant ;
+  - une tuile sur le tableau de bord de la Comptabilité, visible avec le
+    droit de lecture, qui renvoie à la page.
+
+### Tests
+
+- **Domaine** : le calcul pur (taux, arrondi, période bornée au jour de
+  mesure, non mesuré, semaines de Paris).
+- **Application** : les lecteurs mockés, et l'union des souffrances sans
+  double compte (une commande non remise **et** à l'arrêt ouvert compte une
+  fois).
+- **E2e** :
+  - quatre commandes servies hier, une rattrapée, une non remise, une à
+    l'arrêt ouvert remise au comptoir, une passée par le flux : 25 %, et les
+    comptes 4 / 1 / 2 ;
+  - une commande annulée est hors du dénominateur ;
+  - une commande d'aujourd'hui est hors du dénominateur ;
+  - une période avant la mesure rend « non mesuré » ;
+  - les droits (403).
