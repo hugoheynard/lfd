@@ -88,6 +88,16 @@ describe("l'arrêt automatique, lu de l'heure limite générale", () => {
       tranches: { mode: "computed", fixedTranches: [] },
       // Le rangement du fournil : par racine, sans intertitres, en mode boutique.
       display: { showSubcategories: false, grouping: "shelf" },
+      // Les exemplaires du dossier : un partout, deux BL.
+      dossierCopies: {
+        cover: 1,
+        recap: 1,
+        calendar: 1,
+        orders: 1,
+        deliveryNotes: 2,
+        resupplies: 1,
+        functionSheets: 1,
+      },
     });
   });
 

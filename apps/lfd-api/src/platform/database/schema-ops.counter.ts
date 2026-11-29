@@ -280,6 +280,7 @@ const NON_PUBLIC_SCHEMA_OF_MODEL: Readonly<Record<string, string>> = {
   ProductionTrancheSettings: "production",
   // Le rangement du fournil (Réglages › Production, 2026-10-30) : un réglage unique.
   ProductionDisplaySettings: "production",
+  ProductionDossierCopySettings: "production",
   // Les raccourcis du fournil (Réglages › Production, 2026-10-28) : un réglage par produit.
   ProductionBatchShortcut: "production",
   // Les postes du fournil et le poste de chaque produit (Réglages › Production, 2026-11-16).
