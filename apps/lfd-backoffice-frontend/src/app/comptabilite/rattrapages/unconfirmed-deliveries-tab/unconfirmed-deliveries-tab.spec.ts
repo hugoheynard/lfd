@@ -12,12 +12,16 @@ import { PermissionsStore } from '../../../auth/permissions.store';
 import { NotifyService } from '../../../notify.service';
 import { AccountingAdjustmentsService } from '../../accounting-adjustments.service';
 import { HandoverAdjustmentDialog } from '../handover-adjustment-dialog/handover-adjustment-dialog';
+import { ObservedCancellationDialog } from '../observed-cancellation-dialog/observed-cancellation-dialog';
 import { UnconfirmedDeliveriesTab } from './unconfirmed-deliveries-tab';
 
 /**
  * Ce que ces cas tiennent : la liste dit le numéro, le client, le jour, le
  * mode et le total ; le vide le dit en clair ; sans `:write`, aucun geste ;
- * un retrait enregistré fait sortir la ligne et le dit par un toast.
+ * un retrait enregistré fait sortir la ligne et le dit par un toast ;
+ * « Constater l'annulation » s'offre sur toute ligne, retrait ou livraison,
+ * avec les autres lignes du même client pour la commande gardée, et une
+ * proposition faite se dit puis relit l'onglet.
  */
 
 // Des jours seulement affichés : aucun n'est comparé à l'horloge.
@@ -181,6 +185,94 @@ describe('UnconfirmedDeliveriesTab', () => {
     expect(opened).toEqual([{ component: HandoverAdjustmentDialog, data: { order: order() } }]);
     expect(toasts).toEqual(['Retrait de la commande CMD-2026-0042 enregistré.']);
     expect(page.textContent).toContain('Aucun bon à constater');
+  });
+
+  it('sans le droit d’écrire, aucun « Constater l’annulation »', async () => {
+    const { page } = await render({
+      lists: [[order(), order({ orderId: 'ord_2', fulfillmentMethod: 'delivery' })]],
+      permissions: READER,
+    });
+
+    expect(page.querySelector('[data-propose-cancellation]')).toBeNull();
+  });
+
+  it('« Constater l’annulation » s’offre sur un retrait comme sur une livraison', async () => {
+    const { page } = await render({
+      lists: [[order(), order({ orderId: 'ord_2', fulfillmentMethod: 'delivery' })]],
+      permissions: WRITER,
+    });
+
+    expect(page.querySelector('[data-propose-cancellation="ord_1"]')?.textContent).toContain(
+      'Constater l’annulation',
+    );
+    expect(page.querySelector('[data-propose-cancellation="ord_2"]')).not.toBeNull();
+    expect(page.querySelector('[data-delivery-by-stop]')).not.toBeNull();
+  });
+
+  it('la commande gardée se choisit parmi les autres lignes du même client', async () => {
+    const { fixture, page, opened } = await render({
+      lists: [
+        [
+          order(),
+          order({
+            orderId: 'ord_2',
+            orderNumber: 'CMD-2026-0043',
+            fulfillmentMethod: 'delivery',
+            totalCents: 1_000,
+          }),
+          order({ orderId: 'ord_3', orderNumber: 'CMD-2026-0044', companyId: 'co_2' }),
+        ],
+      ],
+      permissions: WRITER,
+    });
+
+    page.querySelector<HTMLButtonElement>('[data-propose-cancellation="ord_1"]')?.click();
+    await fixture.whenStable();
+
+    expect(opened).toHaveLength(1);
+    expect(opened[0]?.component).toBe(ObservedCancellationDialog);
+    expect(opened[0]?.data).toEqual({
+      orderId: 'ord_1',
+      orderNumber: 'CMD-2026-0042',
+      payerName: 'Café des Arts',
+      keptChoices: [
+        {
+          orderId: 'ord_2',
+          label: expect.stringMatching(/^CMD-2026-0043 — livraison le 27 nov\. 2026 — 10,00\s€$/),
+        },
+      ],
+      keptScope: 'unconfirmed',
+    });
+  });
+
+  it('une annulation proposée se dit, et l’onglet se relit', async () => {
+    const { fixture, page, toasts } = await render({
+      lists: [[order()], [order({ orderNumber: 'CMD-2026-0042-relue' })]],
+      permissions: WRITER,
+      dialogOutcome: true,
+    });
+
+    page.querySelector<HTMLButtonElement>('[data-propose-cancellation="ord_1"]')?.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(toasts).toEqual(['Proposée : une autre personne doit la valider.']);
+    expect(page.textContent).toContain('CMD-2026-0042-relue');
+  });
+
+  it('une annulation abandonnée ne dit rien et ne relit pas', async () => {
+    const { fixture, page, toasts } = await render({
+      lists: [[order()], []],
+      permissions: WRITER,
+      dialogOutcome: undefined,
+    });
+
+    page.querySelector<HTMLButtonElement>('[data-propose-cancellation="ord_1"]')?.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(toasts).toEqual([]);
+    expect(page.textContent).toContain('CMD-2026-0042');
   });
 
   it('un dialogue fermé sans enregistrer laisse la ligne', async () => {

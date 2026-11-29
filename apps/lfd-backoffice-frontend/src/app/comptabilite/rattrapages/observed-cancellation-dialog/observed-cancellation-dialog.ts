@@ -43,13 +43,29 @@ export interface KeptOrderChoice {
   readonly label: string;
 }
 
+/**
+ * D'où viennent les bons candidats à la commande gardée : les bons du client
+ * dans une clôture, ou ses autres bons « À constater ».
+ */
+export type KeptChoicesScope = 'closure' | 'unconfirmed';
+
 /** Ce que le dialogue reçoit : le bon, son client, et les autres bons de ce client. */
 export interface ObservedCancellationDialogData {
   readonly orderId: string;
   readonly orderNumber: string;
   readonly payerName: string;
   readonly keptChoices: readonly KeptOrderChoice[];
+  /** Où `keptChoices` a été lu ; `closure` faute de le dire. */
+  readonly keptScope?: KeptChoicesScope | undefined;
 }
+
+/** Ce que le dialogue dit d'un doublon sans autre bon où choisir la commande gardée. */
+const NO_KEPT_CHOICE: Readonly<Record<KeptChoicesScope, string>> = {
+  closure:
+    'Aucun autre bon de ce client dans cette clôture : la commande gardée se choisit parmi eux. Constatez le doublon depuis la clôture où vit la commande gardée.',
+  unconfirmed:
+    'Aucun autre bon de ce client n’attend d’être constaté : la commande gardée se choisit parmi eux.',
+};
 
 /** L'aperçu lu pour une cause et une commande gardée : il ne vaut que pour elles. */
 interface PreviewReading {
@@ -131,6 +147,9 @@ export class ObservedCancellationDialog implements FoldPanelContent<ObservedCanc
   );
   protected readonly noKeptChoice = computed(
     () => this.asksKept() && this.data().keptChoices.length === 0,
+  );
+  protected readonly noKeptChoiceSentence = computed(
+    () => NO_KEPT_CHOICE[this.data().keptScope ?? 'closure'],
   );
 
   /** La cause et la commande gardée telles qu'elles demandent un aperçu ; `null` s'il manque l'une. */

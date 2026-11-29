@@ -199,7 +199,7 @@ export class ApproveProposalHandler implements ICommandHandler<
         validatedProposalNotice({
           adjustment,
           reference: proposal.orderReference,
-          label: executor.label,
+          gesture: executor.gesture,
         }),
       );
       const approval = { adjustmentId: adjustment.id, alreadyApproved: false, result };

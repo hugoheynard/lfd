@@ -184,6 +184,18 @@ describe('ObservedCancellationDialog', () => {
     expect(submit(page)?.disabled).toBe(true);
   });
 
+  it('depuis « À constater », le doublon sans autre bon le dit sans renvoyer à une clôture', async () => {
+    const { fixture, page, settle } = await render({
+      data: { ...DATA, keptChoices: [], keptScope: 'unconfirmed' },
+    });
+
+    await chooseCause(fixture, 'duplicate', settle);
+
+    const callout = page.querySelector('[data-observed-no-kept]')?.textContent ?? '';
+    expect(callout).toContain('Aucun autre bon de ce client n’attend d’être constaté');
+    expect(callout).not.toContain('clôture');
+  });
+
   it('le refus de l’aperçu s’affiche tel quel, et « Proposer » reste fermé', async () => {
     const refusal = 'Un bac de livraison est chargé : déchargez le bac au dépôt, puis recommencez.';
     const { fixture, page, settle } = await render({

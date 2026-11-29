@@ -1,4 +1,8 @@
-import { BUSINESS_TIME_ZONE, type StopAdjustmentOutcome } from "@lfd/contracts";
+import {
+  BUSINESS_TIME_ZONE,
+  type AdjustmentProposalGesture,
+  type StopAdjustmentOutcome,
+} from "@lfd/contracts";
 
 import type { AccountingAdjustment } from "../../domain/entities/accounting-adjustment.js";
 import type { AdjustmentNotice } from "./adjustment-bell.js";
@@ -105,20 +109,60 @@ export interface ValidatedProposalFacts {
   readonly adjustment: AccountingAdjustment;
   /** Le numéro de la commande à la proposition. */
   readonly reference: string;
-  /** Ce que le geste est, en mots : « annulation constatée ». */
-  readonly label: string;
+  readonly gesture: AdjustmentProposalGesture;
 }
+
+/** Ce qu'un geste validé dit de lui : son nom, son article élidé ou non, et l'accord. */
+interface ValidatedGestureWords {
+  /** « annulation constatée » — l'objet de la notification. */
+  readonly noun: string;
+  /** « l'annulation constatée », « le livré corrigé » — la phrase. */
+  readonly definite: string;
+  /** « validée », « validé » : accordé au genre du nom. */
+  readonly validated: string;
+}
+
+/**
+ * Les mots de chaque geste validé, un par geste : une table exhaustive, pour
+ * qu'un geste neuf ne puisse pas sonner sans avoir écrit son article et son
+ * accord — un article collé au libellé (« l'livré corrigé ») ne se voit qu'à
+ * la lecture.
+ */
+const VALIDATED_GESTURE_WORDS: Readonly<Record<AdjustmentProposalGesture, ValidatedGestureWords>> =
+  {
+    observed_cancellation: {
+      noun: "annulation constatée",
+      definite: "l'annulation constatée",
+      validated: "validée",
+    },
+    delivered_correction: {
+      noun: "livré corrigé",
+      definite: "le livré corrigé",
+      validated: "validé",
+    },
+    supplement: {
+      noun: "complément constaté après coup",
+      definite: "le complément constaté après coup",
+      validated: "validé",
+    },
+    substitution: {
+      noun: "article remplacé",
+      definite: "l'article remplacé",
+      validated: "validé",
+    },
+  };
 
 /** Une proposition validée sonne comme un rattrapage : l'auteur est nommé, la validation dite. */
 export function validatedProposalNotice(facts: ValidatedProposalFacts): AdjustmentNotice {
+  const words = VALIDATED_GESTURE_WORDS[facts.gesture];
   const selfApproved = facts.adjustment.approval?.selfApproved === true;
   const validation = selfApproved
-    ? "validée par son auteur, qui en tient le droit"
-    : "validée par une autre personne";
+    ? `${words.validated} par son auteur, qui en tient le droit`
+    : `${words.validated} par une autre personne`;
   return {
     adjustment: facts.adjustment,
-    subject: `Rattrapage : ${facts.label} de ${facts.reference} validée`,
+    subject: `Rattrapage : ${words.noun} de ${facts.reference} ${words.validated}`,
     bodyBy: (author) =>
-      `${author} a proposé l'${facts.label} de ${facts.reference}, ${validation}. Motif : ${facts.adjustment.reason.describe()}.`,
+      `${author} a proposé ${words.definite} de ${facts.reference}, ${validation}. Motif : ${facts.adjustment.reason.describe()}.`,
   };
 }

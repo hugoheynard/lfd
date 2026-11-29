@@ -38,7 +38,7 @@ Quand un geste manque, la suite reste coincée, souvent sans bruit :
 | Moins est parti que commandé, sans que personne le déclare         | le client est facturé de ce qu'il n'a pas reçu                                     | « Corriger le livré »                                                                          |
 | Un article est parti en plus, hors commande                        | il n'est jamais facturé                                                            | « Un article en plus »                                                                         |
 | Un article a été remplacé par un autre (rupture, produit voisin)   | facturé au commandé, le remplaçant jamais facturé                                  | « Un article remplacé »                                                                        |
-| La commande ne partira jamais : doublon, pas livrée, client absent | elle reste « prête » pour toujours et attend une facture qui ne viendra pas        | « Constater l'annulation » (voir la limite)                                                    |
+| La commande ne partira jamais : doublon, pas livrée, client absent | elle reste « prête » pour toujours et attend une facture qui ne viendra pas        | « Constater l'annulation »                                                                     |
 | Une erreur est trouvée après la facture                            | la facture émise est gelée                                                         | **aucun** : l'avoir de l'équipe n'existe pas                                                   |
 | Le retrait a été saisi, mais à la mauvaise heure                   | la date de réception est gelée                                                     | aucun, par décision ([la date de réception](../../commandes/la-commande/date-de-reception.md)) |
 
@@ -149,11 +149,23 @@ leur sort en une phrase (« Validée : … », la note d'un refus, le message d'
 #### Onglet « À constater »
 
 Les bons servis avant aujourd'hui dont personne n'a enregistré le retrait.
+C'est là que vit une commande qui ne partira jamais : elle n'est dans aucune
+clôture, qui ne prend que des bons soldés ou remis.
 
 - Une commande en retrait a son bouton **« Enregistrer le retrait »**.
 - Une commande en livraison n'en a pas : elle dit « Par l'arrêt de sa
   tournée » et mène à l'onglet « Arrêts ouverts », parce que son jour de
   réception doit être celui de la tournée.
+- Toute ligne, retrait ou livraison, a aussi **« Constater l'annulation »**,
+  pour un doublon, une commande ni livrée ni remise par nous, ou un client
+  absent. La commande gardée d'un doublon se choisit parmi les autres lignes
+  du même client. Une fois la proposition faite, l'écran dit « Proposée : une
+  autre personne doit la valider. » et relit l'onglet ; la ligne reste
+  jusqu'à la validation.
+- La liste ne dit pas qu'une proposition attend déjà sur un bon : le bouton
+  s'y offre quand même, et « Proposer » reçoit le refus, affiché dans le
+  dialogue : « Une proposition attend déjà sur cette commande (…) : faites-la
+  valider, refuser ou retirer avant d'en proposer une autre. »
 
 #### Onglet « Arrêts ouverts »
 
@@ -230,7 +242,7 @@ propose, une autre valide, et rien n'a lieu avant la validation.
 | ---------------------- | -------------------------- | ----------------- | ------------------------------------------------------ |
 | Enregistrer le retrait | À constater                | non               | la commande devient facturable, au jour déclaré        |
 | Constater l'arrêt      | Arrêts ouverts             | non               | remise : facturable au jour de la tournée              |
-| Constater l'annulation | Clôtures, sur un bon       | oui               | la commande sort de la facture ; carte remboursée      |
+| Constater l'annulation | À constater ; Clôtures     | oui               | la commande sort de la facture ; carte remboursée      |
 | Corriger le livré      | Clôtures, sur un bon remis | oui               | le montant facturable baisse au livré                  |
 | Un article en plus     | Clôtures, sur un bon remis | oui               | une petite commande de complément, sur la même facture |
 | Un article remplacé    | Clôtures, sur un bon remis | oui               | le livré baisse, le remplaçant entre, jamais plus cher |
@@ -311,14 +323,12 @@ Chaque geste demande un **motif** dans une liste fermée, et un texte libre
   ou une tournée partie (constater l'arrêt d'abord) ; un doublon de lui-même,
   d'une commande annulée, d'un autre payeur, ou un doublon croisé.
 
-⚠️ **La limite de l'écran, aujourd'hui.** Le bouton vit sur les bons d'une
-clôture. Or une clôture ne liste que ce que la facture prendrait : des bons
-**remis**. Une commande qui ne partira jamais n'est donc dans aucune clôture
-(elle est dans « À constater », qui n'a pas ce bouton), et le bouton, sur un
-bon remis, reçoit le refus « Cette commande est déjà retirée : elle ne
-s'annule plus. » Le geste marche côté serveur, éprouvé par ses tests ; son
-entrée à l'écran reste à placer là où sont les commandes qui ne partiront
-jamais.
+**Où le trouver.** Une commande qui ne partira jamais n'est dans aucune
+clôture, qui ne prend que des bons soldés ou remis : elle est dans **« À
+constater »**, et c'est là que le geste s'offre, sur chaque ligne. La commande
+gardée d'un doublon s'y choisit parmi les autres lignes du même client. Le
+bouton existe aussi sur les bons d'une clôture ; sur un bon remis, il reçoit
+le refus « Cette commande est déjà retirée : elle ne s'annule plus. »
 
 #### Corriger le livré
 
@@ -495,8 +505,9 @@ de valider ses propres rattrapages, sans quoi personne ne peut valider.
 - **L'avoir de l'équipe.** Une facture émise ne se corrige pas dans le système.
   Le sujet est mis de côté par Hugo le 2026-11-29 :
   [`plan-avoir-de-l-equipe.md`](plan-avoir-de-l-equipe.md).
-- **L'entrée à l'écran de « Constater l'annulation »** pour une commande qui ne
-  partira jamais (voir plus haut).
+- **Un doublon dont la commande gardée est déjà remise**, depuis « À
+  constater » : la commande gardée ne se choisit que parmi les autres lignes
+  de l'onglet, et une commande remise n'y est plus.
 - **Les gestes d'argent ne valent que pour une commande au compte.** Une
   commande payée par carte ou réglée en boutique ne se corrige pas.
 - **Un seul article** par geste à l'écran, saisi **par sa référence** (pas de
@@ -520,7 +531,7 @@ de valider ses propres rattrapages, sans quoi personne ne peut valider.
 | dire qu'il est parti moins que commandé                    | Clôtures › le client › un bon remis                       | « Corriger le livré », puis une validation   |
 | facturer un article livré en plus                          | Clôtures › le client › un bon remis                       | « Un article en plus », puis une validation  |
 | dire qu'un article a été remplacé                          | Clôtures › le client › un bon remis                       | « Un article remplacé », puis une validation |
-| annuler un doublon ou une commande jamais honorée          | Clôtures › le client › le bon                             | « Constater l'annulation » (voir la limite)  |
+| annuler un doublon ou une commande jamais honorée          | Rattrapages › À constater                                 | « Constater l'annulation », puis validation  |
 | valider ou refuser ce que les autres ont proposé           | Rattrapages › À valider                                   | « Valider » ou « Refuser »                   |
 | suivre mes propositions, en retirer une                    | Rattrapages › Mes propositions                            | lire le sort, « Retirer »                    |
 | savoir si l'équipe suit le flux                            | Rattrapages, en tête ; tableau de bord de la Comptabilité | la carte du taux, la tuile                   |
@@ -917,17 +928,24 @@ geste qui la toucherait refuse, en le disant.
 
 **Les limites, et ce qui reste à faire :**
 
-- **« Constater l'annulation » n'a pas d'entrée utile à l'écran** : le bouton
-  vit sur les bons d'une clôture, qui sont tous remis (l'assiette ne prend que
-  des bons soldés ou remis, et un solde exige `fulfilled`,
-  `orders/domain/entities/order-billing.ts`), et l'annulation refuse une
-  commande retirée. Une commande qui ne partira jamais est dans « À
-  constater », sans ce bouton. La route et la validation marchent (e2e
+- **« Constater l'annulation » s'ouvre surtout depuis « À constater »**
+  (`unconfirmed-deliveries-tab`, qui ouvre `observed-cancellation-dialog`
+  avec `keptScope: 'unconfirmed'`) : une commande qui ne partira jamais n'est
+  dans aucune clôture (l'assiette ne prend que des bons soldés ou remis, et un
+  solde exige `fulfilled`, `orders/domain/entities/order-billing.ts`), et
+  l'annulation refuse une commande retirée. Le bouton des bons d'une clôture
+  (`order-adjustment-gestures`) reste, et reçoit ce refus sur un bon remis.
+  La route et la validation sont éprouvées par les e2e
   `apps/lfd-api/test/order-observed-cancellation.e2e-spec.ts` et
-  `apps/lfd-api/test/accounting-adjustment-proposals.e2e-spec.ts`).
-- **La commande gardée d'un doublon** ne se choisit que parmi les autres bons
-  du même client dans la même clôture ; l'aperçu ne prend qu'un identifiant,
-  pas un numéro de commande.
+  `apps/lfd-api/test/accounting-adjustment-proposals.e2e-spec.ts`.
+- **`UnconfirmedDeliveryView` ne dit pas qu'une proposition attend** : le
+  geste s'offre sur chaque ligne, et c'est `ProposalAlreadyPendingError`, au
+  moment de proposer, qui le dit dans le dialogue.
+- **La commande gardée d'un doublon** ne se choisit que parmi les bons que
+  l'écran a sous la main : les autres bons du même client dans la même
+  clôture, ou les autres lignes du même client (`companyId`) dans « À
+  constater » — une commande gardée déjà remise n'y est donc pas. L'aperçu ne
+  prend qu'un identifiant, pas un numéro de commande.
 - **Au compte seulement** pour le livré corrigé, le complément et le
   remplacement.
 - **Un seul article** par complément à l'écran (le contrat en admet
@@ -945,9 +963,6 @@ geste qui la toucherait refuse, en le disant.
 - **Un bon imprimé puis corrigé** se dit « à réimprimer » sur la fiche du
   staff : la règle partagée (`reprintNeededOf`) n'a pas été tranchée pour ce
   cas.
-- **La phrase de la cloche d'un geste validé** élide mal : « a proposé
-  l'livré corrigé », « l'complément constaté après coup »
-  (`validatedProposalNotice`, `adjustment-notices.ts`).
 - **La validation à deux le matin** : un doublon découvert le matin attend un
   second validateur alors que la tournée part dans l'heure. Un chemin plus
   court (doublon pas colisé, rendu au stock, sans argent encaissé) n'est pas

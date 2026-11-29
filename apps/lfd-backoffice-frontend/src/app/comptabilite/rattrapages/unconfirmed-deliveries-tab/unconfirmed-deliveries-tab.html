@@ -43,28 +43,43 @@
       <ng-template foldCell="mode" let-row>{{ of(row).mode }}</ng-template>
       <ng-template foldCell="total" let-row>{{ of(row).total }}</ng-template>
       <ng-template foldCell="actions" let-row>
-        <!-- Une livraison se rattrape par l'arrêt de sa tournée : le jour de
-             réception doit être celui de la tournée, et le serveur refuse ici. -->
-        @if (of(row).order.fulfillmentMethod === 'delivery') {
-          <fold-link
-            trailingIcon="chevron-right"
-            (clicked)="openStops.emit()"
-            data-delivery-by-stop
-          >
-            Par l'arrêt de sa tournée
-          </fold-link>
-        } @else if (canWrite()) {
-          <button
-            foldButton
-            size="sm"
-            emphasis="soft"
-            type="button"
-            [attr.data-record-handover]="of(row).orderId"
-            (click)="record(of(row).order)"
-          >
-            Enregistrer le retrait
-          </button>
-        }
+        <div class="udt-actions">
+          <!-- Une livraison se rattrape par l'arrêt de sa tournée : le jour de
+               réception doit être celui de la tournée, et le serveur refuse ici. -->
+          @if (of(row).order.fulfillmentMethod === 'delivery') {
+            <fold-link
+              trailingIcon="chevron-right"
+              (clicked)="openStops.emit()"
+              data-delivery-by-stop
+            >
+              Par l'arrêt de sa tournée
+            </fold-link>
+          } @else if (canWrite()) {
+            <button
+              foldButton
+              size="sm"
+              emphasis="soft"
+              type="button"
+              [attr.data-record-handover]="of(row).orderId"
+              (click)="record(of(row).order)"
+            >
+              Enregistrer le retrait
+            </button>
+          }
+          @if (canWrite()) {
+            <button
+              foldButton
+              size="sm"
+              emphasis="outline"
+              intent="danger"
+              type="button"
+              [attr.data-propose-cancellation]="of(row).orderId"
+              (click)="cancel(of(row).order)"
+            >
+              Constater l’annulation
+            </button>
+          }
+        </div>
       </ng-template>
     </fold-data-table>
   </fold-card>

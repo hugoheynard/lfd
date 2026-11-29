@@ -16,8 +16,7 @@
     @if (asksKept()) {
       @if (noKeptChoice()) {
         <fold-callout appearance="inset" variant="warning" data-observed-no-kept>
-          Aucun autre bon de ce client dans cette clôture : la commande gardée se choisit parmi eux.
-          Constatez le doublon depuis la clôture où vit la commande gardée.
+          {{ noKeptChoiceSentence() }}
         </fold-callout>
       } @else {
         <fold-listbox

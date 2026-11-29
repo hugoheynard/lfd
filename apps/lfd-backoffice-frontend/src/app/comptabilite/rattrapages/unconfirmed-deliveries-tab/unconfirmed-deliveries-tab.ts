@@ -31,6 +31,11 @@ import {
   HandoverAdjustmentDialog,
   type HandoverAdjustmentDialogData,
 } from '../handover-adjustment-dialog/handover-adjustment-dialog';
+import {
+  ObservedCancellationDialog,
+  type KeptOrderChoice,
+  type ObservedCancellationDialogData,
+} from '../observed-cancellation-dialog/observed-cancellation-dialog';
 
 const COLUMNS: readonly FoldTableColumn[] = [
   { key: 'order', label: 'Commande' },
@@ -58,12 +63,20 @@ interface UnconfirmedRow {
 }
 
 /**
- * **Rattrapages › À constater** (plan `plan-pointage-avant-facture.md`,
- * § 19, P3) : les bons servis avant aujourd'hui dont personne n'a constaté
- * le retrait — ils ne sont dans aucune facture tant qu'on ne l'a pas fait.
- * « Enregistrer le retrait » demande `b2b_accounting_adjustments:write` ;
- * sans ce droit, la liste se lit et le geste est masqué. Une livraison se
- * rattrape par l'arrêt de sa tournée : sa ligne mène à « Arrêts ouverts ».
+ * **Rattrapages › À constater** (doc `le-pointage-et-les-rattrapages.md`) :
+ * les bons servis avant aujourd'hui dont personne n'a constaté le retrait —
+ * ils ne sont dans aucune facture tant qu'on ne l'a pas fait. Une livraison
+ * se rattrape par l'arrêt de sa tournée : sa ligne mène à « Arrêts ouverts ».
+ *
+ * C'est aussi là que vit une commande qui ne partira jamais (doublon, pas
+ * livrée, client absent) : une clôture ne prend que des bons soldés ou remis.
+ * « Constater l'annulation » s'y offre donc sur chaque ligne ; la commande
+ * gardée d'un doublon se choisit parmi les autres lignes du même client.
+ *
+ * Les deux gestes demandent `b2b_accounting_adjustments:write` ; sans ce
+ * droit, la liste se lit et les gestes sont masqués. La vue ne dit pas
+ * qu'une proposition attend sur un bon : le geste s'y offre, et le refus du
+ * serveur le dit dans le dialogue.
  */
 @Component({
   selector: 'app-unconfirmed-deliveries-tab',
@@ -80,6 +93,7 @@ interface UnconfirmedRow {
     FoldLoadingStateComponent,
   ],
   templateUrl: './unconfirmed-deliveries-tab.html',
+  styleUrl: './unconfirmed-deliveries-tab.scss',
 })
 export class UnconfirmedDeliveriesTab {
   private readonly api = inject(AccountingAdjustmentsService);
@@ -140,11 +154,51 @@ export class UnconfirmedDeliveriesTab {
     await this.load();
   }
 
+  /**
+   * « Constater l'annulation » : une proposition, que l'onglet relit au
+   * succès. La ligne reste — rien n'est annulé avant la validation.
+   */
+  protected async cancel(order: UnconfirmedDeliveryView): Promise<void> {
+    const done = await this.panels.open<ObservedCancellationDialogData, boolean>(
+      ObservedCancellationDialog,
+      {
+        data: {
+          orderId: order.orderId,
+          orderNumber: order.orderNumber,
+          payerName: order.companyName,
+          keptChoices: keptChoicesOf(order, this.orders()),
+          keptScope: 'unconfirmed',
+        },
+      },
+    ).closed;
+    if (done !== true) {
+      return;
+    }
+    this.notify.success('Proposée : une autre personne doit la valider.');
+    await this.load();
+  }
+
   // Le contexte d'un `foldCell` n'est pas typé : on entre par une méthode qui
   // rend la ligne typée.
   protected of(row: UnconfirmedRow): UnconfirmedRow {
     return row;
   }
+}
+
+/**
+ * Les autres lignes du même client, candidates à la commande gardée d'un
+ * doublon : « CMD-2026-0043 — retrait le 27 nov. 2026 — 42,50 € ».
+ */
+function keptChoicesOf(
+  order: UnconfirmedDeliveryView,
+  list: readonly UnconfirmedDeliveryView[],
+): readonly KeptOrderChoice[] {
+  return list
+    .filter((other) => other.companyId === order.companyId && other.orderId !== order.orderId)
+    .map((other) => ({
+      orderId: other.orderId,
+      label: `${other.orderNumber} — ${MODE_LABELS[other.fulfillmentMethod].toLowerCase()} le ${day(other.serviceDay)} — ${euros(other.totalCents)}`,
+    }));
 }
 
 /** « retirée en partie, reste prévu le 3 déc. 2026 » — rien quand rien n'a été retiré. */
