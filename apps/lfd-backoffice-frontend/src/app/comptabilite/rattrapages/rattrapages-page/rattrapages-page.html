@@ -16,7 +16,15 @@
     />
 
     <fold-tab-panel [tabs]="bar" key="to-confirm">
-      <app-unconfirmed-deliveries-tab />
+      @if (tab() === 'to-confirm') {
+        <app-unconfirmed-deliveries-tab (openStops)="tab.set('open-stops')" />
+      }
+    </fold-tab-panel>
+
+    <fold-tab-panel [tabs]="bar" key="open-stops">
+      @if (tab() === 'open-stops') {
+        <app-open-stops-tab />
+      }
     </fold-tab-panel>
   </fold-nav-layout>
 </fold-page-layout>

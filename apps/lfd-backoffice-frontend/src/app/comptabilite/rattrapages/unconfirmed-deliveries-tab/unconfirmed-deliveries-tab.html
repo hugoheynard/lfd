@@ -43,10 +43,16 @@
       <ng-template foldCell="mode" let-row>{{ of(row).mode }}</ng-template>
       <ng-template foldCell="total" let-row>{{ of(row).total }}</ng-template>
       <ng-template foldCell="actions" let-row>
-        <!-- Une livraison se rattrape par l'arrêt de sa tournée (P4) : le jour de
+        <!-- Une livraison se rattrape par l'arrêt de sa tournée : le jour de
              réception doit être celui de la tournée, et le serveur refuse ici. -->
         @if (of(row).order.fulfillmentMethod === 'delivery') {
-          <span data-delivery-by-stop>Par l'arrêt de sa tournée</span>
+          <fold-link
+            trailingIcon="chevron-right"
+            (clicked)="openStops.emit()"
+            data-delivery-by-stop
+          >
+            Par l'arrêt de sa tournée
+          </fold-link>
         } @else if (canWrite()) {
           <button
             foldButton

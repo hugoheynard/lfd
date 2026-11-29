@@ -7,15 +7,19 @@ import {
   type FoldTabItem,
 } from 'fold-ng';
 
+import { OpenStopsTab } from '../open-stops-tab/open-stops-tab';
 import { UnconfirmedDeliveriesTab } from '../unconfirmed-deliveries-tab/unconfirmed-deliveries-tab';
 
 /**
- * Les onglets de la page. « Arrêts ouverts » (les arrêts sans sort des
- * tournées parties, P4) y prendra sa clé et son panneau.
+ * Les onglets de la page : les bons servis à constater, et les arrêts sans
+ * sort des tournées parties.
  */
-export type AdjustmentsTab = 'to-confirm';
+export type AdjustmentsTab = 'to-confirm' | 'open-stops';
 
-const TABS: readonly FoldTabItem<AdjustmentsTab>[] = [{ key: 'to-confirm', label: 'À constater' }];
+const TABS: readonly FoldTabItem<AdjustmentsTab>[] = [
+  { key: 'to-confirm', label: 'À constater' },
+  { key: 'open-stops', label: 'Arrêts ouverts' },
+];
 
 /**
  * **Comptabilité › Rattrapages** (plan `plan-pointage-avant-facture.md`,
@@ -23,7 +27,8 @@ const TABS: readonly FoldTabItem<AdjustmentsTab>[] = [{ key: 'to-confirm', label
  * est écrit par le propriétaire du fait (le retrait, la livraison), avec son
  * motif ; le superviseur en est prévenu à la cloche. Sous
  * `b2b_accounting_adjustments:read` ; chaque onglet masque ses gestes sans
- * `:write`.
+ * `:write`. Seul l'onglet ouvert lit sa liste, et la relit quand on y revient :
+ * un geste fait dans l'un change ce que l'autre montre.
  */
 @Component({
   selector: 'app-rattrapages-page',
@@ -33,6 +38,7 @@ const TABS: readonly FoldTabItem<AdjustmentsTab>[] = [{ key: 'to-confirm', label
     FoldPageLayoutComponent,
     FoldTabPanelComponent,
     FoldTabsComponent,
+    OpenStopsTab,
     UnconfirmedDeliveriesTab,
   ],
   templateUrl: './rattrapages-page.html',

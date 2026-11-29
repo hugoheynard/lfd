@@ -154,6 +154,19 @@ describe('UnconfirmedDeliveriesTab', () => {
     );
   });
 
+  it('« Par l’arrêt de sa tournée » demande l’onglet « Arrêts ouverts »', async () => {
+    const { fixture, page } = await render({
+      lists: [[order({ fulfillmentMethod: 'delivery' })]],
+      permissions: READER,
+    });
+    let asked = 0;
+    fixture.componentInstance.openStops.subscribe(() => (asked += 1));
+
+    page.querySelector<HTMLButtonElement>('[data-delivery-by-stop] button')?.click();
+
+    expect(asked).toBe(1);
+  });
+
   it('avec le droit, le bouton ouvre le dialogue ; au succès la ligne sort et un toast le dit', async () => {
     const { fixture, page, toasts, opened } = await render({
       lists: [[order()], []],

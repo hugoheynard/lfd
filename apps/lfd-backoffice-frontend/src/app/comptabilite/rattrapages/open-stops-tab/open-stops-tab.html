@@ -1,0 +1,84 @@
+@if (loading() && stops().length === 0) {
+  <fold-loading message="Lecture des arrêts ouverts…" />
+} @else if (stops().length === 0 && loadError(); as message) {
+  <fold-empty-state tone="alert" title="Impossible de lire les arrêts ouverts" [subtitle]="message">
+    <button foldButton (click)="load(page())">Réessayer</button>
+  </fold-empty-state>
+} @else if (stops().length === 0) {
+  <fold-empty-state
+    title="Aucun arrêt ouvert"
+    subtitle="Chaque arrêt des tournées parties a son sort : aucune commande n’attend d’être constatée à la porte."
+  >
+    <fold-icon empty-icon name="check" />
+  </fold-empty-state>
+} @else {
+  <div class="ost-list">
+    @if (loadError(); as message) {
+      <!-- Une relecture a échoué : la liste d'avant reste affichée. -->
+      <fold-callout variant="alert" announce data-open-stops-partial-error>
+        {{ message }}
+        <button foldButton size="sm" emphasis="outline" type="button" (click)="load(page())">
+          Réessayer
+        </button>
+      </fold-callout>
+    }
+
+    <fold-card>
+      <fold-data-table
+        caption="Les arrêts restés sans sort des tournées parties"
+        narrowLayout="cards"
+        zebra
+        [columns]="columns"
+        [rows]="rows()"
+        [rowKey]="rowKey"
+        data-open-stops
+      >
+        <ng-template foldCell="round" let-row>{{ of(row).round }}</ng-template>
+        <ng-template foldCell="departure" let-row>{{ of(row).departure }}</ng-template>
+        <ng-template foldCell="order" let-row>
+          <a [routerLink]="['/commandes', of(row).stop.orderId]">{{ of(row).orderNumber }}</a>
+        </ng-template>
+        <ng-template foldCell="customer" let-row>{{ of(row).customer }}</ng-template>
+        <ng-template foldCell="address" let-row>{{ of(row).address }}</ng-template>
+        <ng-template foldCell="state" let-row>
+          @if (of(row).badge; as badge) {
+            <fold-badge
+              [content]="badge.label"
+              [variant]="badge.variant"
+              [attr.data-open-stop-state]="of(row).stopId"
+            />
+          }
+        </ng-template>
+        <ng-template foldCell="actions" let-row>
+          @if (canWrite()) {
+            <button
+              foldButton
+              size="sm"
+              emphasis="soft"
+              type="button"
+              [attr.data-resolve-stop]="of(row).stopId"
+              (click)="resolve(of(row).stop)"
+            >
+              Constater l’arrêt
+            </button>
+          }
+        </ng-template>
+      </fold-data-table>
+    </fold-card>
+
+    @if (total() > pageSize) {
+      <div class="ost-pages">
+        <fold-paginator
+          [currentPage]="page()"
+          [totalItems]="total()"
+          [pageSize]="pageSize"
+          [pageSizeOptions]="[]"
+          [siblingCount]="1"
+          [labels]="paginatorLabels"
+          [disabled]="loading()"
+          (pageChange)="load($event)"
+        />
+      </div>
+    }
+  </div>
+}

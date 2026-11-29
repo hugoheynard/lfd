@@ -1,10 +1,12 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import type {
   CreatedIdResponse,
+  OpenStopsView,
   RecordHandoverAdjustmentPayload,
+  ResolveStopAdjustmentPayload,
   UnconfirmedDeliveriesView,
 } from '@lfd/contracts';
 
@@ -43,6 +45,37 @@ export class AccountingAdjustmentsService {
     return firstValueFrom(
       this.http.post<CreatedIdResponse>(
         `${ADJUSTMENTS_URL}/orders/${encodeURIComponent(orderId)}/handover`,
+        payload,
+        intentOptions(intentKey),
+      ),
+    );
+  }
+
+  /**
+   * `GET …/open-stops?page=&pageSize=` — les arrêts restés ouverts des
+   * tournées parties, une page à la fois (plafond `OPEN_STOPS_MAX_PAGE_SIZE`).
+   */
+  async openStops(page: number, pageSize: number): Promise<OpenStopsView> {
+    const params = new HttpParams().set('page', page).set('pageSize', pageSize);
+    return firstValueFrom(
+      this.http.get<OpenStopsView>(`${ADJUSTMENTS_URL}/open-stops`, { params }),
+    );
+  }
+
+  /**
+   * `POST …/stops/:stopId` — « Constater l'arrêt », une fois par intention.
+   * 404 sur un arrêt inconnu ; 409 rédigé pour le personnel (arrêt déjà clos,
+   * issue qui ne dit pas vrai de la commande…), 400 sur un motif ou une heure
+   * hors bornes.
+   */
+  async resolveStop(
+    stopId: string,
+    payload: ResolveStopAdjustmentPayload,
+    intentKey: string,
+  ): Promise<CreatedIdResponse> {
+    return firstValueFrom(
+      this.http.post<CreatedIdResponse>(
+        `${ADJUSTMENTS_URL}/stops/${encodeURIComponent(stopId)}`,
         payload,
         intentOptions(intentKey),
       ),

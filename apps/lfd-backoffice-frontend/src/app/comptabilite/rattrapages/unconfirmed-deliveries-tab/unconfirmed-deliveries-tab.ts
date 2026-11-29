@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  output,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { UnconfirmedDeliveryView } from '@lfd/contracts';
 import {
@@ -8,6 +15,7 @@ import {
   FoldDataTableComponent,
   FoldEmptyStateComponent,
   FoldIconComponent,
+  FoldLinkComponent,
   FoldLoadingStateComponent,
   FoldPanelHostService,
   type FoldTableColumn,
@@ -54,7 +62,8 @@ interface UnconfirmedRow {
  * § 19, P3) : les bons servis avant aujourd'hui dont personne n'a constaté
  * le retrait — ils ne sont dans aucune facture tant qu'on ne l'a pas fait.
  * « Enregistrer le retrait » demande `b2b_accounting_adjustments:write` ;
- * sans ce droit, la liste se lit et le geste est masqué.
+ * sans ce droit, la liste se lit et le geste est masqué. Une livraison se
+ * rattrape par l'arrêt de sa tournée : sa ligne mène à « Arrêts ouverts ».
  */
 @Component({
   selector: 'app-unconfirmed-deliveries-tab',
@@ -67,6 +76,7 @@ interface UnconfirmedRow {
     FoldDataTableComponent,
     FoldEmptyStateComponent,
     FoldIconComponent,
+    FoldLinkComponent,
     FoldLoadingStateComponent,
   ],
   templateUrl: './unconfirmed-deliveries-tab.html',
@@ -76,6 +86,9 @@ export class UnconfirmedDeliveriesTab {
   private readonly notify = inject(NotifyService);
   private readonly panels = inject(FoldPanelHostService);
   private readonly permissions = inject(PermissionsStore);
+
+  /** « Par l'arrêt de sa tournée » : la page ouvre l'onglet « Arrêts ouverts ». */
+  readonly openStops = output();
 
   protected readonly orders = signal<readonly UnconfirmedDeliveryView[]>([]);
   protected readonly loading = signal(true);

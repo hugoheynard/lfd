@@ -1,0 +1,88 @@
+<fold-panel-header title="Constater l’arrêt" [subtitle]="subtitle()" closeLabel="Fermer" />
+
+<fold-panel-body>
+  <div class="sad-body">
+    <fold-listbox
+      label="Issue"
+      required
+      placeholder="Choisir une issue"
+      [hint]="outcomeHint()"
+      [disabled]="outcomeFixed()"
+      [options]="outcomeOptions()"
+      [value]="outcome()"
+      (selectionChange)="chooseOutcome($event)"
+      data-stop-outcome
+    />
+
+    <fold-listbox
+      label="Motif"
+      required
+      placeholder="Choisir un motif"
+      [options]="reasonOptions"
+      [value]="reasonCode()"
+      (selectionChange)="reasonCode.set($event)"
+      data-adjustment-reason-code
+    />
+    <fold-textarea
+      label="Précision"
+      [required]="asksText()"
+      [optional]="!asksText()"
+      [hint]="reasonHint()"
+      [(value)]="reason"
+      data-adjustment-reason
+    />
+    @if (reasonTooLong()) {
+      <fold-callout appearance="inset" variant="warning">
+        Le texte dépasse {{ reasonMax }} caractères.
+      </fold-callout>
+    }
+
+    @if (asksTime()) {
+      <div class="sad-moment" data-stop-moment>
+        <fold-date
+          label="Jour de la remise"
+          optional
+          [hint]="momentHint()"
+          [min]="departureDay()"
+          [max]="today()"
+          [(value)]="day"
+          data-adjustment-day
+        />
+        <fold-time label="Heure" optional [(value)]="time" data-adjustment-time />
+      </div>
+      @if (momentProblem(); as problem) {
+        <fold-callout appearance="inset" variant="warning" data-adjustment-moment-problem>
+          {{ problem }}
+        </fold-callout>
+      }
+    }
+
+    @if (sentence(); as text) {
+      <fold-callout appearance="inset" variant="info" data-adjustment-sentence>
+        {{ text }}
+      </fold-callout>
+    }
+
+    @if (error(); as message) {
+      <fold-callout appearance="inset" variant="alert" announce data-adjustment-error>
+        {{ message }}
+      </fold-callout>
+    }
+  </div>
+</fold-panel-body>
+
+<fold-panel-footer align="end">
+  <button foldButton emphasis="outline" intent="neutral" type="button" (click)="close()">
+    Annuler
+  </button>
+  <button
+    foldButton
+    type="button"
+    data-adjustment-submit
+    [disabled]="!canSubmit()"
+    [loading]="saving()"
+    (click)="submit()"
+  >
+    Constater l’arrêt
+  </button>
+</fold-panel-footer>

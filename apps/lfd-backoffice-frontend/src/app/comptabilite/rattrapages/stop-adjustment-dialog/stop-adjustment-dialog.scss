@@ -1,0 +1,11 @@
+.sad-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-lg);
+}
+
+.sad-moment {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fold-space-md);
+}
