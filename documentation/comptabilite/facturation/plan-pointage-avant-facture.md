@@ -1471,3 +1471,183 @@ R2), avec un CHECK qui les veut tous ensemble. `staff_user_id` reste
 
 P1 et P2, puis P9, puis la validation à deux **bâtie avec P5**. Ensuite P6,
 P7 et P7b, et P8 en dernier, avec son propre plan.
+
+## 27. P1, P2 et P9, précisés — la vue par clôture, le pointage, le blocage (2026-11-29)
+
+Un lot unique : la page n'a de sens qu'avec le pointage, et le pointage qu'avec
+le blocage. Ce lot l'emporte sur les §§ 1, 6, 7 et 17 là où il est plus précis.
+
+### Ce qui se réutilise (ouvert le 2026-11-29)
+
+- **Les clôtures** : `upcomingClosures` et `isEntityClosure`
+  (`accounting/domain/services/entity-closures.ts`), sur la timeline de
+  l'entité. Ce sont les clôtures que l'émission tente.
+- **La facture d'un client pour une clôture** : le dossier de facturation
+  (`GetInvoiceDossierQuery`, `?periodClosesAt=`), qui suit le mode du payeur
+  et rend ses bons, ses écarts au centime et ses bloqueurs d'émission. Le
+  pointage ne recalcule rien : il lit le dossier.
+- **Les bloqueurs** : `InvoiceOrderFacts` (`invoice-issuance-blockers.ts:166`)
+  porte ce que l'émission sait d'un bon, et `orderSettlementBlockers` est la
+  forme d'un bloqueur par bon.
+
+### P1 — la liste des clôtures, et le client dans sa clôture
+
+- `GET admin/accounting/adjustments/closures?entityId=&from=&to=` (sous
+  `b2b_accounting_adjustments:read`). Pour chaque clôture de la fenêtre, au
+  plus douze :
+  - l'instant d'émission (la veille, 23h55) et les rythmes qui y clôturent ;
+  - par payeur : le nombre de bons que la facture prendrait, combien restent
+    à pointer, et le verdict « partira » ou « sera retenue », avec les codes
+    des bloqueurs.
+
+  **Une lecture qui compte**, par payeur et par clôture, sur l'assiette de
+  l'émission (`billableOrderWhere`), jamais le dossier entier de chaque
+  payeur.
+
+- `GET admin/accounting/adjustments/closures/:closesAt/companies/:companyId` :
+  le dossier du payeur (relu par le bus), avec, par bon, son pointage et ses
+  écarts.
+- **Les écarts de v1**, ceux que le dépôt sait lire aujourd'hui : bon à
+  constater, arrêt ouvert, remis non soldé (`order_unsettled`), sans date de
+  livraison (`order_delivery_unknown`), écart au centime du dossier, et plus
+  tard « proposition en attente » (§ 26). Les écarts du § 1 qui demandent
+  une lecture neuve (colisé ≠ BL, payé ≠ facturable, doublon possible) sont
+  **hors de ce lot**, et le plan les garde.
+
+### P2 — le pointage
+
+- Table `order_pointage` (schéma `public`, contexte `adjustments`), en ajout
+  seulement : `order_id`, `pointed_at`, `pointed_by`, `note`, la clé
+  d'intention, `retracted_at`, `retracted_by`. Dépointer écrit `retracted_*` ;
+  repointer écrit une nouvelle ligne. Un index unique partiel où
+  `retracted_at IS NULL` est inscrit dans `schema-drift-admitted.json`.
+- `PointOrdersCommand { companyId, closesAt, orderIds }` : une seule
+  transaction, **refusée en entier** si un bon a un écart, et la réponse nomme
+  les bons fautifs. `RetractPointageCommand { orderId }`. Les deux portent
+  `@IntentKey()`.
+- **Le pointage tombe tout seul** : un bon pointé redevient « à pointer » dès
+  qu'une ligne de `accounting_adjustment` est enregistrée après son pointage
+  (`recorded_at > pointed_at`, même bloc et même schéma). C'est la lecture,
+  pas un abonné.
+- **Limite de v1, dite à l'écran** : un changement du solde fait par le
+  réconciliateur des BL après le pointage ne le fait pas tomber. Le solde n'a
+  pas d'instant d'écriture lisible, et la colonne qui le donnerait est un
+  chantier du commerce.
+
+### P9 — le blocage
+
+- `InvoiceOrderFacts.notPointed?: boolean`, lu par l'adaptateur de l'émission
+  (`prisma-monthly-invoicing.reader.ts`) sur `order_pointage`, même bloc. Un
+  bloqueur `order_not_pointed` par bon, nommé, avec la sortie :
+  « Pointez-le dans Comptabilité › Rattrapages, puis émettez la facture de
+  ce client. »
+- **La facture carte ne lit pas le pointage** (§ 16).
+- **La mise en service** : la migration pose la ligne de départ du blocage
+  (`order_pointage_required_from`, une ligne, `now()`, la forme du jour de
+  mesure de P10). Seuls les bons **soldés à partir de ce jour** sont tenus
+  d'être pointés.
+- **Un payeur retenu** se reprend par le bouton « Émettre » existant, une
+  fois pointé (§ 16).
+
+### L'écran
+
+- Comptabilité › Rattrapages, un onglet **« Clôtures »**, placé en premier,
+  qui devient l'onglet par défaut. Il porte le sélecteur d'entité, la liste
+  des clôtures avec leurs comptes et un décompte (« 9 bons à pointer avant le
+  30 novembre, 23h55 »), puis le payeur dans sa clôture : ses bons, leurs
+  écarts, « Pointer » (en masse sur la sélection) et « Dépointer ».
+- Les clôtures passées dont un payeur a été retenu restent en tête de liste,
+  marquées « retenue ».
+
+### Tests
+
+- **Domaine** : le pointage, son retrait, sa chute.
+- **Application** : le pointage en masse refusé en entier, les bons fautifs
+  nommés.
+- **E2e** :
+  - un payeur au mensuel avec deux bons soldés, dont un pointé : la facture du
+    mois est retenue avec `order_not_pointed`. On pointe le second, et
+    l'émission part ;
+  - un bon soldé **avant** la mise en service ne retient rien ;
+  - un rattrapage enregistré après un pointage fait retomber le bon ;
+  - une commande carte n'est pas retenue ;
+  - les droits (403).
+
+## 28. Contredit (`vitruve`, 2026-11-29) — l'emporte sur le § 27
+
+Rouvert à la main le 2026-11-29 : l'émission lit `uninvoicedOrders(floor,
+closesAt)` (`issue-monthly-invoices.handler.ts:177`). Une facture retenue
+qu'on n'émet pas avant la clôture suivante du payeur part donc **dans la
+facture de la période suivante**, sous son libellé. C'est exactement l'écueil
+de l'art. 289-I-3 que le § 16 voulait éviter. Chez un client hebdomadaire,
+une semaine suffit.
+
+### Le blocage, révisé : un réglage, et un délai court
+
+- **Un réglage** « Le pointage retient la facture » (Réglages de la
+  Comptabilité, journalisé), avec son instant de mise en service
+  `enabled_from`. **La migration le pose allumé**, `now()`, puisque Hugo a
+  décidé de bloquer. **Absent ou éteint = rien n'est retenu.** On l'éteint
+  sans déploiement si l'équipe ne suit pas, ce qui lève l'irréversibilité.
+  Après une remise à zéro des e2e, il est absent, donc éteint : les e2e
+  d'émission existantes ne bougent pas. Celles de P9 le posent.
+- **Le risque fiscal reste et il est dit**. L'écran affiche en rouge, sur
+  chaque clôture retenue : « Facture retenue — à émettre avant le <clôture
+  suivante du payeur>, sinon ses livraisons partiront sur la facture
+  suivante. » C'est une question pour Hugo et le cabinet, au point final.
+- **Seuls les bons soldés à partir d'`enabled_from`** sont tenus d'être
+  pointés. Le jour du solde (`settled_on`) se compare au jour de Paris
+  d'`enabled_from`.
+
+### Les bloquants, et ce qui change
+
+- **B1, les clôtures.** La liste se lit à `InvoicingCalendar`, le calendrier
+  même de l'émission et du pilote : l'union des clôtures connues de chaque
+  payeur et du mensuel. On l'avance par `closureAfter`, avec `modesClosingAt`
+  et `closesFor(payerId, c)`. Ni `upcomingClosures`, ni la frise des rythmes.
+- **B2, l'écran du payeur.** Il ne réutilise pas le dossier : celui-ci ne
+  voit pas une clôture retenue, ni au-delà de la période en cours. Une
+  lecture neuve, **la même assiette que l'émission**, extraite de
+  `prisma-monthly-invoicing.reader.ts` pour être partagée :
+  - les soldés **et** les remis non soldés ;
+  - les sites rattachés à leur payeur (`billedPayerOf`) ;
+  - les comptes `counter_opened` écartés ;
+  - les bons déjà facturés ou en devis retirés ;
+  - un bon, un cycle (`pendingOrderIsInCycle`).
+
+  **Une seule passe** sur `[plancher, dernière clôture de la fenêtre[`, puis
+  le rangement en mémoire, jamais une lecture par payeur et par clôture.
+
+- **B3, les payeurs publics en devis.** Le contrôle du pointage s'applique
+  **avant** le rangement en devis (`splitForPeriodQuotes`) : un groupe
+  retenu n'est ni facturé ni mis en devis.
+
+### Les sérieux, et ce qui change
+
+| Objection                                                                                  | Ce qui change                                                                                                                                                                                                                                                                                                                  |
+| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Le verdict « partira / retenue » demande tout le contexte                                  | **Le verdict de v1 ne dit que ce qui tient au pointage** et aux bloqueurs par bon (`order_unsettled`, `order_delivery_unknown`). Les bloqueurs du vendeur et de l'acheteur sont dits par `payerIssuanceBlockers`, sur le payeur. Le grain est le groupe payeur × mandat × engagement, comme l'émission                         |
+| Pas de verrou commun avec R1 et l'émission                                                 | **Pointer verrouille les lignes `orders`** du lot, triées, par le verrou de l'émission (`prisma-order-rows-lock.ts`). L'émission **relit le pointage sous son verrou** (`live-invoice-group.ts`), comme les annulations et les engagements                                                                                     |
+| La chute par `recorded_at` est trouée                                                      | **La chute devient une écriture.** Un rattrapage retire le pointage vivant du bon dans **sa** unité de travail (`retracted_by = système`, motif « rattrapé après pointage »). Un abonné durable de la comptabilité à `order.billing_settled` fait de même quand le solde est corrigé. La limite du réconciliateur des BL tombe |
+| « Émettre » ne rattrape pas une clôture d'un autre mois, et demande `b2b_accounting:write` | La page des rattrapages porte, sur une clôture retenue, **« Émettre la facture de cette clôture »**, qui appelle la même commande d'émission pour cette clôture. Le bouton n'apparaît qu'avec `b2b_accounting:write`, et le message le dit sinon                                                                               |
+| Une issue `blocked` ancienne reste « retenue » pour toujours                               | Une clôture retenue dont tous les bons ont été facturés depuis s'affiche « reprise le … »                                                                                                                                                                                                                                      |
+
+### Mineurs repris
+
+- `notPointed` traverse `InvoiceableOrder`, le mapper, `draftOf`, l'état de
+  la facture et `InvoiceIssuanceBlockerView` (`packages/contracts`, d'où
+  `pnpm test` à la racine).
+- **Un seul bloqueur par groupe**, qui nomme les dix premiers bons et compte
+  le reste, et non une phrase par bon.
+- Un bon déjà pointé dans un lot est ignoré, pas une erreur. Le lot est
+  borné à 500 bons.
+- Un fait au journal pour pointer et pour dépointer.
+- Un R1 qui déclare une remise antérieure à `enabled_from` donne un solde
+  daté d'avant : **il est quand même tenu d'être pointé**, parce qu'un
+  rattrapage marque toujours le bon.
+- L'e2e de la carte passe par `issue-card-invoice-on-*`.
+- La liste applique `enabled_from`.
+- Le propriétaire : `order_pointage` est écrite par `adjustments` et lue par
+  l'émission, dans le même bloc `lafoliecoffee/accounting`. La lecture passe
+  par un port que `adjustments` publie (`PointageReader`), selon la règle du
+  propriétaire.
