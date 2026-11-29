@@ -1,0 +1,15 @@
+.dsd-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-lg);
+}
+
+.dsd-quantity {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fold-space-md);
+}
+
+.dsd-read {
+  display: flex;
+}

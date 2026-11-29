@@ -1,0 +1,38 @@
+<div class="sp-body">
+  <fold-field-list>
+    <fold-field label="Le prix">
+      <span data-supplement-priced>{{ price() }}</span>
+    </fold-field>
+    <fold-field label="Le jour">
+      <span data-supplement-day>{{ day() }}</span>
+    </fold-field>
+    <fold-field label="Le port">
+      <span data-supplement-fee>{{ noFee }}</span>
+    </fold-field>
+  </fold-field-list>
+
+  <fold-data-table
+    caption="Les lignes du complément"
+    narrowLayout="cards"
+    zebra
+    [columns]="columns"
+    [rows]="lines()"
+    [rowKey]="lineKey"
+  />
+
+  <fold-field-list>
+    @if (replayed(); as sentence) {
+      <fold-field label="Remises">
+        <span data-supplement-discount>{{ sentence }}</span>
+      </fold-field>
+    }
+    @if (ceiling(); as sentence) {
+      <fold-field label="Plafond">
+        <span data-supplement-ceiling>{{ sentence }}</span>
+      </fold-field>
+    }
+    <fold-field label="Total du complément">
+      <span data-supplement-total>{{ totalHt() }} — {{ total() }}</span>
+    </fold-field>
+  </fold-field-list>
+</div>

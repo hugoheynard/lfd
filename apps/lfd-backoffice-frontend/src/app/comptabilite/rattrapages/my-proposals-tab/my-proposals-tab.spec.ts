@@ -10,7 +10,12 @@ import {
   AccountingAdjustmentsService,
   type AdjustmentProposalsRequest,
 } from '../../accounting-adjustments.service';
-import { proposal, proposalsPage } from '../../__tests__/adjustment-proposal-fixture';
+import {
+  CORRECTION_ACT,
+  proposal,
+  proposalsPage,
+  SUBSTITUTION_ACT,
+} from '../../__tests__/adjustment-proposal-fixture';
 import { MyProposalsTab } from './my-proposals-tab';
 
 /**
@@ -18,7 +23,8 @@ import { MyProposalsTab } from './my-proposals-tab';
  * tous sorts confondus ; chacune dit son sort (la note d'un refus, le message
  * d'un échec) ; « Retirer » ne s'offre que sur une proposition en attente et
  * avec le droit d'écrire, part sous une clé d'intention et relit ; un refus
- * du serveur s'affiche tel quel ; le vide et l'échec sont dits par fold.
+ * du serveur s'affiche tel quel ; le vide et l'échec sont dits par fold. Le
+ * sort suit le geste : un livré corrigé validé n'est pas « annulé ».
  */
 
 const WRITER: readonly StaffPermission[] = [
@@ -177,5 +183,28 @@ describe('MyProposalsTab', () => {
     TestBed.resetTestingModule();
     const failed = await render({ proposals: 'fail', permissions: WRITER });
     expect(failed.page.textContent).toContain('Impossible de lire vos propositions');
+  });
+
+  it('le sort suit le geste de la proposition', async () => {
+    const { page } = await render({
+      proposals: [
+        proposal({ act: CORRECTION_ACT, mine: true, status: 'approved', ...DECIDED }),
+        proposal({ id: 'prop_2', act: SUBSTITUTION_ACT, mine: true, status: 'failed', ...DECIDED }),
+      ],
+      permissions: WRITER,
+    });
+
+    const approved = page.querySelector('[data-proposal-fate="prop_1"]')?.textContent ?? '';
+    expect(approved).toContain('le bon remis est corrigé, et la facture suit.');
+    expect(approved).not.toContain('annulée');
+    expect(page.querySelector('[data-proposal-fate="prop_2"]')?.textContent).toContain(
+      'rien n’a été remplacé.',
+    );
+  });
+
+  it('le vide nomme les gestes qui se proposent', async () => {
+    const { page } = await render({ proposals: [], permissions: WRITER });
+
+    expect(page.textContent).toContain('« Corriger le livré »');
   });
 });

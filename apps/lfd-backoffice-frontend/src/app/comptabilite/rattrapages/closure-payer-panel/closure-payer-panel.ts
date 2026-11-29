@@ -30,7 +30,6 @@ import {
   FoldPanelBodyComponent,
   FoldPanelFooterComponent,
   FoldPanelHeaderComponent,
-  FoldPanelHostService,
   FoldPanelRef,
   FoldTextareaComponent,
   type FoldPanelContent,
@@ -57,11 +56,8 @@ import {
   verdictBadge,
   type VerdictBadge,
 } from '../../pointage-wording';
-import {
-  ObservedCancellationDialog,
-  type KeptOrderChoice,
-  type ObservedCancellationDialogData,
-} from '../observed-cancellation-dialog/observed-cancellation-dialog';
+import type { KeptOrderChoice } from '../observed-cancellation-dialog/observed-cancellation-dialog';
+import { OrderAdjustmentGestures } from '../order-adjustment-gestures/order-adjustment-gestures';
 
 /** Ce que le panneau reçoit : l'entité, la clôture et le client qu'on y ouvre. */
 export interface ClosurePayerPanelData {
@@ -94,8 +90,6 @@ interface OrderRow {
   readonly pointed: string | null;
   /** Se pointe : sans écart, pas encore pointé, et le droit d'écrire. */
   readonly selectable: boolean;
-  /** « Constater l'annulation » s'offre : pas pointé, aucune proposition qui attend, le droit d'écrire. */
-  readonly cancellable: boolean;
 }
 
 /** Une facture du client à cette clôture, telle que le panneau la montre. */
@@ -131,9 +125,12 @@ interface GroupCard {
  *   (la route de la facture, `b2b_accounting:write`) quand une facture
  *   passée est retenue et que tout est pointé.
  *
- * - « Constater l'annulation » d'un bon qui ne partira jamais (§ 29) ouvre
- *   son dialogue par-dessus ; la proposition faite, le bon porte l'écart
- *   « un rattrapage proposé attend sa validation » jusqu'à la décision.
+ * - Les rattrapages d'un bon (`order-adjustment-gestures`) : « Constater
+ *   l'annulation » d'un bon qui ne partira jamais (§ 29) et, sur un bon
+ *   remis, « Corriger le livré », « Un article en plus » et « Un article
+ *   remplacé » (§§ 33 et 35) ouvrent leur dialogue par-dessus ; la
+ *   proposition faite, le bon porte l'écart « un rattrapage proposé attend sa
+ *   validation » jusqu'à la décision.
  *
  * Pointer, dépointer et proposer demandent `b2b_accounting_adjustments:write`.
  * Le panneau se ferme sur `true` quand un geste a abouti : la liste se relit.
@@ -157,6 +154,7 @@ interface GroupCard {
     FoldPanelFooterComponent,
     FoldPanelHeaderComponent,
     FoldTextareaComponent,
+    OrderAdjustmentGestures,
   ],
   templateUrl: './closure-payer-panel.html',
   styleUrl: './closure-payer-panel.scss',
@@ -169,7 +167,6 @@ export class ClosurePayerPanel implements FoldPanelContent<ClosurePayerPanelData
   private readonly api = inject(AccountingAdjustmentsService);
   private readonly invoices = inject(MonthlyInvoicesService);
   private readonly notify = inject(NotifyService);
-  private readonly panels = inject(FoldPanelHostService);
   private readonly permissions = inject(PermissionsStore);
   private readonly ref = inject(FoldPanelRef<boolean>);
   private readonly intents = new GestureIntents();
@@ -205,6 +202,19 @@ export class ClosurePayerPanel implements FoldPanelContent<ClosurePayerPanelData
     const view = this.view();
     return view === null ? [] : view.groups.map((group) => this.cardOf(view, group));
   });
+
+  /**
+   * Les bons du client dans cette clôture, tous groupes confondus : la
+   * commande gardée d'un doublon se choisit parmi eux.
+   */
+  protected readonly siblings = computed<readonly KeptOrderChoice[]>(() =>
+    this.groups()
+      .flatMap((group) => group.rows)
+      .map((row) => ({
+        orderId: row.orderId,
+        label: `${row.order.orderNumber} — livré le ${row.received} — ${row.total}`,
+      })),
+  );
 
   /** Les bons qui se pointent, tous groupes confondus. */
   private readonly selectableIds = computed(() =>
@@ -342,36 +352,8 @@ export class ClosurePayerPanel implements FoldPanelContent<ClosurePayerPanelData
     }, 'La facture n’a pas pu être émise.');
   }
 
-  /**
-   * « Constater l'annulation » : le dialogue s'empile sur le panneau, avec les
-   * autres bons de ce client pour la commande gardée d'un doublon.
-   */
-  protected async proposeCancellation(order: PointageOrderView): Promise<void> {
-    if (!this.canWrite()) {
-      return;
-    }
-    const keptChoices: KeptOrderChoice[] = this.groups()
-      .flatMap((group) => group.rows)
-      .filter((row) => row.orderId !== order.orderId)
-      .map((row) => ({
-        orderId: row.orderId,
-        label: `${row.order.orderNumber} — livré le ${row.received} — ${row.total}`,
-      }));
-    const proposed = await this.panels.open<ObservedCancellationDialogData, boolean>(
-      ObservedCancellationDialog,
-      {
-        stack: true,
-        data: {
-          orderId: order.orderId,
-          orderNumber: order.orderNumber,
-          payerName: this.data().payerName,
-          keptChoices,
-        },
-      },
-    ).closed;
-    if (proposed !== true) {
-      return;
-    }
+  /** Un rattrapage est proposé : il se dit, et le bon porte désormais son écart. */
+  protected async onProposed(): Promise<void> {
     this.notify.success('Proposée : une autre personne doit la valider.');
     this.changed.set(true);
     await this.load();
@@ -429,8 +411,6 @@ export class ClosurePayerPanel implements FoldPanelContent<ClosurePayerPanelData
       gaps: order.gaps.map((gap) => POINTAGE_GAP_LABELS[gap]),
       pointed: order.pointage === null ? null : pointedSentence(order.pointage, this.myStaffId()),
       selectable: this.canWrite() && order.pointage === null && order.gaps.length === 0,
-      cancellable:
-        this.canWrite() && order.pointage === null && !order.gaps.includes('proposal_pending'),
     };
   }
 }

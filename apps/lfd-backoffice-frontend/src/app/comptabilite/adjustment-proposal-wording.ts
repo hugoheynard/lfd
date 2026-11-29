@@ -1,9 +1,9 @@
 /**
  * Les mots de **la validation à deux des rattrapages** (plan
  * `documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * §§ 29, 30 et 32) : la cause d'une annulation constatée, jusqu'où la
+ * §§ 29, 30, 32, 33 et 35) : la cause d'une annulation constatée, jusqu'où la
  * commande est allée, ce que devient sa marchandise, ce que l'argent fait,
- * et le sort d'une proposition.
+ * ce que chaque geste dit de lui-même, et le sort d'une proposition.
  *
  * Rien n'est calculé ici : le régime, les montants, l'étape de l'atelier et
  * le sort arrivent du serveur. Ce fichier ne fait que les DIRE, pour que le
@@ -14,6 +14,8 @@
 import {
   OBSERVED_CANCELLATION_CAUSE_LABELS,
   OBSERVED_CANCELLATION_CAUSES,
+  type AdjustmentGestureResultView,
+  type AdjustmentProposalGesture,
   type AdjustmentProposalStatus,
   type AdjustmentProposalView,
   type DeliveredCorrectionSeenView,
@@ -22,6 +24,7 @@ import {
   type ObservedCancellationPreviewView,
   type ObservedCancellationRegime,
   type ObservedCancellationSeenView,
+  type ObservedCancellationWorkshopStage,
   type SubstitutionSeenView,
 } from '@lfd/contracts';
 import type { FoldBadgeVariant, FoldSelectOption } from 'fold-ng';
@@ -50,6 +53,21 @@ export function workshopStageSentence(preview: ClosablePreview): string {
       return preview.packedAt === null
         ? 'Colisée.'
         : `Colisée le ${parisMomentLabel(preview.packedAt)}.`;
+  }
+}
+
+/**
+ * L'étape de l'atelier qu'une proposition a figée, sans date : l'instant de
+ * la mise en colis n'est pas figé avec elle.
+ */
+export function workshopStageAtProposal(stage: ObservedCancellationWorkshopStage): string {
+  switch (stage) {
+    case 'not_produced':
+      return 'Pas encore produite.';
+    case 'produced':
+      return 'Produite, pas colisée.';
+    case 'packed':
+      return 'Colisée.';
   }
 }
 
@@ -152,6 +170,100 @@ export function previewMoneySentences(preview: ClosablePreview): readonly string
   return lines;
 }
 
+/** Ce que chaque geste dit de lui-même, de la proposition à son sort. */
+export interface ProposalGestureWords {
+  /** La phrase de garde du dialogue, juste avant « Proposer ». */
+  readonly guard: string;
+  /** Le bouton qui confirme « Valider ». */
+  readonly confirmLabel: string;
+  /** Ce que la validation fera de cette commande, dit avant de valider. */
+  readonly confirmMessage: (orderReference: string) => string;
+  /** Ce que la validation a fait, après « Validée par … : ». */
+  readonly done: string;
+  /** Ce qu'une validation échouée n'a pas fait, après « Échouée … : ». */
+  readonly undone: string;
+  /** Ce que dit la validation qui vient d'aboutir ; le complément créé, s'il est rendu. */
+  readonly approved: (orderReference: string, supplementNumber: string | null) => string;
+}
+
+const NOT_YET = 'une autre personne doit valider la proposition.';
+
+/**
+ * Les mots de chaque geste — exhaustifs : un geste ajouté au contrat ne
+ * compile pas tant qu'il ne dit pas les siens.
+ */
+export const PROPOSAL_GESTURE_WORDS: Readonly<
+  Record<AdjustmentProposalGesture, ProposalGestureWords>
+> = {
+  observed_cancellation: {
+    guard: `Une annulation ne se défait pas. Rien n’est annulé tout de suite : ${NOT_YET}`,
+    confirmLabel: 'Valider l’annulation',
+    confirmMessage: (ref) => `La commande ${ref} sera annulée. Une annulation ne se défait pas.`,
+    done: 'la commande est annulée.',
+    undone: 'rien n’a été annulé.',
+    approved: (ref) => `Validée : la commande ${ref} est annulée.`,
+  },
+  delivered_correction: {
+    guard:
+      'Le bon remis prendra une nouvelle version, et la facture suivra le livré corrigé. ' +
+      `Rien n’est corrigé tout de suite : ${NOT_YET}`,
+    confirmLabel: 'Valider la correction',
+    confirmMessage: (ref) =>
+      `Le bon remis de la commande ${ref} prendra une nouvelle version, et la facture suivra ` +
+      'le livré corrigé.',
+    done: 'le bon remis est corrigé, et la facture suit.',
+    undone: 'rien n’a été corrigé.',
+    approved: (ref) => `Validée : le bon remis de la commande ${ref} est corrigé.`,
+  },
+  supplement: {
+    guard:
+      'Une commande de complément naîtra remise le jour de la commande d’origine, et partira ' +
+      `sur la même facture. Rien n’est écrit tout de suite : ${NOT_YET}`,
+    confirmLabel: 'Valider le complément',
+    confirmMessage: (ref) =>
+      `Un complément de la commande ${ref} naîtra remis, et partira sur la même facture.`,
+    done: 'le complément est remis, sur la même facture.',
+    undone: 'aucun complément n’a été écrit.',
+    approved: (ref, number) =>
+      number === null
+        ? `Validée : le complément de la commande ${ref} est remis.`
+        : `Validée : le complément ${number} de la commande ${ref} est remis.`,
+  },
+  substitution: {
+    guard:
+      'Le bon remis perdra l’article remplacé (une nouvelle version), et le remplaçant entrera ' +
+      'par un complément sur la même facture, jamais plus cher. Rien n’est écrit tout de ' +
+      `suite : ${NOT_YET}`,
+    confirmLabel: 'Valider le remplacement',
+    confirmMessage: (ref) =>
+      `Le bon remis de la commande ${ref} perdra l’article remplacé, et le remplaçant entrera ` +
+      'par un complément sur la même facture.',
+    done: 'l’article est remplacé : le bon remis est corrigé, le complément remis.',
+    undone: 'rien n’a été remplacé.',
+    approved: (ref, number) =>
+      number === null
+        ? `Validée : l’article de la commande ${ref} est remplacé.`
+        : `Validée : l’article de la commande ${ref} est remplacé, par le complément ${number}.`,
+  },
+};
+
+/** La commande de complément qu'une validation a créée, si le geste l'a rendue. */
+export interface SupplementOrderLink {
+  readonly orderId: string;
+  readonly orderNumber: string;
+}
+
+/** Lit le complément dans ce que le geste a rendu (`supplementOrderId`, `supplementOrderNumber`). */
+export function supplementOrderOf(
+  result: AdjustmentGestureResultView | null,
+): SupplementOrderLink | null {
+  const orderId = result?.['supplementOrderId'];
+  const orderNumber = result?.['supplementOrderNumber'];
+  return typeof orderId === 'string' && typeof orderNumber === 'string'
+    ? { orderId, orderNumber }
+    : null;
+}
+
 /** Un sort tel qu'une pastille le montre. */
 export interface ProposalBadge {
   readonly label: string;
@@ -184,6 +296,7 @@ function decidedBy(proposal: AdjustmentProposalView): string {
 
 /** Le sort d'une proposition, en une phrase : ce que « Mes propositions » dit de chacune. */
 export function fateSentence(proposal: AdjustmentProposalView): string {
+  const words = PROPOSAL_GESTURE_WORDS[proposal.act.gesture];
   switch (proposal.status) {
     case 'pending':
       return 'En attente : une autre personne doit la valider.';
@@ -192,7 +305,7 @@ export function fateSentence(proposal: AdjustmentProposalView): string {
         ? 'Une validation est en cours.'
         : `Une validation est en cours depuis le ${parisMomentLabel(proposal.executingSince)}.`;
     case 'approved':
-      return `Validée ${decidedBy(proposal)} : la commande est annulée.`;
+      return `Validée ${decidedBy(proposal)} : ${words.done}`;
     case 'rejected':
       return proposal.decisionNote === null
         ? `Refusée ${decidedBy(proposal)}.`
@@ -203,7 +316,7 @@ export function fateSentence(proposal: AdjustmentProposalView): string {
         : `Retirée le ${parisMomentLabel(proposal.decidedAt)}.`;
     case 'failed':
       return proposal.failureMessage === null
-        ? `Échouée ${decidedBy(proposal)} : rien n’a été annulé.`
+        ? `Échouée ${decidedBy(proposal)} : ${words.undone}`
         : `Échouée ${decidedBy(proposal)} : ${proposal.failureMessage}`;
   }
 }

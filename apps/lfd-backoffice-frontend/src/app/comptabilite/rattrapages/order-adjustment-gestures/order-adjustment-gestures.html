@@ -1,0 +1,52 @@
+@if (open()) {
+  <button
+    foldButton
+    size="sm"
+    emphasis="outline"
+    intent="danger"
+    type="button"
+    [disabled]="disabled()"
+    [attr.data-propose-cancellation]="order().orderId"
+    (click)="cancel()"
+  >
+    Constater l’annulation
+  </button>
+}
+@if (handedOver()) {
+  <button
+    foldButton
+    size="sm"
+    emphasis="outline"
+    intent="neutral"
+    type="button"
+    [disabled]="disabled()"
+    [attr.data-propose-correction]="order().orderId"
+    (click)="correct()"
+  >
+    Corriger le livré
+  </button>
+  <button
+    foldButton
+    size="sm"
+    emphasis="outline"
+    intent="neutral"
+    type="button"
+    [disabled]="disabled()"
+    [attr.data-propose-supplement]="order().orderId"
+    (click)="supplement()"
+  >
+    Un article en plus
+  </button>
+  <button
+    foldButton
+    size="sm"
+    emphasis="outline"
+    intent="neutral"
+    type="button"
+    [disabled]="disabled()"
+    [attr.data-propose-substitution]="order().orderId"
+    (click)="substitute()"
+  >
+    Un article remplacé
+  </button>
+}

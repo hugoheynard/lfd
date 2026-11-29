@@ -17,6 +17,7 @@ import { NotifyService } from '../../../notify.service';
 import { AccountingAdjustmentsService } from '../../accounting-adjustments.service';
 import { euros } from '../../invoice-dossier-format';
 import { MonthlyInvoicesService } from '../../monthly-invoices.service';
+import { DeliveredCorrectionDialog } from '../delivered-correction-dialog/delivered-correction-dialog';
 import { ObservedCancellationDialog } from '../observed-cancellation-dialog/observed-cancellation-dialog';
 import { ClosurePayerPanel, type ClosurePayerPanelData } from './closure-payer-panel';
 
@@ -33,7 +34,8 @@ const E = euros(4_250);
  * un bon pas pointé qu'aucune proposition n'attend, ouvre son dialogue
  * par-dessus le panneau avec les autres bons du client, et une proposition
  * faite se dit puis relit ; l'écart et le bloqueur d'une proposition qui
- * attend se disent en mots.
+ * attend se disent en mots. Sur un bon remis s'offrent aussi « Corriger le
+ * livré », « Un article en plus » et « Un article remplacé ».
  *
  * Des jours seulement affichés : aucun n'est comparé à l'horloge.
  */
@@ -463,5 +465,48 @@ describe('ClosurePayerPanel', () => {
     expect(page.querySelector('[data-retained-sentence]')?.textContent).toContain(
       'Parce qu’un rattrapage proposé attend sa validation.',
     );
+  });
+
+  it('sur un bon remis, les trois gestes du livré ; sur un bon sans réception, aucun', async () => {
+    const view = viewOf([
+      group({
+        orders: [
+          order(),
+          order({
+            orderId: 'ord_2',
+            orderNumber: 'CMD-2026-0043',
+            receivedOn: null,
+            gaps: ['delivery_unknown'],
+          }),
+        ],
+      }),
+    ]);
+    const { page } = await render({ views: [view], permissions: WRITER });
+
+    expect(page.querySelector('[data-propose-correction="ord_1"]')).not.toBeNull();
+    expect(page.querySelector('[data-propose-supplement="ord_1"]')).not.toBeNull();
+    expect(page.querySelector('[data-propose-substitution="ord_1"]')).not.toBeNull();
+    expect(page.querySelector('[data-propose-correction="ord_2"]')).toBeNull();
+    expect(page.querySelector('[data-propose-cancellation="ord_2"]')).not.toBeNull();
+  });
+
+  it('« Corriger le livré » ouvre son dialogue par-dessus, puis le dit et relit', async () => {
+    const { opened, toasts, reads, click } = await render({
+      views: [viewOf([group()])],
+      permissions: WRITER,
+      proposed: true,
+    });
+
+    await click('[data-propose-correction="ord_1"]');
+
+    expect(opened[0]?.component).toBe(DeliveredCorrectionDialog);
+    expect(opened[0]?.options.stack).toBe(true);
+    expect(opened[0]?.options.data).toEqual({
+      orderId: 'ord_1',
+      orderNumber: 'CMD-2026-0042',
+      payerName: 'Café des Arts',
+    });
+    expect(toasts).toEqual(['Proposée : une autre personne doit la valider.']);
+    expect(reads()).toBe(2);
   });
 });

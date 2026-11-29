@@ -1,0 +1,16 @@
+.sd-body,
+.sd-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-lg);
+}
+
+.sd-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fold-space-md);
+}
+
+.sd-read {
+  display: flex;
+}

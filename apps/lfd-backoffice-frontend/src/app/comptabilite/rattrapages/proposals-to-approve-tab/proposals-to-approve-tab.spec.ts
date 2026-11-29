@@ -16,7 +16,12 @@ import {
   AccountingAdjustmentsService,
   type AdjustmentProposalsRequest,
 } from '../../accounting-adjustments.service';
-import { proposal, proposalsPage } from '../../__tests__/adjustment-proposal-fixture';
+import {
+  CORRECTION_ACT,
+  proposal,
+  proposalsPage,
+  SUPPLEMENT_ACT,
+} from '../../__tests__/adjustment-proposal-fixture';
 import { RejectProposalDialog } from '../reject-proposal-dialog/reject-proposal-dialog';
 import { ProposalsToApproveTab } from './proposals-to-approve-tab';
 
@@ -28,7 +33,8 @@ import { ProposalsToApproveTab } from './proposals-to-approve-tab';
  * se valide qu'avec le droit propre, ne se refuse jamais, et l'écran le dit ;
  * « Valider » part sous une clé d'intention, « déjà validée » se dit sans
  * erreur, un refus du serveur s'affiche tel quel ; « Refuser » ouvre son
- * dialogue et relit.
+ * dialogue et relit. La confirmation et l'annonce suivent le geste : un
+ * livré corrigé ou un complément ne se disent jamais « annulés ».
  */
 
 const APPROVER: readonly StaffPermission[] = [
@@ -114,7 +120,7 @@ async function render(setup: Setup) {
     (host.componentInstance as FoldInlineConfirmComponent).confirmed.emit('');
     await settle();
   };
-  return { page, reads, approved, opened, toasts, counts, settle, confirm };
+  return { fixture, page, reads, approved, opened, toasts, counts, settle, confirm };
 }
 
 describe('ProposalsToApproveTab', () => {
@@ -253,5 +259,39 @@ describe('ProposalsToApproveTab', () => {
     expect(opened[0]?.component).toBe(RejectProposalDialog);
     expect(toasts).toEqual(['Proposition de la commande CMD-2026-0042 refusée.']);
     expect(reads).toHaveLength(4);
+  });
+
+  it('la confirmation suit le geste : un livré corrigé n’est pas une annulation', async () => {
+    const { fixture, page } = await render({
+      pending: [proposal({ act: CORRECTION_ACT })],
+      permissions: APPROVER,
+    });
+
+    const confirm = fixture.debugElement.query(By.css('[data-approve-proposal="prop_1"]'))
+      .componentInstance as FoldInlineConfirmComponent;
+    expect(confirm.message()).toBe(
+      'Le bon remis de la commande CMD-2026-0042 prendra une nouvelle version, et la facture ' +
+        'suivra le livré corrigé.',
+    );
+    expect(confirm.labels()?.confirm).toBe('Valider la correction');
+    expect(page.textContent).not.toContain('sera annulée');
+  });
+
+  it('un complément validé se dit avec son numéro', async () => {
+    const { toasts, confirm } = await render({
+      pending: [proposal({ act: SUPPLEMENT_ACT })],
+      permissions: APPROVER,
+      approval: {
+        adjustmentId: 'adj_1',
+        alreadyApproved: false,
+        result: { supplementOrderId: 'ord_9', supplementOrderNumber: 'CMD-2026-0050' },
+      },
+    });
+
+    await confirm('prop_1');
+
+    expect(toasts).toEqual([
+      'Validée : le complément CMD-2026-0050 de la commande CMD-2026-0042 est remis.',
+    ]);
   });
 });

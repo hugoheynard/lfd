@@ -152,6 +152,83 @@ describe('AccountingAdjustmentsService — propositions', () => {
     expect((await sent).id).toBe('prop_1');
   });
 
+  it('lit l’aperçu du livré corrigé en POST, le livré dans le corps', async () => {
+    const departing = [{ sku: 'VIE-001-1', quantity: 3 }];
+    const read = service.previewDeliveredCorrection('ord 1', departing);
+    const request = http.expectOne(`${BASE}/orders/ord%201/delivered-correction/preview`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ departing });
+    expect(request.request.headers.has(INTENT_KEY_HEADER)).toBe(false);
+    request.flush({ kind: 'refused', code: 'x', message: 'Non remise.' });
+    expect((await read).kind).toBe('refused');
+  });
+
+  it('propose un livré corrigé sous sa clé d’intention', async () => {
+    const payload = {
+      departing: [{ sku: 'VIE-001-1', quantity: 3 }],
+      reasonCode: 'shortfall_not_declared' as const,
+      reason: '',
+      seen: { billableBeforeCents: 4_250, billableAfterCents: 2_550 },
+    };
+    const proposed = service.proposeDeliveredCorrection('ord_1', payload, 'k-7');
+    const request = http.expectOne(`${BASE}/orders/ord_1/delivered-correction/proposal`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual(payload);
+    expect(request.request.headers.get(INTENT_KEY_HEADER)).toBe('k-7');
+    request.flush({ id: 'prop_2' });
+    expect((await proposed).id).toBe('prop_2');
+  });
+
+  it('lit l’aperçu d’un complément, et le propose sous sa clé', async () => {
+    const lines = [{ sku: 'VIE-001-1', quantity: 2, saleUnit: 'piece' as const }];
+    const read = service.previewSupplement('ord_1', lines);
+    const preview = http.expectOne(`${BASE}/orders/ord_1/supplement/preview`);
+    expect(preview.request.method).toBe('POST');
+    expect(preview.request.body).toEqual({ lines });
+    preview.flush({ kind: 'refused', code: 'x', message: 'Engagée.' });
+    await read;
+
+    const seen = { totalHtCents: 250, totalCents: 264, unitPrices: [] };
+    const proposed = service.proposeSupplement(
+      'ord_1',
+      { lines, reasonCode: 'other', reason: 'En plus', seen },
+      'k-8',
+    );
+    const proposal = http.expectOne(`${BASE}/orders/ord_1/supplement/proposal`);
+    expect(proposal.request.headers.get(INTENT_KEY_HEADER)).toBe('k-8');
+    proposal.flush({ id: 'prop_3' });
+    expect((await proposed).id).toBe('prop_3');
+  });
+
+  it('lit l’aperçu d’un remplacement, et le propose sous sa clé', async () => {
+    const articles = {
+      replaced: { sku: 'BAG-001-1', quantity: 2 },
+      replacement: { sku: 'PAI-002-1', quantity: 2, saleUnit: 'piece' as const },
+    };
+    const read = service.previewSubstitution('ord_1', articles);
+    const preview = http.expectOne(`${BASE}/orders/ord_1/substitution/preview`);
+    expect(preview.request.method).toBe('POST');
+    expect(preview.request.body).toEqual(articles);
+    preview.flush({ kind: 'refused', code: 'x', message: 'Autre taux.' });
+    await read;
+
+    const seen = {
+      correction: { billableBeforeCents: 4_250, billableAfterCents: 3_800 },
+      supplement: { totalHtCents: 427, totalCents: 450, unitPrices: [] },
+      ceilingCents: 0,
+    };
+    const proposed = service.proposeSubstitution(
+      'ord_1',
+      { ...articles, reasonCode: 'substitution_not_declared', reason: '', seen },
+      'k-9',
+    );
+    const proposal = http.expectOne(`${BASE}/orders/ord_1/substitution/proposal`);
+    expect(proposal.request.body).toMatchObject({ replaced: articles.replaced, seen });
+    expect(proposal.request.headers.get(INTENT_KEY_HEADER)).toBe('k-9');
+    proposal.flush({ id: 'prop_4' });
+    expect((await proposed).id).toBe('prop_4');
+  });
+
   it('lit les propositions : un sort, les miennes, une page', async () => {
     const read = service.proposals({ status: 'pending', mine: true, page: 2, pageSize: 50 });
     const request = http.expectOne((r) => r.url === `${BASE}/proposals`);

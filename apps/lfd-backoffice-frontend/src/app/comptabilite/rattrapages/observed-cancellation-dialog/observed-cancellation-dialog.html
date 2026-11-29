@@ -94,8 +94,7 @@
 
     @if (closable()) {
       <fold-callout appearance="inset" variant="warning" data-observed-irreversible>
-        Une annulation ne se défait pas. Rien n’est annulé tout de suite : une autre personne doit
-        valider la proposition.
+        {{ guard }}
       </fold-callout>
     }
 

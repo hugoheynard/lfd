@@ -10,6 +10,9 @@
           proposal().orderReference
         }}</a>
       </fold-field>
+      <fold-field label="Client" [empty]="proposal().payerName === null">
+        <span data-proposal-payer>{{ proposal().payerName }}</span>
+      </fold-field>
       @if (observed()?.keptOrderId; as keptOrderId) {
         <fold-field label="Commande gardée">
           <a [routerLink]="['/commandes', keptOrderId]" data-proposal-kept
@@ -17,11 +20,35 @@
           >
         </fold-field>
       }
-      <fold-field label="Motif" [empty]="proposal().reason === ''">
+      @if (observed() === null) {
+        <fold-field label="Motif">
+          <span data-proposal-reason-label>{{ proposal().reasonLabel }}</span>
+        </fold-field>
+      }
+      <fold-field label="Précision" [empty]="proposal().reason === ''">
         <span data-proposal-reason>« {{ proposal().reason }} »</span>
       </fold-field>
       @if (observed() !== null) {
         <fold-field label="Prévenir le client">{{ notify() }}</fold-field>
+      }
+      @if (stage(); as sentence) {
+        <fold-field label="L’atelier, à la proposition">
+          <span data-proposal-stage>{{ sentence }}</span>
+        </fold-field>
+      }
+      @if (goods(); as sentence) {
+        <fold-field label="La marchandise, à la proposition">
+          <span data-proposal-goods>{{ sentence }}</span>
+        </fold-field>
+      }
+      @for (detail of details(); track detail.label) {
+        <fold-field [label]="detail.label">
+          <ul class="pc-lines" [attr.data-proposal-detail]="detail.label">
+            @for (line of detail.lines; track line) {
+              <li>{{ line }}</li>
+            }
+          </ul>
+        </fold-field>
       }
       <fold-field label="Avant">
         <span data-proposal-before>{{ before() }}</span>
@@ -29,6 +56,13 @@
       <fold-field label="Après">
         <span data-proposal-after>{{ after() }}</span>
       </fold-field>
+      @if (supplementOrder(); as supplement) {
+        <fold-field label="Complément">
+          <a [routerLink]="['/commandes', supplement.orderId]" data-proposal-supplement>{{
+            supplement.orderNumber
+          }}</a>
+        </fold-field>
+      }
     </fold-field-list>
 
     <ng-content />

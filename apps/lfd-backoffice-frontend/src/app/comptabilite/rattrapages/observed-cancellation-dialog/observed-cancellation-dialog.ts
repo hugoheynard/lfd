@@ -30,6 +30,7 @@ import {
   GOODS_SENTENCES,
   OBSERVED_CANCELLATION_CAUSE_OPTIONS,
   previewMoneySentences,
+  PROPOSAL_GESTURE_WORDS,
   seenBefore,
   workshopStageSentence,
   type ClosablePreview,
@@ -106,6 +107,7 @@ export class ObservedCancellationDialog implements FoldPanelContent<ObservedCanc
 
   protected readonly causeOptions = OBSERVED_CANCELLATION_CAUSE_OPTIONS;
   protected readonly reasonMax = ADJUSTMENT_REASON_TEXT_MAX;
+  protected readonly guard = PROPOSAL_GESTURE_WORDS.observed_cancellation.guard;
 
   protected readonly cause = signal<ObservedCancellationCause | null>(null);
   protected readonly keptOrderId = signal<string | null>(null);

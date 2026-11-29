@@ -3,7 +3,13 @@ import { provideRouter } from '@angular/router';
 import { OBSERVED_CANCELLATION_CAUSE_LABELS, type AdjustmentProposalView } from '@lfd/contracts';
 import { describe, expect, it } from 'vitest';
 
-import { OBSERVED_ACT, proposal } from '../../__tests__/adjustment-proposal-fixture';
+import {
+  CORRECTION_ACT,
+  OBSERVED_ACT,
+  proposal,
+  SUBSTITUTION_ACT,
+  SUPPLEMENT_ACT,
+} from '../../__tests__/adjustment-proposal-fixture';
 import { euros } from '../../invoice-dossier-format';
 import { ProposalCard } from './proposal-card';
 
@@ -12,7 +18,10 @@ const E = euros(4_250);
 /**
  * Ce que ces cas tiennent : la carte dit la cause, l'auteur et l'instant, le
  * sort, la commande (lien), la jumelle d'un doublon, le motif saisi (ou son
- * absence), le silence envers le client, et l'avant et l'après de `seen`.
+ * absence), le silence envers le client, et l'avant et l'après de `seen` ;
+ * le client qui paie, le motif d'un geste du livré, l'atelier et la
+ * marchandise figés d'une annulation, l'acte de chaque geste article par
+ * article, et la commande de complément d'une validation.
  */
 function render(view: AdjustmentProposalView): HTMLElement {
   TestBed.configureTestingModule({ imports: [ProposalCard], providers: [provideRouter([])] });
@@ -72,6 +81,82 @@ describe('ProposalCard', () => {
     );
     expect(page.querySelector('[data-proposal-kept]')).toBeNull();
     expect(page.textContent).not.toContain('Prévenir le client');
+  });
+
+  it('dit le client qui paie, ou son absence', () => {
+    expect(render(proposal()).querySelector('[data-proposal-payer]')?.textContent).toBe(
+      'Boulangerie du Port SARL',
+    );
+    TestBed.resetTestingModule();
+    expect(render(proposal({ payerName: null })).querySelector('[data-proposal-payer]')).toBeNull();
+  });
+
+  it('une annulation dit l’atelier et la marchandise figés à la proposition', () => {
+    const page = render(proposal());
+
+    expect(page.querySelector('[data-proposal-stage]')?.textContent).toBe('Produite, pas colisée.');
+    expect(page.querySelector('[data-proposal-goods]')?.textContent).toContain('revient au stock');
+    // Une annulation se titre par sa cause : pas de second « Motif ».
+    expect(page.querySelector('[data-proposal-reason-label]')).toBeNull();
+  });
+
+  it('une annulation d’avant ne dit ni l’atelier ni la marchandise', () => {
+    const page = render(proposal({ act: { ...OBSERVED_ACT, workshopStage: null, goods: null } }));
+
+    expect(page.querySelector('[data-proposal-stage]')).toBeNull();
+    expect(page.querySelector('[data-proposal-goods]')).toBeNull();
+  });
+
+  it('un livré corrigé dit son motif et ce qui est vraiment parti, article par article', () => {
+    const page = render(
+      proposal({
+        act: CORRECTION_ACT,
+        reasonCode: 'shortfall_not_declared',
+        reasonLabel: 'Manque non déclaré au départ',
+      }),
+    );
+
+    expect(page.querySelector('[data-proposal-reason-label]')?.textContent).toBe(
+      'Manque non déclaré au départ',
+    );
+    expect(page.querySelector('[data-proposal-detail="Vraiment parti"]')?.textContent).toContain(
+      'VIE-001-1 — 3',
+    );
+    expect(page.querySelector('[data-proposal-stage]')).toBeNull();
+  });
+
+  it('un complément dit ses articles et ses totaux, et validé, renvoie à sa commande', () => {
+    const page = render(
+      proposal({
+        act: SUPPLEMENT_ACT,
+        status: 'approved',
+        result: { supplementOrderId: 'ord_9', supplementOrderNumber: 'CMD-2026-0050' },
+      }),
+    );
+
+    expect(page.textContent).toContain('Article en plus');
+    expect(page.querySelector('[data-proposal-detail="Livré en plus"]')?.textContent).toContain(
+      'VIE-001-1 — 2',
+    );
+    expect(page.querySelector('[data-proposal-after]')?.textContent).toBe(
+      `Complément — ${euros(1_319)} TTC`,
+    );
+    const link = page.querySelector('[data-proposal-supplement]');
+    expect(link?.getAttribute('href')).toBe('/commandes/ord_9');
+    expect(link?.textContent).toContain('CMD-2026-0050');
+  });
+
+  it('un remplacement dit l’article remplacé, son remplaçant et le plafond', () => {
+    const page = render(proposal({ act: SUBSTITUTION_ACT }));
+
+    expect(page.querySelector('[data-proposal-detail="Remplacement"]')?.textContent).toContain(
+      'BAG-001-1 — 2, remplacé par PAI-002-1 — 2',
+    );
+    expect(page.querySelector('[data-proposal-detail="Plafond"]')?.textContent).toContain(
+      `−${euros(60)} HT`,
+    );
+    expect(page.querySelector('[data-proposal-before]')?.textContent).toBe(`Bon remis — ${E}`);
+    expect(page.querySelector('[data-proposal-supplement]')).toBeNull();
   });
 
   it('un motif vide ne s’écrit pas', () => {

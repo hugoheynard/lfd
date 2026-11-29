@@ -1,0 +1,11 @@
+.dcd-body,
+.dcd-articles,
+.dcd-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-lg);
+}
+
+.dcd-read {
+  display: flex;
+}

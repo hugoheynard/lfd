@@ -29,7 +29,11 @@ import { PermissionsStore } from '../../../auth/permissions.store';
 import { NotifyService } from '../../../notify.service';
 import { GestureIntents } from '../../../shared/gesture-intents';
 import { AccountingAdjustmentsService } from '../../accounting-adjustments.service';
-import { executingSentence } from '../../adjustment-proposal-wording';
+import {
+  executingSentence,
+  PROPOSAL_GESTURE_WORDS,
+  supplementOrderOf,
+} from '../../adjustment-proposal-wording';
 import { ProposalCard } from '../proposal-card/proposal-card';
 import {
   RejectProposalDialog,
@@ -48,11 +52,6 @@ const PAGINATOR_LABELS: FoldPaginatorLabels = {
   range: (start, end, total) => `${start}–${end} sur ${total}`,
 };
 
-const CONFIRM_LABELS: Partial<FoldInlineConfirmLabels> = {
-  confirm: 'Valider l’annulation',
-  cancel: 'Ne pas valider',
-};
-
 /** Une proposition telle que l'onglet la montre : ce qu'on peut en faire, et pourquoi. */
 interface ApprovalRow {
   readonly proposal: AdjustmentProposalView;
@@ -61,7 +60,9 @@ interface ApprovalRow {
   readonly executing: string | null;
   readonly canValidate: boolean;
   readonly validateLabel: string;
+  /** Ce que la validation fera, et le bouton qui la confirme : les mots du geste. */
   readonly confirmMessage: string;
+  readonly confirmLabels: Partial<FoldInlineConfirmLabels>;
   /** L'auteur ne refuse pas sa proposition, il la retire ; une validation en cours ne se refuse pas. */
   readonly canReject: boolean;
   /** La phrase d'une proposition de l'appelant ; `null` pour celle d'un autre. */
@@ -70,7 +71,7 @@ interface ApprovalRow {
 
 /**
  * **Rattrapages › À valider** (plan `plan-pointage-avant-facture.md`, §§ 26,
- * 29 et 30) : les propositions qui attendent une validation — celles dont une
+ * 29, 30, 33 et 35) : les propositions qui attendent une validation — celles dont une
  * validation est en cours d'abord, puis les autres, de la plus récente à la
  * plus ancienne.
  *
@@ -109,7 +110,6 @@ export class ProposalsToApproveTab {
 
   protected readonly pageSize = ADJUSTMENT_PROPOSALS_DEFAULT_PAGE_SIZE;
   protected readonly paginatorLabels = PAGINATOR_LABELS;
-  protected readonly confirmLabels = CONFIRM_LABELS;
 
   private readonly executing = signal<readonly AdjustmentProposalView[]>([]);
   private readonly pending = signal<readonly AdjustmentProposalView[]>([]);
@@ -182,10 +182,14 @@ export class ProposalsToApproveTab {
     try {
       const approval = await this.api.approveProposal(proposal.id, this.intents.keyFor(subject));
       this.intents.done(subject);
+      const supplement = supplementOrderOf(approval.result);
       this.notify.success(
         approval.alreadyApproved
           ? `La proposition de la commande ${proposal.orderReference} était déjà validée.`
-          : `Validée : la commande ${proposal.orderReference} est annulée.`,
+          : PROPOSAL_GESTURE_WORDS[proposal.act.gesture].approved(
+              proposal.orderReference,
+              supplement?.orderNumber ?? null,
+            ),
       );
     } catch (caught) {
       this.refusal.set(httpErrorMessage(caught, 'La proposition n’a pas pu être validée.'));
@@ -211,15 +215,15 @@ export class ProposalsToApproveTab {
   private rowOf(proposal: AdjustmentProposalView): ApprovalRow {
     const executing = proposal.status === 'executing';
     const canValidate = this.canApprove() && (!proposal.mine || this.canSelfApprove());
+    const words = PROPOSAL_GESTURE_WORDS[proposal.act.gesture];
     return {
       proposal,
       id: proposal.id,
       executing: executing ? executingSentence(proposal) : null,
       canValidate,
       validateLabel: executing ? 'Valider de nouveau pour l’achever' : 'Valider',
-      confirmMessage:
-        `La commande ${proposal.orderReference} sera annulée. ` +
-        'Une annulation ne se défait pas.',
+      confirmMessage: words.confirmMessage(proposal.orderReference),
+      confirmLabels: { confirm: words.confirmLabel, cancel: 'Ne pas valider' },
       canReject: this.canApprove() && !proposal.mine && !executing,
       mine: proposal.mine ? this.mineSentence(canValidate) : null,
     };

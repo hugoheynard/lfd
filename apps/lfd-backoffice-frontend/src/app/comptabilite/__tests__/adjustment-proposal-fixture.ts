@@ -1,8 +1,14 @@
 import type {
   AdjustmentProposalView,
+  DeliveredCorrectionActView,
+  DeliveredCorrectionPreviewView,
+  DeliveredSupplementActView,
+  DeliveredSupplementPreviewView,
   ObservedCancellationActView,
   AdjustmentProposalsView,
   ObservedCancellationPreviewView,
+  SubstitutionActView,
+  SubstitutionPreviewView,
 } from '@lfd/contracts';
 
 /**
@@ -71,5 +77,126 @@ export const closablePreview = (
   workshopStage: 'produced',
   packedAt: null,
   goods: 'returned_to_stock',
+  ...over,
+});
+
+/** Un livré corrigé : 3 croissants sur 5 sont partis. */
+export const CORRECTION_ACT: DeliveredCorrectionActView = {
+  gesture: 'delivered_correction',
+  departing: [
+    { sku: 'VIE-001-1', quantity: 3 },
+    { sku: 'PAI-002-1', quantity: 2 },
+  ],
+  seen: { billableBeforeCents: 4_250, billableAfterCents: 2_550 },
+};
+
+/** Un complément : deux croissants et 250 g de saumon en plus. */
+export const SUPPLEMENT_ACT: DeliveredSupplementActView = {
+  gesture: 'supplement',
+  lines: [
+    { sku: 'VIE-001-1', quantity: 2, saleUnit: 'piece' },
+    { sku: 'SAU-001-1', quantity: 250, saleUnit: 'weight' },
+  ],
+  seen: {
+    totalHtCents: 1_250,
+    totalCents: 1_319,
+    unitPrices: [{ sku: 'VIE-001-1', unitPriceMillicents: 125_000 }],
+  },
+};
+
+/** Un remplacement : 2 baguettes remplacées par 2 pains, ramenés au prix des baguettes. */
+export const SUBSTITUTION_ACT: SubstitutionActView = {
+  gesture: 'substitution',
+  replaced: { sku: 'BAG-001-1', quantity: 2 },
+  replacement: { sku: 'PAI-002-1', quantity: 2, saleUnit: 'piece' },
+  seen: {
+    correction: { billableBeforeCents: 4_250, billableAfterCents: 3_800 },
+    supplement: { totalHtCents: 427, totalCents: 450, unitPrices: [] },
+    ceilingCents: 60,
+  },
+};
+
+export const correctablePreview = (
+  over: Partial<Extract<DeliveredCorrectionPreviewView, { kind: 'correctable' }>> = {},
+): DeliveredCorrectionPreviewView => ({
+  kind: 'correctable',
+  seen: { billableBeforeCents: 4_250, billableAfterCents: 2_550 },
+  noteNumber: 'CMD-2026-0042-1',
+  lines: [
+    {
+      sku: 'VIE-001-1',
+      productName: 'Croissant',
+      saleUnit: 'piece',
+      quantityBefore: 5,
+      quantityAfter: 3,
+      lineTotalBeforeCents: 625,
+      lineTotalAfterCents: 375,
+    },
+  ],
+  ...over,
+});
+
+/** 9 h 30 à Paris, le 10 novembre 2026 : la passation de l'origine. */
+export const ORIGIN_PLACED_AT = '2026-11-10T08:30:00.000Z';
+
+export const possibleSupplement = (
+  over: Partial<Extract<DeliveredSupplementPreviewView, { kind: 'possible' }>> = {},
+): DeliveredSupplementPreviewView => ({
+  kind: 'possible',
+  seen: {
+    totalHtCents: 250,
+    totalCents: 264,
+    unitPrices: [{ sku: 'VIE-001-1', unitPriceMillicents: 125_000 }],
+  },
+  originOrderNumber: 'CMD-2026-0042',
+  receivedOn: '2026-11-12',
+  pricedAsOf: ORIGIN_PLACED_AT,
+  lines: [
+    {
+      sku: 'VIE-001-1',
+      productName: 'Croissant',
+      saleUnit: 'piece',
+      quantity: 2,
+      unitPriceMillicents: 125_000,
+      vatRate: 5.5,
+      lineTotalCents: 250,
+    },
+  ],
+  discountCents: 0,
+  ...over,
+});
+
+export const possibleSubstitution = (
+  over: Partial<Extract<SubstitutionPreviewView, { kind: 'possible' }>> = {},
+): SubstitutionPreviewView => ({
+  kind: 'possible',
+  seen: SUBSTITUTION_ACT.seen,
+  noteNumber: 'CMD-2026-0042-1',
+  correctionLines: [
+    {
+      sku: 'BAG-001-1',
+      productName: 'Baguette',
+      saleUnit: 'piece',
+      quantityBefore: 4,
+      quantityAfter: 2,
+      lineTotalBeforeCents: 480,
+      lineTotalAfterCents: 240,
+    },
+  ],
+  receivedOn: '2026-11-12',
+  pricedAsOf: ORIGIN_PLACED_AT,
+  supplementLines: [
+    {
+      sku: 'PAI-002-1',
+      productName: 'Pain de campagne',
+      saleUnit: 'piece',
+      quantity: 2,
+      unitPriceMillicents: 150_000,
+      vatRate: 5.5,
+      lineTotalCents: 300,
+    },
+  ],
+  discountCents: 60,
+  totalAfterCents: 4_250,
   ...over,
 });

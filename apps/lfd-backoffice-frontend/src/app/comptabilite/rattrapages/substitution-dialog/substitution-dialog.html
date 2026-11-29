@@ -1,0 +1,185 @@
+<fold-panel-header title="Un article remplacé" [subtitle]="subtitle()" closeLabel="Fermer" />
+
+<fold-panel-body>
+  @if (loading() && note() === null) {
+    <fold-loading message="Lecture du bon remis…" />
+  } @else if (note(); as read) {
+    <div class="sd-body">
+      <fold-callout appearance="inset" variant="info">
+        Un article manquait, et un autre est parti à sa place sans être saisi. Le bon remis perd
+        l’article remplacé ; le remplaçant entre par un complément, jamais plus cher.
+      </fold-callout>
+
+      @if (replacedOptions().length === 0) {
+        <fold-callout appearance="inset" variant="warning" data-substitution-no-line>
+          Aucune ligne du bon remis n’est partie : rien à remplacer.
+        </fold-callout>
+      } @else {
+        <div class="sd-pair">
+          <fold-listbox
+            label="Article remplacé"
+            required
+            placeholder="Choisir une ligne du bon remis"
+            [options]="replacedOptions()"
+            [value]="replacedSku()"
+            (selectionChange)="chooseReplaced($event)"
+            data-substitution-replaced
+          />
+          <fold-number-input
+            integer
+            required
+            [label]="replacedQuantityLabel()"
+            [min]="1"
+            [max]="replacedMax()"
+            [(value)]="replacedQuantity"
+            data-substitution-replaced-quantity
+          />
+        </div>
+      }
+
+      <fold-input
+        label="Référence du remplaçant"
+        required
+        hint="Le SKU de l’article parti à la place. L’aperçu le nomme."
+        [(value)]="replacementSku"
+        data-substitution-replacement
+      />
+      <div class="sd-pair">
+        <fold-listbox
+          label="Unité du remplaçant"
+          required
+          [options]="unitOptions"
+          [value]="replacementUnit()"
+          (selectionChange)="replacementUnit.set($event)"
+          data-substitution-unit
+        />
+        <fold-number-input
+          integer
+          required
+          [label]="replacementQuantityLabel()"
+          [min]="1"
+          [(value)]="replacementQuantity"
+          data-substitution-replacement-quantity
+        />
+      </div>
+
+      <fold-listbox
+        label="Motif"
+        required
+        placeholder="Choisir un motif"
+        [options]="reasonOptions"
+        [value]="reason.code()"
+        (selectionChange)="reason.code.set($event)"
+        data-substitution-reason-code
+      />
+      <fold-textarea
+        label="Précision"
+        [required]="reason.asksText()"
+        [optional]="!reason.asksText()"
+        [hint]="reason.hint()"
+        [(value)]="reason.text"
+        data-substitution-reason
+      />
+      @if (reason.tooLong()) {
+        <fold-callout appearance="inset" variant="warning">
+          Le texte dépasse {{ reason.max }} caractères.
+        </fold-callout>
+      }
+
+      <div class="sd-read">
+        <button
+          foldButton
+          size="sm"
+          emphasis="outline"
+          type="button"
+          [disabled]="!canPreview()"
+          (click)="readPreview()"
+          data-substitution-read-preview
+        >
+          Lire l’aperçu
+        </button>
+      </div>
+
+      @if (preview.previewing()) {
+        <fold-loading message="Lecture de l’aperçu…" />
+      } @else if (preview.error(); as message) {
+        <fold-callout variant="alert" announce data-substitution-preview-error>
+          {{ message }}
+          <button
+            actions
+            foldButton
+            size="sm"
+            emphasis="outline"
+            type="button"
+            (click)="readPreview()"
+          >
+            Réessayer
+          </button>
+        </fold-callout>
+      } @else if (refused(); as message) {
+        <fold-callout variant="alert" announce data-substitution-refused>{{
+          message
+        }}</fold-callout>
+      } @else if (possible(); as view) {
+        <div class="sd-preview" data-substitution-preview>
+          <fold-data-table
+            [caption]="'Le bon ' + view.noteNumber + ', remis puis corrigé'"
+            narrowLayout="cards"
+            zebra
+            [columns]="correctionColumns"
+            [rows]="view.correctionLines"
+            [rowKey]="lineKey"
+          />
+          <fold-field-list>
+            <fold-field label="Facturable du bon remis">
+              <span data-substitution-note-change>{{ noteChange() }}</span>
+            </fold-field>
+          </fold-field-list>
+          <app-supplement-preview
+            [pricedAsOf]="view.pricedAsOf"
+            [receivedOn]="view.receivedOn"
+            [lines]="view.supplementLines"
+            [discountCents]="view.discountCents"
+            [ceilingCents]="view.seen.ceilingCents"
+            [totalHtCents]="view.seen.supplement.totalHtCents"
+            [totalCents]="view.seen.supplement.totalCents"
+          />
+          <fold-field-list>
+            <fold-field label="Ce que le client paie">
+              <span data-substitution-client-change>{{ clientChange() }}</span>
+            </fold-field>
+          </fold-field-list>
+        </div>
+        <fold-callout appearance="inset" variant="warning" data-substitution-guard>
+          {{ guard }}
+        </fold-callout>
+      }
+
+      @if (error(); as message) {
+        <fold-callout appearance="inset" variant="alert" announce data-substitution-error>
+          {{ message }}
+        </fold-callout>
+      }
+    </div>
+  } @else if (loadError(); as message) {
+    <fold-empty-state tone="alert" title="Impossible de lire le bon remis" [subtitle]="message">
+      <button foldButton type="button" (click)="load()">Réessayer</button>
+    </fold-empty-state>
+  }
+</fold-panel-body>
+
+<fold-panel-footer align="end">
+  <button foldButton emphasis="outline" intent="neutral" type="button" (click)="close()">
+    Annuler
+  </button>
+  <button
+    foldButton
+    type="button"
+    data-substitution-submit
+    [disabled]="!canSubmit()"
+    [loading]="saving()"
+    (click)="submit()"
+  >
+    Proposer
+  </button>
+</fold-panel-footer>

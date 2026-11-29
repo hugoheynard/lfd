@@ -1,0 +1,106 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  type Type,
+} from '@angular/core';
+import type { PointageOrderView } from '@lfd/contracts';
+import { FoldButtonComponent, FoldPanelHostService, type FoldPanelContent } from 'fold-ng';
+
+import { PermissionsStore } from '../../../auth/permissions.store';
+import type { DeliveredGestureDialogData } from '../../delivered-gesture';
+import { DeliveredCorrectionDialog } from '../delivered-correction-dialog/delivered-correction-dialog';
+import { DeliveredSupplementDialog } from '../delivered-supplement-dialog/delivered-supplement-dialog';
+import {
+  ObservedCancellationDialog,
+  type KeptOrderChoice,
+  type ObservedCancellationDialogData,
+} from '../observed-cancellation-dialog/observed-cancellation-dialog';
+import { SubstitutionDialog } from '../substitution-dialog/substitution-dialog';
+
+/**
+ * **Les rattrapages d'un bon, depuis son client dans sa clôture** (plan
+ * `plan-pointage-avant-facture.md`, §§ 29, 33 et 35) : « Constater
+ * l'annulation » sur un bon pas pointé qu'aucune proposition n'attend ; et,
+ * sur un bon remis (sa date de réception est posée), « Corriger le livré »,
+ * « Un article en plus » et « Un article remplacé ». Chacun ouvre son dialogue
+ * par-dessus le panneau.
+ *
+ * Tous demandent `b2b_accounting_adjustments:write`. Une proposition faite,
+ * le bon porte l'écart « un rattrapage proposé attend sa validation » :
+ * aucun geste ne s'y offre plus jusqu'à la décision. `proposed` dit au
+ * panneau de l'annoncer et de se relire.
+ */
+@Component({
+  selector: 'app-order-adjustment-gestures',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FoldButtonComponent],
+  templateUrl: './order-adjustment-gestures.html',
+  styleUrl: './order-adjustment-gestures.scss',
+})
+export class OrderAdjustmentGestures {
+  readonly order = input.required<PointageOrderView>();
+  readonly payerName = input.required<string>();
+  /** Les bons du client dans cette clôture, celui-ci compris : la commande gardée d'un doublon. */
+  readonly siblings = input.required<readonly KeptOrderChoice[]>();
+  readonly disabled = input(false);
+  /** Une proposition est faite. */
+  readonly proposed = output();
+
+  private readonly panels = inject(FoldPanelHostService);
+  private readonly permissions = inject(PermissionsStore);
+
+  /** Pas pointé, aucune proposition qui attend, le droit d'écrire. */
+  protected readonly open = computed(() => {
+    const order = this.order();
+    return (
+      this.permissions.can('b2b_accounting_adjustments:write') &&
+      order.pointage === null &&
+      !order.gaps.includes('proposal_pending')
+    );
+  });
+  /** Remis : la commande a sa date de réception, posée à sa première remise. */
+  protected readonly handedOver = computed(() => this.open() && this.order().receivedOn !== null);
+
+  /** « Constater l'annulation », avec les autres bons du client pour la commande gardée. */
+  protected async cancel(): Promise<void> {
+    const order = this.order();
+    await this.run<ObservedCancellationDialogData>(ObservedCancellationDialog, {
+      orderId: order.orderId,
+      orderNumber: order.orderNumber,
+      payerName: this.payerName(),
+      keptChoices: this.siblings().filter((choice) => choice.orderId !== order.orderId),
+    });
+  }
+
+  protected async correct(): Promise<void> {
+    await this.run<DeliveredGestureDialogData>(DeliveredCorrectionDialog, this.dialogData());
+  }
+
+  protected async supplement(): Promise<void> {
+    await this.run<DeliveredGestureDialogData>(DeliveredSupplementDialog, this.dialogData());
+  }
+
+  protected async substitute(): Promise<void> {
+    await this.run<DeliveredGestureDialogData>(SubstitutionDialog, this.dialogData());
+  }
+
+  private dialogData(): DeliveredGestureDialogData {
+    const order = this.order();
+    return { orderId: order.orderId, orderNumber: order.orderNumber, payerName: this.payerName() };
+  }
+
+  /** Le dialogue s'empile sur le panneau ; seul un succès se dit. */
+  private async run<D>(dialog: Type<FoldPanelContent<D>>, data: D): Promise<void> {
+    if (!this.open()) {
+      return;
+    }
+    const done = await this.panels.open<D, boolean>(dialog, { stack: true, data }).closed;
+    if (done === true) {
+      this.proposed.emit();
+    }
+  }
+}

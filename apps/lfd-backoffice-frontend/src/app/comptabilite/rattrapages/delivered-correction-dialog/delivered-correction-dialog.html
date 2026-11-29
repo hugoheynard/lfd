@@ -1,0 +1,133 @@
+<fold-panel-header title="Corriger le livré" [subtitle]="subtitle()" closeLabel="Fermer" />
+
+<fold-panel-body>
+  @if (loading() && note() === null) {
+    <fold-loading message="Lecture du bon remis…" />
+  } @else if (note(); as read) {
+    <div class="dcd-body">
+      <fold-callout appearance="inset" variant="info" data-delivered-intro>{{
+        intro()
+      }}</fold-callout>
+
+      <div class="dcd-articles">
+        @for (article of read.articles; track article.sku) {
+          <fold-number-input
+            integer
+            [label]="labelOf(article)"
+            [hint]="hintOf(article)"
+            [min]="0"
+            [max]="article.ordered"
+            [value]="quantityOf(article.sku)"
+            (valueChange)="setQuantity(article.sku, $event)"
+            [attr.data-delivered-quantity]="article.sku"
+          />
+        }
+      </div>
+
+      <fold-listbox
+        label="Motif"
+        required
+        placeholder="Choisir un motif"
+        [options]="reasonOptions"
+        [value]="reason.code()"
+        (selectionChange)="reason.code.set($event)"
+        data-delivered-reason-code
+      />
+      <fold-textarea
+        label="Précision"
+        [required]="reason.asksText()"
+        [optional]="!reason.asksText()"
+        [hint]="reason.hint()"
+        [(value)]="reason.text"
+        data-delivered-reason
+      />
+      @if (reason.tooLong()) {
+        <fold-callout appearance="inset" variant="warning">
+          Le texte dépasse {{ reason.max }} caractères.
+        </fold-callout>
+      }
+
+      <div class="dcd-read">
+        <button
+          foldButton
+          size="sm"
+          emphasis="outline"
+          type="button"
+          [disabled]="!canPreview()"
+          (click)="readPreview()"
+          data-delivered-read-preview
+        >
+          Lire l’aperçu
+        </button>
+      </div>
+
+      @if (preview.previewing()) {
+        <fold-loading message="Lecture de l’aperçu…" />
+      } @else if (preview.error(); as message) {
+        <fold-callout variant="alert" announce data-delivered-preview-error>
+          {{ message }}
+          <button
+            actions
+            foldButton
+            size="sm"
+            emphasis="outline"
+            type="button"
+            (click)="readPreview()"
+          >
+            Réessayer
+          </button>
+        </fold-callout>
+      } @else if (refused(); as message) {
+        <fold-callout variant="alert" announce data-delivered-refused>{{ message }}</fold-callout>
+      } @else if (correctable(); as view) {
+        <div class="dcd-preview" data-delivered-preview>
+          <fold-data-table
+            [caption]="'Le bon ' + view.noteNumber + ', remis puis corrigé'"
+            narrowLayout="cards"
+            zebra
+            [columns]="lineColumns"
+            [rows]="view.lines"
+            [rowKey]="lineKey"
+          />
+          <fold-field-list>
+            <fold-field label="Facturable, bon remis">
+              <span data-delivered-before>{{ billableBefore() }}</span>
+            </fold-field>
+            <fold-field label="Facturable, bon corrigé">
+              <span data-delivered-after>{{ billableAfter() }}</span>
+            </fold-field>
+          </fold-field-list>
+        </div>
+        <fold-callout appearance="inset" variant="warning" data-delivered-guard>
+          {{ guard }}
+        </fold-callout>
+      }
+
+      @if (error(); as message) {
+        <fold-callout appearance="inset" variant="alert" announce data-delivered-error>
+          {{ message }}
+        </fold-callout>
+      }
+    </div>
+  } @else if (loadError(); as message) {
+    <fold-empty-state tone="alert" title="Impossible de lire le bon remis" [subtitle]="message">
+      <button foldButton type="button" (click)="load()">Réessayer</button>
+    </fold-empty-state>
+  }
+</fold-panel-body>
+
+<fold-panel-footer align="end">
+  <button foldButton emphasis="outline" intent="neutral" type="button" (click)="close()">
+    Annuler
+  </button>
+  <button
+    foldButton
+    type="button"
+    data-delivered-submit
+    [disabled]="!canSubmit()"
+    [loading]="saving()"
+    (click)="submit()"
+  >
+    Proposer
+  </button>
+</fold-panel-footer>

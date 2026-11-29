@@ -7,10 +7,19 @@ import type {
   AdjustmentProposalStatus,
   AdjustmentProposalsView,
   CreatedIdResponse,
+  DeliveredCorrectionPreviewView,
+  DeliveredQuantitiesPayload,
+  DeliveredSupplementPreviewView,
   ObservedCancellationCause,
   ObservedCancellationPreviewView,
+  ProposeDeliveredCorrectionPayload,
+  ProposeDeliveredSupplementPayload,
   ProposeObservedCancellationPayload,
+  ProposeSubstitutionPayload,
   RejectAdjustmentProposalPayload,
+  SubstitutionArticlesPayload,
+  SubstitutionPreviewView,
+  SupplementLinesPayload,
   FlowRateView,
   OpenStopsView,
   PointageClosurePayerView,
@@ -39,7 +48,7 @@ export interface AdjustmentProposalsRequest {
 /**
  * **Les rattrapages de la comptabilité** (plan
  * `documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 19, § 21 et § 29). Lire : `b2b_accounting_adjustments:read` ; enregistrer
+ * § 19, § 21, § 29, § 33 et § 35). Lire : `b2b_accounting_adjustments:read` ; enregistrer
  * un geste oublié, pointer, dépointer, proposer ou retirer une proposition :
  * `b2b_accounting_adjustments:write` ; valider ou refuser :
  * `b2b_accounting_adjustments_approval:write`.
@@ -217,6 +226,85 @@ export class AccountingAdjustmentsService {
     );
   }
 
+  /**
+   * `POST …/orders/:orderId/delivered-correction/preview` — ce que « Corriger
+   * le livré » ferait du bon remis, ou son refus. Une lecture : le livré est
+   * dans le corps. 400 sur un article oublié, doublé, inconnu ou au-delà de
+   * la commande.
+   */
+  async previewDeliveredCorrection(
+    orderId: string,
+    departing: DeliveredQuantitiesPayload,
+  ): Promise<DeliveredCorrectionPreviewView> {
+    return firstValueFrom(
+      this.http.post<DeliveredCorrectionPreviewView>(
+        `${orderGestureUrl(orderId, 'delivered-correction')}/preview`,
+        { departing },
+      ),
+    );
+  }
+
+  /** `POST …/orders/:orderId/delivered-correction/proposal` — « Proposer », une fois par intention. */
+  async proposeDeliveredCorrection(
+    orderId: string,
+    payload: ProposeDeliveredCorrectionPayload,
+    intentKey: string,
+  ): Promise<CreatedIdResponse> {
+    return this.propose(orderGestureUrl(orderId, 'delivered-correction'), payload, intentKey);
+  }
+
+  /**
+   * `POST …/orders/:orderId/supplement/preview` — le complément qu'« Un
+   * article en plus » créerait, au prix de la passation de l'origine, ou son
+   * refus. Une lecture : les articles sont dans le corps.
+   */
+  async previewSupplement(
+    orderId: string,
+    lines: SupplementLinesPayload,
+  ): Promise<DeliveredSupplementPreviewView> {
+    return firstValueFrom(
+      this.http.post<DeliveredSupplementPreviewView>(
+        `${orderGestureUrl(orderId, 'supplement')}/preview`,
+        { lines },
+      ),
+    );
+  }
+
+  /** `POST …/orders/:orderId/supplement/proposal` — « Proposer », une fois par intention. */
+  async proposeSupplement(
+    orderId: string,
+    payload: ProposeDeliveredSupplementPayload,
+    intentKey: string,
+  ): Promise<CreatedIdResponse> {
+    return this.propose(orderGestureUrl(orderId, 'supplement'), payload, intentKey);
+  }
+
+  /**
+   * `POST …/orders/:orderId/substitution/preview` — le bon remis corrigé, le
+   * complément et sa remise de plafond qu'« Un article remplacé » écrirait,
+   * ou son refus. Une lecture : les articles sont dans le corps.
+   */
+  async previewSubstitution(
+    orderId: string,
+    articles: SubstitutionArticlesPayload,
+  ): Promise<SubstitutionPreviewView> {
+    return firstValueFrom(
+      this.http.post<SubstitutionPreviewView>(
+        `${orderGestureUrl(orderId, 'substitution')}/preview`,
+        articles,
+      ),
+    );
+  }
+
+  /** `POST …/orders/:orderId/substitution/proposal` — « Proposer », une fois par intention. */
+  async proposeSubstitution(
+    orderId: string,
+    payload: ProposeSubstitutionPayload,
+    intentKey: string,
+  ): Promise<CreatedIdResponse> {
+    return this.propose(orderGestureUrl(orderId, 'substitution'), payload, intentKey);
+  }
+
   /** `GET …/proposals?status=&mine=&page=&pageSize=` — « À valider » et « Mes propositions ». */
   async proposals(request: AdjustmentProposalsRequest): Promise<AdjustmentProposalsView> {
     let params = new HttpParams()
@@ -272,6 +360,25 @@ export class AccountingAdjustmentsService {
     );
   }
 
+  /**
+   * Une proposition d'un geste du livré : rien n'est écrit sur la commande,
+   * une autre personne valide. 409 rédigé (le bon a changé depuis l'aperçu,
+   * une proposition attend déjà…).
+   */
+  private async propose(
+    gestureUrl: string,
+    payload: object,
+    intentKey: string,
+  ): Promise<CreatedIdResponse> {
+    return firstValueFrom(
+      this.http.post<CreatedIdResponse>(
+        `${gestureUrl}/proposal`,
+        payload,
+        intentOptions(intentKey),
+      ),
+    );
+  }
+
   /** `GET admin/accounting/settings/pointage` — le réglage et sa mise en service. */
   async pointageHold(): Promise<PointageHoldView> {
     return firstValueFrom(this.http.get<PointageHoldView>(POINTAGE_HOLD_URL));
@@ -293,6 +400,13 @@ function closurePayerUrl(closesAt: string, companyId: string): string {
 
 function observedCancellationUrl(orderId: string): string {
   return `${ADJUSTMENTS_URL}/orders/${encodeURIComponent(orderId)}/observed-cancellation`;
+}
+
+/** Les trois gestes du livré, chacun sous son segment de route. */
+type DeliveredGestureSegment = 'delivered-correction' | 'supplement' | 'substitution';
+
+function orderGestureUrl(orderId: string, gesture: DeliveredGestureSegment): string {
+  return `${ADJUSTMENTS_URL}/orders/${encodeURIComponent(orderId)}/${gesture}`;
 }
 
 function proposalUrl(proposalId: string): string {

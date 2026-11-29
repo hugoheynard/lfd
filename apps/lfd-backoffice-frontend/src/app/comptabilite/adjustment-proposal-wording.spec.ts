@@ -1,7 +1,13 @@
-import { OBSERVED_CANCELLATION_CAUSE_LABELS } from '@lfd/contracts';
+import { ADJUSTMENT_PROPOSAL_GESTURES, OBSERVED_CANCELLATION_CAUSE_LABELS } from '@lfd/contracts';
 import { describe, expect, it } from 'vitest';
 
-import { closablePreview, proposal } from './__tests__/adjustment-proposal-fixture';
+import {
+  closablePreview,
+  CORRECTION_ACT,
+  proposal,
+  SUBSTITUTION_ACT,
+  SUPPLEMENT_ACT,
+} from './__tests__/adjustment-proposal-fixture';
 import { euros } from './invoice-dossier-format';
 import {
   executingSentence,
@@ -9,10 +15,13 @@ import {
   GOODS_SENTENCES,
   OBSERVED_CANCELLATION_CAUSE_OPTIONS,
   previewMoneySentences,
+  PROPOSAL_GESTURE_WORDS,
   PROPOSAL_STATUS_BADGES,
   proposedSentence,
   seenAfter,
   seenBefore,
+  supplementOrderOf,
+  workshopStageAtProposal,
   workshopStageSentence,
   type ClosablePreview,
 } from './adjustment-proposal-wording';
@@ -155,6 +164,63 @@ describe('adjustment-proposal-wording', () => {
     );
     expect(sentence).toContain('rechargez dans un instant');
     expect(sentence).toContain('validez de nouveau pour l’achever');
+  });
+
+  it('dit l’étape de l’atelier figée à la proposition, sans date', () => {
+    expect(workshopStageAtProposal('not_produced')).toBe('Pas encore produite.');
+    expect(workshopStageAtProposal('produced')).toBe('Produite, pas colisée.');
+    expect(workshopStageAtProposal('packed')).toBe('Colisée.');
+  });
+
+  it('chaque geste a sa phrase de garde, sa confirmation et ses mots de validation', () => {
+    for (const gesture of ADJUSTMENT_PROPOSAL_GESTURES) {
+      const words = PROPOSAL_GESTURE_WORDS[gesture];
+      expect(words.guard).toContain('une autre personne doit valider la proposition.');
+      expect(words.confirmMessage('CMD-2026-0042')).toContain('CMD-2026-0042');
+      expect(words.approved('CMD-2026-0042', null)).toContain('CMD-2026-0042');
+    }
+    expect(PROPOSAL_GESTURE_WORDS.observed_cancellation.guard).toContain(
+      'Une annulation ne se défait pas.',
+    );
+    expect(PROPOSAL_GESTURE_WORDS.delivered_correction.guard).toContain(
+      'Le bon remis prendra une nouvelle version',
+    );
+    expect(PROPOSAL_GESTURE_WORDS.supplement.guard).toContain('sur la même facture');
+    expect(PROPOSAL_GESTURE_WORDS.substitution.guard).toContain('jamais plus cher');
+    expect(PROPOSAL_GESTURE_WORDS.supplement.approved('CMD-2026-0042', 'CMD-2026-0050')).toBe(
+      'Validée : le complément CMD-2026-0050 de la commande CMD-2026-0042 est remis.',
+    );
+    expect(PROPOSAL_GESTURE_WORDS.substitution.confirmLabel).toBe('Valider le remplacement');
+  });
+
+  it('le sort d’une proposition suit son geste : ce qui a été fait, ou rien', () => {
+    const decided = { decidedByName: 'Léa Roux', decidedAt: '2026-11-29T10:00:00.000Z' };
+    expect(fateSentence(proposal({ act: CORRECTION_ACT, status: 'approved', ...decided }))).toBe(
+      'Validée par Léa Roux, le 29 novembre 2026 à 11 h 00 : le bon remis est corrigé, et la ' +
+        'facture suit.',
+    );
+    expect(fateSentence(proposal({ act: SUPPLEMENT_ACT, status: 'failed', ...decided }))).toBe(
+      'Échouée par Léa Roux, le 29 novembre 2026 à 11 h 00 : aucun complément n’a été écrit.',
+    );
+    expect(
+      fateSentence(proposal({ act: SUBSTITUTION_ACT, status: 'failed', ...decided })),
+    ).toContain('rien n’a été remplacé.');
+    expect(fateSentence(proposal({ status: 'failed', ...decided }))).toContain(
+      'rien n’a été annulé.',
+    );
+    for (const act of [CORRECTION_ACT, SUPPLEMENT_ACT, SUBSTITUTION_ACT]) {
+      expect(fateSentence(proposal({ act, status: 'approved', ...decided }))).not.toContain(
+        'annulée',
+      );
+    }
+  });
+
+  it('lit la commande de complément que la validation a rendue', () => {
+    expect(
+      supplementOrderOf({ supplementOrderId: 'ord_9', supplementOrderNumber: 'CMD-2026-0050' }),
+    ).toEqual({ orderId: 'ord_9', orderNumber: 'CMD-2026-0050' });
+    expect(supplementOrderOf({})).toBeNull();
+    expect(supplementOrderOf(null)).toBeNull();
   });
 
   it('une pastille par sort', () => {

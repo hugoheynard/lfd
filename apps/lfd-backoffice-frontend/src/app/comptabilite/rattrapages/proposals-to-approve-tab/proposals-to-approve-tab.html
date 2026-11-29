@@ -73,7 +73,7 @@
             @if (row.canValidate) {
               <fold-inline-confirm
                 [message]="row.confirmMessage"
-                [labels]="confirmLabels"
+                [labels]="row.confirmLabels"
                 [loading]="busyId() === row.id"
                 (confirmed)="approve(row.proposal)"
                 [attr.data-approve-proposal]="row.id"
