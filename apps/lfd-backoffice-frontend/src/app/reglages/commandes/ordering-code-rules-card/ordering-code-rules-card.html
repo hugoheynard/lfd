@@ -1,0 +1,54 @@
+<fold-card data-ordering-code-rules>
+  <fold-element-title
+    cardHeader
+    variant="title"
+    title="Les règles du code"
+    subtitle="Des décisions, pas des réglages : rien ne s’y règle. En lecture."
+  />
+
+  <div class="body">
+    <ul class="rules">
+      <li>
+        <strong>Le règlement par saisie.</strong> Le particulier en ligne paie par carte. Le
+        particulier noté par l’équipe paie à la caisse de la boutique. Le pro paie selon son compte.
+        L’équipe règle au compte, par lien ou offert ; au comptoir, au compte seulement.
+      </li>
+      <li>
+        <strong>Le particulier noté par l’équipe</strong> se retire seulement, et ne se prend pas
+        sur la vitrine — sauf la commande offerte, qui se livre à une adresse dictée, si la
+        livraison est ouverte aux particuliers (④).
+      </li>
+      <li>
+        <strong>Le panier récurrent</strong> passe chaque échéance comme si le pro la passait en
+        ligne (① ② ④ ⑤), au compte, sans dérogation ; un organisme public n’en a pas.
+      </li>
+      <li>
+        <strong>Le reliquat transformé</strong> est une saisie de l’équipe, au prix d’origine, port
+        offert, sans surtaxe de retard.
+      </li>
+      @if (deadlineSentence(); as sentence) {
+        <li data-deadline>
+          <strong>L’heure limite</strong> vaut pour tout le monde, équipe comprise :
+          {{ sentence }}
+        </li>
+      }
+    </ul>
+
+    @if (deadline().kind === 'unread') {
+      <fold-callout variant="alert" data-deadline-unread>
+        L’heure limite n’a pas pu être lue.
+        <button actions foldButton size="sm" emphasis="outline" (click)="loadDeadline()">
+          Réessayer
+        </button>
+      </fold-callout>
+    }
+
+    @if (showDeadline()) {
+      <div class="links">
+        <a foldButton emphasis="outline" size="sm" routerLink="/reglages/commandes/heure-limite">
+          Heure limite
+        </a>
+      </div>
+    }
+  </div>
+</fold-card>

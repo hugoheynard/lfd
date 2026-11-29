@@ -1,4 +1,5 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import type {
   DeliveryAvailabilityPatch,
   DeliveryAvailabilityView,
@@ -12,10 +13,11 @@ import { DeliveryZonesService } from '../delivery-zones.service';
 import { DeliveryAvailabilityPage } from './delivery-availability-page';
 
 /**
- * **L'encart « Disponibilité de la livraison »** (plan « remise et livraison
- * par clientèle », D4 et D6) : les cases posent un brouillon, seul
- * « Enregistrer » écrit, et retirer la livraison à une clientèle s'annonce
- * avant d'être enregistré.
+ * **L'encart « Disponibilité de la livraison »** : le mode et les marges
+ * posent un brouillon, seul « Enregistrer » écrit. À quelles clientèles la
+ * livraison est proposée (④) se règle dans « Qui commande »
+ * (`plan-qui-commande-et-comment.md`, § 3.4) : la page en dit l'état et y
+ * renvoie.
  */
 
 const OPEN: DeliveryAvailabilityView = {
@@ -80,6 +82,7 @@ async function mount(
   TestBed.configureTestingModule({
     imports: [DeliveryAvailabilityPage],
     providers: [
+      provideRouter([]),
       { provide: DeliveryAvailabilityService, useValue: settings },
       { provide: DeliveryZonesService, useValue: { list: () => Promise.resolve([]) } },
       { provide: PermissionsStore, useValue: { can: (p: StaffPermission) => granted.includes(p) } },
@@ -95,9 +98,6 @@ async function mount(
 const text = (fixture: ComponentFixture<DeliveryAvailabilityPage>): string =>
   fixture.nativeElement.textContent ?? '';
 
-const warning = (fixture: ComponentFixture<DeliveryAvailabilityPage>): HTMLElement | null =>
-  fixture.nativeElement.querySelector('fold-callout.v-warning');
-
 const saveButton = (fixture: ComponentFixture<DeliveryAvailabilityPage>): HTMLButtonElement => {
   const found = Array.from<HTMLButtonElement>(
     fixture.nativeElement.querySelectorAll('button'),
@@ -109,70 +109,17 @@ const saveButton = (fixture: ComponentFixture<DeliveryAvailabilityPage>): HTMLBu
 };
 
 describe('DeliveryAvailabilityPage — la disponibilité de la livraison', () => {
-  it('ne dit rien de fermé, et n’a rien à enregistrer, quand rien ne change', async () => {
-    const fixture = await mount(new FakeSettings(OPEN));
-
-    expect(text(fixture)).not.toContain('ne peuvent plus choisir la livraison');
-    expect(warning(fixture)).toBeNull();
-    expect(saveButton(fixture).disabled).toBe(true);
-  });
-
-  it('écrit en clair ce qu’une case décochée retire', async () => {
+  it('dit l’état de ④ en une ligne, sans case, et renvoie à Qui commande', async () => {
     const fixture = await mount(new FakeSettings({ ...OPEN, openToB2c: false }));
+    const host = fixture.nativeElement as HTMLElement;
 
-    expect(text(fixture)).toContain('Les particuliers ne peuvent plus choisir la livraison.');
-    expect(text(fixture)).not.toContain('Les pros ne peuvent plus choisir la livraison.');
-  });
-
-  /**
-   * Régression (2026-09-15) : un clic sur une case enregistrait tout de suite, et
-   * retirait la livraison à toute une clientèle sans rien pour l'arrêter.
-   */
-  it('🔴 décocher n’écrit rien, et avertit AVANT d’enregistrer', async () => {
-    const settings = new FakeSettings(OPEN);
-    const fixture = await mount(settings);
-
-    fixture.componentInstance['set']('b2c', false);
-    fixture.detectChanges();
-
-    expect(settings.patches).toEqual([]);
-    expect(warning(fixture)?.textContent).toContain('retire la livraison aux particuliers');
-    expect(saveButton(fixture).disabled).toBe(false);
-  });
-
-  it('enregistre la seule case changée, relit, et retire l’avertissement', async () => {
-    const settings = new FakeSettings(OPEN);
-    const fixture = await mount(settings);
-
-    fixture.componentInstance['set']('b2b', false);
-    await fixture.componentInstance['save']();
-    fixture.detectChanges();
-
-    expect(settings.patches).toEqual([{ openToB2b: false }]);
-    expect(fixture.componentInstance['settings']()?.updatedBy).toBe('Hugo');
-    expect(warning(fixture)).toBeNull();
-    expect(saveButton(fixture).disabled).toBe(true);
-    expect(text(fixture)).toContain('Les pros ne peuvent plus choisir la livraison.');
-  });
-
-  it('rouvrir une clientèle n’avertit de rien', async () => {
-    const fixture = await mount(new FakeSettings({ ...OPEN, openToB2c: false }));
-
-    fixture.componentInstance['set']('b2c', true);
-    fixture.detectChanges();
-
-    expect(warning(fixture)).toBeNull();
-    expect(saveButton(fixture).disabled).toBe(false);
-  });
-
-  it('recocher ce qu’on vient de décocher n’a plus rien à enregistrer', async () => {
-    const fixture = await mount(new FakeSettings(OPEN));
-
-    fixture.componentInstance['set']('b2c', false);
-    fixture.componentInstance['set']('b2c', true);
-    fixture.detectChanges();
-
-    expect(warning(fixture)).toBeNull();
+    expect(host.querySelector('[data-delivery-audiences-state]')?.textContent).toContain(
+      'Livraison aux pros : ouverte · aux particuliers : fermée.',
+    );
+    expect(host.querySelector('fold-checkbox')).toBeNull();
+    expect(host.querySelector('[data-settle-link]')?.getAttribute('href')).toBe(
+      '/reglages/commandes/qui-commande',
+    );
     expect(saveButton(fixture).disabled).toBe(true);
   });
 
@@ -181,15 +128,13 @@ describe('DeliveryAvailabilityPage — la disponibilité de la livraison', () =>
     settings.refusal = { status: 403, error: { message: 'Droit insuffisant.' } };
     const fixture = await mount(settings);
 
-    fixture.componentInstance['set']('b2c', false);
+    fixture.componentInstance['setWindowMode']('deadline');
     await fixture.componentInstance['save']();
     fixture.detectChanges();
 
     expect(fixture.componentInstance['settings']()).toEqual(OPEN);
     expect(fixture.componentInstance['draft']()).toEqual({
-      openToB2b: true,
-      openToB2c: false,
-      windowMode: 'slot',
+      windowMode: 'deadline',
       deliveryMarginMinutes: null,
       pickupMarginMinutes: null,
     });

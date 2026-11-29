@@ -1,0 +1,66 @@
+<fold-card data-delivery-audiences>
+  <fold-element-title
+    cardHeader
+    variant="title"
+    title="Livraison ④"
+    subtitle="Rien ne change tant que le réglage n'est pas enregistré. L’équipe y est tenue comme le client."
+  />
+
+  <div class="body">
+    <fold-fieldset legend="Proposer la livraison aux" direction="horizontal">
+      <fold-checkbox
+        label="Pros"
+        [disabled]="!canWrite() || saving()"
+        [checked]="draft().openToB2b"
+        [hint]="closedSentence('b2b', draft().openToB2b)"
+        (checkedChange)="set('b2b', $event)"
+        data-delivery-b2b
+      />
+      <fold-checkbox
+        label="Particuliers"
+        [disabled]="!canWrite() || saving()"
+        [checked]="draft().openToB2c"
+        [hint]="closedSentence('b2c', draft().openToB2c)"
+        (checkedChange)="set('b2c', $event)"
+        data-delivery-b2c
+      />
+    </fold-fieldset>
+
+    @if (closingLabel(); as clientele) {
+      <fold-callout variant="warning" data-delivery-closing>
+        Enregistrer <strong>retire la livraison {{ clientele }}</strong
+        >. Elle n'est plus proposée dans leur boutique, et une commande en livraison qui n'est pas
+        encore validée sera refusée — y compris quand l'équipe la saisit. Les commandes déjà passées
+        ne changent pas.
+      </fold-callout>
+    }
+
+    @if (failure(); as message) {
+      <fold-callout variant="alert" announce>{{ message }}</fold-callout>
+    }
+  </div>
+
+  @if (canWrite()) {
+    <div cardFooter class="foot">
+      <button
+        foldButton
+        emphasis="outline"
+        intent="neutral"
+        [disabled]="patch() === null || saving()"
+        (click)="reset()"
+      >
+        Annuler
+      </button>
+      <button
+        foldButton
+        [intent]="closingLabel() !== '' ? 'warning' : 'primary'"
+        [disabled]="patch() === null || saving()"
+        [loading]="saving()"
+        (click)="save()"
+        data-delivery-audiences-save
+      >
+        Enregistrer
+      </button>
+    </div>
+  }
+</fold-card>

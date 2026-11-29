@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import type {
-  CustomerAudience,
   DeliveryAvailabilityPatch,
   DeliveryAvailabilityView,
   WindowMode,
@@ -10,7 +10,6 @@ import {
   FoldButtonComponent,
   FoldCalloutComponent,
   FoldCardComponent,
-  FoldCheckboxComponent,
   FoldElementTitleComponent,
   FoldEmptyStateComponent,
   FoldFieldsetComponent,
@@ -27,10 +26,8 @@ import { DeliveryZonesSection } from '../delivery-zones-section/delivery-zones-s
 
 type LoadState = 'loading' | 'ready' | 'error';
 
-/** Les deux cases et le mode, tels qu'on les règle avant d'enregistrer. */
+/** Le mode et les marges, tels qu'on les règle avant d'enregistrer. */
 interface Availability {
-  readonly openToB2b: boolean;
-  readonly openToB2c: boolean;
   readonly windowMode: WindowMode;
   /** Marge de livraison (colisage + chargement), en minutes ; `null` = non réglée. */
   readonly deliveryMarginMinutes: number | null;
@@ -54,31 +51,14 @@ const WINDOW_MODE_HINTS: Readonly<Record<WindowMode, string>> = {
     'Le client ne donne qu’une heure limite : « avant 6 h ». La tournée part aussi tôt qu’il le faut pour la tenir.',
 };
 
-/** Ce qu'une case décochée retire, dit du point de vue de la clientèle. */
-const CLOSED_SENTENCE: Readonly<Record<CustomerAudience, string>> = {
-  b2b: 'Les pros ne peuvent plus choisir la livraison.',
-  b2c: 'Les particuliers ne peuvent plus choisir la livraison.',
-};
-
-/** Qui perd la livraison, dans l'avertissement d'avant enregistrement. */
-const CLIENTELE: Readonly<Record<CustomerAudience, string>> = {
-  b2b: 'aux pros',
-  b2c: 'aux particuliers',
-};
-
 /**
- * **Livraison** — « E-commerce LFC → Réglages ». À qui la livraison est
- * proposée, puis ce qu'elle coûte selon le code postal : deux encarts.
+ * **Livraison** — Réglages › Livraison › Zones : comment une livraison se
+ * demande, avec quelles marges, et ce qu'elle coûte selon le code postal.
  *
- * 🔴 **Les cases s'enregistraient au clic** jusqu'au 2026-09-15. Un clic de
- * travers retirait un service à toute une clientèle, sans rien pour l'arrêter
- * (Hugo). Les cases posent désormais un BROUILLON ; seul « Enregistrer » écrit,
- * et fermer une clientèle qui avait la livraison s'annonce AVANT, dans un
- * avertissement qui dit ce que le geste retire.
- *
- * Le serveur lit le réglage au devis comme à la commande, et refuse une
- * livraison fermée (409). L'écran ne décide rien : il pose le réglage.
- * Cf. `documentation/livraisons/clientele/plan-remise-et-livraison-par-clientele.md`, D4 et D6.
+ * À quelles clientèles elle est proposée (④) se règle dans « Qui commande »,
+ * son seul endroit (`documentation/commandes/passation/plan-qui-commande-et-comment.md`,
+ * § 3.4) : la page en dit l'état et y renvoie. Le reste pose un BROUILLON ;
+ * seul « Enregistrer » écrit. L'écran ne décide rien : il pose le réglage.
  */
 @Component({
   selector: 'app-delivery-availability-page',
@@ -88,7 +68,6 @@ const CLIENTELE: Readonly<Record<CustomerAudience, string>> = {
     FoldButtonComponent,
     FoldCalloutComponent,
     FoldCardComponent,
-    FoldCheckboxComponent,
     FoldElementTitleComponent,
     FoldEmptyStateComponent,
     FoldFieldsetComponent,
@@ -96,6 +75,7 @@ const CLIENTELE: Readonly<Record<CustomerAudience, string>> = {
     FoldNumberInputComponent,
     FoldPageLayoutComponent,
     FoldViewToggleComponent,
+    RouterLink,
   ],
   templateUrl: './delivery-availability-page.html',
   styleUrl: './delivery-availability-page.scss',
@@ -129,33 +109,15 @@ export class DeliveryAvailabilityPage {
   /** Quelque chose à enregistrer : le brouillon diffère du réglage servi. */
   protected readonly dirty = computed(() => this.patch() !== null);
 
-  /**
-   * Les clientèles qui PERDRAIENT la livraison à l'enregistrement : ouvertes
-   * sur le serveur, décochées dans le brouillon. Une case qu'on coche n'avertit
-   * de rien — elle n'enlève rien à personne.
-   */
-  protected readonly closing = computed<readonly CustomerAudience[]>(() => {
+  /** L'état de ④, en une ligne : la page le dit, « Qui commande » le règle. */
+  protected readonly audiencesLine = computed(() => {
     const saved = this.settings();
-    const draft = this.draft();
-    if (saved === null || draft === null) {
-      return [];
+    if (saved === null) {
+      return '';
     }
-    const lost: CustomerAudience[] = [];
-    if (saved.openToB2b && !draft.openToB2b) {
-      lost.push('b2b');
-    }
-    if (saved.openToB2c && !draft.openToB2c) {
-      lost.push('b2c');
-    }
-    return lost;
+    const word = (open: boolean): string => (open ? 'ouverte' : 'fermée');
+    return `Livraison aux pros : ${word(saved.openToB2b)} · aux particuliers : ${word(saved.openToB2c)}.`;
   });
-
-  /** « aux pros », « aux particuliers », « aux pros et aux particuliers ». */
-  protected readonly closingLabel = computed(() =>
-    this.closing()
-      .map((audience) => CLIENTELE[audience])
-      .join(' et '),
-  );
 
   constructor() {
     void this.load();
@@ -173,22 +135,6 @@ export class DeliveryAvailabilityPage {
     } catch {
       this.state.set('error');
     }
-  }
-
-  /** La phrase sous une case décochée ; rien sous une case cochée. */
-  protected closedSentence(audience: CustomerAudience, open: boolean): string {
-    return open ? '' : CLOSED_SENTENCE[audience];
-  }
-
-  /** Coche ou décoche, sans rien écrire. */
-  protected set(audience: CustomerAudience, open: boolean): void {
-    const draft = this.draft();
-    if (draft === null) {
-      return;
-    }
-    this.draft.set(
-      audience === 'b2b' ? { ...draft, openToB2b: open } : { ...draft, openToB2c: open },
-    );
   }
 
   /** L'aide sous le choix créneau / échéance : ce que le mode demande au client. */
@@ -261,8 +207,6 @@ export class DeliveryAvailabilityPage {
     }
     const servedDraft = availabilityOf(saved);
     const patch: {
-      openToB2b?: boolean;
-      openToB2c?: boolean;
       windowMode?: WindowMode;
       deliveryMarginMinutes?: number | null;
       pickupMarginMinutes?: number | null;
@@ -272,12 +216,6 @@ export class DeliveryAvailabilityPage {
     }
     if (draft.pickupMarginMinutes !== servedDraft.pickupMarginMinutes) {
       patch.pickupMarginMinutes = draft.pickupMarginMinutes;
-    }
-    if (draft.openToB2b !== saved.openToB2b) {
-      patch.openToB2b = draft.openToB2b;
-    }
-    if (draft.openToB2c !== saved.openToB2c) {
-      patch.openToB2c = draft.openToB2c;
     }
     if (draft.windowMode !== saved.windowMode) {
       patch.windowMode = draft.windowMode;
@@ -293,8 +231,6 @@ export class DeliveryAvailabilityPage {
 
 function availabilityOf(view: DeliveryAvailabilityView): Availability {
   return {
-    openToB2b: view.openToB2b,
-    openToB2c: view.openToB2c,
     windowMode: view.windowMode,
     deliveryMarginMinutes: view.deliveryMarginMinutes ?? null,
     pickupMarginMinutes: view.pickupMarginMinutes ?? null,

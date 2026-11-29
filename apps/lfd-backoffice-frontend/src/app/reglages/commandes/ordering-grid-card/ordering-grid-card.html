@@ -1,0 +1,76 @@
+<fold-card data-ordering-grid>
+  <fold-element-title
+    cardHeader
+    variant="title"
+    title="La grille"
+    [subtitle]="
+      'Qui peut commander, et sous quelle forme — ' +
+      scope() +
+      '. Cliquez une case pour savoir pourquoi.'
+    "
+  />
+
+  <div class="body">
+    <ng-template #cell let-row let-column="column">
+      @let shown = view(row.cells[column]);
+      @if (shown.badge; as badge) {
+        <button
+          foldButton
+          emphasis="outline"
+          intent="neutral"
+          size="sm"
+          class="cell"
+          [attr.aria-pressed]="isSpot(row.key, column)"
+          [attr.data-cell]="row.key + ':' + column"
+          (click)="pick(row.key, column)"
+        >
+          <fold-badge [variant]="badge.variant" [content]="badge.label" />
+          @if (shown.marks !== '') {
+            <span class="marks">{{ shown.marks }}</span>
+          }
+        </button>
+      } @else {
+        <span class="none" [attr.data-cell]="row.key + ':' + column">—</span>
+      }
+    </ng-template>
+
+    <fold-data-table
+      density="compact"
+      caption="Qui commande, et sous quelle forme"
+      [columns]="columns"
+      [rows]="rows()"
+      [rowKey]="rowKey"
+    >
+      <ng-template foldCell="form" let-row>
+        <span class="form">{{ row.label }}</span>
+      </ng-template>
+      <ng-template foldCell="particular_online" let-row>
+        <ng-container
+          *ngTemplateOutlet="cell; context: { $implicit: row, column: 'particular_online' }"
+        />
+      </ng-template>
+      <ng-template foldCell="particular_staff" let-row>
+        <ng-container
+          *ngTemplateOutlet="cell; context: { $implicit: row, column: 'particular_staff' }"
+        />
+      </ng-template>
+      <ng-template foldCell="pro_online" let-row>
+        <ng-container *ngTemplateOutlet="cell; context: { $implicit: row, column: 'pro_online' }" />
+      </ng-template>
+      <ng-template foldCell="pro_commercial" let-row>
+        <ng-container
+          *ngTemplateOutlet="cell; context: { $implicit: row, column: 'pro_commercial' }"
+        />
+      </ng-template>
+      <ng-template foldCell="pro_counter" let-row>
+        <ng-container
+          *ngTemplateOutlet="cell; context: { $implicit: row, column: 'pro_counter' }"
+        />
+      </ng-template>
+    </fold-data-table>
+
+    <fold-callout variant="info" data-why>
+      <strong>{{ why().where }}.</strong> {{ why().sentence }}
+    </fold-callout>
+  </div>
+</fold-card>

@@ -1,0 +1,18 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.rules {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-sm);
+  margin: 0;
+  padding-inline-start: var(--fold-space-lg);
+}
+
+.links {
+  display: flex;
+  gap: var(--fold-space-sm);
+}

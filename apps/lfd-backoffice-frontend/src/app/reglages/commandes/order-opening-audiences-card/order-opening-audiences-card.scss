@@ -1,0 +1,50 @@
+// La liste des clientèles, la trace, puis un refus : l'écart vient d'ici.
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+// Une ligne par clientèle : ce qu'elle dit, son état, la bascule.
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Une clientèle : sa ligne de bascule, puis son premier jour commandable.
+.audience {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-sm);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--fold-space-md);
+}
+
+.first-day {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--fold-space-sm);
+}
+
+.what {
+  flex: 1;
+}
+
+.title {
+  margin: 0;
+  font-weight: var(--fold-weight-semibold);
+}
+
+.muted {
+  margin: 0;
+  color: var(--fold-color-text-muted);
+}

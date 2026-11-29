@@ -46,23 +46,33 @@
         }
       </fold-card>
 
-      <fold-card>
+      <!-- ⑧ se règle dans « Qui commande » : la page en dit l'état, par point. -->
+      <fold-card data-immediate-state>
         <fold-element-title
           cardHeader
           variant="title"
           title="Retrait immédiat sans vérifier le stock reçu"
-          subtitle="Le comptoir peut vendre au-delà du réassort réceptionné : tout le catalogue est proposé au « Retrait immédiat », et le stock du jour peut devenir négatif. Les commandes en ligne restent limitées au stock. Désactivé par défaut."
-        />
+          subtitle="Le comptoir peut vendre au-delà du réassort réceptionné. Se règle par point dans « Qui commande »."
+        >
+          <a
+            titleAction
+            foldButton
+            emphasis="outline"
+            size="sm"
+            routerLink="/reglages/commandes/qui-commande"
+            data-settle-link
+          >
+            Régler dans Qui commande
+          </a>
+        </fold-element-title>
 
-        @for (site of sites(); track site) {
-          <fold-checkbox
-            [label]="site.siteLabel"
-            [checked]="site.immediateWithoutStock"
-            (checkedChange)="setImmediateWithoutStock(site, $event)"
-            [disabled]="!canWrite() || saving() !== null"
-            [attr.data-immediate-without-stock]="site.siteId"
-          />
-        }
+        <ul class="states">
+          @for (site of sites(); track site.siteId) {
+            <li [attr.data-immediate-without-stock]="site.siteId">
+              <strong>{{ site.siteLabel }}</strong> : {{ immediateLine(site) }}
+            </li>
+          }
+        </ul>
       </fold-card>
 
       <app-counter-account-ceiling-card />

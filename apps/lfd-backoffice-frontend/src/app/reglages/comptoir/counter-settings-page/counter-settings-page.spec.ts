@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import type { CounterSettingsView, CounterSettingsPayload, StaffPermission } from '@lfd/contracts';
 import { describe, expect, it } from 'vitest';
 
@@ -78,6 +79,7 @@ async function mount(
   TestBed.configureTestingModule({
     imports: [CounterSettingsPage],
     providers: [
+      provideRouter([]),
       { provide: CounterSettingsService, useValue: api },
       {
         provide: PermissionsStore,
@@ -96,20 +98,6 @@ async function settle(fixture: ComponentFixture<CounterSettingsPage>): Promise<v
     await fixture.whenStable();
   }
   fixture.detectChanges();
-}
-
-function immediateBox(
-  fixture: ComponentFixture<CounterSettingsPage>,
-  siteId: string,
-): HTMLInputElement {
-  const host = fixture.nativeElement as HTMLElement;
-  const input = host.querySelector<HTMLInputElement>(
-    `[data-immediate-without-stock="${siteId}"] input[type="checkbox"]`,
-  );
-  if (input === null) {
-    throw new Error(`Pas de case de retrait immédiat pour ${siteId}.`);
-  }
-  return input;
 }
 
 function box(fixture: ComponentFixture<CounterSettingsPage>, siteId: string): HTMLInputElement {
@@ -150,18 +138,42 @@ describe('CounterSettingsPage — Réglages › Comptoir', () => {
     expect(text(fixture)).toContain('Modifié par Max');
   });
 
-  it('laisse le retrait immédiat passer sans le stock reçu, sans toucher au suivi', async () => {
-    const api = new FakeSettings(SETTINGS);
+  it('dit ⑧ par point, sans case, et renvoie à Qui commande', async () => {
+    const fixture = await mount(
+      new FakeSettings({
+        sites: SETTINGS.sites.map((site) =>
+          site.siteId === 'site_village' ? { ...site, immediateWithoutStock: true } : site,
+        ),
+      }),
+    );
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(
+      host.querySelector('[data-immediate-without-stock="site_village"]')?.textContent,
+    ).toContain('Vend aussi sans le stock reçu.');
+    expect(host.querySelector('[data-immediate-without-stock="site_labo"]')?.textContent).toContain(
+      'Vend sur le stock reçu seulement.',
+    );
+    expect(host.querySelector('[data-immediate-without-stock] input')).toBeNull();
+    expect(host.querySelector('[data-settle-link]')?.getAttribute('href')).toBe(
+      '/reglages/commandes/qui-commande',
+    );
+  });
+
+  it('la bascule du suivi renvoie ⑧ tel qu’il est lu', async () => {
+    const api = new FakeSettings({
+      sites: SETTINGS.sites.map((site) =>
+        site.siteId === 'site_labo' ? { ...site, immediateWithoutStock: true } : site,
+      ),
+    });
     const fixture = await mount(api);
 
-    immediateBox(fixture, 'site_village').click();
+    box(fixture, 'site_labo').click();
     await settle(fixture);
 
     expect(api.puts).toEqual([
-      { siteId: 'site_village', payload: { stockTracking: true, immediateWithoutStock: true } },
+      { siteId: 'site_labo', payload: { stockTracking: true, immediateWithoutStock: true } },
     ]);
-    expect(immediateBox(fixture, 'site_village').checked).toBe(true);
-    expect(box(fixture, 'site_village').checked).toBe(true);
   });
 
   it('un refus se dit, et la case revient à l’état servi', async () => {

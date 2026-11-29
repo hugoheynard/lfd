@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  output,
+  signal,
+} from '@angular/core';
 import {
   type OrderCutoffSettingsPatch,
   type OrderCutoffSettingsView,
@@ -56,8 +63,9 @@ const WITHOUT_CREDIT_OPTIONS = [
  * paiement en cours.
  *
  * Lus par la passation depuis le lot L4 ; l'encadré « ne prennent pas encore
- * effet » est retiré au lot L6. Le serveur refuse une durée hors bornes (400). Même droit que la page,
- * `lfc_order_settings`.
+ * effet » est retiré au lot L6. Le serveur refuse une durée hors bornes (400).
+ * Sous `lfc_order_settings` ; posée sur « Qui commande », son seul endroit
+ * (`documentation/commandes/passation/plan-qui-commande-et-comment.md`, § 3.4).
  */
 @Component({
   selector: 'app-same-day-circuit-card',
@@ -79,6 +87,12 @@ const WITHOUT_CREDIT_OPTIONS = [
 export class SameDayCircuitCard {
   private readonly service = inject(OrderCutoffSettingsService);
   private readonly permissions = inject(PermissionsStore);
+
+  /**
+   * Le réglage relu après un envoi accepté : « Qui commande », qui porte la
+   * carte, recalcule sa grille dessus.
+   */
+  readonly saved = output<OrderCutoffSettingsView>();
 
   protected readonly withoutCreditOptions = WITHOUT_CREDIT_OPTIONS;
   protected readonly holdMin = SHELF_HOLD_MINUTES_MIN;
@@ -161,7 +175,9 @@ export class SameDayCircuitCard {
     this.failure.set(null);
     try {
       await this.service.update(patch);
-      this.apply(await this.service.read());
+      const view = await this.service.read();
+      this.apply(view);
+      this.saved.emit(view);
     } catch (error) {
       this.failure.set(
         httpErrorMessage(error, 'Les réglages du jour J n’ont pas pu être enregistrés.'),

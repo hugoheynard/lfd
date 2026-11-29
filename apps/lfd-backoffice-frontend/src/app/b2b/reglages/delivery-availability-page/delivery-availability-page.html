@@ -1,7 +1,7 @@
 <fold-page-layout icon="truck" title="Livraison">
   <p description>
-    À quelle clientèle la livraison est proposée, et ce qu'elle coûte selon le code postal. Une
-    livraison fermée à une clientèle est refusée à la commande, y compris quand l'équipe la saisit.
+    Comment une livraison se demande, avec quelles marges, et ce qu'elle coûte selon le code postal.
+    À quelle clientèle elle est proposée se règle dans « Qui commande ».
   </p>
 
   @switch (state()) {
@@ -24,22 +24,19 @@
           />
 
           <div class="body">
-            <fold-fieldset legend="Proposer la livraison aux" direction="horizontal">
-              <fold-checkbox
-                label="B2B"
-                [disabled]="saving()"
-                [checked]="current.openToB2b"
-                [hint]="closedSentence('b2b', current.openToB2b)"
-                (checkedChange)="set('b2b', $event)"
-              />
-              <fold-checkbox
-                label="B2C"
-                [disabled]="saving()"
-                [checked]="current.openToB2c"
-                [hint]="closedSentence('b2c', current.openToB2c)"
-                (checkedChange)="set('b2c', $event)"
-              />
-            </fold-fieldset>
+            <!-- ④ se règle dans « Qui commande » : la page en dit l'état. -->
+            <div class="audiences" data-delivery-audiences-state>
+              <p class="audiences-line">{{ audiencesLine() }}</p>
+              <a
+                foldButton
+                emphasis="outline"
+                size="sm"
+                routerLink="/reglages/commandes/qui-commande"
+                data-settle-link
+              >
+                Régler dans Qui commande
+              </a>
+            </div>
 
             <!-- Créneau ou échéance (CA-D2) : le défaut de toute adresse qui
                  hérite ; une adresse peut le surcharger dans le carnet. -->
@@ -89,15 +86,6 @@
               />
             </fold-fieldset>
 
-            @if (closingLabel(); as clientele) {
-              <fold-callout class="v-warning" variant="warning">
-                Enregistrer <strong>retire la livraison {{ clientele }}</strong
-                >. Elle n'est plus proposée dans leur boutique, et une commande en livraison qui
-                n'est pas encore validée sera refusée — y compris quand l'équipe la saisit. Les
-                commandes déjà passées ne changent pas.
-              </fold-callout>
-            }
-
             @if (failure(); as message) {
               <fold-callout class="v-alert" variant="alert" announce>{{ message }}</fold-callout>
             }
@@ -114,12 +102,7 @@
               >
                 Annuler
               </button>
-              <button
-                foldButton
-                [intent]="closing().length > 0 ? 'warning' : 'primary'"
-                [disabled]="!dirty() || saving()"
-                (click)="save()"
-              >
+              <button foldButton [disabled]="!dirty() || saving()" (click)="save()">
                 Enregistrer
               </button>
             </div>

@@ -1,0 +1,23 @@
+// La grille, puis la phrase de la case regardée : l'écart vient d'ici.
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+// Une case : son état, puis les numéros des réglages qui en décident.
+.cell {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fold-space-xs);
+}
+
+.marks,
+.none {
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+}
+
+.form {
+  font-weight: var(--fold-weight-semibold);
+}

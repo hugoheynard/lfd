@@ -1,0 +1,75 @@
+<fold-page-layout icon="team" title="Qui commande">
+  <p description>
+    Qui peut commander, et sous quelle forme : la grille que les réglages produisent, et les
+    interrupteurs qui la règlent. Chaque réglage reste sous son droit.
+  </p>
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Lecture des réglages de commande…" />
+    }
+    @case ('ready') {
+      @if (unread().length > 0) {
+        <fold-callout variant="alert" data-unread>
+          Non lu : {{ unread().join(', ') }}. Les cases qui en dépendent disent « non lu ».
+          <button actions foldButton size="sm" emphasis="outline" (click)="load()">
+            Réessayer
+          </button>
+        </fold-callout>
+      }
+
+      @if (sites() !== null) {
+        <fold-view-toggle
+          ariaLabel="Le point regardé"
+          activeStyle="accent"
+          [options]="pointOptions()"
+          [value]="pointValue()"
+          (valueChange)="choosePoint($event)"
+          data-point-choice
+        />
+      }
+
+      <app-ordering-grid-card [grid]="grid()" [scope]="scope()" />
+
+      <fold-page-section
+        title="Les interrupteurs"
+        description="Chacun n’existe qu’ici. Après un réglage, la grille se recalcule."
+        stack
+      >
+        @if (canReadOpening() && opening(); as served) {
+          @if (exemptions(); as granted) {
+            <app-order-opening-audiences-card
+              [settings]="served"
+              [exemptions]="granted"
+              [today]="today()"
+              (changed)="opening.set($event)"
+            />
+          }
+        }
+
+        @if (canReadDelivery() && delivery(); as served) {
+          <app-delivery-audiences-card [settings]="served" (changed)="delivery.set($event)" />
+        }
+
+        @if (canReadSettings()) {
+          <app-same-day-circuit-card (saved)="sameDay.set($event)" />
+        }
+
+        @if ((canReadSites() || canReadSettings()) && (sites() !== null || counter() !== null)) {
+          <app-ordering-points-card
+            [sites]="sites()"
+            [counter]="counter()"
+            [showCounter]="canReadSettings()"
+            (changed)="counter.set($event)"
+          />
+        }
+      </fold-page-section>
+
+      @if (canReadRoles()) {
+        <app-ordering-team-card />
+      }
+
+      <app-ordering-code-rules-card [showDeadline]="canReadSettings()" />
+    }
+  }
+</fold-page-layout>

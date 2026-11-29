@@ -3,6 +3,21 @@ import type { CustomerAudience, OrderOpeningExemptionView } from '@lfd/contracts
 /** Où en est une clientèle, pour son badge : fermée, ouverte sous date, ouverte. */
 export type OpeningState = 'closed' | 'from-date' | 'open';
 
+/** Le badge de chaque état : fermée en alerte, une date qui restreint en information. */
+export const OPENING_BADGES: Readonly<
+  Record<OpeningState, { readonly variant: 'warning' | 'info' | 'success'; readonly label: string }>
+> = {
+  closed: { variant: 'warning', label: 'Fermée' },
+  'from-date': { variant: 'info', label: 'Ouverte avec date' },
+  open: { variant: 'success', label: 'Ouverte' },
+};
+
+/** Le nom d'une clientèle, en tête de sa ligne. */
+export const AUDIENCE_TITLES: Readonly<Record<CustomerAudience, string>> = {
+  b2b: 'Pros',
+  b2c: 'Particuliers',
+};
+
 /** La règle en vigueur d'une clientèle : son état, et la phrase qui la dit. */
 export interface OpeningRule {
   readonly state: OpeningState;

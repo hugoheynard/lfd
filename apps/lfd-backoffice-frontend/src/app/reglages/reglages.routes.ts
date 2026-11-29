@@ -102,9 +102,26 @@ export const reglagesRoutes: Routes = [
       // revenir dessus (plan-reglages-commandes.md, §3). Deux droits :
       // l'interrupteur sous `lfc_order_opening`, l'heure limite et
       // l'annulation sous `lfc_order_settings`, comme les routes serveur.
-      // La section mène à l'heure limite : la vue que commercial,
-      // comptabilité et dev liront (§3.3).
-      { path: 'commandes', pathMatch: 'full', redirectTo: '/reglages/commandes/heure-limite' },
+      // La section mène à « Qui commande » (`plan-qui-commande-et-comment.md`,
+      // § 3.1) : la page qui répond d'un coup d'œil, lisible avec le droit de
+      // lecture de l'un des blocs qu'elle montre.
+      { path: 'commandes', pathMatch: 'full', redirectTo: '/reglages/commandes/qui-commande' },
+      {
+        path: 'commandes/qui-commande',
+        canActivate: [
+          anyPermissionGuard(
+            'lfc_order_opening:read',
+            'lfc_order_settings:read',
+            'delivery_availability:read',
+            'lfc_site_settings:read',
+          ),
+        ],
+        title: 'Qui commande — LFC B2B admin',
+        loadComponent: () =>
+          import('./commandes/ordering-grid-page/ordering-grid-page').then(
+            (m) => m.OrderingGridPage,
+          ),
+      },
       {
         path: 'commandes/ouverture',
         canActivate: [permissionGuard('lfc_order_opening:read')],
@@ -123,15 +140,9 @@ export const reglagesRoutes: Routes = [
             (m) => m.OrderCutoffsPage,
           ),
       },
-      {
-        // Le jour même a sa page (Hugo, 2026-10-21, `plan-une-seule-heure.md`
-        // §6) : même droit que l'heure limite qu'il quittait.
-        path: 'commandes/jour-meme',
-        canActivate: [permissionGuard('lfc_order_settings:read')],
-        title: 'Jour même — LFC B2B admin',
-        loadComponent: () =>
-          import('./commandes/same-day-page/same-day-page').then((m) => m.SameDayPage),
-      },
+      // Le jour même se règle dans « Qui commande », son seul endroit
+      // (`plan-qui-commande-et-comment.md`, § 3.4) ; l'ancienne adresse y mène.
+      { path: 'commandes/jour-meme', redirectTo: '/reglages/commandes/qui-commande' },
       {
         // Où le contrôle qualité se rend (Hugo, 2026-10-26,
         // `le-controle-qualite.md` D10) : même droit que les voisins.

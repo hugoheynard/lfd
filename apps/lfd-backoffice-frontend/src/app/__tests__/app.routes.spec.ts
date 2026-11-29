@@ -194,9 +194,18 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   // RÉGLAGES › COMMANDES (plan-reglages-commandes.md, O1b) — deux droits, ceux
   // des routes serveur : l'interrupteur à part (Q5), l'heure limite et
   // l'annulation ensemble.
+  // « Qui commande » : l'un des droits de lecture des blocs qu'elle montre
+  // (`plan-qui-commande-et-comment.md`, § 3.1) ; le jour même y a déménagé.
+  'reglages/commandes/qui-commande': {
+    anyOf: [
+      'lfc_order_opening:read',
+      'lfc_order_settings:read',
+      'delivery_availability:read',
+      'lfc_site_settings:read',
+    ],
+  },
   'reglages/commandes/ouverture': 'lfc_order_opening:read',
   'reglages/commandes/heure-limite': 'lfc_order_settings:read',
-  'reglages/commandes/jour-meme': 'lfc_order_settings:read',
   'reglages/commandes/controle-qualite': 'lfc_order_settings:read',
   'reglages/commandes/annulation': 'lfc_order_settings:read',
 
@@ -607,8 +616,10 @@ describe("l'arbre de routes du back-office", () => {
       ['surtaxe-de-retard', '/comptabilite/surtaxe-de-retard'],
       // Les deux derniers écrans, partis le 2026-10-10.
       ['facturation', '/documentation/facturation'],
-      // L'entrée de la section Réglages › Commandes : l'heure limite (O1b).
-      ['commandes', '/reglages/commandes/heure-limite'],
+      // L'entrée de la section Réglages › Commandes : « Qui commande ».
+      ['commandes', '/reglages/commandes/qui-commande'],
+      // Le jour même s'y règle : l'ancienne adresse y mène.
+      ['commandes/jour-meme', '/reglages/commandes/qui-commande'],
       // Réglages › Production (2026-10-13) : l'entrée de la section.
       ['production', '/reglages/production/fournil'],
       // Réglages › Comptoir : l'entrée de la section, le suivi du stock.

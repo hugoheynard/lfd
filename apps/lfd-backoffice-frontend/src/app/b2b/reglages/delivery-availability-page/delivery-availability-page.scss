@@ -12,3 +12,16 @@
   justify-content: flex-end;
   gap: var(--fold-space-sm);
 }
+
+// L'état de ④ et le renvoi à « Qui commande », sur une ligne.
+.audiences {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--fold-space-sm);
+}
+
+.audiences-line {
+  flex: 1;
+  margin: 0;
+}

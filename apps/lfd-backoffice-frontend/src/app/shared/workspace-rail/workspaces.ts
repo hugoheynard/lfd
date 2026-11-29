@@ -19,6 +19,12 @@ export interface WorkspaceView extends WorkspaceRailItem {
    */
   readonly needs?: StaffPermission | readonly StaffPermission[];
   /**
+   * Des droits dont UN SEUL suffit — le pendant d'`anyPermissionGuard`, pour
+   * une vue que plusieurs métiers lisent chacun par son bloc (« Qui
+   * commande »). Exigé en plus de `needs` quand les deux sont posés.
+   */
+  readonly needsAny?: readonly [StaffPermission, ...StaffPermission[]];
+  /**
    * La source du compte affiché sur l'entrée, par son nom. Un nom et non une
    * fonction : la table reste une donnée, et le catalogue, qui a l'injection,
    * relie le nom au store qui compte.
@@ -383,6 +389,22 @@ export const EXPLOITATION_VIEWS: readonly WorkspaceView[] = [
   // Dans l'ordre de la vie d'une commande : peut-on commander, jusqu'à quand,
   // peut-on revenir dessus (Q7).
   {
+    // « Qui commande, et comment » (`plan-qui-commande-et-comment.md`, § 3.1) :
+    // la première vue de la section, lisible avec l'un des droits des blocs
+    // qu'elle montre — comme sa route.
+    key: 'commandes-qui-commande',
+    label: 'Qui commande',
+    link: '/reglages/commandes/qui-commande',
+    icon: 'team',
+    section: 'Commandes',
+    needsAny: [
+      'lfc_order_opening:read',
+      'lfc_order_settings:read',
+      'delivery_availability:read',
+      'lfc_site_settings:read',
+    ],
+  },
+  {
     key: 'commandes-ouverture',
     label: 'Ouverture du e-commerce',
     link: '/reglages/commandes/ouverture',
@@ -395,15 +417,6 @@ export const EXPLOITATION_VIEWS: readonly WorkspaceView[] = [
     label: 'Heure limite de commande',
     link: '/reglages/commandes/heure-limite',
     icon: 'clock',
-    section: 'Commandes',
-    needs: 'lfc_order_settings:read',
-  },
-  {
-    // Sa page depuis le 2026-10-21 (`plan-une-seule-heure.md` §6).
-    key: 'commandes-jour-meme',
-    label: 'Jour même',
-    link: '/reglages/commandes/jour-meme',
-    icon: 'calendar',
     section: 'Commandes',
     needs: 'lfc_order_settings:read',
   },
@@ -1098,9 +1111,9 @@ export class WorkspaceCatalogue {
   views(key: WorkspaceKey): Signal<WorkspaceRailItem[]> {
     return computed(() =>
       WORKSPACES[key].views
-        .filter((view) => this.grants(view.needs))
+        .filter((view) => this.grants(view.needs) && this.grantsAny(view.needsAny))
         .filter((view) => view.requiresResupply !== true || this.resupply.enabled())
-        .map(({ needs, counter, requiresResupply, ...view }) => {
+        .map(({ needs, needsAny, counter, requiresResupply, ...view }) => {
           const count = counter === undefined ? null : this.count(counter);
           return count === null || count <= 0 ? view : { ...view, badge: count };
         }),
@@ -1122,6 +1135,13 @@ export class WorkspaceCatalogue {
     }
     const all: readonly StaffPermission[] = typeof needs === 'string' ? [needs] : needs;
     return all.every((permission) => this.permissions.can(permission));
+  }
+
+  /** L'un au moins des droits listés est-il accordé ? Rien de listé : oui. */
+  private grantsAny(needsAny: WorkspaceView['needsAny']): boolean {
+    return (
+      needsAny === undefined || needsAny.some((permission) => this.permissions.can(permission))
+    );
   }
 
   /** Le même espace, sous la forme que publie `provideWorkspaceRail`. */

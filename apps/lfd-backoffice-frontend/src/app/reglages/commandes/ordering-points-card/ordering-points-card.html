@@ -1,0 +1,54 @@
+<fold-card data-ordering-points>
+  <fold-element-title
+    cardHeader
+    variant="title"
+    title="Par point ⑤ ⑧"
+    subtitle="Le retrait se règle avec les rôles du site ; la vente sans le stock reçu se règle ici. Les heures et les créneaux restent sur la page de chaque point."
+  />
+
+  @if (failure(); as message) {
+    <fold-callout variant="alert" announce>{{ message }}</fold-callout>
+  }
+
+  <fold-data-table
+    density="compact"
+    caption="Retrait et vente sans stock, par point"
+    [columns]="columns()"
+    [rows]="rows()"
+    [rowKey]="rowKey"
+    [empty]="emptyState"
+  >
+    <ng-template foldCell="point" let-row>
+      <a foldButton emphasis="outline" size="sm" [routerLink]="['/reglages/sites', row.id]">
+        {{ row.label }}
+      </a>
+    </ng-template>
+    <ng-template foldCell="pickupB2b" let-row>
+      <fold-badge
+        [variant]="row.pickupB2b ? 'success' : 'neutral'"
+        [content]="row.pickupB2b ? 'ouvert' : 'fermé'"
+        [attr.data-pickup-b2b]="row.id"
+      />
+    </ng-template>
+    <ng-template foldCell="pickupB2c" let-row>
+      <fold-badge
+        [variant]="row.pickupB2c ? 'success' : 'neutral'"
+        [content]="row.pickupB2c ? 'ouvert' : 'fermé'"
+        [attr.data-pickup-b2c]="row.id"
+      />
+    </ng-template>
+    <ng-template foldCell="immediate" let-row>
+      @if (row.counter; as served) {
+        <fold-checkbox
+          [ariaLabel]="'Vente sans le stock reçu — ' + row.label"
+          [checked]="served.immediateWithoutStock"
+          (checkedChange)="setImmediate(row, $event)"
+          [disabled]="!canWriteCounter() || saving() !== null"
+          [attr.data-immediate-without-stock]="row.id"
+        />
+      } @else {
+        <fold-badge variant="warning" content="non lu" [attr.data-immediate-unread]="row.id" />
+      }
+    </ng-template>
+  </fold-data-table>
+</fold-card>
