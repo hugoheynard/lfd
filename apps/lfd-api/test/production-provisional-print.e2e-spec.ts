@@ -84,9 +84,7 @@ describe("l'impression provisoire du dossier", () => {
 
     const first = await draw(ALL);
     const pages = await pdfOf(first);
-    expect(pages[0]).toContain(
-      `Provisoire ${SERVICE_DAY.slice(8, 10)}/${SERVICE_DAY.slice(5, 7)} #1`,
-    );
+    expect(pages[0]).toContain(`${SERVICE_DAY.slice(8, 10)}/${SERVICE_DAY.slice(5, 7)} · tiré à`);
     expect(pages.join("\n")).toContain("plan non arrêté");
 
     const after = await options();
