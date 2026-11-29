@@ -26,15 +26,17 @@ Un client pro appelle le matin : « mettez-moi dix croissants de côté, je pass
 | « Retrait immédiat »           | sur stock, créneau en cours, **remise tout de suite**    | le client n'est pas là ; et le choix n'existe qu'au comptoir    |
 | une date (commande programmée) | **à produire**, jugée par l'heure limite et le jour même | aujourd'hui est passé l'heure limite : refusée, même un vendeur |
 
-Le plan ajoute un troisième geste : **« Aujourd'hui, sur stock »**. Le
-commercial choisit le point et **l'heure** ; la marchandise est **prise sur la
-vitrine** de ce point au moment de la saisie (elle est mise de côté), et le
-client vient la retirer au créneau dit.
+Le plan ajoute un troisième geste : **« Retrait boutique sur stock »** (nom
+décidé par Hugo le 2026-11-29). Le jour est **aujourd'hui, imposé et
+prérempli** ; le commercial choisit le point et **l'heure** — un créneau du
+point, ou « à partir de 16 h 00 ». La marchandise est **prise sur la vitrine**
+de ce point au moment de la saisie (elle est mise de côté), et le client vient
+la retirer à l'heure dite.
 
 ```mermaid
 flowchart LR
-  A["Le client appelle :<br/>je passe à 16 h"] --> B["Le commercial :<br/>Aujourd'hui, sur stock"]
-  B --> C["point + créneau à venir"]
+  A["Le client appelle :<br/>je passe à 16 h"] --> B["Le commercial :<br/>Retrait boutique sur stock"]
+  B --> C["jour : aujourd'hui, imposé<br/>point + créneau ou à partir de"]
   C --> D{"la vitrine du point<br/>couvre le panier ?"}
   D -->|non| E["refus : stock insuffisant<br/>(ou commande à produire, autre plan)"]
   D -->|oui| F["commande sur stock,<br/>la part est prise"]
@@ -95,10 +97,25 @@ d'heure.
 Dans `acheminement-commande` (saisie du back-office), à côté de « Retrait
 boutique » et « Livraison coursier » :
 
-- **« Aujourd'hui, sur stock »**, proposé **hors du comptoir** (Q4) ;
-- il pré-règle : retrait, la journée d'aujourd'hui, le point choisi (la
-  présélection habituelle), et **aucun créneau** — le commercial choisit parmi
-  les créneaux du point **non encore finis** ;
+- **« Retrait boutique sur stock »**, proposé **hors du comptoir** (Q4) ;
+- **le jour est imposé** : le choix pose la journée d'aujourd'hui et
+  l'affiche sans sélecteur — « Jour : aujourd'hui, dimanche 29 novembre ».
+  Le calendrier de la commande programmée n'apparaît pas ; pour un autre jour,
+  on revient à « Retrait boutique » (une commande à produire) ;
+- il pré-règle aussi : retrait, le point choisi (la présélection habituelle),
+  et **aucune heure** — le commercial en pose une, de deux façons :
+  - **un créneau** du point, parmi ceux **non encore finis** ;
+  - **« à partir de » une heure** (`HH:mm`, préremplie au quart d'heure
+    suivant) : la commande porte la fenêtre `{ start: <heure>, end: <fin de la
+fenêtre d'ouverture du point qui contient cette heure> }`. Si les deux
+    fenêtres du point (`proPickup`, `publicOpening`, `pickupWindows`) la
+    contiennent, celle qui finit le plus tard. Une heure hors de toute
+    fenêtre ne propose rien et le dit (« Le point est fermé à 21 h 00 »).
+    Aucune forme de fenêtre nouvelle : `fulfillmentWindowSchema` porte déjà
+    début et fin, `windowFitsPickup` l'accepte (la fenêtre tient dans une
+    fenêtre du point), et la commande affichera « 16 h 00 – 19 h 00 » — le
+    client peut venir de 16 h à la fermeture, ce qui est exactement ce qu'on
+    lui a dit ;
 - le stock du **point choisi** se lit comme au Retrait immédiat (`loadShelf`,
   aujourd'hui lancé sur `counterPlaceId` seulement), et le catalogue se réduit
   à ce qui reste (`immediateCatalogueOf`) — **jamais** avec « vendre sans le
@@ -117,7 +134,7 @@ le brouillon traduit) deviennent cette nature ; chaque lecteur se relit
 **Limite assumée** : le brouillon conservé ne garde pas la nature — il ne
 garde déjà pas le Retrait immédiat (`draftPretaxOf`, « le brouillon ne garde
 pas ce raccourci »). Une saisie reprise revient en commande programmée, et le
-commercial rechoisit « Aujourd'hui, sur stock ». La garder demanderait une
+commercial rechoisit « Retrait boutique sur stock ». La garder demanderait une
 colonne au brouillon : pas dans ce plan.
 
 ### 3.3 Le règlement au lien — dire la tenue
@@ -136,18 +153,18 @@ remis en vitrine. » Le pro sans crédit au lien suit déjà le réglage Q7
 
 ## 4. Les lots
 
-| Lot    | Contenu                                                                                                                                                               | Tests                                                                                                                                                                                                                                                                                                                                          |
-| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **R1** | § 3.1 : `shelfSlotAhead`, `ShelfSlotPastError`, la garde à la passation, l'avertissement de l'estimation, la garde du créneau changé en modification                  | unitaire pur (fin passée, en cours, à venir, sans début) ; e2e `POST /admin/orders` d'un commercial : `shelf` à 16 h passe **avec le réglage « jour même » coupé**, part prise, `entry_origin = commercial`, aucun raccourci ; créneau fini refusé ; stock insuffisant refusé ; un point « sans stock » au comptoir n'ouvre rien au commercial |
-| **R2** | § 3.2 et § 3.3 : le troisième choix, le stock du point choisi, les créneaux à venir, la mention de la tenue                                                           | specs des fonctions pures (`immediate-pickup.ts`, `draft-payload.ts` : la charge envoyée pour chacune des trois natures) et du composant d'acheminement                                                                                                                                                                                        |
-| **R3** | docs : `jour-meme-sur-stock.md` § 1 (une troisième porte au tableau), § 5 et § 10 (le nouveau refus) ; `commande-passee-par-l-equipe.md` ; ce plan devient doc d'état | `pnpm gate doc-orphans`, `pnpm gate doc-references`                                                                                                                                                                                                                                                                                            |
+| Lot    | Contenu                                                                                                                                                               | Tests                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **R1** | § 3.1 : `shelfSlotAhead`, `ShelfSlotPastError`, la garde à la passation, l'avertissement de l'estimation, la garde du créneau changé en modification                  | unitaire pur (fin passée, en cours, à venir, sans début) ; e2e `POST /admin/orders` d'un commercial : `shelf` à 16 h passe **avec le réglage « jour même » coupé**, part prise, `entry_origin = commercial`, aucun raccourci ; « à partir de 16 h » (fenêtre jusqu'à la fermeture du point) accepté ; créneau fini refusé ; stock insuffisant refusé ; un point « sans stock » au comptoir n'ouvre rien au commercial |
+| **R2** | § 3.2 et § 3.3 : le troisième choix, le jour imposé, le stock du point choisi, les créneaux à venir et « à partir de », la mention de la tenue                        | specs des fonctions pures (`immediate-pickup.ts` : la fenêtre d'« à partir de » — dans une fenêtre, dans les deux, hors de toute, au bord de la fermeture ; `draft-payload.ts` : la charge envoyée pour chacune des trois natures) et du composant d'acheminement                                                                                                                                                     |
+| **R3** | docs : `jour-meme-sur-stock.md` § 1 (une troisième porte au tableau), § 5 et § 10 (le nouveau refus) ; `commande-passee-par-l-equipe.md` ; ce plan devient doc d'état | `pnpm gate doc-orphans`, `pnpm gate doc-references`                                                                                                                                                                                                                                                                                                                                                                   |
 
 ## 5. Questions à Hugo — chacune avec ce que le plan fait sans réponse
 
 | #      | Question                                                                                         | Sans réponse, le plan fait                                                                                                 |
 | ------ | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
 | **Q1** | Au lien, garder la tenue de 30 min, ou tenir le stock jusqu'au créneau, ou au compte seulement ? | garder la tenue et la dire à l'écran ; tenir jusqu'à 16 h laisserait un lien jamais payé geler la vitrine toute la journée |
-| **Q2** | Le nom du choix                                                                                  | « Aujourd'hui, sur stock »                                                                                                 |
+| **Q2** | ✅ Tranchée par Hugo le 2026-11-29                                                               | « Retrait boutique sur stock » ; jour imposé et prérempli ; un créneau, ou « à partir de HH:mm » (§ 3.2)                   |
 | **Q3** | Un point sans reçu réceptionné : cacher le choix, ou le montrer vide ?                           | le montrer, avec la raison : le commercial comprend pourquoi, au lieu de chercher un bouton disparu                        |
 | **Q4** | Le comptoir doit-il aussi l'avoir (un client au téléphone pendant le service) ?                  | non : le comptoir a le Retrait immédiat ; l'y ajouter demanderait de choisir si « vendre sans le stock reçu » s'applique   |
 
