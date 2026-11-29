@@ -363,8 +363,8 @@ les 380 (`facture-emise.md:140-142`) : l'avoir cite sa commande sans gêne.
 Aucune frontière de bloc franchie.
 
 **La fonction pure, une seule, pour l'aperçu et l'exécution** (§ 26) :
-`staffCreditNoteOutcomeOf(input)`, dans
-`accounting/domain/services/staff-credit-note.ts`.
+`staffCreditNoteOutcomeOf(input)`, une fonction neuve des services du
+domaine de la comptabilité.
 
 - **Entrée** : l'état de la facture, **tous** ses avoirs, la commande gelée
   (`FrozenInvoiceOrder`), les `credited` des avoirs de l'équipe déjà émis sur
