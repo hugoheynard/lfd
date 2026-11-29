@@ -405,12 +405,14 @@ describe("GetInvoiceDossierHandler", () => {
         handedOverAt: new Date("2026-09-14T07:30:00.000Z"),
         via: "scan",
         atDoor: false,
+        afterTheFact: null,
       },
       {
         orderId: "id-ORD-2",
         handedOverAt: new Date("2026-09-16T09:00:00.000Z"),
         via: "manual",
         atDoor: true,
+        afterTheFact: null,
       },
     ]);
     // ORD-2 : rapporté le 15, replacé et livré le 16.
@@ -440,7 +442,13 @@ describe("GetInvoiceDossierHandler", () => {
     expect(stops.asked).toEqual([["id-ORD-1", "id-ORD-2", "id-ORD-3"]]);
     expect(view.neverHandedOver).toEqual(["ORD-3"]);
     expect(view.orders[0]?.history).toEqual([
-      { kind: "handed_over", at: "2026-09-14T07:30:00.000Z", serviceDay: null, via: "scan" },
+      {
+        kind: "handed_over",
+        at: "2026-09-14T07:30:00.000Z",
+        serviceDay: null,
+        via: "scan",
+        afterTheFact: null,
+      },
     ]);
     expect(view.orders[0]?.place).toEqual({
       method: "pickup",
@@ -482,6 +490,7 @@ describe("ExportInvoiceDossierHandler", () => {
         handedOverAt: new Date("2026-09-14T07:30:00.000Z"),
         via: "scan",
         atDoor: false,
+        afterTheFact: null,
       },
     ]),
     new FixedStops(),

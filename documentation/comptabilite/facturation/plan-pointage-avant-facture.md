@@ -1089,3 +1089,41 @@ comme un échec : c'est une commande que le flux n'a pas su mener au bout.
 - Le taux n'est **juste qu'à partir de la mise en service de P3** : avant, aucun
   rattrapage n'était tracé. Les périodes précédentes s'affichent « non
   mesurées », jamais à 100 %.
+
+## 21. Le nom dans le code (2026-11-29)
+
+Décidé par l'assistant au lancement de P3, sur sa recommandation (§ 19, « Le
+nom »), sans réponse de Hugo : **`adjustments`** dans le code, **« Rattrapages »**
+à l'écran. Ce qui suit l'emporte sur les noms des §§ 19 et 20 :
+
+| Ce qui était écrit                       | Ce qui est bâti                                |
+| ---------------------------------------- | ---------------------------------------------- |
+| `lafoliecoffee/accounting/catch-up/`     | `lafoliecoffee/accounting/adjustments/`        |
+| `admin/accounting/catch-up/…`            | `admin/accounting/adjustments/…`               |
+| `b2b_accounting_catch_up`                | `b2b_accounting_adjustments`                   |
+| `kind = accounting.catch_up`             | `kind = accounting.adjustment`                 |
+| `HandoverCatchUpDesk`, `StopCatchUpDesk` | `HandoverAdjustmentDesk`, `StopAdjustmentDesk` |
+
+La table de trace garde son nom, `accounting_adjustment`. Renommer avant le
+premier déploiement ne coûte qu'un commit ; après, c'est une migration.
+
+## 22. Ce qui est bâti
+
+| Lot          | État                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P3 — backend | ✅ bâti le 2026-11-29. Droit `b2b_accounting_adjustments`, marque « après coup » sur `handover.order_handover`, guichet `HandoverAdjustmentDesk`, contexte `lafoliecoffee/accounting/adjustments/`, table `accounting_adjustment` (avec `reason_code`, pour le détail par motif du § 20), cloche après validation, frise du dossier. Une commande **en livraison est refusée** : elle se rattrape par l'arrêt (P4), pour garder le jour de la tournée. Migrations lues par `lecteur-de-migrations` : additives |
+| P3 — écran   | à bâtir                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| P4           | à bâtir                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+
+**Reporté, et dit** :
+
+- la borne « pas avant `ready_at` » (§ 18, mineurs) : le sujet du retrait ne
+  porte pas l'instant de « prête » ;
+- le nom de l'auteur dans la frise du dossier : le dossier ne résout aucun nom
+  de staff aujourd'hui ;
+- le texte libre du motif est borné à 400 caractères, pour que « libellé —
+  texte » tienne dans les 500 du retrait.
+
+**Au déploiement** : accorder `b2b_accounting_adjustments` à l'écran des
+rôles (`:write` à qui rattrape, `:read` au superviseur). Sans ce droit, la
+page reste invisible, sans erreur.

@@ -1,6 +1,7 @@
 import {
   AuthorizationError,
   BusinessError,
+  DomainError,
   ResourceNotFoundError,
 } from "../../../platform/shared/errors/app-error.js";
 
@@ -112,5 +113,29 @@ export class CounterTokenMismatchError extends BusinessError {
       "handover.counter.token_mismatch",
       `Ce code de retrait est celui de la commande ${orderNumber}, pas de celle-ci : rien n'a été remis. Scannez le code du client présent, ou remettez sans scan.`,
     );
+  }
+}
+
+/**
+ * **Aucune commande sous cet identifiant** — le retrait enregistré après coup
+ * vise une commande par son id, depuis la page des rattrapages.
+ */
+export class HandoverOrderNotFoundError extends ResourceNotFoundError {
+  constructor(orderId: string) {
+    super(
+      "handover.order_not_found",
+      `Aucune commande ne porte l'identifiant ${orderId} : rechargez la page des rattrapages.`,
+    );
+  }
+}
+
+/**
+ * **La déclaration d'un retrait après coup est mal formée** : une heure dans
+ * le futur ou avant la passation, un motif vide ou trop long. Un 400 : rien
+ * n'est enregistré, et la phrase dit quoi corriger dans le dialogue.
+ */
+export class AfterTheFactDeclarationError extends DomainError {
+  constructor(reason: string) {
+    super("handover.after_the_fact.invalid", reason);
   }
 }

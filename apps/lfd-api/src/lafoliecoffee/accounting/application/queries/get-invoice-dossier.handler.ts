@@ -137,5 +137,13 @@ function toEventView(event: DossierHistoryEvent): InvoiceDossierHistoryEventView
     at: event.at.toISOString(),
     serviceDay: event.serviceDay,
     via: event.via,
+    afterTheFact:
+      event.afterTheFact === null
+        ? null
+        : {
+            recordedAt: event.afterTheFact.recordedAt.toISOString(),
+            reason: event.afterTheFact.reason,
+            timeKnown: event.afterTheFact.timeKnown,
+          },
   };
 }

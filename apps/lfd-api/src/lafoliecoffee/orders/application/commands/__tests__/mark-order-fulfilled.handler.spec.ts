@@ -209,7 +209,15 @@ describe("le commerce clôt une commande retirée", () => {
 describe("la date de réception part avec la remise (date-de-reception, B2)", () => {
   it("au comptoir : le jour de Paris de la remise attestée", async () => {
     const { handler, repository } = subject({
-      handovers: [{ orderId: "ord_1", handedOverAt: AFTER_MIDNIGHT, via: "scan", atDoor: false }],
+      handovers: [
+        {
+          orderId: "ord_1",
+          handedOverAt: AFTER_MIDNIGHT,
+          via: "scan",
+          atDoor: false,
+          afterTheFact: null,
+        },
+      ],
     });
 
     await handler.execute(handOver());
@@ -219,7 +227,15 @@ describe("la date de réception part avec la remise (date-de-reception, B2)", ()
 
   it("à la porte : le jour de la tournée, même attestée après minuit", async () => {
     const { handler, repository } = subject({
-      handovers: [{ orderId: "ord_1", handedOverAt: AFTER_MIDNIGHT, via: "scan", atDoor: true }],
+      handovers: [
+        {
+          orderId: "ord_1",
+          handedOverAt: AFTER_MIDNIGHT,
+          via: "scan",
+          atDoor: true,
+          afterTheFact: null,
+        },
+      ],
       stops: [closedStop("2026-10-02")],
     });
 
@@ -230,7 +246,15 @@ describe("la date de réception part avec la remise (date-de-reception, B2)", ()
 
   it("les arrêts d'une autre commande ne datent pas celle-ci", async () => {
     const { handler, repository } = subject({
-      handovers: [{ orderId: "ord_1", handedOverAt: AFTER_MIDNIGHT, via: "scan", atDoor: true }],
+      handovers: [
+        {
+          orderId: "ord_1",
+          handedOverAt: AFTER_MIDNIGHT,
+          via: "scan",
+          atDoor: true,
+          afterTheFact: null,
+        },
+      ],
       stops: [{ ...closedStop("2026-09-01"), orderId: "ord_other" }],
     });
 

@@ -7,6 +7,13 @@ import {
   runRecaps,
   seedNote,
 } from "../in-house-recap-scene.js";
+import {
+  CompanyStatus,
+  CustomerRole,
+  DeferredTerm,
+} from "../../src/platform/database/client/client.js";
+import { attachTo, createCompany, createUser } from "../factories.js";
+import { pickupSite, placeOrder } from "../order-factory.js";
 import { routeKey, STAFF, type ScenarioSet } from "./scenario.js";
 import {
   ENTITIES,
@@ -203,6 +210,31 @@ export const ACCOUNTING_SCENARIOS: ScenarioSet = {
         body: {},
       };
     },
+
+  // Enregistrer un retrait après coup : le rejeu ne regrave rien, ne retrace rien, ne resonne pas.
+  [routeKey(
+    "lafoliecoffee/accounting/adjustments/http/admin-accounting-adjustments.controller.ts",
+    "recordHandover",
+  )]: async ({ ctx }) => {
+    const company = await createCompany(ctx.prisma, { status: CompanyStatus.active });
+    await ctx.prisma.company.update({
+      where: { id: company.id },
+      data: { grantedTerms: [DeferredTerm.monthly] },
+    });
+    const buyer = await createUser(ctx.prisma, { auth0Sub: "auth0|rattrapage-rejeu" });
+    await attachTo(ctx.prisma, buyer.id, company.id, CustomerRole.owner);
+    const order = await placeOrder(ctx, {
+      buyerUserId: buyer.id,
+      companyId: company.id,
+      settlement: "account",
+      fulfillment: { method: "pickup", pickupSiteId: await pickupSite(ctx.prisma) },
+    });
+    return {
+      sub: STAFF,
+      path: `/admin/accounting/adjustments/orders/${order.id}/handover`,
+      body: { reasonCode: "scan_missed", reason: "lecteur en panne" },
+    };
+  },
 
   // Renvoyer l'e-mail d'un récapitulatif maison : le rejeu ne redemande pas l'envoi.
   [routeKey("lafoliecoffee/in-house-recaps/http/admin-in-house-recaps.controller.ts", "resend")]:

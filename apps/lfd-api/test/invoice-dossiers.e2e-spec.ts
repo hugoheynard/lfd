@@ -397,7 +397,13 @@ describe("l'historique et le lieu de chaque bon (DF3)", () => {
       address: "5 rue du Four, 75002 Paris",
     });
     expect(first?.history).toEqual([
-      { kind: "handed_over", at: handedOverAt.toISOString(), serviceDay: null, via: "scan" },
+      {
+        kind: "handed_over",
+        at: handedOverAt.toISOString(),
+        serviceDay: null,
+        via: "scan",
+        afterTheFact: null,
+      },
     ]);
     expect(second?.history.map((event) => [event.kind, event.serviceDay])).toEqual([
       ["departed", TODAY],

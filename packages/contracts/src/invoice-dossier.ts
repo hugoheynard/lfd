@@ -148,6 +148,23 @@ export interface InvoiceDossierHistoryEventView {
   readonly serviceDay: string | null;
   /** `scan`, `manual` ou `deposit`, pour un fait de retrait. */
   readonly via: "scan" | "manual" | "deposit" | null;
+  /**
+   * Un retrait **enregistré après coup** par la comptabilité (rattrapage) :
+   * quand il l'a été, pourquoi, et si l'heure du retrait est connue — sinon
+   * `at` est l'instant de l'enregistrement. `null` : gravé à l'instant du
+   * geste, ou fait de livraison.
+   */
+  readonly afterTheFact: InvoiceDossierAfterTheFactView | null;
+}
+
+/** La marque d'un retrait enregistré après coup, dans la frise du dossier. */
+export interface InvoiceDossierAfterTheFactView {
+  /** ISO — l'instant de l'enregistrement. */
+  readonly recordedAt: string;
+  /** Le motif en toutes lettres. */
+  readonly reason: string;
+  /** Faux : « heure non connue », `at` est l'instant de l'enregistrement. */
+  readonly timeKnown: boolean;
 }
 
 /** Un bon du dossier, montants tels que figés. */

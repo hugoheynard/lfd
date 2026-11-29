@@ -278,6 +278,17 @@ export const staffResourceSchema = z.enum([
    */
   "b2b_accounting",
   /**
+   * **Les rattrapages de la comptabilité** — enregistrer après coup un geste
+   * que l'équipe a oublié (un retrait d'abord), avec son motif
+   * (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
+   * § 19). Détachée de `b2b_accounting` : un rattrapage écrit un fait chez son
+   * propriétaire et fixe le mois de facture, ce que lire la comptabilité ne
+   * doit pas donner. `:read` voit la page et reçoit la cloche de chaque
+   * rattrapage. Ajoutée sans être accordée : elle s'accorde à l'écran ; la
+   * graine ne la donne qu'à l'administrateur.
+   */
+  "b2b_accounting_adjustments",
+  /**
    * **Bloquer ou débloquer le prélèvement** d'une société au crédit (Hugo,
    * 2026-09-25 : « c'est rôle comptabilité seulement »).
    *
@@ -958,6 +969,7 @@ export const STAFF_RESOURCE_LABELS: Readonly<Record<StaffResource, string>> = {
   b2b_support: "Demandes clients",
   b2b_payments: "Moyens de paiement",
   b2b_accounting: "Comptabilité",
+  b2b_accounting_adjustments: "Rattrapages",
   b2b_deferred_payment_block: "Blocage du prélèvement",
   b2b_collection_means: "Moyen d'encaissement",
   b2b_in_house_payers: "Restaurants maison",
@@ -1122,6 +1134,9 @@ export const ROLE_GRANTS: Readonly<Record<StaffRole, RoleGrants>> = {
     b2b_support: "write",
     b2b_payments: "write",
     b2b_accounting: "write",
+    // L'administrateur seul (2026-11-29, rattrapages, P3) : en production,
+    // accordée à l'écran.
+    b2b_accounting_adjustments: "write",
     b2b_deferred_payment_block: "write",
     b2b_collection_means: "write",
     // La graine seule : en production, le geste s'accorde à l'écran.

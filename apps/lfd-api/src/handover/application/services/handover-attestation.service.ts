@@ -1,13 +1,12 @@
 import { Injectable } from "@nestjs/common";
 
 import { UnitOfWork } from "../../../platform/database/unit-of-work.js";
-import type { DurableFact } from "../../../platform/outbox/durable-event.js";
 import { DurablePublisher } from "../../../platform/outbox/durable-publisher.js";
 import { Clock } from "../../../platform/time/clock.js";
 import { HandoverOrderLock } from "../../channels/commerce/handover-order.lock.js";
 import type { HandoverSubject } from "../../channels/commerce/handover-subject.reader.js";
-import { OrderHandedOverEvent } from "../../channels/commerce/order-handed-over.event.js";
 import { OrderHandover, type HandoverStanding } from "../../domain/entities/order-handover.js";
+import type { AfterTheFactDeclaration } from "../../domain/value-objects/handover-after-the-fact.js";
 import type { AppError } from "../../../platform/shared/errors/app-error.js";
 import { HandoverRefusedError } from "../../domain/errors/handover-errors.js";
 import { OrderHandoverRepository } from "../../domain/ports/order-handover.repository.js";
@@ -20,6 +19,14 @@ import {
 import { isHeldForQuality } from "./quality-hold.js";
 import { TransferStatusReader } from "../../../delivery/channels/handover/index.js";
 import { transferRefusalOf } from "./transfer-arrival.js";
+import {
+  ANYWHERE,
+  AT_COUNTER,
+  CANCELLED_JUST_NOW,
+  factOf,
+  type AttestingRule,
+  type BuildAttestation,
+} from "./handover-attestation-rules.js";
 
 /**
  * **Graver un retrait** — le geste commun au scan et à la saisie.
@@ -76,7 +83,9 @@ export class HandoverAttestation {
       // Le fait n'est écrit que par le GAGNANT : le perdant lève dans
       // l'unité, qui annule tout — sa violation d'unicité a de toute façon
       // condamné la transaction.
-      return await this.uow.run(() => this.engrave(subject, shipment, by, via, AT_COUNTER));
+      return await this.uow.run(() =>
+        this.engrave(subject, shipment, this.ruleOf(AT_COUNTER, by, via)),
+      );
     } catch (error) {
       // 🔴 **Le geste est refusé, la propagation est réparée.** Les deux ne sont
       // pas la même question : le sac est peut-être parti (rien à refaire), sans
@@ -112,7 +121,31 @@ export class HandoverAttestation {
     via: HandoverVia,
   ): Promise<OrderHandover> {
     const shipment = ShipmentRef.of(subject.orderId, rank);
-    return this.uow.run(() => this.engrave(subject, shipment, by, via));
+    return this.uow.run(() => this.engrave(subject, shipment, this.ruleOf(ANYWHERE, by, via)));
+  }
+
+  /**
+   * **Le retrait enregistré après coup** par la comptabilité, dans l'unité de
+   * travail de l'appelant : le même verrou de la commande, la même course
+   * tranchée par la base, le même fait `handover.handed_over` — qui porte
+   * l'instant déclaré, que le commerce lit pour poser le jour de réception.
+   * L'enregistrement est daté par l'horloge ; un refus ne réannonce rien,
+   * l'unité de l'appelant échoue en entier.
+   *
+   * @throws {HandoverRefusedError} l'état l'interdit, ou un autre poste a gagné.
+   * @throws {AfterTheFactDeclarationError} l'heure ou le motif sont hors bornes.
+   */
+  async attestAfterTheFact(
+    subject: HandoverSubject,
+    declaration: AfterTheFactDeclaration,
+    by: string,
+  ): Promise<OrderHandover> {
+    const shipment = ShipmentRef.firstOf(subject.orderId);
+    return this.uow.run(() =>
+      this.engrave(subject, shipment, (current, _rank, standing) =>
+        OrderHandover.attestAfterTheFact(current, standing, declaration, by, this.clock.now()),
+      ),
+    );
   }
 
   /**
@@ -137,7 +170,7 @@ export class HandoverAttestation {
    */
   async vet(subject: HandoverSubject, rank: number, by: string, via: HandoverVia): Promise<void> {
     const shipment = ShipmentRef.of(subject.orderId, rank);
-    await this.uow.run(() => this.judge(subject, shipment, by, via));
+    await this.uow.run(() => this.judge(subject, shipment, this.ruleOf(ANYWHERE, by, via)));
   }
 
   /**
@@ -161,11 +194,9 @@ export class HandoverAttestation {
   private async engrave(
     subject: HandoverSubject,
     shipment: ShipmentRef,
-    by: string,
-    via: HandoverVia,
-    rule: AttestingRule = ANYWHERE,
+    build: BuildAttestation,
   ): Promise<OrderHandover> {
-    const handover = await this.judge(subject, shipment, by, via, rule);
+    const handover = await this.judge(subject, shipment, build);
     const won = await this.handovers.attest(handover);
     if (!won) {
       // Perdu la course : un autre poste a scanné, ou saisi, entre notre lecture
@@ -187,9 +218,7 @@ export class HandoverAttestation {
   private async judge(
     subject: HandoverSubject,
     shipment: ShipmentRef,
-    by: string,
-    via: HandoverVia,
-    rule: AttestingRule = ANYWHERE,
+    build: BuildAttestation,
   ): Promise<OrderHandover> {
     const current = await this.lockOrder(subject);
     const { standing, transfer } = await this.standingOf(subject, shipment);
@@ -200,7 +229,12 @@ export class HandoverAttestation {
     // retirée, retenue au contrôle — et, au comptoir, un manque qui attend
     // la décision du superviseur (lu sur le sujet, hors du verrou : une
     // vérification, comme la retenue).
-    return rule(current, shipment.rank, standing, this.clock.now(), by, via);
+    return build(current, shipment.rank, standing);
+  }
+
+  /** La règle d'un geste fait maintenant, par cet auteur, par cette voie. */
+  private ruleOf(rule: AttestingRule, by: string, via: HandoverVia): BuildAttestation {
+    return (subject, rank, standing) => rule(subject, rank, standing, this.clock.now(), by, via);
   }
 
   /**
@@ -263,32 +297,4 @@ export class HandoverAttestation {
       await this.durable.publish(factOf(existing, this.clock.now()));
     }
   }
-}
-
-/** La commande a été annulée pendant que le comptoir la tenait à l'écran. */
-/**
- * La règle qui construit l'attestation : `OrderHandover.attestAtCounter` pour
- * le scan et la saisie au comptoir, `OrderHandover.attest` pour le départ
- * incomplet et la remise à la porte, qui ne lisent pas le manque.
- */
-type AttestingRule = (...args: Parameters<typeof OrderHandover.attest>) => OrderHandover;
-
-const AT_COUNTER: AttestingRule = (...args) => OrderHandover.attestAtCounter(...args);
-const ANYWHERE: AttestingRule = (...args) => OrderHandover.attest(...args);
-
-const CANCELLED_JUST_NOW =
-  "Cette commande vient d'être annulée : ne la donnez pas. Rechargez la file du comptoir.";
-
-/** Le fait d'une attestation — son heure et son auteur, jamais ceux d'un rescan. */
-function factOf(handover: OrderHandover, reannouncedAt: Date | null): DurableFact {
-  return new OrderHandedOverEvent(
-    handover.orderId,
-    // Le rang de SA ligne (L3d) — jamais un rang supposé.
-    handover.rank,
-    handover.reference,
-    handover.handedOverAt,
-    handover.handedOverBy,
-    handover.via,
-    reannouncedAt,
-  ).durableFact();
 }

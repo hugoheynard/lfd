@@ -11,6 +11,10 @@ import { BILLING_MODE_CONTROLLERS, BILLING_MODE_PROVIDERS } from "./billing-mode
 import { CARD_INVOICE_PROVIDERS } from "./card-invoice.providers.js";
 import { PERIOD_QUOTE_PROVIDERS } from "./period-quote.providers.js";
 import { UNCONFIRMED_DELIVERIES_PROVIDERS } from "./unconfirmed-deliveries.providers.js";
+import {
+  ACCOUNTING_ADJUSTMENTS_CONTROLLERS,
+  ACCOUNTING_ADJUSTMENTS_PROVIDERS,
+} from "./adjustments/accounting-adjustments.providers.js";
 import { MANDATE_BANK_EXPORT_PROVIDERS } from "./mandate-bank-export.providers.js";
 import {
   COLLECTION_PROCEDURE_CONTROLLERS,
@@ -284,6 +288,7 @@ import { PrismaOrderRowsLock } from "./infrastructure/prisma-order-rows-lock.js"
     ...COLLECTION_PROCEDURE_CONTROLLERS,
     ...COLLECTION_TEST_CONTROLLERS,
     ...ACCOUNT_BANK_EXPORT_CONTROLLERS,
+    ...ACCOUNTING_ADJUSTMENTS_CONTROLLERS,
   ],
   providers: [
     { provide: LegalEntityRepository, useClass: PrismaLegalEntityRepository },
@@ -363,6 +368,7 @@ import { PrismaOrderRowsLock } from "./infrastructure/prisma-order-rows-lock.js"
     ...CARD_INVOICE_PROVIDERS,
     ...PERIOD_QUOTE_PROVIDERS,
     ...UNCONFIRMED_DELIVERIES_PROVIDERS,
+    ...ACCOUNTING_ADJUSTMENTS_PROVIDERS,
     ...BILLING_MODE_PROVIDERS,
     ...BANK_TRANSFER_PROVIDERS,
     ...CHORUS_DEPOSIT_PROVIDERS,

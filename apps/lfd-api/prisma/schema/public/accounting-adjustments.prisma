@@ -1,0 +1,27 @@
+/// **LES RATTRAPAGES DE LA COMPTABILITÉ** — une ligne par geste enregistré
+/// après coup (`plan-pointage-avant-facture.md` § 20, « Où il vit »), écrite
+/// dans la même unité de travail que l'appel au propriétaire du fait. APPEND-ONLY
+/// (déclencheur dans `20261129100200_la_trace_des_rattrapages`) ; le taux de
+/// commandes sans rattrapage se compte sur elle.
+model AccountingAdjustment {
+  id          String   @id
+  /// Opaque : la commande du commerce, sans clé étrangère.
+  orderId     String   @map("order_id")
+  /// `handover_recorded` (P3) ; les lots suivants élargissent le CHECK.
+  gesture     String
+  /// Le code du motif, liste fermée (CHECK) : c'est lui que le taux détaille.
+  reasonCode  String   @map("reason_code")
+  /// Le motif en toutes lettres — libellé, puis le texte saisi s'il y en a un.
+  reason      String
+  /// La fiche staff de qui a fait le geste.
+  staffUserId String   @map("staff_user_id")
+  recordedAt  DateTime @map("recorded_at") @db.Timestamptz(3)
+  /// La clé d'intention de l'écran : un geste, une ligne.
+  intentKey   String   @map("intent_key")
+
+  @@unique([staffUserId, intentKey])
+  @@index([orderId])
+  @@index([recordedAt])
+  @@map("accounting_adjustment")
+  @@schema("public")
+}

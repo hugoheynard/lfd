@@ -251,10 +251,17 @@ describe("receivedOnOf — la date de livraison réelle", () => {
 
   it("au comptoir : le jour du retrait, à Paris", () => {
     // 23h30 à Paris : encore le 30, pas le 1er de l'heure UTC… ni le 30 UTC par hasard.
-    expect(receivedOnOf({ handedOverAt, via: "scan", atDoor: false }, [])).toBe("2026-09-30");
+    expect(receivedOnOf({ handedOverAt, via: "scan", atDoor: false, afterTheFact: null }, [])).toBe(
+      "2026-09-30",
+    );
     expect(
       receivedOnOf(
-        { handedOverAt: new Date("2026-09-30T22:30:00.000Z"), via: "scan", atDoor: false },
+        {
+          handedOverAt: new Date("2026-09-30T22:30:00.000Z"),
+          via: "scan",
+          atDoor: false,
+          afterTheFact: null,
+        },
         [],
       ),
     ).toBe("2026-10-01");
@@ -268,7 +275,9 @@ describe("receivedOnOf — la date de livraison réelle", () => {
       closedAt: new Date("2026-09-29T09:00:00.000Z"),
       broughtBackAt: null,
     };
-    expect(receivedOnOf({ handedOverAt, via: "scan", atDoor: true }, [stop])).toBe("2026-09-29");
+    expect(
+      receivedOnOf({ handedOverAt, via: "scan", atDoor: true, afterTheFact: null }, [stop]),
+    ).toBe("2026-09-29");
   });
 });
 
@@ -282,7 +291,9 @@ describe("receivedOnOrDayOf — une commande remise a toujours un jour", () => {
 
   it("avec attestation : la règle de la facture, pas le repli", () => {
     const attested = { handedOverAt: new Date("2026-09-29T08:00:00.000Z"), via: "scan" as const };
-    expect(receivedOnOrDayOf({ ...attested, atDoor: false }, [], handedOverAt)).toBe("2026-09-29");
+    expect(
+      receivedOnOrDayOf({ ...attested, atDoor: false, afterTheFact: null }, [], handedOverAt),
+    ).toBe("2026-09-29");
   });
 });
 

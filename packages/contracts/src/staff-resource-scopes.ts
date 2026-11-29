@@ -160,6 +160,11 @@ export const STAFF_RESOURCE_SCOPES: Readonly<Record<StaffResource, StaffResource
     write:
       "Modifier nos entités émettrices — dont le compte qui reçoit l'argent —, créer ou annuler un lien de paiement, régler la fidélité. Ne donne pas le blocage du prélèvement, qui a son propre droit.",
   },
+  b2b_accounting_adjustments: {
+    read: "Voir la page Rattrapages — les bons servis que personne n'a constatés — et recevoir la cloche de chaque rattrapage fait par l'équipe, avec son motif.",
+    write:
+      "Enregistrer après coup le retrait d'une commande servie que personne n'a constaté, avec son motif et son heure si on la connaît. Le jour de réception qui en découle fixe le mois de facture, et ne pourra plus changer.",
+  },
   b2b_deferred_payment_block: {
     read: "N'ouvre rien : la liste des blocages se lit avec Comptabilité.",
     write:

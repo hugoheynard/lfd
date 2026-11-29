@@ -8,6 +8,20 @@ export interface OrderHandoverHistoryFact {
   readonly via: HandoverVia;
   /** Une preuve de remise à la porte existe : le retrait s'est fait chez le client. */
   readonly atDoor: boolean;
+  /**
+   * Le retrait a été **enregistré après coup** par la comptabilité ; `null` :
+   * gravé à l'instant du geste. Un rattrapage ne se présente jamais comme un
+   * geste fait à l'heure.
+   */
+  readonly afterTheFact: OrderHandoverAfterTheFact | null;
+}
+
+/** La marque d'un retrait enregistré après coup. */
+export interface OrderHandoverAfterTheFact {
+  readonly recordedAt: Date;
+  readonly reason: string;
+  /** Faux : personne ne connaissait l'heure, `handedOverAt` est l'instant de l'enregistrement. */
+  readonly timeKnown: boolean;
 }
 
 /**

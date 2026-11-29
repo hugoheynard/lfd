@@ -445,6 +445,7 @@ export type {
 export type {
   InvoiceDeliveryVatModeView,
   InvoiceDossierGapsView,
+  InvoiceDossierAfterTheFactView,
   InvoiceDossierHistoryEventView,
   InvoiceDossierInconsistentOrderView,
   InvoiceDossierInvoiceView,
@@ -3783,3 +3784,13 @@ export type {
   CounterOpenedAccountRow,
   CounterOpenedAccountsView,
 } from "./counter-accounts-page.js";
+export {
+  ADJUSTMENT_REASON_TEXT_MAX,
+  HANDOVER_ADJUSTMENT_REASON_CODES,
+  HANDOVER_ADJUSTMENT_REASON_LABELS,
+  recordHandoverAdjustmentPayloadSchema,
+} from "./accounting-adjustment.js";
+export type {
+  HandoverAdjustmentReasonCode,
+  RecordHandoverAdjustmentPayload,
+} from "./accounting-adjustment.js";

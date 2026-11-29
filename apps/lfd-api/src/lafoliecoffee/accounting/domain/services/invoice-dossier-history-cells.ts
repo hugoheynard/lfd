@@ -1,4 +1,5 @@
 import type {
+  DossierAfterTheFact,
   DossierHandoverVia,
   DossierHistoryEvent,
   DossierHistoryKind,
@@ -50,7 +51,14 @@ function eventLabel(event: DossierHistoryEvent): string {
   const details = [
     event.serviceDay === null ? null : `tournée du ${event.serviceDay}`,
     event.via === null ? null : VIA_LABEL[event.via],
+    event.afterTheFact === null ? null : afterTheFactLabel(event.afterTheFact),
   ].filter((part) => part !== null);
   const suffix = details.length === 0 ? "" : ` (${details.join(", ")})`;
   return `${KIND_LABEL[event.kind]} ${event.at.toISOString()}${suffix}`;
+}
+
+/** « enregistré après coup le …, heure non connue : <motif> ». */
+function afterTheFactLabel(mark: DossierAfterTheFact): string {
+  const time = mark.timeKnown ? "" : ", heure non connue";
+  return `enregistré après coup le ${mark.recordedAt.toISOString()}${time} : ${mark.reason}`;
 }

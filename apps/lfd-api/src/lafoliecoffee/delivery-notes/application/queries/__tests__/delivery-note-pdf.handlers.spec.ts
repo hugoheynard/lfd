@@ -185,7 +185,13 @@ class FixedHandovers extends OrderHandoverHistoryReader {
           ? [
               [
                 "ord_1",
-                { orderId: "ord_1", handedOverAt: new Date(0), via: "manual", atDoor: false },
+                {
+                  orderId: "ord_1",
+                  handedOverAt: new Date(0),
+                  via: "manual",
+                  atDoor: false,
+                  afterTheFact: null,
+                },
               ],
             ]
           : [],

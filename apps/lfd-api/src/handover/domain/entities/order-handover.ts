@@ -4,10 +4,15 @@ import type { HandoverSubject } from "../../channels/commerce/handover-subject.r
 import {
   counterHandoverBlocker,
   handoverBlocker,
+  AWAITING_SHORTFALL_DECISION_REASON,
   type HandoverCandidate,
   type HandoverVia,
 } from "../services/handover.js";
 import { shipmentPrepared, shipmentReference } from "../services/handover-shipments.js";
+import {
+  HandoverAfterTheFact,
+  type AfterTheFactDeclaration,
+} from "../value-objects/handover-after-the-fact.js";
 
 /** Ce que la règle lit d'une commande et que le commerce ne porte pas. */
 export interface HandoverStanding {
@@ -52,6 +57,8 @@ export class OrderHandover {
     readonly handedOverAt: Date,
     readonly handedOverBy: string,
     readonly via: HandoverVia,
+    /** La marque d'un retrait enregistré après coup ; `null` = gravé à l'instant du geste. */
+    readonly afterTheFact: HandoverAfterTheFact | null,
   ) {}
 
   /**
@@ -98,6 +105,65 @@ export class OrderHandover {
       at,
       by,
       via,
+      null,
+    );
+  }
+
+  /**
+   * **Le retrait enregistré après coup** par la comptabilité — la commande
+   * (rang 1) est partie sans que personne l'enregistre. La règle est celle du
+   * comptoir, avec sa propre phrase pour le manque : la comptabilité ne remet
+   * pas, elle constate, et le départ incomplet se décide d'abord. Saisi par
+   * une seule partie, donc `manual`.
+   *
+   * Une livraison est refusée : son jour de réception est celui de sa
+   * tournée, et seul le rattrapage de l'arrêt le connaît. Enregistrée ici,
+   * elle prendrait le jour de l'heure déclarée.
+   *
+   * L'instant gravé est l'heure déclarée, ou celui de l'enregistrement quand
+   * personne ne la connaît (`HandoverAfterTheFact`).
+   *
+   * @throws {HandoverRefusedError} l'état interdit le retrait, ou l'auteur manque.
+   * @throws {AfterTheFactDeclarationError} l'heure ou le motif sont hors bornes.
+   */
+  static attestAfterTheFact(
+    subject: HandoverSubject,
+    standing: HandoverStanding,
+    declaration: AfterTheFactDeclaration,
+    by: string,
+    recordedAt: Date,
+  ): OrderHandover {
+    const blocker = OrderHandover.refusalOf(subject, FIRST_SHIPMENT_RANK, standing);
+    if (blocker !== null) {
+      throw new HandoverRefusedError(blocker);
+    }
+    if (subject.fulfillmentMethod === DELIVERY) {
+      throw new HandoverRefusedError(DELIVERY_AFTER_THE_FACT);
+    }
+    if (subject.awaitingShortfallDecision) {
+      throw new HandoverRefusedError(AWAITING_DECISION_AFTER_THE_FACT);
+    }
+    const { handedOverAt, afterTheFact } = HandoverAfterTheFact.declare(
+      declaration,
+      recordedAt,
+      subject.placedAt,
+    );
+    const attested = OrderHandover.attest(
+      subject,
+      FIRST_SHIPMENT_RANK,
+      standing,
+      handedOverAt,
+      by,
+      AFTER_THE_FACT_VIA,
+    );
+    return new OrderHandover(
+      attested.orderId,
+      attested.rank,
+      attested.reference,
+      attested.handedOverAt,
+      attested.handedOverBy,
+      attested.via,
+      afterTheFact,
     );
   }
 
@@ -168,8 +234,17 @@ export class OrderHandover {
     handedOverBy: string,
     via: HandoverVia,
     rank: number = FIRST_SHIPMENT_RANK,
+    afterTheFact: HandoverAfterTheFact | null = null,
   ): OrderHandover {
-    return new OrderHandover(orderId, rank, reference, handedOverAt, handedOverBy, via);
+    return new OrderHandover(
+      orderId,
+      rank,
+      reference,
+      handedOverAt,
+      handedOverBy,
+      via,
+      afterTheFact,
+    );
   }
 
   /** L'envoi retiré. */
@@ -177,6 +252,22 @@ export class OrderHandover {
     return ShipmentRef.of(this.orderId, this.rank);
   }
 }
+
+/** Le mode d'une commande livrée : son retrait se rattrape par l'arrêt de sa tournée. */
+const DELIVERY: HandoverSubject["fulfillmentMethod"] = "delivery";
+
+/** Une livraison ne s'enregistre pas au comptoir après coup : son jour est celui de la tournée. */
+const DELIVERY_AFTER_THE_FACT =
+  "Cette commande est en livraison : son retrait se rattrape par l'arrêt de sa tournée, onglet Arrêts ouverts. Le jour de réception doit être celui de la tournée.";
+
+/** Un retrait enregistré après coup n'a eu qu'une partie : la comptabilité. */
+const AFTER_THE_FACT_VIA: HandoverVia = "manual";
+
+/**
+ * Le manque qui attend sa décision, dit à la comptabilité : elle n'enregistre
+ * pas une remise dont le contenu n'est pas encore décidé.
+ */
+const AWAITING_DECISION_AFTER_THE_FACT = `${AWAITING_SHORTFALL_DECISION_REASON} Décidez d'abord le départ incomplet de la commande, puis enregistrez le retrait.`;
 
 /** Ce que la règle du retrait lit d'un envoi : le sujet du commerce, et ce que le retrait sait. */
 function candidateOf(

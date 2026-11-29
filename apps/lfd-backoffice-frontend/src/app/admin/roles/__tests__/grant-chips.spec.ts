@@ -153,8 +153,10 @@ describe('grantGroups', () => {
    * 82 le même jour : `events`, les événements (evenements/plan-evenements.md).
    * 83 : `b2b_in_house_payers`, les restaurants maison (restaurants-maison.md).
    * 84 : `b2b_counter_accounts`, les comptes du comptoir (plan-comptes-du-comptoir.md).
+   * 85 le 2026-11-29 : `b2b_accounting_adjustments`, les rattrapages de la comptabilité
+   * (comptabilite/facturation/plan-pointage-avant-facture.md, § 19).
    */
   it('compte les domaines du catalogue', () => {
-    expect(RESOURCE_COUNT).toBe(84);
+    expect(RESOURCE_COUNT).toBe(85);
   });
 });

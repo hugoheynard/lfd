@@ -15,6 +15,7 @@ import { GetHandoverHandler } from "./application/queries/get-handover.handler.j
 import { HandoverCounterView } from "./application/services/handover-counter-view.js";
 import { HandoverQueueReading } from "./application/services/handover-queue-reading.service.js";
 import { AttestingCounterHandoverDesk } from "./application/services/attesting-counter-handover.desk.js";
+import { AttestingHandoverAdjustmentDesk } from "./application/services/attesting-handover-adjustment.desk.js";
 import { PreviewingCounterHandoverReader } from "./application/services/previewing-counter-handover.reader.js";
 import { HandoverAttestation } from "./application/services/handover-attestation.service.js";
 import { RecordOrdersBroughtBack } from "./application/handlers/record-orders-brought-back.handler.js";
@@ -101,6 +102,8 @@ import { DayVersionsModule } from "../platform/day-versions/day-versions.module.
     HandoverDepartureHolds,
     HandoverDoorstepAttestor,
     AttestingCounterHandoverDesk,
+    // Le rattrapage de la comptabilité (P3), relié par `CommerceHandoverAdjustmentModule`.
+    AttestingHandoverAdjustmentDesk,
     // Son aperçu, sans verrou (C1b, 2026-11-03), relié par `CommerceCounterHandoverModule`.
     PreviewingCounterHandoverReader,
     RecordRoundDeparted,
@@ -110,6 +113,7 @@ import { DayVersionsModule } from "../platform/day-versions/day-versions.module.
     HandoverDepartureHolds,
     HandoverDoorstepAttestor,
     AttestingCounterHandoverDesk,
+    AttestingHandoverAdjustmentDesk,
     PreviewingCounterHandoverReader,
   ],
 })

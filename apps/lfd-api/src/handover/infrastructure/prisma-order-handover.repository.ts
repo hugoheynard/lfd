@@ -6,6 +6,8 @@ import { OrderHandoverRepository } from "../domain/ports/order-handover.reposito
 import type { HandoverVia } from "../domain/services/handover.js";
 import type { ShipmentRef } from "../../production/channels/handover/index.js";
 import { shipmentKey } from "./first-shipment.key.js";
+import { HandoverAfterTheFact } from "../domain/value-objects/handover-after-the-fact.js";
+import { afterTheFactOf, type AfterTheFactColumns } from "./handover-after-the-fact.mapper.js";
 import { handoverViaOf } from "./handover-via.mapper.js";
 
 /**
@@ -52,6 +54,7 @@ export class PrismaOrderHandoverRepository extends OrderHandoverRepository {
           handedOverAt: handover.handedOverAt,
           handedOverBy: handover.handedOverBy,
           handedOverVia: handover.via,
+          ...afterTheFactColumnsOf(handover.afterTheFact),
         },
       });
       return true;
@@ -64,8 +67,8 @@ export class PrismaOrderHandoverRepository extends OrderHandoverRepository {
   }
 }
 
-/** Une ligne du schéma `production`, telle que Prisma la rend. */
-interface HandoverRow {
+/** Une ligne du schéma `handover`, telle que Prisma la rend. */
+interface HandoverRow extends AfterTheFactColumns {
   readonly orderId: string;
   readonly rank: number;
   readonly reference: string;
@@ -80,6 +83,7 @@ interface HandoverRow {
  */
 function toDomain(row: HandoverRow): OrderHandover {
   const via: HandoverVia = handoverViaOf(row.handedOverVia);
+  const mark = afterTheFactOf(row);
   return OrderHandover.rehydrate(
     row.orderId,
     row.reference,
@@ -87,7 +91,21 @@ function toDomain(row: HandoverRow): OrderHandover {
     row.handedOverBy,
     via,
     row.rank,
+    mark === null
+      ? null
+      : HandoverAfterTheFact.rehydrate(mark.recordedAt, mark.reason, mark.timeKnown),
   );
+}
+
+/** La marque → ses trois colonnes ; aucune pour un retrait gravé à l'heure (défauts de la base). */
+function afterTheFactColumnsOf(mark: HandoverAfterTheFact | null) {
+  return mark === null
+    ? {}
+    : {
+        recordedAfterTheFactAt: mark.recordedAt,
+        afterTheFactReason: mark.reason,
+        handedOverTimeKnown: mark.timeKnown,
+      };
 }
 
 /**

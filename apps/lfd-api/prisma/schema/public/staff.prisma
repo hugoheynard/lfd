@@ -112,6 +112,11 @@ enum StaffResource {
   b2b_support
   b2b_payments
   b2b_accounting
+  /// LES RATTRAPAGES DE LA COMPTABILITÉ — enregistrer après coup un geste
+  /// oublié (un retrait d'abord), avec son motif ; `:read` voit la page et
+  /// reçoit la cloche (2026-11-29, `plan-pointage-avant-facture.md` § 19).
+  /// Accordée à l'écran.
+  b2b_accounting_adjustments
   /// Bloquer / débloquer le prélèvement d'une société (2026-09-25,
   /// `blocage-du-prelevement.md`).
   b2b_deferred_payment_block

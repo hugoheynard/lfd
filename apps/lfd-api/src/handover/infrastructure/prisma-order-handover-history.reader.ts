@@ -5,6 +5,7 @@ import {
   OrderHandoverHistoryReader,
   type OrderHandoverHistoryFact,
 } from "../channels/commerce/order-handover-history.reader.js";
+import { afterTheFactOf } from "./handover-after-the-fact.mapper.js";
 import { handoverViaOf } from "./handover-via.mapper.js";
 import { firstShipmentsOf } from "./first-shipment.key.js";
 
@@ -29,7 +30,14 @@ export class PrismaOrderHandoverHistoryReader extends OrderHandoverHistoryReader
     const [handovers, proofs] = await Promise.all([
       this.prisma.orderHandover.findMany({
         where: firstShipmentsOf(ids),
-        select: { orderId: true, handedOverAt: true, handedOverVia: true },
+        select: {
+          orderId: true,
+          handedOverAt: true,
+          handedOverVia: true,
+          recordedAfterTheFactAt: true,
+          afterTheFactReason: true,
+          handedOverTimeKnown: true,
+        },
       }),
       this.prisma.orderHandoverProof.findMany({
         where: firstShipmentsOf(ids),
@@ -45,6 +53,7 @@ export class PrismaOrderHandoverHistoryReader extends OrderHandoverHistoryReader
           handedOverAt: row.handedOverAt,
           via: handoverViaOf(row.handedOverVia),
           atDoor: atDoor.has(row.orderId),
+          afterTheFact: afterTheFactOf(row),
         },
       ]),
     );

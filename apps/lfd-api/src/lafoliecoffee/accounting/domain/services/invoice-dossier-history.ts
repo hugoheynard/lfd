@@ -19,6 +19,20 @@ export interface DossierHandoverFact {
   readonly via: DossierHandoverVia;
   /** Une preuve de remise à la porte existe. */
   readonly atDoor: boolean;
+  /** Enregistré après coup par la comptabilité ; `null` : gravé à l'instant du geste. */
+  readonly afterTheFact: DossierAfterTheFact | null;
+}
+
+/**
+ * La marque d'un retrait enregistré après coup : la frise le dit, avec son
+ * motif et son heure inconnue le cas échéant — un rattrapage ne se présente
+ * jamais comme un geste fait à l'heure.
+ */
+export interface DossierAfterTheFact {
+  readonly recordedAt: Date;
+  readonly reason: string;
+  /** Faux : `at` est l'instant de l'enregistrement, pas celui du retrait. */
+  readonly timeKnown: boolean;
 }
 
 /** Un arrêt d'une commande dans une tournée. */
@@ -46,6 +60,8 @@ export interface DossierHistoryEvent {
   readonly serviceDay: string | null;
   /** La voie du retrait, pour un fait de retrait ; `null` sinon. */
   readonly via: DossierHandoverVia | null;
+  /** Un retrait enregistré après coup ; `null` sinon, et pour un fait de livraison. */
+  readonly afterTheFact: DossierAfterTheFact | null;
 }
 
 /** L'historique d'un bon. */
@@ -108,6 +124,7 @@ function handoverEvents(handover: DossierHandoverFact | null): readonly DossierH
       at: handover.handedOverAt,
       serviceDay: null,
       via: handover.via,
+      afterTheFact: handover.afterTheFact,
     },
   ];
 }
@@ -119,19 +136,27 @@ function handoverKind(handover: DossierHandoverFact): DossierHistoryKind {
   return handover.atDoor ? "handed_over_at_door" : "handed_over";
 }
 
+/** Un fait de livraison n'a ni voie de retrait, ni marque d'après coup. */
+const ON_THE_ROAD = { via: null, afterTheFact: null } as const;
+
 function stopEvents(stops: readonly DossierStopFact[]): readonly DossierHistoryEvent[] {
   const events: DossierHistoryEvent[] = [];
   let lastBroughtBack: Date | null = null;
   for (const stop of [...stops].sort((a, b) => a.placedAt.getTime() - b.placedAt.getTime())) {
     const day = stop.serviceDay;
     if (lastBroughtBack !== null && stop.placedAt >= lastBroughtBack) {
-      events.push({ kind: "replaced", at: stop.placedAt, serviceDay: day, via: null });
+      events.push({ ...ON_THE_ROAD, kind: "replaced", at: stop.placedAt, serviceDay: day });
     }
     if (stop.departedAt !== null) {
-      events.push({ kind: "departed", at: stop.departedAt, serviceDay: day, via: null });
+      events.push({ ...ON_THE_ROAD, kind: "departed", at: stop.departedAt, serviceDay: day });
     }
     if (stop.broughtBackAt !== null) {
-      events.push({ kind: "brought_back", at: stop.broughtBackAt, serviceDay: day, via: null });
+      events.push({
+        ...ON_THE_ROAD,
+        kind: "brought_back",
+        at: stop.broughtBackAt,
+        serviceDay: day,
+      });
       lastBroughtBack = stop.broughtBackAt;
     }
   }

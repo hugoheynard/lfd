@@ -85,7 +85,13 @@ export class FixedHandoverHistory extends OrderHandoverHistoryReader {
           .filter((id) => this.attested.includes(id))
           .map((orderId) => [
             orderId,
-            { orderId, handedOverAt: SLOT_END, via: "scan" as const, atDoor: false },
+            {
+              orderId,
+              handedOverAt: SLOT_END,
+              via: "scan" as const,
+              atDoor: false,
+              afterTheFact: null,
+            },
           ]),
       ),
     );

@@ -71,23 +71,36 @@ describe('la mise en mots du dossier de facturation', () => {
 
   it('distingue le retrait par scan du retrait saisi', () => {
     const at = '2026-10-03T08:00:00.000Z';
-    expect(historyLabel({ kind: 'handed_over', at, serviceDay: null, via: 'scan' })).toBe(
-      'Retiré au comptoir (scan)',
-    );
-    expect(historyLabel({ kind: 'handed_over', at, serviceDay: null, via: 'manual' })).toBe(
-      'Retiré au comptoir (saisie)',
-    );
+    expect(
+      historyLabel({ kind: 'handed_over', at, serviceDay: null, via: 'scan', afterTheFact: null }),
+    ).toBe('Retiré au comptoir (scan)');
+    expect(
+      historyLabel({
+        kind: 'handed_over',
+        at,
+        serviceDay: null,
+        via: 'manual',
+        afterTheFact: null,
+      }),
+    ).toBe('Retiré au comptoir (saisie)');
   });
 
   it('fait une frise inerte, qui nomme la tournée d’un fait de livraison', () => {
     const order = dossierOrder({
       history: [
-        { kind: 'departed', at: '2026-10-03T06:00:00.000Z', serviceDay: '2026-10-03', via: null },
+        {
+          kind: 'departed',
+          at: '2026-10-03T06:00:00.000Z',
+          serviceDay: '2026-10-03',
+          via: null,
+          afterTheFact: null,
+        },
         {
           kind: 'brought_back',
           at: '2026-10-03T12:00:00.000Z',
           serviceDay: '2026-10-03',
           via: null,
+          afterTheFact: null,
         },
       ],
     });

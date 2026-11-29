@@ -13,6 +13,7 @@ const COUNTER: DossierHandoverFact = {
   handedOverAt: at("2026-09-14T07:30:00.000Z"),
   via: "manual",
   atDoor: false,
+  afterTheFact: null,
 };
 
 function stop(overrides: Partial<DossierStopFact>): DossierStopFact {
@@ -31,7 +32,13 @@ describe("orderHistory", () => {
     const history = orderHistory(COUNTER, []);
 
     expect(history.events).toEqual([
-      { kind: "handed_over", at: COUNTER.handedOverAt, serviceDay: null, via: "manual" },
+      {
+        kind: "handed_over",
+        at: COUNTER.handedOverAt,
+        serviceDay: null,
+        via: "manual",
+        afterTheFact: null,
+      },
     ]);
     expect(history.handedOver).toBe(true);
     expect(history.actualDeliveryDay).toBeNull();
@@ -39,7 +46,12 @@ describe("orderHistory", () => {
 
   it("un dépôt se lit « déposé », même avec une preuve", () => {
     const history = orderHistory(
-      { handedOverAt: at("2026-09-15T09:00:00.000Z"), via: "deposit", atDoor: true },
+      {
+        handedOverAt: at("2026-09-15T09:00:00.000Z"),
+        via: "deposit",
+        atDoor: true,
+        afterTheFact: null,
+      },
       [stop({})],
     );
 
@@ -59,6 +71,7 @@ describe("orderHistory", () => {
       handedOverAt: at("2026-09-17T08:00:00.000Z"),
       via: "scan",
       atDoor: true,
+      afterTheFact: null,
     } as const;
 
     const history = orderHistory(handover, [second, first]);
@@ -113,5 +126,44 @@ describe("les cellules CSV", () => {
     expect(historyCell(orderHistory(null, [stop({ closedAt: null })]))).toBe(
       "parti en tournée 2026-09-15T06:00:00.000Z (tournée du 2026-09-15) · aucun fait de retrait",
     );
+  });
+});
+
+describe("un retrait enregistré après coup (rattrapage)", () => {
+  const RECORDED_AT = at("2026-09-16T10:00:00.000Z");
+
+  it("la frise porte la marque : quand, pourquoi, et l'heure inconnue", () => {
+    const mark = { recordedAt: RECORDED_AT, reason: "Scan raté", timeKnown: false };
+    const history = orderHistory({ ...COUNTER, handedOverAt: RECORDED_AT, afterTheFact: mark }, []);
+
+    expect(history.events).toEqual([
+      {
+        kind: "handed_over",
+        at: RECORDED_AT,
+        serviceDay: null,
+        via: "manual",
+        afterTheFact: mark,
+      },
+    ]);
+    expect(history.handedOver).toBe(true);
+    expect(historyCell(history)).toBe(
+      "retiré au comptoir 2026-09-16T10:00:00.000Z (saisie, enregistré après coup le 2026-09-16T10:00:00.000Z, heure non connue : Scan raté)",
+    );
+  });
+
+  it("avec une heure connue, la cellule ne dit pas « heure non connue »", () => {
+    const mark = { recordedAt: RECORDED_AT, reason: "Livreur sans réseau", timeKnown: true };
+
+    expect(historyCell(orderHistory({ ...COUNTER, afterTheFact: mark }, []))).toBe(
+      "retiré au comptoir 2026-09-14T07:30:00.000Z (saisie, enregistré après coup le 2026-09-16T10:00:00.000Z : Livreur sans réseau)",
+    );
+  });
+
+  it("un fait de livraison ne porte jamais de marque d'après coup", () => {
+    const events = orderHistory(null, [
+      stop({ broughtBackAt: at("2026-09-15T08:00:00.000Z") }),
+    ]).events;
+
+    expect(events.map((event) => event.afterTheFact)).toEqual([null, null]);
   });
 });

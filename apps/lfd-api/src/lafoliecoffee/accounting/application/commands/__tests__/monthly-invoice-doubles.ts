@@ -213,7 +213,13 @@ export class EveryOrderHandedOver extends OrderHandoverHistoryReader {
       new Map(
         orderIds.map((orderId) => [
           orderId,
-          { orderId, handedOverAt: this.handedOverAt, via: "scan", atDoor: false },
+          {
+            orderId,
+            handedOverAt: this.handedOverAt,
+            via: "scan",
+            atDoor: false,
+            afterTheFact: null,
+          },
         ]),
       ),
     );
