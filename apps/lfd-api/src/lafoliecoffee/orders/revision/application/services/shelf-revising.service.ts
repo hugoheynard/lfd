@@ -1,3 +1,4 @@
+import type { FulfillmentWindow } from "@lfd/contracts";
 import { Injectable } from "@nestjs/common";
 
 import { sameDayDoorOf } from "../../../../order-cutoffs/domain/same-day-doors.js";
@@ -7,10 +8,14 @@ import type {
   RevisionActor,
 } from "../../domain/entities/order-revision.js";
 import type { SameDayOrderClosedError } from "../../../domain/errors/same-day-order-closed.error.js";
-import type { NoPickupLeftTodayError } from "../../../domain/errors/shelf-circuit-errors.js";
+import {
+  type NoPickupLeftTodayError,
+  ShelfSlotPastError,
+} from "../../../domain/errors/shelf-circuit-errors.js";
 import { ShelfOrderNotTodayError } from "../../../domain/errors/shelf-order-errors.js";
 import type { RevisionVerdict } from "../../domain/services/order-revisability.js";
 import { revisedShelfClaimOf, shelfClaimOf } from "../../../domain/services/shelf-circuit.js";
+import { shelfSlotAhead } from "../../../domain/services/shelf-slot.js";
 import { OrderPlanGate } from "../../../application/services/order-plan-gate.service.js";
 import { ShelfCircuit } from "../../../application/services/shelf-circuit.service.js";
 
@@ -70,9 +75,22 @@ export class ShelfRevising {
    * révision : le verrou du stock, puis le reste rejugé sur les hausses. La
    * recomposition hors transaction ne fait foi de rien (§13, sérieux).
    *
+   * Un créneau qui CHANGE se juge comme à la saisie du commercial, pour
+   * tous : il doit être encore devant nous. Une commande du comptoir est
+   * remise aussitôt et ne se modifie plus ; un créneau inchangé n'est pas
+   * rejugé — la commande reste modifiable jusqu'au retrait.
+   *
+   * @throws {ShelfSlotPastError} le nouveau créneau est déjà fini.
    * @throws {ShelfStockShortError} une hausse dépasse ce qui reste.
    */
   async hold(order: RevisableOrder, revision: OrderRevisionToSave): Promise<void> {
+    if (order.supply === "shelf") {
+      ensureChangedSlotAhead(
+        order.agreed.window.value,
+        revision.state.agreed.window.value,
+        this.plans.nowTime(),
+      );
+    }
     const before = revisedShelfClaimOf(order);
     const after = shelfClaimOf(revision.state, before?.atCounter ?? false);
     if (before === null || after === null) {
@@ -93,5 +111,17 @@ export class ShelfRevising {
       sameDayDoorOf(order.companyId, actorKind === "staff"),
       order.fulfillment.pickupAddress?.siteId ?? null,
     );
+  }
+}
+
+/** Le nouveau créneau, s'il change, doit finir après maintenant. */
+function ensureChangedSlotAhead(
+  before: FulfillmentWindow | null,
+  after: FulfillmentWindow | null,
+  nowTime: string,
+): void {
+  const changed = before?.start !== after?.start || before?.end !== after?.end;
+  if (changed && !shelfSlotAhead(after, nowTime)) {
+    throw new ShelfSlotPastError(after?.end ?? nowTime);
   }
 }

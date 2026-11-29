@@ -5,6 +5,7 @@ import { CardOrderNotRevisableError } from "../../../domain/errors/order-revisio
 import { SameDayOrderClosedError } from "../../../../domain/errors/same-day-order-closed.error.js";
 import {
   NoPickupLeftTodayError,
+  ShelfSlotPastError,
   ShelfStockShortError,
 } from "../../../../domain/errors/shelf-circuit-errors.js";
 import {
@@ -361,5 +362,54 @@ describe("OrderRevising.revisabilityOf — une commande sur stock (L5)", () => {
     expect(verdict.revisable ? "" : revisionBlockReasonOf(verdict.block)).toContain(
       "n'a plus de créneau de retrait aujourd'hui",
     );
+  });
+});
+
+/**
+ * Le créneau d'une commande sur stock (plan
+ * `documentation/commandes/passation/plan-retrait-du-jour-sur-stock.md`,
+ * § 3.1) : un créneau qui CHANGE doit être encore devant nous, pour tous ; un
+ * créneau inchangé n'est pas rejugé. Il est 10 h ; la scène a posé 7 h – 8 h.
+ */
+describe("ReviseOrderHandler — le créneau d'une commande sur stock", () => {
+  it("déplacer le retrait vers un créneau déjà fini est refusé, rien n'est écrit", async () => {
+    const mount = shelfMount();
+    const { handler, asSeen, revisions } = reviseScene(await shelfOrder(), {
+      plans: mount.plans,
+      shelf: mount.shelf,
+    });
+
+    await expect(
+      handler.execute(
+        await revise(asSeen, STAFF, 10, { requestedWindow: { start: "09:00", end: "09:30" } }),
+      ),
+    ).rejects.toBeInstanceOf(ShelfSlotPastError);
+    expect(revisions.saved).toEqual([]);
+  });
+
+  it("déplacer le retrait vers un créneau à venir passe", async () => {
+    const mount = shelfMount();
+    const { handler, asSeen, revisions } = reviseScene(await shelfOrder(), {
+      plans: mount.plans,
+      shelf: mount.shelf,
+    });
+
+    await handler.execute(
+      await revise(asSeen, CUSTOMER, 10, { requestedWindow: { start: "16:00", end: "19:00" } }),
+    );
+
+    expect(revisions.saved).toHaveLength(1);
+  });
+
+  it("un créneau inchangé, même fini, ne retient pas une modification des quantités", async () => {
+    const mount = shelfMount({ left: 5 });
+    const { handler, asSeen, revisions } = reviseScene(await shelfOrder(), {
+      plans: mount.plans,
+      shelf: mount.shelf,
+    });
+
+    await handler.execute(await revise(asSeen, STAFF, 12));
+
+    expect(revisions.saved).toHaveLength(1);
   });
 });

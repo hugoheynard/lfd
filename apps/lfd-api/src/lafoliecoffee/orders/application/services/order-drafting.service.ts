@@ -26,6 +26,7 @@ import { salesTermsOf } from "../../domain/services/sales-terms-of.js";
 import { orderPayerInHouseOf, orderPayerOf } from "../../domain/services/order-payer.js";
 import { orderPrincipalOf } from "../../domain/services/order-principal.js";
 import type { OrderEntryOrigin } from "../../domain/value-objects/order-supply.js";
+import { ensureShelfSlotAhead } from "../../domain/services/shelf-slot.js";
 import { OrderDeadline, type ExceededItemLimit } from "../../../order-cutoffs/index.js";
 import {
   admitWithinDeadline,
@@ -270,6 +271,7 @@ export class OrderDrafting {
       parties,
       pickupSiteOf(loaded.context),
       policy,
+      entryOrigin,
     );
     // APRÈS le délai de fabrication, et sans la dérogation (D6 du plan des
     // opérations datées) : c'est le premier geste d'`arrange`.
@@ -340,7 +342,8 @@ export class OrderDrafting {
    * Les gardes qui suivent la résolution, séparées sur la marque (§11.1) :
    * une commande fabriquée oppose l'heure limite (et sa dérogation) ; une
    * commande sur stock n'en a pas — sa clientèle et les créneaux restants de
-   * son point la limitent à la place. Rend ce que la commande doit à son
+   * son point la limitent à la place, et, saisie par le commercial, un
+   * créneau qui n'est pas encore fini. Rend ce que la commande doit à son
    * retard : la dérogation à dépenser et son prix.
    */
   private async ensureCircuit(
@@ -349,11 +352,14 @@ export class OrderDrafting {
     parties: OrderParties,
     siteId: string | null,
     policy: DraftPolicy,
+    entryOrigin: OrderEntryOrigin | null,
   ): Promise<DeadlineAdmission> {
     if (supply.supply === "planned") {
       return this.ensureNotTooLate(content, parties, policy);
     }
     await this.shelf.ensureOpen(parties, siteId);
+    // La saisie du commercial pose l'heure où le client VIENDRA.
+    ensureShelfSlotAhead(content.requestedWindow, entryOrigin, this.plans.nowTime());
     return NOTHING_OWED;
   }
 

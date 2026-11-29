@@ -28,6 +28,20 @@ export class NoPickupLeftTodayError extends BusinessError {
 }
 
 /**
+ * Le commercial a posé, pour un retrait sur stock, un créneau déjà fini : le
+ * client viendra, et la commande serait aussitôt en retard au comptoir. Au
+ * comptoir, le client est devant le vendeur : c'est le Retrait immédiat.
+ */
+export class ShelfSlotPastError extends BusinessError {
+  constructor(readonly end: string) {
+    super(
+      "orders.shelf.slot_past",
+      `Ce créneau s'est terminé à ${end} : choisissez un créneau à venir. Si le client est au comptoir, passez par le Retrait immédiat.`,
+    );
+  }
+}
+
+/**
  * Ce qui reste en vitrine ne couvre pas la ligne — y compris un article
  * absent du stock du jour (un panier mixte, §3 : « un panier pour
  * aujourd'hui ne contient que des articles du stock du jour »).

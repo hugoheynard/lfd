@@ -62,6 +62,11 @@ export class OrderPlanGate {
     return instantToLocal(this.clock.now()).day;
   }
 
+  /** L'heure de Paris `HH:MM`, à l'horloge du serveur — ce que juge un créneau. */
+  nowTime(): string {
+    return instantToLocal(this.clock.now()).time;
+  }
+
   /** Le plan de la journée est-il arrêté ? Sans verrou : pour refuser tôt. */
   async isClosed(day: string | null): Promise<boolean> {
     if (day === null) {

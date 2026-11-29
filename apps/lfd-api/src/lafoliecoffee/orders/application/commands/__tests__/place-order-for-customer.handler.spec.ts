@@ -76,6 +76,7 @@ import { SameDayOrderClosedError } from "../../../domain/errors/same-day-order-c
 import type { ShelfCircuit } from "../../services/shelf-circuit.service.js";
 import { FixedShelfStock, shelfCircuitOf } from "../../services/__tests__/shelf-circuit-doubles.js";
 import {
+  ShelfSlotPastError,
   ShelfStockShortError,
   ShelfWithoutCreditRefusedError,
 } from "../../../domain/errors/shelf-circuit-errors.js";
@@ -398,6 +399,12 @@ class FakeConfig extends AppConfig {
 
 /** Le créneau que la commande a choisi — obligatoire depuis le 2026-10-14. */
 const CHOSEN_WINDOW = { start: "07:00", end: "08:00" };
+/**
+ * Un créneau encore devant l'horloge de la scène (midi à Paris) : le
+ * commercial ne prend pas sur la vitrine pour un créneau fini (plan
+ * `documentation/commandes/passation/plan-retrait-du-jour-sur-stock.md`).
+ */
+const AHEAD_WINDOW = { start: "16:00", end: "17:00" };
 
 /**
  * Le TTC du panier par défaut. Donné EXPLICITEMENT là où une suite compte les
@@ -749,7 +756,12 @@ describe("PlaceOrderForCustomerHandler — sur la vitrine (L4)", () => {
   }
 
   const shelfPayload = (over: Partial<AdminPlaceOrderPayload> = {}) =>
-    payload({ requestedDeliveryDate: TODAY, supply: "shelf", ...over });
+    payload({
+      requestedDeliveryDate: TODAY,
+      supply: "shelf",
+      requestedWindow: AHEAD_WINDOW,
+      ...over,
+    });
 
   it("prise sur la vitrine, au compte, sans tenir la journée — plan arrêté ou non", async () => {
     const sink = { placed: null as OrderToPlace | null };
@@ -775,6 +787,40 @@ describe("PlaceOrderForCustomerHandler — sur la vitrine (L4)", () => {
     }).execute(placement("staff_1", shelfPayload()));
 
     expect(sink.placed).toMatchObject({ supply: "shelf" });
+  });
+
+  it("le commercial ne prend pas sur la vitrine pour un créneau déjà fini", async () => {
+    const sink = { placed: null as OrderToPlace | null };
+    const plans = gateOf();
+
+    await expect(
+      handler(guard("orders", "active", "granted"), sink, {
+        plans,
+        shelf: shelfFor(plans),
+      }).execute(placement("staff_1", shelfPayload({ requestedWindow: CHOSEN_WINDOW }))),
+    ).rejects.toBeInstanceOf(ShelfSlotPastError);
+    expect(sink.placed).toBeNull();
+  });
+
+  it("le comptoir, lui, prend sur la vitrine quelle que soit l'heure : le client est là", async () => {
+    const sink = { placed: null as OrderToPlace | null };
+    const plans = gateOf();
+
+    await handler(guard("orders", "active", "granted"), sink, {
+      plans,
+      shelf: shelfFor(plans),
+    }).execute(
+      placement(
+        "staff_1",
+        shelfPayload({
+          requestedWindow: CHOSEN_WINDOW,
+          entryShortcut: "immediate_pickup",
+          settlement: "account",
+        }),
+      ),
+    );
+
+    expect(sink.placed).toMatchObject({ supply: "shelf", entryOrigin: "counter" });
   });
 
   it("refusée au-delà du reste", async () => {
@@ -1385,7 +1431,7 @@ describe("EstimateOrderForCustomerHandler", () => {
     await estimator(guard("orders"), { plans, shelf: shelfWith(plans, 5, lock) }).execute(
       new EstimateOrderForCustomerQuery(
         "staff_1",
-        payload({ requestedDeliveryDate: TODAY, supply: "shelf" }),
+        payload({ requestedDeliveryDate: TODAY, supply: "shelf", requestedWindow: AHEAD_WINDOW }),
         false,
       ),
     );
@@ -1483,7 +1529,7 @@ describe("EstimateOrderForCustomerHandler", () => {
     }).execute(
       new EstimateOrderForCustomerQuery(
         "staff_1",
-        payload({ requestedDeliveryDate: TODAY, supply: "shelf" }),
+        payload({ requestedDeliveryDate: TODAY, supply: "shelf", requestedWindow: AHEAD_WINDOW }),
         false,
       ),
     );
