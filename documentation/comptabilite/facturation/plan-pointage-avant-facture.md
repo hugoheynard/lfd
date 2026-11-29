@@ -2572,3 +2572,359 @@ sans la garde du statut.
   sont crédités, et s'ils doivent suivre la correction.
 - Ce que « Mes commandes » affiche : les totaux de la commande, ou ceux du
   bon.
+
+## 35. P7 et P7b, le complément et le remplacement, précisés (2026-11-29, à contredire)
+
+Ce paragraphe précise R4 (§ 13.4) et R7 (§ 13.4 bis), avec les choix du § 24 (Q7 et Q9), le mineur du § 26 (le prix au jour de la livraison d'origine) et P6 tel que le § 34 l'a révisé. Là où il en diffère, il l'emporte sur eux. Fichiers ouverts le 2026-11-29 :
+
+- `orders/application/services/order-drafting.service.ts`, `order-composition.service.ts`, `pricing-context.service.ts`, `order-line-pricing.service.ts`, `staff-order-placement.ts`, `staff-order-preparation.ts`, `staff-settlement-refusal.ts`, `order-plan-gate.service.ts` ;
+- `orders/application/commands/place-order-for-customer.{command,handler}.ts`, `staff-placement-intent.ts`, `mark-order-fulfilled.handler.ts` ;
+- `orders/domain/entities/order.ts`, `order-priced-draft.ts`, `order-amount-guards.ts`, `order-billing.ts` ;
+- `orders/domain/value-objects/order-supply.ts`, `orders/domain/services/order-supply-rules.ts`, `price-basket.ts`, `basket-pricing-context.ts`, `settlement-regime.ts` ;
+- `orders/infrastructure/plan-filter.ts`, `prisma-order.repository.ts` ; `orders/backorder/application/backorder-placement.ts`, `orders/backorder/domain/services/backorder-replay.ts` ;
+- `pricing/application/pricer.ts`, `pricing/application/pricing-caller.ts`, `pricing/domain/price-epoch.ts`, `orders/domain/errors/dated-public-price.error.ts` ;
+- `dev-toolbox/gates/price-door.mjs`, `dev-toolbox/gates/dated-decisions.mjs` ;
+- `delivery-notes/domain/entities/delivery-note.ts`, `delivery-notes/domain/services/delivery-note-alignment.ts`, `undelivered-lines.ts`, `delivery-note-version.ts`, `delivery-notes/application/services/delivery-note-follower.ts`, `order-billing-closer.ts` ;
+- `accounting/infrastructure/billable-order-criterion.ts`, `prisma-monthly-invoicing.reader.ts`, `accounting/domain/services/monthly-invoicing.ts`, `invoice-issuance-blockers.ts`, `invoice-dossier-history.ts`, `accounting/application/services/account-order-settling.ts` ;
+- `accounting/adjustments/application/gestures/*.ts`, `domain/entities/accounting-adjustment.ts`, `infrastructure/prisma-flow-rate.reader.ts` ;
+- `platform/intent/once-per-intent.ts`, `platform/database/unit-of-work.ts` ;
+- `prisma/schema/public/orders.prisma`, `order-discounts.prisma`, `backorder.prisma` ; les migrations `20261102100000_d_ou_vient_la_marchandise` et `20260928140000_la_version_par_journee`.
+
+### En simple
+
+Un client a reçu un article de plus que son bon, ou un article à la place d'un autre, et personne ne l'a saisi. L'équipe le constate après coup. L'article en plus devient une **petite commande à part**, liée à la commande d'origine, remise **le même jour qu'elle**, au prix que le client payait ce jour-là, sans frais de port. Elle part sur **la même facture**. Un remplacement fait les deux à la fois : le bon d'origine baisse de l'article manquant, et le remplaçant entre par un complément, jamais plus cher que l'article remplacé. Comme tout geste qui change un montant, il passe par une proposition qu'une autre personne valide. Rien n'est fabriqué, rien n'est colisé, le client ne reçoit pas d'e-mail.
+
+```mermaid
+flowchart LR
+  P["Proposer<br/>l'article en plus, ou le remplacement"] --> V["Valider<br/>par un autre"]
+  V --> C["Un complément<br/>remis le jour de l'origine"]
+  V -->|"remplacement"| B["Le bon d'origine<br/>version + 1"]
+  C --> F["La même facture<br/>sans frais de port"]
+  B --> F
+```
+
+### 1. Par où passe le complément : ni la passation de l'équipe, ni un prix calculé ailleurs
+
+**Ce que la passation de l'équipe ferait, et pourquoi chaque point est faux après coup :**
+
+| Ce que fait la passation                                            | Où                                                                                      | Ce que ça ferait au complément                                                                                                                                        |
+| ------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| relit l'appartenance de l'acheteur aujourd'hui                      | `staff-order-preparation.ts:66`                                                         | refuse si l'acheteur a quitté la société depuis la livraison                                                                                                          |
+| décide le payeur à l'instant de la passation                        | `order-drafting.service.ts:226-234`, `424-429`                                          | un autre payeur, donc une autre facture, si le suivi de facturation a changé                                                                                          |
+| décide la provenance (`planned` ou `shelf`)                         | `order-drafting.service.ts:237-242`                                                     | rien qui dise « constatée après coup »                                                                                                                                |
+| oppose l'arrêt du plan, puis « jour même »                          | `order-drafting.service.ts:247-249`, `325-337`, `order-plan-gate.service.ts:51-58`      | un jour passé sans plan arrêté est refusé (`SameDayOrderClosedError`)                                                                                                 |
+| oppose l'heure limite et **dépense la dérogation** du client        | `order-drafting.service.ts:346-358`, `397-421`                                          | un jour passé est trop tard, ou brûle une dérogation qui ne sert à rien                                                                                               |
+| tarife sans instant, aux promotions, au franco et à la zone du jour | `pricing-context.service.ts:145-148`, `292-299`, `339-365`, `380-382`                   | prix du jour et non du jour de livraison, frais de port, fenêtre de retrait jugée aujourd'hui                                                                         |
+| juge les opérations datées à l'horloge                              | `order-composition.service.ts:127-132`                                                  | refuse une opération close depuis                                                                                                                                     |
+| fige les CGV en vigueur aujourd'hui                                 | `order-drafting.service.ts:304`, `432-434`                                              | d'autres CGV que celles de la vente                                                                                                                                   |
+| juge le crédit du compte aujourd'hui                                | `staff-order-placement.ts:286-296`                                                      | refuse un fait déjà accompli si le crédit a été retiré depuis                                                                                                         |
+| tient la journée au fournil, et reçoit « hors plan »                | `staff-order-placement.ts:216`, `order-drafting.service.ts:375-382`, `order.ts:564-569` | prend le verrou d'une journée de production pour une marchandise déjà partie                                                                                          |
+| publie `commerce.order_placed`                                      | `staff-order-placement.ts:227`                                                          | e-mail « commande passée » (`send-order-placed-mail.handler.ts:63`), rattachement au transfert (`attach-on-order-placed.handler.ts:14-28`), localisation de l'adresse |
+| publie `OrderPlacedEvent`                                           | `staff-order-placement.ts:156-166`                                                      | journal de croissance, alertes, avis au compte principal (abonnés trouvés par recherche, contenus à ouvrir au bâti)                                                   |
+
+**Décision : un chemin neuf dans `orders/`, qui garde l'agrégat et la porte du prix, et rien de la passation.**
+
+- **L'agrégat chiffre**, comme toujours : `Order.draft` reçoit un `PricedDraftInput` et appelle lui-même `priceBasket` (`order-priced-draft.ts:52-66`, `order.ts:182-196`). Aucune somme n'est faite hors de l'agrégat.
+- **Une fabrique nommée**, `Order.supplement(input, origin)`, qui appelle la même composition puis pose les invariants du complément :
+  - la provenance `after_the_fact` (§ 3) ;
+  - le port offert, par `offerDelivery()` (`order.ts:502-514`), qui vérifie qu'aucun port n'est facturé — c'est le mécanisme du reliquat (`backorder-placement.ts:28-36`) ;
+  - le règlement différé, par `deferPayment()` (`order.ts:522-524`) ;
+  - un total strictement positif (sinon le régime serait `free`, pas `account` : `settlement-regime.ts:62-63`) ;
+  - une saisie d'équipe (`placedByStaffId` non nul) et une journée.
+- **L'entrée est recopiée de l'origine**, jamais relue au présent :
+  - la société, le payeur (`billedCompanyId`), le principal, l'acheteur (`placedByUserId`) ;
+  - l'acheminement figé (`fulfillment`), l'acheminement convenu (`agreed`), la journée demandée ;
+  - les CGV figées, le mode de TVA du port, l'engagement budgétaire (numéro et code service) ;
+  - la langue reste `null` : une saisie de l'équipe n'en porte pas (`order-amount-guards.ts:53-55`).
+- **Le contexte de chiffrage est construit par le chemin neuf** : les lignes tarifées (§ 2), leur classement (`OrderLineClassificationReader`), la route de l'origine avec le seuil du franco à 0, **aucune promotion**, aucun rejeu, aucune surtaxe (`lateFee: null`).
+- **Ce qu'il contourne, et comment la porte reste fermée au client :**
+  - l'heure limite, la dérogation, les limites d'article (« la capacité ») : le verdict n'est pas appelé ;
+  - le plan arrêté et « jour même » : la journée n'est ni lue ni tenue ;
+  - le minimum de commande : il est déjà levé pour l'équipe (`order-line-pricing.service.ts:362`, `staff-order-preparation.ts:83`) ;
+  - les frais de port, le franco et les promotions : route figée, seuil à 0, aucune promotion ;
+  - **le client n'atteint jamais ce chemin** : seule `Order.supplement` produit `after_the_fact` ; `ShelfCircuit.decide` et `staffSupplyOf` ne la rendent jamais (`order-supply-rules.ts:54-66`) ; le schéma que l'écran de l'équipe envoie, `staffOrderSupplySchema`, **ne change pas** (`packages/contracts/src/order.ts:1462`) ; la base exige une saisie de l'équipe et le lien à l'origine (§ 3 et § 6).
+
+### 2. Le prix au jour de la livraison d'origine : la lecture datée existe
+
+- **Elle existe, par la porte** : `OrderLinePricing.resolve(lines, parties, caller, at?)` (`order-line-pricing.service.ts:119-127`) passe `at` à `Pricer.load` (`order-line-pricing.service.ts:405-418`). La porte décide l'époque une fois (`pricer.ts:149-157`, `price-epoch.ts:69-71`) :
+  - les décisions rangées sont relues à leur date ;
+  - le prix d'entrée est rescellé sur l'historique canonique (`pricer.ts:200-222`) ;
+  - le cache des matériaux est contourné (`price-epoch.ts:30-34`).
+- **`lint:price-door` est tenu** : le complément passe par `OrderLinePricing` puis `Pricer`, jamais par `LoadedPricer` ni `PricingMaterialsLoader` (`price-door.mjs:48-53`).
+- **`lint:dated-decisions` est ce qui rend cette lecture juste** : toute famille de matériaux porte une fenêtre, sans exception (`dated-decisions.mjs:3-10`, `57-61`).
+- **Ce qui change dans la doctrine, et doit être écrit** : aujourd'hui, aucun chemin qui écrit ne passe d'instant :
+  - `order-line-pricing.service.ts:291-300` : « Le checkout ne le passe jamais […] ouvrirait la porte à une commande passée « hier » » ;
+  - `pricing-context.service.ts:145-148` ;
+  - `dated-public-price.error.ts:9-12`.
+
+  Le complément est **le premier chemin qui écrit avec un prix daté**. C'est voulu (§ 26), et il doit être unique et nommé :
+  - une méthode à part, `OrderLinePricing.resolveDeliveredOn(lines, parties, deliveredAt)`, appelée par le seul chemin du complément ;
+  - les trois JSDoc ci-dessus se réécrivent pour le nommer ;
+  - un test d'application vérifie que l'instant passé est `handedOverAt` de l'origine ;
+  - une étiquette neuve de la sonde, `adjustment`, dans `PricingCaller` (`pricing-caller.ts:19-20`) : la sonde ne doit pas compter ce chemin sous `checkout`.
+
+- **L'instant** : `orders.handed_over_at` de l'origine. Le tarif convenu (QD8) est jugé sur `{ payeur de l'origine, journée de l'origine }` (`order-line-pricing.service.ts:345`, `457-475`).
+- **Ce que la lecture datée refuse, et qui devient un refus du geste** :
+  - une clientèle publique (`order-line-pricing.service.ts:322-326`) ;
+  - un article sans trace à cette date (`pricer.ts:212-216`) ;
+  - leurs messages actuels ne disent pas une sortie du geste. Le geste les traduit (§ 8).
+- **Ce qui reste lu au présent**, et qui est assumé :
+  - le catalogue (article connu, réservé, à la carte du site) ;
+  - le classement ;
+  - la clientèle du lecteur (`billingViewer`, `order-line-pricing.service.ts:270-276`).
+
+  À vérifier au bâti : une société dont le statut a changé depuis la livraison.
+
+- **Les paliers se jugent sur la quantité du complément seul**, pas sur origine plus complément. Voir les points non tranchés.
+
+### 3. La provenance `after_the_fact`
+
+- **Le type** : `ORDER_SUPPLIES` gagne `after_the_fact` (`order-supply.ts:15`), et `OrderSupplyDecision` gagne la variante `{ supply: "after_the_fact" }` (`order-supply.ts:53-59`).
+- **Les ternaires deviennent des `switch` exhaustifs** (règle du § 30, S1) : `supplyMarkOf` (`order-supply.ts:80-82`) et `ensureSupplyFits` (`order-supply-rules.ts:27-42`). `ensureSupplyFits` exige, pour `after_the_fact`, une saisie de l'équipe et une journée.
+- **La base** :
+  - `ALTER TYPE "OrderSupply" ADD VALUE 'after_the_fact'`, seul dans sa migration (enum `orders.prisma:76-81`) ;
+  - 🔴 **le CHECK `orders_shelf_is_dated_pickup` doit être réécrit** : il est écrit `"supply" = 'planned' OR (retrait daté)` (`20261102100000_d_ou_vient_la_marchandise/migration.sql:32-35`), donc il refuserait un complément livré à la porte. Il devient `"supply" <> 'shelf' OR (…)`, dans une migration neuve qui le retire puis le repose ;
+  - un CHECK neuf `orders_after_the_fact_shape` : `supply <> 'after_the_fact' OR (placed_by_staff_id IS NOT NULL AND delivery_offered AND requested_delivery_date IS NOT NULL AND payment_status = 'not_required')`.
+- **Pas de fournil, pas de transport, pas de colisage, sans rien toucher** : tout lecteur de production ou de transport filtre sur `supply = 'planned'` (`plan-filter.ts:86-88`, `production-plan.ts:95`). Le complément en sort comme une commande sur stock.
+- **Les lecteurs en TypeScript qui testent `"shelf"`** (relevés par recherche). Chacun est relu et son test devient un `switch` ou un prédicat nommé :
+  - `cancellation/application/services/observed-order-closing.ts:146` ;
+  - `application/services/order-workshop-withdrawal.ts:61` ;
+  - `application/services/order-cutoff-notice.service.ts:52` ;
+  - `application/services/foreseen-late-fee.service.ts:36` (`!== "planned"`, déjà juste) ;
+  - `domain/services/shelf-circuit.ts:116`, `139` ;
+  - `domain/services/day-supervision.ts:77`, `application/queries/get-day-supervision.handler.ts:71` ;
+  - `revision/application/services/order-revising.service.ts:165`, `276`, `377` ;
+  - `revision/application/commands/propose-card-increase.handler.ts:183` ;
+  - `revision/application/services/order-revision-recording.ts:61` ;
+  - `domain/entities/order.ts:554`.
+
+  La plupart sont inatteignables, puisqu'un complément naît remis et que révision et annulation refusent une commande remise. Le `switch` les rend sûrs quand même.
+
+- **Les contrats** : `orderSupplySchema`, celui des vues (`packages/contracts/src/order.ts:1472`), gagne la valeur. `staffOrderSupplySchema` (`:1462`) ne la gagne pas. D'où `pnpm test` à la racine.
+- **Le journal des journées** : l'insertion écrit une ligne `day_change` pour le jour passé (`20260928140000_la_version_par_journee/migration.sql:96-104`). Sans effet : « Il ne perd que des numéros d'affichage » (même fichier, l. 9-11).
+
+### 4. Le bon de livraison naît remis, le jour de l'origine
+
+Dans l'unité de travail du geste, après l'écriture de la commande, et par trois écrivains qui existent :
+
+1. `OrderRepository.place(order)` (`prisma-order.repository.ts:101`) : la commande `placed`, ses lignes et ses remises.
+2. `OrderRepository.markFulfilled(numéro, origine.handedOverAt, auteur, "manual", origine.receivedOn)` (`prisma-order.repository.ts:413-450`) :
+   - remise et jour de réception partent dans le même `UPDATE` (la base refuse l'un sans l'autre, l. 440-444) ;
+   - un `false` (rien écrit) est une incohérence, et lève une `TechnicalError`.
+3. `DeliveryNoteFollowing.handOver(id du complément)` (`delivery-note-follower.ts:44-47`) :
+   - l'aligneur crée le BL-1 par `planFromOrder` puis `handOver(handedOverAt, receivedOn)` (`delivery-note-alignment.ts:157-172`, `230-242`, `271-285`) ;
+   - c'est le chemin écrit pour un « BL né hors plan » (`delivery-note.ts:132-133`), et celui que la remise emprunte déjà (`mark-order-fulfilled.handler.ts:110-112`) ;
+   - puis `closeLocked` pose le solde (`order-billing-closer.ts:72-81`) : `settledOn = receivedOn` pour une commande à un seul BL (`order-billing.ts:178-187`), la ligne d'encaissement s'aligne (`order-billing-closer.ts:171-195`, `account-order-settling.ts:6-10`), et `order.billing_settled` part.
+
+**Ce qui ne part pas** : ni `order.fulfilled` (`OrderHandedOverEvent`), ni `commerce.order_placed`. Les abonnés de `order.fulfilled` trouvés par recherche (points de fidélité, croissance, colisage, facture carte) n'ont rien à faire d'un complément. Un seul fait neuf, `order.supplement_recorded`, avec son contrat.
+
+**Pas d'attestation de retrait chez le retrait** : la remise est celle de l'origine. Mais le dossier de facturation nomme « les bons facturés sans aucun fait de retrait » (`invoice-dossier-history.ts:108-118`). Le complément y figurerait à tort. Le lecteur du dossier prend donc, pour un complément, la frise de son origine, avec la mention « complément constaté après coup ». Où le dossier lit les faits de retrait : à ouvrir au bâti.
+
+### 5. La même facture : ce qui la garantit
+
+La facture groupe par **payeur, mandat effectif et engagement budgétaire** (`monthly-invoicing.ts:130-142`, `209-229`), sur **le jour du solde** dans la fenêtre (`billable-order-criterion.ts:84-90`). Le complément part avec l'origine si et seulement si :
+
+- **même payeur et même engagement** : recopiés de l'origine (§ 1). Le mandat effectif se lit par bon (`monthly-invoicing.ts:221`) ; même société, donc même mandat attendu. À vérifier au bâti.
+- **même jour de solde** : `settled_on` du complément = `received_on` de l'origine = `settled_on` de l'origine. Ce dernier point n'est vrai que pour une origine à un seul envoi : le geste refuse donc un envoi de rang supérieur à 1.
+- **l'origine est soldée** (`billable_total_cents` posé) : sinon elle attend son reste et ne part pas encore. **Refus.**
+- **l'origine n'est pas engagée** : même règle que le solde (`order-billing-closer.ts:209-215`). Une facture déjà émise pour ce groupe et cette clôture n'est pas réémise, et ses bons arrivés depuis « attendent la facture de la période suivante » (`monthly-invoicing.ts:174-178`). **Refus.**
+- **le pointage** : le complément est un bon neuf, « à pointer » s'il est soldé après la mise en service (§ 28). La trace sur l'origine fait retomber l'origine. Les deux se pointent ensemble avant l'émission.
+
+### 6. Le lien à l'origine, et ce que voit le client
+
+- **Une table, pas une colonne** : `order_supplement`, au schéma `public`, dans `orders/`. Le précédent est le reliquat, qui a sa table liant l'origine et la commande issue (`backorder.prisma:14-23`). Ses colonnes :
+  - `order_id`, la clé primaire, clé étrangère vers `orders` (le complément) ;
+  - `origin_order_id`, clé étrangère `RESTRICT` vers `orders` ;
+  - `kind` (CHECK : `supplement`, `substitution`) ;
+  - `proposal_id` (opaque, comme la trace) ;
+  - `recorded_by_staff_id`, `recorded_at`, `reason_code`, `reason` ;
+  - pour `substitution` seulement, tous ensemble par un CHECK : `replaced_sku`, `replaced_quantity`, `replaced_sale_unit`, `correction_id` (clé étrangère unique vers `delivery_note_correction`, la table de P6).
+
+  Pourquoi pas la colonne de provenance (`OrderProvenance`, `order.repository.ts:32`) : il faut porter le remplacement, la correction et la proposition. Une colonne les éparpillerait.
+
+- **« Un complément a son lien »** : un déclencheur de contrainte différé, sur le modèle de `order_discounts_match_order` (`order-discounts.prisma:7-9`), exige une ligne `order_supplement` pour toute commande `after_the_fact`, au `COMMIT`.
+- **La couverture des purges** reçoit les deux clés étrangères (le § 34 nomme les trois fichiers ; à ouvrir au bâti). Le registre RGPD reçoit `recorded_by_staff_id`.
+- **Le back-office** : la fiche de l'origine liste ses compléments, la fiche du complément nomme son origine. Précédent : `backorderOrigin` (`packages/contracts/src/admin-order-detail.ts:135`).
+- **« Mes commandes »** : le complément est une commande à part, remise, avec « Complément de CMD-1042 », et « En remplacement de Baguette tradition ×2 » pour un remplacement. Le client ne voit aujourd'hui aucun lien de reliquat (seul l'admin le porte). Le contrat et le mapper côté client : à ouvrir au bâti.
+- **Aucun e-mail** (Q6), comme P6 (§ 33). Pas de case « Prévenir le client » en v1 : aucun modèle n'existe.
+
+### 7. P7b — le remplacement, en une seule unité de travail
+
+**Où il vit** : dans `delivery-notes/`, avec P6 (§ 34 : « Tout vit dans `delivery-notes/` »). Les bons de livraison importent déjà les commandes (`order-billing-closer.ts:7-12`), l'inverse créerait un cycle. Le complément y est atteint par un **port que les commandes publient**, `DeliveredSupplementPlacing`, comme `ObservedOrderClosure`.
+
+**Une seule intention, une seule unité.** La réclamation d'une intention se fait hors de toute transaction (`once-per-intent.ts:126-134`) : on n'imbrique pas deux `runSealed`. Le remplacement est donc scellé **une fois**, et appelle les moitiés de P6 et de P7 **dans son unité**, par leurs méthodes « sous le verrou de l'appelant ». Une unité imbriquée rejoint celle qui est ouverte (`unit-of-work.ts:51-66`).
+
+```mermaid
+sequenceDiagram
+    participant S as Remplacement
+    participant O as Commandes
+    participant N as Bons de livraison
+    S->>O: tarifer le remplaçant au jour de l'origine (hors verrou)
+    S->>S: unité ouverte, verrou de l'origine
+    S->>N: relire l'origine, recalculer la correction et le plafond
+    S->>S: comparer à seen avant toute écriture
+    S->>N: correction, bon d'origine version + 1, solde corrigé
+    S->>O: complément écrit, remis, BL né remis, solde posé
+    S->>S: lien, fait, intention scellée
+```
+
+- **La sortie** : la correction de P6 (§§ 33 et 34) sur la ligne remplacée. Ses refus s'appliquent tous : décision de départ, reliquat, bon de fidélité, termes trop anciens, devis de période, `received_on` incohérent.
+- **L'entrée** : un complément (§§ 1 à 6), `kind = substitution`, lié à la correction.
+- **Le plafond (Q9)** : le remplaçant ne coûte jamais plus que ce que la correction retire.
+  - Il se calcule sur **la baisse du facturable de l'origine**, telle que la fonction pure de P6 la rend (`deliveredCorrectionOutcomeOf`), et non sur le prix catalogue de l'article remplacé. Une remise en pourcentage de l'origine est ainsi comptée, et le client ne paie jamais plus qu'avant.
+  - Si le remplaçant coûte moins, rien ne change : il est facturé à son prix.
+- **C'est une remise, ventilée par taux, par l'arithmétique existante** :
+  - un **verdict neuf** de `priceBasket`, `ceiling` (montant et libellé), à côté de `lateFee` (`basket-pricing-context.ts:128-130`, `price-basket.ts:36-37`). « Ce qui dépend d'un jugement arrive en verdict » ;
+  - il produit une remise de panier à montant fixe sur le complément, écrite dans `order_discounts` avec sa ventilation (`order-discounts.prisma:40-41`), puis dans les parts du bon (`delivery_note_discounts`, `order-discounts.prisma:96-122`). La facture et le bon la lisent déjà ;
+  - **v1 : le remplaçant doit avoir le taux de TVA de l'article remplacé.** La remise est alors mono-taux, et le plafond tient en TTC comme en HT. Un taux différent est refusé, avec sa phrase ;
+  - pas un prix unitaire forcé : la porte ne prend que des articles scellés par le catalogue (`pricer.ts:93-95`).
+- **Le bon et la facture disent le remplacement** :
+  - le bon d'origine v+1 imprime déjà « Non livré » (commandé moins livré, `undelivered-lines.ts:30-60`). `UndeliveredLine` gagne `replacedBy` (article, quantité, numéro du BL du complément), lu sur `order_substitution` : « Baguette tradition ×2 — remplacée par Pain de campagne ×2 (BL CMD-1050-1) » ;
+  - le bon du complément porte « En remplacement de Baguette tradition ×2 (CMD-1042) » et, s'il y a lieu, la ligne de remise « Ramené au prix de l'article remplacé » ;
+  - la facture porte les deux bons et la remise. Comment elle imprime une mention par bon : à ouvrir au bâti.
+- **Refus propres** :
+  - l'article remplacé n'est pas sur le bon remis, ou en quantité moindre ;
+  - le remplaçant est l'article remplacé ;
+  - aucun remplaçant ;
+  - un taux de TVA différent ;
+  - une baisse nulle du facturable (rien à plafonner).
+
+### Le modèle, en résumé
+
+- `orders.supply` gagne `after_the_fact`, avec deux CHECK (l'un réécrit, l'autre neuf).
+- `Order.supplement(input, origin)`, fabrique de l'agrégat.
+- `order_supplement`, avec son déclencheur différé.
+- `BasketVerdicts.ceiling`, pour P7b seulement.
+- `PricingCaller` gagne `adjustment`, et `OrderLinePricing.resolveDeliveredOn` est le seul chemin daté qui écrit.
+- Le fait `order.supplement_recorded`.
+- `UndeliveredLine.replacedBy`.
+- **P7b dépend de P6, qui n'est pas bâti** : `DELIVERY_NOTE_VERSION_CAUSES` ne porte encore que `born`, `departure_decided` et `replanned` (`delivery-note-version.ts:7`).
+
+### Le geste
+
+**Le port `DeliveredSupplementDesk`** (P7), publié par les commandes, comme `ObservedOrderClosure` :
+
+- `preview(originOrderId, lines)` : l'issue, ou le refus ;
+- `close({ originOrderId, lines, reasonCode, reasonText, staffUserId, seen, intent })`, scellé par `runSealed` avec l'intention de la proposition (`proposal:<id>`, § 30 B1). Il rend `{ supplementOrderId, supplementOrderNumber }`, gardé au registre et relu au rejeu.
+
+**Le port `DeliveredSupplementPlacing`** (les deux moitiés que P7b appelle) :
+
+- `price(originOrderId, lines)` : hors verrou, la lecture datée ;
+- `placeLocked(priced, ceiling, by, link)` : dans l'unité de l'appelant, l'origine déjà verrouillée.
+
+**L'ordre de P7, dans une seule unité de travail** :
+
+1. Hors unité : relire l'origine, juger les refus, tarifer au jour de l'origine, composer le complément en mémoire, comparer à `seen`. Une différence refuse sans rien toucher.
+2. Verrouiller la ligne `orders` de l'origine.
+3. Relire l'origine et son engagement, recomposer le complément avec les mêmes lignes tarifées, juger `seen` de nouveau.
+4. `place`, `markFulfilled`, `DeliveryNoteFollowing.handOver` (§ 4).
+5. Écrire `order_supplement`.
+6. Publier `order.supplement_recorded`, puis sceller.
+
+**L'ordre des verrous** : ligne `orders` de l'origine, puis la commande neuve, son BL et son solde. Le BL et le solde de l'origine viennent avant la commande neuve pour P7b. Il s'écrit dans `verrous-de-l-annulation.md`.
+
+**Aucun appel réseau, aucun Stripe** : la v1 est au compte seulement.
+
+### `seen`, par une seule fonction pure (§ 26)
+
+- **P7** : `supplementOutcomeOf(origin, pricedLines)` construit le complément par `Order.supplement` (synchrone, sans port) et lit `order.amounts()` (`order.ts:419-427`). Elle rend `{ originOrderNumber, receivedOn, lines: [{ sku, quantity, unitPriceMillicents, vatRate }], totalHtCents, totalCents }`. La comparaison porte sur les deux totaux et les prix unitaires.
+- **P7b** : `substitutionOutcomeOf(correctionOutcome, pricedLines)` appelle `deliveredCorrectionOutcomeOf` (P6), en tire le plafond, puis `supplementOutcomeOf` avec le verdict. Elle rend `{ correction: { billableBeforeCents, billableAfterCents }, supplement: { …, ceilingCents }, totalAfterCents }`. La comparaison porte sur les deux totaux de la correction, le total du complément et le plafond.
+- **Le prix d'une date passée ne bouge pas** : une différence de `seen` vient de l'origine (corrigée, engagée, payeur changé). Le refus le dit : « La commande d'origine a changé depuis la proposition : rien n'a été écrit. Proposez de nouveau. »
+
+### Les refus (chacun nomme le cas et la sortie, CLAUDE.md:319-321)
+
+| Refus                                                                                                                   | La phrase, en substance                                                                                                                                                    |
+| ----------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| origine pas remise (`fulfilled`), sans `handed_over_at` ou sans `received_on`                                           | « La commande n'a pas été remise : enregistrez d'abord son retrait ou constatez son arrêt (Rattrapages). »                                                                 |
+| origine à plus d'un envoi (reliquat)                                                                                    | « Aucun geste ne corrige ce cas aujourd'hui : voyez avec la comptabilité. » (la phrase du § 34)                                                                            |
+| origine non soldée                                                                                                      | « Le solde de la commande d'origine n'est pas posé : lancez la réconciliation des bons, puis recommencez. »                                                                |
+| origine engagée                                                                                                         | « Elle est déjà facturée, relevée ou prélevée : un complément partirait seul sur une autre facture, et l'avoir émis par l'équipe n'existe pas encore. Rien n'a été fait. » |
+| régime autre que `account` (en positif, comme le § 34) : carte, caisse de la boutique, offerte, interne, gratuite       | « Hors v1 : seule une commande au compte reçoit un complément. »                                                                                                           |
+| origine rangée dans un devis de période en attente (`QuotedOrdersReader.awaitingQuoteOf`, `quoted-orders.reader.ts:20`) | nomme le devis, et dit de l'accepter ou de le refuser d'abord                                                                                                              |
+| origine elle-même un complément                                                                                         | « Hors v1 : complétez la commande d'origine. »                                                                                                                             |
+| une proposition vit déjà sur l'origine                                                                                  | la `BusinessError` du § 29                                                                                                                                                 |
+| aucune ligne, quantité nulle, article à options                                                                         | refusés par le schéma avant tout calcul (les options : hors v1)                                                                                                            |
+| article inconnu, réservé, hors de la carte du site, hors du tarif convenu, unité ou pas de poids faux                   | les refus de la porte, tels quels (`order-line-pricing.service.ts:112-117`)                                                                                                |
+| clientèle publique à la date de livraison                                                                               | « Le prix de ce client au <jour> ne peut pas être reconstitué : l'historique ne garde que le prix professionnel. Voyez avec la comptabilité. »                             |
+| article sans trace de prix à cette date                                                                                 | « Le tarif de <article> au <jour> est inconnu. Voyez avec la comptabilité. »                                                                                               |
+| société servie terminée                                                                                                 | le refus existant, qui nomme la société                                                                                                                                    |
+| total nul                                                                                                               | « Rien à facturer : ce complément ne coûte rien. »                                                                                                                         |
+| P7b                                                                                                                     | les refus de P6, et ceux du § 7                                                                                                                                            |
+
+**Ce qui n'est PAS opposé**, puisque la marchandise est déjà partie :
+
+- l'heure limite, la dérogation, les limites d'article ;
+- le plan arrêté, « jour même », les opérations datées, les créneaux ;
+- le crédit du compte aujourd'hui (`staff-settlement-refusal.ts`), l'appartenance de l'acheteur aujourd'hui.
+
+### Dans la validation à deux
+
+- **Deux gestes**, `supplement` et `substitution` :
+  - CHECK `accounting_adjustment_proposal_gesture_known` et `accounting_adjustment_gesture_known`, élargis par une migration neuve ;
+  - `ADJUSTMENT_PROPOSAL_GESTURES` (`packages/contracts/src/accounting-adjustment-proposal.ts:42-43`) et `AdjustmentGesture` (`accounting-adjustment.ts:9-15`).
+- **Deux exécuteurs** dans le registre (`adjustment-gesture-executors.ts:31-54`), sur la forme de `ObservedCancellationExecutor` (`observed-cancellation.executor.ts:41-103`) :
+  - `payloadSchema`, `seenSchema`, `reasonOf` (une liste par geste) ;
+  - `preview` et `execute`, qui enveloppent les deux ports ;
+  - `actViewOf` ;
+  - `interrupts` rend toujours `false` : pas de prestataire. Les erreurs techniques reprennent seules (`execution-failure.ts:39-45`).
+- **La proposition porte l'origine** (`order_id`). La trace aussi, avec `proposal_id`. Le complément n'a pas de trace propre.
+- **Le taux** : le complément sort du dénominateur. `servedIn` (`prisma-flow-rate.reader.ts:60-64`) gagne `supply <> 'after_the_fact'` : c'est l'artefact d'un rattrapage, et l'origine porte déjà la trace.
+- **Les routes**, sous `admin/accounting/adjustments/orders/:orderId/` :
+  - `POST supplement/preview` et `POST substitution/preview` : des lectures, mais avec des lignes dans le corps ;
+  - `POST supplement/proposal` et `POST substitution/proposal`, avec `@IntentKey()`.
+- **L'écran** :
+  - sur un bon du payeur dans sa clôture : « Un article en plus » et « Un article remplacé » ;
+  - l'aperçu dit « au prix du <jour de livraison> », « sans frais de port » et, pour un remplacement, le plafond ;
+  - « À valider » montre les lignes, les deux totaux et le bon d'origine avant et après.
+
+### Tests
+
+- **Domaine** :
+  - `Order.supplement` : refusée sans équipe, sans journée, à total nul, avec un port facturé ; elle porte `after_the_fact`, le port offert et le règlement différé ;
+  - `ensureSupplyFits` et `supplyMarkOf` en `switch` ;
+  - `priceBasket` avec `ceiling` : sans effet sous le plafond, remise égale à l'excès au-dessus, ventilée ;
+  - `supplementOutcomeOf`, `substitutionOutcomeOf` ;
+  - `undeliveredOf` avec `replacedBy`.
+- **Application** :
+  - chaque refus du tableau ;
+  - `seen` différent, hors verrou puis sous verrou ;
+  - la lecture datée appelée avec `handedOverAt` de l'origine ;
+  - ni `commerce.order_placed` ni `order.fulfilled` publiés ;
+  - P7b : un échec de la moitié complément annule la correction (une seule unité) ;
+  - le rejeu scellé rend le même complément.
+- **E2e** :
+  - une origine au compte livrée à la porte, complément proposé puis validé par un autre :
+    - le complément est `fulfilled`, avec `handed_over_at` et `received_on` de l'origine ;
+    - son BL-1 est né `handed_over`, son solde est posé, `settled_on` est celui de l'origine ;
+    - **la facture du mois porte les deux bons, sans frais de port** (on vérifie les LIGNES, comme le § 34) ;
+    - aucun e-mail en file ;
+    - le plan du fournil et le transfert ne le voient pas ;
+    - le taux ne le compte pas ;
+  - le tarif changé après la livraison : le complément est au prix d'avant ;
+  - l'origine engagée, la carte, le devis de période en attente : refus, rien n'est écrit ;
+  - P7b, 5 baguettes dont 2 remplacées par 2 pains plus chers :
+    - le bon d'origine passe en v+1, avec « remplacée par » ;
+    - le complément porte la remise ;
+    - total TTC après ≤ total TTC avant ;
+  - P7b avec un remplaçant moins cher : pas de remise ; avec un autre taux : refus ;
+  - deux validateurs concurrents : un seul complément ;
+  - le réconciliateur, rejoué après : aucun écart ;
+  - « Mes commandes » montre le lien.
+
+### Ce qui n'est pas tranché (à ouvrir au bâti, ou à soumettre à Hugo)
+
+1. **Les paliers et le même article** : le complément d'un article déjà sur l'origine est tarifé sur sa quantité seule, et peut sortir à un palier plus cher que sur le même bon. Autre voie : rejouer le prix figé de l'origine pour ces articles, comme le reliquat (`backorder-replay.ts:30-57`). Mais cela fait deux sources de prix. Non tranché.
+2. **Les remises de panier de l'origine** (un pourcentage permanent du client) : proposé « aucune promotion » sur le complément. Le reliquat, lui, rejoue les pourcentages (`backorder-replay.ts:40-43`). À confirmer par Hugo.
+3. **L'origine déjà facturée** : proposé un refus. Autre voie : laisser le complément partir seul sur la facture suivante, ce que l'émission ferait d'elle-même. Question pour Hugo et le cabinet (art. 289-I-3).
+4. **La remise de plafond dans `order_discounts`, avec `promotion_id` NULL** : la colonne dit aujourd'hui « remise reprise d'avant L9 » (`order-discounts.prisma:26`). Les lecteurs de ce NULL, les colonnes de termes figés et le déclencheur `order_discounts_match_order` sont à relire. Une colonne `kind` serait plus franche.
+5. **Le mandat effectif** du complément (`effectiveMandateOf`) : identique à celui de l'origine pour une même société ? Pas ouvert.
+6. **La clientèle et le statut de la société au présent** (`billingViewer`), alors que le prix est daté : écart possible si le statut a changé. Pas vérifié.
+7. **Le dossier de facturation** : l'endroit où il lit les faits de retrait, pour donner au complément la frise de son origine plutôt que « jamais remis ». Pas ouvert.
+8. **Le contrat et le mapper de « Mes commandes »** côté client (`list-company-orders.handler.ts` et la fiche client) : pas ouverts.
+9. **Les abonnés de `order.fulfilled` et de `OrderPlacedEvent`** : trouvés par recherche de noms, leurs corps pas ouverts. Le « ne pas publier » repose sur leurs noms et sur `send-order-placed-mail.handler.ts:63` et `attach-on-order-placed.handler.ts:14-28`, que j'ai ouverts. Les points de fidélité d'un complément restent ouverts, comme au § 34.
+10. **Les lecteurs de `delivery_offered`**, qui le lisent aujourd'hui comme « issu d'un reliquat » : pas relus.
+11. **Les arrondis du plafond** entre HT et TTC à taux égal (un centime) : à éprouver en e2e.
+12. **L'écriture des parts de remise** (`delivery_note_discounts`) sur le chemin de création du BL par l'aligneur, et pas seulement par la remise ordinaire : pas vérifié.
+13. **L'impression d'une mention par bon sur la facture** (« Complément de… », « En remplacement de… ») : pas ouvert.
+14. **L'acceptation par `lint:import-cycles` et par la matrice des frontières** d'un port des commandes injecté dans `delivery-notes/` pour P7b : direction plausible (`order-billing-closer.ts:7-12`), mais la règle n'a pas été lue.
+15. **P7b ne se bâtit qu'après P6**, qui n'existe pas encore dans le code.
