@@ -1652,3 +1652,501 @@ une semaine suffit.
   l'émission, dans le même bloc `lafoliecoffee/accounting`. La lecture passe
   par un port que `adjustments` publie (`PointageReader`), selon la règle du
   propriétaire.
+
+## 29. P5 et la validation à deux, précisés (2026-11-29, à contredire)
+
+Ce paragraphe précise le § 13.5 (R5), corrigé par le § 18, et les §§ 25 et 26.
+Là où il en diffère, il l'emporte sur eux. Fichiers ouverts le 2026-11-29 :
+
+- `orders/cancellation/application/services/order-cancellation.service.ts` ;
+- `order-workshop-withdrawal.ts` ;
+- `domain/services/order-cancellation.ts` ;
+- `cancellation-allowance.ts` ;
+- `production-order-withdrawal.desk.ts` ;
+- `packing-sheet-withdrawal.desk.ts` ;
+- `bin-desk.ts` ;
+- `send-order-cancelled-mail.handler.ts` ;
+- `ring-customer-cancellation.handler.ts`.
+
+### En simple
+
+L'annulation constatée, c'est **l'annulation du staff qui va plus loin** : elle
+passe là où celle-ci s'arrête (commande inscrite, prête, colisée). Elle ne
+prévient pas le client, sauf si l'équipe le demande. Elle passe toujours par
+une proposition, qu'une autre personne valide.
+
+```mermaid
+flowchart LR
+  P["Proposer<br/>cause, motif, aperçu"] --> W["En attente<br/>la facture du client est retenue"]
+  W -->|"un autre valide"| X["En cours<br/>le commerce annule"]
+  X -->|"annulée"| A["Validée<br/>trace écrite"]
+  X -->|"le commerce refuse"| F["Échouée"]
+  X -->|"panne"| W
+  W -->|"un autre refuse"| R["Refusée"]
+  W -->|"l'auteur retire"| D["Retirée"]
+```
+
+### Deux lots, l'un après l'autre
+
+- **V1 — le geste du commerce** : l'annulation constatée, appelable
+  directement par un port. Elle a son aperçu et son contrôle de `seen`, et
+  ses e2e passent par ce port.
+- **V2 — la surcouche de validation** : la proposition et ses transitions,
+  le droit, la trace, le bloqueur, l'écart de pointage et le taux. P5 y
+  entre comme premier geste.
+
+L'écran vient ensuite.
+
+### V1 — l'annulation constatée, chez le commerce
+
+**Une troisième autorisation**, `observed`, à côté de `before_inscription` et
+de `before_packing` (`CancellationAllowance`). Elle n'est jamais calculée par
+`CancellationAllowanceGate` : seul le geste constaté la pose. Ce qu'elle
+change dans la règle pure `cancellationOf` :
+
+- `statusBlock` laisse passer `ready`. `fulfilled`, `partially_handed_over`,
+  `no_show`, `cancelled` et `draft` restent refusés, avec leurs phrases.
+- `inscribedBlockUnder` ne refuse rien, pas même une livraison. Ce sont les
+  guichets, sous leurs verrous, qui disent si les ateliers lâchent la
+  commande.
+- Tous les autres refus restent : le remboursement en vol, l'engagement
+  comptable (`invoiced`, `collecting`… : la sortie est l'avoir, P8), et le
+  bon dont le reste a servi ailleurs.
+
+**Les ateliers** (`OrderWorkshopWithdrawal`) :
+
+- **Le fournil** est appelé avec `before_packing`, livraison comprise. Une
+  journée arrêtée, ou passée, garde son plan versionné et publie
+  `production.order_withdrawn_after_close` : c'est le chemin existant.
+- **Le colisage** est appelé par une méthode neuve,
+  `PackingWithdrawalDesk.closeUndelivered(serviceDay, orderId, by)`, dans la
+  même unité de travail. Elle a trois issues :
+  - `withdrawn` : la feuille est retirée, même fermée, et ses contenants
+    vivants sont annulés **sans rendre leurs lignes à la réserve**. La
+    marchandise d'une commande qui ne partira jamais est perdue ou donnée ;
+    la rendre gonflerait un stock qui n'existe plus. Le fait
+    `packing.sheet_withdrawn` part avec une liste rendue vide et une marque
+    `undelivered: true`. À ouvrir au bâti : comment `PackingContainerVoiding`
+    annule sans rendre (un paramètre, ou une méthode sœur).
+  - `delivery_bin_loaded` : un bac de livraison vivant est **chargé**, ou sa
+    tournée est partie. Rien n'est écrit, et le refus donne la sortie :
+    « Déchargez le bac au dépôt, puis recommencez », ou, pour une tournée
+    partie, « Constatez d'abord l'arrêt (Rapportée) dans les Arrêts
+    ouverts ».
+  - Un bac **non chargé** est annulé par `BinDesk.voidBin` (que la livraison
+    implémente dans l'unité de l'appelant), puis la feuille sort comme
+    ci-dessus.
+- **Un arrêt vivant sur une tournée non partie** : refus en v1, avec la
+  sortie « Retirez-la de la tournée du …, puis recommencez ». À ouvrir au
+  bâti : la lecture qui le dit, dans `delivery/channels/commerce/`, et la
+  manière dont l'annulation ordinaire traite aujourd'hui une commande posée
+  sur une tournée prévue.
+
+**La cause** : `not_delivered_by_us`, `customer_absent` ou `duplicate`, comme
+au § 13.5. Une migration additive sur `orders` ajoute :
+
+- `cancellation_observed_cause`, nullable, avec un CHECK sur les trois
+  valeurs ;
+- `cancellation_kept_order_id`, nullable.
+
+Un CHECK lie les deux : la commande gardée est présente si et seulement si la
+cause est `duplicate`. Le doublon est refusé quand :
+
+- la commande gardée est la commande elle-même, est inconnue ou est annulée ;
+- elle n'a pas le même payeur facturé ;
+- ou elle est elle-même marquée doublon de celle-ci.
+
+Ces conditions sont relues sous le verrou de la ligne `orders` de la commande
+annulée. La commande gardée n'est pas verrouillée : elle n'est que lue.
+
+**Le client n'est pas prévenu par défaut** (Q6). Le fait `order.cancelled`
+gagne deux champs, avec des défauts qui laissent les faits passés intacts :
+
+- `observedCause` (`null` par défaut) ;
+- `notifyCustomer` (`true` par défaut).
+
+Le geste écrit `notifyCustomer` selon la case « Prévenir le client par
+e-mail » (décochée par défaut). Ce qui change :
+
+- `SendOrderCancelledMail` ne part pas quand `notifyCustomer` est faux, sur
+  le modèle de `isCustomerNotified` ;
+- l'abonné qui prévient le compte principal (`sub-accounts`) fait de même ;
+- `RingCustomerCancellation` ne sonne déjà pas pour une annulation du staff.
+
+**L'argent, sans nouveau chemin** :
+
+- `account` : la ligne d'encaissement est fermée (`closeForCancellation`) ;
+- `paid` : la demande de remboursement est persistée dans la transaction,
+  puis exécutée après validation (C4) ;
+- `due` : l'intention Stripe est fermée **hors transaction**, avant
+  l'unité (C3.4 bis) ;
+- `free` : rien.
+
+C'est l'ordre du noyau `OrderCancellation`, que le geste constaté **réutilise
+tel quel**. Il lui passe son autorisation et sa cause, et le noyau écrit la
+cause avec l'annulation.
+
+**L'aperçu et `seen`, par la même fonction pure** (§ 26) :
+`observedCancellationOutcomeOf(state)` rend `{ regime, totalCents,
+refundCents, closesCollection, voucher }`.
+
+- L'aperçu la calcule sans verrou, avec la règle. Un refus y est dit tout de
+  suite.
+- Le geste la recalcule sous le verrou et la compare à `seen` avant toute
+  écriture, comme `ensureTotalSeen`. Si elle diffère, il lève une
+  `BusinessError` nommée : « La commande a changé depuis la proposition
+  (total, règlement ou remboursement) : rien n'a été annulé. Proposez de
+  nouveau. »
+- La comparaison porte sur `regime`, `totalCents` et `refundCents`, pas sur
+  la date d'échéance d'un bon.
+
+**La clé d'intention** : le geste est scellé (`runSealed`) par la clé que
+l'appelant lui donne. La surcouche lui donne `proposal:<id>`. Un rejeu rend
+donc le résultat scellé sans rien refaire, y compris une fermeture Stripe déjà
+faite.
+
+**Le port publié** : `ObservedOrderClosure`, dans le dossier de l'annulation,
+avec deux méthodes :
+
+- `preview(orderId, cause, keptOrderId)` → l'issue, ou le refus ;
+- `close({ orderId, cause, keptOrderId, reasonText, staffUserId, notifyCustomer, seen, intentKey })`.
+
+La surcouche, dans le même bloc `lafoliecoffee`, l'injecte : jamais le bus
+d'un handler à l'autre.
+
+**L'ordre des verrous**, inchangé : ligne `orders` → journée → feuille → bac
+→ réserve → BL → bon → reliquat → remboursement. Le bac de livraison est pris
+par `voidBin` après la feuille. Il s'écrit dans
+[`verrous-de-l-annulation.md`](../../commandes/annulation/verrous-de-l-annulation.md).
+
+**Tests de V1** :
+
+- **Domaine** : `cancellationOf` sous `observed`, statut par statut ;
+  `observedCancellationOutcomeOf` ; la garde du doublon.
+- **Application** : le port, avec `seen` différent, le doublon refusé et le
+  silence par défaut.
+- **E2e** :
+  - une commande de retrait prête d'un jour passé (cause `customer_absent`) :
+    annulée, aucun e-mail, la feuille sort sans rendre la réserve ;
+  - une commande au compte inscrite : la ligne d'encaissement est fermée ;
+  - une carte payée : la demande de remboursement est écrite ;
+  - un doublon : refus si le payeur diffère ;
+  - une livraison au bac chargé : refus qui dit la sortie ;
+  - une engagée : refus ;
+  - `seen` différent : rien n'est écrit.
+
+### V2 — la surcouche de validation
+
+Elle suit le § 26, qui l'emporte sur le § 25. Ce qui suit le précise.
+
+**Les droits** : deux ressources neuves, dans deux migrations `ADD VALUE`
+comme P3, sans aucun droit accordé :
+
+- `b2b_accounting_adjustments_approval` : `:write` valide et refuse ;
+- `b2b_accounting_adjustments_self_approval` : `:write` permet de valider
+  sa propre proposition.
+
+Proposer demande `b2b_accounting_adjustments:write`. Le droit de valider sa
+propre proposition est **relu par le handler** au moment de valider, par la
+résolution d'accès existante. Il n'est jamais tiré du corps de la requête. À
+ouvrir au bâti : le port de lecture d'un droit depuis l'application.
+
+**La table** `accounting_adjustment_proposal`, au schéma `public`, contexte
+`adjustments`. Ses colonnes :
+
+- `id`, `order_id`, `gesture` (CHECK, aujourd'hui `observed_cancellation`) ;
+- `payload` et `seen` (jsonb, chacun validé par un schéma Zod du geste, à
+  l'écriture comme à la relecture) ;
+- `reason_code`, `reason`, `proposed_by_staff_id`, `proposed_at`,
+  `intent_key` ;
+- `status` (CHECK : `pending`, `executing`, `approved`, `rejected`,
+  `withdrawn`, `failed`) ;
+- `decided_by_staff_id`, `decided_at`, `decision_note`, `failure_message` ;
+- `adjustment_id`, quand la proposition est validée.
+
+Quatre CHECK la tiennent :
+
+- une note est obligatoire pour un refus ;
+- un message est obligatoire pour un échec ;
+- une proposition validée porte `adjustment_id` ;
+- une proposition décidée porte son auteur et son instant.
+
+**Une proposition vivante par commande** : un index unique partiel sur
+`order_id`, où `status IN ('pending', 'executing')`. Sa violation devient la
+`BusinessError` « Une proposition attend déjà sur cette commande ».
+
+**La trace** `accounting_adjustment` gagne, par une migration additive,
+`proposal_id`, `approved_by_staff_id` et `self_approved`. Les trois sont
+nullables et tenus ensemble par un CHECK. `staff_user_id` reste l'auteur.
+
+**L'agrégat** `AdjustmentProposal` a pour méthodes `propose`,
+`startExecution(approver, canSelfApprove)`, `approve(adjustmentId)`,
+`fail(message)`, `backToPending()`, `reject(by, note)` et `withdraw(by)`. Ce
+qu'elles refusent :
+
+- une transition depuis un état clos ;
+- un validateur qui est l'auteur, sans le droit ;
+- un retrait par un autre que l'auteur.
+
+En base, l'écriture est conditionnée sur l'état de départ. Si rien n'est
+écrit, c'est qu'un autre validateur est passé : la `BusinessError` « Cette
+proposition vient d'être décidée par quelqu'un d'autre ».
+
+**Valider**, selon le § 26 :
+
+1. Première unité : `pending → executing`.
+2. Hors unité : `ObservedOrderClosure.close(…)` avec la clé
+   `proposal:<id>`.
+3. Deuxième unité : la trace est écrite, puis `executing → approved`.
+
+En cas d'échec à l'étape 2 :
+
+- une `DomainError` ou une `BusinessError` fait `executing → failed`, avec
+  le message du propriétaire ;
+- une autre erreur fait `executing → pending`, puis est relancée : l'écran
+  dit « réessayez ».
+
+Une proposition restée `executing` après une coupure se reprend par
+« Valider » : l'étape 2 rend le résultat scellé.
+
+**La cloche** :
+
+- une proposition neuve sonne pour `b2b_accounting_adjustments_approval:write`,
+  après validation (AfterCommit) : « Une annulation constatée attend votre
+  validation — CMD-… » ;
+- une proposition validée sonne comme un rattrapage, pour
+  `b2b_accounting_adjustments:read` ;
+- l'auteur lit le sort de ses propositions dans « Mes propositions » (§ 26).
+
+**Les routes**, toutes sous `admin/accounting/adjustments/` et toutes avec
+`@IntentKey()` pour celles qui écrivent :
+
+| Route                                                 | Ce qu'elle fait                       | Droit            |
+| ----------------------------------------------------- | ------------------------------------- | ---------------- |
+| `GET orders/:orderId/observed-cancellation/preview`   | l'aperçu (`cause`, `keptOrderId`)     | `:read`          |
+| `POST orders/:orderId/observed-cancellation/proposal` | propose, avec `seen` tiré de l'aperçu | `:write`         |
+| `GET proposals?status=&mine=`                         | la liste, paginée                     | `:read`          |
+| `POST proposals/:id/approval`                         | valide                                | `approval:write` |
+| `POST proposals/:id/rejection`                        | refuse, avec une note                 | `approval:write` |
+| `POST proposals/:id/withdrawal`                       | retire (l'auteur seul)                | `:write`         |
+
+Proposer refait l'aperçu côté serveur et refuse si le `seen` envoyé en
+diffère : l'auteur valide ce qu'il a vu.
+
+**Ce que la proposition retient ailleurs** :
+
+- **L'émission** : un bloqueur `adjustment_pending` par groupe, qui nomme
+  les bons concernés et la date de la proposition. Il est lu sans verrou
+  (§ 26), et pas pour la facture carte.
+- **Le pointage** : un écart `proposal_pending`, dans la vue par clôture et
+  dans le refus de `PointOrdersCommand`.
+- **Le taux** : une commande avec une proposition vivante compte « en
+  souffrance », même déjà rattrapée. Une commande close par R5 **reste au
+  dénominateur** : l'`EXISTS` sur la trace la garde. À ouvrir au bâti : le
+  dénominateur actuel de `prisma-flow-rate.reader.ts` exclut-il les
+  commandes annulées ?
+
+**Au journal**, un fait par transition :
+`accounting_adjustment_proposal.proposed`, `.approved`, `.rejected`,
+`.withdrawn` et `.failed`. Le retour à l'attente après une panne n'en a pas :
+rien n'a changé.
+
+**Tests de V2** :
+
+- **Domaine** : chaque transition et chaque refus.
+- **Application** : la validation qui échoue chez le propriétaire, la panne
+  qui rend l'attente, et le rejeu d'une proposition restée `executing`.
+- **E2e** :
+  - proposer, puis valider par un autre : la commande est annulée, la trace
+    porte `proposal_id`, la facture n'est plus retenue ;
+  - l'auteur qui valide sans le droit : 403 ou refus nommé ;
+  - avec le droit : `self_approved` est vrai ;
+  - deux validateurs concurrents : un seul passe ;
+  - une proposition en attente retient l'émission (`adjustment_pending`) ;
+  - refuser sans note est refusé.
+
+### L'écran, après V2
+
+Il ajoute :
+
+- dans Rattrapages, un onglet **« À valider »** : l'avant et l'après de
+  `seen`, la cause, le motif et l'auteur, avec « Valider » et « Refuser » ;
+- dans le même onglet, « Mes propositions » et leur sort ;
+- sur le payeur dans sa clôture (P1), pour un bon qui ne partira jamais,
+  « Constater l'annulation ». Son dialogue porte la cause, la commande
+  gardée d'un doublon, le motif, la case « Prévenir le client par e-mail »
+  (décochée) et l'aperçu ;
+- avant de proposer, la phrase « Une annulation ne se défait pas. »
+
+## 30. Contredit (`vitruve`, 2026-11-29) — l'emporte sur le § 29
+
+Vérifié à la main le 2026-11-29 :
+
+- le registre des intentions est unique par `(acteur, clé)`, et
+  `GestureInFlightError` et `IntentKeyReusedError` sont des `BusinessError`
+  (`platform/intent/intent-errors.ts`) ;
+- l'adaptateur de l'annulation n'écrit que `placed`, ou `placed` et
+  `confirmed` sous `before_packing`, « jamais `ready` »
+  (`prisma-order-cancellation.repository.ts`, `cancellableStatusesUnder`) ;
+- le taux écarte les commandes annulées de son dénominateur
+  (`prisma-flow-rate.reader.ts`, `servedIn`) ;
+- la feuille fermée refuse d'annuler un contenant (`PackedOrderSealedError`,
+  `packing-sheet.ts`).
+
+### B1 — la reprise ne perd jamais la trace
+
+- **L'acteur de l'intention interne est la proposition**
+  (`actorId = proposal:<id>`, `key = proposal:<id>`), jamais le validateur.
+  Quel que soit celui qui reprend, le geste scellé rend son résultat sans
+  rien refaire.
+- **Une erreur d'intention ne fait aucune transition.** C'est le cas de
+  `GestureInFlightError` (un autre validateur est en cours) et de
+  `IntentKeyReusedError`, qui est journalisée comme une anomalie. La
+  proposition reste `executing`, et l'écran dit « Une validation est en
+  cours : rechargez dans un instant ».
+- **`reject` et `withdraw` ne partent que de `pending`.**
+- **Une proposition déjà `approved`** rend « déjà validée » sans erreur.
+  La seconde unité est conditionnée sur `executing`, et elle est idempotente.
+- **Le test se réécrit** : deux validateurs concurrents donnent une seule
+  annulation, une seule trace et une proposition `approved`.
+
+### B2 — `seen` est jugé avant Stripe
+
+Le noyau ferme l'intention Stripe hors transaction, avant son unité.
+Le geste constaté compare donc `seen` **deux fois** :
+
+- **dans la pré-vérification hors verrou**, juste après la règle et avant
+  `closeIntent` : une différence refuse, et rien n'est touché ;
+- **puis sous le verrou**, avant toute écriture.
+
+**La course qui reste** est celle de l'annulation ordinaire : un total révisé
+entre les deux contrôles. L'intention est alors fermée et la commande reste
+vivante, sans moyen de paiement. Le refus le dit : « Le paiement par carte de
+cette commande a été clos : envoyez au client un nouveau lien de paiement, ou
+proposez de nouveau. » Elle est assumée.
+
+### S1 — ce qui change dans le noyau
+
+Le noyau n'est pas réutilisé « tel quel ». Voici les points qui changent, et
+chacun reçoit son test :
+
+- **Une entrée neuve**, `OrderCancellation.cancelObserved(orderId, intent,
+observed)` : l'autorisation `observed` est posée sans passer par
+  `CancellationAllowanceGate`.
+- **`CancellationRecord`** gagne `observed?: { cause, keptOrderId }`, que
+  l'adaptateur écrit dans les deux colonnes neuves.
+- **`cancellableStatusesUnder(observed)`** vaut `placed`, `confirmed`,
+  `in_production` et `ready`. Le commentaire se réécrit.
+- **`stageOfAllowance(observed)`** rend `ready`, une valeur existante de
+  `CUSTOMER_CANCELLATION_STAGES`. Aucune valeur neuve n'est écrite dans
+  `order.cancelled` : c'est `observedCause` qui distingue une annulation
+  constatée.
+- **`bakeryAllowanceOf`** : sous `observed`, `before_packing`, livraison
+  comprise.
+- **`withdrawFromPacking`** : sous `observed`, il appelle `closeUndelivered`,
+  pas `withdraw`.
+- **Les ternaires** sur `allowance.allowance` deviennent des `switch`
+  exhaustifs, sans `default`. Une valeur neuve ne doit plus compiler en
+  silence.
+
+### S2 — le colisage : une méthode d'agrégat
+
+- **`PackingSheet.closeUndelivered(at, by)`**, une méthode neuve de
+  l'agrégat. Elle admet une feuille fermée : c'est la seule sortie d'un bac
+  fermé, et seul le geste constaté l'appelle. Elle annule les contenants
+  vivants et marque la feuille retirée.
+- **Une feuille comptée par l'ancien poste** (`ContainersCountedError`) est
+  refusée en v1, avec la phrase « Cette commande a été colisée par l'ancien
+  poste : constatez-la à la main avec la Supervision ».
+- **Les pièces au bac** passent de `packed` à `missing`, sous le verrou de la
+  réserve. `missing` désigne les pièces mises de côté, qui ne vont plus
+  nulle part ; c'est ce qu'est la marchandise d'une commande qui ne partira
+  jamais. Rien ne revient à `received` disponible.
+- **Le fait `packing.sheet_withdrawn`** porte `undelivered: true`. Le bâti
+  vérifie que son contrat de journal admet la clé.
+
+### S3 — le doublon croisé
+
+Le geste verrouille les **deux** lignes `orders`, l'annulée et la gardée,
+**par ordre d'identifiant**, avant le reste de l'ordre des verrous. La
+garde du doublon est relue sous ces deux verrous. Cela s'écrit dans
+`verrous-de-l-annulation.md`.
+
+### S4 — le dénominateur du taux
+
+**Une commande touchée par un rattrapage compte toujours.** Le dénominateur
+devient `status NOT IN ('draft', 'cancelled') OR EXISTS (trace)`, pour
+`servedIn` comme pour `gesturesBetween`. Cela fait aussi entrer les
+commandes annulées dont l'arrêt a été constaté par R2
+(`stop_order_cancelled`). C'est voulu : un geste manuel a été nécessaire.
+
+### S5 — une liste fermée des erreurs qui laissent en attente
+
+| Erreur à l'étape 2                                                                                                                                  | Transition            |
+| --------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| `GestureInFlightError`, `IntentKeyReusedError`                                                                                                      | aucune (B1)           |
+| `OrderCancellationProviderUnavailableError`, `OrderCancellationPaymentInProgressError`, `OrderCancellationNotRecordedError`, toute `TechnicalError` | `executing → pending` |
+| toute autre `DomainError` ou `BusinessError`                                                                                                        | `executing → failed`  |
+
+Le retour à l'attente ne dit pas « rien n'a changé » : l'intention Stripe a
+pu être fermée. L'écran dit : « La validation n'a pas abouti : validez de
+nouveau pour l'achever. »
+
+### S6 — la proposition en cours
+
+- **`executing`** porte `executing_by_staff_id` et `executing_since`. Un
+  CHECK les veut présents en `executing` seulement.
+- **Une reprise** par un autre validateur, qui a le droit et n'est pas
+  l'auteur (sauf avec son droit propre), réécrit `executing_by_staff_id`.
+- **`approved_by_staff_id` de la trace** est celui qui achève la seconde
+  unité.
+- **`backToPending`** efface `executing_*`, et rien d'autre.
+- **`cancelled_by` dans `orders` et dans le fait** est l'**auteur** de la
+  proposition, celui qui a constaté. La trace nomme le validateur.
+
+### Mineurs repris
+
+- **Les contrôles en base** :
+  - les CHECK `accounting_adjustment_gesture_known` et `_reason_code_known`
+    s'élargissent, par une migration neuve (les migrations commitées ne se
+    touchent pas) ;
+  - le CHECK cause / commande gardée s'écrit
+    `("cancellation_observed_cause" = 'duplicate') IS NOT DISTINCT FROM ("cancellation_kept_order_id" IS NOT NULL)`,
+    avec cause NULL ⇒ kept NULL.
+- **Le registre RGPD** reçoit `proposed_by_staff_id`, `decided_by_staff_id`,
+  `executing_by_staff_id` et `approved_by_staff_id`.
+- **Les effets sur les autres lots** :
+  - la seconde unité fait tomber le pointage (`PointageFall`, comme P3) ;
+  - le bloqueur `adjustment_pending` et l'écart `proposal_pending` lisent
+    `pending` **et** `executing`.
+- **`seen`** = `{ regime, totalCents, capturedCents }`, où `capturedCents` est
+  ce qui a été encaissé par carte, lu à la position du bloc `payment`.
+  - Le montant rendu affiché vient de la même position que
+    `requestRemainder`, et il est informatif : il ne se compare pas, pour
+    éviter deux arithmétiques.
+  - Le bon n'entre pas dans `seen` : sa restitution dépend de l'horloge.
+- **L'aperçu interroge les ateliers sans écrire** : une lecture neuve de
+  `packing/channels/commerce/`, implémentée par le colisage (qui appelle
+  `BinDesk.liveBins` et `assertAtHand`), dit `delivery_bin_loaded` ou
+  `counted_sheet` avant de proposer. L'arrêt vivant est lu de même. Il est lu
+  sans le verrou de la tournée : un arrêt ajouté entre-temps fait refuser
+  « Partir », qui a sa sortie. Le « tournée d'abord » du § 18 est
+  **abandonné**, puisque v1 refuse l'arrêt vivant.
+- **Les cinq abonnés de `order.cancelled`**, tous traités :
+  - l'e-mail : silence si `notifyCustomer` est faux ;
+  - la cloche client : elle ne sonne pas pour l'équipe ;
+  - l'avis au compte principal : silence si `notifyCustomer` est faux ;
+  - le journal de la croissance : il lit `observedCause` et le dit ;
+  - le détachement du transfert, par `commerce.order_cancelled` : inchangé.
+- **Un auteur qui a le droit de valider sa propre proposition, sans
+  `approval:write`**, est refusé par la garde de la route. Une équipe d'une
+  personne a besoin des **deux** droits, et c'est dit au point final.
+
+### À vérifier au bâti
+
+- `versions.save(plan, "order_withdrawn")` sur une journée passée et arrêtée.
+- Une commande de vitrine, ou reçue hors plan, à l'état `ready` : aucune
+  feuille de colisage. Sinon, le geste l'apprend.
+- Aucun arrêt avant l'inscription.
+- Les libellés et les portées des deux `StaffResource` neuves, dans
+  `packages/contracts`.
