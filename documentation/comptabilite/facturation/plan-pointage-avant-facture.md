@@ -2276,3 +2276,150 @@ refus nomme ces gestes tels que l'écran de la livraison les appelle.
   au stock, sans argent encaissé, sans validation) ? Non tranché.
 - **Envoyer les pièces en boutique d'office**, plutôt que de les rendre à la
   réserve et laisser l'équipe le faire. Non tranché.
+
+## 33. P6, le livré corrigé, précisé (2026-11-29, à contredire)
+
+Ce paragraphe précise R3 (§ 13.3) tel que le § 18 B1 l'a révisé : son propre
+agrégat et sa propre table, jamais une décision de départ. Fichiers ouverts le
+2026-11-29 :
+
+- `delivery-notes/domain/services/departing-source.ts` ;
+- `delivery-notes/application/services/order-billing-closer.ts` ;
+- `delivery-notes/domain/entities/delivery-note.ts` ;
+- `orders/domain/ports/shortfall-decision.reader.ts` ;
+- `orders/infrastructure/prisma-order-billing.repository.ts`.
+
+### En simple
+
+Un client a reçu moins que son bon de livraison ne le dit, et personne ne l'a
+saisi au départ. L'équipe dit ce qui est vraiment parti. Le bon remis prend
+une nouvelle version, et la facture suit cette version. Comme tout geste qui
+change un montant, il passe par une proposition qu'une autre personne valide.
+
+```mermaid
+flowchart LR
+  P["Proposer<br/>les quantités vraiment parties"] --> V["Valider<br/>par un autre"]
+  V --> B["Le bon remis<br/>version + 1"]
+  B --> S["Le solde<br/>suit la somme des bons"]
+  S --> F["La facture<br/>prend le solde corrigé"]
+```
+
+### Ce que le code fait déjà, et où la correction s'insère
+
+- **Le solde suit les bons quand la commande est « partielle »**
+  (`OrderBilling.settlementOf`). Sinon, il recopie les totaux de la commande.
+  `partial` vaut vrai dès qu'une décision de départ existe
+  (`prisma-order-billing.repository.ts`, `shortfallDecisions.take(1)`).
+- **Les trois écrivains du bon** (le suivi, le réconciliateur, la prévision)
+  lisent la décision du rang 1 par `ShortfallDecisionReader.decidedFor` et
+  réécrivent le bon par `departingSourceOf(order, decision)`.
+- **Un bon remis ne change plus.** Seul `completeTermsFrom` remplit un
+  en-tête vide. `OrderBillingCloser` est l'unique écrivain du solde
+  (`closeLocked` à la remise, `repair` pour le réconciliateur), et il ne
+  corrige rien sur une commande engagée.
+
+### Le modèle
+
+- **L'agrégat `DeliveredCorrection`**, dans `lafoliecoffee/orders/`, et sa
+  table `order_delivered_correction`. Ses colonnes :
+  - `order_id`, avec une clé étrangère vers `orders` ;
+  - `departing` (jsonb : `[{ sku, quantity }]`), au format de
+    `DecidedDeparture.departing` ;
+  - `adjustments` (jsonb), figés comme ceux d'une décision ;
+  - `reason_code`, `reason`, `recorded_by_staff_id`, `recorded_at`,
+    `proposal_id` ;
+  - `replaced_at`, `replaced_by_id`.
+    Une seule correction vivante par commande : un index unique partiel où
+    `replaced_at IS NULL`. La refaire écrit une ligne neuve et marque l'ancienne
+    remplacée, et seulement tant que la commande n'est pas engagée.
+- **Elle produit un `DecidedDeparture`**, la même forme qu'une décision.
+  `ShortfallDecisionReader.decidedFor` rend **la décision ou la correction**
+  du rang 1 : les trois écrivains et le contrôle du réconciliateur
+  l'appliquent sans le savoir. Une commande ne porte jamais les deux : le
+  geste refuse une commande qui a une décision de départ, et une décision de
+  départ ne peut plus naître après la remise.
+- **`partial` compte la correction** : le dépôt du solde lit
+  `shortfallDecisions` **ou** une correction vivante. C'est le seul endroit
+  où le solde apprend qu'elle existe.
+- **Le bon remis gagne une transition** : `DeliveryNote.correctAfterHandover(source)`.
+  Elle ne vaut que sur `handed_over`, garde `handedOverAt` et `receivedOn`,
+  réécrit lignes et en-tête, et fait monter la version du contenu. La cause
+  `corrected_after_handover` s'ajoute au CHECK
+  `delivery_note_version_cause_known`, par une migration neuve, et à
+  `DELIVERY_NOTE_VERSION_CAUSES` dans `packages/contracts`. Un papier déjà
+  imprimé est marqué à réimprimer, par la règle existante.
+- **Le solde se corrige par une porte publique** d'`OrderBillingCloser`,
+  `correctLocked(orderId)`. Elle tourne dans l'unité de l'appelant, sous le
+  verrou de la commande, et passe par `correctBilling`. Elle **lève** si
+  l'écriture n'a pas lieu sur une commande engagée, pour que le bon ne monte
+  jamais de version sous un solde resté faux. Le JSDoc « les deux seuls
+  écrivains » se réécrit : ils sont trois.
+
+### Le geste
+
+Le port `DeliveredCorrectionDesk` est publié par les commandes, comme
+`ObservedOrderClosure`, et a deux méthodes : `preview(orderId, departing)` et
+`close({ orderId, departing, reasonCode, reasonText, staffUserId, intent, seen })`,
+scellé par `runSealed`.
+
+**L'ordre, dans une seule unité de travail** :
+
+1. Verrouiller la ligne `orders`.
+2. Relire la commande, son bon vivant de rang 1 et son engagement.
+3. Juger `seen`.
+4. Écrire la correction.
+5. Appeler `correctAfterHandover` sur le bon.
+6. Corriger le solde par `correctLocked`.
+7. Publier `order.delivered_corrected`, un fait neuf avec son contrat, qui ne
+   se présente jamais comme un départ incomplet.
+
+Aucun appel réseau, aucun Stripe : la v1 est au compte seulement.
+
+**`seen` et l'aperçu** passent par une seule fonction pure,
+`deliveredCorrectionOutcomeOf(source, currentNote, departing)`, qui rend
+`{ billableBeforeCents, billableAfterCents, lines }` à partir de
+`departingSourceOf` et de `DeliveryNoteTerms`, les arrondis mêmes du bon. La
+comparaison porte sur les deux totaux.
+
+**Les refus** :
+
+- la commande n'est pas remise (`fulfilled`), ou elle n'a pas de bon remis de
+  rang 1 ;
+- elle a un envoi de rang supérieur à 1 (un reliquat) : hors v1 ;
+- elle est engagée : « Déjà facturée : émettre un avoir » (P8) ;
+- elle est payée par carte, ou porte un bon de fidélité : hors v1 (Q8) ;
+- elle porte une décision de départ ;
+- une quantité dépasse la commande (`DecisionOutsideOrderError`) ;
+- rien ne change par rapport au bon remis ;
+- tout est à zéro : c'est R5, l'annulation constatée, qui refuse elle-même
+  une commande remise. La phrase le dit : « Rien n'est parti ? La commande a
+  pourtant été remise : voyez avec la Supervision » ;
+- les termes sont trop anciens pour être recomposés (`decidabilityRefusalOf`).
+
+**Le client n'est pas prévenu par défaut** (Q6). Le bon v+1 se lit dans « Mes
+commandes », et la facture le dira.
+
+### Dans la validation à deux
+
+Le geste `delivered_correction` entre dans `accounting_adjustment_proposal`
+(CHECK du geste élargi, schéma Zod de `payload` et de `seen`). L'écran montre
+le bon remis et le bon corrigé ligne à ligne, avec les deux totaux.
+L'écart `packed_differs_from_note` du pointage, quand il existera, est
+**expliqué** par une correction.
+
+### Tests
+
+- **Domaine** :
+  - `correctAfterHandover`, qui refuse tout autre état que remis ;
+  - `deliveredCorrectionOutcomeOf`, sur une commande TTC exacte et une
+    commande HT ;
+  - le remplacement d'une correction.
+- **Application** : chaque refus, et `seen` différent.
+- **E2e** :
+  - une commande au compte remise, corrigée de 2 sur 5 : la version du bon
+    passe à + 1, le solde descend, la ligne d'encaissement suit, et la
+    facture du mois porte le montant corrigé ;
+  - la refaire avant la facture : le solde suit la seconde ;
+  - une commande engagée : refus, et rien n'a bougé ;
+  - le réconciliateur, rejoué après : il ne trouve aucun écart et ne
+    réécrit rien.
