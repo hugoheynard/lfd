@@ -40,14 +40,14 @@ flowchart LR
 
 Les gestes possibles depuis une ligne :
 
-| Ce qu'on dit                                             | Ce qui se passe                                                                                                                     |
-| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| **« Elle a été livrée / retirée »**, heure facultative   | un vrai retrait est enregistré, marqué « déclaré à la main », avec son motif                                                        |
-| **« Elle n'a pas été honorée »**                         | la commande sort de la facture, avec sa cause (client absent, pas livrée par nous)                                                  |
-| **« C'est un doublon de… »**                             | la commande est annulée en nommant sa jumelle, même si elle était déjà prête                                                        |
-| **« En vrai, on a livré… »** (quantité, article en plus) | un BL rectifié, et le montant à facturer suit, tant que rien n'est facturé ; la commande, elle, ne bouge plus après l'arrêt du plan |
-| **« Déjà facturée, il faut corriger »**                  | un avoir, le geste qui existe déjà                                                                                                  |
-| **« Vu, c'est bon »**                                    | la commande est pointée                                                                                                             |
+| Ce qu'on dit                                             | Ce qui se passe                                                                                                                     | Où en est-on (2026-11-29)                                                                       |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| **« Elle a été livrée / retirée »**, heure facultative   | un vrai retrait est enregistré, marqué « déclaré à la main », avec son motif                                                        | ✅ faisable : onglets « À constater » (comptoir) et « Arrêts ouverts » (tournée)                |
+| **« Elle n'a pas été honorée »**                         | la commande sort de la facture, avec sa cause (client absent, pas livrée par nous)                                                  | 🟦 bâtie côté serveur ; à l'écran avec la validation à deux                                     |
+| **« C'est un doublon de… »**                             | la commande est annulée en nommant sa jumelle, même si elle était déjà prête                                                        | 🟦 bâtie côté serveur ; à l'écran avec la validation à deux                                     |
+| **« En vrai, on a livré… »** (quantité, article en plus) | un BL rectifié, et le montant à facturer suit, tant que rien n'est facturé ; la commande, elle, ne bouge plus après l'arrêt du plan | ⬜ quantité moindre : conçue et contredite (§ 34) ; article en plus ou remplacé : en conception |
+| **« Déjà facturée, il faut corriger »**                  | un avoir émis par l'équipe (il n'existe pas : seul l'avoir d'un remboursement carte existe)                                         | ⬜ à venir, avec son propre plan (P8)                                                           |
+| **« Vu, c'est bon »**                                    | la commande est pointée                                                                                                             | ✅ faisable : onglet « Clôtures », et la facture attend le pointage                             |
 
 **Une règle tient tout le reste : la page ne possède presque rien.** Dire
 « livrée », c'est demander au **retrait** d'enregistrer un retrait. Dire
@@ -56,6 +56,54 @@ pas une case à elle, sinon on aurait deux vérités : la livraison dirait « pa
 livrée », la page dirait « livrée », et la prochaine personne ne saurait pas
 laquelle croire. La seule chose que la page possède, c'est **le pointage**, la
 marque « vu par untel, tel jour, avec cette note ».
+
+### Où en est le chantier (2026-11-29)
+
+Ce qui se répare **déjà**, à l'écran, dans Comptabilité › Rattrapages, et ce
+qui vient. Le détail des lots est au § 22, et ce qui attend Hugo au § 31.
+
+```mermaid
+flowchart TD
+  P["Commande passée"] --> A["Arrêt du plan"]
+  A --> M{"Comment part-elle ?"}
+  M -->|retrait| CPT["Comptoir"]
+  M -->|livraison| TOU["Tournée"]
+  CPT --> REM["Remise"]
+  TOU --> REM
+  REM --> SOL["Solde"]
+  SOL --> PT["Pointage<br/>la facture attend"]
+  PT --> FM["Facture"]
+
+  CPT -.-> T2["T2 retrait jamais saisi<br/>« À constater »"]:::fait
+  TOU -.-> T4["T4 arrêt resté ouvert<br/>« Arrêts ouverts »"]:::fait
+  TOU -.-> T5["T5 remise au comptoir<br/>mais dans le van<br/>« Arrêts ouverts »"]:::fait
+  PT -.-> PTG["Pointer, voir les clôtures<br/>« Clôtures »"]:::fait
+  A -.-> T8["T8 ne partira jamais<br/>doublon, non honorée<br/>serveur bâti, écran à venir"]:::encours
+  SOL -.-> T6["T6 livré moins<br/>conçu et contredit"]:::avenir
+  SOL -.-> T7["T7 article en plus<br/>T13 article remplacé<br/>en conception"]:::avenir
+  FM -.-> T9["T9 erreur après la facture<br/>avoir de l'équipe, à venir"]:::avenir
+  REM -.-> T10["T10 mauvaise heure<br/>fermé, par décision"]:::ferme
+
+  classDef fait fill:#e8f5e9,stroke:#2e7d32
+  classDef encours fill:#e3f2fd,stroke:#1565c0
+  classDef avenir fill:#fff8e1,stroke:#f9a825
+  classDef ferme fill:#eceff1,stroke:#546e7a
+```
+
+Vert : faisable aujourd'hui. Bleu : bâti côté serveur, pas encore à l'écran.
+Jaune : à venir. Gris : fermé par décision.
+
+| Le cas                                                                                                                 | Le geste                                                                                       | Où, à l'écran                               | État                                                             |
+| ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------- | ---------------------------------------------------------------- |
+| Un retrait au comptoir jamais saisi (T2)                                                                               | « Enregistrer le retrait », heure facultative, motif                                           | Rattrapages › À constater                   | ✅ faisable                                                      |
+| Un arrêt resté ouvert après la tournée (T4), une remise faite au comptoir alors que la commande était dans le van (T5) | « Constater l'arrêt » : remise, déjà retirée, rapportée, ou commande annulée                   | Rattrapages › Arrêts ouverts                | ✅ faisable                                                      |
+| Voir ce qui part ensemble, pointer, retenir la facture                                                                 | « Pointer », « Dépointer », « Émettre la facture de cette clôture », l'interrupteur du réglage | Rattrapages › Clôtures                      | ✅ faisable                                                      |
+| Suivre la part des commandes passées par le flux                                                                       | le taux, sa courbe, son détail par motif                                                       | Rattrapages, et la tuile du tableau de bord | ✅ faisable                                                      |
+| Une commande qui ne partira jamais : doublon, non livrée par nous, client absent (T8)                                  | « Constater l'annulation », puis validée par une autre personne                                | à venir : Clôtures, puis « À valider »      | 🟦 bâtie côté serveur, validation à deux en cours, écran ensuite |
+| Livré moins que commandé (T6)                                                                                          | « Corriger le livré » : le bon remis prend une nouvelle version, la facture suit               | à venir                                     | ⬜ conçu et contredit (§§ 33 et 34), à bâtir                     |
+| Un article en plus (T7), un article remplacé (T13)                                                                     | une commande de complément sur la même facture ; le remplacement en un seul geste              | à venir                                     | ⬜ en conception                                                 |
+| Une erreur trouvée après la facture (T9)                                                                               | l'avoir émis par l'équipe                                                                      | à venir                                     | ⬜ son propre plan (P8)                                          |
+| Une mauvaise heure sur un retrait déjà saisi (T10)                                                                     | —                                                                                              | —                                           | fermé, par décision (`date-de-reception.md`)                     |
 
 ## Partie 2 — la technique
 
@@ -414,18 +462,23 @@ flowchart TD
 Rouge : aucune sortie aujourd'hui. Jaune : une sortie partielle. Gris :
 fermé par décision.
 
-| Trou                               | Comptoir · au compte | Comptoir · carte                     | Comptoir · en boutique                                | Tournée · au compte  | Tournée · carte                      | Rattrapage |
-| ---------------------------------- | -------------------- | ------------------------------------ | ----------------------------------------------------- | -------------------- | ------------------------------------ | ---------- |
-| T1 prête jamais déclarée           | sortie existe        | sortie existe                        | sortie existe                                         | sortie existe        | sortie existe                        | —          |
-| T2 retrait jamais enregistré       | 🔴 jamais facturée   | 🔴 facture acquittée jamais émise    | 🟡 « pas venu » existe, mais pas « venu, non scanné » | 🔴 (et T4)           | 🔴 (et T4)                           | R1, R2     |
-| T4 arrêt orphelin                  | —                    | —                                    | —                                                     | 🔴                   | 🔴                                   | R2         |
-| T5 remise au comptoir, dans le van | —                    | —                                    | —                                                     | 🟡 livreur seulement | 🟡 livreur seulement                 | R2         |
-| T6 livré moins                     | 🔴                   | 🔴 (hors v1, Q8)                     | à vérifier : la caisse encaisse ce qui part           | 🔴                   | 🔴 (hors v1, Q8)                     | R3         |
-| T7 article en plus                 | 🔴                   | 🔴 (hors v1, Q8)                     | sans objet : la caisse encaisse                       | 🔴                   | 🔴 (hors v1, Q8)                     | R4         |
-| T13 article remplacé               | 🔴                   | 🔴 (hors v1, Q8)                     | à vérifier : la caisse encaisse                       | 🔴                   | 🔴 (hors v1, Q8)                     | R7         |
-| T8 ne partira jamais               | 🔴                   | 🔴 + remboursement                   | 🟡 « pas venu » existe                                | 🔴                   | 🔴 + remboursement                   | R5         |
-| T9 erreur après la facture         | 🔴 pas d'avoir       | 🟡 avoir sur remboursement seulement | sans objet                                            | 🔴 pas d'avoir       | 🟡 avoir sur remboursement seulement | R6 (P8)    |
-| T10 mauvaise heure                 | fermé                | fermé                                | fermé                                                 | fermé                | fermé                                | —          |
+Ce schéma et ce tableau disent les trous **tels qu'ils étaient** le
+2026-11-29, avant les rattrapages. La dernière colonne dit, depuis, où en est
+le geste qui les répare : ✅ faisable, 🟦 bâti côté serveur, ⬜ à venir. Le
+schéma à jour est en tête, « Où en est le chantier ».
+
+| Trou                               | Comptoir · au compte | Comptoir · carte                     | Comptoir · en boutique                                | Tournée · au compte  | Tournée · carte                      | Rattrapage   |
+| ---------------------------------- | -------------------- | ------------------------------------ | ----------------------------------------------------- | -------------------- | ------------------------------------ | ------------ |
+| T1 prête jamais déclarée           | sortie existe        | sortie existe                        | sortie existe                                         | sortie existe        | sortie existe                        | —            |
+| T2 retrait jamais enregistré       | 🔴 jamais facturée   | 🔴 facture acquittée jamais émise    | 🟡 « pas venu » existe, mais pas « venu, non scanné » | 🔴 (et T4)           | 🔴 (et T4)                           | R1 ✅, R2 ✅ |
+| T4 arrêt orphelin                  | —                    | —                                    | —                                                     | 🔴                   | 🔴                                   | R2 ✅        |
+| T5 remise au comptoir, dans le van | —                    | —                                    | —                                                     | 🟡 livreur seulement | 🟡 livreur seulement                 | R2 ✅        |
+| T6 livré moins                     | 🔴                   | 🔴 (hors v1, Q8)                     | à vérifier : la caisse encaisse ce qui part           | 🔴                   | 🔴 (hors v1, Q8)                     | R3 ⬜        |
+| T7 article en plus                 | 🔴                   | 🔴 (hors v1, Q8)                     | sans objet : la caisse encaisse                       | 🔴                   | 🔴 (hors v1, Q8)                     | R4 ⬜        |
+| T13 article remplacé               | 🔴                   | 🔴 (hors v1, Q8)                     | à vérifier : la caisse encaisse                       | 🔴                   | 🔴 (hors v1, Q8)                     | R7 ⬜        |
+| T8 ne partira jamais               | 🔴                   | 🔴 + remboursement                   | 🟡 « pas venu » existe                                | 🔴                   | 🔴 + remboursement                   | R5 🟦        |
+| T9 erreur après la facture         | 🔴 pas d'avoir       | 🟡 avoir sur remboursement seulement | sans objet                                            | 🔴 pas d'avoir       | 🟡 avoir sur remboursement seulement | R6 ⬜ (P8)   |
+| T10 mauvaise heure                 | fermé                | fermé                                | fermé                                                 | fermé                | fermé                                | —            |
 
 Une commande **en boutique** ne part pas en tournée : la colonne n'existe pas
 (le reliquat d'un particulier se propose au retrait, `reliquat.md` § 6.4).
