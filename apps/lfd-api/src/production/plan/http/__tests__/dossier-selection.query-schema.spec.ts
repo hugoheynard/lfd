@@ -34,4 +34,26 @@ describe("dossierSelectionQuerySchema", () => {
     expect(dossierSelectionQuerySchema.safeParse({ orders: " , " }).success).toBe(false);
     expect(dossierSelectionQuerySchema.safeParse({ groups: "" }).success).toBe(false);
   });
+
+  it("lit les exemplaires par partie, et laisse les autres au défaut", () => {
+    const selection = dossierSelectionOf(
+      dossierSelectionQuerySchema.parse({ copies: "deliveryNotes:3, orders:2" }),
+    );
+    expect(selection.copies).toEqual({ deliveryNotes: 3, orders: 2 });
+    expect(dossierSelectionOf(dossierSelectionQuerySchema.parse({})).copies).toBeUndefined();
+  });
+
+  it("refuse un nombre d'exemplaires hors de 1 à 5, une partie inconnue ou répétée", () => {
+    for (const copies of [
+      "orders:0",
+      "orders:6",
+      "orders:1.5",
+      "menu:2",
+      "orders",
+      "orders:2,orders:3",
+      "",
+    ]) {
+      expect(dossierSelectionQuerySchema.safeParse({ copies }).success).toBe(false);
+    }
+  });
 });

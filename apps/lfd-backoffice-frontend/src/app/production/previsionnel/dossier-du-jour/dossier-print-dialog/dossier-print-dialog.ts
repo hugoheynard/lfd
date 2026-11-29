@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import type {
   PrintOptionRun,
+  ProductionDossierCopies,
   ProductionDossierPart,
   ProductionPrintOptionsView,
   ProvisionalPrintOrders,
@@ -23,6 +24,7 @@ import {
   FoldFieldsetComponent,
   FoldListboxComponent,
   FoldLoadingStateComponent,
+  FoldNumberInputComponent,
   FoldPanelBodyComponent,
   FoldPanelFooterComponent,
   FoldPanelHeaderComponent,
@@ -73,6 +75,24 @@ export const DOSSIER_PART_LABELS: readonly {
 
 const ALL_PARTS: readonly ProductionDossierPart[] = DOSSIER_PART_LABELS.map(({ part }) => part);
 
+/**
+ * Les exemplaires proposés à l'ouverture : un par partie, deux pour le BL. Le
+ * serveur tient les mêmes défauts et décide seul de ce qui est rangé : un
+ * tirage qui s'en écarte est un extrait, jamais le dossier archivé.
+ */
+export const DEFAULT_COPIES: Readonly<Record<ProductionDossierPart, number>> = {
+  cover: 1,
+  recap: 1,
+  calendar: 1,
+  orders: 1,
+  deliveryNotes: 2,
+  resupplies: 1,
+  functionSheets: 1,
+};
+
+/** Le plafond que le serveur admet. */
+export const MAX_COPIES = 5;
+
 /** L'heure d'un tirage, à l'heure de Paris — celle du bandeau imprimé. */
 const PRINT_TIME = new Intl.DateTimeFormat('fr-FR', {
   hour: '2-digit',
@@ -111,6 +131,7 @@ type LoadState = 'loading' | 'ready' | 'error';
     FoldFieldsetComponent,
     FoldListboxComponent,
     FoldLoadingStateComponent,
+    FoldNumberInputComponent,
     FoldPanelBodyComponent,
     FoldPanelFooterComponent,
     FoldPanelHeaderComponent,
@@ -129,12 +150,16 @@ export class DossierPrintDialog implements FoldPanelContent<DossierPrintDialogDa
   private readonly intents = new GestureIntents();
 
   protected readonly partLabels = DOSSIER_PART_LABELS;
+  protected readonly maxCopies = MAX_COPIES;
   protected readonly runLabel = runLabel;
 
   protected readonly state = signal<LoadState>('loading');
   protected readonly options = signal<ProductionPrintOptionsView | null>(null);
 
   protected readonly parts = signal<ReadonlySet<ProductionDossierPart>>(new Set(ALL_PARTS));
+  /** Les exemplaires de chaque partie ; `null` : le champ est vide, le tirage attend. */
+  protected readonly copies =
+    signal<Readonly<Record<ProductionDossierPart, number | null>>>(DEFAULT_COPIES);
   protected readonly allGroups = signal(true);
   protected readonly groups = signal<ReadonlySet<string>>(new Set());
   protected readonly ordersMode = signal<OrdersMode>('list');
@@ -207,6 +232,7 @@ export class DossierPrintDialog implements FoldPanelContent<DossierPrintDialogDa
   /** La sélection est-elle imprimable ? Le serveur refuserait une liste vide. */
   protected readonly ready = computed(() => {
     if (this.parts().size === 0) return false;
+    if (this.chosenCopies() === null) return false;
     if (!this.allGroups() && this.groups().size === 0) return false;
     const mode = this.ordersMode();
     if (mode === 'since') return this.sinceRun() !== null;
@@ -245,6 +271,27 @@ export class DossierPrintDialog implements FoldPanelContent<DossierPrintDialogDa
   protected togglePart(part: ProductionDossierPart, checked: boolean): void {
     this.parts.update((parts) => toggled(parts, part, checked));
   }
+
+  protected setCopies(part: ProductionDossierPart, count: number | null): void {
+    this.copies.update((copies) => ({ ...copies, [part]: count }));
+  }
+
+  /**
+   * Les exemplaires des parties cochées qui s'écartent du défaut ; `null`
+   * quand un champ coché est vide ou hors de 1 à 5 — le serveur le refuserait.
+   */
+  private readonly chosenCopies = computed((): ProductionDossierCopies | null => {
+    const chosen: Partial<Record<ProductionDossierPart, number>> = {};
+    for (const part of this.availableParts()) {
+      if (!this.parts().has(part)) continue;
+      const count = this.copies()[part];
+      if (count === null || !Number.isInteger(count) || count < 1 || count > MAX_COPIES) {
+        return null;
+      }
+      if (count !== DEFAULT_COPIES[part]) chosen[part] = count;
+    }
+    return chosen;
+  });
 
   protected toggleGroup(group: string, checked: boolean): void {
     this.groups.update((groups) => toggled(groups, group, checked));
@@ -326,7 +373,14 @@ export class DossierPrintDialog implements FoldPanelContent<DossierPrintDialogDa
       parts: this.availableParts().filter((part) => this.parts().has(part)),
       groups: this.allGroups() ? 'all' : this.checkedGroups(),
       orders: this.ordersChoice(),
+      ...this.copiesParam(),
     };
+  }
+
+  /** Rien quand tout est au défaut : le corps et l'URL restent ceux d'avant. */
+  private copiesParam(): { readonly copies?: ProductionDossierCopies } {
+    const copies = this.chosenCopies() ?? {};
+    return Object.keys(copies).length > 0 ? { copies } : {};
   }
 
   private ordersChoice(): ProvisionalPrintOrders {
@@ -347,6 +401,7 @@ export class DossierPrintDialog implements FoldPanelContent<DossierPrintDialogDa
       ...(this.ordersMode() === 'list' && !this.allChosen()
         ? { orders: this.checkedOrders() }
         : {}),
+      ...this.copiesParam(),
     };
   }
 

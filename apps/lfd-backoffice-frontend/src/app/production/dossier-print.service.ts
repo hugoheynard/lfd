@@ -4,6 +4,7 @@ import { firstValueFrom } from 'rxjs';
 
 import type {
   CreatedIdResponse,
+  ProductionDossierCopies,
   ProductionDossierPart,
   ProductionPrintOptionsView,
   ProvisionalPrintPayload,
@@ -21,6 +22,8 @@ export interface FrozenDossierSelection {
   /** Libellés de rayons ou de postes : un paramètre RÉPÉTÉ, un libellé peut porter une virgule. */
   readonly groups?: readonly string[];
   readonly orders?: readonly string[];
+  /** Les exemplaires des parties qui s'écartent du défaut ; absent : aucune. */
+  readonly copies?: ProductionDossierCopies;
 }
 
 /**
@@ -91,6 +94,13 @@ export class DossierPrintService {
     }
     if (selection.orders !== undefined) {
       params = params.set('orders', selection.orders.join(','));
+    }
+    const copies = Object.entries(selection.copies ?? {});
+    if (copies.length > 0) {
+      params = params.set(
+        'copies',
+        copies.map(([part, count]) => `${part}:${String(count)}`).join(','),
+      );
     }
     return firstValueFrom(
       this.http.get(`${this.batchUrl(date)}/dossier.pdf`, { params, responseType: 'blob' }),

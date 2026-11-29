@@ -2,8 +2,10 @@ import { z } from "zod";
 
 import {
   DOSSIER_PARTS,
+  type DossierCopies,
   type DossierPart,
   type DossierSelection,
+  MAX_DOSSIER_COPIES,
 } from "../domain/services/day-dossier-selection.js";
 
 /**
@@ -16,6 +18,10 @@ import {
  *   virgule ;
  * - `groups` : le paramètre **répété** seulement, sans découpe : un libellé
  *   de rayon est un nom écrit au référentiel, et peut en porter une.
+ *
+ * - `copies` : `partie:nombre`, séparés par des virgules
+ *   (`?copies=deliveryNotes:3,orders:2`) ; une partie absente garde son
+ *   nombre par défaut.
  *
  * Un paramètre absent vaut « tout » ; présent mais vide, il est refusé — une
  * fenêtre qui n'a rien coché n'a rien à imprimer.
@@ -35,6 +41,36 @@ const commaListed = listed
 
 const partSchema = z.enum(DOSSIER_PARTS);
 
+/** Le nombre d'exemplaires d'une partie : un entier de 1 au plafond. */
+export const dossierCopyCountSchema = z
+  .number()
+  .int("un nombre d'exemplaires est un entier")
+  .min(1, "au moins un exemplaire")
+  .max(MAX_DOSSIER_COPIES, `au plus ${String(MAX_DOSSIER_COPIES)} exemplaires`);
+
+/** Les exemplaires par partie, chaque partie au plus une fois. */
+export const dossierCopiesSchema = z
+  .partialRecord(partSchema, dossierCopyCountSchema)
+  .transform((copies): DossierCopies => copies);
+
+const copyEntrySchema = z
+  .string()
+  .regex(/^[A-Za-z]+:\d+$/u, "une entrée s'écrit partie:nombre")
+  .transform((entry) => {
+    const [part = "", count = ""] = entry.split(":");
+    return [part, Number(count)] as const;
+  })
+  .pipe(z.tuple([partSchema, dossierCopyCountSchema]));
+
+const copiesListed = commaListed
+  .pipe(z.array(copyEntrySchema))
+  .refine(
+    (entries) => new Set(entries.map(([part]) => part)).size === entries.length,
+    "une partie n'a qu'un nombre d'exemplaires",
+  )
+  .transform((entries) => Object.fromEntries(entries))
+  .pipe(dossierCopiesSchema);
+
 export const dossierSelectionQuerySchema = z.object({
   parts: commaListed.pipe(z.array(partSchema)).optional(),
   groups: listed
@@ -42,6 +78,7 @@ export const dossierSelectionQuerySchema = z.object({
     .pipe(z.array(z.string()).min(1, "la liste ne peut pas être vide"))
     .optional(),
   orders: commaListed.optional(),
+  copies: copiesListed.optional(),
 });
 
 export type DossierSelectionQuery = z.infer<typeof dossierSelectionQuerySchema>;
@@ -52,5 +89,6 @@ export function dossierSelectionOf(query: DossierSelectionQuery): DossierSelecti
     parts: new Set<DossierPart>(query.parts ?? DOSSIER_PARTS),
     groups: query.groups === undefined ? "all" : new Set(query.groups),
     orders: query.orders === undefined ? "all" : new Set(query.orders),
+    ...(query.copies === undefined ? {} : { copies: query.copies }),
   };
 }

@@ -20,6 +20,7 @@ import {
   type DossierPart,
   type DossierSelection,
   WHOLE_DOSSIER,
+  copiesOf,
   selectedRecap,
 } from "./day-dossier-selection.js";
 import {
@@ -118,7 +119,10 @@ export async function renderDayDossierPdf(
   calendar: readonly CalendarPage[] = [],
   extract: DossierExtract = WHOLE_EXTRACT,
 ): Promise<Buffer> {
-  const { parts } = extract.selection;
+  const { selection } = extract;
+  const { parts } = selection;
+  /** Les exemplaires d'une partie, 0 quand elle n'est pas cochée. */
+  const copies = (part: DossierPart): number => (parts.has(part) ? copiesOf(selection, part) : 0);
   let overlays: readonly PdfOverlay[] = [];
   const paper = await render(
     stamp.retakenAt ?? stamp.closedAt,
@@ -126,7 +130,7 @@ export async function renderDayDossierPdf(
     (doc) => {
       const pages = new PaperPages(doc);
       const room = (at: number, needed: number): number => pages.room(at, needed);
-      if (parts.has("cover")) {
+      for (let copy = 0; copy < copies("cover"); copy += 1) {
         drawDossierCover(
           doc,
           dossier,
@@ -144,17 +148,22 @@ export async function renderDayDossierPdf(
         pages,
         selectedRecap(dossier.recap, extract.selection),
         calendar,
-        {
-          recap: parts.has("recap"),
-          calendar: parts.has("calendar"),
-        },
+        { recap: copies("recap"), calendar: copies("calendar") },
       );
-      drawOrders(doc, pages, dossier, { stamp, print, parts });
-      if (parts.has("resupplies")) {
-        drawResupplies(doc, pages, dossier, stamp, print);
-      }
+      drawOrders(doc, pages, dossier, {
+        stamp,
+        print,
+        orders: copies("orders"),
+        deliveryNotes: copies("deliveryNotes"),
+      });
+      drawResupplies(doc, pages, dossier, { stamp, print, copies: copies("resupplies") });
       if (parts.has("functionSheets")) {
-        overlays = drawFunctionSheets(doc, pages, print.functionSheets ?? []);
+        overlays = drawFunctionSheets(
+          doc,
+          pages,
+          print.functionSheets ?? [],
+          copies("functionSheets"),
+        );
       }
       // Une impression provisoire n'a pas de bandeau : son tampon le remplace.
       const header = (stamp.provisional ?? null) === null ? dossierHeader(stamp) : null;
@@ -232,62 +241,71 @@ function drawProvisionalStamps(
   doc.fillColor(BLACK).strokeColor(BLACK).opacity(1);
 }
 
-/** Ce que la boucle des bons lit au-delà du dossier. */
+/**
+ * Ce que la boucle des bons lit au-delà du dossier : les exemplaires de la
+ * fiche et du BL, 0 pour une partie non cochée.
+ */
 interface OrdersPass {
   readonly stamp: DossierStamp;
   readonly print: DossierPrint;
-  readonly parts: ReadonlySet<DossierPart>;
+  readonly orders: number;
+  readonly deliveryNotes: number;
 }
-
-/** Le BL s'imprime en deux exemplaires (décidé par Hugo le 2026-11-25). */
-const DELIVERY_NOTE_COPIES = 2;
 
 /** Un bon par commande, chacun suivi de son BL — l'un, l'autre ou les deux. */
 function drawOrders(doc: Doc, pages: PaperPages, dossier: DayDossier, pass: OrdersPass): void {
   const room = (at: number, needed: number): number => pages.room(at, needed);
   dossier.sheets.forEach((order, index) => {
-    if (pass.parts.has("orders")) {
-      const rank = `bon ${String(index + 1)}/${String(dossier.sheets.length)}`;
+    const rank = `bon ${String(index + 1)}/${String(dossier.sheets.length)}`;
+    for (let copy = 0; copy < pass.orders; copy += 1) {
       const top = pages.open(`${order.reference} — Fiche de commande`);
       drawOrder(doc, order, { top, rank, stamp: pass.stamp, room }, pass.print);
     }
     const note = pass.print.deliveryNotes.get(order.orderId);
-    if (pass.parts.has("deliveryNotes") && note !== undefined) {
-      for (let copy = 0; copy < DELIVERY_NOTE_COPIES; copy += 1) {
+    if (note !== undefined) {
+      for (let copy = 0; copy < pass.deliveryNotes; copy += 1) {
         pages.foreign(note);
       }
     }
   });
 }
 
-/** Un bon par réassort, numérotés. */
+/** Ce que la boucle des réassorts lit : les exemplaires, 0 pour une partie non cochée. */
+interface ResuppliesPass {
+  readonly stamp: DossierStamp;
+  readonly print: DossierPrint;
+  readonly copies: number;
+}
+
+/** Un bon par réassort, numérotés, chacun répété d'affilée. */
 function drawResupplies(
   doc: Doc,
   pages: PaperPages,
   dossier: DayDossier,
-  stamp: DossierStamp,
-  print: DossierPrint,
+  pass: ResuppliesPass,
 ): void {
   const room = (at: number, needed: number): number => pages.room(at, needed);
   dossier.resupplySheets.forEach((resupply, index) => {
     const rank = `réassort ${String(index + 1)}/${String(dossier.resupplySheets.length)}`;
-    const top = pages.open("Fiche de réassort");
-    drawResupplySheet(
-      doc,
-      resupply,
-      top,
-      lotBanner(stamp),
-      rank,
-      room,
-      print.resupplyColors.get(resupply.siteId) ?? null,
-    );
+    for (let copy = 0; copy < pass.copies; copy += 1) {
+      const top = pages.open("Fiche de réassort");
+      drawResupplySheet(
+        doc,
+        resupply,
+        top,
+        lotBanner(pass.stamp),
+        rank,
+        room,
+        pass.print.resupplyColors.get(resupply.siteId) ?? null,
+      );
+    }
   });
 }
 
-/** Quelles pages d'un rayon dessiner : son total, son calendrier. */
+/** Combien d'exemplaires de chaque page d'un rayon : son total, son calendrier (0 : aucune). */
 export interface RecapPages {
-  readonly recap: boolean;
-  readonly calendar: boolean;
+  readonly recap: number;
+  readonly calendar: number;
 }
 
 /**
@@ -301,16 +319,19 @@ export function drawRecapWithCalendars(
   pages: PaperPages,
   recap: DayDossier["recap"],
   calendar: readonly CalendarPage[],
-  which: RecapPages = { recap: true, calendar: true },
+  which: RecapPages = { recap: 1, calendar: 1 },
 ): void {
   const room = (at: number, needed: number): number => pages.room(at, needed);
   const calendarOf = new Map(calendar.map((page) => [page.label, page]));
   for (const group of recap) {
-    if (which.recap) {
+    for (let copy = 0; copy < which.recap; copy += 1) {
       drawRecapGroup(doc, group, pages.open(`${group.label} — total à produire`), room);
     }
     const page = calendarOf.get(group.label);
-    if (which.calendar && page !== undefined && page.rows.length > 0) {
+    if (page === undefined || page.rows.length === 0) {
+      continue;
+    }
+    for (let copy = 0; copy < which.calendar; copy += 1) {
       const top = pages.openLandscape(`${page.label} — par tranche horaire`);
       drawCalendarPage(doc, page, top, room, contentRightOf("landscape"));
     }

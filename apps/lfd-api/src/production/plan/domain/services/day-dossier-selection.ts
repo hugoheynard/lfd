@@ -29,6 +29,28 @@ export const DOSSIER_PARTS = [
 ] as const;
 
 /**
+ * **Le nombre d'exemplaires d'une partie** : chaque document de la partie
+ * (une fiche, un BL, une page de total) se répète d'affilée, si bien qu'un
+ * bon et ses copies restent ensemble au paquet. Une partie absente garde son
+ * nombre par défaut.
+ */
+export type DossierCopies = Readonly<Partial<Record<DossierPart, number>>>;
+
+/** Le BL s'imprime en deux exemplaires (décidé par Hugo le 2026-11-25), le reste en un. */
+export const DEFAULT_DOSSIER_COPIES: Readonly<Record<DossierPart, number>> = {
+  cover: 1,
+  recap: 1,
+  calendar: 1,
+  orders: 1,
+  deliveryNotes: 2,
+  resupplies: 1,
+  functionSheets: 1,
+};
+
+/** Au-delà, c'est une faute de frappe, pas un tirage. */
+export const MAX_DOSSIER_COPIES = 5;
+
+/**
  * **Ce qu'on tire du dossier.** `groups` nomme des rayons ou des postes par
  * leur libellé — c'est la clé que la page « par tranche horaire » partage
  * avec son total ; `orders` nomme des commandes par leur identifiant.
@@ -37,6 +59,13 @@ export interface DossierSelection {
   readonly parts: ReadonlySet<DossierPart>;
   readonly groups: ReadonlySet<string> | "all";
   readonly orders: ReadonlySet<string> | "all";
+  /** Absent : les nombres par défaut. */
+  readonly copies?: DossierCopies;
+}
+
+/** Le nombre d'exemplaires d'une partie dans ce tirage. */
+export function copiesOf(selection: DossierSelection, part: DossierPart): number {
+  return selection.copies?.[part] ?? DEFAULT_DOSSIER_COPIES[part];
 }
 
 /** Le dossier entier : le papier de l'arrêt, celui qu'on archive. */
@@ -46,10 +75,16 @@ export const WHOLE_DOSSIER: DossierSelection = {
   orders: "all",
 };
 
-/** Vrai quand la sélection rend le dossier entier — et donc le papier archivable. */
+/**
+ * Vrai quand la sélection rend le dossier entier, aux nombres par défaut — et
+ * donc le papier archivable : un tirage à trois BL n'est pas le papier rangé.
+ */
 export function isWholeDossier(selection: DossierSelection): boolean {
   return (
-    DOSSIER_PARTS.every((part) => selection.parts.has(part)) &&
+    DOSSIER_PARTS.every(
+      (part) =>
+        selection.parts.has(part) && copiesOf(selection, part) === DEFAULT_DOSSIER_COPIES[part],
+    ) &&
     selection.groups === "all" &&
     selection.orders === "all"
   );

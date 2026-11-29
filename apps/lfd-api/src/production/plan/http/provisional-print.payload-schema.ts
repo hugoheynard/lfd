@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import type { ProvisionalChoice } from "../domain/entities/provisional-print.js";
 import { DOSSIER_PARTS } from "../domain/services/day-dossier-selection.js";
+import { dossierCopiesSchema } from "./dossier-selection.query-schema.js";
 
 /**
  * **Ce que la fenêtre coche pour une impression provisoire** — la forme
@@ -12,7 +13,8 @@ import { DOSSIER_PARTS } from "../domain/services/day-dossier-selection.js";
  * - `parts` : les parties du dossier, au moins une ;
  * - `groups` : `"all"`, ou les libellés de rayons ou de postes cochés ;
  * - `orders` : toutes (`all`), nouvelles ou modifiées depuis le tirage `run`
- *   (`since`), ou celles cochées (`chosen`).
+ *   (`since`), ou celles cochées (`chosen`) ;
+ * - `copies` : les exemplaires par partie, absent : les nombres par défaut.
  */
 export const provisionalPrintPayloadSchema = z.object({
   parts: z.array(z.enum(DOSSIER_PARTS)).min(1, "cochez au moins une partie"),
@@ -28,6 +30,7 @@ export const provisionalPrintPayloadSchema = z.object({
       orderIds: z.array(z.string().min(1)).min(1, "cochez au moins une commande"),
     }),
   ]),
+  copies: dossierCopiesSchema.optional(),
 });
 
 export type { ProvisionalPrintPayload };
@@ -40,5 +43,6 @@ export function provisionalChoiceOf(payload: ProvisionalPrintPayload): Provision
     groups: payload.groups === "all" ? "all" : new Set(payload.groups),
     orders:
       orders.kind === "chosen" ? { kind: "chosen", orderIds: new Set(orders.orderIds) } : orders,
+    ...(payload.copies === undefined ? {} : { copies: payload.copies }),
   };
 }

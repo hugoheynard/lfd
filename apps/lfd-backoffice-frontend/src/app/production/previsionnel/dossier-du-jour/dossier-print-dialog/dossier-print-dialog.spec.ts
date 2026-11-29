@@ -125,6 +125,16 @@ function checkbox(el: HTMLElement, label: string): HTMLInputElement {
   return input;
 }
 
+/** Saisit un nombre d'exemplaires dans le champ d'une partie. */
+function typeCopies(el: HTMLElement, part: string, value: string): void {
+  const input = el.querySelector<HTMLInputElement>(`[data-copies="${part}"] input`);
+  if (input === null) throw new Error(`exemplaires « ${part} » absents`);
+  input.value = value;
+  input.dispatchEvent(new Event('input'));
+  input.dispatchEvent(new Event('change'));
+  input.dispatchEvent(new Event('blur'));
+}
+
 function chooseMode(el: HTMLElement, label: string): void {
   const button = [...el.querySelectorAll<HTMLButtonElement>('fold-choice-row button')].find(
     (candidate) => (candidate.textContent ?? '').includes(label),
@@ -434,5 +444,58 @@ describe('DossierPrintDialog — après l’arrêt', () => {
       parts: ['recap', 'calendar', 'orders', 'deliveryNotes', 'resupplies'],
       groups: ['Pains'],
     });
+  });
+
+  it('trois BL au lieu de deux : un extrait, le nombre en paramètre', async () => {
+    const api = new FakeApi();
+    api.views = [ARRESTED];
+    const { el, printButton, settle } = await render(api);
+
+    typeCopies(el(), 'deliveryNotes', '3');
+    await settle();
+    printButton().click();
+    await settle();
+
+    expect(api.frozen[0]).toEqual({ copies: { deliveryNotes: 3 } });
+  });
+
+  it('un champ d’exemplaires vidé bloque le tirage', async () => {
+    const api = new FakeApi();
+    api.views = [ARRESTED];
+    const { el, printButton, settle } = await render(api);
+
+    typeCopies(el(), 'orders', '');
+    await settle();
+
+    expect(printButton().disabled).toBe(true);
+  });
+
+  it('propose un exemplaire par partie, deux pour le BL, et seulement sur les parties cochées', async () => {
+    const api = new FakeApi();
+    api.views = [ARRESTED];
+    const { el, settle } = await render(api);
+    const valueOf = (part: string): string | undefined =>
+      el().querySelector<HTMLInputElement>(`[data-copies="${part}"] input`)?.value;
+
+    expect(valueOf('orders')).toBe('1');
+    expect(valueOf('deliveryNotes')).toBe('2');
+    checkbox(el(), 'Couverture').click();
+    await settle();
+    expect(el().querySelector('[data-copies="cover"]')).toBeNull();
+  });
+});
+
+describe('DossierPrintDialog — exemplaires avant l’arrêt', () => {
+  it('le nombre choisi part dans le corps de l’impression provisoire', async () => {
+    const api = new FakeApi();
+    api.views = [OPEN_DAY];
+    const { el, printButton, settle } = await render(api);
+
+    typeCopies(el(), 'orders', '2');
+    await settle();
+    printButton().click();
+    await settle();
+
+    expect(api.draws[0]?.payload.copies).toEqual({ orders: 2 });
   });
 });

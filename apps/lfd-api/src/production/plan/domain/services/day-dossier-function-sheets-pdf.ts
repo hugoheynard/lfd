@@ -86,11 +86,13 @@ export function drawFunctionSheets(
   doc: Doc,
   pages: PaperPages,
   events: readonly PreparedEventSheets[],
+  /** Chaque fiche se répète d'affilée ; l'intercalaire, lui, reste unique. */
+  copies = 1,
 ): readonly PdfOverlay[] {
   const overlays: PdfOverlay[] = [];
   for (const event of events) {
     drawDivider(doc, pages, event);
-    for (const sheet of event.sheets) {
+    for (const sheet of event.sheets.flatMap((one) => Array.from({ length: copies }, () => one))) {
       const pdf = sheet.pdf;
       if (pdf === null) {
         drawIllegible(doc, pages.open(`Fiche illisible : ${sheet.fileName}`), sheet.fileName);

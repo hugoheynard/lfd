@@ -3719,6 +3719,7 @@ export type {
   ProductionPrintOptionsView,
   ProvisionalPrintOrders,
   ProvisionalPrintPayload,
+  ProductionDossierCopies,
 } from "./production-print-options.js";
 export {
   EVENT_FUNCTION_SHEET_FIELD,

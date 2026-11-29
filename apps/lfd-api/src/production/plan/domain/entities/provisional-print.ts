@@ -1,4 +1,8 @@
-import type { DossierPart, DossierSelection } from "../services/day-dossier-selection.js";
+import type {
+  DossierCopies,
+  DossierPart,
+  DossierSelection,
+} from "../services/day-dossier-selection.js";
 import { InvalidProvisionalRunError } from "../errors/provisional-print-errors.js";
 
 /**
@@ -17,6 +21,8 @@ export interface ProvisionalChoice {
   readonly parts: ReadonlySet<DossierPart>;
   readonly groups: ReadonlySet<string> | "all";
   readonly orders: ProvisionalOrderChoice;
+  /** Absent : les nombres par défaut. */
+  readonly copies?: DossierCopies;
 }
 
 /**
@@ -33,6 +39,7 @@ export function selectionOfChoice(
     parts: choice.parts,
     groups: choice.groups,
     orders: orders.kind === "all" ? "all" : orders.kind === "since" ? changed : orders.orderIds,
+    ...(choice.copies === undefined ? {} : { copies: choice.copies }),
   };
 }
 
@@ -47,6 +54,7 @@ export interface PlainProvisionalChoice {
     | { readonly kind: "all" }
     | { readonly kind: "since"; readonly run: number }
     | { readonly kind: "chosen"; readonly orderIds: readonly string[] };
+  readonly copies?: DossierCopies;
 }
 
 export function plainChoiceOf(choice: ProvisionalChoice): PlainProvisionalChoice {
@@ -55,6 +63,7 @@ export function plainChoiceOf(choice: ProvisionalChoice): PlainProvisionalChoice
     parts: [...choice.parts],
     groups: choice.groups === "all" ? "all" : [...choice.groups],
     orders: orders.kind === "chosen" ? { kind: "chosen", orderIds: [...orders.orderIds] } : orders,
+    ...(choice.copies === undefined ? {} : { copies: choice.copies }),
   };
 }
 

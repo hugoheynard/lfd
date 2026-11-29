@@ -9,6 +9,7 @@ import {
   type DossierPart,
   type DossierSelection,
   WHOLE_DOSSIER,
+  copiesOf,
   isWholeDossier,
   selectedOrders,
   selectedRecap,
@@ -102,6 +103,19 @@ describe("la sélection d'un tirage du dossier", () => {
     expect(isWholeDossier(selection({ orders: new Set(["id-ORD-0001"]) }))).toBe(false);
   });
 
+  it("un tirage à d'autres nombres d'exemplaires n'est pas le dossier rangé", () => {
+    expect(isWholeDossier(selection({ copies: { deliveryNotes: 3 } }))).toBe(false);
+    expect(isWholeDossier(selection({ copies: { orders: 2 } }))).toBe(false);
+    // Les nombres par défaut, écrits : c'est toujours le dossier entier.
+    expect(isWholeDossier(selection({ copies: { deliveryNotes: 2, cover: 1 } }))).toBe(true);
+  });
+
+  it("garde un exemplaire par partie, deux pour le BL, sauf nombre choisi", () => {
+    expect(copiesOf(WHOLE_DOSSIER, "orders")).toBe(1);
+    expect(copiesOf(WHOLE_DOSSIER, "deliveryNotes")).toBe(2);
+    expect(copiesOf(selection({ copies: { deliveryNotes: 1 } }), "deliveryNotes")).toBe(1);
+  });
+
   it("garde les commandes choisies, et refuse une commande absente de la journée", () => {
     const chosen = selection({ orders: new Set(["id-ORD-0002"]) });
     expect(selectedOrders(ORDERS, chosen).map((o) => o.reference)).toEqual(["ORD-0002"]);
@@ -160,6 +174,44 @@ describe("renderDayDossierPdf — un tirage partiel", () => {
     expect(pages).toHaveLength(2);
     expect(pages[0]).toContain("BON DE LIVRAISON BL-0001-1");
     expect(pages[1]).toContain("BON DE LIVRAISON BL-0001-1");
+  });
+
+  it("répète chaque fiche d'affilée, son BL au nombre choisi derrière elle", async () => {
+    const pages = await pagesOf({
+      selection: selection({
+        parts: parts("orders", "deliveryNotes"),
+        copies: { orders: 2, deliveryNotes: 3 },
+      }),
+      notice: null,
+    });
+    // bon 1 ×2, son BL ×3, bon 2 ×2 (sans BL)
+    expect(pages).toHaveLength(7);
+    expect(pages[0]).toContain("BON 1/2");
+    expect(pages[1]).toContain("BON 1/2");
+    for (const page of pages.slice(2, 5)) {
+      expect(page).toContain("BON DE LIVRAISON BL-0001-1");
+    }
+    expect(pages[5]).toContain("BON 2/2");
+    expect(pages[6]).toContain("BON 2/2");
+  });
+
+  it("répète la couverture, et chaque total de rayon suivi de ses propres copies de calendrier", async () => {
+    const pages = await pagesOf({
+      selection: selection({
+        parts: parts("cover", "recap", "calendar"),
+        groups: new Set(["Viennoiseries"]),
+        copies: { cover: 2, recap: 2, calendar: 3 },
+      }),
+      notice: null,
+    });
+    expect(pages).toHaveLength(7);
+    expect(pages[0]).toContain("Dossier de production");
+    expect(pages[1]).toContain("Dossier de production");
+    expect(pages[2]).toMatch(/total à produire/);
+    expect(pages[3]).toMatch(/total à produire/);
+    for (const page of pages.slice(4)) {
+      expect(page).toMatch(/par tranche horaire/);
+    }
   });
 
   it("ne tire que le total et le calendrier d'un rayon choisi", async () => {

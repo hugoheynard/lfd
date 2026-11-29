@@ -15,6 +15,14 @@ import type { ProductionGrouping } from "./production-settings.js";
 export type ProductionDossierPart =
   "cover" | "recap" | "calendar" | "orders" | "deliveryNotes" | "resupplies" | "functionSheets";
 
+/**
+ * **Le nombre d'exemplaires de chaque partie** : chaque document de la partie
+ * (une fiche, un BL, une page de total) se répète d'affilée. Une partie
+ * absente garde son nombre par défaut — un pour toutes, deux pour le BL. Le
+ * serveur refuse moins de 1 et plus de 5.
+ */
+export type ProductionDossierCopies = Readonly<Partial<Record<ProductionDossierPart, number>>>;
+
 /** Une commande que la fenêtre propose de cocher. */
 export interface PrintOptionOrder {
   readonly orderId: string;
@@ -86,4 +94,6 @@ export interface ProvisionalPrintPayload {
   readonly parts: readonly ProductionDossierPart[];
   readonly groups: "all" | readonly string[];
   readonly orders: ProvisionalPrintOrders;
+  /** Absent : les nombres par défaut. */
+  readonly copies?: ProductionDossierCopies;
 }
