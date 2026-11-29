@@ -70,7 +70,8 @@ export const RESET_WIPED_TABLES: readonly CoveredTable[] = [
   // la même instruction les retire toutes les deux.
   {
     table: "public.delivery_note_correction",
-    referencedBy: ["public.delivery_note_correction"],
+    // Le remplacement d'un article nomme sa correction.
+    referencedBy: ["public.delivery_note_correction", "public.order_supplement"],
   },
   { table: "public.delivery_note_discounts", referencedBy: [] },
   { table: "public.delivery_note_line", referencedBy: [] },

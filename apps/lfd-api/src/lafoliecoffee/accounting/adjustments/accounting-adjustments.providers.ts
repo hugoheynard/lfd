@@ -4,6 +4,7 @@ import { ApproveProposalHandler } from "./application/commands/approve-proposal.
 import { PointOrdersHandler } from "./application/commands/point-orders.handler.js";
 import { ProposeDeliveredCorrectionHandler } from "./application/commands/propose-delivered-correction.handler.js";
 import { ProposeDeliveredSupplementHandler } from "./application/commands/propose-delivered-supplement.handler.js";
+import { ProposeSubstitutionHandler } from "./application/commands/propose-substitution.handler.js";
 import { ProposeObservedCancellationHandler } from "./application/commands/propose-observed-cancellation.handler.js";
 import { RejectProposalHandler } from "./application/commands/reject-proposal.handler.js";
 import { WithdrawProposalHandler } from "./application/commands/withdraw-proposal.handler.js";
@@ -16,6 +17,7 @@ import { AdjustmentGestureExecutors } from "./application/gestures/adjustment-ge
 import { DeliveredCorrectionExecutor } from "./application/gestures/delivered-correction.executor.js";
 import { DeliveredSupplementExecutor } from "./application/gestures/delivered-supplement.executor.js";
 import { ObservedCancellationExecutor } from "./application/gestures/observed-cancellation.executor.js";
+import { SubstitutionExecutor } from "./application/gestures/substitution.executor.js";
 import { DropPointageOnBillingSettled } from "./application/handlers/drop-pointage-on-billing-settled.handler.js";
 import { GetFlowRateHandler } from "./application/queries/get-flow-rate.handler.js";
 import { GetPointageClosurePayerHandler } from "./application/queries/get-pointage-closure-payer.handler.js";
@@ -26,6 +28,7 @@ import { ListPointageClosuresHandler } from "./application/queries/list-pointage
 import { PreviewDeliveredCorrectionHandler } from "./application/queries/preview-delivered-correction.handler.js";
 import { PreviewDeliveredSupplementHandler } from "./application/queries/preview-delivered-supplement.handler.js";
 import { PreviewObservedCancellationHandler } from "./application/queries/preview-observed-cancellation.handler.js";
+import { PreviewSubstitutionHandler } from "./application/queries/preview-substitution.handler.js";
 import { AdjustmentBell } from "./application/services/adjustment-bell.js";
 import { ClosureBoardSource } from "./application/services/closure-board-source.js";
 import { PointageFall } from "./application/services/pointage-fall.js";
@@ -46,6 +49,7 @@ import { AdminAccountingAdjustmentsController } from "./http/admin-accounting-ad
 import { AdminAdjustmentProposalsController } from "./http/admin-adjustment-proposals.controller.js";
 import { AdminDeliveredCorrectionController } from "./http/admin-delivered-correction.controller.js";
 import { AdminDeliveredSupplementController } from "./http/admin-delivered-supplement.controller.js";
+import { AdminSubstitutionController } from "./http/admin-substitution.controller.js";
 import { AdminAccountingPointageController } from "./http/admin-accounting-pointage.controller.js";
 import { AdminPointageHoldController } from "./http/admin-pointage-hold.controller.js";
 import { PrismaAccountingAdjustmentLedger } from "./infrastructure/prisma-accounting-adjustment.ledger.js";
@@ -61,13 +65,15 @@ import { PrismaPointageReader } from "./infrastructure/prisma-pointage.reader.js
 /**
  * **Les gestes validés à deux**, un exécuteur par geste
  * (`plan-pointage-avant-facture.md`, §§ 26, 29, 33 et 35) : l'annulation
- * constatée, le livré corrigé et le complément constaté après coup. Un geste neuf s'ajoute ici par sa classe :
+ * constatée, le livré corrigé, le complément constaté après coup et le
+ * remplacement d'un article. Un geste neuf s'ajoute ici par sa classe :
  * la proposition et la validation le trouvent au registre, sans changer.
  */
 const ADJUSTMENT_GESTURE_EXECUTORS = [
   ObservedCancellationExecutor,
   DeliveredCorrectionExecutor,
   DeliveredSupplementExecutor,
+  SubstitutionExecutor,
 ] as const;
 
 /**
@@ -85,7 +91,8 @@ const ADJUSTMENT_GESTURE_EXECUTORS = [
  *
  * La validation à deux (§§ 26, 29 et 30) aussi : les propositions, leur
  * registre des gestes — l'annulation constatée, le livré corrigé (§§ 33 et
- * 34), le complément constaté après coup (§§ 35 et 36) —, et `PendingProposalsReader` — ce que l'émission, la vue par clôture
+ * 34), le complément constaté après coup (§§ 35 et 36), le remplacement d'un
+ * article (§ 35, partie 7) —, et `PendingProposalsReader` — ce que l'émission, la vue par clôture
  * et le pointage lisent d'une proposition vivante.
  */
 export const ACCOUNTING_ADJUSTMENTS_PROVIDERS: readonly Provider[] = [
@@ -130,12 +137,14 @@ export const ACCOUNTING_ADJUSTMENTS_PROVIDERS: readonly Provider[] = [
   ProposeObservedCancellationHandler,
   ProposeDeliveredCorrectionHandler,
   ProposeDeliveredSupplementHandler,
+  ProposeSubstitutionHandler,
   ApproveProposalHandler,
   RejectProposalHandler,
   WithdrawProposalHandler,
   PreviewObservedCancellationHandler,
   PreviewDeliveredCorrectionHandler,
   PreviewDeliveredSupplementHandler,
+  PreviewSubstitutionHandler,
   ListAdjustmentProposalsHandler,
 ];
 
@@ -146,4 +155,5 @@ export const ACCOUNTING_ADJUSTMENTS_CONTROLLERS: readonly Type[] = [
   AdminAdjustmentProposalsController,
   AdminDeliveredCorrectionController,
   AdminDeliveredSupplementController,
+  AdminSubstitutionController,
 ];

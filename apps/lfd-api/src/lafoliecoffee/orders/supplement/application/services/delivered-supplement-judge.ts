@@ -120,7 +120,16 @@ export class DeliveredSupplementJudge {
    * @throws {SupplementNothingToBillError} le total est nul.
    */
   compose(judged: JudgedOrigin, priced: PricedSupplement, staffUserId: string): SupplementOutcome {
-    const change = vatRateChangeOf(judged.record.lines, priced.pricing.context.lines);
+    this.ensureVatRatesHold(judged, priced.pricing);
+    return supplementOutcomeOf(judged.origin, {
+      placedByStaffId: staffUserId,
+      pricing: priced.pricing,
+    });
+  }
+
+  /** @throws {DeliveredSupplementRefusedError} un article déjà sur l'origine à un autre taux. */
+  ensureVatRatesHold(judged: JudgedOrigin, pricing: OrderPricingRequest): void {
+    const change = vatRateChangeOf(judged.record.lines, pricing.context.lines);
     if (change !== null) {
       refuse(judged.record, {
         kind: "vat_rate_changed",
@@ -129,10 +138,6 @@ export class DeliveredSupplementJudge {
         currentRate: change.currentRate,
       });
     }
-    return supplementOutcomeOf(judged.origin, {
-      placedByStaffId: staffUserId,
-      pricing: priced.pricing,
-    });
   }
 
   /** Remise, en un seul envoi, avec son bon remis. */

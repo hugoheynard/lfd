@@ -1,5 +1,6 @@
 import { type Doc, LEFT, MM, put, REGULAR, WIDTH } from "../../../../platform/pdf/paper-pdf-kit.js";
 import { saleQuantityText } from "../../../orders/domain/services/order-sheet-pdf-format.js";
+import type { ReplacingMention } from "./substitution-mentions.js";
 import type { UndeliveredLine } from "./undelivered-lines.js";
 
 /**
@@ -11,20 +12,57 @@ import type { UndeliveredLine } from "./undelivered-lines.js";
 const SIZE = 10;
 const GAP = 3 * MM;
 
-/** « Non livré : 3 × Gros florentin lait, 250 g × Brioche. » — `null` sans manque. */
-export function undeliveredSentence(lines: readonly UndeliveredLine[]): string | null {
+/**
+ * « Non livré : 3 × Gros florentin lait, 250 g × Brioche. » — et, pour un
+ * article remplacé (`plan-pointage-avant-facture.md`, § 35, partie 7),
+ * « 2 × Baguette tradition — remplacée par 2 × Pain de campagne (BL CMD-1050-1) ».
+ * Le bon d'un complément de remplacement dit, lui, « En remplacement de
+ * 2 × Baguette tradition (CMD-1042). ». `null` sans rien à dire.
+ */
+export function undeliveredSentence(
+  lines: readonly UndeliveredLine[],
+  replacing: readonly ReplacingMention[] = [],
+): string | null {
+  const sentences = [missingSentence(lines), replacingSentence(replacing)].filter(
+    (sentence): sentence is string => sentence !== null,
+  );
+  return sentences.length === 0 ? null : sentences.join("\n");
+}
+
+function missingSentence(lines: readonly UndeliveredLine[]): string | null {
   if (lines.length === 0) {
     return null;
   }
-  const items = lines.map(
-    (line) => `${saleQuantityText(line.quantity, line.saleUnit)} × ${line.productName}`,
-  );
+  const items = lines.map((line) => {
+    const item = `${saleQuantityText(line.quantity, line.saleUnit)} × ${line.productName}`;
+    const replacements = (line.replacedBy ?? []).map(
+      (by) =>
+        `${saleQuantityText(by.quantity, by.saleUnit)} × ${by.productName}` +
+        (by.noteNumber === null ? "" : ` (BL ${by.noteNumber})`),
+    );
+    return replacements.length === 0 ? item : `${item} — remplacée par ${replacements.join(", ")}`;
+  });
   return `Non livré : ${items.join(", ")}.`;
 }
 
+function replacingSentence(replacing: readonly ReplacingMention[]): string | null {
+  if (replacing.length === 0) {
+    return null;
+  }
+  const items = replacing.map(
+    (one) =>
+      `${saleQuantityText(one.quantity, one.saleUnit)} × ${one.productName} (${one.originOrderNumber})`,
+  );
+  return `En remplacement de ${items.join(", ")}.`;
+}
+
 /** La hauteur que la mention prendra, pour que le tableau la garde sur sa page. */
-export function undeliveredSpace(doc: Doc, lines: readonly UndeliveredLine[]): number {
-  const sentence = undeliveredSentence(lines);
+export function undeliveredSpace(
+  doc: Doc,
+  lines: readonly UndeliveredLine[],
+  replacing: readonly ReplacingMention[] = [],
+): number {
+  const sentence = undeliveredSentence(lines, replacing);
   if (sentence === null) {
     return 0;
   }
@@ -36,8 +74,9 @@ export function undeliveredMention(
   doc: Doc,
   lines: readonly UndeliveredLine[],
   top: number,
+  replacing: readonly ReplacingMention[] = [],
 ): number {
-  const sentence = undeliveredSentence(lines);
+  const sentence = undeliveredSentence(lines, replacing);
   if (sentence === null) {
     return top;
   }

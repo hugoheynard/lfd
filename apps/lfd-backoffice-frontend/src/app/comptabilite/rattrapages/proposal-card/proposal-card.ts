@@ -17,7 +17,10 @@ import {
   proposedSentence,
   seenAfter,
   seenBefore,
+  SUBSTITUTION_TITLE,
   SUPPLEMENT_TITLE,
+  substitutionSeenAfter,
+  substitutionSeenBefore,
   supplementSeenAfter,
   supplementSeenBefore,
 } from '../../adjustment-proposal-wording';
@@ -28,7 +31,8 @@ import {
  * commande et sa jumelle d'un doublon, le motif saisi, le silence ou non
  * envers le client, et l'avant et l'après de ce que l'auteur a vu (`seen`).
  * Un livré corrigé (§ 33) n'y montre que ses deux totaux, avant et après ;
- * un complément (§ 35), ses deux totaux hors taxe et toutes taxes.
+ * un complément (§ 35), ses deux totaux hors taxe et toutes taxes ; un
+ * remplacement (§ 35, partie 7), ce que le client payait et ce qu'il paiera.
  *
  * Ce que l'on peut en faire — valider, refuser, retirer — et la phrase de son
  * sort se projettent sous la carte : chaque onglet dit les siens.
@@ -64,6 +68,8 @@ export class ProposalCard {
         return DELIVERED_CORRECTION_TITLE;
       case 'supplement':
         return SUPPLEMENT_TITLE;
+      case 'substitution':
+        return SUBSTITUTION_TITLE;
     }
   });
   protected readonly subtitle = computed(() => proposedSentence(this.proposal()));
@@ -77,6 +83,8 @@ export class ProposalCard {
         return deliveredSeenBefore(act.seen);
       case 'supplement':
         return supplementSeenBefore(act.seen);
+      case 'substitution':
+        return substitutionSeenBefore(act.seen);
     }
   });
   protected readonly after = computed(() => {
@@ -88,6 +96,8 @@ export class ProposalCard {
         return deliveredSeenAfter(act.seen);
       case 'supplement':
         return supplementSeenAfter(act.seen);
+      case 'substitution':
+        return substitutionSeenAfter(act.seen);
     }
   });
   protected readonly notify = computed(() =>

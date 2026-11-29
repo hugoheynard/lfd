@@ -1,5 +1,5 @@
 import type { JournaledEvent, JournalFact } from "../../../../../platform/journal/journal-fact.js";
-import type { SupplementKind } from "../entities/supplement-link.js";
+import type { SupplementKind, SupplementSubstitution } from "../entities/supplement-link.js";
 
 /** Ce que le fait dit d'un complément validé. */
 export interface SupplementRecordedFact {
@@ -16,6 +16,8 @@ export interface SupplementRecordedFact {
   readonly totalCents: number;
   readonly reasonCode: string;
   readonly reason: string;
+  /** Un remplacement : ce qu'il remplace, la correction du bon d'origine, et la remise de plafond (HT). */
+  readonly substitution?: (SupplementSubstitution & { readonly ceilingCents: number }) | undefined;
 }
 
 /**
@@ -46,7 +48,26 @@ export class OrderSupplementRecordedEvent implements JournaledEvent {
         totalCents: fact.totalCents,
         reasonCode: fact.reasonCode,
         reason: fact.reason,
+        ...substitutionPayloadOf(fact.substitution),
       },
     };
   }
+}
+
+/** Les champs d'un remplacement ; rien pour un complément. */
+function substitutionPayloadOf(
+  substitution: SupplementRecordedFact["substitution"],
+): Record<string, unknown> {
+  if (substitution === undefined) {
+    return {};
+  }
+  return {
+    replaced: {
+      sku: substitution.replacedSku,
+      quantity: substitution.replacedQuantity,
+      saleUnit: substitution.replacedSaleUnit,
+    },
+    correctionId: substitution.correctionId,
+    ceilingCents: substitution.ceilingCents,
+  };
 }

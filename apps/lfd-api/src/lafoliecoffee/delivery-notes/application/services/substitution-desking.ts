@@ -1,0 +1,188 @@
+import { Injectable } from "@nestjs/common";
+
+import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
+import { intentSubject } from "../../../../platform/intent/intent-subject.js";
+import {
+  OncePerIntent,
+  readIntentString,
+  type IntentCodec,
+} from "../../../../platform/intent/once-per-intent.js";
+import { BusinessError } from "../../../../platform/shared/errors/app-error.js";
+import { OrderNotFoundError } from "../../../orders/domain/errors/order-errors.js";
+import {
+  OrderProgressForDeliveryNote,
+  OrdersToReconcileDeliveryNotes,
+} from "../../../orders/domain/ports/order-progress-for-delivery-note.js";
+import type { DeliveredSupplementPlaced } from "../../../orders/supplement/domain/ports/delivered-supplement.desk.js";
+import {
+  DeliveredSupplementPlacing,
+  type PreparedSupplement,
+  type SupplementQuote,
+} from "../../../orders/supplement/domain/ports/delivered-supplement-placing.js";
+import { SubstitutionSeenChangedError } from "../../domain/errors/substitution-errors.js";
+import {
+  SubstitutionDesk,
+  type SubstitutionArticles,
+  type SubstitutionPreview,
+  type SubstitutionRequest,
+} from "../../domain/ports/substitution.desk.js";
+import { sameSubstitutionSeen } from "../../domain/services/substitution-outcome.js";
+import { DeliveredCorrectionWriting } from "./delivered-correction-writing.js";
+import { SubstitutionJudge, type JudgedSubstitution } from "./substitution-judge.js";
+
+/** Nom stable du geste au registre des intentions. */
+export const SUBSTITUTE_ARTICLE_GESTURE = "delivery-notes.substitute-article";
+
+/** La fiche d'un aperçu : la saisie de l'équipe exige un auteur, qui ne change rien au prix. */
+const PREVIEW_STAFF = "preview";
+
+/** Le complément créé se range et se relit : un rejeu rend le même, sans le refaire. */
+const SUBSTITUTION_REPLAY: IntentCodec<DeliveredSupplementPlaced> = {
+  write: (placed) => ({
+    supplementOrderId: placed.supplementOrderId,
+    supplementOrderNumber: placed.supplementOrderNumber,
+  }),
+  read: (record, gesture) => ({
+    supplementOrderId: readIntentString(record, "supplementOrderId", gesture),
+    supplementOrderNumber: readIntentString(record, "supplementOrderNumber", gesture),
+  }),
+};
+
+/**
+ * L'implémentation de {@link SubstitutionDesk} (`plan-pointage-avant-facture.md`,
+ * § 35, partie 7). Une seule intention, une seule unité : le remplaçant est
+ * tarifé hors verrou, au jour de la passation de la commande ; puis, sous le
+ * verrou de la ligne `orders`, la commande est relue, la correction et le
+ * plafond recalculés, `seen` comparé avant toute écriture, et les deux
+ * moitiés écrites — celles du livré corrigé (`DeliveredCorrectionWriting`)
+ * et du complément (`DeliveredSupplementPlacing`), sans refaire leurs règles.
+ *
+ * L'ordre des écritures : la correction, le complément (commande, lien,
+ * remise, bon né remis, solde), puis le bon d'origine et son solde. Le bon
+ * d'origine se fige en dernier pour que sa version dise par quoi l'article a
+ * été remplacé, sur le bon du complément déjà écrit.
+ */
+@Injectable()
+export class SubstitutionDesking extends SubstitutionDesk {
+  constructor(
+    private readonly orders: OrderProgressForDeliveryNote,
+    private readonly locks: OrdersToReconcileDeliveryNotes,
+    private readonly judge: SubstitutionJudge,
+    private readonly supplements: DeliveredSupplementPlacing,
+    private readonly corrections: DeliveredCorrectionWriting,
+    private readonly intents: OncePerIntent,
+    private readonly uow: UnitOfWork,
+  ) {
+    super();
+  }
+
+  async preview(orderId: string, articles: SubstitutionArticles): Promise<SubstitutionPreview> {
+    const order = await this.orders.progressOf(orderId);
+    if (order === null) {
+      throw new OrderNotFoundError(orderId);
+    }
+    try {
+      const quote = await this.quoteOf(orderId, articles, PREVIEW_STAFF);
+      // L'aperçu relit sans verrou : il n'écrit rien, le geste rejuge tout sous verrou.
+      const prepared = await this.supplements.prepareLocked(quote);
+      const { correction, outcome } = await this.judge.judge(order, articles, prepared);
+      return {
+        kind: "possible",
+        seen: outcome.seen,
+        noteNumber: correction.note.number,
+        correctionLines: outcome.correction.lines,
+        receivedOn: prepared.receivedOn,
+        pricedAsOf: prepared.record.placedAt,
+        supplementLines: outcome.supplement.lines,
+        discountCents: outcome.supplement.discountCents,
+        totalAfterCents: outcome.totalAfterCents,
+      };
+    } catch (refusal) {
+      if (refusal instanceof BusinessError) {
+        return { kind: "refused", code: refusal.code, message: refusal.message };
+      }
+      throw refusal;
+    }
+  }
+
+  close(request: SubstitutionRequest): Promise<DeliveredSupplementPlaced> {
+    return this.intents.runSealed(
+      {
+        actorId: request.intent.actorId,
+        key: request.intent.key,
+        gesture: SUBSTITUTE_ARTICLE_GESTURE,
+        subject: intentSubject(
+          request.orderId,
+          request.articles,
+          request.reasonCode,
+          request.reason,
+          request.staffUserId,
+          request.proposalId,
+          request.seen,
+        ),
+      },
+      SUBSTITUTION_REPLAY,
+      (seal) => this.substitute(request, seal),
+    );
+  }
+
+  private async substitute(
+    request: SubstitutionRequest,
+    seal: (placed: DeliveredSupplementPlaced) => Promise<void>,
+  ): Promise<DeliveredSupplementPlaced> {
+    const quote = await this.quoteOf(request.orderId, request.articles, request.staffUserId);
+    return this.uow.run(async () => {
+      const order = await this.locks.lockProgressOf(request.orderId);
+      if (order === null) {
+        throw new OrderNotFoundError(request.orderId);
+      }
+      const prepared = await this.supplements.prepareLocked(quote);
+      const judged = await this.judge.judge(order, request.articles, prepared);
+      if (!sameSubstitutionSeen(judged.outcome.seen, request.seen)) {
+        throw new SubstitutionSeenChangedError(order.orderNumber);
+      }
+      const placed = await this.write(judged, prepared, request);
+      await seal(placed);
+      return placed;
+    });
+  }
+
+  /** La correction, le complément qui la nomme, puis le bon d'origine et son solde. */
+  private async write(
+    judged: JudgedSubstitution,
+    prepared: PreparedSupplement,
+    request: SubstitutionRequest,
+  ): Promise<DeliveredSupplementPlaced> {
+    const { correction, outcome } = judged;
+    const recorded = await this.corrections.record(correction, request);
+    const placed = await this.supplements.placeLocked(prepared, outcome.supplement, {
+      staffUserId: request.staffUserId,
+      proposalId: request.proposalId,
+      reasonCode: request.reasonCode,
+      reason: request.reason,
+      substitution: {
+        replacedSku: outcome.replaced.sku,
+        replacedQuantity: outcome.replaced.quantity,
+        replacedSaleUnit: outcome.replaced.saleUnit,
+        correctionId: recorded.id,
+        ceilingCents: outcome.ceilingCents,
+      },
+    });
+    await this.corrections.apply(correction, recorded, request);
+    return placed;
+  }
+
+  /** Le remplaçant, tarifé hors verrou au jour de la passation de la commande. */
+  private quoteOf(
+    orderId: string,
+    articles: SubstitutionArticles,
+    staffUserId: string,
+  ): Promise<SupplementQuote> {
+    const { replacement } = articles;
+    return this.supplements.quote(
+      orderId,
+      [{ sku: replacement.sku, quantity: replacement.quantity, saleUnit: replacement.saleUnit }],
+      staffUserId,
+    );
+  }
+}

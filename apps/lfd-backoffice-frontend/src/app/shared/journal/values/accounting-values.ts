@@ -151,17 +151,26 @@ export const ADJUSTMENT_PROPOSAL_GESTURE = domain('rattrapage proposé', {
   observed_cancellation: 'Annulation constatée',
   delivered_correction: 'Livré corrigé',
   supplement: 'Article en plus',
+  substitution: 'Article remplacé',
 });
 
-/** Pourquoi le livré n'a pas été saisi au départ (`order.delivered_corrected`, § 33). */
+/**
+ * Pourquoi le livré n'a pas été saisi au départ (`order.delivered_corrected`,
+ * § 33) — un remplacement d'article (§ 35, partie 7) corrige aussi le bon.
+ */
 export const DELIVERED_CORRECTION_REASON = domain('motif d’un livré corrigé', {
   shortfall_not_declared: 'Manque non déclaré au départ',
+  substitution_not_declared: 'Article remplacé non saisi',
   other: 'Autre',
 });
 
-/** Pourquoi l'article en plus n'a pas été saisi (`order.supplement_recorded`, § 35). */
+/**
+ * Pourquoi l'article en plus, ou le remplacement (§ 35, partie 7), n'a pas été
+ * saisi (`order.supplement_recorded`, § 35).
+ */
 export const DELIVERED_SUPPLEMENT_REASON = domain('motif d’un complément', {
   surplus_not_declared: 'Article en plus non saisi',
+  substitution_not_declared: 'Article remplacé non saisi',
   other: 'Autre',
 });
 

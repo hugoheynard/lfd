@@ -64,6 +64,8 @@ export function orderDiscountsWriteOf(
     create.push({
       id,
       origin: "computed",
+      // Absente = `promotion`, la valeur par défaut de la colonne.
+      ...(discount.kind === undefined ? {} : { kind: discount.kind }),
       rank: discount.rank,
       promotionId: discount.promotionId,
       adjustment: discount.adjustment,

@@ -13,6 +13,7 @@ import {
   voucherDiscountOf,
 } from "./order-amount-guards.js";
 import { lineHtBasketStepsOf, type BasketDiscountStepAmounts } from "./order-basket-discounts.js";
+import { lineHtCeilingStepsOf, promotionCentsOf } from "./order-ceiling-discount.js";
 import { ensureCumulatedShape, lineHtCumulatedStepsOf } from "./order-cumulated-discounts.js";
 import { clienteleOf } from "./order-fulfillment.js";
 import { exactAmountsOf } from "./order-exact-amounts.js";
@@ -111,7 +112,7 @@ export function lineHtAmountsOf(
   ensureDeliveryFeeMatches(input, subtotalCents);
   // La base du franco : marchandises HT après les remises, avant le bon (1b).
   ensureFreeDeliveryHolds(input, subtotalCents - input.discountCents, "line_ht");
-  ensurePickupDiscountOnlyOnPickup(input, fulfillment);
+  ensurePickupDiscountOnlyOnPickup(promotionPartOf(input), fulfillment);
   const voucherDiscountCents = voucherDiscountOf(
     input.voucher,
     input.companyId,
@@ -167,6 +168,9 @@ function lineHtBasketOf(
   readonly steps: readonly BasketDiscountStepAmounts[];
   readonly eligibleDiscounts: readonly VatBasketDiscount[] | undefined;
 } {
+  if (input.ceilingDiscount !== undefined) {
+    return lineHtCeilingStepsOf(input, lines, eligibleSubtotalCents, input.ceilingDiscount);
+  }
   const cumulated = input.basketDiscounts;
   if (cumulated === undefined) {
     ensureDiscountMatches(input, eligibleSubtotalCents);
@@ -177,6 +181,18 @@ function lineHtBasketOf(
   }
   ensureCumulatedShape(input, cumulated, lines);
   return lineHtCumulatedStepsOf(lines, cumulated, input.discountCents);
+}
+
+/**
+ * Ce que la garde de la remise de retrait juge : les remises de PROMOTION.
+ * La remise de plafond d'un remplacement n'est pas une remise de retrait —
+ * elle vaut à la porte comme au comptoir (§ 36, B2).
+ */
+function promotionPartOf(input: DraftAmountsInput): DraftAmountsInput {
+  const ceiling = input.ceilingDiscount;
+  return ceiling === undefined
+    ? input
+    : { ...input, discountCents: promotionCentsOf(input, ceiling), ceilingDiscount: undefined };
 }
 
 /**

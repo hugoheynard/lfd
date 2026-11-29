@@ -1,6 +1,6 @@
 import type { CartAdjustment, DeliveryVatMode } from "@lfd/contracts";
 
-import type { DraftBasketDiscount } from "../entities/order-shapes.js";
+import type { CeilingDiscount, DraftBasketDiscount } from "../entities/order-shapes.js";
 import type { OrderLineClassification } from "../ports/order-line-classification.reader.js";
 import type { OrderLineInput } from "../value-objects/order-line.js";
 import type { OrderVatMethod } from "../value-objects/order-vat-method.js";
@@ -19,8 +19,14 @@ import {
   type FreeDeliveryProgress,
 } from "./free-delivery-judgement.js";
 
-/** La remise retenue — choisie à la caisse, ou rejouée en révision : la forme du rejeu. */
-export type BasketDiscount = Omit<ReplayedBasket, "refusals">;
+/**
+ * La remise retenue — choisie à la caisse, ou rejouée en révision : la forme
+ * du rejeu ; et, pour le complément d'un remplacement, la remise de plafond
+ * que `cappedDiscountOf` ajoute en dernière étape (comptée dans `discountCents`).
+ */
+export type BasketDiscount = Omit<ReplayedBasket, "refusals"> & {
+  readonly ceilingDiscount?: CeilingDiscount | undefined;
+};
 
 /** Les frais de zone et le barème qui les produit ; `0` et `null` en retrait. */
 export interface BasketDeliveryFee {
@@ -114,6 +120,9 @@ export function basketTermsOf(input: BasketTermsInput): Omit<
     discountPromotionId: discount.discountPromotionId,
     discountTerms: discount.discountTerms,
     ...(cumulated === undefined ? {} : { basketDiscounts: cumulated }),
+    ...(discount.ceilingDiscount === undefined
+      ? {}
+      : { ceilingDiscount: discount.ceilingDiscount }),
     deliveryFeeAdjustment: deliveryFee.adjustment,
     deliveryFeeCents: freeDelivery === null ? amounts.deliveryFeeCents : 0,
     freeDelivery,
@@ -196,6 +205,9 @@ function exactTermsOf(
     lines,
     discountAdjustment: discount.discountAdjustment,
     ...(cumulated === undefined ? {} : { basketDiscounts: cumulated }),
+    ...(discount.ceilingDiscount === undefined
+      ? {}
+      : { ceilingDiscount: discount.ceilingDiscount }),
     deliveryFeeAdjustment: deliveryFee.adjustment,
     deliveryVatMode,
     voucherFaceCents: 0,

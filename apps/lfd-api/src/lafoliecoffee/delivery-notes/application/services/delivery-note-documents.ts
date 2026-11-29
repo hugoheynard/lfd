@@ -6,13 +6,27 @@ import { BrandLogoSource } from "../../../../platform/brand/brand-logo.source.js
 import { OrderNotFoundError } from "../../../orders/domain/errors/order-errors.js";
 import { type OwnedOrder, OrderReader } from "../../../orders/domain/ports/order.reader.js";
 import { clientSheetOf } from "../../../orders/domain/services/order-sheet.js";
+import {
+  NoOrderSubstitutions,
+  OrderSubstitutionsReader,
+  type OrderSubstitution,
+} from "../../../orders/supplement/domain/ports/order-substitutions.reader.js";
 import type { DeliveryNoteState } from "../../domain/entities/delivery-note.js";
 import { DeliveryNoteNotFoundError } from "../../domain/errors/delivery-note-errors.js";
 import { DeliveryNoteReader } from "../../domain/ports/delivery-note.reader.js";
 import { DeliveryNoteDiscountPartsReader } from "../../domain/ports/delivery-note-discount-parts.reader.js";
 import type { DeliveryNoteArt } from "../../domain/services/delivery-note-pdf-parts.js";
 import type { RenderedClientNote } from "../../domain/services/rendered-client-note.js";
-import { undeliveredOf } from "../../domain/services/undelivered-lines.js";
+import {
+  replacingOf,
+  substitutedOnNote,
+  type ReplacingMention,
+} from "../../domain/services/substitution-mentions.js";
+import {
+  undeliveredOf,
+  type OrderedLine,
+  type UndeliveredLine,
+} from "../../domain/services/undelivered-lines.js";
 import {
   clientNoteOf,
   type DeliveryNoteOrderBilling,
@@ -61,6 +75,24 @@ export function orderPartsOf(owned: OwnedOrder): DeliveryNoteOnOrder {
   };
 }
 
+/** Ce que le papier d'un bon dit sous son tableau. */
+export interface NoteMentions {
+  readonly undelivered: readonly UndeliveredLine[];
+  readonly replacing: readonly ReplacingMention[];
+}
+
+function mentionsOn(
+  ordered: readonly OrderedLine[],
+  notes: readonly DeliveryNoteState[],
+  note: DeliveryNoteState,
+  substitutions: readonly OrderSubstitution[],
+): NoteMentions {
+  return {
+    undelivered: undeliveredOf(ordered, notes, note, substitutedOnNote(substitutions, note)),
+    replacing: replacingOf(substitutions, note),
+  };
+}
+
 /**
  * **Les lectures communes aux routes du BL** : la commande, ses BL, le logo.
  * Le mur n'est pas ici — chaque handler applique le sien sur la commande lue.
@@ -72,7 +104,25 @@ export class DeliveryNoteDocuments {
     private readonly notes: DeliveryNoteReader,
     private readonly logo: BrandLogoSource,
     private readonly discountParts: DeliveryNoteDiscountPartsReader,
+    // Les remplacements d'article (§ 35, partie 7) ; Nest injecte toujours
+    // l'adaptateur des commandes, le défaut ne sert qu'à qui monte ce service
+    // à la main sans remplacement à dire.
+    private readonly substitutions: OrderSubstitutionsReader = new NoOrderSubstitutions(),
   ) {}
+
+  /**
+   * **Ce que le papier d'un bon dit sous son tableau** : ce qui manque encore
+   * (`undeliveredOf`) et, pour un remplacement d'article, par quoi l'article
+   * manquant a été remplacé, ou ce que le bon d'un complément remplace.
+   */
+  async mentionsOf(
+    ordered: readonly OrderedLine[],
+    notes: readonly DeliveryNoteState[],
+    note: DeliveryNoteState,
+  ): Promise<NoteMentions> {
+    const substitutions = await this.substitutions.substitutionsOf([note.orderId]);
+    return mentionsOn(ordered, notes, note, substitutions);
+  }
 
   /** Les parts par remise de ces bons, pour leur papier (plan des promotions, M4). */
   partsOf(
@@ -139,13 +189,20 @@ export class DeliveryNoteDocuments {
     const notes = await this.notes.listForOrders(orderIds);
     const states = wanted.map((ref) => this.stateOf(ref, owned, notes));
     const parts = await this.partsOf(states.map((state) => state.id));
+    const substitutions = await this.substitutions.substitutionsOf(orderIds);
     return states.map((state) => {
       const order = orderPartsOf(this.ownedOf(state.orderId, owned));
       const ofOrder = notes.filter((note) => note.orderId === state.orderId);
-      const undelivered = undeliveredOf(order.owned.view.lines, ofOrder, state);
+      const { undelivered, replacing } = mentionsOn(
+        order.owned.view.lines,
+        ofOrder,
+        state,
+        substitutions,
+      );
       return {
         note: clientNoteOf(state, order.head, order.billing, parts.get(state.id)),
         undelivered,
+        ...(replacing.length === 0 ? {} : { replacing }),
       };
     });
   }

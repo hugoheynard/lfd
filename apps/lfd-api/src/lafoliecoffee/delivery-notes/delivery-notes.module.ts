@@ -3,6 +3,7 @@ import { Module } from "@nestjs/common";
 import { BrandModule } from "../../platform/brand/brand.module.js";
 import { DELIVERED_CORRECTION_PROVIDERS } from "./delivered-correction.providers.js";
 import { DeliveredCorrectionDesk } from "./domain/ports/delivered-correction.desk.js";
+import { SubstitutionDesk } from "./domain/ports/substitution.desk.js";
 import { OrdersModule } from "../orders/orders.module.js";
 import { GetCounterCarrierNotePdfHandler } from "./application/queries/get-counter-carrier-note-pdf.handler.js";
 import { GetAdminClientNotePdfHandler } from "./application/queries/get-admin-client-note-pdf.handler.js";
@@ -76,7 +77,8 @@ import {
  * que la validation à deux de la comptabilité injecte
  * (`plan-pointage-avant-facture.md`, § 34), et répond à ce que le complément
  * constaté après coup déclare (§§ 35 et 36) : le bon de l'origine, son
- * engagement, et le bon du complément né remis.
+ * engagement, et le bon du complément né remis. Et le guichet du remplacement
+ * d'un article (`SubstitutionDesk`, § 35, partie 7), qui compose les deux.
  */
 @Module({
   imports: [OrdersModule, BrandModule],
@@ -136,6 +138,7 @@ import {
   ],
   exports: [
     DeliveredCorrectionDesk,
+    SubstitutionDesk,
     DeliveryNoteFollower,
     SupplementNoteBirth,
     SupplementOriginNotes,

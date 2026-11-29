@@ -1,3 +1,4 @@
+import { SUBSTITUTION_CEILING_LABEL } from "@lfd/contracts";
 import type { InvoiceAllowance, RatedCents } from "@lfd/money";
 
 import type { InvoiceBasketDiscountSplit } from "./invoice-basket-discount-split.js";
@@ -20,12 +21,20 @@ import type { OrderInvoiceSplit } from "./invoice-order-split.js";
  * (reprise d'avant L9, ou bon dont les parts ne tombent pas juste) garde la
  * clé de la remise client. Le libellé d'une promotion est celui du bon le
  * plus ancien qui en porte un (Q-M2, mandat du 2026-10-31).
+ *
+ * La remise qui ramène le complément d'un remplacement au prix de l'article
+ * remplacé (`plan-pointage-avant-facture.md`, § 36, B2) n'est ni une
+ * promotion ni la remise client : elle a sa clé, {@link CEILING_DISCOUNT_KEY},
+ * et son libellé, et un bon qui la porte, même seule, fait passer la facture
+ * aux clés.
  */
 
 /** La remise client — la clé d'avant M5, et celle d'une remise sans promotion. */
 export const COMPANY_DISCOUNT_KEY = "company_discount";
 /** Le préfixe de la clé d'une promotion : un identifiant opaque n'est jamais un motif. */
 export const BASKET_PROMOTION_PREFIX = "basket_promotion:";
+/** La remise de plafond d'un remplacement d'article : sa clé, et son libellé à défaut du figé. */
+export const CEILING_DISCOUNT_KEY = "substitution_ceiling";
 
 interface KeyedAllowance {
   label: string | undefined;
@@ -37,7 +46,7 @@ export function basketDiscountAllowances(
   orders: readonly FrozenInvoiceOrder[],
   splits: readonly OrderInvoiceSplit[],
 ): readonly InvoiceAllowance[] {
-  if (splits.every((split) => split.basketDiscounts === null)) {
+  if (splits.every((split) => split.basketDiscounts === null) && !orders.some(carriesCeiling)) {
     return [{ key: COMPANY_DISCOUNT_KEY, byRate: splits.flatMap((s) => s.pickupDiscount) }];
   }
   const byKey = new Map<string, KeyedAllowance>([
@@ -61,18 +70,31 @@ export function basketDiscountAllowances(
 }
 
 function addTo(byKey: Map<string, KeyedAllowance>, discount: InvoiceBasketDiscountSplit): void {
-  const key =
-    discount.promotionId === null
-      ? COMPANY_DISCOUNT_KEY
-      : `${BASKET_PROMOTION_PREFIX}${discount.promotionId}`;
+  const key = keyOf(discount);
   const allowance = byKey.get(key) ?? { label: undefined, byRate: [] };
   allowance.byRate.push(...discount.byRate);
   // La remise client additionne des remises sans promotion : aucun libellé
   // ne parle pour toutes.
   if (key !== COMPANY_DISCOUNT_KEY && allowance.label === undefined) {
-    allowance.label = labelOf(discount.label);
+    allowance.label =
+      labelOf(discount.label) ??
+      (key === CEILING_DISCOUNT_KEY ? SUBSTITUTION_CEILING_LABEL : undefined);
   }
   byKey.set(key, allowance);
+}
+
+function keyOf(discount: InvoiceBasketDiscountSplit): string {
+  if (discount.kind === "ceiling") {
+    return CEILING_DISCOUNT_KEY;
+  }
+  return discount.promotionId === null
+    ? COMPANY_DISCOUNT_KEY
+    : `${BASKET_PROMOTION_PREFIX}${discount.promotionId}`;
+}
+
+/** Un bon qui porte une remise de plafond. */
+function carriesCeiling(order: FrozenInvoiceOrder): boolean {
+  return (order.basketDiscounts ?? []).some((discount) => discount.kind === "ceiling");
 }
 
 /** Un bon d'une seule remise garde les parts d'hier, sous la clé de sa promotion. */
@@ -90,6 +112,7 @@ function discountsOf(
       promotionId: single?.promotionId ?? null,
       label: single?.label ?? null,
       byRate: split.pickupDiscount,
+      ...(single?.kind === undefined ? {} : { kind: single.kind }),
     },
   ];
 }

@@ -8,7 +8,6 @@ import {
   deliveryNotePdfFileName,
   renderClientNotePdf,
 } from "../../domain/services/delivery-note-pdf.js";
-import { undeliveredOf } from "../../domain/services/undelivered-lines.js";
 import { clientNoteOf } from "../../domain/services/delivery-note-sheet.js";
 import {
   type DeliveryNotePdf,
@@ -54,10 +53,16 @@ export class GetClientNotePdfHandler implements IQueryHandler<
     }
     const parts = await this.documents.partsOf([state.id]);
     const note = clientNoteOf(state, head, billing, parts.get(state.id));
+    const { undelivered, replacing } = await this.documents.mentionsOf(
+      owned.view.lines,
+      notes,
+      state,
+    );
     const bytes = await renderClientNotePdf(
       note,
       await this.documents.art(),
-      undeliveredOf(owned.view.lines, notes, state),
+      undelivered,
+      replacing,
     );
     return { bytes, fileName: deliveryNotePdfFileName(note) };
   }

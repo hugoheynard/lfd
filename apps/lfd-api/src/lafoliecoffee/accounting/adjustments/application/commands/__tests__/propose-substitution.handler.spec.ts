@@ -1,0 +1,137 @@
+import type { SubstitutionSeenView } from "@lfd/contracts";
+
+import { OrderNumberReader } from "../../../../../orders/domain/ports/order-number.reader.js";
+import { AdjustmentReasonInvalidError } from "../../../domain/errors/adjustment-errors.js";
+import {
+  ProposalAlreadyPendingError,
+  ProposalPreviewRefusedError,
+  ProposalSeenChangedError,
+} from "../../../domain/errors/proposal-errors.js";
+import { AdjustmentGestureExecutors } from "../../gestures/adjustment-gesture-executors.js";
+import { ObservedCancellationExecutor } from "../../gestures/observed-cancellation.executor.js";
+import { SubstitutionExecutor } from "../../gestures/substitution.executor.js";
+import { AUTHOR, NOW, proposalScene } from "../../__tests__/proposal-doubles.js";
+import {
+  ScriptedSubstitutionDesk,
+  SUBSTITUTION_SEEN,
+} from "../../__tests__/substitution-desk-double.js";
+import { ProposeSubstitutionCommand } from "../propose-substitution.command.js";
+import { ProposeSubstitutionHandler } from "../propose-substitution.handler.js";
+
+/**
+ * « Un article remplacé » — proposer (`plan-pointage-avant-facture.md`, § 35,
+ * partie 7) : l'aperçu refait côté serveur par le guichet des bons de
+ * livraison, `seen` comparé, une proposition vivante par commande, rien
+ * d'écrit sur la commande.
+ */
+
+class Numbers extends OrderNumberReader {
+  numbersOf(orderIds: readonly string[]): Promise<ReadonlyMap<string, string>> {
+    return Promise.resolve(new Map(orderIds.map((id) => [id, `ORD-${id}`])));
+  }
+}
+
+const ARTICLES = {
+  replaced: { sku: "CRO", quantity: 2 },
+  replacement: { sku: "PAI", quantity: 2, saleUnit: "piece" as const },
+};
+
+function harness() {
+  const scene = proposalScene();
+  const desk = new ScriptedSubstitutionDesk();
+  const executors = new AdjustmentGestureExecutors([
+    new ObservedCancellationExecutor(scene.closure),
+    new SubstitutionExecutor(desk),
+  ]);
+  const handler = new ProposeSubstitutionHandler(
+    executors,
+    scene.proposals,
+    new Numbers(),
+    scene.proposalBell,
+    scene.events,
+    scene.intents,
+    scene.ids,
+    scene.clock,
+    scene.uow,
+  );
+  let key = 0;
+  const propose = (
+    overrides: Partial<{
+      seen: SubstitutionSeenView;
+      reasonCode: "substitution_not_declared" | "other";
+      reason: string;
+    }> = {},
+  ) => {
+    key += 1;
+    return handler.execute(
+      new ProposeSubstitutionCommand(
+        "ord_1",
+        AUTHOR,
+        `intent-${String(key)}`,
+        ARTICLES,
+        overrides.reasonCode ?? "substitution_not_declared",
+        overrides.reason ?? "plus de croissants",
+        overrides.seen ?? SUBSTITUTION_SEEN,
+      ),
+    );
+  };
+  return { ...scene, desk, handler, propose };
+}
+
+describe("ProposeSubstitutionHandler — proposer", () => {
+  it("🔴 écrit une proposition en attente, sans rien remplacer, et le dit au journal", async () => {
+    const h = harness();
+
+    const id = await h.propose();
+
+    expect(h.desk.requests).toEqual([]);
+    expect(h.desk.previews).toEqual([{ orderId: "ord_1", articles: ARTICLES }]);
+    expect(h.proposals.rows.get(id)).toMatchObject({
+      orderId: "ord_1",
+      status: "pending",
+      reasonCode: "substitution_not_declared",
+      reasonText: "plus de croissants",
+      proposedByStaffId: AUTHOR,
+      proposedAt: NOW,
+      act: { gesture: "substitution", payload: ARTICLES, seen: SUBSTITUTION_SEEN },
+    });
+    expect(h.events.factTypes()).toEqual(["accounting_adjustment_proposal.proposed"]);
+  });
+
+  it("dit le refus du guichet tel quel, sans rien écrire", async () => {
+    const h = harness();
+    h.desk.answer = {
+      kind: "refused",
+      code: "delivery_notes.substitution.vat_rate_differs",
+      message: "Pas le même taux.",
+    };
+
+    await expect(h.propose()).rejects.toThrow(ProposalPreviewRefusedError);
+    expect(h.proposals.rows.size).toBe(0);
+  });
+
+  it("refuse un `seen` qui n'est plus celui de l'aperçu : le plafond compte", async () => {
+    const h = harness();
+
+    await expect(h.propose({ seen: { ...SUBSTITUTION_SEEN, ceilingCents: 199 } })).rejects.toThrow(
+      ProposalSeenChangedError,
+    );
+    expect(h.proposals.rows.size).toBe(0);
+  });
+
+  it("refuse « Autre » sans explication, avant l'aperçu", async () => {
+    const h = harness();
+
+    await expect(h.propose({ reasonCode: "other", reason: " " })).rejects.toThrow(
+      AdjustmentReasonInvalidError,
+    );
+    expect(h.desk.previews).toEqual([]);
+  });
+
+  it("une seule proposition vivante par commande", async () => {
+    const h = harness();
+    await h.propose();
+
+    await expect(h.propose()).rejects.toThrow(ProposalAlreadyPendingError);
+  });
+});

@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { DELIVERED_SUPPLEMENT_REASON_CODES } from "../accounting-delivered-supplement.js";
+import { SUBSTITUTION_REASON_CODES } from "../accounting-substitution.js";
 import { cents, count, day, fact, instant, named, payload, subjectLabel } from "./fact.js";
 
 /**
@@ -17,6 +18,12 @@ import { cents, count, day, fact, instant, named, payload, subjectLabel } from "
  * `totalHtCents` et `totalCents` : son montant, sans frais de port — ce que
  * le journal de la croissance compte. Aucun `order.fulfilled`, aucun
  * `commerce.order_placed` ne l'accompagne. 🔴 Type irréversible.
+ *
+ * Un remplacement (`kind = substitution`, § 35, partie 7) dit en plus
+ * l'article qu'il remplace (`replaced`), la correction du bon d'origine
+ * écrite dans la même unité (`correctionId`) et la remise qui ramène le
+ * complément au prix de l'article remplacé (`ceilingCents`, HT, 0 sans elle) ;
+ * son motif est dans la liste du remplacement.
  */
 export const ORDER_SUPPLEMENT_FACTS = {
   "order.supplement_recorded": fact(
@@ -30,8 +37,17 @@ export const ORDER_SUPPLEMENT_FACTS = {
       lines: z.array(z.strictObject({ sku: z.string().min(1), quantity: count() })),
       totalHtCents: cents(),
       totalCents: cents(),
-      reasonCode: z.enum(DELIVERED_SUPPLEMENT_REASON_CODES),
+      reasonCode: z.enum([...DELIVERED_SUPPLEMENT_REASON_CODES, ...SUBSTITUTION_REASON_CODES]),
       reason: z.string().min(1),
+      replaced: z
+        .strictObject({
+          sku: z.string().min(1),
+          quantity: count(),
+          saleUnit: z.enum(["piece", "weight"]),
+        })
+        .optional(),
+      correctionId: z.string().min(1).optional(),
+      ceilingCents: cents().optional(),
     }),
   ),
 };

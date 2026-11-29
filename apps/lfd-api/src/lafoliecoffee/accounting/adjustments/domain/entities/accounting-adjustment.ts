@@ -14,7 +14,8 @@ export type AdjustmentGesture =
   | "stop_order_cancelled"
   | "observed_cancellation"
   | "delivered_correction"
-  | "supplement";
+  | "supplement"
+  | "substitution";
 
 /**
  * Le motif tracé : chaque geste a sa liste (celle des gestes immédiats,

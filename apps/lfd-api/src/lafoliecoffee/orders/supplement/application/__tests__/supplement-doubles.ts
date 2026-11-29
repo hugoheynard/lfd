@@ -311,5 +311,18 @@ export function supplementDesk(intents: OncePerIntent = inMemoryIntents()) {
     intents,
     new DirectUnitOfWork(),
   );
-  return { desk, steps, origins, notes, engagements, quotes, pricer, orders, links, events };
+  return {
+    desk,
+    steps,
+    origins,
+    notes,
+    engagements,
+    quotes,
+    pricer,
+    orders,
+    links,
+    events,
+    judge,
+    writing,
+  };
 }

@@ -22,7 +22,13 @@ model OrderDiscount {
   origin                   String
   /// L'ordre d'application, à partir de 1 — figé, jamais recalculé (§ 18.4).
   rank                     Int
-  /// Opaque, sans clé étrangère ; `NULL` = remise reprise d'avant L9.
+  /// `promotion` | `ceiling` (CHECK, valeurs irréversibles) : `ceiling` est la
+  /// remise qui ramène le complément d'un remplacement au prix de l'article
+  /// remplacé (`plan-pointage-avant-facture.md`, § 36, B2) — sans promotion,
+  /// sous sa propre clé à la facture.
+  kind                     String    @default("promotion")
+  /// Opaque, sans clé étrangère ; `NULL` = remise reprise d'avant L9, ou
+  /// remise de plafond (`kind = ceiling`).
   promotionId              String?   @map("promotion_id")
   /// L'ajustement figé (`CartAdjustment`) ; `NULL` = commande d'avant la
   /// colonne `orders.discount_adjustment`, reprise en `frozen`.

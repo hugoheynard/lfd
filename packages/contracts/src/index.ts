@@ -3919,3 +3919,21 @@ export type {
   ProposeDeliveredSupplementPayload,
   SupplementLinesPayload,
 } from "./accounting-delivered-supplement.js";
+export {
+  SUBSTITUTION_CEILING_LABEL,
+  SUBSTITUTION_REASON_CODES,
+  SUBSTITUTION_REASON_LABELS,
+  previewSubstitutionPayloadSchema,
+  proposeSubstitutionPayloadSchema,
+  substitutionArticlesSchema,
+  substitutionSeenSchema,
+} from "./accounting-substitution.js";
+export type {
+  PreviewSubstitutionPayload,
+  ProposeSubstitutionPayload,
+  SubstitutionActView,
+  SubstitutionArticlesPayload,
+  SubstitutionPreviewView,
+  SubstitutionReasonCode,
+  SubstitutionSeenView,
+} from "./accounting-substitution.js";

@@ -53,6 +53,8 @@ export interface OrderAmountsDiscount {
   readonly amountTtcCents: number | null;
   readonly promotionId: string | null;
   readonly labelFr: string | null;
+  /** `ceiling` : la remise de plafond d'un remplacement. Absente : une promotion. */
+  readonly kind?: "ceiling";
 }
 
 /** Ce que l'agrégat tient, et que la lecture assemble. */
@@ -93,6 +95,7 @@ export function orderAmountsReadingOf(source: OrderAmountsSource): OrderAmountsR
         amountTtcCents: applied.amountTtcCents,
         promotionId: applied.promotionId,
         labelFr: applied.label?.fr ?? null,
+        ...(applied.kind === undefined ? {} : { kind: applied.kind }),
       }),
     ),
     deliveryFeeCents: drafted.deliveryFeeCents,

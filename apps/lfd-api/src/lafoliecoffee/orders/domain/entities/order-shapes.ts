@@ -44,6 +44,17 @@ export interface OrderDiscountLabel {
 }
 
 /**
+ * **La remise qui ramène un complément au prix de l'article remplacé**
+ * (`plan-pointage-avant-facture.md`, § 36, B2) — son montant HT, que
+ * `priceBasket` décide sur le verdict du plafond, et son libellé figé. Elle
+ * n'a pas de promotion : sa trace est le remplacement.
+ */
+export interface CeilingDiscount {
+  readonly cents: number;
+  readonly label: OrderDiscountLabel;
+}
+
+/**
  * **Une remise de panier cumulée**, telle que la composition la retient (plan
  * des promotions, § 18.6, lot M7) — dans l'ordre d'application. L'agrégat
  * rejoue la chaîne et en fige les montants ; il ne reçoit que la trace.
@@ -173,6 +184,14 @@ export interface DraftOrderInput {
    * couvertures. Absente : la remise unique d'hier, ou aucune.
    */
   readonly basketDiscounts?: readonly DraftBasketDiscount[] | undefined;
+  /**
+   * **La remise de plafond** d'un remplacement d'article
+   * (`plan-pointage-avant-facture.md`, § 36, B2) : la dernière étape de la
+   * chaîne, sur toutes les lignes, en HT. Présente, `discountCents` la compte ;
+   * les champs de la remise unique ou `basketDiscounts` ne disent que les
+   * remises de promotion. Une commande `line_ht` seulement. Absente : aucune.
+   */
+  readonly ceilingDiscount?: CeilingDiscount | undefined;
   /** Frais de livraison (zone) déjà résolus, dans l'unité de la méthode (cf. `discountCents`). */
   readonly deliveryFeeCents: number;
   /**

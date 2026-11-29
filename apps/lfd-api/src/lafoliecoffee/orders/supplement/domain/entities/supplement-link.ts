@@ -1,3 +1,5 @@
+import type { SaleUnit } from "@lfd/money";
+
 import { DomainError } from "../../../../../platform/shared/errors/app-error.js";
 
 /** La sorte du complément : un article en plus, ou un article remplacé (P7b). */
@@ -26,6 +28,30 @@ export class SupplementLinkSelfError extends DomainError {
   }
 }
 
+/** Un lien dont la sorte et le remplacement ne vont pas ensemble : la base le refuserait. */
+export class SupplementLinkSubstitutionError extends DomainError {
+  constructor() {
+    super(
+      "orders.supplement.substitution_shape",
+      "Un remplacement nomme l'article remplacé, sa quantité et la correction du bon d'origine, " +
+        "et un complément n'en nomme aucun : rien n'a été fait.",
+    );
+  }
+}
+
+/**
+ * Ce qu'un remplacement remplace (`plan-pointage-avant-facture.md`, § 35,
+ * partie 7) : l'article du bon remis de l'origine, dans l'unité de sa ligne,
+ * et la correction qui l'en retire, écrite dans la même unité.
+ */
+export interface SupplementSubstitution {
+  readonly replacedSku: string;
+  /** Des pièces, ou des grammes au poids. */
+  readonly replacedQuantity: number;
+  readonly replacedSaleUnit: SaleUnit;
+  readonly correctionId: string;
+}
+
 /** Ce que le lien enregistre. */
 export interface SupplementLinkState {
   readonly orderId: string;
@@ -36,6 +62,8 @@ export interface SupplementLinkState {
   readonly recordedAt: Date;
   readonly reasonCode: string;
   readonly reason: string;
+  /** Présent pour un remplacement, et pour lui seul. */
+  readonly substitution?: SupplementSubstitution | undefined;
 }
 
 /**
@@ -51,6 +79,8 @@ export class SupplementLink {
   /**
    * @throws {SupplementLinkReasonError} motif vide ou trop long.
    * @throws {SupplementLinkSelfError} l'origine est le complément.
+   * @throws {SupplementLinkSubstitutionError} un remplacement sans ce qu'il
+   *   remplace, ou un complément qui en nomme un.
    */
   static record(state: SupplementLinkState): SupplementLink {
     const reason = state.reason.trim();
@@ -60,6 +90,26 @@ export class SupplementLink {
     if (state.orderId === state.originOrderId) {
       throw new SupplementLinkSelfError();
     }
+    if (!substitutionFits(state.kind, state.substitution)) {
+      throw new SupplementLinkSubstitutionError();
+    }
     return new SupplementLink({ ...state, reason });
   }
+}
+
+/** `substitution` porte ce qu'il remplace, en entier positif ; `supplement` n'en porte rien. */
+function substitutionFits(
+  kind: SupplementKind,
+  substitution: SupplementSubstitution | undefined,
+): boolean {
+  if (kind !== "substitution") {
+    return substitution === undefined;
+  }
+  return (
+    substitution !== undefined &&
+    substitution.replacedSku.trim() !== "" &&
+    substitution.correctionId !== "" &&
+    Number.isInteger(substitution.replacedQuantity) &&
+    substitution.replacedQuantity > 0
+  );
 }

@@ -13,11 +13,32 @@ export interface OrderedLine {
   readonly saleUnit: SaleUnit;
 }
 
+/** Ce qui a été mis à la place d'un article manquant : l'article, combien, et son bon. */
+export interface ReplacementMention {
+  readonly productName: string;
+  readonly quantity: number;
+  readonly saleUnit: SaleUnit;
+  /** Le bon du complément qui le facture ; `null` s'il n'existe pas encore. */
+  readonly noteNumber: string | null;
+}
+
 /** Ce qui manque encore après un BL : un article, et combien. */
 export interface UndeliveredLine {
   readonly productName: string;
   readonly quantity: number;
   readonly saleUnit: SaleUnit;
+  /**
+   * Ce qui l'a remplacé, quand un remplacement d'article a été constaté
+   * (`plan-pointage-avant-facture.md`, § 35, partie 7). Absent : rien.
+   */
+  readonly replacedBy?: readonly ReplacementMention[];
+}
+
+/** Un article du bon remplacé par un autre : l'article (SKU et unité), et ses remplaçants. */
+export interface SubstitutedOnNote {
+  readonly sku: string;
+  readonly saleUnit: SaleUnit;
+  readonly replacedBy: readonly ReplacementMention[];
 }
 
 const VOIDED = "voided";
@@ -37,12 +58,15 @@ function keyOf(line: { readonly sku: string; readonly saleUnit: SaleUnit }): str
  * c'est exactement « commandé − livré » ; sur un reliquat, ce qui manque après
  * lui. Pur : les données du BL ne changent pas, seul le papier les lit.
  *
- * Dans l'ordre des lignes de commande ; vide quand rien ne manque.
+ * Dans l'ordre des lignes de commande ; vide quand rien ne manque. Un article
+ * remplacé par un autre (`substituted`) dit par quoi : « Baguette tradition ×2
+ * — remplacée par Pain de campagne ×2 (BL …) ».
  */
 export function undeliveredOf(
   ordered: readonly OrderedLine[],
   notes: readonly DeliveryNoteState[],
   note: DeliveryNoteState,
+  substituted: readonly SubstitutedOnNote[] = [],
 ): readonly UndeliveredLine[] {
   const counted = notes.filter(
     (other) => other.id !== note.id && other.status !== VOIDED && other.rank <= note.rank,
@@ -52,15 +76,22 @@ export function undeliveredOf(
     delivered.set(keyOf(line), (delivered.get(keyOf(line)) ?? 0) + line.quantity);
   }
   const missing: UndeliveredLine[] = [];
+  const told = new Set<string>();
   for (const line of ordered) {
     const left = delivered.get(keyOf(line)) ?? 0;
     const used = Math.min(left, line.quantity);
     delivered.set(keyOf(line), left - used);
     if (line.quantity > used) {
+      // Dit une fois, sur la première ligne manquante de l'article.
+      const replacedBy = told.has(keyOf(line))
+        ? []
+        : substituted.filter((one) => keyOf(one) === keyOf(line)).flatMap((one) => one.replacedBy);
+      told.add(keyOf(line));
       missing.push({
         productName: line.productName,
         quantity: line.quantity - used,
         saleUnit: line.saleUnit,
+        ...(replacedBy.length === 0 ? {} : { replacedBy }),
       });
     }
   }

@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { DELIVERED_CORRECTION_REASON_CODES } from "../accounting-delivered-correction.js";
+import { SUBSTITUTION_REASON_CODES } from "../accounting-substitution.js";
 import { cents, count, fact, payload, subjectLabel } from "./fact.js";
 
 /**
@@ -16,7 +17,9 @@ import { cents, count, fact, payload, subjectLabel } from "./fact.js";
  * : le bon et sa version neuve ; `departing`
  * : ce qui est vraiment parti, article par article ; `billableBeforeCents` et
  * `billableAfterCents` : le montant facturable du bon avant et après ;
- * `replaced` : une correction vivante a été remplacée. 🔴 Type irréversible.
+ * `replaced` : une correction vivante a été remplacée. Un remplacement
+ * d'article (§ 35, partie 7) corrige aussi le bon : son motif est alors dans
+ * la liste du remplacement. 🔴 Type irréversible.
  */
 export const DELIVERED_CORRECTION_FACTS = {
   "order.delivered_corrected": fact(
@@ -28,7 +31,7 @@ export const DELIVERED_CORRECTION_FACTS = {
       departing: z.array(z.strictObject({ sku: z.string().min(1), quantity: count() })),
       billableBeforeCents: cents(),
       billableAfterCents: cents(),
-      reasonCode: z.enum(DELIVERED_CORRECTION_REASON_CODES),
+      reasonCode: z.enum([...DELIVERED_CORRECTION_REASON_CODES, ...SUBSTITUTION_REASON_CODES]),
       reason: z.string().min(1),
       replaced: z.boolean(),
     }),

@@ -39,8 +39,21 @@ export class DeliveredCorrectionWriting {
     private readonly clock: Clock,
   ) {}
 
-  async write(judged: JudgedCorrection, request: DeliveredCorrectionRequest): Promise<void> {
-    const { order, note, departing, outcome } = judged;
+  async write(judged: JudgedCorrection, request: CorrectionWriteRequest): Promise<void> {
+    await this.apply(judged, await this.record(judged, request), request);
+  }
+
+  /**
+   * La première moitié : la correction écrite — l'ancienne, s'il y en a une,
+   * marquée remplacée d'abord. Le remplacement d'un article (P7b) écrit son
+   * complément entre les deux moitiés : le lien du complément nomme cette
+   * correction, et le bon d'origine, figé ensuite, nomme le complément.
+   */
+  async record(
+    judged: JudgedCorrection,
+    request: CorrectionWriteRequest,
+  ): Promise<RecordedCorrection> {
+    const { order, departing } = judged;
     const live = await this.corrections.liveOf(order.orderId);
     const correction = DeliveredCorrection.record(
       {
@@ -56,6 +69,16 @@ export class DeliveredCorrectionWriting {
       live,
     );
     await this.corrections.save(correction, live);
+    return { id: correction.id, replaced: live !== null };
+  }
+
+  /** La seconde moitié : le bon remis réécrit et ses parts, le solde corrigé, le fait. */
+  async apply(
+    judged: JudgedCorrection,
+    recorded: RecordedCorrection,
+    request: CorrectionWriteRequest,
+  ): Promise<void> {
+    const { order, note, departing, outcome } = judged;
     note.correctAfterHandover(outcome.source);
     await this.departures.rewriteAfterCorrection(note);
     await this.notes.save(note);
@@ -73,8 +96,20 @@ export class DeliveredCorrectionWriting {
         billableAfterCents: outcome.billableAfterCents,
         reasonCode: request.reasonCode,
         reason: request.reason,
-        replaced: live !== null,
+        replaced: recorded.replaced,
       }),
     );
   }
+}
+
+/** Ce que l'écriture tient de la demande : qui a constaté, pour quelle proposition, et pourquoi. */
+export type CorrectionWriteRequest = Pick<
+  DeliveredCorrectionRequest,
+  "reasonCode" | "reason" | "staffUserId" | "proposalId"
+>;
+
+/** La correction écrite : son identifiant, et si elle en remplace une vivante. */
+export interface RecordedCorrection {
+  readonly id: string;
+  readonly replaced: boolean;
 }

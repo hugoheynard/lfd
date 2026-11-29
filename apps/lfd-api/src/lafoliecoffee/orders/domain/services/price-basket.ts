@@ -3,6 +3,7 @@ import { lineTotalCents } from "@lfd/money";
 
 import { quantityOf } from "../value-objects/order-line.js";
 import type { OrderVatMethod } from "../value-objects/order-vat-method.js";
+import { cappedDiscountOf } from "./basket-ceiling.js";
 import { replayBasketDiscounts } from "./basket-discount-replay.js";
 import {
   NO_BASKET_PROMOTION,
@@ -67,7 +68,14 @@ export function priceBasket(
     context.replayed === null
       ? null
       : replayBasketDiscounts(context.replayed.discounts, context.replayed.lines, priced);
-  const discount: BasketDiscount = replay ?? discountOf(priced, chosen);
+  // Le plafond d'un remplacement d'article, s'il y en a un, est la dernière
+  // étape : après le rejeu, sur ce que les remises ont laissé (§ 36, B2).
+  const discount: BasketDiscount = cappedDiscountOf(
+    replay ?? discountOf(priced, chosen),
+    subtotalCents,
+    verdicts.ceiling,
+    cart.vatMethod,
+  );
   const { freeDeliveryProgress, ...terms } = basketTermsOf({
     lines: context.lines,
     known: context.known,

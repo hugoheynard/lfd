@@ -25,6 +25,8 @@ export interface InvoiceBasketDiscountSplit {
   readonly promotionId: string | null;
   readonly label: string | null;
   readonly byRate: readonly RatedCents[];
+  /** `ceiling` : la remise de plafond d'un remplacement, sous sa propre clé. Absente : une promotion. */
+  readonly kind?: "ceiling";
 }
 
 /** Ce que les remises chaînées laissent au bon de fidélité. */
@@ -118,6 +120,7 @@ function frozenSplitsOf(order: FrozenInvoiceOrder): readonly InvoiceBasketDiscou
     splits.push({
       promotionId: discount.promotionId,
       label: discount.label,
+      ...(discount.kind === undefined ? {} : { kind: discount.kind }),
       byRate: toRated(
         byRate(
           discount.parts.map((part) => ({ vatRate: part.rate, amountCents: part.amountCents })),

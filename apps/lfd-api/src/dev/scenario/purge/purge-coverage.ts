@@ -104,7 +104,8 @@ export const SCENARIO_PURGED_TABLES: readonly PurgedTable[] = [
   {
     table: "public.delivery_note_correction",
     purgedIn: COMMERCE,
-    referencedBy: ["public.delivery_note_correction"],
+    // Le remplacement d'un article nomme sa correction ; il part avant elle.
+    referencedBy: ["public.delivery_note_correction", "public.order_supplement"],
   },
   {
     table: "public.order_discounts",

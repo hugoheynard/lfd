@@ -465,6 +465,9 @@ export const KEY_LABELS_BY_TYPE: Readonly<
     pricedAsOf: 'Au prix du',
     totalHtCents: 'Montant (HT)',
     totalCents: 'Montant (TTC)',
+    replaced: 'Article remplacé',
+    correctionId: 'Correction du bon d’origine',
+    ceilingCents: 'Ramené au prix de l’article remplacé (HT)',
   },
 };
 

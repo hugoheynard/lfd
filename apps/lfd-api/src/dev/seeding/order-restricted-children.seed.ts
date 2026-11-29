@@ -31,15 +31,16 @@ export async function dropOrderRestrictedChildren(
   await prisma.deliveryNoteLine.deleteMany({ where: { note: { order: orders } } });
   await prisma.deliveryNoteVersion.deleteMany({ where: { note: { order: orders } } });
   await prisma.deliveryNote.deleteMany({ where: { order: orders } });
+  // Le complément constaté après coup tient sa commande, son origine et, pour
+  // un remplacement, la correction du bon d'origine : il part avant elle.
+  await prisma.orderSupplement.deleteMany({
+    where: { OR: [{ order: orders }, { originOrder: orders }] },
+  });
   // Le livré corrigé tient sa commande ; une instruction retire aussi ses remplacées.
   await prisma.deliveryNoteCorrection.deleteMany({ where: { order: orders } });
   // Le reliquat tient sa commande d'origine et celle qui en est issue.
   await prisma.backorder.deleteMany({
     where: { OR: [{ originOrder: orders }, { convertedOrder: orders }] },
-  });
-  // Le complément constaté après coup tient sa commande et son origine.
-  await prisma.orderSupplement.deleteMany({
-    where: { OR: [{ order: orders }, { originOrder: orders }] },
   });
   // La décision d'abord : elle tient le manque de son envoi.
   await prisma.orderShortfallDecision.deleteMany({ where: { order: orders } });

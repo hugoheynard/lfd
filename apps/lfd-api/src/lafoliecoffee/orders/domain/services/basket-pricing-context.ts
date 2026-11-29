@@ -8,7 +8,7 @@ import type {
   WindowMode,
 } from "@lfd/contracts";
 
-import type { DraftOrderInput } from "../entities/order-shapes.js";
+import type { DraftOrderInput, OrderDiscountLabel } from "../entities/order-shapes.js";
 import type { OrderLineClassification } from "../ports/order-line-classification.reader.js";
 import type { OrderLineInput, OrderLineSnapshot } from "../value-objects/order-line.js";
 import type { OrderVatMethod } from "../value-objects/order-vat-method.js";
@@ -127,6 +127,20 @@ export interface BasketCart {
  */
 export interface BasketVerdicts {
   readonly lateFee: LateFeeAdjustment | null;
+  /**
+   * **Le plafond d'un remplacement d'article** (`plan-pointage-avant-facture.md`,
+   * § 36, B2) : ce que les marchandises du complément peuvent coûter au plus,
+   * HT après les remises rejouées. Au-delà, une remise du dépassement entre en
+   * dernière étape. Absent ou `null` : aucun plafond — tout autre chiffrage.
+   */
+  readonly ceiling?: BasketCeiling | null | undefined;
+}
+
+/** Le plafond d'un complément de remplacement, et le libellé de la remise qu'il pose. */
+export interface BasketCeiling {
+  /** HT, en centimes, ≥ 0 : le plus que les marchandises remisées peuvent coûter. */
+  readonly maxNetHtCents: number;
+  readonly label: OrderDiscountLabel;
 }
 
 /**
@@ -147,6 +161,7 @@ export type BasketTerms = Pick<
   | "discountPromotionId"
   | "discountTerms"
   | "basketDiscounts"
+  | "ceilingDiscount"
   | "deliveryFeeCents"
   | "deliveryFeeAdjustment"
   | "freeDelivery"

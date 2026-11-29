@@ -1,0 +1,119 @@
+import {
+  substitutionArticlesSchema,
+  substitutionSeenSchema,
+  type AdjustmentProposalView,
+} from "@lfd/contracts";
+import { Injectable } from "@nestjs/common";
+import type { z } from "zod";
+
+import { SubstitutionDesk } from "../../../../delivery-notes/domain/ports/substitution.desk.js";
+import type { SubstitutionSeen } from "../../../../delivery-notes/domain/services/substitution-outcome.js";
+import type { GestureResult } from "../../domain/entities/adjustment-proposal.js";
+import { SubstitutionReason } from "../../domain/value-objects/substitution-reason.js";
+import {
+  AdjustmentGestureExecutor,
+  type GestureExecution,
+  type GesturePreview,
+} from "./adjustment-gesture-executor.js";
+
+/** Ce que propose un remplacement : l'article remplacé, et le remplaçant. */
+const substitutionPayloadSchema = substitutionArticlesSchema;
+
+export type SubstitutionPayload = z.infer<typeof substitutionPayloadSchema>;
+export type SubstitutionSeenDocument = z.infer<typeof substitutionSeenSchema>;
+
+/**
+ * **Le remplacement d'un article, quatrième geste validé à deux**
+ * (`plan-pointage-avant-facture.md`, § 35, partie 7, révisé par le § 36) : il
+ * enveloppe le guichet que les bons de livraison publient, `SubstitutionDesk`.
+ * Les bons rejugent la correction, les commandes le complément, et le
+ * remplacement compare `seen` sous le verrou de la commande avant d'écrire
+ * les deux dans une seule unité, au nom de l'auteur. Aucun prestataire : rien
+ * n'interrompt le geste, et une panne technique reprend seule.
+ */
+@Injectable()
+export class SubstitutionExecutor extends AdjustmentGestureExecutor<
+  SubstitutionPayload,
+  SubstitutionSeenDocument
+> {
+  readonly gesture = "substitution";
+  readonly label = "article remplacé";
+  readonly payloadSchema = substitutionPayloadSchema;
+  readonly seenSchema = substitutionSeenSchema;
+
+  constructor(private readonly desk: SubstitutionDesk) {
+    super();
+  }
+
+  /** @throws {AdjustmentReasonInvalidError} hors liste, « Autre » sans texte, ou un texte trop long. */
+  reasonOf(reasonCode: string, reasonText: string): SubstitutionReason {
+    return SubstitutionReason.of(reasonCode, reasonText);
+  }
+
+  async preview(
+    orderId: string,
+    payload: SubstitutionPayload,
+  ): Promise<GesturePreview<SubstitutionSeenDocument>> {
+    const preview = await this.desk.preview(orderId, payload);
+    return preview.kind === "possible"
+      ? { kind: "possible", seen: seenDocumentOf(preview.seen) }
+      : preview;
+  }
+
+  /** Rend la commande de complément créée, plate : la validation la garde et la rend au rejeu. */
+  async execute(
+    execution: GestureExecution<SubstitutionPayload, SubstitutionSeenDocument>,
+  ): Promise<GestureResult> {
+    const reason = this.reasonOf(execution.reasonCode, execution.reasonText);
+    const placed = await this.desk.close({
+      orderId: execution.orderId,
+      articles: execution.payload,
+      reasonCode: reason.code,
+      reason: reason.describe(),
+      staffUserId: execution.authorStaffId,
+      proposalId: execution.proposalId,
+      seen: execution.seen,
+      intent: execution.intent,
+    });
+    return {
+      supplementOrderId: placed.supplementOrderId,
+      supplementOrderNumber: placed.supplementOrderNumber,
+    };
+  }
+
+  /** Aucun prestataire : seules les erreurs techniques reprennent, sans être nommées ici. */
+  interrupts(): boolean {
+    return false;
+  }
+
+  actViewOf(
+    payload: SubstitutionPayload,
+    seen: SubstitutionSeenDocument,
+  ): AdjustmentProposalView["act"] {
+    return {
+      gesture: "substitution",
+      replaced: payload.replaced,
+      replacement: payload.replacement,
+      seen,
+    };
+  }
+}
+
+/** `seen` tel que la proposition le range : un document plat, sans tableau en lecture seule. */
+function seenDocumentOf(seen: SubstitutionSeen): SubstitutionSeenDocument {
+  return {
+    correction: {
+      billableBeforeCents: seen.correction.billableBeforeCents,
+      billableAfterCents: seen.correction.billableAfterCents,
+    },
+    supplement: {
+      totalHtCents: seen.supplement.totalHtCents,
+      totalCents: seen.supplement.totalCents,
+      unitPrices: seen.supplement.unitPrices.map(({ sku, unitPriceMillicents }) => ({
+        sku,
+        unitPriceMillicents,
+      })),
+    },
+    ceilingCents: seen.ceilingCents,
+  };
+}

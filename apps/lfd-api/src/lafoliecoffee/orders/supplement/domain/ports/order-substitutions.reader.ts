@@ -1,0 +1,43 @@
+import type { SaleUnit } from "@lfd/money";
+
+/** Un article, tel qu'un bon l'imprime : son nom et sa quantité, des grammes au poids. */
+export interface SubstitutedArticle {
+  readonly sku: string;
+  readonly productName: string;
+  readonly quantity: number;
+  readonly saleUnit: SaleUnit;
+}
+
+/**
+ * **Un remplacement d'article, tel que les bons le disent**
+ * (`plan-pointage-avant-facture.md`, § 35, partie 7) : le bon d'origine
+ * imprime « Baguette tradition ×2 — remplacée par Pain de campagne ×2 (BL …) »,
+ * et celui du complément « En remplacement de Baguette tradition ×2 (CMD-…) ».
+ */
+export interface OrderSubstitution {
+  readonly originOrderId: string;
+  readonly originOrderNumber: string;
+  readonly supplementOrderId: string;
+  readonly supplementOrderNumber: string;
+  /** Le bon du complément, `null` tant qu'il n'existe pas (dans l'unité qui l'écrit). */
+  readonly supplementNoteNumber: string | null;
+  readonly replaced: SubstitutedArticle;
+  /** Les lignes du complément, dans leur ordre. */
+  readonly replacements: readonly SubstitutedArticle[];
+}
+
+/**
+ * Port de **lecture** des remplacements (`order_supplement`, `kind =
+ * substitution`) que les commandes publient pour le papier des bons : ceux
+ * dont la commande est l'origine ou le complément. Une seule lecture par lot.
+ */
+export abstract class OrderSubstitutionsReader {
+  abstract substitutionsOf(orderIds: readonly string[]): Promise<readonly OrderSubstitution[]>;
+}
+
+/** Aucun remplacement : le papier ne dit rien de plus. */
+export class NoOrderSubstitutions extends OrderSubstitutionsReader {
+  substitutionsOf(): Promise<readonly OrderSubstitution[]> {
+    return Promise.resolve([]);
+  }
+}

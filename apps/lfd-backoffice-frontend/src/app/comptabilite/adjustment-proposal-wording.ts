@@ -22,6 +22,7 @@ import {
   type ObservedCancellationPreviewView,
   type ObservedCancellationRegime,
   type ObservedCancellationSeenView,
+  type SubstitutionSeenView,
 } from '@lfd/contracts';
 import type { FoldBadgeVariant, FoldSelectOption } from 'fold-ng';
 
@@ -112,6 +113,20 @@ export function supplementSeenBefore(seen: DeliveredSupplementSeenView): string 
 /** « Complément — 13,19 € TTC » : le même complément, toutes taxes. */
 export function supplementSeenAfter(seen: DeliveredSupplementSeenView): string {
   return `Complément — ${euros(seen.totalCents)} TTC`;
+}
+
+/** Le titre d'un remplacement d'article (`plan-pointage-avant-facture.md`, § 35, partie 7). */
+export const SUBSTITUTION_TITLE = 'Article remplacé';
+
+/** « Bon remis — 42,50 € » : ce que le client payait avant le remplacement. */
+export function substitutionSeenBefore(seen: SubstitutionSeenView): string {
+  return `Bon remis — ${euros(seen.correction.billableBeforeCents)}`;
+}
+
+/** « Bon corrigé et complément — 41,90 € » : ce qu'il paiera, jamais plus qu'avant. */
+export function substitutionSeenAfter(seen: SubstitutionSeenView): string {
+  const after = seen.correction.billableAfterCents + seen.supplement.totalCents;
+  return `Bon corrigé et complément — ${euros(after)}`;
 }
 
 /** L'argent, ligne par ligne, tel que l'aperçu le dit avant de proposer. */

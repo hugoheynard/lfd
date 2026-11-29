@@ -138,7 +138,15 @@ export interface BasketDiscountTrace {
   readonly label: OrderDiscountLabel | null;
   /** Les termes figés, que la révision rejoue (plan des remises acquises) ; `null` = inconnus. */
   readonly terms: FrozenDiscountTerms | null;
+  /**
+   * `ceiling` : la remise de plafond d'un remplacement (§ 36, B2), sans
+   * promotion. Absente : une remise de promotion (`order_discounts.kind`).
+   */
+  readonly kind?: typeof CEILING_DISCOUNT_KIND;
 }
+
+/** La sorte de la remise de plafond, telle que `order_discounts.kind` l'écrit (CHECK). */
+export const CEILING_DISCOUNT_KIND = "ceiling";
 
 /**
  * Les étapes, avec ce qui les a produites — une trace par étape, dans le
@@ -169,9 +177,32 @@ export function singleBasketTraces(trace: {
 
 /**
  * Ce qui a produit chaque étape de remise : les remises cumulées une à une
- * (lot M7), ou la remise unique des colonnes `discount_*`.
+ * (lot M7), ou la remise unique des colonnes `discount_*` — puis, pour le
+ * complément d'un remplacement, la remise de plafond, dernière étape.
  */
 export function basketTracesOf(input: DraftOrderInput): readonly BasketDiscountTrace[] {
+  const promotions = promotionTracesOf(input);
+  const ceiling = input.ceilingDiscount;
+  if (ceiling === undefined) {
+    return promotions;
+  }
+  // Une remise unique qui ne retire rien n'a pas d'étape : sa trace ne doit
+  // pas prendre le rang du plafond.
+  const kept = input.discountCents - ceiling.cents > 0 ? promotions : [];
+  return [
+    ...kept,
+    {
+      promotionId: null,
+      adjustment: { mode: "amount", cents: ceiling.cents },
+      label: ceiling.label,
+      terms: null,
+      kind: CEILING_DISCOUNT_KIND,
+    },
+  ];
+}
+
+/** Les remises de promotion : cumulées une à une, ou la remise unique des colonnes. */
+function promotionTracesOf(input: DraftOrderInput): readonly BasketDiscountTrace[] {
   if (input.basketDiscounts !== undefined) {
     return input.basketDiscounts.map(({ promotionId, adjustment, label, terms }) => ({
       promotionId,

@@ -6,25 +6,38 @@
 /// refusée au COMMIT (déclencheur différé `order_supplement_link_required`).
 ///
 /// `kind` admet `supplement` (un article en plus) et `substitution` (un article
-/// remplacé, P7b, qui ajoutera ses colonnes). `proposalId` est la proposition
-/// validée qui l'a demandée, identifiant opaque comme dans la trace
+/// remplacé, P7b). Un remplacement dit ce qu'il remplace (`replacedSku`,
+/// `replacedQuantity`, `replacedSaleUnit`) et nomme la correction du bon de
+/// l'origine écrite dans la même unité (`correctionId`) : tous ensemble pour
+/// `substitution`, tous absents sinon (CHECK `order_supplement_substitution_shape`).
+/// `proposalId` est la proposition validée qui l'a demandée, identifiant opaque
+/// comme dans la trace
 /// (`accounting_adjustment.proposal_id`). `recordedByStaffId` est la fiche de
 /// qui l'a constaté, sans clé étrangère, comme `orders.placed_by_staff_id`.
 /// Écrite une fois, jamais modifiée.
 model OrderSupplement {
-  orderId           String   @id @map("order_id")
-  order             Order    @relation("SupplementOrder", fields: [orderId], references: [id], onDelete: Restrict)
-  originOrderId     String   @map("origin_order_id")
-  originOrder       Order    @relation("SupplementOrigin", fields: [originOrderId], references: [id], onDelete: Restrict)
+  orderId           String                  @id @map("order_id")
+  order             Order                   @relation("SupplementOrder", fields: [orderId], references: [id], onDelete: Restrict)
+  originOrderId     String                  @map("origin_order_id")
+  originOrder       Order                   @relation("SupplementOrigin", fields: [originOrderId], references: [id], onDelete: Restrict)
   /// `supplement` | `substitution` (CHECK, valeurs irréversibles).
   kind              String
-  proposalId        String   @unique @map("proposal_id")
-  recordedByStaffId String   @map("recorded_by_staff_id")
-  recordedAt        DateTime @map("recorded_at") @db.Timestamptz(3)
+  proposalId        String                  @unique @map("proposal_id")
+  recordedByStaffId String                  @map("recorded_by_staff_id")
+  recordedAt        DateTime                @map("recorded_at") @db.Timestamptz(3)
   /// Le motif du geste, dans la liste du complément (CHECK).
-  reasonCode        String   @map("reason_code")
+  reasonCode        String                  @map("reason_code")
   /// Le motif en toutes lettres, « Libellé — texte ».
   reason            String
+  /// L'article remplacé, tel que le bon remis de l'origine le porte.
+  replacedSku       String?                 @map("replaced_sku")
+  /// Des pièces, ou des grammes au poids.
+  replacedQuantity  Int?                    @map("replaced_quantity")
+  /// `piece` | `weight`.
+  replacedSaleUnit  String?                 @map("replaced_sale_unit")
+  /// La correction du bon de l'origine qui retire l'article remplacé.
+  correctionId      String?                 @unique @map("correction_id")
+  correction        DeliveryNoteCorrection? @relation(fields: [correctionId], references: [id], onDelete: Restrict)
 
   @@index([originOrderId])
   @@map("order_supplement")

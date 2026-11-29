@@ -1,5 +1,6 @@
 import type { ClientNote } from "@lfd/contracts";
 
+import type { ReplacingMention } from "./substitution-mentions.js";
 import type { UndeliveredLine } from "./undelivered-lines.js";
 
 /**
@@ -15,4 +16,9 @@ import type { UndeliveredLine } from "./undelivered-lines.js";
 export interface RenderedClientNote {
   readonly note: ClientNote;
   readonly undelivered: readonly UndeliveredLine[];
+  /**
+   * Ce que ce bon remplace — le bon d'un complément de remplacement d'article
+   * (`plan-pointage-avant-facture.md`, § 35, partie 7). Absent : rien.
+   */
+  readonly replacing?: readonly ReplacingMention[];
 }

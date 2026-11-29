@@ -22,8 +22,16 @@ export class GetAdminClientNotePdfHandler implements IQueryHandler<
   constructor(private readonly documents: DeliveryNoteDocuments) {}
 
   async execute(query: GetAdminClientNotePdfQuery): Promise<DeliveryNotePdf> {
-    const { note, undelivered } = await this.documents.clientNote(query.orderId, query.noteNumber);
-    const bytes = await renderClientNotePdf(note, await this.documents.art(), undelivered);
+    const { note, undelivered, replacing } = await this.documents.clientNote(
+      query.orderId,
+      query.noteNumber,
+    );
+    const bytes = await renderClientNotePdf(
+      note,
+      await this.documents.art(),
+      undelivered,
+      replacing,
+    );
     return { bytes, fileName: deliveryNotePdfFileName(note) };
   }
 }

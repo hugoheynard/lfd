@@ -3,6 +3,7 @@ import { z } from "zod";
 import { ADJUSTMENT_REASON_TEXT_MAX } from "./accounting-adjustment.js";
 import type { DeliveredCorrectionActView } from "./accounting-delivered-correction.js";
 import type { DeliveredSupplementActView } from "./accounting-delivered-supplement.js";
+import type { SubstitutionActView } from "./accounting-substitution.js";
 import {
   OBSERVED_CANCELLATION_CAUSES,
   type ObservedCancellationCause,
@@ -12,9 +13,10 @@ import {
  * **La validation à deux des rattrapages d'argent**
  * (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
  * §§ 26, 29 et 30) : une personne propose, une autre valide, et l'effet n'a
- * lieu qu'à la validation. Trois gestes : l'annulation constatée, le livré
- * corrigé (§§ 33 et 34, `accounting-delivered-correction.ts`) et le complément
- * constaté après coup (§§ 35 et 36, `accounting-delivered-supplement.ts`).
+ * lieu qu'à la validation. Quatre gestes : l'annulation constatée, le livré
+ * corrigé (§§ 33 et 34, `accounting-delivered-correction.ts`), le complément
+ * constaté après coup (§§ 35 et 36, `accounting-delivered-supplement.ts`) et
+ * le remplacement d'un article (§ 35, partie 7, `accounting-substitution.ts`).
  *
  * Lire et proposer : `b2b_accounting_adjustments` ; valider et refuser :
  * `b2b_accounting_adjustments_approval:write` ; valider sa propre
@@ -47,6 +49,7 @@ export const ADJUSTMENT_PROPOSAL_GESTURES = [
   "observed_cancellation",
   "delivered_correction",
   "supplement",
+  "substitution",
 ] as const;
 export type AdjustmentProposalGesture = (typeof ADJUSTMENT_PROPOSAL_GESTURES)[number];
 
@@ -204,7 +207,10 @@ export interface AdjustmentProposalView {
   readonly orderReference: string;
   /** Ce que le geste propose : `act.gesture` dit lequel. */
   readonly act:
-    ObservedCancellationActView | DeliveredCorrectionActView | DeliveredSupplementActView;
+    | ObservedCancellationActView
+    | DeliveredCorrectionActView
+    | DeliveredSupplementActView
+    | SubstitutionActView;
   /** Le texte libre saisi, vide s'il n'y en a pas. */
   readonly reason: string;
   readonly status: AdjustmentProposalStatus;

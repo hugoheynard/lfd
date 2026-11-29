@@ -5,7 +5,9 @@
 > client (C6, 2026-10-13) passe par la même transaction et n'en ajoute aucun.
 > L'annulation constatée (V1, 2026-11-29) ajoute la seconde ligne `orders`
 > d'un doublon ; sa validation à deux (V2, 2026-11-29) prend la proposition
-> AVANT tout le reste.
+> AVANT tout le reste. Le complément constaté après coup (P7) et le
+> remplacement d'un article (P7b, 2026-11-29) prennent la ligne `orders` de
+> l'origine d'abord, puis n'écrivent que des lignes neuves ou tenues par elle.
 > Les gestes eux-mêmes : [`annulation-par-le-staff.md`](annulation-par-le-staff.md)
 > (§C3.4 ter, §C5.3, §C5.4),
 > [`fusion-du-bon.md`](fusion-du-bon.md) (§C3b.5) et
@@ -64,19 +66,21 @@ Ce qui rend le graphe sûr, vérifié dans le code le 2026-10-12 :
   ne serait pas binaire : sans `COLLATE "C"`, deux gestes pourraient verrouiller
   les mêmes lignes dans deux ordres différents et s'attendre l'un l'autre.
 
-| Geste                                         | Ordre des verrous                                                                                                                      | État      |
-| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| annulation, staff ou client (C3 à C6)         | ligne `orders` → journée du fournil → titulaire du bon                                                                                 | bâti      |
-| abandon, expiration boutique, échec à l'arrêt | ligne `orders` → titulaire du bon                                                                                                      | bâti      |
-| passation qui engage un bon                   | titulaire du bon (puis insertion, aucune ligne existante prise)                                                                        | bâti      |
-| passage de nuit (reliquats, expiration)       | titulaire du bon ; commande relue **sans** `FOR UPDATE`                                                                                | bâti      |
-| facture carte                                 | ligne `orders` → compteur                                                                                                              | bâti      |
-| émission mensuelle                            | lignes `orders` du groupe (`COLLATE "C"`) → compteur                                                                                   | bâti (C5) |
-| constitution d'un lot de prélèvement          | entité → lignes `orders` des candidats (`COLLATE "C"`)                                                                                 | bâti (C5) |
-| « régler autrement »                          | ligne `orders`                                                                                                                         | bâti (C5) |
-| annulation constatée (V1)                     | ligne(s) `orders` (`COLLATE "C"`) → journée → feuille → bac → réserve triée par SKU → BL → titulaire du bon → reliquat → remboursement | bâti (V1) |
-| validation d'une proposition (V2)             | proposition (seule, unité 1) ; le geste du commerce hors de ses unités ; proposition → ligne `orders` (chute du pointage, unité 2)     | bâti (V2) |
-| pointage, émission : proposition vivante      | lues SANS verrou sous leurs lignes `orders`                                                                                            | bâti (V2) |
+| Geste                                         | Ordre des verrous                                                                                                                                                   | État       |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| annulation, staff ou client (C3 à C6)         | ligne `orders` → journée du fournil → titulaire du bon                                                                                                              | bâti       |
+| abandon, expiration boutique, échec à l'arrêt | ligne `orders` → titulaire du bon                                                                                                                                   | bâti       |
+| passation qui engage un bon                   | titulaire du bon (puis insertion, aucune ligne existante prise)                                                                                                     | bâti       |
+| passage de nuit (reliquats, expiration)       | titulaire du bon ; commande relue **sans** `FOR UPDATE`                                                                                                             | bâti       |
+| facture carte                                 | ligne `orders` → compteur                                                                                                                                           | bâti       |
+| émission mensuelle                            | lignes `orders` du groupe (`COLLATE "C"`) → compteur                                                                                                                | bâti (C5)  |
+| constitution d'un lot de prélèvement          | entité → lignes `orders` des candidats (`COLLATE "C"`)                                                                                                              | bâti (C5)  |
+| « régler autrement »                          | ligne `orders`                                                                                                                                                      | bâti (C5)  |
+| annulation constatée (V1)                     | ligne(s) `orders` (`COLLATE "C"`) → journée → feuille → bac → réserve triée par SKU → BL → titulaire du bon → reliquat → remboursement                              | bâti (V1)  |
+| validation d'une proposition (V2)             | proposition (seule, unité 1) ; le geste du commerce hors de ses unités ; proposition → ligne `orders` (chute du pointage, unité 2)                                  | bâti (V2)  |
+| pointage, émission : proposition vivante      | lues SANS verrou sous leurs lignes `orders`                                                                                                                         | bâti (V2)  |
+| complément constaté après coup (P7)           | ligne `orders` de l'origine → sociétés (`FOR SHARE`, la passation) → commande neuve, son BL, son solde, son lien                                                    | bâti (P7)  |
+| remplacement d'un article (P7b)               | ligne `orders` de l'origine → correction → sociétés (`FOR SHARE`) → commande neuve, son lien, son BL, son solde → BL de l'origine et ses parts → solde de l'origine | bâti (P7b) |
 
 ## L'annulation constatée — _V1_
 
@@ -133,6 +137,29 @@ Le pointage et l'émission lisent les propositions vivantes **sans les
 verrouiller**, sous leurs propres lignes `orders` : verrouiller la
 proposition là inverserait l'ordre (`orders` → proposition) et ferait
 attendre la validation contre la facture.
+
+### Le complément et le remplacement — _P7_, _P7b_
+
+Les deux gestes sont exécutés par la validation à deux (ci-dessus), et
+chacun dans UNE unité, sous l'intention de la proposition
+([`plan-pointage-avant-facture.md`](../../comptabilite/facturation/plan-pointage-avant-facture.md), § 35) :
+
+- **le complément** verrouille la ligne `orders` de son origine, la relit et
+  la rejuge, puis écrit la commande neuve — la passation prend les sociétés en
+  `FOR SHARE`, comme toute passation —, sa remise, son bon né remis et son
+  solde, puis le lien `order_supplement` ;
+- **le remplacement** verrouille la ligne `orders` de la commande, rejuge la
+  correction et le complément, compare `seen`, puis écrit la correction
+  (`delivery_note_correction`), le complément et son lien — qui nomme la
+  correction —, et seulement ensuite le bon d'origine (version + 1, ses parts
+  de remise) et son solde. Le bon d'origine vient en dernier parce que sa
+  version figée dit par quoi l'article a été remplacé, sur le bon du
+  complément : il faut que ce bon existe quand elle se compose.
+
+Ce dernier ordre ne crée aucun cycle : tout geste qui touche le bon ou le
+solde d'une commande — le suivi, le réconciliateur, la remise, la correction
+— prend d'abord SA ligne `orders`, que le remplacement tient déjà ; les autres
+lignes écrites sont neuves, et personne ne les attend.
 
 ## Annulation contre facture mensuelle — _C5_
 

@@ -1,0 +1,97 @@
+import type { SaleUnit } from "@lfd/money";
+
+import type { DeliveredSupplementPlaced } from "../../../orders/supplement/domain/ports/delivered-supplement.desk.js";
+import type { SupplementLine } from "../../../orders/supplement/domain/services/supplement-outcome.js";
+import type { DeliveredCorrectionLine } from "../services/delivered-correction-outcome.js";
+import type { ReplacedRequest, SubstitutionSeen } from "../services/substitution-outcome.js";
+
+/** Le remplaçant, tel que la saisie le dit : des pièces, ou des grammes au poids. */
+export interface ReplacementRequest {
+  readonly sku: string;
+  readonly quantity: number;
+  readonly saleUnit: SaleUnit;
+}
+
+/** Ce qui a été remplacé, et par quoi. */
+export interface SubstitutionArticles {
+  readonly replaced: ReplacedRequest;
+  readonly replacement: ReplacementRequest;
+}
+
+/** L'aperçu : ce que le remplacement ferait du bon et du complément, ou le refus qu'il dirait. */
+export type SubstitutionPreview =
+  | {
+      readonly kind: "possible";
+      readonly seen: SubstitutionSeen;
+      readonly noteNumber: string;
+      readonly correctionLines: readonly DeliveredCorrectionLine[];
+      /** `AAAA-MM-JJ` : le jour de réception de la commande, celui du complément. */
+      readonly receivedOn: string;
+      /** L'instant de la passation de la commande, celui du prix du remplaçant. */
+      readonly pricedAsOf: Date;
+      readonly supplementLines: readonly SupplementLine[];
+      /** Les remises du complément, plafond compris, HT. */
+      readonly discountCents: number;
+      readonly totalAfterCents: number;
+    }
+  | { readonly kind: "refused"; readonly code: string; readonly message: string };
+
+/**
+ * L'intention qui scelle le geste (`OncePerIntent.runSealed`). La validation à
+ * deux passe `proposal:<id>` comme acteur ET comme clé : qui reprend une
+ * validation restée en cours retrouve le remplacement scellé, et rien n'est
+ * refait.
+ */
+export interface SubstitutionIntent {
+  readonly actorId: string;
+  readonly key: string;
+}
+
+/** Ce que l'appelant demande — `seen` tiré de l'aperçu qu'il a montré. */
+export interface SubstitutionRequest {
+  readonly orderId: string;
+  readonly articles: SubstitutionArticles;
+  /** Le code du motif, dans la liste du geste. */
+  readonly reasonCode: string;
+  /** Le motif en toutes lettres. */
+  readonly reason: string;
+  /** La fiche staff de qui a CONSTATÉ — l'auteur de la proposition. */
+  readonly staffUserId: string;
+  /** La proposition validée qui demande le remplacement. */
+  readonly proposalId: string;
+  readonly seen: SubstitutionSeen;
+  readonly intent: SubstitutionIntent;
+}
+
+/**
+ * **Le guichet du remplacement d'un article** (`plan-pointage-avant-facture.md`,
+ * § 35, partie 7, révisé par le § 36) — le port que les bons de livraison
+ * PUBLIENT pour la validation à deux de la comptabilité, dans le même bloc.
+ *
+ * Un article manquait, et un autre a été mis à la place sans être saisi. En
+ * UNE unité de travail, scellée UNE fois : le bon remis de la commande perd
+ * l'article remplacé (une correction, P6), et le remplaçant entre par un
+ * complément (P7) au prix de la passation de la commande, ramené au plus à
+ * ce que la correction retire. Au compte seulement, avant tout engagement ;
+ * aucun appel réseau, aucun e-mail.
+ */
+export abstract class SubstitutionDesk {
+  /**
+   * Ce que le remplacement ferait, sans verrou ni écriture. Une indication,
+   * pas une promesse : le geste relit tout sous verrou.
+   *
+   * @throws {OrderNotFoundError} commande inconnue.
+   * @throws les refus de la porte du prix sur la saisie du remplaçant.
+   */
+  abstract preview(orderId: string, articles: SubstitutionArticles): Promise<SubstitutionPreview>;
+
+  /**
+   * Remplace, ou refuse sans rien écrire. Scellé par l'intention : un rejeu
+   * rend le même complément sans le refaire.
+   *
+   * @throws {SubstitutionSeenChangedError} ce que l'auteur a vu n'est plus vrai.
+   * @throws {SubstitutionRefusedError} et les refus de la correction et du complément.
+   * @throws les erreurs d'intention (`GestureInFlightError`, `IntentKeyReusedError`).
+   */
+  abstract close(request: SubstitutionRequest): Promise<DeliveredSupplementPlaced>;
+}

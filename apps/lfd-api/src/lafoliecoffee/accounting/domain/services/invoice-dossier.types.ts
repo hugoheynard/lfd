@@ -71,6 +71,12 @@ export interface FrozenInvoiceDiscountPart {
 export interface FrozenInvoiceDiscount {
   /** `null` = remise reprise d'avant L9 : elle garde la clé de la remise client. */
   readonly promotionId: string | null;
+  /**
+   * `ceiling` : la remise qui ramène le complément d'un remplacement au prix
+   * de l'article remplacé (`plan-pointage-avant-facture.md`, § 36, B2) — sa
+   * propre clé à la facture. Absente : une remise de promotion.
+   */
+  readonly kind?: "ceiling";
   /** Le libellé figé, en français ; `null` sans libellé (repli « Remise »). */
   readonly label: string | null;
   /**

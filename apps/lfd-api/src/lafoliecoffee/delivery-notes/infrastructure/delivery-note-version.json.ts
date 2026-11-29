@@ -9,16 +9,43 @@ import {
 } from "../domain/services/delivery-note-version.js";
 import type { RenderedClientNote } from "../domain/services/rendered-client-note.js";
 
-/** La forme rangée dans `rendered` : `{ note, undelivered }`. */
+const saleUnitSchema = z.enum(["piece", "weight"]);
+
+/**
+ * La forme rangée dans `rendered` : `{ note, undelivered, replacing? }`. Un
+ * remplacement d'article (`plan-pointage-avant-facture.md`, § 35, partie 7)
+ * ajoute `replacedBy` à la ligne manquante, et `replacing` au bon du
+ * complément ; absents, la version se relit comme avant.
+ */
 const renderedSchema = z.object({
   note: clientNoteSchema,
   undelivered: z.array(
     z.object({
       productName: z.string(),
       quantity: z.number().int().nonnegative(),
-      saleUnit: z.enum(["piece", "weight"]),
+      saleUnit: saleUnitSchema,
+      replacedBy: z
+        .array(
+          z.object({
+            productName: z.string(),
+            quantity: z.number().int().nonnegative(),
+            saleUnit: saleUnitSchema,
+            noteNumber: z.string().nullable(),
+          }),
+        )
+        .optional(),
     }),
   ),
+  replacing: z
+    .array(
+      z.object({
+        productName: z.string(),
+        quantity: z.number().int().nonnegative(),
+        saleUnit: saleUnitSchema,
+        originOrderNumber: z.string(),
+      }),
+    )
+    .optional(),
 });
 
 /** Une version rangée ne se relit pas telle qu'elle a été écrite. */

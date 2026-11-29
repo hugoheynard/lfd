@@ -5,6 +5,8 @@ import {
   DELIVERED_SUPPLEMENT_REASON_LABELS,
   OBSERVED_CANCELLATION_CAUSE_LABELS,
   OBSERVED_CANCELLATION_CAUSES,
+  SUBSTITUTION_REASON_CODES,
+  SUBSTITUTION_REASON_LABELS,
 } from '@lfd/contracts';
 import type { JournalFactType } from '@lfd/contracts/journal-facts';
 
@@ -54,7 +56,11 @@ function reasonLabel(code: string | null): string | null {
     return DELIVERED_CORRECTION_REASON_LABELS[delivered];
   }
   const supplement = DELIVERED_SUPPLEMENT_REASON_CODES.find((known) => known === code);
-  return supplement === undefined ? code : DELIVERED_SUPPLEMENT_REASON_LABELS[supplement];
+  if (supplement !== undefined) {
+    return DELIVERED_SUPPLEMENT_REASON_LABELS[supplement];
+  }
+  const substitution = SUBSTITUTION_REASON_CODES.find((known) => known === code);
+  return substitution === undefined ? code : SUBSTITUTION_REASON_LABELS[substitution];
 }
 
 /** Le motif : la cause en mots quand le dictionnaire la connaît, puis le texte saisi. */

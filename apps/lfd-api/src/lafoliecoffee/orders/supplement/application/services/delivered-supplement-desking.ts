@@ -16,13 +16,11 @@ import {
   type DeliveredSupplementPreview,
   type DeliveredSupplementRequest,
 } from "../../domain/ports/delivered-supplement.desk.js";
-import {
-  tierQuantitiesOf,
-  type SupplementRequestLine,
-} from "../../domain/services/supplement-basis.js";
+import type { SupplementRequestLine } from "../../domain/services/supplement-basis.js";
 import { sameSupplementSeen } from "../../domain/services/supplement-outcome.js";
-import { DeliveredSupplementJudge, type JudgedOrigin } from "./delivered-supplement-judge.js";
+import { DeliveredSupplementJudge } from "./delivered-supplement-judge.js";
 import { DeliveredSupplementWriting } from "./delivered-supplement-writing.js";
+import { basisOf } from "./supplement-pricing-basis.js";
 
 /** Nom stable du geste au registre des intentions. */
 export const RECORD_SUPPLEMENT_GESTURE = "orders.record-delivered-supplement";
@@ -141,23 +139,6 @@ export class DeliveredSupplementDesking extends DeliveredSupplementDesk {
 
 /** La fiche d'un aperçu : la saisie de l'équipe exige un auteur, qui ne change rien au prix. */
 const PREVIEW_STAFF = "preview";
-
-/**
- * **Ce sur quoi le prix a été chiffré**, relu sous le verrou : l'instant de la
- * passation, le payeur et la journée, le palier de chaque article, les
- * remises de l'origine. S'il a bougé entre le chiffrage et le verrou (un bon
- * corrigé entre-temps), le panier chiffré ne vaut plus : refus.
- */
-function basisOf(judged: JudgedOrigin, lines: readonly SupplementRequestLine[]): string {
-  const { record, origin } = judged;
-  return JSON.stringify({
-    placedAt: record.placedAt.toISOString(),
-    payer: origin.billedCompanyId,
-    day: origin.requestedDeliveryDate.toISOString(),
-    tiers: [...tierQuantitiesOf(judged.note.lines, lines)],
-    discounts: record.discounts,
-  });
-}
 
 /** Un refus du métier devient l'aperçu d'un refus ; le reste remonte. */
 function refusedOrThrown(error: unknown): { kind: "refused"; code: string; message: string } {

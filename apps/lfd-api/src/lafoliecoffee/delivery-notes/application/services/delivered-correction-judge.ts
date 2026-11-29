@@ -83,8 +83,34 @@ export class DeliveredCorrectionJudge {
     order: DeliveryNoteOrderProgress,
     departing: readonly DepartingQuantity[],
   ): Promise<JudgedCorrection> {
+    return this.judgeOn(order, await this.examine(order), departing);
+  }
+
+  /**
+   * La commande seule, avant toute saisie : remise, en un envoi, avec son bon
+   * remis, au compte, ni décidée, ni engagée… Rend le bon remis — sur lequel
+   * le remplacement d'un article (P7b) dérive le livré.
+   *
+   * @throws {DeliveredCorrectionRefusedError}
+   */
+  async examine(order: DeliveryNoteOrderProgress): Promise<DeliveryNote> {
     const note = await this.handedOverNoteOf(order);
     await this.ensureCorrectable(order);
+    return note;
+  }
+
+  /**
+   * La saisie jugée contre la commande, et l'issue, sur le bon que
+   * {@link examine} a rendu.
+   *
+   * @throws {DeliveredInputInvalidError} @throws {DeliveredCorrectionUnchangedError}
+   * @throws {DeliveredCorrectionRefusedError} rien ne serait parti.
+   */
+  async judgeOn(
+    order: DeliveryNoteOrderProgress,
+    note: DeliveryNote,
+    departing: readonly DepartingQuantity[],
+  ): Promise<JudgedCorrection> {
     const quantities = deliveredQuantitiesOf(order, departing);
     const adjustments = (await this.adjustments.adjustmentsFor([order.orderId])).get(order.orderId);
     if (adjustments === undefined) {

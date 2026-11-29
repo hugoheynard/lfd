@@ -86,16 +86,18 @@ const deliveredCorrected: Phrase = (fact) => {
 
 /**
  * « Cécile Martin a validé le complément ORD-160 de la commande ORD-142 » —
- * le sujet est le complément ; son origine est nommée par la charge.
+ * le sujet est le complément ; son origine est nommée par la charge. Un
+ * remplacement d'article (§ 35, partie 7) se dit « le remplacement ».
  */
 const supplementRecorded: Phrase = (fact) => {
   const origin = recordOf(fact.payload['origin']);
   const originNumber = origin === null ? null : optional(origin['name']);
   const label = subjectLabelOf(fact);
+  const replaced = fact.payload['kind'] === 'substitution';
   return byActor(
     fact,
     [
-      text('a validé le complément'),
+      text(replaced ? 'a validé le remplacement' : 'a validé le complément'),
       ...(label === null ? [] : [text(' '), subject(fact, label)]),
       ...(originNumber === null ? [] : [text(' de la commande '), name(originNumber)]),
     ],

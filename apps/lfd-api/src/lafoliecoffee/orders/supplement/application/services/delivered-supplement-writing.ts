@@ -3,7 +3,10 @@ import { Injectable } from "@nestjs/common";
 import { DomainEventPublisher } from "../../../../../platform/events/domain-event-publisher.js";
 import { Clock } from "../../../../../platform/time/clock.js";
 import { OrderRepository } from "../../../domain/ports/order.repository.js";
-import { SupplementLink } from "../../domain/entities/supplement-link.js";
+import {
+  SupplementLink,
+  type SupplementSubstitution,
+} from "../../domain/entities/supplement-link.js";
 import { SupplementHandoverNotWrittenError } from "../../domain/errors/delivered-supplement-errors.js";
 import { OrderSupplementRecordedEvent } from "../../domain/events/order-supplement-recorded.event.js";
 import type {
@@ -13,13 +16,10 @@ import type {
 import { SupplementDeliveryNote } from "../../domain/ports/supplement-delivery-note.js";
 import { SupplementLinks } from "../../domain/ports/supplement-links.js";
 import type { SupplementOutcome } from "../../domain/services/supplement-outcome.js";
-import type { JudgedOrigin } from "./delivered-supplement-judge.js";
+import type { SupplementOriginFacts } from "../../domain/ports/delivered-supplement-placing.js";
 
 /** Une remise que personne n'a scannée : déclarée par l'équipe, comme un retrait rattrapé. */
 const DECLARED = "manual";
-
-/** La sorte que ce geste écrit ; le remplacement (P7b) écrira `substitution`. */
-const SUPPLEMENT = "supplement";
 
 /**
  * **Les écritures du complément**, dans l'unité de travail du geste et sous le
@@ -39,6 +39,10 @@ const SUPPLEMENT = "supplement";
  * Ni `commerce.order_placed` (e-mail, transfert, adresse), ni `order.fulfilled`
  * (points, croissance, colisage) : la marchandise est déjà partie avec son
  * origine. Tout part ensemble, ou rien.
+ *
+ * Un remplacement (§ 35, partie 7) écrit son lien JUSTE APRÈS la commande,
+ * avant le bon né remis : la version figée de ce bon dit « En remplacement
+ * de … », et elle se compose dans la transaction en lisant le lien.
  */
 @Injectable()
 export class DeliveredSupplementWriting {
@@ -51,11 +55,16 @@ export class DeliveredSupplementWriting {
   ) {}
 
   async write(
-    judged: JudgedOrigin,
+    judged: SupplementOriginFacts,
     outcome: SupplementOutcome,
-    request: DeliveredSupplementRequest,
+    request: SupplementWriteRequest,
+    substitution?: CeilingSubstitution,
   ): Promise<DeliveredSupplementPlaced> {
     const placed = await this.orders.place(outcome.order);
+    const link = this.linkOf(placed.id, judged, request, substitution);
+    if (substitution !== undefined) {
+      await this.links.add(link);
+    }
     const handed = await this.orders.markFulfilled(
       placed.orderNumber,
       judged.handedOverAt,
@@ -67,18 +76,9 @@ export class DeliveredSupplementWriting {
       throw new SupplementHandoverNotWrittenError(placed.orderNumber);
     }
     await this.notes.handOverBorn(placed.id);
-    await this.links.add(
-      SupplementLink.record({
-        orderId: placed.id,
-        originOrderId: judged.record.orderId,
-        kind: SUPPLEMENT,
-        proposalId: request.proposalId,
-        recordedByStaffId: request.staffUserId,
-        recordedAt: this.clock.now(),
-        reasonCode: request.reasonCode,
-        reason: request.reason,
-      }),
-    );
+    if (substitution === undefined) {
+      await this.links.add(link);
+    }
     await this.events.publishTraced(
       new OrderSupplementRecordedEvent({
         supplementOrderId: placed.id,
@@ -86,7 +86,7 @@ export class DeliveredSupplementWriting {
         originOrderId: judged.record.orderId,
         originOrderNumber: judged.record.orderNumber,
         proposalId: request.proposalId,
-        kind: SUPPLEMENT,
+        kind: link.state.kind,
         receivedOn: judged.receivedOn,
         pricedAsOf: judged.record.placedAt,
         lines: outcome.lines.map(({ sku, quantity }) => ({ sku, quantity })),
@@ -94,8 +94,47 @@ export class DeliveredSupplementWriting {
         totalCents: outcome.seen.totalCents,
         reasonCode: request.reasonCode,
         reason: request.reason,
+        substitution,
       }),
     );
     return { supplementOrderId: placed.id, supplementOrderNumber: placed.orderNumber };
   }
+
+  /** Le lien, jugé par son agrégat avant toute écriture qui le suit. */
+  private linkOf(
+    orderId: string,
+    judged: SupplementOriginFacts,
+    request: SupplementWriteRequest,
+    substitution: CeilingSubstitution | undefined,
+  ): SupplementLink {
+    return SupplementLink.record({
+      orderId,
+      originOrderId: judged.record.orderId,
+      kind: substitution === undefined ? "supplement" : "substitution",
+      proposalId: request.proposalId,
+      recordedByStaffId: request.staffUserId,
+      recordedAt: this.clock.now(),
+      reasonCode: request.reasonCode,
+      reason: request.reason,
+      ...(substitution === undefined
+        ? {}
+        : {
+            substitution: {
+              replacedSku: substitution.replacedSku,
+              replacedQuantity: substitution.replacedQuantity,
+              replacedSaleUnit: substitution.replacedSaleUnit,
+              correctionId: substitution.correctionId,
+            },
+          }),
+    });
+  }
 }
+
+/** Ce que l'écriture tient de la demande : qui a constaté, pour quelle proposition, et pourquoi. */
+export type SupplementWriteRequest = Pick<
+  DeliveredSupplementRequest,
+  "staffUserId" | "proposalId" | "reasonCode" | "reason"
+>;
+
+/** Un remplacement : ce qu'il remplace, et la remise de plafond que le complément porte (HT). */
+export type CeilingSubstitution = SupplementSubstitution & { readonly ceilingCents: number };

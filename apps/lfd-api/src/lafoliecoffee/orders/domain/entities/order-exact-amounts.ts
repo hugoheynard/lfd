@@ -6,6 +6,7 @@ import {
   ExactVatMethodForCompanyError,
   LateFeeOnPersonalOrderError,
 } from "../errors/order-vat-method-errors.js";
+import { CeilingOutsideLineHtError } from "../services/basket-ceiling.js";
 import { composeExactOrder } from "../services/exact-order-composition.js";
 import { OrderLine, type OrderLineInput } from "../value-objects/order-line.js";
 import { billedDeliveryFeeOf } from "../value-objects/free-delivery.js";
@@ -33,6 +34,7 @@ import { ensureCumulatedShape, exactCumulatedStepsOf } from "./order-cumulated-d
  *
  * @throws {ExactVatMethodForCompanyError} une commande de société.
  * @throws {LateFeeOnPersonalOrderError} une surtaxe de retard (R5).
+ * @throws {CeilingOutsideLineHtError} une remise de plafond (le complément est toujours pro).
  * @throws {InvalidOrderPaymentError} remise ou port qui ne découle pas de son ajustement.
  * @throws {MisplacedPickupDiscountError} remise de retrait hors d'un retrait.
  */
@@ -45,6 +47,9 @@ export function exactAmountsOf(
   }
   if (input.lateFeeCents !== 0 || input.lateFeeAdjustment !== null) {
     throw new LateFeeOnPersonalOrderError();
+  }
+  if (input.ceilingDiscount !== undefined) {
+    throw new CeilingOutsideLineHtError();
   }
   if (input.voucher !== null) {
     ensureVoucherUsable(input.voucher, input.companyId);

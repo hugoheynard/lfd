@@ -81,7 +81,8 @@ async function purgeOrderChildren(
         OR: [{ originOrderId: { in: [...orderIds] } }, { convertedOrderId: { in: [...orderIds] } }],
       },
     }),
-    // Le complément constaté après coup tient sa commande et son origine.
+    // Le complément constaté après coup tient sa commande, son origine et,
+    // pour un remplacement, la correction du bon d'origine, retirée plus loin.
     await tx.orderSupplement.deleteMany({
       where: {
         OR: [{ orderId: { in: [...orderIds] } }, { originOrderId: { in: [...orderIds] } }],

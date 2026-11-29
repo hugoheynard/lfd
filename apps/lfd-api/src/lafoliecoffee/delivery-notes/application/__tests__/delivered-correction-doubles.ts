@@ -275,5 +275,7 @@ export async function correctionScene(order: DeliveryNoteOrderProgress = remitte
     parts,
     events,
     desk,
+    judge,
+    writing,
   };
 }

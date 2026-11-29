@@ -25,11 +25,21 @@ import type {
  * remise. Une facture ne s'arrête pas sur un détail qu'elle sait remplacer.
  */
 
+/** La sorte de la remise de plafond (`order_discounts.kind`, CHECK). */
+const CEILING = "ceiling";
+
 /** Les remises actives, dans l'ordre d'application. */
 export const INVOICE_ORDER_DISCOUNTS_SELECT = {
   where: { archivedAt: null },
   orderBy: { rank: "asc" },
-  select: { id: true, promotionId: true, adjustment: true, label: true, vatShares: true },
+  select: {
+    id: true,
+    kind: true,
+    promotionId: true,
+    adjustment: true,
+    label: true,
+    vatShares: true,
+  },
 } as const satisfies Prisma.Order$discountsArgs;
 
 /** Les parts d'un bon de livraison, par remise de commande. */
@@ -39,6 +49,8 @@ export const INVOICE_NOTE_DISCOUNTS_SELECT = {
 
 interface OrderDiscountRow {
   readonly id: string;
+  /** `promotion` | `ceiling` ; absente d'une lecture qui ne la demande pas = `promotion`. */
+  readonly kind?: string;
   readonly promotionId: string | null;
   readonly adjustment: Prisma.JsonValue | null;
   readonly label: Prisma.JsonValue | null;
@@ -69,6 +81,7 @@ export function invoiceBasketDiscountsOf(
   noteParts: readonly NoteDiscountRow[] = [],
 ): readonly FrozenInvoiceDiscount[] {
   const shares = new Map(row.discounts.map((d) => [d.id, discountSharesOf(d.vatShares)]));
+  const ceilings = new Set(row.discounts.filter((d) => d.kind === CEILING).map((d) => d.id));
   const fromNotes = noteParts.length > 0 ? sharesByDiscount(noteParts) : null;
   const discounts = frozenBasketDiscountsOf(row.discounts.map(activeDiscountOf), {
     discountPromotionId: row.discountPromotionId,
@@ -82,6 +95,7 @@ export function invoiceBasketDiscountsOf(
       promotionId: discount.promotionId,
       label: id === null ? frenchLabelOf(row.discountLabel) : discount.label,
       parts,
+      ...(id !== null && ceilings.has(id) ? { kind: CEILING } : {}),
     };
   });
 }

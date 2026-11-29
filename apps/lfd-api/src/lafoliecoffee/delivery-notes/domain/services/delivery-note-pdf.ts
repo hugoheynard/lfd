@@ -43,6 +43,7 @@ import {
 } from "./delivery-note-pdf-parts.js";
 import { undeliveredMention, undeliveredSpace } from "./delivery-note-pdf-undelivered.js";
 import { noteOptionMentionOf, OPTION_MENTION_HEIGHT_MM } from "./note-option-mention.js";
+import type { ReplacingMention } from "./substitution-mentions.js";
 import type { UndeliveredLine } from "./undelivered-lines.js";
 import { orderDocumentFileName } from "@lfd/contracts";
 
@@ -219,12 +220,13 @@ export async function renderCarrierNotePdf(
   note: CarrierNote,
   art: DeliveryNoteArt,
   undelivered: readonly UndeliveredLine[] = [],
+  replacing: readonly ReplacingMention[] = [],
 ): Promise<Buffer> {
   return render(
     new Date(note.issuedAt),
     `Bon de livraison ${note.number}`,
     (doc) => {
-      drawCarrierNote(doc, note, art, undelivered);
+      drawCarrierNote(doc, note, art, undelivered, replacing);
       noteFolios(doc, note);
     },
     true,
@@ -243,11 +245,12 @@ export function drawCarrierNote(
   note: CarrierNote,
   art: DeliveryNoteArt,
   undelivered: readonly UndeliveredLine[] = [],
+  replacing: readonly ReplacingMention[] = [],
 ): void {
   const columns: Columns = { skuRight: RIGHT, heads: () => undefined, row: () => undefined };
-  const paper: Paper = { note, art, tail: undeliveredSpace(doc, undelivered) };
+  const paper: Paper = { note, art, tail: undeliveredSpace(doc, undelivered, replacing) };
   const top = noteParties(doc, note, noteHeader(doc, note, art.logo));
-  const end = undeliveredMention(doc, undelivered, table(doc, paper, columns, top));
+  const end = undeliveredMention(doc, undelivered, table(doc, paper, columns, top), replacing);
   noteFooter(doc, note, receiptAtBottom(doc, noteRemark(doc, note, end)), []);
 }
 
@@ -341,6 +344,7 @@ export async function renderClientNotePdf(
   note: ClientNote,
   art: DeliveryNoteArt,
   undelivered: readonly UndeliveredLine[] = [],
+  replacing: readonly ReplacingMention[] = [],
 ): Promise<Buffer> {
   // Une commande interne ne se chiffre pas : ni prix, ni totaux, seulement
   // les quantités et la mention « sans facturation » (décidé par Hugo le
@@ -351,10 +355,10 @@ export async function renderClientNotePdf(
     new Date(note.issuedAt),
     `Bon de livraison ${note.number}`,
     (doc) => {
-      const paper: Paper = { note, art, tail: undeliveredSpace(doc, undelivered) };
+      const paper: Paper = { note, art, tail: undeliveredSpace(doc, undelivered, replacing) };
       const top = noteParties(doc, note, noteHeader(doc, note, art.logo));
       const columns = inHouse ? quantityColumns(note) : pricedColumns(note);
-      const end = undeliveredMention(doc, undelivered, table(doc, paper, columns, top));
+      const end = undeliveredMention(doc, undelivered, table(doc, paper, columns, top), replacing);
       noteFooter(
         doc,
         note,
