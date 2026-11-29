@@ -1,8 +1,11 @@
 import {
+  flowRateQuerySchema,
   openStopsQuerySchema,
   recordHandoverAdjustmentPayloadSchema,
   resolveStopAdjustmentPayloadSchema,
   type CreatedIdResponse,
+  type FlowRateQuery,
+  type FlowRateView,
   type OpenStopsQuery,
   type OpenStopsView,
   type RecordHandoverAdjustmentPayload,
@@ -22,6 +25,7 @@ import {
   ResolveStopAfterTheFactCommand,
   type StopAfterTheFactOutcome,
 } from "../application/commands/resolve-stop-after-the-fact.command.js";
+import { GetFlowRateQuery } from "../application/queries/get-flow-rate.query.js";
 import { ListOpenStopsQuery } from "../application/queries/list-open-stops.query.js";
 
 /**
@@ -90,6 +94,22 @@ export class AdminAccountingAdjustmentsController {
   ): Promise<OpenStopsView> {
     return this.queries.execute<ListOpenStopsQuery, OpenStopsView>(
       new ListOpenStopsQuery(query.page, query.pageSize),
+    );
+  }
+
+  /**
+   * **Le taux de commandes sans rattrapage** de la période `[from, to[`
+   * (jours de Paris) : ses comptes, son détail par geste, motif et mode, et
+   * la courbe des douze dernières semaines. Une période qui finit avant le
+   * jour de mesure se rend « non mesurée ». 400 sur un jour mal écrit, une
+   * fin qui ne suit pas le début, ou plus de 400 jours.
+   */
+  @Get("flow-rate")
+  flowRate(
+    @Query(new ZodQuery<FlowRateQuery>(flowRateQuerySchema)) query: FlowRateQuery,
+  ): Promise<FlowRateView> {
+    return this.queries.execute<GetFlowRateQuery, FlowRateView>(
+      new GetFlowRateQuery(query.from, query.to),
     );
   }
 

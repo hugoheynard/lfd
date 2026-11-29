@@ -4,16 +4,17 @@ import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../../platform/database/prisma.service.js";
 import type { Prisma } from "../../platform/database/client/client.js";
 import { type OpenStopRow, OpenStopRowsReader } from "../domain/ports/open-stop-rows.reader.js";
-import { ORDER_STOP, orderStopsOnly } from "./order-stop.js";
+import { openStopWhere } from "./open-stop-criterion.js";
+import { orderStopsOnly } from "./order-stop.js";
 
 /**
  * **Adaptateur Prisma des arrêts restés ouverts** — les tables de la
  * livraison seules : l'arrêt, sa tournée, et ce que le départ a figé (numéro,
  * client, adresse). Aucune lecture du commerce.
  *
- * Le `where` est celui de « Non remis » (`PrismaUndeliveredStopsReader`,
- * recopié et relu le 2026-11-29) : les deux listes doivent dire la même
- * chose d'un même arrêt. Le compte et la page partent du même filtre.
+ * Le `where` est celui de « Non remis » (`openStopWhere`) : les deux listes
+ * doivent dire la même chose d'un même arrêt. Le compte et la page partent du
+ * même filtre.
  */
 @Injectable()
 export class PrismaOpenStopRowsReader extends OpenStopRowsReader {
@@ -53,17 +54,6 @@ export class PrismaOpenStopRowsReader extends OpenStopRowsReader {
     });
     return { rows: orderStopsOnly(rows).flatMap(openStopRowOf), total };
   }
-}
-
-/** Arrêt de commande ni retiré ni clos, tournée partie, et rentrée — ou d'un jour passé. */
-function openStopWhere(today: string): Prisma.DeliveryRoundStopWhereInput {
-  return {
-    ...ORDER_STOP,
-    removedAt: null,
-    closedAt: null,
-    round: { departedAt: { not: null } },
-    OR: [{ round: { returnedAt: { not: null } } }, { serviceDay: { lt: today } }],
-  };
 }
 
 interface OpenStopRecord {

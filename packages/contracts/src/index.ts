@@ -3804,3 +3804,23 @@ export type {
   ResolveStopAdjustmentPayload,
   StopAdjustmentOutcome,
 } from "./accounting-adjustment.js";
+export {
+  FLOW_RATE_FULFILLMENTS,
+  FLOW_RATE_MAX_DAYS,
+  FLOW_RATE_SETTLEMENTS,
+  FLOW_RATE_WEEKS,
+  flowRateQuerySchema,
+} from "./accounting-adjustment-flow-rate.js";
+export type {
+  FlowRateCountsView,
+  FlowRateDetailView,
+  FlowRateFulfillment,
+  FlowRateFulfillmentView,
+  FlowRateGestureView,
+  FlowRateQuery,
+  FlowRateReasonView,
+  FlowRateSettlement,
+  FlowRateSettlementView,
+  FlowRateView,
+  FlowRateWeekView,
+} from "./accounting-adjustment-flow-rate.js";

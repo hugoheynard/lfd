@@ -28,3 +28,18 @@ model AccountingAdjustment {
   @@map("accounting_adjustment")
   @@schema("public")
 }
+
+/// **LE JOUR DE MESURE DU TAUX** — depuis quand les rattrapages sont tracés
+/// (`plan-pointage-avant-facture.md` § 23, « Depuis quand on mesure »). UNE
+/// seule ligne, `id = 'measure'` (CHECK `accounting_adjustment_measure_single_row`),
+/// posée par la migration `20261129120000_le_jour_de_mesure_du_taux` à
+/// l'instant où elle s'applique. Personne ne l'écrit dans le code : le taux la
+/// lit, et une période qui finit avant elle se dit « non mesurée ».
+model AccountingAdjustmentMeasure {
+  /// Toujours `'measure'`.
+  id           String   @id
+  measuredFrom DateTime @map("measured_from") @db.Timestamptz(3)
+
+  @@map("accounting_adjustment_measure")
+  @@schema("public")
+}
