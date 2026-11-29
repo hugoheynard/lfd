@@ -1,0 +1,1001 @@
+# Le pointage et les rattrapages
+
+> **Doc d'état, 2026-11-29.** Ce qui existe dans le code, vérifié en ouvrant
+> chaque fichier cité ce jour-là. Elle couvre l'écran Comptabilité ›
+> Rattrapages, le pointage qui retient la facture, les six gestes de
+> rattrapage et leur validation à deux, le taux de commandes passées par le
+> flux. Ce qui n'existe pas encore est dit comme tel, à la fin de chaque
+> partie.
+
+## Partie 1 — l'explication simple
+
+### Le problème : un geste oublié bloque la suite
+
+Une commande traverse une chaîne de gestes. Chacun est tapé par quelqu'un de
+l'équipe, à un poste différent :
+
+```mermaid
+flowchart LR
+  P["Commande passée"] --> A["Arrêt du plan<br/>le fournil produit"]
+  A --> K["Colisage<br/>le bac est fait"]
+  K --> M{"Comment part-elle ?"}
+  M -->|retrait| CPT["Comptoir<br/>scan ou saisie"]
+  M -->|livraison| TOU["Tournée<br/>remise à la porte"]
+  CPT --> REM["Remise<br/>date de réception"]
+  TOU --> REM
+  REM --> SOL["Solde<br/>montant facturable"]
+  SOL --> PT["Pointage<br/>vu par l'équipe"]
+  PT --> FM["Facture du client"]
+```
+
+Quand un geste manque, la suite reste coincée, souvent sans bruit :
+
+| Ce qui a été oublié ou mal saisi                                   | Ce que ça bloque                                                                   | Le geste qui le répare                                                                         |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Le retrait au comptoir n'a jamais été scanné ni saisi              | pas de date de réception, donc pas de solde : la commande ne se facture **jamais** | « Enregistrer le retrait »                                                                     |
+| Le livreur a remis sans scanner, et la tournée est rentrée         | l'arrêt reste ouvert pour toujours, la commande n'est ni remise ni facturée        | « Constater l'arrêt »                                                                          |
+| La commande a été remise au comptoir alors qu'elle était au van    | l'arrêt de la tournée reste ouvert                                                 | « Constater l'arrêt » (déjà retirée)                                                           |
+| Moins est parti que commandé, sans que personne le déclare         | le client est facturé de ce qu'il n'a pas reçu                                     | « Corriger le livré »                                                                          |
+| Un article est parti en plus, hors commande                        | il n'est jamais facturé                                                            | « Un article en plus »                                                                         |
+| Un article a été remplacé par un autre (rupture, produit voisin)   | facturé au commandé, le remplaçant jamais facturé                                  | « Un article remplacé »                                                                        |
+| La commande ne partira jamais : doublon, pas livrée, client absent | elle reste « prête » pour toujours et attend une facture qui ne viendra pas        | « Constater l'annulation » (voir la limite)                                                    |
+| Une erreur est trouvée après la facture                            | la facture émise est gelée                                                         | **aucun** : l'avoir de l'équipe n'existe pas                                                   |
+| Le retrait a été saisi, mais à la mauvaise heure                   | la date de réception est gelée                                                     | aucun, par décision ([la date de réception](../../commandes/la-commande/date-de-reception.md)) |
+
+Les deux premières lignes sont les oublis du quotidien. Ce sont elles qui
+gardent des commandes hors de toute facture.
+
+### La règle d'or : on ne réécrit jamais le passé
+
+Un rattrapage n'efface rien et ne modifie aucune ligne déjà écrite. C'est
+**une écriture neuve**, qui porte deux instants :
+
+- **quand c'est arrivé** : l'heure du retrait déclarée, le jour de réception
+  de la commande d'origine, l'heure de la remise à la porte ;
+- **quand on l'a écrit** : l'instant où la comptabilité fait le geste.
+
+Cette écriture neuve fait bouger l'**état courant** comme si le geste avait
+été tapé à temps : la commande prend sa date de réception, son solde, son bon
+de livraison corrigé, et part sur la facture qui couvre ce jour (ou sur la
+suivante, si celle-ci est déjà émise).
+
+L'**historique** reste, et il dit que c'était un rattrapage :
+
+- le retrait porte sa marque « enregistré après coup », son motif, et
+  « heure non connue » si personne ne la connaît ;
+- un bon de livraison corrigé prend une **nouvelle version**, l'ancienne reste
+  lisible ;
+- chaque rattrapage laisse une ligne dans une **trace** que rien ne modifie
+  ni n'efface ;
+- le journal garde le fait, la cloche a prévenu.
+
+```mermaid
+flowchart LR
+  O["Le geste oublié<br/>mardi 9h, retrait non scanné"] --> R["Le rattrapage<br/>jeudi 15h, avec son motif"]
+  R --> E["L'état courant<br/>reçue mardi, soldée mardi"]
+  R --> H["L'historique<br/>marque après coup, trace, journal"]
+  E --> F["La facture qui couvre mardi"]
+  F --> X{"Déjà émise ?"}
+  X -->|non| F1["Elle part dedans"]
+  X -->|oui| F2["Elle part sur la suivante"]
+```
+
+**La facture émise est la frontière.** Un geste qui changerait un montant déjà
+facturé, relevé ou prélevé est refusé, avec sa phrase : la sortie serait un
+avoir émis par l'équipe, qui n'existe pas encore.
+
+### L'écran : Comptabilité › Rattrapages
+
+La page dit en tête : « Ce que l'équipe a oublié d'enregistrer, rattrapé après
+coup avec son motif. Chaque rattrapage est signalé au superviseur. » Sous ce
+titre, la **carte du taux** (voir plus bas), puis cinq onglets.
+
+#### Onglet « Clôtures » (par défaut)
+
+Ce qui part ensemble à chaque facture, et ce qui reste à pointer.
+
+- En haut, l'entité (la liste n'apparaît que s'il y en a au moins deux) et
+  la phrase du réglage : « Le pointage retient la facture depuis le … » ou
+  « … est éteint : aucune facture n'est retenue faute de pointage. »
+- Une carte par **clôture**, de cinq semaines en arrière à neuf semaines en
+  avant, douze au plus (la page dit quand elle tronque). Chaque carte est
+  titrée par l'instant où la facture part : « Dimanche 30 novembre, 23h55 ».
+- Sous chaque clôture, ses factures, client par client, avec un badge :
+  « Partira », « Sera retenue », « Retenue », ou « Reprise le … » ; le
+  décompte « 9 bons à pointer avant le 30 novembre, 23h55 » ; et, pour une
+  facture retenue, la phrase rouge de la date limite : « Facture retenue — à
+  émettre avant le …, sinon ses livraisons partiront sur la facture
+  suivante. »
+- Cliquer un client ouvre **le client dans sa clôture**, en panneau :
+  ses factures (mandat, engagement), ses bons, l'écart de chaque bon en mots
+  (« Retiré, mais pas encore soldé », « Un arrêt de tournée est resté
+  ouvert », « Un rattrapage proposé attend sa validation »…), le pointage
+  de chaque bon (« Pointé le … à …, par vous » ou « par un membre de
+  l'équipe »).
+- Dans ce panneau :
+  - **« Pointer »** : on coche des bons, on ajoute une note, on valide. Un bon
+    qui a un écart ou qui est déjà pointé ne se coche pas ;
+  - **« Dépointer »** un bon ;
+  - sur un bon pas pointé et sans proposition qui attend : **« Constater
+    l'annulation »** ; et, s'il est remis, **« Corriger le livré »**, **« Un
+    article en plus »**, **« Un article remplacé »** ;
+  - **« Émettre la facture de cette clôture »**, sur une facture passée,
+    retenue, entièrement pointée.
+- Au pied de l'onglet, pour qui a le droit d'écrire en Comptabilité,
+  l'interrupteur **« Le pointage retient la facture »**.
+
+#### Onglet « À valider »
+
+Les rattrapages d'argent proposés par quelqu'un et qui attendent qu'une
+**autre** personne les valide. Le compteur de l'onglet dit combien attendent.
+
+- D'abord les validations restées « en cours » (une panne au milieu), avec
+  « Recharger » et « Valider de nouveau pour l'achever ».
+- Puis les propositions en attente, une carte chacune : le client, le geste et
+  son motif, l'auteur et l'instant, un lien vers la commande, ce que le geste
+  fera (avant, après, article par article), et pour une annulation, l'étape de
+  l'atelier vue à la proposition et si le client sera prévenu.
+- **« Valider »** (une confirmation en ligne) et **« Refuser »** (une note
+  obligatoire). Sur sa propre proposition, « Valider » n'apparaît qu'avec le
+  droit de valider ses propres rattrapages, et « Refuser » jamais : l'auteur
+  retire.
+
+#### Onglet « Mes propositions »
+
+Toutes les propositions de la personne connectée, décidées comprises, avec
+leur sort en une phrase (« Validée : … », la note d'un refus, le message d'un
+échec), et **« Retirer »** sur celles qui attendent encore.
+
+#### Onglet « À constater »
+
+Les bons servis avant aujourd'hui dont personne n'a enregistré le retrait.
+
+- Une commande en retrait a son bouton **« Enregistrer le retrait »**.
+- Une commande en livraison n'en a pas : elle dit « Par l'arrêt de sa
+  tournée » et mène à l'onglet « Arrêts ouverts », parce que son jour de
+  réception doit être celui de la tournée.
+
+#### Onglet « Arrêts ouverts »
+
+Les arrêts des tournées parties qui n'ont pas de sort (le même critère que
+« Non remis » à la livraison), paginés, avec **« Constater l'arrêt »**.
+
+#### La carte du taux, et la tuile du tableau de bord
+
+En tête de la page, la part des commandes **passées par le flux** sans
+rattrapage, sur « Ce mois-ci » (par défaut), « Le mois dernier » ou « Les 12
+dernières semaines » ; la courbe des douze dernières semaines ; le détail par
+geste, par motif, par mode et par règlement.
+
+Le tableau de bord de la Comptabilité porte une tuile « Passées par le flux »
+(le mois en cours) qui renvoie vers la page, pour qui a le droit de la voir.
+
+### La clôture et le pointage
+
+**Une clôture**, c'est l'instant où se ferme la période d'un ou plusieurs
+clients : leur facture part la veille, à 23h55. **Pointer** un bon, c'est dire
+« vu par untel, tel jour, avec cette note ». C'est la seule chose que la page
+possède : tout le reste appartient au retrait, à la livraison, au commerce.
+
+Exemple : le Café Martin est facturé chaque semaine. Lundi 1ᵉʳ décembre est sa
+clôture ; sa facture part dimanche 30 novembre à 23h55. Elle prendra ses neuf
+bons de la semaine. Tant que l'un des neuf n'est pas pointé, la facture du
+Café Martin est **retenue** ; celle des autres clients part.
+
+```mermaid
+flowchart TD
+  B["Un bon soldé"] --> H{"Réglage allumé ?"}
+  H -->|non| GO["La facture part"]
+  H -->|oui| T{"Soldé depuis la mise en service<br/>ou porte un rattrapage ?"}
+  T -->|non| GO
+  T -->|oui| PT{"Pointé ?"}
+  PT -->|oui| GO
+  PT -->|non| RET["La facture du client est retenue"]
+  RET --> D{"Pointé et émis<br/>avant sa clôture suivante ?"}
+  D -->|oui| EM["« Émettre la facture de cette clôture »"]
+  D -->|non| NX["Ses bons partent sur la facture suivante"]
+```
+
+- **Le réglage** « Le pointage retient la facture » s'allume et s'éteint à
+  l'écran, sans déploiement. L'allumer pose sa **mise en service** à cet
+  instant : seuls les bons soldés à partir de ce jour (et ceux qui portent un
+  rattrapage) sont tenus d'être pointés. Un mois passé ne se retrouve pas
+  retenu d'un coup. L'éteindre : plus rien n'est retenu faute de pointage.
+- **Ce qui ne se pointe pas** : un bon qui a un écart (pas soldé, un reste à
+  livrer, pas de date de livraison, illisible par la facture, un arrêt ouvert,
+  une proposition qui attend). On règle d'abord l'écart, par son geste.
+- **Pointer est tout ou rien** : si un seul bon coché a un écart, rien n'est
+  pointé, et la phrase nomme chaque bon fautif. Un bon déjà pointé est ignoré.
+- **La date limite** : une facture retenue doit être émise avant la clôture
+  suivante du client, sinon ses livraisons partent sur la facture suivante.
+- **« Émettre la facture de cette clôture »** relance l'émission de **toute**
+  la clôture de l'entité : un autre client déjà pointé à la même clôture part
+  aussi ; ce qui est déjà facturé ne repart pas. L'écran ne dit que ce qui est
+  arrivé à ce client.
+- **La chute du pointage** : un bon pointé qui change après coup (un
+  rattrapage, un solde corrigé) perd son pointage tout seul. Il redevient « à
+  pointer », et la facture le retient de nouveau. Personne ne facture un
+  montant que personne n'a vu.
+- **Une proposition qui attend retient la facture aussi**, réglage allumé ou
+  non : la facture du client ne part pas tant qu'un rattrapage d'argent
+  proposé sur l'un de ses bons n'est ni validé, ni refusé, ni retiré.
+
+### Les six gestes, un par un
+
+Deux gestes sont **immédiats** : ils ne déplacent pas d'argent, ils disent ce
+qui s'est passé. Quatre sont des **rattrapages d'argent** : une personne
+propose, une autre valide, et rien n'a lieu avant la validation.
+
+| Geste                  | Où                         | Validation à deux | Ce qu'il change à l'argent                             |
+| ---------------------- | -------------------------- | ----------------- | ------------------------------------------------------ |
+| Enregistrer le retrait | À constater                | non               | la commande devient facturable, au jour déclaré        |
+| Constater l'arrêt      | Arrêts ouverts             | non               | remise : facturable au jour de la tournée              |
+| Constater l'annulation | Clôtures, sur un bon       | oui               | la commande sort de la facture ; carte remboursée      |
+| Corriger le livré      | Clôtures, sur un bon remis | oui               | le montant facturable baisse au livré                  |
+| Un article en plus     | Clôtures, sur un bon remis | oui               | une petite commande de complément, sur la même facture |
+| Un article remplacé    | Clôtures, sur un bon remis | oui               | le livré baisse, le remplaçant entre, jamais plus cher |
+
+Chaque geste demande un **motif** dans une liste fermée, et un texte libre
+(400 caractères au plus) obligatoire pour « Autre ».
+
+#### Enregistrer le retrait
+
+> Le Café Martin est venu chercher ses 40 croissants mardi à 9h. Le scanner
+> était en panne, personne n'a rien saisi. Jeudi, la comptabilité voit la
+> commande dans « À constater ».
+
+- **Quand** : une commande en **retrait**, servie avant aujourd'hui, jamais
+  retirée.
+- **La saisie** : le motif (« Scan raté », « Livreur sans réseau », « Remis
+  sans passer au comptoir », « Autre »), l'heure si quelqu'un la connaît.
+- **Ce qui s'écrit** : un vrai retrait, à l'heure déclarée, avec la marque
+  « enregistré après coup » et son motif. Sans heure, le retrait est daté de
+  l'instant de l'enregistrement et dit « heure non connue ».
+- **L'argent** : la commande prend sa date de réception, se solde, et entre
+  dans la facture qui couvre ce jour, ou dans la suivante si celle-ci est
+  déjà émise.
+- **Refus courants** : une commande en livraison (« par l'arrêt de sa
+  tournée »), annulée, déjà retirée, non réglée, retenue au contrôle qualité,
+  un manque qui attend la décision du superviseur ; une heure dans le futur
+  ou avant la passation.
+
+#### Constater l'arrêt
+
+> La tournée de mardi est rentrée. L'arrêt du Café Martin est resté ouvert :
+> le livreur a remis les croissants sans scanner.
+
+- **Quand** : un arrêt sans sort, sur une tournée **partie** (rentrée ou non).
+- **Quatre issues**, et l'écran ne propose que celle qui est vraie pour la
+  commande (il la choisit d'office quand elle est seule) :
+  - **Remise au client** : la remise s'enregistre après coup. Sans heure, elle
+    est datée du **départ de la tournée** ; une heure déclarée n'est jamais
+    avant ce départ ;
+  - **Déjà retirée au comptoir** : l'arrêt se ferme, rien de plus ;
+  - **Rapportée au dépôt** : l'arrêt se ferme, la décision « rapporter »
+    s'écrit, la commande revient dans « à replacer » pour une prochaine
+    tournée, et sa garde revient au retrait ;
+  - **Commande annulée** : l'arrêt d'une commande déjà annulée se ferme.
+- **L'argent** : une remise rend la commande facturable au jour de la
+  tournée ; les autres issues ne touchent pas à l'argent.
+- **Refus courants** : une tournée jamais partie (l'arrêt se retire au dépôt),
+  un arrêt déjà clos, une issue qui ne dit pas vrai de la commande.
+
+#### Constater l'annulation
+
+> Lundi soir, la même commande a été passée deux fois. Les deux ont été
+> produites. Mardi matin, l'équipe s'en rend compte.
+
+- **Trois causes** : « Ni livrée ni remise par nous », « Client absent »,
+  « Doublon d'une autre commande ». Un doublon nomme la commande **gardée**,
+  du même payeur.
+- **L'aperçu** dit, avant de proposer, ce que l'équipe n'a pas à déclarer : où
+  en est la commande à l'atelier (« Pas encore produite », « Produite, pas
+  colisée », « Colisée le … »), ce que deviendra la marchandise, et l'argent
+  (ligne d'encaissement fermée, carte en attente close, montant remboursé, bon
+  de fidélité).
+- **La marchandise, selon le jour de service** (décidé avec Hugo le
+  2026-11-29), jugé à la validation :
+  - aujourd'hui ou à venir : **rendue à la réserve**, comme un retrait
+    ordinaire du colisage ; la boutique ou le stock du jour la reprennent ;
+  - passé : **mise de côté** : la réserve d'un jour passé ne sert plus.
+- **Le client** n'est pas prévenu, sauf si l'équipe coche « Prévenir le client
+  par e-mail ».
+- **À la validation** : la commande est annulée au nom de l'auteur de la
+  proposition, même déjà prête ou produite. Au compte, elle sort de la
+  facture ; payée par carte, le reste est remboursé. « Client absent » annule
+  la commande : elle ne compte pas comme une absence (« pas venu »), et elle
+  n'est pas facturée.
+- **Refus courants** : déjà retirée, déjà annulée, un brouillon, un
+  remboursement en cours, déjà facturée ou engagée ; une commande sur une
+  tournée (« Retirer de la tournée », ou « Décharger » d'abord), un bac chargé
+  ou une tournée partie (constater l'arrêt d'abord) ; un doublon de lui-même,
+  d'une commande annulée, d'un autre payeur, ou un doublon croisé.
+
+⚠️ **La limite de l'écran, aujourd'hui.** Le bouton vit sur les bons d'une
+clôture. Or une clôture ne liste que ce que la facture prendrait : des bons
+**remis**. Une commande qui ne partira jamais n'est donc dans aucune clôture
+(elle est dans « À constater », qui n'a pas ce bouton), et le bouton, sur un
+bon remis, reçoit le refus « Cette commande est déjà retirée : elle ne
+s'annule plus. » Le geste marche côté serveur, éprouvé par ses tests ; son
+entrée à l'écran reste à placer là où sont les commandes qui ne partiront
+jamais.
+
+#### Corriger le livré
+
+> Le Café Martin a commandé 40 croissants. 36 sont partis. Personne ne l'a
+> déclaré au colisage, le bon dit 40, la facture dirait 40.
+
+- **Quand** : une commande au compte, **remise**, avec son bon remis.
+- **La saisie** : chaque article de la commande, pré-rempli à sa quantité sur
+  le bon remis, à corriger (jamais au-delà du commandé ; zéro s'il n'est pas
+  parti), le motif (« Manque non déclaré au départ », « Autre »).
+- **L'aperçu** : le bon remis et le bon corrigé ligne à ligne, le facturable
+  TTC avant et après.
+- **À la validation** : le bon prend une nouvelle version (la cause : corrigé
+  après la remise), ses remises se recalculent sur le livré, le solde suit.
+  La facture lit le bon. Refaire la correction remplace la précédente, qui
+  reste lisible.
+- **Refus courants** : pas remise, un reliquat (plusieurs envois), un autre
+  règlement que le compte, une décision de départ incomplet déjà prise, un bon
+  de fidélité, un devis de période en attente, déjà facturée ou engagée ; rien
+  qui change, rien qui serait parti ; un article en plus (c'est un autre
+  geste).
+
+#### Un article en plus
+
+> 40 croissants commandés, 42 livrés. Les 2 en plus n'ont jamais été saisis.
+
+- **Quand** : une commande au compte, remise, avec son bon remis et son solde
+  posé au jour de sa réception.
+- **La saisie** : l'article par sa référence, son unité, sa quantité, le
+  motif (« Article en plus non saisi », « Autre »).
+- **Le prix** : celui **du jour de la passation** de la commande d'origine,
+  puisqu'une commande bien saisie l'aurait été à ce moment-là, et :
+  - au palier de la **quantité totale livrée** (ici 42, pas 2) : on ne facture
+    jamais plus que si la commande avait été bien saisie ;
+  - avec la **remise habituelle** du client (ses pourcentages de panier),
+    rejouée comme sur un reliquat ; aucune promotion jugée à neuf ;
+  - sans frais de port.
+
+  Ces trois règles ont été tranchées par Hugo le 2026-11-29.
+
+- **À la validation** : une petite **commande de complément** naît, déjà
+  remise, au jour de réception de l'origine. Elle a son propre bon, qui dit
+  « remis », et part donc sur **la même facture** que l'origine. Elle
+  n'apparaît dans aucune journée de terrain (comptoir, tournée, colisage) et
+  ne déclenche aucun e-mail de passation.
+- **Refus courants** : un complément d'un complément, pas remise, un reliquat,
+  un autre règlement que le compte, un devis en attente, déjà facturée
+  (« l'avoir de l'équipe n'existe pas encore »), un client servi au prix
+  public, un tarif inconnu à cette date, un taux de TVA qui a changé depuis.
+
+#### Un article remplacé
+
+> 40 croissants commandés. Rupture : 10 ont été remplacés par 10 pains au
+> chocolat.
+
+- **Quand** : les conditions du livré corrigé et de l'article en plus,
+  ensemble.
+- **La saisie** : l'article remplacé parmi les lignes du bon remis et sa
+  quantité, le remplaçant par sa référence et sa quantité, le motif
+  (« Article remplacé non saisi », « Autre »).
+- **Ce qui se passe, en un seul geste** : le bon remis est corrigé (30
+  croissants), et le remplaçant entre par un complément (10 pains au
+  chocolat), tarifé comme un article en plus.
+- **Le plafond** : le client ne paie jamais plus qu'avant. Si les 10 pains au
+  chocolat coûtent plus que les 10 croissants retirés, une remise « Ramené au
+  prix de l'article remplacé » ramène le complément à la baisse du bon.
+- **Les bons le disent** : le bon d'origine porte « 10 × Croissant — remplacée
+  par 10 × Pain au chocolat (BL …) », le bon du complément « En remplacement
+  de … ».
+- **Refus courants** : ceux des deux gestes, plus un article absent du bon ou
+  en quantité moindre, un remplaçant égal à l'article remplacé, **un autre taux
+  de TVA** (on corrige le livré, puis on ajoute un article en plus), une
+  baisse nulle.
+
+### La validation à deux
+
+Les quatre rattrapages d'argent ne se font pas seuls. Une personne **propose**
+(elle voit l'aperçu, elle choisit le motif), une **autre** valide. Rien n'a
+lieu avant la validation.
+
+```mermaid
+stateDiagram-v2
+  [*] --> pending: proposer
+  pending --> executing: valider
+  executing --> approved: le geste a eu lieu
+  executing --> pending: une panne, à revalider
+  executing --> failed: le propriétaire refuse
+  pending --> rejected: refuser, avec une note
+  pending --> withdrawn: l'auteur retire
+  approved --> [*]
+  rejected --> [*]
+  withdrawn --> [*]
+  failed --> [*]
+```
+
+- **Qui propose** : qui tient le droit des rattrapages en écriture.
+- **Qui valide ou refuse** : qui tient le droit de validation, et n'est pas
+  l'auteur.
+- **Valider sa propre proposition** : seulement avec un droit à part, fait
+  pour une équipe d'une personne. La trace le marque, et la cloche dit
+  « validée par son auteur, qui en tient le droit ». L'auteur ne refuse
+  jamais sa proposition : il la retire.
+- **Une seule proposition vivante par commande** (en attente ou en cours de
+  validation). Tant qu'elle vit, la commande ne se pointe pas, ne reçoit pas
+  d'autre proposition (l'écran masque les gestes), et la facture de son
+  client est retenue.
+- **Ce que l'auteur a vu** est gardé avec la proposition. À la validation, le
+  geste se rejoue sur la commande telle qu'elle est ; si elle a changé (un
+  prix, un total, ce qui a été encaissé), le geste refuse au lieu de faire
+  autre chose que ce qui a été proposé.
+- **Une panne au milieu** (le prestataire de paiement indisponible, une
+  coupure) remet la proposition en attente : on revalide, et le geste déjà
+  fait n'est pas refait. Un refus du propriétaire (« déjà retirée »…) la clôt
+  en échec, avec son message.
+- **Valider deux fois** rend « déjà validée », sans erreur.
+
+### Le taux de commandes passées par le flux
+
+La question : **quelle part des commandes est arrivée au bout sans qu'on ait eu
+à rattraper quoi que ce soit ?**
+
+- **Comptées** : les commandes dont le jour demandé tombe dans la période,
+  sauf les brouillons et les annulées. Une commande annulée **par un
+  rattrapage** compte quand même : elle a demandé un geste manuel. Un
+  complément n'est jamais compté : son origine porte déjà le rattrapage.
+- **Rattrapées** : au moins un rattrapage tracé.
+- **En souffrance** : aucun rattrapage, mais pas encore remise, ou un arrêt
+  resté ouvert ; ou une proposition qui attend.
+- **Passées par le flux** : les autres. Une commande déclarée « pas venu » au
+  comptoir est passée par le flux : c'est un geste normal.
+- **Le taux** = passées ÷ comptées, arrondi à l'unité. Sans commande, pas de
+  taux (jamais « 100 % »).
+- **Depuis quand** : depuis le jour du déploiement de la mesure, gardé en
+  base. Une période qui finit avant se lit « non mesurée ». Aujourd'hui n'est
+  jamais compté : une commande du jour a encore le temps de passer.
+
+### La trace et la cloche
+
+- **La trace** : chaque rattrapage fait laisse une ligne (la commande, le
+  geste, le motif, l'auteur, l'instant ; pour un geste validé, la proposition,
+  le validateur, et s'il était l'auteur). Elle ne se modifie ni ne s'efface.
+  Le taux se compte sur elle.
+- **La cloche** du back-office :
+  - chaque rattrapage fait (retrait, arrêt, geste validé) prévient qui tient
+    le droit de **voir** les rattrapages, avec le motif et un lien vers la
+    commande ;
+  - chaque proposition neuve prévient qui tient le droit de **valider** ;
+  - elle ne sonne qu'une fois le geste enregistré : un geste refusé ne
+    prévient personne.
+- **Le journal** garde chaque proposition et son sort, chaque pointage et sa
+  chute, chaque changement du réglage, et les faits des gestes eux-mêmes.
+
+### Qui peut quoi
+
+Aucune migration n'accorde de droit : tout s'accorde à l'écran des rôles
+(`/admin/staff-roles`).
+
+| Droit                                            | Ce qu'il ouvre                                                                                    |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| `b2b_accounting:read`                            | l'espace Comptabilité, sans lequel la page ne s'ouvre pas                                         |
+| `b2b_accounting_adjustments:read`                | la page Rattrapages, ses listes, ses aperçus, la tuile, la cloche des rattrapages                 |
+| `b2b_accounting_adjustments:write`               | enregistrer le retrait, constater l'arrêt, pointer et dépointer, proposer, retirer sa proposition |
+| `b2b_accounting_adjustments_approval:write`      | valider et refuser les propositions des autres, la cloche des propositions neuves                 |
+| `b2b_accounting_adjustments_self_approval:write` | valider sa propre proposition (avec le droit de validation)                                       |
+| `b2b_accounting:write`                           | l'interrupteur du réglage, « Émettre la facture de cette clôture »                                |
+| `b2b_orders:read`                                | lire les articles et le bon remis d'une commande : « Corriger le livré », « Un article remplacé » |
+
+Sans `b2b_accounting_adjustments:read`, la page est invisible, sans erreur.
+**Une équipe d'une personne** a besoin du droit de validation **et** du droit
+de valider ses propres rattrapages, sans quoi personne ne peut valider.
+
+### Ce qui n'existe pas, ou pas encore
+
+- **L'avoir de l'équipe.** Une facture émise ne se corrige pas dans le système.
+  Le sujet est mis de côté par Hugo le 2026-11-29 :
+  [`plan-avoir-de-l-equipe.md`](plan-avoir-de-l-equipe.md).
+- **L'entrée à l'écran de « Constater l'annulation »** pour une commande qui ne
+  partira jamais (voir plus haut).
+- **Les gestes d'argent ne valent que pour une commande au compte.** Une
+  commande payée par carte ou réglée en boutique ne se corrige pas.
+- **Un seul article** par geste à l'écran, saisi **par sa référence** (pas de
+  liste du catalogue) ; la carte de « À valider » écrit les références, pas les
+  noms.
+- **Un remplacement entre deux taux de TVA** se fait en deux gestes.
+- **Une mauvaise heure** sur un retrait déjà saisi ne se corrige pas, par
+  décision ([`date-de-reception.md`](../../commandes/la-commande/date-de-reception.md)).
+
+### Je veux… → où, quel geste
+
+| Je veux…                                                   | Où                                                        | Le geste                                     |
+| ---------------------------------------------------------- | --------------------------------------------------------- | -------------------------------------------- |
+| voir ce qui part à la prochaine facture, client par client | Rattrapages › Clôtures                                    | lire la clôture, ouvrir le client            |
+| dire « vu, c'est bon » avant la facture                    | Clôtures › le client                                      | « Pointer », avec une note                   |
+| revenir sur un pointage                                    | Clôtures › le client                                      | « Dépointer »                                |
+| faire partir une facture retenue, une fois tout pointé     | Clôtures › le client                                      | « Émettre la facture de cette clôture »      |
+| arrêter de retenir les factures                            | Clôtures, au pied                                         | éteindre « Le pointage retient la facture »  |
+| enregistrer un retrait au comptoir jamais saisi            | Rattrapages › À constater                                 | « Enregistrer le retrait »                   |
+| fermer un arrêt de tournée resté ouvert                    | Rattrapages › Arrêts ouverts                              | « Constater l'arrêt »                        |
+| dire qu'il est parti moins que commandé                    | Clôtures › le client › un bon remis                       | « Corriger le livré », puis une validation   |
+| facturer un article livré en plus                          | Clôtures › le client › un bon remis                       | « Un article en plus », puis une validation  |
+| dire qu'un article a été remplacé                          | Clôtures › le client › un bon remis                       | « Un article remplacé », puis une validation |
+| annuler un doublon ou une commande jamais honorée          | Clôtures › le client › le bon                             | « Constater l'annulation » (voir la limite)  |
+| valider ou refuser ce que les autres ont proposé           | Rattrapages › À valider                                   | « Valider » ou « Refuser »                   |
+| suivre mes propositions, en retirer une                    | Rattrapages › Mes propositions                            | lire le sort, « Retirer »                    |
+| savoir si l'équipe suit le flux                            | Rattrapages, en tête ; tableau de bord de la Comptabilité | la carte du taux, la tuile                   |
+| corriger une facture déjà émise                            | —                                                         | n'existe pas (l'avoir de l'équipe)           |
+
+## Partie 2 — la technique
+
+### 1. Les blocs et les contextes
+
+Chaque geste est écrit par le **propriétaire** du fait. La comptabilité
+orchestre, garde la trace, les propositions et le pointage ; elle n'écrit ni
+un retrait, ni un arrêt, ni un bon.
+
+| Où                                          | Ce qu'il porte                                                                                                                                               |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `lafoliecoffee/accounting/adjustments/`     | la trace, les propositions et leur registre d'exécuteurs, le pointage et son réglage, la vue par clôture, le taux, la cloche, toutes les routes              |
+| `lafoliecoffee/accounting/domain/services/` | les bloqueurs `order_not_pointed` et `adjustment_pending`, le marquage des bons sous le verrou de l'émission                                                 |
+| `lafoliecoffee/orders/cancellation/`        | l'annulation constatée : `ObservedOrderClosure` (`preview`, `close`), son juge, ses refus                                                                    |
+| `lafoliecoffee/delivery-notes/`             | le livré corrigé (`DeliveredCorrectionDesk`), le remplacement (`SubstitutionDesk`), la version du bon, le solde corrigé (`OrderBillingCloser.correctLocked`) |
+| `lafoliecoffee/orders/supplement/`          | le complément (`DeliveredSupplementDesk`), sa tarification datée, le port `DeliveredSupplementPlacing` que le remplacement appelle                           |
+| `handover/channels/commerce/`               | `HandoverAdjustmentDesk`, déclaré et implémenté par le retrait : le retrait enregistré après coup                                                            |
+| `delivery/channels/commerce/`               | `StopAdjustmentDesk` (constater l'arrêt), `OpenStopsReader`, `OpenStopOrdersReader`, `OrderLiveStopReader`                                                   |
+| `delivery/channels/handover/`               | `DeclaredHandoverAttestor` : la livraison demande au retrait d'attester une remise constatée à l'arrêt                                                       |
+| `packing/channels/commerce/`                | `PackingWithdrawalDesk.closeUndelivered` et `UndeliveredClosurePreviewReader` : la feuille d'une commande qui ne partira jamais                              |
+
+Les liaisons de ports vivent dans `appBootstrap/` (par exemple
+`apps/lfd-api/src/appBootstrap/commerce-handover-adjustment.module.ts` et
+`apps/lfd-api/src/appBootstrap/delivery-note-planning.module.ts`).
+
+### 2. Les tables et leurs invariants
+
+Toutes dans le schéma `public`, sauf mention. Aucune n'a de clé étrangère vers
+un autre bloc ; les identifiants de commande y sont opaques, sauf là où la
+table appartient au commerce.
+
+| Table                                | Ce qu'elle tient                                        | Invariants (en base)                                                                                                                                                                                                                                                                                                                                                     |
+| ------------------------------------ | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `accounting_adjustment`              | la trace : une ligne par rattrapage fait                | ajout seul (déclencheur `accounting_adjustment_append_only`) ; une ligne par auteur et clé d'intention ; geste et motif dans des listes fermées ; `proposal_id`, `approved_by_staff_id`, `self_approved` ensemble ou absents ; `self_approved` vrai si et seulement si validateur = auteur ; les quatre gestes d'argent ne se tracent que validés ; `proposal_id` unique |
+| `accounting_adjustment_proposal`     | les propositions                                        | geste et sort dans des listes fermées ; chaque geste a SA liste de motifs ; `executing_*` présents en `executing` seulement ; un sort décidé porte auteur et instant ; un refus porte sa note, un échec son message ; une validée porte sa trace et son `result` ; une seule vivante par commande (index unique partiel `accounting_adjustment_proposal_live_unique`)    |
+| `accounting_adjustment_measure`      | le jour de mesure du taux                               | une seule ligne (`id = 'measure'`), posée par sa migration à `now()`                                                                                                                                                                                                                                                                                                     |
+| `order_pointage`                     | les pointages                                           | ajout seul : un pointage se retire **une fois** (`retracted_*`), le reste ne bouge pas ; un seul vivant par commande (index partiel `order_pointage_live_unique`) ; retiré à la main par quelqu'un (`staff`), tombé tout seul par personne (`adjusted`, `settlement_corrected`) ; note de 500 caractères au plus                                                         |
+| `order_pointage_hold`                | le réglage « Le pointage retient la facture »           | une seule ligne (`id = 'pointage'`) ; absente ou éteinte : rien n'est retenu                                                                                                                                                                                                                                                                                             |
+| `handover.order_handover` (colonnes) | la marque d'un retrait après coup                       | `recorded_after_the_fact_at` et `after_the_fact_reason` ensemble ; motif non vide ; `handed_over_time_known = false` seulement après coup ; l'heure du retrait jamais après son enregistrement                                                                                                                                                                           |
+| `delivery.stop_decision` (colonnes)  | la décision « rapporter » d'un arrêt constaté           | source `adjustment` ; seule source à naître sans signalement ; elle porte toujours son auteur                                                                                                                                                                                                                                                                            |
+| `orders` (colonnes)                  | la cause d'une annulation constatée, la commande gardée | cause dans `not_delivered_by_us`, `customer_absent`, `duplicate` ; commande gardée présente si et seulement si doublon ; jamais elle-même ; cause seulement sur une annulation du staff ; `orders_after_the_fact_shape` : un complément est saisi par le staff, port offert, jour demandé, rien à encaisser en ligne                                                     |
+| `delivery_note_correction`           | ce qui est vraiment parti d'une commande remise         | `departing` est un tableau non vide ; motif fermé ; une seule correction vivante par commande (index partiel `delivery_note_correction_live_unique`) ; la refaire écrit une ligne qui nomme l'ancienne (`replaces_id`, unique), l'ancienne ne reçoit que `replaced_at` ; `proposal_id` unique                                                                            |
+| `delivery_note_version` (cause)      | la version figée d'un bon                               | la cause `corrected_after_handover` entre dans la liste                                                                                                                                                                                                                                                                                                                  |
+| `order_supplement`                   | le lien d'un complément à son origine                   | `kind` = `supplement` ou `substitution` ; les colonnes du remplacement (`replaced_*`, `correction_id`) toutes présentes pour un remplacement, toutes absentes sinon ; `correction_id` unique ; une commande `after_the_fact` a son lien au COMMIT et un lien ne vise qu'elle (déclencheur différé `order_supplement_link_required`) ; écrit une fois                     |
+| `order_discounts` (colonne `kind`)   | la sorte d'une remise de panier                         | `promotion` (défaut) ou `ceiling` ; un plafond n'a pas de promotion                                                                                                                                                                                                                                                                                                      |
+
+Les trois index uniques partiels (`…_live_unique`) sont posés en SQL et absents
+du schéma Prisma ; ils ne sont pas inscrits dans
+`apps/lfd-api/prisma/schema-drift-admitted.json` : la porte `schema-drift` ne
+les voit pas comme un écart. Les colonnes qui nomment un membre du staff sont
+au registre RGPD (`documentation/legal/rgpd-registre.json`).
+
+### 3. Les migrations
+
+Toutes additives. Une valeur d'enum vit seule dans sa migration (Postgres ne
+l'emploie pas dans la transaction qui l'ajoute).
+
+| Migration                                                  | Ce qu'elle fait                                                                                              |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `20261129100000_ressource_rattrapages_comptables`          | `StaffResource` + `b2b_accounting_adjustments`                                                               |
+| `20261129100100_le_retrait_enregistre_apres_coup`          | la marque « après coup » sur `handover.order_handover`                                                       |
+| `20261129100200_la_trace_des_rattrapages`                  | `accounting_adjustment` et son déclencheur d'ajout seul                                                      |
+| `20261129110000_les_arrets_constates_apres_coup`           | les quatre gestes de l'arrêt dans la trace                                                                   |
+| `20261129110100_la_decision_rapportee_apres_coup`          | `stop_decision` admet la source `adjustment`, sans signalement                                               |
+| `20261129120000_le_jour_de_mesure_du_taux`                 | `accounting_adjustment_measure`, posée à `now()`                                                             |
+| `20261129130000_le_pointage_des_commandes`                 | `order_pointage`, `order_pointage_hold` **posé allumé à `now()`**                                            |
+| `20261129140000_l_annulation_constatee`                    | `orders.cancellation_observed_cause`, `orders.cancellation_kept_order_id`                                    |
+| `20261129150000_ressource_validation_des_rattrapages`      | `StaffResource` + `b2b_accounting_adjustments_approval`                                                      |
+| `20261129150100_ressource_auto_validation_des_rattrapages` | `StaffResource` + `b2b_accounting_adjustments_self_approval`                                                 |
+| `20261129150200_la_proposition_de_rattrapage`              | `accounting_adjustment_proposal` ; la trace nomme la proposition et le validateur                            |
+| `20261129150300_le_resultat_du_geste_valide`               | `accounting_adjustment_proposal.result`                                                                      |
+| `20261129160000_le_livre_corrige`                          | `delivery_note_correction`                                                                                   |
+| `20261129160100_la_cause_du_livre_corrige`                 | la cause de version `corrected_after_handover`                                                               |
+| `20261129160200_le_geste_du_livre_corrige`                 | le geste `delivered_correction` dans la proposition et la trace                                              |
+| `20261129170000_la_provenance_apres_coup`                  | `OrderSupply` + `after_the_fact`                                                                             |
+| `20261129170100_le_complement_apres_coup`                  | `order_supplement`, ses déclencheurs ; `orders_shelf_is_dated_pickup` réécrit, `orders_after_the_fact_shape` |
+| `20261129170200_le_geste_du_complement`                    | le geste `supplement`                                                                                        |
+| `20261129180000_la_sorte_d_une_remise`                     | `order_discounts.kind`                                                                                       |
+| `20261129180100_le_remplacement_d_article`                 | les colonnes du remplacement dans `order_supplement`                                                         |
+| `20261129180200_le_geste_du_remplacement`                  | le geste `substitution`                                                                                      |
+
+Elles sont sous `apps/lfd-api/prisma/migrations/`. Le schéma Prisma du
+complément est `apps/lfd-api/prisma/schema/public/order-supplement.prisma`.
+
+### 4. Les routes
+
+Toutes sous `admin/accounting/`. Les contrôleurs sont dans
+`lafoliecoffee/accounting/adjustments/http/`. Sur la surface
+`b2b_accounting_adjustments`, un `GET` demande `:read` et un `POST` `:write`,
+sauf mention. Chaque écriture porte `@IntentKey` et se scelle une fois par
+intention (`runSealed`).
+
+| Route                                                               | Droit                              | Ce qu'elle fait                                            |
+| ------------------------------------------------------------------- | ---------------------------------- | ---------------------------------------------------------- |
+| `GET adjustments/unconfirmed-deliveries`                            | `adjustments:read`                 | « À constater »                                            |
+| `POST adjustments/orders/:orderId/handover`                         | `adjustments:write`                | enregistrer le retrait                                     |
+| `GET adjustments/open-stops`                                        | `adjustments:read`                 | « Arrêts ouverts »                                         |
+| `POST adjustments/stops/:stopId`                                    | `adjustments:write`                | constater l'arrêt                                          |
+| `GET adjustments/flow-rate?from=&to=`                               | `adjustments:read`                 | le taux (400 jours au plus)                                |
+| `GET adjustments/closures?entityId=&from=&to=`                      | `adjustments:read`                 | les clôtures (douze au plus)                               |
+| `GET adjustments/closures/:closesAt/companies/:companyId?entityId=` | `adjustments:read`                 | le client dans sa clôture                                  |
+| `POST adjustments/closures/:closesAt/companies/:companyId/pointage` | `adjustments:write`                | pointer (500 bons au plus)                                 |
+| `POST adjustments/orders/:orderId/pointage/retraction`              | `adjustments:write`                | dépointer                                                  |
+| `GET adjustments/orders/:orderId/observed-cancellation/preview`     | `adjustments:read`                 | l'aperçu de l'annulation constatée                         |
+| `POST adjustments/orders/:orderId/observed-cancellation/proposal`   | `adjustments:write`                | la proposer                                                |
+| `POST adjustments/orders/:orderId/delivered-correction/preview`     | `adjustments:read` (`@Idempotent`) | l'aperçu du livré corrigé                                  |
+| `POST adjustments/orders/:orderId/delivered-correction/proposal`    | `adjustments:write`                | le proposer                                                |
+| `POST adjustments/orders/:orderId/supplement/preview`               | `adjustments:read` (`@Idempotent`) | l'aperçu du complément                                     |
+| `POST adjustments/orders/:orderId/supplement/proposal`              | `adjustments:write`                | le proposer                                                |
+| `POST adjustments/orders/:orderId/substitution/preview`             | `adjustments:read` (`@Idempotent`) | l'aperçu du remplacement                                   |
+| `POST adjustments/orders/:orderId/substitution/proposal`            | `adjustments:write`                | le proposer                                                |
+| `GET adjustments/proposals?status=&mine=&page=&pageSize=`           | `adjustments:read`                 | « À valider », « Mes propositions » (100 par page)         |
+| `POST adjustments/proposals/:proposalId/approval`                   | `adjustments_approval:write`       | valider ; rend `{ adjustmentId, alreadyApproved, result }` |
+| `POST adjustments/proposals/:proposalId/rejection`                  | `adjustments_approval:write`       | refuser, avec une note                                     |
+| `POST adjustments/proposals/:proposalId/withdrawal`                 | `adjustments:write`                | retirer (l'auteur seul)                                    |
+| `GET settings/pointage`                                             | `b2b_accounting:read`              | le réglage                                                 |
+| `PUT settings/pointage`                                             | `b2b_accounting:write`             | l'allumer ou l'éteindre                                    |
+
+L'écran lit aussi `GET admin/orders/:id` et ses bons de livraison (sous
+`b2b_orders:read`) pour les articles et le bon remis d'une commande, et
+« Émettre » appelle `POST admin/accounting/monthly-invoices` (sous
+`b2b_accounting:write`), qui émet la clôture entière de l'entité.
+
+Les contrats vivent dans `packages/contracts/src/` :
+`accounting-adjustment.ts`, `accounting-adjustment-proposal.ts`,
+`accounting-adjustment-flow-rate.ts`, `accounting-pointage.ts`,
+`accounting-delivered-correction.ts`, `accounting-delivered-supplement.ts`,
+`accounting-substitution.ts`.
+
+### 5. Les gestes immédiats
+
+**Enregistrer le retrait**
+(`application/commands/record-handover-after-the-fact.handler.ts` dans
+`accounting/adjustments/`) :
+
+1. le motif se juge avant toute transaction (`AdjustmentReason.of`) ;
+2. une unité de travail : `HandoverAdjustmentDesk.recordAfterTheFact` (le
+   retrait verrouille la commande, applique la règle du comptoir, grave le
+   retrait à l'instant déclaré et émet `handover.handed_over`), la trace,
+   `PointageFall.drop`, le sceau de l'intention ;
+3. la cloche après la validation.
+
+La règle du retrait est `counterAfterTheFactRefusal`
+(`apps/lfd-api/src/handover/domain/services/order-handover-rules.ts`) :
+`handoverBlocker`, puis le refus d'une livraison, puis le manque à décider.
+Au rang 1, `shipmentPrepared` est toujours vrai : le retrait ne lit pas le
+colisage. Les bornes de l'heure sont dans `HandoverAfterTheFact`
+(`apps/lfd-api/src/handover/domain/value-objects/handover-after-the-fact.ts`) :
+`declare` (comptoir, sans heure : l'instant de l'enregistrement) et
+`declareAtStop` (arrêt, sans heure : le départ de la tournée). Le motif gravé
+est « libellé — texte », 500 caractères au plus, d'où les 400 du texte libre.
+
+**Constater l'arrêt** (`resolve-stop-after-the-fact.handler.ts`) : même forme.
+`ResolvingStopAdjustmentDesk`
+(`apps/lfd-api/src/delivery/application/resolving-stop-adjustment.desk.ts`)
+verrouille la tournée, lit l'état de la commande au commerce, puis
+`DeliveryRound.resolveAfterTheFact`, **la seule exception** à la règle qui
+interdit de toucher une tournée rentrée. L'issue `handed_over` appelle
+`DeclaredHandoverAttestor` (le retrait verrouille la commande **après** la
+tournée, l'ordre de la remise à la porte) ; `brought_back` appelle
+`AfterTheFactBringBack`, qui écrit la décision « rapporter » (source
+`adjustment`) et le fait durable `delivery.orders_brought_back`. Un arrêt
+constaté n'écrit aucun fait au journal de la tournée : la trace et la marque
+du retrait disent le geste.
+
+### 6. La validation à deux
+
+**Le registre d'exécuteurs.** Chaque geste d'argent est une classe
+`AdjustmentGestureExecutor`
+(`lafoliecoffee/accounting/adjustments/application/gestures/adjustment-gesture-executor.ts`) :
+son `gesture`, son `label`, ses schémas `payloadSchema` et `seenSchema`, ses
+`reasonLabels`, `reasonOf`, `preview`, `execute` (qui rend un résultat plat),
+`interrupts` et `actViewOf`. `AdjustmentGestureExecutors` les range par geste
+(deux exécuteurs pour un geste : erreur de composition ; un geste inconnu :
+`TechnicalError`). La liste est dans `accounting-adjustments.providers.ts` :
+`ObservedCancellationExecutor`, `DeliveredCorrectionExecutor`,
+`DeliveredSupplementExecutor`, `SubstitutionExecutor`. Un geste neuf s'ajoute
+par sa classe, sa ligne, ses CHECK ; la validation ne change pas.
+
+**Proposer** (un `propose-<geste>.handler.ts` par geste, dans
+`application/commands/`) : hors transaction, la demande relue par
+le schéma du geste, le motif jugé, l'aperçu refait par le propriétaire ; un
+refus est rendu tel quel (`ProposalPreviewRefusedError`), un `seen` différent
+de l'aperçu refuse (`ProposalSeenChangedError`). Puis une unité : la
+proposition (la violation de l'index partiel devient
+`ProposalAlreadyPendingError`), le fait, le sceau ; la cloche des valideurs
+après la validation.
+
+**Valider** (`approve-proposal.handler.ts`), en trois temps, jamais une seule
+transaction :
+
+```mermaid
+sequenceDiagram
+  participant V as Validateur
+  participant A as Comptabilité
+  participant P as Propriétaire du geste
+  V->>A: valider
+  A->>A: unité 1, verrou de la proposition, pending ou executing vers executing
+  A->>P: execute, sous l'intention proposal:id
+  P->>P: rejuge, compare seen, écrit dans ses propres unités
+  P-->>A: résultat plat
+  A->>A: unité 2, trace, approved, chute du pointage, fait
+  A-->>V: adjustmentId, alreadyApproved, result
+```
+
+- L'intention du geste chez son propriétaire est **dérivée de la
+  proposition** (`proposalIntentOf` : acteur et clé `proposal:<id>`), jamais du
+  validateur : quiconque reprend une validation restée en cours retrouve le
+  geste scellé, et rien n'est refait, Stripe compris.
+- L'auteur sans `…_self_approval:write` est refusé à l'unité 1
+  (`ProposalSelfApprovalRefusedError`, 403).
+- Une proposition déjà validée rend « déjà validée » sans erreur.
+- Les échecs suivent une liste fermée (`execution-failure.ts`,
+  `ProposalExecutionFailures`) : une erreur d'intention, aucune transition ;
+  une panne (`TechnicalError`, erreur hors modèle, ou ce que l'exécuteur
+  déclare par `interrupts`) ramène à `pending` ; tout autre refus du
+  propriétaire mène à `failed`, avec son message et un fait.
+- `AdjustmentProposal`
+  (`lafoliecoffee/accounting/adjustments/domain/entities/adjustment-proposal.ts`)
+  porte les transitions (`startExecution`, `approve`, `fail`, `backToPending`,
+  `reject`, `withdraw`) ; l'adaptateur conditionne chaque écriture sur l'état
+  lu.
+
+**`seen` est jugé par une seule fonction par geste**, appelée par l'aperçu, par
+la proposition et par le geste sous verrou :
+
+| Geste                | La fonction                                                                                       | `seen`                                                      |
+| -------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| annulation constatée | `observedCancellationOutcomeOf` (`orders/cancellation/domain/services/observed-cancellation.ts`)  | régime, total, encaissé par carte                           |
+| livré corrigé        | `deliveredCorrectionOutcomeOf` (`delivery-notes/domain/services/delivered-correction-outcome.ts`) | les deux totaux du bon                                      |
+| complément           | `supplementOutcomeOf` (`orders/supplement/domain/services/supplement-outcome.ts`)                 | total HT, total TTC, prix unitaire de chaque article        |
+| remplacement         | `substitutionOutcomeOf` (`delivery-notes/domain/services/substitution-outcome.ts`)                | le `seen` de la correction, celui du complément, le plafond |
+
+Ce qui est informatif (l'étape de l'atelier, la marchandise, le montant
+remboursé) n'entre jamais dans `seen`.
+
+### 7. Les gestes d'argent dans le code
+
+**L'annulation constatée.** L'autorisation `observed`
+(`orders/cancellation/domain/services/cancellation-allowance.ts`) n'est posée
+que par le geste constaté : sous elle, `ready` et les commandes inscrites au
+fournil ne refusent plus ; les autres refus de l'annulation restent
+(`order-cancellation.ts`). `ObservedCancellationJudge` relit `seen` avant
+Stripe, verrouille les lignes `orders` de la commande et de la commande gardée
+(`OrderRowsLock`), puis relit `seen`, la garde du doublon (`duplicateBlockOf`)
+et l'arrêt vivant (`OrderLiveStopReader`) avant toute écriture. Le colisage
+ferme la feuille (`PackingWithdrawalDesk.closeUndelivered`), annule les
+contenants, rend la marchandise ou la met de côté selon
+`apps/lfd-api/src/packing/domain/services/undelivered-goods.ts`, jugé au jour
+de Paris de l'horloge du geste. `order.cancelled` porte `observedCause` et
+`notifyCustomer` : l'e-mail au client et l'avis au compte principal se taisent
+sans la case. La commande prend le statut `cancelled`, jamais `no_show`.
+
+**Le livré corrigé.** `DeliveredCorrectionJudge` refuse dans l'ordre (pas
+remise, reliquat, bon remis absent, jour de réception incohérent, régime,
+décision de départ, termes qui ne se recomposent pas, devis en attente,
+engagement), puis juge la saisie (`deliveredQuantitiesOf`) et l'issue.
+`DeliveredCorrectionWriting` écrit dans une unité, sous le verrou de la
+commande : la correction (l'ancienne marquée remplacée d'abord), le bon
+réécrit (`DeliveryNote.correctAfterHandover`) et ses parts de remise
+(`DeliveryNoteDiscountWriter.replaceForNote`) **avant** que sa version ne se
+fige, le solde (`OrderBillingCloser.correctLocked`, qui lève sur une commande
+engagée), le fait `order.delivered_corrected`. Le solde et la facture lisent
+le bon dès que `settlesOnNotesOf` le dit
+(`delivery-notes/infrastructure/settles-on-notes.select.ts`). Les trois
+écrivains du bon passent par une seule entrée, `DepartureSources.of`.
+
+**Le complément.** `Order.supplement` est la seule fabrique qui pose
+`after_the_fact`. Le geste tarife hors verrou, compare `seen`, puis, sous le
+verrou de la ligne `orders` de l'origine, relit l'origine et compare de
+nouveau. Le prix passe par `OrderLinePricing.resolveAsPlacedOn`, seule entrée
+datée, à `orders.created_at` de l'origine, au palier de `tierQuantitiesOf`
+(bon remis de l'origine + complément), avec les pourcentages de panier rejoués
+(`supplementReplayOf`) ; `vatRateChangeOf` refuse un taux changé.
+`DeliveredSupplementWriting` place la commande, la marque remise à l'instant
+et au jour de réception de l'origine, fait naître son bon remis
+(`SupplementDeliveryNote`), écrit le lien et le fait
+`order.supplement_recorded`. Ni `commerce.order_placed`, ni `order.fulfilled` :
+aucun abonné de la passation ne s'éveille. `expectedOnWhere`
+(`orders/infrastructure/handover-order.query.ts`) exclut `after_the_fact` de
+toute journée de terrain.
+
+**Le remplacement.** `SubstitutionDesk` (dans `delivery-notes/`) tarife le
+remplaçant hors verrou (`DeliveredSupplementPlacing.quote`), puis, sous le
+verrou de la ligne `orders`, rejuge la correction et le complément, compare
+`seen` **avant toute écriture**, et écrit : la correction, le complément
+(`prepareLocked`, `placeLocked` : commande, lien, remise, bon né remis,
+solde), **puis** le bon d'origine et son solde, pour que sa version figée
+nomme le bon du complément. Le plafond : `ceilingNetHtOf`
+(`orders/domain/services/basket-ceiling.ts`) traduit la baisse TTC du bon en
+HT au taux de l'article remplacé ; `priceBasket` l'applique en dernière étape,
+en remise `kind = 'ceiling'` sur `line_ht`. `OrderSubstitutionsReader` donne
+aux bons leurs mentions (`UndeliveredLine.replacedBy`,
+`RenderedClientNote.replacing`), figées dans la version.
+
+### 8. Le pointage et la facture
+
+- **L'assiette** est lue une seule fois et partagée par l'émission, la vue par
+  clôture et le pointage : `readInvoicingBase`
+  (`lafoliecoffee/accounting/infrastructure/invoicing-base.reading.ts`) — les
+  bons au compte soldés dans la fenêtre, et les remis non soldés, moins ceux
+  déjà facturés ou rangés dans un devis de période.
+- **La vue par clôture** (`domain/services/closure-board.ts`) range ces bons
+  comme l'émission les rangerait (`planMonthlyInvoices`), sans rien émettre,
+  et ajoute les clôtures passées retenues (une issue `blocked`) ou reprises.
+  Les clôtures viennent du calendrier même de l'émission (`closuresInWindow`) ;
+  la date limite est la clôture suivante du payeur (`nextPayerClosure`).
+- **Les écarts** d'un bon : `pointageGapsOf` (`pointage-gaps.ts`).
+- **Pointer** (`point-orders.handler.ts`) : le lot (500 au plus, sans
+  doublon), les arrêts ouverts lus hors transaction, puis une unité : les
+  lignes `orders` du lot verrouillées (`OrderRowsLock`, le verrou de
+  l'émission), le lot relu dans l'assiette et refusé en entier sur un seul
+  fautif (`pointageFaults`), les déjà pointés ignorés, le fait
+  `order_pointage.pointed`.
+- **Tenu d'être pointé** : `heldForPointage` (`pointage-hold.ts`), lue par
+  `PrismaPointageReader.unpointedAmong`. Réglage éteint : une lecture d'une
+  ligne, rien n'est retenu.
+- **Les bloqueurs**, un par groupe de facture (payeur, mandat, engagement) :
+  `orderPointageBlockers` (`order_not_pointed`) et `orderProposalBlockers`
+  (`adjustment_pending`), dans `lafoliecoffee/accounting/domain/services/`.
+  L'émission marque les bons (`notPointed`, `adjustmentPendingSince`) avant le
+  plan, les relit sous le verrou du groupe, avant le devis de période. Le
+  second ne dépend pas du réglage, et la facture carte ne le lit pas.
+- **La chute** : `PointageFall.drop` retire le pointage vivant sous le verrou
+  de la ligne `orders`, dans l'unité du geste (retrait, arrêt, validation), et
+  l'abonné durable `lfc.accounting.drop-pointage-on-billing-settled` le fait sur
+  un solde **corrigé** (`write = corrected`).
+
+### 9. Le taux
+
+`PrismaFlowRateReader` (`infrastructure/prisma-flow-rate.reader.ts`) compte en
+SQL, une requête par lecture, sans charger de commande :
+
+- servies : `requested_delivery_date` dans la fenêtre, `supply <>
+'after_the_fact'`, statut hors `draft` et `cancelled` **ou** une trace ;
+- rattrapées : une trace et pas de proposition vivante ;
+- en souffrance : une proposition vivante, ou ni trace ni remise
+  (`handed_over_at` nul) ni sort d'arrêt ; jamais une `no_show` ;
+- par mode × règlement (`shop_till`, sinon `account` si `not_required`, sinon
+  `card`), par semaine (`date_trunc`), par geste et par motif (`GROUPING SETS`).
+
+La fenêtre se borne par `measuredPeriodOf` et `curveWeeksOf`
+(`flow-rate-period.ts`), le taux par `tallyOf` (`flow-rate-tally.ts`). Les
+arrêts ouverts viennent de `OpenStopOrdersReader`, sur le critère
+`openStopWhere` partagé avec « Arrêts ouverts » et « Non remis ».
+
+### 10. Les faits au journal
+
+| Fait                                                                                         | Émis par                                                       |
+| -------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `handover.handed_over`                                                                       | le retrait, pour un retrait ou une remise constatés après coup |
+| `delivery.orders_brought_back`                                                               | la livraison, pour un arrêt constaté « rapportée »             |
+| `order_pointage.pointed`, `order_pointage.retracted`                                         | la comptabilité (geste, ou chute avec sa cause)                |
+| `accounting_settings.pointage_hold_set`                                                      | la comptabilité (l'avant et l'après)                           |
+| `accounting_adjustment_proposal.proposed`, `.approved`, `.rejected`, `.withdrawn`, `.failed` | la comptabilité                                                |
+| `order.cancelled` (avec `observedCause`, `notifyCustomer`)                                   | le commerce, à l'annulation constatée                          |
+| `packing.sheet_withdrawn` (avec `undelivered: true`)                                         | le colisage, à l'annulation constatée                          |
+| `order.delivered_corrected`                                                                  | les bons, au livré corrigé et au remplacement                  |
+| `order.supplement_recorded` (`kind`, `replaced`, `correctionId`, `ceilingCents`)             | les commandes, au complément et au remplacement                |
+
+Leurs phrases au back-office sont dans
+`apps/lfd-backoffice-frontend/src/app/shared/journal/phrases/` ; les mots de
+l'écran dans `apps/lfd-backoffice-frontend/src/app/comptabilite/`
+(`pointage-wording.ts`, `adjustment-proposal-wording.ts`,
+`delivered-adjustment-wording.ts`, `handover-adjustment-wording.ts`,
+`flow-rate-wording.ts`).
+
+La cloche : `AdjustmentBell` (audience `b2b_accounting_adjustments:read`,
+clé `accounting.adjustment:<auteur>:<clé d'intention>`) et `ProposalBell`
+(audience `b2b_accounting_adjustments_approval:write`), toutes deux après la
+validation de la transaction (`AfterCommit`). Les phrases sont dans
+`application/services/adjustment-notices.ts`.
+
+### 11. L'ordre des verrous
+
+L'ordre de l'annulation constatée, de la validation à deux, du complément et
+du remplacement est écrit, sans cycle, dans
+[`verrous-de-l-annulation.md`](../../commandes/annulation/verrous-de-l-annulation.md).
+En bref : les lignes `orders` se prennent triées, par `OrderRowsLock` (le
+verrou de l'émission et du pointage) ; la tournée avant la commande pour un
+arrêt ; la proposition avant les lignes `orders` à la validation.
+
+### 12. Ce qui n'existe pas, ou pas encore
+
+**L'avoir de l'équipe.** Mis de côté par Hugo le 2026-11-29 : il touche au
+modèle du prélèvement lui-même. Deux voies sont décrites
+dans [`plan-avoir-de-l-equipe.md`](plan-avoir-de-l-equipe.md). Tant qu'il
+n'existe pas, une facture émise ne se corrige pas dans le système : chaque
+geste qui la toucherait refuse, en le disant.
+
+**Les limites, et ce qui reste à faire :**
+
+- **« Constater l'annulation » n'a pas d'entrée utile à l'écran** : le bouton
+  vit sur les bons d'une clôture, qui sont tous remis (l'assiette ne prend que
+  des bons soldés ou remis, et un solde exige `fulfilled`,
+  `orders/domain/entities/order-billing.ts`), et l'annulation refuse une
+  commande retirée. Une commande qui ne partira jamais est dans « À
+  constater », sans ce bouton. La route et la validation marchent (e2e
+  `apps/lfd-api/test/order-observed-cancellation.e2e-spec.ts` et
+  `apps/lfd-api/test/accounting-adjustment-proposals.e2e-spec.ts`).
+- **La commande gardée d'un doublon** ne se choisit que parmi les autres bons
+  du même client dans la même clôture ; l'aperçu ne prend qu'un identifiant,
+  pas un numéro de commande.
+- **Au compte seulement** pour le livré corrigé, le complément et le
+  remplacement.
+- **Un seul article** par complément à l'écran (le contrat en admet
+  plusieurs), **un seul remplaçant** par remplacement ; la saisie se fait par
+  référence ; la carte de « À valider » écrit les références, pas les noms.
+- **Un remplacement entre deux taux de TVA** est refusé : deux gestes.
+- **« Émettre la facture de cette clôture »** émet toute la clôture de
+  l'entité, faute d'une émission par client.
+- **L'auteur d'un pointage** se dit « par vous » ou « par un membre de
+  l'équipe » : la vue ne porte pas de nom. La frise du dossier de facturation
+  ne nomme pas non plus l'auteur d'un rattrapage.
+- **La borne « pas avant prête »** n'existe pas pour l'heure d'un retrait :
+  le sujet du retrait ne porte pas l'instant de « prête ».
+- **Un arrêt constaté n'écrit aucun fait au journal de la tournée.**
+- **Un bon imprimé puis corrigé** se dit « à réimprimer » sur la fiche du
+  staff : la règle partagée (`reprintNeededOf`) n'a pas été tranchée pour ce
+  cas.
+- **La phrase de la cloche d'un geste validé** élide mal : « a proposé
+  l'livré corrigé », « l'complément constaté après coup »
+  (`validatedProposalNotice`, `adjustment-notices.ts`).
+- **La validation à deux le matin** : un doublon découvert le matin attend un
+  second validateur alors que la tournée part dans l'heure. Un chemin plus
+  court (doublon pas colisé, rendu au stock, sans argent encaissé) n'est pas
+  tranché ; ni l'envoi des pièces en boutique d'office.
+- **La course qui reste** : un total révisé entre l'aperçu et la validation
+  d'une commande carte non payée peut laisser une commande vivante sans moyen
+  de paiement ; le refus dit d'envoyer un nouveau lien. C'est la course de
+  l'annulation ordinaire.
+- **Non vérifié** : les comptes du comptoir (plafond d'encours, mode de
+  facturation) face au complément ; la mention par bon sur la facture ; le
+  contrat de « Mes commandes » pour un complément ; les arrondis du plafond
+  entre HT et TTC.
+
+**À trancher avec le cabinet :**
+
+| Sujet                               | Ce qui est bâti                                                                                        | La question                                                                                                                     |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| Le blocage et l'art. 289-I-3 du CGI | le pointage **retient** la facture ; au-delà de la clôture suivante, les bons glissent sur la suivante | une facture que le pointage peut retarder est-elle admise, ou faut-il seulement signaler ? Le réglage s'éteint sans déploiement |
+| Le client absent                    | une annulation constatée « Client absent » n'est pas facturée                                          | peut-on facturer une commande non retirée, et avec quelle mention ?                                                             |
+
+**Choix par défaut, à confirmer par Hugo :**
+
+- le droit de pointer est celui de rattraper (`b2b_accounting_adjustments:write`) ;
+- le réglage a sa propre table et vit au pied de l'onglet « Clôtures » : la
+  Comptabilité n'a pas d'écran de réglages ;
+- la fenêtre des clôtures : 35 jours en arrière, 63 en avant, 12 clôtures au
+  plus ;
+- l'annulation constatée se fait au nom de l'auteur, la trace nomme le
+  validateur ; un bac chargé, une tournée partie ou un arrêt vivant refusent,
+  avec le geste de sortie ; le client n'est pas prévenu sans la case ;
+- les motifs « Manque non déclaré au départ », « Article en plus non saisi »,
+  « Article remplacé non saisi » et « Autre » ;
+- aucun e-mail au client pour un livré corrigé, un complément ou un
+  remplacement : il lit le bon et la facture dans ses documents.
+
+### 13. Au déploiement
+
+- **`20261129130000_le_pointage_des_commandes` allume le blocage** à l'instant
+  où elle s'applique : les bons soldés à partir de ce jour de Paris (et ceux
+  qui portent un rattrapage) sont tenus d'être pointés. S'il faut ne rien
+  retenir, éteindre le réglage à l'écran.
+- **`20261129120000_le_jour_de_mesure_du_taux` pose le jour de mesure** à son
+  application : le taux se dit « mesuré depuis » ce jour.
+- **Les droits, à l'écran des rôles** (aucune migration n'en accorde) :
+  - `b2b_accounting_adjustments` : `:write` à qui rattrape et pointe, `:read`
+    au superviseur ;
+  - `b2b_accounting:read` à ceux-là aussi, la page vivant dans la Comptabilité ;
+  - `b2b_accounting_adjustments_approval:write` à qui valide ;
+  - `b2b_accounting_adjustments_self_approval:write` à la personne seule
+    d'une équipe d'une personne ;
+  - `b2b_orders:read` à qui corrige le livré ou remplace un article.
