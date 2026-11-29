@@ -730,3 +730,184 @@ partent pas l'un sans l'autre en production.
 - L'identifiant exact de l'avertissement Mustang pour BT-26.
 - Qu'une commande engagée relue par `toBillableInvoiceOrder` rende les lignes
   que la facture a prises.
+
+## 16. Contredit (`vitruve`, 2026-11-29) — l'emporte sur les §§ 1 à 15
+
+Vérifié à la main le 2026-11-29 :
+
+- la constitution prend le verrou de l'entité **avant** les lignes `orders`
+  (`constitute-collection-batches.handler.ts`, `this.lock.acquire(legalEntityId)`) ;
+- la cohérence Factur-X du dépôt refuse plus d'un demi-centime d'écart entre
+  la TVA d'un taux et `arrondi(base × taux)` (`facturx-arithmetic.ts`,
+  BR-S-09), et le rendu l'applique avant de produire le PDF.
+
+### En simple, ce qui change
+
+- **L'avoir ne se fige plus sur « où va l'argent ».** La facture a un seul
+  nombre, son **reste dû** : TTC, moins ce qui est encaissé, moins les avoirs,
+  plus ce qui a été remboursé. S'il est positif, le prélèvement ou le virement
+  le prennent. S'il est négatif, c'est un **trop-perçu à rembourser**. Un
+  prélèvement rejeté ou un virement arrivé plus tard changent ce nombre tout
+  seuls.
+- **L'avoir se propose à tout moment**, même si le lot du mois est déjà
+  constitué. Le lot garde alors l'ancien montant, et l'avoir devient un
+  trop-perçu une fois ce montant prélevé. C'est le cas courant : le lot part
+  une heure après la clôture.
+- **Les montants de l'avoir viennent du même calcul que la facture** : on
+  découpe la commande telle que facturée, puis la commande moins ce qui est
+  repris, et l'avoir est la différence.
+
+### B1 — l'ordre des verrous
+
+**Toujours** dans cet ordre :
+
+1. le verrou de l'entité ;
+2. **toutes** les lignes `orders` de la facture, triées (`lockAll`,
+   `COLLATE "C"`, comme le virement reçu) ;
+3. la ligne `invoice` ;
+4. le compteur.
+
+C'est l'ordre de la constitution. Le verrou de l'entité n'est plus
+conditionné à l'imputation (il n'y en a plus de figée). La ligne s'ajoute au
+tableau de `verrous-de-l-annulation.md`.
+
+### B2 — une seule arithmétique
+
+L'avoir vaut `découpe(commande facturée) − découpe(commande moins tout ce qui
+est crédité)`, en cumulé, moins les avoirs antérieurs de la même commande.
+Les deux découpes passent par le même `splitInvoiceOrder` et le même
+`invoiceVatBreakdown` que la facture.
+
+- **Plus de formule de prorata** : l'éligibilité aux remises, les promotions
+  chaînées, les frais et le bon de fidélité sont justes par construction.
+- **La restriction du bon de fidélité tombe** (Q6 tranchée) : une commande
+  qui en porte se crédite aussi en partie.
+- **Un écart de prix** se calcule de la même façon : la commande, avec la
+  ligne au bon prix, est découpée, puis soustraite.
+
+### B3 — le centime d'arrondi : la maison l'absorbe
+
+- **La TVA d'un avoir est toujours `arrondi(base × taux)`**, par taux. C'est
+  ce que la cohérence Factur-X exige, et ce que le rendu vérifie. Le « reste
+  exact » du § 1 est retiré.
+- La somme des avoirs d'une facture peut donc s'écarter de la TVA de la
+  facture d'**un centime par taux**, dans un sens ou dans l'autre.
+- **`assertWithinCorrected`** admet que la TVA créditée cumulée dépasse la TVA
+  facturée d'**au plus un centime par taux**, et seulement quand la base
+  créditée cumulée égale la base facturée. Il refuse toujours une base qui
+  dépasse.
+- **Le reste dû** : une valeur absolue d'au plus un centime par taux de la
+  facture vaut zéro. Elle n'est ni prélevée, ni remboursée, et la facture se
+  dit « soldée par avoir ». L'écart est écrit sur l'avoir (`rounding_cents`),
+  pour l'export comptable.
+- **La même faille existe déjà** dans l'avoir des remboursements carte
+  (`refund-credit-note.ts`, le solde exact sur le dernier avoir). Elle est
+  hors de ce plan, et signalée à Hugo.
+
+### B4 et B5 — un reste dû dynamique
+
+L'imputation figée (`invoice` / `to_refund`) est **retirée**.
+
+- **Le reste dû** est `invoiceDueOf({ ttc, encaissé, avoirs de l'équipe,
+remboursements notés })`, une seule fonction pure, lue par tous les
+  lecteurs du § 3 et de S5.
+  - **Encaissé** = le déjà payé, le virement reçu, le lot **déposé** et non
+    tombé, et « réglée autrement ».
+  - Un retour, une re-présentation ou un fichier rejeté font retomber
+    l'encaissé, et le reste dû se recalcule.
+- **Trop-perçu** = −reste dû, quand il est négatif (au-delà de la tolérance
+  B3). Il apparaît dans « Avoirs à rembourser ».
+- **« Noter le remboursement »** refuse :
+  - tant qu'un retour attend sur la facture ;
+  - un montant supérieur au trop-perçu.
+
+  Un remboursement noté, puis un retour bancaire, rendent le reste dû
+  positif : le lot suivant le prélève. C'est cohérent, et dit à l'écran.
+
+- **Le virement reçu** (B5) accepte un montant égal **au reste dû, ou au TTC
+  d'avant les avoirs**. Le second fait naître un trop-perçu. Le refus
+  `BankTransferAmountMismatchError` nomme les avoirs et les deux montants
+  admis.
+- **Une facture passée en perte** (`written_off`) : refus en v1, avec « voyez
+  avec la comptabilité ». Un avoir y baisserait une perte, pas une dette.
+- **Les refus « lot constitué » et « retour en attente » du § 6 sont
+  retirés** : l'avoir passe, le reste dû le reflétera.
+- **La retenue `credit_note_pending`** à la constitution reste. Elle ne vaut
+  que pour une proposition `pending` ou `executing` : une proposition refusée
+  ou retirée ne retient rien. Le refus et la cloche disent l'ordre des
+  gestes : valider l'avoir avant que le lot se constitue.
+
+### Les sérieux, et ce qui change
+
+- **S1** : le délai réel entre la constitution et le dépôt sera mesuré au bâti
+  (le réglage de l'automate en production). Le reste dû dynamique rend le cas
+  de Clara atteignable : il n'y a plus de refus « lot constitué ».
+- **S2** : **un seul abonné**, sur `invoice.credit_note_issued`, rend le PDF
+  puis envoie l'e-mail si l'avoir le demande. C'est la règle de
+  `send-invoice-notice.handler.ts`. `RenderCreditNoteDocument` est remplacé
+  pour les avoirs de l'équipe, et garde les avoirs des remboursements.
+- **S3** : `StaffCreditNoteDesk` relit d'abord `staff_credit_note` par
+  `proposal_id` et rend l'avoir trouvé, avant toute comparaison. Un rejeu
+  au-delà des 7 jours de rétention des intentions ne fait jamais un second
+  avoir.
+- **S4** :
+  - à l'exécution, les lignes relues de toutes les commandes de la facture
+    sont rapprochées des lignes du 380, et le geste refuse s'il y a un écart
+    (« la facture ne correspond plus à ses bons : voyez avec la
+    comptabilité ») ;
+  - `credited` range les composantes de la clé de ligne, pas la chaîne.
+- **S5**, les lecteurs du reste dû, tous engagés :
+  - les virements en retard et leur total ;
+  - le statut client : la règle `credited` passe **avant** `blocked` et
+    avant la règle du virement ;
+  - `engagementFrom` : son `default` devient un `switch` exhaustif ;
+  - le plafond d'encours du comptoir ne compte plus une commande créditée
+    entière ;
+  - les contrats `OrderCollectionStateView` et les raisons d'exclusion, avec
+    leurs libellés au back-office (`accounting-values.ts`,
+    `cycle-statement-card.ts`) ;
+  - l'avis de prélèvement et le CSV du lot, à ouvrir au bâti.
+- **S6, l'irréversibilité** : un avoir émis ne se retire pas, un avoir sur un
+  avoir est refusé, et une commande créditée ne se refacture pas. Un avoir
+  faux (« commande entière » cochée par erreur) n'a donc pas de sortie dans le
+  système. **À décider par Hugo** (Q10), en le sachant : accepter, avec la
+  validation à deux comme garde, ou prévoir une **facture de
+  régularisation** (380) pour défaire un avoir faux (lot P8k).
+
+### Mineurs repris
+
+- **Les contrats déjà changés par P6** : `act` est déjà une union, et
+  `delivered_correction` est déjà dans les gestes. M5 vient après la
+  migration des CHECK de P6.
+- **Les CHECK** :
+  - le CHECK des motifs de la trace est global : il admet les motifs de
+    l'avoir, et un CHECK `accounting_adjustment_credit_note_validated`
+    exige `proposal_id` pour `credit_note`, comme P6 ;
+  - `credited` dans `order_collection` porte un CHECK qui cite son avoir,
+    comme `settled_by_transfer` cite son virement ;
+  - un CHECK accorde `staff_credit_note.corrected_invoice_id` avec
+    `invoice.corrects_invoice_id`.
+- **La saisie** : une même clé de ligne venue de plusieurs bons se fusionne
+  avant la règle « une fois chacune ».
+- **Les routes** : celle de l'aperçu, en `POST`, porte `@Idempotent`. Les
+  textes de « Mes factures » passent par `copy:digest`.
+- **`seen`** ne porte plus `invoiceDueBeforeCents` : une seconde proposition
+  sur la même facture échouerait sans conflit réel. Il porte les montants de
+  l'avoir et la base restante par taux.
+- **Les pannes** : une erreur technique **déterministe**
+  (`UnsettledPartialOrderError`) est classée comme un refus (`failed`), pas
+  comme une panne. Elle s'ajoute à la liste fermée de
+  `proposal-execution-failures.ts`.
+- **Le pointage** : un exécuteur peut dire qu'il ne fait pas tomber le
+  pointage (`dropsPointage = false`). L'avoir le dit : sa commande est déjà
+  facturée.
+- **Le déploiement** : P8b, P8c et l'écran « Mes factures » de la boutique
+  partent ensemble, sinon `credited` est servi à un front qui ne le connaît
+  pas.
+
+### Les questions, mises à jour
+
+- **Q4** est tranchée par B4 : un trop-perçu se rembourse par virement noté.
+  Le crédit sur le prélèvement suivant reste P8f.
+- **Q6** est tranchée par B2.
+- **Q10**, neuve : l'avoir faux (S6).
