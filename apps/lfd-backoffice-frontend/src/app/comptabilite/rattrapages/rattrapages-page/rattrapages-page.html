@@ -17,6 +17,12 @@
       [(activeKey)]="tab"
     />
 
+    <fold-tab-panel [tabs]="bar" key="closures">
+      @if (tab() === 'closures') {
+        <app-closures-tab />
+      }
+    </fold-tab-panel>
+
     <fold-tab-panel [tabs]="bar" key="to-confirm">
       @if (tab() === 'to-confirm') {
         <app-unconfirmed-deliveries-tab (openStops)="tab.set('open-stops')" />

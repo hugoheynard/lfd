@@ -1,0 +1,26 @@
+.clt-list,
+.clt-closure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-lg);
+}
+
+.clt-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fold-space-md);
+}
+
+.clt-countdown {
+  margin: 0;
+}
+
+.clt-payer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-xs);
+}
+
+.clt-qualifier {
+  color: var(--fold-color-text-muted);
+}

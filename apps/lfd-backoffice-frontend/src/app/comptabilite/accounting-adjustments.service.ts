@@ -6,6 +6,10 @@ import type {
   CreatedIdResponse,
   FlowRateView,
   OpenStopsView,
+  PointageClosurePayerView,
+  PointageClosuresView,
+  PointageHoldView,
+  PointOrdersPayload,
   RecordHandoverAdjustmentPayload,
   ResolveStopAdjustmentPayload,
   UnconfirmedDeliveriesView,
@@ -15,12 +19,15 @@ import { B2B_API_BASE } from '../api/api-config';
 import { intentOptions } from '../shared/gesture-intents';
 
 const ADJUSTMENTS_URL = `${B2B_API_BASE}/admin/accounting/adjustments`;
+const POINTAGE_HOLD_URL = `${B2B_API_BASE}/admin/accounting/settings/pointage`;
 
 /**
  * **Les rattrapages de la comptabilité** (plan
  * `documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
  * § 19 et § 21). Lire : `b2b_accounting_adjustments:read` ; enregistrer un
- * geste oublié : `b2b_accounting_adjustments:write`.
+ * geste oublié, pointer ou dépointer : `b2b_accounting_adjustments:write`.
+ * Le réglage « Le pointage retient la facture » (§ 28) est un réglage de la
+ * comptabilité : `b2b_accounting:read` pour le lire, `:write` pour le changer.
  */
 @Injectable({ providedIn: 'root' })
 export class AccountingAdjustmentsService {
@@ -93,4 +100,80 @@ export class AccountingAdjustmentsService {
       ),
     );
   }
+
+  /**
+   * `GET …/closures?entityId=&from=&to=` — les clôtures de l'entité dont
+   * l'instant tombe dans `[from, to[` (jours de Paris), au plus
+   * `POINTAGE_MAX_CLOSURES` ; `truncated` dit s'il y en avait davantage.
+   */
+  async closures(entityId: string, from: string, to: string): Promise<PointageClosuresView> {
+    const params = new HttpParams().set('entityId', entityId).set('from', from).set('to', to);
+    return firstValueFrom(
+      this.http.get<PointageClosuresView>(`${ADJUSTMENTS_URL}/closures`, { params }),
+    );
+  }
+
+  /**
+   * `GET …/closures/:closesAt/companies/:companyId?entityId=` — un client dans
+   * sa clôture : ses factures, leurs bons, leur pointage et leurs écarts.
+   */
+  async closurePayer(
+    entityId: string,
+    closesAt: string,
+    companyId: string,
+  ): Promise<PointageClosurePayerView> {
+    const params = new HttpParams().set('entityId', entityId);
+    return firstValueFrom(
+      this.http.get<PointageClosurePayerView>(closurePayerUrl(closesAt, companyId), { params }),
+    );
+  }
+
+  /**
+   * `POST …/closures/:closesAt/companies/:companyId/pointage` — « Pointer » ces
+   * bons, une fois par intention. Refusé EN ENTIER (409) si l'un a un écart :
+   * la phrase du refus nomme chaque bon fautif.
+   */
+  async pointOrders(
+    closesAt: string,
+    companyId: string,
+    payload: PointOrdersPayload,
+    intentKey: string,
+  ): Promise<void> {
+    await firstValueFrom(
+      this.http.post<void>(
+        `${closurePayerUrl(closesAt, companyId)}/pointage`,
+        payload,
+        intentOptions(intentKey),
+      ),
+    );
+  }
+
+  /** `POST …/orders/:orderId/pointage/retraction` — « Dépointer », une fois par intention. */
+  async retractPointage(orderId: string, intentKey: string): Promise<void> {
+    await firstValueFrom(
+      this.http.post<void>(
+        `${ADJUSTMENTS_URL}/orders/${encodeURIComponent(orderId)}/pointage/retraction`,
+        {},
+        intentOptions(intentKey),
+      ),
+    );
+  }
+
+  /** `GET admin/accounting/settings/pointage` — le réglage et sa mise en service. */
+  async pointageHold(): Promise<PointageHoldView> {
+    return firstValueFrom(this.http.get<PointageHoldView>(POINTAGE_HOLD_URL));
+  }
+
+  /**
+   * `PUT admin/accounting/settings/pointage` — allumer ou éteindre. Rejouable :
+   * le même état posé deux fois n'écrit rien.
+   */
+  async setPointageHold(holds: boolean): Promise<void> {
+    await firstValueFrom(this.http.put<void>(POINTAGE_HOLD_URL, { holds }));
+  }
+}
+
+/** L'adresse d'un client dans sa clôture : l'instant ISO porte des `:`, il s'encode. */
+function closurePayerUrl(closesAt: string, companyId: string): string {
+  return `${ADJUSTMENTS_URL}/closures/${encodeURIComponent(closesAt)}/companies/${encodeURIComponent(companyId)}`;
 }

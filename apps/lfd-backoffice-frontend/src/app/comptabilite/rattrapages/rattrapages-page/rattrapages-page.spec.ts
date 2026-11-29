@@ -1,5 +1,5 @@
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import type { StaffPermission } from '@lfd/contracts';
 import { FoldPanelHostService } from 'fold-ng';
@@ -8,16 +8,23 @@ import { describe, expect, it } from 'vitest';
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { NotifyService } from '../../../notify.service';
 import { AccountingAdjustmentsService } from '../../accounting-adjustments.service';
+import { LegalEntitiesService } from '../../legal-entities.service';
 import { FlowRateCurve } from '../flow-rate-curve/flow-rate-curve';
 import { RattrapagesPage } from './rattrapages-page';
 
 /**
- * La page porte son titre et ouvre sur l'onglet « À constater », qui lit sa
- * liste ; « Par l'arrêt de sa tournée » ouvre « Arrêts ouverts », qui lit la
- * sienne — et seulement alors.
+ * La page porte son titre et ouvre sur l'onglet « Clôtures », qui lit les
+ * siennes ; « À constater » lit sa liste quand on l'ouvre, et « Par l'arrêt
+ * de sa tournée » ouvre « Arrêts ouverts », qui lit la sienne — et seulement
+ * alors.
  */
 describe('RattrapagesPage', () => {
-  function configure(openStopsReads: { count: number }): void {
+  interface Reads {
+    count: number;
+    unconfirmed: number;
+  }
+
+  function configure(openStopsReads: Reads): void {
     TestBed.configureTestingModule({
       imports: [RattrapagesPage],
       providers: [
@@ -25,8 +32,16 @@ describe('RattrapagesPage', () => {
         {
           provide: AccountingAdjustmentsService,
           useValue: {
-            unconfirmedDeliveries: () =>
+            closures: () =>
               Promise.resolve({
+                entityId: 'le_1',
+                hold: { holds: true, enabledFrom: '2026-11-29T10:00:00.000Z' },
+                closures: [],
+                truncated: false,
+              }),
+            unconfirmedDeliveries: () => {
+              openStopsReads.unconfirmed += 1;
+              return Promise.resolve({
                 before: '2026-11-29',
                 orders: [
                   {
@@ -41,7 +56,8 @@ describe('RattrapagesPage', () => {
                     remainderPlannedOn: null,
                   },
                 ],
-              }),
+              });
+            },
             // Le taux en tête de page : sa lecture échoue ici, la carte le dit
             // et les onglets restent à l'écran.
             flowRate: () => Promise.reject(new Error('hors sujet')),
@@ -58,9 +74,16 @@ describe('RattrapagesPage', () => {
           },
         },
         {
+          provide: LegalEntitiesService,
+          useValue: {
+            list: () => Promise.resolve([{ id: 'le_1', name: 'La Folie Douce', archivedAt: null }]),
+          },
+        },
+        {
           provide: PermissionsStore,
           useValue: {
             can: (p: StaffPermission) => p === 'b2b_accounting_adjustments:read',
+            identity: () => null,
           },
         },
         { provide: NotifyService, useValue: { success: () => undefined } },
@@ -71,8 +94,18 @@ describe('RattrapagesPage', () => {
     TestBed.overrideComponent(FlowRateCurve, { set: { imports: [], schemas: [NO_ERRORS_SCHEMA] } });
   }
 
-  it('ouvre sur l’onglet « À constater », sans lire les arrêts ouverts', async () => {
-    const reads = { count: 0 };
+  async function openTab(fixture: ComponentFixture<RattrapagesPage>, label: string): Promise<void> {
+    const page = fixture.nativeElement as HTMLElement;
+    const tab = [...page.querySelectorAll<HTMLElement>('[role="tab"]')].find(
+      (element) => element.textContent?.trim() === label,
+    );
+    tab?.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  }
+
+  it('ouvre sur l’onglet « Clôtures », sans lire les deux autres listes', async () => {
+    const reads = { count: 0, unconfirmed: 0 };
     configure(reads);
     const fixture = TestBed.createComponent(RattrapagesPage);
     await fixture.whenStable();
@@ -80,18 +113,38 @@ describe('RattrapagesPage', () => {
     const page = fixture.nativeElement as HTMLElement;
 
     expect(page.textContent).toContain('Rattrapages');
+    expect(page.textContent).toContain('Clôtures');
     expect(page.textContent).toContain('À constater');
     expect(page.textContent).toContain('Arrêts ouverts');
-    expect(page.textContent).toContain('CMD-2026-0042');
+    expect(page.querySelector('app-closures-tab')).not.toBeNull();
+    expect(page.textContent).toContain('Aucune clôture à venir');
+    expect(reads.unconfirmed).toBe(0);
     expect(reads.count).toBe(0);
   });
 
-  it('« Par l’arrêt de sa tournée » ouvre l’onglet « Arrêts ouverts »', async () => {
-    const reads = { count: 0 };
+  it('« À constater » lit sa liste quand on l’ouvre', async () => {
+    const reads = { count: 0, unconfirmed: 0 };
     configure(reads);
     const fixture = TestBed.createComponent(RattrapagesPage);
     await fixture.whenStable();
     fixture.detectChanges();
+
+    await openTab(fixture, 'À constater');
+    const page = fixture.nativeElement as HTMLElement;
+
+    expect(reads.unconfirmed).toBe(1);
+    expect(page.textContent).toContain('CMD-2026-0042');
+    expect(page.querySelector('app-closures-tab')).toBeNull();
+    expect(reads.count).toBe(0);
+  });
+
+  it('« Par l’arrêt de sa tournée » ouvre l’onglet « Arrêts ouverts »', async () => {
+    const reads = { count: 0, unconfirmed: 0 };
+    configure(reads);
+    const fixture = TestBed.createComponent(RattrapagesPage);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    await openTab(fixture, 'À constater');
     const page = fixture.nativeElement as HTMLElement;
 
     page.querySelector<HTMLButtonElement>('[data-delivery-by-stop] button')?.click();

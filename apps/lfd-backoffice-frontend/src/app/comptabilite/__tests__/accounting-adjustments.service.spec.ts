@@ -1,0 +1,96 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+import { B2B_API_BASE } from '../../api/api-config';
+import { INTENT_KEY_HEADER } from '../../shared/gesture-intents';
+import { AccountingAdjustmentsService } from '../accounting-adjustments.service';
+
+/**
+ * Le pointage par le transport : la fenêtre des clôtures en paramètres,
+ * l'instant d'une clôture encodé dans le chemin, la clé d'intention sur les
+ * deux gestes, et le réglage lu puis posé.
+ */
+
+const BASE = `${B2B_API_BASE}/admin/accounting/adjustments`;
+const CLOSES_AT = '2026-11-30T23:00:00.000Z';
+const ENCODED = encodeURIComponent(CLOSES_AT);
+
+describe('AccountingAdjustmentsService — pointage', () => {
+  let service: AccountingAdjustmentsService;
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    service = TestBed.inject(AccountingAdjustmentsService);
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => {
+    http.verify();
+  });
+
+  it('lit les clôtures de l’entité dans la fenêtre demandée', async () => {
+    const read = service.closures('le_1', '2026-10-25', '2027-01-31');
+    const request = http.expectOne((r) => r.url === `${BASE}/closures`);
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.get('entityId')).toBe('le_1');
+    expect(request.request.params.get('from')).toBe('2026-10-25');
+    expect(request.request.params.get('to')).toBe('2027-01-31');
+    request.flush({
+      entityId: 'le_1',
+      hold: { holds: false, enabledFrom: null },
+      closures: [],
+      truncated: false,
+    });
+    expect((await read).truncated).toBe(false);
+  });
+
+  it('lit un client dans sa clôture, l’instant encodé dans le chemin', async () => {
+    const read = service.closurePayer('le_1', CLOSES_AT, 'co_1');
+    const request = http.expectOne((r) => r.url === `${BASE}/closures/${ENCODED}/companies/co_1`);
+    expect(request.request.params.get('entityId')).toBe('le_1');
+    request.flush({ payerCompanyId: 'co_1', groups: [] });
+    expect((await read).payerCompanyId).toBe('co_1');
+  });
+
+  it('pointe la sélection sous sa clé d’intention', async () => {
+    const sent = service.pointOrders(
+      CLOSES_AT,
+      'co_1',
+      { orderIds: ['o1', 'o2'], note: 'vu' },
+      'k-1',
+    );
+    const request = http.expectOne(`${BASE}/closures/${ENCODED}/companies/co_1/pointage`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ orderIds: ['o1', 'o2'], note: 'vu' });
+    expect(request.request.headers.get(INTENT_KEY_HEADER)).toBe('k-1');
+    request.flush(null, { status: 204, statusText: 'No Content' });
+    await sent;
+  });
+
+  it('dépointe un bon sous sa clé d’intention', async () => {
+    const sent = service.retractPointage('o1', 'k-2');
+    const request = http.expectOne(`${BASE}/orders/o1/pointage/retraction`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.headers.get(INTENT_KEY_HEADER)).toBe('k-2');
+    request.flush(null, { status: 204, statusText: 'No Content' });
+    await sent;
+  });
+
+  it('lit et pose le réglage « Le pointage retient la facture »', async () => {
+    const url = `${B2B_API_BASE}/admin/accounting/settings/pointage`;
+    const read = service.pointageHold();
+    http.expectOne({ method: 'GET', url }).flush({ holds: true, enabledFrom: CLOSES_AT });
+    expect(await read).toEqual({ holds: true, enabledFrom: CLOSES_AT });
+
+    const written = service.setPointageHold(false);
+    const request = http.expectOne({ method: 'PUT', url });
+    expect(request.request.body).toEqual({ holds: false });
+    request.flush(null, { status: 204, statusText: 'No Content' });
+    await written;
+  });
+});

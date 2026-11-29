@@ -1,0 +1,233 @@
+<fold-panel-header [title]="data().payerName" [subtitle]="subtitle()" closeLabel="Fermer" />
+
+<fold-panel-body>
+  @if (loading() && view() === null) {
+    <fold-loading message="Lecture du client dans sa clôture…" />
+  } @else if (view() === null && loadError(); as message) {
+    <fold-empty-state tone="alert" title="Impossible de lire ce client" [subtitle]="message">
+      <button foldButton type="button" (click)="load()">Réessayer</button>
+    </fold-empty-state>
+  } @else if (groups().length === 0) {
+    <fold-empty-state
+      title="Aucune facture à cette clôture"
+      subtitle="Aucun bon de ce client n’attend cette clôture : rien à pointer ici."
+    />
+  } @else {
+    <div class="cpp-body">
+      @if (loadError(); as message) {
+        <!-- Une relecture a échoué : ce qui était lu reste affiché. -->
+        <fold-callout variant="alert" announce data-closure-payer-partial-error>
+          {{ message }}
+          <button foldButton size="sm" emphasis="outline" type="button" (click)="load()">
+            Réessayer
+          </button>
+        </fold-callout>
+      }
+
+      @if (refusal(); as message) {
+        <fold-callout variant="alert" announce data-pointage-refusal>{{ message }}</fold-callout>
+      }
+
+      @for (group of groups(); track group.key) {
+        <fold-card data-closure-payer-group>
+          <fold-element-title
+            cardHeader
+            variant="title"
+            [title]="group.title"
+            [subtitle]="group.subtitle"
+          >
+            <fold-badge titleAction [content]="group.badge.label" [variant]="group.badge.variant" />
+          </fold-element-title>
+
+          <div class="cpp-group">
+            @if (group.retained; as sentence) {
+              <fold-callout variant="alert" data-retained-sentence>
+                {{ sentence }}
+                @if (group.blockers; as blockers) {
+                  {{ blockers }}
+                }
+                @if (group.retainedMessage; as message) {
+                  <span data-retained-message>{{ message }}</span>
+                }
+                @if (group.issuable && !canIssue()) {
+                  <span data-issue-needs-right>
+                    Tout est pointé. Émettre la facture demande le droit d’écrire en Comptabilité :
+                    demandez-le à qui le détient.
+                  </span>
+                }
+                <!-- Seul à la racine de son bloc : c'est ce qui le projette dans [actions]. -->
+                @if (group.issuable && canIssue()) {
+                  <button
+                    actions
+                    foldButton
+                    size="sm"
+                    type="button"
+                    [loading]="busy()"
+                    [disabled]="busy()"
+                    (click)="issue()"
+                    data-issue-closure
+                  >
+                    Émettre la facture de cette clôture
+                  </button>
+                }
+              </fold-callout>
+            }
+
+            @if (group.payerBlockers.length > 0) {
+              <fold-callout variant="warning" data-payer-blockers>
+                Ce qui manque au client ou à l’entité pour facturer :
+                <ul class="cpp-blockers">
+                  @for (message of group.payerBlockers; track message) {
+                    <li>{{ message }}</li>
+                  }
+                </ul>
+              </fold-callout>
+            }
+
+            <fold-data-table
+              caption="Les bons de cette facture, leurs écarts et leur pointage"
+              narrowLayout="cards"
+              zebra
+              [columns]="columns"
+              [rows]="group.rows"
+              [rowKey]="rowKey"
+              data-closure-payer-orders
+            >
+              <ng-template foldCell="select" let-row>
+                @if (of(row).selectable) {
+                  <fold-checkbox
+                    [ariaLabel]="'Sélectionner le bon ' + of(row).order.orderNumber"
+                    [checked]="isSelected(of(row).orderId)"
+                    [disabled]="busy()"
+                    (checkedChange)="toggle(of(row).orderId, $event)"
+                    [attr.data-select-order]="of(row).orderId"
+                  />
+                }
+              </ng-template>
+              <ng-template foldCell="order" let-row>
+                <a [routerLink]="['/commandes', of(row).orderId]">{{
+                  of(row).order.orderNumber
+                }}</a>
+              </ng-template>
+              <ng-template foldCell="received" let-row>{{ of(row).received }}</ng-template>
+              <ng-template foldCell="settled" let-row>{{ of(row).settled }}</ng-template>
+              <ng-template foldCell="total" let-row>{{ of(row).total }}</ng-template>
+              <ng-template foldCell="gaps" let-row>
+                @if (of(row).gaps.length === 0) {
+                  —
+                } @else {
+                  <ul class="cpp-gaps" [attr.data-order-gaps]="of(row).orderId">
+                    @for (gap of of(row).gaps; track gap) {
+                      <li>{{ gap }}</li>
+                    }
+                  </ul>
+                }
+              </ng-template>
+              <ng-template foldCell="pointage" let-row>
+                @if (of(row).pointed; as pointed) {
+                  <div class="cpp-mark" [attr.data-order-pointed]="of(row).orderId">
+                    <span>{{ pointed }}</span>
+                    @if (of(row).order.pointage?.note; as note) {
+                      <span class="cpp-note">« {{ note }} »</span>
+                    }
+                  </div>
+                } @else if (of(row).order.heldForPointage) {
+                  <fold-badge
+                    content="À pointer"
+                    variant="warning"
+                    [attr.data-order-to-point]="of(row).orderId"
+                  />
+                } @else {
+                  <span [attr.data-order-not-required]="of(row).orderId"
+                    >Pas tenu d’être pointé</span
+                  >
+                }
+              </ng-template>
+              <ng-template foldCell="actions" let-row>
+                @if (canWrite() && of(row).order.pointage !== null) {
+                  <button
+                    foldButton
+                    size="sm"
+                    emphasis="outline"
+                    intent="neutral"
+                    type="button"
+                    [disabled]="busy()"
+                    [attr.data-retract-order]="of(row).orderId"
+                    (click)="retract(of(row).order)"
+                  >
+                    Dépointer
+                  </button>
+                }
+              </ng-template>
+            </fold-data-table>
+          </div>
+        </fold-card>
+      }
+
+      @if (canWrite()) {
+        <div class="cpp-pointing" data-pointing-bar>
+          <div class="cpp-selection">
+            <button
+              foldButton
+              size="sm"
+              emphasis="outline"
+              intent="neutral"
+              type="button"
+              [disabled]="selectableCount() === 0 || busy()"
+              (click)="selectAll()"
+              data-select-all
+            >
+              Sélectionner les {{ selectableCount() }} bons pointables
+            </button>
+            @if (selectedCount() > 0) {
+              <button
+                foldButton
+                size="sm"
+                emphasis="outline"
+                intent="neutral"
+                type="button"
+                [disabled]="busy()"
+                (click)="clearSelection()"
+              >
+                Vider la sélection
+              </button>
+            }
+          </div>
+          <fold-textarea
+            label="Note du pointage"
+            optional
+            [hint]="noteHint()"
+            [(value)]="note"
+            data-pointage-note
+          />
+          @if (noteTooLong()) {
+            <fold-callout appearance="inset" variant="warning">
+              La note dépasse {{ noteMax }} caractères.
+            </fold-callout>
+          }
+          @if (tooMany()) {
+            <fold-callout appearance="inset" variant="warning">{{ tooManySentence }}</fold-callout>
+          }
+        </div>
+      }
+    </div>
+  }
+</fold-panel-body>
+
+<fold-panel-footer align="end">
+  <button foldButton emphasis="outline" intent="neutral" type="button" (click)="close()">
+    Fermer
+  </button>
+  @if (canWrite()) {
+    <button
+      foldButton
+      type="button"
+      [disabled]="!canPoint()"
+      [loading]="busy()"
+      (click)="point()"
+      data-point-selection
+    >
+      {{ pointLabel() }}
+    </button>
+  }
+</fold-panel-footer>

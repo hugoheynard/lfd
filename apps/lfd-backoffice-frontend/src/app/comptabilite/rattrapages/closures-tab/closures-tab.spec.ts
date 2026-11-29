@@ -1,0 +1,294 @@
+import { TestBed } from '@angular/core/testing';
+import type {
+  LegalEntityView,
+  PointageClosureGroupView,
+  PointageClosuresView,
+  PointageClosureView,
+} from '@lfd/contracts';
+import { By } from '@angular/platform-browser';
+import { FoldListboxComponent, FoldPanelHostService } from 'fold-ng';
+import { describe, expect, it } from 'vitest';
+
+import type { StaffPermission } from '@lfd/contracts';
+
+import { PermissionsStore } from '../../../auth/permissions.store';
+import { AccountingAdjustmentsService } from '../../accounting-adjustments.service';
+import { LegalEntitiesService } from '../../legal-entities.service';
+import { ClosurePayerPanel } from '../closure-payer-panel/closure-payer-panel';
+import { ClosuresTab } from './closures-tab';
+
+/**
+ * Ce que ces cas tiennent : une clôture dit son instant, ses comptes et son
+ * décompte ; une clôture passée retenue passe en tête, marquée « retenue », et
+ * sa facture dit en rouge avant quand l'émettre ; une passée sans facture ne
+ * s'affiche pas ; la troncature et le réglage éteint se disent ; l'entité se
+ * choisit ; « Ouvrir » ouvre le client et relit si un geste y a abouti.
+ *
+ * Des instants seulement affichés : aucun n'est comparé à l'horloge (la vue
+ * dit elle-même ce qui est passé).
+ */
+
+/** Ce que l'onglet lit d'une entité : son identifiant, son nom, et qu'elle vit. */
+const entity = (id: string, name: string): Partial<LegalEntityView> => ({
+  id,
+  name,
+  archivedAt: null,
+});
+
+const group = (over: Partial<PointageClosureGroupView> = {}): PointageClosureGroupView => ({
+  payerCompanyId: 'co_1',
+  payerName: 'Café des Arts',
+  mandateReference: null,
+  budgetCommitmentNumber: null,
+  periodStartsAt: '2026-10-31T23:00:00.000Z',
+  orderCount: 12,
+  toPointCount: 9,
+  verdict: 'retained',
+  orderBlockers: ['order_not_pointed'],
+  payerBlockers: [],
+  periodQuote: false,
+  retainedUntil: '2026-12-06T22:55:00.000Z',
+  resumedOn: null,
+  retainedMessage: null,
+  ...over,
+});
+
+/** La clôture du 1er décembre : sa facture part le 30 novembre à 23h55. */
+const upcoming = (over: Partial<PointageClosureView> = {}): PointageClosureView => ({
+  closesAt: '2026-11-30T23:00:00.000Z',
+  issuesAt: '2026-11-30T22:55:00.000Z',
+  passed: false,
+  modes: ['monthly', 'weekly'],
+  orderCount: 12,
+  toPointCount: 9,
+  retainedCount: 1,
+  groups: [group()],
+  ...over,
+});
+
+/** La clôture du 23 novembre, passée : sa facture est partie le 22 à 23h55. */
+const passed = (over: Partial<PointageClosureView> = {}): PointageClosureView => ({
+  closesAt: '2026-11-22T23:00:00.000Z',
+  issuesAt: '2026-11-22T22:55:00.000Z',
+  passed: true,
+  modes: ['weekly'],
+  orderCount: 2,
+  toPointCount: 0,
+  retainedCount: 1,
+  groups: [
+    group({
+      payerCompanyId: 'co_9',
+      payerName: 'Le Comptoir',
+      toPointCount: 0,
+      retainedUntil: '2026-11-29T22:55:00.000Z',
+    }),
+  ],
+  ...over,
+});
+
+interface Setup {
+  readonly entities?: readonly Partial<LegalEntityView>[];
+  readonly views: readonly PointageClosuresView[] | 'fail';
+  readonly panelOutcome?: boolean | undefined;
+  readonly permissions?: readonly StaffPermission[];
+}
+
+const viewOf = (
+  closures: readonly PointageClosureView[],
+  over: Partial<PointageClosuresView> = {},
+): PointageClosuresView => ({
+  entityId: 'le_1',
+  hold: { holds: true, enabledFrom: '2026-11-29T10:00:00.000Z' },
+  closures,
+  truncated: false,
+  ...over,
+});
+
+async function render(setup: Setup) {
+  const reads: { entityId: string; from: string; to: string }[] = [];
+  const opened: { component: unknown; data: unknown }[] = [];
+  TestBed.configureTestingModule({
+    imports: [ClosuresTab],
+    providers: [
+      {
+        provide: LegalEntitiesService,
+        useValue: {
+          list: () => Promise.resolve(setup.entities ?? [entity('le_1', 'La Folie Douce')]),
+        },
+      },
+      {
+        provide: AccountingAdjustmentsService,
+        useValue: {
+          pointageHold: () =>
+            Promise.resolve({ holds: true, enabledFrom: '2026-11-29T10:00:00.000Z' }),
+          closures: (entityId: string, from: string, to: string) => {
+            reads.push({ entityId, from, to });
+            if (setup.views === 'fail') {
+              return Promise.reject(new Error('down'));
+            }
+            const view = setup.views[Math.min(reads.length - 1, setup.views.length - 1)];
+            return Promise.resolve(view);
+          },
+        },
+      },
+      {
+        provide: PermissionsStore,
+        useValue: { can: (p: StaffPermission) => (setup.permissions ?? []).includes(p) },
+      },
+      {
+        provide: FoldPanelHostService,
+        useValue: {
+          open: (component: unknown, options: { data: unknown }) => {
+            opened.push({ component, data: options.data });
+            return { closed: Promise.resolve(setup.panelOutcome) };
+          },
+        },
+      },
+    ],
+  });
+  const fixture = TestBed.createComponent(ClosuresTab);
+  await fixture.whenStable();
+  fixture.detectChanges();
+  return { fixture, page: fixture.nativeElement as HTMLElement, reads, opened };
+}
+
+describe('ClosuresTab', () => {
+  it('dit l’instant d’une clôture, ses rythmes, ses comptes et son décompte', async () => {
+    const { page } = await render({ views: [viewOf([upcoming()])] });
+
+    const text = page.textContent ?? '';
+    expect(text).toContain('Lundi 30 novembre, 23h55');
+    expect(text).toContain('Mensuel, Hebdomadaire');
+    expect(text).toContain('1 client');
+    expect(text).toContain('1 facture sera retenue');
+    expect(page.querySelector('[data-closure-countdown]')?.textContent).toContain(
+      '9 bons à pointer avant le 30 novembre, 23h55.',
+    );
+    expect(text).toContain('Café des Arts');
+    expect(text).toContain('Sera retenue');
+  });
+
+  it('une clôture passée retenue passe en tête, marquée « retenue », avec sa date limite', async () => {
+    const { page } = await render({ views: [viewOf([upcoming(), passed()])] });
+
+    const cards = [...page.querySelectorAll('[data-closure]')];
+    expect(cards[0]?.getAttribute('data-closure')).toBe('2026-11-22T23:00:00.000Z');
+    expect(cards[0]?.querySelector('[data-closure-retained]')).not.toBeNull();
+    expect(cards[1]?.querySelector('[data-closure-retained]')).toBeNull();
+    expect(cards[0]?.querySelector('[data-group-retained]')?.textContent).toContain(
+      'Le Comptoir — Facture retenue — à émettre avant le 29 novembre, 23h55, sinon ses ' +
+        'livraisons partiront sur la facture suivante.',
+    );
+  });
+
+  it('« Reprise le … » quand la facture retenue a été émise depuis', async () => {
+    const { page } = await render({
+      views: [
+        viewOf([
+          passed({
+            retainedCount: 0,
+            groups: [group({ verdict: 'resumed', resumedOn: '2026-11-25', retainedUntil: null })],
+          }),
+        ]),
+      ],
+    });
+
+    expect(page.textContent).toContain('Reprise le 25 novembre 2026');
+    expect(page.querySelector('[data-group-retained]')).toBeNull();
+    expect(page.querySelector('[data-closure-retained]')).toBeNull();
+  });
+
+  it('une clôture passée sans facture à dire ne s’affiche pas', async () => {
+    const { page } = await render({ views: [viewOf([passed({ groups: [], retainedCount: 0 })])] });
+
+    expect(page.querySelector('[data-closure]')).toBeNull();
+    expect(page.textContent).toContain('Aucune clôture à venir');
+  });
+
+  it('dit que la liste est tronquée, et que le réglage est éteint', async () => {
+    const { page } = await render({
+      views: [viewOf([upcoming()], { truncated: true, hold: { holds: false, enabledFrom: null } })],
+    });
+
+    expect(page.querySelector('[data-closures-truncated]')?.textContent).toContain(
+      'plus de 12 clôtures',
+    );
+    expect(page.querySelector('[data-closures-hold]')?.textContent).toContain('est éteint');
+  });
+
+  it('dit la mise en service du réglage allumé', async () => {
+    const { page } = await render({ views: [viewOf([upcoming()])] });
+
+    expect(page.querySelector('[data-closures-hold]')?.textContent).toContain(
+      'Le pointage retient la facture depuis le 29 novembre 2026',
+    );
+  });
+
+  it('une lecture refusée se dit, sans faire croire à une liste vide', async () => {
+    const { page } = await render({ views: 'fail' });
+
+    expect(page.textContent).toContain('Impossible de lire les clôtures');
+    expect(page.textContent).not.toContain('Aucune clôture à venir');
+  });
+
+  it('l’entité se choisit quand il y en a plusieurs, et la liste se relit', async () => {
+    const { fixture, page, reads } = await render({
+      entities: [entity('le_1', 'La Folie Douce'), entity('le_2', 'La Folie Coffee')],
+      views: [viewOf([upcoming()])],
+    });
+
+    expect(page.querySelector('[data-closures-entity]')).not.toBeNull();
+    expect(reads[0]?.entityId).toBe('le_1');
+    // La liste déroulante fold ne s'ouvre pas sous jsdom : on émet son choix.
+    const listbox = fixture.debugElement.query(By.directive(FoldListboxComponent));
+    (listbox.componentInstance as FoldListboxComponent<string>).selectionChange.emit('le_2');
+    await fixture.whenStable();
+    expect(reads.at(-1)?.entityId).toBe('le_2');
+  });
+
+  it('« Ouvrir » ouvre le client dans sa clôture, et relit si un geste y a abouti', async () => {
+    const { fixture, page, reads, opened } = await render({
+      views: [viewOf([upcoming()])],
+      panelOutcome: true,
+    });
+
+    page.querySelector<HTMLButtonElement>('[data-open-payer="co_1"]')?.click();
+    await fixture.whenStable();
+
+    expect(opened[0]?.component).toBe(ClosurePayerPanel);
+    expect(opened[0]?.data).toEqual({
+      entityId: 'le_1',
+      closesAt: '2026-11-30T23:00:00.000Z',
+      payerCompanyId: 'co_1',
+      payerName: 'Café des Arts',
+    });
+    expect(reads).toHaveLength(2);
+  });
+
+  it('le réglage du pointage ne se montre qu’à qui peut le changer', async () => {
+    const reader = await render({ views: [viewOf([upcoming()])] });
+    expect(reader.page.querySelector('app-pointage-hold-card')).toBeNull();
+    TestBed.resetTestingModule();
+
+    const writer = await render({
+      views: [viewOf([upcoming()])],
+      permissions: ['b2b_accounting:read', 'b2b_accounting:write'],
+    });
+    expect(writer.page.querySelector('app-pointage-hold-card')).not.toBeNull();
+  });
+
+  it('un réglage changé relit les clôtures', async () => {
+    const { fixture, reads } = await render({
+      views: [viewOf([upcoming()])],
+      permissions: ['b2b_accounting:read', 'b2b_accounting:write'],
+    });
+    const before = reads.length;
+
+    fixture.debugElement
+      .query(By.css('app-pointage-hold-card'))
+      .triggerEventHandler('changed', undefined);
+    await fixture.whenStable();
+
+    expect(reads.length).toBe(before + 1);
+  });
+});

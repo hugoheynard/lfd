@@ -1,0 +1,144 @@
+@if (entitiesError(); as message) {
+  <fold-empty-state
+    tone="alert"
+    title="Impossible de lire les entités émettrices"
+    [subtitle]="message"
+  >
+    <button foldButton type="button" (click)="start()">Réessayer</button>
+  </fold-empty-state>
+} @else if (loading() && view() === null) {
+  <fold-loading message="Lecture des clôtures…" />
+} @else if (entityId() === null) {
+  <fold-empty-state
+    title="Aucune entité émettrice"
+    subtitle="Les clôtures se lisent par entité : déclarez-en une dans Comptabilité › Entités juridiques."
+  >
+    <fold-icon empty-icon name="company" />
+  </fold-empty-state>
+} @else {
+  <div class="clt-list">
+    @if (entityOptions().length > 1) {
+      <div class="clt-bar">
+        <fold-listbox
+          label="Entité émettrice"
+          [options]="entityOptions()"
+          [value]="entityId()"
+          [disabled]="loading()"
+          (selectionChange)="choose($event)"
+          data-closures-entity
+        />
+      </div>
+    }
+
+    @if (view() === null && loadError(); as message) {
+      <fold-empty-state tone="alert" title="Impossible de lire les clôtures" [subtitle]="message">
+        <button foldButton type="button" (click)="load()">Réessayer</button>
+      </fold-empty-state>
+    } @else {
+      @if (loadError(); as message) {
+        <!-- Une relecture a échoué : la liste d'avant reste affichée. -->
+        <fold-callout variant="alert" announce data-closures-partial-error>
+          {{ message }}
+          <button foldButton size="sm" emphasis="outline" type="button" (click)="load()">
+            Réessayer
+          </button>
+        </fold-callout>
+      }
+
+      @if (holdLine(); as sentence) {
+        <fold-callout [variant]="hold()?.holds ? 'info' : 'neutral'" data-closures-hold>
+          {{ sentence }}
+        </fold-callout>
+      }
+
+      @if (cards().length === 0) {
+        <fold-empty-state
+          title="Aucune clôture à venir"
+          subtitle="Aucune facture de cette entité ne part dans les semaines qui viennent, et aucune n’est retenue."
+        >
+          <fold-icon empty-icon name="calendar" />
+        </fold-empty-state>
+      }
+
+      @for (card of cards(); track card.closesAt) {
+        <fold-card [attr.data-closure]="card.closesAt">
+          <fold-element-title
+            cardHeader
+            variant="title"
+            [title]="card.title"
+            [subtitle]="card.subtitle"
+          >
+            @if (card.retainedBadge) {
+              <fold-badge titleAction content="Retenue" variant="alert" data-closure-retained />
+            }
+          </fold-element-title>
+
+          <div class="clt-closure">
+            <p class="clt-countdown" data-closure-countdown>{{ card.countdown }}</p>
+
+            @if (card.rows.length > 0) {
+              <fold-data-table
+                caption="Les factures de cette clôture"
+                narrowLayout="cards"
+                zebra
+                [columns]="columns"
+                [rows]="card.rows"
+                [rowKey]="rowKey"
+                [rowNote]="hasNote"
+                data-closure-groups
+              >
+                <ng-template foldCell="payer" let-row>
+                  <div class="clt-payer">
+                    <span>{{ of(row).group.payerName }}</span>
+                    @if (of(row).qualifier; as qualifier) {
+                      <span class="clt-qualifier">{{ qualifier }}</span>
+                    }
+                  </div>
+                </ng-template>
+                <ng-template foldCell="period" let-row>{{ of(row).period }}</ng-template>
+                <ng-template foldCell="orders" let-row>{{ of(row).group.orderCount }}</ng-template>
+                <ng-template foldCell="toPoint" let-row>{{
+                  of(row).group.toPointCount
+                }}</ng-template>
+                <ng-template foldCell="verdict" let-row>
+                  <fold-badge [content]="of(row).badge.label" [variant]="of(row).badge.variant" />
+                </ng-template>
+                <ng-template foldCell="actions" let-row>
+                  <button
+                    foldButton
+                    size="sm"
+                    emphasis="soft"
+                    type="button"
+                    [attr.data-open-payer]="of(row).group.payerCompanyId"
+                    (click)="open(card.closesAt, of(row).group)"
+                  >
+                    Ouvrir
+                  </button>
+                </ng-template>
+                <ng-template foldRowNote let-row>
+                  <fold-callout variant="alert" data-group-retained>
+                    {{ of(row).group.payerName }} — {{ of(row).retained }}
+                  </fold-callout>
+                </ng-template>
+              </fold-data-table>
+            }
+          </div>
+        </fold-card>
+      }
+
+      @if (truncated()) {
+        <fold-callout variant="info" data-closures-truncated>
+          La fenêtre compte plus de {{ maxClosures }} clôtures : seules les
+          {{ maxClosures }} premières sont lues, les suivantes apparaîtront à mesure que celles-ci
+          passeront.
+        </fold-callout>
+      }
+    }
+
+    <!-- Le réglage se change ici, à côté de ce qu'il retient : la Comptabilité
+         n'a pas d'écran de réglages. -->
+    @if (canChangeHold()) {
+      <app-pointage-hold-card (changed)="load()" />
+    }
+  </div>
+}
