@@ -111,7 +111,7 @@ describe("la fiche Chorus Pro d'un organisme public", () => {
     expect((fiche.body as { piecesReached: string[] }).piecesReached).toContain("chorus");
     const pieces = (fiche.body as { gate: { checklist: { piece: string; done: boolean }[] } }).gate
       .checklist;
-    expect(pieces).toContainEqual({ piece: "chorus", blocking: true, done: true });
+    expect(pieces).toContainEqual({ piece: "chorus", blocking: false, done: true });
     expect(pieces.map((check) => check.piece)).not.toContain("kbis");
   });
 
@@ -129,13 +129,21 @@ describe("la fiche Chorus Pro d'un organisme public", () => {
     expect(row).toMatchObject({ serviceCodeRequired: false, defaultServiceCode: "" });
   });
 
-  it("bloque l'activation d'un organisme public tant qu'elle n'est pas relevée", async () => {
+  it("ne bloque pas l'activation d'un organisme public tant qu'elle n'est pas relevée", async () => {
     const companyId = await publicCompany();
 
     const fiche = await ctx.asSub(E2E_STAFF_SUB).get(`/admin/companies/${companyId}`).expect(200);
+    const body = fiche.body as {
+      chorusRouting: unknown;
+      gate: {
+        blocking: string[];
+        checklist: { piece: string; blocking: boolean; done: boolean }[];
+      };
+    };
 
-    expect((fiche.body as { chorusRouting: unknown }).chorusRouting).toBeNull();
-    expect((fiche.body as { gate: { blocking: string[] } }).gate.blocking).toContain("chorus");
+    expect(body.chorusRouting).toBeNull();
+    expect(body.gate.blocking).not.toContain("chorus");
+    expect(body.gate.checklist).toContainEqual({ piece: "chorus", blocking: false, done: false });
   });
 
   it("est refusée sur une entreprise (409), sans rien écrire", async () => {

@@ -365,22 +365,22 @@ describe("activationGate — un organisme public", () => {
     kbis: null,
   };
 
-  it("ne demande pas d'extrait KBIS, et demande la fiche Chorus Pro, bloquante", () => {
+  it("ne demande pas d'extrait KBIS, et demande la fiche Chorus Pro sans bloquer", () => {
     const gate = activationGate(detail(PUBLIC));
 
     expect(gate.checklist).toEqual([
       { piece: "vat", blocking: true, done: true },
-      { piece: "chorus", blocking: true, done: false },
+      { piece: "chorus", blocking: false, done: false },
       { piece: "billing", blocking: true, done: true },
     ]);
-    expect(gate.blocking).toEqual(["chorus"]);
-    expect(gate.canActivate).toBe(false);
+    expect(gate.blocking).toEqual([]);
+    expect(gate.canActivate).toBe(true);
   });
 
-  it("ouvre la porte quand la fiche Chorus Pro est relevée", () => {
+  it("coche la fiche Chorus Pro quand elle est relevée", () => {
     const gate = activationGate(detail({ ...PUBLIC, chorusRouting: CHORUS }));
 
-    expect(gate.blocking).toEqual([]);
+    expect(gate.checklist).toContainEqual({ piece: "chorus", blocking: false, done: true });
     expect(gate.canActivate).toBe(true);
   });
 
