@@ -9,11 +9,21 @@
 >
 > Relu et corrigé le même jour sur trois points : les axes de la grille
 > (clientèle × saisie, et non quatre « portes »), un interrupteur à un seul
-> endroit, et la garantie de la grille dite à sa juste mesure.
+> endroit, et la garantie de la grille dite à sa juste mesure. Complété ensuite
+> (Hugo : « oui, ajoute ») : **« Voir pour un client »** (§ 3.7), les **autres
+> façons de commander** — panier récurrent, commande offerte, reliquat
+> transformé, restaurant maison (§ 2.5) — et « combien » nommé à côté de
+> « qui ».
+>
+> **La maquette** : [`maquettes/qui-commande.html`](maquettes/qui-commande.html),
+> une page d'exemple qui s'ouvre d'un double-clic. Ses cases sont inventées
+> pour montrer chaque état ; elle n'est pas en fold.
 >
 > **Pas de `vitruve`** (CLAUDE.md § 9 bis) : la page lit et règle des
 > réglages qui existent, sous leurs droits et leurs routes ; aucune règle de
-> passation ne change, aucune migration, ni prix ni permission déplacée.
+> passation ne change, aucune migration, ni prix ni permission déplacée ; la lecture
+> « pour un client » (§ 3.7) se lit sous le droit de la fiche client, sans
+> en créer.
 > Chaque affirmation sur l'existant a été ouverte le 2026-11-29 ; le chemin du
 > fichier est donné à côté.
 
@@ -69,12 +79,14 @@ route : la page **compose** la lecture, elle ne possède aucune donnée.
 flowchart TB
   subgraph page["Réglages › Commandes › Qui commande"]
     P["Le point<br/>tous les points, ou un seul"]
-    G["La grille<br/>2 clientèles × 3 saisies, 4 formes<br/>chaque case : ouvert, fermé, sous condition,<br/>ou règle du code, et ce qui en décide"]
+    V["Voir pour un client<br/>une société, un sous-compte,<br/>ou un particulier"]
+    G["La grille<br/>2 clientèles × 3 saisies, 5 formes<br/>chaque case : ouvert, fermé, sous condition,<br/>ou règle du code, et ce qui en décide"]
     I["Les interrupteurs<br/>① ② ④ ⑥ ⑦, et ⑤ ⑧ par point<br/>leur SEUL endroit"]
     T["L'équipe<br/>quels rôles passent, offrent,<br/>remettent au comptoir, dérogent"]
     R["Les règles du code<br/>le règlement par saisie, l'heure limite<br/>en lecture, avec leur renvoi"]
   end
   P --> G
+  V -->|"lecture du serveur :<br/>exemptions, crédit, zone,<br/>carte du site, maison"| G
   S1[("order_opening<br/>order_opening_exemption")] --> G
   S2[("delivery availability")] --> G
   S3[("sites : pickupAudiences, heures")] --> G
@@ -134,12 +146,12 @@ commercial compris. La saisie d'un particulier par l'équipe
 seulement** (`ensureShopTillPickup`, `shop-till-rules.ts`), fabriquée — elle
 n'a pas de vitrine — et passe outre ① ② (décidé par Hugo le 2026-11-23).
 
-| Forme ↓ / Saisie →      | Particulier en ligne                                           | Particulier par l'équipe  | Pro en ligne                                                         | Pro par le commercial                                                           | Pro au comptoir                                                       |
-| ----------------------- | -------------------------------------------------------------- | ------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Programmée, retrait     | ① ② ⑤                                                          | ⑤                         | ① ② ⑤                                                                | ⑤                                                                               | ⑤                                                                     |
-| Programmée, livraison   | ① ② ④                                                          | **règle du code** : fermé | ① ② ④                                                                | ④                                                                               | ④                                                                     |
-| Aujourd'hui, sur stock  | ⑥ « particuliers », plan arrêté, créneau public restant, stock | **règle du code** : fermé | ⑥ « pros » **et** « pros en ligne », plan arrêté, fenêtre pro, stock | **toujours** (Retrait boutique sur stock), créneau à venir, stock               | **toujours** (Retrait immédiat, `handover_counter:write`), stock ou ⑧ |
-| Aujourd'hui, à produire | ⑥ « particuliers », plan pas arrêté, puis l'heure limite       | l'heure limite            | ⑥ « pros » et « pros en ligne », puis l'heure limite                 | ⑥ « pros » tant que le plan n'est pas arrêté ; l'heure limite dans tous les cas | idem                                                                  |
+| Forme ↓ / Saisie →      | Particulier en ligne                                           | Particulier par l'équipe                    | Pro en ligne                                                         | Pro par le commercial                                                           | Pro au comptoir                                                       |
+| ----------------------- | -------------------------------------------------------------- | ------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Programmée, retrait     | ① ② ⑤                                                          | ⑤                                           | ① ② ⑤                                                                | ⑤                                                                               | ⑤                                                                     |
+| Programmée, livraison   | ① ② ④                                                          | **règle du code** : fermé, sauf offerte (④) | ① ② ④                                                                | ④                                                                               | ④                                                                     |
+| Aujourd'hui, sur stock  | ⑥ « particuliers », plan arrêté, créneau public restant, stock | **règle du code** : fermé                   | ⑥ « pros » **et** « pros en ligne », plan arrêté, fenêtre pro, stock | **toujours** (Retrait boutique sur stock), créneau à venir, stock               | **toujours** (Retrait immédiat, `handover_counter:write`), stock ou ⑧ |
+| Aujourd'hui, à produire | ⑥ « particuliers », plan pas arrêté, puis l'heure limite       | l'heure limite                              | ⑥ « pros » et « pros en ligne », puis l'heure limite                 | ⑥ « pros » tant que le plan n'est pas arrêté ; l'heure limite dans tous les cas | idem                                                                  |
 
 Sources : `ShelfCircuit.decide` et `refusalFor`
 (`orders/application/services/shelf-circuit.service.ts`), `OrderPlanGate.ensureNotTooSoon`,
@@ -167,10 +179,30 @@ ne les donne (`lint:no-role-grants-in-migrations`).
   comptoir à la caisse de la boutique (`shop_till`,
   `commande-particulier-reglee-en-boutique.md`).
 - **Le particulier noté par l'équipe ne se livre pas** (`ensureShopTillPickup`)
-  et ne se prend pas sur la vitrine.
+  et ne se prend pas sur la vitrine — **sauf la commande offerte** : elle se
+  livre à une adresse dictée, et la livraison y est jugée pour les
+  particuliers (④, code postal desservi ;
+  `offered-particular-order-preparation.ts`, `la-commande-offerte.md`).
 - **L'heure limite et ses dérogations** valent pour tout le monde, équipe
   comprise ([`le-verdict-de-l-heure-limite.md`](../../limites-de-commande/le-verdict-de-l-heure-limite.md)) ;
   elles disent « jusqu'à quand », pas « qui ».
+
+### 2.5 Les autres façons de commander
+
+La grille ne connaît d'abord que la commande saisie à l'unité. Quatre autres
+chemins passent une commande ; chacun est rangé là où il répond à la question
+« qui, et sous quelle forme » :
+
+| Chemin                                | Ce qu'il est, ouvert le 2026-11-29                                                                                                                                                                                                                                                                                                            | Sa place dans la page                                                                                   |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| **Panier récurrent**, chaque échéance | Passée « sans personne devant l'écran » comme si l'acheteur la passait : porte de la boutique, ① et ② (`ensureOpenFor`, `ensureServiceDayFor`), au compte, **aucune dérogation** (`RECURRING_OCCURRENCE_POLICY`) ; un payeur public n'en a pas ; une société seulement (`unattended-order-placement.ts`, `recurring-occurrence-placement.ts`) | **une ligne de plus**, sous la colonne « Pro en ligne » seulement ; les autres cases disent « — »       |
+| **Commande offerte**                  | Une saisie de l'équipe sous `b2b_offer_order:write`, au pro (même prospect, servi au prix particulier) comme au particulier — qui peut alors être **livré** (`la-commande-offerte.md`, `offered-particular-order-preparation.ts`)                                                                                                             | un **règlement**, pas une forme : la case « particulier par l'équipe × livraison » dit « sauf offerte » |
+| **Reliquat transformé**               | Une saisie de l'équipe, pro ou particulier, au prix de l'origine rejoué, port offert, sans surtaxe de retard ; la dérogation d'heure limite se dépense (`backorder-placement.ts`, `backorderPolicyOf`)                                                                                                                                        | la **case de l'équipe** ; une ligne dans « Les règles du code »                                         |
+| **Restaurant maison**                 | Un client marqué « maison » commande par tous les chemins, et chaque commande naît offerte, de nature `in_house` (`restaurants-maison.md`)                                                                                                                                                                                                    | un **fait du client** : « Voir pour un client » le dit (§ 3.7)                                          |
+
+La **colonne du planificateur** partage la passation sans personne devant
+l'écran (`UnattendedOrderPlacement`) ; ce qu'elle ouvre n'est pas ouvert ici
+et sera lu au bâti de C2 avant de lui donner une place.
 
 ## 3. La page
 
@@ -197,7 +229,8 @@ nette : pour un point, la case est ouverte ou fermée ; pour tous, elle dit
 
 ### 3.3 La grille
 
-Cinq colonnes (§ 1), quatre lignes (les formes). Chaque case :
+Cinq colonnes (§ 1), cinq lignes : les quatre formes, et le panier
+récurrent, qui n'a de case que sous « Pro en ligne » (§ 2.5). Chaque case :
 
 - un état — **ouvert**, **fermé**, **sous condition** (le stock reçu, le
   créneau restant, une partie des points), ou **règle du code** (fermé, et
@@ -258,9 +291,53 @@ Un tableau **rôle × geste** (§ 2.3), en lecture, lu sur les rôles ; le lien
 ### 3.6 Les règles du code
 
 Un encadré, en lecture : le règlement par saisie (§ 2.4), le particulier
-noté par l'équipe en retrait seulement, et l'heure limite du moment (« la
-veille, 23 h, rattrapage 1 h »), avec le lien vers sa page. Rien ne s'y
-règle : ce sont des décisions, pas des réglages.
+noté par l'équipe en retrait seulement sauf offerte, le panier récurrent
+sans dérogation, le reliquat au prix d'origine et port offert (§ 2.5), et
+l'heure limite du moment (« la veille, 23 h, rattrapage 1 h »), avec le lien
+vers sa page. Rien ne s'y règle : ce sont des décisions, pas des réglages.
+
+### 3.7 Voir pour un client
+
+La grille répond « qui peut commander quoi, en principe ». La question qu'on
+pose au téléphone est autre : « **pourquoi ce client ne peut pas** ? ». Un
+champ en tête de page, à côté du point, choisit une société, un sous-compte
+ou un particulier ; la grille se recalcule **pour lui**, case par case, avec
+sa raison, et un encadré dit ce qui ne vaut que pour lui.
+
+Ce qui ne vaut que pour un client, et que la grille générale ne peut pas
+dire :
+
+| Fait du client                        | Ce qu'il change                                                                          | Où il vit                                  |
+| ------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------ |
+| une **exemption** (③)                 | ouvre ① et ② à ce client                                                                 | `order-opening-exemptions.ts`              |
+| le **crédit** (`grantedTerms`)        | au compte ou par lien ; la vitrine tenue au lien (⑦)                                     | la société (`account`)                     |
+| un **payeur public**                  | pas de panier récurrent                                                                  | `UnattendedOrderPlacement.buyerRefusal`    |
+| la **nature maison**                  | chaque commande naît offerte, `in_house`                                                 | `payer_in_house` (`restaurants-maison.md`) |
+| la **carte du site** d'un sous-compte | **quoi**, pas **sous quelle forme** : une ligne qui la résume (« tout sauf Pâtisserie ») | `carte-des-sites.md`, `isOrderable`        |
+| ses **adresses de livraison**         | la livraison ouverte à la clientèle, mais ce code postal desservi ou non                 | `CartAdjustments.deliveryRoute`            |
+| le **statut** de la société           | à ouvrir au bâti : ce qu'une société en attente peut commander, et par quelle saisie     | non ouvert le 2026-11-29                   |
+
+**« Combien » à côté de « qui ».** Le minimum d'achat et les limites de
+produit ne ferment aucune case (Q4) ; mais l'encadré du client les nomme, avec
+leur renvoi : ce sont eux qui bloquent un panier au téléphone.
+
+**Le calcul est au serveur.** Ces faits vivent dans `account`, l'ouverture,
+la livraison et le catalogue ; les recopier dans le front ferait une seconde
+passation. Une requête de lecture du commerce,
+`GetOrderingGridForClientQuery` (`GET /admin/ordering-grid?companyId=…` ou
+`?particularId=…`), lit les mêmes ports que la passation — les gardes
+`ensureOpenFor`, `deliveryRoute`, la carte du site — et rend, case par case,
+les écarts à la grille générale avec leur raison, et les faits de l'encadré.
+Elle n'écrit rien (CQRS). Son droit est celui de la fiche client ; il sera
+nommé au bâti, après ouverture de la garde de cette fiche.
+
+### 3.8 La maquette
+
+[`maquettes/qui-commande.html`](maquettes/qui-commande.html) montre la page
+entière : le point, « Voir pour un client » (deux clients d'exemple), la
+grille et ses cinq lignes, les interrupteurs, l'équipe et les règles du
+code. Les cases y sont inventées pour montrer chaque état ; la page bâtie
+est en fold et suit les conventions du back-office.
 
 ## 4. Ce que la carte révèle — à trancher, pas à corriger en douce
 
@@ -274,7 +351,7 @@ règle : ce sont des décisions, pas des réglages.
 3. **`ouverture-de-la-boutique.md` se contredit** : son en-tête dit l'équipe
    soumise au premier jour commandable « depuis le 2026-11-03 », son § plus
    bas qu'elle ne l'est jamais « depuis le 2026-11-23 ». Le code suit la
-   seconde ; la phrase de l'en-tête est à corriger (lot C6).
+   seconde ; la phrase de l'en-tête est à corriger (lot C8).
 4. **L'index donne `plan-premier-jour-commandable.md` pour 📝 doc-first**,
    alors que les colonnes et la passation existent
    (`first_service_day_b2b`, `order-opening/domain/order-admission.ts`). À
@@ -282,25 +359,30 @@ règle : ce sont des décisions, pas des réglages.
 
 ## 5. Les lots
 
-| Lot    | Contenu                                                                                                                                       | Tests                                                                                                                                                                      |
-| ------ | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **C1** | `sameDayOpenTo` et `sameDayDoorOf` dans `@lfd/contracts` ; l'API les importe de là                                                            | les tests existants suivent, inchangés ; `pnpm test` à la racine (`packages/` bouge)                                                                                       |
-| **C2** | `orderingGridOf` : la grille, pure, cinq colonnes, avec ses raisons, pour un point ou pour tous                                               | une table de cas : chaque réglage fermé tour à tour, et la case qu'il ferme ; chaque ligne du § 2.2 ; les deux règles du code ; un réglage « non lu » ; « 2 points sur 3 » |
-| **C3** | la page en lecture : le point, la grille, l'équipe, les règles du code ; la route, les droits, le menu (deux fois)                            | specs de la page (chaque bloc absent sans son droit, « non lu » sur un échec) ; un e2e qui joue une case de chaque état contre le serveur ; ESLint, build AOT              |
-| **C4** | les interrupteurs sur la page, par les services existants                                                                                     | specs : un geste appelle la route existante, la grille se recalcule, un refus du serveur s'affiche sans rien appliquer                                                     |
-| **C5** | les interrupteurs quittent leurs pages : une ligne d'état et un renvoi à leur place ; la page Jour même sort du menu, son adresse renvoie ici | specs des pages allégées : plus d'interrupteur, l'état lu et le renvoi ; un ancien lien vers Jour même aboutit ici                                                         |
-| **C6** | docs : la page dans `ouverture-de-la-boutique.md`, `jour-meme-sur-stock.md` § 10 ; les deux corrections du § 4                                | `pnpm gate doc-references`, `doc-orphans`, `mermaid`                                                                                                                       |
+| Lot    | Contenu                                                                                                                                       | Tests                                                                                                                                                                                                                                   |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **C1** | `sameDayOpenTo` et `sameDayDoorOf` dans `@lfd/contracts` ; l'API les importe de là                                                            | les tests existants suivent, inchangés ; `pnpm test` à la racine (`packages/` bouge)                                                                                                                                                    |
+| **C2** | `orderingGridOf` : la grille, pure, cinq colonnes, avec ses raisons, pour un point ou pour tous                                               | une table de cas : chaque réglage fermé tour à tour, et la case qu'il ferme ; chaque ligne du § 2.2 ; les règles du code, l'exception de l'offerte comprise ; la ligne du panier récurrent ; un réglage « non lu » ; « 2 points sur 3 » |
+| **C3** | la page en lecture : le point, la grille, l'équipe, les règles du code ; la route, les droits, le menu (deux fois)                            | specs de la page (chaque bloc absent sans son droit, « non lu » sur un échec) ; un e2e qui joue une case de chaque état contre le serveur ; ESLint, build AOT                                                                           |
+| **C4** | les interrupteurs sur la page, par les services existants                                                                                     | specs : un geste appelle la route existante, la grille se recalcule, un refus du serveur s'affiche sans rien appliquer                                                                                                                  |
+| **C5** | les interrupteurs quittent leurs pages : une ligne d'état et un renvoi à leur place ; la page Jour même sort du menu, son adresse renvoie ici | specs des pages allégées : plus d'interrupteur, l'état lu et le renvoi ; un ancien lien vers Jour même aboutit ici                                                                                                                      |
+| **C6** | `GetOrderingGridForClientQuery` et sa route : les écarts d'un client à la grille, et les faits de l'encadré (§ 3.7)                           | unitaire du handler, ports doublés : chaque fait du § 3.7 tour à tour ; e2e : une société exemptée, un sous-compte à carte, un particulier hors zone, le mur (un staff sans le droit de la fiche client est refusé)                     |
+| **C7** | « Voir pour un client » sur la page : le champ, la grille recalculée, l'encadré                                                               | specs : le choix d'un client applique les écarts, l'effacer rend la grille générale, un échec de la lecture dit « non lu »                                                                                                              |
+| **C8** | docs : la page dans `ouverture-de-la-boutique.md`, `jour-meme-sur-stock.md` § 10 ; les deux corrections du § 4                                | `pnpm gate doc-references`, `doc-orphans`, `mermaid`                                                                                                                                                                                    |
 
-Aucun lot ne touche le serveur hors C1, qui déplace une fonction sans la
-changer. C4 précède C5 : un interrupteur n'est retiré de sa page qu'une fois
-réglable ici.
+Deux lots touchent le serveur : C1, qui déplace une fonction sans la changer,
+et C6, une lecture qui n'écrit rien. C4 précède C5 : un interrupteur n'est
+retiré de sa page qu'une fois réglable ici. C6 et C7 viennent après C3 : la
+page générale est utile seule, « pour un client » s'y ajoute.
 
 ## 6. Questions à Hugo — chacune avec ce que le plan fait sans réponse
 
-| #      | Question                                                                                                               | Sans réponse, le plan fait                                                                                        |
-| ------ | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| **Q1** | La grille montre-t-elle « aujourd'hui, à produire », que l'heure limite ferme presque toujours ?                       | oui : une ligne fermée qui dit pourquoi vaut mieux qu'une forme qu'on cherche sans la trouver                     |
-| **Q2** | Les interrupteurs quittent-ils leurs pages actuelles ?                                                                 | oui (§ 3.4) : un interrupteur, un endroit ; les pages gardent le détail et une ligne d'état qui renvoie ici       |
-| **Q3** | Le règlement par saisie doit-il devenir un réglage (ex. : le lien de paiement au comptoir) ?                           | non : il reste une règle du code, affichée en lecture                                                             |
-| **Q4** | L'heure limite et les limites de produit ont-elles leur place dans la grille, ou seulement en renvoi ?                 | en renvoi : elles disent « jusqu'à quand » ; les mettre dans la grille la ferait dépendre de l'heure et du panier |
-| **Q5** | Un réglage « par audience » de la saisie de l'équipe (ex. : le commercial n'offre pas la livraison aux particuliers) ? | non : l'équipe suit les clients sur ④ et ⑤, passe outre ① ② ; un réglage propre à l'équipe serait un passe-droit  |
+| #      | Question                                                                                                               | Sans réponse, le plan fait                                                                                             |
+| ------ | ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| **Q1** | La grille montre-t-elle « aujourd'hui, à produire », que l'heure limite ferme presque toujours ?                       | oui : une ligne fermée qui dit pourquoi vaut mieux qu'une forme qu'on cherche sans la trouver                          |
+| **Q2** | Les interrupteurs quittent-ils leurs pages actuelles ?                                                                 | oui (§ 3.4) : un interrupteur, un endroit ; les pages gardent le détail et une ligne d'état qui renvoie ici            |
+| **Q3** | Le règlement par saisie doit-il devenir un réglage (ex. : le lien de paiement au comptoir) ?                           | non : il reste une règle du code, affichée en lecture                                                                  |
+| **Q4** | L'heure limite et les limites de produit ont-elles leur place dans la grille, ou seulement en renvoi ?                 | en renvoi : elles disent « jusqu'à quand » ; les mettre dans la grille la ferait dépendre de l'heure et du panier      |
+| **Q5** | Un réglage « par audience » de la saisie de l'équipe (ex. : le commercial n'offre pas la livraison aux particuliers) ? | non : l'équipe suit les clients sur ④ et ⑤, passe outre ① ② ; un réglage propre à l'équipe serait un passe-droit       |
+| **Q6** | Le panier récurrent a-t-il sa ligne dans la grille, ou seulement une mention dans les règles du code ?                 | sa ligne, sous « Pro en ligne » seulement : c'est une façon de commander qu'on règle par ①, ②, ④ et ⑤                  |
+| **Q7** | « Voir pour un client » se cherche-t-il aussi par adresse de livraison (un prospect sans compte) ?                     | non : une société, un sous-compte ou un particulier existant ; une adresse seule n'a ni exemption, ni crédit, ni carte |

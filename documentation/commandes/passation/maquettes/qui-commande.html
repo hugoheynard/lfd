@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Qui commande — maquette</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!--
+      Maquette du plan plan-qui-commande-et-comment.md : une page d'exemple,
+      ouverte d'un double-clic. Les états des cases sont INVENTÉS pour montrer
+      chaque cas ; la vraie page les calcule (orderingGridOf, et la lecture
+      « pour un client » côté serveur). Ce n'est pas du fold : la page bâtie
+      suit les conventions du back-office.
+    -->
+    <style>
+      :root {
+        --text: #222;
+        --muted: #666;
+        --faint: #999;
+        --line: #ddd;
+        --card: #fff;
+        --page: #f6f6f4;
+        --accent: #1f5fa8;
+        --ok-bg: #e7f3df;
+        --ok: #2f6410;
+        --no-bg: #fbe9e9;
+        --no: #9b2a2a;
+        --if-bg: #faf0d9;
+        --if: #7a4b06;
+        --code-bg: #ececea;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family: system-ui, "Segoe UI", sans-serif;
+        margin: 0;
+        padding: 1.5rem 1rem;
+        color: var(--text);
+        background: var(--page);
+      }
+      main {
+        max-width: 960px;
+        margin: 0 auto;
+      }
+      .crumb {
+        font-size: 12px;
+        color: var(--faint);
+      }
+      h1 {
+        font-size: 22px;
+        font-weight: 500;
+        margin: 2px 0 12px;
+      }
+      h2 {
+        font-size: 17px;
+        font-weight: 500;
+        margin: 1.75rem 0 0.5rem;
+      }
+      .bar {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+      .chip {
+        font-size: 13px;
+        padding: 4px 10px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--card);
+        cursor: pointer;
+      }
+      .chip.on {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .client {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        font-size: 13px;
+      }
+      .client select {
+        font: inherit;
+        padding: 4px 8px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background: var(--card);
+      }
+      .scroll {
+        overflow-x: auto;
+      }
+      table.grid {
+        width: 100%;
+        min-width: 720px;
+        border-collapse: separate;
+        border-spacing: 5px;
+        table-layout: fixed;
+        font-size: 13px;
+      }
+      .grid th {
+        font-weight: 500;
+        color: var(--muted);
+        text-align: left;
+        vertical-align: bottom;
+        padding: 2px 4px;
+      }
+      .grid th.form {
+        color: var(--text);
+        font-weight: 400;
+        vertical-align: top;
+      }
+      .cell {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 6px 8px;
+        height: 52px;
+        vertical-align: top;
+        cursor: pointer;
+      }
+      .cell:hover {
+        border-color: #bbb;
+      }
+      .cell.sel {
+        outline: 2px solid var(--accent);
+      }
+      .cell.none {
+        background: transparent;
+        border-style: dashed;
+        color: var(--faint);
+        cursor: default;
+      }
+      .pill {
+        display: inline-block;
+        font-size: 12px;
+        padding: 1px 7px;
+        border-radius: 6px;
+      }
+      .o {
+        background: var(--ok-bg);
+        color: var(--ok);
+      }
+      .f {
+        background: var(--no-bg);
+        color: var(--no);
+      }
+      .s {
+        background: var(--if-bg);
+        color: var(--if);
+      }
+      .r {
+        background: var(--code-bg);
+        color: var(--muted);
+      }
+      .by {
+        display: block;
+        font-size: 12px;
+        color: var(--faint);
+        margin-top: 4px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+      }
+      .why {
+        margin-top: 6px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .legend {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 8px;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 10px;
+      }
+      .title {
+        font-weight: 500;
+        font-size: 14px;
+        margin-bottom: 4px;
+      }
+      .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 13px;
+        padding: 3px 0;
+      }
+      .link {
+        font-size: 12px;
+        color: var(--accent);
+      }
+      .small {
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+      table.plain {
+        width: 100%;
+        font-size: 13px;
+        border-collapse: collapse;
+      }
+      .plain td {
+        padding: 3px 4px;
+      }
+      .plain tr:first-child td {
+        color: var(--muted);
+      }
+      .client-facts {
+        display: none;
+        margin-top: 10px;
+      }
+      .client-facts.on {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="crumb">Réglages › Commandes</div>
+      <h1>Qui commande</h1>
+
+      <div class="bar">
+        <div id="sites" style="display: flex; gap: 6px; flex-wrap: wrap">
+          <span class="chip on">Tous les points</span>
+          <span class="chip">Boutique du Centre</span>
+          <span class="chip">Atelier</span>
+          <span class="chip">Le Fornet</span>
+        </div>
+        <label class="client">
+          Voir pour un client
+          <select id="client">
+            <option value="">— tous les clients —</option>
+            <option value="chalet">Chalet des Neiges (sous-compte, sans crédit)</option>
+            <option value="marie">Marie D. (particulier)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="scroll">
+        <table class="grid" id="grid">
+          <colgroup>
+            <col style="width: 130px" />
+            <col />
+            <col />
+            <col />
+            <col />
+            <col />
+          </colgroup>
+          <tr>
+            <th></th>
+            <th>Particulier en ligne</th>
+            <th>Particulier par l'équipe</th>
+            <th>Pro en ligne</th>
+            <th>Pro par le commercial</th>
+            <th>Pro au comptoir</th>
+          </tr>
+        </table>
+      </div>
+
+      <div class="card why" id="why"></div>
+
+      <div class="card client-facts" id="facts">
+        <div class="title">Ce qui vaut pour ce client</div>
+        <div class="small" id="facts-body"></div>
+      </div>
+
+      <div class="legend">
+        <span><span class="pill o">ouvert</span></span>
+        <span><span class="pill s">sous condition</span></span>
+        <span><span class="pill f">fermé</span></span>
+        <span><span class="pill r">règle du code</span> ne se règle pas</span>
+        <span>① … ⑧ le réglage qui en décide</span>
+      </div>
+
+      <h2>Les interrupteurs</h2>
+      <div class="cards">
+        <div class="card">
+          <div class="title">Ouverture ① ②</div>
+          <div class="row"><span>Aux pros</span><input type="checkbox" checked /></div>
+          <div class="row"><span>Aux particuliers</span><input type="checkbox" checked /></div>
+          <div class="row">
+            <span class="small">Premier jour, particuliers</span><span>1 déc.</span>
+          </div>
+          <span class="link">Exemptions ③ →</span>
+        </div>
+        <div class="card">
+          <div class="title">Livraison ④</div>
+          <div class="row"><span>Aux pros</span><input type="checkbox" checked /></div>
+          <div class="row"><span>Aux particuliers</span><input type="checkbox" /></div>
+          <span class="link">Zones et frais →</span>
+        </div>
+        <div class="card">
+          <div class="title">Jour même ⑥ ⑦</div>
+          <div class="row"><span>Particuliers</span><input type="checkbox" checked /></div>
+          <div class="row"><span>Pros</span><input type="checkbox" checked /></div>
+          <div class="row"><span>Pros en ligne aussi</span><input type="checkbox" /></div>
+          <div class="row"><span>Pro sans crédit, tenue du lien</span><span>30 min</span></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top: 10px">
+        <div class="title">Par point ⑤ ⑧</div>
+        <table class="plain">
+          <tr>
+            <td>Point</td>
+            <td>Retrait pros</td>
+            <td>Retrait particuliers</td>
+            <td>Vente sans stock</td>
+          </tr>
+          <tr>
+            <td>Boutique du Centre</td>
+            <td><input type="checkbox" checked /></td>
+            <td><input type="checkbox" checked /></td>
+            <td><input type="checkbox" /></td>
+          </tr>
+          <tr>
+            <td>Atelier</td>
+            <td><input type="checkbox" checked /></td>
+            <td><input type="checkbox" /></td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>Le Fornet</td>
+            <td><input type="checkbox" checked /></td>
+            <td><input type="checkbox" checked /></td>
+            <td><input type="checkbox" checked /></td>
+          </tr>
+        </table>
+        <span class="small">Heures et créneaux : sur la page de chaque point →</span>
+      </div>
+
+      <div class="cards" style="margin-top: 1.25rem">
+        <div class="card">
+          <div class="title">L'équipe <span class="small">lecture</span></div>
+          <table class="plain">
+            <tr>
+              <td></td>
+              <td>Commercial</td>
+              <td>Comptoir</td>
+              <td>Direction</td>
+            </tr>
+            <tr>
+              <td>Commander</td>
+              <td>✓</td>
+              <td>✓</td>
+              <td>✓</td>
+            </tr>
+            <tr>
+              <td>Offrir</td>
+              <td>—</td>
+              <td>—</td>
+              <td>✓</td>
+            </tr>
+            <tr>
+              <td>Retrait immédiat</td>
+              <td>—</td>
+              <td>✓</td>
+              <td>✓</td>
+            </tr>
+            <tr>
+              <td>Dérogation</td>
+              <td>✓</td>
+              <td>—</td>
+              <td>✓</td>
+            </tr>
+          </table>
+          <span class="link">Modifier dans Rôles →</span>
+        </div>
+        <div class="card">
+          <div class="title">Les règles du code <span class="small">lecture</span></div>
+          <div class="small">
+            Particulier en ligne : carte.<br />
+            Particulier par l'équipe : caisse de la boutique, retrait seulement — sauf offerte.<br />
+            Pro : selon son compte ; au comptoir, au compte.<br />
+            Panier récurrent : comme le pro en ligne, sans dérogation ; jamais un payeur public.<br />
+            Reliquat transformé : la case de l'équipe, au prix d'origine, port offert.<br />
+            Heure limite : la veille 23 h, rattrapage 1 h.
+          </div>
+          <span class="link">Heure limite →</span>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      const LABELS = { o: "ouvert", f: "fermé", s: "sous condition", r: "règle du code" };
+      const NONE = null;
+      const ROWS = [
+        [
+          "Programmée,<br>retrait",
+          [
+            [
+              "o",
+              "① ② ⑤",
+              "Ouvert : la boutique est ouverte aux particuliers (①) ; deux points sur trois les reçoivent, pas l'Atelier (⑤).",
+            ],
+            [
+              "o",
+              "⑤",
+              "Ouvert : l'équipe note la commande, le particulier paie à la caisse de la boutique. Seul ⑤ s'applique : l'équipe passe outre ① ②.",
+            ],
+            [
+              "o",
+              "① ② ⑤",
+              "Ouvert : boutique ouverte aux pros (①), retrait pro sur les trois points (⑤).",
+            ],
+            [
+              "o",
+              "⑤",
+              "Ouvert : l'équipe passe outre l'ouverture ; elle suit le retrait de chaque point (⑤).",
+            ],
+            ["o", "⑤", "Ouvert, au point du comptoir (⑤)."],
+          ],
+        ],
+        [
+          "Programmée,<br>livraison",
+          [
+            ["f", "④", "Fermé : la livraison n'est pas proposée aux particuliers (④)."],
+            [
+              "r",
+              "code · ④",
+              "Fermé par une règle du code : la commande d'un particulier notée par l'équipe est un retrait. Seule une commande offerte peut se livrer, et ④ la juge.",
+            ],
+            ["o", "④", "Ouvert : livraison ouverte aux pros (④), dans les zones desservies."],
+            ["o", "④", "Ouvert : l'équipe suit ④, comme le client."],
+            ["o", "④", "Ouvert : l'équipe suit ④, comme le client."],
+          ],
+        ],
+        [
+          "Aujourd'hui,<br>sur stock",
+          [
+            [
+              "s",
+              "⑥",
+              "Sous condition : ⑥ « particuliers » est ouvert ; il faut un plan du jour arrêté, un créneau public restant et du stock reçu.",
+            ],
+            [
+              "r",
+              "code",
+              "Fermé par une règle du code : la saisie particulier n'a pas de vitrine.",
+            ],
+            [
+              "f",
+              "⑥",
+              "Fermé : « pros en ligne aussi » (⑥) est coupé. Le pro peut appeler : le commercial le prend sur stock.",
+            ],
+            [
+              "s",
+              "toujours",
+              "Sous condition, ouvert sans réglage : Retrait boutique sur stock, créneau à venir, stock reçu du point.",
+            ],
+            [
+              "s",
+              "⑧",
+              "Sous condition : Retrait immédiat, sur le stock reçu ; sans stock seulement au Fornet (⑧).",
+            ],
+          ],
+        ],
+        [
+          "Aujourd'hui,<br>à produire",
+          [
+            [
+              "f",
+              "heure limite",
+              "Fermé par l'heure limite (la veille 23 h), même si ⑥ « particuliers » est ouvert.",
+            ],
+            ["f", "heure limite", "Fermé : la saisie particulier suit l'heure limite."],
+            [
+              "f",
+              "⑥",
+              "Fermé : ⑥ « pros en ligne aussi » est coupé, et l'heure limite est passée.",
+            ],
+            [
+              "f",
+              "heure limite",
+              "Ouvert par ⑥ « pros », fermé par l'heure limite : une dérogation ne rouvre que le rattrapage.",
+            ],
+            ["f", "heure limite", "Fermé par l'heure limite."],
+          ],
+        ],
+        [
+          "Panier récurrent,<br>chaque échéance",
+          [
+            NONE,
+            NONE,
+            [
+              "o",
+              "① ② ④ ⑤",
+              "Ouvert : chaque échéance se passe comme si le pro la passait en ligne (①, ②, ④, ⑤), sans dérogation d'heure limite. Un payeur public n'a pas de panier récurrent.",
+            ],
+            NONE,
+            NONE,
+          ],
+        ],
+      ];
+
+      const CLIENTS = {
+        chalet: {
+          facts: [
+            "Sous-compte de Groupe Alpes : sa carte ferme la famille Pâtisserie (verrouillée).",
+            "Sans crédit : l'équipe le règle par lien, et la vitrine le tient 30 min (⑦).",
+            "Adresse de livraison 73320 : desservie.",
+            "Minimum d'achat 40 € HT en ligne ; aucune limite de produit atteinte.",
+          ],
+          override: {
+            2: {
+              2: [
+                "f",
+                "⑥",
+                "Fermé pour ce client comme pour tous : ⑥ « pros en ligne aussi » est coupé.",
+              ],
+            },
+          },
+        },
+        marie: {
+          facts: [
+            "Particulier, compte connecté, deux commandes non retirées.",
+            "Son adresse 73150 n'est pas desservie : une livraison offerte serait refusée.",
+          ],
+          override: {
+            1: {
+              1: [
+                "r",
+                "code · zone",
+                "Fermé : notée par l'équipe, la commande est un retrait ; et son adresse n'est pas desservie, même offerte.",
+              ],
+            },
+          },
+        },
+      };
+
+      const grid = document.getElementById("grid");
+      const why = document.getElementById("why");
+      const facts = document.getElementById("facts");
+      const factsBody = document.getElementById("facts-body");
+
+      function render(clientKey) {
+        while (grid.rows.length > 1) grid.deleteRow(1);
+        const client = CLIENTS[clientKey];
+        let first = null;
+        ROWS.forEach(([label, cells], r) => {
+          const tr = grid.insertRow();
+          tr.innerHTML = '<th class="form">' + label + "</th>";
+          cells.forEach((cell, c) => {
+            const td = tr.insertCell();
+            const picked = client?.override?.[r]?.[c] ?? cell;
+            if (picked === NONE) {
+              td.className = "cell none";
+              td.textContent = "—";
+              return;
+            }
+            const [kind, by, text] = picked;
+            td.className = "cell";
+            td.innerHTML =
+              '<span class="pill ' +
+              kind +
+              '">' +
+              LABELS[kind] +
+              '</span><span class="by">' +
+              by +
+              "</span>";
+            td.onclick = () => {
+              grid.querySelectorAll(".cell").forEach((x) => x.classList.remove("sel"));
+              td.classList.add("sel");
+              why.textContent = text;
+            };
+            first ??= td;
+          });
+        });
+        first.click();
+        facts.classList.toggle("on", client !== undefined);
+        factsBody.innerHTML = client ? client.facts.map((f) => "· " + f).join("<br>") : "";
+      }
+
+      document.getElementById("client").onchange = (e) => render(e.target.value);
+      document.querySelectorAll("#sites .chip").forEach((chip) => {
+        chip.onclick = () => {
+          document.querySelectorAll("#sites .chip").forEach((x) => x.classList.remove("on"));
+          chip.classList.add("on");
+        };
+      });
+      render("");
+    </script>
+  </body>
+</html>
