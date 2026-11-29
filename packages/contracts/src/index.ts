@@ -2801,6 +2801,24 @@ export {
 export { sameDayDoorOf, sameDayOpenTo } from "./same-day-doors.values.js";
 export type { SameDayDoor, SameDayDoorSettings } from "./same-day-doors.values.js";
 export {
+  cellOf,
+  ORDERING_GRID_COLUMNS,
+  ORDERING_GRID_ROWS,
+  orderingGridOf,
+} from "./ordering-grid.values.js";
+export type {
+  OrderingGrid,
+  OrderingGridCell,
+  OrderingGridColumn,
+  OrderingGridEffect,
+  OrderingGridInputs,
+  OrderingGridPoint,
+  OrderingGridReason,
+  OrderingGridRow,
+  OrderingGridSetting,
+  OrderingGridState,
+} from "./ordering-grid.values.js";
+export {
   publicPickupClosurePayloadSchema,
   publicPickupSchedulePayloadSchema,
   publicPickupSlotRulePayloadSchema,
