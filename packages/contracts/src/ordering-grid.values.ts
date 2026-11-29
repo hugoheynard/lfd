@@ -92,6 +92,8 @@ export type OrderingGridReason =
     }
   | { readonly kind: "until_deadline"; readonly effect: "conditions" }
   | { readonly kind: "recurring_unattended"; readonly effect: "opens" }
+  | { readonly kind: "exemption"; readonly effect: "opens" }
+  | { readonly kind: "public_payer"; readonly effect: "closes" }
   | { readonly kind: "unread"; readonly effect: "closes"; readonly setting: OrderingGridSetting };
 
 export interface OrderingGridCell {
@@ -106,6 +108,53 @@ export interface OrderingGridPoint {
   readonly pickupAudiences?: DiscountAudiences | undefined;
   /** ⑧ : vendre au comptoir sans le stock reçu ; `null` : non lu pour ce point. */
   readonly immediateWithoutStock: boolean | null;
+}
+
+/**
+ * **Un client précis** (« Voir pour un client », § 3.7 du plan) : ce que seul
+ * le serveur sait de lui, déjà décidé par les gardes de la passation
+ * (`OrderIntake.standingFor`, `OrderGuardReader.isPublicPayer`). La grille ne
+ * le rejuge pas : elle le place dans ses cases.
+ */
+export interface OrderingGridClient {
+  /** Une société (et ses saisies pro), ou un particulier. */
+  readonly kind: "company" | "particular";
+  /**
+   * Sa clientèle, telle que la passation la résout (`audienceOf`) : pro pour
+   * une société active, suspendue ou en attente ; particulier pour une société
+   * close ou ouverte au comptoir.
+   */
+  readonly audience: CustomerAudience;
+  /** La boutique est-elle ouverte à sa clientèle ? */
+  readonly ordersOpen: boolean;
+  /** Sa passation en ligne serait-elle prise — exemptions comprises ? */
+  readonly canOrder: boolean;
+  /** Le premier jour qu'il peut commander en ligne ; `null` : aucun, atteint, ou exempté. */
+  readonly firstServiceDay: string | null;
+  /** Un organisme public : pas de panier récurrent. */
+  readonly publicPayer: boolean;
+}
+
+/**
+ * **Ce que le serveur sait d'un client** — `GET /admin/ordering-grid/companies/:id`
+ * ou `/particulars/:id`. `client` entre tel quel dans {@link orderingGridOf} ;
+ * le reste est l'encadré « ce qui vaut pour ce client », en lecture.
+ */
+export interface ClientOrderingFactsView {
+  readonly client: OrderingGridClient;
+  /** Le statut de la société ; `null` pour un particulier. */
+  readonly companyStatus:
+    "pending" | "active" | "suspended" | "terminated" | "counter_opened" | null;
+  /** Le règlement au compte : accordé, bloqué, jamais accordé ; `null` pour un particulier. */
+  readonly accountSettlement: "granted" | "blocked" | "none" | null;
+  /** Un de nos restaurants : chaque commande naît offerte, `in_house`. */
+  readonly inHouse: boolean;
+  /**
+   * La carte de son site, pour un sous-compte : la sienne, celle de son
+   * principal, ou aucune ; `null` pour un particulier. Elle dit QUOI, pas
+   * sous quelle forme : aucune case ne la lit.
+   */
+  readonly siteMenu: "own" | "common" | "none" | null;
 }
 
 /**
@@ -124,6 +173,8 @@ export interface OrderingGridInputs {
   readonly pointId: string | null;
   /** Aujourd'hui (`AAAA-MM-JJ`), à Paris : un premier jour commandable passé ne restreint plus rien. */
   readonly today: string;
+  /** Un client précis : ses colonnes seules, à sa clientèle ; absent : la grille de principe. */
+  readonly client?: OrderingGridClient | undefined;
 }
 
 export type OrderingGrid = Readonly<
@@ -181,8 +232,21 @@ export function cellOf(
   column: OrderingGridColumn,
   inputs: OrderingGridInputs,
 ): OrderingGridCell {
+  if (inputs.client !== undefined && familyOf(column) !== inputs.client.kind) {
+    return NONE;
+  }
   const reasons = reasonsOf(form, column, inputs);
   return reasons === null ? NONE : { state: stateOf(reasons), reasons };
+}
+
+function familyOf(column: OrderingGridColumn): OrderingGridClient["kind"] {
+  return column.startsWith("pro_") ? "company" : "particular";
+}
+
+/** Les traits d'une colonne ; pour un client, sa clientèle remplace celle de la colonne. */
+function traitsOf(column: OrderingGridColumn, inputs: OrderingGridInputs): ColumnTraits {
+  const traits = TRAITS[column];
+  return inputs.client === undefined ? traits : { ...traits, audience: inputs.client.audience };
 }
 
 function reasonsOf(
@@ -190,7 +254,7 @@ function reasonsOf(
   column: OrderingGridColumn,
   inputs: OrderingGridInputs,
 ): readonly OrderingGridReason[] | null {
-  const traits = TRAITS[column];
+  const traits = traitsOf(column, inputs);
   switch (form) {
     case "scheduled_pickup":
       return [...openingReasons(traits, inputs), pickupReason(traits.audience, inputs)];
@@ -245,6 +309,9 @@ function openingReasons(
   if (!traits.online) {
     return [];
   }
+  if (inputs.client !== undefined) {
+    return clientOpeningReasons(inputs.client, inputs.today);
+  }
   if (inputs.opening === null) {
     return [{ kind: "unread", effect: "closes", setting: "opening" }];
   }
@@ -256,6 +323,23 @@ function openingReasons(
       : inputs.opening.firstServiceDayB2c;
   if (open && firstDay !== null && firstDay !== undefined && firstDay > inputs.today) {
     reasons.push({ kind: "first_service_day", effect: "conditions", day: firstDay });
+  }
+  return reasons;
+}
+
+/** Ce que la porte a décidé pour ce client, exemption comprise. */
+function clientOpeningReasons(
+  client: OrderingGridClient,
+  today: string,
+): readonly OrderingGridReason[] {
+  if (!client.canOrder) {
+    return [{ kind: "opening", effect: "closes" }];
+  }
+  const reasons: OrderingGridReason[] = client.ordersOpen
+    ? [{ kind: "opening", effect: "opens" }]
+    : [{ kind: "exemption", effect: "opens" }];
+  if (client.firstServiceDay !== null && client.firstServiceDay > today) {
+    reasons.push({ kind: "first_service_day", effect: "conditions", day: client.firstServiceDay });
   }
   return reasons;
 }
@@ -325,6 +409,9 @@ function recurringReasons(
   traits: ColumnTraits,
   inputs: OrderingGridInputs,
 ): readonly OrderingGridReason[] {
+  if (inputs.client?.publicPayer === true) {
+    return [{ kind: "public_payer", effect: "closes" }];
+  }
   // Un panier se livre OU se retire : une voie fermée ne ferme rien tant que
   // l'autre reste praticable ; les deux fermées, les deux se disent.
   const ways = [deliveryReason(traits.audience, inputs), pickupReason(traits.audience, inputs)];
@@ -356,6 +443,7 @@ function stateOf(reasons: readonly OrderingGridReason[]): OrderingGridState {
 
 const CODE_KINDS: readonly OrderingGridReason["kind"][] = [
   "shop_till_pickup_only",
+  "public_payer",
   "no_shelf_for_particular",
 ];
 

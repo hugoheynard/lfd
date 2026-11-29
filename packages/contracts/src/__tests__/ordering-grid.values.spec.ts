@@ -278,3 +278,65 @@ describe("orderingGridOf — un réglage non lu ne se dit jamais fermé", () => 
     }
   });
 });
+
+describe("orderingGridOf — pour un client précis", () => {
+  const PRO = {
+    kind: "company" as const,
+    audience: "b2b" as const,
+    ordersOpen: true,
+    canOrder: true,
+    firstServiceDay: null,
+    publicPayer: false,
+  };
+
+  it("ne garde que les colonnes de sa famille", () => {
+    const forPro = grid({ client: PRO });
+
+    expect(forPro.scheduled_pickup.particular_online.state).toBe("none");
+    expect(forPro.scheduled_pickup.particular_staff.state).toBe("none");
+    expect(forPro.scheduled_pickup.pro_online.state).toBe("open");
+  });
+
+  it("une exemption ouvre au client ce que ① ferme à sa clientèle, et le dit", () => {
+    const exempted = grid({
+      opening: { ...OPENING, ordersOpenToB2b: false },
+      client: { ...PRO, ordersOpen: false, canOrder: true },
+    });
+
+    expect(exempted.scheduled_pickup.pro_online.state).toBe("open");
+    expect(kinds(exempted.scheduled_pickup.pro_online.reasons)).toContain("exemption:opens");
+  });
+
+  it("sans exemption, ① fermé le ferme, quoi que dise le réglage lu", () => {
+    const closed = grid({ client: { ...PRO, ordersOpen: false, canOrder: false } });
+
+    expect(closed.scheduled_pickup.pro_online.state).toBe("closed");
+    expect(closed.scheduled_pickup.pro_commercial.state).toBe("open");
+  });
+
+  it("une société que la passation sert en particulier se juge à leur clientèle", () => {
+    const pending = grid({
+      delivery: { openToB2b: true, openToB2c: false },
+      client: { ...PRO, audience: "b2c" },
+    });
+
+    expect(pending.scheduled_delivery.pro_commercial.state).toBe("closed");
+  });
+
+  it("un payeur public n'a pas de panier récurrent : règle du code", () => {
+    const publicPayer = grid({ client: { ...PRO, publicPayer: true } });
+
+    expect(publicPayer.recurring.pro_online.state).toBe("code");
+    expect(kinds(publicPayer.recurring.pro_online.reasons)).toEqual(["public_payer:closes"]);
+  });
+
+  it("son premier jour à venir le met sous condition, avec sa date", () => {
+    const later = grid({ client: { ...PRO, firstServiceDay: "2026-12-05" } });
+
+    expect(later.scheduled_pickup.pro_online.reasons).toContainEqual({
+      kind: "first_service_day",
+      effect: "conditions",
+      day: "2026-12-05",
+    });
+  });
+});

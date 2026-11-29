@@ -2807,8 +2807,10 @@ export {
   orderingGridOf,
 } from "./ordering-grid.values.js";
 export type {
+  ClientOrderingFactsView,
   OrderingGrid,
   OrderingGridCell,
+  OrderingGridClient,
   OrderingGridColumn,
   OrderingGridEffect,
   OrderingGridInputs,

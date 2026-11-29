@@ -154,10 +154,13 @@ export class OrderIntake {
    *
    * Ouverte et sans premier jour à venir : ni la liste ni l'adresse ne sont
    * lues — c'est le cas de chaque passation tant que personne n'a rien réglé.
+   *
+   * `buyer` `null` : la société seule, sans personne — ce que la page « Qui
+   * commande » regarde ; seule une exemption de la société la couvre alors.
    */
   async standingFor(
     companyId: string | null,
-    buyer: IntakeBuyer,
+    buyer: IntakeBuyer | null,
     at: Instant = this.clock.now(),
   ): Promise<IntakeStanding> {
     const audience = await this.audiences.of(companyId);
@@ -178,7 +181,10 @@ export class OrderIntake {
     };
   }
 
-  private async emailOf(buyer: IntakeBuyer): Promise<string | null> {
+  private async emailOf(buyer: IntakeBuyer | null): Promise<string | null> {
+    if (buyer === null) {
+      return null;
+    }
     if ("email" in buyer) {
       return buyer.email;
     }

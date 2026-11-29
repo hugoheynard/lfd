@@ -702,6 +702,8 @@ import { PrismaPrincipalSitesMenuReader } from "./infrastructure/prisma-principa
     // récapitulatif des BL les lit pour ses issues et ses mois manqués.
     InHouseMonthPayersReader,
     InHousePeriodsReader,
+    // La carte d'un sous-compte, nommée par la page « Qui commande » (§ 3.7).
+    SubAccountMenuReader,
   ],
 })
 export class AccountModule {}

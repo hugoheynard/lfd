@@ -169,6 +169,7 @@ import { PrismaOccurrenceOrderReader } from "./infrastructure/prisma-occurrence-
 import { QuoteOrderHandler } from "./application/queries/quote-order.handler.js";
 import { EstimateOrderForCustomerHandler } from "./application/queries/estimate-order-for-customer.handler.js";
 import { AdminOrderEstimatesController } from "./http/admin-order-estimates.controller.js";
+import { AdminOrderingGridController } from "./http/admin-ordering-grid.controller.js";
 import { AdminCounterParticularOrdersController } from "./http/admin-counter-particular-orders.controller.js";
 import { AdminOfferedParticularOrdersController } from "./http/admin-offered-particular-orders.controller.js";
 import { AdminCounterNoShowController } from "./http/admin-counter-no-show.controller.js";
@@ -176,6 +177,7 @@ import { PlaceParticularOrderAtCounterHandler } from "./application/commands/pla
 import { PlaceOfferedParticularOrderHandler } from "./application/commands/place-offered-particular-order.handler.js";
 import { EstimateParticularOrderAtCounterHandler } from "./application/queries/estimate-particular-order-at-counter.handler.js";
 import { EstimateOfferedParticularOrderHandler } from "./application/queries/estimate-offered-particular-order.handler.js";
+import { GetClientOrderingFactsHandler } from "./application/queries/get-client-ordering-facts.handler.js";
 import { AccountModule } from "../account/account.module.js";
 import { QuoteShopCartHandler } from "./application/queries/quote-shop-cart.handler.js";
 import { QuoteMyShopCartHandler } from "./application/queries/quote-my-shop-cart.handler.js";
@@ -439,6 +441,8 @@ import { AdminSupervisionController } from "./http/admin-supervision.controller.
     CompanyOrdersController,
     AdminOrdersController,
     AdminOrderEstimatesController,
+    // « Voir pour un client » de la page « Qui commande » (plan-qui-commande-et-comment.md, § 3.7).
+    AdminOrderingGridController,
     ...ORDER_BACKORDER_CONTROLLERS,
     // La commande d'un particulier notée au comptoir, réglée à la caisse de la boutique.
     AdminCounterParticularOrdersController,
@@ -761,6 +765,7 @@ import { AdminSupervisionController } from "./http/admin-supervision.controller.
     EstimateOrderForCustomerHandler,
     EstimateParticularOrderAtCounterHandler,
     EstimateOfferedParticularOrderHandler,
+    GetClientOrderingFactsHandler,
     ReadMyShopCatalogueHandler,
     ReadCustomerShelfPricesHandler,
     ReadCounterParticularShelfPricesHandler,
