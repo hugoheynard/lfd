@@ -1,6 +1,11 @@
 # Plan — le retrait du jour sur stock, saisi par le commercial
 
-> **Statut : 📝 plan, 2026-11-29. Rien n'est bâti.**
+> **Statut : 🔨 bâti le 2026-11-29 (R1, R2, R2b, R3) — `575fbb7b4`,
+> `ced3c0af9`, `4977097c9` —, commits locaux, non poussés.** L'e2e `test/commercial-shelf-pickup.e2e-spec.ts` est écrit mais
+> pas encore lancé : la base de test attendait les migrations d'un autre
+> chantier (le complément constaté après coup). L'état est décrit dans
+> [`jour-meme-sur-stock.md`](../../limites-de-commande/jour-meme-sur-stock.md)
+> (§ 1, § 5, § 10, § 11) ; les écarts entre ce plan et le bâti sont au § 7.
 >
 > Demande de Hugo, 2026-11-29 : « le retrait immédiat, c'est vraiment le geste
 > du comptoir, le client est devant. Là, c'est un geste pour que le commercial
@@ -290,3 +295,37 @@ Deux verrous la refusent à l'équipe aujourd'hui :
 Elle demandera un geste nommé (un droit, un motif, une commande reçue « hors
 plan »), sur le modèle de [`passer-outre-la-limite-d-un-produit.md`](../../limites-de-commande/passer-outre-la-limite-d-un-produit.md),
 et la question de sa surtaxe — donc un plan à part, contredit par `vitruve`.
+
+## 7. Écarts du bâti (2026-11-29)
+
+Ce que le bâti a fait autrement que le plan, et pourquoi :
+
+- **La file porte `fromShelf: boolean`, pas `supply`** (`HandoverQueueEntry`,
+  `HandoverQueueEntryView`). Le retrait ne sait que « prise en vitrine, ou
+  non » ; une marque neuve du commerce (le complément constaté après coup,
+  `after_the_fact`, en cours sur un autre chantier) n'y change rien. Dans la
+  vue, le champ est facultatif comme `siteId`, `transfer` et `round` (le
+  serveur le rend toujours).
+- **La règle du serveur rend un instant, pas des lignes** : `counterReadyAtOf`
+  (`handover/domain/services/counter-readiness.ts`) dit qu'une commande prise
+  en vitrine est prête à sa saisie ; la file et la Supervision en tirent
+  « Prête » et l'imputation du retard. La coche par produit est dessinée par
+  l'écran (`shelfPreparationOf`, `handover-shop/handover-detail/`) depuis les
+  lignes de la fiche et cet instant. Le jour du geste réel, le serveur rendra
+  la coche de chaque ligne, et les deux fonctions la liront.
+- **L'adaptateur de la file lit `supply` lui-même**
+  (`select: { ...HANDOVER_QUEUE_SELECT, supply: true }`) au lieu d'élargir
+  `handover-order.query.ts`, que l'autre chantier modifie en même temps.
+- **L'estimation rend le créneau fini en refus**, pas en avertissement : la
+  garde est dans `OrderDrafting.ensureCircuit`, que l'estimation traverse, et
+  tout `BusinessError` de la composition y devient un refus. C'est juste : le
+  créneau ne se rejuge pas sous verrou, il est faux ou il ne l'est pas.
+- **La garde ne vise que l'origine `commercial`** : le client en ligne garde
+  la garde de sa porte (`pickupLeftToday`), le comptoir n'en a aucune.
+- **Le choix est réservé à la saisie neuve** par une entrée
+  `shelfOffered` d'`acheminement-commande` : la conversion d'un reliquat et la
+  modification d'une commande montent le même composant et ne prennent pas en
+  vitrine.
+- **Le brouillon** : la nature n'est pas gardée (limite assumée, § 3.2), et
+  le Total HT d'une prise en vitrine n'est pas gardé non plus
+  (`draftPretaxOf`), comme pour le Retrait immédiat.

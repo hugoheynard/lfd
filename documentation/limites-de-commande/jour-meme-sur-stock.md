@@ -23,21 +23,31 @@ pas un mode d'acheminement — une `shelf` reste un **retrait** pour la file du
 comptoir, la remise, le BL et la facture. `placed_off_plan` reste un simple
 badge et ne la remplace pas.
 
-Deux portes sur le même circuit :
+Trois portes sur le même circuit :
 
-|              | Client en ligne (particulier, pro si ouvert)       | Pro au comptoir — « Retrait immédiat »         |
-| ------------ | -------------------------------------------------- | ---------------------------------------------- |
-| Qui passe    | le client                                          | l'équipe, depuis `/comptoir`                   |
-| Point        | celui qu'il choisit                                | celui ouvert dans la bande du comptoir         |
-| Règlement    | carte en ligne (pro : selon son compte)            | au compte, ou lien de paiement (option admin)  |
-| Créneau      | créneaux publics restants / fenêtre pro non finie  | aucune garde — le client est devant le vendeur |
-| Remise       | au comptoir, geste normal                          | aussitôt : « Valider et remettre »             |
-| Acheminement | retrait seulement (livraison du jour hors circuit) | retrait                                        |
+|              | Client en ligne (particulier, pro si ouvert)       | Pro au comptoir — « Retrait immédiat »         | Commercial — « Retrait boutique sur stock »                |
+| ------------ | -------------------------------------------------- | ---------------------------------------------- | ---------------------------------------------------------- |
+| Qui passe    | le client                                          | l'équipe, depuis `/comptoir`                   | le commercial, depuis la saisie (au téléphone)             |
+| Point        | celui qu'il choisit                                | celui ouvert dans la bande du comptoir         | celui qu'il choisit                                        |
+| Règlement    | carte en ligne (pro : selon son compte)            | au compte, ou lien de paiement (option admin)  | au compte, ou lien de paiement (tenu `shelf_hold_minutes`) |
+| Créneau      | créneaux publics restants / fenêtre pro non finie  | aucune garde — le client est devant le vendeur | un créneau du point pas encore fini, ou « à partir de »    |
+| Remise       | au comptoir, geste normal                          | aussitôt : « Valider et remettre »             | au comptoir, geste normal, à l'heure dite                  |
+| Acheminement | retrait seulement (livraison du jour hors circuit) | retrait                                        | retrait                                                    |
 
 Le retrait immédiat **n'est pas un type de commande** (Hugo, 2026-11-02) :
 c'est un raccourci qui pré-règle une `shelf` et pose
 `orders.entry_shortcut = immediate_pickup`, pour compter combien de fois il a
 servi et pour quelle clientèle (croisée avec `orders.clientele`, déjà figée).
+
+Le **retrait boutique sur stock** n'en est pas un non plus (Hugo, 2026-11-29) :
+le client a appelé, le commercial met de côté sur la vitrine d'un point ce
+qu'il viendra retirer aujourd'hui. Aucun raccourci n'est posé : une `shelf`
+dont `orders.entry_origin = commercial` le désigne, et lui seul (le Retrait
+immédiat est toujours `counter`, `isCounterEntry`). Le jour est imposé ;
+l'heure se pose par un créneau à venir, ou « à partir de » une heure jusqu'à
+la fermeture du point (`fromTimeWindowOf`, une fenêtre que `windowFitsPickup`
+accepte déjà). Le choix n'existe qu'à la saisie d'une commande neuve, hors du
+comptoir (`shelfOffered` d'`acheminement-commande`).
 
 ## 2. Le circuit d'une commande sur stock
 
@@ -160,6 +170,14 @@ flowchart LR
   `ShelfCircuit.refusalFor` ne lit pas le réglage pour la porte `counter`.
   Le réglage « pros » ne garde plus, côté équipe, que la commande
   **programmée** pour aujourd'hui (`OrderPlanGate`).
+- **Le créneau à venir** : `ensureShelfSlotAhead`
+  (`lafoliecoffee/orders/domain/services/shelf-slot.ts`) — la saisie du
+  commercial (origine `commercial`) porte un créneau dont la FIN est après
+  maintenant ; un créneau en cours passe. Le comptoir n'a aucune garde, le
+  client en ligne a celle de sa porte. Appelé par `OrderDrafting.ensureCircuit`,
+  donc aussi par l'estimation de la saisie, qui le rend en refus. En
+  révision, un créneau qui **change** se juge pareil, pour tous
+  (`ShelfRevising.hold`).
 - **Le créneau restant** : `pickupLeftToday`
   (`lafoliecoffee/orders/domain/services/shelf-circuit.ts:37`) — créneaux publics et
   fermetures pour le particulier (un créneau dont le début est après
@@ -334,19 +352,20 @@ elle reste en base, aucune décision ne la lit
 
 ### Refus nommés
 
-| Code                                  | Statut | Cas                                                        |
-| ------------------------------------- | ------ | ---------------------------------------------------------- |
-| `orders.same_day_closed`              | 409    | la clientèle n'a pas le jour même                          |
-| `orders.shelf.no_pickup_left`         | 409    | plus de créneau aujourd'hui au point                       |
-| `orders.shelf.stock_short`            | 409    | la vitrine ne couvre pas (passation ou hausse en révision) |
-| `orders.shelf.without_credit`         | 409    | pro sans crédit, réglage « refuser »                       |
-| `orders.shelf.not_pickup`             | 400    | une `shelf` qui n'est pas un retrait                       |
-| `orders.shelf.not_today`              | 400    | une `shelf` d'un autre jour                                |
-| `orders.revise.shelf_route`           | 400    | changer mode, journée ou point d'une `shelf`               |
-| `orders.shelf.shortcut_off_shelf`     | 400    | le raccourci sur une commande programmée                   |
-| `resupply.receipt.below_shelf_draws`  | 409    | baisser un reçu sous ce qui a déjà été pris                |
-| `delivery_notes.counter.not_yet`      | 404    | remise attestée, BL pas encore écrit — l'écran réessaie    |
-| `delivery_notes.counter.out_of_reach` | 404    | le bon n'est pas celui d'un retrait remis                  |
+| Code                                  | Statut | Cas                                                                           |
+| ------------------------------------- | ------ | ----------------------------------------------------------------------------- |
+| `orders.same_day_closed`              | 409    | la clientèle n'a pas le jour même                                             |
+| `orders.shelf.no_pickup_left`         | 409    | plus de créneau aujourd'hui au point                                          |
+| `orders.shelf.stock_short`            | 409    | la vitrine ne couvre pas (passation ou hausse en révision)                    |
+| `orders.shelf.slot_past`              | 409    | le commercial pose un créneau déjà fini, ou une révision y déplace le retrait |
+| `orders.shelf.without_credit`         | 409    | pro sans crédit, réglage « refuser »                                          |
+| `orders.shelf.not_pickup`             | 400    | une `shelf` qui n'est pas un retrait                                          |
+| `orders.shelf.not_today`              | 400    | une `shelf` d'un autre jour                                                   |
+| `orders.revise.shelf_route`           | 400    | changer mode, journée ou point d'une `shelf`                                  |
+| `orders.shelf.shortcut_off_shelf`     | 400    | le raccourci sur une commande programmée                                      |
+| `resupply.receipt.below_shelf_draws`  | 409    | baisser un reçu sous ce qui a déjà été pris                                   |
+| `delivery_notes.counter.not_yet`      | 404    | remise attestée, BL pas encore écrit — l'écran réessaie                       |
+| `delivery_notes.counter.out_of_reach` | 404    | le bon n'est pas celui d'un retrait remis                                     |
 
 Définis dans `lafoliecoffee/orders/domain/errors/shelf-circuit-errors.ts`,
 `shelf-order-errors.ts`, `same-day-order-closed.error.ts`,
@@ -365,15 +384,25 @@ Le filtre est **un seul**, dans `lafoliecoffee/orders/infrastructure/plan-filter
   rattachement et manifeste des transferts, balayage des règlements (par
   `notFromStock`). Le colisage ne la voit pas : il lit les faits de l'arrêt et
   du retirage.
-- **La voient telle quelle** : file du comptoir et remise, rappels au client,
-  facture et prélèvement, listes du staff et du client.
+- **La voient telle quelle** : remise, rappels au client, facture et
+  prélèvement, listes du staff et du client.
+- **La file du comptoir** la marque `fromShelf` (lu par
+  `PrismaHandoverQueueReader`, en égalité sur `supply`) et la dit **prête dès
+  sa saisie** : ses produits sont préparés en boutique, d'office à la saisie
+  aujourd'hui (`counterReadyAtOf`, `handover/domain/services/counter-readiness.ts`).
+  Elle se lit donc « Prête », avec l'étiquette « Sur stock », et un client en
+  retard est un retard du client (`causeOf`), au comptoir comme à la
+  Supervision. La fiche montre une barre « Vitrine » et une coche par produit
+  (`shelfPreparationOf`, `handover-shop/handover-detail/shelf-preparation.ts`) ;
+  le geste réel par produit est au reste à faire.
 - **La voient autrement** : la Supervision, qui la montre à l'étape **prête**,
   jamais en attente ni « attend le four ».
 
 E2E : `apps/lfd-api/test/shelf-order-readers.e2e-spec.ts`,
 `shelf-order-placement.e2e-spec.ts`, `shelf-stock.e2e-spec.ts`,
 `shelf-stock-weight.e2e-spec.ts`, `shelf-stock-today.e2e-spec.ts`,
-`counter-immediate-pickup.e2e-spec.ts`, `resupply-village-flow.e2e-spec.ts`.
+`counter-immediate-pickup.e2e-spec.ts`, `commercial-shelf-pickup.e2e-spec.ts`,
+`resupply-village-flow.e2e-spec.ts`.
 
 ### Migrations
 
@@ -401,6 +430,13 @@ avec son retour dans `prisma/rollback/`.
 - Non couvert : les abonnements ne passent pas par `OrderDrafting` et n'ont
   pas été ouverts pour aujourd'hui ; la vue détail `AdminOrderView` ne porte
   pas `supply`.
+
+- **La préparation en boutique, au geste** (plan
+  [`plan-retrait-du-jour-sur-stock.md`](../commandes/passation/plan-retrait-du-jour-sur-stock.md),
+  § 3.4) : une table du retrait par produit préparé, un réglage « d'office »
+  ou « au geste », le geste « Préparé » au comptoir. D'ici là, « Prête » dit
+  que la part est comptée, pas que quelqu'un a mis le produit de côté : la
+  caisse de la boutique peut encore le vendre.
 
 ## 12. Hors périmètre
 
