@@ -4,6 +4,7 @@ import type { CancellationPolicyApplied } from "../../domain/events/order-cancel
 import type { CancellingPrincipal } from "../../domain/ports/cancelling-member.reader.js";
 import type { CancellationRecord } from "../../domain/ports/order-cancellation.repository.js";
 import type { CancellationActor } from "../../domain/services/cancellation-actor.js";
+import type { ObservedCancellationTarget } from "../../domain/services/observed-cancellation.js";
 
 /**
  * Ce qu'une annulation emporte avec elle, en plus de la commande : qui, et
@@ -26,13 +27,21 @@ export interface CancellationIntent {
 
 /**
  * L'écriture de l'annulation. L'équipe : la forme d'avant C6, sans clé
- * `customer` (l'adaptateur écrit `staff`). Un client : sa fiche en
- * `customer`, et `cancelledBy` nul.
+ * `customer` (l'adaptateur écrit `staff`), et la cause d'une annulation
+ * constatée quand c'en est une. Un client : sa fiche en `customer`, et
+ * `cancelledBy` nul — un client ne constate jamais.
  */
-export function recordOf(intent: CancellationIntent, now: Date): CancellationRecord {
+export function recordOf(
+  intent: CancellationIntent,
+  now: Date,
+  observed: ObservedCancellationTarget | null = null,
+): CancellationRecord {
   const { actor } = intent;
   if (actor.kind === "staff") {
-    return { cancelledBy: actor.staffUserId, reason: intent.reasonText, cancelledAt: now };
+    const record = { cancelledBy: actor.staffUserId, reason: intent.reasonText, cancelledAt: now };
+    return observed === null
+      ? record
+      : { ...record, observed: { cause: observed.cause, keptOrderId: observed.keptOrderId } };
   }
   return {
     cancelledBy: null,

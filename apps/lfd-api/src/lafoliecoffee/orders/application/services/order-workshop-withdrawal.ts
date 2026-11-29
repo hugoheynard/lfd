@@ -7,10 +7,12 @@ import {
   type DeskActor,
   type OrderWithdrawalAllowance,
 } from "../../../../production/channels/commerce/index.js";
+import { ObservedClosureRefusedError } from "../../cancellation/domain/errors/observed-cancellation-errors.js";
 import { OrderNotCancellableError } from "../../cancellation/domain/errors/order-cancellation-errors.js";
 import type { CancellationSubject } from "../../cancellation/domain/ports/cancellation-subject.reader.js";
 import type { CancellationActor } from "../../cancellation/domain/services/cancellation-actor.js";
 import type { CancellationAllowance } from "../../cancellation/domain/services/cancellation-allowance.js";
+import type { CancellationBlock } from "../../cancellation/domain/services/order-cancellation.js";
 
 /**
  * **Retirer la commande des ateliers** — le fournil, puis le colisage (plan A1,
@@ -24,8 +26,14 @@ import type { CancellationAllowance } from "../../cancellation/domain/services/c
  * 2. Inscrite et retirée après l'inscription : le guichet du colisage, sous le
  *    verrou de la feuille, puis du bac, puis de la réserve (§ 2.4).
  *
- * Tout refus lève {@link OrderNotCancellableError} : l'appelant défait la
- * transaction, retrait au fournil compris.
+ * Sous `observed` — l'annulation constatée (`plan-pointage-avant-facture.md`,
+ * § 30 S1) —, le fournil retire comme sous `before_packing`, livraison
+ * comprise, et le colisage FERME la feuille sans rendre la réserve
+ * (`PackingWithdrawalDesk.closeUndelivered`), bac fermé compris.
+ *
+ * Tout refus lève {@link OrderNotCancellableError}, ou
+ * {@link ObservedClosureRefusedError} pour l'annulation constatée : l'appelant
+ * défait la transaction, retrait au fournil compris.
  */
 @Injectable()
 export class OrderWorkshopWithdrawal {
@@ -66,17 +74,30 @@ export class OrderWorkshopWithdrawal {
       case "inscribed":
         throw new OrderNotCancellableError(
           locked.orderId,
-          allowance.allowance === "before_packing" && locked.fulfillmentMethod === "delivery"
-            ? { kind: "delivery_after_plan", day }
-            : { kind: "inscribed", day },
+          inscribedBlockOf(locked, allowance, day),
         );
       case "withdrawn_after_inscription":
-        await this.withdrawFromPacking(locked.orderId, day, actor);
+        await this.withdrawFromPacking(locked.orderId, day, actor, allowance);
         return true;
     }
   }
 
   private async withdrawFromPacking(
+    orderId: string,
+    day: string,
+    actor: CancellationActor,
+    allowance: CancellationAllowance,
+  ): Promise<void> {
+    switch (allowance.allowance) {
+      case "before_inscription":
+      case "before_packing":
+        return this.withdrawSheet(orderId, day, actor);
+      case "observed":
+        return this.closeUndelivered(orderId, day, actor);
+    }
+  }
+
+  private async withdrawSheet(
     orderId: string,
     day: string,
     actor: CancellationActor,
@@ -90,14 +111,58 @@ export class OrderWorkshopWithdrawal {
         throw new OrderNotCancellableError(orderId, { kind: outcome });
     }
   }
+
+  private async closeUndelivered(
+    orderId: string,
+    day: string,
+    actor: CancellationActor,
+  ): Promise<void> {
+    const outcome = await this.packing.closeUndelivered(day, orderId, authorOf(actor));
+    switch (outcome) {
+      case "withdrawn":
+        return;
+      case "delivery_bin_loaded":
+      case "counted_sheet":
+        throw new ObservedClosureRefusedError(orderId, { kind: outcome });
+    }
+  }
 }
 
-/** Une livraison ne va jamais au-delà de l'inscription (plan A1, § 1 point 3). */
+/**
+ * Jusqu'où le fournil retire. Une livraison ne va jamais au-delà de
+ * l'inscription (plan A1, § 1 point 3) — sauf constatée : elle ne partira
+ * jamais, et ce sont le colisage et la livraison qui disent, sous leurs
+ * verrous, si son bac se défait.
+ */
 function bakeryAllowanceOf(
   locked: CancellationSubject,
   allowance: CancellationAllowance,
 ): OrderWithdrawalAllowance {
-  return locked.fulfillmentMethod === "delivery" ? "before_inscription" : allowance.allowance;
+  switch (allowance.allowance) {
+    case "before_inscription":
+      return "before_inscription";
+    case "before_packing":
+      return locked.fulfillmentMethod === "delivery" ? "before_inscription" : "before_packing";
+    case "observed":
+      return "before_packing";
+  }
+}
+
+/** Le refus « inscrite » : une livraison sous `before_packing` dit « après l'arrêt ». */
+function inscribedBlockOf(
+  locked: CancellationSubject,
+  allowance: CancellationAllowance,
+  day: string,
+): CancellationBlock {
+  switch (allowance.allowance) {
+    case "before_packing":
+      return locked.fulfillmentMethod === "delivery"
+        ? { kind: "delivery_after_plan", day }
+        : { kind: "inscribed", day };
+    case "before_inscription":
+    case "observed":
+      return { kind: "inscribed", day };
+  }
 }
 
 /**

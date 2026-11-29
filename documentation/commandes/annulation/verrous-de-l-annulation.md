@@ -1,8 +1,10 @@
 # Les verrous de l'annulation
 
-> **État au 2026-10-13.** Tous les verrous ci-dessous sont **bâtis** (C3,
+> **État au 2026-11-29.** Tous les verrous ci-dessous sont **bâtis** (C3,
 > C3b, C5 et C4 le 2026-10-12 ; marqués _C5_ quand ils viennent du compte). Le
 > client (C6, 2026-10-13) passe par la même transaction et n'en ajoute aucun.
+> L'annulation constatée (V1, 2026-11-29) ajoute la seconde ligne `orders`
+> d'un doublon.
 > Les gestes eux-mêmes : [`annulation-par-le-staff.md`](annulation-par-le-staff.md)
 > (§C3.4 ter, §C5.3, §C5.4),
 > [`fusion-du-bon.md`](fusion-du-bon.md) (§C3b.5) et
@@ -61,16 +63,55 @@ Ce qui rend le graphe sûr, vérifié dans le code le 2026-10-12 :
   ne serait pas binaire : sans `COLLATE "C"`, deux gestes pourraient verrouiller
   les mêmes lignes dans deux ordres différents et s'attendre l'un l'autre.
 
-| Geste                                         | Ordre des verrous                                               | État      |
-| --------------------------------------------- | --------------------------------------------------------------- | --------- |
-| annulation, staff ou client (C3 à C6)         | ligne `orders` → journée du fournil → titulaire du bon          | bâti      |
-| abandon, expiration boutique, échec à l'arrêt | ligne `orders` → titulaire du bon                               | bâti      |
-| passation qui engage un bon                   | titulaire du bon (puis insertion, aucune ligne existante prise) | bâti      |
-| passage de nuit (reliquats, expiration)       | titulaire du bon ; commande relue **sans** `FOR UPDATE`         | bâti      |
-| facture carte                                 | ligne `orders` → compteur                                       | bâti      |
-| émission mensuelle                            | lignes `orders` du groupe (`COLLATE "C"`) → compteur            | bâti (C5) |
-| constitution d'un lot de prélèvement          | entité → lignes `orders` des candidats (`COLLATE "C"`)          | bâti (C5) |
-| « régler autrement »                          | ligne `orders`                                                  | bâti (C5) |
+| Geste                                         | Ordre des verrous                                                                                                                      | État      |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| annulation, staff ou client (C3 à C6)         | ligne `orders` → journée du fournil → titulaire du bon                                                                                 | bâti      |
+| abandon, expiration boutique, échec à l'arrêt | ligne `orders` → titulaire du bon                                                                                                      | bâti      |
+| passation qui engage un bon                   | titulaire du bon (puis insertion, aucune ligne existante prise)                                                                        | bâti      |
+| passage de nuit (reliquats, expiration)       | titulaire du bon ; commande relue **sans** `FOR UPDATE`                                                                                | bâti      |
+| facture carte                                 | ligne `orders` → compteur                                                                                                              | bâti      |
+| émission mensuelle                            | lignes `orders` du groupe (`COLLATE "C"`) → compteur                                                                                   | bâti (C5) |
+| constitution d'un lot de prélèvement          | entité → lignes `orders` des candidats (`COLLATE "C"`)                                                                                 | bâti (C5) |
+| « régler autrement »                          | ligne `orders`                                                                                                                         | bâti (C5) |
+| annulation constatée (V1)                     | ligne(s) `orders` (`COLLATE "C"`) → journée → feuille → bac → réserve triée par SKU → BL → titulaire du bon → reliquat → remboursement | bâti (V1) |
+
+## L'annulation constatée — _V1_
+
+Une commande qui ne partira jamais (non livrée par nous, client absent non
+facturé, doublon) s'annule au-delà de « prête »
+([`plan-pointage-avant-facture.md`](../../comptabilite/facturation/plan-pointage-avant-facture.md),
+§§ 29–30). Elle prend les verrous de l'annulation, dans le même ordre, avec
+deux différences :
+
+- **Un doublon verrouille DEUX lignes `orders`** — l'annulée et la gardée —,
+  par `OrderRowsLock.lockAll`, le verrou même de l'émission mensuelle
+  (`ORDER BY id COLLATE "C"`), AVANT le verrou de la commande, que le noyau
+  reprend ensuite sans attendre (la ligne est déjà à lui). La garde du
+  doublon (même payeur, gardée vivante, pas déjà constatée doublon de
+  celle-ci) se relit sous ces deux verrous : deux doublons croisés validés en
+  même temps se suivent, et le second voit le premier annulé.
+- **Le bac de livraison** est annulé par `BinDesk.voidBin` APRÈS le verrou de
+  la feuille, que la livraison implémente dans la transaction du colisage —
+  feuille → bac → réserve, l'ordre de tous les gestes du colisage. Sa tournée
+  n'est PAS verrouillée par l'annulation : un arrêt vivant refuse avant, lu
+  sans le verrou de la tournée, et un arrêt ajouté entre-temps fait refuser
+  « Partir », qui a sa sortie.
+
+```mermaid
+flowchart LR
+    R["lignes orders<br/>annulée + gardée<br/>COLLATE &quot;C&quot;"]
+    O["ligne orders<br/>(reprise)"]
+    J["journée du fournil"]
+    F["feuille du colisage"]
+    B["bac de livraison<br/>(voidBin)"]
+    S["réserve<br/>triée par SKU"]
+    T["titulaire du bon"]
+
+    R --> O --> J --> F --> B --> S --> T
+```
+
+Le paiement par carte non payé se ferme chez Stripe AVANT la transaction,
+comme pour toute annulation : aucun verrou n'est tenu pendant l'appel.
 
 ## Annulation contre facture mensuelle — _C5_
 

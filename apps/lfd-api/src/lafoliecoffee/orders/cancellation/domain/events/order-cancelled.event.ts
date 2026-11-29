@@ -1,4 +1,8 @@
-import type { CustomerCancellationReasonCode, CustomerCancellationStage } from "@lfd/contracts";
+import type {
+  CustomerCancellationReasonCode,
+  CustomerCancellationStage,
+  ObservedCancellationCause,
+} from "@lfd/contracts";
 
 import type { DurableEvent, DurableFact } from "../../../../../platform/outbox/durable-event.js";
 import { OrderSettlementPayloadError } from "../../../domain/errors/order-settlement-payload.error.js";
@@ -8,6 +12,7 @@ import type { CancellableRegime } from "../services/order-cancellation.js";
 import {
   afterInscriptionOf,
   authorOf,
+  observedOf,
   principalOf,
   refundOf,
   stageAppliedOf,
@@ -79,6 +84,12 @@ export const ORDER_CANCELLED = "order.cancelled";
  * inscrite au compte à produire, et les ateliers l'ont retirée) et
  * `stageApplied` (jusqu'où l'annulation pouvait aller), ADDITIFS — un fait
  * d'avant se lit `false` / `production_plan`.
+ *
+ * L'annulation constatée (`plan-pointage-avant-facture.md`, §§ 29–30) :
+ * `observedCause` (pourquoi elle ne partira jamais) et `notifyCustomer`
+ * (« Prévenir le client par e-mail »), ADDITIFS — un fait sans les clés se lit
+ * `null` / `true`, ce que toute autre annulation a toujours fait : le courriel
+ * et l'avis au compte principal partent.
  */
 export class OrderCancelledEvent implements DurableEvent {
   constructor(
@@ -100,6 +111,9 @@ export class OrderCancelledEvent implements DurableEvent {
     readonly cancelledFromPrincipal: CancellingPrincipal | null = null,
     readonly afterInscription = false,
     readonly stageApplied: CustomerCancellationStage = "production_plan",
+    readonly observedCause: ObservedCancellationCause | null = null,
+    /** `false` : le client n'est pas prévenu — ni courriel, ni avis au compte principal. */
+    readonly notifyCustomer = true,
   ) {}
 
   durableFact(): DurableFact {
@@ -125,6 +139,8 @@ export class OrderCancelledEvent implements DurableEvent {
         cancelledFromPrincipal: this.cancelledFromPrincipal,
         afterInscription: this.afterInscription,
         stageApplied: this.stageApplied,
+        observedCause: this.observedCause,
+        notifyCustomer: this.notifyCustomer,
       },
     };
   }
@@ -145,6 +161,7 @@ export class OrderCancelledEvent implements DurableEvent {
     const fromPrincipal = principalOf(payload["cancelledFromPrincipal"]);
     const afterInscription = afterInscriptionOf(payload["afterInscription"]);
     const stageApplied = stageAppliedOf(payload["stageApplied"]);
+    const observed = observedOf(payload["observedCause"], payload["notifyCustomer"]);
     if (
       orderId === null ||
       orderNumber === null ||
@@ -155,7 +172,8 @@ export class OrderCancelledEvent implements DurableEvent {
       author === undefined ||
       fromPrincipal === undefined ||
       afterInscription === undefined ||
-      stageApplied === undefined
+      stageApplied === undefined ||
+      observed === undefined
     ) {
       throw new OrderSettlementPayloadError(ORDER_CANCELLED);
     }
@@ -175,6 +193,8 @@ export class OrderCancelledEvent implements DurableEvent {
       fromPrincipal,
       afterInscription,
       stageApplied,
+      observed.cause,
+      observed.notifyCustomer,
     );
   }
 }

@@ -5,6 +5,7 @@ import {
   CUSTOMER_CANCELLATION_REASON_CODES,
   CUSTOMER_CANCELLATION_STAGES,
 } from "../customer-cancellation.values.js";
+import { OBSERVED_CANCELLATION_CAUSES } from "../observed-cancellation.values.js";
 import { ORDER_REVISION_CHANGES } from "../order-revision.values.js";
 import { WINDOW_MODES } from "../delivery-availability.values.js";
 import { DELIVERY_BIN_FACTS } from "./delivery-bins.js";
@@ -450,6 +451,11 @@ export const ORDERS_PRODUCTION_FACTS = {
    * `stageApplied` — jusqu'où l'annulation pouvait aller (`production_plan`
    * ou `ready`, la valeur du réglage appliquée à cette commande). ABSENTS des
    * faits d'avant, qui se lisent `false` / `production_plan`.
+   *
+   * L'annulation constatée (`plan-pointage-avant-facture.md`, §§ 29–30) :
+   * `observedCause` — pourquoi l'équipe a constaté qu'elle ne partirait
+   * jamais (`not_delivered_by_us`, `customer_absent`, `duplicate`). ABSENT de
+   * toute autre annulation, d'avant comme d'après.
    */
   "order.cancelled": fact(
     payload({
@@ -475,6 +481,7 @@ export const ORDERS_PRODUCTION_FACTS = {
       refund: z.object({ announcedCents: cents() }).nullable().optional(),
       afterInscription: z.boolean().optional(),
       stageApplied: z.enum(CUSTOMER_CANCELLATION_STAGES).optional(),
+      observedCause: z.enum(OBSERVED_CANCELLATION_CAUSES).optional(),
     }),
   ),
   /**

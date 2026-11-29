@@ -34,6 +34,10 @@ export const SEND_ORDER_CANCELLED_MAIL = "orders.send-order-cancelled-mail";
  *
  * Un seul envoi : le fait n'est publié qu'au franchissement, et la clé
  * `order.cancelled:<orderId>` absorbe un rejeu de la boîte d'envoi.
+ *
+ * Aucun envoi quand le fait dit `notifyCustomer: false` — une annulation
+ * constatée que l'équipe n'a pas choisi d'annoncer
+ * (`plan-pointage-avant-facture.md`, § 29) ; un fait sans la clé se lit `true`.
  */
 @Injectable()
 @DurableHandler({ type: ORDER_CANCELLED, subscriber: SEND_ORDER_CANCELLED_MAIL })
@@ -46,6 +50,9 @@ export class SendOrderCancelledMail implements DurableSubscriber {
 
   async handle(delivery: DurableDelivery): Promise<void> {
     const event = OrderCancelledEvent.fromPayload(delivery.payload);
+    if (!event.notifyCustomer) {
+      return;
+    }
     const owned = await this.orders.findById(event.orderId);
     if (owned === null) {
       return;

@@ -187,7 +187,7 @@ export function cancellationOf(
   state: CancellationState,
   allowance: CancellationAllowance,
 ): CancellationDecision {
-  const byStatus = statusBlock(state);
+  const byStatus = statusBlock(state, allowance);
   if (byStatus !== null) {
     return { cancellable: false, block: byStatus };
   }
@@ -220,7 +220,8 @@ export function cancellationOf(
  * de retrait inscrite s'annule — le colisage dira, sous son verrou, si son bac
  * est fermé (`packed`) ou porte un bac de livraison (`delivery_bin`) ; l'aperçu
  * le sait déjà quand il a lu `packed` (lot A1.3) — et une livraison inscrite
- * reste refusée.
+ * reste refusée. Sous `observed`, rien : ce sont les guichets des ateliers,
+ * sous leurs verrous, qui disent s'ils lâchent la commande.
  */
 function inscribedBlockUnder(
   allowance: CancellationAllowance,
@@ -236,6 +237,8 @@ function inscribedBlockUnder(
       }
       // Lot A1.3 : l'aperçu sait déjà que le bac est fermé.
       return state.packed ? { kind: "packed" } : null;
+    case "observed":
+      return null;
   }
 }
 
@@ -250,7 +253,10 @@ export function cancellationBlocker(
 
 // Exhaustif, sans `default` : son `default: return null` rendait annulable
 // toute valeur neuve, en silence (plan E7 reliquat, annexe F).
-function statusBlock(state: CancellationState): CancellationBlock | null {
+function statusBlock(
+  state: CancellationState,
+  allowance: CancellationAllowance,
+): CancellationBlock | null {
   switch (state.status) {
     case "placed":
     case "confirmed":
@@ -261,13 +267,24 @@ function statusBlock(state: CancellationState): CancellationBlock | null {
     case "draft":
       return { kind: "draft" };
     case "ready":
-      return { kind: "ready" };
+      return readyBlockUnder(allowance);
     case "partially_handed_over":
       return { kind: "partially_handed_over" };
     case "fulfilled":
       return { kind: "fulfilled" };
     case "no_show":
       return { kind: "no_show" };
+  }
+}
+
+/** « Prête » ne s'annule plus — sauf constatée : une commande prête qui ne partira jamais. */
+function readyBlockUnder(allowance: CancellationAllowance): CancellationBlock | null {
+  switch (allowance.allowance) {
+    case "before_inscription":
+    case "before_packing":
+      return { kind: "ready" };
+    case "observed":
+      return null;
   }
 }
 

@@ -86,6 +86,9 @@ import { PackingShortfallFreezeDesk } from "./application/station/packing-shortf
 import { PackingReserveShopRelease } from "./application/shop-release/packing-reserve-shop-release.js";
 import { PackingContainerVoiding } from "./application/containers/packing-container-voiding.js";
 import { PackingSheetWithdrawalDesk } from "./application/withdrawal/packing-sheet-withdrawal.desk.js";
+import { PackingUndeliveredClosurePreview } from "./application/withdrawal/packing-undelivered-closure-preview.js";
+import { UndeliveredSheetReader } from "./domain/ports/undelivered-sheet.reader.js";
+import { PrismaUndeliveredSheetReader } from "./infrastructure/prisma-undelivered-sheet.reader.js";
 import { PackingSheetRevisionDesk } from "./application/revision/packing-sheet-revision.desk.js";
 import { PackingSheetTombstones } from "./domain/ports/packing-sheet-tombstones.js";
 import { PrismaPackingSheetTombstones } from "./infrastructure/prisma-packing-sheet-tombstones.js";
@@ -204,6 +207,9 @@ import { PrismaPackingSettingsRepository } from "./infrastructure/prisma-packing
     PrismaShortfallPreviewReader,
     // Le retrait d'une feuille par l'annulation (plan A1), relié par `PackingFeedModule`.
     PackingSheetWithdrawalDesk,
+    // L'aperçu de l'annulation constatée, relié par `PackingFeedModule`.
+    PackingUndeliveredClosurePreview,
+    { provide: UndeliveredSheetReader, useClass: PrismaUndeliveredSheetReader },
     // La révision d'une feuille après l'arrêt (plan A2), reliée par `PackingFeedModule`.
     PackingSheetRevisionDesk,
     // La sortie de réserve en boutique (plan A1, lot A1.4), reliée par `PackingFeedModule`.
@@ -248,6 +254,7 @@ import { PrismaPackingSettingsRepository } from "./infrastructure/prisma-packing
     PackingShortfallFreezeDesk,
     PrismaShortfallPreviewReader,
     PackingSheetWithdrawalDesk,
+    PackingUndeliveredClosurePreview,
     PackingSheetRevisionDesk,
     PackingReserveShopRelease,
   ],

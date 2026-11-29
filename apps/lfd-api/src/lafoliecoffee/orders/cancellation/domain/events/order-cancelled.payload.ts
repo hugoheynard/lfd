@@ -1,8 +1,10 @@
 import {
   CUSTOMER_CANCELLATION_REASON_CODES,
   CUSTOMER_CANCELLATION_STAGES,
+  OBSERVED_CANCELLATION_CAUSES,
   type CustomerCancellationReasonCode,
   type CustomerCancellationStage,
+  type ObservedCancellationCause,
 } from "@lfd/contracts";
 
 import type { CancellingPrincipal } from "../ports/cancelling-member.reader.js";
@@ -158,4 +160,27 @@ export function stageAppliedOf(raw: unknown): CustomerCancellationStage | undefi
     return "production_plan";
   }
   return CUSTOMER_CANCELLATION_STAGES.find((stage) => stage === raw);
+}
+
+/** Ce qu'une annulation constatée ajoute au fait : sa cause, et si le client est prévenu. */
+export interface ObservedPayload {
+  readonly cause: ObservedCancellationCause | null;
+  readonly notifyCustomer: boolean;
+}
+
+/**
+ * L'annulation constatée (`plan-pointage-avant-facture.md`, §§ 29–30). Clés
+ * absentes (tout fait d'avant, et toute autre annulation d'avant le lot) :
+ * `null` / `true` — le client était prévenu. `undefined` : hors forme.
+ */
+export function observedOf(rawCause: unknown, rawNotify: unknown): ObservedPayload | undefined {
+  const cause =
+    rawCause === undefined || rawCause === null
+      ? null
+      : OBSERVED_CANCELLATION_CAUSES.find((known) => known === rawCause);
+  const notifyCustomer = rawNotify === undefined || rawNotify === null ? true : rawNotify;
+  if (cause === undefined || typeof notifyCustomer !== "boolean") {
+    return undefined;
+  }
+  return { cause, notifyCustomer };
 }

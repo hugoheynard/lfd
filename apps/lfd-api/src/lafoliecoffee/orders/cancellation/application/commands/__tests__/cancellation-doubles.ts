@@ -3,6 +3,7 @@ import { OrderCardCancellation } from "../../../../domain/ports/order-card-payme
 import {
   PackingWithdrawalDesk,
   type PackingWithdrawalOutcome,
+  type UndeliveredClosureOutcome,
 } from "../../../../../../packing/channels/commerce/index.js";
 import {
   OrderInscriptionReader,
@@ -182,13 +183,19 @@ export class ScriptedDesk extends OrderWithdrawalDesk {
   }
 }
 
-/** Le guichet du colisage (plan A1) : une issue écrite d'avance, et les retraits demandés. */
+/**
+ * Le guichet du colisage (plan A1) : une issue écrite d'avance, et les retraits
+ * demandés. La fermeture d'une commande qui ne partira jamais (l'annulation
+ * constatée) a son issue et sa liste à elle.
+ */
 export class ScriptedPackingDesk extends PackingWithdrawalDesk {
   readonly calls: { readonly day: string; readonly orderId: string; readonly by: string }[] = [];
+  readonly closures: { readonly day: string; readonly orderId: string; readonly by: string }[] = [];
 
   constructor(
     private readonly outcome: PackingWithdrawalOutcome = "withdrawn",
     private readonly trace: string[] = [],
+    private readonly undelivered: UndeliveredClosureOutcome = "withdrawn",
   ) {
     super();
   }
@@ -197,6 +204,16 @@ export class ScriptedPackingDesk extends PackingWithdrawalDesk {
     this.trace.push(`packing:${day}:${orderId}`);
     this.calls.push({ day, orderId, by: withdrawnBy });
     return Promise.resolve(this.outcome);
+  }
+
+  closeUndelivered(
+    day: string,
+    orderId: string,
+    closedBy: string,
+  ): Promise<UndeliveredClosureOutcome> {
+    this.trace.push(`packing-close:${day}:${orderId}`);
+    this.closures.push({ day, orderId, by: closedBy });
+    return Promise.resolve(this.undelivered);
   }
 }
 

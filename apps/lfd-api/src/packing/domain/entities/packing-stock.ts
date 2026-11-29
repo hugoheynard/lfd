@@ -366,6 +366,22 @@ export class PackingStock {
   }
 
   /**
+   * **Des pièces au bac d'une commande qui ne partira jamais, d'un jour
+   * passé**, sont mises de côté (`plan-pointage-avant-facture.md`, § 30 S2 ;
+   * `undeliveredGoodsOf`) : elles quittent le bac et passent au manquant, sans
+   * jamais repasser par le libre — la réserve d'un jour passé ne sert plus, la
+   * rendre gonflerait un stock qui n'existe plus. L'invariant `au bac + rendu + envoyé + manquant ≤ reçu`
+   * tient : ce qui sort du bac entre au manquant.
+   *
+   * @throws {StockMoveQuantityInvalidError} négatif ou fractionnaire.
+   * @throws {PackedStockInconsistentError} plus que la réserve ne compte au bac.
+   */
+  setAsidePacked(quantity: number, unit: SaleUnit): void {
+    this.release(quantity, unit);
+    this.missingValue += quantity;
+  }
+
+  /**
    * **Le colisage décide d'un retour** : il rend ce qui n'est pas au bac, au
    * plus ce qu'on lui demande (§10.2). `0` est un refus — tout est au bac —,
    * jamais une erreur : c'est une réponse, que le fournil affiche (Q5).

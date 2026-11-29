@@ -1,6 +1,7 @@
 import type { CustomerCancellationReasonCode } from "@lfd/contracts";
 
 import type { CancellationAllowance } from "../services/cancellation-allowance.js";
+import type { ObservedCancellationTarget } from "../services/observed-cancellation.js";
 import type { CancellationSubject } from "./cancellation-subject.reader.js";
 
 /**
@@ -16,6 +17,8 @@ export interface CancellationRecord {
   readonly reason: string | null;
   readonly cancelledAt: Date;
   readonly customer?: CustomerCancellationStamp;
+  /** L'annulation constatée : sa cause et la commande gardée d'un doublon (§ 30 S1). */
+  readonly observed?: ObservedCancellationTarget;
 }
 
 /** L'auteur client d'une annulation, et son motif choisi (lot C6, C6.6). */
@@ -53,7 +56,8 @@ export abstract class OrderCancellationRepository {
    * franchi — c'est ce `true`, et lui seul, qui rend le bon et publie le fait.
    *
    * Sous `before_packing` (plan A1, § 1 point 5), `confirmed` — inscrite au
-   * plan — franchit aussi ; `ready` et au-delà, jamais.
+   * plan — franchit aussi ; sous `observed` (l'annulation constatée),
+   * `in_production` et `ready` aussi ; un retrait, jamais.
    */
   abstract cancel(
     orderId: string,

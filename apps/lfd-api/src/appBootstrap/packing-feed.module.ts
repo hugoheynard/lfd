@@ -13,7 +13,9 @@ import {
   ShortfallDesk,
   ShortfallFreezeDesk,
   ShortfallPreviewReader,
+  UndeliveredClosurePreviewReader,
 } from "../packing/channels/commerce/index.js";
+import { PackingUndeliveredClosurePreview } from "../packing/application/withdrawal/packing-undelivered-closure-preview.js";
 import { PrismaShortfallPreviewReader } from "../packing/infrastructure/prisma-shortfall-preview.reader.js";
 import { PackingReserveShopRelease } from "../packing/application/shop-release/packing-reserve-shop-release.js";
 import { PackingSheetRevisionDesk } from "../packing/application/revision/packing-sheet-revision.desk.js";
@@ -103,6 +105,9 @@ import { ProductionModule } from "../production/production.module.js";
     // fournil ; la pierre tombale lit l'en-tête que le fournil publie.
     { provide: PackingWithdrawalDesk, useExisting: PackingSheetWithdrawalDesk },
     { provide: OrderPackingStateReader, useExisting: PrismaOrderPackingStateReader },
+    // L'aperçu de l'annulation constatée (`plan-pointage-avant-facture.md`,
+    // § 30) — le colisage déclare ET implémente, le commerce le lit sans verrou.
+    { provide: UndeliveredClosurePreviewReader, useExisting: PackingUndeliveredClosurePreview },
     { provide: InscribedOrderHeaderReader, useExisting: DayInscribedOrderHeaderReader },
     // L'étiquette d'un sac (2026-10-25) : l'acheminement et le créneau, titrés
     // par le fournil avec les fonctions de ses papiers.
@@ -138,6 +143,7 @@ import { ProductionModule } from "../production/production.module.js";
     ShortfallPreviewReader,
     PackingWithdrawalDesk,
     OrderPackingStateReader,
+    UndeliveredClosurePreviewReader,
     InscribedOrderHeaderReader,
     OrderLabelHeadReader,
     ReserveShopRelease,

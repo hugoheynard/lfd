@@ -1,4 +1,4 @@
-import type { CustomerCancellationStage } from "@lfd/contracts";
+import type { CustomerCancellationStage, ObservedCancellationCause } from "@lfd/contracts";
 import { Injectable, Logger } from "@nestjs/common";
 
 import { CommerceOrderCancelledFact } from "../../../../../delivery/channels/commerce/index.js";
@@ -30,12 +30,14 @@ import { AccountOrderEngagement } from "../../../domain/ports/account-order-enga
 import { DeliveryNoteFollowing } from "../../../domain/ports/delivery-note-following.js";
 import { customerUserOf, staffSheetOf } from "../../domain/services/cancellation-actor.js";
 import {
+  OBSERVED,
   stageOfAllowance,
   type CancellationAllowance,
 } from "../../domain/services/cancellation-allowance.js";
 import type { CancellableRegime } from "../../domain/services/order-cancellation.js";
 import { CancellationAllowanceGate } from "./cancellation-allowance-gate.js";
 import { recordOf, type CancellationIntent } from "./cancellation-intent.js";
+import type { ObservedCancellation } from "./observed-cancellation-steps.js";
 import { CancellationRule } from "./cancellation-rule.js";
 import { CancellationRefundRequester } from "./cancellation-refund-requester.js";
 import { CardIncreaseCancellation } from "./card-increase-cancellation.js";
@@ -46,76 +48,36 @@ import { BackorderAbandonment } from "../../../backorder/application/backorder-a
 
 /**
  * **Le noyau de l'annulation d'une commande** (doc
- * `documentation/commandes/annulation/annulation-par-le-staff.md`, lot C3 : C3.3 à C3.7 ;
- * extrait du handler staff au lot C6 — `annulation-par-le-client.md`, C6.6 —
- * SANS changer son comportement).
+ * `documentation/commandes/annulation/annulation-par-le-staff.md`, C3.3 à
+ * C3.7 ; `annulation-par-le-client.md`, C6.6). L'équipe (`CancelOrderHandler`)
+ * et le client (`CancelOrderByCustomerHandler`, invité compris) l'appellent,
+ * jamais l'un l'autre par le bus ; le client entre avec moins de droits, son
+ * mur et ses refus appliqués AVANT. L'annulation constatée y entre par
+ * {@link cancelObserved}.
  *
- * Deux handlers l'appellent — l'équipe (`CancelOrderHandler`) et le client
- * (`CancelOrderByCustomerHandler`, invité compris) — et jamais l'un l'autre
- * par le bus. Le client entre par le même chemin, avec moins de droits,
- * jamais plus (décision 1) : son mur et ses deux refus (C6.2, C6.3) sont
- * appliqués AVANT.
+ * ## L'ordre des gestes
  *
- * ## L'ordre des gestes (C3.4 bis)
- *
- * 1. Lire la commande et appliquer la règle (`cancellationOf`) : refus
- *    immédiats, aucun appel.
+ * 1. La règle (`cancellationOf`), sans verrou : un refus ici n'a rien touché.
  * 2. Carte non payée avec une intention : la FERMER chez Stripe, hors
- *    transaction — l'ordre de `AbandonOrderHandler`, sans sa condition
- *    « particulier seulement » : une annulation ferme l'intention de toutes
- *    les clientèles (décision 7). Pas d'appel réseau sous un verrou, et jamais
- *    une annulée encore payable.
- * 3. La transaction (C3.4 ter) : ligne `orders` verrouillée et relue, retrait
- *    au fournil sous le verrou de la journée, écriture conditionnée, bon
- *    restitué et fait durable si — et seulement si — l'écriture a franchi.
+ *    transaction (décision 7 : toutes les clientèles). Pas d'appel réseau sous
+ *    un verrou, et jamais une annulée encore payable.
+ * 3. La transaction : ligne `orders` verrouillée et relue, ateliers retirés
+ *    ({@link OrderWorkshopWithdrawal}), écriture conditionnée, puis — si et
+ *    seulement si elle a franchi — la ligne d'encaissement fermée (au compte),
+ *    le BL annulé, le bon restitué, le reliquat abandonné, la demande de
+ *    remboursement persistée (payée par carte, exécutée après validation) et
+ *    les faits durables.
  *
- * ## Le bon (lot C3b)
+ * Après une fermeture Stripe, la transaction qui échoue est rejouée UNE fois
+ * (la relecture sous `FOR UPDATE` rend le rejeu sûr), puis
+ * {@link OrderCancellationNotRecordedError}. Un REFUS ne se rejoue pas.
  *
- * La restitution (`reinstate`) rend le bon, refond son reliquat, ou constate
- * qu'il est échu — sous le verrou du titulaire, pris APRÈS la ligne `orders`
- * et la journée. Si le reste du bon a servi ailleurs, ou a été annulé par
- * l'équipe, elle rend `blocked` : le refus qui en sort annule TOUTE la
- * transaction, retrait au fournil compris.
- *
- * ## La transaction qui échoue après Stripe (C3.4 ter)
- *
- * Rejouée UNE fois dans la requête ; la relecture sous `FOR UPDATE` rend le
- * rejeu sûr. Deux échecs : {@link OrderCancellationNotRecordedError} (500), qui
- * dit au staff de relancer — Stripe répondra alors `already_cancelled`. Un
- * REFUS (règle, inscription au fournil) ne se rejoue pas : il dirait la même
- * chose.
- *
- * ## La commande au compte (lot C5)
- *
- * La règle lit aussi l'engagement comptable (facturée, dans un lot, prélevée,
- * rejetée avant), hors verrou puis SOUS le verrou de la ligne `orders` — le
- * même que prennent l'émission mensuelle, la constitution d'un lot et
- * « réglée autrement ». Quand l'écriture franchit, la ligne d'encaissement est
- * FERMÉE (`order_collection` → `cancelled`) dans la même transaction : plus
- * aucun geste comptable ne sait la reprendre. Aucun appel à Stripe.
- *
- * ## La commande payée (lot C4)
- *
- * L'INVERSE de la carte non payée : la base d'abord, Stripe ensuite (C4.3).
- * Aucun appel à Stripe dans la requête ; l'argent à rendre devient une
- * demande persistée, écrite dans la même transaction — par le bloc
- * `card-payment` depuis le lot P1.c (`CardRefunds.requestRemainder`, une par
- * paiement encaissé, sous le verrou `orders` déjà pris) —, et son exécuteur
- * part après validation. Le rejeu de C3.4 ter ne s'applique pas : Stripe n'a rien
- * fait, un échec de transaction rend une erreur simple.
- *
- * ## Ce qu'il ne fait pas
+ * Le bon qui refuse (`blocked`) annule toute la transaction, ateliers compris.
+ * Ordre des verrous (`verrous-de-l-annulation.md`) : ligne(s) `orders` →
+ * journée → feuille → bac → réserve triée par SKU → BL → bon → reliquat →
+ * remboursement.
  *
  * Aucun mur client, aucun réglage : c'est l'affaire de l'appelant.
- *
- * ## Après l'arrêt du plan (plan A1, § 2)
- *
- * Sous l'autorisation `before_packing` — une commande de particulier, réglage
- * « prête » —, une commande de RETRAIT inscrite s'annule : le fournil, puis le
- * colisage, la retirent ({@link OrderWorkshopWithdrawal}). Une livraison
- * inscrite reste refusée (`delivery_after_plan`). Ordre des verrous (§ 2.4) : ligne
- * `orders` → journée → feuille → bac → réserve triée par SKU → BL → bon →
- * reliquat → remboursement.
  */
 @Injectable()
 export class OrderCancellation {
@@ -161,7 +123,31 @@ export class OrderCancellation {
     // La règle, sans verrou : un refus ici n'a rien touché.
     const regime = await this.rule.regimeOf(subject, allowance);
     const intentClosed = await this.closeIntent(subject, regime);
-    await this.recordOnce(orderId, intent, allowance, intentClosed);
+    await this.recordOnce(orderId, intent, allowance, intentClosed, null);
+  }
+
+  /**
+   * **L'annulation constatée** (`plan-pointage-avant-facture.md`, § 30 S1) :
+   * le même chemin, sous l'autorisation `observed` posée ici — jamais par la
+   * porte des réglages —, avec la cause écrite et les étapes du geste
+   * constaté aux places que le noyau leur ouvre (`ObservedCancellationSteps`).
+   *
+   * @throws les refus de {@link cancel}, et ceux des étapes.
+   */
+  async cancelObserved(
+    orderId: string,
+    intent: CancellationIntent,
+    observed: ObservedCancellation,
+  ): Promise<void> {
+    const subject = await this.subjects.find(orderId);
+    if (subject === null) {
+      throw new OrderNotFoundError(orderId);
+    }
+    const regime = await this.rule.regimeOf(subject, OBSERVED);
+    // Avant Stripe : une commande changée ne ferme pas une carte pour rien (§ 30 B2).
+    await observed.steps.beforeIntent(subject, regime);
+    const intentClosed = await this.closeIntent(subject, regime);
+    await this.recordOnce(orderId, intent, OBSERVED, intentClosed, observed);
   }
 
   /**
@@ -205,16 +191,18 @@ export class OrderCancellation {
     intent: CancellationIntent,
     allowance: CancellationAllowance,
     intentClosed: boolean,
+    observed: ObservedCancellation | null,
   ): Promise<void> {
+    const attempt = { allowance, intentClosed, observed };
     try {
-      await this.record(orderId, intent, allowance);
+      await this.record(orderId, intent, attempt);
     } catch (first) {
       if (!intentClosed || isRefusal(first)) {
         throw first;
       }
       this.logger.warn(`Annulation rejouée après fermeture Stripe (commande ${orderId})`);
       try {
-        await this.record(orderId, intent, allowance);
+        await this.record(orderId, intent, attempt);
       } catch (second) {
         if (isRefusal(second)) {
           throw second;
@@ -227,20 +215,22 @@ export class OrderCancellation {
   private async record(
     orderId: string,
     intent: CancellationIntent,
-    allowance: CancellationAllowance,
+    { allowance, intentClosed, observed }: RecordAttempt,
   ): Promise<void> {
     await this.unitOfWork.run(async () => {
+      await observed?.steps.lockFirst();
       const locked = await this.cancellations.lock(orderId);
       if (locked === null) {
         throw new OrderNotFoundError(orderId);
       }
       const regime = await this.rule.regimeOf(locked, allowance);
+      await observed?.steps.underLock(locked, regime, intentClosed);
       await this.ensureNotHandedOver(locked.orderId);
       const afterInscription = await this.workshops.withdraw(locked, allowance, intent.actor);
       const now = this.clock.now();
       const written = await this.cancellations.cancel(
         locked.orderId,
-        recordOf(intent, now),
+        recordOf(intent, now, observed),
         allowance,
       );
       if (!written) {
@@ -255,7 +245,10 @@ export class OrderCancellation {
       await this.afterCancelled(locked, intent, regime, now, {
         afterInscription,
         stageApplied: stageOfAllowance(allowance),
+        observedCause: observed?.cause ?? null,
+        notifyCustomer: observed?.notifyCustomer ?? true,
       });
+      await observed?.steps.sealWithin();
     });
   }
 
@@ -328,6 +321,8 @@ export class OrderCancellation {
         intent.fromPrincipal ?? null,
         workshop.afterInscription,
         workshop.stageApplied,
+        workshop.observedCause,
+        workshop.notifyCustomer,
       ).durableFact(),
     );
     // La livraison sort la commande de son transfert prévu (lot T2) : même transaction.
@@ -369,10 +364,22 @@ export class OrderCancellation {
   }
 }
 
-/** Ce que les ateliers ont fait, et sous quelle étape — recopié au fait (lot A1.3). */
+/**
+ * Ce que les ateliers ont fait, sous quelle étape (lot A1.3), et — annulation
+ * constatée — sa cause et si le client est prévenu : recopié au fait.
+ */
 interface WorkshopOutcome {
   readonly afterInscription: boolean;
   readonly stageApplied: CustomerCancellationStage;
+  readonly observedCause: ObservedCancellationCause | null;
+  readonly notifyCustomer: boolean;
+}
+
+/** Une tentative de la transaction : l'autorisation, Stripe déjà fermé, et le geste constaté. */
+interface RecordAttempt {
+  readonly allowance: CancellationAllowance;
+  readonly intentClosed: boolean;
+  readonly observed: ObservedCancellation | null;
 }
 
 /** Un refus dit la même chose au second essai : on ne le rejoue pas. */

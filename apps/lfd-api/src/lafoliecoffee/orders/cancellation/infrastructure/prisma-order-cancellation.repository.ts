@@ -17,14 +17,27 @@ const DUE: readonly PaymentStatus[] = [PaymentStatus.pending, PaymentStatus.fail
 const PAID: readonly PaymentStatus[] = [PaymentStatus.paid, PaymentStatus.refunded];
 
 /**
- * `placed`, et — plan A1, § 1 point 5 — `confirmed` quand l'autorisation va
- * jusqu'au colisage. Jamais `ready` : le `where` le refuse même si un
- * `markReady` passe entre le guichet et l'écriture.
+ * Les statuts que le `where` laisse franchir : `placed` ; `confirmed` en plus
+ * quand l'autorisation va jusqu'au colisage (plan A1, § 1 point 5) — jamais
+ * `ready`, même si un `markReady` passe entre le guichet et l'écriture ; et,
+ * sous `observed`, `in_production` et `ready` aussi : une commande prête qui
+ * ne partira jamais (`plan-pointage-avant-facture.md`, § 30 S1). Aucun statut
+ * de retrait, sous aucune autorisation.
  */
 function cancellableStatusesUnder(allowance: CancellationAllowance): OrderStatus[] {
-  return allowance.allowance === "before_packing"
-    ? [OrderStatus.placed, OrderStatus.confirmed]
-    : [OrderStatus.placed];
+  switch (allowance.allowance) {
+    case "before_inscription":
+      return [OrderStatus.placed];
+    case "before_packing":
+      return [OrderStatus.placed, OrderStatus.confirmed];
+    case "observed":
+      return [
+        OrderStatus.placed,
+        OrderStatus.confirmed,
+        OrderStatus.in_production,
+        OrderStatus.ready,
+      ];
+  }
 }
 
 /**
@@ -78,6 +91,9 @@ export class PrismaOrderCancellationRepository extends OrderCancellationReposito
       cancelledByKind: record.customer?.kind ?? "staff",
       cancelledByUserId: record.customer?.userId ?? null,
       cancellationReasonCode: record.customer?.reasonCode ?? null,
+      // L'annulation constatée : la cause et la jumelle, avec le statut (CHECK).
+      cancellationObservedCause: record.observed?.cause ?? null,
+      cancellationKeptOrderId: record.observed?.keptOrderId ?? null,
     };
     // Deux écritures exclusives par leur `where`, comme `markAbandoned` : le
     // règlement d'une carte non payée tombe aussi (`failed`), le total nul

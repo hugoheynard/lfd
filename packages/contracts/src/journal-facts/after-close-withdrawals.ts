@@ -18,7 +18,10 @@ import { count, day, fact, payload, ref, subjectLabel } from "./fact.js";
  * - `packing_sheet.withdrawn` — le colisage a retiré la feuille ; `released`
  *   dit ce qui est revenu à la réserve du jour, article par article (vide :
  *   rien n'était au bac, ou la feuille n'était pas encore tirée). Sujet : la
- *   commande, libellée par son numéro, comme les contenants.
+ *   commande, libellée par son numéro, comme les contenants. `undelivered`
+ *   — vrai quand la feuille sort par une annulation CONSTATÉE
+ *   (`plan-pointage-avant-facture.md`, § 30 S2) : rien n'est revenu à la
+ *   réserve, les pièces au bac sont mises de côté (`missing`). ABSENT sinon.
  */
 export const AFTER_CLOSE_WITHDRAWAL_FACTS = {
   "production_day.order_withdrawn": fact(
@@ -40,6 +43,7 @@ export const AFTER_CLOSE_WITHDRAWAL_FACTS = {
           quantity: count(),
         }),
       ),
+      undelivered: z.literal(true).optional(),
     }),
   ),
 };

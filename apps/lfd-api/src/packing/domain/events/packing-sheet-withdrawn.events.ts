@@ -36,7 +36,11 @@ export interface ReleasedLine {
  *   rendues à la réserve sans retour au fournil.
  *
  * `released` est vide quand rien n'était au bac, ou que la feuille n'était
- * pas encore tirée (pierre tombale).
+ * pas encore tirée (pierre tombale) — et toujours pour une feuille fermée par
+ * l'annulation CONSTATÉE (`undelivered`, `plan-pointage-avant-facture.md`,
+ * § 30 S2) : rien ne revient à la réserve, les pièces au bac sont mises de
+ * côté. `undelivered` n'est écrit que vrai : les faits d'avant, et ceux d'une
+ * annulation ordinaire, n'ont pas la clé.
  */
 export class PackingSheetWithdrawnEvent implements JournaledEvent, DurableEvent {
   constructor(
@@ -48,6 +52,7 @@ export class PackingSheetWithdrawnEvent implements JournaledEvent, DurableEvent 
     readonly reference: string,
     readonly withdrawnAt: Date,
     readonly released: readonly ReleasedLine[],
+    readonly undelivered = false,
   ) {}
 
   journalFact(): JournalFact {
@@ -59,6 +64,7 @@ export class PackingSheetWithdrawnEvent implements JournaledEvent, DurableEvent 
         subjectLabel: this.reference,
         serviceDay: this.serviceDay,
         released: this.released.map((line) => ({ ...line })),
+        ...this.undeliveredMark(),
       },
     };
   }
@@ -76,7 +82,12 @@ export class PackingSheetWithdrawnEvent implements JournaledEvent, DurableEvent 
         reference: this.reference,
         withdrawnAt: this.withdrawnAt.toISOString(),
         released: this.released.map((line) => ({ ...line })),
+        ...this.undeliveredMark(),
       },
     };
+  }
+
+  private undeliveredMark(): { readonly undelivered?: true } {
+    return this.undelivered ? { undelivered: true } : {};
   }
 }

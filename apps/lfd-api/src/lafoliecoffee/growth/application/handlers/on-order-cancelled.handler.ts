@@ -38,6 +38,10 @@ export const RECORD_ORDER_CANCELLED = "b2b.growth.record-order-cancelled";
  * la place de la fiche staff, avec le motif choisi et le délai appliqué. Un
  * fait d'avant C6 se relit `staff` (S8) et se journalise comme avant.
  *
+ * Une annulation CONSTATÉE (`plan-pointage-avant-facture.md`, §§ 29–30) dit
+ * sa cause (`observedCause`) ; la clé est absente de toute autre annulation,
+ * dont la charge garde sa forme. Aucun score ne la compte contre le client.
+ *
  * Durable, comme `OnOrderHandedOver` : `record` reste best-effort, la clé
  * d'idempotence garde un seul témoin par commande, rejeu compris.
  */
@@ -76,6 +80,7 @@ export class OnOrderCancelled implements DurableSubscriber {
         // l'annulation pouvait aller — toujours écrits désormais.
         afterInscription: event.afterInscription,
         stageApplied: event.stageApplied,
+        ...(event.observedCause === null ? {} : { observedCause: event.observedCause }),
         ...(await this.customerAuthor(event)),
       },
     });

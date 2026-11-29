@@ -127,6 +127,9 @@ export {
 } from "./stop-adjustment.desk.js";
 export { OpenStopsReader, type OpenStop, type OpenStopsPage } from "./open-stops.reader.js";
 export { OpenStopOrdersReader } from "./open-stop-orders.reader.js";
+// L'annulation constatée (plan-pointage-avant-facture.md, §§ 29–30) : déclaré
+// ET implémenté par la livraison, lu par le commerce avant d'annuler.
+export { OrderLiveStopReader, type OrderLiveStop } from "./order-live-stop.reader.js";
 // « Transfert reçu », fait durable (lot R3e, 2026-10-22) : déclaré ET écrit
 // par la livraison, entendu par le commerce — ses réassorts sont arrivés.
 export {

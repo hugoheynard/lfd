@@ -11,7 +11,9 @@ import {
  * L'état au colisage, lu dans `packing_order` (plan A1, lot A1.3). Les
  * feuilles sont lues par jour croissant : la dernière journée l'emporte.
  * `packed_at` et `withdrawn_at` ne coexistent pas — le retrait refuse une
- * feuille fermée, et une feuille retirée ne se ferme plus.
+ * feuille fermée, la fermeture d'une commande qui ne partira jamais efface sa
+ * fermeture en la retirant (`PackingSheet.closeUndelivered`), et une feuille
+ * retirée ne se ferme plus.
  */
 @Injectable()
 export class PrismaOrderPackingStateReader extends OrderPackingStateReader {

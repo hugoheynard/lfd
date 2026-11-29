@@ -361,6 +361,35 @@ export class PackingSheet {
   }
 
   /**
+   * **La commande ne partira jamais** — l'annulation constatée
+   * (`plan-pointage-avant-facture.md`, § 30 S2), seule à l'appeler. C'est la
+   * seule sortie d'une feuille FERMÉE : chaque contenant vivant est annulé,
+   * puis la feuille est retirée. Ce que les contenants portaient, l'appelant
+   * le rend à la réserve ou l'y met de côté, sous son verrou, selon le jour
+   * (`undeliveredGoodsOf`).
+   *
+   * Les bacs de livraison des contenants sont annulés AVANT, par l'appelant,
+   * chez la livraison : l'agrégat ne sait pas s'ils sont chargés.
+   *
+   * @returns ce que portaient les contenants annulés, contenant par contenant.
+   * @throws {PackingSheetWithdrawnError} l'appelant écarte d'abord une feuille retirée.
+   * @throws {PackingSheetHandedOverError} le client l'a retirée : ce qui était au sac est parti.
+   * @throws {ContainersCountedError} colisée par l'ancien poste.
+   */
+  closeUndelivered(at: Date, by: string): readonly ContainerLine[] {
+    this.assertNotWithdrawn();
+    this.assertNotHandedOver();
+    this.assertListed();
+    const live = this.contents.containers.filter((container) => container.voided === null);
+    const released = live.flatMap((container) => this.contents.void(container.id, { at, by }));
+    // Retirée, plus fermée : une feuille retirée n'est jamais lue « colisée »
+    // (`PrismaPackedOrdersReader` compte `packed_at`). La fermeture reste au journal.
+    this.packedValue = null;
+    this.withdrawnValue = at;
+    return released;
+  }
+
+  /**
    * **L'envoi est parti sans que le bac soit fermé** — le retrait l'a remis
    * (Hugo, 2026-11-03, option b ; plan
    * `documentation/commandes/reliquat/reliquat.md`, §8). La

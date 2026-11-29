@@ -1,3 +1,4 @@
+import { instantToLocal } from "@lfd/contracts";
 import { Injectable } from "@nestjs/common";
 
 import { UnitOfWork } from "../../../platform/database/unit-of-work.js";
@@ -11,6 +12,7 @@ import {
 import {
   PackingWithdrawalDesk,
   type PackingWithdrawalOutcome,
+  type UndeliveredClosureOutcome,
 } from "../../channels/commerce/index.js";
 import type { ContainerLine } from "../../domain/entities/order-contents.js";
 import type { PackingSheet } from "../../domain/entities/packing-sheet.js";
@@ -21,6 +23,7 @@ import {
 import { InscribedOrderNotOnDayError } from "../../domain/errors/packing-withdrawal-errors.js";
 import { PackingSheetRepository } from "../../domain/ports/packing-sheet.repository.js";
 import { PackingSheetTombstones } from "../../domain/ports/packing-sheet-tombstones.js";
+import { undeliveredGoodsOf } from "../../domain/services/undelivered-goods.js";
 import { PackingContainerVoiding } from "../containers/packing-container-voiding.js";
 
 /**
@@ -38,6 +41,10 @@ import { PackingContainerVoiding } from "../containers/packing-container-voiding
  * 5. Le fait `packing.sheet_withdrawn` part, durable et journalisé (lot
  *    A1.3), avec ce qui est revenu à la réserve — seulement quand ce retrait
  *    a écrit : un second retrait ne publie rien.
+ *
+ * La commande qui ne partira jamais ({@link closeUndelivered}) prend les
+ * mêmes verrous dans le même ordre, admet une feuille fermée, et met de côté
+ * ce qui était au bac au lieu de le rendre.
  *
  * Tourne dans l'unité de travail de l'appelant : elle la REJOINT.
  */
@@ -89,11 +96,52 @@ export class PackingSheetWithdrawalDesk extends PackingWithdrawalDesk {
     });
   }
 
+  /**
+   * **La commande ne partira jamais** (`plan-pointage-avant-facture.md`,
+   * § 30 S2, révisé avec Hugo le 2026-11-29). Après le verrou de la feuille :
+   * retirée → rien de plus (la pierre tombale que ce geste pose part avec son
+   * fait) ; colisée par l'ancien poste → `counted_sheet` ; un bac de
+   * livraison hors de portée → `delivery_bin_loaded`. Sinon, bacs,
+   * contenants, puis la réserve : rendue si le jour de service est aujourd'hui
+   * ou à venir (jour de Paris de l'horloge du geste), mise de côté s'il est
+   * passé. La feuille est retirée et sauvée, et le fait marqué `undelivered`,
+   * avec les lignes rendues quand il y en a.
+   */
+  async closeUndelivered(
+    serviceDay: string,
+    orderId: string,
+    closedBy: string,
+  ): Promise<UndeliveredClosureOutcome> {
+    return this.uow.run(async () => {
+      const at = this.clock.now();
+      const { sheet, laid } = await this.lockedOrLaid(serviceDay, orderId, at);
+      if (sheet.withdrawnAt !== null) {
+        if (laid) {
+          await this.announce(sheet, at, [], true);
+        }
+        return "withdrawn";
+      }
+      if (sheet.containerMode !== "listed") {
+        return "counted_sheet";
+      }
+      if (!(await this.voiding.binsAtHand(sheet))) {
+        return "delivery_bin_loaded";
+      }
+      const goods = undeliveredGoodsOf(sheet.serviceDay, instantToLocal(at).day);
+      const voided = await this.voiding.closeUndelivered(sheet, { at, by: closedBy }, goods);
+      await this.sheets.save(sheet);
+      const released = goods === "returned_to_stock" ? namedLines(sheet, voided) : [];
+      await this.announce(sheet, at, released, true);
+      return "withdrawn";
+    });
+  }
+
   /** `packing.sheet_withdrawn`, durable et journalisé (lot A1.3). */
   private async announce(
     sheet: PackingSheet,
     at: Date,
     released: readonly ReleasedLine[],
+    undelivered = false,
   ): Promise<void> {
     const event = new PackingSheetWithdrawnEvent(
       sheet.serviceDay,
@@ -102,6 +150,7 @@ export class PackingSheetWithdrawalDesk extends PackingWithdrawalDesk {
       sheet.reference,
       at,
       released,
+      undelivered,
     );
     await this.events.publishTraced(event);
     await this.durable.publish(event.durableFact());

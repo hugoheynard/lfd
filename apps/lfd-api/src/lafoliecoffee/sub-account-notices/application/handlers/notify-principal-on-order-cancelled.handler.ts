@@ -24,6 +24,10 @@ export const NOTIFY_PRINCIPAL_ON_ORDER_CANCELLED = "b2b.sub-account-notices.on-o
  *
  * L'auteur est celui qui a annulé : le client (`cancelledByUserId`), ou
  * personne côté client quand c'est l'équipe.
+ *
+ * Silencieux quand le fait dit `notifyCustomer: false` — une annulation
+ * constatée que l'équipe n'a pas choisi d'annoncer, au client comme à son
+ * principal (`plan-pointage-avant-facture.md`, § 30).
  */
 @Injectable()
 @DurableHandler({ type: ORDER_CANCELLED, subscriber: NOTIFY_PRINCIPAL_ON_ORDER_CANCELLED })
@@ -32,6 +36,9 @@ export class NotifyPrincipalOnOrderCancelled implements DurableSubscriber {
 
   handle(delivery: DurableDelivery): Promise<void> {
     const event = OrderCancelledEvent.fromPayload(delivery.payload);
+    if (!event.notifyCustomer) {
+      return Promise.resolve();
+    }
     return this.notices.notify({
       eventId: delivery.eventId,
       kind: "order_cancelled",

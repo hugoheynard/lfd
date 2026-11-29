@@ -11,6 +11,22 @@
 export type PackingWithdrawalOutcome = "withdrawn" | "packed" | "delivery_bin";
 
 /**
+ * Ce que le colisage a constaté d'une commande qui ne partira jamais
+ * (`plan-pointage-avant-facture.md`, § 30 S2) :
+ *
+ * - `withdrawn` — la feuille est retirée (ou l'était déjà), même fermée ; ses
+ *   contenants vivants sont annulés, leurs bacs de livraison aussi, et les
+ *   pièces au bac sont RENDUES à la réserve si le jour de service est
+ *   aujourd'hui ou à venir, MISES DE CÔTÉ (`missing`) s'il est passé
+ *   (`UndeliveredGoods`) ;
+ * - `delivery_bin_loaded` — un bac de livraison vivant n'est plus à portée de
+ *   main (chargé, ou sa tournée est partie) : rien n'est écrit ;
+ * - `counted_sheet` — la feuille a été colisée par l'ancien poste, que ce
+ *   geste ne sait pas défaire : rien n'est écrit.
+ */
+export type UndeliveredClosureOutcome = "withdrawn" | "delivery_bin_loaded" | "counted_sheet";
+
+/**
  * **Le guichet du retrait au colisage** (plan A1,
  * `documentation/commandes/annulation/plan-a1-retirer-une-commande-inscrite.md`,
  * § 2.1–2.2) — déclaré ET implémenté par le colisage, appelé par le commerce
@@ -37,4 +53,19 @@ export abstract class PackingWithdrawalDesk {
     orderId: string,
     withdrawnBy: string,
   ): Promise<PackingWithdrawalOutcome>;
+
+  /**
+   * **Ferme la feuille d'une commande qui ne partira jamais** — l'annulation
+   * constatée, seule à l'appeler. Même verrous, même ordre que
+   * {@link withdraw} : feuille → bac → réserve triée par SKU. La marchandise
+   * revient au libre d'une réserve du jour ou à venir, et se met de côté
+   * dans celle d'un jour passé, jugé à l'horloge du geste.
+   *
+   * @param closedBy l'auteur, recopié sur les contenants annulés — opaque.
+   */
+  abstract closeUndelivered(
+    serviceDay: string,
+    orderId: string,
+    closedBy: string,
+  ): Promise<UndeliveredClosureOutcome>;
 }
