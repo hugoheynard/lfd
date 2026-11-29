@@ -53,6 +53,7 @@ import {
   FixedIssuers,
   FixedModeDates,
   FixedPayerModes,
+  FixedPendingProposals,
   FixedPointage,
   MemoryInvoices,
   MemoryOutcomes,
@@ -163,6 +164,7 @@ function harness(
   const commitments = new CurrentCommitments(reader);
   const requirements = new FixedCommitmentRequirements();
   const pointage = new FixedPointage();
+  const proposals = new FixedPendingProposals();
   const handler = new IssueMonthlyInvoicesHandler(
     reader,
     new FixedModeDates(),
@@ -184,11 +186,13 @@ function harness(
       cancelled,
       commitments,
       pointage,
+      proposals,
       new UlidSequence(),
       durable,
       uow,
     ),
     pointage,
+    proposals,
     new UlidSequence(),
     events,
     clock,
@@ -528,6 +532,8 @@ describe("IssueMonthlyInvoices — la facture du mois (E4)", () => {
     const other = new IssueMonthlyInvoicesCommand("le_other", CLOSURE);
 
     const pointage = new FixedPointage();
+
+    const proposals = new FixedPendingProposals();
     await expect(
       new IssueMonthlyInvoicesHandler(
         h.reader,
@@ -557,11 +563,13 @@ describe("IssueMonthlyInvoices — la facture du mois (E4)", () => {
           new FakeCancelled(),
           new CurrentCommitments(h.reader),
           pointage,
+          proposals,
           new UlidSequence(),
           new RecordingDurable(),
           new DirectUnitOfWork(),
         ),
         pointage,
+        proposals,
         new UlidSequence(),
         h.events,
         new FixedClock(AFTER_MOMENT),

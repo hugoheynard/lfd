@@ -39,6 +39,7 @@ import {
   FixedIssuers,
   FixedModeDates,
   FixedPayerModes,
+  FixedPendingProposals,
   FixedPointage,
   MemoryInvoices,
   MemoryOutcomes,
@@ -119,6 +120,7 @@ function harness() {
   const quotes = new MemoryPeriodQuotes(reader.quotedOrders);
   const cancelled = new FakeCancelled();
   const pointage = new FixedPointage();
+  const proposals = new FixedPendingProposals();
   const handler = new IssueMonthlyInvoicesHandler(
     reader,
     new FixedModeDates(),
@@ -140,11 +142,13 @@ function harness() {
       cancelled,
       commitments,
       pointage,
+      proposals,
       new UlidSequence(),
       durable,
       uow,
     ),
     pointage,
+    proposals,
     new UlidSequence(),
     events,
     clock,

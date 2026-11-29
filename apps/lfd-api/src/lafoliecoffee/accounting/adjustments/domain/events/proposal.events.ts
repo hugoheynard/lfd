@@ -1,0 +1,85 @@
+import type { JournaledEvent, JournalFact } from "../../../../../platform/journal/journal-fact.js";
+import type { AdjustmentProposal } from "../entities/adjustment-proposal.js";
+
+/**
+ * **Les faits de la validation à deux** (`plan-pointage-avant-facture.md`,
+ * § 29, « Au journal ») — un par transition. Sujet : la commande, nommée par
+ * son numéro à la proposition. Le retour à l'attente après une panne n'en a
+ * pas : rien n'a changé.
+ */
+
+function factOf(
+  type: JournalFact["type"],
+  proposal: AdjustmentProposal,
+  payload: Readonly<Record<string, string | boolean>>,
+): JournalFact {
+  return {
+    type,
+    subjectType: "order",
+    subjectId: proposal.orderId,
+    payload: { subjectLabel: proposal.orderReference, proposalId: proposal.id, ...payload },
+  };
+}
+
+/** Un rattrapage d'argent proposé, qui attend sa validation. */
+export class ProposalProposedEvent implements JournaledEvent {
+  constructor(readonly proposal: AdjustmentProposal) {}
+
+  journalFact(): JournalFact {
+    return factOf("accounting_adjustment_proposal.proposed", this.proposal, {
+      gesture: this.proposal.act.gesture,
+      reasonCode: this.proposal.reasonCode,
+      reason: this.proposal.reasonText,
+    });
+  }
+}
+
+/** Validée : le geste a eu lieu, la trace est écrite. */
+export class ProposalApprovedEvent implements JournaledEvent {
+  constructor(
+    readonly proposal: AdjustmentProposal,
+    readonly selfApproved: boolean,
+  ) {}
+
+  journalFact(): JournalFact {
+    return factOf("accounting_adjustment_proposal.approved", this.proposal, {
+      gesture: this.proposal.act.gesture,
+      selfApproved: this.selfApproved,
+    });
+  }
+}
+
+/** Refusée, avec sa note. */
+export class ProposalRejectedEvent implements JournaledEvent {
+  constructor(
+    readonly proposal: AdjustmentProposal,
+    readonly note: string,
+  ) {}
+
+  journalFact(): JournalFact {
+    return factOf("accounting_adjustment_proposal.rejected", this.proposal, { note: this.note });
+  }
+}
+
+/** Retirée par son auteur. */
+export class ProposalWithdrawnEvent implements JournaledEvent {
+  constructor(readonly proposal: AdjustmentProposal) {}
+
+  journalFact(): JournalFact {
+    return factOf("accounting_adjustment_proposal.withdrawn", this.proposal, {});
+  }
+}
+
+/** Le propriétaire a refusé le geste à la validation. */
+export class ProposalFailedEvent implements JournaledEvent {
+  constructor(
+    readonly proposal: AdjustmentProposal,
+    readonly message: string,
+  ) {}
+
+  journalFact(): JournalFact {
+    return factOf("accounting_adjustment_proposal.failed", this.proposal, {
+      message: this.message,
+    });
+  }
+}

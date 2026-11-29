@@ -7,6 +7,8 @@
   "test/account-bank-export-race.e2e-spec.ts": 3019,
   "test/account-journal.e2e-spec.ts": 5746,
   "test/account.e2e-spec.ts": 3884,
+  "test/accounting-adjustment-proposal-hold.e2e-spec.ts": 10234,
+  "test/accounting-adjustment-proposals.e2e-spec.ts": 16459,
   "test/accounting-adjustments.e2e-spec.ts": 19347,
   "test/accounting-flow-rate.e2e-spec.ts": 19213,
   "test/accounting-legal-entity.e2e-spec.ts": 7132,

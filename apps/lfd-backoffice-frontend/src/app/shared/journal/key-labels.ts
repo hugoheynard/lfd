@@ -234,6 +234,9 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   ordersOpenToB2b: 'Commandes ouvertes aux professionnels',
   ordersOpenToB2c: 'Commandes ouvertes aux particuliers',
   orderFrom: 'Ouverture des commandes',
+  // L'annulation constatée : la cause, et la feuille d'une commande qui ne
+  // partira jamais (`order.cancelled`, `packing_sheet.withdrawn`).
+  observedCause: 'Cause constatée',
   orderId: 'Commande',
   orderNumber: 'Numéro de commande',
   orderUntil: 'Clôture des commandes',
@@ -297,6 +300,7 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   readyBy: 'Préparée par',
   reason: 'Motif',
   reasonCode: 'Motif choisi',
+  proposalId: 'Proposition',
   recurrence: 'Récurrence',
   reference: 'Référence',
   requestId: 'Demande client',
@@ -304,6 +308,7 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   refund: 'Remboursement promis',
   regime: 'Ce qui était dû',
   released: 'Rendu à la réserve',
+  undelivered: 'Commande qui ne partira jamais',
   remainderValueCents: 'Valeur du reliquat',
   // Le sort du reste d'un départ incomplet (`order.shortfall_decided`).
   remainder: 'Le reste',

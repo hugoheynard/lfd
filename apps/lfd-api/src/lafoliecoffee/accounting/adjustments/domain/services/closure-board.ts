@@ -2,7 +2,10 @@ import { instantToLocal } from "@lfd/contracts";
 
 import type { BillingFollow } from "../../../domain/ports/statement-billing.reader.js";
 import { billedPayerOf } from "../../../domain/services/billed-payer.js";
-import { withPointage } from "../../../domain/services/invoice-group-under-lock.js";
+import {
+  withPendingProposals,
+  withPointage,
+} from "../../../domain/services/invoice-group-under-lock.js";
 import type { InvoiceIssuanceBlocker } from "../../../domain/services/invoice-issuance-blockers.js";
 import type { InvoicingCalendar } from "../../../domain/services/invoicing-calendar.js";
 import { invoicingMomentOf } from "../../../domain/services/invoicing-closures.js";
@@ -45,6 +48,8 @@ export interface BoardFacts {
   readonly progress: InvoicingProgress;
   readonly outcomes: readonly ClosureOutcome[];
   readonly unpointed: ReadonlySet<string>;
+  /** Les bons qu'une proposition vivante retient, et depuis quand (§ 29). */
+  readonly pendingProposals: ReadonlyMap<string, Date>;
   readonly openStops: ReadonlySet<string>;
   readonly contextAt: (closesAt: Date) => ClosureContext;
   readonly payerBlockers: (payerId: string) => readonly InvoiceIssuanceBlocker[];
@@ -96,11 +101,14 @@ export function closureBoard(
   });
 }
 
-/** Les bons de l'assiette, marqués de ce que le pointage en dit. */
+/** Les bons de l'assiette, marqués de ce que le pointage et les propositions en disent. */
 function markedOrders(facts: BoardFacts): readonly ClosureOrder[] {
-  const marked = withPointage(
-    facts.orders.map((row) => row.order),
-    facts.unpointed,
+  const marked = withPendingProposals(
+    withPointage(
+      facts.orders.map((row) => row.order),
+      facts.unpointed,
+    ),
+    facts.pendingProposals,
   );
   return marked.map((order, index) => ({
     order,

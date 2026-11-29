@@ -155,8 +155,10 @@ describe('grantGroups', () => {
    * 84 : `b2b_counter_accounts`, les comptes du comptoir (plan-comptes-du-comptoir.md).
    * 85 le 2026-11-29 : `b2b_accounting_adjustments`, les rattrapages de la comptabilité
    * (comptabilite/facturation/plan-pointage-avant-facture.md, § 19).
+   * 87 le même jour : `b2b_accounting_adjustments_approval` et
+   * `b2b_accounting_adjustments_self_approval`, la validation à deux (§ 29).
    */
   it('compte les domaines du catalogue', () => {
-    expect(RESOURCE_COUNT).toBe(85);
+    expect(RESOURCE_COUNT).toBe(87);
   });
 });

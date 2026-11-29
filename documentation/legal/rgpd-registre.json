@@ -15,6 +15,42 @@
       "information": false
     },
     {
+      "colonne": "public.accounting_adjustment.approved_by_staff_id",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre de la comptabilité a validé un rattrapage d'argent proposé par un autre, ou par lui-même avec le droit de le faire (`accounting_adjustment`, plan-pointage-avant-facture § 29) ; vide pour un geste immédiat. La trace est en ajout seulement ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "public.accounting_adjustment_proposal.proposed_by_staff_id",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre de la comptabilité a proposé un rattrapage d'argent — une annulation constatée — qu'une autre personne valide (`accounting_adjustment_proposal`, plan-pointage-avant-facture § 29). Aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "public.accounting_adjustment_proposal.executing_by_staff_id",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Dire quel membre de la comptabilité tient la validation en cours d'une proposition (`accounting_adjustment_proposal`, plan-pointage-avant-facture § 30) ; vide hors d'une validation en cours.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "public.accounting_adjustment_proposal.decided_by_staff_id",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre de la comptabilité a validé, refusé ou retiré une proposition de rattrapage, ou l'a vue échouer (`accounting_adjustment_proposal`, plan-pointage-avant-facture § 29). Aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "public.order_pointage.pointed_by_staff_id",
       "personne": "staff",
       "categorie": "auteur-geste",

@@ -163,7 +163,17 @@ export const STAFF_RESOURCE_SCOPES: Readonly<Record<StaffResource, StaffResource
   b2b_accounting_adjustments: {
     read: "Voir la page Rattrapages — les bons servis que personne n'a constatés — et recevoir la cloche de chaque rattrapage fait par l'équipe, avec son motif.",
     write:
-      "Enregistrer après coup le retrait d'une commande servie que personne n'a constaté, avec son motif et son heure si on la connaît. Le jour de réception qui en découle fixe le mois de facture, et ne pourra plus changer.",
+      "Rattraper après coup un geste oublié — le retrait d'une commande servie, l'arrêt resté ouvert d'une tournée —, avec son motif ; pointer et dépointer les bons avant leur facture ; proposer un rattrapage d'argent (une annulation constatée), qu'une autre personne valide. Le jour de réception d'un retrait rattrapé fixe le mois de facture, et ne pourra plus changer.",
+  },
+  b2b_accounting_adjustments_approval: {
+    read: "N'ouvre rien : les propositions se lisent avec Rattrapages.",
+    write:
+      "Valider ou refuser les rattrapages d'argent proposés par les autres — une annulation constatée n'a lieu qu'à la validation. Ne permet pas de valider sa propre proposition.",
+  },
+  b2b_accounting_adjustments_self_approval: {
+    read: "N'ouvre rien.",
+    write:
+      "Valider sa propre proposition de rattrapage, pour une équipe d'une seule personne. Demande aussi Validation des rattrapages ; la trace dit que la proposition a été validée par son auteur.",
   },
   b2b_deferred_payment_block: {
     read: "N'ouvre rien : la liste des blocages se lit avec Comptabilité.",

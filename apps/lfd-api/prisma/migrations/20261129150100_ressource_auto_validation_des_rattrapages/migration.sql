@@ -1,0 +1,21 @@
+-- LE DROIT DE VALIDER SA PROPRE PROPOSITION — lot V2 du plan
+-- documentation/comptabilite/facturation/plan-pointage-avant-facture.md,
+-- § 26 (« Le réglage … est retiré ») et § 29.
+--
+-- `:write` permet à l'auteur d'une proposition de la valider lui-même : la
+-- seule entorse à la validation à deux, pour une équipe d'une personne. Elle
+-- ne suffit pas seule : valider demande aussi
+-- `b2b_accounting_adjustments_approval:write`.
+--
+-- 🔴 AUCUN droit accordé ici (`lint:no-role-grants-in-migrations`) : rien
+-- n'est écrit dans `staff_role_definitions` ni `staff_permission_overrides`.
+-- Geste de mise en service : l'admin l'accorde à l'écran
+-- (`/admin/staff-roles`), à une personne.
+--
+-- SEULE dans sa migration : une valeur d'enum ne s'emploie pas dans la
+-- transaction qui l'ajoute.
+--
+-- ⚠️ IRRÉVERSIBLE, et sans conséquence : un retour arrière la laisse en place,
+-- inutilisée.
+
+ALTER TYPE "public"."StaffResource" ADD VALUE IF NOT EXISTS 'b2b_accounting_adjustments_self_approval' AFTER 'b2b_accounting_adjustments_approval';

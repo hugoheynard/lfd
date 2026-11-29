@@ -1,36 +1,62 @@
 import type { Provider, Type } from "@nestjs/common";
 
+import { ApproveProposalHandler } from "./application/commands/approve-proposal.handler.js";
 import { PointOrdersHandler } from "./application/commands/point-orders.handler.js";
+import { ProposeObservedCancellationHandler } from "./application/commands/propose-observed-cancellation.handler.js";
+import { RejectProposalHandler } from "./application/commands/reject-proposal.handler.js";
+import { WithdrawProposalHandler } from "./application/commands/withdraw-proposal.handler.js";
 import { RecordHandoverAfterTheFactHandler } from "./application/commands/record-handover-after-the-fact.handler.js";
 import { ResolveStopAfterTheFactHandler } from "./application/commands/resolve-stop-after-the-fact.handler.js";
 import { RetractPointageHandler } from "./application/commands/retract-pointage.handler.js";
 import { SetPointageHoldHandler } from "./application/commands/set-pointage-hold.handler.js";
+import type { AdjustmentGestureExecutor } from "./application/gestures/adjustment-gesture-executor.js";
+import { AdjustmentGestureExecutors } from "./application/gestures/adjustment-gesture-executors.js";
+import { ObservedCancellationExecutor } from "./application/gestures/observed-cancellation.executor.js";
 import { DropPointageOnBillingSettled } from "./application/handlers/drop-pointage-on-billing-settled.handler.js";
 import { GetFlowRateHandler } from "./application/queries/get-flow-rate.handler.js";
 import { GetPointageClosurePayerHandler } from "./application/queries/get-pointage-closure-payer.handler.js";
 import { GetPointageHoldHandler } from "./application/queries/get-pointage-hold.handler.js";
+import { ListAdjustmentProposalsHandler } from "./application/queries/list-adjustment-proposals.handler.js";
 import { ListOpenStopsHandler } from "./application/queries/list-open-stops.handler.js";
 import { ListPointageClosuresHandler } from "./application/queries/list-pointage-closures.handler.js";
+import { PreviewObservedCancellationHandler } from "./application/queries/preview-observed-cancellation.handler.js";
 import { AdjustmentBell } from "./application/services/adjustment-bell.js";
 import { ClosureBoardSource } from "./application/services/closure-board-source.js";
 import { PointageFall } from "./application/services/pointage-fall.js";
+import { ProposalBell } from "./application/services/proposal-bell.js";
+import { ProposalExecutionFailures } from "./application/services/proposal-execution-failures.js";
 import { AccountingAdjustmentLedger } from "./domain/ports/accounting-adjustment.ledger.js";
+import { AdjustmentProposalRepository } from "./domain/ports/adjustment-proposal.repository.js";
+import { AdjustmentProposalsReader } from "./domain/ports/adjustment-proposals.reader.js";
 import { ClosureBoardReader } from "./domain/ports/closure-board.reader.js";
 import { FlowRateReader } from "./domain/ports/flow-rate.reader.js";
 import { LivePointagesReader } from "./domain/ports/live-pointages.reader.js";
 import { OrderPointageRepository } from "./domain/ports/order-pointage.repository.js";
 import { PointableOrdersReader } from "./domain/ports/pointable-orders.reader.js";
 import { PointageHoldReader, PointageHoldWriter } from "./domain/ports/pointage-hold.store.js";
+import { PendingProposalsReader } from "./domain/ports/pending-proposals.reader.js";
 import { PointageReader } from "./domain/ports/pointage.reader.js";
 import { AdminAccountingAdjustmentsController } from "./http/admin-accounting-adjustments.controller.js";
+import { AdminAdjustmentProposalsController } from "./http/admin-adjustment-proposals.controller.js";
 import { AdminAccountingPointageController } from "./http/admin-accounting-pointage.controller.js";
 import { AdminPointageHoldController } from "./http/admin-pointage-hold.controller.js";
 import { PrismaAccountingAdjustmentLedger } from "./infrastructure/prisma-accounting-adjustment.ledger.js";
+import { PrismaAdjustmentProposalRepository } from "./infrastructure/prisma-adjustment-proposal.repository.js";
+import { PrismaAdjustmentProposalsReader } from "./infrastructure/prisma-adjustment-proposals.reader.js";
 import { PrismaClosureBoardReader } from "./infrastructure/prisma-closure-board.reader.js";
 import { PrismaFlowRateReader } from "./infrastructure/prisma-flow-rate.reader.js";
 import { PrismaOrderPointageRepository } from "./infrastructure/prisma-order-pointage.repository.js";
 import { PrismaPointageHoldStore } from "./infrastructure/prisma-pointage-hold.store.js";
+import { PrismaPendingProposalsReader } from "./infrastructure/prisma-pending-proposals.reader.js";
 import { PrismaPointageReader } from "./infrastructure/prisma-pointage.reader.js";
+
+/**
+ * **Les gestes validés à deux**, un exécuteur par geste
+ * (`plan-pointage-avant-facture.md`, §§ 26 et 29). Un geste neuf (le livré
+ * corrigé, P6) s'ajoute ici par sa classe : la proposition et la validation
+ * le trouvent au registre, sans changer.
+ */
+const ADJUSTMENT_GESTURE_EXECUTORS = [ObservedCancellationExecutor] as const;
 
 /**
  * **Les rattrapages de la comptabilité**
@@ -44,6 +70,10 @@ import { PrismaPointageReader } from "./infrastructure/prisma-pointage.reader.js
  * Le pointage (§ 27 et § 28) y vit aussi : la vue par clôture, pointer et
  * dépointer, le réglage qui retient la facture, la chute d'un pointage, et
  * `PointageReader` — ce que l'émission de la facture lit.
+ *
+ * La validation à deux (§§ 26, 29 et 30) aussi : les propositions, leur
+ * registre des gestes, et `PendingProposalsReader` — ce que l'émission, la vue
+ * par clôture et le pointage lisent d'une proposition vivante.
  */
 export const ACCOUNTING_ADJUSTMENTS_PROVIDERS: readonly Provider[] = [
   { provide: AccountingAdjustmentLedger, useClass: PrismaAccountingAdjustmentLedger },
@@ -72,10 +102,29 @@ export const ACCOUNTING_ADJUSTMENTS_PROVIDERS: readonly Provider[] = [
   ListPointageClosuresHandler,
   GetPointageClosurePayerHandler,
   DropPointageOnBillingSettled,
+  ...ADJUSTMENT_GESTURE_EXECUTORS,
+  {
+    provide: AdjustmentGestureExecutors,
+    useFactory: (...executors: readonly AdjustmentGestureExecutor[]) =>
+      new AdjustmentGestureExecutors(executors),
+    inject: [...ADJUSTMENT_GESTURE_EXECUTORS],
+  },
+  { provide: AdjustmentProposalRepository, useClass: PrismaAdjustmentProposalRepository },
+  { provide: AdjustmentProposalsReader, useClass: PrismaAdjustmentProposalsReader },
+  { provide: PendingProposalsReader, useClass: PrismaPendingProposalsReader },
+  ProposalBell,
+  ProposalExecutionFailures,
+  ProposeObservedCancellationHandler,
+  ApproveProposalHandler,
+  RejectProposalHandler,
+  WithdrawProposalHandler,
+  PreviewObservedCancellationHandler,
+  ListAdjustmentProposalsHandler,
 ];
 
 export const ACCOUNTING_ADJUSTMENTS_CONTROLLERS: readonly Type[] = [
   AdminAccountingAdjustmentsController,
   AdminAccountingPointageController,
   AdminPointageHoldController,
+  AdminAdjustmentProposalsController,
 ];

@@ -37,6 +37,7 @@ export const POINTAGE_GAP_LABELS: Readonly<Record<PointageGapCode, string>> = {
   delivery_unknown: 'Aucune date de livraison',
   inconsistent: 'La facture ne sait pas le lire — à signaler à l’équipe technique',
   open_stop: 'Un arrêt de tournée est resté ouvert',
+  proposal_pending: 'Un rattrapage proposé attend sa validation',
 };
 
 /** Ce qui, sur ses bons, retient une facture. */
@@ -44,6 +45,7 @@ export const POINTAGE_ORDER_BLOCKER_LABELS: Readonly<Record<PointageOrderBlocker
   order_not_pointed: 'des bons restent à pointer',
   order_unsettled: 'des bons ne sont pas encore soldés',
   order_delivery_unknown: 'des bons n’ont pas de date de livraison',
+  adjustment_pending: 'un rattrapage proposé attend sa validation',
 };
 
 /** Un sort tel qu'une pastille le montre. */

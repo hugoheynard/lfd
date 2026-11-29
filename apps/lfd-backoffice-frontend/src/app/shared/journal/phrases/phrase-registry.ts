@@ -25,6 +25,7 @@ import { HANDOVER_PROOF_PHRASES } from './handover-proof-phrases';
 import { INVOICE_PHRASES } from './invoice-phrases';
 import { PERIOD_QUOTE_PHRASES } from './period-quote-phrases';
 import { POINTAGE_PHRASES } from './pointage-phrases';
+import { PROPOSAL_PHRASES } from './proposal-phrases';
 import { PACKING_CONTAINER_PHRASES } from './packing-container-phrases';
 import { AFTER_CLOSE_WITHDRAWAL_PHRASES } from './after-close-withdrawal-phrases';
 import { AFTER_CLOSE_REVISION_PHRASES } from './after-close-revision-phrases';
@@ -219,6 +220,7 @@ export const PHRASES: Readonly<Record<JournalFactType, Phrase>> = {
   ...INVOICE_PHRASES,
   ...PERIOD_QUOTE_PHRASES,
   ...POINTAGE_PHRASES,
+  ...PROPOSAL_PHRASES,
   ...REFUND_PHRASES,
   ...BACKORDER_PHRASES,
   ...ORDER_TRACE_PHRASES,

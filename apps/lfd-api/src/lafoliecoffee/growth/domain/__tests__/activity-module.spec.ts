@@ -173,6 +173,7 @@ describe("moduleOf — la comptabilité", () => {
     ["accounting_settings.pointage_hold_set", "comptabilite"],
     ["order_pointage.pointed", "comptabilite"],
     ["order_pointage.retracted", "comptabilite"],
+    ["accounting_adjustment_proposal.approved", "comptabilite"],
     // La fidélité (2026-09-26) : le ratio, les bons et les ajustements.
     ["loyalty_settings.set", "comptabilite"],
     ["loyalty.voucher_issued", "comptabilite"],
@@ -202,7 +203,7 @@ describe("moduleOf — la comptabilité", () => {
     expect(moduleOf(type)).toBe(module);
   });
 
-  it("le filtre du module ne ramène que ses vingt préfixes", () => {
+  it("le filtre du module ne ramène que ses vingt et un préfixes", () => {
     expect(prefixesOf("comptabilite")).toEqual([
       "legal_entity.",
       "payment_mandate.",
@@ -224,6 +225,7 @@ describe("moduleOf — la comptabilité", () => {
       "collection_batch_attestation.",
       "period_quote.",
       "order_pointage.",
+      "accounting_adjustment_proposal.",
     ]);
   });
 

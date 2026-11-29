@@ -117,6 +117,14 @@ enum StaffResource {
   /// reçoit la cloche (2026-11-29, `plan-pointage-avant-facture.md` § 19).
   /// Accordée à l'écran.
   b2b_accounting_adjustments
+  /// VALIDER LES RATTRAPAGES D'ARGENT DES AUTRES — la validation à deux
+  /// (2026-11-29, `plan-pointage-avant-facture.md` §§ 26 et 29). Accordée à
+  /// l'écran.
+  b2b_accounting_adjustments_approval
+  /// VALIDER SA PROPRE PROPOSITION — l'entorse d'une équipe d'une personne
+  /// (§ 26) ; demande aussi `b2b_accounting_adjustments_approval`. Accordée à
+  /// l'écran.
+  b2b_accounting_adjustments_self_approval
   /// Bloquer / débloquer le prélèvement d'une société (2026-09-25,
   /// `blocage-du-prelevement.md`).
   b2b_deferred_payment_block

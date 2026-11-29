@@ -52,8 +52,9 @@ export interface GroupJudgement {
 
 /**
  * **Ce qui, sur ses bons, retient la facture d'un groupe** — le verdict de v1
- * (`plan-pointage-avant-facture.md`, § 28, « Les sérieux ») : le pointage, et
- * les bloqueurs par bon que l'émission lève (`order_unsettled`,
+ * (`plan-pointage-avant-facture.md`, § 28, « Les sérieux ») : le pointage, les
+ * propositions qui attendent leur validation (§ 29), et les bloqueurs par bon
+ * que l'émission lève (`order_unsettled`,
  * `order_delivery_unknown`), sur les bons qu'elle prendrait. Les manques du
  * vendeur et de l'acheteur sont dits à part, sur le payeur.
  */
@@ -69,6 +70,9 @@ export function orderBlockersOf(
   }
   if (billable.some((order) => order.notPointed === true)) {
     codes.push("order_not_pointed");
+  }
+  if (billable.some((order) => order.adjustmentPendingSince !== undefined)) {
+    codes.push("adjustment_pending");
   }
   return codes;
 }

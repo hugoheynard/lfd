@@ -26,6 +26,9 @@ export class PrismaAccountingAdjustmentLedger extends AccountingAdjustmentLedger
         staffUserId: adjustment.staffUserId,
         recordedAt: adjustment.recordedAt,
         intentKey: adjustment.intentKey,
+        proposalId: adjustment.approval?.proposalId ?? null,
+        approvedByStaffId: adjustment.approval?.approvedByStaffId ?? null,
+        selfApproved: adjustment.approval?.selfApproved ?? null,
       },
     });
   }

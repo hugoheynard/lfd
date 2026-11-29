@@ -11,7 +11,30 @@ export type AdjustmentGesture =
   | "stop_handed_over"
   | "stop_already_handed_over"
   | "stop_brought_back"
-  | "stop_order_cancelled";
+  | "stop_order_cancelled"
+  | "observed_cancellation";
+
+/**
+ * Le motif tracé : chaque geste a sa liste (celle des gestes immédiats,
+ * `AdjustmentReason` ; la cause d'une annulation constatée…), la trace en
+ * garde le code et la phrase.
+ */
+export interface TracedReason {
+  readonly code: string;
+  readonly text: string;
+  describe(): string;
+}
+
+/**
+ * La validation d'un geste validé à deux : sa proposition, qui l'a validé, et
+ * si c'était son auteur (qui en tenait le droit). `null` pour un geste
+ * immédiat.
+ */
+export interface AdjustmentApproval {
+  readonly proposalId: string;
+  readonly approvedByStaffId: string;
+  readonly selfApproved: boolean;
+}
 
 /**
  * Le geste tracé de chaque issue d'un arrêt constaté : le taux de commandes
@@ -42,6 +65,22 @@ export interface StopResolvedAdjustment extends HandoverRecordedAdjustment {
 }
 
 /**
+ * Ce que la trace d'un geste validé à deux demande. `staffUserId` et
+ * `intentKey` sont ceux de l'AUTEUR de la proposition ; le validateur est
+ * dans `approval`.
+ */
+export interface ValidatedAdjustment {
+  readonly id: string;
+  readonly orderId: string;
+  readonly gesture: AdjustmentGesture;
+  readonly reason: TracedReason;
+  readonly staffUserId: string;
+  readonly recordedAt: Date;
+  readonly intentKey: string;
+  readonly approval: AdjustmentApproval;
+}
+
+/**
  * **Un rattrapage fait par la comptabilité** — une ligne par geste, jamais
  * modifiée ni effacée (`accounting_adjustment`, déclencheur en base).
  *
@@ -56,10 +95,12 @@ export class AccountingAdjustment {
     readonly id: string,
     readonly orderId: string,
     readonly gesture: AdjustmentGesture,
-    readonly reason: AdjustmentReason,
+    readonly reason: TracedReason,
+    /** L'auteur du geste — pour un geste validé à deux, celui qui l'a proposé. */
     readonly staffUserId: string,
     readonly recordedAt: Date,
     readonly intentKey: string,
+    readonly approval: AdjustmentApproval | null,
   ) {}
 
   /** Le retrait d'une commande, enregistré après coup. */
@@ -72,6 +113,7 @@ export class AccountingAdjustment {
       adjustment.staffUserId,
       adjustment.recordedAt,
       adjustment.intentKey,
+      null,
     );
   }
 
@@ -88,6 +130,26 @@ export class AccountingAdjustment {
       adjustment.staffUserId,
       adjustment.recordedAt,
       adjustment.intentKey,
+      null,
+    );
+  }
+
+  /**
+   * Un geste d'argent, fait chez son propriétaire à la validation d'une
+   * proposition (l'annulation constatée d'abord). Le validateur n'est l'auteur
+   * que s'il en tenait le droit : la base le revérifie
+   * (`accounting_adjustment_self_approval_true`).
+   */
+  static validated(adjustment: ValidatedAdjustment): AccountingAdjustment {
+    return new AccountingAdjustment(
+      adjustment.id,
+      adjustment.orderId,
+      adjustment.gesture,
+      adjustment.reason,
+      adjustment.staffUserId,
+      adjustment.recordedAt,
+      adjustment.intentKey,
+      adjustment.approval,
     );
   }
 }

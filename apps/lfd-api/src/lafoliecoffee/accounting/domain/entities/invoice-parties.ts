@@ -6,6 +6,7 @@ import {
   type InvoiceSellerFacts,
 } from "../services/invoice-issuance-blockers.js";
 import { orderPointageBlockers } from "../services/order-pointage-blocker.js";
+import { orderProposalBlockers } from "../services/order-proposal-blocker.js";
 import {
   publicPayerMeansBlockers,
   type InvoiceSettlementKind,
@@ -34,8 +35,9 @@ export interface IssuableParties {
  * Juge les parties par `invoiceIssuanceBlockers` (E0), le moyen d'un payeur
  * public par `publicPayerMeansBlockers`, son engagement exigé par
  * `publicCommitmentBlockers` (E7), et les bons par
- * `orderDeliveryBlockers` (M5, lot ZA) et `orderPointageBlockers` (le
- * pointage qui retient la facture), et refuse en citant TOUS les manques
+ * `orderDeliveryBlockers` (M5, lot ZA), `orderPointageBlockers` (le
+ * pointage qui retient la facture) et `orderProposalBlockers` (un rattrapage
+ * d'argent qui attend sa validation), et refuse en citant TOUS les manques
  * — l'écran du dossier et l'émission disent la même chose. Rien n'est
  * comblé : un SIREN vide, un taux absent ou une date de livraison inconnue
  * arrêtent l'émission.
@@ -69,6 +71,7 @@ export function issuableParties(
     ...orderDeliveryBlockers(orders),
     ...orderSettlementBlockers(orders),
     ...orderPointageBlockers(orders),
+    ...orderProposalBlockers(orders),
   ];
   if (blockers.length > 0 || sellerFacts === null || buyer === null) {
     throw new InvoiceIssuanceBlockedError(blockers);

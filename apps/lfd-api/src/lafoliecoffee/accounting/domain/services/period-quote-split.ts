@@ -31,8 +31,10 @@ export interface PeriodQuoteSplit {
  * sans rien à mettre en devis n'en fait pas.
  *
  * Un groupe dont un bon retient la facture faute de pointage (`notPointed`,
- * `plan-pointage-avant-facture.md`, § 28, B3) n'est pas rangé en devis : il
- * reste en entier sur le chemin de la facture, qui le retient en le nommant.
+ * `plan-pointage-avant-facture.md`, § 28, B3), ou parce qu'un rattrapage
+ * d'argent y attend sa validation (`adjustmentPendingSince`, § 29), n'est pas
+ * rangé en devis : il reste en entier sur le chemin de la facture, qui le
+ * retient en le nommant.
  *
  * L'ordre des groupes est gardé : la numérotation reste déterministe.
  */
@@ -44,7 +46,7 @@ export function splitForPeriodQuotes(
   const toIssue: PayerInvoicePlan[] = [];
   for (const group of invoices) {
     const quotable = group.billable.filter((order) => order.settlement !== "unsettled");
-    if (!awaitsQuote(group, sheets) || quotable.length === 0 || heldForPointage(group)) {
+    if (!awaitsQuote(group, sheets) || quotable.length === 0 || heldByAdjustments(group)) {
       toIssue.push(group);
       continue;
     }
@@ -57,10 +59,15 @@ export function splitForPeriodQuotes(
   return { toQuote, toIssue };
 }
 
-/** Un bon du groupe retient sa facture faute de pointage : le groupe entier est retenu. */
-function heldForPointage(group: PayerInvoicePlan): boolean {
+/**
+ * Un bon du groupe retient sa facture — faute de pointage, ou un rattrapage
+ * d'argent qui attend sa validation : le groupe entier est retenu.
+ */
+function heldByAdjustments(group: PayerInvoicePlan): boolean {
   // Les bons que la facture prendrait : un bon signalé hors facture n'a pas à être pointé pour elle.
-  return group.billable.some((order) => order.notPointed === true);
+  return group.billable.some(
+    (order) => order.notPointed === true || order.adjustmentPendingSince !== undefined,
+  );
 }
 
 function awaitsQuote(

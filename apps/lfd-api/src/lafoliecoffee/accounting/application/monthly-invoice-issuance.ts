@@ -93,6 +93,9 @@ export function draftOf(
       ...(order.freeDelivery === undefined ? {} : { freeDelivery: order.freeDelivery }),
       ...(order.settlement === "unsettled" ? { unsettled: true } : {}),
       ...(order.notPointed === true ? { notPointed: true } : {}),
+      ...(order.adjustmentPendingSince === undefined
+        ? {}
+        : { adjustmentPendingSince: order.adjustmentPendingSince }),
     })),
     paymentMeans,
     // Rien n'est payé d'avance sur un bon au compte : il sera prélevé ou viré.

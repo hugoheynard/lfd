@@ -20,6 +20,7 @@ import {
 } from "../../../application/monthly-invoice-support.js";
 import { unique } from "../../../application/unique-ids.js";
 import { ClosureBoardReader } from "../../domain/ports/closure-board.reader.js";
+import { PendingProposalsReader } from "../../domain/ports/pending-proposals.reader.js";
 import { PointageReader } from "../../domain/ports/pointage.reader.js";
 import type { BoardFacts } from "../../domain/services/closure-board.js";
 
@@ -32,7 +33,8 @@ const ONE_DAY_MS = 24 * 60 * 60 * 1000;
  * `[plancher, dernière clôture[`, qui paie pour qui, où en est la facture, ses
  * issues rangées, ce qui range les bons en factures (mandats, moyens, fiches
  * Chorus — `readMonthlyFacts`, la lecture de l'émission), les manques des
- * payeurs, les arrêts ouverts et ce que le pointage en dit. Jamais une
+ * payeurs, les arrêts ouverts, ce que le pointage en dit et les propositions
+ * qui attendent leur validation. Jamais une
  * lecture par payeur ni par clôture.
  */
 @Injectable()
@@ -48,6 +50,7 @@ export class ClosureBoardSource {
     private readonly requirements: PayerCommitmentRequirementsReader,
     private readonly openStops: OpenStopOrdersReader,
     private readonly pointage: PointageReader,
+    private readonly proposals: PendingProposalsReader,
     private readonly clock: Clock,
   ) {}
 
@@ -100,6 +103,7 @@ export class ClosureBoardSource {
       progress: await this.board.progress(),
       outcomes: first === undefined ? [] : await this.board.outcomesSince(legalEntityId, first),
       unpointed: await this.pointage.unpointedAmong(ids),
+      pendingProposals: await this.proposals.pendingAmong(ids),
       openStops: await this.openStopsOf(floor, last),
       contextAt: (closesAt) => ({
         legalEntityId,

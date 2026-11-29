@@ -63,6 +63,7 @@ function facts(overrides: Partial<BoardFacts> = {}): BoardFacts {
     progress: { floorDay: "2026-02-01", lastRunClosure: null },
     outcomes: [],
     unpointed: new Set(),
+    pendingProposals: new Map(),
     openStops: new Set(),
     contextAt: context,
     payerBlockers: () => [],

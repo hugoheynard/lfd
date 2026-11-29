@@ -44,6 +44,7 @@ export type InvoiceIssuanceBlockerCode =
   | "order_delivery_unknown"
   | "order_unsettled"
   | "order_not_pointed"
+  | "adjustment_pending"
   | "buyer_unknown"
   | "buyer_siren_missing"
   | "buyer_vat_missing"
@@ -176,6 +177,8 @@ export interface InvoiceOrderFacts {
    * n'est retenu.
    */
   readonly notPointed?: boolean;
+  /** Un rattrapage d'argent proposé attend sa validation, depuis cet instant (§ 29). Absent = aucun. */
+  readonly adjustmentPendingSince?: Date;
 }
 
 /**

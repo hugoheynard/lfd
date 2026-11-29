@@ -146,6 +146,11 @@ const BATCH_ATTESTATION_KIND = domain('attestation d’un lot de prélèvement',
   psr_read: 'Comptes rendus PSR lus',
 });
 
+/** Le geste d'une proposition de rattrapage (validation à deux, `plan-pointage-avant-facture.md` § 29). */
+export const ADJUSTMENT_PROPOSAL_GESTURE = domain('rattrapage proposé', {
+  observed_cancellation: 'Annulation constatée',
+});
+
 export const ACCOUNTING_VALUES: ValueFamily = {
   enums: [
     VOUCHER_REINSTATEMENT,
@@ -169,5 +174,6 @@ export const ACCOUNTING_VALUES: ValueFamily = {
     KNOWN_BANK_ACCOUNT_REASON,
     BATCH_ATTESTATION_KIND,
     POINTAGE_RETRACTION_CAUSE,
+    ADJUSTMENT_PROPOSAL_GESTURE,
   ],
 };

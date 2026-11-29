@@ -378,6 +378,55 @@ export const ACCOUNTING_FACTS = {
     }),
   ),
 
+  // ─── La validation à deux des rattrapages d'argent
+  // (`plan-pointage-avant-facture.md`, §§ 26, 29 et 30) ───
+  // Sujet : la commande, `subjectLabel` = son numéro à la proposition. Un fait
+  // par transition ; le retour à l'attente après une panne n'en a pas.
+
+  /**
+   * Un rattrapage d'argent proposé, qui attend la validation d'une autre
+   * personne. `reasonCode` : le motif — pour l'annulation constatée, sa cause.
+   */
+  "accounting_adjustment_proposal.proposed": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      proposalId: z.string().min(1),
+      gesture: z.enum(["observed_cancellation"]),
+      reasonCode: z.string().min(1),
+      reason: z.string(),
+    }),
+  ),
+  /** Validée : le geste a eu lieu chez son propriétaire, la trace est écrite. */
+  "accounting_adjustment_proposal.approved": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      proposalId: z.string().min(1),
+      gesture: z.enum(["observed_cancellation"]),
+      /** Vrai : validée par son auteur, qui en tient le droit. */
+      selfApproved: z.boolean(),
+    }),
+  ),
+  /** Refusée par un validateur, avec sa note ; rien n'a changé. */
+  "accounting_adjustment_proposal.rejected": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      proposalId: z.string().min(1),
+      note: z.string().min(1),
+    }),
+  ),
+  /** Retirée par son auteur ; rien n'a changé. */
+  "accounting_adjustment_proposal.withdrawn": fact(
+    payload({ subjectLabel: subjectLabel(), proposalId: z.string().min(1) }),
+  ),
+  /** Le propriétaire du geste l'a refusé à la validation ; la proposition est close. */
+  "accounting_adjustment_proposal.failed": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      proposalId: z.string().min(1),
+      message: z.string().min(1),
+    }),
+  ),
+
   // ─── La fidélité (plan `plan-points-de-fidelite.md`, lot A, 2026-09-26) ───
   // Sujet : le TITULAIRE — la société (`company`) ou la personne (`user`),
   // `subjectLabel` = son nom, omis plutôt qu'inventé quand une personne n'en a

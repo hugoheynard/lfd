@@ -154,6 +154,16 @@ export const CANCELLATION_ACTOR_KIND = domain('auteur d’une annulation', {
   guest: 'Un client invité',
 });
 
+/**
+ * Pourquoi l'équipe a constaté qu'une commande ne partira jamais
+ * (`order.cancelled`, l'annulation constatée) — absent d'une autre annulation.
+ */
+export const OBSERVED_CANCELLATION_CAUSE = domain('cause d’une annulation constatée', {
+  not_delivered_by_us: 'Ni livrée ni remise par nous',
+  customer_absent: 'Client absent',
+  duplicate: 'Doublon d’une autre commande',
+});
+
 /** Le motif choisi par le client dans la liste (`order.cancelled`, lot C6). */
 export const CUSTOMER_CANCELLATION_REASON = domain('motif d’annulation du client', {
   no_longer_needed: 'Plus besoin',
@@ -367,6 +377,7 @@ export const ORDERS_VALUES: ValueFamily = {
     CANCELLATION_ACTOR_KIND,
     CANCELLATION_STAGE,
     CUSTOMER_CANCELLATION_REASON,
+    OBSERVED_CANCELLATION_CAUSE,
     REFUND_STATUS,
     REFUND_REJECTION,
     REFUND_NOT_CREDITED,

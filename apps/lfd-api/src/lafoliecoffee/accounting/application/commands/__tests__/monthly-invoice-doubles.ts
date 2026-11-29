@@ -6,6 +6,7 @@ import {
   OrderHandoverHistoryReader,
   type OrderHandoverHistoryFact,
 } from "../../../../../handover/channels/commerce/index.js";
+import { PendingProposalsReader } from "../../../adjustments/domain/ports/pending-proposals.reader.js";
 import { PointageReader } from "../../../adjustments/domain/ports/pointage.reader.js";
 import type { Invoice } from "../../../domain/entities/invoice.js";
 import { BillingModeDatesReader } from "../../../domain/ports/billing-mode-dates.reader.js";
@@ -301,5 +302,18 @@ export class FixedPointage extends PointageReader {
   unpointedAmong(orderIds: readonly string[]): Promise<ReadonlySet<string>> {
     this.calls.push(orderIds);
     return Promise.resolve(new Set(orderIds.filter((id) => this.unpointed.has(id))));
+  }
+}
+
+/**
+ * Les propositions qui retiennent les bons : celles que `pending` cite, avec
+ * l'instant de leur proposition. Vide par défaut — aucune proposition.
+ */
+export class FixedPendingProposals extends PendingProposalsReader {
+  readonly pending = new Map<string, Date>();
+  pendingAmong(orderIds: readonly string[]): Promise<ReadonlyMap<string, Date>> {
+    return Promise.resolve(
+      new Map([...this.pending].filter(([orderId]) => orderIds.includes(orderId))),
+    );
   }
 }

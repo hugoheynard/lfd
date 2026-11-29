@@ -15,7 +15,9 @@ import type { InvoiceableOrder } from "../../../domain/services/monthly-invoicin
  * - `delivery_unknown` : aucune date de livraison (`order_delivery_unknown`) ;
  * - `inconsistent` : le dossier ne sait pas le facturer (écart au centime,
  *   taux illisible) ;
- * - `open_stop` : un arrêt de tournée est resté ouvert sur lui.
+ * - `open_stop` : un arrêt de tournée est resté ouvert sur lui ;
+ * - `proposal_pending` : un rattrapage d'argent proposé attend sa validation
+ *   (§ 29) — la validation peut défaire ce qu'on pointerait.
  *
  * Un bon qui en porte un ne se pointe pas : l'écart se règle d'abord, par le
  * geste qui le règle. Jamais réparé par la lecture.
@@ -40,6 +42,9 @@ export function pointageGapsOf(
   if (openStop) {
     gaps.push("open_stop");
   }
+  if (order.adjustmentPendingSince !== undefined) {
+    gaps.push("proposal_pending");
+  }
   return gaps;
 }
 
@@ -50,4 +55,6 @@ export const POINTAGE_GAP_LABELS: Readonly<Record<PointageGapCode, string>> = {
   delivery_unknown: "aucune date de livraison — enregistrer son retrait",
   inconsistent: "le dossier ne sait pas le facturer — le signaler à l'équipe technique",
   open_stop: "un arrêt de tournée est resté ouvert — le constater dans « Arrêts ouverts »",
+  proposal_pending:
+    "un rattrapage proposé attend sa validation — le faire valider, refuser ou retirer dans « À valider »",
 };

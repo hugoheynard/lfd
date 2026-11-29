@@ -99,3 +99,26 @@ function timeOf(facts: ResolvedStopFacts): string {
     ? ` (remise le ${moment})`
     : ` (heure non connue, datée du départ de la tournée le ${moment})`;
 }
+
+/** Un geste d'argent fait à la validation d'une proposition, tel que la cloche le dit. */
+export interface ValidatedProposalFacts {
+  readonly adjustment: AccountingAdjustment;
+  /** Le numéro de la commande à la proposition. */
+  readonly reference: string;
+  /** Ce que le geste est, en mots : « annulation constatée ». */
+  readonly label: string;
+}
+
+/** Une proposition validée sonne comme un rattrapage : l'auteur est nommé, la validation dite. */
+export function validatedProposalNotice(facts: ValidatedProposalFacts): AdjustmentNotice {
+  const selfApproved = facts.adjustment.approval?.selfApproved === true;
+  const validation = selfApproved
+    ? "validée par son auteur, qui en tient le droit"
+    : "validée par une autre personne";
+  return {
+    adjustment: facts.adjustment,
+    subject: `Rattrapage : ${facts.label} de ${facts.reference} validée`,
+    bodyBy: (author) =>
+      `${author} a proposé l'${facts.label} de ${facts.reference}, ${validation}. Motif : ${facts.adjustment.reason.describe()}.`,
+  };
+}

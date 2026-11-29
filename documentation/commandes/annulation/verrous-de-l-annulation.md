@@ -4,7 +4,8 @@
 > C3b, C5 et C4 le 2026-10-12 ; marqués _C5_ quand ils viennent du compte). Le
 > client (C6, 2026-10-13) passe par la même transaction et n'en ajoute aucun.
 > L'annulation constatée (V1, 2026-11-29) ajoute la seconde ligne `orders`
-> d'un doublon.
+> d'un doublon ; sa validation à deux (V2, 2026-11-29) prend la proposition
+> AVANT tout le reste.
 > Les gestes eux-mêmes : [`annulation-par-le-staff.md`](annulation-par-le-staff.md)
 > (§C3.4 ter, §C5.3, §C5.4),
 > [`fusion-du-bon.md`](fusion-du-bon.md) (§C3b.5) et
@@ -74,6 +75,8 @@ Ce qui rend le graphe sûr, vérifié dans le code le 2026-10-12 :
 | constitution d'un lot de prélèvement          | entité → lignes `orders` des candidats (`COLLATE "C"`)                                                                                 | bâti (C5) |
 | « régler autrement »                          | ligne `orders`                                                                                                                         | bâti (C5) |
 | annulation constatée (V1)                     | ligne(s) `orders` (`COLLATE "C"`) → journée → feuille → bac → réserve triée par SKU → BL → titulaire du bon → reliquat → remboursement | bâti (V1) |
+| validation d'une proposition (V2)             | proposition (seule, unité 1) ; le geste du commerce hors de ses unités ; proposition → ligne `orders` (chute du pointage, unité 2)     | bâti (V2) |
+| pointage, émission : proposition vivante      | lues SANS verrou sous leurs lignes `orders`                                                                                            | bâti (V2) |
 
 ## L'annulation constatée — _V1_
 
@@ -112,6 +115,24 @@ flowchart LR
 
 Le paiement par carte non payé se ferme chez Stripe AVANT la transaction,
 comme pour toute annulation : aucun verrou n'est tenu pendant l'appel.
+
+### La validation à deux — _V2_
+
+L'annulation constatée ne s'exécute qu'à la validation d'une proposition
+(`accounting_adjustment_proposal`). La validation prend la **proposition
+d'abord**, jamais sous un verrou `orders` :
+
+1. une unité : la proposition (`FOR UPDATE`), `pending → executing`, puis
+   rien d'autre ;
+2. hors de toute unité : le geste du commerce, avec SES transactions et son
+   ordre ci-dessus — Stripe hors verrou ;
+3. une unité : la proposition (`FOR UPDATE`), puis la ligne `orders` que la
+   chute du pointage reprend (`PointageFall`).
+
+Le pointage et l'émission lisent les propositions vivantes **sans les
+verrouiller**, sous leurs propres lignes `orders` : verrouiller la
+proposition là inverserait l'ordre (`orders` → proposition) et ferait
+attendre la validation contre la facture.
 
 ## Annulation contre facture mensuelle — _C5_
 

@@ -1,0 +1,231 @@
+import { z } from "zod";
+
+import { ADJUSTMENT_REASON_TEXT_MAX } from "./accounting-adjustment.js";
+import {
+  OBSERVED_CANCELLATION_CAUSES,
+  type ObservedCancellationCause,
+} from "./observed-cancellation.values.js";
+
+/**
+ * **La validation à deux des rattrapages d'argent**
+ * (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
+ * §§ 26, 29 et 30) : une personne propose, une autre valide, et l'effet n'a
+ * lieu qu'à la validation. L'annulation constatée est le premier geste.
+ *
+ * Lire et proposer : `b2b_accounting_adjustments` ; valider et refuser :
+ * `b2b_accounting_adjustments_approval:write` ; valider sa propre
+ * proposition demande en plus `b2b_accounting_adjustments_self_approval:write`.
+ */
+
+/**
+ * Le sort d'une proposition. 🔴 Valeurs écrites en base
+ * (`accounting_adjustment_proposal.status`, CHECK) : irréversibles.
+ *
+ * - `pending` — en attente de validation : la facture du client est retenue ;
+ * - `executing` — une validation est en cours chez le propriétaire du geste ;
+ * - `approved` — validée, le geste a eu lieu, la trace est écrite ;
+ * - `rejected` — refusée, avec une note ; rien n'a changé ;
+ * - `withdrawn` — retirée par son auteur ; rien n'a changé ;
+ * - `failed` — le propriétaire a refusé le geste à la validation.
+ */
+export const ADJUSTMENT_PROPOSAL_STATUSES = [
+  "pending",
+  "executing",
+  "approved",
+  "rejected",
+  "withdrawn",
+  "failed",
+] as const;
+export type AdjustmentProposalStatus = (typeof ADJUSTMENT_PROPOSAL_STATUSES)[number];
+
+/** Les gestes qui passent par la validation. 🔴 Valeurs écrites en base (CHECK). */
+export const ADJUSTMENT_PROPOSAL_GESTURES = ["observed_cancellation"] as const;
+export type AdjustmentProposalGesture = (typeof ADJUSTMENT_PROPOSAL_GESTURES)[number];
+
+/**
+ * Le motif d'une annulation constatée est sa cause : la trace et le taux la
+ * détaillent comme le motif des autres rattrapages. Le texte libre la suit.
+ */
+export const OBSERVED_CANCELLATION_CAUSE_LABELS: Readonly<
+  Record<ObservedCancellationCause, string>
+> = {
+  not_delivered_by_us: "Ni livrée ni remise par nous",
+  customer_absent: "Client absent",
+  duplicate: "Doublon d'une autre commande",
+};
+
+/** Les régimes d'argent sous lesquels une annulation se lit (règle de l'annulation). */
+export const OBSERVED_CANCELLATION_REGIMES = ["free", "due", "account", "paid"] as const;
+export type ObservedCancellationRegime = (typeof OBSERVED_CANCELLATION_REGIMES)[number];
+
+/**
+ * **Ce que l'auteur a vu** : le régime, le total et ce qui a été encaissé par
+ * carte, en centimes. Le geste exige de le retrouver avant d'écrire.
+ */
+export const observedCancellationSeenSchema = z.strictObject({
+  regime: z.enum(OBSERVED_CANCELLATION_REGIMES),
+  totalCents: z.number().int().min(0),
+  capturedCents: z.number().int().min(0),
+});
+export type ObservedCancellationSeenView = z.infer<typeof observedCancellationSeenSchema>;
+
+/**
+ * `GET admin/accounting/adjustments/orders/:orderId/observed-cancellation/preview?cause=&keptOrderId=`
+ * — sous `b2b_accounting_adjustments:read`. La commande gardée ne se donne
+ * que pour un doublon ; le domaine refuse son absence ou sa présence à tort.
+ */
+export const observedCancellationPreviewQuerySchema = z.object({
+  cause: z.enum(OBSERVED_CANCELLATION_CAUSES),
+  keptOrderId: z.string().min(1).optional(),
+});
+export type ObservedCancellationPreviewQuery = z.infer<
+  typeof observedCancellationPreviewQuerySchema
+>;
+
+/**
+ * L'aperçu d'une annulation constatée : ce que le geste ferait, ou le refus
+ * qu'il dirait. `workshopStage`, `packedAt` et `goods` sont informatifs, hors
+ * de `seen` : jusqu'où la commande est allée dans les ateliers, et ce que
+ * deviendrait sa marchandise si elle était validée aujourd'hui.
+ */
+export type ObservedCancellationPreviewView =
+  | {
+      readonly kind: "closable";
+      readonly seen: ObservedCancellationSeenView;
+      /** Ce que la carte se verra rendre, informatif : jamais comparé. */
+      readonly refundCents: number;
+      /** Au compte : la ligne d'encaissement sera fermée. */
+      readonly closesCollection: boolean;
+      readonly carriesVoucher: boolean;
+      readonly workshopStage: "not_produced" | "produced" | "packed";
+      /** ISO — la fermeture de la feuille de colisage ; `null` hors de `packed`. */
+      readonly packedAt: string | null;
+      readonly goods: "returned_to_stock" | "set_aside";
+    }
+  | { readonly kind: "refused"; readonly code: string; readonly message: string };
+
+/**
+ * `POST admin/accounting/adjustments/orders/:orderId/observed-cancellation/proposal`
+ * — « Constater l'annulation », sous `b2b_accounting_adjustments:write`, une
+ * fois par intention (`Idempotency-Key`). Rien n'est annulé : la proposition
+ * attend la validation d'une autre personne.
+ *
+ * `seen` est celui que l'aperçu a montré : le serveur refait l'aperçu et
+ * refuse s'il diffère. Réponse `201` : `CreatedIdResponse` — l'id de la
+ * proposition.
+ */
+export const proposeObservedCancellationPayloadSchema = z.strictObject({
+  cause: z.enum(OBSERVED_CANCELLATION_CAUSES),
+  keptOrderId: z.string().min(1).nullable().default(null),
+  reason: z.string().max(ADJUSTMENT_REASON_TEXT_MAX).default(""),
+  /** « Prévenir le client par e-mail » — décochée par défaut. */
+  notifyCustomer: z.boolean().default(false),
+  seen: observedCancellationSeenSchema,
+});
+export type ProposeObservedCancellationPayload = z.infer<
+  typeof proposeObservedCancellationPayloadSchema
+>;
+
+/** La note d'un refus tient en ces caractères. */
+export const ADJUSTMENT_PROPOSAL_NOTE_MAX = 500;
+
+/**
+ * `POST admin/accounting/adjustments/proposals/:id/rejection` — sous
+ * `b2b_accounting_adjustments_approval:write`. La note est obligatoire : le
+ * domaine refuse une note vide.
+ */
+export const rejectAdjustmentProposalPayloadSchema = z.strictObject({
+  note: z.string().max(ADJUSTMENT_PROPOSAL_NOTE_MAX),
+});
+export type RejectAdjustmentProposalPayload = z.infer<typeof rejectAdjustmentProposalPayloadSchema>;
+
+/**
+ * Ce que le geste a rendu à sa validation, plat : rien pour une annulation
+ * constatée ; la commande créée pour un complément.
+ */
+export type AdjustmentGestureResultView = Readonly<Record<string, string | boolean | null>>;
+
+/**
+ * Réponse de `POST admin/accounting/adjustments/proposals/:id/approval` :
+ * l'id de la trace écrite, si la proposition l'était déjà — un second
+ * validateur arrivé après le premier lit « déjà validée », sans erreur —, et
+ * ce que le geste a rendu.
+ */
+export interface AdjustmentProposalApprovalView {
+  readonly adjustmentId: string;
+  readonly alreadyApproved: boolean;
+  readonly result: AdjustmentGestureResultView;
+}
+
+export const ADJUSTMENT_PROPOSALS_MAX_PAGE_SIZE = 100;
+export const ADJUSTMENT_PROPOSALS_DEFAULT_PAGE_SIZE = 50;
+
+/**
+ * `GET admin/accounting/adjustments/proposals?status=&mine=&page=&pageSize=`
+ * — sous `b2b_accounting_adjustments:read`. `mine=true` : les propositions de
+ * l'appelant (« Mes propositions »). Une taille au-delà du plafond est un
+ * refus, pas une page ramenée au plafond.
+ */
+export const adjustmentProposalsQuerySchema = z.object({
+  status: z.enum(ADJUSTMENT_PROPOSAL_STATUSES).optional(),
+  mine: z.enum(["true", "false"]).default("false"),
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(ADJUSTMENT_PROPOSALS_MAX_PAGE_SIZE)
+    .default(ADJUSTMENT_PROPOSALS_DEFAULT_PAGE_SIZE),
+});
+export type AdjustmentProposalsQuery = z.infer<typeof adjustmentProposalsQuerySchema>;
+
+/** Ce que propose une annulation constatée : la cause, la commande gardée, le silence, et `seen`. */
+export interface ObservedCancellationActView {
+  readonly gesture: "observed_cancellation";
+  readonly cause: ObservedCancellationCause;
+  readonly keptOrderId: string | null;
+  readonly notifyCustomer: boolean;
+  readonly seen: ObservedCancellationSeenView;
+}
+
+/** Une proposition, telle que « À valider » et « Mes propositions » la montrent. */
+export interface AdjustmentProposalView {
+  readonly id: string;
+  readonly orderId: string;
+  /** Le numéro de la commande à la proposition. */
+  readonly orderReference: string;
+  readonly act: ObservedCancellationActView;
+  /** Le texte libre saisi, vide s'il n'y en a pas ; le motif est la cause. */
+  readonly reason: string;
+  readonly status: AdjustmentProposalStatus;
+  readonly proposedByStaffId: string;
+  /** Le nom de l'auteur, `null` faute de fiche lisible. */
+  readonly proposedByName: string | null;
+  /** ISO. */
+  readonly proposedAt: string;
+  /** Vrai : l'appelant en est l'auteur. */
+  readonly mine: boolean;
+  /** ISO — depuis quand une validation est en cours ; `null` hors de `executing`. */
+  readonly executingSince: string | null;
+  readonly decidedByStaffId: string | null;
+  readonly decidedByName: string | null;
+  /** ISO. */
+  readonly decidedAt: string | null;
+  /** La note d'un refus. */
+  readonly decisionNote: string | null;
+  /** Le refus du propriétaire, pour une proposition `failed`. */
+  readonly failureMessage: string | null;
+  /** La trace écrite à la validation. */
+  readonly adjustmentId: string | null;
+  /** Ce que le geste a rendu, pour une proposition validée ; `null` sinon. */
+  readonly result: AdjustmentGestureResultView | null;
+}
+
+/** Une page de propositions, de la plus récente à la plus ancienne. */
+export interface AdjustmentProposalsView {
+  readonly proposals: readonly AdjustmentProposalView[];
+  /** Toutes les propositions du filtre, pas celles de la page. */
+  readonly total: number;
+  readonly page: number;
+  readonly pageSize: number;
+}

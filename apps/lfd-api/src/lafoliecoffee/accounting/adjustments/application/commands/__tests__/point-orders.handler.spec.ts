@@ -18,6 +18,7 @@ import type { OrdersPointedEvent } from "../../../domain/events/pointage.events.
 import { PointableOrdersReader } from "../../../domain/ports/pointable-orders.reader.js";
 import { MemoryPointages, StepRowsLock, type Steps } from "../../__tests__/pointage-doubles.js";
 import { PointOrdersCommand } from "../point-orders.command.js";
+import { FixedPendingProposals } from "../../../../application/commands/__tests__/monthly-invoice-doubles.js";
 import { PointOrdersHandler } from "../point-orders.handler.js";
 
 /** Instants comparés entre eux seulement, jamais au mur. */
@@ -90,6 +91,7 @@ function harness() {
     stops,
     new Floor(),
     pointages,
+    new FixedPendingProposals(),
     new StepRowsLock(steps),
     events,
     inMemoryIntents(),

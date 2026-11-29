@@ -286,6 +286,9 @@ const PREFIXES: Readonly<Record<ActivityModule, readonly string[]>> = {
     // Le pointage d'une commande avant sa facture, posé et retiré sous
     // `b2b_accounting_adjustments` (`plan-pointage-avant-facture.md`, § 27).
     "order_pointage.",
+    // La validation à deux des rattrapages d'argent : proposée, validée,
+    // refusée, retirée, échouée (`plan-pointage-avant-facture.md`, § 29).
+    "accounting_adjustment_proposal.",
   ],
   // Le fonds d'images : un bloc à lui depuis le 2026-09-23, avec son droit
   // (`media_library`). Rangé sous `pim` jusqu'au 2026-10-10.

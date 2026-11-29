@@ -82,6 +82,8 @@ export interface InvoiceOrderReference {
   readonly unsettled?: boolean;
   /** Tenu d'être pointé et pas pointé : le bloqueur retient la facture (pointage, § 28). Absent = rien. */
   readonly notPointed?: boolean;
+  /** Un rattrapage d'argent proposé attend sa validation : le bloqueur retient la facture (§ 29). */
+  readonly adjustmentPendingSince?: Date;
   /**
    * La livraison offerte du bon, figée à l'émission : la pièce la dit sans
    * relire la commande. Absente = rien d'offert, ou pièce émise avant.

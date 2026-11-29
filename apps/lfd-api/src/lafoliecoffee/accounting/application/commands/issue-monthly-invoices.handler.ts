@@ -5,6 +5,7 @@ import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { DomainEventPublisher } from "../../../../platform/events/domain-event-publisher.js";
 import { IdGenerator } from "../../../../platform/id/id-generator.js";
 import { Clock } from "../../../../platform/time/clock.js";
+import { PendingProposalsReader } from "../../adjustments/domain/ports/pending-proposals.reader.js";
 import { PointageReader } from "../../adjustments/domain/ports/pointage.reader.js";
 import { InvoiceSignalledEvent } from "../../domain/events/invoice-autopilot.events.js";
 import {
@@ -31,7 +32,10 @@ import { PayersCollectionMeansReader } from "../../domain/ports/payers-collectio
 import { StatementBuyerReader } from "../../domain/ports/statement-buyer.reader.js";
 import type { BillingCycle } from "../../domain/services/billing-cycle.js";
 import type { MonthlyInvoiceReport } from "../../domain/services/monthly-invoice-report.js";
-import { withPointage } from "../../domain/services/invoice-group-under-lock.js";
+import {
+  withPendingProposals,
+  withPointage,
+} from "../../domain/services/invoice-group-under-lock.js";
 import type { InvoicingCalendar } from "../../domain/services/invoicing-calendar.js";
 import {
   invoicingMomentOf,
@@ -100,7 +104,8 @@ import { IssueMonthlyInvoicesCommand } from "./issue-monthly-invoices.command.js
  *   facturés — aucune issue, le rapport les compte (`quoted`) ;
  * - un bon tenu d'être pointé et qui ne l'est pas retient la facture de son
  *   groupe (`order_not_pointed`), avant tout devis, relu sous le verrou
- *   (`plan-pointage-avant-facture.md`, § 28).
+ *   (`plan-pointage-avant-facture.md`, § 28) ; de même un bon qu'un
+ *   rattrapage d'argent proposé attend de valider (`adjustment_pending`, § 29).
  *
  * ⚠️ L'échéance est celle du calendrier AU JOUR de l'émission : un lot
  * préparé tard (D4) prélève après elle ; la facture ne se réécrit pas.
@@ -129,6 +134,7 @@ export class IssueMonthlyInvoicesHandler implements ICommandHandler<
     private readonly requirements: PayerCommitmentRequirementsReader,
     private readonly quotes: PeriodQuoteShelver,
     private readonly pointage: PointageReader,
+    private readonly proposals: PendingProposalsReader,
     private readonly ids: IdGenerator,
     private readonly events: DomainEventPublisher,
     private readonly clock: Clock,
@@ -181,9 +187,10 @@ export class IssueMonthlyInvoicesHandler implements ICommandHandler<
     const periodLabel = periodLabelOf(period);
     const floor = await this.openFloor(periodLabel, closesAt);
     const read = await this.reader.uninvoicedOrders(floor, closesAt);
-    const orders = withPointage(
-      read,
-      await this.pointage.unpointedAmong(read.map((order) => order.orderId)),
+    const readIds = read.map((order) => order.orderId);
+    const orders = withPendingProposals(
+      withPointage(read, await this.pointage.unpointedAmong(readIds)),
+      await this.proposals.pendingAmong(readIds),
     );
     const follows = await this.reader.billingFollowsOf(unique(orders.map((o) => o.companyId)));
     const invoiced = await this.reader.invoicedGroups(legalEntityId, closesAt);
@@ -236,8 +243,11 @@ export class IssueMonthlyInvoicesHandler implements ICommandHandler<
     let key = outcomeKey(planned, issuance);
     try {
       return await this.uow.run(async () => {
-        const { rows, cancelled, commitments, pointage } = this;
-        const payer = await liveGroupUnderLock({ rows, cancelled, commitments, pointage }, planned);
+        const { rows, cancelled, commitments, pointage, proposals } = this;
+        const payer = await liveGroupUnderLock(
+          { rows, cancelled, commitments, pointage, proposals },
+          planned,
+        );
         if (payer === null) {
           return { kind: "void", payerCompanyId: payerId };
         }

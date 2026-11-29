@@ -23,7 +23,8 @@ export const POINTAGE_NOTE_MAX = 500;
 
 /**
  * Les écarts de v1 d'un bon — ceux que le dépôt sait lire (§ 27). Un bon qui
- * en porte un ne se pointe pas.
+ * en porte un ne se pointe pas. `proposal_pending` : un rattrapage d'argent
+ * proposé attend sa validation (§ 29, V2).
  */
 export const POINTAGE_GAP_CODES = [
   "unsettled",
@@ -31,6 +32,7 @@ export const POINTAGE_GAP_CODES = [
   "delivery_unknown",
   "inconsistent",
   "open_stop",
+  "proposal_pending",
 ] as const;
 export type PointageGapCode = (typeof POINTAGE_GAP_CODES)[number];
 
@@ -39,7 +41,7 @@ export type PointageGapCode = (typeof POINTAGE_GAP_CODES)[number];
  * bloqueurs de l'émission que la vue sait dire bon par bon.
  */
 export type PointageOrderBlockerCode =
-  "order_not_pointed" | "order_unsettled" | "order_delivery_unknown";
+  "order_not_pointed" | "order_unsettled" | "order_delivery_unknown" | "adjustment_pending";
 
 /**
  * Le sort d'une facture à sa clôture : `will_leave`, elle partira si rien ne

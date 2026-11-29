@@ -31,9 +31,15 @@ const MEASURE_ID = "measure";
  * rattrapage, ni souffrance. Elle reste au dénominateur et compte comme passée
  * par le flux (décidé le 2026-11-29, `plan-pointage-avant-facture.md` § 23).
  *
- * Deux tables du même bloc et du même
- * schéma, `orders` et `accounting_adjustment` ; la trace n'a pas de clé
- * étrangère, d'où l'`EXISTS` plutôt qu'une relation.
+ * Une commande qu'une proposition VIVANTE retient (en attente, ou une
+ * validation en cours) est en souffrance, même déjà rattrapée : elle ne
+ * devient « rattrapée » qu'à l'exécution, quand la trace est écrite
+ * (`plan-pointage-avant-facture.md`, §§ 26 et 29).
+ *
+ * Trois tables du même bloc et du même schéma, `orders`,
+ * `accounting_adjustment` et `accounting_adjustment_proposal` ; ni la trace
+ * ni la proposition n'ont de clé étrangère, d'où les `EXISTS` plutôt qu'une
+ * relation.
  *
  * Le règlement suit `ON_ACCOUNT_ORDER` (`prisma-counter-account-outstanding.reader.ts`,
  * relu le 2026-11-29) : la caisse de la boutique, sinon au compte quand rien
@@ -49,6 +55,10 @@ function servedOrders(window: DayWindow, openStopOrderIds: readonly string[]): P
            EXISTS (
              SELECT 1 FROM "public"."accounting_adjustment" a WHERE a."order_id" = o."id"
            ) AS adjusted,
+           EXISTS (
+             SELECT 1 FROM "public"."accounting_adjustment_proposal" p
+              WHERE p."order_id" = o."id" AND p."status" IN ('pending', 'executing')
+           ) AS proposal_live,
            (o."status" <> 'no_show'
              AND (o."handed_over_at" IS NULL OR o."id" = ANY (${[...openStopOrderIds]}::text[])))
              AS unresolved
@@ -56,17 +66,29 @@ function servedOrders(window: DayWindow, openStopOrderIds: readonly string[]): P
      WHERE ${servedIn(window)}`;
 }
 
-/** « Servie dans la fenêtre » : le jour demandé y tombe, ni brouillon ni annulée. */
+/**
+ * « Servie dans la fenêtre » : le jour demandé y tombe, ni brouillon ni
+ * annulée — sauf une commande touchée par un rattrapage, qui compte toujours
+ * (`plan-pointage-avant-facture.md`, § 30, S4) : une annulation constatée, ou
+ * l'arrêt constaté d'une commande annulée, a demandé un geste manuel.
+ */
 function servedIn(window: DayWindow): Prisma.Sql {
   return Prisma.sql`o."requested_delivery_date" >= ${window.from}::date
        AND o."requested_delivery_date" < ${window.to}::date
-       AND o."status" NOT IN ('draft', 'cancelled')`;
+       AND (o."status" NOT IN ('draft', 'cancelled')
+            OR EXISTS (
+              SELECT 1 FROM "public"."accounting_adjustment" t WHERE t."order_id" = o."id"
+            ))`;
 }
 
-/** Les trois comptes d'un groupe : une commande rattrapée n'est jamais aussi en souffrance. */
+/**
+ * Les trois comptes d'un groupe, exclusifs : une proposition vivante met la
+ * commande en souffrance, même rattrapée ; sinon, une commande rattrapée
+ * n'est jamais aussi en souffrance.
+ */
 const COUNTS = Prisma.sql`COUNT(*)::int AS served,
-       COUNT(*) FILTER (WHERE adjusted)::int AS adjusted,
-       COUNT(*) FILTER (WHERE NOT adjusted AND unresolved)::int AS suffering`;
+       COUNT(*) FILTER (WHERE adjusted AND NOT proposal_live)::int AS adjusted,
+       COUNT(*) FILTER (WHERE proposal_live OR (NOT adjusted AND unresolved))::int AS suffering`;
 
 interface CellRow {
   readonly fulfillment: string;

@@ -79,6 +79,23 @@ export function withPointage(
   });
 }
 
+/**
+ * **Les bons, marqués des propositions qui les retiennent** :
+ * `adjustmentPendingSince` posé sur ceux que `pending` cite, ôté des autres —
+ * une proposition décidée depuis la préparation ne retient plus rien, une
+ * proposition faite depuis retient.
+ */
+export function withPendingProposals(
+  orders: readonly InvoiceableOrder[],
+  pending: ReadonlyMap<string, Date>,
+): readonly InvoiceableOrder[] {
+  return orders.map((order) => {
+    const { adjustmentPendingSince: _previous, ...rest } = order;
+    const since = pending.get(order.orderId);
+    return since === undefined ? rest : { ...rest, adjustmentPendingSince: since };
+  });
+}
+
 /** Le groupe d'une facture, ses bons relus par {@link withPointage}. */
 export function groupWithPointage(
   group: PayerInvoicePlan,
@@ -88,5 +105,17 @@ export function groupWithPointage(
     ...group,
     billable: withPointage(group.billable, unpointed),
     unbillable: withPointage(group.unbillable, unpointed),
+  };
+}
+
+/** Le groupe d'une facture, ses bons relus par {@link withPendingProposals}. */
+export function groupWithPendingProposals(
+  group: PayerInvoicePlan,
+  pending: ReadonlyMap<string, Date>,
+): PayerInvoicePlan {
+  return {
+    ...group,
+    billable: withPendingProposals(group.billable, pending),
+    unbillable: withPendingProposals(group.unbillable, pending),
   };
 }

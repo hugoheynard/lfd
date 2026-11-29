@@ -289,6 +289,25 @@ export const staffResourceSchema = z.enum([
    */
   "b2b_accounting_adjustments",
   /**
+   * **Valider les rattrapages d'argent des autres** — la validation à deux
+   * (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
+   * §§ 26 et 29) : un rattrapage qui change un montant (l'annulation constatée
+   * d'abord) est proposé par une personne et n'a lieu qu'à la validation
+   * d'une autre. `:write` valide ou refuse ; `:read` n'ouvre rien, la liste se
+   * lit avec `b2b_accounting_adjustments:read`. Ajoutée sans être accordée :
+   * elle s'accorde à l'écran ; la graine ne la donne qu'à l'administrateur.
+   */
+  "b2b_accounting_adjustments_approval",
+  /**
+   * **Valider sa propre proposition** (§ 26, « Le réglage … est retiré ») :
+   * l'entorse à la validation à deux, pour une équipe d'une personne. Un
+   * droit et pas un réglage, pour que l'auteur ne puisse pas se l'accorder le
+   * temps d'un geste ; la trace marque la validation par son auteur. Il ne
+   * suffit pas seul : valider demande aussi `…_approval:write`. Ajoutée sans
+   * être accordée ; la graine ne la donne qu'à l'administrateur.
+   */
+  "b2b_accounting_adjustments_self_approval",
+  /**
    * **Bloquer ou débloquer le prélèvement** d'une société au crédit (Hugo,
    * 2026-09-25 : « c'est rôle comptabilité seulement »).
    *
@@ -970,6 +989,8 @@ export const STAFF_RESOURCE_LABELS: Readonly<Record<StaffResource, string>> = {
   b2b_payments: "Moyens de paiement",
   b2b_accounting: "Comptabilité",
   b2b_accounting_adjustments: "Rattrapages",
+  b2b_accounting_adjustments_approval: "Validation des rattrapages",
+  b2b_accounting_adjustments_self_approval: "Valider ses propres rattrapages",
   b2b_deferred_payment_block: "Blocage du prélèvement",
   b2b_collection_means: "Moyen d'encaissement",
   b2b_in_house_payers: "Restaurants maison",
@@ -1137,6 +1158,10 @@ export const ROLE_GRANTS: Readonly<Record<StaffRole, RoleGrants>> = {
     // L'administrateur seul (2026-11-29, rattrapages, P3) : en production,
     // accordée à l'écran.
     b2b_accounting_adjustments: "write",
+    // L'administrateur seul (2026-11-29, validation à deux, V2) : en
+    // production, accordées à l'écran.
+    b2b_accounting_adjustments_approval: "write",
+    b2b_accounting_adjustments_self_approval: "write",
     b2b_deferred_payment_block: "write",
     b2b_collection_means: "write",
     // La graine seule : en production, le geste s'accorde à l'écran.

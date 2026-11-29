@@ -35,6 +35,7 @@ import { AdminCollectionReturnsController } from "./http/admin-collection-return
 import { ISSUED_INVOICE_PROVIDERS } from "./issued-invoice.providers.js";
 import { Module } from "@nestjs/common";
 
+import { OrdersModule } from "../orders/orders.module.js";
 import { CancelCollectionBatchHandler } from "./application/commands/cancel-collection-batch.handler.js";
 import { RecordCollectionBatchDownloadHandler } from "./application/commands/record-collection-batch-download.handler.js";
 import {
@@ -254,6 +255,10 @@ import { PrismaOrderRowsLock } from "./infrastructure/prisma-order-rows-lock.js"
  * ne choisit pas le bucket dans lequel il écrit.
  */
 @Module({
+  // L'annulation constatée et le numéro d'une commande, que la validation à
+  // deux des rattrapages appelle (`plan-pointage-avant-facture.md`, § 29) :
+  // `OrdersModule` n'importe pas la comptabilité, il n'y a pas de cycle.
+  imports: [OrdersModule],
   controllers: [
     AdminCollectionReturnsController,
     // Trois surfaces sur la même adresse de base : le registre, ce qui décide

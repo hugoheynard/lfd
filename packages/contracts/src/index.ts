@@ -3853,3 +3853,33 @@ export type {
 } from "./accounting-adjustment-flow-rate.js";
 export { OBSERVED_CANCELLATION_CAUSES } from "./observed-cancellation.values.js";
 export type { ObservedCancellationCause } from "./observed-cancellation.values.js";
+export {
+  ADJUSTMENT_PROPOSAL_GESTURES,
+  ADJUSTMENT_PROPOSAL_NOTE_MAX,
+  ADJUSTMENT_PROPOSAL_STATUSES,
+  ADJUSTMENT_PROPOSALS_DEFAULT_PAGE_SIZE,
+  ADJUSTMENT_PROPOSALS_MAX_PAGE_SIZE,
+  adjustmentProposalsQuerySchema,
+  OBSERVED_CANCELLATION_CAUSE_LABELS,
+  OBSERVED_CANCELLATION_REGIMES,
+  observedCancellationPreviewQuerySchema,
+  observedCancellationSeenSchema,
+  proposeObservedCancellationPayloadSchema,
+  rejectAdjustmentProposalPayloadSchema,
+} from "./accounting-adjustment-proposal.js";
+export type {
+  AdjustmentGestureResultView,
+  AdjustmentProposalApprovalView,
+  AdjustmentProposalGesture,
+  AdjustmentProposalsQuery,
+  AdjustmentProposalStatus,
+  AdjustmentProposalsView,
+  AdjustmentProposalView,
+  ObservedCancellationActView,
+  ObservedCancellationPreviewQuery,
+  ObservedCancellationPreviewView,
+  ObservedCancellationRegime,
+  ObservedCancellationSeenView,
+  ProposeObservedCancellationPayload,
+  RejectAdjustmentProposalPayload,
+} from "./accounting-adjustment-proposal.js";

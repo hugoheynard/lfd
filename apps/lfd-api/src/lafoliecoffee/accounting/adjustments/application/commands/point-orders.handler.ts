@@ -19,6 +19,7 @@ import { OrderRowsLock } from "../../../domain/ports/order-rows-lock.js";
 import { parsePeriodClosure } from "../../../domain/services/invoicing-closures.js";
 import { parisDay } from "../../../domain/services/pending-order-cycle.js";
 import { unique } from "../../../application/unique-ids.js";
+import { withPendingProposals } from "../../../domain/services/invoice-group-under-lock.js";
 import { OrderPointage } from "../../domain/entities/order-pointage.js";
 import {
   PointagePayerNotFoundError,
@@ -26,6 +27,7 @@ import {
 } from "../../domain/errors/pointage-errors.js";
 import { OrdersPointedEvent } from "../../domain/events/pointage.events.js";
 import { OrderPointageRepository } from "../../domain/ports/order-pointage.repository.js";
+import { PendingProposalsReader } from "../../domain/ports/pending-proposals.reader.js";
 import { PointableOrdersReader } from "../../domain/ports/pointable-orders.reader.js";
 import { pointageBatchOf, pointageFaults } from "../../domain/services/pointage-batch.js";
 import { PointOrdersCommand } from "./point-orders.command.js";
@@ -46,6 +48,7 @@ export const POINT_ORDERS_GESTURE = "accounting.adjustments.point-orders";
  *    après (il est pointé) ;
  * 2. les bons relus dans l'assiette de la facture, et le lot refusé EN
  *    ENTIER si l'un n'y est pas, est d'un autre payeur, ou porte un écart —
+ *    une proposition qui attend sa validation comprise (`proposal_pending`) ;
  *    la phrase nomme chaque bon fautif ;
  * 3. les bons déjà pointés ignorés, les autres pointés, et un fait au
  *    journal pour le geste.
@@ -64,6 +67,7 @@ export class PointOrdersHandler implements ICommandHandler<PointOrdersCommand, v
     private readonly openStops: OpenStopOrdersReader,
     private readonly floors: InvoicingFloorReader,
     private readonly pointages: OrderPointageRepository,
+    private readonly proposals: PendingProposalsReader,
     private readonly rows: OrderRowsLock,
     private readonly events: DomainEventPublisher,
     private readonly intents: OncePerIntent,
@@ -130,7 +134,12 @@ export class PointOrdersHandler implements ICommandHandler<PointOrdersCommand, v
     openStops: ReadonlySet<string>,
   ): Promise<readonly OrderPointage[]> {
     await this.rows.lockAll(batch);
-    const found = await this.pointable.amongIds(batch);
+    // Une proposition vivante est un écart : lue sous le verrou des lignes
+    // `orders`, sans verrouiller la proposition (la validation la prend avant).
+    const found = withPendingProposals(
+      await this.pointable.amongIds(batch),
+      await this.proposals.pendingAmong(batch),
+    );
     const follows = await this.follows.billingFollowsOf(unique(found.map((o) => o.companyId)));
     const payerId = command.payerCompanyId;
     const faults = pointageFaults({ batch, found, follows, payerId, openStops });

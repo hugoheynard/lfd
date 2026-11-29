@@ -4,23 +4,32 @@
 /// (déclencheur dans `20261129100200_la_trace_des_rattrapages`) ; le taux de
 /// commandes sans rattrapage se compte sur elle.
 model AccountingAdjustment {
-  id          String   @id
+  id                String   @id
   /// Opaque : la commande du commerce, sans clé étrangère.
-  orderId     String   @map("order_id")
+  orderId           String   @map("order_id")
   /// Le geste tracé, liste fermée (CHECK `accounting_adjustment_gesture_known`) :
   /// `handover_recorded`, `stop_handed_over`, `stop_already_handed_over`,
-  /// `stop_brought_back`, `stop_order_cancelled`. Un geste neuf élargit le
-  /// CHECK par migration.
-  gesture     String
+  /// `stop_brought_back`, `stop_order_cancelled`, `observed_cancellation`. Un
+  /// geste neuf élargit le CHECK par migration.
+  gesture           String
   /// Le code du motif, liste fermée (CHECK) : c'est lui que le taux détaille.
-  reasonCode  String   @map("reason_code")
+  reasonCode        String   @map("reason_code")
   /// Le motif en toutes lettres — libellé, puis le texte saisi s'il y en a un.
-  reason      String
+  reason            String
   /// La fiche staff de qui a fait le geste.
-  staffUserId String   @map("staff_user_id")
-  recordedAt  DateTime @map("recorded_at") @db.Timestamptz(3)
-  /// La clé d'intention de l'écran : un geste, une ligne.
-  intentKey   String   @map("intent_key")
+  staffUserId       String   @map("staff_user_id")
+  recordedAt        DateTime @map("recorded_at") @db.Timestamptz(3)
+  /// La clé d'intention de l'écran : un geste, une ligne. Pour un geste
+  /// validé à deux, celle de la proposition de son auteur.
+  intentKey         String   @map("intent_key")
+  /// La proposition validée qui a fait ce geste ; `NULL` pour un geste
+  /// immédiat (retrait, arrêt). Les trois colonnes vont ensemble (CHECK
+  /// `accounting_adjustment_approval_whole`).
+  proposalId        String?  @unique @map("proposal_id")
+  /// La fiche staff qui a validé — celle qui a achevé la validation.
+  approvedByStaffId String?  @map("approved_by_staff_id")
+  /// Vrai : validée par son auteur, qui tenait le droit de le faire.
+  selfApproved      Boolean? @map("self_approved")
 
   @@unique([staffUserId, intentKey])
   @@index([orderId])
@@ -100,5 +109,63 @@ model OrderPointageHold {
   updatedByStaffId String?  @map("updated_by_staff_id")
 
   @@map("order_pointage_hold")
+  @@schema("public")
+}
+
+/// **UNE PROPOSITION DE RATTRAPAGE D'ARGENT** — la validation à deux
+/// (`plan-pointage-avant-facture.md`, §§ 26, 29 et 30) : une personne propose,
+/// une autre valide, et le geste n'a lieu chez son propriétaire qu'à la
+/// validation. Une seule proposition VIVANTE (`pending`, `executing`) par
+/// commande : index unique PARTIEL `accounting_adjustment_proposal_live_unique`,
+/// posé en SQL par la migration (Prisma ne le décrit pas). Écrite par
+/// `lafoliecoffee/accounting/adjustments/`, lue par l'émission de la facture et
+/// le pointage par le port `PendingProposalsReader` que ce contexte publie.
+model AccountingAdjustmentProposal {
+  id                 String    @id
+  /// Opaque : la commande du commerce, sans clé étrangère.
+  orderId            String    @map("order_id")
+  /// Le numéro de la commande à la proposition : la cloche, le journal et
+  /// l'écran la nomment sans relire le commerce.
+  orderReference     String    @map("order_reference")
+  /// Le geste proposé, liste fermée (CHECK) : `observed_cancellation`.
+  gesture            String
+  /// Ce que le geste demande, validé par le schéma du geste à l'écriture et
+  /// à la relecture.
+  payload            Json
+  /// Ce que l'auteur a vu, et que le propriétaire exige de retrouver.
+  seen               Json
+  /// Le motif, liste fermée par geste (CHECK) — la cause d'une annulation constatée.
+  reasonCode         String    @map("reason_code")
+  /// Le texte libre saisi, vide s'il n'y en a pas.
+  reason             String
+  /// La fiche staff de qui a proposé.
+  proposedByStaffId  String    @map("proposed_by_staff_id")
+  proposedAt         DateTime  @map("proposed_at") @db.Timestamptz(3)
+  /// La clé d'intention de l'écran qui a proposé : une proposition par geste.
+  intentKey          String    @map("intent_key")
+  /// `pending`, `executing`, `approved`, `rejected`, `withdrawn`, `failed` (CHECK).
+  status             String
+  /// En `executing` seulement (CHECK) : qui valide, depuis quand.
+  executingByStaffId String?   @map("executing_by_staff_id")
+  executingSince     DateTime? @map("executing_since") @db.Timestamptz(3)
+  /// Décidée (validée, refusée, retirée, échouée) : par qui, quand (CHECK).
+  decidedByStaffId   String?   @map("decided_by_staff_id")
+  decidedAt          DateTime? @map("decided_at") @db.Timestamptz(3)
+  /// La note d'un refus, obligatoire (CHECK).
+  decisionNote       String?   @map("decision_note")
+  /// Le refus du propriétaire d'une proposition échouée, obligatoire (CHECK).
+  failureMessage     String?   @map("failure_message")
+  /// La trace écrite à la validation, obligatoire pour une validée (CHECK).
+  adjustmentId       String?   @map("adjustment_id")
+  /// Ce que le geste a rendu à la validation, plat (chaînes, booléens, `null`) :
+  /// obligatoire pour une validée, absent sinon (CHECK). Vide pour une
+  /// annulation constatée.
+  result             Json?
+
+  /// Le nom que Postgres a gardé, tronqué à 63 caractères par la migration.
+  @@unique([proposedByStaffId, intentKey], map: "accounting_adjustment_proposal_author_intent_key")
+  @@index([orderId])
+  @@index([status, proposedAt])
+  @@map("accounting_adjustment_proposal")
   @@schema("public")
 }
