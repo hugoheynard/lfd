@@ -17,4 +17,14 @@ export interface DeliveryNoteVersionRecord {
  */
 export abstract class DeliveryNoteVersionWriter {
   abstract record(version: DeliveryNoteVersionRecord): Promise<void>;
+
+  /**
+   * {@link record} par lot, même règle : une version déjà rangée reste telle
+   * quelle. Le défaut range une à une ; l'adaptateur Prisma en une requête.
+   */
+  async recordMany(versions: readonly DeliveryNoteVersionRecord[]): Promise<void> {
+    for (const version of versions) {
+      await this.record(version);
+    }
+  }
 }

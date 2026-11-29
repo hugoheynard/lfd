@@ -33,6 +33,12 @@ export interface DeliveryNoteOnOrder {
   readonly billing: DeliveryNoteOrderBilling;
 }
 
+/** Un bon à composer : sa commande et son numéro. */
+export interface ClientNoteRef {
+  readonly orderId: string;
+  readonly number: string;
+}
+
 /**
  * Ce que la commande dit d'un BL — **lu par le bon de commande du client**
  * (`clientSheetOf`) plutôt que recomposé : le BL nomme le client, l'adresse et
@@ -106,15 +112,63 @@ export class DeliveryNoteDocuments {
    * @throws {DeliveryNoteWithoutTermsError} le BL n'a pas encore son en-tête.
    */
   async clientNote(orderId: string, number: string): Promise<RenderedClientNote> {
-    const { owned, head, billing } = await this.order(orderId);
-    const notes = await this.listFor(orderId);
-    const state = notes.find((n) => n.number === number);
-    if (state === undefined) {
+    const [rendered] = await this.clientNotes([{ orderId, number }]);
+    if (rendered === undefined) {
       throw new DeliveryNoteNotFoundError(orderId, number);
     }
-    const undelivered = undeliveredOf(owned.view.lines, notes, state);
-    const parts = await this.partsOf([state.id]);
-    return { note: clientNoteOf(state, head, billing, parts.get(state.id)), undelivered };
+    return rendered;
+  }
+
+  /**
+   * {@link clientNote} **par lot**, dans l'ordre demandé : une lecture des
+   * commandes, une des bons, une des parts, quel que soit le nombre de bons.
+   * L'arrêt du plan fige les BL de toutes ses commandes dans une transaction
+   * contre une base distante, et dix allers-retours par commande l'annulaient.
+   * Chaque bon se compose exactement comme un seul (`undeliveredOf`,
+   * `clientNoteOf`) : un lot ne change pas le papier.
+   *
+   * @throws {OrderNotFoundError} @throws {DeliveryNoteNotFoundError}
+   * @throws {DeliveryNoteWithoutTermsError} un bon n'a pas encore son en-tête.
+   */
+  async clientNotes(wanted: readonly ClientNoteRef[]): Promise<readonly RenderedClientNote[]> {
+    if (wanted.length === 0) {
+      return [];
+    }
+    const orderIds = [...new Set(wanted.map((ref) => ref.orderId))];
+    const owned = await this.orders.findManyById(orderIds);
+    const notes = await this.notes.listForOrders(orderIds);
+    const states = wanted.map((ref) => this.stateOf(ref, owned, notes));
+    const parts = await this.partsOf(states.map((state) => state.id));
+    return states.map((state) => {
+      const order = orderPartsOf(this.ownedOf(state.orderId, owned));
+      const ofOrder = notes.filter((note) => note.orderId === state.orderId);
+      const undelivered = undeliveredOf(order.owned.view.lines, ofOrder, state);
+      return {
+        note: clientNoteOf(state, order.head, order.billing, parts.get(state.id)),
+        undelivered,
+      };
+    });
+  }
+
+  private stateOf(
+    ref: ClientNoteRef,
+    owned: ReadonlyMap<string, OwnedOrder>,
+    notes: readonly DeliveryNoteState[],
+  ): DeliveryNoteState {
+    this.ownedOf(ref.orderId, owned);
+    const state = notes.find((n) => n.orderId === ref.orderId && n.number === ref.number);
+    if (state === undefined) {
+      throw new DeliveryNoteNotFoundError(ref.orderId, ref.number);
+    }
+    return state;
+  }
+
+  private ownedOf(orderId: string, owned: ReadonlyMap<string, OwnedOrder>): OwnedOrder {
+    const found = owned.get(orderId);
+    if (found === undefined) {
+      throw new OrderNotFoundError(orderId);
+    }
+    return found;
   }
 
   async art(): Promise<DeliveryNoteArt> {

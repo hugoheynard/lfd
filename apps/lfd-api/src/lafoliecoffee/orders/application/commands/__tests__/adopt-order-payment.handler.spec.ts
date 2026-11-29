@@ -29,6 +29,7 @@ function reader(order: OwnedOrder | null): OrderReader {
     listForProduction: () => Promise.resolve([]),
     listPersonal: () => Promise.resolve([]),
     findById: () => Promise.resolve(order),
+    findManyById: () => Promise.reject(new Error("non utilisé")),
     findAuthorByReference: () => Promise.resolve(null),
     findForPacking: () => Promise.reject(new Error("non utilisé")),
   };

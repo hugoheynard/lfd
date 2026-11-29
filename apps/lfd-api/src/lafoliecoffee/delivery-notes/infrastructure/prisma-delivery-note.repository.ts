@@ -4,7 +4,10 @@ import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { IdGenerator } from "../../../platform/id/id-generator.js";
 import { DeliveryNote, type DeliveryNoteState } from "../domain/entities/delivery-note.js";
 import { DeliveryNoteRepository } from "../domain/ports/delivery-note.repository.js";
-import { DeliveryNoteVersionKeeper } from "../domain/ports/delivery-note-version.keeper.js";
+import {
+  DeliveryNoteVersionKeeper,
+  type KeptDeliveryNoteVersion,
+} from "../domain/ports/delivery-note-version.keeper.js";
 import { versionToKeep } from "../domain/services/delivery-note-version.js";
 import { dateOf, NOTE_INCLUDE, stateOf } from "./delivery-note.rows.js";
 import { termsColumns } from "./delivery-note-terms.columns.js";
@@ -113,6 +116,54 @@ export class PrismaDeliveryNoteRepository extends DeliveryNoteRepository {
     return true;
   }
 
+  /**
+   * Les BL neufs de l'arrêt en quatre temps, quel que soit leur nombre : les
+   * en-têtes (`ON CONFLICT DO NOTHING`, qui rend ceux qui sont nés), les lignes
+   * des nés, puis leurs versions par le gardien. Un BL neuf n'a pas de ligne à
+   * remplacer : son identifiant vient d'être tiré.
+   */
+  override async saveNewMany(notes: readonly DeliveryNote[]): Promise<ReadonlySet<string>> {
+    if (notes.length === 0) {
+      return new Set();
+    }
+    const born = await this.prisma.deliveryNote.createManyAndReturn({
+      data: notes
+        .map((note) => note.toState())
+        .map((state) => ({
+          id: state.id,
+          orderId: state.orderId,
+          rank: state.rank,
+          number: state.number,
+          serviceDay: dateOf(state.serviceDay),
+          ...progressColumns(state),
+        })),
+      skipDuplicates: true,
+      select: { id: true },
+    });
+    const created = new Set(born.map((row) => row.id));
+    const createdNotes = notes.filter((note) => created.has(note.toState().id));
+    await this.prisma.deliveryNoteLine.createMany({
+      data: createdNotes.flatMap((note) => {
+        const { id, lines } = note.toState();
+        return this.lineRows(id, lines);
+      }),
+    });
+    await this.versions.keepMany(createdNotes.flatMap((note) => this.versionOfBorn(note)));
+    return created;
+  }
+
+  /** La version née d'un BL neuf — la même règle que {@link keepVersion}. */
+  private versionOfBorn(note: DeliveryNote): readonly KeptDeliveryNoteVersion[] {
+    const state = note.toState();
+    const { id, orderId, number } = state;
+    const toKeep = versionToKeep(
+      null,
+      progressColumns(state).contentVersion,
+      note.contentChangeCause,
+    );
+    return toKeep === null ? [] : [{ note: { id, orderId, number }, ...toKeep }];
+  }
+
   private async keepVersion(
     note: DeliveryNote,
     previous: number | null,
@@ -128,13 +179,15 @@ export class PrismaDeliveryNoteRepository extends DeliveryNoteRepository {
 
   private async replaceLines(noteId: string, lines: DeliveryNoteState["lines"]): Promise<void> {
     await this.prisma.deliveryNoteLine.deleteMany({ where: { noteId } });
-    await this.prisma.deliveryNoteLine.createMany({
-      data: lines.map(({ optionChoices, ...line }) => ({
-        id: this.ids.next(),
-        noteId,
-        ...line,
-        options: deliveryNoteLineOptionsColumnOf(optionChoices),
-      })),
-    });
+    await this.prisma.deliveryNoteLine.createMany({ data: this.lineRows(noteId, lines) });
+  }
+
+  private lineRows(noteId: string, lines: DeliveryNoteState["lines"]) {
+    return lines.map(({ optionChoices, ...line }) => ({
+      id: this.ids.next(),
+      noteId,
+      ...line,
+      options: deliveryNoteLineOptionsColumnOf(optionChoices),
+    }));
   }
 }

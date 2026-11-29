@@ -30,4 +30,21 @@ export abstract class DeliveryNoteRepository {
    * de la commande avec elle.
    */
   abstract saveNew(note: DeliveryNote): Promise<boolean>;
+
+  /**
+   * {@link saveNew} **par lot** : rend les identifiants des BL réellement
+   * créés ; un BL absent de la réponse a perdu sa course, rien n'en est écrit.
+   * L'arrêt du plan fait naître les BL de toutes ses commandes dans une seule
+   * transaction : l'adaptateur Prisma les écrit en un nombre de requêtes qui
+   * ne dépend pas de leur nombre. Le défaut écrit un à un.
+   */
+  async saveNewMany(notes: readonly DeliveryNote[]): Promise<ReadonlySet<string>> {
+    const created = new Set<string>();
+    for (const note of notes) {
+      if (await this.saveNew(note)) {
+        created.add(note.toState().id);
+      }
+    }
+    return created;
+  }
 }

@@ -72,6 +72,14 @@ export class InMemoryDeliveryNotes extends DeliveryNoteRepository {
     return Promise.resolve(true);
   }
 
+  /** Chaque lot de BL neufs reçu, par sa taille. */
+  readonly batches: number[] = [];
+
+  override saveNewMany(notes: readonly DeliveryNote[]): Promise<ReadonlySet<string>> {
+    this.batches.push(notes.length);
+    return super.saveNewMany(notes);
+  }
+
   /** Les états, par commande — l'ordre d'insertion. */
   forOrder(orderId: string): readonly DeliveryNoteState[] {
     return [...this.rows.values()].filter((row) => row.orderId === orderId);

@@ -27,18 +27,22 @@ export class PrismaDeliveryNoteVersionWriter extends DeliveryNoteVersionWriter {
   }
 
   async record(version: DeliveryNoteVersionRecord): Promise<void> {
-    await this.prisma.deliveryNoteVersion.createMany({
-      data: [
-        {
-          id: this.ids.next(),
-          deliveryNoteId: version.noteId,
-          contentVersion: version.contentVersion,
-          cause: version.cause,
-          rendered: renderedJson(version.rendered),
-          recordedAt: version.recordedAt,
-        },
-      ],
-      skipDuplicates: true,
-    });
+    await this.recordMany([version]);
+  }
+
+  /** Une requête pour tout le lot ; une forme refusée lève avant d'écrire quoi que ce soit. */
+  override async recordMany(versions: readonly DeliveryNoteVersionRecord[]): Promise<void> {
+    if (versions.length === 0) {
+      return;
+    }
+    const data = versions.map((version) => ({
+      id: this.ids.next(),
+      deliveryNoteId: version.noteId,
+      contentVersion: version.contentVersion,
+      cause: version.cause,
+      rendered: renderedJson(version.rendered),
+      recordedAt: version.recordedAt,
+    }));
+    await this.prisma.deliveryNoteVersion.createMany({ data, skipDuplicates: true });
   }
 }

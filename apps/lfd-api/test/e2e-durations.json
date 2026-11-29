@@ -564,6 +564,7 @@
   "test/production-closed-fact-after-reopen.e2e-spec.ts": 8000,
   "test/production-closing-sweep.e2e-spec.ts": 7009,
   "test/production-day-close-race.e2e-spec.ts": 3162,
+  "test/production-day-closed-operations.e2e-spec.ts": 12000,
   "test/production-day-closed.e2e-spec.ts": 4448,
   "test/production-day-persistence.e2e-spec.ts": 3588,
   "test/production-day-reopen-race.e2e-spec.ts": 2104,

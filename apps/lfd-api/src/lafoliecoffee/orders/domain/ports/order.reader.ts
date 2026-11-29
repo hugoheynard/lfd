@@ -98,6 +98,26 @@ export abstract class OrderReader {
   abstract findById(orderId: string): Promise<OwnedOrder | null>;
 
   /**
+   * Les mêmes commandes que {@link findById}, **par lot** — sans mur, clé par
+   * identifiant ; une commande absente n'a pas d'entrée.
+   *
+   * Le défaut lit une à une : il garde les doubles de test qui n'en ont pas
+   * besoin. L'adaptateur Prisma le remplace par une lecture unique, parce que
+   * l'arrêt du plan fige les bons de dizaines de commandes dans une seule
+   * transaction, contre une base distante.
+   */
+  async findManyById(orderIds: readonly string[]): Promise<ReadonlyMap<string, OwnedOrder>> {
+    const found = new Map<string, OwnedOrder>();
+    for (const orderId of orderIds) {
+      const owned = await this.findById(orderId);
+      if (owned !== null) {
+        found.set(orderId, owned);
+      }
+    }
+    return found;
+  }
+
+  /**
    * La commande derrière un **numéro** — ce que le QR de la fiche d'atelier
    * encode.
    *

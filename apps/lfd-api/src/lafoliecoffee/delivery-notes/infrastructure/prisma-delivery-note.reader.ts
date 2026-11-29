@@ -20,4 +20,16 @@ export class PrismaDeliveryNoteReader extends DeliveryNoteReader {
     });
     return rows.map(stateOf);
   }
+
+  override async listForOrders(orderIds: readonly string[]): Promise<readonly DeliveryNoteState[]> {
+    if (orderIds.length === 0) {
+      return [];
+    }
+    const rows = await this.prisma.deliveryNote.findMany({
+      where: { orderId: { in: [...orderIds] } },
+      orderBy: [{ orderId: "asc" }, { rank: "asc" }],
+      include: NOTE_INCLUDE,
+    });
+    return rows.map(stateOf);
+  }
 }

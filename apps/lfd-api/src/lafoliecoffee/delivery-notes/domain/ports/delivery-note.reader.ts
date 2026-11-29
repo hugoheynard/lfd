@@ -10,4 +10,17 @@ import type { DeliveryNoteState } from "../entities/delivery-note.js";
 export abstract class DeliveryNoteReader {
   /** Les BL d'une commande, par rang, tous statuts confondus ; vide si elle n'en a pas. */
   abstract listForOrder(orderId: string): Promise<readonly DeliveryNoteState[]>;
+
+  /**
+   * Les BL de ces commandes, par commande puis par rang — {@link listForOrder}
+   * par lot. Le défaut lit commande par commande ; l'adaptateur Prisma en fait
+   * une requête, pour le gardien des versions de l'arrêt du plan.
+   */
+  async listForOrders(orderIds: readonly string[]): Promise<readonly DeliveryNoteState[]> {
+    const notes: DeliveryNoteState[] = [];
+    for (const orderId of orderIds) {
+      notes.push(...(await this.listForOrder(orderId)));
+    }
+    return notes;
+  }
 }

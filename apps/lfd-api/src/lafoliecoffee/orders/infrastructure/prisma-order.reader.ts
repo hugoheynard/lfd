@@ -222,6 +222,50 @@ export const CUSTOMER_VISIBLE = {
   paymentStatus: { notIn: [PaymentStatusValue.pending, PaymentStatusValue.failed] },
 } satisfies Prisma.OrderWhereInput;
 
+/** La commande et son propriétaire : la sélection commune de `findById` et `findManyById`. */
+const OWNED_ORDER_SELECT = {
+  ...ORDER_SELECT,
+  companyId: true,
+  placedByUserId: true,
+  stripePaymentIntentId: true,
+  offerNature: true,
+  offerNote: true,
+  offerNotifiesCustomer: true,
+  clientele: true,
+  entryOrigin: true,
+  entryShortcut: true,
+  loyaltyVoucherId: true,
+  revision: true,
+  revisedAt: true,
+  billedCompanyId: true,
+  billedCompany: { select: { raisonSociale: true } },
+  // Élargit la sélection commune : le bon nomme le site par son enseigne.
+  company: { select: { raisonSociale: true, enseigne: true } },
+  // Élargit aussi l'acheteur : le bon public imprime son téléphone.
+  placedBy: { select: { firstName: true, lastName: true, email: true, phone: true } },
+} as const satisfies Prisma.OrderSelect;
+
+type OwnedOrderRow = Prisma.OrderGetPayload<{ select: typeof OWNED_ORDER_SELECT }>;
+
+/** Une ligne lue par {@link OWNED_ORDER_SELECT}, rendue au port. */
+function ownedOrderOf(row: OwnedOrderRow, reading: OrderRefundsReading): OwnedOrder {
+  return {
+    view: toOrderView(row, reading),
+    companyId: row.companyId,
+    placedByUserId: row.placedByUserId,
+    stripePaymentIntentId: row.stripePaymentIntentId,
+    // Une commande payée prévient toujours ; une offerte, si l'équipe l'a choisi.
+    customerNotified: row.offerNature === null || row.offerNotifiesCustomer === true,
+    ...offerOfRow(row),
+    clientele: row.clientele,
+    entryOrigin: orderEntryOriginOf(row),
+    loyaltyVoucherId: row.loyaltyVoucherId,
+    billedCustomer: billedCustomerOf(row),
+    buyerPhone: row.placedBy.phone.trim() === "" ? null : row.placedBy.phone,
+    revision: { revision: row.revision, revisedAt: row.revisedAt?.toISOString() ?? null },
+  };
+}
+
 /** Lecture des commandes (entreprise ou personnel), la plus récente en tête. */
 @Injectable()
 export class PrismaOrderReader extends OrderReader {
@@ -246,47 +290,34 @@ export class PrismaOrderReader extends OrderReader {
   async findById(orderId: string): Promise<OwnedOrder | null> {
     const row = await this.prisma.order.findUnique({
       where: { id: orderId },
-      select: {
-        ...ORDER_SELECT,
-        companyId: true,
-        placedByUserId: true,
-        stripePaymentIntentId: true,
-        offerNature: true,
-        offerNote: true,
-        offerNotifiesCustomer: true,
-        clientele: true,
-        entryOrigin: true,
-        entryShortcut: true,
-        loyaltyVoucherId: true,
-        revision: true,
-        revisedAt: true,
-        billedCompanyId: true,
-        billedCompany: { select: { raisonSociale: true } },
-        // Élargit la sélection commune : le bon nomme le site par son enseigne.
-        company: { select: { raisonSociale: true, enseigne: true } },
-        // Élargit aussi l'acheteur : le bon public imprime son téléphone.
-        placedBy: { select: { firstName: true, lastName: true, email: true, phone: true } },
-      },
+      select: OWNED_ORDER_SELECT,
     });
     if (row === null) {
       return null;
     }
     const readings = await this.refunds.readingsOf([row.id]);
-    return {
-      view: toOrderView(row, readings.get(row.id) ?? NO_REFUNDS),
-      companyId: row.companyId,
-      placedByUserId: row.placedByUserId,
-      stripePaymentIntentId: row.stripePaymentIntentId,
-      // Une commande payée prévient toujours ; une offerte, si l'équipe l'a choisi.
-      customerNotified: row.offerNature === null || row.offerNotifiesCustomer === true,
-      ...offerOfRow(row),
-      clientele: row.clientele,
-      entryOrigin: orderEntryOriginOf(row),
-      loyaltyVoucherId: row.loyaltyVoucherId,
-      billedCustomer: billedCustomerOf(row),
-      buyerPhone: row.placedBy.phone.trim() === "" ? null : row.placedBy.phone,
-      revision: { revision: row.revision, revisedAt: row.revisedAt?.toISOString() ?? null },
-    };
+    return ownedOrderOf(row, readings.get(row.id) ?? NO_REFUNDS);
+  }
+
+  /**
+   * Deux requêtes quel que soit le nombre de commandes (la sélection, puis les
+   * remboursements par lot) : le gardien des versions du bon en compose des
+   * dizaines dans la transaction de l'arrêt du plan.
+   */
+  override async findManyById(
+    orderIds: readonly string[],
+  ): Promise<ReadonlyMap<string, OwnedOrder>> {
+    if (orderIds.length === 0) {
+      return new Map();
+    }
+    const rows = await this.prisma.order.findMany({
+      where: { id: { in: [...orderIds] } },
+      select: OWNED_ORDER_SELECT,
+    });
+    const readings = await this.refunds.readingsOf(rows.map((row) => row.id));
+    return new Map(
+      rows.map((row) => [row.id, ownedOrderOf(row, readings.get(row.id) ?? NO_REFUNDS)]),
+    );
   }
 
   async findAuthorByReference(reference: string): Promise<OrderAuthor | null> {

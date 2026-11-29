@@ -1,3 +1,5 @@
+import { ConsoleLogger, Logger, type LoggerService } from "@nestjs/common";
+
 import { ORDER_TERMS } from "../../../domain/value-objects/__tests__/delivery-note-terms.fixture.js";
 import { FixedIdGenerator } from "../../../../../platform/id/fixed-id-generator.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
@@ -6,6 +8,7 @@ import type {
   DeliveryNoteOrderLine,
 } from "../../../../orders/domain/ports/order-lines-for-delivery-note.js";
 import { DeliveryNote } from "../../../domain/entities/delivery-note.js";
+import { DeliveryNoteRepository } from "../../../domain/ports/delivery-note.repository.js";
 import {
   FixedConfirmedOrders,
   InMemoryDeliveryNotes,
@@ -33,6 +36,54 @@ const BREAD: DeliveryNoteOrderLine = {
 
 function orderOf(id: string, number: string, lines = [BREAD]): DeliveryNoteOrder {
   return { orderId: id, orderNumber: number, lines, terms: ORDER_TERMS };
+}
+
+/**
+ * Le dépôt dont un geste concurrent écrit le BL-1 d'une commande juste avant
+ * le lot : la course que `ON CONFLICT DO NOTHING` perd sans lever.
+ */
+class RacingNotes extends DeliveryNoteRepository {
+  constructor(
+    private readonly inner: InMemoryDeliveryNotes,
+    private readonly rival: DeliveryNote,
+  ) {
+    super();
+  }
+
+  loadForOrders(orderIds: readonly string[]): Promise<readonly DeliveryNote[]> {
+    return this.inner.loadForOrders(orderIds);
+  }
+  save(note: DeliveryNote): Promise<void> {
+    return this.inner.save(note);
+  }
+  saveNew(note: DeliveryNote): Promise<boolean> {
+    return this.inner.saveNew(note);
+  }
+  override async saveNewMany(notes: readonly DeliveryNote[]): Promise<ReadonlySet<string>> {
+    await this.inner.saveNew(this.rival);
+    return this.inner.saveNewMany(notes);
+  }
+}
+
+/** Les avertissements journalisés, retenus le temps d'un test. */
+class CapturedWarnings implements LoggerService {
+  readonly warnings: string[] = [];
+
+  static capture(): CapturedWarnings {
+    const captured = new CapturedWarnings();
+    Logger.overrideLogger(captured);
+    return captured;
+  }
+
+  release(): void {
+    Logger.overrideLogger(new ConsoleLogger());
+  }
+
+  log(): void {}
+  error(): void {}
+  warn(message: unknown): void {
+    this.warnings.push(String(message));
+  }
 }
 
 function scene() {
@@ -178,5 +229,45 @@ describe("DeliveryNotePlanner — un BL impossible ne bloque pas l'arrêt", () =
     await expect(planner.planConfirmed(["ord_1"], CLOSED_AT)).resolves.toBeUndefined();
 
     expect(notes.forOrder("ord_1")).toEqual([]);
+  });
+
+  it("écrit les BL neufs de tout l'arrêt en UN lot, jamais un par un", async () => {
+    const { orders, notes, planner } = scene();
+    const ids = ["ord_1", "ord_2", "ord_3", "ord_4"];
+    ids.forEach((id, index) => orders.confirm(orderOf(id, `ORD-${String(index + 1)}`), CLOSED_AT));
+
+    await planner.planConfirmed(ids, CLOSED_AT);
+
+    expect(notes.batches).toEqual([4]);
+    expect(notes.saves).toBe(4);
+    expect(ids.map((id) => notes.forOrder(id).length)).toEqual([1, 1, 1, 1]);
+  });
+
+  it("un BL neuf que le lot n'a pas créé (course perdue) est laissé tel quel, les autres naissent", async () => {
+    const { orders, notes } = scene();
+    orders.confirm(orderOf("ord_1", "ORD-1"), CLOSED_AT);
+    orders.confirm(orderOf("ord_2", "ORD-2"), CLOSED_AT);
+    const rival = DeliveryNote.planFromOrder("dn_rival", orderOf("ord_1", "ORD-1"), NOW);
+    const racing = new RacingNotes(notes, rival);
+    const warnings = CapturedWarnings.capture();
+    const racedPlanner = new DeliveryNotePlanner(
+      orders,
+      racing,
+      new FixedIdGenerator("dn"),
+      new FixedClock(NOW),
+      new InMemoryShortfallDecisions(),
+    );
+
+    try {
+      await racedPlanner.planConfirmed(["ord_1", "ord_2"], CLOSED_AT);
+    } finally {
+      warnings.release();
+    }
+
+    expect(notes.forOrder("ord_1").map((n) => n.id)).toEqual(["dn_rival"]);
+    expect(notes.forOrder("ord_2")).toHaveLength(1);
+    expect(warnings.warnings).toEqual([
+      "BL-1 de la commande ORD-1 déjà écrit par un geste concurrent : laissé tel quel.",
+    ]);
   });
 });

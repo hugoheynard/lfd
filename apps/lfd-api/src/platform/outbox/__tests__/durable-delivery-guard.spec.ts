@@ -22,6 +22,7 @@ const CLAIMED = {
   subscriber: "test.slow",
   type: "test.happened",
   payload: {},
+  attempts: 0,
 };
 
 describe("DurableDeliveryGuard — le délai de la transaction", () => {

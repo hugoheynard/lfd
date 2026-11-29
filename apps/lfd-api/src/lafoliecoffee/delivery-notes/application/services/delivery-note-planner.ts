@@ -53,6 +53,7 @@ export class DeliveryNotePlanner {
     // silence (DeprecationWarning, retiré de pg@9) — cf. le blocage e2e du 2026-10-26.
     const existing = await this.notes.loadForOrders(ids);
     const decided = await this.decisions.decidedFor(ids);
+    const born: { readonly note: DeliveryNote; readonly orderNumber: string }[] = [];
     for (const order of confirmed) {
       const notes = existing.filter((note) => note.orderId === order.orderId);
       const note = this.guardedNoteFor(order, decided.get(order.orderId), notes);
@@ -60,10 +61,32 @@ export class DeliveryNotePlanner {
         continue;
       }
       if (notes.length > 0) {
+        // Rare (re-clôture) : un BL replanifié s'écrit seul.
         await this.notes.save(note);
-      } else if (!(await this.notes.saveNew(note))) {
+      } else {
+        born.push({ note, orderNumber: order.orderNumber });
+      }
+    }
+    await this.saveBorn(born);
+  }
+
+  /**
+   * Les BL neufs **en un lot** : l'arrêt confirme des dizaines de commandes
+   * dans une seule transaction contre une base distante, et un BL écrit à la
+   * fois l'annulait par le délai (mesuré en production le 2026-11-28 :
+   * 15 commandes, 5 s). Un BL que le lot n'a pas créé a perdu sa course.
+   */
+  private async saveBorn(
+    born: readonly { readonly note: DeliveryNote; readonly orderNumber: string }[],
+  ): Promise<void> {
+    if (born.length === 0) {
+      return;
+    }
+    const created = await this.notes.saveNewMany(born.map(({ note }) => note));
+    for (const { note, orderNumber } of born) {
+      if (!created.has(note.toState().id)) {
         this.logger.warn(
-          `BL-1 de la commande ${order.orderNumber} déjà écrit par un geste concurrent : laissé tel quel.`,
+          `BL-1 de la commande ${orderNumber} déjà écrit par un geste concurrent : laissé tel quel.`,
         );
       }
     }

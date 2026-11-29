@@ -458,6 +458,7 @@ function capturingRepo(sink: { placed: OrderToPlace | null }): OrderRepository {
 const noReader: OrderReader = {
   listPersonal: () => Promise.resolve([]),
   findById: () => Promise.resolve(null),
+  findManyById: () => Promise.reject(new Error("non utilisé")),
   findAuthorByReference: () => Promise.resolve(null),
   findForPacking: () => Promise.reject(new Error("non utilisé")),
   listForProduction: () => Promise.resolve([]),
