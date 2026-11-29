@@ -163,7 +163,7 @@ flowchart LR
   | reste sous `ShelfStockLock`                 | —         | oui (`ensureShelfStockCovers`)                     |
 
 - **La clientèle** : `sameDayDoorOf` / `sameDayOpenTo`
-  (`lafoliecoffee/order-cutoffs/domain/same-day-doors.ts:24`, `:40`) — trois portes :
+  (`packages/contracts/src/same-day-doors.values.ts:24`, `:40`) — trois portes :
   particulier, pro en ligne, comptoir. 🔴 **Le comptoir est toujours ouvert
   à une commande sur stock** (Hugo, 2026-11-26) : le « Retrait immédiat »
   est le recours de l'équipe pour les cas particuliers, et
