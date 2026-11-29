@@ -97,6 +97,8 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   'comptabilite/nos-etablissements': 'collection_test:read',
   // Le lien de paiement d'essai (doc payment/les-liens-de-paiement.md, § 4 bis), son propre droit.
   'comptabilite/lien-de-paiement-d-essai': 'pay_link_test:read',
+  // Les rattrapages (comptabilite/facturation/plan-pointage-avant-facture.md, § 19), leur propre droit.
+  'comptabilite/rattrapages': 'b2b_accounting_adjustments:read',
   // Son propre droit, venu des Réglages le 2026-09-29 : ni `b2b_settings`, que
   // le commercial lit, ni `b2b_accounting`.
   'comptabilite/surtaxe-de-retard': 'b2b_late_fee:read',

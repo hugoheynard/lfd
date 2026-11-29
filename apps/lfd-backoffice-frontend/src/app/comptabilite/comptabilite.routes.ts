@@ -64,6 +64,18 @@ export const comptabiliteRoutes: Routes = [
           ),
       },
       {
+        // LES RATTRAPAGES — ce que l'équipe a oublié d'enregistrer, rattrapé
+        // après coup avec son motif. Son propre droit,
+        // `b2b_accounting_adjustments` ; les gestes demandent `:write`, et
+        // l'écran les masque sans.
+        // Plan : documentation/comptabilite/facturation/plan-pointage-avant-facture.md (§ 19, § 21).
+        path: 'rattrapages',
+        canActivate: [permissionGuard('b2b_accounting_adjustments:read')],
+        title: 'Rattrapages — LFC B2B admin',
+        loadComponent: () =>
+          import('./rattrapages/rattrapages-page/rattrapages-page').then((m) => m.RattrapagesPage),
+      },
+      {
         // Les factures d'organismes publics à déposer sur Chorus Pro, puis
         // déposées (plan plan-clients-publics-chorus.md, § 6 quinquies). Les
         // gestes demandent `b2b_accounting:write` ; l'écran les masque sans.

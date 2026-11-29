@@ -853,6 +853,15 @@ export const COMPTABILITE_VIEWS: readonly WorkspaceView[] = [
     needs: 'b2b_accounting:read',
   },
   {
+    // Ce que l'équipe a oublié d'enregistrer, rattrapé après coup — son propre
+    // droit (plan `plan-pointage-avant-facture.md`, § 19).
+    key: 'rattrapages',
+    label: 'Rattrapages',
+    link: '/comptabilite/rattrapages',
+    icon: 'wrench',
+    needs: 'b2b_accounting_adjustments:read',
+  },
+  {
     // Les factures d'organismes publics à déposer sur Chorus Pro, à la main.
     key: 'chorus-pro',
     label: 'Chorus Pro',

@@ -1,0 +1,65 @@
+@if (loading() && orders().length === 0) {
+  <fold-loading message="Lecture des bons à constater…" />
+} @else if (loadError(); as message) {
+  <fold-empty-state
+    tone="alert"
+    title="Impossible de lire les bons à constater"
+    [subtitle]="message"
+  >
+    <button foldButton (click)="load()">Réessayer</button>
+  </fold-empty-state>
+} @else if (orders().length === 0) {
+  <fold-empty-state
+    title="Aucun bon à constater"
+    subtitle="Toutes les commandes servies avant aujourd’hui ont leur retrait enregistré : aucune ne manque à une facture."
+  >
+    <fold-icon empty-icon name="check" />
+  </fold-empty-state>
+} @else {
+  <fold-card>
+    <fold-data-table
+      caption="Les commandes servies dont personne n’a constaté le retrait"
+      narrowLayout="cards"
+      zebra
+      [columns]="columns"
+      [rows]="rows()"
+      [rowKey]="rowKey"
+      data-unconfirmed-deliveries
+    >
+      <ng-template foldCell="order" let-row>
+        <a [routerLink]="['/commandes', of(row).orderId]">{{ of(row).order.orderNumber }}</a>
+      </ng-template>
+      <ng-template foldCell="company" let-row>
+        <a [routerLink]="['/comptes-clients', of(row).order.companyId, 'facturation']">
+          {{ of(row).order.companyName }}
+        </a>
+      </ng-template>
+      <ng-template foldCell="day" let-row>
+        {{ of(row).day }}
+        @if (of(row).remainder; as remainder) {
+          <span data-unconfirmed-remainder>— {{ remainder }}</span>
+        }
+      </ng-template>
+      <ng-template foldCell="mode" let-row>{{ of(row).mode }}</ng-template>
+      <ng-template foldCell="total" let-row>{{ of(row).total }}</ng-template>
+      <ng-template foldCell="actions" let-row>
+        <!-- Une livraison se rattrape par l'arrêt de sa tournée (P4) : le jour de
+             réception doit être celui de la tournée, et le serveur refuse ici. -->
+        @if (of(row).order.fulfillmentMethod === 'delivery') {
+          <span data-delivery-by-stop>Par l'arrêt de sa tournée</span>
+        } @else if (canWrite()) {
+          <button
+            foldButton
+            size="sm"
+            emphasis="soft"
+            type="button"
+            [attr.data-record-handover]="of(row).orderId"
+            (click)="record(of(row).order)"
+          >
+            Enregistrer le retrait
+          </button>
+        }
+      </ng-template>
+    </fold-data-table>
+  </fold-card>
+}

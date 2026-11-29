@@ -1,0 +1,11 @@
+.had-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-lg);
+}
+
+.had-moment {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fold-space-md);
+}

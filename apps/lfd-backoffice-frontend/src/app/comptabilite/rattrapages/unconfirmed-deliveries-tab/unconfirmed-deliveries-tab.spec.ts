@@ -1,0 +1,187 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import type {
+  StaffPermission,
+  UnconfirmedDeliveriesView,
+  UnconfirmedDeliveryView,
+} from '@lfd/contracts';
+import { FoldPanelHostService } from 'fold-ng';
+import { describe, expect, it } from 'vitest';
+
+import { PermissionsStore } from '../../../auth/permissions.store';
+import { NotifyService } from '../../../notify.service';
+import { AccountingAdjustmentsService } from '../../accounting-adjustments.service';
+import { HandoverAdjustmentDialog } from '../handover-adjustment-dialog/handover-adjustment-dialog';
+import { UnconfirmedDeliveriesTab } from './unconfirmed-deliveries-tab';
+
+/**
+ * Ce que ces cas tiennent : la liste dit le numéro, le client, le jour, le
+ * mode et le total ; le vide le dit en clair ; sans `:write`, aucun geste ;
+ * un retrait enregistré fait sortir la ligne et le dit par un toast.
+ */
+
+// Des jours seulement affichés : aucun n'est comparé à l'horloge.
+const order = (over: Partial<UnconfirmedDeliveryView> = {}): UnconfirmedDeliveryView => ({
+  orderId: 'ord_1',
+  orderNumber: 'CMD-2026-0042',
+  companyId: 'co_1',
+  companyName: 'Café des Arts',
+  serviceDay: '2026-11-27',
+  fulfillmentMethod: 'pickup',
+  totalCents: 4_250,
+  awaitingRemainder: false,
+  remainderPlannedOn: null,
+  ...over,
+});
+
+const READER: readonly StaffPermission[] = ['b2b_accounting_adjustments:read'];
+const WRITER: readonly StaffPermission[] = [...READER, 'b2b_accounting_adjustments:write'];
+
+interface Setup {
+  readonly lists: readonly (readonly UnconfirmedDeliveryView[])[] | 'fail';
+  readonly permissions: readonly StaffPermission[];
+  readonly dialogOutcome?: boolean | undefined;
+}
+
+async function render(setup: Setup) {
+  const toasts: string[] = [];
+  const opened: { component: unknown; data: unknown }[] = [];
+  let reads = 0;
+  TestBed.configureTestingModule({
+    imports: [UnconfirmedDeliveriesTab],
+    providers: [
+      provideRouter([]),
+      {
+        provide: AccountingAdjustmentsService,
+        useValue: {
+          unconfirmedDeliveries: (): Promise<UnconfirmedDeliveriesView> => {
+            if (setup.lists === 'fail') {
+              return Promise.reject(new Error('down'));
+            }
+            const orders = setup.lists[Math.min(reads, setup.lists.length - 1)] ?? [];
+            reads += 1;
+            return Promise.resolve({ before: '2026-11-29', orders });
+          },
+        },
+      },
+      {
+        provide: PermissionsStore,
+        useValue: { can: (p: StaffPermission) => setup.permissions.includes(p) },
+      },
+      {
+        provide: NotifyService,
+        useValue: { success: (message: string) => toasts.push(message), error: () => undefined },
+      },
+      {
+        provide: FoldPanelHostService,
+        useValue: {
+          open: (component: unknown, options: { data: unknown }) => {
+            opened.push({ component, data: options.data });
+            return { closed: Promise.resolve(setup.dialogOutcome) };
+          },
+        },
+      },
+    ],
+  });
+  const fixture = TestBed.createComponent(UnconfirmedDeliveriesTab);
+  await fixture.whenStable();
+  fixture.detectChanges();
+  return { fixture, page: fixture.nativeElement as HTMLElement, toasts, opened };
+}
+
+describe('UnconfirmedDeliveriesTab', () => {
+  it('liste le numéro, le client, le jour demandé, le mode et le total', async () => {
+    const { page } = await render({
+      lists: [
+        [
+          order(),
+          order({ orderId: 'ord_2', orderNumber: 'CMD-2026-0043', fulfillmentMethod: 'delivery' }),
+        ],
+      ],
+      permissions: READER,
+    });
+
+    const text = page.textContent ?? '';
+    expect(text).toContain('CMD-2026-0042');
+    expect(text).toContain('Café des Arts');
+    expect(text).toContain('27 nov. 2026');
+    expect(text).toContain('Retrait');
+    expect(text).toContain('Livraison');
+    expect(text).toMatch(/42,50\s€/);
+  });
+
+  it('un retrait partiel dit le jour prévu du reste', async () => {
+    const { page } = await render({
+      lists: [[order({ awaitingRemainder: true, remainderPlannedOn: '2026-12-03' })]],
+      permissions: READER,
+    });
+
+    expect(page.querySelector('[data-unconfirmed-remainder]')?.textContent).toContain(
+      'retirée en partie, reste prévu le 3 déc. 2026',
+    );
+  });
+
+  it('le vide le dit en clair', async () => {
+    const { page } = await render({ lists: [[]], permissions: READER });
+
+    expect(page.textContent).toContain('Aucun bon à constater');
+    expect(page.querySelector('[data-unconfirmed-deliveries]')).toBeNull();
+  });
+
+  it('une lecture refusée se dit, avec « Réessayer »', async () => {
+    const { page } = await render({ lists: 'fail', permissions: READER });
+
+    expect(page.textContent).toContain('Impossible de lire les bons à constater');
+    expect(page.textContent).toContain('Réessayer');
+  });
+
+  it('sans le droit d’écrire, aucun bouton « Enregistrer le retrait »', async () => {
+    const { page } = await render({ lists: [[order()]], permissions: READER });
+
+    expect(page.querySelector('[data-record-handover]')).toBeNull();
+  });
+
+  it('une livraison n’a pas de bouton : elle se rattrape par l’arrêt de sa tournée', async () => {
+    const { page } = await render({
+      lists: [[order(), order({ orderId: 'ord_2', fulfillmentMethod: 'delivery' })]],
+      permissions: WRITER,
+    });
+
+    expect(page.querySelector('[data-record-handover="ord_1"]')).not.toBeNull();
+    expect(page.querySelector('[data-record-handover="ord_2"]')).toBeNull();
+    expect(page.querySelector('[data-delivery-by-stop]')?.textContent).toContain(
+      "Par l'arrêt de sa tournée",
+    );
+  });
+
+  it('avec le droit, le bouton ouvre le dialogue ; au succès la ligne sort et un toast le dit', async () => {
+    const { fixture, page, toasts, opened } = await render({
+      lists: [[order()], []],
+      permissions: WRITER,
+      dialogOutcome: true,
+    });
+
+    page.querySelector<HTMLButtonElement>('[data-record-handover="ord_1"]')?.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(opened).toEqual([{ component: HandoverAdjustmentDialog, data: { order: order() } }]);
+    expect(toasts).toEqual(['Retrait de la commande CMD-2026-0042 enregistré.']);
+    expect(page.textContent).toContain('Aucun bon à constater');
+  });
+
+  it('un dialogue fermé sans enregistrer laisse la ligne', async () => {
+    const { fixture, page, toasts } = await render({
+      lists: [[order()]],
+      permissions: WRITER,
+      dialogOutcome: undefined,
+    });
+
+    page.querySelector<HTMLButtonElement>('[data-record-handover="ord_1"]')?.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(toasts).toEqual([]);
+    expect(page.textContent).toContain('CMD-2026-0042');
+  });
+});
