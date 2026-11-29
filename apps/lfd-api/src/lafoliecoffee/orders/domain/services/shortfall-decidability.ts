@@ -49,14 +49,27 @@ export function decidabilityRefusalOf(
   return (subject.status === "confirmed" ? null : "not_confirmed") ?? termsRefusalOf(subject);
 }
 
+/** Ce que le juge des termes lit d'une commande : son règlement et ses montants figés. */
+export type ShortfallTermsSubject = Pick<
+  ShortfallDecisionSubject,
+  "settlementRegime" | "increasePending" | "voucherDiscountCents" | "frozenTerms"
+>;
+
 /**
+ * **Le juge des termes seuls** — sans la garde du statut ni celle d'une
+ * décision déjà prise : ce qui, dans le règlement et les montants figés,
+ * empêche de recomposer la commande sur ce qui part. Lu par la décision de
+ * départ ({@link decidabilityRefusalOf}) et par le livré corrigé après la
+ * remise (`plan-pointage-avant-facture.md`, § 34, B3), qui vise une commande
+ * remise.
+ *
  * Une carte ENCAISSÉE se décide : le reste se rembourse au solde (plan
  * `documentation/commandes/reliquat/plan-e9-reste-carte.md`, § 2.1). Pas
  * encore encaissée, il n'y a rien à rendre ; une hausse vivante changerait le
  * total sous la décision — la révision la refuse ensuite
  * (`ensureNoShortfallDecision`), la décision la refuse avant.
  */
-function termsRefusalOf(subject: ShortfallDecisionSubject): ShortfallDecisionRefusal | null {
+export function termsRefusalOf(subject: ShortfallTermsSubject): ShortfallDecisionRefusal | null {
   if (subject.settlementRegime === UNPAID_CARD) {
     return "card_unpaid";
   }

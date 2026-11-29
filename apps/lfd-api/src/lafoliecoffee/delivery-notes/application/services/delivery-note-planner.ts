@@ -7,13 +7,11 @@ import {
   OrderLinesForDeliveryNote,
   type DeliveryNoteOrder,
 } from "../../../orders/domain/ports/order-lines-for-delivery-note.js";
-import {
-  ShortfallDecisionReader,
-  type DecidedDeparture,
-} from "../../../orders/domain/ports/shortfall-decision.reader.js";
+import type { DecidedDeparture } from "../../../orders/domain/ports/shortfall-decision.reader.js";
 import { DeliveryNote } from "../../domain/entities/delivery-note.js";
 import { departingSourceOf } from "../../domain/services/departing-source.js";
 import { DeliveryNoteRepository } from "../../domain/ports/delivery-note.repository.js";
+import { DepartureSources } from "./departure-sources.js";
 
 /**
  * **La prévision du BL à l'arrêt du plan** (plan
@@ -39,7 +37,7 @@ export class DeliveryNotePlanner {
     private readonly notes: DeliveryNoteRepository,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
-    private readonly decisions: ShortfallDecisionReader,
+    private readonly sources: DepartureSources,
   ) {}
 
   async planConfirmed(orderIds: readonly string[], closedAt: Date): Promise<void> {
@@ -52,7 +50,7 @@ export class DeliveryNotePlanner {
     // lectures partageraient le client de la transaction, que `pg` file en
     // silence (DeprecationWarning, retiré de pg@9) — cf. le blocage e2e du 2026-10-26.
     const existing = await this.notes.loadForOrders(ids);
-    const decided = await this.decisions.decidedFor(ids);
+    const decided = await this.sources.of(ids);
     const born: { readonly note: DeliveryNote; readonly orderNumber: string }[] = [];
     for (const order of confirmed) {
       const notes = existing.filter((note) => note.orderId === order.orderId);

@@ -13,7 +13,7 @@ import { DeliveryNote } from "../../../domain/entities/delivery-note.js";
 import { DeliveryNoteAligner } from "../delivery-note-aligner.js";
 import { DeliveryNoteFollower } from "../delivery-note-follower.js";
 import { DeliveryNotePlanner } from "../delivery-note-planner.js";
-import { departureRecorderOf } from "../../__tests__/departure-doubles.js";
+import { departureRecorderOf, departureSourcesOf } from "../../__tests__/departure-doubles.js";
 
 // Comparés entre eux seulement.
 const CONFIRMED_AT = new Date(1_000);
@@ -73,12 +73,17 @@ function scene() {
     notes,
     ids,
     clock,
-    new InMemoryShortfallDecisions(),
+    departureSourcesOf(new InMemoryShortfallDecisions()),
   );
   const follower = new DeliveryNoteFollower(
     planner,
     progress,
-    new DeliveryNoteAligner(notes, ids, new InMemoryShortfallDecisions(), departureRecorderOf()),
+    new DeliveryNoteAligner(
+      notes,
+      ids,
+      departureSourcesOf(new InMemoryShortfallDecisions()),
+      departureRecorderOf(),
+    ),
     clock,
     billingCloserOf(notes),
   );
@@ -170,10 +175,15 @@ describe("DeliveryNoteFollower — les gestes (plan E2, § 8.3)", () => {
         notes,
         ids,
         clock,
-        new InMemoryShortfallDecisions(),
+        departureSourcesOf(new InMemoryShortfallDecisions()),
       ),
       progress,
-      new DeliveryNoteAligner(notes, ids, new InMemoryShortfallDecisions(), departureRecorderOf()),
+      new DeliveryNoteAligner(
+        notes,
+        ids,
+        departureSourcesOf(new InMemoryShortfallDecisions()),
+        departureRecorderOf(),
+      ),
       clock,
       billingCloserOf(notes),
     );

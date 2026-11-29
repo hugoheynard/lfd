@@ -10,7 +10,7 @@
           proposal().orderReference
         }}</a>
       </fold-field>
-      @if (proposal().act.keptOrderId; as keptOrderId) {
+      @if (observed()?.keptOrderId; as keptOrderId) {
         <fold-field label="Commande gardée">
           <a [routerLink]="['/commandes', keptOrderId]" data-proposal-kept
             >Voir la commande gardée</a
@@ -20,7 +20,9 @@
       <fold-field label="Motif" [empty]="proposal().reason === ''">
         <span data-proposal-reason>« {{ proposal().reason }} »</span>
       </fold-field>
-      <fold-field label="Prévenir le client">{{ notify() }}</fold-field>
+      @if (observed() !== null) {
+        <fold-field label="Prévenir le client">{{ notify() }}</fold-field>
+      }
       <fold-field label="Avant">
         <span data-proposal-before>{{ before() }}</span>
       </fold-field>

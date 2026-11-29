@@ -57,6 +57,8 @@ export async function purgeCommerce(
     await tx.deliveryNoteLine.deleteMany({ where: { note: { orderId: { in: orderIds } } } }),
     await tx.deliveryNoteVersion.deleteMany({ where: { note: { orderId: { in: orderIds } } } }),
     await tx.deliveryNote.deleteMany({ where: { orderId: { in: orderIds } } }),
+    // Le livré corrigé tient sa commande ; une instruction retire aussi ses remplacées.
+    await tx.deliveryNoteCorrection.deleteMany({ where: { orderId: { in: orderIds } } }),
   ];
   // Les lignes suivent la commande en cascade.
   const orders = await tx.order.deleteMany({ where: { id: { in: orderIds } } });

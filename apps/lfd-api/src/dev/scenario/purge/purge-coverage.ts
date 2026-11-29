@@ -55,6 +55,7 @@ export const SCENARIO_PURGED_TABLES: readonly PurgedTable[] = [
     referencedBy: [
       "public.backorder",
       "public.delivery_note",
+      "public.delivery_note_correction",
       "public.order_discounts",
       "public.order_item_limit_overrides",
       "public.order_reviews",
@@ -62,6 +63,8 @@ export const SCENARIO_PURGED_TABLES: readonly PurgedTable[] = [
       "public.order_revision_proposal",
       "public.order_shortfall",
       "public.order_shortfall_decision",
+      // Le doublon constaté cite la commande gardée.
+      "public.orders",
     ],
   },
   // Les lignes partent en cascade avec leur commande.
@@ -94,6 +97,12 @@ export const SCENARIO_PURGED_TABLES: readonly PurgedTable[] = [
   { table: "public.in_house_recap_note", purgedIn: COMMERCE, referencedBy: [] },
   { table: "public.delivery_note_line", purgedIn: COMMERCE, referencedBy: [] },
   { table: "public.delivery_note_version", purgedIn: COMMERCE, referencedBy: [] },
+  // Une correction remplacée est tenue par celle qui la remplace (NO ACTION).
+  {
+    table: "public.delivery_note_correction",
+    purgedIn: COMMERCE,
+    referencedBy: ["public.delivery_note_correction"],
+  },
   {
     table: "public.order_discounts",
     purgedIn: COMMERCE,

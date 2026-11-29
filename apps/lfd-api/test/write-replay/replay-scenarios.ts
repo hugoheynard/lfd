@@ -6,6 +6,7 @@ import { CARD_PAYMENT_SCENARIOS } from "./card-payment-scenarios.js";
 import { COMMERCE_SCENARIOS } from "./commerce-scenarios.js";
 import { CONTACT_SCENARIOS } from "./contact-scenarios.js";
 import { COUNTER_SCENARIOS } from "./counter-scenarios.js";
+import { DELIVERED_CORRECTION_SCENARIOS } from "./delivered-correction-scenarios.js";
 import { EVENTS_SCENARIOS } from "./events-scenarios.js";
 import { DOCUMENTS_SCENARIOS } from "./documents-scenarios.js";
 import { GROWTH_SCENARIOS } from "./growth-scenarios.js";
@@ -42,6 +43,7 @@ export const REPLAY_SCENARIOS: ScenarioSet = {
   ...COMMERCE_SCENARIOS,
   ...CONTACT_SCENARIOS,
   ...COUNTER_SCENARIOS,
+  ...DELIVERED_CORRECTION_SCENARIOS,
   ...DOCUMENTS_SCENARIOS,
   ...EVENTS_SCENARIOS,
   ...GROWTH_SCENARIOS,

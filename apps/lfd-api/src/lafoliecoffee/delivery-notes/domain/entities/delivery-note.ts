@@ -1,3 +1,4 @@
+import { DeliveredCorrectionUnchangedError } from "../errors/delivered-correction-errors.js";
 import {
   DeliveryNoteNotPlannedError,
   DeliveryNoteTermsAlreadySetError,
@@ -114,7 +115,8 @@ const PLANNED: Progress = {
  * bloquant 1) : chaque arrêt du plan réécrit ses lignes sur celles de la
  * commande, le rang et le numéro restent ceux du premier. Il **suit** ensuite
  * la commande (plan E2, § 8.3) : préparé au bac fermé, remis avec elle. Annulé,
- * il reste en base et consomme son numéro ; remis, il ne bouge plus.
+ * il reste en base et consomme son numéro ; remis, il ne bouge plus, sauf son
+ * livré corrigé après coup ({@link DeliveryNote.correctAfterHandover}).
  */
 export class DeliveryNote {
   /** Pourquoi le contenu a changé depuis le chargement ; `null` = il n'a pas changé. */
@@ -317,6 +319,28 @@ export class DeliveryNote {
       handedOverAt: at,
       receivedOn,
     };
+  }
+
+  /**
+   * **Le livré corrigé après la remise** (`plan-pointage-avant-facture.md`,
+   * §§ 33 et 34) — la seule réécriture d'un bon remis : ses lignes et son
+   * en-tête deviennent ceux de ce qui est vraiment parti, l'instant de la
+   * remise et le jour de réception restent, la version du contenu monte et se
+   * fige sous la cause `corrected_after_handover`.
+   *
+   * @throws {DeliveryNoteTransitionRefusedError} le bon n'est pas remis.
+   * @throws {DeliveredCorrectionUnchangedError} le contenu serait le même.
+   * @throws {DeliveryNoteWithoutLinesError} la source n'a aucune ligne.
+   */
+  correctAfterHandover(source: DeliveryNoteSource): void {
+    this.ensureIn(["handed_over"], "corrigé après la remise");
+    if (this.matches(source)) {
+      throw new DeliveredCorrectionUnchangedError(this.identity.number);
+    }
+    this.currentLines = linesOf(source);
+    this.copyTermsFrom(source);
+    this.paper = { ...this.paper, contentVersion: this.paper.contentVersion + 1 };
+    this.changeCause = "corrected_after_handover";
   }
 
   /**

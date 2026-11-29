@@ -15,6 +15,8 @@ import { OrderBillingRepository } from "./domain/ports/order-billing.repository.
 import { ShortfallDecisionReader } from "./domain/ports/shortfall-decision.reader.js";
 import { ShortfallDecisionRepository } from "./domain/ports/shortfall-decision.repository.js";
 import { ShortfallLetterReader } from "./domain/ports/shortfall-letter.reader.js";
+import { OrderFrozenAdjustmentsReader } from "./domain/ports/order-frozen-adjustments.reader.js";
+import { PrismaOrderFrozenAdjustmentsReader } from "./infrastructure/prisma-order-frozen-adjustments.reader.js";
 import { ShortfallNoticeRepository } from "./domain/ports/shortfall-notice.repository.js";
 import { AdminCounterIncompleteHandoverController } from "./http/admin-counter-incomplete-handover.controller.js";
 import { AdminOrderShortfallController } from "./http/admin-order-shortfall.controller.js";
@@ -47,17 +49,24 @@ export const ORDER_SHORTFALL_PROVIDERS: readonly Provider[] = [
   { provide: ShortfallDecisionReader, useClass: PrismaShortfallDecisionReader },
   { provide: OrderBasketDiscountsReader, useClass: PrismaOrderBasketDiscountsReader },
   { provide: OrderBillingRepository, useClass: PrismaOrderBillingRepository },
+  { provide: OrderFrozenAdjustmentsReader, useClass: PrismaOrderFrozenAdjustmentsReader },
   WriteShortfallLetterHandler,
   GetShortfallLetterDraftHandler,
   { provide: ShortfallNoticeRepository, useClass: PrismaShortfallNoticeRepository },
   { provide: ShortfallLetterReader, useClass: PrismaShortfallLetterReader },
 ];
 
-/** Ce que les bons de livraison lisent et écrivent par les ports de la commande. */
+/**
+ * Ce que les bons de livraison lisent et écrivent par les ports de la
+ * commande — le sujet de la décision et les règles figées comprises, que le
+ * livré corrigé juge et recompose (`plan-pointage-avant-facture.md`, § 34).
+ */
 export const ORDER_SHORTFALL_EXPORTS = [
   ShortfallDecisionReader,
   OrderBasketDiscountsReader,
   OrderBillingRepository,
+  ShortfallDecisionSubjectReader,
+  OrderFrozenAdjustmentsReader,
 ] as const;
 
 export const ORDER_SHORTFALL_CONTROLLERS: readonly Type[] = [

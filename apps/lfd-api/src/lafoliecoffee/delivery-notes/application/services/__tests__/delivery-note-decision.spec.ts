@@ -18,7 +18,7 @@ import { DecisionOutsideOrderError } from "../../../domain/errors/delivery-note-
 import { DeliveryNoteAligner } from "../delivery-note-aligner.js";
 import { DeliveryNoteFollower } from "../delivery-note-follower.js";
 import { DeliveryNotePlanner } from "../delivery-note-planner.js";
-import { departureRecorderOf } from "../../__tests__/departure-doubles.js";
+import { departureRecorderOf, departureSourcesOf } from "../../__tests__/departure-doubles.js";
 
 // Instants et jours comparés entre eux, jamais à l'horloge.
 const CONFIRMED_AT = new Date(1_000);
@@ -105,9 +105,20 @@ function scene() {
   const ids = new FixedIdGenerator("dn");
   const clock = new FixedClock(NOW);
   const closer = billingCloserOf(notes, billings, engagements);
-  const aligner = new DeliveryNoteAligner(notes, ids, decisions, departureRecorderOf());
+  const aligner = new DeliveryNoteAligner(
+    notes,
+    ids,
+    departureSourcesOf(decisions),
+    departureRecorderOf(),
+  );
   const follower = new DeliveryNoteFollower(
-    new DeliveryNotePlanner(new FixedConfirmedOrders(), notes, ids, clock, decisions),
+    new DeliveryNotePlanner(
+      new FixedConfirmedOrders(),
+      notes,
+      ids,
+      clock,
+      departureSourcesOf(decisions),
+    ),
     progress,
     aligner,
     clock,
@@ -119,7 +130,7 @@ function scene() {
     aligner,
     new DirectUnitOfWork(),
     clock,
-    decisions,
+    departureSourcesOf(decisions),
     closer,
   );
   return { notes, progress, decisions, billings, engagements, follower, reconciler };

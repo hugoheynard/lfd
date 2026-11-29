@@ -16,6 +16,7 @@ import {
   OBSERVED_CANCELLATION_CAUSES,
   type AdjustmentProposalStatus,
   type AdjustmentProposalView,
+  type DeliveredCorrectionSeenView,
   type ObservedCancellationCause,
   type ObservedCancellationPreviewView,
   type ObservedCancellationRegime,
@@ -85,6 +86,19 @@ export function seenAfter(seen: ObservedCancellationSeenView): string {
     case 'paid':
       return 'Annulée — ce qui reste encaissé par carte est remboursé.';
   }
+}
+
+/** Le titre d'un livré corrigé (`plan-pointage-avant-facture.md`, § 33). */
+export const DELIVERED_CORRECTION_TITLE = 'Livré corrigé';
+
+/** « Bon remis — 42,50 € » : le montant facturable que l'auteur a vu. */
+export function deliveredSeenBefore(seen: DeliveredCorrectionSeenView): string {
+  return `Bon remis — ${euros(seen.billableBeforeCents)}`;
+}
+
+/** « Bon corrigé — 25,50 € » : ce que la facture prendra. */
+export function deliveredSeenAfter(seen: DeliveredCorrectionSeenView): string {
+  return `Bon corrigé — ${euros(seen.billableAfterCents)}`;
 }
 
 /** L'argent, ligne par ligne, tel que l'aperçu le dit avant de proposer. */

@@ -1,10 +1,7 @@
 import { Injectable, Logger } from "@nestjs/common";
 
 import { IdGenerator } from "../../../../platform/id/id-generator.js";
-import {
-  ShortfallDecisionReader,
-  type DecidedDeparture,
-} from "../../../orders/domain/ports/shortfall-decision.reader.js";
+import type { DecidedDeparture } from "../../../orders/domain/ports/shortfall-decision.reader.js";
 import { AppError } from "../../../../platform/shared/errors/app-error.js";
 import {
   alignmentOf,
@@ -15,6 +12,7 @@ import { departingSourceOf } from "../../domain/services/departing-source.js";
 import { DecisionNoteNotFollowedError } from "../../domain/errors/delivery-note-errors.js";
 import { DeliveryNoteRepository } from "../../domain/ports/delivery-note.repository.js";
 import { DeliveryNoteDepartureRecorder } from "./delivery-note-departure-recorder.js";
+import { DepartureSources } from "./departure-sources.js";
 
 /** Ce qu'un alignement a fait, après écriture. */
 export type AlignedOutcome =
@@ -39,7 +37,7 @@ export class DeliveryNoteAligner {
   constructor(
     private readonly notes: DeliveryNoteRepository,
     private readonly ids: IdGenerator,
-    private readonly decisions: ShortfallDecisionReader,
+    private readonly sources: DepartureSources,
     private readonly departures: DeliveryNoteDepartureRecorder,
   ) {}
 
@@ -75,7 +73,8 @@ export class DeliveryNoteAligner {
     // lectures partageraient le client de la transaction, que `pg` file en
     // silence (DeprecationWarning, retiré de pg@9) — cf. le blocage e2e du 2026-10-26.
     const notes = await this.notes.loadForOrders([order.orderId]);
-    const decided = await this.decisions.decidedFor([order.orderId]);
+    // La décision de départ, ou le livré corrigé après la remise (§ 34).
+    const decided = await this.sources.of([order.orderId]);
     const decision = decided.get(order.orderId);
     const alignment = strict
       ? alignmentOf(departingSourceOf(order, decision), notes, {

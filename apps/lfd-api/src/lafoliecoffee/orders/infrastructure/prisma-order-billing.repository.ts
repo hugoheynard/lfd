@@ -2,6 +2,10 @@ import { Injectable } from "@nestjs/common";
 
 import type { Prisma } from "../../../platform/database/client/client.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
+import {
+  SETTLES_ON_NOTES_SELECT,
+  settlesOnNotesOf,
+} from "../../delivery-notes/infrastructure/settles-on-notes.select.js";
 import { OrderBilling } from "../domain/entities/order-billing.js";
 import { OrderBillingRepository } from "../domain/ports/order-billing.repository.js";
 import {
@@ -18,9 +22,9 @@ const BILLING_SELECT = {
   orderNumber: true,
   status: true,
   receivedOn: true,
-  // « Partiel » = une décision existe pour UN envoi de la commande (plan E7
-  // reliquat, LB, choix 15) : une suffit à le dire.
-  shortfallDecisions: { select: { id: true }, take: 1 },
+  // « Partiel » : la règle unique que les bons publient — une décision de
+  // départ pour UN envoi, ou un livré corrigé vivant (§ 34, B1).
+  ...SETTLES_ON_NOTES_SELECT,
   ...ORDER_AMOUNTS_SELECT,
   ...BILLABLE_SELECT,
 } as const satisfies Prisma.OrderSelect;
@@ -32,7 +36,7 @@ function billingOf(row: BillingRow): OrderBilling {
     orderId: row.id,
     reference: row.orderNumber,
     status: row.status,
-    partial: row.shortfallDecisions.length > 0,
+    partial: settlesOnNotesOf(row),
     receivedOn: dayOf(row.receivedOn),
     orderAmounts: orderAmountsOf(row),
     billable: billableOf(row),

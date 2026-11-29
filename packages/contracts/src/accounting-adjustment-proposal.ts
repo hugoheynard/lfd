@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { ADJUSTMENT_REASON_TEXT_MAX } from "./accounting-adjustment.js";
+import type { DeliveredCorrectionActView } from "./accounting-delivered-correction.js";
 import {
   OBSERVED_CANCELLATION_CAUSES,
   type ObservedCancellationCause,
@@ -10,7 +11,8 @@ import {
  * **La validation à deux des rattrapages d'argent**
  * (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
  * §§ 26, 29 et 30) : une personne propose, une autre valide, et l'effet n'a
- * lieu qu'à la validation. L'annulation constatée est le premier geste.
+ * lieu qu'à la validation. Deux gestes : l'annulation constatée, et le livré
+ * corrigé (§§ 33 et 34, `accounting-delivered-correction.ts`).
  *
  * Lire et proposer : `b2b_accounting_adjustments` ; valider et refuser :
  * `b2b_accounting_adjustments_approval:write` ; valider sa propre
@@ -39,7 +41,10 @@ export const ADJUSTMENT_PROPOSAL_STATUSES = [
 export type AdjustmentProposalStatus = (typeof ADJUSTMENT_PROPOSAL_STATUSES)[number];
 
 /** Les gestes qui passent par la validation. 🔴 Valeurs écrites en base (CHECK). */
-export const ADJUSTMENT_PROPOSAL_GESTURES = ["observed_cancellation"] as const;
+export const ADJUSTMENT_PROPOSAL_GESTURES = [
+  "observed_cancellation",
+  "delivered_correction",
+] as const;
 export type AdjustmentProposalGesture = (typeof ADJUSTMENT_PROPOSAL_GESTURES)[number];
 
 /**
@@ -194,8 +199,9 @@ export interface AdjustmentProposalView {
   readonly orderId: string;
   /** Le numéro de la commande à la proposition. */
   readonly orderReference: string;
-  readonly act: ObservedCancellationActView;
-  /** Le texte libre saisi, vide s'il n'y en a pas ; le motif est la cause. */
+  /** Ce que le geste propose : `act.gesture` dit lequel. */
+  readonly act: ObservedCancellationActView | DeliveredCorrectionActView;
+  /** Le texte libre saisi, vide s'il n'y en a pas. */
   readonly reason: string;
   readonly status: AdjustmentProposalStatus;
   readonly proposedByStaffId: string;

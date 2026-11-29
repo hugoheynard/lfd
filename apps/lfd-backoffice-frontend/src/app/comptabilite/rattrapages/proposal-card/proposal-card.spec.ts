@@ -3,7 +3,7 @@ import { provideRouter } from '@angular/router';
 import { OBSERVED_CANCELLATION_CAUSE_LABELS, type AdjustmentProposalView } from '@lfd/contracts';
 import { describe, expect, it } from 'vitest';
 
-import { proposal } from '../../__tests__/adjustment-proposal-fixture';
+import { OBSERVED_ACT, proposal } from '../../__tests__/adjustment-proposal-fixture';
 import { euros } from '../../invoice-dossier-format';
 import { ProposalCard } from './proposal-card';
 
@@ -44,15 +44,34 @@ describe('ProposalCard', () => {
   });
 
   it('un doublon renvoie à sa commande gardée', () => {
-    const base = proposal();
     const page = render(
-      proposal({ act: { ...base.act, cause: 'duplicate', keptOrderId: 'ord_2' } }),
+      proposal({ act: { ...OBSERVED_ACT, cause: 'duplicate', keptOrderId: 'ord_2' } }),
     );
 
     expect(page.textContent).toContain(OBSERVED_CANCELLATION_CAUSE_LABELS.duplicate);
     expect(page.querySelector('[data-proposal-kept]')?.getAttribute('href')).toBe(
       '/commandes/ord_2',
     );
+  });
+
+  it('un livré corrigé dit son titre et ses deux totaux, sans commande gardée ni e-mail', () => {
+    const page = render(
+      proposal({
+        act: {
+          gesture: 'delivered_correction',
+          departing: [{ sku: 'VIE-001-1', quantity: 3 }],
+          seen: { billableBeforeCents: 4_250, billableAfterCents: 2_550 },
+        },
+      }),
+    );
+
+    expect(page.textContent).toContain('Livré corrigé');
+    expect(page.querySelector('[data-proposal-before]')?.textContent).toBe(`Bon remis — ${E}`);
+    expect(page.querySelector('[data-proposal-after]')?.textContent).toBe(
+      `Bon corrigé — ${euros(2_550)}`,
+    );
+    expect(page.querySelector('[data-proposal-kept]')).toBeNull();
+    expect(page.textContent).not.toContain('Prévenir le client');
   });
 
   it('un motif vide ne s’écrit pas', () => {

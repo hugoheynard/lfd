@@ -1,5 +1,6 @@
 import type {
   AdjustmentProposalView,
+  ObservedCancellationActView,
   AdjustmentProposalsView,
   ObservedCancellationPreviewView,
 } from '@lfd/contracts';
@@ -12,17 +13,20 @@ import type {
 /** 9 h 12 à Paris, le 29 novembre 2026. */
 export const PROPOSED_AT = '2026-11-29T08:12:00.000Z';
 
+/** L'annulation constatée que proposent les propositions de ces specs. */
+export const OBSERVED_ACT: ObservedCancellationActView = {
+  gesture: 'observed_cancellation',
+  cause: 'customer_absent',
+  keptOrderId: null,
+  notifyCustomer: false,
+  seen: { regime: 'account', totalCents: 4_250, capturedCents: 0 },
+};
+
 export const proposal = (over: Partial<AdjustmentProposalView> = {}): AdjustmentProposalView => ({
   id: 'prop_1',
   orderId: 'ord_1',
   orderReference: 'CMD-2026-0042',
-  act: {
-    gesture: 'observed_cancellation',
-    cause: 'customer_absent',
-    keptOrderId: null,
-    notifyCustomer: false,
-    seen: { regime: 'account', totalCents: 4_250, capturedCents: 0 },
-  },
+  act: OBSERVED_ACT,
   reason: 'Personne au comptoir de la journée',
   status: 'pending',
   proposedByStaffId: 'st_other',

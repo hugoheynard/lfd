@@ -637,6 +637,8 @@ model Order {
   cardInvoiceOutcome CardInvoiceOutcome?
   /// Ses bons de livraison (plan E1, plan E1 (`documentation/commandes/bon-de-livraison.md`)).
   deliveryNotes      DeliveryNote[]
+  /// Les corrections de son livré après la remise (`plan-pointage-avant-facture.md`, § 34).
+  deliveryNoteCorrections DeliveryNoteCorrection[]
   /// Ses remises de panier, une ligne par remise (plan des promotions, § 18.2, M2).
   discounts          OrderDiscount[]
   /// Les limites de produit que l'équipe a passées (plan des dépassements, § 3.5).

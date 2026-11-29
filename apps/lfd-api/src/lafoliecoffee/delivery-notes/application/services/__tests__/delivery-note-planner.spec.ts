@@ -14,6 +14,7 @@ import {
   InMemoryDeliveryNotes,
   InMemoryShortfallDecisions,
 } from "../../__tests__/delivery-note-doubles.js";
+import { departureSourcesOf } from "../../__tests__/departure-doubles.js";
 import { DeliveryNotePlanner } from "../delivery-note-planner.js";
 
 /** Les instants ne sont comparés qu'entre eux (marqueur d'arrêt), jamais à l'horloge. */
@@ -94,7 +95,7 @@ function scene() {
     notes,
     new FixedIdGenerator("dn"),
     new FixedClock(NOW),
-    new InMemoryShortfallDecisions(),
+    departureSourcesOf(new InMemoryShortfallDecisions()),
   );
   return { orders, notes, planner };
 }
@@ -255,7 +256,7 @@ describe("DeliveryNotePlanner — un BL impossible ne bloque pas l'arrêt", () =
       racing,
       new FixedIdGenerator("dn"),
       new FixedClock(NOW),
-      new InMemoryShortfallDecisions(),
+      departureSourcesOf(new InMemoryShortfallDecisions()),
     );
 
     try {

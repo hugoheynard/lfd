@@ -16,7 +16,7 @@ import {
 /**
  * **Ce qui s'est passé sur une commande après le colisage** (`documentation/commandes/reliquat/reliquat.md`, § 7)
  * — le manque signalé, l'impression d'un bon de livraison, la lettre
- * au client. Le sujet est la commande ; le détail rend le reste de la charge.
+ * au client, le livré corrigé après la remise. Le sujet est la commande ; le détail rend le reste de la charge.
  */
 
 /** « la commande ORD-142 », liée à sa fiche ; « une commande » sans libellé. */
@@ -62,8 +62,31 @@ const notePrinted: Phrase = (fact) => {
   );
 };
 
+/**
+ * « Camille Martin a validé la correction du livré du bon BL-142-1 (version 2)
+ * de la commande ORD-142 » — le livré corrigé après la remise
+ * (`plan-pointage-avant-facture.md`, §§ 33 et 34). L'auteur de la proposition,
+ * le livré et les montants avant et après sont au détail.
+ */
+const deliveredCorrected: Phrase = (fact) => {
+  const number = optional(fact.payload['noteNumber']);
+  const version = fact.payload['contentVersion'];
+  return byActor(
+    fact,
+    [
+      text('a validé la correction du livré du bon '),
+      ...(number === null ? [] : [name(number)]),
+      ...(typeof version === 'number' ? [text(` (version ${String(version)})`)] : []),
+      text(' de '),
+      ...order(fact),
+    ],
+    ['subjectLabel', 'noteNumber', 'contentVersion'],
+  );
+};
+
 export const ORDER_TRACE_PHRASES = {
   'order.shortfall_reported': shortfallReported,
   'order.shortfall_letter_sent': shortfallLetterSent,
   'delivery_note.printed': notePrinted,
+  'order.delivered_corrected': deliveredCorrected,
 } as const satisfies Partial<Record<JournalFactType, Phrase>>;

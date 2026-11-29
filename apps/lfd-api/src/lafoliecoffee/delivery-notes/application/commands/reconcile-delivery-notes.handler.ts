@@ -5,10 +5,7 @@ import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { Clock } from "../../../../platform/time/clock.js";
 import { OrdersToReconcileDeliveryNotes } from "../../../orders/domain/ports/order-progress-for-delivery-note.js";
 import { AppError } from "../../../../platform/shared/errors/app-error.js";
-import {
-  ShortfallDecisionReader,
-  type DecidedDeparture,
-} from "../../../orders/domain/ports/shortfall-decision.reader.js";
+import type { DecidedDeparture } from "../../../orders/domain/ports/shortfall-decision.reader.js";
 import type { DeliveryNote } from "../../domain/entities/delivery-note.js";
 import { DeliveryNoteRepository } from "../../domain/ports/delivery-note.repository.js";
 import { alignmentOf, type FollowedOrder } from "../../domain/services/delivery-note-alignment.js";
@@ -18,6 +15,7 @@ import {
   type DeliveryNoteTermsGap,
 } from "../../domain/services/delivery-note-terms-control.js";
 import { DeliveryNoteAligner, type AlignedOutcome } from "../services/delivery-note-aligner.js";
+import { DepartureSources } from "../services/departure-sources.js";
 import { OrderBillingCloser, type BillingTally } from "../services/order-billing-closer.js";
 import {
   RECONCILE_PAGE_SIZE,
@@ -158,7 +156,7 @@ export class ReconcileDeliveryNotesHandler implements ICommandHandler<
     private readonly aligner: DeliveryNoteAligner,
     private readonly uow: UnitOfWork,
     private readonly clock: Clock,
-    private readonly decisions: ShortfallDecisionReader,
+    private readonly sources: DepartureSources,
     private readonly billing: OrderBillingCloser,
   ) {}
 
@@ -186,7 +184,8 @@ export class ReconcileDeliveryNotesHandler implements ICommandHandler<
     const ids = page.map((order) => order.orderId);
     const [notes, decided] = await Promise.all([
       this.notes.loadForOrders(ids),
-      this.decisions.decidedFor(ids),
+      // La décision de départ, ou le livré corrigé après la remise (§ 34).
+      this.sources.of(ids),
     ]);
     for (const order of page) {
       tally.scanned += 1;

@@ -195,6 +195,8 @@
   "test/default-sku-journal-migration.e2e-spec.ts": 4479,
   "test/default-sku-switch-migration.e2e-spec.ts": 4563,
   "test/deferred-payment-block-roles-migration.e2e-spec.ts": 3397,
+  "test/delivered-correction-discount.e2e-spec.ts": 6117,
+  "test/delivered-correction.e2e-spec.ts": 13132,
   "test/delivery-address-book.e2e-spec.ts": 5000,
   "test/delivery-address-suggestions.e2e-spec.ts": 8476,
   "test/delivery-availability.e2e-spec.ts": 3888,

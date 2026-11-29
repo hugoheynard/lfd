@@ -452,6 +452,12 @@ export const KEY_LABELS_BY_TYPE: Readonly<
     pretaxBeforeCents: 'Total avant (HT)',
     pretaxAfterCents: 'Total après (HT)',
   },
+  // Le livré corrigé après la remise (`plan-pointage-avant-facture.md`, § 33).
+  'order.delivered_corrected': {
+    billableBeforeCents: 'À facturer avant (bon remis)',
+    billableAfterCents: 'À facturer après (bon corrigé)',
+    replaced: 'Remplace une correction précédente',
+  },
 };
 
 /**

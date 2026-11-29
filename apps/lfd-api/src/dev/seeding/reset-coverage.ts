@@ -66,6 +66,12 @@ export const RESET_WIPED_TABLES: readonly CoveredTable[] = [
       "public.in_house_recap_note",
     ],
   },
+  // Une correction remplacée est tenue par celle qui la remplace (NO ACTION) :
+  // la même instruction les retire toutes les deux.
+  {
+    table: "public.delivery_note_correction",
+    referencedBy: ["public.delivery_note_correction"],
+  },
   { table: "public.delivery_note_discounts", referencedBy: [] },
   { table: "public.delivery_note_line", referencedBy: [] },
   { table: "public.delivery_note_version", referencedBy: [] },
@@ -105,6 +111,7 @@ export const RESET_WIPED_TABLES: readonly CoveredTable[] = [
     referencedBy: [
       "public.backorder",
       "public.delivery_note",
+      "public.delivery_note_correction",
       "public.order_discounts",
       "public.order_item_limit_overrides",
       "public.order_reviews",
@@ -112,6 +119,8 @@ export const RESET_WIPED_TABLES: readonly CoveredTable[] = [
       "public.order_revision_proposal",
       "public.order_shortfall",
       "public.order_shortfall_decision",
+      // Le doublon constaté cite la commande gardée.
+      "public.orders",
     ],
   },
   { table: "public.order_item_limit_overrides", referencedBy: [] },

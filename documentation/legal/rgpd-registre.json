@@ -51,6 +51,15 @@
       "information": false
     },
     {
+      "colonne": "public.delivery_note_correction.recorded_by_staff_id",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre de la comptabilité a proposé la correction du livré d'un bon remis, qu'une autre personne a validée (`delivery_note_correction`, plan-pointage-avant-facture § 34). La correction est une trace qui ne s'efface pas ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "public.order_pointage.pointed_by_staff_id",
       "personne": "staff",
       "categorie": "auteur-geste",

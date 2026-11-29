@@ -1,4 +1,9 @@
-import { OBSERVED_CANCELLATION_CAUSE_LABELS, OBSERVED_CANCELLATION_CAUSES } from '@lfd/contracts';
+import {
+  DELIVERED_CORRECTION_REASON_CODES,
+  DELIVERED_CORRECTION_REASON_LABELS,
+  OBSERVED_CANCELLATION_CAUSE_LABELS,
+  OBSERVED_CANCELLATION_CAUSES,
+} from '@lfd/contracts';
 import type { JournalFactType } from '@lfd/contracts/journal-facts';
 
 import { optional } from '../payload-read';
@@ -36,12 +41,21 @@ function gesture(fact: PhraseFact): Segment[] {
   return [text('« '), valueIn(ADJUSTMENT_PROPOSAL_GESTURE, fact.payload['gesture']), text(' »')];
 }
 
+/** Le motif en mots quand le dictionnaire d'un geste le connaît ; le code sinon. */
+function reasonLabel(code: string | null): string | null {
+  const cause = OBSERVED_CANCELLATION_CAUSES.find((known) => known === code);
+  if (cause !== undefined) {
+    return OBSERVED_CANCELLATION_CAUSE_LABELS[cause];
+  }
+  const delivered = DELIVERED_CORRECTION_REASON_CODES.find((known) => known === code);
+  return delivered === undefined ? code : DELIVERED_CORRECTION_REASON_LABELS[delivered];
+}
+
 /** Le motif : la cause en mots quand le dictionnaire la connaît, puis le texte saisi. */
 function reason(fact: PhraseFact): Segment[] {
   const code = optional(fact.payload['reasonCode']);
   const typed = optional(fact.payload['reason']);
-  const cause = OBSERVED_CANCELLATION_CAUSES.find((known) => known === code);
-  const label = cause === undefined ? code : OBSERVED_CANCELLATION_CAUSE_LABELS[cause];
+  const label = reasonLabel(code);
   return [
     ...(label === null ? [] : [text(' — motif : '), value(label)]),
     ...(typed === null || typed === '' ? [] : [text(' — « '), name(typed), text(' »')]),

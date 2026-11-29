@@ -10,6 +10,9 @@ import {
 } from 'fold-ng';
 
 import {
+  DELIVERED_CORRECTION_TITLE,
+  deliveredSeenAfter,
+  deliveredSeenBefore,
   PROPOSAL_STATUS_BADGES,
   proposedSentence,
   seenAfter,
@@ -21,6 +24,7 @@ import {
  * § 29, « L'écran, après V2 ») : la cause, l'auteur et l'instant, le sort, la
  * commande et sa jumelle d'un doublon, le motif saisi, le silence ou non
  * envers le client, et l'avant et l'après de ce que l'auteur a vu (`seen`).
+ * Un livré corrigé (§ 33) n'y montre que ses deux totaux, avant et après.
  *
  * Ce que l'on peut en faire — valider, refuser, retirer — et la phrase de son
  * sort se projettent sous la carte : chaque onglet dit les siens.
@@ -42,14 +46,32 @@ import {
 export class ProposalCard {
   readonly proposal = input.required<AdjustmentProposalView>();
 
-  protected readonly title = computed(
-    () => OBSERVED_CANCELLATION_CAUSE_LABELS[this.proposal().act.cause],
-  );
+  /** L'annulation constatée, ou `null` pour un autre geste. */
+  protected readonly observed = computed(() => {
+    const act = this.proposal().act;
+    return act.gesture === 'observed_cancellation' ? act : null;
+  });
+  protected readonly title = computed(() => {
+    const act = this.proposal().act;
+    return act.gesture === 'observed_cancellation'
+      ? OBSERVED_CANCELLATION_CAUSE_LABELS[act.cause]
+      : DELIVERED_CORRECTION_TITLE;
+  });
   protected readonly subtitle = computed(() => proposedSentence(this.proposal()));
   protected readonly badge = computed(() => PROPOSAL_STATUS_BADGES[this.proposal().status]);
-  protected readonly before = computed(() => seenBefore(this.proposal().act.seen));
-  protected readonly after = computed(() => seenAfter(this.proposal().act.seen));
+  protected readonly before = computed(() => {
+    const act = this.proposal().act;
+    return act.gesture === 'observed_cancellation'
+      ? seenBefore(act.seen)
+      : deliveredSeenBefore(act.seen);
+  });
+  protected readonly after = computed(() => {
+    const act = this.proposal().act;
+    return act.gesture === 'observed_cancellation'
+      ? seenAfter(act.seen)
+      : deliveredSeenAfter(act.seen);
+  });
   protected readonly notify = computed(() =>
-    this.proposal().act.notifyCustomer ? 'Oui, par e-mail' : 'Non',
+    this.observed()?.notifyCustomer === true ? 'Oui, par e-mail' : 'Non',
   );
 }

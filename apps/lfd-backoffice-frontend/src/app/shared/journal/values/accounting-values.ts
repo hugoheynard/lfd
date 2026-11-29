@@ -149,6 +149,13 @@ const BATCH_ATTESTATION_KIND = domain('attestation d’un lot de prélèvement',
 /** Le geste d'une proposition de rattrapage (validation à deux, `plan-pointage-avant-facture.md` § 29). */
 export const ADJUSTMENT_PROPOSAL_GESTURE = domain('rattrapage proposé', {
   observed_cancellation: 'Annulation constatée',
+  delivered_correction: 'Livré corrigé',
+});
+
+/** Pourquoi le livré n'a pas été saisi au départ (`order.delivered_corrected`, § 33). */
+export const DELIVERED_CORRECTION_REASON = domain('motif d’un livré corrigé', {
+  shortfall_not_declared: 'Manque non déclaré au départ',
+  other: 'Autre',
 });
 
 export const ACCOUNTING_VALUES: ValueFamily = {
@@ -175,5 +182,6 @@ export const ACCOUNTING_VALUES: ValueFamily = {
     BATCH_ATTESTATION_KIND,
     POINTAGE_RETRACTION_CAUSE,
     ADJUSTMENT_PROPOSAL_GESTURE,
+    DELIVERED_CORRECTION_REASON,
   ],
 };

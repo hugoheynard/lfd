@@ -18,6 +18,8 @@ export type GesturePreview<S> =
 
 /** Ce que la validation demande au propriétaire. */
 export interface GestureExecution<P, S> {
+  /** La proposition validée : le propriétaire peut la nommer dans ce qu'il écrit. */
+  readonly proposalId: string;
   readonly orderId: string;
   readonly payload: P;
   readonly seen: S;
@@ -44,7 +46,7 @@ export class GestureDocumentUnreadableError extends TechnicalError {
  * **L'exécuteur d'un geste validé à deux** (`plan-pointage-avant-facture.md`,
  * §§ 26 et 29) : ce que la proposition et la validation savent d'un geste
  * d'argent, sans le connaître. Chaque geste est une classe — l'annulation
- * constatée d'abord, le livré corrigé ensuite —, rangée dans le registre
+ * constatée, le livré corrigé —, rangée dans le registre
  * ({@link AdjustmentGestureExecutors}) par la composition ; la validation ne
  * change pas quand un geste s'ajoute.
  *
@@ -58,7 +60,7 @@ export abstract class AdjustmentGestureExecutor<
 > {
   /** La valeur du CHECK `accounting_adjustment_proposal_gesture_known`, et le geste de la trace. */
   abstract readonly gesture: AdjustmentProposalGesture;
-  /** Ce que la cloche dit du geste : « annulation constatée ». */
+  /** Ce que la cloche dit du geste : « annulation constatée », « livré corrigé ». */
   abstract readonly label: string;
   abstract readonly payloadSchema: z.ZodType<P>;
   abstract readonly seenSchema: z.ZodType<S>;

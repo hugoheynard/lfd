@@ -144,11 +144,51 @@ model DeliveryNoteVersion {
   note           DeliveryNote @relation(fields: [deliveryNoteId], references: [id], onDelete: Restrict)
   contentVersion Int          @map("content_version")
   rendered       Json
-  /// `born` | `departure_decided` | `replanned`.
+  /// `born` | `departure_decided` | `replanned` | `corrected_after_handover`.
   cause          String
   recordedAt     DateTime     @map("recorded_at") @db.Timestamptz(6)
 
   @@unique([deliveryNoteId, contentVersion])
   @@map("delivery_note_version")
+  @@schema("public")
+}
+
+/// **Le livré d'un bon remis, corrigé après coup** (`plan-pointage-avant-facture.md`,
+/// §§ 33 et 34) : ce qui est vraiment parti, quand personne ne l'a saisi au
+/// départ. Écrite par `lafoliecoffee/delivery-notes/` à la validation d'une
+/// proposition ; lue par les trois écrivains du bon (`DepartureSources`), et
+/// par le solde et la facture (`SETTLES_ON_NOTES_SELECT`).
+///
+/// Les ajustements d'argent ne sont pas recopiés : ils se relisent sur la
+/// commande, comme pour une décision de départ. Une seule correction VIVANTE
+/// par commande : index unique PARTIEL `delivery_note_correction_live_unique`
+/// où `replaced_at IS NULL`, posé en SQL par la migration. La refaire écrit
+/// une ligne neuve qui nomme l'ancienne (`replaces_id`), et l'ancienne ne
+/// reçoit que `replaced_at` — dans cet ordre. Jamais effacée en production.
+model DeliveryNoteCorrection {
+  id                String                  @id
+  orderId           String                  @map("order_id")
+  order             Order                   @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  /// `[{ sku, quantity }]`, au format de la décision de départ : chaque
+  /// article de la commande, une fois. Des grammes pour un article au poids.
+  departing         Json
+  /// Le motif, liste fermée : `shortfall_not_declared`, `other` (CHECK).
+  reasonCode        String                  @map("reason_code")
+  /// Le motif en toutes lettres — libellé, puis le texte saisi s'il y en a un.
+  reason            String
+  /// La fiche staff de qui a proposé la correction.
+  recordedByStaffId String                  @map("recorded_by_staff_id")
+  recordedAt        DateTime                @map("recorded_at") @db.Timestamptz(3)
+  /// La proposition validée qui l'a écrite — opaque, sans clé étrangère.
+  proposalId        String                  @unique @map("proposal_id")
+  /// La correction qu'elle remplace ; `NULL` pour la première.
+  replacesId        String?                 @unique @map("replaces_id")
+  replaces          DeliveryNoteCorrection? @relation("DeliveryNoteCorrectionReplaces", fields: [replacesId], references: [id], onDelete: NoAction)
+  replacedBy        DeliveryNoteCorrection? @relation("DeliveryNoteCorrectionReplaces")
+  /// Remplacée par une correction plus récente ; `NULL` tant qu'elle vaut.
+  replacedAt        DateTime?               @map("replaced_at") @db.Timestamptz(3)
+
+  @@index([orderId])
+  @@map("delivery_note_correction")
   @@schema("public")
 }

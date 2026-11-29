@@ -2,6 +2,10 @@ import { vatSharesSchema } from "@lfd/contracts";
 
 import type { Prisma } from "../../../platform/database/client/client.js";
 import { TechnicalError } from "../../../platform/shared/errors/app-error.js";
+import {
+  SETTLES_ON_NOTES_SELECT,
+  settlesOnNotesOf,
+} from "../../delivery-notes/infrastructure/settles-on-notes.select.js";
 import type {
   FrozenInvoiceLine,
   FrozenInvoiceOrder,
@@ -57,8 +61,8 @@ export const BILLABLE_INVOICE_ORDER_SELECT = {
   billableVatCents: true,
   billableVatShares: true,
   billableTotalCents: true,
-  // Une décision pour UN envoi suffit à dire « partiel » (plan E7 reliquat, LB).
-  shortfallDecisions: { select: { id: true }, take: 1 },
+  // « Partiel » : la règle unique que les bons publient (§ 34, B1).
+  ...SETTLES_ON_NOTES_SELECT,
   deliveryNotes: {
     where: { status: HANDED_OVER },
     orderBy: { rank: "asc" },
@@ -105,7 +109,7 @@ const DAY_LENGTH = 10;
  *   n'aurait pas encore soldé —, la recopie des totaux de la commande, qui
  *   est exactement ce que le solde y poserait.
  * - **Lignes** : celles des BL remis, par rang puis par ligne, pour une
- *   commande décidée ou remise en plusieurs envois (plan E7 reliquat, L5b —
+ *   commande décidée, corrigée après la remise, ou remise en plusieurs envois (plan E7 reliquat, L5b —
  *   la règle de `OrderBilling`) ; celles de la commande sinon — un BL complet est leur
  *   recopie (invariant 3 du plan-cadre des BL), et un bon d'avant les BL n'en
  *   a pas.
@@ -114,7 +118,7 @@ const DAY_LENGTH = 10;
  */
 export function toBillableInvoiceOrder(row: BillableInvoiceOrderRow): FrozenInvoiceOrder {
   const ordered = frozenInvoiceOrderOf(row);
-  const partial = row.shortfallDecisions.length > 0;
+  const partial = settlesOnNotesOf(row);
   const fromNotes = partial || row.deliveryNotes.length > 1;
   if (row.billableTotalCents === null) {
     if (partial) {

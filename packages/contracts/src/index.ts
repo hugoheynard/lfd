@@ -3883,3 +3883,21 @@ export type {
   ProposeObservedCancellationPayload,
   RejectAdjustmentProposalPayload,
 } from "./accounting-adjustment-proposal.js";
+export {
+  DELIVERED_CORRECTION_REASON_CODES,
+  DELIVERED_CORRECTION_REASON_LABELS,
+  deliveredCorrectionSeenSchema,
+  deliveredQuantitiesSchema,
+  previewDeliveredCorrectionPayloadSchema,
+  proposeDeliveredCorrectionPayloadSchema,
+} from "./accounting-delivered-correction.js";
+export type {
+  DeliveredCorrectionActView,
+  DeliveredCorrectionLineView,
+  DeliveredCorrectionPreviewView,
+  DeliveredCorrectionReasonCode,
+  DeliveredCorrectionSeenView,
+  DeliveredQuantitiesPayload,
+  PreviewDeliveredCorrectionPayload,
+  ProposeDeliveredCorrectionPayload,
+} from "./accounting-delivered-correction.js";

@@ -156,6 +156,7 @@ export class ApproveProposalHandler implements ICommandHandler<
     try {
       executor = this.executors.of(proposal.act.gesture);
       const result = await executor.execute({
+        proposalId: proposal.id,
         orderId: proposal.orderId,
         payload: executor.readPayload(proposal.act.payload),
         seen: executor.readSeen(proposal.act.seen),

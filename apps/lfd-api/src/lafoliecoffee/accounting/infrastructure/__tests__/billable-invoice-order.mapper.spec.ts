@@ -75,6 +75,7 @@ function row(overrides: Partial<BillableInvoiceOrderRow> = {}): BillableInvoiceO
     billableVatShares: null,
     billableTotalCents: null,
     shortfallDecisions: [],
+    deliveryNoteCorrections: [],
     deliveryNotes: [],
     ...overrides,
   };

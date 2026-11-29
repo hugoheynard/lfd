@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { ADJUSTMENT_PROPOSAL_GESTURES } from "../accounting-adjustment-proposal.js";
 import { billingRhythmKindSchema } from "../legal-entity.js";
 import { mandateStatusSchema } from "../payment-mandate.js";
 import { collectionMeansSchema } from "../payer-collection-means.js";
@@ -391,7 +392,7 @@ export const ACCOUNTING_FACTS = {
     payload({
       subjectLabel: subjectLabel(),
       proposalId: z.string().min(1),
-      gesture: z.enum(["observed_cancellation"]),
+      gesture: z.enum(ADJUSTMENT_PROPOSAL_GESTURES),
       reasonCode: z.string().min(1),
       reason: z.string(),
     }),
@@ -401,7 +402,7 @@ export const ACCOUNTING_FACTS = {
     payload({
       subjectLabel: subjectLabel(),
       proposalId: z.string().min(1),
-      gesture: z.enum(["observed_cancellation"]),
+      gesture: z.enum(ADJUSTMENT_PROPOSAL_GESTURES),
       /** Vrai : validée par son auteur, qui en tient le droit. */
       selfApproved: z.boolean(),
     }),

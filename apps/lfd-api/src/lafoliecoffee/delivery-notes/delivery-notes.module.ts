@@ -1,6 +1,8 @@
 import { Module } from "@nestjs/common";
 
 import { BrandModule } from "../../platform/brand/brand.module.js";
+import { DELIVERED_CORRECTION_PROVIDERS } from "./delivered-correction.providers.js";
+import { DeliveredCorrectionDesk } from "./domain/ports/delivered-correction.desk.js";
 import { OrdersModule } from "../orders/orders.module.js";
 import { GetCounterCarrierNotePdfHandler } from "./application/queries/get-counter-carrier-note-pdf.handler.js";
 import { GetAdminClientNotePdfHandler } from "./application/queries/get-admin-client-note-pdf.handler.js";
@@ -66,6 +68,10 @@ import {
  * la commande par eux, jamais dans ses tables. `DeliveryNoteFollower` répond
  * au port `DeliveryNoteFollowing`, relié dans
  * `appBootstrap/delivery-note-planning.module.ts` (plan E2, § 8.3).
+ *
+ * Il publie aussi le guichet du livré corrigé (`DeliveredCorrectionDesk`),
+ * que la validation à deux de la comptabilité injecte
+ * (`plan-pointage-avant-facture.md`, § 34).
  */
 @Module({
   imports: [OrdersModule, BrandModule],
@@ -115,8 +121,10 @@ import {
     ProductionDeliveryNotesBornReader,
     ProductionPlannedDeliveryNotesReader,
     ProductionSpecimenDeliveryNoteReader,
+    ...DELIVERED_CORRECTION_PROVIDERS,
   ],
   exports: [
+    DeliveredCorrectionDesk,
     DeliveryNoteFollower,
     PrismaDeliveryNoteReprintsReader,
     ProductionDeliveryNotesBornReader,

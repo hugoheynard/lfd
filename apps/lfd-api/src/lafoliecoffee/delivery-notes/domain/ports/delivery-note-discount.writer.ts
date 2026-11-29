@@ -12,4 +12,18 @@ import type { DeliveryNoteDiscountPart } from "../services/delivery-note-discoun
  */
 export abstract class DeliveryNoteDiscountWriter {
   abstract record(noteId: string, parts: readonly DeliveryNoteDiscountPart[]): Promise<void>;
+
+  /**
+   * **Remplace** les parts d'un bon dont le livré vient d'être corrigé après
+   * la remise (`plan-pointage-avant-facture.md`, § 34, B2) : les anciennes
+   * partent, les nouvelles s'écrivent, dans l'unité de travail de la
+   * correction. N'est atteint que sur une commande non engagée : une ligne
+   * qui tiendrait encore une ancienne part est une incohérence.
+   *
+   * @throws {TechnicalError} une ligne tient encore une ancienne part.
+   */
+  abstract replaceForNote(
+    noteId: string,
+    parts: readonly DeliveryNoteDiscountPart[],
+  ): Promise<void>;
 }

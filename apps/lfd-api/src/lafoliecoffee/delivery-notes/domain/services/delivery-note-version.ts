@@ -2,9 +2,16 @@
  * **Pourquoi un contenu de bon est né** (`documentation/commandes/reliquat/reliquat.md`, § 7) :
  * `born`, le bon naît ; `departure_decided`, il suit un départ incomplet
  * décidé ; `replanned`, toute autre réécriture de ses lignes ou de ses
- * montants. 🔴 Valeurs écrites en base (CHECK `delivery_note_version_cause_known`).
+ * montants ; `corrected_after_handover`, le livré d'un bon remis est corrigé
+ * après coup (`plan-pointage-avant-facture.md`, § 34). 🔴 Valeurs écrites en
+ * base (CHECK `delivery_note_version_cause_known`).
  */
-export const DELIVERY_NOTE_VERSION_CAUSES = ["born", "departure_decided", "replanned"] as const;
+export const DELIVERY_NOTE_VERSION_CAUSES = [
+  "born",
+  "departure_decided",
+  "replanned",
+  "corrected_after_handover",
+] as const;
 export type DeliveryNoteVersionCause = (typeof DELIVERY_NOTE_VERSION_CAUSES)[number];
 
 /** Une cause de réécriture : la naissance n'en est pas une. */

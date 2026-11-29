@@ -13,6 +13,10 @@ import { OrderShortfallRefundReader } from "../../../orders/domain/ports/order-s
 import type { DeliveryNote } from "../../domain/entities/delivery-note.js";
 import { DeliveryNoteRepository } from "../../domain/ports/delivery-note.repository.js";
 import { handedOverAmountsOf } from "../../domain/services/handed-over-amounts.js";
+import {
+  SettledBillingNotCorrectedError,
+  SettledBillingVanishedError,
+} from "../../domain/errors/settled-billing-errors.js";
 
 /** Un écart du solde : des montants facturables qui ne sont pas ceux de la règle. */
 export interface BillingGap {
@@ -41,11 +45,14 @@ type Verdict = "close" | "correct" | "frozen" | "fine" | "unsettled";
 /**
  * **Le solde de la commande, écrit par les bons de livraison** (lot E6c1,
  * plan E6 (`documentation/commandes/bon-de-livraison.md`) § 12.3 et
- * § 13) : les deux seuls écrivains d'`OrderBilling` — le suivi à la remise
- * ({@link closeLocked}, la commande déjà verrouillée par la remise), et le
+ * § 13) : les trois seuls écrivains d'`OrderBilling` — le suivi à la remise
+ * ({@link closeLocked}, la commande déjà verrouillée par la remise), le
  * réconciliateur pour l'existant ({@link reconcile}, chaque écriture dans sa
- * propre transaction sous le verrou de la commande). L'exclusion entre les
- * deux tient au `WHERE billable_total_cents IS NULL` de la pose.
+ * propre transaction sous le verrou de la commande), et le livré corrigé
+ * après la remise ({@link correctLocked}, dans l'unité de la correction,
+ * `plan-pointage-avant-facture.md` § 34). L'exclusion entre le suivi et le
+ * réconciliateur tient au `WHERE billable_total_cents IS NULL` de la pose ;
+ * la correction tient le verrou de la commande.
  *
  * Depuis E6c2, la facture, le relevé et le prélèvement les LISENT : au solde,
  * la ligne d'encaissement encore ouverte (`due`, `excluded`) suit le montant facturable
@@ -77,6 +84,38 @@ export class OrderBillingCloser {
     const notes = await this.notes.loadForOrders([orderId]);
     if (billing.closeBilling(handedOverAmountsOf(orderId, notes))) {
       await this.persist(billing);
+    }
+  }
+
+  /**
+   * **Le solde suit le livré corrigé** — dans l'unité de travail de la
+   * correction, sous le verrou de la commande, après la réécriture du bon :
+   * posé s'il manque, corrigé sinon. Une commande engagée ne se corrige pas,
+   * et la correction ne doit jamais faire monter la version du bon sous un
+   * solde resté faux : elle lève, et l'unité tombe avec elle.
+   *
+   * @throws {SettledBillingNotCorrectedError} rien n'est écrit sur une commande engagée.
+   * @throws {TechnicalError} la commande a disparu, ou l'écriture conditionnée a perdu.
+   */
+  async correctLocked(orderId: string): Promise<void> {
+    const billing = await this.billings.lock(orderId);
+    if (billing === null) {
+      throw new SettledBillingVanishedError(orderId);
+    }
+    const handed = handedOverAmountsOf(orderId, await this.notes.loadForOrders([orderId]));
+    const engaged = await this.isEngaged(orderId);
+    const changed =
+      billing.toSnapshot().billable === null
+        ? billing.closeBilling(handed)
+        : billing.correctBilling(handed, engaged);
+    if (!changed) {
+      if (engaged) {
+        throw new SettledBillingNotCorrectedError(billing.reference);
+      }
+      return;
+    }
+    if (!(await this.persist(billing))) {
+      throw new SettledBillingVanishedError(orderId);
     }
   }
 
@@ -128,7 +167,7 @@ export class OrderBillingCloser {
     if (fields.length === 0) {
       return "fine";
     }
-    const engaged = await this.engaged(billing.orderId);
+    const engaged = await this.isEngaged(billing.orderId);
     if (!engaged && fields[0] !== "settlement") {
       return "correct";
     }
@@ -151,7 +190,7 @@ export class OrderBillingCloser {
         const changed =
           verdict === "close"
             ? billing.closeBilling(handed)
-            : billing.correctBilling(handed, await this.engaged(orderId));
+            : billing.correctBilling(handed, await this.isEngaged(orderId));
         return changed && (await this.persist(billing));
       });
       if (written) {
@@ -206,7 +245,7 @@ export class OrderBillingCloser {
    * tiré son montant. Une commande carte n'a pas de ligne d'encaissement : ce
    * gel est tenu ici, pas en base.
    */
-  private async engaged(orderId: string): Promise<boolean> {
+  async isEngaged(orderId: string): Promise<boolean> {
     const engagement = await this.engagements.engagementOf(orderId);
     if (engagement === null || engagement.kind !== "free") {
       return true;
