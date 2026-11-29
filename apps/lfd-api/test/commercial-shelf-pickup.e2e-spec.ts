@@ -11,7 +11,12 @@
  *
  * Deux frontières doublées : la signature du jeton et la passerelle Stripe.
  */
-import { instantToLocal, localToInstant, type AdminOrderEstimateView } from "@lfd/contracts";
+import {
+  instantToLocal,
+  localToInstant,
+  type AdminOrderEstimateView,
+  type HandoverQueueView,
+} from "@lfd/contracts";
 import type request from "supertest";
 
 import { DayShelfStock } from "../src/lafoliecoffee/resupply/application/day-shelf-stock.js";
@@ -178,6 +183,22 @@ describe("« Retrait boutique sur stock » — la saisie du commercial (R1)", ()
     const pro = await seedCreditedPro("pro-en-cours");
 
     await placing(orderBody(pro, { start: "11:30", end: "12:30" })).expect(201);
+  });
+
+  it("entre dans la file du comptoir prête dès sa saisie, marquée prise en vitrine", async () => {
+    const pro = await seedCreditedPro("pro-file");
+    const { id } = jsonBody<{ readonly id: string }>(
+      await placing(orderBody(pro, { start: "16:00", end: "17:00" })).expect(201),
+    );
+
+    const queue = jsonBody<HandoverQueueView>(
+      await staff().get("/admin/handover/file").query({ jour: day }).expect(200),
+    );
+    const line = queue.entries.find((entry) => entry.orderId === id);
+
+    // Ni fournil ni colisage : la boutique la prépare, d'office à la saisie.
+    expect(line).toMatchObject({ siteId, state: "ready", fromShelf: true });
+    expect(line?.readyAt).toBe(line?.placedAt);
   });
 
   it("refuse un créneau déjà fini, en nommant sa fin, sans rien prendre", async () => {
