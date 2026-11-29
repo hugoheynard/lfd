@@ -1,10 +1,12 @@
 import { Global, Module } from "@nestjs/common";
 
 import {
+  DeclaredHandoverAttestor,
   DepartureHoldsReader,
   DoorstepHandoverAttestor,
 } from "../delivery/channels/handover/index.js";
 import { HandoverDepartureHolds } from "../handover/application/services/handover-departure-holds.js";
+import { HandoverDeclaredAttestor } from "../handover/application/services/handover-declared-attestor.js";
 import { HandoverDoorstepAttestor } from "../handover/application/services/handover-doorstep-attestor.js";
 import { HandoverModule } from "../handover/handover.module.js";
 
@@ -14,7 +16,10 @@ import { HandoverModule } from "../handover/handover.module.js";
  *
  * - `DepartureHoldsReader` — au départ, « lesquelles sont retenues ? » ;
  * - `DoorstepHandoverAttestor` — à la porte, « atteste cette remise », sans
- *   publier (B1).
+ *   publier (B1) ;
+ * - `DeclaredHandoverAttestor` — « atteste cette remise, constatée après
+ *   coup », quand la comptabilité constate un arrêt resté ouvert
+ *   (`plan-pointage-avant-facture.md`, § 13.2, R2).
  *
  * « Elles sont parties » et « elles sont revenues » ne passent plus par ici
  * depuis le 2026-10-06 (`plan-depart-durable.md`, DD1) : ce sont des faits
@@ -30,7 +35,8 @@ import { HandoverModule } from "../handover/handover.module.js";
   providers: [
     { provide: DepartureHoldsReader, useExisting: HandoverDepartureHolds },
     { provide: DoorstepHandoverAttestor, useExisting: HandoverDoorstepAttestor },
+    { provide: DeclaredHandoverAttestor, useExisting: HandoverDeclaredAttestor },
   ],
-  exports: [DepartureHoldsReader, DoorstepHandoverAttestor],
+  exports: [DepartureHoldsReader, DoorstepHandoverAttestor, DeclaredHandoverAttestor],
 })
 export class DeliveryHandoverFeedModule {}

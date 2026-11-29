@@ -137,6 +137,9 @@ import {
   PURCHASE_LIBRARY_CONTROLLERS,
   PURCHASE_LIBRARY_PROVIDERS,
 } from "./purchase-library.providers.js";
+import { STOP_ADJUSTMENT_PROVIDERS } from "./stop-adjustment.providers.js";
+import { ListingOpenStops } from "./application/listing-open-stops.js";
+import { ResolvingStopAdjustmentDesk } from "./application/resolving-stop-adjustment.desk.js";
 
 /**
  * **La livraison** — les bases paramétrables des tournées (la flotte et le
@@ -251,6 +254,7 @@ import {
     ...ROUND_PAPER_PROVIDERS,
     ...BIN_LABELS_PROVIDERS,
     ...DOORSTEP_PROVIDERS,
+    ...STOP_ADJUSTMENT_PROVIDERS,
     { provide: VehicleRepository, useClass: PrismaVehicleRepository },
     { provide: FleetReader, useClass: PrismaFleetReader },
     { provide: DepartureRepository, useClass: PrismaDepartureRepository },
@@ -289,6 +293,8 @@ import {
     TransferReception,
     TransferArrivalStatus,
     ResupplyTransfersAtCounter,
+    ResolvingStopAdjustmentDesk,
+    ListingOpenStops,
   ],
 })
 export class DeliveryModule {}

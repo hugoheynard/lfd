@@ -1,3 +1,5 @@
+import type { DeliveryStopOrderState, StopAdjustmentOutcome } from "@lfd/contracts";
+
 import {
   DeliveryRoundNotReadyError,
   EmptyDeliveryRoundError,
@@ -8,13 +10,26 @@ import {
   RoundStopsWithoutOutcomeError,
 } from "../errors/delivery-doorstep-errors.js";
 import { SharedBinToRedoError } from "../errors/delivery-bin-declaration-errors.js";
+import { TransferStopNotAnOrderError } from "../errors/delivery-round-errors.js";
+import {
+  StopAlreadyResolvedError,
+  StopOrderAlreadyHandedOverError,
+  StopOrderCancelledError,
+  StopOrderNotCancelledError,
+  StopOrderNotHandedOverError,
+  StopRoundNeverDepartedError,
+  StopToResolveNotFoundError,
+} from "../errors/delivery-stop-adjustment-errors.js";
 import type { GesturePosition } from "../value-objects/gesture-position.js";
 import { sharedBinsToRedo, type StopReadiness, unreadyStops } from "./departure-readiness.js";
 import { DeliveryRoundBase } from "./delivery-round-base.js";
+import { shipmentRankOfStop } from "./delivery-round-state.js";
+import { ShipmentRef } from "../../../production/channels/delivery/index.js";
 
 /**
  * **Les gestes de la route** d'une tournée — partir (I6, Q14), clore un
- * arrêt (l'exception écrite à I6), rentrer (I8, I9). Sortis de
+ * arrêt (l'exception écrite à I6), rentrer (I8, I9), et constater après coup
+ * un arrêt resté ouvert (la seule exception à I8). Sortis de
  * `DeliveryRound` pour la taille du fichier, pas pour l'invariant : c'est
  * toujours l'agrégat qui refuse, sur son propre état.
  */
@@ -71,19 +86,56 @@ export abstract class DeliveryRoundOnTheRoad extends DeliveryRoundBase {
       throw new DoorstepRoundNotDepartedError();
     }
     this.ensureOnTheRoad();
-    const { index, stop } = this.findOpen(stopId);
-    this.open = this.open.filter((_, position) => position !== index);
-    this.closed = [
-      ...this.closed,
-      {
-        ...stop,
-        position: index + 1,
-        closedAt: at,
-        // Sans relevé, rien à écrire : les colonnes d'un arrêt ouvert sont nulles.
-        ...(position === null ? {} : { closedPosition: position }),
-      },
-    ];
-    this.touch(at);
+    this.closeOpenAt(this.findOpen(stopId).index, at, position);
+  }
+
+  /**
+   * La commande d'un arrêt qu'on peut **constater après coup**
+   * ({@link resolveAfterTheFact}) — lue avant de demander au commerce où elle
+   * en est, avec les mêmes refus que le geste.
+   *
+   * @throws {StopToResolveNotFoundError} @throws {StopRoundNeverDepartedError}
+   * @throws {StopAlreadyResolvedError} @throws {TransferStopNotAnOrderError}
+   */
+  resolvableOrderOf(stopId: string): string {
+    return this.resolvable(stopId).shipment.orderId;
+  }
+
+  /**
+   * **Constater l'arrêt après coup**
+   * (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
+   * § 13.2, R2, et § 18) — l'arrêt resté ouvert d'une tournée PARTIE,
+   * rentrée ou non, se clôt sur l'issue que la comptabilité constate.
+   *
+   * C'est le SEUL geste qui passe sur une tournée rentrée : I8
+   * (`ensureOnTheRoad`) reste la règle de tous les autres. Il ne rouvre pas
+   * la tournée — il ne touche que l'arrêt. Une tournée jamais partie refuse :
+   * l'arrêt n'a pas existé dehors, il se retire au dépôt.
+   *
+   * L'issue doit dire vrai de la commande (`order.state`, lu au commerce) :
+   * « commande annulée » exige une annulée, « déjà remise » une commande
+   * retirée, « remise » et « rapportée » une commande encore à remettre.
+   *
+   * Rend l'envoi de l'arrêt et le départ de la tournée — l'instant d'une
+   * remise dont l'heure n'est pas connue (§ 18, B2).
+   *
+   * @throws ceux de {@link resolvableOrderOf}, et {@link StopOrderCancelledError},
+   *   {@link StopOrderNotCancelledError}, {@link StopOrderNotHandedOverError},
+   *   {@link StopOrderAlreadyHandedOverError}.
+   */
+  resolveAfterTheFact(
+    stopId: string,
+    outcome: StopAdjustmentOutcome,
+    order: { readonly state: DeliveryStopOrderState; readonly reference: string },
+    at: Date,
+  ): { readonly shipment: ShipmentRef; readonly departedAt: Date } {
+    const { index, shipment, departedAt } = this.resolvable(stopId);
+    const refusal = outcomeRefusal(outcome, order.state, order.reference);
+    if (refusal !== null) {
+      throw refusal;
+    }
+    this.closeOpenAt(index, at, null);
+    return { shipment, departedAt };
   }
 
   /**
@@ -139,4 +191,94 @@ export abstract class DeliveryRoundOnTheRoad extends DeliveryRoundBase {
     }
     return this.returnToDepot(at, by);
   }
+
+  /** L'arrêt vivant à constater, sa commande et le départ — ou le refus qui le nomme. */
+  private resolvable(stopId: string): {
+    readonly index: number;
+    readonly shipment: ShipmentRef;
+    readonly departedAt: Date;
+  } {
+    const index = this.open.findIndex((stop) => stop.id === stopId);
+    const known = index >= 0 || this.hasClosed(stopId);
+    if (!known) {
+      throw new StopToResolveNotFoundError();
+    }
+    if (this.currentDepartedAt === null) {
+      throw new StopRoundNeverDepartedError(this.state.vehicleName, this.state.serviceDay);
+    }
+    const stop = this.open[index];
+    if (stop === undefined) {
+      throw new StopAlreadyResolvedError();
+    }
+    if (stop.kind !== "order") {
+      throw new TransferStopNotAnOrderError();
+    }
+    return {
+      index,
+      shipment: ShipmentRef.of(stop.orderId, shipmentRankOfStop(stop)),
+      departedAt: this.currentDepartedAt,
+    };
+  }
+
+  /**
+   * Clôt l'arrêt vivant de rang `index` : il garde la position qu'il avait,
+   * les arrêts vivants restants se resserrent en 1..n (I2).
+   */
+  private closeOpenAt(index: number, at: Date, position: GesturePosition | null): void {
+    const stop = this.open[index];
+    if (stop === undefined) {
+      throw new StopToResolveNotFoundError();
+    }
+    this.open = this.open.filter((_, rank) => rank !== index);
+    this.closed = [
+      ...this.closed,
+      {
+        ...stop,
+        position: index + 1,
+        closedAt: at,
+        // Sans relevé, rien à écrire : les colonnes d'un arrêt ouvert sont nulles.
+        ...(position === null ? {} : { closedPosition: position }),
+      },
+    ];
+    this.touch(at);
+  }
 }
+
+/**
+ * Où doit en être la commande pour que l'issue dise vrai : remise et
+ * rapportée supposent une commande encore à remettre, « déjà remise » une
+ * commande retirée, « commande annulée » une annulée.
+ */
+const STATE_OF_OUTCOME: Readonly<Record<StopAdjustmentOutcome, DeliveryStopOrderState>> = {
+  handed_over: "open",
+  already_handed_over: "handed_over",
+  brought_back: "open",
+  order_cancelled: "cancelled",
+};
+
+/** Le refus d'une issue qui ne dit pas vrai de la commande, ou `null`. */
+function outcomeRefusal(
+  outcome: StopAdjustmentOutcome,
+  state: DeliveryStopOrderState,
+  reference: string,
+): StopAdjustmentRefusal | null {
+  if (state === STATE_OF_OUTCOME[outcome]) {
+    return null;
+  }
+  if (state === "cancelled") {
+    return new StopOrderCancelledError(reference);
+  }
+  if (STATE_OF_OUTCOME[outcome] === "cancelled") {
+    return new StopOrderNotCancelledError(reference);
+  }
+  return state === "open"
+    ? new StopOrderNotHandedOverError(reference)
+    : new StopOrderAlreadyHandedOverError(reference);
+}
+
+/** Les refus d'une issue, nommés. */
+type StopAdjustmentRefusal =
+  | StopOrderCancelledError
+  | StopOrderNotCancelledError
+  | StopOrderNotHandedOverError
+  | StopOrderAlreadyHandedOverError;

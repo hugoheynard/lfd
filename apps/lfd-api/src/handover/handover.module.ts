@@ -22,6 +22,7 @@ import { RecordOrdersBroughtBack } from "./application/handlers/record-orders-br
 import { RecordRoundDeparted } from "./application/handlers/record-round-departed.handler.js";
 import { HandoverDepartureHolds } from "./application/services/handover-departure-holds.js";
 import { HandoverDoorstepAttestor } from "./application/services/handover-doorstep-attestor.js";
+import { HandoverDeclaredAttestor } from "./application/services/handover-declared-attestor.js";
 import { HandoverProofErasure } from "./application/services/handover-proof-erasure.js";
 import { HandedOverOrdersReader } from "./domain/ports/handed-over-orders.reader.js";
 import { HandoverAttestationsReader } from "./domain/ports/handover-attestations.reader.js";
@@ -101,6 +102,8 @@ import { DayVersionsModule } from "../platform/day-versions/day-versions.module.
     { provide: HandoverProofEraser, useClass: PrismaHandoverProofEraser },
     HandoverDepartureHolds,
     HandoverDoorstepAttestor,
+    // Le rattrapage d'un arrêt, relié par `DeliveryHandoverFeedModule`.
+    HandoverDeclaredAttestor,
     AttestingCounterHandoverDesk,
     // Le rattrapage de la comptabilité (P3), relié par `CommerceHandoverAdjustmentModule`.
     AttestingHandoverAdjustmentDesk,
@@ -112,6 +115,7 @@ import { DayVersionsModule } from "../platform/day-versions/day-versions.module.
   exports: [
     HandoverDepartureHolds,
     HandoverDoorstepAttestor,
+    HandoverDeclaredAttestor,
     AttestingCounterHandoverDesk,
     AttestingHandoverAdjustmentDesk,
     PreviewingCounterHandoverReader,

@@ -3788,9 +3788,19 @@ export {
   ADJUSTMENT_REASON_TEXT_MAX,
   HANDOVER_ADJUSTMENT_REASON_CODES,
   HANDOVER_ADJUSTMENT_REASON_LABELS,
+  OPEN_STOPS_DEFAULT_PAGE_SIZE,
+  OPEN_STOPS_MAX_PAGE_SIZE,
+  openStopsQuerySchema,
   recordHandoverAdjustmentPayloadSchema,
+  resolveStopAdjustmentPayloadSchema,
+  STOP_ADJUSTMENT_OUTCOMES,
 } from "./accounting-adjustment.js";
 export type {
   HandoverAdjustmentReasonCode,
+  OpenStopsQuery,
+  OpenStopsView,
+  OpenStopView,
   RecordHandoverAdjustmentPayload,
+  ResolveStopAdjustmentPayload,
+  StopAdjustmentOutcome,
 } from "./accounting-adjustment.js";

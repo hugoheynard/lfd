@@ -151,8 +151,9 @@ export interface InvoiceDossierHistoryEventView {
   /**
    * Un retrait **enregistré après coup** par la comptabilité (rattrapage) :
    * quand il l'a été, pourquoi, et si l'heure du retrait est connue — sinon
-   * `at` est l'instant de l'enregistrement. `null` : gravé à l'instant du
-   * geste, ou fait de livraison.
+   * `at` est l'instant de l'enregistrement (au comptoir) ou du départ de la
+   * tournée (à l'arrêt). `null` : gravé à l'instant du geste, ou fait de
+   * livraison.
    */
   readonly afterTheFact: InvoiceDossierAfterTheFactView | null;
 }
@@ -163,7 +164,10 @@ export interface InvoiceDossierAfterTheFactView {
   readonly recordedAt: string;
   /** Le motif en toutes lettres. */
   readonly reason: string;
-  /** Faux : « heure non connue », `at` est l'instant de l'enregistrement. */
+  /**
+   * Faux : « heure non connue » — `at` est l'instant de l'enregistrement au
+   * comptoir, celui du départ de la tournée pour un arrêt constaté.
+   */
   readonly timeKnown: boolean;
 }
 

@@ -1,26 +1,21 @@
 import { FIRST_SHIPMENT_RANK, ShipmentRef } from "../../../production/channels/handover/index.js";
 import { HandoverRefusedError } from "../errors/handover-errors.js";
 import type { HandoverSubject } from "../../channels/commerce/handover-subject.reader.js";
+import { counterHandoverBlocker, handoverBlocker, type HandoverVia } from "../services/handover.js";
+import { shipmentReference } from "../services/handover-shipments.js";
 import {
-  counterHandoverBlocker,
-  handoverBlocker,
-  AWAITING_SHORTFALL_DECISION_REASON,
-  type HandoverCandidate,
-  type HandoverVia,
-} from "../services/handover.js";
-import { shipmentPrepared, shipmentReference } from "../services/handover-shipments.js";
+  AFTER_THE_FACT_VIA,
+  candidateOf,
+  counterAfterTheFactRefusal,
+  type HandoverStanding,
+} from "../services/order-handover-rules.js";
 import {
   HandoverAfterTheFact,
   type AfterTheFactDeclaration,
+  type DeclaredHandover,
 } from "../value-objects/handover-after-the-fact.js";
 
-/** Ce que la règle lit d'une commande et que le commerce ne porte pas. */
-export interface HandoverStanding {
-  /** L'attestation déjà gravée, ou `null`. */
-  readonly handedOverAt: Date | null;
-  /** Retenue par un contrôle qualité, selon la production. */
-  readonly qualityHold: boolean;
-}
+export type { HandoverStanding } from "../services/order-handover-rules.js";
 
 /**
  * **L'attestation de retrait** — le fait que le fournil grave, et son gardien.
@@ -133,37 +128,70 @@ export class OrderHandover {
     by: string,
     recordedAt: Date,
   ): OrderHandover {
+    const refusal = counterAfterTheFactRefusal(subject, FIRST_SHIPMENT_RANK, standing);
+    if (refusal !== null) {
+      throw new HandoverRefusedError(refusal);
+    }
+    return OrderHandover.attestDeclared(
+      subject,
+      standing,
+      HandoverAfterTheFact.declare(declaration, recordedAt, subject.placedAt),
+      by,
+    );
+  }
+
+  /**
+   * **La remise à la porte constatée après coup**, depuis l'arrêt resté
+   * ouvert d'une tournée partie (§ 13.2, R2). La règle est celle de la PORTE
+   * ({@link attest}) : une livraison est admise, le manque à décider ne se
+   * relit pas. Aucune preuve n'est inventée (`manual`) ; sans heure, la
+   * remise est datée du départ de la tournée (`declareAtStop`).
+   *
+   * @throws {HandoverRefusedError} @throws {AfterTheFactDeclarationError}
+   */
+  static attestAfterTheFactAtStop(
+    subject: HandoverSubject,
+    standing: HandoverStanding,
+    declaration: AfterTheFactDeclaration,
+    by: string,
+    recordedAt: Date,
+    departedAt: Date,
+  ): OrderHandover {
     const blocker = OrderHandover.refusalOf(subject, FIRST_SHIPMENT_RANK, standing);
     if (blocker !== null) {
       throw new HandoverRefusedError(blocker);
     }
-    if (subject.fulfillmentMethod === DELIVERY) {
-      throw new HandoverRefusedError(DELIVERY_AFTER_THE_FACT);
-    }
-    if (subject.awaitingShortfallDecision) {
-      throw new HandoverRefusedError(AWAITING_DECISION_AFTER_THE_FACT);
-    }
-    const { handedOverAt, afterTheFact } = HandoverAfterTheFact.declare(
-      declaration,
-      recordedAt,
-      subject.placedAt,
+    return OrderHandover.attestDeclared(
+      subject,
+      standing,
+      HandoverAfterTheFact.declareAtStop(declaration, recordedAt, subject.placedAt, departedAt),
+      by,
     );
-    const attested = OrderHandover.attest(
+  }
+
+  /** Un retrait déclaré après coup : la règle de {@link attest}, puis sa marque. */
+  private static attestDeclared(
+    subject: HandoverSubject,
+    standing: HandoverStanding,
+    declared: DeclaredHandover,
+    by: string,
+  ): OrderHandover {
+    const { orderId, rank, reference, handedOverAt, handedOverBy, via } = OrderHandover.attest(
       subject,
       FIRST_SHIPMENT_RANK,
       standing,
-      handedOverAt,
+      declared.handedOverAt,
       by,
       AFTER_THE_FACT_VIA,
     );
     return new OrderHandover(
-      attested.orderId,
-      attested.rank,
-      attested.reference,
-      attested.handedOverAt,
-      attested.handedOverBy,
-      attested.via,
-      afterTheFact,
+      orderId,
+      rank,
+      reference,
+      handedOverAt,
+      handedOverBy,
+      via,
+      declared.afterTheFact,
     );
   }
 
@@ -251,37 +279,4 @@ export class OrderHandover {
   get shipment(): ShipmentRef {
     return ShipmentRef.of(this.orderId, this.rank);
   }
-}
-
-/** Le mode d'une commande livrée : son retrait se rattrape par l'arrêt de sa tournée. */
-const DELIVERY: HandoverSubject["fulfillmentMethod"] = "delivery";
-
-/** Une livraison ne s'enregistre pas au comptoir après coup : son jour est celui de la tournée. */
-const DELIVERY_AFTER_THE_FACT =
-  "Cette commande est en livraison : son retrait se rattrape par l'arrêt de sa tournée, onglet Arrêts ouverts. Le jour de réception doit être celui de la tournée.";
-
-/** Un retrait enregistré après coup n'a eu qu'une partie : la comptabilité. */
-const AFTER_THE_FACT_VIA: HandoverVia = "manual";
-
-/**
- * Le manque qui attend sa décision, dit à la comptabilité : elle n'enregistre
- * pas une remise dont le contenu n'est pas encore décidé.
- */
-const AWAITING_DECISION_AFTER_THE_FACT = `${AWAITING_SHORTFALL_DECISION_REASON} Décidez d'abord le départ incomplet de la commande, puis enregistrez le retrait.`;
-
-/** Ce que la règle du retrait lit d'un envoi : le sujet du commerce, et ce que le retrait sait. */
-function candidateOf(
-  subject: HandoverSubject,
-  rank: number,
-  standing: HandoverStanding,
-): HandoverCandidate {
-  return {
-    status: subject.status,
-    rank,
-    handedOverAt: standing.handedOverAt,
-    // Le rang 1 se tend toujours ; un rang > 1 n'a plus rien à tendre.
-    prepared: shipmentPrepared(rank),
-    qualityHold: standing.qualityHold,
-    settled: subject.settled,
-  };
 }

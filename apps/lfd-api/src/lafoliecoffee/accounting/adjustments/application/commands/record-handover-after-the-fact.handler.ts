@@ -11,6 +11,7 @@ import { AccountingAdjustment } from "../../domain/entities/accounting-adjustmen
 import { AccountingAdjustmentLedger } from "../../domain/ports/accounting-adjustment.ledger.js";
 import { AdjustmentReason } from "../../domain/value-objects/adjustment-reason.js";
 import { AdjustmentBell } from "../services/adjustment-bell.js";
+import { recordedHandoverNotice } from "../services/adjustment-notices.js";
 import { RecordHandoverAfterTheFactCommand } from "./record-handover-after-the-fact.command.js";
 
 /** Le nom stable du geste, dans le registre des intentions. */
@@ -89,12 +90,14 @@ export class RecordHandoverAfterTheFactHandler implements ICommandHandler<
         intentKey: command.intentKey,
       });
       await this.ledger.record(adjustment);
-      this.bell.ringAfterCommit({
-        adjustment,
-        reference: recorded.reference,
-        handedOverAt: recorded.handedOverAt,
-        timeKnown: command.handedOverAt !== null,
-      });
+      this.bell.ringAfterCommit(
+        recordedHandoverNotice({
+          adjustment,
+          reference: recorded.reference,
+          handedOverAt: recorded.handedOverAt,
+          timeKnown: command.handedOverAt !== null,
+        }),
+      );
       await seal(adjustment.id);
       return adjustment.id;
     });

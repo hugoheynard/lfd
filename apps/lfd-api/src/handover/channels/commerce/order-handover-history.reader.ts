@@ -20,7 +20,11 @@ export interface OrderHandoverHistoryFact {
 export interface OrderHandoverAfterTheFact {
   readonly recordedAt: Date;
   readonly reason: string;
-  /** Faux : personne ne connaissait l'heure, `handedOverAt` est l'instant de l'enregistrement. */
+  /**
+   * Faux : personne ne connaissait l'heure — `handedOverAt` est l'instant de
+   * l'enregistrement au comptoir, celui du départ de la tournée pour un arrêt
+   * constaté.
+   */
   readonly timeKnown: boolean;
 }
 

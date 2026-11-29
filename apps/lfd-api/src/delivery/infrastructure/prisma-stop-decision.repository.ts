@@ -13,7 +13,8 @@ import { outcomeOf, sourceOf } from "./stop-decision.mapper.js";
  * L'ouverture est un `createMany … skipDuplicates` : deux signalements
  * simultanés sur le même arrêt ouvrent UNE décision, la première. Une
  * réponse est conditionnée par la version lue, dans le `where` — en plus du
- * verrou de la tournée que l'application tient déjà.
+ * verrou de la tournée que l'application tient déjà. Une décision née d'un
+ * rattrapage s'insère déjà prise, sans signalement.
  */
 @Injectable()
 export class PrismaStopDecisionRepository extends StopDecisionRepository {

@@ -482,12 +482,15 @@ model DeliveryStopDecision {
   /// Le rang de l'envoi, recopié de l'arrêt à l'ouverture (plan E7 reliquat, L3c).
   rank               Int       @default(1)
   serviceDay         String    @map("service_day") @db.VarChar(10)
-  /// Le premier signalement qui l'a ouverte.
-  openedByIncidentId String    @map("opened_by_incident_id")
+  /// Le premier signalement qui l'a ouverte ; nul seulement pour une décision
+  /// écrite par un rattrapage (`source = adjustment`, CHECK
+  /// `stop_decision_opened_by_incident_or_adjustment`).
+  openedByIncidentId String?   @map("opened_by_incident_id")
   openedAt           DateTime  @map("opened_at")
   /// Nul : à décider.
   outcome            String?   @db.VarChar(24)
-  source             String?   @db.VarChar(8)
+  /// `staff`, `setting`, ou `adjustment` (un rattrapage de la comptabilité).
+  source             String?   @db.VarChar(16)
   decidedAt          DateTime? @map("decided_at")
   /// La fiche staff qui a répondu en dernier ; nulle pour un réglage, ou à décider.
   decidedBy          String?   @map("decided_by")

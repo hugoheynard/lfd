@@ -7,6 +7,7 @@
  * | `DepartureHoldsReader`    | « lesquelles sont retenues ? », au départ   |
  * | `DeliveryRoundDepartedFact` | fait durable : « elles sont parties » (DD1) |
  * | `DoorstepHandoverAttestor`| « atteste cette remise », à la porte (B1)   |
+ * | `DeclaredHandoverAttestor`| « atteste cette remise, constatée après coup » (rattrapage R2) |
  * | `DeliveryOrdersBroughtBackFact` | fait durable : « elles sont revenues » (B3, DD1) |
  * | `RoundPlacementsReader`   | « quelle tournée, quel rang ? » — implémenté par la livraison elle-même (2026-10-06) |
  * | `TransferStatusReader`    | « arrivée au site ? » — implémenté par la livraison elle-même (T2, 2026-10-13) |
@@ -39,6 +40,12 @@ export {
   type HandoverPublication,
   type StagedHandoverProofs,
 } from "./doorstep-handover.attestor.js";
+// Le rattrapage d'un arrêt resté ouvert (plan-pointage-avant-facture.md, § 13.2).
+export {
+  DeclaredHandoverAttestor,
+  type DeclaredHandover,
+  type DeclaredHandoverRequest,
+} from "./declared-handover.attestor.js";
 export {
   RoundPlacementsReader,
   type RoundPlacement,

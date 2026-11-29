@@ -11,6 +11,25 @@ export interface AfterTheFactDeclaration {
   readonly reason: string;
 }
 
+/** L'instant à graver, et la marque qui dit qu'il a été déclaré après coup. */
+export interface DeclaredHandover {
+  readonly handedOverAt: Date;
+  readonly afterTheFact: HandoverAfterTheFact;
+}
+
+/** Ce qui borne une heure déclarée, et l'instant retenu quand personne ne la connaît. */
+interface DeclarationBounds {
+  readonly unknownTimeAt: Date;
+  readonly notBefore: readonly { readonly at: Date; readonly refusal: string }[];
+}
+
+const IN_THE_FUTURE =
+  "L'heure du retrait est dans le futur : on n'enregistre qu'un retrait déjà fait. Corrigez l'heure, ou laissez-la vide si personne ne la connaît.";
+const BEFORE_PLACEMENT =
+  "L'heure du retrait est antérieure à la passation de la commande : corrigez l'heure, ou laissez-la vide si personne ne la connaît.";
+const BEFORE_DEPARTURE =
+  "L'heure de la remise est antérieure au départ de la tournée : la commande était encore au dépôt. Corrigez l'heure, ou laissez-la vide si personne ne la connaît — la remise sera datée du départ.";
+
 /**
  * **La marque d'un retrait enregistré après coup** — quand il l'a été,
  * pourquoi, et si l'heure du retrait est connue.
@@ -18,7 +37,8 @@ export interface AfterTheFactDeclaration {
  * Un retrait rattrapé ne se présente jamais comme un geste fait à l'heure :
  * la frise du dossier de facturation et le taux de commandes sans rattrapage
  * lisent cette marque. On n'invente pas d'heure : sans heure déclarée, le
- * retrait est daté de l'enregistrement et dit « heure non connue ».
+ * retrait est daté de l'enregistrement au comptoir, du départ de la tournée
+ * à l'arrêt, et dit « heure non connue ».
  */
 export class HandoverAfterTheFact {
   private constructor(
@@ -28,11 +48,13 @@ export class HandoverAfterTheFact {
   ) {}
 
   /**
-   * Juge la déclaration et rend l'instant à graver avec sa marque.
+   * Juge la déclaration **du comptoir** et rend l'instant à graver avec sa
+   * marque.
    *
    * L'heure déclarée ne tombe ni après l'enregistrement — un retrait pas
    * encore fait ne s'enregistre pas —, ni avant la passation : un retrait fait
-   * en avance de son jour demandé reste possible.
+   * en avance de son jour demandé reste possible. Sans heure, le retrait est
+   * daté de l'enregistrement.
    *
    * @throws {AfterTheFactDeclarationError} une heure hors bornes, un motif vide ou trop long.
    */
@@ -40,24 +62,59 @@ export class HandoverAfterTheFact {
     declaration: AfterTheFactDeclaration,
     recordedAt: Date,
     placedAt: Date,
-  ): { readonly handedOverAt: Date; readonly afterTheFact: HandoverAfterTheFact } {
+  ): DeclaredHandover {
+    return HandoverAfterTheFact.judge(declaration, recordedAt, {
+      unknownTimeAt: recordedAt,
+      notBefore: [{ at: placedAt, refusal: BEFORE_PLACEMENT }],
+    });
+  }
+
+  /**
+   * Juge la déclaration **d'un arrêt de tournée** resté ouvert
+   * (`plan-pointage-avant-facture.md`, § 18, B2) : sans heure, la remise est
+   * datée du **départ de la tournée** — un fait vrai, déjà écrit —, pour que
+   * le jour de réception soit celui de la tournée par la règle ordinaire,
+   * sans preuve de porte inventée. L'heure déclarée ne précède ni la
+   * passation, ni ce départ : on ne remet pas à la porte ce qui est encore
+   * au dépôt.
+   *
+   * @throws {AfterTheFactDeclarationError} une heure hors bornes, un motif vide ou trop long.
+   */
+  static declareAtStop(
+    declaration: AfterTheFactDeclaration,
+    recordedAt: Date,
+    placedAt: Date,
+    departedAt: Date,
+  ): DeclaredHandover {
+    return HandoverAfterTheFact.judge(declaration, recordedAt, {
+      unknownTimeAt: departedAt,
+      notBefore: [
+        { at: placedAt, refusal: BEFORE_PLACEMENT },
+        { at: departedAt, refusal: BEFORE_DEPARTURE },
+      ],
+    });
+  }
+
+  /** La règle commune : le motif, puis l'heure dans ses bornes, ou l'instant d'une heure inconnue. */
+  private static judge(
+    declaration: AfterTheFactDeclaration,
+    recordedAt: Date,
+    bounds: DeclarationBounds,
+  ): DeclaredHandover {
     const reason = reasonOf(declaration.reason);
     const declared = declaration.handedOverAt;
     if (declared === null) {
       return {
-        handedOverAt: recordedAt,
+        handedOverAt: bounds.unknownTimeAt,
         afterTheFact: new HandoverAfterTheFact(recordedAt, reason, false),
       };
     }
     if (declared.getTime() > recordedAt.getTime()) {
-      throw new AfterTheFactDeclarationError(
-        "L'heure du retrait est dans le futur : on n'enregistre qu'un retrait déjà fait. Corrigez l'heure, ou laissez-la vide si personne ne la connaît.",
-      );
+      throw new AfterTheFactDeclarationError(IN_THE_FUTURE);
     }
-    if (declared.getTime() < placedAt.getTime()) {
-      throw new AfterTheFactDeclarationError(
-        "L'heure du retrait est antérieure à la passation de la commande : corrigez l'heure, ou laissez-la vide si personne ne la connaît.",
-      );
+    const crossed = bounds.notBefore.find((bound) => declared.getTime() < bound.at.getTime());
+    if (crossed !== undefined) {
+      throw new AfterTheFactDeclarationError(crossed.refusal);
     }
     return {
       handedOverAt: declared,

@@ -13,8 +13,11 @@ export interface StopDecisionSnapshot {
   /** Le rang de l'envoi de l'arrêt (plan E7 reliquat, L3c). */
   readonly shipmentRank: number;
   readonly serviceDay: string;
-  /** Le premier signalement qui l'a ouverte. */
-  readonly openedByIncidentId: string;
+  /**
+   * Le premier signalement qui l'a ouverte ; `null` pour une décision née
+   * d'un rattrapage (`source = adjustment`), que rien n'a signalée.
+   */
+  readonly openedByIncidentId: string | null;
   readonly openedAt: Date;
   /** `null` : à décider. */
   readonly outcome: StopDecisionOutcome | null;
@@ -35,6 +38,15 @@ export interface StopDecisionOpening {
   readonly serviceDay: string;
   readonly incidentId: string;
   readonly at: Date;
+}
+
+/** L'arrêt qu'un rattrapage constate rapporté, sans signalement : ce qu'en dit sa tournée. */
+export interface BroughtBackStop {
+  readonly stopId: string;
+  readonly roundId: string;
+  readonly orderId: string;
+  readonly shipmentRank: number;
+  readonly serviceDay: string;
 }
 
 /**
@@ -106,6 +118,34 @@ export class StopDecision {
     );
   }
 
+  /**
+   * **« Rapporter », constaté après coup** par la comptabilité sur un arrêt
+   * qu'aucun signalement n'a ouvert (`plan-pointage-avant-facture.md`,
+   * § 13.2, `brought_back`) : la décision naît prise, source `adjustment`,
+   * pour que la composition propose la commande à replacer comme toute
+   * commande rapportée. L'arrêt vient d'être jugé ouvert par sa tournée,
+   * rentrée ou non.
+   */
+  static broughtBackAfterTheFact(
+    stop: BroughtBackStop,
+    by: DecisionAuthor,
+    at: Date,
+  ): StopDecision {
+    return new StopDecision(
+      {
+        ...stop,
+        openedByIncidentId: null,
+        openedAt: at,
+        outcome: BRING_BACK,
+        source: ADJUSTMENT,
+        decidedAt: at,
+        decidedBy: by.staffUserId,
+        decidedByName: by.name,
+      },
+      null,
+    );
+  }
+
   static restore(state: StopDecisionSnapshot, version: number): StopDecision {
     return new StopDecision(state, version);
   }
@@ -170,6 +210,28 @@ export class StopDecision {
     return this.decide(outcome, stop, null, at);
   }
 
+  /**
+   * **« Rapporter », constaté après coup** sur un arrêt déjà signalé : la
+   * réponse que le commercial n'a pas donnée, source `adjustment`. La seule
+   * réponse admise sur une tournée RENTRÉE — comme le geste de la tournée
+   * qu'elle accompagne ; un arrêt clos refuse toujours.
+   *
+   * @throws {StopDecisionOnClosedStopError}
+   */
+  bringBackAfterTheFact(stop: DecidedStop, by: DecisionAuthor, at: Date): void {
+    if (stop.closed) {
+      throw new StopDecisionOnClosedStopError(stop.label);
+    }
+    this.current = {
+      ...this.current,
+      outcome: BRING_BACK,
+      source: ADJUSTMENT,
+      decidedAt: at,
+      decidedBy: by.staffUserId,
+      decidedByName: by.name,
+    };
+  }
+
   toSnapshot(): StopDecisionSnapshot {
     return { ...this.current };
   }
@@ -201,3 +263,6 @@ export class StopDecision {
     return true;
   }
 }
+
+const BRING_BACK: StopDecisionOutcome = "bring_back";
+const ADJUSTMENT: StopDecisionSource = "adjustment";

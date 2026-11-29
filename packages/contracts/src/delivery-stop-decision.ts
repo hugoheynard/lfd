@@ -42,11 +42,12 @@ export const STOP_DECISION_OUTCOMES = ["authorize_deposit", "bring_back"] as con
 export type StopDecisionOutcome = (typeof STOP_DECISION_OUTCOMES)[number];
 
 /**
- * D'où vient la réponse : un commercial (`staff`, B3), ou un réglage de
- * livraison décidé d'avance (`setting`, B3 bis — pas encore bâti au
- * 2026-10-01 : aucune ligne ne le porte encore).
+ * D'où vient la réponse : un commercial (`staff`, B3), un réglage de
+ * livraison décidé d'avance (`setting`, B3 bis), ou un rattrapage de la
+ * comptabilité qui constate après coup une marchandise rapportée
+ * (`adjustment`) — celui-là peut n'avoir été ouvert par aucun signalement.
  */
-export const STOP_DECISION_SOURCES = ["staff", "setting"] as const;
+export const STOP_DECISION_SOURCES = ["staff", "setting", "adjustment"] as const;
 export type StopDecisionSource = (typeof STOP_DECISION_SOURCES)[number];
 
 /** Où en est la décision : `pending` tant que personne n'a répondu. */

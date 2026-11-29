@@ -31,7 +31,10 @@ export interface DossierHandoverFact {
 export interface DossierAfterTheFact {
   readonly recordedAt: Date;
   readonly reason: string;
-  /** Faux : `at` est l'instant de l'enregistrement, pas celui du retrait. */
+  /**
+   * Faux : `at` n'est pas celui du retrait — l'instant de l'enregistrement au
+   * comptoir, celui du départ de la tournée pour un arrêt constaté.
+   */
   readonly timeKnown: boolean;
 }
 

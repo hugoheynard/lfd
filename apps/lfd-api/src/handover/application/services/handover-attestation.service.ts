@@ -11,20 +11,19 @@ import type { AppError } from "../../../platform/shared/errors/app-error.js";
 import { HandoverRefusedError } from "../../domain/errors/handover-errors.js";
 import { OrderHandoverRepository } from "../../domain/ports/order-handover.repository.js";
 import type { HandoverVia } from "../../domain/services/handover.js";
-import {
-  FIRST_SHIPMENT_RANK,
-  QualityHoldsReader,
-  ShipmentRef,
-} from "../../../production/channels/handover/index.js";
+import { QualityHoldsReader, ShipmentRef } from "../../../production/channels/handover/index.js";
 import { isHeldForQuality } from "./quality-hold.js";
 import { TransferStatusReader } from "../../../delivery/channels/handover/index.js";
 import { transferRefusalOf } from "./transfer-arrival.js";
 import {
+  afterTheFactAtCounter,
+  afterTheFactAtStop,
   ANYWHERE,
   AT_COUNTER,
   CANCELLED_JUST_NOW,
   factOf,
-  type AttestingRule,
+  lostRaceRefusal,
+  ruleAt,
   type BuildAttestation,
 } from "./handover-attestation-rules.js";
 
@@ -37,23 +36,17 @@ import {
  * reste est identique — la même règle d'état, le même arbitrage de course, le
  * même fait publié, la même identité prise sur la session.
  *
- * La version précédente, chez le commerce, dupliquait ce corps dans les deux
- * handlers, et son propre JSDoc nommait le risque : « c'est ce qui évite qu'un
- * champ ajouté un jour ne soit posé que d'un côté ». Le déménagement est le bon
- * moment pour cesser de compter sur la vigilance.
+ * Un seul corps, pour qu'un champ ajouté un jour ne soit jamais posé que d'un
+ * côté. Chaque handler garde **sa** responsabilité — résoudre le sujet, par
+ * jeton ou par numéro, et refuser si le sujet n'existe pas —, et délègue le
+ * reste. Les règles pures sont dans `handover-attestation-rules.ts`.
  *
- * Chaque handler garde donc **sa** responsabilité — résoudre le sujet, par jeton
- * ou par numéro, et refuser si le sujet n'existe pas —, et délègue le reste.
- *
- * ## L'attestation et son fait, dans la MÊME transaction (depuis le 2026-10-04)
+ * ## L'attestation et son fait, dans la MÊME transaction
  *
  * L'écriture de l'attestation et celle de `handover.handed_over` dans la boîte
- * d'envoi partent ensemble, ou aucune (plan
- * `documentation/journalisation/plan-evenements-durables.md`, E2). Il y a trois
- * émetteurs, et tous passent ici : le scan et la saisie au comptoir (`attest`,
- * qui ouvre son unité de travail), la remise à la porte (`attestQuietly` et
- * `reannounce`, qui rejoignent celle du livreur). Plus rien ne part sur le bus
- * en mémoire pour ce fait.
+ * d'envoi partent ensemble, ou aucune. Tous les émetteurs passent ici : le
+ * comptoir (`attest`, qui ouvre son unité de travail), la porte et les
+ * rattrapages (qui rejoignent celle de l'appelant).
  */
 @Injectable()
 export class HandoverAttestation {
@@ -84,15 +77,12 @@ export class HandoverAttestation {
       // l'unité, qui annule tout — sa violation d'unicité a de toute façon
       // condamné la transaction.
       return await this.uow.run(() =>
-        this.engrave(subject, shipment, this.ruleOf(AT_COUNTER, by, via)),
+        this.engrave(subject, shipment, ruleAt(AT_COUNTER, this.now, by, via)),
       );
     } catch (error) {
-      // 🔴 **Le geste est refusé, la propagation est réparée.** Les deux ne sont
-      // pas la même question : le sac est peut-être parti (rien à refaire), sans
-      // que le commerce l'ait appris (tout à refaire). La boîte d'envoi reprend
-      // désormais un abonné qui échoue ; ceci reste le filet humain, notamment
-      // pour un retrait attesté avant le 2026-10-04, dont le fait en mémoire
-      // perdu n'a aucune ligne à rejouer.
+      // 🔴 **Le geste est refusé, la propagation est réparée.** Le sac est
+      // peut-être parti (rien à refaire) sans que le commerce l'ait appris
+      // (tout à refaire) : c'est le filet humain, à côté de la boîte d'envoi.
       //
       // On réannonce les attestations EXISTANTES, relues après l'annulation —
       // jamais la nôtre : l'heure et l'auteur sont ceux du vrai retrait, et un
@@ -121,7 +111,7 @@ export class HandoverAttestation {
     via: HandoverVia,
   ): Promise<OrderHandover> {
     const shipment = ShipmentRef.of(subject.orderId, rank);
-    return this.uow.run(() => this.engrave(subject, shipment, this.ruleOf(ANYWHERE, by, via)));
+    return this.uow.run(() => this.engrave(subject, shipment, ruleAt(ANYWHERE, this.now, by, via)));
   }
 
   /**
@@ -142,9 +132,30 @@ export class HandoverAttestation {
   ): Promise<OrderHandover> {
     const shipment = ShipmentRef.firstOf(subject.orderId);
     return this.uow.run(() =>
-      this.engrave(subject, shipment, (current, _rank, standing) =>
-        OrderHandover.attestAfterTheFact(current, standing, declaration, by, this.clock.now()),
-      ),
+      this.engrave(subject, shipment, afterTheFactAtCounter(declaration, by, this.now)),
+    );
+  }
+
+  /**
+   * **La remise à la porte constatée après coup** depuis l'arrêt resté
+   * ouvert d'une tournée partie (`plan-pointage-avant-facture.md`, § 13.2),
+   * dans l'unité de travail de la livraison — qui tient déjà le verrou de la
+   * tournée : la commande se verrouille ensuite, l'ordre de la remise à la
+   * porte. La même course et le même fait que tout retrait ; la règle est
+   * celle de la porte (`OrderHandover.attestAfterTheFactAtStop`).
+   *
+   * @throws {HandoverRefusedError} l'état l'interdit, ou un autre poste a gagné.
+   * @throws {AfterTheFactDeclarationError} l'heure ou le motif sont hors bornes.
+   */
+  async attestAfterTheFactAtStop(
+    subject: HandoverSubject,
+    declaration: AfterTheFactDeclaration,
+    by: string,
+    departedAt: Date,
+  ): Promise<OrderHandover> {
+    const shipment = ShipmentRef.firstOf(subject.orderId);
+    return this.uow.run(() =>
+      this.engrave(subject, shipment, afterTheFactAtStop(declaration, by, this.now, departedAt)),
     );
   }
 
@@ -170,7 +181,7 @@ export class HandoverAttestation {
    */
   async vet(subject: HandoverSubject, rank: number, by: string, via: HandoverVia): Promise<void> {
     const shipment = ShipmentRef.of(subject.orderId, rank);
-    await this.uow.run(() => this.judge(subject, shipment, this.ruleOf(ANYWHERE, by, via)));
+    await this.uow.run(() => this.judge(subject, shipment, ruleAt(ANYWHERE, this.now, by, via)));
   }
 
   /**
@@ -199,15 +210,9 @@ export class HandoverAttestation {
     const handover = await this.judge(subject, shipment, build);
     const won = await this.handovers.attest(handover);
     if (!won) {
-      // Perdu la course : un autre poste a scanné, ou saisi, entre notre lecture
-      // et notre écriture. On ne réécrit rien — l'attestation de l'autre est la
-      // seule vraie, et elle est peut-être la FORTE —, et on lève : l'unité de
-      // travail est déjà condamnée par la violation d'unicité.
-      throw new HandoverRefusedError(
-        shipment.rank === FIRST_SHIPMENT_RANK
-          ? "Cette commande vient d'être retirée à un autre poste."
-          : "Le reste de cette commande vient d'être retiré à un autre poste.",
-      );
+      // On ne réécrit rien — l'attestation de l'autre est peut-être la FORTE —,
+      // et on lève : l'unité de travail est déjà condamnée par l'unicité.
+      throw lostRaceRefusal(shipment);
     }
 
     await this.durable.publish(factOf(handover, null));
@@ -232,26 +237,22 @@ export class HandoverAttestation {
     return build(current, shipment.rank, standing);
   }
 
-  /** La règle d'un geste fait maintenant, par cet auteur, par cette voie. */
-  private ruleOf(rule: AttestingRule, by: string, via: HandoverVia): BuildAttestation {
-    return (subject, rank, standing) => rule(subject, rank, standing, this.clock.now(), by, via);
-  }
+  /** L'instant du geste, lu à la construction de l'attestation. */
+  private readonly now = (): Date => this.clock.now();
 
   /**
    * Ce que la règle lit hors du sujet — partagé par le geste et l'aperçu.
    *
    * 🔴 La retenue est lue ici, AVANT l'écriture et sans verrou commun avec le
    * contrôle : un blocage rendu dans l'intervalle laisse partir le sac. C'est
-   * une vérification, pas une interdiction — assumé au plan
-   * (`le-controle-qualite.md`, D4, « La course »). Séquentiel, pas
-   * `Promise.all` : appelé sous une unité de travail, les lectures
-   * partageraient le client de la transaction, que `pg` file en silence
-   * (DeprecationWarning, retiré de pg@9) — cf. le blocage e2e du 2026-10-26.
+   * une vérification, pas une interdiction (`le-controle-qualite.md`, D4,
+   * « La course »). Séquentiel, pas `Promise.all` : sous une unité de
+   * travail, les lectures partageraient le client de la transaction, que `pg`
+   * file en silence.
    *
-   * Lot T2 du transfert interne : pas de remise d'une commande dont le
-   * transfert n'a pas été reçu au site (Q-T2). Une commande déjà retirée
-   * passe à l'agrégat, qui dit « déjà retirée » — le mot juste : le
-   * transfert n'est lu que pour un envoi pas encore retiré.
+   * Pas de remise d'une commande dont le transfert n'a pas été reçu au site.
+   * Une commande déjà retirée passe à l'agrégat, qui dit « déjà retirée » :
+   * le transfert n'est lu que pour un envoi pas encore retiré.
    */
   private async standingOf(
     subject: HandoverSubject,
@@ -267,13 +268,11 @@ export class HandoverAttestation {
   }
 
   /**
-   * **Le verrou commun avec l'annulation** (C3.6, 2026-10-25) : la ligne
-   * `orders` d'abord, l'état relu sous elle. Une annulation validée pendant
-   * l'attente se voit ici, et le retrait refuse en la nommant. Dans l'autre
-   * ordre, l'annulation attend ce verrou, puis trouve l'attestation et refuse.
-   *
-   * Régression : remise et annulation en parallèle passaient TOUTES LES DEUX
-   * — une attestation écrite sur une commande annulée et remboursée.
+   * **Le verrou commun avec l'annulation** : la ligne `orders` d'abord,
+   * l'état relu sous elle. Une annulation validée pendant l'attente se voit
+   * ici, et le retrait refuse en la nommant. Dans l'autre ordre, l'annulation
+   * attend ce verrou, puis trouve l'attestation et refuse : remise et
+   * annulation ne passent jamais toutes les deux.
    */
   private async lockOrder(subject: HandoverSubject): Promise<HandoverSubject> {
     const status = await this.orderLock.lockForHandover(subject.orderId);

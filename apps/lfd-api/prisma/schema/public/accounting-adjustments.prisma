@@ -7,7 +7,10 @@ model AccountingAdjustment {
   id          String   @id
   /// Opaque : la commande du commerce, sans clé étrangère.
   orderId     String   @map("order_id")
-  /// `handover_recorded` (P3) ; les lots suivants élargissent le CHECK.
+  /// Le geste tracé, liste fermée (CHECK `accounting_adjustment_gesture_known`) :
+  /// `handover_recorded`, `stop_handed_over`, `stop_already_handed_over`,
+  /// `stop_brought_back`, `stop_order_cancelled`. Un geste neuf élargit le
+  /// CHECK par migration.
   gesture     String
   /// Le code du motif, liste fermée (CHECK) : c'est lui que le taux détaille.
   reasonCode  String   @map("reason_code")

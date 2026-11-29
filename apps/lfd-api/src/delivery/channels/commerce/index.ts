@@ -6,7 +6,8 @@
  * Depuis le 2026-10-08, il porte aussi l'autre sens : `OrderDeliveryHistoryReader`
  * est déclaré ET implémenté par la livraison, et lu par la comptabilité du
  * commerce pour l'historique des bons (plan simulateur de dossier de
- * facturation, DF3).
+ * facturation, DF3). Et `StopAdjustmentDesk` et `OpenStopsReader`, de la même
+ * forme, pour les rattrapages de la comptabilité.
  */
 export {
   DepartureCandidatesReader,
@@ -116,6 +117,14 @@ export {
   OrderDeliveryHistoryReader,
   type OrderDeliveryStopFact,
 } from "./order-delivery-history.reader.js";
+// Les rattrapages de la comptabilité (plan-pointage-avant-facture.md, § 19) :
+// déclarés ET implémentés par la livraison, appelés par la comptabilité.
+export {
+  StopAdjustmentDesk,
+  type ResolvedStopAdjustment,
+  type StopAdjustmentResolution,
+} from "./stop-adjustment.desk.js";
+export { OpenStopsReader, type OpenStop, type OpenStopsPage } from "./open-stops.reader.js";
 // « Transfert reçu », fait durable (lot R3e, 2026-10-22) : déclaré ET écrit
 // par la livraison, entendu par le commerce — ses réassorts sont arrivés.
 export {

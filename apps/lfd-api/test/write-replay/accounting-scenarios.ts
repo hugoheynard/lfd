@@ -12,6 +12,15 @@ import {
   CustomerRole,
   DeferredTerm,
 } from "../../src/platform/database/client/client.js";
+import { declareBins, depart, loadBin } from "../delivery-loading-scene.js";
+import {
+  addVehicle,
+  assign,
+  forgetCustomer,
+  openRound,
+  seedDelivery,
+} from "../delivery-rounds-scene.js";
+import { serviceDay } from "../e2e-harness.js";
 import { attachTo, createCompany, createUser } from "../factories.js";
 import { pickupSite, placeOrder } from "../order-factory.js";
 import { routeKey, STAFF, type ScenarioSet } from "./scenario.js";
@@ -233,6 +242,30 @@ export const ACCOUNTING_SCENARIOS: ScenarioSet = {
       sub: STAFF,
       path: `/admin/accounting/adjustments/orders/${order.id}/handover`,
       body: { reasonCode: "scan_missed", reason: "lecteur en panne" },
+    };
+  },
+
+  // Constater un arrêt resté ouvert : le rejeu ne reclôt rien, ne republie pas
+  // le retour au dépôt, ne retrace rien, ne resonne pas.
+  [routeKey(
+    "lafoliecoffee/accounting/adjustments/http/admin-accounting-adjustments.controller.ts",
+    "resolveStop",
+  )]: async ({ ctx }) => {
+    forgetCustomer();
+    const day = serviceDay();
+    const order = await seedDelivery(ctx, day);
+    const roundId = await openRound(ctx, day, await addVehicle(ctx, "Kangoo"));
+    const stopId = await assign(ctx, day, roundId, order.id);
+    const [binId] = await declareBins(ctx, order.id, 1);
+    await loadBin(ctx, roundId, { binId: binId ?? "" }).expect(204);
+    const departure = await depart(ctx, roundId);
+    if (departure.status !== 204) {
+      throw new RangeError(`La tournée du rejeu n'a pas pu partir (${String(departure.status)}).`);
+    }
+    return {
+      sub: STAFF,
+      path: `/admin/accounting/adjustments/stops/${stopId}`,
+      body: { outcome: "brought_back", reasonCode: "driver_offline", reason: "" },
     };
   },
 

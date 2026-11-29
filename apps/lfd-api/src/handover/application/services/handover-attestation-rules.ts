@@ -1,7 +1,14 @@
 import type { HandoverSubject } from "../../channels/commerce/handover-subject.reader.js";
 import { OrderHandedOverEvent } from "../../channels/commerce/order-handed-over.event.js";
 import { OrderHandover, type HandoverStanding } from "../../domain/entities/order-handover.js";
+import { HandoverRefusedError } from "../../domain/errors/handover-errors.js";
+import type { HandoverVia } from "../../domain/services/handover.js";
+import type { AfterTheFactDeclaration } from "../../domain/value-objects/handover-after-the-fact.js";
 import type { DurableFact } from "../../../platform/outbox/durable-event.js";
+import {
+  FIRST_SHIPMENT_RANK,
+  type ShipmentRef,
+} from "../../../production/channels/handover/index.js";
 
 /**
  * Les règles et le fait de `HandoverAttestation`, à part du service qui les
@@ -22,6 +29,52 @@ export type BuildAttestation = (
 
 export const AT_COUNTER: AttestingRule = (...args) => OrderHandover.attestAtCounter(...args);
 export const ANYWHERE: AttestingRule = (...args) => OrderHandover.attest(...args);
+
+/**
+ * La règle d'un geste fait maintenant, par cet auteur, par cette voie.
+ * `now` est lu à la construction, sous le verrou.
+ */
+export function ruleAt(
+  rule: AttestingRule,
+  now: () => Date,
+  by: string,
+  via: HandoverVia,
+): BuildAttestation {
+  return (subject, rank, standing) => rule(subject, rank, standing, now(), by, via);
+}
+
+/** Le retrait enregistré après coup au comptoir (`OrderHandover.attestAfterTheFact`). */
+export function afterTheFactAtCounter(
+  declaration: AfterTheFactDeclaration,
+  by: string,
+  now: () => Date,
+): BuildAttestation {
+  return (subject, _rank, standing) =>
+    OrderHandover.attestAfterTheFact(subject, standing, declaration, by, now());
+}
+
+/** La remise constatée après coup à l'arrêt (`OrderHandover.attestAfterTheFactAtStop`). */
+export function afterTheFactAtStop(
+  declaration: AfterTheFactDeclaration,
+  by: string,
+  now: () => Date,
+  departedAt: Date,
+): BuildAttestation {
+  return (subject, _rank, standing) =>
+    OrderHandover.attestAfterTheFactAtStop(subject, standing, declaration, by, now(), departedAt);
+}
+
+/**
+ * Perdu la course : un autre poste a scanné, ou saisi, entre la lecture et
+ * l'écriture. L'attestation de l'autre est la seule vraie.
+ */
+export function lostRaceRefusal(shipment: ShipmentRef): HandoverRefusedError {
+  return new HandoverRefusedError(
+    shipment.rank === FIRST_SHIPMENT_RANK
+      ? "Cette commande vient d'être retirée à un autre poste."
+      : "Le reste de cette commande vient d'être retiré à un autre poste.",
+  );
+}
 
 /** La commande a été annulée pendant que le comptoir la tenait à l'écran. */
 export const CANCELLED_JUST_NOW =

@@ -9,6 +9,7 @@
   "test/account.e2e-spec.ts": 3884,
   "test/accounting-adjustments.e2e-spec.ts": 19347,
   "test/accounting-legal-entity.e2e-spec.ts": 7132,
+  "test/accounting-stop-adjustments.e2e-spec.ts": 20000,
   "test/activations.e2e-spec.ts": 2598,
   "test/activity-events.e2e-spec.ts": 2966,
   "test/activity-pages.e2e-spec.ts": 3671,

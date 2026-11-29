@@ -1,18 +1,28 @@
 import {
+  openStopsQuerySchema,
   recordHandoverAdjustmentPayloadSchema,
+  resolveStopAdjustmentPayloadSchema,
   type CreatedIdResponse,
+  type OpenStopsQuery,
+  type OpenStopsView,
   type RecordHandoverAdjustmentPayload,
+  type ResolveStopAdjustmentPayload,
   type UnconfirmedDeliveriesView,
 } from "@lfd/contracts";
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { IntentKey } from "../../../../platform/shared/http/intent-key.decorator.js";
-import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
+import { ZodBody, ZodQuery } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { ListUnconfirmedDeliveriesQuery } from "../../application/queries/list-unconfirmed-deliveries.query.js";
 import { RecordHandoverAfterTheFactCommand } from "../application/commands/record-handover-after-the-fact.command.js";
+import {
+  ResolveStopAfterTheFactCommand,
+  type StopAfterTheFactOutcome,
+} from "../application/commands/resolve-stop-after-the-fact.command.js";
+import { ListOpenStopsQuery } from "../application/queries/list-open-stops.query.js";
 
 /**
  * Surface des **rattrapages de la comptabilité**
@@ -68,4 +78,61 @@ export class AdminAccountingAdjustmentsController {
     );
     return { id };
   }
+
+  /**
+   * « Arrêts ouverts » : les arrêts sans sort des tournées parties — rentrées,
+   * ou d'un jour passé jamais rentrées —, publiés par la livraison. Paginé ;
+   * une taille au-delà du plafond est un 400.
+   */
+  @Get("open-stops")
+  openStops(
+    @Query(new ZodQuery<OpenStopsQuery>(openStopsQuerySchema)) query: OpenStopsQuery,
+  ): Promise<OpenStopsView> {
+    return this.queries.execute<ListOpenStopsQuery, OpenStopsView>(
+      new ListOpenStopsQuery(query.page, query.pageSize),
+    );
+  }
+
+  /**
+   * « Constater l'arrêt » resté ouvert d'une tournée partie, rentrée ou non :
+   * remis à la porte (le retrait l'atteste après coup — à l'heure déclarée,
+   * sinon au départ de la tournée, « heure non connue »), déjà retiré au
+   * comptoir (l'arrêt se clôt), ou rapporté au dépôt (la garde revient au
+   * retrait). La trace s'écrit, la cloche prévient qui tient `:read`. Rend
+   * l'id du rattrapage ; l'écran relit la liste. Une fois par intention
+   * (`Idempotency-Key`). 404 sur un arrêt inconnu ; 409 qui nomme
+   * l'empêchement (tournée jamais partie, arrêt déjà clos, commande
+   * annulée…) ; 400 sur une heure ou un motif hors bornes.
+   */
+  @Post("stops/:stopId")
+  @HttpCode(HttpStatus.CREATED)
+  async resolveStop(
+    @Param("stopId") stopId: string,
+    @StaffUserId() staffUserId: string,
+    @IntentKey() intentKey: string,
+    @Body(new ZodBody(resolveStopAdjustmentPayloadSchema))
+    payload: ResolveStopAdjustmentPayload,
+  ): Promise<CreatedIdResponse> {
+    const id = await this.commands.execute<ResolveStopAfterTheFactCommand, string>(
+      new ResolveStopAfterTheFactCommand(
+        stopId,
+        staffUserId,
+        intentKey,
+        outcomeOf(payload),
+        payload.reasonCode,
+        payload.reason,
+      ),
+    );
+    return { id };
+  }
+}
+
+/** L'issue du corps, l'heure d'une remise en instant. */
+function outcomeOf(payload: ResolveStopAdjustmentPayload): StopAfterTheFactOutcome {
+  return payload.outcome === "handed_over"
+    ? {
+        outcome: "handed_over",
+        handedOverAt: payload.handedOverAt === null ? null : new Date(payload.handedOverAt),
+      }
+    : { outcome: payload.outcome };
 }

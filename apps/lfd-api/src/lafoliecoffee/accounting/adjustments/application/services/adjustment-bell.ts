@@ -1,4 +1,4 @@
-import { BUSINESS_TIME_ZONE, type StaffPermission } from "@lfd/contracts";
+import type { StaffPermission } from "@lfd/contracts";
 import { Injectable } from "@nestjs/common";
 
 import { AfterCommit } from "../../../../../platform/database/after-commit.js";
@@ -13,24 +13,16 @@ const AUDIENCE: StaffPermission = "b2b_accounting_adjustments:read";
 const KIND = "accounting.adjustment";
 const RUNG = "accounting-adjustment-bell";
 
-const LONG_MOMENT = new Intl.DateTimeFormat("fr-FR", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZone: BUSINESS_TIME_ZONE,
-});
-
-/** Un retrait rattrapé, tel que la cloche le dit. */
-export interface RecordedHandoverNotice {
+/**
+ * Ce que la cloche dit d'un rattrapage : son objet, et sa phrase, l'auteur
+ * nommé à l'envoi. Chaque geste écrit la sienne (`adjustment-notices.ts`) :
+ * un geste neuf ajoute ses mots, la cloche ne change pas.
+ */
+export interface AdjustmentNotice {
   readonly adjustment: AccountingAdjustment;
-  /** Le numéro de la commande, gravé par le retrait. */
-  readonly reference: string;
-  /** L'instant retenu pour le retrait. */
-  readonly handedOverAt: Date;
-  /** Faux : l'heure n'était pas connue, le retrait est daté de l'enregistrement. */
-  readonly timeKnown: boolean;
+  readonly subject: string;
+  /** La phrase, `author` étant le nom de qui a fait le geste (son id faute de nom). */
+  readonly bodyBy: (author: string) => string;
 }
 
 /**
@@ -56,11 +48,11 @@ export class AdjustmentBell {
     private readonly work: BackgroundWork,
   ) {}
 
-  ringAfterCommit(notice: RecordedHandoverNotice): void {
+  ringAfterCommit(notice: AdjustmentNotice): void {
     this.afterCommit.defer(() => this.work.track(this.ring(notice), RUNG), RUNG);
   }
 
-  private async ring(notice: RecordedHandoverNotice): Promise<void> {
+  private async ring(notice: AdjustmentNotice): Promise<void> {
     const { adjustment } = notice;
     const author =
       (await this.authors.identify([adjustment.staffUserId])).nameOf(adjustment.staffUserId) ??
@@ -68,8 +60,8 @@ export class AdjustmentBell {
     await this.notifier.notify([
       {
         kind: KIND,
-        subject: `Rattrapage : retrait de ${notice.reference} enregistré après coup`,
-        body: `${author} a enregistré le retrait de ${notice.reference} (${timeOf(notice)}). Motif : ${adjustment.reason.describe()}.`,
+        subject: notice.subject,
+        body: notice.bodyBy(author),
         link: `/commandes/${adjustment.orderId}`,
         idempotencyKey: `${KIND}:${adjustment.staffUserId}:${adjustment.intentKey}`,
         occurredAt: adjustment.recordedAt,
@@ -77,10 +69,4 @@ export class AdjustmentBell {
       },
     ]);
   }
-}
-
-function timeOf(notice: RecordedHandoverNotice): string {
-  return notice.timeKnown
-    ? `retiré le ${LONG_MOMENT.format(notice.handedOverAt)}`
-    : `heure non connue, enregistré le ${LONG_MOMENT.format(notice.handedOverAt)}`;
 }
