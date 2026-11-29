@@ -1258,3 +1258,216 @@ la plus prudente, et elle est **provisoire**.
 **Limites tenues** : rien n'est poussé, rien n'entre dans `main`. Les lots
 d'argent (validation à deux, P6, P7, P8) passent par `vitruve` avant d'être
 bâtis.
+
+## 25. La validation à deux — conception (2026-11-29, à contredire)
+
+Décidée par le « finis tout » de Hugo (§ 24). C'est la pratique des grands
+logiciels de gestion (_maker-checker_) : sur tout ce qui change un montant,
+**une personne propose, une autre valide**, et l'effet n'a lieu qu'à la
+validation.
+
+### En simple
+
+```mermaid
+flowchart LR
+  A["L'équipe propose<br/>un rattrapage d'argent"] --> P["Proposition en attente<br/>la facture du client est retenue"]
+  P -->|"un autre valide"| E["Le geste s'exécute<br/>chez son propriétaire"]
+  P -->|"un autre refuse, avec un mot"| R["Refusée<br/>rien ne change"]
+  P -->|"l'auteur retire"| W["Retirée"]
+  E -->|"le propriétaire refuse"| F["Échouée<br/>la commande a changé entre-temps"]
+```
+
+- **Ce qui passe par la validation** : l'annulation constatée (R5, P5), le
+  livré corrigé (R3, P6), le complément (R4, P7), le remplacement (R7, P7b)
+  et l'avoir (R6, P8).
+- **Ce qui n'y passe pas** : le retrait enregistré (R1, P3) et l'arrêt
+  constaté (R2, P4). Ce sont des faits physiques, sans montant saisi, qui ont
+  déjà la cloche.
+- **L'auteur ne valide jamais son propre geste.**
+- **Tant qu'une proposition attend, la facture du client est retenue** (§ 16).
+  Une proposition en attente est un écart « à pointer ».
+
+### Le droit
+
+Une ressource neuve, `b2b_accounting_adjustments_approval`, sur la forme de
+`b2b_deferred_payment_block` (`packages/contracts/src/staff-resource-scopes.ts`,
+où les droits n'ont que deux niveaux, lire et écrire). **`:write`** valide ou
+refuse les propositions des autres. **`:read`** n'ouvre rien de plus : la
+liste se lit avec `b2b_accounting_adjustments:read`. Rien n'est accordé par
+migration.
+
+Une équipe d'une seule personne ne peut pas valider. **Un réglage** « Valider
+ses propres rattrapages » existe pour ce cas : il est éteint par défaut, son
+changement est journalisé, et une proposition auto-validée le dit dans sa
+trace (« validée par son auteur, réglage actif »). C'est la seule entorse, et
+elle est visible.
+
+### Le modèle
+
+Un agrégat **`AdjustmentProposal`**, dans `lafoliecoffee/accounting/adjustments/`,
+table `accounting_adjustment_proposal` :
+
+- `order_id`, `gesture` (les gestes d'argent seulement), `payload` (jsonb),
+  validé par un schéma Zod **par geste**, à l'écriture et à la relecture ;
+- `seen` (jsonb) : **ce que l'auteur a vu** — les montants avant et après,
+  calculés par le propriétaire au moment de proposer, comme le total vu de
+  la passation (R14) ;
+- `reason_code`, `reason`, `proposed_by`, `proposed_at`, la clé d'intention ;
+- `status` : `pending`, `approved`, `rejected`, `withdrawn`, `failed` ;
+- `decided_by`, `decided_at`, `decision_note` (obligatoire pour un refus),
+  `failure_message` ;
+- `adjustment_id` : la ligne de trace écrite à l'exécution.
+
+Ses transitions sont des méthodes de l'agrégat, qui refusent une transition
+illégale. On ne valide ni ne refuse une proposition close. On ne valide pas
+la sienne, sauf avec le réglage. Seul l'auteur retire.
+
+**Une seule proposition en attente par commande** : index unique partiel sur
+`order_id` où `status = 'pending'`. Deux propositions contradictoires sur une
+même commande ne peuvent pas coexister.
+
+### Le chemin
+
+1. **Proposer.** Le handler du geste ne l'exécute pas. Il demande au
+   propriétaire un **aperçu sans écrire**, avec la même règle que le geste,
+   comme l'aperçu du départ incomplet au comptoir (`refusalOf`). Puis il
+   écrit la proposition avec `seen`, et sonne à qui tient
+   `b2b_accounting_adjustments_approval:write`. Un aperçu refusé ne propose
+   rien et dit le refus tout de suite.
+2. **Valider.** Dans une seule unité de travail :
+   - verrouiller la proposition ;
+   - appeler le guichet du propriétaire, qui **rejuge** ;
+   - comparer le résultat à `seen` ;
+   - écrire la trace `accounting_adjustment`, avec l'identifiant de la
+     proposition ;
+   - marquer la proposition `approved`.
+
+   Si le propriétaire refuse, ou si le résultat diffère de `seen`,
+   l'unité est annulée. Une seconde unité marque la proposition `failed`,
+   avec le message du propriétaire, ou « la commande a changé depuis la
+   proposition : proposez de nouveau ». La cloche prévient l'auteur.
+
+3. **Refuser** : un mot obligatoire. La cloche prévient l'auteur.
+
+### Ce que ça change ailleurs
+
+- **Pointage (P2) et blocage (P9)** : une proposition en attente est un écart
+  qui empêche de pointer. Le bloqueur la nomme : « en attente de validation
+  depuis le … ».
+- **Le taux (P10)** : une commande à proposition en attente compte **en
+  souffrance**. Elle ne devient « rattrapée » qu'à l'exécution, quand la trace
+  est écrite. Refusée ou retirée, la proposition ne compte pas.
+- **Écran** : un onglet « À valider » dans Rattrapages. Il montre l'avant et
+  l'après de `seen`, le motif et l'auteur, avec « Valider » et « Refuser ».
+  À côté, « Mes propositions » et leur sort.
+
+### Tests
+
+- **Domaine** : chaque transition, l'auteur qui valide refusé, le réglage,
+  l'unicité.
+- **Application** : l'aperçu refusé, la validation qui échoue chez le
+  propriétaire, `seen` différent, les cloches.
+- **E2e** : avec un geste d'argent réel. P5 est le premier : ce lot se bâtit
+  **avec** P5, puisqu'il n'a aucun geste à valider avant lui.
+
+## 26. Contredit (`vitruve`, 2026-11-29) — l'emporte sur le § 25, et le § 25 sur le § 19
+
+Le bloquant a été rouvert à la main le 2026-11-29 : `OrderCancellation.cancel`
+ferme l'intention Stripe **hors transaction**, puis ouvre sa propre unité
+(`order-cancellation.service.ts:163` puis `recordOnce`). Le § 25 voulait
+l'appeler dans l'unité de la validation : Stripe serait parti sous verrou, et
+un `seen` différent aurait annulé la base après que Stripe avait agi.
+
+### Le chemin de la validation, révisé
+
+La validation **ne s'exécute plus dans une seule unité**. Elle appelle le geste
+du propriétaire comme une commande ordinaire, qui garde ses transactions, son
+ordre Stripe et ses faits :
+
+```mermaid
+sequenceDiagram
+    participant V as Validateur
+    participant A as Rattrapages
+    participant O as Propriétaire
+    V->>A: Valider
+    A->>A: unité 1 — pending → executing (verrou, auteur ≠ validateur)
+    A->>O: le geste, avec la clé « proposition », et seen
+    O->>O: rejuge, compare à seen AVANT d'écrire, agit (Stripe hors transaction)
+    O-->>A: le résultat
+    A->>A: unité 2 — trace écrite, executing → approved
+```
+
+- **La clé d'intention du geste chez le propriétaire est dérivée de la
+  proposition**, pas d'un clic. Un nouvel essai après une coupure entre le
+  geste et l'unité 2 rejoue donc le geste sans rien refaire (`OncePerIntent`
+  rend le résultat scellé), puis écrit l'unité 2. Une proposition restée
+  `executing` se reprend en cliquant de nouveau sur « Valider ».
+- **`seen` est jugé chez le propriétaire, dans son unité, avant toute
+  écriture**, comme le total vu de la passation (`ensureTotalSeen`, R14 de
+  [`modifier-une-commande.md`](../../commandes/modification/modifier-une-commande.md)).
+  L'aperçu de la proposition et l'exécution **calculent par la même fonction
+  pure**. C'est une exigence posée à chaque lot (P5 à P8), qui dit ce que
+  contiennent son aperçu et son `seen`. Deux chemins de calcul donneraient
+  des échecs sans changement réel.
+- **Un refus du propriétaire** (`DomainError`, `BusinessError`, ou `seen`
+  différent) fait `executing → failed`, avec son message. **Une panne**
+  (`TechnicalError`, délai, prestataire indisponible) fait `executing →
+pending` : la proposition reste à valider, la facture reste retenue, et
+  l'écran dit « réessayez ». Toutes les transitions sont conditionnées en base
+  sur l'état de départ : un validateur concurrent ne réécrit jamais `approved`.
+
+### Le réglage « valider ses propres rattrapages » est retiré
+
+Un réglage global, basculé par qui tient la Comptabilité, aurait laissé
+l'auteur l'allumer, valider, puis l'éteindre. **Il devient un droit**, réglé
+à l'écran des rôles comme tous les droits (CLAUDE.md, § 3) :
+`b2b_accounting_adjustments_self_approval:write`, que l'admin accorde à une
+personne. Une proposition validée par son auteur porte la marque dans **la
+trace**, en ajout seul. Pour une équipe d'une personne, c'est à Hugo de
+s'accorder ce droit : c'est dit dans le point final.
+
+### La trace dit qui a validé
+
+Une migration additive sur `accounting_adjustment` : `proposal_id`,
+`approved_by` et `self_approved`, nullables pour les gestes immédiats (R1,
+R2), avec un CHECK qui les veut tous ensemble. `staff_user_id` reste
+**l'auteur**, avec **sa** clé d'intention. La clé de la cloche suit la trace.
+
+### Ce qui change ailleurs
+
+- **La cloche de l'auteur** : elle n'existe pas (`StaffNotice` ne s'adresse
+  qu'à un droit). En v1, l'auteur lit le sort de ses propositions dans « Mes
+  propositions ». Une cloche nominative est un chantier du bloc `staff`, hors
+  de ce plan.
+- **La facture retenue** : la validation à deux se bâtit **après P9**, et le
+  bloqueur `adjustment_pending` lit les propositions en attente par une
+  lecture simple, **sans verrou** (sinon `orders` → proposition, l'inverse de
+  la validation).
+- **Le taux** :
+  - une commande close par R5 **reste au dénominateur** (l'`EXISTS` sur la
+    trace la garde) ;
+  - une proposition en attente rend la commande « en souffrance », **même déjà
+    rattrapée** par R1 ou R2.
+
+  Les deux règles sont tenues dans le lot P5.
+
+- **L'ordre des verrous** : proposition, puis l'ordre propre au propriétaire
+  (tournée, `orders`, journée, …). Il s'écrit dans
+  [`verrous-de-l-annulation.md`](../../commandes/annulation/verrous-de-l-annulation.md)
+  avec P5.
+- **Mineurs repris** :
+  - l'index partiel est inscrit dans `schema-drift-admitted.json` ;
+  - la violation d'unicité devient une `BusinessError` nommée (« une
+    proposition attend déjà sur cette commande ») ;
+  - chaque geste a **sa** liste de motifs ;
+  - toutes les routes portent `@IntentKey()` ;
+  - un fait au journal par transition (`proposed`, `approved`, `rejected`,
+    `withdrawn`, `failed`) ;
+  - l'avoir retient la **prochaine** facture du payeur ;
+  - le prix de R4 est le prix du payeur **au jour de la livraison
+    d'origine** (§ 24 précisé).
+
+### L'ordre des lots, révisé
+
+P1 et P2, puis P9, puis la validation à deux **bâtie avec P5**. Ensuite P6,
+P7 et P7b, et P8 en dernier, avec son propre plan.
