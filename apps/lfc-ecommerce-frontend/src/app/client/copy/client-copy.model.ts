@@ -94,6 +94,22 @@ export interface ClientCopy {
     readonly myProfile: string;
     /** Le nom du groupe d'entrées qui bascule d'espace de travail (plan espace de travail, D8). */
     readonly workspaceChoice: string;
+    /** Le champ qui filtre les espaces, quand ils sont nombreux (les sites d'un établissement). */
+    readonly workspaceSearch: string;
+    /** Le bouton qui vide ce champ. */
+    readonly workspaceSearchClear: string;
+    /** Aucun espace ne répond au filtre. */
+    readonly workspaceNoMatch: string;
+    /** La note d'un établissement qui a des sites : leur nombre (`{n}`). */
+    readonly workspaceSitesCount: string;
+    /** La même note, pour un seul site. */
+    readonly workspaceOneSite: string;
+    /** Ajouté à cette note quand l'espace en cours est l'un de ses sites (`{name}`). */
+    readonly workspaceCurrentIn: string;
+    /** Le retour du niveau des sites vers la liste des espaces. */
+    readonly workspaceBack: string;
+    /** Le filtre, au niveau des sites d'un établissement. */
+    readonly workspaceSiteSearch: string;
     /** L'entrée de l'espace perso, en tête du sélecteur. */
     readonly workspacePersonal: string;
     /** La ligne sous le sélecteur quand on travaille en perso. */

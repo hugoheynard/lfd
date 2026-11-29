@@ -64,12 +64,18 @@ export function workspaceDouble(
     isPersonal: computed(() => current$() === PERSONAL_WORKSPACE),
     hasChoice: computed(() => companies$().length > 0),
     options: computed<readonly WorkspaceOption[]>(() => [
-      { value: PERSONAL_WORKSPACE, company: null, via: null },
-      ...companies$().map((company) => ({ value: company.id, company, via: null })),
+      { value: PERSONAL_WORKSPACE, company: null, via: null, viaCompanyId: null },
+      ...companies$().map((company) => ({
+        value: company.id,
+        company,
+        via: null,
+        viaCompanyId: null,
+      })),
       ...sites$().map((site) => ({
         value: site.company.id,
         company: site.company,
         via: site.via.name,
+        viaCompanyId: site.via.companyId,
       })),
     ]),
     // La résolution des sites (S6) est éprouvée contre le vrai service ; la

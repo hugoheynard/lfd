@@ -231,7 +231,7 @@ describe('AccountMenu — les espaces', () => {
   });
 
   /** S6, R5 : un site atteint se range après les sociétés, « via » son principal. */
-  it('un site atteint suit les sociétés, pastille « Site » et note « via »', () => {
+  it('un site atteint se range sous son établissement, qu’on ouvre pour le choisir', () => {
     const fixture = boot(true, PROFILE, [MAISON_A]);
     wire.workspace.sites.set([
       {
@@ -242,13 +242,43 @@ describe('AccountMenu — les espaces', () => {
     ]);
     const panel = openPanel(fixture);
 
-    expect(texts(panel, '.space-name')).toEqual([
-      FR.chrome.workspacePersonal,
-      'Chalet Marmotte',
-      'Site Daille',
-    ]);
-    expect(texts(panel, '.space-kind')[2]).toBe(FR.chrome.workspaceKindSite);
-    expect(texts(panel, '.space-note')[2]).toBe('via Chalet Marmotte');
+    // Premier niveau : l'établissement en une carte, qui compte ses sites.
+    expect(texts(panel, '.space-name')).toEqual([FR.chrome.workspacePersonal, 'Chalet Marmotte']);
+    expect(texts(panel, '.space-note')[1]).toBe('1 site');
+
+    panel.querySelectorAll<HTMLButtonElement>('.space')[1]?.click();
+    fixture.detectChanges();
+
+    // Second niveau : l'espace propre de l'établissement, puis le site.
+    expect(texts(panel, '.space-name')).toEqual(['Chalet Marmotte', 'Site Daille']);
+    expect(texts(panel, '.space-kind')[1]).toBe(FR.chrome.workspaceKindSite);
+    expect(texts(panel, '.space-note')[1]).toBe('via Chalet Marmotte');
+    expect(wire.workspace.chosen).toEqual([]);
+
+    panel.querySelectorAll<HTMLButtonElement>('.space')[1]?.click();
+    fixture.detectChanges();
+    expect(wire.workspace.chosen).toEqual(['cmp_site']);
+  });
+
+  it('au-delà de six espaces, un filtre cherche aussi dans les sites', () => {
+    const fixture = boot(true, PROFILE, [MAISON_A]);
+    wire.workspace.sites.set(
+      ['Daille', 'Solaise', 'Méribel', 'Courchevel', 'Tignes', 'Arcs'].map((name, index) => ({
+        company: { ...MAISON_B, id: `cmp_site_${String(index)}`, enseigne: name },
+        via: { companyId: MAISON_A.id, name: 'Chalet Marmotte' },
+        canReadBilling: true,
+      })),
+    );
+    const panel = openPanel(fixture);
+    const search = panel.querySelector<HTMLInputElement>('fold-search input');
+    expect(search).not.toBeNull();
+
+    search!.value = 'meri';
+    search!.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    // L'espace en cours reste montré : c'est le repère de la liste.
+    expect(texts(panel, '.space-name')).toEqual([FR.chrome.workspacePersonal, 'Méribel']);
   });
 
   it('marque l’espace courant, et lui seul', () => {

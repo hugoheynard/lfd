@@ -26,37 +26,105 @@
         </span>
       </div>
 
-      <!-- Le sélecteur d'espace n'existe qu'à partir d'une société (plan D8). -->
+      <!-- Le sélecteur d'espace n'existe qu'à partir d'une société (plan D8).
+           Deux niveaux : un établissement et ses sites tiennent en UNE carte,
+           qu'on ouvre pour choisir le site. -->
       @if (workspace.hasChoice()) {
         <div class="section">
-          <p class="section-label">{{ t().chrome.workspaceSection }}</p>
+          @if (level() === null) {
+            <p class="section-label">{{ t().chrome.workspaceSection }}</p>
+          } @else {
+            <button class="level-back" type="button" (click)="backToSpaces()">
+              <fold-icon name="chevron-left" />
+              <span>{{ t().chrome.workspaceBack }}</span>
+            </button>
+            <p class="section-label">{{ levelTitle() }}</p>
+          }
+          @if (showsSearch()) {
+            <fold-search
+              size="sm"
+              [(value)]="spaceQuery"
+              [placeholder]="
+                level() === null ? t().chrome.workspaceSearch : t().chrome.workspaceSiteSearch
+              "
+              [ariaLabel]="
+                level() === null ? t().chrome.workspaceSearch : t().chrome.workspaceSiteSearch
+              "
+              [clearLabel]="t().chrome.workspaceSearchClear"
+            />
+          }
+          <!-- Bornée : la liste défile seule et laisse leur place aux
+               destinations dessous. -->
           <div class="spaces" role="group" [attr.aria-label]="t().chrome.workspaceChoice">
-            @for (space of spaces(); track space.value) {
-              <button
-                class="space"
-                type="button"
-                [class.is-on]="space.current"
-                [attr.aria-pressed]="space.current"
-                (click)="choose(space.value)"
-              >
-                <span class="space-mark" aria-hidden="true">{{ space.initials }}</span>
-                <span class="space-titles">
-                  <span class="space-line">
-                    <span class="space-name">{{ space.label }}</span>
-                    <span class="space-kind" [class.is-pro]="space.pro">{{ space.kind }}</span>
-                  </span>
-                  <span class="space-note">{{ space.note }}</span>
-                </span>
-                <fold-icon
-                  class="space-sign"
-                  [name]="space.current ? 'check' : 'arrow-right'"
-                  [class.is-on]="space.current"
-                />
-              </button>
+            @if (level() !== null) {
+              @for (space of levelTwoCards(); track space.value) {
+                <ng-container *ngTemplateOutlet="spaceCard; context: { $implicit: space }" />
+              }
+              @if (levelTwoCards().length <= 1 && spaceQuery() !== '') {
+                <p class="spaces-none">{{ t().chrome.workspaceNoMatch }}</p>
+              }
+            } @else if (spaceQuery() !== '') {
+              @for (space of foundSpaces(); track space.value) {
+                <ng-container *ngTemplateOutlet="spaceCard; context: { $implicit: space }" />
+              }
+              @if (foundSpaces().length <= 1) {
+                <p class="spaces-none">{{ t().chrome.workspaceNoMatch }}</p>
+              }
+            } @else {
+              @for (entry of levelOneEntries(); track entry.opens ?? entry.card?.value) {
+                @if (entry.opens; as group) {
+                  <button
+                    class="space"
+                    type="button"
+                    [class.is-on]="entry.current"
+                    (click)="openLevel(group)"
+                  >
+                    <span class="space-mark" aria-hidden="true">{{
+                      entry.card?.initials ?? groupInitials(entry)
+                    }}</span>
+                    <span class="space-titles">
+                      <span class="space-line">
+                        <span class="space-name">{{ entry.label }}</span>
+                        @if (entry.card; as card) {
+                          <span class="space-kind" [class.is-pro]="card.pro">{{ card.kind }}</span>
+                        }
+                      </span>
+                      <span class="space-note">{{ groupNote(entry) }}</span>
+                    </span>
+                    <fold-icon class="space-sign" name="chevron-right" />
+                  </button>
+                } @else if (entry.card; as space) {
+                  <ng-container *ngTemplateOutlet="spaceCard; context: { $implicit: space }" />
+                }
+              }
             }
           </div>
         </div>
       }
+
+      <ng-template #spaceCard let-space>
+        <button
+          class="space"
+          type="button"
+          [class.is-on]="space.current"
+          [attr.aria-pressed]="space.current"
+          (click)="choose(space.value)"
+        >
+          <span class="space-mark" aria-hidden="true">{{ space.initials }}</span>
+          <span class="space-titles">
+            <span class="space-line">
+              <span class="space-name">{{ space.label }}</span>
+              <span class="space-kind" [class.is-pro]="space.pro">{{ space.kind }}</span>
+            </span>
+            <span class="space-note">{{ space.note }}</span>
+          </span>
+          <fold-icon
+            class="space-sign"
+            [name]="space.current ? 'check' : 'arrow-right'"
+            [class.is-on]="space.current"
+          />
+        </button>
+      </ng-template>
 
       <!-- LES DESTINATIONS, dans l'ordre de `ClientNav` et dans aucun autre :
            c'est la même liste que le menu de poche. Celle dont l'écran n'existe

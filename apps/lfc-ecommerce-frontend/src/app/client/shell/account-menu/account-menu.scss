@@ -156,6 +156,37 @@
   display: flex;
   flex-direction: column;
   gap: var(--fold-space-sm);
+  /* Quatre cartes et demie : la carte coupée dit qu'il y en a d'autres. Sur
+     une fenêtre basse, un tiers de sa hauteur au plus, pour que les
+     destinations dessous restent lisibles. */
+  max-height: min(300px, 33dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.level-back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fold-space-xs);
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fold-color-text-muted);
+  font: inherit;
+  font-size: var(--fold-text-sm);
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--fold-color-text);
+  }
+}
+
+.spaces-none {
+  margin: 0;
+  font-size: var(--fold-text-sm);
+  color: var(--fold-color-text-muted);
 }
 
 .space {

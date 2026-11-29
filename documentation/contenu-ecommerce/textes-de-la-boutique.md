@@ -4,7 +4,7 @@
 >
 > La base de la reformulation (plan [`plan-textes-de-la-boutique.md`](plan-textes-de-la-boutique.md), §7 bis). Il dit le texte **du code**. `∅` : la clé manque dans cette langue ; `_(vide)_` : elle y vaut la chaîne vide.
 
-## Sommaire — 2095 textes
+## Sommaire — 2103 textes
 
 Clés présentes dans une langue et absentes d'une autre : 0.
 
@@ -36,7 +36,7 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [Confirmation](#espace-done) | `done` | 33 |
 | [Confirmation — le QR de retrait](#espace-qr) | `qr` | 12 |
 | **Le reste de la boutique** | | |
-| [Le cadre — bandeaux et erreurs générales](#espace-chrome) | `chrome` | 63 |
+| [Le cadre — bandeaux et erreurs générales](#espace-chrome) | `chrome` | 71 |
 | [La navigation](#espace-nav) | `nav` | 18 |
 | [La colonne d’accompagnement](#espace-aside) | `aside` | 4 |
 | [Mes commandes (récapitulatif compris)](#espace-orders) | `orders` | 293 |
@@ -54,7 +54,7 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [Les cases des e-mails marketing, « Mes e-mails » et le pied de page](#espace-marketingconsent) | `marketingConsent` | 29 |
 | [Les documents légaux](#espace-legaldocument) | `legalDocument` | 14 |
 | [Le suivi des corrections d’accessibilité — sous la déclaration](#espace-accessibilityfollowup) | `accessibilityFollowUp` | 28 |
-| **Total** | | **2095** |
+| **Total** | | **2103** |
 
 ## Le parcours de commande
 
@@ -968,7 +968,7 @@ Source : `fr.ts · en.ts · it.ts` · 12 textes.
 
 ### Le cadre — bandeaux et erreurs générales — `chrome`
 
-Source : `fr.ts · en.ts · it.ts` · 63 textes.
+Source : `fr.ts · en.ts · it.ts` · 71 textes.
 
 | Clé | FR | EN | IT | Variables |
 | --- | --- | --- | --- | --- |
@@ -995,6 +995,14 @@ Source : `fr.ts · en.ts · it.ts` · 63 textes.
 | `chrome.accountMenu` | Mon compte personnel | My personal account | Il mio account personale |  |
 | `chrome.myProfile` | Mon profil | My profile | Il mio profilo |  |
 | `chrome.workspaceChoice` | Espace de navigation | Browsing space | Spazio di navigazione |  |
+| `chrome.workspaceSearch` | Chercher un espace | Find a space | Cerca uno spazio |  |
+| `chrome.workspaceSearchClear` | Effacer | Clear | Cancella |  |
+| `chrome.workspaceNoMatch` | Aucun espace à ce nom. | No space by that name. | Nessuno spazio con questo nome. |  |
+| `chrome.workspaceSitesCount` | {n} sites | {n} sites | {n} sedi | `{n}` |
+| `chrome.workspaceOneSite` | 1 site | 1 site | 1 sede |  |
+| `chrome.workspaceCurrentIn` | en cours : {name} | current: {name} | in corso: {name} | `{name}` |
+| `chrome.workspaceBack` | Tous mes espaces | All my spaces | Tutti i miei spazi |  |
+| `chrome.workspaceSiteSearch` | Chercher un site | Find a site | Cerca una sede |  |
 | `chrome.workspacePersonal` | Perso | Personal | Personale |  |
 | `chrome.workspaceCurrentPersonal` | Compte perso | Personal account | Account personale |  |
 | `chrome.workspaceCurrentFor` | Vous travaillez pour | Working for | Lavori per |  |

@@ -5106,6 +5106,62 @@
           "variables": []
         },
         {
+          "key": "chrome.workspaceSearch",
+          "fr": "Chercher un espace",
+          "en": "Find a space",
+          "it": "Cerca uno spazio",
+          "variables": []
+        },
+        {
+          "key": "chrome.workspaceSearchClear",
+          "fr": "Effacer",
+          "en": "Clear",
+          "it": "Cancella",
+          "variables": []
+        },
+        {
+          "key": "chrome.workspaceNoMatch",
+          "fr": "Aucun espace à ce nom.",
+          "en": "No space by that name.",
+          "it": "Nessuno spazio con questo nome.",
+          "variables": []
+        },
+        {
+          "key": "chrome.workspaceSitesCount",
+          "fr": "{n} sites",
+          "en": "{n} sites",
+          "it": "{n} sedi",
+          "variables": ["n"]
+        },
+        {
+          "key": "chrome.workspaceOneSite",
+          "fr": "1 site",
+          "en": "1 site",
+          "it": "1 sede",
+          "variables": []
+        },
+        {
+          "key": "chrome.workspaceCurrentIn",
+          "fr": "en cours : {name}",
+          "en": "current: {name}",
+          "it": "in corso: {name}",
+          "variables": ["name"]
+        },
+        {
+          "key": "chrome.workspaceBack",
+          "fr": "Tous mes espaces",
+          "en": "All my spaces",
+          "it": "Tutti i miei spazi",
+          "variables": []
+        },
+        {
+          "key": "chrome.workspaceSiteSearch",
+          "fr": "Chercher un site",
+          "en": "Find a site",
+          "it": "Cerca una sede",
+          "variables": []
+        },
+        {
           "key": "chrome.workspacePersonal",
           "fr": "Perso",
           "en": "Personal",

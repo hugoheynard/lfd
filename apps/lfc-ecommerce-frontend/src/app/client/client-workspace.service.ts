@@ -19,6 +19,8 @@ export interface WorkspaceOption {
    * et pour une société propre (S6, `plan-entrer-dans-ses-sites.md` R5).
    */
   readonly via: string | null;
+  /** L'identifiant de ce principal — la clé qui range le site sous son établissement. */
+  readonly viaCompanyId: string | null;
 }
 
 /** Une bascule d'espace en attente du serveur (cf. {@link ClientWorkspace.switching}). */
@@ -158,12 +160,18 @@ export class ClientWorkspace {
    * sites atteints par héritage, chacun dans l'ordre de `/me` (R5).
    */
   readonly options = computed<readonly WorkspaceOption[]>(() => [
-    { value: PERSONAL_WORKSPACE, company: null, via: null },
-    ...this.account.companies().map((company) => ({ value: company.id, company, via: null })),
+    { value: PERSONAL_WORKSPACE, company: null, via: null, viaCompanyId: null },
+    ...this.account.companies().map((company) => ({
+      value: company.id,
+      company,
+      via: null,
+      viaCompanyId: null,
+    })),
     ...this.reachableSites().map((site) => ({
       value: site.company.id,
       company: site.company,
       via: site.via.name,
+      viaCompanyId: site.via.companyId,
     })),
   ]);
 

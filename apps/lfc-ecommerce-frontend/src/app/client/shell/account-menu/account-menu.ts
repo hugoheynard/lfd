@@ -1,9 +1,18 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import {
   FoldIconComponent,
   FoldPopoverComponent,
   FoldPopoverTriggerDirective,
+  FoldSearchComponent,
   type FoldIconName,
 } from 'fold-ng';
 
@@ -19,6 +28,7 @@ import { ClientWorkspaceSwitch } from '../../client-workspace-switch.service';
 import { ClientCopyService } from '../../copy/client-copy.service';
 import type { ClientCopy } from '../../copy/client-copy.model';
 import { ClientNav, type NavItem } from '../../nav/client-nav.service';
+import { levelOne, levelTwo, matching, type LevelOneEntry } from '../../workspace-levels';
 
 /** Une carte d'espace, telle que le panneau la dessine. */
 interface SpaceCard {
@@ -39,6 +49,9 @@ interface SpaceCard {
   readonly pro: boolean;
   /** La ligne grise sous le nom : la raison sociale, ou ce qu'est un espace perso. */
   readonly note: string;
+  /** Le principal d'un site atteint par héritage, `null` ailleurs. */
+  readonly group: string | null;
+  readonly groupName: string | null;
 }
 
 /** Le glyphe de chaque destination, par identifiant de `ClientNav`. */
@@ -85,7 +98,14 @@ const DESTINATION_ICONS: Readonly<Record<string, FoldIconName>> = {
 @Component({
   selector: 'app-account-menu',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FoldIconComponent, FoldPopoverComponent, FoldPopoverTriggerDirective, RouterLink],
+  imports: [
+    FoldIconComponent,
+    FoldPopoverComponent,
+    FoldPopoverTriggerDirective,
+    FoldSearchComponent,
+    NgTemplateOutlet,
+    RouterLink,
+  ],
   templateUrl: './account-menu.html',
   styleUrl: './account-menu.scss',
 })
@@ -99,6 +119,21 @@ export class AccountMenu {
 
   protected readonly recognised = computed(() => this.auth.isAuthenticated());
   protected readonly open = signal(false);
+
+  /** Le filtre des espaces — vidé à chaque fermeture du panneau. */
+  protected readonly spaceQuery = signal('');
+
+  /** L'établissement dont on lit les sites, `null` au premier niveau. */
+  protected readonly level = signal<string | null>(null);
+
+  constructor() {
+    effect(() => {
+      if (!this.open()) {
+        this.spaceQuery.set('');
+        this.level.set(null);
+      }
+    });
+  }
 
   /** La ligne sous le sélecteur : l'enseigne en cours, ou « Compte perso ». */
   protected readonly currentSpace = computed(() =>
@@ -137,9 +172,12 @@ export class AccountMenu {
     const options = this.workspace.options();
     return workspaceEntries(options, this.workspace.current(), copy.workspacePersonal).map(
       (entry, index) => {
-        const company = options[index]?.company ?? null;
+        const option = options[index];
+        const company = option?.company ?? null;
         return {
           ...entry,
+          group: option?.viaCompanyId ?? null,
+          groupName: option?.via ?? null,
           initials: workspaceInitials(entry.label),
           kind: spaceKind(company !== null, entry.via, copy),
           pro: company !== null,
@@ -148,6 +186,64 @@ export class AccountMenu {
       },
     );
   });
+
+  /**
+   * Le premier niveau : un établissement et ses sites tiennent en UNE carte.
+   * Un filtre en cours y cherche dans tous les espaces, sites compris : on
+   * tape « Méribel » sans savoir sous quel établissement il se range.
+   */
+  protected readonly levelOneEntries = computed(() => levelOne(this.spaces()));
+
+  /** Le second niveau ouvert : l'espace propre, puis les sites. */
+  protected readonly levelTwoCards = computed(() => {
+    const group = this.level();
+    return group === null ? [] : matching(levelTwo(this.spaces(), group), this.spaceQuery());
+  });
+
+  /** Ce que le filtre trouve, au premier niveau, à plat. */
+  protected readonly foundSpaces = computed(() => matching(this.spaces(), this.spaceQuery()));
+
+  /** Le nom de l'établissement ouvert, au-dessus de ses sites. */
+  protected readonly levelTitle = computed(() => {
+    const group = this.level();
+    return this.levelOneEntries().find((entry) => entry.opens === group)?.label ?? '';
+  });
+
+  /** Le champ de filtre : au premier niveau sur tous les espaces, au second sur les sites. */
+  protected readonly showsSearch = computed(() => {
+    const group = this.level();
+    const count = group === null ? this.spaces().length : levelTwo(this.spaces(), group).length;
+    return count >= SPACE_SEARCH_FROM;
+  });
+
+  /** La note d'un établissement : son nombre de sites, et celui en cours s'il y est. */
+  protected groupNote(entry: LevelOneEntry<SpaceCard>): string {
+    const copy = this.t().chrome;
+    const count =
+      entry.sites === 1
+        ? copy.workspaceOneSite
+        : copy.workspaceSitesCount.replace('{n}', String(entry.sites));
+    return entry.currentSite === null
+      ? count
+      : `${count} · ${copy.workspaceCurrentIn.replace('{name}', entry.currentSite)}`;
+  }
+
+  /** La pastille d'un établissement dont l'espace propre manque. */
+  protected groupInitials(entry: LevelOneEntry<SpaceCard>): string {
+    return workspaceInitials(entry.label);
+  }
+
+  /** Ouvre les sites d'un établissement ; le filtre repart à zéro. */
+  protected openLevel(group: string): void {
+    this.spaceQuery.set('');
+    this.level.set(group);
+  }
+
+  /** Revient à la liste des espaces. */
+  protected backToSpaces(): void {
+    this.spaceQuery.set('');
+    this.level.set(null);
+  }
 
   /**
    * Le nom du déclencheur : ce qu'il ouvre, puis le prénom qu'on voit. Le prénom
@@ -188,6 +284,9 @@ export class AccountMenu {
     this.auth.logout();
   }
 }
+
+/** Au-delà de six espaces, la liste se filtre : en dessous, on lit d'un coup d'œil. */
+const SPACE_SEARCH_FROM = 7;
 
 /** La pastille d'une carte d'espace : perso, pro, ou site atteint par héritage (S6). */
 function spaceKind(
