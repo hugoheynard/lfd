@@ -2423,3 +2423,99 @@ L'écart `packed_differs_from_note` du pointage, quand il existera, est
   - une commande engagée : refus, et rien n'a bougé ;
   - le réconciliateur, rejoué après : il ne trouve aucun écart et ne
     réécrit rien.
+
+## 34. Contredit (`vitruve`, 2026-11-29) — l'emporte sur le § 33
+
+Vérifié à la main le 2026-11-29 :
+
+- `billable-invoice-order.mapper.ts` calcule lui-même « partiel »
+  (`shortfallDecisions.take(1)`) et ne prend les lignes des bons que dans ce
+  cas, ou quand il y a plus d'un bon ;
+- `decidabilityRefusalOf` rend `not_confirmed` pour tout statut autre que
+  `confirmed` (`shortfall-decidability.ts`).
+
+### B1 — une seule définition de « le solde suit les bons »
+
+La règle « partiel » existe en **deux copies** : le dépôt du solde
+(`prisma-order-billing.repository.ts`) et le mapper de la facture
+(`billable-invoice-order.mapper.ts`). La phrase du § 33 qui parlait du
+« seul endroit » était fausse.
+
+Une corrigée qui ne serait lue que par le solde donnerait une facture à
+5 articles et un total à 3 : `assertTotals` lèverait, et rien ne serait
+émis. Donc :
+
+- **Un seul fragment de sélection et une seule fonction**, publiés par les
+  bons de livraison : `SETTLES_ON_NOTES_SELECT` (la décision de départ, et la
+  correction vivante) et `settlesOnNotesOf(row)`. Le dépôt du solde et le
+  mapper de la facture les lisent tous deux.
+- **La règle du mapper** devient
+  `fromNotes = settlesOnNotesOf(row) || row.deliveryNotes.length > 1`.
+- **L'e2e vérifie les LIGNES de la facture** (3 articles, pas 5) et la
+  ventilation, pas seulement le total.
+
+### B2 — les parts de remise se réécrivent avec le bon
+
+Les parts `delivery_note_discounts` ne s'écrivent qu'une fois, à la remise
+(`skipDuplicates`). La facture et le bon client les lisent.
+
+- **Une méthode neuve de l'écrivain des parts**,
+  `replaceForNote(noteId, parts)`, appelée dans la même unité que
+  `correctAfterHandover`.
+- Elle n'est atteinte que sur une commande non engagée. Si une ligne qui la
+  référence empêche le remplacement (clé étrangère en RESTRICT), c'est une
+  incohérence : elle lève une `TechnicalError`.
+- **Un e2e avec une remise de panier** vérifie les parts de la facture et du
+  bon v+1.
+
+### B3 — le juge des termes seuls
+
+`decidabilityRefusalOf` refuse toute commande remise. Le geste appelle un juge
+**exporté**, `termsRefusalOf` (le bon de fidélité, les termes trop anciens),
+sans la garde du statut.
+
+### Les sérieux, et ce qui change
+
+| Objection                                                                           | Ce qui change                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| « Carte refusée » laisse passer `shop_till`, `offered`, `in_house`, `free` et `due` | Le refus s'écrit **en positif** : seul le régime `account` est admis. Un `in_house` a un récapitulatif mensuel qui fige la version du bon                                                                                                                                                                                                                                                                         |
+| Le devis de période                                                                 | Une commande rangée dans un devis en attente est **refusée**, et le refus nomme le devis (`QuotedOrdersReader.awaitingQuoteOf`). Sinon l'engagement du client public porterait l'ancien montant                                                                                                                                                                                                                   |
+| La colonne `adjustments` copiait ce qu'une décision ne copie pas                    | **Retirée.** La correction ne garde que `departing`, et les ajustements se relisent sur la commande par `FROZEN_ADJUSTMENT_SELECT`, comme pour une décision                                                                                                                                                                                                                                                       |
+| Le geste dans `orders/` crée un cycle de modules                                    | **Tout vit dans `delivery-notes/`** : l'agrégat `DeliveredCorrection`, sa table `delivery_note_correction`, le guichet `DeliveredCorrectionDesk` et la fonction pure. Les trois écrivains du bon y passent par une seule entrée, `DepartureSources.of(orderIds)`, qui rend « la décision ou la correction » et lève une `TechnicalError` si une commande porte les deux. `ShortfallDecisionReader` garde son sens |
+| Des refus sans sortie                                                               | Chaque refus dit vrai. Pour une commande engagée : « Elle est déjà facturée, relevée ou prélevée : l'avoir émis par l'équipe n'existe pas encore. Rien n'a été corrigé. » Pour tout à zéro, une décision de départ ou un reliquat : « Aucun geste ne corrige ce cas aujourd'hui : voyez avec la comptabilité. »                                                                                                   |
+| Le remplacement, mal ordonné en SQL                                                 | La ligne neuve porte `replaces_id` (clé étrangère, unique). L'ancienne ne reçoit que `replaced_at`, dans l'ordre UPDATE puis INSERT                                                                                                                                                                                                                                                                               |
+| Un article absent devient « rien n'est parti »                                      | Le schéma de la saisie exige **chaque article de la commande, une fois et une seule**. Un article oublié ou doublé est refusé avant tout calcul                                                                                                                                                                                                                                                                   |
+| L'irréversibilité                                                                   | Dite : la cause `corrected_after_handover` et le fait `order.delivered_corrected` sont des valeurs écrites. Après l'engagement, rien ne se défait tant que P8 n'existe pas                                                                                                                                                                                                                                        |
+
+### Mineurs repris
+
+- **`DELIVERY_NOTE_VERSION_CAUSES`** vit dans
+  `delivery-notes/domain/services/delivery-note-version.ts`, et le contrat
+  porte `deliveryNoteVersionCauseSchema`
+  (`packages/contracts/src/delivery-note-sheet.ts`). Les deux changent, d'où
+  `pnpm test` à la racine.
+- **L'alerte « à réimprimer »** ne vaut que pour le poste de colisage. Elle
+  ne sert à rien sur un bon remis : la correction ne la déclenche pas, et le
+  bon v+1 se lit dans « Mes commandes ».
+- **Les bons nés avant le 2026-11-25** n'ont aucune version figée : leur
+  contenu d'origine manquera à l'historique. C'est dit dans le JSDoc du
+  geste.
+- **La couverture des purges** : la clé étrangère neuve entre dans
+  `dev/seeding/reset-coverage.ts`, `scenario/purge/purge-coverage.ts` et
+  `commerce.purge.ts`.
+- **La validation à deux passe par un registre d'exécuteurs par geste**
+  (`AdjustmentGestureExecutor`), pas par un `switch`. Demandé au chantier de
+  V2, en cours. P6 ajoute son exécuteur.
+- **Le pointage tombe dans la seconde unité de la validation**, de façon
+  synchrone (V2), et pas seulement par l'abonné du solde corrigé.
+- **`orders.received_on` différent du `receivedOn` du bon** : refus
+  (incohérence), pour que la correction ne déplace jamais la période de
+  facturation.
+
+### Ce qui reste non vérifié, à ouvrir au bâti
+
+- Le chemin exact de `goodsHtCents` dans la facture.
+- Les points de fidélité d'une commande au compte : sur quel montant ils
+  sont crédités, et s'ils doivent suivre la correction.
+- Ce que « Mes commandes » affiche : les totaux de la commande, ou ceux du
+  bon.
