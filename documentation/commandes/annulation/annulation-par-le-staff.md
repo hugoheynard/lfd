@@ -253,14 +253,14 @@ transactions échoue, rien n'est écrit à moitié), pas silencieux.
 Tous des `BusinessError` (409), code `orders.cancel.<bloc>`, phrase écrite
 pour du personnel qui n'a pas le code sous les yeux :
 
-| Cas                    | Phrase                                                                                                                   |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| déjà annulée           | « Cette commande est déjà annulée (le JJ/MM à HH:mm). »                                                                  |
-| inscrite au fournil    | « Le fournil a déjà inscrit cette commande au compte à produire du JJ/MM : elle sera fabriquée. Voyez avec le fournil. » |
-| prête / retirée        | « Cette commande est déjà prête » / « déjà retirée ».                                                                    |
-| paiement en traitement | « Un paiement par carte est en cours de traitement sur cette commande. Réessayez dans quelques minutes… »                |
-| Stripe injoignable     | « Le prestataire de paiement ne répond pas : rien n'a été annulé. Réessayez dans un instant. »                           |
-| motif vide             | `DomainError` (400) « Indiquez pourquoi la commande est annulée. »                                                       |
+| Cas                    | Phrase                                                                                                    |
+| ---------------------- | --------------------------------------------------------------------------------------------------------- |
+| déjà annulée           | « Cette commande est déjà annulée (le JJ/MM à HH:mm). »                                                   |
+| inscrite au fournil    | « Cette commande n'est plus annulable, elle a été inscrite au plan de production pour le JJ/MM. »         |
+| prête / retirée        | « Cette commande est déjà prête » / « déjà retirée ».                                                     |
+| paiement en traitement | « Un paiement par carte est en cours de traitement sur cette commande. Réessayez dans quelques minutes… » |
+| Stripe injoignable     | « Le prestataire de paiement ne répond pas : rien n'a été annulé. Réessayez dans un instant. »            |
+| motif vide             | `DomainError` (400) « Indiquez pourquoi la commande est annulée. »                                        |
 
 Les refus du compte sont en C5.6, ceux du bon en [C3b.7](fusion-du-bon.md), ceux de l'argent en
 C4.2.

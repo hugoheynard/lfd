@@ -349,8 +349,8 @@ export function cancellationRefusalOf(block: CancellationBlock): string {
       return remainderCancelledRefusalOf(block.remainderValueCents);
     case "inscribed":
       return block.day === null
-        ? "Le fournil a déjà inscrit cette commande au compte à produire : elle sera fabriquée. Voyez avec le fournil."
-        : `Le fournil a déjà inscrit cette commande au compte à produire du ${serviceDayShort(block.day)} : elle sera fabriquée. Voyez avec le fournil.`;
+        ? "Cette commande n'est plus annulable, elle a été inscrite au plan de production."
+        : `Cette commande n'est plus annulable, elle a été inscrite au plan de production pour le ${serviceDayShort(block.day)}.`;
     case "delivery_after_plan":
       return "Cette commande est en livraison et le plan de production est arrêté : elle ne s'annule plus, on ne défait ni bac ni tournée. Voyez avec la livraison.";
     case "packed":

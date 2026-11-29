@@ -357,7 +357,7 @@ describe("CancelOrderHandler — les refus", () => {
 
     await expect(handler.execute(cancel())).rejects.toMatchObject({
       code: "orders.cancel.inscribed",
-      message: expect.stringContaining("du 13/10") as string,
+      message: expect.stringContaining("pour le 13/10") as string,
     });
     expect(trace).not.toContain("cancel:ord_1");
     expect(durable.facts).toEqual([]);

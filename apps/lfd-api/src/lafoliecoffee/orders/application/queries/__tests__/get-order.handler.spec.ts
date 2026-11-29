@@ -777,7 +777,7 @@ describe("GetAdminOrderHandler", () => {
     expect(view.cancellability).toEqual({
       cancellable: false,
       reason:
-        "Le fournil a déjà inscrit cette commande au compte à produire du 13/10 : elle sera fabriquée. Voyez avec le fournil.",
+        "Cette commande n'est plus annulable, elle a été inscrite au plan de production pour le 13/10.",
     });
   });
 
