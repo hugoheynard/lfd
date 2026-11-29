@@ -1,6 +1,9 @@
 # Plan — une page « Qui commande, et comment »
 
-> **Statut : 📝 plan, 2026-11-29. Rien n'est bâti.**
+> **Statut : ✅ bâti le 2026-11-29**, commits locaux : C1 `6325d9581`, C2
+> `09bb2eabe`, C3–C5 `f0dd82949`, C6 `147dff4a2`, C7 `0f9729cf5`, C8 (cette
+> doc). Les écarts du bâti sont au § 7 ; le plan reste à réécrire en doc
+> d'état.
 >
 > Demande de Hugo, 2026-11-29 : « un plan pour centraliser en une page les
 > réglages de quelle audience et staff peuvent commander sous quelle forme,
@@ -271,12 +274,18 @@ revenir la question que la page veut éteindre : « où je règle ça ? ». Les
 interrupteurs simples **déménagent** sur la page centrale ; les pages
 actuelles gardent le détail, qui n'a pas sa place dans une grille.
 
-| Bloc      | Ce qui vient ici                                           | Ce qui reste sur sa page                    | Route existante                                                  |
-| --------- | ---------------------------------------------------------- | ------------------------------------------- | ---------------------------------------------------------------- |
-| Ouverture | ① les deux cases, ② les deux dates                         | ③ les exemptions (liste, ajout, retrait)    | celle de `order-opening.service.ts`                              |
-| Livraison | ④ les deux cases                                           | les zones et les frais                      | celle de la page des zones                                       |
-| Jour même | ⑥ les trois cases, ⑦ le pro sans crédit et la tenue        | rien : la page Jour même disparaît du menu  | `PATCH /admin/order-cutoff-settings`                             |
-| Par point | un tableau point × (retrait pros, retrait particuliers, ⑧) | les heures, les créneaux, le suivi du stock | ⑧ : `PUT /admin/counter-settings/:siteId` ; ⑤ : la route du site |
+| Bloc      | Ce qui vient ici                                                              | Ce qui reste sur sa page                                                | Route existante                           |
+| --------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------------- |
+| Ouverture | ① les deux cases, ② les deux dates                                            | ③ les exemptions (liste, ajout, retrait)                                | celle de `order-opening.service.ts`       |
+| Livraison | ④ les deux cases                                                              | les zones et les frais                                                  | celle de la page des zones                |
+| Jour même | ⑥ les trois cases, ⑦ le pro sans crédit et la tenue                           | rien : la page Jour même disparaît du menu                              | `PATCH /admin/order-cutoff-settings`      |
+| Par point | un tableau point × (retrait pros, retrait particuliers, ⑧) ; ⑤ **en lecture** | ⑤ (avec les rôles du site), les heures, les créneaux, le suivi du stock | ⑧ : `PUT /admin/counter-settings/:siteId` |
+
+⑤ ne déménage pas : les clientèles d'un retrait s'enregistrent avec **tous
+les rôles du site** (`PUT /admin/sites/:id/roles`, `siteRolesPayloadSchema`) ;
+les régler d'ici obligerait à renvoyer le formulaire entier du site depuis
+une autre page. La page les montre et renvoie au site (décidé au bâti, le
+2026-11-29).
 
 Chaque page de détail garde, à la place de l'interrupteur parti, une ligne
 qui en dit l'état et renvoie ici (« Livraison aux particuliers : fermée —
@@ -307,29 +316,39 @@ sa raison, et un encadré dit ce qui ne vaut que pour lui.
 Ce qui ne vaut que pour un client, et que la grille générale ne peut pas
 dire :
 
-| Fait du client                        | Ce qu'il change                                                                          | Où il vit                                  |
-| ------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------ |
-| une **exemption** (③)                 | ouvre ① et ② à ce client                                                                 | `order-opening-exemptions.ts`              |
-| le **crédit** (`grantedTerms`)        | au compte ou par lien ; la vitrine tenue au lien (⑦)                                     | la société (`account`)                     |
-| un **payeur public**                  | pas de panier récurrent                                                                  | `UnattendedOrderPlacement.buyerRefusal`    |
-| la **nature maison**                  | chaque commande naît offerte, `in_house`                                                 | `payer_in_house` (`restaurants-maison.md`) |
-| la **carte du site** d'un sous-compte | **quoi**, pas **sous quelle forme** : une ligne qui la résume (« tout sauf Pâtisserie ») | `carte-des-sites.md`, `isOrderable`        |
-| ses **adresses de livraison**         | la livraison ouverte à la clientèle, mais ce code postal desservi ou non                 | `CartAdjustments.deliveryRoute`            |
-| le **statut** de la société           | à ouvrir au bâti : ce qu'une société en attente peut commander, et par quelle saisie     | non ouvert le 2026-11-29                   |
+| Fait du client                        | Ce qu'il change                                                                                     | Où il vit                                  |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| une **exemption** (③)                 | ouvre ① et ② à ce client                                                                            | `order-opening-exemptions.ts`              |
+| le **crédit** (`grantedTerms`)        | au compte ou par lien ; la vitrine tenue au lien (⑦)                                                | la société (`account`)                     |
+| un **payeur public**                  | pas de panier récurrent                                                                             | `UnattendedOrderPlacement.buyerRefusal`    |
+| la **nature maison**                  | chaque commande naît offerte, `in_house`                                                            | `payer_in_house` (`restaurants-maison.md`) |
+| la **carte du site** d'un sous-compte | **quoi**, pas **sous quelle forme** : une ligne qui la résume (« tout sauf Pâtisserie »)            | `carte-des-sites.md`, `isOrderable`        |
+| ses **adresses de livraison**         | la livraison ouverte à la clientèle, mais ce code postal desservi ou non                            | `CartAdjustments.deliveryRoute`            |
+| le **statut** de la société           | sa clientèle : pro si active, suspendue ou en attente ; particulier si close ou ouverte au comptoir | `audienceOf`, `CustomerAudiences`          |
 
 **« Combien » à côté de « qui ».** Le minimum d'achat et les limites de
 produit ne ferment aucune case (Q4) ; mais l'encadré du client les nomme, avec
 leur renvoi : ce sont eux qui bloquent un panier au téléphone.
 
-**Le calcul est au serveur.** Ces faits vivent dans `account`, l'ouverture,
-la livraison et le catalogue ; les recopier dans le front ferait une seconde
-passation. Une requête de lecture du commerce,
-`GetOrderingGridForClientQuery` (`GET /admin/ordering-grid?companyId=…` ou
-`?particularId=…`), lit les mêmes ports que la passation — les gardes
-`ensureOpenFor`, `deliveryRoute`, la carte du site — et rend, case par case,
-les écarts à la grille générale avec leur raison, et les faits de l'encadré.
-Elle n'écrit rien (CQRS). Son droit est celui de la fiche client ; il sera
-nommé au bâti, après ouverture de la garde de cette fiche.
+**Les faits sont au serveur, l'assemblage reste unique.** Ces faits vivent
+dans `account` et l'ouverture ; les recopier dans le front ferait une seconde
+passation. `GetClientOrderingFactsQuery` (`GET
+/admin/ordering-grid/companies/:companyId` et `/particulars/:userId`, sous
+`b2b_companies` en lecture, le droit de la fiche client) rend
+`ClientOrderingFactsView`, chaque fait tiré de la garde qui le juge à la
+passation : `OrderIntake.standingFor` (clientèle, ouverture, exemptions,
+premier jour — il accepte une société sans acheteur, que seule une exemption
+de la société couvre), `OrderGuardReader` (statut, payeur public, règlement
+au compte), `InHousePayerReader`, `SubAccountMenuReader`. Le `client` de la
+vue entre tel quel dans `orderingGridOf` : la grille garde son seul
+assemblage, et une exemption y ouvre, un payeur public y ferme le panier
+récurrent. Elle n'écrit rien (CQRS).
+
+**Pas encore dans l'encadré** (2026-11-29) : les adresses de livraison
+desservies, le minimum d'achat et les limites de produit. Chacun demande une
+lecture publiée par son propriétaire (le carnet d'adresses du compte, les
+zones, le catalogue) ; aucune n'existe sous une forme qu'on puisse composer
+sans recopier une règle.
 
 ### 3.8 La maquette
 
@@ -356,6 +375,13 @@ est en fold et suit les conventions du back-office.
    alors que les colonnes et la passation existent
    (`first_service_day_b2b`, `order-opening/domain/order-admission.ts`). À
    remettre d'aplomb dans le même lot.
+5. **La commande du jour à produire d'un particulier noté par l'équipe suit
+   ⑥ « pros »** : `OrderDrafting.ensureDayOpen` prend la porte
+   `sameDayDoorOf(companyId, byStaff)`, et toute saisie de l'équipe est
+   `counter`, société ou non (`order-drafting.service.ts`, ouvert le
+   2026-11-29). Couper « pros » ferme donc aussi ce particulier-là ; la grille
+   le dit. Le corriger serait une décision sur ⑥, pas une correction de la
+   page.
 
 ## 5. Les lots
 
@@ -386,3 +412,32 @@ page générale est utile seule, « pour un client » s'y ajoute.
 | **Q5** | Un réglage « par audience » de la saisie de l'équipe (ex. : le commercial n'offre pas la livraison aux particuliers) ? | non : l'équipe suit les clients sur ④ et ⑤, passe outre ① ② ; un réglage propre à l'équipe serait un passe-droit       |
 | **Q6** | Le panier récurrent a-t-il sa ligne dans la grille, ou seulement une mention dans les règles du code ?                 | sa ligne, sous « Pro en ligne » seulement : c'est une façon de commander qu'on règle par ①, ②, ④ et ⑤                  |
 | **Q7** | « Voir pour un client » se cherche-t-il aussi par adresse de livraison (un prospect sans compte) ?                     | non : une société, un sous-compte ou un particulier existant ; une adresse seule n'a ni exemption, ni crédit, ni carte |
+
+## 7. Écarts du bâti (2026-11-29)
+
+- **⑤ reste sur la page du site** (§ 3.4) : les clientèles d'un retrait
+  s'enregistrent avec tous les rôles du site. La page « Qui commande » les
+  montre et renvoie au site.
+- **Les numéros d'une case ne sont pas des liens** vers leur interrupteur
+  (§ 3.3) : un clic sur la case dit pourquoi, sans ancre vers la carte.
+- **La carte du jour même lit son réglage elle-même** : avec la lecture de la
+  page, deux `GET /admin/order-cutoff-settings` à l'ouverture. Elle émet
+  `saved` pour que la grille se recalcule.
+- **L'e2e de l'accord grille ↔ passation** vit dans
+  `apps/lfd-api/test/ordering-grid.e2e-spec.ts` avec celui de C6, et ne joue
+  qu'une case (la livraison fermée aux pros) contre le serveur ; la table de
+  cas de `orderingGridOf` tient les autres.
+- **« Un particulier » demande plus de droits que « Une société »** : la
+  recherche des particuliers est celle du comptoir (`b2b_counter`, et
+  `b2b_place_order:write`), quand la lecture d'un client demande
+  `b2b_companies` en lecture. Sans les premiers, on ne voit que pour une
+  société.
+- **Pas de sélecteur de société réutilisable** : celui de « Voir pour un
+  client » recompose la recherche du panneau d'exemption
+  (`AdminCompaniesService`, `matchesCompanySearch`). Le sélecteur de
+  particulier du comptoir gagne deux entrées (`allowCreate`, `chooseVerb`),
+  sans rien changer par défaut.
+- **L'encadré ne lit pas encore** les adresses desservies, le minimum
+  d'achat ni les limites de produit (§ 3.7), et le dit à l'écran.
+- **`fold-data-table` parle anglais** dans ses textes d'interface : l'app ne
+  fournit pas `provideFoldDataTableLabels`, pour aucun de ses tableaux.

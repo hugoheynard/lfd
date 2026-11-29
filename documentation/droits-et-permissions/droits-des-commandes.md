@@ -395,7 +395,8 @@ droit exigé côté API n'a changé.
    aucun devis (une spec le tient). La projection d'engagement,
    qui passe par une autre route, reste à l'écran.
 5. **Ouverture de la boutique et heures limites.** Corrigé le 2026-10-12 :
-   `order-opening-page` cache les bascules, et `cutoffs-section` cache
+   la carte des bascules de l'ouverture (`order-opening-audiences-card`, sur la
+   page « Qui commande ») les cache, et `cutoffs-section` cache
    « Ajouter une règle », « Modifier » et « Supprimer », sans
    `can('b2b_settings:write')` ; l'état et les règles restent lisibles (une spec le tient).
    Depuis le 2026-10-13, le droit suivi est `lfc_order_opening:write` pour

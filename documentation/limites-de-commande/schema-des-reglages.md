@@ -160,7 +160,7 @@ admin/orders/quote`) : il prend `requestedDeliveryDate` (facultatif) et
 - ✅ **L'interrupteur ②** (point 7) — retiré, **bâti le 2026-10-21** (lot 2) :
   l'heure limite est toujours en vigueur (`OrderCutoffsInForce` ne lit plus
   `enabled`, colonne gardée). Le jour même ③ garde son réglage, sur sa page
-  (Réglages › Commandes › Jour même).
+  (Réglages › Commandes › Qui commande).
 - ✅ **Le devis** — tranché par Hugo le 2026-10-21, **bâti le 2026-10-21** :
   il SIGNALE (sans refuser) l'état de l'heure limite pour le jour visé, par
   la même décision que la passation (point 8). Les suggestions suivent aussi
@@ -191,7 +191,7 @@ flowchart TB
   subgraph E2["Fiche produit (et Référentiel › Limites de commande, en lecture + retrait)"]
     R4["④ Limite PAR PRODUIT — entière<br/>« 2 jours avant, 12 h », sans rattrapage<br/>droit pim_catalog"]
   end
-  subgraph E3["Réglages › Commandes › Jour même (en attente de la commande à J sur stock)"]
+  subgraph E3["Réglages › Commandes › Qui commande"]
     R3["③ Jour même autorisé / non"]
   end
   subgraph E4["Opérations datées"]

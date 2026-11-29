@@ -155,10 +155,11 @@ rien (`OrderCutoffNotice`).
 
 ## 4. Le jour même
 
-Sa page depuis le 2026-10-21 : **Réglages › Commandes › Jour même**
-(`/reglages/commandes/jour-meme`, `reglages/commandes/same-day-page/`, entrée
-du rail et des tuiles), sous `lfc_order_settings` — il quittait l'écran de
-l'heure limite avec l'interrupteur ([`plan-une-seule-heure.md`](plan-une-seule-heure.md) §6).
+Il se règle sur la page **Réglages › Commandes › Qui commande**
+(`/reglages/commandes/qui-commande`), dans la carte `same-day-circuit-card`,
+sous `lfc_order_settings` — à côté de la grille qu'il ouvre ou ferme
+([`plan-qui-commande-et-comment.md`](../commandes/passation/plan-qui-commande-et-comment.md)).
+L'ancienne adresse `/reglages/commandes/jour-meme` y redirige.
 
 Depuis le 2026-11-02 (lot L3 du circuit du jour J,
 [`jour-meme-sur-stock.md`](jour-meme-sur-stock.md)), la même

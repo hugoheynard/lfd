@@ -7,8 +7,11 @@
 > additive, `NULL` = pas de restriction). Une commande client pour une journée
 > antérieure est refusée en 409 (`orders.service_day_before_first_orderable_day`,
 > la date nommée), à la passation et quand un client change la date d'une
-> commande ; **une exemption passe outre** ; l'équipe y est soumise pour son
-> client depuis le 2026-11-03 (E2, cf. plus bas). La
+> commande ; **une exemption passe outre** ; la saisie de l'équipe n'y est
+> jamais soumise (décidé par Hugo le 2026-11-23, cf. plus bas). Ces
+> interrupteurs se règlent sur la page « Qui commande »
+> ([`plan-qui-commande-et-comment.md`](plan-qui-commande-et-comment.md)) ; cette
+> page-ci garde les exemptions. La
 > boutique lit la date qui vise la personne (`firstServiceDay` de
 > `/order-admission/*`, sinon celle de la clientèle par `GET /order-opening`), ne
 > propose aucun jour avant, et ramène à la date une journée déjà choisie plus
@@ -193,11 +196,13 @@ elles restent ouvertes aux professionnels ».
   codes de refus.
 - `packages/contracts/src/order-opening{,.values}.ts` — vues, défaut,
   `ordersOpenTo`, code du refus (sans zod pour la boutique, par `shop-values`).
-- Back-office : `reglages/commandes/order-opening-page/` (encadré :
-  `closure-notice.ts`), `order-opening-exemptions-card/`,
-  `grant-exemption-panel/` — Réglages ›
-  Commandes › Ouverture du e-commerce (`/reglages/commandes/ouverture`), sous
-  `lfc_order_opening` depuis le 2026-10-13 (`plan-reglages-commandes.md`).
+- Back-office : les interrupteurs des deux clientèles et leurs dates se
+  règlent sur la page « Qui commande » (`reglages/commandes/ordering-grid-page/`,
+  carte `order-opening-audiences-card/`). `reglages/commandes/order-opening-page/`
+  (Réglages › Commandes › Ouverture du e-commerce, `/reglages/commandes/ouverture`,
+  sous `lfc_order_opening`) garde l'état de chaque clientèle en lecture,
+  l'encadré (`closure-notice.ts`), `order-opening-exemptions-card/` et
+  `grant-exemption-panel/`.
 - `apps/lfd-api/src/lafoliecoffee/orders/http/order-admission.controller.ts` et
   `application/queries/get-{my,guest}-order-admission.*` — « puis-je
   commander ? » (2026-10-26).

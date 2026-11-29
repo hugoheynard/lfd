@@ -332,11 +332,12 @@ sequenceDiagram
 
 ## 10. Réglages, refus, lecteurs
 
-### Réglages — Réglages › Commandes › Jour même
+### Réglages — Réglages › Commandes › Qui commande
 
 Colonnes de `order_cutoff_settings` (migration `20261102200000_les_reglages_du_jour_j`,
 `prisma/schema/public/settings.prisma:373-381`), droit `lfc_order_settings`,
-page `apps/lfd-backoffice-frontend/src/app/reglages/commandes/same-day-circuit-card/` :
+carte `apps/lfd-backoffice-frontend/src/app/reglages/commandes/same-day-circuit-card/`,
+posée sur la page « Qui commande » (`reglages/commandes/ordering-grid-page/`) :
 
 | Colonne                       | Sens                                                                                           | Défaut   |
 | ----------------------------- | ---------------------------------------------------------------------------------------------- | -------- |
@@ -447,7 +448,7 @@ avec son retour dans `prisma/rollback/`.
 
 - [`schema-des-reglages.md`](schema-des-reglages.md) — le modèle des réglages
   de commande.
-- [`reglages-generaux.md`](reglages-generaux.md) §4 — la page Jour même.
+- [`reglages-generaux.md`](reglages-generaux.md) §4 — le jour même, réglé sur la page « Qui commande ».
 - [`../reassort-boutiques/README.md`](../reassort-boutiques/README.md) — le
   réassort, d'où vient le stock du jour.
 - [`../fournil/arret-du-plan.md`](../fournil/arret-du-plan.md) — l'arrêt qui
