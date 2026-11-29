@@ -2798,6 +2798,8 @@ export {
   pickupOpenTo,
   preselectedPickupId,
 } from "./pickup-audiences.values.js";
+export { sameDayDoorOf, sameDayOpenTo } from "./same-day-doors.values.js";
+export type { SameDayDoor, SameDayDoorSettings } from "./same-day-doors.values.js";
 export {
   publicPickupClosurePayloadSchema,
   publicPickupSchedulePayloadSchema,

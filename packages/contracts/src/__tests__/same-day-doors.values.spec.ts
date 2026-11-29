@@ -1,4 +1,8 @@
-import { sameDayDoorOf, sameDayOpenTo, type SameDayDoorSettings } from "../same-day-doors.js";
+import {
+  sameDayDoorOf,
+  sameDayOpenTo,
+  type SameDayDoorSettings,
+} from "../same-day-doors.values.js";
 
 /**
  * Le jour même par clientèle (plan `jour-meme-sur-stock.md`, lot
