@@ -2,6 +2,7 @@ import type { CounterPackingSheetView, HandoverQueueEntryView } from '@lfd/contr
 import type { FoldCalloutVariant, FoldIconName } from 'fold-ng';
 
 import { clockLabel } from '../../supervision/supervision-labels';
+import type { ShelfPreparation } from './shelf-preparation';
 import { heldAtTheCounter } from '../handover-queue';
 
 /** Une barre du rail : où en est une étape, et ce qu'on en dit à voix haute. */
@@ -80,6 +81,7 @@ export interface ReadyVerdict {
 export function readyVerdict(
   entry: HandoverQueueEntryView | null,
   bag: BagReadiness | null,
+  shelf: ShelfPreparation | null = null,
 ): ReadyVerdict {
   if (entry === null) {
     return { text: '', tone: 'neutral', icon: 'check' };
@@ -102,6 +104,12 @@ export function readyVerdict(
   // commande déclarée prête sans que rien ne soit posé dans le bac affichait
   // « Déclarée prête » au-dessus de deux barres vides. L'écran ne dit qu'une
   // chose : ce que le bac montre.
+  // Prise en vitrine : ni four ni bac, c'est la boutique qui la prépare.
+  if (shelf !== null) {
+    return shelf.complete
+      ? { text: 'Prise sur la vitrine : prête à remettre.', tone: 'success', icon: 'check' }
+      : { text: 'Prise sur la vitrine : à préparer.', tone: 'warning', icon: 'clock' };
+  }
   if (bag !== null) {
     return bag.ready
       ? { text: 'Sac fermé : prête à remettre.', tone: 'success', icon: 'check' }
@@ -120,8 +128,10 @@ export function readyVerdict(
 export function gesturesMuted(
   entry: HandoverQueueEntryView | null,
   bag: BagReadiness | null,
+  shelf: ShelfPreparation | null = null,
 ): boolean {
-  return gestureCaution(entry) !== null || bag?.ready !== true;
+  const ready = shelf === null ? bag?.ready === true : shelf.complete;
+  return gestureCaution(entry) !== null || !ready;
 }
 
 /**

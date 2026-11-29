@@ -31,6 +31,7 @@ function entry(overrides: Partial<HandoverQueueEntry> = {}): HandoverQueueEntry 
     awaitingShortfallDecision: false,
     readyAt: null,
     placedAt: PLACED_AT,
+    fromShelf: false,
     ...overrides,
   };
 }

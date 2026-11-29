@@ -50,8 +50,10 @@ export class PrismaHandoverQueueReader extends HandoverQueueReader {
     const rows = await this.prisma.order.findMany({
       where: expectedOnWhere(day),
       orderBy: { createdAt: "asc" },
-      select: HANDOVER_QUEUE_SELECT,
+      select: { ...HANDOVER_QUEUE_SELECT, supply: true },
     });
-    return rows.map(toQueueEntry);
+    // La marque se lit ici, en égalité : le retrait ne sait que « prise en
+    // vitrine, ou non », et une marque neuve n'y change rien.
+    return rows.map((row) => ({ ...toQueueEntry(row), fromShelf: row.supply === "shelf" }));
   }
 }

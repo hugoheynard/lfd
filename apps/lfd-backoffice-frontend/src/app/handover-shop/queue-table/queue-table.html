@@ -49,6 +49,10 @@
         @if (clienteleLabel(row); as who) {
           <fold-badge radius="square" [variant]="clienteleVariant(row)" [content]="who" />
         }
+        <!-- Prise sur la vitrine : ni fournil ni colisage, la boutique la prépare. -->
+        @if (row.fromShelf) {
+          <fold-badge radius="square" variant="neutral" content="Sur stock" data-from-shelf />
+        }
         <!-- La commande ouverte dans le rail — par un clic ou par le QR. Plus de
              badge « Ouverte » (Hugo, 2026-11-03 : il se lisait comme un état de
              la commande) : un marqueur invisible, que le contour de la ligne et
@@ -226,6 +230,9 @@
           </span>
           @if (clienteleLabel(row); as who) {
             <fold-badge radius="square" [variant]="clienteleVariant(row)" [content]="who" />
+          }
+          @if (row.fromShelf) {
+            <fold-badge radius="square" variant="neutral" content="Sur stock" data-from-shelf />
           }
         </span>
         @if (row.tradeName !== null) {

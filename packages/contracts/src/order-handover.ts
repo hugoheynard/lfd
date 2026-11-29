@@ -245,8 +245,20 @@ export interface HandoverQueueEntryView {
   readonly handedOverAt: string | null;
   /** `scan`, `manual` ou `deposit`, ou `null` si elle reste à faire. */
   readonly handedOverVia: HandoverVia | null;
-  /** ISO du moment où le fournil l'a déclarée prête, ou `null`. */
+  /**
+   * ISO du moment où elle est prête, ou `null`. Une commande fabriquée l'est
+   * quand le fournil la déclare ; une commande prise en vitrine
+   * ({@link fromShelf}), quand tous ses produits sont préparés en boutique —
+   * d'office à la saisie aujourd'hui (plan
+   * `documentation/commandes/passation/plan-retrait-du-jour-sur-stock.md`, § 3.4).
+   */
   readonly readyAt: string | null;
+  /**
+   * Prise sur la vitrine du point (`orders.supply = shelf`) : ni fournil ni
+   * colisage, ses produits se préparent en boutique. Facultatif : additif ;
+   * le serveur le rend toujours, et l'absence se lit « fabriquée ».
+   */
+  readonly fromShelf?: boolean | undefined;
   /**
    * **Retenue par un contrôle qualité** : le scan la refusera avec « Commande
    * en cours de vérification. » (`le-controle-qualite.md`, D4).

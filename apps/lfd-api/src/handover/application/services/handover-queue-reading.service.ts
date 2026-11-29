@@ -13,6 +13,7 @@ import {
   type AttestedHandover,
 } from "../../domain/ports/handover-attestations.reader.js";
 import { queueStateOf, showsInQueue } from "../../domain/services/queue-state.js";
+import { counterReadyAtOf } from "../../domain/services/counter-readiness.js";
 import { QualityHoldsReader } from "../../../production/channels/handover/index.js";
 import {
   type OrderTransferStatus,
@@ -128,7 +129,10 @@ function toEntryView(
   attestation: AttestedHandover | undefined,
   held: boolean,
 ): HandoverQueueEntryView {
-  const state = queueStateOf(entry, attestation);
+  // Une commande prise en vitrine est prête dès sa saisie : l'état et
+  // l'instant « prête » que lisent l'écran et la Supervision en découlent.
+  const readyAt = counterReadyAtOf(entry);
+  const state = queueStateOf({ status: entry.status, readyAt }, attestation);
   return {
     orderId: entry.orderId,
     reference: entry.reference,
@@ -152,7 +156,8 @@ function toEntryView(
       entry.awaitingShortfallDecision && (state === "ready" || state === "expected"),
     handedOverAt: attestation === undefined ? null : attestation.handedOverAt.toISOString(),
     handedOverVia: attestation?.via ?? null,
-    readyAt: entry.readyAt === null ? null : entry.readyAt.toISOString(),
+    readyAt: readyAt === null ? null : readyAt.toISOString(),
+    fromShelf: entry.fromShelf,
   };
 }
 

@@ -130,7 +130,18 @@
         <!-- Deux étapes, deux barres (Hugo, 2026-09-28) : le four PUIS le bac.
              « Déclarée prête » ne disait que la seconde. -->
         @if (row.state !== 'handed_over') {
-          @if (readiness(); as bag) {
+          @if (shelf(); as vitrine) {
+            <!-- Prise en vitrine : une seule étape, la préparation en boutique. -->
+            <div class="hd-steps" data-bag-steps>
+              <fold-meter
+                [label]="vitrine.label"
+                [value]="vitrine.done"
+                [max]="vitrine.total === 0 ? 1 : vitrine.total"
+                [tone]="vitrine.complete ? 'success' : 'warning'"
+                data-step="shelf"
+              />
+            </div>
+          } @else if (readiness(); as bag) {
             <div class="hd-steps" data-bag-steps>
               <fold-meter
                 [label]="bag.oven.label"
@@ -216,7 +227,17 @@
                   <!-- Les deux coches (Hugo, 2026-11-03) : le four, puis le bac.
                        Le ton dit l'état, le libellé le dit à qui ne voit pas
                        la couleur. -->
-                  @if (marks().get(line.sku); as mark) {
+                  @if (shelf()?.lines.get(line.sku); as prepared) {
+                    <fold-icon
+                      class="hd-mark"
+                      name="basket"
+                      [attr.data-tone]="prepared.prepared ? 'success' : 'alert'"
+                      data-mark="shelf"
+                      size="sm"
+                      [title]="prepared.label"
+                    />
+                    <span></span>
+                  } @else if (marks().get(line.sku); as mark) {
                     <fold-icon
                       class="hd-mark"
                       name="croissant"

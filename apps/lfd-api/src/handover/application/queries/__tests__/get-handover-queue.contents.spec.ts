@@ -50,6 +50,7 @@ function entry(orderId: string, fulfillmentMethod: "pickup" | "delivery"): Hando
     awaitingShortfallDecision: false,
     readyAt: null,
     placedAt: PLACED_AT,
+    fromShelf: false,
   };
 }
 

@@ -45,6 +45,7 @@ function entry(overrides: Partial<HandoverQueueEntry> = {}): HandoverQueueEntry 
     awaitingShortfallDecision: false,
     readyAt: null,
     placedAt: PLACED_AT,
+    fromShelf: false,
     ...overrides,
   };
 }
@@ -231,6 +232,43 @@ describe("GetHandoverQueueHandler — état d'une ligne (stateOf)", () => {
     const view = await handler.execute(new GetHandoverQueueQuery("2026-09-10", "whole_day"));
 
     expect(view.entries[0]?.state).toBe("expected");
+  });
+
+  it("`ready` dès sa saisie pour une commande prise en vitrine, que le fournil ne voit pas", async () => {
+    const { handler } = handlerOf(
+      [entry({ orderId: "ord_1", status: "placed", readyAt: null, fromShelf: true })],
+      new Map(),
+    );
+
+    const view = await handler.execute(new GetHandoverQueueQuery("2026-09-10", "whole_day"));
+
+    expect(view.entries[0]).toMatchObject({
+      state: "ready",
+      readyAt: PLACED_AT.toISOString(),
+      fromShelf: true,
+    });
+  });
+
+  it("une commande prise en vitrine reste `cancelled` annulée, et `handed_over` retirée", async () => {
+    const { handler } = handlerOf(
+      [
+        entry({ orderId: "ord_1", status: "cancelled", fromShelf: true }),
+        entry({ orderId: "ord_2", status: "fulfilled", fromShelf: true }),
+      ],
+      new Map([["ord_2", attestation()]]),
+    );
+
+    const view = await handler.execute(new GetHandoverQueueQuery("2026-09-10", "whole_day"));
+
+    expect(view.entries.map((line) => line.state)).toEqual(["cancelled", "handed_over"]);
+  });
+
+  it("dit `fromShelf: false` d'une commande fabriquée", async () => {
+    const { handler } = handlerOf([entry({ orderId: "ord_1" })], new Map());
+
+    const view = await handler.execute(new GetHandoverQueueQuery("2026-09-10", "whole_day"));
+
+    expect(view.entries[0]?.fromShelf).toBe(false);
   });
 
   it("projette l'attestation sur la ligne — heure et via, jamais construits à partir du statut", async () => {

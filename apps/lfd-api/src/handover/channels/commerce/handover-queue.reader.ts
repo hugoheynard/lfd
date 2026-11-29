@@ -116,6 +116,12 @@ export interface HandoverQueueEntry {
   readonly readyAt: Date | null;
   /** Passée le — l'ordre de la file quand aucun créneau ne la départage. */
   readonly placedAt: Date;
+  /**
+   * Prise sur la vitrine du point (`supply = shelf`) : le fournil ne la voit
+   * pas, et ne la déclarera donc jamais prête — c'est la boutique qui la
+   * prépare (`counterReadyAtOf`).
+   */
+  readonly fromShelf: boolean;
 }
 
 /**

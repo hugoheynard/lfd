@@ -52,6 +52,7 @@ import {
   pieceCount,
   readyVerdict,
 } from './bag-readiness';
+import { shelfPreparationOf } from './shelf-preparation';
 import { SaleQuantityPipe } from '../../shared/sale-quantity/sale-quantity.pipe';
 import { HandoverNoShow } from '../handover-no-show/handover-no-show';
 
@@ -244,7 +245,11 @@ export class HandoverDetail {
   );
   /** Les coches fournil et colisage de chaque ligne, par SKU. */
   protected readonly marks = computed(() => lineMarks(this.sheet()));
-  protected readonly verdict = computed(() => readyVerdict(this.entry(), this.readiness()));
+  /** La préparation en boutique d'une commande prise en vitrine, `null` sinon. */
+  protected readonly shelf = computed(() => shelfPreparationOf(this.entry(), this.lines()));
+  protected readonly verdict = computed(() =>
+    readyVerdict(this.entry(), this.readiness(), this.shelf()),
+  );
 
   /**
    * Les gestes passent en retrait tant que le four ou le bac n'a pas fini
@@ -252,7 +257,9 @@ export class HandoverDetail {
    * physiquement là, et le monde réel prime sur l'écran (`handoverBlocker`).
    */
   protected readonly caution = computed(() => gestureCaution(this.entry()));
-  protected readonly muted = computed(() => gesturesMuted(this.entry(), this.readiness()));
+  protected readonly muted = computed(() =>
+    gesturesMuted(this.entry(), this.readiness(), this.shelf()),
+  );
 
   /**
    * **Le sac n'est pas fini** : le bouton du rail devient « Procédure commande
