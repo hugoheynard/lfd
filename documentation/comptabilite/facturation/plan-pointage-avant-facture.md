@@ -894,3 +894,198 @@ coup, heure non connue ».
 **P3 (R1) et P4 (R2)**, avec les révisions ci-dessus. P6 (R3) l'est aussi
 une fois `DeliveredCorrection` écrit. P5 attend Q6, P7 et P7b attendent Q7,
 P8 a son propre plan.
+
+## 19. La structure : une surcouche de la comptabilité qui prévient le superviseur (Hugo, 2026-11-29)
+
+« On groupe tous les rattrapages dans un domaine de comptabilité ? »
+« C'est une surcouche qui notifie le superviseur, en gros. »
+
+### En simple
+
+```mermaid
+flowchart LR
+  E["L'équipe<br/>page Rattrapages"] --> C["Comptabilité › rattrapages<br/>droit, motif, intention, journal"]
+  C --> H["Retrait<br/>enregistre le retrait"]
+  C --> D["Livraison<br/>constate l'arrêt"]
+  C --> O["Commande<br/>corrige le livré, annule"]
+  C --> B["La cloche<br/>prévient le superviseur"]
+```
+
+- **Une porte** : la page, les routes, un droit, le motif obligatoire, la
+  clé d'intention, et la cloche. Tout vit dans
+  `lafoliecoffee/accounting/catch-up/`.
+- **Chaque fait reste écrit par son propriétaire.** La comptabilité appelle
+  un guichet que chacun publie dans son canal vers le commerce. C'est la
+  forme de `CounterHandoverDesk` (`handover/channels/commerce/`, relié par
+  `appBootstrap/commerce-counter-handover.module.ts`). La matrice ne bouge
+  pas : `lafoliecoffee → handover` et `lafoliecoffee → delivery` sont « port
+  uniquement ».
+- **Le superviseur est prévenu de chaque rattrapage**, à la cloche, avec le
+  motif et un lien vers la commande. Aucune validation n'est attendue : le
+  geste est fait, la cloche le rend visible. C'est la surcouche.
+
+### Le droit et la cloche
+
+- Une ressource neuve, `b2b_accounting_catch_up` (migration seule dans son
+  fichier, `ADD VALUE … AFTER 'b2b_accounting'`, comme
+  `20261128004000_ressource_comptes_du_comptoir`). **`:write`** fait les
+  gestes, **`:read`** voit la page et **reçoit la cloche**. Rien n'est
+  accordé par migration : l'admin accorde à l'écran des rôles.
+- La notice : `kind = accounting.catch_up`, `audience =
+b2b_accounting_catch_up:read`, une ligne qui dit le geste, l'auteur, la
+  commande et le motif, un lien vers la commande. L'anti-doublon est la clé
+  d'intention du geste. Forme à suivre : `payment/card/application/refunds/card-refund-bell.ts`.
+- La cloche sonne **après validation** du geste : un geste refusé ne sonne
+  pas.
+
+### P3, précisé — enregistrer un retrait oublié
+
+**Retrait (`handover`)**
+
+- Migration additive sur `handover.order_handover` :
+  - `recorded_after_the_fact_at`, nullable, du type de `handed_over_at` ;
+  - `after_the_fact_reason TEXT`, nullable ;
+  - `handed_over_time_known BOOLEAN NOT NULL DEFAULT true`.
+
+  Les CHECK : les deux premières nulles ensemble ; un motif non vide ;
+  `handed_over_time_known` n'est faux qu'avec un enregistrement après coup ;
+  `handed_over_at <= recorded_after_the_fact_at`.
+
+- `OrderHandover` porte `afterTheFact: { recordedAt, reason, timeKnown } |
+null`. Factory `OrderHandover.attestAfterTheFact(subject, standing,
+declaration, by)`, au rang 1, `via = manual`. La règle est celle du
+  comptoir (`counterHandoverBlocker`) : un manque qui attend sa décision
+  refuse, et le refus dit « décidez d'abord le départ ».
+- Les bornes :
+  - l'instant ne tombe pas après l'enregistrement, ni avant la passation
+    (`placedAt`) ;
+  - le motif est non vide, 500 caractères au plus ;
+  - sans instant : `handedOverAt = recordedAt`, et `timeKnown = false`.
+- `HandoverAttestation.attestAfterTheFact` : même verrou de la commande, même
+  course et même fait que `attest`. Le fait porte l'instant déclaré ; le
+  commerce le lit déjà (`MarkOrderFulfilledHandler`).
+- **Guichet** `HandoverCatchUpDesk` dans `handover/channels/commerce/`,
+  déclaré **et** implémenté par le retrait, relié dans `appBootstrap/`.
+  Méthode `recordAfterTheFact(orderId, staffUserId, { handedOverAt | null,
+reason })`, qui rend la référence et l'instant gravés.
+- `OrderHandoverHistoryReader` expose `afterTheFact`. La frise du dossier
+  de facturation dit « retrait enregistré après coup par …, le … — heure non
+  connue » le cas échéant (contrat `packages/contracts/src/invoice-dossier.ts`).
+
+**Comptabilité (`lafoliecoffee/accounting/catch-up/`)**
+
+- `RecordHandoverAfterTheFactCommand { orderId, staffUserId, intentKey,
+reason, handedOverAt | null }` et son handler. Il scelle l'intention
+  (`runSealed`), appelle le guichet, puis la cloche.
+- Route `POST admin/accounting/catch-up/orders/:orderId/handover`, sous
+  `b2b_accounting_catch_up:write`, avec `@IntentKey()`.
+- La lecture de la page, en P3 : **les bons à constater**, le lecteur
+  existant (`ListUnconfirmedDeliveriesHandler`), sous
+  `b2b_accounting_catch_up:read`. Aucun écran ne les montre aujourd'hui.
+
+**Écran (back-office)**
+
+- Comptabilité › **Rattrapages**, premier onglet « À constater » : la liste
+  des bons servis que personne n'a constatés.
+- Sur chaque ligne, « Enregistrer le retrait » ouvre un dialogue avec le
+  motif (liste fermée et texte), l'heure facultative, et le jour de
+  réception qui en découle, dit en toutes lettres avec le mois de facture.
+- Il dit aussi : « Ce jour ne pourra plus changer. »
+
+**Tests** : domaine (bornes, refus, sans heure), application (guichet
+mocké, intention, cloche après validation seulement), e2e (une commande
+servie et non constatée, enregistrée la veille : `received_on` de la
+veille, frise « après coup », cloche à qui tient `:read`, rien à qui ne le
+tient pas, mur tenant).
+
+### P4, précisé — constater un arrêt orphelin
+
+- **Livraison (`delivery`)** : la méthode de l'agrégat
+  `resolveAfterTheFact(stopId, outcome)`, valable sur une tournée partie,
+  rentrée ou non. `ensureOnTheRoad` reste la règle de tous les autres gestes.
+- **Retrait** : sur le canal que le retrait implémente pour la livraison
+  (`delivery/channels/handover/`), `attestDeclared(…)`, sans preuve, dans
+  l'unité de travail de la livraison. Il réutilise le domaine de P3
+  (`attestAfterTheFact`). Sans heure donnée : **l'instant du départ de la
+  tournée** (§ 18, B2).
+- **Guichet** `StopCatchUpDesk` dans `delivery/channels/commerce/`, déclaré
+  et implémenté par la livraison. Il porte trois issues : `handed_over`,
+  `already_handed_over`, `brought_back` (qui publie
+  `delivery.orders_brought_back`).
+- **Comptabilité** : `ResolveStopAfterTheFactCommand`, route `POST
+admin/accounting/catch-up/stops/:stopId`, et la même cloche.
+- **Écran** : onglet « Arrêts ouverts », les arrêts sans sort des tournées
+  parties (le lecteur `GET admin/delivery/not-handed-over` existe, lu par la
+  livraison : la comptabilité en lit l'équivalent par le canal).
+- **Après P3**, puisqu'il en réutilise le domaine et la migration.
+
+## 20. Le taux de commandes sans rattrapage (Hugo, 2026-11-29)
+
+« J'ai besoin de traquer le nombre de gestes en rattrapage, pour voir en un
+chiffre quelle est la part de commandes qui ont marché en utilisant le flux
+d'exploitation. »
+
+### En simple
+
+**Un chiffre** : sur les commandes servies d'une période, la part qui est
+allée du passage à la facture **sans aucun rattrapage**. C'est le _taux de
+commandes parfaites_ des logisticiens.
+
+```mermaid
+flowchart LR
+  S["Commandes servies<br/>de la période"] --> Q{"Au moins un rattrapage,<br/>ou encore à constater ?"}
+  Q -->|non| OK["Passées par le flux<br/>le numérateur"]
+  Q -->|oui| KO["Rattrapées ou en souffrance"]
+  OK --> T["Taux = passées / servies"]
+```
+
+Sous le chiffre, **le détail qui dit où ça casse** :
+
+- par geste : retrait oublié, arrêt orphelin, livré corrigé, complément,
+  remplacement, annulation constatée, avoir ;
+- par mode : comptoir ou tournée, au compte, carte ou en boutique ;
+- par motif (« scan raté », « livreur sans réseau »…) : c'est lui qui dit
+  quoi réparer dans l'exploitation ;
+- la courbe semaine par semaine, pour voir si une correction de
+  l'exploitation a porté.
+
+### Ce qui compte comme « pas passée par le flux »
+
+- **toute commande qui a reçu au moins un rattrapage**, quel qu'il soit. Une
+  commande en compte une seule fois au taux, même si elle a reçu trois
+  gestes. Les gestes, eux, se comptent tous dans le détail ;
+- **toute commande encore en souffrance** à la fin de la période : servie
+  mais jamais constatée, arrêt resté ouvert. Sinon, un oubli qu'on ne
+  rattrape pas améliorerait le chiffre.
+
+Le dénominateur est « **servies** » : une date demandée dans la période, ni
+brouillon ni annulée par le flux normal (annulation du client ou de
+l'équipe). Une **annulation constatée** (R5) reste au dénominateur et compte
+comme un échec : c'est une commande que le flux n'a pas su mener au bout.
+
+### Où il vit
+
+- **La trace est à la surcouche**, et c'est ce qui rend le chiffre peu cher :
+  une table `accounting_adjustment` (schéma `public`, contexte
+  `lafoliecoffee/accounting/catch-up/`), **une ligne par geste** : la
+  commande, le geste, le motif, l'auteur, l'instant d'enregistrement, la
+  clé d'intention. Elle est écrite dans la même unité de travail que l'appel
+  au guichet. En ajout seulement. Le journal et la cloche la lisent.
+- **Le dénominateur** se lit au commerce (les commandes servies), **les
+  souffrances** aux lecteurs déjà publiés (les bons à constater ; les arrêts
+  ouverts, par le canal de la livraison).
+- **Calcul côté serveur**, par une requête qui compte, jamais en chargeant les
+  commandes. La base de production est facturée à l'opération.
+- **Affiché** en tête de la page Rattrapages (la période choisie), et en
+  tuile sur le tableau de bord de la Comptabilité, avec la tendance.
+
+### Ce qui change aux lots
+
+- **P3 pose la table `accounting_adjustment`** : c'est le premier geste qui
+  l'écrit. P4 et les suivants y ajoutent une ligne chacun.
+- **Un lot P10** : le chiffre, son détail, la tuile. Il se bâtit dès que P3
+  et P4 écrivent la trace, sans attendre les autres gestes. Les gestes à
+  venir s'ajoutent au détail d'eux-mêmes.
+- Le taux n'est **juste qu'à partir de la mise en service de P3** : avant, aucun
+  rattrapage n'était tracé. Les périodes précédentes s'affichent « non
+  mesurées », jamais à 100 %.
