@@ -113,9 +113,11 @@ export interface ValidatedProposalFacts {
 }
 
 /** Ce qu'un geste validé dit de lui : son nom, son article élidé ou non, et l'accord. */
-interface ValidatedGestureWords {
+export interface ValidatedGestureWords {
   /** « annulation constatée » — l'objet de la notification. */
   readonly noun: string;
+  /** « une annulation constatée », « un livré corrigé » — un geste proposé. */
+  readonly indefinite: string;
   /** « l'annulation constatée », « le livré corrigé » — la phrase. */
   readonly definite: string;
   /** « validée », « validé » : accordé au genre du nom. */
@@ -128,25 +130,34 @@ interface ValidatedGestureWords {
  * accord — un article collé au libellé (« l'livré corrigé ») ne se voit qu'à
  * la lecture.
  */
+/** Les mots de chaque geste, avec son article : « une annulation », « un livré corrigé ». */
+export function gestureWordsOf(gesture: AdjustmentProposalGesture): ValidatedGestureWords {
+  return VALIDATED_GESTURE_WORDS[gesture];
+}
+
 const VALIDATED_GESTURE_WORDS: Readonly<Record<AdjustmentProposalGesture, ValidatedGestureWords>> =
   {
     observed_cancellation: {
       noun: "annulation constatée",
+      indefinite: "une annulation constatée",
       definite: "l'annulation constatée",
       validated: "validée",
     },
     delivered_correction: {
       noun: "livré corrigé",
+      indefinite: "un livré corrigé",
       definite: "le livré corrigé",
       validated: "validé",
     },
     supplement: {
       noun: "complément constaté après coup",
+      indefinite: "un complément constaté après coup",
       definite: "le complément constaté après coup",
       validated: "validé",
     },
     substitution: {
       noun: "article remplacé",
+      indefinite: "un article remplacé",
       definite: "l'article remplacé",
       validated: "validé",
     },

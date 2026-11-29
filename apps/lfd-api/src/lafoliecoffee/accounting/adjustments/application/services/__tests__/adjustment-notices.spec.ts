@@ -1,7 +1,7 @@
 import { ADJUSTMENT_PROPOSAL_GESTURES, type AdjustmentProposalGesture } from "@lfd/contracts";
 
 import { AccountingAdjustment } from "../../../domain/entities/accounting-adjustment.js";
-import { validatedProposalNotice } from "../adjustment-notices.js";
+import { gestureWordsOf, validatedProposalNotice } from "../adjustment-notices.js";
 
 const REASON = { code: "other", text: "", describe: () => "Autre" };
 
@@ -64,5 +64,13 @@ describe("validatedProposalNotice", () => {
     expect(noticeOf("observed_cancellation", true).body).toContain(
       "validée par son auteur, qui en tient le droit.",
     );
+  });
+
+  /** Régression : la cloche d'une proposition neuve disait « Une livré corrigé attend ». */
+  it("nomme un geste proposé avec son article indéfini, accordé", () => {
+    expect(gestureWordsOf("observed_cancellation").indefinite).toBe("une annulation constatée");
+    expect(gestureWordsOf("delivered_correction").indefinite).toBe("un livré corrigé");
+    expect(gestureWordsOf("supplement").indefinite).toBe("un complément constaté après coup");
+    expect(gestureWordsOf("substitution").indefinite).toBe("un article remplacé");
   });
 });

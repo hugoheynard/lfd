@@ -114,7 +114,7 @@ export class ProposeDeliveredCorrectionHandler implements ICommandHandler<
     return this.uow.run(async () => {
       await this.proposals.add(proposal);
       await this.events.publishTraced(new ProposalProposedEvent(proposal));
-      this.bell.ringAfterCommit(proposal, executor.label, proposedAt);
+      this.bell.ringAfterCommit(proposal, proposedAt);
       await seal(proposal.id);
       return proposal.id;
     });
