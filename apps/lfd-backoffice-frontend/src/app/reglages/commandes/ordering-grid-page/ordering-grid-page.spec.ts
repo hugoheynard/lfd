@@ -1,6 +1,7 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import type {
+  ClientOrderingFactsView,
   CounterSettingsPayload,
   CounterSettingsView,
   DeliveryAvailabilityPatch,
@@ -22,6 +23,9 @@ import { OrderCutoffSettingsService } from '../order-cutoff-settings.service';
 import { OrderCutoffsService } from '../order-cutoffs.service';
 import { OrderOpeningExemptionsService } from '../order-opening-exemptions.service';
 import { OrderOpeningService } from '../order-opening.service';
+import { OrderingClientCard } from '../ordering-client-card/ordering-client-card';
+import { OrderingGridService } from '../ordering-grid.service';
+import { AdminCompaniesService } from '../../../comptes-clients/admin-companies.service';
 import { OrderingGridPage } from './ordering-grid-page';
 
 /**
@@ -115,6 +119,7 @@ class Fake<T> {
 }
 
 interface Fakes {
+  readonly client: Fake<ClientOrderingFactsView>;
   readonly opening: Fake<OrderOpeningView>;
   readonly delivery: Fake<DeliveryAvailabilityView>;
   readonly sameDay: Fake<OrderCutoffSettingsView>;
@@ -124,6 +129,7 @@ interface Fakes {
 
 function fakes(): Fakes {
   return {
+    client: new Fake(PARTICULAR_FACTS),
     opening: new Fake(OPENING),
     delivery: new Fake(DELIVERY),
     sameDay: new Fake({
@@ -137,6 +143,22 @@ function fakes(): Fakes {
     counter: new Fake(COUNTER),
   };
 }
+
+/** Un particulier que la boutique, fermée aux particuliers, laisse commander par exemption. */
+const PARTICULAR_FACTS: ClientOrderingFactsView = {
+  client: {
+    kind: 'particular',
+    audience: 'b2c',
+    ordersOpen: false,
+    canOrder: true,
+    firstServiceDay: null,
+    publicPayer: false,
+  },
+  companyStatus: null,
+  accountSettlement: null,
+  inHouse: false,
+  siteMenu: null,
+};
 
 const EVERYTHING: readonly StaffPermission[] = [
   'lfc_order_opening:read',
@@ -213,6 +235,11 @@ async function mount(
       },
       { provide: StaffRolesService, useValue: { list: () => Promise.resolve([ROLE]) } },
       { provide: OrderCutoffsService, useValue: { general: () => Promise.resolve(null) } },
+      {
+        provide: OrderingGridService,
+        useValue: { company: () => f.client.read(), particular: () => f.client.read() },
+      },
+      { provide: AdminCompaniesService, useValue: { list: () => Promise.resolve([]) } },
     ],
   });
   const fixture = TestBed.createComponent(OrderingGridPage);
@@ -445,5 +472,79 @@ describe('OrderingGridPage — les interrupteurs', () => {
 
     expect(f.sameDay.writes).toEqual([{ sameDayPublicAllowed: false }]);
     expect(cellText(fixture, 'today_made:particular_online')).toContain('fermé');
+  });
+});
+
+describe('OrderingGridPage — voir pour un client', () => {
+  const WITH_COMPANIES: readonly StaffPermission[] = [...EVERYTHING, 'b2b_companies:read'];
+
+  const clientCard = (fixture: ComponentFixture<OrderingGridPage>): OrderingClientCard => {
+    const found = fixture.debugElement.query((node) => node.name === 'app-ordering-client-card');
+    if (found === null) {
+      throw new Error('Pas de « Voir pour un client ».');
+    }
+    return found.componentInstance as OrderingClientCard;
+  };
+
+  const MARIE = {
+    id: 'u_marie',
+    firstName: 'Marie',
+    lastName: 'D.',
+    maskedEmail: '',
+    maskedPhone: '',
+    connectable: true,
+    noShowCount: 0,
+  };
+
+  it('sans b2b_companies:read, pas de champ', async () => {
+    const fixture = await mount(fakes());
+    expect(host(fixture).querySelector('app-ordering-client-card')).toBeNull();
+  });
+
+  it('le choix applique les écarts : les colonnes de l’autre famille se vident', async () => {
+    const f = fakes();
+    // Boutique fermée aux particuliers : la grille de principe le dit fermé.
+    f.opening.current = { ...OPENING, ordersOpenToB2c: false };
+    const fixture = await mount(f, WITH_COMPANIES);
+    expect(cellText(fixture, 'scheduled_pickup:particular_online')).toContain('fermé');
+    expect(cellText(fixture, 'scheduled_pickup:pro_online')).toContain('ouvert');
+
+    await clientCard(fixture)['pickParticular'](MARIE);
+    await settle(fixture);
+
+    expect(cellText(fixture, 'scheduled_pickup:pro_online')).toBe('—');
+    expect(cellText(fixture, 'scheduled_pickup:particular_online')).toContain('③');
+    expect(host(fixture).querySelector('[data-why]')?.textContent).toContain(
+      'pour ce client : une exemption le couvre (③)',
+    );
+    expect(host(fixture).querySelector('[data-ordering-grid]')?.textContent).toContain(
+      'pour Marie D.',
+    );
+  });
+
+  it('l’effacer rend la grille de principe', async () => {
+    const f = fakes();
+    f.opening.current = { ...OPENING, ordersOpenToB2c: false };
+    const fixture = await mount(f, WITH_COMPANIES);
+    await clientCard(fixture)['pickParticular'](MARIE);
+    await settle(fixture);
+
+    host(fixture).querySelector<HTMLButtonElement>('[data-clear-client]')?.click();
+    await settle(fixture);
+
+    expect(cellText(fixture, 'scheduled_pickup:pro_online')).toContain('ouvert');
+    expect(cellText(fixture, 'scheduled_pickup:particular_online')).toContain('fermé');
+  });
+
+  it('🔴 une lecture en échec dit « non lu » et garde la grille de principe', async () => {
+    const f = fakes();
+    f.client.current = new Error('réseau');
+    const fixture = await mount(f, WITH_COMPANIES);
+
+    await clientCard(fixture)['pickParticular'](MARIE);
+    await settle(fixture);
+
+    expect(host(fixture).querySelector('[data-client-unread]')).not.toBeNull();
+    expect(cellText(fixture, 'scheduled_pickup:pro_online')).toContain('ouvert');
   });
 });

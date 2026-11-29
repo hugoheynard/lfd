@@ -25,7 +25,7 @@
       @for (card of results(); track card.id) {
         <fold-card
           interactive
-          [ariaLabel]="'Commander pour ' + nameOf(card)"
+          [ariaLabel]="chooseVerb() + ' ' + nameOf(card)"
           (activated)="choose(card)"
           data-particular-card
         >
@@ -44,7 +44,11 @@
       } @empty {
         <fold-empty-state
           title="Personne ne correspond"
-          subtitle="Essayez le téléphone ou l’e-mail. Toujours rien ? Créez sa fiche."
+          [subtitle]="
+            allowCreate()
+              ? 'Essayez le téléphone ou l’e-mail. Toujours rien ? Créez sa fiche.'
+              : 'Essayez le téléphone ou l’e-mail.'
+          "
         >
           <fold-icon empty-icon name="search" />
         </fold-empty-state>
@@ -52,7 +56,9 @@
     }
   }
 
-  @if (creating()) {
+  @if (!allowCreate()) {
+    <!-- Regarder, pas commander : aucune fiche ne se crée ici. -->
+  } @else if (creating()) {
     <fold-card>
       <fold-element-title
         variant="title"

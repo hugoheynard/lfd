@@ -1,0 +1,131 @@
+<fold-card data-ordering-client>
+  <fold-element-title
+    cardHeader
+    variant="title"
+    title="Voir pour un client"
+    subtitle="Une société, un sous-compte ou un particulier : la grille se recalcule pour lui, et l’encadré dit ce qui ne vaut que pour lui."
+  >
+    @if (chosen() !== null) {
+      <button
+        titleAction
+        foldButton
+        emphasis="outline"
+        size="sm"
+        (click)="clear()"
+        data-clear-client
+      >
+        Effacer
+      </button>
+    }
+  </fold-element-title>
+
+  <div class="body">
+    @if (chosen(); as current) {
+      <p class="who" data-client-name>Pour {{ current.label }}</p>
+
+      @switch (facts().kind) {
+        @case ('loading') {
+          <fold-loading message="Lecture de ce qui vaut pour ce client…" />
+        }
+        @case ('unread') {
+          <fold-callout variant="alert" data-client-unread>
+            Non lu : ce qui vaut pour ce client n’a pas pu être lu. La grille reste celle de
+            principe.
+            <button actions foldButton size="sm" emphasis="outline" (click)="retry()">
+              Réessayer
+            </button>
+          </fold-callout>
+        }
+        @case ('refused') {
+          <fold-callout variant="alert" data-client-refused>{{ refusal() }}</fold-callout>
+        }
+        @case ('ready') {
+          <fold-callout variant="neutral" data-client-facts>
+            <strong>Ce qui vaut pour ce client</strong>
+            <ul class="facts">
+              @for (line of lines(); track line.key) {
+                <li [attr.data-fact]="line.key">
+                  <strong>{{ line.label }} :</strong> {{ line.text }}
+                </li>
+              }
+              <li data-fact="not-yet-read">{{ notYetRead }}</li>
+            </ul>
+          </fold-callout>
+        }
+      }
+    } @else {
+      @if (canSearchParticulars()) {
+        <fold-view-toggle
+          ariaLabel="Chercher une société ou un particulier"
+          activeStyle="accent"
+          size="sm"
+          [options]="kindOptions"
+          [value]="kind()"
+          (valueChange)="chooseKind($event)"
+          data-client-kind
+        />
+      }
+
+      @if (kind() === 'company') {
+        <fold-search
+          placeholder="Société, SIRET, propriétaire de l’espace…"
+          ariaLabel="Chercher une société"
+          [value]="query()"
+          (searchChange)="search($event)"
+          data-company-search
+        />
+        @switch (companiesState()) {
+          @case ('loading') {
+            <fold-loading message="Lecture des comptes clients…" />
+          }
+          @case ('error') {
+            <fold-empty-state tone="alert" title="Impossible de charger les comptes clients">
+              <button foldButton (click)="loadCompanies()">Réessayer</button>
+            </fold-empty-state>
+          }
+          @case ('ready') {
+            @if (query().trim() !== '') {
+              @if (results().length === 0) {
+                <fold-empty-state
+                  title="Aucune société trouvée"
+                  subtitle="Essayez l’enseigne, la raison sociale ou le SIRET."
+                >
+                  <fold-icon empty-icon name="search" />
+                </fold-empty-state>
+              } @else {
+                <ul class="results">
+                  @for (company of results(); track company.id) {
+                    <li class="result" [attr.data-company]="company.id">
+                      <span class="result-name">
+                        {{ nameOf(company) }}
+                        <span class="result-ref">{{ company.reference }}</span>
+                      </span>
+                      <fold-status-badge
+                        [status]="company.status"
+                        [label]="statusLabels[company.status]"
+                      />
+                      <button
+                        foldButton
+                        size="sm"
+                        emphasis="outline"
+                        (click)="pickCompany(company)"
+                      >
+                        Voir pour ce client
+                      </button>
+                    </li>
+                  }
+                </ul>
+              }
+            }
+          }
+        }
+      } @else {
+        <app-particular-picker
+          [allowCreate]="false"
+          chooseVerb="Voir pour"
+          (chosen)="pickParticular($event)"
+        />
+      }
+    }
+  </div>
+</fold-card>

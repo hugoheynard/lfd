@@ -5,6 +5,7 @@ import {
   ORDERING_GRID_ROWS,
   type OrderingGrid,
   type OrderingGridCell,
+  type OrderingGridClient,
   type OrderingGridColumn,
   type OrderingGridRow,
 } from '@lfd/contracts';
@@ -71,8 +72,10 @@ interface CellView {
 })
 export class OrderingGridCard {
   readonly grid = input.required<OrderingGrid>();
-  /** Ce que la grille regarde : « Tous les points » ou un point. */
+  /** Ce que la grille regarde : « Tous les points » ou un point, et le client s'il y en a un. */
   readonly scope = input.required<string>();
+  /** Le client regardé (« Voir pour un client ») ; `null` : la grille de principe. */
+  readonly client = input<OrderingGridClient | null>(null);
 
   protected readonly columns: readonly FoldTableColumn<GridRow>[] = [
     { key: 'form', label: 'Forme' },
@@ -90,12 +93,31 @@ export class OrderingGridCard {
   /** La case regardée : la première, tant qu'aucune n'est choisie. */
   protected readonly spot = signal<Spot>({ row: 'scheduled_pickup', column: 'particular_online' });
 
+  /**
+   * La case regardée, ou — quand elle ne concerne pas le client regardé — la
+   * première qui le concerne.
+   */
+  private readonly shown = computed<Spot>(() => {
+    const spot = this.spot();
+    const grid = this.grid();
+    if (grid[spot.row][spot.column].state !== 'none') {
+      return spot;
+    }
+    for (const row of ORDERING_GRID_ROWS) {
+      const column = ORDERING_GRID_COLUMNS.find((key) => grid[row][key].state !== 'none');
+      if (column !== undefined) {
+        return { row, column };
+      }
+    }
+    return spot;
+  });
+
   /** Pourquoi la case regardée est ce qu'elle est. */
   protected readonly why = computed(() => {
-    const { row, column } = this.spot();
+    const { row, column } = this.shown();
     return {
       where: `${ROW_LABELS[row]} — ${COLUMN_LABELS[column]}`,
-      sentence: cellSentence(this.grid()[row][column], column),
+      sentence: cellSentence(this.grid()[row][column], column, this.client()),
     };
   });
 
@@ -107,7 +129,7 @@ export class OrderingGridCard {
   }
 
   protected isSpot(row: OrderingGridRow, column: OrderingGridColumn): boolean {
-    const spot = this.spot();
+    const spot = this.shown();
     return spot.row === row && spot.column === column;
   }
 

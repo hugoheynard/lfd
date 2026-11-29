@@ -29,7 +29,11 @@
         />
       }
 
-      <app-ordering-grid-card [grid]="grid()" [scope]="scope()" />
+      @if (canReadCompanies()) {
+        <app-ordering-client-card (choice)="clientChoice.set($event)" />
+      }
+
+      <app-ordering-grid-card [grid]="grid()" [scope]="scope()" [client]="client()" />
 
       <fold-page-section
         title="Les interrupteurs"

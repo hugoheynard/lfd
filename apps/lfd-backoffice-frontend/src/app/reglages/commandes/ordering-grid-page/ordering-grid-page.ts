@@ -30,6 +30,10 @@ import { OrderCutoffSettingsService } from '../order-cutoff-settings.service';
 import { OrderOpeningAudiencesCard } from '../order-opening-audiences-card/order-opening-audiences-card';
 import { OrderOpeningExemptionsService } from '../order-opening-exemptions.service';
 import { OrderOpeningService } from '../order-opening.service';
+import {
+  OrderingClientCard,
+  type ClientChoice,
+} from '../ordering-client-card/ordering-client-card';
 import { OrderingCodeRulesCard } from '../ordering-code-rules-card/ordering-code-rules-card';
 import { OrderingGridCard } from '../ordering-grid-card/ordering-grid-card';
 import { OrderingPointsCard } from '../ordering-points-card/ordering-points-card';
@@ -70,6 +74,7 @@ const ALL_POINTS = 'all';
     FoldPageSectionComponent,
     FoldViewToggleComponent,
     OrderOpeningAudiencesCard,
+    OrderingClientCard,
     OrderingCodeRulesCard,
     OrderingGridCard,
     OrderingPointsCard,
@@ -98,6 +103,8 @@ export class OrderingGridPage {
   );
   protected readonly canReadSites = computed(() => this.permissions.can('lfc_site_settings:read'));
   protected readonly canReadRoles = computed(() => this.permissions.can('staff_access:read'));
+  /** « Voir pour un client » : sous le droit de la fiche client, comme sa route. */
+  protected readonly canReadCompanies = computed(() => this.permissions.can('b2b_companies:read'));
 
   /** Le jour à Paris : un premier jour commandable passé ne restreint plus rien. */
   protected readonly today = signal(parisToday());
@@ -114,6 +121,9 @@ export class OrderingGridPage {
 
   /** Le point regardé ; `null` : tous les points. */
   protected readonly pointId = signal<string | null>(null);
+  /** Le client regardé ; `null` : la grille de principe. */
+  protected readonly clientChoice = signal<ClientChoice | null>(null);
+  protected readonly client = computed(() => this.clientChoice()?.client ?? null);
 
   protected readonly points = computed<readonly OrderingGridPoint[] | null>(() => {
     const sites = this.sites();
@@ -138,6 +148,7 @@ export class OrderingGridPage {
       points: this.points(),
       pointId: this.pointId(),
       today: this.today(),
+      client: this.client() ?? undefined,
     }),
   );
 
@@ -152,7 +163,9 @@ export class OrderingGridPage {
   protected readonly scope = computed(() => {
     const id = this.pointId();
     const site = this.sites()?.find((candidate) => candidate.id === id);
-    return site === undefined ? 'tous les points' : `au point « ${site.label} »`;
+    const where = site === undefined ? 'tous les points' : `au point « ${site.label} »`;
+    const chosen = this.clientChoice();
+    return chosen === null ? where : `${where}, pour ${chosen.label}`;
   });
 
   /** Les réglages qu'on a le droit de lire, et qui n'ont pas pu l'être. */

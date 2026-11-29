@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   inject,
+  input,
   output,
   signal,
 } from '@angular/core';
@@ -71,6 +72,13 @@ export class ParticularPicker {
 
   /** La personne choisie par l'équipe. */
   readonly chosen = output<CounterParticularCard>();
+  /**
+   * « Nouvelle fiche » : proposée là où l'on commande ; pas là où l'on ne fait
+   * que regarder (« Voir pour un client », Réglages › Qui commande).
+   */
+  readonly allowCreate = input(true);
+  /** Le geste que nomme une fiche à l'oreille : « Commander pour Jeanne Martin ». */
+  readonly chooseVerb = input('Commander pour');
 
   protected readonly delayMs = PARTICULAR_SEARCH_DELAY_MS;
   protected readonly query = signal('');

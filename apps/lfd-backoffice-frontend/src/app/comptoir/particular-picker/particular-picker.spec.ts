@@ -112,3 +112,26 @@ describe('ParticularPicker — chercher, puis choisir', () => {
     expect(chosen).toEqual([]);
   });
 });
+
+/** « Voir pour un client » (Réglages › Qui commande) regarde : aucune fiche ne s'y crée. */
+describe('ParticularPicker — pour regarder seulement', () => {
+  it('sans « Nouvelle fiche », et la fiche se nomme par le geste donné', async () => {
+    const card: CounterParticularCard = {
+      id: 'u_1',
+      firstName: 'Jeanne',
+      lastName: 'Martin',
+      maskedEmail: 'j***@exemple.fr',
+      maskedPhone: '',
+      connectable: true,
+      noShowCount: 0,
+    };
+    const { fixture } = mount({ search: vi.fn(() => Promise.resolve([card])) });
+    fixture.componentRef.setInput('allowCreate', false);
+    fixture.componentRef.setInput('chooseVerb', 'Voir pour');
+    await fixture.componentInstance.search('jeanne');
+    fixture.detectChanges();
+
+    expect(el(fixture).querySelector('[data-open-create]')).toBeNull();
+    expect(el(fixture).querySelector('[aria-label="Voir pour Jeanne Martin"]')).not.toBeNull();
+  });
+});

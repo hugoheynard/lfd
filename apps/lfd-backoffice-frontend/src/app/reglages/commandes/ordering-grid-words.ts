@@ -1,5 +1,7 @@
 import type {
+  CustomerAudience,
   OrderingGridCell,
+  OrderingGridClient,
   OrderingGridColumn,
   OrderingGridEffect,
   OrderingGridReason,
@@ -63,7 +65,25 @@ const STATE_PREFIX: Readonly<Record<OrderingGridState, string>> = {
   none: '—',
 };
 
+/**
+ * Pour un client précis (« Voir pour un client », § 3.7) : l'état se dit
+ * « pour ce client ». « Non lu » reste ce qu'il est : rien n'a été jugé.
+ */
+const CLIENT_PREFIX: Readonly<Record<OrderingGridState, string>> = {
+  open: 'Ouvert pour ce client',
+  conditional: 'Sous condition, pour ce client',
+  closed: 'Fermé pour ce client',
+  code: 'Fermé pour ce client par une règle du code',
+  unread: 'Non lu',
+  none: '—',
+};
+
 type Audience = 'pros' | 'particuliers';
+
+const AUDIENCE_WORD: Readonly<Record<CustomerAudience, Audience>> = {
+  b2b: 'pros',
+  b2c: 'particuliers',
+};
 
 const AUDIENCE: Readonly<Record<OrderingGridColumn, Audience>> = {
   particular_online: 'particuliers',
@@ -131,11 +151,24 @@ function marksOf(reason: OrderingGridReason): readonly string[] {
   }
 }
 
-/** Une raison, en une proposition, pour la clientèle de sa colonne. */
-export function reasonPhrase(reason: OrderingGridReason, column: OrderingGridColumn): string {
-  const people = AUDIENCE[column];
+/**
+ * Une raison, en une proposition, pour la clientèle de sa colonne — ou, pour
+ * un client précis, pour la sienne : une société close est servie en
+ * particulier jusque dans ses colonnes pro.
+ */
+export function reasonPhrase(
+  reason: OrderingGridReason,
+  column: OrderingGridColumn,
+  client: OrderingGridClient | null = null,
+): string {
+  const people = client === null ? AUDIENCE[column] : AUDIENCE_WORD[client.audience];
   switch (reason.kind) {
     case 'opening':
+      if (client !== null) {
+        return reason.effect === 'closes'
+          ? 'la boutique ne lui est pas ouverte (①)'
+          : `la boutique est ouverte aux ${people} (①)`;
+      }
       return reason.effect === 'closes'
         ? `la boutique est fermée aux ${people} (①)`
         : `la boutique est ouverte aux ${people} (①)`;
@@ -181,17 +214,27 @@ export function reasonPhrase(reason: OrderingGridReason, column: OrderingGridCol
  * raisons qui le font — celles qui ferment ou conditionnent, et toutes quand
  * la case est ouverte.
  */
-export function cellSentence(cell: OrderingGridCell, column: OrderingGridColumn): string {
+export function cellSentence(
+  cell: OrderingGridCell,
+  column: OrderingGridColumn,
+  client: OrderingGridClient | null = null,
+): string {
   if (cell.state === 'none') {
-    return 'Cette forme n’existe pas pour cette saisie.';
+    return client === null
+      ? 'Cette forme n’existe pas pour cette saisie.'
+      : 'Cette saisie ne concerne pas ce client.';
   }
+  const prefix = client === null ? STATE_PREFIX[cell.state] : CLIENT_PREFIX[cell.state];
+  // Pour un client, l'exemption qui l'ouvre se dit toujours : c'est elle qu'on cherche.
   const deciding =
-    cell.state === 'open' ? cell.reasons : cell.reasons.filter((r) => r.effect !== 'opens');
+    cell.state === 'open'
+      ? cell.reasons
+      : cell.reasons.filter(
+          (r) => r.effect !== 'opens' || (client !== null && r.kind === 'exemption'),
+        );
   const shown = deciding.length === 0 ? cell.reasons : deciding;
-  const phrases = shown.map((reason) => reasonPhrase(reason, column));
-  return phrases.length === 0
-    ? `${STATE_PREFIX[cell.state]}.`
-    : `${STATE_PREFIX[cell.state]} : ${phrases.join(' ; ')}.`;
+  const phrases = shown.map((reason) => reasonPhrase(reason, column, client));
+  return phrases.length === 0 ? `${prefix}.` : `${prefix} : ${phrases.join(' ; ')}.`;
 }
 
 function pickupPhrase(

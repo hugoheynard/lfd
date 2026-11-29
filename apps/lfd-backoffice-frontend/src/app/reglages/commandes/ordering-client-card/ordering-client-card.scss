@@ -1,0 +1,49 @@
+// Le choix, puis ce que le serveur dit du client : l'écart vient d'ici.
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.who {
+  margin: 0;
+  font-weight: var(--fold-weight-semibold);
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-xs);
+  margin: 0;
+  padding-inline-start: var(--fold-space-lg);
+}
+
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.result {
+  display: flex;
+  align-items: center;
+  gap: var(--fold-space-sm);
+  padding-block: var(--fold-space-sm);
+  border-bottom: 1px solid var(--fold-color-border-subtle);
+}
+
+.result-name {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  font-weight: var(--fold-weight-semibold);
+}
+
+.result-ref {
+  font-size: var(--fold-text-sm);
+  font-weight: var(--fold-weight-regular);
+  color: var(--fold-color-text-muted);
+}

@@ -285,3 +285,40 @@ describe('cellSentence', () => {
     }
   });
 });
+
+describe('pour un client précis', () => {
+  const client = {
+    kind: 'company',
+    audience: 'b2c',
+    ordersOpen: false,
+    canOrder: true,
+    firstServiceDay: null,
+    publicPayer: true,
+  } as const;
+
+  it('dit l’exemption « pour ce client »', () => {
+    expect(
+      cellSentence(cell('open', { kind: 'exemption', effect: 'opens' }), 'pro_online', client),
+    ).toBe('Ouvert pour ce client : une exemption le couvre (③).');
+  });
+
+  it('parle à sa clientèle, même dans une colonne pro', () => {
+    expect(reasonPhrase({ kind: 'delivery', effect: 'closes' }, 'pro_online', client)).toBe(
+      'la livraison n’est pas proposée aux particuliers (④)',
+    );
+    expect(reasonPhrase({ kind: 'opening', effect: 'closes' }, 'pro_online', client)).toBe(
+      'la boutique ne lui est pas ouverte (①)',
+    );
+  });
+
+  it('dit le payeur public, et qu’une colonne de l’autre famille ne le concerne pas', () => {
+    expect(
+      cellSentence(cell('code', { kind: 'public_payer', effect: 'closes' }), 'pro_online', client),
+    ).toBe(
+      'Fermé pour ce client par une règle du code : un organisme public n’a pas de panier récurrent.',
+    );
+    expect(cellSentence(cell('none'), 'particular_online', client)).toBe(
+      'Cette saisie ne concerne pas ce client.',
+    );
+  });
+});
