@@ -1,0 +1,169 @@
+# Plan — le retrait du jour sur stock, saisi par le commercial
+
+> **Statut : 📝 plan, 2026-11-29. Rien n'est bâti.**
+>
+> Demande de Hugo, 2026-11-29 : « le retrait immédiat, c'est vraiment le geste
+> du comptoir, le client est devant. Là, c'est un geste pour que le commercial
+> puisse, à la demande du client, passer en magasin récupérer — je pense qu'on
+> doit mettre une heure. »
+>
+> **Hors de ce plan** : la commande **à produire** pour aujourd'hui (le réglage
+> « jour même » et l'heure limite la refusent toutes deux, § 6), et la
+> livraison du jour.
+>
+> **Pas de `vitruve`** (CLAUDE.md § 9 bis) : ni prix, ni TVA, ni mécanique
+> d'encaissement nouvelle (le règlement reprend les règles en place), aucune
+> migration, aucune frontière de sécurité déplacée, rien pour un runbook.
+> Chaque affirmation sur l'existant a été ouverte le 2026-11-29.
+
+## 1. En deux mots
+
+Un client pro appelle le matin : « mettez-moi dix croissants de côté, je passe
+à 16 h ». Aujourd'hui, le commercial n'a que deux choix, et aucun ne convient :
+
+| Choix à l'écran                | Ce qu'il fait                                            | Pourquoi ça ne va pas                                           |
+| ------------------------------ | -------------------------------------------------------- | --------------------------------------------------------------- |
+| « Retrait immédiat »           | sur stock, créneau en cours, **remise tout de suite**    | le client n'est pas là ; et le choix n'existe qu'au comptoir    |
+| une date (commande programmée) | **à produire**, jugée par l'heure limite et le jour même | aujourd'hui est passé l'heure limite : refusée, même un vendeur |
+
+Le plan ajoute un troisième geste : **« Aujourd'hui, sur stock »**. Le
+commercial choisit le point et **l'heure** ; la marchandise est **prise sur la
+vitrine** de ce point au moment de la saisie (elle est mise de côté), et le
+client vient la retirer au créneau dit.
+
+```mermaid
+flowchart LR
+  A["Le client appelle :<br/>je passe à 16 h"] --> B["Le commercial :<br/>Aujourd'hui, sur stock"]
+  B --> C["point + créneau à venir"]
+  C --> D{"la vitrine du point<br/>couvre le panier ?"}
+  D -->|non| E["refus : stock insuffisant<br/>(ou commande à produire, autre plan)"]
+  D -->|oui| F["commande sur stock,<br/>la part est prise"]
+  F --> G["accusé au client,<br/>avec son créneau"]
+  G --> H["16 h : retrait au comptoir,<br/>geste normal"]
+```
+
+Ce que ça **ne change pas** : le prix (celui du client, comme toute saisie),
+le règlement (au compte ou par lien, mêmes règles), la file du comptoir, la
+Supervision (badge « Sur stock »), la facture du mois.
+
+## 2. Ce qui existe déjà — et c'est presque tout
+
+Le serveur sait déjà passer cette commande ; c'est l'écran qui ne la propose
+pas.
+
+| Ce qu'il faut                                 | Où c'est, déjà                                                                                                                                                                                                                                        |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| une commande sur stock sans « immédiat »      | `staffSupplyOf` (`orders/domain/services/order-supply-rules.ts`) : `supply: "shelf"` sans raccourci donne `entryShortcut: null`                                                                                                                       |
+| retrait, aujourd'hui, à un point              | `ensureSupplyFits` (même fichier), dans l'agrégat                                                                                                                                                                                                     |
+| **une heure**                                 | toute commande en porte une : `fulfillment.window`, figée à la passation ; `ensureWindowChosen` refuse une commande sans créneau (Hugo, 2026-10-14 ; `orders/domain/services/delivery-window.ts`), `windowFitsPickup` une heure où le point est fermé |
+| ni le réglage « jour même » ni l'heure limite | `ShelfCircuit.refusalFor` : la porte `counter` (toute saisie de l'équipe, `sameDayDoorOf`) est toujours ouverte (Hugo, 2026-11-26) ; une `shelf` ne passe pas par l'heure limite (`OrderDrafting.ensureCircuit`)                                      |
+| la part prise, sous verrou                    | `ShelfCircuit.hold` : `ShelfStockLock` puis `ensureShelfStockCovers`                                                                                                                                                                                  |
+| le stock toujours vérifié hors comptoir       | `passesWithoutStock` ne lit « vendre sans le stock reçu » (Réglages › Comptoir) que pour `claim.atCounter`, tiré de `entryOrigin === "counter"` (`shelfClaimOf`, `orders/domain/services/shelf-circuit.ts`)                                           |
+| la trace, sans migration                      | `orders.supply = shelf` **et** `orders.entry_origin = commercial` : le Retrait immédiat est toujours `counter` (`isCounterEntry`) ; le couple désigne ce geste et lui seul                                                                            |
+| l'accusé au client                            | `SendOrderPlacedMail` part pour toute commande dès que le règlement est décidé ; il ne distingue ni la marque ni l'origine                                                                                                                            |
+| la modification                               | lignes et quantités, jugées sur le reste (`ShelfRevising`) ; le créneau peut changer, le point et la journée non (`ensureShelfKeepsRoute` ne regarde pas la fenêtre)                                                                                  |
+
+## 3. Ce qui manque
+
+### 3.1 Une heure à venir — côté serveur
+
+Au comptoir, aucune heure n'est jugée : le client est devant
+(`pickupLeftToday` rend `true` pour `counter`). Pour le commercial, le client
+**viendra** : un créneau déjà fini est une erreur de saisie, et la commande
+partirait aussitôt en « créneau dépassé » à la Supervision.
+
+**Règle** : une commande sur stock saisie **hors du comptoir** demande un
+créneau dont la **fin** est après maintenant (heure de Paris, horloge du
+serveur). Un créneau en cours passe — le client peut arriver dans le quart
+d'heure.
+
+- Fonction pure `shelfSlotAhead(window, nowTime)` dans
+  `orders/domain/services/shelf-circuit.ts`, à côté de `pickupLeftToday`.
+- Appelée par la passation là où `ensureCircuit` appelle `shelf.ensureOpen`,
+  pour une `shelf` dont l'origine n'est pas `counter`.
+- Nouveau refus `ShelfSlotPastError` (`BusinessError`, 409,
+  `orders.shelf.slot_past`), qui nomme le cas et la sortie : « Ce créneau est
+  déjà passé : choisissez un créneau à venir. Si le client est au comptoir,
+  passez par le Retrait immédiat. »
+- L'estimation de la saisie le dit en avertissement, par le même prédicat
+  (la figure de `stockShortfallOf`).
+- En modification, **un créneau qui change** se juge pareil, pour tous : une
+  `shelf` du comptoir est remise aussitôt et ne se modifie plus.
+
+### 3.2 Le troisième choix — côté écran
+
+Dans `acheminement-commande` (saisie du back-office), à côté de « Retrait
+boutique » et « Livraison coursier » :
+
+- **« Aujourd'hui, sur stock »**, proposé **hors du comptoir** (Q4) ;
+- il pré-règle : retrait, la journée d'aujourd'hui, le point choisi (la
+  présélection habituelle), et **aucun créneau** — le commercial choisit parmi
+  les créneaux du point **non encore finis** ;
+- le stock du **point choisi** se lit comme au Retrait immédiat (`loadShelf`,
+  aujourd'hui lancé sur `counterPlaceId` seulement), et le catalogue se réduit
+  à ce qui reste (`immediateCatalogueOf`) — **jamais** avec « vendre sans le
+  stock reçu », qui est un réglage du comptoir ;
+- un point sans aucun reçu réceptionné aujourd'hui : le choix reste visible,
+  le catalogue vide dit « Rien n'a été réceptionné à ce point aujourd'hui »
+  (Q3) ;
+- l'envoi porte `supply: "shelf"` **sans** `entryShortcut` ;
+- le bouton reste « Valider la commande » : rien n'est remis.
+
+`OrderEntryKind` (`immediate-pickup.ts`) passe de deux valeurs à trois, et les
+`immediate: boolean` de `draft-payload.ts` (la commande envoyée, et l'état que
+le brouillon traduit) deviennent cette nature ; chaque lecteur se relit
+(`draftPretaxOf` écarte aujourd'hui le seul Retrait immédiat).
+
+**Limite assumée** : le brouillon conservé ne garde pas la nature — il ne
+garde déjà pas le Retrait immédiat (`draftPretaxOf`, « le brouillon ne garde
+pas ce raccourci »). Une saisie reprise revient en commande programmée, et le
+commercial rechoisit « Aujourd'hui, sur stock ». La garder demanderait une
+colonne au brouillon : pas dans ce plan.
+
+### 3.3 Le règlement au lien — dire la tenue
+
+Une commande sur stock **au lien de paiement** non réglée est annulée au-delà
+de `shelf_hold_minutes` (30 minutes par défaut, 120 au plus), et sa part
+revient à la vitrine (`unsettledShelfOrderWhere`, qui couvre l'équipe depuis le
+2026-11-02). Une commande **au compte** n'a pas d'intention de paiement et
+n'expire jamais.
+
+Pour « je passe à 16 h », le lien doit donc être réglé dans la demi-heure.
+Le plan **garde la règle** (Q1) et l'écran la dit sous le choix du règlement :
+« Par lien : à régler sous 30 min, sinon la commande est annulée et le stock
+remis en vitrine. » Le pro sans crédit au lien suit déjà le réglage Q7
+(`staffSettlementRefusal`, `sameDayProWithoutCredit`).
+
+## 4. Les lots
+
+| Lot    | Contenu                                                                                                                                                               | Tests                                                                                                                                                                                                                                                                                                                                          |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **R1** | § 3.1 : `shelfSlotAhead`, `ShelfSlotPastError`, la garde à la passation, l'avertissement de l'estimation, la garde du créneau changé en modification                  | unitaire pur (fin passée, en cours, à venir, sans début) ; e2e `POST /admin/orders` d'un commercial : `shelf` à 16 h passe **avec le réglage « jour même » coupé**, part prise, `entry_origin = commercial`, aucun raccourci ; créneau fini refusé ; stock insuffisant refusé ; un point « sans stock » au comptoir n'ouvre rien au commercial |
+| **R2** | § 3.2 et § 3.3 : le troisième choix, le stock du point choisi, les créneaux à venir, la mention de la tenue                                                           | specs des fonctions pures (`immediate-pickup.ts`, `draft-payload.ts` : la charge envoyée pour chacune des trois natures) et du composant d'acheminement                                                                                                                                                                                        |
+| **R3** | docs : `jour-meme-sur-stock.md` § 1 (une troisième porte au tableau), § 5 et § 10 (le nouveau refus) ; `commande-passee-par-l-equipe.md` ; ce plan devient doc d'état | `pnpm gate doc-orphans`, `pnpm gate doc-references`                                                                                                                                                                                                                                                                                            |
+
+## 5. Questions à Hugo — chacune avec ce que le plan fait sans réponse
+
+| #      | Question                                                                                         | Sans réponse, le plan fait                                                                                                 |
+| ------ | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| **Q1** | Au lien, garder la tenue de 30 min, ou tenir le stock jusqu'au créneau, ou au compte seulement ? | garder la tenue et la dire à l'écran ; tenir jusqu'à 16 h laisserait un lien jamais payé geler la vitrine toute la journée |
+| **Q2** | Le nom du choix                                                                                  | « Aujourd'hui, sur stock »                                                                                                 |
+| **Q3** | Un point sans reçu réceptionné : cacher le choix, ou le montrer vide ?                           | le montrer, avec la raison : le commercial comprend pourquoi, au lieu de chercher un bouton disparu                        |
+| **Q4** | Le comptoir doit-il aussi l'avoir (un client au téléphone pendant le service) ?                  | non : le comptoir a le Retrait immédiat ; l'y ajouter demanderait de choisir si « vendre sans le stock reçu » s'applique   |
+
+## 6. Ce que ce plan ne règle pas
+
+**La commande à produire pour aujourd'hui** — le client veut un article qui
+n'est pas en vitrine, ou qui n'est pas encore réceptionné (le réassort de
+l'après-midi vaut 0 tant qu'il n'est pas reçu, `jour-meme-sur-stock.md` § 3).
+Deux verrous la refusent à l'équipe aujourd'hui :
+
+1. le réglage « jour même » des pros (`OrderPlanGate.ensureNotTooSoon`, porte
+   `counter`, `sameDayProAllowed`), tant que le plan du jour n'est pas arrêté ;
+2. **l'heure limite**, qui juge toute commande fabriquée, saisie de l'équipe
+   comprise (`OrderDrafting.ensureNotTooLate`) : pour aujourd'hui elle est
+   « fermée », et une dérogation n'ouvre que le rattrapage.
+
+Elle demandera un geste nommé (un droit, un motif, une commande reçue « hors
+plan »), sur le modèle de [`passer-outre-la-limite-d-un-produit.md`](../../limites-de-commande/passer-outre-la-limite-d-un-produit.md),
+et la question de sa surtaxe — donc un plan à part, contredit par `vitruve`.
