@@ -133,7 +133,7 @@ describe("DrawProvisionalPrintHandler", () => {
       `${DAY}/provisoire-2.pdf`,
     ]);
     const pages = pdfPages(store.objects.get(`${DAY}/provisoire-2.pdf`)?.bytes ?? Buffer.from(""));
-    expect(pages[0]).toContain(`#2 ${instantToLocal(NOW).time}`);
+    expect(pages[0]).toContain(`tiré à ${instantToLocal(NOW).time} · #2`);
   });
 
   it("un double clic sous la même intention ne tire pas deux numéros", async () => {
