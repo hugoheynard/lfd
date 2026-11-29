@@ -1,3 +1,4 @@
+import { FixedDossierCopySettings } from "./dossier-copy-settings-doubles.js";
 import { DossierFunctionSheetsReading } from "../services/dossier-function-sheets-reading.service.js";
 import { FixedEventFunctionSheets } from "../../../channels/events/__tests__/event-function-sheets-doubles.js";
 import {
@@ -177,5 +178,6 @@ export function provisionalRenderer(): ProductionPaperRenderer {
     new InMemoryDisplaySettings().reader(),
     new FixedTrancheReading(),
     new DossierFunctionSheetsReading(new FixedEventFunctionSheets()),
+    new FixedDossierCopySettings(),
   );
 }

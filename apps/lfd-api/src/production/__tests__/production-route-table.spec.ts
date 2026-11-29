@@ -151,6 +151,7 @@ const EXPECTED: readonly string[] = [
   'PUT | admin/production/containers/:sku | production_worksheet | ["production_settings:write"] | 204 | public | AdminAuthGuard+StaffAccessGuard',
   "PUT | admin/production/quality-settings | lfc_order_settings | [] | 204 | public | AdminAuthGuard+StaffAccessGuard",
   "PUT | admin/production/settings/display | production_settings | [] | 204 | public | AdminAuthGuard+StaffAccessGuard",
+  "PUT | admin/production/settings/dossier-copies | production_settings | [] | 204 | public | AdminAuthGuard+StaffAccessGuard",
   "PUT | admin/production/settings/tracking | production_settings | [] | 204 | public | AdminAuthGuard+StaffAccessGuard",
   "PUT | admin/production/settings/tranches | production_settings | [] | 204 | public | AdminAuthGuard+StaffAccessGuard",
   "PUT | admin/production/worksheet/:date/lines/:sku/batches/:batchId | production_worksheet | [] | 204 | public | AdminAuthGuard+StaffAccessGuard",

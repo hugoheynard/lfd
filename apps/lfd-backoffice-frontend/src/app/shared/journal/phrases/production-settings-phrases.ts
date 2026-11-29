@@ -176,6 +176,30 @@ function trancheTerms(raw: unknown): Segment[] {
   ];
 }
 
+/** Les parties du dossier, dans l'ordre du papier, et leur nom dans une phrase. */
+const DOSSIER_COPY_PARTS: readonly (readonly [string, string])[] = [
+  ['cover', 'couverture'],
+  ['recap', 'totaux'],
+  ['calendar', 'calendriers'],
+  ['orders', 'fiches de commande'],
+  ['deliveryNotes', 'BL'],
+  ['resupplies', 'fiches de réassort'],
+  ['functionSheets', 'fiches de fonction'],
+];
+
+/** « BL ×3, fiches de commande ×2 » — seules les parties à plus d'un exemplaire. */
+function dossierCopyTerms(raw: unknown): Segment[] {
+  const copies = recordOf(raw);
+  if (copies === null) {
+    return [text('les valeurs par défaut')];
+  }
+  const many = DOSSIER_COPY_PARTS.flatMap(([part, label]) => {
+    const value = copies[part];
+    return typeof value === 'number' && value > 1 ? [`${label} ×${String(value)}`] : [];
+  });
+  return [text(many.length === 0 ? 'un exemplaire de chaque' : many.join(', '))];
+}
+
 /**
  * « a ajouté le raccourci du fournil 1 plaque (VIE-001), 24 pièces » (plan
  * `fournil/la-fiche-d-atelier.md`, S1). Le nom et le produit sont
@@ -229,6 +253,17 @@ export const PRODUCTION_SETTINGS_PHRASES = {
         ...trancheTerms(fact.payload['previous']),
       ],
       ['mode', 'fixedTranches', 'previous'],
+    ),
+  'production_dossier_copy_settings.updated': (fact) =>
+    byActor(
+      fact,
+      [
+        text('a réglé les exemplaires du dossier : '),
+        ...dossierCopyTerms(fact.payload),
+        text(' ; c’était '),
+        ...dossierCopyTerms(fact.payload['previous']),
+      ],
+      [...DOSSIER_COPY_PARTS.map(([part]) => part), 'previous'],
     ),
   'production_display_settings.updated': (fact) =>
     byActor(fact, displayTerms(fact.payload), ['showSubcategories', 'grouping', 'previous']),

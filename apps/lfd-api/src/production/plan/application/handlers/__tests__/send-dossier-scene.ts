@@ -1,3 +1,4 @@
+import { FixedDossierCopySettings } from "../../__tests__/dossier-copy-settings-doubles.js";
 import { DossierFunctionSheetsReading } from "../../services/dossier-function-sheets-reading.service.js";
 import { FixedEventFunctionSheets } from "../../../../channels/events/__tests__/event-function-sheets-doubles.js";
 import type { Buffer } from "node:buffer";
@@ -215,6 +216,7 @@ export function setup(
       new InMemoryDisplaySettings().reader(),
       new FixedTrancheReading(),
       new DossierFunctionSheetsReading(new FixedEventFunctionSheets()),
+      new FixedDossierCopySettings(),
     ),
     new ProductionPaperArchive(options.store ?? new InMemoryProductionStore()),
     log,

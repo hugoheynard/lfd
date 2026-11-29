@@ -76,14 +76,29 @@ export const WHOLE_DOSSIER: DossierSelection = {
 };
 
 /**
- * Vrai quand la sélection rend le dossier entier, aux nombres par défaut — et
- * donc le papier archivable : un tirage à trois BL n'est pas le papier rangé.
+ * Les exemplaires de la maison (`house`), complétés par ceux que le tirage
+ * choisit : le rendu lit alors un nombre pour chaque partie.
  */
-export function isWholeDossier(selection: DossierSelection): boolean {
+export function withHouseCopies(
+  selection: DossierSelection,
+  house: Readonly<Record<DossierPart, number>>,
+): DossierSelection {
+  return { ...selection, copies: { ...house, ...selection.copies } };
+}
+
+/**
+ * Vrai quand la sélection rend le dossier entier, aux nombres de la maison
+ * (`house`) — et donc le papier archivable : un tirage à trois BL quand la
+ * maison en dit deux n'est pas le papier rangé.
+ */
+export function isWholeDossier(
+  selection: DossierSelection,
+  house: Readonly<Record<DossierPart, number>> = DEFAULT_DOSSIER_COPIES,
+): boolean {
   return (
     DOSSIER_PARTS.every(
       (part) =>
-        selection.parts.has(part) && copiesOf(selection, part) === DEFAULT_DOSSIER_COPIES[part],
+        selection.parts.has(part) && (selection.copies?.[part] ?? house[part]) === house[part],
     ) &&
     selection.groups === "all" &&
     selection.orders === "all"

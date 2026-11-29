@@ -5,6 +5,7 @@ import type {
   DossierRecipientView,
   DossierStaffCandidateView,
   ProductionDisplayPayload,
+  ProductionDossierCopiesPayload,
   ProductionSettingsView,
   ProductionTrackingPayload,
   ProductionTrackingView,
@@ -61,6 +62,11 @@ export class ProductionSettingsService {
   /** Le rangement du fournil : afficher ou non les sous-catégories (2026-10-30). */
   async saveDisplay(payload: ProductionDisplayPayload): Promise<void> {
     await firstValueFrom(this.http.put(`${SETTINGS}/display`, payload));
+  }
+
+  /** Les exemplaires du dossier du jour, réglés pour la maison. */
+  async saveDossierCopies(payload: ProductionDossierCopiesPayload): Promise<void> {
+    await firstValueFrom(this.http.put(`${SETTINGS}/dossier-copies`, payload));
   }
 
   /** Les destinataires du dossier du jour (plan `dossier-prod-du-jour.md`, lot E2). */

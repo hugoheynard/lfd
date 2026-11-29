@@ -1,3 +1,4 @@
+import { FixedDossierCopySettings } from "../../__tests__/dossier-copy-settings-doubles.js";
 import { DossierFunctionSheetsReading } from "../dossier-function-sheets-reading.service.js";
 import { FixedEventFunctionSheets } from "../../../../channels/events/__tests__/event-function-sheets-doubles.js";
 import { instantToLocal, type CatalogFamilyView } from "@lfd/contracts";
@@ -71,6 +72,7 @@ function renderer(
     ).reader(),
     tranches,
     new DossierFunctionSheetsReading(new FixedEventFunctionSheets()),
+    new FixedDossierCopySettings(),
   );
   return { papers, shelves };
 }
@@ -158,6 +160,7 @@ describe("ProductionPaperRenderer — le dossier selon le mode", () => {
       ).reader(),
       new FixedTrancheReading(),
       new DossierFunctionSheetsReading(new FixedEventFunctionSheets()),
+      new FixedDossierCopySettings(),
     );
 
     const paper = await papers.dossierOf(theDay());

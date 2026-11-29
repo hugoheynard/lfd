@@ -1,3 +1,4 @@
+import { FixedDossierCopySettings } from "../../__tests__/dossier-copy-settings-doubles.js";
 import type { Buffer } from "node:buffer";
 
 import { AmbientAfterCommit } from "../../../../../platform/database/after-commit.js";
@@ -71,6 +72,7 @@ function setup(
     new InMemoryDisplaySettings().reader(),
     new FixedTrancheReading(),
     new DossierFunctionSheetsReading(new FixedEventFunctionSheets()),
+    new FixedDossierCopySettings(),
   );
   const paper = new ArchivedPlanVersionPaper(
     renderer,

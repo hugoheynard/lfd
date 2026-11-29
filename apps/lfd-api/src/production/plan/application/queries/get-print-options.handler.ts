@@ -12,6 +12,8 @@ import {
   type ProvisionalPrintSummary,
   ProvisionalPrintsReader,
 } from "../../domain/ports/provisional-prints.reader.js";
+import { DossierCopySettings } from "../../domain/entities/dossier-copy-settings.js";
+import { DossierCopySettingsReader } from "../../domain/ports/dossier-copy-settings.reader.js";
 import { DossierGroupLabelsReading } from "../services/dossier-group-labels.js";
 import { LiveDossierContent } from "../services/live-dossier-content.js";
 import type { DossierContent } from "../services/production-paper.service.js";
@@ -44,16 +46,18 @@ export class GetPrintOptionsHandler implements IQueryHandler<
     private readonly versions: CommerceDayVersionReader,
     private readonly authors: StaffAuthorDirectory,
     private readonly functionSheets: InForceFunctionSheetsReader,
+    private readonly copies: DossierCopySettingsReader,
   ) {}
 
   async execute(query: GetPrintOptionsQuery): Promise<ProductionPrintOptionsView> {
     const day = ServiceDay.of(query.serviceDay);
     const arrested = await this.status.isClosed(day);
     const content = arrested ? await this.frozen(day) : await this.live.read(day);
-    const [labels, prints, sheets] = await Promise.all([
+    const [labels, prints, sheets, copies] = await Promise.all([
       this.groups.read(content),
       this.prints.ofDay(day),
       this.functionSheets.inForceOn(day.value),
+      this.copies.current(),
     ]);
     const inForce = new Set(sheets.map((sheet) => sheet.sheetId));
     const [names, changedSinceLast] = await Promise.all([
@@ -82,6 +86,7 @@ export class GetPrintOptionsHandler implements IQueryHandler<
         fileName,
         eventName,
       })),
+      defaultCopies: { ...(copies ?? DossierCopySettings.defaults()).copies },
     };
   }
 

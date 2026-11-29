@@ -44,7 +44,7 @@ export class GetDayDossierPdfHandler implements IQueryHandler<
   async execute(query: GetDayDossierPdfQuery): Promise<ProductionPaper> {
     const day = await this.days.load(ServiceDay.of(query.serviceDay));
     const slot = dayDossierSlotOf(day);
-    if (isWholeDossier(query.selection)) {
+    if (isWholeDossier(query.selection, await this.renderer.houseCopies())) {
       return this.archive.storedOr(slot, async () => {
         await this.ensureNotesBorn(day);
         return this.renderer.dossierOf(day);

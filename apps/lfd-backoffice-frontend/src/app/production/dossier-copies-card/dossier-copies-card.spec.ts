@@ -1,0 +1,123 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import type { ProductionDossierCopiesPayload, ProductionDossierCopyCounts } from '@lfd/contracts';
+import { describe, expect, it } from 'vitest';
+
+import { FALLBACK_COPIES } from '../dossier-parts';
+import { ProductionSettingsService } from '../production-settings.service';
+import { DossierCopiesCard } from './dossier-copies-card';
+
+interface Wire {
+  sent: ProductionDossierCopiesPayload[];
+  refuse: string | null;
+  saved: number;
+}
+
+let wire: Wire;
+
+async function boot(
+  copies: ProductionDossierCopyCounts = FALLBACK_COPIES,
+  canWrite = true,
+): Promise<ComponentFixture<DossierCopiesCard>> {
+  wire = { sent: [], refuse: null, saved: 0 };
+  TestBed.resetTestingModule();
+  TestBed.configureTestingModule({
+    imports: [DossierCopiesCard],
+    providers: [
+      {
+        provide: ProductionSettingsService,
+        useValue: {
+          saveDossierCopies: (payload: ProductionDossierCopiesPayload) => {
+            wire.sent.push(payload);
+            return wire.refuse === null
+              ? Promise.resolve()
+              : Promise.reject(
+                  new HttpErrorResponse({
+                    status: 400,
+                    error: { code: 'x', message: wire.refuse },
+                  }),
+                );
+          },
+        } satisfies Partial<Record<keyof ProductionSettingsService, unknown>>,
+      },
+    ],
+  });
+  const fixture = TestBed.createComponent(DossierCopiesCard);
+  fixture.componentRef.setInput('copies', copies);
+  fixture.componentRef.setInput('canWrite', canWrite);
+  fixture.componentInstance.saved.subscribe(() => {
+    wire.saved += 1;
+  });
+  await settle(fixture);
+  return fixture;
+}
+
+async function settle(fixture: ComponentFixture<DossierCopiesCard>): Promise<void> {
+  fixture.detectChanges();
+  await new Promise((resolve) => setTimeout(resolve));
+  await fixture.whenStable();
+  fixture.detectChanges();
+}
+
+function type(
+  fixture: ComponentFixture<DossierCopiesCard>,
+  part: string,
+  value: number | null,
+): void {
+  fixture.debugElement
+    .query(By.css(`[data-copies="${part}"]`))
+    .triggerEventHandler('valueChange', value);
+}
+
+function saveButton(fixture: ComponentFixture<DossierCopiesCard>): HTMLButtonElement | null {
+  return (fixture.nativeElement as HTMLElement).querySelector('[data-save-copies]');
+}
+
+describe('DossierCopiesCard', () => {
+  it('montre les nombres servis, et n’enregistre rien tant qu’ils n’ont pas changé', async () => {
+    const fixture = await boot();
+    const input = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>(
+      '[data-copies="deliveryNotes"] input',
+    );
+    expect(input?.value).toBe('2');
+    expect(saveButton(fixture)?.disabled).toBe(true);
+  });
+
+  it('trois BL : les sept nombres partent, puis le parent relit', async () => {
+    const fixture = await boot();
+    type(fixture, 'deliveryNotes', 3);
+    await settle(fixture);
+    saveButton(fixture)?.click();
+    await settle(fixture);
+
+    expect(wire.sent).toEqual([{ ...FALLBACK_COPIES, deliveryNotes: 3 }]);
+    expect(wire.saved).toBe(1);
+  });
+
+  it('un champ vidé bloque l’enregistrement', async () => {
+    const fixture = await boot();
+    type(fixture, 'orders', null);
+    await settle(fixture);
+    expect(saveButton(fixture)?.disabled).toBe(true);
+  });
+
+  it('dit le refus du serveur et garde la saisie', async () => {
+    const fixture = await boot();
+    wire.refuse = 'Le nombre d’exemplaires doit être un entier de 1 à 5.';
+    type(fixture, 'orders', 2);
+    await settle(fixture);
+    saveButton(fixture)?.click();
+    await settle(fixture);
+
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+      'Le nombre d’exemplaires doit être un entier de 1 à 5.',
+    );
+    expect(wire.saved).toBe(0);
+  });
+
+  it('sans le droit d’écrire, pas de bouton', async () => {
+    const fixture = await boot(FALLBACK_COPIES, false);
+    expect(saveButton(fixture)).toBeNull();
+  });
+});

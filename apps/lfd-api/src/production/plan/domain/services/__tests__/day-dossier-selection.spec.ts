@@ -9,8 +9,10 @@ import {
   type DossierPart,
   type DossierSelection,
   WHOLE_DOSSIER,
+  DEFAULT_DOSSIER_COPIES,
   copiesOf,
   isWholeDossier,
+  withHouseCopies,
   selectedOrders,
   selectedRecap,
   selectionNotice,
@@ -108,6 +110,21 @@ describe("la sélection d'un tirage du dossier", () => {
     expect(isWholeDossier(selection({ copies: { orders: 2 } }))).toBe(false);
     // Les nombres par défaut, écrits : c'est toujours le dossier entier.
     expect(isWholeDossier(selection({ copies: { deliveryNotes: 2, cover: 1 } }))).toBe(true);
+  });
+
+  it("se juge aux nombres de la maison : trois BL réglés, un tirage sans choix est le dossier rangé", () => {
+    const house = { ...DEFAULT_DOSSIER_COPIES, deliveryNotes: 3 };
+    expect(isWholeDossier(WHOLE_DOSSIER, house)).toBe(true);
+    expect(isWholeDossier(selection({ copies: { deliveryNotes: 3 } }), house)).toBe(true);
+    expect(isWholeDossier(selection({ copies: { deliveryNotes: 2 } }), house)).toBe(false);
+  });
+
+  it("complète le tirage par les nombres de la maison, le choix du tirage l'emporte", () => {
+    const house = { ...DEFAULT_DOSSIER_COPIES, deliveryNotes: 3, orders: 2 };
+    const resolved = withHouseCopies(selection({ copies: { orders: 4 } }), house);
+    expect(copiesOf(resolved, "deliveryNotes")).toBe(3);
+    expect(copiesOf(resolved, "orders")).toBe(4);
+    expect(copiesOf(resolved, "cover")).toBe(1);
   });
 
   it("garde un exemplaire par partie, deux pour le BL, sauf nombre choisi", () => {

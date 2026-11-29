@@ -1260,12 +1260,14 @@ export type {
   WorkshopLineContainer,
 } from "./production-batches.js";
 export {
+  MAX_DOSSIER_COPIES,
   MAX_FIXED_TRANCHES,
   PRODUCTION_GROUPINGS,
   PRODUCTION_TRACKING_LEVELS,
   PRODUCTION_TRANCHE_MODES,
   productionClosedDayPayloadSchema,
   productionDisplayPayloadSchema,
+  productionDossierCopiesPayloadSchema,
   productionTrackingPayloadSchema,
   productionTranchesPayloadSchema,
 } from "./production-settings.js";
@@ -1275,6 +1277,8 @@ export type {
   ProductionDisplayPayload,
   ProductionGrouping,
   ProductionDisplayView,
+  ProductionDossierCopiesPayload,
+  ProductionDossierCopyCounts,
   ProductionSettingsView,
   ProductionTrackingLevel,
   ProductionTrackingPayload,

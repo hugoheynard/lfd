@@ -1,3 +1,4 @@
+import { FixedDossierCopySettings } from "../../__tests__/dossier-copy-settings-doubles.js";
 import { DossierFunctionSheetsReading } from "../../services/dossier-function-sheets-reading.service.js";
 import { FixedEventFunctionSheets } from "../../../../channels/events/__tests__/event-function-sheets-doubles.js";
 import {
@@ -124,6 +125,7 @@ function setup(
     new InMemoryDisplaySettings().reader(),
     tranches,
     new DossierFunctionSheetsReading(new FixedEventFunctionSheets()),
+    new FixedDossierCopySettings(),
   );
   return {
     handler: new GetDayDossierPdfHandler(

@@ -69,6 +69,13 @@ import { DossierRecipientsRepository } from "./domain/ports/dossier-recipients.r
 import { ProductionClosedDayRepository } from "./domain/ports/production-closed-day.repository.js";
 import { ProductionPlanReader } from "./domain/ports/production-plan.reader.js";
 import { ProductionSettingsReader } from "./domain/ports/production-settings.reader.js";
+import { DossierCopySettingsReader } from "./domain/ports/dossier-copy-settings.reader.js";
+import { DossierCopySettingsRepository } from "./domain/ports/dossier-copy-settings.repository.js";
+import {
+  PrismaDossierCopySettingsReader,
+  PrismaDossierCopySettingsRepository,
+} from "./infrastructure/prisma-dossier-copy-settings.js";
+import { SetDossierCopiesHandler } from "./application/commands/set-dossier-copies.handler.js";
 import { AdminDayPapersSpecimensController } from "./http/admin-day-papers-specimens.controller.js";
 import { AutoCloseController } from "./http/auto-close.controller.js";
 import { ProductionDayRetakeController } from "./http/production-day-retake.controller.js";
@@ -182,6 +189,9 @@ import { PrismaProductionSettingsReader } from "./infrastructure/prisma-producti
     RemoveProductionClosedDayHandler,
     { provide: ProductionClosedDayRepository, useClass: PrismaProductionClosedDayRepository },
     { provide: ProductionSettingsReader, useClass: PrismaProductionSettingsReader },
+    { provide: DossierCopySettingsReader, useClass: PrismaDossierCopySettingsReader },
+    { provide: DossierCopySettingsRepository, useClass: PrismaDossierCopySettingsRepository },
+    SetDossierCopiesHandler,
     // Les destinataires du dossier du jour ; les fiches du personnel se
     // relisent par les ports de lecture de l'annuaire, globaux.
     AddStaffDossierRecipientHandler,

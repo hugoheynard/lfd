@@ -12,6 +12,9 @@ import { todayOf } from "../../../day/index.js";
 import { PlanStopRules } from "../services/plan-stop-rules.js";
 import { GetProductionSettingsQuery } from "./get-production-settings.query.js";
 
+import { DossierCopySettings } from "../../domain/entities/dossier-copy-settings.js";
+import { DossierCopySettingsReader } from "../../domain/ports/dossier-copy-settings.reader.js";
+
 /**
  * **La page Production › Réglages**, en une lecture.
  *
@@ -35,14 +38,16 @@ export class GetProductionSettingsHandler implements IQueryHandler<
     private readonly clock: Clock,
     private readonly tranches: ProductionTrancheSettingsReader,
     private readonly display: ProductionDisplaySettingsReader,
+    private readonly copies: DossierCopySettingsReader,
   ) {}
 
   async execute(): Promise<ProductionSettingsView> {
-    const [rules, closedDays, tranches, display] = await Promise.all([
+    const [rules, closedDays, tranches, display, copies] = await Promise.all([
       this.stopRules.rules(),
       this.settings.closedDaysFrom(todayOf(this.clock.now())),
       this.tranches.current(),
       this.display.current(),
+      this.copies.current(),
     ]);
     const posed = tranches ?? ProductionTrancheSettings.defaults();
     const close = latestOrderCutoff(rules);
@@ -52,6 +57,7 @@ export class GetProductionSettingsHandler implements IQueryHandler<
       closedDays,
       tranches: { mode: posed.mode, fixedTranches: [...posed.fixedTranches] },
       display: displayView(display ?? ProductionDisplaySettings.defaults()),
+      dossierCopies: { ...(copies ?? DossierCopySettings.defaults()).copies },
     };
   }
 }

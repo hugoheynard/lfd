@@ -77,6 +77,12 @@ export interface ProductionPrintOptionsView {
   readonly prints: readonly PrintOptionRun[];
   readonly changedSinceLast: boolean;
   readonly functionSheets: readonly PrintOptionFunctionSheet[];
+  /**
+   * Les exemplaires de la maison (Réglages › Production) : la fenêtre en part,
+   * et un tirage qui s'en écarte est un extrait. Facultatif dans le TYPE pour
+   * les fixtures ; le serveur l'émet toujours.
+   */
+  readonly defaultCopies?: Readonly<Record<ProductionDossierPart, number>>;
 }
 
 /** Les commandes d'une impression provisoire : toutes, depuis le tirage `run`, ou cochées. */

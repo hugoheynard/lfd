@@ -120,6 +120,10 @@
           (saved)="retry()"
         />
 
+        @if (dossierCopies(); as copies) {
+          <app-dossier-copies-card [copies]="copies" [canWrite]="canWrite()" (saved)="retry()" />
+        }
+
         <app-resupply-switch-card [canWrite]="canWrite()" />
 
         <app-dossier-recipients-card [canWrite]="canWrite()" />

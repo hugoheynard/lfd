@@ -74,13 +74,17 @@ minute. » L'e-mail les attend de la même façon. Ensuite, la fenêtre imprime
 des parties du dossier figé, sans bandeau. Un extrait n'est jamais archivé ; sans rien décocher, c'est le
 dossier archivé qui sort.
 
-**Le nombre d'exemplaires est un choix de la fenêtre** : à côté de chaque
-partie cochée, un champ dit combien de fois chacun de ses documents sort, de
-1 à 5 — par défaut un, et deux pour le BL. Les copies d'un document se suivent
-(une fiche, ses copies, puis son BL et les siennes), si bien que le paquet se
-distribue sans tri. Un tirage qui s'écarte du défaut est un extrait : jamais
-rangé à la place du dossier de l'arrêt (`?copies=deliveryNotes:3,orders:2`, ou
-`copies` dans le corps d'une impression provisoire).
+**Le nombre d'exemplaires se règle pour la maison, et s'ajuste au tirage.**
+Réglages › Production › « Exemplaires du dossier » dit combien de fois chaque
+document d'une partie sort, de 1 à 5 (par défaut un, et deux pour le BL).
+Le dossier rangé à l'arrêt applique ces nombres, et la fenêtre d'impression
+en part : à côté de chaque partie cochée, un champ permet de les changer pour
+ce tirage seulement. Les copies d'un document se suivent (une fiche, ses
+copies, puis son BL et les siens), si bien que le paquet se distribue sans
+tri. Un tirage qui s'écarte des nombres de la maison est un extrait, jamais
+rangé (`?copies=deliveryNotes:3,orders:2`, ou `copies` dans le corps d'une
+impression provisoire). Un dossier déjà rangé garde les nombres de son
+premier tirage, comme ses rayons.
 
 ```mermaid
 flowchart LR
@@ -124,7 +128,7 @@ section qui déborde dit « (1/2) », « (2/2) » dans son titre. L'ordre :
 3. **Une fiche par commande** — « ORD-… — Fiche de commande ». L'acheminement
    s'écrit « Retrait <site> · pro / particulier » ou « Livraison · … », derrière
    le carré de la couleur de la commande (`OrderPrintColorsReader`).
-   **Suivie de son BL de transport, en deux exemplaires par défaut** (non chiffré ; décidé par Hugo le 2026-11-25 ; la fenêtre en règle le nombre), dessiné par le commerce par
+   **Suivie de son BL de transport, en deux exemplaires par défaut** (non chiffré ; décidé par Hugo le 2026-11-25 ; le nombre se règle dans Réglages › Production), dessiné par le commerce par
    le port `PlannedDeliveryNotesReader` (`production/channels/commerce/`) : le
    premier BL non annulé, lu au tirage. **Le dossier arrêté porte toujours
    tous les BL** (décidé par Hugo le 2026-11-25) : une commande dont le BL

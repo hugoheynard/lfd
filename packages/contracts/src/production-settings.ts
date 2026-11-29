@@ -38,6 +38,25 @@ export interface ProductionSettingsView {
    * dans le TYPE pour les fixtures ; le serveur l'émet toujours.
    */
   readonly display?: ProductionDisplayView;
+  /**
+   * Les exemplaires du dossier du jour, défauts compris. Facultatif dans le
+   * TYPE pour les fixtures ; le serveur l'émet toujours.
+   */
+  readonly dossierCopies?: ProductionDossierCopyCounts;
+}
+
+/** Le plafond d'exemplaires d'une partie du dossier. */
+export const MAX_DOSSIER_COPIES = 5;
+
+/** Un nombre d'exemplaires par partie du dossier, toutes nommées. */
+export interface ProductionDossierCopyCounts {
+  readonly cover: number;
+  readonly recap: number;
+  readonly calendar: number;
+  readonly orders: number;
+  readonly deliveryNotes: number;
+  readonly resupplies: number;
+  readonly functionSheets: number;
 }
 
 /**
@@ -144,6 +163,29 @@ export const productionTranchesPayloadSchema = z
   })
   .strict();
 export type ProductionTranchesPayload = z.infer<typeof productionTranchesPayloadSchema>;
+
+const copyCount = z
+  .number()
+  .int("un nombre d'exemplaires est un entier")
+  .min(1, "au moins un exemplaire")
+  .max(MAX_DOSSIER_COPIES, `au plus ${String(MAX_DOSSIER_COPIES)} exemplaires`);
+
+/**
+ * `PUT /admin/production/settings/dossier-copies` — les sept nombres, chacun
+ * de 1 à 5 ; le domaine les rejuge.
+ */
+export const productionDossierCopiesPayloadSchema = z
+  .object({
+    cover: copyCount,
+    recap: copyCount,
+    calendar: copyCount,
+    orders: copyCount,
+    deliveryNotes: copyCount,
+    resupplies: copyCount,
+    functionSheets: copyCount,
+  })
+  .strict();
+export type ProductionDossierCopiesPayload = z.infer<typeof productionDossierCopiesPayloadSchema>;
 
 /** `POST /admin/production/settings/closed-days` — la forme ; la date est jugée par le domaine. */
 export const productionClosedDayPayloadSchema = z.object({

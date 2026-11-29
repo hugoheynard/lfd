@@ -873,6 +873,32 @@ model ProductionDisplaySettings {
   @@schema("production")
 }
 
+/// **Les exemplaires du dossier du jour** — Réglages › Production. Combien de
+/// fois chaque document d'une partie sort : la fenêtre d'impression part de
+/// ces nombres, et le dossier rangé à l'arrêt les applique. Une colonne par
+/// partie, de 1 à 5 (CHECK en base). Ligne absente : un partout, deux BL.
+///
+/// **Aucune journée** : exception écrite dans `test/day-change-triggers.e2e-spec.ts`.
+model ProductionDossierCopySettings {
+  /// Toujours `house` : il n'y a qu'un réglage.
+  key              String   @id
+  cover            Int      @default(1) @db.SmallInt
+  recap            Int      @default(1) @db.SmallInt
+  calendar         Int      @default(1) @db.SmallInt
+  orders           Int      @default(1) @db.SmallInt
+  deliveryNotes    Int      @default(2) @map("delivery_notes") @db.SmallInt
+  resupplies       Int      @default(1) @db.SmallInt
+  functionSheets   Int      @default(1) @map("function_sheets") @db.SmallInt
+  updatedAt        DateTime @map("updated_at") @db.Timestamptz(6)
+  /// Qui l'a posé : l'id de fiche survit à tout, le nom est un instantané.
+  updatedByStaffId String   @map("updated_by_staff_id")
+  /// `null` : la fiche ne portait pas de nom au moment du geste — on n'en invente pas.
+  updatedByName    String?  @map("updated_by_name")
+
+  @@map("production_dossier_copy_settings")
+  @@schema("production")
+}
+
 /// **Les raccourcis du fournil** — compter en plaques (plan
 /// `fournil/la-fiche-d-atelier.md`, S1, 2026-10-28). Pour un
 /// produit (SKU produit, opaque : aucune clé vers le catalogue), un nom et un

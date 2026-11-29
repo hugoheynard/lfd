@@ -1,0 +1,49 @@
+<fold-card data-dossier-copies-settings>
+  <div class="stack">
+    <fold-element-title
+      variant="title"
+      title="Exemplaires du dossier"
+      [subtitle]="
+        'Combien de fois chaque document sort, de 1 à ' +
+        max +
+        '. La fenêtre d’impression part de ces nombres, et le dossier rangé à l’arrêt les applique.'
+      "
+    />
+
+    <div class="grid">
+      @for (entry of parts; track entry.part) {
+        <fold-number-input
+          [label]="entry.label"
+          [value]="draft()[entry.part]"
+          (valueChange)="set(entry.part, $event)"
+          [min]="1"
+          [max]="max"
+          integer
+          [readOnly]="!canWrite()"
+          [disabled]="busy()"
+          [attr.data-copies]="entry.part"
+        />
+      }
+    </div>
+
+    <p class="note">Un dossier déjà rangé garde les nombres de son premier tirage.</p>
+
+    @if (refusal(); as message) {
+      <fold-callout variant="alert" announce data-copies-refusal>{{ message }}</fold-callout>
+    }
+
+    @if (canWrite()) {
+      <div class="actions">
+        <button
+          foldButton
+          [loading]="busy()"
+          [disabled]="!canSave()"
+          (click)="save()"
+          data-save-copies
+        >
+          Enregistrer
+        </button>
+      </div>
+    }
+  </div>
+</fold-card>

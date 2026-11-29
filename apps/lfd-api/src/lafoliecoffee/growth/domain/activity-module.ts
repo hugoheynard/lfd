@@ -209,6 +209,8 @@ const PREFIXES: Readonly<Record<ActivityModule, readonly string[]>> = {
     // Le rangement par catégorie racine (Réglages › Fournil, 2026-10-30) — même
     // piège : `production_display_settings.` n'est pas sous `production_settings.`.
     "production_display_settings.",
+    // Les exemplaires du dossier (Réglages › Production, 2026-11-29) — même piège.
+    "production_dossier_copy_settings.",
     // Les raccourcis du fournil, « 1 plaque · 24 » (Réglages › Production, 2026-10-28).
     "production_batch_shortcut.",
     // Les postes du fournil (Réglages › Production, 2026-11-16).

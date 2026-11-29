@@ -1,3 +1,4 @@
+import { FixedDossierCopySettings } from "../../__tests__/dossier-copy-settings-doubles.js";
 import { Buffer } from "node:buffer";
 
 import { instantToLocal } from "@lfd/contracts";
@@ -95,6 +96,7 @@ function options(closed: boolean, version: number, sheets: readonly InForceFunct
     new FixedCommerceVersion(version),
     new NoAuthors(),
     new FixedInForceFunctionSheets(sheets),
+    new FixedDossierCopySettings(),
   );
   return { table, read: () => handler.execute(new GetPrintOptionsQuery(DAY)) };
 }

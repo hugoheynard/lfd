@@ -1,3 +1,4 @@
+import { FixedDossierCopySettings } from "../../__tests__/dossier-copy-settings-doubles.js";
 import { addDays } from "@lfd/contracts";
 
 import { InMemoryDisplaySettings } from "../../../../shared/print/application/__tests__/production-display-settings-doubles.js";
@@ -28,6 +29,7 @@ function subject() {
     new FixedClock(NOW),
     tranches.reader(),
     display.reader(),
+    new FixedDossierCopySettings(),
   );
   return { closedDays, cutoffs, resupplyTime, tranches, display, handler };
 }
@@ -41,6 +43,15 @@ describe("GetProductionSettingsHandler", () => {
       closedDays: [],
       tranches: { mode: "computed", fixedTranches: [] },
       display: { showSubcategories: false, grouping: "shelf" },
+      dossierCopies: {
+        cover: 1,
+        recap: 1,
+        calendar: 1,
+        orders: 1,
+        deliveryNotes: 2,
+        resupplies: 1,
+        functionSheets: 1,
+      },
     });
   });
 
@@ -61,6 +72,15 @@ describe("GetProductionSettingsHandler", () => {
       closedDays: [TODAY, addDays(TODAY, 5)],
       tranches: { mode: "computed", fixedTranches: [] },
       display: { showSubcategories: false, grouping: "shelf" },
+      dossierCopies: {
+        cover: 1,
+        recap: 1,
+        calendar: 1,
+        orders: 1,
+        deliveryNotes: 2,
+        resupplies: 1,
+        functionSheets: 1,
+      },
     });
   });
 

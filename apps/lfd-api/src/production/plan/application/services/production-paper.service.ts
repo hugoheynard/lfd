@@ -42,10 +42,17 @@ import {
   type DossierSelection,
   WHOLE_DOSSIER,
   isWholeDossier,
+  withHouseCopies,
   selectedOrders,
   selectionNotice,
 } from "../../domain/services/day-dossier-selection.js";
 import { closedSnapshotOf } from "./production-paper-slots.js";
+
+import {
+  type DossierCopyCounts,
+  DossierCopySettings,
+} from "../../domain/entities/dossier-copy-settings.js";
+import { DossierCopySettingsReader } from "../../domain/ports/dossier-copy-settings.reader.js";
 
 export { dayDossierSlotOf, productionCountSlotOf } from "./production-paper-slots.js";
 
@@ -100,7 +107,13 @@ export class ProductionPaperRenderer {
     private readonly tranches: Pick<DossierDeadlinesReading, "read">,
     @Inject(DossierFunctionSheetsReading)
     private readonly functionSheets: Pick<DossierFunctionSheetsReading, "read">,
+    private readonly copies: DossierCopySettingsReader,
   ) {}
+
+  /** Les exemplaires de la maison, défauts compris. */
+  async houseCopies(): Promise<DossierCopyCounts> {
+    return ((await this.copies.current()) ?? DossierCopySettings.defaults()).copies;
+  }
 
   /**
    * Le compte à produire d'une journée. Toujours archivable.
@@ -158,6 +171,7 @@ export class ProductionPaperRenderer {
       orders: whole.orders,
       resupplies: whole.resupplies ?? [],
     };
+    const house = await this.houseCopies();
     const { bytes, inputs } = await this.drawn(
       content,
       {
@@ -168,9 +182,10 @@ export class ProductionPaperRenderer {
         retakenByName: whole.retakenByName,
         printRun: whole.retakeCount === undefined ? 1 : whole.retakeCount + 1,
       },
-      selection,
+      withHouseCopies(selection, house),
     );
-    const archivable = isWholeDossier(selection) && this.archivable(whole.serviceDay, inputs);
+    const archivable =
+      isWholeDossier(selection, house) && this.archivable(whole.serviceDay, inputs);
     return { bytes, archivable };
   }
 
@@ -199,7 +214,7 @@ export class ProductionPaperRenderer {
         printRun: provisional.run,
         provisional,
       },
-      selection,
+      withHouseCopies(selection, await this.houseCopies()),
     );
     return { bytes, functionSheetIds: printedSheetIdsOf(inputs.functionSheets ?? []) };
   }

@@ -3,7 +3,7 @@ import type { ProductionDossierPart } from '@lfd/contracts';
 
 import { DossierPrintService } from '../../dossier-print.service';
 import { GestureIntents } from '../../../shared/gesture-intents';
-import { DOSSIER_PART_LABELS } from './dossier-print-dialog/dossier-print-dialog';
+import { DOSSIER_PART_LABELS } from '../../dossier-parts';
 
 /**
  * **Le dossier entier d'une journée, en un geste** — ce que tirent

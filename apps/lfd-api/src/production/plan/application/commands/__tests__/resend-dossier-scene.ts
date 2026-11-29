@@ -1,3 +1,4 @@
+import { FixedDossierCopySettings } from "../../__tests__/dossier-copy-settings-doubles.js";
 import {
   OpenableUnitOfWork,
   RecordingMail,
@@ -126,6 +127,7 @@ export function resendScene(
     new InMemoryDisplaySettings().reader(),
     new FixedTrancheReading(),
     new DossierFunctionSheetsReading(new FixedEventFunctionSheets()),
+    new FixedDossierCopySettings(),
   );
   const handler = new ResendPlanVersionDossierHandler(
     new OneDay(day),

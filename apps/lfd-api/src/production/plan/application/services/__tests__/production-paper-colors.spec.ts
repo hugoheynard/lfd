@@ -1,3 +1,4 @@
+import { FixedDossierCopySettings } from "../../__tests__/dossier-copy-settings-doubles.js";
 import { DossierFunctionSheetsReading } from "../dossier-function-sheets-reading.service.js";
 import { FixedEventFunctionSheets } from "../../../../channels/events/__tests__/event-function-sheets-doubles.js";
 import { InMemoryDisplaySettings } from "../../../../shared/print/application/__tests__/production-display-settings-doubles.js";
@@ -68,6 +69,7 @@ function papersWith(
       new InMemoryDisplaySettings().reader(),
       new FixedTrancheReading(),
       new DossierFunctionSheetsReading(new FixedEventFunctionSheets()),
+      new FixedDossierCopySettings(),
     ),
   };
 }

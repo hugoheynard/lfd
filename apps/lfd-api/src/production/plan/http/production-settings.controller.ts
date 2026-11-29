@@ -1,8 +1,10 @@
 import {
   type ProductionClosedDayPayload,
+  type ProductionDossierCopiesPayload,
   type ProductionSettingsView,
   type ProductionTranchesPayload,
   productionClosedDayPayloadSchema,
+  productionDossierCopiesPayloadSchema,
   productionTranchesPayloadSchema,
 } from "@lfd/contracts";
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put } from "@nestjs/common";
@@ -12,6 +14,7 @@ import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js"
 import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
 import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { AddProductionClosedDayCommand } from "../application/commands/add-production-closed-day.command.js";
+import { SetDossierCopiesCommand } from "../application/commands/set-dossier-copies.command.js";
 import { SetProductionTranchesCommand } from "../application/commands/set-production-tranches.command.js";
 import { RemoveProductionClosedDayCommand } from "../application/commands/remove-production-closed-day.command.js";
 import { GetProductionSettingsQuery } from "../application/queries/get-production-settings.query.js";
@@ -64,6 +67,24 @@ export class ProductionSettingsController {
   ): Promise<void> {
     await this.commands.execute<SetProductionTranchesCommand, void>(
       new SetProductionTranchesCommand(body.mode, body.fixedTranches, staffUserId),
+    );
+  }
+
+  /**
+   * Pose les exemplaires du dossier du jour : combien de fois chaque document
+   * d'une partie sort. 400 hors de 1 à 5.
+   */
+  @Put("dossier-copies")
+  @Idempotent(
+    "pose des valeurs : rejouée, la même requête trouve un réglage égal et ne sauve ni ne journalise",
+  )
+  @HttpCode(NO_CONTENT)
+  async setDossierCopies(
+    @Body(new ZodBody(productionDossierCopiesPayloadSchema)) body: ProductionDossierCopiesPayload,
+    @StaffUserId() staffUserId: string,
+  ): Promise<void> {
+    await this.commands.execute<SetDossierCopiesCommand, void>(
+      new SetDossierCopiesCommand(body, staffUserId),
     );
   }
 

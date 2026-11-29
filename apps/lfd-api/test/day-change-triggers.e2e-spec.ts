@@ -70,6 +70,9 @@ const UNWATCHED: Readonly<Record<string, string>> = {
   // Le rangement du fournil (Réglages › Production, 2026-10-30) : un réglage.
   "production.production_display_settings":
     "le rangement du fournil, un réglage unique sans journée",
+  // Les exemplaires du dossier (Réglages › Production, 2026-11-29) : un réglage.
+  "production.production_dossier_copy_settings":
+    "les exemplaires du dossier, un réglage unique sans journée",
   // Les raccourcis du fournil (Réglages › Production, 2026-10-28) : un réglage par produit.
   "production.production_batch_shortcut":
     "les raccourcis du fournil, un réglage par produit sans journée",

@@ -7,6 +7,7 @@ import {
   type OnInit,
   signal,
 } from '@angular/core';
+import { MAX_DOSSIER_COPIES } from '@lfd/contracts';
 import type {
   PrintOptionRun,
   ProductionDossierCopies,
@@ -36,6 +37,7 @@ import {
 } from 'fold-ng';
 
 import { DossierPrintService, type FrozenDossierSelection } from '../../../dossier-print.service';
+import { DOSSIER_PART_LABELS, FALLBACK_COPIES, isCopyCount } from '../../../dossier-parts';
 import { serverMessageOf } from '../../../server-message';
 import { blobRefusalMessage } from '../../../../shared/download/blob-refusal';
 import { GestureIntents } from '../../../../shared/gesture-intents';
@@ -59,39 +61,7 @@ export interface DossierPrintDialogData {
  */
 export type OrdersMode = 'list' | 'since';
 
-/** Les parties du dossier, dans l'ordre du papier, et leur nom à l'écran. */
-export const DOSSIER_PART_LABELS: readonly {
-  readonly part: ProductionDossierPart;
-  readonly label: string;
-}[] = [
-  { part: 'cover', label: 'Couverture' },
-  { part: 'recap', label: 'Totaux par rayon' },
-  { part: 'calendar', label: 'Calendriers' },
-  { part: 'orders', label: 'Fiches de commande' },
-  { part: 'deliveryNotes', label: 'BL' },
-  { part: 'resupplies', label: 'Fiches de réassort' },
-  { part: 'functionSheets', label: 'Fiches de fonction' },
-];
-
 const ALL_PARTS: readonly ProductionDossierPart[] = DOSSIER_PART_LABELS.map(({ part }) => part);
-
-/**
- * Les exemplaires proposés à l'ouverture : un par partie, deux pour le BL. Le
- * serveur tient les mêmes défauts et décide seul de ce qui est rangé : un
- * tirage qui s'en écarte est un extrait, jamais le dossier archivé.
- */
-export const DEFAULT_COPIES: Readonly<Record<ProductionDossierPart, number>> = {
-  cover: 1,
-  recap: 1,
-  calendar: 1,
-  orders: 1,
-  deliveryNotes: 2,
-  resupplies: 1,
-  functionSheets: 1,
-};
-
-/** Le plafond que le serveur admet. */
-export const MAX_COPIES = 5;
 
 /** L'heure d'un tirage, à l'heure de Paris — celle du bandeau imprimé. */
 const PRINT_TIME = new Intl.DateTimeFormat('fr-FR', {
@@ -150,7 +120,7 @@ export class DossierPrintDialog implements FoldPanelContent<DossierPrintDialogDa
   private readonly intents = new GestureIntents();
 
   protected readonly partLabels = DOSSIER_PART_LABELS;
-  protected readonly maxCopies = MAX_COPIES;
+  protected readonly maxCopies = MAX_DOSSIER_COPIES;
   protected readonly runLabel = runLabel;
 
   protected readonly state = signal<LoadState>('loading');
@@ -159,7 +129,9 @@ export class DossierPrintDialog implements FoldPanelContent<DossierPrintDialogDa
   protected readonly parts = signal<ReadonlySet<ProductionDossierPart>>(new Set(ALL_PARTS));
   /** Les exemplaires de chaque partie ; `null` : le champ est vide, le tirage attend. */
   protected readonly copies =
-    signal<Readonly<Record<ProductionDossierPart, number | null>>>(DEFAULT_COPIES);
+    signal<Readonly<Record<ProductionDossierPart, number | null>>>(FALLBACK_COPIES);
+  /** Les nombres de la maison (Réglages › Production) : la fenêtre en part. */
+  private readonly house = computed(() => this.options()?.defaultCopies ?? FALLBACK_COPIES);
   protected readonly allGroups = signal(true);
   protected readonly groups = signal<ReadonlySet<string>>(new Set());
   protected readonly ordersMode = signal<OrdersMode>('list');
@@ -250,8 +222,11 @@ export class DossierPrintDialog implements FoldPanelContent<DossierPrintDialogDa
     try {
       const options = await this.api.printOptions(this.data().date);
       const everyChosen = this.options() === null || this.allChosen();
+      const firstLoad = this.options() === null;
       const hadSheets = (this.options()?.functionSheets.length ?? 0) > 0;
       this.options.set(options);
+      // À l'ouverture seulement : une relecture après un tirage garde la saisie.
+      if (firstLoad) this.copies.set(options.defaultCopies ?? FALLBACK_COPIES);
       if (everyChosen) this.chosen.set(new Set(options.orders.map((order) => order.orderId)));
       if (options.functionSheets.length === 0) {
         this.togglePart('functionSheets', false);
@@ -285,10 +260,10 @@ export class DossierPrintDialog implements FoldPanelContent<DossierPrintDialogDa
     for (const part of this.availableParts()) {
       if (!this.parts().has(part)) continue;
       const count = this.copies()[part];
-      if (count === null || !Number.isInteger(count) || count < 1 || count > MAX_COPIES) {
+      if (!isCopyCount(count)) {
         return null;
       }
-      if (count !== DEFAULT_COPIES[part]) chosen[part] = count;
+      if (count !== this.house()[part]) chosen[part] = count;
     }
     return chosen;
   });

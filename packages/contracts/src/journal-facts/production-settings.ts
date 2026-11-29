@@ -11,6 +11,18 @@ import { clockTime, count, day, fact, payload, retired, subjectLabel } from "./f
  * Le réglage d'arrêt est unique : son sujet n'a pas d'autre nom que son type,
  * d'où l'absence de `subjectLabel`. Un jour fermé se nomme par sa date.
  */
+/** Un nombre d'exemplaires par partie du dossier. */
+const dossierCopies = () =>
+  payload({
+    cover: count(),
+    recap: count(),
+    calendar: count(),
+    orders: count(),
+    deliveryNotes: count(),
+    resupplies: count(),
+    functionSheets: count(),
+  });
+
 const closeSettings = () =>
   payload({
     mode: z.enum(["auto", "manual"]),
@@ -104,6 +116,14 @@ export const PRODUCTION_SETTINGS_FACTS = {
       grouping: grouping().optional(),
       previous: payload({ showSubcategories: z.boolean(), grouping: grouping().optional() }),
     }),
+  ),
+  /**
+   * Les exemplaires du dossier du jour (Réglages › Production, 2026-11-29) :
+   * combien de fois chaque document d'une partie sort, l'état posé et celui
+   * qu'il remplace, défauts compris. Un réglage unique, sans `subjectLabel`.
+   */
+  "production_dossier_copy_settings.updated": fact(
+    payload({ ...dossierCopies().shape, previous: dossierCopies() }),
   ),
   /**
    * Le niveau de suivi du fournil et sa marge (

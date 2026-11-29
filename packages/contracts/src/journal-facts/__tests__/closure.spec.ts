@@ -53,6 +53,8 @@ const UNNAMED_SUBJECTS: Readonly<Record<string, string>> = {
     "réglage unique : son sujet n'a pas d'autre nom que son type",
   "production_tranche_settings.updated":
     "réglage unique : son sujet n'a pas d'autre nom que son type",
+  "production_dossier_copy_settings.updated":
+    "réglage unique : son sujet n'a pas d'autre nom que son type",
   "production_display_settings.updated":
     "réglage unique : son sujet n'a pas d'autre nom que son type",
   "production_tracking_settings.updated":

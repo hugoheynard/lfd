@@ -499,3 +499,49 @@ describe('DossierPrintDialog — exemplaires avant l’arrêt', () => {
     expect(api.draws[0]?.payload.copies).toEqual({ orders: 2 });
   });
 });
+
+describe('DossierPrintDialog — les exemplaires de la maison', () => {
+  const HOUSE = {
+    cover: 1,
+    recap: 1,
+    calendar: 1,
+    orders: 2,
+    deliveryNotes: 3,
+    resupplies: 1,
+    functionSheets: 1,
+  };
+  const ARRESTED_HOUSE: ProductionPrintOptionsView = {
+    ...OPEN_DAY,
+    arrested: true,
+    changedSinceLast: false,
+    defaultCopies: HOUSE,
+  };
+
+  it('part des nombres réglés, et sans y toucher demande le dossier archivé', async () => {
+    const api = new FakeApi();
+    api.views = [ARRESTED_HOUSE];
+    const { el, printButton, settle } = await render(api);
+
+    expect(el().querySelector<HTMLInputElement>('[data-copies="deliveryNotes"] input')?.value).toBe(
+      '3',
+    );
+    expect(el().querySelector<HTMLInputElement>('[data-copies="orders"] input')?.value).toBe('2');
+    printButton().click();
+    await settle();
+
+    expect(api.frozen).toEqual([{}]);
+  });
+
+  it('deux BL quand la maison en dit trois : un extrait, le nombre en paramètre', async () => {
+    const api = new FakeApi();
+    api.views = [ARRESTED_HOUSE];
+    const { el, printButton, settle } = await render(api);
+
+    typeCopies(el(), 'deliveryNotes', '2');
+    await settle();
+    printButton().click();
+    await settle();
+
+    expect(api.frozen[0]).toEqual({ copies: { deliveryNotes: 2 } });
+  });
+});

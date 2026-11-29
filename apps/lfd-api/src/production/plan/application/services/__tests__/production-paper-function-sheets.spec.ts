@@ -1,3 +1,4 @@
+import { FixedDossierCopySettings } from "../../__tests__/dossier-copy-settings-doubles.js";
 import { InMemoryDisplaySettings } from "../../../../shared/print/application/__tests__/production-display-settings-doubles.js";
 import type { ProducibleOrder } from "../../../../channels/commerce/day-orders.reader.js";
 import {
@@ -66,6 +67,7 @@ function papersWith(sheets: EventFunctionSheetsReader): ProductionPaperRenderer 
     new InMemoryDisplaySettings().reader(),
     new FixedTrancheReading(),
     new DossierFunctionSheetsReading(sheets),
+    new FixedDossierCopySettings(),
   );
 }
 
