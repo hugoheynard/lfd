@@ -26,6 +26,7 @@ import { saveBlob } from '../../shared/download/save-blob';
 import { CollectionBatchesService } from '../collection-batches.service';
 import { longDay } from '../collection-month-wording';
 import { ComptabiliteDashboardService, type NamedBlob } from '../comptabilite-dashboard.service';
+import { FlowRateTile } from '../flow-rate-tile/flow-rate-tile';
 import { day, euros } from '../invoice-dossier-format';
 import { LegalEntitiesService } from '../legal-entities.service';
 import { RhythmLanes } from '../rhythm-lanes/rhythm-lanes';
@@ -45,6 +46,10 @@ import { RhythmLanes } from '../rhythm-lanes/rhythm-lanes';
  * Le dépôt tient déjà l'inverse ailleurs — un `0` s'affiche comme les autres
  * parce qu'il veut dire quelque chose — et c'est précisément pour ça qu'une
  * brique absente ne peut pas emprunter la même forme.
+ *
+ * Une cinquième, « Passées par le flux », n'apparaît qu'avec le droit des
+ * rattrapages (`b2b_accounting_adjustments:read`) : elle lit seule le taux du
+ * mois, et son échec ne coûte que sa phrase.
  *
  * ## Le prélèvement : un résumé, et le chemin
  *
@@ -85,6 +90,7 @@ import { RhythmLanes } from '../rhythm-lanes/rhythm-lanes';
     FoldPageLayoutComponent,
     FoldPageSectionComponent,
     FoldSurfaceDirective,
+    FlowRateTile,
     RhythmLanes,
   ],
   templateUrl: './tableau-de-bord-page.html',

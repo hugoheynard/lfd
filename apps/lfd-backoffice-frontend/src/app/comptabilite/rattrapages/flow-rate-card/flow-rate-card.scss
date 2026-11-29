@@ -1,0 +1,34 @@
+.frc-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+/* Le taux en grand, ses comptes à côté : un taux sans ses comptes ne se lit pas. */
+.frc-figure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--fold-space-sm) var(--fold-space-lg);
+}
+
+.frc-rate {
+  margin: 0;
+  font-size: var(--fold-text-2xl);
+  font-weight: var(--fold-weight-bold);
+  line-height: var(--fold-leading-none);
+  font-variant-numeric: tabular-nums;
+}
+
+.frc-counts {
+  margin: 0;
+  font-size: var(--fold-text-sm);
+  color: var(--fold-color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.frc-since {
+  margin: 0;
+  font-size: var(--fold-text-xs);
+  color: var(--fold-color-text-muted);
+}

@@ -1,0 +1,12 @@
+<figure class="frv-figure">
+  <figcaption class="frv-caption">
+    Le taux, semaine par semaine, sur les 12 dernières semaines
+  </figcaption>
+  <!-- Le canevas ne se lit pas : la liste qui suit dit la même chose. -->
+  <app-chart aria-hidden="true" [option]="option()" height="140px" />
+  <ul class="frv-sr" data-flow-rate-weeks>
+    @for (week of sentences(); track week.weekStart) {
+      <li>{{ week.text }}</li>
+    }
+  </ul>
+</figure>

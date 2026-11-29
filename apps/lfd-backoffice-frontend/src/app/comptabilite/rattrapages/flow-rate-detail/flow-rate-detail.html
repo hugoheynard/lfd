@@ -1,0 +1,73 @@
+<div class="frd-grid">
+  <section class="frd-block" data-flow-rate-by-gesture>
+    <fold-element-title
+      variant="caps"
+      title="Par geste"
+      subtitle="Chaque geste compte ; une commande peut en avoir reçu plusieurs."
+    />
+    <fold-data-table
+      caption="Les rattrapages de la période, par geste"
+      density="compact"
+      [columns]="gestureColumns"
+      [rows]="gestures()"
+      [rowKey]="rowKey"
+      [empty]="noGesture"
+    >
+      <ng-template foldCell="label" let-row>{{ gesture(row).label }}</ng-template>
+      <ng-template foldCell="gestures" let-row>{{ gesture(row).gestures }}</ng-template>
+      <ng-template foldCell="orders" let-row>{{ gesture(row).orders }}</ng-template>
+    </fold-data-table>
+  </section>
+
+  <section class="frd-block" data-flow-rate-by-reason>
+    <fold-element-title
+      variant="caps"
+      title="Par motif"
+      subtitle="Ce qu’il faut réparer dans l’exploitation."
+    />
+    <fold-data-table
+      caption="Les rattrapages de la période, par motif"
+      density="compact"
+      [columns]="reasonColumns"
+      [rows]="reasons()"
+      [rowKey]="rowKey"
+      [empty]="noGesture"
+    >
+      <ng-template foldCell="label" let-row>{{ gesture(row).label }}</ng-template>
+      <ng-template foldCell="gestures" let-row>{{ gesture(row).gestures }}</ng-template>
+      <ng-template foldCell="orders" let-row>{{ gesture(row).orders }}</ng-template>
+    </fold-data-table>
+  </section>
+
+  <section class="frd-block" data-flow-rate-by-fulfillment>
+    <fold-element-title variant="caps" title="Par mode" />
+    <fold-data-table
+      caption="Le taux de la période, par mode"
+      density="compact"
+      [columns]="fulfillmentColumns"
+      [rows]="fulfillments()"
+      [rowKey]="rowKey"
+    >
+      <ng-template foldCell="label" let-row>{{ share(row).label }}</ng-template>
+      <ng-template foldCell="served" let-row>{{ share(row).served }}</ng-template>
+      <ng-template foldCell="passed" let-row>{{ share(row).passed }}</ng-template>
+      <ng-template foldCell="rate" let-row>{{ share(row).rate }}</ng-template>
+    </fold-data-table>
+  </section>
+
+  <section class="frd-block" data-flow-rate-by-settlement>
+    <fold-element-title variant="caps" title="Par règlement" />
+    <fold-data-table
+      caption="Le taux de la période, par règlement"
+      density="compact"
+      [columns]="settlementColumns"
+      [rows]="settlements()"
+      [rowKey]="rowKey"
+    >
+      <ng-template foldCell="label" let-row>{{ share(row).label }}</ng-template>
+      <ng-template foldCell="served" let-row>{{ share(row).served }}</ng-template>
+      <ng-template foldCell="passed" let-row>{{ share(row).passed }}</ng-template>
+      <ng-template foldCell="rate" let-row>{{ share(row).rate }}</ng-template>
+    </fold-data-table>
+  </section>
+</div>

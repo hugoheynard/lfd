@@ -10,6 +10,8 @@ import type {
   LegalEntityView,
 } from '@lfd/contracts';
 
+import { PermissionsStore } from '../../auth/permissions.store';
+import { AccountingAdjustmentsService } from '../accounting-adjustments.service';
 import { CollectionBatchesService } from '../collection-batches.service';
 import { ComptabiliteDashboardService } from '../comptabilite-dashboard.service';
 import { LegalEntitiesService } from '../legal-entities.service';
@@ -215,6 +217,10 @@ async function render(
       { provide: ComptabiliteDashboardService, useValue: api },
       { provide: LegalEntitiesService, useValue: entities },
       { provide: CollectionBatchesService, useValue: batches },
+      // La tuile des rattrapages a son propre spec : ici, sans son droit, elle
+      // ne s'affiche ni ne lit.
+      { provide: PermissionsStore, useValue: { can: () => false } },
+      { provide: AccountingAdjustmentsService, useValue: {} },
     ],
   });
   const fixture: ComponentFixture<TableauDeBordPage> = TestBed.createComponent(TableauDeBordPage);

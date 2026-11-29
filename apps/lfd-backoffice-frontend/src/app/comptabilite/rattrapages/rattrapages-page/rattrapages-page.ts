@@ -7,6 +7,7 @@ import {
   type FoldTabItem,
 } from 'fold-ng';
 
+import { FlowRateCard } from '../flow-rate-card/flow-rate-card';
 import { OpenStopsTab } from '../open-stops-tab/open-stops-tab';
 import { UnconfirmedDeliveriesTab } from '../unconfirmed-deliveries-tab/unconfirmed-deliveries-tab';
 
@@ -28,12 +29,14 @@ const TABS: readonly FoldTabItem<AdjustmentsTab>[] = [
  * motif ; le superviseur en est prévenu à la cloche. Sous
  * `b2b_accounting_adjustments:read` ; chaque onglet masque ses gestes sans
  * `:write`. Seul l'onglet ouvert lit sa liste, et la relit quand on y revient :
- * un geste fait dans l'un change ce que l'autre montre.
+ * un geste fait dans l'un change ce que l'autre montre. Au-dessus des
+ * onglets, le taux de commandes passées par le flux (§ 23).
  */
 @Component({
   selector: 'app-rattrapages-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    FlowRateCard,
     FoldNavLayoutComponent,
     FoldPageLayoutComponent,
     FoldTabPanelComponent,

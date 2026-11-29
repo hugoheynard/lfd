@@ -1,0 +1,11 @@
+.frd-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: var(--fold-space-lg);
+}
+
+.frd-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-sm);
+}

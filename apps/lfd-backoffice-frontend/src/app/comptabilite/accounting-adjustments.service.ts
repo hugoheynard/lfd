@@ -4,6 +4,7 @@ import { firstValueFrom } from 'rxjs';
 
 import type {
   CreatedIdResponse,
+  FlowRateView,
   OpenStopsView,
   RecordHandoverAdjustmentPayload,
   ResolveStopAdjustmentPayload,
@@ -60,6 +61,17 @@ export class AccountingAdjustmentsService {
     return firstValueFrom(
       this.http.get<OpenStopsView>(`${ADJUSTMENTS_URL}/open-stops`, { params }),
     );
+  }
+
+  /**
+   * `GET …/flow-rate?from=&to=` — le taux de commandes passées par le flux
+   * sur `[from, to[` (jours de Paris), son détail et la courbe des douze
+   * dernières semaines. 400 sur une période inversée ou de plus de
+   * `FLOW_RATE_MAX_DAYS` jours.
+   */
+  async flowRate(from: string, to: string): Promise<FlowRateView> {
+    const params = new HttpParams().set('from', from).set('to', to);
+    return firstValueFrom(this.http.get<FlowRateView>(`${ADJUSTMENTS_URL}/flow-rate`, { params }));
   }
 
   /**

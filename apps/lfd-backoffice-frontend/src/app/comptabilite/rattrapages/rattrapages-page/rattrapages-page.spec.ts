@@ -1,3 +1,4 @@
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import type { StaffPermission } from '@lfd/contracts';
@@ -7,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { NotifyService } from '../../../notify.service';
 import { AccountingAdjustmentsService } from '../../accounting-adjustments.service';
+import { FlowRateCurve } from '../flow-rate-curve/flow-rate-curve';
 import { RattrapagesPage } from './rattrapages-page';
 
 /**
@@ -40,6 +42,9 @@ describe('RattrapagesPage', () => {
                   },
                 ],
               }),
+            // Le taux en tête de page : sa lecture échoue ici, la carte le dit
+            // et les onglets restent à l'écran.
+            flowRate: () => Promise.reject(new Error('hors sujet')),
             openStops: () => {
               openStopsReads.count += 1;
               return Promise.resolve({
@@ -62,6 +67,8 @@ describe('RattrapagesPage', () => {
         { provide: FoldPanelHostService, useValue: { open: () => undefined } },
       ],
     });
+    // ECharts peint sur un canevas que jsdom n'a pas.
+    TestBed.overrideComponent(FlowRateCurve, { set: { imports: [], schemas: [NO_ERRORS_SCHEMA] } });
   }
 
   it('ouvre sur l’onglet « À constater », sans lire les arrêts ouverts', async () => {

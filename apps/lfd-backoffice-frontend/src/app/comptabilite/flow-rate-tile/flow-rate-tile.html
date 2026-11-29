@@ -1,0 +1,33 @@
+@if (visible()) {
+  <fold-card class="frt-card" data-flow-rate-tile>
+    <fold-element-title variant="title" title="Passées par le flux" subtitle="Ce mois-ci" />
+
+    <div class="frt-body">
+      @if (loading() && view() === null) {
+        <fold-loading size="sm" message="Lecture du taux du mois…" />
+      } @else if (loadError(); as message) {
+        <fold-callout variant="alert" appearance="inset" data-flow-rate-tile-error>
+          {{ message }}
+          <button actions foldButton size="sm" emphasis="outline" type="button" (click)="load()">
+            Réessayer
+          </button>
+        </fold-callout>
+      } @else if (rated(); as shown) {
+        <p class="frt-rate" data-flow-rate-tile-value>{{ shown.rate }}</p>
+        <p class="frt-counts" data-flow-rate-tile-counts>{{ shown.counts }}</p>
+      } @else if (noRate(); as sentence) {
+        <p class="frt-counts" data-flow-rate-tile-none>{{ sentence }}</p>
+      }
+
+      @if (measuredSince(); as since) {
+        <p class="frt-since">{{ since }}</p>
+      }
+
+      <div class="frt-actions">
+        <a foldButton emphasis="outline" intent="neutral" routerLink="/comptabilite/rattrapages">
+          Voir les rattrapages
+        </a>
+      </div>
+    </div>
+  </fold-card>
+}

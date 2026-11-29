@@ -1,0 +1,66 @@
+<fold-card data-flow-rate>
+  <fold-element-title variant="title" title="Passées par le flux" [subtitle]="countedDays()">
+    <div titleAction>
+      <fold-listbox
+        size="sm"
+        label="Période"
+        [options]="periods"
+        [value]="period()"
+        [disabled]="loading()"
+        (selectionChange)="choose($event)"
+      />
+    </div>
+  </fold-element-title>
+
+  @if (view() === null && loading()) {
+    <fold-loading message="Lecture du taux…" />
+  } @else if (view() === null && loadError(); as message) {
+    <fold-empty-state tone="alert" title="Impossible de lire le taux" [subtitle]="message">
+      <button foldButton type="button" (click)="load()">Réessayer</button>
+    </fold-empty-state>
+  } @else if (view(); as current) {
+    <div class="frc-body">
+      @if (loadError(); as message) {
+        <!-- Une relecture a échoué : la vue d'avant reste affichée, sous ses propres jours. -->
+        <fold-callout variant="alert" announce data-flow-rate-partial-error>
+          {{ message }}
+          <button foldButton size="sm" emphasis="outline" type="button" (click)="load()">
+            Réessayer
+          </button>
+        </fold-callout>
+      }
+
+      @if (unmeasured(); as sentence) {
+        <fold-empty-state title="Non mesurée" [subtitle]="sentence" data-flow-rate-unmeasured>
+          <fold-icon empty-icon name="clock" />
+        </fold-empty-state>
+      } @else if (rated(); as shown) {
+        <div class="frc-figure">
+          <p class="frc-rate" data-flow-rate-value>{{ shown.rate }}</p>
+          <p class="frc-counts" data-flow-rate-counts>{{ shown.counts }}</p>
+        </div>
+      } @else {
+        <fold-empty-state
+          title="Aucune commande servie"
+          subtitle="Aucune commande de la période n’a encore son jour passé : le taux se lira dès le lendemain du premier jour servi."
+          data-flow-rate-none-served
+        >
+          <fold-icon empty-icon name="calendar" />
+        </fold-empty-state>
+      }
+
+      @if (measuredSince(); as since) {
+        <p class="frc-since" data-flow-rate-since>{{ since }}</p>
+      }
+
+      <app-flow-rate-curve [curve]="current.curve" />
+
+      @if (current.measured && current.served > 0) {
+        <fold-disclosure data-flow-rate-detail>
+          <span summary>Le détail : par geste, par motif, par mode et par règlement</span>
+          <app-flow-rate-detail [detail]="current.detail" />
+        </fold-disclosure>
+      }
+    </div>
+  }
+</fold-card>
