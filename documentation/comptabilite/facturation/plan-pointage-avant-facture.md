@@ -6,6 +6,12 @@
 > heure en optionnel, annuler un doublon, dire qu'une commande n'a pas été
 > honorée ». Chaque fichier cité a été ouvert le 2026-11-29, sauf mention.
 >
+> **Ordre de lecture (2026-11-29).** Les gestes : § 13, révisé par § 18.
+> La vue par clôture : § 17. Le blocage de la facture : § 16. Les lots :
+> § 14. Les questions : § 15. Les §§ 2 à 9 sont la première version,
+> gardée parce que les contradictions la citent ; là où ils divergent, le
+> plus récent l'emporte.
+>
 > **Le nom.** Le mot « réconciliateur » est déjà pris : c'est la passe horaire
 > qui aligne les BL sur les commandes
 > (`lafoliecoffee/delivery-notes/application/commands/reconcile-delivery-notes.handler.ts`,
@@ -54,19 +60,19 @@ marque « vu par untel, tel jour, avec cette note ».
 
 ### 0. Ce qui existe déjà (ouvert le 2026-11-29)
 
-| Pièce                                                                                                                                   | Ce qu'elle fait aujourd'hui                                                                                                                                      |
-| --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ConfirmManualHandoverCommand(reference, staffUserId)` — `handover/application/commands/`                                               | le retrait saisi par numéro, `via = manual`. **Pas d'instant** (l'attestation prend `clock.now()`), **pas de motif**                                             |
-| `handoverBlocker` — `handover/domain/services/handover.ts:120`                                                                          | refuse annulée, `no_show`, brouillon, déjà retirée, **pas préparée** (bac non fermé), non réglée, retenue qualité. Le mode ne bloque pas                         |
-| `receivedOnOrDayOf` — `lafoliecoffee/accounting/domain/services/monthly-invoicing.ts`                                                   | la date de réception : jour de tournée à la porte, sinon jour de Paris de la remise. **Gelée une fois posée** (déclencheur `orders_received_on_frozen`)          |
-| « Bons à constater » — `ListUnconfirmedDeliveriesHandler`                                                                               | les bons servis avant aujourd'hui que personne n'a constatés                                                                                                     |
-| Bloqueurs de facture — `accounting/domain/services/invoice-issuance-blockers.ts`                                                        | `order_delivery_unknown`, `order_unsettled`… : un bon qui bloque est nommé, avec le geste de sortie                                                              |
-| `DeclareOrderNoShowHandler` — `orders/application/commands/`                                                                            | « le client n'est pas venu » : **réservé à la commande réglée en boutique**, créneau fini, pas retirée. Statut `no_show`, fait `order.no_show`                   |
-| Annulation staff — [`../../commandes/annulation/annulation-par-le-staff.md`](../../commandes/annulation/annulation-par-le-staff.md)     | refuse « prête, retirée, déjà annulée » (« trop tard »)                                                                                                          |
-| `OrderBilling` (`billable_*`, `settled_on`) — `orders/domain/entities/order-billing.ts`                                                 | le montant facturable ; `correctBilling` existe, **ouvert seulement par le réconciliateur des BL**. Gel `orders_billable_frozen` dès que la commande est engagée |
-| Avoir — `Invoice.creditNote` ([`facture-emise.md`](facture-emise.md))                                                                   | corrige une facture émise, plafonné par taux                                                                                                                     |
-| Dossier de facturation ([`simulateur-dossier-de-facturation.md`](simulateur-dossier-de-facturation.md))                                 | par payeur et par mois : la facture, ses bons, la frise de retrait et de livraison, les écarts au centime                                                        |
-| Visa des commandes ([`../../commandes/back-office/plan-visa-des-commandes.md`](../../commandes/back-office/plan-visa-des-commandes.md)) | un plan non bâti (2026-11-21) : une trace « vu », qui ne bloque rien                                                                                             |
+| Pièce                                                                                                                                   | Ce qu'elle fait aujourd'hui                                                                                                                                                                                                                                                             |
+| --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ConfirmManualHandoverCommand(reference, staffUserId)` — `handover/application/commands/`                                               | le retrait saisi par numéro, `via = manual`. **Pas d'instant** (l'attestation prend `clock.now()`), **pas de motif**                                                                                                                                                                    |
+| `handoverBlocker` — `handover/domain/services/handover.ts:120`                                                                          | refuse annulée, `no_show`, brouillon, déjà retirée, **pas préparée** (bac non fermé), non réglée, retenue qualité. Le mode ne bloque pas                                                                                                                                                |
+| `receivedOnOrDayOf` — `lafoliecoffee/accounting/domain/services/monthly-invoicing.ts`                                                   | la date de réception : jour de tournée à la porte, sinon jour de Paris de la remise. **Gelée une fois posée** (déclencheur `orders_received_on_frozen`)                                                                                                                                 |
+| « Bons à constater » — `ListUnconfirmedDeliveriesHandler`                                                                               | les bons servis avant aujourd'hui que personne n'a constatés                                                                                                                                                                                                                            |
+| Bloqueurs de facture — `accounting/domain/services/invoice-issuance-blockers.ts`                                                        | `order_delivery_unknown`, `order_unsettled`… : un bon qui bloque est nommé, avec le geste de sortie                                                                                                                                                                                     |
+| `DeclareOrderNoShowHandler` — `orders/application/commands/`                                                                            | « le client n'est pas venu » : **réservé à la commande réglée en boutique**, créneau fini, pas retirée. Statut `no_show`, fait `order.no_show`                                                                                                                                          |
+| Annulation staff — [`../../commandes/annulation/annulation-par-le-staff.md`](../../commandes/annulation/annulation-par-le-staff.md)     | refuse « prête, retirée, déjà annulée » (« trop tard »)                                                                                                                                                                                                                                 |
+| `OrderBilling` (`billable_*`, `settled_on`) — `orders/domain/entities/order-billing.ts`                                                 | le montant facturable ; `correctBilling` existe, **ouvert seulement par le réconciliateur des BL**. Gel `orders_billable_frozen` dès que la commande est engagée                                                                                                                        |
+| Avoir — `Invoice.creditNote` ([`facture-emise.md`](facture-emise.md))                                                                   | corrige une facture émise, plafonné par taux. **Aucune route staff ne l'émet** : il ne naît que d'un remboursement carte, en montant TTC (`refund-reconciler.ts:62-88`, relevé le 2026-11-29). Une erreur sur une facture au compte émise n'a donc aucune sortie aujourd'hui (§ 13, R9) |
+| Dossier de facturation ([`simulateur-dossier-de-facturation.md`](simulateur-dossier-de-facturation.md))                                 | par payeur et par mois : la facture, ses bons, la frise de retrait et de livraison, les écarts au centime                                                                                                                                                                               |
+| Visa des commandes ([`../../commandes/back-office/plan-visa-des-commandes.md`](../../commandes/back-office/plan-visa-des-commandes.md)) | un plan non bâti (2026-11-21) : une trace « vu », qui ne bloque rien                                                                                                                                                                                                                    |
 
 **Ce qui manque**, et c'est tout le plan : un instant et un motif sur le retrait
 déclaré, une déclaration de retrait « après coup » pour une commande dont le bac
@@ -127,11 +133,11 @@ n'a pas à la relayer.
   (`handover-via.mapper.ts`) doit le relire tel quel au lieu de le ramener à
   `manual`. Sinon, le dossier de facturation présenterait une déclaration
   comme une saisie au comptoir.
-- **La règle relâche une seule garde, « pas préparée ».** Un bac jamais fermé
-  au colisage arrive précisément quand le flux a raté une étape. Les autres
-  refus tiennent : annulée, non honorée, déjà retirée, non réglée, retenue
-  qualité. Le relâchement se code comme une **autre fonction**
-  (`declaredHandoverBlocker`), pas comme un drapeau sur `handoverBlocker`.
+- **Aucune garde à relâcher.** Au rang 1, « préparée » est toujours vrai
+  (`shipmentPrepared`, `handover/domain/services/handover-shipments.ts:12`,
+  ouvert le 2026-11-29) : le retrait ne lit pas le colisage. Une commande
+  jamais déclarée prête se retire déjà, et sa fiche se ferme d'office
+  (`PackingSheet.leaveAtHandover`). La règle reste `handoverBlocker`, entière.
 - **Le colisage n'est pas oublié** : il écoute déjà `handover.handed_over` et
   sort la fiche (`PackingSheet.leaveAtHandover`, reliquat § 10).
 - **Droit dédié** `b2b_handover_declare`, accordé à l'écran des rôles (aucune
@@ -177,51 +183,10 @@ note? }`, dans `lafoliecoffee/orders/`.
 - « **Pas un doublon** » sur un `possible_duplicate` : une marque au pointage
   (§ 6), qui éteint l'alerte pour cette paire.
 
-### 5. Corriger ce qui a été livré — après l'arrêt du plan
+### 5. Corriger ce qui a été livré — remplacé par le § 13
 
-**Le besoin (Hugo, 2026-11-29)** : « mon système bloque ça à l'arrêt de la
-production, donc j'ai besoin de corriger après ». C'est exact
-([`../../commandes/modification/modifier-une-commande.md`](../../commandes/modification/modifier-une-commande.md),
-§ 2.3–2.4) : après l'inscription au fournil, l'équipe ne change plus que les
-**quantités** d'un **pro au compte**, et seulement **jusqu'à « prête »**.
-Après, plus rien ne bouge. Or c'est justement après que le réel s'écarte :
-un article ajouté au comptoir, un produit remplacé, une quantité donnée au
-téléphone.
-
-**La correction ne touche pas la commande.** La commande dit ce qui a été
-demandé et garde ses verrous : la production a besoin qu'elle ne bouge plus à
-l'arrêt. On corrige **ce qui a été livré**, c'est-à-dire le BL, et le
-facturable en découle.
-
-`CorrectDeliveredCommand { orderId, lines, reason, staffUserId, intentKey }` :
-
-- **Ce qu'elle permet** : changer une quantité livrée (zéro compris), **ajouter
-  un article** livré hors système, retirer un article jamais parti.
-- **Le prix** : une ligne déjà dans la commande garde **son prix figé**, la
-  règle R3 de la modification. Un article ajouté prend **le prix du payeur au
-  jour de la livraison**, résolu par la même porte qu'à la passation
-  (`lint:price-door`). Jamais un prix saisi à la main (Q4).
-- **Quand** : la commande est **retirée** (ou non honorée, § 3), et le
-  facturable n'est **pas engagé**. Avant le retrait, ce n'est pas une
-  correction : on attend le retrait, ou on passe par le départ incomplet.
-- **La forme** : une **nouvelle version du BL remis**, « BL rectifié », par le
-  mécanisme des versions figées que le reliquat a posé (reliquat § 7, porte
-  `lint:delivery-note-version-readers`). Le facturable se recalcule depuis ce
-  BL par `OrderBilling.correctBilling` et `splitOrderByRate`. Une seule
-  arithmétique : celle du BL, que la facture somme déjà.
-- **Le client voit le BL rectifié** dans ses documents. Un e-mail ? (Q6)
-- ⚠️ **À ouvrir au bâti** : la version figée d'un BL a été conçue pour
-  l'historique du reliquat, pas pour une rectification après remise. Je n'ai pas
-  lu son écrivain le 2026-11-29. Si elle refuse un BL déjà remis, il faudra la
-  rouvrir avant de bâtir P6.
-- **Engagée → refusé**, en nommant la sortie : « déjà facturée : faire un
-  avoir ». Le gel `orders_billable_frozen` le refuserait de toute façon. Le
-  refus applicatif sert à dire la sortie.
-- **Pas de montant libre** (« geste commercial de 5 € ») dans ce plan : il
-  faudrait une nouvelle nature de ligne sur la facture, ventilée par taux, et
-  ce serait un autre chantier (Q4).
-- **Une trace par correction** : avant, après, motif, auteur. C'est elle que
-  la ligne du pointage montre.
+Le § 13 (R3 et R4) conçoit la correction après coup. La version d'ici
+supposait un « BL rectifié » que le code n'a pas (§ 11, B1).
 
 ### 6. Le pointage — la seule chose que la page possède
 
@@ -275,8 +240,6 @@ déclarée la veille → `received_on` de la veille ».
 - **Q2** — Une commande **non honorée parce que le client était absent** :
   facturée quand même, ou non ? Faut-il un réglage par clientèle (pro au
   compte / particulier) ?
-- **Q3** — Le retrait déclaré après coup relâche « pas préparée ». D'accord,
-  ou le colisage doit-il d'abord fermer le bac ?
 - **Q4** — Le **geste commercial en montant libre** : un chantier à part
   (nouvelle nature de ligne de facture), ou l'avoir suffit-il ?
 - **Q5** — Qui pointe : un droit dédié `b2b_accounting_pointage`, ou le
@@ -308,8 +271,19 @@ rapport, avec leur `fichier:ligne`.
 - Surtout, `OrderBilling.settlementOf` **recopie les totaux de la commande** quand elle n'a qu'un BL complet. Rectifier le BL laisserait donc `billable_*` inchangé.
 - Il exige `fulfilled` : une commande non honorée ne produit jamais de facturable.
 
-→ **« Ce qui a été livré » est un modèle neuf** : une quantité livrée distincte de la commande, qui alimente le solde. Il demande **son propre plan**, contredit avant tout bâti. P6 sort de ce plan.
-Piste à y étudier : la poser comme un « départ incomplet constaté après coup », dont le solde passe déjà par la somme des BL (`sumsNotes`).
+**Précision (Hugo, 2026-11-29) : on facture DÉJÀ sur le livré, avant le retrait.**
+L'objection ne vaut que pour le cas courant. Deux chemins existent :
+
+- la modification jusqu'à « prête » change la commande elle-même, et le BL
+  comme la facture la suivent ;
+- le départ incomplet décidé fait partir ce qui est au bac, et le solde
+  devient la somme des BL remis (`sumsNotes` : `partial` ou rang > 1,
+  `order-billing.ts:174-176`).
+
+Le trou est plus étroit : **après le retrait, plus aucun geste ne corrige ce
+qui est parti**. La correction ne demande donc pas un modèle neuf : elle
+étend le chemin qui facture déjà sur le livré. Elle est conçue au § 12, qui
+remplace le § 5.
 
 **B2 — § 3 : généraliser `no_show` est faux.**
 
@@ -343,3 +317,580 @@ A1 refuse un bac fermé et toute livraison inscrite (`order-cancellation.ts:234-
 ### Ce qui reste bâtissable tel quel
 
 P1 (la page en lecture), P2 (le pointage, après correction du § 6), P3 (le retrait déclaré, après B4), et P5 réduit (doublon pas encore prêt). P4 et P6 attendent leur conception.
+
+## 12. La chaîne, geste par geste : ce qu'un oubli bloque (relevé le 2026-11-29)
+
+Demande de Hugo (2026-11-29) : « réparer toutes les erreurs liées à la fois à
+l'absence de saisie des gestes par l'équipe pour débloquer des situations, et
+réconcilier a posteriori ». Le relevé a été fait bloc par bloc : colisage,
+livraison, retrait, commerce et BL, facture. Les points porteurs ont été
+rouverts à la main : `shipmentPrepared`, `ReturnDeliveryRoundHandler`,
+`causeOf` de la clôture d'arrêt, `OrderBilling`, `departingSourceOf`, la
+garde de l'A1. Le reste est repris du relevé avec son `fichier:ligne`.
+
+```mermaid
+flowchart LR
+  P["passée"] -->|arrêt du plan| C["confirmée"]
+  C -->|« Déclarer prête »<br/>colisage| R["prête"]
+  C -->|retrait / porte| F["remise"]
+  R -->|retrait / porte| F
+  F -->|solde| S["facturable posé"]
+  S -->|facture, relevé, lot| E["engagée"]
+  C -.->|"« Il manque » + décision"| F
+```
+
+La remise **n'exige pas « prête »**. `markFulfilled` ne lit ni `ready` ni
+`confirmed` (`orders/infrastructure/prisma-order.repository.ts:429-433`). Le
+retrait ne lit ni le colisage (rang 1), ni la tournée, ni la garde
+(`handover.ts:120-145`). **La chaîne est donc permissive vers l'avant, et
+fermée vers l'arrière** : un geste oublié en amont se rattrape en faisant le
+geste d'après, mais un geste fait de travers ne se défait presque jamais.
+
+| #   | Le geste oublié ou faux                                      | Ce qui reste coincé aujourd'hui                                                                                                                                                   | Sortie existante                                                                       |
+| --- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| T1  | « Déclarer prête » jamais fait                               | rien pour la facture ; pas d'e-mail « prête » ; la fiche se ferme d'office au retrait, sans `order_packed`                                                                        | retirer ou remettre : ✅ suffit                                                        |
+| T2  | Le retrait ou la remise jamais enregistrés                   | pas de `received_on`, donc pas de solde : la commande ne se facture **jamais** (« Bons à constater »)                                                                             | saisie au comptoir, mais **à l'instant présent**, sans motif                           |
+| T3  | Livrée à la porte, scan raté, tournée encore en route        | l'arrêt reste ouvert                                                                                                                                                              | le livreur peut encore remettre                                                        |
+| T4  | Idem, **tournée rentrée** (rentrée staff incluse)            | l'arrêt reste ouvert **pour toujours** : aucune route ne le clôt, ne rouvre la tournée, ni n'ouvre une décision ; la garde dit « partie » et le fournil refuse un verdict qualité | aucune                                                                                 |
+| T5  | Remise au comptoir d'une commande qui est dans le van        | acceptée ; l'arrêt reste ouvert côté livraison                                                                                                                                    | le livreur clôt « sans remise », tournée en route seulement                            |
+| T6  | Partie avec moins que commandé, sans « Il manque »           | facturée au commandé : le solde recopie la commande (`order-billing.ts:174-186`)                                                                                                  | aucune : la décision exige `confirmed` (`shortfall-decidability.ts:43-50`)             |
+| T7  | Un article livré en plus, hors commande                      | jamais facturé                                                                                                                                                                    | aucune : la modification s'arrête à « prête », le plan arrêté refuse la passation      |
+| T13 | Un article remplacé par un autre (rupture, produit voisin)   | facturé au commandé, le remplaçant jamais facturé                                                                                                                                 | aucune, avant comme après le retrait                                                   |
+| T8  | Jamais partie, jamais remise : non honorée, ou doublon       | prête pour toujours, ou confirmée ; dans l'assiette au compte (`billable-order-criterion.ts:156`), sans date, donc en « Bons à constater » pour toujours                          | annulation jusqu'à « avant colisage » seulement ; `no_show` pour la boutique seulement |
+| T9  | Erreur trouvée **après** la facture du mois                  | gelée (`orders_billable_frozen`)                                                                                                                                                  | **aucune** : pas d'avoir émis par le staff                                             |
+| T10 | Une erreur d'heure ou de jour sur un retrait déjà enregistré | `received_on` gelé, à jamais                                                                                                                                                      | aucune, et c'est voulu (`date-de-reception.md`)                                        |
+| T11 | « Rouvrir » un sac par erreur                                | aucune trace de qui (pas d'auteur ni de fait, `reopen-packing-order.handler.ts:22`)                                                                                               | —                                                                                      |
+| T12 | Un « prête » tardif sur une commande non retirée en boutique | `markReady` ne refuse pas `no_show` : la commande redeviendrait prête                                                                                                             | — (à vérifier au bâti : le colisage peut-il encore emballer ?)                         |
+
+**Ce qu'il faut retenir** : T1, T3 et T5 ont déjà leur sortie. Les vrais trous
+sont **T2** (enregistrer, mais à l'instant présent), **T4** (l'arrêt
+orphelin), **T6–T7** (le livré ≠ le commandé, après coup), **T8** (une
+commande qui ne partira jamais), **T9** (l'avoir). T10 reste fermé, par
+décision. T11 et T12 sont des défauts à corriger à part (§ 14).
+
+### 12.1 Les modes de commande et leurs trous
+
+Une commande se range sur deux axes : **comment elle part**, retrait au
+comptoir ou tournée de livraison, et **comment elle se règle**, au compte
+(facture du mois), par carte (facture acquittée, émise à la remise et au
+paiement) ou en boutique (la caisse de la boutique encaisse au retrait, un
+particulier seulement). Le reliquat est une commande à part, qui suit les
+mêmes chemins.
+
+```mermaid
+flowchart TD
+  P["Commande passée"] --> A["Arrêt du plan<br/>confirmée"]
+  A --> K["Colisage<br/>« Déclarer prête »"]
+  K --> M{"Comment part-elle ?"}
+  A -.->|"T1 : prête jamais déclarée<br/>sortie existe"| M
+  M -->|retrait| CPT["Comptoir<br/>scan ou saisie"]
+  M -->|livraison| TOU["Tournée<br/>chargée, partie"]
+  TOU --> POR["Porte<br/>remise, dépôt"]
+  CPT --> REM["Remise<br/>date de réception"]
+  POR --> REM
+  REM --> SOL["Solde<br/>montant facturable"]
+  SOL --> R{"Comment se règle-t-elle ?"}
+  R -->|au compte| FM["Facture du mois<br/>relevé, prélèvement"]
+  R -->|carte| FC["Facture acquittée"]
+  R -->|en boutique| CAI["Caisse de la boutique<br/>hors de notre système"]
+  FM --> ENG["Engagée, gelée"]
+  FC --> ENG
+
+  CPT -.-> T2["T2 : retrait jamais enregistré<br/>jamais facturée"]:::trou
+  POR -.-> T4["T4 : scan raté, tournée rentrée<br/>arrêt ouvert pour toujours"]:::trou
+  CPT -.-> T5["T5 : remise au comptoir,<br/>mais dans le van"]:::partiel
+  SOL -.-> T6["T6 : livré moins que commandé<br/>facturée au commandé"]:::trou
+  SOL -.-> T7["T7 : article livré en plus<br/>jamais facturé"]:::trou
+  K -.-> T8["T8 : ne partira jamais<br/>doublon, non honorée"]:::trou
+  ENG -.-> T9["T9 : erreur après la facture<br/>pas d'avoir du staff"]:::trou
+  REM -.-> T10["T10 : mauvaise heure<br/>gelée, par décision"]:::ferme
+
+  classDef trou fill:#ffebee,stroke:#c62828
+  classDef partiel fill:#fff8e1,stroke:#f9a825
+  classDef ferme fill:#eceff1,stroke:#546e7a
+```
+
+Rouge : aucune sortie aujourd'hui. Jaune : une sortie partielle. Gris :
+fermé par décision.
+
+| Trou                               | Comptoir · au compte | Comptoir · carte                     | Comptoir · en boutique                                | Tournée · au compte  | Tournée · carte                      | Rattrapage |
+| ---------------------------------- | -------------------- | ------------------------------------ | ----------------------------------------------------- | -------------------- | ------------------------------------ | ---------- |
+| T1 prête jamais déclarée           | sortie existe        | sortie existe                        | sortie existe                                         | sortie existe        | sortie existe                        | —          |
+| T2 retrait jamais enregistré       | 🔴 jamais facturée   | 🔴 facture acquittée jamais émise    | 🟡 « pas venu » existe, mais pas « venu, non scanné » | 🔴 (et T4)           | 🔴 (et T4)                           | R1, R2     |
+| T4 arrêt orphelin                  | —                    | —                                    | —                                                     | 🔴                   | 🔴                                   | R2         |
+| T5 remise au comptoir, dans le van | —                    | —                                    | —                                                     | 🟡 livreur seulement | 🟡 livreur seulement                 | R2         |
+| T6 livré moins                     | 🔴                   | 🔴 (hors v1, Q8)                     | à vérifier : la caisse encaisse ce qui part           | 🔴                   | 🔴 (hors v1, Q8)                     | R3         |
+| T7 article en plus                 | 🔴                   | 🔴 (hors v1, Q8)                     | sans objet : la caisse encaisse                       | 🔴                   | 🔴 (hors v1, Q8)                     | R4         |
+| T13 article remplacé               | 🔴                   | 🔴 (hors v1, Q8)                     | à vérifier : la caisse encaisse                       | 🔴                   | 🔴 (hors v1, Q8)                     | R7         |
+| T8 ne partira jamais               | 🔴                   | 🔴 + remboursement                   | 🟡 « pas venu » existe                                | 🔴                   | 🔴 + remboursement                   | R5         |
+| T9 erreur après la facture         | 🔴 pas d'avoir       | 🟡 avoir sur remboursement seulement | sans objet                                            | 🔴 pas d'avoir       | 🟡 avoir sur remboursement seulement | R6 (P8)    |
+| T10 mauvaise heure                 | fermé                | fermé                                | fermé                                                 | fermé                | fermé                                | —          |
+
+Une commande **en boutique** ne part pas en tournée : la colonne n'existe pas
+(le reliquat d'un particulier se propose au retrait, `reliquat.md` § 6.4).
+Les cases « à vérifier » n'ont pas été ouvertes le 2026-11-29.
+
+## 13. Les rattrapages — conception de P6
+
+### 13.0 Les principes
+
+1. **Chaque geste vit chez le propriétaire de ce qu'il change**, et le
+   pointage les appelle. Le pointage n'écrit que le pointage (§ 6).
+2. **Un rattrapage dit qu'il en est un** : un motif obligatoire, l'auteur,
+   l'instant du geste **et**, s'il y a lieu, l'instant déclaré du fait. Rien ne
+   se présente comme un geste fait à l'heure.
+3. **Vers l'avant seulement.** On ne défait pas un retrait, une date de
+   réception, une facture. On ajoute ce qui manque, ou on compense (avoir).
+4. **Jusqu'à l'engagement, on corrige le facturable ; après, on émet un
+   avoir.** C'est la frontière que le gel tient déjà en base.
+5. **Une seule arithmétique.** Le livré corrigé passe par le chemin qui
+   facture déjà sur le livré : la décision de départ, le BL, la somme des BL.
+
+### 13.1 R1 — Enregistrer un retrait ou une remise oubliés (T2)
+
+C'est le § 2, avec deux corrections :
+
+- **Aucune garde à relâcher** (§ 2, corrigé). La règle reste
+  `handoverBlocker`, entière.
+- **Livrée à la porte : le geste vit chez la livraison**, pas au comptoir. Il
+  clôt l'arrêt, atteste par `attestQuietly` et garde le **jour de la
+  tournée**. Au comptoir, la saisie perdrait ce jour (`actualDeliveryDay`
+  exige la preuve de porte). C'est R2. Le geste du retrait (§ 2) reste pour le
+  comptoir.
+- **Le `via`** : B4 tranche pour une marque à part, `declared_at` et
+  `declared_reason` sur `order_handover`, avec `via = manual`. Aucun contrat
+  du journal ne bouge, aucun lecteur de `via` non plus.
+- **L'instant déclaré** est porté par l'attestation elle-même
+  (`handover-attestation.service.ts:203` prend aujourd'hui `clock.now()`) :
+  `attest` reçoit un instant optionnel, borné au passé et pas avant le jour
+  demandé. `receivedOnOf` suit `handedOverAt`, rien d'autre ne change.
+- **L'écran confirme en disant le mois** : « Reçue le 28 octobre — elle partira
+  dans la facture d'octobre si elle n'est pas encore émise, sinon dans celle de
+  novembre. Ce jour ne pourra plus changer. »
+
+### 13.2 R2 — Clore un arrêt orphelin (T3, T4, T5)
+
+Nouveau geste staff dans `delivery` : **« Constater l'arrêt »**,
+`ResolveStopAfterTheFactCommand { stopId, outcome, reason, handedOverAt?,
+staffUserId, intentKey }`, droit dédié `delivery_stop_resolve` (accordé à
+l'écran).
+
+| `outcome`             | Ce qu'il fait                                                                                                                                     |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `handed_over`         | atteste la remise à la porte (`attestQuietly`, `via = manual`, marque « déclaré ») et clôt l'arrêt. Le jour de réception = **jour de la tournée** |
+| `already_handed_over` | la commande est déjà remise (au comptoir, T5) : clôt seulement l'arrêt, comme « sans remise » le fait déjà (`causeOf`)                            |
+| `brought_back`        | la marchandise est revenue : clôt l'arrêt et publie `delivery.orders_brought_back`, ce qui rend la garde au retrait                               |
+
+- **Il passe sur une tournée rentrée.** C'est le seul geste qui le fait, et il
+  ne rouvre pas la tournée : il ne touche que l'arrêt. `ensureOnTheRoad`
+  (`delivery-round-base.ts:169`) reste la règle des gestes du livreur.
+- **Refus** : arrêt déjà clos, tournée jamais partie (l'arrêt n'a pas existé
+  dehors : c'est un retrait au comptoir), commande annulée. Pour
+  `handed_over`, les refus du retrait aussi.
+- **Ce qu'il ne fait pas** : il n'invente pas de preuve de porte (photo,
+  signature). La frise du dossier dit « remise constatée après coup par … ».
+
+### 13.3 R3 — Le livré était moindre (T6)
+
+**Une décision de départ constatée après la remise.** C'est le geste qui
+facture déjà sur le livré, ouvert après la remise, sans reliquat.
+
+`RecordDeliveredShortfallCommand { orderId, delivered: [{ sku, quantity }],
+reason, staffUserId, intentKey }`, dans `lafoliecoffee/orders/`.
+
+- **Ce qu'il écrit** : une décision dans la table des décisions de départ,
+  avec une **sorte** `after_handover` (colonne neuve, `at_departure` par
+  défaut). Trois effets en découlent, tous par du code existant :
+  - `partial` devient vrai (`prisma-order-billing.repository.ts:35` compte
+    les décisions) ;
+  - `departingSourceOf` réduit les lignes ;
+  - le solde passe à la somme des BL.
+- **Le BL remis reçoit une nouvelle version.** C'est une transition neuve de
+  l'agrégat, `correctAfterHandover(source)` : `handed_over` → `handed_over`,
+  version + 1. Elle demande une nouvelle cause au CHECK
+  `delivery_note_version_cause_known`, `corrected_after_handover` : une
+  migration additive (le CHECK s'élargit). Le BL d'origine reste lisible
+  dans l'historique.
+- **Puis `correctBilling`**, dans la même unité de travail. Il refuse si la
+  commande est engagée : c'est la frontière du principe 4.
+- **Refus** :
+  - pas remise ;
+  - engagée (« déjà facturée : émettre un avoir », R5) ;
+  - une quantité au-delà de la commande (`DecisionOutsideOrderError`) ;
+  - rien de changé ;
+  - une décision au départ déjà posée (v1 : une seule décision par commande).
+  - **Hors v1** : une commande payée par carte (sa facture acquittée est déjà
+    émise à la remise, il faut un remboursement et un avoir, Q8), et une
+    commande avec bon de fidélité (refusé aussi au départ, `termsRefusalOf`).
+- **Pas de reliquat, pas de colisage.** Ce qui manque n'est pas à livrer :
+  c'est constaté. `ShortfallDesk` n'est pas appelé, la fiche est close.
+- **Le réconciliateur** relit la commande par `departingSourceOf` avec la
+  décision : son contrôle concorde, et il ne réécrit pas un BL remis
+  (`delivery-note-alignment.ts:204-228`).
+
+### 13.4 R4 — Un article en plus a été livré (T7)
+
+On n'ajoute pas de ligne à une commande remise, ni à son BL : toutes les
+règles du prix, de la TVA et des promotions vivent à la passation.
+
+**Une commande de complément, constatée remise.**
+`PlaceDeliveredSupplementCommand { originOrderId, lines, reason, staffUserId,
+intentKey }` :
+
+- **Passée au nom du même acheteur, payeur, site, jour et mode** que
+  l'origine, par la passation de l'équipe (« comme s'il commandait »). Le prix
+  est **celui du jour de la livraison**, par la même porte (`lint:price-door`).
+- **Sans production ni colisage** : elle ne s'inscrit pas au fournil. C'est
+  une provenance neuve, à côté du reliquat (`supply = after_the_fact`). La
+  passation refuse aujourd'hui un jour au plan arrêté (O5) : la provenance
+  l'admet, **seulement pour le staff, seulement pour un jour passé**.
+- **Remise au même instant que l'origine**, par R1. Son BL naît `handed_over`.
+  Elle se facture comme toute commande : même facture, une ligne de plus.
+- **Au compte seulement** en v1, comme R3.
+- Le client la voit dans ses commandes, liée à l'origine : « complément de
+  ORD-1042 ». E-mail : Q6.
+
+### 13.4 bis R7 — Un article a été remplacé par un autre (T13)
+
+Demandé par Hugo le 2026-11-29. Un produit manquait, on a mis un produit
+voisin à la place. C'est **R3 et R4 en un seul geste**, dans une seule unité
+de travail : on ne veut jamais une moitié faite (l'original retiré mais le
+remplaçant pas facturé, ou l'inverse).
+
+`RecordSubstitutionCommand { orderId, replaced: { sku, quantity }, by: [{
+sku, quantity }], reason, staffUserId, intentKey }` :
+
+- **La sortie** : la ligne remplacée baisse de `quantity` par une décision
+  constatée (R3).
+- **L'entrée** : le remplaçant entre par une commande de complément (R4),
+  liée à l'origine **et** marquée « en remplacement de … ».
+- **Le prix du remplaçant** (Q9) : son prix du jour pour le payeur (proposé,
+  la règle de R4). Ou bien **au plus le prix de l'article remplacé**, si la
+  maison ne veut pas qu'un remplacement coûte plus cher au client. Cette
+  seconde option est une remise, à ventiler par taux.
+- **Mêmes conditions que R3 et R4** : après la remise, avant l'engagement, au
+  compte en v1.
+- **Le BL et la facture** disent le remplacement : « Baguette tradition ×2,
+  remplacée par Pain de campagne ×2 ». Le client ne doit pas lire une
+  quantité baissée et un article ajouté sans lien.
+- **Avant la remise**, au colisage, le remplacement n'existe pas non plus
+  aujourd'hui. Il se ferait au même endroit que « Il manque », avec une
+  ligne « remplacé par ». C'est **hors de ce plan** : le comptoir et le
+  colisage ont leur propre chantier, et R7 rattrape ce qui leur a échappé.
+
+### 13.5 R5 — Une commande qui ne partira jamais (T8)
+
+**Une seule issue pour les trois cas** : non honorée par nous, client absent
+non facturé, doublon. C'est une **annulation constatée**, avec une cause, qui
+passe là où l'annulation normale s'arrête (prête, colisée, chargée), mais
+jamais après une remise.
+
+`CloseUndeliveredOrderCommand { orderId, cause, keptOrderId?, reason,
+staffUserId, intentKey }`, dans `lafoliecoffee/orders/cancellation/`.
+
+| `cause`               | Sens                                              | `keptOrderId` |
+| --------------------- | ------------------------------------------------- | ------------- |
+| `not_delivered_by_us` | nous ne l'avons pas livrée ni tendue              | —             |
+| `customer_absent`     | le client n'est pas venu, et on ne la facture pas | —             |
+| `duplicate`           | doublon de la commande gardée                     | obligatoire   |
+
+- **Statut `cancelled`**, et non `no_show` (§ 11, B2). Tous les lecteurs
+  savent déjà ce qu'est une commande annulée : l'assiette l'exclut, le BL
+  passe `voided`, l'encaissement au compte se ferme (C5.4). La cause vit dans
+  une colonne à part de l'annulation, que la croissance et le compte des
+  absences **peuvent** lire. Aucun ne compte `not_delivered_by_us` contre le
+  client.
+- **Ce qu'elle ouvre de plus que l'annulation staff** : `ready`, un bac
+  fermé, un bac de livraison. Il faut donc deux gestes neufs chez les
+  propriétaires :
+  - **colisage**, `PackingSheet.closeUndelivered()` : la fiche sort, **sans
+    rendre la réserve** (la marchandise est perdue ou donnée, pas remise en
+    rayon), avec un fait pour le journal ;
+  - **livraison**, par `BinDesk` : un bac non chargé s'annule (le geste
+    existe) ; un bac chargé sur une tournée au dépôt se décharge puis
+    s'annule ; sur une tournée partie, l'arrêt se résout d'abord par R2
+    `brought_back`.
+- **Refus** :
+  - remise (même partiellement) ;
+  - engagée ;
+  - un doublon dont la jumelle n'a pas le même payeur, est annulée, ou est
+    elle-même doublon de celle-ci.
+- **Une carte payée** : remboursement par le chemin C4 existant, dans le même
+  geste. C'est l'ordre déjà écrit : la base d'abord, Stripe ensuite.
+- **`customer_absent` facturé quand même** n'est pas offert (Q2) : facturer
+  une commande non remise demande une mention que le cabinet doit valider, et
+  un mécanisme de solde sans remise que rien n'a.
+
+### 13.6 R6 — Après la facture : l'avoir émis par le staff (T9)
+
+Aujourd'hui, aucune route. Une erreur trouvée après l'émission n'a pas de
+sortie. C'est **un chantier à part** (Factur-X 381, numérotation, plafond par
+taux, e-mail, Mes factures), avec son propre plan et `vitruve`. Le pointage
+doit pourtant le connaître : la ligne d'une commande engagée avec un écart
+dit « avoir à émettre », et renvoie au chantier.
+
+Proposé : un avoir **par lignes** (quantités reprises, prix de la facture),
+et non au montant. Il se lit comme le BL rectifié de R3, du côté de la facture.
+
+### 13.7 Ce que le pointage montre de tout ça
+
+Chaque geste R1–R5 écrit sa trace chez son propriétaire, avec motif et
+auteur. Le pointage les lit par des lectures nommées, une par propriétaire
+(`OrderHandoverHistoryReader` et `OrderDeliveryHistoryReader` existent ; à
+ajouter : décisions, compléments, clôtures constatées). Chaque trace porte un
+**instant d'enregistrement** (`recorded_at`), distinct de l'instant déclaré.
+C'est lui que le § 6 compare à `pointed_at` (§ 11, SÉRIEUX 1).
+
+## 14. Les lots, révisés — l'emportent sur le § 8
+
+| Lot | Contenu                                                                                            | Demande                                    |
+| --- | -------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| P1  | la page en lecture, les écarts T1–T9 nommés                                                        | —                                          |
+| P2  | le pointage, avec `recorded_at` lu chez chaque propriétaire                                        | P1                                         |
+| P3  | R1 : retrait au comptoir enregistré après coup (instant, motif, marque)                            | migration additive `order_handover`        |
+| P4  | R2 : constater un arrêt orphelin                                                                   | —                                          |
+| P5  | R5 : l'annulation constatée (trois causes), gestes du colisage et de la livraison                  | migration additive (cause)                 |
+| P6  | R3 : le livré moindre après coup                                                                   | migration additive (sorte, cause du CHECK) |
+| P7  | R4 : la commande de complément                                                                     | Q7                                         |
+| P7b | R7 : le remplacement, R3 + R4 en une unité de travail                                              | P6, P7, Q9                                 |
+| P8  | R6 : l'avoir émis par le staff                                                                     | **plan à part**                            |
+| P9  | le bloqueur, si Q1 = (b)                                                                           | Q1                                         |
+| —   | T12 : `markReady` refuse `no_show` et `cancelled` ; T11 : « Rouvrir » prend son auteur et son fait | corrections isolées, chacune avec son test |
+
+Ordre proposé : **P4 et P3 d'abord**. Ce sont les oublis du quotidien, et ce
+sont eux qui retiennent des commandes hors de toute facture. Ensuite P5, P6,
+puis P1 et P2 pour la page, qui n'a de sens qu'avec des gestes à proposer.
+P7 et P8 en dernier.
+
+## 15. Questions, révisées — l'emportent sur le § 9
+
+- ~~**Q1**~~ — **tranchée par Hugo le 2026-11-29 : le pointage bloque la
+  facture** (§ 16).
+- **Q1 bis** — Bloquer **le payeur entier** (proposé), ou **sortir la commande
+  non pointée** de la facture ? (§ 16)
+- **Q2** — Une commande non honorée **parce que le client était absent** :
+  non facturée (proposé, v1), ou facturée — à valider d'abord au cabinet ?
+- **Q4** — Le geste commercial en montant libre : hors de ce plan (proposé),
+  ou à ajouter à l'avoir de P8 ?
+- **Q5** — Qui pointe : un droit dédié, ou l'écriture de la comptabilité ?
+- **Q6** — Le client est-il prévenu (e-mail) d'une correction R3, d'un
+  complément R4, d'une annulation constatée R5 ?
+- **Q7** — R4 : un complément est-il acceptable comme une **commande à part**
+  sur la même facture, ou faut-il une ligne dans la commande d'origine ?
+- **Q9** — R7 : le remplaçant se facture à **son prix du jour** (proposé), ou
+  **au plus au prix de l'article remplacé** ?
+- **Q8** — Les commandes **payées par carte** (R3, R4) : hors v1 (proposé),
+  ou à concevoir avec le remboursement du reste (E9) ?
+
+## 16. Décision : le pointage bloque la facture (Hugo, 2026-11-29)
+
+« Je pense que le pointage doit bloquer la facturation. » Q1 = (b). Le lot
+P9 n'est plus optionnel : un bloqueur `order_not_pointed` rejoint
+`invoice-issuance-blockers.ts`.
+
+### Ce que « bloquer » veut dire ici — Q1 bis
+
+Les bloqueurs existants retiennent **tout le groupe** payeur × mandat : la
+facture de ce payeur ne part pas, les autres partent, rien n'est écrit, et
+la commande est reprise à la clôture suivante (`issue-monthly-invoices.handler.ts:224-294`,
+relevé le 2026-11-29). Deux façons de bloquer :
+
+| Option                              | Ce qui se passe                                                                                | Le risque                                                                                                                                                                               |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **(a) bloquer le payeur** (proposé) | une commande non pointée retient la facture de son payeur, comme `order_unsettled` aujourd'hui | la facture du payeur part en retard, mais **entière** : toutes les livraisons du mois, sur une seule facture                                                                            |
+| (b) sortir la commande non pointée  | la facture part sans elle, et elle glisse au mois suivant                                      | une livraison d'octobre facturée en novembre. La facture récapitulative doit couvrir les livraisons du mois civil (`plan-zero-faille.md` § 12, art. 289-I-3) : **à valider au cabinet** |
+
+(a) est proposé : c'est le comportement des bloqueurs d'aujourd'hui, et il
+ne découpe pas un mois.
+
+### Les deux conséquences à tenir
+
+1. **L'échéance du pointage.** La facture du mois part le dernier jour à
+   23h55 (Paris). Le pilote automatique **tente chaque clôture une seule
+   fois et ne retente pas** (`run-invoice-autopilot.handler.ts:70-127`) ;
+   le bouton « Émettre » de l'écran de facturation reprend les payeurs
+   retenus. Donc :
+   - la page de pointage affiche le décompte : « 12 commandes à pointer
+     avant le 30 novembre, 23h55 » ;
+   - un payeur retenu après 23h55 se reprend **à la main**, une fois pointé,
+     par le bouton existant. Le message du bloqueur le dit : quelles
+     commandes, et le geste de sortie (« pointer, puis émettre »).
+2. **Ce qui doit être pointé.** Seules les commandes **soldées** du payeur
+   pour la période, celles que la facture prendrait (`billableOrderWhere`).
+   Une commande remise après son pointage, ou rattrapée par R1–R7, retombe
+   « à pointer » (§ 6, `recorded_at`).
+
+### Ce qui ne change pas
+
+- La **facture carte** ne lit pas le pointage : elle naît à la remise et au
+  paiement (`issue-card-invoice-on-*`), et la retenir laisserait un client
+  qui a payé sans facture. Le pointage d'une commande carte reste une trace.
+- Les commandes **en boutique** ne sont pas facturées par nous : hors du
+  pointage.
+- **Le jour du lancement** : le bloqueur ne vaut que pour les commandes
+  soldées à partir de sa mise en service. Les mois passés ne se retrouvent
+  pas retenus d'un coup.
+
+## 17. La vue par période : ce qui part ensemble (Hugo, 2026-11-29)
+
+« Comme la facturation est avec des périodicités différentes, il faut pouvoir
+voir les ensembles de factures qui vont partir en même temps, avoir une vue
+par période. »
+
+### En simple
+
+Le rythme se règle **par client** : au mois, deux fois par mois, ou chaque
+semaine. Les dates viennent de l'entité émettrice, et **le 1er du mois clôt
+tous les rythmes** (`plan-rythme-de-facturation.md`, § 16 et § 17). Une
+**clôture** est donc un instant où un groupe de clients reçoit sa facture
+d'un coup, à 23h55 la veille.
+
+La page de pointage s'ouvre **sur la liste des clôtures**, pas sur une liste
+de commandes :
+
+```mermaid
+flowchart TD
+  L["Pointage › les clôtures à venir"] --> C1["Dimanche 30 novembre, 23h55<br/>mensuel + bimensuel + hebdomadaire<br/>18 clients, 214 commandes, 9 à pointer"]
+  L --> C2["Dimanche 7 décembre, 23h55<br/>hebdomadaire<br/>4 clients, 31 commandes, tout pointé"]
+  C1 --> P1["Un client<br/>sa période, ses commandes, ses écarts"]
+  P1 --> O1["Une commande<br/>les gestes R1 à R7"]
+```
+
+- **Une clôture** se lit d'un coup : la date et l'heure d'émission, les
+  rythmes qui y clôturent, le nombre de clients et de commandes, combien
+  restent à pointer, combien de clients seront **retenus** si rien ne bouge.
+- **Un client** dans une clôture : sa période exacte (du … au …), ses
+  commandes soldées, leurs écarts. C'est l'ensemble que sa facture prendra.
+- **Les clôtures passées** restent, avec leurs clients retenus : c'est là
+  qu'on reprend un payeur bloqué, puis qu'on clique sur « Émettre » (§ 16).
+
+### Ce qui existe et ce qui se réutilise (ouvert le 2026-11-29)
+
+- **Le calendrier des rythmes** (`BillingRhythmsCalendarView`, frise
+  `comptabilite/rhythm-lanes/` du tableau de bord) pose déjà, mois par mois,
+  les clôtures de chaque rythme et le nombre de clients qui le suivent. Les
+  dates viennent toutes du serveur. La liste des clôtures du pointage se lit
+  **au même calendrier**, jamais recalculée à l'écran.
+- **La période d'un payeur** à une clôture existe : le relevé de cycle
+  (`GET admin/accounting/statements?periodClosesAt=&companyId=`), « la
+  période suit le mode du payeur ».
+- **L'assiette** d'une facture de période existe : `billableOrderWhere` sur
+  `[plancher, clôture[` (§ 16).
+
+### Ce qui est neuf
+
+- `GET admin/accounting/pointage/closures?entityId=&from=&to=` : les
+  clôtures de l'entité dans la fenêtre. Pour chacune : l'instant d'émission,
+  les rythmes, et par client le compte de commandes, d'écarts, de « à
+  pointer », et le verdict « partira » / « sera retenu » (même calcul que les
+  bloqueurs, appelé sans émettre).
+- `GET admin/accounting/pointage/closures/:closesAt/companies/:companyId` :
+  la période du client, ses commandes et leurs écarts (§ 1). C'est la page de
+  travail.
+- **Plusieurs entités émettrices** : une liste par entité, l'entité choisie
+  en tête de page. Deux entités ne clôturent pas forcément ensemble.
+- **Le compte se fait côté serveur, par une lecture nommée**, jamais en
+  chargeant toutes les commandes à l'écran. Une clôture du 1er peut toucher
+  tous les clients.
+
+Le § 8 et le § 14 changent en conséquence : **P1 devient « la liste des
+clôtures, puis le client dans sa clôture »**.
+
+## 18. Contredit une seconde fois (`vitruve`, 2026-11-29) — l'emporte sur le § 13
+
+Les deux bloquants ont été rouverts à la main le 2026-11-29. Le reste est
+repris du rapport, avec son `fichier:ligne`.
+
+### B1 — R3 ne peut pas être une décision de départ
+
+- La décision a une clé étrangère vers le signal du colisage,
+  `order_shortfall(order_id, rank)`
+  (`prisma/migrations/20261026110000_le_manque_par_envoi/migration.sql:100`).
+- Et `signal_reported_at` est NOT NULL (`20261025140100`, l. 81).
+
+Écrire R3 dans cette table obligerait à **inventer un signal du colisage**.
+Une quinzaine de lecteurs le prendraient alors pour un vrai départ
+incomplet : la fiche, la lettre au client, le colisage, le comptoir, la
+croissance. C'est ce que l'agrégat refuse par principe (« jamais une
+saisie »).
+
+**R3 est révisé : son propre agrégat, sa propre table.**
+
+- `DeliveredCorrection`, dans `lafoliecoffee/orders/`, table
+  `order_delivered_correction`. Clé étrangère vers `orders` seulement. Une
+  correction vivante par commande ; la refaire écrit une nouvelle ligne et
+  marque l'ancienne remplacée, tant que rien n'est engagé (le principe 3
+  tient : on ne défait pas, on remplace avant la facture).
+- **Il produit la même forme qu'une décision** (`DecidedDeparture` : les
+  quantités qui sont parties, ajustements recomposés). `departingSourceOf`
+  prend « la décision, **ou** la correction ». Une commande ne peut pas
+  porter les deux en v1 : refusé.
+- **`OrderBilling.partial`** compte aussi la correction
+  (`prisma-order-billing.repository.ts:35`). C'est l'unique point où le
+  solde apprend qu'elle existe.
+- **Son fait** `order.delivered_corrected`, avec son contrat. Il ne se
+  présente jamais comme un départ incomplet.
+- **Une porte publique de correction du solde** sous le verrou de la
+  commande, au lieu de `repair` privé (`order-billing-closer.ts:139`). Elle
+  **lève** quand `correctBilling` rend `false` sur une commande engagée,
+  pour que le BL ne passe jamais en version + 1 sous un facturable resté
+  faux. Le JSDoc « les deux seuls écrivains » (l. 44) se réécrit.
+- **Le BL** : la transition neuve `correctAfterHandover` et la cause
+  `corrected_after_handover`. Il faut aussi `DELIVERY_NOTE_VERSION_CAUSES`
+  et `deliveryNoteVersionCauseSchema` (`packages/contracts/src/delivery-note-sheet.ts:197`),
+  donc `pnpm test` à la racine.
+- **L'écart du pointage** `packed_differs_from_note` est résolu par une
+  correction : colisé ≠ BL corrigé est alors **expliqué**, pas un écart.
+- **Refus ajoutés** : termes trop anciens pour être recomposés
+  (`shortfall-decidability.ts:69-72`), tout à zéro (c'est R5).
+
+### B2 — R2 n'a pas de « jour de tournée » sans preuve
+
+`receivedOnOf` ne prend le jour de tournée qu'avec une preuve de porte
+(`invoice-dossier-history.ts:85`), et la preuve porte une photo obligatoire
+(`photo_key`, `handover.prisma:107`). R2 n'invente pas de preuve.
+
+**R2 est révisé : l'instant déclaré par défaut est le départ de la
+tournée.** Sans heure donnée, l'attestation prend l'instant où la tournée
+est partie. Ce fait est vrai et déjà écrit (`round_departed`). Le jour de
+réception est alors celui de la tournée par la règle simple, sans toucher
+`receivedOnOf`. Une tournée partie avant minuit et livrée après est le seul
+écart : l'écran laisse donner l'heure. La frise dit « remise constatée après
+coup, heure non connue ».
+
+### Les sérieux, et où ils vont
+
+| Objection                                                                                                                                        | Ce qui change                                                                                                                                                                                                                                                             |
+| ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R2 : `closeStop` appelle `ensureOnTheRoad` dans l'agrégat (`delivery-round-on-the-road.ts:73`, I8)                                               | une méthode neuve de l'agrégat, `resolveAfterTheFact(stopId, outcome)`, qui ne vaut que sur une tournée partie, rentrée ou non. I8 reste la règle de tous les autres gestes                                                                                               |
+| R2 : « Rapporter » exige une décision et refuse une tournée rentrée                                                                              | `brought_back` est écrit par la méthode neuve, qui publie elle-même `delivery.orders_brought_back`. Le geste du commercial reste tel quel                                                                                                                                 |
+| R2 : `attestQuietly` est hors de portée de la livraison (matrice)                                                                                | une méthode neuve sur le canal que le retrait implémente, `delivery/channels/handover/`, `attestDeclared(…)`, sans preuve, dans l'unité de travail de la livraison                                                                                                        |
+| R5 ↔ remise à la porte : ordre de verrous inverse (tournée puis commande, contre commande puis bac)                                              | R5 prend **la tournée d'abord** quand la commande est sur un arrêt, puis la commande. L'ordre s'écrit dans `verrous-de-l-annulation.md`, dans le même lot                                                                                                                 |
+| R3 irréversible                                                                                                                                  | levé par B1 : une correction se remplace tant que rien n'est engagé                                                                                                                                                                                                       |
+| P2 : `recorded_at` des BL heurte `lint:delivery-note-version-readers`                                                                            | le pointage lit l'instant de la **correction** (sa table), pas les versions du BL                                                                                                                                                                                         |
+| R5 : `order.cancelled` envoie d'office « Votre commande a été annulée » et sonne la cloche                                                       | **Q6 devient bloquante pour P5.** Proposé : une annulation constatée n'écrit pas au client par défaut, et le geste propose de le faire                                                                                                                                    |
+| R5 : irréversible ; un doublon déclaré à tort n'a plus de chemin                                                                                 | assumé et dit à l'écran avant de confirmer. La commande gardée doit exister et ne pas être annulée                                                                                                                                                                        |
+| R5 : le commerce n'atteint pas `BinDesk` ; `voidBin` refuse un bac chargé ; le port n'a pas « décharger » ; un arrêt vivant bloque le départ     | R5 passe par `packing/channels/commerce/` (un guichet neuf du colisage), qui appelle `BinDesk`. Un bac chargé ou un arrêt vivant : **refus en v1**, avec le geste de sortie (« décharger le bac, puis… »). Seule la tournée partie se règle par R2 `brought_back` d'abord |
+| R4 : la prémisse est fausse. La saisie de l'équipe sur un plan arrêté est reçue « hors plan », pas refusée (`order-drafting.service.ts:325-381`) | R4 **passe par la saisie hors plan existante**, plutôt qu'une provenance neuve. Reste l'heure limite, qui refuse un jour passé pour `planned`. À ouvrir au bâti : laquelle des deux s'applique au hors plan                                                               |
+| R4 : le complément porte ses propres frais et ne reprend ni remise ni franco                                                                     | **Q7 bloquante pour P7 et P7b.** Le principe 5 ne tient pas pour une commande à part                                                                                                                                                                                      |
+
+### Mineurs repris
+
+- T12 : `markReady` refuse déjà `cancelled` ; seul `no_show` manque.
+- R1 : « pas avant le jour demandé » refuse un retrait fait en avance. La
+  borne devient « pas avant la passation ».
+- R1 : un instant déclaré avant `ready_at` donnerait un BL préparé après sa
+  remise. La borne s'ajoute : pas avant `ready_at` quand il existe.
+- R5 : le compteur des absences ne lit que `no_show`. **Décision : un
+  `customer_absent` constaté n'est pas compté** contre le client en v1. Il
+  rejoindra le compteur quand le cabinet aura répondu sur Q2.
+- R2 refuse « tournée jamais partie », ce qui laisse un arrêt vivant sur une
+  tournée passée jamais partie. Ce cas va au geste existant : retirer l'arrêt
+  au dépôt.
+- § 14 : P4 dépend de la migration de P3 (la marque « déclaré »).
+
+### Ce qui reste bâtissable sans nouvelle contradiction
+
+**P3 (R1) et P4 (R2)**, avec les révisions ci-dessus. P6 (R3) l'est aussi
+une fois `DeliveredCorrection` écrit. P5 attend Q6, P7 et P7b attendent Q7,
+P8 a son propre plan.
