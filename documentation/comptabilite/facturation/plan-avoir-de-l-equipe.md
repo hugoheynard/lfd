@@ -1,5 +1,13 @@
 # Plan — l'avoir émis par l'équipe (P8)
 
+> ⏸️ **Mis de côté par Hugo le 2026-11-29** (« je ne sais pas pour l'avoir,
+> mets de côté la question »). Rien n'est bâti, rien ne l'est avant qu'il le
+> rouvre. Pourquoi : deux contradictions ont
+> montré que l'avoir touche au modèle du prélèvement lui-même. Rien n'est
+> bâti. Lire d'abord le § 17, qui dit pourquoi et propose deux voies. Les
+> §§ 1 à 16 restent pour l'histoire de la conception ; la Partie 1 décrit la
+> voie complète (B).
+>
 > **Plan, 2026-11-29, à contredire par `vitruve`** : il touche à l'argent
 > (TVA, prélèvement, facture), donc il passe par `vitruve` avant Hugo
 > (CLAUDE.md:1479-1487). Demandé par Hugo le 2026-11-29 : une erreur trouvée
@@ -911,3 +919,62 @@ remboursements notés })`, une seule fonction pure, lue par tous les
   Le crédit sur le prélèvement suivant reste P8f.
 - **Q6** est tranchée par B2.
 - **Q10**, neuve : l'avoir faux (S6).
+
+## 17. Recontredit (`vitruve`, 2026-11-29) — mis de côté par Hugo
+
+La seconde contradiction, sur le § 16, a trouvé quatre bloquants. Ils ne se
+corrigent pas dans ce plan : ils touchent **le modèle du prélèvement**.
+
+### Ce qui bloque
+
+1. **On ne sait pas ce qui a été encaissé pour une facture.** Une ligne de
+   prélèvement couvre plusieurs factures sans garder leur part
+   (`collection_batch_line_invoice` n'a pas de montant ; la ligne vaut Σ TTC,
+   `collection-debit-drafts.ts`). « Réglée autrement » est un état par
+   commande, sans montant. Un reste dû par facture ne peut donc pas se
+   calculer sans changer ce modèle.
+2. **« Soldée par avoir » (`credited`) casse le dépôt.** Sur un bon d'un lot
+   constitué, le dépôt appelle `collect()`, qui n'accepte que `batched` : le
+   lot de **tous** les clients ne se déposerait plus. Le virement refuse aussi
+   un bon `credited`.
+3. **La différence de deux découpes ne rend pas les remises.** La découpe lit
+   des montants **figés** (remise, bon de fidélité, parts des remises
+   chaînées). « La commande moins le crédité » avec les mêmes montants figés
+   ne rend rien : l'avoir de Clara vaudrait 5,06 € au lieu de 4,81 €. Rendre
+   la remise demande de la recalculer, donc le moteur de prix : c'est une
+   seconde arithmétique, que le prorata du § 1 assumait.
+4. **L'arrondi dérive de plus d'un centime.** Avec k avoirs sur un taux,
+   l'écart atteint environ k/2 centimes : dix avoirs « commande entière » de
+   100 c HT à 5,5 % ne passent pas, le dernier est refusé.
+
+S'y ajoutent :
+
+- aucun verrou commun entre l'avoir et le dépôt, le rejet ou le retour ;
+- un virement « reste dû ou TTC » ambigu sur plusieurs factures ;
+- un centime absorbé que personne ne lit.
+
+### Deux voies
+
+|                                                          | **A — étroite** (recommandée pour une v1)                                                                                                                      | **B — complète**                                                                                                                         |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Quand l'avoir passe                                      | sur une facture **sans encaissement engagé** : aucune ligne de lot vivante, aucun virement reçu, rien de réglé autrement                                       | à tout moment                                                                                                                            |
+| Le cas de Clara (le lot part une heure après la clôture) | l'équipe **annule le lot** (le geste existe), propose et valide l'avoir, puis reconstitue. Le refus dit cet ordre                                              | direct                                                                                                                                   |
+| Le modèle du prélèvement                                 | inchangé : le lot lit TTC − avoirs d'une facture pas encore engagée                                                                                            | **un montant par facture** dans la ligne de lot, un règlement par facture, un reste dû dynamique : un chantier du prélèvement à lui seul |
+| Une facture déjà encaissée                               | refus : « déjà prélevée : remboursez à la main et notez-le » (hors système en v1)                                                                              | trop-perçu à rembourser, dans le système                                                                                                 |
+| Les remises rendues                                      | au **prorata** (§ 1), seconde arithmétique assumée, avec une garde « base ≥ 0 par taux »                                                                       | idem, ou recalcul par le moteur de prix                                                                                                  |
+| L'arrondi                                                | TVA = `arrondi(base × taux)`. La tolérance vaut au plus ⌈k/2⌉ centimes par taux, et la facture est « soldée » quand la base restante est nulle sur chaque taux | idem                                                                                                                                     |
+| `credited`                                               | **pas d'état neuf** : une facture au reste dû nul sort des candidats du lot                                                                                    | à concevoir avec le modèle                                                                                                               |
+
+**Recommandation** : A. Le pointage retient la facture, donc l'avoir est
+l'exception. A ne touche pas au prélèvement, que tous les clients au compte
+traversent chaque mois. B est un chantier du prélèvement, à ouvrir quand la
+voie A ne suffira plus.
+
+### Ce que Hugo tranchera, quand il rouvrira le sujet
+
+- **A ou B.**
+- **Q10**, l'avoir faux (§ 16, S6).
+- Les questions **Q1 à Q9** restantes (§ 14), relues avec la voie choisie.
+
+Le reste dû par facture de la voie B, le centime absorbé et l'export
+comptable vont aussi au **cabinet**.
