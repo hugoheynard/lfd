@@ -2196,6 +2196,9 @@ déploiement.
   - un bac chargé, une tournée partie ou un arrêt vivant sont refusés en v1,
     avec le geste de sortie ;
   - le client n'est pas prévenu, sauf si l'équipe coche la case.
+  - le doublon découvert le matin : la marchandise revient au stock le jour
+    même et se met de côté un jour passé (§ 32), et deux questions y restent
+    ouvertes.
 - **La course qui reste** (§ 30, B2) : un total révisé entre l'aperçu et la
   validation d'une carte non payée peut laisser une commande vivante sans
   moyen de paiement. Le refus dit d'envoyer un nouveau lien. C'est la même
@@ -2227,3 +2230,49 @@ déploiement.
   propre plan.
 - **Les reports du § 22** : la borne `ready_at`, le nom de l'auteur dans la
   frise, et le fait au journal d'un arrêt constaté.
+
+## 32. Le doublon découvert le matin (Hugo, 2026-11-29) — l'emporte sur le § 30 S2
+
+Hugo, le 2026-11-29 : « le scénario c'est : ils s'en sont rendu compte le
+matin », et « ils ont peut-être pas emballé ni livré ». Le cas courant d'un
+doublon, c'est donc une commande **produite** (inscrite à l'arrêt du plan la
+veille), souvent **ni colisée ni livrée**, découverte le jour même. Les
+pièces sont là, fraîches.
+
+### Ce que l'équipe n'a pas à dire
+
+Elle n'a pas à dire si la commande a été produite, colisée ou livrée. Le
+système le lit (l'inscription au fournil, la feuille de colisage, le retrait),
+et l'aperçu l'affiche avant de proposer : « pas encore produite », « produite,
+pas colisée » ou « colisée le … ». C'est le champ `workshopStage` de l'aperçu,
+informatif : il n'entre pas dans `seen`.
+
+### Ce que devient la marchandise : selon le jour
+
+| Jour de service         | La marchandise                                                                                                                                                                                                       |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| aujourd'hui, ou à venir | **rendue à la réserve**, comme le retrait existant : les contenants sont annulés et leurs lignes reviennent. Les pièces d'un bac fermé aussi. La boutique ou le stock du jour la reprennent par les gestes existants |
+| passé                   | **mise de côté** (`packed` → `missing`, § 30 S2) : la réserve d'un jour passé ne sert plus                                                                                                                           |
+
+- La règle vaut pour les trois causes.
+- **Le jour se juge à la validation**, sous le verrou et au `Clock`. Une
+  proposition faite la veille et validée le lendemain matin met donc la
+  marchandise de côté.
+- L'aperçu dit ce qui arrivera, par le champ `goods` (`returned_to_stock` ou
+  `set_aside`).
+
+### Les sorties existent
+
+Le matin, le doublon peut être dans un bac chargé ou sur une tournée prévue.
+V1 le refuse, et la sortie existe dans la livraison : décharger le bac
+(`unload-delivery-bin`), retirer l'arrêt (`remove-delivery-stop`). La phrase du
+refus nomme ces gestes tels que l'écran de la livraison les appelle.
+
+### Ce qui reste ouvert, pour plus tard
+
+- **La validation à deux le matin.** Une proposition attend un second
+  validateur, alors que la tournée part dans l'heure. Faut-il un chemin plus
+  court pour le jour même (par exemple : le doublon pas encore colisé, rendu
+  au stock, sans argent encaissé, sans validation) ? Non tranché.
+- **Envoyer les pièces en boutique d'office**, plutôt que de les rendre à la
+  réserve et laisser l'équipe le faire. Non tranché.
