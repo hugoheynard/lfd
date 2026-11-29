@@ -12,8 +12,9 @@ import {
 /**
  * Ce qu'un payeur exige de l'engagement budgétaire, lu là où le compte le
  * range : la forme juridique (la nature publique, P1a) et la fiche Chorus Pro
- * (`company_chorus_routing`). Une société publique sans fiche n'exige rien :
- * elle ne peut pas être active (P1a), donc pas commander au compte.
+ * (`company_chorus_routing`). Une société publique sans fiche n'exige rien à
+ * la commande : elle peut être active et commander au compte, et c'est
+ * l'émission de sa facture qui attend la fiche (`publicRoutingBlockers`).
  */
 @Injectable()
 export class PrismaPayerCommitmentRequirements extends PayerCommitmentRequirements {

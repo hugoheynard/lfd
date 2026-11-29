@@ -23,9 +23,10 @@ import { isPublicFormeJuridique } from "../value-objects/public-nature.js";
  *   l'extrait, on ne veut pas perdre la commande de demain matin pour un PDF.
  *   Le signal vit ailleurs (file de vérification), pas dans cette porte.
  * - `billing` — bloquante. Il faut savoir à qui adresser la facture.
- * - `chorus` — bloquante, et seulement pour une forme juridique publique, à
- *   la place de `kbis` : la fiche Chorus Pro relevée dit comment adresser la
- *   facture.
+ * - `chorus` — **jamais bloquante**, et seulement pour une forme juridique
+ *   publique, à la place de `kbis` (décidé par Hugo le 2026-11-29) : la mairie
+ *   commande avant qu'on ait relevé sa fiche. Elle paie par virement, et c'est
+ *   la facture qui attend la fiche (`publicRoutingBlockers`), pas le compte.
  *
  * La **livraison** n'y figure plus du tout : le service n'existe pas. Le jour
  * où il ouvre, elle revient ici — dans un commit, avec ses tests, pas dans une
@@ -41,12 +42,13 @@ const PIECES: readonly PieceRule[] = [
 
 /**
  * Les pièces d'un **organisme public** : pas d'extrait KBIS (un organisme
- * public n'est pas immatriculé au greffe), mais la fiche Chorus Pro, et elle
- * bloque — sans elle, on ne sait pas adresser sa facture.
+ * public n'est pas immatriculé au greffe), mais la fiche Chorus Pro. Elle ne
+ * bloque pas l'activation : sans elle, c'est l'émission de la facture qui
+ * s'arrête, et la fiche se relève avant la clôture.
  */
 const PUBLIC_PIECES: readonly PieceRule[] = [
   { piece: "vat", blocking: true },
-  { piece: "chorus", blocking: true },
+  { piece: "chorus", blocking: false },
   { piece: "billing", blocking: true },
 ];
 
