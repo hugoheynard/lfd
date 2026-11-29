@@ -1,6 +1,7 @@
 # Plan — le pointage avant facture
 
-> **Plan, 2026-11-29.** Bâti en partie : l'état des lots est au § 22. Demandé par Hugo le 2026-11-29 : « une
+> **Plan, 2026-11-29.** Bâti en partie : l'état des lots est au § 22, et ce
+> qui attend Hugo (questions, choix par défaut, déploiement) au § 31. Demandé par Hugo le 2026-11-29 : « une
 > page pour réconcilier les commandes avant la facturation, pointer les états,
 > marquer les réajustements faits à la main, dire si ça a été livré, à quelle
 > heure en optionnel, annuler un doublon, dire qu'une commande n'a pas été
@@ -2151,3 +2152,72 @@ nouveau pour l'achever. »
 - Aucun arrêt avant l'inscription.
 - Les libellés et les portées des deux `StaffResource` neuves, dans
   `packages/contracts`.
+
+## 31. Ce qui attend Hugo (2026-11-29)
+
+Hugo, le 2026-11-29 : « on documente et on reviendra sur les points où tu
+avais des questions ». Voici, en un seul endroit, tout ce qui a été tranché
+sans lui ou qui reste ouvert. Chaque choix est réversible avant le premier
+déploiement.
+
+### À trancher avec le cabinet
+
+| Sujet                                      | Ce qui est bâti, provisoirement                                                                                                                                        | La question                                                                                                                                                     |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Le blocage et l'art. 289-I-3 du CGI (§ 28) | Le pointage **retient** la facture ; l'écran affiche en rouge la date limite (avant la clôture suivante du client). Au-delà, les bons glissent sur la facture suivante | Une facture qui peut être retardée par le pointage est-elle admise, ou faut-il seulement **signaler** ? Le réglage s'éteint sans déploiement dans le second cas |
+| Le client absent (Q2)                      | Une annulation constatée « client absent » n'est **pas facturée**, et ne compte pas dans ses absences                                                                  | Peut-on facturer une commande non retirée, et avec quelle mention ?                                                                                             |
+
+### Choix pris par défaut, à confirmer
+
+- **Le droit de pointer** : celui qui rattrape
+  (`b2b_accounting_adjustments:write`).
+- **Le réglage « Le pointage retient la facture »** a sa propre table et vit
+  au pied de l'onglet « Clôtures » : la Comptabilité n'a pas d'écran de
+  réglages.
+- **« Émettre la facture de cette clôture »** relance l'émission de **toute**
+  la clôture de l'entité, faute d'une émission par client. Un autre client
+  déjà pointé à la même clôture part aussi ; ce qui est déjà facturé ne
+  repart pas.
+- **Qui a pointé** s'affiche « par vous » ou « par un membre de l'équipe » :
+  la vue ne porte pas de nom.
+- **La fenêtre des clôtures** : 35 jours en arrière, 63 en avant, 12 clôtures
+  au plus (la troncature est dite à l'écran).
+- **L'annulation constatée (§ 30)** :
+  - la marchandise d'une commande qui ne partira jamais passe en « mise de
+    côté » au colisage, et ne revient pas au stock ;
+  - la commande est annulée au nom de **l'auteur** de la proposition, et la
+    trace nomme le validateur ;
+  - un bac chargé, une tournée partie ou un arrêt vivant sont refusés en v1,
+    avec le geste de sortie ;
+  - le client n'est pas prévenu, sauf si l'équipe coche la case.
+- **La course qui reste** (§ 30, B2) : un total révisé entre l'aperçu et la
+  validation d'une carte non payée peut laisser une commande vivante sans
+  moyen de paiement. Le refus dit d'envoyer un nouveau lien. C'est la même
+  course que pour l'annulation ordinaire.
+
+### Au déploiement
+
+- **La migration du pointage allume le blocage** dès qu'elle s'applique :
+  seuls les bons soldés à partir de ce jour sont tenus d'être pointés.
+- **Les droits à accorder à l'écran des rôles** (aucune migration n'en
+  accorde) :
+  - `b2b_accounting_adjustments` : `:write` à qui rattrape et pointe, `:read`
+    au superviseur ;
+  - `b2b_accounting:read` à ceux-là aussi, parce que la page vit dans la
+    Comptabilité ;
+  - avec la validation à deux : `b2b_accounting_adjustments_approval:write` à
+    qui valide. **Une équipe d'une personne** a besoin en plus de
+    `b2b_accounting_adjustments_self_approval:write`, sans quoi personne ne
+    peut valider.
+
+### Ce qui n'est pas bâti
+
+- **V1, l'annulation constatée**, est en cours de bâti.
+- **V2, la validation à deux**, et son écran (« À valider », « Mes
+  propositions », « Constater l'annulation ») viennent ensuite.
+- **P6** (le livré corrigé), **P7 et P7b** (le complément et le
+  remplacement) et **P8** (l'avoir) : chacun touche à l'argent, et chacun
+  passe par sa précision puis par `vitruve` avant d'être bâti. P8 a son
+  propre plan.
+- **Les reports du § 22** : la borne `ready_at`, le nom de l'auteur dans la
+  frise, et le fait au journal d'un arrêt constaté.
