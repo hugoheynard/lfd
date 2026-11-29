@@ -207,13 +207,20 @@
       [draft]="draft()"
       [canKeepAddress]="canKeepAddress()"
       [counterPlaceId]="counterPlaceId()"
+      [shelfOffered]="true"
       (choiceChange)="onFulfillment($event)"
     />
 
     <!-- `<input type="date">` en natif : Signal Forms ne couvre pas les dates, et
        le contrôle du navigateur bat tout masque maison. Absent au retrait
-       immédiat : la journée y est aujourd'hui, posée par le raccourci. -->
-    @if (!immediate()) {
+       immédiat : la journée y est aujourd'hui, posée par le raccourci. Dit,
+       et non choisi, au retrait sur stock : la vitrine est celle du jour. -->
+    @if (shelfEntry()) {
+      <p class="pan-field" data-shelf-today>
+        <span class="pan-label">Jour</span>
+        <span>{{ todayLabel }}</span>
+      </p>
+    } @else if (!immediate()) {
       <label class="pan-field">
         <span class="pan-label">{{ dateLabel() }}</span>
         <input type="date" [value]="requestedDate()" (change)="onDate($any($event.target).value)" />

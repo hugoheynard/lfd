@@ -205,7 +205,7 @@ export class BackorderConversionPage {
       offerNature: this.draft.offerNature(),
       offerNote: this.draft.offerNote(),
       offerNotifiesCustomer: this.draft.offerNotifiesCustomer(),
-      immediate: false,
+      entry: 'scheduled',
       // Les lignes sont celles du reliquat : jamais vide.
       empty: false,
     }),

@@ -787,3 +787,120 @@ describe('AcheminementCommande — le port offert d’office', () => {
     expect(text).not.toContain('8,00');
   });
 });
+
+describe('AcheminementCommande — retrait boutique sur stock', () => {
+  /** Ouvert toute la journée : « à partir de » trouve toujours sa fermeture. */
+  const ALL_DAY: PickupAddressView = {
+    ...LABO,
+    id: 'pick_all_day',
+    label: 'Village',
+    opening: { publicOpening: { start: '00:00', end: '23:59' }, proPickup: null },
+  };
+  /** Fermé le soir : une heure tardive ne trouve aucune fenêtre. */
+  const DAYTIME: PickupAddressView = {
+    ...LABO,
+    id: 'pick_daytime',
+    label: 'Labo',
+    opening: { publicOpening: { start: '07:00', end: '19:00' }, proPickup: null },
+  };
+
+  function mountShelf(options: { counterPlaceId?: string | null; shelfOffered?: boolean } = {}): {
+    fixture: ComponentFixture<AcheminementCommande>;
+    draft: DraftStore;
+    last: () => FulfillmentChoice | null;
+  } {
+    const draft = new DraftStore();
+    const fixture = TestBed.createComponent(AcheminementCommande);
+    fixture.componentRef.setInput('draft', draft);
+    fixture.componentRef.setInput('pickups', [ALL_DAY, DAYTIME]);
+    fixture.componentRef.setInput('addresses', [ADRESSE]);
+    fixture.componentRef.setInput('zones', [ZONE_92]);
+    fixture.componentRef.setInput('deliveryAvailability', OPEN_TO_ALL);
+    fixture.componentRef.setInput('audience', 'b2b');
+    fixture.componentRef.setInput('counterPlaceId', options.counterPlaceId ?? null);
+    fixture.componentRef.setInput('shelfOffered', options.shelfOffered ?? true);
+    let last: FulfillmentChoice | null = null;
+    fixture.componentInstance.choiceChange.subscribe((choice) => (last = choice));
+    fixture.detectChanges();
+    return { fixture, draft, last: () => last };
+  }
+
+  function enterShelf(fixture: ComponentFixture<AcheminementCommande>, pointId: string): void {
+    fixture.componentInstance['onMethod']('shelf');
+    fixture.componentInstance['onPickup'](pointId);
+    fixture.detectChanges();
+  }
+
+  it('n’est proposé qu’à la saisie d’une commande neuve, hors du comptoir', () => {
+    const offered = mountShelf().fixture.nativeElement as HTMLElement;
+    expect(offered.textContent).toContain('Retrait boutique sur stock');
+
+    const notOffered = mountShelf({ shelfOffered: false }).fixture.nativeElement as HTMLElement;
+    expect(notOffered.textContent).not.toContain('Retrait boutique sur stock');
+
+    const counter = mountShelf({ counterPlaceId: 'pick_all_day' }).fixture
+      .nativeElement as HTMLElement;
+    expect(counter.textContent).not.toContain('Retrait boutique sur stock');
+  });
+
+  it('impose aujourd’hui, garde le retrait, et demande l’heure sans en proposer', () => {
+    const { fixture, draft, last } = mountShelf();
+    enterShelf(fixture, 'pick_all_day');
+
+    expect(draft.entry()).toBe('shelf');
+    expect(draft.method()).toBe('pickup');
+    expect(draft.requestedDate()).toBe(isoDayOf(new Date()));
+    expect(draft.dateProposed()).toBe(false);
+    expect(draft.window()).toBeNull();
+    expect(last()?.issue).toContain('Heure de retrait à choisir');
+  });
+
+  it('« à partir de » va de l’heure tapée à la fermeture du point', () => {
+    const { fixture, draft, last } = mountShelf();
+    enterShelf(fixture, 'pick_all_day');
+    fixture.componentInstance['onShelfTiming']('from');
+    fixture.componentInstance['onFromTime']('23:00');
+    fixture.detectChanges();
+
+    expect(draft.window()).toEqual({ start: '23:00', end: '23:59' });
+    expect(last()).toMatchObject({
+      method: 'pickup',
+      pickupAddressId: 'pick_all_day',
+      window: { start: '23:00', end: '23:59' },
+      issue: null,
+    });
+  });
+
+  it('refuse une heure où le point est fermé, en la nommant', () => {
+    const { fixture, draft, last } = mountShelf();
+    enterShelf(fixture, 'pick_daytime');
+    fixture.componentInstance['onShelfTiming']('from');
+    fixture.componentInstance['onFromTime']('21:00');
+    fixture.detectChanges();
+
+    expect(draft.window()).toBeNull();
+    expect(last()?.issue).toBe('Le point est fermé à 21:00 : choisissez une heure d’ouverture.');
+  });
+
+  it('« à partir de » se rejuge quand on change de point', () => {
+    const { fixture, draft } = mountShelf();
+    enterShelf(fixture, 'pick_all_day');
+    fixture.componentInstance['onShelfTiming']('from');
+    fixture.componentInstance['onFromTime']('21:00');
+    fixture.componentInstance['onPickup']('pick_daytime');
+    fixture.detectChanges();
+
+    expect(draft.window()).toBeNull();
+  });
+
+  it('revient à une commande programmée pour demain, en gardant le point choisi', () => {
+    const { fixture, draft } = mountShelf();
+    enterShelf(fixture, 'pick_daytime');
+    fixture.componentInstance['onMethod']('pickup');
+    fixture.detectChanges();
+
+    expect(draft.entry()).toBe('scheduled');
+    expect(draft.requestedDate()).not.toBe(isoDayOf(new Date()));
+    expect(draft.pickupId()).toBe('pick_daytime');
+  });
+});

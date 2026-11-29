@@ -1,9 +1,12 @@
 import type {
   CatalogItemView,
+  FulfillmentWindow,
   OrderSaleUnit,
+  PickupOpening,
   PickupSlot,
   ResupplyReceiptLineView,
 } from '@lfd/contracts';
+import { pickupWindows } from '@lfd/contracts';
 import { saleQuantityLabel } from '@lfd/b2b-ui/catalog';
 
 /**
@@ -14,8 +17,75 @@ import { saleQuantityLabel } from '@lfd/b2b-ui/catalog';
  * pures en dérivent ce que l'écran pré-règle.
  */
 
-/** La nature de la saisie : tout de suite au comptoir, ou pour une date. */
-export type OrderEntryKind = 'immediate' | 'scheduled';
+/**
+ * La nature de la saisie : tout de suite au comptoir (`immediate`), pour une
+ * date (`scheduled`, à produire), ou **retrait boutique sur stock** (`shelf`) —
+ * le commercial met de côté, sur la vitrine d'un point, ce que le client
+ * viendra retirer aujourd'hui à une heure dite (plan
+ * `documentation/commandes/passation/plan-retrait-du-jour-sur-stock.md`).
+ */
+export type OrderEntryKind = 'immediate' | 'scheduled' | 'shelf';
+
+/**
+ * **La nature que la saisie applique vraiment** : le Retrait immédiat n'existe
+ * qu'au comptoir, le retrait sur stock du commercial qu'en dehors — un
+ * brouillon qui porterait l'un hors de sa porte se lit « programmée ».
+ */
+export function entryKindOf(stored: OrderEntryKind, atCounter: boolean): OrderEntryKind {
+  if (stored === 'immediate') {
+    return atCounter ? 'immediate' : 'scheduled';
+  }
+  if (stored === 'shelf') {
+    return atCounter ? 'scheduled' : 'shelf';
+  }
+  return 'scheduled';
+}
+
+/** Les créneaux du point qui ne sont pas encore finis à `now` (`HH:mm`). */
+export function slotsAheadOf(slots: readonly PickupSlot[], now: string): readonly PickupSlot[] {
+  return slots.filter((slot) => slot.end > now);
+}
+
+/**
+ * **« À partir de » une heure** : la fenêtre va de cette heure à la fin de
+ * l'ouverture du point qui la contient — la plus tardive si les deux fenêtres
+ * (pro, public) la contiennent. `null` quand le point est fermé à cette heure.
+ * Aucune forme nouvelle : le serveur accepte une fenêtre qui tient dans une
+ * fenêtre du point (`windowFitsPickup`).
+ */
+export function fromTimeWindowOf(opening: PickupOpening, time: string): FulfillmentWindow | null {
+  const ends = pickupWindows(opening)
+    .filter((window) => (window.start ?? '00:00') <= time && time < window.end)
+    .map((window) => window.end)
+    .sort();
+  const end = ends.at(-1);
+  return end === undefined ? null : { start: time, end };
+}
+
+const QUARTER_MINUTES = 15;
+const MINUTES_PER_HOUR = 60;
+const LAST_QUARTER = '23:45';
+
+/** Le quart d'heure qui suit `now` (`HH:mm`) — l'heure proposée par « à partir de ». */
+export function nextQuarterOf(now: Date): string {
+  const minutes = now.getHours() * MINUTES_PER_HOUR + now.getMinutes();
+  const next = (Math.floor(minutes / QUARTER_MINUTES) + 1) * QUARTER_MINUTES;
+  if (next >= 24 * MINUTES_PER_HOUR) {
+    return LAST_QUARTER;
+  }
+  const hours = `${Math.floor(next / MINUTES_PER_HOUR)}`.padStart(2, '0');
+  return `${hours}:${`${next % MINUTES_PER_HOUR}`.padStart(2, '0')}`;
+}
+
+/** « aujourd’hui, dimanche 29 novembre » — le jour imposé du retrait sur stock. */
+export function todayLabelOf(now: Date): string {
+  const day = new Intl.DateTimeFormat('fr-FR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  }).format(now);
+  return `aujourd’hui, ${day}`;
+}
 
 /** `AAAA-MM-JJ` local. */
 export function isoDayOf(instant: Date): string {

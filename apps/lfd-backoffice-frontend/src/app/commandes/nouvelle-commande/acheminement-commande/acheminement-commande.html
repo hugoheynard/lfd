@@ -28,7 +28,7 @@
     activeStyle="accent"
     ariaLabel="Mode d'acheminement"
     [options]="methods()"
-    [value]="method()"
+    [value]="methodValue()"
     (valueChange)="onMethod($event)"
   />
 }
@@ -153,6 +153,57 @@
       >, aujourd’hui{{ immediateSlot() }}, pris sur le stock de la vitrine.
     </p>
   }
+} @else if (shelfEntry()) {
+  <!-- Le retrait boutique sur stock : le point dont on prend la vitrine, puis
+       l'heure que le client a dite — un créneau à venir, ou « à partir de ». -->
+  @if (pickupOptions().length > 0) {
+    <fold-listbox
+      label="Point de retrait"
+      placeholder="Où le client retire-t-il ?"
+      [options]="pickupOptions()"
+      [value]="pickup()?.id ?? ''"
+      (selectionChange)="onPickup($event)"
+      data-shelf-point
+    />
+  }
+  @if (pickup() !== null && slots().length > 0) {
+    <fold-view-toggle
+      class="ach-toggle"
+      ariaLabel="Heure de retrait"
+      [options]="shelfTimingOptions"
+      [value]="shelfTiming()"
+      (valueChange)="onShelfTiming($event)"
+      data-shelf-timing
+    />
+    @if (shelfTiming() === 'from') {
+      <fold-time
+        label="À partir de"
+        required
+        [hint]="fromHint()"
+        [value]="fromTime()"
+        (valueChange)="onFromTime($event)"
+        data-shelf-from
+      />
+    } @else {
+      <fold-listbox
+        label="Créneau de retrait"
+        required
+        placeholder="Quand le client passe-t-il ?"
+        [options]="shelfSlotOptions()"
+        [value]="shelfSlotChoice()"
+        (selectionChange)="onShelfSlot($event)"
+        data-shelf-slot
+      />
+    }
+  } @else if (pickup() !== null) {
+    <p class="ach-line">
+      Ce point n’a aucune heure d’ouverture déclarée — aucune heure ne peut être convenue (Réglages
+      › Sites).
+    </p>
+  }
+  <p class="ach-line" data-shelf-line>
+    Pris sur le stock de la vitrine aujourd’hui, mis de côté pour le client.
+  </p>
 } @else {
   <!-- Toujours une liste, même à un seul point (Hugo, 2026-11-03) : le
        vendeur doit voir qu'il choisit, et pouvoir prendre l'autre boutique

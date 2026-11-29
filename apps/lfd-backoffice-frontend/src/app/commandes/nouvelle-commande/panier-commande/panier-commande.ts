@@ -48,6 +48,7 @@ import { BudgetCommitmentFields } from '../../budget-commitment-fields/budget-co
 import type { CartStore } from '../cart.store';
 import type { DraftStore } from '../draft.store';
 import { buyerOf, composedDraftOf, type OrderDraft } from '../draft-payload';
+import { entryKindOf, todayLabelOf } from '../immediate-pickup';
 import {
   estimatedLines,
   estimateRowsOf,
@@ -355,10 +356,19 @@ export class PanierCommande {
     buyerOf(this.draft().buyerUserId(), this.buyers()),
   );
 
-  /** Le raccourci du comptoir est-il choisi ? */
-  protected readonly immediate = computed(
-    () => this.counterPlaceId() !== null && this.draft().entry() === 'immediate',
+  /** La nature que la saisie applique — chaque raccourci à sa porte. */
+  protected readonly entryKind = computed(() =>
+    entryKindOf(this.draft().entry(), this.counterPlaceId() !== null),
   );
+
+  /** Le raccourci du comptoir est-il choisi ? */
+  protected readonly immediate = computed(() => this.entryKind() === 'immediate');
+
+  /** Le « Retrait boutique sur stock » : le jour est aujourd'hui, imposé. */
+  protected readonly shelfEntry = computed(() => this.entryKind() === 'shelf');
+
+  /** « aujourd’hui, dimanche 29 novembre » — le jour imposé, dit au lieu d'être choisi. */
+  protected readonly todayLabel = todayLabelOf(new Date());
 
   /** Retrait ou livraison : la date demandée ne désigne pas la même chose. */
   protected readonly dateLabel = computed(() =>
@@ -380,7 +390,7 @@ export class PanierCommande {
       hasBuyer: this.buyer() !== null,
       requestedDate: this.draft().requestedDate(),
       fulfillmentIssue: this.fulfillment().issue,
-      shelfIssue: this.immediate() ? this.shelfIssue() : null,
+      shelfIssue: this.entryKind() === 'scheduled' ? null : this.shelfIssue(),
       settlement: this.settlement(),
       linkOffered: this.linkOffered(),
       settlesOnAccount: this.settlesOnAccount(),
@@ -454,7 +464,7 @@ export class PanierCommande {
       offerNature: this.draft().offerNature(),
       offerNote: this.draft().offerNote(),
       offerNotifiesCustomer: this.draft().offerNotifiesCustomer(),
-      immediate: this.immediate(),
+      entry: this.entryKind(),
       empty: this.cart().isEmpty(),
     });
     if (draft === null || !this.canPlace()) {

@@ -209,23 +209,27 @@ describe('draftPretaxOf — le Total HT gardé avec le brouillon', () => {
   const AMOUNTS = { pretaxCents: 4210, lateFeeCents: 0 };
 
   it('garde le Total HT de l’estimation de CETTE saisie', () => {
-    expect(draftPretaxOf(AMOUNTS, true, false)).toBe(4210);
+    expect(draftPretaxOf(AMOUNTS, true, 'scheduled')).toBe(4210);
   });
 
   it('rien quand l’estimation n’est pas celle de la saisie en cours', () => {
-    expect(draftPretaxOf(AMOUNTS, false, false)).toBeNull();
+    expect(draftPretaxOf(AMOUNTS, false, 'scheduled')).toBeNull();
   });
 
   it('rien en retrait immédiat : la reprise ne le retrouverait pas', () => {
-    expect(draftPretaxOf(AMOUNTS, true, true)).toBeNull();
+    expect(draftPretaxOf(AMOUNTS, true, 'immediate')).toBeNull();
+  });
+
+  it('rien en retrait boutique sur stock : le brouillon revient programmé', () => {
+    expect(draftPretaxOf(AMOUNTS, true, 'shelf')).toBeNull();
   });
 
   it('rien avec un supplément de retard : il tient à l’heure de l’enregistrement', () => {
-    expect(draftPretaxOf({ pretaxCents: 4710, lateFeeCents: 500 }, true, false)).toBeNull();
+    expect(draftPretaxOf({ pretaxCents: 4710, lateFeeCents: 500 }, true, 'scheduled')).toBeNull();
   });
 
   it('rien sans montants (composition refusée)', () => {
-    expect(draftPretaxOf(null, true, false)).toBeNull();
+    expect(draftPretaxOf(null, true, 'scheduled')).toBeNull();
   });
 
   it('le payload porte le montant passé, `null` par défaut', () => {
@@ -243,7 +247,7 @@ describe('pretaxToKeepOf — attendre le prix avant d’enregistrer', () => {
     const kept = await pretaxToKeepOf({
       ready: true,
       amounts: AMOUNTS,
-      immediate: false,
+      entry: 'scheduled' as const,
       currentKey: () => 'k1',
       fetch: never,
     });
@@ -254,7 +258,7 @@ describe('pretaxToKeepOf — attendre le prix avant d’enregistrer', () => {
     const kept = await pretaxToKeepOf({
       ready: false,
       amounts: null,
-      immediate: false,
+      entry: 'scheduled' as const,
       currentKey: () => 'k1',
       fetch: () => Promise.resolve(AMOUNTS),
     });
@@ -266,7 +270,7 @@ describe('pretaxToKeepOf — attendre le prix avant d’enregistrer', () => {
     const kept = await pretaxToKeepOf({
       ready: false,
       amounts: null,
-      immediate: false,
+      entry: 'scheduled' as const,
       currentKey: () => key,
       fetch: () => {
         key = 'k2';
@@ -280,7 +284,7 @@ describe('pretaxToKeepOf — attendre le prix avant d’enregistrer', () => {
     const kept = await pretaxToKeepOf({
       ready: false,
       amounts: null,
-      immediate: false,
+      entry: 'scheduled' as const,
       currentKey: () => null,
       fetch: never,
     });
@@ -295,7 +299,7 @@ describe('pretaxToKeepOf — attendre le prix avant d’enregistrer', () => {
     const kept = await pretaxToKeepOf({
       ready: false,
       amounts: null,
-      immediate: false,
+      entry: 'scheduled' as const,
       currentKey: () => 'k1',
       fetch: () => Promise.reject(new Error('orders.cutoff.past')),
     });
@@ -328,7 +332,7 @@ describe('la commande offerte — le motif', () => {
     offerNature,
     offerNote,
     offerNotifiesCustomer: false,
-    immediate: false,
+    entry: 'scheduled' as const,
     empty: false,
   });
 
@@ -394,6 +398,31 @@ describe('la commande offerte — le motif', () => {
       note: 'Salon du chocolat',
       notifyCustomer: false,
     });
+  });
+
+  it('le retrait boutique sur stock prend la vitrine, sans le raccourci du comptoir', () => {
+    const draft = composedDraftOf({ ...decisions(null, ''), entry: 'shelf' as const });
+    const payload = placePayloadOf('cmp_1', composed(draft), [], 'commercial');
+    expect(payload.supply).toBe('shelf');
+    expect('entryShortcut' in payload).toBe(false);
+    expect('entryOrigin' in payload).toBe(false);
+  });
+
+  it('le retrait immédiat prend la vitrine, et trace son raccourci', () => {
+    const draft = composedDraftOf({ ...decisions(null, ''), entry: 'immediate' as const });
+    const payload = placePayloadOf('cmp_1', composed(draft), [], 'counter');
+    expect(payload).toMatchObject({
+      supply: 'shelf',
+      entryShortcut: 'immediate_pickup',
+      entryOrigin: 'counter',
+    });
+  });
+
+  it('une commande programmée ne dit rien de la vitrine', () => {
+    const draft = composedDraftOf(decisions(null, ''));
+    const payload = placePayloadOf('cmp_1', composed(draft), [], 'commercial');
+    expect('supply' in payload).toBe(false);
+    expect('entryShortcut' in payload).toBe(false);
   });
 
   it('un autre règlement ne porte jamais de motif, même saisi', () => {

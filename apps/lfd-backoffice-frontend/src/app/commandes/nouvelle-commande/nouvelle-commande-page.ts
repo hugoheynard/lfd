@@ -50,6 +50,7 @@ import { pointOf } from './order-entry-return';
 import { ResupplyReceiptsService } from '../../comptoir/reassort-boutique-page/resupply-receipts.service';
 import { CounterDeliveryNoteService } from '../../comptoir/counter-delivery-note.service';
 import {
+  entryKindOf,
   immediateCatalogueOf,
   isoDayOf,
   shelfShortageOf,
@@ -246,10 +247,29 @@ export class NouvelleCommandePage {
       : null,
   );
 
-  /** Le raccourci est-il choisi ? */
-  protected readonly immediate = computed(
-    () => this.counterPlaceId() !== null && this.draft.entry() === 'immediate',
+  /** La nature que la saisie applique — chaque raccourci à sa porte (`entryKindOf`). */
+  protected readonly entryKind = computed(() =>
+    entryKindOf(this.draft.entry(), this.counterPlaceId() !== null),
   );
+
+  /** Le raccourci est-il choisi ? */
+  protected readonly immediate = computed(() => this.entryKind() === 'immediate');
+
+  /**
+   * **Le point dont on prend la vitrine** — celui du comptoir au Retrait
+   * immédiat, celui choisi au « Retrait boutique sur stock » ; `null` pour une
+   * commande programmée.
+   */
+  protected readonly shelfPlaceId = computed<string | null>(() => {
+    switch (this.entryKind()) {
+      case 'immediate':
+        return this.counterPlaceId();
+      case 'shelf':
+        return this.draft.fulfillment()?.pickupAddressId ?? null;
+      case 'scheduled':
+        return null;
+    }
+  });
 
   /**
    * Le reste du jour au point du comptoir, par SKU (grammes au poids) —
@@ -264,11 +284,11 @@ export class NouvelleCommandePage {
   protected readonly withoutStock = signal(false);
 
   /**
-   * Au retrait immédiat, le catalogue se réduit à ce qui reste en vitrine —
-   * sauf sur un point qui vend sans le stock reçu.
+   * Pris sur la vitrine, le catalogue se réduit à ce qui reste — sauf au
+   * comptoir d'un point qui vend sans le stock reçu.
    */
   protected readonly shownCatalogue = computed<readonly CatalogItemView[]>(() => {
-    return this.immediate()
+    return this.shelfPlaceId() !== null
       ? immediateCatalogueOf(this.catalogue(), this.shelfLeft(), this.withoutStock())
       : this.catalogue();
   });
@@ -438,7 +458,7 @@ export class NouvelleCommandePage {
       offerNature: this.draft.offerNature(),
       offerNote: this.draft.offerNote(),
       offerNotifiesCustomer: this.draft.offerNotifiesCustomer(),
-      immediate: this.immediate(),
+      entry: this.entryKind(),
       empty: this.cart.isEmpty(),
     }),
   );
@@ -483,11 +503,11 @@ export class NouvelleCommandePage {
       void this.load(this.id());
     });
 
-    // Le stock de la vitrine se relit à l'entrée dans le raccourci, et quand
-    // le point de la bande change.
+    // Le stock de la vitrine se relit à l'entrée dans une prise sur la
+    // vitrine, et quand son point change.
     effect(() => {
-      const placeId = this.counterPlaceId();
-      if (this.immediate() && placeId !== null) {
+      const placeId = this.shelfPlaceId();
+      if (placeId !== null) {
         untracked(() => void this.loadShelf(placeId));
       }
     });
@@ -525,8 +545,10 @@ export class NouvelleCommandePage {
     this.withoutStock.set(false);
     try {
       const receipt = await this.receipts.read(placeId, isoDayOf(new Date()));
-      if (placeId === this.counterPlaceId()) {
-        this.withoutStock.set(receipt.immediateWithoutStock);
+      if (placeId === this.shelfPlaceId()) {
+        // « Vendre sans le stock reçu » est un réglage du COMPTOIR : le
+        // commercial, qui met de côté pour plus tard, compte toujours.
+        this.withoutStock.set(this.immediate() && receipt.immediateWithoutStock);
         this.shelfLeft.set(shelfStockBySku(receipt.stock, this.catalogue()));
       }
     } catch {
@@ -535,7 +557,7 @@ export class NouvelleCommandePage {
   }
 
   protected retryShelf(): void {
-    const placeId = this.counterPlaceId();
+    const placeId = this.shelfPlaceId();
     if (placeId !== null) {
       void this.loadShelf(placeId);
     }
@@ -695,7 +717,7 @@ export class NouvelleCommandePage {
     return pretaxToKeepOf({
       ready: this.estimateReady(),
       amounts: this.estimate()?.amounts ?? null,
-      immediate: this.immediate(),
+      entry: this.entryKind(),
       currentKey: () => this.estimateRequest()?.key ?? null,
       fetch: () => this.freshEstimate(),
     });
@@ -915,7 +937,8 @@ export class NouvelleCommandePage {
       this.lateDraft.set(null);
       this.waiverReason.set('');
       this.notify.success(`Commande ${placed.orderNumber} enregistrée.`);
-      const handover = draft.immediate ? await this.handOver(placed.id, placed.orderNumber) : null;
+      const handover =
+        draft.entry === 'immediate' ? await this.handOver(placed.id, placed.orderNumber) : null;
       await this.leaveAfterPlacing(
         placed.id,
         placed.orderNumber,

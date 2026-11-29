@@ -17,6 +17,7 @@ import { firstSaleQuantityOf, saleStepOf } from '@lfd/b2b-ui/catalog';
 
 import { requestedLineOf, type CartLine } from './cart.store';
 import { NEW_ADDRESS, type DraftSnapshot } from './draft.store';
+import type { OrderEntryKind } from './immediate-pickup';
 import type { FulfillmentChoice } from './acheminement-commande/acheminement-commande';
 import type { OrderEntryBuyer } from './order-entry-customer';
 import type { OrderEntryOrigin } from './order-entry-origin';
@@ -43,10 +44,11 @@ export interface OrderDraft {
    */
   readonly offer: OrderOffer | null;
   /**
-   * « Retrait immédiat » (lot L6) : la page passe la commande sur le stock
-   * (`supply: "shelf"`, `entryShortcut: "immediate_pickup"`), puis la remet.
+   * La nature de la saisie : « Retrait immédiat » (lot L6 — sur le stock,
+   * `entryShortcut: "immediate_pickup"`, puis remise), « Retrait boutique sur
+   * stock » (sur le stock, retiré plus tard à l'heure dite), ou programmée.
    */
-  readonly immediate: boolean;
+  readonly entry: OrderEntryKind;
 }
 
 /**
@@ -118,16 +120,17 @@ export function draftPayloadOf(
 /**
  * Le Total HT à garder avec le brouillon : celui de l'estimation **de cette
  * saisie** (`ready`), et seulement quand la reprise pourra le retrouver — ni
- * retrait immédiat (le brouillon ne garde pas ce raccourci), ni supplément de
+ * prise sur la vitrine, immédiate ou à une heure dite (le brouillon ne garde
+ * pas la nature de la saisie : il revient programmé), ni supplément de
  * retard (il tient à l'heure de l'enregistrement). Sinon `null`, jamais un
  * montant d'une saisie précédente.
  */
 export function draftPretaxOf(
   amounts: { readonly pretaxCents: number; readonly lateFeeCents: number } | null,
   ready: boolean,
-  immediate: boolean,
+  entry: OrderEntryKind,
 ): number | null {
-  if (!ready || immediate || amounts === null || amounts.lateFeeCents > 0) {
+  if (!ready || entry !== 'scheduled' || amounts === null || amounts.lateFeeCents > 0) {
     return null;
   }
   return amounts.pretaxCents;
@@ -267,7 +270,7 @@ export interface DraftDecisions {
   readonly offerNature: OrderOfferNature | null;
   readonly offerNote: string;
   readonly offerNotifiesCustomer: boolean;
-  readonly immediate: boolean;
+  readonly entry: OrderEntryKind;
   readonly empty: boolean;
 }
 
@@ -328,7 +331,7 @@ export function composedDraftOf(decisions: DraftDecisions): OrderDraft | null {
       decisions.offerNote,
       decisions.offerNotifiesCustomer,
     ),
-    immediate: decisions.immediate,
+    entry: decisions.entry,
   };
 }
 
@@ -367,10 +370,7 @@ export function placePayloadOf(
     ...(draft.requestedWindow === null ? {} : { requestedWindow: draft.requestedWindow }),
     note: draft.note,
     lines: [...lines],
-    // Le « Retrait immédiat » (lot L6) : pris sur la vitrine, et tracé.
-    ...(draft.immediate
-      ? { supply: 'shelf' as const, entryShortcut: 'immediate_pickup' as const }
-      : {}),
+    ...supplyOf(draft.entry),
     // E4 (Hugo, 2026-11-03) : au comptoir, pas de lien de règlement — le
     // serveur le refuse sur ce signal, l'écran ne le propose pas.
     ...(origin === 'counter' ? { entryOrigin: 'counter' as const } : {}),
@@ -382,7 +382,7 @@ export interface PretaxContext {
   /** L'estimation affichée répond-elle à la saisie en cours ? */
   readonly ready: boolean;
   readonly amounts: { readonly pretaxCents: number; readonly lateFeeCents: number } | null;
-  readonly immediate: boolean;
+  readonly entry: OrderEntryKind;
   /** La clé de la saisie en cours, `null` tant qu'elle ne se compose pas. */
   readonly currentKey: () => string | null;
   /** Redemande l'estimation de la saisie en cours. */
@@ -405,12 +405,32 @@ export interface PretaxContext {
  */
 export async function pretaxToKeepOf(context: PretaxContext): Promise<number | null> {
   if (context.ready) {
-    return draftPretaxOf(context.amounts, true, context.immediate);
+    return draftPretaxOf(context.amounts, true, context.entry);
   }
   const key = context.currentKey();
   if (key === null) {
     return null;
   }
   const amounts = await context.fetch().catch(() => null);
-  return draftPretaxOf(amounts, context.currentKey() === key, context.immediate);
+  return draftPretaxOf(amounts, context.currentKey() === key, context.entry);
+}
+
+/**
+ * D'où vient la marchandise, selon la nature de la saisie : le « Retrait
+ * immédiat » (lot L6) prend la vitrine et se trace ; le « Retrait boutique
+ * sur stock » prend la vitrine sans raccourci — l'origine `commercial`, que le
+ * serveur pose, suffit à le compter ; une commande programmée ne dit rien.
+ */
+function supplyOf(entry: OrderEntryKind): {
+  readonly supply?: 'shelf';
+  readonly entryShortcut?: 'immediate_pickup';
+} {
+  switch (entry) {
+    case 'immediate':
+      return { supply: 'shelf', entryShortcut: 'immediate_pickup' };
+    case 'shelf':
+      return { supply: 'shelf' };
+    case 'scheduled':
+      return {};
+  }
 }

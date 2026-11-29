@@ -165,10 +165,10 @@
       </fold-callout>
     }
 
-    @if (immediate()) {
+    @if (shelfPlaceId() !== null) {
       @if (shelfFailed()) {
         <fold-callout variant="alert">
-          Le stock de la vitrine n’a pas pu être lu : le retrait immédiat attend sa relecture.
+          Le stock de la vitrine n’a pas pu être lu : la prise sur la vitrine attend sa relecture.
           <button foldButton emphasis="outline" intent="neutral" (click)="retryShelf()">
             Relire le stock
           </button>
@@ -180,7 +180,7 @@
         </fold-callout>
       } @else if (shelfLeft()?.size === 0) {
         <fold-callout variant="warning">
-          Rien en vitrine au point du comptoir aujourd’hui : aucun réassort reçu, ou tout est parti.
+          Rien en vitrine à ce point aujourd’hui : aucun réassort réceptionné, ou tout est parti.
           Passez une commande programmée.
         </fold-callout>
       }
@@ -191,7 +191,7 @@
         class="nc-col nc-left"
         [kind]="source()"
         [catalogue]="shownCatalogue()"
-        [shelfLeft]="immediate() ? shelfLeft() : null"
+        [shelfLeft]="shelfPlaceId() !== null ? shelfLeft() : null"
         [habits]="habits()"
         [shelfPrices]="shelfPrices()"
         [orders]="history()"

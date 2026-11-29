@@ -36,7 +36,7 @@ const DRAFT: OrderDraft = {
   note: '',
   settlement: 'account',
   offer: null,
-  immediate: false,
+  entry: 'scheduled' as const,
 };
 
 const LINES = [
@@ -119,7 +119,7 @@ describe('la complétude de la saisie', () => {
     offerNature: null,
     offerNote: '',
     offerNotifiesCustomer: false,
-    immediate: false,
+    entry: 'scheduled' as const,
     empty: false,
   };
 

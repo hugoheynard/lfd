@@ -15,7 +15,15 @@ import {
 } from 'fold-ng';
 import { formatAdjustment, resolveZoneForPostalCode } from '@lfd/b2b-ui/order';
 import { NEW_ADDRESS, tomorrowIso, type DraftAddress, type DraftStore } from '../draft.store';
-import { clockOf, currentSlotOf, isoDayOf } from '../immediate-pickup';
+import {
+  clockOf,
+  currentSlotOf,
+  entryKindOf,
+  fromTimeWindowOf,
+  isoDayOf,
+  nextQuarterOf,
+  slotsAheadOf,
+} from '../immediate-pickup';
 import {
   deadlinesFor,
   deliveryOpenTo,
@@ -38,6 +46,12 @@ import type {
   PickupSlot,
   WindowMode,
 } from '@lfd/contracts';
+
+/** La valeur du choix « Retrait boutique sur stock » : jamais un mode d'acheminement. */
+const SHELF_ENTRY = 'shelf';
+
+/** Comment l'heure d'un retrait sur stock se pose. */
+type ShelfTiming = 'slot' | 'from';
 
 /** L'option « une autre heure » de la liste d'échéances : jamais une heure `HH:mm`. */
 const OTHER_DEADLINE = '__other__';
@@ -137,6 +151,13 @@ export class AcheminementCommande {
    * le droit de remettre.
    */
   readonly counterPlaceId = input<string | null>(null);
+  /**
+   * Le « Retrait boutique sur stock » est-il proposé ? Vrai à la saisie d'une
+   * commande neuve seulement : la conversion d'un reliquat et la modification
+   * d'une commande gardent leur marchandise, ni l'une ni l'autre ne la prend
+   * en vitrine.
+   */
+  readonly shelfOffered = input(false);
 
   /**
    * Le port est offert d'office — la commande issue d'un reliquat (décision 7
@@ -174,7 +195,70 @@ export class AcheminementCommande {
       label: 'Livraison coursier',
       disabled: this.deliveryClosedReason() !== null,
     },
+    // Hors du comptoir seulement : au comptoir, le client est là, et c'est le
+    // Retrait immédiat (plan du retrait du jour sur stock, Q4).
+    ...(this.shelfOffered() && this.counterPlaceId() === null
+      ? [{ value: SHELF_ENTRY, icon: 'basket' as const, label: 'Retrait boutique sur stock' }]
+      : []),
   ]);
+
+  /**
+   * **« Retrait boutique sur stock »** (plan
+   * `documentation/commandes/passation/plan-retrait-du-jour-sur-stock.md`) :
+   * le commercial met de côté, sur la vitrine d'un point, ce que le client
+   * viendra retirer aujourd'hui — le jour est imposé, l'heure se pose par un
+   * créneau à venir ou « à partir de ».
+   */
+  protected readonly shelfEntry = computed(
+    () =>
+      this.shelfOffered() &&
+      entryKindOf(this.draft().entry(), this.counterPlaceId() !== null) === 'shelf',
+  );
+
+  /** La valeur du choix d'acheminement : la nature « sur stock », sinon le mode. */
+  protected readonly methodValue = computed(() =>
+    this.shelfEntry() ? SHELF_ENTRY : this.method(),
+  );
+
+  /** Comment l'heure du retrait sur stock se pose : un créneau, ou « à partir de ». */
+  protected readonly shelfTiming = signal<ShelfTiming>('slot');
+
+  protected readonly shelfTimingOptions: readonly FoldViewToggleOption[] = [
+    { value: 'slot', label: 'Un créneau' },
+    { value: 'from', label: 'À partir de' },
+  ];
+
+  /** L'heure tapée pour « à partir de », `HH:mm` ou `''`. */
+  protected readonly fromTime = signal('');
+
+  /** Les créneaux du point qui ne sont pas encore finis — ceux qu'on peut promettre. */
+  protected readonly shelfSlotOptions = computed(() =>
+    slotsAheadOf(this.slots(), clockOf(new Date())).map((slot) => ({
+      value: slot.id,
+      label: `${slotLabel(slot)}${slot.access === 'pro' ? ' · réservé aux pros' : ''}`,
+    })),
+  );
+
+  /** Le créneau à venir retenu, ou `''`. */
+  protected readonly shelfSlotChoice = computed<string>(() => {
+    const window = this.draft().window();
+    if (window === null || this.shelfTiming() !== 'slot') {
+      return '';
+    }
+    const id = idOf(window);
+    return this.shelfSlotOptions().some((option) => option.value === id) ? id : '';
+  });
+
+  /** « Jusqu’à 19 h 00 » sous l'heure tapée, ou pourquoi elle ne vaut rien. */
+  protected readonly fromHint = computed<string | undefined>(() => {
+    const window = this.draft().window();
+    if (!TIME_HHMM.test(this.fromTime())) {
+      return undefined;
+    }
+    return window === null
+      ? `Le point est fermé à ${this.fromTime()} : choisissez une heure d’ouverture.`
+      : `Le client peut passer jusqu’à ${window.end}, la fermeture du point.`;
+  });
 
   protected readonly isCourier = computed(() => this.method() === 'delivery');
 
@@ -537,6 +621,30 @@ export class AcheminementCommande {
         };
   }
 
+  protected onShelfTiming(value: string): void {
+    this.shelfTiming.set(value === 'from' ? 'from' : 'slot');
+    this.draft().window.set(null);
+    if (value === 'from') {
+      this.onFromTime(this.fromTime() === '' ? nextQuarterOf(new Date()) : this.fromTime());
+    }
+  }
+
+  protected onShelfSlot(value: string): void {
+    const slot = this.slots().find((entry) => entry.id === value);
+    if (slot !== undefined) {
+      this.draft().window.set({ start: slot.start, end: slot.end });
+    }
+  }
+
+  /** « À partir de » : de l'heure tapée à la fermeture du point qui la contient. */
+  protected onFromTime(time: string): void {
+    this.fromTime.set(time);
+    const point = this.pickup();
+    this.draft().window.set(
+      point !== null && TIME_HHMM.test(time) ? fromTimeWindowOf(point.opening, time) : null,
+    );
+  }
+
   protected onSlot(value: string): void {
     const slot = this.slots().find((entry) => entry.id === value);
     if (slot === undefined) {
@@ -567,7 +675,12 @@ export class AcheminementCommande {
     // change pas le montant laissait le panier sans prix. Le créneau reste
     // obligatoire et visible : c'est une proposition, pas une absence acceptée.
     effect(() => {
-      if (this.isCourier() || this.immediate() || this.draft().window() !== null) {
+      if (
+        this.isCourier() ||
+        this.immediate() ||
+        this.shelfEntry() ||
+        this.draft().window() !== null
+      ) {
         return;
       }
       const first = this.slots().find((slot) => slot.access !== 'pro' || this.audience() === 'b2b');
@@ -581,6 +694,9 @@ export class AcheminementCommande {
   private pickupChoice(): FulfillmentChoice {
     if (this.immediate()) {
       return this.immediateChoice();
+    }
+    if (this.shelfEntry()) {
+      return this.shelfChoice();
     }
     const point = this.pickup();
     return {
@@ -607,6 +723,38 @@ export class AcheminementCommande {
           ? 'Le point du comptoir n’est pas ouvert aux commandes de ce client (Réglages › Sites).'
           : this.windowIssue(),
     };
+  }
+
+  /**
+   * Le retrait sur stock : le point choisi, et une heure à venir — rien n'est
+   * proposé d'office, c'est l'heure que le client a dite au téléphone.
+   */
+  private shelfChoice(): FulfillmentChoice {
+    const point = this.pickup();
+    return {
+      method: 'pickup',
+      pickupAddressId: point?.id ?? null,
+      deliveryAddress: null,
+      saveToBook: false,
+      window: this.chosenWindow(),
+      issue: point === null ? this.noPickupIssue() : this.shelfWindowIssue(),
+    };
+  }
+
+  /** Pourquoi l'heure d'un retrait sur stock ne va pas — `null` quand elle va. */
+  private shelfWindowIssue(): string | null {
+    if (this.slots().length === 0) {
+      return 'Ce point n’a aucune heure d’ouverture déclarée — impossible de convenir d’une heure (Réglages › Sites).';
+    }
+    if (this.draft().window() !== null) {
+      return null;
+    }
+    if (this.shelfTiming() === 'from' && TIME_HHMM.test(this.fromTime())) {
+      return `Le point est fermé à ${this.fromTime()} : choisissez une heure d’ouverture.`;
+    }
+    return this.shelfSlotOptions().length === 0 && this.shelfTiming() === 'slot'
+      ? 'Plus aucun créneau à venir à ce point aujourd’hui : posez une heure « à partir de », ou choisissez un autre point.'
+      : 'Heure de retrait à choisir — un créneau à venir, ou « à partir de ».';
   }
 
   /**
@@ -681,19 +829,42 @@ export class AcheminementCommande {
    * pas une heure de livraison, et l'inverse.
    */
   protected onMethod(value: string): void {
+    if (value === SHELF_ENTRY) {
+      this.onShelfEntry();
+      return;
+    }
     const method = value === 'delivery' ? 'delivery' : 'pickup';
-    if (this.draft().entry() === 'immediate') {
-      // Quitter le raccourci rend une commande programmée : demain, comme à
-      // l'ouverture, et le créneau se rechoisit.
+    if (this.draft().entry() !== 'scheduled') {
+      // Quitter une prise sur la vitrine rend une commande programmée :
+      // demain, comme à l'ouverture, et le créneau se rechoisit. Le point du
+      // comptoir n'est pas un choix ; celui du retrait sur stock en est un.
+      if (this.draft().entry() === 'immediate') {
+        this.draft().pickupId.set('');
+      }
       this.draft().entry.set('scheduled');
       this.draft().requestedDate.set(tomorrowIso());
       this.draft().dateProposed.set(true);
-      this.draft().pickupId.set('');
       this.resetWindow();
     } else if (method !== this.method()) {
       this.resetWindow();
     }
     this.draft().method.set(method);
+  }
+
+  /**
+   * Entrer dans le « Retrait boutique sur stock » : retrait, aujourd'hui, le
+   * point gardé, et l'heure à poser — un créneau d'une commande programmée ne
+   * vaut pas pour une vitrine.
+   */
+  private onShelfEntry(): void {
+    this.resetWindow();
+    this.shelfTiming.set('slot');
+    this.fromTime.set('');
+    this.draft().entry.set('shelf');
+    this.draft().method.set('pickup');
+    this.draft().requestedDate.set(isoDayOf(new Date()));
+    this.draft().dateProposed.set(false);
+    this.draft().windowProposed.set(false);
   }
 
   private resetWindow(): void {
@@ -713,6 +884,10 @@ export class AcheminementCommande {
   protected onPickup(id: string): void {
     this.draft().pickupId.set(id);
     this.draft().window.set(null);
+    // « À partir de » se rejuge sur les heures du nouveau point.
+    if (this.shelfEntry() && this.shelfTiming() === 'from') {
+      this.onFromTime(this.fromTime());
+    }
   }
 
   /** Changer d'adresse efface la fenêtre : les échéances d'un lieu ne valent pas pour un autre. */
