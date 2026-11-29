@@ -14,7 +14,7 @@ const NEXT_CLOSURE_STEPS = 64;
 
 /**
  * **Les clôtures de l'entité dans `[from, to[`**, la plus ancienne d'abord,
- * au plus `max` (`plan-pointage-avant-facture.md`, § 28, B1). Lues au
+ * au plus `max` (`le-pointage-et-les-rattrapages.md`). Lues au
  * calendrier même de l'émission et du pilote (`InvoicingCalendar`, avancé par
  * `closureAfter`) : la page ne liste jamais une clôture que l'émission ne
  * tenterait pas.

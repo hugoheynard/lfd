@@ -6,8 +6,7 @@ import {
 } from "../../../../../platform/shared/errors/app-error.js";
 
 /**
- * **Les refus de la validation à deux** (`plan-pointage-avant-facture.md`,
- * §§ 26, 29 et 30). Chaque phrase dit le cas et le geste de sortie : elle est
+ * **Les refus de la validation à deux** (`le-pointage-et-les-rattrapages.md`). Chaque phrase dit le cas et le geste de sortie : elle est
  * lue dans « À valider » et « Mes propositions ».
  */
 

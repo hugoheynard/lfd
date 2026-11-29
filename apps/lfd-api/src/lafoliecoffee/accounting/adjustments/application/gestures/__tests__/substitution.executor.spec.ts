@@ -10,7 +10,7 @@ import { SubstitutionExecutor } from "../substitution.executor.js";
 
 /**
  * Le remplacement d'un article dans le registre de la validation à deux
- * (`plan-pointage-avant-facture.md`, § 35, « Dans la validation à deux ») :
+ * (`le-pointage-et-les-rattrapages.md`, « Dans la validation à deux ») :
  * il enveloppe le guichet des bons de livraison, rend le complément à plat,
  * et rien ne l'interrompt.
  */

@@ -27,7 +27,7 @@ export interface SupplementRequestLine {
 
 /**
  * **La quantité sur laquelle chaque palier se juge** (arbitrage 1 de Hugo,
- * `plan-pointage-avant-facture.md`, § 35, révisé par le § 36 :
+ * `le-pointage-et-les-rattrapages.md`, révisé par le § 36 :
  * `tierQuantity`) : celle du bon remis de l'origine plus celle du complément,
  * pour le même article dans la même unité. « On ne facture jamais plus que si
  * la commande avait été bien saisie. » Pur.

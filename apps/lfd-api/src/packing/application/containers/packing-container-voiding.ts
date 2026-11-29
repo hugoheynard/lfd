@@ -35,7 +35,7 @@ import { citedOrderOf, releaseToStock } from "./container-support.js";
  * il ne la sauve pas — l'appelant peut encore la muter (le retrait la marque).
  *
  * **La commande qui ne partira jamais** ({@link closeUndelivered},
- * `plan-pointage-avant-facture.md`, § 30 S2) suit le même ordre — bacs, puis
+ * `le-pointage-et-les-rattrapages.md` S2) suit le même ordre — bacs, puis
  * contenants, puis réserve triée par SKU —, feuille fermée comprise, et rend
  * les pièces (`release`) ou les met de côté (`setAsidePacked`) selon le jour
  * (`UndeliveredGoods`).

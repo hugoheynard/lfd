@@ -128,8 +128,7 @@ export interface BasketCart {
 export interface BasketVerdicts {
   readonly lateFee: LateFeeAdjustment | null;
   /**
-   * **Le plafond d'un remplacement d'article** (`plan-pointage-avant-facture.md`,
-   * § 36, B2) : ce que les marchandises du complément peuvent coûter au plus,
+   * **Le plafond d'un remplacement d'article** (`le-pointage-et-les-rattrapages.md`) : ce que les marchandises du complément peuvent coûter au plus,
    * HT après les remises rejouées. Au-delà, une remise du dépassement entre en
    * dernière étape. Absent ou `null` : aucun plafond — tout autre chiffrage.
    */

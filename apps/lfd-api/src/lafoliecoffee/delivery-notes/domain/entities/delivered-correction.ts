@@ -24,8 +24,7 @@ export interface DeliveredCorrectionState {
 export type DeliveredCorrectionRecord = Omit<DeliveredCorrectionState, "replacesId" | "replacedAt">;
 
 /**
- * **Le livré d'un bon remis, corrigé après coup** (`plan-pointage-avant-facture.md`,
- * §§ 33 et 34) — ce qui est vraiment parti, quand personne ne l'a saisi au
+ * **Le livré d'un bon remis, corrigé après coup** (`le-pointage-et-les-rattrapages.md`) — ce qui est vraiment parti, quand personne ne l'a saisi au
  * départ. Elle produit la même forme qu'une décision de départ (les quantités
  * qui sont parties), et les écrivains du bon l'appliquent sans le savoir ;
  * mais elle n'en est pas une : aucun signal du colisage, aucun reste à livrer.

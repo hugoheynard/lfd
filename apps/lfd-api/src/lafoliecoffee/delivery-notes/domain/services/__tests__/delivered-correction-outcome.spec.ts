@@ -14,7 +14,7 @@ import {
 import { departingSourceOf } from "../departing-source.js";
 
 /**
- * Le livré corrigé, en pur (`plan-pointage-avant-facture.md`, §§ 33 et 34) :
+ * Le livré corrigé, en pur (`le-pointage-et-les-rattrapages.md`) :
  * la saisie jugée contre la commande avant tout calcul, puis une seule
  * fonction pour l'aperçu et le geste, aux arrondis mêmes du bon.
  */

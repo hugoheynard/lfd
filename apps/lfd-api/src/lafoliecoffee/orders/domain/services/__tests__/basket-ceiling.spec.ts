@@ -4,8 +4,7 @@ import type { BasketDiscount } from "../basket-terms.js";
 import { cappedDiscountOf, ceilingNetHtOf, CeilingOutsideLineHtError } from "../basket-ceiling.js";
 
 /**
- * **Le plafond d'un remplacement d'article** (`plan-pointage-avant-facture.md`,
- * § 36, B2) : le plus que le complément peut coûter, traduit du TTC au HT par
+ * **Le plafond d'un remplacement d'article** (`le-pointage-et-les-rattrapages.md`) : le plus que le complément peut coûter, traduit du TTC au HT par
  * l'arithmétique de la commande, et la remise du dépassement.
  */
 

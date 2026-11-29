@@ -121,8 +121,7 @@ function parseAddress(value: Prisma.JsonValue | null): BillingAddressPayload | n
  * annulées sont rendues** (c'est à l'état de le dire, pas à une liste qui les
  * cache) ; les **compléments constatés après coup sont écartés** — nés
  * remis le jour de leur origine, ils ne sont jamais attendus, ni au comptoir,
- * ni dans une tournée, ni dans « Proposer » (`plan-pointage-avant-facture.md`,
- * § 36, B1). Recopiées dans chaque adaptateur, elles divergeraient le jour où
+ * ni dans une tournée, ni dans « Proposer » (`le-pointage-et-les-rattrapages.md`). Recopiées dans chaque adaptateur, elles divergeraient le jour où
  * l'une se corrige — et le comptoir et le livreur verraient deux journées
  * différentes.
  */

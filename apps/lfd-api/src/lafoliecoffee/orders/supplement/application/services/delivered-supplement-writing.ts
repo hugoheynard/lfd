@@ -23,8 +23,7 @@ const DECLARED = "manual";
 
 /**
  * **Les écritures du complément**, dans l'unité de travail du geste et sous le
- * verrou de la ligne `orders` de l'origine (`plan-pointage-avant-facture.md`,
- * § 35, « L'ordre de P7 », et § 36) :
+ * verrou de la ligne `orders` de l'origine (`le-pointage-et-les-rattrapages.md`, « L'ordre de P7 », et § 36) :
  *
  * 1. la commande placée (`OrderRepository.place`), ses lignes et ses remises ;
  * 2. remise à l'instant et au jour de réception de l'origine

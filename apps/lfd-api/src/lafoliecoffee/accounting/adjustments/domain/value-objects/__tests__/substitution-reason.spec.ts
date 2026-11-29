@@ -1,7 +1,7 @@
 import { AdjustmentReasonInvalidError } from "../../errors/adjustment-errors.js";
 import { SubstitutionReason } from "../substitution-reason.js";
 
-/** Le motif d'un remplacement d'article (`plan-pointage-avant-facture.md`, § 35, partie 7). */
+/** Le motif d'un remplacement d'article (`le-pointage-et-les-rattrapages.md`, partie 7). */
 describe("SubstitutionReason", () => {
   it("dit le libellé, puis le texte saisi", () => {
     expect(SubstitutionReason.of("substitution_not_declared", "").describe()).toBe(

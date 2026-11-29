@@ -24,7 +24,7 @@ model OrderDiscount {
   rank                     Int
   /// `promotion` | `ceiling` (CHECK, valeurs irréversibles) : `ceiling` est la
   /// remise qui ramène le complément d'un remplacement au prix de l'article
-  /// remplacé (`plan-pointage-avant-facture.md`, § 36, B2) — sans promotion,
+  /// remplacé (`le-pointage-et-les-rattrapages.md`) — sans promotion,
   /// sous sa propre clé à la facture.
   kind                     String    @default("promotion")
   /// Opaque, sans clé étrangère ; `NULL` = remise reprise d'avant L9, ou

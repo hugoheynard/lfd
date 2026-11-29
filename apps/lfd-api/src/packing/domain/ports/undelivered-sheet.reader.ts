@@ -11,8 +11,7 @@ export interface UndeliveredSheetFacts {
 
 /**
  * La feuille de la commande (rang 1) d'un jour, lue sans verrou pour
- * l'aperçu de l'annulation constatée (`plan-pointage-avant-facture.md`,
- * § 30, mineurs). `null` : la liste à coliser ne l'a pas encore livrée.
+ * l'aperçu de l'annulation constatée (`le-pointage-et-les-rattrapages.md`, mineurs). `null` : la liste à coliser ne l'a pas encore livrée.
  */
 export abstract class UndeliveredSheetReader {
   abstract factsOf(serviceDay: string, orderId: string): Promise<UndeliveredSheetFacts | null>;

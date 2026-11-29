@@ -257,7 +257,7 @@ import { PrismaOrderRowsLock } from "./infrastructure/prisma-order-rows-lock.js"
  */
 @Module({
   // L'annulation constatée et le numéro d'une commande, que la validation à
-  // deux des rattrapages appelle (`plan-pointage-avant-facture.md`, § 29) :
+  // deux des rattrapages appelle (`le-pointage-et-les-rattrapages.md`) :
   // `OrdersModule` n'importe pas la comptabilité, il n'y a pas de cycle. Le
   // guichet du livré corrigé (§ 34) vient des bons de livraison, qui
   // n'importent pas la comptabilité non plus.

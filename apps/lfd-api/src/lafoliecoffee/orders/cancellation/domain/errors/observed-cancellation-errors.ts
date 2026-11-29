@@ -5,8 +5,7 @@ import {
 } from "../services/observed-cancellation-refusal.js";
 
 /**
- * Les refus de l'**annulation constatée** (`plan-pointage-avant-facture.md`,
- * §§ 29–30), en plus de ceux de l'annulation (`OrderNotCancellableError`).
+ * Les refus de l'**annulation constatée** (`le-pointage-et-les-rattrapages.md`), en plus de ceux de l'annulation (`OrderNotCancellableError`).
  */
 
 /** Un atelier, la tournée ou la garde du doublon refusent : rien n'est écrit. */

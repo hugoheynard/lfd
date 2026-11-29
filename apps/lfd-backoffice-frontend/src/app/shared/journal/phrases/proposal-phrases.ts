@@ -27,8 +27,7 @@ import {
 
 /**
  * **La validation à deux des rattrapages d'argent** (plan
- * `documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * §§ 26 et 29) — famille `accounting` du catalogue : une proposition faite,
+ * `documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`) — famille `accounting` du catalogue : une proposition faite,
  * validée, refusée, retirée, ou refusée par le propriétaire du geste.
  */
 

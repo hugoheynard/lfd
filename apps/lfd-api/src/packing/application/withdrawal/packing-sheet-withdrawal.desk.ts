@@ -97,8 +97,7 @@ export class PackingSheetWithdrawalDesk extends PackingWithdrawalDesk {
   }
 
   /**
-   * **La commande ne partira jamais** (`plan-pointage-avant-facture.md`,
-   * § 30 S2, révisé avec Hugo le 2026-11-29). Après le verrou de la feuille :
+   * **La commande ne partira jamais** (`le-pointage-et-les-rattrapages.md` S2, révisé avec Hugo le 2026-11-29). Après le verrou de la feuille :
    * retirée → rien de plus (la pierre tombale que ce geste pose part avec son
    * fait) ; colisée par l'ancien poste → `counted_sheet` ; un bac de
    * livraison hors de portée → `delivery_bin_loaded`. Sinon, bacs,

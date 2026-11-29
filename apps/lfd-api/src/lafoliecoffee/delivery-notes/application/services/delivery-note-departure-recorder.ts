@@ -43,7 +43,7 @@ export class DeliveryNoteDepartureRecorder {
 
   /**
    * **Les parts d'un bon remis dont le livré vient d'être corrigé**
-   * (`plan-pointage-avant-facture.md`, § 34, B2) : rejouées sur ses lignes
+   * (`le-pointage-et-les-rattrapages.md`) : rejouées sur ses lignes
    * neuves, elles REMPLACENT les anciennes — aucune, si le bon corrigé n'a
    * plus de remise. Dans l'unité de la correction, avant que le bon ne fige
    * sa version : la version figée porte les parts neuves.

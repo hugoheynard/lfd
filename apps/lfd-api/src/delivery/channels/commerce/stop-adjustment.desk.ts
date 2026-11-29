@@ -35,8 +35,7 @@ export interface ResolvedStopAdjustment {
 
 /**
  * **Le guichet de la livraison pour les rattrapages de la comptabilité**
- * (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 13.2 et § 19) — « Constater l'arrêt ».
+ * (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`) — « Constater l'arrêt ».
  *
  * Déclaré ET implémenté par la livraison, appelé par la comptabilité du
  * commerce DANS l'unité de travail où elle écrit sa trace : la clôture, la

@@ -2,7 +2,7 @@ import { TechnicalError } from "../../../../platform/shared/errors/app-error.js"
 
 /**
  * Le bon d'un complément constaté après coup n'est pas né remis
- * (`plan-pointage-avant-facture.md`, § 36 : « un `handOver` strict ») : un
+ * (`le-pointage-et-les-rattrapages.md` : « un `handOver` strict ») : un
  * bon existait déjà, ou l'aligneur n'a rien créé. Le complément ne part pas
  * sans son bon.
  */

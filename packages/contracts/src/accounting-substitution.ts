@@ -12,8 +12,7 @@ import {
 import { orderSaleUnitSchema } from "./order.js";
 
 /**
- * **Le remplacement d'un article** (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 35, partie 7, révisé par le § 36) : un article manquait, et l'équipe en a
+ * **Le remplacement d'un article** (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`, partie 7, révisé par le § 36) : un article manquait, et l'équipe en a
  * mis un autre à la place sans le saisir. En un seul geste, le bon remis de la
  * commande perd l'article remplacé (une nouvelle version, le solde suit) et le
  * remplaçant entre par un complément — jamais plus cher que ce que le bon a

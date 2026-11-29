@@ -7,7 +7,7 @@ import { routeKey, STAFF, type ScenarioSet } from "./scenario.js";
 
 const CONTROLLER = "lafoliecoffee/accounting/adjustments/http/admin-substitution.controller.ts";
 
-/** Le remplacement d'un article (`plan-pointage-avant-facture.md`, § 35, partie 7) : proposer. */
+/** Le remplacement d'un article (`le-pointage-et-les-rattrapages.md`, partie 7) : proposer. */
 export const SUBSTITUTION_SCENARIOS: ScenarioSet = {
   // Proposer : le rejeu ne réécrit pas la proposition, ne rejournalise rien,
   // ne resonne pas — et rien n'est remplacé tant que personne ne valide.

@@ -6,7 +6,7 @@ import { PackingStock } from "../packing-stock.js";
 
 /**
  * **Les pièces au bac d'une commande qui ne partira jamais** sont mises de
- * côté (`plan-pointage-avant-facture.md`, § 30 S2) : du bac au manquant,
+ * côté (`le-pointage-et-les-rattrapages.md` S2) : du bac au manquant,
  * jamais par le libre.
  */
 

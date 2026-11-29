@@ -4,8 +4,7 @@ import { z } from "zod";
  * **Le taux de commandes sans rattrapage** — la part des commandes servies
  * d'une période qui sont allées au bout par le flux d'exploitation, sans
  * aucun geste rattrapé après coup
- * (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 20 et § 23). Sous `b2b_accounting_adjustments:read`.
+ * (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`). Sous `b2b_accounting_adjustments:read`.
  */
 
 /** Une période demandée ne dépasse pas ces jours : au-delà, la demande est refusée. */

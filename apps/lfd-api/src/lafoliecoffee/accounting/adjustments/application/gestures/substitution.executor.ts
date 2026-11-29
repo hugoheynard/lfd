@@ -25,7 +25,7 @@ export type SubstitutionSeenDocument = z.infer<typeof substitutionSeenSchema>;
 
 /**
  * **Le remplacement d'un article, quatrième geste validé à deux**
- * (`plan-pointage-avant-facture.md`, § 35, partie 7, révisé par le § 36) : il
+ * (`le-pointage-et-les-rattrapages.md`, partie 7, révisé par le § 36) : il
  * enveloppe le guichet que les bons de livraison publient, `SubstitutionDesk`.
  * Les bons rejugent la correction, les commandes le complément, et le
  * remplacement compare `seen` sous le verrou de la commande avant d'écrire

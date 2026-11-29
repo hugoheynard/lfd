@@ -1,8 +1,7 @@
 /**
  * **« Atteste cette remise, constatée après coup »** — ce que la livraison
  * demande au retrait quand la comptabilité constate qu'un arrêt resté ouvert
- * a bien été remis (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 13.2, R2, et § 18, B2).
+ * a bien été remis (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`, et § 18, B2).
  *
  * Déclaré par la livraison, implémenté par le retrait, qui garde la remise et
  * sa règle — celle de la porte. Un port à part de `DoorstepHandoverAttestor`

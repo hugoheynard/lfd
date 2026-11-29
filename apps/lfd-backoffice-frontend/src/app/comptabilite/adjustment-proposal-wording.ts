@@ -1,7 +1,6 @@
 /**
  * Les mots de **la validation à deux des rattrapages** (plan
- * `documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * §§ 29, 30, 32, 33 et 35) : la cause d'une annulation constatée, jusqu'où la
+ * `documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`) : la cause d'une annulation constatée, jusqu'où la
  * commande est allée, ce que devient sa marchandise, ce que l'argent fait,
  * ce que chaque geste dit de lui-même, et le sort d'une proposition.
  *
@@ -108,7 +107,7 @@ export function seenAfter(seen: ObservedCancellationSeenView): string {
   }
 }
 
-/** Le titre d'un livré corrigé (`plan-pointage-avant-facture.md`, § 33). */
+/** Le titre d'un livré corrigé (`le-pointage-et-les-rattrapages.md`). */
 export const DELIVERED_CORRECTION_TITLE = 'Livré corrigé';
 
 /** « Bon remis — 42,50 € » : le montant facturable que l'auteur a vu. */
@@ -133,7 +132,7 @@ export function supplementSeenAfter(seen: DeliveredSupplementSeenView): string {
   return `Complément — ${euros(seen.totalCents)} TTC`;
 }
 
-/** Le titre d'un remplacement d'article (`plan-pointage-avant-facture.md`, § 35, partie 7). */
+/** Le titre d'un remplacement d'article (`le-pointage-et-les-rattrapages.md`, partie 7). */
 export const SUBSTITUTION_TITLE = 'Article remplacé';
 
 /** « Bon remis — 42,50 € » : ce que le client payait avant le remplacement. */

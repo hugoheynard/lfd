@@ -14,7 +14,7 @@ const SEPARATOR = " — ";
 const OTHER: DeliveredCorrectionReasonCode = "other";
 
 /**
- * **Le motif d'un livré corrigé** (`plan-pointage-avant-facture.md`, § 33) —
+ * **Le motif d'un livré corrigé** (`le-pointage-et-les-rattrapages.md`) —
  * un code de la liste du geste, que le taux de commandes sans rattrapage
  * détaille, et un texte libre, obligatoire pour « Autre ». Le motif en toutes
  * lettres (« Manque non déclaré au départ — deux croissants écrasés ») est ce

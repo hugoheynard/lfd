@@ -38,7 +38,7 @@ type Possible = Extract<DeliveredSupplementPreviewView, { kind: 'possible' }>;
 
 /**
  * **« Un article en plus »** livré sur un bon remis, jamais saisi (plan
- * `plan-pointage-avant-facture.md`, § 35 révisé par le § 36) : l'article,
+ * `le-pointage-et-les-rattrapages.md` révisé par le § 36) : l'article,
  * désigné par sa référence (le contrat ne prend qu'un SKU), son unité et sa
  * quantité, le motif, sa précision, et l'aperçu — le complément au prix de la
  * passation de l'origine, remis le jour de l'origine, sans frais de port —

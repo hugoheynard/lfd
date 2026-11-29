@@ -29,7 +29,7 @@ const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * **Ce que la vue par clôture lit**, une fois pour toute la fenêtre
- * (`plan-pointage-avant-facture.md`, § 28, B2) : l'assiette de l'émission sur
+ * (`le-pointage-et-les-rattrapages.md`) : l'assiette de l'émission sur
  * `[plancher, dernière clôture[`, qui paie pour qui, où en est la facture, ses
  * issues rangées, ce qui range les bons en factures (mandats, moyens, fiches
  * Chorus — `readMonthlyFacts`, la lecture de l'émission), les manques des

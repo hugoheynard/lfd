@@ -1,8 +1,7 @@
 /**
  * **Les commandes dont l'arrêt est resté ouvert**, publiées par la livraison
  * pour le taux de commandes sans rattrapage
- * (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 23, « Où »). Déclaré ET implémenté par la livraison, lu par la
+ * (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`, « Où »). Déclaré ET implémenté par la livraison, lu par la
  * comptabilité du commerce : une commande servie qui garde un arrêt ouvert
  * n'est pas passée par le flux, même remise au comptoir.
  *

@@ -1,6 +1,6 @@
 /**
  * **L'annulation constatée d'une livraison posée sur une tournée**
- * (`plan-pointage-avant-facture.md`, § 29 V1, § 30) : un arrêt vivant refuse,
+ * (`le-pointage-et-les-rattrapages.md` V1, § 30) : un arrêt vivant refuse,
  * et la sortie dépend de la tournée — la retirer au dépôt (« Retirer de la
  * tournée », « Décharger » d'abord un bac chargé), ou constater l'arrêt d'une
  * tournée partie. Rien n'est écrit.

@@ -6,8 +6,7 @@ import type { BasketCeiling } from "./basket-pricing-context.js";
 import type { BasketDiscount } from "./basket-terms.js";
 
 /**
- * **Le plafond d'un complément de remplacement** (`plan-pointage-avant-facture.md`,
- * § 35, partie 7, révisé par le § 36, B2) — pur.
+ * **Le plafond d'un complément de remplacement** (`le-pointage-et-les-rattrapages.md`, partie 7, révisé par le § 36, B2) — pur.
  *
  * Le remplaçant ne coûte jamais plus que ce que la correction retire au bon de
  * la commande. Le plafond se donne en TTC (la baisse du facturable du bon),

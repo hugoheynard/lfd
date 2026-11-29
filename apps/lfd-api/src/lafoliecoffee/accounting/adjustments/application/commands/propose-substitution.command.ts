@@ -7,7 +7,7 @@ import type {
 /**
  * **« Un article remplacé »** — proposer le remplacement constaté après coup
  * d'un article d'une commande remise, qu'une autre personne validera
- * (`plan-pointage-avant-facture.md`, § 35, partie 7). Rien n'est écrit sur la
+ * (`le-pointage-et-les-rattrapages.md`, partie 7). Rien n'est écrit sur la
  * commande ici.
  *
  * `staffUserId` est l'id de la FICHE, reçu de la porte — jamais du corps.

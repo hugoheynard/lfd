@@ -65,7 +65,7 @@ function alreadyApproved(proposal: AdjustmentProposal): ProposalApproval | null 
 }
 
 /**
- * **Valider une proposition** (`plan-pointage-avant-facture.md`, § 26, révisé
+ * **Valider une proposition** (`le-pointage-et-les-rattrapages.md`, révisé
  * par le § 30). Trois temps, et jamais une seule transaction — le propriétaire
  * garde les siennes, et son ordre avec Stripe :
  *

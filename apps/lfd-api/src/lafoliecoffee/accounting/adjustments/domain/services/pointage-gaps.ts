@@ -5,7 +5,7 @@ import type { InvoiceableOrder } from "../../../domain/services/monthly-invoicin
 
 /**
  * **Les écarts de v1** d'un bon que la facture prendrait
- * (`plan-pointage-avant-facture.md`, § 27, « Les écarts de v1 ») — ceux que
+ * (`le-pointage-et-les-rattrapages.md`, « Les écarts de v1 ») — ceux que
  * le dépôt sait lire aujourd'hui, une liste fermée :
  *
  * - `unsettled` : remis, et son solde n'est pas posé (le bloqueur

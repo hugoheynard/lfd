@@ -12,7 +12,7 @@ export type PackingWithdrawalOutcome = "withdrawn" | "packed" | "delivery_bin";
 
 /**
  * Ce que le colisage a constaté d'une commande qui ne partira jamais
- * (`plan-pointage-avant-facture.md`, § 30 S2) :
+ * (`le-pointage-et-les-rattrapages.md` S2) :
  *
  * - `withdrawn` — la feuille est retirée (ou l'était déjà), même fermée ; ses
  *   contenants vivants sont annulés, leurs bacs de livraison aussi, et les

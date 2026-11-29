@@ -1,7 +1,6 @@
 /**
  * E2E — **la facture carte ne lit pas le pointage**
- * (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 16, « Ce qui ne change pas », et § 28).
+ * (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`, « Ce qui ne change pas », et § 28).
  *
  * Le réglage « Le pointage retient la facture » allumé depuis dix jours, une
  * commande carte pro remise et payée, jamais pointée : sa facture acquittée

@@ -17,7 +17,7 @@ import { ProposeDeliveredSupplementCommand } from "../propose-delivered-suppleme
 import { ProposeDeliveredSupplementHandler } from "../propose-delivered-supplement.handler.js";
 
 /**
- * « Un article en plus » — proposer (`plan-pointage-avant-facture.md`, §§ 35
+ * « Un article en plus » — proposer (`le-pointage-et-les-rattrapages.md`
  * et 36) : l'aperçu refait côté serveur par le guichet des commandes, `seen`
  * comparé, une proposition vivante par commande, aucun complément écrit.
  */

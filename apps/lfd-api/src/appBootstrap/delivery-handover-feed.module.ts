@@ -19,7 +19,7 @@ import { HandoverModule } from "../handover/handover.module.js";
  *   publier (B1) ;
  * - `DeclaredHandoverAttestor` — « atteste cette remise, constatée après
  *   coup », quand la comptabilité constate un arrêt resté ouvert
- *   (`plan-pointage-avant-facture.md`, § 13.2, R2).
+ *   (`le-pointage-et-les-rattrapages.md`).
  *
  * « Elles sont parties » et « elles sont revenues » ne passent plus par ici
  * depuis le 2026-10-06 (`plan-depart-durable.md`, DD1) : ce sont des faits

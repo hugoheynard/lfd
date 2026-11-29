@@ -18,7 +18,7 @@ import { RetractPointageCommand } from "./retract-pointage.command.js";
 export const RETRACT_POINTAGE_GESTURE = "accounting.adjustments.retract-pointage";
 
 /**
- * **Dépointer un bon** (`plan-pointage-avant-facture.md`, § 27, P2). Sous le
+ * **Dépointer un bon** (`le-pointage-et-les-rattrapages.md`). Sous le
  * verrou de la ligne `orders` — celui de l'émission et du pointage —, le
  * pointage vivant se retire, avec son auteur et son fait au journal. Une
  * facture qui relit le bon après lui le trouve « à pointer », et se retient.

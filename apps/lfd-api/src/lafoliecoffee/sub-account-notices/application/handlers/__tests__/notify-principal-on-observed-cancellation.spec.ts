@@ -15,7 +15,7 @@ import { NotifyPrincipalOnOrderCancelled } from "../notify-principal-on-order-ca
 
 /**
  * L'avis au compte principal se tait avec le client
- * (`plan-pointage-avant-facture.md`, § 30) : une annulation constatée que
+ * (`le-pointage-et-les-rattrapages.md`) : une annulation constatée que
  * l'équipe n'a pas choisi d'annoncer ne s'annonce à personne.
  */
 

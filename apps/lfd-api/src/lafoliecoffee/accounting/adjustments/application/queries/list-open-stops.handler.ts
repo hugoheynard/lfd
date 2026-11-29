@@ -7,8 +7,7 @@ import { ListOpenStopsQuery } from "./list-open-stops.query.js";
 
 /**
  * **« Arrêts ouverts »**
- * (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 19) — la lecture que la livraison publie, sous le droit des
+ * (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`) — la lecture que la livraison publie, sous le droit des
  * rattrapages : les arrêts de commande sans sort des tournées RENTRÉES, et
  * ceux des tournées parties d'un jour antérieur à aujourd'hui (heure de
  * Paris) jamais rentrées. Comptés et paginés par la livraison.

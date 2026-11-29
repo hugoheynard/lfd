@@ -21,7 +21,7 @@ export class DepartureSourcesConflictError extends TechnicalError {
 
 /**
  * **Ce qui est parti, pour les trois écrivains du bon** — le suivi, le
- * réconciliateur et la prévision (`plan-pointage-avant-facture.md`, § 34) :
+ * réconciliateur et la prévision (`le-pointage-et-les-rattrapages.md`) :
  * la décision de départ du rang 1, OU le livré corrigé après la remise, sous
  * la même forme. Une seule entrée : un écrivain qui n'y passerait pas
  * réécrirait un bon corrigé sur la commande entière.

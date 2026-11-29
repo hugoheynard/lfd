@@ -3,7 +3,7 @@ import { HandoverAfterTheFact } from "../handover-after-the-fact.js";
 
 /**
  * Les bornes d'une remise constatée après coup à l'arrêt d'une tournée
- * (`plan-pointage-avant-facture.md`, § 18, B2) : sans heure, le départ de la
+ * (`le-pointage-et-les-rattrapages.md`) : sans heure, le départ de la
  * tournée — un fait vrai —, jamais l'enregistrement ; une heure déclarée ne
  * précède ni la passation, ni ce départ. Dates absolues comparées entre elles
  * seulement, jamais à l'horloge.

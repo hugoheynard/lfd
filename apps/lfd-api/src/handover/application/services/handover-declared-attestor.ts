@@ -12,7 +12,7 @@ import { HandoverAttestation } from "./handover-attestation.service.js";
 /**
  * **« Atteste cette remise, constatée après coup »** — la réponse du retrait
  * au canal de la livraison, quand la comptabilité constate qu'un arrêt resté
- * ouvert a bien été remis (`plan-pointage-avant-facture.md`, § 13.2, R2).
+ * ouvert a bien été remis (`le-pointage-et-les-rattrapages.md`).
  *
  * Le sujet relu au commerce, puis `HandoverAttestation.attestAfterTheFactAtStop`
  * — le verrou de la commande, la course et le fait de tout retrait, la règle

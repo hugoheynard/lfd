@@ -1,6 +1,6 @@
 /**
  * **La tournée d'un arrêt**, pour constater après coup un arrêt resté ouvert
- * (`plan-pointage-avant-facture.md`, § 13.2) : la comptabilité ne connaît que
+ * (`le-pointage-et-les-rattrapages.md`) : la comptabilité ne connaît que
  * l'arrêt. Un port à part de `DeliveryRoundRepository` (ISP) : il ne charge
  * rien, il dit où aller verrouiller.
  */

@@ -1,8 +1,7 @@
 import { BusinessError } from "../../../../platform/shared/errors/app-error.js";
 
 /**
- * Les refus propres au **remplacement d'un article** (`plan-pointage-avant-facture.md`,
- * § 35, partie 7, révisé par le § 36). Ceux de la correction du bon (P6) et
+ * Les refus propres au **remplacement d'un article** (`le-pointage-et-les-rattrapages.md`, partie 7, révisé par le § 36). Ceux de la correction du bon (P6) et
  * du complément (P7) s'y ajoutent tels quels : un remplacement est l'un et
  * l'autre. Lus par la comptabilité dans l'aperçu, puis par le validateur
  * quand une proposition échoue.

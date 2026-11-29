@@ -4,7 +4,7 @@ import type { PayerCommitmentSheet } from "../public-commitment-blocker.js";
 import { frozenOrder } from "./collection-fixtures.js";
 
 /**
- * Le pointage passe AVANT le devis (`plan-pointage-avant-facture.md`, § 28,
+ * Le pointage passe AVANT le devis (`le-pointage-et-les-rattrapages.md`,
  * B3) : un groupe dont un bon facturable retient la facture n'est pas rangé
  * en devis — il reste entier sur le chemin de la facture, qui le retient.
  */

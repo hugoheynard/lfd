@@ -105,8 +105,7 @@ import { ProductionModule } from "../production/production.module.js";
     // fournil ; la pierre tombale lit l'en-tête que le fournil publie.
     { provide: PackingWithdrawalDesk, useExisting: PackingSheetWithdrawalDesk },
     { provide: OrderPackingStateReader, useExisting: PrismaOrderPackingStateReader },
-    // L'aperçu de l'annulation constatée (`plan-pointage-avant-facture.md`,
-    // § 30) — le colisage déclare ET implémente, le commerce le lit sans verrou.
+    // L'aperçu de l'annulation constatée (`le-pointage-et-les-rattrapages.md`) — le colisage déclare ET implémente, le commerce le lit sans verrou.
     { provide: UndeliveredClosurePreviewReader, useExisting: PackingUndeliveredClosurePreview },
     { provide: InscribedOrderHeaderReader, useExisting: DayInscribedOrderHeaderReader },
     // L'étiquette d'un sac (2026-10-25) : l'acheminement et le créneau, titrés

@@ -118,7 +118,7 @@ export {
   OrderDeliveryHistoryReader,
   type OrderDeliveryStopFact,
 } from "./order-delivery-history.reader.js";
-// Les rattrapages de la comptabilité (plan-pointage-avant-facture.md, § 19 et § 23) :
+// Les rattrapages de la comptabilité (le-pointage-et-les-rattrapages.md) :
 // déclarés ET implémentés par la livraison, appelés par la comptabilité.
 export {
   StopAdjustmentDesk,
@@ -127,7 +127,7 @@ export {
 } from "./stop-adjustment.desk.js";
 export { OpenStopsReader, type OpenStop, type OpenStopsPage } from "./open-stops.reader.js";
 export { OpenStopOrdersReader } from "./open-stop-orders.reader.js";
-// L'annulation constatée (plan-pointage-avant-facture.md, §§ 29–30) : déclaré
+// L'annulation constatée (le-pointage-et-les-rattrapages.md) : déclaré
 // ET implémenté par la livraison, lu par le commerce avant d'annuler.
 export { OrderLiveStopReader, type OrderLiveStop } from "./order-live-stop.reader.js";
 // « Transfert reçu », fait durable (lot R3e, 2026-10-22) : déclaré ET écrit

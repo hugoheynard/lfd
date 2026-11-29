@@ -1,7 +1,6 @@
 /**
  * E2E des **rattrapages de la comptabilité** — « Enregistrer le retrait »
- * (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 19 à 21, lot P3).
+ * (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`).
  *
  * Ce que seul le vrai Postgres prouve :
  * - une commande servie hier, que personne n'a constatée, enregistrée à une

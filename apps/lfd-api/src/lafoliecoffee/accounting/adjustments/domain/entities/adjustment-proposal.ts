@@ -93,7 +93,7 @@ export interface ProposalDraft extends Pick<
 
 /**
  * **Une proposition de rattrapage d'argent** — la validation à deux
- * (`plan-pointage-avant-facture.md`, §§ 26, 29 et 30) : une personne
+ * (`le-pointage-et-les-rattrapages.md`) : une personne
  * propose, une autre valide, et le geste n'a lieu qu'à la validation.
  *
  * ```

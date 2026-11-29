@@ -8,7 +8,7 @@ import { DomainError } from "../../../../platform/shared/errors/app-error.js";
  * écrite depuis le tarif reçu du référentiel). Relire un panier public à une
  * date le rescellerait donc au prix pro — un chiffre plausible et faux. Un
  * seul chemin pose cette question : `OrderLinePricing.resolveAsPlacedOn`, le
- * complément constaté après coup (`plan-pointage-avant-facture.md`, § 36) ;
+ * complément constaté après coup (`le-pointage-et-les-rattrapages.md`) ;
  * `resolve` et `explain` ne reçoivent aucun instant. Le complément traduit ce
  * refus en sa propre phrase.
  */

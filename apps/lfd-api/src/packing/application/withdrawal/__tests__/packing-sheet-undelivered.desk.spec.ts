@@ -16,7 +16,7 @@ import {
 /**
  * **La feuille d'une commande qui ne partira jamais** —
  * `PackingSheetWithdrawalDesk.closeUndelivered`
- * (`plan-pointage-avant-facture.md`, § 30 S2, révisé avec Hugo le
+ * (`le-pointage-et-les-rattrapages.md` S2, révisé avec Hugo le
  * 2026-11-29) : la marchandise revient à la réserve d'un jour d'aujourd'hui
  * ou à venir, et se met de côté pour un jour passé.
  *

@@ -13,7 +13,7 @@ import type { CeilingDiscount, DraftOrderInput } from "./order-shapes.js";
 
 /**
  * **La remise de plafond dans la composition `line_ht`**
- * (`plan-pointage-avant-facture.md`, § 36, B2) — la dernière étape de la
+ * (`le-pointage-et-les-rattrapages.md`) — la dernière étape de la
  * chaîne, après les remises de promotion, sur toutes les lignes.
  *
  * L'agrégat ne fait confiance à aucun appelant : les remises de promotion

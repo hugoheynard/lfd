@@ -1,7 +1,6 @@
 /**
  * E2E — **le pointage retient la facture** (plan
- * `documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 16, § 27 et § 28).
+ * `documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`).
  *
  * Ce que seul le vrai serveur prouve :
  * - un payeur au mensuel, deux bons soldés dont un pointé : la facture du mois

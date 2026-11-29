@@ -2,8 +2,7 @@ import { BusinessError, ResourceNotFoundError } from "../../../platform/shared/e
 
 /**
  * Les refus de **« Constater l'arrêt »**
- * (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 13.2, R2) — lus à la comptabilité, onglet « Arrêts ouverts », par qui n'a
+ * (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`) — lus à la comptabilité, onglet « Arrêts ouverts », par qui n'a
  * ni la tournée ni le code sous les yeux : chacun nomme le cas réel et le
  * geste de sortie.
  */

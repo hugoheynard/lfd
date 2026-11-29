@@ -367,7 +367,7 @@ export class PackingStock {
 
   /**
    * **Des pièces au bac d'une commande qui ne partira jamais, d'un jour
-   * passé**, sont mises de côté (`plan-pointage-avant-facture.md`, § 30 S2 ;
+   * passé**, sont mises de côté (`le-pointage-et-les-rattrapages.md` S2 ;
    * `undeliveredGoodsOf`) : elles quittent le bac et passent au manquant, sans
    * jamais repasser par le libre — la réserve d'un jour passé ne sert plus, la
    * rendre gonflerait un stock qui n'existe plus. L'invariant `au bac + rendu + envoyé + manquant ≤ reçu`

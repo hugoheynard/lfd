@@ -23,7 +23,7 @@ export interface RejectProposalDialogData {
 
 /**
  * **« Refuser »** une proposition de rattrapage (plan
- * `plan-pointage-avant-facture.md`, § 29) : la note est obligatoire, et
+ * `le-pointage-et-les-rattrapages.md`) : la note est obligatoire, et
  * l'auteur la lira dans « Mes propositions ». Rien ne change sur la commande.
  * Le refus du serveur s'affiche tel quel, le dialogue reste ouvert ; la clé
  * d'intention suit la note : un double clic ne refuse pas deux fois.

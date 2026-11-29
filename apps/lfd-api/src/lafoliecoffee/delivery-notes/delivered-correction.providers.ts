@@ -13,8 +13,7 @@ import { SubstitutionDesk } from "./domain/ports/substitution.desk.js";
 import { PrismaDeliveredCorrectionRepository } from "./infrastructure/prisma-delivered-correction.repository.js";
 
 /**
- * **Le livré corrigé après la remise** (`plan-pointage-avant-facture.md`,
- * §§ 33 et 34) : l'entrée unique des écrivains du bon (`DepartureSources`), le
+ * **Le livré corrigé après la remise** (`le-pointage-et-les-rattrapages.md`) : l'entrée unique des écrivains du bon (`DepartureSources`), le
  * guichet que la validation à deux de la comptabilité injecte
  * (`DeliveredCorrectionDesk`, exporté), son juge, ses écritures, et le dépôt
  * de `delivery_note_correction` sous ses deux ports. À part du module, qui

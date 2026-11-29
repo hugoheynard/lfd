@@ -23,8 +23,7 @@ import type { ObservedCancellationSteps } from "./observed-cancellation-steps.js
 
 /**
  * **Les règles du geste constaté**, partagées par l'aperçu (sans verrou) et
- * par le geste (hors verrou, puis sous verrou) — `plan-pointage-avant-facture.md`,
- * § 30 B2, S3 : l'issue et `seen` par UNE fonction pure, la garde du doublon,
+ * par le geste (hors verrou, puis sous verrou) — `le-pointage-et-les-rattrapages.md` B2, S3 : l'issue et `seen` par UNE fonction pure, la garde du doublon,
  * l'arrêt vivant. Elles disent donc la même chose aux deux moments.
  */
 @Injectable()

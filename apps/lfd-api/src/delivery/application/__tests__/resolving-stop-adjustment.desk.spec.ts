@@ -35,8 +35,7 @@ import { AfterTheFactBringBack } from "../after-the-fact-bring-back.js";
 import { ResolvingStopAdjustmentDesk } from "../resolving-stop-adjustment.desk.js";
 
 /**
- * « Constater l'arrêt », côté livraison (`plan-pointage-avant-facture.md`,
- * § 13.2, § 18) : la tournée verrouillée AVANT que le retrait ne verrouille
+ * « Constater l'arrêt », côté livraison (`le-pointage-et-les-rattrapages.md`) : la tournée verrouillée AVANT que le retrait ne verrouille
  * la commande, l'arrêt clos par l'agrégat, et selon l'issue l'attestation
  * après coup ou le fait durable du retour. Instants comparés entre eux
  * seulement, jamais au mur.

@@ -1,6 +1,6 @@
 /**
  * **Un payeur dans sa clôture** — ses factures, leurs bons, leur pointage et
- * leurs écarts de v1 (`plan-pointage-avant-facture.md`, § 27 et § 28).
+ * leurs écarts de v1 (`le-pointage-et-les-rattrapages.md`).
  */
 export class GetPointageClosurePayerQuery {
   constructor(

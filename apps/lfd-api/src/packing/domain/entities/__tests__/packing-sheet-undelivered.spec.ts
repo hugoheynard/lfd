@@ -6,7 +6,7 @@ import { PackingSheet } from "../packing-sheet.js";
 
 /**
  * **La commande ne partira jamais** — `PackingSheet.closeUndelivered`
- * (`plan-pointage-avant-facture.md`, § 30 S2) : la seule sortie d'une
+ * (`le-pointage-et-les-rattrapages.md` S2) : la seule sortie d'une
  * feuille fermée. Instants recopiés, jamais comparés à l'horloge.
  */
 

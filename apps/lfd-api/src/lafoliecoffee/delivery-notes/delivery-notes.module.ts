@@ -75,7 +75,7 @@ import {
  *
  * Il publie aussi le guichet du livré corrigé (`DeliveredCorrectionDesk`),
  * que la validation à deux de la comptabilité injecte
- * (`plan-pointage-avant-facture.md`, § 34), et répond à ce que le complément
+ * (`le-pointage-et-les-rattrapages.md`), et répond à ce que le complément
  * constaté après coup déclare (§§ 35 et 36) : le bon de l'origine, son
  * engagement, et le bon du complément né remis. Et le guichet du remplacement
  * d'un article (`SubstitutionDesk`, § 35, partie 7), qui compose les deux.

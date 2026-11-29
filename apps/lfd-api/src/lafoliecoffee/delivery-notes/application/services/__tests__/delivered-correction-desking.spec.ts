@@ -16,7 +16,7 @@ import {
 } from "../../__tests__/delivered-correction-doubles.js";
 
 /**
- * Le guichet du livré corrigé (`plan-pointage-avant-facture.md`, § 33 révisé
+ * Le guichet du livré corrigé (`le-pointage-et-les-rattrapages.md` révisé
  * par le § 34) : chaque refus avec sa phrase, `seen` comparé sous verrou, et,
  * quand tout tient, la correction, le bon v+1, ses parts, le solde et le fait
  * dans une seule unité.

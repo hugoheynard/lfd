@@ -40,7 +40,7 @@ export class SupplementLinkSubstitutionError extends DomainError {
 }
 
 /**
- * Ce qu'un remplacement remplace (`plan-pointage-avant-facture.md`, § 35,
+ * Ce qu'un remplacement remplace (`le-pointage-et-les-rattrapages.md`,
  * partie 7) : l'article du bon remis de l'origine, dans l'unité de sa ligne,
  * et la correction qui l'en retire, écrite dans la même unité.
  */
@@ -68,7 +68,7 @@ export interface SupplementLinkState {
 
 /**
  * **Le lien d'un complément à sa commande d'origine**
- * (`plan-pointage-avant-facture.md`, § 35, § 6) : écrit une fois, avec la
+ * (`le-pointage-et-les-rattrapages.md`) : écrit une fois, avec la
  * commande, dans la même unité ; la base exige qu'un complément ait le sien
  * au COMMIT. Il dit pourquoi le complément existe — la proposition validée,
  * qui l'a constaté, le motif — et ne change plus.

@@ -7,8 +7,7 @@ import {
 import { remittedOrder } from "../../__tests__/delivered-correction-doubles.js";
 
 /**
- * Les parts de remise d'un bon corrigé après la remise (`plan-pointage-avant-facture.md`,
- * § 34, B2) : elles REMPLACENT les anciennes, aucune quand le bon n'a plus de
+ * Les parts de remise d'un bon corrigé après la remise (`le-pointage-et-les-rattrapages.md`) : elles REMPLACENT les anciennes, aucune quand le bon n'a plus de
  * remise.
  */
 

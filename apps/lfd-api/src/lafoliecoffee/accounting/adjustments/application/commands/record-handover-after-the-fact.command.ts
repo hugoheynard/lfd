@@ -3,8 +3,7 @@ import type { HandoverAdjustmentReasonCode } from "@lfd/contracts";
 /**
  * **« Enregistrer le retrait »** — la comptabilité enregistre après coup le
  * retrait d'une commande servie que personne n'a constaté
- * (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 19, P3).
+ * (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`).
  *
  * `staffUserId` est l'id de la FICHE, reçu de la porte — jamais du corps.
  */

@@ -14,8 +14,7 @@ export type StopAfterTheFactOutcome =
 /**
  * **« Constater l'arrêt »** — la comptabilité clôt après coup l'arrêt resté
  * ouvert d'une tournée partie, rentrée ou non
- * (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 13.2, § 18 et § 19).
+ * (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`).
  *
  * `staffUserId` est l'id de la FICHE, reçu de la porte — jamais du corps.
  */

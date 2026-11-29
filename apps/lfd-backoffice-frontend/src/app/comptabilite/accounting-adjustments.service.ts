@@ -47,8 +47,7 @@ export interface AdjustmentProposalsRequest {
 
 /**
  * **Les rattrapages de la comptabilité** (plan
- * `documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 19, § 21, § 29, § 33 et § 35). Lire : `b2b_accounting_adjustments:read` ; enregistrer
+ * `documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`). Lire : `b2b_accounting_adjustments:read` ; enregistrer
  * un geste oublié, pointer, dépointer, proposer ou retirer une proposition :
  * `b2b_accounting_adjustments:write` ; valider ou refuser :
  * `b2b_accounting_adjustments_approval:write`.

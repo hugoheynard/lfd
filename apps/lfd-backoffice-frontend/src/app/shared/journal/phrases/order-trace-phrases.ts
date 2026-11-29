@@ -65,7 +65,7 @@ const notePrinted: Phrase = (fact) => {
 /**
  * « Camille Martin a validé la correction du livré du bon BL-142-1 (version 2)
  * de la commande ORD-142 » — le livré corrigé après la remise
- * (`plan-pointage-avant-facture.md`, §§ 33 et 34). L'auteur de la proposition,
+ * (`le-pointage-et-les-rattrapages.md`). L'auteur de la proposition,
  * le livré et les montants avant et après sont au détail.
  */
 const deliveredCorrected: Phrase = (fact) => {

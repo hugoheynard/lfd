@@ -4,8 +4,7 @@ import type { OrderSubstitution } from "../../../orders/supplement/domain/ports/
 import type { SubstitutedOnNote } from "./undelivered-lines.js";
 
 /**
- * **Ce qu'un bon dit d'un remplacement d'article** (`plan-pointage-avant-facture.md`,
- * § 35, partie 7) — pur. Le bon de la commande d'origine dit, sous « Non
+ * **Ce qu'un bon dit d'un remplacement d'article** (`le-pointage-et-les-rattrapages.md`, partie 7) — pur. Le bon de la commande d'origine dit, sous « Non
  * livré », par quoi l'article a été remplacé ; le bon du complément dit ce
  * qu'il remplace.
  */

@@ -14,7 +14,7 @@ const GAP = 3 * MM;
 
 /**
  * « Non livré : 3 × Gros florentin lait, 250 g × Brioche. » — et, pour un
- * article remplacé (`plan-pointage-avant-facture.md`, § 35, partie 7),
+ * article remplacé (`le-pointage-et-les-rattrapages.md`, partie 7),
  * « 2 × Baguette tradition — remplacée par 2 × Pain de campagne (BL CMD-1050-1) ».
  * Le bon d'un complément de remplacement dit, lui, « En remplacement de
  * 2 × Baguette tradition (CMD-1042). ». `null` sans rien à dire.

@@ -31,7 +31,7 @@ export interface PeriodQuoteSplit {
  * sans rien à mettre en devis n'en fait pas.
  *
  * Un groupe dont un bon retient la facture faute de pointage (`notPointed`,
- * `plan-pointage-avant-facture.md`, § 28, B3), ou parce qu'un rattrapage
+ * `le-pointage-et-les-rattrapages.md`), ou parce qu'un rattrapage
  * d'argent y attend sa validation (`adjustmentPendingSince`, § 29), n'est pas
  * rangé en devis : il reste en entier sur le chemin de la facture, qui le
  * retient en le nommant.

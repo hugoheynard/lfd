@@ -40,7 +40,7 @@ export {
   type HandoverPublication,
   type StagedHandoverProofs,
 } from "./doorstep-handover.attestor.js";
-// Le rattrapage d'un arrêt resté ouvert (plan-pointage-avant-facture.md, § 13.2).
+// Le rattrapage d'un arrêt resté ouvert (le-pointage-et-les-rattrapages.md).
 export {
   DeclaredHandoverAttestor,
   type DeclaredHandover,

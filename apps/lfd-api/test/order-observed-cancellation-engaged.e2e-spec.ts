@@ -1,6 +1,5 @@
 /**
- * **Une commande engagée ne se constate pas annulée** (`plan-pointage-avant-facture.md`,
- * § 29 V1) : la règle garde le refus de l'engagement comptable — la sortie est
+ * **Une commande engagée ne se constate pas annulée** (`le-pointage-et-les-rattrapages.md` V1) : la règle garde le refus de l'engagement comptable — la sortie est
  * l'avoir. Sur la scène de l'annulation au compte (horloge fixe, facture du
  * mois émise par sa vraie route).
  */

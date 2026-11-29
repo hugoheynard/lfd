@@ -50,7 +50,7 @@ type Verdict = "close" | "correct" | "frozen" | "fine" | "unsettled";
  * réconciliateur pour l'existant ({@link reconcile}, chaque écriture dans sa
  * propre transaction sous le verrou de la commande), et le livré corrigé
  * après la remise ({@link correctLocked}, dans l'unité de la correction,
- * `plan-pointage-avant-facture.md` § 34). L'exclusion entre le suivi et le
+ * `le-pointage-et-les-rattrapages.md`). L'exclusion entre le suivi et le
  * réconciliateur tient au `WHERE billable_total_cents IS NULL` de la pose ;
  * la correction tient le verrou de la commande.
  *

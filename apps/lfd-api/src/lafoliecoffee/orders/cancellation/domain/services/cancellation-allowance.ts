@@ -10,8 +10,7 @@ import type { CustomerCancellationStage } from "@lfd/contracts";
  * staff suit la limite du particulier (décision 6 de C7), et un pro n'est
  * jamais concerné.
  *
- * `observed` — l'annulation CONSTATÉE (`plan-pointage-avant-facture.md`,
- * §§ 29–30) : une commande qui ne partira jamais, jusqu'à « prête » comprise,
+ * `observed` — l'annulation CONSTATÉE (`le-pointage-et-les-rattrapages.md`) : une commande qui ne partira jamais, jusqu'à « prête » comprise,
  * colisée ou non, livraison comprise. Jamais calculée par la porte des
  * réglages : seul le geste constaté la pose ({@link OBSERVED}).
  */

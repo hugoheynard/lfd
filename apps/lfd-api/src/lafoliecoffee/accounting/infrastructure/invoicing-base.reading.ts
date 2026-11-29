@@ -39,7 +39,7 @@ export interface InvoicingBaseOrder {
 /**
  * **L'assiette de la facture par période, lue une fois et partagée** — par
  * l'émission (`PrismaMonthlyInvoicingReader.uninvoicedOrders`), par la vue
- * par clôture et par le pointage (`plan-pointage-avant-facture.md`, § 28,
+ * par clôture et par le pointage (`le-pointage-et-les-rattrapages.md`,
  * B2) : deux copies finiraient par ne plus prendre les mêmes bons.
  *
  * - les bons SOLDÉS de la fenêtre (`billableOrderWhere`) **et** les remis non

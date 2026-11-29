@@ -1,6 +1,6 @@
 import type { AdjustmentProposalStatus } from "@lfd/contracts";
 
-/** « À valider » et « Mes propositions » (`plan-pointage-avant-facture.md`, § 29). */
+/** « À valider » et « Mes propositions » (`le-pointage-et-les-rattrapages.md`). */
 export class ListAdjustmentProposalsQuery {
   constructor(
     /** La fiche de l'appelant : « Mes propositions », et la marque `mine`. */

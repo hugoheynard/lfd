@@ -42,8 +42,7 @@ interface MineRow {
 }
 
 /**
- * **Rattrapages › Mes propositions** (plan `plan-pointage-avant-facture.md`,
- * §§ 26 et 29) : les propositions de l'appelant, de la plus récente à la plus
+ * **Rattrapages › Mes propositions** (plan `le-pointage-et-les-rattrapages.md`) : les propositions de l'appelant, de la plus récente à la plus
  * ancienne, avec leur sort — en attente, en cours, validée, refusée avec sa
  * note, retirée, échouée avec le message du propriétaire. La cloche ne
  * prévient pas l'auteur : c'est ici qu'il lit la décision.

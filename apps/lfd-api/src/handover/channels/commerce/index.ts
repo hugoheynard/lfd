@@ -30,8 +30,7 @@
  *   verrou, pour dire les refus avant le geste.
  *
  * - `HandoverAdjustmentDesk` (2026-11-29, plan
- *   `documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- *   § 19) : publié ET implémenté par le retrait, appelé par la comptabilité
+ *   `documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`) : publié ET implémenté par le retrait, appelé par la comptabilité
  *   dans l'unité de travail de sa trace — enregistrer après coup un retrait
  *   que personne n'a enregistré.
  *

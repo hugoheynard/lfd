@@ -6,7 +6,7 @@ import { pointageGapsOf } from "../pointage-gaps.js";
 
 /**
  * Une proposition vivante est un écart du pointage et un bloqueur de la vue
- * par clôture (`plan-pointage-avant-facture.md`, § 29). Dates de bon, jamais
+ * par clôture (`le-pointage-et-les-rattrapages.md`). Dates de bon, jamais
  * comparées à l'horloge.
  */
 const PLACED = new Date("2026-03-02T08:00:00.000Z");

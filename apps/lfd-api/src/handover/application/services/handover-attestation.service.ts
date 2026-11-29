@@ -138,7 +138,7 @@ export class HandoverAttestation {
 
   /**
    * **La remise à la porte constatée après coup** depuis l'arrêt resté
-   * ouvert d'une tournée partie (`plan-pointage-avant-facture.md`, § 13.2),
+   * ouvert d'une tournée partie (`le-pointage-et-les-rattrapages.md`),
    * dans l'unité de travail de la livraison — qui tient déjà le verrou de la
    * tournée : la commande se verrouille ensuite, l'ordre de la remise à la
    * porte. La même course et le même fait que tout retrait ; la règle est

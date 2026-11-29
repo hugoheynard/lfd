@@ -29,8 +29,7 @@ export const PROPOSE_DELIVERED_SUPPLEMENT_GESTURE =
 const GESTURE = "supplement";
 
 /**
- * **Proposer un complément constaté après coup** (`plan-pointage-avant-facture.md`,
- * §§ 35 et 36), sur la mécanique du livré corrigé. Hors transaction : la
+ * **Proposer un complément constaté après coup** (`le-pointage-et-les-rattrapages.md`), sur la mécanique du livré corrigé. Hors transaction : la
  * demande lue par le schéma du geste, le motif jugé, l'aperçu refait par les
  * commandes — un refus est dit tel quel, et un `seen` qui n'est plus celui de
  * l'aperçu refuse. Puis une transaction : la proposition écrite (une

@@ -8,8 +8,7 @@ import { pricingContextOf } from "./pricing-context.doubles.js";
 import { PRICED_AT } from "./shop-cart-quoting.doubles.js";
 
 /**
- * **La variante datée du chargement** (`plan-pointage-avant-facture.md`,
- * § 36) : le panier d'un complément constaté après coup se charge comme à la
+ * **La variante datée du chargement** (`le-pointage-et-les-rattrapages.md`) : le panier d'un complément constaté après coup se charge comme à la
  * passation de son origine — la porte relit le tarif à cet instant, et les
  * remises de l'origine sont rejouées à la place des promotions du jour.
  */

@@ -14,7 +14,7 @@ const DAY = new Intl.DateTimeFormat("fr-FR", {
 
 /**
  * **Une facture dont un bon attend la validation d'un rattrapage d'argent ne
- * part pas** (`plan-pointage-avant-facture.md`, §§ 25, 26 et 29) : facturer
+ * part pas** (`le-pointage-et-les-rattrapages.md`) : facturer
  * pendant qu'une annulation est proposée ferait partir un montant que la
  * validation peut défaire. UN manque pour toute la facture : il nomme les
  * bons et le jour de leur proposition, compte le reste, et dit la sortie.

@@ -22,7 +22,7 @@ export interface OriginNotes {
 
 /**
  * **Les bons de la commande d'origine d'un complément**
- * (`plan-pointage-avant-facture.md`, §§ 35 et 36) — déclaré par les commandes,
+ * (`le-pointage-et-les-rattrapages.md`) — déclaré par les commandes,
  * implémenté par les bons de livraison (`appBootstrap/delivery-note-planning.module.ts`),
  * qui importent déjà les commandes : l'inverse ferait un cycle. Le palier du
  * complément se juge sur la quantité du bon remis, et un envoi de rang

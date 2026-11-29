@@ -127,7 +127,7 @@ export class OrderCancellation {
   }
 
   /**
-   * **L'annulation constatée** (`plan-pointage-avant-facture.md`, § 30 S1) :
+   * **L'annulation constatée** (`le-pointage-et-les-rattrapages.md` S1) :
    * le même chemin, sous l'autorisation `observed` posée ici — jamais par la
    * porte des réglages —, avec la cause écrite et les étapes du geste
    * constaté aux places que le noyau leur ouvre (`ObservedCancellationSteps`).

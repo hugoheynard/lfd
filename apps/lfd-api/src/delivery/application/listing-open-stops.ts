@@ -9,7 +9,7 @@ import { OpenStopRowsReader } from "../domain/ports/open-stop-rows.reader.js";
 
 /**
  * **Les arrêts restés ouverts**, tels que la livraison les publie pour les
- * rattrapages de la comptabilité (`plan-pointage-avant-facture.md`, § 19).
+ * rattrapages de la comptabilité (`le-pointage-et-les-rattrapages.md`).
  *
  * Deux lectures, par lot : la page des arrêts sur les tables de la livraison
  * (comptée et paginée par la base), puis l'état de leurs commandes au

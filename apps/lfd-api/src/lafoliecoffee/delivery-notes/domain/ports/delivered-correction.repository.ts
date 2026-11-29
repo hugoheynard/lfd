@@ -1,8 +1,7 @@
 import type { DeliveredCorrection } from "../entities/delivered-correction.js";
 
 /**
- * Port d'**écriture** du livré corrigé (`plan-pointage-avant-facture.md`,
- * § 34) : il prend et rend l'agrégat. L'adaptateur rejoint l'unité de travail
+ * Port d'**écriture** du livré corrigé (`le-pointage-et-les-rattrapages.md`) : il prend et rend l'agrégat. L'adaptateur rejoint l'unité de travail
  * de l'appelant, qui tient déjà le verrou de la commande.
  */
 export abstract class DeliveredCorrectionRepository {

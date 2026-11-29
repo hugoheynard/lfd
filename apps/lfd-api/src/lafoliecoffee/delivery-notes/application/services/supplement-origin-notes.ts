@@ -9,7 +9,7 @@ import { DeliveryNoteRepository } from "../../domain/ports/delivery-note.reposit
 
 /**
  * **Ce que les bons disent d'une commande d'origine** — l'adaptateur de
- * {@link OriginNotesReader} (`plan-pointage-avant-facture.md`, §§ 35 et 36) :
+ * {@link OriginNotesReader} (`le-pointage-et-les-rattrapages.md`) :
  * un bon vivant d'un rang supérieur au premier, et le bon remis du premier
  * envoi, ses lignes et son jour de réception. Une lecture, dans la
  * transaction de l'appelant s'il en a une.

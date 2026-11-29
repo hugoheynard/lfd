@@ -120,8 +120,7 @@ export class StopDecision {
 
   /**
    * **« Rapporter », constaté après coup** par la comptabilité sur un arrêt
-   * qu'aucun signalement n'a ouvert (`plan-pointage-avant-facture.md`,
-   * § 13.2, `brought_back`) : la décision naît prise, source `adjustment`,
+   * qu'aucun signalement n'a ouvert (`le-pointage-et-les-rattrapages.md`, `brought_back`) : la décision naît prise, source `adjustment`,
    * pour que la composition propose la commande à replacer comme toute
    * commande rapportée. L'arrêt vient d'être jugé ouvert par sa tournée,
    * rentrée ou non.

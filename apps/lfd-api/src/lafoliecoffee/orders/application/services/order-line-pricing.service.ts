@@ -137,7 +137,7 @@ export class OrderLinePricing {
   /**
    * **Le prix tel qu'il était à la passation d'une commande** — la SEULE
    * entrée datée de ce service, et le seul chemin qui écrit avec un prix daté
-   * (`plan-pointage-avant-facture.md`, § 36) : le complément constaté après
+   * (`le-pointage-et-les-rattrapages.md`) : le complément constaté après
    * coup, tarifé comme si sa commande d'origine avait été bien saisie.
    * `placedAt` est l'instant de passation de l'origine (`orders.created_at`) ;
    * la porte relit les décisions rangées à cette date et rescelle le tarif

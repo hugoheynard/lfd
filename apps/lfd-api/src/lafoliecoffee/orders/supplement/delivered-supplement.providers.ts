@@ -17,8 +17,7 @@ import { PrismaSupplementOriginReader } from "./infrastructure/prisma-supplement
 
 /**
  * Les providers du **complément constaté après coup** (lot P7,
- * `documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 35 révisé par le § 36) : le guichet publié à la validation à deux de la
+ * `documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md` révisé par le § 36) : le guichet publié à la validation à deux de la
  * comptabilité (`DeliveredSupplementDesk`, exporté), son juge, son chiffrage
  * au jour de la passation de l'origine, ses écritures, et les deux
  * adaptateurs des commandes. Ce que les bons de livraison répondent (le bon

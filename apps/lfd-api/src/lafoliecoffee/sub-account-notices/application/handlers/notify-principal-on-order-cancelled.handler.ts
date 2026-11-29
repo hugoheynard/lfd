@@ -27,7 +27,7 @@ export const NOTIFY_PRINCIPAL_ON_ORDER_CANCELLED = "b2b.sub-account-notices.on-o
  *
  * Silencieux quand le fait dit `notifyCustomer: false` — une annulation
  * constatée que l'équipe n'a pas choisi d'annoncer, au client comme à son
- * principal (`plan-pointage-avant-facture.md`, § 30).
+ * principal (`le-pointage-et-les-rattrapages.md`).
  */
 @Injectable()
 @DurableHandler({ type: ORDER_CANCELLED, subscriber: NOTIFY_PRINCIPAL_ON_ORDER_CANCELLED })

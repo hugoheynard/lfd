@@ -1,7 +1,6 @@
 /**
  * Les mots des **trois rattrapages du livré** (plan
- * `documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * §§ 33 à 36) : « Corriger le livré », « Un article en plus » et « Un article
+ * `documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`) : « Corriger le livré », « Un article en plus » et « Un article
  * remplacé » — leurs motifs, ce que leur aperçu dit du prix, du jour et du
  * port, et ce que la carte d'une proposition montre de leur acte.
  *

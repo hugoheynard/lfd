@@ -8,8 +8,7 @@ import { ScriptedBinDesk } from "../../__tests__/bin-desk-double.js";
 import { PackingUndeliveredClosurePreview } from "../packing-undelivered-closure-preview.js";
 
 /**
- * L'aperçu de l'annulation constatée au colisage (`plan-pointage-avant-facture.md`,
- * § 30, mineurs) : les questions du geste, sans verrou ni écriture, l'instant
+ * L'aperçu de l'annulation constatée au colisage (`le-pointage-et-les-rattrapages.md`, mineurs) : les questions du geste, sans verrou ni écriture, l'instant
  * de fermeture du bac, et ce que deviendrait la marchandise.
  *
  * Le jour de la feuille n'est comparé qu'à l'horloge FIXE du test.

@@ -934,7 +934,7 @@ describe("IssueMonthlyInvoices — l'échéance au virement (V6)", () => {
 });
 
 /**
- * Le pointage retient la facture (`plan-pointage-avant-facture.md`, § 16 et
+ * Le pointage retient la facture (`le-pointage-et-les-rattrapages.md` et
  * § 28) : un bon que le pointage cite retient la facture de son groupe, un
  * seul manque pour le groupe, relu sous le verrou.
  */

@@ -27,8 +27,7 @@ export interface AdjustmentNotice {
 
 /**
  * **La cloche des rattrapages**
- * (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 19, « Le droit et la cloche ») : le superviseur est prévenu de chaque
+ * (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`, « Le droit et la cloche ») : le superviseur est prévenu de chaque
  * rattrapage, avec le motif et un lien vers la commande. Aucune validation
  * n'est attendue — le geste est fait, la cloche le rend visible.
  *

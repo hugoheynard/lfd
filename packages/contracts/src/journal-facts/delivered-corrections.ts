@@ -5,8 +5,7 @@ import { SUBSTITUTION_REASON_CODES } from "../accounting-substitution.js";
 import { cents, count, fact, payload, subjectLabel } from "./fact.js";
 
 /**
- * **Le livré d'un bon remis, corrigé après coup** (`plan-pointage-avant-facture.md`,
- * §§ 33 et 34) — une décision d'argent proposée par une personne et validée
+ * **Le livré d'un bon remis, corrigé après coup** (`le-pointage-et-les-rattrapages.md`) — une décision d'argent proposée par une personne et validée
  * par une autre : le bon remis prend une nouvelle version, le solde suit. Ce
  * n'est PAS un départ incomplet : rien n'a été signalé au colisage, et rien
  * ne reste à livrer.

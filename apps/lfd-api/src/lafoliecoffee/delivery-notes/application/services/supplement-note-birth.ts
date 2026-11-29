@@ -13,7 +13,7 @@ import { OrderBillingCloser } from "./order-billing-closer.js";
 
 /**
  * **Le bon d'un complément naît remis, puis son solde se pose** — l'adaptateur
- * de {@link SupplementDeliveryNote} (`plan-pointage-avant-facture.md`, § 35,
+ * de {@link SupplementDeliveryNote} (`le-pointage-et-les-rattrapages.md`,
  * § 4, et § 36). Le chemin d'un bon « né hors plan » de la remise ordinaire
  * (`DeliveryNoteFollower.handOver`), en STRICT, comme `followDecision` : un
  * refus du domaine remonte, et un bon qui n'est pas CRÉÉ — déjà là, ou rien

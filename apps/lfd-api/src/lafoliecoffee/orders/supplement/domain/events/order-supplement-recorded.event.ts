@@ -21,8 +21,7 @@ export interface SupplementRecordedFact {
 }
 
 /**
- * **« Un complément est constaté après coup »** (`plan-pointage-avant-facture.md`,
- * §§ 35 et 36) — écrit au journal dans l'unité du geste. Le seul fait du
+ * **« Un complément est constaté après coup »** (`le-pointage-et-les-rattrapages.md`) — écrit au journal dans l'unité du geste. Le seul fait du
  * complément : ni `commerce.order_placed`, ni `order.fulfilled` ne partent —
  * aucun e-mail, aucun rattachement au transfert, aucun point. Son montant est
  * ce que le journal de la croissance compte.

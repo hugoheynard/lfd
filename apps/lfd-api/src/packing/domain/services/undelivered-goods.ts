@@ -1,6 +1,6 @@
 /**
  * **Ce que devient la marchandise d'une commande qui ne partira jamais**
- * (`plan-pointage-avant-facture.md`, V1, décidé avec Hugo le 2026-11-29) :
+ * (`le-pointage-et-les-rattrapages.md`, V1, décidé avec Hugo le 2026-11-29) :
  *
  * - `returned_to_stock` — son jour de service est aujourd'hui ou à venir : les
  *   pièces sont fraîches, elles reviennent au libre de la réserve, comme au

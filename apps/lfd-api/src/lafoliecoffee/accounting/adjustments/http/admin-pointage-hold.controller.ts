@@ -15,7 +15,7 @@ import { GetPointageHoldQuery } from "../application/queries/get-pointage-hold.q
 
 /**
  * Le réglage **« Le pointage retient la facture »**
- * (`plan-pointage-avant-facture.md`, § 28) — un réglage de la comptabilité,
+ * (`le-pointage-et-les-rattrapages.md`) — un réglage de la comptabilité,
  * sous `b2b_accounting` comme les autres : `GET` lit, `PUT` allume ou éteint
  * (`:write`), journalisé. Éteint, aucune facture n'est retenue faute de
  * pointage ; allumé, seuls les bons soldés à partir de ce jour le sont.

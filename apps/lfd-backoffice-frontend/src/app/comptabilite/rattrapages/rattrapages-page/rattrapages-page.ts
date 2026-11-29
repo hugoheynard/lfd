@@ -24,8 +24,7 @@ import { UnconfirmedDeliveriesTab } from '../unconfirmed-deliveries-tab/unconfir
 export type AdjustmentsTab = 'closures' | 'to-approve' | 'mine' | 'to-confirm' | 'open-stops';
 
 /**
- * **Comptabilité › Rattrapages** (plan `plan-pointage-avant-facture.md`,
- * § 17 à 21, § 27 à 29) : les clôtures et ce qui reste à y pointer — l'onglet
+ * **Comptabilité › Rattrapages** (plan `le-pointage-et-les-rattrapages.md`) : les clôtures et ce qui reste à y pointer — l'onglet
  * par défaut —, les propositions qui attendent une validation et celles de
  * l'appelant, puis enregistrer après coup ce que l'équipe a oublié. Chaque
  * rattrapage est écrit par le propriétaire du fait (le retrait, la livraison,

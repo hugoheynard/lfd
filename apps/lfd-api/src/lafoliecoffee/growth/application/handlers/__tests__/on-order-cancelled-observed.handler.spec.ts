@@ -7,7 +7,7 @@ import { TableActors, TableCustomers } from "./order-fact-doubles.js";
 
 /**
  * Le journal de la croissance dit la cause d'une annulation constatée
- * (`plan-pointage-avant-facture.md`, § 30) ; la charge d'une autre
+ * (`le-pointage-et-les-rattrapages.md`) ; la charge d'une autre
  * annulation garde sa forme, sans la clé.
  */
 

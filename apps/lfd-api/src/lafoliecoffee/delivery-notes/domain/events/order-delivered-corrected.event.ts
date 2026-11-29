@@ -18,8 +18,7 @@ export interface DeliveredCorrectedFact {
 }
 
 /**
- * **« Le livré du bon remis est corrigé »** (`plan-pointage-avant-facture.md`,
- * §§ 33 et 34) — écrit au journal dans l'unité de la correction : le bon et
+ * **« Le livré du bon remis est corrigé »** (`le-pointage-et-les-rattrapages.md`) — écrit au journal dans l'unité de la correction : le bon et
  * sa version neuve, ce qui est vraiment parti, le montant facturable avant et
  * après. Il ne se présente jamais comme un départ incomplet : aucun abonné du
  * départ incomplet ne l'écoute.

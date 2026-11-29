@@ -6,7 +6,7 @@ import { frozenOrder } from "./collection-fixtures.js";
 
 /**
  * Une proposition vivante retient la facture comme le pointage
- * (`plan-pointage-avant-facture.md`, § 29) : la marque se pose et s'ôte sous
+ * (`le-pointage-et-les-rattrapages.md`) : la marque se pose et s'ôte sous
  * le verrou du groupe, et un groupe retenu n'est pas rangé en devis. Les
  * dates sont des données de bon, jamais comparées à l'horloge.
  */

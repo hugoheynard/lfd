@@ -169,7 +169,7 @@ export interface ObservedPayload {
 }
 
 /**
- * L'annulation constatée (`plan-pointage-avant-facture.md`, §§ 29–30). Clés
+ * L'annulation constatée (`le-pointage-et-les-rattrapages.md`). Clés
  * absentes (tout fait d'avant, et toute autre annulation d'avant le lot) :
  * `null` / `true` — le client était prévenu. `undefined` : hors forme.
  */

@@ -1,7 +1,7 @@
 import { BusinessError, DomainError } from "../../../../platform/shared/errors/app-error.js";
 
 /**
- * Les refus du **livré corrigé** (`plan-pointage-avant-facture.md`, §§ 33 et
+ * Les refus du **livré corrigé** (`le-pointage-et-les-rattrapages.md` et
  * 34). Lus par la comptabilité dans l'aperçu, puis par le validateur quand une
  * proposition échoue : chacun nomme le cas réel et, quand il y en a un, le
  * geste de sortie. « Aucun geste ne corrige ce cas aujourd'hui » est vrai :

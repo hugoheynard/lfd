@@ -71,7 +71,7 @@ export class HandoverAfterTheFact {
 
   /**
    * Juge la déclaration **d'un arrêt de tournée** resté ouvert
-   * (`plan-pointage-avant-facture.md`, § 18, B2) : sans heure, la remise est
+   * (`le-pointage-et-les-rattrapages.md`) : sans heure, la remise est
    * datée du **départ de la tournée** — un fait vrai, déjà écrit —, pour que
    * le jour de réception soit celui de la tournée par la règle ordinaire,
    * sans preuve de porte inventée. L'heure déclarée ne précède ni la

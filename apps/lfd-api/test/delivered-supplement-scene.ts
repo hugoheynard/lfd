@@ -1,6 +1,5 @@
 /**
- * **La scène du complément constaté après coup** (`plan-pointage-avant-facture.md`,
- * § 35 révisé par le § 36) — sur la scène du livré corrigé : une commande au
+ * **La scène du complément constaté après coup** (`le-pointage-et-les-rattrapages.md` révisé par le § 36) — sur la scène du livré corrigé : une commande au
  * compte passée par le vrai chemin, remise par la commande du commerce (le
  * BL naît remis, le solde se pose), puis complétée par la vraie validation à
  * deux : une personne propose, une autre valide.

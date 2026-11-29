@@ -3,8 +3,7 @@ import { z } from "zod";
 import { ADJUSTMENT_REASON_TEXT_MAX } from "./accounting-adjustment.js";
 
 /**
- * **Le livré corrigé** (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * §§ 33 et 34) : un client a reçu moins que son bon remis ne le dit, et
+ * **Le livré corrigé** (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`) : un client a reçu moins que son bon remis ne le dit, et
  * personne ne l'a saisi au départ. L'équipe propose ce qui est vraiment parti,
  * une autre personne valide ; le bon remis prend une nouvelle version et le
  * solde suit. Second geste de la validation à deux.

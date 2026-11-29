@@ -11,7 +11,7 @@ export interface OrderLiveStop {
 /**
  * **« Cette commande est-elle sur une tournée ? »** — publié par la
  * livraison pour l'annulation constatée du commerce
- * (`plan-pointage-avant-facture.md`, §§ 29–30) : un arrêt vivant (ni retiré
+ * (`le-pointage-et-les-rattrapages.md`) : un arrêt vivant (ni retiré
  * ni clos) refuse, et la sortie dépend de la tournée — la retirer de la
  * tournée au dépôt, ou constater l'arrêt d'une tournée partie. Déclaré ET
  * implémenté par la livraison, de la forme de `OpenStopsReader`.

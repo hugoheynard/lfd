@@ -20,7 +20,7 @@ export interface HandedOverNote {
 
 /**
  * **Ce que « Corriger le livré » et « Un article remplacé » pré-remplissent**
- * (`plan-pointage-avant-facture.md`, § 33) : chaque article de la commande une
+ * (`le-pointage-et-les-rattrapages.md`) : chaque article de la commande une
  * fois, dans l'ordre de la commande — le livré se dit pour chacun, et le
  * serveur refuse un article oublié ou doublé — avec sa quantité sur le bon
  * remis (le premier bon `handed_over`).

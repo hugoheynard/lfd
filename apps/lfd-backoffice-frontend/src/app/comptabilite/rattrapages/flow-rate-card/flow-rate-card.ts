@@ -31,7 +31,7 @@ import { FlowRateDetail } from '../flow-rate-detail/flow-rate-detail';
 
 /**
  * **Passées par le flux** — en tête de Comptabilité › Rattrapages (plan
- * `plan-pointage-avant-facture.md`, § 20 et § 23) : la part des commandes
+ * `le-pointage-et-les-rattrapages.md`) : la part des commandes
  * servies de la période qui sont allées au bout sans aucun rattrapage, avec
  * ses comptes, la courbe des douze semaines et le détail sous un dépliant.
  *

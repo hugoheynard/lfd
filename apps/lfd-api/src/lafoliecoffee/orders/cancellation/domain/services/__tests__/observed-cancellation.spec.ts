@@ -17,7 +17,7 @@ import {
   type ObservedClosureBlock,
 } from "../observed-cancellation-refusal.js";
 
-/** Les règles pures de l'annulation constatée (`plan-pointage-avant-facture.md`, §§ 29–30). */
+/** Les règles pures de l'annulation constatée (`le-pointage-et-les-rattrapages.md`). */
 
 describe("observedTargetOf — la cause et la commande gardée vont ensemble", () => {
   it("un doublon nomme sa jumelle", () => {

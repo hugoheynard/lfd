@@ -68,7 +68,7 @@ const HANDED_OVER: StopAdjustmentOutcome = 'handed_over';
 
 /**
  * **« Constater l'arrêt »** resté ouvert d'une tournée partie (plan
- * `plan-pointage-avant-facture.md`, § 13.2, § 18 B2, § 19 « P4, précisé ») :
+ * `le-pointage-et-les-rattrapages.md` B2, § 19 « P4, précisé ») :
  * l'issue — seulement celles qui disent vrai de la commande —, le motif
  * (liste fermée, texte obligatoire pour « Autre »), et pour une remise
  * seulement l'heure si on la connaît, bornée par le départ de la tournée et

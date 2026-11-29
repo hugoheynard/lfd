@@ -70,7 +70,7 @@ export interface InvoiceableOrder {
   readonly budgetCommitment: InvoiceBudgetCommitment | null;
   /**
    * Le réglage « Le pointage retient la facture » le tient d'être pointé, et
-   * il ne l'est pas (`plan-pointage-avant-facture.md`, § 28) : la facture de
+   * il ne l'est pas (`le-pointage-et-les-rattrapages.md`) : la facture de
    * son groupe est retenue (bloqueur `order_not_pointed`), et le groupe n'est
    * pas rangé en devis. Lu par le port que publient les rattrapages, relu
    * sous le verrou du groupe. Absent = rien n'est retenu.
@@ -78,7 +78,7 @@ export interface InvoiceableOrder {
   readonly notPointed?: boolean;
   /**
    * Un rattrapage d'argent proposé attend sa validation sur lui, depuis cet
-   * instant (`plan-pointage-avant-facture.md`, § 29) : la facture de son
+   * instant (`le-pointage-et-les-rattrapages.md`) : la facture de son
    * groupe est retenue (bloqueur `adjustment_pending`), et le groupe n'est pas
    * rangé en devis. Lu par le port que publient les rattrapages, relu sous le
    * verrou du groupe. Absent = aucune proposition vivante.

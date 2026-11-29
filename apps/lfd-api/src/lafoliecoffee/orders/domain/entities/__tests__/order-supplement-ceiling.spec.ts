@@ -6,8 +6,7 @@ import { Order } from "../order.js";
 import { bread, SUPPLEMENT_ORIGIN, supplementDraft } from "./supplement-origin.fixture.js";
 
 /**
- * **La remise de plafond, dans l'agrégat** (`plan-pointage-avant-facture.md`,
- * § 36, B2) : le verdict de `priceBasket`, la dernière étape de la chaîne,
+ * **La remise de plafond, dans l'agrégat** (`le-pointage-et-les-rattrapages.md`) : le verdict de `priceBasket`, la dernière étape de la chaîne,
  * sans promotion, sous sa sorte (`ceiling`), et un TTC qui ne dépasse jamais
  * ce que la correction a retiré.
  */

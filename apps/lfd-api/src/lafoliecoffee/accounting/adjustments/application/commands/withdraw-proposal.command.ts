@@ -1,6 +1,5 @@
 /**
- * **« Retirer »** sa propre proposition (`plan-pointage-avant-facture.md`,
- * § 29) : rien n'a lieu, la facture du client n'est plus retenue par elle.
+ * **« Retirer »** sa propre proposition (`le-pointage-et-les-rattrapages.md`) : rien n'a lieu, la facture du client n'est plus retenue par elle.
  */
 export class WithdrawProposalCommand {
   constructor(

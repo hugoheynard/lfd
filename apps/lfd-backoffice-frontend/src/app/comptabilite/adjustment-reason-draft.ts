@@ -7,8 +7,7 @@ const OTHER = 'other';
 /**
  * **Le motif d'un rattrapage, en cours de saisie** : un code de la liste
  * fermée du geste, et une précision, obligatoire pour « Autre » et bornée à
- * {@link ADJUSTMENT_REASON_TEXT_MAX} caractères (`plan-pointage-avant-facture.md`,
- * § 22, « Reporté »). Le serveur juge de nouveau ; le dialogue ne fait
+ * {@link ADJUSTMENT_REASON_TEXT_MAX} caractères (`le-pointage-et-les-rattrapages.md`, « Reporté »). Le serveur juge de nouveau ; le dialogue ne fait
  * qu'empêcher d'envoyer ce qu'il refuserait.
  */
 export class AdjustmentReasonDraft<C extends string> {

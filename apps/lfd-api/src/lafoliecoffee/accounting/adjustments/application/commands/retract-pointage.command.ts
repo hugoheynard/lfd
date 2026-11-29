@@ -1,6 +1,6 @@
 /**
  * **« Dépointer »** — la comptabilité retire le pointage vivant d'un bon
- * (`plan-pointage-avant-facture.md`, § 27). Le bon redevient « à pointer » ;
+ * (`le-pointage-et-les-rattrapages.md`). Le bon redevient « à pointer » ;
  * repointer écrira une nouvelle ligne.
  *
  * `staffUserId` est l'id de la FICHE, reçu de la porte — jamais du corps.

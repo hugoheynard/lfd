@@ -1,7 +1,7 @@
 /**
  * **Ce que le pointage répond à la facture** — publié par les rattrapages,
  * lu par l'émission de la facture par période
- * (`plan-pointage-avant-facture.md`, § 28). La règle du propriétaire : la
+ * (`le-pointage-et-les-rattrapages.md`). La règle du propriétaire : la
  * facture ne lit ni `order_pointage`, ni le réglage, ni la trace des
  * rattrapages ; elle demande « lesquels retiennent ma facture ? ».
  *

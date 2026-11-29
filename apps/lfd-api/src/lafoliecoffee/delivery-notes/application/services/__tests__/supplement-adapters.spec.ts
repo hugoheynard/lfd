@@ -23,7 +23,7 @@ import { SupplementOriginNotes } from "../supplement-origin-notes.js";
 
 /**
  * **Ce que les bons de livraison répondent au complément constaté après coup**
- * (`plan-pointage-avant-facture.md`, §§ 35 et 36) : le bon né remis puis le
+ * (`le-pointage-et-les-rattrapages.md`) : le bon né remis puis le
  * solde, strictement ; le bon remis de l'origine ; son engagement, par la
  * règle même du solde.
  */

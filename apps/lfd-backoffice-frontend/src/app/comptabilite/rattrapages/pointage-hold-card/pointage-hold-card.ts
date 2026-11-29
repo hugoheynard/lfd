@@ -24,7 +24,7 @@ import { holdSentence } from '../../pointage-wording';
 
 /**
  * **Le réglage « Le pointage retient la facture »** (plan
- * `plan-pointage-avant-facture.md`, § 28) : allumé, la facture d'un client
+ * `le-pointage-et-les-rattrapages.md`) : allumé, la facture d'un client
  * est retenue tant que ses bons ne sont pas pointés, et seuls les bons
  * soldés à partir de la mise en service (`enabledFrom`) sont tenus de
  * l'être ; éteint, rien n'est retenu. On l'éteint sans déploiement si

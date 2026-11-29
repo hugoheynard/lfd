@@ -1,7 +1,7 @@
 /**
  * **Les propositions qui retiennent une commande** — publié par les
  * rattrapages, lu par l'émission de la facture, la vue par clôture et le
- * pointage (`plan-pointage-avant-facture.md`, §§ 26 et 29 ; la règle du
+ * pointage (`le-pointage-et-les-rattrapages.md` ; la règle du
  * propriétaire : ils ne lisent pas `accounting_adjustment_proposal`).
  *
  * Une proposition VIVANTE — en attente, ou une validation en cours. Lecture

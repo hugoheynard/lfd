@@ -17,7 +17,7 @@ import { executionFailureOf } from "../gestures/execution-failure.js";
 
 /**
  * **Ce que la validation fait d'un geste qui n'a pas abouti**
- * (`plan-pointage-avant-facture.md`, § 30, B1 et S5) :
+ * (`le-pointage-et-les-rattrapages.md`) :
  *
  * - une erreur d'intention : aucune transition — une autre validation tient
  *   le geste, ou le registre l'a vu avec d'autres valeurs (une anomalie,

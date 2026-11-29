@@ -454,7 +454,7 @@ export const ORDERS_PRODUCTION_FACTS = {
    * ou `ready`, la valeur du réglage appliquée à cette commande). ABSENTS des
    * faits d'avant, qui se lisent `false` / `production_plan`.
    *
-   * L'annulation constatée (`plan-pointage-avant-facture.md`, §§ 29–30) :
+   * L'annulation constatée (`le-pointage-et-les-rattrapages.md`) :
    * `observedCause` — pourquoi l'équipe a constaté qu'elle ne partirait
    * jamais (`not_delivered_by_us`, `customer_absent`, `duplicate`). ABSENT de
    * toute autre annulation, d'avant comme d'après.

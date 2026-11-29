@@ -19,7 +19,7 @@ import type { OrderSupply } from "../../../domain/value-objects/order-supply.js"
 
 /**
  * **La commande d'origine d'un complément, telle que le geste la juge et la
- * recopie** (`plan-pointage-avant-facture.md`, § 35) : son état, sa remise,
+ * recopie** (`le-pointage-et-les-rattrapages.md`) : son état, sa remise,
  * son solde, son identité figée à la passation, et de quoi rejouer son prix.
  */
 export interface SupplementOriginRecord {

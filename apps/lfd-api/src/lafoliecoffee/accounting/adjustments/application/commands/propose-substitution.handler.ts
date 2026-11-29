@@ -32,8 +32,7 @@ export const PROPOSE_SUBSTITUTION_GESTURE = "accounting.adjustments.propose-subs
 const GESTURE = "substitution";
 
 /**
- * **Proposer le remplacement d'un article** (`plan-pointage-avant-facture.md`,
- * § 35, partie 7), sur la mécanique du complément. Hors transaction : la
+ * **Proposer le remplacement d'un article** (`le-pointage-et-les-rattrapages.md`, partie 7), sur la mécanique du complément. Hors transaction : la
  * demande lue par le schéma du geste, le motif jugé, l'aperçu refait par les
  * bons de livraison — un refus est dit tel quel, et un `seen` qui n'est plus
  * celui de l'aperçu refuse. Puis une transaction : la proposition écrite (une

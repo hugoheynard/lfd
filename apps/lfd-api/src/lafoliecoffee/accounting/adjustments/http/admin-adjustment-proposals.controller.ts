@@ -36,8 +36,7 @@ import { PreviewObservedCancellationQuery } from "../application/queries/preview
 
 /**
  * Surface de la **validation à deux des rattrapages d'argent**
- * (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * §§ 26, 29 et 30). Sous `b2b_accounting_adjustments` : `GET` demande
+ * (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`). Sous `b2b_accounting_adjustments` : `GET` demande
  * `:read`, proposer et retirer `:write` ; valider et refuser demandent
  * `b2b_accounting_adjustments_approval:write`.
  */

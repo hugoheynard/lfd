@@ -27,8 +27,7 @@ import { goesThroughWorkshop } from "../../domain/value-objects/order-supply.js"
  * 2. Inscrite et retirée après l'inscription : le guichet du colisage, sous le
  *    verrou de la feuille, puis du bac, puis de la réserve (§ 2.4).
  *
- * Sous `observed` — l'annulation constatée (`plan-pointage-avant-facture.md`,
- * § 30 S1) —, le fournil retire comme sous `before_packing`, livraison
+ * Sous `observed` — l'annulation constatée (`le-pointage-et-les-rattrapages.md` S1) —, le fournil retire comme sous `before_packing`, livraison
  * comprise, et le colisage FERME la feuille sans rendre la réserve
  * (`PackingWithdrawalDesk.closeUndelivered`), bac fermé compris.
  *

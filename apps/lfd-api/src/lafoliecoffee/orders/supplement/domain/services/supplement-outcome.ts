@@ -43,7 +43,7 @@ export interface SupplementOutcome {
 
 /**
  * **L'issue d'un complément, par une seule fonction pure**
- * (`plan-pointage-avant-facture.md`, § 35, « `seen`, par une seule fonction
+ * (`le-pointage-et-les-rattrapages.md`, « `seen`, par une seule fonction
  * pure ») : l'aperçu, la proposition et le geste sous verrou l'appellent
  * tous. Elle compose le complément par `Order.supplement` — synchrone, sans
  * port — et lit ses montants (`order.amounts()`), les valeurs mêmes que la

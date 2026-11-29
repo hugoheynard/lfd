@@ -4,7 +4,7 @@ import { DeliveredCorrectionUnchangedError } from "../../errors/delivered-correc
 import { departingSourceOf } from "../../services/departing-source.js";
 
 /**
- * `correctAfterHandover` (`plan-pointage-avant-facture.md`, §§ 33 et 34) : la
+ * `correctAfterHandover` (`le-pointage-et-les-rattrapages.md`) : la
  * seule réécriture d'un bon remis. Instants et jours comparés entre eux.
  */
 

@@ -42,7 +42,7 @@ export interface DeliveredCorrectionRequest {
 }
 
 /**
- * **Le guichet du livré corrigé** (`plan-pointage-avant-facture.md`, §§ 33 et
+ * **Le guichet du livré corrigé** (`le-pointage-et-les-rattrapages.md` et
  * 34) — le port que les bons de livraison PUBLIENT pour la validation à deux
  * de la comptabilité, dans le même bloc : elle l'injecte, jamais le bus d'un
  * handler à l'autre. Un client a reçu moins que son bon remis ne le dit, et

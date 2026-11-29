@@ -26,8 +26,7 @@ interface StopOrder {
 /**
  * **« Constater l'arrêt »** — l'implémentation du guichet de la livraison
  * pour les rattrapages de la comptabilité
- * (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 13.2, § 18, § 19).
+ * (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`).
  *
  * Dans l'unité de travail de la comptabilité (il n'en ouvre pas, il la
  * rejoint) :

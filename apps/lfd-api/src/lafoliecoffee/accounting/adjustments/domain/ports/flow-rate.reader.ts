@@ -21,7 +21,7 @@ export interface FlowWeekCounts extends FlowCounts {
 
 /**
  * Port de **lecture** du taux de commandes sans rattrapage
- * (`plan-pointage-avant-facture.md`, § 23). Son adaptateur COMPTE en base —
+ * (`le-pointage-et-les-rattrapages.md`). Son adaptateur COMPTE en base —
  * jamais une commande chargée : la base de production est facturée à
  * l'opération.
  *

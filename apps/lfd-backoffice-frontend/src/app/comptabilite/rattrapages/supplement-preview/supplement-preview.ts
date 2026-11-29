@@ -39,7 +39,7 @@ const COLUMNS: readonly FoldTableColumn<DeliveredSupplementLineView>[] = [
 
 /**
  * **Le complément, tel que l'aperçu le rend** (plan
- * `plan-pointage-avant-facture.md`, § 35) — partagé par « Un article en plus »
+ * `le-pointage-et-les-rattrapages.md`) — partagé par « Un article en plus »
  * et « Un article remplacé » : le prix de la passation de l'origine, le jour
  * de l'origine, sans frais de port, ses lignes, les remises rejouées, la
  * remise de plafond d'un remplacement, et ses deux totaux.

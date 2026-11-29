@@ -1,8 +1,7 @@
 /**
  * Les mots des dialogues **« Enregistrer le retrait »** et **« Constater
  * l'arrêt »** des rattrapages (plan
- * `documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 13.1, § 13.2, § 18 et § 19) : le jour de réception, dit en toutes
+ * `documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`) : le jour de réception, dit en toutes
  * lettres, la facture qui le prendra, et ce que l'issue d'un arrêt fera.
  *
  * La phrase ne nomme pas de mois : un client facturé chaque semaine ou deux

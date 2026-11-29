@@ -83,8 +83,7 @@ interface OpenStopRow {
 }
 
 /**
- * **Rattrapages › Arrêts ouverts** (plan `plan-pointage-avant-facture.md`,
- * § 13.2, § 18 B2, § 19 « P4, précisé ») : les arrêts restés sans sort des
+ * **Rattrapages › Arrêts ouverts** (plan `le-pointage-et-les-rattrapages.md` B2, § 19 « P4, précisé ») : les arrêts restés sans sort des
  * tournées parties — rentrées, ou d'un jour passé jamais rentrées —, une page
  * à la fois. « Constater l'arrêt » demande `b2b_accounting_adjustments:write` ;
  * sans ce droit, la liste se lit et le geste est masqué.

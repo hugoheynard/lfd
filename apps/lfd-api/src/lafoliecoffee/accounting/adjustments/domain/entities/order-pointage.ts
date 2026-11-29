@@ -50,7 +50,7 @@ export interface PointInput {
 
 /**
  * **Le pointage d'une commande** — « vue par untel, tel jour, avec cette
- * note » (`plan-pointage-avant-facture.md`, § 6, § 27 et § 28), la seule chose
+ * note » (`le-pointage-et-les-rattrapages.md`), la seule chose
  * que la page possède.
  *
  * En ajout : un pointage se retire UNE fois — à la main, ou tout seul quand

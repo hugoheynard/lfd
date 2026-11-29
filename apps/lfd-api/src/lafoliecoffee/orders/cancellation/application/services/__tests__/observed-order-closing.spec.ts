@@ -6,8 +6,7 @@ import { cancellationSubject } from "../../commands/__tests__/cancellation-doubl
 import { cancelledEventOf, NOW, READY, request, scene, STAFF } from "./observed-closing-scene.js";
 
 /**
- * **L'annulation constatée, par son port** (`plan-pointage-avant-facture.md`,
- * § 29 « Tests de V1 », révisés par le § 30) : `seen` jugé avant Stripe puis
+ * **L'annulation constatée, par son port** (`le-pointage-et-les-rattrapages.md` « Tests de V1 », révisés par le § 30) : `seen` jugé avant Stripe puis
  * sous verrou, le doublon sous les deux verrous, l'arrêt vivant, le silence
  * par défaut, la cause écrite, et l'intention scellée dans la transaction.
  */

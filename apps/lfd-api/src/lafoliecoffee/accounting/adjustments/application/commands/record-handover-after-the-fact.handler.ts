@@ -20,8 +20,7 @@ export const RECORD_HANDOVER_AFTER_THE_FACT_GESTURE = "accounting.adjustments.re
 
 /**
  * **Enregistrer après coup le retrait d'une commande** (rattrapage T2 du plan
- * `documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 19).
+ * `documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`).
  *
  * Le motif se juge d'abord, avant la transaction. Puis une transaction :
  * le guichet du retrait atteste (verrou de la commande, règle du comptoir,

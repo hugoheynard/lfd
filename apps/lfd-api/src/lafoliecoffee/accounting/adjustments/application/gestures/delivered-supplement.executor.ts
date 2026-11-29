@@ -26,7 +26,7 @@ export type DeliveredSupplementSeenDocument = z.infer<typeof deliveredSupplement
 
 /**
  * **Le complément constaté après coup, troisième geste validé à deux**
- * (`plan-pointage-avant-facture.md`, § 35 révisé par le § 36) : il enveloppe
+ * (`le-pointage-et-les-rattrapages.md` révisé par le § 36) : il enveloppe
  * le guichet que les commandes publient, `DeliveredSupplementDesk`. Les
  * commandes rejugent, tarifent au jour de la passation de l'origine, comparent
  * `seen` hors verrou puis sous le verrou de l'origine, et écrivent la petite

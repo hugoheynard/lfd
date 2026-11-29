@@ -1,6 +1,5 @@
 /**
- * E2E du **complément constaté après coup** (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 35 révisé par le § 36, lot P7).
+ * E2E du **complément constaté après coup** (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md` révisé par le § 36, lot P7).
  *
  * Ce que seul le vrai serveur prouve, par la vraie validation à deux (une
  * personne propose, une autre valide) :

@@ -1469,7 +1469,7 @@ export type StaffOrderSupply = z.infer<typeof staffOrderSupplySchema>;
  * `planned` — fabriquée pour elle ; `shelf` — prise dans la vitrine de son
  * point, aujourd'hui ; `after_the_fact` — un complément constaté après coup,
  * né remis le jour de sa commande d'origine
- * (`comptabilite/facturation/plan-pointage-avant-facture.md`, §§ 35 et 36).
+ * (`comptabilite/facturation/le-pointage-et-les-rattrapages.md`).
  * Figée à la passation, décidée par le serveur — jamais par un écran :
  * {@link staffOrderSupplySchema} n'a pas `after_the_fact`.
  */

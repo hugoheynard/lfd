@@ -1,6 +1,6 @@
 import { orderPointageBlockers, UNPOINTED_NAMED_MAX } from "../order-pointage-blocker.js";
 
-/** Le manque d'une facture retenue faute de pointage (`plan-pointage-avant-facture.md`, § 28). */
+/** Le manque d'une facture retenue faute de pointage (`le-pointage-et-les-rattrapages.md`). */
 function bon(
   index: number,
   notPointed: boolean,

@@ -322,8 +322,7 @@ export class DeliveryNote {
   }
 
   /**
-   * **Le livré corrigé après la remise** (`plan-pointage-avant-facture.md`,
-   * §§ 33 et 34) — la seule réécriture d'un bon remis : ses lignes et son
+   * **Le livré corrigé après la remise** (`le-pointage-et-les-rattrapages.md`) — la seule réécriture d'un bon remis : ses lignes et son
    * en-tête deviennent ceux de ce qui est vraiment parti, l'instant de la
    * remise et le jour de réception restent, la version du contenu monte et se
    * fige sous la cause `corrected_after_handover`.

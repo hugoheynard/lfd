@@ -343,7 +343,7 @@ export const ACCOUNTING_FACTS = {
   ),
   /**
    * « Le pointage retient la facture », allumé ou éteint par la comptabilité
-   * (`plan-pointage-avant-facture.md`, § 28). `enabledFrom` : la mise en
+   * (`le-pointage-et-les-rattrapages.md`). `enabledFrom` : la mise en
    * service en vigueur après le geste — reposée à chaque allumage.
    */
   "accounting_settings.pointage_hold_set": fact(
@@ -380,7 +380,7 @@ export const ACCOUNTING_FACTS = {
   ),
 
   // ─── La validation à deux des rattrapages d'argent
-  // (`plan-pointage-avant-facture.md`, §§ 26, 29 et 30) ───
+  // (`le-pointage-et-les-rattrapages.md`) ───
   // Sujet : la commande, `subjectLabel` = son numéro à la proposition. Un fait
   // par transition ; le retour à l'attente après une panne n'en a pas.
 

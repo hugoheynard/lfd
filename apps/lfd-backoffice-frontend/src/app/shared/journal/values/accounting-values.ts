@@ -51,8 +51,7 @@ export const PROOF_PURGE_CAUSE = domain('cause d’effacement d’une preuve de 
 });
 
 /**
- * Pourquoi le pointage d'un bon ne vaut plus (`plan-pointage-avant-facture.md`,
- * § 28) : retiré à la main, ou tombé tout seul.
+ * Pourquoi le pointage d'un bon ne vaut plus (`le-pointage-et-les-rattrapages.md`) : retiré à la main, ou tombé tout seul.
  */
 export const POINTAGE_RETRACTION_CAUSE = domain('cause du retrait d’un pointage', {
   staff: 'Dépointé à la main',
@@ -146,7 +145,7 @@ const BATCH_ATTESTATION_KIND = domain('attestation d’un lot de prélèvement',
   psr_read: 'Comptes rendus PSR lus',
 });
 
-/** Le geste d'une proposition de rattrapage (validation à deux, `plan-pointage-avant-facture.md` § 29). */
+/** Le geste d'une proposition de rattrapage (validation à deux, `le-pointage-et-les-rattrapages.md`). */
 export const ADJUSTMENT_PROPOSAL_GESTURE = domain('rattrapage proposé', {
   observed_cancellation: 'Annulation constatée',
   delivered_correction: 'Livré corrigé',

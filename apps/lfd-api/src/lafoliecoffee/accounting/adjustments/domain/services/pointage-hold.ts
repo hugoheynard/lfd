@@ -2,7 +2,7 @@ import { instantToLocal } from "@lfd/contracts";
 
 /**
  * **Le réglage « Le pointage retient la facture »**
- * (`plan-pointage-avant-facture.md`, § 28). `null` : la ligne est absente —
+ * (`le-pointage-et-les-rattrapages.md`). `null` : la ligne est absente —
  * rien n'est retenu, comme éteint.
  */
 export interface PointageHold {

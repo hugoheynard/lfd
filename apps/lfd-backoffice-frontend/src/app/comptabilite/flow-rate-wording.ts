@@ -1,7 +1,6 @@
 /**
  * Les mots et les périodes du **taux de commandes passées par le flux** (plan
- * `documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 20 et § 23) : la part des commandes servies d'une période qui sont allées
+ * `documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`) : la part des commandes servies d'une période qui sont allées
  * au bout sans aucun rattrapage.
  *
  * Un taux ne se lit jamais sans ses comptes, une période non mesurée ne se dit

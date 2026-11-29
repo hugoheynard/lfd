@@ -73,7 +73,7 @@ export interface FrozenInvoiceDiscount {
   readonly promotionId: string | null;
   /**
    * `ceiling` : la remise qui ramène le complément d'un remplacement au prix
-   * de l'article remplacé (`plan-pointage-avant-facture.md`, § 36, B2) — sa
+   * de l'article remplacé (`le-pointage-et-les-rattrapages.md`) — sa
    * propre clé à la facture. Absente : une remise de promotion.
    */
   readonly kind?: "ceiling";

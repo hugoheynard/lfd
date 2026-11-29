@@ -2,7 +2,7 @@ import { DeliveredCorrection } from "../delivered-correction.js";
 import { DeliveredCorrectionAlreadyReplacedError } from "../../errors/delivered-correction-errors.js";
 
 /**
- * Le livré corrigé (`plan-pointage-avant-facture.md`, § 34) : une seule
+ * Le livré corrigé (`le-pointage-et-les-rattrapages.md`) : une seule
  * correction vit par commande ; la refaire en écrit une neuve qui nomme
  * l'ancienne, marquée remplacée à l'instant de la neuve. Instants comparés
  * entre eux seulement.

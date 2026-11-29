@@ -25,7 +25,7 @@ export interface ClosureOutcome {
 
 /**
  * **Ce que la vue par clôture lit**, une passe pour toute la fenêtre
- * (`plan-pointage-avant-facture.md`, § 28, B1 et B2) — jamais une lecture
+ * (`le-pointage-et-les-rattrapages.md`) — jamais une lecture
  * par payeur ni par clôture.
  */
 export abstract class ClosureBoardReader {

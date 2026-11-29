@@ -14,8 +14,7 @@ import { PrismaOrderLiveStopReader } from "../delivery/infrastructure/prisma-ord
 
 /**
  * **Le rattrapage d'un arrêt resté ouvert, relié**
- * (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 19 et § 23) : la livraison déclare ET implémente `StopAdjustmentDesk`,
+ * (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`) : la livraison déclare ET implémente `StopAdjustmentDesk`,
  * `OpenStopsReader` et `OpenStopOrdersReader`, la comptabilité les appelle —
  * le guichet dans l'unité de travail de sa trace. `OrderLiveStopReader`, de
  * même forme, sert l'annulation constatée (§§ 29–30), l'autre rattrapage.

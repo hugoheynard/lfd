@@ -104,7 +104,7 @@ import { IssueMonthlyInvoicesCommand } from "./issue-monthly-invoices.command.js
  *   facturés — aucune issue, le rapport les compte (`quoted`) ;
  * - un bon tenu d'être pointé et qui ne l'est pas retient la facture de son
  *   groupe (`order_not_pointed`), avant tout devis, relu sous le verrou
- *   (`plan-pointage-avant-facture.md`, § 28) ; de même un bon qu'un
+ *   (`le-pointage-et-les-rattrapages.md`) ; de même un bon qu'un
  *   rattrapage d'argent proposé attend de valider (`adjustment_pending`, § 29).
  *
  * ⚠️ L'échéance est celle du calendrier AU JOUR de l'émission : un lot

@@ -1,7 +1,6 @@
 /**
  * E2E — **une proposition en attente retient la facture** (plan
- * `documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * §§ 25, 26 et 29).
+ * `documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`).
  *
  * Ce que seul le vrai serveur prouve : une annulation constatée proposée sur
  * un bon, puis le bon retiré au comptoir avant qu'on la valide — la facture

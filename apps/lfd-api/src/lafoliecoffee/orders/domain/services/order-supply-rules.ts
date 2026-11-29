@@ -30,7 +30,7 @@ import type { RevisedFulfillment } from "./fulfillment-promotion.js";
  *   retrait, pour une journée donnée, et cette journée est aujourd'hui. Une
  *   commande `shelf` datée de demain ne serait jamais cuite — le plan ne la
  *   voit pas.
- * - `after_the_fact` (`plan-pointage-avant-facture.md`, § 36) : une saisie de
+ * - `after_the_fact` (`le-pointage-et-les-rattrapages.md`) : une saisie de
  *   l'équipe, pour une journée — celle de son origine. Le jour n'est pas
  *   comparé à aujourd'hui : il est passé, par définition.
  *

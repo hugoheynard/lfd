@@ -5,7 +5,7 @@ import type { CancellableRegime } from "../../domain/services/order-cancellation
 
 /**
  * **Ce que l'annulation constatée ajoute au noyau** (`OrderCancellation`,
- * `plan-pointage-avant-facture.md`, § 30 S1) : le noyau garde l'ordre des
+ * `le-pointage-et-les-rattrapages.md` S1) : le noyau garde l'ordre des
  * gestes et ses verrous ; le geste constaté juge ses propres règles — doublon,
  * `seen`, arrêt vivant — aux trois places que le noyau lui ouvre, et scelle
  * son intention dans la même transaction que l'écriture.

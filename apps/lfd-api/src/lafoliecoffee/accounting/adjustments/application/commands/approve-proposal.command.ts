@@ -1,6 +1,6 @@
 /**
  * **« Valider »** une proposition de rattrapage d'argent : le geste a lieu
- * chez son propriétaire (`plan-pointage-avant-facture.md`, §§ 26, 29 et 30).
+ * chez son propriétaire (`le-pointage-et-les-rattrapages.md`).
  *
  * `staffUserId` est l'id de la FICHE, reçu de la porte. `canSelfApprove` est
  * lu par le contrôleur dans l'accès que la garde a résolu

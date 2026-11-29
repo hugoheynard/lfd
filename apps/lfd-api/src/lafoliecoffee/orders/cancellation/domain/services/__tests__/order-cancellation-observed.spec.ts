@@ -8,7 +8,7 @@ import { cancellationOf, type CancellationState } from "../order-cancellation.js
 
 /**
  * La règle pure sous l'autorisation `observed` — l'annulation constatée
- * (`plan-pointage-avant-facture.md`, § 29 V1, § 30 S1) : « prête » passe,
+ * (`le-pointage-et-les-rattrapages.md` V1, § 30 S1) : « prête » passe,
  * l'inscription ne refuse rien, et tous les autres refus restent.
  */
 

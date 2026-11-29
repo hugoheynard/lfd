@@ -19,8 +19,7 @@ const NO_GESTURES: FlowGestureCounts = { byGesture: [], byReason: [] };
 
 /**
  * **Le taux de commandes sans rattrapage**
- * (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 20 et § 23) : sur les commandes servies d'une période, la part allée au
+ * (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`) : sur les commandes servies d'une période, la part allée au
  * bout sans aucun rattrapage, avec ses comptes, son détail et la courbe des
  * douze dernières semaines.
  *

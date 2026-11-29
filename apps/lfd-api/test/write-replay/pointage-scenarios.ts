@@ -38,7 +38,7 @@ async function pointed(ctx: E2eContext, closesAt: Date, payerId: string, orderId
     .expect(204);
 }
 
-/** Le pointage avant facture (`plan-pointage-avant-facture.md`, § 27 et § 28) : pointer, dépointer. */
+/** Le pointage avant facture (`le-pointage-et-les-rattrapages.md`) : pointer, dépointer. */
 export const POINTAGE_SCENARIOS: ScenarioSet = {
   // Pointer : le rejeu ne repointe rien, ne rejournalise rien.
   [routeKey(CONTROLLER, "point")]: async (world) => {

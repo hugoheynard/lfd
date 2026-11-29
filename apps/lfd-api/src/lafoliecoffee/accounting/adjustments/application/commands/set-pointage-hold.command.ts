@@ -1,6 +1,6 @@
 /**
  * **« Le pointage retient la facture »**, allumé ou éteint par la
- * comptabilité (`plan-pointage-avant-facture.md`, § 28).
+ * comptabilité (`le-pointage-et-les-rattrapages.md`).
  *
  * `staffUserId` est l'id de la FICHE, reçu de la porte — jamais du corps.
  */

@@ -8,7 +8,7 @@ import { basketOf } from "./priced-input.fixture.js";
 
 /**
  * **Une origine et un panier de complément**, pour les specs du plafond d'un
- * remplacement (`plan-pointage-avant-facture.md`, § 36, B2). Une commande pro,
+ * remplacement (`le-pointage-et-les-rattrapages.md`). Une commande pro,
  * livrée, au port offert (franco à 0). La journée de l'origine n'est comparée
  * qu'à elle-même : rien ici ne lit d'horloge.
  */

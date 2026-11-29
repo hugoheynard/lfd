@@ -12,7 +12,7 @@
 > (TVA, prélèvement, facture), donc il passe par `vitruve` avant Hugo
 > (CLAUDE.md:1479-1487). Demandé par Hugo le 2026-11-29 : une erreur trouvée
 > **après** l'émission d'une facture n'a aujourd'hui aucune sortie (T9). C'est
-> le lot P8 de [`plan-pointage-avant-facture.md`](plan-pointage-avant-facture.md)
+> le lot P8 de [`le-pointage-et-les-rattrapages.md`](le-pointage-et-les-rattrapages.md)
 > (§ 13.6, § 22 ligne « P8 », § 24, §§ 26, 29, 30, 33 à 36).
 >
 > **La règle d'écriture** : chaque affirmation sur l'existant cite

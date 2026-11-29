@@ -24,7 +24,7 @@ import {
 
 /**
  * **La tuile « Passées par le flux »** du tableau de bord de la Comptabilité
- * (plan `plan-pointage-avant-facture.md`, § 23) : le taux du mois en cours et
+ * (plan `le-pointage-et-les-rattrapages.md`) : le taux du mois en cours et
  * ses comptes, et le chemin vers la page Rattrapages.
  *
  * Elle ne s'affiche — et ne lit — qu'avec `b2b_accounting_adjustments:read`,

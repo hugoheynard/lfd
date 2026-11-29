@@ -3,7 +3,7 @@
  * `born`, le bon naît ; `departure_decided`, il suit un départ incomplet
  * décidé ; `replanned`, toute autre réécriture de ses lignes ou de ses
  * montants ; `corrected_after_handover`, le livré d'un bon remis est corrigé
- * après coup (`plan-pointage-avant-facture.md`, § 34). 🔴 Valeurs écrites en
+ * après coup (`le-pointage-et-les-rattrapages.md`). 🔴 Valeurs écrites en
  * base (CHECK `delivery_note_version_cause_known`).
  */
 export const DELIVERY_NOTE_VERSION_CAUSES = [

@@ -1,6 +1,6 @@
 import type { SupplementLinesPayload } from "@lfd/contracts";
 
-/** L'aperçu d'un complément, avant de le proposer (`plan-pointage-avant-facture.md`, § 35). */
+/** L'aperçu d'un complément, avant de le proposer (`le-pointage-et-les-rattrapages.md`). */
 export class PreviewDeliveredSupplementQuery {
   constructor(
     /** La commande d'origine. */

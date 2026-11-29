@@ -82,7 +82,7 @@ const CORRECTION_COLUMNS: readonly FoldTableColumn<DeliveredCorrectionLineView>[
 
 /**
  * **« Un article remplacé »** sur un bon remis (plan
- * `plan-pointage-avant-facture.md`, § 35, partie 7, révisé par le § 36) :
+ * `le-pointage-et-les-rattrapages.md`, partie 7, révisé par le § 36) :
  * l'article remplacé, parmi les lignes du bon remis, et sa quantité ; le
  * remplaçant, par sa référence, son unité et sa quantité ; le motif, sa
  * précision, et l'aperçu — la baisse du bon remis, le complément au prix de

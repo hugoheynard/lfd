@@ -66,7 +66,7 @@ export interface BoardClosure {
 }
 
 /**
- * **La vue par clôture** (`plan-pointage-avant-facture.md`, § 17, § 27 et
+ * **La vue par clôture** (`le-pointage-et-les-rattrapages.md` et
  * § 28) : pour chaque clôture, les factures qui partiront ensemble, rangées
  * comme l'émission les rangerait — sans rien émettre.
  *

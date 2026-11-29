@@ -5,7 +5,7 @@ import {
   type SupplementLinkState,
 } from "../supplement-link.js";
 
-/** Le lien d'un complément à son origine (`plan-pointage-avant-facture.md`, § 35, § 6). */
+/** Le lien d'un complément à son origine (`le-pointage-et-les-rattrapages.md`). */
 
 const RECORDED_AT = new Date("2026-11-20T10:00:00.000Z");
 

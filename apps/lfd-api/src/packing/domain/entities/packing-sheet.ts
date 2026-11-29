@@ -362,7 +362,7 @@ export class PackingSheet {
 
   /**
    * **La commande ne partira jamais** — l'annulation constatée
-   * (`plan-pointage-avant-facture.md`, § 30 S2), seule à l'appeler. C'est la
+   * (`le-pointage-et-les-rattrapages.md` S2), seule à l'appeler. C'est la
    * seule sortie d'une feuille FERMÉE : chaque contenant vivant est annulé,
    * puis la feuille est retirée. Ce que les contenants portaient, l'appelant
    * le rend à la réserve ou l'y met de côté, sous son verrou, selon le jour

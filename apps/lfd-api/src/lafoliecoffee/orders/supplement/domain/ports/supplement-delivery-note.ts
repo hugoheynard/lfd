@@ -1,6 +1,6 @@
 /**
  * **Le bon de livraison d'un complément naît remis**
- * (`plan-pointage-avant-facture.md`, § 35, § 4, et § 36 : « un `handOver`
+ * (`le-pointage-et-les-rattrapages.md`, et § 36 : « un `handOver`
  * strict ») — déclaré par les commandes, implémenté par les bons de livraison.
  *
  * Dans l'unité de travail de l'appelant, la commande déjà marquée remise : le

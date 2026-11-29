@@ -18,7 +18,7 @@ export interface RenderedClientNote {
   readonly undelivered: readonly UndeliveredLine[];
   /**
    * Ce que ce bon remplace — le bon d'un complément de remplacement d'article
-   * (`plan-pointage-avant-facture.md`, § 35, partie 7). Absent : rien.
+   * (`le-pointage-et-les-rattrapages.md`, partie 7). Absent : rien.
    */
   readonly replacing?: readonly ReplacingMention[];
 }

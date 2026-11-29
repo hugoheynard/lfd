@@ -1,7 +1,6 @@
 /**
  * Les mots du **pointage avant facture** (plan
- * `documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 17, § 27 et § 28) : les écarts d'un bon, le sort d'une facture à sa
+ * `documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`) : les écarts d'un bon, le sort d'une facture à sa
  * clôture, le décompte de ce qui reste à pointer, et la phrase d'une facture
  * retenue.
  *

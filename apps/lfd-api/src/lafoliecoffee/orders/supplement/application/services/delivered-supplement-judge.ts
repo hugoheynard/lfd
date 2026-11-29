@@ -60,8 +60,7 @@ export interface PricedSupplement {
 }
 
 /**
- * **Le juge du complément constaté après coup** (`plan-pointage-avant-facture.md`,
- * § 35 révisé par le § 36) — une règle, trois lecteurs : l'aperçu, la
+ * **Le juge du complément constaté après coup** (`le-pointage-et-les-rattrapages.md` révisé par le § 36) — une règle, trois lecteurs : l'aperçu, la
  * proposition et le geste sous le verrou de l'origine. Trois temps, que le
  * geste sépare pour tarifer hors du verrou : l'origine (`examine`), le prix
  * (`price`), la composition (`compose`).

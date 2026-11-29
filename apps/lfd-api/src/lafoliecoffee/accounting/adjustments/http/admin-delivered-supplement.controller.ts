@@ -21,8 +21,7 @@ import { ProposeDeliveredSupplementCommand } from "../application/commands/propo
 import { PreviewDeliveredSupplementQuery } from "../application/queries/preview-delivered-supplement.query.js";
 
 /**
- * Surface du **complément constaté après coup** (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * §§ 35 et 36), troisième geste de la validation à deux. Sous
+ * Surface du **complément constaté après coup** (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`), troisième geste de la validation à deux. Sous
  * `b2b_accounting_adjustments` : l'aperçu demande `:read` (un `POST` qui ne
  * fait que lire), proposer `:write`. Valider passe par la route commune des
  * propositions.

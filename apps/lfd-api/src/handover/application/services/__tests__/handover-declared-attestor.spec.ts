@@ -26,7 +26,7 @@ import { HandoverDeclaredAttestor } from "../handover-declared-attestor.js";
  * `HandoverAttestation` : une LIVRAISON est admise (règle de la porte), le
  * verrou de la commande, la course et le fait de tout retrait — et sans
  * heure, la remise et son fait sont datés du DÉPART de la tournée, pas de
- * l'enregistrement (`plan-pointage-avant-facture.md`, § 18, B2). Instants
+ * l'enregistrement (`le-pointage-et-les-rattrapages.md`). Instants
  * comparés entre eux seulement.
  */
 const NOW = new Date(1_900_000_000_000);

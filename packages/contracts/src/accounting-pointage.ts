@@ -7,8 +7,7 @@ import type { BillingRhythmKind } from "./legal-entity.js";
  * **Le pointage avant facture** — la vue par clôture, le pointage des bons et
  * le réglage qui fait retenir la facture d'un payeur tant que ses bons ne
  * sont pas pointés
- * (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 16, § 17, § 27 et § 28). Lecture sous `b2b_accounting_adjustments:read`,
+ * (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`). Lecture sous `b2b_accounting_adjustments:read`,
  * pointage sous `:write` ; le réglage sous `b2b_accounting`.
  */
 

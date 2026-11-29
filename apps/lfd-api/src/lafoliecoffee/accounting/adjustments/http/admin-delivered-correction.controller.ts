@@ -21,8 +21,7 @@ import { ProposeDeliveredCorrectionCommand } from "../application/commands/propo
 import { PreviewDeliveredCorrectionQuery } from "../application/queries/preview-delivered-correction.query.js";
 
 /**
- * Surface du **livré corrigé** (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * §§ 33 et 34), second geste de la validation à deux. Sous
+ * Surface du **livré corrigé** (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`), second geste de la validation à deux. Sous
  * `b2b_accounting_adjustments` : l'aperçu demande `:read` (un `POST` qui ne
  * fait que lire), proposer `:write`. Valider passe par la route commune des
  * propositions.

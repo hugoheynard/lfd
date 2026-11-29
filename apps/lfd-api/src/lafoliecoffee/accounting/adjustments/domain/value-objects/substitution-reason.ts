@@ -14,8 +14,7 @@ const SEPARATOR = " — ";
 const OTHER: SubstitutionReasonCode = "other";
 
 /**
- * **Le motif d'un remplacement d'article** (`plan-pointage-avant-facture.md`,
- * § 35, partie 7) — un code de la liste du geste, que le taux de commandes
+ * **Le motif d'un remplacement d'article** (`le-pointage-et-les-rattrapages.md`, partie 7) — un code de la liste du geste, que le taux de commandes
  * sans rattrapage détaille, et un texte libre, obligatoire pour « Autre ». Le
  * motif en toutes lettres (« Article remplacé non saisi — plus de baguettes,
  * deux pains de campagne à la place ») est ce que lisent la trace, la

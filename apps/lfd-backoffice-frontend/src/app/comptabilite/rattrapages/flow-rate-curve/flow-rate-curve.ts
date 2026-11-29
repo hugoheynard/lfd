@@ -6,7 +6,7 @@ import { flowRateCurveOption, weekSentence } from '../../flow-rate-chart';
 
 /**
  * **La courbe des douze semaines** du taux de commandes passées par le flux
- * (plan `plan-pointage-avant-facture.md`, § 23) : le graphe partagé du
+ * (plan `le-pointage-et-les-rattrapages.md`) : le graphe partagé du
  * back-office (`app-chart`), et la même information en liste pour qui ne voit
  * pas le canevas — une phrase par semaine, trous compris (« non mesurée »,
  * « aucune commande servie »).

@@ -22,8 +22,7 @@ import { departingSourceOf } from "../../../domain/services/departing-source.js"
 import { RULES } from "../../__tests__/delivered-correction-doubles.js";
 
 /**
- * `correctLocked` — le solde suit le livré corrigé (`plan-pointage-avant-facture.md`,
- * § 33) : corrigé dans l'unité de la correction, et une levée quand rien ne
+ * `correctLocked` — le solde suit le livré corrigé (`le-pointage-et-les-rattrapages.md`) : corrigé dans l'unité de la correction, et une levée quand rien ne
  * s'écrit sur une commande engagée, pour que le bon ne monte jamais de
  * version sous un solde resté faux.
  */

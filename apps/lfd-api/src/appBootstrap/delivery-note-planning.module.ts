@@ -42,8 +42,7 @@ import {
     // Le reste abandonné et le BL d'un départ décidé (2026-10-25) : le
     // colisage déclare, la commande répond.
     { provide: ShortfallAftermathReader, useClass: PrismaShortfallAftermathReader },
-    // Le complément constaté après coup (`plan-pointage-avant-facture.md`,
-    // §§ 35 et 36) : les commandes déclarent, les bons de livraison répondent
+    // Le complément constaté après coup (`le-pointage-et-les-rattrapages.md`) : les commandes déclarent, les bons de livraison répondent
     // — le bon de l'origine, son engagement, le bon du complément né remis.
     { provide: OriginNotesReader, useExisting: SupplementOriginNotes },
     { provide: OrderEngagementReader, useExisting: OrderEngagementAnswer },

@@ -36,8 +36,7 @@ import { DeliveredSupplementJudge } from "../services/delivered-supplement-judge
 import { DeliveredSupplementWriting } from "../services/delivered-supplement-writing.js";
 
 /**
- * Les doubles du **complément constaté après coup** (`plan-pointage-avant-facture.md`,
- * §§ 35 et 36) : chaque port joué à la main, en héritant du port abstrait.
+ * Les doubles du **complément constaté après coup** (`le-pointage-et-les-rattrapages.md`) : chaque port joué à la main, en héritant du port abstrait.
  * Tout ce qui se passe est noté dans `steps`, pour l'ordre des gestes.
  *
  * Les instants et les jours ne sont comparés qu'entre eux (CLAUDE.md § 5) :

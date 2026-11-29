@@ -31,8 +31,7 @@ export interface OpenStopsPage {
 /**
  * **Les arrêts restés ouverts**, publiés par la livraison pour l'onglet
  * « Arrêts ouverts » des rattrapages
- * (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 19). Déclaré ET implémenté par la livraison, lu par la comptabilité
+ * (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`). Déclaré ET implémenté par la livraison, lu par la comptabilité
  * du commerce : les tournées et leurs arrêts sont à elle, et c'est elle qui
  * sait ce qu'« ouvert » veut dire.
  *

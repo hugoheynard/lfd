@@ -59,8 +59,7 @@ export class GestureReasonUnknownError extends TechnicalError {
 }
 
 /**
- * **L'exécuteur d'un geste validé à deux** (`plan-pointage-avant-facture.md`,
- * §§ 26 et 29) : ce que la proposition et la validation savent d'un geste
+ * **L'exécuteur d'un geste validé à deux** (`le-pointage-et-les-rattrapages.md`) : ce que la proposition et la validation savent d'un geste
  * d'argent, sans le connaître. Chaque geste est une classe — l'annulation
  * constatée, le livré corrigé —, rangée dans le registre
  * ({@link AdjustmentGestureExecutors}) par la composition ; la validation ne

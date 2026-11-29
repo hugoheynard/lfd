@@ -13,8 +13,7 @@ import {
 
 /**
  * **La validation à deux des rattrapages d'argent**
- * (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * §§ 26, 29 et 30) : une personne propose, une autre valide, et l'effet n'a
+ * (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`) : une personne propose, une autre valide, et l'effet n'a
  * lieu qu'à la validation. Quatre gestes : l'annulation constatée, le livré
  * corrigé (§§ 33 et 34, `accounting-delivered-correction.ts`), le complément
  * constaté après coup (§§ 35 et 36, `accounting-delivered-supplement.ts`) et

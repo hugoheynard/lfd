@@ -6,7 +6,7 @@ import { BREAD, CROISSANT, handedOverNote } from "./delivery-note-sheet.fixture.
 
 /**
  * **Ce que les bons disent d'un remplacement d'article**
- * (`plan-pointage-avant-facture.md`, § 35, partie 7) : le bon d'origine, par
+ * (`le-pointage-et-les-rattrapages.md`, partie 7) : le bon d'origine, par
  * quoi l'article manquant a été remplacé ; le bon du complément, ce qu'il
  * remplace.
  */

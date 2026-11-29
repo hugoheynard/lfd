@@ -9,8 +9,7 @@ import { OBSERVED } from "../../../cancellation/domain/services/cancellation-all
 import { OrderWorkshopWithdrawal } from "../order-workshop-withdrawal.js";
 
 /**
- * Les ateliers sous l'annulation constatée (`plan-pointage-avant-facture.md`,
- * § 30 S1) : le fournil sous `before_packing`, livraison comprise ; le
+ * Les ateliers sous l'annulation constatée (`le-pointage-et-les-rattrapages.md` S1) : le fournil sous `before_packing`, livraison comprise ; le
  * colisage par `closeUndelivered`, jamais `withdraw`.
  */
 

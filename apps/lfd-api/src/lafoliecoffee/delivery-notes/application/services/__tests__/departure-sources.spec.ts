@@ -9,8 +9,7 @@ import { RULES } from "../../__tests__/delivered-correction-doubles.js";
 import { DepartureSourcesConflictError } from "../departure-sources.js";
 
 /**
- * L'entrée unique des trois écrivains du bon (`plan-pointage-avant-facture.md`,
- * § 34) : la décision de départ, ou le livré corrigé avec les règles de la
+ * L'entrée unique des trois écrivains du bon (`le-pointage-et-les-rattrapages.md`) : la décision de départ, ou le livré corrigé avec les règles de la
  * commande — jamais les deux.
  */
 

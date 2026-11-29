@@ -47,7 +47,7 @@ model OrderHandover {
   handedOverVia String   @map("handed_over_via")
 
   /// L'instant où la comptabilité a ENREGISTRÉ le retrait après coup
-  /// (`plan-pointage-avant-facture.md` § 19, P3) ; `NULL` = gravé à l'instant
+  /// (`le-pointage-et-les-rattrapages.md`) ; `NULL` = gravé à l'instant
   /// du geste. Même type que `handed_over_at` : le CHECK les compare.
   recordedAfterTheFactAt DateTime? @map("recorded_after_the_fact_at")
   /// Le motif de l'enregistrement après coup, avec la marque ci-dessus (CHECK).

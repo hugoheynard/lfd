@@ -9,8 +9,7 @@ import {
 import { AT_PLACEMENT } from "../../../../domain/services/order-sheet.js";
 
 /**
- * Le silence de l'annulation constatée (`plan-pointage-avant-facture.md`,
- * § 29) : « Prévenir le client par e-mail » décochée → aucun courriel.
+ * Le silence de l'annulation constatée (`le-pointage-et-les-rattrapages.md`) : « Prévenir le client par e-mail » décochée → aucun courriel.
  */
 
 function subscriber() {

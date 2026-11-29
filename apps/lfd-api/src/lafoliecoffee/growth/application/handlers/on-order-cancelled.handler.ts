@@ -38,7 +38,7 @@ export const RECORD_ORDER_CANCELLED = "b2b.growth.record-order-cancelled";
  * la place de la fiche staff, avec le motif choisi et le délai appliqué. Un
  * fait d'avant C6 se relit `staff` (S8) et se journalise comme avant.
  *
- * Une annulation CONSTATÉE (`plan-pointage-avant-facture.md`, §§ 29–30) dit
+ * Une annulation CONSTATÉE (`le-pointage-et-les-rattrapages.md`) dit
  * sa cause (`observedCause`) ; la clé est absente de toute autre annulation,
  * dont la charge garde sa forme. Aucun score ne la compte contre le client.
  *

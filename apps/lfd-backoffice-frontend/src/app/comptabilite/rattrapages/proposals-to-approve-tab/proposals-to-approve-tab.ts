@@ -70,7 +70,7 @@ interface ApprovalRow {
 }
 
 /**
- * **Rattrapages › À valider** (plan `plan-pointage-avant-facture.md`, §§ 26,
+ * **Rattrapages › À valider** (plan `le-pointage-et-les-rattrapages.md`,
  * 29, 30, 33 et 35) : les propositions qui attendent une validation — celles dont une
  * validation est en cours d'abord, puis les autres, de la plus récente à la
  * plus ancienne.

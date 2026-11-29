@@ -5,7 +5,7 @@ import type { FrozenOrderAdjustments } from "./shortfall-decision.reader.js";
  * surtaxe, mode de TVA du port, TTC d'une commande `exact_ht` —, celles avec
  * lesquelles un bon recompose ce qui est parti. Port de lecture déclaré par
  * les commandes, qui possèdent `orders` ; lu par les bons de livraison pour
- * le livré corrigé (`plan-pointage-avant-facture.md`, § 34), avec la même
+ * le livré corrigé (`le-pointage-et-les-rattrapages.md`), avec la même
  * sélection que la décision de départ.
  */
 export abstract class OrderFrozenAdjustmentsReader {

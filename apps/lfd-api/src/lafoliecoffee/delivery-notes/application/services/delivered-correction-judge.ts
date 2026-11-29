@@ -58,7 +58,7 @@ export class CorrectionOrderUnreadableError extends TechnicalError {
 }
 
 /**
- * **Le juge du livré corrigé** (`plan-pointage-avant-facture.md`, § 33 révisé
+ * **Le juge du livré corrigé** (`le-pointage-et-les-rattrapages.md` révisé
  * par le § 34) — une règle, deux lecteurs : l'aperçu, sans verrou, et le
  * geste, sous le verrou de la commande. Il refuse, dans l'ordre : une commande
  * pas remise, un reliquat, un bon remis absent, un jour de réception qui ne

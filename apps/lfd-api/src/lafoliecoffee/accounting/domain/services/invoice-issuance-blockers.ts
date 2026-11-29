@@ -173,7 +173,7 @@ export interface InvoiceOrderFacts {
   readonly unsettled?: boolean;
   /**
    * Le réglage « Le pointage retient la facture » le tient d'être pointé, et
-   * il ne l'est pas (`plan-pointage-avant-facture.md`, § 28). Absent = rien
+   * il ne l'est pas (`le-pointage-et-les-rattrapages.md`). Absent = rien
    * n'est retenu.
    */
   readonly notPointed?: boolean;

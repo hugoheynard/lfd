@@ -50,8 +50,7 @@ export interface ObservedClosureRequest {
 
 /**
  * **L'annulation constatée** (plan
- * `documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * §§ 29–30, lot V1) — le port que l'annulation PUBLIE pour la surcouche de
+ * `documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`, lot V1) — le port que l'annulation PUBLIE pour la surcouche de
  * validation de la comptabilité, dans le même bloc : elle l'injecte, jamais
  * le bus d'un handler à l'autre.
  *

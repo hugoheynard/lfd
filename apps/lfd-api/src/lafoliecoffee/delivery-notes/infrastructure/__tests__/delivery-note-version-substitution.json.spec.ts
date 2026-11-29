@@ -10,7 +10,7 @@ import { renderedJson, renderedOf } from "../delivery-note-version.json.js";
 
 /**
  * **Une version figée qui dit un remplacement d'article**
- * (`plan-pointage-avant-facture.md`, § 35, partie 7) : « remplacée par » sur
+ * (`le-pointage-et-les-rattrapages.md`, partie 7) : « remplacée par » sur
  * le bon d'origine, « En remplacement de » sur le bon du complément — rangés,
  * puis relus à l'identique. Sans eux, une version se relit comme avant.
  */

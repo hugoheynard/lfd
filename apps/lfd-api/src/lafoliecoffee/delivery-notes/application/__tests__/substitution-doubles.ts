@@ -19,8 +19,7 @@ import { SubstitutionJudge } from "../services/substitution-judge.js";
 import { correctionScene, HANDED_OVER_AT, RECEIVED_ON } from "./delivered-correction-doubles.js";
 
 /**
- * **La scène du remplacement d'un article** (`plan-pointage-avant-facture.md`,
- * § 35, partie 7) : celle du livré corrigé — 10 croissants au compte, remis,
+ * **La scène du remplacement d'un article** (`le-pointage-et-les-rattrapages.md`, partie 7) : celle du livré corrigé — 10 croissants au compte, remis,
  * soldés —, le complément en double de son port, et une unité de travail qui
  * note où elle commence et finit. Tout ce qui se passe est noté dans `steps`.
  */

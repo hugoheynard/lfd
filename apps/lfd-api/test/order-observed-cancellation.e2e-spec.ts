@@ -1,6 +1,5 @@
 /**
- * **L'annulation constatée, par son port** (`plan-pointage-avant-facture.md`,
- * § 29 « Tests de V1 », révisés par le § 30 et par la règle du jour décidée
+ * **L'annulation constatée, par son port** (`le-pointage-et-les-rattrapages.md` « Tests de V1 », révisés par le § 30 et par la règle du jour décidée
  * avec Hugo le 2026-11-29).
  *
  * Ce que seul le vrai Postgres prouve : l'écriture conditionnée qui laisse

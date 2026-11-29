@@ -8,7 +8,7 @@ import { AUTHOR } from "../../__tests__/delivered-correction-doubles.js";
 import { substitutionScene } from "../../__tests__/substitution-doubles.js";
 
 /**
- * **Le remplacement d'un article** (`plan-pointage-avant-facture.md`, § 35,
+ * **Le remplacement d'un article** (`le-pointage-et-les-rattrapages.md`,
  * partie 7) : une seule intention, une seule unité — la correction du bon
  * remis, puis le complément qui la nomme, puis le bon d'origine et son solde.
  *

@@ -1,6 +1,6 @@
 import type { ObservedCancellationCause } from "@lfd/contracts";
 
-/** L'aperçu d'une annulation constatée, avant de la proposer (`plan-pointage-avant-facture.md`, § 29). */
+/** L'aperçu d'une annulation constatée, avant de la proposer (`le-pointage-et-les-rattrapages.md`). */
 export class PreviewObservedCancellationQuery {
   constructor(
     readonly orderId: string,

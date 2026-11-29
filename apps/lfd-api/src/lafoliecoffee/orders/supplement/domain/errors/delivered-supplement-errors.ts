@@ -5,7 +5,7 @@ const NO_GESTURE = "Aucun geste ne corrige ce cas aujourd'hui : voyez avec la co
 
 /**
  * Pourquoi un complément constaté après coup est refusé
- * (`plan-pointage-avant-facture.md`, § 35, « Les refus », révisé par le
+ * (`le-pointage-et-les-rattrapages.md`, « Les refus », révisé par le
  * § 36). Chaque cas a sa phrase, qui nomme le cas réel et le geste de sortie.
  */
 export type DeliveredSupplementRefusal =

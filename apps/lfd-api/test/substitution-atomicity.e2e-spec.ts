@@ -1,7 +1,6 @@
 /**
  * E2E du **remplacement d'un article, une seule unité de travail**
- * (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 35, partie 7) : la moitié « complément » échoue APRÈS que la correction
+ * (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`, partie 7) : la moitié « complément » échoue APRÈS que la correction
  * du bon d'origine a été écrite — et la base n'en garde rien. La correction,
  * le bon v+1, le solde et le complément partent ensemble, ou rien.
  *

@@ -2,7 +2,7 @@ import { BusinessError, DomainError } from "../../../../platform/shared/errors/a
 
 /**
  * Les refus de la fabrique d'un **complément constaté après coup**
- * (`supply = after_the_fact`, `plan-pointage-avant-facture.md`, §§ 35 et 36) :
+ * (`supply = after_the_fact`, `le-pointage-et-les-rattrapages.md`) :
  * une petite commande saisie par l'équipe, pour la journée de son origine,
  * qui facture quelque chose.
  */

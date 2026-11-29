@@ -3,7 +3,7 @@ import { StopDecision, type StopDecisionSnapshot } from "../stop-decision.js";
 
 /**
  * « Rapporter », constaté après coup par la comptabilité
- * (`plan-pointage-avant-facture.md`, § 13.2) : la décision que la composition
+ * (`le-pointage-et-les-rattrapages.md`) : la décision que la composition
  * lit pour proposer la commande à replacer. Née prise sans signalement, ou
  * réponse à une décision ouverte — admise sur une tournée rentrée, jamais
  * sur un arrêt clos. Instants comparés entre eux seulement.

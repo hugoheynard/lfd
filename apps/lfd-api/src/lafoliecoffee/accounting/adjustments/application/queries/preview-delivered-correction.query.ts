@@ -1,4 +1,4 @@
-/** L'aperçu d'un livré corrigé, avant de le proposer (`plan-pointage-avant-facture.md`, § 33). */
+/** L'aperçu d'un livré corrigé, avant de le proposer (`le-pointage-et-les-rattrapages.md`). */
 export class PreviewDeliveredCorrectionQuery {
   constructor(
     readonly orderId: string,

@@ -43,7 +43,7 @@ export type ObservedCancellationSeenDocument = z.infer<typeof observedCancellati
 
 /**
  * **L'annulation constatée, premier geste validé à deux**
- * (`plan-pointage-avant-facture.md`, §§ 29 et 30) : elle enveloppe le port que
+ * (`le-pointage-et-les-rattrapages.md`) : elle enveloppe le port que
  * l'annulation publie, `ObservedOrderClosure`. Le commerce rejuge, compare
  * `seen` avant Stripe puis sous verrou, et annule au nom de l'auteur ; le
  * client n'est prévenu que si la proposition le demande.

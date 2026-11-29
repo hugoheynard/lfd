@@ -5,7 +5,7 @@ export const UNPOINTED_NAMED_MAX = 10;
 
 /**
  * **Une facture dont un bon n'est pas pointé ne part pas** (Hugo, 2026-11-29 :
- * le pointage bloque la facture ; `plan-pointage-avant-facture.md`, § 16 et
+ * le pointage bloque la facture ; `le-pointage-et-les-rattrapages.md` et
  * § 28). UN manque pour toute la facture, pas une phrase par bon : il nomme
  * les {@link UNPOINTED_NAMED_MAX} premiers et compte le reste, puis dit la
  * sortie. La facture du payeur reste retenue jusque-là ; ses livraisons

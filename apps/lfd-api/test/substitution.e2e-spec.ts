@@ -1,6 +1,5 @@
 /**
- * E2E du **remplacement d'un article** (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 35, partie 7, révisé par le § 36, lot P7b).
+ * E2E du **remplacement d'un article** (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`, partie 7, révisé par le § 36, lot P7b).
  *
  * Ce que seul le vrai serveur prouve, par la vraie validation à deux (une
  * personne propose, une autre valide) :

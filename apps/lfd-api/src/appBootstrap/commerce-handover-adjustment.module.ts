@@ -6,8 +6,7 @@ import { HandoverModule } from "../handover/handover.module.js";
 
 /**
  * **Le rattrapage d'un retrait, relié**
- * (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 19, P3) : le retrait déclare ET implémente `HandoverAdjustmentDesk`, la
+ * (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`) : le retrait déclare ET implémente `HandoverAdjustmentDesk`, la
  * comptabilité l'appelle dans l'unité de travail de sa trace.
  *
  * L'adaptateur vit dans `HandoverModule`, qui a ses ports : d'où l'import, et

@@ -17,7 +17,7 @@ import { ProposeDeliveredCorrectionCommand } from "../propose-delivered-correcti
 import { ProposeDeliveredCorrectionHandler } from "../propose-delivered-correction.handler.js";
 
 /**
- * « Corriger le livré » — proposer (`plan-pointage-avant-facture.md`, §§ 33
+ * « Corriger le livré » — proposer (`le-pointage-et-les-rattrapages.md`
  * et 34) : l'aperçu refait côté serveur par le guichet des bons, `seen`
  * comparé, une proposition vivante par commande, rien de corrigé.
  */

@@ -1,7 +1,6 @@
 /**
  * E2E de la **validation à deux** — l'annulation constatée, proposée puis
- * validée (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * §§ 26, 29 et 30, lot V2).
+ * validée (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`, lot V2).
  *
  * Ce que seul le vrai serveur prouve, par le vrai port de l'annulation
  * (`ObservedOrderClosure`) et de vraies commandes :

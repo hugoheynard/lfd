@@ -10,7 +10,7 @@ export interface SubstitutedArticle {
 
 /**
  * **Un remplacement d'article, tel que les bons le disent**
- * (`plan-pointage-avant-facture.md`, § 35, partie 7) : le bon d'origine
+ * (`le-pointage-et-les-rattrapages.md`, partie 7) : le bon d'origine
  * imprime « Baguette tradition ×2 — remplacée par Pain de campagne ×2 (BL …) »,
  * et celui du complément « En remplacement de Baguette tradition ×2 (CMD-…) ».
  */

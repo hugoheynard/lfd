@@ -7,7 +7,7 @@ import type { OrderFulfillmentInput, OrderPrincipal, OrderSalesTerms } from "./o
 
 /**
  * **Ce qu'un complément recopie de sa commande d'origine**
- * (`plan-pointage-avant-facture.md`, § 35, « L'entrée est recopiée de
+ * (`le-pointage-et-les-rattrapages.md`, « L'entrée est recopiée de
  * l'origine, jamais relue au présent ») : qui commande et qui paie, par où
  * c'est parti, pour quel jour, sous quelles CGV, et l'engagement budgétaire.
  * Le même payeur et le même engagement mettent le complément sur la même

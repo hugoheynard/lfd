@@ -26,7 +26,7 @@ export interface UndeliveredSheetPreview {
 
 /**
  * **« Le colisage lâcherait-il cette commande ? »** — l'aperçu de l'annulation
- * constatée (`plan-pointage-avant-facture.md`, § 30, mineurs), déclaré ET
+ * constatée (`le-pointage-et-les-rattrapages.md`, mineurs), déclaré ET
  * implémenté par le colisage, lu par le commerce avant de proposer. Même
  * figure que {@link OrderPackingStateReader}.
  *

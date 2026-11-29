@@ -9,7 +9,7 @@ interface Keyed<T> {
 
 /**
  * **L'aperçu d'un rattrapage, rangé sous la saisie qui l'a demandé** (plan
- * `plan-pointage-avant-facture.md`, § 26 : « Proposer » envoie le `seen` de
+ * `le-pointage-et-les-rattrapages.md` : « Proposer » envoie le `seen` de
  * l'aperçu affiché).
  *
  * La saisie se résume en une clé (`currentKey`, `null` tant qu'elle est

@@ -21,8 +21,7 @@ import { ProposeSubstitutionCommand } from "../application/commands/propose-subs
 import { PreviewSubstitutionQuery } from "../application/queries/preview-substitution.query.js";
 
 /**
- * Surface du **remplacement d'un article** (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 35, partie 7), quatrième geste de la validation à deux. Sous
+ * Surface du **remplacement d'un article** (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`, partie 7), quatrième geste de la validation à deux. Sous
  * `b2b_accounting_adjustments` : l'aperçu demande `:read` (un `POST` qui ne
  * fait que lire), proposer `:write`. Valider passe par la route commune des
  * propositions.

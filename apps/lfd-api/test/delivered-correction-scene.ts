@@ -1,5 +1,5 @@
 /**
- * **La scène du livré corrigé** (`plan-pointage-avant-facture.md`, §§ 33 et
+ * **La scène du livré corrigé** (`le-pointage-et-les-rattrapages.md` et
  * 34) — une commande au compte, passée par le vrai chemin, remise par la
  * commande du commerce (le BL naît remis, le solde se pose), puis corrigée
  * par la vraie validation à deux : une personne propose, une autre valide.

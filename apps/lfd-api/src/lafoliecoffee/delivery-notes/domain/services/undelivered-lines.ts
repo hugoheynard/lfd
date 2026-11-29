@@ -29,7 +29,7 @@ export interface UndeliveredLine {
   readonly saleUnit: SaleUnit;
   /**
    * Ce qui l'a remplacé, quand un remplacement d'article a été constaté
-   * (`plan-pointage-avant-facture.md`, § 35, partie 7). Absent : rien.
+   * (`le-pointage-et-les-rattrapages.md`, partie 7). Absent : rien.
    */
   readonly replacedBy?: readonly ReplacementMention[];
 }

@@ -21,7 +21,7 @@ const PAID: readonly PaymentStatus[] = [PaymentStatus.paid, PaymentStatus.refund
  * quand l'autorisation va jusqu'au colisage (plan A1, § 1 point 5) — jamais
  * `ready`, même si un `markReady` passe entre le guichet et l'écriture ; et,
  * sous `observed`, `in_production` et `ready` aussi : une commande prête qui
- * ne partira jamais (`plan-pointage-avant-facture.md`, § 30 S1). Aucun statut
+ * ne partira jamais (`le-pointage-et-les-rattrapages.md` S1). Aucun statut
  * de retrait, sous aucune autorisation.
  */
 function cancellableStatusesUnder(allowance: CancellationAllowance): OrderStatus[] {

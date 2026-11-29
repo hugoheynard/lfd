@@ -10,8 +10,7 @@ import { PrismaStopRoundLocator } from "./infrastructure/prisma-stop-round.locat
 
 /**
  * **Les rattrapages de la comptabilité, côté livraison**
- * (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 19) : « Constater l'arrêt » et la liste des arrêts restés ouverts.
+ * (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`) : « Constater l'arrêt » et la liste des arrêts restés ouverts.
  * Aucune route ici — la comptabilité porte le droit, le motif, l'intention et
  * la cloche, et atteint ces deux réponses par le canal du commerce
  * (`appBootstrap/commerce-stop-adjustment.module.ts`).

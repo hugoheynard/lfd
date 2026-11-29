@@ -6,8 +6,7 @@ import { BusinessError, DomainError } from "../../../../../platform/shared/error
 import type { AdjustmentGestureExecutor } from "./adjustment-gesture-executor.js";
 
 /**
- * Ce qu'une erreur du geste fait de la proposition (`plan-pointage-avant-facture.md`,
- * § 30, S5) — une liste FERMÉE :
+ * Ce qu'une erreur du geste fait de la proposition (`le-pointage-et-les-rattrapages.md`) — une liste FERMÉE :
  *
  * - `in_flight`, `mismatch` : une erreur d'intention, aucune transition (B1) ;
  * - `interrupted` : une panne — une `TechnicalError`, une erreur hors du

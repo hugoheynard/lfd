@@ -29,7 +29,7 @@ import { ApproveProposalCommand } from "../approve-proposal.command.js";
 import { ApproveProposalHandler } from "../approve-proposal.handler.js";
 
 /**
- * « Valider » une proposition (`plan-pointage-avant-facture.md`, § 26 révisé
+ * « Valider » une proposition (`le-pointage-et-les-rattrapages.md` révisé
  * par le § 30) : le chemin en trois temps, la liste fermée des erreurs qui
  * laissent en attente, la reprise d'une validation restée en cours, la
  * course de deux validateurs.

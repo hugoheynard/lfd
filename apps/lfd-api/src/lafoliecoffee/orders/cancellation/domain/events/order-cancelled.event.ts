@@ -85,7 +85,7 @@ export const ORDER_CANCELLED = "order.cancelled";
  * `stageApplied` (jusqu'où l'annulation pouvait aller), ADDITIFS — un fait
  * d'avant se lit `false` / `production_plan`.
  *
- * L'annulation constatée (`plan-pointage-avant-facture.md`, §§ 29–30) :
+ * L'annulation constatée (`le-pointage-et-les-rattrapages.md`) :
  * `observedCause` (pourquoi elle ne partira jamais) et `notifyCustomer`
  * (« Prévenir le client par e-mail »), ADDITIFS — un fait sans les clés se lit
  * `null` / `true`, ce que toute autre annulation a toujours fait : le courriel

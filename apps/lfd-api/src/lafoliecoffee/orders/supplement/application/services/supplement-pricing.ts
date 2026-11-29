@@ -27,7 +27,7 @@ import { supplementReplayOf } from "../../domain/services/supplement-basis.js";
 
 /**
  * **Le panier d'un complément, chargé comme à la passation de son origine**
- * (`plan-pointage-avant-facture.md`, § 36) — la variante datée du chargement
+ * (`le-pointage-et-les-rattrapages.md`) — la variante datée du chargement
  * (`PricingContext.loadAsPlacedOn`), montée sur les ports mêmes que la
  * composition de la passation. Les options sont celles de l'origine : la
  * route de l'origine avec le port offert (le seuil du franco à 0), son

@@ -1,7 +1,6 @@
 /**
  * E2E du **livré corrigé sous une remise de panier**
- * (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 34, B2) : les parts `delivery_note_discounts` ne s'écrivent qu'une fois à
+ * (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`) : les parts `delivery_note_discounts` ne s'écrivent qu'une fois à
  * la remise ; corrigé, le bon les REMPLACE dans la même unité, et la facture
  * comme le bon v2 portent les parts neuves.
  *

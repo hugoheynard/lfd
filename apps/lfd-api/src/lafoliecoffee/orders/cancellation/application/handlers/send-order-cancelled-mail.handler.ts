@@ -37,7 +37,7 @@ export const SEND_ORDER_CANCELLED_MAIL = "orders.send-order-cancelled-mail";
  *
  * Aucun envoi quand le fait dit `notifyCustomer: false` — une annulation
  * constatée que l'équipe n'a pas choisi d'annoncer
- * (`plan-pointage-avant-facture.md`, § 29) ; un fait sans la clé se lit `true`.
+ * (`le-pointage-et-les-rattrapages.md`) ; un fait sans la clé se lit `true`.
  */
 @Injectable()
 @DurableHandler({ type: ORDER_CANCELLED, subscriber: SEND_ORDER_CANCELLED_MAIL })

@@ -18,7 +18,7 @@ import { GetPointageClosurePayerQuery } from "./get-pointage-closure-payer.query
 
 /**
  * **Un payeur dans sa clôture** — la page de travail du pointage
- * (`plan-pointage-avant-facture.md`, § 27, corrigé par le § 28, B2) : ses
+ * (`le-pointage-et-les-rattrapages.md`, corrigé par le § 28, B2) : ses
  * factures à cette clôture, rangées comme l'émission les rangerait, avec
  * chaque bon, son pointage vivant et ses écarts de v1. Une clôture passée
  * retenue montre les bons qu'aucune facture n'a encore pris.

@@ -60,7 +60,7 @@ export type ShortfallTermsSubject = Pick<
  * décision déjà prise : ce qui, dans le règlement et les montants figés,
  * empêche de recomposer la commande sur ce qui part. Lu par la décision de
  * départ ({@link decidabilityRefusalOf}) et par le livré corrigé après la
- * remise (`plan-pointage-avant-facture.md`, § 34, B3), qui vise une commande
+ * remise (`le-pointage-et-les-rattrapages.md`), qui vise une commande
  * remise.
  *
  * Une carte ENCAISSÉE se décide : le reste se rembourse au solde (plan

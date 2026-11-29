@@ -280,8 +280,7 @@ export const staffResourceSchema = z.enum([
   /**
    * **Les rattrapages de la comptabilité** — enregistrer après coup un geste
    * que l'équipe a oublié (un retrait d'abord), avec son motif
-   * (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
-   * § 19). Détachée de `b2b_accounting` : un rattrapage écrit un fait chez son
+   * (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`). Détachée de `b2b_accounting` : un rattrapage écrit un fait chez son
    * propriétaire et fixe le mois de facture, ce que lire la comptabilité ne
    * doit pas donner. `:read` voit la page et reçoit la cloche de chaque
    * rattrapage. Ajoutée sans être accordée : elle s'accorde à l'écran ; la
@@ -290,8 +289,7 @@ export const staffResourceSchema = z.enum([
   "b2b_accounting_adjustments",
   /**
    * **Valider les rattrapages d'argent des autres** — la validation à deux
-   * (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
-   * §§ 26 et 29) : un rattrapage qui change un montant (l'annulation constatée
+   * (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`) : un rattrapage qui change un montant (l'annulation constatée
    * d'abord) est proposé par une personne et n'a lieu qu'à la validation
    * d'une autre. `:write` valide ou refuse ; `:read` n'ouvre rien, la liste se
    * lit avec `b2b_accounting_adjustments:read`. Ajoutée sans être accordée :

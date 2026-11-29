@@ -30,8 +30,7 @@ import { ListOpenStopsQuery } from "../application/queries/list-open-stops.query
 
 /**
  * Surface des **rattrapages de la comptabilité**
- * (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 19 et § 21). Sous `b2b_accounting_adjustments` : `GET` demande `:read`,
+ * (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`). Sous `b2b_accounting_adjustments` : `GET` demande `:read`,
  * `POST` demande `:write` (déduit du verbe).
  */
 @Controller("admin/accounting/adjustments")

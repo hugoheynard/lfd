@@ -19,7 +19,7 @@ import { ProposeSubstitutionCommand } from "../propose-substitution.command.js";
 import { ProposeSubstitutionHandler } from "../propose-substitution.handler.js";
 
 /**
- * « Un article remplacé » — proposer (`plan-pointage-avant-facture.md`, § 35,
+ * « Un article remplacé » — proposer (`le-pointage-et-les-rattrapages.md`,
  * partie 7) : l'aperçu refait côté serveur par le guichet des bons de
  * livraison, `seen` comparé, une proposition vivante par commande, rien
  * d'écrit sur la commande.

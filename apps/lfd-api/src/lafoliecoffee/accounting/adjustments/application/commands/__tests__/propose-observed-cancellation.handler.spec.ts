@@ -10,8 +10,7 @@ import { ProposeObservedCancellationCommand } from "../propose-observed-cancella
 import { ProposeObservedCancellationHandler } from "../propose-observed-cancellation.handler.js";
 
 /**
- * « Constater l'annulation » — proposer (`plan-pointage-avant-facture.md`,
- * § 29) : l'aperçu refait côté serveur, `seen` comparé, une proposition
+ * « Constater l'annulation » — proposer (`le-pointage-et-les-rattrapages.md`) : l'aperçu refait côté serveur, `seen` comparé, une proposition
  * vivante par commande, la cloche de la validation après la transaction.
  */
 

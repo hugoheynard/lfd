@@ -12,8 +12,7 @@ import { PrismaDuplicatePartyReader } from "./infrastructure/prisma-duplicate-pa
 
 /**
  * Les providers de l'**annulation constatée** (lot V1,
- * `documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * §§ 29–30) : le port publié et son implémentation, la garde du doublon, ce
+ * `documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`) : le port publié et son implémentation, la garde du doublon, ce
  * qui a été encaissé, et le verrou des lignes `orders` par ordre
  * d'identifiant — l'adaptateur même de l'émission mensuelle, pour que les
  * deux gestes prennent les mêmes lignes dans le même ordre. À part du module,

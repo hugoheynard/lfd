@@ -7,7 +7,7 @@ import type {
 /**
  * **« Un article en plus »** — proposer le complément constaté après coup
  * d'une commande remise, qu'une autre personne validera
- * (`plan-pointage-avant-facture.md`, §§ 35 et 36). Rien n'est écrit sur la
+ * (`le-pointage-et-les-rattrapages.md`). Rien n'est écrit sur la
  * commande ici.
  *
  * `staffUserId` est l'id de la FICHE, reçu de la porte — jamais du corps.

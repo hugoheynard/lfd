@@ -204,8 +204,7 @@ export class Order {
   }
 
   /**
-   * **Un complément constaté après coup** (`plan-pointage-avant-facture.md`,
-   * §§ 35 et 36) : un article livré en plus, jamais saisi, facturé par une
+   * **Un complément constaté après coup** (`le-pointage-et-les-rattrapages.md`) : un article livré en plus, jamais saisi, facturé par une
    * petite commande à part. La SEULE fabrique qui pose `after_the_fact` —
    * `draft` ne peut pas la recevoir.
    *

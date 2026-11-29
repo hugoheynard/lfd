@@ -39,7 +39,7 @@ const SUPPLEMENT_PLACED_REPLAY: IntentCodec<DeliveredSupplementPlaced> = {
 
 /**
  * L'implémentation de {@link DeliveredSupplementDesk}
- * (`plan-pointage-avant-facture.md`, § 35, « L'ordre de P7 ») : l'aperçu juge
+ * (`le-pointage-et-les-rattrapages.md`, « L'ordre de P7 ») : l'aperçu juge
  * sans verrou ni écriture ; le geste, scellé par l'intention que l'appelant
  * fournit, juge, tarife au jour de la passation de l'origine, compose en
  * mémoire et compare `seen` HORS de toute unité — une différence refuse sans

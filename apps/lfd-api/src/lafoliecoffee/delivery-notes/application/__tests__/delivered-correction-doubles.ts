@@ -42,7 +42,7 @@ import {
 } from "./departure-doubles.js";
 
 /**
- * **La scène du livré corrigé** (`plan-pointage-avant-facture.md`, §§ 33 et
+ * **La scène du livré corrigé** (`le-pointage-et-les-rattrapages.md` et
  * 34) : une commande au compte remise, son bon remis, son solde posé — tout en
  * doubles qui héritent de leur port. Instants et jours comparés entre eux.
  */

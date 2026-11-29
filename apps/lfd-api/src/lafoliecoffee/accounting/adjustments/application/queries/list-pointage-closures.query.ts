@@ -1,6 +1,6 @@
 /**
  * **Les clôtures d'une entité dans une fenêtre** — la page « Clôtures » des
- * rattrapages (`plan-pointage-avant-facture.md`, § 17, § 27 et § 28).
+ * rattrapages (`le-pointage-et-les-rattrapages.md`).
  */
 export class ListPointageClosuresQuery {
   constructor(

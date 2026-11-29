@@ -300,8 +300,7 @@ describe("RecordHandoverAfterTheFactHandler", () => {
 });
 
 /**
- * La chute du pointage est une écriture (`plan-pointage-avant-facture.md`,
- * § 28) : un rattrapage retire le pointage vivant du bon dans SA propre unité.
+ * La chute du pointage est une écriture (`le-pointage-et-les-rattrapages.md`) : un rattrapage retire le pointage vivant du bon dans SA propre unité.
  */
 describe("RecordHandoverAfterTheFactHandler — le pointage tombe", () => {
   it("un bon pointé, rattrapé : son pointage tombe sans auteur, cause « rattrapé »", async () => {

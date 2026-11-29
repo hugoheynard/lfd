@@ -26,7 +26,7 @@ export type DeliveredCorrectionSeenDocument = z.infer<typeof deliveredCorrection
 
 /**
  * **Le livré corrigé, second geste validé à deux**
- * (`plan-pointage-avant-facture.md`, §§ 33 et 34) : il enveloppe le guichet
+ * (`le-pointage-et-les-rattrapages.md`) : il enveloppe le guichet
  * que les bons de livraison publient, `DeliveredCorrectionDesk`. Le bon
  * rejuge, compare `seen` sous le verrou de la commande, réécrit le bon remis
  * et corrige le solde au nom de l'auteur. Aucun prestataire : rien

@@ -7,7 +7,7 @@ import { OrderHandover, type HandoverStanding } from "../order-handover.js";
 
 /**
  * La remise à la porte constatée après coup, depuis l'arrêt resté ouvert d'une
- * tournée partie (`plan-pointage-avant-facture.md`, § 13.2 et § 18, B2) : la
+ * tournée partie (`le-pointage-et-les-rattrapages.md`) : la
  * règle de la PORTE — une livraison est admise, le manque à décider ne se
  * relit pas —, et sans heure, l'instant du départ de la tournée. Le comptoir,
  * lui, refuse toujours une livraison. Dates absolues comparées entre elles

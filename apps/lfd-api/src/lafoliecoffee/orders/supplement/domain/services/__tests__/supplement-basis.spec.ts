@@ -5,7 +5,7 @@ import type { OrderLineSnapshot } from "../../../../domain/value-objects/order-l
 import { supplementReplayOf, tierQuantitiesOf, vatRateChangeOf } from "../supplement-basis.js";
 
 /**
- * **Ce sur quoi le complément se chiffre** (`plan-pointage-avant-facture.md`,
+ * **Ce sur quoi le complément se chiffre** (`le-pointage-et-les-rattrapages.md`,
  * arbitrages de Hugo au § 35, révisés par le § 36) : le palier de la quantité
  * totale, les pourcentages de l'origine rejoués, et le refus d'un taux changé.
  */

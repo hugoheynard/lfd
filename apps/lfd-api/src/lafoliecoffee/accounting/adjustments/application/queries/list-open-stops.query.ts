@@ -1,6 +1,6 @@
 /**
  * **« Arrêts ouverts »** — les arrêts sans sort des tournées parties, pour
- * l'onglet des rattrapages (`plan-pointage-avant-facture.md`, § 19).
+ * l'onglet des rattrapages (`le-pointage-et-les-rattrapages.md`).
  * `page` à partir de 1.
  */
 export class ListOpenStopsQuery {

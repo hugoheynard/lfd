@@ -49,8 +49,7 @@ const SUBSTITUTION_REPLAY: IntentCodec<DeliveredSupplementPlaced> = {
 };
 
 /**
- * L'implémentation de {@link SubstitutionDesk} (`plan-pointage-avant-facture.md`,
- * § 35, partie 7). Une seule intention, une seule unité : le remplaçant est
+ * L'implémentation de {@link SubstitutionDesk} (`le-pointage-et-les-rattrapages.md`, partie 7). Une seule intention, une seule unité : le remplaçant est
  * tarifé hors verrou, au jour de la passation de la commande ; puis, sous le
  * verrou de la ligne `orders`, la commande est relue, la correction et le
  * plafond recalculés, `seen` comparé avant toute écriture, et les deux

@@ -69,7 +69,7 @@ function shareRow(key: string, label: string, counts: FlowRateCountsView): Share
 }
 
 /**
- * **Ce qui dit où ça casse** (plan `plan-pointage-avant-facture.md`, § 23,
+ * **Ce qui dit où ça casse** (plan `le-pointage-et-les-rattrapages.md`,
  * « Le détail ») : les gestes et leurs motifs — le motif dit quoi réparer
  * dans l'exploitation —, puis le taux par mode et par règlement. Un geste ou
  * un motif que l'écran ne connaît pas s'affiche par sa valeur brute.

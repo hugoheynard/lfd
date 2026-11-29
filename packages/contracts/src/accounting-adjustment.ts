@@ -5,8 +5,7 @@ import type { DeliveryStopOrderState } from "./delivery-doorstep.js";
 /**
  * **Les rattrapages de la comptabilité** — enregistrer après coup un geste
  * que l'équipe a oublié
- * (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 19 à 21). Le fait reste écrit par son propriétaire ; la comptabilité
+ * (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`). Le fait reste écrit par son propriétaire ; la comptabilité
  * porte le droit (`b2b_accounting_adjustments`), le motif, la clé
  * d'intention, la trace et la cloche.
  */

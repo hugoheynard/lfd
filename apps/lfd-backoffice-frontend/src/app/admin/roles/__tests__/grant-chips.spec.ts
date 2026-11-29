@@ -154,7 +154,7 @@ describe('grantGroups', () => {
    * 83 : `b2b_in_house_payers`, les restaurants maison (restaurants-maison.md).
    * 84 : `b2b_counter_accounts`, les comptes du comptoir (plan-comptes-du-comptoir.md).
    * 85 le 2026-11-29 : `b2b_accounting_adjustments`, les rattrapages de la comptabilité
-   * (comptabilite/facturation/plan-pointage-avant-facture.md, § 19).
+   * (comptabilite/facturation/le-pointage-et-les-rattrapages.md).
    * 87 le même jour : `b2b_accounting_adjustments_approval` et
    * `b2b_accounting_adjustments_self_approval`, la validation à deux (§ 29).
    */

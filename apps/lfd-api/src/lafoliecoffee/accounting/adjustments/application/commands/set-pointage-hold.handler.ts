@@ -9,7 +9,7 @@ import { SetPointageHoldCommand } from "./set-pointage-hold.command.js";
 
 /**
  * **Allumer ou éteindre le blocage par le pointage**
- * (`plan-pointage-avant-facture.md`, § 28) — un réglage sans transition, donc
+ * (`le-pointage-et-les-rattrapages.md`) — un réglage sans transition, donc
  * une écriture directe (CLAUDE.md, § 3.1).
  *
  * - **Allumer** repose la mise en service à l'instant du geste : seuls les

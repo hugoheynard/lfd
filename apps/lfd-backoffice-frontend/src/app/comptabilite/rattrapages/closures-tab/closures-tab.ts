@@ -81,7 +81,7 @@ interface ClosureCard {
 }
 
 /**
- * **Rattrapages › Clôtures** (plan `plan-pointage-avant-facture.md`, § 17,
+ * **Rattrapages › Clôtures** (plan `le-pointage-et-les-rattrapages.md`,
  * § 27 et § 28) : les clôtures de l'entité — les instants où un groupe de
  * clients reçoit sa facture —, et pour chacune ses factures, ce qui reste à
  * pointer et leur sort si rien ne bouge. Les clôtures passées dont une facture

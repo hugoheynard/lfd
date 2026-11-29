@@ -10,7 +10,7 @@ import { executionFailureOf } from "../execution-failure.js";
 
 /**
  * Le complément constaté après coup dans le registre de la validation à deux
- * (`plan-pointage-avant-facture.md`, § 35, « Dans la validation à deux ») :
+ * (`le-pointage-et-les-rattrapages.md`, « Dans la validation à deux ») :
  * il enveloppe le guichet des commandes, rend un résultat plat, et rien ne
  * l'interrompt.
  */

@@ -77,7 +77,7 @@ async function otherAuthor(ctx: E2eContext): Promise<void> {
   await staffWithRole(ctx, OTHER_AUTHOR, "rattrapeur-rejeu");
 }
 
-/** La validation à deux (`plan-pointage-avant-facture.md`, § 29) : proposer, valider, refuser, retirer. */
+/** La validation à deux (`le-pointage-et-les-rattrapages.md`) : proposer, valider, refuser, retirer. */
 export const ADJUSTMENT_PROPOSAL_SCENARIOS: ScenarioSet = {
   // Proposer : le rejeu ne réécrit pas la proposition, ne rejournalise rien.
   [routeKey(CONTROLLER, "propose")]: async ({ ctx }) => {

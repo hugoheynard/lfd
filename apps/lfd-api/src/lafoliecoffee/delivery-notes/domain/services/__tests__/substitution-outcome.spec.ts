@@ -16,8 +16,7 @@ import {
 } from "../substitution-outcome.js";
 
 /**
- * **Le remplacement d'un article, en pur** (`plan-pointage-avant-facture.md`,
- * § 35, partie 7) : le livré dérivé du bon remis, la correction, puis le
+ * **Le remplacement d'un article, en pur** (`le-pointage-et-les-rattrapages.md`, partie 7) : le livré dérivé du bon remis, la correction, puis le
  * complément plafonné à ce qu'elle retire. Le client ne paie jamais plus
  * qu'avant.
  */

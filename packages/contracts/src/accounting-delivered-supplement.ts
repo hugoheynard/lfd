@@ -4,8 +4,7 @@ import { ADJUSTMENT_REASON_TEXT_MAX } from "./accounting-adjustment.js";
 import { orderSaleUnitSchema } from "./order.js";
 
 /**
- * **Le complément constaté après coup** (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 35 révisé par le § 36) : un article livré en plus, jamais saisi. L'équipe
+ * **Le complément constaté après coup** (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md` révisé par le § 36) : un article livré en plus, jamais saisi. L'équipe
  * propose ce qui est parti en plus ; une autre personne valide ; une petite
  * commande à part naît remise le jour de la commande d'origine, au prix de la
  * passation de l'origine, sans frais de port, et part sur la même facture.

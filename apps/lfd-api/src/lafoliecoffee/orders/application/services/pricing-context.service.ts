@@ -148,7 +148,7 @@ export interface FrozenDeliveryFee {
  * l'historique canonique, qui ne porte que le prix pro. L'unicité du
  * « maintenant » est celle du contexte de requête (CLAUDE.md § 3.2). La
  * variante datée est celle du complément constaté après coup, et de lui seul
- * (`plan-pointage-avant-facture.md`, § 36).
+ * (`le-pointage-et-les-rattrapages.md`).
  */
 export class PricingContext {
   constructor(
@@ -167,7 +167,7 @@ export class PricingContext {
   /**
    * **Le panier tel que la passation d'une commande d'origine l'aurait
    * chargé** — la variante datée de {@link load}, pour le complément constaté
-   * après coup (`plan-pointage-avant-facture.md`, § 36). Les lignes passent
+   * après coup (`le-pointage-et-les-rattrapages.md`). Les lignes passent
    * par la seule entrée datée de la porte
    * (`OrderLinePricing.resolveAsPlacedOn`), à l'instant de la passation de
    * l'origine et au palier de la quantité totale ; tout le reste est le

@@ -64,7 +64,7 @@ import { PrismaPointageReader } from "./infrastructure/prisma-pointage.reader.js
 
 /**
  * **Les gestes validés à deux**, un exécuteur par geste
- * (`plan-pointage-avant-facture.md`, §§ 26, 29, 33 et 35) : l'annulation
+ * (`le-pointage-et-les-rattrapages.md`) : l'annulation
  * constatée, le livré corrigé, le complément constaté après coup et le
  * remplacement d'un article. Un geste neuf s'ajoute ici par sa classe :
  * la proposition et la validation le trouvent au registre, sans changer.
@@ -78,8 +78,7 @@ const ADJUSTMENT_GESTURE_EXECUTORS = [
 
 /**
  * **Les rattrapages de la comptabilité**
- * (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 19 à 23) : les gestes, leur trace, leur cloche, et le taux de commandes
+ * (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`) : les gestes, leur trace, leur cloche, et le taux de commandes
  * sans rattrapage. Les guichets du retrait (`HandoverAdjustmentDesk`) et de
  * la livraison (`StopAdjustmentDesk`, `OpenStopsReader`,
  * `OpenStopOrdersReader`) sont reliés dans `appBootstrap`. À part du module, qui

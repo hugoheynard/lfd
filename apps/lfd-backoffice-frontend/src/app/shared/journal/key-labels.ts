@@ -452,13 +452,13 @@ export const KEY_LABELS_BY_TYPE: Readonly<
     pretaxBeforeCents: 'Total avant (HT)',
     pretaxAfterCents: 'Total après (HT)',
   },
-  // Le livré corrigé après la remise (`plan-pointage-avant-facture.md`, § 33).
+  // Le livré corrigé après la remise (`le-pointage-et-les-rattrapages.md`).
   'order.delivered_corrected': {
     billableBeforeCents: 'À facturer avant (bon remis)',
     billableAfterCents: 'À facturer après (bon corrigé)',
     replaced: 'Remplace une correction précédente',
   },
-  // Le complément constaté après coup (`plan-pointage-avant-facture.md`, § 35).
+  // Le complément constaté après coup (`le-pointage-et-les-rattrapages.md`).
   'order.supplement_recorded': {
     origin: 'Commande d’origine',
     receivedOn: 'Remis le (jour de l’origine)',

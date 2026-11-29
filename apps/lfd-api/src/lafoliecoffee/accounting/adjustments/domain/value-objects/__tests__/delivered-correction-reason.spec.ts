@@ -1,7 +1,7 @@
 import { AdjustmentReasonInvalidError } from "../../errors/adjustment-errors.js";
 import { DeliveredCorrectionReason } from "../delivered-correction-reason.js";
 
-/** Le motif d'un livré corrigé (`plan-pointage-avant-facture.md`, § 33) : sa liste, et « Autre » avec un texte. */
+/** Le motif d'un livré corrigé (`le-pointage-et-les-rattrapages.md`) : sa liste, et « Autre » avec un texte. */
 describe("DeliveredCorrectionReason", () => {
   it("dit le libellé, puis le texte saisi", () => {
     expect(DeliveredCorrectionReason.of("shortfall_not_declared", "").describe()).toBe(

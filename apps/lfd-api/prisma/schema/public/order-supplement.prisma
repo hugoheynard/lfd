@@ -1,5 +1,4 @@
-/// **Le complément constaté après coup** (`plan-pointage-avant-facture.md`,
-/// §§ 35 et 36) : un article livré en plus, jamais saisi, facturé par une
+/// **Le complément constaté après coup** (`le-pointage-et-les-rattrapages.md`) : un article livré en plus, jamais saisi, facturé par une
 /// petite commande à part (`orders.supply = after_the_fact`), remise le jour de
 /// son origine et sur la même facture. Cette ligne la rattache à son origine et
 /// dit pourquoi elle existe ; une commande `after_the_fact` sans elle est

@@ -9,7 +9,7 @@ import { POINTAGE_GAP_LABELS, pointageGapsOf } from "./pointage-gaps.js";
 /**
  * **Le lot d'un geste de pointage** : les identifiants sans doublon, au moins
  * un, au plus {@link POINTAGE_MAX_ORDERS} — une transaction et un verrou par
- * geste (`plan-pointage-avant-facture.md`, § 28, mineurs).
+ * geste (`le-pointage-et-les-rattrapages.md`, mineurs).
  *
  * @throws {PointageBatchInvalidError} vide, ou trop large.
  */

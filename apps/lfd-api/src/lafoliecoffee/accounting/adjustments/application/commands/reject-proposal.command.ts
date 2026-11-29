@@ -1,6 +1,5 @@
 /**
- * **« Refuser »** une proposition, avec une note (`plan-pointage-avant-facture.md`,
- * § 29) : rien n'a lieu, la facture du client n'est plus retenue par elle.
+ * **« Refuser »** une proposition, avec une note (`le-pointage-et-les-rattrapages.md`) : rien n'a lieu, la facture du client n'est plus retenue par elle.
  */
 export class RejectProposalCommand {
   constructor(

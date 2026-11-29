@@ -153,8 +153,7 @@ model DeliveryNoteVersion {
   @@schema("public")
 }
 
-/// **Le livré d'un bon remis, corrigé après coup** (`plan-pointage-avant-facture.md`,
-/// §§ 33 et 34) : ce qui est vraiment parti, quand personne ne l'a saisi au
+/// **Le livré d'un bon remis, corrigé après coup** (`le-pointage-et-les-rattrapages.md`) : ce qui est vraiment parti, quand personne ne l'a saisi au
 /// départ. Écrite par `lafoliecoffee/delivery-notes/` à la validation d'une
 /// proposition ; lue par les trois écrivains du bon (`DepartureSources`), et
 /// par le solde et la facture (`SETTLES_ON_NOTES_SELECT`).

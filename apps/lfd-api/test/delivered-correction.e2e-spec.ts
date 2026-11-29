@@ -1,6 +1,5 @@
 /**
- * E2E du **livré corrigé** (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 33 révisé par le § 34, lot P6).
+ * E2E du **livré corrigé** (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md` révisé par le § 34, lot P6).
  *
  * Ce que seul le vrai serveur prouve, par la vraie validation à deux (une
  * personne propose, une autre valide) :

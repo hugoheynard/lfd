@@ -15,7 +15,7 @@ export abstract class DeliveryNoteDiscountWriter {
 
   /**
    * **Remplace** les parts d'un bon dont le livré vient d'être corrigé après
-   * la remise (`plan-pointage-avant-facture.md`, § 34, B2) : les anciennes
+   * la remise (`le-pointage-et-les-rattrapages.md`) : les anciennes
    * partent, les nouvelles s'écrivent, dans l'unité de travail de la
    * correction. N'est atteint que sur une commande non engagée : une ligne
    * qui tiendrait encore une ancienne part est une incohérence.

@@ -73,8 +73,7 @@ enum OrderClientele {
 /// `planned` : fabriquée pour elle, au plan du fournil. `shelf` : prise dans
 /// le stock du jour de la vitrine du point — elle n'entre jamais au plan, ni au
 /// transfert. `after_the_fact` : un complément constaté après coup, né remis
-/// le jour de son origine (`order_supplement`, plan-pointage-avant-facture
-/// §§ 35-36) — ni plan, ni transfert, ni comptoir, ni tournée. Figée à la
+/// le jour de son origine (`order_supplement`, le-pointage-et-les-rattrapages.md) — ni plan, ni transfert, ni comptoir, ni tournée. Figée à la
 /// passation, jamais modifiable.
 enum OrderSupply {
   planned
@@ -595,7 +594,7 @@ model Order {
   cancelledByUser        User?   @relation("OrderCancelledByUser", fields: [cancelledByUserId], references: [id], onDelete: Restrict)
   cancellationReasonCode String? @map("cancellation_reason_code")
 
-  /// L'ANNULATION CONSTATÉE (`plan-pointage-avant-facture.md`, §§ 29–30) : une
+  /// L'ANNULATION CONSTATÉE (`le-pointage-et-les-rattrapages.md`) : une
   /// commande qui ne partira jamais, annulée par l'équipe au-delà de « prête ».
   /// `cancellationObservedCause` : `not_delivered_by_us | customer_absent |
   /// duplicate` (CHECK, valeurs irréversibles), écrite avec `status =
@@ -641,7 +640,7 @@ model Order {
   cardInvoiceOutcome CardInvoiceOutcome?
   /// Ses bons de livraison (plan E1, plan E1 (`documentation/commandes/bon-de-livraison.md`)).
   deliveryNotes      DeliveryNote[]
-  /// Les corrections de son livré après la remise (`plan-pointage-avant-facture.md`, § 34).
+  /// Les corrections de son livré après la remise (`le-pointage-et-les-rattrapages.md`).
   deliveryNoteCorrections DeliveryNoteCorrection[]
   /// Ses remises de panier, une ligne par remise (plan des promotions, § 18.2, M2).
   discounts          OrderDiscount[]

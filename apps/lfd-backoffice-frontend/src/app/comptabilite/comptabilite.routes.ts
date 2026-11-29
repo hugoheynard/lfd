@@ -68,7 +68,7 @@ export const comptabiliteRoutes: Routes = [
         // après coup avec son motif. Son propre droit,
         // `b2b_accounting_adjustments` ; les gestes demandent `:write`, et
         // l'écran les masque sans.
-        // Plan : documentation/comptabilite/facturation/plan-pointage-avant-facture.md (§ 19, § 21).
+        // Plan : documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md (§ 19, § 21).
         path: 'rattrapages',
         canActivate: [permissionGuard('b2b_accounting_adjustments:read')],
         title: 'Rattrapages — LFC B2B admin',

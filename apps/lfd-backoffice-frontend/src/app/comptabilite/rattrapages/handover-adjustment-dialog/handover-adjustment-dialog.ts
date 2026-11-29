@@ -54,7 +54,7 @@ const OTHER: HandoverAdjustmentReasonCode = 'other';
 
 /**
  * **« Enregistrer le retrait »** d'une commande servie que personne n'a
- * constatée (plan `plan-pointage-avant-facture.md`, § 13.1, § 19) : le motif
+ * constatée (plan `le-pointage-et-les-rattrapages.md`) : le motif
  * (liste fermée, texte obligatoire pour « Autre »), l'heure si on la connaît
  * — jour et heure de Paris, vides tous les deux pour « heure non connue » —
  * et la phrase qui dit le jour de réception et le mois de facture qui en

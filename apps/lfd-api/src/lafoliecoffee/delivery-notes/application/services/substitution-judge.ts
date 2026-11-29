@@ -17,8 +17,7 @@ export interface JudgedSubstitution {
 }
 
 /**
- * **Le juge du remplacement d'un article** (`plan-pointage-avant-facture.md`,
- * § 35, partie 7) — une règle, trois lecteurs : l'aperçu, la proposition et
+ * **Le juge du remplacement d'un article** (`le-pointage-et-les-rattrapages.md`, partie 7) — une règle, trois lecteurs : l'aperçu, la proposition et
  * le geste sous le verrou de la commande.
  *
  * Il ne recopie aucune règle : la commande passe d'abord le juge du livré

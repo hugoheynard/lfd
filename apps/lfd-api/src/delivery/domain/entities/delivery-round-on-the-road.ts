@@ -103,8 +103,7 @@ export abstract class DeliveryRoundOnTheRoad extends DeliveryRoundBase {
 
   /**
    * **Constater l'arrêt après coup**
-   * (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
-   * § 13.2, R2, et § 18) — l'arrêt resté ouvert d'une tournée PARTIE,
+   * (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`, et § 18) — l'arrêt resté ouvert d'une tournée PARTIE,
    * rentrée ou non, se clôt sur l'issue que la comptabilité constate.
    *
    * C'est le SEUL geste qui passe sur une tournée rentrée : I8

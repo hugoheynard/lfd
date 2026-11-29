@@ -29,8 +29,7 @@ export const PROPOSE_OBSERVED_CANCELLATION_GESTURE =
 const GESTURE = "observed_cancellation";
 
 /**
- * **Proposer une annulation constatée** (`plan-pointage-avant-facture.md`,
- * §§ 26 et 29). Hors transaction : la demande lue par le schéma du geste, le
+ * **Proposer une annulation constatée** (`le-pointage-et-les-rattrapages.md`). Hors transaction : la demande lue par le schéma du geste, le
  * motif jugé, l'aperçu refait par le propriétaire — un refus est dit tel
  * quel, et un `seen` qui n'est plus celui de l'aperçu refuse : l'auteur
  * propose ce qu'il a vu. Le `payload` rangé est celui que l'aperçu rend :

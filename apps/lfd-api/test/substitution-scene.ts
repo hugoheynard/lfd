@@ -1,6 +1,5 @@
 /**
- * **La scène du remplacement d'un article** (`plan-pointage-avant-facture.md`,
- * § 35, partie 7) — sur la scène du livré corrigé : une commande au compte
+ * **La scène du remplacement d'un article** (`le-pointage-et-les-rattrapages.md`, partie 7) — sur la scène du livré corrigé : une commande au compte
  * passée par le vrai chemin, remise par la commande du commerce, puis un
  * article remplacé par la vraie validation à deux.
  */

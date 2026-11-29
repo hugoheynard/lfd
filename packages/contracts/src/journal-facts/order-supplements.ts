@@ -5,8 +5,7 @@ import { SUBSTITUTION_REASON_CODES } from "../accounting-substitution.js";
 import { cents, count, day, fact, instant, named, payload, subjectLabel } from "./fact.js";
 
 /**
- * **Un complément constaté après coup** (`plan-pointage-avant-facture.md`,
- * §§ 35 et 36) — un article livré en plus, jamais saisi, facturé par une
+ * **Un complément constaté après coup** (`le-pointage-et-les-rattrapages.md`) — un article livré en plus, jamais saisi, facturé par une
  * petite commande à part, née remise le jour de sa commande d'origine. Une
  * décision d'argent proposée par une personne et validée par une autre.
  *

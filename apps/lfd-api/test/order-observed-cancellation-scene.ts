@@ -12,8 +12,7 @@ import { E2E_STAFF_ID, type E2eContext } from "./e2e-harness.js";
 import { freshIntent } from "./intent-key.js";
 
 /**
- * **L'annulation constatée, appelée par son port** (`plan-pointage-avant-facture.md`,
- * § 29 V1) : aucune route ne l'expose encore — la surcouche de validation
+ * **L'annulation constatée, appelée par son port** (`le-pointage-et-les-rattrapages.md` V1) : aucune route ne l'expose encore — la surcouche de validation
  * (V2) l'appellera. Le port est résolu dans l'app du harnais, et chaque appel
  * tourne dans un contexte de requête dont l'acteur est le staff des e2e,
  * comme le ferait la route : l'horloge du geste est celle de ce contexte.

@@ -2,7 +2,7 @@
  * **Ce qui refuse une annulation constatée**, en plus des refus de
  * l'annulation (`CancellationBlock`) — et leur phrase, lue par du personnel
  * sans le code sous les yeux : chacune nomme le cas et le geste de sortie
- * (`plan-pointage-avant-facture.md`, §§ 29–30).
+ * (`le-pointage-et-les-rattrapages.md`).
  */
 export type ObservedClosureBlock =
   /** Un arrêt vivant porte la commande : retirer de la tournée, ou constater l'arrêt. */

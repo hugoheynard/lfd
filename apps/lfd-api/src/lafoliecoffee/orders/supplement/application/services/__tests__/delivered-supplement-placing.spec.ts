@@ -15,7 +15,7 @@ import { DeliveredSupplementPlacingService } from "../delivered-supplement-placi
 
 /**
  * **Les deux moitiés du complément, sous le verrou de l'appelant**
- * (`plan-pointage-avant-facture.md`, § 35, partie 7) : ce que le remplacement
+ * (`le-pointage-et-les-rattrapages.md`, partie 7) : ce que le remplacement
  * d'un article appelle dans SON unité. Les règles du complément, sans verrou
  * ni intention à elles.
  */

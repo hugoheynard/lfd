@@ -7,7 +7,7 @@ import { routeKey, STAFF, type ScenarioSet } from "./scenario.js";
 const CONTROLLER =
   "lafoliecoffee/accounting/adjustments/http/admin-delivered-supplement.controller.ts";
 
-/** Le complément constaté après coup (`plan-pointage-avant-facture.md`, §§ 35 et 36) : proposer. */
+/** Le complément constaté après coup (`le-pointage-et-les-rattrapages.md`) : proposer. */
 export const DELIVERED_SUPPLEMENT_SCENARIOS: ScenarioSet = {
   // Proposer : le rejeu ne réécrit pas la proposition, ne rejournalise rien,
   // ne resonne pas — et aucun complément n'existe tant que personne ne valide.

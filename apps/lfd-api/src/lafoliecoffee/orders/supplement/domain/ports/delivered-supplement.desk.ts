@@ -55,7 +55,7 @@ export interface DeliveredSupplementPlaced {
 
 /**
  * **Le guichet du complément constaté après coup**
- * (`plan-pointage-avant-facture.md`, § 35 révisé par le § 36) — le port que
+ * (`le-pointage-et-les-rattrapages.md` révisé par le § 36) — le port que
  * les commandes PUBLIENT pour la validation à deux de la comptabilité, dans
  * le même bloc : elle l'injecte, jamais le bus d'un handler à l'autre.
  *

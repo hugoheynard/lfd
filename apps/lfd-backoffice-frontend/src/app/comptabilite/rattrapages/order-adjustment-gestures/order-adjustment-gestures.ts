@@ -23,7 +23,7 @@ import { SubstitutionDialog } from '../substitution-dialog/substitution-dialog';
 
 /**
  * **Les rattrapages d'un bon, depuis son client dans sa clôture** (plan
- * `plan-pointage-avant-facture.md`, §§ 29, 33 et 35) : « Constater
+ * `le-pointage-et-les-rattrapages.md`) : « Constater
  * l'annulation » sur un bon pas pointé qu'aucune proposition n'attend ; et,
  * sur un bon remis (sa date de réception est posée), « Corriger le livré »,
  * « Un article en plus » et « Un article remplacé ». Chacun ouvre son dialogue

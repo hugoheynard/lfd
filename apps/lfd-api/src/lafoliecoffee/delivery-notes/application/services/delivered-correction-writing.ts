@@ -14,7 +14,7 @@ import { OrderBillingCloser } from "./order-billing-closer.js";
 
 /**
  * **Les écritures du livré corrigé**, dans l'unité de travail du geste et sous
- * le verrou de la commande (`plan-pointage-avant-facture.md`, § 33, « L'ordre,
+ * le verrou de la commande (`le-pointage-et-les-rattrapages.md`, « L'ordre,
  * dans une seule unité de travail », révisé par le § 34) :
  *
  * 1. la correction — l'ancienne, s'il y en a une, marquée remplacée d'abord ;

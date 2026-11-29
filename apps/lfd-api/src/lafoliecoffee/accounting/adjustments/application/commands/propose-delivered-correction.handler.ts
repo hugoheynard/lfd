@@ -29,7 +29,7 @@ export const PROPOSE_DELIVERED_CORRECTION_GESTURE =
 const GESTURE = "delivered_correction";
 
 /**
- * **Proposer un livré corrigé** (`plan-pointage-avant-facture.md`, §§ 33 et
+ * **Proposer un livré corrigé** (`le-pointage-et-les-rattrapages.md` et
  * 34), sur la mécanique de l'annulation constatée. Hors transaction : la
  * demande lue par le schéma du geste, le motif jugé, l'aperçu refait par les
  * bons de livraison — un refus est dit tel quel, et un `seen` qui n'est plus

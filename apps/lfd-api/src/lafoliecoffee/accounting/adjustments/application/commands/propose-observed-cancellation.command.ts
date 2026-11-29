@@ -3,7 +3,7 @@ import type { ObservedCancellationCause, ObservedCancellationSeenView } from "@l
 /**
  * **« Constater l'annulation »** — proposer l'annulation d'une commande qui
  * ne partira jamais, qu'une autre personne validera
- * (`plan-pointage-avant-facture.md`, § 29, V2). Rien n'est annulé ici.
+ * (`le-pointage-et-les-rattrapages.md`). Rien n'est annulé ici.
  *
  * `staffUserId` est l'id de la FICHE, reçu de la porte — jamais du corps.
  */

@@ -23,7 +23,7 @@ import type { OrderInvoiceSplit } from "./invoice-order-split.js";
  * plus ancien qui en porte un (Q-M2, mandat du 2026-10-31).
  *
  * La remise qui ramène le complément d'un remplacement au prix de l'article
- * remplacé (`plan-pointage-avant-facture.md`, § 36, B2) n'est ni une
+ * remplacé (`le-pointage-et-les-rattrapages.md`) n'est ni une
  * promotion ni la remise client : elle a sa clé, {@link CEILING_DISCOUNT_KEY},
  * et son libellé, et un bon qui la porte, même seule, fait passer la facture
  * aux clés.

@@ -38,7 +38,7 @@ export interface DeliveredCorrectionOutcome<T extends DeliveryNoteSource> {
 
 /**
  * **La saisie du livré, jugée contre la commande, avant tout calcul**
- * (`plan-pointage-avant-facture.md`, § 34) : chaque article de la commande
+ * (`le-pointage-et-les-rattrapages.md`) : chaque article de la commande
  * une fois et une seule, en entier positif ou nul, jamais au-delà de ce que
  * la commande porte. Un article oublié n'est pas « rien n'est parti » : il
  * est refusé. Rend le livré dans l'ordre des articles de la commande.
@@ -90,7 +90,7 @@ function problemOf(
 
 /**
  * **Ce que la correction ferait du bon remis** — une seule fonction pour
- * l'aperçu et le geste (`plan-pointage-avant-facture.md`, §§ 33 et 34) : le
+ * l'aperçu et le geste (`le-pointage-et-les-rattrapages.md`) : le
  * bon recomposé sur ce qui est vraiment parti par {@link departingSourceOf},
  * les arrondis mêmes du bon, et les deux totaux que `seen` compare.
  *

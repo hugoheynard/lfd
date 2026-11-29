@@ -54,7 +54,7 @@ export interface SupplementPlacingRequest {
 
 /**
  * **Les deux moitiés du complément, sous le verrou de l'appelant**
- * (`plan-pointage-avant-facture.md`, § 35, partie 7) — le port que les
+ * (`le-pointage-et-les-rattrapages.md`, partie 7) — le port que les
  * commandes PUBLIENT pour le remplacement d'un article, qui vit dans les bons
  * de livraison et écrit, dans UNE unité de travail et sous UNE intention, la
  * correction du bon d'origine et le complément. On n'imbrique pas deux

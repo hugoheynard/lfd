@@ -854,7 +854,7 @@ export const COMPTABILITE_VIEWS: readonly WorkspaceView[] = [
   },
   {
     // Ce que l'équipe a oublié d'enregistrer, rattrapé après coup — son propre
-    // droit (plan `plan-pointage-avant-facture.md`, § 19).
+    // droit (plan `le-pointage-et-les-rattrapages.md`).
     key: 'rattrapages',
     label: 'Rattrapages',
     link: '/comptabilite/rattrapages',

@@ -1,7 +1,6 @@
 /**
  * E2E du **taux de commandes sans rattrapage**
- * (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 20 et § 23, lot P10).
+ * (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`).
  *
  * Ce que seul le vrai Postgres prouve :
  * - quatre commandes servies hier — une rattrapée, une jamais remise, une à

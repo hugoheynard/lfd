@@ -18,8 +18,7 @@ export interface RecordedHandoverAdjustment {
 
 /**
  * **Le guichet du retrait pour les rattrapages de la comptabilité**
- * (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 19, P3).
+ * (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`).
  *
  * Déclaré ET implémenté par le retrait, appelé par la comptabilité du
  * commerce DANS l'unité de travail où elle écrit sa trace : le retrait et la

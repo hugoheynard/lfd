@@ -114,11 +114,11 @@ enum StaffResource {
   b2b_accounting
   /// LES RATTRAPAGES DE LA COMPTABILITÉ — enregistrer après coup un geste
   /// oublié (un retrait d'abord), avec son motif ; `:read` voit la page et
-  /// reçoit la cloche (2026-11-29, `plan-pointage-avant-facture.md` § 19).
+  /// reçoit la cloche (2026-11-29, `le-pointage-et-les-rattrapages.md`).
   /// Accordée à l'écran.
   b2b_accounting_adjustments
   /// VALIDER LES RATTRAPAGES D'ARGENT DES AUTRES — la validation à deux
-  /// (2026-11-29, `plan-pointage-avant-facture.md` §§ 26 et 29). Accordée à
+  /// (2026-11-29, `le-pointage-et-les-rattrapages.md`). Accordée à
   /// l'écran.
   b2b_accounting_adjustments_approval
   /// VALIDER SA PROPRE PROPOSITION — l'entorse d'une équipe d'une personne

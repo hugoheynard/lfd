@@ -20,8 +20,7 @@ import {
 } from "../../__tests__/supplement-doubles.js";
 
 /**
- * **Le guichet du complément constaté après coup** (`plan-pointage-avant-facture.md`,
- * § 35 révisé par le § 36) : chaque refus, avec sa phrase ; `seen` comparé
+ * **Le guichet du complément constaté après coup** (`le-pointage-et-les-rattrapages.md` révisé par le § 36) : chaque refus, avec sa phrase ; `seen` comparé
  * hors verrou puis sous verrou ; la lecture datée à l'instant de la
  * passation de l'origine ; l'ordre des écritures ; aucun fait de passation
  * ni de remise ; le rejeu scellé.

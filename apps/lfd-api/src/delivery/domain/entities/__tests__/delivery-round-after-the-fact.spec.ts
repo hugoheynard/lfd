@@ -14,7 +14,7 @@ import {
 } from "../../errors/delivery-stop-adjustment-errors.js";
 
 /**
- * « Constater l'arrêt » (`plan-pointage-avant-facture.md`, § 13.2, § 18) : la
+ * « Constater l'arrêt » (`le-pointage-et-les-rattrapages.md`) : la
  * seule exception à I8 — une tournée partie, rentrée ou non, laisse clore un
  * arrêt resté ouvert ; une tournée jamais partie refuse. Les autres gestes
  * de la porte refusent toujours une tournée rentrée. Instants comparés entre

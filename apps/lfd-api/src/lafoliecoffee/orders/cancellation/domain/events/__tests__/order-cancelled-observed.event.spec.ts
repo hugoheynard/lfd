@@ -2,8 +2,7 @@ import { OrderSettlementPayloadError } from "../../../../domain/errors/order-set
 import { OrderCancelledEvent } from "../order-cancelled.event.js";
 
 /**
- * L'annulation constatée au fait `order.cancelled` (`plan-pointage-avant-facture.md`,
- * § 29) : `observedCause` et `notifyCustomer`, ADDITIFS — un fait sans les
+ * L'annulation constatée au fait `order.cancelled` (`le-pointage-et-les-rattrapages.md`) : `observedCause` et `notifyCustomer`, ADDITIFS — un fait sans les
  * clés se relit `null` / `true`.
  */
 

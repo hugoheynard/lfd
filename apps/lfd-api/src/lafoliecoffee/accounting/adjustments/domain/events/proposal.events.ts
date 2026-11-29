@@ -2,8 +2,7 @@ import type { JournaledEvent, JournalFact } from "../../../../../platform/journa
 import type { AdjustmentProposal } from "../entities/adjustment-proposal.js";
 
 /**
- * **Les faits de la validation à deux** (`plan-pointage-avant-facture.md`,
- * § 29, « Au journal ») — un par transition. Sujet : la commande, nommée par
+ * **Les faits de la validation à deux** (`le-pointage-et-les-rattrapages.md`, « Au journal ») — un par transition. Sujet : la commande, nommée par
  * son numéro à la proposition. Le retour à l'attente après une panne n'en a
  * pas : rien n'a changé.
  */

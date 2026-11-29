@@ -86,7 +86,7 @@ Ce qui rend le graphe sûr, vérifié dans le code le 2026-10-12 :
 
 Une commande qui ne partira jamais (non livrée par nous, client absent non
 facturé, doublon) s'annule au-delà de « prête »
-([`plan-pointage-avant-facture.md`](../../comptabilite/facturation/plan-pointage-avant-facture.md),
+([`le-pointage-et-les-rattrapages.md`](../../comptabilite/facturation/le-pointage-et-les-rattrapages.md),
 §§ 29–30). Elle prend les verrous de l'annulation, dans le même ordre, avec
 deux différences :
 
@@ -142,7 +142,7 @@ attendre la validation contre la facture.
 
 Les deux gestes sont exécutés par la validation à deux (ci-dessus), et
 chacun dans UNE unité, sous l'intention de la proposition
-([`plan-pointage-avant-facture.md`](../../comptabilite/facturation/plan-pointage-avant-facture.md), § 35) :
+([`le-pointage-et-les-rattrapages.md`](../../comptabilite/facturation/le-pointage-et-les-rattrapages.md), § 35) :
 
 - **le complément** verrouille la ligne `orders` de son origine, la relit et
   la rejuge, puis écrit la commande neuve — la passation prend les sociétés en

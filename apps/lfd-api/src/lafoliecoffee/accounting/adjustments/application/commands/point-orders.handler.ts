@@ -36,7 +36,7 @@ import { PointOrdersCommand } from "./point-orders.command.js";
 export const POINT_ORDERS_GESTURE = "accounting.adjustments.point-orders";
 
 /**
- * **Pointer des bons d'un payeur** (`plan-pointage-avant-facture.md`, § 27,
+ * **Pointer des bons d'un payeur** (`le-pointage-et-les-rattrapages.md`,
  * P2, corrigé par le § 28).
  *
  * Le lot se juge d'abord (sans doublon, au plus 500), et les arrêts ouverts se

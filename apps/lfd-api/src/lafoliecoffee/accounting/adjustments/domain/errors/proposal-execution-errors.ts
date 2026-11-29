@@ -2,7 +2,7 @@ import { BusinessError, TechnicalError } from "../../../../../platform/shared/er
 
 /**
  * **Ce que la validation dit quand le geste n'a pas abouti**
- * (`plan-pointage-avant-facture.md`, § 30, B1 et S5) — une phrase par issue,
+ * (`le-pointage-et-les-rattrapages.md`) — une phrase par issue,
  * pour qui vient de cliquer « Valider ».
  */
 

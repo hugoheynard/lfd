@@ -16,8 +16,7 @@ import { ListPointageClosuresQuery } from "./list-pointage-closures.query.js";
 const MIDNIGHT = "00:00";
 
 /**
- * **La page « Clôtures » des rattrapages** (`plan-pointage-avant-facture.md`,
- * § 17, § 27 et § 28) : les clôtures de l'entité dans la fenêtre — au
+ * **La page « Clôtures » des rattrapages** (`le-pointage-et-les-rattrapages.md`) : les clôtures de l'entité dans la fenêtre — au
  * calendrier même de l'émission (`InvoicingCalendar`), au plus douze — et,
  * pour chacune, les factures qui partiront ensemble : leurs bons, ce qui
  * reste à pointer, le verdict, les manques du payeur et la date limite d'une

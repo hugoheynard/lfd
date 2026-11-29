@@ -37,8 +37,7 @@ export interface ReleasedLine {
  *
  * `released` est vide quand rien n'était au bac, ou que la feuille n'était
  * pas encore tirée (pierre tombale) — et toujours pour une feuille fermée par
- * l'annulation CONSTATÉE (`undelivered`, `plan-pointage-avant-facture.md`,
- * § 30 S2) : rien ne revient à la réserve, les pièces au bac sont mises de
+ * l'annulation CONSTATÉE (`undelivered`, `le-pointage-et-les-rattrapages.md` S2) : rien ne revient à la réserve, les pièces au bac sont mises de
  * côté. `undelivered` n'est écrit que vrai : les faits d'avant, et ceux d'une
  * annulation ordinaire, n'ont pas la clé.
  */

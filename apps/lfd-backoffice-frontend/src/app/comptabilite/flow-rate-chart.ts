@@ -5,7 +5,7 @@ import { countsLine, rateLabel, weekLabel } from './flow-rate-wording';
 
 /**
  * **La courbe du taux de commandes passées par le flux**, semaine par semaine
- * (plan `plan-pointage-avant-facture.md`, § 23, « Le détail ») — l'option
+ * (plan `le-pointage-et-les-rattrapages.md`, « Le détail ») — l'option
  * ECharts que `app-chart` dessine.
  *
  * Une semaine sans commande servie, ou d'avant le jour de mesure, n'a pas de

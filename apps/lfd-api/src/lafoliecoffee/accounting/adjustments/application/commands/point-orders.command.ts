@@ -1,6 +1,6 @@
 /**
  * **« Pointer »** — la comptabilité marque « vus » des bons d'un payeur dans
- * sa clôture (`plan-pointage-avant-facture.md`, § 27 et § 28). Une seule
+ * sa clôture (`le-pointage-et-les-rattrapages.md`). Une seule
  * transaction ; refusé en entier si un bon a un écart ; un bon déjà pointé
  * est ignoré.
  *

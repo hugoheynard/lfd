@@ -52,7 +52,7 @@ export interface GroupJudgement {
 
 /**
  * **Ce qui, sur ses bons, retient la facture d'un groupe** — le verdict de v1
- * (`plan-pointage-avant-facture.md`, § 28, « Les sérieux ») : le pointage, les
+ * (`le-pointage-et-les-rattrapages.md`, « Les sérieux ») : le pointage, les
  * propositions qui attendent leur validation (§ 29), et les bloqueurs par bon
  * que l'émission lève (`order_unsettled`,
  * `order_delivery_unknown`), sur les bons qu'elle prendrait. Les manques du

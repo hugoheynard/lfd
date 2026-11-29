@@ -24,8 +24,7 @@ export const RESOLVE_STOP_AFTER_THE_FACT_GESTURE = "accounting.adjustments.resol
 /**
  * **Constater après coup l'arrêt resté ouvert d'une tournée partie**
  * (rattrapages T3 à T5 du plan
- * `documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 13.2, § 18 et § 19).
+ * `documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`).
  *
  * La forme de « Enregistrer le retrait » : le motif se juge d'abord, avant la
  * transaction. Puis une transaction : le guichet de la livraison verrouille

@@ -16,8 +16,7 @@
  *   « souvent pris avec ») — quelques articles du rayon, tarifés seuls
  *   depuis le 2026-11-02 ; avant, ils comptaient sous `shelf`, rayon entier ;
  * - `adjustment` : le complément constaté après coup, tarifé au jour de la
- *   passation de sa commande d'origine (`plan-pointage-avant-facture.md`,
- *   § 36) — le seul chemin qui écrit avec un prix daté, à ne pas compter en
+ *   passation de sa commande d'origine (`le-pointage-et-les-rattrapages.md`) — le seul chemin qui écrit avec un prix daté, à ne pas compter en
  *   passation.
  */
 export type PricingCaller =

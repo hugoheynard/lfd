@@ -19,8 +19,7 @@ import {
 
 /**
  * **Le pointage avant facture** (plan
- * `documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 27 et § 28) — famille `accounting` du catalogue : les bons pointés, le
+ * `documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`) — famille `accounting` du catalogue : les bons pointés, le
  * pointage retiré, et le réglage qui fait retenir la facture.
  */
 

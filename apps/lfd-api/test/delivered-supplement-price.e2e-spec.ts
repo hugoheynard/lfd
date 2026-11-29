@@ -1,7 +1,6 @@
 /**
  * E2E du **prix d'un complément constaté après coup**
- * (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 36, et les arbitrages de Hugo au § 35) :
+ * (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`, et les arbitrages de Hugo au § 35) :
  * - le tarif changé après la passation de l'origine : le complément est au
  *   prix d'avant, celui de la passation ;
  * - le palier se juge sur la quantité totale livrée (le bon remis de

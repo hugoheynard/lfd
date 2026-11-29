@@ -109,8 +109,7 @@ interface GroupCard {
 }
 
 /**
- * **Un client dans sa clôture** (plan `plan-pointage-avant-facture.md`,
- * § 17, § 27 et § 28) : ses factures — une par mandat et engagement, comme
+ * **Un client dans sa clôture** (plan `le-pointage-et-les-rattrapages.md`) : ses factures — une par mandat et engagement, comme
  * l'émission les range —, leurs bons, leur pointage vivant et leurs écarts.
  *
  * Un panneau plutôt qu'une page : un seul sujet, lu de haut en bas, et la

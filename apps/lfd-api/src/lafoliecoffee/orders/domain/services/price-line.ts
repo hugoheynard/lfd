@@ -70,7 +70,7 @@ export interface LinePricingInput {
   /**
    * La quantité sur laquelle le palier se juge, quand elle n'est pas celle de
    * la ligne : celle du bon remis de l'origine plus celle d'un complément
-   * constaté après coup (`plan-pointage-avant-facture.md`, § 36). Absente =
+   * constaté après coup (`le-pointage-et-les-rattrapages.md`). Absente =
    * la quantité de la ligne.
    */
   readonly tierQuantity?: number;

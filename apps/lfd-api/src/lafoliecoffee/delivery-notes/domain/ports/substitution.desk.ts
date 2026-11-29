@@ -64,8 +64,7 @@ export interface SubstitutionRequest {
 }
 
 /**
- * **Le guichet du remplacement d'un article** (`plan-pointage-avant-facture.md`,
- * § 35, partie 7, révisé par le § 36) — le port que les bons de livraison
+ * **Le guichet du remplacement d'un article** (`le-pointage-et-les-rattrapages.md`, partie 7, révisé par le § 36) — le port que les bons de livraison
  * PUBLIENT pour la validation à deux de la comptabilité, dans le même bloc.
  *
  * Un article manquait, et un autre a été mis à la place sans être saisi. En

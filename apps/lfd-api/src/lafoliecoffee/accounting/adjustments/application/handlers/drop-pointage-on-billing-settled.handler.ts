@@ -20,7 +20,7 @@ const CORRECTED = "corrected";
 
 /**
  * **Le solde d'une commande est corrigé : son pointage tombe**
- * (`plan-pointage-avant-facture.md`, § 28, « Les sérieux »). Un bon pointé
+ * (`le-pointage-et-les-rattrapages.md`, « Les sérieux »). Un bon pointé
  * dont le montant facturable change après le pointage n'est plus ce qui a
  * été vu : son pointage vivant se retire (cause `settlement_corrected`), et
  * la facture le retient de nouveau jusqu'au prochain pointage.

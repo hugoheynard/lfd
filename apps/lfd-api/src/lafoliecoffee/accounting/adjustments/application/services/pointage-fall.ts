@@ -7,8 +7,7 @@ import { PointageRetractedEvent } from "../../domain/events/pointage.events.js";
 import { OrderPointageRepository } from "../../domain/ports/order-pointage.repository.js";
 
 /**
- * **La chute d'un pointage est une écriture** (`plan-pointage-avant-facture.md`,
- * § 28, « Les sérieux ») : ce qui change ce qui avait été vu — un rattrapage,
+ * **La chute d'un pointage est une écriture** (`le-pointage-et-les-rattrapages.md`, « Les sérieux ») : ce qui change ce qui avait été vu — un rattrapage,
  * un solde corrigé — retire le pointage vivant du bon, dans SA propre unité de
  * travail, sans auteur, avec sa cause et son fait au journal. La facture
  * relit alors le bon « à pointer », et le retient de nouveau.

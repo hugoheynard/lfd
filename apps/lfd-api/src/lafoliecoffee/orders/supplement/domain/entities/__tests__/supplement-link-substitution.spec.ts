@@ -5,8 +5,7 @@ import {
 } from "../supplement-link.js";
 
 /**
- * Le lien d'un remplacement d'article (`plan-pointage-avant-facture.md`,
- * § 35, partie 7) : ce qu'il remplace et la correction du bon d'origine, tous
+ * Le lien d'un remplacement d'article (`le-pointage-et-les-rattrapages.md`, partie 7) : ce qu'il remplace et la correction du bon d'origine, tous
  * ensemble pour `substitution`, aucun pour `supplement` — la règle même du
  * CHECK `order_supplement_substitution_shape`.
  */

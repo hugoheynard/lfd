@@ -9,8 +9,7 @@ import type { CancellableRegime } from "./order-cancellation.js";
 
 /**
  * **L'annulation constatée, ses règles pures** (plan
- * `documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * §§ 29–30) : une commande qui ne partira jamais, annulée par l'équipe
+ * `documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`) : une commande qui ne partira jamais, annulée par l'équipe
  * au-delà de « prête ». Sans horloge ni port : l'aperçu et le geste les
  * appellent tous deux, et disent donc la même chose.
  */

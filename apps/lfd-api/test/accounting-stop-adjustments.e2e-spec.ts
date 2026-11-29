@@ -1,7 +1,6 @@
 /**
  * E2E des **rattrapages de la comptabilité** — « Constater l'arrêt »
- * (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 13.2, § 18 et § 19).
+ * (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`).
  *
  * Ce que seul le vrai Postgres prouve :
  * - une tournée partie HIER, rentrée aujourd'hui par le staff, un arrêt resté

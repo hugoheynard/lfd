@@ -22,7 +22,7 @@ export interface BroughtBackAtDesk {
 
 /**
  * **Ce que « rapportée, constatée après coup » écrit de plus que la clôture**
- * (`plan-pointage-avant-facture.md`, § 13.2, `brought_back`), dans l'unité de
+ * (`le-pointage-et-les-rattrapages.md`, `brought_back`), dans l'unité de
  * travail de l'appelant, sous le verrou de la tournée :
  *
  * 1. la décision « rapporter » de l'arrêt — celle que la composition lit pour

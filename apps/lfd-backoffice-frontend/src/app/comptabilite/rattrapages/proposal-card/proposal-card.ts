@@ -30,8 +30,7 @@ import {
 import { deliveredActDetails, type ActDetail } from '../../delivered-adjustment-wording';
 
 /**
- * **Une proposition de rattrapage** (plan `plan-pointage-avant-facture.md`,
- * § 29, « L'écran, après V2 », §§ 33 et 35) : le geste, l'auteur et
+ * **Une proposition de rattrapage** (plan `le-pointage-et-les-rattrapages.md`, « L'écran, après V2 », §§ 33 et 35) : le geste, l'auteur et
  * l'instant, le sort, la commande et le client qui la paie, le motif et sa
  * précision, et l'avant et l'après de ce que l'auteur a vu (`seen`).
  *

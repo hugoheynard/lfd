@@ -13,7 +13,7 @@ const saleUnitSchema = z.enum(["piece", "weight"]);
 
 /**
  * La forme rangée dans `rendered` : `{ note, undelivered, replacing? }`. Un
- * remplacement d'article (`plan-pointage-avant-facture.md`, § 35, partie 7)
+ * remplacement d'article (`le-pointage-et-les-rattrapages.md`, partie 7)
  * ajoute `replacedBy` à la ligne manquante, et `replacing` au bon du
  * complément ; absents, la version se relit comme avant.
  */

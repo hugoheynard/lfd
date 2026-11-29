@@ -3,7 +3,7 @@ import type { DeliveredCorrectionReasonCode, DeliveredCorrectionSeenView } from 
 /**
  * **« Corriger le livré »** — proposer ce qui est vraiment parti d'une
  * commande remise, qu'une autre personne validera
- * (`plan-pointage-avant-facture.md`, §§ 33 et 34). Rien n'est corrigé ici.
+ * (`le-pointage-et-les-rattrapages.md`). Rien n'est corrigé ici.
  *
  * `staffUserId` est l'id de la FICHE, reçu de la porte — jamais du corps.
  */

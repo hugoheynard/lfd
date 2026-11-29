@@ -59,7 +59,7 @@ export const ORDER_SHORTFALL_PROVIDERS: readonly Provider[] = [
 /**
  * Ce que les bons de livraison lisent et écrivent par les ports de la
  * commande — le sujet de la décision et les règles figées comprises, que le
- * livré corrigé juge et recompose (`plan-pointage-avant-facture.md`, § 34).
+ * livré corrigé juge et recompose (`le-pointage-et-les-rattrapages.md`).
  */
 export const ORDER_SHORTFALL_EXPORTS = [
   ShortfallDecisionReader,

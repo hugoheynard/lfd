@@ -45,7 +45,7 @@ export interface OrderDiscountLabel {
 
 /**
  * **La remise qui ramène un complément au prix de l'article remplacé**
- * (`plan-pointage-avant-facture.md`, § 36, B2) — son montant HT, que
+ * (`le-pointage-et-les-rattrapages.md`) — son montant HT, que
  * `priceBasket` décide sur le verdict du plafond, et son libellé figé. Elle
  * n'a pas de promotion : sa trace est le remplacement.
  */
@@ -186,7 +186,7 @@ export interface DraftOrderInput {
   readonly basketDiscounts?: readonly DraftBasketDiscount[] | undefined;
   /**
    * **La remise de plafond** d'un remplacement d'article
-   * (`plan-pointage-avant-facture.md`, § 36, B2) : la dernière étape de la
+   * (`le-pointage-et-les-rattrapages.md`) : la dernière étape de la
    * chaîne, sur toutes les lignes, en HT. Présente, `discountCents` la compte ;
    * les champs de la remise unique ou `basketDiscounts` ne disent que les
    * remises de promotion. Une commande `line_ht` seulement. Absente : aucune.

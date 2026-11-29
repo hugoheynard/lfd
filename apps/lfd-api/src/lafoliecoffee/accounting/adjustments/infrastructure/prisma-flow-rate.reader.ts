@@ -29,12 +29,12 @@ const MEASURE_ID = "measure";
  * Une commande `no_show` n'est JAMAIS non résolue, arrêt ouvert compris : le
  * comptoir a déclaré que le client n'est pas venu, par le geste normal — ni
  * rattrapage, ni souffrance. Elle reste au dénominateur et compte comme passée
- * par le flux (décidé le 2026-11-29, `plan-pointage-avant-facture.md` § 23).
+ * par le flux (décidé le 2026-11-29, `le-pointage-et-les-rattrapages.md`).
  *
  * Une commande qu'une proposition VIVANTE retient (en attente, ou une
  * validation en cours) est en souffrance, même déjà rattrapée : elle ne
  * devient « rattrapée » qu'à l'exécution, quand la trace est écrite
- * (`plan-pointage-avant-facture.md`, §§ 26 et 29).
+ * (`le-pointage-et-les-rattrapages.md`).
  *
  * Trois tables du même bloc et du même schéma, `orders`,
  * `accounting_adjustment` et `accounting_adjustment_proposal` ; ni la trace
@@ -69,7 +69,7 @@ function servedOrders(window: DayWindow, openStopOrderIds: readonly string[]): P
 /**
  * « Servie dans la fenêtre » : le jour demandé y tombe, ni brouillon ni
  * annulée — sauf une commande touchée par un rattrapage, qui compte toujours
- * (`plan-pointage-avant-facture.md`, § 30, S4) : une annulation constatée, ou
+ * (`le-pointage-et-les-rattrapages.md`) : une annulation constatée, ou
  * l'arrêt constaté d'une commande annulée, a demandé un geste manuel. Un
  * complément constaté après coup n'y entre jamais (§ 35) : c'est l'artefact
  * d'un rattrapage, et son origine en porte déjà la trace.

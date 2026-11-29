@@ -14,7 +14,7 @@ export interface SupplementPricingAsk {
 
 /**
  * **Le panier d'un complément, chiffré comme à la passation de son origine**
- * (`plan-pointage-avant-facture.md`, § 36) : à l'instant `origin.placedAt`,
+ * (`le-pointage-et-les-rattrapages.md`) : à l'instant `origin.placedAt`,
  * au palier de la quantité totale, avec les remises de l'origine rejouées.
  * Ce que le juge du complément demande ; l'adaptateur est la variante datée
  * du chargement du panier (`SupplementPricing`).

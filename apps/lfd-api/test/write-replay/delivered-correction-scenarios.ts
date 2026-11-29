@@ -7,7 +7,7 @@ import { routeKey, STAFF, type ScenarioSet } from "./scenario.js";
 const CONTROLLER =
   "lafoliecoffee/accounting/adjustments/http/admin-delivered-correction.controller.ts";
 
-/** Le livré corrigé (`plan-pointage-avant-facture.md`, §§ 33 et 34) : proposer. */
+/** Le livré corrigé (`le-pointage-et-les-rattrapages.md`) : proposer. */
 export const DELIVERED_CORRECTION_SCENARIOS: ScenarioSet = {
   // Proposer : le rejeu ne réécrit pas la proposition, ne rejournalise rien,
   // ne resonne pas — et rien n'est corrigé tant que personne ne valide.

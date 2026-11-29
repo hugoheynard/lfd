@@ -14,7 +14,7 @@ const SEPARATOR = " — ";
 const OTHER: DeliveredSupplementReasonCode = "other";
 
 /**
- * **Le motif d'un complément constaté après coup** (`plan-pointage-avant-facture.md`, § 35) —
+ * **Le motif d'un complément constaté après coup** (`le-pointage-et-les-rattrapages.md`) —
  * un code de la liste du geste, que le taux de commandes sans rattrapage
  * détaille, et un texte libre, obligatoire pour « Autre ». Le motif en toutes
  * lettres (« Article en plus non saisi — deux croissants ajoutés au sac ») est

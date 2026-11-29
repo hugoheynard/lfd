@@ -2,7 +2,7 @@ import type { GestureIntent } from "./adjustment-gesture-executor.js";
 
 /**
  * L'acteur ET la clé de l'intention du geste chez son propriétaire : la
- * proposition, jamais le validateur (`plan-pointage-avant-facture.md`, § 30,
+ * proposition, jamais le validateur (`le-pointage-et-les-rattrapages.md`,
  * B1). Quiconque reprend une validation restée en cours retrouve le geste
  * scellé, et rien n'est refait — fermeture Stripe comprise.
  */

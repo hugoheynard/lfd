@@ -10,7 +10,7 @@
  *
  * - `after_the_fact` : un complément constaté après coup — un article livré en
  *   plus, jamais saisi, facturé par une petite commande rattachée à son
- *   origine (`plan-pointage-avant-facture.md`, §§ 35 et 36). Elle naît remise,
+ *   origine (`le-pointage-et-les-rattrapages.md`). Elle naît remise,
  *   le jour de son origine : ni fournil, ni colisage, ni tournée, ni comptoir.
  *   Seule la fabrique `Order.supplement` la pose.
  *
@@ -82,7 +82,7 @@ export const PLANNED_SUPPLY: OrderSupplyDecision = { supply: "planned" };
  * **La marque d'un complément constaté après coup** — hors de
  * {@link OrderSupplyDecision}, le type d'entrée de `Order.draft` : aucun
  * appelant de la passation ne peut la demander. Seule `Order.supplement` la
- * pose (`plan-pointage-avant-facture.md`, § 36).
+ * pose (`le-pointage-et-les-rattrapages.md`).
  */
 export interface AfterTheFactSupply {
   readonly supply: "after_the_fact";

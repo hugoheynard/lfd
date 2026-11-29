@@ -22,8 +22,7 @@ import { ListPointageClosuresQuery } from "../application/queries/list-pointage-
 
 /**
  * Surface du **pointage avant facture**
- * (`documentation/comptabilite/facturation/plan-pointage-avant-facture.md`,
- * § 27 et § 28) — la vue par clôture, et pointer ou dépointer. Sous
+ * (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`) — la vue par clôture, et pointer ou dépointer. Sous
  * `b2b_accounting_adjustments`, comme les rattrapages : `GET` demande
  * `:read`, `POST` demande `:write`. Émettre la facture d'une clôture
  * retenue reste la route de la facture (`admin/accounting/monthly-invoices`,

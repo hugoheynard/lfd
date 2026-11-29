@@ -10,7 +10,7 @@ import { DeliveredCorrectionExecutor } from "../delivered-correction.executor.js
 
 /**
  * Le livré corrigé dans le registre de la validation à deux
- * (`plan-pointage-avant-facture.md`, § 33, « Dans la validation à deux ») :
+ * (`le-pointage-et-les-rattrapages.md`, « Dans la validation à deux ») :
  * il enveloppe le guichet des bons de livraison, et rien ne l'interrompt.
  */
 

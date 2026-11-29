@@ -81,8 +81,7 @@ const LINE_COLUMNS: readonly FoldTableColumn<DeliveredCorrectionLineView>[] = [
 ];
 
 /**
- * **« Corriger le livré »** d'un bon remis (plan `plan-pointage-avant-facture.md`,
- * §§ 33 et 34) : chaque article de la commande avec ce qui est vraiment parti,
+ * **« Corriger le livré »** d'un bon remis (plan `le-pointage-et-les-rattrapages.md`) : chaque article de la commande avec ce qui est vraiment parti,
  * pré-rempli au bon remis, le motif, sa précision, et l'aperçu — le bon remis
  * et le bon corrigé ligne à ligne, le facturable avant et après — ou le refus
  * tel que le serveur le rédige.

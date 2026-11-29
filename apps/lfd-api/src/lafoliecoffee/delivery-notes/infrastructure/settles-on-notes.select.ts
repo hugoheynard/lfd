@@ -1,8 +1,7 @@
 import type { Prisma } from "../../../platform/database/client/client.js";
 
 /**
- * **« Le solde suit les bons » — une seule définition** (`plan-pointage-avant-facture.md`,
- * § 34, B1) : une commande dont un envoi porte une décision de départ
+ * **« Le solde suit les bons » — une seule définition** (`le-pointage-et-les-rattrapages.md`) : une commande dont un envoi porte une décision de départ
  * incomplet, ou dont le livré a été corrigé après la remise, se solde et se
  * facture sur ses bons remis, pas sur ses totaux. Publiée par les bons de
  * livraison, lue par le dépôt du solde (`prisma-order-billing.repository.ts`)

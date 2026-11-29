@@ -22,7 +22,7 @@ import { basketOf } from "./priced-input.fixture.js";
 
 /**
  * **La fabrique d'un complément constaté après coup**
- * (`plan-pointage-avant-facture.md`, §§ 35 et 36) : la seule qui pose
+ * (`le-pointage-et-les-rattrapages.md`) : la seule qui pose
  * `after_the_fact`. L'identité recopiée de l'origine, le port offert, le
  * règlement différé, un total strictement positif.
  *

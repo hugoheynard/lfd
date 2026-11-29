@@ -909,7 +909,7 @@ import { AdminSupervisionController } from "./http/admin-supervision.controller.
     ...ORDER_SHORTFALL_EXPORTS,
     ...ORDER_SHORTFALL_REFUND_EXPORTS,
     // L'annulation constatée, que la surcouche de validation de la comptabilité
-    // appelle (`plan-pointage-avant-facture.md`, § 29 V2).
+    // appelle (`le-pointage-et-les-rattrapages.md` V2).
     ObservedOrderClosure,
     DeliveredSupplementDesk,
     DeliveredSupplementPlacing,

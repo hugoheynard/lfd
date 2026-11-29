@@ -193,8 +193,7 @@ export interface StaffNote extends Omit<ClientNote, "audience" | "money"> {
  * Pourquoi une version d'un BL est née (`documentation/commandes/reliquat/reliquat.md`, § 7) : `born`,
  * le bon naît ; `departure_decided`, un départ incomplet est décidé ;
  * `replanned`, toute autre réécriture ; `corrected_after_handover`, le livré
- * d'un bon remis est corrigé après coup (`plan-pointage-avant-facture.md`,
- * § 34). 🔴 Valeurs écrites en base : elles ne se renomment pas.
+ * d'un bon remis est corrigé après coup (`le-pointage-et-les-rattrapages.md`). 🔴 Valeurs écrites en base : elles ne se renomment pas.
  */
 export const deliveryNoteVersionCauseSchema = z.enum([
   "born",

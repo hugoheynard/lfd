@@ -82,7 +82,7 @@ function previewKey(cause: ObservedCancellationCause, kept: string | null): stri
 
 /**
  * **« Constater l'annulation »** d'un bon qui ne partira jamais (plan
- * `plan-pointage-avant-facture.md`, §§ 29, 30 et 32) : la cause, la commande
+ * `le-pointage-et-les-rattrapages.md`) : la cause, la commande
  * gardée d'un doublon, le motif, « Prévenir le client par e-mail » (décochée),
  * et l'aperçu relu à chaque changement de cause ou de commande gardée —
  * jusqu'où la commande est allée, ce que devient sa marchandise, ce que fait
