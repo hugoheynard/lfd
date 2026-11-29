@@ -216,7 +216,11 @@ export class OrdersTable {
     return isPricedOrder(row) ? formatCents(row.totalCents) : IN_HOUSE_AMOUNT_WORD;
   }
 
+  /** « Annulée par l'équipe » ou « par le client » ; une annulation automatique reste « Annulée ». */
   protected status(row: AdminOrderRow): string {
+    if (row.status === 'cancelled' && row.cancelledBy === 'staff') return 'Annulée par l’équipe';
+    if (row.status === 'cancelled' && row.cancelledBy === 'customer')
+      return 'Annulée par le client';
     return orderStatusLabel(row.status);
   }
 

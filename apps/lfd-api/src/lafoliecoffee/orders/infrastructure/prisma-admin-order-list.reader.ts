@@ -20,6 +20,8 @@ const ADMIN_ROW_SELECT = {
   id: true,
   orderNumber: true,
   status: true,
+  cancelledByKind: true,
+  cancelledBy: true,
   placedOffPlan: true,
   supply: true,
   // Le manque de la commande — son rang 1 —, celui que sa fiche montre et
@@ -172,6 +174,21 @@ function dateColumnOf(day: string): Date {
   return new Date(`${day}T00:00:00.000Z`);
 }
 
+/**
+ * Qui a annulé : `staff` ou `customer` (un invité est un client) ; `null`
+ * pour une commande vivante ou une annulation automatique. Une annulation de
+ * l'équipe d'avant `cancelled_by_kind` se reconnaît à sa fiche staff.
+ */
+function cancelledByOf(row: AdminRow): "staff" | "customer" | null {
+  if (row.status !== "cancelled") {
+    return null;
+  }
+  if (row.cancelledByKind === "customer" || row.cancelledByKind === "guest") {
+    return "customer";
+  }
+  return row.cancelledByKind === "staff" || row.cancelledBy !== null ? "staff" : null;
+}
+
 function toAdminRow(row: AdminRow): AdminOrderRow {
   const shortfall = row.shortfalls[0];
   return {
@@ -179,6 +196,7 @@ function toAdminRow(row: AdminRow): AdminOrderRow {
     orderNumber: row.orderNumber,
     placedAt: row.createdAt.toISOString(),
     status: row.status,
+    cancelledBy: cancelledByOf(row),
     // Hors plan tant qu'elle est `placed` au commerce. Un retirage qui
     // l'inscrit la confirme quand le commerce reçoit son fait
     // (`OnProductionDayRetaken`) ; d'ici là, le handler de la liste éteint le

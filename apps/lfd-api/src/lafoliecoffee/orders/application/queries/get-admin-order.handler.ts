@@ -43,6 +43,7 @@ import { reviewAuthorsOf, reviewStateOf } from "./admin-order-review-view.js";
 import type { ItemLimitOverride } from "../../domain/services/item-limit-overrides.js";
 import { OrderBackorderReader } from "../../backorder/domain/ports/order-backorder.reader.js";
 
+import { trailStaffIdsOf, trailViewOf } from "./admin-order-trail.view.js";
 /**
  * Sert une commande au staff, avec QUI l'a passée — la personne, sa société,
  * et le membre de l'équipe qui l'a saisie le cas échéant. Le 404 reste **non
@@ -146,6 +147,7 @@ export class GetAdminOrderHandler implements IQueryHandler<GetAdminOrderQuery, A
     // qui l'a visée.
     const staffAuthors = await this.staff.identify([
       author.placedByStaffId,
+      ...trailStaffIdsOf(author.trail),
       ...shortfallAuthorsOf(shortfall),
       ...(overrides ?? []).map((override) => override.staffUserId),
       ...noShowAuthorsOf(noShow),
@@ -161,6 +163,7 @@ export class GetAdminOrderHandler implements IQueryHandler<GetAdminOrderQuery, A
         company: author.company,
         staffName: staffAuthors.nameOf(author.placedByStaffId),
       },
+      trail: trailViewOf(author.trail, (id) => staffAuthors.nameOf(id)),
       cancellability,
       refundRequests,
       revisability: revision.revisability,

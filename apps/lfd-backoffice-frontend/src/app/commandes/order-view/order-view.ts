@@ -24,6 +24,7 @@ import {
 import { OrderCancelComponent } from '../order-cancel/order-cancel';
 import { OrderNoShow } from '../order-no-show/order-no-show';
 import { OrderPlacedByComponent, entryStepOf } from '../order-placed-by/order-placed-by';
+import { staffTrailOf } from '../order-trail';
 import { OrderCardIncreaseBanner } from '../order-card-increase-banner/order-card-increase-banner';
 import { OrderReviseAction } from '../order-revise-action/order-revise-action';
 import { OrderReviewCard } from '../order-review-card/order-review-card';
@@ -155,6 +156,12 @@ export class OrderViewComponent {
   protected readonly departed = computed(() => {
     const order = this.order();
     return order === null ? null : departedCells(order.shortfall, order.lines);
+  });
+
+  /** Les modifications et l'annulation, nommées, après la prise. */
+  protected readonly staffTrail = computed(() => {
+    const order = this.order();
+    return order === null ? null : staffTrailOf(order);
   });
 
   /** Qui a pris la commande — la première étape de l'avancement. */

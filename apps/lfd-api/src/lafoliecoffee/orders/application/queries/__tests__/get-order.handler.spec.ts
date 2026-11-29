@@ -181,8 +181,25 @@ describe("GetOrderHandler", () => {
 });
 
 /** Auteur doublé : la personne et sa société, ou rien (commande inconnue). */
-function authors(author: AdminOrderAuthor | null): AdminOrderAuthorReader {
-  return { authorOf: () => Promise.resolve(author) };
+/** Une commande prise par le client, jamais modifiée ni annulée. */
+const CUSTOMER_TRAIL: AdminOrderAuthor["trail"] = {
+  placedBy: {
+    kind: "customer",
+    name: "Marie Durand",
+    role: "owner",
+    enseigne: "Hôtel du Col",
+    site: null,
+  },
+  revisions: [],
+  cancellation: null,
+};
+
+function authors(
+  author: (Omit<AdminOrderAuthor, "trail"> & { readonly trail?: AdminOrderAuthor["trail"] }) | null,
+): AdminOrderAuthorReader {
+  return {
+    authorOf: () => Promise.resolve(author === null ? null : { trail: CUSTOMER_TRAIL, ...author }),
+  };
 }
 
 const CUSTOMER = {
@@ -308,7 +325,7 @@ class FixedOrderBackorders extends OrderBackorderReader {
 /** Le détail staff, avec ce que l'annulation lit d'elle (par défaut : annulable). */
 function adminHandler(
   owned: OwnedOrder | null,
-  author: AdminOrderAuthor | null,
+  author: Parameters<typeof authors>[0],
   staff: StaffAuthorDirectory = directory(),
   subject: CancellationSubject | null = cancellationSubject(),
   inscribedDay: string | null = null,
@@ -372,6 +389,50 @@ beforeAll(async () => {
 });
 
 describe("GetAdminOrderHandler", () => {
+  it("nomme l'équipe dans la trace, et garde le client tel que le lecteur le situe", async () => {
+    const trail: AdminOrderAuthor["trail"] = {
+      placedBy: { kind: "staff", staffId: null },
+      revisions: [
+        {
+          at: new Date("2026-11-20T09:00:00.000Z"),
+          by: {
+            kind: "customer",
+            name: "Luc Petit",
+            role: "orders",
+            enseigne: "Hôtel du Col",
+            site: "Annexe",
+          },
+        },
+      ],
+      cancellation: { at: null, by: { kind: "automatic" } },
+    };
+    const handler = adminHandler(ofCompany("cmp_1"), {
+      customer: CUSTOMER,
+      company: COMPANY,
+      placedByStaffId: null,
+      trail,
+    });
+
+    const view = await handler.execute(new GetAdminOrderQuery("ord_1", false));
+
+    expect(view.trail).toEqual({
+      placedBy: { kind: "staff", name: null },
+      revisions: [
+        {
+          at: "2026-11-20T09:00:00.000Z",
+          by: {
+            kind: "customer",
+            name: "Luc Petit",
+            role: "orders",
+            enseigne: "Hôtel du Col",
+            site: "Annexe",
+          },
+        },
+      ],
+      cancellation: { at: null, by: { kind: "automatic" } },
+    });
+  });
+
   it("rend la commande avec sa clientèle, la personne et la société, sans demander de rôle", async () => {
     const handler = adminHandler(
       ofCompany("cmp_1"),
@@ -385,6 +446,7 @@ describe("GetAdminOrderHandler", () => {
       clientele: "pro",
       entryOrigin: null,
       placedBy: { customer: CUSTOMER, company: COMPANY, staffName: null },
+      trail: CUSTOMER_TRAIL,
       cancellability: { cancellable: true, voucher: null, refund: null },
       refundRequests: [],
       revisability: { revisable: true },

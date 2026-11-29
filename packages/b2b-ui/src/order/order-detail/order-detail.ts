@@ -81,6 +81,16 @@ export interface OrderEntryStep {
 }
 
 /**
+ * **Ce que le back-office ajoute à l'avancement**, après la prise : chaque
+ * modification (qui, et quand, en ISO) et, sur une commande annulée, qui l'a
+ * annulée — le titre et la ligne en dessous remplacent ceux du nœud de clôture.
+ */
+export interface OrderStaffTrail {
+  readonly revisions: readonly (OrderEntryStep & { readonly at: string })[];
+  readonly cancellation: OrderEntryStep | null;
+}
+
+/**
  * Ce que montre la page quand elle manque de place, côté staff : sur une seule
  * colonne, un des trois blocs ; en tablette paysage, la colonne de droite
  * montre les infos (`composition` s'y lit comme `info`) ou l'avancement.
@@ -112,6 +122,30 @@ function entryStepOf(entry: OrderEntryStep, placedAt: string): TimelineStep {
     at: formatOrderInstant(placedAt),
     expectedAt: null,
   };
+}
+
+/** Une modification de la commande : qui, et quand. */
+function revisionStepOf(
+  revision: OrderEntryStep & { readonly at: string },
+  index: number,
+): TimelineStep {
+  return {
+    key: `revision-${String(index)}`,
+    label: revision.label,
+    state: 'done',
+    icon: 'edit',
+    tracked: true,
+    detail: revision.detail,
+    at: formatOrderInstant(revision.at),
+    expectedAt: null,
+  };
+}
+
+/** Le nœud « Commande annulée » dit qui l'a annulée, quand le back-office le sait. */
+function withCancellation(step: TimelineStep, cancellation: OrderEntryStep | null): TimelineStep {
+  return step.key === 'cancelled' && cancellation !== null
+    ? { ...step, label: cancellation.label, detail: cancellation.detail }
+    : step;
 }
 
 /** Une ligne retirée du gabarit récurrent, prête à afficher. */
@@ -255,6 +289,9 @@ export class OrderDetail {
    */
   readonly entryStep = input<OrderEntryStep | null>(null);
 
+  /** Les modifications et l'annulation, côté staff seulement — cf. {@link OrderStaffTrail}. */
+  readonly staffTrail = input<OrderStaffTrail | null>(null);
+
   /**
    * **Les blocs en cartes fold** (`fold-card` + `lfd-section-title`) — la
    * composition et le rail. Faux par défaut : la
@@ -330,10 +367,18 @@ export class OrderDetail {
    */
   protected readonly steps = computed<readonly TimelineStep[]>(() => {
     const steps = buildTimeline(this.order(), this.audience());
+    if (this.audience() !== 'staff') {
+      return steps;
+    }
     const entry = this.entryStep();
-    return entry === null || this.audience() !== 'staff'
-      ? steps
-      : [entryStepOf(entry, this.order().placedAt), ...steps];
+    const trail = this.staffTrail();
+    const revisions = (trail?.revisions ?? []).map(revisionStepOf);
+    const closed = steps.map((step) => withCancellation(step, trail?.cancellation ?? null));
+    return [
+      ...(entry === null ? [] : [entryStepOf(entry, this.order().placedAt)]),
+      ...revisions,
+      ...closed,
+    ];
   });
 
   protected readonly nodes = computed<readonly FoldTimelineNode[]>(() =>

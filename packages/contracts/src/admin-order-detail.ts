@@ -4,6 +4,7 @@ import type { AdminBackorderOriginView, AdminBackorderView } from "./admin-backo
 import type { AdminOrderCardIncrease } from "./admin-order-card-increase.js";
 import type { OrderOfferNature } from "./admin-order.js";
 import type { AdminOrderReviewState } from "./order-review.js";
+import type { CompanyMemberRole } from "./company-member.js";
 import type { OrderSaleUnit, OrderView } from "./order.js";
 import type { OrderClientele } from "./order-handover.js";
 import type { AdminOrderRevisability } from "./order-revision.values.js";
@@ -47,6 +48,11 @@ export interface AdminOrderView extends OrderView {
   readonly clientele: OrderClientele | null;
   /** La personne qui l'a passée, et pour qui — cf. {@link AdminOrderPlacedByView}. */
   readonly placedBy: AdminOrderPlacedByView;
+  /**
+   * **Qui a pris, modifié et annulé la commande**, pour l'avancement. Facultatif
+   * dans le TYPE pour les fixtures ; le serveur l'émet toujours.
+   */
+  readonly trail?: AdminOrderTrailView;
   /**
    * D'où vient la saisie de l'équipe, ou `null` : commande du client, ou
    * saisie d'avant le 2026-11-04 dont on ne sait pas d'où elle vient. Un
@@ -462,6 +468,42 @@ export interface AdminOrderPlacedByView {
    * alors « saisie par l'équipe », sans inventer de nom).
    */
   readonly staffName: string | null;
+}
+
+/**
+ * **Qui a fait un geste sur la commande.** Un client se dit par son nom, son
+ * rôle dans l'espace (lu aujourd'hui, propre ou hérité du principal), son
+ * enseigne et son site. `automatic` : personne — une annulation automatique
+ * (abandon, expiration, clôture) ou d'avant qu'on sache qui annulait.
+ */
+export type AdminOrderActorView =
+  | { readonly kind: "staff"; readonly name: string | null }
+  | {
+      readonly kind: "customer";
+      /** `null` quand la personne n'a ni nom ni e-mail lisible — jamais inventé. */
+      readonly name: string | null;
+      /** `null` : plus rattachée à la société, ou commande personnelle. */
+      readonly role: CompanyMemberRole | null;
+      /** L'enseigne du compte (le principal pour un site), `null` sans société. */
+      readonly enseigne: string | null;
+      /** Le site, quand la commande est celle d'un site d'un principal. */
+      readonly site: string | null;
+    }
+  | { readonly kind: "automatic" };
+
+/** Un geste daté de l'avancement. */
+export interface AdminOrderTrailStepView {
+  /** ISO 8601 ; `null` pour une annulation d'avant qu'on la date. */
+  readonly at: string | null;
+  readonly by: AdminOrderActorView;
+}
+
+/** La prise, les modifications (de la plus ancienne à la plus récente) et l'annulation. */
+export interface AdminOrderTrailView {
+  readonly placedBy: AdminOrderActorView;
+  readonly revisions: readonly AdminOrderTrailStepView[];
+  /** `null` tant que la commande n'est pas annulée. */
+  readonly cancellation: AdminOrderTrailStepView | null;
 }
 
 /** Le client (`User` du commerce) qui a passé la commande. */

@@ -165,6 +165,19 @@ describe('OrdersTable', () => {
   });
 
   /** Lot O3 (`plan-reglages-commandes.md` §8.3) : reçue sur un plan arrêté, pas reprise. */
+  it('dit qui a annulé : l’équipe, le client, ou rien de plus pour une annulation automatique', () => {
+    for (const [cancelledBy, label] of [
+      ['staff', 'Annulée par l’équipe'],
+      ['customer', 'Annulée par le client'],
+      [null, 'Annulée'],
+    ] as const) {
+      const el = render([row({ status: 'cancelled', cancelledBy })], true)
+        .nativeElement as HTMLElement;
+      expect(el.textContent).toContain(label);
+      TestBed.resetTestingModule();
+    }
+  });
+
   it('met en alerte une commande hors plan, et dit le geste', () => {
     const fixture = render([row({ offPlan: true })], true);
     const el = fixture.nativeElement as HTMLElement;

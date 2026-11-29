@@ -39,6 +39,12 @@ export interface AdminOrderRow {
   readonly placedAt: string;
   readonly status: OrderStatus;
   /**
+   * Qui a annulé, sur une commande annulée : l'équipe ou le client. `null` :
+   * pas annulée, ou annulée automatiquement. Facultatif dans le TYPE pour les
+   * fixtures ; le serveur l'émet toujours.
+   */
+  readonly cancelledBy?: "staff" | "customer" | null;
+  /**
    * **Hors plan** (lot O3, `plan-reglages-commandes.md` §8.3) : reçue par
    * l'équipe pour une journée dont le plan était déjà arrêté, et pas encore
    * reprise au fournil (toujours `placed`). Le geste : reprendre la journée.

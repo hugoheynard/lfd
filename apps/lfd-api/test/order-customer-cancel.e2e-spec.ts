@@ -7,7 +7,7 @@
  * Non-régression du noyau : les suites `order-staff-cancel*` tournent
  * inchangées sur le même `OrderCancellation`.
  */
-import type { CustomerOrderDetailView } from "@lfd/contracts";
+import type { AdminOrdersPage, AdminOrderView, CustomerOrderDetailView } from "@lfd/contracts";
 import type request from "supertest";
 
 import {
@@ -100,6 +100,32 @@ describe("le mur (C6.2)", () => {
       cancelledByKind: "customer",
       cancelledByUserId: other.id,
     });
+  });
+
+  it("l'équipe voit qui a annulé : le client, son rôle et son enseigne, dans la fiche et la liste", async () => {
+    const { other, orderId } = await proOrder(CustomerRole.billing);
+    await customerCancel(other.sub, orderId).expect(204);
+
+    const staff = ctx.asSub(E2E_STAFF_SUB);
+    const view = jsonBody<AdminOrderView>(await staff.get(`/admin/orders/${orderId}`).expect(200));
+    expect(view.trail?.placedBy).toMatchObject({ kind: "customer", role: "orders", site: null });
+    expect(view.trail?.cancellation?.by).toMatchObject({
+      kind: "customer",
+      role: "billing",
+      enseigne: expect.stringMatching(/^Hôtel /u) as string,
+      site: null,
+    });
+    expect(view.trail?.cancellation?.at).not.toBeNull();
+
+    // Non réglée, la commande est une tentative : elle se lit dans les deux vues.
+    const rows = [];
+    for (const view of ["orders", "abandoned_attempts"]) {
+      const page = jsonBody<AdminOrdersPage>(
+        await staff.get(`/admin/orders?status=cancelled&view=${view}`).expect(200),
+      );
+      rows.push(...page.rows);
+    }
+    expect(rows.find((row) => row.id === orderId)?.cancelledBy).toBe("customer");
   });
 
   it("membre `billing` : 204 (Q-C6.2)", async () => {

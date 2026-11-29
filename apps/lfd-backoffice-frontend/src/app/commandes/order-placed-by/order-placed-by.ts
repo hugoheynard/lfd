@@ -5,6 +5,7 @@ import { SectionTitle } from '@lfd/b2b-ui/order';
 
 import type { OrderEntryStep } from '@lfd/b2b-ui/order';
 import { entryOriginLabelOf } from '../order-entry-origin';
+import { customerActorLine } from '../order-trail';
 
 /** Le contact de la commande, déjà mis en mots. */
 export interface PlacedByLines {
@@ -34,10 +35,14 @@ export function placedByLines(order: Pick<AdminOrderView, 'placedBy'>): PlacedBy
  * « l'équipe » : on ne fabrique pas un nom.
  */
 export function entryStepOf(
-  order: Pick<AdminOrderView, 'placedBy' | 'placedByStaffId' | 'entryOrigin'>,
+  order: Pick<AdminOrderView, 'placedBy' | 'placedByStaffId' | 'entryOrigin' | 'trail'>,
 ): OrderEntryStep {
   if (order.placedByStaffId === null) {
-    return { label: 'Prise par le client', detail: null };
+    const by = order.trail?.placedBy;
+    return {
+      label: 'Prise par le client',
+      detail: by?.kind === 'customer' ? customerActorLine(by) : null,
+    };
   }
   return {
     label: entryOriginLabelOf(order.entryOrigin) ?? 'Prise par l’équipe',
