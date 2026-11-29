@@ -1,4 +1,5 @@
 import {
+  SUBSTITUTION_REASON_LABELS,
   substitutionArticlesSchema,
   substitutionSeenSchema,
   type AdjustmentProposalView,
@@ -40,6 +41,7 @@ export class SubstitutionExecutor extends AdjustmentGestureExecutor<
   readonly label = "article remplacé";
   readonly payloadSchema = substitutionPayloadSchema;
   readonly seenSchema = substitutionSeenSchema;
+  readonly reasonLabels = SUBSTITUTION_REASON_LABELS;
 
   constructor(private readonly desk: SubstitutionDesk) {
     super();
@@ -53,7 +55,7 @@ export class SubstitutionExecutor extends AdjustmentGestureExecutor<
   async preview(
     orderId: string,
     payload: SubstitutionPayload,
-  ): Promise<GesturePreview<SubstitutionSeenDocument>> {
+  ): Promise<GesturePreview<SubstitutionSeenDocument, SubstitutionPayload>> {
     const preview = await this.desk.preview(orderId, payload);
     return preview.kind === "possible"
       ? { kind: "possible", seen: seenDocumentOf(preview.seen) }

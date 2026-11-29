@@ -185,6 +185,8 @@ import { ForeseenLateFee } from "./application/services/foreseen-late-fee.servic
 import { GuestSignInOffer } from "./application/services/guest-sign-in-offer.service.js";
 import { OrderNumberReader } from "./domain/ports/order-number.reader.js";
 import { PrismaOrderNumberReader } from "./infrastructure/prisma-order-number.reader.js";
+import { OrderPayerNameReader } from "./domain/ports/order-payer-name.reader.js";
+import { PrismaOrderPayerNameReader } from "./infrastructure/prisma-order-payer-name.reader.js";
 import { CartAdjustments } from "./application/services/cart-adjustments.service.js";
 import { BasketPromotions } from "./application/services/basket-promotions.service.js";
 import { DeliveryFeePromotions } from "./application/services/delivery-fee-promotions.service.js";
@@ -831,6 +833,7 @@ import { AdminSupervisionController } from "./http/admin-supervision.controller.
     { provide: CompletedOrderReader, useClass: PrismaCompletedOrderReader },
     { provide: VoucherOrderReader, useClass: PrismaVoucherOrderReader },
     { provide: OrderNumberReader, useClass: PrismaOrderNumberReader },
+    { provide: OrderPayerNameReader, useClass: PrismaOrderPayerNameReader },
     { provide: SalesExportReader, useClass: PrismaSalesExportReader },
   ],
   // Le catalogue sort d'ici parce que l'écran de tarification en a besoin : il
@@ -885,6 +888,8 @@ import { AdminSupervisionController } from "./http/admin-supervision.controller.
     // Les numéros des commandes qui ont rapporté des points, que l'historique
     // du client montre (plan des points, E1.1).
     OrderNumberReader,
+    // Le nom de qui paie chaque commande, que « À valider » des rattrapages montre.
+    OrderPayerNameReader,
     // Les ventes par jour × article, lues par la recommandation (RS6).
     SuggestedSkuSalesReader,
     CoPurchaseReader,

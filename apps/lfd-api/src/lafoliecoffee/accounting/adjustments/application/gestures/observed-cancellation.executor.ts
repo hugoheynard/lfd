@@ -1,5 +1,8 @@
 import {
+  OBSERVED_CANCELLATION_CAUSE_LABELS,
   OBSERVED_CANCELLATION_CAUSES,
+  OBSERVED_CANCELLATION_GOODS,
+  OBSERVED_CANCELLATION_WORKSHOP_STAGES,
   observedCancellationSeenSchema,
   type AdjustmentProposalView,
   type ObservedCancellationCause,
@@ -21,11 +24,18 @@ import {
   type GesturePreview,
 } from "./adjustment-gesture-executor.js";
 
-/** Ce que propose une annulation constatée — le motif est sa cause. */
+/**
+ * Ce que propose une annulation constatée — le motif est sa cause. L'étape de
+ * l'atelier et la marchandise sont celles que l'aperçu a vues à la
+ * proposition, figées pour « À valider » et jamais comparées ; facultatives,
+ * pour qu'une proposition rangée sans elles se relise telle quelle.
+ */
 const observedCancellationPayloadSchema = z.strictObject({
   cause: z.enum(OBSERVED_CANCELLATION_CAUSES),
   keptOrderId: z.string().min(1).nullable(),
   notifyCustomer: z.boolean(),
+  workshopStage: z.enum(OBSERVED_CANCELLATION_WORKSHOP_STAGES).exactOptional(),
+  goods: z.enum(OBSERVED_CANCELLATION_GOODS).exactOptional(),
 });
 
 export type ObservedCancellationPayload = z.infer<typeof observedCancellationPayloadSchema>;
@@ -47,6 +57,7 @@ export class ObservedCancellationExecutor extends AdjustmentGestureExecutor<
   readonly label = "annulation constatée";
   readonly payloadSchema = observedCancellationPayloadSchema;
   readonly seenSchema = observedCancellationSeenSchema;
+  readonly reasonLabels = OBSERVED_CANCELLATION_CAUSE_LABELS;
 
   constructor(private readonly closure: ObservedOrderClosure) {
     super();
@@ -57,13 +68,22 @@ export class ObservedCancellationExecutor extends AdjustmentGestureExecutor<
     return ObservedCancellationReason.of(causeOf(reasonCode), reasonText);
   }
 
+  /** Rend le `payload` complété de l'étape de l'atelier et de la marchandise vues. */
   async preview(
     orderId: string,
     payload: ObservedCancellationPayload,
-  ): Promise<GesturePreview<ObservedCancellationSeenDocument>> {
+  ): Promise<GesturePreview<ObservedCancellationSeenDocument, ObservedCancellationPayload>> {
     const preview = await this.closure.preview(orderId, payload.cause, payload.keptOrderId);
     return preview.kind === "closable"
-      ? { kind: "possible", seen: { ...preview.outcome.seen } }
+      ? {
+          kind: "possible",
+          seen: { ...preview.outcome.seen },
+          payload: {
+            ...payload,
+            workshopStage: preview.workshop.workshopStage,
+            goods: preview.goods,
+          },
+        }
       : preview;
   }
 
@@ -101,7 +121,15 @@ export class ObservedCancellationExecutor extends AdjustmentGestureExecutor<
     payload: ObservedCancellationPayload,
     seen: ObservedCancellationSeenDocument,
   ): AdjustmentProposalView["act"] {
-    return { gesture: "observed_cancellation", ...payload, seen };
+    return {
+      gesture: "observed_cancellation",
+      cause: payload.cause,
+      keptOrderId: payload.keptOrderId,
+      notifyCustomer: payload.notifyCustomer,
+      seen,
+      workshopStage: payload.workshopStage ?? null,
+      goods: payload.goods ?? null,
+    };
   }
 }
 

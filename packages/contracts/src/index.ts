@@ -3851,8 +3851,16 @@ export type {
   FlowRateView,
   FlowRateWeekView,
 } from "./accounting-adjustment-flow-rate.js";
-export { OBSERVED_CANCELLATION_CAUSES } from "./observed-cancellation.values.js";
-export type { ObservedCancellationCause } from "./observed-cancellation.values.js";
+export {
+  OBSERVED_CANCELLATION_CAUSES,
+  OBSERVED_CANCELLATION_GOODS,
+  OBSERVED_CANCELLATION_WORKSHOP_STAGES,
+} from "./observed-cancellation.values.js";
+export type {
+  ObservedCancellationCause,
+  ObservedCancellationGoods,
+  ObservedCancellationWorkshopStage,
+} from "./observed-cancellation.values.js";
 export {
   ADJUSTMENT_PROPOSAL_GESTURES,
   ADJUSTMENT_PROPOSAL_NOTE_MAX,

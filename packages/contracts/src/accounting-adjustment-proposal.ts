@@ -7,6 +7,8 @@ import type { SubstitutionActView } from "./accounting-substitution.js";
 import {
   OBSERVED_CANCELLATION_CAUSES,
   type ObservedCancellationCause,
+  type ObservedCancellationGoods,
+  type ObservedCancellationWorkshopStage,
 } from "./observed-cancellation.values.js";
 
 /**
@@ -108,10 +110,10 @@ export type ObservedCancellationPreviewView =
       /** Au compte : la ligne d'encaissement sera fermée. */
       readonly closesCollection: boolean;
       readonly carriesVoucher: boolean;
-      readonly workshopStage: "not_produced" | "produced" | "packed";
+      readonly workshopStage: ObservedCancellationWorkshopStage;
       /** ISO — la fermeture de la feuille de colisage ; `null` hors de `packed`. */
       readonly packedAt: string | null;
-      readonly goods: "returned_to_stock" | "set_aside";
+      readonly goods: ObservedCancellationGoods;
     }
   | { readonly kind: "refused"; readonly code: string; readonly message: string };
 
@@ -190,13 +192,22 @@ export const adjustmentProposalsQuerySchema = z.object({
 });
 export type AdjustmentProposalsQuery = z.infer<typeof adjustmentProposalsQuerySchema>;
 
-/** Ce que propose une annulation constatée : la cause, la commande gardée, le silence, et `seen`. */
+/**
+ * Ce que propose une annulation constatée : la cause, la commande gardée, le
+ * silence, et `seen` — avec, informatifs et figés à la proposition, jusqu'où
+ * la commande était allée dans les ateliers et ce que l'aperçu disait de sa
+ * marchandise. Ceux-là ne sont jamais comparés : la validation relit tout.
+ */
 export interface ObservedCancellationActView {
   readonly gesture: "observed_cancellation";
   readonly cause: ObservedCancellationCause;
   readonly keptOrderId: string | null;
   readonly notifyCustomer: boolean;
   readonly seen: ObservedCancellationSeenView;
+  /** L'étape de l'atelier que l'aperçu a vue ; `null` : proposition qui ne l'a pas figée. */
+  readonly workshopStage: ObservedCancellationWorkshopStage | null;
+  /** Ce que l'aperçu disait de la marchandise ; `null` : proposition qui ne l'a pas figé. */
+  readonly goods: ObservedCancellationGoods | null;
 }
 
 /** Une proposition, telle que « À valider » et « Mes propositions » la montrent. */
@@ -211,8 +222,23 @@ export interface AdjustmentProposalView {
     | DeliveredCorrectionActView
     | DeliveredSupplementActView
     | SubstitutionActView;
+  /**
+   * Le code du motif, dans la liste du geste (`act.gesture`) : la cause d'une
+   * annulation constatée, le motif d'un livré corrigé, d'un complément ou
+   * d'un remplacement.
+   */
+  readonly reasonCode: string;
+  /** Le libellé du motif, tiré de la liste du geste : « Client absent ». */
+  readonly reasonLabel: string;
   /** Le texte libre saisi, vide s'il n'y en a pas. */
   readonly reason: string;
+  /**
+   * Qui paie la commande, nommé à la lecture par le commerce : la raison
+   * sociale de la société payeuse (le principal qui facture un site, sinon
+   * la société qui commande), ou le nom du particulier. `null` : aucun nom
+   * lisible.
+   */
+  readonly payerName: string | null;
   readonly status: AdjustmentProposalStatus;
   readonly proposedByStaffId: string;
   /** Le nom de l'auteur, `null` faute de fiche lisible. */

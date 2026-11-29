@@ -33,7 +33,9 @@ const GESTURE = "observed_cancellation";
  * §§ 26 et 29). Hors transaction : la demande lue par le schéma du geste, le
  * motif jugé, l'aperçu refait par le propriétaire — un refus est dit tel
  * quel, et un `seen` qui n'est plus celui de l'aperçu refuse : l'auteur
- * propose ce qu'il a vu. Puis une transaction : la proposition écrite (une
+ * propose ce qu'il a vu. Le `payload` rangé est celui que l'aperçu rend :
+ * l'étape de l'atelier et la marchandise qu'il a vues y sont figées pour
+ * « À valider ». Puis une transaction : la proposition écrite (une
  * seule vivante par commande), le fait au journal, l'intention scellée. La
  * cloche de la validation sonne après la validation de la transaction.
  *
@@ -107,7 +109,7 @@ export class ProposeObservedCancellationHandler implements ICommandHandler<
       id: this.ids.next(),
       orderId: command.orderId,
       orderReference: reference,
-      act: { gesture: executor.gesture, payload, seen },
+      act: { gesture: executor.gesture, payload: preview.payload ?? payload, seen },
       reason,
       proposedByStaffId: command.staffUserId,
       proposedAt,

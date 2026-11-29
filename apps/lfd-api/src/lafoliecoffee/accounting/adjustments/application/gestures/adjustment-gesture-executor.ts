@@ -11,9 +11,14 @@ export interface GestureIntent {
   readonly key: string;
 }
 
-/** Ce que le propriétaire répond avant de proposer : ce que l'auteur verra, ou son refus. */
-export type GesturePreview<S> =
-  | { readonly kind: "possible"; readonly seen: S }
+/**
+ * Ce que le propriétaire répond avant de proposer : ce que l'auteur verra, ou
+ * son refus. `payload`, quand il est là, est celui que la proposition range :
+ * celui demandé, complété de ce que l'aperçu a vu d'informatif — jamais
+ * comparé, la validation relit tout. Absent : celui demandé, tel quel.
+ */
+export type GesturePreview<S, P> =
+  | { readonly kind: "possible"; readonly seen: S; readonly payload?: P }
   | { readonly kind: "refused"; readonly code: string; readonly message: string };
 
 /** Ce que la validation demande au propriétaire. */
@@ -42,6 +47,17 @@ export class GestureDocumentUnreadableError extends TechnicalError {
   }
 }
 
+/** Un motif rangé que la liste de son geste ne connaît plus : le CHECK l'interdit. */
+export class GestureReasonUnknownError extends TechnicalError {
+  constructor(gesture: string, reasonCode: string) {
+    super(
+      "accounting.proposal.reason_unknown",
+      `La proposition (« ${gesture} ») porte le motif « ${reasonCode} », que son geste ne ` +
+        "connaît pas : elle ne peut pas être montrée. Signalez ce cas à l'équipe technique.",
+    );
+  }
+}
+
 /**
  * **L'exécuteur d'un geste validé à deux** (`plan-pointage-avant-facture.md`,
  * §§ 26 et 29) : ce que la proposition et la validation savent d'un geste
@@ -64,12 +80,14 @@ export abstract class AdjustmentGestureExecutor<
   abstract readonly label: string;
   abstract readonly payloadSchema: z.ZodType<P>;
   abstract readonly seenSchema: z.ZodType<S>;
+  /** Les libellés des motifs du geste, tirés de son contrat : ce que « À valider » nomme. */
+  abstract readonly reasonLabels: Readonly<Record<string, string>>;
 
   /** Le motif dans la liste du geste. @throws une `DomainError` hors liste ou trop long. */
   abstract reasonOf(reasonCode: string, reasonText: string): TracedReason;
 
   /** Ce que le geste ferait, sans rien écrire. */
-  abstract preview(orderId: string, payload: P): Promise<GesturePreview<S>>;
+  abstract preview(orderId: string, payload: P): Promise<GesturePreview<S, P>>;
 
   /**
    * Le geste, chez son propriétaire, scellé par `intent` : rend ce qu'il a
@@ -87,6 +105,20 @@ export abstract class AdjustmentGestureExecutor<
 
   /** Ce que « À valider » montre du geste. */
   abstract actViewOf(payload: P, seen: S): AdjustmentProposalView["act"];
+
+  /**
+   * Le libellé d'un motif rangé, sans rejuger le texte : une liste se lit
+   * telle que la proposition l'a écrite.
+   *
+   * @throws {GestureReasonUnknownError} un code hors de la liste du geste.
+   */
+  reasonLabelOf(reasonCode: string): string {
+    const label = new Map(Object.entries(this.reasonLabels)).get(reasonCode);
+    if (label === undefined) {
+      throw new GestureReasonUnknownError(this.gesture, reasonCode);
+    }
+    return label;
+  }
 
   /** @throws {GestureDocumentUnreadableError} la forme ne tient plus. */
   readPayload(raw: GestureDocument): P {

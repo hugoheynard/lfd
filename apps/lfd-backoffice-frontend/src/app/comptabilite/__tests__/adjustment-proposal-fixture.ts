@@ -20,6 +20,8 @@ export const OBSERVED_ACT: ObservedCancellationActView = {
   keptOrderId: null,
   notifyCustomer: false,
   seen: { regime: 'account', totalCents: 4_250, capturedCents: 0 },
+  workshopStage: 'produced',
+  goods: 'returned_to_stock',
 };
 
 export const proposal = (over: Partial<AdjustmentProposalView> = {}): AdjustmentProposalView => ({
@@ -27,7 +29,10 @@ export const proposal = (over: Partial<AdjustmentProposalView> = {}): Adjustment
   orderId: 'ord_1',
   orderReference: 'CMD-2026-0042',
   act: OBSERVED_ACT,
+  reasonCode: 'customer_absent',
+  reasonLabel: 'Client absent',
   reason: 'Personne au comptoir de la journée',
+  payerName: 'Boulangerie du Port SARL',
   status: 'pending',
   proposedByStaffId: 'st_other',
   proposedByName: 'Camille Martin',

@@ -18,3 +18,25 @@ export const OBSERVED_CANCELLATION_CAUSES = [
   "duplicate",
 ] as const;
 export type ObservedCancellationCause = (typeof OBSERVED_CANCELLATION_CAUSES)[number];
+
+/**
+ * Jusqu'où la commande est allée dans les ateliers, tel que l'aperçu le lit :
+ * pas encore produite, produite, colisée. 🔴 Valeurs rangées dans le `payload`
+ * d'une proposition (`accounting_adjustment_proposal.payload`, jsonb) : elles
+ * ne se renomment pas.
+ */
+export const OBSERVED_CANCELLATION_WORKSHOP_STAGES = [
+  "not_produced",
+  "produced",
+  "packed",
+] as const;
+export type ObservedCancellationWorkshopStage =
+  (typeof OBSERVED_CANCELLATION_WORKSHOP_STAGES)[number];
+
+/**
+ * Ce que deviendrait la marchandise d'une commande annulée : rendue à la
+ * réserve du jour, ou mise de côté pour un jour passé. 🔴 Valeurs rangées dans
+ * le `payload` d'une proposition : elles ne se renomment pas.
+ */
+export const OBSERVED_CANCELLATION_GOODS = ["returned_to_stock", "set_aside"] as const;
+export type ObservedCancellationGoods = (typeof OBSERVED_CANCELLATION_GOODS)[number];

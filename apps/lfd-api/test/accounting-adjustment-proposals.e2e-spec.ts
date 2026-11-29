@@ -10,6 +10,8 @@
  * - l'auteur sans son droit propre est refusé ; avec, la trace le marque ;
  * - deux validateurs concurrents : une annulation, une trace, une validée ;
  * - une seule proposition vivante par commande (l'index partiel) ;
+ * - la liste nomme le payeur (lecture du commerce), le motif, et l'atelier
+ *   et la marchandise vus par l'aperçu, figés dans le `payload` ;
  * - refuser sans note est refusé ; refuser et retirer ne touchent pas la commande ;
  * - le taux : en souffrance tant qu'elle attend, rattrapée une fois validée,
  *   et toujours au dénominateur, annulée ;
@@ -108,9 +110,9 @@ async function team(): Promise<{
 }
 
 /** Une commande au compte à retirer, passée il y a trois jours pour hier, jamais retirée. */
-async function absentPickup(): Promise<PlacedTestOrder> {
+async function absentPickup(raisonSociale = "Café de Test SAS"): Promise<PlacedTestOrder> {
   sequence += 1;
-  const company = await createCompany(ctx.prisma, { status: CompanyStatus.active });
+  const company = await createCompany(ctx.prisma, { status: CompanyStatus.active, raisonSociale });
   await ctx.prisma.company.update({
     where: { id: company.id },
     data: { grantedTerms: [DeferredTerm.monthly] },
@@ -233,9 +235,13 @@ describe("proposer, puis valider par une autre personne", () => {
     expect(await flowRate()).toMatchObject({ served: 1, adjusted: 1, suffering: 0 });
   });
 
-  it("la liste dit « À valider » et « Mes propositions »", async () => {
+  it("la liste dit « À valider » et « Mes propositions » : le payeur, le motif, l'atelier vu à la proposition", async () => {
     const { author, approver } = await team();
-    const order = await absentPickup();
+    const order = await absentPickup("Boulangerie du Port SARL");
+    const seenByAuthor = await previewOf(author.agent, order.id);
+    if (seenByAuthor.kind !== "closable") {
+      throw new Error("aperçu refusé");
+    }
     const proposalId = await propose(author.agent, order.id);
 
     const pending = jsonBody<AdjustmentProposalsView>(
@@ -250,8 +256,22 @@ describe("proposer, puis valider par une autre personne", () => {
       id: proposalId,
       orderReference: order.orderNumber,
       mine: false,
-      act: { gesture: "observed_cancellation", cause: "customer_absent", notifyCustomer: false },
+      act: {
+        gesture: "observed_cancellation",
+        cause: "customer_absent",
+        notifyCustomer: false,
+        workshopStage: seenByAuthor.workshopStage,
+        goods: seenByAuthor.goods,
+      },
+      reasonCode: "customer_absent",
+      reasonLabel: "Client absent",
       reason: "personne au comptoir",
+      payerName: "Boulangerie du Port SARL",
+    });
+    // Figés dans le `payload` à la proposition, sans migration.
+    expect((await proposalOf(proposalId)).payload).toMatchObject({
+      workshopStage: seenByAuthor.workshopStage,
+      goods: seenByAuthor.goods,
     });
     expect(mine.total).toBe(0);
   });

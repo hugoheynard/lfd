@@ -29,10 +29,13 @@ class Twin extends AdjustmentGestureExecutor {
   readonly label = "jumeau";
   readonly payloadSchema = z.record(z.string(), z.string());
   readonly seenSchema = z.record(z.string(), z.string());
+  readonly reasonLabels = { duplicate: "jumeau" };
   reasonOf(): ObservedCancellationReason {
     return ObservedCancellationReason.of("duplicate", "");
   }
-  preview(): Promise<GesturePreview<Readonly<Record<string, string>>>> {
+  preview(): Promise<
+    GesturePreview<Readonly<Record<string, string>>, Readonly<Record<string, string>>>
+  > {
     return Promise.resolve({ kind: "possible", seen: {} });
   }
   execute(): Promise<GestureResult> {
@@ -48,6 +51,8 @@ class Twin extends AdjustmentGestureExecutor {
       keptOrderId: null,
       notifyCustomer: false,
       seen: { regime: "free", totalCents: 0, capturedCents: 0 },
+      workshopStage: null,
+      goods: null,
     };
   }
 }

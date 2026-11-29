@@ -105,7 +105,7 @@ export class ProposeDeliveredCorrectionHandler implements ICommandHandler<
       id: this.ids.next(),
       orderId: command.orderId,
       orderReference: reference,
-      act: { gesture: executor.gesture, payload, seen },
+      act: { gesture: executor.gesture, payload: preview.payload ?? payload, seen },
       reason,
       proposedByStaffId: command.staffUserId,
       proposedAt,

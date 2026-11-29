@@ -1,4 +1,5 @@
 import {
+  DELIVERED_CORRECTION_REASON_LABELS,
   deliveredCorrectionSeenSchema,
   deliveredQuantitiesSchema,
   type AdjustmentProposalView,
@@ -40,6 +41,7 @@ export class DeliveredCorrectionExecutor extends AdjustmentGestureExecutor<
   readonly label = "livré corrigé";
   readonly payloadSchema = deliveredCorrectionPayloadSchema;
   readonly seenSchema = deliveredCorrectionSeenSchema;
+  readonly reasonLabels = DELIVERED_CORRECTION_REASON_LABELS;
 
   constructor(private readonly desk: DeliveredCorrectionDesk) {
     super();
@@ -53,7 +55,7 @@ export class DeliveredCorrectionExecutor extends AdjustmentGestureExecutor<
   async preview(
     orderId: string,
     payload: DeliveredCorrectionPayload,
-  ): Promise<GesturePreview<DeliveredCorrectionSeenDocument>> {
+  ): Promise<GesturePreview<DeliveredCorrectionSeenDocument, DeliveredCorrectionPayload>> {
     const preview = await this.desk.preview(orderId, payload.departing);
     return preview.kind === "correctable"
       ? { kind: "possible", seen: { ...preview.seen } }

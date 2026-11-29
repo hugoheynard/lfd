@@ -1,4 +1,5 @@
 import {
+  DELIVERED_SUPPLEMENT_REASON_LABELS,
   deliveredSupplementSeenSchema,
   supplementLinesSchema,
   type AdjustmentProposalView,
@@ -41,6 +42,7 @@ export class DeliveredSupplementExecutor extends AdjustmentGestureExecutor<
   readonly label = "complément constaté après coup";
   readonly payloadSchema = deliveredSupplementPayloadSchema;
   readonly seenSchema = deliveredSupplementSeenSchema;
+  readonly reasonLabels = DELIVERED_SUPPLEMENT_REASON_LABELS;
 
   constructor(private readonly desk: DeliveredSupplementDesk) {
     super();
@@ -54,7 +56,7 @@ export class DeliveredSupplementExecutor extends AdjustmentGestureExecutor<
   async preview(
     orderId: string,
     payload: DeliveredSupplementPayload,
-  ): Promise<GesturePreview<DeliveredSupplementSeenDocument>> {
+  ): Promise<GesturePreview<DeliveredSupplementSeenDocument, DeliveredSupplementPayload>> {
     const preview = await this.desk.preview(orderId, payload.lines);
     return preview.kind === "possible"
       ? { kind: "possible", seen: seenDocumentOf(preview.seen) }
