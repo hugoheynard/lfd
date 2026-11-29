@@ -48,7 +48,13 @@ export class DiscoveredDurableSubscribers
       }
       names.add(options.subscriber);
       const list = byType.get(options.type) ?? [];
-      list.push({ name: options.subscriber, handler: instance });
+      list.push({
+        name: options.subscriber,
+        handler: instance,
+        ...(options.transactionTimeoutMs === undefined
+          ? {}
+          : { transactionTimeoutMs: options.transactionTimeoutMs }),
+      });
       byType.set(options.type, list);
     }
     this.byType = byType;

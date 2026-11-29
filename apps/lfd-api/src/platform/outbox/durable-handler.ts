@@ -11,6 +11,13 @@ export interface DurableHandlerOptions {
    * une classe ne doit pas faire relivrer ce qui attend encore.
    */
   readonly subscriber: string;
+  /**
+   * Le délai de la transaction du reçu, à la place des 5 s par défaut —
+   * seulement pour un abonné dont le travail grandit avec la journée (un BL
+   * par commande à l'arrêt). Tenir la transaction plus longtemps tient aussi
+   * ses verrous : à réserver, jamais à poser par confort.
+   */
+  readonly transactionTimeoutMs?: number;
 }
 
 /**
@@ -35,6 +42,7 @@ export const DurableHandler = DiscoveryService.createDecorator<DurableHandlerOpt
 export interface RegisteredSubscriber {
   readonly name: string;
   readonly handler: DurableSubscriber;
+  readonly transactionTimeoutMs?: number;
 }
 
 /** Port de lecture : qui écoute quel fait. */

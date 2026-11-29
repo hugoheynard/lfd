@@ -17,6 +17,16 @@ import { OrderRepository } from "../../domain/ports/order.repository.js";
 export const ON_PRODUCTION_DAY_CLOSED = "b2b.orders.absorb-into-plan";
 
 /**
+ * Le délai de sa transaction : 30 s au lieu de 5. Elle confirme toutes les
+ * commandes de la journée et écrit un BL par commande ; le 2026-11-28, quinze
+ * commandes ont pris 5,03 s contre la base de production, la transaction a été
+ * annulée et rejouée trois minutes plus tard par le balayage. Le plan reste
+ * tenu en lecture le temps qu'elle dure (`CurrentArrestHold`) : un geste sur
+ * la journée attend, au plus, ce délai.
+ */
+export const ABSORB_TIMEOUT_MS = 30_000;
+
+/**
  * **Le commerce apprend qu'une journée est partie en fabrication.**
  *
  * ## Pourquoi l'abonné vit ICI
@@ -65,7 +75,11 @@ export const ON_PRODUCTION_DAY_CLOSED = "b2b.orders.absorb-into-plan";
  * vérifie sur un `@DurableHandler`.
  */
 @Injectable()
-@DurableHandler({ type: PRODUCTION_DAY_CLOSED, subscriber: ON_PRODUCTION_DAY_CLOSED })
+@DurableHandler({
+  type: PRODUCTION_DAY_CLOSED,
+  subscriber: ON_PRODUCTION_DAY_CLOSED,
+  transactionTimeoutMs: ABSORB_TIMEOUT_MS,
+})
 export class OnProductionDayClosed implements DurableSubscriber {
   constructor(
     private readonly orders: OrderRepository,

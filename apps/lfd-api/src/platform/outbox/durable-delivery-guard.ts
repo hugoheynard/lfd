@@ -32,17 +32,22 @@ export class DurableDeliveryGuard {
    * @returns `false` si la livraison était déjà faite (doublon sauté).
    */
   deliver(claimed: ClaimedDelivery, subscriber: RegisteredSubscriber, at: Date): Promise<boolean> {
-    return this.unitOfWork.run(async () => {
-      const fresh = await this.store.acknowledge(claimed.eventId, subscriber.name, at);
-      if (!fresh) {
-        return false;
-      }
-      await subscriber.handler.handle({
-        eventId: claimed.eventId,
-        type: claimed.type,
-        payload: claimed.payload,
-      });
-      return true;
-    });
+    return this.unitOfWork.run(
+      async () => {
+        const fresh = await this.store.acknowledge(claimed.eventId, subscriber.name, at);
+        if (!fresh) {
+          return false;
+        }
+        await subscriber.handler.handle({
+          eventId: claimed.eventId,
+          type: claimed.type,
+          payload: claimed.payload,
+        });
+        return true;
+      },
+      subscriber.transactionTimeoutMs === undefined
+        ? {}
+        : { timeoutMs: subscriber.transactionTimeoutMs },
+    );
   }
 }

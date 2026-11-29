@@ -1,3 +1,4 @@
+import { ABSORB_TIMEOUT_MS } from "./on-production-day-closed.handler.js";
 import { Injectable } from "@nestjs/common";
 
 import type { DurableDelivery } from "../../../../platform/outbox/durable-event.js";
@@ -44,7 +45,13 @@ export const ON_PRODUCTION_DAY_RETAKEN = "lfc.orders.absorb-retaken-into-plan";
  * Idempotent : `absorbIntoPlan` ne touche que les `placed` de la liste.
  */
 @Injectable()
-@DurableHandler({ type: PRODUCTION_DAY_RETAKEN, subscriber: ON_PRODUCTION_DAY_RETAKEN })
+// Le délai de l'arrêt : un retirage confirme et prévoit un BL par commande
+// reprise, la même charge que l'arrêt (`ABSORB_TIMEOUT_MS`).
+@DurableHandler({
+  type: PRODUCTION_DAY_RETAKEN,
+  subscriber: ON_PRODUCTION_DAY_RETAKEN,
+  transactionTimeoutMs: ABSORB_TIMEOUT_MS,
+})
 export class OnProductionDayRetaken implements DurableSubscriber {
   constructor(
     private readonly orders: OrderRepository,

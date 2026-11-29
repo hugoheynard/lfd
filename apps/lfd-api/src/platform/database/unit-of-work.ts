@@ -28,7 +28,17 @@ import { CommitQueue, currentTransaction, runInTransaction } from "./transaction
  * base — et c'est exactement ce que ces tests-là ne doivent pas demander.
  */
 export abstract class UnitOfWork {
-  abstract run<T>(work: () => Promise<T>): Promise<T>;
+  abstract run<T>(work: () => Promise<T>, options?: UnitOfWorkOptions): Promise<T>;
+}
+
+/** Ce qu'une unité de travail peut demander de plus que le défaut. */
+export interface UnitOfWorkOptions {
+  /**
+   * Le délai de la transaction, en millisecondes, à la place des 5 s de
+   * Prisma. Réservé à une unité dont le volume grandit avec la journée ; sans
+   * effet quand l'unité en rejoint une autre, déjà ouverte avec son délai.
+   */
+  readonly timeoutMs?: number;
 }
 
 @Injectable()
@@ -47,12 +57,15 @@ export class PrismaUnitOfWork extends UnitOfWork {
    * la plus externe : seule elle valide. Sa file n'est vidée qu'une fois
    * `$transaction` résolu — une unité qui échoue ne les exécute jamais.
    */
-  async run<T>(work: () => Promise<T>): Promise<T> {
+  async run<T>(work: () => Promise<T>, options: UnitOfWorkOptions = {}): Promise<T> {
     if (currentTransaction() !== undefined) {
       return work();
     }
     const commits = new CommitQueue();
-    const result = await this.prisma.$transaction((tx) => runInTransaction(tx, work, commits));
+    const result = await this.prisma.$transaction(
+      (tx) => runInTransaction(tx, work, commits),
+      options.timeoutMs === undefined ? undefined : { timeout: options.timeoutMs },
+    );
     commits.flush();
     return result;
   }
