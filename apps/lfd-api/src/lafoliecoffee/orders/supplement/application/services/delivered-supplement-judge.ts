@@ -1,0 +1,221 @@
+import type { SettlementRegime } from "@lfd/contracts";
+import { Injectable } from "@nestjs/common";
+
+import type { OrderPricingRequest } from "../../../domain/entities/order-priced-draft.js";
+import type { SupplementOrigin } from "../../../domain/entities/order-supplement.js";
+import { OrderNotFoundError } from "../../../domain/errors/order-errors.js";
+import { QuotedOrdersReader } from "../../../domain/ports/quoted-orders.reader.js";
+import {
+  DeliveredSupplementRefusedError,
+  type DeliveredSupplementRefusal,
+} from "../../domain/errors/delivered-supplement-errors.js";
+import { OrderEngagementReader } from "../../domain/ports/order-engagement.reader.js";
+import {
+  OriginNotesReader,
+  type OriginHandedOverNote,
+} from "../../domain/ports/origin-handed-over-note.reader.js";
+import {
+  SupplementOriginReader,
+  type SupplementOriginRecord,
+} from "../../domain/ports/supplement-origin.reader.js";
+import { SupplementPricer } from "../../domain/ports/supplement-pricer.js";
+import {
+  tierQuantitiesOf,
+  vatRateChangeOf,
+  type SupplementRequestLine,
+} from "../../domain/services/supplement-basis.js";
+import {
+  supplementOutcomeOf,
+  type SupplementOutcome,
+} from "../../domain/services/supplement-outcome.js";
+
+/** Le seul régime admis : au compte (§ 34, en positif). */
+const ACCOUNT: SettlementRegime = "account";
+
+/** Le régime, tel que le refus le nomme. */
+const REGIME_WORDS: Readonly<Record<SettlementRegime, string>> = {
+  account: "au compte",
+  due: "en attente d'un paiement par carte",
+  paid: "payée par carte",
+  free: "sans montant",
+  offered: "offerte",
+  in_house: "une commande interne",
+  shop_till: "à régler à la caisse de la boutique",
+};
+
+/** Une origine jugée complétable : ce que le complément recopie, et ce qui le date. */
+export interface JudgedOrigin {
+  readonly record: SupplementOriginRecord;
+  readonly origin: SupplementOrigin;
+  readonly handedOverAt: Date;
+  /** `AAAA-MM-JJ` : le jour de réception de l'origine, celui du complément. */
+  readonly receivedOn: string;
+  readonly note: OriginHandedOverNote;
+}
+
+/** Le panier chiffré au jour de la passation de l'origine. */
+export interface PricedSupplement {
+  readonly pricing: OrderPricingRequest;
+  readonly tierQuantities: ReadonlyMap<string, number>;
+}
+
+/**
+ * **Le juge du complément constaté après coup** (`plan-pointage-avant-facture.md`,
+ * § 35 révisé par le § 36) — une règle, trois lecteurs : l'aperçu, la
+ * proposition et le geste sous le verrou de l'origine. Trois temps, que le
+ * geste sépare pour tarifer hors du verrou : l'origine (`examine`), le prix
+ * (`price`), la composition (`compose`).
+ *
+ * Il refuse, dans l'ordre : une origine qui est elle-même un complément, pas
+ * remise, partie en plusieurs envois ou sans bon remis ; un autre régime que
+ * le compte ; une origine sans payeur ou sans CGV figés ; un solde pas posé,
+ * ou pas daté de la réception ; un devis de période en attente ; un
+ * engagement. Puis, au prix : un client servi au prix public, un article sans
+ * trace de prix, un taux de TVA changé ; à la composition, un total nul.
+ */
+@Injectable()
+export class DeliveredSupplementJudge {
+  constructor(
+    private readonly origins: SupplementOriginReader,
+    private readonly notes: OriginNotesReader,
+    private readonly engagements: OrderEngagementReader,
+    private readonly quotes: QuotedOrdersReader,
+    private readonly pricing: SupplementPricer,
+  ) {}
+
+  /**
+   * @throws {OrderNotFoundError} commande inconnue.
+   * @throws {DeliveredSupplementRefusedError} l'origine ne reçoit pas de complément.
+   */
+  async examine(originOrderId: string): Promise<JudgedOrigin> {
+    const record = await this.origins.originOf(originOrderId);
+    if (record === null) {
+      throw new OrderNotFoundError(originOrderId);
+    }
+    const handed = await this.handedOverOf(record);
+    const origin = copiedOriginOf(record);
+    await this.ensureBillable(record);
+    return { record, origin, ...handed };
+  }
+
+  /** @throws {DeliveredSupplementRefusedError} prix public, ou article sans trace. */
+  async price(
+    judged: JudgedOrigin,
+    lines: readonly SupplementRequestLine[],
+    staffUserId: string,
+  ): Promise<PricedSupplement> {
+    const tierQuantities = tierQuantitiesOf(judged.note.lines, lines);
+    const pricing = await this.pricing.price({
+      origin: judged.record,
+      serviceDay: dayOf(judged.origin.requestedDeliveryDate),
+      lines,
+      staffUserId,
+      tierQuantities,
+    });
+    return { pricing, tierQuantities };
+  }
+
+  /**
+   * @throws {DeliveredSupplementRefusedError} un taux de TVA changé depuis l'origine.
+   * @throws {SupplementNothingToBillError} le total est nul.
+   */
+  compose(judged: JudgedOrigin, priced: PricedSupplement, staffUserId: string): SupplementOutcome {
+    const change = vatRateChangeOf(judged.record.lines, priced.pricing.context.lines);
+    if (change !== null) {
+      refuse(judged.record, {
+        kind: "vat_rate_changed",
+        product: change.productName,
+        originRate: change.originRate,
+        currentRate: change.currentRate,
+      });
+    }
+    return supplementOutcomeOf(judged.origin, {
+      placedByStaffId: staffUserId,
+      pricing: priced.pricing,
+    });
+  }
+
+  /** Remise, en un seul envoi, avec son bon remis. */
+  private async handedOverOf(
+    record: SupplementOriginRecord,
+  ): Promise<Pick<JudgedOrigin, "handedOverAt" | "receivedOn" | "note">> {
+    if (record.supply === "after_the_fact") {
+      refuse(record, { kind: "is_supplement" });
+    }
+    if (record.status === "partially_handed_over") {
+      refuse(record, { kind: "remainder" });
+    }
+    const { handedOverAt, receivedOn } = record;
+    if (record.status !== "fulfilled" || handedOverAt === null || receivedOn === null) {
+      return refuse(record, { kind: "not_handed_over" });
+    }
+    const notes = await this.notes.notesOf(record.orderId);
+    if (notes.beyondFirst) {
+      refuse(record, { kind: "remainder" });
+    }
+    if (notes.firstHandedOver === null) {
+      return refuse(record, { kind: "no_handed_over_note" });
+    }
+    return { handedOverAt, receivedOn, note: notes.firstHandedOver };
+  }
+
+  /** Le règlement, le solde, le devis, l'engagement. */
+  private async ensureBillable(record: SupplementOriginRecord): Promise<void> {
+    if (!record.billableSettled) {
+      refuse(record, { kind: "unsettled" });
+    }
+    if (record.settledOn !== record.receivedOn) {
+      refuse(record, { kind: "settled_elsewhere" });
+    }
+    const quote = await this.quotes.awaitingQuoteOf(record.orderId);
+    if (quote !== null) {
+      refuse(record, { kind: "quoted", quoteNumber: quote.quoteNumber });
+    }
+    if (await this.engagements.isEngaged(record.orderId)) {
+      refuse(record, { kind: "engaged" });
+    }
+  }
+}
+
+/**
+ * Ce que le complément recopie de l'origine (§ 35, § 1) — au compte, avec un
+ * payeur figé, des CGV figées et une journée.
+ *
+ * @throws {DeliveredSupplementRefusedError}
+ */
+function copiedOriginOf(record: SupplementOriginRecord): SupplementOrigin {
+  if (record.regime !== ACCOUNT) {
+    refuse(record, { kind: "not_account", regime: REGIME_WORDS[record.regime] });
+  }
+  const { companyId, billedCompanyId, salesTerms, requestedDeliveryDate } = record;
+  if (companyId === null || billedCompanyId === null) {
+    return refuse(record, { kind: "no_payer" });
+  }
+  if (salesTerms === null) {
+    return refuse(record, { kind: "no_sales_terms" });
+  }
+  if (requestedDeliveryDate === null) {
+    return refuse(record, { kind: "not_handed_over" });
+  }
+  return {
+    companyId,
+    billedCompanyId,
+    principal: record.principal,
+    placedByUserId: record.placedByUserId,
+    buyerKind: record.buyerKind,
+    fulfillment: record.fulfillment,
+    agreed: record.agreed,
+    requestedDeliveryDate,
+    salesTerms,
+    budgetCommitment: record.budgetCommitment,
+  };
+}
+
+function refuse(record: SupplementOriginRecord, refusal: DeliveredSupplementRefusal): never {
+  throw new DeliveredSupplementRefusedError(record.orderNumber, refusal);
+}
+
+// `@db.Date` composé à minuit UTC : le jour se relit tel quel.
+function dayOf(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}

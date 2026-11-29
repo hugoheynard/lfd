@@ -106,6 +106,7 @@ export const RESET_WIPED_TABLES: readonly CoveredTable[] = [
   { table: "public.order_shortfall", referencedBy: ["public.order_shortfall_decision"] },
   { table: "public.order_shortfall_decision", referencedBy: [] },
   { table: "public.backorder", referencedBy: [] },
+  { table: "public.order_supplement", referencedBy: [] },
   {
     table: "public.orders",
     referencedBy: [
@@ -119,6 +120,8 @@ export const RESET_WIPED_TABLES: readonly CoveredTable[] = [
       "public.order_revision_proposal",
       "public.order_shortfall",
       "public.order_shortfall_decision",
+      // Le complément constaté après coup tient sa commande et son origine.
+      "public.order_supplement",
       // Le doublon constaté cite la commande gardée.
       "public.orders",
     ],

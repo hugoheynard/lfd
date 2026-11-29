@@ -1,0 +1,106 @@
+import { Injectable } from "@nestjs/common";
+
+import { PrismaService } from "../../../../platform/database/prisma.service.js";
+import { offerMarkOf, settlementRegimeOf } from "../../domain/services/settlement-regime.js";
+import { BudgetCommitment } from "../../domain/value-objects/budget-commitment.js";
+import { refundPositionOf } from "../../domain/value-objects/refund-position.js";
+import {
+  REVISABLE_ORDER_SELECT,
+  toRevisableOrder,
+} from "../../revision/infrastructure/revisable-order.row.js";
+import {
+  SupplementOriginReader,
+  type SupplementOriginRecord,
+} from "../domain/ports/supplement-origin.reader.js";
+
+/**
+ * Ce que le complément lit de son origine : la lecture d'une révision — son
+ * identité figée, ses lignes, ses remises à rejouer —, plus la passation, la
+ * remise, le solde et l'engagement budgétaire.
+ */
+const SUPPLEMENT_ORIGIN_SELECT = {
+  ...REVISABLE_ORDER_SELECT,
+  createdAt: true,
+  handedOverAt: true,
+  receivedOn: true,
+  billableTotalCents: true,
+  settledOn: true,
+  budgetCommitmentNumber: true,
+  budgetCommitmentServiceCode: true,
+} as const;
+
+/**
+ * La position de remboursement carte n'est pas lue : le complément n'admet
+ * qu'une origine au compte, et ne lit rien de ce qui a été encaissé.
+ */
+const UNREAD_REFUNDS = refundPositionOf(0, 0, 0);
+
+/** `@db.Date` composé à minuit UTC : le jour se relit tel quel. */
+function dayOf(date: Date | null): string | null {
+  return date === null ? null : date.toISOString().slice(0, 10);
+}
+
+/**
+ * L'adaptateur de {@link SupplementOriginReader} : une lecture de `orders`
+ * et de ses lignes et remises. Sous le verrou de l'appelant, elle passe par
+ * sa transaction (`PrismaService`, transactionnel).
+ */
+@Injectable()
+export class PrismaSupplementOriginReader extends SupplementOriginReader {
+  constructor(private readonly prisma: PrismaService) {
+    super();
+  }
+
+  async originOf(orderId: string): Promise<SupplementOriginRecord | null> {
+    const row = await this.prisma.order.findUnique({
+      where: { id: orderId },
+      select: SUPPLEMENT_ORIGIN_SELECT,
+    });
+    if (row === null) {
+      return null;
+    }
+    const order = toRevisableOrder(row, UNREAD_REFUNDS);
+    return {
+      orderId: order.orderId,
+      orderNumber: order.orderNumber,
+      status: order.status,
+      supply: order.supply,
+      regime: settlementRegimeOf(
+        row.paymentStatus,
+        row.totalCents,
+        row.settlementVenue,
+        offerMarkOf(row.offerNature),
+      ),
+      placedAt: row.createdAt,
+      handedOverAt: row.handedOverAt,
+      receivedOn: dayOf(row.receivedOn),
+      billableSettled: row.billableTotalCents !== null,
+      settledOn: dayOf(row.settledOn),
+      companyId: order.companyId,
+      billedCompanyId: order.billedCompanyId,
+      principal: order.principal,
+      placedByUserId: order.placedByUserId,
+      buyerKind: order.buyerKind,
+      fulfillment: order.fulfillment,
+      agreed: order.agreed,
+      requestedDeliveryDate: row.requestedDeliveryDate,
+      salesTerms: order.salesTerms,
+      budgetCommitment: BudgetCommitment.stored(
+        row.budgetCommitmentNumber,
+        row.budgetCommitmentServiceCode,
+      ),
+      deliveryVatMode: order.deliveryVatMode,
+      deliveryFeeAdjustment: order.deliveryFeeAdjustment,
+      freeDeliveryThresholdCents: order.freeDeliveryThresholdCents,
+      lines: order.lines,
+      discounts: {
+        activeDiscounts: order.activeDiscounts,
+        discountPromotionId: order.discountPromotionId,
+        discountAdjustment: order.discountAdjustment,
+        discountLabel: order.discountLabel,
+        discountCents: order.discountCents,
+        discountTtcCents: order.discountTtcCents,
+      },
+    };
+  }
+}

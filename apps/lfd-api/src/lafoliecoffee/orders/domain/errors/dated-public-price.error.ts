@@ -6,10 +6,11 @@ import { DomainError } from "../../../../platform/shared/errors/app-error.js";
  * L'historique canonique (`catalog_price_history`) ne range que le tarif
  * d'entrée PRO (vérifié le 2026-10-30 : une seule colonne `price_millicents`,
  * écrite depuis le tarif reçu du référentiel). Relire un panier public à une
- * date le rescellerait donc au prix pro — un chiffre plausible et faux. Aucun
- * chemin de production ne pose aujourd'hui cette question (vérifié le même
- * jour : `OrderLinePricing.resolve`/`explain` ne reçoivent jamais d'instant) ;
- * le refus garde le jour où l'un d'eux la poserait.
+ * date le rescellerait donc au prix pro — un chiffre plausible et faux. Un
+ * seul chemin pose cette question : `OrderLinePricing.resolveAsPlacedOn`, le
+ * complément constaté après coup (`plan-pointage-avant-facture.md`, § 36) ;
+ * `resolve` et `explain` ne reçoivent aucun instant. Le complément traduit ce
+ * refus en sa propre phrase.
  */
 export class DatedPublicPriceUnsupportedError extends DomainError {
   constructor(readonly at: Date) {

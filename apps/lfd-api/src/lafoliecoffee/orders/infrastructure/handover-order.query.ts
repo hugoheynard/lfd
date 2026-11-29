@@ -4,6 +4,7 @@ import { pieceTally, saleQuantity, type SaleUnit } from "@lfd/money";
 
 import { FIRST_SHIPMENT_RANK } from "../../../production/channels/commerce/index.js";
 import type { HandoverQueueWindow } from "../domain/ports/order.reader.js";
+import type { OrderSupply } from "../domain/value-objects/order-supply.js";
 import { fulfillmentOf, windowOf } from "./order-fulfillment.parse.js";
 import { orderLineSaleUnitOf } from "./order-line-row.js";
 import { siteIdOf } from "./pickup-site.parse.js";
@@ -118,7 +119,10 @@ function parseAddress(value: Prisma.JsonValue | null): BillingAddressPayload | n
  * écartées** (jamais payées, elles n'ont jamais été attendues — décidé par Hugo
  * le 2026-11-13, `abandonedAttemptWhere`) ; les **vraies commandes
  * annulées sont rendues** (c'est à l'état de le dire, pas à une liste qui les
- * cache). Recopiées dans chaque adaptateur, elles divergeraient le jour où
+ * cache) ; les **compléments constatés après coup sont écartés** — nés
+ * remis le jour de leur origine, ils ne sont jamais attendus, ni au comptoir,
+ * ni dans une tournée, ni dans « Proposer » (`plan-pointage-avant-facture.md`,
+ * § 36, B1). Recopiées dans chaque adaptateur, elles divergeraient le jour où
  * l'une se corrige — et le comptoir et le livreur verraient deux journées
  * différentes.
  */
@@ -126,9 +130,13 @@ export function expectedOnWhere(day: string): Prisma.OrderWhereInput {
   return {
     requestedDeliveryDate: new Date(`${day}T00:00:00.000Z`),
     status: { not: "draft" },
+    supply: { not: AFTER_THE_FACT },
     ...notAbandonedAttemptWhere(),
   };
 }
+
+/** La provenance d'un complément constaté après coup : jamais attendu. */
+const AFTER_THE_FACT: OrderSupply = "after_the_fact";
 
 /** Ce que la remise lit d'UNE commande. Aucun montant : on ne facture pas ici. */
 /**

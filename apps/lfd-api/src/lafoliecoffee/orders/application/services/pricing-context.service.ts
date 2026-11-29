@@ -142,10 +142,13 @@ export interface FrozenDeliveryFee {
  * Les lectures se font dans l'ordre exact où la composition les faisait —
  * le golden master compare les codes de refus ET leur ordre.
  *
- * 🔴 **Jamais d'instant passé à la porte du prix** : elle dit « maintenant »
- * par l'absence d'instant, et un instant explicite y déclenche la lecture
- * datée qui a fait payer le prix pro à un invité le 2026-10-30. L'unicité du
- * « maintenant » est celle du contexte de requête (CLAUDE.md § 3.2).
+ * 🔴 **Jamais d'instant passé à la porte du prix**, sauf par
+ * {@link loadAsPlacedOn} : elle dit « maintenant » par l'absence d'instant, et
+ * un instant explicite y déclenche la lecture datée — rescellée à
+ * l'historique canonique, qui ne porte que le prix pro. L'unicité du
+ * « maintenant » est celle du contexte de requête (CLAUDE.md § 3.2). La
+ * variante datée est celle du complément constaté après coup, et de lui seul
+ * (`plan-pointage-avant-facture.md`, § 36).
  */
 export class PricingContext {
   constructor(
@@ -157,8 +160,42 @@ export class PricingContext {
   ) {}
 
   /** Charge le panier ; un refus de lecture arrête le chargement et revient en donnée. */
-  async load(request: PricingRequest): Promise<LoadedPricing> {
-    const lines = await refusalOrValue(() => this.priceLines(request));
+  load(request: PricingRequest): Promise<LoadedPricing> {
+    return this.loadPriced(request, () => this.priceLines(request));
+  }
+
+  /**
+   * **Le panier tel que la passation d'une commande d'origine l'aurait
+   * chargé** — la variante datée de {@link load}, pour le complément constaté
+   * après coup (`plan-pointage-avant-facture.md`, § 36). Les lignes passent
+   * par la seule entrée datée de la porte
+   * (`OrderLinePricing.resolveAsPlacedOn`), à l'instant de la passation de
+   * l'origine et au palier de la quantité totale ; tout le reste est le
+   * chargement de {@link load}, avec les options que l'appelant pose : le port
+   * offert, le rejeu des remises de l'origine (`revised`, jamais une promotion
+   * jugée à neuf), le barème et le mode de TVA figés, le tarif convenu.
+   */
+  loadAsPlacedOn(request: PricingRequest, asPlaced: PlacedOnPricing): Promise<LoadedPricing> {
+    return this.loadPriced(request, async () => {
+      const resolved = await this.linePricing.resolveAsPlacedOn(
+        request.content.lines,
+        { ...request.parties, negotiated: request.negotiated },
+        asPlaced.placedAt,
+        asPlaced.tierQuantities,
+      );
+      return {
+        lines: resolved.map((entry) => entry.line),
+        refusals: [],
+        sealing: sealingBySku(resolved),
+      };
+    });
+  }
+
+  private async loadPriced(
+    request: PricingRequest,
+    priceLines: () => Promise<RevisedLines>,
+  ): Promise<LoadedPricing> {
+    const lines = await refusalOrValue(priceLines);
     if ("refusal" in lines) {
       return refused(lines.refusal);
     }
@@ -382,6 +419,15 @@ export class PricingContext {
     }
     return { value: { route: { method: "pickup", point: toSnapshot(point) }, promotions } };
   }
+}
+
+/**
+ * L'instant d'une passation d'origine, et par SKU la quantité sur laquelle le
+ * palier se juge (`OrderLinePricing.resolveAsPlacedOn`).
+ */
+export interface PlacedOnPricing {
+  readonly placedAt: Date;
+  readonly tierQuantities: ReadonlyMap<string, number>;
 }
 
 /** Le seuil du port offert : une base de marchandises vaut toujours 0 ou plus. */

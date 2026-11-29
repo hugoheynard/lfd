@@ -13,6 +13,7 @@ import type { CancellationSubject } from "../../cancellation/domain/ports/cancel
 import type { CancellationActor } from "../../cancellation/domain/services/cancellation-actor.js";
 import type { CancellationAllowance } from "../../cancellation/domain/services/cancellation-allowance.js";
 import type { CancellationBlock } from "../../cancellation/domain/services/order-cancellation.js";
+import { goesThroughWorkshop } from "../../domain/value-objects/order-supply.js";
 
 /**
  * **Retirer la commande des ateliers** — le fournil, puis le colisage (plan A1,
@@ -58,7 +59,7 @@ export class OrderWorkshopWithdrawal {
     // prise sur la vitrine non plus : elle n'a jamais été inscrite, et son
     // guichet prendrait le verrou de la journée, que le circuit du jour J ne
     // tient jamais (plan du jour J, §12, lot L4).
-    if (locked.serviceDay === null || locked.supply === "shelf") {
+    if (locked.serviceDay === null || !goesThroughWorkshop(locked.supply)) {
       return false;
     }
     const day = locked.serviceDay;

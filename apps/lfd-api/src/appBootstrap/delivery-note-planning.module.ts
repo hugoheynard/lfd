@@ -3,6 +3,12 @@ import { Global, Module } from "@nestjs/common";
 import { DeliveryNotesModule } from "../lafoliecoffee/delivery-notes/delivery-notes.module.js";
 import { DeliveryNoteFollower } from "../lafoliecoffee/delivery-notes/application/services/delivery-note-follower.js";
 import { DeliveryNoteFollowing } from "../lafoliecoffee/orders/domain/ports/delivery-note-following.js";
+import { OrderEngagementAnswer } from "../lafoliecoffee/delivery-notes/application/services/order-engagement-answer.js";
+import { SupplementNoteBirth } from "../lafoliecoffee/delivery-notes/application/services/supplement-note-birth.js";
+import { SupplementOriginNotes } from "../lafoliecoffee/delivery-notes/application/services/supplement-origin-notes.js";
+import { OrderEngagementReader } from "../lafoliecoffee/orders/supplement/domain/ports/order-engagement.reader.js";
+import { OriginNotesReader } from "../lafoliecoffee/orders/supplement/domain/ports/origin-handed-over-note.reader.js";
+import { SupplementDeliveryNote } from "../lafoliecoffee/orders/supplement/domain/ports/supplement-delivery-note.js";
 import { PrismaDeliveryNoteReprintsReader } from "../lafoliecoffee/delivery-notes/infrastructure/prisma-delivery-note-reprints.reader.js";
 import { PrismaShortfallAftermathReader } from "../lafoliecoffee/orders/infrastructure/prisma-shortfall-aftermath.reader.js";
 import {
@@ -36,7 +42,20 @@ import {
     // Le reste abandonné et le BL d'un départ décidé (2026-10-25) : le
     // colisage déclare, la commande répond.
     { provide: ShortfallAftermathReader, useClass: PrismaShortfallAftermathReader },
+    // Le complément constaté après coup (`plan-pointage-avant-facture.md`,
+    // §§ 35 et 36) : les commandes déclarent, les bons de livraison répondent
+    // — le bon de l'origine, son engagement, le bon du complément né remis.
+    { provide: OriginNotesReader, useExisting: SupplementOriginNotes },
+    { provide: OrderEngagementReader, useExisting: OrderEngagementAnswer },
+    { provide: SupplementDeliveryNote, useExisting: SupplementNoteBirth },
   ],
-  exports: [DeliveryNoteFollowing, DeliveryNoteReprintsReader, ShortfallAftermathReader],
+  exports: [
+    DeliveryNoteFollowing,
+    DeliveryNoteReprintsReader,
+    ShortfallAftermathReader,
+    OriginNotesReader,
+    OrderEngagementReader,
+    SupplementDeliveryNote,
+  ],
 })
 export class DeliveryNotePlanningModule {}

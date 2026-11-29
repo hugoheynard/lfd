@@ -37,6 +37,10 @@ export async function dropOrderRestrictedChildren(
   await prisma.backorder.deleteMany({
     where: { OR: [{ originOrder: orders }, { convertedOrder: orders }] },
   });
+  // Le complément constaté après coup tient sa commande et son origine.
+  await prisma.orderSupplement.deleteMany({
+    where: { OR: [{ order: orders }, { originOrder: orders }] },
+  });
   // La décision d'abord : elle tient le manque de son envoi.
   await prisma.orderShortfallDecision.deleteMany({ where: { order: orders } });
   await prisma.orderShortfall.deleteMany({ where: { order: orders } });

@@ -16,7 +16,7 @@ import {
 /**
  * **Ce qui s'est passé sur une commande après le colisage** (`documentation/commandes/reliquat/reliquat.md`, § 7)
  * — le manque signalé, l'impression d'un bon de livraison, la lettre
- * au client, le livré corrigé après la remise. Le sujet est la commande ; le détail rend le reste de la charge.
+ * au client, le livré corrigé après la remise, le complément constaté après coup. Le sujet est la commande ; le détail rend le reste de la charge.
  */
 
 /** « la commande ORD-142 », liée à sa fiche ; « une commande » sans libellé. */
@@ -84,9 +84,29 @@ const deliveredCorrected: Phrase = (fact) => {
   );
 };
 
+/**
+ * « Cécile Martin a validé le complément ORD-160 de la commande ORD-142 » —
+ * le sujet est le complément ; son origine est nommée par la charge.
+ */
+const supplementRecorded: Phrase = (fact) => {
+  const origin = recordOf(fact.payload['origin']);
+  const originNumber = origin === null ? null : optional(origin['name']);
+  const label = subjectLabelOf(fact);
+  return byActor(
+    fact,
+    [
+      text('a validé le complément'),
+      ...(label === null ? [] : [text(' '), subject(fact, label)]),
+      ...(originNumber === null ? [] : [text(' de la commande '), name(originNumber)]),
+    ],
+    ['subjectLabel', 'origin'],
+  );
+};
+
 export const ORDER_TRACE_PHRASES = {
   'order.shortfall_reported': shortfallReported,
   'order.shortfall_letter_sent': shortfallLetterSent,
   'delivery_note.printed': notePrinted,
   'order.delivered_corrected': deliveredCorrected,
+  'order.supplement_recorded': supplementRecorded,
 } as const satisfies Partial<Record<JournalFactType, Phrase>>;

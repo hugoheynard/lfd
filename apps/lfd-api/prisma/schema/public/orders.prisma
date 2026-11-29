@@ -72,10 +72,14 @@ enum OrderClientele {
 /// documentation/limites-de-commande/jour-meme-sur-stock.md).
 /// `planned` : fabriquée pour elle, au plan du fournil. `shelf` : prise dans
 /// le stock du jour de la vitrine du point — elle n'entre jamais au plan, ni au
-/// transfert. Figée à la passation, jamais modifiable.
+/// transfert. `after_the_fact` : un complément constaté après coup, né remis
+/// le jour de son origine (`order_supplement`, plan-pointage-avant-facture
+/// §§ 35-36) — ni plan, ni transfert, ni comptoir, ni tournée. Figée à la
+/// passation, jamais modifiable.
 enum OrderSupply {
   planned
   shelf
+  after_the_fact
 
   @@schema("public")
 }
@@ -649,6 +653,10 @@ model Order {
   backorder          Backorder?               @relation("BackorderOrigin")
   /// Le reliquat dont elle est issue (`backorder.converted_order_id`).
   fromBackorder      Backorder?               @relation("BackorderConverted")
+  /// Son lien d'origine, si elle est un complément constaté après coup (`order_supplement.order_id`).
+  supplementOf       OrderSupplement?         @relation("SupplementOrder")
+  /// Les compléments constatés après coup qui la complètent (`order_supplement.origin_order_id`).
+  supplements        OrderSupplement[]        @relation("SupplementOrigin")
 
   @@index([companyId])
   @@index([billedCompanyId])

@@ -8,11 +8,17 @@
  *   retrait d'aujourd'hui, qu'aucun lecteur de production ni de transport ne
  *   voit (`notFromStock`, `plan-filter.ts`).
  *
+ * - `after_the_fact` : un complément constaté après coup — un article livré en
+ *   plus, jamais saisi, facturé par une petite commande rattachée à son
+ *   origine (`plan-pointage-avant-facture.md`, §§ 35 et 36). Elle naît remise,
+ *   le jour de son origine : ni fournil, ni colisage, ni tournée, ni comptoir.
+ *   Seule la fabrique `Order.supplement` la pose.
+ *
  * Ce n'est ni un mode d'acheminement (elle reste un `pickup` pour la file du
  * comptoir, la remise, le BL et la facture) ni `placedOffPlan`, qui n'est
  * qu'un badge. Figée à la passation : l'agrégat n'a aucun setter.
  */
-export const ORDER_SUPPLIES = ["planned", "shelf"] as const;
+export const ORDER_SUPPLIES = ["planned", "shelf", "after_the_fact"] as const;
 
 export type OrderSupply = (typeof ORDER_SUPPLIES)[number];
 
@@ -72,12 +78,63 @@ export interface OrderSupplyMark {
 /** Le comportement d'avant la marque : fabriquée pour elle. */
 export const PLANNED_SUPPLY: OrderSupplyDecision = { supply: "planned" };
 
+/**
+ * **La marque d'un complément constaté après coup** — hors de
+ * {@link OrderSupplyDecision}, le type d'entrée de `Order.draft` : aucun
+ * appelant de la passation ne peut la demander. Seule `Order.supplement` la
+ * pose (`plan-pointage-avant-facture.md`, § 36).
+ */
+export interface AfterTheFactSupply {
+  readonly supply: "after_the_fact";
+}
+
+export const AFTER_THE_FACT_SUPPLY: AfterTheFactSupply = { supply: "after_the_fact" };
+
+/** Ce que l'agrégat juge et marque : une décision de la passation, ou le complément. */
+export type ComposedSupply = OrderSupplyDecision | AfterTheFactSupply;
+
 /** La marque d'une décision, sans le jour qui n'a servi qu'à la juger. */
 export function supplyMarkOf(
-  decision: OrderSupplyDecision,
+  decision: ComposedSupply,
   entryOrigin: OrderEntryOrigin | null,
 ): OrderSupplyMark {
-  return decision.supply === "shelf"
-    ? { supply: "shelf", entryShortcut: decision.entryShortcut, entryOrigin }
-    : { supply: "planned", entryShortcut: null, entryOrigin };
+  switch (decision.supply) {
+    case "shelf":
+      return { supply: "shelf", entryShortcut: decision.entryShortcut, entryOrigin };
+    case "planned":
+      return { supply: "planned", entryShortcut: null, entryOrigin };
+    case "after_the_fact":
+      return { supply: "after_the_fact", entryShortcut: null, entryOrigin };
+  }
+}
+
+/**
+ * **Prise sur la vitrine du jour ?** — vrai pour `shelf` seulement. Un
+ * complément après coup n'a rien pris à la vitrine : il est déjà parti avec
+ * son origine.
+ */
+export function takenFromShelf(supply: OrderSupply): boolean {
+  switch (supply) {
+    case "shelf":
+      return true;
+    case "planned":
+    case "after_the_fact":
+      return false;
+  }
+}
+
+/**
+ * **Passe-t-elle par l'atelier du fournil ?** — vrai pour `planned`
+ * seulement : une commande sur stock est déjà cuite, un complément après
+ * coup est déjà parti. Ce que l'inscription au fournil (annulation, retrait
+ * de l'atelier, révision) lit pour savoir s'il y a un atelier à prévenir.
+ */
+export function goesThroughWorkshop(supply: OrderSupply): boolean {
+  switch (supply) {
+    case "planned":
+      return true;
+    case "shelf":
+    case "after_the_fact":
+      return false;
+  }
 }

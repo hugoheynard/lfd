@@ -79,6 +79,8 @@ import {
 } from "./cancellation/customer-cancellation.providers.js";
 import { OrderCancellation } from "./cancellation/application/services/order-cancellation.service.js";
 import { OBSERVED_CANCELLATION_PROVIDERS } from "./cancellation/observed-cancellation.providers.js";
+import { DELIVERED_SUPPLEMENT_PROVIDERS } from "./supplement/delivered-supplement.providers.js";
+import { DeliveredSupplementDesk } from "./supplement/domain/ports/delivered-supplement.desk.js";
 import { ObservedOrderClosure } from "./cancellation/domain/ports/observed-order-closure.js";
 import { OrderWorkshopWithdrawal } from "./application/services/order-workshop-withdrawal.js";
 import { OrderWorkshopRevision } from "./revision/application/services/order-workshop-revision.js";
@@ -545,6 +547,7 @@ import { AdminSupervisionController } from "./http/admin-supervision.controller.
     OrderWorkshopRevision,
     ...CUSTOMER_CANCELLATION_PROVIDERS,
     ...OBSERVED_CANCELLATION_PROVIDERS,
+    ...DELIVERED_SUPPLEMENT_PROVIDERS,
     ...ORDER_REVISION_PROVIDERS,
     ...CARD_INCREASE_PROVIDERS,
     ...ORDER_SHORTFALL_PROVIDERS,
@@ -901,6 +904,7 @@ import { AdminSupervisionController } from "./http/admin-supervision.controller.
     // L'annulation constatée, que la surcouche de validation de la comptabilité
     // appelle (`plan-pointage-avant-facture.md`, § 29 V2).
     ObservedOrderClosure,
+    DeliveredSupplementDesk,
   ],
 })
 export class OrdersModule {}

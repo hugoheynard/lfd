@@ -19,6 +19,7 @@ import type {
 } from "@lfd/contracts";
 
 import { InvalidOrderPaymentError } from "../errors/order-errors.js";
+import { SupplementNothingToBillError } from "../errors/supplement-order-errors.js";
 
 import { ensureDraftable } from "./order-amount-guards.js";
 import { draftedAmountsOf, type DraftedAmounts } from "./order-amounts.js";
@@ -32,6 +33,11 @@ import {
   type OrderPricingNotes,
   type PricedDraftInput,
 } from "./order-priced-draft.js";
+import {
+  supplementDraftOf,
+  type SupplementDraftInput,
+  type SupplementOrigin,
+} from "./order-supplement.js";
 import { orderAmountsReadingOf, type OrderAmountsReading } from "./order-amounts-reading.js";
 import { shelfClaimOf, type ShelfClaim } from "../services/shelf-circuit.js";
 import { clienteleOf, normalizeFulfillment } from "./order-fulfillment.js";
@@ -87,9 +93,11 @@ import { offerAppliedTo, offerCarriedOn } from "./order-offered-amounts.js";
 import { ensureShopTillPickup } from "../services/shop-till-rules.js";
 import { placementVatMethodOf, type OrderVatMethod } from "../value-objects/order-vat-method.js";
 import {
+  AFTER_THE_FACT_SUPPLY,
   COUNTER_ENTRY,
   PLANNED_SUPPLY,
   supplyMarkOf,
+  takenFromShelf,
   type OrderEntryOrigin,
   type OrderSupplyDecision,
   type OrderSupplyMark,
@@ -191,8 +199,50 @@ export class Order {
     // Le prix du panier d'abord, comme la composition le faisait avant
     // l'agrégat : l'ordre des refus ne bouge pas (lot L1a).
     const { input, notes } = draftInputOf(request, vatMethod);
-    ensureSupplyFits(supply, input.fulfillment, input.requestedDeliveryDate);
+    ensureSupplyFits(supply, input.fulfillment, input.requestedDeliveryDate, input.placedByStaffId);
     return Order.compose(input, vatMethod, supplyMarkOf(supply, entryOrigin), notes);
+  }
+
+  /**
+   * **Un complément constaté après coup** (`plan-pointage-avant-facture.md`,
+   * §§ 35 et 36) : un article livré en plus, jamais saisi, facturé par une
+   * petite commande à part. La SEULE fabrique qui pose `after_the_fact` —
+   * `draft` ne peut pas la recevoir.
+   *
+   * L'identité est recopiée de l'origine (`supplementDraftOf`), jamais relue
+   * au présent ; l'agrégat chiffre lui-même le panier chargé au jour de la
+   * passation de l'origine. Puis les invariants du complément : le port offert
+   * (aucun port facturé), le règlement différé, l'engagement budgétaire de
+   * l'origine, et un total strictement positif — à zéro, le régime serait
+   * « sans montant », jamais « au compte ».
+   *
+   * @throws {SupplementWithoutStaffError} @throws {SupplementWithoutDayError}
+   * @throws {OfferedDeliveryChargedError} le panier facture un port.
+   * @throws {SupplementNothingToBillError} le total est nul.
+   */
+  static supplement(input: SupplementDraftInput, origin: SupplementOrigin): Order {
+    const request = supplementDraftOf(input, origin);
+    const vatMethod = placementVatMethodOf(request.companyId);
+    const { input: drafted, notes } = draftInputOf(request, vatMethod);
+    ensureSupplyFits(
+      AFTER_THE_FACT_SUPPLY,
+      drafted.fulfillment,
+      drafted.requestedDeliveryDate,
+      drafted.placedByStaffId,
+    );
+    const order = Order.compose(
+      drafted,
+      vatMethod,
+      supplyMarkOf(AFTER_THE_FACT_SUPPLY, null),
+      notes,
+    );
+    order.budgetCommitment = origin.budgetCommitment;
+    order.offerDelivery();
+    order.deferPayment();
+    if (order.totalCents <= 0) {
+      throw new SupplementNothingToBillError();
+    }
+    return order;
   }
 
   /**
@@ -551,7 +601,7 @@ export class Order {
 
   /** Prise sur la vitrine (`shelf`) — lu avant que le règlement soit décidé (Q7, lot L4). */
   get isFromShelf(): boolean {
-    return this.supplyMark.supply === "shelf";
+    return takenFromShelf(this.supplyMark.supply);
   }
 
   /**

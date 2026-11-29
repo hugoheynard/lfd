@@ -50,6 +50,9 @@ import { OnRemainderHandedOver } from "./application/handlers/on-remainder-hande
 import { RecordDeliveryNotePrintHandler } from "./application/commands/record-delivery-note-print.handler.js";
 import { PrismaDeliveryNoteReprintsReader } from "./infrastructure/prisma-delivery-note-reprints.reader.js";
 import { OrderBillingCloser } from "./application/services/order-billing-closer.js";
+import { OrderEngagementAnswer } from "./application/services/order-engagement-answer.js";
+import { SupplementNoteBirth } from "./application/services/supplement-note-birth.js";
+import { SupplementOriginNotes } from "./application/services/supplement-origin-notes.js";
 import { ProductionDeliveryNotesBornReader } from "./infrastructure/production-delivery-notes-born.reader.js";
 import {
   ProductionPlannedDeliveryNotesReader,
@@ -71,7 +74,9 @@ import {
  *
  * Il publie aussi le guichet du livré corrigé (`DeliveredCorrectionDesk`),
  * que la validation à deux de la comptabilité injecte
- * (`plan-pointage-avant-facture.md`, § 34).
+ * (`plan-pointage-avant-facture.md`, § 34), et répond à ce que le complément
+ * constaté après coup déclare (§§ 35 et 36) : le bon de l'origine, son
+ * engagement, et le bon du complément né remis.
  */
 @Module({
   imports: [OrdersModule, BrandModule],
@@ -122,10 +127,19 @@ import {
     ProductionPlannedDeliveryNotesReader,
     ProductionSpecimenDeliveryNoteReader,
     ...DELIVERED_CORRECTION_PROVIDERS,
+    // Le complément constaté après coup (§§ 35 et 36) : ce que les commandes
+    // déclarent et que les bons de livraison répondent, relié dans
+    // `appBootstrap/delivery-note-planning.module.ts`.
+    SupplementNoteBirth,
+    SupplementOriginNotes,
+    OrderEngagementAnswer,
   ],
   exports: [
     DeliveredCorrectionDesk,
     DeliveryNoteFollower,
+    SupplementNoteBirth,
+    SupplementOriginNotes,
+    OrderEngagementAnswer,
     PrismaDeliveryNoteReprintsReader,
     ProductionDeliveryNotesBornReader,
     ProductionPlannedDeliveryNotesReader,

@@ -51,6 +51,7 @@ import { OrderRevising } from "../services/order-revising.service.js";
 import { RevisionCutoffs } from "../services/revision-cutoffs.js";
 import { RevisionWall } from "../services/revision-wall.js";
 import { ProposeCardIncreaseCommand } from "./propose-card-increase.command.js";
+import { takenFromShelf } from "../../../domain/value-objects/order-supply.js";
 
 /** Ce que l'étape hors verrou a établi, et que la transaction rejuge. */
 interface ProposedFrame {
@@ -180,7 +181,7 @@ export class ProposeCardIncreaseHandler implements ICommandHandler<
     command: ProposeCardIncreaseCommand,
   ): Promise<OrderRevisionToSave> {
     ensureExpected(current, command.expectedRevision);
-    if (current.supply === "shelf") {
+    if (takenFromShelf(current.supply)) {
       throw new CardIncreaseOnShelfOrderError(current.orderId);
     }
     await this.revising.ensureRevisable(current, command.actor.kind, "revise");

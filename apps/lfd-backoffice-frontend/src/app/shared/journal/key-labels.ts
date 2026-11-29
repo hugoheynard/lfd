@@ -458,6 +458,14 @@ export const KEY_LABELS_BY_TYPE: Readonly<
     billableAfterCents: 'À facturer après (bon corrigé)',
     replaced: 'Remplace une correction précédente',
   },
+  // Le complément constaté après coup (`plan-pointage-avant-facture.md`, § 35).
+  'order.supplement_recorded': {
+    origin: 'Commande d’origine',
+    receivedOn: 'Remis le (jour de l’origine)',
+    pricedAsOf: 'Au prix du',
+    totalHtCents: 'Montant (HT)',
+    totalCents: 'Montant (TTC)',
+  },
 };
 
 /**

@@ -3901,3 +3901,21 @@ export type {
   PreviewDeliveredCorrectionPayload,
   ProposeDeliveredCorrectionPayload,
 } from "./accounting-delivered-correction.js";
+export {
+  DELIVERED_SUPPLEMENT_REASON_CODES,
+  DELIVERED_SUPPLEMENT_REASON_LABELS,
+  deliveredSupplementSeenSchema,
+  previewDeliveredSupplementPayloadSchema,
+  proposeDeliveredSupplementPayloadSchema,
+  supplementLinesSchema,
+} from "./accounting-delivered-supplement.js";
+export type {
+  DeliveredSupplementActView,
+  DeliveredSupplementLineView,
+  DeliveredSupplementPreviewView,
+  DeliveredSupplementReasonCode,
+  DeliveredSupplementSeenView,
+  PreviewDeliveredSupplementPayload,
+  ProposeDeliveredSupplementPayload,
+  SupplementLinesPayload,
+} from "./accounting-delivered-supplement.js";

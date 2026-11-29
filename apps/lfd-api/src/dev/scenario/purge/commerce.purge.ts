@@ -81,6 +81,12 @@ async function purgeOrderChildren(
         OR: [{ originOrderId: { in: [...orderIds] } }, { convertedOrderId: { in: [...orderIds] } }],
       },
     }),
+    // Le complément constaté après coup tient sa commande et son origine.
+    await tx.orderSupplement.deleteMany({
+      where: {
+        OR: [{ orderId: { in: [...orderIds] } }, { originOrderId: { in: [...orderIds] } }],
+      },
+    }),
     // La décision d'abord : elle tient le manque de son envoi (LB).
     await tx.orderShortfallDecision.deleteMany({ where: ofOrders }),
     await tx.orderShortfall.deleteMany({ where: ofOrders }),

@@ -63,6 +63,8 @@ export const SCENARIO_PURGED_TABLES: readonly PurgedTable[] = [
       "public.order_revision_proposal",
       "public.order_shortfall",
       "public.order_shortfall_decision",
+      // Le complément constaté après coup tient sa commande et son origine.
+      "public.order_supplement",
       // Le doublon constaté cite la commande gardée.
       "public.orders",
     ],
@@ -77,6 +79,7 @@ export const SCENARIO_PURGED_TABLES: readonly PurgedTable[] = [
   { table: "public.day_change", purgedIn: COMMERCE, referencedBy: [] },
   { table: "public.order_shortfall_decision", purgedIn: COMMERCE, referencedBy: [] },
   { table: "public.backorder", purgedIn: COMMERCE, referencedBy: [] },
+  { table: "public.order_supplement", purgedIn: COMMERCE, referencedBy: [] },
   {
     table: "public.order_shortfall",
     purgedIn: COMMERCE,

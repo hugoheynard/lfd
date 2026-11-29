@@ -5,7 +5,7 @@ import type { RevisableOrder } from "../../revision/domain/entities/order-revisi
 import type { OrderToPlace } from "../entities/order-shapes.js";
 import { ShelfStockShortError } from "../errors/shelf-circuit-errors.js";
 import type { SiteDaySettings } from "../ports/site-day-settings.reader.js";
-import { COUNTER_ENTRY } from "../value-objects/order-supply.js";
+import { COUNTER_ENTRY, takenFromShelf } from "../value-objects/order-supply.js";
 
 /**
  * Les règles PURES du circuit du jour J à la passation (plan
@@ -113,7 +113,7 @@ export type ShelfClaimSource = Pick<
  * et donc elle que les prélèvements reliront.
  */
 export function shelfClaimOf(order: ShelfClaimSource, atCounter: boolean): ShelfClaim | null {
-  if (order.supply !== "shelf" || order.requestedDeliveryDate === null) {
+  if (!takenFromShelf(order.supply) || order.requestedDeliveryDate === null) {
     return null;
   }
   return {
@@ -136,7 +136,7 @@ export function shelfClaimOf(order: ShelfClaimSource, atCounter: boolean): Shelf
  * (`ensureShelfKeepsRoute`) : c'est la vitrine que la révision rejuge.
  */
 export function revisedShelfClaimOf(order: RevisableOrder): ShelfClaim | null {
-  if (order.supply !== "shelf" || order.serviceDay === null) {
+  if (!takenFromShelf(order.supply) || order.serviceDay === null) {
     return null;
   }
   return {

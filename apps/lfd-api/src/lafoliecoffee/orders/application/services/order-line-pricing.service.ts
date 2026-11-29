@@ -60,6 +60,15 @@ import type { PricingCaller } from "../../../pricing/application/pricing-caller.
 
 export type { ResolvedOrderLine };
 
+/** « Maintenant » : la porte du prix lit l'horloge, une fois. */
+const NOW = Symbol("now");
+
+/** La passation d'une commande d'origine, et la quantité sur laquelle chaque palier se juge. */
+interface AsPlaced {
+  readonly at: Date;
+  readonly tierQuantities: ReadonlyMap<string, number>;
+}
+
 /**
  * **Le prix des lignes d'un panier**, et rien d'autre.
  *
@@ -120,10 +129,43 @@ export class OrderLinePricing {
     input: readonly OrderLineRequest[],
     parties: ServedBuyer,
     caller: PricingCaller,
-    at?: Date,
   ): Promise<ResolvedOrderLine[]> {
     const viewer = await this.billingViewer(parties);
-    return this.priceAll(input, { withTiers: false, caller, viewer, parties }, at);
+    return this.priceAll(input, { withTiers: false, caller, viewer, parties }, NOW);
+  }
+
+  /**
+   * **Le prix tel qu'il était à la passation d'une commande** — la SEULE
+   * entrée datée de ce service, et le seul chemin qui écrit avec un prix daté
+   * (`plan-pointage-avant-facture.md`, § 36) : le complément constaté après
+   * coup, tarifé comme si sa commande d'origine avait été bien saisie.
+   * `placedAt` est l'instant de passation de l'origine (`orders.created_at`) ;
+   * la porte relit les décisions rangées à cette date et rescelle le tarif
+   * d'entrée sur l'historique canonique.
+   *
+   * `tierQuantities` : par SKU, la quantité sur laquelle le palier se juge —
+   * celle du bon remis de l'origine plus celle du complément. La ligne garde
+   * sa quantité demandée ; seul le prix unitaire suit le palier de la quantité
+   * totale. Un SKU absent se juge sur sa propre quantité.
+   *
+   * L'appelant le déclare `adjustment` à la sonde.
+   *
+   * @throws {DatedPublicPriceUnsupportedError} un client servi au prix public.
+   * @throws {NoCanonicalPriceAtError} un article sans trace de prix à cette date.
+   * @throws les refus de {@link resolve}.
+   */
+  async resolveAsPlacedOn(
+    input: readonly OrderLineRequest[],
+    parties: ServedBuyer,
+    placedAt: Date,
+    tierQuantities: ReadonlyMap<string, number>,
+  ): Promise<ResolvedOrderLine[]> {
+    const viewer = await this.billingViewer(parties);
+    return this.priceAll(
+      input,
+      { withTiers: false, caller: "adjustment", viewer, parties },
+      { at: placedAt, tierQuantities },
+    );
   }
 
   /**
@@ -139,10 +181,9 @@ export class OrderLinePricing {
     input: readonly OrderLineRequest[],
     parties: ServedBuyer,
     caller: PricingCaller,
-    at?: Date,
   ): Promise<ResolvedOrderLine[]> {
     const viewer = await this.billingViewer(parties);
-    return this.priceAll(input, { withTiers: true, caller, viewer, parties }, at);
+    return this.priceAll(input, { withTiers: true, caller, viewer, parties }, NOW);
   }
 
   /**
@@ -220,7 +261,7 @@ export class OrderLinePricing {
     const priced = await this.priceAll(
       present,
       { withTiers: false, caller: "checkout", viewer, parties },
-      undefined,
+      NOW,
       catalogue,
     );
     const bySku = new Map(priced.map((entry) => [entry.line.sku, entry.line]));
@@ -261,7 +302,7 @@ export class OrderLinePricing {
     const resolved = await this.priceAll(
       kept,
       { withTiers: false, caller, viewer, parties },
-      undefined,
+      NOW,
       catalogue,
     );
     return { resolved, kept, removed: split.removed };
@@ -289,15 +330,16 @@ export class OrderLinePricing {
       readonly parties: ServedBuyer;
     },
     /**
-     * L'instant de résolution, **quand l'appelant en a un**.
+     * L'instant de résolution : {@link NOW}, ou la passation d'une commande
+     * d'origine.
      *
-     * Le checkout ne le passe jamais : un prix qui facture se résout à
+     * Le checkout ne passe jamais d'instant : un prix qui facture se résout à
      * l'horloge de la requête, et laisser un appelant choisir son instant sur ce
-     * chemin-là ouvrirait la porte à une commande passée « hier ». Seule une
-     * LECTURE datée le renseigne — « que payait-il le 3 mars ? » —, et elle
-     * n'écrit rien.
+     * chemin-là ouvrirait la porte à une commande passée « hier ». La seule
+     * entrée datée est {@link resolveAsPlacedOn}, celle du complément constaté
+     * après coup — nommée, et appelée par lui seul.
      */
-    requestedAt: Date | undefined,
+    asPlaced: AsPlaced | typeof NOW,
     /** Le catalogue déjà lu par l'appelant pour CES lignes, s'il l'a lu. */
     loaded?: ReadonlyMap<string, CatalogItem>,
   ): Promise<ResolvedOrderLine[]> {
@@ -305,6 +347,9 @@ export class OrderLinePricing {
     for (const line of input) {
       quantities.set(line.sku, (quantities.get(line.sku) ?? 0) + line.quantity);
     }
+    const requestedAt = asPlaced === NOW ? undefined : asPlaced.at;
+    const tierOf = (sku: string, quantity: number): number =>
+      asPlaced === NOW ? quantity : (asPlaced.tierQuantities.get(sku) ?? quantity);
 
     // 🔴 **Ce service ne lit PAS l'horloge** (correctif du 2026-10-30). Il
     // résolvait `at = this.clock.now()` puis le passait à la porte, qui relisait
@@ -317,7 +362,8 @@ export class OrderLinePricing {
     //
     // « Maintenant » se dit donc par l'ABSENCE d'instant : la porte du prix est
     // le seul lecteur de l'horloge sur ce chemin, et elle la lit une fois.
-    // Seule une LECTURE datée renseigne `requestedAt`.
+    // Seul le complément constaté après coup (`resolveAsPlacedOn`) renseigne
+    // `requestedAt` : la passation de sa commande d'origine.
     const audience = viewerAudience(viewer);
     if (requestedAt !== undefined && audience === "public") {
       // L'historique canonique ne connaît que le tarif pro : relu au public, il
@@ -403,7 +449,10 @@ export class OrderLinePricing {
     }
 
     const lot = await this.pricer.load({
-      articles: lines.map(({ item, quantity }) => ({ article: item.article, quantity })),
+      articles: lines.map(({ item, quantity }) => ({
+        article: item.article,
+        quantity: tierOf(item.sku, quantity),
+      })),
       buyer: {
         kind: "real",
         // La société du LECTEUR, jamais l'identifiant brut : servie au public
@@ -418,7 +467,10 @@ export class OrderLinePricing {
     });
 
     return lines.map(({ item, quantity }) => {
-      const resolved = priceLine({ item, quantity, withTiers }, lot);
+      const resolved = priceLine(
+        { item, quantity, tierQuantity: tierOf(item.sku, quantity), withTiers },
+        lot,
+      );
       const requested = requestedOptions.get(item.sku);
       return requested === undefined
         ? resolved

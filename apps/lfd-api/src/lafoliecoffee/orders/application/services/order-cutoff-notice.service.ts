@@ -7,7 +7,7 @@ import type {
 
 import { Clock } from "../../../../platform/time/clock.js";
 import { OrderDeadline, type OrderDeadlineVerdict } from "../../../order-cutoffs/index.js";
-import type { OrderSupply } from "../../domain/value-objects/order-supply.js";
+import type { OrderSupplyDecision } from "../../domain/value-objects/order-supply.js";
 import { exceededViewOf } from "./exceeded-limit-view.js";
 
 /** Ce qu'une commande sur stock lit de l'heure limite : rien ne la ferme (lot L4). */
@@ -45,7 +45,8 @@ export class OrderCutoffNotice {
   async forDay(
     skus: readonly string[],
     fulfillmentDate: string,
-    supply: OrderSupply,
+    // La marque d'une passation : un complément après coup n'a pas de devis.
+    supply: OrderSupplyDecision["supply"],
     // Le droit de passer outre la limite d'un produit ; faux pour le client.
     exceedItemLimits: boolean,
   ): Promise<OrderQuoteCutoffView> {

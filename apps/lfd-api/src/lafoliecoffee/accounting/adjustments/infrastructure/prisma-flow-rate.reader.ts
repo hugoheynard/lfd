@@ -70,11 +70,14 @@ function servedOrders(window: DayWindow, openStopOrderIds: readonly string[]): P
  * « Servie dans la fenêtre » : le jour demandé y tombe, ni brouillon ni
  * annulée — sauf une commande touchée par un rattrapage, qui compte toujours
  * (`plan-pointage-avant-facture.md`, § 30, S4) : une annulation constatée, ou
- * l'arrêt constaté d'une commande annulée, a demandé un geste manuel.
+ * l'arrêt constaté d'une commande annulée, a demandé un geste manuel. Un
+ * complément constaté après coup n'y entre jamais (§ 35) : c'est l'artefact
+ * d'un rattrapage, et son origine en porte déjà la trace.
  */
 function servedIn(window: DayWindow): Prisma.Sql {
   return Prisma.sql`o."requested_delivery_date" >= ${window.from}::date
        AND o."requested_delivery_date" < ${window.to}::date
+       AND o."supply" <> 'after_the_fact'
        AND (o."status" NOT IN ('draft', 'cancelled')
             OR EXISTS (
               SELECT 1 FROM "public"."accounting_adjustment" t WHERE t."order_id" = o."id"

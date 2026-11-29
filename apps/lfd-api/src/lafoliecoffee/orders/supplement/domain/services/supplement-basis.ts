@@ -1,0 +1,105 @@
+import type { SaleUnit } from "@lfd/money";
+
+import {
+  replayableDiscountsOf,
+  type RevisableDiscount,
+  type ReplayableOrder,
+} from "../../../domain/services/basket-discount-replay.js";
+import type { ReplayedFrom } from "../../../domain/services/basket-pricing-context.js";
+import type {
+  OrderLineInput,
+  OrderLineSnapshot,
+} from "../../../domain/value-objects/order-line.js";
+
+/** Une ligne du bon remis de l'origine, telle que le palier la compte. */
+export interface HandedOverQuantity {
+  readonly sku: string;
+  readonly quantity: number;
+  readonly saleUnit: SaleUnit;
+}
+
+/** Une ligne demandée au complément. */
+export interface SupplementRequestLine {
+  readonly sku: string;
+  readonly quantity: number;
+  readonly saleUnit?: SaleUnit | undefined;
+}
+
+/**
+ * **La quantité sur laquelle chaque palier se juge** (arbitrage 1 de Hugo,
+ * `plan-pointage-avant-facture.md`, § 35, révisé par le § 36 :
+ * `tierQuantity`) : celle du bon remis de l'origine plus celle du complément,
+ * pour le même article dans la même unité. « On ne facture jamais plus que si
+ * la commande avait été bien saisie. » Pur.
+ */
+export function tierQuantitiesOf(
+  handedOver: readonly HandedOverQuantity[],
+  requested: readonly SupplementRequestLine[],
+): ReadonlyMap<string, number> {
+  const tiers = new Map<string, number>();
+  for (const line of requested) {
+    tiers.set(line.sku, (tiers.get(line.sku) ?? 0) + line.quantity);
+  }
+  for (const line of handedOver) {
+    const unit = requested.find((wanted) => wanted.sku === line.sku)?.saleUnit ?? "piece";
+    const current = tiers.get(line.sku);
+    if (current !== undefined && unit === line.saleUnit) {
+      tiers.set(line.sku, current + line.quantity);
+    }
+  }
+  return tiers;
+}
+
+/**
+ * **Les remises de panier de l'origine, rejouées sur le complément**
+ * (arbitrage 2 de Hugo, § 35 ; § 36) — comme le reliquat
+ * (`backorder-replay.ts`) : les pourcentages acquis sur l'origine, sans
+ * rejuger leur fenêtre ; un montant fixe a déjà servi sur l'origine et ne
+ * revient pas. Rejouées, jamais rejugées : aucune promotion de panier n'est
+ * jugée à neuf, et un article qu'une remise de l'origine ne couvrait pas n'en
+ * reçoit aucune (`replayBasketDiscounts`). Pur.
+ */
+export function supplementReplayOf(
+  origin: ReplayableOrder & { readonly lines: readonly OrderLineSnapshot[] },
+): ReplayedFrom {
+  return {
+    lines: origin.lines,
+    discounts: replayableDiscountsOf(origin).filter(isPercent),
+  };
+}
+
+function isPercent(discount: RevisableDiscount): boolean {
+  return discount.adjustment?.mode === "percent";
+}
+
+/** Un article dont le taux d'aujourd'hui n'est plus celui de sa ligne sur l'origine. */
+export interface VatRateChange {
+  readonly sku: string;
+  readonly productName: string;
+  readonly originRate: number;
+  readonly currentRate: number;
+}
+
+/**
+ * **Le taux de TVA a-t-il changé ?** (§ 36, mineurs) — la porte du prix ne
+ * rescelle que le prix : le taux est celui d'aujourd'hui. Un article déjà
+ * présent sur l'origine à un autre taux mettrait sur la même facture le même
+ * article à deux taux ; le geste refuse. Rend le premier, ou `null`. Pur.
+ */
+export function vatRateChangeOf(
+  origin: readonly Pick<OrderLineSnapshot, "sku" | "vatRate">[],
+  priced: readonly Pick<OrderLineInput, "sku" | "productName" | "vatRate">[],
+): VatRateChange | null {
+  for (const line of priced) {
+    const before = origin.find((candidate) => candidate.sku === line.sku);
+    if (before !== undefined && before.vatRate !== line.vatRate) {
+      return {
+        sku: line.sku,
+        productName: line.productName,
+        originRate: before.vatRate,
+        currentRate: line.vatRate,
+      };
+    }
+  }
+  return null;
+}

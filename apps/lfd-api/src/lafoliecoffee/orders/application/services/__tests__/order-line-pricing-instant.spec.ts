@@ -123,11 +123,11 @@ describe("OrderLinePricing — une lecture « maintenant » hors requête", () =
     const history = new ProOnlyHistory();
 
     await expect(
-      pricingWith(history).resolve(
+      pricingWith(history).resolveAsPlacedOn(
         [{ sku: "VIE-001", quantity: 2 }],
         GUEST,
-        "checkout",
         new Date(PRICED_AT.getTime() - 1),
+        new Map(),
       ),
     ).rejects.toBeInstanceOf(DatedPublicPriceUnsupportedError);
     expect(history.asked).toBe(0);

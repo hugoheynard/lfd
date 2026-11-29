@@ -67,6 +67,13 @@ export interface LinePricingInput {
   readonly item: LineToPrice;
   /** La quantité, **lignes déjà fusionnées par SKU**. */
   readonly quantity: number;
+  /**
+   * La quantité sur laquelle le palier se juge, quand elle n'est pas celle de
+   * la ligne : celle du bon remis de l'origine plus celle d'un complément
+   * constaté après coup (`plan-pointage-avant-facture.md`, § 36). Absente =
+   * la quantité de la ligne.
+   */
+  readonly tierQuantity?: number;
   /** La grille des paliers : pour un devis, jamais pour une vente. */
   readonly withTiers: boolean;
 }
@@ -95,9 +102,10 @@ export interface LinePricingInput {
  */
 export function priceLine(input: LinePricingInput, lot: PricedLot): ResolvedOrderLine {
   const { item, quantity, withTiers } = input;
+  const tierQuantity = input.tierQuantity ?? quantity;
   // Au LOT, par SKU : il connaît ses articles, et un SKU qu'il n'a pas chargé
   // est refusé plutôt que tarifé sur des matériaux qui ne le visent pas.
-  const priced = lot.price(item.sku, quantity);
+  const priced = lot.price(item.sku, tierQuantity);
 
   return {
     line: {
@@ -145,7 +153,7 @@ export function priceLine(input: LinePricingInput, lot: PricedLot): ResolvedOrde
     sealedByRuleId: priced.sealedByRuleId,
     sealedRuleIds: priced.sealedRuleIds,
     priced,
-    volumeTiers: withTiers ? lot.tiers(item.sku, quantity) : null,
+    volumeTiers: withTiers ? lot.tiers(item.sku, tierQuantity) : null,
     floorMillicents: priced.floorMillicents,
   };
 }

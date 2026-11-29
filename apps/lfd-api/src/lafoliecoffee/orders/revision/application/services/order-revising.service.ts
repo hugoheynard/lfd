@@ -62,6 +62,7 @@ import {
 import { RevisionCutoffs } from "./revision-cutoffs.js";
 import { ShelfRevising } from "./shelf-revising.service.js";
 import { ensureShopTillStaysPickup } from "../../domain/services/shop-till-revision.js";
+import { takenFromShelf } from "../../../domain/value-objects/order-supply.js";
 
 /**
  * **Recomposer une commande passée** (voir
@@ -162,7 +163,7 @@ export class OrderRevising {
     if (standing === null && scope === "quantities") {
       return { revisable: true, until: null, quantitiesOnly: true };
     }
-    if (standing === null && order.supply === "shelf") {
+    if (standing === null && takenFromShelf(order.supply)) {
       // Sur la vitrine, les gardes du circuit, pour l'équipe aussi (lot L5).
       return this.shelf.verdictOf(order, actorKind);
     }
@@ -273,7 +274,7 @@ export class OrderRevising {
     ensureShopTillStaysPickup(order, content.fulfillmentMethod);
     // Une commande sur stock n'a ni plan ni heure limite : les gardes du
     // circuit les remplacent (plan du jour J, §13, lot L5).
-    const fromShelf = order.supply === "shelf";
+    const fromShelf = takenFromShelf(order.supply);
     if (fromShelf) {
       await this.shelf.ensureOpen(order, actor);
     } else {
@@ -374,7 +375,7 @@ export class OrderRevising {
     revision: OrderRevisionToSave,
     actor: RevisionActor,
   ): Promise<void> {
-    if (order.supply === "shelf") {
+    if (takenFromShelf(order.supply)) {
       await this.shelf.hold(order, revision);
       return;
     }

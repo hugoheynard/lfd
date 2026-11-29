@@ -17,6 +17,7 @@ import { DeliveryNoteFollowing } from "../../../domain/ports/delivery-note-follo
 import { OrderRevisionRepository } from "../../domain/ports/order-revision.repository.js";
 import { OrderRevising } from "./order-revising.service.js";
 import { OrderWorkshopRevision } from "./order-workshop-revision.js";
+import { goesThroughWorkshop } from "../../../domain/value-objects/order-supply.js";
 
 /**
  * **Écrire une révision jugée** (doc
@@ -57,8 +58,9 @@ export class OrderRevisionRecording {
     // Plan du jour J, §13 : une commande sur stock n'a jamais été inscrite au
     // fournil — ni guichet (et donc ni verrou de journée), ni BL à suivre :
     // le sien naît à la remise. `holdSupply` prend alors le verrou du stock.
-    const afterArrest =
-      locked.supply === "shelf" ? false : await this.workshops.note(locked, revision, actor);
+    const afterArrest = goesThroughWorkshop(locked.supply)
+      ? await this.workshops.note(locked, revision, actor)
+      : false;
     await this.revising.holdSupply(locked, revision, actor);
     const now = this.clock.now();
     if (!(await this.revisions.save(revision, actor, now))) {

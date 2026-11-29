@@ -1467,9 +1467,13 @@ export type StaffOrderSupply = z.infer<typeof staffOrderSupplySchema>;
  * l'équipe la montrent (plan `limites-de-commande/jour-meme-sur-stock.md`,
  * §5, lot L6 : le badge « sur stock » des Commandes et de la Supervision) :
  * `planned` — fabriquée pour elle ; `shelf` — prise dans la vitrine de son
- * point, aujourd'hui. Figée à la passation, décidée par le serveur.
+ * point, aujourd'hui ; `after_the_fact` — un complément constaté après coup,
+ * né remis le jour de sa commande d'origine
+ * (`comptabilite/facturation/plan-pointage-avant-facture.md`, §§ 35 et 36).
+ * Figée à la passation, décidée par le serveur — jamais par un écran :
+ * {@link staffOrderSupplySchema} n'a pas `after_the_fact`.
  */
-export const orderSupplySchema = z.enum(["planned", "shelf"]);
+export const orderSupplySchema = z.enum(["planned", "shelf", "after_the_fact"]);
 export type OrderSupply = z.infer<typeof orderSupplySchema>;
 
 /**

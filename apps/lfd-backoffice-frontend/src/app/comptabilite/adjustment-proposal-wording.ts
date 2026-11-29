@@ -17,6 +17,7 @@ import {
   type AdjustmentProposalStatus,
   type AdjustmentProposalView,
   type DeliveredCorrectionSeenView,
+  type DeliveredSupplementSeenView,
   type ObservedCancellationCause,
   type ObservedCancellationPreviewView,
   type ObservedCancellationRegime,
@@ -99,6 +100,18 @@ export function deliveredSeenBefore(seen: DeliveredCorrectionSeenView): string {
 /** « Bon corrigé — 25,50 € » : ce que la facture prendra. */
 export function deliveredSeenAfter(seen: DeliveredCorrectionSeenView): string {
   return `Bon corrigé — ${euros(seen.billableAfterCents)}`;
+}
+
+export const SUPPLEMENT_TITLE = 'Article en plus';
+
+/** « Complément — 12,50 € HT » : ce que le complément facturera, hors taxe. */
+export function supplementSeenBefore(seen: DeliveredSupplementSeenView): string {
+  return `Complément — ${euros(seen.totalHtCents)} HT`;
+}
+
+/** « Complément — 13,19 € TTC » : le même complément, toutes taxes. */
+export function supplementSeenAfter(seen: DeliveredSupplementSeenView): string {
+  return `Complément — ${euros(seen.totalCents)} TTC`;
 }
 
 /** L'argent, ligne par ligne, tel que l'aperçu le dit avant de proposer. */

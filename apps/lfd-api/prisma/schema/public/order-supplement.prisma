@@ -1,0 +1,32 @@
+/// **Le complément constaté après coup** (`plan-pointage-avant-facture.md`,
+/// §§ 35 et 36) : un article livré en plus, jamais saisi, facturé par une
+/// petite commande à part (`orders.supply = after_the_fact`), remise le jour de
+/// son origine et sur la même facture. Cette ligne la rattache à son origine et
+/// dit pourquoi elle existe ; une commande `after_the_fact` sans elle est
+/// refusée au COMMIT (déclencheur différé `order_supplement_link_required`).
+///
+/// `kind` admet `supplement` (un article en plus) et `substitution` (un article
+/// remplacé, P7b, qui ajoutera ses colonnes). `proposalId` est la proposition
+/// validée qui l'a demandée, identifiant opaque comme dans la trace
+/// (`accounting_adjustment.proposal_id`). `recordedByStaffId` est la fiche de
+/// qui l'a constaté, sans clé étrangère, comme `orders.placed_by_staff_id`.
+/// Écrite une fois, jamais modifiée.
+model OrderSupplement {
+  orderId           String   @id @map("order_id")
+  order             Order    @relation("SupplementOrder", fields: [orderId], references: [id], onDelete: Restrict)
+  originOrderId     String   @map("origin_order_id")
+  originOrder       Order    @relation("SupplementOrigin", fields: [originOrderId], references: [id], onDelete: Restrict)
+  /// `supplement` | `substitution` (CHECK, valeurs irréversibles).
+  kind              String
+  proposalId        String   @unique @map("proposal_id")
+  recordedByStaffId String   @map("recorded_by_staff_id")
+  recordedAt        DateTime @map("recorded_at") @db.Timestamptz(3)
+  /// Le motif du geste, dans la liste du complément (CHECK).
+  reasonCode        String   @map("reason_code")
+  /// Le motif en toutes lettres, « Libellé — texte ».
+  reason            String
+
+  @@index([originOrderId])
+  @@map("order_supplement")
+  @@schema("public")
+}

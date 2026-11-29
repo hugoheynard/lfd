@@ -150,12 +150,25 @@ const BATCH_ATTESTATION_KIND = domain('attestation d’un lot de prélèvement',
 export const ADJUSTMENT_PROPOSAL_GESTURE = domain('rattrapage proposé', {
   observed_cancellation: 'Annulation constatée',
   delivered_correction: 'Livré corrigé',
+  supplement: 'Article en plus',
 });
 
 /** Pourquoi le livré n'a pas été saisi au départ (`order.delivered_corrected`, § 33). */
 export const DELIVERED_CORRECTION_REASON = domain('motif d’un livré corrigé', {
   shortfall_not_declared: 'Manque non déclaré au départ',
   other: 'Autre',
+});
+
+/** Pourquoi l'article en plus n'a pas été saisi (`order.supplement_recorded`, § 35). */
+export const DELIVERED_SUPPLEMENT_REASON = domain('motif d’un complément', {
+  surplus_not_declared: 'Article en plus non saisi',
+  other: 'Autre',
+});
+
+/** La sorte d'un complément constaté après coup (`order.supplement_recorded`, § 35). */
+export const SUPPLEMENT_KIND = domain('sorte d’un complément', {
+  supplement: 'Article en plus',
+  substitution: 'Article remplacé',
 });
 
 export const ACCOUNTING_VALUES: ValueFamily = {
@@ -183,5 +196,7 @@ export const ACCOUNTING_VALUES: ValueFamily = {
     POINTAGE_RETRACTION_CAUSE,
     ADJUSTMENT_PROPOSAL_GESTURE,
     DELIVERED_CORRECTION_REASON,
+    DELIVERED_SUPPLEMENT_REASON,
+    SUPPLEMENT_KIND,
   ],
 };

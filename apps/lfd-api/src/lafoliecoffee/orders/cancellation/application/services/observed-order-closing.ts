@@ -32,6 +32,7 @@ import { CancellationReason } from "../../domain/value-objects/cancellation-reas
 import { CancellationRule } from "./cancellation-rule.js";
 import { ObservedCancellationJudge } from "./observed-cancellation-judge.js";
 import { OrderCancellation } from "./order-cancellation.service.js";
+import { goesThroughWorkshop } from "../../../domain/value-objects/order-supply.js";
 
 /** Nom stable du geste au registre des intentions. */
 export const CLOSE_UNDELIVERED_ORDER_GESTURE = "orders.close-undelivered";
@@ -143,7 +144,7 @@ export class ObservedOrderClosing extends ObservedOrderClosure {
   private async workshopsOf(
     subject: CancellationSubject,
   ): Promise<{ readonly workshop: ObservedWorkshop; readonly goods: ObservedGoods }> {
-    if (subject.serviceDay === null || subject.supply === "shelf") {
+    if (subject.serviceDay === null || !goesThroughWorkshop(subject.supply)) {
       return { workshop: observedWorkshopOf(false, null), goods: "returned_to_stock" };
     }
     const inscribed = (await this.inscriptions.inscribedDayOf(subject.orderId)) !== null;

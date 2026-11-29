@@ -7,37 +7,72 @@ import {
   ShelfOrderNotTodayError,
   ShelfOrderRouteChangeError,
 } from "../errors/shelf-order-errors.js";
-import type {
-  OrderEntryOrigin,
-  OrderEntryShortcut,
-  OrderSupply,
-  OrderSupplyDecision,
+import {
+  SupplementWithoutDayError,
+  SupplementWithoutStaffError,
+} from "../errors/supplement-order-errors.js";
+import {
+  takenFromShelf,
+  type ComposedSupply,
+  type OrderEntryOrigin,
+  type OrderEntryShortcut,
+  type OrderSupply,
+  type OrderSupplyDecision,
 } from "../value-objects/order-supply.js";
 import type { RevisedFulfillment } from "./fulfillment-promotion.js";
 
 /**
- * **L'invariant d'une commande sur stock, à la passation** (plan du jour J,
- * §11.1, §12 « l'agrégat reçoit aujourd'hui ») : un retrait, pour une journée
- * donnée, et cette journée est aujourd'hui. Une commande `shelf` datée de
- * demain ne serait jamais cuite — le plan ne la voit pas.
+ * **L'invariant de la marque, à la composition** — un `switch` exhaustif : une
+ * marque neuve ne compile pas tant qu'elle n'est pas jugée ici.
  *
- * @throws {ShelfOrderNotPickupError} une livraison.
- * @throws {ShelfOrderNotTodayError} sans journée, ou une autre qu'aujourd'hui.
+ * - `planned` : rien à juger.
+ * - `shelf` (plan du jour J, §11.1, §12 « l'agrégat reçoit aujourd'hui ») : un
+ *   retrait, pour une journée donnée, et cette journée est aujourd'hui. Une
+ *   commande `shelf` datée de demain ne serait jamais cuite — le plan ne la
+ *   voit pas.
+ * - `after_the_fact` (`plan-pointage-avant-facture.md`, § 36) : une saisie de
+ *   l'équipe, pour une journée — celle de son origine. Le jour n'est pas
+ *   comparé à aujourd'hui : il est passé, par définition.
+ *
+ * @throws {ShelfOrderNotPickupError} une livraison prise sur la vitrine.
+ * @throws {ShelfOrderNotTodayError} sur la vitrine, sans journée ou une autre qu'aujourd'hui.
+ * @throws {SupplementWithoutStaffError} un complément sans saisie de l'équipe.
+ * @throws {SupplementWithoutDayError} un complément sans journée.
  */
 export function ensureSupplyFits(
-  decision: OrderSupplyDecision,
+  decision: ComposedSupply,
+  fulfillment: OrderFulfillmentInput,
+  requestedDeliveryDate: Date | null,
+  placedByStaffId: string | null,
+): void {
+  switch (decision.supply) {
+    case "planned":
+      return;
+    case "shelf":
+      ensureShelfFits(decision.today, fulfillment, requestedDeliveryDate);
+      return;
+    case "after_the_fact":
+      if (placedByStaffId === null) {
+        throw new SupplementWithoutStaffError();
+      }
+      if (requestedDeliveryDate === null) {
+        throw new SupplementWithoutDayError();
+      }
+      return;
+  }
+}
+
+function ensureShelfFits(
+  today: string,
   fulfillment: OrderFulfillmentInput,
   requestedDeliveryDate: Date | null,
 ): void {
-  if (decision.supply !== "shelf") {
-    return;
-  }
   if (fulfillment.method !== "pickup") {
     throw new ShelfOrderNotPickupError();
   }
   const serviceDay = dayOf(requestedDeliveryDate);
-  if (serviceDay !== decision.today) {
-    throw new ShelfOrderNotTodayError(serviceDay, decision.today);
+  if (serviceDay !== today) {
+    throw new ShelfOrderNotTodayError(serviceDay, today);
   }
 }
 
@@ -117,7 +152,7 @@ export function ensureCounterSettlement(
  * @throws {ShelfOrderRouteChangeError} le mode, la journée ou le point change.
  */
 export function ensureShelfKeepsRoute(order: RevisableOrder, after: RevisedFulfillment): void {
-  if (order.supply !== "shelf") {
+  if (!takenFromShelf(order.supply)) {
     return;
   }
   if (after.method !== order.fulfillment.method) {

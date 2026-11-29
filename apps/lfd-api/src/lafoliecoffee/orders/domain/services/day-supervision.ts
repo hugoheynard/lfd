@@ -9,6 +9,7 @@ import {
 
 import type { SupervisedOrder } from "../ports/day-supervision.reader.js";
 import type { HandoverQueueWindow } from "../ports/order.reader.js";
+import { takenFromShelf } from "../value-objects/order-supply.js";
 
 /**
  * **Les règles de la Supervision du jour**, en fonctions pures
@@ -74,7 +75,7 @@ const STAGE_OF_STATUS: Readonly<Record<OrderStatus, SupervisionStage | null>> = 
  */
 export function supervisedStageOf(order: SupervisedOrder): SupervisionStage | null {
   const stage = stageOf(order.status);
-  return order.supply === "shelf" && stage !== null && NOT_READY.has(stage) ? "ready" : stage;
+  return takenFromShelf(order.supply) && stage !== null && NOT_READY.has(stage) ? "ready" : stage;
 }
 
 /**

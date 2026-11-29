@@ -1,0 +1,65 @@
+import type { OrderFulfillment as AgreedFulfillment } from "@lfd/contracts";
+
+import type { BudgetCommitment } from "../value-objects/budget-commitment.js";
+import type { OrderBuyerKind } from "../value-objects/order-buyer-kind.js";
+import type { OrderPricingRequest, PricedDraftInput } from "./order-priced-draft.js";
+import type { OrderFulfillmentInput, OrderPrincipal, OrderSalesTerms } from "./order-shapes.js";
+
+/**
+ * **Ce qu'un complément recopie de sa commande d'origine**
+ * (`plan-pointage-avant-facture.md`, § 35, « L'entrée est recopiée de
+ * l'origine, jamais relue au présent ») : qui commande et qui paie, par où
+ * c'est parti, pour quel jour, sous quelles CGV, et l'engagement budgétaire.
+ * Le même payeur et le même engagement mettent le complément sur la même
+ * facture que son origine.
+ */
+export interface SupplementOrigin {
+  readonly companyId: string;
+  /** Le payeur copié à la passation de l'origine : jamais résolu de nouveau. */
+  readonly billedCompanyId: string;
+  readonly principal: OrderPrincipal | null;
+  readonly placedByUserId: string;
+  readonly buyerKind: OrderBuyerKind;
+  readonly fulfillment: OrderFulfillmentInput;
+  readonly agreed: AgreedFulfillment;
+  /** La journée de l'origine, `@db.Date` à minuit UTC. */
+  readonly requestedDeliveryDate: Date;
+  readonly salesTerms: OrderSalesTerms;
+  readonly budgetCommitment: BudgetCommitment | null;
+}
+
+/** Ce que le complément tient de son geste : qui l'a constaté, et le panier chiffré. */
+export interface SupplementDraftInput {
+  /** La fiche de qui a constaté — l'auteur de la proposition. */
+  readonly placedByStaffId: string;
+  /** Le panier chargé au jour de la passation de l'origine (`PricingContext.loadAsPlacedOn`). */
+  readonly pricing: OrderPricingRequest;
+}
+
+/**
+ * L'entrée de la composition d'un complément : l'identité de l'origine,
+ * recopiée, et le panier du geste. Aucune langue (une saisie de l'équipe n'en
+ * porte pas), aucun bon de fidélité, aucune version de catalogue, aucune note.
+ */
+export function supplementDraftOf(
+  input: SupplementDraftInput,
+  origin: SupplementOrigin,
+): PricedDraftInput {
+  return {
+    companyId: origin.companyId,
+    billedCompanyId: origin.billedCompanyId,
+    principal: origin.principal,
+    placedByUserId: origin.placedByUserId,
+    placedByStaffId: input.placedByStaffId,
+    buyerKind: origin.buyerKind,
+    fulfillment: origin.fulfillment,
+    agreed: origin.agreed,
+    requestedDeliveryDate: origin.requestedDeliveryDate,
+    note: "",
+    catalogVersionId: null,
+    voucher: null,
+    salesTerms: origin.salesTerms,
+    locale: null,
+    pricing: input.pricing,
+  };
+}

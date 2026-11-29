@@ -17,6 +17,7 @@ import {
 } from "../../domain/services/day-supervision.js";
 import type { SupervisedOrder } from "../../domain/ports/day-supervision.reader.js";
 import { GetDaySupervisionQuery } from "./get-day-supervision.query.js";
+import { takenFromShelf } from "../../domain/value-objects/order-supply.js";
 
 /**
  * La Supervision d'un jour : le flux par acheminement, les retards, et le
@@ -68,7 +69,7 @@ export class GetDaySupervisionHandler implements IQueryHandler<
       late: late.map(toLateOrder),
       awaitingDecision: awaitingDecisionOf(orders).map(toAwaitingDecision),
       shelfOrderIds: orders
-        .filter((order) => order.supply === "shelf")
+        .filter((order) => takenFromShelf(order.supply))
         .map((order) => order.orderId),
       undated,
     };

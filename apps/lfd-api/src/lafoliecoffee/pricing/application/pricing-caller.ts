@@ -14,10 +14,14 @@
  * - `back-office` : les écrans de tarification (projection) ;
  * - `suggestions` : les articles suggérés (habitudes, suggestions du staff,
  *   « souvent pris avec ») — quelques articles du rayon, tarifés seuls
- *   depuis le 2026-11-02 ; avant, ils comptaient sous `shelf`, rayon entier.
+ *   depuis le 2026-11-02 ; avant, ils comptaient sous `shelf`, rayon entier ;
+ * - `adjustment` : le complément constaté après coup, tarifé au jour de la
+ *   passation de sa commande d'origine (`plan-pointage-avant-facture.md`,
+ *   § 36) — le seul chemin qui écrit avec un prix daté, à ne pas compter en
+ *   passation.
  */
 export type PricingCaller =
-  "shelf" | "cart" | "checkout" | "estimate" | "back-office" | "suggestions";
+  "shelf" | "cart" | "checkout" | "estimate" | "back-office" | "suggestions" | "adjustment";
 
 /** Le nom de la mesure, lu tel quel par la carte de santé. */
 export const PRICING_RESOLVE_TIMING = "pricing.resolve";
