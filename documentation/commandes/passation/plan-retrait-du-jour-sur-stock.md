@@ -45,8 +45,9 @@ flowchart LR
 ```
 
 Ce que ça **ne change pas** : le prix (celui du client, comme toute saisie),
-le règlement (au compte ou par lien, mêmes règles), la file du comptoir, la
-Supervision (badge « Sur stock »), la facture du mois.
+le règlement (au compte ou par lien, mêmes règles), la facture du mois. Elle
+entre dans la file du comptoir sans rien bâtir ; ce qu'elle y dit se corrige
+au § 3.4.
 
 ## 2. Ce qui existe déjà — et c'est presque tout
 
@@ -183,41 +184,95 @@ vitrine, mais **rien ne dit au comptoir de la mettre de côté**. La caisse de
 la boutique, qui sert les clients de passage, ne connaît pas ce stock-là et
 peut vendre les dix croissants avant 16 h.
 
-**Ce que le plan fait** :
+**Ce que le plan fait — une préparation en boutique, par produit, cochée
+d'office pour l'instant** (Hugo, 2026-11-29 : « un geste par produit de la
+commande qui simulerait la préparation en boutique, all green pour le moment,
+mais pour qu'on puisse développer le flow plus tard »).
 
+Une commande fabriquée a deux étapes avant le comptoir, le four et le
+colisage, lues sur la fiche de colis (`bagReadiness`). Une commande sur stock
+en a **une**, la vitrine : chaque produit est pris dans la vitrine et mis dans
+le sac. Le plan pose cette étape **par ligne**, avec la forme qu'elle aura le
+jour où l'équipe la cochera au comptoir ; aujourd'hui, toutes les lignes sont
+**préparées d'office à la saisie**.
+
+```mermaid
+flowchart LR
+  subgraph aujourdhui["Ce plan"]
+    S1["saisie"] --> P1["chaque ligne : préparée d'office<br/>à l'heure de la saisie"]
+    P1 --> R1["commande Prête"]
+  end
+  subgraph plustard["Plus tard, non bâti"]
+    S2["saisie"] --> P2["chaque ligne : à préparer"]
+    P2 -->|"geste par produit<br/>au comptoir"| C2["ligne préparée"]
+    C2 -->|"toutes"| R2["commande Prête"]
+  end
+```
+
+- **Qui possède cet état** : le **retrait** (`handover`). C'est un état de
+  comptoir, ce que le bloc stocke déjà et que personne d'autre ne sait
+  (attestation, retenues ; `handover-queue.reader.ts`, « Ce que le retrait
+  stocke »). Ni le fournil (la commande ne le traverse pas) ni le colisage (il
+  ne voit que ce que le fournil publie).
+- **La règle, pure, dans `handover/domain/services/`** :
+  `shelfPreparationOf(lines, placedAt)` rend chaque ligne `{ prepared: true,
+preparedAt: placedAt, by: "placement" }` et l'instant où la dernière l'a
+  été. `by` vaut `"placement"` (d'office) ; il vaudra l'identifiant d'un
+  membre de l'équipe quand le geste existera. **Aucune table, aucune
+  migration** : rien n'est enregistré tant que rien n'est fait à la main.
+- **L'état de la file en découle** : `queueStateOf` et `causeOf` lisent
+  l'instant « prête » ; pour une `shelf`, c'est celui que rend la règle (la
+  saisie), et non `readyAt`, que seul le fournil pose. La commande se dit
+  donc **« Prête »**, et un client en retard est un retard du client — à la
+  file du comptoir, à la Supervision et au compteur du cockpit
+  (`get-cockpit-handovers.handler.ts`, qui juge avec `queueStateOf`). Un seul
+  calcul, dans le domaine du retrait, appliqué par `HandoverQueueReading`
+  (`toEntryView`) et par le cockpit.
 - `HandoverQueueEntry` (`handover/channels/commerce/handover-queue.reader.ts`)
-  gagne `supply: "planned" | "shelf"`, lu par `PrismaHandoverQueueReader`, le
-  commerce qui implémente le port ; la vue du comptoir le porte ;
-- une commande `shelf` attendue se dit **« Sur stock — à prendre en
-  vitrine »** au lieu de « En préparation » (même ton neutre) ; « Retirée »,
-  « Annulée » et « En vérification » gardent leur préséance ;
-- la fiche de la commande le redit au-dessus des lignes, à la place du rail
-  four/colisage absent ;
-- `causeOf` rend `customer` pour une commande `shelf` : prête dès la saisie,
-  son retard est celui du client — au comptoir (« Nos retards ») comme à la
-  Supervision, qui partagent la règle.
+  gagne `supply: "planned" | "shelf"`, lu par `PrismaHandoverQueueReader` (le
+  commerce, qui implémente le port) ; la vue du comptoir le porte, et la
+  ligne montre une étiquette **« Sur stock »** à côté de la pastille.
+- **La fiche** montre, à la place du rail four/colisage, un rail **« Vitrine
+  : 3 / 3 »** et, par produit, la coche verte « Préparé d'office à la
+  saisie ». Aucun bouton : la coche n'est pas un geste tant que le flux
+  n'existe pas, et l'écran ne laisse pas croire qu'on peut la défaire.
 
-Un geste « Mis de côté » au comptoir (Q5), qui ferait passer la commande en
-« Prête », n'est pas dans ce plan.
+**Ce qui reste vrai, et que la simulation ne règle pas** : « Prête » dit que
+le système a compté la part, pas que quelqu'un a mis les croissants dans un
+sac. Le risque de la caisse de la boutique reste entier jusqu'au geste réel.
+
+**Le flux, plus tard (non bâti, écrit pour qu'il parte d'ici)** :
+
+- une table du retrait, une ligne par (commande, article, unité) préparée,
+  avec l'instant et la personne ; lue par un port étroit de `handover`,
+  `CounterPreparationsReader`, par lot de commandes (la figure des
+  attestations), et passée à la règle, qui ne coche d'office que ce qui n'a
+  pas de ligne ;
+- un réglage décide si la vitrine se prépare **d'office** (aujourd'hui) ou
+  **au geste** — par point, sans doute ;
+- le geste « Préparé » par produit, au comptoir, avec sa clé d'intention
+  (`lint:intent-key-gestures`) et son fait ;
+- une modification qui **augmente** une ligne la décoche ;
+- l'avertissement au comptoir quand une commande sur stock arrive (Q5).
 
 ## 4. Les lots
 
-| Lot     | Contenu                                                                                                                                                                                | Tests                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **R1**  | § 3.1 : `shelfSlotAhead`, `ShelfSlotPastError`, la garde à la passation, l'avertissement de l'estimation, la garde du créneau changé en modification                                   | unitaire pur (fin passée, en cours, à venir, sans début) ; e2e `POST /admin/orders` d'un commercial : `shelf` à 16 h passe **avec le réglage « jour même » coupé**, part prise, `entry_origin = commercial`, aucun raccourci ; « à partir de 16 h » (fenêtre jusqu'à la fermeture du point) accepté ; créneau fini refusé ; stock insuffisant refusé ; un point « sans stock » au comptoir n'ouvre rien au commercial |
-| **R2**  | § 3.2 et § 3.3 : le troisième choix, le jour imposé, le stock du point choisi, les créneaux à venir et « à partir de », la mention de la tenue                                         | specs des fonctions pures (`immediate-pickup.ts` : la fenêtre d'« à partir de » — dans une fenêtre, dans les deux, hors de toute, au bord de la fermeture ; `draft-payload.ts` : la charge envoyée pour chacune des trois natures) et du composant d'acheminement                                                                                                                                                     |
-| **R2b** | § 3.4 : `supply` dans la file du comptoir (port, adaptateur, vue), la pastille « Sur stock — à prendre en vitrine », la mention sur la fiche, le retard d'une `shelf` imputé au client | spec de `stateLabel` / `entryStateLabel` (préséances), de `causeOf` (une `shelf` en retard : `customer`) et de `inQueueView('late')` (elle n'y est pas), spec du lecteur de file ; e2e de la file : une `shelf` du commercial y est, dans l'onglet de son point, marquée `shelf`                                                                                                                                      |
-| **R3**  | docs : `jour-meme-sur-stock.md` § 1 (une troisième porte au tableau), § 5 et § 10 (le nouveau refus) ; `commande-passee-par-l-equipe.md` ; ce plan devient doc d'état                  | `pnpm gate doc-orphans`, `pnpm gate doc-references`                                                                                                                                                                                                                                                                                                                                                                   |
+| Lot     | Contenu                                                                                                                                                                                                                                                                   | Tests                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **R1**  | § 3.1 : `shelfSlotAhead`, `ShelfSlotPastError`, la garde à la passation, l'avertissement de l'estimation, la garde du créneau changé en modification                                                                                                                      | unitaire pur (fin passée, en cours, à venir, sans début) ; e2e `POST /admin/orders` d'un commercial : `shelf` à 16 h passe **avec le réglage « jour même » coupé**, part prise, `entry_origin = commercial`, aucun raccourci ; « à partir de 16 h » (fenêtre jusqu'à la fermeture du point) accepté ; créneau fini refusé ; stock insuffisant refusé ; un point « sans stock » au comptoir n'ouvre rien au commercial |
+| **R2**  | § 3.2 et § 3.3 : le troisième choix, le jour imposé, le stock du point choisi, les créneaux à venir et « à partir de », la mention de la tenue                                                                                                                            | specs des fonctions pures (`immediate-pickup.ts` : la fenêtre d'« à partir de » — dans une fenêtre, dans les deux, hors de toute, au bord de la fermeture ; `draft-payload.ts` : la charge envoyée pour chacune des trois natures) et du composant d'acheminement                                                                                                                                                     |
+| **R2b** | § 3.4 : `shelfPreparationOf` et l'instant « prête » d'une `shelf` dans `queueStateOf`, `causeOf`, la file et le cockpit ; `supply` dans la file du comptoir (port, adaptateur, vue) ; l'étiquette « Sur stock » ; le rail « Vitrine » et ses coches d'office sur la fiche | unitaire pur de `shelfPreparationOf` ; `queueStateOf` (une `shelf` non retirée : `ready`) ; `causeOf` et `inQueueView('late')` (une `shelf` en retard : le client, absente de « Nos retards ») ; spec du lecteur de file ; spec du rail sur la fiche ; e2e de la file : une `shelf` du commercial y est, dans l'onglet de son point, `ready`, marquée `shelf`                                                         |
+| **R3**  | docs : `jour-meme-sur-stock.md` § 1 (une troisième porte au tableau), § 5 et § 10 (le nouveau refus) ; `commande-passee-par-l-equipe.md` ; ce plan devient doc d'état                                                                                                     | `pnpm gate doc-orphans`, `pnpm gate doc-references`                                                                                                                                                                                                                                                                                                                                                                   |
 
 ## 5. Questions à Hugo — chacune avec ce que le plan fait sans réponse
 
-| #      | Question                                                                                                                               | Sans réponse, le plan fait                                                                                                       |
-| ------ | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| **Q1** | Au lien, garder la tenue de 30 min, ou tenir le stock jusqu'au créneau, ou au compte seulement ?                                       | garder la tenue et la dire à l'écran ; tenir jusqu'à 16 h laisserait un lien jamais payé geler la vitrine toute la journée       |
-| **Q2** | ✅ Tranchée par Hugo le 2026-11-29                                                                                                     | « Retrait boutique sur stock » ; jour imposé et prérempli ; un créneau, ou « à partir de HH:mm » (§ 3.2)                         |
-| **Q3** | Un point sans reçu réceptionné : cacher le choix, ou le montrer vide ?                                                                 | le montrer, avec la raison : le commercial comprend pourquoi, au lieu de chercher un bouton disparu                              |
-| **Q4** | Le comptoir doit-il aussi l'avoir (un client au téléphone pendant le service) ?                                                        | non : le comptoir a le Retrait immédiat ; l'y ajouter demanderait de choisir si « vendre sans le stock reçu » s'applique         |
-| **Q5** | Faut-il un geste « Mis de côté » au comptoir (la commande passe « Prête »), et prévenir le comptoir quand le commercial en passe une ? | non : la pastille « Sur stock — à prendre en vitrine » seulement ; un geste et une alerte se décident quand on aura vu le volume |
+| #      | Question                                                                                         | Sans réponse, le plan fait                                                                                                                    |
+| ------ | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Q1** | Au lien, garder la tenue de 30 min, ou tenir le stock jusqu'au créneau, ou au compte seulement ? | garder la tenue et la dire à l'écran ; tenir jusqu'à 16 h laisserait un lien jamais payé geler la vitrine toute la journée                    |
+| **Q2** | ✅ Tranchée par Hugo le 2026-11-29                                                               | « Retrait boutique sur stock » ; jour imposé et prérempli ; un créneau, ou « à partir de HH:mm » (§ 3.2)                                      |
+| **Q3** | Un point sans reçu réceptionné : cacher le choix, ou le montrer vide ?                           | le montrer, avec la raison : le commercial comprend pourquoi, au lieu de chercher un bouton disparu                                           |
+| **Q4** | Le comptoir doit-il aussi l'avoir (un client au téléphone pendant le service) ?                  | non : le comptoir a le Retrait immédiat ; l'y ajouter demanderait de choisir si « vendre sans le stock reçu » s'applique                      |
+| **Q5** | Prévenir le comptoir quand le commercial passe une commande sur stock (cloche, son) ?            | non : l'étiquette « Sur stock » dans la file seulement ; l'alerte vient avec le geste par produit, quand la préparation ne sera plus d'office |
 
 ## 6. Ce que ce plan ne règle pas
 
