@@ -1,6 +1,6 @@
 # Plan — le prix d'un article remplacé, et le geste en deux temps
 
-> 📝 **Plan à valider par Hugo** (écrit le 2026-11-30, v2 après `vitruve`). Aucune ligne n'est
+> 📝 **Plan à valider par Hugo** (écrit le 2026-11-30, v5 : « au prix d'origine » exact au centime, ou refusé). Aucune ligne n'est
 > bâtie. Il touche l'argent (le prix facturé d'un complément) : il passe par
 > `vitruve` avant Hugo (CLAUDE.md, § 9 bis).
 >
@@ -22,13 +22,17 @@ Ce plan :
 
 1. **Demande le prix** dans le dialogue, avec deux choix :
 
-   | Choix                                | Remplaçant plus cher                     | Remplaçant moins cher                 |
-   | ------------------------------------ | ---------------------------------------- | ------------------------------------- |
-   | Au prix de l'article d'origine       | ramené au prix d'origine (une remise)    | **monté** au prix d'origine (nouveau) |
-   | Au prix de l'article de remplacement | prix réel, le client paie plus (nouveau) | prix réel, le client paie moins       |
+   | Choix                                | Remplaçant plus cher                     | Remplaçant moins cher              |
+   | ------------------------------------ | ---------------------------------------- | ---------------------------------- |
+   | Au prix de l'article d'origine       | le client paie ce qu'il a commandé       | le client paie ce qu'il a commandé |
+   | Au prix de l'article de remplacement | prix réel, le client paie plus (nouveau) | prix réel, le client paie moins    |
 
-   Dans les deux cas « d'origine », le complément coûte **exactement** ce que la
-   correction retire au bon : le total du client ne bouge pas.
+   **Au prix d'origine**, la facture dit ce qui a été livré (« 8 × Pain au
+   chocolat ») avec une remise ou un frais qui garde la base HT de chaque taux
+   identique au centime : la TVA et le total de la facture du mois sont donc
+   **les mêmes, au centime**. Quand l'égalité ne peut pas tenir (un autre taux
+   qui bouge, un bon déjà facturé…), le geste est **refusé** et propose
+   l'autre choix (§ 2.3).
 
 2. **Change le geste** : on saisit, on clique **« Proposer »**, un
    récapitulatif s'ouvre (ce que le bon perd, ce que le complément ajoute, ce
@@ -60,91 +64,110 @@ autre personne valide.
 - Le `seen` de la proposition porte `ceilingCents` ; `sameSubstitutionSeen`
   compare ce `seen` à l'exécution.
 
-### 2.2 Le nouveau paramètre — et deux schémas
+### 2.2 Le principe de la v4 — la vraie livraison, et la base HT inchangée
 
-`pricing: "as_ordered" | "replacement"`, choisi à l'écran sans défaut.
+Hugo veut **le prix juste dans le cas identique** (2026-11-30). Deux voies ont
+été écartées par `vitruve` :
 
-Les payloads et les `seen` des propositions sont relus en `z.strictObject`
-(`accounting-substitution.ts:43` et `:68-72`, réutilisés par
-`substitution.executor.ts:20`). Un échec de relecture lève
-`GestureDocumentUnreadableError` (`adjustment-gesture-executor.ts:123-129`).
-Il faut donc **deux schémas** :
+- **la v2** visait une cible **TTC** par un ajustement : un centime d'écart
+  restait possible (à 20 %, certains TTC n'ont pas de HT entier) ;
+- **la v3** ne touchait à rien et ajoutait une mention : la facture aurait dit
+  « 10 × Croissant » pour 8 pains au chocolat livrés. Le CGI (art. 242
+  nonies A) veut la quantité et la désignation **des biens livrés** : une note
+  ne les corrige pas, et le Factur-X porterait le SKU et la quantité du
+  croissant.
 
-- **la saisie** : stricte, `pricing` requis ;
-- **la relecture** : `pricing` absent admis et lu comme `legacy_ceiling`,
-  l'ancien `seen` (`ceilingCents ≥ 0`) admis tel quel.
+**La v4** garde la vraie livraison (la correction retire les croissants, le
+complément facture les pains au chocolat au prix de la chaîne) et vise
+l'égalité **en HT, sur le taux**, là où elle est exacte :
 
-`legacy_ceiling` est le comportement d'aujourd'hui (le plafond seul). Il
-n'est **jamais offert** à l'écran et ne sert qu'à relire les propositions en
-attente au déploiement : ce que la personne a vu est ce que l'autre valide.
+- Les gestes d'argent ne valent que pour une **commande au compte**
+  (`le-pointage-et-les-rattrapages.md`, l. 553). Elle est facturée par la
+  facture du mois, qui calcule la TVA **une fois par taux, sur la base HT**
+  (`factur-x.md`, l. 73-74 : BT-116 = Σ HT des lignes + frais − remises,
+  BT-117 = base × taux, BR-S-09).
+- Donc : si la **base HT du taux** est la même au centime, la TVA et le TTC de
+  la facture le sont aussi. Plus de cible TTC, plus d'arrondi.
 
-### 2.3 Le calcul — un ajustement vers une cible, par la même chaîne
+### 2.3 « Au prix d'origine » : exact au centime, ou refusé
 
-Les options « prix unitaire forcé » et « majoration de panier » de la v1 sont
-abandonnées :
+**Ce qui fait l'égalité.** La facture du mois additionne des montants figés
+bon par bon et calcule la TVA une fois par taux (`invoiceVatBreakdown`,
+`packages/money/src/invoice-vat.ts:108-144` : base = Σ HT figés des lignes −
+Σ parts de remise + Σ frais ; aucune remise en pourcentage recalculée à la
+facture). Si, **pour chaque taux**, la base que la facture prendra est la même
+avant et après le geste, la TVA et le TTC de la facture sont les mêmes, au
+centime.
 
-- **Forcer le prix unitaire** contourne la seule entrée datée des prix
-  (`OrderLinePricing.resolveAsPlacedOn`), mélange €/g et €/pièce quand les
-  unités diffèrent, et se fait défaire par le rejeu des paliers et des
-  pourcentages du complément.
-- **Une majoration** est une charge : un nouveau type persistant, une
-  migration et le Factur-X (BG-21).
+**La cible, par le code de la facture.** Pas lue dans les remises figées (un
+bon à une remise ou à des parts incohérentes est redécoupé par la facture,
+`invoice-basket-discount-split.ts:7-10, 74-110`) : la cible est
+`splitInvoiceOrder(version d'avant) − splitInvoiceOrder(version d'après)` du
+bon d'origine, réduite **par taux** (marchandises − remise de retrait − bon de
+fidélité + port qui suit la marchandise). C'est le code même de la facture,
+rejoué sur les deux `FrozenInvoiceOrder`.
 
-**Retenu** : le complément garde le **prix catalogue du remplaçant**, par la
-chaîne actuelle (paliers et remises rejoués compris). Puis, en dernière étape,
-comme le plafond aujourd'hui, `cappedDiscountOf` se généralise en un
-**ajustement vers une cible TTC** :
+**L'ajustement.** Le complément est tarifé par la chaîne, puis découpé de la
+même façon ; sur le taux du remplacé, `écart = cible − base du complément` :
 
-| `pricing`        | Cible TTC du complément         | Ajustement                                    |
-| ---------------- | ------------------------------- | --------------------------------------------- |
-| `replacement`    | aucune                          | aucun : le prix réel, plus ou moins cher      |
-| `as_ordered`     | la baisse du facturable du bon  | remise si au-dessus, **hausse** si en dessous |
-| `legacy_ceiling` | la baisse, en plafond seulement | remise si au-dessus, rien sinon (aujourd'hui) |
+- **négatif** : une remise de document, la remise de plafond d'aujourd'hui
+  (`kind = 'ceiling'`), qui existe ;
+- **positif** : un **frais** de document, sur le modèle de la surtaxe de
+  retard (`lateFeeCents` + `lateFeeVatRate`, `invoice-order-split.ts:116-125`) —
+  jamais une remise négative, que la facture refuse (`chainOf`, `bounded`,
+  `RangeError` de `invoiceVatBreakdown`).
 
-La hausse est un ajustement **positif** de la même ligne d'ajustement que la
-remise de plafond (`order_discounts`, `kind = 'ceiling'`). Il faut vérifier au
-lot R2 que la facture et le Factur-X savent dire un ajustement signé, comme
-remise ou comme charge selon le signe. Si ce n'est pas le cas, le coût
-redevient celui d'une charge et le plan revient à Hugo **avant** d'écrire le
-lot.
+**Refusé, avec le cas réel nommé**, quand l'égalité ne peut pas tenir :
 
-### 2.4 « Exactement » — au centime près, et dans quel sens
+| Refus                                                                 | Pourquoi                                                                                                      |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| la base d'**un autre taux** bouge                                     | une remise fixe, le bon de fidélité ou le port se redistribuent : le complément ne compense pas un autre taux |
+| le bon d'origine est **déjà facturé**                                 | l'égalité ne vaut que dans une même facture (comme les corrections d'aujourd'hui)                             |
+| le complément tomberait dans **une autre facture** que le bon corrigé | même raison ; à établir : où le complément est daté (début de R2)                                             |
+| la cible est **nulle ou négative**                                    | une remise à seuil perdue, un port au même taux : rien à facturer au remplaçant                               |
+| une commande **sans société** (`exact_ht`)                            | le plafond y est déjà interdit (`basket-ceiling.ts:63-65`)                                                    |
 
-Sur une commande `line_ht`, le TTC vaut `ttcCentsOf(H, taux)`
-(`basket-ceiling.ts:36-46`). À 20 %, certains montants TTC ne sont atteints par
-**aucun** HT entier, et la TVA du bon se calcule par taux sur son net. L'égalité
-au centime est donc **impossible** dans certains cas.
+Le refus propose l'autre choix : « au prix du remplacement ».
 
-**La règle écrite** : au prix d'origine, le client paie **la même chose, à un
-centime TTC près, jamais plus** (le plus grand HT dont le TTC ne dépasse pas la
-cible, `ceilingNetHtOf`). Le test e2e vérifie « total après ≤ total avant, et
-avant − après ≤ 1 centime », pas l'égalité.
+**Après le geste.** Un « Corriger le livré » ou un second remplacement sur un
+bon qui porte un remplacement au prix d'origine désynchroniserait la cible.
+Règle proposée : il est **refusé** tant que ce remplacement existe, et le
+refus le dit (« ce bon porte un remplacement au prix commandé : il se défait
+d'abord »).
 
-« Ce qu'il aurait payé pour l'article commandé » se lit comme **la baisse du
-facturable du bon** (`dropCents`, `substitution-outcome.ts:145`). Elle contient
-l'effet des paliers et des remises du bon, et c'est voulu : le total du client
-ne bouge pas.
+### 2.4 Ce que l'écran compare
 
-### 2.5 Le `seen`, le journal et l'idempotence
+Le récapitulatif ne montre pas les TTC des bons (`terms.totalCents`, calculés
+par `ventilateVat` sur la fraction exacte, une autre règle que la facture :
+±1 centime possible). Au prix d'origine, il dit **la base HT par taux, avant
+et après, telle que la facture la prendra**, et « Le client paie la même
+chose ». Le contrôle « rien ne baisse » (`no_drop`) se fait sur la même base.
 
-- **Le `seen`** garde `ceilingCents ≥ 0` (la remise) et gagne `upliftCents ≥ 0`
-  (la hausse) et `pricing`. Rien n'est signé dans une valeur écrite : l'ancien
-  `seen` se relit sans conversion. `sameSubstitutionSeen` compare les trois.
-- **Le fait `order.supplement_recorded`** (`order-supplement-recorded.event.ts:20,
-70`) garde `ceilingCents` et gagne `upliftCents` et `pricing`, facultatifs à la
-  lecture. Un fait écrit ne change pas de forme.
-- **L'idempotence** : `intentSubject` hache `request.articles` et `request.seen`
-  (`substitution-desking.ts:113-121`). Une proposition d'avant se rejoue avec
-  SON payload relu, donc le même sujet. À vérifier au lot R1 par un test : la
-  validation d'une proposition stockée sans `pricing` n'est pas un conflit de
-  sujet.
-- **La promesse « jamais plus qu'avant »** est écrite dans `substitution-outcome.ts:35`,
-  dans le contrat (`totalAfterCents ≤ totalBeforeCents`, `accounting-substitution.ts:82-83`),
-  dans la doc d'état et dans `substitution-dialog.spec.ts`. Avec `replacement`,
-  elle devient fausse. Elle se réécrit dans le même lot que le calcul.
-- **Le libellé** `SUBSTITUTION_CEILING` (« Ramené au prix de l'article
-  remplacé »), imprimé sur la facture, ne vaut que pour une remise. La hausse
-  prend « Au prix de l'article remplacé » (à valider par Hugo).
+**Le coût réel** (estimé par `vitruve`) : une migration (le frais du
+complément, montant et taux, `CHECK > 0`, irréversible dès qu'une ligne est
+écrite), et 15 à 25 fichiers (termes du complément, TTC du bon,
+`FrozenInvoiceOrder` et son lecteur, `splitInvoiceOrder`, le dossier, les PDF
+du bon et de la facture, la cohérence facture-commande, les contrats). Le
+Factur-X est déjà générique (BG-21, BR-CO-12/13 : une clé et un motif).
+
+### 2.5 « Au prix du remplacement » : le mécanisme d'aujourd'hui, sans plafond
+
+- La correction et le complément restent **tels quels**, sans ajustement.
+- La promesse « le client ne paie jamais plus qu'avant » (`substitution-outcome.ts:35`,
+  le contrat `totalAfterCents ≤ totalBeforeCents`, la doc d'état, la spec du
+  dialogue) devient « … sauf au prix du remplacement », dans le même lot.
+
+### 2.6 Les deux schémas, le `seen`, le journal, l'idempotence
+
+- **Deux schémas** (v2) : une saisie stricte (`pricing` requis), une relecture
+  qui admet l'absence de `pricing` et la lit `legacy_ceiling` — le plafond
+  d'aujourd'hui, jamais offert à l'écran.
+- **Le `seen`** garde `ceilingCents ≥ 0`, gagne `upliftCents ≥ 0` et `pricing`
+  — rien de signé dans une valeur écrite.
+- **Le fait** `order.supplement_recorded` garde sa forme et gagne `upliftCents`
+  et `pricing`, facultatifs à la lecture.
+- **L'idempotence** : une proposition d'avant se rejoue avec son payload relu,
+  donc son sujet ; un test le prouve en R1.
 
 ## 3. Le geste — ce qui change à l'écran
 
@@ -171,39 +194,55 @@ irait. À proposer à Hugo séparément.
 
 ## 4. Lots
 
-| Lot | Contenu                                                                                                                                           | Touche        |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| R1  | `pricing`, les deux schémas (saisie, relecture), le `seen` et le fait ; test d'une proposition d'avant validée                                    | API, contrats |
-| R2  | L'ajustement vers une cible (remise ou hausse), `replacement` sans plafond, la facture et le Factur-X d'un ajustement signé, la promesse réécrite | API           |
-| R3  | Le dialogue : le choix du prix, « Proposer » → récapitulatif → « Valider »                                                                        | back-office   |
-| R4  | La doc d'état (`le-pointage-et-les-rattrapages.md`, « Un article remplacé ») ; ce plan retiré                                                     | doc           |
+| Lot | Contenu                                                                                                                                                                                                                                                                                               | Touche        |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| R1  | `pricing`, les deux schémas (saisie, relecture), le `seen` et le fait ; test d'une proposition d'avant validée                                                                                                                                                                                        | API, contrats |
+| R2  | Établir où le complément est daté (même facture) et que les commandes au compte sont `line_ht` ; la cible par `splitInvoiceOrder` ; la remise ou le **frais** du complément (migration) ; les cinq refus ; le verrou après le geste ; « au prix du remplacement » sans plafond ; la promesse réécrite | API           |
+| R3  | Le dialogue : le choix du prix, « Proposer » → récapitulatif → « Valider »                                                                                                                                                                                                                            | back-office   |
+| R4  | La doc d'état (`le-pointage-et-les-rattrapages.md`, « Un article remplacé ») ; ce plan retiré                                                                                                                                                                                                         | doc           |
 
 Chaque lot a ses tests aux trois niveaux là où il touche l'API : domaine (les
 deux options, plus cher / moins cher / égal, quantités différentes), handler,
-e2e (une proposition `as_ordered` moins chère validée puis facturée : le total
-du client ne bouge pas, à un centime près et jamais au-dessus).
+e2e (une proposition « au prix d'origine » validée puis facturée par la
+facture du mois, remplaçant plus cher **et** moins cher, quantités
+différentes, avec une remise de panier : base HT du taux, TVA et TTC de la
+facture **égaux au centime** à ceux d'avant).
 
 ## 5. Questions ouvertes
 
-1. **Le libellé de la hausse** sur la facture : « Au prix de l'article
-   remplacé » ?
-2. **Le récapitulatif** : dire l'écart en TTC seulement, ou aussi en HT ?
-   Proposé : TTC en gros, HT en petit.
-3. **Les autres « Lire l'aperçu »** (« Corriger le livré », « Un article en
-   plus ») : leur donner le même récapitulatif, dans un chantier à part ?
+1. **Les refus** du § 2.3 : refuser « au prix d'origine » quand un autre taux
+   bouge (une commande viennoiserie + boisson avec une remise fixe), plutôt
+   que d'accepter un centime d'écart ?
+2. **Le verrou** : un bon qui porte un remplacement au prix d'origine refuse
+   ensuite « Corriger le livré » et un second remplacement, tant qu'on ne l'a
+   pas défait ?
+3. **Le libellé** de l'ajustement : « Remplacement facturé au prix commandé
+   (10 × Croissant, CMD-…) » ?
+4. **Les autres « Lire l'aperçu »** : le même récapitulatif, dans un chantier
+   à part ?
 
 ## 6. Ce que `vitruve` a contredit (2026-11-30)
 
-Cinq objections bloquantes sur la v1, toutes reprises plus haut :
+**v1** (cinq bloquants) : le prix unitaire forcé (paliers et remises
+rejoués, unités mélangées, seconde entrée de prix), l'égalité TTC au
+centime impossible, la relecture des propositions en attente cassée par un
+`pricing` obligatoire dans un schéma strict.
 
-- l'option « prix unitaire forcé » (paliers et remises rejoués, unités
-  mélangées, seconde entrée de prix) ;
-- l'égalité au centime, impossible (§ 2.4) ;
-- la relecture des propositions en attente, que cassait un `pricing`
-  obligatoire dans un schéma strict (§ 2.2).
+**v3** (cinq bloquants) : une facture qui désigne un bien non livré (CGI
+242 nonies A) ; une mention qui n'a nulle part où vivre (elle ne s'affiche
+que sous « Non livré », dépend d'un complément, et la facture n'en a pas) ;
+le regroupement des lignes de facture par SKU qui l'aurait collée à d'autres
+croissants ; un fait sans complément que `order_supplement` refuse ; une
+version du bon sans changement de ligne que la base ne prévoit pas.
 
-Les sérieuses aussi : le fait du journal, l'idempotence, la promesse « jamais
-plus », le coût d'une charge, la troisième voie. **Reste non vérifié** : si la
-facture et le Factur-X savent dire un ajustement positif (§ 2.3, à établir au
-début de R2), et le nombre de propositions `substitution` en attente en
-production.
+**v4** (trois bloquants) : la correction déplace aussi la base **des autres
+taux** (remise fixe, bon de fidélité, port réparti au prorata) ; la cible ne
+se lit pas dans les remises figées, la facture les redécoupe ; une remise
+négative casse la facture — la majoration est un **frais**. Et : le
+récapitulatif comparait des TTC de bon, pas de facture ; même facture
+exigée ; cible nulle ; verrou après le geste.
+
+**v5** : l'égalité est exacte **par taux, au centime**, par le code de la
+facture, ou le geste est **refusé** en nommant le cas (§ 2.3). **Reste non
+vérifié** : où le complément est daté, et que toute commande au compte est
+`line_ht` (premier geste de R2).
