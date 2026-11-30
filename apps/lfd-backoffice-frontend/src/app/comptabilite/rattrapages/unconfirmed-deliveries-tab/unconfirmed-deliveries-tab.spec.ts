@@ -233,6 +233,17 @@ describe('UnconfirmedDeliveriesTab', () => {
     );
   });
 
+  it('un sous-compte dit son compte principal sous sa raison sociale', async () => {
+    const { page } = await render({
+      lists: [[order({ companyTradeName: 'Chalet Tutelière', parentCompanyName: 'Hip Hideout' })]],
+      permissions: READER,
+    });
+
+    expect(page.querySelector('[data-sub-account-of]')?.textContent).toContain(
+      'Sous-compte de Hip Hideout',
+    );
+  });
+
   it('sans enseigne, toujours trois lignes : la raison sociale en gras, puis dessous', async () => {
     const { page } = await render({ lists: [[order()]], permissions: READER });
 

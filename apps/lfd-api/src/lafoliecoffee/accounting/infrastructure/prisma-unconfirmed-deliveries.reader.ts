@@ -1,3 +1,4 @@
+import { companyDisplayName } from "@lfd/contracts";
 import { orderPretaxCents } from "@lfd/money";
 import { Injectable } from "@nestjs/common";
 
@@ -59,7 +60,13 @@ export class PrismaUnconfirmedDeliveriesReader extends UnconfirmedDeliveriesRead
         createdAt: true,
         billedCompanyId: true,
         receivedOn: true,
-        company: { select: { raisonSociale: true, enseigne: true } },
+        company: {
+          select: {
+            raisonSociale: true,
+            enseigne: true,
+            parentCompany: { select: { raisonSociale: true, enseigne: true } },
+          },
+        },
         deliveryNotes: {
           where: { rank: { gt: FIRST_RANK }, status: { in: [...PENDING_NOTE_STATUSES] } },
           orderBy: { serviceDay: "asc" },
@@ -78,6 +85,10 @@ export class PrismaUnconfirmedDeliveriesReader extends UnconfirmedDeliveriesRead
               companyId: row.companyId,
               companyName: row.company?.raisonSociale ?? "",
               companyTradeName: row.company?.enseigne.trim() ?? "",
+              parentCompanyName:
+                row.company?.parentCompany === null || row.company?.parentCompany === undefined
+                  ? null
+                  : companyDisplayName(row.company.parentCompany),
               serviceDay: row.requestedDeliveryDate.toISOString().slice(0, DAY_LENGTH),
               fulfillmentMethod: row.fulfillmentMethod === "pickup" ? "pickup" : "delivery",
               totalHtCents: orderPretaxCents(row),

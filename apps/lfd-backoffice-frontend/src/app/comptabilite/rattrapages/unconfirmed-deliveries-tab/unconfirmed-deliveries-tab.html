@@ -67,6 +67,14 @@
       <span class="udt-client">
         <span class="udt-client-name" data-client-name>{{ of(row).clientName }}</span>
         <span class="udt-client-legal" data-client-legal>{{ of(row).legalName }}</span>
+        @if (of(row).order.parentCompanyName; as parent) {
+          <!-- Un sous-compte se rattache à son principal (Hugo, 2026-11-30). -->
+          <fold-badge
+            variant="neutral"
+            [content]="'Sous-compte de ' + parent"
+            data-sub-account-of
+          />
+        }
         <a
           class="udt-client-sheet"
           [routerLink]="['/comptes-clients', of(row).order.companyId]"

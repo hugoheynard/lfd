@@ -17,6 +17,12 @@ export interface UnconfirmedDeliveryView {
   readonly companyName: string;
   /** L'enseigne, le nom commercial ; `""` quand la société n'en a pas. */
   readonly companyTradeName: string;
+  /**
+   * Le compte principal d'un sous-compte, sous le nom où il se reconnaît
+   * (l'enseigne, sinon la raison sociale) ; `null` : pas un sous-compte.
+   * Facultatif : un serveur plus ancien ne le sert pas.
+   */
+  readonly parentCompanyName?: string | null;
   /** `AAAA-MM-JJ` — le jour de retrait ou de livraison demandé. */
   readonly serviceDay: string;
   readonly fulfillmentMethod: "pickup" | "delivery";
