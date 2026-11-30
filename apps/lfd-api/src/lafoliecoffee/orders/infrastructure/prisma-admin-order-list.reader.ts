@@ -53,7 +53,13 @@ const ADMIN_ROW_SELECT = {
   entryOrigin: true,
   entryShortcut: true,
   createdAt: true,
-  company: { select: { raisonSociale: true, enseigne: true } },
+  company: {
+    select: {
+      raisonSociale: true,
+      enseigne: true,
+      parentCompany: { select: { raisonSociale: true, enseigne: true } },
+    },
+  },
   placedBy: { select: { email: true, firstName: true, lastName: true } },
 } satisfies Prisma.OrderSelect;
 
@@ -274,6 +280,10 @@ function toAdminRow(row: AdminRow): AdminOrderRow {
     customerLabel: customerLabelOf(row),
     companyId: row.companyId,
     companyDisplayName: row.company === null ? null : companyDisplayName(row.company),
+    parentCompanyDisplayName:
+      row.company?.parentCompany === null || row.company?.parentCompany === undefined
+        ? null
+        : companyDisplayName(row.company.parentCompany),
     origin: orderOriginOf(row),
     entryOrigin: orderEntryOriginOf(row),
   };

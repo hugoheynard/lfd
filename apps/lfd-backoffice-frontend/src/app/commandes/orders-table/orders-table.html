@@ -46,6 +46,14 @@
           @if (row.customerLabel !== shop) {
             <span class="ot-legal" data-legal-name>{{ row.customerLabel }}</span>
           }
+          @if (row.parentCompanyDisplayName; as parent) {
+            <!-- Un site se rattache à son principal (Hugo, 2026-11-30). -->
+            <fold-badge
+              variant="neutral"
+              [content]="'Sous-compte de ' + parent"
+              data-sub-account-of
+            />
+          }
         </span>
       } @else {
         <span data-customer>{{ row.customerLabel }}</span>

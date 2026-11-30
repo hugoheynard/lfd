@@ -143,6 +143,19 @@ describe('OrdersTable', () => {
     expect(account.querySelector('[data-paid-by-card]')).toBeNull();
   });
 
+  it('un sous-compte dit son compte principal sous la raison sociale', () => {
+    const el = render(
+      [row({ companyDisplayName: 'Chalet Tutelière', parentCompanyDisplayName: 'Hip Hideout' })],
+      true,
+    ).nativeElement as HTMLElement;
+    expect(el.querySelector('[data-sub-account-of]')?.textContent).toContain(
+      'Sous-compte de Hip Hideout',
+    );
+    expect(
+      (render([row()], true).nativeElement as HTMLElement).querySelector('[data-sub-account-of]'),
+    ).toBeNull();
+  });
+
   it("une commande d'avant la distinction n'a pas de badge de clientèle", () => {
     const el = render([row({ clientele: null })], true).nativeElement as HTMLElement;
     expect(el.querySelector('fold-badge[data-clientele]')).toBeNull();

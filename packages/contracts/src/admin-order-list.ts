@@ -126,6 +126,12 @@ export interface AdminOrderRow {
    */
   readonly companyDisplayName: string | null;
   /**
+   * Le compte principal d'un sous-compte, sous le nom où il se reconnaît ;
+   * `null` : la société n'est le site d'aucun principal, ou pas de société.
+   * Facultatif : un serveur plus ancien ne le sert pas.
+   */
+  readonly parentCompanyDisplayName?: string | null;
+  /**
    * Par quelle porte elle est entrée — cf. {@link OrderOrigin}. Remplace le
    * booléen `fromSubscription` : deux façons de dire la provenance sur la même
    * ligne finissaient par se contredire dès qu'une troisième porte s'ouvrait,
