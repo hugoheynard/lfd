@@ -37,3 +37,28 @@ describe('DossierInvoice — les quantités', () => {
     expect(text).not.toContain('3000');
   });
 });
+
+describe('DossierInvoice — les promotions', () => {
+  it('dit sous le produit le prix brut avant la promotion, et son nom, comme la facture émise', () => {
+    const base = dossier().invoice;
+    const [pain] = base.lines;
+    if (pain === undefined) {
+      throw new TypeError('la fixture du dossier porte une ligne de pain');
+    }
+    const promoted: InvoiceDossierLineView = {
+      ...pain,
+      priceDiscount: { grossUnitPriceMillicents: 1_100_000, labels: ['Rentrée'] },
+    };
+
+    const el = render({ ...base, lines: [promoted] });
+    const note = el.querySelector('[data-price-discount]')?.textContent ?? '';
+
+    expect(note).toContain('Prix brut HT');
+    expect(note).toContain('11,00');
+    expect(note).toContain('promotion Rentrée');
+  });
+
+  it('une ligne sans promotion ne dit rien de plus', () => {
+    expect(render(dossier().invoice).querySelector('[data-price-discount]')).toBeNull();
+  });
+});

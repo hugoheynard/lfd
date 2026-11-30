@@ -28,6 +28,13 @@
               >vendu aussi sous «&nbsp;{{ row.otherLabels.join(' », « ') }}&nbsp;»</span
             >
           }
+          @if (row.priceDiscount; as promo) {
+            <!-- Comme la facture émise : le brut avant la promotion, et ses noms. -->
+            <span class="muted" data-price-discount
+              >Prix brut HT {{ unitPrice(promo.grossUnitPriceMillicents) }} · promotion
+              {{ promo.labels.join(', ') }}</span
+            >
+          }
         </span>
       </ng-template>
       <ng-template foldCell="period" let-row>{{ period(row) }}</ng-template>

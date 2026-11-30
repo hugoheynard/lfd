@@ -55,6 +55,15 @@ export interface InvoiceDossierLineView {
   readonly label: string;
   /** « vendu aussi sous… ». */
   readonly otherLabels: readonly string[];
+  /**
+   * La promotion « dans le prix affiché » qui a fait ce prix, comme la facture
+   * émise l'imprime sous la désignation : le prix brut HT avant elle, et ses
+   * noms. Absente : aucune, ou elle ne se chiffre pas honnêtement.
+   */
+  readonly priceDiscount?: {
+    readonly grossUnitPriceMillicents: number;
+    readonly labels: readonly string[];
+  };
   /** L'unité de la quantité (UN/ECE Rec 20) : `H87` (pièce) ou `KGM` (vente au poids). */
   readonly unitCode: InvoiceUnitCodeView;
   /**

@@ -53,7 +53,7 @@ export class DossierInvoice {
   ];
 
   protected readonly rowKey = (line: InvoiceDossierLineView): string =>
-    `${line.sku}|${line.unitCode}|${String(line.unitPriceMillicents)}|${String(line.vatRate)}`;
+    `${line.sku}|${line.unitCode}|${String(line.unitPriceMillicents)}|${String(line.vatRate)}|${line.priceDiscount?.labels.join(',') ?? ''}`;
 
   protected readonly euros = euros;
   protected readonly unitPrice = unitPrice;
