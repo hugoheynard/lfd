@@ -1,6 +1,6 @@
 # Plan — le prix d'un article remplacé, et le geste en deux temps
 
-> 📝 **Plan à valider par Hugo** (écrit le 2026-11-30, v6 : une remise seule, exacte au centime, ou refusée). Aucune ligne n'est
+> 📝 **Plan à valider par Hugo** (écrit le 2026-11-30, v8 : la remise exacte de la v6, affichée sous la ligne du remplaçant). Aucune ligne n'est
 > bâtie. Il touche l'argent (le prix facturé d'un complément) : il passe par
 > `vitruve` avant Hugo (CLAUDE.md, § 9 bis).
 >
@@ -135,6 +135,41 @@ Règle proposée : il est **refusé** tant que ce remplacement existe, et le
 refus le dit (« ce bon porte un remplacement au prix commandé : il se défait
 d'abord »).
 
+### 2.3 bis La remise se voit sous la ligne du remplaçant (v8)
+
+Hugo veut **voir la remise sous l'article** remplacé (2026-11-30). La v7 la
+faisait naître dans le moteur de prix (un étage `substitution`) : `vitruve`
+l'a écartée (§ 6) — une seconde entrée de prix, une cible déduite deux fois
+avec une remise en pourcentage, un arrondi que la remise globale ne pouvait
+pas rattraper, un plancher qui faisait taire toute la remise.
+
+**La v8 ne change pas le calcul, seulement ce qu'on lit.** Le complément d'un
+remplacement ne contient **que** le remplaçant. Sa remise de plafond (§ 2.3,
+exacte, calculée par le code de la facture) le concerne donc tout entier : on
+l'**affiche sous sa ligne**.
+
+- **Le bon du complément** : sous « 8 × Pain au chocolat », « Remplacement de
+  10 × Croissant (CMD-…) — ramené au prix commandé : −0,80 € HT ».
+- **La facture du mois (PDF)** : la même ligne, sous l'article. Pour que la
+  remise reste attachée à **ses** pains au chocolat, la ligne d'un complément
+  de remplacement ne se regroupe pas avec les autres (sa clé de regroupement
+  porte le remplacement, comme elle porte déjà une promotion :
+  `priceDiscountKey`).
+- **Le Factur-X** : la remise reste une **remise de document** (BG-20), avec
+  son motif « Remplacement de 10 × Croissant, ramené au prix commandé » ; une
+  note de ligne (BT-127) sur le pain au chocolat le cite. Aucun montant ne
+  change de place : BT-131 reste le montant de ligne au prix de la chaîne,
+  la base du taux reste exacte.
+- **Une promotion du remplaçant** reste lue comme aujourd'hui, sous la ligne,
+  et la remise de remplacement s'affiche juste en dessous : deux lignes, deux
+  raisons, pas un pourcentage mêlé.
+
+**Ce que ça coûte** : aucun étage de prix, aucun type de règle, aucune
+migration. Le lecteur du remplacement pour un complément (ce qui existe :
+`OrderSubstitutionsReader`, `substitution-mentions.ts`), sa ligne sous
+l'article dans le PDF du bon et dans le PDF de la facture, la clé de
+regroupement de la facture, le motif et la note du Factur-X.
+
 ### 2.4 Ce que l'écran compare
 
 Le récapitulatif ne montre pas les TTC des bons (`terms.totalCents`, calculés
@@ -191,12 +226,13 @@ irait. À proposer à Hugo séparément.
 
 ## 4. Lots
 
-| Lot | Contenu                                                                                                                                                                                                                                                                                 | Touche        |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| R1  | `pricing`, les deux schémas (saisie, relecture), le `seen` et le fait ; test d'une proposition d'avant validée                                                                                                                                                                          | API, contrats |
-| R2  | Établir où le complément est daté (même facture) et que les commandes au compte sont `line_ht` ; la remise de plafond calculée par `splitInvoiceOrder` (exacte en HT par taux) ; les refus ; le verrou après le geste ; « au prix du remplacement » sans plafond ; la promesse réécrite | API           |
-| R3  | Le dialogue : le choix du prix, « Proposer » → récapitulatif → « Valider »                                                                                                                                                                                                              | back-office   |
-| R4  | La doc d'état (`le-pointage-et-les-rattrapages.md`, « Un article remplacé ») ; ce plan retiré                                                                                                                                                                                           | doc           |
+| Lot | Contenu                                                                                                                                                                                                                                                  | Touche        |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| R1  | `pricing`, les deux schémas (saisie, relecture), le `seen` et le fait ; test d'une proposition d'avant validée                                                                                                                                           | API, contrats |
+| R2  | Établir où le complément est daté et que les commandes au compte sont `line_ht` ; la remise de plafond calculée par `splitInvoiceOrder`, exacte en HT par taux ; les refus ; le verrou ; « au prix du remplacement » sans plafond ; la promesse réécrite | API           |
+| R2b | La remise affichée sous la ligne du remplaçant : bon du complément, facture du mois (et sa clé de regroupement), motif et note du Factur-X (§ 2.3 bis)                                                                                                   | API           |
+| R3  | Le dialogue : le choix du prix, « Proposer » → récapitulatif → « Valider »                                                                                                                                                                               | back-office   |
+| R4  | La doc d'état (`le-pointage-et-les-rattrapages.md`, « Un article remplacé ») ; ce plan retiré                                                                                                                                                            | doc           |
 
 Chaque lot a ses tests aux trois niveaux là où il touche l'API : domaine (les
 deux options, plus cher / moins cher / égal, quantités différentes), handler,
@@ -249,3 +285,15 @@ prix commandé ; moins cher, le client paie moins. Le frais de la v5 et sa
 migration disparaissent. **Reste non
 vérifié** : où le complément est daté, et que toute commande au compte est
 `line_ht` (premier geste de R2).
+
+**v7** (trois bloquants) : un étage de prix `substitution` pour voir la remise
+sous la ligne. La cible, déjà nette des remises, était déduite une seconde fois
+par les remises de panier rejouées sur le complément ; le prix arrondi par
+défaut laissait la remise globale sans rien à rattraper (et un centime
+irrattrapable au-delà de 500 pièces) ; le plancher passait après l'étage et
+faisait taire toute remise de ligne. Et : `PriceStage` est le type des
+**règles** (saisie, journal, écran de tarification), une seconde entrée dans
+la fonction qui facture, le poids (prix au kilo), un pourcentage mêlé.
+
+**v8** : rien ne change au calcul de la v6 ; sa remise, qui porte sur un
+complément d'une seule ligne, s'**affiche** sous cette ligne (§ 2.3 bis).
