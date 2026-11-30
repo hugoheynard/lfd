@@ -648,3 +648,104 @@ describe('ProductTile — les allergènes en galerie', () => {
     );
   });
 });
+
+describe('ProductTile — la quantité tapée entre « − » et « + » (Hugo, 2026-11-30)', () => {
+  let fixture: ComponentFixture<ProductTile>;
+  let set: number[];
+
+  beforeEach(() => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ imports: [ProductTile] });
+    fixture = TestBed.createComponent(ProductTile);
+    set = [];
+    fixture.componentInstance.quantitySet.subscribe((n) => set.push(n));
+  });
+
+  const el = (): HTMLElement => fixture.nativeElement as HTMLElement;
+  const field = (): HTMLInputElement | null =>
+    el().querySelector<HTMLInputElement>('.steps fold-number-input.typed input');
+
+  function type(value: string, leave: 'blur' | 'enter' = 'blur'): void {
+    const input = field();
+    if (input === null) {
+      throw new Error('champ de quantité absent');
+    }
+    input.value = value;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(
+      leave === 'blur'
+        ? new FocusEvent('focusout', { bubbles: true })
+        : new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+    );
+    fixture.detectChanges();
+  }
+
+  function show(product: ShopItemView, quantity: number): void {
+    fixture.componentRef.setInput('product', product);
+    fixture.componentRef.setInput('quantity', quantity);
+    set = [];
+    fixture.detectChanges();
+  }
+
+  it('est posé entre les deux boutons, nommé par l’article', () => {
+    show(TEST_ITEMS[0] as ShopItemView, 3);
+    const steps = [...(el().querySelector('.steps')?.children ?? [])].map((c) =>
+      c.tagName.toLowerCase(),
+    );
+    expect(steps).toEqual(['button', 'label', 'fold-number-input', 'button']);
+    expect(field()?.value).toBe('3');
+    const label = el().querySelector<HTMLLabelElement>('.steps label');
+    expect(label?.textContent?.trim()).toBe(
+      FR.cart.quantityAria.replace('{name}', TEST_ITEMS[0]?.name ?? ''),
+    );
+    expect(label?.htmlFor).toBe(field()?.id);
+  });
+
+  it('émet la valeur tapée, sur Entrée comme en quittant', () => {
+    show(TEST_ITEMS[0] as ShopItemView, 0);
+    expect(field()?.value).toBe('');
+    type('12', 'enter');
+    expect(set).toEqual([12]);
+  });
+
+  it('relève une saisie sous le minimum et le montre', () => {
+    show({ ...(TEST_ITEMS[0] as ShopItemView), minQuantity: 6 }, 0);
+    type('2');
+    expect(set).toEqual([6]);
+    expect(field()?.value).toBe('6');
+  });
+
+  it('vide ou zéro retire la ligne', () => {
+    show(TEST_ITEMS[0] as ShopItemView, 4);
+    type('');
+    expect(set).toEqual([0]);
+    // Le panier a répondu, puis l'article est repris : zéro le retire encore.
+    show(TEST_ITEMS[0] as ShopItemView, 0);
+    show(TEST_ITEMS[0] as ShopItemView, 5);
+    type('0');
+    expect(set).toEqual([0]);
+  });
+
+  it('n’émet rien quand la quantité ne change pas', () => {
+    show(TEST_ITEMS[0] as ShopItemView, 4);
+    type('4');
+    expect(set).toEqual([]);
+  });
+
+  it('au poids, ramène les grammes au pas et au minimum, et se nomme en grammes', () => {
+    show(
+      {
+        ...(TEST_ITEMS[0] as ShopItemView),
+        saleUnit: 'weight',
+        weightStepGrams: 250,
+        weightMinGrams: 400,
+      },
+      0,
+    );
+    type('100');
+    expect(set).toEqual([500]);
+    expect(el().querySelector('.steps label')?.textContent?.trim()).toBe(
+      FR.cart.weightAria.replace('{name}', TEST_ITEMS[0]?.name ?? ''),
+    );
+  });
+});

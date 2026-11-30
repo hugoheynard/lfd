@@ -17,6 +17,8 @@ export class StorefrontActions {
   readonly productAdded = new Subject<string>();
   /** Le « − » d'une tuile de la vitrine : une pièce de moins. */
   readonly productRemoved = new Subject<string>();
+  /** La quantité tapée dans une tuile, déjà ramenée aux crans : `0` retire la ligne. */
+  readonly productQuantitySet = new Subject<{ readonly sku: string; readonly quantity: number }>();
   /** Le rayon qu'ouvre une annonce. */
   readonly shelfOpened = new Subject<string>();
 }

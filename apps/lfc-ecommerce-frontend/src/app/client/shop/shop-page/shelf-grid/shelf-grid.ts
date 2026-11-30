@@ -9,6 +9,7 @@ import { ClientCart } from '../../../cart/client-cart.service';
 import { ClientCopyService } from '../../../copy/client-copy.service';
 import { ProductTile } from '../../product-tile/product-tile';
 import { CartAnnouncer } from '../../cart-announcer.service';
+import { PieceQuantity } from '../../piece-quantity.service';
 import { ShopCatalogue } from '../../shop-catalogue.store';
 import { composedCells } from '../../storefront/composed-cells';
 import { StorefrontActions } from '../../storefront/storefront-actions';
@@ -78,6 +79,7 @@ export class ShelfGrid {
   private readonly audience = inject(ProductAudience);
   private readonly entries = inject(CartEntries);
   private readonly announcer = inject(CartAnnouncer);
+  private readonly pieceQuantity = inject(PieceQuantity);
 
   /** Ce que le catalogue sert — un objet peut montrer un article d'un autre rayon. */
   private readonly served = computed(() => new Set(this.catalogue.items().map((item) => item.sku)));
@@ -139,7 +141,18 @@ export class ShelfGrid {
     this.announcer.announce(sku);
   }
 
+  /**
+   * La quantité tapée dans une tuile : POSÉE comme depuis la fiche, par la
+   * même porte (compte de l'entrée, mesure d'audience, annonce).
+   */
+  protected setPiece(sku: string, quantity: number): void {
+    this.pieceQuantity.set(sku, quantity);
+  }
+
   constructor() {
+    this.actions.productQuantitySet.pipe(takeUntilDestroyed()).subscribe(({ sku, quantity }) => {
+      this.setPiece(sku, quantity);
+    });
     this.actions.productAdded.pipe(takeUntilDestroyed()).subscribe((sku) => {
       this.addPiece(sku);
     });

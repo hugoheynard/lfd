@@ -7,6 +7,7 @@ import {
   quantityLabel,
   requestedLine,
   stepOf,
+  typedQuantity,
   type SaleTerms,
 } from './sale-unit';
 
@@ -94,5 +95,47 @@ describe('sale-unit', () => {
       saleUnit: 'weight',
     });
     expect(requestedLine('VIE-001', 2, piece)).toEqual({ sku: 'VIE-001', quantity: 2 });
+  });
+
+  describe('typedQuantity — la saisie suit les crans des boutons', () => {
+    const minimumSix: SaleTerms = { minQuantity: 6 };
+
+    it('rend la valeur tapée telle quelle pour une pièce sans minimum', () => {
+      expect(typedQuantity(piece, 12)).toBe(12);
+    });
+
+    it('retire la ligne sur vide, zéro ou négatif', () => {
+      expect(typedQuantity(piece, null)).toBe(0);
+      expect(typedQuantity(piece, 0)).toBe(0);
+      expect(typedQuantity(piece, -3)).toBe(0);
+    });
+
+    it('arrondit une pièce décimale au cran supérieur', () => {
+      expect(typedQuantity(piece, 2.4)).toBe(3);
+    });
+
+    it('monte au minimum de pièces sous lui', () => {
+      expect(typedQuantity(minimumSix, 3)).toBe(6);
+      expect(typedQuantity(minimumSix, 8)).toBe(8);
+    });
+
+    it('au poids, monte au premier multiple du pas qui atteint le minimum', () => {
+      expect(typedQuantity(byWeight(250, 400), 100)).toBe(500);
+      expect(typedQuantity(byWeight(250, 400), 600)).toBe(750);
+      expect(typedQuantity(byWeight(250, null), 250)).toBe(250);
+    });
+
+    it("n'admet rien au poids sans pas", () => {
+      expect(typedQuantity(byWeight(null, null), 500)).toBe(0);
+    });
+
+    it('redescend au dernier cran sous le plafond du jour', () => {
+      expect(typedQuantity(piece, 20, 7)).toBe(7);
+      expect(typedQuantity(byWeight(250, 400), 2000, 1100)).toBe(1000);
+    });
+
+    it('ne laisse rien prendre quand le plafond est sous la première quantité', () => {
+      expect(typedQuantity(minimumSix, 10, 4)).toBe(0);
+    });
   });
 });

@@ -1,5 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
-import { FoldBadgeComponent, FoldIconComponent } from 'fold-ng';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  output,
+} from '@angular/core';
+import { FoldBadgeComponent, FoldIconComponent, FoldNumberInputComponent } from 'fold-ng';
 
 import { ClientCopyService, fill } from '../../../client/copy/client-copy.service';
 import type { ShopItemView } from '@lfd/contracts';
@@ -34,7 +42,14 @@ import {
 } from '../shop-price-basis.service';
 import { ProVisit } from '../pro-visit.service';
 import { FulfillmentOfferLabels } from '../promotion-offers';
-import { pieceMinimumOf, quantityLabel, saleUnitOf } from '../sale-unit';
+import {
+  isSoldByWeight,
+  pieceMinimumOf,
+  quantityLabel,
+  saleUnitOf,
+  stepOf,
+  typedQuantity,
+} from '../sale-unit';
 import { ShelfStockToday } from '../shelf-stock-today.store';
 
 /**
@@ -67,7 +82,13 @@ let tileSequence = 0;
 @Component({
   selector: 'app-product-tile',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FoldBadgeComponent, FoldIconComponent, HouseMark, FavoriteToggle],
+  imports: [
+    FoldBadgeComponent,
+    FoldIconComponent,
+    FoldNumberInputComponent,
+    HouseMark,
+    FavoriteToggle,
+  ],
   templateUrl: './product-tile.html',
   styleUrl: './product-tile.scss',
 })
@@ -88,6 +109,12 @@ export class ProductTile {
   readonly added = output<void>();
   /** Le « − » : une pièce de moins. N'existe qu'une fois l'article au panier. */
   readonly removed = output<void>();
+  /**
+   * La quantité TAPÉE dans le champ, déjà ramenée aux crans des boutons
+   * ({@link typedQuantity}) : `0` retire la ligne. Jamais émise si elle ne
+   * change rien.
+   */
+  readonly quantitySet = output<number>();
 
   /**
    * La mise en page du best-seller : sur toute forme autre que la carte 1×1,
@@ -350,4 +377,44 @@ export class ProductTile {
     const share = this.side() === 'left' || this.side() === 'right' ? 0.5 : 1;
     return `(min-width: 900px) ${Math.round(desk * 20 * share)}vw, ${Math.min(pile, 2) * 50}vw`;
   });
+
+  /**
+   * Le brouillon du champ : ce qui est au panier, vide à zéro. Lié en deux sens
+   * au champ — il suit la frappe, et c'est en le reposant à la valeur retenue
+   * qu'une saisie hors cran (« 3 » sous un minimum de 6) se corrige à l'écran.
+   */
+  protected readonly typed = linkedSignal<number | null>(() => this.quantity() || null);
+
+  /**
+   * La dernière quantité demandée, réalignée sur le panier : une sortie du
+   * champ suivie d'une autre (Entrée puis focus perdu) ne demande pas deux fois.
+   */
+  private readonly sent = linkedSignal(() => this.quantity());
+
+  /** Le pas des flèches du clavier : une pièce, ou le pas de l'article au poids. */
+  protected readonly typedStep = computed(() => stepOf(this.product()) ?? 1);
+
+  /** « Quantité de Croissant », ou « Poids de …, en grammes » — les mots du panier. */
+  protected readonly typedLabel = computed(() => {
+    const cart = this.t().cart;
+    return fill(isSoldByWeight(this.product()) ? cart.weightAria : cart.quantityAria, {
+      name: this.product().name,
+    });
+  });
+
+  /**
+   * La saisie se retient en quittant le champ ou sur Entrée, pas à chaque
+   * touche : « 12 » passerait sinon par « 1 », que le minimum relèverait sous
+   * les doigts. Le reste d'aujourd'hui plafonne, comme pour le « + ».
+   */
+  protected commitTyped(): void {
+    const state = this.shelfState();
+    const ceiling = state === null || state === 'absent' ? null : state.left;
+    const next = typedQuantity(this.product(), this.typed(), ceiling);
+    this.typed.set(next || null);
+    if (next !== this.sent()) {
+      this.sent.set(next);
+      this.quantitySet.emit(next);
+    }
+  }
 }

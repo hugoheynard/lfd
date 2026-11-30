@@ -548,6 +548,84 @@ describe('ProductSheet', () => {
 
     expect(el().querySelector('[data-allergens]')).toBeNull();
   });
+
+  describe('la quantité tapée (Hugo, 2026-11-30)', () => {
+    const field = (): HTMLInputElement | null =>
+      el().querySelector<HTMLInputElement>('fold-number-input.typed input');
+
+    function type(value: string, leave: 'blur' | 'enter' = 'blur'): void {
+      const input = field();
+      if (input === null) {
+        throw new Error('champ de quantité absent');
+      }
+      input.value = value;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      // Le navigateur rend la frappe avant que le champ ne perde le focus.
+      fixture.detectChanges();
+      input.dispatchEvent(
+        leave === 'blur'
+          ? new FocusEvent('focusout', { bubbles: true })
+          : new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+      );
+      fixture.detectChanges();
+    }
+
+    it('se nomme par l’article pour un lecteur d’écran', () => {
+      mount(TEST_ITEMS[0] as ShopItemView, 0, true);
+      const label = el().querySelector<HTMLLabelElement>('.picker label.sr-only');
+      expect(label?.textContent?.trim()).toBe(
+        FR.cart.quantityAria.replace('{name}', TEST_ITEMS[0]?.name ?? ''),
+      );
+      expect(label?.htmlFor).toBe(field()?.id);
+    });
+
+    it('pose la valeur tapée dans le brouillon, sur Entrée comme en quittant', () => {
+      mount(TEST_ITEMS[0] as ShopItemView, 0, true);
+      type('12', 'enter');
+      expect(el().querySelector('app-quantity-rail .qty')?.textContent?.trim()).toBe('12');
+      expect(cta()?.textContent).toContain('Ajouter 12');
+      click(cta());
+      expect(set).toEqual([12]);
+    });
+
+    it('relève une saisie sous le minimum de pièces, à l’écran compris', () => {
+      mount({ ...(TEST_ITEMS[0] as ShopItemView), minQuantity: 6 }, 0, true);
+      type('3');
+      expect(field()?.value).toBe('6');
+      expect(cta()?.textContent).toContain('Ajouter 6');
+    });
+
+    it('sans ligne au panier, vide revient à la première quantité', () => {
+      mount(TEST_ITEMS[0] as ShopItemView, 0, true);
+      type('');
+      expect(field()?.value).toBe('1');
+      expect(cta()?.textContent).toContain('Ajouter 1');
+    });
+
+    it('avec une ligne au panier, zéro la retire au clic du pied', () => {
+      mount(TEST_ITEMS[0] as ShopItemView, 4, true);
+      type('0');
+      click(cta());
+      expect(set).toEqual([0]);
+    });
+
+    it('au poids, ramène les grammes tapés au pas et au minimum', () => {
+      mount(
+        {
+          ...(TEST_ITEMS[0] as ShopItemView),
+          saleUnit: 'weight',
+          weightStepGrams: 250,
+          weightMinGrams: 400,
+        },
+        0,
+        true,
+      );
+      type('600');
+      expect(field()?.value).toBe('750');
+      click(cta());
+      expect(set).toEqual([750]);
+    });
+  });
 });
 
 describe('ProductSheet — la suggestion du staff (RS2, fiche)', () => {

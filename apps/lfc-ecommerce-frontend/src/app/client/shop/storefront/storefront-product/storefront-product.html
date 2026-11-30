@@ -9,5 +9,6 @@
     (opened)="actions.productOpened.next(piece.sku)"
     (added)="actions.productAdded.next(piece.sku)"
     (removed)="actions.productRemoved.next(piece.sku)"
+    (quantitySet)="actions.productQuantitySet.next({ sku: piece.sku, quantity: $event })"
   />
 }

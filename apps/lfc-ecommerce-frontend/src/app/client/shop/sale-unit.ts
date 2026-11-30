@@ -148,3 +148,31 @@ export function requestedLine(
 export function lineTermsOf(frozen: OrderSaleUnit | undefined, item: SaleTerms | null): SaleTerms {
   return frozen === undefined ? (item ?? {}) : { saleUnit: frozen };
 }
+
+/**
+ * **La quantité qu'un champ tapé pose** — la même arithmétique que « + » et
+ * « − » ({@link firstQuantityOf}, {@link stepOf}), jamais une seconde.
+ *
+ * Vide, zéro ou négatif retire la ligne (rend `0`, comme le « − » sous la
+ * première quantité). Sinon, la valeur monte au premier cran valide — le
+ * minimum, puis un multiple du pas — et redescend au dernier cran sous le
+ * plafond (`ceiling`, le reste du jour) s'il y en a un ; sous la première
+ * quantité, le plafond ne laisse rien prendre. Un article au poids sans pas
+ * n'admet rien : `0`.
+ */
+export function typedQuantity(
+  item: SaleTerms,
+  typed: number | null,
+  ceiling: number | null = null,
+): number {
+  const first = firstQuantityOf(item);
+  const step = stepOf(item);
+  if (typed === null || !Number.isFinite(typed) || typed <= 0 || first === null || step === null) {
+    return 0;
+  }
+  const up = typed <= first ? first : first + Math.ceil((typed - first) / step) * step;
+  if (ceiling === null || up <= ceiling) {
+    return up;
+  }
+  return ceiling < first ? 0 : first + Math.floor((ceiling - first) / step) * step;
+}

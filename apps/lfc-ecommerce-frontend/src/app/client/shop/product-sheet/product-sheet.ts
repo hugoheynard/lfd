@@ -11,7 +11,7 @@ import {
   untracked,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { FoldCalloutComponent, FoldDisclosureComponent } from 'fold-ng';
+import { FoldCalloutComponent, FoldDisclosureComponent, FoldNumberInputComponent } from 'fold-ng';
 
 import { formatCents, formatMillicents } from '../../../client/format-money';
 import { ClientDialog } from '../../../client/dialog/client-dialog';
@@ -46,6 +46,8 @@ import {
   nextQuantity,
   previousQuantity,
   quantityLabel,
+  stepOf,
+  typedQuantity,
 } from '../sale-unit';
 import { StaffProductSuggestion } from '../../suggestions/staff-product-suggestion.service';
 import { StaffSuggestionCard } from '../../suggestions/staff-suggestion-card/staff-suggestion-card';
@@ -84,6 +86,7 @@ export type SheetCtaState = 'add' | 'update' | 'inCart';
     HouseMark,
     NgTemplateOutlet,
     QuantityRail,
+    FoldNumberInputComponent,
     StaffSuggestionCard,
   ],
   templateUrl: './product-sheet.html',
@@ -466,5 +469,44 @@ export class ProductSheet {
     if (this.ctaState() !== 'inCart') {
       this.quantitySet.emit(this.draft());
     }
+  }
+
+  /**
+   * Le champ tapé après les raccourcis : il montre le brouillon et le suit, et
+   * se lie en deux sens pour qu'une saisie hors cran se corrige à l'écran.
+   */
+  protected readonly typed = linkedSignal<number | null>(() => this.draft() || null);
+
+  /** Le pas des flèches du clavier : une pièce, ou le pas de l'article au poids. */
+  protected readonly typedStep = computed(() => {
+    const product = this.product();
+    return product === null ? 1 : (stepOf(product) ?? 1);
+  });
+
+  /** « Quantité de Croissant », ou « Poids de …, en grammes » — les mots du panier. */
+  protected readonly typedLabel = computed(() => {
+    const cart = this.t().cart;
+    return fill(this.byWeight() ? cart.weightAria : cart.quantityAria, {
+      name: this.product()?.name ?? '',
+    });
+  });
+
+  /**
+   * Retient la saisie en quittant le champ ou sur Entrée, aux crans des
+   * boutons ({@link typedQuantity}) et sous le reste d'aujourd'hui. Vide ou
+   * zéro : la ligne au panier sortira au clic du pied, comme un « − » ; sans
+   * ligne, la fiche revient à la première quantité — elle n'ajoute pas zéro.
+   */
+  protected commitTyped(): void {
+    const product = this.product();
+    if (product === null) {
+      return;
+    }
+    const state = this.shelfStock.stateOf(product.sku);
+    const ceiling = state === null || state === 'absent' ? null : state.left;
+    const typed = typedQuantity(product, this.typed(), ceiling);
+    const next = typed === 0 && this.quantity() === 0 ? this.first() : typed;
+    this.draft.set(next);
+    this.typed.set(next || null);
   }
 }

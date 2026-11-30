@@ -242,6 +242,12 @@
   cursor: pointer;
 }
 
+/* Le champ tapé : cinq chiffres (des grammes) sans écraser les raccourcis. */
+.typed {
+  flex: none;
+  width: 88px;
+}
+
 /* Le lot qui égale le brouillon : crème doré, cerne d'or. */
 .batch.current {
   border-color: var(--lfc-color-featured-border);

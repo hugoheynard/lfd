@@ -272,13 +272,29 @@
   }
 }
 
-/* Au panier, le bouton élargit sa pastille : la quantité se lit avant le prix. */
+/* « − qté + » dans une seule pastille bleue (Hugo, 2026-11-30), au format du
+   « + » : les deux boutons gardent leur encre, le champ tient trois chiffres. */
 .steps {
   flex: none;
   margin-inline-start: auto;
   display: flex;
   align-items: center;
   gap: var(--fold-space-xs);
+  padding: 2px;
+  border-radius: var(--fold-radius-md);
+  background: var(--fold-color-primary);
+
+  .quick {
+    min-width: 40px;
+    height: 40px;
+    padding: 0;
+  }
+}
+
+/* Le champ de quantité : au moins trois chiffres, entre les deux boutons. */
+.typed {
+  flex: none;
+  width: 64px;
 }
 
 /* Prix barré : le prix sur sa ligne, le « − + » dessous, centré. */
@@ -287,15 +303,8 @@
   justify-content: center;
 }
 
-/* Le « − » : plus petit, et en retrait — retirer est le geste rare. */
+/* Le « − » : même encre que le « + », dans la pastille. */
 .quick.less {
-  min-width: 32px;
-  height: 32px;
-  padding: 0;
-  background: var(--fold-color-surface-card);
-  color: var(--fold-color-primary);
-  box-shadow: inset 0 0 0 1px var(--fold-color-border);
-
   /* À zéro, la place est tenue, rien n'est montré ni cliquable. */
   &.reserved {
     visibility: hidden;

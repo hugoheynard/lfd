@@ -162,6 +162,22 @@
           >
             <fold-icon name="minus" />
           </button>
+          <!-- La quantité se TAPE entre « − » et « + » (Hugo, 2026-11-30) : douze
+               croissants ne se règlent pas en douze appuis. Seul arrêt de
+               tabulation du réglage ; son nom, masqué, dit l'article. -->
+          <label class="sr-only" [for]="qty.inputId">{{ typedLabel() }}</label>
+          <fold-number-input
+            #qty
+            class="typed"
+            size="sm"
+            align="center"
+            spinner="none"
+            placeholder="0"
+            [step]="typedStep()"
+            [(value)]="typed"
+            (focusout)="commitTyped()"
+            (keydown.enter)="commitTyped()"
+          />
           <button
             class="quick"
             type="button"
