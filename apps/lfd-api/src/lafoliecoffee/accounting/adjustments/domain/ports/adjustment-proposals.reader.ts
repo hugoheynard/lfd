@@ -7,6 +7,8 @@ export interface ProposalsFilter {
   readonly status: AdjustmentProposalStatus | null;
   /** La fiche staff dont on veut les propositions ; `null` : toutes. */
   readonly proposedByStaffId: string | null;
+  /** Les seules propositions de ces commandes ; `null` : toutes. */
+  readonly orderIds: readonly string[] | null;
   readonly page: number;
   readonly pageSize: number;
 }
@@ -25,4 +27,9 @@ export interface ProposalsPage {
 export abstract class AdjustmentProposalsReader {
   /** De la plus récente à la plus ancienne. */
   abstract page(filter: ProposalsFilter): Promise<ProposalsPage>;
+
+  /** Les commandes des propositions du filtre, sans doublon — pour chercher un client. */
+  abstract orderIdsOf(
+    filter: Pick<ProposalsFilter, "status" | "proposedByStaffId">,
+  ): Promise<readonly string[]>;
 }

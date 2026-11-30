@@ -34,10 +34,27 @@ class PagedProposals extends AdjustmentProposalsReader {
     this.filters.push(filter);
     const proposals = [...this.memory.rows.values()].filter(
       (row) =>
-        (filter.status === null || row.status === filter.status) &&
-        (filter.proposedByStaffId === null || row.proposedByStaffId === filter.proposedByStaffId),
+        this.inScope(row, filter) &&
+        (filter.orderIds === null || filter.orderIds.includes(row.orderId)),
     );
     return Promise.resolve({ proposals, total: proposals.length });
+  }
+
+  orderIdsOf(
+    filter: Pick<ProposalsFilter, "status" | "proposedByStaffId">,
+  ): Promise<readonly string[]> {
+    const rows = [...this.memory.rows.values()].filter((row) => this.inScope(row, filter));
+    return Promise.resolve([...new Set(rows.map((row) => row.orderId))]);
+  }
+
+  private inScope(
+    row: { readonly status: string; readonly proposedByStaffId: string },
+    filter: Pick<ProposalsFilter, "status" | "proposedByStaffId">,
+  ): boolean {
+    return (
+      (filter.status === null || row.status === filter.status) &&
+      (filter.proposedByStaffId === null || row.proposedByStaffId === filter.proposedByStaffId)
+    );
   }
 }
 
@@ -71,8 +88,8 @@ function harness(known: ReadonlyMap<string, string> = new Map()) {
     new NoAuthors(),
     payers,
   );
-  const list = (mine = false) =>
-    handler.execute(new ListAdjustmentProposalsQuery(APPROVER, null, mine, 1, 50));
+  const list = (mine = false, search: string | null = null) =>
+    handler.execute(new ListAdjustmentProposalsQuery(APPROVER, null, mine, 1, 50, search));
   return { ...scene, payers, list };
 }
 
@@ -96,6 +113,22 @@ describe("ListAdjustmentProposalsHandler — la page", () => {
       ["prop_2", "Camille Martin"],
       ["prop_3", null],
     ]);
+  });
+
+  it("cherche le client avant de paginer, sans casse ni accent, et le total suit", async () => {
+    const h = harness(
+      new Map([
+        ["ord_1", "Café du Port SARL"],
+        ["ord_2", "Camille Martin"],
+      ]),
+    );
+    await pendingProposal(h.proposals, { id: "prop_1", orderId: "ord_1" });
+    await pendingProposal(h.proposals, { id: "prop_2", orderId: "ord_2" });
+
+    const view = await h.list(false, "cafe");
+
+    expect(view.proposals.map((proposal) => proposal.id)).toEqual(["prop_1"]);
+    expect(view.total).toBe(1);
   });
 
   it("une commande citée deux fois n'est demandée qu'une fois", async () => {

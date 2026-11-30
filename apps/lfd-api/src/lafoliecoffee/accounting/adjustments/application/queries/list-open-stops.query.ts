@@ -7,5 +7,7 @@ export class ListOpenStopsQuery {
   constructor(
     readonly page: number,
     readonly pageSize: number,
+    /** Le client cherché ; `null` : tous. */
+    readonly search: string | null = null,
   ) {}
 }

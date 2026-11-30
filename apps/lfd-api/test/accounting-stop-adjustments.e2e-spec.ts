@@ -184,6 +184,20 @@ describe("« Constater l'arrêt » d'une tournée partie puis rentrée", () => {
     ]);
     expect(listed.stops[0]?.returnedAt).not.toBeNull();
 
+    // La recherche de client passe au serveur, sur le nom figé au départ, avant la pagination.
+    const label = listed.stops[0]?.customerLabel ?? "";
+    expect(label).not.toBe("");
+    const found = jsonBody<OpenStopsView>(
+      await admin()
+        .get(`${BASE}/open-stops?q=${encodeURIComponent(label.slice(0, 4).toUpperCase())}`)
+        .expect(200),
+    );
+    expect(found.total).toBe(1);
+    const none = jsonBody<OpenStopsView>(
+      await admin().get(`${BASE}/open-stops?q=zzzzzz`).expect(200),
+    );
+    expect(none).toMatchObject({ total: 0, stops: [] });
+
     const created = jsonBody<CreatedIdResponse>(
       await resolve(scene.stopId, {
         outcome: "handed_over",

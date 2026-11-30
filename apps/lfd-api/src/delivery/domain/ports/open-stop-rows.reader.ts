@@ -17,5 +17,6 @@ export abstract class OpenStopRowsReader {
   abstract page(
     today: string,
     window: { readonly offset: number; readonly limit: number },
+    search?: string | null,
   ): Promise<{ readonly rows: readonly OpenStopRow[]; readonly total: number }>;
 }

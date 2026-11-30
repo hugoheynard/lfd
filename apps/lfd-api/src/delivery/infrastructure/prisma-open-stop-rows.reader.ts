@@ -25,8 +25,19 @@ export class PrismaOpenStopRowsReader extends OpenStopRowsReader {
   async page(
     today: string,
     window: { readonly offset: number; readonly limit: number },
+    search: string | null = null,
   ): Promise<{ readonly rows: readonly OpenStopRow[]; readonly total: number }> {
-    const where = openStopWhere(today);
+    // Le client se cherche dans le nom figé au départ, sans casse : le compte
+    // et la page partent du même filtre.
+    const where: Prisma.DeliveryRoundStopWhereInput =
+      search === null
+        ? openStopWhere(today)
+        : {
+            AND: [
+              openStopWhere(today),
+              { execution: { customerLabel: { contains: search, mode: "insensitive" } } },
+            ],
+          };
     // Séquentiel : sous une unité de travail, deux lectures partageraient le client.
     const total = await this.prisma.deliveryRoundStop.count({ where });
     const rows = await this.prisma.deliveryRoundStop.findMany({

@@ -17,8 +17,8 @@ export class PrismaAdjustmentProposalsReader extends AdjustmentProposalsReader {
 
   async page(filter: ProposalsFilter): Promise<ProposalsPage> {
     const where = {
-      ...(filter.status === null ? {} : { status: filter.status }),
-      ...(filter.proposedByStaffId === null ? {} : { proposedByStaffId: filter.proposedByStaffId }),
+      ...whereOf(filter),
+      ...(filter.orderIds === null ? {} : { orderId: { in: [...filter.orderIds] } }),
     };
     // Séquentiel : deux lectures, pas une transaction.
     const total = await this.prisma.accountingAdjustmentProposal.count({ where });
@@ -31,4 +31,22 @@ export class PrismaAdjustmentProposalsReader extends AdjustmentProposalsReader {
     });
     return { proposals: rows.map(proposalStateOf), total };
   }
+
+  async orderIdsOf(
+    filter: Pick<ProposalsFilter, "status" | "proposedByStaffId">,
+  ): Promise<readonly string[]> {
+    const rows = await this.prisma.accountingAdjustmentProposal.findMany({
+      where: whereOf(filter),
+      select: { orderId: true },
+      distinct: ["orderId"],
+    });
+    return rows.map((row) => row.orderId);
+  }
+}
+
+function whereOf(filter: Pick<ProposalsFilter, "status" | "proposedByStaffId">) {
+  return {
+    ...(filter.status === null ? {} : { status: filter.status }),
+    ...(filter.proposedByStaffId === null ? {} : { proposedByStaffId: filter.proposedByStaffId }),
+  };
 }

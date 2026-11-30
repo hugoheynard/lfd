@@ -27,9 +27,13 @@ export class ListAdjustmentProposalsHandler implements IQueryHandler<
   ) {}
 
   async execute(query: ListAdjustmentProposalsQuery): Promise<AdjustmentProposalsView> {
-    const page = await this.reader.page({
+    const scope = {
       status: query.status,
       proposedByStaffId: query.mine ? query.staffUserId : null,
+    };
+    const page = await this.reader.page({
+      ...scope,
+      orderIds: query.search === null ? null : await this.orderIdsMatching(scope, query.search),
       page: query.page,
       pageSize: query.pageSize,
     });
@@ -52,4 +56,33 @@ export class ListAdjustmentProposalsHandler implements IQueryHandler<
       pageSize: query.pageSize,
     };
   }
+
+  /**
+   * Les commandes dont le payeur répond à la recherche. Le nom n'est pas dans
+   * la comptabilité, c'est le commerce qui le dit : les commandes du filtre,
+   * nommées en une lecture, puis gardées par leur nom — avant la pagination,
+   * pour que le total et les pages suivent la recherche.
+   */
+  private async orderIdsMatching(
+    scope: {
+      readonly status: ListAdjustmentProposalsQuery["status"];
+      readonly proposedByStaffId: string | null;
+    },
+    search: string,
+  ): Promise<readonly string[]> {
+    const orderIds = await this.reader.orderIdsOf(scope);
+    const names = await this.payers.payerNamesOf(orderIds);
+    return orderIds.filter((orderId) => nameMatches(names.get(orderId) ?? "", search));
+  }
+}
+
+/** Sans casse ni accent : « cafe » trouve « Café ». */
+function nameMatches(name: string, search: string): boolean {
+  const plain = (text: string): string =>
+    text
+      .normalize("NFD")
+      .replace(/\p{Diacritic}/gu, "")
+      .toLowerCase()
+      .trim();
+  return plain(name).includes(plain(search));
 }

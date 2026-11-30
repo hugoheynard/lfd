@@ -9,5 +9,7 @@ export class ListAdjustmentProposalsQuery {
     readonly mine: boolean,
     readonly page: number,
     readonly pageSize: number,
+    /** Le client cherché ; `null` : tous. */
+    readonly search: string | null = null,
   ) {}
 }

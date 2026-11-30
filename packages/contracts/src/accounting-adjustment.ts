@@ -127,6 +127,11 @@ export const OPEN_STOPS_DEFAULT_PAGE_SIZE = 50;
  * refus, pas une page ramenée au plafond : l'écran croirait avoir tout lu.
  */
 export const openStopsQuerySchema = z.object({
+  /**
+   * Le client cherché, dans le nom figé au départ de la tournée, sans casse.
+   * Le total suit la recherche.
+   */
+  q: z.string().trim().min(1).max(100).optional(),
   /** À partir de 1. Une page au-delà du total rend une liste vide. */
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce

@@ -28,8 +28,9 @@ export class ListingOpenStops extends OpenStopsReader {
   async page(
     today: string,
     window: { readonly offset: number; readonly limit: number },
+    search: string | null = null,
   ): Promise<OpenStopsPage> {
-    const { rows, total } = await this.rows.page(today, window);
+    const { rows, total } = await this.rows.page(today, window, search);
     const known = await this.states.statesOf([...new Set(rows.map((row) => row.orderId))]);
     const stateOf = new Map(known.map((row) => [row.orderId, row.state]));
     return {

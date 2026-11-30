@@ -182,6 +182,11 @@ export const ADJUSTMENT_PROPOSALS_DEFAULT_PAGE_SIZE = 50;
 export const adjustmentProposalsQuerySchema = z.object({
   status: z.enum(ADJUSTMENT_PROPOSAL_STATUSES).optional(),
   mine: z.enum(["true", "false"]).default("false"),
+  /**
+   * Le client cherché : chaque proposition dont le payeur (nom lu au commerce)
+   * le contient, sans casse ni accent. Le total suit la recherche.
+   */
+  q: z.string().trim().min(1).max(100).optional(),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce
     .number()

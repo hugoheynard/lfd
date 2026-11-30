@@ -92,7 +92,7 @@ export class AdminAccountingAdjustmentsController {
     @Query(new ZodQuery<OpenStopsQuery>(openStopsQuerySchema)) query: OpenStopsQuery,
   ): Promise<OpenStopsView> {
     return this.queries.execute<ListOpenStopsQuery, OpenStopsView>(
-      new ListOpenStopsQuery(query.page, query.pageSize),
+      new ListOpenStopsQuery(query.page, query.pageSize, query.q ?? null),
     );
   }
 

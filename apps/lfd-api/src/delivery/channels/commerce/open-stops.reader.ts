@@ -41,8 +41,10 @@ export interface OpenStopsPage {
  * chargé en entier.
  */
 export abstract class OpenStopsReader {
+  /** `search` : le client cherché dans le nom figé au départ, sans casse ; `null` : tous. */
   abstract page(
     today: string,
     window: { readonly offset: number; readonly limit: number },
+    search?: string | null,
   ): Promise<OpenStopsPage>;
 }

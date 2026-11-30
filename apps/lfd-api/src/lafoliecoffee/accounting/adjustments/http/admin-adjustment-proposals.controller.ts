@@ -110,6 +110,7 @@ export class AdminAdjustmentProposalsController {
         query.mine === "true",
         query.page,
         query.pageSize,
+        query.q ?? null,
       ),
     );
   }

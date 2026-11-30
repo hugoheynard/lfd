@@ -23,10 +23,11 @@ export class ListOpenStopsHandler implements IQueryHandler<ListOpenStopsQuery, O
 
   async execute(query: ListOpenStopsQuery): Promise<OpenStopsView> {
     const today = instantToLocal(this.clock.now()).day;
-    const { stops, total } = await this.stops.page(today, {
-      offset: (query.page - 1) * query.pageSize,
-      limit: query.pageSize,
-    });
+    const { stops, total } = await this.stops.page(
+      today,
+      { offset: (query.page - 1) * query.pageSize, limit: query.pageSize },
+      query.search,
+    );
     return {
       before: today,
       stops: stops.map((stop) => ({
