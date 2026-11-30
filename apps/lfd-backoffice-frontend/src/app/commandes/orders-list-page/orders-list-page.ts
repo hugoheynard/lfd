@@ -64,6 +64,7 @@ import { SitePaletteStore } from '../../shared/logistics-colors/site-palette.sto
 import { AdminOrdersService } from '../orders.service';
 import { OrderDraftsList } from '../order-drafts-list/order-drafts-list';
 import { OrdersTable } from '../orders-table/orders-table';
+import { PointedOrders } from '../orders-table/pointed-orders';
 import { narrowViewport } from '../../shared/viewport/narrow-viewport';
 import { OrderDraftsService } from '../order-drafts.service';
 import {
@@ -324,6 +325,9 @@ export class OrdersListPage {
   }
 
   private readonly alertsApi = inject(AccountAlertRulesService);
+  private readonly pointedOrders = inject(PointedOrders);
+  /** Les commandes pointées de la page ; `null` : la colonne se tait. */
+  protected readonly pointed = signal<ReadonlySet<string> | null>(null);
   /**
    * Les alertes des commandes de la page, sous l'onglet « À vérifier » (V4) ;
    * `null` ailleurs — le tableau n'a alors pas de tiroir.
@@ -541,6 +545,11 @@ export class OrdersListPage {
         return;
       }
       this.rows.set(result.rows);
+      void this.pointedOrders.of(result.rows).then((pointed) => {
+        if (generation === this.generation) {
+          this.pointed.set(pointed);
+        }
+      });
       this.total.set(result.total);
       this.stacked = this.narrow() ? { key: JSON.stringify(filters), pages: page } : null;
       this.restoreScroll();

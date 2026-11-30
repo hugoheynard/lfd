@@ -21,6 +21,7 @@
  */
 import {
   type MonthlyInvoiceReportView,
+  type LivePointagesView,
   type PointageClosurePayerView,
   type PointageClosuresView,
   type PointageHoldView,
@@ -154,6 +155,16 @@ describe("le pointage retient la facture du payeur", () => {
       ]),
     );
     expect(marks).toHaveLength(2);
+
+    // La colonne « Pointée » des listes : une lecture pour la page.
+    const live = jsonBody<LivePointagesView>(
+      await staff()
+        .get(
+          `/admin/accounting/adjustments/pointages?orderIds=${first?.id ?? ""},${second?.id ?? ""}`,
+        )
+        .expect(200),
+    );
+    expect(live.pointages.map((pointage) => pointage.orderId)).toEqual([first?.id]);
 
     await point(payerId, [first?.id ?? "", second?.id ?? ""]);
     const resumed = await issue(entityId);
@@ -328,6 +339,7 @@ describe("les droits du pointage", () => {
     await readerStaff(ctx, "compta-lecture", "read");
     const reader = ctx.asSub("compta-lecture");
 
+    await reader.get("/admin/accounting/adjustments/pointages?orderIds=x").expect(403);
     await reader.get(`${CLOSURES}?entityId=${entityId}&from=2020-01-01&to=2020-02-01`).expect(403);
     await reader
       .post(`${CLOSURES}/${closesAt.toISOString()}/companies/${payerId}/pointage`)

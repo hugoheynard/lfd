@@ -6,6 +6,7 @@ import {
   FoldDataTableComponent,
   FoldDataTableRowCardDirective,
   FoldDataTableRowDetailDirective,
+  FoldIconComponent,
   type FoldTableColumn,
   type FoldTableEmpty,
 } from 'fold-ng';
@@ -68,6 +69,7 @@ const PARIS_TIME = new Intl.DateTimeFormat('fr-FR', {
     FoldDataTableComponent,
     FoldDataTableRowCardDirective,
     FoldDataTableRowDetailDirective,
+    FoldIconComponent,
     LogisticsSwatch,
   ],
   templateUrl: './orders-table.html',
@@ -94,6 +96,12 @@ export class OrdersTable {
   readonly alerts = input<ReadonlyMap<string, readonly AccountAlertView[]> | null>(null);
   /** L'alerte dont l'acquittement est en vol — son bouton patiente. */
   readonly acknowledging = input<string | null>(null);
+
+  /**
+   * Les commandes pointées de la page ; `null` : pas de colonne « Pointée »
+   * (pas le droit, ou la lecture a échoué).
+   */
+  readonly pointed = input<ReadonlySet<string> | null>(null);
 
   /** Le montant HT avant le TTC — demandé sur les commandes d'un compte. */
   readonly withSubtotal = input(false);
@@ -125,6 +133,9 @@ export class OrdersTable {
       ? [{ key: 'subtotalCents', label: 'Total HT', width: '8rem', align: 'right' as const }]
       : []),
     { key: 'totalCents', label: 'Total TTC', width: '8rem', align: 'right' },
+    ...(this.pointed() !== null
+      ? [{ key: 'pointed', label: 'Pointée', width: '6rem', align: 'center' as const }]
+      : []),
   ]);
 
   protected readonly rowKey = (row: AdminOrderRow): string => row.id;

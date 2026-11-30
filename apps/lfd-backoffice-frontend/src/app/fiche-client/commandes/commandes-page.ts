@@ -25,6 +25,7 @@ import { watchCompanySubjects } from '../../comptes-clients/company-cache/compan
 import { PermissionsStore } from '../../auth/permissions.store';
 import { AdminOrdersService } from '../../commandes/orders.service';
 import { OrdersTable } from '../../commandes/orders-table/orders-table';
+import { PointedOrders } from '../../commandes/orders-table/pointed-orders';
 import { ANY, type Choice, PAYMENT_CHOICES } from '../../commandes/order-list-filters';
 import { ALL_SITES, siteChoicesOf, siteLabelOf } from './order-sites';
 
@@ -74,6 +75,7 @@ export class ClientCommandesPage {
   /** La fiche que la coquille a déjà lue : la vue ne la relit pas. */
   private readonly sheets = inject(ClientSheetStore);
   private readonly orders = inject(AdminOrdersService);
+  private readonly pointedOrders = inject(PointedOrders);
   private readonly router = inject(Router);
   private readonly permissions = inject(PermissionsStore);
 
@@ -82,6 +84,8 @@ export class ClientCommandesPage {
 
   protected readonly state = signal<LoadState>('loading');
   protected readonly rows = signal<readonly AdminOrderRow[]>([]);
+  /** Les commandes pointées de la liste ; `null` : la colonne se tait. */
+  protected readonly pointed = signal<ReadonlySet<string> | null>(null);
   private readonly sheet = signal<CustomerSheetView | null>(null);
 
   /** Le site filtré : `ALL_SITES`, le compte lui-même, ou un sous-compte. */
@@ -190,6 +194,7 @@ export class ClientCommandesPage {
         this.sheets.read(id),
       ]);
       this.rows.set(rows);
+      void this.pointedOrders.of(rows).then((pointed) => this.pointed.set(pointed));
       // Les sites se lisent sur la liste COMPLÈTE : une période ou un règlement
       // ferait disparaître du sélecteur un site qui n'a rien de tel.
       if (site === ALL_SITES && !this.narrowed()) {

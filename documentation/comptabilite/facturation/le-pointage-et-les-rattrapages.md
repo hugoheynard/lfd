@@ -548,6 +548,7 @@ de valider ses propres rattrapages, sans quoi personne ne peut valider.
 | voir ce qui part à la prochaine facture, client par client | Pointage et réconciliation › Clôtures                       | lire la clôture, ouvrir le client            |
 | dire « vu, c'est bon » avant la facture                    | Clôtures › le client                                        | « Pointer », avec une note                   |
 | revenir sur un pointage                                    | Clôtures › le client                                        | « Dépointer »                                |
+| voir si une commande est pointée                           | Commandes, et l'onglet Commandes d'un compte                | colonne « Pointée » : coche verte ou tiret   |
 | faire partir une facture retenue, une fois tout pointé     | Clôtures › le client                                        | « Émettre la facture de cette clôture »      |
 | arrêter de retenir les factures                            | Clôtures, au pied                                           | éteindre « Le pointage retient la facture »  |
 | enregistrer un retrait au comptoir jamais saisi            | Pointage et réconciliation › À constater                    | « Enregistrer le retrait »                   |
@@ -654,31 +655,32 @@ Toutes sous `admin/accounting/`. Les contrôleurs sont dans
 sauf mention. Chaque écriture porte `@IntentKey` et se scelle une fois par
 intention (`runSealed`).
 
-| Route                                                               | Droit                              | Ce qu'elle fait                                            |
-| ------------------------------------------------------------------- | ---------------------------------- | ---------------------------------------------------------- |
-| `GET adjustments/unconfirmed-deliveries`                            | `adjustments:read`                 | « À constater »                                            |
-| `POST adjustments/orders/:orderId/handover`                         | `adjustments:write`                | enregistrer le retrait                                     |
-| `GET adjustments/open-stops`                                        | `adjustments:read`                 | « Arrêts ouverts »                                         |
-| `POST adjustments/stops/:stopId`                                    | `adjustments:write`                | constater l'arrêt                                          |
-| `GET adjustments/flow-rate?from=&to=`                               | `adjustments:read`                 | le taux (400 jours au plus)                                |
-| `GET adjustments/closures?entityId=&from=&to=`                      | `adjustments:read`                 | les clôtures (douze au plus)                               |
-| `GET adjustments/closures/:closesAt/companies/:companyId?entityId=` | `adjustments:read`                 | le client dans sa clôture                                  |
-| `POST adjustments/closures/:closesAt/companies/:companyId/pointage` | `adjustments:write`                | pointer (500 bons au plus)                                 |
-| `POST adjustments/orders/:orderId/pointage/retraction`              | `adjustments:write`                | dépointer                                                  |
-| `GET adjustments/orders/:orderId/observed-cancellation/preview`     | `adjustments:read`                 | l'aperçu de l'annulation constatée                         |
-| `POST adjustments/orders/:orderId/observed-cancellation/proposal`   | `adjustments:write`                | la proposer                                                |
-| `POST adjustments/orders/:orderId/delivered-correction/preview`     | `adjustments:read` (`@Idempotent`) | l'aperçu du livré corrigé                                  |
-| `POST adjustments/orders/:orderId/delivered-correction/proposal`    | `adjustments:write`                | le proposer                                                |
-| `POST adjustments/orders/:orderId/supplement/preview`               | `adjustments:read` (`@Idempotent`) | l'aperçu du complément                                     |
-| `POST adjustments/orders/:orderId/supplement/proposal`              | `adjustments:write`                | le proposer                                                |
-| `POST adjustments/orders/:orderId/substitution/preview`             | `adjustments:read` (`@Idempotent`) | l'aperçu du remplacement                                   |
-| `POST adjustments/orders/:orderId/substitution/proposal`            | `adjustments:write`                | le proposer                                                |
-| `GET adjustments/proposals?status=&mine=&page=&pageSize=`           | `adjustments:read`                 | « À valider », « Mes propositions » (100 par page)         |
-| `POST adjustments/proposals/:proposalId/approval`                   | `adjustments_approval:write`       | valider ; rend `{ adjustmentId, alreadyApproved, result }` |
-| `POST adjustments/proposals/:proposalId/rejection`                  | `adjustments_approval:write`       | refuser, avec une note                                     |
-| `POST adjustments/proposals/:proposalId/withdrawal`                 | `adjustments:write`                | retirer (l'auteur seul)                                    |
-| `GET settings/pointage`                                             | `b2b_accounting:read`              | le réglage                                                 |
-| `PUT settings/pointage`                                             | `b2b_accounting:write`             | l'allumer ou l'éteindre                                    |
+| Route                                                               | Droit                              | Ce qu'elle fait                                              |
+| ------------------------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------ |
+| `GET adjustments/unconfirmed-deliveries`                            | `adjustments:read`                 | « À constater »                                              |
+| `POST adjustments/orders/:orderId/handover`                         | `adjustments:write`                | enregistrer le retrait                                       |
+| `GET adjustments/open-stops`                                        | `adjustments:read`                 | « Arrêts ouverts »                                           |
+| `POST adjustments/stops/:stopId`                                    | `adjustments:write`                | constater l'arrêt                                            |
+| `GET adjustments/flow-rate?from=&to=`                               | `adjustments:read`                 | le taux (400 jours au plus)                                  |
+| `GET adjustments/closures?entityId=&from=&to=`                      | `adjustments:read`                 | les clôtures (douze au plus)                                 |
+| `GET adjustments/closures/:closesAt/companies/:companyId?entityId=` | `adjustments:read`                 | le client dans sa clôture                                    |
+| `POST adjustments/closures/:closesAt/companies/:companyId/pointage` | `adjustments:write`                | pointer (500 bons au plus)                                   |
+| `POST adjustments/orders/:orderId/pointage/retraction`              | `adjustments:write`                | dépointer                                                    |
+| `GET adjustments/pointages?orderIds=a,b`                            | `adjustments:read`                 | la colonne « Pointée » des listes de commandes (200 au plus) |
+| `GET adjustments/orders/:orderId/observed-cancellation/preview`     | `adjustments:read`                 | l'aperçu de l'annulation constatée                           |
+| `POST adjustments/orders/:orderId/observed-cancellation/proposal`   | `adjustments:write`                | la proposer                                                  |
+| `POST adjustments/orders/:orderId/delivered-correction/preview`     | `adjustments:read` (`@Idempotent`) | l'aperçu du livré corrigé                                    |
+| `POST adjustments/orders/:orderId/delivered-correction/proposal`    | `adjustments:write`                | le proposer                                                  |
+| `POST adjustments/orders/:orderId/supplement/preview`               | `adjustments:read` (`@Idempotent`) | l'aperçu du complément                                       |
+| `POST adjustments/orders/:orderId/supplement/proposal`              | `adjustments:write`                | le proposer                                                  |
+| `POST adjustments/orders/:orderId/substitution/preview`             | `adjustments:read` (`@Idempotent`) | l'aperçu du remplacement                                     |
+| `POST adjustments/orders/:orderId/substitution/proposal`            | `adjustments:write`                | le proposer                                                  |
+| `GET adjustments/proposals?status=&mine=&page=&pageSize=`           | `adjustments:read`                 | « À valider », « Mes propositions » (100 par page)           |
+| `POST adjustments/proposals/:proposalId/approval`                   | `adjustments_approval:write`       | valider ; rend `{ adjustmentId, alreadyApproved, result }`   |
+| `POST adjustments/proposals/:proposalId/rejection`                  | `adjustments_approval:write`       | refuser, avec une note                                       |
+| `POST adjustments/proposals/:proposalId/withdrawal`                 | `adjustments:write`                | retirer (l'auteur seul)                                      |
+| `GET settings/pointage`                                             | `b2b_accounting:read`              | le réglage                                                   |
+| `PUT settings/pointage`                                             | `b2b_accounting:write`             | l'allumer ou l'éteindre                                      |
 
 L'écran lit aussi `GET admin/orders/:id` et ses bons de livraison (sous
 `b2b_orders:read`) pour les articles et le bon remis d'une commande, et

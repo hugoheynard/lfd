@@ -67,6 +67,7 @@
         [rows]="rows()"
         [siteOf]="hasSites() ? siteOf : null"
         [withSubtotal]="true"
+        [pointed]="pointed()"
         [loading]="state() === 'loading'"
         [empty]="emptyState()"
         (opened)="openOrder($event)"

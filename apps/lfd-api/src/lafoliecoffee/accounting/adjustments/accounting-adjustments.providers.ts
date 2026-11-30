@@ -22,6 +22,7 @@ import { DropPointageOnBillingSettled } from "./application/handlers/drop-pointa
 import { GetFlowRateHandler } from "./application/queries/get-flow-rate.handler.js";
 import { GetPointageClosurePayerHandler } from "./application/queries/get-pointage-closure-payer.handler.js";
 import { GetPointageHoldHandler } from "./application/queries/get-pointage-hold.handler.js";
+import { ListLivePointagesHandler } from "./application/queries/list-live-pointages.handler.js";
 import { ListAdjustmentProposalsHandler } from "./application/queries/list-adjustment-proposals.handler.js";
 import { ListOpenStopsHandler } from "./application/queries/list-open-stops.handler.js";
 import { ListPointageClosuresHandler } from "./application/queries/list-pointage-closures.handler.js";
@@ -118,6 +119,7 @@ export const ACCOUNTING_ADJUSTMENTS_PROVIDERS: readonly Provider[] = [
   RetractPointageHandler,
   SetPointageHoldHandler,
   GetPointageHoldHandler,
+  ListLivePointagesHandler,
   ListPointageClosuresHandler,
   GetPointageClosurePayerHandler,
   DropPointageOnBillingSettled,

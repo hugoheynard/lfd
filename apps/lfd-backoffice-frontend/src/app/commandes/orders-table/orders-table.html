@@ -111,6 +111,14 @@
     <span class="ot-total">{{ total(row) }}</span>
   </ng-template>
 
+  <ng-template foldCell="pointed" let-row>
+    @if (pointed()?.has(row.id)) {
+      <fold-icon name="check" class="ot-pointed" aria-label="Pointée" data-pointed />
+    } @else {
+      <span class="ot-time" aria-label="Pas pointée" data-not-pointed>—</span>
+    }
+  </ng-template>
+
   <!-- Sur un téléphone, une carte par commande plutôt que huit colonnes à
        balayer : QUI et OÙ ÇA EN EST en tête, puis la référence, le jour et le
        mode sur une ligne, le montant en gros à droite. -->

@@ -1,4 +1,7 @@
 import {
+  livePointagesQuerySchema,
+  type LivePointagesQuery,
+  type LivePointagesView,
   pointageClosurePayerQuerySchema,
   pointageClosuresQuerySchema,
   pointOrdersPayloadSchema,
@@ -18,6 +21,7 @@ import { ZodBody, ZodQuery } from "../../../../platform/shared/http/zod-body.pip
 import { PointOrdersCommand } from "../application/commands/point-orders.command.js";
 import { RetractPointageCommand } from "../application/commands/retract-pointage.command.js";
 import { GetPointageClosurePayerQuery } from "../application/queries/get-pointage-closure-payer.query.js";
+import { ListLivePointagesQuery } from "../application/queries/list-live-pointages.query.js";
 import { ListPointageClosuresQuery } from "../application/queries/list-pointage-closures.query.js";
 
 /**
@@ -49,6 +53,19 @@ export class AdminAccountingPointageController {
   ): Promise<PointageClosuresView> {
     return this.queries.execute<ListPointageClosuresQuery, PointageClosuresView>(
       new ListPointageClosuresQuery(query.entityId, query.from, query.to),
+    );
+  }
+
+  /**
+   * Lesquelles de ces commandes sont pointées — la colonne « Pointée » des
+   * listes de commandes, une lecture par page. 400 au-delà de 200 commandes.
+   */
+  @Get("pointages")
+  pointages(
+    @Query(new ZodQuery<LivePointagesQuery>(livePointagesQuerySchema)) query: LivePointagesQuery,
+  ): Promise<LivePointagesView> {
+    return this.queries.execute<ListLivePointagesQuery, LivePointagesView>(
+      new ListLivePointagesQuery(query.orderIds),
     );
   }
 

@@ -98,6 +98,22 @@ describe('OrdersTable', () => {
     expect(el.querySelector('[data-subtotal]')?.textContent).toContain('10,00');
   });
 
+  it('« Pointée » en dernière colonne : une coche verte, ou un tiret', () => {
+    const fixture = render([row(), { ...row(), id: 'o2' }], false);
+    fixture.componentRef.setInput('pointed', new Set([row().id]));
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+
+    const all = headers(el);
+    expect(all.indexOf('Pointée')).toBe(all.indexOf('Total TTC') + 1);
+    expect(el.querySelectorAll('[data-pointed]')).toHaveLength(1);
+    expect(el.querySelectorAll('[data-not-pointed]')).toHaveLength(1);
+  });
+
+  it('sans lecture du pointage, la colonne se tait', () => {
+    expect(headers(render([row()], false).nativeElement as HTMLElement)).not.toContain('Pointée');
+  });
+
   it("une commande d'avant la distinction n'a pas de badge de clientèle", () => {
     const el = render([row({ clientele: null })], true).nativeElement as HTMLElement;
     expect(el.querySelector('fold-badge[data-clientele]')).toBeNull();

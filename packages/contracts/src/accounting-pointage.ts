@@ -69,6 +69,30 @@ export type PointageClosuresQuery = z.infer<typeof pointageClosuresQuerySchema>;
 export const pointageClosurePayerQuerySchema = z.object({ entityId: z.string().min(1) });
 export type PointageClosurePayerQuery = z.infer<typeof pointageClosurePayerQuerySchema>;
 
+/** Une liste de commandes ne demande pas plus de pointages : une page de liste. */
+export const LIVE_POINTAGES_MAX_ORDERS = 200;
+
+/**
+ * `GET admin/accounting/adjustments/pointages?orderIds=a,b,c` — les pointages
+ * en cours de ces commandes, pour la colonne « Pointée » d'une liste.
+ */
+export const livePointagesQuerySchema = z.object({
+  orderIds: z
+    .string()
+    .transform((raw) => raw.split(",").filter((id) => id !== ""))
+    .pipe(z.array(z.string()).min(1).max(LIVE_POINTAGES_MAX_ORDERS)),
+});
+export type LivePointagesQuery = z.infer<typeof livePointagesQuerySchema>;
+
+/** Les commandes demandées qui ont un pointage en cours ; les autres sont absentes. */
+export interface LivePointagesView {
+  readonly pointages: readonly {
+    readonly orderId: string;
+    /** ISO. */
+    readonly pointedAt: string;
+  }[];
+}
+
 /**
  * Le réglage « Le pointage retient la facture ». Ligne absente : `holds` faux
  * et `enabledFrom` `null` — rien n'est retenu.
