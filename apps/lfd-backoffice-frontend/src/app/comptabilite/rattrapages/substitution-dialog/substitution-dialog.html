@@ -37,13 +37,29 @@
         </div>
       }
 
-      <fold-input
-        label="Référence du remplaçant"
-        required
-        hint="Le SKU de l’article parti à la place. L’aperçu le nomme."
-        [(value)]="replacementSku"
-        data-substitution-replacement
-      />
+      @if (catalog() === 'failed') {
+        <!-- Le catalogue ne se lit pas : on garde la saisie de la référence. -->
+        <fold-input
+          label="Référence du remplaçant"
+          required
+          hint="Le catalogue n’a pas pu être lu : tapez le SKU de l’article parti à la place."
+          [(value)]="replacementSku"
+          data-substitution-replacement
+        />
+      } @else {
+        <fold-combobox
+          label="Article parti à la place"
+          required
+          placeholder="Chercher un produit : nom ou référence"
+          emptyText="Aucun produit ne correspond."
+          loadingText="Chargement du catalogue…"
+          hint="Son unité de vente se pose d’elle-même ; l’aperçu le nomme."
+          [loading]="catalog() === null"
+          [options]="replacementOptions()"
+          (selectionChange)="chooseReplacement($event)"
+          data-substitution-replacement-search
+        />
+      }
       <div class="sd-pair">
         <fold-listbox
           label="Unité du remplaçant"

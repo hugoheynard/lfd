@@ -2,18 +2,20 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import type {
+  CatalogItemView,
   ProposeSubstitutionPayload,
   SubstitutionArticlesPayload,
   SubstitutionPreviewView,
 } from '@lfd/contracts';
 import {
-  FoldInputComponent,
+  FoldComboboxComponent,
   FoldListboxComponent,
   FoldNumberInputComponent,
   FoldPanelRef,
 } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 
+import { AdminCatalogService } from '../../../commandes/catalog.service';
 import { AccountingAdjustmentsService } from '../../accounting-adjustments.service';
 import {
   possibleSubstitution,
@@ -28,7 +30,8 @@ import { SubstitutionDialog } from './substitution-dialog';
 /**
  * Ce que ces cas tiennent : l'article remplacé se choisit parmi les lignes
  * parties du bon remis, sa quantité n'y dépasse pas ; le remplaçant se
- * désigne par sa référence, son unité et sa quantité ; l'aperçu dit la baisse
+ * cherche dans le catalogue (sa référence et son unité de vente s'en
+ * déduisent ; la saisie du SKU reste en repli si le catalogue ne se lit pas) ; l'aperçu dit la baisse
  * du bon remis, le complément, la remise de plafond et ce que le client paie
  * avant et après — ou le refus tel que le serveur le rédige ; « Proposer »
  * envoie le `seen` affiché sous une clé d'intention et ferme sur un succès.
@@ -48,7 +51,23 @@ const NOTE: HandedOverNote = {
   ],
 };
 
+const item = (sku: string, name: string, saleUnit: 'piece' | 'weight'): CatalogItemView => ({
+  sku,
+  name,
+  unitPriceMillicents: 100_000,
+  vatRate: 5.5,
+  family: null,
+  category: null,
+  saleUnit,
+});
+
+const CATALOG: readonly CatalogItemView[] = [
+  item('PAI-002-1', 'Pain de campagne', 'piece'),
+  item('GRAV-1', 'Saumon gravlax', 'weight'),
+];
+
 interface Setup {
+  readonly catalog?: () => Promise<readonly CatalogItemView[]>;
   readonly note?: () => Promise<HandedOverNote>;
   readonly preview?: () => Promise<SubstitutionPreviewView>;
 }
@@ -82,6 +101,10 @@ async function render(setup: Setup = {}) {
             return Promise.resolve({ id: 'prop_1' });
           },
         },
+      },
+      {
+        provide: AdminCatalogService,
+        useValue: { list: setup.catalog ?? (() => Promise.resolve(CATALOG)) },
       },
       { provide: FoldPanelRef, useValue: { close: (value?: unknown) => closed.push(value) } },
     ],
@@ -119,7 +142,10 @@ async function fill(
   instance<FoldNumberInputComponent>(fixture, '[data-substitution-replaced-quantity]').value.set(
     replacedQuantity,
   );
-  instance<FoldInputComponent>(fixture, '[data-substitution-replacement]').value.set('PAI-002-1');
+  instance<FoldComboboxComponent<string>>(
+    fixture,
+    '[data-substitution-replacement-search]',
+  ).selectionChange.emit('PAI-002-1');
   instance<FoldNumberInputComponent>(fixture, '[data-substitution-replacement-quantity]').value.set(
     2,
   );
@@ -236,6 +262,32 @@ describe('SubstitutionDialog', () => {
     });
     expect(proposed[0]?.key).toMatch(/[0-9a-f-]{36}/);
     expect(closed).toEqual([true]);
+  });
+
+  it('le remplaçant se cherche dans le catalogue, et son unité de vente se pose', async () => {
+    const { fixture, settle } = await render();
+    const search = instance<FoldComboboxComponent<string>>(
+      fixture,
+      '[data-substitution-replacement-search]',
+    );
+
+    expect(search.options().map((option) => option.label)).toEqual([
+      'Pain de campagne (PAI-002-1)',
+      'Saumon gravlax (GRAV-1)',
+    ]);
+    search.selectionChange.emit('GRAV-1');
+    await settle();
+
+    expect(
+      instance<FoldListboxComponent<string>>(fixture, '[data-substitution-unit]').value(),
+    ).toBe('weight');
+  });
+
+  it('un catalogue illisible laisse taper la référence', async () => {
+    const { page } = await render({ catalog: () => Promise.reject(new Error('403')) });
+
+    expect(page.querySelector('[data-substitution-replacement-search]')).toBeNull();
+    expect(page.querySelector('[data-substitution-replacement]')).not.toBeNull();
   });
 
   it('un bon remis illisible se dit', async () => {

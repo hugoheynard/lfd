@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { saleQuantityLabel } from '@lfd/b2b-ui/catalog';
 import type {
+  CatalogItemView,
   DeliveredCorrectionLineView,
   OrderSaleUnit,
   ProposeSubstitutionPayload,
@@ -20,6 +21,7 @@ import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,
+  FoldComboboxComponent,
   FoldDataTableComponent,
   FoldEmptyStateComponent,
   FoldFieldComponent,
@@ -39,6 +41,7 @@ import {
   type FoldTableColumn,
 } from 'fold-ng';
 
+import { AdminCatalogService } from '../../../commandes/catalog.service';
 import { GestureIntents } from '../../../shared/gesture-intents';
 import { AccountingAdjustmentsService } from '../../accounting-adjustments.service';
 import { AdjustmentReasonDraft } from '../../adjustment-reason-draft';
@@ -100,6 +103,7 @@ const CORRECTION_COLUMNS: readonly FoldTableColumn<DeliveredCorrectionLineView>[
   imports: [
     FoldButtonComponent,
     FoldCalloutComponent,
+    FoldComboboxComponent,
     FoldDataTableComponent,
     FoldEmptyStateComponent,
     FoldFieldComponent,
@@ -124,6 +128,7 @@ export class SubstitutionDialog implements FoldPanelContent<DeliveredGestureDial
 
   private readonly api = inject(AccountingAdjustmentsService);
   private readonly notes = inject(HandedOverNoteService);
+  private readonly catalogApi = inject(AdminCatalogService);
   private readonly ref = inject(FoldPanelRef<boolean>);
   private readonly intents = new GestureIntents();
 
@@ -140,6 +145,18 @@ export class SubstitutionDialog implements FoldPanelContent<DeliveredGestureDial
   protected readonly replacedSku = signal<string | null>(null);
   protected readonly replacedQuantity = signal<number | null>(null);
   protected readonly replacementSku = signal('');
+  /**
+   * Le catalogue vendable, où l'on cherche le remplaçant par son nom ou sa
+   * référence ; `null` tant qu'il n'est pas lu, `'failed'` s'il ne se lit pas
+   * — on retombe alors sur la saisie de la référence.
+   */
+  protected readonly catalog = signal<readonly CatalogItemView[] | 'failed' | null>(null);
+  protected readonly replacementOptions = computed<readonly FoldSelectOption<string>[]>(() => {
+    const catalog = this.catalog();
+    return Array.isArray(catalog)
+      ? catalog.map((item) => ({ value: item.sku, label: `${item.name} (${item.sku})` }))
+      : [];
+  });
   protected readonly replacementUnit = signal<OrderSaleUnit>('piece');
   protected readonly replacementQuantity = signal<number | null>(null);
   protected readonly saving = signal(false);
@@ -238,6 +255,23 @@ export class SubstitutionDialog implements FoldPanelContent<DeliveredGestureDial
   // Pas au constructeur : `data` n'est posé qu'après.
   ngOnInit(): void {
     void this.load();
+    void this.loadCatalog();
+  }
+
+  private async loadCatalog(): Promise<void> {
+    try {
+      this.catalog.set(await this.catalogApi.list());
+    } catch {
+      this.catalog.set('failed');
+    }
+  }
+
+  /** Un produit choisi : sa référence, et son unité de vente — qu'on peut encore changer. */
+  protected chooseReplacement(sku: string): void {
+    this.replacementSku.set(sku);
+    const catalog = this.catalog();
+    const item = Array.isArray(catalog) ? catalog.find((entry) => entry.sku === sku) : undefined;
+    this.replacementUnit.set(item?.saleUnit ?? 'piece');
   }
 
   /** Lit la commande et son bon remis : les lignes parmi lesquelles choisir l'article remplacé. */
