@@ -1,7 +1,5 @@
 import {
   companyDisplayName,
-  isPublicLegalForm,
-  toLegalForm,
   type CompanyMemberView,
   type CompanyStatus,
   type CounterCustomerView,
@@ -58,8 +56,8 @@ export type AdminCompanyFacts = Pick<
   | 'enseigne'
   | 'status'
   | 'payerSettlesOnAccount'
+  | 'chorusServicePayerIsPublic'
   | 'payerIsInHouse'
-  | 'formeJuridique'
   | 'fulfillmentPreference'
 > & { readonly addresses: Pick<AdminCompanyDetail['addresses'], 'deliveries'> };
 
@@ -76,9 +74,11 @@ export function customerFromAdminCompany(
     displayName: companyDisplayName(company),
     status: company.status,
     settlesOnAccount: company.status === 'active' && company.payerSettlesOnAccount,
-    // La forme de la société suffit : un site ne suit en facturation qu'un
-    // principal de même nature (plan clients publics, B6).
-    payerIsPublic: isPublicForm(company.formeJuridique),
+    // Le serveur tranche sur le PAYEUR : un site « de cette société » n'a pas
+    // de forme à lui, et sa mairie est publique. Une régie, compte pro
+    // ordinaire, n'est pas publique et garde la carte. La forme du site ne compte
+    // pas : il dit « public » du seul payeur.
+    payerIsPublic: company.chorusServicePayerIsPublic,
     payerIsInHouse: company.payerIsInHouse ?? false,
     addresses: company.addresses.deliveries,
     // Toute personne rattachée peut porter une commande de l'équipe, invitation
@@ -107,9 +107,4 @@ export function customerFromCounter(customer: CounterCustomerView): OrderEntryCu
     buyers: customer.buyers,
     preferredPickupId: null,
   };
-}
-
-function isPublicForm(raw: string): boolean {
-  const form = toLegalForm(raw);
-  return form !== null && isPublicLegalForm(form);
 }

@@ -50,7 +50,7 @@ function fiche(overrides: Partial<AdminCompanyFacts> = {}): AdminCompanyFacts {
     enseigne: '',
     status: 'active',
     payerSettlesOnAccount: true,
-    formeJuridique: 'sarl',
+    chorusServicePayerIsPublic: false,
     addresses: { deliveries: [ADDRESS] },
     fulfillmentPreference: NO_FULFILLMENT_PREFERENCE,
     ...overrides,
@@ -164,12 +164,20 @@ describe('customerFromAdminCompany', () => {
     ).toBe(true);
   });
 
-  it('reconnaît un organisme public à sa forme juridique', () => {
+  /**
+   * Régression : l'école, site de la mairie, n'a pas de forme à elle ; la
+   * saisie lui ouvrait le lien carte, que le serveur refuse à un public.
+   */
+  it('suit le payeur public calculé par le serveur, même sans forme propre au site', () => {
     expect(
-      customerFromAdminCompany(fiche({ formeJuridique: 'public_local_authority' }), [])
-        .payerIsPublic,
+      customerFromAdminCompany(fiche({ chorusServicePayerIsPublic: true }), []).payerIsPublic,
     ).toBe(true);
-    expect(customerFromAdminCompany(fiche({ formeJuridique: '' }), []).payerIsPublic).toBe(false);
+  });
+
+  it('laisse la carte à une régie : son payeur n’est pas public, quelle que soit sa forme', () => {
+    expect(
+      customerFromAdminCompany(fiche({ chorusServicePayerIsPublic: false }), []).payerIsPublic,
+    ).toBe(false);
   });
 
   it('lit la nature « maison » du payeur sur la fiche, faute de quoi elle ne l’est pas', () => {
