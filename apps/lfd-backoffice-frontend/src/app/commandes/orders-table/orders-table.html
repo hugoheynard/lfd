@@ -103,6 +103,10 @@
     <fold-badge [variant]="paymentTone(row)" [content]="payment(row)" />
   </ng-template>
 
+  <ng-template foldCell="subtotalCents" let-row>
+    <span class="ot-total" data-subtotal>{{ subtotal(row) }}</span>
+  </ng-template>
+
   <ng-template foldCell="totalCents" let-row>
     <span class="ot-total">{{ total(row) }}</span>
   </ng-template>

@@ -66,6 +66,7 @@
         caption="Commandes du compte"
         [rows]="rows()"
         [siteOf]="hasSites() ? siteOf : null"
+        withSubtotal
         [loading]="state() === 'loading'"
         [empty]="emptyState()"
         (opened)="openOrder($event)"

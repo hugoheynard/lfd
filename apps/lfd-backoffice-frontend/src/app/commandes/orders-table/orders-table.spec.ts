@@ -87,6 +87,17 @@ describe('OrdersTable', () => {
     expect(headers(el)).not.toContain('Pour le');
   });
 
+  it('le HT se montre avant le TTC quand on le demande, et seulement alors', () => {
+    expect(headers(render([row()], true).nativeElement as HTMLElement)).not.toContain('Total HT');
+    const fixture = render([row()], false);
+    fixture.componentRef.setInput('withSubtotal', true);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const all = headers(el);
+    expect(all.indexOf('Total HT')).toBe(all.indexOf('Total TTC') - 1);
+    expect(el.querySelector('[data-subtotal]')?.textContent).toContain('10,00');
+  });
+
   it("une commande d'avant la distinction n'a pas de badge de clientèle", () => {
     const el = render([row({ clientele: null })], true).nativeElement as HTMLElement;
     expect(el.querySelector('fold-badge[data-clientele]')).toBeNull();

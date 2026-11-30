@@ -95,6 +95,9 @@ export class OrdersTable {
   /** L'alerte dont l'acquittement est en vol — son bouton patiente. */
   readonly acknowledging = input<string | null>(null);
 
+  /** Le montant HT avant le TTC — demandé sur les commandes d'un compte. */
+  readonly withSubtotal = input(false);
+
   readonly opened = output<AdminOrderRow>();
   /** « Acquitter » sur une alerte du tiroir : l'identifiant de l'alerte. */
   readonly acknowledged = output<string>();
@@ -118,6 +121,9 @@ export class OrdersTable {
     { key: 'orderNumber', label: 'Commande' },
     { key: 'status', label: 'Avancement', width: '10rem' },
     { key: 'paymentStatus', label: 'Règlement', width: '10rem' },
+    ...(this.withSubtotal()
+      ? [{ key: 'subtotalCents', label: 'Total HT', width: '8rem', align: 'right' as const }]
+      : []),
     { key: 'totalCents', label: 'Total TTC', width: '8rem', align: 'right' },
   ]);
 
@@ -214,6 +220,11 @@ export class OrdersTable {
   /** « Interne » pour une commande interne : elle ne montre aucun montant. */
   protected total(row: AdminOrderRow): string {
     return isPricedOrder(row) ? formatCents(row.totalCents) : IN_HOUSE_AMOUNT_WORD;
+  }
+
+  /** Le HT, « Interne » aussi pour une commande interne. */
+  protected subtotal(row: AdminOrderRow): string {
+    return isPricedOrder(row) ? formatCents(row.subtotalCents) : IN_HOUSE_AMOUNT_WORD;
   }
 
   /** « Annulée par l'équipe » ou « par le client » ; une annulation automatique reste « Annulée ». */
