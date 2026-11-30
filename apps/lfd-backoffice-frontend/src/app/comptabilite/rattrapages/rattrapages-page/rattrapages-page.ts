@@ -11,6 +11,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import {
   FoldNavLayoutComponent,
   FoldPageLayoutComponent,
+  FoldSearchComponent,
   FoldTabPanelComponent,
   FoldTabsComponent,
   type FoldTabItem,
@@ -85,6 +86,7 @@ export function tabOfParam(param: string | undefined): AdjustmentsTab {
     FlowRateCard,
     FoldNavLayoutComponent,
     FoldPageLayoutComponent,
+    FoldSearchComponent,
     FoldTabPanelComponent,
     FoldTabsComponent,
     MyProposalsTab,
@@ -104,6 +106,22 @@ export class RattrapagesPage {
   readonly onglet = input<string | undefined>(undefined);
 
   protected readonly tab = linkedSignal<AdjustmentsTab>(() => tabOfParam(this.onglet()));
+
+  /** `?client=…` : la recherche de client de « À constater » et « Clôtures ». */
+  readonly client = input<string | undefined>(undefined);
+  protected readonly search = linkedSignal(() => this.client() ?? '');
+
+  /** La recherche s'écrit dans l'adresse ; vide, elle en sort. */
+  protected onSearch(value: string): void {
+    this.search.set(value);
+    const client = value.trim();
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { client: client === '' ? null : client },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
 
   /** Un onglet choisi s'écrit dans l'adresse, sans entrée d'historique de plus. */
   protected select(tab: AdjustmentsTab): void {

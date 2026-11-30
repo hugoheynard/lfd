@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import {
   POINTAGE_MAX_CLOSURES,
   type LegalEntityView,
@@ -25,7 +25,6 @@ import {
   FoldListboxComponent,
   FoldLoadingStateComponent,
   FoldPanelHostService,
-  FoldSearchComponent,
   type FoldSelectOption,
   type FoldTableColumn,
 } from 'fold-ng';
@@ -36,6 +35,7 @@ import { GestureIntents } from '../../../shared/gesture-intents';
 import { parisToday } from '../../../shared/paris-today';
 import { AccountingAdjustmentsService } from '../../accounting-adjustments.service';
 import { day, euros } from '../../invoice-dossier-format';
+import { matchesClient } from '../client-search';
 import { LegalEntitiesService } from '../../legal-entities.service';
 import {
   closuresWindow,
@@ -80,20 +80,9 @@ const ORDER_COLUMNS: readonly FoldTableColumn[] = [
   { key: 'pointage', label: 'Pointage' },
 ];
 
-/** Sans casse ni accent : « cafe » trouve « Café ». */
-function searchable(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
-    .trim();
-}
-
 /** L'enseigne ou la raison sociale contient la recherche. */
-function rowMatches(row: GroupRow, needle: string): boolean {
-  return [row.group.payerTradeName ?? '', row.group.payerName].some((name) =>
-    searchable(name).includes(needle),
-  );
+function rowMatches(row: GroupRow, query: string): boolean {
+  return matchesClient(query, [row.group.payerTradeName ?? null, row.group.payerName]);
 }
 
 /** Par date de réception, les bons sans date en dernier, puis par numéro. */
@@ -178,7 +167,6 @@ interface ClosureCard {
     FoldIconComponent,
     FoldListboxComponent,
     FoldLoadingStateComponent,
-    FoldSearchComponent,
     PointageHoldCard,
     RouterLink,
   ],
@@ -191,30 +179,10 @@ export class ClosuresTab {
   private readonly panels = inject(FoldPanelHostService);
   private readonly permissions = inject(PermissionsStore);
   private readonly notify = inject(NotifyService);
-  private readonly router = inject(Router);
-  private readonly route = inject(ActivatedRoute);
 
-  /**
-   * Le client cherché — enseigne ou raison sociale, sans casse ni accent.
-   * Dans l'adresse (`?client=`) : un rechargement retombe sur la même liste.
-   */
-  protected readonly query = signal(this.route.snapshot.queryParamMap.get('client') ?? '');
+  /** Le client cherché, posé par la page au-dessus des onglets. */
+  readonly search = input('');
 
-  protected onQuery(value: string): void {
-    this.query.set(value);
-    const client = value.trim();
-    void this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: { client: client === '' ? null : client },
-      queryParamsHandling: 'merge',
-      replaceUrl: true,
-    });
-  }
-
-  /** Les factures qui répondent à la recherche, toutes clôtures confondues. */
-  protected readonly matches = computed(() =>
-    this.cards().reduce((total, card) => total + card.rows.length, 0),
-  );
   private readonly intents = new GestureIntents();
 
   /** Pointer et dépointer sous la ligne, comme dans le panneau du client. */
@@ -265,14 +233,14 @@ export class ClosuresTab {
     if (view === null) {
       return [];
     }
-    const needle = searchable(this.query());
+    const query = this.search();
     const cards = shownClosures(view.closures).map((closure) => cardOf(closure));
-    if (needle === '') {
+    if (query.trim() === '') {
       return cards;
     }
     // Une clôture sans client qui réponde ne s'affiche pas : la recherche est faite pour retrouver.
     return cards
-      .map((card) => ({ ...card, rows: card.rows.filter((row) => rowMatches(row, needle)) }))
+      .map((card) => ({ ...card, rows: card.rows.filter((row) => rowMatches(row, query)) }))
       .filter((card) => card.rows.length > 0);
   });
 

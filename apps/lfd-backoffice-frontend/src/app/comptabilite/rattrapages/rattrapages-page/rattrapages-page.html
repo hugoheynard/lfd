@@ -4,6 +4,16 @@
     est signalé au superviseur.
   </p>
 
+  <!-- Une recherche de client pour « À constater » et « Clôtures » ; les autres
+       onglets sont paginés au serveur et ne la suivent pas. -->
+  <fold-search
+    placeholder="Chercher un client : enseigne ou raison sociale"
+    ariaLabel="Chercher un client dans les rattrapages"
+    [value]="search()"
+    (valueChange)="onSearch($event)"
+    data-adjustments-search
+  />
+
   <fold-nav-layout>
     <fold-tabs
       tabNav
@@ -18,13 +28,13 @@
 
     <fold-tab-panel [tabs]="bar" key="to-confirm">
       @if (tab() === 'to-confirm') {
-        <app-unconfirmed-deliveries-tab (openStops)="select('open-stops')" />
+        <app-unconfirmed-deliveries-tab [search]="search()" (openStops)="select('open-stops')" />
       }
     </fold-tab-panel>
 
     <fold-tab-panel [tabs]="bar" key="closures">
       @if (tab() === 'closures') {
-        <app-closures-tab />
+        <app-closures-tab [search]="search()" />
       }
     </fold-tab-panel>
 

@@ -309,16 +309,14 @@ describe('ClosuresTab', () => {
       views: [viewOf([upcoming({ groups })])],
     });
 
-    fixture.debugElement
-      .query(By.css('[data-closures-search]'))
-      .componentInstance.value.set('cafe');
+    fixture.componentRef.setInput('search', 'cafe');
     await settle();
     const names = [...page.querySelectorAll('[data-client-name]')].map((el) =>
       el.textContent?.trim(),
     );
     expect(names).toEqual(['Le Comptoir']);
 
-    fixture.debugElement.query(By.css('[data-closures-search]')).componentInstance.value.set('zzz');
+    fixture.componentRef.setInput('search', 'zzz');
     await settle();
     expect(page.querySelector('[data-closures-no-match]')).not.toBeNull();
   });

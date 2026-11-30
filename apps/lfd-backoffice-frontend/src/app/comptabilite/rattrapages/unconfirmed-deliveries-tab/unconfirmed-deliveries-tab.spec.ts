@@ -202,6 +202,24 @@ describe('UnconfirmedDeliveriesTab', () => {
     expect(page.textContent).toContain('Réessayer');
   });
 
+  it('la recherche de la page garde les seuls clients qui répondent, par enseigne ou raison sociale', async () => {
+    const { fixture, page } = await render({
+      lists: [
+        [
+          order({ companyTradeName: 'Les Arts' }),
+          order({ orderId: 'ord_2', companyName: 'Boulangerie Nord', companyTradeName: '' }),
+        ],
+      ],
+      permissions: READER,
+    });
+
+    fixture.componentRef.setInput('search', 'cafe');
+    fixture.detectChanges();
+    expect(
+      [...page.querySelectorAll('[data-client-name]')].map((el) => el.textContent?.trim()),
+    ).toEqual(['Les Arts']);
+  });
+
   it('le client : l’enseigne en gras, la raison sociale dessous, « Voir la fiche » en petit', async () => {
     const { page } = await render({
       lists: [[order({ companyTradeName: 'Les Arts' })]],

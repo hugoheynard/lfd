@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   inject,
+  input,
   output,
   signal,
 } from '@angular/core';
@@ -39,6 +40,7 @@ import {
   type KeptOrderChoice,
   type ObservedCancellationDialogData,
 } from '../observed-cancellation-dialog/observed-cancellation-dialog';
+import { matchesClient } from '../client-search';
 
 const COLUMNS: readonly FoldTableColumn[] = [
   { key: 'order', label: 'Commande' },
@@ -113,6 +115,9 @@ interface UnconfirmedRow {
   styleUrl: './unconfirmed-deliveries-tab.scss',
 })
 export class UnconfirmedDeliveriesTab {
+  /** Le client cherché, posé par la page au-dessus des onglets. */
+  readonly search = input('');
+
   private readonly api = inject(AccountingAdjustmentsService);
   private readonly notify = inject(NotifyService);
   private readonly panels = inject(FoldPanelHostService);
@@ -166,7 +171,11 @@ export class UnconfirmedDeliveriesTab {
 
   protected readonly rows = computed<readonly UnconfirmedRow[]>(() =>
     sortRows(
-      this.unsortedRows().filter((row) => monthOf(row.order.serviceDay) === this.month()),
+      this.unsortedRows().filter(
+        (row) =>
+          monthOf(row.order.serviceDay) === this.month() &&
+          matchesClient(this.search(), [row.clientName, row.legalName]),
+      ),
       this.sort(),
     ),
   );

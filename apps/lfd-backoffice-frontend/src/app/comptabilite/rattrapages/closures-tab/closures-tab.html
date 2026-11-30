@@ -17,18 +17,8 @@
   </fold-empty-state>
 } @else {
   <div class="clt-list">
-    <div class="clt-bar">
-      <fold-search
-        class="clt-search"
-        placeholder="Chercher un client : enseigne ou raison sociale"
-        ariaLabel="Chercher un client dans les clôtures"
-        [value]="query()"
-        (valueChange)="onQuery($event)"
-        [resultCount]="query().trim() === '' ? null : matches()"
-        [resultLabel]="matches() === 1 ? 'facture' : 'factures'"
-        data-closures-search
-      />
-      @if (entityOptions().length > 1) {
+    @if (entityOptions().length > 1) {
+      <div class="clt-bar">
         <fold-listbox
           label="Entité émettrice"
           [options]="entityOptions()"
@@ -37,8 +27,8 @@
           (selectionChange)="choose($event)"
           data-closures-entity
         />
-      }
-    </div>
+      </div>
+    }
 
     @if (view() === null && loadError(); as message) {
       <fold-empty-state tone="alert" title="Impossible de lire les clôtures" [subtitle]="message">
@@ -61,7 +51,7 @@
         </fold-callout>
       }
 
-      @if (cards().length === 0 && query().trim() !== '') {
+      @if (cards().length === 0 && search().trim() !== '') {
         <fold-empty-state
           title="Aucun client ne correspond"
           subtitle="Ni enseigne ni raison sociale ne contient cette recherche, dans les clôtures affichées."
