@@ -230,6 +230,14 @@ function adoptLegacy(workspace: string): void {
 const IN_FLIGHT = 'orders.idempotency.in_flight';
 
 /**
+ * Le refus d'une clé déjà servie pour un autre panier : une première commande
+ * est passée sous cette tentative (sa réponse perdue), puis le panier a
+ * changé. La clé se jette — sans quoi chaque nouvel envoi buterait sur le
+ * même refus, et le client resterait bloqué.
+ */
+const KEY_REUSED = 'orders.idempotency.reused';
+
+/**
  * Les refus du circuit du jour J (`orders.shelf.*` : plus de créneau, reste
  * insuffisant ; `orders.same_day_closed` : clientèle fermée) — codes de
  * `apps/lfd-api/src/lafoliecoffee/orders/domain/errors/shelf-circuit-errors.ts` et
@@ -588,6 +596,9 @@ export class ClientOrders {
       if (this.salesTermsOutdated(error) || this.totalChanged(error, seen, null)) {
         return null;
       }
+      if (httpErrorCode(error) === KEY_REUSED) {
+        clearLocal(attemptKeyOf(GUEST_WORKSPACE));
+      }
       this.refuse(error);
       return null;
     }
@@ -823,6 +834,10 @@ export class ClientOrders {
       }
       if (this.salesTermsOutdated(error) || this.totalChanged(error, seen, settlement)) {
         return null;
+      }
+      if (httpErrorCode(error) === KEY_REUSED) {
+        clearLocal(attemptKeyOf(workspace));
+        clearLocal(voucherAttemptKeyOf(workspace, voucherId));
       }
       // `NotifyService.error` filtre déjà l'enveloppe : le message du serveur
       // quand il est sûr, ce repli sinon. Jamais un détail interne.

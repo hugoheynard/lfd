@@ -66,6 +66,10 @@ flowchart TD
   l'écran affiche les lignes du nouveau panier sur l'ancienne commande). ⚠️ Le
   plan annonçait un **422** ; le code lève une `BusinessError`, donc un **409**
   (`orders.idempotency.reused`) — vérifié le 2026-10-12, `order-errors.ts`.
+  Le cas réel est presque toujours une première commande passée dont la
+  réponse s'est perdue, puis un panier modifié : le message renvoie à « Mes
+  commandes », et la boutique **jette la clé** sur ce refus, pour que l'envoi
+  suivant parte sous une clé neuve au lieu de buter indéfiniment.
 - **Le statut de réponse reste 201**, le front reconnaît le code `in_flight` et
   ne l'affiche pas comme une panne, la clé survit au rechargement (stockée à
   côté du panier).

@@ -449,6 +449,38 @@ describe('passer commande', () => {
   });
 
   /**
+   * Régression (2026-11-30) : une clé déjà servie (une première commande
+   * passée dont la réponse s'est perdue, puis un panier modifié) restait
+   * gardée — chaque nouvel envoi butait sur le même refus.
+   */
+  it('jette la clé déjà servie : le prochain envoi part sous une clé neuve', async () => {
+    const http = boot();
+    TestBed.inject(OrderContextStore).choice.set(AU_LABO);
+    TestBed.inject(ClientCart).add('VIE-001');
+    const orders = TestBed.inject(ClientOrders);
+    const keyOf = (request: { request: { body: unknown } }): unknown =>
+      (request.request.body as { idempotencyKey: unknown }).idempotencyKey;
+
+    const first = orders.place();
+    await Promise.resolve();
+    await Promise.resolve();
+    const sent = http.expectOne((r) => r.url.endsWith('/orders'));
+    const usedKey = keyOf(sent);
+    sent.flush(
+      { code: 'orders.idempotency.reused', message: 'Une commande a déjà été passée.' },
+      { status: 409, statusText: 'Conflict' },
+    );
+    expect(await first).toBeNull();
+    expect(orders.refusal()).toBe('Une commande a déjà été passée.');
+
+    void orders.place();
+    await Promise.resolve();
+    await Promise.resolve();
+    const resent = http.expectOne((r) => r.url.endsWith('/orders'));
+    expect(keyOf(resent)).not.toBe(usedKey);
+  });
+
+  /**
    * Se connecter n'est pas un échec : la boutique se visite sans compte, une
    * commande a un propriétaire. Rien ne part, et le panier survit.
    */

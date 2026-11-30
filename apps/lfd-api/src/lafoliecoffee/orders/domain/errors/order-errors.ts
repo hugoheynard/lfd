@@ -428,12 +428,19 @@ export class OrderAlreadyInFlightError extends BusinessError {
  * vieille étiquette. L'honorer rendrait l'ancienne commande, et le front
  * viderait le panier corrigé — la correction perdue en silence, l'écran
  * affichant les lignes de l'un sur la commande de l'autre.
+ *
+ * La clé n'est gardée qu'après une écriture, ou pendant une tentative en
+ * vol : le cas réel est presque toujours une première commande passée dont
+ * le navigateur n'a pas reçu la réponse, puis un panier modifié. Le message
+ * le dit, et le geste : la boutique abandonne la clé sur ce refus, et un
+ * nouvel envoi part sous une clé neuve.
  */
 export class IdempotencyKeyReusedError extends BusinessError {
   constructor() {
     super(
       "orders.idempotency.reused",
-      "Cette clé de passation a déjà servi pour une autre commande.",
+      "Une commande a déjà été passée par cette tentative : retrouvez-la dans « Mes commandes ». " +
+        "Si votre panier modifié est bien une nouvelle commande, renvoyez-la.",
     );
   }
 }
