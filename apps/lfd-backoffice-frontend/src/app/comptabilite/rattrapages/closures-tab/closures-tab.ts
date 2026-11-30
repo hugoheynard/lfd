@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import {
   POINTAGE_MAX_CLOSURES,
   type LegalEntityView,
@@ -109,6 +110,7 @@ interface ClosureCard {
     FoldListboxComponent,
     FoldLoadingStateComponent,
     PointageHoldCard,
+    RouterLink,
   ],
   templateUrl: './closures-tab.html',
   styleUrl: './closures-tab.scss',

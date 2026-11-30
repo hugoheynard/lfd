@@ -21,6 +21,19 @@
   gap: var(--fold-space-xs);
 }
 
+.clt-name {
+  font-weight: 700;
+}
+
+.clt-legal {
+  color: var(--fold-color-text-secondary);
+  font-size: var(--fold-text-sm);
+}
+
+.clt-sheet {
+  font-size: var(--fold-text-xs);
+}
+
 .clt-qualifier {
   color: var(--fold-color-text-muted);
 }

@@ -107,6 +107,12 @@ export interface PointageHoldView {
 export interface PointageClosureGroupView {
   readonly payerCompanyId: string;
   readonly payerName: string;
+  /**
+   * L'enseigne du payeur, lue à l'affichage ; `null` : aucune, ou une vue qui
+   * ne la lit pas (le détail d'un payeur). `payerName` reste la raison
+   * sociale, celle de la facture.
+   */
+  readonly payerTradeName?: string | null;
   /** La RUM du mandat effectif du groupe ; `null` : aucun. */
   readonly mandateReference: string | null;
   /** Le numéro d'engagement du groupe (organisme public) ; `null` : aucun. */

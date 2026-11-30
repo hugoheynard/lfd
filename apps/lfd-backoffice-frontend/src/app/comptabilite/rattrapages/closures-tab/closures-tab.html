@@ -87,9 +87,23 @@
                 [rowNote]="hasNote"
                 data-closure-groups
               >
+                <!-- L'enseigne en gras, la raison sociale dessous, puis « Voir la
+                     fiche » en petit (décidé par Hugo le 2026-11-30). -->
                 <ng-template foldCell="payer" let-row>
                   <div class="clt-payer">
-                    <span>{{ of(row).group.payerName }}</span>
+                    <span class="clt-name" data-client-name>{{
+                      of(row).group.payerTradeName ?? of(row).group.payerName
+                    }}</span>
+                    @if (of(row).group.payerTradeName) {
+                      <span class="clt-legal" data-client-legal>{{ of(row).group.payerName }}</span>
+                    }
+                    <a
+                      class="clt-sheet"
+                      [routerLink]="['/comptes-clients', of(row).group.payerCompanyId]"
+                      (click)="$event.stopPropagation()"
+                      data-client-sheet
+                      >Voir la fiche</a
+                    >
                     @if (of(row).qualifier; as qualifier) {
                       <span class="clt-qualifier">{{ qualifier }}</span>
                     }

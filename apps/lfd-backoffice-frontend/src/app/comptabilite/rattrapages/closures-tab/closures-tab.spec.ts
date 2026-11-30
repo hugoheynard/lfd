@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import type {
   LegalEntityView,
@@ -110,6 +111,7 @@ async function render(setup: Setup) {
   TestBed.configureTestingModule({
     imports: [ClosuresTab],
     providers: [
+      provideRouter([]),
       {
         provide: LegalEntitiesService,
         useValue: {
@@ -166,6 +168,24 @@ describe('ClosuresTab', () => {
     );
     expect(text).toContain('Café des Arts');
     expect(text).toContain('Sera retenue');
+  });
+
+  it('le client : l’enseigne en gras, la raison sociale dessous, puis « Voir la fiche »', async () => {
+    const named = upcoming({ groups: [group({ payerTradeName: 'Le Comptoir' })] });
+    const { page } = await render({ views: [viewOf([named])] });
+
+    expect(page.querySelector('[data-client-name]')?.textContent?.trim()).toBe('Le Comptoir');
+    expect(page.querySelector('[data-client-legal]')?.textContent?.trim()).toBe('Café des Arts');
+    expect(page.querySelector('[data-client-sheet]')?.getAttribute('href')).toBe(
+      '/comptes-clients/co_1',
+    );
+  });
+
+  it('sans enseigne, la raison sociale seule, en gras', async () => {
+    const { page } = await render({ views: [viewOf([upcoming()])] });
+
+    expect(page.querySelector('[data-client-name]')?.textContent?.trim()).toBe('Café des Arts');
+    expect(page.querySelector('[data-client-legal]')).toBeNull();
   });
 
   it('une clôture passée retenue passe en tête, marquée « retenue », avec sa date limite', async () => {
