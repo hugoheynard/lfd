@@ -7,6 +7,7 @@ import {
   type PointageClosuresView,
   type PointageClosureView,
   type PointageHoldView,
+  type PointageOrderView,
 } from '@lfd/contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
@@ -16,6 +17,7 @@ import {
   FoldCardComponent,
   FoldDataTableCellDirective,
   FoldDataTableComponent,
+  FoldDataTableRowDetailDirective,
   FoldDataTableRowNoteDirective,
   FoldElementTitleComponent,
   FoldEmptyStateComponent,
@@ -30,16 +32,18 @@ import {
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { parisToday } from '../../../shared/paris-today';
 import { AccountingAdjustmentsService } from '../../accounting-adjustments.service';
+import { day, euros } from '../../invoice-dossier-format';
 import { LegalEntitiesService } from '../../legal-entities.service';
 import {
   closuresWindow,
   closureTitle,
   countOf,
-  groupQualifier,
   holdSentence,
+  POINTAGE_GAP_LABELS,
   modesLabel,
   periodLabel,
   retainedSentence,
+  settlementLine,
   toPointSentence,
   verdictBadge,
   type VerdictBadge,
@@ -49,6 +53,46 @@ import {
   type ClosurePayerPanelData,
 } from '../closure-payer-panel/closure-payer-panel';
 import { PointageHoldCard } from '../pointage-hold-card/pointage-hold-card';
+
+/** Un bon sous la ligne de sa facture. */
+interface OrderLine {
+  readonly orderId: string;
+  readonly orderNumber: string;
+  readonly received: string;
+  readonly settled: string;
+  readonly total: string;
+  readonly gaps: readonly string[];
+  /** `pointed`, `to_point` (la facture l'attend), ou `free` (pas tenu d'être pointé). */
+  readonly pointage: 'pointed' | 'to_point' | 'free';
+}
+
+const ORDER_COLUMNS: readonly FoldTableColumn[] = [
+  { key: 'received', label: 'Reçu le' },
+  { key: 'order', label: 'Bon' },
+  { key: 'settled', label: 'Soldé le' },
+  { key: 'total', label: 'Total TTC', numeric: true },
+  { key: 'gaps', label: 'Écarts' },
+  { key: 'pointage', label: 'Pointage' },
+];
+
+/** Par date de réception, les bons sans date en dernier, puis par numéro. */
+function orderLinesOf(orders: readonly PointageOrderView[]): readonly OrderLine[] {
+  return [...orders]
+    .sort(
+      (a, b) =>
+        (a.receivedOn ?? '9999').localeCompare(b.receivedOn ?? '9999') ||
+        a.orderNumber.localeCompare(b.orderNumber),
+    )
+    .map((order) => ({
+      orderId: order.orderId,
+      orderNumber: order.orderNumber,
+      received: order.receivedOn === null ? '—' : day(order.receivedOn),
+      settled: order.settledOn === null ? 'pas soldé' : day(order.settledOn),
+      total: euros(order.totalCents),
+      gaps: order.gaps.map((gap) => POINTAGE_GAP_LABELS[gap]),
+      pointage: order.pointage !== null ? 'pointed' : order.heldForPointage ? 'to_point' : 'free',
+    }));
+}
 
 const COLUMNS: readonly FoldTableColumn[] = [
   { key: 'payer', label: 'Client' },
@@ -64,6 +108,8 @@ interface GroupRow {
   readonly key: string;
   readonly group: PointageClosureGroupView;
   readonly qualifier: string | null;
+  /** Les bons de la facture, par date de réception, montrés sous la ligne. */
+  readonly orders: readonly OrderLine[];
   readonly period: string;
   readonly badge: VerdictBadge;
   /** La phrase rouge d'une facture retenue, sous sa ligne ; `null` sinon. */
@@ -103,6 +149,7 @@ interface ClosureCard {
     FoldCardComponent,
     FoldDataTableCellDirective,
     FoldDataTableComponent,
+    FoldDataTableRowDetailDirective,
     FoldDataTableRowNoteDirective,
     FoldElementTitleComponent,
     FoldEmptyStateComponent,
@@ -128,6 +175,15 @@ export class ClosuresTab {
   protected readonly maxClosures = POINTAGE_MAX_CLOSURES;
   protected readonly rowKey = (row: GroupRow): string => row.key;
   protected readonly hasNote = (row: GroupRow): boolean => row.retained !== null;
+  protected readonly orderColumns = ORDER_COLUMNS;
+  protected readonly orderKey = (line: OrderLine): string => line.orderId;
+  protected line(line: OrderLine): OrderLine {
+    return line;
+  }
+  /** Les bons s'affichent sous chaque ligne, ouverts d'office : toutes les clés. */
+  protected openKeys(rows: readonly GroupRow[]): ReadonlySet<string> {
+    return new Set(rows.filter((row) => row.orders.length > 0).map((row) => row.key));
+  }
 
   protected readonly entities = signal<readonly LegalEntityView[]>([]);
   protected readonly entityId = signal<string | null>(null);
@@ -271,7 +327,8 @@ function cardOf(closure: PointageClosureView): ClosureCard {
     rows: closure.groups.map((group, index) => ({
       key: `${group.payerCompanyId}|${group.mandateReference ?? ''}|${group.budgetCommitmentNumber ?? ''}|${String(index)}`,
       group,
-      qualifier: groupQualifier(group),
+      qualifier: settlementLine(group),
+      orders: orderLinesOf(group.orders ?? []),
       period: periodLabel(group.periodStartsAt, closure.closesAt),
       badge: verdictBadge(group.verdict, closure.passed, group.resumedOn),
       retained:

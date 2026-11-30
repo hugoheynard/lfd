@@ -47,6 +47,7 @@ export function groupViewOf(group: BoardGroup): PointageClosureGroupView {
   return {
     payerCompanyId: group.payerId,
     payerName: group.payerName,
+    collectionMeans: group.collectionMeans,
     mandateReference: group.mandateReference,
     budgetCommitmentNumber: group.budgetCommitmentNumber,
     periodStartsAt: group.period.startsAt.toISOString(),

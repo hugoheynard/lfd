@@ -5,12 +5,13 @@ import { BillingModeDatesReader } from "../../../domain/ports/billing-mode-dates
 import { PayerBillingModesReader } from "../../../domain/ports/payer-billing-modes.reader.js";
 import { readInvoicingCalendar } from "../../../application/invoicing-calendar-support.js";
 import { PointageWindowInvalidError } from "../../domain/errors/pointage-errors.js";
+import { LivePointagesReader } from "../../domain/ports/live-pointages.reader.js";
 import { PayerTradeNamesReader } from "../../domain/ports/payer-trade-names.reader.js";
 import { PointageHoldReader } from "../../domain/ports/pointage-hold.store.js";
 import { closureBoard } from "../../domain/services/closure-board.js";
 import { closuresInWindow } from "../../domain/services/closure-window.js";
 import { ClosureBoardSource } from "../services/closure-board-source.js";
-import { closureViewOf, holdViewOf } from "./closure-board.view.js";
+import { closureViewOf, holdViewOf, payerGroupViewOf } from "./closure-board.view.js";
 import { ListPointageClosuresQuery } from "./list-pointage-closures.query.js";
 
 /** Minuit de Paris, le début d'un jour. */
@@ -39,6 +40,7 @@ export class ListPointageClosuresHandler implements IQueryHandler<
     private readonly payerModes: PayerBillingModesReader,
     private readonly holds: PointageHoldReader,
     private readonly tradeNames: PayerTradeNamesReader,
+    private readonly pointages: LivePointagesReader,
   ) {}
 
   async execute(query: ListPointageClosuresQuery): Promise<PointageClosuresView> {
@@ -54,20 +56,25 @@ export class ListPointageClosuresHandler implements IQueryHandler<
       POINTAGE_MAX_CLOSURES,
     );
     const facts = await this.source.read(query.legalEntityId, calendar, window.closures);
-    const closures = closureBoard(facts, window.closures).map(closureViewOf);
-    const payerIds = [...new Set(closures.flatMap((c) => c.groups.map((g) => g.payerCompanyId)))];
-    const [hold, tradeNames] = await Promise.all([
+    const boards = closureBoard(facts, window.closures);
+    const groups = boards.flatMap((closure) => closure.groups);
+    const payerIds = [...new Set(groups.map((group) => group.payerId))];
+    const orderIds = groups.flatMap((group) => group.orders.map((row) => row.order.orderId));
+    // Trois lectures pour toute la fenêtre : le réglage, les enseignes, les pointages.
+    const [hold, tradeNames, live] = await Promise.all([
       this.holds.read(),
       this.tradeNames.tradeNamesOf(payerIds),
+      this.pointages.liveOf(orderIds),
     ]);
+    const byOrder = new Map(live.map((pointage) => [pointage.orderId, pointage]));
     return {
       entityId: query.legalEntityId,
       hold: holdViewOf(hold),
-      closures: closures.map((closure) => ({
-        ...closure,
+      closures: boards.map((closure) => ({
+        ...closureViewOf(closure),
         groups: closure.groups.map((group) => ({
-          ...group,
-          payerTradeName: tradeNames.get(group.payerCompanyId) ?? null,
+          ...payerGroupViewOf(group, byOrder),
+          payerTradeName: tradeNames.get(group.payerId) ?? null,
         })),
       })),
       truncated: window.truncated,

@@ -85,10 +85,13 @@
                 [rows]="card.rows"
                 [rowKey]="rowKey"
                 [rowNote]="hasNote"
+                [expanded]="openKeys(card.rows)"
+                expandMode="multi"
                 data-closure-groups
               >
-                <!-- L'enseigne en gras, la raison sociale dessous, puis « Voir la
-                     fiche » en petit (décidé par Hugo le 2026-11-30). -->
+                <!-- Trois lignes : l'enseigne en gras, la raison sociale, puis le
+                     règlement (prélèvement et son mandat, ou virement) et « Voir
+                     la fiche » en petit (décidé par Hugo le 2026-11-30). -->
                 <ng-template foldCell="payer" let-row>
                   <div class="clt-payer">
                     <span class="clt-name" data-client-name>{{
@@ -97,16 +100,18 @@
                     @if (of(row).group.payerTradeName) {
                       <span class="clt-legal" data-client-legal>{{ of(row).group.payerName }}</span>
                     }
-                    <a
-                      class="clt-sheet"
-                      [routerLink]="['/comptes-clients', of(row).group.payerCompanyId]"
-                      (click)="$event.stopPropagation()"
-                      data-client-sheet
-                      >Voir la fiche</a
-                    >
-                    @if (of(row).qualifier; as qualifier) {
-                      <span class="clt-qualifier">{{ qualifier }}</span>
-                    }
+                    <span class="clt-qualifier">
+                      @if (of(row).qualifier; as qualifier) {
+                        <span data-client-settlement>{{ qualifier }}</span> ·
+                      }
+                      <a
+                        class="clt-sheet"
+                        [routerLink]="['/comptes-clients', of(row).group.payerCompanyId]"
+                        (click)="$event.stopPropagation()"
+                        data-client-sheet
+                        >Voir la fiche</a
+                      >
+                    </span>
                   </div>
                 </ng-template>
                 <ng-template foldCell="period" let-row>{{ of(row).period }}</ng-template>
@@ -128,6 +133,53 @@
                   >
                     Ouvrir
                   </button>
+                </ng-template>
+                <!-- Les bons de la facture, par date, sous sa ligne : on les lit
+                     sans ouvrir le panneau, qui garde le geste de pointer. -->
+                <ng-template foldRowDetail let-row>
+                  <fold-data-table
+                    caption="Les bons de cette facture"
+                    density="compact"
+                    narrowLayout="cards"
+                    [columns]="orderColumns"
+                    [rows]="of(row).orders"
+                    [rowKey]="orderKey"
+                    [attr.data-group-orders]="of(row).group.payerCompanyId"
+                  >
+                    <ng-template foldCell="received" let-o>{{ line(o).received }}</ng-template>
+                    <ng-template foldCell="order" let-o>
+                      <a [routerLink]="['/commandes', line(o).orderId]">{{
+                        line(o).orderNumber
+                      }}</a>
+                    </ng-template>
+                    <ng-template foldCell="settled" let-o>{{ line(o).settled }}</ng-template>
+                    <ng-template foldCell="total" let-o>{{ line(o).total }}</ng-template>
+                    <ng-template foldCell="gaps" let-o>{{
+                      line(o).gaps.length === 0 ? '—' : line(o).gaps.join(' · ')
+                    }}</ng-template>
+                    <ng-template foldCell="pointage" let-o>
+                      @switch (line(o).pointage) {
+                        @case ('pointed') {
+                          <fold-icon
+                            name="check"
+                            class="clt-pointed"
+                            aria-label="Pointé"
+                            [attr.data-order-pointed]="line(o).orderId"
+                          />
+                        }
+                        @case ('to_point') {
+                          <fold-badge
+                            content="À pointer"
+                            variant="warning"
+                            [attr.data-order-to-point]="line(o).orderId"
+                          />
+                        }
+                        @default {
+                          <span class="clt-qualifier">—</span>
+                        }
+                      }
+                    </ng-template>
+                  </fold-data-table>
                 </ng-template>
                 <ng-template foldRowNote let-row>
                   <fold-callout variant="alert" data-group-retained>

@@ -1,3 +1,4 @@
+import type { CollectionMeans } from "../../../domain/value-objects/collection-means.js";
 import type {
   PointageClosureVerdict,
   PointageGapCode,
@@ -23,6 +24,11 @@ export interface BoardOrder {
 export interface BoardGroup {
   readonly payerId: string;
   readonly payerName: string;
+  /**
+   * Comment le payeur règle sur la période : prélèvement ou virement ;
+   * `null` pour une facture reprise depuis, dont la vue ne relit pas le moyen.
+   */
+  readonly collectionMeans: CollectionMeans | null;
   readonly mandateReference: string | null;
   readonly budgetCommitmentNumber: string | null;
   readonly period: BillingCycle;
@@ -41,6 +47,7 @@ export interface BoardGroup {
 /** Ce qu'il faut, en plus du groupe, pour le juger. */
 export interface GroupJudgement {
   readonly payerName: string;
+  readonly collectionMeans: CollectionMeans;
   readonly period: BillingCycle;
   readonly settledOn: ReadonlyMap<string, string | null>;
   readonly openStops: ReadonlySet<string>;
@@ -125,6 +132,7 @@ function groupFrame(
   BoardGroup,
   | "payerId"
   | "payerName"
+  | "collectionMeans"
   | "mandateReference"
   | "budgetCommitmentNumber"
   | "period"
@@ -136,6 +144,7 @@ function groupFrame(
   return {
     payerId: group.payerId,
     payerName: judgement.payerName,
+    collectionMeans: judgement.collectionMeans,
     mandateReference: group.mandate?.reference ?? null,
     budgetCommitmentNumber: blankToNull(group.budgetCommitment?.number ?? ""),
     period: judgement.period,

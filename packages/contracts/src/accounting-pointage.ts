@@ -113,6 +113,18 @@ export interface PointageClosureGroupView {
    * sociale, celle de la facture.
    */
   readonly payerTradeName?: string | null;
+  /**
+   * Les bons de la facture, chacun avec son pointage — servis aussi par la
+   * liste des clôtures, qui les montre sous la ligne. Facultatif : un serveur
+   * plus ancien ne les sert pas dans la liste.
+   */
+  readonly orders?: readonly PointageOrderView[];
+  /**
+   * Comment le payeur règle sur la période : `sepa_debit` (prélèvement) ou
+   * `bank_transfer` (virement). `null` : une facture reprise depuis, dont la
+   * vue ne relit pas le moyen. Facultatif : un serveur plus ancien ne le sert pas.
+   */
+  readonly collectionMeans?: "sepa_debit" | "bank_transfer" | null;
   /** La RUM du mandat effectif du groupe ; `null` : aucun. */
   readonly mandateReference: string | null;
   /** Le numéro d'engagement du groupe (organisme public) ; `null` : aucun. */

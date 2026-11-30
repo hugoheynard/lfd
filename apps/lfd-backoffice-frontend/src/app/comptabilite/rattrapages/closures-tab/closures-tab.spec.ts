@@ -181,6 +181,55 @@ describe('ClosuresTab', () => {
     );
   });
 
+  it('sous le nom : le prélèvement et son mandat, ou le virement', async () => {
+    const debit = group({ collectionMeans: 'sepa_debit', mandateReference: 'RUM-7' });
+    const transfer = group({ payerCompanyId: 'co_2', collectionMeans: 'bank_transfer' });
+    const missing = group({ payerCompanyId: 'co_3', collectionMeans: 'sepa_debit' });
+    const { page } = await render({
+      views: [viewOf([upcoming({ groups: [debit, transfer, missing] })])],
+    });
+
+    const lines = [...page.querySelectorAll('[data-client-settlement]')].map((el) =>
+      el.textContent?.trim(),
+    );
+    expect(lines).toEqual([
+      'Prélèvement · mandat RUM-7',
+      'Virement',
+      'Prélèvement · mandat manquant',
+    ]);
+  });
+
+  it('les bons de la facture sont sous sa ligne, par date de réception, sans ouvrir le panneau', async () => {
+    const order = (id: string, receivedOn: string | null, pointed: boolean) => ({
+      orderId: id,
+      orderNumber: `ORD-${id}`,
+      companyId: 'co_1',
+      receivedOn,
+      settledOn: null,
+      totalCents: 1_000,
+      gaps: [],
+      heldForPointage: !pointed,
+      pointage: pointed
+        ? { pointedAt: '2026-11-20T08:00:00.000Z', pointedByStaffId: 's1', note: '' }
+        : null,
+    });
+    const withOrders = group({
+      orders: [
+        order('b', '2026-11-12', false),
+        order('a', '2026-11-03', true),
+        order('c', null, false),
+      ],
+    });
+    const { page } = await render({ views: [viewOf([upcoming({ groups: [withOrders] })])] });
+
+    const numbers = [...page.querySelectorAll('[data-group-orders] a')].map((el) =>
+      el.textContent?.trim(),
+    );
+    expect(numbers).toEqual(['ORD-a', 'ORD-b', 'ORD-c']);
+    expect(page.querySelectorAll('[data-order-pointed]')).toHaveLength(1);
+    expect(page.querySelectorAll('[data-order-to-point]')).toHaveLength(2);
+  });
+
   it('sans enseigne, la raison sociale seule, en gras', async () => {
     const { page } = await render({ views: [viewOf([upcoming()])] });
 

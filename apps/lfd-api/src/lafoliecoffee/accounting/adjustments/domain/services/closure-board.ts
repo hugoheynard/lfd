@@ -1,3 +1,4 @@
+import type { CollectionMeans } from "../../../domain/value-objects/collection-means.js";
 import { instantToLocal } from "@lfd/contracts";
 
 import type { BillingFollow } from "../../../domain/ports/statement-billing.reader.js";
@@ -36,6 +37,8 @@ import { nextPayerClosure } from "./closure-window.js";
 
 /** Le contexte d'une clôture : ce qui range les bons d'un payeur en factures, et ses noms. */
 export interface ClosureContext extends MandateContext {
+  /** Le moyen de la période de chaque payeur : prélèvement ou virement. */
+  readonly collectionMeansOf: (payerId: string) => CollectionMeans;
   readonly commitmentRequirements: ReadonlyMap<string, PayerCommitmentSheet>;
   readonly names: ReadonlyMap<string, string>;
 }
@@ -205,6 +208,7 @@ function resumedGroup(facts: BoardFacts, outcome: ClosureOutcome): BoardGroup {
   return {
     payerId: outcome.payerId,
     payerName: outcome.payerName,
+    collectionMeans: null,
     mandateReference: null,
     budgetCommitmentNumber: commitmentNumberOf(outcome.budgetCommitment),
     period: facts.calendar.payerPeriodOf(outcome.payerId, outcome.closesAt),
@@ -230,6 +234,7 @@ function judgementOf(
   const next = nextPayerClosure(facts.calendar, group.payerId, closesAt);
   return {
     payerName: context.names.get(group.payerId) ?? group.payerId,
+    collectionMeans: context.collectionMeansOf(group.payerId),
     period: facts.calendar.payerPeriodOf(group.payerId, closesAt),
     settledOn,
     openStops: facts.openStops,
