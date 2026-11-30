@@ -1,8 +1,9 @@
 # Plan — le prix d'un article remplacé, et le geste en deux temps
 
 > 📝 **Plan à valider par Hugo** (écrit le 2026-11-30, v8 : la remise exacte de la v6, affichée sous la ligne du remplaçant ;
-> **v9 : plusieurs articles en un geste, et un brouillon gardé en base**, § 6). R1–R3 sont bâtis ;
-> R2b, le verrou et la v9 ne le sont pas. Il touche l'argent (le prix facturé d'un complément) : il passe par
+> **v9 : plusieurs articles en un geste, et un brouillon gardé en base**, § 6). R1–R3, R2b et la v9 (M1–M4) sont bâtis
+> (2026-11-30 : `c1f2d7cc1`, `28b33e664`, `c491d172d`, `be1ee78be`, `5a0ec272c`) ; leur état est
+> décrit dans `le-pointage-et-les-rattrapages.md`. **Reste : le verrou** (§ 2.3, § 5 Q2), qui attend Hugo. Il touche l'argent (le prix facturé d'un complément) : il passe par
 > `vitruve` avant Hugo (CLAUDE.md, § 9 bis).
 >
 > Décisions de Hugo le 2026-11-30 : deux options de prix, **« au prix de

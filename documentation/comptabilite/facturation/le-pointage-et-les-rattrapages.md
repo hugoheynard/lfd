@@ -430,47 +430,78 @@ le refus « Cette commande est déjà retirée : elle ne s'annule plus. »
 
 #### Un article remplacé
 
-> 40 croissants commandés. Rupture : 10 ont été remplacés par 10 pains au
-> chocolat.
+> 40 croissants et 20 pains aux raisins commandés. Rupture : 10 croissants
+> ont été remplacés par 10 pains au chocolat, et 4 pains aux raisins par 4
+> chaussons.
 
 - **Quand** : les conditions du livré corrigé et de l'article en plus,
   ensemble.
-- **La saisie** : l'article remplacé parmi les lignes du bon remis et sa
-  quantité, le remplaçant par sa référence et sa quantité, **le prix**
-  (`pricing`, obligatoire, sans défaut), le motif (« Article remplacé non
-  saisi », « Autre »). L'écran du back-office ne demande pas encore le prix :
-  seule l'API le prend (2026-11-30).
+- **La saisie, sur un seul écran** : une ligne par article remplacé (l'article
+  parmi les lignes du bon remis et sa quantité, le remplaçant par le
+  catalogue et sa quantité), avec une case **« Remplacement complet »** qui
+  reprend tout ce que le bon porte de l'article (et la même quantité au
+  remplaçant, s'il se vend dans la même unité) ; puis, une fois pour le
+  geste, **le prix** (obligatoire, sans défaut) et le motif (« Article
+  remplacé non saisi », « Autre »).
+- **La simulation en direct** : dès que les lignes sont complètes, chaque
+  changement relit l'aperçu après une courte pause, et l'écran montre sous la
+  saisie ce que le bon perd, ce que le complément ajoute, la remise, et
+  « Le client paie X → Y », ou le refus tel quel. **« Proposer »** envoie
+  exactement cette simulation ; il est grisé tant qu'elle se recalcule,
+  qu'elle est refusée, ou que la saisie a changé depuis.
+- **Le brouillon** : la saisie s'enregistre au serveur après une pause, et se
+  retrouve en rouvrant la fenêtre, sur n'importe quel poste. Un brouillon par
+  commande, partagé par l'équipe ; il ne bloque rien. Si le bon a changé
+  depuis (un autre rattrapage validé), l'écran le dit (« vérifiez les
+  lignes »). Deux postes qui enregistrent en même temps : le second est
+  refusé et rechargé. Proposé, le brouillon se clôt ; une proposition
+  refusée ou retirée le rouvre. « Abandonner le brouillon » le ferme. La
+  liste des clôtures marque « Brouillon » la commande qui en a un vivant
+  (ouvert, et commande pas encore engagée).
 - **Ce qui se passe, en un seul geste** : le bon remis est corrigé (30
-  croissants), et le remplaçant entre par un complément (10 pains au
-  chocolat), tarifé comme un article en plus.
-- **Le prix** (décidé par Hugo le 2026-11-30) :
+  croissants, 16 pains aux raisins), et les remplaçants entrent par **un**
+  complément de plusieurs lignes, tarifé comme un article en plus.
+- **Le prix** (décidé par Hugo le 2026-11-30), pour tout le geste :
   - **au prix de l'article d'origine** (`as_ordered`) : le client ne paie
     jamais plus qu'avant. La cible est la base HT que la facture du mois perd
-    sur le taux du remplacé, calculée par le code même de la facture (le bon
-    d'origine avant puis après la correction, passé par
-    `simulateInvoiceDossier`). Si les 10 pains au chocolat coûtent plus, une
-    remise « Ramené au prix de l'article remplacé » les ramène exactement à
-    cette cible : la base de chaque taux, la TVA et le TTC de la facture
-    restent les mêmes, au centime. Moins chers, le client paie moins ;
+    sur le taux des remplacés, calculée par le code même de la facture (le
+    bon d'origine avant puis après la correction, passé par
+    `simulateInvoiceDossier`). Si les remplaçants coûtent plus, **une**
+    remise les ramène exactement à cette cible : la base de chaque taux, la
+    TVA et le TTC de la facture restent les mêmes, au centime. Moins chers,
+    le client paie moins. **Toutes les lignes ont alors le même taux** : la
+    remise est une base HT sur un taux ;
   - **au prix de l'article de remplacement** (`replacement`) : le prix réel,
     sans plafond — le seul cas où le client peut payer plus qu'avant ;
   - une proposition rangée **avant** le choix du prix se valide comme
-    alors (`legacy_ceiling`) : plafonnée à la baisse TTC du bon.
-- **Les bons le disent** : le bon d'origine porte « 10 × Croissant — remplacée
-  par 10 × Pain au chocolat (BL …) », le bon du complément « En remplacement
-  de … ».
+    alors (`legacy_ceiling`) : plafonnée à la baisse TTC du bon. Une
+    proposition rangée avant les lignes (un seul article) se relit en une
+    ligne, avec son empreinte d'intention d'origine.
+- **Les bons et la facture le disent**, paire par paire : le bon d'origine
+  porte « 10 × Croissant — remplacée par 10 × Pain au chocolat (BL …) », le
+  bon du complément « En remplacement de … » et, s'il y a une remise,
+  « Remplacement de 10 × Croissant, 4 × Pain aux raisins (CMD-…) — ramené au
+  prix commandé : … HT ». La facture du mois garde les lignes du complément
+  à part (elles ne se regroupent avec aucune autre), imprime la même phrase
+  sous elles, et chaque complément a **sa** remise de document ; le
+  Factur-X la nomme (BT-97) et cite le remplacement sur chaque ligne du
+  complément (BT-127). Aucun montant ne change de place.
 - **Refus courants** : ceux des deux gestes, plus un article absent du bon ou
-  en quantité moindre, un remplaçant égal à l'article remplacé, **un autre taux
-  de TVA** (on corrige le livré, puis on ajoute un article en plus). Au prix
-  d'origine, en plus, chacun proposant « au prix de l'article de
-  remplacement » : la base d'un autre taux qui bouge (une remise fixe, un port
-  répartis sur plusieurs taux), une cible nulle ou négative, une commande sans
-  société (bon composé au TTC), plusieurs remises non réparties par taux.
-  Le plafond d'hier refuse une baisse nulle.
+  en quantité moindre (y compris cité sur deux lignes), un remplaçant égal à
+  un article remplacé, un même remplaçant sur deux lignes (« additionnez les
+  quantités »), **un remplaçant d'un autre taux que son remplacé** (on
+  corrige le livré, puis on ajoute un article en plus). Au prix d'origine, en
+  plus, chacun proposant « au prix de l'article de remplacement » : des
+  lignes à deux taux (un geste par taux), la base d'un autre taux qui bouge
+  (une remise fixe, un port répartis sur plusieurs taux), une cible nulle ou
+  négative, une commande sans société (bon composé au TTC), plusieurs
+  remises non réparties par taux. Le plafond d'hier refuse une baisse
+  nulle.
 - **Pas encore tenu** : un bon qui porte un remplacement au prix d'origine
   accepte encore « Corriger le livré » et un second remplacement, qui
-  désynchronisent la cible ; le prix choisi n'est gardé que dans la
-  proposition et le fait `order.supplement_recorded`, pas sur le lien du
+  désynchronisent la cible (le verrou attend une décision,
+  `plan-prix-du-remplacement.md`, § 5) ; le prix choisi n'est gardé que dans
+  la proposition et le fait `order.supplement_recorded`, pas sur le lien du
   complément.
 
 ### La validation à deux
@@ -651,6 +682,8 @@ table appartient au commerce.
 | `delivery_note_correction`           | ce qui est vraiment parti d'une commande remise         | `departing` est un tableau non vide ; motif fermé ; une seule correction vivante par commande (index partiel `delivery_note_correction_live_unique`) ; la refaire écrit une ligne qui nomme l'ancienne (`replaces_id`, unique), l'ancienne ne reçoit que `replaced_at` ; `proposal_id` unique                                                                            |
 | `delivery_note_version` (cause)      | la version figée d'un bon                               | la cause `corrected_after_handover` entre dans la liste                                                                                                                                                                                                                                                                                                                  |
 | `order_supplement`                   | le lien d'un complément à son origine                   | `kind` = `supplement` ou `substitution` ; les colonnes du remplacement (`replaced_*`, `correction_id`) toutes présentes pour un remplacement, toutes absentes sinon ; `correction_id` unique ; une commande `after_the_fact` a son lien au COMMIT et un lien ne vise qu'elle (déclencheur différé `order_supplement_link_required`) ; écrit une fois                     |
+| `order_supplement_replaced`          | les paires d'un remplacement                            | une ligne par article remplacé et son remplaçant, rang ≥ 1 ; quantités > 0, unités fermées ; écrite une fois, effacée seulement par les purges de dev (`orders.purge`) ; les colonnes `replaced_*` du lien gardent la première paire, et un lien sans paire se relit par elles                                                                                           |
+| `accounting_adjustment_draft`        | le brouillon d'un rattrapage                            | geste `substitution` ; `open`, `proposed` (avec sa proposition) ou `abandoned`, jamais effacé ; un seul ouvert par commande et par geste (index partiel `accounting_adjustment_draft_open_unique`) ; révision ≥ 1, version du bon remis gardée                                                                                                                           |
 | `order_discounts` (colonne `kind`)   | la sorte d'une remise de panier                         | `promotion` (défaut) ou `ceiling` ; un plafond n'a pas de promotion                                                                                                                                                                                                                                                                                                      |
 
 Les trois index uniques partiels (`…_live_unique`) sont posés en SQL et absents
@@ -687,6 +720,8 @@ l'emploie pas dans la transaction qui l'ajoute).
 | `20261129180000_la_sorte_d_une_remise`                     | `order_discounts.kind`                                                                                       |
 | `20261129180100_le_remplacement_d_article`                 | les colonnes du remplacement dans `order_supplement`                                                         |
 | `20261129180200_le_geste_du_remplacement`                  | le geste `substitution`                                                                                      |
+| `20261130120000_les_paires_du_remplacement`                | `order_supplement_replaced`, écrite une fois                                                                 |
+| `20261130130000_le_brouillon_du_remplacement`              | `accounting_adjustment_draft`                                                                                |
 | `20261130100000_le_motif_geste_non_realise`                | le motif `not_recorded_in_staff_app` dans la trace                                                           |
 | `20261130110000_la_cause_autre_de_l_annulation_constatee`  | la cause `other` sur `orders` et dans la proposition                                                         |
 
@@ -701,32 +736,35 @@ Toutes sous `admin/accounting/`. Les contrôleurs sont dans
 sauf mention. Chaque écriture porte `@IntentKey` et se scelle une fois par
 intention (`runSealed`).
 
-| Route                                                               | Droit                              | Ce qu'elle fait                                              |
-| ------------------------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------ |
-| `GET adjustments/unconfirmed-deliveries`                            | `adjustments:read`                 | « À constater »                                              |
-| `POST adjustments/orders/:orderId/handover`                         | `adjustments:write`                | enregistrer le retrait                                       |
-| `GET adjustments/open-stops?page=&pageSize=&q=`                     | `adjustments:read`                 | « Arrêts ouverts »                                           |
-| `POST adjustments/stops/:stopId`                                    | `adjustments:write`                | constater l'arrêt                                            |
-| `GET adjustments/flow-rate?from=&to=`                               | `adjustments:read`                 | le taux (400 jours au plus)                                  |
-| `GET adjustments/closures?entityId=&from=&to=`                      | `adjustments:read`                 | les clôtures (douze au plus)                                 |
-| `GET adjustments/closures/:closesAt/companies/:companyId?entityId=` | `adjustments:read`                 | le client dans sa clôture (l'écran ne la lit plus)           |
-| `POST adjustments/closures/:closesAt/companies/:companyId/pointage` | `adjustments:write`                | pointer (500 bons au plus)                                   |
-| `POST adjustments/orders/:orderId/pointage/retraction`              | `adjustments:write`                | dépointer                                                    |
-| `GET adjustments/pointages?orderIds=a,b`                            | `adjustments:read`                 | la colonne « Pointée » des listes de commandes (200 au plus) |
-| `GET adjustments/orders/:orderId/observed-cancellation/preview`     | `adjustments:read`                 | l'aperçu de l'annulation constatée                           |
-| `POST adjustments/orders/:orderId/observed-cancellation/proposal`   | `adjustments:write`                | la proposer                                                  |
-| `POST adjustments/orders/:orderId/delivered-correction/preview`     | `adjustments:read` (`@Idempotent`) | l'aperçu du livré corrigé                                    |
-| `POST adjustments/orders/:orderId/delivered-correction/proposal`    | `adjustments:write`                | le proposer                                                  |
-| `POST adjustments/orders/:orderId/supplement/preview`               | `adjustments:read` (`@Idempotent`) | l'aperçu du complément                                       |
-| `POST adjustments/orders/:orderId/supplement/proposal`              | `adjustments:write`                | le proposer                                                  |
-| `POST adjustments/orders/:orderId/substitution/preview`             | `adjustments:read` (`@Idempotent`) | l'aperçu du remplacement                                     |
-| `POST adjustments/orders/:orderId/substitution/proposal`            | `adjustments:write`                | le proposer                                                  |
-| `GET adjustments/proposals?status=&mine=&page=&pageSize=&q=`        | `adjustments:read`                 | « À valider », « Mes propositions » (100 par page)           |
-| `POST adjustments/proposals/:proposalId/approval`                   | `adjustments_approval:write`       | valider ; rend `{ adjustmentId, alreadyApproved, result }`   |
-| `POST adjustments/proposals/:proposalId/rejection`                  | `adjustments_approval:write`       | refuser, avec une note                                       |
-| `POST adjustments/proposals/:proposalId/withdrawal`                 | `adjustments:write`                | retirer (l'auteur seul)                                      |
-| `GET settings/pointage`                                             | `b2b_accounting:read`              | le réglage                                                   |
-| `PUT settings/pointage`                                             | `b2b_accounting:write`             | l'allumer ou l'éteindre                                      |
+| Route                                                               | Droit                               | Ce qu'elle fait                                              |
+| ------------------------------------------------------------------- | ----------------------------------- | ------------------------------------------------------------ |
+| `GET adjustments/unconfirmed-deliveries`                            | `adjustments:read`                  | « À constater »                                              |
+| `POST adjustments/orders/:orderId/handover`                         | `adjustments:write`                 | enregistrer le retrait                                       |
+| `GET adjustments/open-stops?page=&pageSize=&q=`                     | `adjustments:read`                  | « Arrêts ouverts »                                           |
+| `POST adjustments/stops/:stopId`                                    | `adjustments:write`                 | constater l'arrêt                                            |
+| `GET adjustments/flow-rate?from=&to=`                               | `adjustments:read`                  | le taux (400 jours au plus)                                  |
+| `GET adjustments/closures?entityId=&from=&to=`                      | `adjustments:read`                  | les clôtures (douze au plus)                                 |
+| `GET adjustments/closures/:closesAt/companies/:companyId?entityId=` | `adjustments:read`                  | le client dans sa clôture (l'écran ne la lit plus)           |
+| `POST adjustments/closures/:closesAt/companies/:companyId/pointage` | `adjustments:write`                 | pointer (500 bons au plus)                                   |
+| `POST adjustments/orders/:orderId/pointage/retraction`              | `adjustments:write`                 | dépointer                                                    |
+| `GET adjustments/pointages?orderIds=a,b`                            | `adjustments:read`                  | la colonne « Pointée » des listes de commandes (200 au plus) |
+| `GET adjustments/orders/:orderId/observed-cancellation/preview`     | `adjustments:read`                  | l'aperçu de l'annulation constatée                           |
+| `POST adjustments/orders/:orderId/observed-cancellation/proposal`   | `adjustments:write`                 | la proposer                                                  |
+| `POST adjustments/orders/:orderId/delivered-correction/preview`     | `adjustments:read` (`@Idempotent`)  | l'aperçu du livré corrigé                                    |
+| `POST adjustments/orders/:orderId/delivered-correction/proposal`    | `adjustments:write`                 | le proposer                                                  |
+| `POST adjustments/orders/:orderId/supplement/preview`               | `adjustments:read` (`@Idempotent`)  | l'aperçu du complément                                       |
+| `POST adjustments/orders/:orderId/supplement/proposal`              | `adjustments:write`                 | le proposer                                                  |
+| `POST adjustments/orders/:orderId/substitution/preview`             | `adjustments:read` (`@Idempotent`)  | l'aperçu du remplacement                                     |
+| `POST adjustments/orders/:orderId/substitution/proposal`            | `adjustments:write`                 | le proposer (avec son brouillon, `draft: {id, revision}`)    |
+| `GET adjustments/orders/:orderId/substitution/draft`                | `adjustments:write`                 | le brouillon vivant, et si le bon a changé depuis            |
+| `PUT adjustments/orders/:orderId/substitution/draft`                | `adjustments:write` (`@Idempotent`) | l'enregistrer, à sa révision                                 |
+| `POST adjustments/orders/:orderId/substitution/draft/abandon`       | `adjustments:write` (`@Idempotent`) | l'abandonner                                                 |
+| `GET adjustments/proposals?status=&mine=&page=&pageSize=&q=`        | `adjustments:read`                  | « À valider », « Mes propositions » (100 par page)           |
+| `POST adjustments/proposals/:proposalId/approval`                   | `adjustments_approval:write`        | valider ; rend `{ adjustmentId, alreadyApproved, result }`   |
+| `POST adjustments/proposals/:proposalId/rejection`                  | `adjustments_approval:write`        | refuser, avec une note                                       |
+| `POST adjustments/proposals/:proposalId/withdrawal`                 | `adjustments:write`                 | retirer (l'auteur seul)                                      |
+| `GET settings/pointage`                                             | `b2b_accounting:read`               | le réglage                                                   |
+| `PUT settings/pointage`                                             | `b2b_accounting:write`              | l'allumer ou l'éteindre                                      |
 
 L'écran lit aussi `GET admin/orders/:id` et ses bons de livraison (sous
 `b2b_orders:read`) pour les articles et le bon remis d'une commande, et
@@ -913,6 +951,17 @@ en remise `kind = 'ceiling'` sur `line_ht`. `OrderSubstitutionsReader` donne
 aux bons leurs mentions (`UndeliveredLine.replacedBy`,
 `RenderedClientNote.replacing`), figées dans la version.
 
+Plusieurs lignes : `substitutionDepartingOf`
+(`delivery-notes/domain/services/substitution-lines.ts`) retire chaque
+article remplacé, apparie chaque remplaçant à son remplacé et range les
+paires (`pairsOf`) que le lien écrit dans `order_supplement_replaced`. La
+cible au prix d'origine est toujours `substitutionTargetOf` sur le taux
+commun. Une proposition rangée en une ligne garde son empreinte
+d'intention (`legacyArticlesOf`). Le brouillon vit dans
+`accounting/adjustments/` (agrégat `AdjustmentDraft`, lecture nommée
+`LiveDrafts`, `ProposalDrafts` qui le clôt ou le rouvre dans la
+transaction de la proposition, du refus ou du retrait).
+
 ### 8. Le pointage et la facture
 
 - **L'assiette** est lue une seule fois et partagée par l'émission, la vue par
@@ -976,7 +1025,7 @@ arrêts ouverts viennent de `OpenStopOrdersReader`, sur le critère
 | `order.cancelled` (avec `observedCause`, `notifyCustomer`)                                   | le commerce, à l'annulation constatée                          |
 | `packing.sheet_withdrawn` (avec `undelivered: true`)                                         | le colisage, à l'annulation constatée                          |
 | `order.delivered_corrected`                                                                  | les bons, au livré corrigé et au remplacement                  |
-| `order.supplement_recorded` (`kind`, `replaced`, `correctionId`, `ceilingCents`)             | les commandes, au complément et au remplacement                |
+| `order.supplement_recorded` (`kind`, `replaced`, `pairs`, `correctionId`, `ceilingCents`)    | les commandes, au complément et au remplacement                |
 
 Leurs phrases au back-office sont dans
 `apps/lfd-backoffice-frontend/src/app/shared/journal/phrases/` ; les mots de
@@ -1030,10 +1079,11 @@ geste qui la toucherait refuse, en le disant.
   prend qu'un identifiant, pas un numéro de commande.
 - **Au compte seulement** pour le livré corrigé, le complément et le
   remplacement.
-- **Un seul article** par complément à l'écran (le contrat en admet
-  plusieurs), **un seul remplaçant** par remplacement ; la saisie se fait par
-  référence ; la carte de « À valider » écrit les références, pas les noms.
-- **Un remplacement entre deux taux de TVA** est refusé : deux gestes.
+- **Un seul article** par complément « Un article en plus » à l'écran (le
+  contrat en admet plusieurs) ; la carte de « À valider » écrit les
+  références, pas les noms.
+- **Un remplacement « au prix d'origine » sur deux taux de TVA** est refusé :
+  un geste par taux. Chaque remplaçant a le taux de son remplacé.
 - **« Émettre la facture de cette clôture »** émet toute la clôture de
   l'entité, faute d'une émission par client.
 - **L'auteur d'un pointage** se dit « par vous » ou « par un membre de
