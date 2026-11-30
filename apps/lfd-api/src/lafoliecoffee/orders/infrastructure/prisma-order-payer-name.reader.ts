@@ -37,4 +37,26 @@ export class PrismaOrderPayerNameReader extends OrderPayerNameReader {
     }
     return names;
   }
+
+  async payerTradeNamesOf(orderIds: readonly string[]): Promise<ReadonlyMap<string, string>> {
+    if (orderIds.length === 0) {
+      return new Map();
+    }
+    const rows = await this.prisma.order.findMany({
+      where: { id: { in: [...orderIds] } },
+      select: {
+        id: true,
+        billedCompany: { select: { enseigne: true } },
+        company: { select: { enseigne: true } },
+      },
+    });
+    const names = new Map<string, string>();
+    for (const row of rows) {
+      const tradeName = (row.billedCompany ?? row.company)?.enseigne.trim() ?? "";
+      if (tradeName !== "") {
+        names.set(row.id, tradeName);
+      }
+    }
+    return names;
+  }
 }

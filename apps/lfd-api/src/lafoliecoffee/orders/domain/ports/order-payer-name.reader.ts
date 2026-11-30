@@ -16,4 +16,10 @@ export abstract class OrderPayerNameReader {
    * lisible.
    */
   abstract payerNamesOf(orderIds: readonly string[]): Promise<ReadonlyMap<string, string>>;
+
+  /**
+   * L'enseigne de la société qui paie chaque commande citée, en une lecture —
+   * absente quand le payeur n'en a pas (enseigne vide) ou est un particulier.
+   */
+  abstract payerTradeNamesOf(orderIds: readonly string[]): Promise<ReadonlyMap<string, string>>;
 }

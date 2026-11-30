@@ -8,3 +8,9 @@
   margin: 0;
   padding-inline-start: var(--fold-space-lg);
 }
+
+/* Le client : l'enseigne en gras, la raison sociale dessous. */
+.pc-client {
+  display: flex;
+  flex-direction: column;
+}

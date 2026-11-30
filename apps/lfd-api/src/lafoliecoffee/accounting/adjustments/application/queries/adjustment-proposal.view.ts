@@ -11,6 +11,8 @@ export interface ProposalPageNames {
   readonly authors: StaffAuthors;
   /** Le nom de qui paie, par commande ; absente : aucun nom lisible. */
   readonly payerNames: ReadonlyMap<string, string>;
+  /** L'enseigne du payeur de chaque commande ; absente sans enseigne. */
+  readonly payerTradeNames?: ReadonlyMap<string, string>;
 }
 
 /**
@@ -38,6 +40,7 @@ export function adjustmentProposalViewOf(
     reasonLabel: executor.reasonLabelOf(state.reasonCode),
     reason: state.reasonText,
     payerName: names.payerNames.get(state.orderId) ?? null,
+    payerTradeName: names.payerTradeNames?.get(state.orderId) ?? null,
     status: state.status,
     proposedByStaffId: state.proposedByStaffId,
     proposedByName: names.authors.nameOf(state.proposedByStaffId),

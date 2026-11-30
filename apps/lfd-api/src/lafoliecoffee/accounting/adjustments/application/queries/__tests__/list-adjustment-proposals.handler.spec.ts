@@ -62,8 +62,22 @@ class PagedProposals extends AdjustmentProposalsReader {
 class RecordingPayerNames extends OrderPayerNameReader {
   readonly calls: (readonly string[])[] = [];
 
-  constructor(private readonly known: ReadonlyMap<string, string>) {
+  constructor(
+    private readonly known: ReadonlyMap<string, string>,
+    private readonly tradeNames: ReadonlyMap<string, string> = new Map(),
+  ) {
     super();
+  }
+
+  payerTradeNamesOf(orderIds: readonly string[]): Promise<ReadonlyMap<string, string>> {
+    return Promise.resolve(
+      new Map(
+        orderIds.flatMap((id) => {
+          const name = this.tradeNames.get(id);
+          return name === undefined ? [] : [[id, name] as const];
+        }),
+      ),
+    );
   }
 
   payerNamesOf(orderIds: readonly string[]): Promise<ReadonlyMap<string, string>> {
@@ -79,9 +93,12 @@ class RecordingPayerNames extends OrderPayerNameReader {
   }
 }
 
-function harness(known: ReadonlyMap<string, string> = new Map()) {
+function harness(
+  known: ReadonlyMap<string, string> = new Map(),
+  tradeNames: ReadonlyMap<string, string> = new Map(),
+) {
   const scene = proposalScene();
-  const payers = new RecordingPayerNames(known);
+  const payers = new RecordingPayerNames(known, tradeNames);
   const handler = new ListAdjustmentProposalsHandler(
     new PagedProposals(scene.proposals),
     scene.executors,
@@ -129,6 +146,27 @@ describe("ListAdjustmentProposalsHandler — la page", () => {
 
     expect(view.proposals.map((proposal) => proposal.id)).toEqual(["prop_1"]);
     expect(view.total).toBe(1);
+  });
+
+  it("dit l'enseigne du payeur à côté de sa raison sociale, et la recherche la trouve", async () => {
+    const h = harness(
+      new Map([
+        ["ord_1", "Café du Port SARL"],
+        ["ord_2", "Camille Martin"],
+      ]),
+      new Map([["ord_1", "Le Comptoir"]]),
+    );
+    await pendingProposal(h.proposals, { id: "prop_1", orderId: "ord_1" });
+    await pendingProposal(h.proposals, { id: "prop_2", orderId: "ord_2" });
+
+    const all = await h.list();
+    const found = await h.list(false, "comptoir");
+
+    expect(all.proposals.map((p) => [p.id, p.payerTradeName, p.payerName])).toEqual([
+      ["prop_1", "Le Comptoir", "Café du Port SARL"],
+      ["prop_2", null, "Camille Martin"],
+    ]);
+    expect(found.proposals.map((p) => p.id)).toEqual(["prop_1"]);
   });
 
   it("une commande citée deux fois n'est demandée qu'une fois", async () => {

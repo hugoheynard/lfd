@@ -91,6 +91,19 @@ describe('ProposalCard', () => {
     expect(render(proposal({ payerName: null })).querySelector('[data-proposal-payer]')).toBeNull();
   });
 
+  it('le client : l’enseigne en gras, la raison sociale dessous', () => {
+    const page = render(
+      proposal({ payerTradeName: 'Le Comptoir', payerName: 'Café du Port SARL' }),
+    );
+
+    expect(page.querySelector('[data-proposal-trade-name]')?.textContent?.trim()).toBe(
+      'Le Comptoir',
+    );
+    expect(page.querySelector('[data-proposal-payer]')?.textContent?.trim()).toBe(
+      'Café du Port SARL',
+    );
+  });
+
   it('une annulation dit l’atelier et la marchandise figés à la proposition', () => {
     const page = render(proposal());
 

@@ -244,6 +244,12 @@ export interface AdjustmentProposalView {
    * lisible.
    */
   readonly payerName: string | null;
+  /**
+   * L'enseigne de la société payeuse, quand elle en a une ; `null` sinon.
+   * L'écran la met en gras, la raison sociale (`payerName`) dessous.
+   * Facultatif : un serveur plus ancien ne la sert pas.
+   */
+  readonly payerTradeName?: string | null;
   readonly status: AdjustmentProposalStatus;
   readonly proposedByStaffId: string;
   /** Le nom de l'auteur, `null` faute de fiche lisible. */

@@ -12,7 +12,8 @@ import { ListAdjustmentProposalsQuery } from "./list-adjustment-proposals.query.
  * **Les propositions**, une page : le geste relu par son exécuteur (ce que
  * l'écran montre de l'avant et de l'après, le libellé du motif), l'auteur et
  * qui a décidé nommés en une lecture de l'annuaire, et qui paie chaque
- * commande en une lecture du commerce — jamais une par proposition.
+ * commande (raison sociale, enseigne) en deux lectures du commerce — jamais
+ * une par proposition.
  */
 @QueryHandler(ListAdjustmentProposalsQuery)
 export class ListAdjustmentProposalsHandler implements IQueryHandler<
@@ -37,16 +38,18 @@ export class ListAdjustmentProposalsHandler implements IQueryHandler<
       page: query.page,
       pageSize: query.pageSize,
     });
-    const [authors, payerNames] = await Promise.all([
+    const orderIds = [...new Set(page.proposals.map((proposal) => proposal.orderId))];
+    const [authors, payerNames, payerTradeNames] = await Promise.all([
       this.authors.identify(
         page.proposals.flatMap((proposal) => [
           proposal.proposedByStaffId,
           proposal.decision?.byStaffId ?? null,
         ]),
       ),
-      this.payers.payerNamesOf([...new Set(page.proposals.map((proposal) => proposal.orderId))]),
+      this.payers.payerNamesOf(orderIds),
+      this.payers.payerTradeNamesOf(orderIds),
     ]);
-    const names = { staffUserId: query.staffUserId, authors, payerNames };
+    const names = { staffUserId: query.staffUserId, authors, payerNames, payerTradeNames };
     return {
       proposals: page.proposals.map((proposal) =>
         adjustmentProposalViewOf(proposal, this.executors.of(proposal.act.gesture), names),
@@ -71,8 +74,15 @@ export class ListAdjustmentProposalsHandler implements IQueryHandler<
     search: string,
   ): Promise<readonly string[]> {
     const orderIds = await this.reader.orderIdsOf(scope);
-    const names = await this.payers.payerNamesOf(orderIds);
-    return orderIds.filter((orderId) => nameMatches(names.get(orderId) ?? "", search));
+    const [names, tradeNames] = await Promise.all([
+      this.payers.payerNamesOf(orderIds),
+      this.payers.payerTradeNamesOf(orderIds),
+    ]);
+    return orderIds.filter(
+      (orderId) =>
+        nameMatches(names.get(orderId) ?? "", search) ||
+        nameMatches(tradeNames.get(orderId) ?? "", search),
+    );
   }
 }
 
