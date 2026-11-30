@@ -96,9 +96,11 @@ la **lecture** : l'assiette du lot écarte les factures à total nul. Sinon
 `bank-collection-limits.ts:62` lèvent sur un montant nul, et tout le lot
 tombe. Un test le prouve.
 
-**Une facture entièrement à zéro** (question 2) : l'émettre **consomme un
-numéro** de la séquence de l'entité, qui ne peut pas avoir de trou. Le choix
-est donc **irréversible** dès la première émission.
+**Une facture entièrement à zéro ne s'émet pas** (décidé par Hugo le
+2026-11-30) : elle consommerait un numéro de la séquence de l'entité, qui ne
+peut pas avoir de trou. L'émission se tait pour ce payeur, et l'issue du
+mois le dit (« rien à facturer : toutes ses commandes sont à zéro ») ; ses
+bons à zéro restent pointés et visibles dans le dossier.
 
 **Le bon de fidélité.** `termsRefusalOf` (`shortfall-decidability.ts:79-81`)
 refuse toute correction d'un bon qui porte un bon de fidélité (motif
@@ -160,10 +162,8 @@ dont le récapitulatif se réémet.
 
 ## 4. Questions ouvertes
 
-1. **Une facture entièrement à zéro** : l'émettre (un numéro consommé, pour
-   toujours) ou se taire ?
-2. **Le pointage d'une interne** (§ 2.3) : ni pointée ni « pas concernée » ?
-3. **Le bon de fidélité** : une commande à zéro par un bon de fidélité se
+1. **Le pointage d'une interne** (§ 2.3) : ni pointée ni « pas concernée » ?
+2. **Le bon de fidélité** : une commande à zéro par un bon de fidélité se
    facture et se pointe, mais ne se corrige pas — d'accord pour le laisser à
    un chantier à part ?
 
