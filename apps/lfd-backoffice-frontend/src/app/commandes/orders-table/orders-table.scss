@@ -115,3 +115,10 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+/* Le règlement et son moyen, côte à côte. */
+.ot-badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--fold-space-xs);
+}

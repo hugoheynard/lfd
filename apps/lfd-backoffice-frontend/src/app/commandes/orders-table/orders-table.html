@@ -102,7 +102,13 @@
   </ng-template>
 
   <ng-template foldCell="paymentStatus" let-row>
-    <fold-badge [variant]="paymentTone(row)" [content]="payment(row)" />
+    <span class="ot-badges">
+      <fold-badge [variant]="paymentTone(row)" [content]="payment(row)" />
+      @if (paidByCard(row)) {
+        <!-- Réglée en ligne : notre système n'encaisse que la carte (Hugo, 2026-11-30). -->
+        <fold-badge variant="neutral" content="Par carte" data-paid-by-card />
+      }
+    </span>
   </ng-template>
 
   <ng-template foldCell="subtotalCents" let-row>
@@ -151,6 +157,9 @@
             <app-logistics-swatch [category]="mode(row)" />
           }
           <fold-badge [variant]="paymentTone(row)" [content]="payment(row)" />
+          @if (paidByCard(row)) {
+            <fold-badge variant="neutral" content="Par carte" />
+          }
           @if (row.shortfallReportedAt !== null) {
             <fold-badge variant="warning" content="Manque signalé" />
           }

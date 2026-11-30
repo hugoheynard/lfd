@@ -114,6 +114,18 @@ describe('OrdersTable', () => {
     expect(headers(render([row()], false).nativeElement as HTMLElement)).not.toContain('Pointée');
   });
 
+  it('« Par carte » suit « Payée » quand la commande a été réglée en ligne', () => {
+    const paid = render([{ ...row(), settlement: 'paid', paymentStatus: 'paid' }], true)
+      .nativeElement as HTMLElement;
+    expect(paid.querySelector('[data-paid-by-card]')?.textContent).toContain('Par carte');
+
+    const account = render(
+      [{ ...row(), settlement: 'account', paymentStatus: 'not_required' }],
+      true,
+    ).nativeElement as HTMLElement;
+    expect(account.querySelector('[data-paid-by-card]')).toBeNull();
+  });
+
   it("une commande d'avant la distinction n'a pas de badge de clientèle", () => {
     const el = render([row({ clientele: null })], true).nativeElement as HTMLElement;
     expect(el.querySelector('fold-badge[data-clientele]')).toBeNull();

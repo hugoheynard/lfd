@@ -275,6 +275,15 @@ export class OrdersTable {
     return settlementStatusLabel(row);
   }
 
+  /**
+   * Réglée par carte : le régime `paid` ne naît que d'un encaissement en
+   * ligne (carte, ou lien de paiement), seul moyen que notre système
+   * encaisse — au compte et à la caisse de la boutique ont leurs régimes.
+   */
+  protected paidByCard(row: AdminOrderRow): boolean {
+    return row.settlement === 'paid';
+  }
+
   protected paymentTone(row: AdminOrderRow): ReturnType<typeof settlementStatusVariant> {
     return settlementStatusVariant(row);
   }
