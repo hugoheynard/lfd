@@ -157,8 +157,12 @@ function toInvoiceState(row: InvoiceRow): InvoiceState {
             ),
           }),
     })),
-    lines: read(invoiceLinesSchema, row.lines, "lines").map(({ priceDiscount, ...line }) =>
-      priceDiscount === undefined ? line : { ...line, priceDiscount },
+    lines: read(invoiceLinesSchema, row.lines, "lines").map(
+      ({ priceDiscount, substitution, ...line }) => ({
+        ...line,
+        ...(priceDiscount === undefined ? {} : { priceDiscount }),
+        ...(substitution === undefined ? {} : { substitution }),
+      }),
     ),
     vat: read(vatBreakdownSchema, row.vatBreakdown, "vat_breakdown"),
     mentions: read(invoiceMentionsSchema, row.mentions, "mentions"),

@@ -44,6 +44,14 @@ export function invoiceLinesJson(lines: readonly InvoiceLineInput[]): Prisma.Inp
             labels: [...line.priceDiscount.labels],
           },
         }),
+    ...(line.substitution === undefined
+      ? {}
+      : {
+          substitution: {
+            supplementReference: line.substitution.supplementReference,
+            phrase: line.substitution.phrase,
+          },
+        }),
   }));
 }
 

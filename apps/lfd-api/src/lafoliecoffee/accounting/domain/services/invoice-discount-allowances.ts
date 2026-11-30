@@ -1,6 +1,10 @@
 import { SUBSTITUTION_CEILING_LABEL } from "@lfd/contracts";
 import type { InvoiceAllowance, RatedCents } from "@lfd/money";
 
+import {
+  substitutionCeilingReason,
+  substitutionPhrase,
+} from "../../../orders/supplement/domain/services/substitution-ceiling-wording.js";
 import type { InvoiceBasketDiscountSplit } from "./invoice-basket-discount-split.js";
 import type { FrozenInvoiceOrder } from "./invoice-dossier.types.js";
 import type { OrderInvoiceSplit } from "./invoice-order-split.js";
@@ -24,9 +28,14 @@ import type { OrderInvoiceSplit } from "./invoice-order-split.js";
  *
  * La remise qui ramène le complément d'un remplacement au prix de l'article
  * remplacé (`le-pointage-et-les-rattrapages.md`) n'est ni une
- * promotion ni la remise client : elle a sa clé, {@link CEILING_DISCOUNT_KEY},
- * et son libellé, et un bon qui la porte, même seule, fait passer la facture
- * aux clés.
+ * promotion ni la remise client : elle a sa clé, et un bon qui la porte, même
+ * seule, fait passer la facture aux clés. Le bon d'un complément de
+ * remplacement la range sous la clé de SON complément
+ * ({@link substitutionCeilingKey}), son motif nommant les articles remplacés
+ * et la commande d'origine (`plan-prix-du-remplacement.md`, § 2.3 bis) : deux
+ * remplacements du mois font deux remises, chacune sa raison, et la facture
+ * imprime chacune sous les lignes de son complément. Sans remplacement lisible,
+ * elle garde la clé commune {@link CEILING_DISCOUNT_KEY} et le libellé figé.
  */
 
 /** La remise client — la clé d'avant M5, et celle d'une remise sans promotion. */
@@ -35,6 +44,11 @@ export const COMPANY_DISCOUNT_KEY = "company_discount";
 export const BASKET_PROMOTION_PREFIX = "basket_promotion:";
 /** La remise de plafond d'un remplacement d'article : sa clé, et son libellé à défaut du figé. */
 export const CEILING_DISCOUNT_KEY = "substitution_ceiling";
+
+/** La clé de la remise de plafond d'UN complément de remplacement : « substitution_ceiling:CMD-… ». */
+export function substitutionCeilingKey(supplementReference: string): string {
+  return `${CEILING_DISCOUNT_KEY}:${supplementReference}`;
+}
 
 interface KeyedAllowance {
   label: string | undefined;
@@ -59,7 +73,7 @@ export function basketDiscountAllowances(
       continue;
     }
     for (const discount of discountsOf(order, split)) {
-      addTo(byKey, discount);
+      addTo(byKey, discount, order);
     }
   }
   return [...byKey].map(([key, allowance]) =>
@@ -69,23 +83,45 @@ export function basketDiscountAllowances(
   );
 }
 
-function addTo(byKey: Map<string, KeyedAllowance>, discount: InvoiceBasketDiscountSplit): void {
-  const key = keyOf(discount);
+function addTo(
+  byKey: Map<string, KeyedAllowance>,
+  discount: InvoiceBasketDiscountSplit,
+  order: FrozenInvoiceOrder,
+): void {
+  const key = keyOf(discount, order);
   const allowance = byKey.get(key) ?? { label: undefined, byRate: [] };
   allowance.byRate.push(...discount.byRate);
   // La remise client additionne des remises sans promotion : aucun libellé
   // ne parle pour toutes.
   if (key !== COMPANY_DISCOUNT_KEY && allowance.label === undefined) {
-    allowance.label =
-      labelOf(discount.label) ??
-      (key === CEILING_DISCOUNT_KEY ? SUBSTITUTION_CEILING_LABEL : undefined);
+    allowance.label = labelFor(discount, order, key);
   }
   byKey.set(key, allowance);
 }
 
-function keyOf(discount: InvoiceBasketDiscountSplit): string {
+/** Le motif nommé par le remplacement, puis le libellé figé, puis le repli de la clé. */
+function labelFor(
+  discount: InvoiceBasketDiscountSplit,
+  order: FrozenInvoiceOrder,
+  key: string,
+): string | undefined {
+  const { substitution } = order;
+  if (discount.kind === "ceiling" && substitution !== undefined) {
+    return substitutionCeilingReason(
+      substitutionPhrase(substitution.replaced, substitution.originReference),
+    );
+  }
+  return (
+    labelOf(discount.label) ??
+    (key === CEILING_DISCOUNT_KEY ? SUBSTITUTION_CEILING_LABEL : undefined)
+  );
+}
+
+function keyOf(discount: InvoiceBasketDiscountSplit, order: FrozenInvoiceOrder): string {
   if (discount.kind === "ceiling") {
-    return CEILING_DISCOUNT_KEY;
+    return order.substitution === undefined
+      ? CEILING_DISCOUNT_KEY
+      : substitutionCeilingKey(order.reference);
   }
   return discount.promotionId === null
     ? COMPANY_DISCOUNT_KEY

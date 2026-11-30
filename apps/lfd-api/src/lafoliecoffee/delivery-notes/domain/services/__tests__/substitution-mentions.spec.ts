@@ -1,6 +1,6 @@
 import type { OrderSubstitution } from "../../../../orders/supplement/domain/ports/order-substitutions.reader.js";
 import { undeliveredSentence } from "../delivery-note-pdf-undelivered.js";
-import { replacingOf, substitutedOnNote } from "../substitution-mentions.js";
+import { replacingCeilingOf, replacingOf, substitutedOnNote } from "../substitution-mentions.js";
 import { undeliveredOf } from "../undelivered-lines.js";
 import { BREAD, CROISSANT, handedOverNote } from "./delivery-note-sheet.fixture.js";
 
@@ -25,6 +25,7 @@ function substitutionOf(originOrderId: string): OrderSubstitution {
         replacement: { sku: "BRI", productName: "Brioche", quantity: 2, saleUnit: "piece" },
       },
     ],
+    ceilingCents: null,
   };
 }
 
@@ -138,6 +139,38 @@ describe("le bon du complément", () => {
         ],
       ),
     ).toBe("En remplacement de 3 × Croissant (ORD-142), 1 × Pain (ORD-142).");
+  });
+
+  it("🔴 ramené au prix commandé : la remise de plafond nomme tous les articles remplacés et la commande d'origine", () => {
+    const supplementNote = { ...handedOverNote(), orderId: "ord_160" };
+    const substitution = { ...twoPairsOf("ord_origin"), ceilingCents: 120 };
+
+    const replacing = replacingOf([substitution], supplementNote);
+    const ceiling = replacingCeilingOf([substitution], supplementNote);
+
+    expect(ceiling).toBe(120);
+    expect(undeliveredSentence([], replacing, ceiling)).toBe(
+      "En remplacement de 3 × Croissant par 2 × Brioche (ORD-142), 1 × Pain par 1 × Fougasse (ORD-142).\n" +
+        "Remplacement de 3 × Croissant, 1 × Pain (ORD-142) — ramené au prix commandé : - 1,20 € HT.",
+    );
+  });
+
+  it("sans remise de plafond (remplaçant moins cher), le bon n'en dit rien", () => {
+    const supplementNote = { ...handedOverNote(), orderId: "ord_160" };
+    const substitution = substitutionOf("ord_origin");
+
+    expect(replacingCeilingOf([substitution], supplementNote)).toBeNull();
+    expect(undeliveredSentence([], replacingOf([substitution], supplementNote), null)).toBe(
+      "En remplacement de 3 × Croissant (ORD-142).",
+    );
+  });
+
+  it("le bon de l'origine ne porte jamais la remise du complément", () => {
+    const state = handedOverNote();
+
+    expect(
+      replacingCeilingOf([{ ...substitutionOf(state.orderId), ceilingCents: 120 }], state),
+    ).toBeNull();
   });
 
   it("rien à dire : aucune mention", () => {

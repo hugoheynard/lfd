@@ -50,6 +50,9 @@ export const invoiceLinesSchema = z.array(
     priceDiscount: z
       .object({ grossUnitPriceMillicents: z.number().int(), labels: z.array(z.string()) })
       .optional(),
+    // Absent sur toute ligne qui ne vient pas d'un complément de remplacement,
+    // et sur toute facture émise avant (`plan-prix-du-remplacement.md`, § 2.3 bis).
+    substitution: z.object({ supplementReference: z.string(), phrase: z.string() }).optional(),
   }),
 );
 

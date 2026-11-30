@@ -18,6 +18,7 @@ import { DeliveryNoteDiscountPartsReader } from "../../domain/ports/delivery-not
 import type { DeliveryNoteArt } from "../../domain/services/delivery-note-pdf-parts.js";
 import type { RenderedClientNote } from "../../domain/services/rendered-client-note.js";
 import {
+  replacingCeilingOf,
   replacingOf,
   substitutedOnNote,
   type ReplacingMention,
@@ -79,6 +80,8 @@ export function orderPartsOf(owned: OwnedOrder): DeliveryNoteOnOrder {
 export interface NoteMentions {
   readonly undelivered: readonly UndeliveredLine[];
   readonly replacing: readonly ReplacingMention[];
+  /** La remise de plafond du complément de remplacement, HT ; `null` sans remise. */
+  readonly replacingCeilingCents: number | null;
 }
 
 function mentionsOn(
@@ -90,6 +93,7 @@ function mentionsOn(
   return {
     undelivered: undeliveredOf(ordered, notes, note, substitutedOnNote(substitutions, note)),
     replacing: replacingOf(substitutions, note),
+    replacingCeilingCents: replacingCeilingOf(substitutions, note),
   };
 }
 
@@ -193,7 +197,7 @@ export class DeliveryNoteDocuments {
     return states.map((state) => {
       const order = orderPartsOf(this.ownedOf(state.orderId, owned));
       const ofOrder = notes.filter((note) => note.orderId === state.orderId);
-      const { undelivered, replacing } = mentionsOn(
+      const { undelivered, replacing, replacingCeilingCents } = mentionsOn(
         order.owned.view.lines,
         ofOrder,
         state,
@@ -203,6 +207,7 @@ export class DeliveryNoteDocuments {
         note: clientNoteOf(state, order.head, order.billing, parts.get(state.id)),
         undelivered,
         ...(replacing.length === 0 ? {} : { replacing }),
+        ...(replacingCeilingCents === null ? {} : { replacingCeilingCents }),
       };
     });
   }

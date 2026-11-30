@@ -26,6 +26,12 @@ export interface OrderSubstitution {
    * d'origine, et SON remplaçant sur le complément. Une au moins.
    */
   readonly pairs: readonly SubstitutedPair[];
+  /**
+   * La remise de plafond du complément (`order_discounts`, `kind = ceiling`),
+   * HT en centimes : ce qui l'a ramené au prix commandé. `null` sans remise —
+   * un remplaçant moins cher, ou « au prix du remplacement ».
+   */
+  readonly ceilingCents: number | null;
 }
 
 /** Une paire d'un remplacement : « 3 × Croissant — remplacé par 2 × Brioche ». */

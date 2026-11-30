@@ -5,13 +5,15 @@ import { TechnicalError } from "../../../../platform/shared/errors/app-error.js"
 import {
   OrderSubstitutionsReader,
   type OrderSubstitution,
-  type SubstitutedArticle,
   type SubstitutedPair,
 } from "../domain/ports/order-substitutions.reader.js";
+import { namedArticleOf } from "./substitution-of-supplement.select.js";
 
 /** La sorte d'un lien de remplacement (CHECK `order_supplement_kind_known`). */
 const SUBSTITUTION = "substitution";
 const FIRST_NOTE_RANK = 1;
+/** La sorte de la remise de plafond (`order_discounts.kind`, CHECK). */
+const CEILING = "ceiling";
 
 /** Un remplacement sans ce qu'il remplace : la base l'interdit, une lecture qui le voit lève. */
 class SubstitutionUnreadableError extends TechnicalError {
@@ -106,6 +108,10 @@ export class PrismaOrderSubstitutionsReader extends OrderSubstitutionsReader {
             orderNumber: true,
             lines: { select: ARTICLE_SELECT, orderBy: { id: "asc" } },
             deliveryNotes: { where: { rank: FIRST_NOTE_RANK }, select: { number: true } },
+            discounts: {
+              where: { kind: CEILING, archivedAt: null },
+              select: { amountCents: true },
+            },
           },
         },
         originOrder: { select: { orderNumber: true, lines: { select: ARTICLE_SELECT } } },
@@ -118,21 +124,28 @@ export class PrismaOrderSubstitutionsReader extends OrderSubstitutionsReader {
       supplementOrderNumber: row.order.orderNumber,
       supplementNoteNumber: row.order.deliveryNotes[0]?.number ?? null,
       pairs: pairsOf(row),
+      ceilingCents: ceilingCentsOf(row.order.discounts),
     }));
   }
+}
+
+/** La remise de plafond du complément ; `null` sans remise, ou à zéro. */
+function ceilingCentsOf(discounts: readonly { readonly amountCents: number }[]): number | null {
+  const cents = discounts.reduce((total, discount) => total + discount.amountCents, 0);
+  return cents > 0 ? cents : null;
 }
 
 /** Les paires rangées, ou la paire que les colonnes du lien portent. */
 function pairsOf(row: LinkRow): readonly SubstitutedPair[] {
   if (row.replacedPairs.length > 0) {
     return row.replacedPairs.map((pair) => ({
-      replaced: articleOf(
+      replaced: namedArticleOf(
         row.originOrder.lines,
         pair.replacedSku,
         pair.replacedQuantity,
         pair.replacedSaleUnit,
       ),
-      replacement: articleOf(
+      replacement: namedArticleOf(
         row.order.lines,
         pair.replacementSku,
         pair.replacementQuantity,
@@ -152,8 +165,13 @@ function pairsOf(row: LinkRow): readonly SubstitutedPair[] {
   }
   return [
     {
-      replaced: articleOf(row.originOrder.lines, replacedSku, replacedQuantity, replacedSaleUnit),
-      replacement: articleOf(
+      replaced: namedArticleOf(
+        row.originOrder.lines,
+        replacedSku,
+        replacedQuantity,
+        replacedSaleUnit,
+      ),
+      replacement: namedArticleOf(
         row.order.lines,
         replacement.sku,
         replacement.quantity,
@@ -161,20 +179,4 @@ function pairsOf(row: LinkRow): readonly SubstitutedPair[] {
       ),
     },
   ];
-}
-
-/** L'article nommé comme sa commande le porte ; son SKU s'il n'y figure pas. */
-function articleOf(
-  lines: readonly NamedLine[],
-  sku: string,
-  quantity: number,
-  saleUnit: string,
-): SubstitutedArticle {
-  const named = lines.find((line) => line.sku === sku);
-  return {
-    sku,
-    productName: named?.productNameSnapshot ?? sku,
-    quantity,
-    saleUnit: saleUnit === "weight" ? "weight" : "piece",
-  };
 }

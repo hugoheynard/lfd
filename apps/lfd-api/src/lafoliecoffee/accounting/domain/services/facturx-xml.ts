@@ -11,6 +11,10 @@ import { documentNotes } from "./facturx-mentions.js";
 import { buyerParty, sellerParty, shipToParty } from "./facturx-parties.js";
 import { headerSettlement, lineTradeTax } from "./facturx-settlement.js";
 import { priceDiscountNote } from "./invoice-price-discount.js";
+import {
+  substitutionCeilingCentsOf,
+  substitutionLineNote,
+} from "./invoice-substitution-mentions.js";
 
 /**
  * **Le XML Factur-X d'une facture émise** — CII D16B, profil EN 16931 (plan
@@ -44,7 +48,7 @@ export function renderFacturXml(invoice: Invoice): string {
     exchangedDocumentContext(state),
     exchangedDocument(state),
     "<rsm:SupplyChainTradeTransaction>",
-    ...state.lines.map(lineItem),
+    ...state.lines.map((line, index) => lineItem(line, index, state.vat)),
     headerAgreement(state),
     headerDelivery(state),
     headerSettlement(state),
@@ -118,10 +122,10 @@ function exchangedDocument(state: InvoiceState): string {
  * BG-25 — BT-126 n°, BT-155 référence, BT-153 nom, BT-146 prix net, BT-129
  * quantité et BT-130 unité, BG-30 TVA, BT-131 montant net repris du bon (F6).
  */
-function lineItem(line: InvoiceLineInput, index: number): string {
+function lineItem(line: InvoiceLineInput, index: number, vat: InvoiceState["vat"]): string {
   return [
     "<ram:IncludedSupplyChainTradeLineItem>",
-    `<ram:AssociatedDocumentLineDocument>${textElement("ram:LineID", String(index + 1))}${lineNote(line)}</ram:AssociatedDocumentLineDocument>`,
+    `<ram:AssociatedDocumentLineDocument>${textElement("ram:LineID", String(index + 1))}${lineNote(line, vat)}</ram:AssociatedDocumentLineDocument>`,
     "<ram:SpecifiedTradeProduct>",
     textElement("ram:SellerAssignedID", line.sku),
     textElement("ram:Name", line.label),
@@ -183,13 +187,30 @@ function grossPrice(line: InvoiceLineInput): string {
   ].join("");
 }
 
-/** BT-127 — « Remise 12 % : Promo printemps », quand la ligne porte une remise de promotion. */
-function lineNote(line: InvoiceLineInput): string {
+/**
+ * BT-127 — « Remise 12 % : Promo printemps », quand la ligne porte une remise
+ * de promotion ; « Remplacement de … (CMD-…), ramené au prix commandé par la
+ * remise de document », quand elle vient d'un complément de remplacement
+ * (`plan-prix-du-remplacement.md`, § 2.3 bis). BT-127 est unique par ligne
+ * (0..1) : les deux, quand la ligne porte les deux, se suivent dans la même
+ * note. La remise de plafond reste une BG-20 ; BT-131 ne bouge pas.
+ */
+function lineNote(line: InvoiceLineInput, vat: InvoiceState["vat"]): string {
   const discount = line.priceDiscount;
-  if (discount === undefined) {
+  const { substitution } = line;
+  const notes = [
+    discount === undefined ? null : priceDiscountNote(line.unitPriceMillicents, discount),
+    substitution === undefined
+      ? null
+      : substitutionLineNote(
+          substitution,
+          substitutionCeilingCentsOf(vat, substitution.supplementReference),
+        ),
+  ].filter((note): note is string => note !== null);
+  if (notes.length === 0) {
     return "";
   }
-  return `<ram:IncludedNote>${textElement("ram:Content", priceDiscountNote(line.unitPriceMillicents, discount))}</ram:IncludedNote>`;
+  return `<ram:IncludedNote>${textElement("ram:Content", notes.join(" · "))}</ram:IncludedNote>`;
 }
 
 /**

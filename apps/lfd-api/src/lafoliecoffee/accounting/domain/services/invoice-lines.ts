@@ -9,10 +9,12 @@ import {
   invoiceUnitCodeOf,
   type InvoiceUnitCode,
 } from "../value-objects/invoice-unit.js";
+import { substitutionPhrase } from "../../../orders/supplement/domain/services/substitution-ceiling-wording.js";
 import type {
   FrozenInvoiceLine,
   FrozenInvoiceOrder,
   InvoiceLine,
+  InvoiceLineSubstitution,
 } from "./invoice-dossier.types.js";
 import { priceDiscountKey, type InvoicePriceDiscount } from "./invoice-price-discount.js";
 
@@ -56,6 +58,14 @@ import { priceDiscountKey, type InvoicePriceDiscount } from "./invoice-price-dis
  *
  * La remise d'une promotion « dans le prix affiché » fait partie de la clé :
  * une ligne remisée ne se fond pas dans une ligne au même prix net sans remise.
+ *
+ * ## Le complément d'un remplacement fait sa propre ligne
+ *
+ * Le complément d'un remplacement d'article fait partie de la clé, comme une
+ * promotion (`plan-prix-du-remplacement.md`, § 2.3 bis) : ses lignes ne se
+ * fondent dans aucune autre, et se rangent ensemble après les autres, pour
+ * que la remise de plafond qui les ramène au prix commandé s'imprime sous
+ * ELLES. Aucun montant ne change : seule la découpe en lignes.
  */
 
 /**
@@ -79,6 +89,7 @@ interface LineAccumulator {
   readonly eligible: boolean;
   readonly saleUnit: SaleUnit;
   readonly priceDiscount: InvoicePriceDiscount | undefined;
+  readonly substitution: InvoiceLineSubstitution | undefined;
   /** La quantité dans l'unité de vente (pièces, grammes) — pour rejouer `lineTotalCents`. */
   saleAmount: number;
   quantityThousandths: number;
@@ -112,14 +123,16 @@ export function aggregateInvoiceLines(
       assertOneUnit(unitOfSku, line, order.reference);
       const vatRate = normalizedVatRate(line.vatRate, order.reference);
       const eligible = line.pickupDiscountEligible ?? true;
-      const key = `${line.sku}|${line.saleUnit}|${String(line.unitPriceMillicents)}|${String(vatRate)}|${String(eligible)}|${priceDiscountKey(line.priceDiscount)}`;
+      const substitution = lineSubstitutionOf(order);
+      const key = `${line.sku}|${line.saleUnit}|${String(line.unitPriceMillicents)}|${String(vatRate)}|${String(eligible)}|${priceDiscountKey(line.priceDiscount)}|${substitution?.supplementReference ?? "-"}`;
+      const opened = { vatRate, eligible, substitution };
       const group = byKey.get(key) ?? {
-        merged: openAccumulator(line, vatRate, eligible),
+        merged: openAccumulator(line, opened),
         byOrder: new Map<string, LineAccumulator>(),
       };
       byKey.set(key, group);
       accumulate(group.merged, order, line);
-      const own = group.byOrder.get(order.reference) ?? openAccumulator(line, vatRate, eligible);
+      const own = group.byOrder.get(order.reference) ?? openAccumulator(line, opened);
       group.byOrder.set(order.reference, own);
       accumulate(own, order, line);
     }
@@ -150,10 +163,26 @@ function assertOneUnit(
   }
 }
 
+/** Ce que la ligne d'un complément de remplacement dit de lui ; `undefined` hors remplacement. */
+function lineSubstitutionOf(order: FrozenInvoiceOrder): InvoiceLineSubstitution | undefined {
+  const { substitution } = order;
+  return substitution === undefined
+    ? undefined
+    : {
+        supplementReference: order.reference,
+        phrase: substitutionPhrase(substitution.replaced, substitution.originReference),
+      };
+}
+
+interface OpenedKey {
+  readonly vatRate: number;
+  readonly eligible: boolean;
+  readonly substitution: InvoiceLineSubstitution | undefined;
+}
+
 function openAccumulator(
   line: FrozenInvoiceLine,
-  vatRate: number,
-  eligible: boolean,
+  { vatRate, eligible, substitution }: OpenedKey,
 ): LineAccumulator {
   return {
     sku: line.sku,
@@ -163,6 +192,7 @@ function openAccumulator(
     eligible,
     saleUnit: line.saleUnit,
     priceDiscount: line.priceDiscount,
+    substitution,
     saleAmount: 0,
     quantityThousandths: 0,
     ordersLineTotalCents: 0,
@@ -214,10 +244,18 @@ function closeAccumulator(acc: LineAccumulator): InvoiceLine {
     lastDeliveryDate: acc.lastDeliveryDate,
     ...(acc.eligible ? {} : { pickupDiscountEligible: false as const }),
     ...(acc.priceDiscount === undefined ? {} : { priceDiscount: acc.priceDiscount }),
+    ...(acc.substitution === undefined ? {} : { substitution: acc.substitution }),
   };
 }
 
 function compareLines(left: LineAccumulator, right: LineAccumulator): number {
+  // Les lignes d'un complément de remplacement après les autres, groupées par
+  // complément : la remise de plafond s'imprime sous elles.
+  const leftSupplement = left.substitution?.supplementReference ?? "";
+  const rightSupplement = right.substitution?.supplementReference ?? "";
+  if (leftSupplement !== rightSupplement) {
+    return leftSupplement < rightSupplement ? -1 : 1;
+  }
   if (left.sku !== right.sku) {
     return left.sku < right.sku ? -1 : 1;
   }

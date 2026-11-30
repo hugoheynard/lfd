@@ -1,5 +1,9 @@
 import { type Doc, LEFT, MM, put, REGULAR, WIDTH } from "../../../../platform/pdf/paper-pdf-kit.js";
-import { saleQuantityText } from "../../../orders/domain/services/order-sheet-pdf-format.js";
+import { money, saleQuantityText } from "../../../orders/domain/services/order-sheet-pdf-format.js";
+import {
+  substitutionCeilingSentence,
+  substitutionPhrase,
+} from "../../../orders/supplement/domain/services/substitution-ceiling-wording.js";
 import type { ReplacingMention } from "./substitution-mentions.js";
 import type { UndeliveredLine } from "./undelivered-lines.js";
 
@@ -20,15 +24,22 @@ const GAP = 3 * MM;
  * 2 × Baguette tradition (CMD-1042). » — et, quand il remplace plusieurs
  * articles, chacun avec SON remplaçant : « En remplacement de 3 × Croissant
  * par 2 × Brioche (CMD-1042), 2 × Pain aux raisins par 2 × Chausson
- * (CMD-1042). ». `null` sans rien à dire.
+ * (CMD-1042). ». Quand le complément a été ramené au prix commandé, la
+ * remise de plafond suit, pour tout le complément : « Remplacement de
+ * 3 × Croissant, 2 × Pain aux raisins (CMD-1042) — ramené au prix commandé :
+ * − 1,20 € HT » (`plan-prix-du-remplacement.md`, § 2.3 bis). `null` sans rien
+ * à dire.
  */
 export function undeliveredSentence(
   lines: readonly UndeliveredLine[],
   replacing: readonly ReplacingMention[] = [],
+  replacingCeilingCents: number | null = null,
 ): string | null {
-  const sentences = [missingSentence(lines), replacingSentence(replacing)].filter(
-    (sentence): sentence is string => sentence !== null,
-  );
+  const sentences = [
+    missingSentence(lines),
+    replacingSentence(replacing),
+    ceilingSentence(replacing, replacingCeilingCents),
+  ].filter((sentence): sentence is string => sentence !== null);
   return sentences.length === 0 ? null : sentences.join("\n");
 }
 
@@ -65,13 +76,27 @@ function replacingSentence(replacing: readonly ReplacingMention[]): string | nul
   return `En remplacement de ${items.join(", ")}.`;
 }
 
+/** La remise de plafond du complément, nommant tous les articles remplacés et leur commande. */
+function ceilingSentence(
+  replacing: readonly ReplacingMention[],
+  cents: number | null,
+): string | null {
+  const [first] = replacing;
+  if (first === undefined || cents === null || cents <= 0) {
+    return null;
+  }
+  const phrase = substitutionPhrase(replacing, first.originOrderNumber);
+  return `${substitutionCeilingSentence(phrase, money(-cents))}.`;
+}
+
 /** La hauteur que la mention prendra, pour que le tableau la garde sur sa page. */
 export function undeliveredSpace(
   doc: Doc,
   lines: readonly UndeliveredLine[],
   replacing: readonly ReplacingMention[] = [],
+  replacingCeilingCents: number | null = null,
 ): number {
-  const sentence = undeliveredSentence(lines, replacing);
+  const sentence = undeliveredSentence(lines, replacing, replacingCeilingCents);
   if (sentence === null) {
     return 0;
   }
@@ -84,8 +109,9 @@ export function undeliveredMention(
   lines: readonly UndeliveredLine[],
   top: number,
   replacing: readonly ReplacingMention[] = [],
+  replacingCeilingCents: number | null = null,
 ): number {
-  const sentence = undeliveredSentence(lines, replacing);
+  const sentence = undeliveredSentence(lines, replacing, replacingCeilingCents);
   if (sentence === null) {
     return top;
   }

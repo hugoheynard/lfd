@@ -1,0 +1,97 @@
+import type { Prisma } from "../../../../platform/database/client/client.js";
+import type { SubstitutedArticle } from "../domain/ports/order-substitutions.reader.js";
+
+/**
+ * **Ce qu'un complément remplace, lu avec la commande** — la sélection et sa
+ * traduction que les commandes publient pour la facture du mois
+ * (`plan-prix-du-remplacement.md`, § 2.3 bis) : la facture lit les bons par
+ * UNE requête, et la relation `supplementOf` y entre sans second aller-retour.
+ * Mêmes règles que `PrismaOrderSubstitutionsReader` : les paires
+ * rangées, sinon les colonnes du lien (un lien d'avant les paires), chaque
+ * article nommé comme la commande d'origine le porte.
+ */
+
+/** La sorte d'un lien de remplacement (CHECK `order_supplement_kind_known`). */
+const SUBSTITUTION = "substitution";
+
+const NAMED_LINE_SELECT = { sku: true, productNameSnapshot: true } as const;
+
+/** La relation `Order.supplementOf`, réduite à ce que dit la remise de plafond. */
+export const SUBSTITUTION_OF_SUPPLEMENT_SELECT = {
+  select: {
+    kind: true,
+    replacedSku: true,
+    replacedQuantity: true,
+    replacedSaleUnit: true,
+    replacedPairs: {
+      orderBy: { rank: "asc" },
+      select: { replacedSku: true, replacedQuantity: true, replacedSaleUnit: true },
+    },
+    originOrder: { select: { orderNumber: true, lines: { select: NAMED_LINE_SELECT } } },
+  },
+} as const satisfies Prisma.Order$supplementOfArgs;
+
+type SupplementOfRow = Prisma.OrderSupplementGetPayload<typeof SUBSTITUTION_OF_SUPPLEMENT_SELECT>;
+
+/** Ce qu'un complément de remplacement remplace, et sur quelle commande. */
+export interface SupplementSubstitution {
+  readonly originOrderNumber: string;
+  /** Dans l'ordre de la saisie ; un au moins. */
+  readonly replaced: readonly SubstitutedArticle[];
+}
+
+/** Une ligne de commande nommée. */
+interface NamedLine {
+  readonly sku: string;
+  readonly productNameSnapshot: string;
+}
+
+/**
+ * Le remplacement que ce complément porte ; `null` pour une commande qui
+ * n'est pas un complément de remplacement, ou un lien qui ne dit pas ce qu'il
+ * remplace (la base l'interdit : la facture se tait plutôt que d'inventer).
+ */
+export function supplementSubstitutionOf(
+  row: SupplementOfRow | null,
+): SupplementSubstitution | null {
+  if (row?.kind !== SUBSTITUTION) {
+    return null;
+  }
+  const lines = row.originOrder.lines;
+  const replaced =
+    row.replacedPairs.length > 0
+      ? row.replacedPairs.map((pair) =>
+          namedArticleOf(lines, pair.replacedSku, pair.replacedQuantity, pair.replacedSaleUnit),
+        )
+      : columnsArticle(row, lines);
+  return replaced.length === 0
+    ? null
+    : { originOrderNumber: row.originOrder.orderNumber, replaced };
+}
+
+function columnsArticle(
+  row: SupplementOfRow,
+  lines: readonly NamedLine[],
+): readonly SubstitutedArticle[] {
+  const { replacedSku, replacedQuantity, replacedSaleUnit } = row;
+  if (replacedSku === null || replacedQuantity === null || replacedSaleUnit === null) {
+    return [];
+  }
+  return [namedArticleOf(lines, replacedSku, replacedQuantity, replacedSaleUnit)];
+}
+
+/** L'article nommé comme sa commande le porte ; son SKU s'il n'y figure pas. */
+export function namedArticleOf(
+  lines: readonly NamedLine[],
+  sku: string,
+  quantity: number,
+  saleUnit: string,
+): SubstitutedArticle {
+  const named = lines.find((line) => line.sku === sku);
+  return {
+    sku,
+    productName: named?.productNameSnapshot ?? sku,
+    quantity,
+    saleUnit: saleUnit === "weight" ? "weight" : "piece",
+  };
+}

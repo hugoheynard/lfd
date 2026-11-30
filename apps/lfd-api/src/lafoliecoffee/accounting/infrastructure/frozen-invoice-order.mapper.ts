@@ -1,9 +1,14 @@
 import { lateFeeAdjustmentSchema, vatSharesSchema } from "@lfd/contracts";
 
 import type { Prisma } from "../../../platform/database/client/client.js";
+import {
+  SUBSTITUTION_OF_SUPPLEMENT_SELECT,
+  supplementSubstitutionOf,
+} from "../../orders/supplement/infrastructure/substitution-of-supplement.select.js";
 import type {
   FrozenDeliveryVatMode,
   FrozenInvoiceOrder,
+  FrozenInvoiceSubstitution,
   FrozenOrderVatShare,
 } from "../domain/services/invoice-dossier.types.js";
 import {
@@ -44,6 +49,9 @@ export const FROZEN_INVOICE_ORDER_SELECT = {
   vatShares: true,
   vatCents: true,
   totalCents: true,
+  // Le complément d'un remplacement : ce qu'il remplace, que la facture nomme
+  // sous ses lignes (`plan-prix-du-remplacement.md`, § 2.3 bis).
+  supplementOf: SUBSTITUTION_OF_SUPPLEMENT_SELECT,
   lines: {
     orderBy: { id: "asc" },
     select: {
@@ -103,8 +111,10 @@ function frozenLineOf(
 function frozenInvoiceOrderWithoutLinesOf(
   row: FrozenInvoiceOrderRow,
 ): Omit<FrozenInvoiceOrder, "lines"> {
+  const substitution = substitutionOf(row);
   return {
     reference: row.orderNumber,
+    ...(substitution === null ? {} : { substitution }),
     createdAt: row.createdAt,
     requestedDeliveryDate:
       row.requestedDeliveryDate?.toISOString().slice(0, ISO_DAY_LENGTH) ?? null,
@@ -119,6 +129,21 @@ function frozenInvoiceOrderWithoutLinesOf(
     vatCents: row.vatCents,
     totalCents: row.totalCents,
   };
+}
+
+/** Ce que le complément remplace ; `null` pour une commande qui n'en est pas un. */
+function substitutionOf(row: FrozenInvoiceOrderRow): FrozenInvoiceSubstitution | null {
+  const found = supplementSubstitutionOf(row.supplementOf);
+  return found === null
+    ? null
+    : {
+        originReference: found.originOrderNumber,
+        replaced: found.replaced.map(({ productName, quantity, saleUnit }) => ({
+          productName,
+          quantity,
+          saleUnit,
+        })),
+      };
 }
 
 /**

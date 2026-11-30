@@ -58,6 +58,7 @@ function row(overrides: Partial<BillableInvoiceOrderRow> = {}): BillableInvoiceO
     discountAdjustment: null,
     discountLabel: null,
     discounts: [],
+    supplementOf: null,
     voucherDiscountCents: 0,
     deliveryFeeCents: 0,
     deliveryVatMode: null,

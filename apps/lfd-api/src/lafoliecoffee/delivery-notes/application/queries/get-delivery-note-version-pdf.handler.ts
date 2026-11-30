@@ -42,6 +42,7 @@ export class GetDeliveryNoteVersionPdfHandler implements IQueryHandler<
       await this.documents.art(),
       rendered.undelivered,
       rendered.replacing,
+      rendered.replacingCeilingCents ?? null,
     );
     return {
       bytes,

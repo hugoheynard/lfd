@@ -1,7 +1,13 @@
+import type { InvoiceVatBreakdown } from "@lfd/money";
+
 import type { InvoiceLineInput, InvoiceState } from "../entities/invoice.types.js";
 import { type InvoiceSheet, LEFT, MM, MUTED, type TextStyle } from "./invoice-pdf-sheet.js";
 import { euros, quantityLabel, unitPrice, vatRateLabel } from "./invoice-pdf-wording.js";
 import { priceDiscountNote } from "./invoice-price-discount.js";
+import {
+  substitutionCeilingCentsOf,
+  substitutionPrintedMention,
+} from "./invoice-substitution-mentions.js";
 
 /**
  * **Les lignes de la facture** (E3b) — une par produit, par prix et par taux
@@ -12,6 +18,11 @@ import { priceDiscountNote } from "./invoice-price-discount.js";
  * Une ligne remisée par une promotion « dans le prix affiché » porte, sous sa
  * désignation, le prix brut et la remise (taux et nom) : le prix unitaire de
  * la colonne est le net (plan `plan-remise-par-ligne.md`, § 18.6, point 2).
+ *
+ * Les lignes d'un complément de remplacement se suivent (`invoice-lines.ts`) ;
+ * sous la dernière, une phrase nomme ce qu'il remplace et la remise de
+ * plafond qui l'a ramené au prix commandé — la remise elle-même reste dans
+ * la ventilation (`plan-prix-du-remplacement.md`, § 2.3 bis).
  *
  * Une page qui déborde rouvre l'en-tête des colonnes : une ligne lue seule
  * en haut d'une page deux doit dire ce que sont ses nombres.
@@ -41,9 +52,13 @@ const GUTTER = 2 * MM;
 const HEAD: TextStyle = { size: 8, bold: true, color: MUTED };
 const CELL: TextStyle = { size: 9 };
 const REFERENCE: TextStyle = { size: 7, color: MUTED };
+const MENTION: TextStyle = { size: 8, color: MUTED };
 const ROW_GAP = 1.5 * MM;
 /** La hauteur gardée pour l'en-tête des colonnes et une première ligne. */
 const HEAD_RESERVE = 12 * MM;
+
+/** La largeur du tableau : la phrase d'un remplacement court sous toutes les colonnes. */
+const CONTENT_WIDTH_OF_TABLE = COLUMNS.reduce((total, column) => total + column.width, 0);
 
 function columnX(index: number): number {
   return LEFT + COLUMNS.slice(0, index).reduce((total, column) => total + column.width, 0);
@@ -103,18 +118,55 @@ function drawRow(sheet: InvoiceSheet, line: InvoiceLineInput): void {
   sheet.advance(height + ROW_GAP);
 }
 
-/** Le tableau des lignes, sur autant de pages qu'il faut. */
-export function drawLines(sheet: InvoiceSheet, state: InvoiceState): void {
-  drawLineTable(sheet, state.lines);
+/** Sous la dernière ligne d'un complément de remplacement, ce qu'il remplace et sa remise. */
+function drawSubstitutionMention(
+  sheet: InvoiceSheet,
+  line: InvoiceLineInput,
+  vat: Pick<InvoiceVatBreakdown, "categories">,
+): void {
+  const { substitution } = line;
+  if (substitution === undefined) {
+    return;
+  }
+  const mention = substitutionPrintedMention(
+    substitution,
+    substitutionCeilingCentsOf(vat, substitution.supplementReference),
+  );
+  const style = { ...MENTION, width: CONTENT_WIDTH_OF_TABLE };
+  const height = sheet.heightOf(mention, style);
+  sheet.ensure(height + ROW_GAP);
+  sheet.put(mention, LEFT, sheet.y, style);
+  sheet.advance(height + ROW_GAP);
 }
 
-/** Le même tableau, sur des lignes qui ne sont pas encore une pièce (le devis de période). */
-export function drawLineTable(sheet: InvoiceSheet, lines: readonly InvoiceLineInput[]): void {
+/** La ligne suivante ne vient plus du même complément : c'était la dernière du groupe. */
+function closesSubstitution(line: InvoiceLineInput, next: InvoiceLineInput | undefined): boolean {
+  const reference = line.substitution?.supplementReference;
+  return reference !== undefined && next?.substitution?.supplementReference !== reference;
+}
+
+/** Le tableau des lignes, sur autant de pages qu'il faut. */
+export function drawLines(sheet: InvoiceSheet, state: InvoiceState): void {
+  drawLineTable(sheet, state.lines, state.vat);
+}
+
+/**
+ * Le même tableau, sur des lignes qui ne sont pas encore une pièce (le devis
+ * de période) ; la ventilation donne la remise de plafond d'un remplacement.
+ */
+export function drawLineTable(
+  sheet: InvoiceSheet,
+  lines: readonly InvoiceLineInput[],
+  vat: Pick<InvoiceVatBreakdown, "categories">,
+): void {
   sheet.ensure(HEAD_RESERVE * 3);
   drawHead(sheet);
-  for (const line of lines) {
+  lines.forEach((line, index) => {
     drawRow(sheet, line);
-  }
+    if (closesSubstitution(line, lines[index + 1])) {
+      drawSubstitutionMention(sheet, line, vat);
+    }
+  });
   sheet.rule(sheet.y - ROW_GAP / 2);
   sheet.advance(3 * MM);
 }

@@ -79,7 +79,7 @@ export function renderPeriodQuotePdf(input: PeriodQuotePdfInput): Promise<Buffer
       });
       drawPeriodQuoteHeader(sheet, quote);
       drawPeriodQuoteParties(sheet, quote, input.seller, input.mercuriale);
-      drawLineTable(sheet, invoice.lines);
+      drawLineTable(sheet, invoice.lines, invoice.vat);
       drawVatBreakdown(sheet, invoice);
       drawTotals(sheet, { vat: invoice.vat, correctedInvoiceId: null });
       drawReturnRequest(sheet);

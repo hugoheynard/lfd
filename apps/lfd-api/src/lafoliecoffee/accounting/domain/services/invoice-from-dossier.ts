@@ -50,5 +50,6 @@ function issuedLineOf(line: InvoiceLine): InvoiceLineInput {
     vatRate: line.vatRate,
     amountCents: line.amountCents,
     ...(discount === undefined ? {} : { priceDiscount: discount }),
+    ...(line.substitution === undefined ? {} : { substitution: line.substitution }),
   };
 }

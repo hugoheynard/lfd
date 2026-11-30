@@ -2,6 +2,7 @@ import type { InvoiceVatBreakdown } from "@lfd/money";
 
 import type { InvoiceBudgetCommitment } from "../value-objects/invoice-budget-commitment.js";
 
+import type { InvoiceLineSubstitution } from "../services/invoice-dossier.types.js";
 import type { InvoicePriceDiscount } from "../services/invoice-price-discount.js";
 import type { InvoiceUnitCode } from "../value-objects/invoice-unit.js";
 import type { StatementBuyer, StatementSeller } from "./billing-statement.js";
@@ -61,6 +62,14 @@ export interface InvoiceLineInput {
    * facture émise avant ce lot.
    */
   readonly priceDiscount?: InvoicePriceDiscount;
+  /**
+   * La ligne vient du complément d'un remplacement d'article
+   * (`plan-prix-du-remplacement.md`, § 2.3 bis) : le papier imprime sous les
+   * lignes du complément la phrase et la remise de plafond (sa clé de
+   * remise, `substitution_ceiling:<complément>`), le Factur-X la cite en note
+   * de ligne. Absent : une autre ligne, et toute facture émise avant.
+   */
+  readonly substitution?: InvoiceLineSubstitution;
 }
 
 /**

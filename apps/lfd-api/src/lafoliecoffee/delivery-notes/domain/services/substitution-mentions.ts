@@ -71,3 +71,18 @@ export function replacingOf(
       })),
     );
 }
+
+/**
+ * La remise de plafond du complément que ce bon porte, HT en centimes —
+ * `null` quand le bon n'est pas celui d'un complément de remplacement, ou que
+ * rien ne l'a ramené au prix commandé.
+ */
+export function replacingCeilingOf(
+  substitutions: readonly OrderSubstitution[],
+  note: { readonly orderId: string },
+): number | null {
+  return (
+    substitutions.find((substitution) => substitution.supplementOrderId === note.orderId)
+      ?.ceilingCents ?? null
+  );
+}

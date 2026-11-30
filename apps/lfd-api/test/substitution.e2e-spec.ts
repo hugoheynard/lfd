@@ -13,7 +13,7 @@
  * Doublée : la signature du jeton (le jeton EST le `sub`).
  */
 import { MonthlyInvoicingReader } from "../src/lafoliecoffee/accounting/domain/ports/monthly-invoicing.reader.js";
-import { CEILING_DISCOUNT_KEY } from "../src/lafoliecoffee/accounting/domain/services/invoice-discount-allowances.js";
+import { substitutionCeilingKey } from "../src/lafoliecoffee/accounting/domain/services/invoice-discount-allowances.js";
 import { simulateInvoiceDossier } from "../src/lafoliecoffee/accounting/domain/services/invoice-dossier.js";
 import { PricingMaterialsCache } from "../src/lafoliecoffee/pricing/infrastructure/pricing-materials.cache.js";
 import {
@@ -195,8 +195,16 @@ describe("un article remplacé, par la validation à deux", () => {
       [PAIN_AU_CHOCOLAT, 2_000],
     ]);
     const allowances = dossier.invoice.vat.categories.flatMap((category) => category.allowances);
+    // Sous la clé de SON complément, le motif nommant le remplacement
+    // (`plan-prix-du-remplacement.md`, § 2.3 bis).
+    const supplementReference =
+      both.find((order) => order.orderId === supplementId)?.frozen.reference ?? "";
     expect(allowances.filter((part) => part.amountCents !== 0)).toEqual([
-      { key: CEILING_DISCOUNT_KEY, label: CEILING_LABEL, amountCents: seen.ceilingCents },
+      {
+        key: substitutionCeilingKey(supplementReference),
+        label: `Remplacement de 2 × Croissant (${origin.orderNumber}), ramené au prix commandé`,
+        amountCents: seen.ceilingCents,
+      },
     ]);
     expect(dossier.invoice.totalCents).toBe(
       both.reduce((sum, order) => sum + order.frozen.totalCents, 0),

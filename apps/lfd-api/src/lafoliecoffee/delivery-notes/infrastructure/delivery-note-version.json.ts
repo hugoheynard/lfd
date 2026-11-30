@@ -17,7 +17,8 @@ const saleUnitSchema = z.enum(["piece", "weight"]);
  * ajoute `replacedBy` à la ligne manquante, et `replacing` au bon du
  * complément — chaque mention avec le remplaçant de sa paire
  * (`replacement`, absent d'une version figée avant les paires) ; absents, la
- * version se relit comme avant.
+ * version se relit comme avant. `replacingCeilingCents` : la remise de
+ * plafond du complément, absente sans remise.
  */
 const renderedSchema = z.object({
   note: clientNoteSchema,
@@ -55,6 +56,7 @@ const renderedSchema = z.object({
       }),
     )
     .optional(),
+  replacingCeilingCents: z.number().int().positive().optional(),
 });
 
 /** Une version rangée ne se relit pas telle qu'elle a été écrite. */

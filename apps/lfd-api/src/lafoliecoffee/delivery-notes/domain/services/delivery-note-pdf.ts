@@ -345,6 +345,7 @@ export async function renderClientNotePdf(
   art: DeliveryNoteArt,
   undelivered: readonly UndeliveredLine[] = [],
   replacing: readonly ReplacingMention[] = [],
+  replacingCeilingCents: number | null = null,
 ): Promise<Buffer> {
   // Une commande interne ne se chiffre pas : ni prix, ni totaux, seulement
   // les quantités et la mention « sans facturation » (décidé par Hugo le
@@ -355,10 +356,14 @@ export async function renderClientNotePdf(
     new Date(note.issuedAt),
     `Bon de livraison ${note.number}`,
     (doc) => {
-      const paper: Paper = { note, art, tail: undeliveredSpace(doc, undelivered, replacing) };
+      // Une commande interne ne se chiffre pas : aucune remise à dire.
+      const ceiling = inHouse ? null : replacingCeilingCents;
+      const tail = undeliveredSpace(doc, undelivered, replacing, ceiling);
+      const paper: Paper = { note, art, tail };
       const top = noteParties(doc, note, noteHeader(doc, note, art.logo));
       const columns = inHouse ? quantityColumns(note) : pricedColumns(note);
-      const end = undeliveredMention(doc, undelivered, table(doc, paper, columns, top), replacing);
+      const rows = table(doc, paper, columns, top);
+      const end = undeliveredMention(doc, undelivered, rows, replacing, ceiling);
       noteFooter(
         doc,
         note,

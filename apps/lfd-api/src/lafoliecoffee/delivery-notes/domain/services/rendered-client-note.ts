@@ -21,4 +21,10 @@ export interface RenderedClientNote {
    * (`le-pointage-et-les-rattrapages.md`, partie 7). Absent : rien.
    */
   readonly replacing?: readonly ReplacingMention[];
+  /**
+   * La remise de plafond du complément, HT en centimes (`plan-prix-du-remplacement.md`,
+   * § 2.3 bis) : le papier la dit sous le tableau, avec les articles
+   * remplacés. Absent : aucune.
+   */
+  readonly replacingCeilingCents?: number;
 }

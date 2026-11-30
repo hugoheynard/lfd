@@ -14,6 +14,7 @@
  * Doublée : la signature du jeton (le jeton EST le `sub`).
  */
 import { MonthlyInvoicingReader } from "../src/lafoliecoffee/accounting/domain/ports/monthly-invoicing.reader.js";
+import { substitutionCeilingKey } from "../src/lafoliecoffee/accounting/domain/services/invoice-discount-allowances.js";
 import { simulateInvoiceDossier } from "../src/lafoliecoffee/accounting/domain/services/invoice-dossier.js";
 import { OrderSubstitutionsReader } from "../src/lafoliecoffee/orders/supplement/domain/ports/order-substitutions.reader.js";
 import { SubstitutionDesk } from "../src/lafoliecoffee/delivery-notes/domain/ports/substitution.desk.js";
@@ -60,6 +61,8 @@ async function invoiceOf(originId: string, orderIds: readonly string[]) {
   expect(orders).toHaveLength(orderIds.length);
   const { invoice } = simulateInvoiceDossier(orders.map((order) => order.frozen));
   return {
+    invoice,
+    references: new Map(orders.map((order) => [order.orderId, order.frozen.reference])),
     categories: invoice.vat.categories.map(({ rate, taxableBaseCents, vatCents }) => ({
       rate,
       taxableBaseCents,
@@ -225,6 +228,41 @@ describe("deux lignes en un geste, au prix d'origine", () => {
     expect(seen.ceilingCents).toBeGreaterThan(0);
     expect(after.categories).toEqual(before.categories);
     expect(after.totalCents).toBe(before.totalCents);
+  });
+
+  it("🔴 la facture du mois : mêmes totaux, les lignes du complément à part, la remise nommée par le remplacement", async () => {
+    const { origin, seen, supplementId, before, after } = await substituted(TWO_LINES, [
+      { sku: PAIN_AUX_RAISINS, quantity: 4 },
+    ]);
+    const supplementReference = after.references.get(supplementId) ?? "";
+    const phrase = `Remplacement de 2 × Croissant, 2 × Pain aux raisins (${origin.orderNumber})`;
+
+    expect(after.categories).toEqual(before.categories);
+    expect(after.totalCents).toBe(before.totalCents);
+    expect(
+      after.invoice.lines
+        .filter((line) => line.substitution !== undefined)
+        .map((line) => [line.sku, line.substitution]),
+    ).toEqual([
+      [PAIN_AU_CHOCOLAT, { supplementReference, phrase }],
+      [CHAUSSON, { supplementReference, phrase }],
+    ]);
+    expect(
+      after.invoice.vat.categories
+        .flatMap((category) => category.allowances)
+        .filter((part) => part.amountCents !== 0),
+    ).toEqual([
+      {
+        key: substitutionCeilingKey(supplementReference),
+        label: `${phrase}, ramené au prix commandé`,
+        amountCents: seen.ceilingCents,
+      },
+    ]);
+    const supplementVersion = await ctx.prisma.deliveryNoteVersion.findFirstOrThrow({
+      where: { note: { orderId: supplementId } },
+      select: { rendered: true },
+    });
+    expect(supplementVersion.rendered).toMatchObject({ replacingCeilingCents: seen.ceilingCents });
   });
 
   it("🔴 le lien range ses deux paires, la première aussi dans ses colonnes, et les bons les disent paire par paire", async () => {

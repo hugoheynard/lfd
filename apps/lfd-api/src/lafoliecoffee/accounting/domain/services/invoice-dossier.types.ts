@@ -105,9 +105,26 @@ export interface FrozenInvoiceDiscount {
   readonly parts: readonly FrozenInvoiceDiscountPart[] | null;
 }
 
+/**
+ * **Ce qu'un complément de remplacement remplace** (`plan-prix-du-remplacement.md`,
+ * § 2.3 bis) : ses lignes ne se regroupent pas avec d'autres, et sa remise de
+ * plafond se nomme par les articles remplacés et la commande d'origine.
+ */
+export interface FrozenInvoiceSubstitution {
+  readonly originReference: string;
+  /** Dans l'ordre de la saisie ; un au moins. */
+  readonly replaced: readonly {
+    readonly productName: string;
+    readonly quantity: number;
+    readonly saleUnit: SaleUnit;
+  }[];
+}
+
 /** Un bon du dossier, montants lus tels quels. */
 export interface FrozenInvoiceOrder {
   readonly reference: string;
+  /** Le bon est le complément d'un remplacement d'article. Absent : il ne l'est pas. */
+  readonly substitution?: FrozenInvoiceSubstitution;
   readonly createdAt: Date;
   /** `AAAA-MM-JJ`, ou `null` : le bon n'a aucune date demandée. */
   readonly requestedDeliveryDate: string | null;
@@ -165,6 +182,21 @@ export interface InvoiceLine {
   readonly pickupDiscountEligible?: false;
   /** La remise de promotion commune aux bons de la ligne — elle fait partie de la clé. */
   readonly priceDiscount?: InvoicePriceDiscount;
+  /** Le complément de remplacement dont la ligne vient — il fait partie de la clé. */
+  readonly substitution?: InvoiceLineSubstitution;
+}
+
+/**
+ * **Une ligne venue d'un complément de remplacement** (`plan-prix-du-remplacement.md`,
+ * § 2.3 bis) : le complément, et la phrase qui nomme ce qu'il remplace. La
+ * remise de plafond, elle, reste une remise de document (BG-20) sous la clé
+ * `substitutionCeilingKey` du complément.
+ */
+export interface InvoiceLineSubstitution {
+  /** Le numéro du complément (CMD-…). */
+  readonly supplementReference: string;
+  /** « Remplacement de 10 × Croissant, 4 × Pain aux raisins (CMD-1042) ». */
+  readonly phrase: string;
 }
 
 /** Une ligne de livraison de la facture — une par mode présent dans le cycle. */
