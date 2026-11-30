@@ -27,6 +27,12 @@ describe("AdjustmentReason", () => {
     expect(refusal).toThrow(/« Autre » demande une explication/u);
   });
 
+  it("« Geste non réalisé sur l'application staff » se suffit, sans précision", () => {
+    expect(AdjustmentReason.of("not_recorded_in_staff_app", "").describe()).toBe(
+      "Geste non réalisé sur l'application staff",
+    );
+  });
+
   it("« Autre » avec texte passe", () => {
     expect(AdjustmentReason.of("other", "client pressé").describe()).toBe("Autre — client pressé");
   });

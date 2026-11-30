@@ -3,11 +3,15 @@ export interface UnconfirmedDelivery {
   readonly orderId: string;
   readonly orderNumber: string;
   readonly companyId: string;
+  /** La raison sociale. */
   readonly companyName: string;
+  /** L'enseigne, le nom commercial ; `""` quand la société n'en a pas. */
+  readonly companyTradeName: string;
   /** `AAAA-MM-JJ` — le jour de retrait ou de livraison demandé. */
   readonly serviceDay: string;
   readonly fulfillmentMethod: "pickup" | "delivery";
-  readonly totalCents: number;
+  /** Le total commandé HT (`orderPretaxCents`, la règle du bon imprimé). */
+  readonly totalHtCents: number;
   /** La passation — ce qui choisit le payeur d'un site (`billedPayerOf`). */
   readonly placedAt: Date;
   /** Le payeur figé sur le bon ; `null` : celui que suit le site à la passation. */

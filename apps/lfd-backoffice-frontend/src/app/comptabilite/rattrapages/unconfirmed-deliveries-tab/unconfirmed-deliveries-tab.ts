@@ -42,7 +42,7 @@ const COLUMNS: readonly FoldTableColumn[] = [
   { key: 'company', label: 'Client' },
   { key: 'day', label: 'Jour demandé' },
   { key: 'mode', label: 'Mode' },
-  { key: 'total', label: 'Total commandé', numeric: true },
+  { key: 'total', label: 'Total commandé HT', numeric: true },
   { key: 'actions', label: 'Actions' },
 ];
 
@@ -57,7 +57,16 @@ interface UnconfirmedRow {
   readonly orderId: string;
   readonly day: string;
   readonly mode: string;
+  /** L'enseigne, ou la raison sociale quand il n'y en a pas — en gras. */
+  readonly clientName: string;
+  /** La raison sociale sous l'enseigne ; `null` quand elle est déjà le nom. */
+  readonly legalName: string | null;
+  /** Le total commandé HT. */
   readonly total: string;
+  /** Une livraison qui a été sur une tournée : par l'arrêt de sa tournée. */
+  readonly byStop: boolean;
+  /** « Enregistrer le retrait », ou « Enregistrer la livraison » sans tournée. */
+  readonly recordLabel: string;
   /** Un retrait partiel pas encore soldé, et le jour prévu du reste s'il y en a un. */
   readonly remainder: string | null;
 }
@@ -66,7 +75,9 @@ interface UnconfirmedRow {
  * **Rattrapages › À constater** (doc `le-pointage-et-les-rattrapages.md`) :
  * les bons servis avant aujourd'hui dont personne n'a constaté le retrait —
  * ils ne sont dans aucune facture tant qu'on ne l'a pas fait. Une livraison
- * se rattrape par l'arrêt de sa tournée : sa ligne mène à « Arrêts ouverts ».
+ * qui a été sur une tournée se rattrape par l'arrêt de sa tournée : sa ligne
+ * mène à « Arrêts ouverts ». Une livraison jamais mise sur une tournée (aucune
+ * tournée faite) s'enregistre depuis sa ligne, comme un retrait.
  *
  * C'est aussi là que vit une commande qui ne partira jamais (doublon, pas
  * livrée, client absent) : une clôture ne prend que des bons soldés ou remis.
@@ -119,7 +130,13 @@ export class UnconfirmedDeliveriesTab {
       orderId: order.orderId,
       day: day(order.serviceDay),
       mode: MODE_LABELS[order.fulfillmentMethod],
-      total: euros(order.totalCents),
+      ...clientOf(order),
+      total: euros(order.totalHtCents),
+      byStop: order.fulfillmentMethod === 'delivery' && order.everOnRound,
+      recordLabel:
+        order.fulfillmentMethod === 'delivery'
+          ? 'Enregistrer la livraison'
+          : 'Enregistrer le retrait',
       remainder: remainderOf(order),
     })),
   );
@@ -150,7 +167,11 @@ export class UnconfirmedDeliveriesTab {
     }
     // La ligne sort tout de suite ; la relecture confirme ce que le serveur sait.
     this.orders.update((list) => list.filter((row) => row.orderId !== order.orderId));
-    this.notify.success(`Retrait de la commande ${order.orderNumber} enregistré.`);
+    this.notify.success(
+      order.fulfillmentMethod === 'delivery'
+        ? `Livraison de la commande ${order.orderNumber} enregistrée.`
+        : `Retrait de la commande ${order.orderNumber} enregistré.`,
+    );
     await this.load();
   }
 
@@ -165,7 +186,7 @@ export class UnconfirmedDeliveriesTab {
         data: {
           orderId: order.orderId,
           orderNumber: order.orderNumber,
-          payerName: order.companyName,
+          payerName: clientOf(order).clientName,
           keptChoices: keptChoicesOf(order, this.orders()),
           keptScope: 'unconfirmed',
         },
@@ -187,7 +208,7 @@ export class UnconfirmedDeliveriesTab {
 
 /**
  * Les autres lignes du même client, candidates à la commande gardée d'un
- * doublon : « CMD-2026-0043 — retrait le 27 nov. 2026 — 42,50 € ».
+ * doublon : « CMD-2026-0043 — retrait le 27 nov. 2026 — 42,50 € HT ».
  */
 function keptChoicesOf(
   order: UnconfirmedDeliveryView,
@@ -197,8 +218,20 @@ function keptChoicesOf(
     .filter((other) => other.companyId === order.companyId && other.orderId !== order.orderId)
     .map((other) => ({
       orderId: other.orderId,
-      label: `${other.orderNumber} — ${MODE_LABELS[other.fulfillmentMethod].toLowerCase()} le ${day(other.serviceDay)} — ${euros(other.totalCents)}`,
+      label: `${other.orderNumber} — ${MODE_LABELS[other.fulfillmentMethod].toLowerCase()} le ${day(other.serviceDay)} — ${euros(other.totalHtCents)} HT`,
     }));
+}
+
+/** L'enseigne en gras, et la raison sociale dessous quand elle en diffère. */
+function clientOf(order: UnconfirmedDeliveryView): {
+  readonly clientName: string;
+  readonly legalName: string | null;
+} {
+  const trade = order.companyTradeName.trim();
+  if (trade === '' || trade === order.companyName) {
+    return { clientName: order.companyName, legalName: null };
+  }
+  return { clientName: trade, legalName: order.companyName };
 }
 
 /** « retirée en partie, reste prévu le 3 déc. 2026 » — rien quand rien n'a été retiré. */

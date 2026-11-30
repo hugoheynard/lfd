@@ -98,7 +98,9 @@ describe('FlowRateTile', () => {
     expect(page.querySelector('[data-flow-rate-tile-counts]')?.textContent?.trim()).toBe(
       '184 commandes servies · 9 rattrapées · 6 en souffrance · 169 passées',
     );
-    expect(page.querySelector('a')?.getAttribute('href')).toBe('/comptabilite/rattrapages');
+    expect(page.querySelector('a')?.getAttribute('href')).toBe(
+      '/comptabilite/rattrapages?onglet=statistiques',
+    );
   });
 
   it('🔴 un mois non mesuré, ou sans commande servie, ne dit ni 100 % ni 0 %', async () => {
@@ -121,7 +123,7 @@ describe('FlowRateTile', () => {
     );
 
     expect(page.querySelector('[data-flow-rate-tile-error]')).not.toBeNull();
-    expect(page.querySelector('a')?.textContent).toContain('Voir les rattrapages');
+    expect(page.querySelector('a')?.textContent).toContain('Voir les statistiques');
 
     fail = false;
     await retry();

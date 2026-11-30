@@ -1,3 +1,5 @@
+import { localToInstant } from "@lfd/contracts";
+
 import { AfterTheFactDeclarationError } from "../errors/handover-errors.js";
 
 /** Le motif d'un retrait enregistré après coup tient dans cette longueur. */
@@ -37,8 +39,9 @@ const BEFORE_DEPARTURE =
  * Un retrait rattrapé ne se présente jamais comme un geste fait à l'heure :
  * la frise du dossier de facturation et le taux de commandes sans rattrapage
  * lisent cette marque. On n'invente pas d'heure : sans heure déclarée, le
- * retrait est daté de l'enregistrement au comptoir, du départ de la tournée
- * à l'arrêt, et dit « heure non connue ».
+ * retrait est daté du jour prévu de la commande au comptoir (décidé par Hugo
+ * le 2026-11-30), du départ de la tournée à l'arrêt, et dit « heure non
+ * connue ».
  */
 export class HandoverAfterTheFact {
   private constructor(
@@ -54,17 +57,20 @@ export class HandoverAfterTheFact {
    * L'heure déclarée ne tombe ni après l'enregistrement — un retrait pas
    * encore fait ne s'enregistre pas —, ni avant la passation : un retrait fait
    * en avance de son jour demandé reste possible. Sans heure, le retrait est
-   * daté de l'enregistrement.
+   * daté du **jour prévu** ({@link plannedInstant}) : la commande est reçue le
+   * jour où elle devait l'être, et facturée pour ce jour.
    *
+   * @param plannedDay le jour demandé (`@db.Date`, minuit UTC), ou `null`.
    * @throws {AfterTheFactDeclarationError} une heure hors bornes, un motif vide ou trop long.
    */
   static declare(
     declaration: AfterTheFactDeclaration,
     recordedAt: Date,
     placedAt: Date,
+    plannedDay: Date | null,
   ): DeclaredHandover {
     return HandoverAfterTheFact.judge(declaration, recordedAt, {
-      unknownTimeAt: recordedAt,
+      unknownTimeAt: plannedInstant(plannedDay, placedAt, recordedAt),
       notBefore: [{ at: placedAt, refusal: BEFORE_PLACEMENT }],
     });
   }
@@ -127,6 +133,30 @@ export class HandoverAfterTheFact {
     return new HandoverAfterTheFact(recordedAt, reason, timeKnown);
   }
 }
+
+/** Minuit de Paris, le début d'un jour. */
+const MIDNIGHT = "00:00";
+
+/**
+ * L'instant d'un retrait sans heure : le jour prévu, à son début à Paris — la
+ * commande ne porte pas d'heure, seulement son jour. Jamais avant la
+ * passation (une commande passée le jour même), jamais après l'enregistrement
+ * (un jour prévu à venir). Sans jour prévu : l'enregistrement.
+ */
+export function plannedInstant(plannedDay: Date | null, placedAt: Date, recordedAt: Date): Date {
+  if (plannedDay === null) {
+    return recordedAt;
+  }
+  const start = localToInstant(plannedDay.toISOString().slice(0, DAY_LENGTH), MIDNIGHT);
+  if (start === null) {
+    return recordedAt;
+  }
+  const notBefore = Math.max(start.getTime(), placedAt.getTime());
+  return new Date(Math.min(notBefore, recordedAt.getTime()));
+}
+
+/** `AAAA-MM-JJ` : la date ISO d'une colonne `@db.Date` est le jour. */
+const DAY_LENGTH = 10;
 
 function reasonOf(raw: string): string {
   const reason = raw.trim();

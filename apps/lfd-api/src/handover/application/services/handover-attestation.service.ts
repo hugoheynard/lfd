@@ -129,10 +129,15 @@ export class HandoverAttestation {
     subject: HandoverSubject,
     declaration: AfterTheFactDeclaration,
     by: string,
+    everOnRound: boolean,
   ): Promise<OrderHandover> {
     const shipment = ShipmentRef.firstOf(subject.orderId);
     return this.uow.run(() =>
-      this.engrave(subject, shipment, afterTheFactAtCounter(declaration, by, this.now)),
+      this.engrave(
+        subject,
+        shipment,
+        afterTheFactAtCounter(declaration, by, this.now, everOnRound),
+      ),
     );
   }
 

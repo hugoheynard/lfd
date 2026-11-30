@@ -12,9 +12,12 @@ import type { DeliveryStopOrderState } from "./delivery-doorstep.js";
 
 /**
  * Pourquoi le retrait n'a pas été enregistré à l'heure — une liste fermée,
- * que le taux de commandes sans rattrapage détaille. `other` exige un texte.
+ * que le taux de commandes sans rattrapage détaille, dans l'ordre où l'écran
+ * la propose : le cas le plus courant d'abord (décidé par Hugo le
+ * 2026-11-30). `other` exige une précision ; les autres, non.
  */
 export const HANDOVER_ADJUSTMENT_REASON_CODES = [
+  "not_recorded_in_staff_app",
   "scan_missed",
   "driver_offline",
   "handed_without_counter",
@@ -29,6 +32,7 @@ export type HandoverAdjustmentReasonCode = (typeof HANDOVER_ADJUSTMENT_REASON_CO
 export const HANDOVER_ADJUSTMENT_REASON_LABELS: Readonly<
   Record<HandoverAdjustmentReasonCode, string>
 > = {
+  not_recorded_in_staff_app: "Geste non réalisé sur l'application staff",
   scan_missed: "Scan raté",
   driver_offline: "Livreur sans réseau",
   handed_without_counter: "Remis sans passer au comptoir",

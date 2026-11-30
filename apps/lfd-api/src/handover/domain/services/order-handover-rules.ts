@@ -27,7 +27,10 @@ export const AFTER_THE_FACT_VIA: HandoverVia = "manual";
 /** Le mode d'une commande livrée : son retrait se rattrape par l'arrêt de sa tournée. */
 const DELIVERY: HandoverSubject["fulfillmentMethod"] = "delivery";
 
-/** Une livraison ne s'enregistre pas au comptoir après coup : son jour est celui de la tournée. */
+/**
+ * Une livraison qui a été sur une tournée ne s'enregistre pas au comptoir
+ * après coup : son jour est celui de la tournée.
+ */
 const DELIVERY_AFTER_THE_FACT =
   "Cette commande est en livraison : son retrait se rattrape par l'arrêt de sa tournée, onglet Arrêts ouverts. Le jour de réception doit être celui de la tournée.";
 
@@ -56,19 +59,24 @@ export function candidateOf(
 
 /**
  * Le refus d'un retrait enregistré après coup **au comptoir** (rang 1), ou
- * `null` : l'état d'abord (la règle de tout retrait), puis la livraison — qui
- * se rattrape par l'arrêt de sa tournée —, puis le manque à décider.
+ * `null` : l'état d'abord (la règle de tout retrait), puis la livraison qui a
+ * été sur une tournée — elle se rattrape par l'arrêt de sa tournée —, puis le
+ * manque à décider. Une livraison qui n'a jamais été sur une tournée (aucune
+ * tournée faite) n'a pas d'arrêt : elle s'enregistre ici, au jour déclaré.
+ *
+ * @param everOnRound la commande a eu au moins un arrêt, quel qu'il soit.
  */
 export function counterAfterTheFactRefusal(
   subject: HandoverSubject,
   rank: number,
   standing: HandoverStanding,
+  everOnRound: boolean,
 ): string | null {
   const blocker = handoverBlocker(candidateOf(subject, rank, standing));
   if (blocker !== null) {
     return blocker;
   }
-  if (subject.fulfillmentMethod === DELIVERY) {
+  if (subject.fulfillmentMethod === DELIVERY && everOnRound) {
     return DELIVERY_AFTER_THE_FACT;
   }
   return subject.awaitingShortfallDecision ? AWAITING_DECISION_AFTER_THE_FACT : null;

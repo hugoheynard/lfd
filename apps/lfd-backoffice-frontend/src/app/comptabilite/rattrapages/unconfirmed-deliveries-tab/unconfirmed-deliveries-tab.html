@@ -29,10 +29,22 @@
       <ng-template foldCell="order" let-row>
         <a [routerLink]="['/commandes', of(row).orderId]">{{ of(row).order.orderNumber }}</a>
       </ng-template>
+      <!-- L'enseigne en gras, la raison sociale dessous, puis « Voir la fiche »
+           en petit (décidé par Hugo le 2026-11-30). -->
       <ng-template foldCell="company" let-row>
-        <a [routerLink]="['/comptes-clients', of(row).order.companyId, 'facturation']">
-          {{ of(row).order.companyName }}
-        </a>
+        <span class="udt-client">
+          <span class="udt-client-name" data-client-name>{{ of(row).clientName }}</span>
+          @if (of(row).legalName; as legal) {
+            <span class="udt-client-legal" data-client-legal>{{ legal }}</span>
+          }
+          <a
+            class="udt-client-sheet"
+            [routerLink]="['/comptes-clients', of(row).order.companyId]"
+            data-client-sheet
+          >
+            Voir la fiche
+          </a>
+        </span>
       </ng-template>
       <ng-template foldCell="day" let-row>
         {{ of(row).day }}
@@ -44,9 +56,11 @@
       <ng-template foldCell="total" let-row>{{ of(row).total }}</ng-template>
       <ng-template foldCell="actions" let-row>
         <div class="udt-actions">
-          <!-- Une livraison se rattrape par l'arrêt de sa tournée : le jour de
-               réception doit être celui de la tournée, et le serveur refuse ici. -->
-          @if (of(row).order.fulfillmentMethod === 'delivery') {
+          <!-- Une livraison qui a été sur une tournée se rattrape par l'arrêt de
+               sa tournée : le jour de réception doit être celui de la tournée, et
+               le serveur refuse ici. Une livraison jamais mise sur une tournée
+               s'enregistre comme un retrait. -->
+          @if (of(row).byStop) {
             <fold-link
               trailingIcon="chevron-right"
               (clicked)="openStops.emit()"
@@ -63,7 +77,7 @@
               [attr.data-record-handover]="of(row).orderId"
               (click)="record(of(row).order)"
             >
-              Enregistrer le retrait
+              {{ of(row).recordLabel }}
             </button>
           }
           @if (canWrite()) {

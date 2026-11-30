@@ -4,6 +4,7 @@ import {
   TransactionalUnitOfWork,
 } from "../../../../platform/outbox/__tests__/transactional-durable.js";
 import { ShipmentRef } from "../../../../production/channels/handover/index.js";
+import { OrderRoundHistoryReader } from "../../../../delivery/channels/handover/index.js";
 import {
   HandoverSubjectReader,
   type HandoverSubject,
@@ -98,10 +99,23 @@ class Handovers extends OrderHandoverRepository {
   }
 }
 
+/** « Déjà sur une tournée ? », tenu par la scène. */
+class Rounds extends OrderRoundHistoryReader {
+  readonly asked: string[] = [];
+  constructor(private readonly onRound: boolean) {
+    super();
+  }
+  everOnRound(orderId: string): Promise<boolean> {
+    this.asked.push(orderId);
+    return Promise.resolve(this.onRound);
+  }
+}
+
 function desk(
   found: HandoverSubject | null = subject(),
   handovers = new Handovers(),
   transfers = new FixedTransferStatus(),
+  rounds = new Rounds(false),
 ) {
   const uow = new TransactionalUnitOfWork();
   const lock = new FixedOrderLock();
@@ -116,7 +130,8 @@ function desk(
     lock,
   );
   return {
-    desk: new AttestingHandoverAdjustmentDesk(reader, attestation),
+    desk: new AttestingHandoverAdjustmentDesk(reader, attestation, rounds),
+    rounds,
     uow,
     lock,
     reader,
@@ -205,6 +220,37 @@ describe("AttestingHandoverAdjustmentDesk", () => {
 
     await expect(scene.desk.recordAfterTheFact("ord_1", "staff-1", DECLARATION)).rejects.toThrow(
       TransferNotReceivedError,
+    );
+    expect(scene.handovers.written).toEqual([]);
+  });
+
+  it("un retrait ne demande rien à la livraison", async () => {
+    const scene = desk();
+
+    await scene.desk.recordAfterTheFact("ord_1", "staff-1", DECLARATION);
+
+    expect(scene.rounds.asked).toEqual([]);
+  });
+
+  it("une livraison jamais mise sur une tournée s'enregistre", async () => {
+    const scene = desk(subject({ fulfillmentMethod: "delivery" }));
+
+    const recorded = await scene.desk.recordAfterTheFact("ord_1", "staff-1", DECLARATION);
+
+    expect(recorded.handedOverAt).toEqual(YESTERDAY);
+    expect(scene.rounds.asked).toEqual(["ord_1"]);
+  });
+
+  it("une livraison qui a été sur une tournée est refusée : par l'arrêt de sa tournée", async () => {
+    const scene = desk(
+      subject({ fulfillmentMethod: "delivery" }),
+      new Handovers(),
+      new FixedTransferStatus(),
+      new Rounds(true),
+    );
+
+    await expect(scene.desk.recordAfterTheFact("ord_1", "staff-1", DECLARATION)).rejects.toThrow(
+      /arrêt de sa tournée/u,
     );
     expect(scene.handovers.written).toEqual([]);
   });

@@ -1,4 +1,4 @@
-<fold-panel-header title="Enregistrer le retrait" [subtitle]="subtitle()" closeLabel="Fermer" />
+<fold-panel-header [title]="title()" [subtitle]="subtitle()" closeLabel="Fermer" />
 
 <fold-panel-body>
   <div class="had-body">
@@ -27,9 +27,9 @@
 
     <div class="had-moment">
       <fold-date
-        label="Jour du retrait"
+        [label]="dayLabel()"
         optional
-        hint="Heure de Paris. Vide avec l’heure : « heure non connue »."
+        hint="Heure de Paris. Vides tous les deux : le jour prévu, heure non connue."
         [max]="today()"
         [(value)]="day"
         data-adjustment-day
@@ -68,6 +68,6 @@
     [loading]="saving()"
     (click)="submit()"
   >
-    Enregistrer le retrait
+    {{ title() }}
   </button>
 </fold-panel-footer>

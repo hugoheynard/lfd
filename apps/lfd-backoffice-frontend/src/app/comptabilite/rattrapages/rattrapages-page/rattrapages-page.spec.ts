@@ -58,17 +58,19 @@ describe('RattrapagesPage', () => {
                     orderNumber: 'CMD-2026-0042',
                     companyId: 'co_1',
                     companyName: 'Café des Arts',
+                    companyTradeName: '',
                     serviceDay: '2026-11-27',
                     fulfillmentMethod: 'delivery',
-                    totalCents: 4_250,
+                    everOnRound: true,
+                    totalHtCents: 4_250,
                     awaitingRemainder: false,
                     remainderPlannedOn: null,
                   },
                 ],
               });
             },
-            // Le taux en tête de page : sa lecture échoue ici, la carte le dit
-            // et les onglets restent à l'écran.
+            // Le taux, dans l'onglet « Statistiques » : sa lecture échoue ici,
+            // la carte le dit.
             flowRate: () => Promise.reject(new Error('hors sujet')),
             proposals: (request: AdjustmentProposalsRequest) => {
               proposalReads.push(request);
@@ -122,7 +124,7 @@ describe('RattrapagesPage', () => {
     fixture.detectChanges();
   }
 
-  it('ouvre sur l’onglet « Clôtures », sans lire les deux autres listes', async () => {
+  it('ouvre sur « À constater », qui lit sa liste, sans lire les autres ni le taux', async () => {
     const reads = { count: 0, unconfirmed: 0 };
     configure(reads);
     const fixture = TestBed.createComponent(RattrapagesPage);
@@ -131,29 +133,37 @@ describe('RattrapagesPage', () => {
     const page = fixture.nativeElement as HTMLElement;
 
     expect(page.textContent).toContain('Rattrapages');
-    expect(page.textContent).toContain('Clôtures');
-    expect(page.textContent).toContain('À constater');
-    expect(page.textContent).toContain('Arrêts ouverts');
-    expect(page.querySelector('app-closures-tab')).not.toBeNull();
-    expect(page.textContent).toContain('Aucune clôture à venir');
-    expect(reads.unconfirmed).toBe(0);
+    expect(reads.unconfirmed).toBe(1);
+    expect(page.textContent).toContain('CMD-2026-0042');
+    expect(page.querySelector('app-closures-tab')).toBeNull();
+    expect(page.querySelector('app-flow-rate-card')).toBeNull();
     expect(reads.count).toBe(0);
   });
 
-  it('« À constater » lit sa liste quand on l’ouvre', async () => {
+  it('« Clôtures » s’ouvre au clic', async () => {
     const reads = { count: 0, unconfirmed: 0 };
     configure(reads);
     const fixture = TestBed.createComponent(RattrapagesPage);
     await fixture.whenStable();
     fixture.detectChanges();
 
-    await openTab(fixture, 'À constater');
+    await openTab(fixture, 'Clôtures');
     const page = fixture.nativeElement as HTMLElement;
 
-    expect(reads.unconfirmed).toBe(1);
-    expect(page.textContent).toContain('CMD-2026-0042');
-    expect(page.querySelector('app-closures-tab')).toBeNull();
-    expect(reads.count).toBe(0);
+    expect(page.querySelector('app-closures-tab')).not.toBeNull();
+    expect(page.textContent).toContain('Aucune clôture à venir');
+  });
+
+  it('le taux vit dans l’onglet « Statistiques », et ?onglet=statistiques y ouvre', async () => {
+    configure({ count: 0, unconfirmed: 0 });
+    const fixture = TestBed.createComponent(RattrapagesPage);
+    fixture.componentRef.setInput('onglet', 'statistiques');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+
+    expect(page.querySelector('app-flow-rate-card')).not.toBeNull();
+    expect(page.querySelector('app-unconfirmed-deliveries-tab')).toBeNull();
   });
 
   it('« Par l’arrêt de sa tournée » ouvre l’onglet « Arrêts ouverts »', async () => {
@@ -162,7 +172,6 @@ describe('RattrapagesPage', () => {
     const fixture = TestBed.createComponent(RattrapagesPage);
     await fixture.whenStable();
     fixture.detectChanges();
-    await openTab(fixture, 'À constater');
     const page = fixture.nativeElement as HTMLElement;
 
     page.querySelector<HTMLButtonElement>('[data-delivery-by-stop] button')?.click();
@@ -174,7 +183,7 @@ describe('RattrapagesPage', () => {
     expect(page.querySelector('app-unconfirmed-deliveries-tab')).toBeNull();
   });
 
-  it('« À valider » suit « Clôtures », puis « Mes propositions », sans compteur lu sans le droit', async () => {
+  it('« À constater » d’abord, « Statistiques » en dernier, sans compteur lu sans le droit', async () => {
     const proposalReads: AdjustmentProposalsRequest[] = [];
     configure({ count: 0, unconfirmed: 0 }, ['b2b_accounting_adjustments:read'], proposalReads);
     const fixture = TestBed.createComponent(RattrapagesPage);
@@ -186,11 +195,12 @@ describe('RattrapagesPage', () => {
       tab.textContent?.trim(),
     );
     expect(labels).toEqual([
+      'À constater',
       'Clôtures',
       'À valider',
       'Mes propositions',
-      'À constater',
       'Arrêts ouverts',
+      'Statistiques',
     ]);
     expect(proposalReads).toEqual([]);
   });

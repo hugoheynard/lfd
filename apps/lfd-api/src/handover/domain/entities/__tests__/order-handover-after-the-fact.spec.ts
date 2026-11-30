@@ -36,8 +36,20 @@ function subject(overrides: Partial<HandoverSubject> = {}): HandoverSubject {
   };
 }
 
-function attest(over: Partial<HandoverSubject> = {}, standing = FREE, by = "staff-1") {
-  return OrderHandover.attestAfterTheFact(subject(over), standing, DECLARATION, by, RECORDED_AT);
+function attest(
+  over: Partial<HandoverSubject> = {},
+  standing = FREE,
+  by = "staff-1",
+  everOnRound = true,
+) {
+  return OrderHandover.attestAfterTheFact(
+    subject(over),
+    standing,
+    DECLARATION,
+    by,
+    RECORDED_AT,
+    everOnRound,
+  );
 }
 
 describe("OrderHandover.attestAfterTheFact", () => {
@@ -66,6 +78,7 @@ describe("OrderHandover.attestAfterTheFact", () => {
       { handedOverAt: null, reason: "Livreur sans réseau" },
       "staff-1",
       RECORDED_AT,
+      false,
     );
 
     expect(handover.handedOverAt).toBe(RECORDED_AT);
@@ -91,13 +104,34 @@ describe("OrderHandover.attestAfterTheFact", () => {
     expect(refusal).toThrow(/Décidez d'abord le départ incomplet/u);
   });
 
-  it("refuse une livraison : son retrait se rattrape par l'arrêt de sa tournée", () => {
+  it("refuse une livraison qui a été sur une tournée : elle se rattrape par son arrêt", () => {
     const refusal = () => attest({ fulfillmentMethod: "delivery" });
 
     expect(refusal).toThrow(HandoverRefusedError);
     expect(refusal).toThrow(
       "Cette commande est en livraison : son retrait se rattrape par l'arrêt de sa tournée, onglet Arrêts ouverts. Le jour de réception doit être celui de la tournée.",
     );
+  });
+
+  it("une livraison jamais mise sur une tournée s'enregistre au jour déclaré, avec sa marque", () => {
+    const handover = attest({ fulfillmentMethod: "delivery" }, FREE, "staff-1", false);
+
+    expect(handover).toMatchObject({ handedOverAt: DECLARED, via: "manual" });
+    expect(handover.afterTheFact).toMatchObject({ recordedAt: RECORDED_AT, timeKnown: true });
+  });
+
+  it("une livraison sans tournée garde les refus de tout retrait", () => {
+    expect(() =>
+      attest({ fulfillmentMethod: "delivery", status: "cancelled" }, FREE, "staff-1", false),
+    ).toThrow(/annulée/u);
+    expect(() =>
+      attest(
+        { fulfillmentMethod: "delivery", awaitingShortfallDecision: true },
+        FREE,
+        "staff-1",
+        false,
+      ),
+    ).toThrow(/Décidez d'abord le départ incomplet/u);
   });
 
   it("une livraison déjà retirée dit d'abord qu'elle l'est", () => {
@@ -118,6 +152,7 @@ describe("OrderHandover.attestAfterTheFact", () => {
         { handedOverAt: new Date(RECORDED_AT.getTime() + 1), reason: "Scan raté" },
         "staff-1",
         RECORDED_AT,
+        false,
       );
 
     expect(refusal).toThrow(HandoverRefusedError);
@@ -131,6 +166,7 @@ describe("OrderHandover.attestAfterTheFact", () => {
         { handedOverAt: new Date(PLACED_AT.getTime() - 1), reason: "Scan raté" },
         "staff-1",
         RECORDED_AT,
+        false,
       ),
     ).toThrow(AfterTheFactDeclarationError);
   });

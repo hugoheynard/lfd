@@ -349,6 +349,20 @@ describe("« Constater l'arrêt » d'une tournée partie puis rentrée", () => {
     expect(await ctx.prisma.accountingAdjustment.count()).toBe(0);
   });
 
+  it("🔴 une livraison qui a été sur une tournée ne s'enregistre pas comme un retrait : par l'arrêt de sa tournée", async () => {
+    const scene = await openStop();
+
+    const refusal = await admin()
+      .post(`${BASE}/orders/${scene.orderId}/handover`)
+      .set(INTENT_KEY, freshIntent())
+      .send({ reasonCode: "not_recorded_in_staff_app" })
+      .expect(409);
+    await ctx.drain();
+
+    expect(JSON.stringify(refusal.body)).toContain("se rattrape par l'arrêt de sa tournée");
+    expect(await ctx.prisma.orderHandover.count({ where: { orderId: scene.orderId } })).toBe(0);
+  });
+
   it("refuse une tournée jamais partie (409, « retirez l'arrêt »), sans trace ni cloche", async () => {
     const scene = await openStop({ departed: false });
 

@@ -5,7 +5,7 @@
  * n'a été attestée. Ils ne sont dans aucune facture tant qu'on ne l'a pas
  * fait — cette liste est ce qui empêche qu'ils y manquent en silence.
  * Types seulement : aucune valeur, rien n'entre dans le paquet exécuté.
- * Montants en centimes.
+ * Montants en centimes, HT.
  */
 
 /** Un bon livrable, sans date de livraison, dont le jour est passé. */
@@ -15,11 +15,23 @@ export interface UnconfirmedDeliveryView {
   readonly companyId: string;
   /** La raison sociale de la société qui a commandé (le site, pour un sous-compte). */
   readonly companyName: string;
+  /** L'enseigne, le nom commercial ; `""` quand la société n'en a pas. */
+  readonly companyTradeName: string;
   /** `AAAA-MM-JJ` — le jour de retrait ou de livraison demandé. */
   readonly serviceDay: string;
   readonly fulfillmentMethod: "pickup" | "delivery";
-  /** Le total COMMANDÉ : rien n'est encore facturable. */
-  readonly totalCents: number;
+  /**
+   * La commande a eu au moins un arrêt de tournée, quel qu'il soit. Une
+   * livraison qui en a eu un se rattrape par l'arrêt de sa tournée ; une
+   * livraison qui n'en a jamais eu (aucune tournée faite) s'enregistre depuis
+   * sa ligne, comme un retrait. Toujours `false` pour un retrait.
+   */
+  readonly everOnRound: boolean;
+  /**
+   * Le total COMMANDÉ, **HT** — la règle du bon imprimé (`orderPretaxCents`) :
+   * rien n'est encore facturable.
+   */
+  readonly totalHtCents: number;
   /**
    * Remise en partie (un départ incomplet), pas encore soldée : « en attente
    * du reste » (plan E6c2, § 4.3). `false` : rien n'est remis.

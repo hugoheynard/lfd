@@ -2,6 +2,7 @@ import type { UnconfirmedDeliveriesView } from "@lfd/contracts";
 import { instantToLocal } from "@lfd/contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
+import { OrdersOnRoundReader } from "../../../../delivery/channels/commerce/index.js";
 import { Clock } from "../../../../platform/time/clock.js";
 import { UnconfirmedDeliveriesReader } from "../../domain/ports/unconfirmed-deliveries.reader.js";
 import { unconfirmedDeliveryView } from "../unconfirmed-delivery-view.js";
@@ -15,6 +16,9 @@ import { ListUnconfirmedDeliveriesQuery } from "./list-unconfirmed-deliveries.qu
  * n'a constaté la remise n'est facturé nulle part ; sans cette liste, il
  * disparaîtrait en silence. « Passé » se juge au jour de Paris : le bon du
  * jour n'y entre que le lendemain.
+ *
+ * Chaque livraison dit si elle a déjà été sur une tournée (la livraison le
+ * sait) : sinon, son retrait s'enregistre depuis sa ligne.
  */
 @QueryHandler(ListUnconfirmedDeliveriesQuery)
 export class ListUnconfirmedDeliveriesHandler implements IQueryHandler<
@@ -24,11 +28,20 @@ export class ListUnconfirmedDeliveriesHandler implements IQueryHandler<
   constructor(
     private readonly reader: UnconfirmedDeliveriesReader,
     private readonly clock: Clock,
+    private readonly rounds: OrdersOnRoundReader,
   ) {}
 
   async execute(): Promise<UnconfirmedDeliveriesView> {
     const today = instantToLocal(this.clock.now()).day;
     const orders = await this.reader.servedBefore(today);
-    return { before: today, orders: orders.map(unconfirmedDeliveryView) };
+    const onRound = await this.rounds.everOnRound(
+      orders
+        .filter((order) => order.fulfillmentMethod === "delivery")
+        .map((order) => order.orderId),
+    );
+    return {
+      before: today,
+      orders: orders.map((order) => unconfirmedDeliveryView(order, onRound.has(order.orderId))),
+    };
   }
 }

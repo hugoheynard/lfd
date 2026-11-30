@@ -24,8 +24,14 @@
       }
 
       <div class="frt-actions">
-        <a foldButton emphasis="outline" intent="neutral" routerLink="/comptabilite/rattrapages">
-          Voir les rattrapages
+        <a
+          foldButton
+          emphasis="outline"
+          intent="neutral"
+          routerLink="/comptabilite/rattrapages"
+          [queryParams]="{ onglet: 'statistiques' }"
+        >
+          Voir les statistiques
         </a>
       </div>
     </div>

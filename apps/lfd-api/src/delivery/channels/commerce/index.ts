@@ -130,6 +130,9 @@ export { OpenStopOrdersReader } from "./open-stop-orders.reader.js";
 // L'annulation constatée (le-pointage-et-les-rattrapages.md) : déclaré
 // ET implémenté par la livraison, lu par le commerce avant d'annuler.
 export { OrderLiveStopReader, type OrderLiveStop } from "./order-live-stop.reader.js";
+// Les bons à constater : une livraison jamais mise sur une tournée se
+// rattrape depuis sa ligne. Déclaré ET implémenté par la livraison.
+export { OrdersOnRoundReader } from "./orders-on-round.reader.js";
 // « Transfert reçu », fait durable (lot R3e, 2026-10-22) : déclaré ET écrit
 // par la livraison, entendu par le commerce — ses réassorts sont arrivés.
 export {

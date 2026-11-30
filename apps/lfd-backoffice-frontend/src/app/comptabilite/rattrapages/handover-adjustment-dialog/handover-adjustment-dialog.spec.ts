@@ -17,7 +17,7 @@ import { HandoverAdjustmentDialog } from './handover-adjustment-dialog';
 
 /**
  * Ce que ces cas tiennent : « Autre » sans texte ne s'envoie pas, la phrase
- * dit le jour de réception et le mois de facture — aujourd'hui sans heure,
+ * dit le jour de réception et le mois de facture — le jour prévu sans heure,
  * le jour saisi avec —, l'envoi porte la clé d'intention et la garde sur un
  * réessai, et le refus du serveur s'affiche tel quel, dialogue ouvert.
  *
@@ -30,9 +30,11 @@ const ORDER: UnconfirmedDeliveryView = {
   orderNumber: 'CMD-2026-0042',
   companyId: 'co_1',
   companyName: 'Café des Arts',
+  companyTradeName: '',
   serviceDay: '2026-11-27',
   fulfillmentMethod: 'pickup',
-  totalCents: 4_250,
+  everOnRound: true,
+  totalHtCents: 4_250,
   awaitingRemainder: false,
   remainderPlannedOn: null,
 };
@@ -112,6 +114,7 @@ describe('HandoverAdjustmentDialog', () => {
       .componentInstance as FoldListboxComponent<HandoverAdjustmentReasonCode>;
 
     expect(listbox.options()).toEqual([
+      { value: 'not_recorded_in_staff_app', label: "Geste non réalisé sur l'application staff" },
       { value: 'scan_missed', label: 'Scan raté' },
       { value: 'driver_offline', label: 'Livreur sans réseau' },
       { value: 'handed_without_counter', label: 'Remis sans passer au comptoir' },
@@ -151,12 +154,12 @@ describe('HandoverAdjustmentDialog', () => {
     expect(submitButton(fixture).disabled).toBe(true);
   });
 
-  it('sans heure, la phrase dit le jour d’aujourd’hui et la facture qui le prendra', () => {
+  it('sans heure, la phrase dit le jour prévu de la commande et la facture qui le prendra', () => {
     const { fixture } = open();
     const sentence = fixture.debugElement.query(By.css('[data-adjustment-sentence]'));
 
     expect(sentence.nativeElement.textContent).toContain(
-      'Reçue le 29 novembre 2026 — elle entrera dans la facture du client qui couvre ce jour, ou dans la suivante si celle-ci est déjà émise. Ce jour ne pourra plus changer.',
+      'Reçue le 27 novembre 2026 — elle entrera dans la facture du client qui couvre ce jour, ou dans la suivante si celle-ci est déjà émise. Ce jour ne pourra plus changer.',
     );
   });
 

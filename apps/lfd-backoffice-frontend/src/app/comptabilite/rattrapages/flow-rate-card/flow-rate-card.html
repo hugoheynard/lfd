@@ -56,10 +56,16 @@
       <app-flow-rate-curve [curve]="current.curve" />
 
       @if (current.measured && current.served > 0) {
-        <fold-disclosure data-flow-rate-detail>
-          <span summary>Le détail : par geste, par motif, par mode et par règlement</span>
+        <!-- L'onglet « Statistiques » lui est dédié : le détail se lit sans se
+             déplier (décidé par Hugo le 2026-11-30). -->
+        <section data-flow-rate-detail>
+          <fold-element-title
+            variant="caps"
+            title="Le détail"
+            subtitle="Par geste, par motif, par mode et par règlement"
+          />
           <app-flow-rate-detail [detail]="current.detail" />
-        </fold-disclosure>
+        </section>
       }
     </div>
   }

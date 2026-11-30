@@ -30,9 +30,11 @@ const order = (over: Partial<UnconfirmedDeliveryView> = {}): UnconfirmedDelivery
   orderNumber: 'CMD-2026-0042',
   companyId: 'co_1',
   companyName: 'Café des Arts',
+  companyTradeName: '',
   serviceDay: '2026-11-27',
   fulfillmentMethod: 'pickup',
-  totalCents: 4_250,
+  everOnRound: true,
+  totalHtCents: 4_250,
   awaitingRemainder: false,
   remainderPlannedOn: null,
   ...over,
@@ -139,6 +141,44 @@ describe('UnconfirmedDeliveriesTab', () => {
     expect(page.textContent).toContain('Réessayer');
   });
 
+  it('le client : l’enseigne en gras, la raison sociale dessous, « Voir la fiche » en petit', async () => {
+    const { page } = await render({
+      lists: [[order({ companyTradeName: 'Les Arts' })]],
+      permissions: READER,
+    });
+
+    expect(page.querySelector('[data-client-name]')?.textContent?.trim()).toBe('Les Arts');
+    expect(page.querySelector('[data-client-legal]')?.textContent?.trim()).toBe('Café des Arts');
+    expect(page.querySelector('[data-client-sheet]')?.getAttribute('href')).toBe(
+      '/comptes-clients/co_1',
+    );
+  });
+
+  it('sans enseigne, la raison sociale est le nom, sans ligne en double', async () => {
+    const { page } = await render({ lists: [[order()]], permissions: READER });
+
+    expect(page.querySelector('[data-client-name]')?.textContent?.trim()).toBe('Café des Arts');
+    expect(page.querySelector('[data-client-legal]')).toBeNull();
+  });
+
+  it('le total commandé se dit HT', async () => {
+    const { page } = await render({ lists: [[order()]], permissions: READER });
+
+    expect(page.textContent).toContain('Total commandé HT');
+  });
+
+  it('une livraison jamais mise sur une tournée s’enregistre depuis sa ligne', async () => {
+    const { page } = await render({
+      lists: [[order({ fulfillmentMethod: 'delivery', everOnRound: false })]],
+      permissions: WRITER,
+    });
+
+    expect(page.querySelector('[data-delivery-by-stop]')).toBeNull();
+    expect(page.querySelector('[data-record-handover="ord_1"]')?.textContent).toContain(
+      'Enregistrer la livraison',
+    );
+  });
+
   it('sans le droit d’écrire, aucun bouton « Enregistrer le retrait »', async () => {
     const { page } = await render({ lists: [[order()]], permissions: READER });
 
@@ -218,7 +258,7 @@ describe('UnconfirmedDeliveriesTab', () => {
             orderId: 'ord_2',
             orderNumber: 'CMD-2026-0043',
             fulfillmentMethod: 'delivery',
-            totalCents: 1_000,
+            totalHtCents: 1_000,
           }),
           order({ orderId: 'ord_3', orderNumber: 'CMD-2026-0044', companyId: 'co_2' }),
         ],
@@ -238,7 +278,9 @@ describe('UnconfirmedDeliveriesTab', () => {
       keptChoices: [
         {
           orderId: 'ord_2',
-          label: expect.stringMatching(/^CMD-2026-0043 — livraison le 27 nov\. 2026 — 10,00\s€$/),
+          label: expect.stringMatching(
+            /^CMD-2026-0043 — livraison le 27 nov\. 2026 — 10,00\s€ HT$/,
+          ),
         },
       ],
       keptScope: 'unconfirmed',

@@ -48,9 +48,10 @@ export function afterTheFactAtCounter(
   declaration: AfterTheFactDeclaration,
   by: string,
   now: () => Date,
+  everOnRound: boolean,
 ): BuildAttestation {
   return (subject, _rank, standing) =>
-    OrderHandover.attestAfterTheFact(subject, standing, declaration, by, now());
+    OrderHandover.attestAfterTheFact(subject, standing, declaration, by, now(), everOnRound);
 }
 
 /** La remise constatée après coup à l'arrêt (`OrderHandover.attestAfterTheFactAtStop`). */

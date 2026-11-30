@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  signal,
+} from '@angular/core';
 import {
   FoldNavLayoutComponent,
   FoldPageLayoutComponent,
@@ -17,22 +25,29 @@ import { ProposalsToApproveTab } from '../proposals-to-approve-tab/proposals-to-
 import { UnconfirmedDeliveriesTab } from '../unconfirmed-deliveries-tab/unconfirmed-deliveries-tab';
 
 /**
- * Les onglets de la page : les clôtures et ce qui reste à y pointer, les
- * propositions à valider et celles de l'appelant, les bons servis à
- * constater, et les arrêts sans sort des tournées parties.
+ * Les onglets de la page, dans l'ordre décidé par Hugo le 2026-11-30 : les
+ * bons servis à constater d'abord (l'onglet par défaut), les clôtures et ce
+ * qui reste à y pointer, les propositions à valider et celles de l'appelant,
+ * les arrêts sans sort des tournées parties, puis les statistiques.
  */
-export type AdjustmentsTab = 'closures' | 'to-approve' | 'mine' | 'to-confirm' | 'open-stops';
+export type AdjustmentsTab =
+  'to-confirm' | 'closures' | 'to-approve' | 'mine' | 'open-stops' | 'statistics';
+
+/** `?onglet=statistiques` : la tuile du taux ouvre l'onglet « Statistiques ». */
+const STATISTICS_PARAM = 'statistiques';
 
 /**
- * **Comptabilité › Rattrapages** (plan `le-pointage-et-les-rattrapages.md`) : les clôtures et ce qui reste à y pointer — l'onglet
- * par défaut —, les propositions qui attendent une validation et celles de
- * l'appelant, puis enregistrer après coup ce que l'équipe a oublié. Chaque
+ * **Comptabilité › Rattrapages** (`le-pointage-et-les-rattrapages.md`) :
+ * enregistrer après coup ce que l'équipe a oublié — « À constater », l'onglet
+ * par défaut —, les clôtures et ce qui reste à y pointer, les propositions
+ * qui attendent une validation et celles de l'appelant. Chaque
  * rattrapage est écrit par le propriétaire du fait (le retrait, la livraison,
  * le commerce), avec son motif ; le superviseur en est prévenu à la cloche.
  * Sous `b2b_accounting_adjustments:read` ; chaque onglet masque ses gestes
  * sans leur droit. Seul l'onglet ouvert lit sa liste, et la relit quand on y
- * revient : un geste fait dans l'un change ce que l'autre montre. Au-dessus
- * des onglets, le taux de commandes passées par le flux (§ 23).
+ * revient : un geste fait dans l'un change ce que l'autre montre. Le taux de
+ * commandes passées par le flux a son onglet, « Statistiques », plutôt que
+ * d'occuper le haut de la page (décidé par Hugo le 2026-11-30).
  *
  * « Mes propositions » est un onglet, pas une bascule dans « À valider » :
  * l'auteur n'a souvent pas le droit de valider, il y lit le sort de TOUTES ses
@@ -63,18 +78,24 @@ export class RattrapagesPage {
   private readonly api = inject(AccountingAdjustmentsService);
   private readonly permissions = inject(PermissionsStore);
 
-  protected readonly tab = signal<AdjustmentsTab>('closures');
+  /** `?onglet=…` : seul `statistiques` est reconnu, la tuile du taux y mène. */
+  readonly onglet = input<string | undefined>(undefined);
+
+  protected readonly tab = linkedSignal<AdjustmentsTab>(() =>
+    this.onglet() === STATISTICS_PARAM ? 'statistics' : 'to-confirm',
+  );
   /** Les propositions qui attendent une validation ; `null` tant qu'on ne le sait pas. */
   protected readonly awaiting = signal<number | null>(null);
 
   protected readonly tabs = computed<readonly FoldTabItem<AdjustmentsTab>[]>(() => {
     const awaiting = this.awaiting();
     return [
+      { key: 'to-confirm', label: 'À constater' },
       { key: 'closures', label: 'Clôtures' },
       { key: 'to-approve', label: 'À valider', badge: awaiting === 0 ? null : awaiting },
       { key: 'mine', label: 'Mes propositions' },
-      { key: 'to-confirm', label: 'À constater' },
       { key: 'open-stops', label: 'Arrêts ouverts' },
+      { key: 'statistics', label: 'Statistiques' },
     ];
   });
 

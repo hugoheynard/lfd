@@ -16,6 +16,7 @@
  * PRÉCÉDENT du jour du test, ses instants sortent du domaine, et l'horloge
  * FIXE est posée relativement à eux.
  */
+import { orderPretaxCents } from "@lfd/money";
 import {
   instantToLocal,
   weekdayOf,
@@ -1221,6 +1222,9 @@ describe("facturer chaque bon dans le mois de sa livraison (lot ZL)", () => {
       data: { requestedDeliveryDate: new Date(`${instantToLocal(served).day}T00:00:00.000Z`) },
     });
 
+    const totalHtCents = orderPretaxCents(
+      await ctx.prisma.order.findUniqueOrThrow({ where: { id: order.id } }),
+    );
     const waiting = jsonBody<UnconfirmedDeliveriesView>(
       await staff().get("/admin/accounting/unconfirmed-deliveries").expect(200),
     );
@@ -1230,7 +1234,7 @@ describe("facturer chaque bon dans le mois de sa livraison (lot ZL)", () => {
         orderNumber: order.orderNumber,
         companyId: company.id,
         serviceDay: instantToLocal(served).day,
-        totalCents: order.totalCents,
+        totalHtCents,
       }),
     ]);
 

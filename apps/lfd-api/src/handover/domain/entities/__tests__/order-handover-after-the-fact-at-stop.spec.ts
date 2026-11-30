@@ -138,7 +138,7 @@ describe("OrderHandover.attestAfterTheFactAtStop — l'origine « arrêt »", ()
 });
 
 describe("OrderHandover.attestAfterTheFact — l'origine « comptoir »", () => {
-  it("🔴 refuse toujours une livraison : elle se rattrape par l'arrêt de sa tournée", () => {
+  it("🔴 refuse une livraison qui a été sur une tournée : elle se rattrape par son arrêt", () => {
     expect(() =>
       OrderHandover.attestAfterTheFact(
         delivery(),
@@ -146,6 +146,7 @@ describe("OrderHandover.attestAfterTheFact — l'origine « comptoir »", () => 
         { handedOverAt: DECLARED, reason: REASON },
         "staff-compta",
         RECORDED_AT,
+        true,
       ),
     ).toThrow(/se rattrape par l'arrêt de sa tournée/u);
   });

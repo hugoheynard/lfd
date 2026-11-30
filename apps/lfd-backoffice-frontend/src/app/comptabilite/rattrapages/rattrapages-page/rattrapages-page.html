@@ -4,8 +4,6 @@
     est signalé au superviseur.
   </p>
 
-  <app-flow-rate-card />
-
   <fold-nav-layout>
     <fold-tabs
       tabNav
@@ -16,6 +14,12 @@
       [tabs]="tabs()"
       [(activeKey)]="tab"
     />
+
+    <fold-tab-panel [tabs]="bar" key="to-confirm">
+      @if (tab() === 'to-confirm') {
+        <app-unconfirmed-deliveries-tab (openStops)="tab.set('open-stops')" />
+      }
+    </fold-tab-panel>
 
     <fold-tab-panel [tabs]="bar" key="closures">
       @if (tab() === 'closures') {
@@ -35,15 +39,15 @@
       }
     </fold-tab-panel>
 
-    <fold-tab-panel [tabs]="bar" key="to-confirm">
-      @if (tab() === 'to-confirm') {
-        <app-unconfirmed-deliveries-tab (openStops)="tab.set('open-stops')" />
-      }
-    </fold-tab-panel>
-
     <fold-tab-panel [tabs]="bar" key="open-stops">
       @if (tab() === 'open-stops') {
         <app-open-stops-tab />
+      }
+    </fold-tab-panel>
+
+    <fold-tab-panel [tabs]="bar" key="statistics">
+      @if (tab() === 'statistics') {
+        <app-flow-rate-card />
       }
     </fold-tab-panel>
   </fold-nav-layout>

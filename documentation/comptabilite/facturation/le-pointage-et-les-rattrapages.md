@@ -88,9 +88,38 @@ avoir émis par l'équipe, qui n'existe pas encore.
 
 La page dit en tête : « Ce que l'équipe a oublié d'enregistrer, rattrapé après
 coup avec son motif. Chaque rattrapage est signalé au superviseur. » Sous ce
-titre, la **carte du taux** (voir plus bas), puis cinq onglets.
+titre, six onglets, dans cet ordre : « À constater » (celui qui s'ouvre),
+« Clôtures », « À valider », « Mes propositions », « Arrêts ouverts » et
+« Statistiques » (décidé par Hugo le 2026-11-30).
 
-#### Onglet « Clôtures » (par défaut)
+#### Onglet « À constater » (par défaut)
+
+Les bons servis avant aujourd'hui dont personne n'a enregistré le retrait.
+C'est là que vit une commande qui ne partira jamais : elle n'est dans aucune
+clôture, qui ne prend que des bons soldés ou remis.
+
+- Chaque ligne dit le client : l'**enseigne en gras**, la raison sociale
+  dessous (quand elle en diffère), puis un petit lien **« Voir la fiche »**.
+  Le total commandé est **HT**, par la règle du bon imprimé.
+- Une commande en retrait a son bouton **« Enregistrer le retrait »**.
+- Une commande en livraison qui **n'a jamais été sur une tournée** (personne
+  n'en a fait) a son bouton **« Enregistrer la livraison »** : le même geste,
+  au jour déclaré.
+- Une commande en livraison qui **a été sur une tournée**, même retirée
+  ensuite, dit « Par l'arrêt de sa tournée » et mène à l'onglet « Arrêts
+  ouverts », parce que son jour de réception doit être celui de la tournée.
+- Toute ligne, retrait ou livraison, a aussi **« Constater l'annulation »**,
+  pour un doublon, une commande ni livrée ni remise par nous, ou un client
+  absent. La commande gardée d'un doublon se choisit parmi les autres lignes
+  du même client. Une fois la proposition faite, l'écran dit « Proposée : une
+  autre personne doit la valider. » et relit l'onglet ; la ligne reste
+  jusqu'à la validation.
+- La liste ne dit pas qu'une proposition attend déjà sur un bon : le bouton
+  s'y offre quand même, et « Proposer » reçoit le refus, affiché dans le
+  dialogue : « Une proposition attend déjà sur cette commande (…) : faites-la
+  valider, refuser ou retirer avant d'en proposer une autre. »
+
+#### Onglet « Clôtures »
 
 Ce qui part ensemble à chaque facture, et ce qui reste à pointer.
 
@@ -148,41 +177,21 @@ Toutes les propositions de la personne connectée, décidées comprises, avec
 leur sort en une phrase (« Validée : … », la note d'un refus, le message d'un
 échec), et **« Retirer »** sur celles qui attendent encore.
 
-#### Onglet « À constater »
-
-Les bons servis avant aujourd'hui dont personne n'a enregistré le retrait.
-C'est là que vit une commande qui ne partira jamais : elle n'est dans aucune
-clôture, qui ne prend que des bons soldés ou remis.
-
-- Une commande en retrait a son bouton **« Enregistrer le retrait »**.
-- Une commande en livraison n'en a pas : elle dit « Par l'arrêt de sa
-  tournée » et mène à l'onglet « Arrêts ouverts », parce que son jour de
-  réception doit être celui de la tournée.
-- Toute ligne, retrait ou livraison, a aussi **« Constater l'annulation »**,
-  pour un doublon, une commande ni livrée ni remise par nous, ou un client
-  absent. La commande gardée d'un doublon se choisit parmi les autres lignes
-  du même client. Une fois la proposition faite, l'écran dit « Proposée : une
-  autre personne doit la valider. » et relit l'onglet ; la ligne reste
-  jusqu'à la validation.
-- La liste ne dit pas qu'une proposition attend déjà sur un bon : le bouton
-  s'y offre quand même, et « Proposer » reçoit le refus, affiché dans le
-  dialogue : « Une proposition attend déjà sur cette commande (…) : faites-la
-  valider, refuser ou retirer avant d'en proposer une autre. »
-
 #### Onglet « Arrêts ouverts »
 
 Les arrêts des tournées parties qui n'ont pas de sort (le même critère que
 « Non remis » à la livraison), paginés, avec **« Constater l'arrêt »**.
 
-#### La carte du taux, et la tuile du tableau de bord
+#### Onglet « Statistiques », et la tuile du tableau de bord
 
-En tête de la page, la part des commandes **passées par le flux** sans
-rattrapage, sur « Ce mois-ci » (par défaut), « Le mois dernier » ou « Les 12
-dernières semaines » ; la courbe des douze dernières semaines ; le détail par
-geste, par motif, par mode et par règlement.
+La part des commandes **passées par le flux** sans rattrapage, sur « Ce
+mois-ci » (par défaut), « Le mois dernier » ou « Les 12 dernières semaines » ;
+la courbe des douze dernières semaines ; et le détail par geste, par motif,
+par mode et par règlement, toujours affiché.
 
 Le tableau de bord de la Comptabilité porte une tuile « Passées par le flux »
-(le mois en cours) qui renvoie vers la page, pour qui a le droit de la voir.
+(le mois en cours) dont « Voir les statistiques » ouvre cet onglet
+(`?onglet=statistiques`), pour qui a le droit de la voir.
 
 ### La clôture et le pointage
 
@@ -254,24 +263,28 @@ propose, une autre valide, et rien n'a lieu avant la validation.
 Chaque geste demande un **motif** dans une liste fermée, et un texte libre
 (400 caractères au plus) obligatoire pour « Autre ».
 
-#### Enregistrer le retrait
+#### Enregistrer le retrait (ou la livraison sans tournée)
 
 > Le Café Martin est venu chercher ses 40 croissants mardi à 9h. Le scanner
 > était en panne, personne n'a rien saisi. Jeudi, la comptabilité voit la
 > commande dans « À constater ».
 
-- **Quand** : une commande en **retrait**, servie avant aujourd'hui, jamais
-  retirée.
-- **La saisie** : le motif (« Scan raté », « Livreur sans réseau », « Remis
-  sans passer au comptoir », « Autre »), l'heure si quelqu'un la connaît.
+- **Quand** : une commande en **retrait**, ou en **livraison jamais mise sur
+  une tournée**, servie avant aujourd'hui, jamais remise.
+- **La saisie** : le motif (« Geste non réalisé sur l'application staff »,
+  proposé en premier, « Scan raté », « Livreur sans réseau », « Remis sans
+  passer au comptoir », « Autre »), une précision facultative (obligatoire
+  pour « Autre »), le jour et l'heure si quelqu'un les connaît.
 - **Ce qui s'écrit** : un vrai retrait, à l'heure déclarée, avec la marque
-  « enregistré après coup » et son motif. Sans heure, le retrait est daté de
-  l'instant de l'enregistrement et dit « heure non connue ».
+  « enregistré après coup » et son motif. Sans jour ni heure, la commande est
+  reçue **le jour prévu** : le retrait est daté du début de ce jour à Paris
+  (jamais avant la passation) et dit « heure non connue » (décidé par Hugo le
+  2026-11-30). La commande ne porte pas d'heure prévue, seulement son jour.
 - **L'argent** : la commande prend sa date de réception, se solde, et entre
   dans la facture qui couvre ce jour, ou dans la suivante si celle-ci est
   déjà émise.
-- **Refus courants** : une commande en livraison (« par l'arrêt de sa
-  tournée »), annulée, déjà retirée, non réglée, retenue au contrôle qualité,
+- **Refus courants** : une livraison qui a été sur une tournée (« par l'arrêt
+  de sa tournée »), annulée, déjà retirée, non réglée, retenue au contrôle qualité,
   un manque qui attend la décision du superviseur ; une heure dans le futur
   ou avant la passation.
 
@@ -523,23 +536,23 @@ de valider ses propres rattrapages, sans quoi personne ne peut valider.
 
 ### Je veux… → où, quel geste
 
-| Je veux…                                                   | Où                                                        | Le geste                                     |
-| ---------------------------------------------------------- | --------------------------------------------------------- | -------------------------------------------- |
-| voir ce qui part à la prochaine facture, client par client | Rattrapages › Clôtures                                    | lire la clôture, ouvrir le client            |
-| dire « vu, c'est bon » avant la facture                    | Clôtures › le client                                      | « Pointer », avec une note                   |
-| revenir sur un pointage                                    | Clôtures › le client                                      | « Dépointer »                                |
-| faire partir une facture retenue, une fois tout pointé     | Clôtures › le client                                      | « Émettre la facture de cette clôture »      |
-| arrêter de retenir les factures                            | Clôtures, au pied                                         | éteindre « Le pointage retient la facture »  |
-| enregistrer un retrait au comptoir jamais saisi            | Rattrapages › À constater                                 | « Enregistrer le retrait »                   |
-| fermer un arrêt de tournée resté ouvert                    | Rattrapages › Arrêts ouverts                              | « Constater l'arrêt »                        |
-| dire qu'il est parti moins que commandé                    | Clôtures › le client › un bon remis                       | « Corriger le livré », puis une validation   |
-| facturer un article livré en plus                          | Clôtures › le client › un bon remis                       | « Un article en plus », puis une validation  |
-| dire qu'un article a été remplacé                          | Clôtures › le client › un bon remis                       | « Un article remplacé », puis une validation |
-| annuler un doublon ou une commande jamais honorée          | Rattrapages › À constater                                 | « Constater l'annulation », puis validation  |
-| valider ou refuser ce que les autres ont proposé           | Rattrapages › À valider                                   | « Valider » ou « Refuser »                   |
-| suivre mes propositions, en retirer une                    | Rattrapages › Mes propositions                            | lire le sort, « Retirer »                    |
-| savoir si l'équipe suit le flux                            | Rattrapages, en tête ; tableau de bord de la Comptabilité | la carte du taux, la tuile                   |
-| corriger une facture déjà émise                            | —                                                         | n'existe pas (l'avoir de l'équipe)           |
+| Je veux…                                                   | Où                                           | Le geste                                     |
+| ---------------------------------------------------------- | -------------------------------------------- | -------------------------------------------- |
+| voir ce qui part à la prochaine facture, client par client | Rattrapages › Clôtures                       | lire la clôture, ouvrir le client            |
+| dire « vu, c'est bon » avant la facture                    | Clôtures › le client                         | « Pointer », avec une note                   |
+| revenir sur un pointage                                    | Clôtures › le client                         | « Dépointer »                                |
+| faire partir une facture retenue, une fois tout pointé     | Clôtures › le client                         | « Émettre la facture de cette clôture »      |
+| arrêter de retenir les factures                            | Clôtures, au pied                            | éteindre « Le pointage retient la facture »  |
+| enregistrer un retrait au comptoir jamais saisi            | Rattrapages › À constater                    | « Enregistrer le retrait »                   |
+| fermer un arrêt de tournée resté ouvert                    | Rattrapages › Arrêts ouverts                 | « Constater l'arrêt »                        |
+| dire qu'il est parti moins que commandé                    | Clôtures › le client › un bon remis          | « Corriger le livré », puis une validation   |
+| facturer un article livré en plus                          | Clôtures › le client › un bon remis          | « Un article en plus », puis une validation  |
+| dire qu'un article a été remplacé                          | Clôtures › le client › un bon remis          | « Un article remplacé », puis une validation |
+| annuler un doublon ou une commande jamais honorée          | Rattrapages › À constater                    | « Constater l'annulation », puis validation  |
+| valider ou refuser ce que les autres ont proposé           | Rattrapages › À valider                      | « Valider » ou « Refuser »                   |
+| suivre mes propositions, en retirer une                    | Rattrapages › Mes propositions               | lire le sort, « Retirer »                    |
+| savoir si l'équipe suit le flux                            | Rattrapages › Statistiques ; tableau de bord | la carte du taux, la tuile                   |
+| corriger une facture déjà émise                            | —                                            | n'existe pas (l'avoir de l'équipe)           |
 
 ## Partie 2 — la technique
 
@@ -620,6 +633,7 @@ l'emploie pas dans la transaction qui l'ajoute).
 | `20261129180000_la_sorte_d_une_remise`                     | `order_discounts.kind`                                                                                       |
 | `20261129180100_le_remplacement_d_article`                 | les colonnes du remplacement dans `order_supplement`                                                         |
 | `20261129180200_le_geste_du_remplacement`                  | le geste `substitution`                                                                                      |
+| `20261130100000_le_motif_geste_non_realise`                | le motif `not_recorded_in_staff_app` dans la trace                                                           |
 
 Elles sont sous `apps/lfd-api/prisma/migrations/`. Le schéma Prisma du
 complément est `apps/lfd-api/prisma/schema/public/order-supplement.prisma`.
@@ -684,11 +698,19 @@ Les contrats vivent dans `packages/contracts/src/` :
 
 La règle du retrait est `counterAfterTheFactRefusal`
 (`apps/lfd-api/src/handover/domain/services/order-handover-rules.ts`) :
-`handoverBlocker`, puis le refus d'une livraison, puis le manque à décider.
+`handoverBlocker`, puis le refus d'une livraison **qui a été sur une
+tournée**, puis le manque à décider. « A-t-elle été sur une tournée ? » se
+demande à la livraison par `OrderRoundHistoryReader`
+(`delivery/channels/handover/`, tout arrêt de commande compte, retiré ou
+clos), dans `AttestingHandoverAdjustmentDesk`, et seulement pour une
+livraison. Les bons à constater le lisent par lot (`OrdersOnRoundReader`,
+`delivery/channels/commerce/`) et le servent en `everOnRound`.
 Au rang 1, `shipmentPrepared` est toujours vrai : le retrait ne lit pas le
 colisage. Les bornes de l'heure sont dans `HandoverAfterTheFact`
 (`apps/lfd-api/src/handover/domain/value-objects/handover-after-the-fact.ts`) :
-`declare` (comptoir, sans heure : l'instant de l'enregistrement) et
+`declare` (comptoir, sans heure : le début du jour prévu à Paris, borné par
+la passation et l'enregistrement — `plannedInstant` ; sans jour prévu,
+l'enregistrement) et
 `declareAtStop` (arrêt, sans heure : le départ de la tournée). Le motif gravé
 est « libellé — texte », 500 caractères au plus, d'où les 400 du texte libre.
 

@@ -111,12 +111,13 @@ export class OrderHandover {
    * pas, elle constate, et le départ incomplet se décide d'abord. Saisi par
    * une seule partie, donc `manual`.
    *
-   * Une livraison est refusée : son jour de réception est celui de sa
-   * tournée, et seul le rattrapage de l'arrêt le connaît. Enregistrée ici,
-   * elle prendrait le jour de l'heure déclarée.
+   * Une livraison qui a été sur une tournée est refusée : son jour de
+   * réception est celui de sa tournée, et seul le rattrapage de l'arrêt le
+   * connaît. Une livraison qui n'a jamais eu d'arrêt (aucune tournée faite)
+   * s'enregistre ici, au jour déclaré : rien d'autre ne le connaît.
    *
-   * L'instant gravé est l'heure déclarée, ou celui de l'enregistrement quand
-   * personne ne la connaît (`HandoverAfterTheFact`).
+   * L'instant gravé est l'heure déclarée, ou le jour prévu de la commande
+   * quand personne ne la connaît (`HandoverAfterTheFact`).
    *
    * @throws {HandoverRefusedError} l'état interdit le retrait, ou l'auteur manque.
    * @throws {AfterTheFactDeclarationError} l'heure ou le motif sont hors bornes.
@@ -127,15 +128,21 @@ export class OrderHandover {
     declaration: AfterTheFactDeclaration,
     by: string,
     recordedAt: Date,
+    everOnRound: boolean,
   ): OrderHandover {
-    const refusal = counterAfterTheFactRefusal(subject, FIRST_SHIPMENT_RANK, standing);
+    const refusal = counterAfterTheFactRefusal(subject, FIRST_SHIPMENT_RANK, standing, everOnRound);
     if (refusal !== null) {
       throw new HandoverRefusedError(refusal);
     }
     return OrderHandover.attestDeclared(
       subject,
       standing,
-      HandoverAfterTheFact.declare(declaration, recordedAt, subject.placedAt),
+      HandoverAfterTheFact.declare(
+        declaration,
+        recordedAt,
+        subject.placedAt,
+        subject.requestedDeliveryDate,
+      ),
       by,
     );
   }

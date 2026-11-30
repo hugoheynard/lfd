@@ -1,5 +1,9 @@
 import { AfterTheFactDeclarationError } from "../../errors/handover-errors.js";
-import { AFTER_THE_FACT_REASON_MAX, HandoverAfterTheFact } from "../handover-after-the-fact.js";
+import {
+  AFTER_THE_FACT_REASON_MAX,
+  HandoverAfterTheFact,
+  plannedInstant,
+} from "../handover-after-the-fact.js";
 
 /**
  * Les bornes d'un retrait enregistré après coup : on n'invente jamais une
@@ -11,11 +15,12 @@ const RECORDED_AT = new Date("2026-11-23T10:00:00.000Z");
 const REASON = "Scan raté — le lecteur était en panne";
 
 describe("HandoverAfterTheFact.declare", () => {
-  it("sans heure : le retrait est daté de l'enregistrement, heure non connue", () => {
+  it("sans heure ni jour prévu : le retrait est daté de l'enregistrement, heure non connue", () => {
     const { handedOverAt, afterTheFact } = HandoverAfterTheFact.declare(
       { handedOverAt: null, reason: REASON },
       RECORDED_AT,
       PLACED_AT,
+      null,
     );
 
     expect(handedOverAt).toBe(RECORDED_AT);
@@ -26,6 +31,30 @@ describe("HandoverAfterTheFact.declare", () => {
     });
   });
 
+  it("sans heure : le retrait est daté du début du jour prévu, à Paris, heure non connue", () => {
+    const { handedOverAt, afterTheFact } = HandoverAfterTheFact.declare(
+      { handedOverAt: null, reason: REASON },
+      RECORDED_AT,
+      PLACED_AT,
+      new Date("2026-11-21T00:00:00.000Z"),
+    );
+
+    expect(handedOverAt).toEqual(new Date("2026-11-20T23:00:00.000Z"));
+    expect(afterTheFact.timeKnown).toBe(false);
+  });
+
+  it("jour prévu le jour de la passation : jamais avant la passation", () => {
+    expect(plannedInstant(new Date("2026-11-20T00:00:00.000Z"), PLACED_AT, RECORDED_AT)).toEqual(
+      PLACED_AT,
+    );
+  });
+
+  it("jour prévu à venir : jamais après l'enregistrement", () => {
+    expect(plannedInstant(new Date("2026-11-30T00:00:00.000Z"), PLACED_AT, RECORDED_AT)).toEqual(
+      RECORDED_AT,
+    );
+  });
+
   it("avec une heure passée et après la passation : elle est gravée, heure connue", () => {
     const declared = new Date("2026-11-22T15:00:00.000Z");
 
@@ -33,6 +62,7 @@ describe("HandoverAfterTheFact.declare", () => {
       { handedOverAt: declared, reason: REASON },
       RECORDED_AT,
       PLACED_AT,
+      null,
     );
 
     expect(handedOverAt).toBe(declared);
@@ -47,6 +77,7 @@ describe("HandoverAfterTheFact.declare", () => {
           { handedOverAt: declared, reason: REASON },
           RECORDED_AT,
           PLACED_AT,
+          null,
         ).handedOverAt,
       ).toBe(declared);
     }
@@ -58,6 +89,7 @@ describe("HandoverAfterTheFact.declare", () => {
         { handedOverAt: new Date(RECORDED_AT.getTime() + 1), reason: REASON },
         RECORDED_AT,
         PLACED_AT,
+        null,
       );
 
     expect(declare).toThrow(AfterTheFactDeclarationError);
@@ -70,6 +102,7 @@ describe("HandoverAfterTheFact.declare", () => {
         { handedOverAt: new Date(PLACED_AT.getTime() - 1), reason: REASON },
         RECORDED_AT,
         PLACED_AT,
+        null,
       );
 
     expect(declare).toThrow(AfterTheFactDeclarationError);
@@ -79,7 +112,7 @@ describe("HandoverAfterTheFact.declare", () => {
   it("refuse un motif vide ou fait d'espaces, avec ou sans heure", () => {
     for (const handedOverAt of [null, RECORDED_AT]) {
       expect(() =>
-        HandoverAfterTheFact.declare({ handedOverAt, reason: "   " }, RECORDED_AT, PLACED_AT),
+        HandoverAfterTheFact.declare({ handedOverAt, reason: "   " }, RECORDED_AT, PLACED_AT, null),
       ).toThrow(/demande son motif/u);
     }
   });
@@ -91,6 +124,7 @@ describe("HandoverAfterTheFact.declare", () => {
         { handedOverAt: null, reason: `  ${longest}  ` },
         RECORDED_AT,
         PLACED_AT,
+        null,
       ).afterTheFact.reason,
     ).toBe(longest);
     expect(() =>
@@ -98,6 +132,7 @@ describe("HandoverAfterTheFact.declare", () => {
         { handedOverAt: null, reason: `${longest}a` },
         RECORDED_AT,
         PLACED_AT,
+        null,
       ),
     ).toThrow(/dépasse 500 caractères/u);
   });

@@ -76,8 +76,12 @@ describe("HandoverAfterTheFact.declareAtStop", () => {
 describe("HandoverAfterTheFact.declare — le comptoir garde sa règle", () => {
   it("sans heure : toujours datée de l'enregistrement", () => {
     expect(
-      HandoverAfterTheFact.declare({ handedOverAt: null, reason: REASON }, RECORDED_AT, PLACED_AT)
-        .handedOverAt,
+      HandoverAfterTheFact.declare(
+        { handedOverAt: null, reason: REASON },
+        RECORDED_AT,
+        PLACED_AT,
+        null,
+      ).handedOverAt,
     ).toBe(RECORDED_AT);
   });
 });

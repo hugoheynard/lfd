@@ -56,12 +56,14 @@ const OTHER: HandoverAdjustmentReasonCode = 'other';
  * **« Enregistrer le retrait »** d'une commande servie que personne n'a
  * constatée (plan `le-pointage-et-les-rattrapages.md`) : le motif
  * (liste fermée, texte obligatoire pour « Autre »), l'heure si on la connaît
- * — jour et heure de Paris, vides tous les deux pour « heure non connue » —
- * et la phrase qui dit le jour de réception et le mois de facture qui en
- * découlent, avant qu'on ne le grave.
+ * — jour et heure de Paris ; vides tous les deux, la commande est reçue le
+ * jour prévu, « heure non connue » (décidé par Hugo le 2026-11-30) — et la
+ * phrase qui dit le jour de réception et la facture qui en découlent, avant
+ * qu'on ne le grave. Une livraison jamais mise sur une tournée s'y enregistre
+ * aussi, sous le titre « Enregistrer la livraison ».
  *
  * Le serveur tranche les bornes (ni futur, ni avant la passation, ni une
- * commande en livraison) ; son refus s'affiche tel quel, le dialogue reste
+ * livraison qui a été sur une tournée) ; son refus s'affiche tel quel, le dialogue reste
  * ouvert. La clé d'intention est celle de la commande tant que le geste n'a
  * pas abouti : un double clic n'enregistre pas deux rattrapages.
  */
@@ -106,8 +108,20 @@ export class HandoverAdjustmentDialog implements FoldPanelContent<HandoverAdjust
 
   protected readonly subtitle = computed(() => {
     const order = this.data().order;
-    return `${order.orderNumber} — ${order.companyName}`;
+    const trade = order.companyTradeName.trim();
+    return `${order.orderNumber} — ${trade === '' ? order.companyName : trade}`;
   });
+
+  /** Une livraison sans tournée : « livraison » partout où le retrait se dit. */
+  protected readonly isDelivery = computed(
+    () => this.data().order.fulfillmentMethod === 'delivery',
+  );
+  protected readonly title = computed(() =>
+    this.isDelivery() ? 'Enregistrer la livraison' : 'Enregistrer le retrait',
+  );
+  protected readonly dayLabel = computed(() =>
+    this.isDelivery() ? 'Jour de la livraison' : 'Jour du retrait',
+  );
 
   protected readonly asksText = computed(() => this.reasonCode() === OTHER);
   protected readonly reasonHint = computed(() => {
@@ -140,7 +154,12 @@ export class HandoverAdjustmentDialog implements FoldPanelContent<HandoverAdjust
       return { kind: 'problem', text: 'Cette heure n’existe pas à Paris ce jour-là.' };
     }
     if (instant.getTime() > this.now().getTime()) {
-      return { kind: 'problem', text: 'L’heure du retrait ne peut pas être dans le futur.' };
+      return {
+        kind: 'problem',
+        text: this.isDelivery()
+          ? 'L’heure de la livraison ne peut pas être dans le futur.'
+          : 'L’heure du retrait ne peut pas être dans le futur.',
+      };
     }
     return { kind: 'known', iso: instant.toISOString(), day };
   });
@@ -150,13 +169,20 @@ export class HandoverAdjustmentDialog implements FoldPanelContent<HandoverAdjust
     return moment.kind === 'problem' ? moment.text : null;
   });
 
-  /** Le jour de réception que le geste gravera : celui de l'heure saisie, ou aujourd'hui. */
+  /**
+   * Le jour de réception que le geste gravera : celui de l'heure saisie, ou
+   * le jour prévu de la commande — jamais après aujourd'hui, comme le serveur.
+   */
   protected readonly sentence = computed(() => {
     const moment = this.moment();
     if (moment.kind === 'problem') {
       return null;
     }
-    return receptionSentence(moment.kind === 'known' ? moment.day : this.today());
+    if (moment.kind === 'known') {
+      return receptionSentence(moment.day);
+    }
+    const planned = this.data().order.serviceDay;
+    return receptionSentence(planned < this.today() ? planned : this.today());
   });
 
   protected readonly canSubmit = computed(
@@ -185,7 +211,14 @@ export class HandoverAdjustmentDialog implements FoldPanelContent<HandoverAdjust
       this.intents.done(orderId);
       this.ref.close(true);
     } catch (caught) {
-      this.error.set(httpErrorMessage(caught, "Le retrait n'a pas pu être enregistré."));
+      this.error.set(
+        httpErrorMessage(
+          caught,
+          this.isDelivery()
+            ? "La livraison n'a pas pu être enregistrée."
+            : "Le retrait n'a pas pu être enregistré.",
+        ),
+      );
     } finally {
       this.saving.set(false);
     }

@@ -13,6 +13,7 @@
  * | `TransferStatusReader`    | « arrivée au site ? » — implémenté par la livraison elle-même (T2, 2026-10-13) |
  * | `TransferReceptionDesk`   | « réceptionner » — implémenté par la livraison elle-même (T2, 2026-10-13) |
  * | `ResupplyTransfersReader` | « quels transferts de réassort seul ? » — implémenté par la livraison elle-même (R3e, 2026-10-22) |
+ * | `OrderRoundHistoryReader` | « déjà sur une tournée ? » — implémenté par la livraison elle-même, pour le retrait après coup |
  *
  * `lint:context-boundaries` n'autorise `handover → delivery` que par ce
  * chemin ; `delivery → handover` reste interdit.
@@ -46,6 +47,7 @@ export {
   type DeclaredHandover,
   type DeclaredHandoverRequest,
 } from "./declared-handover.attestor.js";
+export { OrderRoundHistoryReader } from "./order-round-history.reader.js";
 export {
   RoundPlacementsReader,
   type RoundPlacement,

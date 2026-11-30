@@ -240,20 +240,22 @@ describe("« Enregistrer le retrait » après coup", () => {
     expect(traces[0]?.recordedAt.getTime()).toBe(handover.recordedAfterTheFactAt?.getTime());
   });
 
-  it("sans heure : daté de l'enregistrement, « heure non connue », reçue aujourd'hui", async () => {
+  it("sans heure : daté du jour prévu, « heure non connue », reçue le jour prévu", async () => {
     const order = await servedUnconfirmed();
 
-    await recordHandover(order, { reasonCode: "other", reason: "client passé sans code" }).expect(
-      201,
-    );
+    await recordHandover(order, { reasonCode: "not_recorded_in_staff_app" }).expect(201);
     await ctx.drain();
 
     const handover = await ctx.prisma.orderHandover.findFirstOrThrow({
       where: { orderId: order.id },
     });
     expect(handover.handedOverTimeKnown).toBe(false);
-    expect(handover.handedOverAt.getTime()).toBe(handover.recordedAfterTheFactAt?.getTime());
-    expect(await receivedOnOf(order)).toBe(instantToLocal(handover.handedOverAt).day);
+    expect(handover.handedOverAt).toEqual(yesterdayAt("00:00"));
+    expect(await receivedOnOf(order)).toBe(yesterday());
+    const trace = await ctx.prisma.accountingAdjustment.findFirstOrThrow({
+      where: { orderId: order.id },
+    });
+    expect(trace.reason).toBe("Geste non réalisé sur l'application staff");
   });
 
   it("le dossier de facturation lit la marque « après coup » par le canal du retrait", async () => {
@@ -322,24 +324,34 @@ describe("« Enregistrer le retrait » après coup", () => {
     expect(await ctx.prisma.accountingAdjustment.count()).toBe(0);
   });
 
-  it("🔴 refuse une livraison : son retrait se rattrape par l'arrêt de sa tournée, sans trace ni cloche", async () => {
+  it("🔴 une livraison jamais mise sur une tournée s'enregistre ici, au jour déclaré", async () => {
     const order = await servedDelivery();
 
-    const refusal = await recordHandover(order, {
-      reasonCode: "driver_offline",
+    await recordHandover(order, {
+      reasonCode: "not_recorded_in_staff_app",
       handedOverAt: yesterdayAt("09:00").toISOString(),
-    }).expect(409);
+    }).expect(201);
     await ctx.drain();
 
-    expect(JSON.stringify(refusal.body)).toContain(
-      "Cette commande est en livraison : son retrait se rattrape par l'arrêt de sa tournée, onglet Arrêts ouverts.",
+    const handover = await ctx.prisma.orderHandover.findFirstOrThrow({
+      where: { orderId: order.id },
+    });
+    expect(handover.handedOverAt).toEqual(yesterdayAt("09:00"));
+    expect(await receivedOnOf(order)).toBe(yesterday());
+    expect(await ctx.prisma.accountingAdjustment.count()).toBe(1);
+  });
+
+  it("les bons à constater disent qu'une livraison n'a jamais été sur une tournée", async () => {
+    const order = await servedDelivery();
+
+    const view = jsonBody<UnconfirmedDeliveriesView>(
+      await admin().get("/admin/accounting/unconfirmed-deliveries").expect(200),
     );
-    expect(await ctx.prisma.orderHandover.count()).toBe(0);
-    expect(await ctx.prisma.accountingAdjustment.count()).toBe(0);
-    expect(
-      await ctx.prisma.staffNotification.count({ where: { kind: "accounting.adjustment" } }),
-    ).toBe(0);
-    expect(await receivedOnOf(order)).toBeNull();
+
+    expect(view.orders.find((one) => one.orderId === order.id)).toMatchObject({
+      fulfillmentMethod: "delivery",
+      everOnRound: false,
+    });
   });
 
   it("une commande inconnue est un 404", async () => {

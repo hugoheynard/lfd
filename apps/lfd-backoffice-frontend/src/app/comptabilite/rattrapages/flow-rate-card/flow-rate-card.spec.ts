@@ -160,13 +160,11 @@ describe('FlowRateCard', () => {
     expect(text(page, '[data-flow-rate-since]')).toBe('Mesuré depuis le 12 novembre 2026');
   });
 
-  it('le dépliant montre le détail, et un geste inconnu par sa valeur brute', async () => {
+  it('le détail se lit sans se déplier, et un geste inconnu par sa valeur brute', async () => {
     const api = fakeApi([flowRate()]);
-    const { fixture, page } = await render(api);
+    const { page } = await render(api);
 
-    page.querySelector<HTMLButtonElement>('[data-flow-rate-detail] button')?.click();
-    await fixture.whenStable();
-    fixture.detectChanges();
+    expect(page.querySelector('[data-flow-rate-detail] button')).toBeNull();
 
     const detail = page.querySelector('[data-flow-rate-detail]')?.textContent ?? '';
     expect(detail).toContain('Retrait enregistré après coup');

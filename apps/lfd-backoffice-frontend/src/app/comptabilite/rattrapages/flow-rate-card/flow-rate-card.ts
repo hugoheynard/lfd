@@ -4,7 +4,6 @@ import {
   FoldButtonComponent,
   FoldCalloutComponent,
   FoldCardComponent,
-  FoldDisclosureComponent,
   FoldElementTitleComponent,
   FoldEmptyStateComponent,
   FoldIconComponent,
@@ -33,7 +32,7 @@ import { FlowRateDetail } from '../flow-rate-detail/flow-rate-detail';
  * **Passées par le flux** — en tête de Comptabilité › Rattrapages (plan
  * `le-pointage-et-les-rattrapages.md`) : la part des commandes
  * servies de la période qui sont allées au bout sans aucun rattrapage, avec
- * ses comptes, la courbe des douze semaines et le détail sous un dépliant.
+ * ses comptes, la courbe des douze semaines et le détail, toujours affiché.
  *
  * Une période qui finit avant le jour de mesure se dit « non mesurée » —
  * jamais 100 % — et une période sans commande servie le dit en clair, jamais
@@ -48,7 +47,6 @@ import { FlowRateDetail } from '../flow-rate-detail/flow-rate-detail';
     FoldButtonComponent,
     FoldCalloutComponent,
     FoldCardComponent,
-    FoldDisclosureComponent,
     FoldElementTitleComponent,
     FoldEmptyStateComponent,
     FoldIconComponent,
