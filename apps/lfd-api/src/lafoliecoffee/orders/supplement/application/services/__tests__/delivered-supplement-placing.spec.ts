@@ -28,6 +28,7 @@ const SUBSTITUTION = {
   replacedSaleUnit: "piece" as const,
   correctionId: "cor_1",
   ceilingCents: 40,
+  pricing: "as_ordered" as const,
 };
 
 function harness() {
@@ -113,6 +114,7 @@ describe("DeliveredSupplementPlacing — écrire un remplacement", () => {
         replaced: { sku: "BAG", quantity: 2, saleUnit: "piece" },
         correctionId: "cor_1",
         ceilingCents: 40,
+        pricing: "as_ordered",
         reasonCode: "substitution_not_declared",
       }),
     ]);

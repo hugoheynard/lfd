@@ -1,3 +1,4 @@
+import type { SubstitutionReadPricing } from "@lfd/contracts";
 import { Injectable } from "@nestjs/common";
 
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
@@ -26,7 +27,10 @@ import {
   type SubstitutionPreview,
   type SubstitutionRequest,
 } from "../../domain/ports/substitution.desk.js";
-import { sameSubstitutionSeen } from "../../domain/services/substitution-outcome.js";
+import {
+  sameSubstitutionSeen,
+  type SubstitutionSeen,
+} from "../../domain/services/substitution-outcome.js";
 import { DeliveredCorrectionWriting } from "./delivered-correction-writing.js";
 import { SubstitutionJudge, type JudgedSubstitution } from "./substitution-judge.js";
 
@@ -75,7 +79,11 @@ export class SubstitutionDesking extends SubstitutionDesk {
     super();
   }
 
-  async preview(orderId: string, articles: SubstitutionArticles): Promise<SubstitutionPreview> {
+  async preview(
+    orderId: string,
+    articles: SubstitutionArticles,
+    pricing: SubstitutionReadPricing,
+  ): Promise<SubstitutionPreview> {
     const order = await this.orders.progressOf(orderId);
     if (order === null) {
       throw new OrderNotFoundError(orderId);
@@ -84,7 +92,7 @@ export class SubstitutionDesking extends SubstitutionDesk {
       const quote = await this.quoteOf(orderId, articles, PREVIEW_STAFF);
       // L'aperçu relit sans verrou : il n'écrit rien, le geste rejuge tout sous verrou.
       const prepared = await this.supplements.prepareLocked(quote);
-      const { correction, outcome } = await this.judge.judge(order, articles, prepared);
+      const { correction, outcome } = await this.judge.judge(order, articles, prepared, pricing);
       return {
         kind: "possible",
         seen: outcome.seen,
@@ -110,15 +118,7 @@ export class SubstitutionDesking extends SubstitutionDesk {
         actorId: request.intent.actorId,
         key: request.intent.key,
         gesture: SUBSTITUTE_ARTICLE_GESTURE,
-        subject: intentSubject(
-          request.orderId,
-          request.articles,
-          request.reasonCode,
-          request.reason,
-          request.staffUserId,
-          request.proposalId,
-          request.seen,
-        ),
+        subject: intentSubject(request.orderId, ...subjectContentOf(request)),
       },
       SUBSTITUTION_REPLAY,
       (seal) => this.substitute(request, seal),
@@ -136,7 +136,7 @@ export class SubstitutionDesking extends SubstitutionDesk {
         throw new OrderNotFoundError(request.orderId);
       }
       const prepared = await this.supplements.prepareLocked(quote);
-      const judged = await this.judge.judge(order, request.articles, prepared);
+      const judged = await this.judge.judge(order, request.articles, prepared, request.pricing);
       if (!sameSubstitutionSeen(judged.outcome.seen, request.seen)) {
         throw new SubstitutionSeenChangedError(order.orderNumber);
       }
@@ -165,6 +165,7 @@ export class SubstitutionDesking extends SubstitutionDesk {
         replacedSaleUnit: outcome.replaced.saleUnit,
         correctionId: recorded.id,
         ceilingCents: outcome.ceilingCents,
+        pricing: request.pricing,
       },
     });
     await this.corrections.apply(correction, recorded, request);
@@ -184,4 +185,32 @@ export class SubstitutionDesking extends SubstitutionDesk {
       staffUserId,
     );
   }
+}
+
+/**
+ * Ce que le sujet de l'intention empreinte. Une proposition d'avant le choix du prix
+ * (`legacy_ceiling`) garde le sujet d'alors — ni `pricing`, ni `seen.pricing` :
+ * une validation reprise après le déploiement retrouve son remplacement scellé
+ * au lieu d'être refusée comme une autre demande.
+ */
+function subjectContentOf(request: SubstitutionRequest): readonly unknown[] {
+  const legacy = request.pricing === "legacy_ceiling";
+  return [
+    request.articles,
+    request.reasonCode,
+    request.reason,
+    request.staffUserId,
+    request.proposalId,
+    legacy ? legacySeenOf(request.seen) : request.seen,
+    ...(legacy ? [] : [request.pricing]),
+  ];
+}
+
+/** `seen` tel qu'une proposition d'avant le choix le rangeait, clé par clé, dans son ordre. */
+function legacySeenOf(seen: SubstitutionSeen): Omit<SubstitutionSeen, "pricing"> {
+  return {
+    correction: seen.correction,
+    supplement: seen.supplement,
+    ceilingCents: seen.ceilingCents,
+  };
 }

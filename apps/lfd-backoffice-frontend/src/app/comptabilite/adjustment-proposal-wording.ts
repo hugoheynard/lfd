@@ -24,7 +24,7 @@ import {
   type ObservedCancellationRegime,
   type ObservedCancellationSeenView,
   type ObservedCancellationWorkshopStage,
-  type SubstitutionSeenView,
+  type SubstitutionStoredSeenView,
 } from '@lfd/contracts';
 import type { FoldBadgeVariant, FoldSelectOption } from 'fold-ng';
 
@@ -136,12 +136,15 @@ export function supplementSeenAfter(seen: DeliveredSupplementSeenView): string {
 export const SUBSTITUTION_TITLE = 'Article remplacé';
 
 /** « Bon remis — 42,50 € » : ce que le client payait avant le remplacement. */
-export function substitutionSeenBefore(seen: SubstitutionSeenView): string {
+export function substitutionSeenBefore(seen: SubstitutionStoredSeenView): string {
   return `Bon remis — ${euros(seen.correction.billableBeforeCents)}`;
 }
 
-/** « Bon corrigé et complément — 41,90 € » : ce qu'il paiera, jamais plus qu'avant. */
-export function substitutionSeenAfter(seen: SubstitutionSeenView): string {
+/**
+ * « Bon corrigé et complément — 41,90 € » : ce qu'il paiera — plus qu'avant
+ * seulement au prix de l'article de remplacement.
+ */
+export function substitutionSeenAfter(seen: SubstitutionStoredSeenView): string {
   const after = seen.correction.billableAfterCents + seen.supplement.totalCents;
   return `Bon corrigé et complément — ${euros(after)}`;
 }
@@ -231,7 +234,7 @@ export const PROPOSAL_GESTURE_WORDS: Readonly<
   substitution: {
     guard:
       'Le bon remis perdra l’article remplacé (une nouvelle version), et le remplaçant entrera ' +
-      'par un complément sur la même facture, jamais plus cher. Rien n’est écrit tout de ' +
+      'par un complément sur la même facture, au prix choisi. Rien n’est écrit tout de ' +
       `suite : ${NOT_YET}`,
     confirmLabel: 'Valider le remplacement',
     confirmMessage: (ref) =>

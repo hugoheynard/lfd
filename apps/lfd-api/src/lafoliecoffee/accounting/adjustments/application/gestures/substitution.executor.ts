@@ -1,13 +1,17 @@
 import {
   SUBSTITUTION_REASON_LABELS,
-  substitutionArticlesSchema,
-  substitutionSeenSchema,
+  substitutionStoredPayloadSchema,
+  substitutionStoredSeenSchema,
   type AdjustmentProposalView,
+  type SubstitutionReadPricing,
 } from "@lfd/contracts";
 import { Injectable } from "@nestjs/common";
 import type { z } from "zod";
 
-import { SubstitutionDesk } from "../../../../delivery-notes/domain/ports/substitution.desk.js";
+import {
+  SubstitutionDesk,
+  type SubstitutionArticles,
+} from "../../../../delivery-notes/domain/ports/substitution.desk.js";
 import type { SubstitutionSeen } from "../../../../delivery-notes/domain/services/substitution-outcome.js";
 import type { GestureResult } from "../../domain/entities/adjustment-proposal.js";
 import { SubstitutionReason } from "../../domain/value-objects/substitution-reason.js";
@@ -17,11 +21,14 @@ import {
   type GesturePreview,
 } from "./adjustment-gesture-executor.js";
 
-/** Ce que propose un remplacement : l'article remplacé, et le remplaçant. */
-const substitutionPayloadSchema = substitutionArticlesSchema;
+/**
+ * Ce que propose un remplacement, relu : l'article remplacé, le remplaçant, et
+ * le prix — absent sur une proposition d'avant le choix (`legacy_ceiling`).
+ */
+const substitutionPayloadSchema = substitutionStoredPayloadSchema;
 
 export type SubstitutionPayload = z.infer<typeof substitutionPayloadSchema>;
-export type SubstitutionSeenDocument = z.infer<typeof substitutionSeenSchema>;
+export type SubstitutionSeenDocument = z.infer<typeof substitutionStoredSeenSchema>;
 
 /**
  * **Le remplacement d'un article, quatrième geste validé à deux**
@@ -40,7 +47,7 @@ export class SubstitutionExecutor extends AdjustmentGestureExecutor<
   readonly gesture = "substitution";
   readonly label = "article remplacé";
   readonly payloadSchema = substitutionPayloadSchema;
-  readonly seenSchema = substitutionSeenSchema;
+  readonly seenSchema = substitutionStoredSeenSchema;
   readonly reasonLabels = SUBSTITUTION_REASON_LABELS;
 
   constructor(private readonly desk: SubstitutionDesk) {
@@ -56,7 +63,7 @@ export class SubstitutionExecutor extends AdjustmentGestureExecutor<
     orderId: string,
     payload: SubstitutionPayload,
   ): Promise<GesturePreview<SubstitutionSeenDocument, SubstitutionPayload>> {
-    const preview = await this.desk.preview(orderId, payload);
+    const preview = await this.desk.preview(orderId, articlesOf(payload), pricingOf(payload));
     return preview.kind === "possible"
       ? { kind: "possible", seen: seenDocumentOf(preview.seen) }
       : preview;
@@ -69,12 +76,13 @@ export class SubstitutionExecutor extends AdjustmentGestureExecutor<
     const reason = this.reasonOf(execution.reasonCode, execution.reasonText);
     const placed = await this.desk.close({
       orderId: execution.orderId,
-      articles: execution.payload,
+      articles: articlesOf(execution.payload),
       reasonCode: reason.code,
       reason: reason.describe(),
       staffUserId: execution.authorStaffId,
       proposalId: execution.proposalId,
-      seen: execution.seen,
+      pricing: pricingOf(execution.payload),
+      seen: seenOf(execution.seen),
       intent: execution.intent,
     });
     return {
@@ -101,6 +109,26 @@ export class SubstitutionExecutor extends AdjustmentGestureExecutor<
   }
 }
 
+/** Les articles seuls : le sujet d'une proposition d'avant le choix ne portait qu'eux. */
+function articlesOf(payload: SubstitutionPayload): SubstitutionArticles {
+  return { replaced: payload.replaced, replacement: payload.replacement };
+}
+
+/** Le prix rangé ; la relecture lit `legacy_ceiling` une proposition d'avant le choix. */
+function pricingOf(payload: SubstitutionPayload): SubstitutionReadPricing {
+  return payload.pricing;
+}
+
+/** `seen` relu, ses parties dans leur forme relue : le sujet d'une proposition d'avant le choix en dépend. */
+function seenOf(seen: SubstitutionSeenDocument): SubstitutionSeen {
+  return {
+    correction: seen.correction,
+    supplement: seen.supplement,
+    ceilingCents: seen.ceilingCents,
+    pricing: seen.pricing,
+  };
+}
+
 /** `seen` tel que la proposition le range : un document plat, sans tableau en lecture seule. */
 function seenDocumentOf(seen: SubstitutionSeen): SubstitutionSeenDocument {
   return {
@@ -117,5 +145,6 @@ function seenDocumentOf(seen: SubstitutionSeen): SubstitutionSeenDocument {
       })),
     },
     ceilingCents: seen.ceilingCents,
+    pricing: seen.pricing,
   };
 }

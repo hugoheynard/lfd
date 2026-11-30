@@ -1,4 +1,4 @@
-import { BusinessError } from "../../../../platform/shared/errors/app-error.js";
+import { BusinessError, TechnicalError } from "../../../../platform/shared/errors/app-error.js";
 
 /**
  * Les refus propres au **remplacement d'un article** (`le-pointage-et-les-rattrapages.md`, partie 7, révisé par le § 36). Ceux de la correction du bon (P6) et
@@ -23,10 +23,25 @@ export type SubstitutionRefusal =
       readonly replacement: string;
       readonly replacementRate: number;
     }
-  | { readonly kind: "no_drop" };
+  | { readonly kind: "no_drop" }
+  | { readonly kind: "other_rate_moves"; readonly replacedRate: number; readonly rate: number }
+  | { readonly kind: "no_target" }
+  | { readonly kind: "without_company" }
+  | { readonly kind: "discounts_unsplit" };
+
+/** Le geste de sortie d'un refus « au prix d'origine ». */
+const OTHER_PRICING = "Proposez « au prix de l'article de remplacement ».";
 
 function refusalMessage(reference: string, refusal: SubstitutionRefusal): string {
   switch (refusal.kind) {
+    case "other_rate_moves":
+      return `Retirer l'article remplacé change aussi ce que la commande ${reference} facture à la TVA ${String(refusal.rate)} % (une remise, un port ou un bon répartis sur plusieurs taux) : le remplaçant, à ${String(refusal.replacedRate)} %, ne peut pas garder la facture au prix d'origine. ${OTHER_PRICING}`;
+    case "no_target":
+      return `Retirer l'article remplacé ne baisse pas ce que la facture compte pour la commande ${reference} (une remise à seuil perdue, un port au même taux) : il n'y a pas de prix d'origine à rendre au remplaçant. ${OTHER_PRICING}`;
+    case "without_company":
+      return `La commande ${reference} n'est pas rattachée à une société : sa TVA se calcule sur le TTC, et le prix d'origine ne se tient pas exactement. ${OTHER_PRICING}`;
+    case "discounts_unsplit":
+      return `Les remises du bon de la commande ${reference} ne sont pas réparties par taux : on ne peut pas garantir que la facture reste la même au prix d'origine. ${OTHER_PRICING}`;
     case "replaced_not_on_note":
       return refusal.onNote === 0
         ? `L'article ${refusal.sku} n'est pas sur le bon remis de la commande ${reference} : il n'y a rien à remplacer. Vérifiez l'article, ou proposez « Un article en plus ».`
@@ -56,6 +71,31 @@ export class SubstitutionSeenChangedError extends BusinessError {
     super(
       "delivery_notes.substitution.seen_changed",
       `Le bon, le prix ou la commande ${reference} ont changé depuis la proposition : rien n'a été écrit. Proposez de nouveau.`,
+    );
+  }
+}
+
+/**
+ * Le complément « au prix d'origine » dépasse la base que le bon perd : la
+ * remise de plafond n'a pas tout ramené (un port, un bon de fidélité sur le
+ * complément). Rien n'est écrit ; c'est une panne de la composition, pas un
+ * refus de l'équipe.
+ */
+export class SubstitutionTargetMissedError extends TechnicalError {
+  constructor(reference: string, totalHtCents: number, targetCents: number) {
+    super(
+      "delivery_notes.substitution.target_missed",
+      `Le complément du remplacement de la commande ${reference} coûterait ${String(totalHtCents)} c HT pour une base perdue de ${String(targetCents)} c : rien n'a été écrit. Signalez ce cas à l'équipe technique.`,
+    );
+  }
+}
+
+/** Un bon remis sans en-tête : le juge du livré le refuse avant, l'atteindre est une panne. */
+export class SubstitutionNoteTermsMissingError extends TechnicalError {
+  constructor(reference: string) {
+    super(
+      "delivery_notes.substitution.note_terms_missing",
+      `Le bon remis de la commande ${reference} n'a pas d'en-tête de montants : sa facture ne se recalcule pas, rien n'a été écrit. Signalez ce cas à l'équipe technique.`,
     );
   }
 }

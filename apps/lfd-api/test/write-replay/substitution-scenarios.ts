@@ -16,6 +16,7 @@ export const SUBSTITUTION_SCENARIOS: ScenarioSet = {
     const articles = {
       replaced: { sku: CROISSANT, quantity: 2 },
       replacement: { sku: PAIN_AU_CHOCOLAT, quantity: 2 },
+      pricing: "as_ordered",
     };
     const preview = jsonBody<SubstitutionPreviewView>(
       await ctx

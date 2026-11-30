@@ -3,9 +3,10 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import type {
   CatalogItemView,
+  PreviewSubstitutionPayload,
   ProposeSubstitutionPayload,
-  SubstitutionArticlesPayload,
   SubstitutionPreviewView,
+  SubstitutionPricing,
 } from '@lfd/contracts';
 import {
   FoldComboboxComponent,
@@ -13,13 +14,13 @@ import {
   FoldNumberInputComponent,
   FoldPanelRef,
 } from 'fold-ng';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { AdminCatalogService } from '../../../commandes/catalog.service';
 import { AccountingAdjustmentsService } from '../../accounting-adjustments.service';
 import {
   possibleSubstitution,
-  SUBSTITUTION_ACT,
+  SUBSTITUTION_SEEN,
 } from '../../__tests__/adjustment-proposal-fixture';
 import type { DeliveredGestureDialogData } from '../../delivered-gesture';
 import type { HandedOverNote } from '../../handed-over-note';
@@ -31,10 +32,12 @@ import { SubstitutionDialog } from './substitution-dialog';
  * Ce que ces cas tiennent : l'article remplacé se choisit parmi les lignes
  * parties du bon remis, sa quantité n'y dépasse pas ; le remplaçant se
  * cherche dans le catalogue (sa référence et son unité de vente s'en
- * déduisent ; la saisie du SKU reste en repli si le catalogue ne se lit pas) ; l'aperçu dit la baisse
- * du bon remis, le complément, la remise de plafond et ce que le client paie
- * avant et après — ou le refus tel que le serveur le rédige ; « Proposer »
- * envoie le `seen` affiché sous une clé d'intention et ferme sur un succès.
+ * déduisent ; la saisie du SKU reste en repli si le catalogue ne se lit pas) ;
+ * le prix se choisit, sans défaut ; « Proposer » ouvre le récapitulatif dans
+ * le même panneau — la baisse du bon remis, le complément, la remise, le prix
+ * choisi et ce que le client paie avant et après, ou le refus tel que le
+ * serveur le rédige ; « Modifier » rend la saisie intacte ; « Valider la
+ * proposition » envoie le `seen` affiché sous une clé d'intention et ferme.
  */
 
 const DATA: DeliveredGestureDialogData = {
@@ -73,7 +76,7 @@ interface Setup {
 }
 
 async function render(setup: Setup = {}) {
-  const previews: SubstitutionArticlesPayload[] = [];
+  const previews: PreviewSubstitutionPayload[] = [];
   const proposed: { payload: ProposeSubstitutionPayload; key: string }[] = [];
   const closed: unknown[] = [];
   TestBed.configureTestingModule({
@@ -86,7 +89,7 @@ async function render(setup: Setup = {}) {
       {
         provide: AccountingAdjustmentsService,
         useValue: {
-          previewSubstitution: (_orderId: string, articles: SubstitutionArticlesPayload) => {
+          previewSubstitution: (_orderId: string, articles: PreviewSubstitutionPayload) => {
             previews.push(articles);
             return setup.preview === undefined
               ? Promise.resolve(possibleSubstitution())
@@ -133,6 +136,7 @@ async function fill(
   fixture: ComponentFixture<SubstitutionDialog>,
   settle: () => Promise<void>,
   replacedQuantity = 2,
+  pricing: SubstitutionPricing | null = 'as_ordered',
 ): Promise<void> {
   instance<FoldListboxComponent<string>>(
     fixture,
@@ -149,12 +153,25 @@ async function fill(
   instance<FoldNumberInputComponent>(fixture, '[data-substitution-replacement-quantity]').value.set(
     2,
   );
+  if (pricing !== null) {
+    instance<FoldListboxComponent<SubstitutionPricing>>(
+      fixture,
+      '[data-substitution-pricing]',
+    ).selectionChange.emit(pricing);
+  }
+  instance<FoldListboxComponent<string>>(
+    fixture,
+    '[data-substitution-reason-code]',
+  ).selectionChange.emit('substitution_not_declared');
   await settle();
 }
 
-function readButton(page: HTMLElement): HTMLButtonElement | null {
-  return page.querySelector<HTMLButtonElement>('[data-substitution-read-preview]');
+function proposeButton(page: HTMLElement): HTMLButtonElement | null {
+  return page.querySelector<HTMLButtonElement>('[data-substitution-propose]');
 }
+
+const text = (page: HTMLElement, selector: string): string | undefined =>
+  page.querySelector(selector)?.textContent?.trim();
 
 describe('SubstitutionDialog', () => {
   it('propose les seules lignes parties du bon remis', async () => {
@@ -188,7 +205,7 @@ describe('SubstitutionDialog', () => {
     });
 
     expect(page.querySelector('[data-substitution-no-line]')).not.toBeNull();
-    expect(readButton(page)?.disabled).toBe(true);
+    expect(proposeButton(page)?.disabled).toBe(true);
   });
 
   it('une quantité remplacée au-delà du bon remis ne se lit pas', async () => {
@@ -196,92 +213,162 @@ describe('SubstitutionDialog', () => {
 
     await fill(fixture, settle, 5);
 
-    expect(readButton(page)?.disabled).toBe(true);
+    expect(proposeButton(page)?.disabled).toBe(true);
   });
 
-  it('l’aperçu se lit de lui-même une fois la saisie complète, et le pied dit ce qui manque', async () => {
-    const { fixture, page, previews, settle } = await render();
-    const waiting = (): string | undefined =>
-      page.querySelector('[data-substitution-waiting]')?.textContent?.trim();
+  it('le prix n’a pas de défaut : sans lui, « Proposer » attend et rien ne se lit', async () => {
+    const { fixture, page, previews, settle, click } = await render();
+    await fill(fixture, settle, 2, null);
 
-    expect(waiting()).toContain('Choisissez l’article remplacé');
-    await fill(fixture, settle);
-
-    await vi.waitFor(() => expect(previews).toHaveLength(1));
-    await settle();
-    expect(waiting()).toBe('Choisissez un motif.');
-
-    instance<FoldListboxComponent<string>>(
-      fixture,
-      '[data-substitution-reason-code]',
-    ).selectionChange.emit('substitution_not_declared');
-    await settle();
+    expect(
+      instance<FoldListboxComponent<SubstitutionPricing>>(
+        fixture,
+        '[data-substitution-pricing]',
+      ).value(),
+    ).toBeNull();
+    expect(proposeButton(page)?.disabled).toBe(true);
+    await click('[data-substitution-propose]');
+    expect(previews).toEqual([]);
+    expect(page.querySelector('[data-substitution-read-preview]')).toBeNull();
     expect(page.querySelector('[data-substitution-waiting]')).toBeNull();
-    expect(page.querySelector<HTMLButtonElement>('[data-substitution-submit]')?.disabled).toBe(
-      false,
-    );
   });
 
-  it('l’aperçu dit la baisse du bon, le complément, le plafond et ce que paie le client', async () => {
+  it('au prix d’origine, « Proposer » ouvre le récapitulatif : le bon, le complément, la remise, le prix, le client', async () => {
     const { fixture, page, previews, settle, click } = await render();
     await fill(fixture, settle);
 
-    await click('[data-substitution-read-preview]');
+    await click('[data-substitution-propose]');
 
     expect(previews).toEqual([
       {
         replaced: { sku: 'BAG-001-1', quantity: 2 },
         replacement: { sku: 'PAI-002-1', quantity: 2, saleUnit: 'piece' },
+        pricing: 'as_ordered',
       },
     ]);
-    expect(page.querySelector('[data-substitution-note-change]')?.textContent).toBe(
+    expect(page.querySelector('[data-substitution-input]')).toBeNull();
+    expect(text(page, '[data-substitution-note-change]')).toBe(
       `${euros(4_250)} → ${euros(3_800)} TTC`,
     );
-    expect(page.querySelector('[data-substitution-client-change]')?.textContent).toBe(
-      `${euros(4_250)} → ${euros(4_250)} TTC`,
+    expect(text(page, '[data-supplement-ceiling]')).toContain(
+      `Ramené au prix de l'article remplacé : −${euros(60)} HT`,
     );
-    expect(page.querySelector('[data-supplement-ceiling]')?.textContent).toContain(
-      `−${euros(60)} HT`,
+    expect(text(page, '[data-substitution-pricing-label]')).toBe('Au prix de l’article d’origine');
+    expect(text(page, '[data-substitution-client-change]')).toBe(
+      'Le client paie la même chose sur sa facture du mois',
     );
-    expect(page.querySelector('[data-supplement-priced]')?.textContent).toContain(
-      'Au prix du 10 novembre 2026',
+    expect(text(page, '[data-supplement-priced]')).toContain('Au prix du 10 novembre 2026');
+    expect(page.querySelector('[data-substitution-guard]')).not.toBeNull();
+    expect(page.querySelector('[data-substitution-edit]')).not.toBeNull();
+  });
+
+  it('au prix d’origine, sans remise ni écart, le client paie la même chose', async () => {
+    const { fixture, page, settle, click } = await render({
+      preview: () =>
+        Promise.resolve(
+          possibleSubstitution({
+            seen: { ...SUBSTITUTION_SEEN, ceilingCents: 0 },
+            discountCents: 0,
+          }),
+        ),
+    });
+    await fill(fixture, settle);
+
+    await click('[data-substitution-propose]');
+
+    expect(text(page, '[data-substitution-client-change]')).toBe(
+      'Le client paie la même chose sur sa facture du mois',
     );
-    expect(page.querySelector('[data-substitution-guard]')?.textContent).toContain(
-      'jamais plus cher',
+    expect(page.querySelector('[data-supplement-ceiling]')).toBeNull();
+  });
+
+  it('au prix d’origine, ramené par la remise : la même chose sur la facture, sans les TTC des bons', async () => {
+    const { fixture, page, settle, click } = await render({
+      preview: () =>
+        Promise.resolve(possibleSubstitution({ seen: { ...SUBSTITUTION_SEEN, ceilingCents: 80 } })),
+    });
+    await fill(fixture, settle);
+
+    await click('[data-substitution-propose]');
+
+    expect(text(page, '[data-substitution-client-change]')).toBe(
+      'Le client paie la même chose sur sa facture du mois',
     );
   });
 
-  it('le refus de l’aperçu s’affiche tel quel', async () => {
-    const refusal = 'Le remplaçant n’a pas le taux de TVA de l’article remplacé.';
-    const { fixture, page, settle, click } = await render({
+  it('au prix du remplacement, le récapitulatif dit le prix et l’écart à la hausse', async () => {
+    const { fixture, page, previews, settle, click } = await render({
+      preview: () =>
+        Promise.resolve(
+          possibleSubstitution({
+            seen: { ...SUBSTITUTION_SEEN, ceilingCents: 0, pricing: 'replacement' },
+            discountCents: 0,
+            totalAfterCents: 4_316,
+          }),
+        ),
+    });
+    await fill(fixture, settle, 2, 'replacement');
+
+    await click('[data-substitution-propose]');
+
+    expect(previews[0]?.pricing).toBe('replacement');
+    expect(text(page, '[data-substitution-pricing-label]')).toBe(
+      'Au prix de l’article de remplacement',
+    );
+    expect(text(page, '[data-substitution-client-change]')).toBe(
+      `${euros(4_250)} → ${euros(4_316)} TTC (écart +${euros(66)})`,
+    );
+  });
+
+  it('un refus s’affiche tel quel, et « Modifier » rend la saisie sans rien perdre', async () => {
+    const refusal =
+      'Au prix de l’article d’origine, le remplaçant ne tient pas : choisissez le prix de l’article de remplacement.';
+    const { fixture, page, previews, settle, click } = await render({
       preview: () => Promise.resolve({ kind: 'refused', code: 'x', message: refusal }),
     });
     await fill(fixture, settle);
 
-    await click('[data-substitution-read-preview]');
+    await click('[data-substitution-propose]');
 
-    expect(page.querySelector('[data-substitution-refused]')?.textContent).toContain(refusal);
+    expect(text(page, '[data-substitution-refused]')).toBe(refusal);
     expect(page.querySelector('[data-substitution-preview]')).toBeNull();
+    expect(page.querySelector<HTMLButtonElement>('[data-substitution-submit]')?.disabled).toBe(
+      true,
+    );
+
+    await click('[data-substitution-edit]');
+
+    expect(page.querySelector('[data-substitution-summary]')).toBeNull();
+    expect(
+      instance<FoldListboxComponent<string>>(fixture, '[data-substitution-replaced]').value(),
+    ).toBe('BAG-001-1');
+    expect(
+      instance<FoldListboxComponent<SubstitutionPricing>>(
+        fixture,
+        '[data-substitution-pricing]',
+      ).value(),
+    ).toBe('as_ordered');
+    expect(
+      instance<FoldListboxComponent<string>>(fixture, '[data-substitution-reason-code]').value(),
+    ).toBe('substitution_not_declared');
+    expect(proposeButton(page)?.disabled).toBe(false);
+    expect(previews).toHaveLength(1);
   });
 
-  it('« Proposer » envoie le `seen` de l’aperçu sous une clé d’intention, puis se ferme', async () => {
+  it('« Valider la proposition » envoie le `seen` affiché sous une clé d’intention, puis se ferme', async () => {
     const { fixture, proposed, closed, settle, click } = await render();
     await fill(fixture, settle);
-    await click('[data-substitution-read-preview]');
-    instance<FoldListboxComponent<string>>(
-      fixture,
-      '[data-substitution-reason-code]',
-    ).selectionChange.emit('substitution_not_declared');
-    await settle();
+    await click('[data-substitution-propose]');
 
     await click('[data-substitution-submit]');
 
     expect(proposed[0]?.payload).toEqual({
       replaced: { sku: 'BAG-001-1', quantity: 2 },
       replacement: { sku: 'PAI-002-1', quantity: 2, saleUnit: 'piece' },
+      pricing: 'as_ordered',
       reasonCode: 'substitution_not_declared',
       reason: '',
-      seen: SUBSTITUTION_ACT.seen,
+      seen: SUBSTITUTION_SEEN,
     });
     expect(proposed[0]?.key).toMatch(/[0-9a-f-]{36}/);
     expect(closed).toEqual([true]);

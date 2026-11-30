@@ -88,12 +88,13 @@ describe('delivered-adjustment-wording', () => {
     expect(supplement[0]?.lines[1]).toContain('SAU-001-1 — 250');
     expect(deliveredActDetails(SUBSTITUTION_ACT)).toEqual([
       { label: 'Remplacement', lines: ['BAG-001-1 — 2, remplacé par PAI-002-1 — 2'] },
+      { label: 'Prix', lines: ['Au prix de l’article d’origine'] },
       { label: 'Plafond', lines: [`${SUBSTITUTION_CEILING_LABEL} : −${euros(60)} HT.`] },
     ]);
     expect(
       deliveredActDetails({
         ...SUBSTITUTION_ACT,
-        seen: { ...SUBSTITUTION_ACT.seen, ceilingCents: 0 },
+        seen: { ...SUBSTITUTION_ACT.seen, ceilingCents: 0, pricing: 'legacy_ceiling' },
       }),
     ).toHaveLength(1);
   });

@@ -3,11 +3,11 @@
 <fold-panel-body>
   @if (loading() && note() === null) {
     <fold-loading message="Lecture du bon remis…" />
-  } @else if (note(); as read) {
-    <div class="sd-body">
+  } @else if (note() !== null && step() === 'input') {
+    <div class="sd-body" data-substitution-input>
       <fold-callout appearance="inset" variant="info">
         Un article manquait, et un autre est parti à sa place sans être saisi. Le bon remis perd
-        l’article remplacé ; le remplaçant entre par un complément, jamais plus cher.
+        l’article remplacé ; le remplaçant entre par un complément, au prix que vous choisissez.
       </fold-callout>
 
       @if (replacedOptions().length === 0) {
@@ -80,6 +80,16 @@
       </div>
 
       <fold-listbox
+        label="Prix du remplaçant"
+        required
+        placeholder="Choisir un prix"
+        [options]="pricingOptions"
+        [value]="pricing()"
+        (selectionChange)="pricing.set($event)"
+        data-substitution-pricing
+      />
+
+      <fold-listbox
         label="Motif"
         required
         placeholder="Choisir un motif"
@@ -101,21 +111,9 @@
           Le texte dépasse {{ reason.max }} caractères.
         </fold-callout>
       }
-
-      <div class="sd-read">
-        <button
-          foldButton
-          size="sm"
-          emphasis="outline"
-          type="button"
-          [disabled]="!canPreview()"
-          (click)="readPreview()"
-          data-substitution-read-preview
-        >
-          Lire l’aperçu
-        </button>
-      </div>
-
+    </div>
+  } @else if (note() !== null) {
+    <div class="sd-body" data-substitution-summary>
       @if (preview.previewing()) {
         <fold-loading message="Lecture de l’aperçu…" />
       } @else if (preview.error(); as message) {
@@ -139,7 +137,7 @@
       } @else if (possible(); as view) {
         <div class="sd-preview" data-substitution-preview>
           <fold-data-table
-            [caption]="'Le bon ' + view.noteNumber + ', remis puis corrigé'"
+            [caption]="'Le bon ' + view.noteNumber + ' perd l’article remplacé'"
             narrowLayout="cards"
             zebra
             [columns]="correctionColumns"
@@ -161,8 +159,11 @@
             [totalCents]="view.seen.supplement.totalCents"
           />
           <fold-field-list>
+            <fold-field label="Prix du remplaçant">
+              <span data-substitution-pricing-label>{{ pricingLabel() }}</span>
+            </fold-field>
             <fold-field label="Ce que le client paie">
-              <span data-substitution-client-change>{{ clientChange() }}</span>
+              <strong data-substitution-client-change>{{ clientChange() }}</strong>
             </fold-field>
           </fold-field-list>
         </div>
@@ -185,20 +186,40 @@
 </fold-panel-body>
 
 <fold-panel-footer align="end">
-  @if (waitingFor(); as why) {
-    <span class="sd-waiting" data-substitution-waiting>{{ why }}</span>
+  @if (step() === 'input') {
+    <button foldButton emphasis="outline" intent="neutral" type="button" (click)="close()">
+      Annuler
+    </button>
+    <button
+      foldButton
+      type="button"
+      data-substitution-propose
+      [disabled]="!canPropose()"
+      (click)="propose()"
+    >
+      Proposer
+    </button>
+  } @else {
+    <button
+      foldButton
+      emphasis="outline"
+      intent="neutral"
+      type="button"
+      data-substitution-edit
+      [disabled]="saving()"
+      (click)="edit()"
+    >
+      Modifier
+    </button>
+    <button
+      foldButton
+      type="button"
+      data-substitution-submit
+      [disabled]="!canSubmit()"
+      [loading]="saving()"
+      (click)="submit()"
+    >
+      Valider la proposition
+    </button>
   }
-  <button foldButton emphasis="outline" intent="neutral" type="button" (click)="close()">
-    Annuler
-  </button>
-  <button
-    foldButton
-    type="button"
-    data-substitution-submit
-    [disabled]="!canSubmit()"
-    [loading]="saving()"
-    (click)="submit()"
-  >
-    Proposer
-  </button>
 </fold-panel-footer>

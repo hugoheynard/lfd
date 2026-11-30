@@ -27,6 +27,8 @@ import {
   type DeliveredSupplementReasonCode,
   type OrderSaleUnit,
   type SubstitutionActView,
+  type SubstitutionPricing,
+  type SubstitutionReadPricing,
   type SubstitutionReasonCode,
 } from '@lfd/contracts';
 import type { FoldSelectOption } from 'fold-ng';
@@ -54,6 +56,26 @@ export const SUBSTITUTION_REASON_OPTIONS: readonly FoldSelectOption<Substitution
     value: code,
     label: SUBSTITUTION_REASON_LABELS[code],
   }));
+
+/** Le prix d'un remplacement, tel que la saisie le propose et que la carte le relit. */
+export const SUBSTITUTION_PRICING_LABELS: Readonly<Record<SubstitutionPricing, string>> = {
+  as_ordered: 'Au prix de l’article d’origine',
+  replacement: 'Au prix de l’article de remplacement',
+};
+
+/** Les deux prix d'un remplacement, sans défaut : l'équipe choisit. */
+export const SUBSTITUTION_PRICING_OPTIONS: readonly FoldSelectOption<SubstitutionPricing>[] = [
+  { value: 'as_ordered', label: SUBSTITUTION_PRICING_LABELS.as_ordered },
+  { value: 'replacement', label: SUBSTITUTION_PRICING_LABELS.replacement },
+];
+
+/**
+ * Le prix choisi, ou `null` pour une proposition rangée avant le choix
+ * (`legacy_ceiling`) : elle n'en a pas, et la carte n'en dit rien.
+ */
+export function substitutionPricingLabel(pricing: SubstitutionReadPricing): string | null {
+  return pricing === 'legacy_ceiling' ? null : SUBSTITUTION_PRICING_LABELS[pricing];
+}
 
 /** L'unité d'un article saisi par sa référence : la pièce, ou le gramme d'un article au poids. */
 export const SALE_UNIT_OPTIONS: readonly FoldSelectOption<OrderSaleUnit>[] = [
@@ -158,8 +180,10 @@ export function deliveredActDetails(act: DeliveredActView): readonly ActDetail[]
         act.replacement.saleUnit,
       )}`;
       const ceiling = ceilingSentence(act.seen.ceilingCents);
+      const pricing = substitutionPricingLabel(act.seen.pricing);
       return [
         { label: 'Remplacement', lines: [`${replaced}, remplacé par ${replacement}`] },
+        ...(pricing === null ? [] : [{ label: 'Prix', lines: [pricing] }]),
         ...(ceiling === null ? [] : [{ label: 'Plafond', lines: [ceiling] }]),
       ];
     }

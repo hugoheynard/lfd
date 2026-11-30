@@ -15,9 +15,9 @@ import type {
   ProposeDeliveredCorrectionPayload,
   ProposeDeliveredSupplementPayload,
   ProposeObservedCancellationPayload,
+  PreviewSubstitutionPayload,
   ProposeSubstitutionPayload,
   RejectAdjustmentProposalPayload,
-  SubstitutionArticlesPayload,
   SubstitutionPreviewView,
   SupplementLinesPayload,
   FlowRateView,
@@ -285,17 +285,17 @@ export class AccountingAdjustmentsService {
 
   /**
    * `POST …/orders/:orderId/substitution/preview` — le bon remis corrigé, le
-   * complément et sa remise de plafond qu'« Un article remplacé » écrirait,
-   * ou son refus. Une lecture : les articles sont dans le corps.
+   * complément et sa remise qu'« Un article remplacé » écrirait au prix
+   * choisi, ou son refus. Une lecture : les articles et le prix sont dans le corps.
    */
   async previewSubstitution(
     orderId: string,
-    articles: SubstitutionArticlesPayload,
+    input: PreviewSubstitutionPayload,
   ): Promise<SubstitutionPreviewView> {
     return firstValueFrom(
       this.http.post<SubstitutionPreviewView>(
         `${orderGestureUrl(orderId, 'substitution')}/preview`,
-        articles,
+        input,
       ),
     );
   }

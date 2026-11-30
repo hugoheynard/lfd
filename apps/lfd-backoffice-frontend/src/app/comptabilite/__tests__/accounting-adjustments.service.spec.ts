@@ -204,6 +204,7 @@ describe('AccountingAdjustmentsService — propositions', () => {
     const articles = {
       replaced: { sku: 'BAG-001-1', quantity: 2 },
       replacement: { sku: 'PAI-002-1', quantity: 2, saleUnit: 'piece' as const },
+      pricing: 'as_ordered' as const,
     };
     const read = service.previewSubstitution('ord_1', articles);
     const preview = http.expectOne(`${BASE}/orders/ord_1/substitution/preview`);
@@ -216,6 +217,7 @@ describe('AccountingAdjustmentsService — propositions', () => {
       correction: { billableBeforeCents: 4_250, billableAfterCents: 3_800 },
       supplement: { totalHtCents: 427, totalCents: 450, unitPrices: [] },
       ceilingCents: 0,
+      pricing: 'as_ordered' as const,
     };
     const proposed = service.proposeSubstitution(
       'ord_1',

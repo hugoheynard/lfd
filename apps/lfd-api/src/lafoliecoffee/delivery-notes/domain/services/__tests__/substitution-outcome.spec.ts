@@ -13,12 +13,14 @@ import {
   substitutionDepartingOf,
   substitutionOutcomeOf,
   type ReplacedArticle,
+  type SubstitutionPricingInput,
 } from "../substitution-outcome.js";
 
 /**
  * **Le remplacement d'un article, en pur** (`le-pointage-et-les-rattrapages.md`, partie 7) : le livré dérivé du bon remis, la correction, puis le
- * complément plafonné à ce qu'elle retire. Le client ne paie jamais plus
- * qu'avant.
+ * complément au prix choisi : ramené au prix commandé (la base HT que la
+ * facture perd), au prix du remplacement, ou au plafond d'hier pour une
+ * proposition d'avant le choix.
  */
 
 const PLANNED_AT = new Date(1_000);
@@ -75,9 +77,11 @@ function handedOver(order: DeliveryNoteSource = ORDER): DeliveryNote {
 /** Deux baguettes retirées du bon remis, et l'issue de la correction. */
 function twoReplaced(order: DeliveryNoteSource = ORDER) {
   const note = handedOver(order);
+  const before = note.toState();
   const { departing, replaced } = substitutionDepartingOf(order, note, { sku: "BAG", quantity: 2 });
   const correction = deliveredCorrectionOutcomeOf(order, note, { departing, adjustments: RULES });
-  return { departing, replaced, correction };
+  const legacy: SubstitutionPricingInput = { pricing: "legacy_ceiling", before, discounts: [] };
+  return { departing, replaced, correction, legacy };
 }
 
 function codeOf(run: () => unknown): string | null {
@@ -115,14 +119,19 @@ describe("substitutionDepartingOf — le livré, l'article remplacé retiré du 
   });
 });
 
-describe("substitutionOutcomeOf — le complément plafonné à ce que la correction retire", () => {
+describe("substitutionOutcomeOf — une proposition d'avant le choix du prix : le plafond TTC d'hier", () => {
   it("🔴 5 baguettes, 2 remplacées par 2 pains plus chers : la remise de plafond, et le client paie au plus ce qu'il payait", () => {
-    const { correction, replaced } = twoReplaced();
+    const { correction, replaced, legacy } = twoReplaced();
 
-    const outcome = substitutionOutcomeOf(correction, replaced, {
-      origin: SUPPLEMENT_ORIGIN,
-      draft: supplementDraft([bread(2, 200)]),
-    });
+    const outcome = substitutionOutcomeOf(
+      correction,
+      replaced,
+      {
+        origin: SUPPLEMENT_ORIGIN,
+        draft: supplementDraft([bread(2, 200)]),
+      },
+      legacy,
+    );
 
     expect(outcome.correction.billableBeforeCents).toBe(528);
     expect(outcome.correction.billableAfterCents).toBe(317);
@@ -138,16 +147,22 @@ describe("substitutionOutcomeOf — le complément plafonné à ce que la correc
       correction: { billableBeforeCents: 528, billableAfterCents: 317 },
       supplement: outcome.supplement.seen,
       ceilingCents: 200,
+      pricing: "legacy_ceiling",
     });
   });
 
   it("un remplaçant moins cher : aucune remise, il est facturé à son prix", () => {
-    const { correction, replaced } = twoReplaced();
+    const { correction, replaced, legacy } = twoReplaced();
 
-    const outcome = substitutionOutcomeOf(correction, replaced, {
-      origin: SUPPLEMENT_ORIGIN,
-      draft: supplementDraft([bread(2, 80)]),
-    });
+    const outcome = substitutionOutcomeOf(
+      correction,
+      replaced,
+      {
+        origin: SUPPLEMENT_ORIGIN,
+        draft: supplementDraft([bread(2, 80)]),
+      },
+      legacy,
+    );
 
     expect(outcome.ceilingCents).toBe(0);
     expect(outcome.supplement.order.toPersistence().basketDiscounts).toEqual([]);
@@ -163,14 +178,19 @@ describe("substitutionOutcomeOf — le complément plafonné à ce que la correc
       "same_article",
     ],
   ])("refuse %s", (_label, lines, kind) => {
-    const { correction, replaced } = twoReplaced();
+    const { correction, replaced, legacy } = twoReplaced();
 
     expect(
       codeOf(() =>
-        substitutionOutcomeOf(correction, replaced, {
-          origin: SUPPLEMENT_ORIGIN,
-          draft: supplementDraft(lines),
-        }),
+        substitutionOutcomeOf(
+          correction,
+          replaced,
+          {
+            origin: SUPPLEMENT_ORIGIN,
+            draft: supplementDraft(lines),
+          },
+          legacy,
+        ),
       ),
     ).toBe(`delivery_notes.substitution.${kind}`);
   });
@@ -181,26 +201,36 @@ describe("substitutionOutcomeOf — le complément plafonné à ce que la correc
       lines: [{ ...BAGUETTES, unitPriceMillicents: 0, lineTotalCents: 0 }],
       terms: { ...ORDER.terms, subtotalCents: 0, vatShares: [], vatCents: 0, totalCents: 0 },
     };
-    const { correction, replaced } = twoReplaced(free);
+    const { correction, replaced, legacy } = twoReplaced(free);
 
     expect(
       codeOf(() =>
-        substitutionOutcomeOf(correction, replaced, {
-          origin: SUPPLEMENT_ORIGIN,
-          draft: supplementDraft([bread(2)]),
-        }),
+        substitutionOutcomeOf(
+          correction,
+          replaced,
+          {
+            origin: SUPPLEMENT_ORIGIN,
+            draft: supplementDraft([bread(2)]),
+          },
+          legacy,
+        ),
       ),
     ).toBe("delivery_notes.substitution.no_drop");
   });
 });
 
 describe("sameSubstitutionSeen", () => {
-  it("compare la correction, le complément et le plafond", () => {
-    const { correction, replaced } = twoReplaced();
-    const { seen } = substitutionOutcomeOf(correction, replaced, {
-      origin: SUPPLEMENT_ORIGIN,
-      draft: supplementDraft([bread(2, 200)]),
-    });
+  it("compare la correction, le complément, le plafond et le prix", () => {
+    const { correction, replaced, legacy } = twoReplaced();
+    const { seen } = substitutionOutcomeOf(
+      correction,
+      replaced,
+      {
+        origin: SUPPLEMENT_ORIGIN,
+        draft: supplementDraft([bread(2, 200)]),
+      },
+      legacy,
+    );
 
     expect(sameSubstitutionSeen(seen, { ...seen })).toBe(true);
     expect(sameSubstitutionSeen(seen, { ...seen, ceilingCents: seen.ceilingCents + 1 })).toBe(
@@ -215,5 +245,6 @@ describe("sameSubstitutionSeen", () => {
     expect(
       sameSubstitutionSeen(seen, { ...seen, supplement: { ...seen.supplement, totalCents: 1 } }),
     ).toBe(false);
+    expect(sameSubstitutionSeen(seen, { ...seen, pricing: "as_ordered" })).toBe(false);
   });
 });

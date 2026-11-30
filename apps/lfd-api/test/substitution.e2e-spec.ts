@@ -3,9 +3,10 @@
  *
  * Ce que seul le vrai serveur prouve, par la vraie validation à deux (une
  * personne propose, une autre valide) :
- * - 5 croissants, dont 2 remplacés par 2 pains au chocolat plus chers : le
- *   bon d'origine passe en v+1 et dit « remplacée par », le complément porte
- *   la remise de plafond, et le client ne paie pas plus qu'avant ;
+ * - 5 croissants, dont 2 remplacés par 2 pains au chocolat plus chers, au prix
+ *   d'origine : le bon d'origine passe en v+1 et dit « remplacée par », le
+ *   complément porte la remise de plafond, et le client ne paie pas plus
+ *   qu'avant ;
  * - la facture du mois, ligne par ligne, avec la remise de plafond sous sa clé ;
  * - un remplaçant moins cher : aucune remise ; un autre taux : refus.
  *
@@ -57,7 +58,11 @@ function dayOf(date: Date | null): string {
 }
 
 function twoReplacedBy(sku: string): SubstitutionSeed {
-  return { replaced: { sku: CROISSANT, quantity: 2 }, replacement: { sku, quantity: 2 } };
+  return {
+    replaced: { sku: CROISSANT, quantity: 2 },
+    replacement: { sku, quantity: 2 },
+    pricing: "as_ordered",
+  };
 }
 
 /** 5 croissants, 2 remplacés par `sku`, par la validation à deux. */

@@ -20,6 +20,16 @@ const ARTICLES = {
   replacement: { sku: "PAI", quantity: 2, saleUnit: "piece" as const },
 };
 
+/** Ce qu'une proposition range depuis le choix du prix. */
+const PAYLOAD = { ...ARTICLES, pricing: "as_ordered" as const };
+
+/** `seen` d'une proposition d'avant le choix du prix, tel que la base le garde. */
+const LEGACY_SEEN = {
+  correction: SUBSTITUTION_SEEN.correction,
+  supplement: SUBSTITUTION_SEEN.supplement,
+  ceilingCents: SUBSTITUTION_SEEN.ceilingCents,
+};
+
 function harness() {
   const desk = new ScriptedSubstitutionDesk();
   return { desk, executor: new SubstitutionExecutor(desk) };
@@ -29,19 +39,19 @@ describe("SubstitutionExecutor", () => {
   it("l'aperçu rend le `seen` du guichet, ou son refus tel quel", async () => {
     const { desk, executor } = harness();
 
-    expect(await executor.preview("ord_1", ARTICLES)).toEqual({
+    expect(await executor.preview("ord_1", PAYLOAD)).toEqual({
       kind: "possible",
       seen: SUBSTITUTION_SEEN,
     });
     desk.answer = { kind: "refused", code: "delivery_notes.substitution.no_drop", message: "rien" };
-    expect(await executor.preview("ord_1", ARTICLES)).toEqual({
+    expect(await executor.preview("ord_1", PAYLOAD)).toEqual({
       kind: "refused",
       code: "delivery_notes.substitution.no_drop",
       message: "rien",
     });
     expect(desk.previews).toEqual([
-      { orderId: "ord_1", articles: ARTICLES },
-      { orderId: "ord_1", articles: ARTICLES },
+      { orderId: "ord_1", articles: ARTICLES, pricing: "as_ordered" },
+      { orderId: "ord_1", articles: ARTICLES, pricing: "as_ordered" },
     ]);
   });
 
@@ -52,7 +62,7 @@ describe("SubstitutionExecutor", () => {
     const result = await executor.execute({
       proposalId: "prop_1",
       orderId: "ord_1",
-      payload: ARTICLES,
+      payload: PAYLOAD,
       seen: SUBSTITUTION_SEEN,
       reasonCode: "substitution_not_declared",
       reasonText: "plus de croissants",
@@ -72,6 +82,7 @@ describe("SubstitutionExecutor", () => {
         reason: "Article remplacé non saisi — plus de croissants",
         staffUserId: "fiche-auteur",
         proposalId: "prop_1",
+        pricing: "as_ordered",
         seen: SUBSTITUTION_SEEN,
         intent,
       },
@@ -85,7 +96,7 @@ describe("SubstitutionExecutor", () => {
       executor.execute({
         proposalId: "prop_1",
         orderId: "ord_1",
-        payload: ARTICLES,
+        payload: PAYLOAD,
         seen: SUBSTITUTION_SEEN,
         reasonCode: "surplus_not_declared",
         reasonText: "",
@@ -115,16 +126,54 @@ describe("SubstitutionExecutor", () => {
       executor.readPayload({
         replaced: { sku: "CRO", quantity: 2 },
         replacement: { sku: "PAI", quantity: 2 },
+        pricing: "as_ordered",
       }),
-    ).toEqual(ARTICLES);
+    ).toEqual(PAYLOAD);
     expect(() => executor.readPayload({ replaced: { sku: "CRO", quantity: 2 } })).toThrow();
     expect(executor.readSeen({ ...SUBSTITUTION_SEEN })).toEqual(SUBSTITUTION_SEEN);
+  });
+
+  it("🔴 relit une proposition d'avant le choix du prix : sans `pricing`, elle se lit au plafond d'hier", () => {
+    const { executor } = harness();
+
+    expect(executor.readPayload({ ...ARTICLES })).toEqual({
+      ...ARTICLES,
+      pricing: "legacy_ceiling",
+    });
+    expect(executor.readSeen({ ...LEGACY_SEEN })).toEqual({
+      ...LEGACY_SEEN,
+      pricing: "legacy_ceiling",
+    });
+  });
+
+  it("🔴 valide une proposition d'avant le choix du prix : le guichet reçoit le plafond d'hier", async () => {
+    const { desk, executor } = harness();
+    const intent = { actorId: "proposal:prop_0", key: "proposal:prop_0" };
+
+    await executor.execute({
+      proposalId: "prop_0",
+      orderId: "ord_1",
+      payload: executor.readPayload({ ...ARTICLES }),
+      seen: executor.readSeen({ ...LEGACY_SEEN }),
+      reasonCode: "substitution_not_declared",
+      reasonText: "",
+      authorStaffId: "fiche-auteur",
+      intent,
+    });
+
+    expect(desk.requests).toEqual([
+      expect.objectContaining({
+        articles: ARTICLES,
+        pricing: "legacy_ceiling",
+        seen: { ...LEGACY_SEEN, pricing: "legacy_ceiling" },
+      }),
+    ]);
   });
 
   it("montre à « À valider » l'article remplacé, le remplaçant et ce que le client paie", () => {
     const { executor } = harness();
 
-    expect(executor.actViewOf(ARTICLES, SUBSTITUTION_SEEN)).toEqual({
+    expect(executor.actViewOf(PAYLOAD, SUBSTITUTION_SEEN)).toEqual({
       gesture: "substitution",
       ...ARTICLES,
       seen: SUBSTITUTION_SEEN,

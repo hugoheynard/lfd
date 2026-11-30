@@ -159,7 +159,7 @@ describe('ProposalCard', () => {
     expect(link?.textContent).toContain('CMD-2026-0050');
   });
 
-  it('un remplacement dit l’article remplacé, son remplaçant et le plafond', () => {
+  it('un remplacement dit l’article remplacé, son remplaçant, le plafond et le prix choisi', () => {
     const page = render(proposal({ act: SUBSTITUTION_ACT }));
 
     expect(page.querySelector('[data-proposal-detail="Remplacement"]')?.textContent).toContain(
@@ -170,6 +170,39 @@ describe('ProposalCard', () => {
     );
     expect(page.querySelector('[data-proposal-before]')?.textContent).toBe(`Bon remis — ${E}`);
     expect(page.querySelector('[data-proposal-supplement]')).toBeNull();
+    expect(page.querySelector('[data-proposal-detail="Prix"]')?.textContent).toContain(
+      'Au prix de l’article d’origine',
+    );
+  });
+
+  it('un remplacement au prix du remplaçant le dit', () => {
+    const page = render(
+      proposal({
+        act: { ...SUBSTITUTION_ACT, seen: { ...SUBSTITUTION_ACT.seen, pricing: 'replacement' } },
+      }),
+    );
+
+    expect(page.querySelector('[data-proposal-detail="Prix"]')?.textContent).toContain(
+      'Au prix de l’article de remplacement',
+    );
+  });
+
+  it('un remplacement rangé avant le choix du prix se relit, sans prix', () => {
+    const page = render(
+      proposal({
+        act: {
+          ...SUBSTITUTION_ACT,
+          seen: { ...SUBSTITUTION_ACT.seen, pricing: 'legacy_ceiling' },
+        },
+      }),
+    );
+
+    expect(page.querySelector('[data-proposal-detail="Remplacement"]')).not.toBeNull();
+    expect(page.querySelector('[data-proposal-detail="Plafond"]')?.textContent).toContain(
+      `−${euros(60)} HT`,
+    );
+    expect(page.querySelector('[data-proposal-detail="Prix"]')).toBeNull();
+    expect(page.querySelector('[data-proposal-before]')?.textContent).toBe(`Bon remis — ${E}`);
   });
 
   it('un motif vide ne s’écrit pas', () => {

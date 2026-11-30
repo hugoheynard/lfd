@@ -2,7 +2,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  effect,
   inject,
   input,
   signal,
@@ -13,9 +12,10 @@ import type {
   CatalogItemView,
   DeliveredCorrectionLineView,
   OrderSaleUnit,
+  PreviewSubstitutionPayload,
   ProposeSubstitutionPayload,
-  SubstitutionArticlesPayload,
   SubstitutionPreviewView,
+  SubstitutionPricing,
   SubstitutionReasonCode,
 } from '@lfd/contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
@@ -51,19 +51,21 @@ import {
   billableChange,
   quantityFieldLabel,
   SALE_UNIT_OPTIONS,
+  SUBSTITUTION_PRICING_LABELS,
+  SUBSTITUTION_PRICING_OPTIONS,
   SUBSTITUTION_REASON_OPTIONS,
 } from '../../delivered-adjustment-wording';
 import type { DeliveredGestureDialogData } from '../../delivered-gesture';
 import type { HandedOverNote } from '../../handed-over-note';
 import { HandedOverNoteService } from '../../handed-over-note.service';
-import { euros } from '../../invoice-dossier-format';
+import { euros, signedEuros } from '../../invoice-dossier-format';
 import { KeyedPreview } from '../../keyed-preview';
 import { SupplementPreview } from '../supplement-preview/supplement-preview';
 
-/** Le temps de laisser la frappe se poser avant de lire l'aperçu de lui-même. */
-const AUTO_PREVIEW_DELAY_MS = 400;
-
 type Possible = Extract<SubstitutionPreviewView, { kind: 'possible' }>;
+
+/** La saisie, puis le récapitulatif que « Proposer » ouvre dans le même panneau. */
+type Step = 'input' | 'summary';
 
 const CORRECTION_COLUMNS: readonly FoldTableColumn<DeliveredCorrectionLineView>[] = [
   { key: 'article', label: 'Article', value: (line) => line.productName },
@@ -91,15 +93,16 @@ const CORRECTION_COLUMNS: readonly FoldTableColumn<DeliveredCorrectionLineView>[
  * **« Un article remplacé »** sur un bon remis (plan
  * `le-pointage-et-les-rattrapages.md`, partie 7, révisé par le § 36) :
  * l'article remplacé, parmi les lignes du bon remis, et sa quantité ; le
- * remplaçant, par sa référence, son unité et sa quantité ; le motif, sa
- * précision, et l'aperçu — la baisse du bon remis, le complément au prix de
- * la passation, la remise de plafond s'il y en a une, ce que le client
- * paiera avant et après — ou le refus tel que le serveur le rédige.
+ * remplaçant, par sa référence, son unité et sa quantité ; le prix (plan
+ * `plan-prix-du-remplacement.md`, § 3 — sans défaut) ; le motif et sa
+ * précision.
  *
- * L'aperçu se lit à la demande ; une saisie changée le fait disparaître, et
- * une réponse arrivée après un autre changement est jetée. « Proposer »
- * envoie le `seen` de l'aperçu affiché, sous une clé tirée du contenu du
- * geste. Rien n'est écrit ici : une autre personne valide.
+ * « Proposer » lit l'aperçu et ouvre le récapitulatif dans le même panneau :
+ * ce que le bon perd, ce que le complément ajoute, la remise s'il y en a une,
+ * le prix choisi, ce que le client paie avant et après — ou le refus tel que
+ * le serveur le rédige. « Modifier » revient à la saisie sans rien perdre ;
+ * « Valider la proposition » envoie le `seen` affiché, sous une clé tirée du
+ * contenu du geste. Rien n'est écrit ici : une autre personne valide.
  */
 @Component({
   selector: 'app-substitution-dialog',
@@ -138,11 +141,13 @@ export class SubstitutionDialog implements FoldPanelContent<DeliveredGestureDial
 
   protected readonly reasonOptions = SUBSTITUTION_REASON_OPTIONS;
   protected readonly unitOptions = SALE_UNIT_OPTIONS;
+  protected readonly pricingOptions = SUBSTITUTION_PRICING_OPTIONS;
   protected readonly correctionColumns = CORRECTION_COLUMNS;
   protected readonly lineKey = (line: DeliveredCorrectionLineView): string => line.sku;
   protected readonly guard = PROPOSAL_GESTURE_WORDS.substitution.guard;
   protected readonly reason = new AdjustmentReasonDraft<SubstitutionReasonCode>();
 
+  protected readonly step = signal<Step>('input');
   protected readonly note = signal<HandedOverNote | null>(null);
   protected readonly loading = signal(true);
   protected readonly loadError = signal<string | null>(null);
@@ -163,6 +168,8 @@ export class SubstitutionDialog implements FoldPanelContent<DeliveredGestureDial
   });
   protected readonly replacementUnit = signal<OrderSaleUnit>('piece');
   protected readonly replacementQuantity = signal<number | null>(null);
+  /** Le prix du remplaçant : `null` tant que l'équipe n'a pas choisi. */
+  protected readonly pricing = signal<SubstitutionPricing | null>(null);
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
 
@@ -196,13 +203,15 @@ export class SubstitutionDialog implements FoldPanelContent<DeliveredGestureDial
       : 'Quantité du remplaçant',
   );
 
-  /** Ce qui a été remplacé, et par quoi ; `null` tant que la saisie est incomplète. */
-  private readonly articles = computed<SubstitutionArticlesPayload | null>(() => {
+  /** Ce qui a été remplacé, par quoi et à quel prix ; `null` tant que la saisie est incomplète. */
+  private readonly articles = computed<PreviewSubstitutionPayload | null>(() => {
     const replaced = this.replaced();
     const replacedQuantity = this.replacedQuantity();
     const sku = this.replacementSku().trim();
     const quantity = this.replacementQuantity();
+    const pricing = this.pricing();
     if (
+      pricing === null ||
       replaced === null ||
       replacedQuantity === null ||
       replacedQuantity < 1 ||
@@ -216,6 +225,7 @@ export class SubstitutionDialog implements FoldPanelContent<DeliveredGestureDial
     return {
       replaced: { sku: replaced.sku, quantity: replacedQuantity },
       replacement: { sku, quantity, saleUnit: this.replacementUnit() },
+      pricing,
     };
   });
   private readonly previewKey = computed(() => {
@@ -238,60 +248,45 @@ export class SubstitutionDialog implements FoldPanelContent<DeliveredGestureDial
       ? ''
       : `${billableChange(view.seen.correction.billableBeforeCents, view.seen.correction.billableAfterCents)} TTC`;
   });
+  protected readonly pricingLabel = computed(() => {
+    const view = this.possible();
+    return view === null ? '' : SUBSTITUTION_PRICING_LABELS[view.seen.pricing];
+  });
+  /**
+   * Ce que le client paie, avant → après, et l'écart — ou « la même chose ».
+   *
+   * Au prix d'origine, une remise posée ramène la base HT de la facture du
+   * mois exactement à celle d'avant : le client paie la même chose sur sa
+   * facture, au centime. Les TTC des bons, eux, s'arrondissent autrement
+   * (sur chaque bon) et peuvent montrer un centime d'écart : on ne les montre
+   * pas dans ce cas, ils diraient faux.
+   */
   protected readonly clientChange = computed(() => {
     const view = this.possible();
-    return view === null
-      ? ''
-      : `${billableChange(view.seen.correction.billableBeforeCents, view.totalAfterCents)} TTC`;
+    if (view === null) {
+      return '';
+    }
+    const before = view.seen.correction.billableBeforeCents;
+    const gap = view.totalAfterCents - before;
+    if (view.seen.pricing === 'as_ordered' && (view.seen.ceilingCents > 0 || gap === 0)) {
+      return 'Le client paie la même chose sur sa facture du mois';
+    }
+    return `${billableChange(before, view.totalAfterCents)} TTC (écart ${signedEuros(gap)})`;
   });
 
-  protected readonly canPreview = computed(
-    () => this.articles() !== null && !this.preview.previewing() && !this.saving(),
+  /** La saisie est complète : « Proposer » peut lire l'aperçu. */
+  protected readonly canPropose = computed(
+    () => this.articles() !== null && this.reason.complete() && !this.saving(),
   );
-  /**
-   * Pourquoi « Proposer » attend encore — dit sous le bouton : un bouton gris
-   * sans raison se lit comme une panne. `null` : rien ne manque.
-   */
-  protected readonly waitingFor = computed<string | null>(() => {
-    if (this.articles() === null) {
-      return 'Choisissez l’article remplacé, sa quantité, le remplaçant et sa quantité.';
-    }
-    if (this.preview.previewing()) {
-      return 'Lecture de l’aperçu…';
-    }
-    if (this.refused() !== null || this.preview.error() !== null) {
-      return 'L’aperçu refuse ce remplacement : voir le message ci-dessus.';
-    }
-    if (this.possible() === null) {
-      return 'L’aperçu n’est pas encore lu.';
-    }
-    if (!this.reason.complete()) {
-      return 'Choisissez un motif.';
-    }
-    return null;
-  });
 
   protected readonly canSubmit = computed(
     () =>
+      this.step() === 'summary' &&
       this.possible() !== null &&
       this.reason.complete() &&
       !this.preview.previewing() &&
       !this.saving(),
   );
-
-  /**
-   * L'aperçu se lit de lui-même dès que la saisie est complète, une fois la
-   * frappe posée ; « Lire l'aperçu » reste pour le relire.
-   */
-  constructor() {
-    effect((onCleanup) => {
-      if (this.previewKey() === null) {
-        return;
-      }
-      const timer = setTimeout(() => void this.readPreview(), AUTO_PREVIEW_DELAY_MS);
-      onCleanup(() => clearTimeout(timer));
-    });
-  }
 
   // Pas au constructeur : `data` n'est posé qu'après.
   ngOnInit(): void {
@@ -333,6 +328,22 @@ export class SubstitutionDialog implements FoldPanelContent<DeliveredGestureDial
     this.replacedQuantity.set(null);
   }
 
+  /** « Proposer » : ouvre le récapitulatif et y lit l'aperçu de la saisie. */
+  protected async propose(): Promise<void> {
+    if (!this.canPropose()) {
+      return;
+    }
+    this.error.set(null);
+    this.step.set('summary');
+    await this.readPreview();
+  }
+
+  /** « Modifier » : retour à la saisie, telle qu'elle était. */
+  protected edit(): void {
+    this.error.set(null);
+    this.step.set('input');
+  }
+
   protected async readPreview(): Promise<void> {
     const articles = this.articles();
     if (articles === null) {
@@ -345,7 +356,7 @@ export class SubstitutionDialog implements FoldPanelContent<DeliveredGestureDial
     );
   }
 
-  /** « Proposer » : le `seen` de l'aperçu affiché, sous la clé de ce geste précis. */
+  /** « Valider la proposition » : le `seen` de l'aperçu affiché, sous la clé de ce geste précis. */
   protected async submit(): Promise<void> {
     const payload = this.payload();
     if (payload === null || !this.canSubmit()) {

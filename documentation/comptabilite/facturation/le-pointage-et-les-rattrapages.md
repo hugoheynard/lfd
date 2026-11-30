@@ -282,7 +282,7 @@ propose, une autre valide, et rien n'a lieu avant la validation.
 | Constater l'annulation | À constater ; Clôtures     | oui               | la commande sort de la facture ; carte remboursée      |
 | Corriger le livré      | Clôtures, sur un bon remis | oui               | le montant facturable baisse au livré                  |
 | Un article en plus     | Clôtures, sur un bon remis | oui               | une petite commande de complément, sur la même facture |
-| Un article remplacé    | Clôtures, sur un bon remis | oui               | le livré baisse, le remplaçant entre, jamais plus cher |
+| Un article remplacé    | Clôtures, sur un bon remis | oui               | le livré baisse, le remplaçant entre, au prix choisi   |
 
 Chaque geste demande un **motif** dans une liste fermée, et un texte libre
 (400 caractères au plus) obligatoire pour « Autre ».
@@ -429,21 +429,42 @@ le refus « Cette commande est déjà retirée : elle ne s'annule plus. »
 - **Quand** : les conditions du livré corrigé et de l'article en plus,
   ensemble.
 - **La saisie** : l'article remplacé parmi les lignes du bon remis et sa
-  quantité, le remplaçant par sa référence et sa quantité, le motif
-  (« Article remplacé non saisi », « Autre »).
+  quantité, le remplaçant par sa référence et sa quantité, **le prix**
+  (`pricing`, obligatoire, sans défaut), le motif (« Article remplacé non
+  saisi », « Autre »). L'écran du back-office ne demande pas encore le prix :
+  seule l'API le prend (2026-11-30).
 - **Ce qui se passe, en un seul geste** : le bon remis est corrigé (30
   croissants), et le remplaçant entre par un complément (10 pains au
   chocolat), tarifé comme un article en plus.
-- **Le plafond** : le client ne paie jamais plus qu'avant. Si les 10 pains au
-  chocolat coûtent plus que les 10 croissants retirés, une remise « Ramené au
-  prix de l'article remplacé » ramène le complément à la baisse du bon.
+- **Le prix** (décidé par Hugo le 2026-11-30) :
+  - **au prix de l'article d'origine** (`as_ordered`) : le client ne paie
+    jamais plus qu'avant. La cible est la base HT que la facture du mois perd
+    sur le taux du remplacé, calculée par le code même de la facture (le bon
+    d'origine avant puis après la correction, passé par
+    `simulateInvoiceDossier`). Si les 10 pains au chocolat coûtent plus, une
+    remise « Ramené au prix de l'article remplacé » les ramène exactement à
+    cette cible : la base de chaque taux, la TVA et le TTC de la facture
+    restent les mêmes, au centime. Moins chers, le client paie moins ;
+  - **au prix de l'article de remplacement** (`replacement`) : le prix réel,
+    sans plafond — le seul cas où le client peut payer plus qu'avant ;
+  - une proposition rangée **avant** le choix du prix se valide comme
+    alors (`legacy_ceiling`) : plafonnée à la baisse TTC du bon.
 - **Les bons le disent** : le bon d'origine porte « 10 × Croissant — remplacée
   par 10 × Pain au chocolat (BL …) », le bon du complément « En remplacement
   de … ».
 - **Refus courants** : ceux des deux gestes, plus un article absent du bon ou
   en quantité moindre, un remplaçant égal à l'article remplacé, **un autre taux
-  de TVA** (on corrige le livré, puis on ajoute un article en plus), une
-  baisse nulle.
+  de TVA** (on corrige le livré, puis on ajoute un article en plus). Au prix
+  d'origine, en plus, chacun proposant « au prix de l'article de
+  remplacement » : la base d'un autre taux qui bouge (une remise fixe, un port
+  répartis sur plusieurs taux), une cible nulle ou négative, une commande sans
+  société (bon composé au TTC), plusieurs remises non réparties par taux.
+  Le plafond d'hier refuse une baisse nulle.
+- **Pas encore tenu** : un bon qui porte un remplacement au prix d'origine
+  accepte encore « Corriger le livré » et un second remplacement, qui
+  désynchronisent la cible ; le prix choisi n'est gardé que dans la
+  proposition et le fait `order.supplement_recorded`, pas sur le lien du
+  complément.
 
 ### La validation à deux
 

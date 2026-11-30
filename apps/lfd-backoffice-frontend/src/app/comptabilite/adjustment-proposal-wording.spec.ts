@@ -187,7 +187,7 @@ describe('adjustment-proposal-wording', () => {
       'Le bon remis prendra une nouvelle version',
     );
     expect(PROPOSAL_GESTURE_WORDS.supplement.guard).toContain('sur la même facture');
-    expect(PROPOSAL_GESTURE_WORDS.substitution.guard).toContain('jamais plus cher');
+    expect(PROPOSAL_GESTURE_WORDS.substitution.guard).toContain('au prix choisi');
     expect(PROPOSAL_GESTURE_WORDS.supplement.approved('CMD-2026-0042', 'CMD-2026-0050')).toBe(
       'Validée : le complément CMD-2026-0050 de la commande CMD-2026-0042 est remis.',
     );

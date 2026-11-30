@@ -8,6 +8,7 @@ import type {
   AdjustmentProposalsView,
   ObservedCancellationPreviewView,
   SubstitutionActView,
+  SubstitutionSeenView,
   SubstitutionPreviewView,
 } from '@lfd/contracts';
 
@@ -104,16 +105,20 @@ export const SUPPLEMENT_ACT: DeliveredSupplementActView = {
   },
 };
 
+/** Ce que l'aperçu d'un remplacement au prix d'origine a montré. */
+export const SUBSTITUTION_SEEN: SubstitutionSeenView = {
+  correction: { billableBeforeCents: 4_250, billableAfterCents: 3_800 },
+  supplement: { totalHtCents: 427, totalCents: 450, unitPrices: [] },
+  ceilingCents: 60,
+  pricing: 'as_ordered',
+};
+
 /** Un remplacement : 2 baguettes remplacées par 2 pains, ramenés au prix des baguettes. */
 export const SUBSTITUTION_ACT: SubstitutionActView = {
   gesture: 'substitution',
   replaced: { sku: 'BAG-001-1', quantity: 2 },
   replacement: { sku: 'PAI-002-1', quantity: 2, saleUnit: 'piece' },
-  seen: {
-    correction: { billableBeforeCents: 4_250, billableAfterCents: 3_800 },
-    supplement: { totalHtCents: 427, totalCents: 450, unitPrices: [] },
-    ceilingCents: 60,
-  },
+  seen: SUBSTITUTION_SEEN,
 };
 
 export const correctablePreview = (
@@ -170,7 +175,7 @@ export const possibleSubstitution = (
   over: Partial<Extract<SubstitutionPreviewView, { kind: 'possible' }>> = {},
 ): SubstitutionPreviewView => ({
   kind: 'possible',
-  seen: SUBSTITUTION_ACT.seen,
+  seen: SUBSTITUTION_SEEN,
   noteNumber: 'CMD-2026-0042-1',
   correctionLines: [
     {

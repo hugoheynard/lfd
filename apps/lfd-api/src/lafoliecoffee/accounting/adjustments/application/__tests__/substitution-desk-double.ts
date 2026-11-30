@@ -1,4 +1,4 @@
-import type { SubstitutionSeenView } from "@lfd/contracts";
+import type { SubstitutionReadPricing, SubstitutionSeenView } from "@lfd/contracts";
 
 import type { DeliveredSupplementPlaced } from "../../../../orders/supplement/domain/ports/delivered-supplement.desk.js";
 import {
@@ -8,7 +8,7 @@ import {
   type SubstitutionRequest,
 } from "../../../../delivery-notes/domain/ports/substitution.desk.js";
 
-/** Ce que l'aperçu montre par défaut : le bon baisse de 2,11 €, les pains y sont ramenés. */
+/** Ce que l'aperçu montre par défaut : le bon perd 2,00 € HT, les pains y sont ramenés au prix d'origine. */
 export const SUBSTITUTION_SEEN: SubstitutionSeenView = {
   correction: { billableBeforeCents: 2_015, billableAfterCents: 1_804 },
   supplement: {
@@ -17,6 +17,7 @@ export const SUBSTITUTION_SEEN: SubstitutionSeenView = {
     unitPrices: [{ sku: "PAI", unitPriceMillicents: 200_000 }],
   },
   ceilingCents: 200,
+  pricing: "as_ordered",
 };
 
 /** La passation de la commande ; comparée à rien d'autre qu'elle-même. */
@@ -38,12 +39,20 @@ export class ScriptedSubstitutionDesk extends SubstitutionDesk {
     discountCents: 200,
     totalAfterCents: 2_015,
   };
-  readonly previews: { readonly orderId: string; readonly articles: SubstitutionArticles }[] = [];
+  readonly previews: {
+    readonly orderId: string;
+    readonly articles: SubstitutionArticles;
+    readonly pricing: SubstitutionReadPricing;
+  }[] = [];
   readonly requests: SubstitutionRequest[] = [];
   readonly failures: Error[] = [];
 
-  preview(orderId: string, articles: SubstitutionArticles): Promise<SubstitutionPreview> {
-    this.previews.push({ orderId, articles });
+  preview(
+    orderId: string,
+    articles: SubstitutionArticles,
+    pricing: SubstitutionReadPricing,
+  ): Promise<SubstitutionPreview> {
+    this.previews.push({ orderId, articles, pricing });
     return Promise.resolve(this.answer);
   }
 

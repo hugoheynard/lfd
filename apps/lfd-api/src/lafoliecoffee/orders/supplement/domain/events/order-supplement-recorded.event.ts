@@ -1,3 +1,5 @@
+import type { SubstitutionReadPricing } from "@lfd/contracts";
+
 import type { JournaledEvent, JournalFact } from "../../../../../platform/journal/journal-fact.js";
 import type { SupplementKind, SupplementSubstitution } from "../entities/supplement-link.js";
 
@@ -16,8 +18,13 @@ export interface SupplementRecordedFact {
   readonly totalCents: number;
   readonly reasonCode: string;
   readonly reason: string;
-  /** Un remplacement : ce qu'il remplace, la correction du bon d'origine, et la remise de plafond (HT). */
-  readonly substitution?: (SupplementSubstitution & { readonly ceilingCents: number }) | undefined;
+  /** Un remplacement : ce qu'il remplace, la correction du bon d'origine, la remise de plafond (HT), le prix choisi. */
+  readonly substitution?:
+    | (SupplementSubstitution & {
+        readonly ceilingCents: number;
+        readonly pricing: SubstitutionReadPricing;
+      })
+    | undefined;
 }
 
 /**
@@ -68,5 +75,6 @@ function substitutionPayloadOf(
     },
     correctionId: substitution.correctionId,
     ceilingCents: substitution.ceilingCents,
+    pricing: substitution.pricing,
   };
 }

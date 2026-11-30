@@ -1,3 +1,4 @@
+import type { SubstitutionReadPricing } from "@lfd/contracts";
 import type { SaleUnit } from "@lfd/money";
 
 import type { DeliveredSupplementPlaced } from "../../../orders/supplement/domain/ports/delivered-supplement.desk.js";
@@ -59,6 +60,11 @@ export interface SubstitutionRequest {
   readonly staffUserId: string;
   /** La proposition validée qui demande le remplacement. */
   readonly proposalId: string;
+  /**
+   * Le prix choisi ; `legacy_ceiling` pour une proposition d'avant le choix,
+   * dont l'intention se scelle alors sur le même sujet qu'avant.
+   */
+  readonly pricing: SubstitutionReadPricing;
   readonly seen: SubstitutionSeen;
   readonly intent: SubstitutionIntent;
 }
@@ -70,9 +76,9 @@ export interface SubstitutionRequest {
  * Un article manquait, et un autre a été mis à la place sans être saisi. En
  * UNE unité de travail, scellée UNE fois : le bon remis de la commande perd
  * l'article remplacé (une correction, P6), et le remplaçant entre par un
- * complément (P7) au prix de la passation de la commande, ramené au plus à
- * ce que la correction retire. Au compte seulement, avant tout engagement ;
- * aucun appel réseau, aucun e-mail.
+ * complément (P7) au prix de la passation de la commande, au prix choisi
+ * (ramené au prix commandé, ou au prix du remplacement). Au compte seulement,
+ * avant tout engagement ; aucun appel réseau, aucun e-mail.
  */
 export abstract class SubstitutionDesk {
   /**
@@ -82,7 +88,11 @@ export abstract class SubstitutionDesk {
    * @throws {OrderNotFoundError} commande inconnue.
    * @throws les refus de la porte du prix sur la saisie du remplaçant.
    */
-  abstract preview(orderId: string, articles: SubstitutionArticles): Promise<SubstitutionPreview>;
+  abstract preview(
+    orderId: string,
+    articles: SubstitutionArticles,
+    pricing: SubstitutionReadPricing,
+  ): Promise<SubstitutionPreview>;
 
   /**
    * Remplace, ou refuse sans rien écrire. Scellé par l'intention : un rejeu

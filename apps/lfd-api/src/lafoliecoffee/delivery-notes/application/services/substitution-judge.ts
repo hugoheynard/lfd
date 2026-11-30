@@ -1,3 +1,4 @@
+import type { SubstitutionReadPricing } from "@lfd/contracts";
 import { Injectable } from "@nestjs/common";
 
 import type { DeliveryNoteOrderProgress } from "../../../orders/domain/ports/order-progress-for-delivery-note.js";
@@ -25,7 +26,8 @@ export interface JudgedSubstitution {
  * compte, ni décidée, ni engagée…), le livré se dérive de son bon remis moins
  * l'article remplacé, la correction se juge comme toute correction, et le
  * complément — que les commandes ont préparé par leur propre juge — se
- * compose avec le plafond par la fonction pure du remplacement.
+ * compose avec le plafond du prix choisi par la fonction pure du
+ * remplacement, sur le bon remis tel qu'il est avant la correction.
  */
 @Injectable()
 export class SubstitutionJudge {
@@ -39,14 +41,19 @@ export class SubstitutionJudge {
     order: DeliveryNoteOrderProgress,
     articles: SubstitutionArticles,
     prepared: PreparedSupplement,
+    pricing: SubstitutionReadPricing,
   ): Promise<JudgedSubstitution> {
     const note = await this.corrections.examine(order);
+    // Lu AVANT `judgeOn` : le bon tel que la facture le compte aujourd'hui.
+    const before = note.toState();
     const { departing, replaced } = substitutionDepartingOf(order, note, articles.replaced);
     const correction = await this.corrections.judgeOn(order, note, departing);
-    const outcome = substitutionOutcomeOf(correction.outcome, replaced, {
-      origin: prepared.origin,
-      draft: prepared.draft,
-    });
+    const outcome = substitutionOutcomeOf(
+      correction.outcome,
+      replaced,
+      { origin: prepared.origin, draft: prepared.draft },
+      { pricing, before, discounts: correction.adjustments.discounts },
+    );
     return { correction, outcome };
   }
 }

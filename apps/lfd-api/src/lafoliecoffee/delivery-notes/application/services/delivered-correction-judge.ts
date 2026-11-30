@@ -4,6 +4,7 @@ import { Injectable } from "@nestjs/common";
 import { TechnicalError } from "../../../../platform/shared/errors/app-error.js";
 import type { DepartingQuantity } from "../../../orders/domain/entities/shortfall-decision.js";
 import { OrderFrozenAdjustmentsReader } from "../../../orders/domain/ports/order-frozen-adjustments.reader.js";
+import type { FrozenOrderAdjustments } from "../../../orders/domain/ports/shortfall-decision.reader.js";
 import type { DeliveryNoteOrderProgress } from "../../../orders/domain/ports/order-progress-for-delivery-note.js";
 import { QuotedOrdersReader } from "../../../orders/domain/ports/quoted-orders.reader.js";
 import { ShortfallDecisionSubjectReader } from "../../../orders/domain/ports/shortfall-decision-subject.reader.js";
@@ -30,6 +31,8 @@ export interface JudgedCorrection {
   readonly note: DeliveryNote;
   readonly departing: readonly DepartingQuantity[];
   readonly outcome: DeliveredCorrectionOutcome<DeliveryNoteOrderProgress>;
+  /** Les règles d'argent figées de la commande, celles qui ont recomposé le bon. */
+  readonly adjustments: FrozenOrderAdjustments;
 }
 
 /** Le seul régime admis : au compte (§ 34, en positif). */
@@ -120,7 +123,7 @@ export class DeliveredCorrectionJudge {
       departing: quantities,
       adjustments,
     });
-    return { order, note, departing: quantities, outcome };
+    return { order, note, departing: quantities, outcome, adjustments };
   }
 
   /** Remise, en un seul envoi, et son bon remis porte le jour de réception de la commande. */

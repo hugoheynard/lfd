@@ -63,6 +63,7 @@ describe("une seule unité de travail", () => {
     const { proposalId } = await proposeSubstitution(author.agent, origin.id, {
       replaced: { sku: CROISSANT, quantity: 2 },
       replacement: { sku: PAIN_AU_CHOCOLAT, quantity: 2 },
+      pricing: "as_ordered",
     });
 
     const approval = await approver.agent

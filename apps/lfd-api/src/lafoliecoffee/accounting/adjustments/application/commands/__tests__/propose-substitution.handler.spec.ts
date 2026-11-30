@@ -1,4 +1,4 @@
-import type { SubstitutionSeenView } from "@lfd/contracts";
+import type { SubstitutionPricing, SubstitutionSeenView } from "@lfd/contracts";
 
 import { OrderNumberReader } from "../../../../../orders/domain/ports/order-number.reader.js";
 import { AdjustmentReasonInvalidError } from "../../../domain/errors/adjustment-errors.js";
@@ -58,6 +58,7 @@ function harness() {
   const propose = (
     overrides: Partial<{
       seen: SubstitutionSeenView;
+      pricing: SubstitutionPricing;
       reasonCode: "substitution_not_declared" | "other";
       reason: string;
     }> = {},
@@ -69,6 +70,7 @@ function harness() {
         AUTHOR,
         `intent-${String(key)}`,
         ARTICLES,
+        overrides.pricing ?? "as_ordered",
         overrides.reasonCode ?? "substitution_not_declared",
         overrides.reason ?? "plus de croissants",
         overrides.seen ?? SUBSTITUTION_SEEN,
@@ -85,7 +87,9 @@ describe("ProposeSubstitutionHandler — proposer", () => {
     const id = await h.propose();
 
     expect(h.desk.requests).toEqual([]);
-    expect(h.desk.previews).toEqual([{ orderId: "ord_1", articles: ARTICLES }]);
+    expect(h.desk.previews).toEqual([
+      { orderId: "ord_1", articles: ARTICLES, pricing: "as_ordered" },
+    ]);
     expect(h.proposals.rows.get(id)).toMatchObject({
       orderId: "ord_1",
       status: "pending",
@@ -93,7 +97,11 @@ describe("ProposeSubstitutionHandler — proposer", () => {
       reasonText: "plus de croissants",
       proposedByStaffId: AUTHOR,
       proposedAt: NOW,
-      act: { gesture: "substitution", payload: ARTICLES, seen: SUBSTITUTION_SEEN },
+      act: {
+        gesture: "substitution",
+        payload: { ...ARTICLES, pricing: "as_ordered" },
+        seen: SUBSTITUTION_SEEN,
+      },
     });
     expect(h.events.factTypes()).toEqual(["accounting_adjustment_proposal.proposed"]);
   });
@@ -116,6 +124,18 @@ describe("ProposeSubstitutionHandler — proposer", () => {
     await expect(h.propose({ seen: { ...SUBSTITUTION_SEEN, ceilingCents: 199 } })).rejects.toThrow(
       ProposalSeenChangedError,
     );
+    expect(h.proposals.rows.size).toBe(0);
+  });
+
+  it("refuse un `seen` vu à un autre prix que celui proposé", async () => {
+    const h = harness();
+
+    await expect(
+      h.propose({ pricing: "replacement", seen: { ...SUBSTITUTION_SEEN, pricing: "replacement" } }),
+    ).rejects.toThrow(ProposalSeenChangedError);
+    expect(h.desk.previews).toEqual([
+      { orderId: "ord_1", articles: ARTICLES, pricing: "replacement" },
+    ]);
     expect(h.proposals.rows.size).toBe(0);
   });
 

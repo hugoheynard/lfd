@@ -1,5 +1,6 @@
 import type {
   SubstitutionArticlesPayload,
+  SubstitutionPricing,
   SubstitutionReasonCode,
   SubstitutionSeenView,
 } from "@lfd/contracts";
@@ -20,6 +21,8 @@ export class ProposeSubstitutionCommand {
     readonly intentKey: string,
     /** L'article remplacé, et le remplaçant. */
     readonly articles: SubstitutionArticlesPayload,
+    /** Le prix choisi : au prix de l'article d'origine, ou du remplacement. */
+    readonly pricing: SubstitutionPricing,
     readonly reasonCode: SubstitutionReasonCode,
     /** Le texte saisi, vide s'il n'y en a pas ; obligatoire pour « Autre ». */
     readonly reasonText: string,

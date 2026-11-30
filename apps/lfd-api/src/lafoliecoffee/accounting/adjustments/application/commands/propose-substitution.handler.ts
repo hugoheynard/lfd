@@ -71,6 +71,7 @@ export class ProposeSubstitutionHandler implements ICommandHandler<
         subject: intentSubject(
           command.orderId,
           command.articles,
+          command.pricing,
           command.reasonCode,
           command.reasonText.trim(),
           command.seen,
@@ -94,6 +95,7 @@ export class ProposeSubstitutionHandler implements ICommandHandler<
         quantity: replacement.quantity,
         saleUnit: replacement.saleUnit,
       },
+      pricing: command.pricing,
     });
     const seen = executor.readSeen(seenDocumentOf(command.seen));
     const reason = executor.reasonOf(command.reasonCode, command.reasonText);
@@ -142,5 +144,6 @@ function seenDocumentOf(seen: SubstitutionSeenView): GestureDocument {
       })),
     },
     ceilingCents: seen.ceilingCents,
+    pricing: seen.pricing,
   };
 }

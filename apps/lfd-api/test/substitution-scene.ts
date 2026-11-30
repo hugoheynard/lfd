@@ -6,6 +6,7 @@
 import {
   type CreatedIdResponse,
   type SubstitutionPreviewView,
+  type SubstitutionPricing,
   type SubstitutionSeenView,
 } from "@lfd/contracts";
 
@@ -20,10 +21,11 @@ export const PAIN_AU_CHOCOLAT = "VIE-002-1";
 /** La baguette artisane du semis, 1,80 € HT : moins chère que le croissant. */
 export const BAGUETTE_ARTISANE = "PAI-002-1";
 
-/** L'article remplacé, et le remplaçant, en pièces. */
+/** L'article remplacé, le remplaçant, en pièces, et le prix choisi. */
 export interface SubstitutionSeed {
   readonly replaced: { readonly sku: string; readonly quantity: number };
   readonly replacement: { readonly sku: string; readonly quantity: number };
+  readonly pricing: SubstitutionPricing;
 }
 
 /** L'aperçu du remplacement, tel que l'écran l'appelle. */

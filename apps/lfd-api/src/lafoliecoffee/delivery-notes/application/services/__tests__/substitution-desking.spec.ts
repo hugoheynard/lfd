@@ -1,3 +1,6 @@
+import type { SubstitutionReadPricing } from "@lfd/contracts";
+
+import { intentSubject } from "../../../../../platform/intent/intent-subject.js";
 import { TechnicalError } from "../../../../../platform/shared/errors/app-error.js";
 import { SubstitutionSeenChangedError } from "../../../domain/errors/substitution-errors.js";
 import type {
@@ -6,6 +9,7 @@ import type {
 } from "../../../domain/ports/substitution.desk.js";
 import { AUTHOR } from "../../__tests__/delivered-correction-doubles.js";
 import { substitutionScene } from "../../__tests__/substitution-doubles.js";
+import { SUBSTITUTE_ARTICLE_GESTURE } from "../substitution-desking.js";
 
 /**
  * **Le remplacement d'un article** (`le-pointage-et-les-rattrapages.md`,
@@ -32,8 +36,14 @@ const ARTICLES = {
 
 type Possible = Extract<SubstitutionPreview, { kind: "possible" }>;
 
-async function possible(scene: Awaited<ReturnType<typeof substitutionScene>>): Promise<Possible> {
-  const preview = await scene.substitution.preview("ord_1", ARTICLES);
+/** Les cas d'hier : une proposition rangée avant le choix du prix. */
+const LEGACY: SubstitutionReadPricing = "legacy_ceiling";
+
+async function possible(
+  scene: Awaited<ReturnType<typeof substitutionScene>>,
+  pricing: SubstitutionReadPricing = LEGACY,
+): Promise<Possible> {
+  const preview = await scene.substitution.preview("ord_1", ARTICLES, pricing);
   if (preview.kind !== "possible") {
     throw new TypeError(`aperçu refusé : ${preview.message}`);
   }
@@ -48,6 +58,7 @@ function requestOf(preview: Possible, key = "proposal:prop_1"): SubstitutionRequ
     reason: "Article remplacé non saisi — plus de croissants",
     staffUserId: AUTHOR,
     proposalId: "prop_1",
+    pricing: preview.seen.pricing,
     seen: preview.seen,
     intent: { actorId: key, key },
   };
@@ -102,7 +113,7 @@ describe("SubstitutionDesk — l'aperçu", () => {
     const { vatRate, replaced } = setup();
     scene.placing.vatRate = vatRate;
 
-    const preview = await scene.substitution.preview("ord_1", { ...ARTICLES, replaced });
+    const preview = await scene.substitution.preview("ord_1", { ...ARTICLES, replaced }, LEGACY);
 
     expect(preview).toMatchObject({ kind: "refused", code: `delivery_notes.substitution.${kind}` });
   });
@@ -111,7 +122,7 @@ describe("SubstitutionDesk — l'aperçu", () => {
     const scene = await substitutionScene();
     scene.engagements.invoiced.add("ord_1");
 
-    const preview = await scene.substitution.preview("ord_1", ARTICLES);
+    const preview = await scene.substitution.preview("ord_1", ARTICLES, "as_ordered");
 
     expect(preview).toMatchObject({ kind: "refused", code: "delivery_notes.correction.engaged" });
   });
@@ -150,6 +161,7 @@ describe("SubstitutionDesk — le geste", () => {
           replacedSaleUnit: "piece",
           correctionId: correction?.id,
           ceilingCents: 200,
+          pricing: "legacy_ceiling",
         },
       },
     ]);
@@ -204,5 +216,82 @@ describe("SubstitutionDesk — le geste", () => {
     expect(again).toEqual(first);
     expect(scene.placing.placed).toHaveLength(1);
     expect(scene.corrections.rows.size).toBe(1);
+  });
+});
+
+describe("SubstitutionDesk — le prix choisi", () => {
+  it("🔴 au prix d'origine : les pains sont ramenés à la base HT que le bon perd (2,00 €), le port ne bouge pas", async () => {
+    const scene = await substitutionScene();
+
+    const preview = await possible(scene, "as_ordered");
+
+    expect(preview.seen.pricing).toBe("as_ordered");
+    expect(preview.seen.ceilingCents).toBe(200);
+    expect(preview.seen.supplement.totalHtCents).toBe(200);
+  });
+
+  it("au prix du remplacement : aucun plafond, le client paie plus qu'avant", async () => {
+    const scene = await substitutionScene();
+
+    const preview = await possible(scene, "replacement");
+
+    expect(preview.seen.ceilingCents).toBe(0);
+    expect(preview.seen.supplement.totalHtCents).toBe(400);
+    expect(preview.totalAfterCents).toBeGreaterThan(2_015);
+  });
+
+  it("le prix choisi passe au complément, qui le dit dans son fait", async () => {
+    const scene = await substitutionScene();
+    const preview = await possible(scene, "as_ordered");
+
+    await scene.substitution.close(requestOf(preview));
+
+    expect(scene.placing.placed.map((request) => request.substitution)).toEqual([
+      expect.objectContaining({ ceilingCents: 200, pricing: "as_ordered" }),
+    ]);
+  });
+
+  it("un `seen` vu à un autre prix refuse avant toute écriture", async () => {
+    const scene = await substitutionScene();
+    const preview = await possible(scene, "as_ordered");
+    const request = requestOf(preview);
+
+    await expect(
+      scene.substitution.close({ ...request, pricing: "replacement" }),
+    ).rejects.toBeInstanceOf(SubstitutionSeenChangedError);
+    expect(scene.placing.placed).toEqual([]);
+  });
+
+  it("🔴 une proposition d'avant le choix garde le sujet de son intention : la reprise rend le remplacement déjà scellé", async () => {
+    const scene = await substitutionScene();
+    const preview = await possible(scene);
+    const request = requestOf(preview);
+    const { correction, supplement, ceilingCents } = request.seen;
+    // Le sujet tel que le guichet le scellait avant le choix du prix.
+    const intent = {
+      actorId: request.intent.actorId,
+      key: request.intent.key,
+      gesture: SUBSTITUTE_ARTICLE_GESTURE,
+      subject: intentSubject(
+        request.orderId,
+        request.articles,
+        request.reasonCode,
+        request.reason,
+        request.staffUserId,
+        request.proposalId,
+        { correction, supplement, ceilingCents },
+      ),
+    };
+    await scene.ledger.claim(intent, new Date(0));
+    await scene.ledger.resolve(intent, {
+      supplementOrderId: "ord_scelle",
+      supplementOrderNumber: "ORD-150",
+    });
+
+    await expect(scene.substitution.close(request)).resolves.toEqual({
+      supplementOrderId: "ord_scelle",
+      supplementOrderNumber: "ORD-150",
+    });
+    expect(scene.placing.placed).toEqual([]);
   });
 });

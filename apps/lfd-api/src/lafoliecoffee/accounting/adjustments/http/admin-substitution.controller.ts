@@ -36,8 +36,8 @@ export class AdminSubstitutionController {
 
   /**
    * L'aperçu : le bon remis avant et après, le remplaçant au prix de la
-   * passation de la commande, la remise de plafond, ce que le client paie
-   * après (`seen`) — ou le refus. Rien n'est écrit. 404 sur une commande
+   * passation de la commande, la remise de plafond du prix choisi, ce que le
+   * client paie après (`seen`) — ou le refus. Rien n'est écrit. 404 sur une commande
    * inconnue ; 400 sur un article sans quantité ou des options.
    */
   @Post("orders/:orderId/substitution/preview")
@@ -50,7 +50,11 @@ export class AdminSubstitutionController {
     payload: PreviewSubstitutionPayload,
   ): Promise<SubstitutionPreviewView> {
     return this.queries.execute<PreviewSubstitutionQuery, SubstitutionPreviewView>(
-      new PreviewSubstitutionQuery(orderId, payload),
+      new PreviewSubstitutionQuery(
+        orderId,
+        { replaced: payload.replaced, replacement: payload.replacement },
+        payload.pricing,
+      ),
     );
   }
 
@@ -76,6 +80,7 @@ export class AdminSubstitutionController {
         staffUserId,
         intentKey,
         { replaced: payload.replaced, replacement: payload.replacement },
+        payload.pricing,
         payload.reasonCode,
         payload.reason,
         payload.seen,

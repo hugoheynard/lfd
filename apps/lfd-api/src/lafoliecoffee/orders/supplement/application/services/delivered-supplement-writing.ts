@@ -1,3 +1,4 @@
+import type { SubstitutionReadPricing } from "@lfd/contracts";
 import { Injectable } from "@nestjs/common";
 
 import { DomainEventPublisher } from "../../../../../platform/events/domain-event-publisher.js";
@@ -135,5 +136,11 @@ export type SupplementWriteRequest = Pick<
   "staffUserId" | "proposalId" | "reasonCode" | "reason"
 >;
 
-/** Un remplacement : ce qu'il remplace, et la remise de plafond que le complément porte (HT). */
-export type CeilingSubstitution = SupplementSubstitution & { readonly ceilingCents: number };
+/**
+ * Un remplacement : ce qu'il remplace, la remise de plafond que le complément
+ * porte (HT) et le prix choisi — que seul le fait garde.
+ */
+export type CeilingSubstitution = SupplementSubstitution & {
+  readonly ceilingCents: number;
+  readonly pricing: SubstitutionReadPricing;
+};

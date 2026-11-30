@@ -1,3 +1,5 @@
+import type { SubstitutionReadPricing } from "@lfd/contracts";
+
 import type { OrderPricingRequest } from "../../../domain/entities/order-priced-draft.js";
 import type {
   SupplementDraftInput,
@@ -48,8 +50,11 @@ export interface SupplementPlacingRequest {
   readonly proposalId: string;
   readonly reasonCode: string;
   readonly reason: string;
-  /** Un remplacement : ce qu'il remplace, et la remise de plafond du complément (HT). */
-  readonly substitution: SupplementSubstitution & { readonly ceilingCents: number };
+  /** Un remplacement : ce qu'il remplace, la remise de plafond du complément (HT), le prix choisi. */
+  readonly substitution: SupplementSubstitution & {
+    readonly ceilingCents: number;
+    readonly pricing: SubstitutionReadPricing;
+  };
 }
 
 /**

@@ -1,4 +1,7 @@
-import { inMemoryIntents } from "../../../../platform/intent/__tests__/in-memory-gesture-intent.ledger.js";
+import {
+  InMemoryGestureIntentLedger,
+  inMemoryIntents,
+} from "../../../../platform/intent/__tests__/in-memory-gesture-intent.ledger.js";
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import {
   bread,
@@ -110,8 +113,8 @@ export class ScriptedSupplementPlacing extends DeliveredSupplementPlacing {
   }
 }
 
-/** Le guichet du remplacement sur la scène du livré corrigé. */
-export async function substitutionScene() {
+/** Le guichet du remplacement sur la scène du livré corrigé ; `ledger` : le registre des intentions. */
+export async function substitutionScene(ledger = new InMemoryGestureIntentLedger()) {
   const scene = await correctionScene();
   const steps: string[] = [];
   const placing = new ScriptedSupplementPlacing(steps);
@@ -121,8 +124,8 @@ export async function substitutionScene() {
     new SubstitutionJudge(scene.judge),
     placing,
     scene.writing,
-    inMemoryIntents(),
+    inMemoryIntents(ledger),
     new RecordingUnitOfWork(steps),
   );
-  return { ...scene, steps, placing, substitution: desk };
+  return { ...scene, steps, placing, ledger, substitution: desk };
 }

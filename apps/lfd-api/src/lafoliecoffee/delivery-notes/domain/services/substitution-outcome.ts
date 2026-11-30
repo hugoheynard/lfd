@@ -1,4 +1,4 @@
-import { SUBSTITUTION_CEILING_LABEL } from "@lfd/contracts";
+import { SUBSTITUTION_CEILING_LABEL, type SubstitutionReadPricing } from "@lfd/contracts";
 import type { SaleUnit } from "@lfd/money";
 
 import type { OrderDiscountLabel } from "../../../orders/domain/entities/order-shapes.js";
@@ -9,19 +9,29 @@ import type {
 import type { DepartingQuantity } from "../../../orders/domain/entities/shortfall-decision.js";
 import { CEILING_DISCOUNT_KIND } from "../../../orders/domain/entities/order-basket-discounts.js";
 import { ceilingNetHtOf } from "../../../orders/domain/services/basket-ceiling.js";
+import type { BasketCeiling } from "../../../orders/domain/services/basket-pricing-context.js";
+import type { FrozenBasketDiscount } from "../../../orders/domain/services/frozen-basket-discounts.js";
 import {
   sameSupplementSeen,
   supplementOutcomeOf,
   type SupplementOutcome,
   type SupplementSeen,
 } from "../../../orders/supplement/domain/services/supplement-outcome.js";
-import type { DeliveryNote, DeliveryNoteSource } from "../entities/delivery-note.js";
-import { SubstitutionRefusedError } from "../errors/substitution-errors.js";
+import type {
+  DeliveryNote,
+  DeliveryNoteSource,
+  DeliveryNoteState,
+} from "../entities/delivery-note.js";
+import {
+  SubstitutionRefusedError,
+  SubstitutionTargetMissedError,
+} from "../errors/substitution-errors.js";
 import {
   sameDeliveredSeen,
   type DeliveredCorrectionOutcome,
   type DeliveredCorrectionSeen,
 } from "./delivered-correction-outcome.js";
+import { substitutionTargetOf } from "./substitution-invoice-target.js";
 
 /**
  * **Le remplacement d'un article, par une seule fonction pure**
@@ -29,10 +39,19 @@ import {
  * pure », et partie 7) — l'aperçu, la proposition et le geste sous verrou
  * l'appellent tous.
  *
- * La correction du bon remis (P6) dit combien le bon baisse ; le remplaçant
- * entre par un complément (P7) dont les marchandises remisées ne coûtent
- * jamais plus que cette baisse : le plafond est le verdict de `priceBasket`,
- * et le complément le compose lui-même. Le client ne paie jamais plus qu'avant.
+ * La correction du bon remis (P6) retire l'article remplacé ; le remplaçant
+ * entre par un complément (P7) au prix choisi :
+ *
+ * - `as_ordered` : plafonné à la base HT que la facture du mois perd sur le
+ *   taux du remplacé (`substitutionTargetOf`) — la facture reste la même au
+ *   centime, ou le client paie moins ;
+ * - `replacement` : sans plafond, au prix de la chaîne ;
+ * - `legacy_ceiling` (une proposition d'avant le choix) : plafonné à la baisse
+ *   TTC du bon, traduite en HT.
+ *
+ * Le plafond est un verdict de `priceBasket`, et le complément le compose
+ * lui-même. Le client ne paie jamais plus qu'avant, sauf au prix du
+ * remplacement.
  */
 
 /** Le libellé figé de la remise de plafond, dans les trois langues du libellé de remise. */
@@ -57,11 +76,20 @@ export interface ReplacedArticle {
   readonly vatRate: number;
 }
 
-/** Ce que l'auteur a vu : la correction, le complément, et la remise de plafond (HT). */
+/** Ce que l'auteur a vu : la correction, le complément, la remise de plafond (HT) et le prix choisi. */
 export interface SubstitutionSeen {
   readonly correction: DeliveredCorrectionSeen;
   readonly supplement: SupplementSeen;
   readonly ceilingCents: number;
+  readonly pricing: SubstitutionReadPricing;
+}
+
+/** Le prix choisi, et le bon d'origine tel que la facture le lit avant la correction. */
+export interface SubstitutionPricingInput {
+  readonly pricing: SubstitutionReadPricing;
+  readonly before: Pick<DeliveryNoteState, "lines" | "terms" | "plannedAt">;
+  /** Les remises de panier figées de la commande, dans l'ordre d'application. */
+  readonly discounts: readonly FrozenBasketDiscount[];
 }
 
 /** L'issue : la correction, le complément composé, et ce que le client paie avant et après. */
@@ -72,7 +100,7 @@ export interface SubstitutionOutcome<T extends DeliveryNoteSource> {
   readonly ceilingCents: number;
   /** TTC : le bon remis avant le geste. */
   readonly totalBeforeCents: number;
-  /** TTC : le bon corrigé plus le complément — jamais plus que `totalBeforeCents`. */
+  /** TTC : le bon corrigé plus le complément — jamais plus que `totalBeforeCents`, sauf au prix du remplacement. */
   readonly totalAfterCents: number;
   readonly seen: SubstitutionSeen;
 }
@@ -126,41 +154,31 @@ export function substitutionDepartingOf(
 }
 
 /**
- * L'issue d'un remplacement : le plafond tiré de la baisse du bon
- * (`billableBeforeCents − billableAfterCents`, TTC, que la correction rend),
- * traduit en HT au taux de l'article remplacé, puis le complément composé
- * avec ce verdict. Le remplaçant doit avoir ce taux : la remise reste alors
- * sur un seul taux, et le plafond tient en TTC comme en HT.
+ * L'issue d'un remplacement : le remplaçant au taux du remplacé, le plafond
+ * du prix choisi, puis le complément composé avec ce verdict.
  *
- * @throws {SubstitutionRefusedError} rien ne baisse, le remplaçant est
- *   l'article remplacé, ou n'a pas son taux.
+ * @throws {SubstitutionRefusedError} le remplaçant est l'article remplacé ou
+ *   n'a pas son taux ; au plafond d'hier, rien ne baisse ; au prix d'origine,
+ *   une commande sans société, un autre taux qui bouge, une cible nulle.
+ * @throws {SubstitutionTargetMissedError} le complément dépasse la cible.
  * @throws les refus de `Order.supplement` (un total nul).
  */
 export function substitutionOutcomeOf<T extends DeliveryNoteSource>(
   correction: DeliveredCorrectionOutcome<T>,
   replaced: ReplacedArticle,
   supplement: SubstitutionSupplement,
+  pricing: SubstitutionPricingInput,
 ): SubstitutionOutcome<T> {
   const reference = correction.source.orderNumber;
-  const dropCents = correction.billableBeforeCents - correction.billableAfterCents;
-  if (dropCents <= 0) {
-    throw new SubstitutionRefusedError(reference, { kind: "no_drop" });
-  }
-  ensureReplacementFits(reference, replaced, supplement.draft);
-  const { pricing } = supplement.draft;
+  const ceiling = ceilingOf(correction, replaced, supplement.draft, pricing);
+  const draft = supplement.draft;
   const composed = supplementOutcomeOf(supplement.origin, {
-    ...supplement.draft,
-    pricing: {
-      ...pricing,
-      verdicts: {
-        ...pricing.verdicts,
-        ceiling: {
-          maxNetHtCents: ceilingNetHtOf(dropCents, replaced.vatRate),
-          label: SUBSTITUTION_CEILING,
-        },
-      },
-    },
+    ...draft,
+    pricing: { ...draft.pricing, verdicts: { ...draft.pricing.verdicts, ceiling } },
   });
+  if (pricing.pricing === "as_ordered" && ceiling !== null) {
+    ensureTargetHeld(reference, composed, ceiling.maxNetHtCents);
+  }
   const ceilingCents = ceilingCentsOf(composed);
   const seen: SubstitutionSeen = {
     correction: {
@@ -169,6 +187,7 @@ export function substitutionOutcomeOf<T extends DeliveryNoteSource>(
     },
     supplement: composed.seen,
     ceilingCents,
+    pricing: pricing.pricing,
   };
   return {
     correction,
@@ -181,12 +200,66 @@ export function substitutionOutcomeOf<T extends DeliveryNoteSource>(
   };
 }
 
-/** `seen` vu par l'auteur, et celui d'aujourd'hui : la correction, le complément, le plafond. */
+/**
+ * Le plafond du prix choisi, refus compris ; `null` au prix du remplacement.
+ * Le remplaçant est jugé d'abord : un mauvais article ne mérite pas qu'on
+ * calcule sa cible.
+ */
+function ceilingOf<T extends DeliveryNoteSource>(
+  correction: DeliveredCorrectionOutcome<T>,
+  replaced: ReplacedArticle,
+  draft: SupplementDraftInput,
+  pricing: SubstitutionPricingInput,
+): BasketCeiling | null {
+  const reference = correction.source.orderNumber;
+  switch (pricing.pricing) {
+    case "replacement":
+      ensureReplacementFits(reference, replaced, draft);
+      return null;
+    case "legacy_ceiling": {
+      const dropCents = correction.billableBeforeCents - correction.billableAfterCents;
+      if (dropCents <= 0) {
+        throw new SubstitutionRefusedError(reference, { kind: "no_drop" });
+      }
+      ensureReplacementFits(reference, replaced, draft);
+      return {
+        maxNetHtCents: ceilingNetHtOf(dropCents, replaced.vatRate),
+        label: SUBSTITUTION_CEILING,
+      };
+    }
+    case "as_ordered": {
+      // Un bon `exact_ht` (sans société) porte ses TTC : sa base HT ne fait pas foi.
+      if (pricing.before.terms !== null && pricing.before.terms.ttcTerms !== null) {
+        throw new SubstitutionRefusedError(reference, { kind: "without_company" });
+      }
+      ensureReplacementFits(reference, replaced, draft);
+      const target = substitutionTargetOf({
+        reference,
+        createdAt: pricing.before.plannedAt,
+        before: pricing.before,
+        after: correction.source,
+        discounts: pricing.discounts,
+        vatRate: replaced.vatRate,
+      });
+      return { maxNetHtCents: target, label: SUBSTITUTION_CEILING };
+    }
+  }
+}
+
+/** Au prix d'origine, le complément ne dépasse jamais la base que le bon perd. */
+function ensureTargetHeld(reference: string, composed: SupplementOutcome, target: number): void {
+  if (composed.seen.totalHtCents > target) {
+    throw new SubstitutionTargetMissedError(reference, composed.seen.totalHtCents, target);
+  }
+}
+
+/** `seen` vu par l'auteur, et celui d'aujourd'hui : la correction, le complément, le plafond, le prix. */
 export function sameSubstitutionSeen(actual: SubstitutionSeen, seen: SubstitutionSeen): boolean {
   return (
     sameDeliveredSeen(actual.correction, seen.correction) &&
     sameSupplementSeen(actual.supplement, seen.supplement) &&
-    actual.ceilingCents === seen.ceilingCents
+    actual.ceilingCents === seen.ceilingCents &&
+    actual.pricing === seen.pricing
   );
 }
 
