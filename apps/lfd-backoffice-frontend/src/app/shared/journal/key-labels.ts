@@ -466,6 +466,8 @@ export const KEY_LABELS_BY_TYPE: Readonly<
     totalHtCents: 'Montant (HT)',
     totalCents: 'Montant (TTC)',
     replaced: 'Article remplacé',
+    pairs: 'Articles remplacés et leurs remplaçants',
+    replacement: 'Remplacé par',
     correctionId: 'Correction du bon d’origine',
     ceilingCents: 'Ramené au prix de l’article remplacé (HT)',
     pricing: 'Prix du remplaçant',

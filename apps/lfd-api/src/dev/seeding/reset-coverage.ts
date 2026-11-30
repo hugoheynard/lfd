@@ -107,7 +107,12 @@ export const RESET_WIPED_TABLES: readonly CoveredTable[] = [
   { table: "public.order_shortfall", referencedBy: ["public.order_shortfall_decision"] },
   { table: "public.order_shortfall_decision", referencedBy: [] },
   { table: "public.backorder", referencedBy: [] },
-  { table: "public.order_supplement", referencedBy: [] },
+  {
+    table: "public.order_supplement",
+    // Les paires d'un remplacement tiennent leur lien.
+    referencedBy: ["public.order_supplement_replaced"],
+  },
+  { table: "public.order_supplement_replaced", referencedBy: [] },
   {
     table: "public.orders",
     referencedBy: [

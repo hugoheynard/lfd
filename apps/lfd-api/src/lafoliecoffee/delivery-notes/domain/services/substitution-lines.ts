@@ -1,9 +1,13 @@
 import type { SaleUnit } from "@lfd/money";
 
 import type { SupplementDraftInput } from "../../../orders/domain/entities/order-supplement.js";
+import type { SupplementSubstitutionPair } from "../../../orders/supplement/domain/entities/supplement-link.js";
 import type { DepartingQuantity } from "../../../orders/domain/entities/shortfall-decision.js";
 import type { DeliveryNote, DeliveryNoteSource } from "../entities/delivery-note.js";
-import { SubstitutionRefusedError } from "../errors/substitution-errors.js";
+import {
+  SubstitutionPairsMisalignedError,
+  SubstitutionRefusedError,
+} from "../errors/substitution-errors.js";
 
 /**
  * **Les lignes d'un remplacement, en pur** : chaque ligne retire un article du
@@ -32,6 +36,16 @@ export interface ReplacedArticle {
 export interface SubstitutionLineRequest {
   readonly replaced: ReplacedRequest;
   readonly replacementSku: string;
+}
+
+/** Une ligne saisie entière : l'article remplacé, et son remplaçant dans son unité. */
+export interface SubstitutionPairRequest {
+  readonly replaced: ReplacedRequest;
+  readonly replacement: {
+    readonly sku: string;
+    readonly quantity: number;
+    readonly saleUnit: SaleUnit;
+  };
 }
 
 /** Une ligne jugée : l'article remplacé tel que le bon le porte, et le SKU de son remplaçant. */
@@ -173,4 +187,29 @@ export function singleReplacedRateOf(reference: string, lines: readonly Substitu
     throw new SubstitutionRefusedError(reference, { kind: "mixed_vat_rates", rates });
   }
   return rate;
+}
+
+/**
+ * Les paires que le lien du complément range : chaque article remplacé tel
+ * que le bon le porte (son unité), et le remplaçant de SA ligne — la saisie
+ * et le jugement gardent le même ordre.
+ */
+export function pairsOf(
+  replaced: readonly ReplacedArticle[],
+  articles: { readonly lines: readonly SubstitutionPairRequest[] },
+): readonly SupplementSubstitutionPair[] {
+  return replaced.map((article, index) => {
+    const replacement = articles.lines[index]?.replacement;
+    if (replacement === undefined || articles.lines[index]?.replaced.sku !== article.sku) {
+      throw new SubstitutionPairsMisalignedError(article.sku);
+    }
+    return {
+      replaced: { sku: article.sku, quantity: article.quantity, saleUnit: article.saleUnit },
+      replacement: {
+        sku: replacement.sku,
+        quantity: replacement.quantity,
+        saleUnit: replacement.saleUnit,
+      },
+    };
+  });
 }

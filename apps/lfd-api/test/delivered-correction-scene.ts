@@ -72,12 +72,14 @@ export async function team(ctx: E2eContext): Promise<{
 }
 
 /**
- * Une commande au compte de `quantity` croissants, servie hier, passée trois
- * jours avant, sa ligne d'encaissement ouverte, puis remise maintenant.
+ * Une commande au compte de `quantity` croissants (et des `others` articles,
+ * s'il y en a), servie hier, passée trois jours avant, sa ligne
+ * d'encaissement ouverte, puis remise maintenant.
  */
 export async function remittedAccountOrder(
   ctx: E2eContext,
   quantity: number,
+  others: readonly { readonly sku: string; readonly quantity: number }[] = [],
 ): Promise<PlacedTestOrder> {
   sequence += 1;
   const company = await createCompany(ctx.prisma, { status: CompanyStatus.active });
@@ -92,7 +94,7 @@ export async function remittedAccountOrder(
     buyerUserId: buyer.id,
     companyId: company.id,
     servedAt: new Date(daysAgo(1)),
-    lines: [{ sku: CROISSANT, quantity }],
+    lines: [{ sku: CROISSANT, quantity }, ...others],
   });
   const placed = await ctx.prisma.order.findUniqueOrThrow({ where: { id: order.id } });
   await ctx.prisma.orderCollection.create({

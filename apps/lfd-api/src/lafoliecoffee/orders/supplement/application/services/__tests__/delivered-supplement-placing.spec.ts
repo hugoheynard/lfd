@@ -22,10 +22,13 @@ import { DeliveredSupplementPlacingService } from "../delivered-supplement-placi
 
 const LINES = [{ sku: "CRO", quantity: 2 }] as const;
 
+const BAGUETTE_FOR_CROISSANT = {
+  replaced: { sku: "BAG", quantity: 2, saleUnit: "piece" as const },
+  replacement: { sku: "CRO", quantity: 2, saleUnit: "piece" as const },
+};
+
 const SUBSTITUTION = {
-  replacedSku: "BAG",
-  replacedQuantity: 2,
-  replacedSaleUnit: "piece" as const,
+  pairs: [BAGUETTE_FOR_CROISSANT],
   correctionId: "cor_1",
   ceilingCents: 40,
   pricing: "as_ordered" as const,
@@ -101,17 +104,13 @@ describe("DeliveredSupplementPlacing — écrire un remplacement", () => {
     expect(h.links.added[0]?.state).toMatchObject({
       kind: "substitution",
       originOrderId: "ord_origin",
-      substitution: {
-        replacedSku: "BAG",
-        replacedQuantity: 2,
-        replacedSaleUnit: "piece",
-        correctionId: "cor_1",
-      },
+      substitution: { pairs: [BAGUETTE_FOR_CROISSANT], correctionId: "cor_1" },
     });
     expect(h.events.traced.map((event) => event.journalFact().payload)).toEqual([
       expect.objectContaining({
         kind: "substitution",
         replaced: { sku: "BAG", quantity: 2, saleUnit: "piece" },
+        pairs: [BAGUETTE_FOR_CROISSANT],
         correctionId: "cor_1",
         ceilingCents: 40,
         pricing: "as_ordered",

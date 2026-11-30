@@ -15,7 +15,9 @@ const saleUnitSchema = z.enum(["piece", "weight"]);
  * La forme rangée dans `rendered` : `{ note, undelivered, replacing? }`. Un
  * remplacement d'article (`le-pointage-et-les-rattrapages.md`, partie 7)
  * ajoute `replacedBy` à la ligne manquante, et `replacing` au bon du
- * complément ; absents, la version se relit comme avant.
+ * complément — chaque mention avec le remplaçant de sa paire
+ * (`replacement`, absent d'une version figée avant les paires) ; absents, la
+ * version se relit comme avant.
  */
 const renderedSchema = z.object({
   note: clientNoteSchema,
@@ -43,6 +45,13 @@ const renderedSchema = z.object({
         quantity: z.number().int().nonnegative(),
         saleUnit: saleUnitSchema,
         originOrderNumber: z.string(),
+        replacement: z
+          .object({
+            productName: z.string(),
+            quantity: z.number().int().nonnegative(),
+            saleUnit: saleUnitSchema,
+          })
+          .optional(),
       }),
     )
     .optional(),

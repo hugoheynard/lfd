@@ -32,10 +32,15 @@ export async function dropOrderRestrictedChildren(
   await prisma.deliveryNoteVersion.deleteMany({ where: { note: { order: orders } } });
   await prisma.deliveryNote.deleteMany({ where: { order: orders } });
   // Le complément constaté après coup tient sa commande, son origine et, pour
-  // un remplacement, la correction du bon d'origine : il part avant elle.
-  await prisma.orderSupplement.deleteMany({
-    where: { OR: [{ order: orders }, { originOrder: orders }] },
+  // un remplacement, la correction du bon d'origine : il part avant elle. Ses
+  // paires le tiennent, et leur déclencheur refuse le DELETE hors
+  // `orders.purge` — un réglage LOCAL, qui ne vit que dans une transaction.
+  const supplements = { OR: [{ order: orders }, { originOrder: orders }] };
+  await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SET LOCAL orders.purge = 'on'`;
+    await tx.orderSupplementReplaced.deleteMany({ where: { link: supplements } });
   });
+  await prisma.orderSupplement.deleteMany({ where: supplements });
   // Le livré corrigé tient sa commande ; une instruction retire aussi ses remplacées.
   await prisma.deliveryNoteCorrection.deleteMany({ where: { order: orders } });
   // Le reliquat tient sa commande d'origine et celle qui en est issue.

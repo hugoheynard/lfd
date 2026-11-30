@@ -15,30 +15,61 @@
 /// qui l'a constaté, sans clé étrangère, comme `orders.placed_by_staff_id`.
 /// Écrite une fois, jamais modifiée.
 model OrderSupplement {
-  orderId           String                  @id @map("order_id")
-  order             Order                   @relation("SupplementOrder", fields: [orderId], references: [id], onDelete: Restrict)
-  originOrderId     String                  @map("origin_order_id")
-  originOrder       Order                   @relation("SupplementOrigin", fields: [originOrderId], references: [id], onDelete: Restrict)
+  orderId           String                    @id @map("order_id")
+  order             Order                     @relation("SupplementOrder", fields: [orderId], references: [id], onDelete: Restrict)
+  originOrderId     String                    @map("origin_order_id")
+  originOrder       Order                     @relation("SupplementOrigin", fields: [originOrderId], references: [id], onDelete: Restrict)
   /// `supplement` | `substitution` (CHECK, valeurs irréversibles).
   kind              String
-  proposalId        String                  @unique @map("proposal_id")
-  recordedByStaffId String                  @map("recorded_by_staff_id")
-  recordedAt        DateTime                @map("recorded_at") @db.Timestamptz(3)
+  proposalId        String                    @unique @map("proposal_id")
+  recordedByStaffId String                    @map("recorded_by_staff_id")
+  recordedAt        DateTime                  @map("recorded_at") @db.Timestamptz(3)
   /// Le motif du geste, dans la liste du complément (CHECK).
-  reasonCode        String                  @map("reason_code")
+  reasonCode        String                    @map("reason_code")
   /// Le motif en toutes lettres, « Libellé — texte ».
   reason            String
-  /// L'article remplacé, tel que le bon remis de l'origine le porte.
-  replacedSku       String?                 @map("replaced_sku")
+  /// L'article remplacé de la PREMIÈRE paire, tel que le bon remis de
+  /// l'origine le porte. Écrit pour toujours, même quand le remplacement a
+  /// plusieurs paires : le CHECK `order_supplement_substitution_shape` l'exige.
+  /// Les paires sont dans `replacedPairs` ; un lien sans paire (écrit avant
+  /// elles) se relit par ces trois colonnes.
+  replacedSku       String?                   @map("replaced_sku")
   /// Des pièces, ou des grammes au poids.
-  replacedQuantity  Int?                    @map("replaced_quantity")
+  replacedQuantity  Int?                      @map("replaced_quantity")
   /// `piece` | `weight`.
-  replacedSaleUnit  String?                 @map("replaced_sale_unit")
+  replacedSaleUnit  String?                   @map("replaced_sale_unit")
   /// La correction du bon de l'origine qui retire l'article remplacé.
-  correctionId      String?                 @unique @map("correction_id")
-  correction        DeliveryNoteCorrection? @relation(fields: [correctionId], references: [id], onDelete: Restrict)
+  correctionId      String?                   @unique @map("correction_id")
+  correction        DeliveryNoteCorrection?   @relation(fields: [correctionId], references: [id], onDelete: Restrict)
+  replacedPairs     OrderSupplementReplaced[]
 
   @@index([originOrderId])
   @@map("order_supplement")
+  @@schema("public")
+}
+
+/// **Les paires d'un remplacement** (`le-pointage-et-les-rattrapages.md`,
+/// partie 7) : chaque ligne retire un article du bon remis de l'origine
+/// (`replaced*`) et le remplace par un autre (`replacement*`), dans l'ordre de
+/// la saisie (`rank`, dès 1). Écrites avec le lien, dans la même unité ; elles
+/// ne se modifient ni ne s'effacent (déclencheur
+/// `order_supplement_replaced_written_once`, qui ne cède qu'aux purges de dev
+/// sous `orders.purge`). Quantités en pièces, ou en grammes au poids.
+model OrderSupplementReplaced {
+  orderId             String          @map("order_id")
+  link                OrderSupplement @relation(fields: [orderId], references: [orderId], onDelete: Restrict)
+  /// Le rang de la paire dans la saisie, dès 1.
+  rank                Int
+  replacedSku         String          @map("replaced_sku")
+  replacedQuantity    Int             @map("replaced_quantity")
+  /// `piece` | `weight` (CHECK).
+  replacedSaleUnit    String          @map("replaced_sale_unit")
+  replacementSku      String          @map("replacement_sku")
+  replacementQuantity Int             @map("replacement_quantity")
+  /// `piece` | `weight` (CHECK).
+  replacementSaleUnit String          @map("replacement_sale_unit")
+
+  @@id([orderId, rank])
+  @@map("order_supplement_replaced")
   @@schema("public")
 }

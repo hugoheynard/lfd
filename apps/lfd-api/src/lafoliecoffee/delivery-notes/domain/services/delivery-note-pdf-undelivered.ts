@@ -17,7 +17,10 @@ const GAP = 3 * MM;
  * article remplacé (`le-pointage-et-les-rattrapages.md`, partie 7),
  * « 2 × Baguette tradition — remplacée par 2 × Pain de campagne (BL CMD-1050-1) ».
  * Le bon d'un complément de remplacement dit, lui, « En remplacement de
- * 2 × Baguette tradition (CMD-1042). ». `null` sans rien à dire.
+ * 2 × Baguette tradition (CMD-1042). » — et, quand il remplace plusieurs
+ * articles, chacun avec SON remplaçant : « En remplacement de 3 × Croissant
+ * par 2 × Brioche (CMD-1042), 2 × Pain aux raisins par 2 × Chausson
+ * (CMD-1042). ». `null` sans rien à dire.
  */
 export function undeliveredSentence(
   lines: readonly UndeliveredLine[],
@@ -49,10 +52,16 @@ function replacingSentence(replacing: readonly ReplacingMention[]): string | nul
   if (replacing.length === 0) {
     return null;
   }
-  const items = replacing.map(
-    (one) =>
-      `${saleQuantityText(one.quantity, one.saleUnit)} × ${one.productName} (${one.originOrderNumber})`,
-  );
+  const paired = replacing.length > 1;
+  const items = replacing.map((one) => {
+    const replaced = `${saleQuantityText(one.quantity, one.saleUnit)} × ${one.productName}`;
+    const by = one.replacement;
+    const named =
+      paired && by !== undefined
+        ? `${replaced} par ${saleQuantityText(by.quantity, by.saleUnit)} × ${by.productName}`
+        : replaced;
+    return `${named} (${one.originOrderNumber})`;
+  });
   return `En remplacement de ${items.join(", ")}.`;
 }
 

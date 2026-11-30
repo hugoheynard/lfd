@@ -30,7 +30,7 @@ import {
   type SubstitutionPreview,
   type SubstitutionRequest,
 } from "../../domain/ports/substitution.desk.js";
-import { ensureDistinctReplacements } from "../../domain/services/substitution-lines.js";
+import { ensureDistinctReplacements, pairsOf } from "../../domain/services/substitution-lines.js";
 import {
   sameSubstitutionSeen,
   type SubstitutionSeen,
@@ -163,9 +163,7 @@ export class SubstitutionDesking extends SubstitutionDesk {
     request: SubstitutionRequest,
   ): Promise<DeliveredSupplementPlaced> {
     const { correction, outcome } = judged;
-    // Le lien du complément porte la PREMIÈRE ligne : son CHECK exige un remplacé.
-    const [first] = outcome.replaced;
-    if (first === undefined) {
+    if (outcome.replaced.length === 0) {
       throw new SubstitutionWithoutLinesError(correction.outcome.source.orderNumber);
     }
     const recorded = await this.corrections.record(correction, request);
@@ -175,9 +173,7 @@ export class SubstitutionDesking extends SubstitutionDesk {
       reasonCode: request.reasonCode,
       reason: request.reason,
       substitution: {
-        replacedSku: first.sku,
-        replacedQuantity: first.quantity,
-        replacedSaleUnit: first.saleUnit,
+        pairs: pairsOf(outcome.replaced, request.articles),
         correctionId: recorded.id,
         ceilingCents: outcome.ceilingCents,
         pricing: request.pricing,

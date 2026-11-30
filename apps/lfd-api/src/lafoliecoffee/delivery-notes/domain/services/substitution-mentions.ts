@@ -9,44 +9,65 @@ import type { SubstitutedOnNote } from "./undelivered-lines.js";
  * qu'il remplace.
  */
 
-/** « En remplacement de 2 × Baguette tradition (CMD-1042) » : l'article, combien, et sa commande. */
+/**
+ * « En remplacement de 2 × Baguette tradition (CMD-1042) » : l'article, combien,
+ * sa commande — et le remplaçant de SA paire, que le bon nomme quand il en
+ * porte plusieurs. Absent d'une version figée avant les paires, qui se relit
+ * telle qu'elle est sortie.
+ */
 export interface ReplacingMention {
   readonly productName: string;
   readonly quantity: number;
   readonly saleUnit: SaleUnit;
   readonly originOrderNumber: string;
+  readonly replacement?: {
+    readonly productName: string;
+    readonly quantity: number;
+    readonly saleUnit: SaleUnit;
+  };
 }
 
-/** Les articles de ce bon remplacés par un autre — le bon d'une commande d'origine. */
+/** Les articles de ce bon remplacés par un autre, paire par paire — le bon d'une commande d'origine. */
 export function substitutedOnNote(
   substitutions: readonly OrderSubstitution[],
   note: { readonly orderId: string },
 ): readonly SubstitutedOnNote[] {
   return substitutions
     .filter((substitution) => substitution.originOrderId === note.orderId)
-    .map((substitution) => ({
-      sku: substitution.replaced.sku,
-      saleUnit: substitution.replaced.saleUnit,
-      replacedBy: substitution.replacements.map((replacement) => ({
-        productName: replacement.productName,
-        quantity: replacement.quantity,
-        saleUnit: replacement.saleUnit,
-        noteNumber: substitution.supplementNoteNumber,
+    .flatMap((substitution) =>
+      substitution.pairs.map(({ replaced, replacement }) => ({
+        sku: replaced.sku,
+        saleUnit: replaced.saleUnit,
+        replacedBy: [
+          {
+            productName: replacement.productName,
+            quantity: replacement.quantity,
+            saleUnit: replacement.saleUnit,
+            noteNumber: substitution.supplementNoteNumber,
+          },
+        ],
       })),
-    }));
+    );
 }
 
-/** Ce que ce bon remplace — le bon d'un complément de remplacement. */
+/** Ce que ce bon remplace, paire par paire — le bon d'un complément de remplacement. */
 export function replacingOf(
   substitutions: readonly OrderSubstitution[],
   note: { readonly orderId: string },
 ): readonly ReplacingMention[] {
   return substitutions
     .filter((substitution) => substitution.supplementOrderId === note.orderId)
-    .map((substitution) => ({
-      productName: substitution.replaced.productName,
-      quantity: substitution.replaced.quantity,
-      saleUnit: substitution.replaced.saleUnit,
-      originOrderNumber: substitution.originOrderNumber,
-    }));
+    .flatMap((substitution) =>
+      substitution.pairs.map(({ replaced, replacement }) => ({
+        productName: replaced.productName,
+        quantity: replaced.quantity,
+        saleUnit: replaced.saleUnit,
+        originOrderNumber: substitution.originOrderNumber,
+        replacement: {
+          productName: replacement.productName,
+          quantity: replacement.quantity,
+          saleUnit: replacement.saleUnit,
+        },
+      })),
+    );
 }

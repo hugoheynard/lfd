@@ -19,8 +19,27 @@ function substitutionOf(originOrderId: string): OrderSubstitution {
     supplementOrderId: "ord_160",
     supplementOrderNumber: "ORD-160",
     supplementNoteNumber: "BL-160-1",
-    replaced: { sku: CROISSANT.sku, productName: "Croissant", quantity: 3, saleUnit: "piece" },
-    replacements: [{ sku: "BRI", productName: "Brioche", quantity: 2, saleUnit: "piece" }],
+    pairs: [
+      {
+        replaced: { sku: CROISSANT.sku, productName: "Croissant", quantity: 3, saleUnit: "piece" },
+        replacement: { sku: "BRI", productName: "Brioche", quantity: 2, saleUnit: "piece" },
+      },
+    ],
+  };
+}
+
+/** Deux paires en un geste : les croissants par des brioches, le pain par une fougasse. */
+function twoPairsOf(originOrderId: string): OrderSubstitution {
+  const one = substitutionOf(originOrderId);
+  return {
+    ...one,
+    pairs: [
+      ...one.pairs,
+      {
+        replaced: { sku: BREAD.sku, productName: "Pain", quantity: 1, saleUnit: "piece" },
+        replacement: { sku: "FOU", productName: "Fougasse", quantity: 1, saleUnit: "piece" },
+      },
+    ],
   };
 }
 
@@ -52,6 +71,23 @@ describe("le bon de la commande d'origine", () => {
     expect(replacingOf([substitutionOf(state.orderId)], state)).toEqual([]);
   });
 
+  it("🔴 deux paires : chaque article manquant dit SON remplaçant, jamais tous", () => {
+    const note = handedOverNote();
+    const lines = note.lines.map((line) => ({
+      ...line,
+      quantity: line.quantity - (line.sku === CROISSANT.sku ? 3 : 1),
+    }));
+    const state = { ...note, lines };
+    const substituted = substitutedOnNote([twoPairsOf(state.orderId)], state);
+
+    const undelivered = undeliveredOf([BREAD, CROISSANT], [state], state, substituted);
+
+    expect(undeliveredSentence(undelivered)).toBe(
+      "Non livré : 1 × Pain de campagne — remplacée par 1 × Fougasse (BL BL-160-1), " +
+        "3 × Croissant — remplacée par 2 × Brioche (BL BL-160-1).",
+    );
+  });
+
   it("un remplacement d'une autre commande ne dit rien ici", () => {
     const state = handedOverNote();
 
@@ -66,9 +102,42 @@ describe("le bon du complément", () => {
     const replacing = replacingOf([substitutionOf("ord_origin")], supplementNote);
 
     expect(replacing).toEqual([
-      { productName: "Croissant", quantity: 3, saleUnit: "piece", originOrderNumber: "ORD-142" },
+      {
+        productName: "Croissant",
+        quantity: 3,
+        saleUnit: "piece",
+        originOrderNumber: "ORD-142",
+        replacement: { productName: "Brioche", quantity: 2, saleUnit: "piece" },
+      },
     ]);
     expect(undeliveredSentence([], replacing)).toBe("En remplacement de 3 × Croissant (ORD-142).");
+  });
+
+  it("🔴 deux paires : chaque article remplacé avec SON remplaçant", () => {
+    const supplementNote = { ...handedOverNote(), orderId: "ord_160" };
+
+    const replacing = replacingOf([twoPairsOf("ord_origin")], supplementNote);
+
+    expect(undeliveredSentence([], replacing)).toBe(
+      "En remplacement de 3 × Croissant par 2 × Brioche (ORD-142), 1 × Pain par 1 × Fougasse (ORD-142).",
+    );
+  });
+
+  it("une mention figée avant les paires se dit comme alors", () => {
+    expect(
+      undeliveredSentence(
+        [],
+        [
+          {
+            productName: "Croissant",
+            quantity: 3,
+            saleUnit: "piece",
+            originOrderNumber: "ORD-142",
+          },
+          { productName: "Pain", quantity: 1, saleUnit: "piece", originOrderNumber: "ORD-142" },
+        ],
+      ),
+    ).toBe("En remplacement de 3 × Croissant (ORD-142), 1 × Pain (ORD-142).");
   });
 
   it("rien à dire : aucune mention", () => {

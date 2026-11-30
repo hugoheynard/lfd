@@ -83,6 +83,8 @@ async function purgeOrderChildren(
     }),
     // Le complément constaté après coup tient sa commande, son origine et,
     // pour un remplacement, la correction du bon d'origine, retirée plus loin.
+    // Ses paires le tiennent : elles partent avant lui, sous `orders.purge`.
+    await purgeSubstitutionPairs(tx, orderIds),
     await tx.orderSupplement.deleteMany({
       where: {
         OR: [{ orderId: { in: [...orderIds] } }, { originOrderId: { in: [...orderIds] } }],
@@ -100,6 +102,21 @@ async function purgeOrderChildren(
     // tables `order_refund*` n'ont plus de clé vers `orders` ; leurs lignes
     // restent orphelines en dev jusqu'à P2, sans lecteur.
   ];
+}
+
+/** Les paires d'un remplacement : leur déclencheur refuse le DELETE, sauf sous `orders.purge`. */
+async function purgeSubstitutionPairs(
+  tx: PurgeClient,
+  orderIds: readonly string[],
+): Promise<{ readonly count: number }> {
+  await tx.$executeRaw`SET LOCAL orders.purge = 'on'`;
+  return tx.orderSupplementReplaced.deleteMany({
+    where: {
+      link: {
+        OR: [{ orderId: { in: [...orderIds] } }, { originOrderId: { in: [...orderIds] } }],
+      },
+    },
+  });
 }
 
 /** Les projets de hausse par carte (plan S2, §2.3) : le déclencheur cède à `orders.purge`. */

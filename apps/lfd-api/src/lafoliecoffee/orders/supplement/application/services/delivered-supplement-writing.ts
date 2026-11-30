@@ -120,9 +120,7 @@ export class DeliveredSupplementWriting {
         ? {}
         : {
             substitution: {
-              replacedSku: substitution.replacedSku,
-              replacedQuantity: substitution.replacedQuantity,
-              replacedSaleUnit: substitution.replacedSaleUnit,
+              pairs: substitution.pairs,
               correctionId: substitution.correctionId,
             },
           }),

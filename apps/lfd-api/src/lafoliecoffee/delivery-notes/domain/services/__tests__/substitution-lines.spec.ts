@@ -6,9 +6,13 @@ import {
 } from "../../../../orders/domain/entities/__tests__/supplement-origin.fixture.js";
 import type { OrderLineInput } from "../../../../orders/domain/value-objects/order-line.js";
 import { DeliveryNote, type DeliveryNoteSource } from "../../entities/delivery-note.js";
-import { SubstitutionRefusedError } from "../../errors/substitution-errors.js";
+import {
+  SubstitutionPairsMisalignedError,
+  SubstitutionRefusedError,
+} from "../../errors/substitution-errors.js";
 import type { DeliveryNoteSourceLine } from "../../value-objects/delivery-note-line.js";
 import { deliveredCorrectionOutcomeOf } from "../delivered-correction-outcome.js";
+import { pairsOf } from "../substitution-lines.js";
 import {
   substitutionDepartingOf,
   substitutionOutcomeOf,
@@ -279,5 +283,44 @@ describe("plusieurs lignes en un geste (`plan-prix-du-remplacement.md`, § 6.2)"
         ),
       ),
     ).toBe("delivery_notes.substitution.replaced_not_on_note");
+  });
+});
+
+describe("pairsOf — les paires que le lien du complément range", () => {
+  const replaced = (sku: string, quantity: number) => ({
+    sku,
+    productName: sku,
+    quantity,
+    saleUnit: "piece" as const,
+    vatRate: 5.5,
+  });
+  const line = (sku: string, quantity: number, by: string, byQuantity: number) => ({
+    replaced: { sku, quantity },
+    replacement: { sku: by, quantity: byQuantity, saleUnit: "piece" as const },
+  });
+
+  it("🔴 chaque article remplacé avec le remplaçant de SA ligne, dans l'ordre de la saisie", () => {
+    const pairs = pairsOf([replaced("CRO", 10), replaced("RAI", 4)], {
+      lines: [line("CRO", 10, "PAC", 8), line("RAI", 4, "CHA", 4)],
+    });
+
+    expect(pairs).toEqual([
+      {
+        replaced: { sku: "CRO", quantity: 10, saleUnit: "piece" },
+        replacement: { sku: "PAC", quantity: 8, saleUnit: "piece" },
+      },
+      {
+        replaced: { sku: "RAI", quantity: 4, saleUnit: "piece" },
+        replacement: { sku: "CHA", quantity: 4, saleUnit: "piece" },
+      },
+    ]);
+  });
+
+  it("refuse un jugement qui ne suit plus la saisie : les paires seraient fausses", () => {
+    expect(() =>
+      pairsOf([replaced("RAI", 4), replaced("CRO", 10)], {
+        lines: [line("CRO", 10, "PAC", 8), line("RAI", 4, "CHA", 4)],
+      }),
+    ).toThrow(SubstitutionPairsMisalignedError);
   });
 });

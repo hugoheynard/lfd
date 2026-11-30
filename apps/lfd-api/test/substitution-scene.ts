@@ -28,10 +28,19 @@ export interface SubstitutionSeed {
   readonly pricing: SubstitutionPricing;
 }
 
-/** Le corps de la saisie : une ligne, et le prix. */
-export function substitutionBodyOf(seed: SubstitutionSeed) {
+/** Plusieurs lignes remplacées en un geste, et le prix. */
+export interface SubstitutionLinesSeed {
+  readonly lines: readonly Omit<SubstitutionSeed, "pricing">[];
+  readonly pricing: SubstitutionPricing;
+}
+
+/** Le corps de la saisie : ses lignes, et le prix. */
+export function substitutionBodyOf(seed: SubstitutionSeed | SubstitutionLinesSeed) {
   return {
-    lines: [{ replaced: seed.replaced, replacement: seed.replacement }],
+    lines:
+      "lines" in seed
+        ? seed.lines.map(({ replaced, replacement }) => ({ replaced, replacement }))
+        : [{ replaced: seed.replaced, replacement: seed.replacement }],
     pricing: seed.pricing,
   };
 }
@@ -40,7 +49,7 @@ export function substitutionBodyOf(seed: SubstitutionSeed) {
 export async function substitutionPreviewOf(
   agent: Agent,
   orderId: string,
-  articles: SubstitutionSeed,
+  articles: SubstitutionSeed | SubstitutionLinesSeed,
 ): Promise<SubstitutionPreviewView> {
   return jsonBody<SubstitutionPreviewView>(
     await agent
@@ -54,7 +63,7 @@ export async function substitutionPreviewOf(
 export async function proposeSubstitution(
   agent: Agent,
   orderId: string,
-  articles: SubstitutionSeed,
+  articles: SubstitutionSeed | SubstitutionLinesSeed,
 ): Promise<{ readonly proposalId: string; readonly seen: SubstitutionSeenView }> {
   const preview = await substitutionPreviewOf(agent, orderId, articles);
   if (preview.kind !== "possible") {

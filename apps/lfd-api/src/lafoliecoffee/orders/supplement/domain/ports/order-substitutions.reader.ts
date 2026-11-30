@@ -21,9 +21,17 @@ export interface OrderSubstitution {
   readonly supplementOrderNumber: string;
   /** Le bon du complément, `null` tant qu'il n'existe pas (dans l'unité qui l'écrit). */
   readonly supplementNoteNumber: string | null;
+  /**
+   * Les paires, dans l'ordre de la saisie : l'article remplacé sur le bon
+   * d'origine, et SON remplaçant sur le complément. Une au moins.
+   */
+  readonly pairs: readonly SubstitutedPair[];
+}
+
+/** Une paire d'un remplacement : « 3 × Croissant — remplacé par 2 × Brioche ». */
+export interface SubstitutedPair {
   readonly replaced: SubstitutedArticle;
-  /** Les lignes du complément, dans leur ordre. */
-  readonly replacements: readonly SubstitutedArticle[];
+  readonly replacement: SubstitutedArticle;
 }
 
 /**

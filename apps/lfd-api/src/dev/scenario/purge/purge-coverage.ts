@@ -79,7 +79,13 @@ export const SCENARIO_PURGED_TABLES: readonly PurgedTable[] = [
   { table: "public.day_change", purgedIn: COMMERCE, referencedBy: [] },
   { table: "public.order_shortfall_decision", purgedIn: COMMERCE, referencedBy: [] },
   { table: "public.backorder", purgedIn: COMMERCE, referencedBy: [] },
-  { table: "public.order_supplement", purgedIn: COMMERCE, referencedBy: [] },
+  {
+    table: "public.order_supplement",
+    purgedIn: COMMERCE,
+    // Les paires d'un remplacement tiennent leur lien ; elles partent avant lui.
+    referencedBy: ["public.order_supplement_replaced"],
+  },
+  { table: "public.order_supplement_replaced", purgedIn: COMMERCE, referencedBy: [] },
   {
     table: "public.order_shortfall",
     purgedIn: COMMERCE,

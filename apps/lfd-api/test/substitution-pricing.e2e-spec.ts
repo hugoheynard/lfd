@@ -7,12 +7,15 @@
  *   taux, la TVA et le TTC de la facture sont ceux d'avant, au centime —
  *   quantités égales ou différentes ;
  * - « au prix du remplacement » : aucun plafond, le client paie plus ;
- * - une proposition rangée avant le choix du prix se valide toujours.
+ * - une proposition rangée avant le choix du prix se valide toujours ;
+ * - deux lignes au même taux en un geste : le lien range ses paires, les
+ *   bons les disent paire par paire, la facture reste au centime.
  *
  * Doublée : la signature du jeton (le jeton EST le `sub`).
  */
 import { MonthlyInvoicingReader } from "../src/lafoliecoffee/accounting/domain/ports/monthly-invoicing.reader.js";
 import { simulateInvoiceDossier } from "../src/lafoliecoffee/accounting/domain/services/invoice-dossier.js";
+import { OrderSubstitutionsReader } from "../src/lafoliecoffee/orders/supplement/domain/ports/order-substitutions.reader.js";
 import { SubstitutionDesk } from "../src/lafoliecoffee/delivery-notes/domain/ports/substitution.desk.js";
 import { approve, CROISSANT, remittedAccountOrder, team } from "./delivered-correction-scene.js";
 import { supplementStateOf } from "./delivered-supplement-scene.js";
@@ -21,8 +24,14 @@ import { bootstrapE2e, type E2eContext } from "./e2e-harness.js";
 import {
   PAIN_AU_CHOCOLAT,
   proposeSubstitution,
+  type SubstitutionLinesSeed,
   type SubstitutionSeed,
 } from "./substitution-scene.js";
+
+/** Le pain aux raisins du semis, 2,50 € HT, au taux du croissant. */
+const PAIN_AUX_RAISINS = "VIE-004-1";
+/** Le chausson aux pommes du semis, 3,00 € HT : plus cher que le pain aux raisins. */
+const CHAUSSON = "VIE-005-1";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -61,9 +70,12 @@ async function invoiceOf(originId: string, orderIds: readonly string[]) {
 }
 
 /** `replaced` croissants sur 5 remplacés par `quantity` pains au chocolat, au prix `pricing`. */
-async function substituted(seed: SubstitutionSeed) {
+async function substituted(
+  seed: SubstitutionSeed | SubstitutionLinesSeed,
+  others: readonly { readonly sku: string; readonly quantity: number }[] = [],
+) {
   const { author, approver } = await team(ctx);
-  const origin = await remittedAccountOrder(ctx, 5);
+  const origin = await remittedAccountOrder(ctx, 5, others);
   const before = await invoiceOf(origin.id, [origin.id]);
   const { proposalId, seen } = await proposeSubstitution(author.agent, origin.id, seed);
   const approval = await approve(ctx, approver.agent, proposalId);
@@ -185,5 +197,166 @@ describe("une proposition rangée à une ligne, au prix choisi", () => {
     const placed = await supplementStateOf(ctx, String(approval.result["supplementOrderId"]));
     expect(placed.totalCents).toBe(seen.supplement.totalCents);
     expect(placed.discountCents).toBe(seen.ceilingCents);
+  });
+});
+
+describe("deux lignes en un geste, au prix d'origine", () => {
+  /** 2 croissants → 2 pains au chocolat, 2 pains aux raisins → 2 chaussons : tous plus chers, même taux. */
+  const TWO_LINES: SubstitutionLinesSeed = {
+    lines: [
+      {
+        replaced: { sku: CROISSANT, quantity: 2 },
+        replacement: { sku: PAIN_AU_CHOCOLAT, quantity: 2 },
+      },
+      {
+        replaced: { sku: PAIN_AUX_RAISINS, quantity: 2 },
+        replacement: { sku: CHAUSSON, quantity: 2 },
+      },
+    ],
+    pricing: "as_ordered",
+  };
+
+  it("🔴 validée : base de chaque taux, TVA et TTC de la facture du mois inchangés au centime", async () => {
+    const { seen, before, after } = await substituted(TWO_LINES, [
+      { sku: PAIN_AUX_RAISINS, quantity: 4 },
+    ]);
+
+    expect(seen.pricing).toBe("as_ordered");
+    expect(seen.ceilingCents).toBeGreaterThan(0);
+    expect(after.categories).toEqual(before.categories);
+    expect(after.totalCents).toBe(before.totalCents);
+  });
+
+  it("🔴 le lien range ses deux paires, la première aussi dans ses colonnes, et les bons les disent paire par paire", async () => {
+    const { origin, supplementId } = await substituted(TWO_LINES, [
+      { sku: PAIN_AUX_RAISINS, quantity: 4 },
+    ]);
+
+    expect(
+      await ctx.prisma.orderSupplement.findUniqueOrThrow({
+        where: { orderId: supplementId },
+        select: { replacedSku: true, replacedQuantity: true, replacedSaleUnit: true },
+      }),
+    ).toEqual({ replacedSku: CROISSANT, replacedQuantity: 2, replacedSaleUnit: "piece" });
+    expect(
+      await ctx.prisma.orderSupplementReplaced.findMany({
+        where: { orderId: supplementId },
+        orderBy: { rank: "asc" },
+        select: { rank: true, replacedSku: true, replacementSku: true, replacementQuantity: true },
+      }),
+    ).toEqual([
+      { rank: 1, replacedSku: CROISSANT, replacementSku: PAIN_AU_CHOCOLAT, replacementQuantity: 2 },
+      { rank: 2, replacedSku: PAIN_AUX_RAISINS, replacementSku: CHAUSSON, replacementQuantity: 2 },
+    ]);
+    const supplementVersion = await ctx.prisma.deliveryNoteVersion.findFirstOrThrow({
+      where: { note: { orderId: supplementId } },
+      select: { rendered: true },
+    });
+    expect(supplementVersion.rendered).toMatchObject({
+      replacing: [
+        {
+          productName: "Croissant",
+          quantity: 2,
+          originOrderNumber: origin.orderNumber,
+          replacement: { productName: "Pain au chocolat", quantity: 2 },
+        },
+        {
+          productName: "Pain aux raisins",
+          quantity: 2,
+          originOrderNumber: origin.orderNumber,
+          replacement: { productName: "Chausson aux pommes", quantity: 2 },
+        },
+      ],
+    });
+  });
+
+  it("🔴 le bon d'origine dit, sous « Non livré », chaque article avec SON remplaçant", async () => {
+    const { origin } = await substituted(TWO_LINES, [{ sku: PAIN_AUX_RAISINS, quantity: 4 }]);
+
+    const [substitution] = await ctx.app.get(OrderSubstitutionsReader).substitutionsOf([origin.id]);
+    const supplementNote = substitution?.supplementNoteNumber;
+    expect(
+      substitution?.pairs.map(({ replaced, replacement }) => [replaced.sku, replacement.sku]),
+    ).toEqual([
+      [CROISSANT, PAIN_AU_CHOCOLAT],
+      [PAIN_AUX_RAISINS, CHAUSSON],
+    ]);
+    const originVersion = await ctx.prisma.deliveryNoteVersion.findFirstOrThrow({
+      where: { note: { orderId: origin.id } },
+      orderBy: { contentVersion: "desc" },
+      select: { rendered: true },
+    });
+    const rendered = originVersion.rendered;
+    const undelivered =
+      typeof rendered === "object" && rendered !== null && !Array.isArray(rendered)
+        ? rendered["undelivered"]
+        : null;
+    expect(undelivered).toEqual(
+      expect.arrayContaining([
+        {
+          productName: "Croissant",
+          quantity: 2,
+          saleUnit: "piece",
+          replacedBy: [
+            {
+              productName: "Pain au chocolat",
+              quantity: 2,
+              saleUnit: "piece",
+              noteNumber: supplementNote,
+            },
+          ],
+        },
+        {
+          productName: "Pain aux raisins",
+          quantity: 2,
+          saleUnit: "piece",
+          replacedBy: [
+            {
+              productName: "Chausson aux pommes",
+              quantity: 2,
+              saleUnit: "piece",
+              noteNumber: supplementNote,
+            },
+          ],
+        },
+      ]),
+    );
+  });
+
+  it("un lien sans paire rangée (écrit avant elles) se relit par ses colonnes : une paire", async () => {
+    const { origin } = await substituted(painsFor(2, 2, "as_ordered"));
+    // Un lien d'avant la table des paires : ses lignes enfant n'existent pas.
+    await ctx.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SET LOCAL orders.purge = 'on'`;
+      await tx.orderSupplementReplaced.deleteMany({});
+    });
+
+    const [substitution] = await ctx.app.get(OrderSubstitutionsReader).substitutionsOf([origin.id]);
+
+    expect(substitution?.pairs).toEqual([
+      {
+        replaced: { sku: CROISSANT, productName: "Croissant", quantity: 2, saleUnit: "piece" },
+        replacement: {
+          sku: PAIN_AU_CHOCOLAT,
+          productName: "Pain au chocolat",
+          quantity: 2,
+          saleUnit: "piece",
+        },
+      },
+    ]);
+  });
+
+  it("🔴 une paire ne se modifie ni ne s'efface", async () => {
+    const { supplementId } = await substituted(TWO_LINES, [{ sku: PAIN_AUX_RAISINS, quantity: 4 }]);
+
+    await expect(
+      ctx.prisma.orderSupplementReplaced.updateMany({
+        where: { orderId: supplementId },
+        data: { replacementQuantity: 1 },
+      }),
+    ).rejects.toThrow(/order_supplement_replaced_written_once/);
+    await expect(
+      ctx.prisma.orderSupplementReplaced.deleteMany({ where: { orderId: supplementId } }),
+    ).rejects.toThrow(/order_supplement_replaced_written_once/);
   });
 });

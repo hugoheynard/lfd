@@ -6,6 +6,7 @@ import {
   OrderSubstitutionsReader,
   type OrderSubstitution,
   type SubstitutedArticle,
+  type SubstitutedPair,
 } from "../domain/ports/order-substitutions.reader.js";
 
 /** La sorte d'un lien de remplacement (CHECK `order_supplement_kind_known`). */
@@ -30,11 +31,41 @@ const ARTICLE_SELECT = {
   saleUnit: true,
 } as const;
 
+/** Une ligne de commande, telle que la lecture la sélectionne. */
+interface NamedLine {
+  readonly sku: string;
+  readonly productNameSnapshot: string;
+  readonly quantity: number;
+  readonly saleUnit: string;
+}
+
+/** Ce que la lecture rend d'un lien : ses colonnes (la première paire) et ses paires rangées. */
+interface LinkRow {
+  readonly orderId: string;
+  readonly replacedSku: string | null;
+  readonly replacedQuantity: number | null;
+  readonly replacedSaleUnit: string | null;
+  readonly replacedPairs: readonly {
+    readonly replacedSku: string;
+    readonly replacedQuantity: number;
+    readonly replacedSaleUnit: string;
+    readonly replacementSku: string;
+    readonly replacementQuantity: number;
+    readonly replacementSaleUnit: string;
+  }[];
+  readonly order: { readonly lines: readonly NamedLine[] };
+  readonly originOrder: { readonly lines: readonly NamedLine[] };
+}
+
 /**
  * L'adaptateur de {@link OrderSubstitutionsReader} : une lecture des liens de
  * remplacement des commandes demandées, avec le numéro des deux commandes,
- * le nom de l'article remplacé sur l'origine, les lignes du complément et
- * son premier bon.
+ * leurs paires (`order_supplement_replaced`), le nom de chaque article sur sa
+ * commande et le premier bon du complément.
+ *
+ * Un lien sans paire rangée — écrit avant `order_supplement_replaced` — se
+ * relit par ses colonnes `replaced_*` : une paire, dont le remplaçant est la
+ * première ligne du complément (un remplacement d'alors n'en avait qu'une).
  */
 @Injectable()
 export class PrismaOrderSubstitutionsReader extends OrderSubstitutionsReader {
@@ -59,6 +90,17 @@ export class PrismaOrderSubstitutionsReader extends OrderSubstitutionsReader {
         replacedSku: true,
         replacedQuantity: true,
         replacedSaleUnit: true,
+        replacedPairs: {
+          orderBy: { rank: "asc" },
+          select: {
+            replacedSku: true,
+            replacedQuantity: true,
+            replacedSaleUnit: true,
+            replacementSku: true,
+            replacementQuantity: true,
+            replacementSaleUnit: true,
+          },
+        },
         order: {
           select: {
             orderNumber: true,
@@ -69,40 +111,70 @@ export class PrismaOrderSubstitutionsReader extends OrderSubstitutionsReader {
         originOrder: { select: { orderNumber: true, lines: { select: ARTICLE_SELECT } } },
       },
     });
-    return rows.map((row) => {
-      const { replacedSku, replacedQuantity, replacedSaleUnit } = row;
-      if (replacedSku === null || replacedQuantity === null || replacedSaleUnit === null) {
-        throw new SubstitutionUnreadableError(row.orderId);
-      }
-      const named = row.originOrder.lines.find((line) => line.sku === replacedSku);
-      return {
-        originOrderId: row.originOrderId,
-        originOrderNumber: row.originOrder.orderNumber,
-        supplementOrderId: row.orderId,
-        supplementOrderNumber: row.order.orderNumber,
-        supplementNoteNumber: row.order.deliveryNotes[0]?.number ?? null,
-        replaced: {
-          sku: replacedSku,
-          productName: named?.productNameSnapshot ?? replacedSku,
-          quantity: replacedQuantity,
-          saleUnit: replacedSaleUnit === "weight" ? "weight" : "piece",
-        },
-        replacements: row.order.lines.map(articleOf),
-      };
-    });
+    return rows.map((row) => ({
+      originOrderId: row.originOrderId,
+      originOrderNumber: row.originOrder.orderNumber,
+      supplementOrderId: row.orderId,
+      supplementOrderNumber: row.order.orderNumber,
+      supplementNoteNumber: row.order.deliveryNotes[0]?.number ?? null,
+      pairs: pairsOf(row),
+    }));
   }
 }
 
-function articleOf(line: {
-  readonly sku: string;
-  readonly productNameSnapshot: string;
-  readonly quantity: number;
-  readonly saleUnit: string;
-}): SubstitutedArticle {
+/** Les paires rangées, ou la paire que les colonnes du lien portent. */
+function pairsOf(row: LinkRow): readonly SubstitutedPair[] {
+  if (row.replacedPairs.length > 0) {
+    return row.replacedPairs.map((pair) => ({
+      replaced: articleOf(
+        row.originOrder.lines,
+        pair.replacedSku,
+        pair.replacedQuantity,
+        pair.replacedSaleUnit,
+      ),
+      replacement: articleOf(
+        row.order.lines,
+        pair.replacementSku,
+        pair.replacementQuantity,
+        pair.replacementSaleUnit,
+      ),
+    }));
+  }
+  const { replacedSku, replacedQuantity, replacedSaleUnit } = row;
+  const [replacement] = row.order.lines;
+  if (
+    replacedSku === null ||
+    replacedQuantity === null ||
+    replacedSaleUnit === null ||
+    replacement === undefined
+  ) {
+    throw new SubstitutionUnreadableError(row.orderId);
+  }
+  return [
+    {
+      replaced: articleOf(row.originOrder.lines, replacedSku, replacedQuantity, replacedSaleUnit),
+      replacement: articleOf(
+        row.order.lines,
+        replacement.sku,
+        replacement.quantity,
+        replacement.saleUnit,
+      ),
+    },
+  ];
+}
+
+/** L'article nommé comme sa commande le porte ; son SKU s'il n'y figure pas. */
+function articleOf(
+  lines: readonly NamedLine[],
+  sku: string,
+  quantity: number,
+  saleUnit: string,
+): SubstitutedArticle {
+  const named = lines.find((line) => line.sku === sku);
   return {
-    sku: line.sku,
-    productName: line.productNameSnapshot,
-    quantity: line.quantity,
-    saleUnit: line.saleUnit === "weight" ? "weight" : "piece",
+    sku,
+    productName: named?.productNameSnapshot ?? sku,
+    quantity,
+    saleUnit: saleUnit === "weight" ? "weight" : "piece",
   };
 }

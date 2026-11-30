@@ -120,3 +120,14 @@ export class SubstitutionWithoutLinesError extends TechnicalError {
     );
   }
 }
+
+/** Les articles jugés ne suivent plus l'ordre de la saisie : les paires du lien seraient fausses. */
+export class SubstitutionPairsMisalignedError extends TechnicalError {
+  constructor(sku: string) {
+    super(
+      "delivery_notes.substitution.pairs_misaligned",
+      `Le remplacement de l'article ${sku} ne retrouve pas sa ligne dans la saisie : rien n'a été écrit. ` +
+        "Signalez ce cas à l'équipe technique.",
+    );
+  }
+}

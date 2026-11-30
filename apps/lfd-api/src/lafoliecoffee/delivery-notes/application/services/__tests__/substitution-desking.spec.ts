@@ -207,9 +207,12 @@ describe("SubstitutionDesk — le geste", () => {
         reasonCode: "substitution_not_declared",
         reason: "Article remplacé non saisi — plus de croissants",
         substitution: {
-          replacedSku: "CRO",
-          replacedQuantity: 2,
-          replacedSaleUnit: "piece",
+          pairs: [
+            {
+              replaced: { sku: "CRO", quantity: 2, saleUnit: "piece" },
+              replacement: { sku: "PAI-CAMPAGNE", quantity: 2, saleUnit: "piece" },
+            },
+          ],
           correctionId: correction?.id,
           ceilingCents: 200,
           pricing: "legacy_ceiling",

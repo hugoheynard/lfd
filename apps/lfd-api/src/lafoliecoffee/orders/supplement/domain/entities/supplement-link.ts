@@ -33,22 +33,33 @@ export class SupplementLinkSubstitutionError extends DomainError {
   constructor() {
     super(
       "orders.supplement.substitution_shape",
-      "Un remplacement nomme l'article remplacé, sa quantité et la correction du bon d'origine, " +
-        "et un complément n'en nomme aucun : rien n'a été fait.",
+      "Un remplacement nomme chaque article remplacé et son remplaçant, leurs quantités et la " +
+        "correction du bon d'origine, et un complément n'en nomme aucun : rien n'a été fait.",
     );
   }
 }
 
+/** Un article d'une paire, dans l'unité de sa ligne : des pièces, ou des grammes au poids. */
+export interface SubstitutedQuantity {
+  readonly sku: string;
+  readonly quantity: number;
+  readonly saleUnit: SaleUnit;
+}
+
+/** Une paire d'un remplacement : l'article retiré du bon d'origine, et celui qui le remplace. */
+export interface SupplementSubstitutionPair {
+  readonly replaced: SubstitutedQuantity;
+  readonly replacement: SubstitutedQuantity;
+}
+
 /**
  * Ce qu'un remplacement remplace (`le-pointage-et-les-rattrapages.md`,
- * partie 7) : l'article du bon remis de l'origine, dans l'unité de sa ligne,
- * et la correction qui l'en retire, écrite dans la même unité.
+ * partie 7) : ses paires, dans l'ordre de la saisie — une au moins —, et la
+ * correction qui retire les articles remplacés du bon de l'origine, écrite
+ * dans la même unité.
  */
 export interface SupplementSubstitution {
-  readonly replacedSku: string;
-  /** Des pièces, ou des grammes au poids. */
-  readonly replacedQuantity: number;
-  readonly replacedSaleUnit: SaleUnit;
+  readonly pairs: readonly SupplementSubstitutionPair[];
   readonly correctionId: string;
 }
 
@@ -97,7 +108,7 @@ export class SupplementLink {
   }
 }
 
-/** `substitution` porte ce qu'il remplace, en entier positif ; `supplement` n'en porte rien. */
+/** `substitution` porte au moins une paire, en entiers positifs ; `supplement` n'en porte rien. */
 function substitutionFits(
   kind: SupplementKind,
   substitution: SupplementSubstitution | undefined,
@@ -107,9 +118,29 @@ function substitutionFits(
   }
   return (
     substitution !== undefined &&
-    substitution.replacedSku.trim() !== "" &&
     substitution.correctionId !== "" &&
-    Number.isInteger(substitution.replacedQuantity) &&
-    substitution.replacedQuantity > 0
+    substitution.pairs.length > 0 &&
+    substitution.pairs.every(
+      ({ replaced, replacement }) => quantityFits(replaced) && quantityFits(replacement),
+    )
   );
+}
+
+function quantityFits(article: SubstitutedQuantity): boolean {
+  return article.sku.trim() !== "" && Number.isInteger(article.quantity) && article.quantity > 0;
+}
+
+/**
+ * La première paire, celle que les colonnes `replaced_*` d'`order_supplement`
+ * portent pour toujours : le CHECK `order_supplement_substitution_shape`
+ * exige un remplacé sur tout lien de remplacement.
+ *
+ * @throws {SupplementLinkSubstitutionError} aucune paire.
+ */
+export function firstPairOf(substitution: SupplementSubstitution): SupplementSubstitutionPair {
+  const [first] = substitution.pairs;
+  if (first === undefined) {
+    throw new SupplementLinkSubstitutionError();
+  }
+  return first;
 }

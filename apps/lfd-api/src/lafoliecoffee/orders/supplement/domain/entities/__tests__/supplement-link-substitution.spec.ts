@@ -1,4 +1,5 @@
 import {
+  firstPairOf,
   SupplementLink,
   SupplementLinkSubstitutionError,
   type SupplementLinkState,
@@ -10,10 +11,13 @@ import {
  * CHECK `order_supplement_substitution_shape`.
  */
 
+const BAGUETTE_FOR_BREAD = {
+  replaced: { sku: "BAG", quantity: 2, saleUnit: "piece" as const },
+  replacement: { sku: "PAIN", quantity: 2, saleUnit: "piece" as const },
+};
+
 const SUBSTITUTION = {
-  replacedSku: "BAG",
-  replacedQuantity: 2,
-  replacedSaleUnit: "piece" as const,
+  pairs: [BAGUETTE_FOR_BREAD],
   correctionId: "cor_1",
 };
 
@@ -34,17 +38,52 @@ describe("SupplementLink — un remplacement", () => {
     expect(SupplementLink.record(STATE).state.substitution).toEqual(STATE.substitution);
   });
 
-  it.each([
+  it("garde ses paires dans l'ordre de la saisie, et nomme la première", () => {
+    const second = {
+      replaced: { sku: "CRO", quantity: 4, saleUnit: "piece" as const },
+      replacement: { sku: "PAC", quantity: 4, saleUnit: "piece" as const },
+    };
+    const link = SupplementLink.record({
+      ...STATE,
+      substitution: { ...SUBSTITUTION, pairs: [BAGUETTE_FOR_BREAD, second] },
+    });
+
+    expect(link.state.substitution?.pairs).toEqual([BAGUETTE_FOR_BREAD, second]);
+    expect(firstPairOf(SUBSTITUTION)).toEqual(BAGUETTE_FOR_BREAD);
+  });
+
+  it.each<readonly [string, SupplementLinkState]>([
     ["un remplacement sans ce qu'il remplace", { ...STATE, substitution: undefined }],
+    ["un remplacement sans paire", { ...STATE, substitution: { ...SUBSTITUTION, pairs: [] } }],
     [
       "une quantité remplacée nulle",
-      { ...STATE, substitution: { ...SUBSTITUTION, replacedQuantity: 0 } },
+      {
+        ...STATE,
+        substitution: {
+          ...SUBSTITUTION,
+          pairs: [
+            { ...BAGUETTE_FOR_BREAD, replaced: { ...BAGUETTE_FOR_BREAD.replaced, quantity: 0 } },
+          ],
+        },
+      },
+    ],
+    [
+      "un remplaçant sans SKU",
+      {
+        ...STATE,
+        substitution: {
+          ...SUBSTITUTION,
+          pairs: [
+            { ...BAGUETTE_FOR_BREAD, replacement: { ...BAGUETTE_FOR_BREAD.replacement, sku: " " } },
+          ],
+        },
+      },
     ],
     [
       "un remplacement sans correction",
       { ...STATE, substitution: { ...SUBSTITUTION, correctionId: "" } },
     ],
-    ["un complément qui nommerait un remplacement", { ...STATE, kind: "supplement" as const }],
+    ["un complément qui nommerait un remplacement", { ...STATE, kind: "supplement" }],
   ])("refuse %s", (_label, state) => {
     expect(() => SupplementLink.record(state)).toThrow(SupplementLinkSubstitutionError);
   });

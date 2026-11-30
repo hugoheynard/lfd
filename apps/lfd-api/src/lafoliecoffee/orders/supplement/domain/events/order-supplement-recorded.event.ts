@@ -1,7 +1,12 @@
 import type { SubstitutionReadPricing } from "@lfd/contracts";
 
 import type { JournaledEvent, JournalFact } from "../../../../../platform/journal/journal-fact.js";
-import type { SupplementKind, SupplementSubstitution } from "../entities/supplement-link.js";
+import {
+  firstPairOf,
+  type SubstitutedQuantity,
+  type SupplementKind,
+  type SupplementSubstitution,
+} from "../entities/supplement-link.js";
 
 /** Ce que le fait dit d'un complément validé. */
 export interface SupplementRecordedFact {
@@ -18,7 +23,7 @@ export interface SupplementRecordedFact {
   readonly totalCents: number;
   readonly reasonCode: string;
   readonly reason: string;
-  /** Un remplacement : ce qu'il remplace, la correction du bon d'origine, la remise de plafond (HT), le prix choisi. */
+  /** Un remplacement : ses paires, la correction du bon d'origine, la remise de plafond (HT), le prix choisi. */
   readonly substitution?:
     | (SupplementSubstitution & {
         readonly ceilingCents: number;
@@ -60,7 +65,11 @@ export class OrderSupplementRecordedEvent implements JournaledEvent {
   }
 }
 
-/** Les champs d'un remplacement ; rien pour un complément. */
+/**
+ * Les champs d'un remplacement ; rien pour un complément. `replaced` reste la
+ * première paire, comme les faits écrits avant les paires ; `pairs` les dit
+ * toutes, dans l'ordre de la saisie.
+ */
 function substitutionPayloadOf(
   substitution: SupplementRecordedFact["substitution"],
 ): Record<string, unknown> {
@@ -68,13 +77,17 @@ function substitutionPayloadOf(
     return {};
   }
   return {
-    replaced: {
-      sku: substitution.replacedSku,
-      quantity: substitution.replacedQuantity,
-      saleUnit: substitution.replacedSaleUnit,
-    },
+    replaced: articleOf(firstPairOf(substitution).replaced),
+    pairs: substitution.pairs.map(({ replaced, replacement }) => ({
+      replaced: articleOf(replaced),
+      replacement: articleOf(replacement),
+    })),
     correctionId: substitution.correctionId,
     ceilingCents: substitution.ceilingCents,
     pricing: substitution.pricing,
   };
+}
+
+function articleOf({ sku, quantity, saleUnit }: SubstitutedQuantity): Record<string, unknown> {
+  return { sku, quantity, saleUnit };
 }
