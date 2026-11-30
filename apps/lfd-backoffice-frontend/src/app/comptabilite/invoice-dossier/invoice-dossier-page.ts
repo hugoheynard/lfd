@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import type { DirectDebitBlockView, InvoiceDossierView, StatementCycleView } from '@lfd/contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   FoldButtonComponent,
   FoldCardComponent,
@@ -31,6 +32,10 @@ import { DossierOrders } from './dossier-orders/dossier-orders';
 export type DossierState = 'idle' | 'loading' | 'ready' | 'conflict' | 'not-found' | 'error';
 
 /** Les trois fichiers, dans l'ordre de l'écran. */
+/** Les paramètres d'adresse : la société et la clôture de la période regardées. */
+export const DOSSIER_COMPANY_PARAM = 'societe';
+export const DOSSIER_PERIOD_PARAM = 'periode';
+
 const SHEETS: readonly { readonly sheet: InvoiceDossierSheet; readonly label: string }[] = [
   { sheet: 'invoice', label: 'La facture' },
   { sheet: 'orders', label: 'Les bons' },
@@ -73,6 +78,8 @@ export class InvoiceDossierPage {
   private readonly cyclesApi = inject(CycleStatementService);
   private readonly companiesApi = inject(DirectDebitBlocksService);
   private readonly notify = inject(NotifyService);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   protected readonly sheets = SHEETS;
   protected readonly choicesFailed = signal(false);
@@ -115,21 +122,30 @@ export class InvoiceDossierPage {
       this.period.set(cycles[0]?.periodClosesAt ?? null);
     } catch {
       this.choicesFailed.set(true);
+      return;
+    }
+    // L'adresse rend ce qu'on regardait : un rechargement revient au même dossier.
+    const params = this.route.snapshot.queryParamMap;
+    const companyId = params.get(DOSSIER_COMPANY_PARAM);
+    if (companyId !== null) {
+      await this.onCompany(companyId, params.get(DOSSIER_PERIOD_PARAM));
     }
   }
 
   /**
    * Le payeur choisi, ses périodes (lot M4a) : un client hebdomadaire a ses
    * semaines. La période choisie reste si elle est aussi l'une des siennes,
-   * sinon la plus récente des siennes la remplace.
+   * sinon la plus récente des siennes la remplace. `wanted` est la période lue
+   * dans l'adresse au chargement.
    */
-  protected async onCompany(companyId: string): Promise<void> {
+  protected async onCompany(companyId: string, wanted: string | null = null): Promise<void> {
     this.companyId.set(companyId);
     this.state.set('loading');
     try {
       const { cycles } = await this.cyclesApi.cycles(companyId);
       this.cycles.set(cycles);
-      const kept = cycles.find((cycle) => cycle.periodClosesAt === this.period());
+      const asked = wanted ?? this.period();
+      const kept = cycles.find((cycle) => cycle.periodClosesAt === asked);
       this.period.set(kept?.periodClosesAt ?? cycles[0]?.periodClosesAt ?? null);
     } catch {
       this.dossier.set(null);
@@ -150,6 +166,12 @@ export class InvoiceDossierPage {
     if (companyId === null || period === null) {
       return;
     }
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { [DOSSIER_COMPANY_PARAM]: companyId, [DOSSIER_PERIOD_PARAM]: period },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
     this.state.set('loading');
     try {
       this.dossier.set(await this.api.dossier(companyId, period));

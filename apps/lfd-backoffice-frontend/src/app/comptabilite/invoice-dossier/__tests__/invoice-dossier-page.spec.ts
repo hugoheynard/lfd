@@ -1,3 +1,4 @@
+import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import type { InvoiceDossierView } from '@lfd/contracts';
@@ -44,11 +45,16 @@ const CYCLES = {
   ],
 };
 
-async function mount(answer: InvoiceDossierView | HttpErrorResponse): Promise<{
+async function mount(
+  answer: InvoiceDossierView | HttpErrorResponse,
+  query: Record<string, string> = {},
+): Promise<{
   readonly page: InvoiceDossierPage;
   readonly read: ReturnType<typeof vi.fn>;
   readonly cyclesOf: (string | undefined)[];
+  readonly navigate: ReturnType<typeof vi.fn>;
 }> {
+  const navigate = vi.fn(async () => true);
   const cyclesOf: (string | undefined)[] = [];
   const read = vi.fn(async () => {
     if (answer instanceof HttpErrorResponse) {
@@ -83,11 +89,16 @@ async function mount(answer: InvoiceDossierView | HttpErrorResponse): Promise<{
         },
       },
       { provide: NotifyService, useValue: { error: () => undefined } },
+      { provide: Router, useValue: { navigate } },
+      {
+        provide: ActivatedRoute,
+        useValue: { snapshot: { queryParamMap: convertToParamMap(query) } },
+      },
     ],
   });
   const page = TestBed.runInInjectionContext(() => new InvoiceDossierPage());
   await TestBed.runInInjectionContext(() => page['loadChoices']());
-  return { page, read, cyclesOf };
+  return { page, read, cyclesOf, navigate };
 }
 
 function httpError(status: number, message: string): HttpErrorResponse {
@@ -118,6 +129,28 @@ describe("l'écran du dossier de facturation", () => {
     page['onPeriod'](SEPTEMBER);
     await vi.waitFor(() => expect(read).toHaveBeenLastCalledWith('c1', SEPTEMBER));
     expect(page['dossier']()?.companyName).toBe('Café du Port');
+  });
+
+  it("écrit la société et la période dans l'adresse, et les y relit au rechargement", async () => {
+    const first = await mount(dossier());
+    first.page['onCompany']('c1');
+    await vi.waitFor(() => expect(first.page['state']()).toBe('ready'));
+    first.page['onPeriod'](SEPTEMBER);
+    await vi.waitFor(() =>
+      expect(first.navigate).toHaveBeenLastCalledWith(
+        [],
+        expect.objectContaining({
+          queryParams: { societe: 'c1', periode: SEPTEMBER },
+          replaceUrl: true,
+        }),
+      ),
+    );
+
+    TestBed.resetTestingModule();
+    const reloaded = await mount(dossier(), { societe: 'c1', periode: SEPTEMBER });
+    expect(reloaded.page['companyId']()).toBe('c1');
+    expect(reloaded.page['period']()).toBe(SEPTEMBER);
+    expect(reloaded.read).toHaveBeenLastCalledWith('c1', SEPTEMBER);
   });
 
   it('le payeur choisi apporte SES périodes, et la période suit (M4b)', async () => {
