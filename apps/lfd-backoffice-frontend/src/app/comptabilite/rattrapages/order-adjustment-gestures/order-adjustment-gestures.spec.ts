@@ -157,7 +157,7 @@ describe('OrderAdjustmentGestures', () => {
   it('l’annulation choisit la commande gardée parmi les autres bons', async () => {
     const { opened, click } = await render();
 
-    await click('[data-propose-cancellation="ord_1"]');
+    await click('[data-propose-cancellation="ord_1"] button');
 
     expect(opened[0]?.component).toBe(ObservedCancellationDialog);
     expect(opened[0]?.options.data).toEqual({

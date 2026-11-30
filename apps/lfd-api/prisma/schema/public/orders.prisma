@@ -597,7 +597,7 @@ model Order {
   /// L'ANNULATION CONSTATÉE (`le-pointage-et-les-rattrapages.md`) : une
   /// commande qui ne partira jamais, annulée par l'équipe au-delà de « prête ».
   /// `cancellationObservedCause` : `not_delivered_by_us | customer_absent |
-  /// duplicate` (CHECK, valeurs irréversibles), écrite avec `status =
+  /// duplicate | other` (CHECK, valeurs irréversibles), écrite avec `status =
   /// cancelled` et `cancelledByKind = staff`. `cancellationKeptOrderId` : la
   /// commande gardée d'un doublon, présente si et seulement si la cause est
   /// `duplicate` (CHECK). Écrivain : l'annulation constatée seule.

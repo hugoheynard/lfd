@@ -1,16 +1,13 @@
 @if (open()) {
-  <button
-    foldButton
-    size="sm"
-    emphasis="outline"
-    intent="danger"
-    type="button"
+  <!-- Un lien discret, comme dans « À constater » (décidé par Hugo le 2026-11-30). -->
+  <fold-link
+    tone="muted"
     [disabled]="disabled()"
     [attr.data-propose-cancellation]="order().orderId"
-    (click)="cancel()"
+    (clicked)="cancel()"
   >
     Constater l’annulation
-  </button>
+  </fold-link>
 }
 @if (handedOver()) {
   <button

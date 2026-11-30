@@ -8,7 +8,12 @@ import {
   type Type,
 } from '@angular/core';
 import type { PointageOrderView } from '@lfd/contracts';
-import { FoldButtonComponent, FoldPanelHostService, type FoldPanelContent } from 'fold-ng';
+import {
+  FoldButtonComponent,
+  FoldLinkComponent,
+  FoldPanelHostService,
+  type FoldPanelContent,
+} from 'fold-ng';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
 import type { DeliveredGestureDialogData } from '../../delivered-gesture';
@@ -37,7 +42,7 @@ import { SubstitutionDialog } from '../substitution-dialog/substitution-dialog';
 @Component({
   selector: 'app-order-adjustment-gestures',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FoldButtonComponent],
+  imports: [FoldButtonComponent, FoldLinkComponent],
   templateUrl: './order-adjustment-gestures.html',
   styleUrl: './order-adjustment-gestures.scss',
 })

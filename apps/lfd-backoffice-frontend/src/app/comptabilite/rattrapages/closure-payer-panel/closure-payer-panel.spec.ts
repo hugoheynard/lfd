@@ -439,7 +439,7 @@ describe('ClosurePayerPanel', () => {
       proposed: true,
     });
 
-    await click('[data-propose-cancellation="ord_1"]');
+    await click('[data-propose-cancellation="ord_1"] button');
 
     expect(opened[0]?.component).toBe(ObservedCancellationDialog);
     expect(opened[0]?.options.stack).toBe(true);

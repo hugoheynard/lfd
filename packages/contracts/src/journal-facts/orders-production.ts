@@ -456,7 +456,7 @@ export const ORDERS_PRODUCTION_FACTS = {
    *
    * L'annulation constatée (`le-pointage-et-les-rattrapages.md`) :
    * `observedCause` — pourquoi l'équipe a constaté qu'elle ne partirait
-   * jamais (`not_delivered_by_us`, `customer_absent`, `duplicate`). ABSENT de
+   * jamais (`not_delivered_by_us`, `customer_absent`, `duplicate`, `other`). ABSENT de
    * toute autre annulation, d'avant comme d'après.
    */
   "order.cancelled": fact(

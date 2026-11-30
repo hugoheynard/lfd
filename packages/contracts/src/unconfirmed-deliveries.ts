@@ -28,6 +28,12 @@ export interface UnconfirmedDeliveryView {
    */
   readonly everOnRound: boolean;
   /**
+   * ISO — un rattrapage proposé attend sa validation sur la commande (une
+   * annulation constatée) ; `null` : aucun. La ligne le dit et n'offre pas
+   * d'en proposer un second.
+   */
+  readonly proposalPendingSince: string | null;
+  /**
    * Le total COMMANDÉ, **HT** — la règle du bon imprimé (`orderPretaxCents`) :
    * rien n'est encore facturable.
    */

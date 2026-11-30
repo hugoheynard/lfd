@@ -74,6 +74,8 @@ interface PreviewReading {
 }
 
 const DUPLICATE: ObservedCancellationCause = 'duplicate';
+/** La seule cause qui demande sa précision. */
+const OTHER: ObservedCancellationCause = 'other';
 
 /** La clé d'un aperçu : la cause et la commande gardée qui l'ont demandé. */
 function previewKey(cause: ObservedCancellationCause, kept: string | null): string {
@@ -199,13 +201,20 @@ export class ObservedCancellationDialog implements FoldPanelContent<ObservedCanc
   });
 
   protected readonly reasonTooLong = computed(() => this.reason().length > this.reasonMax);
-  protected readonly reasonHint = computed(
-    () =>
-      `Facultatif : la cause est le motif, ce texte la précise. ${String(this.reason().length)} / ${String(this.reasonMax)} caractères.`,
+  /** « Autre » ne dit rien par elle-même : sa précision est obligatoire. */
+  protected readonly asksText = computed(() => this.cause() === OTHER);
+  protected readonly reasonHint = computed(() => {
+    const count = `${String(this.reason().length)} / ${String(this.reasonMax)} caractères.`;
+    return this.asksText()
+      ? `Obligatoire pour « Autre » : dites pourquoi la commande ne partira pas. ${count}`
+      : `Facultatif : la cause est le motif, ce texte la précise. ${count}`;
+  });
+  private readonly reasonComplete = computed(
+    () => !this.reasonTooLong() && (!this.asksText() || this.reason().trim() !== ''),
   );
 
   protected readonly canSubmit = computed(
-    () => this.closable() !== null && !this.reasonTooLong() && !this.previewing() && !this.saving(),
+    () => this.closable() !== null && this.reasonComplete() && !this.previewing() && !this.saving(),
   );
 
   protected chooseCause(cause: ObservedCancellationCause): void {

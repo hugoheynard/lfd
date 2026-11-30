@@ -62,6 +62,7 @@ describe('RattrapagesPage', () => {
                     serviceDay: '2026-11-27',
                     fulfillmentMethod: 'delivery',
                     everOnRound: true,
+                    proposalPendingSince: null,
                     totalHtCents: 4_250,
                     awaitingRemainder: false,
                     remainderPlannedOn: null,
@@ -132,7 +133,7 @@ describe('RattrapagesPage', () => {
     fixture.detectChanges();
     const page = fixture.nativeElement as HTMLElement;
 
-    expect(page.textContent).toContain('Rattrapages');
+    expect(page.textContent).toContain('Pointage et réconciliation');
     expect(reads.unconfirmed).toBe(1);
     expect(page.textContent).toContain('CMD-2026-0042');
     expect(page.querySelector('app-closures-tab')).toBeNull();

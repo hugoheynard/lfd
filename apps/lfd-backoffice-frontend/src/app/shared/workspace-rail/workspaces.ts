@@ -869,7 +869,7 @@ export const COMPTABILITE_VIEWS: readonly WorkspaceView[] = [
     // Ce que l'équipe a oublié d'enregistrer, rattrapé après coup — son propre
     // droit (plan `le-pointage-et-les-rattrapages.md`).
     key: 'rattrapages',
-    label: 'Rattrapages',
+    label: 'Pointage et réconciliation',
     link: '/comptabilite/rattrapages',
     icon: 'wrench',
     needs: 'b2b_accounting_adjustments:read',

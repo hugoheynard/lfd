@@ -33,8 +33,9 @@
     }
 
     <fold-textarea
-      label="Motif"
-      optional
+      label="Précision"
+      [required]="asksText()"
+      [optional]="!asksText()"
       [hint]="reasonHint()"
       [(value)]="reason"
       data-observed-reason

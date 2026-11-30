@@ -3,9 +3,17 @@ import type { UnconfirmedDeliveryView } from "@lfd/contracts";
 import type { UnconfirmedDelivery } from "../domain/ports/unconfirmed-deliveries.reader.js";
 
 /** Le bon à constater tel que l'écran le lit — sans la passation ni le payeur figé, qui ne servent qu'au tri. */
+/** Ce que d'autres que le commerce disent de la ligne. */
+export interface UnconfirmedDeliveryStanding {
+  /** La livraison a eu au moins un arrêt de tournée. */
+  readonly everOnRound: boolean;
+  /** L'instant d'un rattrapage proposé qui attend sa validation ; `null` : aucun. */
+  readonly proposedAt: Date | null;
+}
+
 export function unconfirmedDeliveryView(
   order: UnconfirmedDelivery,
-  everOnRound: boolean,
+  standing: UnconfirmedDeliveryStanding,
 ): UnconfirmedDeliveryView {
   return {
     orderId: order.orderId,
@@ -15,7 +23,8 @@ export function unconfirmedDeliveryView(
     companyTradeName: order.companyTradeName,
     serviceDay: order.serviceDay,
     fulfillmentMethod: order.fulfillmentMethod,
-    everOnRound,
+    everOnRound: standing.everOnRound,
+    proposalPendingSince: standing.proposedAt?.toISOString() ?? null,
     totalHtCents: order.totalHtCents,
     awaitingRemainder: order.awaitingRemainder,
     remainderPlannedOn: order.remainderPlannedOn,

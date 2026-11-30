@@ -71,7 +71,7 @@ export const comptabiliteRoutes: Routes = [
         // Plan : documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md (§ 19, § 21).
         path: 'rattrapages',
         canActivate: [permissionGuard('b2b_accounting_adjustments:read')],
-        title: 'Rattrapages — LFC B2B admin',
+        title: 'Pointage et réconciliation — LFC B2B admin',
         loadComponent: () =>
           import('./rattrapages/rattrapages-page/rattrapages-page').then((m) => m.RattrapagesPage),
       },

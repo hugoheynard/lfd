@@ -64,6 +64,7 @@ export const OBSERVED_CANCELLATION_CAUSE_LABELS: Readonly<
   not_delivered_by_us: "Ni livrée ni remise par nous",
   customer_absent: "Client absent",
   duplicate: "Doublon d'une autre commande",
+  other: "Autre",
 };
 
 /** Les régimes d'argent sous lesquels une annulation se lit (règle de l'annulation). */

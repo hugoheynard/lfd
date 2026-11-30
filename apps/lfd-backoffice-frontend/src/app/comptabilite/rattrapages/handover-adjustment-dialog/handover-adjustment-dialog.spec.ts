@@ -34,6 +34,7 @@ const ORDER: UnconfirmedDeliveryView = {
   serviceDay: '2026-11-27',
   fulfillmentMethod: 'pickup',
   everOnRound: true,
+  proposalPendingSince: null,
   totalHtCents: 4_250,
   awaitingRemainder: false,
   remainderPlannedOn: null,

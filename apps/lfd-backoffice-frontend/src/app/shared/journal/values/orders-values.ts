@@ -162,6 +162,7 @@ export const OBSERVED_CANCELLATION_CAUSE = domain('cause d’une annulation cons
   not_delivered_by_us: 'Ni livrée ni remise par nous',
   customer_absent: 'Client absent',
   duplicate: 'Doublon d’une autre commande',
+  other: 'Autre',
 });
 
 /** Le motif choisi par le client dans la liste (`order.cancelled`, lot C6). */

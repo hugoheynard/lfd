@@ -1,24 +1,5 @@
-.udt-actions {
+.udt-months {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: var(--fold-space-xs);
-}
-
-.udt-client {
-  display: flex;
-  flex-direction: column;
-}
-
-.udt-client-name {
-  font-weight: var(--fold-weight-semibold);
-}
-
-.udt-client-legal {
-  color: var(--fold-color-text-muted);
-  font-size: var(--fold-text-sm);
-}
-
-.udt-client-sheet {
-  font-size: var(--fold-text-xs);
 }

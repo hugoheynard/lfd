@@ -34,6 +34,7 @@ const order = (over: Partial<UnconfirmedDeliveryView> = {}): UnconfirmedDelivery
   serviceDay: '2026-11-27',
   fulfillmentMethod: 'pickup',
   everOnRound: true,
+  proposalPendingSince: null,
   totalHtCents: 4_250,
   awaitingRemainder: false,
   remainderPlannedOn: null,
@@ -114,6 +115,66 @@ describe('UnconfirmedDeliveriesTab', () => {
     expect(text).toContain('Retrait');
     expect(text).toContain('Livraison');
     expect(text).toMatch(/42,50\s€/);
+  });
+
+  it('se trie par jour demandé (le plus ancien d’abord), puis par client au clic', async () => {
+    const { fixture, page } = await render({
+      lists: [
+        [
+          order({ orderId: 'ord_b', companyName: 'Boulangerie', serviceDay: '2026-11-20' }),
+          order({ orderId: 'ord_a', companyName: 'Atelier', serviceDay: '2026-11-25' }),
+          order({ orderId: 'ord_c', companyName: 'Café', serviceDay: '2026-11-18' }),
+        ],
+      ],
+      permissions: READER,
+    });
+    const names = (): string[] =>
+      [...page.querySelectorAll('[data-client-name]')].map(
+        (cell) => cell.textContent?.trim() ?? '',
+      );
+
+    expect(names()).toEqual(['Café', 'Boulangerie', 'Atelier']);
+
+    const header = [...page.querySelectorAll<HTMLElement>('th')].find((th) =>
+      th.textContent?.includes('Client'),
+    );
+    header?.querySelector<HTMLButtonElement>('button')?.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(names()).toEqual(['Atelier', 'Boulangerie', 'Café']);
+  });
+
+  it('s’ouvre sur le mois le plus récent ; les flèches changent de mois, grisées au bord', async () => {
+    const { fixture, page } = await render({
+      lists: [
+        [
+          order({ orderId: 'ord_oct', orderNumber: 'CMD-OCT', serviceDay: '2026-10-28' }),
+          order({ orderId: 'ord_nov', orderNumber: 'CMD-NOV', serviceDay: '2026-11-27' }),
+        ],
+      ],
+      permissions: READER,
+    });
+    const title = (): string =>
+      page.querySelector('[data-unconfirmed-month]')?.textContent?.trim() ?? '';
+    const button = (data: string): HTMLButtonElement | null =>
+      page.querySelector<HTMLButtonElement>(`[${data}] button`);
+
+    expect(title()).toContain('Pointage et réconciliation — novembre 2026');
+    expect(page.textContent).toContain('CMD-NOV');
+    expect(page.textContent).not.toContain('CMD-OCT');
+    expect(button('data-month-next')?.disabled).toBe(true);
+    expect(button('data-month-previous')?.disabled).toBe(false);
+
+    button('data-month-previous')?.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(title()).toContain('octobre 2026');
+    expect(page.textContent).toContain('CMD-OCT');
+    expect(page.textContent).not.toContain('CMD-NOV');
+    expect(button('data-month-previous')?.disabled).toBe(true);
+    expect(button('data-month-next')?.disabled).toBe(false);
   });
 
   it('un retrait partiel dit le jour prévu du reste', async () => {
@@ -227,6 +288,18 @@ describe('UnconfirmedDeliveriesTab', () => {
     expect(page.textContent).toContain('Aucun bon à constater');
   });
 
+  it('une ligne qu’une proposition attend le dit, sans offrir d’en proposer une seconde', async () => {
+    const { page } = await render({
+      lists: [[order({ proposalPendingSince: '2026-11-29T09:00:00.000Z' })]],
+      permissions: WRITER,
+    });
+
+    expect(page.querySelector('[data-proposal-pending]')?.textContent).toContain(
+      'Annulation proposée, à valider',
+    );
+    expect(page.querySelector('[data-propose-cancellation]')).toBeNull();
+  });
+
   it('sans le droit d’écrire, aucun « Constater l’annulation »', async () => {
     const { page } = await render({
       lists: [[order(), order({ orderId: 'ord_2', fulfillmentMethod: 'delivery' })]],
@@ -266,7 +339,7 @@ describe('UnconfirmedDeliveriesTab', () => {
       permissions: WRITER,
     });
 
-    page.querySelector<HTMLButtonElement>('[data-propose-cancellation="ord_1"]')?.click();
+    page.querySelector<HTMLButtonElement>('[data-propose-cancellation="ord_1"] button')?.click();
     await fixture.whenStable();
 
     expect(opened).toHaveLength(1);
@@ -294,7 +367,7 @@ describe('UnconfirmedDeliveriesTab', () => {
       dialogOutcome: true,
     });
 
-    page.querySelector<HTMLButtonElement>('[data-propose-cancellation="ord_1"]')?.click();
+    page.querySelector<HTMLButtonElement>('[data-propose-cancellation="ord_1"] button')?.click();
     await fixture.whenStable();
     fixture.detectChanges();
 
@@ -309,7 +382,7 @@ describe('UnconfirmedDeliveriesTab', () => {
       dialogOutcome: undefined,
     });
 
-    page.querySelector<HTMLButtonElement>('[data-propose-cancellation="ord_1"]')?.click();
+    page.querySelector<HTMLButtonElement>('[data-propose-cancellation="ord_1"] button')?.click();
     await fixture.whenStable();
     fixture.detectChanges();
 

@@ -4,6 +4,7 @@ import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { OrdersOnRoundReader } from "../../../../delivery/channels/commerce/index.js";
 import { Clock } from "../../../../platform/time/clock.js";
+import { PendingProposalsReader } from "../../adjustments/domain/ports/pending-proposals.reader.js";
 import { UnconfirmedDeliveriesReader } from "../../domain/ports/unconfirmed-deliveries.reader.js";
 import { unconfirmedDeliveryView } from "../unconfirmed-delivery-view.js";
 import { ListUnconfirmedDeliveriesQuery } from "./list-unconfirmed-deliveries.query.js";
@@ -18,7 +19,9 @@ import { ListUnconfirmedDeliveriesQuery } from "./list-unconfirmed-deliveries.qu
  * jour n'y entre que le lendemain.
  *
  * Chaque livraison dit si elle a déjà été sur une tournée (la livraison le
- * sait) : sinon, son retrait s'enregistre depuis sa ligne.
+ * sait) : sinon, son retrait s'enregistre depuis sa ligne. Chaque ligne dit
+ * aussi si un rattrapage proposé l'attend : l'écran le montre sans qu'on
+ * recharge la page, et n'offre pas d'en proposer un second.
  */
 @QueryHandler(ListUnconfirmedDeliveriesQuery)
 export class ListUnconfirmedDeliveriesHandler implements IQueryHandler<
@@ -29,6 +32,7 @@ export class ListUnconfirmedDeliveriesHandler implements IQueryHandler<
     private readonly reader: UnconfirmedDeliveriesReader,
     private readonly clock: Clock,
     private readonly rounds: OrdersOnRoundReader,
+    private readonly proposals: PendingProposalsReader,
   ) {}
 
   async execute(): Promise<UnconfirmedDeliveriesView> {
@@ -39,9 +43,15 @@ export class ListUnconfirmedDeliveriesHandler implements IQueryHandler<
         .filter((order) => order.fulfillmentMethod === "delivery")
         .map((order) => order.orderId),
     );
+    const pending = await this.proposals.pendingAmong(orders.map((order) => order.orderId));
     return {
       before: today,
-      orders: orders.map((order) => unconfirmedDeliveryView(order, onRound.has(order.orderId))),
+      orders: orders.map((order) =>
+        unconfirmedDeliveryView(order, {
+          everOnRound: onRound.has(order.orderId),
+          proposedAt: pending.get(order.orderId) ?? null,
+        }),
+      ),
     };
   }
 }

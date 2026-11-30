@@ -43,11 +43,12 @@ function closable(over: Partial<ClosablePreview> = {}): ClosablePreview {
 }
 
 describe('adjustment-proposal-wording', () => {
-  it('propose les trois causes, dans l’ordre du contrat', () => {
+  it('propose les quatre causes, « Autre » en dernier, dans l’ordre du contrat', () => {
     expect(OBSERVED_CANCELLATION_CAUSE_OPTIONS.map((option) => option.label)).toEqual([
       'Ni livrée ni remise par nous',
       'Client absent',
       OBSERVED_CANCELLATION_CAUSE_LABELS.duplicate,
+      'Autre',
     ]);
   });
 

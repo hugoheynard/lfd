@@ -77,7 +77,8 @@ describe("ObservedCancellationExecutor — ce que la proposition fige", () => {
 
     expect(executor.reasonLabelOf("customer_absent")).toBe("Client absent");
     expect(executor.reasonLabelOf("duplicate")).toBe("Doublon d'une autre commande");
-    expect(() => executor.reasonLabelOf("other")).toThrow(GestureReasonUnknownError);
+    expect(executor.reasonLabelOf("other")).toBe("Autre");
+    expect(() => executor.reasonLabelOf("scan_missed")).toThrow(GestureReasonUnknownError);
     expect(() => executor.reasonLabelOf("toString")).toThrow(GestureReasonUnknownError);
   });
 });

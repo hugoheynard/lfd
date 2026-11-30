@@ -84,7 +84,7 @@ flowchart LR
 facturé, relevé ou prélevé est refusé, avec sa phrase : la sortie serait un
 avoir émis par l'équipe, qui n'existe pas encore.
 
-### L'écran : Comptabilité › Rattrapages
+### L'écran : Comptabilité › Pointage et réconciliation
 
 La page dit en tête : « Ce que l'équipe a oublié d'enregistrer, rattrapé après
 coup avec son motif. Chaque rattrapage est signalé au superviseur. » Sous ce
@@ -98,6 +98,12 @@ Les bons servis avant aujourd'hui dont personne n'a enregistré le retrait.
 C'est là que vit une commande qui ne partira jamais : elle n'est dans aucune
 clôture, qui ne prend que des bons soldés ou remis.
 
+- La table se lit sans carte autour, **un mois à la fois**. Son en-tête dit
+  « Pointage et réconciliation — novembre 2026 » ; deux flèches passent au
+  mois d'avant ou d'après, grisées quand aucun bon n'y attend. Elle s'ouvre
+  sur le mois le plus récent qui a des bons.
+- Elle se **trie par jour demandé** (le plus ancien d'abord, par défaut) **ou
+  par client**, d'un clic sur l'en-tête.
 - Chaque ligne dit le client : l'**enseigne en gras**, la raison sociale
   dessous (quand elle en diffère), puis un petit lien **« Voir la fiche »**.
   Le total commandé est **HT**, par la règle du bon imprimé.
@@ -108,16 +114,16 @@ clôture, qui ne prend que des bons soldés ou remis.
 - Une commande en livraison qui **a été sur une tournée**, même retirée
   ensuite, dit « Par l'arrêt de sa tournée » et mène à l'onglet « Arrêts
   ouverts », parce que son jour de réception doit être celui de la tournée.
-- Toute ligne, retrait ou livraison, a aussi **« Constater l'annulation »**,
-  pour un doublon, une commande ni livrée ni remise par nous, ou un client
-  absent. La commande gardée d'un doublon se choisit parmi les autres lignes
-  du même client. Une fois la proposition faite, l'écran dit « Proposée : une
-  autre personne doit la valider. » et relit l'onglet ; la ligne reste
-  jusqu'à la validation.
-- La liste ne dit pas qu'une proposition attend déjà sur un bon : le bouton
-  s'y offre quand même, et « Proposer » reçoit le refus, affiché dans le
-  dialogue : « Une proposition attend déjà sur cette commande (…) : faites-la
-  valider, refuser ou retirer avant d'en proposer une autre. »
+- Toute ligne, retrait ou livraison, a aussi un lien discret **« Constater
+  l'annulation »**, pour un doublon, une commande ni livrée ni remise par nous,
+  un client absent, ou une autre raison (« Autre », précision obligatoire). La
+  commande gardée d'un doublon se choisit parmi les autres lignes du même
+  client.
+- Une fois la proposition faite, l'écran dit « Proposée : une autre personne
+  doit la valider. » et relit l'onglet, sans recharger la page : la ligne
+  reste jusqu'à la validation, et dit **« Annulation proposée, à valider »** à
+  la place du lien. Le serveur le sait (`proposalPendingSince`) : la ligne le
+  dit aussi à la prochaine ouverture.
 
 #### Onglet « Clôtures »
 
@@ -314,9 +320,10 @@ Chaque geste demande un **motif** dans une liste fermée, et un texte libre
 > Lundi soir, la même commande a été passée deux fois. Les deux ont été
 > produites. Mardi matin, l'équipe s'en rend compte.
 
-- **Trois causes** : « Ni livrée ni remise par nous », « Client absent »,
-  « Doublon d'une autre commande ». Un doublon nomme la commande **gardée**,
-  du même payeur.
+- **Quatre causes** : « Ni livrée ni remise par nous », « Client absent »,
+  « Doublon d'une autre commande », « Autre ». Un doublon nomme la commande
+  **gardée**, du même payeur. « Autre » demande sa précision (décidé par Hugo
+  le 2026-11-30) ; pour les trois autres, elle est facultative.
 - **L'aperçu** dit, avant de proposer, ce que l'équipe n'a pas à déclarer : où
   en est la commande à l'atelier (« Pas encore produite », « Produite, pas
   colisée », « Colisée le … »), ce que deviendra la marchandise, et l'argent
@@ -536,23 +543,23 @@ de valider ses propres rattrapages, sans quoi personne ne peut valider.
 
 ### Je veux… → où, quel geste
 
-| Je veux…                                                   | Où                                           | Le geste                                     |
-| ---------------------------------------------------------- | -------------------------------------------- | -------------------------------------------- |
-| voir ce qui part à la prochaine facture, client par client | Rattrapages › Clôtures                       | lire la clôture, ouvrir le client            |
-| dire « vu, c'est bon » avant la facture                    | Clôtures › le client                         | « Pointer », avec une note                   |
-| revenir sur un pointage                                    | Clôtures › le client                         | « Dépointer »                                |
-| faire partir une facture retenue, une fois tout pointé     | Clôtures › le client                         | « Émettre la facture de cette clôture »      |
-| arrêter de retenir les factures                            | Clôtures, au pied                            | éteindre « Le pointage retient la facture »  |
-| enregistrer un retrait au comptoir jamais saisi            | Rattrapages › À constater                    | « Enregistrer le retrait »                   |
-| fermer un arrêt de tournée resté ouvert                    | Rattrapages › Arrêts ouverts                 | « Constater l'arrêt »                        |
-| dire qu'il est parti moins que commandé                    | Clôtures › le client › un bon remis          | « Corriger le livré », puis une validation   |
-| facturer un article livré en plus                          | Clôtures › le client › un bon remis          | « Un article en plus », puis une validation  |
-| dire qu'un article a été remplacé                          | Clôtures › le client › un bon remis          | « Un article remplacé », puis une validation |
-| annuler un doublon ou une commande jamais honorée          | Rattrapages › À constater                    | « Constater l'annulation », puis validation  |
-| valider ou refuser ce que les autres ont proposé           | Rattrapages › À valider                      | « Valider » ou « Refuser »                   |
-| suivre mes propositions, en retirer une                    | Rattrapages › Mes propositions               | lire le sort, « Retirer »                    |
-| savoir si l'équipe suit le flux                            | Rattrapages › Statistiques ; tableau de bord | la carte du taux, la tuile                   |
-| corriger une facture déjà émise                            | —                                            | n'existe pas (l'avoir de l'équipe)           |
+| Je veux…                                                   | Où                                                          | Le geste                                     |
+| ---------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------------- |
+| voir ce qui part à la prochaine facture, client par client | Pointage et réconciliation › Clôtures                       | lire la clôture, ouvrir le client            |
+| dire « vu, c'est bon » avant la facture                    | Clôtures › le client                                        | « Pointer », avec une note                   |
+| revenir sur un pointage                                    | Clôtures › le client                                        | « Dépointer »                                |
+| faire partir une facture retenue, une fois tout pointé     | Clôtures › le client                                        | « Émettre la facture de cette clôture »      |
+| arrêter de retenir les factures                            | Clôtures, au pied                                           | éteindre « Le pointage retient la facture »  |
+| enregistrer un retrait au comptoir jamais saisi            | Pointage et réconciliation › À constater                    | « Enregistrer le retrait »                   |
+| fermer un arrêt de tournée resté ouvert                    | Pointage et réconciliation › Arrêts ouverts                 | « Constater l'arrêt »                        |
+| dire qu'il est parti moins que commandé                    | Clôtures › le client › un bon remis                         | « Corriger le livré », puis une validation   |
+| facturer un article livré en plus                          | Clôtures › le client › un bon remis                         | « Un article en plus », puis une validation  |
+| dire qu'un article a été remplacé                          | Clôtures › le client › un bon remis                         | « Un article remplacé », puis une validation |
+| annuler un doublon ou une commande jamais honorée          | Pointage et réconciliation › À constater                    | « Constater l'annulation », puis validation  |
+| valider ou refuser ce que les autres ont proposé           | Pointage et réconciliation › À valider                      | « Valider » ou « Refuser »                   |
+| suivre mes propositions, en retirer une                    | Pointage et réconciliation › Mes propositions               | lire le sort, « Retirer »                    |
+| savoir si l'équipe suit le flux                            | Pointage et réconciliation › Statistiques ; tableau de bord | la carte du taux, la tuile                   |
+| corriger une facture déjà émise                            | —                                                           | n'existe pas (l'avoir de l'équipe)           |
 
 ## Partie 2 — la technique
 
@@ -634,6 +641,7 @@ l'emploie pas dans la transaction qui l'ajoute).
 | `20261129180100_le_remplacement_d_article`                 | les colonnes du remplacement dans `order_supplement`                                                         |
 | `20261129180200_le_geste_du_remplacement`                  | le geste `substitution`                                                                                      |
 | `20261130100000_le_motif_geste_non_realise`                | le motif `not_recorded_in_staff_app` dans la trace                                                           |
+| `20261130110000_la_cause_autre_de_l_annulation_constatee`  | la cause `other` sur `orders` et dans la proposition                                                         |
 
 Elles sont sous `apps/lfd-api/prisma/migrations/`. Le schéma Prisma du
 complément est `apps/lfd-api/prisma/schema/public/order-supplement.prisma`.

@@ -1,4 +1,5 @@
 import { OrdersOnRoundReader } from "../../../../../delivery/channels/commerce/index.js";
+import { PendingProposalsReader } from "../../../adjustments/domain/ports/pending-proposals.reader.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import {
   UnconfirmedDeliveriesReader,
@@ -23,6 +24,15 @@ class Rounds extends OrdersOnRoundReader {
   everOnRound(orderIds: readonly string[]): Promise<ReadonlySet<string>> {
     this.asked.push(orderIds);
     return Promise.resolve(new Set(orderIds.filter((id) => this.onRound.includes(id))));
+  }
+}
+
+class Pending extends PendingProposalsReader {
+  constructor(private readonly pending: ReadonlyMap<string, Date> = new Map()) {
+    super();
+  }
+  pendingAmong(orderIds: readonly string[]): Promise<ReadonlyMap<string, Date>> {
+    return Promise.resolve(new Map([...this.pending].filter(([id]) => orderIds.includes(id))));
   }
 }
 
@@ -67,6 +77,7 @@ describe("ListUnconfirmedDeliveries — les bons à constater (lot ZL)", () => {
       reader,
       new FixedClock(new Date("2026-10-31T23:30:00.000Z")),
       new Rounds(),
+      new Pending(),
     );
 
     const view = await handler.execute();
@@ -90,6 +101,7 @@ describe("ListUnconfirmedDeliveries — les bons à constater (lot ZL)", () => {
       reader,
       new FixedClock(new Date("2026-10-31T23:30:00.000Z")),
       rounds,
+      new Pending(),
     );
 
     const view = await handler.execute();
@@ -99,6 +111,25 @@ describe("ListUnconfirmedDeliveries — les bons à constater (lot ZL)", () => {
       ["ORD-ON", true],
       ["ORD-OFF", false],
       ["ORD-PICK", false],
+    ]);
+  });
+
+  it("dit l'instant d'un rattrapage proposé qui attend, et rien sur les autres lignes", async () => {
+    const reader = new AskedReader();
+    reader.rows = [row({ orderId: "waits", orderNumber: "ORD-W" }), row({ orderId: "free" })];
+    const proposedAt = new Date("2026-10-31T09:00:00.000Z");
+    const handler = new ListUnconfirmedDeliveriesHandler(
+      reader,
+      new FixedClock(new Date("2026-10-31T23:30:00.000Z")),
+      new Rounds(),
+      new Pending(new Map([["waits", proposedAt]])),
+    );
+
+    const view = await handler.execute();
+
+    expect(view.orders.map((order) => order.proposalPendingSince)).toEqual([
+      proposedAt.toISOString(),
+      null,
     ]);
   });
 });

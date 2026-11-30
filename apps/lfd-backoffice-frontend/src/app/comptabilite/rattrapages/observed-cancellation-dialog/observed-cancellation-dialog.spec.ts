@@ -280,6 +280,26 @@ describe('ObservedCancellationDialog', () => {
     expect(closed).toEqual([true]);
   });
 
+  it('« Autre » demande sa précision : « Proposer » attend qu’elle soit écrite', async () => {
+    const { fixture, page, proposed, settle } = await render();
+    await chooseCause(fixture, 'other', settle);
+    const reason = fixture.debugElement.query(By.directive(FoldTextareaComponent))
+      .componentInstance as FoldTextareaComponent;
+
+    expect(reason.required()).toBe(true);
+    expect(submit(page)?.disabled).toBe(true);
+
+    reason.value.set('Chantier fermé ce jour-là');
+    await settle();
+    submit(page)?.click();
+    await settle();
+
+    expect(proposed[0]?.payload).toMatchObject({
+      cause: 'other',
+      reason: 'Chantier fermé ce jour-là',
+    });
+  });
+
   it('« Prévenir le client par e-mail » cochée part dans la proposition', async () => {
     const { fixture, page, proposed, settle } = await render();
     await chooseCause(fixture, 'customer_absent', settle);

@@ -9,12 +9,15 @@
  *
  * - `not_delivered_by_us` — nous ne l'avons ni livrée ni tendue ;
  * - `customer_absent` — le client n'est pas venu, et on ne la facture pas ;
- * - `duplicate` — doublon d'une autre commande, qui, elle, est gardée.
+ * - `duplicate` — doublon d'une autre commande, qui, elle, est gardée ;
+ * - `other` — autre chose, que la précision dit : elle est alors obligatoire
+ *   (décidé par Hugo le 2026-11-30).
  */
 export const OBSERVED_CANCELLATION_CAUSES = [
   "not_delivered_by_us",
   "customer_absent",
   "duplicate",
+  "other",
 ] as const;
 export type ObservedCancellationCause = (typeof OBSERVED_CANCELLATION_CAUSES)[number];
 

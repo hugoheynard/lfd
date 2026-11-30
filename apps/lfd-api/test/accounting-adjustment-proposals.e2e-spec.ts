@@ -26,6 +26,7 @@ import {
   type CreatedIdResponse,
   type FlowRateView,
   type ObservedCancellationPreviewView,
+  type UnconfirmedDeliveriesView,
 } from "@lfd/contracts";
 
 import {
@@ -358,6 +359,43 @@ describe("deux validateurs, une proposition vivante", () => {
 
     expect(response.text).toContain("Une proposition attend déjà sur cette commande");
     expect(await ctx.prisma.accountingAdjustmentProposal.count()).toBe(1);
+  });
+
+  it("« Autre » sans précision est refusée ; avec, proposée puis validée, la cause est écrite", async () => {
+    const { author, approver } = await team();
+    const order = await absentPickup();
+    const preview = jsonBody<ObservedCancellationPreviewView>(
+      await author.agent
+        .get(`${BASE}/orders/${order.id}/observed-cancellation/preview`)
+        .query({ cause: "other" })
+        .expect(200),
+    );
+    if (preview.kind !== "closable") {
+      throw new Error("aperçu refusé");
+    }
+    const proposeOther = (reason: string) =>
+      author.agent
+        .post(`${BASE}/orders/${order.id}/observed-cancellation/proposal`)
+        .set(INTENT_KEY, freshIntent())
+        .send({ cause: "other", reason, seen: preview.seen });
+
+    await proposeOther("  ").expect(400);
+    expect(await ctx.prisma.accountingAdjustmentProposal.count()).toBe(0);
+
+    const proposalId = jsonBody<CreatedIdResponse>(
+      await proposeOther("chantier fermé").expect(201),
+    ).id;
+    const unconfirmed = jsonBody<UnconfirmedDeliveriesView>(
+      await admin().get("/admin/accounting/unconfirmed-deliveries").expect(200),
+    );
+    expect(
+      unconfirmed.orders.find((one) => one.orderId === order.id)?.proposalPendingSince,
+    ).not.toBeNull();
+
+    await approve(approver.agent, proposalId).expect(200);
+    await ctx.drain();
+
+    expect(await orderOf(order.id)).toMatchObject({ cancellationObservedCause: "other" });
   });
 
   it("un `seen` qui n'est plus celui de l'aperçu ne propose rien", async () => {

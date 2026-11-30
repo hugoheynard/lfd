@@ -9,16 +9,19 @@ import {
 import { RouterLink } from '@angular/router';
 import type { UnconfirmedDeliveryView } from '@lfd/contracts';
 import {
+  FoldBadgeComponent,
   FoldButtonComponent,
-  FoldCardComponent,
+  FoldButtonIconComponent,
   FoldDataTableCellDirective,
   FoldDataTableComponent,
+  FoldElementTitleComponent,
   FoldEmptyStateComponent,
   FoldIconComponent,
   FoldLinkComponent,
   FoldLoadingStateComponent,
   FoldPanelHostService,
   type FoldTableColumn,
+  type FoldTableSort,
 } from 'fold-ng';
 
 import { httpErrorMessage } from '@lfd/endpoints';
@@ -39,8 +42,8 @@ import {
 
 const COLUMNS: readonly FoldTableColumn[] = [
   { key: 'order', label: 'Commande' },
-  { key: 'company', label: 'Client' },
-  { key: 'day', label: 'Jour demandé' },
+  { key: 'company', label: 'Client', sortable: true },
+  { key: 'day', label: 'Jour demandé', sortable: true },
   { key: 'mode', label: 'Mode' },
   { key: 'total', label: 'Total commandé HT', numeric: true },
   { key: 'actions', label: 'Actions' },
@@ -85,19 +88,22 @@ interface UnconfirmedRow {
  * gardée d'un doublon se choisit parmi les autres lignes du même client.
  *
  * Les deux gestes demandent `b2b_accounting_adjustments:write` ; sans ce
- * droit, la liste se lit et les gestes sont masqués. La vue ne dit pas
- * qu'une proposition attend sur un bon : le geste s'y offre, et le refus du
- * serveur le dit dans le dialogue.
+ * droit, la liste se lit et les gestes sont masqués. Une ligne qu'une
+ * proposition attend le dit (« Annulation proposée, à valider ») dès que la
+ * liste est relue — après la proposition, sans recharger la page — et
+ * n'offre pas d'en proposer une seconde.
  */
 @Component({
   selector: 'app-unconfirmed-deliveries-tab',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterLink,
+    FoldBadgeComponent,
     FoldButtonComponent,
-    FoldCardComponent,
+    FoldButtonIconComponent,
     FoldDataTableCellDirective,
     FoldDataTableComponent,
+    FoldElementTitleComponent,
     FoldEmptyStateComponent,
     FoldIconComponent,
     FoldLinkComponent,
@@ -124,7 +130,36 @@ export class UnconfirmedDeliveriesTab {
   );
   protected readonly columns = COLUMNS;
   protected readonly rowKey = (row: UnconfirmedRow): string => row.orderId;
+  /** Le tri de la table : par jour demandé d'abord, le plus ancien en tête. */
+  protected readonly sort = signal<FoldTableSort>({ key: 'day', dir: 'asc' });
+
+  /** Les mois (`AAAA-MM`) qui ont des bons à constater, du plus ancien au plus récent. */
+  private readonly months = computed<readonly string[]>(() =>
+    [...new Set(this.orders().map((order) => monthOf(order.serviceDay)))].sort(),
+  );
+  /** Le mois choisi ; `null` : le plus récent qui a des bons. */
+  private readonly chosenMonth = signal<string | null>(null);
+  /** Le mois montré : celui choisi s'il a encore des bons, sinon le plus récent. */
+  protected readonly month = computed<string | null>(() => {
+    const months = this.months();
+    const chosen = this.chosenMonth();
+    return chosen !== null && months.includes(chosen) ? chosen : (months.at(-1) ?? null);
+  });
+  protected readonly monthLabel = computed(() => {
+    const month = this.month();
+    return month === null ? '' : monthLabelOf(month);
+  });
+  protected readonly previousMonth = computed(() => this.neighbourMonth(-1));
+  protected readonly nextMonth = computed(() => this.neighbourMonth(1));
+
   protected readonly rows = computed<readonly UnconfirmedRow[]>(() =>
+    sortRows(
+      this.unsortedRows().filter((row) => monthOf(row.order.serviceDay) === this.month()),
+      this.sort(),
+    ),
+  );
+
+  private readonly unsortedRows = computed<readonly UnconfirmedRow[]>(() =>
     this.orders().map((order) => ({
       order,
       orderId: order.orderId,
@@ -199,6 +234,31 @@ export class UnconfirmedDeliveriesTab {
     await this.load();
   }
 
+  /** Une flèche : le mois d'avant ou d'après ; rien quand il n'y en a pas. */
+  protected showMonth(month: string | null): void {
+    if (month !== null) {
+      this.chosenMonth.set(month);
+    }
+  }
+
+  private neighbourMonth(step: -1 | 1): string | null {
+    const months = this.months();
+    const month = this.month();
+    if (month === null) {
+      return null;
+    }
+    return months[months.indexOf(month) + step] ?? null;
+  }
+
+  /** Un clic sur un en-tête : la même colonne inverse le sens, une autre trie en montant. */
+  protected sortBy(key: string): void {
+    const current = this.sort();
+    this.sort.set({
+      key,
+      dir: current.key === key && current.dir === 'asc' ? 'desc' : 'asc',
+    });
+  }
+
   // Le contexte d'un `foldCell` n'est pas typé : on entre par une méthode qui
   // rend la ligne typée.
   protected of(row: UnconfirmedRow): UnconfirmedRow {
@@ -220,6 +280,45 @@ function keptChoicesOf(
       orderId: other.orderId,
       label: `${other.orderNumber} — ${MODE_LABELS[other.fulfillmentMethod].toLowerCase()} le ${day(other.serviceDay)} — ${euros(other.totalHtCents)} HT`,
     }));
+}
+
+/** Longueur de `AAAA-MM`. */
+const MONTH_LENGTH = 7;
+
+/** `AAAA-MM` d'un jour `AAAA-MM-JJ`. */
+function monthOf(day: string): string {
+  return day.slice(0, MONTH_LENGTH);
+}
+
+/** « novembre 2026 » : un mois civil, sans fuseau. */
+const MONTH_FORMAT = new Intl.DateTimeFormat('fr-FR', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+function monthLabelOf(month: string): string {
+  return MONTH_FORMAT.format(new Date(`${month}-01T00:00:00.000Z`));
+}
+
+/** Compare les noms de client à la française, sans tenir compte des majuscules ni des accents. */
+const CLIENT_ORDER = new Intl.Collator('fr', { sensitivity: 'base' });
+
+/**
+ * Trie les lignes par jour demandé ou par client ; à égalité, le jour puis le
+ * numéro de commande, pour un ordre stable.
+ */
+function sortRows(rows: readonly UnconfirmedRow[], sort: FoldTableSort): readonly UnconfirmedRow[] {
+  const sign = sort.dir === 'desc' ? -1 : 1;
+  const byDay = (a: UnconfirmedRow, b: UnconfirmedRow): number =>
+    a.order.serviceDay.localeCompare(b.order.serviceDay);
+  const byNumber = (a: UnconfirmedRow, b: UnconfirmedRow): number =>
+    a.order.orderNumber.localeCompare(b.order.orderNumber);
+  return [...rows].sort((a, b) => {
+    const first =
+      sort.key === 'company' ? CLIENT_ORDER.compare(a.clientName, b.clientName) : byDay(a, b);
+    return sign * first || byDay(a, b) || byNumber(a, b);
+  });
 }
 
 /** L'enseigne en gras, et la raison sociale dessous quand elle en diffère. */
