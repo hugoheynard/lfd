@@ -18,7 +18,8 @@ import { GetPointageHoldQuery } from "../application/queries/get-pointage-hold.q
  * (`le-pointage-et-les-rattrapages.md`) — un réglage de la comptabilité,
  * sous `b2b_accounting` comme les autres : `GET` lit, `PUT` allume ou éteint
  * (`:write`), journalisé. Éteint, aucune facture n'est retenue faute de
- * pointage ; allumé, seuls les bons soldés à partir de ce jour le sont.
+ * pointage ; allumé, tout bon soldé et pas pointé retient la facture de son
+ * payeur, quelle que soit sa date.
  */
 @Controller("admin/accounting/settings/pointage")
 @AdminSurface("b2b_accounting")

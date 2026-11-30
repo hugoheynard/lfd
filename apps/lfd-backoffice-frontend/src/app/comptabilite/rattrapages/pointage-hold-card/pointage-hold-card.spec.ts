@@ -8,7 +8,7 @@ import { AccountingAdjustmentsService } from '../../accounting-adjustments.servi
 import { PointageHoldCard } from './pointage-hold-card';
 
 /**
- * Ce que ces cas tiennent : la case dit l'état servi et la mise en service ;
+ * Ce que ces cas tiennent : la case dit l'état servi et ce qu'il retient ;
  * la cocher pose le réglage puis le relit ; un refus remet la case et se dit ;
  * sans `b2b_accounting:write`, elle se lit sans se changer.
  *
@@ -70,12 +70,11 @@ async function render(setup: Setup) {
 }
 
 describe('PointageHoldCard', () => {
-  it('dit l’état servi et sa mise en service', async () => {
+  it('dit l’état servi et ce qu’il retient', async () => {
     const { page, box } = await render({ served: ON, permissions: ['b2b_accounting:read'] });
 
     expect(box()?.checked).toBe(true);
-    expect(page.textContent).toContain('depuis le 29 novembre 2026');
-    expect(page.textContent).toContain('seuls les bons soldés à partir de ce jour');
+    expect(page.textContent).toContain('quelle que soit sa date');
   });
 
   it('éteint, dit que rien n’est retenu', async () => {
@@ -95,7 +94,7 @@ describe('PointageHoldCard', () => {
 
     expect(sent).toEqual([true]);
     expect(box()?.checked).toBe(true);
-    expect(page.textContent).toContain('depuis le 29 novembre 2026');
+    expect(page.textContent).toContain('tout bon soldé qui n’est pas pointé');
   });
 
   it('un réglage changé le dit à l’hôte, un refus non', async () => {

@@ -95,8 +95,10 @@ titre, la **carte du taux** (voir plus bas), puis cinq onglets.
 Ce qui part ensemble à chaque facture, et ce qui reste à pointer.
 
 - En haut, l'entité (la liste n'apparaît que s'il y en a au moins deux) et
-  la phrase du réglage : « Le pointage retient la facture depuis le … » ou
-  « … est éteint : aucune facture n'est retenue faute de pointage. »
+  la phrase du réglage : « Le pointage retient la facture : tout bon soldé
+  qui n'est pas pointé retient la facture de son client, quelle que soit sa
+  date. » ou « … est éteint : aucune facture n'est retenue faute de
+  pointage. »
 - Une carte par **clôture**, de cinq semaines en arrière à neuf semaines en
   avant, douze au plus (la page dit quand elle tronque). Chaque carte est
   titrée par l'instant où la facture part : « Dimanche 30 novembre, 23h55 ».
@@ -198,7 +200,7 @@ Café Martin est **retenue** ; celle des autres clients part.
 flowchart TD
   B["Un bon soldé"] --> H{"Réglage allumé ?"}
   H -->|non| GO["La facture part"]
-  H -->|oui| T{"Soldé depuis la mise en service<br/>ou porte un rattrapage ?"}
+  H -->|oui| T{"Soldé<br/>ou porte un rattrapage ?"}
   T -->|non| GO
   T -->|oui| PT{"Pointé ?"}
   PT -->|oui| GO
@@ -209,10 +211,12 @@ flowchart TD
 ```
 
 - **Le réglage** « Le pointage retient la facture » s'allume et s'éteint à
-  l'écran, sans déploiement. L'allumer pose sa **mise en service** à cet
-  instant : seuls les bons soldés à partir de ce jour (et ceux qui portent un
-  rattrapage) sont tenus d'être pointés. Un mois passé ne se retrouve pas
-  retenu d'un coup. L'éteindre : plus rien n'est retenu faute de pointage.
+  l'écran, sans déploiement. Allumé, **tout bon soldé** (et tout bon qui porte
+  un rattrapage) est tenu d'être pointé, **quelle que soit sa date** : un bon
+  soldé avant l'allumage retient la facture comme les autres (décidé par Hugo
+  le 2026-11-30). L'éteindre : plus rien n'est retenu faute de pointage.
+  L'instant du dernier allumage est gardé (`enabled_from`) et servi, mais ne
+  borne rien.
 - **Ce qui ne se pointe pas** : un bon qui a un écart (pas soldé, un reste à
   livrer, pas de date de livraison, illisible par la facture, un arrêt ouvert,
   une proposition qui attend). On règle d'abord l'écart, par son geste.
@@ -1000,10 +1004,10 @@ geste qui la toucherait refuse, en le disant.
 
 ### 13. Au déploiement
 
-- **`20261129130000_le_pointage_des_commandes` allume le blocage** à l'instant
-  où elle s'applique : les bons soldés à partir de ce jour de Paris (et ceux
-  qui portent un rattrapage) sont tenus d'être pointés. S'il faut ne rien
-  retenir, éteindre le réglage à l'écran.
+- **`20261129130000_le_pointage_des_commandes` allume le blocage** : depuis le
+  2026-11-30, tout bon soldé et pas pointé retient la facture de son payeur,
+  quelle que soit sa date. S'il faut ne rien retenir, éteindre le réglage à
+  l'écran.
 - **`20261129120000_le_jour_de_mesure_du_taux` pose le jour de mesure** à son
   application : le taux se dit « mesuré depuis » ce jour.
 - **Les droits, à l'écran des rôles** (aucune migration n'en accorde) :

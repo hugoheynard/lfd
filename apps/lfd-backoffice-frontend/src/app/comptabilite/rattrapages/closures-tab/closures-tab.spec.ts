@@ -216,11 +216,11 @@ describe('ClosuresTab', () => {
     expect(page.querySelector('[data-closures-hold]')?.textContent).toContain('est éteint');
   });
 
-  it('dit la mise en service du réglage allumé', async () => {
+  it('dit que le réglage allumé retient tout bon soldé', async () => {
     const { page } = await render({ views: [viewOf([upcoming()])] });
 
     expect(page.querySelector('[data-closures-hold]')?.textContent).toContain(
-      'Le pointage retient la facture depuis le 29 novembre 2026',
+      'tout bon soldé qui n’est pas pointé retient la facture de son client',
     );
   });
 

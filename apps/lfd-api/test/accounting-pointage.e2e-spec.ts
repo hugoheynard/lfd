@@ -7,7 +7,7 @@
  *   est retenue (`order_not_pointed`), la vue par clôture la dit « retenue » ;
  *   on pointe le second par sa route, et « Émettre » (la route de la facture,
  *   rejouée pour cette clôture) la fait partir ;
- * - un bon soldé AVANT la mise en service du blocage ne retient rien ;
+ * - un bon soldé AVANT l'allumage du blocage le retient aussi ;
  * - un rattrapage enregistré après un pointage le fait tomber, dans son unité ;
  * - le réglage éteint : rien n'est retenu, et le geste est journalisé ;
  * - un payeur public sur devis de période retenu : ni devis, ni facture ;
@@ -15,9 +15,8 @@
  *   déclencheur d'ajout seul ;
  * - les droits (403).
  *
- * Le réglage est posé par Prisma quand le sujet est sa mise en service
- * (`enabled_from` au début du mois, avant les bons) : la route l'allume à
- * l'instant du geste, éprouvé à part. Aucune date absolue : le mois est le
+ * Le réglage est posé par Prisma au début du mois, avant les bons ; la route
+ * l'allume à l'instant du geste, éprouvé à part. Aucune date absolue : le mois est le
  * précédent du jour du test, l'horloge celle de la scène.
  */
 import {
@@ -171,7 +170,7 @@ describe("le pointage retient la facture du payeur", () => {
     ]);
   });
 
-  it("un bon soldé avant la mise en service ne retient rien", async () => {
+  it("un bon soldé avant l'allumage retient aussi la facture", async () => {
     const entityId = await setUpEntity(staff);
     await invoicedPayer(ctx, staff, entityId, closesAt);
     // Allumé par la route : à l'instant du geste, après le solde du bon.
@@ -179,8 +178,8 @@ describe("le pointage retient la facture du payeur", () => {
 
     const report = await issue(entityId);
 
-    expect(report.blocked).toEqual([]);
-    expect(report.issued).toHaveLength(1);
+    expect(report.issued).toEqual([]);
+    expect(report.blocked).toHaveLength(1);
   });
 
   it("le réglage éteint : rien n'est retenu, et les deux gestes sont journalisés", async () => {

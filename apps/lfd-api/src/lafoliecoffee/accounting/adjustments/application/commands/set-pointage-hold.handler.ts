@@ -12,10 +12,10 @@ import { SetPointageHoldCommand } from "./set-pointage-hold.command.js";
  * (`le-pointage-et-les-rattrapages.md`) — un réglage sans transition, donc
  * une écriture directe (CLAUDE.md, § 3.1).
  *
- * - **Allumer** repose la mise en service à l'instant du geste : seuls les
- *   bons soldés à partir de ce jour (et ceux qui portent un rattrapage) sont
- *   tenus d'être pointés. Un mois passé ne se retrouve pas retenu d'un coup.
- * - **Éteindre** garde la mise en service d'avant : plus rien n'est retenu,
+ * - **Allumer** retient tout bon soldé et pas pointé, quelle que soit sa date
+ *   (décidé par Hugo le 2026-11-30) ; l'instant de l'allumage est gardé et
+ *   servi (`enabledFrom`), il ne borne rien.
+ * - **Éteindre** garde l'instant du dernier allumage : plus rien n'est retenu,
  *   et la facture de 23h55 part comme sans pointage.
  * - Le même état ne s'écrit ni ne se trace.
  *

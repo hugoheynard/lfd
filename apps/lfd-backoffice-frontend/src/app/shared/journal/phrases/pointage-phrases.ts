@@ -72,7 +72,7 @@ const retracted: Phrase = (fact) => {
   );
 };
 
-/** « … a allumé « Le pointage retient la facture », en service depuis le … ». */
+/** « … a allumé « Le pointage retient la facture » » — ou éteint. */
 const holdSet: Phrase = (fact) =>
   byActor(
     fact,
@@ -81,9 +81,6 @@ const holdSet: Phrase = (fact) =>
       text('« '),
       name(subjectLabelOf(fact) ?? 'Le pointage retient la facture'),
       text(' »'),
-      ...(fact.payload['to'] === true
-        ? [text(', en service depuis le '), inUnit('instant', fact.payload['enabledFrom'])]
-        : []),
     ],
     ['subjectLabel', 'from', 'to', 'enabledFrom'],
   );

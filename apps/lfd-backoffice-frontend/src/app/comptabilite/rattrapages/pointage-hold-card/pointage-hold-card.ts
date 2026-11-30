@@ -25,14 +25,12 @@ import { holdSentence } from '../../pointage-wording';
 /**
  * **Le réglage « Le pointage retient la facture »** (plan
  * `le-pointage-et-les-rattrapages.md`) : allumé, la facture d'un client
- * est retenue tant que ses bons ne sont pas pointés, et seuls les bons
- * soldés à partir de la mise en service (`enabledFrom`) sont tenus de
- * l'être ; éteint, rien n'est retenu. On l'éteint sans déploiement si
+ * est retenue tant que ses bons soldés ne sont pas tous pointés, quelle que
+ * soit leur date ; éteint, rien n'est retenu. On l'éteint sans déploiement si
  * l'équipe ne suit pas.
  *
  * S'enregistre d'un geste, comme l'interrupteur du réassort : la case cochée
- * part aussitôt, puis le réglage se relit (la mise en service change quand on
- * allume) ; un refus remet la case à l'état servi. Lire demande
+ * part aussitôt, puis le réglage se relit ; un refus remet la case à l'état servi. Lire demande
  * `b2b_accounting:read`, changer `b2b_accounting:write`.
  */
 @Component({

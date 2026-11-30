@@ -128,10 +128,10 @@ describe('pointage-wording', () => {
     expect(pointedSentence(mark, 'st_2')).toContain('par un membre de l’équipe');
   });
 
-  it('le réglage dit sa mise en service, ou qu’éteint rien n’est retenu', () => {
+  it('allumé, le réglage retient tout bon soldé, quelle que soit sa date ; éteint, rien', () => {
     expect(holdSentence({ holds: true, enabledFrom: ISSUES_AT })).toBe(
-      'Le pointage retient la facture depuis le 29 novembre 2026 : seuls les bons soldés à ' +
-        'partir de ce jour sont tenus d’être pointés.',
+      'Le pointage retient la facture : tout bon soldé qui n’est pas pointé retient la facture ' +
+        'de son client, quelle que soit sa date.',
     );
     expect(holdSentence({ holds: false, enabledFrom: null })).toContain('est éteint');
   });

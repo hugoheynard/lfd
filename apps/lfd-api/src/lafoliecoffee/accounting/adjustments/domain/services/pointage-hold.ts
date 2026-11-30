@@ -1,5 +1,3 @@
-import { instantToLocal } from "@lfd/contracts";
-
 /**
  * **Le réglage « Le pointage retient la facture »**
  * (`le-pointage-et-les-rattrapages.md`). `null` : la ligne est absente —
@@ -7,7 +5,11 @@ import { instantToLocal } from "@lfd/contracts";
  */
 export interface PointageHold {
   readonly holds: boolean;
-  /** La mise en service du blocage, reposée à chaque allumage. */
+  /**
+   * Le dernier allumage. Gardé et servi, il ne borne rien : allumé, tout bon
+   * soldé est tenu d'être pointé, quelle que soit sa date (décidé par Hugo le
+   * 2026-11-30).
+   */
   readonly enabledFrom: Date;
 }
 
@@ -26,10 +28,9 @@ export interface PointageStanding {
  *
  * - réglage absent ou éteint : jamais ;
  * - pointé : jamais ;
- * - sinon, s'il porte un rattrapage (un rattrapage marque toujours le bon,
- *   même daté d'avant la mise en service), ou s'il a été soldé à partir du
- *   jour de Paris de la mise en service — les mois d'avant ne se retrouvent
- *   pas retenus d'un coup.
+ * - sinon, s'il porte un rattrapage, ou s'il est soldé — quel que soit le
+ *   jour du solde : allumer retient aussi les bons d'avant l'allumage
+ *   (décidé par Hugo le 2026-11-30).
  */
 export function heldForPointage(standing: PointageStanding, hold: PointageHold | null): boolean {
   if (hold === null || !hold.holds || standing.pointed) {
@@ -38,7 +39,7 @@ export function heldForPointage(standing: PointageStanding, hold: PointageHold |
   if (standing.adjusted) {
     return true;
   }
-  return standing.settledOn !== null && standing.settledOn >= instantToLocal(hold.enabledFrom).day;
+  return standing.settledOn !== null;
 }
 
 /** Le réglage tient-il des bons, aujourd'hui ? */

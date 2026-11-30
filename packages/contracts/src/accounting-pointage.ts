@@ -75,7 +75,7 @@ export type PointageClosurePayerQuery = z.infer<typeof pointageClosurePayerQuery
  */
 export interface PointageHoldView {
   readonly holds: boolean;
-  /** ISO — la mise en service ; seuls les bons soldés à partir de son jour de Paris sont tenus. */
+  /** ISO — le dernier allumage. Il ne borne rien : allumé, tout bon soldé se pointe. */
   readonly enabledFrom: string | null;
 }
 

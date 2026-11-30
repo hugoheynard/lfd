@@ -14,7 +14,7 @@ function parisInstant(day: string, time: string): Date {
   return instant;
 }
 
-/** Allumé le 10 mars à 23h30, Paris : le jour de mise en service est le 10. */
+/** Allumé le 10 mars à 23h30, Paris. */
 const ON: PointageHold = { holds: true, enabledFrom: parisInstant("2026-03-10", "23:30") };
 const OFF: PointageHold = { ...ON, holds: false };
 
@@ -35,19 +35,19 @@ describe("heldForPointage — ce bon retient-il la facture ?", () => {
     );
   });
 
-  it("soldé à partir du jour de Paris de la mise en service : oui, même plus tôt que l'heure", () => {
+  it("soldé après l'allumage : oui", () => {
     expect(heldForPointage({ settledOn: "2026-03-10", adjusted: false, pointed: false }, ON)).toBe(
       true,
     );
   });
 
-  it("soldé avant la mise en service, sans rattrapage : non — les mois passés ne sont pas retenus", () => {
-    expect(heldForPointage({ settledOn: "2026-03-09", adjusted: false, pointed: false }, ON)).toBe(
-      false,
+  it("soldé avant l'allumage, sans rattrapage : oui aussi — tout bon soldé se pointe", () => {
+    expect(heldForPointage({ settledOn: "2026-01-09", adjusted: false, pointed: false }, ON)).toBe(
+      true,
     );
   });
 
-  it("un rattrapage marque toujours le bon, même soldé avant la mise en service", () => {
+  it("un rattrapage marque le bon", () => {
     expect(heldForPointage({ settledOn: "2026-03-01", adjusted: true, pointed: false }, ON)).toBe(
       true,
     );

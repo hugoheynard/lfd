@@ -203,10 +203,9 @@ export function holdSentence(hold: PointageHoldView): string {
       'faute de pointage.'
     );
   }
-  const since = civilDayLabel(instantToLocal(new Date(hold.enabledFrom)).day);
   return (
-    `Le pointage retient la facture depuis le ${since} : seuls les bons soldés à partir de ce ` +
-    'jour sont tenus d’être pointés.'
+    'Le pointage retient la facture : tout bon soldé qui n’est pas pointé retient la facture de ' +
+    'son client, quelle que soit sa date.'
   );
 }
 
