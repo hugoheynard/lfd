@@ -110,11 +110,12 @@ describe('OrdersTable', () => {
     expect(el.querySelectorAll('[data-not-pointed]')).toHaveLength(1);
   });
 
-  it('une commande offerte ou interne n’est pas concernée : un rond barré gris', () => {
+  it('offerte : pas concernée, un rond barré gris ; à total nul ou interne, elle se pointe', () => {
     const fixture = render(
       [
         { ...row(), settlement: 'offered' },
-        { ...row(), id: 'o2', settlement: 'in_house' },
+        { ...row(), id: 'o2', settlement: 'free' },
+        { ...row(), id: 'o3', settlement: 'in_house' },
       ],
       false,
     );
@@ -122,8 +123,8 @@ describe('OrdersTable', () => {
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
 
-    expect(el.querySelectorAll('[data-pointing-irrelevant]')).toHaveLength(2);
-    expect(el.querySelector('[data-not-pointed]')).toBeNull();
+    expect(el.querySelectorAll('[data-pointing-irrelevant]')).toHaveLength(1);
+    expect(el.querySelectorAll('[data-not-pointed]')).toHaveLength(2);
   });
 
   it('sans lecture du pointage, la colonne se tait', () => {

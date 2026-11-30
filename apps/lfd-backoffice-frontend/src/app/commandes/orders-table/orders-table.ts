@@ -280,9 +280,14 @@ export class OrdersTable {
    * ligne (carte, ou lien de paiement), seul moyen que notre système
    * encaisse — au compte et à la caisse de la boutique ont leurs régimes.
    */
-  /** Offerte ou interne : rien n'est facturé, donc rien n'est à pointer. */
+  /**
+   * Offerte : rien n'est facturé, donc rien n'est à pointer. Une commande à
+   * total nul (une remise, un bon de fidélité) reste une vente, et une
+   * commande interne se refacture au restaurant : les deux se pointent
+   * (Hugo, 2026-11-30).
+   */
   protected pointingIrrelevant(row: AdminOrderRow): boolean {
-    return row.settlement === 'offered' || row.settlement === 'in_house';
+    return row.settlement === 'offered';
   }
 
   protected paidByCard(row: AdminOrderRow): boolean {
