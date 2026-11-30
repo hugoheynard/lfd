@@ -20,13 +20,17 @@ import {
   type PreparedSupplement,
   type SupplementQuote,
 } from "../../../orders/supplement/domain/ports/delivered-supplement-placing.js";
-import { SubstitutionSeenChangedError } from "../../domain/errors/substitution-errors.js";
+import {
+  SubstitutionWithoutLinesError,
+  SubstitutionSeenChangedError,
+} from "../../domain/errors/substitution-errors.js";
 import {
   SubstitutionDesk,
   type SubstitutionArticles,
   type SubstitutionPreview,
   type SubstitutionRequest,
 } from "../../domain/ports/substitution.desk.js";
+import { ensureDistinctReplacements } from "../../domain/services/substitution-lines.js";
 import {
   sameSubstitutionSeen,
   type SubstitutionSeen,
@@ -89,6 +93,11 @@ export class SubstitutionDesking extends SubstitutionDesk {
       throw new OrderNotFoundError(orderId);
     }
     try {
+      // Avant la cotation : deux lignes du même remplaçant ne se tarifent pas en une.
+      ensureDistinctReplacements(
+        order.orderNumber,
+        articles.lines.map((line) => line.replacement.sku),
+      );
       const quote = await this.quoteOf(orderId, articles, PREVIEW_STAFF);
       // L'aperçu relit sans verrou : il n'écrit rien, le geste rejuge tout sous verrou.
       const prepared = await this.supplements.prepareLocked(quote);
@@ -154,6 +163,11 @@ export class SubstitutionDesking extends SubstitutionDesk {
     request: SubstitutionRequest,
   ): Promise<DeliveredSupplementPlaced> {
     const { correction, outcome } = judged;
+    // Le lien du complément porte la PREMIÈRE ligne : son CHECK exige un remplacé.
+    const [first] = outcome.replaced;
+    if (first === undefined) {
+      throw new SubstitutionWithoutLinesError(correction.outcome.source.orderNumber);
+    }
     const recorded = await this.corrections.record(correction, request);
     const placed = await this.supplements.placeLocked(prepared, outcome.supplement, {
       staffUserId: request.staffUserId,
@@ -161,9 +175,9 @@ export class SubstitutionDesking extends SubstitutionDesk {
       reasonCode: request.reasonCode,
       reason: request.reason,
       substitution: {
-        replacedSku: outcome.replaced.sku,
-        replacedQuantity: outcome.replaced.quantity,
-        replacedSaleUnit: outcome.replaced.saleUnit,
+        replacedSku: first.sku,
+        replacedQuantity: first.quantity,
+        replacedSaleUnit: first.saleUnit,
         correctionId: recorded.id,
         ceilingCents: outcome.ceilingCents,
         pricing: request.pricing,
@@ -173,31 +187,36 @@ export class SubstitutionDesking extends SubstitutionDesk {
     return placed;
   }
 
-  /** Le remplaçant, tarifé hors verrou au jour de la passation de la commande. */
+  /** Les remplaçants, tarifés hors verrou au jour de la passation de la commande : une ligne chacun. */
   private quoteOf(
     orderId: string,
     articles: SubstitutionArticles,
     staffUserId: string,
   ): Promise<SupplementQuote> {
-    const { replacement } = articles;
     return this.supplements.quote(
       orderId,
-      [{ sku: replacement.sku, quantity: replacement.quantity, saleUnit: replacement.saleUnit }],
+      articles.lines.map(({ replacement }) => ({
+        sku: replacement.sku,
+        quantity: replacement.quantity,
+        saleUnit: replacement.saleUnit,
+      })),
       staffUserId,
     );
   }
 }
 
 /**
- * Ce que le sujet de l'intention empreinte. Une proposition d'avant le choix du prix
- * (`legacy_ceiling`) garde le sujet d'alors — ni `pricing`, ni `seen.pricing` :
- * une validation reprise après le déploiement retrouve son remplacement scellé
- * au lieu d'être refusée comme une autre demande.
+ * Ce que le sujet de l'intention empreinte. Une proposition rangée à une ligne
+ * garde l'empreinte `{ replaced, replacement }` de cette forme ; une
+ * proposition d'avant le choix du prix (`legacy_ceiling`) garde le sujet
+ * d'alors — ni `pricing`, ni `seen.pricing`. Une validation reprise après le
+ * déploiement retrouve ainsi son remplacement scellé au lieu d'être refusée
+ * comme une autre demande.
  */
 function subjectContentOf(request: SubstitutionRequest): readonly unknown[] {
   const legacy = request.pricing === "legacy_ceiling";
   return [
-    request.articles,
+    request.singleStored ? legacyArticlesOf(request.articles) : request.articles,
     request.reasonCode,
     request.reason,
     request.staffUserId,
@@ -214,4 +233,19 @@ function legacySeenOf(seen: SubstitutionSeen): Omit<SubstitutionSeen, "pricing">
     supplement: seen.supplement,
     ceilingCents: seen.ceilingCents,
   };
+}
+
+/**
+ * Les articles tels qu'une proposition à une ligne les empreintait : le
+ * remplacé et le remplaçant à la racine, clé par clé, dans l'ordre du schéma.
+ */
+function legacyArticlesOf(articles: SubstitutionArticles): unknown {
+  return articles.lines.map(({ replaced, replacement }) => ({
+    replaced: { sku: replaced.sku, quantity: replaced.quantity },
+    replacement: {
+      sku: replacement.sku,
+      quantity: replacement.quantity,
+      saleUnit: replacement.saleUnit,
+    },
+  }))[0];
 }

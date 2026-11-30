@@ -241,8 +241,12 @@ describe('SubstitutionDialog', () => {
 
     expect(previews).toEqual([
       {
-        replaced: { sku: 'BAG-001-1', quantity: 2 },
-        replacement: { sku: 'PAI-002-1', quantity: 2, saleUnit: 'piece' },
+        lines: [
+          {
+            replaced: { sku: 'BAG-001-1', quantity: 2 },
+            replacement: { sku: 'PAI-002-1', quantity: 2, saleUnit: 'piece' },
+          },
+        ],
         pricing: 'as_ordered',
       },
     ]);
@@ -363,8 +367,12 @@ describe('SubstitutionDialog', () => {
     await click('[data-substitution-submit]');
 
     expect(proposed[0]?.payload).toEqual({
-      replaced: { sku: 'BAG-001-1', quantity: 2 },
-      replacement: { sku: 'PAI-002-1', quantity: 2, saleUnit: 'piece' },
+      lines: [
+        {
+          replaced: { sku: 'BAG-001-1', quantity: 2 },
+          replacement: { sku: 'PAI-002-1', quantity: 2, saleUnit: 'piece' },
+        },
+      ],
       pricing: 'as_ordered',
       reasonCode: 'substitution_not_declared',
       reason: '',

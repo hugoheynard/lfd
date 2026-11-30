@@ -50,11 +50,7 @@ export class AdminSubstitutionController {
     payload: PreviewSubstitutionPayload,
   ): Promise<SubstitutionPreviewView> {
     return this.queries.execute<PreviewSubstitutionQuery, SubstitutionPreviewView>(
-      new PreviewSubstitutionQuery(
-        orderId,
-        { replaced: payload.replaced, replacement: payload.replacement },
-        payload.pricing,
-      ),
+      new PreviewSubstitutionQuery(orderId, { lines: payload.lines }, payload.pricing),
     );
   }
 
@@ -79,7 +75,7 @@ export class AdminSubstitutionController {
         orderId,
         staffUserId,
         intentKey,
-        { replaced: payload.replaced, replacement: payload.replacement },
+        { lines: payload.lines },
         payload.pricing,
         payload.reasonCode,
         payload.reason,

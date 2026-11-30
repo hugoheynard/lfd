@@ -223,8 +223,12 @@ export class SubstitutionDialog implements FoldPanelContent<DeliveredGestureDial
       return null;
     }
     return {
-      replaced: { sku: replaced.sku, quantity: replacedQuantity },
-      replacement: { sku, quantity, saleUnit: this.replacementUnit() },
+      lines: [
+        {
+          replaced: { sku: replaced.sku, quantity: replacedQuantity },
+          replacement: { sku, quantity, saleUnit: this.replacementUnit() },
+        },
+      ],
       pricing,
     };
   });

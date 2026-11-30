@@ -64,13 +64,13 @@ export const SUBSTITUTION_READ_PRICINGS = [...SUBSTITUTION_PRICINGS, "legacy_cei
 export type SubstitutionReadPricing = (typeof SUBSTITUTION_READ_PRICINGS)[number];
 
 /**
- * Ce qui a été remplacé, et par quoi. L'article remplacé se dit dans l'unité
- * de sa ligne sur le bon remis (des grammes pour un article au poids) ; le
- * remplaçant, en pièces sauf mention. Que l'un ne soit pas l'autre, que le
- * remplacé soit sur le bon et que le remplaçant ait son taux de TVA : le
- * domaine le juge.
+ * **Une ligne** : ce qui a été remplacé, et par quoi. L'article remplacé se
+ * dit dans l'unité de sa ligne sur le bon remis (des grammes pour un article
+ * au poids) ; le remplaçant, en pièces sauf mention. Que l'un ne soit pas
+ * l'autre, que le remplacé soit sur le bon et que le remplaçant ait le taux
+ * de son remplacé : le domaine le juge.
  */
-export const substitutionArticlesSchema = z.strictObject({
+export const substitutionLineSchema = z.strictObject({
   replaced: z.strictObject({
     sku: z.string().trim().min(1),
     quantity: z.number().int().min(1),
@@ -81,25 +81,64 @@ export const substitutionArticlesSchema = z.strictObject({
     saleUnit: orderSaleUnitSchema.default("piece"),
   }),
 });
+export type SubstitutionLinePayload = z.infer<typeof substitutionLineSchema>;
+
+/**
+ * Les articles d'un remplacement : une ligne au moins, toutes remplacées en
+ * un seul geste, au même prix choisi. Un article cité deux fois, un même
+ * remplaçant sur deux lignes : le domaine les refuse en nommant la ligne.
+ */
+export const substitutionArticlesSchema = z.strictObject({
+  lines: z.array(substitutionLineSchema).min(1),
+});
 export type SubstitutionArticlesPayload = z.infer<typeof substitutionArticlesSchema>;
 
 /**
- * **La saisie** d'un remplacement : les articles, et le prix — obligatoire.
+ * **La saisie** d'un remplacement : les lignes, et le prix — obligatoire, un
+ * seul pour le geste entier.
  */
 export const substitutionInputSchema = substitutionArticlesSchema.extend({
   pricing: z.enum(SUBSTITUTION_PRICINGS),
 });
 export type SubstitutionInputPayload = z.infer<typeof substitutionInputSchema>;
 
+/** Le prix relu : absent, la proposition date d'avant le choix (`legacy_ceiling`). */
+const storedPricingSchema = z.enum(SUBSTITUTION_READ_PRICINGS).default("legacy_ceiling");
+
 /**
- * **La relecture** de ce qu'une proposition a rangé : les articles, et le
- * prix. Absent, la proposition date d'avant le choix et se lit
- * `legacy_ceiling`.
+ * Une proposition rangée sous la forme à une ligne : le remplacé et le
+ * remplaçant à la racine. Relue telle quelle — son intention s'empreinte sur
+ * cette forme — et lue comme une ligne par {@link substitutionLinesOf}.
  */
-export const substitutionStoredPayloadSchema = substitutionArticlesSchema.extend({
-  pricing: z.enum(SUBSTITUTION_READ_PRICINGS).default("legacy_ceiling"),
+export const substitutionSingleStoredPayloadSchema = substitutionLineSchema.extend({
+  pricing: storedPricingSchema,
 });
+
+/**
+ * **La relecture** de ce qu'une proposition a rangé : les lignes et le prix,
+ * ou la forme à une ligne. Le prix absent se lit `legacy_ceiling`.
+ */
+export const substitutionStoredPayloadSchema = z.union([
+  substitutionArticlesSchema.extend({ pricing: storedPricingSchema }),
+  substitutionSingleStoredPayloadSchema,
+]);
 export type SubstitutionStoredPayload = z.infer<typeof substitutionStoredPayloadSchema>;
+
+/** `true` : la proposition est rangée sous la forme à une ligne. */
+export function isSingleStoredSubstitution(
+  payload: SubstitutionStoredPayload,
+): payload is z.infer<typeof substitutionSingleStoredPayloadSchema> {
+  return !("lines" in payload);
+}
+
+/** Les lignes d'une proposition rangée, quelle que soit sa forme. */
+export function substitutionLinesOf(
+  payload: SubstitutionStoredPayload,
+): readonly SubstitutionLinePayload[] {
+  return isSingleStoredSubstitution(payload)
+    ? [{ replaced: payload.replaced, replacement: payload.replacement }]
+    : payload.lines;
+}
 
 /**
  * **Ce que l'auteur a vu** : les deux totaux du bon remis (avant et après la
@@ -178,18 +217,33 @@ export const proposeSubstitutionPayloadSchema = substitutionInputSchema.extend({
 });
 export type ProposeSubstitutionPayload = z.infer<typeof proposeSubstitutionPayloadSchema>;
 
+/** L'article remplacé d'une ligne, servi. */
+export interface SubstitutionReplacedView {
+  readonly sku: string;
+  readonly quantity: number;
+}
+
+/** Le remplaçant d'une ligne, servi. */
+export interface SubstitutionReplacementView {
+  readonly sku: string;
+  readonly quantity: number;
+  readonly saleUnit: "piece" | "weight";
+}
+
 /**
- * Ce que propose un remplacement : l'article remplacé, le remplaçant, et
- * `seen` relu — son `pricing` vaut `legacy_ceiling` sur une proposition
- * d'avant le choix.
+ * Ce que propose un remplacement : ses lignes, et `seen` relu — son `pricing`
+ * vaut `legacy_ceiling` sur une proposition d'avant le choix.
+ *
+ * `replaced` et `replacement` redisent la PREMIÈRE ligne, pour l'écran qui ne
+ * lit pas encore `lines` ; ils partent quand il les lit.
  */
 export interface SubstitutionActView {
   readonly gesture: "substitution";
-  readonly replaced: { readonly sku: string; readonly quantity: number };
-  readonly replacement: {
-    readonly sku: string;
-    readonly quantity: number;
-    readonly saleUnit: "piece" | "weight";
-  };
+  readonly lines: readonly {
+    readonly replaced: SubstitutionReplacedView;
+    readonly replacement: SubstitutionReplacementView;
+  }[];
+  readonly replaced: SubstitutionReplacedView;
+  readonly replacement: SubstitutionReplacementView;
   readonly seen: SubstitutionStoredSeenView;
 }

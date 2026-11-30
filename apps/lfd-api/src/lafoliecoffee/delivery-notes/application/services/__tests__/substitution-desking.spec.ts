@@ -1,5 +1,6 @@
 import type { SubstitutionReadPricing } from "@lfd/contracts";
 
+import { IntentKeyReusedError } from "../../../../../platform/intent/intent-errors.js";
 import { intentSubject } from "../../../../../platform/intent/intent-subject.js";
 import { TechnicalError } from "../../../../../platform/shared/errors/app-error.js";
 import { SubstitutionSeenChangedError } from "../../../domain/errors/substitution-errors.js";
@@ -29,10 +30,13 @@ class SupplementDown extends TechnicalError {
   }
 }
 
-const ARTICLES = {
+/** Une ligne : deux croissants remplacés par deux pains. */
+const LINE = {
   replaced: { sku: "CRO", quantity: 2 },
   replacement: { sku: "PAI-CAMPAGNE", quantity: 2, saleUnit: "piece" as const },
 };
+
+const ARTICLES = { lines: [LINE] };
 
 type Possible = Extract<SubstitutionPreview, { kind: "possible" }>;
 
@@ -50,10 +54,15 @@ async function possible(
   return preview;
 }
 
-function requestOf(preview: Possible, key = "proposal:prop_1"): SubstitutionRequest {
+function requestOf(
+  preview: Possible,
+  key = "proposal:prop_1",
+  singleStored = false,
+): SubstitutionRequest {
   return {
     orderId: "ord_1",
     articles: ARTICLES,
+    singleStored,
     reasonCode: "substitution_not_declared",
     reason: "Article remplacé non saisi — plus de croissants",
     staffUserId: AUTHOR,
@@ -100,7 +109,7 @@ describe("SubstitutionDesk — l'aperçu", () => {
   it.each([
     [
       "un remplaçant à un autre taux",
-      () => ({ vatRate: 20, replaced: ARTICLES.replaced }),
+      () => ({ vatRate: 20, replaced: LINE.replaced }),
       "vat_rate_differs",
     ],
     [
@@ -113,9 +122,51 @@ describe("SubstitutionDesk — l'aperçu", () => {
     const { vatRate, replaced } = setup();
     scene.placing.vatRate = vatRate;
 
-    const preview = await scene.substitution.preview("ord_1", { ...ARTICLES, replaced }, LEGACY);
+    const preview = await scene.substitution.preview(
+      "ord_1",
+      { lines: [{ ...LINE, replaced }] },
+      LEGACY,
+    );
 
     expect(preview).toMatchObject({ kind: "refused", code: `delivery_notes.substitution.${kind}` });
+  });
+
+  it("🔴 refuse un même remplaçant sur deux lignes avant de le coter : additionnez les quantités", async () => {
+    const scene = await substitutionScene();
+    const half = { ...LINE, replaced: { sku: "CRO", quantity: 1 } };
+
+    const preview = await scene.substitution.preview(
+      "ord_1",
+      { lines: [half, { ...half, replaced: { sku: "CRO", quantity: 1 } }] },
+      "as_ordered",
+    );
+
+    expect(preview).toMatchObject({
+      kind: "refused",
+      code: "delivery_notes.substitution.replacement_twice",
+    });
+    expect(scene.steps).not.toContain("quote");
+  });
+
+  it("refuse un même article remplacé sur deux lignes", async () => {
+    const scene = await substitutionScene();
+    const one = { sku: "CRO", quantity: 1 };
+
+    const preview = await scene.substitution.preview(
+      "ord_1",
+      {
+        lines: [
+          { ...LINE, replaced: one },
+          { replaced: one, replacement: { ...LINE.replacement, sku: "BRI" } },
+        ],
+      },
+      "as_ordered",
+    );
+
+    expect(preview).toMatchObject({
+      kind: "refused",
+      code: "delivery_notes.substitution.replaced_not_on_note",
+    });
   });
 
   it("les refus de la correction s'appliquent : une commande engagée refuse", async () => {
@@ -265,16 +316,16 @@ describe("SubstitutionDesk — le prix choisi", () => {
   it("🔴 une proposition d'avant le choix garde le sujet de son intention : la reprise rend le remplacement déjà scellé", async () => {
     const scene = await substitutionScene();
     const preview = await possible(scene);
-    const request = requestOf(preview);
+    const request = requestOf(preview, "proposal:prop_1", true);
     const { correction, supplement, ceilingCents } = request.seen;
-    // Le sujet tel que le guichet le scellait avant le choix du prix.
+    // Le sujet tel que le guichet le scellait avant le choix du prix, à une ligne.
     const intent = {
       actorId: request.intent.actorId,
       key: request.intent.key,
       gesture: SUBSTITUTE_ARTICLE_GESTURE,
       subject: intentSubject(
         request.orderId,
-        request.articles,
+        LINE,
         request.reasonCode,
         request.reason,
         request.staffUserId,
@@ -293,5 +344,51 @@ describe("SubstitutionDesk — le prix choisi", () => {
       supplementOrderNumber: "ORD-150",
     });
     expect(scene.placing.placed).toEqual([]);
+  });
+
+  it("🔴 une proposition rangée à une ligne, au prix choisi, garde l'empreinte `{ replaced, replacement }`", async () => {
+    const scene = await substitutionScene();
+    const preview = await possible(scene, "as_ordered");
+    const request = requestOf(preview, "proposal:prop_1", true);
+    // Le sujet tel que le guichet le scellait avant les lignes.
+    const intent = {
+      actorId: request.intent.actorId,
+      key: request.intent.key,
+      gesture: SUBSTITUTE_ARTICLE_GESTURE,
+      subject: intentSubject(
+        request.orderId,
+        LINE,
+        request.reasonCode,
+        request.reason,
+        request.staffUserId,
+        request.proposalId,
+        request.seen,
+        request.pricing,
+      ),
+    };
+    await scene.ledger.claim(intent, new Date(0));
+    await scene.ledger.resolve(intent, {
+      supplementOrderId: "ord_scelle",
+      supplementOrderNumber: "ORD-150",
+    });
+
+    await expect(scene.substitution.close(request)).resolves.toEqual({
+      supplementOrderId: "ord_scelle",
+      supplementOrderNumber: "ORD-150",
+    });
+    expect(scene.placing.placed).toEqual([]);
+  });
+
+  it("une proposition à lignes s'empreinte sur ses lignes : le sujet d'une ligne ne la rend pas", async () => {
+    const scene = await substitutionScene();
+    const preview = await possible(scene, "as_ordered");
+    const single = requestOf(preview, "proposal:prop_1", true);
+    await scene.substitution.close(single);
+
+    // Même clé, forme à lignes : une autre empreinte, refusée comme une autre demande.
+    await expect(
+      scene.substitution.close(requestOf(preview, "proposal:prop_1", false)),
+    ).rejects.toBeInstanceOf(IntentKeyReusedError);
+    expect(scene.placing.placed).toHaveLength(1);
   });
 });

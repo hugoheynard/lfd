@@ -4,7 +4,7 @@ import type { SubstitutionArticlesPayload, SubstitutionPricing } from "@lfd/cont
 export class PreviewSubstitutionQuery {
   constructor(
     readonly orderId: string,
-    /** L'article remplacé, et le remplaçant. */
+    /** Les lignes : chaque article remplacé, et son remplaçant. */
     readonly articles: SubstitutionArticlesPayload,
     /** Le prix choisi : au prix de l'article d'origine, ou du remplacement. */
     readonly pricing: SubstitutionPricing,

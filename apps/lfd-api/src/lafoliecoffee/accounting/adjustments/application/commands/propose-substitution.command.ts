@@ -19,7 +19,7 @@ export class ProposeSubstitutionCommand {
     readonly staffUserId: string,
     /** La clé d'intention de l'écran (en-tête `Idempotency-Key`). */
     readonly intentKey: string,
-    /** L'article remplacé, et le remplaçant. */
+    /** Les lignes : chaque article remplacé, et son remplaçant. */
     readonly articles: SubstitutionArticlesPayload,
     /** Le prix choisi : au prix de l'article d'origine, ou du remplacement. */
     readonly pricing: SubstitutionPricing,

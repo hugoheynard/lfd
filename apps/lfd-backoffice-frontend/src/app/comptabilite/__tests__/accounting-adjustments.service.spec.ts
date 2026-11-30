@@ -202,8 +202,12 @@ describe('AccountingAdjustmentsService — propositions', () => {
 
   it('lit l’aperçu d’un remplacement, et le propose sous sa clé', async () => {
     const articles = {
-      replaced: { sku: 'BAG-001-1', quantity: 2 },
-      replacement: { sku: 'PAI-002-1', quantity: 2, saleUnit: 'piece' as const },
+      lines: [
+        {
+          replaced: { sku: 'BAG-001-1', quantity: 2 },
+          replacement: { sku: 'PAI-002-1', quantity: 2, saleUnit: 'piece' as const },
+        },
+      ],
       pricing: 'as_ordered' as const,
     };
     const read = service.previewSubstitution('ord_1', articles);
@@ -225,7 +229,7 @@ describe('AccountingAdjustmentsService — propositions', () => {
       'k-9',
     );
     const proposal = http.expectOne(`${BASE}/orders/ord_1/substitution/proposal`);
-    expect(proposal.request.body).toMatchObject({ replaced: articles.replaced, seen });
+    expect(proposal.request.body).toMatchObject({ lines: articles.lines, seen });
     expect(proposal.request.headers.get(INTENT_KEY_HEADER)).toBe('k-9');
     proposal.flush({ id: 'prop_4' });
     expect((await proposed).id).toBe('prop_4');

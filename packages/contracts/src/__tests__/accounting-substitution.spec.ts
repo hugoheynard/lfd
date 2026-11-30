@@ -1,6 +1,8 @@
 import {
   proposeSubstitutionPayloadSchema,
+  isSingleStoredSubstitution,
   substitutionInputSchema,
+  substitutionLinesOf,
   substitutionStoredPayloadSchema,
   substitutionStoredSeenSchema,
 } from "../accounting-substitution.js";
@@ -12,10 +14,13 @@ import { checkJournalFact } from "../journal-facts/index.js";
  * `legacy_ceiling`, et le fait du complément le porte sans l'exiger.
  */
 
-const ARTICLES = {
+/** Une ligne, et la forme rangée avant les lignes : le remplacé et le remplaçant à la racine. */
+const LINE = {
   replaced: { sku: "CRO", quantity: 2 },
   replacement: { sku: "PAI", quantity: 2, saleUnit: "piece" },
 };
+const SINGLE = LINE;
+const ARTICLES = { lines: [LINE] };
 
 const SEEN = {
   correction: { billableBeforeCents: 528, billableAfterCents: 317 },
@@ -52,8 +57,35 @@ describe("la saisie d'un remplacement", () => {
   });
 });
 
+describe("la saisie à plusieurs lignes", () => {
+  it("admet deux lignes, refuse une liste vide et la forme à une ligne", () => {
+    const second = {
+      replaced: { sku: "RAI", quantity: 4 },
+      replacement: { sku: "CHO", quantity: 4 },
+    };
+    const parsed = substitutionInputSchema.parse({ lines: [LINE, second], pricing: "as_ordered" });
+    expect(parsed.lines[1]?.replacement.saleUnit).toBe("piece");
+    expect(substitutionInputSchema.safeParse({ lines: [], pricing: "as_ordered" }).success).toBe(
+      false,
+    );
+    expect(substitutionInputSchema.safeParse({ ...SINGLE, pricing: "as_ordered" }).success).toBe(
+      false,
+    );
+  });
+});
+
 describe("la relecture d'une proposition rangée", () => {
+  it("🔴 la forme à une ligne se relit telle quelle, et se lit en une ligne", () => {
+    const stored = substitutionStoredPayloadSchema.parse({ ...SINGLE, pricing: "as_ordered" });
+    expect(isSingleStoredSubstitution(stored)).toBe(true);
+    expect(substitutionLinesOf(stored)).toEqual([LINE]);
+    const lines = substitutionStoredPayloadSchema.parse({ ...ARTICLES, pricing: "as_ordered" });
+    expect(isSingleStoredSubstitution(lines)).toBe(false);
+    expect(substitutionLinesOf(lines)).toEqual([LINE]);
+  });
+
   it("🔴 une proposition d'avant le choix se lit au plafond d'hier", () => {
+    expect(substitutionStoredPayloadSchema.parse(SINGLE).pricing).toBe("legacy_ceiling");
     expect(substitutionStoredPayloadSchema.parse(ARTICLES).pricing).toBe("legacy_ceiling");
     expect(substitutionStoredSeenSchema.parse(SEEN).pricing).toBe("legacy_ceiling");
   });

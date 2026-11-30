@@ -24,7 +24,7 @@ export interface JudgedSubstitution {
  * Il ne recopie aucune règle : la commande passe d'abord le juge du livré
  * corrigé (`DeliveredCorrectionJudge.examine` : remise, un seul envoi, au
  * compte, ni décidée, ni engagée…), le livré se dérive de son bon remis moins
- * l'article remplacé, la correction se juge comme toute correction, et le
+ * les articles remplacés, la correction se juge comme toute correction, et le
  * complément — que les commandes ont préparé par leur propre juge — se
  * compose avec le plafond du prix choisi par la fonction pure du
  * remplacement, sur le bon remis tel qu'il est avant la correction.
@@ -46,11 +46,18 @@ export class SubstitutionJudge {
     const note = await this.corrections.examine(order);
     // Lu AVANT `judgeOn` : le bon tel que la facture le compte aujourd'hui.
     const before = note.toState();
-    const { departing, replaced } = substitutionDepartingOf(order, note, articles.replaced);
+    const { departing, lines } = substitutionDepartingOf(
+      order,
+      note,
+      articles.lines.map((line) => ({
+        replaced: line.replaced,
+        replacementSku: line.replacement.sku,
+      })),
+    );
     const correction = await this.corrections.judgeOn(order, note, departing);
     const outcome = substitutionOutcomeOf(
       correction.outcome,
-      replaced,
+      lines,
       { origin: prepared.origin, draft: prepared.draft },
       { pricing, before, discounts: correction.adjustments.discounts },
     );

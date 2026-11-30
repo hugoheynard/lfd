@@ -1,5 +1,7 @@
 import {
+  isSingleStoredSubstitution,
   SUBSTITUTION_REASON_LABELS,
+  substitutionLinesOf,
   substitutionStoredPayloadSchema,
   substitutionStoredSeenSchema,
   type AdjustmentProposalView,
@@ -17,13 +19,15 @@ import type { GestureResult } from "../../domain/entities/adjustment-proposal.js
 import { SubstitutionReason } from "../../domain/value-objects/substitution-reason.js";
 import {
   AdjustmentGestureExecutor,
+  GestureDocumentUnreadableError,
   type GestureExecution,
   type GesturePreview,
 } from "./adjustment-gesture-executor.js";
 
 /**
- * Ce que propose un remplacement, relu : l'article remplacé, le remplaçant, et
- * le prix — absent sur une proposition d'avant le choix (`legacy_ceiling`).
+ * Ce que propose un remplacement, relu : ses lignes — ou la forme à une ligne,
+ * le remplacé et le remplaçant à la racine —, et le prix, absent sur une
+ * proposition d'avant le choix (`legacy_ceiling`).
  */
 const substitutionPayloadSchema = substitutionStoredPayloadSchema;
 
@@ -77,6 +81,7 @@ export class SubstitutionExecutor extends AdjustmentGestureExecutor<
     const placed = await this.desk.close({
       orderId: execution.orderId,
       articles: articlesOf(execution.payload),
+      singleStored: isSingleStoredSubstitution(execution.payload),
       reasonCode: reason.code,
       reason: reason.describe(),
       staffUserId: execution.authorStaffId,
@@ -100,18 +105,24 @@ export class SubstitutionExecutor extends AdjustmentGestureExecutor<
     payload: SubstitutionPayload,
     seen: SubstitutionSeenDocument,
   ): AdjustmentProposalView["act"] {
+    const lines = substitutionLinesOf(payload);
+    const [first] = lines;
+    if (first === undefined) {
+      throw new GestureDocumentUnreadableError(this.gesture, "payload", "aucune ligne");
+    }
     return {
       gesture: "substitution",
-      replaced: payload.replaced,
-      replacement: payload.replacement,
+      lines,
+      replaced: first.replaced,
+      replacement: first.replacement,
       seen,
     };
   }
 }
 
-/** Les articles seuls : le sujet d'une proposition d'avant le choix ne portait qu'eux. */
+/** Les lignes, quelle que soit la forme rangée. */
 function articlesOf(payload: SubstitutionPayload): SubstitutionArticles {
-  return { replaced: payload.replaced, replacement: payload.replacement };
+  return { lines: substitutionLinesOf(payload) };
 }
 
 /** Le prix rangé ; la relecture lit `legacy_ceiling` une proposition d'avant le choix. */

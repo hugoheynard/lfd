@@ -87,14 +87,15 @@ export class ProposeSubstitutionHandler implements ICommandHandler<
     seal: (id: string) => Promise<void>,
   ): Promise<string> {
     const executor = this.executors.of(GESTURE);
-    const { replaced, replacement } = command.articles;
     const payload = executor.readPayload({
-      replaced: { sku: replaced.sku, quantity: replaced.quantity },
-      replacement: {
-        sku: replacement.sku,
-        quantity: replacement.quantity,
-        saleUnit: replacement.saleUnit,
-      },
+      lines: command.articles.lines.map(({ replaced, replacement }) => ({
+        replaced: { sku: replaced.sku, quantity: replaced.quantity },
+        replacement: {
+          sku: replacement.sku,
+          quantity: replacement.quantity,
+          saleUnit: replacement.saleUnit,
+        },
+      })),
       pricing: command.pricing,
     });
     const seen = executor.readSeen(seenDocumentOf(command.seen));

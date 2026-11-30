@@ -12,7 +12,7 @@ import {
   sameSubstitutionSeen,
   substitutionDepartingOf,
   substitutionOutcomeOf,
-  type ReplacedArticle,
+  type SubstitutedLine,
   type SubstitutionPricingInput,
 } from "../substitution-outcome.js";
 
@@ -22,6 +22,9 @@ import {
  * facture perd), au prix du remplacement, ou au plafond d'hier pour une
  * proposition d'avant le choix.
  */
+
+/** Le remplaçant des fixtures : le pain de campagne de `bread`. */
+const BREAD_SKU = "PAI-CAMPAGNE";
 
 const PLANNED_AT = new Date(1_000);
 const HANDED_OVER_AT = new Date(3_000);
@@ -78,7 +81,9 @@ function handedOver(order: DeliveryNoteSource = ORDER): DeliveryNote {
 function twoReplaced(order: DeliveryNoteSource = ORDER) {
   const note = handedOver(order);
   const before = note.toState();
-  const { departing, replaced } = substitutionDepartingOf(order, note, { sku: "BAG", quantity: 2 });
+  const { departing, lines: replaced } = substitutionDepartingOf(order, note, [
+    { replaced: { sku: "BAG", quantity: 2 }, replacementSku: BREAD_SKU },
+  ]);
   const correction = deliveredCorrectionOutcomeOf(order, note, { departing, adjustments: RULES });
   const legacy: SubstitutionPricingInput = { pricing: "legacy_ceiling", before, discounts: [] };
   return { departing, replaced, correction, legacy };
@@ -98,24 +103,37 @@ describe("substitutionDepartingOf — le livré, l'article remplacé retiré du 
     const { departing, replaced } = twoReplaced();
 
     expect(departing).toEqual([{ sku: "BAG", quantity: 3 }]);
-    expect(replaced).toEqual<ReplacedArticle>({
-      sku: "BAG",
-      productName: "Baguette tradition",
-      quantity: 2,
-      saleUnit: "piece",
-      vatRate: 5.5,
-    });
+    expect(replaced).toEqual<readonly SubstitutedLine[]>([
+      {
+        replaced: {
+          sku: "BAG",
+          productName: "Baguette tradition",
+          quantity: 2,
+          saleUnit: "piece",
+          vatRate: 5.5,
+        },
+        replacementSku: BREAD_SKU,
+      },
+    ]);
   });
 
   it("refuse un article absent du bon remis, ou remplacé au-delà de ce qu'il porte", () => {
     const note = handedOver();
 
-    expect(codeOf(() => substitutionDepartingOf(ORDER, note, { sku: "PAI", quantity: 1 }))).toBe(
-      "delivery_notes.substitution.replaced_not_on_note",
-    );
-    expect(codeOf(() => substitutionDepartingOf(ORDER, note, { sku: "BAG", quantity: 6 }))).toBe(
-      "delivery_notes.substitution.replaced_not_on_note",
-    );
+    expect(
+      codeOf(() =>
+        substitutionDepartingOf(ORDER, note, [
+          { replaced: { sku: "PAI", quantity: 1 }, replacementSku: BREAD_SKU },
+        ]),
+      ),
+    ).toBe("delivery_notes.substitution.replaced_not_on_note");
+    expect(
+      codeOf(() =>
+        substitutionDepartingOf(ORDER, note, [
+          { replaced: { sku: "BAG", quantity: 6 }, replacementSku: BREAD_SKU },
+        ]),
+      ),
+    ).toBe("delivery_notes.substitution.replaced_not_on_note");
   });
 });
 

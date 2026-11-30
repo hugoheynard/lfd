@@ -15,12 +15,21 @@ import { SubstitutionExecutor } from "../substitution.executor.js";
  * et rien ne l'interrompt.
  */
 
-const ARTICLES = {
+/** Une ligne — et la forme rangée avant les lignes : le remplacé et le remplaçant à la racine. */
+const LINE = {
   replaced: { sku: "CRO", quantity: 2 },
   replacement: { sku: "PAI", quantity: 2, saleUnit: "piece" as const },
 };
 
-/** Ce qu'une proposition range depuis le choix du prix. */
+/** Une deuxième ligne. */
+const SECOND = {
+  replaced: { sku: "RAI", quantity: 4 },
+  replacement: { sku: "CHO", quantity: 4, saleUnit: "piece" as const },
+};
+
+const ARTICLES = { lines: [LINE] };
+
+/** Ce qu'une proposition range depuis les lignes. */
 const PAYLOAD = { ...ARTICLES, pricing: "as_ordered" as const };
 
 /** `seen` d'une proposition d'avant le choix du prix, tel que la base le garde. */
@@ -78,6 +87,7 @@ describe("SubstitutionExecutor", () => {
       {
         orderId: "ord_1",
         articles: ARTICLES,
+        singleStored: false,
         reasonCode: "substitution_not_declared",
         reason: "Article remplacé non saisi — plus de croissants",
         staffUserId: "fiche-auteur",
@@ -124,20 +134,22 @@ describe("SubstitutionExecutor", () => {
 
     expect(
       executor.readPayload({
-        replaced: { sku: "CRO", quantity: 2 },
-        replacement: { sku: "PAI", quantity: 2 },
+        lines: [
+          { replaced: { sku: "CRO", quantity: 2 }, replacement: { sku: "PAI", quantity: 2 } },
+        ],
         pricing: "as_ordered",
       }),
     ).toEqual(PAYLOAD);
     expect(() => executor.readPayload({ replaced: { sku: "CRO", quantity: 2 } })).toThrow();
+    expect(() => executor.readPayload({ lines: [], pricing: "as_ordered" })).toThrow();
     expect(executor.readSeen({ ...SUBSTITUTION_SEEN })).toEqual(SUBSTITUTION_SEEN);
   });
 
   it("🔴 relit une proposition d'avant le choix du prix : sans `pricing`, elle se lit au plafond d'hier", () => {
     const { executor } = harness();
 
-    expect(executor.readPayload({ ...ARTICLES })).toEqual({
-      ...ARTICLES,
+    expect(executor.readPayload({ ...LINE })).toEqual({
+      ...LINE,
       pricing: "legacy_ceiling",
     });
     expect(executor.readSeen({ ...LEGACY_SEEN })).toEqual({
@@ -153,7 +165,7 @@ describe("SubstitutionExecutor", () => {
     await executor.execute({
       proposalId: "prop_0",
       orderId: "ord_1",
-      payload: executor.readPayload({ ...ARTICLES }),
+      payload: executor.readPayload({ ...LINE }),
       seen: executor.readSeen({ ...LEGACY_SEEN }),
       reasonCode: "substitution_not_declared",
       reasonText: "",
@@ -164,18 +176,47 @@ describe("SubstitutionExecutor", () => {
     expect(desk.requests).toEqual([
       expect.objectContaining({
         articles: ARTICLES,
+        singleStored: true,
         pricing: "legacy_ceiling",
         seen: { ...LEGACY_SEEN, pricing: "legacy_ceiling" },
       }),
     ]);
   });
 
-  it("montre à « À valider » l'article remplacé, le remplaçant et ce que le client paie", () => {
-    const { executor } = harness();
+  it("🔴 relit une proposition rangée à une ligne, au prix choisi : une ligne, et l'empreinte de sa forme", async () => {
+    const { desk, executor } = harness();
+    const payload = executor.readPayload({ ...LINE, pricing: "as_ordered" });
 
-    expect(executor.actViewOf(PAYLOAD, SUBSTITUTION_SEEN)).toEqual({
+    await executor.execute({
+      proposalId: "prop_0",
+      orderId: "ord_1",
+      payload,
+      seen: SUBSTITUTION_SEEN,
+      reasonCode: "substitution_not_declared",
+      reasonText: "",
+      authorStaffId: "fiche-auteur",
+      intent: { actorId: "proposal:prop_0", key: "proposal:prop_0" },
+    });
+
+    expect(desk.requests).toEqual([
+      expect.objectContaining({ articles: ARTICLES, singleStored: true, pricing: "as_ordered" }),
+    ]);
+    expect(executor.actViewOf(payload, SUBSTITUTION_SEEN)).toEqual({
       gesture: "substitution",
-      ...ARTICLES,
+      lines: [LINE],
+      ...LINE,
+      seen: SUBSTITUTION_SEEN,
+    });
+  });
+
+  it("montre à « À valider » les lignes, la première encore à plat, et ce que le client paie", () => {
+    const { executor } = harness();
+    const payload = { lines: [LINE, SECOND], pricing: "as_ordered" as const };
+
+    expect(executor.actViewOf(payload, SUBSTITUTION_SEEN)).toEqual({
+      gesture: "substitution",
+      lines: [LINE, SECOND],
+      ...LINE,
       seen: SUBSTITUTION_SEEN,
     });
   });

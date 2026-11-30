@@ -28,6 +28,14 @@ export interface SubstitutionSeed {
   readonly pricing: SubstitutionPricing;
 }
 
+/** Le corps de la saisie : une ligne, et le prix. */
+export function substitutionBodyOf(seed: SubstitutionSeed) {
+  return {
+    lines: [{ replaced: seed.replaced, replacement: seed.replacement }],
+    pricing: seed.pricing,
+  };
+}
+
 /** L'aperçu du remplacement, tel que l'écran l'appelle. */
 export async function substitutionPreviewOf(
   agent: Agent,
@@ -35,7 +43,10 @@ export async function substitutionPreviewOf(
   articles: SubstitutionSeed,
 ): Promise<SubstitutionPreviewView> {
   return jsonBody<SubstitutionPreviewView>(
-    await agent.post(`${BASE}/orders/${orderId}/substitution/preview`).send(articles).expect(200),
+    await agent
+      .post(`${BASE}/orders/${orderId}/substitution/preview`)
+      .send(substitutionBodyOf(articles))
+      .expect(200),
   );
 }
 
@@ -53,7 +64,7 @@ export async function proposeSubstitution(
     .post(`${BASE}/orders/${orderId}/substitution/proposal`)
     .set(INTENT_KEY, freshIntent())
     .send({
-      ...articles,
+      ...substitutionBodyOf(articles),
       reasonCode: "substitution_not_declared",
       reason: "plus de croissants",
       seen: preview.seen,

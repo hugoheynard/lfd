@@ -13,10 +13,15 @@ export interface ReplacementRequest {
   readonly saleUnit: SaleUnit;
 }
 
-/** Ce qui a été remplacé, et par quoi. */
-export interface SubstitutionArticles {
+/** Une ligne : ce qui a été remplacé, et par quoi. */
+export interface SubstitutionPair {
   readonly replaced: ReplacedRequest;
   readonly replacement: ReplacementRequest;
+}
+
+/** Les lignes d'un remplacement, une au moins, remplacées en un seul geste. */
+export interface SubstitutionArticles {
+  readonly lines: readonly SubstitutionPair[];
 }
 
 /** L'aperçu : ce que le remplacement ferait du bon et du complément, ou le refus qu'il dirait. */
@@ -54,6 +59,12 @@ export interface SubstitutionIntent {
 export interface SubstitutionRequest {
   readonly orderId: string;
   readonly articles: SubstitutionArticles;
+  /**
+   * `true` : la proposition est rangée sous la forme à une ligne (le remplacé
+   * et le remplaçant à la racine). Son intention s'empreinte sur cette forme,
+   * pour qu'une validation reprise retrouve son remplacement scellé.
+   */
+  readonly singleStored: boolean;
   /** Le code du motif, dans la liste du geste. */
   readonly reasonCode: string;
   /** Le motif en toutes lettres. */

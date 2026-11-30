@@ -127,7 +127,7 @@ describe("une proposition d'avant le choix du prix", () => {
     };
     const legacy = await ctx.app
       .get(SubstitutionDesk)
-      .preview(origin.id, articles, "legacy_ceiling");
+      .preview(origin.id, { lines: [articles] }, "legacy_ceiling");
     if (legacy.kind !== "possible") {
       throw new TypeError(`Aperçu d'hier refusé : ${legacy.message}`);
     }
@@ -156,5 +156,34 @@ describe("une proposition d'avant le choix du prix", () => {
     const placed = await supplementStateOf(ctx, String(supplementId));
     expect(placed.totalCents).toBe(supplement.totalCents);
     expect(placed.discountCents).toBe(ceilingCents);
+  });
+});
+
+describe("une proposition rangée à une ligne, au prix choisi", () => {
+  it("🔴 le remplacé et le remplaçant à la racine : elle se relit en une ligne et se valide au prix choisi", async () => {
+    const { author, approver } = await team(ctx);
+    const origin = await remittedAccountOrder(ctx, 5);
+    const { proposalId, seen } = await proposeSubstitution(
+      author.agent,
+      origin.id,
+      painsFor(2, 2, "as_ordered"),
+    );
+    // La proposition telle qu'elle était rangée avant les lignes.
+    await ctx.prisma.accountingAdjustmentProposal.update({
+      where: { id: proposalId },
+      data: {
+        payload: {
+          replaced: { sku: CROISSANT, quantity: 2 },
+          replacement: { sku: PAIN_AU_CHOCOLAT, quantity: 2, saleUnit: "piece" },
+          pricing: "as_ordered",
+        },
+      },
+    });
+
+    const approval = await approve(ctx, approver.agent, proposalId);
+
+    const placed = await supplementStateOf(ctx, String(approval.result["supplementOrderId"]));
+    expect(placed.totalCents).toBe(seen.supplement.totalCents);
+    expect(placed.discountCents).toBe(seen.ceilingCents);
   });
 });

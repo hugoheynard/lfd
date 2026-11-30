@@ -23,6 +23,9 @@ import {
  * « au prix du remplacement », le prix réel, sans plafond.
  */
 
+/** Le remplaçant des fixtures : le pain de campagne de `bread`. */
+const BREAD_SKU = "PAI-CAMPAGNE";
+
 const PLANNED_AT = new Date(1_000);
 const HANDED_OVER_AT = new Date(3_000);
 
@@ -133,7 +136,9 @@ function substitute(
   const note = DeliveryNote.planFromOrder("dn_origin", order, PLANNED_AT);
   note.handOver(HANDED_OVER_AT, "2030-01-10");
   const before = note.toState();
-  const { departing, replaced } = substitutionDepartingOf(order, note, { sku: "BAG", quantity: 2 });
+  const { departing, lines: replaced } = substitutionDepartingOf(order, note, [
+    { replaced: { sku: "BAG", quantity: 2 }, replacementSku: BREAD_SKU },
+  ]);
   const correction = deliveredCorrectionOutcomeOf(order, note, {
     departing,
     adjustments: rulesOf(discounts),
@@ -227,10 +232,9 @@ describe("au prix de l'article d'origine — la base HT que la facture perd, au 
     const note = DeliveryNote.planFromOrder("dn_origin", ORDER, PLANNED_AT);
     note.handOver(HANDED_OVER_AT, "2030-01-10");
     const state = note.toState();
-    const { departing, replaced } = substitutionDepartingOf(ORDER, note, {
-      sku: "BAG",
-      quantity: 2,
-    });
+    const { departing, lines: replaced } = substitutionDepartingOf(ORDER, note, [
+      { replaced: { sku: "BAG", quantity: 2 }, replacementSku: BREAD_SKU },
+    ]);
     const correction = deliveredCorrectionOutcomeOf(ORDER, note, {
       departing,
       adjustments: rulesOf([]),

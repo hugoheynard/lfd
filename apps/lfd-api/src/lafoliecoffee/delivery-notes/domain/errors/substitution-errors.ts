@@ -14,8 +14,12 @@ export type SubstitutionRefusal =
       readonly sku: string;
       readonly onNote: number;
       readonly asked: number;
+      /** Le nombre de lignes qui citent cet article : au-delà d'une, la saisie est refusée. */
+      readonly cited: number;
     }
   | { readonly kind: "same_article"; readonly product: string }
+  | { readonly kind: "replacement_twice"; readonly product: string }
+  | { readonly kind: "mixed_vat_rates"; readonly rates: readonly number[] }
   | {
       readonly kind: "vat_rate_differs";
       readonly replaced: string;
@@ -43,6 +47,9 @@ function refusalMessage(reference: string, refusal: SubstitutionRefusal): string
     case "discounts_unsplit":
       return `Les remises du bon de la commande ${reference} ne sont pas réparties par taux : on ne peut pas garantir que la facture reste la même au prix d'origine. ${OTHER_PRICING}`;
     case "replaced_not_on_note":
+      if (refusal.cited > 1) {
+        return `L'article ${refusal.sku} est remplacé sur ${String(refusal.cited)} lignes du remplacement de la commande ${reference} : gardez une seule ligne pour cet article, avec la quantité remplacée en tout.`;
+      }
       return refusal.onNote === 0
         ? `L'article ${refusal.sku} n'est pas sur le bon remis de la commande ${reference} : il n'y a rien à remplacer. Vérifiez l'article, ou proposez « Un article en plus ».`
         : `Le bon remis de la commande ${reference} ne porte que ${String(refusal.onNote)} de l'article ${refusal.sku}, et ${String(refusal.asked)} sont dits remplacés : corrigez la quantité remplacée.`;
@@ -50,6 +57,10 @@ function refusalMessage(reference: string, refusal: SubstitutionRefusal): string
       return `Le remplaçant est l'article remplacé (${refusal.product}) : ce n'est pas un remplacement. Si moins est parti, proposez « Corriger le livré ».`;
     case "vat_rate_differs":
       return `${refusal.replacement} (TVA ${String(refusal.replacementRate)} %) n'a pas le taux de ${refusal.replaced} (TVA ${String(refusal.replacedRate)} %) : un remplacement entre deux taux n'est pas pris en charge. Proposez « Corriger le livré » puis « Un article en plus ».`;
+    case "replacement_twice":
+      return `${refusal.product} est déjà le remplaçant d'une autre ligne du remplacement de la commande ${reference} : additionnez les quantités sur une seule ligne.`;
+    case "mixed_vat_rates":
+      return `Au prix d'origine, un remplacement ne mêle pas deux taux de TVA (${refusal.rates.map((rate) => `${String(rate)} %`).join(", ")}) sur la commande ${reference} : faites un geste par taux, ou choisissez « au prix de l'article de remplacement ».`;
     case "no_drop":
       return `Retirer l'article remplacé ne baisse pas le bon de la commande ${reference} : il n'y a rien à quoi ramener le remplaçant. Proposez « Un article en plus ».`;
   }
@@ -96,6 +107,16 @@ export class SubstitutionNoteTermsMissingError extends TechnicalError {
     super(
       "delivery_notes.substitution.note_terms_missing",
       `Le bon remis de la commande ${reference} n'a pas d'en-tête de montants : sa facture ne se recalcule pas, rien n'a été écrit. Signalez ce cas à l'équipe technique.`,
+    );
+  }
+}
+
+/** Un remplacement sans ligne : la saisie en exige une, l'atteindre est une panne. */
+export class SubstitutionWithoutLinesError extends TechnicalError {
+  constructor(reference: string) {
+    super(
+      "delivery_notes.substitution.without_lines",
+      `Le remplacement de la commande ${reference} ne porte aucune ligne : rien n'a été écrit. Signalez ce cas à l'équipe technique.`,
     );
   }
 }

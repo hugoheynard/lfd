@@ -118,6 +118,12 @@ export const SUBSTITUTION_ACT: SubstitutionActView = {
   gesture: 'substitution',
   replaced: { sku: 'BAG-001-1', quantity: 2 },
   replacement: { sku: 'PAI-002-1', quantity: 2, saleUnit: 'piece' },
+  lines: [
+    {
+      replaced: { sku: 'BAG-001-1', quantity: 2 },
+      replacement: { sku: 'PAI-002-1', quantity: 2, saleUnit: 'piece' },
+    },
+  ],
   seen: SUBSTITUTION_SEEN,
 };
 

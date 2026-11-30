@@ -31,10 +31,18 @@ class Numbers extends OrderNumberReader {
   }
 }
 
-const ARTICLES = {
+const LINE = {
   replaced: { sku: "CRO", quantity: 2 },
   replacement: { sku: "PAI", quantity: 2, saleUnit: "piece" as const },
 };
+
+/** Une deuxième ligne, au même taux. */
+const SECOND = {
+  replaced: { sku: "RAI", quantity: 4 },
+  replacement: { sku: "CHO", quantity: 4, saleUnit: "piece" as const },
+};
+
+const ARTICLES = { lines: [LINE] };
 
 function harness() {
   const scene = proposalScene();
@@ -57,6 +65,7 @@ function harness() {
   let key = 0;
   const propose = (
     overrides: Partial<{
+      articles: { readonly lines: readonly (typeof LINE)[] };
       seen: SubstitutionSeenView;
       pricing: SubstitutionPricing;
       reasonCode: "substitution_not_declared" | "other";
@@ -69,7 +78,7 @@ function harness() {
         "ord_1",
         AUTHOR,
         `intent-${String(key)}`,
-        ARTICLES,
+        { lines: [...(overrides.articles ?? ARTICLES).lines] },
         overrides.pricing ?? "as_ordered",
         overrides.reasonCode ?? "substitution_not_declared",
         overrides.reason ?? "plus de croissants",
@@ -104,6 +113,20 @@ describe("ProposeSubstitutionHandler — proposer", () => {
       },
     });
     expect(h.events.factTypes()).toEqual(["accounting_adjustment_proposal.proposed"]);
+  });
+
+  it("🔴 deux lignes : le guichet les juge ensemble, la proposition les range toutes", async () => {
+    const h = harness();
+
+    const id = await h.propose({ articles: { lines: [LINE, SECOND] } });
+
+    expect(h.desk.previews).toEqual([
+      { orderId: "ord_1", articles: { lines: [LINE, SECOND] }, pricing: "as_ordered" },
+    ]);
+    expect(h.proposals.rows.get(id)?.act.payload).toEqual({
+      lines: [LINE, SECOND],
+      pricing: "as_ordered",
+    });
   });
 
   it("dit le refus du guichet tel quel, sans rien écrire", async () => {

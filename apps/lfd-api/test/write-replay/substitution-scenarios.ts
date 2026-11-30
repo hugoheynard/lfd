@@ -14,8 +14,12 @@ export const SUBSTITUTION_SCENARIOS: ScenarioSet = {
   [routeKey(CONTROLLER, "propose")]: async ({ ctx }) => {
     const order = await remittedAccountOrder(ctx, 5);
     const articles = {
-      replaced: { sku: CROISSANT, quantity: 2 },
-      replacement: { sku: PAIN_AU_CHOCOLAT, quantity: 2 },
+      lines: [
+        {
+          replaced: { sku: CROISSANT, quantity: 2 },
+          replacement: { sku: PAIN_AU_CHOCOLAT, quantity: 2 },
+        },
+      ],
       pricing: "as_ordered",
     };
     const preview = jsonBody<SubstitutionPreviewView>(
