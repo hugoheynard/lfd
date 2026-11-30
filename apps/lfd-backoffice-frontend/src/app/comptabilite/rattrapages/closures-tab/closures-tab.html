@@ -137,6 +137,27 @@
                 <!-- Les bons de la facture, par date, sous sa ligne : on les lit
                      sans ouvrir le panneau, qui garde le geste de pointer. -->
                 <ng-template foldRowDetail let-row>
+                  @if (canPoint() && pointableOf(of(row)).length > 1) {
+                    <div class="clt-orders-actions">
+                      <button
+                        foldButton
+                        size="sm"
+                        emphasis="outline"
+                        type="button"
+                        [disabled]="busy() !== null"
+                        [attr.data-point-all]="of(row).group.payerCompanyId"
+                        (click)="
+                          point(card.closesAt, of(row).group, pointableOf(of(row)), of(row).key)
+                        "
+                      >
+                        {{
+                          busy() === of(row).key
+                            ? 'Pointage…'
+                            : 'Pointer les ' + pointableOf(of(row)).length + ' bons'
+                        }}
+                      </button>
+                    </div>
+                  }
                   <fold-data-table
                     caption="Les bons de cette facture"
                     density="compact"
@@ -158,26 +179,58 @@
                       line(o).gaps.length === 0 ? '—' : line(o).gaps.join(' · ')
                     }}</ng-template>
                     <ng-template foldCell="pointage" let-o>
-                      @switch (line(o).pointage) {
-                        @case ('pointed') {
-                          <fold-icon
-                            name="check"
-                            class="clt-pointed"
-                            aria-label="Pointé"
-                            [attr.data-order-pointed]="line(o).orderId"
-                          />
+                      <span class="clt-pointage">
+                        @switch (line(o).pointage) {
+                          @case ('pointed') {
+                            <fold-icon
+                              name="check"
+                              class="clt-pointed"
+                              aria-label="Pointé"
+                              [attr.data-order-pointed]="line(o).orderId"
+                            />
+                          }
+                          @case ('to_point') {
+                            <fold-badge
+                              content="À pointer"
+                              variant="warning"
+                              [attr.data-order-to-point]="line(o).orderId"
+                            />
+                          }
+                          @default {
+                            <span class="clt-qualifier">—</span>
+                          }
                         }
-                        @case ('to_point') {
-                          <fold-badge
-                            content="À pointer"
-                            variant="warning"
-                            [attr.data-order-to-point]="line(o).orderId"
-                          />
+                        @if (canPoint()) {
+                          @if (line(o).pointable) {
+                            <button
+                              foldButton
+                              size="sm"
+                              emphasis="soft"
+                              type="button"
+                              [disabled]="busy() !== null"
+                              [attr.data-point-order]="line(o).orderId"
+                              (click)="
+                                point(card.closesAt, of(row).group, [line(o)], line(o).orderId)
+                              "
+                            >
+                              {{ busy() === line(o).orderId ? 'Pointage…' : 'Pointer' }}
+                            </button>
+                          } @else if (line(o).pointage === 'pointed') {
+                            <button
+                              foldButton
+                              size="sm"
+                              emphasis="outline"
+                              intent="neutral"
+                              type="button"
+                              [disabled]="busy() !== null"
+                              [attr.data-retract-order]="line(o).orderId"
+                              (click)="retract(line(o))"
+                            >
+                              {{ busy() === line(o).orderId ? 'Un instant…' : 'Dépointer' }}
+                            </button>
+                          }
                         }
-                        @default {
-                          <span class="clt-qualifier">—</span>
-                        }
-                      }
+                      </span>
                     </ng-template>
                   </fold-data-table>
                 </ng-template>

@@ -1,3 +1,4 @@
+import { NotifyService } from '../../../notify.service';
 import { provideRouter } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import type {
@@ -5,6 +6,7 @@ import type {
   PointageClosureGroupView,
   PointageClosuresView,
   PointageClosureView,
+  PointageOrderView,
 } from '@lfd/contracts';
 import { By } from '@angular/platform-browser';
 import { FoldListboxComponent, FoldPanelHostService } from 'fold-ng';
@@ -87,6 +89,20 @@ const passed = (over: Partial<PointageClosureView> = {}): PointageClosureView =>
   ...over,
 });
 
+const orderOf = (id: string, receivedOn: string | null, pointed: boolean): PointageOrderView => ({
+  orderId: id,
+  orderNumber: `ORD-${id}`,
+  companyId: 'co_1',
+  receivedOn,
+  settledOn: null,
+  totalCents: 1_000,
+  gaps: [],
+  heldForPointage: !pointed,
+  pointage: pointed
+    ? { pointedAt: '2026-11-20T08:00:00.000Z', pointedByStaffId: 's1', note: '' }
+    : null,
+});
+
 interface Setup {
   readonly entities?: readonly Partial<LegalEntityView>[];
   readonly views: readonly PointageClosuresView[] | 'fail';
@@ -108,6 +124,8 @@ const viewOf = (
 async function render(setup: Setup) {
   const reads: { entityId: string; from: string; to: string }[] = [];
   const opened: { component: unknown; data: unknown }[] = [];
+  const points: { closesAt: string; companyId: string; orderIds: readonly string[] }[] = [];
+  const retracts: string[] = [];
   TestBed.configureTestingModule({
     imports: [ClosuresTab],
     providers: [
@@ -131,8 +149,21 @@ async function render(setup: Setup) {
             const view = setup.views[Math.min(reads.length - 1, setup.views.length - 1)];
             return Promise.resolve(view);
           },
+          pointOrders: (
+            closesAt: string,
+            companyId: string,
+            payload: { orderIds: readonly string[] },
+          ) => {
+            points.push({ closesAt, companyId, orderIds: payload.orderIds });
+            return Promise.resolve();
+          },
+          retractPointage: (orderId: string) => {
+            retracts.push(orderId);
+            return Promise.resolve();
+          },
         },
       },
+      { provide: NotifyService, useValue: { success: () => undefined, error: () => undefined } },
       {
         provide: PermissionsStore,
         useValue: { can: (p: StaffPermission) => (setup.permissions ?? []).includes(p) },
@@ -151,7 +182,19 @@ async function render(setup: Setup) {
   const fixture = TestBed.createComponent(ClosuresTab);
   await fixture.whenStable();
   fixture.detectChanges();
-  return { fixture, page: fixture.nativeElement as HTMLElement, reads, opened };
+  const settle = async (): Promise<void> => {
+    await fixture.whenStable();
+    fixture.detectChanges();
+  };
+  return {
+    fixture,
+    page: fixture.nativeElement as HTMLElement,
+    reads,
+    opened,
+    points,
+    retracts,
+    settle,
+  };
 }
 
 describe('ClosuresTab', () => {
@@ -200,24 +243,11 @@ describe('ClosuresTab', () => {
   });
 
   it('les bons de la facture sont sous sa ligne, par date de réception, sans ouvrir le panneau', async () => {
-    const order = (id: string, receivedOn: string | null, pointed: boolean) => ({
-      orderId: id,
-      orderNumber: `ORD-${id}`,
-      companyId: 'co_1',
-      receivedOn,
-      settledOn: null,
-      totalCents: 1_000,
-      gaps: [],
-      heldForPointage: !pointed,
-      pointage: pointed
-        ? { pointedAt: '2026-11-20T08:00:00.000Z', pointedByStaffId: 's1', note: '' }
-        : null,
-    });
     const withOrders = group({
       orders: [
-        order('b', '2026-11-12', false),
-        order('a', '2026-11-03', true),
-        order('c', null, false),
+        orderOf('b', '2026-11-12', false),
+        orderOf('a', '2026-11-03', true),
+        orderOf('c', null, false),
       ],
     });
     const { page } = await render({ views: [viewOf([upcoming({ groups: [withOrders] })])] });
@@ -228,6 +258,46 @@ describe('ClosuresTab', () => {
     expect(numbers).toEqual(['ORD-a', 'ORD-b', 'ORD-c']);
     expect(page.querySelectorAll('[data-order-pointed]')).toHaveLength(1);
     expect(page.querySelectorAll('[data-order-to-point]')).toHaveLength(2);
+  });
+
+  it('pointe un bon, ou tous ceux de la facture, sous la ligne, puis relit la liste', async () => {
+    const withOrders = group({
+      orders: [
+        orderOf('a', '2026-11-03', false),
+        orderOf('b', '2026-11-12', false),
+        orderOf('c', '2026-11-14', true),
+      ],
+    });
+    const { page, points, reads, settle } = await render({
+      views: [viewOf([upcoming({ groups: [withOrders] })])],
+      permissions: ['b2b_accounting_adjustments:write'],
+    });
+
+    page.querySelector<HTMLButtonElement>('[data-point-order="a"]')?.click();
+    await settle();
+    page.querySelector<HTMLButtonElement>('[data-point-all="co_1"]')?.click();
+    await settle();
+
+    expect(points).toEqual([
+      { closesAt: '2026-11-30T23:00:00.000Z', companyId: 'co_1', orderIds: ['a'] },
+      { closesAt: '2026-11-30T23:00:00.000Z', companyId: 'co_1', orderIds: ['a', 'b'] },
+    ]);
+    expect(reads).toHaveLength(3);
+  });
+
+  it('dépointe un bon pointé ; sans le droit, ni « Pointer » ni « Dépointer »', async () => {
+    const withOrders = group({ orders: [orderOf('a', '2026-11-03', true)] });
+    const views = [viewOf([upcoming({ groups: [withOrders] })])];
+    const allowed = await render({ views, permissions: ['b2b_accounting_adjustments:write'] });
+
+    allowed.page.querySelector<HTMLButtonElement>('[data-retract-order="a"]')?.click();
+    await allowed.settle();
+    expect(allowed.retracts).toEqual(['a']);
+
+    TestBed.resetTestingModule();
+    const reader = await render({ views });
+    expect(reader.page.querySelector('[data-retract-order]')).toBeNull();
+    expect(reader.page.querySelector('[data-point-order]')).toBeNull();
   });
 
   it('sans enseigne, la raison sociale seule, en gras', async () => {

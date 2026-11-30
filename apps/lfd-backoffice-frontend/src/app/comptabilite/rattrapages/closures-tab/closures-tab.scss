@@ -30,6 +30,18 @@
   font-size: var(--fold-text-sm);
 }
 
+.clt-pointage {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fold-space-sm);
+}
+
+.clt-orders-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-end: var(--fold-space-sm);
+}
+
 .clt-pointed {
   color: var(--fold-color-success);
 }

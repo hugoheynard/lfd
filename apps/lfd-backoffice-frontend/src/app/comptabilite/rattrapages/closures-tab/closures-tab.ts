@@ -30,6 +30,8 @@ import {
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
+import { NotifyService } from '../../../notify.service';
+import { GestureIntents } from '../../../shared/gesture-intents';
 import { parisToday } from '../../../shared/paris-today';
 import { AccountingAdjustmentsService } from '../../accounting-adjustments.service';
 import { day, euros } from '../../invoice-dossier-format';
@@ -64,6 +66,8 @@ interface OrderLine {
   readonly gaps: readonly string[];
   /** `pointed`, `to_point` (la facture l'attend), ou `free` (pas tenu d'être pointé). */
   readonly pointage: 'pointed' | 'to_point' | 'free';
+  /** Pas encore pointé, et sans écart : un bon qui porte un écart ne se pointe pas. */
+  readonly pointable: boolean;
 }
 
 const ORDER_COLUMNS: readonly FoldTableColumn[] = [
@@ -91,6 +95,7 @@ function orderLinesOf(orders: readonly PointageOrderView[]): readonly OrderLine[
       total: euros(order.totalCents),
       gaps: order.gaps.map((gap) => POINTAGE_GAP_LABELS[gap]),
       pointage: order.pointage !== null ? 'pointed' : order.heldForPointage ? 'to_point' : 'free',
+      pointable: order.pointage === null && order.gaps.length === 0,
     }));
 }
 
@@ -167,6 +172,15 @@ export class ClosuresTab {
   private readonly entitiesApi = inject(LegalEntitiesService);
   private readonly panels = inject(FoldPanelHostService);
   private readonly permissions = inject(PermissionsStore);
+  private readonly notify = inject(NotifyService);
+  private readonly intents = new GestureIntents();
+
+  /** Pointer et dépointer sous la ligne, comme dans le panneau du client. */
+  protected readonly canPoint = computed(() =>
+    this.permissions.can('b2b_accounting_adjustments:write'),
+  );
+  /** Le geste en vol — un bon ou une facture entière ; ses boutons patientent. */
+  protected readonly busy = signal<string | null>(null);
 
   /** Qui peut changer le réglage le voit au pied de la liste ; les autres en lisent la phrase. */
   protected readonly canChangeHold = computed(() => this.permissions.can('b2b_accounting:write'));
@@ -260,6 +274,73 @@ export class ClosuresTab {
       this.loadError.set(httpErrorMessage(caught, 'Les clôtures sont illisibles.'));
     } finally {
       this.loading.set(false);
+    }
+  }
+
+  /** Les bons d'une facture qu'on peut encore pointer. */
+  protected pointableOf(row: GroupRow): readonly OrderLine[] {
+    return row.orders.filter((order) => order.pointable);
+  }
+
+  /**
+   * « Pointer » sous la ligne : un bon, ou tous ceux qui se pointent dans la
+   * facture. Sans note — la note se pose dans le panneau. La clé suit le
+   * contenu du geste, comme dans le panneau.
+   */
+  protected async point(
+    closesAt: string,
+    group: PointageClosureGroupView,
+    orders: readonly OrderLine[],
+    busyKey: string,
+  ): Promise<void> {
+    const orderIds = orders.map((order) => order.orderId).sort();
+    if (!this.canPoint() || orderIds.length === 0 || this.busy() !== null) {
+      return;
+    }
+    const subject = `point:${group.payerCompanyId}:${closesAt}:${orderIds.join(',')}:`;
+    await this.gesture(
+      busyKey,
+      async () => {
+        await this.api.pointOrders(
+          closesAt,
+          group.payerCompanyId,
+          { orderIds, note: '' },
+          this.intents.keyFor(subject),
+        );
+        this.intents.done(subject);
+        this.notify.success(`${countOf(orderIds.length, 'bon pointé', 'bons pointés')}.`);
+      },
+      'Les bons n’ont pas pu être pointés.',
+    );
+  }
+
+  /** « Dépointer » un bon : il redevient « à pointer ». */
+  protected async retract(order: OrderLine): Promise<void> {
+    if (!this.canPoint() || this.busy() !== null) {
+      return;
+    }
+    const subject = `retract:${order.orderId}`;
+    await this.gesture(
+      order.orderId,
+      async () => {
+        await this.api.retractPointage(order.orderId, this.intents.keyFor(subject));
+        this.intents.done(subject);
+        this.notify.success(`Le bon ${order.orderNumber} est de nouveau à pointer.`);
+      },
+      'Le bon n’a pas pu être dépointé.',
+    );
+  }
+
+  /** Un geste, puis la liste relue ; un refus se dit tel que le serveur le rédige. */
+  private async gesture(key: string, run: () => Promise<void>, fallback: string): Promise<void> {
+    this.busy.set(key);
+    try {
+      await run();
+      await this.load();
+    } catch (caught) {
+      this.notify.error(caught, fallback);
+    } finally {
+      this.busy.set(null);
     }
   }
 
