@@ -97,12 +97,11 @@ propositions », « Arrêts ouverts » et « Statistiques » (décidé par Hugo 
   `a-valider`, `mes-propositions`, `arrets-ouverts`, `statistiques` ;
   `?client=…`) : un rechargement ou un lien retombe sur la même vue.
 - **La recherche de client** cherche l'enseigne ou la raison sociale, sans
-  casse. « À constater » et « Clôtures » filtrent leur liste (sans accent
-  non plus). Les onglets paginés la passent au serveur, avant la pagination
-  (`q`) : « À valider » et « Mes propositions » par le nom du payeur que dit
-  le commerce, sans accent ; « Arrêts ouverts » par le nom figé au départ de
-  la tournée, sans casse mais **avec** les accents. Le compteur de « À
-  valider » ne suit pas la recherche.
+  casse ni accent. « À constater » et « Clôtures » filtrent leur liste. Les
+  onglets paginés la passent au serveur, avant la pagination (`q`) : « À
+  valider » et « Mes propositions » par le nom du payeur que dit le commerce,
+  « Arrêts ouverts » par le nom figé au départ de la tournée. Le compteur de
+  « À valider » ne suit pas la recherche.
 
 #### Onglet « À constater » (par défaut)
 

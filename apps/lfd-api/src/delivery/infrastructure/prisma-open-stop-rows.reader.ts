@@ -27,18 +27,14 @@ export class PrismaOpenStopRowsReader extends OpenStopRowsReader {
     window: { readonly offset: number; readonly limit: number },
     search: string | null = null,
   ): Promise<{ readonly rows: readonly OpenStopRow[]; readonly total: number }> {
-    // Le client se cherche dans le nom figé au départ, sans casse : le compte
-    // et la page partent du même filtre.
+    // Le client se cherche dans le nom figé au départ, sans casse ni accent :
+    // la base ne sait pas ignorer les accents, les noms des arrêts ouverts
+    // (peu nombreux) se trient donc ici, avant la pagination ; le compte et la
+    // page partent du même filtre.
     const where: Prisma.DeliveryRoundStopWhereInput =
       search === null
         ? openStopWhere(today)
-        : {
-            AND: [
-              openStopWhere(today),
-              { execution: { customerLabel: { contains: search, mode: "insensitive" } } },
-            ],
-          };
-    // Séquentiel : sous une unité de travail, deux lectures partageraient le client.
+        : { AND: [openStopWhere(today), { id: { in: await this.idsMatching(today, search) } }] };
     const total = await this.prisma.deliveryRoundStop.count({ where });
     const rows = await this.prisma.deliveryRoundStop.findMany({
       where,
@@ -65,6 +61,27 @@ export class PrismaOpenStopRowsReader extends OpenStopRowsReader {
     });
     return { rows: orderStopsOnly(rows).flatMap(openStopRowOf), total };
   }
+
+  /** Les arrêts ouverts dont le client figé contient la recherche, sans casse ni accent. */
+  private async idsMatching(today: string, search: string): Promise<string[]> {
+    const named = await this.prisma.deliveryRoundStop.findMany({
+      where: openStopWhere(today),
+      select: { id: true, execution: { select: { customerLabel: true } } },
+    });
+    const needle = plain(search);
+    return named
+      .filter((stop) => plain(stop.execution?.customerLabel ?? "").includes(needle))
+      .map((stop) => stop.id);
+  }
+}
+
+/** Sans casse ni accent : « cafe » trouve « Café ». */
+function plain(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .trim();
 }
 
 interface OpenStopRecord {
