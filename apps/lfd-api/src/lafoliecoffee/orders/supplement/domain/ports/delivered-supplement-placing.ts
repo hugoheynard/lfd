@@ -17,6 +17,9 @@ export interface SupplementOriginFacts {
   readonly handedOverAt: Date;
   /** `AAAA-MM-JJ` : le jour de réception de l'origine, celui du complément. */
   readonly receivedOn: string;
+  /** L'instant dont le prix est tiré : l'origine, ou le geste (tarif inconnu ce jour-là). */
+  readonly pricedAsOf: Date;
+  readonly pricedToday?: boolean;
 }
 
 /**
@@ -31,6 +34,9 @@ export interface SupplementQuote {
   readonly staffUserId: string;
   readonly pricing: OrderPricingRequest;
   readonly basis: string;
+  /** L'instant dont le prix est tiré : l'origine, ou le geste (tarif inconnu ce jour-là). */
+  readonly pricedAsOf: Date;
+  readonly pricedToday: boolean;
 }
 
 /**

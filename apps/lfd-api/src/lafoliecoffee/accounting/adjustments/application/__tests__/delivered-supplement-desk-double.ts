@@ -29,6 +29,7 @@ export class ScriptedSupplementDesk extends DeliveredSupplementDesk {
     originOrderNumber: "ORD-142",
     receivedOn: "2026-11-19",
     pricedAsOf: PRICED_AS_OF,
+    pricedToday: false,
     lines: [],
     discountCents: 0,
   };

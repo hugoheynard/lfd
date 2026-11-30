@@ -44,6 +44,7 @@ export class PreviewSubstitutionHandler implements IQueryHandler<
       correctionLines: preview.correctionLines.map((line) => ({ ...line })),
       receivedOn: preview.receivedOn,
       pricedAsOf: preview.pricedAsOf.toISOString(),
+      pricedToday: preview.pricedToday,
       supplementLines: preview.supplementLines.map((line) => ({ ...line })),
       discountCents: preview.discountCents,
       totalAfterCents: preview.totalAfterCents,

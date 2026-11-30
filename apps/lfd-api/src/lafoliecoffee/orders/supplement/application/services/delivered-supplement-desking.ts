@@ -76,7 +76,8 @@ export class DeliveredSupplementDesking extends DeliveredSupplementDesk {
         seen: outcome.seen,
         originOrderNumber: judged.record.orderNumber,
         receivedOn: judged.receivedOn,
-        pricedAsOf: judged.record.placedAt,
+        pricedAsOf: priced.pricedAsOf,
+        pricedToday: priced.fellBackToToday,
         lines: outcome.lines,
         discountCents: outcome.discountCents,
       };
@@ -130,7 +131,11 @@ export class DeliveredSupplementDesking extends DeliveredSupplementDesk {
       if (!sameSupplementSeen(outcome.seen, request.seen)) {
         throw new DeliveredSupplementSeenChangedError(locked.record.orderNumber);
       }
-      const placed = await this.writing.write(locked, outcome, request);
+      const placed = await this.writing.write(
+        { ...locked, pricedAsOf: priced.pricedAsOf },
+        outcome,
+        request,
+      );
       await seal(placed);
       return placed;
     });

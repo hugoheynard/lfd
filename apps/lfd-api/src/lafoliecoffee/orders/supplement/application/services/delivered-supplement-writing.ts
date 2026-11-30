@@ -88,7 +88,7 @@ export class DeliveredSupplementWriting {
         proposalId: request.proposalId,
         kind: link.state.kind,
         receivedOn: judged.receivedOn,
-        pricedAsOf: judged.record.placedAt,
+        pricedAsOf: judged.pricedAsOf,
         lines: outcome.lines.map(({ sku, quantity }) => ({ sku, quantity })),
         totalHtCents: outcome.seen.totalHtCents,
         totalCents: outcome.seen.totalCents,

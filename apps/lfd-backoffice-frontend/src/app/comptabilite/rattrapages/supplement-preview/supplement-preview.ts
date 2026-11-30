@@ -54,6 +54,8 @@ const COLUMNS: readonly FoldTableColumn<DeliveredSupplementLineView>[] = [
 export class SupplementPreview {
   /** ISO — la passation de l'origine : l'instant du prix. */
   readonly pricedAsOf = input.required<string>();
+  /** Le prix d'aujourd'hui : aucun tarif au jour de la commande d'origine. */
+  readonly pricedToday = input(false);
   /** `AAAA-MM-JJ` — la réception de l'origine : le jour du complément. */
   readonly receivedOn = input.required<string>();
   readonly lines = input.required<readonly DeliveredSupplementLineView[]>();
@@ -67,7 +69,9 @@ export class SupplementPreview {
   protected readonly columns = COLUMNS;
   protected readonly lineKey = (line: DeliveredSupplementLineView): string => line.sku;
 
-  protected readonly price = computed(() => pricedAsOfSentence(this.pricedAsOf()));
+  protected readonly price = computed(() =>
+    pricedAsOfSentence(this.pricedAsOf(), this.pricedToday()),
+  );
   protected readonly day = computed(() => receivedOnSentence(this.receivedOn()));
   protected readonly noFee = NO_DELIVERY_FEE_SENTENCE;
   /** Les remises rejouées : ce qui n'est pas le plafond. */

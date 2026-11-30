@@ -57,6 +57,9 @@ export interface JudgedOrigin {
 export interface PricedSupplement {
   readonly pricing: OrderPricingRequest;
   readonly tierQuantities: ReadonlyMap<string, number>;
+  /** L'instant du prix : la passation de l'origine, ou le geste (tarif inconnu ce jour-là). */
+  readonly pricedAsOf: Date;
+  readonly fellBackToToday: boolean;
 }
 
 /**
@@ -104,14 +107,19 @@ export class DeliveredSupplementJudge {
     staffUserId: string,
   ): Promise<PricedSupplement> {
     const tierQuantities = tierQuantitiesOf(judged.note.lines, lines);
-    const pricing = await this.pricing.price({
+    const priced = await this.pricing.price({
       origin: judged.record,
       serviceDay: dayOf(judged.origin.requestedDeliveryDate),
       lines,
       staffUserId,
       tierQuantities,
     });
-    return { pricing, tierQuantities };
+    return {
+      pricing: priced.request,
+      tierQuantities,
+      pricedAsOf: priced.pricedAsOf,
+      fellBackToToday: priced.fellBackToToday,
+    };
   }
 
   /**

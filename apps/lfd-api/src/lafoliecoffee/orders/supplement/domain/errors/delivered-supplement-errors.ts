@@ -84,7 +84,10 @@ function moneyRefusalMessage(
     case "public_price":
       return `Le prix de ce client au ${refusal.day} ne peut pas être reconstitué : l'historique ne garde que le prix professionnel. Voyez avec la comptabilité.`;
     case "unknown_price":
-      return `Le tarif de ${refusal.product} au ${refusal.day} est inconnu. Voyez avec la comptabilité.`;
+      return (
+        `${refusal.product} n'a de tarif ni au ${refusal.day}, jour de la commande d'origine, ni aujourd'hui : ` +
+        "donnez-lui un prix dans la tarification, puis recommencez."
+      );
     case "vat_rate_changed":
       return (
         `Le taux de TVA de ${refusal.product} n'est plus celui de la commande ${reference} ` +

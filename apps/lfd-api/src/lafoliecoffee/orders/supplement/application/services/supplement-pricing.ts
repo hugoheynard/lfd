@@ -1,6 +1,8 @@
 import { instantToLocal, type CustomerAudience } from "@lfd/contracts";
 import { Injectable } from "@nestjs/common";
 
+import { Clock } from "../../../../../platform/time/clock.js";
+
 import { NoCanonicalPriceAtError } from "../../../../pricing/application/pricer.js";
 import { CartAdjustments } from "../../../application/services/cart-adjustments.service.js";
 import { CustomerAudiences } from "../../../application/services/customer-audiences.service.js";
@@ -11,7 +13,6 @@ import {
   type FrozenDeliveryFee,
   type PricingRequest,
 } from "../../../application/services/pricing-context.service.js";
-import type { OrderPricingRequest } from "../../../domain/entities/order-priced-draft.js";
 import { DatedPublicPriceUnsupportedError } from "../../../domain/errors/dated-public-price.error.js";
 import { OrderDeliveryVatReader } from "../../../domain/ports/order-delivery-vat.reader.js";
 import { OrderLineClassificationReader } from "../../../domain/ports/order-line-classification.reader.js";
@@ -21,6 +22,7 @@ import { DeliveredSupplementRefusedError } from "../../domain/errors/delivered-s
 import type { SupplementOriginRecord } from "../../domain/ports/supplement-origin.reader.js";
 import {
   SupplementPricer,
+  type SupplementPricing as SupplementPriced,
   type SupplementPricingAsk,
 } from "../../domain/ports/supplement-pricer.js";
 import { supplementReplayOf } from "../../domain/services/supplement-basis.js";
@@ -48,6 +50,7 @@ export class SupplementPricing extends SupplementPricer {
     classifications: OrderLineClassificationReader,
     audiences: CustomerAudiences,
     deliveryVat: OrderDeliveryVatReader,
+    private readonly clock: Clock,
   ) {
     super();
     this.context = new PricingContext(
@@ -63,19 +66,42 @@ export class SupplementPricing extends SupplementPricer {
    * @throws {DeliveredSupplementRefusedError} prix public, ou article sans trace à la passation.
    * @throws les autres refus du chargement (article inconnu, réservé, hors carte ou tarif convenu…).
    */
-  async price(ask: SupplementPricingAsk): Promise<OrderPricingRequest> {
+  async price(ask: SupplementPricingAsk): Promise<SupplementPriced> {
     const { origin } = ask;
     try {
-      const loaded = loadedOrRefused(
-        await this.context.loadAsPlacedOn(requestOf(ask), {
-          placedAt: origin.placedAt,
-          tierQuantities: ask.tierQuantities,
-        }),
-      );
-      return { context: loaded.context, handoverAt: null, verdicts: { lateFee: null } };
+      return await this.priceAsOf(ask, origin.placedAt, false);
+    } catch (error) {
+      if (!(error instanceof NoCanonicalPriceAtError)) {
+        throw refusalOf(origin, error);
+      }
+    }
+    // Aucun tarif au jour de l'origine pour un article (une variante tarifée
+    // depuis) : le complément entier se chiffre au prix d'aujourd'hui, et le
+    // dit (décidé par Hugo le 2026-11-30). Un tarif inconnu même aujourd'hui
+    // reste le refus nommé.
+    try {
+      return await this.priceAsOf(ask, this.clock.now(), true);
     } catch (error) {
       throw refusalOf(origin, error);
     }
+  }
+
+  private async priceAsOf(
+    ask: SupplementPricingAsk,
+    placedAt: Date,
+    fellBackToToday: boolean,
+  ): Promise<SupplementPriced> {
+    const loaded = loadedOrRefused(
+      await this.context.loadAsPlacedOn(requestOf(ask), {
+        placedAt,
+        tierQuantities: ask.tierQuantities,
+      }),
+    );
+    return {
+      request: { context: loaded.context, handoverAt: null, verdicts: { lateFee: null } },
+      pricedAsOf: placedAt,
+      fellBackToToday,
+    };
   }
 }
 

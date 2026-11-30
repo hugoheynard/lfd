@@ -411,6 +411,12 @@ le refus « Cette commande est déjà retirée : elle ne s'annule plus. »
 
   Ces trois règles ont été tranchées par Hugo le 2026-11-29.
 
+  **Sans tarif ce jour-là** pour un article (une variante tarifée depuis), le
+  complément entier se chiffre **au prix d'aujourd'hui**, et l'aperçu le dit
+  (« Au prix d'aujourd'hui : aucun tarif n'existait au jour de la commande
+  d'origine ») ; le fait du journal porte l'instant réellement utilisé
+  (décidé par Hugo le 2026-11-30).
+
 - **À la validation** : une petite **commande de complément** naît, déjà
   remise, au jour de réception de l'origine. Elle a son propre bon, qui dit
   « remis », et part donc sur **la même facture** que l'origine. Elle
@@ -419,7 +425,8 @@ le refus « Cette commande est déjà retirée : elle ne s'annule plus. »
 - **Refus courants** : un complément d'un complément, pas remise, un reliquat,
   un autre règlement que le compte, un devis en attente, déjà facturée
   (« l'avoir de l'équipe n'existe pas encore »), un client servi au prix
-  public, un tarif inconnu à cette date, un taux de TVA qui a changé depuis.
+  public, un article sans tarif ni ce jour-là ni aujourd'hui, un taux de TVA
+  qui a changé depuis.
 
 #### Un article remplacé
 

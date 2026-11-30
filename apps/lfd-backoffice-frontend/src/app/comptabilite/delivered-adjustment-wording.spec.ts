@@ -64,6 +64,12 @@ describe('delivered-adjustment-wording', () => {
     );
   });
 
+  it('dit le prix d’aujourd’hui comme tel, quand aucun tarif n’existait au jour de l’origine', () => {
+    expect(pricedAsOfSentence('2026-11-30T15:00:00.000Z', true)).toBe(
+      'Au prix d’aujourd’hui (30 novembre 2026) : aucun tarif n’existait au jour de la commande d’origine.',
+    );
+  });
+
   it('dit le prix unitaire hors taxe, au kilo pour un article au poids, et le taux', () => {
     expect(unitPriceLabel(125_000, 'piece')).toBe(`${formatMillicents(125_000)} HT`);
     expect(unitPriceLabel(2_400_000, 'weight')).toBe(`${formatMillicents(2_400_000)} HT le kg`);

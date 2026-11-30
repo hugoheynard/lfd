@@ -28,8 +28,10 @@ export type SubstitutionPreview =
       readonly correctionLines: readonly DeliveredCorrectionLine[];
       /** `AAAA-MM-JJ` : le jour de réception de la commande, celui du complément. */
       readonly receivedOn: string;
-      /** L'instant de la passation de la commande, celui du prix du remplaçant. */
+      /** L'instant du prix du remplaçant : la passation, ou aujourd'hui (tarif inconnu ce jour-là). */
       readonly pricedAsOf: Date;
+      /** `true` : aucun tarif au jour de l'origine, le prix est celui d'aujourd'hui. */
+      readonly pricedToday: boolean;
       readonly supplementLines: readonly SupplementLine[];
       /** Les remises du complément, plafond compris, HT. */
       readonly discountCents: number;

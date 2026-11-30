@@ -36,6 +36,7 @@ export class PreviewDeliveredSupplementHandler implements IQueryHandler<
       originOrderNumber: preview.originOrderNumber,
       receivedOn: preview.receivedOn,
       pricedAsOf: preview.pricedAsOf.toISOString(),
+      pricedToday: preview.pricedToday,
       lines: preview.lines.map((line) => ({ ...line })),
       discountCents: preview.discountCents,
     };

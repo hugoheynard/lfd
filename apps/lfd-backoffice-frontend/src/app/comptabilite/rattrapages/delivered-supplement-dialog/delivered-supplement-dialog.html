@@ -91,6 +91,7 @@
     } @else if (possible(); as view) {
       <app-supplement-preview
         [pricedAsOf]="view.pricedAsOf"
+        [pricedToday]="view.pricedToday === true"
         [receivedOn]="view.receivedOn"
         [lines]="view.lines"
         [discountCents]="view.discountCents"

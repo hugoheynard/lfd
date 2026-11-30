@@ -35,6 +35,7 @@ export class ScriptedSubstitutionDesk extends SubstitutionDesk {
     correctionLines: [],
     receivedOn: "2026-11-19",
     pricedAsOf: PRICED_AS_OF,
+    pricedToday: false,
     supplementLines: [],
     discountCents: 200,
     totalAfterCents: 2_015,

@@ -100,10 +100,16 @@ export function deliveredFieldHint(
   );
 }
 
-/** « Au prix du 12 novembre 2026, jour où la commande d'origine a été passée. » */
-export function pricedAsOfSentence(pricedAsOf: string): string {
+/**
+ * « Au prix du 12 novembre 2026, jour où la commande d'origine a été
+ * passée. » — ou, quand aucun tarif n'existait ce jour-là pour un article,
+ * le prix d'aujourd'hui, dit comme tel (Hugo, 2026-11-30).
+ */
+export function pricedAsOfSentence(pricedAsOf: string, pricedToday = false): string {
   const day = instantToLocal(new Date(pricedAsOf)).day;
-  return `Au prix du ${civilDayLabel(day)}, jour où la commande d’origine a été passée.`;
+  return pricedToday
+    ? `Au prix d’aujourd’hui (${civilDayLabel(day)}) : aucun tarif n’existait au jour de la commande d’origine.`
+    : `Au prix du ${civilDayLabel(day)}, jour où la commande d’origine a été passée.`;
 }
 
 /** « Remis le 13 novembre 2026, comme la commande d'origine. » */

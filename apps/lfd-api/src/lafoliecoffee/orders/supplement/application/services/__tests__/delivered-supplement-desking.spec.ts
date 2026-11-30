@@ -17,6 +17,7 @@ import {
   PLACED_AT,
   RECEIVED_ON,
   supplementDesk,
+  TODAY_PRICING,
 } from "../../__tests__/supplement-doubles.js";
 
 /**
@@ -100,6 +101,18 @@ describe("DeliveredSupplementDesk — l'aperçu", () => {
     expect(preview).toMatchObject({ kind: "refused", code: `orders.supplement.${kind}` });
     expect(preview.kind === "refused" ? preview.message : "").toContain(exit);
     expect(harness.pricer.asks).toEqual([]);
+  });
+
+  it("🔴 sans tarif au jour de l'origine, le prix d'aujourd'hui — et l'aperçu comme le fait le disent", async () => {
+    const harness = supplementDesk();
+    harness.pricer.fallBackToToday = true;
+
+    const preview = await possible(harness);
+    expect(preview.pricedAsOf).toBe(TODAY_PRICING);
+
+    await harness.desk.close(requestOf(preview));
+    expect(JSON.stringify(harness.events.published)).toContain(TODAY_PRICING.toISOString());
+    expect(JSON.stringify(harness.events.published)).not.toContain(PLACED_AT.toISOString());
   });
 
   it("refuse une origine partie en plusieurs envois, ou sans bon remis", async () => {

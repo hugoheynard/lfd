@@ -43,6 +43,8 @@ export class DeliveredSupplementPlacingService extends DeliveredSupplementPlacin
       staffUserId,
       pricing: priced.pricing,
       basis: basisOf(judged, lines),
+      pricedAsOf: priced.pricedAsOf,
+      pricedToday: priced.fellBackToToday,
     };
   }
 
@@ -58,6 +60,8 @@ export class DeliveredSupplementPlacingService extends DeliveredSupplementPlacin
       receivedOn: judged.receivedOn,
       origin: judged.origin,
       draft: { placedByStaffId: quote.staffUserId, pricing: quote.pricing },
+      pricedAsOf: quote.pricedAsOf,
+      pricedToday: quote.pricedToday,
     };
   }
 

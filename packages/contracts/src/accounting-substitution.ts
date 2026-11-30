@@ -147,6 +147,12 @@ export type SubstitutionPreviewView =
       readonly receivedOn: string;
       /** L'instant de la passation de la commande, ISO : celui du prix du remplaçant. */
       readonly pricedAsOf: string;
+      /**
+       * `true` : aucun tarif n'existait au jour de la commande d'origine pour
+       * un article, et le complément est au prix d'aujourd'hui (Hugo,
+       * 2026-11-30). Facultatif : un serveur plus ancien ne le sert pas.
+       */
+      readonly pricedToday?: boolean;
       readonly supplementLines: readonly DeliveredSupplementLineView[];
       /** Les remises du complément, plafond compris, en centimes HT. */
       readonly discountCents: number;

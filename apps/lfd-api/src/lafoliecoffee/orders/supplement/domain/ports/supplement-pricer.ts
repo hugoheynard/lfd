@@ -19,10 +19,22 @@ export interface SupplementPricingAsk {
  * Ce que le juge du complément demande ; l'adaptateur est la variante datée
  * du chargement du panier (`SupplementPricing`).
  */
+/**
+ * Le panier chiffré, et l'instant dont le prix est tiré : celui de la
+ * passation de l'origine, ou — aucun tarif n'existant ce jour-là pour un
+ * article — l'instant du geste (décidé par Hugo le 2026-11-30).
+ */
+export interface SupplementPricing {
+  readonly request: OrderPricingRequest;
+  readonly pricedAsOf: Date;
+  /** Le prix d'aujourd'hui remplace un tarif inconnu au jour de l'origine. */
+  readonly fellBackToToday: boolean;
+}
+
 export abstract class SupplementPricer {
   /**
    * @throws {DeliveredSupplementRefusedError} prix public, ou article sans trace à la passation.
    * @throws les autres refus du chargement (article inconnu, réservé, hors carte ou tarif convenu…).
    */
-  abstract price(ask: SupplementPricingAsk): Promise<OrderPricingRequest>;
+  abstract price(ask: SupplementPricingAsk): Promise<SupplementPricing>;
 }

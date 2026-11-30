@@ -81,6 +81,8 @@ export class ScriptedSupplementPlacing extends DeliveredSupplementPlacing {
       staffUserId,
       pricing: supplementDraft(priced).pricing,
       basis: "base",
+      pricedAsOf: PLACED_AT,
+      pricedToday: false,
     });
   }
 
@@ -92,6 +94,7 @@ export class ScriptedSupplementPlacing extends DeliveredSupplementPlacing {
       receivedOn: RECEIVED_ON,
       origin: SUPPLEMENT_ORIGIN,
       draft: { placedByStaffId: quote.staffUserId, pricing: quote.pricing },
+      pricedAsOf: quote.pricedAsOf,
     });
   }
 

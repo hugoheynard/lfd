@@ -29,6 +29,7 @@ import {
 } from "../../domain/ports/supplement-origin.reader.js";
 import {
   SupplementPricer,
+  type SupplementPricing,
   type SupplementPricingAsk,
 } from "../../domain/ports/supplement-pricer.js";
 import { DeliveredSupplementDesking } from "../services/delivered-supplement-desking.js";
@@ -183,14 +184,25 @@ export class Pricer extends SupplementPricer {
     { ...ORIGIN_LINE, quantity: 2, unitPriceMillicents: millicentsFromCents(170) },
   ];
   failure: Error | null = null;
+  /** Le prix tombe sur aujourd'hui (aucun tarif au jour de l'origine). */
+  fallBackToToday = false;
 
-  price(ask: SupplementPricingAsk): Promise<OrderPricingRequest> {
+  price(ask: SupplementPricingAsk): Promise<SupplementPricing> {
     this.asks.push(ask);
     if (this.failure !== null) {
       return Promise.reject(this.failure);
     }
     const { origin } = ask;
     return Promise.resolve({
+      request: this.requestOf(ask),
+      pricedAsOf: this.fallBackToToday ? TODAY_PRICING : origin.placedAt,
+      fellBackToToday: this.fallBackToToday,
+    });
+  }
+
+  private requestOf(ask: SupplementPricingAsk): OrderPricingRequest {
+    const { origin } = ask;
+    return {
       context: basketOf(
         {
           companyId: origin.companyId,
@@ -212,9 +224,12 @@ export class Pricer extends SupplementPricer {
       ),
       handoverAt: null,
       verdicts: { lateFee: null },
-    });
+    };
   }
 }
+
+/** L'instant du geste, quand le prix tombe sur aujourd'hui. */
+export const TODAY_PRICING = new Date(Date.UTC(2026, 0, 15, 9));
 
 function unused(): Promise<never> {
   return Promise.reject(new Error("geste inattendu"));
