@@ -179,6 +179,13 @@ export const SUPPLEMENT_KIND = domain('sorte d’un complément', {
   substitution: 'Article remplacé',
 });
 
+/** Le prix choisi d'un remplacement (`order.supplement_recorded`, plan du prix du remplacement). */
+export const SUBSTITUTION_PRICING = domain('prix d’un remplacement', {
+  as_ordered: 'Au prix de l’article d’origine',
+  replacement: 'Au prix de l’article de remplacement',
+  legacy_ceiling: 'Plafonné au prix de l’article remplacé',
+});
+
 export const ACCOUNTING_VALUES: ValueFamily = {
   enums: [
     VOUCHER_REINSTATEMENT,
@@ -206,5 +213,6 @@ export const ACCOUNTING_VALUES: ValueFamily = {
     DELIVERED_CORRECTION_REASON,
     DELIVERED_SUPPLEMENT_REASON,
     SUPPLEMENT_KIND,
+    SUBSTITUTION_PRICING,
   ],
 };

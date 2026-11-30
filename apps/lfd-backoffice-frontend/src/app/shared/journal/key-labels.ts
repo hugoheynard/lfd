@@ -468,6 +468,7 @@ export const KEY_LABELS_BY_TYPE: Readonly<
     replaced: 'Article remplacé',
     correctionId: 'Correction du bon d’origine',
     ceilingCents: 'Ramené au prix de l’article remplacé (HT)',
+    pricing: 'Prix du remplaçant',
   },
 };
 
