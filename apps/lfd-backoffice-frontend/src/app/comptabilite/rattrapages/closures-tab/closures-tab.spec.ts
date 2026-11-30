@@ -300,6 +300,29 @@ describe('ClosuresTab', () => {
     expect(reader.page.querySelector('[data-point-order]')).toBeNull();
   });
 
+  it('cherche un client par enseigne ou raison sociale, sans casse ni accent', async () => {
+    const groups = [
+      group({ payerTradeName: 'Le Comptoir', payerName: 'Café des Arts' }),
+      group({ payerCompanyId: 'co_2', payerName: 'Boulangerie Nord' }),
+    ];
+    const { fixture, page, settle } = await render({
+      views: [viewOf([upcoming({ groups })])],
+    });
+
+    fixture.debugElement
+      .query(By.css('[data-closures-search]'))
+      .componentInstance.value.set('cafe');
+    await settle();
+    const names = [...page.querySelectorAll('[data-client-name]')].map((el) =>
+      el.textContent?.trim(),
+    );
+    expect(names).toEqual(['Le Comptoir']);
+
+    fixture.debugElement.query(By.css('[data-closures-search]')).componentInstance.value.set('zzz');
+    await settle();
+    expect(page.querySelector('[data-closures-no-match]')).not.toBeNull();
+  });
+
   it('sans enseigne, la raison sociale seule, en gras', async () => {
     const { page } = await render({ views: [viewOf([upcoming()])] });
 

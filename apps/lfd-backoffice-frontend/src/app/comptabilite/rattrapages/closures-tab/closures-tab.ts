@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   POINTAGE_MAX_CLOSURES,
   type LegalEntityView,
@@ -25,6 +25,7 @@ import {
   FoldListboxComponent,
   FoldLoadingStateComponent,
   FoldPanelHostService,
+  FoldSearchComponent,
   type FoldSelectOption,
   type FoldTableColumn,
 } from 'fold-ng';
@@ -78,6 +79,22 @@ const ORDER_COLUMNS: readonly FoldTableColumn[] = [
   { key: 'gaps', label: 'Écarts' },
   { key: 'pointage', label: 'Pointage' },
 ];
+
+/** Sans casse ni accent : « cafe » trouve « Café ». */
+function searchable(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .trim();
+}
+
+/** L'enseigne ou la raison sociale contient la recherche. */
+function rowMatches(row: GroupRow, needle: string): boolean {
+  return [row.group.payerTradeName ?? '', row.group.payerName].some((name) =>
+    searchable(name).includes(needle),
+  );
+}
 
 /** Par date de réception, les bons sans date en dernier, puis par numéro. */
 function orderLinesOf(orders: readonly PointageOrderView[]): readonly OrderLine[] {
@@ -161,6 +178,7 @@ interface ClosureCard {
     FoldIconComponent,
     FoldListboxComponent,
     FoldLoadingStateComponent,
+    FoldSearchComponent,
     PointageHoldCard,
     RouterLink,
   ],
@@ -173,6 +191,30 @@ export class ClosuresTab {
   private readonly panels = inject(FoldPanelHostService);
   private readonly permissions = inject(PermissionsStore);
   private readonly notify = inject(NotifyService);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+
+  /**
+   * Le client cherché — enseigne ou raison sociale, sans casse ni accent.
+   * Dans l'adresse (`?client=`) : un rechargement retombe sur la même liste.
+   */
+  protected readonly query = signal(this.route.snapshot.queryParamMap.get('client') ?? '');
+
+  protected onQuery(value: string): void {
+    this.query.set(value);
+    const client = value.trim();
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { client: client === '' ? null : client },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
+  /** Les factures qui répondent à la recherche, toutes clôtures confondues. */
+  protected readonly matches = computed(() =>
+    this.cards().reduce((total, card) => total + card.rows.length, 0),
+  );
   private readonly intents = new GestureIntents();
 
   /** Pointer et dépointer sous la ligne, comme dans le panneau du client. */
@@ -223,7 +265,15 @@ export class ClosuresTab {
     if (view === null) {
       return [];
     }
-    return shownClosures(view.closures).map((closure) => cardOf(closure));
+    const needle = searchable(this.query());
+    const cards = shownClosures(view.closures).map((closure) => cardOf(closure));
+    if (needle === '') {
+      return cards;
+    }
+    // Une clôture sans client qui réponde ne s'affiche pas : la recherche est faite pour retrouver.
+    return cards
+      .map((card) => ({ ...card, rows: card.rows.filter((row) => rowMatches(row, needle)) }))
+      .filter((card) => card.rows.length > 0);
   });
 
   protected readonly truncated = computed(() => this.view()?.truncated === true);

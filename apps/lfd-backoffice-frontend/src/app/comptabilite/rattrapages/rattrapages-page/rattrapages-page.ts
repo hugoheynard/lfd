@@ -7,6 +7,7 @@ import {
   linkedSignal,
   signal,
 } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   FoldNavLayoutComponent,
   FoldPageLayoutComponent,
@@ -33,8 +34,27 @@ import { UnconfirmedDeliveriesTab } from '../unconfirmed-deliveries-tab/unconfir
 export type AdjustmentsTab =
   'to-confirm' | 'closures' | 'to-approve' | 'mine' | 'open-stops' | 'statistics';
 
-/** `?onglet=statistiques` : la tuile du taux ouvre l'onglet « Statistiques ». */
-const STATISTICS_PARAM = 'statistiques';
+/**
+ * L'onglet tel que l'adresse le nomme (`?onglet=clotures`) : un rechargement
+ * ou un lien revient sur le même onglet. Exhaustif : un onglet ajouté ne
+ * compile pas tant qu'il n'a pas son mot.
+ */
+const TAB_PARAMS: Readonly<Record<AdjustmentsTab, string>> = {
+  'to-confirm': 'a-constater',
+  closures: 'clotures',
+  'to-approve': 'a-valider',
+  mine: 'mes-propositions',
+  'open-stops': 'arrets-ouverts',
+  statistics: 'statistiques',
+};
+
+/** Le mot de l'adresse → l'onglet ; inconnu ou absent : « À constater ». */
+export function tabOfParam(param: string | undefined): AdjustmentsTab {
+  const found = (Object.keys(TAB_PARAMS) as AdjustmentsTab[]).find(
+    (tab) => TAB_PARAMS[tab] === param,
+  );
+  return found ?? 'to-confirm';
+}
 
 /**
  * **Comptabilité › Rattrapages** (`le-pointage-et-les-rattrapages.md`) :
@@ -77,13 +97,24 @@ const STATISTICS_PARAM = 'statistiques';
 export class RattrapagesPage {
   private readonly api = inject(AccountingAdjustmentsService);
   private readonly permissions = inject(PermissionsStore);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
-  /** `?onglet=…` : seul `statistiques` est reconnu, la tuile du taux y mène. */
+  /** `?onglet=…` : l'onglet ouvert ; la tuile du taux mène à `statistiques`. */
   readonly onglet = input<string | undefined>(undefined);
 
-  protected readonly tab = linkedSignal<AdjustmentsTab>(() =>
-    this.onglet() === STATISTICS_PARAM ? 'statistics' : 'to-confirm',
-  );
+  protected readonly tab = linkedSignal<AdjustmentsTab>(() => tabOfParam(this.onglet()));
+
+  /** Un onglet choisi s'écrit dans l'adresse, sans entrée d'historique de plus. */
+  protected select(tab: AdjustmentsTab): void {
+    this.tab.set(tab);
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { onglet: TAB_PARAMS[tab] },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
   /** Les propositions qui attendent une validation ; `null` tant qu'on ne le sait pas. */
   protected readonly awaiting = signal<number | null>(null);
 

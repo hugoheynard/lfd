@@ -13,7 +13,7 @@ import {
 } from '../../accounting-adjustments.service';
 import { LegalEntitiesService } from '../../legal-entities.service';
 import { FlowRateCurve } from '../flow-rate-curve/flow-rate-curve';
-import { RattrapagesPage } from './rattrapages-page';
+import { RattrapagesPage, tabOfParam } from './rattrapages-page';
 
 /**
  * La page porte son titre et ouvre sur l'onglet « Clôtures », qui lit les
@@ -239,5 +239,18 @@ describe('RattrapagesPage', () => {
 
     expect(proposalReads.map((read) => read.mine)).toEqual([true]);
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Aucune proposition');
+  });
+});
+
+describe("l'onglet des rattrapages dans l'adresse", () => {
+  it('chaque mot nomme son onglet ; inconnu ou absent, « À constater »', () => {
+    expect(tabOfParam('clotures')).toBe('closures');
+    expect(tabOfParam('a-valider')).toBe('to-approve');
+    expect(tabOfParam('mes-propositions')).toBe('mine');
+    expect(tabOfParam('arrets-ouverts')).toBe('open-stops');
+    expect(tabOfParam('statistiques')).toBe('statistics');
+    expect(tabOfParam('a-constater')).toBe('to-confirm');
+    expect(tabOfParam('inconnu')).toBe('to-confirm');
+    expect(tabOfParam(undefined)).toBe('to-confirm');
   });
 });

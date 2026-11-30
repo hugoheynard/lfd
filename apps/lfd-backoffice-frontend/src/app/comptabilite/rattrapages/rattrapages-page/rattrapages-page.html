@@ -12,12 +12,13 @@
       activeStyle="fill"
       background="surface"
       [tabs]="tabs()"
-      [(activeKey)]="tab"
+      [activeKey]="tab()"
+      (activeKeyChange)="select($event)"
     />
 
     <fold-tab-panel [tabs]="bar" key="to-confirm">
       @if (tab() === 'to-confirm') {
-        <app-unconfirmed-deliveries-tab (openStops)="tab.set('open-stops')" />
+        <app-unconfirmed-deliveries-tab (openStops)="select('open-stops')" />
       }
     </fold-tab-panel>
 
