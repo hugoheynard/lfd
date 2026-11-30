@@ -14,3 +14,10 @@
 .sd-read {
   display: flex;
 }
+
+/* Ce qui manque avant « Proposer », à gauche des boutons. */
+.sd-waiting {
+  margin-inline-end: auto;
+  color: var(--fold-color-text-secondary);
+  font-size: var(--fold-text-sm);
+}

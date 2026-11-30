@@ -13,7 +13,7 @@ import {
   FoldNumberInputComponent,
   FoldPanelRef,
 } from 'fold-ng';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { AdminCatalogService } from '../../../commandes/catalog.service';
 import { AccountingAdjustmentsService } from '../../accounting-adjustments.service';
@@ -197,6 +197,29 @@ describe('SubstitutionDialog', () => {
     await fill(fixture, settle, 5);
 
     expect(readButton(page)?.disabled).toBe(true);
+  });
+
+  it('l’aperçu se lit de lui-même une fois la saisie complète, et le pied dit ce qui manque', async () => {
+    const { fixture, page, previews, settle } = await render();
+    const waiting = (): string | undefined =>
+      page.querySelector('[data-substitution-waiting]')?.textContent?.trim();
+
+    expect(waiting()).toContain('Choisissez l’article remplacé');
+    await fill(fixture, settle);
+
+    await vi.waitFor(() => expect(previews).toHaveLength(1));
+    await settle();
+    expect(waiting()).toBe('Choisissez un motif.');
+
+    instance<FoldListboxComponent<string>>(
+      fixture,
+      '[data-substitution-reason-code]',
+    ).selectionChange.emit('substitution_not_declared');
+    await settle();
+    expect(page.querySelector('[data-substitution-waiting]')).toBeNull();
+    expect(page.querySelector<HTMLButtonElement>('[data-substitution-submit]')?.disabled).toBe(
+      false,
+    );
   });
 
   it('l’aperçu dit la baisse du bon, le complément, le plafond et ce que paie le client', async () => {

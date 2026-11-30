@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   input,
   signal,
@@ -58,6 +59,9 @@ import { HandedOverNoteService } from '../../handed-over-note.service';
 import { euros } from '../../invoice-dossier-format';
 import { KeyedPreview } from '../../keyed-preview';
 import { SupplementPreview } from '../supplement-preview/supplement-preview';
+
+/** Le temps de laisser la frappe se poser avant de lire l'aperçu de lui-même. */
+const AUTO_PREVIEW_DELAY_MS = 400;
 
 type Possible = Extract<SubstitutionPreviewView, { kind: 'possible' }>;
 
@@ -244,6 +248,29 @@ export class SubstitutionDialog implements FoldPanelContent<DeliveredGestureDial
   protected readonly canPreview = computed(
     () => this.articles() !== null && !this.preview.previewing() && !this.saving(),
   );
+  /**
+   * Pourquoi « Proposer » attend encore — dit sous le bouton : un bouton gris
+   * sans raison se lit comme une panne. `null` : rien ne manque.
+   */
+  protected readonly waitingFor = computed<string | null>(() => {
+    if (this.articles() === null) {
+      return 'Choisissez l’article remplacé, sa quantité, le remplaçant et sa quantité.';
+    }
+    if (this.preview.previewing()) {
+      return 'Lecture de l’aperçu…';
+    }
+    if (this.refused() !== null || this.preview.error() !== null) {
+      return 'L’aperçu refuse ce remplacement : voir le message ci-dessus.';
+    }
+    if (this.possible() === null) {
+      return 'L’aperçu n’est pas encore lu.';
+    }
+    if (!this.reason.complete()) {
+      return 'Choisissez un motif.';
+    }
+    return null;
+  });
+
   protected readonly canSubmit = computed(
     () =>
       this.possible() !== null &&
@@ -251,6 +278,20 @@ export class SubstitutionDialog implements FoldPanelContent<DeliveredGestureDial
       !this.preview.previewing() &&
       !this.saving(),
   );
+
+  /**
+   * L'aperçu se lit de lui-même dès que la saisie est complète, une fois la
+   * frappe posée ; « Lire l'aperçu » reste pour le relire.
+   */
+  constructor() {
+    effect((onCleanup) => {
+      if (this.previewKey() === null) {
+        return;
+      }
+      const timer = setTimeout(() => void this.readPreview(), AUTO_PREVIEW_DELAY_MS);
+      onCleanup(() => clearTimeout(timer));
+    });
+  }
 
   // Pas au constructeur : `data` n'est posé qu'après.
   ngOnInit(): void {

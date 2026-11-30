@@ -185,6 +185,9 @@
 </fold-panel-body>
 
 <fold-panel-footer align="end">
+  @if (waitingFor(); as why) {
+    <span class="sd-waiting" data-substitution-waiting>{{ why }}</span>
+  }
   <button foldButton emphasis="outline" intent="neutral" type="button" (click)="close()">
     Annuler
   </button>
