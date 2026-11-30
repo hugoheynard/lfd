@@ -769,6 +769,7 @@
   "test/subscriptions-journal.e2e-spec.ts": 2444,
   "test/subscriptions.e2e-spec.ts": 4429,
   "test/substitution-atomicity.e2e-spec.ts": 6398,
+  "test/substitution-draft.e2e-spec.ts": 12000,
   "test/substitution-pricing.e2e-spec.ts": 15579,
   "test/substitution.e2e-spec.ts": 17264,
   "test/supervision-routes.e2e-spec.ts": 6167,
