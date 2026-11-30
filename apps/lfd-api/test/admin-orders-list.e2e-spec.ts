@@ -237,6 +237,54 @@ describe("GET /admin/orders — pages numérotées", () => {
   });
 });
 
+describe("GET /admin/orders — tri", () => {
+  const ordered = (rows: readonly AdminOrderRow[]): string[] => rows.map((row) => row.orderNumber);
+
+  it("par client : le nom affiché, à la française, puis la plus récente du client", async () => {
+    const scene = await seedScene();
+
+    const asc = await list("?sort=customer_asc&page=1");
+    const desc = await list("?sort=customer_desc&limit=1&page=1");
+
+    // « Le Comptoir » (l'enseigne, pas « Café des Halles SAS ») avant « Léa Martin ».
+    expect(ordered(asc.rows)).toEqual([scene.pro, scene.delivery, scene.publicPickup]);
+    expect(asc.total).toBe(3);
+    expect(ordered(desc.rows)).toEqual([scene.delivery]);
+    expect(desc.total).toBe(3);
+  });
+
+  it("par jour de retrait ou de livraison, dans les deux sens", async () => {
+    const scene = await seedScene();
+    await ctx.prisma.order.update({
+      where: { orderNumber: scene.pro },
+      data: { requestedDeliveryDate: new Date(`${addDays(SERVICE_DAY, 1)}T00:00:00.000Z`) },
+    });
+
+    expect(ordered((await list("?sort=fulfillment_desc&page=1")).rows)[0]).toBe(scene.pro);
+    expect(ordered((await list("?sort=fulfillment_asc&page=1")).rows).at(-1)).toBe(scene.pro);
+  });
+
+  it("par date de passation, la plus ancienne d'abord", async () => {
+    const scene = await seedScene();
+
+    expect(ordered((await list("?sort=placed_asc&page=1")).rows)).toEqual([
+      scene.pro,
+      scene.publicPickup,
+      scene.delivery,
+    ]);
+  });
+
+  it("refuse en 400 un tri posé avec un curseur, et un tri inconnu", async () => {
+    await seedScene();
+    const first = await list("?limit=1");
+    await ctx
+      .asSub(E2E_STAFF_SUB)
+      .get(`/admin/orders?sort=customer_asc&cursor=${first.nextCursor ?? ""}`)
+      .expect(400);
+    await ctx.asSub(E2E_STAFF_SUB).get("/admin/orders?sort=montant").expect(400);
+  });
+});
+
 describe("GET /admin/orders — filtres", () => {
   it("filtre par clientèle, et l'historique sans clientèle ne répond à aucune", async () => {
     const scene = await seedScene();

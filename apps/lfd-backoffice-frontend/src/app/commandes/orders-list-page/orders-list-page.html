@@ -117,6 +117,8 @@
               [alerts]="alerts()"
               [acknowledging]="acknowledging()"
               [pointed]="pointed()"
+              [sort]="tableSort()"
+              (sorted)="onSort($event)"
               (opened)="openOrder($event)"
               (acknowledged)="acknowledge($event)"
             />

@@ -33,16 +33,17 @@ flowchart LR
 module `admin-order-list` de `@lfd/contracts`). Les appelants — les écrans et
 l'outil agent `account_orders` — lisent `.rows`.
 
-| Paramètre                           | Sens                                                                                         |
-| ----------------------------------- | -------------------------------------------------------------------------------------------- |
-| `cursor`                            | pagination par `(createdAt, id)`, stable sous l'insertion                                    |
-| `limit`                             | 1 à 200, défaut 50                                                                           |
-| `companyId`, `withSubAccounts`      | une société (la fiche client) ; absent = toutes                                              |
-| `clientele`                         | `pro` · `public` ; une commande à `clientele` nul (historique) ne répond à aucun des deux    |
-| `placedFrom` / `placedTo`           | jour de passation (Paris)                                                                    |
-| `fulfillmentFrom` / `fulfillmentTo` | jour de retrait ou de livraison                                                              |
-| `status`, `paymentStatus`, `method` | statut, règlement, `pickup` · `delivery`                                                     |
-| `q`                                 | chaque mot dans la référence, la raison sociale, l'enseigne, le prénom ou le nom de l'auteur |
+| Paramètre                           | Sens                                                                                          |
+| ----------------------------------- | --------------------------------------------------------------------------------------------- |
+| `cursor`                            | pagination par `(createdAt, id)`, stable sous l'insertion                                     |
+| `limit`                             | 1 à 200, défaut 50                                                                            |
+| `companyId`, `withSubAccounts`      | une société (la fiche client) ; absent = toutes                                               |
+| `clientele`                         | `pro` · `public` ; une commande à `clientele` nul (historique) ne répond à aucun des deux     |
+| `placedFrom` / `placedTo`           | jour de passation (Paris)                                                                     |
+| `fulfillmentFrom` / `fulfillmentTo` | jour de retrait ou de livraison                                                               |
+| `status`, `paymentStatus`, `method` | statut, règlement, `pickup` · `delivery`                                                      |
+| `q`                                 | chaque mot dans la référence, la raison sociale, l'enseigne, le prénom ou le nom de l'auteur  |
+| `sort`                              | `placed_desc` (défaut) · `placed_asc` · `fulfillment_*` · `customer_*` ; refusé avec `cursor` |
 
 - Lecteur dédié : port `AdminOrderListReader`, adaptateur
   `prisma-admin-order-list.reader.ts`, critères dans
@@ -52,6 +53,13 @@ l'outil agent `account_orders` — lisent `.rows`.
 - `AdminOrderRow` porte `clientele`, `fulfillmentDay`, `fulfillmentMethod`,
   `paymentStatus`, et le `siteId` du snapshot de retrait (servi aux couleurs,
   [`tri-depart-et-couleurs.md`](tri-depart-et-couleurs.md)).
+- **Le tri.** Les dates se trient en base (`admin-order-list-sort.ts`), le
+  jour de retrait avec les commandes sans jour en dernier ; chaque ordre se
+  départage par la plus récente. Le **client** se range par le nom que la
+  colonne affiche (l'enseigne, sinon la raison sociale, sinon la personne),
+  que la base ne sait pas calculer : une lecture des seuls noms de toutes les
+  commandes filtrées, rangées en mémoire à la française, puis la page par ses
+  identifiants — trois requêtes, quel que soit le nombre de commandes.
 - e2e : `apps/lfd-api/test/admin-orders-list.e2e-spec.ts`.
 
 ### L'historique d'une commande
@@ -83,6 +91,14 @@ fait de bus) : le règlement se lit dans sa propre carte. e2e :
   (`commandes/order-list-filters.ts`), liés en `input()` ; une valeur inconnue
   retombe à « Tous » ; poser un filtre réécrit l'adresse (`replaceUrl`).
   « Charger plus » suit le curseur.
+- **Le tri est dans l'adresse** (`?sort=`), comme les filtres : un clic sur
+  l'en-tête « Passée le », « Pour le » ou « Client » le pose, un second
+  l'inverse, et la liste repart de la page 1. « Retirer les filtres » le
+  garde. La fiche client ne trie pas : sa table n'a pas d'en-têtes triables.
+- **La colonne « Pointée »**, en dernier : une coche verte ou un tiret, lus
+  dans la comptabilité pour la page affichée
+  (`commandes/orders-table/pointed-orders.ts`). Sans le droit de lire les
+  rattrapages, la colonne n'apparaît pas.
 - **Le retour du détail garde les filtres par l'historique**
   (`commandes/order-list-return.ts`) : venue de la liste (état `fromOrderList`),
   la commande remonte l'historique ; ouverte autrement, elle mène à

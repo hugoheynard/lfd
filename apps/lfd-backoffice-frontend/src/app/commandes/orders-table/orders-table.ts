@@ -8,14 +8,17 @@ import {
   FoldDataTableRowDetailDirective,
   FoldIconComponent,
   type FoldTableColumn,
+  type FoldTableSort,
   type FoldTableEmpty,
 } from 'fold-ng';
 import {
   ORDER_ORIGIN_LABELS,
   type AccountAlertView,
   type AdminOrderRow,
+  type AdminOrderSort,
   type SitePaletteEntryView,
 } from '@lfd/contracts';
+import { isSortableColumn, nextSort } from './orders-table-sort';
 import {
   formatCents,
   IN_HOUSE_AMOUNT_WORD,
@@ -103,6 +106,14 @@ export class OrdersTable {
    */
   readonly pointed = input<ReadonlySet<string> | null>(null);
 
+  /**
+   * L'ordre de la liste, marqué sur son en-tête ; `null` : la table ne se
+   * trie pas (ses en-têtes ne sont pas des boutons).
+   */
+  readonly sort = input<FoldTableSort | null>(null);
+  /** Un en-tête triable cliqué : l'ordre que la page doit demander au serveur. */
+  readonly sorted = output<AdminOrderSort>();
+
   /** Le montant HT avant le TTC — demandé sur les commandes d'un compte. */
   readonly withSubtotal = input(false);
 
@@ -114,7 +125,17 @@ export class OrdersTable {
    * Dans l'ordre où on les lit : ce qui identifie, qui, quand, où ça en est,
    * combien. Le montant à droite, seule colonne qu'on compare de haut en bas.
    */
-  protected readonly columns = computed<readonly FoldTableColumn[]>(() => [
+  protected onSortChange(key: string): void {
+    this.sorted.emit(nextSort(this.sort(), key));
+  }
+
+  protected readonly columns = computed<readonly FoldTableColumn[]>(() =>
+    this.baseColumns().map((column) =>
+      this.sort() !== null && isSortableColumn(column.key) ? { ...column, sortable: true } : column,
+    ),
+  );
+
+  private readonly baseColumns = computed<readonly FoldTableColumn[]>(() => [
     // Les dates d'abord, puis qui, puis la référence (Hugo, 2026-10-12) :
     // on parcourt la table par le temps, la référence ne sert qu'à citer.
     { key: 'placedAt', label: 'Passée le', width: '9rem' },

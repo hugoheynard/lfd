@@ -1,6 +1,7 @@
 import type {
   AdminOrderListView,
   AdminOrderRow,
+  AdminOrderSort,
   FulfillmentMethod,
   OrderClientele,
   OrderStatus,
@@ -41,6 +42,8 @@ export interface AdminOrderListCriteria {
   readonly fulfillmentTo: string | null;
   /** Chaque mot doit se trouver dans l'un des champs cherchés. Vide = pas de recherche. */
   readonly searchTerms: readonly string[];
+  /** L'ordre de la liste. */
+  readonly sort: AdminOrderSort;
   /** Reprendre strictement après cette ligne ; `null` = première page. */
   readonly after: AdminOrderCursor | null;
   /** Lignes sautées avant la page — `(page - 1) × limit` ; 0 avec un curseur. */

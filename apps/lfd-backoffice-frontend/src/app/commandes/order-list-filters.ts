@@ -1,5 +1,6 @@
 import type {
   AdminOrderListView,
+  AdminOrderSort,
   AdminOrdersQuery,
   FulfillmentMethod,
   OrderClientele,
@@ -44,6 +45,11 @@ export interface OrderListFilters {
    * la case « Masquer les annulées », cochée d'office (Hugo, 2026-11-21).
    */
   readonly cancelled: typeof CANCELLED_SHOWN | null;
+  /**
+   * L'ordre de la liste ; `null` : le défaut, la plus récente en tête. Un
+   * réglage d'affichage, pas un filtre — « Retirer les filtres » le garde.
+   */
+  readonly sort: AdminOrderSort | null;
 }
 
 /** La valeur d'adresse qui montre les annulées ; son absence les masque. */
@@ -67,6 +73,16 @@ export const NO_FILTERS: OrderListFilters = {
   fulfillmentTo: null,
   q: null,
   cancelled: null,
+  sort: null,
+};
+
+/** Les ordres que l'adresse peut nommer — le défaut est l'absence de `sort`. */
+const SORTS: Readonly<Record<Exclude<AdminOrderSort, 'placed_desc'>, true>> = {
+  placed_asc: true,
+  fulfillment_desc: true,
+  fulfillment_asc: true,
+  customer_asc: true,
+  customer_desc: true,
 };
 
 /** Exhaustif : un état ajouté au contrat ne compile pas tant qu'il manque ici. */
@@ -139,6 +155,7 @@ export function filtersFromParams(params: Readonly<Record<string, unknown>>): Or
     fulfillmentTo: dayOf(params['fulfillmentTo']),
     q: textOf(params['q']),
     cancelled: params['cancelled'] === CANCELLED_SHOWN ? CANCELLED_SHOWN : null,
+    sort: oneOf(SORTS, params['sort']),
   };
 }
 
@@ -164,6 +181,7 @@ export function filtersToQuery(filters: OrderListFilters): Partial<AdminOrdersQu
   if (filters.fulfillmentFrom !== null) query.fulfillmentFrom = filters.fulfillmentFrom;
   if (filters.fulfillmentTo !== null) query.fulfillmentTo = filters.fulfillmentTo;
   if (filters.q !== null) query.q = filters.q;
+  if (filters.sort !== null) query.sort = filters.sort;
   // Les tentatives abandonnées sont toutes annulées : leur vue n'a pas la case.
   if (filters.cancelled === null && filters.view !== 'abandoned_attempts') {
     query.hideCancelled = true;
@@ -176,7 +194,9 @@ export function filtersToQuery(filters: OrderListFilters): Partial<AdminOrdersQu
  * L'onglet n'en est pas un.
  */
 export function hasFilters(filters: OrderListFilters): boolean {
-  return Object.entries(filters).some(([key, value]) => key !== 'view' && value !== null);
+  return Object.entries(filters).some(
+    ([key, value]) => key !== 'view' && key !== 'sort' && value !== null,
+  );
 }
 
 function withAny<T extends string>(

@@ -11,6 +11,12 @@ import {
 } from "../domain/ports/admin-order-list.reader.js";
 import { orderEntryOriginOf, orderOriginOf } from "../domain/services/order-origin.js";
 import { offerMarkOf, settlementRegimeOf } from "../domain/services/settlement-regime.js";
+import {
+  CUSTOMER_SORT_SELECT,
+  DATABASE_ORDER_BY,
+  idsByCustomer,
+  isCustomerSort,
+} from "./admin-order-list-sort.js";
 import { viewWhere } from "./admin-order-list-view.where.js";
 import { customerLabelOf } from "./handover-order.query.js";
 import { fulfillmentOf, windowOf } from "./order-fulfillment.parse.js";
@@ -75,12 +81,16 @@ export class PrismaAdminOrderListReader extends AdminOrderListReader {
 
   async page(criteria: AdminOrderListCriteria): Promise<AdminOrderListSlice> {
     const filters = [await viewWhere(this.prisma, criteria.view), ...whereOf(criteria)];
+    const { sort } = criteria;
+    if (isCustomerSort(sort)) {
+      return this.pageByCustomer(filters, criteria, sort);
+    }
     // Une seule photographie : la page et son total ne doivent pas se lire
     // de part et d'autre d'une commande qui arrive.
     const [rows, total] = await this.prisma.$transaction([
       this.prisma.order.findMany({
         where: { AND: [...filters, ...afterWhere(criteria)] },
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        orderBy: DATABASE_ORDER_BY[sort],
         skip: criteria.skip,
         take: criteria.limit + 1,
         select: ADMIN_ROW_SELECT,
@@ -91,6 +101,38 @@ export class PrismaAdminOrderListReader extends AdminOrderListReader {
       rows: rows.slice(0, criteria.limit).map(toAdminRow),
       hasMore: rows.length > criteria.limit,
       total,
+    };
+  }
+
+  /**
+   * Par client : le nom affiché se calcule, la base ne sait pas le ranger.
+   * Une lecture des seuls noms de TOUTES les commandes filtrées, rangées en
+   * mémoire, puis la page lue par ses identifiants — trois requêtes, quel que
+   * soit le nombre de commandes.
+   */
+  private async pageByCustomer(
+    filters: Prisma.OrderWhereInput[],
+    criteria: AdminOrderListCriteria,
+    sort: Parameters<typeof idsByCustomer>[1],
+  ): Promise<AdminOrderListSlice> {
+    const names = await this.prisma.order.findMany({
+      where: { AND: filters },
+      select: CUSTOMER_SORT_SELECT,
+    });
+    const ordered = idsByCustomer(names, sort);
+    const pageIds = ordered.slice(criteria.skip, criteria.skip + criteria.limit);
+    const rows = await this.prisma.order.findMany({
+      where: { id: { in: [...pageIds] } },
+      select: ADMIN_ROW_SELECT,
+    });
+    const byId = new Map(rows.map((row) => [row.id, row]));
+    return {
+      rows: pageIds.flatMap((id) => {
+        const row = byId.get(id);
+        return row === undefined ? [] : [toAdminRow(row)];
+      }),
+      hasMore: ordered.length > criteria.skip + criteria.limit,
+      total: ordered.length,
     };
   }
 }

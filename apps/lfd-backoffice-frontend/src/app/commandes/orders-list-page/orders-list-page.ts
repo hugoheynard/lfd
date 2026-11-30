@@ -13,7 +13,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import type { AccountAlertView, AdminOrderRow } from '@lfd/contracts';
+import type { AccountAlertView, AdminOrderRow, AdminOrderSort } from '@lfd/contracts';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   FoldButtonComponent,
@@ -65,6 +65,7 @@ import { AdminOrdersService } from '../orders.service';
 import { OrderDraftsList } from '../order-drafts-list/order-drafts-list';
 import { OrdersTable } from '../orders-table/orders-table';
 import { PointedOrders } from '../orders-table/pointed-orders';
+import { tableSortOf } from '../orders-table/orders-table-sort';
 import { narrowViewport } from '../../shared/viewport/narrow-viewport';
 import { OrderDraftsService } from '../order-drafts.service';
 import {
@@ -253,6 +254,8 @@ export class OrdersListPage {
   readonly q = input<string>();
   /** `shown` : les annulées aussi ; absent, elles sont masquées (le défaut). */
   readonly cancelled = input<string>();
+  /** L'ordre de la liste (`?sort=`) ; absent : la plus récente en tête. */
+  readonly sort = input<string>();
   /** Le numéro de page, `1` quand il est absent ou illisible. */
   readonly page = input<string>();
 
@@ -276,6 +279,7 @@ export class OrdersListPage {
         fulfillmentTo: this.fulfillmentTo(),
         q: this.q(),
         cancelled: this.cancelled(),
+        sort: this.sort(),
       }),
     { equal: sameFilters },
   );
@@ -775,13 +779,21 @@ export class OrdersListPage {
     this.apply(scopeDays(scope, this.today));
   }
 
+  /** L'ordre des en-têtes, lu dans l'adresse. */
+  protected readonly tableSort = computed(() => tableSortOf(this.filters().sort));
+
+  /** Un en-tête cliqué : l'ordre va dans l'adresse, et la liste repart de la page 1. */
+  protected onSort(sort: AdminOrderSort): void {
+    this.apply({ sort: sort === 'placed_desc' ? null : sort });
+  }
+
   /** Les filtres tombent ; l'onglet reste. */
   protected clearFilters(): void {
-    const { view, fulfillmentFrom, fulfillmentTo } = this.filters();
+    const { view, fulfillmentFrom, fulfillmentTo, sort } = this.filters();
     this.apply(
       this.dayScoped()
-        ? { ...NO_FILTERS, view, fulfillmentFrom, fulfillmentTo }
-        : { ...NO_FILTERS, view },
+        ? { ...NO_FILTERS, view, sort, fulfillmentFrom, fulfillmentTo }
+        : { ...NO_FILTERS, view, sort },
     );
   }
 

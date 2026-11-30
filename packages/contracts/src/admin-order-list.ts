@@ -184,6 +184,23 @@ export const ADMIN_ORDER_LIST_VIEWS = ["orders", "abandoned_attempts", "to_revie
 export const adminOrderListViewSchema = z.enum(ADMIN_ORDER_LIST_VIEWS);
 export type AdminOrderListView = z.infer<typeof adminOrderListViewSchema>;
 
+/**
+ * L'ordre de la liste. `placed_desc`, le défaut : la plus récente en tête.
+ * `fulfillment_*` : par jour de retrait ou de livraison, les commandes sans
+ * jour en dernier. `customer_*` : par le nom que la liste affiche (l'enseigne,
+ * sinon la raison sociale, sinon la personne).
+ */
+export const ADMIN_ORDER_SORTS = [
+  "placed_desc",
+  "placed_asc",
+  "fulfillment_desc",
+  "fulfillment_asc",
+  "customer_asc",
+  "customer_desc",
+] as const;
+export const adminOrderSortSchema = z.enum(ADMIN_ORDER_SORTS);
+export type AdminOrderSort = z.infer<typeof adminOrderSortSchema>;
+
 /** La longueur au-delà de laquelle une recherche n'est plus une recherche. */
 const SEARCH_MAX_LENGTH = 100;
 
@@ -251,6 +268,8 @@ export const adminOrdersQuerySchema = z
      * attendent un visa, ou modifiées depuis le leur.
      */
     view: adminOrderListViewSchema.optional(),
+    /** L'ordre de la liste ; absent : `placed_desc`. Un autre ordre exclut le `cursor`. */
+    sort: adminOrderSortSchema.optional(),
     /** Le `nextCursor` de la page précédente, tel quel. */
     cursor: z.string().trim().min(1).optional(),
     /**
@@ -264,5 +283,13 @@ export const adminOrdersQuerySchema = z
   .refine((query) => query.page === undefined || query.cursor === undefined, {
     message: "`page` et `cursor` ne se combinent pas : choisir l'un ou l'autre",
     path: ["page"],
-  });
+  })
+  .refine(
+    (query) =>
+      query.cursor === undefined || query.sort === undefined || query.sort === "placed_desc",
+    {
+      message: "le `cursor` ne suit que l'ordre par défaut : trier, c'est paginer par `page`",
+      path: ["sort"],
+    },
+  );
 export type AdminOrdersQuery = z.infer<typeof adminOrdersQuerySchema>;

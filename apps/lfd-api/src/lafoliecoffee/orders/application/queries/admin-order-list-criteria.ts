@@ -38,6 +38,7 @@ export function adminOrderListCriteriaOf(query: AdminOrdersQuery): AdminOrderLis
     fulfillmentTo:
       query.fulfillmentTo === undefined ? null : existingDay("fulfillmentTo", query.fulfillmentTo),
     searchTerms: searchTermsOf(query.q),
+    sort: query.sort ?? "placed_desc",
     after: query.cursor === undefined ? null : AdminOrderCursor.decode(query.cursor),
     skip: query.page === undefined ? 0 : (query.page - 1) * query.limit,
     limit: query.limit,

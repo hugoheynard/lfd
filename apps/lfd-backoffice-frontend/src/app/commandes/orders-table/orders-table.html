@@ -10,6 +10,8 @@
   [rowTone]="rowTone"
   [empty]="empty()"
   [loading]="loading()"
+  [sort]="sort()"
+  (sortChange)="onSortChange($event)"
   (rowClick)="opened.emit($event)"
 >
   <ng-template foldCell="orderNumber" let-row>
