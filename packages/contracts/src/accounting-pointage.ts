@@ -197,6 +197,12 @@ export interface PointageOrderView {
   readonly orderNumber: string;
   /** La société qui a commandé — le site, pour un sous-compte. */
   readonly companyId: string;
+  /**
+   * La société qui a commandé, quand ce n'est pas le payeur — un sous-compte
+   * dont la facture part chez son principal. Servie par la liste des
+   * clôtures ; absente, ou `null` : le payeur lui-même.
+   */
+  readonly site?: { readonly tradeName: string | null; readonly legalName: string } | null;
   /** `AAAA-MM-JJ` ; `null` : aucune date de livraison. */
   readonly receivedOn: string | null;
   /** `AAAA-MM-JJ` ; `null` : pas soldé. */

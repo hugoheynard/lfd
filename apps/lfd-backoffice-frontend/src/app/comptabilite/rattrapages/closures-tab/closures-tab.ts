@@ -89,6 +89,29 @@ function rowMatches(row: GroupRow, query: string): boolean {
   return matchesClient(query, [row.group.payerTradeName ?? null, row.group.payerName]);
 }
 
+/** Les bons d'une société sous la ligne de sa facture. */
+interface OrderSection {
+  readonly key: string;
+  /** `null` : les bons du payeur lui-même, sans sous-titre. */
+  readonly site: { readonly tradeName: string | null; readonly legalName: string } | null;
+  readonly lines: readonly OrderLine[];
+}
+
+/** Le payeur d'abord, puis chaque sous-compte, dans l'ordre de leur premier bon. */
+function sectionsOf(lines: readonly OrderLine[]): readonly OrderSection[] {
+  const sections = new Map<string, { site: OrderSection['site']; lines: OrderLine[] }>();
+  for (const line of lines) {
+    const site = line.order.site ?? null;
+    const key = site === null ? '' : line.order.companyId;
+    const section = sections.get(key) ?? { site, lines: [] };
+    section.lines.push(line);
+    sections.set(key, section);
+  }
+  return [...sections.entries()]
+    .sort(([left], [right]) => (left === '' ? -1 : right === '' ? 1 : 0))
+    .map(([key, section]) => ({ key, site: section.site, lines: section.lines }));
+}
+
 /** Par date de réception, les bons sans date en dernier, puis par numéro. */
 function orderLinesOf(orders: readonly PointageOrderView[]): readonly OrderLine[] {
   return [...orders]
@@ -125,6 +148,11 @@ interface GroupRow {
   readonly qualifier: string | null;
   /** Les bons de la facture, par date de réception, montrés sous la ligne. */
   readonly orders: readonly OrderLine[];
+  /**
+   * Les mêmes bons, rangés : ceux du payeur d'abord, puis une section par
+   * sous-compte dont la facture part chez lui.
+   */
+  readonly sections: readonly OrderSection[];
   readonly period: string;
   readonly badge: VerdictBadge;
   /** La phrase rouge d'une facture retenue, sous sa ligne ; `null` sinon. */
@@ -505,6 +533,7 @@ function cardOf(closure: PointageClosureView): ClosureCard {
       group,
       qualifier: settlementLine(group),
       orders: orderLinesOf(group.orders ?? []),
+      sections: sectionsOf(orderLinesOf(group.orders ?? [])),
       period: periodLabel(group.periodStartsAt, closure.closesAt),
       badge: verdictBadge(group.verdict, closure.passed, group.resumedOn),
       retained:

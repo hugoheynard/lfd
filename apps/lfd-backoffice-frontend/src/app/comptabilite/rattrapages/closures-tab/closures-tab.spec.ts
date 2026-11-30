@@ -277,6 +277,27 @@ describe('ClosuresTab', () => {
     expect(page.querySelectorAll('[data-order-to-point]')).toHaveLength(2);
   });
 
+  it('les bons d’un sous-compte ont leur table, sous un sous-titre, après ceux du payeur', async () => {
+    const chalet = { tradeName: 'Chalet Tutelière', legalName: 'SAS Tutelière' };
+    const withSites = group({
+      payerTradeName: 'Hip Hideout',
+      orders: [
+        { ...orderOf('a', '2026-11-03', false), companyId: 'co_9', site: chalet },
+        orderOf('b', '2026-11-04', false),
+      ],
+    });
+    const { page } = await render({ views: [viewOf([upcoming({ groups: [withSites] })])] });
+
+    const tables = [...page.querySelectorAll('[data-site-orders]')].map((el) =>
+      el.getAttribute('data-site-orders'),
+    );
+    expect(tables).toEqual(['', 'co_9']);
+    expect(page.querySelector('[data-site="co_9"]')?.textContent).toContain('Chalet Tutelière');
+    expect(page.querySelector('[data-site="co_9"]')?.textContent).toContain(
+      'Sous-compte de Hip Hideout',
+    );
+  });
+
   it('pointe un bon, ou tous ceux de la facture, sous la ligne, puis relit la liste', async () => {
     const withOrders = group({
       orders: [

@@ -22,4 +22,27 @@ export class PrismaPayerTradeNamesReader extends PayerTradeNamesReader {
       rows.filter((row) => row.enseigne.trim() !== "").map((row) => [row.id, row.enseigne.trim()]),
     );
   }
+
+  async namesOf(
+    companyIds: readonly string[],
+  ): Promise<
+    ReadonlyMap<string, { readonly tradeName: string | null; readonly legalName: string }>
+  > {
+    if (companyIds.length === 0) {
+      return new Map();
+    }
+    const rows = await this.prisma.company.findMany({
+      where: { id: { in: [...companyIds] } },
+      select: { id: true, enseigne: true, raisonSociale: true },
+    });
+    return new Map(
+      rows.map((row) => [
+        row.id,
+        {
+          tradeName: row.enseigne.trim() === "" ? null : row.enseigne.trim(),
+          legalName: row.raisonSociale,
+        },
+      ]),
+    );
+  }
 }

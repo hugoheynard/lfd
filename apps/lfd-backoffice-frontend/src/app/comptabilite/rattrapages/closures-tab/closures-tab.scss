@@ -73,3 +73,12 @@
   color: var(--fold-color-text-secondary);
   font-size: var(--fold-text-sm);
 }
+
+/* Le sous-titre d'un sous-compte, au-dessus de ses bons. */
+.clt-site {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--fold-space-sm);
+  margin-block: var(--fold-space-md) var(--fold-space-xs);
+}

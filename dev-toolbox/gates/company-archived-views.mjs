@@ -48,9 +48,9 @@ export const ADMITTED = new Map([
   [
     "apps/lfd-api/src/lafoliecoffee/accounting/adjustments/infrastructure/prisma-payer-trade-names.reader.ts",
     {
-      calls: 1,
+      calls: 2,
       reason:
-        "nomme par identifiant les payeurs d'une clôture : un compte supprimé a pu être facturé, son enseigne reste à dire",
+        "nomme par identifiant les payeurs et les sous-comptes d'une clôture : un compte supprimé a pu être facturé, ses noms restent à dire",
     },
   ],
   [

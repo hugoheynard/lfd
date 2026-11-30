@@ -60,10 +60,22 @@ export class ListPointageClosuresHandler implements IQueryHandler<
     const groups = boards.flatMap((closure) => closure.groups);
     const payerIds = [...new Set(groups.map((group) => group.payerId))];
     const orderIds = groups.flatMap((group) => group.orders.map((row) => row.order.orderId));
-    // Trois lectures pour toute la fenêtre : le réglage, les enseignes, les pointages.
-    const [hold, tradeNames, live] = await Promise.all([
+    // Les sous-comptes : les sociétés qui ont commandé sans être le payeur.
+    const siteIds = [
+      ...new Set(
+        groups.flatMap((group) =>
+          group.orders
+            .map((row) => row.order.companyId)
+            .filter((companyId) => companyId !== group.payerId),
+        ),
+      ),
+    ];
+    // Quatre lectures pour toute la fenêtre : le réglage, les enseignes, les
+    // noms des sous-comptes, les pointages.
+    const [hold, tradeNames, siteNames, live] = await Promise.all([
       this.holds.read(),
       this.tradeNames.tradeNamesOf(payerIds),
+      this.tradeNames.namesOf(siteIds),
       this.pointages.liveOf(orderIds),
     ]);
     const byOrder = new Map(live.map((pointage) => [pointage.orderId, pointage]));
@@ -72,10 +84,18 @@ export class ListPointageClosuresHandler implements IQueryHandler<
       hold: holdViewOf(hold),
       closures: boards.map((closure) => ({
         ...closureViewOf(closure),
-        groups: closure.groups.map((group) => ({
-          ...payerGroupViewOf(group, byOrder),
-          payerTradeName: tradeNames.get(group.payerId) ?? null,
-        })),
+        groups: closure.groups.map((group) => {
+          const view = payerGroupViewOf(group, byOrder);
+          return {
+            ...view,
+            payerTradeName: tradeNames.get(group.payerId) ?? null,
+            orders: view.orders.map((order) => ({
+              ...order,
+              site:
+                order.companyId === group.payerId ? null : (siteNames.get(order.companyId) ?? null),
+            })),
+          };
+        }),
       })),
       truncated: window.truncated,
     };
