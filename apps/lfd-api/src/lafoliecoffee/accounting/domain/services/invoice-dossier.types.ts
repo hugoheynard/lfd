@@ -49,6 +49,23 @@ export interface FrozenInvoiceLine {
    * Absent = aucune, ou elle ne se chiffre pas honnêtement.
    */
   readonly priceDiscount?: InvoicePriceDiscount;
+  /**
+   * Le chemin du prix, lu dans la trace figée : le prix catalogue, puis chaque
+   * étage qui l'a changé (mercuriale, volume, promotion, geste). Absent quand
+   * la trace manque ou ne se lit pas. Ne sert qu'à l'export des lignes : la
+   * facture ne le relit pas.
+   */
+  readonly priceTrace?: FrozenLinePriceTrace;
+}
+
+/** Le chemin d'un prix : le catalogue, puis les étages dans l'ordre. */
+export interface FrozenLinePriceTrace {
+  readonly catalogUnitPriceMillicents: number;
+  readonly steps: readonly {
+    readonly stage: string;
+    readonly label: string;
+    readonly resultMillicents: number;
+  }[];
 }
 
 /** Une part de TVA figée sur un bon. */

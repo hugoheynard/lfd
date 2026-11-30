@@ -31,7 +31,7 @@ import { DossierOrders } from './dossier-orders/dossier-orders';
  */
 export type DossierState = 'idle' | 'loading' | 'ready' | 'conflict' | 'not-found' | 'error';
 
-/** Les trois fichiers, dans l'ordre de l'écran. */
+/** Les fichiers, dans l'ordre de l'écran. */
 /** Les paramètres d'adresse : la société et la clôture de la période regardées. */
 export const DOSSIER_COMPANY_PARAM = 'societe';
 export const DOSSIER_PERIOD_PARAM = 'periode';
@@ -39,6 +39,7 @@ export const DOSSIER_PERIOD_PARAM = 'periode';
 const SHEETS: readonly { readonly sheet: InvoiceDossierSheet; readonly label: string }[] = [
   { sheet: 'invoice', label: 'La facture' },
   { sheet: 'orders', label: 'Les bons' },
+  { sheet: 'lines', label: 'Les lignes des bons' },
   { sheet: 'gaps', label: 'Les écarts' },
 ];
 

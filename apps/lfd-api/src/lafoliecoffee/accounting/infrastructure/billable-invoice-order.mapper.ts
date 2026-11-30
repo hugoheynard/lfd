@@ -20,7 +20,10 @@ import {
   INVOICE_NOTE_DISCOUNTS_SELECT,
   invoiceBasketDiscountsOf,
 } from "./invoice-basket-discounts.columns.js";
-import { priceDiscountOfNoteLine } from "./invoice-line-price-discount.columns.js";
+import {
+  priceDiscountOfNoteLine,
+  priceTraceOfNoteLine,
+} from "./invoice-line-price-discount.columns.js";
 import { invoiceLineSaleUnitOf } from "./invoice-sale-unit.column.js";
 
 /** Le statut d'un bon de livraison remis (`delivery_note.status`). */
@@ -159,9 +162,11 @@ function noteLinesOf(row: BillableInvoiceOrderRow, note: NoteRow): readonly Froz
   const day = note.serviceDay?.toISOString().slice(0, DAY_LENGTH);
   return note.lines.map((line) => {
     const priceDiscount = priceDiscountOfNoteLine(row.lines, line);
+    const priceTrace = priceTraceOfNoteLine(row.lines, line);
     return {
       ...noteLineOf(row.orderNumber, line),
       ...(priceDiscount === undefined ? {} : { priceDiscount }),
+      ...(priceTrace === undefined ? {} : { priceTrace }),
       ...(day === undefined ? {} : { deliveryDate: day }),
     };
   });

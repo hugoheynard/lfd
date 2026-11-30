@@ -419,7 +419,7 @@ describe("l'historique et le lieu de chaque bon (DF3)", () => {
 });
 
 describe("les CSV du dossier", () => {
-  it("rend la facture, les bons et les écarts, un fichier chacun", async () => {
+  it("rend la facture, les bons, leurs lignes et les écarts, un fichier chacun", async () => {
     const port = await client("Boulangerie du Port");
     const placed = await seedOrder(port, { quantity: 2 });
     await withoutDate(placed);
@@ -440,6 +440,12 @@ describe("les CSV du dossier", () => {
     const orders = await staff().get(`${BASE}/companies/${port.companyId}/orders.csv`).expect(200);
     expect(orders.text).toContain(`"${number}"`);
     expect(orders.text).toContain('"sans date demandée"');
+
+    const lines = await staff().get(`${BASE}/companies/${port.companyId}/lines.csv`).expect(200);
+    expect(lines.headers["content-disposition"]).toContain("DOSSIER-LIGNES-DES-BONS");
+    expect(lines.text).toContain(
+      `"${number}";"";"${line.sku}";"${line.productNameSnapshot}";2;"pièce(s)"`,
+    );
 
     const gaps = await staff().get(`${BASE}/companies/${port.companyId}/gaps.csv`).expect(200);
     expect(gaps.headers["content-disposition"]).toContain("DOSSIER-ECARTS");

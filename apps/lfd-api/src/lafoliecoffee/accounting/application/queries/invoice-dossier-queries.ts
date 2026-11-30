@@ -4,8 +4,8 @@
  * rien n'est émis, rien n'est prélevé.
  */
 
-/** Les trois fichiers du dossier — un par sortie. */
-export type InvoiceDossierSheet = "invoice" | "orders" | "gaps";
+/** Les fichiers du dossier — un par sortie. */
+export type InvoiceDossierSheet = "invoice" | "orders" | "lines" | "gaps";
 
 /** Le dossier d'un payeur pour une période — celle en cours si `periodClosesAt` est absent. */
 export class GetInvoiceDossierQuery {

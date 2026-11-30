@@ -9,7 +9,7 @@ import { attachmentFileName } from '../shared/download/content-disposition';
 import type { NamedBlob } from './comptabilite-dashboard.service';
 
 /** Les trois feuilles que le serveur exporte, une route chacune. */
-export type InvoiceDossierSheet = 'invoice' | 'orders' | 'gaps';
+export type InvoiceDossierSheet = 'invoice' | 'orders' | 'lines' | 'gaps';
 
 const BASE = `${B2B_API_BASE}/admin/accounting/invoice-dossiers`;
 

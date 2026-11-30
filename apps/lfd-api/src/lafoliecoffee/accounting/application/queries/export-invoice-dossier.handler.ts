@@ -14,6 +14,7 @@ import {
   ordersCsv,
   type InvoiceDossierCsvHeading,
 } from "../../domain/services/invoice-dossier-csv.js";
+import { orderLinesCsv } from "../../domain/services/invoice-dossier-lines-csv.js";
 import { periodTagOf } from "../../domain/services/invoicing-closures.js";
 import { buildInvoiceDossier, type BuiltInvoiceDossier } from "../invoice-dossier-support.js";
 import { ExportInvoiceDossierQuery, type InvoiceDossierSheet } from "./invoice-dossier-queries.js";
@@ -33,6 +34,7 @@ interface SheetRenderer {
 const SHEETS: Readonly<Record<InvoiceDossierSheet, SheetRenderer>> = {
   invoice: { prefix: "FACTURE-SIMULEE", render: (built, h) => invoiceCsv(built.dossier, h) },
   orders: { prefix: "BONS", render: (built, h) => ordersCsv(built.records, built.calendar, h) },
+  lines: { prefix: "LIGNES-DES-BONS", render: (built, h) => orderLinesCsv(built.records, h) },
   gaps: { prefix: "ECARTS", render: (built, h) => gapsCsv(built.dossier, h) },
 };
 

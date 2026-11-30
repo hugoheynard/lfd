@@ -174,7 +174,7 @@ const MILLICENTS_PER_EURO = 100_000;
 const MILLICENTS_DECIMALS = 5;
 
 /** Millicentimes → `0,33333` : le prix unitaire garde ses cinq décimales. */
-function millicentsAsEuros(millicents: number): string {
+export function millicentsAsEuros(millicents: number): string {
   const sign = millicents < 0 ? "-" : "";
   const absolute = Math.abs(millicents);
   const units = String(Math.trunc(absolute / MILLICENTS_PER_EURO));
@@ -189,7 +189,7 @@ function remarkOf(order: FrozenInvoiceOrder, outsidePeriod: ReadonlySet<string>)
   return outsidePeriod.has(order.reference) ? "livré hors de la période" : "";
 }
 
-function headingRows(title: string, heading: InvoiceDossierCsvHeading): readonly string[] {
+export function headingRows(title: string, heading: InvoiceDossierCsvHeading): readonly string[] {
   const state = heading.inProgress ? "cycle en cours, non clos" : "cycle clos";
   return [
     csvQuoted(`${title} — ${heading.companyName} — ${heading.period} (${state})`),
@@ -206,6 +206,6 @@ function labelled(label: string, cents: number): string {
   return [csvQuoted(label), csvEuros(cents)].join(CSV_SEPARATOR);
 }
 
-function file(heading: readonly string[], rows: readonly string[]): string {
+export function file(heading: readonly string[], rows: readonly string[]): string {
   return CSV_BOM + [...heading, "", ...rows].join("\r\n") + "\r\n";
 }

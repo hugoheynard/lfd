@@ -63,6 +63,17 @@ export class AdminInvoiceDossiersController {
     return this.export(companyId, periodClosesAt, "orders", response);
   }
 
+  /** Les lignes des bons : un article par bon, son jour et le chemin de son prix. */
+  @Get("companies/:companyId/lines.csv")
+  @Header("Content-Type", "text/csv; charset=utf-8")
+  async lines(
+    @Param("companyId") companyId: string,
+    @Query("periodClosesAt", new ZodQuery(periodQuerySchema)) periodClosesAt: string | undefined,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<string> {
+    return this.export(companyId, periodClosesAt, "lines", response);
+  }
+
   /** Les écarts, terme par terme, et leur somme. */
   @Get("companies/:companyId/gaps.csv")
   @Header("Content-Type", "text/csv; charset=utf-8")

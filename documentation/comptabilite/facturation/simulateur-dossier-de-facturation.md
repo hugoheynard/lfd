@@ -67,16 +67,23 @@ L'« arrondi des lignes » n'existe plus depuis F6 (nul par construction).
   le commerce (`OrderHandoverHistoryReader`, `OrderDeliveryHistoryReader`).
 - **Signalés en tête** : les bons jamais retirés, ceux livrés un autre mois,
   ceux sans date demandée.
+- **Les lignes des bons** (`lines.csv`) : une ligne par article et par bon,
+  avec son jour (celui de l'envoi pour un reste livré à part), sa quantité,
+  son prix, son taux, son montant, et le **chemin du prix** lu dans la trace
+  figée : prix catalogue, puis chaque étage (mercuriale, volume, promotion,
+  geste) et le prix qu'il a rendu. C'est le chaînon entre un bon et une ligne
+  de facture : un même article à deux prix ou deux taux s'y retrouve bon par
+  bon. Une trace absente ou illisible laisse les deux colonnes vides.
 
 ## 4. Où c'est
 
-| Quoi    | Où                                                                                                                                        |
-| ------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Calcul  | `lafoliecoffee/accounting/domain/services/invoice-dossier.ts`, `invoice-order-consistency.ts`                                             |
-| Lecture | port `InvoiceDossierReader` (même critère de facturation que le lot)                                                                      |
-| Route   | `GET admin/accounting/invoice-dossiers/companies/:companyId?month=` + `invoice.csv`, `orders.csv`, `gaps.csv`, sous `b2b_accounting:read` |
-| Écran   | Comptabilité › Dossier de facturation (`comptabilite/invoice-dossier/`)                                                                   |
-| Contrat | `packages/contracts/src/invoice-dossier.ts` (interfaces seulement)                                                                        |
+| Quoi    | Où                                                                                                                                                     |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Calcul  | `lafoliecoffee/accounting/domain/services/invoice-dossier.ts`, `invoice-order-consistency.ts`                                                          |
+| Lecture | port `InvoiceDossierReader` (même critère de facturation que le lot)                                                                                   |
+| Route   | `GET admin/accounting/invoice-dossiers/companies/:companyId?month=` + `invoice.csv`, `orders.csv`, `lines.csv`, `gaps.csv`, sous `b2b_accounting:read` |
+| Écran   | Comptabilité › Dossier de facturation (`comptabilite/invoice-dossier/`)                                                                                |
+| Contrat | `packages/contracts/src/invoice-dossier.ts` (interfaces seulement)                                                                                     |
 
 Le périmètre est celui du relevé et du prélèvement : la société et les sites
 qu'elle réglait à la date du bon (`billedPayerOf`), bons **passés** dans le

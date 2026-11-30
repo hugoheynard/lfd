@@ -14,6 +14,7 @@ import { warnedOfBasketDiscountFallback } from "./invoice-basket-discount-fallba
 import {
   ORDER_LINE_PRICE_TRACE_SELECT,
   priceDiscountOfOrderLine,
+  priceTraceOfOrderLine,
 } from "./invoice-line-price-discount.columns.js";
 import { invoiceLineSaleUnitOf } from "./invoice-sale-unit.column.js";
 
@@ -83,6 +84,7 @@ function frozenLineOf(
   line: OrderLineRow,
 ): FrozenInvoiceOrder["lines"][number] {
   const priceDiscount = priceDiscountOfOrderLine(line);
+  const priceTrace = priceTraceOfOrderLine(line);
   return {
     sku: line.sku,
     productNameSnapshot: line.productNameSnapshot,
@@ -94,6 +96,7 @@ function frozenLineOf(
     lineTotalCents: line.lineTotalCents,
     pickupDiscountEligible: line.pickupDiscountEligible,
     ...(priceDiscount === undefined ? {} : { priceDiscount }),
+    ...(priceTrace === undefined ? {} : { priceTrace }),
   };
 }
 

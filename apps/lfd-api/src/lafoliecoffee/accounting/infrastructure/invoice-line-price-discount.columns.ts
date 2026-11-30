@@ -1,6 +1,7 @@
 import { priceStepsSchema } from "@lfd/contracts";
 
 import type { Prisma } from "../../../platform/database/client/client.js";
+import type { FrozenLinePriceTrace } from "../domain/services/invoice-dossier.types.js";
 import {
   promotionPriceDiscountOf,
   type InvoicePriceDiscount,
@@ -45,6 +46,42 @@ export function priceDiscountOfOrderLine(row: TracedLineRow): InvoicePriceDiscou
     clampedToZero: row.pricingClampedToZero,
   };
   return promotionPriceDiscountOf(trace, row.unitPriceMillicents) ?? undefined;
+}
+
+/** Le chemin du prix d'une ligne de commande ; `undefined` sans trace lisible. */
+export function priceTraceOfOrderLine(row: TracedLineRow): FrozenLinePriceTrace | undefined {
+  if (row.basePriceMillicents === null) {
+    return undefined;
+  }
+  const steps = priceStepsSchema.safeParse(row.pricingSteps);
+  if (!steps.success) {
+    return undefined;
+  }
+  return {
+    catalogUnitPriceMillicents: row.basePriceMillicents,
+    steps: steps.data.map(({ stage, label, resultMillicents }) => ({
+      stage,
+      label,
+      resultMillicents,
+    })),
+  };
+}
+
+/**
+ * Le chemin du prix d'une ligne de BL : celui de la ligne de commande au même
+ * article et au même prix, comme la remise ; deux candidates qui divergent :
+ * on se tait.
+ */
+export function priceTraceOfNoteLine(
+  orderLines: readonly TracedLineRow[],
+  noteLine: { readonly sku: string; readonly unitPriceMillicents: number },
+): FrozenLinePriceTrace | undefined {
+  const candidates = orderLines
+    .filter((l) => l.sku === noteLine.sku && l.unitPriceMillicents === noteLine.unitPriceMillicents)
+    .map(priceTraceOfOrderLine);
+  const [first] = candidates;
+  const key = (trace: FrozenLinePriceTrace | undefined): string => JSON.stringify(trace ?? null);
+  return candidates.every((c) => key(c) === key(first)) ? first : undefined;
 }
 
 /**
