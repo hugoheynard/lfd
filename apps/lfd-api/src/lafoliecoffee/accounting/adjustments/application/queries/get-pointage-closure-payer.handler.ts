@@ -9,6 +9,8 @@ import {
   parsePeriodClosure,
 } from "../../../domain/services/invoicing-closures.js";
 import { readInvoicingCalendar } from "../../../application/invoicing-calendar-support.js";
+import { LiveDrafts } from "../services/live-drafts.js";
+import { SUBSTITUTION_DRAFT_GESTURE } from "../services/substitution-draft-document.js";
 import { LivePointagesReader } from "../../domain/ports/live-pointages.reader.js";
 import { PointageHoldReader } from "../../domain/ports/pointage-hold.store.js";
 import { closureBoard } from "../../domain/services/closure-board.js";
@@ -41,6 +43,7 @@ export class GetPointageClosurePayerHandler implements IQueryHandler<
     private readonly payerModes: PayerBillingModesReader,
     private readonly holds: PointageHoldReader,
     private readonly pointages: LivePointagesReader,
+    private readonly drafts: LiveDrafts,
   ) {}
 
   async execute(query: GetPointageClosurePayerQuery): Promise<PointageClosurePayerView> {
@@ -61,12 +64,13 @@ export class GetPointageClosurePayerHandler implements IQueryHandler<
     const ids = groups.flatMap((group) => group.orders.map((row) => row.order.orderId));
     const live = await this.pointages.liveOf(ids);
     const byOrder = new Map(live.map((pointage) => [pointage.orderId, pointage]));
+    const drafted = await this.drafts.ordersAmong(ids, SUBSTITUTION_DRAFT_GESTURE);
     return {
       entityId: query.legalEntityId,
       ...(closure === undefined ? frameOf(closesAt, facts.now) : closureFrameOf(closure)),
       payerCompanyId: query.payerCompanyId,
       hold: holdViewOf(await this.holds.read()),
-      groups: groups.map((group) => payerGroupViewOf(group, byOrder)),
+      groups: groups.map((group) => payerGroupViewOf(group, byOrder, drafted)),
     };
   }
 }

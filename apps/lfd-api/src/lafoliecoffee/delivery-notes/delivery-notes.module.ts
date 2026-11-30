@@ -4,6 +4,8 @@ import { BrandModule } from "../../platform/brand/brand.module.js";
 import { DELIVERED_CORRECTION_PROVIDERS } from "./delivered-correction.providers.js";
 import { DeliveredCorrectionDesk } from "./domain/ports/delivered-correction.desk.js";
 import { SubstitutionDesk } from "./domain/ports/substitution.desk.js";
+import { HandedOverNoteVersionReader } from "./domain/ports/handed-over-note-version.reader.js";
+import { PrismaHandedOverNoteVersionReader } from "./infrastructure/prisma-handed-over-note-version.reader.js";
 import { OrdersModule } from "../orders/orders.module.js";
 import { GetCounterCarrierNotePdfHandler } from "./application/queries/get-counter-carrier-note-pdf.handler.js";
 import { GetAdminClientNotePdfHandler } from "./application/queries/get-admin-client-note-pdf.handler.js";
@@ -135,8 +137,11 @@ import {
     SupplementNoteBirth,
     SupplementOriginNotes,
     OrderEngagementAnswer,
+    // La version du bon remis, que le brouillon du remplacement lit (§ 6.4).
+    { provide: HandedOverNoteVersionReader, useClass: PrismaHandedOverNoteVersionReader },
   ],
   exports: [
+    HandedOverNoteVersionReader,
     DeliveredCorrectionDesk,
     SubstitutionDesk,
     DeliveryNoteFollower,

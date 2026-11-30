@@ -5,6 +5,8 @@ import type {
   SubstitutionSeenView,
 } from "@lfd/contracts";
 
+import type { DraftReference } from "../services/proposal-drafts.js";
+
 /**
  * **« Un article remplacé »** — proposer le remplacement constaté après coup
  * d'un article d'une commande remise, qu'une autre personne validera
@@ -28,5 +30,7 @@ export class ProposeSubstitutionCommand {
     readonly reasonText: string,
     /** Ce que l'aperçu a montré. */
     readonly seen: SubstitutionSeenView,
+    /** Le brouillon d'où vient la saisie, et la révision lue ; `null` : sans brouillon. */
+    readonly draft: DraftReference | null = null,
   ) {}
 }

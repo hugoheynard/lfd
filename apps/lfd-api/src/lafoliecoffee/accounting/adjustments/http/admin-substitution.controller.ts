@@ -59,7 +59,8 @@ export class AdminSubstitutionController {
    * écrit sur la commande ; la cloche prévient qui valide. Rend l'id de la
    * proposition. Une fois par intention (`Idempotency-Key`). 409 qui nomme
    * l'empêchement (le refus de l'aperçu, un bon, un prix ou une commande qui
-   * ont changé depuis l'aperçu, une proposition qui attend déjà).
+   * ont changé depuis l'aperçu, une proposition qui attend déjà, un brouillon
+   * modifié ou proposé entre-temps).
    */
   @Post("orders/:orderId/substitution/proposal")
   @HttpCode(HttpStatus.CREATED)
@@ -80,6 +81,7 @@ export class AdminSubstitutionController {
         payload.reasonCode,
         payload.reason,
         payload.seen,
+        payload.draft ?? null,
       ),
     );
     return { id };

@@ -213,6 +213,11 @@ export interface PointageOrderView {
   /** Il retient la facture faute d'être pointé. */
   readonly heldForPointage: boolean;
   readonly pointage: PointageMarkView | null;
+  /**
+   * Un brouillon d'« Un article remplacé » est ouvert sur ce bon — lu par la
+   * même lecture que le brouillon servi. Absent : `false`.
+   */
+  readonly hasDraft?: boolean;
 }
 
 /** Une facture du payeur à cette clôture, et ses bons. */

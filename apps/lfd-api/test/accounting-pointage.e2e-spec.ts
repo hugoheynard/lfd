@@ -27,6 +27,8 @@ import {
   type PointageHoldView,
 } from "@lfd/contracts";
 
+import { AdjustmentDraft } from "../src/lafoliecoffee/accounting/adjustments/domain/entities/adjustment-draft.js";
+import { AdjustmentDraftRepository } from "../src/lafoliecoffee/accounting/adjustments/domain/ports/adjustment-draft.repository.js";
 import { CustomerRole } from "../src/platform/database/client/client.js";
 import { transferSinceMonthStart } from "./bank-transfer-scene.js";
 import {
@@ -179,6 +181,44 @@ describe("le pointage retient la facture du payeur", () => {
       expect.objectContaining({ orders: [first?.orderNumber] }),
       expect.objectContaining({ orders: [second?.orderNumber] }),
     ]);
+  });
+
+  it("🔴 un bon qui porte un brouillon de remplacement vivant le dit (`hasDraft`), dans la liste et le détail", async () => {
+    const entityId = await setUpEntity(staff);
+    const payerId = await invoicedPayer(ctx, staff, entityId, closesAt);
+    await served(payerId, 3);
+    const [drafted, other] = await ordersOf(payerId);
+    // Ouvert par la factory du domaine et le vrai dépôt : le bon de ce semis
+    // n'a pas de BL remis, que l'enregistrement par la route exige.
+    await ctx.app.get(AdjustmentDraftRepository).save(
+      AdjustmentDraft.open({
+        id: "draft-badge",
+        orderId: drafted?.id ?? "",
+        gesture: "substitution",
+        payload: {},
+        noteContentVersion: 1,
+        staffId: "fiche-badge",
+        at: closesAt,
+      }),
+    );
+
+    const detail = jsonBody<PointageClosurePayerView>(
+      await staff()
+        .get(`${CLOSURES}/${closesAt.toISOString()}/companies/${payerId}?entityId=${entityId}`)
+        .expect(200),
+    );
+    const badges = new Map(
+      (detail.groups[0]?.orders ?? []).map((order) => [order.orderId, order.hasDraft]),
+    );
+    expect(badges.get(drafted?.id ?? "")).toBe(true);
+    expect(badges.get(other?.id ?? "")).toBe(false);
+
+    const listed = (await closuresOf(entityId)).closures.flatMap((closure) =>
+      closure.groups.flatMap((group) => group.orders ?? []),
+    );
+    expect(listed.filter((order) => order.hasDraft === true).map((order) => order.orderId)).toEqual(
+      [drafted?.id],
+    );
   });
 
   it("un bon soldé avant l'allumage retient aussi la facture", async () => {

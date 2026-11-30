@@ -214,6 +214,14 @@ export const proposeSubstitutionPayloadSchema = substitutionInputSchema.extend({
   reasonCode: z.enum(SUBSTITUTION_REASON_CODES),
   reason: z.string().max(ADJUSTMENT_REASON_TEXT_MAX).default(""),
   seen: substitutionSeenSchema,
+  /**
+   * Le brouillon d'où vient la saisie, et la révision lue : il passe
+   * « proposé » avec la proposition, et une révision dépassée refuse.
+   * Absent : une proposition sans brouillon, comme avant lui.
+   */
+  draft: z
+    .strictObject({ id: z.string().trim().min(1), revision: z.number().int().min(1) })
+    .optional(),
 });
 export type ProposeSubstitutionPayload = z.infer<typeof proposeSubstitutionPayloadSchema>;
 

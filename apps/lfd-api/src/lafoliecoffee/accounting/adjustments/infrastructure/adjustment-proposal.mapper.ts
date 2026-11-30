@@ -132,7 +132,8 @@ function statusOf(value: string): AdjustmentProposalStatus {
   return status;
 }
 
-function documentOf(value: unknown, field: string): GestureDocument {
+/** Un `jsonb` objet → un document de geste ; toute autre forme est une ligne corrompue. */
+export function documentOf(value: unknown, field: string): GestureDocument {
   if (!isJsonRecord(value)) {
     throw new CorruptedRecordError(field);
   }

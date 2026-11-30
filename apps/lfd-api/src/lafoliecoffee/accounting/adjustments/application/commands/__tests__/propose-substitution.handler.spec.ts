@@ -17,6 +17,11 @@ import {
 } from "../../__tests__/substitution-desk-double.js";
 import { ProposeSubstitutionCommand } from "../propose-substitution.command.js";
 import { ProposeSubstitutionHandler } from "../propose-substitution.handler.js";
+import {
+  DraftChangedConcurrentlyError,
+  DraftNotOpenError,
+} from "../../../domain/errors/draft-errors.js";
+import type { AdjustmentDraftState } from "../../../domain/entities/adjustment-draft.js";
 
 /**
  * « Un article remplacé » — proposer (`le-pointage-et-les-rattrapages.md`,
@@ -56,6 +61,7 @@ function harness() {
     scene.proposals,
     new Numbers(),
     scene.proposalBell,
+    scene.proposalDrafts,
     scene.events,
     scene.intents,
     scene.ids,
@@ -70,6 +76,7 @@ function harness() {
       pricing: SubstitutionPricing;
       reasonCode: "substitution_not_declared" | "other";
       reason: string;
+      draft: { readonly id: string; readonly revision: number };
     }> = {},
   ) => {
     key += 1;
@@ -83,6 +90,7 @@ function harness() {
         overrides.reasonCode ?? "substitution_not_declared",
         overrides.reason ?? "plus de croissants",
         overrides.seen ?? SUBSTITUTION_SEEN,
+        overrides.draft ?? null,
       ),
     );
   };
@@ -176,5 +184,67 @@ describe("ProposeSubstitutionHandler — proposer", () => {
     await h.propose();
 
     await expect(h.propose()).rejects.toThrow(ProposalAlreadyPendingError);
+  });
+});
+
+/** Un brouillon ouvert de la commande, à la révision `revision`. */
+function openDraft(orderId = "ord_1", revision = 2): AdjustmentDraftState {
+  return {
+    id: "draft_1",
+    orderId,
+    gesture: "substitution",
+    payload: {},
+    noteContentVersion: 1,
+    revision,
+    updatedByStaffId: AUTHOR,
+    updatedAt: NOW,
+    status: "open",
+    proposalId: null,
+  };
+}
+
+describe("ProposeSubstitutionHandler — le brouillon d'où vient la saisie (§ 6.9, point 7)", () => {
+  it("🔴 proposé sur la dernière révision : le brouillon passe « proposé » avec la proposition", async () => {
+    const h = harness();
+    h.drafts.put(openDraft());
+
+    const id = await h.propose({ draft: { id: "draft_1", revision: 2 } });
+
+    expect(h.drafts.rows.get("draft_1")).toMatchObject({
+      status: "proposed",
+      proposalId: id,
+      updatedByStaffId: AUTHOR,
+    });
+  });
+
+  it("🔴 une révision dépassée refuse la proposition", async () => {
+    const h = harness();
+    h.drafts.put(openDraft("ord_1", 3));
+
+    await expect(h.propose({ draft: { id: "draft_1", revision: 2 } })).rejects.toThrow(
+      DraftChangedConcurrentlyError,
+    );
+    expect(h.drafts.rows.get("draft_1")?.status).toBe("open");
+  });
+
+  it("un brouillon d'une autre commande, ou introuvable, refuse", async () => {
+    const h = harness();
+    h.drafts.put(openDraft("ord_2"));
+
+    await expect(h.propose({ draft: { id: "draft_1", revision: 2 } })).rejects.toThrow(
+      DraftNotOpenError,
+    );
+    await expect(harness().propose({ draft: { id: "inconnu", revision: 1 } })).rejects.toThrow(
+      DraftNotOpenError,
+    );
+  });
+
+  it("sans brouillon, aucun n'est touché", async () => {
+    const h = harness();
+    h.drafts.put(openDraft());
+
+    await h.propose();
+
+    expect(h.drafts.rows.get("draft_1")?.status).toBe("open");
   });
 });

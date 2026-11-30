@@ -169,3 +169,39 @@ model AccountingAdjustmentProposal {
   @@map("accounting_adjustment_proposal")
   @@schema("public")
 }
+
+/// **LE BROUILLON D'UN RATTRAPAGE** — la saisie en cours d'« Un article
+/// remplacé », rangée au serveur et partagée par l'équipe
+/// (`plan-prix-du-remplacement.md`, § 6.4). Il ne bloque rien et la facture
+/// ne le lit pas. Un brouillon OUVERT par commande et par geste : index
+/// unique PARTIEL `accounting_adjustment_draft_open_unique`, posé en SQL par
+/// la migration `20261130130000_le_brouillon_du_remplacement` (Prisma ne le
+/// décrit pas). Jamais effacé : il finit `proposed` ou `abandoned`. Écrit et
+/// lu par `lafoliecoffee/accounting/adjustments/` seulement.
+model AccountingAdjustmentDraft {
+  id                 String   @id
+  /// Opaque : la commande du commerce, sans clé étrangère.
+  orderId            String   @map("order_id")
+  /// Le geste, liste fermée (CHECK) : `substitution`.
+  gesture            String
+  /// La saisie, lue par le schéma SOUPLE du geste : un champ peut manquer,
+  /// aucun n'est mal formé.
+  payload            Json
+  /// La version du bon remis de rang 1 au début de la saisie : un bon qui a
+  /// changé depuis se dit à l'écran.
+  noteContentVersion Int      @map("note_content_version")
+  /// Monte à chaque enregistrement qui change la saisie (≥ 1, CHECK).
+  revision           Int
+  /// La fiche staff qui l'a touché en dernier.
+  updatedByStaffId   String   @map("updated_by_staff_id")
+  updatedAt          DateTime @map("updated_at") @db.Timestamptz(3)
+  /// `open`, `proposed`, `abandoned` (CHECK).
+  status             String
+  /// La proposition née de lui : présente si et seulement si `proposed` (CHECK).
+  proposalId         String?  @map("proposal_id")
+
+  @@index([orderId])
+  @@index([proposalId])
+  @@map("accounting_adjustment_draft")
+  @@schema("public")
+}

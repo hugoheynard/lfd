@@ -63,18 +63,28 @@ export function groupViewOf(group: BoardGroup): PointageClosureGroupView {
   };
 }
 
-/** Une facture d'un payeur et ses bons, chacun avec son pointage vivant. */
+/**
+ * Une facture d'un payeur et ses bons, chacun avec son pointage vivant et,
+ * s'il en porte un, son brouillon vivant de remplacement (`LiveDrafts`).
+ */
 export function payerGroupViewOf(
   group: BoardGroup,
   pointages: ReadonlyMap<string, LivePointage>,
+  drafts: ReadonlySet<string>,
 ): PointageClosurePayerGroupView {
   return {
     ...groupViewOf(group),
-    orders: group.orders.map((row) => orderViewOf(row, pointages.get(row.order.orderId) ?? null)),
+    orders: group.orders.map((row) =>
+      orderViewOf(row, pointages.get(row.order.orderId) ?? null, drafts.has(row.order.orderId)),
+    ),
   };
 }
 
-function orderViewOf(row: BoardOrder, pointage: LivePointage | null): PointageOrderView {
+function orderViewOf(
+  row: BoardOrder,
+  pointage: LivePointage | null,
+  hasDraft: boolean,
+): PointageOrderView {
   const { order } = row;
   return {
     orderId: order.orderId,
@@ -86,6 +96,7 @@ function orderViewOf(row: BoardOrder, pointage: LivePointage | null): PointageOr
     gaps: [...row.gaps],
     heldForPointage: order.notPointed === true,
     pointage: pointage === null ? null : markViewOf(pointage),
+    hasDraft,
   };
 }
 

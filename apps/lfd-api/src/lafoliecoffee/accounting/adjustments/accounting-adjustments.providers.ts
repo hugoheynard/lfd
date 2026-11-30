@@ -1,5 +1,15 @@
 import type { Provider, Type } from "@nestjs/common";
 
+import { AbandonSubstitutionDraftHandler } from "./application/commands/abandon-substitution-draft.handler.js";
+import { SaveSubstitutionDraftHandler } from "./application/commands/save-substitution-draft.handler.js";
+import { GetSubstitutionDraftHandler } from "./application/queries/get-substitution-draft.handler.js";
+import { LiveDrafts } from "./application/services/live-drafts.js";
+import { ProposalDrafts } from "./application/services/proposal-drafts.js";
+import { AdjustmentDraftRepository } from "./domain/ports/adjustment-draft.repository.js";
+import { OpenDraftsReader } from "./domain/ports/open-drafts.reader.js";
+import { PrismaAdjustmentDraftRepository } from "./infrastructure/prisma-adjustment-draft.repository.js";
+import { PrismaOpenDraftsReader } from "./infrastructure/prisma-open-drafts.reader.js";
+import { AdminSubstitutionDraftController } from "./http/admin-substitution-draft.controller.js";
 import { ApproveProposalHandler } from "./application/commands/approve-proposal.handler.js";
 import { PointOrdersHandler } from "./application/commands/point-orders.handler.js";
 import { ProposeDeliveredCorrectionHandler } from "./application/commands/propose-delivered-correction.handler.js";
@@ -151,6 +161,14 @@ export const ACCOUNTING_ADJUSTMENTS_PROVIDERS: readonly Provider[] = [
   PreviewDeliveredSupplementHandler,
   PreviewSubstitutionHandler,
   ListAdjustmentProposalsHandler,
+  // Le brouillon d'« Un article remplacé » (`plan-prix-du-remplacement.md`, § 6.4).
+  { provide: AdjustmentDraftRepository, useClass: PrismaAdjustmentDraftRepository },
+  { provide: OpenDraftsReader, useClass: PrismaOpenDraftsReader },
+  LiveDrafts,
+  ProposalDrafts,
+  SaveSubstitutionDraftHandler,
+  AbandonSubstitutionDraftHandler,
+  GetSubstitutionDraftHandler,
 ];
 
 export const ACCOUNTING_ADJUSTMENTS_CONTROLLERS: readonly Type[] = [
@@ -161,4 +179,5 @@ export const ACCOUNTING_ADJUSTMENTS_CONTROLLERS: readonly Type[] = [
   AdminDeliveredCorrectionController,
   AdminDeliveredSupplementController,
   AdminSubstitutionController,
+  AdminSubstitutionDraftController,
 ];

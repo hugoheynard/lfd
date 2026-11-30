@@ -5,6 +5,8 @@ import { BillingModeDatesReader } from "../../../domain/ports/billing-mode-dates
 import { PayerBillingModesReader } from "../../../domain/ports/payer-billing-modes.reader.js";
 import { readInvoicingCalendar } from "../../../application/invoicing-calendar-support.js";
 import { PointageWindowInvalidError } from "../../domain/errors/pointage-errors.js";
+import { LiveDrafts } from "../services/live-drafts.js";
+import { SUBSTITUTION_DRAFT_GESTURE } from "../services/substitution-draft-document.js";
 import { LivePointagesReader } from "../../domain/ports/live-pointages.reader.js";
 import { PayerTradeNamesReader } from "../../domain/ports/payer-trade-names.reader.js";
 import { PointageHoldReader } from "../../domain/ports/pointage-hold.store.js";
@@ -41,6 +43,7 @@ export class ListPointageClosuresHandler implements IQueryHandler<
     private readonly holds: PointageHoldReader,
     private readonly tradeNames: PayerTradeNamesReader,
     private readonly pointages: LivePointagesReader,
+    private readonly drafts: LiveDrafts,
   ) {}
 
   async execute(query: ListPointageClosuresQuery): Promise<PointageClosuresView> {
@@ -70,13 +73,14 @@ export class ListPointageClosuresHandler implements IQueryHandler<
         ),
       ),
     ];
-    // Quatre lectures pour toute la fenêtre : le réglage, les enseignes, les
-    // noms des sous-comptes, les pointages.
-    const [hold, tradeNames, siteNames, live] = await Promise.all([
+    // Cinq lectures pour toute la fenêtre : le réglage, les enseignes, les
+    // noms des sous-comptes, les pointages, les brouillons vivants.
+    const [hold, tradeNames, siteNames, live, drafted] = await Promise.all([
       this.holds.read(),
       this.tradeNames.tradeNamesOf(payerIds),
       this.tradeNames.namesOf(siteIds),
       this.pointages.liveOf(orderIds),
+      this.drafts.ordersAmong(orderIds, SUBSTITUTION_DRAFT_GESTURE),
     ]);
     const byOrder = new Map(live.map((pointage) => [pointage.orderId, pointage]));
     return {
@@ -85,7 +89,7 @@ export class ListPointageClosuresHandler implements IQueryHandler<
       closures: boards.map((closure) => ({
         ...closureViewOf(closure),
         groups: closure.groups.map((group) => {
-          const view = payerGroupViewOf(group, byOrder);
+          const view = payerGroupViewOf(group, byOrder, drafted);
           return {
             ...view,
             payerTradeName: tradeNames.get(group.payerId) ?? null,

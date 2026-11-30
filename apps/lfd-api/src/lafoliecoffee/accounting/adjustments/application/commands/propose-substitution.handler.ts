@@ -23,6 +23,7 @@ import { AdjustmentProposalRepository } from "../../domain/ports/adjustment-prop
 import { sameDocument } from "../../domain/services/gesture-documents.js";
 import { AdjustmentGestureExecutors } from "../gestures/adjustment-gesture-executors.js";
 import { ProposalBell } from "../services/proposal-bell.js";
+import { ProposalDrafts } from "../services/proposal-drafts.js";
 import { ProposeSubstitutionCommand } from "./propose-substitution.command.js";
 
 /** Le nom stable du geste, dans le registre des intentions. */
@@ -36,13 +37,15 @@ const GESTURE = "substitution";
  * demande lue par le schéma du geste, le motif jugé, l'aperçu refait par les
  * bons de livraison — un refus est dit tel quel, et un `seen` qui n'est plus
  * celui de l'aperçu refuse. Puis une transaction : la proposition écrite (une
- * seule vivante par commande), le fait au journal, l'intention scellée. La
- * cloche de la validation sonne après la validation de la transaction.
+ * seule vivante par commande), son brouillon passé « proposé » quand elle en
+ * vient (sur la dernière révision), le fait au journal, l'intention scellée.
+ * La cloche de la validation sonne après la validation de la transaction.
  *
  * Rend l'identifiant de la proposition. Une fois par intention.
  *
  * @throws {ProposalPreviewRefusedError} @throws {ProposalSeenChangedError}
  * @throws {ProposalAlreadyPendingError} @throws {AdjustmentReasonInvalidError}
+ * @throws {DraftNotOpenError} @throws {DraftChangedConcurrentlyError} le brouillon nommé.
  * @throws les refus de la porte du prix sur le remplaçant (article inconnu, réservé…).
  */
 @CommandHandler(ProposeSubstitutionCommand)
@@ -55,6 +58,7 @@ export class ProposeSubstitutionHandler implements ICommandHandler<
     private readonly proposals: AdjustmentProposalRepository,
     private readonly numbers: OrderNumberReader,
     private readonly bell: ProposalBell,
+    private readonly drafts: ProposalDrafts,
     private readonly events: DomainEventPublisher,
     private readonly intents: OncePerIntent,
     private readonly ids: IdGenerator,
@@ -75,6 +79,8 @@ export class ProposeSubstitutionHandler implements ICommandHandler<
           command.reasonCode,
           command.reasonText.trim(),
           command.seen,
+          // Sans brouillon, l'empreinte d'avant lui : une intention scellée se rejoue.
+          ...(command.draft === null ? [] : [command.draft]),
         ),
       },
       CREATED_ID_REPLAY,
@@ -124,6 +130,14 @@ export class ProposeSubstitutionHandler implements ICommandHandler<
     });
     return this.uow.run(async () => {
       await this.proposals.add(proposal);
+      if (command.draft !== null) {
+        await this.drafts.markProposed(command.draft, {
+          proposalId: proposal.id,
+          orderId: command.orderId,
+          staffId: command.staffUserId,
+          at: proposedAt,
+        });
+      }
       await this.events.publishTraced(new ProposalProposedEvent(proposal));
       this.bell.ringAfterCommit(proposal, proposedAt);
       await seal(proposal.id);

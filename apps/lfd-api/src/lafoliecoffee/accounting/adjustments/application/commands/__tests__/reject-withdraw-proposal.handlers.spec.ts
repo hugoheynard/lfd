@@ -11,6 +11,7 @@ import {
   pendingProposal,
   proposalScene,
 } from "../../__tests__/proposal-doubles.js";
+import type { AdjustmentDraftState } from "../../../domain/entities/adjustment-draft.js";
 import { RejectProposalCommand } from "../reject-proposal.command.js";
 import { RejectProposalHandler } from "../reject-proposal.handler.js";
 import { WithdrawProposalCommand } from "../withdraw-proposal.command.js";
@@ -21,6 +22,7 @@ function harness() {
   const scene = proposalScene();
   const rejecter = new RejectProposalHandler(
     scene.proposals,
+    scene.proposalDrafts,
     scene.events,
     scene.intents,
     scene.clock,
@@ -28,6 +30,7 @@ function harness() {
   );
   const withdrawer = new WithdrawProposalHandler(
     scene.proposals,
+    scene.proposalDrafts,
     scene.events,
     scene.intents,
     scene.clock,
@@ -109,5 +112,73 @@ describe("WithdrawProposalHandler — retirer", () => {
 
     await expect(h.withdraw(APPROVER)).rejects.toThrow(ProposalWithdrawalRefusedError);
     expect(h.proposals.statusOf("prop_1")).toBe("pending");
+  });
+});
+
+/** Un brouillon, rangé tel qu'il est. */
+function draft(
+  id: string,
+  status: AdjustmentDraftState["status"],
+  proposalId: string | null,
+): AdjustmentDraftState {
+  return {
+    id,
+    orderId: "ord_1",
+    gesture: "substitution",
+    payload: { pricing: "as_ordered" },
+    noteContentVersion: 1,
+    revision: 4,
+    updatedByStaffId: AUTHOR,
+    updatedAt: NOW,
+    status,
+    proposalId,
+  };
+}
+
+describe("le brouillon d'une proposition refusée ou retirée (§ 6.9, point 7)", () => {
+  it("🔴 refusée : son brouillon est rouvert, la saisie intacte", async () => {
+    const h = harness();
+    await pendingProposal(h.proposals);
+    h.drafts.put(draft("d_1", "proposed", "prop_1"));
+
+    await h.reject(APPROVER, "pas le bon article");
+
+    expect(h.drafts.rows.get("d_1")).toMatchObject({
+      status: "open",
+      proposalId: null,
+      revision: 4,
+      payload: { pricing: "as_ordered" },
+    });
+  });
+
+  it("🔴 retirée : son brouillon est rouvert", async () => {
+    const h = harness();
+    await pendingProposal(h.proposals);
+    h.drafts.put(draft("d_1", "proposed", "prop_1"));
+
+    await h.withdraw(AUTHOR);
+
+    expect(h.drafts.rows.get("d_1")?.status).toBe("open");
+  });
+
+  it("🔴 un autre brouillon a été ouvert entre-temps : celui-ci est abandonné, l'autre reste", async () => {
+    const h = harness();
+    await pendingProposal(h.proposals);
+    h.drafts.put(draft("d_1", "proposed", "prop_1"));
+    h.drafts.put(draft("d_2", "open", null));
+
+    await h.reject(APPROVER, "pas le bon article");
+
+    expect(h.drafts.rows.get("d_1")).toMatchObject({ status: "abandoned", proposalId: null });
+    expect(h.drafts.rows.get("d_2")?.status).toBe("open");
+  });
+
+  it("une proposition sans brouillon : rien à rouvrir", async () => {
+    const h = harness();
+    await pendingProposal(h.proposals);
+
+    await h.reject(APPROVER, "pas le bon article");
+
+    expect(h.drafts.rows.size).toBe(0);
   });
 });

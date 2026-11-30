@@ -34,7 +34,9 @@ import { ObservedCancellationExecutor } from "../gestures/observed-cancellation.
 import { AdjustmentBell } from "../services/adjustment-bell.js";
 import { PointageFall } from "../services/pointage-fall.js";
 import { ProposalBell } from "../services/proposal-bell.js";
+import { ProposalDrafts } from "../services/proposal-drafts.js";
 import { ProposalExecutionFailures } from "../services/proposal-execution-failures.js";
+import { MemoryDrafts } from "./draft-doubles.js";
 import { MemoryPointages, StepRowsLock } from "./pointage-doubles.js";
 
 /**
@@ -196,8 +198,11 @@ export function proposalScene() {
   const notifier = new RecordingNotifier();
   const ledger = new RecordingLedger();
   const pointages = new MemoryPointages();
+  const drafts = new MemoryDrafts();
   return {
     proposals,
+    drafts,
+    proposalDrafts: new ProposalDrafts(drafts),
     closure,
     executors,
     events,
