@@ -90,6 +90,25 @@
           </fold-field>
           <fold-field label="Capital social">{{ euros(entity.shareCapitalCents) }}</fold-field>
         </fold-field-list>
+
+        <!-- Le geste part au clic, comme l'ICS : \`foldButton\` rend un
+             \`type="button"\`, qui n'envoie pas de formulaire. -->
+        <div class="ej-row">
+          <fold-input
+            label="Numéro de TVA intracommunautaire"
+            placeholder="FR00123456789"
+            [value]="vatDraft() ?? entity.vatNumber"
+            (valueChange)="vatDraft.set($event)"
+          />
+          <button
+            foldButton
+            emphasis="outline"
+            [disabled]="busy() || (vatDraft() ?? entity.vatNumber).trim() === entity.vatNumber"
+            (click)="saveVat(entity)"
+          >
+            Enregistrer la TVA
+          </button>
+        </div>
       </fold-page-section>
     </fold-card>
 

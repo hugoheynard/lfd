@@ -1,10 +1,16 @@
+import { FoldInputComponent } from 'fold-ng';
+import { By } from '@angular/platform-browser';
 import { HttpErrorResponse } from '@angular/common/http';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { FoldPanelHostService, FoldPanelRef } from 'fold-ng';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { DeclareLegalEntityPayload, LegalEntityView } from '@lfd/contracts';
+import type {
+  CorrectLegalEntityPayload,
+  DeclareLegalEntityPayload,
+  LegalEntityView,
+} from '@lfd/contracts';
 
 import { LegalEntitiesService } from '../../legal-entities.service';
 import { AccountBankExportsService } from '../../account-bank-exports.service';
@@ -127,6 +133,14 @@ class FakeLegalEntities {
     return Promise.resolve(this.row);
   }
 
+  /** Les corrections d'identité reçues, dans l'ordre. */
+  readonly corrected: CorrectLegalEntityPayload[] = [];
+
+  correct(_id: string, payload: CorrectLegalEntityPayload): Promise<void> {
+    this.corrected.push(payload);
+    return Promise.resolve();
+  }
+
   declare(payload: DeclareLegalEntityPayload): Promise<LegalEntityView> {
     this.declared.push(payload);
     return Promise.resolve(this.row);
@@ -237,6 +251,35 @@ describe('LegalEntityDetailPage', () => {
     vi.restoreAllMocks();
   });
 
+  it('enregistre le numéro de TVA en renvoyant le reste de l’identité tel quel', async () => {
+    const api = new FakeLegalEntities();
+    const fixture = await render(api);
+    const page = fixture.nativeElement as HTMLElement;
+    const field = fixture.debugElement
+      .queryAll(By.directive(FoldInputComponent))
+      .find(
+        (one) => one.nativeElement.getAttribute('label') === 'Numéro de TVA intracommunautaire',
+      );
+    if (field === undefined) {
+      throw new Error('Le champ du numéro de TVA est introuvable.');
+    }
+
+    (field.componentInstance as FoldInputComponent).value.set(' fr12345678901 ');
+    fixture.detectChanges();
+    const save = [...page.querySelectorAll<HTMLButtonElement>('button')].find((one) =>
+      (one.textContent ?? '').includes('Enregistrer la TVA'),
+    );
+    save?.click();
+    await fixture.whenStable();
+
+    expect(api.corrected).toHaveLength(1);
+    expect(api.corrected[0]).toMatchObject({
+      name: api.row.name,
+      vatNumber: 'fr12345678901',
+      address: { line1: api.row.addressLine1, city: api.row.city },
+    });
+  });
+
   it('refuse les DEUX gestes du mandat tant que l’entité ne peut pas encaisser', async () => {
     const fixture = await render(new FakeLegalEntities());
 
@@ -318,6 +361,7 @@ describe('LegalEntityDetailPage', () => {
     // Les seuls champs restants sont ceux du COMPTE — la recopie du RIB. Un
     // champ ICS ouvert promettrait un geste que le serveur refuse en 409.
     expect([...inputs].map((field) => field.getAttribute('label'))).toEqual([
+      'Numéro de TVA intracommunautaire',
       'Titulaire du compte',
       'Adresse',
       'Complément',
@@ -423,7 +467,9 @@ describe('LegalEntityDetailPage', () => {
     expect(text(fixture)).toContain('•••• 2606');
     // Le champ reste vide : l'IBAN ne revient d'aucune route, et le préremplir
     // demanderait de le faire redescendre.
-    const iban = (fixture.nativeElement as HTMLElement).querySelector('input[type="text"]');
+    const iban = (fixture.nativeElement as HTMLElement).querySelector(
+      'fold-input[label="IBAN"] input',
+    );
     expect((iban as HTMLInputElement | null)?.value ?? '').toBe('');
   });
 

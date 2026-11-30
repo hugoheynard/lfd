@@ -129,6 +129,8 @@ export class LegalEntityDetailPage {
   protected readonly loadFailed = signal(false);
 
   protected readonly icsDraft = signal('');
+  /** La saisie du numéro de TVA ; `null` tant qu'on n'y a pas touché. */
+  protected readonly vatDraft = signal<string | null>(null);
 
   /**
    * Ce qui reste à porter à la banque — deux nombres LUS au serveur, jamais
@@ -239,6 +241,30 @@ export class LegalEntityDetailPage {
       await this.api.declare(payload, key);
       this.declareIntents.done(payload.siren);
     }, 'Entité déclarée.');
+  }
+
+  /** Corrige le seul numéro de TVA : le reste de l'identité est renvoyé tel quel. */
+  protected async saveVat(entity: LegalEntityView): Promise<void> {
+    const vatNumber = (this.vatDraft() ?? entity.vatNumber).trim();
+    await this.run(
+      () =>
+        this.api.correct(entity.id, {
+          name: entity.name,
+          legalForm: entity.legalForm,
+          rcs: entity.rcs,
+          shareCapitalCents: entity.shareCapitalCents,
+          vatNumber,
+          address: {
+            line1: entity.addressLine1,
+            line2: entity.addressLine2,
+            postalCode: entity.postalCode,
+            city: entity.city,
+            countryCode: entity.countryCode,
+          },
+        }),
+      'Numéro de TVA enregistré.',
+    );
+    this.vatDraft.set(null);
   }
 
   protected async setArchived(entity: LegalEntityView, archived: boolean): Promise<void> {
