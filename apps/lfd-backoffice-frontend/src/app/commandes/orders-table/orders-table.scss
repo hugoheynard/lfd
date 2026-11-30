@@ -29,6 +29,11 @@
   color: var(--fold-color-success);
 }
 
+/* Pas concernée (offerte, interne) : un rond barré qui s'efface. */
+.ot-not-applicable {
+  color: var(--fold-color-text-muted);
+}
+
 /* La seule colonne qu'on parcourt de haut en bas : chiffres de largeur fixe,
    sans quoi les montants ne s'alignent pas d'une ligne à l'autre. */
 .ot-total {

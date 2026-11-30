@@ -120,7 +120,15 @@
   </ng-template>
 
   <ng-template foldCell="pointed" let-row>
-    @if (pointed()?.has(row.id)) {
+    @if (pointingIrrelevant(row)) {
+      <!-- Offerte ou interne : rien n'est facturé, rien à pointer. -->
+      <fold-icon
+        name="not-applicable"
+        class="ot-not-applicable"
+        aria-label="Pas concernée"
+        data-pointing-irrelevant
+      />
+    } @else if (pointed()?.has(row.id)) {
       <fold-icon name="check" class="ot-pointed" aria-label="Pointée" data-pointed />
     } @else {
       <span class="ot-time" aria-label="Pas pointée" data-not-pointed>—</span>

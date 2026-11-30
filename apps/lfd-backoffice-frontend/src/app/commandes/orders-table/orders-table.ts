@@ -280,6 +280,11 @@ export class OrdersTable {
    * ligne (carte, ou lien de paiement), seul moyen que notre système
    * encaisse — au compte et à la caisse de la boutique ont leurs régimes.
    */
+  /** Offerte ou interne : rien n'est facturé, donc rien n'est à pointer. */
+  protected pointingIrrelevant(row: AdminOrderRow): boolean {
+    return row.settlement === 'offered' || row.settlement === 'in_house';
+  }
+
   protected paidByCard(row: AdminOrderRow): boolean {
     return row.settlement === 'paid';
   }

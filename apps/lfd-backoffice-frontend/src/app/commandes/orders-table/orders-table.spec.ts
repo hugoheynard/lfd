@@ -110,6 +110,22 @@ describe('OrdersTable', () => {
     expect(el.querySelectorAll('[data-not-pointed]')).toHaveLength(1);
   });
 
+  it('une commande offerte ou interne n’est pas concernée : un rond barré gris', () => {
+    const fixture = render(
+      [
+        { ...row(), settlement: 'offered' },
+        { ...row(), id: 'o2', settlement: 'in_house' },
+      ],
+      false,
+    );
+    fixture.componentRef.setInput('pointed', new Set<string>());
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+
+    expect(el.querySelectorAll('[data-pointing-irrelevant]')).toHaveLength(2);
+    expect(el.querySelector('[data-not-pointed]')).toBeNull();
+  });
+
   it('sans lecture du pointage, la colonne se tait', () => {
     expect(headers(render([row()], false).nativeElement as HTMLElement)).not.toContain('Pointée');
   });

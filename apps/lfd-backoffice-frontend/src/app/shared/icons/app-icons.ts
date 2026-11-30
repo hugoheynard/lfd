@@ -531,8 +531,19 @@ const GRIP_ICON =
   '<circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/>' +
   '<circle cx="9" cy="19" r="1.6"/><circle cx="15" cy="19" r="1.6"/></svg>';
 
+/**
+ * « Non concerné » — un rond barré. Dessiné ici (2026-11-30) : fold n'a ni
+ * `ban` ni `circle-slash`. Dit qu'une colonne ne s'applique pas à la ligne
+ * (une commande offerte n'a rien à pointer), sans la confondre avec un refus.
+ */
+const NOT_APPLICABLE_ICON =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+  'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+  '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6 18.4 18.4"/></svg>';
+
 export const APP_ICONS = {
   basha: BASHA_ICON,
+  'not-applicable': NOT_APPLICABLE_ICON,
   catalog: CATALOG_ICON,
   'customer-account': CUSTOMER_ACCOUNT_ICON,
   collections: COLLECTIONS_ICON,
