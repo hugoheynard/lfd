@@ -2,9 +2,12 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
+  input,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 import {
   ADJUSTMENT_PROPOSALS_DEFAULT_PAGE_SIZE,
@@ -132,8 +135,14 @@ export class ProposalsToApproveTab {
     [...this.executing(), ...this.pending()].map((proposal) => this.rowOf(proposal)),
   );
 
+  /** Le client cherché, posé par la page ; une recherche relit depuis la page 1. */
+  readonly search = input('');
+
   constructor() {
-    void this.load(1);
+    effect(() => {
+      this.search();
+      untracked(() => void this.load(1));
+    });
   }
 
   /**
@@ -150,8 +159,15 @@ export class ProposalsToApproveTab {
           mine: false,
           page: 1,
           pageSize: ADJUSTMENT_PROPOSALS_MAX_PAGE_SIZE,
+          search: this.search(),
         }),
-        this.api.proposals({ status: 'pending', mine: false, page, pageSize: this.pageSize }),
+        this.api.proposals({
+          status: 'pending',
+          mine: false,
+          page,
+          pageSize: this.pageSize,
+          search: this.search(),
+        }),
       ]);
       const lastPage = Math.max(1, Math.ceil(pending.total / this.pageSize));
       if (pending.proposals.length === 0 && page > lastPage) {
@@ -163,7 +179,10 @@ export class ProposalsToApproveTab {
       this.pending.set(pending.proposals);
       this.pendingTotal.set(pending.total);
       this.page.set(pending.page);
-      this.countChange.emit(executing.total + pending.total);
+      // Le compteur de l'onglet dit tout ce qui attend, pas le résultat d'une recherche.
+      if (this.search().trim() === '') {
+        this.countChange.emit(executing.total + pending.total);
+      }
     } catch (caught) {
       this.loadError.set(httpErrorMessage(caught, 'Les propositions à valider sont illisibles.'));
     } finally {

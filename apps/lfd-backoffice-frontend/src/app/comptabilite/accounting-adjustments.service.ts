@@ -43,6 +43,8 @@ export interface AdjustmentProposalsRequest {
   readonly mine: boolean;
   readonly page: number;
   readonly pageSize: number;
+  /** Le client cherché, par le serveur avant la pagination ; vide : tous. */
+  readonly search?: string;
 }
 
 /**
@@ -88,8 +90,11 @@ export class AccountingAdjustmentsService {
    * `GET …/open-stops?page=&pageSize=` — les arrêts restés ouverts des
    * tournées parties, une page à la fois (plafond `OPEN_STOPS_MAX_PAGE_SIZE`).
    */
-  async openStops(page: number, pageSize: number): Promise<OpenStopsView> {
-    const params = new HttpParams().set('page', page).set('pageSize', pageSize);
+  async openStops(page: number, pageSize: number, search = ''): Promise<OpenStopsView> {
+    let params = new HttpParams().set('page', page).set('pageSize', pageSize);
+    if (search.trim() !== '') {
+      params = params.set('q', search.trim());
+    }
     return firstValueFrom(
       this.http.get<OpenStopsView>(`${ADJUSTMENTS_URL}/open-stops`, { params }),
     );
@@ -312,6 +317,10 @@ export class AccountingAdjustmentsService {
       .set('pageSize', request.pageSize);
     if (request.status !== null) {
       params = params.set('status', request.status);
+    }
+    const search = request.search?.trim() ?? '';
+    if (search !== '') {
+      params = params.set('q', search);
     }
     return firstValueFrom(
       this.http.get<AdjustmentProposalsView>(`${ADJUSTMENTS_URL}/proposals`, { params }),

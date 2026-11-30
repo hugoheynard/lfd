@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   instantToLocal,
@@ -139,8 +148,14 @@ export class OpenStopsTab {
     })),
   );
 
+  /** Le client cherché, posé par la page ; une recherche relit depuis la page 1. */
+  readonly search = input('');
+
   constructor() {
-    void this.load(1);
+    effect(() => {
+      this.search();
+      untracked(() => void this.load(1));
+    });
   }
 
   /**
@@ -151,7 +166,7 @@ export class OpenStopsTab {
     this.loading.set(true);
     this.loadError.set(null);
     try {
-      const view = await this.api.openStops(page, this.pageSize);
+      const view = await this.api.openStops(page, this.pageSize, this.search());
       const lastPage = Math.max(1, Math.ceil(view.total / this.pageSize));
       if (view.stops.length === 0 && page > lastPage) {
         // La dernière page s'est vidée (un arrêt constaté) : on recule d'une page.

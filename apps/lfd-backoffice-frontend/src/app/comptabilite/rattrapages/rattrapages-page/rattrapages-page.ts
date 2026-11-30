@@ -107,7 +107,7 @@ export class RattrapagesPage {
 
   protected readonly tab = linkedSignal<AdjustmentsTab>(() => tabOfParam(this.onglet()));
 
-  /** `?client=…` : la recherche de client de « À constater » et « Clôtures ». */
+  /** `?client=…` : la recherche de client, commune aux onglets qui listent des clients. */
   readonly client = input<string | undefined>(undefined);
   protected readonly search = linkedSignal(() => this.client() ?? '');
 

@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
 import {
   ADJUSTMENT_PROPOSALS_DEFAULT_PAGE_SIZE,
   type AdjustmentProposalView,
@@ -95,8 +104,14 @@ export class MyProposalsTab {
     })),
   );
 
+  /** Le client cherché, posé par la page ; une recherche relit depuis la page 1. */
+  readonly search = input('');
+
   constructor() {
-    void this.load(1);
+    effect(() => {
+      this.search();
+      untracked(() => void this.load(1));
+    });
   }
 
   /** Lit une page ; un échec garde la page d'avant à l'écran (échec partiel). */
@@ -109,6 +124,7 @@ export class MyProposalsTab {
         mine: true,
         page,
         pageSize: this.pageSize,
+        search: this.search(),
       });
       this.proposals.set(view.proposals);
       this.total.set(view.total);

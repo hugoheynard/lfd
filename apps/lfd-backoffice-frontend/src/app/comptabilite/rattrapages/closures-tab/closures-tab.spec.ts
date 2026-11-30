@@ -17,7 +17,7 @@ import type { StaffPermission } from '@lfd/contracts';
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { AccountingAdjustmentsService } from '../../accounting-adjustments.service';
 import { LegalEntitiesService } from '../../legal-entities.service';
-import { ClosurePayerPanel } from '../closure-payer-panel/closure-payer-panel';
+import { MonthlyInvoicesService } from '../../monthly-invoices.service';
 import { ClosuresTab } from './closures-tab';
 
 /**
@@ -126,6 +126,8 @@ async function render(setup: Setup) {
   const opened: { component: unknown; data: unknown }[] = [];
   const points: { closesAt: string; companyId: string; orderIds: readonly string[] }[] = [];
   const retracts: string[] = [];
+  const notes: string[] = [];
+  const issues: unknown[] = [];
   TestBed.configureTestingModule({
     imports: [ClosuresTab],
     providers: [
@@ -152,9 +154,10 @@ async function render(setup: Setup) {
           pointOrders: (
             closesAt: string,
             companyId: string,
-            payload: { orderIds: readonly string[] },
+            payload: { orderIds: readonly string[]; note: string },
           ) => {
             points.push({ closesAt, companyId, orderIds: payload.orderIds });
+            notes.push(payload.note);
             return Promise.resolve();
           },
           retractPointage: (orderId: string) => {
@@ -163,7 +166,19 @@ async function render(setup: Setup) {
           },
         },
       },
-      { provide: NotifyService, useValue: { success: () => undefined, error: () => undefined } },
+      {
+        provide: MonthlyInvoicesService,
+        useValue: {
+          issue: (payload: unknown) => {
+            issues.push(payload);
+            return Promise.resolve({ issued: [], blocked: [] });
+          },
+        },
+      },
+      {
+        provide: NotifyService,
+        useValue: { success: () => undefined, error: () => undefined, refused: () => undefined },
+      },
       {
         provide: PermissionsStore,
         useValue: { can: (p: StaffPermission) => (setup.permissions ?? []).includes(p) },
@@ -193,6 +208,8 @@ async function render(setup: Setup) {
     opened,
     points,
     retracts,
+    notes,
+    issues,
     settle,
   };
 }
@@ -283,6 +300,26 @@ describe('ClosuresTab', () => {
       { closesAt: '2026-11-30T23:00:00.000Z', companyId: 'co_1', orderIds: ['a', 'b'] },
     ]);
     expect(reads).toHaveLength(3);
+  });
+
+  it('« Ajouter une note au pointage » ouvre la note, qui part avec le pointage', async () => {
+    const withOrders = group({ orders: [orderOf('a', '2026-11-03', false)] });
+    const { fixture, page, notes, settle } = await render({
+      views: [viewOf([upcoming({ groups: [withOrders] })])],
+      permissions: ['b2b_accounting_adjustments:write'],
+    });
+    expect(page.querySelector('[data-pointage-note]')).toBeNull();
+
+    page.querySelector<HTMLButtonElement>('[data-add-note="co_1"]')?.click();
+    await settle();
+    fixture.debugElement
+      .query(By.css('[data-pointage-note]'))
+      .componentInstance.value.set('vu au téléphone');
+    await settle();
+    page.querySelector<HTMLButtonElement>('[data-point-order="a"]')?.click();
+    await settle();
+
+    expect(notes).toEqual(['vu au téléphone']);
   });
 
   it('dépointe un bon pointé ; sans le droit, ni « Pointer » ni « Dépointer »', async () => {
@@ -406,23 +443,33 @@ describe('ClosuresTab', () => {
     expect(reads.at(-1)?.entityId).toBe('le_2');
   });
 
-  it('« Ouvrir » ouvre le client dans sa clôture, et relit si un geste y a abouti', async () => {
-    const { fixture, page, reads, opened } = await render({
-      views: [viewOf([upcoming()])],
-      panelOutcome: true,
+  it('une facture retenue, tout pointé : « Émettre » sous sa ligne, puis la liste relue', async () => {
+    const issuable = passed({
+      groups: [group({ verdict: 'retained', toPointCount: 0, retainedUntil: null })],
+    });
+    const { page, reads, issues, settle } = await render({
+      views: [viewOf([issuable])],
+      permissions: ['b2b_accounting:write'],
     });
 
-    page.querySelector<HTMLButtonElement>('[data-open-payer="co_1"]')?.click();
-    await fixture.whenStable();
+    page.querySelector<HTMLButtonElement>('[data-issue-closure="co_1"]')?.click();
+    await settle();
 
-    expect(opened[0]?.component).toBe(ClosurePayerPanel);
-    expect(opened[0]?.data).toEqual({
-      entityId: 'le_1',
-      closesAt: '2026-11-30T23:00:00.000Z',
-      payerCompanyId: 'co_1',
-      payerName: 'Café des Arts',
-    });
+    expect(issues).toEqual([{ legalEntityId: 'le_1', periodClosesAt: '2026-11-22T23:00:00.000Z' }]);
     expect(reads).toHaveLength(2);
+  });
+
+  it('ce qui manque au client pour facturer se dit sous sa ligne', async () => {
+    const blocked = group({
+      payerBlockers: [
+        { code: 'buyer_address_missing', message: 'Adresse de facturation manquante.' },
+      ],
+    });
+    const { page } = await render({ views: [viewOf([upcoming({ groups: [blocked] })])] });
+
+    expect(page.querySelector('[data-payer-blockers]')?.textContent).toContain(
+      'Adresse de facturation manquante.',
+    );
   });
 
   it('le réglage du pointage ne se montre qu’à qui peut le changer', async () => {

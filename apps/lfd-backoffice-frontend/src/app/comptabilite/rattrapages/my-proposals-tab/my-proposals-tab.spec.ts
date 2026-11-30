@@ -89,10 +89,26 @@ async function render(setup: Setup) {
     await fixture.whenStable();
     fixture.detectChanges();
   };
-  return { page, reads, withdrawn, toasts, click };
+  return { fixture, page, reads, withdrawn, toasts, click };
 }
 
 describe('MyProposalsTab', () => {
+  it('une recherche de la page part au serveur et relit depuis la page 1', async () => {
+    const { fixture, reads } = await render({ proposals: [], permissions: WRITER });
+
+    fixture.componentRef.setInput('search', 'cafe');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(reads.at(-1)).toEqual({
+      status: null,
+      mine: true,
+      page: 1,
+      pageSize: 50,
+      search: 'cafe',
+    });
+  });
+
   it('demande les propositions de l’appelant, et dit le sort de chacune', async () => {
     const { page, reads } = await render({
       proposals: [
@@ -115,7 +131,7 @@ describe('MyProposalsTab', () => {
       permissions: WRITER,
     });
 
-    expect(reads[0]).toEqual({ status: null, mine: true, page: 1, pageSize: 50 });
+    expect(reads[0]).toEqual({ status: null, mine: true, page: 1, pageSize: 50, search: '' });
     expect(page.querySelector('[data-proposal-fate="prop_1"]')?.textContent).toContain(
       'En attente',
     );

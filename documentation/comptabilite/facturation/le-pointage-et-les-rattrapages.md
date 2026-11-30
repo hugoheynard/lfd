@@ -88,9 +88,21 @@ avoir émis par l'équipe, qui n'existe pas encore.
 
 La page dit en tête : « Ce que l'équipe a oublié d'enregistrer, rattrapé après
 coup avec son motif. Chaque rattrapage est signalé au superviseur. » Sous ce
-titre, six onglets, dans cet ordre : « À constater » (celui qui s'ouvre),
-« Clôtures », « À valider », « Mes propositions », « Arrêts ouverts » et
-« Statistiques » (décidé par Hugo le 2026-11-30).
+titre, une recherche de client, puis six onglets, dans cet ordre : « À
+constater » (celui qui s'ouvre), « Clôtures », « À valider », « Mes
+propositions », « Arrêts ouverts » et « Statistiques » (décidé par Hugo le
+2026-11-30).
+
+- **L'onglet ouvert et la recherche sont dans l'adresse** (`?onglet=clotures`,
+  `a-valider`, `mes-propositions`, `arrets-ouverts`, `statistiques` ;
+  `?client=…`) : un rechargement ou un lien retombe sur la même vue.
+- **La recherche de client** cherche l'enseigne ou la raison sociale, sans
+  casse. « À constater » et « Clôtures » filtrent leur liste (sans accent
+  non plus). Les onglets paginés la passent au serveur, avant la pagination
+  (`q`) : « À valider » et « Mes propositions » par le nom du payeur que dit
+  le commerce, sans accent ; « Arrêts ouverts » par le nom figé au départ de
+  la tournée, sans casse mais **avec** les accents. Le compteur de « À
+  valider » ne suit pas la recherche.
 
 #### Onglet « À constater » (par défaut)
 
@@ -143,21 +155,28 @@ Ce qui part ensemble à chaque facture, et ce qui reste à pointer.
   facture retenue, la phrase rouge de la date limite : « Facture retenue — à
   émettre avant le …, sinon ses livraisons partiront sur la facture
   suivante. »
-- Cliquer un client ouvre **le client dans sa clôture**, en panneau :
-  ses factures (mandat, engagement), ses bons, l'écart de chaque bon en mots
-  (« Retiré, mais pas encore soldé », « Un arrêt de tournée est resté
-  ouvert », « Un rattrapage proposé attend sa validation »…), le pointage
-  de chaque bon (« Pointé le … à …, par vous » ou « par un membre de
-  l'équipe »).
-- Dans ce panneau :
-  - **« Pointer »** : on coche des bons, on ajoute une note, on valide. Un bon
-    qui a un écart ou qui est déjà pointé ne se coche pas ;
-  - **« Dépointer »** un bon ;
-  - sur un bon pas pointé et sans proposition qui attend : **« Constater
-    l'annulation »** ; et, s'il est remis, **« Corriger le livré »**, **« Un
-    article en plus »**, **« Un article remplacé »** ;
-  - **« Émettre la facture de cette clôture »**, sur une facture passée,
-    retenue, entièrement pointée.
+- Chaque facture dit son client sur trois lignes : l'**enseigne en gras**, la
+  raison sociale, puis comment elle se règle (« Prélèvement · mandat … », ou
+  « mandat manquant », « Virement », suivi de l'engagement d'un organisme
+  public) et « Voir la fiche ».
+- **Tout se fait dans la liste, sans panneau** (décidé par Hugo le
+  2026-11-30). Sous la ligne de chaque facture, ses bons, par date de
+  réception : le bon, le jour soldé, le total, l'écart en mots (« Retiré,
+  mais pas encore soldé », « Un arrêt de tournée est resté ouvert », « Un
+  rattrapage proposé attend sa validation »…), le pointage (une coche verte et
+  sa note, « À pointer », ou un tiret), et les gestes :
+  - **« Pointer »** sur un bon, **« Pointer les N bons »** pour la facture,
+    **« Dépointer »** sur un bon pointé. Un bon qui a un écart ne se pointe
+    pas. **« Ajouter une note au pointage »** ouvre la note, qui part avec le
+    pointage suivant de cette facture ;
+  - dans la colonne « Rattrapages », sur un bon pas pointé et sans proposition
+    qui attend : **« Constater l'annulation »** ; et, s'il est remis,
+    **« Corriger le livré »**, **« Un article en plus »**, **« Un article
+    remplacé »**.
+- Sous une facture retenue, la phrase rouge, ce qui la retient, et, une fois
+  tout pointé à une clôture passée, **« Émettre la facture de cette
+  clôture »**. Ce qui manque au client ou à l'entité pour facturer se dit dans
+  un encadré orange sous la ligne.
 - Au pied de l'onglet, pour qui a le droit d'écrire en Comptabilité,
   l'interrupteur **« Le pointage retient la facture »**.
 
@@ -545,17 +564,17 @@ de valider ses propres rattrapages, sans quoi personne ne peut valider.
 
 | Je veux…                                                   | Où                                                          | Le geste                                     |
 | ---------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------------- |
-| voir ce qui part à la prochaine facture, client par client | Pointage et réconciliation › Clôtures                       | lire la clôture, ouvrir le client            |
-| dire « vu, c'est bon » avant la facture                    | Clôtures › le client                                        | « Pointer », avec une note                   |
-| revenir sur un pointage                                    | Clôtures › le client                                        | « Dépointer »                                |
+| voir ce qui part à la prochaine facture, client par client | Pointage et réconciliation › Clôtures                       | lire la clôture, chercher le client          |
+| dire « vu, c'est bon » avant la facture                    | Clôtures › la ligne du bon (note : « Ajouter une note »)    | « Pointer », ou « Pointer les N bons »       |
+| revenir sur un pointage                                    | Clôtures › la ligne du bon                                  | « Dépointer »                                |
 | voir si une commande est pointée                           | Commandes, et l'onglet Commandes d'un compte                | colonne « Pointée » : coche verte ou tiret   |
-| faire partir une facture retenue, une fois tout pointé     | Clôtures › le client                                        | « Émettre la facture de cette clôture »      |
+| faire partir une facture retenue, une fois tout pointé     | Clôtures › sous la ligne de la facture retenue              | « Émettre la facture de cette clôture »      |
 | arrêter de retenir les factures                            | Clôtures, au pied                                           | éteindre « Le pointage retient la facture »  |
 | enregistrer un retrait au comptoir jamais saisi            | Pointage et réconciliation › À constater                    | « Enregistrer le retrait »                   |
 | fermer un arrêt de tournée resté ouvert                    | Pointage et réconciliation › Arrêts ouverts                 | « Constater l'arrêt »                        |
-| dire qu'il est parti moins que commandé                    | Clôtures › le client › un bon remis                         | « Corriger le livré », puis une validation   |
-| facturer un article livré en plus                          | Clôtures › le client › un bon remis                         | « Un article en plus », puis une validation  |
-| dire qu'un article a été remplacé                          | Clôtures › le client › un bon remis                         | « Un article remplacé », puis une validation |
+| dire qu'il est parti moins que commandé                    | Clôtures › la ligne d’un bon remis, colonne « Rattrapages » | « Corriger le livré », puis une validation   |
+| facturer un article livré en plus                          | Clôtures › la ligne d’un bon remis, colonne « Rattrapages » | « Un article en plus », puis une validation  |
+| dire qu'un article a été remplacé                          | Clôtures › la ligne d’un bon remis, colonne « Rattrapages » | « Un article remplacé », puis une validation |
 | annuler un doublon ou une commande jamais honorée          | Pointage et réconciliation › À constater                    | « Constater l'annulation », puis validation  |
 | valider ou refuser ce que les autres ont proposé           | Pointage et réconciliation › À valider                      | « Valider » ou « Refuser »                   |
 | suivre mes propositions, en retirer une                    | Pointage et réconciliation › Mes propositions               | lire le sort, « Retirer »                    |
@@ -659,11 +678,11 @@ intention (`runSealed`).
 | ------------------------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------ |
 | `GET adjustments/unconfirmed-deliveries`                            | `adjustments:read`                 | « À constater »                                              |
 | `POST adjustments/orders/:orderId/handover`                         | `adjustments:write`                | enregistrer le retrait                                       |
-| `GET adjustments/open-stops`                                        | `adjustments:read`                 | « Arrêts ouverts »                                           |
+| `GET adjustments/open-stops?page=&pageSize=&q=`                     | `adjustments:read`                 | « Arrêts ouverts »                                           |
 | `POST adjustments/stops/:stopId`                                    | `adjustments:write`                | constater l'arrêt                                            |
 | `GET adjustments/flow-rate?from=&to=`                               | `adjustments:read`                 | le taux (400 jours au plus)                                  |
 | `GET adjustments/closures?entityId=&from=&to=`                      | `adjustments:read`                 | les clôtures (douze au plus)                                 |
-| `GET adjustments/closures/:closesAt/companies/:companyId?entityId=` | `adjustments:read`                 | le client dans sa clôture                                    |
+| `GET adjustments/closures/:closesAt/companies/:companyId?entityId=` | `adjustments:read`                 | le client dans sa clôture (l'écran ne la lit plus)           |
 | `POST adjustments/closures/:closesAt/companies/:companyId/pointage` | `adjustments:write`                | pointer (500 bons au plus)                                   |
 | `POST adjustments/orders/:orderId/pointage/retraction`              | `adjustments:write`                | dépointer                                                    |
 | `GET adjustments/pointages?orderIds=a,b`                            | `adjustments:read`                 | la colonne « Pointée » des listes de commandes (200 au plus) |
@@ -675,7 +694,7 @@ intention (`runSealed`).
 | `POST adjustments/orders/:orderId/supplement/proposal`              | `adjustments:write`                | le proposer                                                  |
 | `POST adjustments/orders/:orderId/substitution/preview`             | `adjustments:read` (`@Idempotent`) | l'aperçu du remplacement                                     |
 | `POST adjustments/orders/:orderId/substitution/proposal`            | `adjustments:write`                | le proposer                                                  |
-| `GET adjustments/proposals?status=&mine=&page=&pageSize=`           | `adjustments:read`                 | « À valider », « Mes propositions » (100 par page)           |
+| `GET adjustments/proposals?status=&mine=&page=&pageSize=&q=`        | `adjustments:read`                 | « À valider », « Mes propositions » (100 par page)           |
 | `POST adjustments/proposals/:proposalId/approval`                   | `adjustments_approval:write`       | valider ; rend `{ adjustmentId, alreadyApproved, result }`   |
 | `POST adjustments/proposals/:proposalId/rejection`                  | `adjustments_approval:write`       | refuser, avec une note                                       |
 | `POST adjustments/proposals/:proposalId/withdrawal`                 | `adjustments:write`                | retirer (l'auteur seul)                                      |

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { RouterLink } from '@angular/router';
 import {
   POINTAGE_MAX_CLOSURES,
+  POINTAGE_NOTE_MAX,
   type LegalEntityView,
   type PointageClosureGroupView,
   type PointageClosuresView,
@@ -23,8 +24,8 @@ import {
   FoldEmptyStateComponent,
   FoldIconComponent,
   FoldListboxComponent,
+  FoldTextareaComponent,
   FoldLoadingStateComponent,
-  FoldPanelHostService,
   type FoldSelectOption,
   type FoldTableColumn,
 } from 'fold-ng';
@@ -48,17 +49,19 @@ import {
   retainedSentence,
   settlementLine,
   toPointSentence,
+  blockersSentence,
+  issueOutcomeFor,
   verdictBadge,
   type VerdictBadge,
 } from '../../pointage-wording';
-import {
-  ClosurePayerPanel,
-  type ClosurePayerPanelData,
-} from '../closure-payer-panel/closure-payer-panel';
+import { MonthlyInvoicesService } from '../../monthly-invoices.service';
+import type { KeptOrderChoice } from '../observed-cancellation-dialog/observed-cancellation-dialog';
+import { OrderAdjustmentGestures } from '../order-adjustment-gestures/order-adjustment-gestures';
 import { PointageHoldCard } from '../pointage-hold-card/pointage-hold-card';
 
 /** Un bon sous la ligne de sa facture. */
 interface OrderLine {
+  readonly order: PointageOrderView;
   readonly orderId: string;
   readonly orderNumber: string;
   readonly received: string;
@@ -78,6 +81,7 @@ const ORDER_COLUMNS: readonly FoldTableColumn[] = [
   { key: 'total', label: 'Total TTC', numeric: true },
   { key: 'gaps', label: 'Écarts' },
   { key: 'pointage', label: 'Pointage' },
+  { key: 'actions', label: 'Rattrapages' },
 ];
 
 /** L'enseigne ou la raison sociale contient la recherche. */
@@ -94,6 +98,7 @@ function orderLinesOf(orders: readonly PointageOrderView[]): readonly OrderLine[
         a.orderNumber.localeCompare(b.orderNumber),
     )
     .map((order) => ({
+      order,
       orderId: order.orderId,
       orderNumber: order.orderNumber,
       received: order.receivedOn === null ? '—' : day(order.receivedOn),
@@ -111,7 +116,6 @@ const COLUMNS: readonly FoldTableColumn[] = [
   { key: 'orders', label: 'Bons', numeric: true },
   { key: 'toPoint', label: 'À pointer', numeric: true },
   { key: 'verdict', label: 'Facture' },
-  { key: 'actions', label: 'Actions' },
 ];
 
 /** Une facture telle que la table l'écrit : le gabarit n'indexe rien. */
@@ -125,6 +129,12 @@ interface GroupRow {
   readonly badge: VerdictBadge;
   /** La phrase rouge d'une facture retenue, sous sa ligne ; `null` sinon. */
   readonly retained: string | null;
+  /** Ce qui, sur les bons, la retient ; `null` sinon. */
+  readonly blockers: string | null;
+  /** Une facture retenue à une clôture passée, tout pointé : elle peut s'émettre. */
+  readonly issuable: boolean;
+  /** L'instant de la clôture, pour émettre sa facture. */
+  readonly closesAt: string;
 }
 
 /** Une clôture telle que la carte la montre. */
@@ -166,7 +176,9 @@ interface ClosureCard {
     FoldEmptyStateComponent,
     FoldIconComponent,
     FoldListboxComponent,
+    FoldTextareaComponent,
     FoldLoadingStateComponent,
+    OrderAdjustmentGestures,
     PointageHoldCard,
     RouterLink,
   ],
@@ -176,7 +188,9 @@ interface ClosureCard {
 export class ClosuresTab {
   private readonly api = inject(AccountingAdjustmentsService);
   private readonly entitiesApi = inject(LegalEntitiesService);
-  private readonly panels = inject(FoldPanelHostService);
+  private readonly invoices = inject(MonthlyInvoicesService);
+  /** Émettre une facture retenue demande d'écrire en Comptabilité. */
+  protected readonly canIssue = computed(() => this.permissions.can('b2b_accounting:write'));
   private readonly permissions = inject(PermissionsStore);
   private readonly notify = inject(NotifyService);
 
@@ -189,6 +203,33 @@ export class ClosuresTab {
   protected readonly canPoint = computed(() =>
     this.permissions.can('b2b_accounting_adjustments:write'),
   );
+  protected readonly noteMax = POINTAGE_NOTE_MAX;
+  /**
+   * La note du pointage, par facture (la clé de sa ligne) : ouverte par
+   * « Ajouter une note au pointage », gardée avec le pointage de ses bons.
+   */
+  protected readonly notes = signal<ReadonlyMap<string, string>>(new Map());
+
+  protected noteOf(row: GroupRow): string | null {
+    return this.notes().get(row.key) ?? null;
+  }
+
+  protected openNote(row: GroupRow): void {
+    this.notes.update((notes) => new Map(notes).set(row.key, notes.get(row.key) ?? ''));
+  }
+
+  protected setNote(row: GroupRow, text: string): void {
+    this.notes.update((notes) => new Map(notes).set(row.key, text));
+  }
+
+  protected closeNote(row: GroupRow): void {
+    this.notes.update((notes) => {
+      const next = new Map(notes);
+      next.delete(row.key);
+      return next;
+    });
+  }
+
   /** Le geste en vol — un bon ou une facture entière ; ses boutons patientent. */
   protected readonly busy = signal<string | null>(null);
 
@@ -198,7 +239,8 @@ export class ClosuresTab {
   protected readonly columns = COLUMNS;
   protected readonly maxClosures = POINTAGE_MAX_CLOSURES;
   protected readonly rowKey = (row: GroupRow): string => row.key;
-  protected readonly hasNote = (row: GroupRow): boolean => row.retained !== null;
+  protected readonly hasNote = (row: GroupRow): boolean =>
+    row.retained !== null || row.group.payerBlockers.length > 0;
   protected readonly orderColumns = ORDER_COLUMNS;
   protected readonly orderKey = (line: OrderLine): string => line.orderId;
   protected line(line: OrderLine): OrderLine {
@@ -306,26 +348,33 @@ export class ClosuresTab {
    * contenu du geste, comme dans le panneau.
    */
   protected async point(
-    closesAt: string,
-    group: PointageClosureGroupView,
+    row: GroupRow,
     orders: readonly OrderLine[],
     busyKey: string,
   ): Promise<void> {
+    const { group, closesAt } = row;
     const orderIds = orders.map((order) => order.orderId).sort();
-    if (!this.canPoint() || orderIds.length === 0 || this.busy() !== null) {
+    const note = (this.noteOf(row) ?? '').trim();
+    if (
+      !this.canPoint() ||
+      orderIds.length === 0 ||
+      this.busy() !== null ||
+      note.length > POINTAGE_NOTE_MAX
+    ) {
       return;
     }
-    const subject = `point:${group.payerCompanyId}:${closesAt}:${orderIds.join(',')}:`;
+    const subject = `point:${group.payerCompanyId}:${closesAt}:${orderIds.join(',')}:${note}`;
     await this.gesture(
       busyKey,
       async () => {
         await this.api.pointOrders(
           closesAt,
           group.payerCompanyId,
-          { orderIds, note: '' },
+          { orderIds, note },
           this.intents.keyFor(subject),
         );
         this.intents.done(subject);
+        this.closeNote(row);
         this.notify.success(`${countOf(orderIds.length, 'bon pointé', 'bons pointés')}.`);
       },
       'Les bons n’ont pas pu être pointés.',
@@ -362,23 +411,51 @@ export class ClosuresTab {
     }
   }
 
-  /** Ouvre le client dans sa clôture ; un geste fait là-bas fait relire la liste. */
-  protected async open(closesAt: string, group: PointageClosureGroupView): Promise<void> {
+  /**
+   * Les bons du client dans cette clôture, tous groupes confondus : la
+   * commande gardée d'un doublon se choisit parmi eux.
+   */
+  protected siblingsOf(card: ClosureCard, payerCompanyId: string): readonly KeptOrderChoice[] {
+    return card.rows
+      .filter((row) => row.group.payerCompanyId === payerCompanyId)
+      .flatMap((row) => row.orders)
+      .map((line) => ({
+        orderId: line.orderId,
+        label: `${line.orderNumber} — livré le ${line.received} — ${line.total}`,
+      }));
+  }
+
+  /** Un rattrapage est proposé : il se dit, et le bon porte désormais son écart. */
+  protected async onProposed(): Promise<void> {
+    this.notify.success('Proposée : une autre personne doit la valider.');
+    await this.load();
+  }
+
+  /**
+   * « Émettre la facture de cette clôture » : la route de la facture émet la
+   * clôture entière ; seul ce qu'elle a fait pour ce client est dit.
+   */
+  protected async issue(row: GroupRow): Promise<void> {
     const entityId = this.entityId();
-    if (entityId === null) {
+    if (!this.canIssue() || entityId === null || this.busy() !== null) {
       return;
     }
-    const changed = await this.panels.open<ClosurePayerPanelData, boolean>(ClosurePayerPanel, {
-      data: {
-        entityId,
-        closesAt,
-        payerCompanyId: group.payerCompanyId,
-        payerName: group.payerName,
+    await this.gesture(
+      row.key,
+      async () => {
+        const report = await this.invoices.issue({
+          legalEntityId: entityId,
+          periodClosesAt: row.closesAt,
+        });
+        const outcome = issueOutcomeFor(report, row.group.payerCompanyId);
+        if (outcome.issued) {
+          this.notify.success(outcome.text);
+        } else {
+          this.notify.refused(new Error(outcome.text), outcome.text);
+        }
       },
-    }).closed;
-    if (changed === true) {
-      await this.load();
-    }
+      'La facture n’a pas pu être émise.',
+    );
   }
 
   // Le contexte d'un `foldCell` n'est pas typé : on entre par une méthode qui
@@ -432,6 +509,9 @@ function cardOf(closure: PointageClosureView): ClosureCard {
       badge: verdictBadge(group.verdict, closure.passed, group.resumedOn),
       retained:
         group.verdict === 'retained' ? retainedSentence(group.retainedUntil, closure.passed) : null,
+      blockers: group.verdict === 'retained' ? blockersSentence(group.orderBlockers) : null,
+      issuable: closure.passed && group.verdict === 'retained' && group.toPointCount === 0,
+      closesAt: closure.closesAt,
     })),
   };
 }

@@ -54,3 +54,22 @@
 .clt-qualifier {
   color: var(--fold-color-text-muted);
 }
+
+.clt-blockers {
+  margin: 0;
+  padding-inline-start: var(--fold-space-lg);
+}
+
+/* La note du pointage d'une facture, ouverte à la demande. */
+.clt-note {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--fold-space-sm);
+  margin-block-end: var(--fold-space-sm);
+}
+
+.clt-note-text {
+  color: var(--fold-color-text-secondary);
+  font-size: var(--fold-text-sm);
+}

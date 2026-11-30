@@ -4,8 +4,9 @@
     est signalé au superviseur.
   </p>
 
-  <!-- Une recherche de client pour « À constater » et « Clôtures » ; les autres
-       onglets sont paginés au serveur et ne la suivent pas. -->
+  <!-- Une recherche de client pour tous les onglets qui listent des clients :
+       « À constater » et « Clôtures » filtrent leur liste, les onglets paginés
+       la passent au serveur, avant la pagination. -->
   <fold-search
     placeholder="Chercher un client : enseigne ou raison sociale"
     ariaLabel="Chercher un client dans les rattrapages"
@@ -40,19 +41,19 @@
 
     <fold-tab-panel [tabs]="bar" key="to-approve">
       @if (tab() === 'to-approve') {
-        <app-proposals-to-approve-tab (countChange)="awaiting.set($event)" />
+        <app-proposals-to-approve-tab [search]="search()" (countChange)="awaiting.set($event)" />
       }
     </fold-tab-panel>
 
     <fold-tab-panel [tabs]="bar" key="mine">
       @if (tab() === 'mine') {
-        <app-my-proposals-tab />
+        <app-my-proposals-tab [search]="search()" />
       }
     </fold-tab-panel>
 
     <fold-tab-panel [tabs]="bar" key="open-stops">
       @if (tab() === 'open-stops') {
-        <app-open-stops-tab />
+        <app-open-stops-tab [search]="search()" />
       }
     </fold-tab-panel>
 
