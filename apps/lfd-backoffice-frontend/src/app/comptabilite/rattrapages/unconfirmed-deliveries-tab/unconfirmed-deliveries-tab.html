@@ -11,7 +11,7 @@
 } @else if (orders().length === 0) {
   <fold-empty-state
     title="Aucun bon à constater"
-    subtitle="Toutes les commandes servies avant aujourd’hui ont leur retrait enregistré : aucune ne manque à une facture."
+    subtitle="Toutes les commandes servies jusqu’à aujourd’hui ont leur retrait enregistré : aucune ne manque à une facture."
   >
     <fold-icon empty-icon name="check" />
   </fold-empty-state>
@@ -66,9 +66,7 @@
     <ng-template foldCell="company" let-row>
       <span class="udt-client">
         <span class="udt-client-name" data-client-name>{{ of(row).clientName }}</span>
-        @if (of(row).legalName; as legal) {
-          <span class="udt-client-legal" data-client-legal>{{ legal }}</span>
-        }
+        <span class="udt-client-legal" data-client-legal>{{ of(row).legalName }}</span>
         <a
           class="udt-client-sheet"
           [routerLink]="['/comptes-clients', of(row).order.companyId]"

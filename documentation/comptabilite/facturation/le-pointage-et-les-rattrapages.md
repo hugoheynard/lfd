@@ -94,7 +94,7 @@ titre, six onglets, dans cet ordre : « À constater » (celui qui s'ouvre),
 
 #### Onglet « À constater » (par défaut)
 
-Les bons servis avant aujourd'hui dont personne n'a enregistré le retrait.
+Les bons servis jusqu'à aujourd'hui **inclus** dont personne n'a enregistré le retrait : ceux du jour à acheminer y sont aussi (décidé par Hugo le 2026-11-30).
 C'est là que vit une commande qui ne partira jamais : elle n'est dans aucune
 clôture, qui ne prend que des bons soldés ou remis.
 
@@ -276,7 +276,7 @@ Chaque geste demande un **motif** dans une liste fermée, et un texte libre
 > commande dans « À constater ».
 
 - **Quand** : une commande en **retrait**, ou en **livraison jamais mise sur
-  une tournée**, servie avant aujourd'hui, jamais remise.
+  une tournée**, servie aujourd'hui ou avant, jamais remise.
 - **La saisie** : le motif (« Geste non réalisé sur l'application staff »,
   proposé en premier, « Scan raté », « Livreur sans réseau », « Remis sans
   passer au comptoir », « Autre »), une précision facultative (obligatoire

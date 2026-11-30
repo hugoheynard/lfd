@@ -18,6 +18,7 @@
  */
 import { orderPretaxCents } from "@lfd/money";
 import {
+  addDays,
   instantToLocal,
   weekdayOf,
   type CollectionCycleView,
@@ -1228,7 +1229,7 @@ describe("facturer chaque bon dans le mois de sa livraison (lot ZL)", () => {
     const waiting = jsonBody<UnconfirmedDeliveriesView>(
       await staff().get("/admin/accounting/unconfirmed-deliveries").expect(200),
     );
-    expect(waiting.before).toBe(lastDayOf(closesAt));
+    expect(waiting.before).toBe(addDays(lastDayOf(closesAt), 1));
     expect(waiting.orders).toEqual([
       expect.objectContaining({
         orderNumber: order.orderNumber,

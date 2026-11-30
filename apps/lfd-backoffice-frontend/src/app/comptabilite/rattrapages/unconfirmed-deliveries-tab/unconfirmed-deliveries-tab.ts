@@ -62,8 +62,8 @@ interface UnconfirmedRow {
   readonly mode: string;
   /** L'enseigne, ou la raison sociale quand il n'y en a pas — en gras. */
   readonly clientName: string;
-  /** La raison sociale sous l'enseigne ; `null` quand elle est déjà le nom. */
-  readonly legalName: string | null;
+  /** La raison sociale, sous l'enseigne. */
+  readonly legalName: string;
   /** Le total commandé HT. */
   readonly total: string;
   /** Une livraison qui a été sur une tournée : par l'arrêt de sa tournée. */
@@ -76,7 +76,7 @@ interface UnconfirmedRow {
 
 /**
  * **Rattrapages › À constater** (doc `le-pointage-et-les-rattrapages.md`) :
- * les bons servis avant aujourd'hui dont personne n'a constaté le retrait —
+ * les bons servis jusqu'à aujourd'hui inclus dont personne n'a constaté le retrait —
  * ils ne sont dans aucune facture tant qu'on ne l'a pas fait. Une livraison
  * qui a été sur une tournée se rattrape par l'arrêt de sa tournée : sa ligne
  * mène à « Arrêts ouverts ». Une livraison jamais mise sur une tournée (aucune
@@ -121,7 +121,19 @@ export class UnconfirmedDeliveriesTab {
   /** « Par l'arrêt de sa tournée » : la page ouvre l'onglet « Arrêts ouverts ». */
   readonly openStops = output();
 
-  protected readonly orders = signal<readonly UnconfirmedDeliveryView[]>([]);
+  /** La liste servie, moins les lignes enregistrées ici même (cf. `recorded`). */
+  protected readonly orders = computed<readonly UnconfirmedDeliveryView[]>(() => {
+    const recorded = this.recorded();
+    return this.served().filter((order) => !recorded.has(order.orderId));
+  });
+  private readonly served = signal<readonly UnconfirmedDeliveryView[]>([]);
+  /**
+   * Les commandes dont le retrait vient d'être enregistré depuis cet onglet.
+   * La commande se solde un instant plus tard, par un abonné durable du
+   * retrait : une relecture faite aussitôt la rend encore « à constater ». La
+   * ligne reste donc retirée tant que l'onglet est ouvert.
+   */
+  private readonly recorded = signal<ReadonlySet<string>>(new Set());
   protected readonly loading = signal(true);
   protected readonly loadError = signal<string | null>(null);
 
@@ -184,7 +196,7 @@ export class UnconfirmedDeliveriesTab {
     this.loading.set(true);
     this.loadError.set(null);
     try {
-      this.orders.set((await this.api.unconfirmedDeliveries()).orders);
+      this.served.set((await this.api.unconfirmedDeliveries()).orders);
     } catch (caught) {
       this.loadError.set(httpErrorMessage(caught, 'Les bons à constater sont illisibles.'));
     } finally {
@@ -200,8 +212,9 @@ export class UnconfirmedDeliveriesTab {
     if (done !== true) {
       return;
     }
-    // La ligne sort tout de suite ; la relecture confirme ce que le serveur sait.
-    this.orders.update((list) => list.filter((row) => row.orderId !== order.orderId));
+    // La ligne sort tout de suite, et ne revient pas sur une relecture faite
+    // avant que la commande soit soldée.
+    this.recorded.update((ids) => new Set([...ids, order.orderId]));
     this.notify.success(
       order.fulfillmentMethod === 'delivery'
         ? `Livraison de la commande ${order.orderNumber} enregistrée.`
@@ -321,16 +334,17 @@ function sortRows(rows: readonly UnconfirmedRow[], sort: FoldTableSort): readonl
   });
 }
 
-/** L'enseigne en gras, et la raison sociale dessous quand elle en diffère. */
+/**
+ * Les trois lignes du client, toujours (décidé par Hugo le 2026-11-30) :
+ * l'enseigne en gras — la raison sociale quand il n'y en a pas —, puis la
+ * raison sociale, puis « Voir la fiche ».
+ */
 function clientOf(order: UnconfirmedDeliveryView): {
   readonly clientName: string;
-  readonly legalName: string | null;
+  readonly legalName: string;
 } {
   const trade = order.companyTradeName.trim();
-  if (trade === '' || trade === order.companyName) {
-    return { clientName: order.companyName, legalName: null };
-  }
-  return { clientName: trade, legalName: order.companyName };
+  return { clientName: trade === '' ? order.companyName : trade, legalName: order.companyName };
 }
 
 /** « retirée en partie, reste prévu le 3 déc. 2026 » — rien quand rien n'a été retiré. */

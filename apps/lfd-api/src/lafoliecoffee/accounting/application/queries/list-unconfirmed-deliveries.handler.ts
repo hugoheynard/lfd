@@ -1,5 +1,5 @@
 import type { UnconfirmedDeliveriesView } from "@lfd/contracts";
-import { instantToLocal } from "@lfd/contracts";
+import { addDays, instantToLocal } from "@lfd/contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { OrdersOnRoundReader } from "../../../../delivery/channels/commerce/index.js";
@@ -15,8 +15,8 @@ import { ListUnconfirmedDeliveriesQuery } from "./list-unconfirmed-deliveries.qu
  *
  * Depuis que la facture ne prend que les bons LIVRÉS, un bon dont personne
  * n'a constaté la remise n'est facturé nulle part ; sans cette liste, il
- * disparaîtrait en silence. « Passé » se juge au jour de Paris : le bon du
- * jour n'y entre que le lendemain.
+ * disparaîtrait en silence. La liste prend les bons jusqu'à aujourd'hui
+ * inclus, au jour de Paris : ceux du jour à acheminer y sont aussi.
  *
  * Chaque livraison dit si elle a déjà été sur une tournée (la livraison le
  * sait) : sinon, son retrait s'enregistre depuis sa ligne. Chaque ligne dit
@@ -36,8 +36,10 @@ export class ListUnconfirmedDeliveriesHandler implements IQueryHandler<
   ) {}
 
   async execute(): Promise<UnconfirmedDeliveriesView> {
-    const today = instantToLocal(this.clock.now()).day;
-    const orders = await this.reader.servedBefore(today);
+    // Les commandes du jour comprises (décidé par Hugo le 2026-11-30) : la
+    // comptabilité voit aussi ce qui est à acheminer aujourd'hui.
+    const tomorrow = addDays(instantToLocal(this.clock.now()).day, 1);
+    const orders = await this.reader.servedBefore(tomorrow);
     const onRound = await this.rounds.everOnRound(
       orders
         .filter((order) => order.fulfillmentMethod === "delivery")
@@ -45,7 +47,7 @@ export class ListUnconfirmedDeliveriesHandler implements IQueryHandler<
     );
     const pending = await this.proposals.pendingAmong(orders.map((order) => order.orderId));
     return {
-      before: today,
+      before: tomorrow,
       orders: orders.map((order) =>
         unconfirmedDeliveryView(order, {
           everOnRound: onRound.has(order.orderId),

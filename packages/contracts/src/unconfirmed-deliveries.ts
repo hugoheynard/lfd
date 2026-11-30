@@ -1,7 +1,7 @@
 /**
  * **Les bons à constater** (plan
  * `documentation/comptabilite/facturation/plan-zero-faille.md`, lot ZL) :
- * les bons au compte dont le jour de service est passé et dont aucune remise
+ * les bons au compte dont le jour de service est aujourd'hui ou passé, et dont aucune remise
  * n'a été attestée. Ils ne sont dans aucune facture tant qu'on ne l'a pas
  * fait — cette liste est ce qui empêche qu'ils y manquent en silence.
  * Types seulement : aucune valeur, rien n'entre dans le paquet exécuté.
@@ -53,7 +53,10 @@ export interface UnconfirmedDeliveryView {
 
 /** `GET admin/accounting/unconfirmed-deliveries` — du jour le plus ancien au plus récent. */
 export interface UnconfirmedDeliveriesView {
-  /** `AAAA-MM-JJ` — aujourd'hui à Paris : les bons d'un jour ANTÉRIEUR sont listés. */
+  /**
+   * `AAAA-MM-JJ` — demain à Paris : les bons d'un jour ANTÉRIEUR sont listés,
+   * ceux du jour compris.
+   */
   readonly before: string;
   readonly orders: readonly UnconfirmedDeliveryView[];
 }

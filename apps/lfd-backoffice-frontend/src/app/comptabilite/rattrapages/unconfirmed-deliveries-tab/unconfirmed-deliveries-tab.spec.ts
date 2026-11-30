@@ -215,11 +215,27 @@ describe('UnconfirmedDeliveriesTab', () => {
     );
   });
 
-  it('sans enseigne, la raison sociale est le nom, sans ligne en double', async () => {
+  it('sans enseigne, toujours trois lignes : la raison sociale en gras, puis dessous', async () => {
     const { page } = await render({ lists: [[order()]], permissions: READER });
 
     expect(page.querySelector('[data-client-name]')?.textContent?.trim()).toBe('Café des Arts');
-    expect(page.querySelector('[data-client-legal]')).toBeNull();
+    expect(page.querySelector('[data-client-legal]')?.textContent?.trim()).toBe('Café des Arts');
+    expect(page.querySelector('[data-client-sheet]')).not.toBeNull();
+  });
+
+  it('une ligne enregistrée ne revient pas sur une relecture faite avant que la commande soit soldée', async () => {
+    const { fixture, page, toasts } = await render({
+      lists: [[order()], [order()]],
+      permissions: WRITER,
+      dialogOutcome: true,
+    });
+
+    page.querySelector<HTMLButtonElement>('[data-record-handover="ord_1"]')?.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(toasts).toEqual(['Retrait de la commande CMD-2026-0042 enregistré.']);
+    expect(page.textContent).toContain('Aucun bon à constater');
   });
 
   it('le total commandé se dit HT', async () => {

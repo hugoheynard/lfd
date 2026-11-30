@@ -55,7 +55,7 @@ function row(overrides: Partial<UnconfirmedDelivery>): UnconfirmedDelivery {
 }
 
 describe("ListUnconfirmedDeliveries — les bons à constater (lot ZL)", () => {
-  it("juge « passé » au jour de PARIS : à 00h30 le 1er novembre, le 31 octobre est passé", async () => {
+  it("prend les bons jusqu'à aujourd'hui inclus, au jour de PARIS : à 00h30 le 1er novembre, le 1er est compris", async () => {
     const reader = new AskedReader();
     reader.rows = [
       {
@@ -82,8 +82,8 @@ describe("ListUnconfirmedDeliveries — les bons à constater (lot ZL)", () => {
 
     const view = await handler.execute();
 
-    expect(reader.asked).toEqual(["2026-11-01"]);
-    expect(view.before).toBe("2026-11-01");
+    expect(reader.asked).toEqual(["2026-11-02"]);
+    expect(view.before).toBe("2026-11-02");
     expect(view.orders.map((order) => order.orderNumber)).toEqual(["ORD-1"]);
     // La passation et le payeur figé servent au tri par période, pas à l'écran.
     expect(Object.keys(view.orders[0] ?? {})).not.toContain("placedAt");
