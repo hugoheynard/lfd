@@ -432,6 +432,22 @@ range la saisie, il ne la juge pas. Le jugement reste celui de l'aperçu.
   Y ». Un refus nomme **la ligne** en cause quand il en vise une (`replaced_not_on_note`,
   `same_article`, `vat_rate_differs`) : le refus porte déjà le nom de
   l'article.
+- **Le total se simule en direct** (Hugo, 2026-11-30) : dès que les lignes
+  sont complètes, chaque changement (une quantité, un remplaçant, le choix du
+  prix) relit l'aperçu après une courte pause, et la fenêtre montre sous la
+  saisie « Le client paie X → Y TTC (écart ±Z) », la remise de plafond, ou
+  le refus tel quel. C'est l'aperçu d'aujourd'hui, sans écriture.
+- **Un seul écran** (Hugo, 2026-11-30) : le récapitulatif disparaît, la
+  simulation le remplace. « Proposer » envoie le `seen` de la simulation
+  affichée ; il est grisé tant qu'elle se recalcule, qu'elle est refusée, ou
+  que la saisie a changé depuis sa lecture. Le serveur refait l'aperçu et
+  refuse un `seen` qui n'est plus vrai, comme aujourd'hui. Ce point remplace
+  le « Proposer → récapitulatif → Valider » du § 3 et du schéma du § 6.1.
+- **« Remplacement complet »**, une case par ligne (Hugo, 2026-11-30) :
+  cochée, la quantité remplacée prend tout ce que le bon porte de l'article,
+  et la quantité du remplaçant la même valeur (même unité : sinon, seule la
+  quantité remplacée est remplie). Les quantités restent modifiables ; en
+  changer une décoche la case.
 - La liste des rattrapages montre un petit « Brouillon » sur la commande qui
   en a un ouvert (lu par la même requête que les propositions en attente).
 
