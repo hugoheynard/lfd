@@ -232,6 +232,13 @@
                         <a [routerLink]="['/commandes', line(o).orderId]">{{
                           line(o).orderNumber
                         }}</a>
+                        @if (line(o).order.hasDraft === true) {
+                          <fold-badge
+                            content="Brouillon"
+                            variant="warning"
+                            [attr.data-order-draft]="line(o).orderId"
+                          />
+                        }
                       </ng-template>
                       <ng-template foldCell="settled" let-o>{{ line(o).settled }}</ng-template>
                       <ng-template foldCell="total" let-o>{{ line(o).total }}</ng-template>

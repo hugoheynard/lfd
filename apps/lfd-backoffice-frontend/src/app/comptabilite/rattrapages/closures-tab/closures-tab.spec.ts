@@ -277,6 +277,17 @@ describe('ClosuresTab', () => {
     expect(page.querySelectorAll('[data-order-to-point]')).toHaveLength(2);
   });
 
+  it('un bon qui a un brouillon de remplacement porte « Brouillon »', async () => {
+    const withOrders = group({
+      orders: [{ ...orderOf('a', '2026-11-03', false), hasDraft: true }, orderOf('b', null, false)],
+    });
+    const { page } = await render({ views: [viewOf([upcoming({ groups: [withOrders] })])] });
+
+    const drafts = [...page.querySelectorAll('[data-order-draft]')];
+    expect(drafts.map((el) => el.getAttribute('data-order-draft'))).toEqual(['a']);
+    expect(drafts[0]?.textContent).toContain('Brouillon');
+  });
+
   it('les bons d’un sous-compte ont leur table, sous un sous-titre, après ceux du payeur', async () => {
     const chalet = { tradeName: 'Chalet Tutelière', legalName: 'SAS Tutelière' };
     const withSites = group({

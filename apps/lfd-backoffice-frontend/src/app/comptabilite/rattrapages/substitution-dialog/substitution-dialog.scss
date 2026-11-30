@@ -1,12 +1,18 @@
 .sd-body,
-.sd-preview {
+.sd-preview,
+.sd-line {
   display: flex;
   flex-direction: column;
   gap: var(--fold-space-lg);
 }
 
-.sd-pair {
+.sd-pair,
+.sd-draft {
   display: flex;
   flex-wrap: wrap;
   gap: var(--fold-space-md);
+}
+
+.sd-draft {
+  align-items: center;
 }

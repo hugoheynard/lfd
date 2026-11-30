@@ -16,6 +16,9 @@ import type {
   ProposeDeliveredSupplementPayload,
   ProposeObservedCancellationPayload,
   PreviewSubstitutionPayload,
+  SaveSubstitutionDraftPayload,
+  SubstitutionDraftResponse,
+  SubstitutionDraftSavedView,
   ProposeSubstitutionPayload,
   RejectAdjustmentProposalPayload,
   SubstitutionPreviewView,
@@ -307,6 +310,36 @@ export class AccountingAdjustmentsService {
     intentKey: string,
   ): Promise<CreatedIdResponse> {
     return this.propose(orderGestureUrl(orderId, 'substitution'), payload, intentKey);
+  }
+
+  /** `GET …/orders/:orderId/substitution/draft` — le brouillon ouvert du remplacement, ou `null`. */
+  async substitutionDraft(orderId: string): Promise<SubstitutionDraftResponse> {
+    return firstValueFrom(
+      this.http.get<SubstitutionDraftResponse>(`${orderGestureUrl(orderId, 'substitution')}/draft`),
+    );
+  }
+
+  /**
+   * `PUT …/orders/:orderId/substitution/draft` — la saisie entière, avec la
+   * révision lue (`0` : aucun brouillon). 409 : un collègue l'a modifié.
+   */
+  async saveSubstitutionDraft(
+    orderId: string,
+    payload: SaveSubstitutionDraftPayload,
+  ): Promise<SubstitutionDraftSavedView> {
+    return firstValueFrom(
+      this.http.put<SubstitutionDraftSavedView>(
+        `${orderGestureUrl(orderId, 'substitution')}/draft`,
+        payload,
+      ),
+    );
+  }
+
+  /** `POST …/orders/:orderId/substitution/draft/abandon` — « Abandonner le brouillon ». */
+  async abandonSubstitutionDraft(orderId: string): Promise<void> {
+    await firstValueFrom(
+      this.http.post<void>(`${orderGestureUrl(orderId, 'substitution')}/draft/abandon`, {}),
+    );
   }
 
   /** `GET …/proposals?status=&mine=&page=&pageSize=` — « À valider » et « Mes propositions ». */

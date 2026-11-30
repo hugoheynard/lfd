@@ -1,13 +1,41 @@
 <fold-panel-header title="Un article remplacé" [subtitle]="subtitle()" closeLabel="Fermer" />
 
 <fold-panel-body>
-  @if (loading() && note() === null) {
+  @if (loading()) {
     <fold-loading message="Lecture du bon remis…" />
-  } @else if (note() !== null && step() === 'input') {
+  } @else if (note() !== null) {
     <div class="sd-body" data-substitution-input>
+      <div class="sd-draft" aria-live="polite">
+        <span data-substitution-draft-status>{{ draftStatus() }}</span>
+        @if (hasDraft()) {
+          <button
+            foldButton
+            size="sm"
+            emphasis="outline"
+            intent="neutral"
+            type="button"
+            data-substitution-abandon-draft
+            [disabled]="draftSaving() || saving()"
+            (click)="abandonDraft()"
+          >
+            Abandonner le brouillon
+          </button>
+        }
+      </div>
+      @if (noteChanged()) {
+        <fold-callout appearance="inset" variant="warning" data-substitution-note-changed>
+          Le bon a changé depuis ce brouillon : vérifiez les lignes.
+        </fold-callout>
+      }
+      @if (draftError(); as message) {
+        <fold-callout appearance="inset" variant="alert" announce data-substitution-draft-error>
+          {{ message }}
+        </fold-callout>
+      }
+
       <fold-callout appearance="inset" variant="info">
-        Un article manquait, et un autre est parti à sa place sans être saisi. Le bon remis perd
-        l’article remplacé ; le remplaçant entre par un complément, au prix que vous choisissez.
+        Un article manquait, et un autre est parti à sa place sans être saisi. Le bon remis perd les
+        articles remplacés ; les remplaçants entrent par un complément, au prix que vous choisissez.
       </fold-callout>
 
       @if (replacedOptions().length === 0) {
@@ -15,72 +43,119 @@
           Aucune ligne du bon remis n’est partie : rien à remplacer.
         </fold-callout>
       } @else {
-        <div class="sd-pair">
-          <fold-listbox
-            label="Article remplacé"
-            required
-            placeholder="Choisir une ligne du bon remis"
-            [options]="replacedOptions()"
-            [value]="replacedSku()"
-            (selectionChange)="chooseReplaced($event)"
-            data-substitution-replaced
-          />
-          <fold-number-input
-            integer
-            required
-            [label]="replacedQuantityLabel()"
-            [min]="1"
-            [max]="replacedMax()"
-            [(value)]="replacedQuantity"
-            data-substitution-replaced-quantity
-          />
+        @for (row of rows(); track row.line.key) {
+          <fold-fieldset
+            appearance="border"
+            [legend]="'Article remplacé ' + row.position"
+            [attr.data-substitution-line]="row.position"
+          >
+            <div class="sd-line">
+              <div class="sd-pair">
+                <fold-listbox
+                  label="Article remplacé"
+                  required
+                  placeholder="Choisir une ligne du bon remis"
+                  [options]="replacedOptions()"
+                  [value]="row.line.replacedSku"
+                  (selectionChange)="chooseReplaced(row.line.key, $event)"
+                  data-substitution-replaced
+                />
+                <fold-number-input
+                  integer
+                  required
+                  [label]="row.replacedQuantityLabel"
+                  [min]="1"
+                  [max]="row.replacedMax"
+                  [value]="row.line.replacedQuantity"
+                  (valueChange)="setReplacedQuantity(row.line.key, $event)"
+                  data-substitution-replaced-quantity
+                />
+              </div>
+
+              @if (catalog() === 'failed') {
+                <!-- Le catalogue ne se lit pas : on garde la saisie de la référence. -->
+                <fold-input
+                  label="Référence du remplaçant"
+                  required
+                  hint="Le catalogue n’a pas pu être lu : tapez le SKU de l’article parti à la place."
+                  [value]="row.line.replacementSku"
+                  (valueChange)="typeReplacement(row.line.key, $event)"
+                  data-substitution-replacement
+                />
+              } @else {
+                <fold-combobox
+                  label="Article parti à la place"
+                  required
+                  placeholder="Chercher un produit : nom ou référence"
+                  emptyText="Aucun produit ne correspond."
+                  loadingText="Chargement du catalogue…"
+                  hint="Son unité de vente se pose d’elle-même ; la simulation le nomme."
+                  [loading]="catalog() === null"
+                  [options]="replacementOptions()"
+                  [value]="row.line.replacementSku === '' ? null : row.line.replacementSku"
+                  (selectionChange)="chooseReplacement(row.line.key, $event)"
+                  data-substitution-replacement-search
+                />
+              }
+              <div class="sd-pair">
+                <fold-listbox
+                  label="Unité du remplaçant"
+                  required
+                  [options]="unitOptions"
+                  [value]="row.line.replacementUnit"
+                  (selectionChange)="chooseUnit(row.line.key, $event)"
+                  data-substitution-unit
+                />
+                <fold-number-input
+                  integer
+                  required
+                  [label]="row.replacementQuantityLabel"
+                  [min]="1"
+                  [value]="row.line.replacementQuantity"
+                  (valueChange)="setReplacementQuantity(row.line.key, $event)"
+                  data-substitution-replacement-quantity
+                />
+              </div>
+              <div class="sd-pair">
+                <fold-checkbox
+                  label="Remplacement complet"
+                  hint="Tout ce que le bon porte de l’article, remplacé à l’identique."
+                  [checked]="row.line.complete"
+                  (checkedChange)="setComplete(row.line.key, $event)"
+                  data-substitution-complete
+                />
+                @if (rows().length > 1) {
+                  <button
+                    foldButton
+                    size="sm"
+                    emphasis="outline"
+                    intent="neutral"
+                    type="button"
+                    data-substitution-remove-line
+                    (click)="removeLine(row.line.key)"
+                  >
+                    Retirer la ligne
+                  </button>
+                }
+              </div>
+            </div>
+          </fold-fieldset>
+        }
+        <div>
+          <button
+            foldButton
+            emphasis="outline"
+            type="button"
+            data-substitution-add-line
+            (click)="addLine()"
+          >
+            Ajouter un article remplacé
+          </button>
         </div>
       }
 
-      @if (catalog() === 'failed') {
-        <!-- Le catalogue ne se lit pas : on garde la saisie de la référence. -->
-        <fold-input
-          label="Référence du remplaçant"
-          required
-          hint="Le catalogue n’a pas pu être lu : tapez le SKU de l’article parti à la place."
-          [(value)]="replacementSku"
-          data-substitution-replacement
-        />
-      } @else {
-        <fold-combobox
-          label="Article parti à la place"
-          required
-          placeholder="Chercher un produit : nom ou référence"
-          emptyText="Aucun produit ne correspond."
-          loadingText="Chargement du catalogue…"
-          hint="Son unité de vente se pose d’elle-même ; l’aperçu le nomme."
-          [loading]="catalog() === null"
-          [options]="replacementOptions()"
-          (selectionChange)="chooseReplacement($event)"
-          data-substitution-replacement-search
-        />
-      }
-      <div class="sd-pair">
-        <fold-listbox
-          label="Unité du remplaçant"
-          required
-          [options]="unitOptions"
-          [value]="replacementUnit()"
-          (selectionChange)="replacementUnit.set($event)"
-          data-substitution-unit
-        />
-        <fold-number-input
-          integer
-          required
-          [label]="replacementQuantityLabel()"
-          [min]="1"
-          [(value)]="replacementQuantity"
-          data-substitution-replacement-quantity
-        />
-      </div>
-
       <fold-listbox
-        label="Prix du remplaçant"
+        label="Prix des remplaçants"
         required
         placeholder="Choisir un prix"
         [options]="pricingOptions"
@@ -111,67 +186,65 @@
           Le texte dépasse {{ reason.max }} caractères.
         </fold-callout>
       }
-    </div>
-  } @else if (note() !== null) {
-    <div class="sd-body" data-substitution-summary>
-      @if (preview.previewing()) {
-        <fold-loading message="Lecture de l’aperçu…" />
-      } @else if (preview.error(); as message) {
-        <fold-callout variant="alert" announce data-substitution-preview-error>
-          {{ message }}
-          <button
-            actions
-            foldButton
-            size="sm"
-            emphasis="outline"
-            type="button"
-            (click)="readPreview()"
-          >
-            Réessayer
-          </button>
-        </fold-callout>
-      } @else if (refused(); as message) {
-        <fold-callout variant="alert" announce data-substitution-refused>{{
-          message
-        }}</fold-callout>
-      } @else if (possible(); as view) {
-        <div class="sd-preview" data-substitution-preview>
-          <fold-data-table
-            [caption]="'Le bon ' + view.noteNumber + ' perd l’article remplacé'"
-            narrowLayout="cards"
-            zebra
-            [columns]="correctionColumns"
-            [rows]="view.correctionLines"
-            [rowKey]="lineKey"
-          />
-          <fold-field-list>
-            <fold-field label="Facturable du bon remis">
-              <span data-substitution-note-change>{{ noteChange() }}</span>
-            </fold-field>
-          </fold-field-list>
-          <app-supplement-preview
-            [pricedAsOf]="view.pricedAsOf"
-            [pricedToday]="view.pricedToday === true"
-            [receivedOn]="view.receivedOn"
-            [lines]="view.supplementLines"
-            [discountCents]="view.discountCents"
-            [ceilingCents]="view.seen.ceilingCents"
-            [totalHtCents]="view.seen.supplement.totalHtCents"
-            [totalCents]="view.seen.supplement.totalCents"
-          />
-          <fold-field-list>
-            <fold-field label="Prix du remplaçant">
-              <span data-substitution-pricing-label>{{ pricingLabel() }}</span>
-            </fold-field>
-            <fold-field label="Ce que le client paie">
-              <strong data-substitution-client-change>{{ clientChange() }}</strong>
-            </fold-field>
-          </fold-field-list>
-        </div>
-        <fold-callout appearance="inset" variant="warning" data-substitution-guard>
-          {{ guard }}
-        </fold-callout>
-      }
+
+      <section class="sd-preview" aria-live="polite" data-substitution-simulation>
+        @if (simulating()) {
+          <fold-loading message="Calcul de la simulation…" data-substitution-simulating />
+        } @else if (preview.error(); as message) {
+          <fold-callout variant="alert" data-substitution-preview-error>
+            {{ message }}
+            <button
+              actions
+              foldButton
+              size="sm"
+              emphasis="outline"
+              type="button"
+              (click)="readPreview()"
+            >
+              Réessayer
+            </button>
+          </fold-callout>
+        } @else if (refused(); as message) {
+          <fold-callout variant="alert" data-substitution-refused>{{ message }}</fold-callout>
+        } @else if (possible(); as view) {
+          <div class="sd-preview" data-substitution-preview>
+            <fold-data-table
+              [caption]="'Le bon ' + view.noteNumber + ' perd les articles remplacés'"
+              narrowLayout="cards"
+              zebra
+              [columns]="correctionColumns"
+              [rows]="view.correctionLines"
+              [rowKey]="lineKey"
+            />
+            <fold-field-list>
+              <fold-field label="Facturable du bon remis">
+                <span data-substitution-note-change>{{ noteChange() }}</span>
+              </fold-field>
+            </fold-field-list>
+            <app-supplement-preview
+              [pricedAsOf]="view.pricedAsOf"
+              [pricedToday]="view.pricedToday === true"
+              [receivedOn]="view.receivedOn"
+              [lines]="view.supplementLines"
+              [discountCents]="view.discountCents"
+              [ceilingCents]="view.seen.ceilingCents"
+              [totalHtCents]="view.seen.supplement.totalHtCents"
+              [totalCents]="view.seen.supplement.totalCents"
+            />
+            <fold-field-list>
+              <fold-field label="Prix des remplaçants">
+                <span data-substitution-pricing-label>{{ pricingLabel() }}</span>
+              </fold-field>
+              <fold-field label="Ce que le client paie">
+                <strong data-substitution-client-change>{{ clientChange() }}</strong>
+              </fold-field>
+            </fold-field-list>
+            <fold-callout appearance="inset" variant="warning" data-substitution-guard>
+              {{ guard }}
+            </fold-callout>
+          </div>
+        }
+      </section>
 
       @if (error(); as message) {
         <fold-callout appearance="inset" variant="alert" announce data-substitution-error>
@@ -187,40 +260,17 @@
 </fold-panel-body>
 
 <fold-panel-footer align="end">
-  @if (step() === 'input') {
-    <button foldButton emphasis="outline" intent="neutral" type="button" (click)="close()">
-      Annuler
-    </button>
-    <button
-      foldButton
-      type="button"
-      data-substitution-propose
-      [disabled]="!canPropose()"
-      (click)="propose()"
-    >
-      Proposer
-    </button>
-  } @else {
-    <button
-      foldButton
-      emphasis="outline"
-      intent="neutral"
-      type="button"
-      data-substitution-edit
-      [disabled]="saving()"
-      (click)="edit()"
-    >
-      Modifier
-    </button>
-    <button
-      foldButton
-      type="button"
-      data-substitution-submit
-      [disabled]="!canSubmit()"
-      [loading]="saving()"
-      (click)="submit()"
-    >
-      Valider la proposition
-    </button>
-  }
+  <button foldButton emphasis="outline" intent="neutral" type="button" (click)="close()">
+    Annuler
+  </button>
+  <button
+    foldButton
+    type="button"
+    data-substitution-propose
+    [disabled]="!canSubmit()"
+    [loading]="saving()"
+    (click)="submit()"
+  >
+    Proposer
+  </button>
 </fold-panel-footer>
