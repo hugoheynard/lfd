@@ -383,6 +383,7 @@ bouge dès N2 : les tests se lancent alors à la racine.
   commande » ou « votre bon de commande » se confondraient avec eux.
   Proposé :
   - côté client : **« Votre référence de commande : PO-2026-0778 »** ;
-  - côté équipe : **« Réf. de commande du client »** ;
+  - côté équipe : **« Réf. de commande donnée par le client »** (Hugo,
+    2026-12-01) ;
   - jamais « référence client », qui désigne déjà l'encart en tête du
     dossier société.
