@@ -32,7 +32,7 @@ On recopie le numéro du client partout où la commande est écrite.
 
 ```mermaid
 flowchart LR
-  R["Fiche client<br/>☑ ce client donne un n° de commande<br/>☑ concerne aussi ses sites : Chalet A, Chalet C"] --> S["Saisie de la commande<br/>boutique ou équipe<br/>champ « Votre référence de commande », facultatif"]
+  R["Fiche client<br/>☑ ce client donne un n° de commande<br/>☑ concerne aussi ses sites<br/>sauf Chalet B"] --> S["Saisie de la commande<br/>boutique ou équipe<br/>champ « Votre référence de commande », facultatif"]
   S --> O["La commande<br/>ORD-1042 · externe PO-778"]
   O --> M["E-mail de confirmation"]
   O --> B["Bon de commande du client"]
@@ -43,7 +43,10 @@ flowchart LR
 
 - **Un réglage par client**, sur sa fiche : « Ce client donne un numéro de
   commande ». Sur un compte principal qui a des sites, une seconde case
-  « Concerne aussi ses sites » ouvre la liste des sites, à cocher un par un.
+  « Concerne aussi ses sites » fait **hériter** tous ses sites, y compris
+  ceux qu'il ouvrira plus tard. Un site peut déroger (oui ou non pour lui
+  seul), dans la liste des sites. Le champ étant facultatif, l'afficher en
+  trop gêne moins que l'oublier (Hugo, 2026-12-01).
 - **Le champ n'apparaît que là où le réglage est coché.** Il est
   **facultatif** : une commande sans numéro passe comme aujourd'hui.
 - **Un système à part** (Hugo, 2026-12-01). Il ne partage rien avec le
@@ -151,19 +154,26 @@ sheetDetails`. Celui-ci vient de `OrderSheetDetails`, déclaré par la
 
 ## 2. Décisions
 
-- **X1 — Le réglage est par société qui commande**, pas par payeur. Il est
-  rangé dans une table du contexte `account`,
-  `company_external_order_number`, avec `company_id` (PK), `enabled`,
-  `recorded_at` et la trace de l'agent. Pas de ligne = non. Le réglage du
-  principal **ne s'hérite pas** : la case « Concerne aussi ses sites »
-  écrit une ligne par site coché, dans la même transaction. Un site créé
-  plus tard n'est donc pas coché, et l'écran le dit.
-  _Pourquoi pas un héritage vivant (`company_follows`)_ : le choix est
-  site par site, c'est la demande. Un aspect suivi donnerait tout ou rien.
-- **X2 — Un geste**, `SetExternalOrderNumberScope(principalId, own,
-siteIds[])` (staff, droit de la fiche client en écriture). Il refuse un
-  site qui n'est pas un site de ce principal. Rejoué à l'identique, il
-  n'écrit rien. Sur un site seul, l'écran du site écrit sa propre ligne.
+- **X1 — Le réglage est par société qui commande, et les sites héritent**
+  (Hugo, 2026-12-01). Table du contexte `account`,
+  `company_external_order_number` : `company_id` (PK), `enabled` (la valeur
+  propre de la société), `sites_inherit` (sur un principal seulement :
+  « concerne aussi ses sites »), `recorded_at` et la trace de l'agent.
+  La valeur effective d'une société se lit dans cet ordre :
+  1. sa propre ligne, si elle en a une (pour un site, c'est une
+     **dérogation**) ;
+  2. sinon, `sites_inherit` de son principal, **au moment de la lecture**
+     (héritage vivant, profondeur 1) : un site ouvert plus tard suit ;
+  3. sinon, non.
+     _Pourquoi l'héritage plutôt qu'un choix site par site_ : la référence est
+     facultative à la commande. Un champ affiché et laissé vide ne bloque
+     personne ; un champ absent oblige à rappeler l'équipe.
+- **X2 — Un geste**, `SetExternalOrderNumberScope { companyId, own,
+sitesInherit, siteOverrides: { siteId, enabled | null }[] }` (staff,
+  droit de la fiche client en écriture). `null` rend le site à
+  l'héritage. Il refuse un site qui n'est pas un site de ce principal, et
+  `sitesInherit` sur une société qui a un principal. Rejoué à l'identique,
+  il n'écrit rien. Sur un site, l'écran du site règle sa dérogation.
 - **X3 — La commande porte le numéro** : colonne
   `orders.external_order_number`, nullable, `NULL` = aucun. Value object
   `ExternalOrderNumber` : texte rogné, de 1 à 50 caractères imprimables,
@@ -293,8 +303,8 @@ mail-copy:digest`).
     qui promettent « le même papier que l'écran ».
 - **X19 — Le réglage.**
   - X2 écrit un fait au journal (`company.external_order_number_set`).
-  - Décocher un site écrit `enabled = false`. L'absence de ligne veut dire
-    « jamais réglé », et se lit comme non.
+  - La dérogation d'un site est sa propre ligne ; la retirer rend le site
+    à l'héritage. Sans ligne et sans héritage, c'est non.
   - La colonne de trace entre au registre RGPD (porte 42) ; les textes de
     la boutique passent par `copy:digest` (porte 43).
 
