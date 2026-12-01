@@ -50,6 +50,11 @@ export interface IssuedInvoiceSummaryView {
   readonly periodClosesAt: string | null;
   /** « du 1er au 30 septembre 2026 » ; `null` hors facture de période. */
   readonly periodLabel: string | null;
+  /**
+   * Les commandes que la pièce porte. La fiche staff en tire ce qui reste à
+   * facturer. Toujours servi ; facultatif dans le type pour les fixtures.
+   */
+  readonly orderIds?: readonly string[];
   readonly totalHtCents: number;
   readonly totalVatCents: number;
   readonly totalTtcCents: number;

@@ -31,13 +31,22 @@
       </article>
 
       <article class="fac-tile">
-        <span class="fac-tile-label">Périodes closes</span>
-        <strong class="fac-tile-value">{{ euros(split().closedTotalCents) }}</strong>
-        <span class="fac-tile-note">
-          {{ closedPeriods().length }} mois clos, non facturé{{
-            closedPeriods().length > 1 ? 's' : ''
-          }}
-        </span>
+        <span class="fac-tile-label">Mois clos, non facturé</span>
+        @if (closedUninvoiced(); as pending) {
+          <strong class="fac-tile-value">{{ euros(pending.totalCents) }}</strong>
+          <span class="fac-tile-note">
+            @if (pending.count === 0) {
+              Tout est facturé
+            } @else {
+              {{ pending.count }} commande{{ pending.count > 1 ? 's' : '' }} au compte sans facture
+              — facturée{{ pending.count > 1 ? 's' : '' }} à {{ pending.count > 1 ? 'leur' : 'sa' }}
+              livraison
+            }
+          </span>
+        } @else {
+          <strong class="fac-tile-value">—</strong>
+          <span class="fac-tile-note">Factures illisibles : réessayer plus tard</span>
+        }
       </article>
 
       <article class="fac-tile">
@@ -109,7 +118,7 @@
       <header class="fac-head">
         <fold-icon name="calendar" size="sm" />
         <h2 class="fac-h2">Au compte</h2>
-        <span class="fac-head-note">à facturer</span>
+        <span class="fac-head-note">porté au compte</span>
         <strong class="fac-head-sum">
           {{ euros(split().openTotalCents + split().closedTotalCents) }}
         </strong>

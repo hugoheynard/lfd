@@ -6,6 +6,7 @@ import type { CompanyHierarchyView } from '@lfd/contracts';
 import { describe, expect, it } from 'vitest';
 
 import { PermissionsStore } from '../../auth/permissions.store';
+import { IssuedInvoicesService } from '../../comptabilite/issued-invoices.service';
 import { AdminOrdersService } from '../../commandes/orders.service';
 import { AdminCompaniesService } from '../../comptes-clients/admin-companies.service';
 import type { AdminCompanyDetail } from '../../comptes-clients/admin-company';
@@ -90,6 +91,10 @@ describe('ClientFacturationPage — le mode de facturation', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: AdminOrdersService, useValue: { list: () => Promise.resolve({ rows: [] }) } },
+        {
+          provide: IssuedInvoicesService,
+          useValue: { ofCompany: () => Promise.resolve({ invoices: [] }) },
+        },
         { provide: AdminCompaniesService, useValue: { getById: () => Promise.resolve(company()) } },
         { provide: PermissionsStore, useValue: { can: () => false } },
         {

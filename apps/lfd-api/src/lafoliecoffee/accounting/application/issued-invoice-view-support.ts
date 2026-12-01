@@ -149,6 +149,7 @@ export function summaryOf(
     period: period === null ? null : periodMonthOf(period.closesAt),
     periodClosesAt: period === null ? null : period.closesAt.toISOString(),
     periodLabel: period === null ? null : periodLabelOf(period),
+    orderIds: state.orders.map((order) => order.orderId),
     totalHtCents: state.vat.taxableBaseCents,
     totalVatCents: state.vat.vatCents,
     totalTtcCents: state.vat.totalCents,

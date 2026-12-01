@@ -27,6 +27,7 @@ import {
 import type { AdminCompanyDetail } from '../../comptes-clients/admin-company';
 import { CompanyDetailStore } from '../../comptes-clients/company-cache/company-detail.store';
 import { AdminOrdersService } from '../../commandes/orders.service';
+import { IssuedInvoicesService } from '../../comptabilite/issued-invoices.service';
 import { NotifyService } from '../../notify.service';
 import { periodCsv, periodFileName } from './billing-csv';
 import { CycleStatementCard } from './cycle-statement-card/cycle-statement-card';
@@ -43,6 +44,7 @@ import {
   ledgerRows,
   periodDueDate,
   splitForBilling,
+  uninvoicedClosed,
   yearOf,
   type LedgerRow,
   type YearGroup,
@@ -95,6 +97,7 @@ export class ClientFacturationPage {
   readonly id = input.required<string>();
 
   private readonly orders = inject(AdminOrdersService);
+  private readonly invoices = inject(IssuedInvoicesService);
   private readonly details = inject(CompanyDetailStore);
   private readonly router = inject(Router);
   private readonly notify = inject(NotifyService);
@@ -102,6 +105,8 @@ export class ClientFacturationPage {
   protected readonly state = signal<LoadState>('loading');
   private readonly rows = signal<readonly AdminOrderRow[]>([]);
   protected readonly company = signal<AdminCompanyDetail | null>(null);
+  /** Les commandes que les factures émises portent ; `null` si elles n'ont pas pu être lues. */
+  private readonly invoicedOrderIds = signal<ReadonlySet<string> | null>(null);
 
   /** Le payeur d'un site facturé chez lui (même règle que la carte du mode), sinon `null`. */
   protected readonly billedBy = computed(() => {
@@ -121,10 +126,14 @@ export class ClientFacturationPage {
     () => this.split().periods.find((period) => period.open) ?? null,
   );
 
-  /** Les périodes closes, la plus récente d'abord. */
-  protected readonly closedPeriods = computed(() =>
-    this.split().periods.filter((period) => !period.open),
-  );
+  /**
+   * Ce qu'aucune facture ne porte encore dans les mois clos — `null` si les
+   * factures n'ont pas pu être lues : la tuile ne devine pas.
+   */
+  protected readonly closedUninvoiced = computed(() => {
+    const invoiced = this.invoicedOrderIds();
+    return invoiced === null ? null : uninvoicedClosed(this.split(), invoiced);
+  });
 
   /**
    * Le registre, **par année**. Un exercice se lit année par année, et le
@@ -229,17 +238,33 @@ export class ClientFacturationPage {
       this.state.set('loading');
     }
     try {
-      const [rows, company] = await Promise.all([
+      const [rows, company, invoiced] = await Promise.all([
         this.orders.list({ companyId: id, limit: ORDERS_WINDOW }).then((page) => page.rows),
         this.details.get(id),
+        this.invoicedOrdersOf(id),
       ]);
       this.rows.set(rows);
+      this.invoicedOrderIds.set(invoiced);
       this.company.set(company ?? null);
       this.state.set('ready');
     } catch {
       if (!background) {
         this.state.set('error');
       }
+    }
+  }
+
+  /** Les commandes des factures (pas des avoirs) du compte ; `null` sur un échec, sans bloquer l'écran. */
+  private async invoicedOrdersOf(id: string): Promise<ReadonlySet<string> | null> {
+    try {
+      const { invoices } = await this.invoices.ofCompany(id);
+      return new Set(
+        invoices
+          .filter((invoice) => invoice.kind === 'invoice')
+          .flatMap((invoice) => invoice.orderIds ?? []),
+      );
+    } catch {
+      return null;
     }
   }
 }

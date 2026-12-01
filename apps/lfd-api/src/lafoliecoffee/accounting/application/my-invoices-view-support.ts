@@ -1,4 +1,8 @@
-import type { MyIssuedInvoicesView, MyIssuedInvoiceView } from "@lfd/contracts";
+import type {
+  IssuedInvoiceSummaryView,
+  MyIssuedInvoicesView,
+  MyIssuedInvoiceView,
+} from "@lfd/contracts";
 
 import type { Invoice } from "../domain/entities/invoice.js";
 import type { InvoicePeriodsReader } from "../domain/ports/invoice-periods.reader.js";
@@ -65,11 +69,17 @@ export async function myInvoicesViewOf(
       issuedOn: state.issuedOn,
       totalTtcCents: invoice.totalTtcCents,
       settlement,
-      view: { ...summaryOf(invoice, periods.get(invoice.id) ?? null, standing), settlement },
+      view: { ...clientSummaryOf(invoice, periods.get(invoice.id) ?? null, standing), settlement },
     };
   });
   return {
     invoices: filteredLedger(entries, filter).map((entry) => entry.view),
     amountDue: amountDueOf(entries),
   };
+}
+
+/** Le résumé que voit le client : sans les identifiants de commande, que seule la fiche staff lit. */
+function clientSummaryOf(...args: Parameters<typeof summaryOf>): IssuedInvoiceSummaryView {
+  const { orderIds: _staffOnly, ...summary } = summaryOf(...args);
+  return summary;
 }

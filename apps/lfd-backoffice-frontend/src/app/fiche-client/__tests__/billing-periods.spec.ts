@@ -6,6 +6,7 @@ import {
   monthOnly,
   periodDueDate,
   splitForBilling,
+  uninvoicedClosed,
   yearOf,
 } from '../facturation/billing-periods';
 
@@ -148,5 +149,31 @@ describe('le regroupement par année', () => {
 
   it('rend le mois seul pour le rail de gauche', () => {
     expect(monthOnly('2026-08')).toBe('août');
+  });
+});
+
+/**
+ * Régression : la tuile disait « 1 mois clos, non facturé » pour tout un mois
+ * dont la facture était émise — elle ne regardait que le calendrier.
+ */
+describe('ce qu’aucune facture ne porte dans les mois clos', () => {
+  const invoiced = order('2026-07-28T09:00:00', 4_096, 'not_required');
+  const awaitingDelivery = order('2026-07-31T09:00:00', 3_792, 'not_required', 'confirmed');
+  const thisMonth = order('2026-08-02T09:00:00', 1_000, 'not_required');
+  const byCard = order('2026-07-10T09:00:00', 2_000, 'paid');
+
+  it('ne compte que les commandes au compte des mois clos qu’aucune facture ne cite', () => {
+    const split = splitForBilling([invoiced, awaitingDelivery, thisMonth, byCard], NOW);
+
+    expect(uninvoicedClosed(split, new Set([invoiced.id]))).toEqual({
+      count: 1,
+      totalCents: 3_792,
+    });
+  });
+
+  it('dit zéro quand tout est facturé', () => {
+    const split = splitForBilling([invoiced], NOW);
+
+    expect(uninvoicedClosed(split, new Set([invoiced.id]))).toEqual({ count: 0, totalCents: 0 });
   });
 });

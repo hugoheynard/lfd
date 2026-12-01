@@ -221,3 +221,29 @@ export function ledgerRows(split: BillingSplit): readonly LedgerRow[] {
       };
     });
 }
+
+/** Ce qu'aucune facture ne porte encore, dans les périodes closes. */
+export interface UninvoicedClosed {
+  readonly count: number;
+  readonly totalCents: number;
+}
+
+/**
+ * **Les commandes au compte des mois clos qu'aucune facture ne porte** : une
+ * commande se facture à sa livraison, dans la période de son solde — un mois
+ * clos n'est donc pas un mois non facturé. Lu sur les commandes que les
+ * factures émises citent, jamais déduit du calendrier.
+ */
+export function uninvoicedClosed(
+  split: BillingSplit,
+  invoicedOrderIds: ReadonlySet<string>,
+): UninvoicedClosed {
+  const pending = split.periods
+    .filter((period) => !period.open)
+    .flatMap((period) => period.orders)
+    .filter((order) => !invoicedOrderIds.has(order.id));
+  return {
+    count: pending.length,
+    totalCents: pending.reduce((sum, order) => sum + order.totalCents, 0),
+  };
+}
