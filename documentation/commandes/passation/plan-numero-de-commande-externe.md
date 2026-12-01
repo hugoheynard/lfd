@@ -32,7 +32,7 @@ On recopie le numéro du client partout où la commande est écrite.
 
 ```mermaid
 flowchart LR
-  R["Fiche client<br/>☑ ce client donne un n° de commande<br/>☑ concerne aussi ses sites : Chalet A, Chalet C"] --> S["Saisie de la commande<br/>boutique ou équipe<br/>champ « Votre n° de commande », facultatif"]
+  R["Fiche client<br/>☑ ce client donne un n° de commande<br/>☑ concerne aussi ses sites : Chalet A, Chalet C"] --> S["Saisie de la commande<br/>boutique ou équipe<br/>champ « Votre référence de commande », facultatif"]
   S --> O["La commande<br/>ORD-1042 · externe PO-778"]
   O --> M["E-mail de confirmation"]
   O --> B["Bon de commande du client"]
@@ -61,7 +61,8 @@ flowchart LR
   numéro (c'est le montant que son logiciel attend en face de chaque bon de
   commande). Le total de la page est le HT de la facture. On n'empile rien
   sur la facture elle-même (décidé par Hugo le 2026-12-01).
-- **Corriger le numéro** est possible pour l'équipe tant que la
+- **Corriger le numéro** est possible, pour l'équipe comme pour le client
+  (depuis « Mes commandes »), tant que la
   comptabilité n'a pas pris la commande (facture, lot de prélèvement ou
   règlement). Après, la facture l'a figé. Un BL déjà remis prend une
   nouvelle version qui porte le bon numéro.
@@ -76,19 +77,19 @@ Dernière page du PDF, après les totaux et les mentions :
 ```
 Correspondance des bons — facture F-2026-11-0042                    page 2/2
 
-Votre n° PO-2026-0778
+Votre référence PO-2026-0778
   Reçue le     Notre commande   Bon de livraison                     HT
   04/11/2026   ORD-1042         BL-1042-1                      231,50 €
   12/11/2026   ORD-1050         BL-1050-1                      180,80 €
-                                         Sous-total PO-2026-0778   412,30 €
+                                         Sous-total              412,30 €
 
-Votre n° PO-2026-0791
+Votre référence PO-2026-0791
   19/11/2026   ORD-1063         BL-1063-1                      198,00 €
-                                         Sous-total PO-2026-0791   198,00 €
+                                         Sous-total              198,00 €
 
-Sans numéro
+Sans référence
   26/11/2026   ORD-1071         BL-1071-1                       54,10 €
-                                         Sous-total                 54,10 €
+                                         Sous-total               54,10 €
 
                                          Total HT de la facture    664,40 €
 ```
@@ -179,18 +180,17 @@ siteIds[])` (staff, droit de la fiche client en écriture). Il refuse un
   (« Ce client n'a pas de numéro de commande externe : cochez-le sur sa
   fiche »), pour que rien ne se perde en silence. Coché, le champ vide
   passe.
-- **X5 — Corriger le numéro est un geste à part**, comme E3′ : commande
+- **X5 — Corriger le numéro est un geste à part**, de l'équipe ou du
+  client (Q3), comme E3′ : commande
   `CorrectExternalOrderNumber`. On le fait sous le verrou de la ligne
   `orders`, refusé dès que la comptabilité a engagé la commande
   (`AccountOrderEngagementReader`), avec un fait au journal
   `order.external_number_corrected`. Effacer est permis, même réglage
   décoché. Ajouter demande le réglage coché.
 - **X6 — Les papiers** : `ClientSheet.externalOrderNumber: string | null`.
-  - E-mail de confirmation et e-mail de modification : une ligne « Votre n°
-    de commande » en tête du récapitulatif (clé de texte neuve, `pnpm tool
+  - E-mail de confirmation et e-mail de modification : une ligne « Votre référence de commande » en tête du récapitulatif (clé de texte neuve, `pnpm tool
 mail-copy:digest`).
-  - Bon de commande du client et BL : une ligne sous la référence, « Votre
-    commande n° PO-778 ».
+  - Bon de commande du client et BL : une ligne sous la référence, « Votre référence de commande : PO-778 ».
   - Feuille de la commande au fournil :
     `OrderSheetDetails.externalOrderNumber`, colonne neuve
     `production_order.external_order_number`, à côté de `trade_name … recurring`
@@ -224,7 +224,7 @@ mail-copy:digest`).
   un numéro externe ; le PDF/A-3 de Factur-X l'admet comme n'importe quelle
   page de plus.
 - **X10 — Factur-X** : la note des commandes (`ordersText`) cite le numéro
-  du client entre parenthèses, « ORD-1042 (votre n° PO-778, reçue le …) ».
+  du client entre parenthèses, « ORD-1042 (votre référence PO-778, reçue le …) ».
   **BT-13 reste à l'engagement public**. Une seule exception : une
   facture **carte** (un bon, donc un numéro au plus ; jamais un organisme
   public, qui ne paie pas par carte) porte le numéro externe en BT-13, par
@@ -352,16 +352,37 @@ bouge dès N2 : les tests se lancent alors à la racine.
 
 ## 6. Questions pour Hugo
 
-- **Q1 — Les paniers récurrents.** Une échéance se passe toute seule.
-  Défaut proposé : la commande naît **sans** numéro, l'équipe l'ajoute
-  ensuite (X5). Une alternative plus tard : un numéro sur le panier,
-  recopié sur chaque échéance, pour les bons de commande permanents.
-- **Q2 — BT-13 sur une facture du mois à numéro unique.** Si tous ses bons
-  portent le même numéro externe et qu'aucun engagement n'est posé, faut-il
-  le mettre en BT-13 ? Un logiciel du client le lirait tout seul. Défaut
-  proposé : non pour l'instant, la note suffit ; à revoir au premier client
-  qui reçoit ses factures par une plateforme.
-- **Q3 — Le client peut-il corriger lui-même** son numéro depuis « Mes
-  commandes » ? Défaut proposé : non, seule l'équipe corrige (X5).
-- **Q4 — Le libellé côté client** : « Votre n° de commande » (proposé),
-  « Votre référence » ou « Votre bon de commande n° » ?
+- **Q1 — Les paniers récurrents** (tranché par Hugo le 2026-12-01). Une
+  échéance se passe toute seule : la commande naît **sans** numéro, et
+  l'équipe ou le client l'ajoute ensuite (X5). Un numéro posé sur le panier
+  et recopié sur chaque échéance pourra venir plus tard, pour les bons de
+  commande permanents.
+- **Q2 — La référence de commande lue par les logiciels (BT-13), sur une
+  facture du mois où tous les bons portent le même numéro.** Le fichier
+  électronique d'une facture (Factur-X) a **une seule** case structurée
+  « référence de commande de l'acheteur », que le logiciel du client lit
+  tout seul. Une facture du mois couvre d'ordinaire plusieurs bons, donc
+  plusieurs numéros : ils ne tiennent pas dans une case unique, et vont
+  dans la note et sur la page de correspondance, que l'on lit à l'œil.
+  Mais quand **tous** les bons du mois portent le même numéro (un bon de
+  commande ouvert pour le mois) et qu'aucun engagement Chorus n'est posé,
+  on peut le mettre dans cette case : le logiciel du client rapprochera la
+  facture sans personne. Proposé : **oui**. Ce qu'on accepte : le même
+  client aura la case remplie un mois et vide le mois suivant, selon ses
+  bons.
+- **Q3 — Le client corrige lui-même** (tranché par Hugo le 2026-12-01 :
+  oui). Depuis « Mes commandes », un membre de la société qui a passé la
+  commande ajoute, change ou efface le numéro. Les règles sont celles de
+  X5 (verrou, refus dès que la comptabilité a pris la commande, BL
+  re-versionné, fait au journal qui nomme l'auteur), et le mur tenant porte
+  `company_id` dans la requête. Le champ n'apparaît que si le réglage est
+  coché pour cette société.
+- **Q4 — Le libellé** (Hugo, 2026-12-01 : « ça risque de se mélanger avec
+  nos identifiants »). Nos documents disent déjà « Commande n° ORD-1042 »,
+  « BL-1042-1 », et notre PDF s'appelle « bon de commande ». « Votre n° de
+  commande » ou « votre bon de commande » se confondraient avec eux.
+  Proposé :
+  - côté client : **« Votre référence de commande : PO-2026-0778 »** ;
+  - côté équipe : **« Réf. de commande du client »** ;
+  - jamais « référence client », qui désigne déjà l'encart en tête du
+    dossier société.
