@@ -39,6 +39,13 @@ dans [`facture-carte-et-remboursements.md`](facture-carte-et-remboursements.md).
   admet des décimales (Q5).
 - **Une facture par (payeur légal, mandat effectif)**, émise à **23h55** (Paris).
 
+> 🔴 **L'émission automatique est coupée** (décidé par Hugo le 2026-12-01). Le
+> passage de 23h55 et son rattrapage horaire ne tentent rien tant que
+> `INVOICE_AUTOPILOT` ne vaut pas `on` (`off` par défaut, donc en production) :
+> une facture s'émet par le bouton du staff, la même commande. Le reste de ce
+> document décrit le passage tel qu'il tourne quand on le rallume ; les e2e
+> l'allument (`test/setup-env.ts`).
+
 ## Le cycle
 
 ```mermaid

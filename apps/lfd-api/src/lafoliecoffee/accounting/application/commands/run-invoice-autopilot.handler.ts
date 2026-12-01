@@ -11,6 +11,7 @@ import {
 import { InvoicingNotYetOpenError } from "../../domain/errors/monthly-invoice-errors.js";
 import { AutomaticMonthlyInvoicer } from "../../domain/ports/automatic-monthly-invoicer.js";
 import { BillingModeDatesReader } from "../../domain/ports/billing-mode-dates.reader.js";
+import { InvoiceAutopilotSwitch } from "../../domain/ports/invoice-autopilot-switch.js";
 import { InvoiceAutopilotRuns } from "../../domain/ports/invoice-autopilot-runs.js";
 import { InvoiceIssuersReader } from "../../domain/ports/invoice-issuers.reader.js";
 import { InvoicingFloorReader } from "../../domain/ports/invoicing-floor.reader.js";
@@ -43,8 +44,9 @@ interface Issuer {
  * issue est rangée (`invoice_autopilot_run`) et journalisée
  * (`invoice.autopilot_ran`) dans la même transaction, comme le prélèvement.
  *
- * Pas gardé par « préparer le lot tout seul » : la facture est une
- * obligation, le prélèvement un choix (rapport du lot E4). Le passage se tait
+ * Gardé par l'interrupteur `InvoiceAutopilotSwitch`, coupé par défaut : la
+ * facture est un geste du staff (décidé par Hugo le 2026-12-01). Coupé, le
+ * passage ne tente rien et ne range aucune trace. Le passage se tait
  * sur une clôture déjà tentée, et ne retente jamais : le bouton reste ouvert
  * pour reprendre les payeurs signalés.
  */
@@ -65,9 +67,13 @@ export class RunInvoiceAutopilotHandler implements ICommandHandler<
     private readonly events: DomainEventPublisher,
     private readonly clock: Clock,
     private readonly uow: UnitOfWork,
+    private readonly autopilot: InvoiceAutopilotSwitch,
   ) {}
 
   async execute(): Promise<InvoiceAutopilotReport> {
+    if (!this.autopilot.enabled()) {
+      return { runs: [] };
+    }
     const now = this.clock.now();
     const floor = await this.floors.floor();
     const reports: InvoiceAutopilotRunReport[] = [];

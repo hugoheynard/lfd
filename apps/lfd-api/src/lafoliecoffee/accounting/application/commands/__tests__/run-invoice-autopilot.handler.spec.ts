@@ -102,7 +102,12 @@ interface Calendar {
   readonly floor?: Date | null;
 }
 
-function harness(answer: () => MonthlyInvoiceReport, at = AT_MOMENT, calendar: Calendar = {}) {
+function harness(
+  answer: () => MonthlyInvoiceReport,
+  at = AT_MOMENT,
+  calendar: Calendar = {},
+  switchedOn = true,
+) {
   const runs = new MemoryRuns();
   const invoicer = new ScriptedInvoicer(answer);
   const events = new RecordingPublisher();
@@ -116,11 +121,21 @@ function harness(answer: () => MonthlyInvoiceReport, at = AT_MOMENT, calendar: C
     events,
     new FixedClock(at),
     new DirectUnitOfWork(),
+    { enabled: () => switchedOn },
   );
   return { runs, invoicer, events, handler };
 }
 
 describe("RunInvoiceAutopilot — une tentative par (entité, clôture)", () => {
+  it("l'interrupteur coupé : rien n'est tenté, rien n'est rangé ni journalisé", async () => {
+    const { runs, invoicer, events, handler } = harness(() => ISSUED, AT_MOMENT, {}, false);
+
+    expect(await handler.execute()).toEqual({ runs: [] });
+    expect(invoicer.calls).toEqual([]);
+    expect(runs.rows.size).toBe(0);
+    expect(events.traced).toEqual([]);
+  });
+
   it("le dernier jour à 23h55 : émet le mois, range l'issue et les signalés", async () => {
     const h = harness(() => ISSUED);
 

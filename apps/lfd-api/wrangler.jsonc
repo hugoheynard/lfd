@@ -224,6 +224,9 @@
   //    `documentation/comptabilite/facturation/facture-emise.md`). Le backend décide sur l'heure de Paris ; il passe chaque jour et
   //    ne fait rien hors du dernier. Le passage `15 *` rattrape un 23h55
   //    manqué. Recopié dans `MONTHLY_INVOICE_CRON` (worker.ts), à l'identique.
+  //    ⚠️ Le backend ne tente rien tant que `INVOICE_AUTOPILOT` ne vaut pas
+  //    `on` (coupé par défaut, décidé par Hugo le 2026-12-01) : la facture est
+  //    émise au bouton.
   //
   // ⚠️ Les crons Cloudflare sont en **UTC**. On vise ~04h/12h/20h Europe/Paris ;
   // avec le décalage saisonnier (UTC+1 hiver / UTC+2 été), 03/11/19 UTC tombe à

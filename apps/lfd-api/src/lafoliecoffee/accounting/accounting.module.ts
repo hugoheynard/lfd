@@ -117,6 +117,8 @@ import { RunInvoiceAutopilotHandler } from "./application/commands/run-invoice-a
 import { GetMonthlyInvoicesHandler } from "./application/queries/get-monthly-invoices.handler.js";
 import { BusAutomaticMonthlyInvoicer } from "./application/services/bus-automatic-monthly-invoicer.js";
 import { AutomaticMonthlyInvoicer } from "./domain/ports/automatic-monthly-invoicer.js";
+import { InvoiceAutopilotSwitch } from "./domain/ports/invoice-autopilot-switch.js";
+import { ConfigInvoiceAutopilotSwitch } from "./infrastructure/config-invoice-autopilot-switch.js";
 import { InvoiceAutopilotRuns } from "./domain/ports/invoice-autopilot-runs.js";
 import { MonthlyInvoiceOutcomes } from "./domain/ports/monthly-invoice-outcomes.js";
 import { MonthlyInvoicesReader } from "./domain/ports/monthly-invoices.reader.js";
@@ -362,6 +364,7 @@ import { PrismaOrderRowsLock } from "./infrastructure/prisma-order-rows-lock.js"
     { provide: ClosureBatchesReader, useClass: PrismaClosureBatchesReader },
     { provide: InvoiceAutopilotRuns, useClass: PrismaInvoiceAutopilotRuns },
     { provide: AutomaticMonthlyInvoicer, useClass: BusAutomaticMonthlyInvoicer },
+    { provide: InvoiceAutopilotSwitch, useClass: ConfigInvoiceAutopilotSwitch },
     IssueMonthlyInvoicesHandler,
     RunInvoiceAutopilotHandler,
     GetMonthlyInvoicesHandler,
