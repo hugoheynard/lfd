@@ -69,9 +69,8 @@ export interface Workspace {
  * Les vues du **Commercial**. Chemins ABSOLUS : ces tables alimentent le rail
  * de la coquille ET le lanceur mobile, tous deux rendus par la racine.
  */
-/** La vue par défaut du Commercial — `/commercial` y redirige, et c'est le
- *  repli quand l'URL ne désigne aucune vue. Nommée plutôt qu'indexée : un
- *  `COMMERCIAL_VIEWS[0]` se déplace en silence le jour où l'ordre change. */
+/** Le tableau de bord du Commercial, en dernier dans la liste. `/commercial`
+ *  mène aux comptes clients (Hugo, 2026-12-01). */
 export const COMMERCIAL_COCKPIT: CommercialView = {
   key: 'cockpit',
   label: 'Tableau de bord',
@@ -81,10 +80,8 @@ export const COMMERCIAL_COCKPIT: CommercialView = {
 };
 
 export const COMMERCIAL_VIEWS: readonly CommercialView[] = [
-  COMMERCIAL_COCKPIT,
   {
-    // En DEUXIÈME, juste après le tableau de bord : c'est la destination la
-    // plus ouverte de l'app.
+    // En tête : c'est la destination la plus ouverte de l'app.
     key: 'comptes-clients',
     label: 'Comptes clients',
     link: '/commercial/comptes-clients',
@@ -160,6 +157,8 @@ export const COMMERCIAL_VIEWS: readonly CommercialView[] = [
     description:
       "Les grilles de prix qu'on prépare une fois : un prix fixe, ou des paliers. On les repose chez autant de clients qu'on veut.",
   },
+  // Le tableau de bord ferme la liste (Hugo, 2026-12-01).
+  COMMERCIAL_COCKPIT,
   // RÉGLAGES : partis en Réglages › Commercial le 2026-10-13 (Hugo), dans la
   // table des Réglages (EXPLOITATION_VIEWS).
 ];

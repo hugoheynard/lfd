@@ -29,7 +29,7 @@ export const commercialRoutes: Routes = [
     title: 'Commercial — LFC B2B admin',
     loadComponent: () => import('./commercial-page').then((m) => m.CommercialPage),
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'cockpit' },
+      { path: '', pathMatch: 'full', redirectTo: 'comptes-clients' },
       {
         path: 'cockpit',
         canActivate: [permissionGuard('b2b_growth:read')],
