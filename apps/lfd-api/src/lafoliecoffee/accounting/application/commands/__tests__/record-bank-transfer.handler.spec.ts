@@ -35,6 +35,7 @@ const invoice = (over: Partial<TransferInvoice> = {}): TransferInvoice => ({
   payerCompanyId: "cmp_port",
   payerName: "Boulangerie du Port",
   paymentMeansCode: "58",
+  payerMovedToTransfer: false,
   isCreditNote: false,
   remainingCents: 12_000,
   settledByTransferId: null,

@@ -29,6 +29,7 @@ const invoice = (over: Partial<TransferInvoice> = {}): TransferInvoice => ({
   payerCompanyId: "cmp_port",
   payerName: "Boulangerie du Port",
   paymentMeansCode: "58",
+  payerMovedToTransfer: false,
   isCreditNote: false,
   remainingCents: 12_000,
   settledByTransferId: null,
@@ -115,6 +116,16 @@ describe("ReceivedBankTransfer.record — un virement reçu (V7)", () => {
       expect(record).toThrow(InvoiceNotPaidByTransferError);
       expect(record).toThrow(/FA-LFD-2026-000001/u);
     }
+  });
+
+  /**
+   * Régression : un payeur passé au virement après l'émission de sa facture
+   * au prélèvement ne pouvait pas la régler par virement (Sherpa, 2026-12-01).
+   */
+  it("règle une facture figée au prélèvement d'un payeur passé au virement depuis", () => {
+    const moved = invoice({ paymentMeansCode: null, payerMovedToTransfer: true });
+
+    expect(() => ReceivedBankTransfer.record(entry(), [moved], BY)).not.toThrow();
   });
 
   it("une facture déjà réglée par un virement est refusée, la facture nommée", () => {

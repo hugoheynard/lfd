@@ -25,6 +25,12 @@ export interface TransferInvoice {
   readonly payerName: string;
   /** Le code BG-16 figé à l'émission ; `null` sans moyen (avoir, sans mandat). */
   readonly paymentMeansCode: string | null;
+  /**
+   * Le payeur est passé au virement depuis l'émission, et aucun lot n'a pris
+   * la facture : elle se règle par virement malgré son moyen figé (Hugo,
+   * 2026-12-01). Même règle que le lot de prélèvement, qui la laisse alors.
+   */
+  readonly payerMovedToTransfer: boolean;
   readonly isCreditNote: boolean;
   /** TTC moins ce qui était déjà payé à l'émission (BT-115). */
   readonly remainingCents: number;
@@ -241,7 +247,9 @@ function chosenInvoices(
 }
 
 function assertSettleable(invoice: TransferInvoice, payerCompanyId: string): void {
-  if (invoice.isCreditNote || invoice.paymentMeansCode !== SEPA_CREDIT_TRANSFER) {
+  const byTransfer =
+    invoice.paymentMeansCode === SEPA_CREDIT_TRANSFER || invoice.payerMovedToTransfer;
+  if (invoice.isCreditNote || !byTransfer) {
     throw new InvoiceNotPaidByTransferError(invoice.number);
   }
   if (invoice.settledByTransferId !== null) {

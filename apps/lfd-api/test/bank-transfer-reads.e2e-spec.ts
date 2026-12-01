@@ -13,6 +13,7 @@ import type {
   BankTransferPreviewView,
   IssuedInvoiceView,
   MyCollectionMeansView,
+  UnpaidTransferInvoicesView,
 } from "@lfd/contracts";
 import { CustomerRole } from "../src/platform/database/client/client.js";
 import { ENTITIES, FIRST_KEY, record, today, transferInvoice } from "./bank-transfer-scene.js";
@@ -79,6 +80,58 @@ describe("l'aperçu d'un virement avant de le valider (a)", () => {
     expect(JSON.stringify(refusal.body)).toContain(
       `${invoice.number} ne se règle pas par virement`,
     );
+  });
+
+  /**
+   * Régression : un payeur mal réglé au prélèvement, passé au virement après
+   * l'émission, avait une facture que ni « Virements en retard » ni la saisie
+   * d'un virement ne connaissaient (Sherpa, 2026-12-01).
+   */
+  it("suit et règle la facture au prélèvement d'un payeur passé au virement depuis", async () => {
+    const entityId = await setUpEntity(staff);
+    const payer = await invoicedPayer(ctx, staff, entityId, closesAt);
+    await staff()
+      .post("/admin/accounting/monthly-invoices")
+      .send({ legalEntityId: entityId, periodClosesAt: closesAt.toISOString() })
+      .expect(200);
+    const invoice = await ctx.prisma.invoice.findFirstOrThrow({ where: { payerCompanyId: payer } });
+    const unpaid = async () =>
+      jsonBody<UnpaidTransferInvoicesView>(
+        await staff()
+          .get(`/admin/accounting/transfer-invoices/unpaid?payerCompanyId=${payer}`)
+          .expect(200),
+      ).invoices.map((line) => line.invoiceId);
+    expect(await unpaid()).toEqual([]);
+
+    // Programmé pour une clôture à venir : la fiche le dit déjà.
+    await ctx.prisma.payerCollectionMeans.create({
+      data: {
+        id: `means_${payer}`,
+        legalEntityId: entityId,
+        payerCompanyId: payer,
+        effectiveFrom: new Date(closesAt.getTime() + 40 * 24 * 3_600_000),
+        means: "bank_transfer",
+        reason: "Mal réglé au prélèvement",
+        createdAt: closesAt,
+        createdByStaffId: "staff-e2e",
+      },
+    });
+
+    expect(await unpaid()).toEqual([invoice.id]);
+    await staff()
+      .get(preview(entityId, invoice.totalTtcCents, [invoice.id]))
+      .expect(200);
+    await record(
+      entityId,
+      {
+        receivedOn: today(),
+        reference: "VIR",
+        invoiceIds: [invoice.id],
+        amountCents: invoice.totalTtcCents,
+      },
+      FIRST_KEY,
+    ).expect(201);
+    expect(await unpaid()).toEqual([]);
   });
 
   it("se lit avec la lecture de la comptabilité ; sans elle, 403", async () => {

@@ -12,6 +12,31 @@ import { COMMERCIAL_INVOICE } from "../domain/entities/invoice.types.js";
  * propres tables, sans lire celles du bloc `payment` (plan
  * `documentation/payment/le-bloc-payment.md`).
  */
+/**
+ * **Le payeur de la facture `i` est passé au virement depuis son émission**,
+ * et aucun lot ne l'a prise : le dernier moyen vivant de sa fiche (programmé
+ * compris) est le virement, et aucun de ses bons n'est dans un lot, prélevé,
+ * retourné, passé en perte ou réglé autrement. La même règle que le lot de
+ * prélèvement (`currentMeansOf`, `collection-assembly.ts`), qui laisse alors
+ * la facture : elle se suit et se règle comme un virement (Hugo, 2026-12-01).
+ */
+export const PAYER_MOVED_TO_TRANSFER_OF_INVOICE_I = Prisma.sql`(
+  COALESCE((
+    SELECT m."means"
+      FROM "public"."payer_collection_means" m
+     WHERE m."legal_entity_id" = i."legal_entity_id"
+       AND m."payer_company_id" = i."payer_company_id"
+       AND m."cancelled_at" IS NULL
+     ORDER BY m."effective_from" DESC
+     LIMIT 1) = 'bank_transfer', FALSE)
+  AND NOT EXISTS (
+    SELECT 1
+      FROM "public"."invoice_order" io
+      JOIN "public"."order_collection" oc ON oc."order_id" = io."order_id"
+     WHERE io."invoice_id" = i."id"
+       AND io."invoice_type" = ${COMMERCIAL_INVOICE}
+       AND oc."state" NOT IN ('due', 'excluded')))`;
+
 export const SETTLING_TRANSFER_OF_INVOICE_I = Prisma.sql`(
   SELECT oc."bank_transfer_id"
     FROM "public"."invoice_order" io

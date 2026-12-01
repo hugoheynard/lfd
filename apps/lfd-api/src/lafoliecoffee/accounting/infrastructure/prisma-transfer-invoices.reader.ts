@@ -6,7 +6,10 @@ import type { TransferInvoice } from "../domain/entities/received-bank-transfer.
 import { TransferInvoicesReader } from "../domain/ports/transfer-invoices.reader.js";
 import { invoicePaymentMeansSchema } from "./invoice-json.schema.js";
 import { invoicePayerName } from "./invoice-payer-name.js";
-import { SETTLING_TRANSFER_OF_INVOICE_I } from "./transfer-trace.sql.js";
+import {
+  PAYER_MOVED_TO_TRANSFER_OF_INVOICE_I,
+  SETTLING_TRANSFER_OF_INVOICE_I,
+} from "./transfer-trace.sql.js";
 
 interface TransferInvoiceRow {
   readonly id: string;
@@ -20,6 +23,7 @@ interface TransferInvoiceRow {
   readonly prepaid_cents: number | null;
   readonly order_ids: readonly string[];
   readonly settled_by_transfer_id: string | null;
+  readonly payer_moved_to_transfer: boolean;
 }
 
 /**
@@ -44,7 +48,8 @@ export class PrismaTransferInvoicesReader extends TransferInvoicesReader {
                      FROM "public"."invoice_order" io
                     WHERE io."invoice_id" = i."id"
                     ORDER BY io."position") AS order_ids,
-             ${SETTLING_TRANSFER_OF_INVOICE_I} AS settled_by_transfer_id
+             ${SETTLING_TRANSFER_OF_INVOICE_I} AS settled_by_transfer_id,
+             ${PAYER_MOVED_TO_TRANSFER_OF_INVOICE_I} AS payer_moved_to_transfer
         FROM "public"."invoice" i
        WHERE i."id" = ANY(${[...invoiceIds]}::text[])`;
     return rows.map((row) => ({
@@ -54,6 +59,7 @@ export class PrismaTransferInvoicesReader extends TransferInvoicesReader {
       payerCompanyId: row.payer_company_id,
       payerName: invoicePayerName(row.id, row.buyer),
       paymentMeansCode: invoicePaymentMeansSchema.safeParse(row.payment_means).data?.code ?? null,
+      payerMovedToTransfer: row.payer_moved_to_transfer,
       isCreditNote: row.type === CREDIT_NOTE,
       remainingCents: row.total_ttc_cents - (row.prepaid_cents ?? 0),
       settledByTransferId: row.settled_by_transfer_id,

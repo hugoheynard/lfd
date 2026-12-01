@@ -11,7 +11,10 @@ import {
 } from "../domain/ports/unpaid-transfer-invoices.reader.js";
 import { chorusStandingOfRows } from "./chorus-deposit-rows.js";
 import { invoicePayerOf } from "./invoice-payer-name.js";
-import { SETTLING_TRANSFER_OF_INVOICE_I } from "./transfer-trace.sql.js";
+import {
+  PAYER_MOVED_TO_TRANSFER_OF_INVOICE_I,
+  SETTLING_TRANSFER_OF_INVOICE_I,
+} from "./transfer-trace.sql.js";
 
 const DAY_LENGTH = 10;
 
@@ -37,7 +40,8 @@ interface UnpaidRow {
 }
 
 /**
- * Les factures au virement (code 58 figé dans `payment_means`) qu'aucun
+ * Les factures au virement (code 58 figé dans `payment_means`, ou d'un
+ * payeur passé au virement depuis qu'aucun lot n'a prises) qu'aucun
  * virement reçu ne règle, en UNE requête. « Réglée » se lit sur la trace de
  * la facturation — ses bons qui citent un virement — et jamais dans les
  * tables du bloc `payment`. Un avoir n'a pas de moyen : il n'y entre pas.
@@ -62,7 +66,8 @@ export class PrismaUnpaidTransferInvoicesReader extends UnpaidTransferInvoicesRe
         FROM "public"."invoice" i
         JOIN "public"."legal_entities" le ON le."id" = i."legal_entity_id"
        WHERE i."type" = ${COMMERCIAL_INVOICE}
-         AND i."payment_means"->>'code' = ${SEPA_CREDIT_TRANSFER}
+         AND (i."payment_means"->>'code' = ${SEPA_CREDIT_TRANSFER}
+              OR ${PAYER_MOVED_TO_TRANSFER_OF_INVOICE_I})
          AND ${SETTLING_TRANSFER_OF_INVOICE_I} IS NULL
          ${filterOn("legal_entity_id", filter.legalEntityId)}
          ${filterOn("payer_company_id", filter.payerCompanyId)}
