@@ -32,6 +32,14 @@ export function substitutionPhrase(
   return `Remplacement de ${articles} (${originOrderNumber})`;
 }
 
+/**
+ * « Complément de ORD-48 » : ce que la facture dit sous les lignes d'un
+ * complément « article en plus », qui ne remplace rien.
+ */
+export function supplementPhrase(originOrderNumber: string): string {
+  return `Complément de ${originOrderNumber}`;
+}
+
 /** Le motif de la remise de document : « Remplacement de … (CMD-…), ramené au prix commandé ». */
 export function substitutionCeilingReason(phrase: string): string {
   return `${phrase}, ${SUBSTITUTION_CEILING_WORDS}`;

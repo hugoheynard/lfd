@@ -83,6 +83,7 @@ import { DELIVERED_SUPPLEMENT_PROVIDERS } from "./supplement/delivered-supplemen
 import { DeliveredSupplementDesk } from "./supplement/domain/ports/delivered-supplement.desk.js";
 import { DeliveredSupplementPlacing } from "./supplement/domain/ports/delivered-supplement-placing.js";
 import { OrderSubstitutionsReader } from "./supplement/domain/ports/order-substitutions.reader.js";
+import { OrderSupplementLinksReader } from "./supplement/domain/ports/order-supplement-links.reader.js";
 import { ObservedOrderClosure } from "./cancellation/domain/ports/observed-order-closure.js";
 import { OrderWorkshopWithdrawal } from "./application/services/order-workshop-withdrawal.js";
 import { OrderWorkshopRevision } from "./revision/application/services/order-workshop-revision.js";
@@ -919,6 +920,7 @@ import { AdminSupervisionController } from "./http/admin-supervision.controller.
     DeliveredSupplementDesk,
     DeliveredSupplementPlacing,
     OrderSubstitutionsReader,
+    OrderSupplementLinksReader,
   ],
 })
 export class OrdersModule {}

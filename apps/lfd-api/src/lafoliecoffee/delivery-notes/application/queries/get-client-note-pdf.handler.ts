@@ -53,17 +53,15 @@ export class GetClientNotePdfHandler implements IQueryHandler<
     }
     const parts = await this.documents.partsOf([state.id]);
     const note = clientNoteOf(state, head, billing, parts.get(state.id));
-    const { undelivered, replacing, replacingCeilingCents } = await this.documents.mentionsOf(
-      owned.view.lines,
-      notes,
-      state,
-    );
+    const { undelivered, replacing, replacingCeilingCents, adjustmentHeading } =
+      await this.documents.mentionsOf(owned.view.lines, notes, state);
     const bytes = await renderClientNotePdf(
       note,
       await this.documents.art(),
       undelivered,
       replacing,
       replacingCeilingCents,
+      adjustmentHeading ?? undefined,
     );
     return { bytes, fileName: deliveryNotePdfFileName(note) };
   }

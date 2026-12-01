@@ -9,8 +9,10 @@ import { SubstitutionJudge } from "./application/services/substitution-judge.js"
 import { DeliveredCorrectionDesk } from "./domain/ports/delivered-correction.desk.js";
 import { DeliveredCorrectionRepository } from "./domain/ports/delivered-correction.repository.js";
 import { DeliveredCorrectionsReader } from "./domain/ports/delivered-corrections.reader.js";
+import { OrderCorrectionsReader } from "./domain/ports/order-corrections.reader.js";
 import { SubstitutionDesk } from "./domain/ports/substitution.desk.js";
 import { PrismaDeliveredCorrectionRepository } from "./infrastructure/prisma-delivered-correction.repository.js";
+import { PrismaOrderCorrectionsReader } from "./infrastructure/prisma-order-corrections.reader.js";
 
 /**
  * **Le livré corrigé après la remise** (`le-pointage-et-les-rattrapages.md`) : l'entrée unique des écrivains du bon (`DepartureSources`), le
@@ -33,4 +35,6 @@ export const DELIVERED_CORRECTION_PROVIDERS: readonly Provider[] = [
   PrismaDeliveredCorrectionRepository,
   { provide: DeliveredCorrectionRepository, useExisting: PrismaDeliveredCorrectionRepository },
   { provide: DeliveredCorrectionsReader, useExisting: PrismaDeliveredCorrectionRepository },
+  // Les corrections d'une commande, que le bon rectifié et la fiche commande lisent.
+  { provide: OrderCorrectionsReader, useClass: PrismaOrderCorrectionsReader },
 ];

@@ -212,9 +212,10 @@ describe("DeliveredSupplementDesk — le geste", () => {
       "lock:ord_origin",
       "origin",
       "place",
+      // Le lien avant le bon : sa version figée dit de quelle commande il est le complément.
+      "link",
       "fulfilled",
       "note:ord_supplement",
-      "link",
     ]);
     expect(harness.orders.fulfilled).toEqual([
       {

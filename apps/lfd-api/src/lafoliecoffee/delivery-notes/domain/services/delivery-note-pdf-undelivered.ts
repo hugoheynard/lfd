@@ -4,6 +4,7 @@ import {
   substitutionCeilingSentence,
   substitutionPhrase,
 } from "../../../orders/supplement/domain/services/substitution-ceiling-wording.js";
+import { noteAdjustmentSentences, type NoteAdjustmentHeading } from "./note-adjustment-heading.js";
 import type { ReplacingMention } from "./substitution-mentions.js";
 import type { UndeliveredLine } from "./undelivered-lines.js";
 
@@ -116,5 +117,22 @@ export function undeliveredMention(
     return top;
   }
   put(doc, sentence, LEFT, top + GAP, { size: SIZE, width: WIDTH });
+  return doc.y;
+}
+
+/**
+ * La tête d'un rattrapage, sous l'en-tête du bon (`noteAdjustmentSentences`) ;
+ * rend l'ordonnée sous elle (inchangée sans rien à dire).
+ */
+export function adjustmentHeadingMention(
+  doc: Doc,
+  heading: NoteAdjustmentHeading | undefined,
+  top: number,
+): number {
+  const sentences = noteAdjustmentSentences(heading);
+  if (sentences.length === 0) {
+    return top;
+  }
+  put(doc, sentences.join("\n"), LEFT, top + GAP, { size: SIZE, width: WIDTH });
   return doc.y;
 }

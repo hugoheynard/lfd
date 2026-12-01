@@ -9,7 +9,10 @@ import {
   invoiceUnitCodeOf,
   type InvoiceUnitCode,
 } from "../value-objects/invoice-unit.js";
-import { substitutionPhrase } from "../../../orders/supplement/domain/services/substitution-ceiling-wording.js";
+import {
+  supplementPhrase,
+  substitutionPhrase,
+} from "../../../orders/supplement/domain/services/substitution-ceiling-wording.js";
 import type {
   FrozenInvoiceLine,
   FrozenInvoiceOrder,
@@ -163,14 +166,20 @@ function assertOneUnit(
   }
 }
 
-/** Ce que la ligne d'un complément de remplacement dit de lui ; `undefined` hors remplacement. */
+/** Ce que la ligne d'un complément dit de lui ; `undefined` hors complément. */
 function lineSubstitutionOf(order: FrozenInvoiceOrder): InvoiceLineSubstitution | undefined {
-  const { substitution } = order;
-  return substitution === undefined
+  const { substitution, supplementOf } = order;
+  if (substitution !== undefined) {
+    return {
+      supplementReference: order.reference,
+      phrase: substitutionPhrase(substitution.replaced, substitution.originReference),
+    };
+  }
+  return supplementOf === undefined
     ? undefined
     : {
         supplementReference: order.reference,
-        phrase: substitutionPhrase(substitution.replaced, substitution.originReference),
+        phrase: supplementPhrase(supplementOf.originReference),
       };
 }
 

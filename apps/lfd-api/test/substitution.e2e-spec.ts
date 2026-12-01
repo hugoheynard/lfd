@@ -12,6 +12,8 @@
  *
  * Doublée : la signature du jeton (le jeton EST le `sub`).
  */
+import type { AdminOrderView } from "@lfd/contracts";
+
 import { MonthlyInvoicingReader } from "../src/lafoliecoffee/accounting/domain/ports/monthly-invoicing.reader.js";
 import { substitutionCeilingKey } from "../src/lafoliecoffee/accounting/domain/services/invoice-discount-allowances.js";
 import { simulateInvoiceDossier } from "../src/lafoliecoffee/accounting/domain/services/invoice-dossier.js";
@@ -24,9 +26,9 @@ import {
   remittedAccountOrder,
   team,
 } from "./delivered-correction-scene.js";
-import { supplementStateOf } from "./delivered-supplement-scene.js";
+import { clientNotePdfText, supplementStateOf } from "./delivered-supplement-scene.js";
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
-import { bootstrapE2e, type E2eContext } from "./e2e-harness.js";
+import { bootstrapE2e, E2E_STAFF_SUB, jsonBody, type E2eContext } from "./e2e-harness.js";
 import {
   BAGUETTE_ARTISANE,
   PAIN_AU_CHOCOLAT,
@@ -171,6 +173,65 @@ describe("un article remplacé, par la validation à deux", () => {
     expect((after.billable ?? 0) + (supplement.billableTotalCents ?? 0)).toBeLessThanOrEqual(
       before.billable ?? 0,
     );
+  });
+
+  it("🔴 la fiche du complément dit ses paires, le prix choisi et la remise ; celle de l'origine, sa correction", async () => {
+    const { origin, seen, supplementId } = await substituted(PAIN_AU_CHOCOLAT);
+    const admin = ctx.asSub(E2E_STAFF_SUB);
+
+    const supplement = jsonBody<AdminOrderView>(
+      await admin.get(`/admin/orders/${supplementId}`).expect(200),
+    );
+    const originView = jsonBody<AdminOrderView>(
+      await admin.get(`/admin/orders/${origin.id}`).expect(200),
+    );
+
+    expect(supplement.adjustments).toMatchObject({
+      role: "supplement",
+      origin: { orderId: origin.id, orderNumber: origin.orderNumber },
+      gesture: "substitution",
+      pairs: [
+        {
+          replaced: { sku: CROISSANT, productName: "Croissant", quantity: 2, saleUnit: "piece" },
+          replacement: { sku: PAIN_AU_CHOCOLAT, quantity: 2, saleUnit: "piece" },
+        },
+      ],
+      pricing: "as_ordered",
+      ceilingCents: seen.ceilingCents,
+    });
+    const approval =
+      supplement.adjustments?.role === "supplement" ? supplement.adjustments.approval : null;
+    expect(approval?.approvedByName).toBe("validatrice-livre-corrige Test");
+    expect(originView.adjustments).toMatchObject({
+      role: "origin",
+      supplements: [{ orderId: supplementId, gesture: "substitution" }],
+      corrections: [{ current: true, supplementOrderId: supplementId }],
+    });
+  });
+
+  it("🔴 le bon d'origine rectifié le dit en tête et renvoie au complément ; sa première version, non", async () => {
+    const { origin, supplementId } = await substituted(PAIN_AU_CHOCOLAT);
+    const note = await noteOf(ctx, origin.id);
+    const supplement = await ctx.prisma.order.findUniqueOrThrow({
+      where: { id: supplementId },
+      select: { orderNumber: true },
+    });
+
+    const current = await clientNotePdfText(ctx, origin.id, note.number);
+    const rectified = await clientNotePdfText(ctx, origin.id, note.number, 2);
+    const first = await clientNotePdfText(ctx, origin.id, note.number, 1);
+
+    for (const printed of [current, rectified]) {
+      expect(printed).toContain("Bon rectifi");
+      expect(printed).toContain(`bon de la commande ${supplement.orderNumber}`);
+      expect(printed).not.toContain("Article remplac");
+    }
+    expect(first).not.toContain("Bon rectifi");
+    expect(note.versions[1]?.rendered).toMatchObject({
+      adjustmentHeading: {
+        supplements: [{ orderNumber: supplement.orderNumber, gesture: "substitution" }],
+      },
+    });
   });
 
   it("🔴 la facture du mois, ligne par ligne : 3 croissants, 2 pains au chocolat, la remise de plafond sous sa clé", async () => {

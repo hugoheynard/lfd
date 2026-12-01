@@ -1654,6 +1654,18 @@ export {
   backorderStateSchema,
 } from "./admin-backorder.js";
 export type {
+  AdminAdjustmentApproval,
+  AdminAdjustmentArticle,
+  AdminAdjustmentGesture,
+  AdminAdjustmentOrderRef,
+  AdminAdjustmentPair,
+  AdminOrderAdjustments,
+  AdminOriginAdjustments,
+  AdminOriginCorrection,
+  AdminOriginSupplement,
+  AdminSupplementAdjustment,
+} from "./admin-order-adjustments.js";
+export type {
   AdminBackorderConvertBody,
   AdminBackorderConvertPayload,
   AdminBackorderLine,

@@ -79,6 +79,12 @@ import {
   OrderBackorderReader,
   type OrderBackorders,
 } from "../../../backorder/domain/ports/order-backorder.reader.js";
+import { OrderAdjustmentsReading } from "../../../supplement/application/services/order-adjustments-reading.js";
+import {
+  adjustmentsReading,
+  approvedProposal,
+  supplementLink,
+} from "../../../supplement/application/__tests__/adjustment-reading-doubles.js";
 /** Lecteur doublé : rend la commande demandée (ou rien), et compte ses appels. */
 function reader(owned: OwnedOrder | null): OrderReader {
   return {
@@ -343,6 +349,7 @@ function adminHandler(
   reviews: OrderReviewsReader = new NoReviews(),
   backorders: OrderBackorderReader = new FixedOrderBackorders(),
   billables: OrderBillableReader = new FixedBillable(),
+  adjustments: OrderAdjustmentsReading = adjustmentsReading(),
 ): GetAdminOrderHandler {
   const subjects = new FixedSubjects(subject, others);
   const inscriptions = new FixedInscription(inscribedDay);
@@ -378,6 +385,7 @@ function adminHandler(
     reviews,
     backorders,
     billables,
+    adjustments,
   );
 }
 
@@ -458,6 +466,7 @@ describe("GetAdminOrderHandler", () => {
       backorder: null,
       backorderOrigin: null,
       billable: null,
+      adjustments: null,
     });
   });
 
@@ -540,6 +549,52 @@ describe("GetAdminOrderHandler", () => {
 
     expect(settled.billable).toEqual(billable);
     expect(open.billable).toBeNull();
+  });
+
+  it("un complément : son origine, son motif, et qui l'a proposé et validé, nommés en une lecture de l'annuaire", async () => {
+    const staff = directory();
+    const adjustments = adjustmentsReading({
+      links: [supplementLink({ supplementOrderId: "ord_1", proposalId: "prop_1" })],
+      approvals: [approvedProposal({ proposedByStaffId: "stf_1", approvedByStaffId: "stf_2" })],
+    });
+    const view = await adminHandler(
+      ofCompany("cmp_1"),
+      { customer: CUSTOMER, company: COMPANY, placedByStaffId: null },
+      staff,
+      // Les seize lectures suivantes gardent leur valeur par défaut.
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      adjustments,
+    ).execute(new GetAdminOrderQuery("ord_1", false));
+
+    expect(view.adjustments).toEqual({
+      role: "supplement",
+      origin: { orderId: "origin", orderNumber: "ORD-48", receivedOn: "2026-11-28" },
+      gesture: "supplement",
+      recordedAt: "2026-11-30T10:00:00.000Z",
+      reason: "Article en plus non saisi — deux de plus",
+      approval: {
+        proposedByName: "Hugo H",
+        proposedAt: "2026-11-30T09:00:00.000Z",
+        approvedByName: null,
+        approvedAt: "2026-11-30T10:00:00.000Z",
+      },
+    });
+    expect(staff.asked).toEqual(expect.arrayContaining(["stf_1", "stf_2"]));
   });
 
   it("plan S2, §2.8 : dit la hausse par carte qui attend son complément", async () => {

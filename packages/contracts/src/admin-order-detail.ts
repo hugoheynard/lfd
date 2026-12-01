@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import type { AdminBackorderOriginView, AdminBackorderView } from "./admin-backorder.js";
 import type { AdminOrderCardIncrease } from "./admin-order-card-increase.js";
+import type { AdminOrderAdjustments } from "./admin-order-adjustments.js";
 import type { OrderOfferNature } from "./admin-order.js";
 import type { AdminOrderReviewState } from "./order-review.js";
 import type { CompanyMemberRole } from "./company-member.js";
@@ -139,6 +140,13 @@ export interface AdminOrderView extends OrderView {
    * serveur plus ancien ne le sert pas.
    */
   readonly backorderOrigin?: AdminBackorderOriginView | null;
+  /**
+   * **Ses rattrapages** (`le-pointage-et-les-rattrapages.md`) : la commande
+   * est un complément — son origine, son geste, qui l'a validé —, ou elle a
+   * reçu des compléments et des corrections ; `null` sinon. Facultatif : un
+   * serveur plus ancien ne le sert pas.
+   */
+  readonly adjustments?: AdminOrderAdjustments | null;
   /**
    * **Ce qui se facture**, une fois la commande soldée ; `null` avant.
    * Facultatif : un serveur plus ancien ne le sert pas.

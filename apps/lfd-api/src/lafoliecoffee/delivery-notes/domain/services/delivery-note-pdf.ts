@@ -41,7 +41,12 @@ import {
   noteRemark,
   type PrintableNote,
 } from "./delivery-note-pdf-parts.js";
-import { undeliveredMention, undeliveredSpace } from "./delivery-note-pdf-undelivered.js";
+import {
+  adjustmentHeadingMention,
+  undeliveredMention,
+  undeliveredSpace,
+} from "./delivery-note-pdf-undelivered.js";
+import type { NoteAdjustmentHeading } from "./note-adjustment-heading.js";
 import { noteOptionMentionOf, OPTION_MENTION_HEIGHT_MM } from "./note-option-mention.js";
 import type { ReplacingMention } from "./substitution-mentions.js";
 import type { UndeliveredLine } from "./undelivered-lines.js";
@@ -346,6 +351,7 @@ export async function renderClientNotePdf(
   undelivered: readonly UndeliveredLine[] = [],
   replacing: readonly ReplacingMention[] = [],
   replacingCeilingCents: number | null = null,
+  heading?: NoteAdjustmentHeading,
 ): Promise<Buffer> {
   // Une commande interne ne se chiffre pas : ni prix, ni totaux, seulement
   // les quantités et la mention « sans facturation » (décidé par Hugo le
@@ -360,7 +366,9 @@ export async function renderClientNotePdf(
       const ceiling = inHouse ? null : replacingCeilingCents;
       const tail = undeliveredSpace(doc, undelivered, replacing, ceiling);
       const paper: Paper = { note, art, tail };
-      const top = noteParties(doc, note, noteHeader(doc, note, art.logo));
+      // La tête d'un rattrapage, sous l'en-tête de la première page seulement.
+      const head = adjustmentHeadingMention(doc, heading, noteHeader(doc, note, art.logo));
+      const top = noteParties(doc, note, head);
       const columns = inHouse ? quantityColumns(note) : pricedColumns(note);
       const rows = table(doc, paper, columns, top);
       const end = undeliveredMention(doc, undelivered, rows, replacing, ceiling);

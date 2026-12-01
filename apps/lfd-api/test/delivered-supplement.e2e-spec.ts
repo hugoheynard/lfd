@@ -13,7 +13,7 @@
  *
  * Doublée : la signature du jeton (le jeton EST le `sub`).
  */
-import { addDays, type HandoverQueueView } from "@lfd/contracts";
+import { addDays, type AdminOrderView, type HandoverQueueView } from "@lfd/contracts";
 
 import { FlowRateReader } from "../src/lafoliecoffee/accounting/adjustments/domain/ports/flow-rate.reader.js";
 import { MonthlyInvoicingReader } from "../src/lafoliecoffee/accounting/domain/ports/monthly-invoicing.reader.js";
@@ -27,6 +27,7 @@ import {
   team,
 } from "./delivered-correction-scene.js";
 import {
+  clientNotePdfText,
   proposeSupplement,
   supplementPreviewOf,
   supplementStateOf,
@@ -160,8 +161,17 @@ describe("un article en plus, par la validation à deux", () => {
     expect(both.every((order) => order.deliveryNoteNumbers.length === 1)).toBe(true);
     expect(both.map((order) => order.frozen.deliveryFeeCents)).toEqual([0, 0]);
     const dossier = simulateInvoiceDossier(both.map((order) => order.frozen));
-    expect(dossier.invoice.lines.map((line) => [line.sku, line.quantityThousandths])).toEqual([
-      [CROISSANT, 7_000],
+    // Les lignes du complément vont à part, « Complément de … » sous elles
+    // (`le-pointage-et-les-rattrapages.md`) ; le total, lui, ne bouge pas.
+    expect(
+      dossier.invoice.lines.map((line) => [
+        line.sku,
+        line.quantityThousandths,
+        line.substitution?.phrase ?? null,
+      ]),
+    ).toEqual([
+      [CROISSANT, 5_000, null],
+      [CROISSANT, 2_000, `Complément de ${origin.orderNumber}`],
     ]);
     expect(dossier.invoice.deliveries).toEqual([]);
     expect(dossier.invoice.totalCents).toBe(
@@ -205,6 +215,88 @@ describe("un article en plus, par la validation à deux", () => {
     });
     expect(await ctx.prisma.orderSupplement.count()).toBe(1);
     expect(await ctx.prisma.order.count({ where: { supply: "after_the_fact" } })).toBe(1);
+  });
+});
+
+describe("le rattrapage se lit sur la fiche et sur le bon", () => {
+  it("🔴 la fiche du complément nomme son origine, son geste, son motif, qui l'a proposé et validé", async () => {
+    const { origin, proposalId, supplementId } = await supplemented();
+    const settled = await supplementStateOf(ctx, origin.id);
+    const link = await ctx.prisma.orderSupplement.findUniqueOrThrow({
+      where: { orderId: supplementId },
+      select: { recordedAt: true },
+    });
+    const proposal = await ctx.prisma.accountingAdjustmentProposal.findUniqueOrThrow({
+      where: { id: proposalId },
+      select: { proposedAt: true, decidedAt: true },
+    });
+
+    const view = jsonBody<AdminOrderView>(
+      await ctx.asSub(E2E_STAFF_SUB).get(`/admin/orders/${supplementId}`).expect(200),
+    );
+
+    expect(view.adjustments).toEqual({
+      role: "supplement",
+      origin: {
+        orderId: origin.id,
+        orderNumber: origin.orderNumber,
+        receivedOn: dayOf(settled.receivedOn),
+      },
+      gesture: "supplement",
+      recordedAt: link.recordedAt.toISOString(),
+      reason: "Article en plus non saisi — deux de plus dans le sac",
+      approval: {
+        proposedByName: "auteur-livre-corrige Test",
+        proposedAt: proposal.proposedAt.toISOString(),
+        approvedByName: "validatrice-livre-corrige Test",
+        approvedAt: proposal.decidedAt?.toISOString(),
+      },
+    });
+  });
+
+  it("🔴 la fiche de l'origine liste son complément ; une commande sans rattrapage n'en dit rien", async () => {
+    const { origin, supplementId } = await supplemented();
+    const supplement = await ctx.prisma.order.findUniqueOrThrow({
+      where: { id: supplementId },
+      select: { orderNumber: true, supplementOf: { select: { recordedAt: true } } },
+    });
+    const plain = await remittedAccountOrder(ctx, 1);
+
+    const view = jsonBody<AdminOrderView>(
+      await ctx.asSub(E2E_STAFF_SUB).get(`/admin/orders/${origin.id}`).expect(200),
+    );
+    const untouched = jsonBody<AdminOrderView>(
+      await ctx.asSub(E2E_STAFF_SUB).get(`/admin/orders/${plain.id}`).expect(200),
+    );
+
+    expect(view.adjustments).toEqual({
+      role: "origin",
+      supplements: [
+        {
+          orderId: supplementId,
+          orderNumber: supplement.orderNumber,
+          gesture: "supplement",
+          recordedAt: supplement.supplementOf?.recordedAt.toISOString(),
+        },
+      ],
+      corrections: [],
+    });
+    expect(untouched.adjustments).toBeNull();
+  });
+
+  it("🔴 le bon du complément dit, en tête, la commande qu'il complète — jamais le motif", async () => {
+    const { origin, supplementId } = await supplemented();
+    const supplement = await supplementStateOf(ctx, supplementId);
+    const number = supplement.deliveryNotes[0]?.number ?? "";
+
+    const text = await clientNotePdfText(ctx, supplementId, number);
+    const frozen = await clientNotePdfText(ctx, supplementId, number, 1);
+
+    for (const printed of [text, frozen]) {
+      expect(printed).toContain(`de la commande ${origin.orderNumber}`);
+      expect(printed).toContain("ajout");
+      expect(printed).not.toContain("deux de plus dans le sac");
+    }
   });
 });
 

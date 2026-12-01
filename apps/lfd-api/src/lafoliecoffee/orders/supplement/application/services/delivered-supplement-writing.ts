@@ -27,22 +27,21 @@ const DECLARED = "manual";
  * verrou de la ligne `orders` de l'origine (`le-pointage-et-les-rattrapages.md`, « L'ordre de P7 », et § 36) :
  *
  * 1. la commande placée (`OrderRepository.place`), ses lignes et ses remises ;
- * 2. remise à l'instant et au jour de réception de l'origine
+ * 2. le lien à l'origine (`order_supplement`), que la base exige au COMMIT —
+ *    AVANT le bon né remis : la version figée de ce bon se compose dans la
+ *    transaction en lisant le lien, et dit en tête « Complément de la
+ *    commande … » (et, pour un remplacement, « En remplacement de … ») ;
+ * 3. remise à l'instant et au jour de réception de l'origine
  *    (`markFulfilled`, dans le même `UPDATE`) — un « rien écrit » est une
  *    incohérence, et lève ;
- * 3. son bon né remis puis son solde, strictement
+ * 4. son bon né remis puis son solde, strictement
  *    (`SupplementDeliveryNote.handOverBorn`) : `settled_on` est le jour de
  *    réception, celui du solde de l'origine ;
- * 4. le lien à l'origine (`order_supplement`), que la base exige au COMMIT ;
  * 5. le fait `order.supplement_recorded`.
  *
  * Ni `commerce.order_placed` (e-mail, transfert, adresse), ni `order.fulfilled`
  * (points, croissance, colisage) : la marchandise est déjà partie avec son
  * origine. Tout part ensemble, ou rien.
- *
- * Un remplacement (§ 35, partie 7) écrit son lien JUSTE APRÈS la commande,
- * avant le bon né remis : la version figée de ce bon dit « En remplacement
- * de … », et elle se compose dans la transaction en lisant le lien.
  */
 @Injectable()
 export class DeliveredSupplementWriting {
@@ -62,9 +61,7 @@ export class DeliveredSupplementWriting {
   ): Promise<DeliveredSupplementPlaced> {
     const placed = await this.orders.place(outcome.order);
     const link = this.linkOf(placed.id, judged, request, substitution);
-    if (substitution !== undefined) {
-      await this.links.add(link);
-    }
+    await this.links.add(link);
     const handed = await this.orders.markFulfilled(
       placed.orderNumber,
       judged.handedOverAt,
@@ -76,9 +73,6 @@ export class DeliveredSupplementWriting {
       throw new SupplementHandoverNotWrittenError(placed.orderNumber);
     }
     await this.notes.handOverBorn(placed.id);
-    if (substitution === undefined) {
-      await this.links.add(link);
-    }
     await this.events.publishTraced(
       new OrderSupplementRecordedEvent({
         supplementOrderId: placed.id,

@@ -13,6 +13,8 @@ import type { SubstitutedArticle } from "../domain/ports/order-substitutions.rea
 
 /** La sorte d'un lien de remplacement (CHECK `order_supplement_kind_known`). */
 const SUBSTITUTION = "substitution";
+/** La sorte d'un lien « article en plus » (même CHECK). */
+const SUPPLEMENT = "supplement";
 
 const NAMED_LINE_SELECT = { sku: true, productNameSnapshot: true } as const;
 
@@ -67,6 +69,16 @@ export function supplementSubstitutionOf(
   return replaced.length === 0
     ? null
     : { originOrderNumber: row.originOrder.orderNumber, replaced };
+}
+
+/**
+ * L'origine d'un complément « article en plus » ; `null` pour une commande qui
+ * n'en est pas un (un remplacement se lit par {@link supplementSubstitutionOf}).
+ */
+export function supplementOriginOf(
+  row: SupplementOfRow | null,
+): { readonly originOrderNumber: string } | null {
+  return row?.kind === SUPPLEMENT ? { originOrderNumber: row.originOrder.orderNumber } : null;
 }
 
 function columnsArticle(

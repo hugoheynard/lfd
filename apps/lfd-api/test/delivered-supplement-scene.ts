@@ -10,8 +10,11 @@ import {
   type DeliveredSupplementSeenView,
 } from "@lfd/contracts";
 
+import { Buffer } from "node:buffer";
+
+import { pdfPages } from "../src/platform/pdf/__tests__/pdf-text.js";
 import { BASE } from "./delivered-correction-scene.js";
-import { jsonBody, type E2eContext } from "./e2e-harness.js";
+import { E2E_STAFF_SUB, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { freshIntent, INTENT_KEY } from "./intent-key.js";
 
 type Agent = ReturnType<E2eContext["asSub"]>;
@@ -81,4 +84,34 @@ export function supplementStateOf(ctx: E2eContext, orderId: string) {
       deliveryNotes: { select: { rank: true, status: true, number: true } },
     },
   });
+}
+
+/**
+ * Le texte du BL chiffré d'une commande, par la route de l'équipe : le bon
+ * courant, ou la version figée `edition`.
+ */
+export async function clientNotePdfText(
+  ctx: E2eContext,
+  orderId: string,
+  number: string,
+  edition?: number,
+): Promise<string> {
+  const path =
+    `/admin/orders/${orderId}/delivery-notes/${number}` +
+    (edition === undefined ? "" : `/editions/${String(edition)}`) +
+    "/client.pdf";
+  const response = await ctx
+    .asSub(E2E_STAFF_SUB)
+    .get(path)
+    .buffer(true)
+    .parse((res, callback) => {
+      const chunks: Buffer[] = [];
+      res.on("data", (chunk: Buffer) => chunks.push(chunk));
+      res.on("end", () => {
+        callback(null, Buffer.concat(chunks));
+      });
+    })
+    .expect(200);
+  const body: unknown = response.body;
+  return pdfPages(Buffer.isBuffer(body) ? body : Buffer.alloc(0)).join("\n");
 }

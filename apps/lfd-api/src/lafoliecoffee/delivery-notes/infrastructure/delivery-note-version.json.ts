@@ -18,7 +18,8 @@ const saleUnitSchema = z.enum(["piece", "weight"]);
  * complément — chaque mention avec le remplaçant de sa paire
  * (`replacement`, absent d'une version figée avant les paires) ; absents, la
  * version se relit comme avant. `replacingCeilingCents` : la remise de
- * plafond du complément, absente sans remise.
+ * plafond du complément, absente sans remise. `adjustmentHeading` : la tête
+ * d'un rattrapage (complément, bon rectifié), absente sans rattrapage.
  */
 const renderedSchema = z.object({
   note: clientNoteSchema,
@@ -57,6 +58,19 @@ const renderedSchema = z.object({
     )
     .optional(),
   replacingCeilingCents: z.number().int().positive().optional(),
+  adjustmentHeading: z
+    .object({
+      supplementOf: z
+        .object({ orderNumber: z.string(), receivedOn: z.string().nullable() })
+        .optional(),
+      rectifiedOn: z.string().optional(),
+      supplements: z
+        .array(
+          z.object({ orderNumber: z.string(), gesture: z.enum(["supplement", "substitution"]) }),
+        )
+        .optional(),
+    })
+    .optional(),
 });
 
 /** Une version rangée ne se relit pas telle qu'elle a été écrite. */

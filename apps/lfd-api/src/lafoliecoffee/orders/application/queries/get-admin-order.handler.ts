@@ -42,6 +42,8 @@ import { OrderReviewsReader } from "../../domain/ports/order-reviews.reader.js";
 import { reviewAuthorsOf, reviewStateOf } from "./admin-order-review-view.js";
 import type { ItemLimitOverride } from "../../domain/services/item-limit-overrides.js";
 import { OrderBackorderReader } from "../../backorder/domain/ports/order-backorder.reader.js";
+import { OrderAdjustmentsReading } from "../../supplement/application/services/order-adjustments-reading.js";
+import { adjustmentAuthorsOf, adjustmentsViewOf } from "./admin-order-adjustments-view.js";
 
 import { trailStaffIdsOf, trailViewOf } from "./admin-order-trail.view.js";
 /**
@@ -83,6 +85,9 @@ import { trailStaffIdsOf, trailViewOf } from "./admin-order-trail.view.js";
  *
  * Et ses reliquats (`documentation/commandes/reliquat/reliquat.md`, § 6.5) : celui né de cette commande, et
  * celui dont elle est issue ; ses montants facturables, une fois soldée.
+ *
+ * Et ses rattrapages (`le-pointage-et-les-rattrapages.md`) : le complément
+ * qu'elle est, ou ceux qu'elle a reçus et les corrections de son livré.
  */
 @QueryHandler(GetAdminOrderQuery)
 export class GetAdminOrderHandler implements IQueryHandler<GetAdminOrderQuery, AdminOrderView> {
@@ -106,6 +111,7 @@ export class GetAdminOrderHandler implements IQueryHandler<GetAdminOrderQuery, A
     private readonly reviews: OrderReviewsReader,
     private readonly backorders: OrderBackorderReader,
     private readonly billables: OrderBillableReader,
+    private readonly adjustments: OrderAdjustmentsReading,
   ) {}
 
   async execute(query: GetAdminOrderQuery): Promise<AdminOrderView> {
@@ -123,6 +129,7 @@ export class GetAdminOrderHandler implements IQueryHandler<GetAdminOrderQuery, A
       reviews,
       backorders,
       billable,
+      adjustments,
     ] = await Promise.all([
       this.orders.findById(query.orderId),
       this.authors.authorOf(query.orderId),
@@ -137,6 +144,7 @@ export class GetAdminOrderHandler implements IQueryHandler<GetAdminOrderQuery, A
       this.reviews.of(query.orderId),
       this.backorders.of(query.orderId),
       this.billables.of(query.orderId),
+      this.adjustments.of(query.orderId),
     ]);
     if (owned === null || author === null || cancellability === null || revision === null) {
       throw new OrderNotFoundError(query.orderId);
@@ -144,7 +152,7 @@ export class GetAdminOrderHandler implements IQueryHandler<GetAdminOrderQuery, A
     // Une seule lecture de l'annuaire : qui a saisi, qui a décidé le départ et
     // qui a prévenu, qui a
     // passé outre une limite de produit, qui a déclaré la commande non retirée,
-    // qui l'a visée.
+    // qui l'a visée, qui a proposé et validé ses rattrapages.
     const staffAuthors = await this.staff.identify([
       author.placedByStaffId,
       ...trailStaffIdsOf(author.trail),
@@ -152,6 +160,7 @@ export class GetAdminOrderHandler implements IQueryHandler<GetAdminOrderQuery, A
       ...(overrides ?? []).map((override) => override.staffUserId),
       ...noShowAuthorsOf(noShow),
       ...reviewAuthorsOf(reviews),
+      ...adjustmentAuthorsOf(adjustments),
     ]);
     return {
       ...owned.view,
@@ -175,6 +184,7 @@ export class GetAdminOrderHandler implements IQueryHandler<GetAdminOrderQuery, A
       backorder: backorders.backorder,
       backorderOrigin: backorders.origin,
       billable,
+      adjustments: adjustmentsViewOf(adjustments, staffAuthors),
       ...(reviews === null ? {} : { review: reviewStateOf(reviews, staffAuthors) }),
       ...(overrides === null
         ? {}

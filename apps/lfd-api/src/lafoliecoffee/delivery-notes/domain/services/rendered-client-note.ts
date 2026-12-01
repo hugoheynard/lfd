@@ -1,5 +1,6 @@
 import type { ClientNote } from "@lfd/contracts";
 
+import type { NoteAdjustmentHeading } from "./note-adjustment-heading.js";
 import type { ReplacingMention } from "./substitution-mentions.js";
 import type { UndeliveredLine } from "./undelivered-lines.js";
 
@@ -27,4 +28,9 @@ export interface RenderedClientNote {
    * remplacés. Absent : aucune.
    */
   readonly replacingCeilingCents?: number;
+  /**
+   * Ce que le bon dit d'un rattrapage, en tête (`le-pointage-et-les-rattrapages.md`) :
+   * le complément d'une commande, ou le bon remis rectifié. Absent : rien.
+   */
+  readonly adjustmentHeading?: NoteAdjustmentHeading;
 }

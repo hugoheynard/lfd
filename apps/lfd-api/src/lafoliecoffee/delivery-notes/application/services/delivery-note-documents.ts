@@ -11,11 +11,25 @@ import {
   OrderSubstitutionsReader,
   type OrderSubstitution,
 } from "../../../orders/supplement/domain/ports/order-substitutions.reader.js";
+import {
+  NoOrderSupplementLinks,
+  OrderSupplementLinksReader,
+  type OrderSupplementLinkRecord,
+} from "../../../orders/supplement/domain/ports/order-supplement-links.reader.js";
 import type { DeliveryNoteState } from "../../domain/entities/delivery-note.js";
 import { DeliveryNoteNotFoundError } from "../../domain/errors/delivery-note-errors.js";
 import { DeliveryNoteReader } from "../../domain/ports/delivery-note.reader.js";
 import { DeliveryNoteDiscountPartsReader } from "../../domain/ports/delivery-note-discount-parts.reader.js";
 import type { DeliveryNoteArt } from "../../domain/services/delivery-note-pdf-parts.js";
+import {
+  NoOrderCorrections,
+  OrderCorrectionsReader,
+  type OrderCorrectionRecord,
+} from "../../domain/ports/order-corrections.reader.js";
+import {
+  noteAdjustmentHeadingOf,
+  type NoteAdjustmentHeading,
+} from "../../domain/services/note-adjustment-heading.js";
 import type { RenderedClientNote } from "../../domain/services/rendered-client-note.js";
 import {
   replacingCeilingOf,
@@ -82,18 +96,28 @@ export interface NoteMentions {
   readonly replacing: readonly ReplacingMention[];
   /** La remise de plafond du complément de remplacement, HT ; `null` sans remise. */
   readonly replacingCeilingCents: number | null;
+  /** Ce que le bon dit d'un rattrapage, en tête ; `null` sans rattrapage. */
+  readonly adjustmentHeading: NoteAdjustmentHeading | null;
+}
+
+/** Ce que les commandes et les bons publient des rattrapages de ces commandes. */
+interface AdjustmentReadings {
+  readonly substitutions: readonly OrderSubstitution[];
+  readonly links: readonly OrderSupplementLinkRecord[];
+  readonly corrections: readonly OrderCorrectionRecord[];
 }
 
 function mentionsOn(
   ordered: readonly OrderedLine[],
   notes: readonly DeliveryNoteState[],
   note: DeliveryNoteState,
-  substitutions: readonly OrderSubstitution[],
+  { substitutions, links, corrections }: AdjustmentReadings,
 ): NoteMentions {
   return {
     undelivered: undeliveredOf(ordered, notes, note, substitutedOnNote(substitutions, note)),
     replacing: replacingOf(substitutions, note),
     replacingCeilingCents: replacingCeilingOf(substitutions, note),
+    adjustmentHeading: noteAdjustmentHeadingOf(note, links, corrections),
   };
 }
 
@@ -112,6 +136,10 @@ export class DeliveryNoteDocuments {
     // l'adaptateur des commandes, le défaut ne sert qu'à qui monte ce service
     // à la main sans remplacement à dire.
     private readonly substitutions: OrderSubstitutionsReader = new NoOrderSubstitutions(),
+    // Les liens de complément et les corrections du livré, pour la tête d'un
+    // rattrapage ; même défaut, pour la même raison.
+    private readonly links: OrderSupplementLinksReader = new NoOrderSupplementLinks(),
+    private readonly corrections: OrderCorrectionsReader = new NoOrderCorrections(),
   ) {}
 
   /**
@@ -124,8 +152,15 @@ export class DeliveryNoteDocuments {
     notes: readonly DeliveryNoteState[],
     note: DeliveryNoteState,
   ): Promise<NoteMentions> {
-    const substitutions = await this.substitutions.substitutionsOf([note.orderId]);
-    return mentionsOn(ordered, notes, note, substitutions);
+    return mentionsOn(ordered, notes, note, await this.adjustmentsOf([note.orderId]));
+  }
+
+  /** Les remplacements, les liens de complément et les corrections de ces commandes. */
+  private async adjustmentsOf(orderIds: readonly string[]): Promise<AdjustmentReadings> {
+    const substitutions = await this.substitutions.substitutionsOf(orderIds);
+    const links = await this.links.linksOf(orderIds);
+    const corrections = await this.corrections.correctionsOf(orderIds);
+    return { substitutions, links, corrections };
   }
 
   /** Les parts par remise de ces bons, pour leur papier (plan des promotions, M4). */
@@ -193,21 +228,22 @@ export class DeliveryNoteDocuments {
     const notes = await this.notes.listForOrders(orderIds);
     const states = wanted.map((ref) => this.stateOf(ref, owned, notes));
     const parts = await this.partsOf(states.map((state) => state.id));
-    const substitutions = await this.substitutions.substitutionsOf(orderIds);
+    const adjustments = await this.adjustmentsOf(orderIds);
     return states.map((state) => {
       const order = orderPartsOf(this.ownedOf(state.orderId, owned));
       const ofOrder = notes.filter((note) => note.orderId === state.orderId);
-      const { undelivered, replacing, replacingCeilingCents } = mentionsOn(
+      const { undelivered, replacing, replacingCeilingCents, adjustmentHeading } = mentionsOn(
         order.owned.view.lines,
         ofOrder,
         state,
-        substitutions,
+        adjustments,
       );
       return {
         note: clientNoteOf(state, order.head, order.billing, parts.get(state.id)),
         undelivered,
         ...(replacing.length === 0 ? {} : { replacing }),
         ...(replacingCeilingCents === null ? {} : { replacingCeilingCents }),
+        ...(adjustmentHeading === null ? {} : { adjustmentHeading }),
       };
     });
   }
