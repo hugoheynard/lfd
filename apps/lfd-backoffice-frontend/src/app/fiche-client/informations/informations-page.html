@@ -251,6 +251,13 @@
           />
         }
 
+        <!-- La référence de commande du client, à côté du service Chorus : les
+             deux parlent de SON bon de commande. Sur un principal, ses sites ;
+             sur un site, sa dérogation. -->
+        @if (!fiche.draft() && fiche.company(); as c) {
+          <app-external-order-number-card [companyId]="c.id" [canManage]="canManage()" />
+        }
+
         <!-- Ce que le compte EST, juste sous son identité : une holding qui
              négocie et ne commande pas. Jamais sur un sous-compte. -->
         @if (!fiche.draft() && fiche.company(); as c) {

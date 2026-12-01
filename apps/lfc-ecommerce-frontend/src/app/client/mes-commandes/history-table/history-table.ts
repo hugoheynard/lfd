@@ -108,6 +108,8 @@ export class HistoryTable {
 
   /** Une commande annulée depuis son tiroir : l'écran relit la liste. */
   readonly orderCancelled = output<HistoryOrder>();
+  /** La référence de commande d'une commande a changé depuis son tiroir. */
+  readonly orderCorrected = output<HistoryOrder>();
 
   /** Relayé comme le signalement : la table ne va pas chercher de fichier. */
   readonly purchaseOrderRequested = output<HistoryOrder>();

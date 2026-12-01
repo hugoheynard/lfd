@@ -1,0 +1,98 @@
+<fold-card data-external-order-number-card>
+  <fold-element-title
+    cardHeader
+    variant="title"
+    icon="hash"
+    title="Référence de commande du client"
+    subtitle="Le numéro de son bon de commande, demandé à la commande (facultatif) et recopié sur nos documents."
+  />
+
+  <div class="body">
+    @switch (state()) {
+      @case ('loading') {
+        <fold-loading message="Lecture du réglage de la référence de commande…" />
+      }
+      @case ('error') {
+        <fold-empty-state tone="alert" title="Impossible de lire le réglage de la référence">
+          <button foldButton (click)="load()">Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        @if (kind() === 'site') {
+          <fold-field-list>
+            <fold-field label="En vigueur">
+              <span data-external-order-number-effective>{{ effectiveNow() }}</span>
+            </fold-field>
+          </fold-field-list>
+          <fold-listbox
+            label="Pour ce site"
+            [hint]="siteLine()"
+            [options]="choices"
+            [value]="siteChoice()"
+            [disabled]="!canManage() || saving()"
+            (selectionChange)="siteChoice.set($event)"
+            data-external-order-number-site-choice
+          />
+        } @else {
+          <fold-checkbox
+            label="Ce client donne une référence de commande"
+            hint="Le champ « Votre référence de commande » paraît à la commande, facultatif."
+            [checked]="own()"
+            [disabled]="!canManage() || saving()"
+            (checkedChange)="own.set($event)"
+            data-external-order-number-own
+          />
+          @if (kind() === 'principal') {
+            <fold-checkbox
+              label="Concerne aussi ses sites (y compris ceux à venir)"
+              hint="Ses sites suivent cette case, sauf ceux réglés autrement ci-dessous."
+              [checked]="sitesInherit()"
+              [disabled]="!canManage() || saving()"
+              (checkedChange)="sitesInherit.set($event)"
+              data-external-order-number-sites-inherit
+            />
+            <div class="sites" data-external-order-number-sites>
+              @for (site of view()?.sites ?? []; track site.siteId) {
+                <fold-listbox
+                  [label]="site.name"
+                  [hint]="siteHint(site)"
+                  [options]="choices"
+                  [value]="choiceFor(site)"
+                  [disabled]="!canManage() || saving()"
+                  (selectionChange)="setSite(site.siteId, $event)"
+                  [attr.data-external-order-number-site]="site.siteId"
+                />
+              }
+            </div>
+          }
+        }
+
+        @if (refusal(); as message) {
+          <fold-callout variant="alert" announce data-external-order-number-refusal>{{
+            message
+          }}</fold-callout>
+        }
+
+        @if (canManage()) {
+          <div class="actions">
+            <button
+              foldButton
+              intent="primary"
+              size="sm"
+              [disabled]="!canSave()"
+              [loading]="saving()"
+              (click)="save()"
+              data-external-order-number-save
+            >
+              Enregistrer
+            </button>
+          </div>
+        }
+
+        @if (recordedLine(); as line) {
+          <p class="recorded" data-external-order-number-recorded>{{ line }}</p>
+        }
+      }
+    }
+  </div>
+</fold-card>

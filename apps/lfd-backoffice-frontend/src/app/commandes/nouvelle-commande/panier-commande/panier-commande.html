@@ -258,6 +258,24 @@
       </label>
     }
 
+    <!-- La référence de commande du client, si sa société en donne (plan du
+         numéro externe, X4) : facultative, elle part avec la passation. -->
+    @if (externalOrderNumberAccepted()) {
+      <fold-input
+        [label]="externalOrderNumberLabel"
+        [hint]="externalOrderNumberHint"
+        [optional]="true"
+        [value]="draft().externalOrderNumber()"
+        (valueChange)="draft().externalOrderNumber.set($event)"
+        data-external-order-number
+      />
+      @if (externalOrderNumberIssue(); as issue) {
+        <fold-callout variant="warning" data-external-order-number-too-long>{{
+          issue
+        }}</fold-callout>
+      }
+    }
+
     @if (payerIsInHouse()) {
       <fold-callout variant="info" data-in-house-payer>
         <strong>Commande interne — sans facturation</strong>&nbsp;: un de nos restaurants, rien à

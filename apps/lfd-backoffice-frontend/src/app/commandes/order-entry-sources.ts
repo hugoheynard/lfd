@@ -24,6 +24,12 @@ export abstract class OrderEntrySource {
   /** L'ouverture de la livraison par clientèle. */
   abstract deliveryAvailability(): Promise<DeliveryAvailabilityView>;
   /**
+   * La société accepte-t-elle une référence de commande donnée par le client ?
+   * La valeur que la passation applique (la sienne, sinon celle que son
+   * principal donne à ses sites). Un refus serveur remonte en erreur.
+   */
+  abstract externalOrderNumberAccepted(companyId: string): Promise<boolean>;
+  /**
    * La saisie peut-elle ajouter une adresse au carnet du compte ? Il faut
    * `b2b_companies:write` : là où on ne l'a pas, la case ne s'affiche pas —
    * un échec silencieux laisserait croire l'adresse gardée.
@@ -49,6 +55,10 @@ export class CommercialOrderEntrySource extends OrderEntrySource {
   deliveryAvailability(): Promise<DeliveryAvailabilityView> {
     return this.availability.read();
   }
+
+  async externalOrderNumberAccepted(companyId: string): Promise<boolean> {
+    return (await this.companies.externalOrderNumberScope(companyId)).effective;
+  }
 }
 
 /** La source du Comptoir — ses deux lectures, et la route publique de la livraison. */
@@ -64,5 +74,14 @@ export class CounterOrderEntrySource extends OrderEntrySource {
 
   deliveryAvailability(): Promise<DeliveryAvailabilityView> {
     return this.availability.readPublic();
+  }
+
+  /**
+   * Le comptoir n'a pas de lecture du réglage : la route est celle de la
+   * fiche (`b2b_companies`), qu'il n'a pas. Le champ ne paraît donc pas au
+   * comptoir ; la référence s'ajoute ensuite depuis la fiche commande.
+   */
+  externalOrderNumberAccepted(): Promise<boolean> {
+    return Promise.resolve(false);
   }
 }

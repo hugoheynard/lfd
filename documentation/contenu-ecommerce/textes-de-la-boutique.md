@@ -4,7 +4,7 @@
 >
 > La base de la reformulation (plan [`plan-textes-de-la-boutique.md`](plan-textes-de-la-boutique.md), §7 bis). Il dit le texte **du code**. `∅` : la clé manque dans cette langue ; `_(vide)_` : elle y vaut la chaîne vide.
 
-## Sommaire — 2103 textes
+## Sommaire — 2125 textes
 
 Clés présentes dans une langue et absentes d'une autre : 0.
 
@@ -31,15 +31,15 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [Choix de l’heure — le sélecteur de créneau](#espace-slotpicker) | `slotPicker` | 15 |
 | [Choix de l’heure — l’étape du créneau](#espace-slotstep) | `slotStep` | 11 |
 | [Choix de l’heure — le rappel téléphonique](#espace-rappel) | `rappel` | 12 |
-| [Panier, connexion et saisie invité](#espace-cart) | `cart` | 120 |
+| [Panier, connexion et saisie invité](#espace-cart) | `cart` | 124 |
 | [Règlement](#espace-pay) | `pay` | 21 |
-| [Confirmation](#espace-done) | `done` | 33 |
+| [Confirmation](#espace-done) | `done` | 34 |
 | [Confirmation — le QR de retrait](#espace-qr) | `qr` | 12 |
 | **Le reste de la boutique** | | |
 | [Le cadre — bandeaux et erreurs générales](#espace-chrome) | `chrome` | 71 |
 | [La navigation](#espace-nav) | `nav` | 18 |
 | [La colonne d’accompagnement](#espace-aside) | `aside` | 4 |
-| [Mes commandes (récapitulatif compris)](#espace-orders) | `orders` | 293 |
+| [Mes commandes (récapitulatif compris)](#espace-orders) | `orders` | 310 |
 | [Annuler une commande — Mes commandes et la page invité](#espace-ordercancel) | `orderCancel` | 57 |
 | [Payer par lien — la page publique /payer](#espace-paylink) | `payLink` | 24 |
 | [Fidélité](#espace-loyalty) | `loyalty` | 38 |
@@ -54,7 +54,7 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [Les cases des e-mails marketing, « Mes e-mails » et le pied de page](#espace-marketingconsent) | `marketingConsent` | 29 |
 | [Les documents légaux](#espace-legaldocument) | `legalDocument` | 14 |
 | [Le suivi des corrections d’accessibilité — sous la déclaration](#espace-accessibilityfollowup) | `accessibilityFollowUp` | 28 |
-| **Total** | | **2103** |
+| **Total** | | **2125** |
 
 ## Le parcours de commande
 
@@ -744,7 +744,7 @@ Source : `fr.ts · en.ts · it.ts` · 12 textes.
 
 ### Panier, connexion et saisie invité — `cart`
 
-Source : `fr.ts · en.ts · it.ts` · 120 textes.
+Source : `fr.ts · en.ts · it.ts` · 124 textes.
 
 | Clé | FR | EN | IT | Variables |
 | --- | --- | --- | --- | --- |
@@ -828,6 +828,10 @@ Source : `fr.ts · en.ts · it.ts` · 120 textes.
 | `cart.commitmentUnread` | Nous n’avons pas pu lire ce que votre organisme exige : saisissez votre bon de commande, la commande dira s’il manque quelque chose. | We could not read what your organisation requires: enter your purchase order, and the order will tell you if anything is missing. | Non siamo riusciti a leggere ciò che il vostro ente richiede: inserite il buono d’ordine, l’ordine vi dirà se manca qualcosa. |  |
 | `cart.commitmentRunning` | Engagement n° {number} en cours jusqu’au {date}. | Commitment no. {number} runs until {date}. | Impegno n. {number} in corso fino al {date}. | `{number}` `{date}` |
 | `cart.commitmentEnded` | L’engagement n° {number} a pris fin le {date}. | Commitment no. {number} ended on {date}. | L’impegno n. {number} è terminato il {date}. | `{number}` `{date}` |
+| `cart.externalOrderNumber` | Votre référence de commande | Your order reference | Il vostro riferimento d’ordine |  |
+| `cart.externalOrderNumberHint` | Le numéro de votre bon de commande, si vous en avez un : il figurera sur le bon de livraison et sur la facture. | The number of your purchase order, if you have one: it will appear on the delivery note and on the invoice. | Il numero del vostro buono d’ordine, se ne avete uno: figurerà sulla bolla di consegna e sulla fattura. |  |
+| `cart.externalOrderNumberOptional` | facultatif | optional | facoltativo |  |
+| `cart.externalOrderNumberTooLong` | Votre référence de commande tient en 50 caractères au plus. | Your order reference is 50 characters at most. | Il vostro riferimento d’ordine ha al massimo 50 caratteri. |  |
 | `cart.closeEmpty` | Fermer | Close | Chiudi |  |
 | `cart.whoTitle` | Qui passe cette commande ? | Who is placing this order? | Chi effettua questo ordine? |  |
 | `cart.whoHint` | Il nous faut un nom et une adresse pour vous envoyer votre QR de retrait. | We need a name and an address to send you your pickup QR. | Ci servono un nome e un indirizzo per inviarle il QR di ritiro. |  |
@@ -903,7 +907,7 @@ Source : `fr.ts · en.ts · it.ts` · 21 textes.
 
 ### Confirmation — `done`
 
-Source : `fr.ts · en.ts · it.ts` · 33 textes.
+Source : `fr.ts · en.ts · it.ts` · 34 textes.
 
 | Clé | FR | EN | IT | Variables |
 | --- | --- | --- | --- | --- |
@@ -932,6 +936,7 @@ Source : `fr.ts · en.ts · it.ts` · 33 textes.
 | `done.recapCommitment` | Bon de commande | Purchase order | Buono d’ordine |  |
 | `done.recapCommitmentNumber` | engagement n° {number} | commitment no. {number} | impegno n. {number} | `{number}` |
 | `done.recapCommitmentService` | service {code} | service {code} | servizio {code} | `{code}` |
+| `done.recapExternalOrderNumber` | Votre référence de commande | Your order reference | Il vostro riferimento d’ordine |  |
 | `done.paidOnline` | Réglé en ligne | Paid online | Pagato online |  |
 | `done.toSettle` | Reste à régler | Left to pay | Resta da pagare |  |
 | `done.onAccount` | Porté à votre compte | Charged to your account | Addebitato sul conto |  |
@@ -1088,7 +1093,7 @@ Source : `fr.ts · en.ts · it.ts` · 4 textes.
 
 ### Mes commandes (récapitulatif compris) — `orders`
 
-Source : `screens/orders.copy.ts · screens/order-summary.copy.ts · screens/order-change-request.copy.ts` · 293 textes.
+Source : `screens/orders.copy.ts · screens/order-summary.copy.ts · screens/order-change-request.copy.ts` · 310 textes.
 
 | Clé | FR | EN | IT | Variables |
 | --- | --- | --- | --- | --- |
@@ -1323,6 +1328,23 @@ Source : `screens/orders.copy.ts · screens/order-summary.copy.ts · screens/ord
 | `orders.detailCommitmentNumber` | engagement n° {number} | commitment no. {number} | impegno n. {number} | `{number}` |
 | `orders.detailCommitmentService` | service {code} | service {code} | servizio {code} | `{code}` |
 | `orders.detailPickupDiscount` | Remise retrait | Collection discount | Sconto ritiro |  |
+| `orders.detailExternalOrderNumber` | Votre référence de commande | Your order reference | Il vostro riferimento d’ordine |  |
+| `orders.externalOrderNumberAdd` | Ajouter votre référence de commande | Add your order reference | Aggiungere il vostro riferimento d’ordine |  |
+| `orders.externalOrderNumberChange` | Corriger votre référence de commande | Correct your order reference | Correggere il vostro riferimento d’ordine |  |
+| `orders.externalOrderNumberTitle` | Votre référence de commande | Your order reference | Il vostro riferimento d’ordine |  |
+| `orders.externalOrderNumberSubtitle` | Commande {reference} | Order {reference} | Ordine {reference} | `{reference}` |
+| `orders.externalOrderNumberHint` | Le numéro de votre bon de commande : il figure sur le bon de livraison et sur la facture. 50 caractères au plus. | The number of your purchase order: it appears on the delivery note and on the invoice. 50 characters at most. | Il numero del vostro buono d’ordine: figura sulla bolla di consegna e sulla fattura. 50 caratteri al massimo. |  |
+| `orders.externalOrderNumberOptional` | facultatif | optional | facoltativo |  |
+| `orders.externalOrderNumberSave` | Enregistrer | Save | Salva |  |
+| `orders.externalOrderNumberClear` | Effacer la référence | Remove the reference | Cancellare il riferimento |  |
+| `orders.externalOrderNumberCancel` | Annuler | Cancel | Annulla |  |
+| `orders.externalOrderNumberClearOnly` | Votre société ne donne plus de référence de commande : celle-ci peut seulement être effacée. | Your company no longer gives an order reference: this one can only be removed. | La vostra società non indica più un riferimento d’ordine: questo può solo essere cancellato. |  |
+| `orders.externalOrderNumberTooLong` | Votre référence de commande tient en 50 caractères au plus. | Your order reference is 50 characters at most. | Il vostro riferimento d’ordine ha al massimo 50 caratteri. |  |
+| `orders.externalOrderNumberRefusedInvoiced` | Cette commande est déjà facturée : sa référence ne change plus. Contactez-nous s’il faut la corriger. | This order has already been invoiced: its reference no longer changes. Contact us if it needs correcting. | Questo ordine è già fatturato: il suo riferimento non cambia più. Contattateci se occorre correggerlo. |  |
+| `orders.externalOrderNumberRefusedQuote` | Cette commande attend son numéro d’engagement sur le devis de la période : sa référence ne change pas d’ici là. | This order is awaiting its commitment number on the period quote: its reference does not change until then. | Questo ordine attende il numero di impegno sul preventivo del periodo: il suo riferimento non cambia fino ad allora. |  |
+| `orders.externalOrderNumberRefusedNotAccepted` | Votre société ne donne pas de référence de commande : celle-ci peut seulement être effacée. | Your company does not give an order reference: this one can only be removed. | La vostra società non indica un riferimento d’ordine: questo può solo essere cancellato. |  |
+| `orders.externalOrderNumberRefusedInvalid` | Votre référence de commande tient en 50 caractères au plus, sur une seule ligne. | Your order reference is 50 characters at most, on a single line. | Il vostro riferimento d’ordine ha al massimo 50 caratteri, su una sola riga. |  |
+| `orders.externalOrderNumberRefused` | Votre référence de commande n’a pas été enregistrée. Réessayez. | Your order reference was not saved. Please try again. | Il vostro riferimento d’ordine non è stato salvato. Riprovate. |  |
 | `orders.detailPickupDiscountValue` | −{value} sur {base} éligibles | −{value} on {base} eligible | −{value} su {base} idonei | `{value}` `{base}` |
 | `orders.detailPickupExcluded` | Non concernés par la remise retrait | Not covered by the collection discount | Non coperti dallo sconto ritiro |  |
 | `orders.refundedFull` | Remboursée | Refunded | Rimborsato |  |

@@ -49,6 +49,8 @@ import { dialogSide } from '../../panel-side';
 import { CartSummary } from '../cart-summary/cart-summary';
 import { BudgetCommitmentFields } from '../budget-commitment-fields/budget-commitment-fields';
 import { ClientBudgetCommitment } from '../budget-commitment.service';
+import { ExternalOrderNumberField } from '../external-order-number-field/external-order-number-field';
+import { ClientExternalOrderNumber } from '../external-order-number.service';
 import { SalesTermsConsent } from '../sales-terms-consent.service';
 import { CheckoutConsent } from '../../marketing/checkout-consent.service';
 import { MarketingConsentBox } from '../../marketing/marketing-consent-box/marketing-consent-box';
@@ -99,6 +101,7 @@ const AFTER_SIGN_IN = '/boutique';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     BudgetCommitmentFields,
+    ExternalOrderNumberField,
     EndedDiscountsCallout,
     RemovedLinesCallout,
     ReservedLinesCallout,
@@ -246,6 +249,16 @@ export class CartDialog {
   );
   private readonly commitment = inject(ClientBudgetCommitment);
 
+  /**
+   * **La référence de commande du client** se demande à une société qui
+   * commande (plan du numéro externe, X4) ; le champ lui-même ne paraît que si
+   * elle en donne. Jamais pour un particulier.
+   */
+  protected readonly referenceAsked = computed(
+    () => this.firm.company() !== null && !this.cart.isEmpty(),
+  );
+  private readonly reference = inject(ClientExternalOrderNumber);
+
   protected readonly t = inject(ClientCopyService).t;
   protected readonly cart = inject(ClientCart);
   protected readonly choice = this.order.choice;
@@ -345,6 +358,10 @@ export class CartDialog {
       if (gap === 'serviceCode') {
         return c.commitmentServiceCodeMissing;
       }
+    }
+    // La référence de commande du client, trop longue : la passation la refuserait.
+    if (this.referenceAsked() && this.reference.tooLong()) {
+      return c.externalOrderNumberTooLong;
     }
     // Les CGV publiées se cochent avant de commander (2026-10-26).
     if (this.termsShown() && this.salesTerms.blocking()) {

@@ -1,0 +1,63 @@
+<fold-panel-header [title]="t().orders.externalOrderNumberTitle" [subtitle]="subtitle()" />
+
+<fold-panel-body>
+  @if (clearOnly() && !frozen() && refusal() === null) {
+    <fold-callout variant="info" data-external-order-number-clear-only>{{
+      t().orders.externalOrderNumberClearOnly
+    }}</fold-callout>
+  }
+  @if (!frozen()) {
+    <fold-input
+      [label]="t().orders.detailExternalOrderNumber"
+      [hint]="t().orders.externalOrderNumberHint"
+      [optional]="true"
+      [optionalLabel]="t().orders.externalOrderNumberOptional"
+      [readOnly]="clearOnly()"
+      [value]="value()"
+      (valueChange)="value.set($event)"
+      data-external-order-number-input
+    />
+    @if (tooLong()) {
+      <fold-callout variant="warning" data-external-order-number-too-long>{{
+        t().orders.externalOrderNumberTooLong
+      }}</fold-callout>
+    }
+  }
+  @if (refusalText(); as said) {
+    <fold-callout variant="alert" announce data-external-order-number-refusal>{{
+      said
+    }}</fold-callout>
+  }
+</fold-panel-body>
+
+<fold-panel-footer>
+  @if (data().current !== undefined && !frozen()) {
+    <button
+      foldButton
+      emphasis="soft"
+      intent="neutral"
+      type="button"
+      [disabled]="saving()"
+      (click)="clear()"
+      data-external-order-number-clear
+    >
+      {{ t().orders.externalOrderNumberClear }}
+    </button>
+  }
+  <button foldButton emphasis="outline" intent="neutral" type="button" (click)="cancel()">
+    {{ t().orders.externalOrderNumberCancel }}
+  </button>
+  @if (!clearOnly() && !frozen()) {
+    <button
+      foldButton
+      intent="primary"
+      type="button"
+      [loading]="saving()"
+      [disabled]="!canSave()"
+      (click)="save()"
+      data-external-order-number-save
+    >
+      {{ t().orders.externalOrderNumberSave }}
+    </button>
+  }
+</fold-panel-footer>

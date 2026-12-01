@@ -87,6 +87,7 @@
           [(selected)]="selected"
           (problemRaised)="report($event)"
           (orderCancelled)="reload()"
+          (orderCorrected)="reload()"
           (purchaseOrderRequested)="downloadSheet($event)"
           (deliveryNoteRequested)="downloadDeliveryNote($event)"
         >

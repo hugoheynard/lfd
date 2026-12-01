@@ -29,6 +29,7 @@ import type {
   OrderRevisionQuoteView,
   BudgetCommitmentRequirementsView,
   CorrectBudgetCommitmentPayload,
+  CorrectExternalOrderNumberPayload,
   ReviewOrderPayload,
 } from '@lfd/contracts';
 
@@ -385,6 +386,23 @@ export class AdminOrdersService {
     await firstValueFrom(
       this.http.put<void>(
         `${B2B_API_BASE}/admin/orders/${encodeURIComponent(orderId)}/budget-commitment`,
+        payload,
+      ),
+    );
+  }
+
+  /**
+   * **Corrige la référence de commande donnée par le client** tant que la
+   * comptabilité n'a pas pris la commande (`null` l'efface). Idempotent au
+   * serveur : rejouer la même correction ne change rien.
+   */
+  async correctExternalOrderNumber(
+    orderId: string,
+    payload: CorrectExternalOrderNumberPayload,
+  ): Promise<void> {
+    await firstValueFrom(
+      this.http.put<void>(
+        `${B2B_API_BASE}/admin/orders/${encodeURIComponent(orderId)}/external-order-number`,
         payload,
       ),
     );

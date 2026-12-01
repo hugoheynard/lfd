@@ -36,6 +36,13 @@
         <dd>{{ commitment }}</dd>
       </div>
     }
+    <!-- La référence du bon de commande du client (plan du numéro externe, X7). -->
+    @if (order().externalOrderNumber; as reference) {
+      <div class="fact" data-external-order-number>
+        <dt>{{ t().orders.detailExternalOrderNumber }}</dt>
+        <dd>{{ reference }}</dd>
+      </div>
+    }
     <!-- Ce que Stripe a rendu : lu sur le règlement, jamais sur le régime. -->
     @if (refundLabel(); as refund) {
       <div class="fact">
@@ -138,6 +145,12 @@
        côté de l'annulation : le bouton quand le serveur la dit possible, sinon
        pourquoi — relue au serveur à l'ouverture du tiroir. -->
   <app-order-revise-section [orderId]="order().id" />
+  <!-- Ajouter ou corriger sa référence de commande (plan du numéro externe,
+       Q3), tant que le serveur peut l'accepter. -->
+  <app-order-external-number-section
+    [order]="order()"
+    (corrected)="externalNumberCorrected.emit()"
+  />
   <!-- L'annulation par le client (C6.8) : le bouton quand elle est possible,
        sinon pourquoi — relue au serveur à l'ouverture du tiroir. -->
   <app-order-cancel-section

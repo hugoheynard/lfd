@@ -1,0 +1,14 @@
+@if (offered()) {
+  <button
+    foldButton
+    block
+    size="sm"
+    emphasis="soft"
+    intent="neutral"
+    type="button"
+    data-external-order-number-correct
+    (click)="open()"
+  >
+    {{ label() }}
+  </button>
+}

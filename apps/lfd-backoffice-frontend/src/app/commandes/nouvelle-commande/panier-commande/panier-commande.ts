@@ -15,6 +15,7 @@ import {
   FoldCalloutComponent,
   FoldCardComponent,
   FoldElementTitleComponent,
+  FoldInputComponent,
   FoldSelectComponent,
   FoldTabPanelComponent,
   FoldTabsComponent,
@@ -44,6 +45,11 @@ import {
   commitmentStandingOf,
   proposedCommitmentNumber,
 } from '../../budget-commitment';
+import {
+  EXTERNAL_ORDER_NUMBER_HINT,
+  EXTERNAL_ORDER_NUMBER_LABEL,
+  externalOrderNumberLengthIssue,
+} from '../../external-order-number';
 import { BudgetCommitmentFields } from '../../budget-commitment-fields/budget-commitment-fields';
 import type { CartStore } from '../cart.store';
 import type { DraftStore } from '../draft.store';
@@ -121,6 +127,7 @@ const SPLIT_MIN_MEDIA = '(max-width: 767px)';
     FoldCalloutComponent,
     FoldCardComponent,
     FoldElementTitleComponent,
+    FoldInputComponent,
     FoldSelectComponent,
     MontantsPanier,
     OfferReasonFields,
@@ -195,6 +202,20 @@ export class PanierCommande {
   readonly commitmentRequirements = input<BudgetCommitmentRequirementsView | null>(null);
   /** La lecture des exigences a échoué : les champs restent, l'échec est dit. */
   readonly commitmentRequirementsFailed = input(false);
+  /**
+   * La société donne une référence de commande (plan du numéro externe, X4) :
+   * le champ paraît, facultatif. Faux tant que le réglage n'est pas lu.
+   */
+  readonly externalOrderNumberAccepted = input(false);
+
+  protected readonly externalOrderNumberLabel = EXTERNAL_ORDER_NUMBER_LABEL;
+  protected readonly externalOrderNumberHint = EXTERNAL_ORDER_NUMBER_HINT;
+  /** Trop longue : dit sous le champ, et la validation attend. */
+  protected readonly externalOrderNumberIssue = computed(() =>
+    this.externalOrderNumberAccepted()
+      ? externalOrderNumberLengthIssue(this.draft().externalOrderNumber())
+      : null,
+  );
 
   /** L'engagement en cours de la société, jugé contre la journée choisie. */
   protected readonly commitmentStanding = computed(() =>
@@ -406,7 +427,12 @@ export class PanierCommande {
       ),
       refusal: this.estimate()?.refusal ?? null,
     });
-    return limit === null ? issues : [...issues, { text: limit, view: 'lines' }];
+    const reference = this.externalOrderNumberIssue();
+    return [
+      ...issues,
+      ...(limit === null ? [] : [{ text: limit, view: 'lines' as const }]),
+      ...(reference === null ? [] : [{ text: reference, view: 'settings' as const }]),
+    ];
   });
 
   protected readonly canPlace = computed(

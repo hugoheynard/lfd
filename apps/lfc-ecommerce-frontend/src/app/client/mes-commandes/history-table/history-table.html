@@ -74,6 +74,7 @@
       (rated)="rate(order.reference, $event)"
       (problemRaised)="problemRaised.emit(order)"
       (cancelled)="orderCancelled.emit(order)"
+      (externalNumberCorrected)="orderCorrected.emit(order)"
       (purchaseOrderRequested)="purchaseOrderRequested.emit(order)"
       (deliveryNoteRequested)="deliveryNoteRequested.emit(order)"
     />

@@ -119,6 +119,12 @@ export class DraftStore {
   /** Le numéro a été saisi (même effacé) : plus aucune proposition ne le remplace. */
   readonly commitmentNumberTyped = signal(false);
   readonly commitmentServiceCode = signal('');
+  /**
+   * La référence de commande donnée par le client (son bon de commande),
+   * facultative, demandée seulement si sa société en donne. Hors du brouillon
+   * conservé, comme l'engagement : elle ne voyage qu'avec la passation.
+   */
+  readonly externalOrderNumber = signal('');
 
   /**
    * « Passer outre » la limite d'un produit (plan des dépassements, § 3.5) :
@@ -204,6 +210,7 @@ export class DraftStore {
     this.commitmentNumber.set('');
     this.commitmentNumberTyped.set(false);
     this.commitmentServiceCode.set('');
+    this.externalOrderNumber.set('');
     this.itemLimitOverriding.set(false);
     this.itemLimitReason.set('');
     this.itemLimitReasonAsked.set(false);

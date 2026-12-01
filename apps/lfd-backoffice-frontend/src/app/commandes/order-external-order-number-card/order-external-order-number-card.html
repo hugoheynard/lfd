@@ -1,0 +1,32 @@
+@if (shown()) {
+  <fold-card data-order-external-order-number>
+    <lfd-section-title
+      cardHeader
+      [title]="label"
+      subtitle="Recopiée sur le bon, le bon de livraison et la facture, tant que la comptabilité n’a pas pris la commande."
+    >
+      @if (canCorrect()) {
+        <button
+          titleAction
+          foldButton
+          size="sm"
+          emphasis="outline"
+          data-external-order-number-correct
+          (click)="correct()"
+        >
+          {{ reference() === undefined ? 'Ajouter' : 'Corriger' }}
+        </button>
+      }
+    </lfd-section-title>
+    @if (scope().kind === 'failed') {
+      <fold-callout variant="alert" data-external-order-number-unread>
+        Le réglage de la société n’a pas pu être lu : le serveur jugera la correction.
+      </fold-callout>
+    }
+    <fold-field-list>
+      <fold-field [label]="label" [empty]="reference() === undefined" placeholder="Aucune">
+        <span data-external-order-number-value>{{ reference() }}</span>
+      </fold-field>
+    </fold-field-list>
+  </fold-card>
+}

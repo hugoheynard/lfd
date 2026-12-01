@@ -60,6 +60,7 @@ import type { AdminCompanyDetail } from '../../comptes-clients/admin-company';
 import { SiteIdentityCard } from '../site-identity-card/site-identity-card';
 import { ChorusRoutingCard } from '../chorus-routing-card/chorus-routing-card';
 import { ChorusServiceCard } from '../chorus-service-card/chorus-service-card';
+import { ExternalOrderNumberCard } from '../external-order-number-card/external-order-number-card';
 import { SitePaymentNote } from '../site-payment-note/site-payment-note';
 import { GroupAccountCard } from '../group-account-card/group-account-card';
 import { InHousePayerCard } from '../in-house-payer-card/in-house-payer-card';
@@ -111,6 +112,7 @@ import { watchCompanySubjects } from '../../comptes-clients/company-cache/compan
     FoldPageSectionComponent,
     ChorusRoutingCard,
     ChorusServiceCard,
+    ExternalOrderNumberCard,
     CompanyReferenceCard,
     CompanyIdentityCard,
     CompanyIdentityFields,

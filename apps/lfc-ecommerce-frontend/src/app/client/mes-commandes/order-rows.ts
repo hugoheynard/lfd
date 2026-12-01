@@ -261,6 +261,8 @@ export interface HistoryOrder {
   readonly author: string;
   /** Le bon de commande d'un organisme public ; absent pour toute autre commande. */
   readonly budgetCommitment?: BudgetCommitmentView;
+  /** La référence de commande du client ; absente quand la commande n'en porte pas. */
+  readonly externalOrderNumber?: string;
 }
 
 /**
@@ -456,6 +458,9 @@ export function historyRowOf(order: RowSource, org: string, copy: RowCopy): Hist
     site: order.site?.name ?? null,
     author: authorOf(order.author ?? null, copy),
     ...(order.budgetCommitment === undefined ? {} : { budgetCommitment: order.budgetCommitment }),
+    ...(order.externalOrderNumber === undefined
+      ? {}
+      : { externalOrderNumber: order.externalOrderNumber }),
   };
 }
 

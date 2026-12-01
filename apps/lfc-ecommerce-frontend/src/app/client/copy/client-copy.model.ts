@@ -986,6 +986,18 @@ export interface ClientCopy {
     /** L'engagement en cours a pris fin avant la journée choisie : `{number}`, `{date}`. */
     readonly commitmentEnded: string;
     /**
+     * **La référence de commande du client** (plan du numéro externe, X4) :
+     * le numéro du bon de commande de son logiciel d'achats, facultatif,
+     * demandé seulement si sa société en donne. Jamais « n° de commande » :
+     * c'est le nôtre (Hugo, 2026-12-01).
+     */
+    readonly externalOrderNumber: string;
+    readonly externalOrderNumberHint: string;
+    /** Le mot du marqueur « facultatif » du champ. */
+    readonly externalOrderNumberOptional: string;
+    /** Sous le champ et le bouton : la référence dépasse la borne. */
+    readonly externalOrderNumberTooLong: string;
+    /**
      * Le bouton d'un panier vide : il ferme le panneau (2026-10-09). Il disait
      * « Voir le rayon » et, ouvert depuis « Mes commandes », y ramenait.
      */
@@ -1189,6 +1201,8 @@ export interface ClientCopy {
     readonly recapCommitmentNumber: string;
     /** `{code}` : le code service. */
     readonly recapCommitmentService: string;
+    /** Le rappel de la référence de commande du client, telle qu'elle est partie. */
+    readonly recapExternalOrderNumber: string;
     readonly paidOnline: string;
     /** La ligne de total quand le règlement reste dû. */
     readonly toSettle: string;

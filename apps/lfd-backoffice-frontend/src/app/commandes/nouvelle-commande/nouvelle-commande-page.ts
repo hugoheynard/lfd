@@ -29,6 +29,7 @@ import {
   commitmentStandingOf,
   proposedCommitmentNumber,
 } from '../budget-commitment';
+import { externalOrderNumberPayloadOf } from '../external-order-number';
 import {
   estimateKeyOf,
   estimatesOf,
@@ -445,6 +446,13 @@ export class NouvelleCommandePage {
   protected readonly commitmentRequirementsFailed = signal(false);
 
   /**
+   * La société donne une référence de commande (plan du numéro externe, X4) :
+   * le champ paraît au panier. Faux tant que le réglage n'est pas lu, et s'il
+   * est illisible — le champ est facultatif, la commande passe sans.
+   */
+  protected readonly externalOrderNumberAccepted = signal(false);
+
+  /**
    * **La commande qu'on passerait**, quand la saisie est assez complète pour
    * se composer — la même définition que la validation (`composedDraftOf`).
    */
@@ -624,6 +632,7 @@ export class NouvelleCommandePage {
           : 'link',
       );
       this.resume(saved, catalogue, company.addresses);
+      void this.loadExternalOrderNumberAccepted(companyId);
       // Un brouillon repris ne rouvre pas le lien à un organisme public.
       if (company.payerIsPublic) {
         this.draft.settlement.set('account');
@@ -658,6 +667,18 @@ export class NouvelleCommandePage {
       }
     } catch {
       this.commitmentRequirementsFailed.set(true);
+    }
+  }
+
+  /** Le réglage de la référence de commande, hors des lectures de l'écran. */
+  private async loadExternalOrderNumberAccepted(companyId: string): Promise<void> {
+    this.externalOrderNumberAccepted.set(false);
+    try {
+      this.externalOrderNumberAccepted.set(
+        await this.customerSource.externalOrderNumberAccepted(companyId),
+      );
+    } catch {
+      this.externalOrderNumberAccepted.set(false);
     }
   }
 
@@ -774,6 +795,7 @@ export class NouvelleCommandePage {
         payerIsInHouse: this.payerIsInHouse(),
         commitmentRequirements: this.commitmentRequirements.asReadonly(),
         commitmentRequirementsFailed: this.commitmentRequirementsFailed.asReadonly(),
+        externalOrderNumberAccepted: this.externalOrderNumberAccepted.asReadonly(),
         savingDraft: this.savingDraft.asReadonly(),
         saveDraft: () => void this.onSaveDraft(),
       },
@@ -904,6 +926,12 @@ export class NouvelleCommandePage {
                   ),
                 ),
             this.draft.commitmentServiceCode(),
+          ),
+          // La référence de commande du client : à la passation seule, et
+          // seulement si sa société en donne — le serveur refuserait sinon.
+          ...externalOrderNumberPayloadOf(
+            this.externalOrderNumberAccepted(),
+            this.draft.externalOrderNumber(),
           ),
           // Le motif d'un dépassement de limite de produit : à la passation
           // seule, comme l'engagement — l'estimation ne le lit pas.

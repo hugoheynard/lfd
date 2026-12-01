@@ -17,6 +17,8 @@ import type {
   CreatedIdResponse,
   DeferredTerm,
   DeliveryAddressPayload,
+  ExternalOrderNumberScopePayload,
+  ExternalOrderNumberScopeView,
   FulfillmentPreferencePayload,
   InitialPayerBillingModePayload,
   InitialPayerBillingModeView,
@@ -318,6 +320,36 @@ export class AdminCompaniesService {
   async setChorusService(companyId: string, payload: ChorusServicePayload): Promise<void> {
     await firstValueFrom(
       this.http.put<void>(`${B2B_API_BASE}/admin/companies/${companyId}/chorus-service`, payload),
+    );
+  }
+
+  /**
+   * **« Ce client donne une référence de commande »** : la valeur propre de la
+   * société, ce que la passation lui applique et, pour un principal, chacun de
+   * ses sites. `404` pour une société inconnue.
+   */
+  externalOrderNumberScope(companyId: string): Promise<ExternalOrderNumberScopeView> {
+    return firstValueFrom(
+      this.http.get<ExternalOrderNumberScopeView>(
+        `${B2B_API_BASE}/admin/companies/${encodeURIComponent(companyId)}/external-order-number`,
+      ),
+    );
+  }
+
+  /**
+   * Règle la société et les sites cités ; un site absent de la liste n'est pas
+   * touché. Sans clé d'intention : le geste pose un état, le rejouer ne change
+   * rien au serveur.
+   */
+  async setExternalOrderNumberScope(
+    companyId: string,
+    payload: ExternalOrderNumberScopePayload,
+  ): Promise<void> {
+    await firstValueFrom(
+      this.http.put<void>(
+        `${B2B_API_BASE}/admin/companies/${encodeURIComponent(companyId)}/external-order-number`,
+        payload,
+      ),
     );
   }
 

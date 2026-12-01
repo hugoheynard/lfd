@@ -33,6 +33,7 @@ import { OrderRevisionsCard } from '../order-revisions-card/order-revisions-card
 import { OrderDocumentsPanel } from '../order-documents-panel/order-documents-panel';
 import { OrderMailsStore } from '../order-mails.store';
 import { OrderBudgetCommitmentCard } from '../order-budget-commitment-card/order-budget-commitment-card';
+import { OrderExternalOrderNumberCard } from '../order-external-order-number-card/order-external-order-number-card';
 import { OrderRefundBanner } from '../order-refund-banner/order-refund-banner';
 import { OrderShortfallBanner } from '../order-shortfall-banner/order-shortfall-banner';
 import { OrderShortfallDecision } from '../order-shortfall-decision/order-shortfall-decision';
@@ -94,6 +95,7 @@ type LoadState = 'loading' | 'ready' | 'error';
     OrderHistoryCard,
     OrderRevisionsCard,
     OrderBudgetCommitmentCard,
+    OrderExternalOrderNumberCard,
     OrderRefundBanner,
     OrderShortfallBanner,
     OrderShortfallDecision,

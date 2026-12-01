@@ -29,6 +29,7 @@ import { AUTH_CONFIG } from '../auth/auth.config';
 import { AuthFacade } from '../auth/auth.facade';
 import { HeldOrderPayment } from './held-order-payment.service';
 import { ClientBudgetCommitment } from './cart/budget-commitment.service';
+import { ClientExternalOrderNumber } from './cart/external-order-number.service';
 import { ClientCart } from './cart/client-cart.service';
 import { SalesTermsConsent } from './cart/sales-terms-consent.service';
 import { CheckoutConsent } from './marketing/checkout-consent.service';
@@ -128,6 +129,11 @@ export interface PlacedOrder {
    * passation : rappelé à la confirmation. Absent pour toute autre commande.
    */
   readonly budgetCommitment?: BudgetCommitmentView;
+  /**
+   * La référence de commande du client, telle qu'elle est partie avec la
+   * passation : rappelée à la confirmation. Absente sans référence.
+   */
+  readonly externalOrderNumber?: string;
 }
 
 /**
@@ -331,6 +337,7 @@ export class ClientOrders {
   private readonly workspace = inject(ClientWorkspace);
   private readonly voucher = inject(VoucherChoice);
   private readonly commitment = inject(ClientBudgetCommitment);
+  private readonly reference = inject(ClientExternalOrderNumber);
   /** La case des CGV du panier : sa version part avec la commande, son refus la renouvelle. */
   private readonly salesTerms = inject(SalesTermsConsent);
   private readonly checkoutConsent = inject(CheckoutConsent);
@@ -449,15 +456,13 @@ export class ClientOrders {
     // Le bon de commande d'un organisme public, capturé au clic comme l'espace :
     // vide pour tout autre payeur.
     const commitment = this.commitment.payloadFor(workspace);
-    const placed = await this.send(
-      service,
-      lines,
-      settlement,
-      workspace,
-      voucherId,
-      seen,
-      commitment,
-    );
+    // La référence de commande du client, capturée au clic comme l'engagement :
+    // vide pour une société qui n'en donne pas.
+    const reference = this.reference.payloadFor(workspace);
+    const placed = await this.send(service, lines, settlement, workspace, voucherId, seen, {
+      ...commitment,
+      ...reference,
+    });
     if (placed === null) {
       return null;
     }
@@ -487,8 +492,10 @@ export class ClientOrders {
       onAccount: placed.settlement === 'account',
       inHouse: placed.settlement === 'in_house',
       ...shownCommitmentOf(commitment.budgetCommitment),
+      ...reference,
     };
     this.commitment.forget(workspace);
+    this.reference.forget(workspace);
     this.intent.set(payment === null ? null : { orderId: placed.id, payment });
     // La tentative est close : la commande suivante en ouvrira une autre. Gardée
     // au-delà, elle ferait rendre CETTE commande au prochain panier.
@@ -784,7 +791,10 @@ export class ClientOrders {
     workspace: string,
     voucherId: string | null,
     seen: ShopQuoteView,
-    commitment: { readonly budgetCommitment?: BudgetCommitmentView },
+    extras: {
+      readonly budgetCommitment?: BudgetCommitmentView;
+      readonly externalOrderNumber?: string;
+    },
   ): Promise<PlacedOrderResponse | null> {
     if (!this.auth.isAuthenticated()) {
       // Pas un échec : une étape. L'écran envoie se connecter, et le panier
@@ -807,8 +817,9 @@ export class ClientOrders {
       ...(voucherId === null ? {} : { voucherId }),
       // Le TTC du devis affiché : la passation refuse un autre total (T3).
       expectedTotalCents: seen.totalCents,
-      // L'engagement d'un organisme public ; omis pour tout autre payeur.
-      ...commitment,
+      // L'engagement d'un organisme public, et la référence de commande d'une
+      // société qui en donne ; omis sinon.
+      ...extras,
     };
     try {
       return await firstValueFrom(

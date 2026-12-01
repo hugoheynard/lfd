@@ -7,6 +7,7 @@ import { ClientCopyService, fill } from '../../copy/client-copy.service';
 import { discountLabel } from '../../shop/pickup-discount';
 import { OrderCancelSection } from '../../order-cancellation/order-cancel-section/order-cancel-section';
 import { OrderReviseSection } from '../../order-revision/order-revise-section/order-revise-section';
+import { OrderExternalNumberSection } from '../order-external-number-section/order-external-number-section';
 import { formatCents } from '../../format-money';
 import {
   isFulfilled,
@@ -37,7 +38,13 @@ const STARS = [1, 2, 3, 4, 5] as const;
 @Component({
   selector: 'app-order-detail',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FoldButtonComponent, OrderCancelSection, OrderReviseSection, RouterLink],
+  imports: [
+    FoldButtonComponent,
+    OrderCancelSection,
+    OrderExternalNumberSection,
+    OrderReviseSection,
+    RouterLink,
+  ],
   templateUrl: './order-detail.html',
   styleUrl: './order-detail.scss',
 })
@@ -51,6 +58,8 @@ export class OrderDetail {
   readonly problemRaised = output<void>();
   /** La commande a été annulée depuis le tiroir : la liste est à relire. */
   readonly cancelled = output<void>();
+  /** Sa référence de commande a changé depuis le tiroir : la liste est à relire. */
+  readonly externalNumberCorrected = output<void>();
 
   /**
    * Le bon de commande est DEMANDÉ, pas fabriqué ici.

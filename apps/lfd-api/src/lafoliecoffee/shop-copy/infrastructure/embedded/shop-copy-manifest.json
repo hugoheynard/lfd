@@ -4191,6 +4191,34 @@
           "variables": ["number", "date"]
         },
         {
+          "key": "cart.externalOrderNumber",
+          "fr": "Votre référence de commande",
+          "en": "Your order reference",
+          "it": "Il vostro riferimento d’ordine",
+          "variables": []
+        },
+        {
+          "key": "cart.externalOrderNumberHint",
+          "fr": "Le numéro de votre bon de commande, si vous en avez un : il figurera sur le bon de livraison et sur la facture.",
+          "en": "The number of your purchase order, if you have one: it will appear on the delivery note and on the invoice.",
+          "it": "Il numero del vostro buono d’ordine, se ne avete uno: figurerà sulla bolla di consegna e sulla fattura.",
+          "variables": []
+        },
+        {
+          "key": "cart.externalOrderNumberOptional",
+          "fr": "facultatif",
+          "en": "optional",
+          "it": "facoltativo",
+          "variables": []
+        },
+        {
+          "key": "cart.externalOrderNumberTooLong",
+          "fr": "Votre référence de commande tient en 50 caractères au plus.",
+          "en": "Your order reference is 50 characters at most.",
+          "it": "Il vostro riferimento d’ordine ha al massimo 50 caratteri.",
+          "variables": []
+        },
+        {
           "key": "cart.closeEmpty",
           "fr": "Fermer",
           "en": "Close",
@@ -4809,6 +4837,13 @@
           "en": "service {code}",
           "it": "servizio {code}",
           "variables": ["code"]
+        },
+        {
+          "key": "done.recapExternalOrderNumber",
+          "fr": "Votre référence de commande",
+          "en": "Your order reference",
+          "it": "Il vostro riferimento d’ordine",
+          "variables": []
         },
         {
           "key": "done.paidOnline",
@@ -7165,6 +7200,125 @@
           "fr": "Remise retrait",
           "en": "Collection discount",
           "it": "Sconto ritiro",
+          "variables": []
+        },
+        {
+          "key": "orders.detailExternalOrderNumber",
+          "fr": "Votre référence de commande",
+          "en": "Your order reference",
+          "it": "Il vostro riferimento d’ordine",
+          "variables": []
+        },
+        {
+          "key": "orders.externalOrderNumberAdd",
+          "fr": "Ajouter votre référence de commande",
+          "en": "Add your order reference",
+          "it": "Aggiungere il vostro riferimento d’ordine",
+          "variables": []
+        },
+        {
+          "key": "orders.externalOrderNumberChange",
+          "fr": "Corriger votre référence de commande",
+          "en": "Correct your order reference",
+          "it": "Correggere il vostro riferimento d’ordine",
+          "variables": []
+        },
+        {
+          "key": "orders.externalOrderNumberTitle",
+          "fr": "Votre référence de commande",
+          "en": "Your order reference",
+          "it": "Il vostro riferimento d’ordine",
+          "variables": []
+        },
+        {
+          "key": "orders.externalOrderNumberSubtitle",
+          "fr": "Commande {reference}",
+          "en": "Order {reference}",
+          "it": "Ordine {reference}",
+          "variables": ["reference"]
+        },
+        {
+          "key": "orders.externalOrderNumberHint",
+          "fr": "Le numéro de votre bon de commande : il figure sur le bon de livraison et sur la facture. 50 caractères au plus.",
+          "en": "The number of your purchase order: it appears on the delivery note and on the invoice. 50 characters at most.",
+          "it": "Il numero del vostro buono d’ordine: figura sulla bolla di consegna e sulla fattura. 50 caratteri al massimo.",
+          "variables": []
+        },
+        {
+          "key": "orders.externalOrderNumberOptional",
+          "fr": "facultatif",
+          "en": "optional",
+          "it": "facoltativo",
+          "variables": []
+        },
+        {
+          "key": "orders.externalOrderNumberSave",
+          "fr": "Enregistrer",
+          "en": "Save",
+          "it": "Salva",
+          "variables": []
+        },
+        {
+          "key": "orders.externalOrderNumberClear",
+          "fr": "Effacer la référence",
+          "en": "Remove the reference",
+          "it": "Cancellare il riferimento",
+          "variables": []
+        },
+        {
+          "key": "orders.externalOrderNumberCancel",
+          "fr": "Annuler",
+          "en": "Cancel",
+          "it": "Annulla",
+          "variables": []
+        },
+        {
+          "key": "orders.externalOrderNumberClearOnly",
+          "fr": "Votre société ne donne plus de référence de commande : celle-ci peut seulement être effacée.",
+          "en": "Your company no longer gives an order reference: this one can only be removed.",
+          "it": "La vostra società non indica più un riferimento d’ordine: questo può solo essere cancellato.",
+          "variables": []
+        },
+        {
+          "key": "orders.externalOrderNumberTooLong",
+          "fr": "Votre référence de commande tient en 50 caractères au plus.",
+          "en": "Your order reference is 50 characters at most.",
+          "it": "Il vostro riferimento d’ordine ha al massimo 50 caratteri.",
+          "variables": []
+        },
+        {
+          "key": "orders.externalOrderNumberRefusedInvoiced",
+          "fr": "Cette commande est déjà facturée : sa référence ne change plus. Contactez-nous s’il faut la corriger.",
+          "en": "This order has already been invoiced: its reference no longer changes. Contact us if it needs correcting.",
+          "it": "Questo ordine è già fatturato: il suo riferimento non cambia più. Contattateci se occorre correggerlo.",
+          "variables": []
+        },
+        {
+          "key": "orders.externalOrderNumberRefusedQuote",
+          "fr": "Cette commande attend son numéro d’engagement sur le devis de la période : sa référence ne change pas d’ici là.",
+          "en": "This order is awaiting its commitment number on the period quote: its reference does not change until then.",
+          "it": "Questo ordine attende il numero di impegno sul preventivo del periodo: il suo riferimento non cambia fino ad allora.",
+          "variables": []
+        },
+        {
+          "key": "orders.externalOrderNumberRefusedNotAccepted",
+          "fr": "Votre société ne donne pas de référence de commande : celle-ci peut seulement être effacée.",
+          "en": "Your company does not give an order reference: this one can only be removed.",
+          "it": "La vostra società non indica un riferimento d’ordine: questo può solo essere cancellato.",
+          "variables": []
+        },
+        {
+          "key": "orders.externalOrderNumberRefusedInvalid",
+          "fr": "Votre référence de commande tient en 50 caractères au plus, sur une seule ligne.",
+          "en": "Your order reference is 50 characters at most, on a single line.",
+          "it": "Il vostro riferimento d’ordine ha al massimo 50 caratteri, su una sola riga.",
+          "variables": []
+        },
+        {
+          "key": "orders.externalOrderNumberRefused",
+          "fr": "Votre référence de commande n’a pas été enregistrée. Réessayez.",
+          "en": "Your order reference was not saved. Please try again.",
+          "it": "Il vostro riferimento d’ordine non è stato salvato. Riprovate.",
           "variables": []
         },
         {

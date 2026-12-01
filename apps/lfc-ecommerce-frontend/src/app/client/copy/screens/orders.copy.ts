@@ -616,6 +616,34 @@ export interface OrdersCopy {
   readonly detailCommitmentNumber: string;
   /** `{code}` : le code service. */
   readonly detailCommitmentService: string;
+  /** La référence de commande du client, sur le détail. */
+  readonly detailExternalOrderNumber: string;
+  /** Le bouton du tiroir, sans référence : l'ajouter. */
+  readonly externalOrderNumberAdd: string;
+  /** Le bouton du tiroir, avec une référence : la corriger. */
+  readonly externalOrderNumberChange: string;
+  /** Le titre du dialogue de correction. */
+  readonly externalOrderNumberTitle: string;
+  /** `{reference}` reçoit notre numéro de commande. */
+  readonly externalOrderNumberSubtitle: string;
+  readonly externalOrderNumberHint: string;
+  readonly externalOrderNumberOptional: string;
+  readonly externalOrderNumberSave: string;
+  readonly externalOrderNumberClear: string;
+  readonly externalOrderNumberCancel: string;
+  /** Sa société ne donne plus de référence : celle de la commande ne peut que s'effacer. */
+  readonly externalOrderNumberClearOnly: string;
+  readonly externalOrderNumberTooLong: string;
+  /** La comptabilité a pris la commande : la référence ne change plus. */
+  readonly externalOrderNumberRefusedInvoiced: string;
+  /** La commande attend son numéro d'engagement sur un devis de période. */
+  readonly externalOrderNumberRefusedQuote: string;
+  /** Sa société ne donne pas de référence : on ne peut que l'effacer. */
+  readonly externalOrderNumberRefusedNotAccepted: string;
+  /** Trop longue, ou sur plusieurs lignes. */
+  readonly externalOrderNumberRefusedInvalid: string;
+  /** Un autre refus, ou le réseau. */
+  readonly externalOrderNumberRefused: string;
   readonly detailPickupDiscount: string;
   /** `{value}` la remise, `{base}` son assiette mention comprise. */
   readonly detailPickupDiscountValue: string;
@@ -794,6 +822,29 @@ export const ORDERS_FR: OrdersCopy = {
   detailCommitmentNumber: 'engagement n° {number}',
   detailCommitmentService: 'service {code}',
   detailPickupDiscount: 'Remise retrait',
+  detailExternalOrderNumber: 'Votre référence de commande',
+  externalOrderNumberAdd: 'Ajouter votre référence de commande',
+  externalOrderNumberChange: 'Corriger votre référence de commande',
+  externalOrderNumberTitle: 'Votre référence de commande',
+  externalOrderNumberSubtitle: 'Commande {reference}',
+  externalOrderNumberHint:
+    'Le numéro de votre bon de commande : il figure sur le bon de livraison et sur la facture. 50 caractères au plus.',
+  externalOrderNumberOptional: 'facultatif',
+  externalOrderNumberSave: 'Enregistrer',
+  externalOrderNumberClear: 'Effacer la référence',
+  externalOrderNumberCancel: 'Annuler',
+  externalOrderNumberClearOnly:
+    'Votre société ne donne plus de référence de commande : celle-ci peut seulement être effacée.',
+  externalOrderNumberTooLong: 'Votre référence de commande tient en 50 caractères au plus.',
+  externalOrderNumberRefusedInvoiced:
+    'Cette commande est déjà facturée : sa référence ne change plus. Contactez-nous s’il faut la corriger.',
+  externalOrderNumberRefusedQuote:
+    'Cette commande attend son numéro d’engagement sur le devis de la période : sa référence ne change pas d’ici là.',
+  externalOrderNumberRefusedNotAccepted:
+    'Votre société ne donne pas de référence de commande : celle-ci peut seulement être effacée.',
+  externalOrderNumberRefusedInvalid:
+    'Votre référence de commande tient en 50 caractères au plus, sur une seule ligne.',
+  externalOrderNumberRefused: 'Votre référence de commande n’a pas été enregistrée. Réessayez.',
   detailPickupDiscountValue: '−{value} sur {base} éligibles',
   detailPickupExcluded: 'Non concernés par la remise retrait',
   refundedFull: 'Remboursée',
@@ -939,6 +990,29 @@ export const ORDERS_EN: OrdersCopy = {
   detailCommitmentNumber: 'commitment no. {number}',
   detailCommitmentService: 'service {code}',
   detailPickupDiscount: 'Collection discount',
+  detailExternalOrderNumber: 'Your order reference',
+  externalOrderNumberAdd: 'Add your order reference',
+  externalOrderNumberChange: 'Correct your order reference',
+  externalOrderNumberTitle: 'Your order reference',
+  externalOrderNumberSubtitle: 'Order {reference}',
+  externalOrderNumberHint:
+    'The number of your purchase order: it appears on the delivery note and on the invoice. 50 characters at most.',
+  externalOrderNumberOptional: 'optional',
+  externalOrderNumberSave: 'Save',
+  externalOrderNumberClear: 'Remove the reference',
+  externalOrderNumberCancel: 'Cancel',
+  externalOrderNumberClearOnly:
+    'Your company no longer gives an order reference: this one can only be removed.',
+  externalOrderNumberTooLong: 'Your order reference is 50 characters at most.',
+  externalOrderNumberRefusedInvoiced:
+    'This order has already been invoiced: its reference no longer changes. Contact us if it needs correcting.',
+  externalOrderNumberRefusedQuote:
+    'This order is awaiting its commitment number on the period quote: its reference does not change until then.',
+  externalOrderNumberRefusedNotAccepted:
+    'Your company does not give an order reference: this one can only be removed.',
+  externalOrderNumberRefusedInvalid:
+    'Your order reference is 50 characters at most, on a single line.',
+  externalOrderNumberRefused: 'Your order reference was not saved. Please try again.',
   detailPickupDiscountValue: '−{value} on {base} eligible',
   detailPickupExcluded: 'Not covered by the collection discount',
   refundedFull: 'Refunded',
@@ -1083,6 +1157,29 @@ export const ORDERS_IT: OrdersCopy = {
   detailCommitment: 'Buono d’ordine',
   detailCommitmentNumber: 'impegno n. {number}',
   detailCommitmentService: 'servizio {code}',
+  detailExternalOrderNumber: 'Il vostro riferimento d’ordine',
+  externalOrderNumberAdd: 'Aggiungere il vostro riferimento d’ordine',
+  externalOrderNumberChange: 'Correggere il vostro riferimento d’ordine',
+  externalOrderNumberTitle: 'Il vostro riferimento d’ordine',
+  externalOrderNumberSubtitle: 'Ordine {reference}',
+  externalOrderNumberHint:
+    'Il numero del vostro buono d’ordine: figura sulla bolla di consegna e sulla fattura. 50 caratteri al massimo.',
+  externalOrderNumberOptional: 'facoltativo',
+  externalOrderNumberSave: 'Salva',
+  externalOrderNumberClear: 'Cancellare il riferimento',
+  externalOrderNumberCancel: 'Annulla',
+  externalOrderNumberClearOnly:
+    'La vostra società non indica più un riferimento d’ordine: questo può solo essere cancellato.',
+  externalOrderNumberTooLong: 'Il vostro riferimento d’ordine ha al massimo 50 caratteri.',
+  externalOrderNumberRefusedInvoiced:
+    'Questo ordine è già fatturato: il suo riferimento non cambia più. Contattateci se occorre correggerlo.',
+  externalOrderNumberRefusedQuote:
+    'Questo ordine attende il numero di impegno sul preventivo del periodo: il suo riferimento non cambia fino ad allora.',
+  externalOrderNumberRefusedNotAccepted:
+    'La vostra società non indica un riferimento d’ordine: questo può solo essere cancellato.',
+  externalOrderNumberRefusedInvalid:
+    'Il vostro riferimento d’ordine ha al massimo 50 caratteri, su una sola riga.',
+  externalOrderNumberRefused: 'Il vostro riferimento d’ordine non è stato salvato. Riprovate.',
   detailPickupDiscount: 'Sconto ritiro',
   detailPickupDiscountValue: '−{value} su {base} idonei',
   detailPickupExcluded: 'Non coperti dallo sconto ritiro',

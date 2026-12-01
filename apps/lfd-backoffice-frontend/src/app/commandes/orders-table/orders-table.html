@@ -16,7 +16,20 @@
 >
   <ng-template foldCell="orderNumber" let-row>
     <span class="ot-ref">
-      <span>{{ row.orderNumber }}</span>
+      @if (row.externalOrderNumber; as reference) {
+        <!-- La référence du client sous la nôtre : il appelle avec la sienne. -->
+        <span class="ot-stack">
+          <span>{{ row.orderNumber }}</span>
+          <span
+            class="ot-legal"
+            title="Réf. de commande donnée par le client"
+            data-external-order-number
+            >réf. {{ reference }}</span
+          >
+        </span>
+      } @else {
+        <span>{{ row.orderNumber }}</span>
+      }
       @if (origin(row); as pill) {
         <fold-badge variant="accent" [content]="pill" />
       }
@@ -158,6 +171,9 @@
       </div>
       <div class="oc-meta">
         <span class="oc-ref">{{ row.orderNumber }}</span>
+        @if (row.externalOrderNumber; as reference) {
+          <span data-external-order-number>· réf. {{ reference }}</span>
+        }
         @if (wide()) {
           <span>· {{ day(row) ?? '—' }}</span>
           @if (serviceTime(row); as time) {

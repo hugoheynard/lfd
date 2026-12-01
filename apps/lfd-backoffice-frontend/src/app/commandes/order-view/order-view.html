@@ -105,6 +105,10 @@
                  rappeler d'un geste, puis la vérification d'une commande pro
                  passée par le client seul (rien hors de ce périmètre). -->
             <app-order-placed-by asideMiddle [order]="o" />
+            <!-- La référence de commande du client (plan du numéro externe, X7),
+                 sous le contact : c'est ce qu'il cite au téléphone. Rien pour une
+                 commande sans référence dont la société n'en donne pas. -->
+            <app-order-external-order-number-card asideMiddle [order]="o" (corrected)="load()" />
             <app-order-review-card asideMiddle [order]="o" (changed)="load()" />
 
             <!-- Les limites passées, juste sous le tableau : leur ligne porte le badge « hors délai ». -->

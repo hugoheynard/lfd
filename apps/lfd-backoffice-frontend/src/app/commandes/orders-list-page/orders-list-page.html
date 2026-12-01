@@ -37,7 +37,11 @@
       <div class="ol-bar" mastheadBar>
         <fold-search
           class="ol-search"
-          [placeholder]="narrow() ? 'Rechercher…' : 'Référence, société, enseigne, nom du client…'"
+          [placeholder]="
+            narrow()
+              ? 'Rechercher…'
+              : 'N° de commande, réf. donnée par le client, société, enseigne…'
+          "
           ariaLabel="Rechercher une commande"
           [value]="filters().q ?? ''"
           (searchChange)="setSearch($event)"
