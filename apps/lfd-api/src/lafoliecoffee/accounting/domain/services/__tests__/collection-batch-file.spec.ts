@@ -66,10 +66,11 @@ describe("le fichier d'un lot", () => {
     expect(first.sha256).toMatch(/^[0-9a-f]{64}$/u);
   });
 
-  it("crie BROUILLON et nomme la société sans mandat (Q2)", () => {
+  /** Régression : une société sans mandat faisait du lot entier un brouillon. */
+  it("reste déposable quand une société sans mandat est reportée au lot suivant", () => {
     const xml = render(["Chalet Sans Mandat"]).xml;
 
-    expect(xml).toContain("CE FICHIER NE PEUT PAS ETRE DEPOSE");
-    expect(xml).toContain("Chalet Sans Mandat");
+    expect(xml).not.toContain("BROUILLON");
+    expect(xml).not.toContain("Chalet Sans Mandat");
   });
 });

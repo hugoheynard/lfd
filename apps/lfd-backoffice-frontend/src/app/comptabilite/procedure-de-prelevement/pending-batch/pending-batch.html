@@ -29,10 +29,10 @@
     </fold-field-list>
 
     @if (batch().unmandatedCompanies.length > 0) {
-      <fold-callout appearance="inset" variant="alert" data-unmandated>
-        <strong>Non déposable — sans mandat prélevable&nbsp;:</strong>
-        {{ batch().unmandatedCompanies.join(', ') }}. Faire signer le mandat (ou régler autrement),
-        puis annuler le lot et le préparer de nouveau.
+      <fold-callout appearance="inset" variant="warning" data-unmandated>
+        <strong>Reportés au lot suivant — sans mandat prélevable&nbsp;:</strong>
+        {{ batch().unmandatedCompanies.join(', ') }}. Leurs bons restent dus et ne bloquent pas ce
+        lot&nbsp;: faire signer le mandat pour qu’ils partent au prochain.
       </fold-callout>
     }
 

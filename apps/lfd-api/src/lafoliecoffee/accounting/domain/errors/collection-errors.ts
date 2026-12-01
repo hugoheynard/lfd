@@ -156,16 +156,6 @@ export class BatchNeverDownloadedError extends BusinessError {
   }
 }
 
-/** Q2 : une société sans mandat rend le lot indéposable, et on la nomme. */
-export class BatchHasUnmandatedCompaniesError extends BusinessError {
-  constructor(readonly companies: readonly string[]) {
-    super(
-      "accounting.collection.unmandated_companies",
-      `Ce lot ne peut pas être déposé : sans mandat prélevable — ${companies.join(", ")}. Faire signer le mandat (ou le régler autrement), puis annuler le lot et le reconstituer.`,
-    );
-  }
-}
-
 /** La relecture du dépôt : un mandat a changé, ou une commande a été annulée. */
 export class DepositRecheckFailedError extends BusinessError {
   constructor(readonly problems: readonly string[]) {

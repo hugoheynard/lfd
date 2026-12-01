@@ -1,5 +1,4 @@
 import {
-  BatchHasUnmandatedCompaniesError,
   BatchNeverDownloadedError,
   BatchNotConstitutedError,
   ClosureNotAfterPreviousError,
@@ -66,8 +65,8 @@ function input(overrides: Partial<ConstituteBatchInput> = {}): ConstituteBatchIn
 }
 
 /** Un lot dont le fichier a été téléchargé — ce que le dépôt exige depuis le 2026-10-23. */
-function downloadedBatch(): CollectionBatch {
-  const batch = CollectionBatch.constitute(input());
+function downloadedBatch(overrides: Partial<ConstituteBatchInput> = {}): CollectionBatch {
+  const batch = CollectionBatch.constitute(input(overrides));
   batch.recordDownload(AFTER_CLOSE);
   return batch;
 }
@@ -155,11 +154,18 @@ describe("le lot de prélèvement", () => {
     expect(() => batch.markDeposited(STAMP, [], SENT)).toThrow(BatchNotConstitutedError);
   });
 
-  it("ne se dépose pas tant qu'il nomme une société sans mandat (Q2)", () => {
-    const batch = CollectionBatch.constitute(input({ unmandatedCompanies: ["Chalet"] }));
+  /**
+   * Régression : une société sans mandat bloquait le dépôt de tout le lot ;
+   * ses bons, restés dus, partent au lot suivant (Hugo, 2026-12-01).
+   */
+  it("se dépose même s'il nomme une société sans mandat, qui reste nommée", () => {
+    const batch = downloadedBatch({ unmandatedCompanies: ["Chalet"] });
 
-    expect(batch.depositable).toBe(false);
-    expect(() => batch.markDeposited(STAMP, [], SENT)).toThrow(BatchHasUnmandatedCompaniesError);
+    expect(batch.depositable).toBe(true);
+    batch.markDeposited(STAMP, [], SENT);
+
+    expect(batch.status).toBe("deposited");
+    expect(batch.toPersistence().unmandatedCompanies).toEqual(["Chalet"]);
   });
 
   it("refuse le dépôt quand la relecture a trouvé un écart, et le nomme", () => {

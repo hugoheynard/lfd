@@ -409,6 +409,19 @@ describe('le lot de prélèvement figé', () => {
     expect(constituted).toContain('non déposable — sans mandat : Chalet Sans Mandat');
   });
 
+  it('dit les sociétés sans mandat reportées au lot suivant quand le lot reste déposable', () => {
+    const constituted = sentence(
+      ofBatch('collection.batch_constituted', {
+        ...batch,
+        depositable: true,
+        unmandatedCompanies: ['Chalet Sans Mandat'],
+        excludedCount: 1,
+      }),
+    );
+
+    expect(constituted).toContain('reportés au lot suivant — sans mandat : Chalet Sans Mandat');
+  });
+
   it('dit l’annulation et le dépôt', () => {
     expect(sentence(ofBatch('collection.batch_cancelled', batch))).toContain('a annulé le lot');
     expect(sentence(ofBatch('collection.batch_deposited', batch))).toContain(

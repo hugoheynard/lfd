@@ -1,5 +1,4 @@
 import {
-  BatchHasUnmandatedCompaniesError,
   BatchNeverDownloadedError,
   BatchNotConstitutedError,
   DepositedBatchNotCancellableError,
@@ -196,9 +195,6 @@ export class CollectionBatch {
     notices: ReadonlyMap<number, CollectionNoticeStatus>,
   ): void {
     this.assertConstituted();
-    if (this.state.unmandatedCompanies.length > 0) {
-      throw new BatchHasUnmandatedCompaniesError(this.state.unmandatedCompanies);
-    }
     if (this.state.lastDownloadedAt === null) {
       throw new BatchNeverDownloadedError(this.state.id);
     }
@@ -266,9 +262,9 @@ export class CollectionBatch {
     this.state = { ...this.state, lastDownloadedAt: at };
   }
 
-  /** Le lot partirait-il tel quel ? Une ligne au moins, aucune société sans mandat. */
+  /** Le lot partirait-il tel quel ? Une ligne au moins (`isBatchDepositable`). */
   get depositable(): boolean {
-    return isBatchDepositable(this.state.lines.length, this.state.unmandatedCompanies);
+    return isBatchDepositable(this.state.lines.length);
   }
 
   get id(): string {

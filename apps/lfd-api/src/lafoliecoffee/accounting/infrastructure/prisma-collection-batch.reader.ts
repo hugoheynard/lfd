@@ -96,7 +96,7 @@ export class PrismaCollectionBatchReader extends CollectionBatchReader {
       orderCount: row.lines.reduce((sum, line) => sum + line.orderCount, 0),
       totalCents: row.lines.reduce((sum, line) => sum + line.amountCents, 0),
       unmandatedCompanies: row.unmandatedCompanies,
-      depositable: isBatchDepositable(row.lines.length, row.unmandatedCompanies),
+      depositable: isBatchDepositable(row.lines.length),
       ...batchCalendar(row.requestedCollectionDay, row.legalEntity),
       postponedFromDay: row.postponedFromDay?.toISOString().slice(0, 10) ?? null,
       payerRefs: row.lines.flatMap((line): readonly LotPayerRef[] =>
@@ -186,7 +186,7 @@ export class PrismaCollectionBatchReader extends CollectionBatchReader {
       collectionDay: row.requestedCollectionDay?.toISOString().slice(0, 10) ?? null,
       debitCount: row._count.lines,
       cycleClosesAt: row.cycleClosesAt,
-      depositable: isBatchDepositable(row._count.lines, row.unmandatedCompanies),
+      depositable: isBatchDepositable(row._count.lines),
       status: row.status,
       xml: row.xml,
       fileSha256: row.fileSha256,

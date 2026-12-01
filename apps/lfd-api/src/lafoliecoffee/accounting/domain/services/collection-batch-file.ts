@@ -81,7 +81,7 @@ export function renderBatchFile(input: BatchFileInput): BatchFile {
     mandate: debit.mandate,
     remittance: remittanceOf(period, debit),
   }));
-  const depositable = isBatchDepositable(lines.length, input.unmandatedCompanies);
+  const depositable = isBatchDepositable(lines.length);
   const xml = renderPain008Document({
     creditor: input.creditor,
     scheme: input.scheme,
@@ -90,7 +90,9 @@ export function renderBatchFile(input: BatchFileInput): BatchFile {
     emptySequence: sequenceTypeOf(input.creditor.mandatePaymentType),
     createdAt: input.constitutedAt,
     requestedCollectionDay: input.requestedCollectionDay,
-    banner: depositable ? null : draftBanner(input.unmandatedCompanies, lines.length === 0),
+    // Une société sans mandat ne fait plus d'un lot un brouillon : seul le
+    // lot vide en est un.
+    banner: depositable ? null : draftBanner([], true),
     debits: documentDebits,
   });
   return { lines, xml, sha256: sha256Of(xml) };

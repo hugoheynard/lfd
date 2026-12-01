@@ -450,15 +450,21 @@ function onBatch(verb: string, after: (fact: PhraseFact) => Segment[] = nothing)
   };
 }
 
-/** Q2 : un lot qui nomme une société sans mandat ne se dépose pas — la phrase le dit. */
+/**
+ * Les sociétés sans mandat qu'un lot nomme. Le fait dit s'il était déposable :
+ * un lot qui les reporte au suivant le dit, un lot qu'elles bloquaient aussi.
+ */
 function notDepositable(fact: PhraseFact): Segment[] {
   const raw = fact.payload['unmandatedCompanies'];
   const names = Array.isArray(raw)
     ? raw.filter((name): name is string => typeof name === 'string')
     : [];
-  return names.length === 0
-    ? []
-    : [text(', non déposable — sans mandat : '), value(names.join(', '))];
+  if (names.length === 0) {
+    return [];
+  }
+  return fact.payload['depositable'] === false
+    ? [text(', non déposable — sans mandat : '), value(names.join(', '))]
+    : [text(', reportés au lot suivant — sans mandat : '), value(names.join(', '))];
 }
 
 // ─── L'arrêté de facturation (2026-10-08) ───────────────────────────────────

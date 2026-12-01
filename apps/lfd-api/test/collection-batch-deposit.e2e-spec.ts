@@ -22,7 +22,8 @@ import {
 useCollectionBatchScene();
 
 describe("le lot figé", () => {
-  it("une société sans mandat rend le lot NON déposable (Q2), et l'exclusion est reprise au lot suivant", async () => {
+  /** Régression : une société sans mandat bloquait le dépôt de tout le lot. */
+  it("une société sans mandat ne bloque pas le lot : nommée, ses bons sont repris au lot suivant", async () => {
     const entity = await collectingEntity();
     const port = await client("Boulangerie du Port");
     await mandated(entity, port);
@@ -33,7 +34,7 @@ describe("le lot figé", () => {
     const [batchId] = await constitute(entity);
     const view = await cycle(entity);
     expect(view.batches[0]).toMatchObject({
-      depositable: false,
+      depositable: true,
       unmandatedCompanies: ["Chalet Sans Mandat"],
     });
     expect(view.exclusions).toMatchObject([
@@ -42,10 +43,7 @@ describe("le lot figé", () => {
     const file = await staff()
       .get(`${BASE}/batches/${batchId ?? ""}/file.xml`)
       .expect(200);
-    expect(file.headers["content-disposition"]).toContain("BROUILLON");
-    await staff()
-      .post(`${BASE}/batches/${batchId ?? ""}/deposit`)
-      .expect(409);
+    expect(file.headers["content-disposition"]).not.toContain("BROUILLON");
 
     await mandated(entity, orphan);
     await staff()
