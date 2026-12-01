@@ -42,8 +42,9 @@ function mixedBon(reference: string, weightGrams: number): FrozenInvoiceOrder {
 }
 
 function issued(bons: readonly FrozenInvoiceOrder[]) {
-  const { lines: _lines, vat: _vat, ...issue } = issueInput();
-  return invoiceFromDossier({ ...issue, computed: simulateInvoiceDossier(bons).invoice }).toState();
+  const computed = simulateInvoiceDossier(bons).invoice;
+  const { lines: _lines, vat: _vat, ...issue } = issueInput({ vat: computed.vat });
+  return invoiceFromDossier({ ...issue, computed }).toState();
 }
 
 describe("invoiceFromDossier — la vente au poids", () => {
@@ -92,11 +93,9 @@ describe("invoiceFromDossier — la vente au poids", () => {
 
 describe("le XML Factur-X d'une facture au poids", () => {
   it("écrit BT-129 en kilogrammes au gramme près, unitCode KGM, et aucun BasisQuantity", () => {
-    const { lines: _lines, vat: _vat, ...issue } = issueInput();
-    const invoice = invoiceFromDossier({
-      ...issue,
-      computed: simulateInvoiceDossier([mixedBon("ORD-1", 1_001)]).invoice,
-    });
+    const computed = simulateInvoiceDossier([mixedBon("ORD-1", 1_001)]).invoice;
+    const { lines: _lines, vat: _vat, ...issue } = issueInput({ vat: computed.vat });
+    const invoice = invoiceFromDossier({ ...issue, computed });
 
     const xml = renderFacturXml(invoice);
 

@@ -10,6 +10,7 @@ import {
 import { documentNotes } from "./facturx-mentions.js";
 import { buyerParty, sellerParty, shipToParty } from "./facturx-parties.js";
 import { headerSettlement, lineTradeTax } from "./facturx-settlement.js";
+import { buyerOrderReferenceOf } from "./invoice-buyer-order-reference.js";
 import { priceDiscountNote } from "./invoice-price-discount.js";
 import {
   substitutionCeilingCentsOf,
@@ -215,22 +216,23 @@ function lineNote(line: InvoiceLineInput, vat: InvoiceState["vat"]): string {
 
 /**
  * BG-… l'accord : BT-10 (`BuyerReference`, le code service Chorus) en PREMIER
- * fils, puis les parties, puis BT-13 (`BuyerOrderReferencedDocument`, le
- * numéro d'engagement) — l'ordre du XSD CII. Les deux seulement pour une
- * facture qui porte un engagement (organisme public, P2) ; la liste des
- * commandes reste en note.
+ * fils, puis les parties, puis BT-13 (`BuyerOrderReferencedDocument`) —
+ * l'ordre du XSD CII. BT-10 seulement pour une facture qui porte un
+ * engagement (organisme public, P2) ; BT-13 porte l'engagement, à défaut la
+ * référence de commande que tous les bons partagent
+ * (`buyerOrderReferenceOf`). La liste des commandes reste en note.
  */
 function headerAgreement(state: InvoiceState): string {
   const serviceCode = state.budgetCommitment?.serviceCode ?? "";
-  const commitment = state.budgetCommitment?.number ?? "";
+  const buyerOrder = buyerOrderReferenceOf(state);
   return [
     "<ram:ApplicableHeaderTradeAgreement>",
     serviceCode === "" ? "" : textElement("ram:BuyerReference", serviceCode),
     sellerParty(state.seller),
     buyerParty(state.buyer),
-    commitment === ""
+    buyerOrder === null
       ? ""
-      : `<ram:BuyerOrderReferencedDocument>${textElement("ram:IssuerAssignedID", commitment)}</ram:BuyerOrderReferencedDocument>`,
+      : `<ram:BuyerOrderReferencedDocument>${textElement("ram:IssuerAssignedID", buyerOrder)}</ram:BuyerOrderReferencedDocument>`,
     "</ram:ApplicableHeaderTradeAgreement>",
   ].join("");
 }

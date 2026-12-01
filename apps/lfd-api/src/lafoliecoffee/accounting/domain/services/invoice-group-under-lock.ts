@@ -58,6 +58,33 @@ export function withoutMovedCommitments(
   return { ...group, billable, unbillable };
 }
 
+/**
+ * **Le groupe d'une facture, ses bons portant la référence du client relue
+ * sous le verrou** (X12) : une correction passée depuis la préparation part
+ * avec la facture, et la valeur relue est celle qu'`invoice_order` fige. La
+ * référence n'entre dans aucune clé : aucun bon ne sort du groupe pour elle.
+ * Un bon absent de `current` (plus relu) garde la sienne — c'est
+ * `withoutCancelled` qui juge les disparitions.
+ */
+export function withCurrentExternalNumbers(
+  group: PayerInvoicePlan,
+  current: ReadonlyMap<string, string | null>,
+): PayerInvoicePlan {
+  const reread = (order: InvoiceableOrder): InvoiceableOrder => {
+    const now = current.get(order.orderId);
+    if (now === undefined) {
+      return order;
+    }
+    const { externalOrderNumber: _previous, ...rest } = order;
+    return now === null ? rest : { ...rest, externalOrderNumber: now };
+  };
+  return {
+    ...group,
+    billable: group.billable.map(reread),
+    unbillable: group.unbillable.map(reread),
+  };
+}
+
 /** Tous les bons d'un groupe — ceux que l'émission verrouille. */
 export function groupOrderIds(group: PayerInvoicePlan): readonly string[] {
   return [...group.billable, ...group.unbillable].map((order) => order.orderId);

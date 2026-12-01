@@ -1,7 +1,10 @@
+import type { InvoiceVatBreakdown } from "@lfd/money";
+
 import {
   InvalidCreditNoteError,
   InvalidInvoiceError,
   InvoiceAssemblyError,
+  InvoiceOrdersPretaxMismatchError,
 } from "../errors/invoice-errors.js";
 import type { InvoiceNumber } from "../value-objects/invoice-number.js";
 import { assertCalendarDate } from "./invoice-invariants.js";
@@ -46,6 +49,14 @@ export function assertDates(number: InvoiceNumber, issuedOn: string, dueOn: stri
   }
 }
 
+/** Les bons d'une facture (380) : au moins un, chacun bien formé. */
+export function assertIssuedOrders(orders: readonly InvoiceOrderReference[]): void {
+  if (orders.length === 0) {
+    throw new InvalidInvoiceError("bons", "une facture couvre au moins un bon (BT-13)");
+  }
+  assertOrders(orders);
+}
+
 export function assertOrders(orders: readonly InvoiceOrderReference[]): void {
   const ids = new Set(orders.map((order) => order.orderId));
   if (ids.size !== orders.length) {
@@ -59,25 +70,73 @@ export function assertOrders(orders: readonly InvoiceOrderReference[]): void {
       assertCalendarDate(`livraison du bon ${order.reference}`, order.receivedOn);
     }
     assertFreeDelivery(order);
+    assertOrderFigures(order);
+  }
+}
+
+/** Une référence du client non vide ; un HT de bon en centimes entiers. */
+function assertOrderFigures(order: InvoiceOrderReference): void {
+  if (order.externalOrderNumber !== undefined && order.externalOrderNumber.trim() === "") {
+    throw new InvalidInvoiceError(
+      "bons",
+      `la référence du client du bon ${order.reference} est vide`,
+    );
+  }
+  if (order.pretaxCents !== undefined && !Number.isSafeInteger(order.pretaxCents)) {
+    throw new InvalidInvoiceError(
+      "bons",
+      `le HT du bon ${order.reference} n'est pas un nombre entier de centimes`,
+    );
   }
 }
 
 /**
- * Les bons qu'un avoir reprend, sans la livraison offerte : un avoir rend un
- * montant, et la mention ferait croire, sur un avoir partiel, qu'il annule ou
- * rembourse la livraison (décidé par Hugo le 2026-11-20).
+ * **Les HT des bons d'une facture qu'on émet** (X13 du plan
+ * `plan-numero-de-commande-externe.md`) : chaque bon porte le sien, et leur
+ * somme vaut la base imposable. Sans cette égalité, la page de
+ * correspondance des bons imprimerait des sous-totaux qui ne font pas le
+ * total de la facture.
+ *
+ * @throws {InvoiceOrdersPretaxMismatchError} un HT manquant, ou une somme qui
+ *         ne retombe pas sur la base.
+ */
+export function assertOrdersPretax(
+  number: string,
+  orders: readonly InvoiceOrderReference[],
+  vat: InvoiceVatBreakdown,
+): void {
+  let sum = 0;
+  for (const order of orders) {
+    if (order.pretaxCents === undefined) {
+      throw new InvoiceOrdersPretaxMismatchError(number, null, vat.taxableBaseCents);
+    }
+    sum += order.pretaxCents;
+  }
+  if (sum !== vat.taxableBaseCents) {
+    throw new InvoiceOrdersPretaxMismatchError(number, sum, vat.taxableBaseCents);
+  }
+}
+
+/**
+ * Les bons qu'un avoir reprend, avec leur référence de commande, sans la
+ * livraison offerte ni le HT du bon : un avoir rend un montant, et la
+ * mention ferait croire, sur un avoir partiel, qu'il annule ou rembourse la
+ * livraison (décidé par Hugo le 2026-11-20) ; un HT de bon hérité de la
+ * facture serait faux sur un avoir partiel (X17).
  */
 export function creditedOrdersOf(
   orders: readonly InvoiceOrderReference[],
 ): InvoiceOrderReference[] {
   return orders.map((order) => {
     const { orderId, reference, receivedOn, deliveryNoteNumbers, unsettled } = order;
+    const { externalOrderNumber } = order;
     return {
       orderId,
       reference,
       receivedOn,
       ...(deliveryNoteNumbers === undefined ? {} : { deliveryNoteNumbers }),
       ...(unsettled === undefined ? {} : { unsettled }),
+      ...(externalOrderNumber === undefined ? {} : { externalOrderNumber }),
     };
   });
 }

@@ -18,7 +18,14 @@ import {
   assertTotals,
   assertWithinCorrected,
 } from "./invoice-invariants.js";
-import { assertCorrectable, assertDates, assertOrders, creditedOrdersOf } from "./invoice-shape.js";
+import {
+  assertCorrectable,
+  assertDates,
+  assertIssuedOrders,
+  assertOrders,
+  assertOrdersPretax,
+  creditedOrdersOf,
+} from "./invoice-shape.js";
 import { distinctDeliveryAddress, issuableParties } from "./invoice-parties.js";
 import {
   BANK_CARD,
@@ -108,6 +115,7 @@ export class Invoice {
    *         mentions, acheteur, bon sans date de livraison).
    * @throws {InvalidInvoiceError} date, ligne ou bon mal formé.
    * @throws {InvoiceTotalsMismatchError} la ventilation ne se recompose pas.
+   * @throws {InvoiceOrdersPretaxMismatchError} les HT des bons ne font pas la base imposable.
    * @throws {InvoiceAssemblyError} numéro d'une autre année que l'émission, ou
    *         d'un autre préfixe que l'entité.
    */
@@ -125,12 +133,10 @@ export class Invoice {
       { requirement: input.commitmentRequirement ?? null, commitment },
     );
     assertDates(input.number, input.issuedOn, input.dueOn);
-    if (input.orders.length === 0) {
-      throw new InvalidInvoiceError("bons", "une facture couvre au moins un bon (BT-13)");
-    }
-    assertOrders(input.orders);
+    assertIssuedOrders(input.orders);
     assertLines(input.lines);
     assertTotals(number, input.lines, input.vat);
+    assertOrdersPretax(number, input.orders, input.vat);
     assertPaymentMeans(input.paymentMeans);
     assertTransferPayee(input.paymentMeans, input.seller.creditorIban);
     assertPrepayment(number, input.issuedOn, input.paymentMeans, input.prepayment, input.vat);

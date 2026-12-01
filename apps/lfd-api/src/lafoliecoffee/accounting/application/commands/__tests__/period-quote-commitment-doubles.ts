@@ -94,14 +94,24 @@ export class OrdersTakingTheNumber extends QuotedOrdersCommitment {
 
 /**
  * Un devis v1 rangé sur deux commandes, et le geste prêt à être joué.
- * `means` : le moyen du payeur et le jour où il prend effet.
+ * `means` : le moyen du payeur et le jour où il prend effet ;
+ * `externalOrderNumbers` : les références du client, par commande.
  */
 export function commitmentWorld(
-  options: { readonly means?: CollectionMeans; readonly meansFrom?: Date } = {},
+  options: {
+    readonly means?: CollectionMeans;
+    readonly meansFrom?: Date;
+    /** Les références de commande du client que les commandes portaient au rangement. */
+    readonly externalOrderNumbers?: ReadonlyMap<string, string>;
+  } = {},
 ) {
+  const withReference = (order: InvoiceableOrder): InvoiceableOrder => {
+    const externalOrderNumber = options.externalOrderNumbers?.get(order.orderId);
+    return externalOrderNumber === undefined ? order : { ...order, externalOrderNumber };
+  };
   const orders = new Map([
-    ["a", armyOrder("a")],
-    ["b", armyOrder("b")],
+    ["a", withReference(armyOrder("a"))],
+    ["b", withReference(armyOrder("b"))],
   ]);
   const placed = [...orders.values()].map((order) => ({
     ...order,

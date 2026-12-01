@@ -58,6 +58,7 @@ import {
   MemoryInvoices,
   MemoryOutcomes,
 } from "./monthly-invoice-doubles.js";
+import { CurrentExternalNumbers } from "./external-number-doubles.js";
 import { MemoryPeriodQuotes } from "./period-quote-doubles.js";
 
 /**
@@ -162,6 +163,7 @@ function harness(
   const rows = new RecordingRowsLock(steps);
   const cancelled = new FakeCancelled();
   const commitments = new CurrentCommitments(reader);
+  const externalNumbers = new CurrentExternalNumbers(reader);
   const requirements = new FixedCommitmentRequirements();
   const pointage = new FixedPointage();
   const proposals = new FixedPendingProposals();
@@ -179,12 +181,14 @@ function harness(
     rows,
     cancelled,
     commitments,
+    externalNumbers,
     requirements,
     new PeriodQuoteShelver(
       new MemoryPeriodQuotes(reader.quotedOrders),
       rows,
       cancelled,
       commitments,
+      externalNumbers,
       pointage,
       proposals,
       new UlidSequence(),
@@ -556,12 +560,14 @@ describe("IssueMonthlyInvoices — la facture du mois (E4)", () => {
         new RecordingRowsLock({ log: [] }),
         new FakeCancelled(),
         new CurrentCommitments(h.reader),
+        new CurrentExternalNumbers(h.reader),
         new FixedCommitmentRequirements(),
         new PeriodQuoteShelver(
           new MemoryPeriodQuotes(),
           new RecordingRowsLock({ log: [] }),
           new FakeCancelled(),
           new CurrentCommitments(h.reader),
+          new CurrentExternalNumbers(h.reader),
           pointage,
           proposals,
           new UlidSequence(),

@@ -6,7 +6,7 @@ import { InvoiceNumber } from "../../value-objects/invoice-number.js";
 import { InvoicePaymentTerms } from "../../value-objects/invoice-payment-terms.js";
 import { statementSellerOf } from "../billing-statement.js";
 import { Invoice, type IssueInvoiceInput } from "../invoice.js";
-import type { InvoiceBuyer, InvoiceLineInput } from "../invoice.types.js";
+import type { InvoiceBuyer, InvoiceLineInput, InvoiceOrderReference } from "../invoice.types.js";
 
 /**
  * Les données des specs de la facture. Les dates ne sont comparées qu'entre
@@ -80,7 +80,34 @@ export function breakdownOf(lines: readonly InvoiceLineInput[]): InvoiceVatBreak
   });
 }
 
+/**
+ * Les bons d'une facture de spec, chacun avec un HT (X13) : ceux qui n'en
+ * portent pas reçoivent leur part de la base imposable — toute la base sur le
+ * premier, rien sur les autres. Une spec qui éprouve l'égalité donne ses HT
+ * elle-même, et ne passe pas par ici.
+ */
+export function withPretax(
+  orders: readonly InvoiceOrderReference[],
+  vat: InvoiceVatBreakdown,
+): readonly InvoiceOrderReference[] {
+  const given = orders.reduce((total, order) => total + (order.pretaxCents ?? 0), 0);
+  let rest = vat.taxableBaseCents - given;
+  return orders.map((order) => {
+    if (order.pretaxCents !== undefined) {
+      return order;
+    }
+    const share = rest;
+    rest = 0;
+    return { ...order, pretaxCents: share };
+  });
+}
+
 export function issueInput(overrides: Partial<IssueInvoiceInput> = {}): IssueInvoiceInput {
+  const input = baseIssueInput(overrides);
+  return { ...input, orders: withPretax(input.orders, input.vat) };
+}
+
+function baseIssueInput(overrides: Partial<IssueInvoiceInput>): IssueInvoiceInput {
   return {
     id: "inv_1",
     number: InvoiceNumber.compose("LFD", 2026, 1),

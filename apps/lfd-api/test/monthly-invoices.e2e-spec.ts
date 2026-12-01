@@ -16,8 +16,9 @@
  * PRÉCÉDENT du jour du test, ses instants sortent du domaine, et l'horloge
  * FIXE est posée relativement à eux.
  */
-import { orderPretaxCents } from "@lfd/money";
+import { invoiceVatBreakdown, orderPretaxCents } from "@lfd/money";
 import {
+  EXTERNAL_ORDER_NUMBER_ERRORS,
   addDays,
   instantToLocal,
   weekdayOf,
@@ -32,6 +33,9 @@ import {
   type StatementCyclesView,
 } from "@lfd/contracts";
 
+import { InvoiceIssuer } from "../src/lafoliecoffee/accounting/application/services/invoice-issuer.js";
+import { Invoice } from "../src/lafoliecoffee/accounting/domain/entities/invoice.js";
+import { InvoiceReader } from "../src/lafoliecoffee/accounting/domain/ports/invoice.reader.js";
 import { nextClosureAfter } from "../src/lafoliecoffee/accounting/domain/services/billing-cycle.js";
 import {
   invoicingMomentOf,
@@ -1375,5 +1379,150 @@ describe("l'onglet Factures de la procédure : une commande, un statut", () => {
       { status: "invoiced", invoiceNumber: invoice.number },
     );
     expect(view.invoices).toMatchObject({ state: "done", reason: "all_invoiced" });
+  });
+});
+
+/**
+ * **La référence de commande du client sur la facture du mois** (plan
+ * `documentation/commandes/passation/plan-numero-de-commande-externe.md`,
+ * lot N5 : X8, X12, X13, X17). Ce que seul le vrai SQL prouve : les deux
+ * colonnes de `invoice_order` posées à l'INSERT, la somme des HT des bons
+ * égale au HT de la facture, la correction refusée une fois la commande
+ * facturée, et l'avoir qui recopie les références sans HT (le CHECK le tient).
+ */
+describe("la référence de commande du client, figée sur la facture du mois (N5)", () => {
+  /** Trois bons du même payeur, servis l'un après l'autre ; le plus ancien d'abord. */
+  async function threeOrders(): Promise<{
+    readonly entityId: string;
+    readonly companyId: string;
+    readonly orders: readonly { readonly id: string; readonly orderNumber: string }[];
+  }> {
+    const entityId = await entity();
+    const company = await payer(entityId);
+    const buyerUserId = await ownerOf(company.id);
+    for (const daysBefore of [4, 3]) {
+      const servedAt = new Date(closesAt.getTime() - daysBefore * DAY_MS);
+      const placed = await placeQuietly({ buyerUserId, companyId: company.id, servedAt });
+      await handOver(ctx.prisma, { ...placed, createdAt: servedAt });
+    }
+    const orders = await ctx.prisma.order.findMany({
+      where: { companyId: company.id },
+      orderBy: { createdAt: "asc" },
+      select: { id: true, orderNumber: true },
+    });
+    return { entityId, companyId: company.id, orders };
+  }
+
+  function correct(orderId: string, externalOrderNumber: string | null) {
+    return staff()
+      .put(`/admin/orders/${orderId}/external-order-number`)
+      .send({ externalOrderNumber });
+  }
+
+  it("deux références et un bon sans : figées bon par bon, Σ HT = HT de la facture, puis figées pour de bon", async () => {
+    const { entityId, companyId, orders } = await threeOrders();
+    expect(orders).toHaveLength(3);
+    await staff()
+      .put(`/admin/companies/${companyId}/external-order-number`)
+      .send({ own: true, sitesInherit: false, siteOverrides: [] })
+      .expect(204);
+    const [first, second, third] = orders;
+    await correct(first?.id ?? "", "PO-2026-0778").expect(204);
+    await correct(third?.id ?? "", "PO-2026-0791").expect(204);
+
+    const report = await issueByHand(entityId);
+    await ctx.drain();
+
+    expect(report.issued).toHaveLength(1);
+    const invoice = await ctx.prisma.invoice.findFirstOrThrow({
+      where: { payerCompanyId: companyId, type: "380" },
+      include: { orders: { orderBy: { position: "asc" } } },
+    });
+    expect(invoice.orders.map((row) => [row.orderId, row.externalOrderNumber])).toEqual([
+      [first?.id, "PO-2026-0778"],
+      [second?.id, null],
+      [third?.id, "PO-2026-0791"],
+    ]);
+    const pretax = invoice.orders.map((row) => row.pretaxCents ?? Number.NaN);
+    expect(pretax.reduce((total, cents) => total + cents, 0)).toBe(invoice.totalHtCents);
+    // Le HT de chaque bon sur la facture est celui que son bon imprime.
+    const printed = await Promise.all(
+      orders.map(async (order) =>
+        orderPretaxCents(await ctx.prisma.order.findUniqueOrThrow({ where: { id: order.id } })),
+      ),
+    );
+    expect(pretax).toEqual(printed);
+    // Le document est rendu, page de correspondance comprise, et rangé.
+    expect(invoice.documentSha256).not.toBeNull();
+
+    // Facturée : la référence est figée, la correction refusée et nommée.
+    const refused = await correct(second?.id ?? "", "PO-TROP-TARD");
+    expect(refused.status).toBe(409);
+    expect(jsonBody<{ code: string }>(refused).code).toBe(
+      EXTERNAL_ORDER_NUMBER_ERRORS.alreadyInvoiced,
+    );
+    const after = await ctx.prisma.order.findUniqueOrThrow({ where: { id: second?.id ?? "" } });
+    expect(after.externalOrderNumber).toBeNull();
+    // Et la ligne de la pièce ne se retouche pas (`invoice_order_immutable`).
+    await expect(
+      ctx.prisma.invoiceOrder.updateMany({
+        where: { invoiceId: invoice.id },
+        data: { externalOrderNumber: "PO-RÉÉCRITE" },
+      }),
+    ).rejects.toThrow(/invoice_order_immutable/u);
+  });
+
+  it("l'avoir recopie les références de ses bons, sans HT par bon", async () => {
+    const { entityId, companyId, orders } = await threeOrders();
+    await staff()
+      .put(`/admin/companies/${companyId}/external-order-number`)
+      .send({ own: true, sitesInherit: false, siteOverrides: [] })
+      .expect(204);
+    await correct(orders[0]?.id ?? "", "PO-2026-0778").expect(204);
+    await issueByHand(entityId);
+    const { id: invoiceId } = await ctx.prisma.invoice.findFirstOrThrow({
+      where: { payerCompanyId: companyId, type: "380" },
+      select: { id: true },
+    });
+    const corrected = await ctx.app.get(InvoiceReader).byId(invoiceId);
+    if (corrected === null) {
+      throw new Error("la facture émise ne se relit pas");
+    }
+    const state = corrected.toState();
+    const [creditedLine] = state.lines;
+    if (creditedLine === undefined) {
+      throw new Error("la facture émise n'a pas de ligne");
+    }
+    const lines = [{ ...creditedLine, quantityThousandths: 1_000, amountCents: 100 }];
+
+    const note = await ctx.app.get(InvoiceIssuer).issue({
+      legalEntityId: entityId,
+      issuedOn: state.issuedOn,
+      draft: (number) =>
+        Invoice.creditNote({
+          id: "cn_external_reference",
+          number,
+          issuedOn: state.issuedOn,
+          corrected,
+          priorCreditNotes: [],
+          orders: state.orders,
+          lines,
+          vat: invoiceVatBreakdown({
+            goods: [{ htCents: 100, vatRate: creditedLine.vatRate }],
+            allowances: [],
+            charges: [],
+          }),
+        }),
+    });
+
+    const rows = await ctx.prisma.invoiceOrder.findMany({
+      where: { invoiceId: note.id },
+      orderBy: { position: "asc" },
+    });
+    expect(rows.map((row) => [row.externalOrderNumber, row.pretaxCents])).toEqual([
+      ["PO-2026-0778", null],
+      [null, null],
+      [null, null],
+    ]);
   });
 });

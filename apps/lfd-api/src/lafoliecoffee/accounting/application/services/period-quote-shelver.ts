@@ -11,6 +11,7 @@ import { PeriodQuoteOrdersTakenError } from "../../domain/errors/period-quote-er
 import { PeriodQuoteIssuedFact } from "../../domain/events/period-quote-issued.fact.js";
 import { CancelledOrdersReader } from "../../domain/ports/cancelled-orders.reader.js";
 import { OrderBudgetCommitmentsReader } from "../../domain/ports/order-budget-commitments.reader.js";
+import { OrderExternalNumbersReader } from "../../domain/ports/order-external-numbers.reader.js";
 import { OrderRowsLock } from "../../domain/ports/order-rows-lock.js";
 import { PeriodQuoteRepository } from "../../domain/ports/period-quote.repository.js";
 import { orderPointageBlockers } from "../../domain/services/order-pointage-blocker.js";
@@ -49,6 +50,7 @@ export class PeriodQuoteShelver {
     private readonly rows: OrderRowsLock,
     private readonly cancelled: CancelledOrdersReader,
     private readonly commitments: OrderBudgetCommitmentsReader,
+    private readonly externalNumbers: OrderExternalNumbersReader,
     private readonly pointage: PointageReader,
     private readonly proposals: PendingProposalsReader,
     private readonly ids: IdGenerator,
@@ -60,9 +62,9 @@ export class PeriodQuoteShelver {
   shelve(planned: PayerInvoicePlan, issuance: Issuance): Promise<PayerIssue> {
     const { payerId } = planned;
     return this.uow.run(async (): Promise<PayerIssue> => {
-      const { rows, cancelled, commitments, pointage, proposals } = this;
+      const { rows, cancelled, commitments, externalNumbers, pointage, proposals } = this;
       const group = await liveGroupUnderLock(
-        { rows, cancelled, commitments, pointage, proposals },
+        { rows, cancelled, commitments, externalNumbers, pointage, proposals },
         planned,
       );
       if (group === null || group.billable.length === 0) {

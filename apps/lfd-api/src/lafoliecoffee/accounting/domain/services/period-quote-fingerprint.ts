@@ -20,10 +20,11 @@ export interface PeriodQuoteFigures {
  * réserve un numéro et fige des dates.
  *
  * Entrent : chaque commande (identifiant, numéro, jour de réception, BL,
- * livraison offerte, état du solde) et tout ce qu'elle a figé — lignes,
- * quantités, prix, taux de TVA, jour de l'envoi d'un reste, remises, port,
- * surtaxe, parts de TVA, totaux —, puis la facture calculée (lignes, remises,
- * livraison, ventilation de la TVA, total).
+ * livraison offerte, état du solde, référence du client quand elle en porte
+ * une) et tout ce qu'elle a figé — lignes, quantités, prix, taux de TVA, jour
+ * de l'envoi d'un reste, remises, port, surtaxe, parts de TVA, totaux —, puis
+ * la facture calculée (lignes, remises, livraison, ventilation de la TVA,
+ * total).
  *
  * Canonique : les commandes triées par identifiant, leurs lignes par une clé
  * complète, et les clés de chaque objet par ordre alphabétique. Deux lectures
@@ -41,6 +42,11 @@ export function periodQuoteFigures(orders: readonly InvoiceableOrder[]): PeriodQ
       deliveryNoteNumbers: order.deliveryNoteNumbers,
       freeDelivery: order.freeDelivery ?? null,
       settlement: order.settlement ?? "settled",
+      // Seulement quand elle existe : sans référence, l'empreinte est celle
+      // d'avant la colonne, et aucun devis en attente ne se périme (X16).
+      ...(order.externalOrderNumber === undefined
+        ? {}
+        : { externalOrderNumber: order.externalOrderNumber }),
       frozen: { ...order.frozen, lines: sortedLines(order.frozen.lines) },
     })),
     invoice,

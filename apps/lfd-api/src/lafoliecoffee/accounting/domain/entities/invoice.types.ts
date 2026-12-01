@@ -98,6 +98,21 @@ export interface InvoiceOrderReference {
    * relire la commande. Absente = rien d'offert, ou pièce émise avant.
    */
   readonly freeDelivery?: InvoiceFreeDelivery;
+  /**
+   * La référence de commande donnée par le client (« PO-2026-0778 »), figée
+   * à l'émission, relue sous le verrou de la commande ; l'avoir la recopie.
+   * Absente : le bon n'en porte pas, ou la pièce est d'avant la colonne.
+   * Elle n'entre dans aucune clé : un bon ne quitte jamais sa facture pour
+   * elle.
+   */
+  readonly externalOrderNumber?: string;
+  /**
+   * Le HT du bon tel que la facture le compte (`orderPretaxCents`), figé à
+   * l'émission : la somme de ceux d'une facture vaut sa base imposable, et la
+   * page de correspondance des bons l'imprime. Absent sur un avoir, dont le
+   * montant ne se découpe pas par bon, et sur une pièce d'avant la colonne.
+   */
+  readonly pretaxCents?: number;
 }
 
 /**

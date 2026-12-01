@@ -137,6 +137,15 @@ model InvoiceOrder {
   /// § 2.9) : `{ waivedCents, waivedTtcCents, label? }`. NULL = rien d'offert,
   /// ou pièce émise avant.
   freeDelivery        Json?     @map("free_delivery")
+  /// La référence de commande donnée par le client, figée à l'émission —
+  /// relue sous le verrou de la commande ; l'avoir la recopie. NULL = le bon
+  /// n'en porte pas, ou pièce émise avant. CHECK de forme comme `orders`.
+  externalOrderNumber String?   @map("external_order_number")
+  /// Le HT du bon tel que la facture le compte, figé à l'émission : la somme
+  /// de ceux d'une facture vaut sa base imposable, et la page de
+  /// correspondance des bons l'imprime. NULL sur un avoir (CHECK) et sur une
+  /// pièce émise avant.
+  pretaxCents         Int?      @map("pretax_cents")
   /// Le rang d'écriture du bon sur la pièce — l'ordre de relecture.
   position            Int
 

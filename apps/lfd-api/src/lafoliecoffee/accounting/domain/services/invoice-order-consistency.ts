@@ -33,6 +33,28 @@ export function inconsistentOrders(
 }
 
 function recomposedTotalCents(order: FrozenInvoiceOrder): number {
+  return orderPretaxCents(order) + order.vatCents;
+}
+
+/**
+ * **Le HT d'un bon tel que la facture le compte** : `Σ lignes − remise −
+ * bon de fidélité + port + surtaxe`, les remises bornées comme le bon les a
+ * bornées (`splitInvoiceOrder`).
+ *
+ * C'est la part de ce bon dans la base imposable de sa facture : les lignes,
+ * les remises, le bon de fidélité, le port et la surtaxe se découpent tous
+ * bon par bon (`invoice-dossier.ts`), et rien n'existe au niveau de la
+ * facture seule (vérifié le 2026-12-01). La somme des HT des bons d'une facture vaut donc sa base
+ * imposable au centime — `Invoice.issue` le vérifie —, et c'est ce chiffre
+ * que la page de correspondance des bons imprime en face de chacun.
+ *
+ * Une seule arithmétique : le total recomposé d'un bon (ci-dessus) en est la
+ * somme avec sa TVA figée. Homonyme de `orderPretaxCents` de `@lfd/money`,
+ * le « Total HT » imprimé sur le bon, qui arrête les articles remisés à zéro
+ * sans borner la remise sur ses seules lignes éligibles : les deux coïncident
+ * sur un bon cohérent, et c'est celle-ci que la facture compte.
+ */
+export function orderPretaxCents(order: FrozenInvoiceOrder): number {
   const goods = order.lines.reduce((total, line) => total + line.lineTotalCents, 0);
   const split = splitInvoiceOrder(order);
   return (
@@ -40,7 +62,6 @@ function recomposedTotalCents(order: FrozenInvoiceOrder): number {
     split.pickupDiscountCents -
     split.voucherCents +
     order.deliveryFeeCents +
-    order.lateFeeCents +
-    order.vatCents
+    order.lateFeeCents
   );
 }

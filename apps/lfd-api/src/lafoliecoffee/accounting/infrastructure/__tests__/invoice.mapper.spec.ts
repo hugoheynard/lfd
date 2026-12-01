@@ -77,6 +77,8 @@ function rowOf(invoice: Invoice, correctsNumber: string | null = null): InvoiceR
           ? [...order.deliveryNoteNumbers]
           : [],
         freeDelivery: storedOrNull(order.freeDelivery),
+        externalOrderNumber: order.externalOrderNumber ?? null,
+        pretaxCents: order.pretaxCents ?? null,
         position: order.position,
       }))
       .sort((a, b) => a.position - b.position),

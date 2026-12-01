@@ -225,12 +225,14 @@ import { AccountOrderSettling } from "./application/services/account-order-settl
 import { OrderEngagementReader } from "./domain/ports/order-engagement.reader.js";
 import { OrderRowsLock } from "./domain/ports/order-rows-lock.js";
 import { OrderBudgetCommitmentsReader } from "./domain/ports/order-budget-commitments.reader.js";
+import { OrderExternalNumbersReader } from "./domain/ports/order-external-numbers.reader.js";
 import { PayerCommitmentRequirementsReader } from "./domain/ports/payer-commitment-requirements.reader.js";
 import {
   PrismaOrderBudgetCommitmentsReader,
   PrismaPayerCommitmentRequirementsReader,
 } from "./infrastructure/prisma-order-budget-commitments.readers.js";
 import { PrismaOrderEngagementReader } from "./infrastructure/prisma-order-engagement.reader.js";
+import { PrismaOrderExternalNumbersReader } from "./infrastructure/prisma-order-external-numbers.reader.js";
 import { PrismaOrderRowsLock } from "./infrastructure/prisma-order-rows-lock.js";
 
 /**
@@ -337,6 +339,7 @@ import { PrismaOrderRowsLock } from "./infrastructure/prisma-order-rows-lock.js"
     // C5) : l'ordre unique des verrous de lignes, et la réponse à la commande.
     { provide: OrderRowsLock, useClass: PrismaOrderRowsLock },
     { provide: OrderBudgetCommitmentsReader, useClass: PrismaOrderBudgetCommitmentsReader },
+    { provide: OrderExternalNumbersReader, useClass: PrismaOrderExternalNumbersReader },
     {
       provide: PayerCommitmentRequirementsReader,
       useClass: PrismaPayerCommitmentRequirementsReader,

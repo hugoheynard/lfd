@@ -4,6 +4,7 @@ import type { Invoice } from "../entities/invoice.js";
 import type { InvoiceState } from "../entities/invoice.types.js";
 import type { InvoicePdfFonts } from "../ports/invoice-font-source.js";
 import { BOLD, type InvoiceDoc, renderFacturXPdf } from "./facturx-pdf-document.js";
+import { drawOrderCorrespondence } from "./invoice-pdf-correspondence.js";
 import { drawHeader, drawParties } from "./invoice-pdf-header.js";
 import { drawLines } from "./invoice-pdf-lines.js";
 import { InvoiceSheet, LEFT, MUTED } from "./invoice-pdf-sheet.js";
@@ -38,8 +39,9 @@ export interface InvoicePdfInput {
  *
  * Toutes les mentions sont lues sur la pièce : vendeur et acheteur figés,
  * numéro, dates, lignes, ventilation, totaux, échéance, mentions E0, moyen
- * de paiement BG-16, bons couverts. Un avoir dit « AVOIR » et la facture
- * qu'il corrige.
+ * de paiement BG-16, bons couverts, puis la page de correspondance des bons
+ * quand le client leur a donné ses références. Un avoir dit « AVOIR » et la
+ * facture qu'il corrige.
  */
 export function renderInvoicePdf(input: InvoicePdfInput): Promise<Buffer> {
   const state = input.invoice.toState();
@@ -59,6 +61,9 @@ export function renderInvoicePdf(input: InvoicePdfInput): Promise<Buffer> {
       drawVatBreakdown(sheet, state);
       drawTotals(sheet, state);
       drawMentions(sheet, state);
+      // La correspondance des bons, en dernière page, seulement quand un bon
+      // porte une référence du client : sans elle, la pièce garde ses octets.
+      drawOrderCorrespondence(sheet, state);
       drawFooters(sheet, state);
       if (input.watermark !== undefined) {
         drawWatermark(doc, input.watermark);

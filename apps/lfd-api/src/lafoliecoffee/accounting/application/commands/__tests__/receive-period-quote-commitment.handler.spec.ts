@@ -195,3 +195,24 @@ describe("ReceivePeriodQuoteCommitmentHandler — les refus", () => {
     ).rejects.toThrow(PeriodQuoteNotFoundError);
   });
 });
+
+/**
+ * X16 du plan `plan-numero-de-commande-externe.md` : « Engagement reçu » fige
+ * les références de commande du client comme l'émission ordinaire — relues
+ * sous le verrou avec les commandes, sans périmer le devis qui les portait.
+ */
+describe("ReceivePeriodQuoteCommitmentHandler — la référence de commande du client", () => {
+  it("le devis rangé avec une référence s'accepte, et la facture la fige avec le HT de chaque bon", async () => {
+    const w = commitmentWorld({ externalOrderNumbers: new Map([["a", "PO-2026-0778"]]) });
+
+    await receive(w);
+
+    const state = w.invoices.inserted[0]?.toState();
+    expect(state?.orders.map((order) => [order.orderId, order.externalOrderNumber])).toEqual([
+      ["a", "PO-2026-0778"],
+      ["b", undefined],
+    ]);
+    const pretax = state?.orders.map((order) => order.pretaxCents ?? Number.NaN) ?? [];
+    expect(pretax.reduce((total, cents) => total + cents, 0)).toBe(state?.vat.taxableBaseCents);
+  });
+});

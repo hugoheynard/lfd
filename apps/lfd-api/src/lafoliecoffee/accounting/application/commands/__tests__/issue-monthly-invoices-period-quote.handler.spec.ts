@@ -45,6 +45,7 @@ import {
   MemoryOutcomes,
 } from "./monthly-invoice-doubles.js";
 import { RecordingDurable } from "./notice-doubles.js";
+import { CurrentExternalNumbers } from "./external-number-doubles.js";
 import { MemoryPeriodQuotes } from "./period-quote-doubles.js";
 
 /**
@@ -106,6 +107,7 @@ function harness() {
   const durable = new RecordingDurable();
   const issuer = new InvoiceIssuer(new CountingNumbering(), invoices, clock, events, uow, durable);
   const commitments = new CurrentCommitments(reader);
+  const externalNumbers = new CurrentExternalNumbers(reader);
   const requirements = new FixedCommitmentRequirements();
   requirements.requirements.set(ARMY, {
     commitmentRequired: true,
@@ -135,12 +137,14 @@ function harness() {
     new RecordingRowsLock({ log: [] }),
     cancelled,
     commitments,
+    externalNumbers,
     requirements,
     new PeriodQuoteShelver(
       quotes,
       new RecordingRowsLock({ log: [] }),
       cancelled,
       commitments,
+      externalNumbers,
       pointage,
       proposals,
       new UlidSequence(),

@@ -14,6 +14,7 @@ import { simulateInvoiceDossier } from "../../domain/services/invoice-dossier.js
 import { transferDueDay } from "../../domain/services/invoice-due-day.js";
 import type { FrozenInvoiceOrder } from "../../domain/services/invoice-dossier.types.js";
 import { invoiceFromDossier } from "../../domain/services/invoice-from-dossier.js";
+import { orderPretaxCents } from "../../domain/services/invoice-order-consistency.js";
 import type { InvoiceSellerFacts } from "../../domain/services/invoice-issuance-blockers.js";
 import { InvoiceNumber } from "../../domain/value-objects/invoice-number.js";
 import { InvoicePaymentTerms } from "../../domain/value-objects/invoice-payment-terms.js";
@@ -27,7 +28,7 @@ import { InvoicePaymentTerms } from "../../domain/value-objects/invoice-payment-
  * donc `Invoice.issue` et ses refus — et s'arrête là : aucun compteur ne
  * donne son numéro, aucun dépôt ne la range, aucun courriel ne part.
  *
- * Ses deux bons sont la commande pro de la planche (même agrégat, mêmes
+ * Ses quatre bons sont la commande pro de la planche (même agrégat, mêmes
  * montants) : la facture d'exemple reprend le bon d'exemple au centime.
  * Vendeur et acheteur sont fictifs et le disent ; leurs numéros n'appartiennent
  * à personne (`999…`).
@@ -85,6 +86,29 @@ const ORDERS = [
   { orderId: "specimen-order-1", reference: "EXEMPLE-0001", daysBefore: 2 },
   { orderId: "specimen-order-2", reference: "EXEMPLE-0002", daysBefore: 1 },
 ] as const;
+
+/**
+ * **Les bons de la facture d'exemple** : deux références de commande données
+ * par le client — la première sur deux bons — et un bon sans référence, pour
+ * que la planche montre la page de correspondance des bons (X9 du plan
+ * `plan-numero-de-commande-externe.md`) avec ses trois groupes.
+ */
+const INVOICE_ORDERS: readonly {
+  readonly orderId: string;
+  readonly reference: string;
+  readonly daysBefore: number;
+  readonly externalOrderNumber?: string;
+}[] = [
+  { ...ORDERS[0], daysBefore: 4, externalOrderNumber: "EXEMPLE-PO-0778" },
+  { ...ORDERS[1], daysBefore: 3, externalOrderNumber: "EXEMPLE-PO-0778" },
+  {
+    orderId: "specimen-order-3",
+    reference: "EXEMPLE-0003",
+    daysBefore: 2,
+    externalOrderNumber: "EXEMPLE-PO-0791",
+  },
+  { orderId: "specimen-order-4", reference: "EXEMPLE-0004", daysBefore: 1 },
+];
 
 /** Le bon figé tel que le dossier le lit en base — ici, lu sur l'état de l'agrégat. */
 function frozenOf(state: OrderToPlace, reference: string, createdAt: Date): FrozenInvoiceOrder {
@@ -150,7 +174,10 @@ const SPECIMEN_MEANS: Readonly<Record<InvoiceSpecimenMeans, InvoicePaymentMeans 
 export function specimenInvoice(now: Date, means: InvoiceSpecimenMeans = "none"): Invoice {
   const today = instantToLocal(now).day;
   const state = specimenProOrderState(now);
-  const frozen = ORDERS.map((order) => frozenOf(state, order.reference, now));
+  const bons = INVOICE_ORDERS.map((order) => ({
+    order,
+    frozen: frozenOf(state, order.reference, now),
+  }));
   return invoiceFromDossier({
     id: "specimen-invoice",
     number: InvoiceNumber.compose(SPECIMEN_PREFIX, Number(today.slice(0, 4)), SPECIMEN_SEQUENCE),
@@ -160,14 +187,19 @@ export function specimenInvoice(now: Date, means: InvoiceSpecimenMeans = "none")
     seller: SELLER,
     buyer: BUYER,
     deliveryAddressLines: null,
-    orders: ORDERS.map((order) => ({
+    orders: bons.map(({ order, frozen }) => ({
       orderId: order.orderId,
       reference: order.reference,
       receivedOn: addDays(today, -order.daysBefore),
+      deliveryNoteNumbers: [`${order.reference}-BL-1`],
+      pretaxCents: orderPretaxCents(frozen),
+      ...(order.externalOrderNumber === undefined
+        ? {}
+        : { externalOrderNumber: order.externalOrderNumber }),
     })),
     paymentMeans: SPECIMEN_MEANS[means],
     prepayment: null,
-    computed: simulateInvoiceDossier(frozen).invoice,
+    computed: simulateInvoiceDossier(bons.map(({ frozen }) => frozen)).invoice,
   });
 }
 

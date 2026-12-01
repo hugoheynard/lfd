@@ -69,6 +69,12 @@ export interface InvoiceableOrder {
    */
   readonly budgetCommitment: InvoiceBudgetCommitment | null;
   /**
+   * La référence de commande donnée par le client ; absente quand le bon n'en
+   * porte pas. Relue sous le verrou du groupe (X12) : c'est la valeur relue
+   * que la facture fige. Elle n'entre dans aucune clé.
+   */
+  readonly externalOrderNumber?: string;
+  /**
    * Le réglage « Le pointage retient la facture » le tient d'être pointé, et
    * il ne l'est pas (`le-pointage-et-les-rattrapages.md`) : la facture de
    * son groupe est retenue (bloqueur `order_not_pointed`), et le groupe n'est

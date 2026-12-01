@@ -74,6 +74,11 @@ export interface CardInvoiceCandidate {
    * tour (plan livraison offerte, § 2.9). Absente = rien d'offert.
    */
   readonly freeDelivery?: InvoiceFreeDelivery;
+  /**
+   * La référence de commande donnée par le client, lue sous le verrou de la
+   * commande comme le reste du candidat (X12) ; absente sans elle.
+   */
+  readonly externalOrderNumber?: string;
 }
 
 /**

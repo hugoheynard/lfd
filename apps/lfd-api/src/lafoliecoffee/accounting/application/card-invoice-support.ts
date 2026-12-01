@@ -18,6 +18,7 @@ import {
 import { invoiceFromDossier } from "../domain/services/invoice-from-dossier.js";
 import { isBillable } from "../domain/services/invoice-billability.js";
 import { simulateInvoiceDossier } from "../domain/services/invoice-dossier.js";
+import { orderPretaxCents } from "../domain/services/invoice-order-consistency.js";
 import {
   invoiceIssuanceBlockers,
   severalIssuersBlocker,
@@ -141,6 +142,10 @@ export async function prepareCardInvoice(
             // une remise à la porte y prend le jour de la tournée.
             receivedOn: candidate.receivedOn,
             deliveryNoteNumbers: candidate.deliveryNoteNumbers,
+            pretaxCents: orderPretaxCents(candidate.frozen),
+            ...(candidate.externalOrderNumber === undefined
+              ? {}
+              : { externalOrderNumber: candidate.externalOrderNumber }),
             ...(candidate.freeDelivery === undefined
               ? {}
               : { freeDelivery: candidate.freeDelivery }),

@@ -8,6 +8,7 @@ import { invoiceFromDossier } from "../domain/services/invoice-from-dossier.js";
 import type { InvoiceSellerFacts } from "../domain/services/invoice-issuance-blockers.js";
 import { publicInvoiceDueOn } from "../domain/services/public-invoice-due.js";
 import { simulateInvoiceDossier } from "../domain/services/invoice-dossier.js";
+import { orderPretaxCents } from "../domain/services/invoice-order-consistency.js";
 import type { MonthlyInvoiceReport } from "../domain/services/monthly-invoice-report.js";
 import {
   invoicePaymentMeansOf,
@@ -90,6 +91,12 @@ export function draftOf(
       reference: order.orderNumber,
       receivedOn: context.receivedOn.get(order.orderId) ?? null,
       deliveryNoteNumbers: order.deliveryNoteNumbers,
+      // Le HT du bon, du calcul même qui fait les lignes et la base (X13).
+      pretaxCents: orderPretaxCents(order.frozen),
+      // La valeur relue sous le verrou du groupe (X12).
+      ...(order.externalOrderNumber === undefined
+        ? {}
+        : { externalOrderNumber: order.externalOrderNumber }),
       ...(order.freeDelivery === undefined ? {} : { freeDelivery: order.freeDelivery }),
       ...(order.settlement === "unsettled" ? { unsettled: true } : {}),
       ...(order.notPointed === true ? { notPointed: true } : {}),

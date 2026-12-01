@@ -34,3 +34,29 @@ describe("ordersText — commandes et bons de livraison", () => {
     );
   });
 });
+
+/**
+ * La référence de commande du client entre parenthèses (X10 du plan
+ * `plan-numero-de-commande-externe.md`) — seulement quand elle existe.
+ */
+describe("ordersText — la référence de commande du client", () => {
+  it("la cite avant la réception : « ORD-1042 (votre référence PO-778, reçue le …) »", () => {
+    expect(
+      ordersText([
+        {
+          orderId: "o1",
+          reference: "ORD-1042",
+          receivedOn: "2026-10-12",
+          externalOrderNumber: "PO-778",
+          deliveryNoteNumbers: ["BL-1042-1"],
+        },
+        { orderId: "o2", reference: "ORD-1043", receivedOn: null, externalOrderNumber: "PO-779" },
+        { orderId: "o3", reference: "ORD-1044", receivedOn: "2026-10-13" },
+      ]),
+    ).toBe(
+      "Commandes : ORD-1042 (votre référence PO-778, reçue le 12/10/2026), " +
+        "ORD-1043 (votre référence PO-779, réception non constatée), " +
+        "ORD-1044 (reçue le 13/10/2026) — Bons de livraison : BL-1042-1.",
+    );
+  });
+});

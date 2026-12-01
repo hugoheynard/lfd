@@ -33,6 +33,7 @@ export const INVOICEABLE_ORDER_SELECT = {
   shortfallDecisions: { select: { id: true, remainder: true } },
   budgetCommitmentNumber: true,
   budgetCommitmentServiceCode: true,
+  externalOrderNumber: true,
 } as const satisfies Prisma.OrderSelect;
 
 type InvoiceableOrderRow = Prisma.OrderGetPayload<{ select: typeof INVOICEABLE_ORDER_SELECT }>;
@@ -56,6 +57,9 @@ export function toInvoiceableOrder(
       order.budgetCommitmentNumber,
       order.budgetCommitmentServiceCode,
     ),
+    ...(order.externalOrderNumber === null
+      ? {}
+      : { externalOrderNumber: order.externalOrderNumber }),
     // Non soldé : la facture de son payeur ne part pas (bloqueur) ; le
     // dossier montré en attendant est celui de la commande.
     ...(order.billableTotalCents === null

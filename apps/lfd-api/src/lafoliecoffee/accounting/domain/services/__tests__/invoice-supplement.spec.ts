@@ -75,7 +75,7 @@ describe("la facture du mois d'un complément « article en plus »", () => {
 
 describe("le Factur-X et le PDF d'un complément « article en plus »", () => {
   const { invoice } = simulateInvoiceDossier([origin(), supplement()]);
-  const issued = invoiceFromDossier({ ...issueInput(), computed: invoice });
+  const issued = invoiceFromDossier({ ...issueInput({ vat: invoice.vat }), computed: invoice });
   const xml = renderFacturXml(issued);
 
   it("🔴 la ligne du complément, et elle seule, porte la note BT-127", () => {

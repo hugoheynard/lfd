@@ -96,6 +96,10 @@ export function toInvoiceCreate(invoice: Invoice): Prisma.InvoiceUncheckedCreate
         receivedOn: order.receivedOn === null ? null : dayColumn(order.receivedOn),
         deliveryNoteNumbers: [...(order.deliveryNoteNumbers ?? [])],
         freeDelivery: invoiceFreeDeliveryColumn(order.freeDelivery),
+        // Figés à l'INSERT, tenus par `invoice_order_immutable` (X8) ; le HT
+        // est NULL sur un avoir (X17), qui ne le porte pas.
+        externalOrderNumber: order.externalOrderNumber ?? null,
+        pretaxCents: order.pretaxCents ?? null,
       })),
     },
   };
@@ -156,6 +160,11 @@ function toInvoiceState(row: InvoiceRow): InvoiceState {
               ),
             ),
           }),
+      // NULL sur une pièce d'avant la colonne : elle n'en dit rien.
+      ...(order.externalOrderNumber === null
+        ? {}
+        : { externalOrderNumber: order.externalOrderNumber }),
+      ...(order.pretaxCents === null ? {} : { pretaxCents: order.pretaxCents }),
     })),
     lines: read(invoiceLinesSchema, row.lines, "lines").map(
       ({ priceDiscount, substitution, ...line }) => ({

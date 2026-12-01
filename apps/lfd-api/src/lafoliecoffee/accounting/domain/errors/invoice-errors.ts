@@ -163,6 +163,31 @@ export class InvoiceTotalsMismatchError extends TechnicalError {
   }
 }
 
+/**
+ * **Les HT des bons ne retombent pas sur la base imposable** (plan
+ * `plan-numero-de-commande-externe.md`, X13) : la page de correspondance des
+ * bons imprimerait des sous-totaux qui ne font pas le total de la facture.
+ * Un HT de bon manquant compte comme un écart.
+ */
+export class InvoiceOrdersPretaxMismatchError extends TechnicalError {
+  constructor(
+    readonly invoiceNumber: string,
+    readonly ordersPretaxCents: number | null,
+    readonly taxableBaseCents: number,
+  ) {
+    super(
+      "accounting.invoice.orders_pretax_mismatch",
+      `La facture ${invoiceNumber} ne s'émet pas : ` +
+        (ordersPretaxCents === null
+          ? "un de ses bons n'a pas de HT"
+          : `la somme des HT de ses bons (${String(ordersPretaxCents)} c) ne vaut pas sa base ` +
+            `imposable (${String(taxableBaseCents)} c)`) +
+        ", et la page de correspondance des bons ne tomberait pas juste. " +
+        "Prévenir l'équipe technique.",
+    );
+  }
+}
+
 /** Une facture que le code a mal assemblée : parties ou numéro qui ne se répondent pas. */
 export class InvoiceAssemblyError extends TechnicalError {
   constructor(

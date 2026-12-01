@@ -57,6 +57,7 @@ export class PrismaCardInvoicingReader extends CardInvoicingReader {
         paidAt: true,
         handedOverAt: true,
         receivedOn: true,
+        externalOrderNumber: true,
       },
     });
     if (order === null) {
@@ -99,6 +100,9 @@ export class PrismaCardInvoicingReader extends CardInvoicingReader {
           : toBillableInvoiceOrder(order),
       deliveryNoteNumbers: handedOverNoteNumbersOf(order),
       ...freeDeliveryFieldOf(order),
+      ...(order.externalOrderNumber === null
+        ? {}
+        : { externalOrderNumber: order.externalOrderNumber }),
     };
   }
 

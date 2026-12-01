@@ -174,7 +174,7 @@ describe("les mots du remplacement", () => {
 
 describe("le Factur-X d'un complément de remplacement", () => {
   const { invoice } = simulateInvoiceDossier([origin(), supplement()]);
-  const issued = invoiceFromDossier({ ...issueInput(), computed: invoice });
+  const issued = invoiceFromDossier({ ...issueInput({ vat: invoice.vat }), computed: invoice });
   const xml = renderFacturXml(issued);
   const reason = `${PHRASE}, ramené au prix commandé`;
 

@@ -16,8 +16,10 @@ function input(overrides: Partial<InvoiceFromDossierInput> = {}): InvoiceFromDos
     { ...frozenOrder("ORD-001", PLACED), requestedDeliveryDate: "2026-09-16" },
     { ...frozenOrder("ORD-002", PLACED), discountCents: 100, deliveryFeeCents: 300 },
   ];
-  const { lines: _lines, vat: _vat, ...issue } = issueInput();
-  return { ...issue, computed: simulateInvoiceDossier(bons).invoice, ...overrides };
+  const computed = simulateInvoiceDossier(bons).invoice;
+  // Les HT des bons tombent sur la base du dossier (X13).
+  const { lines: _lines, vat: _vat, ...issue } = issueInput({ vat: computed.vat });
+  return { ...issue, computed, ...overrides };
 }
 
 describe("invoiceFromDossier", () => {

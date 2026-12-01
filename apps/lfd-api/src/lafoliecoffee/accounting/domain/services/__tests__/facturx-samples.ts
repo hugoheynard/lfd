@@ -1,16 +1,7 @@
 import { addDays } from "@lfd/contracts";
 import { grams, invoiceVatBreakdown, lineTotalCents, splitOrderByRate } from "@lfd/money";
 
-import {
-  BUYER,
-  breakdownOf,
-  ISSUED_ON,
-  issueInput,
-  line,
-  SELLER,
-  SELLER_FACTS,
-} from "../../entities/__tests__/invoice-fixtures.js";
-import type { IssueInvoiceInput } from "../../entities/invoice.js";
+import { BUYER, breakdownOf, ISSUED_ON, line } from "../../entities/__tests__/invoice-fixtures.js";
 import { Invoice } from "../../entities/invoice.js";
 import {
   BANK_CARD,
@@ -20,11 +11,12 @@ import {
 } from "../../entities/invoice.types.js";
 import { InvoiceNumber } from "../../value-objects/invoice-number.js";
 import { simulateInvoiceDossier } from "../invoice-dossier.js";
-import { billedUnitPriceMillicents } from "../invoice-net-price.js";
 import { invoiceFromDossier } from "../invoice-from-dossier.js";
 import { refundCreditNote } from "../refund-credit-note.js";
 import type { FrozenInvoiceOrder } from "../invoice-dossier.types.js";
 import { frozenOrder } from "./collection-fixtures.js";
+import { billedLine, realisticInput } from "./facturx-sample-input.js";
+import { referenceSamples } from "./facturx-reference-samples.js";
 import { frozenBon, goodsLine } from "./per-order-cycle-fixtures.js";
 
 /**
@@ -33,44 +25,6 @@ import { frozenBon, goodsLine } from "./per-order-cycle-fixtures.js";
  * `facturx-schematron.spec.ts`) et veraPDF (`verify:facturx-pdf`) passent sur
  * les MÊMES pièces. Les dates ne sont comparées qu'entre elles.
  */
-/**
- * Les parties telles que la production les fige, et non telles que les
- * fixtures partagées les abrègent : le vendeur relu de `LegalAddress.lines()`
- * (pays en code, obligatoire) et portant son numéro de TVA, l'acheteur relu
- * de `prisma-statement-buyer.reader.ts` (pays en clair). Sans eux, le
- * Schematron refuse BR-09, BR-11 et BR-S-02 — à raison, mais sur une pièce
- * que l'émission ne produit pas (vérifié le 2026-10-09).
- */
-function realisticInput(overrides: Partial<IssueInvoiceInput>): IssueInvoiceInput {
-  return issueInput({
-    seller: {
-      ...SELLER,
-      vatNumber: SELLER_FACTS.vatNumber,
-      addressLines: ["Route de la Balme", "73000 Chambéry", "FR"],
-    },
-    buyer: BUYER,
-    ...overrides,
-  });
-}
-
-/**
- * Une ligne au prix que l'émission écrirait. La fixture partagée `line()`
- * porte un prix fixe de 5,00 € quel que soit son montant ; en production,
- * `invoiceFromDossier` le rattrape par `billedUnitPriceMillicents`, mais un
- * témoin qui appelle `Invoice.issue` directement le sautait — et deux pièces
- * portaient BT-129 × BT-146 ≠ BT-131, refusées par Mustang (2026-11-01,
- * `facturx-line-recomposition.spec.ts`).
- */
-function billedLine(
-  sku: string,
-  vatRate: number,
-  amountCents: number,
-  pieces = 1,
-): InvoiceLineInput {
-  const raw = line(sku, vatRate, amountCents, pieces);
-  return { ...raw, unitPriceMillicents: billedUnitPriceMillicents(raw) };
-}
-
 export interface FacturXSample {
   /** Le nom du cas, et du fichier PDF rendu par le script veraPDF. */
   readonly name: string;
@@ -215,7 +169,15 @@ function perOrderCycle(): Invoice {
       deliveryVatMode: "standard",
     }),
   ]).invoice;
-  const { lines: _lines, vat: _vat, ...issue } = realisticInput({ id: "inv_per_order" });
+  const {
+    lines: _lines,
+    vat: _vat,
+    ...issue
+  } = realisticInput({
+    id: "inv_per_order",
+    // Les HT des bons tombent sur la base du dossier, pas sur celle de la fixture.
+    vat: computed.vat,
+  });
   return invoiceFromDossier({ ...issue, computed });
 }
 
@@ -259,7 +221,15 @@ function cumulatedBasketPromotions(): Invoice {
       basketDiscounts: [{ promotionId: "promo_retrait", label: "Retrait -10 %", parts: null }],
     },
   ]).invoice;
-  const { lines: _lines, vat: _vat, ...issue } = realisticInput({ id: "inv_cumulated" });
+  const {
+    lines: _lines,
+    vat: _vat,
+    ...issue
+  } = realisticInput({
+    id: "inv_cumulated",
+    // Les HT des bons tombent sur la base du dossier, pas sur celle de la fixture.
+    vat: computed.vat,
+  });
   return invoiceFromDossier({ ...issue, computed });
 }
 
@@ -290,7 +260,15 @@ function weighedDossier(): Invoice {
   const computed = simulateInvoiceDossier(
     Array.from({ length: 30 }, (_, index) => weighedBon(index)),
   ).invoice;
-  const { lines: _lines, vat: _vat, ...issue } = realisticInput({ id: "inv_weighed_dossier" });
+  const {
+    lines: _lines,
+    vat: _vat,
+    ...issue
+  } = realisticInput({
+    id: "inv_weighed_dossier",
+    // Les HT des bons tombent sur la base du dossier, pas sur celle de la fixture.
+    vat: computed.vat,
+  });
   return invoiceFromDossier({ ...issue, computed });
 }
 
@@ -360,5 +338,6 @@ export function facturXSamples(): readonly FacturXSample[] {
     { name: "promotions-cumulees-deux-taux", invoice: cumulatedBasketPromotions() },
     { name: "promotion-dans-le-prix", invoice: promotionInDisplayedPrice() },
     { name: "livraison-offerte", invoice: freeDelivery() },
+    ...referenceSamples(),
   ];
 }
