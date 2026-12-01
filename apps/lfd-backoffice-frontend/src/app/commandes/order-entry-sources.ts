@@ -4,6 +4,7 @@ import type { DeliveryAvailabilityView } from '@lfd/contracts';
 import { DeliveryAvailabilityService } from '../b2b/reglages/delivery-availability.service';
 import { AdminCompaniesService } from '../comptes-clients/admin-companies.service';
 import { CounterCustomersService } from '../comptoir/counter-customers.service';
+import { AdminOrdersService } from './orders.service';
 import {
   customerFromAdminCompany,
   customerFromCounter,
@@ -19,16 +20,23 @@ import {
  * au comptoir, et il ne se verrait qu'à l'écran.
  */
 export abstract class OrderEntrySource {
+  /** La route du réglage de la référence, commune aux deux sources. */
+  protected readonly orders = inject(AdminOrdersService);
+
   /** Le client, ou `undefined` s'il est inconnu. Un refus serveur remonte en erreur. */
   abstract customer(companyId: string): Promise<OrderEntryCustomer | undefined>;
   /** L'ouverture de la livraison par clientèle. */
   abstract deliveryAvailability(): Promise<DeliveryAvailabilityView>;
   /**
    * La société accepte-t-elle une référence de commande donnée par le client ?
-   * La valeur que la passation applique (la sienne, sinon celle que son
-   * principal donne à ses sites). Un refus serveur remonte en erreur.
+   * Lue par la même route pour les deux sources, sous le droit de passer
+   * commande (`AdminOrdersService.externalOrderNumberAccepted`). Un refus
+   * serveur remonte en erreur.
    */
-  abstract externalOrderNumberAccepted(companyId: string): Promise<boolean>;
+  externalOrderNumberAccepted(companyId: string): Promise<boolean> {
+    return this.orders.externalOrderNumberAccepted(companyId);
+  }
+
   /**
    * La saisie peut-elle ajouter une adresse au carnet du compte ? Il faut
    * `b2b_companies:write` : là où on ne l'a pas, la case ne s'affiche pas —
@@ -55,10 +63,6 @@ export class CommercialOrderEntrySource extends OrderEntrySource {
   deliveryAvailability(): Promise<DeliveryAvailabilityView> {
     return this.availability.read();
   }
-
-  async externalOrderNumberAccepted(companyId: string): Promise<boolean> {
-    return (await this.companies.externalOrderNumberScope(companyId)).effective;
-  }
 }
 
 /** La source du Comptoir — ses deux lectures, et la route publique de la livraison. */
@@ -74,14 +78,5 @@ export class CounterOrderEntrySource extends OrderEntrySource {
 
   deliveryAvailability(): Promise<DeliveryAvailabilityView> {
     return this.availability.readPublic();
-  }
-
-  /**
-   * Le comptoir n'a pas de lecture du réglage : la route est celle de la
-   * fiche (`b2b_companies`), qu'il n'a pas. Le champ ne paraît donc pas au
-   * comptoir ; la référence s'ajoute ensuite depuis la fiche commande.
-   */
-  externalOrderNumberAccepted(): Promise<boolean> {
-    return Promise.resolve(false);
   }
 }

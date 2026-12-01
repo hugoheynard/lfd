@@ -4,7 +4,7 @@ import type { ExternalOrderNumberScopePayload, ExternalOrderNumberScopeView } fr
 import { describe, expect, it } from 'vitest';
 
 import { AdminCompaniesService } from '../../comptes-clients/admin-companies.service';
-import { choiceOf, ExternalOrderNumberCard, inheritOf } from './external-order-number-card';
+import { choiceOf, ExternalOrderNumberCard } from './external-order-number-card';
 
 const BLANK: ExternalOrderNumberScopeView = {
   companyId: 'cmp_hip',
@@ -160,7 +160,7 @@ describe('ExternalOrderNumberCard', () => {
   });
 
   it('un site : oui ou non se pose sur le site lui-même', async () => {
-    const api = new FakeCompanies({ cmp_b: SITE, cmp_hip: PRINCIPAL });
+    const api = new FakeCompanies({ cmp_b: SITE });
     const fixture = await mount('cmp_b', api);
 
     expect(host(fixture).querySelector('[data-external-order-number-site-choice]')).not.toBeNull();
@@ -174,35 +174,28 @@ describe('ExternalOrderNumberCard', () => {
     ]);
   });
 
-  it('un site : « comme le principal » passe par le principal, renvoyé tel quel', async () => {
-    const api = new FakeCompanies({ cmp_b: SITE, cmp_hip: PRINCIPAL });
+  it('un site : « comme le principal » se pose sur le site lui-même, own: null', async () => {
+    const api = new FakeCompanies({ cmp_b: SITE });
     const fixture = await mount('cmp_b', api);
 
     card(fixture).siteChoice.set('inherit');
     await card(fixture).save();
 
     expect(api.sent).toEqual([
-      {
-        companyId: 'cmp_hip',
-        payload: {
-          own: true,
-          sitesInherit: true,
-          siteOverrides: [{ siteId: 'cmp_b', enabled: null }],
-        },
-      },
+      { companyId: 'cmp_b', payload: { own: null, sitesInherit: false, siteOverrides: [] } },
     ]);
   });
 
-  it('un site dont le principal est illisible : « comme le principal » n’envoie rien et le dit', async () => {
-    const api = new FakeCompanies({ cmp_b: SITE });
-    const fixture = await mount('cmp_b', api);
+  it('un site qui suit déjà son principal : « comme le principal » dit sa valeur en vigueur', async () => {
+    const fixture = await mount(
+      'cmp_b',
+      new FakeCompanies({ cmp_b: { ...SITE, own: null, effective: true } }),
+    );
 
-    card(fixture).siteChoice.set('inherit');
-    await card(fixture).save();
-    await settle(fixture);
-
-    expect(api.sent).toEqual([]);
-    expect(host(fixture).querySelector('[data-external-order-number-refusal]')).not.toBeNull();
+    expect(
+      host(fixture).querySelector('[data-external-order-number-site-choice]')?.textContent,
+    ).toContain('oui (comme le principal)');
+    expect(saveButton(fixture)?.disabled).toBe(true);
   });
 
   it('un refus du serveur reste à l’écran, avec ses mots', async () => {
@@ -235,16 +228,8 @@ describe('ExternalOrderNumberCard', () => {
   });
 });
 
-describe('choiceOf / inheritOf', () => {
+describe('choiceOf', () => {
   it('une dérogation se lit oui, non, ou comme le principal', () => {
     expect([choiceOf(null), choiceOf(true), choiceOf(false)]).toEqual(['inherit', 'yes', 'no']);
-  });
-
-  it('un principal sans valeur propre part décoché', () => {
-    expect(inheritOf({ ...PRINCIPAL, own: null }, 'cmp_b')).toEqual({
-      own: false,
-      sitesInherit: true,
-      siteOverrides: [{ siteId: 'cmp_b', enabled: null }],
-    });
   });
 });

@@ -240,6 +240,42 @@ describe('l’identité et le règlement d’un client', () => {
   });
 });
 
+describe('la référence de commande d’un client', () => {
+  it('dit « donne une référence de commande », la case et l’héritage des sites', () => {
+    const input = company('company.external_order_number_set', {
+      subjectLabel: CAFE,
+      own: true,
+      sitesInherit: true,
+      siteOverrides: [
+        { company: { id: 'co_b', name: 'Chalet B' }, enabled: false },
+        { company: { id: 'co_c', name: 'Chalet C' }, enabled: null },
+      ],
+    });
+
+    const said = sentence(input);
+    expect(said).toContain('« donne une référence de commande »');
+    expect(said).toContain(': oui, ses sites aussi');
+    expect(said).toContain('Chalet B : non');
+    expect(said).toContain('Chalet C : comme le principal');
+    expect(said).not.toContain('numéro de commande');
+    expect(labels(input)).not.toContain('Dérogations des sites');
+  });
+
+  it('un site revenu à l’héritage par sa fiche : « comme le principal », jamais « non »', () => {
+    const said = sentence(
+      company('company.external_order_number_set', {
+        subjectLabel: 'Chalet B',
+        own: null,
+        sitesInherit: false,
+        siteOverrides: [],
+      }),
+    );
+
+    expect(said).toContain(': comme le principal');
+    expect(said).not.toContain(': non');
+  });
+});
+
 describe('les adresses d’un client', () => {
   it('dit l’adresse de facturation par sa ville', () => {
     expect(

@@ -1,10 +1,10 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import type { ExternalOrderNumberScopeView, StaffPermission } from '@lfd/contracts';
+import type { StaffPermission } from '@lfd/contracts';
 import { FoldPanelHostService } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 
 import { PermissionsStore } from '../../auth/permissions.store';
-import { AdminCompaniesService } from '../../comptes-clients/admin-companies.service';
+import { AdminOrdersService } from '../orders.service';
 import {
   OrderExternalOrderNumberCard,
   type ExternalOrderNumberOrder,
@@ -16,19 +16,6 @@ const ORDER: ExternalOrderNumberOrder = {
   companyId: 'cmp_chalet',
 };
 
-function scope(effective: boolean): ExternalOrderNumberScopeView {
-  return {
-    companyId: 'cmp_chalet',
-    own: null,
-    effective,
-    sitesInherit: false,
-    parentCompanyId: 'cmp_hip',
-    recordedBy: null,
-    recordedAt: null,
-    sites: [],
-  };
-}
-
 class FakePermissions {
   constructor(private readonly granted: readonly StaffPermission[]) {}
   can(permission: StaffPermission): boolean {
@@ -36,11 +23,11 @@ class FakePermissions {
   }
 }
 
-const ALL: readonly StaffPermission[] = ['b2b_companies:read', 'b2b_place_order:write'];
+const ALL: readonly StaffPermission[] = ['b2b_place_order:write'];
 
 async function render(
   order: ExternalOrderNumberOrder,
-  read: () => Promise<ExternalOrderNumberScopeView>,
+  read: () => Promise<boolean>,
   granted: readonly StaffPermission[] = ALL,
 ): Promise<{ fixture: ComponentFixture<OrderExternalOrderNumberCard>; asked: string[] }> {
   const asked: string[] = [];
@@ -48,13 +35,13 @@ async function render(
   TestBed.configureTestingModule({
     providers: [
       {
-        provide: AdminCompaniesService,
+        provide: AdminOrdersService,
         useValue: {
-          externalOrderNumberScope: (companyId: string) => {
+          externalOrderNumberAccepted: (companyId: string) => {
             asked.push(companyId);
             return read();
           },
-        } satisfies Pick<AdminCompaniesService, 'externalOrderNumberScope'>,
+        } satisfies Pick<AdminOrdersService, 'externalOrderNumberAccepted'>,
       },
       { provide: FoldPanelHostService, useValue: {} },
       { provide: PermissionsStore, useValue: new FakePermissions(granted) },
@@ -75,7 +62,7 @@ const host = (fixture: ComponentFixture<OrderExternalOrderNumberCard>): HTMLElem
 describe('OrderExternalOrderNumberCard', () => {
   it('une commande qui porte une référence : la référence, et « Corriger »', async () => {
     const { fixture, asked } = await render({ ...ORDER, externalOrderNumber: 'PO-2026-0778' }, () =>
-      Promise.resolve(scope(true)),
+      Promise.resolve(true),
     );
 
     expect(asked).toEqual(['cmp_chalet']);
@@ -88,7 +75,7 @@ describe('OrderExternalOrderNumberCard', () => {
   });
 
   it('sans référence, la société en donne : la carte, et « Ajouter »', async () => {
-    const { fixture } = await render(ORDER, () => Promise.resolve(scope(true)));
+    const { fixture } = await render(ORDER, () => Promise.resolve(true));
 
     expect(
       host(fixture).querySelector('[data-external-order-number-correct]')?.textContent,
@@ -96,14 +83,14 @@ describe('OrderExternalOrderNumberCard', () => {
   });
 
   it('sans référence, la société n’en donne pas : rien', async () => {
-    const { fixture } = await render(ORDER, () => Promise.resolve(scope(false)));
+    const { fixture } = await render(ORDER, () => Promise.resolve(false));
 
     expect(host(fixture).querySelector('[data-order-external-order-number]')).toBeNull();
   });
 
   it('une commande sans société : aucune lecture du réglage', async () => {
     const { fixture, asked } = await render({ ...ORDER, companyId: null }, () =>
-      Promise.resolve(scope(true)),
+      Promise.resolve(true),
     );
 
     expect(asked).toEqual([]);
@@ -117,13 +104,14 @@ describe('OrderExternalOrderNumberCard', () => {
     expect(host(fixture).querySelector('[data-external-order-number-correct]')).not.toBeNull();
   });
 
-  it('sans le droit de passer une commande : la référence se lit, sans geste', async () => {
-    const { fixture } = await render(
+  it('sans le droit de passer une commande : la référence se lit, sans geste ni lecture', async () => {
+    const { fixture, asked } = await render(
       { ...ORDER, externalOrderNumber: 'PO-1' },
-      () => Promise.resolve(scope(true)),
+      () => Promise.resolve(true),
       ['b2b_companies:read'],
     );
 
+    expect(asked).toEqual([]);
     expect(host(fixture).querySelector('[data-external-order-number-value]')).not.toBeNull();
     expect(host(fixture).querySelector('[data-external-order-number-correct]')).toBeNull();
   });

@@ -8,11 +8,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import type {
-  ExternalOrderNumberScopePayload,
-  ExternalOrderNumberScopeView,
-  ExternalOrderNumberSiteView,
-} from '@lfd/contracts';
+import type { ExternalOrderNumberScopeView, ExternalOrderNumberSiteView } from '@lfd/contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,
@@ -57,10 +53,13 @@ function enabledOf(choice: SiteChoice): boolean | null {
   return choice === 'inherit' ? null : choice === 'yes';
 }
 
-/** « Référence demandée : oui (comme le principal) » ; `null` : le principal n'est pas lu. */
+/**
+ * « Référence demandée : oui (comme le principal) » ; `null` : la valeur du
+ * principal n'est pas connue de l'écran (un site qui déroge aujourd'hui).
+ */
 function effectiveLine(effective: boolean | null, choice: SiteChoice): string {
   if (effective === null) {
-    return 'Référence demandée : selon le principal, qui n’a pas pu être lu.';
+    return 'Référence demandée : selon la case « Concerne aussi ses sites » de son principal.';
   }
   const answer = effective ? 'oui' : 'non';
   const why = choice === 'inherit' ? 'comme le principal' : 'réglé pour ce site';
@@ -79,11 +78,9 @@ function effectiveLine(effective: boolean | null, choice: SiteChoice): string {
  * - **un principal** : sa case, « concerne aussi ses sites », et chaque site
  *   « comme le principal », « oui » ou « non » — seuls les sites changés
  *   partent, un site absent de la demande n'est pas touché ;
- * - **un site** : sa valeur en vigueur et son choix. Oui ou non se posent sur
- *   le site lui-même ; « comme le principal » retire sa dérogation, ce que
- *   l'API ne fait que par le réglage du principal (`siteOverrides[].enabled =
- *   null`) : la carte relit le principal et le renvoie tel quel avec ce seul
- *   site ;
+ * - **un site** : sa valeur en vigueur et son choix, posé sur le site
+ *   lui-même — oui, non, ou « comme le principal » (`own: null`), qui retire
+ *   sa dérogation ;
  * - **une société seule** : sa case.
  *
  * Écrire demande le droit de la fiche (`b2b_companies:write`) ; sans lui, la
@@ -118,8 +115,6 @@ export class ExternalOrderNumberCard {
 
   protected readonly state = signal<LoadState>('loading');
   protected readonly view = signal<ExternalOrderNumberScopeView | null>(null);
-  /** Le réglage du principal d'un site, pour « comme le principal » ; `null` ailleurs ou illisible. */
-  protected readonly principal = signal<ExternalOrderNumberScopeView | null>(null);
 
   protected readonly own = signal(false);
   protected readonly sitesInherit = signal(false);
@@ -175,12 +170,18 @@ export class ExternalOrderNumberCard {
       : 'Non : la commande ne demande pas de référence.',
   );
 
-  /** Sur un site : ce que son choix donnerait, « comme le principal » lu sur le principal. */
+  /**
+   * Sur un site : ce que son choix donnerait. « Comme le principal » ne se
+   * chiffre que si le site suit déjà son principal — sa valeur en vigueur est
+   * alors celle de l'héritage ; sinon l'écran ne la connaît pas.
+   */
   protected readonly siteLine = computed(() => {
     const choice = this.siteChoice();
-    const effective =
-      choice === 'inherit' ? (this.principal()?.sitesInherit ?? null) : choice === 'yes';
-    return effectiveLine(effective, choice);
+    const view = this.view();
+    if (choice !== 'inherit') {
+      return effectiveLine(choice === 'yes', choice);
+    }
+    return effectiveLine(view !== null && view.own === null ? view.effective : null, choice);
   });
 
   /** « Réglé le 01/12/2026 par Camille Rousseau (commercial). » — vide, jamais réglé. */
@@ -227,9 +228,6 @@ export class ExternalOrderNumberCard {
     try {
       const view = await this.companies.externalOrderNumberScope(companyId);
       this.adopt(view);
-      this.principal.set(
-        view.parentCompanyId === null ? null : await this.readPrincipal(view.parentCompanyId),
-      );
       this.state.set('ready');
     } catch {
       this.state.set('error');
@@ -239,12 +237,6 @@ export class ExternalOrderNumberCard {
   protected async save(): Promise<void> {
     const view = this.view();
     if (view === null || !this.canSave()) {
-      return;
-    }
-    if (this.kind() === 'site' && this.siteChoice() === 'inherit' && this.principal() === null) {
-      this.refusal.set(
-        'Le réglage du principal n’a pas pu être lu : rechargez la fiche, puis réessayez.',
-      );
       return;
     }
     this.saving.set(true);
@@ -270,15 +262,6 @@ export class ExternalOrderNumberCard {
     this.siteChoice.set(choiceOf(view.own));
   }
 
-  /** Le principal d'un site ; illisible, « comme le principal » ne se prévoit ni ne s'envoie. */
-  private async readPrincipal(parentId: string): Promise<ExternalOrderNumberScopeView | null> {
-    try {
-      return await this.companies.externalOrderNumberScope(parentId);
-    } catch {
-      return null;
-    }
-  }
-
   private async send(view: ExternalOrderNumberScopeView): Promise<void> {
     if (this.kind() !== 'site') {
       await this.companies.setExternalOrderNumberScope(view.companyId, {
@@ -291,39 +274,11 @@ export class ExternalOrderNumberCard {
       });
       return;
     }
-    const choice = this.siteChoice();
-    if (choice !== 'inherit') {
-      await this.companies.setExternalOrderNumberScope(view.companyId, {
-        own: choice === 'yes',
-        sitesInherit: false,
-        siteOverrides: [],
-      });
-      return;
-    }
-    // `save` refuse « comme le principal » quand le principal n'est pas lu.
-    const principal = this.principal();
-    if (principal === null) {
-      return;
-    }
-    await this.companies.setExternalOrderNumberScope(
-      principal.companyId,
-      inheritOf(principal, view.companyId),
-    );
+    // Sur un site : oui, non, ou `null` — il suit de nouveau son principal.
+    await this.companies.setExternalOrderNumberScope(view.companyId, {
+      own: enabledOf(this.siteChoice()),
+      sitesInherit: false,
+      siteOverrides: [],
+    });
   }
-}
-
-/**
- * « Comme le principal » pour un site : le réglage du principal renvoyé tel
- * qu'il est, et la dérogation de ce site retirée. Sans valeur propre, le
- * principal part décoché — la passation ne lui appliquait déjà rien.
- */
-export function inheritOf(
-  principal: ExternalOrderNumberScopeView,
-  siteId: string,
-): ExternalOrderNumberScopePayload {
-  return {
-    own: principal.own ?? false,
-    sitesInherit: principal.sitesInherit,
-    siteOverrides: [{ siteId, enabled: null }],
-  };
 }

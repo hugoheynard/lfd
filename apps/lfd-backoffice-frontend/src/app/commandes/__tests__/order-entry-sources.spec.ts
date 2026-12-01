@@ -82,3 +82,28 @@ describe('CommercialOrderEntrySource', () => {
     http.expectOne(`${B2B_API_BASE}/admin/delivery-availability`);
   });
 });
+
+/**
+ * La référence de commande du client : les deux sources lisent la route de la
+ * saisie (`b2b_place_order:write`), jamais le réglage de la fiche client, que
+ * le comptoir n'a pas le droit de lire.
+ */
+describe('le réglage de la référence de commande', () => {
+  const POLICY = `${B2B_API_BASE}/admin/orders/external-order-number-policy/c1`;
+
+  it('le comptoir le lit par la route de la saisie', async () => {
+    const pending = TestBed.inject(CounterOrderEntrySource).externalOrderNumberAccepted('c1');
+    http.expectOne(POLICY).flush({ accepted: true });
+    http.expectNone((request) => request.url.includes('/admin/companies'));
+
+    expect(await pending).toBe(true);
+  });
+
+  it('le commercial aussi', async () => {
+    const pending = TestBed.inject(CommercialOrderEntrySource).externalOrderNumberAccepted('c1');
+    http.expectOne(POLICY).flush({ accepted: false });
+    http.expectNone((request) => request.url.includes('/admin/companies'));
+
+    expect(await pending).toBe(false);
+  });
+});

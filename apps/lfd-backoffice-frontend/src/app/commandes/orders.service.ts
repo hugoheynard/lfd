@@ -30,6 +30,7 @@ import type {
   BudgetCommitmentRequirementsView,
   CorrectBudgetCommitmentPayload,
   CorrectExternalOrderNumberPayload,
+  MyExternalOrderNumberView,
   ReviewOrderPayload,
 } from '@lfd/contracts';
 
@@ -389,6 +390,21 @@ export class AdminOrdersService {
         payload,
       ),
     );
+  }
+
+  /**
+   * **La société accepte-t-elle une référence de commande donnée par le
+   * client ?** — la règle même de la passation (sa valeur, sinon celle que son
+   * principal donne à ses sites), lue sous le droit de passer commande : le
+   * comptoir la lit comme le commercial. Une société inconnue n'accepte rien.
+   */
+  async externalOrderNumberAccepted(companyId: string): Promise<boolean> {
+    const view = await firstValueFrom(
+      this.http.get<MyExternalOrderNumberView>(
+        `${B2B_API_BASE}/admin/orders/external-order-number-policy/${encodeURIComponent(companyId)}`,
+      ),
+    );
+    return view.accepted;
   }
 
   /**

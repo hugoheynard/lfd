@@ -21,12 +21,12 @@ import {
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../auth/permissions.store';
-import { AdminCompaniesService } from '../../comptes-clients/admin-companies.service';
 import {
   ExternalOrderNumberDialog,
   type ExternalOrderNumberDialogData,
 } from '../external-order-number-dialog/external-order-number-dialog';
 import { EXTERNAL_ORDER_NUMBER_LABEL } from '../external-order-number';
+import { AdminOrdersService } from '../orders.service';
 
 /** Ce que la carte lit de la commande. */
 export type ExternalOrderNumberOrder = Pick<
@@ -47,9 +47,10 @@ type ScopeState =
  * pris la commande.
  *
  * Le réglage se lit sur la société DE LA COMMANDE (un site a le sien, ou suit
- * son principal), sous le droit de lire la fiche client. La carte paraît dès
- * que la commande porte une référence, ou que sa société en donne ; rien
- * sinon. La correction demande `b2b_place_order:write`, le droit de la route.
+ * son principal), par la route de la saisie : le même droit que la correction,
+ * `b2b_place_order:write`. Sans ce droit, rien ne se lit et la carte ne paraît
+ * que si la commande porte une référence. Elle paraît sinon dès que sa
+ * société en donne ; rien quand ni l'une ni l'autre.
  */
 @Component({
   selector: 'app-order-external-order-number-card',
@@ -69,7 +70,7 @@ export class OrderExternalOrderNumberCard {
   /** La correction est enregistrée : la fiche se relit. */
   readonly corrected = output();
 
-  private readonly companies = inject(AdminCompaniesService);
+  private readonly orders = inject(AdminOrdersService);
   private readonly panels = inject(FoldPanelHostService);
   private readonly permissions = inject(PermissionsStore);
 
@@ -93,7 +94,7 @@ export class OrderExternalOrderNumberCard {
     effect(() => {
       const companyId = this.order().companyId;
       untracked(() => {
-        if (companyId === null || !this.permissions.can('b2b_companies:read')) {
+        if (companyId === null || !this.canCorrect()) {
           this.scope.set({ kind: 'none' });
           return;
         }
@@ -124,8 +125,8 @@ export class OrderExternalOrderNumberCard {
 
   private async read(companyId: string): Promise<void> {
     try {
-      const view = await this.companies.externalOrderNumberScope(companyId);
-      this.scope.set({ kind: 'ready', accepted: view.effective });
+      const accepted = await this.orders.externalOrderNumberAccepted(companyId);
+      this.scope.set({ kind: 'ready', accepted });
     } catch {
       this.scope.set({ kind: 'failed' });
     }

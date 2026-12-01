@@ -2,7 +2,7 @@ import type { JournalFactType } from '@lfd/contracts/journal-facts';
 
 import { clientNumber } from '../client-number';
 import { journalLevelLabel } from '../../feature-levels';
-import { entries, optional, recordOf, strings, type Payload } from '../payload-read';
+import { entries, nameOf, optional, recordOf, strings, type Payload } from '../payload-read';
 import {
   byActor,
   cite,
@@ -677,6 +677,44 @@ const bankAccountChanged: Phrase = (fact) => {
  * un geste qu'il ne connaît pas n'est pas un mot : la phrase se tait sur lui,
  * et reste vraie.
  */
+/**
+ * Une case du réglage de la référence de commande : « oui », « non », ou
+ * « comme le principal » quand elle vaut `null` — un site sans valeur propre
+ * suit la case « concerne aussi ses sites » de son principal.
+ */
+function scopeAnswer(raw: unknown): string {
+  if (raw === true) {
+    return 'oui';
+  }
+  return raw === false ? 'non' : 'comme le principal';
+}
+
+/**
+ * « Colette M. a réglé « donne une référence de commande » du Café des
+ * Halles : oui, ses sites aussi ; Chalet B : comme le principal » — la case de
+ * la société, l'héritage, puis chaque dérogation de site que le geste change.
+ */
+const externalOrderNumberSet: Phrase = (fact) => {
+  const overrides = entries(fact.payload['siteOverrides']).flatMap((override) => {
+    const site = nameOf(override['company']);
+    return site === null
+      ? []
+      : [text(' ; '), name(site), text(' : '), value(scopeAnswer(override['enabled']))];
+  });
+  return byActor(
+    fact,
+    [
+      text('a réglé « donne une référence de commande » '),
+      ...client(fact, 'of'),
+      text(' : '),
+      value(scopeAnswer(fact.payload['own'])),
+      ...(fact.payload['sitesInherit'] === true ? [text(', ses sites aussi')] : []),
+      ...overrides,
+    ],
+    ['subjectLabel', 'own', 'sitesInherit', 'siteOverrides'],
+  );
+};
+
 const clientNoteEdited: Phrase = (fact) => {
   const known = labelIn(CLIENT_NOTE_ACTION, fact.payload['action']) !== null;
   return byActor(
@@ -901,18 +939,7 @@ export const ACCOUNTS_PHRASES = {
   'company.identity_corrected': onClient('a corrigé l’identité légale ', 'of'),
   'company.chorus_routing_recorded': onClient('a relevé la fiche Chorus Pro ', 'of'),
   'company.chorus_service_recorded': onClient('a posé le service Chorus ', 'of'),
-  'company.external_order_number_set': (fact) =>
-    byActor(
-      fact,
-      [
-        text('a réglé « donne un numéro de commande » '),
-        ...client(fact, 'of'),
-        text(' : '),
-        value(fact.payload['own'] === true ? 'oui' : 'non'),
-        ...(fact.payload['sitesInherit'] === true ? [text(', ses sites aussi')] : []),
-      ],
-      ['subjectLabel', 'own', 'sitesInherit'],
-    ),
+  'company.external_order_number_set': externalOrderNumberSet,
   'company.identity_edited': identityEdited,
   'company.payment_terms_granted': paymentTermsGranted,
   'company.payment_term_requested': paymentTermRequested,
