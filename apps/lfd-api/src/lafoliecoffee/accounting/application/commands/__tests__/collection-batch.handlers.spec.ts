@@ -41,8 +41,8 @@ describe("constituer, annuler, déposer un lot", () => {
       "billing_statement.issued",
       "collection.notice_queued",
     ]);
-    // Q2 : la société sans mandat rend le lot indéposable.
-    expect(w.batches.saved.get(ids[0] ?? "")?.depositable).toBe(false);
+    // La société sans mandat est reportée au lot suivant : elle ne retient pas le lot.
+    expect(w.batches.saved.get(ids[0] ?? "")?.depositable).toBe(true);
   });
 
   /**
