@@ -1,6 +1,6 @@
 # Plan — le numéro de commande externe
 
-> 📝 Plan du 2026-12-01, demandé par Hugo : « certains comptes pros nous
+> 🔨 Plan du 2026-12-01, en cours de bâti, demandé par Hugo : « certains comptes pros nous
 > envoient des bons de commande de leur logiciel et nous donnent un numéro de
 > commande ». Touche la **facture** : contredit par `vitruve` avant d'être
 > soumis (CLAUDE.md § 9 bis).
@@ -225,15 +225,14 @@ mail-copy:digest`).
   page de plus.
 - **X10 — Factur-X** : la note des commandes (`ordersText`) cite le numéro
   du client entre parenthèses, « ORD-1042 (votre référence PO-778, reçue le …) ».
-  **BT-13 reste à l'engagement public**. Une seule exception : une
-  facture **carte** (un bon, donc un numéro au plus ; jamais un organisme
-  public, qui ne paie pas par carte) porte le numéro externe en BT-13, par
-  un champ **distinct** de l'état de la facture
+  **BT-13 va d'abord à l'engagement public.** Sans engagement, il porte
+  la référence du client quand la pièce n'en a qu'une : une facture
+  **carte** (un bon ; jamais un organisme public, qui ne paie pas par
+  carte), ou une facture du mois dont tous les bons portent la même
+  référence (Q2). Elle passe par un champ **distinct** de l'état de la facture
   (`InvoiceState.externalOrderNumber`). `headerAgreement` le lit quand
   l'engagement est absent. Le dépôt Chorus ne lit que l'engagement et
-  n'est pas touché. Pour une facture du mois dont **tous**
-  les bons portent le même numéro, et sans engagement, la question est
-  posée à Hugo (Q2).
+  n'est pas touché.
 - **X11 — Rien n'est rattrapé** : une commande passée avant n'a pas de
   numéro, et une facture déjà émise ne change pas.
 
@@ -357,19 +356,14 @@ bouge dès N2 : les tests se lancent alors à la racine.
   l'équipe ou le client l'ajoute ensuite (X5). Un numéro posé sur le panier
   et recopié sur chaque échéance pourra venir plus tard, pour les bons de
   commande permanents.
-- **Q2 — La référence de commande lue par les logiciels (BT-13), sur une
-  facture du mois où tous les bons portent le même numéro.** Le fichier
-  électronique d'une facture (Factur-X) a **une seule** case structurée
-  « référence de commande de l'acheteur », que le logiciel du client lit
-  tout seul. Une facture du mois couvre d'ordinaire plusieurs bons, donc
-  plusieurs numéros : ils ne tiennent pas dans une case unique, et vont
-  dans la note et sur la page de correspondance, que l'on lit à l'œil.
-  Mais quand **tous** les bons du mois portent le même numéro (un bon de
-  commande ouvert pour le mois) et qu'aucun engagement Chorus n'est posé,
-  on peut le mettre dans cette case : le logiciel du client rapprochera la
-  facture sans personne. Proposé : **oui**. Ce qu'on accepte : le même
-  client aura la case remplie un mois et vide le mois suivant, selon ses
-  bons.
+- **Q2 — La référence de commande lue par les logiciels (BT-13)**
+  (tranché par Hugo le 2026-12-01 : oui). Le fichier Factur-X n'a qu'une
+  case structurée « référence de commande de l'acheteur », que le logiciel
+  du client lit tout seul. Quand **tous** les bons d'une facture du mois
+  portent la même référence et qu'aucun engagement Chorus n'est posé, elle
+  y va. Sinon la case reste vide (ou à l'engagement), et les références
+  sont dans la note et sur la page de correspondance. Le même client peut
+  donc avoir la case remplie un mois et vide le suivant, selon ses bons.
 - **Q3 — Le client corrige lui-même** (tranché par Hugo le 2026-12-01 :
   oui). Depuis « Mes commandes », un membre de la société qui a passé la
   commande ajoute, change ou efface le numéro. Les règles sont celles de
