@@ -103,6 +103,11 @@ describe("l'aperçu d'un virement avant de le valider (a)", () => {
       ).invoices.map((line) => line.invoiceId);
     expect(await unpaid()).toEqual([]);
 
+    // Sans mandat prélevable, comme Sherpa : le seul cas qui quitte le prélèvement (K2).
+    await ctx.prisma.paymentMandate.updateMany({
+      where: { companyId: payer },
+      data: { status: "revoked" },
+    });
     // Programmé pour une clôture à venir : la fiche le dit déjà.
     await ctx.prisma.payerCollectionMeans.create({
       data: {

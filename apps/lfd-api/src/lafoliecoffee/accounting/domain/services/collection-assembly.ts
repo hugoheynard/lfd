@@ -4,7 +4,8 @@ import type { BillingFollow } from "../ports/statement-billing.reader.js";
 import type { CollectionFormName } from "../value-objects/collection-form.js";
 import type { CollectionMeans } from "../value-objects/collection-means.js";
 import type { SepaScheme } from "../value-objects/sepa-scheme.js";
-import { judgeMandate, type Verdict } from "./collection-verdict.js";
+import { billedPayerOf } from "./billed-payer.js";
+import { judgeMandate, type Verdict, type VerdictContext } from "./collection-verdict.js";
 import { debitsByScheme, nameOf } from "./collection-debit-drafts.js";
 import { isBillable } from "./invoice-billability.js";
 import type { Invoice } from "./invoice-dossier.types.js";
@@ -112,18 +113,26 @@ export interface AssemblyInput {
   readonly statementMeansOf: (payerId: string, settledOn: string) => CollectionMeans;
   /**
    * Le moyen que la fiche du payeur porte aujourd'hui, programmé compris.
-   * Quand c'est le virement, il l'emporte sur le moyen figé : un payeur
-   * passé au virement ne se prélève plus, même pour une facture déjà émise
-   * (Hugo, 2026-12-01 — « on la laisse telle quelle et le lot lit le nouveau
-   * moyen »). L'inverse ne joue jamais : un virement figé ne devient pas un
-   * prélèvement que personne n'a annoncé. Absent : le moyen figé seul.
+   * Il ne joue que pour un bon que le moyen figé laisserait **sans mandat** :
+   * un payeur passé au virement depuis n'est alors plus reporté de lot en lot,
+   * ses bons quittent le prélèvement et se suivent en virement (Hugo,
+   * 2026-12-01). Un bon prélevable reste prélevé (K2) : la facture fait foi,
+   * et l'avis de prélèvement est parti. Absent : le moyen figé seul.
    */
   readonly currentMeansOf?: (payerId: string) => CollectionMeans;
 }
 
-/** Le moyen figé, sauf si le payeur est passé au virement depuis. */
-function meansNow(input: AssemblyInput, payerId: string, frozen: CollectionMeans): CollectionMeans {
-  return input.currentMeansOf?.(payerId) === "bank_transfer" ? "bank_transfer" : frozen;
+/**
+ * Le verdict sur le moyen figé, sauf un bon sans mandat d'un payeur passé
+ * au virement depuis : celui-là sort du prélèvement comme un virement.
+ */
+function judged(order: CollectableOrder, context: VerdictContext, input: AssemblyInput): Verdict {
+  const verdict = judgeMandate(order, context);
+  return verdict.kind === "exclude" &&
+    verdict.reason === "no_mandate" &&
+    input.currentMeansOf?.(billedPayerOf(order, input.follows)) === "bank_transfer"
+    ? { kind: "bank_transfer", payerId: verdict.payerId }
+    : verdict;
 }
 
 /** Une facture émise que le lot peut encaisser — sa pièce est figée ailleurs. */
@@ -222,11 +231,11 @@ export function assembleCollection(input: AssemblyInput): Assembly {
 
 /** L'ancien chemin : un bon jugé seul, facturable ou écarté. */
 function collectStatementOrder(order: CollectableOrder, input: AssemblyInput, acc: Accumulator) {
-  const verdict = judgeMandate(order, {
-    ...input,
-    collectionMeansOf: (payerId) =>
-      meansNow(input, payerId, input.statementMeansOf(payerId, order.settledOn)),
-  });
+  const verdict = judged(
+    order,
+    { ...input, collectionMeansOf: (payerId) => input.statementMeansOf(payerId, order.settledOn) },
+    input,
+  );
   if (verdict.kind === "debit" && !isBillable(order.frozen)) {
     acc.exclusions.push({ order, reason: "unbillable" });
     return;
@@ -254,11 +263,8 @@ function collectInvoice(
   if (orders.length !== invoice.orderIds.length) {
     return;
   }
-  const context = {
-    ...input,
-    collectionMeansOf: (payerId: string) => meansNow(input, payerId, invoice.means),
-  };
-  const verdicts = orders.map((order) => judgeMandate(order, context));
+  const context = { ...input, collectionMeansOf: () => invoice.means };
+  const verdicts = orders.map((order) => judged(order, context, input));
   if (
     verdicts.some((verdict) => verdict.kind === "elsewhere" || verdict.kind === "bank_transfer")
   ) {

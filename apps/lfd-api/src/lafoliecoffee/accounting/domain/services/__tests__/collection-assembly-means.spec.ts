@@ -138,7 +138,7 @@ describe("assembleCollection — les bons sans facture lisent le moyen de la pé
  * au virement voyait sa facture déjà émise reportée de lot en lot, jamais
  * réclamée (Sherpa, 2026-12-01). Le lot lit le moyen de la fiche.
  */
-describe("assembleCollection — le moyen de la fiche l'emporte quand c'est le virement", () => {
+describe("assembleCollection — un bon sans mandat d'un payeur passé au virement quitte le prélèvement", () => {
   it("une facture au prélèvement d'un payeur passé au virement n'est ni prélevée, ni « sans mandat »", () => {
     const bon = order("c_quai");
     const debit = invoice("FA-LFD-2026-000001", [bon], "sepa_debit");
@@ -157,7 +157,7 @@ describe("assembleCollection — le moyen de la fiche l'emporte quand c'est le v
     expect(result.unmandatedCompanies).toEqual([]);
   });
 
-  it("même avec un mandat actif : passé au virement, il n'est plus prélevé", () => {
+  it("avec un mandat actif, passé au virement depuis, sa facture au prélèvement reste prélevée (K2)", () => {
     const bon = order("c_port");
     const debit = invoice("FA-LFD-2026-000001", [bon], "sepa_debit");
 
@@ -165,7 +165,8 @@ describe("assembleCollection — le moyen de la fiche l'emporte quand c'est le v
       input({ orders: [bon], invoices: byOrder([debit]), currentMeansOf: () => "bank_transfer" }),
     );
 
-    expect(debits.size).toBe(0);
+    const [line] = debits.get("B2B") ?? [];
+    expect(line?.settles).toEqual({ kind: "invoices", invoices: [debit] });
   });
 
   it("l'inverse ne joue pas : une facture au virement d'un payeur revenu au prélèvement n'est pas prélevée", () => {
@@ -179,12 +180,13 @@ describe("assembleCollection — le moyen de la fiche l'emporte quand c'est le v
     expect(debits.size).toBe(0);
   });
 
-  it("un bon sans facture d'un payeur passé au virement n'est pas prélevé", () => {
-    const bon = order("c_port");
+  it("un bon sans facture et sans mandat d'un payeur passé au virement n'est ni prélevé, ni écarté", () => {
+    const bon = order("c_quai");
 
     const { debits, exclusions } = assembleCollection(
       input({
         orders: [bon],
+        mandates: [],
         invoicingFloor: null,
         statementMeansOf: () => "sepa_debit",
         currentMeansOf: () => "bank_transfer",
