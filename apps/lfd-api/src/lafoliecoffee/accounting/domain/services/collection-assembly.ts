@@ -110,6 +110,20 @@ export interface AssemblyInput {
    * début de cette période du payeur. `settledOn` : `AAAA-MM-JJ`, Paris.
    */
   readonly statementMeansOf: (payerId: string, settledOn: string) => CollectionMeans;
+  /**
+   * Le moyen que la fiche du payeur porte aujourd'hui, programmé compris.
+   * Quand c'est le virement, il l'emporte sur le moyen figé : un payeur
+   * passé au virement ne se prélève plus, même pour une facture déjà émise
+   * (Hugo, 2026-12-01 — « on la laisse telle quelle et le lot lit le nouveau
+   * moyen »). L'inverse ne joue jamais : un virement figé ne devient pas un
+   * prélèvement que personne n'a annoncé. Absent : le moyen figé seul.
+   */
+  readonly currentMeansOf?: (payerId: string) => CollectionMeans;
+}
+
+/** Le moyen figé, sauf si le payeur est passé au virement depuis. */
+function meansNow(input: AssemblyInput, payerId: string, frozen: CollectionMeans): CollectionMeans {
+  return input.currentMeansOf?.(payerId) === "bank_transfer" ? "bank_transfer" : frozen;
 }
 
 /** Une facture émise que le lot peut encaisser — sa pièce est figée ailleurs. */
@@ -210,7 +224,8 @@ export function assembleCollection(input: AssemblyInput): Assembly {
 function collectStatementOrder(order: CollectableOrder, input: AssemblyInput, acc: Accumulator) {
   const verdict = judgeMandate(order, {
     ...input,
-    collectionMeansOf: (payerId) => input.statementMeansOf(payerId, order.settledOn),
+    collectionMeansOf: (payerId) =>
+      meansNow(input, payerId, input.statementMeansOf(payerId, order.settledOn)),
   });
   if (verdict.kind === "debit" && !isBillable(order.frozen)) {
     acc.exclusions.push({ order, reason: "unbillable" });
@@ -239,7 +254,10 @@ function collectInvoice(
   if (orders.length !== invoice.orderIds.length) {
     return;
   }
-  const context = { ...input, collectionMeansOf: () => invoice.means };
+  const context = {
+    ...input,
+    collectionMeansOf: (payerId: string) => meansNow(input, payerId, invoice.means),
+  };
   const verdicts = orders.map((order) => judgeMandate(order, context));
   if (
     verdicts.some((verdict) => verdict.kind === "elsewhere" || verdict.kind === "bank_transfer")

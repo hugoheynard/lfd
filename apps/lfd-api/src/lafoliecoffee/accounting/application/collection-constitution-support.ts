@@ -148,6 +148,7 @@ export async function readAssembly(
     // K9 : le moyen de la période où le bon a été soldé, lu à son début.
     statementMeansOf: (payer, settledOn) =>
       means.at(payer, calendar.payerPeriodStartContaining(payer, settledDayStart(settledOn))),
+    currentMeansOf: (payer) => means.latest(payer),
     orders,
     ...parties,
     liveSchemes: await readers.cycle.liveSchemes(legalEntityId, cycle.closesAt),

@@ -32,4 +32,18 @@ export class PayersCollectionMeans {
       ? DEFAULT_COLLECTION_MEANS
       : collectionMeansAt(entries, instant).means;
   }
+
+  /**
+   * Le dernier moyen posé sur la fiche de `payerId`, qu'il soit en vigueur ou
+   * programmé pour une clôture à venir : celui que le staff a choisi.
+   */
+  latest(payerId: string): CollectionMeans {
+    const live = (this.byPayer.get(payerId) ?? []).filter((entry) => entry.cancelledAt === null);
+    const last = live.reduce<PayerMeansEntry | null>(
+      (latest, entry) =>
+        latest === null || entry.effectiveFrom >= latest.effectiveFrom ? entry : latest,
+      null,
+    );
+    return last === null ? DEFAULT_COLLECTION_MEANS : last.means;
+  }
 }
