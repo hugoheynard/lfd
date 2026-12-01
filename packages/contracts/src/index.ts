@@ -631,6 +631,7 @@ export type {
   ExternalOrderNumberScopePayload,
   ExternalOrderNumberScopeView,
   ExternalOrderNumberSiteView,
+  MyExternalOrderNumberView,
 } from "./external-order-number.js";
 export { inHousePayerPayloadSchema } from "./in-house-payer.js";
 export type { InHousePayerPayload, InHousePayerView } from "./in-house-payer.js";

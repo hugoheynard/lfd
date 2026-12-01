@@ -83,6 +83,17 @@ export interface ExternalOrderNumberScopeView {
 }
 
 /**
+ * **Le champ de la boutique** — `GET /me/external-order-number` : la société
+ * active accepte-t-elle une référence de commande donnée par le client ? Lue
+ * sur la société du contexte de la requête, jamais de l'URL, avec la règle
+ * de la passation (valeur propre, sinon l'héritage du principal). Une
+ * personne sans société active lit `false`.
+ */
+export interface MyExternalOrderNumberView {
+  readonly accepted: boolean;
+}
+
+/**
  * La correction de la référence d'une commande, par l'équipe
  * (`PUT /admin/orders/:orderId/external-order-number`) ou par le client
  * (`PUT /orders/:id/external-order-number`), tant que la comptabilité ne l'a
