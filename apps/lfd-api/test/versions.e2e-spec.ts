@@ -43,6 +43,7 @@ const WATCHED: Readonly<Record<"company_change" | "order_change", readonly strin
     "company_chorus_service",
     "company_collection_form",
     "company_contacts",
+    "company_external_order_number",
     "company_follows",
     "delivery_procedure_steps",
     "delivery_procedures",

@@ -177,6 +177,8 @@ async function wipe(prisma: PrismaClient, companyIds: string[], userIds: string[
   await prisma.companyChorusRouting.deleteMany({ where: { companyId: { in: companyIds } } });
   // Le service Chorus d'une société qui commande la pointe aussi.
   await prisma.companyChorusService.deleteMany({ where: { companyId: { in: companyIds } } });
+  // Le réglage de la référence de commande du client la pointe aussi.
+  await prisma.companyExternalOrderNumber.deleteMany({ where: { companyId: { in: companyIds } } });
   // Le carnet du commercial pointe la société (clé `Restrict`) ; ses notes
   // suivent en cascade. Absent jusqu'au 2026-09-29 : une société d'essai dotée
   // d'un carnet faisait échouer tout le rechargement sur la clé étrangère.

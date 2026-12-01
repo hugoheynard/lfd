@@ -3,6 +3,7 @@ import type {
   AudienceContactSettingsView,
   FeatureLevelsView,
   MyFavoritesView,
+  MyExternalOrderNumberView,
   MyMarketingPreferencesView,
   PlacedOrderResponse,
   PublicStorefrontPageView,
@@ -227,6 +228,12 @@ export const DEMO_ROUTES: readonly DemoRoute[] = [
     pattern: /^\/planner\/access$/u,
     serves: 'planificateur fermé : le menu ne le montre pas',
     answer: () => ok({ open: false } satisfies PlannerAccessView),
+  },
+  {
+    method: 'GET',
+    pattern: /^\/me\/external-order-number$/u,
+    serves: 'aucune référence de commande : le panier ne montre pas le champ',
+    answer: () => ok({ accepted: false } satisfies MyExternalOrderNumberView),
   },
   {
     method: 'GET',
