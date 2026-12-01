@@ -504,6 +504,35 @@ le refus « Cette commande est déjà retirée : elle ne s'annule plus. »
   la proposition et le fait `order.supplement_recorded`, pas sur le lien du
   complément.
 
+### Ce que la fiche, les bons et la facture disent d'un rattrapage
+
+- **La fiche commande** (back-office) porte une carte « Rattrapage » :
+  - sur un **complément** : la commande d'origine (lien), le geste, les
+    paires remplacées, le prix choisi, la remise, le motif, qui a proposé et
+    qui a validé. Son avancement se réduit à « Ajoutée après coup le …,
+    livrée avec la commande ORD-48 », le retrait dit le jour sans heure, et
+    l'acheminement « Avec la commande ORD-48 » ;
+  - sur une **commande d'origine** : ses compléments (liens) et ses
+    corrections du livré (en vigueur ou remplacée, motif, qui et quand).
+- **Le bon d'un complément** dit en tête « Complément de la commande
+  ORD-48 du 28 novembre, livré avec elle, ajouté après coup. »
+- **Le bon d'origine rectifié** dit en tête « Bon rectifié le 30 novembre :
+  il remplace la version précédente. » et, s'il a un complément, sur quel
+  bon figurent les articles livrés en remplacement ou ajoutés.
+- **La facture du mois** garde les lignes d'un complément à part, avec
+  « Complément de ORD-48 » (ou « Remplacement de … ») sous elles ; le
+  Factur-X le cite en BT-127. Aucun montant ne bouge.
+- **Le motif interne** n'est jamais imprimé pour le client.
+
+Dans le code : la lecture `OrderAdjustmentsReading`
+(`orders/supplement/application/services/`) compose ce que chaque
+propriétaire publie (`OrderSupplementLinksReader`, `OrderCorrectionsReader`,
+`ApprovedProposalsReader`, reliés par `appBootstrap/order-adjustment-readings.module.ts`) ;
+la mention du bon est `note-adjustment-heading.ts` (`delivery-notes/`),
+figée dans la version du bon ; la carte est `order-adjustment-card/`
+(back-office), et la fiche partagée (`packages/b2b-ui`, `order-detail`)
+prend `supplementOf`, côté staff seulement.
+
 ### La validation à deux
 
 Les quatre rattrapages d'argent ne se font pas seuls. Une personne **propose**
