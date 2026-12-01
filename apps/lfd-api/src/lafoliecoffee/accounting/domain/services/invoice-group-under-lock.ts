@@ -60,7 +60,7 @@ export function withoutMovedCommitments(
 
 /**
  * **Le groupe d'une facture, ses bons portant la référence du client relue
- * sous le verrou** (X12) : une correction passée depuis la préparation part
+ * sous le verrou** (§ 5) : une correction passée depuis la préparation part
  * avec la facture, et la valeur relue est celle qu'`invoice_order` fige. La
  * référence n'entre dans aucune clé : aucun bon ne sort du groupe pour elle.
  * Un bon absent de `current` (plus relu) garde la sienne — c'est

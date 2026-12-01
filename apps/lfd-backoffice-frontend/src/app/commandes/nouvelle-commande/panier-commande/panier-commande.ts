@@ -203,7 +203,7 @@ export class PanierCommande {
   /** La lecture des exigences a échoué : les champs restent, l'échec est dit. */
   readonly commitmentRequirementsFailed = input(false);
   /**
-   * La société donne une référence de commande (plan du numéro externe, X4) :
+   * La société donne une référence de commande (`reference-de-commande-du-client.md`, § 2) :
    * le champ paraît, facultatif. Faux tant que le réglage n'est pas lu.
    */
   readonly externalOrderNumberAccepted = input(false);

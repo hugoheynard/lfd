@@ -19,7 +19,7 @@ export class InvalidExternalOrderNumberError extends DomainError {
 /**
  * **Une référence envoyée pour une société qui n'en donne pas** (409) : son
  * réglage n'est pas coché. Refusée plutôt qu'ignorée, pour que rien ne se
- * perde en silence (X4).
+ * perde en silence (§ 2).
  */
 export class ExternalOrderNumberNotAcceptedError extends BusinessError {
   constructor() {
@@ -53,7 +53,7 @@ export class ExternalOrderNumberAlreadyInvoicedError extends BusinessError {
 /**
  * **La commande attend son numéro d'engagement sur un devis de période**
  * (409) : le devis la porte telle quelle, et l'émission qui suivra le devis
- * reprendra ce qu'il a figé (X16).
+ * reprendra ce qu'il a figé (§ 4).
  */
 export class ExternalOrderNumberInPeriodQuoteError extends BusinessError {
   constructor(orderNumber: string, quoteNumber: string) {

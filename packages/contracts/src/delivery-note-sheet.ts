@@ -74,7 +74,7 @@ interface NoteCommon {
   /**
    * La référence de commande donnée par le client — lue sur la commande, pas
    * recopiée par le bon : une correction la change sur le bon courant, et la
-   * version du bon monte (plan `plan-numero-de-commande-externe.md`, X15).
+   * version du bon monte (`reference-de-commande-du-client.md`, § 4).
    * **Absente = aucune**, comme `options` : un BL sans référence, et toute
    * version figée avant elle, se rend au bit près comme avant.
    */

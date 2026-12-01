@@ -5,7 +5,7 @@ import { ExternalOrderNumberPolicy } from "../lafoliecoffee/orders/domain/ports/
 
 /**
  * **La passation lit si la société qui commande donne une référence de
- * commande** (plan `plan-numero-de-commande-externe.md`, X4). La commande
+ * commande** (`reference-de-commande-du-client.md`, § 2). La commande
  * déclare le port, le compte client l'implémente sur son réglage ; la liaison
  * vit ici pour que ni l'un ni l'autre ne câble l'autre.
  *

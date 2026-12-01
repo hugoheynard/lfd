@@ -7,7 +7,7 @@ const CONTROL_CHARACTER = /\p{Cc}/u;
 
 /**
  * **La référence de commande donnée par le client** (plan
- * `plan-numero-de-commande-externe.md`, X3) : le numéro de son bon de
+ * `reference-de-commande-du-client.md`, § 2) : le numéro de son bon de
  * commande, recopié sur nos papiers. Une forme LARGE, jamais le format d'un
  * logiciel en dur : texte rogné, de 1 à 50 caractères imprimables. Aucune
  * unicité — un même bon du client peut couvrir plusieurs livraisons.

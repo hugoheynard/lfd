@@ -8,7 +8,7 @@ import type { AccountEngagement } from "../../ports/account-order-engagement.js"
 import { ExternalOrderNumber } from "../../value-objects/external-order-number.js";
 import { OrderExternalOrderNumber } from "../order-external-order-number.js";
 
-/** La correction de la référence du client, avant et après facturation (X5, X16). */
+/** La correction de la référence du client, avant et après facturation (§ 3, § 4). */
 
 const FREE: AccountEngagement = { kind: "free" };
 const NOT_QUOTED = null;

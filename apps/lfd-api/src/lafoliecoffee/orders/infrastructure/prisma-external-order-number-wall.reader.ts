@@ -6,7 +6,7 @@ import { readCompanyStanding } from "../../shared/company-standing/infrastructur
 import { ExternalOrderNumberWallReader } from "../domain/ports/external-order-number-wall.reader.js";
 
 /**
- * Le mur du client qui corrige la référence d'une commande (Q3), sur la
+ * Le mur du client qui corrige la référence d'une commande (§ 3), sur la
  * requête partagée du rôle : la société de la commande, puis le
  * rattachement propre ACCEPTÉ, sinon l'héritage du principal. La personne
  * est celle du `Principal` — jamais un id reçu du corps.

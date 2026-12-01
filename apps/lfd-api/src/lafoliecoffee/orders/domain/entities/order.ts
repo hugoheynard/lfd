@@ -509,7 +509,7 @@ export class Order {
   }
 
   /**
-   * **La référence de commande donnée par le client** (X4), jugée à la
+   * **La référence de commande donnée par le client** (§ 2), jugée à la
    * PASSATION, comme l'engagement : l'estimation ne la lit pas. Vide, la
    * commande n'en porte pas ; posée, elle demande le réglage coché pour la
    * société qui commande.
@@ -523,7 +523,7 @@ export class Order {
 
   /**
    * **La référence de la commande d'origine**, reprise par une commande qui
-   * en naît (X14 — le reliquat transformé) : le client l'a déjà donnée, le
+   * en naît (§ 2 — le reliquat transformé) : le client l'a déjà donnée, le
    * réglage n'est pas rejugé. Sans quoi la commande née d'ORD-1042 tomberait
    * « sans référence » sur la page de correspondance de la facture.
    */

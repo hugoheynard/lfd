@@ -197,7 +197,7 @@ export class PlaceOrderHandler implements ICommandHandler<PlaceOrderCommand, Pla
     // L'engagement budgétaire d'un payeur public (E2′) : refusé ici, avant
     // toute intention, s'il manque alors qu'il est exigé.
     await commitOrderBudget(order, payload.budgetCommitment, this.commitments);
-    // La référence de commande du client (X4) : refusée ici, avant toute
+    // La référence de commande du client (§ 2) : refusée ici, avant toute
     // intention, si la société qui commande n'en donne pas.
     await takeExternalOrderNumber(
       order,

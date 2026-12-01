@@ -28,7 +28,7 @@ export interface SupplementOrigin {
   readonly requestedDeliveryDate: Date;
   readonly salesTerms: OrderSalesTerms;
   readonly budgetCommitment: BudgetCommitment | null;
-  /** Reprise telle quelle, sans rejuger le réglage (X14). */
+  /** Reprise telle quelle, sans rejuger le réglage (§ 2). */
   readonly externalOrderNumber: ExternalOrderNumber | null;
 }
 

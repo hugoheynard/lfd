@@ -252,7 +252,7 @@ function externalNumberOf(raw: unknown): Segment[] {
 
 /**
  * La référence de commande donnée par le client, corrigée (plan du numéro de
- * commande externe, X5) : « Marie D. a corrigé la réf. de commande du client
+ * commande externe, § 3) : « Marie D. a corrigé la réf. de commande du client
  * sur la commande ORD-7 : de aucune à PO-778 », ou « Jean D. a corrigé la
  * référence de sa commande ORD-7 : … » quand c'est le client.
  */

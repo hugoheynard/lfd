@@ -43,7 +43,7 @@ export function periodQuoteFigures(orders: readonly InvoiceableOrder[]): PeriodQ
       freeDelivery: order.freeDelivery ?? null,
       settlement: order.settlement ?? "settled",
       // Seulement quand elle existe : sans référence, l'empreinte est celle
-      // d'avant la colonne, et aucun devis en attente ne se périme (X16).
+      // d'avant la colonne, et aucun devis en attente ne se périme (§ 4).
       ...(order.externalOrderNumber === undefined
         ? {}
         : { externalOrderNumber: order.externalOrderNumber }),

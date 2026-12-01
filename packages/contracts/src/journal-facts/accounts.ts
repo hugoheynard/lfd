@@ -214,7 +214,7 @@ export const ACCOUNTS_AND_CARTS_FACTS = {
   }),
   /**
    * L'équipe règle « Ce client donne une référence de commande » (plan
-   * `plan-numero-de-commande-externe.md`, X2 et X19) : la valeur propre de la
+   * `reference-de-commande-du-client.md`, § 1) : la valeur propre de la
    * société (`own`), « concerne aussi ses sites » (`sitesInherit`), et les
    * dérogations de ses sites qui changent, chacun sous son nom du moment —
    * `null` : la dérogation est retirée, le site suit son principal. Le sujet

@@ -18,7 +18,7 @@ import { ConvertBackorderCommand } from "../convert-backorder.command.js";
 
 /**
  * **Le reliquat transformé reprend la référence de commande du client**
- * (plan `plan-numero-de-commande-externe.md`, X14) : celle de sa commande
+ * (`reference-de-commande-du-client.md`, § 2) : celle de sa commande
  * d'origine, sans rejuger le réglage — la scène ne coche aucune société, et
  * la référence passe quand même. Sans quoi la commande née d'ORD-12
  * tomberait « sans référence » sur la page de correspondance de la facture.
@@ -64,7 +64,7 @@ async function convert(s: ReturnType<typeof conversionScene>): Promise<void> {
   );
 }
 
-describe("ConvertBackorderHandler — la référence de commande du client (X14)", () => {
+describe("ConvertBackorderHandler — la référence de commande du client (§ 2)", () => {
   it("reprend celle de l'origine, sans que le réglage soit coché", async () => {
     const s = scene("PO-2026-0778");
 

@@ -1384,8 +1384,8 @@ describe("l'onglet Factures de la procédure : une commande, un statut", () => {
 
 /**
  * **La référence de commande du client sur la facture du mois** (plan
- * `documentation/commandes/passation/plan-numero-de-commande-externe.md`,
- * lot N5 : X8, X12, X13, X17). Ce que seul le vrai SQL prouve : les deux
+ * `documentation/commandes/passation/reference-de-commande-du-client.md`,
+ * lot § 5 : § 5). Ce que seul le vrai SQL prouve : les deux
  * colonnes de `invoice_order` posées à l'INSERT, la somme des HT des bons
  * égale au HT de la facture, la correction refusée une fois la commande
  * facturée, et l'avoir qui recopie les références sans HT (le CHECK le tient).

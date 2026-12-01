@@ -116,12 +116,12 @@ describe("periodQuoteFigures — l'empreinte du devis de période", () => {
 });
 
 /**
- * X16 du plan `plan-numero-de-commande-externe.md` : la référence du client
+ * § 4 du `reference-de-commande-du-client.md` : la référence du client
  * n'entre dans l'empreinte que si elle existe — sans quoi chaque devis en
  * attente aurait levé `PeriodQuoteCommitmentOutdatedError` au premier
  * déploiement de la colonne.
  */
-describe("periodQuoteFigures — la référence de commande du client (X16)", () => {
+describe("periodQuoteFigures — la référence de commande du client (§ 4)", () => {
   it("sans référence, l'empreinte est au bit près celle d'avant la colonne", () => {
     // Calculée sur le code d'avant la référence, le 2026-12-01, pour ces deux commandes.
     const BEFORE_THE_COLUMN = "a9f153f9b49cb7c3c5345bb80affa9589d820f24f07d75b18e129822c2be2584";

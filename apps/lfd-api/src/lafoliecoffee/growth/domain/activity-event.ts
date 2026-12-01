@@ -101,7 +101,7 @@ export const ACTIVITY_TYPES = {
   orderBudgetCommitmentCorrected: "order.budget_commitment_corrected",
   /**
    * L'équipe ou le client a **corrigé la référence de commande du client**
-   * (plan `plan-numero-de-commande-externe.md`, X5) : les papiers et la
+   * (`reference-de-commande-du-client.md`, § 3) : les papiers et la
    * facture reprendront la nouvelle. Un fait de cycle de vie : aucun score ne
    * le lit.
    */

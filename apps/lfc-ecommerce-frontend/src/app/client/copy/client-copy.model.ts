@@ -986,7 +986,7 @@ export interface ClientCopy {
     /** L'engagement en cours a pris fin avant la journée choisie : `{number}`, `{date}`. */
     readonly commitmentEnded: string;
     /**
-     * **La référence de commande du client** (plan du numéro externe, X4) :
+     * **La référence de commande du client** (`reference-de-commande-du-client.md`, § 2) :
      * le numéro du bon de commande de son logiciel d'achats, facultatif,
      * demandé seulement si sa société en donne. Jamais « n° de commande » :
      * c'est le nôtre (Hugo, 2026-12-01).

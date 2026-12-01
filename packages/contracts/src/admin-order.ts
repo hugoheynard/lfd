@@ -267,8 +267,8 @@ export const adminPlaceOrderPayloadSchema = z
     ...adminOrderEntryShape,
     // Le TTC que l'estimation a montré (`expectedTotalCentsSchema`, obligatoire depuis T3).
     expectedTotalCents: expectedTotalCentsSchema,
-    // La référence de commande donnée par le client (plan du numéro externe,
-    // X4) : refusée quand le réglage de la société n'est pas coché. Hors de
+    // La référence de commande donnée par le client (`reference-de-commande-du-client.md`,
+    // § 2) : refusée quand le réglage de la société n'est pas coché. Hors de
     // l'entrée partagée : un reliquat reprend celle de sa commande d'origine,
     // l'estimation ne la lit pas.
     externalOrderNumber: z.string("référence de commande : un texte").optional(),

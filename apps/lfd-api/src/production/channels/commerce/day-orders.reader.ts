@@ -116,7 +116,7 @@ export interface OrderSheetDetails {
    * La référence de commande donnée par le client (son bon de commande),
    * `null` sans référence. Figée à l'arrêt comme le reste : une correction
    * après l'arrêt ne réimprime pas la feuille, elle ne change pas la
-   * fabrication (plan `plan-numero-de-commande-externe.md`, X6).
+   * fabrication (`reference-de-commande-du-client.md`, § 4).
    */
   readonly externalOrderNumber: string | null;
 }

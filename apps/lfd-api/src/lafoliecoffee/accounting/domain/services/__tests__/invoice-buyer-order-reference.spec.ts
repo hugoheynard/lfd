@@ -8,7 +8,7 @@ import {
 } from "../invoice-buyer-order-reference.js";
 
 /**
- * **BT-13** (plan `plan-numero-de-commande-externe.md`, X10 et Q2) :
+ * **BT-13** (`reference-de-commande-du-client.md`, § 6) :
  * l'engagement public d'abord, sinon la référence du client que TOUS les bons
  * partagent, sinon rien. Les jours ne sont comparés à aucune horloge.
  */

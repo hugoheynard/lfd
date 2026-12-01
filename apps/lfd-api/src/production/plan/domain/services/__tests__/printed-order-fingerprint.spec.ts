@@ -65,7 +65,7 @@ describe("l'empreinte d'une commande imprimée", () => {
     expect(printedOrderFingerprint(after)).not.toBe(printedOrderFingerprint(before));
   });
 
-  it("sans référence du client, l'empreinte est celle d'avant la référence (X16)", () => {
+  it("sans référence du client, l'empreinte est celle d'avant la référence (§ 4)", () => {
     expect(printedOrderFingerprint(frozen("ord_1", { sheetDetails: SHEET }))).toBe(
       BEFORE_REFERENCE.withSheet,
     );

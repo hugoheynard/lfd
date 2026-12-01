@@ -160,7 +160,7 @@ async function monthlyInvoiceOf(orderIds: readonly string[]) {
       addressLines: ["Route de la Balme", "73000 Chambéry", "FR"],
     },
     buyer: BUYER,
-    // Les HT des bons tombent sur la base du dossier (X13).
+    // Les HT des bons tombent sur la base du dossier (§ 5).
     vat: dossier.invoice.vat,
   });
   return { dossier, invoice: invoiceFromDossier({ ...issue, computed: dossier.invoice }) };

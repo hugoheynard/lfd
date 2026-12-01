@@ -11,7 +11,7 @@ import { StaffDirectory } from "../../domain/ports/staff-directory.js";
 import { SetExternalOrderNumberScopeCommand } from "./set-external-order-number-scope.command.js";
 
 /**
- * Règle « Ce client donne une référence de commande » (X2) : la société, sa
+ * Règle « Ce client donne une référence de commande » (§ 1) : la société, sa
  * place (site ou non) et ses sites relus dans la transaction, l'agrégat qui juge et ne garde que ce qui
  * change, puis les lignes et leur fait au journal ensemble. Rejoué à
  * l'identique, rien ne change : rien n'est écrit ni journalisé.

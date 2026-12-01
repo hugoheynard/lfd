@@ -45,8 +45,8 @@ export interface OrderPlacedCopy {
   readonly totalLabel: OrderSettlementCopy;
   /**
    * La première ligne du récapitulatif : la référence de commande donnée par
-   * le client (son bon de commande, plan `plan-numero-de-commande-externe.md`,
-   * X6) — absente d'une commande sans référence. Jamais « n° de commande » :
+   * le client (son bon de commande, `reference-de-commande-du-client.md`,
+   * § 4) — absente d'une commande sans référence. Jamais « n° de commande » :
    * notre numéro est déjà dans l'objet et la phrase d'ouverture.
    */
   readonly recapExternalOrderNumber: string;

@@ -6,7 +6,7 @@ import { handedOverNote, HEAD, PRO_BILLING } from "./delivery-note-sheet.fixture
 
 /**
  * La référence de commande donnée par le client, sur le bon de livraison
- * (plan `plan-numero-de-commande-externe.md`, X6) : lue sur la commande,
+ * (`reference-de-commande-du-client.md`, § 4) : lue sur la commande,
  * imprimée sous le numéro du BL ; absente du bon composé quand il n'y en a
  * pas, pour que ses versions figées restent celles d'avant.
  */

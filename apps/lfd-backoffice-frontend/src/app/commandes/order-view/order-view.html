@@ -105,7 +105,7 @@
                  rappeler d'un geste, puis la vérification d'une commande pro
                  passée par le client seul (rien hors de ce périmètre). -->
             <app-order-placed-by asideMiddle [order]="o" />
-            <!-- La référence de commande du client (plan du numéro externe, X7),
+            <!-- La référence de commande du client (`reference-de-commande-du-client.md`, § 8),
                  sous le contact : c'est ce qu'il cite au téléphone. Rien pour une
                  commande sans référence dont la société n'en donne pas. -->
             <app-order-external-order-number-card asideMiddle [order]="o" (corrected)="load()" />

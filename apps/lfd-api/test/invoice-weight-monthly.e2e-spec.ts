@@ -116,7 +116,7 @@ describe("la facture du mois d'un BL au poids partiel (P7)", () => {
     const computed = simulateInvoiceDossier(
       billable === undefined ? [] : [billable.frozen],
     ).invoice;
-    // Les HT des bons tombent sur la base du dossier (X13).
+    // Les HT des bons tombent sur la base du dossier (§ 5).
     const { lines: _lines, vat: _vat, ...issue } = issueInput({ vat: computed.vat });
     const invoice = invoiceFromDossier({ ...issue, computed });
     const lines = invoice.toState().lines;

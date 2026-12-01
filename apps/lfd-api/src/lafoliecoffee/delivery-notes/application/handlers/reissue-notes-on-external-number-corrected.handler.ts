@@ -19,7 +19,7 @@ export const REISSUE_NOTES_ON_EXTERNAL_NUMBER_CORRECTED =
 /**
  * Abonné du bon de livraison : `order.external_number_corrected` → **une
  * version neuve de chaque bon vivant de la commande** (plan
- * `plan-numero-de-commande-externe.md`, X15). Le bon lit la référence sur sa
+ * `reference-de-commande-du-client.md`, § 4). Le bon lit la référence sur sa
  * commande : sans version neuve, son dernier exemplaire figé dirait encore
  * l'ancienne. Chaque bon monte d'une version par l'agrégat, puis le dépôt la
  * fige sous la cause `external_number_corrected` — composée APRÈS la

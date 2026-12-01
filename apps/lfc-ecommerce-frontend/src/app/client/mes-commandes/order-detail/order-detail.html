@@ -36,7 +36,7 @@
         <dd>{{ commitment }}</dd>
       </div>
     }
-    <!-- La référence du bon de commande du client (plan du numéro externe, X7). -->
+    <!-- La référence du bon de commande du client (`reference-de-commande-du-client.md`, § 8). -->
     @if (order().externalOrderNumber; as reference) {
       <div class="fact" data-external-order-number>
         <dt>{{ t().orders.detailExternalOrderNumber }}</dt>
@@ -145,7 +145,7 @@
        côté de l'annulation : le bouton quand le serveur la dit possible, sinon
        pourquoi — relue au serveur à l'ouverture du tiroir. -->
   <app-order-revise-section [orderId]="order().id" />
-  <!-- Ajouter ou corriger sa référence de commande (plan du numéro externe,
+  <!-- Ajouter ou corriger sa référence de commande (`reference-de-commande-du-client.md`,
        Q3), tant que le serveur peut l'accepter. -->
   <app-order-external-number-section
     [order]="order()"

@@ -50,7 +50,7 @@ type Refusal = Extract<ExternalOrderNumberOutcome, { kind: 'refused' }>['reason'
 
 /**
  * **« Votre référence de commande »**, corrigée depuis « Mes commandes »
- * (plan du numéro externe, Q3) : poser, changer ou effacer le numéro du bon
+ * (`reference-de-commande-du-client.md`, § 3) : poser, changer ou effacer le numéro du bon
  * de commande du client, tant que la comptabilité n'a pas pris la commande.
  *
  * Un dialogue fold par {@link dialogSide}. Il ne propose pas ce que le

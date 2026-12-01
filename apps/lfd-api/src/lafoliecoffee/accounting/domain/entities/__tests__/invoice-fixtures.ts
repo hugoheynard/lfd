@@ -81,7 +81,7 @@ export function breakdownOf(lines: readonly InvoiceLineInput[]): InvoiceVatBreak
 }
 
 /**
- * Les bons d'une facture de spec, chacun avec un HT (X13) : ceux qui n'en
+ * Les bons d'une facture de spec, chacun avec un HT (§ 5) : ceux qui n'en
  * portent pas reçoivent leur part de la base imposable — toute la base sur le
  * premier, rien sur les autres. Une spec qui éprouve l'égalité donne ses HT
  * elle-même, et ne passe pas par ici.

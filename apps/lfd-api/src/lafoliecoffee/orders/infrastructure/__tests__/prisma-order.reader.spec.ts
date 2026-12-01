@@ -115,7 +115,7 @@ describe("toOrderView — l'engagement budgétaire (P2)", () => {
   });
 });
 
-describe("toOrderView — la référence de commande du client (X3)", () => {
+describe("toOrderView — la référence de commande du client (§ 2)", () => {
   it("absente quand la commande n'en porte pas", () => {
     expect(toOrderView(row(), NO_REFUNDS)).not.toHaveProperty("externalOrderNumber");
   });

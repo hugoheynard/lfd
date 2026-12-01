@@ -2,7 +2,7 @@ import type { ExternalNumberCorrectionAuthor } from "../../domain/events/order-e
 
 /**
  * **Corriger la référence de commande du client** (plan
- * `plan-numero-de-commande-externe.md`, X5 et Q3), tant que la comptabilité
+ * `reference-de-commande-du-client.md`, § 3), tant que la comptabilité
  * n'a pas pris la commande. `null` ou vide l'efface. L'auteur est une fiche
  * de l'équipe (reçue de la porte staff) ou le client connecté (reçu du
  * `Principal`) ; le client ne corrige que sous son mur.

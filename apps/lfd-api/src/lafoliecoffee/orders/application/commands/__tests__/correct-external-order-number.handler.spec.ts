@@ -31,7 +31,7 @@ import { CorrectExternalOrderNumberHandler } from "../correct-external-order-num
 import { RecordingDurable } from "./durable-doubles.js";
 
 /**
- * Corriger la référence de commande du client (X5, Q3) — l'orchestration,
+ * Corriger la référence de commande du client (§ 3, § 3) — l'orchestration,
  * ports doublés à la main : le mur, le verrou, l'engagement et le devis relus
  * sous lui, le réglage, puis l'écriture et son fait ensemble.
  */
@@ -227,7 +227,7 @@ describe("CorrectExternalOrderNumberHandler — par l'équipe", () => {
   });
 });
 
-describe("CorrectExternalOrderNumberHandler — par le client (Q3)", () => {
+describe("CorrectExternalOrderNumberHandler — par le client (§ 3)", () => {
   it("un membre de la société : le verrou porte sa société, le fait le nomme", async () => {
     const h = harness();
 

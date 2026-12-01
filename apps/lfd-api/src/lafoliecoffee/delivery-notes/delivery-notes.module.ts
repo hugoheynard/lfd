@@ -99,7 +99,7 @@ import {
     OnRemainderPacked,
     OnRemainderHandedOver,
     // La référence de commande du client corrigée : chaque bon vivant prend
-    // une version neuve (`plan-numero-de-commande-externe.md`, X15).
+    // une version neuve (`reference-de-commande-du-client.md`, § 4).
     ReissueNotesOnExternalNumberCorrected,
     ListOrderDeliveryNotesHandler,
     GetCarrierNotePdfHandler,

@@ -70,7 +70,7 @@ export interface InvoiceableOrder {
   readonly budgetCommitment: InvoiceBudgetCommitment | null;
   /**
    * La référence de commande donnée par le client ; absente quand le bon n'en
-   * porte pas. Relue sous le verrou du groupe (X12) : c'est la valeur relue
+   * porte pas. Relue sous le verrou du groupe (§ 5) : c'est la valeur relue
    * que la facture fige. Elle n'entre dans aucune clé.
    */
   readonly externalOrderNumber?: string;

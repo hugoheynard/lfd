@@ -507,8 +507,8 @@ model CompanyChorusService {
 }
 
 /// **« Ce client donne un numéro de commande »** — le réglage d'une société
-/// (plan `documentation/commandes/passation/plan-numero-de-commande-externe.md`,
-/// X1). Sur un principal : sa valeur propre et « concerne aussi ses sites ».
+/// (`documentation/commandes/passation/reference-de-commande-du-client.md`,
+/// § 1). Sur un principal : sa valeur propre et « concerne aussi ses sites ».
 /// Sur un site : une dérogation, qui l'emporte sur l'héritage. La valeur
 /// effective se lit dans cet ordre : la valeur propre, sinon `sites_inherit`
 /// du principal au moment de la lecture, sinon non.

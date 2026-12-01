@@ -133,7 +133,7 @@ describe("renderDayDossierPdf — le bon figé à l'arrêt (E1b)", () => {
   });
 });
 
-describe("renderDayDossierPdf — la référence de commande du client (X6)", () => {
+describe("renderDayDossierPdf — la référence de commande du client (§ 4)", () => {
   const LONGEST = "PO-2026-GROUPE-DES-CHALETS-TIGNES-VAL-0000000778-A";
 
   function withReference(externalOrderNumber: string | null): ProductionOrderSnapshot {

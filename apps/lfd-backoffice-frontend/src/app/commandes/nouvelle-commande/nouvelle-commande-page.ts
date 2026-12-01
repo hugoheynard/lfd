@@ -446,7 +446,7 @@ export class NouvelleCommandePage {
   protected readonly commitmentRequirementsFailed = signal(false);
 
   /**
-   * La société donne une référence de commande (plan du numéro externe, X4) :
+   * La société donne une référence de commande (`reference-de-commande-du-client.md`, § 2) :
    * le champ paraît au panier. Faux tant que le réglage n'est pas lu, et s'il
    * est illisible — le champ est facultatif, la commande passe sans.
    */

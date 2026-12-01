@@ -2,7 +2,7 @@ import { ExternalOrderNumberNotAcceptedError } from "../errors/external-order-nu
 import { ExternalOrderNumber } from "../value-objects/external-order-number.js";
 
 /**
- * **La règle d'une référence saisie** (X4 et X5) — partagée par la passation
+ * **La règle d'une référence saisie** (§ 2 et § 3) — partagée par la passation
  * et la correction : vide, il n'y en a pas, et c'est toujours permis ;
  * posée, elle demande le réglage coché pour la société qui commande.
  *

@@ -44,7 +44,7 @@ const SPECIMEN_ORDER_ID = "specimen-order";
 const SPECIMEN_COMPANY_ID = "specimen-company";
 /**
  * La référence de commande donnée par le client pro d'exemple : la planche
- * montre où elle s'imprime (plan `plan-numero-de-commande-externe.md`, X6).
+ * montre où elle s'imprime (`reference-de-commande-du-client.md`, § 4).
  * Le bon public n'en porte pas — sans société, pas de réglage.
  */
 export const SPECIMEN_EXTERNAL_ORDER_NUMBER = "PO-EXEMPLE-0778";

@@ -80,9 +80,9 @@ export interface StaffPlacementRequest {
   /** Son droit `b2b_counter_accounts:write` : régler au compte d'un compte du comptoir. */
   readonly chargesCounterAccounts?: boolean;
   /**
-   * La référence de commande reprise de la commande d'origine (X14 — le
+   * La référence de commande reprise de la commande d'origine (§ 2 — le
    * reliquat transformé), sans rejuger le réglage. Absente : la saisie
-   * ordinaire, dont la référence se juge contre le réglage (X4).
+   * ordinaire, dont la référence se juge contre le réglage (§ 2).
    */
   readonly inherited?: { readonly externalOrderNumber: ExternalOrderNumber | null };
 }
@@ -153,8 +153,8 @@ export class StaffOrderPlacement {
     // L'engagement budgétaire d'un payeur public (E2′) : l'estimation ne le
     // juge pas, la passation si — avant le règlement et le lien.
     await commitOrderBudget(order, payload.budgetCommitment, this.ports.commitments);
-    // La référence de commande du client (X4), avant le règlement et le lien ;
-    // reprise telle quelle d'une commande d'origine (X14).
+    // La référence de commande du client (§ 2), avant le règlement et le lien ;
+    // reprise telle quelle d'une commande d'origine (§ 2).
     if (request.inherited === undefined) {
       await takeExternalOrderNumber(
         order,

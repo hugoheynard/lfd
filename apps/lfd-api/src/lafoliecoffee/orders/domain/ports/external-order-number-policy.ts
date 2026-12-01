@@ -1,6 +1,6 @@
 /**
  * **« Cette société commandante accepte-t-elle une référence de commande ? »**
- * (plan `plan-numero-de-commande-externe.md`, X1 et X4) — le réglage
+ * (`reference-de-commande-du-client.md`, § 1 et § 2) — le réglage
  * effectif de la société QUI COMMANDE, jamais celui de son payeur : sa valeur
  * propre, sinon « concerne aussi ses sites » de son principal, sinon non. Port étroit,
  * déclaré par la commande, implémenté par le compte client (qui possède le

@@ -7,8 +7,8 @@ import {
 import { orderCorrespondenceOf } from "../invoice-order-correspondence.js";
 
 /**
- * **La correspondance des bons** (plan `plan-numero-de-commande-externe.md`,
- * X9 et X17) : les groupes, leur ordre, leurs sous-totaux et le total. Les
+ * **La correspondance des bons** (`reference-de-commande-du-client.md`,
+ * § 5) : les groupes, leur ordre, leurs sous-totaux et le total. Les
  * jours ne sont comparés à aucune horloge.
  */
 
@@ -91,7 +91,7 @@ describe("orderCorrespondenceOf — une facture", () => {
   });
 });
 
-describe("orderCorrespondenceOf — un avoir ne donne que les références (X17)", () => {
+describe("orderCorrespondenceOf — un avoir ne donne que les références (§ 5)", () => {
   const credited = ORDERS.map(({ pretaxCents: _ht, ...order }) => order);
   const page = orderCorrespondenceOf({ type: CREDIT_NOTE, orders: credited, vat: VAT });
 

@@ -7,8 +7,8 @@ import { inconsistentOrders, orderPretaxCents } from "../invoice-order-consisten
 import { frozenBon, goodsLine } from "./per-order-cycle-fixtures.js";
 
 /**
- * **Le HT d'un bon tel que la facture le compte** (X13 du plan
- * `plan-numero-de-commande-externe.md`) : une seule arithmétique, celle qui
+ * **Le HT d'un bon tel que la facture le compte** (§ 5 de la doc
+ * `reference-de-commande-du-client.md`) : une seule arithmétique, celle qui
  * fait la base imposable, et l'égalité Σ HT des bons = base imposable tenue
  * par `Invoice.issue`. Aucune date n'est comparée à l'horloge.
  */

@@ -70,8 +70,8 @@ function effectiveLine(effective: boolean | null, choice: SiteChoice): string {
  * **« Ce client donne une référence de commande »** — le numéro du bon de
  * commande de son logiciel d'achats, que la saisie lui demande (facultatif) et
  * que nos documents recopient (plan
- * `documentation/commandes/passation/plan-numero-de-commande-externe.md`, X1,
- * X2).
+ * `documentation/commandes/passation/reference-de-commande-du-client.md`, § 1,
+ * § 1).
  *
  * Trois formes, lues sur le réglage que le serveur rend :
  *

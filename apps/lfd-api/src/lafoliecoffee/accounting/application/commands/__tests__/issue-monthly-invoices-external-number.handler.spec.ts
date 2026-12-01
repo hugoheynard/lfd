@@ -43,7 +43,7 @@ import { MemoryPeriodQuotes } from "./period-quote-doubles.js";
 
 /**
  * **La référence de commande du client à l'émission** (plan
- * `plan-numero-de-commande-externe.md`, X8, X12 et X13) — ports doublés à la
+ * `reference-de-commande-du-client.md`, § 5) — ports doublés à la
  * main. Les dates sont le SUJET : l'horloge est fixe et posée par rapport à
  * la clôture demandée.
  */
@@ -150,7 +150,7 @@ describe("IssueMonthlyInvoices — la référence du client, figée bon par bon"
   });
 
   /**
-   * La course X12 : la référence d'un bon est corrigée entre la préparation
+   * La course § 5 : la référence d'un bon est corrigée entre la préparation
    * et le verrou de l'émission. Relue sous le verrou, c'est la valeur
    * corrigée qui part — l'ancienne, figée, ne se corrigerait plus.
    */

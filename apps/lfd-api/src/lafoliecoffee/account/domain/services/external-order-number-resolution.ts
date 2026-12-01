@@ -1,6 +1,6 @@
 /**
  * **Le réglage effectif d'une société qui commande** (plan
- * `plan-numero-de-commande-externe.md`, X1) — la seule règle, que la passation
+ * `reference-de-commande-du-client.md`, § 1) — la seule règle, que la passation
  * et l'écran lisent tous deux : la valeur propre de la société, sinon
  * « concerne aussi ses sites » de son principal au moment de la lecture,
  * sinon non. L'héritage n'a qu'un étage.

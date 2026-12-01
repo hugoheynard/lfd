@@ -22,7 +22,7 @@ export const RECORD_ORDER_EXTERNAL_NUMBER_CORRECTED =
 
 /**
  * Abonné du journal : `order.external_number_corrected` → **le témoin d'une
- * correction de la référence de commande du client** (X5, Q3). Le sujet est
+ * correction de la référence de commande du client** (§ 3, § 3). Le sujet est
  * le client ; la charge dit qui a corrigé — la fiche staff sous son nom du
  * moment, ou le client lui-même —, l'avant et l'après. Durable : la clé garde
  * un témoin par correction.

@@ -3,7 +3,7 @@ import { COMMERCIAL_INVOICE, type InvoiceState } from "../entities/invoice.types
 /**
  * **La correspondance des bons** — ce que la dernière page d'une facture dit
  * au client qui repointe ses bons de commande (plan
- * `plan-numero-de-commande-externe.md`, X9 et X17).
+ * `reference-de-commande-du-client.md`, § 5).
  *
  * Les bons sont regroupés par la référence que le client leur a donnée, dans
  * l'ordre de la première commande de chaque référence (l'ordre de la pièce,
@@ -13,7 +13,7 @@ import { COMMERCIAL_INVOICE, type InvoiceState } from "../entities/invoice.types
  *
  * Les montants sont les HT figés des bons (`pretaxCents`), dont la somme vaut
  * la base imposable : `Invoice.issue` le refuse autrement. Un avoir n'en a
- * pas (X17) : sa correspondance ne donne que les références.
+ * pas (§ 5) : sa correspondance ne donne que les références.
  */
 export interface OrderCorrespondence {
   readonly groups: readonly OrderCorrespondenceGroup[];

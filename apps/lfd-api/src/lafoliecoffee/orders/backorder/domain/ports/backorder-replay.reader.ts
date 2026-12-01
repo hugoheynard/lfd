@@ -15,7 +15,7 @@ export interface BackorderOriginReplay {
   readonly replayable: ReplayableOrder;
   /**
    * La référence de commande du client, `null` sans référence : la commande
-   * née du reliquat la reprend telle quelle (X14).
+   * née du reliquat la reprend telle quelle (§ 2).
    */
   readonly externalOrderNumber: ExternalOrderNumber | null;
 }

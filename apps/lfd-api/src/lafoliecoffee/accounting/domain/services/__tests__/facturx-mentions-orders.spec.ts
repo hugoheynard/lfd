@@ -36,8 +36,8 @@ describe("ordersText — commandes et bons de livraison", () => {
 });
 
 /**
- * La référence de commande du client entre parenthèses (X10 du plan
- * `plan-numero-de-commande-externe.md`) — seulement quand elle existe.
+ * La référence de commande du client entre parenthèses (§ 6 de la doc
+ * `reference-de-commande-du-client.md`) — seulement quand elle existe.
  */
 describe("ordersText — la référence de commande du client", () => {
   it("la cite avant la réception : « ORD-1042 (votre référence PO-778, reçue le …) »", () => {

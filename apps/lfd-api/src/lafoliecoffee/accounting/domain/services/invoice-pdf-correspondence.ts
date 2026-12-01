@@ -18,7 +18,7 @@ import { day, euros } from "./invoice-pdf-wording.js";
 
 /**
  * **La page de correspondance des bons** (plan
- * `plan-numero-de-commande-externe.md`, X9) : la DERNIÈRE page du PDF, après
+ * `reference-de-commande-du-client.md`, § 5) : la DERNIÈRE page du PDF, après
  * les totaux et les mentions, pour le client qui repointe nos factures sur
  * ses bons de commande. La première page ne change pas.
  *

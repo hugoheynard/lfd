@@ -5,7 +5,7 @@ import { takeExternalOrderNumber } from "../order-external-order-number.js";
 import { draftFrom } from "../../../domain/entities/__tests__/priced-input.fixture.js";
 
 /**
- * **La référence de commande à la passation** (X4), telle que les deux
+ * **La référence de commande à la passation** (§ 2), telle que les deux
  * portes la jugent : le réglage se lit sur la société QUI COMMANDE, et
  * seulement quand une référence est saisie.
  */

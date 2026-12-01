@@ -17,13 +17,13 @@ import { QuotedOrdersReader } from "../../domain/ports/quoted-orders.reader.js";
 import { CorrectExternalOrderNumberCommand } from "./correct-external-order-number.command.js";
 
 /**
- * **Corriger la référence de commande du client** (X5) : sous le verrou de la
+ * **Corriger la référence de commande du client** (§ 3) : sous le verrou de la
  * ligne `orders` — celui que prend l'émission de la facture —, relire ce que
  * la comptabilité a engagé, le devis de période qui la porte et le réglage de
  * la société qui commande, juger par l'agrégat, puis écrire et journaliser
  * dans la même transaction. Rejouée, la même référence ne réécrit rien et ne
  * journalise rien. Un client ne verrouille qu'une commande de la société
- * qu'il atteint (Q3) : ailleurs, `404`, jamais `403`.
+ * qu'il atteint (§ 3) : ailleurs, `404`, jamais `403`.
  *
  * @throws {OrderNotFoundError} commande inconnue, ou hors du mur du client.
  * @throws {ExternalOrderNumberAlreadyInvoicedError} la commande est facturée ou engagée.

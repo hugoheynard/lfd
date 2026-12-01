@@ -5,7 +5,7 @@ import { OrderExternalNumbersReader } from "../domain/ports/order-external-numbe
 
 /**
  * La colonne `orders.external_order_number`, relue sous le verrou de
- * l'émission (X12) — après `OrderRowsLock.lockAll`, dans sa transaction.
+ * l'émission (§ 5) — après `OrderRowsLock.lockAll`, dans sa transaction.
  */
 @Injectable()
 export class PrismaOrderExternalNumbersReader extends OrderExternalNumbersReader {

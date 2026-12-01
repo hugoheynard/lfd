@@ -220,7 +220,7 @@ function copiedOriginOf(record: SupplementOriginRecord): SupplementOrigin {
     requestedDeliveryDate,
     salesTerms,
     budgetCommitment: record.budgetCommitment,
-    // Le complément range sous le même bon du client, sans rejuger le réglage (X14).
+    // Le complément range sous le même bon du client, sans rejuger le réglage (§ 2).
     externalOrderNumber: record.externalOrderNumber,
   };
 }

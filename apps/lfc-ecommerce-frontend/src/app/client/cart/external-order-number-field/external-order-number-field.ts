@@ -7,8 +7,8 @@ import { ClientExternalOrderNumber } from '../external-order-number.service';
 
 /**
  * **« Votre référence de commande »**, au panier (plan
- * `documentation/commandes/passation/plan-numero-de-commande-externe.md`,
- * X4) : le numéro du bon de commande que le logiciel d'achats du client
+ * `documentation/commandes/passation/reference-de-commande-du-client.md`,
+ * § 2) : le numéro du bon de commande que le logiciel d'achats du client
  * émet, facultatif. Le champ ne paraît que si la société affichée en donne ;
  * la saisie vit dans {@link ClientExternalOrderNumber}, qui la fait partir
  * avec la passation.

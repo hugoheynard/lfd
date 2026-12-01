@@ -13,8 +13,8 @@ import { draftFrom } from "./priced-input.fixture.js";
 import { bread, SUPPLEMENT_ORIGIN, supplementDraft } from "./supplement-origin.fixture.js";
 
 /**
- * **La référence de commande du client, jugée à la passation** (X4) et
- * **reprise par une commande qui naît d'une autre** (X14). Les jours ne sont
+ * **La référence de commande du client, jugée à la passation** (§ 2) et
+ * **reprise par une commande qui naît d'une autre** (§ 2). Les jours ne sont
  * comparés qu'entre eux.
  */
 
@@ -75,7 +75,7 @@ function placed(order: Order): ReturnType<Order["toPersistence"]> {
   return order.toPersistence();
 }
 
-describe("Order.takeExternalOrderNumber — la référence à la passation (X4)", () => {
+describe("Order.takeExternalOrderNumber — la référence à la passation (§ 2)", () => {
   it("réglage coché : la référence rognée est écrite avec la commande", () => {
     const order = Order.draft(input());
     order.takeExternalOrderNumber(" PO-2026-0778 ", true);
@@ -114,7 +114,7 @@ describe("Order.takeExternalOrderNumber — la référence à la passation (X4)"
   });
 });
 
-describe("La référence reprise d'une commande d'origine (X14)", () => {
+describe("La référence reprise d'une commande d'origine (§ 2)", () => {
   it("le reliquat transformé reprend celle de l'origine, sans rejuger le réglage", () => {
     const order = Order.draft(input());
     order.inheritExternalOrderNumber(ExternalOrderNumber.stored("PO-778"));

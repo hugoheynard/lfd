@@ -91,9 +91,9 @@ export function draftOf(
       reference: order.orderNumber,
       receivedOn: context.receivedOn.get(order.orderId) ?? null,
       deliveryNoteNumbers: order.deliveryNoteNumbers,
-      // Le HT du bon, du calcul même qui fait les lignes et la base (X13).
+      // Le HT du bon, du calcul même qui fait les lignes et la base (§ 5).
       pretaxCents: orderPretaxCents(order.frozen),
-      // La valeur relue sous le verrou du groupe (X12).
+      // La valeur relue sous le verrou du groupe (§ 5).
       ...(order.externalOrderNumber === undefined
         ? {}
         : { externalOrderNumber: order.externalOrderNumber }),

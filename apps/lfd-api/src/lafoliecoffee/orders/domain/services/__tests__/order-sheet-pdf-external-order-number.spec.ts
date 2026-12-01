@@ -14,7 +14,7 @@ import { pdfText } from "./pdf-text.js";
 
 /**
  * La référence de commande donnée par le client, sur le bon de commande
- * (plan `plan-numero-de-commande-externe.md`, X6) : une ligne sous notre
+ * (`reference-de-commande-du-client.md`, § 4) : une ligne sous notre
  * numéro, jamais coupée ni hors de la marge ; absente, l'en-tête d'avant.
  */
 

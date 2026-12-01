@@ -15,7 +15,7 @@ import { GetExternalOrderNumberAcceptanceQuery } from "../application/queries/ge
 
 /**
  * **La référence de commande du client, corrigée par l'équipe** (plan
- * `plan-numero-de-commande-externe.md`, X5), tant que la comptabilité n'a pas
+ * `reference-de-commande-du-client.md`, § 3), tant que la comptabilité n'a pas
  * pris la commande ; et, pour la saisie, si la société accepte une
  * référence. Même surface et même droit que l'engagement budgétaire
  * ({@link AdminOrderBudgetCommitmentController}).

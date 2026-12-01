@@ -3,7 +3,7 @@ import type { InvoiceOrderReference, InvoiceState } from "../entities/invoice.ty
 /**
  * **BT-13, la référence de commande de l'acheteur** — la seule case
  * structurée « commande » du Factur-X, que le logiciel du client lit tout
- * seul (plan `plan-numero-de-commande-externe.md`, X10 et Q2, tranchée par
+ * seul (`reference-de-commande-du-client.md`, § 6, tranchée par
  * Hugo le 2026-12-01). Dans cet ordre :
  *
  * 1. le numéro d'engagement d'un organisme public, s'il y en a un : la

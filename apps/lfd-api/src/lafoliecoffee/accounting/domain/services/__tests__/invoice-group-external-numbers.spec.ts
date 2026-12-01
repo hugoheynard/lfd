@@ -7,8 +7,8 @@ import {
 import { frozenOrder, mandate } from "./collection-fixtures.js";
 
 /**
- * **La référence du client relue sous le verrou** (X12 du plan
- * `plan-numero-de-commande-externe.md`) : la valeur relue est celle que la
+ * **La référence du client relue sous le verrou** (§ 5 de la doc
+ * `reference-de-commande-du-client.md`) : la valeur relue est celle que la
  * facture fige, et aucun bon ne quitte son groupe pour elle. Les dates ne
  * sont comparées à rien : aucune horloge n'est lue.
  */
@@ -42,7 +42,7 @@ const GROUP: PayerInvoicePlan = {
 const keyOf = (group: PayerInvoicePlan): string =>
   invoiceGroupKey(group.payerId, group.mandate?.mandateId ?? null, group.budgetCommitment);
 
-describe("withCurrentExternalNumbers — la course X12", () => {
+describe("withCurrentExternalNumbers — la course § 5", () => {
   const reread = withCurrentExternalNumbers(
     GROUP,
     new Map<string, string | null>([

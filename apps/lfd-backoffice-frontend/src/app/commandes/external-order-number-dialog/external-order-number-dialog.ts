@@ -42,7 +42,7 @@ export interface ExternalOrderNumberDialogData {
 
 /**
  * **Corriger la référence de commande donnée par le client** (plan du numéro
- * externe, X5) — un geste à part de la modification, comme l'engagement
+ * externe, § 3) — un geste à part de la modification, comme l'engagement
  * budgétaire : un numéro manquant se découvre souvent à la livraison. Poser,
  * changer ou effacer, tant que la comptabilité n'a pas pris la commande.
  *

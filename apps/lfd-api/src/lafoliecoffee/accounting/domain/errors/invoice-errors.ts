@@ -165,7 +165,7 @@ export class InvoiceTotalsMismatchError extends TechnicalError {
 
 /**
  * **Les HT des bons ne retombent pas sur la base imposable** (plan
- * `plan-numero-de-commande-externe.md`, X13) : la page de correspondance des
+ * `reference-de-commande-du-client.md`, § 5) : la page de correspondance des
  * bons imprimerait des sous-totaux qui ne font pas le total de la facture.
  * Un HT de bon manquant compte comme un écart.
  */

@@ -13,8 +13,8 @@ import { CorrectExternalOrderNumberCommand } from "../application/commands/corre
 
 /**
  * **Le client corrige sa référence de commande** depuis « Mes commandes »
- * (plan `plan-numero-de-commande-externe.md`, Q3) : les règles de l'équipe
- * (X5), et le mur d'un membre de la société qui a passé la commande — lu sur
+ * (`reference-de-commande-du-client.md`, § 3) : les règles de l'équipe
+ * (§ 3), et le mur d'un membre de la société qui a passé la commande — lu sur
  * la société DE LA COMMANDE, jamais sur l'espace actif, et porté par
  * `company_id` dans la requête du verrou.
  */

@@ -15,8 +15,8 @@ import { GetExternalOrderNumberScopeQuery } from "../application/queries/get-ext
 
 /**
  * **« Ce client donne une référence de commande »**, sur la fiche client (plan
- * `documentation/commandes/passation/plan-numero-de-commande-externe.md`,
- * X1 et X2). Même surface et même droit (`b2b_companies`, lecture et
+ * `documentation/commandes/passation/reference-de-commande-du-client.md`,
+ * § 1). Même surface et même droit (`b2b_companies`, lecture et
  * écriture) que la fiche du service Chorus
  * ({@link AdminCompanyChorusServiceController}).
  */

@@ -65,7 +65,7 @@ export interface ExternalOrderNumberSettingChange {
 
 /**
  * **« Ce client donne une référence de commande », pour une société et ses
- * sites** (plan `plan-numero-de-commande-externe.md`, X1, X2 et X19 ;
+ * sites** (`reference-de-commande-du-client.md`, § 1 ;
  * l'héritage décidé par Hugo le 2026-12-01).
  *
  * Un principal porte sa valeur propre et « concerne aussi ses sites ». Ses

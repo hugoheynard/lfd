@@ -25,7 +25,7 @@ export type ExternalOrderNumberRow = Pick<
 
 /**
  * **Ajouter ou corriger sa référence de commande**, dans le tiroir d'une
- * commande de « Mes commandes » (plan du numéro externe, Q3).
+ * commande de « Mes commandes » (`reference-de-commande-du-client.md`, § 3).
  *
  * Le bouton ne se propose que là où le serveur peut l'accepter : une commande
  * de la société affichée (pas celle d'un de ses sites, dont la personne n'est

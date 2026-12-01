@@ -175,7 +175,7 @@ model ProductionOrder {
   recurring           Boolean?
   /// La référence de commande donnée par le client (son bon de commande),
   /// figée à l'arrêt avec le reste du bon (plan
-  /// `plan-numero-de-commande-externe.md`, X6). `null` : sans référence, ou
+  /// `reference-de-commande-du-client.md`, § 4). `null` : sans référence, ou
   /// commande figée avant la colonne. Une correction après l'arrêt ne la
   /// change pas — elle ne change pas la fabrication.
   externalOrderNumber String?  @map("external_order_number")

@@ -19,7 +19,7 @@ import { drawnUnicodeText, pdfObjects } from "./pdf-objects.js";
 
 /**
  * **La page de correspondance des bons** (plan
- * `plan-numero-de-commande-externe.md`, X9 et X17) : dernière page du PDF,
+ * `reference-de-commande-du-client.md`, § 5) : dernière page du PDF,
  * seulement quand un bon porte une référence du client ; regroupée par
  * référence, sous-totaux et total HT de la facture ; débordante sans rien
  * perdre ; déterministe. Les jours ne sont comparés à aucune horloge.
@@ -147,7 +147,7 @@ describe("la page de correspondance — elle déborde sans rien perdre", () => {
   });
 });
 
-describe("la page de correspondance d'un avoir — les références, sans montant (X17)", () => {
+describe("la page de correspondance d'un avoir — les références, sans montant (§ 5)", () => {
   it("dit l'avoir, regroupe ses bons, et n'imprime ni HT, ni sous-total, ni total", async () => {
     const corrected = referenced();
     const lines = [line("PAIN", 5.5, 400)];

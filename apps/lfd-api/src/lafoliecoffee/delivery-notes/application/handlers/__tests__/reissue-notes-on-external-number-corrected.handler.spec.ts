@@ -12,7 +12,7 @@ import {
 } from "../reissue-notes-on-external-number-corrected.handler.js";
 
 /**
- * X15 (plan `plan-numero-de-commande-externe.md`) : la référence de commande
+ * § 4 (`reference-de-commande-du-client.md`) : la référence de commande
  * du client corrigée fait rééditer chaque bon vivant de la commande — le
  * dépôt fige alors la version neuve. Instants comparés entre eux seulement.
  */

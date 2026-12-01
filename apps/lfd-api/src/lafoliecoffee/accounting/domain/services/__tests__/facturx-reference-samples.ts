@@ -14,7 +14,7 @@ import { frozenBon, goodsLine } from "./per-order-cycle-fixtures.js";
 
 /**
  * **Les pièces témoins qui portent la référence de commande du client**
- * (plan `plan-numero-de-commande-externe.md`, X9, X10 et Q2) : la note des
+ * (`reference-de-commande-du-client.md`, § 5 et § 6) : la note des
  * commandes la cite, BT-13 la porte quand elle est unique, et la page de
  * correspondance des bons s'ajoute au PDF. Elles passent le Schematron, le
  * XSD et veraPDF avec les autres (`facturXSamples`). Les dates ne sont
@@ -89,7 +89,7 @@ function twoReferencesAndOneWithout(): Invoice {
   ]);
 }
 
-/** Tous les bons du mois sur la même référence : BT-13 la porte (Q2). */
+/** Tous les bons du mois sur la même référence : BT-13 la porte (§ 6). */
 function oneReferenceForTheMonth(): Invoice {
   return monthlyOf("inv_single_reference", [
     {

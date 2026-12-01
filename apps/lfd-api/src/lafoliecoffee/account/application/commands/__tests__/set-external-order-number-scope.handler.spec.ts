@@ -19,7 +19,7 @@ import { SetExternalOrderNumberScopeCommand } from "../set-external-order-number
 import { SetExternalOrderNumberScopeHandler } from "../set-external-order-number-scope.handler.js";
 
 /**
- * Régler « Ce client donne une référence de commande » (X2) — l'orchestration,
+ * Régler « Ce client donne une référence de commande » (§ 1) — l'orchestration,
  * ports doublés à la main : la société relue, l'agrégat qui juge, puis les
  * lignes et leur fait ensemble. L'instant n'est comparé qu'à lui-même.
  */

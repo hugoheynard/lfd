@@ -6,7 +6,7 @@ import { breakdownOf, issueInput, line, LINES } from "./invoice-fixtures.js";
 
 /**
  * **La référence de commande du client sur la pièce** (plan
- * `plan-numero-de-commande-externe.md`, X8 et X17) : la facture la fige avec
+ * `reference-de-commande-du-client.md`, § 5) : la facture la fige avec
  * le HT de chaque bon ; l'avoir recopie les références et jamais le HT.
  * Les dates ne sont comparées qu'entre elles.
  */
@@ -55,7 +55,7 @@ describe("Invoice.issue — la référence du client et le HT de chaque bon, fig
   });
 });
 
-describe("Invoice.creditNote — les références recopiées, sans le HT (X17)", () => {
+describe("Invoice.creditNote — les références recopiées, sans le HT (§ 5)", () => {
   const corrected = referencedInvoice();
   const lines = [line("PAIN", 5.5, 400)];
   const note = Invoice.creditNote({

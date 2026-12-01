@@ -10,7 +10,7 @@ import { OnOrderExternalNumberCorrected } from "../on-order-external-number-corr
 import { TableActors, TableCustomers } from "./order-fact-doubles.js";
 
 /**
- * `order.external_number_corrected` au journal (X5, Q3). La charge écrite
+ * `order.external_number_corrected` au journal (§ 3, § 3). La charge écrite
  * est passée au catalogue des faits : une clé que le contrat refuse serait
  * une ligne illisible pour le back-office.
  */

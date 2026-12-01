@@ -6,7 +6,7 @@
  * après coup (`le-pointage-et-les-rattrapages.md`) ;
  * `external_number_corrected`, la référence de commande du client est
  * corrigée sur une commande qui a déjà son bon (plan
- * `plan-numero-de-commande-externe.md`, X15). 🔴 Valeurs écrites en base
+ * `reference-de-commande-du-client.md`, § 4). 🔴 Valeurs écrites en base
  * (CHECK `delivery_note_version_cause_known`).
  */
 export const DELIVERY_NOTE_VERSION_CAUSES = [

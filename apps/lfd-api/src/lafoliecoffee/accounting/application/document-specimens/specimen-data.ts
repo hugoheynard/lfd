@@ -90,8 +90,8 @@ const ORDERS = [
 /**
  * **Les bons de la facture d'exemple** : deux références de commande données
  * par le client — la première sur deux bons — et un bon sans référence, pour
- * que la planche montre la page de correspondance des bons (X9 du plan
- * `plan-numero-de-commande-externe.md`) avec ses trois groupes.
+ * que la planche montre la page de correspondance des bons (§ 5 de la doc
+ * `reference-de-commande-du-client.md`) avec ses trois groupes.
  */
 const INVOICE_ORDERS: readonly {
   readonly orderId: string;

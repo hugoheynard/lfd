@@ -9,7 +9,7 @@ import { TEST_FONTS } from "./invoice-fonts-fixture.js";
 
 /**
  * **Une pièce sans référence du client garde ses octets** (plan
- * `plan-numero-de-commande-externe.md`, X9 et X10) : la page de
+ * `reference-de-commande-du-client.md`, § 5 et § 6) : la page de
  * correspondance des bons et la référence dans la note des commandes
  * n'apparaissent qu'avec une référence. Les empreintes ci-dessous ont été
  * prises sur le code d'AVANT la référence, le 2026-12-01 — XML Factur-X et

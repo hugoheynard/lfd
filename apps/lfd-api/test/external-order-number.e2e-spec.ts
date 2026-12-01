@@ -28,8 +28,8 @@ import { cardProvidersOverride } from "./card-payments.js";
 
 /**
  * E2E — **la référence de commande donnée par le client** (plan
- * `documentation/commandes/passation/plan-numero-de-commande-externe.md`,
- * lots N1, N2 et N4).
+ * `documentation/commandes/passation/reference-de-commande-du-client.md`,
+ * lots § 1, § 2 et § 4).
  *
  * Ce que seul le vrai serveur prouve : le réglage écrit puis lu en base par la
  * passation, l'héritage des sites vivant et la dérogation qui l'emporte, le
@@ -131,7 +131,7 @@ async function numberOf(orderId: string): Promise<string | null> {
   return row.externalOrderNumber;
 }
 
-describe("le réglage, sur la fiche du principal (N1)", () => {
+describe("le réglage, sur la fiche du principal (§ 1)", () => {
   it("l'écran lit la valeur propre, l'héritage et la dérogation de chaque site", async () => {
     await oneSiteOutOfTwo();
 
@@ -181,7 +181,7 @@ describe("le réglage, sur la fiche du principal (N1)", () => {
   });
 });
 
-describe("le champ de la boutique (N4, GET /me/external-order-number)", () => {
+describe("le champ de la boutique (§ 4, GET /me/external-order-number)", () => {
   it("le site qui hérite voit le champ, le site en dérogation et l'autre maison non", async () => {
     await oneSiteOutOfTwo();
 
@@ -196,7 +196,7 @@ describe("le champ de la boutique (N4, GET /me/external-order-number)", () => {
   });
 });
 
-describe("un site revient à l'héritage par sa propre fiche (N4)", () => {
+describe("un site revient à l'héritage par sa propre fiche (§ 4)", () => {
   it("la dérogation du site est retirée chez lui ; le principal n'a ni ligne ni fait de plus", async () => {
     await oneSiteOutOfTwo();
     const principalRow = await ctx.prisma.companyExternalOrderNumber.findUniqueOrThrow({
@@ -273,7 +273,7 @@ async function placingOnlyStaff(): Promise<string> {
   return `sub-${key}`;
 }
 
-describe("le champ de la saisie de l'équipe (N4, GET /admin/orders/external-order-number-policy)", () => {
+describe("le champ de la saisie de l'équipe (§ 4, GET /admin/orders/external-order-number-policy)", () => {
   it("le comptoir, sans la fiche client, lit si le champ paraît, avec la règle de la passation", async () => {
     await oneSiteOutOfTwo();
     const counter = await placingOnlyStaff();
@@ -296,7 +296,7 @@ describe("le champ de la saisie de l'équipe (N4, GET /admin/orders/external-ord
   });
 });
 
-describe("la passation boutique d'un site (N2, X4)", () => {
+describe("la passation boutique d'un site (§ 2, § 2)", () => {
   it("le site qui hérite accepte la référence : écrite, relue par l'équipe et par le client", async () => {
     await oneSiteOutOfTwo();
 
@@ -357,7 +357,7 @@ describe("la passation boutique d'un site (N2, X4)", () => {
   });
 });
 
-describe("la correction (X5, Q3)", () => {
+describe("la correction (§ 3, § 3)", () => {
   it("l'équipe corrige la référence : 204, écrite, le fait dans la boîte d'envoi", async () => {
     await oneSiteOutOfTwo();
     const id = await placedBy(BUYER_A, "PO-777");
@@ -448,7 +448,7 @@ describe("la correction (X5, Q3)", () => {
   });
 });
 
-describe("le bon de livraison déjà remis (N4, X15)", () => {
+describe("le bon de livraison déjà remis (§ 4, § 4)", () => {
   it("une correction fige une version neuve du BL, qui porte la référence corrigée", async () => {
     const origin = await remittedAccountOrder(ctx, 5);
     const { companyId } = await ctx.prisma.order.findUniqueOrThrow({
@@ -489,7 +489,7 @@ describe("le bon de livraison déjà remis (N4, X15)", () => {
   });
 });
 
-describe("l'héritage par un complément (X14)", () => {
+describe("l'héritage par un complément (§ 2)", () => {
   it("le complément d'une commande reprend sa référence, sans rejuger le réglage", async () => {
     const { author, approver } = await team(ctx);
     const origin = await remittedAccountOrder(ctx, 5);

@@ -65,7 +65,7 @@ function sheetOf(details: OrderSheetDetails | null): unknown {
     details.recurring,
     // Ajoutée seulement quand il y en a une, comme les options : l'empreinte
     // d'une commande sans référence reste celle que le tirage précédent a
-    // gardée, et aucune fiche déjà tirée ne se dit « Modifiée » (X16).
+    // gardée, et aucune fiche déjà tirée ne se dit « Modifiée » (§ 4).
     ...externalOrderNumberOf(details),
   ];
 }

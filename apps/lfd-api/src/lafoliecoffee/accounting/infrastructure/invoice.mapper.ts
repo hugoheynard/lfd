@@ -96,8 +96,8 @@ export function toInvoiceCreate(invoice: Invoice): Prisma.InvoiceUncheckedCreate
         receivedOn: order.receivedOn === null ? null : dayColumn(order.receivedOn),
         deliveryNoteNumbers: [...(order.deliveryNoteNumbers ?? [])],
         freeDelivery: invoiceFreeDeliveryColumn(order.freeDelivery),
-        // Figés à l'INSERT, tenus par `invoice_order_immutable` (X8) ; le HT
-        // est NULL sur un avoir (X17), qui ne le porte pas.
+        // Figés à l'INSERT, tenus par `invoice_order_immutable` (§ 5) ; le HT
+        // est NULL sur un avoir (§ 5), qui ne le porte pas.
         externalOrderNumber: order.externalOrderNumber ?? null,
         pretaxCents: order.pretaxCents ?? null,
       })),

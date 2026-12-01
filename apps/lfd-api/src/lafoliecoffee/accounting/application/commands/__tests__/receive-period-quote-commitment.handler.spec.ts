@@ -197,7 +197,7 @@ describe("ReceivePeriodQuoteCommitmentHandler — les refus", () => {
 });
 
 /**
- * X16 du plan `plan-numero-de-commande-externe.md` : « Engagement reçu » fige
+ * § 4 du `reference-de-commande-du-client.md` : « Engagement reçu » fige
  * les références de commande du client comme l'émission ordinaire — relues
  * sous le verrou avec les commandes, sans périmer le devis qui les portait.
  */

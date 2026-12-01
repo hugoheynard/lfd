@@ -2,7 +2,7 @@ import type { Order } from "../../domain/entities/order.js";
 import type { ExternalOrderNumberPolicy } from "../../domain/ports/external-order-number-policy.js";
 
 /**
- * **La référence de commande du client, jugée à la passation** (X4) —
+ * **La référence de commande du client, jugée à la passation** (§ 2) —
  * partagée par la passation du client et la saisie de l'équipe ; ni
  * l'estimation ni la boutique invitée ne l'appellent. Le réglage se lit sur
  * la société QUI COMMANDE ; sans société, aucun réglage n'est coché. Le port

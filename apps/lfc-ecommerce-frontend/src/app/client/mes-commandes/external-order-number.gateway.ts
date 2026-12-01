@@ -39,7 +39,7 @@ export type ExternalOrderNumberOutcome =
 /**
  * **La référence de commande, corrigée par le client** depuis « Mes
  * commandes » (`PUT /orders/:id/external-order-number`, plan du numéro
- * externe, Q3) : poser, changer ou effacer, tant que la comptabilité n'a pas
+ * externe, § 3) : poser, changer ou effacer, tant que la comptabilité n'a pas
  * pris la commande. Le serveur relit tout sous verrou, sur la société de la
  * commande ; l'écran ne fait que dire son refus.
  *

@@ -9,7 +9,7 @@ export type ExternalOrderNumberWall =
   { readonly kind: "staff" } | { readonly kind: "company"; readonly companyId: string };
 
 /**
- * Port d'**écriture** de la référence de commande du client (X5) — il prend
+ * Port d'**écriture** de la référence de commande du client (§ 3) — il prend
  * et rend l'agrégat {@link OrderExternalOrderNumber}.
  *
  * `lock` prend le verrou de la ligne `orders` que prend aussi l'émission de

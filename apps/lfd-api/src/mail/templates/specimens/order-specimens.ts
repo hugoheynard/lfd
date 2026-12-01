@@ -38,7 +38,7 @@ const SHEET: ClientSheet = {
   issuedAt: "2026-09-07T06:00:00.000Z",
   revision: 0,
   // Un pro qui donne la référence de son bon : la confirmation et la
-  // modification l'impriment en tête du récapitulatif (X6).
+  // modification l'impriment en tête du récapitulatif (§ 4).
   externalOrderNumber: `PO-${SPECIMEN_MARK}-0778`,
   customer: {
     tradeName: `${SPECIMEN_MARK} — Hôtel des Trois Ponts`,

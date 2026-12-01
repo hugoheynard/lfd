@@ -19,7 +19,7 @@ export interface OrderExternalOrderNumberSnapshot {
 
 /**
  * **La référence de commande du client, corrigée** (plan
- * `plan-numero-de-commande-externe.md`, X5, X16 et Q3) — par l'équipe ou par
+ * `reference-de-commande-du-client.md`, § 3 et § 4) — par l'équipe ou par
  * le client, tant que la comptabilité n'a pas pris la commande. Un geste à
  * part de la révision, comme l'engagement budgétaire : une référence
  * manquante se découvre souvent à la livraison.

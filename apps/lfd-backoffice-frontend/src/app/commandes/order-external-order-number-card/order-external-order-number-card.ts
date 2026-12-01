@@ -42,7 +42,7 @@ type ScopeState =
 
 /**
  * **La référence de commande donnée par le client** sur la fiche commande
- * (plan du numéro externe, X5 et X7) : le numéro de son bon de commande, et le
+ * (`reference-de-commande-du-client.md`, § 3 et § 8) : le numéro de son bon de commande, et le
  * geste qui le pose, le change ou l'efface tant que la comptabilité n'a pas
  * pris la commande.
  *

@@ -23,8 +23,8 @@ interface Draft {
 
 /**
  * **La référence de commande du client**, au panier (plan
- * `documentation/commandes/passation/plan-numero-de-commande-externe.md`,
- * X4) : le numéro du bon de commande que son logiciel d'achats émet,
+ * `documentation/commandes/passation/reference-de-commande-du-client.md`,
+ * § 2) : le numéro du bon de commande que son logiciel d'achats émet,
  * facultatif, recopié sur nos documents.
  *
  * Le réglage (`GET /me/external-order-number`) se lit par la brique rangée

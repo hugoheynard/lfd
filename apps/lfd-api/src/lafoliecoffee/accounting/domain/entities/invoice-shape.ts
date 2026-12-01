@@ -91,8 +91,8 @@ function assertOrderFigures(order: InvoiceOrderReference): void {
 }
 
 /**
- * **Les HT des bons d'une facture qu'on émet** (X13 du plan
- * `plan-numero-de-commande-externe.md`) : chaque bon porte le sien, et leur
+ * **Les HT des bons d'une facture qu'on émet** (§ 5 de la doc
+ * `reference-de-commande-du-client.md`) : chaque bon porte le sien, et leur
  * somme vaut la base imposable. Sans cette égalité, la page de
  * correspondance des bons imprimerait des sous-totaux qui ne font pas le
  * total de la facture.
@@ -122,7 +122,7 @@ export function assertOrdersPretax(
  * livraison offerte ni le HT du bon : un avoir rend un montant, et la
  * mention ferait croire, sur un avoir partiel, qu'il annule ou rembourse la
  * livraison (décidé par Hugo le 2026-11-20) ; un HT de bon hérité de la
- * facture serait faux sur un avoir partiel (X17).
+ * facture serait faux sur un avoir partiel (§ 5).
  */
 export function creditedOrdersOf(
   orders: readonly InvoiceOrderReference[],

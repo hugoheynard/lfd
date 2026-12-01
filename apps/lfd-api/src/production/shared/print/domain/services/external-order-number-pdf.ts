@@ -7,7 +7,7 @@ const LINE_ADVANCE = 5 * MM;
 /**
  * **La référence de commande du client, sous notre numéro**, sur la feuille
  * d'une commande (plan
- * `plan-numero-de-commande-externe.md`, X6) : la phrase de
+ * `reference-de-commande-du-client.md`, § 4) : la phrase de
  * `externalOrderNumberLine`, sur une ligne de toute la largeur, jamais
  * coupée — elle rapetisse plutôt que de passer la marge. Rend le `y` de ce
  * qui suit : `y` inchangé sans référence, et le papier garde son dessin

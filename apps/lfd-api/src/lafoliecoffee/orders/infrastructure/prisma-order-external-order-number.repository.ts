@@ -10,7 +10,7 @@ import { ExternalOrderNumber } from "../domain/value-objects/external-order-numb
 
 /**
  * La référence de commande du client sur `orders`, sous le verrou de sa ligne
- * (X5). Sous le mur d'un client, `company_id` est dans la requête même : une
+ * (§ 3). Sous le mur d'un client, `company_id` est dans la requête même : une
  * commande d'une autre société ne se verrouille ni ne se relit.
  */
 @Injectable()

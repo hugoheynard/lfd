@@ -6,7 +6,7 @@ import { PAPER_LOGO } from "./paper-logo.fixture.js";
 
 /**
  * La feuille d'une commande au fournil porte la référence de commande du
- * client, figée à l'arrêt (plan `plan-numero-de-commande-externe.md`, X6) :
+ * client, figée à l'arrêt (`reference-de-commande-du-client.md`, § 4) :
  * une ligne sous notre numéro, dans les mots de l'équipe ; absente, la
  * feuille d'avant au bit près. Instants recopiés, jamais comparés à l'horloge.
  */

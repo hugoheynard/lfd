@@ -6,7 +6,7 @@ import { cardWorld } from "./card-invoice-doubles.js";
 
 /**
  * **La facture carte et la référence de commande du client** (plan
- * `plan-numero-de-commande-externe.md`, X8, X10 et X13) : lue sous le verrou
+ * `reference-de-commande-du-client.md`, § 5 et § 6) : lue sous le verrou
  * de la commande avec le reste du candidat, figée sur la pièce avec le HT du
  * bon, et portée par BT-13 — une facture carte n'a qu'un bon. Les instants ne
  * sont comparés qu'à l'horloge FIXE du monde.

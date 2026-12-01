@@ -7,7 +7,7 @@ import {
 import { ExternalOrderNumberScope } from "../external-order-number-scope.js";
 
 /**
- * « Ce client donne une référence de commande » (X1, X2, X19 ; l'héritage décidé
+ * « Ce client donne une référence de commande » (§ 1, § 1, § 1 ; l'héritage décidé
  * par Hugo le 2026-12-01) : un principal, « concerne aussi ses sites », et
  * les dérogations de ses sites. L'instant n'est comparé à aucune horloge.
  */

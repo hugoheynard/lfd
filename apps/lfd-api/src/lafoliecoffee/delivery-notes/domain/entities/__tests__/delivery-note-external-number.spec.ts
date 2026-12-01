@@ -3,7 +3,7 @@ import { DeliveryNoteTransitionRefusedError } from "../../errors/delivery-note-e
 
 /**
  * `reissueForCorrectedExternalNumber` (plan
- * `plan-numero-de-commande-externe.md`, X15) : la référence de commande du
+ * `reference-de-commande-du-client.md`, § 4) : la référence de commande du
  * client corrigée fait monter la version du bon sans toucher à ses lignes.
  * Instants comparés entre eux.
  */

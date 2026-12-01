@@ -17,7 +17,7 @@ function input(overrides: Partial<InvoiceFromDossierInput> = {}): InvoiceFromDos
     { ...frozenOrder("ORD-002", PLACED), discountCents: 100, deliveryFeeCents: 300 },
   ];
   const computed = simulateInvoiceDossier(bons).invoice;
-  // Les HT des bons tombent sur la base du dossier (X13).
+  // Les HT des bons tombent sur la base du dossier (§ 5).
   const { lines: _lines, vat: _vat, ...issue } = issueInput({ vat: computed.vat });
   return { ...issue, computed, ...overrides };
 }

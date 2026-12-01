@@ -53,7 +53,7 @@ export const SPECIMEN_ORDER: ProductionOrderSnapshot = {
   ],
   // Le bon figé à l'arrêt, tel que le commerce le résout — avec la référence
   // de commande du client, pour qu'on voie où elle s'imprime (plan
-  // `plan-numero-de-commande-externe.md`, X6).
+  // `reference-de-commande-du-client.md`, § 4).
   sheetDetails: {
     tradeName: "EXEMPLE — Hôtel des Trois Ponts",
     legalName: "EXEMPLE — SAS des Trois Ponts",

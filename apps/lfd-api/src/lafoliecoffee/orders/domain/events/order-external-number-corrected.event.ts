@@ -10,10 +10,10 @@ export type ExternalNumberCorrectionAuthor =
   | { readonly kind: "customer"; readonly userId: string };
 
 /**
- * **« La référence de commande du client est corrigée »** (X5, Q3) — écrit
+ * **« La référence de commande du client est corrigée »** (§ 3, § 3) — écrit
  * dans la boîte d'envoi, dans la transaction de la correction. Le journal en
  * garde le témoin (qui, avant, après) ; le bon de livraison en tire une
- * version neuve de chaque bon vivant de la commande (X15,
+ * version neuve de chaque bon vivant de la commande (§ 4,
  * `ReissueNotesOnExternalNumberCorrected`). Clé
  * `…:<orderId>:<correctionId>` : chaque correction est un geste.
  */

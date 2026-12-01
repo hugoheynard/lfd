@@ -1,5 +1,5 @@
 -- RETOUR ARRIÈRE de 20261201100400_la_reference_du_client_sur_la_facture
--- (documentation/commandes/passation/plan-numero-de-commande-externe.md, § 3).
+-- (documentation/commandes/passation/reference-de-commande-du-client.md, § 7).
 --
 -- 🔴 NE VAUT QUE TANT QU'AUCUNE FACTURE N'A ÉTÉ ÉMISE AVEC CES COLONNES.
 -- Vérifier d'abord, et s'arrêter si la réponse n'est pas zéro :

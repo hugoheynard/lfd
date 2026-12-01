@@ -1,5 +1,5 @@
 /**
- * **Le mur du client qui corrige la référence d'une commande** (Q3) : un
+ * **Le mur du client qui corrige la référence d'une commande** (§ 3) : un
  * membre de la société qui l'a passée — rattachement propre accepté, ou
  * héritage d'un principal sur la commande d'un de ses sites, par la règle
  * partagée du rôle (`readCompanyStanding`). Une commande personnelle n'a pas

@@ -2,7 +2,7 @@ import { OrderExternalNumbersReader } from "../../../domain/ports/order-external
 import type { FakeMonthlyReader } from "./monthly-invoice-doubles.js";
 
 /**
- * La référence de commande du client que les bons portent MAINTENANT (X12) :
+ * La référence de commande du client que les bons portent MAINTENANT (§ 5) :
  * par défaut celle de `FakeMonthlyReader.orders` ; `corrected` simule une
  * correction passée entre la préparation et le verrou (`null` : effacée).
  */

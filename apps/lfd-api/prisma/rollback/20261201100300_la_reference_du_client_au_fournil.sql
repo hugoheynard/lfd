@@ -1,5 +1,5 @@
 -- RETOUR ARRIÈRE de 20261201100300_la_reference_du_client_au_fournil
--- (documentation/commandes/passation/plan-numero-de-commande-externe.md, § 3).
+-- (documentation/commandes/passation/reference-de-commande-du-client.md, § 7).
 --
 -- 🔴 NON APPLIQUÉ, et Prisma ne le lit pas. La migration reste inscrite
 -- « appliquée ».

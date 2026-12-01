@@ -40,7 +40,7 @@ describe("la facture d'exemple", () => {
     expect(state.vat.chargesCents).toBe(4 * order.deliveryFeeCents);
   });
 
-  /** La planche montre la page de correspondance des bons (X9) : deux références et un bon sans. */
+  /** La planche montre la page de correspondance des bons (§ 5) : deux références et un bon sans. */
   it("deux références du client, la première sur deux bons, et un bon sans référence", () => {
     const state = specimenInvoice(NOW).toState();
 

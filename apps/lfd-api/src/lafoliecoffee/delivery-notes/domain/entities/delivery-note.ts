@@ -344,7 +344,7 @@ export class DeliveryNote {
 
   /**
    * **La référence de commande du client a été corrigée** (plan
-   * `plan-numero-de-commande-externe.md`, X15) : le bon la lit sur sa
+   * `reference-de-commande-du-client.md`, § 4) : le bon la lit sur sa
    * commande, donc ses lignes ne changent pas, mais son papier si. La version
    * du contenu monte et se fige sous `external_number_corrected` : le client
    * qui repointe reçoit un BL qui dit la bonne référence, celui d'avant reste

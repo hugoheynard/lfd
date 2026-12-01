@@ -251,7 +251,7 @@ export class CartDialog {
 
   /**
    * **La référence de commande du client** se demande à une société qui
-   * commande (plan du numéro externe, X4) ; le champ lui-même ne paraît que si
+   * commande (`reference-de-commande-du-client.md`, § 2) ; le champ lui-même ne paraît que si
    * elle en donne. Jamais pour un particulier.
    */
   protected readonly referenceAsked = computed(

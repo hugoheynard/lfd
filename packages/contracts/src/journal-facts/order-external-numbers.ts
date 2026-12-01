@@ -4,8 +4,8 @@ import { fact, namedOrBare, payload, ref, subjectLabel } from "./fact.js";
 
 /**
  * **La référence de commande donnée par le client, corrigée** (plan
- * `documentation/commandes/passation/plan-numero-de-commande-externe.md`, X5
- * et Q3) — par l'équipe ou par le client lui-même, tant que la comptabilité
+ * `documentation/commandes/passation/reference-de-commande-du-client.md`, § 3
+ * et § 3) — par l'équipe ou par le client lui-même, tant que la comptabilité
  * n'a pas pris la commande. Le sujet est le client, comme `order.revised` ;
  * `before` et `after` disent la référence d'avant et d'après (`null` =
  * aucune). L'équipe : `correctedBy` ; le client : `correctedBy: null` et

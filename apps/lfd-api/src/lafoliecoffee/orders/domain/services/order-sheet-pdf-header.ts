@@ -73,7 +73,7 @@ export interface PaperHead {
   readonly subLine: string | null;
   /**
    * La référence de commande donnée par le client, sous notre numéro (plan
-   * `plan-numero-de-commande-externe.md`, X6) ; `null` : l'en-tête d'avant,
+   * `reference-de-commande-du-client.md`, § 4) ; `null` : l'en-tête d'avant,
    * au point près.
    */
   readonly externalLine: string | null;

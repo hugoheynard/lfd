@@ -10,7 +10,7 @@ import type { StaffActorView } from "./admin-company.js";
  * sienne. Elle ne partage rien avec l'engagement budgétaire d'un organisme
  * public, et n'entre dans aucune clé de facture.
  *
- * Doc : `documentation/commandes/passation/plan-numero-de-commande-externe.md`.
+ * Doc : `documentation/commandes/passation/reference-de-commande-du-client.md`.
  */
 
 /** La longueur la plus grande qu'une référence peut avoir, une fois rognée. */

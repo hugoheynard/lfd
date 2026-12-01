@@ -12,7 +12,7 @@ import { PrismaOrderExternalOrderNumberRepository } from "./infrastructure/prism
 
 /**
  * La référence de commande du client, corrigée (plan
- * `plan-numero-de-commande-externe.md`, X5 et Q3) : par l'équipe et par le
+ * `reference-de-commande-du-client.md`, § 3) : par l'équipe et par le
  * client ; et le champ de la boutique, qui lit le réglage de la passation.
  * À part du module, qui dépasse déjà la taille d'un fichier.
  * `ExternalOrderNumberPolicy` vient de `ExternalOrderNumberPolicyModule` ;

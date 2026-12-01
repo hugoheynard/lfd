@@ -19,7 +19,7 @@ export interface LiveGroupReaders {
   readonly rows: OrderRowsLock;
   readonly cancelled: CancelledOrdersReader;
   readonly commitments: OrderBudgetCommitmentsReader;
-  /** La référence de commande du client, relue sous le même verrou (X12). */
+  /** La référence de commande du client, relue sous le même verrou (§ 5). */
   readonly externalNumbers: OrderExternalNumbersReader;
   /** Ce que le pointage dit des bons, relu sous le même verrou (§ 28 du plan du pointage). */
   readonly pointage: PointageReader;
@@ -34,7 +34,7 @@ export interface LiveGroupReaders {
  * **Le groupe d'une clôture sous le verrou de ses lignes `orders`**, moins
  * ses annulées et moins les bons dont l'engagement a été corrigé depuis la
  * préparation (C5.3, E4″), ses bons portant la référence du client relue
- * (X12), marqués de ce que le pointage en dit maintenant et des propositions
+ * (§ 5), marqués de ce que le pointage en dit maintenant et des propositions
  * qui les retiennent ; `null` s'il est vide. La facture et le devis rangé à
  * la clôture le relisent de la même façon. La correction d'engagement, celle
  * de la référence et le pointage prennent le même verrou : ils passent avant
