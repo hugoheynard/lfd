@@ -31,9 +31,14 @@ export function orderHeader(
     | 'requestedDeliveryDate'
     | 'customerLabel'
     | 'clientele'
+    | 'adjustments'
   >,
 ): OrderHeader {
-  const mode = fulfillmentLabel(order.fulfillmentMethod, order.pickupAddress?.label);
+  // Un complément part avec sa commande d'origine : c'est elle qui le dit.
+  const mode =
+    order.adjustments?.role === 'supplement'
+      ? `Avec la commande ${order.adjustments.origin.orderNumber}`
+      : fulfillmentLabel(order.fulfillmentMethod, order.pickupAddress?.label);
   const day = order.requestedDeliveryDate;
   const label = clienteleLabel(order.clientele);
   const name = order.customerLabel.trim();

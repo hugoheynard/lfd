@@ -1,0 +1,57 @@
+/* Une colonne : l'écart entre les blocs vient du `gap`, jamais d'une marge. */
+.oac-body,
+.oac-group,
+.oac-correction {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-sm);
+}
+
+.oac-line,
+.oac-heading {
+  margin: 0;
+}
+
+.oac-heading {
+  font-size: var(--fold-text-sm);
+  color: var(--fold-color-text-muted);
+}
+
+.oac-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-sm);
+  margin: 0;
+  padding-inline-start: var(--fold-space-lg);
+}
+
+.oac-correction-head {
+  display: flex;
+  align-items: center;
+  gap: var(--fold-space-sm);
+}
+
+.oac-facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-xs);
+  margin: 0;
+}
+
+.oac-fact {
+  display: flex;
+  gap: var(--fold-space-sm);
+
+  dt {
+    color: var(--fold-color-text-muted);
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.oac-muted {
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+}

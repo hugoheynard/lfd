@@ -10,7 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { orderOfferNatureLabel, type AdminOrderView } from '@lfd/contracts';
-import { OrderDetail, OrderDetailHead } from '@lfd/b2b-ui/order';
+import { OrderDetail, OrderDetailHead, type OrderSupplementOf } from '@lfd/b2b-ui/order';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,
@@ -38,6 +38,7 @@ import { OrderShortfallBanner } from '../order-shortfall-banner/order-shortfall-
 import { OrderShortfallDecision } from '../order-shortfall-decision/order-shortfall-decision';
 import { OrderShortfallLetter } from '../order-shortfall-letter/order-shortfall-letter';
 import { OrderBackorderCard } from '../order-backorder-card/order-backorder-card';
+import { OrderAdjustmentCard } from '../order-adjustment-card/order-adjustment-card';
 import { OrderBackorderOrigin } from '../order-backorder-origin/order-backorder-origin';
 import { OrderDeliveredAmounts } from '../order-delivered-amounts/order-delivered-amounts';
 import { OrderDepartureHead } from '../order-departure-head/order-departure-head';
@@ -98,6 +99,7 @@ type LoadState = 'loading' | 'ready' | 'error';
     OrderShortfallDecision,
     OrderShortfallLetter,
     OrderBackorderCard,
+    OrderAdjustmentCard,
     OrderBackorderOrigin,
     OrderDeliveredAmounts,
     OrderDepartureHead,
@@ -162,6 +164,14 @@ export class OrderViewComponent {
   protected readonly staffTrail = computed(() => {
     const order = this.order();
     return order === null ? null : staffTrailOf(order);
+  });
+
+  /** Un complément : son avancement, son retrait et son acheminement sont ceux de l'origine. */
+  protected readonly supplementOf = computed<OrderSupplementOf | null>(() => {
+    const adjustments = this.order()?.adjustments;
+    return adjustments?.role === 'supplement'
+      ? { originNumber: adjustments.origin.orderNumber, recordedAt: adjustments.recordedAt }
+      : null;
   });
 
   /** Qui a pris la commande — la première étape de l'avancement. */

@@ -60,6 +60,31 @@ describe('OrderMasthead — l’en-tête staff d’une commande', () => {
     );
   });
 
+  it('un complément part « Avec la commande ORD-48 », le jour gardé', () => {
+    const supplement = adminOrder({
+      adjustments: {
+        role: 'supplement',
+        origin: { orderId: 'ord_48', orderNumber: 'ORD-48', receivedOn: '2026-11-24' },
+        gesture: 'supplement',
+        recordedAt: '2026-11-26T09:00:00.000Z',
+        reason: 'Oubli — un sac',
+        approval: null,
+      },
+    });
+    expect(
+      squash(render(supplement).querySelector('[data-om-line="fulfillment"]')?.textContent),
+    ).toBe('Avec la commande ORD-48, le 24 novembre 2026');
+  });
+
+  it('une origine garde son acheminement', () => {
+    const origin = adminOrder({
+      adjustments: { role: 'origin', supplements: [], corrections: [] },
+    });
+    expect(squash(render(origin).querySelector('[data-om-line="fulfillment"]')?.textContent)).toBe(
+      'Retrait · La Folie Bakery, le 24 novembre 2026',
+    );
+  });
+
   it('ne répète pas les dates de passation', () => {
     expect(render().textContent).not.toContain('Passée le');
   });

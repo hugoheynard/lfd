@@ -40,6 +40,11 @@
 
       @if (bar(); as activeBar) {
         <fold-tab-panel class="ov-panel" [tabs]="activeBar" key="detail" data-tab="detail">
+          <!-- Le rattrapage, EN TÊTE : un complément, ou les rattrapages faits sur
+               cette commande. Rien pour une commande sans rattrapage. -->
+          @if (o.adjustments; as adjustments) {
+            <app-order-adjustment-card [adjustments]="adjustments" />
+          }
           <!-- La décision du départ, EN TÊTE : qui, quand, ce qui part, le reliquat.
                Rien pour une commande sans décision. -->
           @if (o.shortfall?.decision) {
@@ -64,6 +69,7 @@
             [showDocuments]="false"
             [entryStep]="entryStep()"
             [staffTrail]="staffTrail()"
+            [supplementOf]="supplementOf()"
             [framed]="true"
             [lineBadges]="limitBadges()"
             [departed]="departed()"

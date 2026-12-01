@@ -8,6 +8,7 @@ export type {
   OrderDocument,
   OrderEntryStep,
   OrderStaffTrail,
+  OrderSupplementOf,
 } from './order-detail/order-detail';
 export { ORDER_DOC_ORDER_SHEET, ORDER_DOC_INVOICE, orderDocuments } from './order-documents';
 export { renderOrderSheetText, orderSheetFileName } from './order-sheet-text';

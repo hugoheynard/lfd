@@ -1,0 +1,99 @@
+@if (supplement(); as s) {
+  <fold-card data-adjustment-card="supplement">
+    <fold-element-title
+      variant="title"
+      title="Rattrapage"
+      [level]="2"
+      [subtitle]="gestureLabel(s.gesture)"
+    />
+    <div class="oac-body">
+      <p class="oac-line" data-adjustment-origin>
+        Complément de la commande
+        <a [routerLink]="['/commandes', s.origin.orderId]" data-adjustment-origin-link>{{
+          s.origin.orderNumber
+        }}</a>
+      </p>
+      @if (s.pairs && s.pairs.length > 0) {
+        <ul class="oac-list" aria-label="Articles remplacés" data-adjustment-pairs>
+          @for (pair of s.pairs; track $index) {
+            <li>{{ pairLabel(pair) }}</li>
+          }
+        </ul>
+      }
+      <dl class="oac-facts">
+        @if (s.pricing; as pricing) {
+          <div class="oac-fact">
+            <dt>Prix</dt>
+            <dd data-adjustment-pricing>{{ pricingLabel(pricing) }}</dd>
+          </div>
+        }
+        @if (ceilingLabel(s.ceilingCents); as ceiling) {
+          <div class="oac-fact">
+            <dt>Remise de plafond</dt>
+            <dd data-adjustment-ceiling>{{ ceiling }}</dd>
+          </div>
+        }
+        <div class="oac-fact">
+          <dt>Motif</dt>
+          <dd data-adjustment-reason>{{ s.reason }}</dd>
+        </div>
+      </dl>
+      @if (approvalLine(s.approval); as line) {
+        <p class="oac-line oac-muted" data-adjustment-approval>{{ line }}</p>
+      }
+    </div>
+  </fold-card>
+} @else if (origin(); as o) {
+  <fold-card data-adjustment-card="origin">
+    <fold-element-title variant="title" title="Rattrapages sur cette commande" [level]="2" />
+    <div class="oac-body">
+      @if (o.supplements.length > 0) {
+        <section class="oac-group" aria-labelledby="oac-supplements-title">
+          <h3 class="oac-heading" id="oac-supplements-title">Compléments</h3>
+          <ul class="oac-list" data-adjustment-supplements>
+            @for (supplement of o.supplements; track supplement.orderId) {
+              <li>
+                <a
+                  [routerLink]="['/commandes', supplement.orderId]"
+                  data-adjustment-supplement-link
+                  >{{ supplement.orderNumber }}</a
+                >
+                — {{ gestureLabel(supplement.gesture) }}, le {{ at(supplement.recordedAt) }}
+              </li>
+            }
+          </ul>
+        </section>
+      }
+      @if (o.corrections.length > 0) {
+        <section class="oac-group" aria-labelledby="oac-corrections-title">
+          <h3 class="oac-heading" id="oac-corrections-title">Corrections du livré</h3>
+          <ul class="oac-list" data-adjustment-corrections>
+            @for (correction of o.corrections; track $index) {
+              <li class="oac-correction" data-adjustment-correction>
+                <span class="oac-correction-head">
+                  Le {{ at(correction.recordedAt) }}
+                  <fold-badge
+                    [variant]="correction.current ? 'success' : 'neutral'"
+                    [content]="correction.current ? 'En vigueur' : 'Remplacée'"
+                    data-adjustment-correction-state
+                  />
+                </span>
+                <span>{{ correction.reason }}</span>
+                @if (correction.supplementOrderId; as supplementId) {
+                  <a
+                    [routerLink]="['/commandes', supplementId]"
+                    data-adjustment-correction-supplement
+                    >Voir le complément</a
+                  >
+                }
+                @if (approvalLine(correction.approval); as line) {
+                  <span class="oac-muted" data-adjustment-approval>{{ line }}</span>
+                }
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+  </fold-card>
+}

@@ -28,6 +28,7 @@ import {
 
 import {
   formatCents,
+  formatOrderDate,
   formatOrderInstant,
   formatMillicents,
   formatVatPercent,
@@ -88,6 +89,33 @@ export interface OrderEntryStep {
 export interface OrderStaffTrail {
   readonly revisions: readonly (OrderEntryStep & { readonly at: string })[];
   readonly cancellation: OrderEntryStep | null;
+}
+
+/**
+ * **Une commande de complément**, côté staff : née livrée à la validation d'un
+ * rattrapage, elle part avec sa commande d'origine. Son avancement se réduit à
+ * « Ajoutée après coup », son retrait se dit au jour (l'heure n'est pas
+ * connue), et son acheminement est celui de l'origine.
+ */
+export interface OrderSupplementOf {
+  /** La référence de la commande d'origine (« ORD-48 »). */
+  readonly originNumber: string;
+  /** ISO 8601 : l'écriture du complément. */
+  readonly recordedAt: string;
+}
+
+/** L'unique jalon d'un complément. */
+function supplementStepOf(supplement: OrderSupplementOf): TimelineStep {
+  return {
+    key: 'supplement',
+    label: `Ajoutée après coup le ${formatOrderInstant(supplement.recordedAt)}`,
+    state: 'done',
+    icon: 'package-check',
+    tracked: true,
+    detail: `livrée avec la commande ${supplement.originNumber}`,
+    at: null,
+    expectedAt: null,
+  };
 }
 
 /**
@@ -293,6 +321,17 @@ export class OrderDetail {
   readonly staffTrail = input<OrderStaffTrail | null>(null);
 
   /**
+   * **Cette commande est un complément** — cf. {@link OrderSupplementOf}.
+   * `null` par défaut, et ignoré hors de `audience="staff"`.
+   */
+  readonly supplementOf = input<OrderSupplementOf | null>(null);
+
+  /** Le complément, côté staff seulement. */
+  private readonly staffSupplement = computed(() =>
+    this.audience() === 'staff' ? this.supplementOf() : null,
+  );
+
+  /**
    * **Les blocs en cartes fold** (`fold-card` + `lfd-section-title`) — la
    * composition et le rail. Faux par défaut : la
    * boutique garde ses sections ; le back-office aligne ces blocs sur ses
@@ -356,7 +395,9 @@ export class OrderDetail {
   /** « Retirée le 12 août, 09:14 », ou `null` tant que la remise n'a pas eu lieu. */
   protected readonly handedOverAt = computed<string | null>(() => {
     const at = this.order().handedOverAt;
-    return at === null ? null : formatOrderInstant(at);
+    if (at === null) return null;
+    // Un complément est né livré : l'instant écrit n'est qu'un jour.
+    return this.staffSupplement() === null ? formatOrderInstant(at) : formatOrderDate(at);
   });
 
   /**
@@ -369,6 +410,10 @@ export class OrderDetail {
     const steps = buildTimeline(this.order(), this.audience());
     if (this.audience() !== 'staff') {
       return steps;
+    }
+    const supplement = this.staffSupplement();
+    if (supplement !== null) {
+      return [supplementStepOf(supplement)];
     }
     const entry = this.entryStep();
     const trail = this.staffTrail();
@@ -404,6 +449,10 @@ export class OrderDetail {
   }
 
   protected readonly fulfillment = computed(() => {
+    const supplement = this.staffSupplement();
+    if (supplement !== null) {
+      return `Avec la commande ${supplement.originNumber}`;
+    }
     const order = this.order();
     return fulfillmentLabel(order.fulfillmentMethod, order.pickupAddress?.label);
   });
