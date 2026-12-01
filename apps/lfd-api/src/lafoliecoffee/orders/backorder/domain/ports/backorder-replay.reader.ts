@@ -1,4 +1,5 @@
 import type { ReplayableOrder } from "../../../domain/services/basket-discount-replay.js";
+import type { ExternalOrderNumber } from "../../../domain/value-objects/external-order-number.js";
 import type { OrderLineSnapshot } from "../../../domain/value-objects/order-line.js";
 
 /**
@@ -12,6 +13,11 @@ export interface BackorderOriginReplay {
   readonly originOrderNumber: string;
   readonly lines: readonly OrderLineSnapshot[];
   readonly replayable: ReplayableOrder;
+  /**
+   * La référence de commande du client, `null` sans référence : la commande
+   * née du reliquat la reprend telle quelle (X14).
+   */
+  readonly externalOrderNumber: ExternalOrderNumber | null;
 }
 
 /**

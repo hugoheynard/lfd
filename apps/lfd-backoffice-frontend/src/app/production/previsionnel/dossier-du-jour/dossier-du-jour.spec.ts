@@ -42,6 +42,7 @@ const SHEET: AtelierSheet = {
   origin: 'self_service',
   issuedAt: '2026-09-07T04:00:00.000Z',
   revision: 0,
+  externalOrderNumber: null,
   lines: [{ sku: 'CRO', productName: 'Croissant', quantity: 12 }],
 };
 

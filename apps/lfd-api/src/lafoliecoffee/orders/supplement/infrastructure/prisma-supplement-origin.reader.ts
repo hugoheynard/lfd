@@ -3,6 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../../../../platform/database/prisma.service.js";
 import { offerMarkOf, settlementRegimeOf } from "../../domain/services/settlement-regime.js";
 import { BudgetCommitment } from "../../domain/value-objects/budget-commitment.js";
+import { ExternalOrderNumber } from "../../domain/value-objects/external-order-number.js";
 import { refundPositionOf } from "../../domain/value-objects/refund-position.js";
 import {
   REVISABLE_ORDER_SELECT,
@@ -16,7 +17,7 @@ import {
 /**
  * Ce que le complément lit de son origine : la lecture d'une révision — son
  * identité figée, ses lignes, ses remises à rejouer —, plus la passation, la
- * remise, le solde et l'engagement budgétaire.
+ * remise, le solde, l'engagement budgétaire et la référence du client.
  */
 const SUPPLEMENT_ORIGIN_SELECT = {
   ...REVISABLE_ORDER_SELECT,
@@ -27,6 +28,7 @@ const SUPPLEMENT_ORIGIN_SELECT = {
   settledOn: true,
   budgetCommitmentNumber: true,
   budgetCommitmentServiceCode: true,
+  externalOrderNumber: true,
 } as const;
 
 /**
@@ -89,6 +91,7 @@ export class PrismaSupplementOriginReader extends SupplementOriginReader {
         row.budgetCommitmentNumber,
         row.budgetCommitmentServiceCode,
       ),
+      externalOrderNumber: ExternalOrderNumber.stored(row.externalOrderNumber),
       deliveryVatMode: order.deliveryVatMode,
       deliveryFeeAdjustment: order.deliveryFeeAdjustment,
       freeDeliveryThresholdCents: order.freeDeliveryThresholdCents,

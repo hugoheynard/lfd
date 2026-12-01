@@ -901,6 +901,18 @@ export const ACCOUNTS_PHRASES = {
   'company.identity_corrected': onClient('a corrigé l’identité légale ', 'of'),
   'company.chorus_routing_recorded': onClient('a relevé la fiche Chorus Pro ', 'of'),
   'company.chorus_service_recorded': onClient('a posé le service Chorus ', 'of'),
+  'company.external_order_number_set': (fact) =>
+    byActor(
+      fact,
+      [
+        text('a réglé « donne un numéro de commande » '),
+        ...client(fact, 'of'),
+        text(' : '),
+        value(fact.payload['own'] === true ? 'oui' : 'non'),
+        ...(fact.payload['sitesInherit'] === true ? [text(', ses sites aussi')] : []),
+      ],
+      ['subjectLabel', 'own', 'sitesInherit'],
+    ),
   'company.identity_edited': identityEdited,
   'company.payment_terms_granted': paymentTermsGranted,
   'company.payment_term_requested': paymentTermRequested,

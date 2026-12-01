@@ -233,6 +233,8 @@ export class PrismaOrderRepository extends OrderRepository {
             // L'engagement budgétaire d'un payeur public (P2) ; deux NULL sinon.
             budgetCommitmentNumber: state.budgetCommitmentNumber,
             budgetCommitmentServiceCode: state.budgetCommitmentServiceCode,
+            // La référence de commande donnée par le client (X3) ; NULL sinon.
+            externalOrderNumber: state.externalOrderNumber,
             lines: { create: lines.create },
             discounts: { create: discounts.create },
           },

@@ -454,6 +454,12 @@ const sheetCommonShape = {
   issuedAt: z.string().min(1),
   /** Nombre d'avenants appliqués depuis la passation. `0` = la commande d'origine. */
   revision: z.number().int().nonnegative(),
+  /**
+   * La référence de commande donnée par le client (son bon de commande),
+   * `null` sans référence. Le client la cherche pour rapprocher nos papiers
+   * de son bon ; elle ne remplace jamais `reference`.
+   */
+  externalOrderNumber: z.string().min(1).nullable(),
 } as const;
 
 interface SheetCommon {
@@ -466,6 +472,7 @@ interface SheetCommon {
   readonly origin: OrderOrigin;
   readonly issuedAt: string;
   readonly revision: number;
+  readonly externalOrderNumber: string | null;
 }
 
 /**

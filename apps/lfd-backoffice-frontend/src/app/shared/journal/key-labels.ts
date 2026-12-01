@@ -28,6 +28,8 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   payerCompanyId: 'Payeur',
   serviceCode: 'Code service',
   commitmentNumber: 'Numéro d’engagement',
+  siteOverrides: 'Dérogations des sites',
+  enabled: 'Coché',
   commitmentTiming: 'Moment de l’engagement',
   commitmentEndsOn: 'Engagement valable jusqu’au',
   absorbed: 'Commandes absorbées',
@@ -324,6 +326,7 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   // La modification d'une commande (`order.revised`, plan de modification, M1).
   revisedBy: 'Modifiée par',
   revisedByCustomer: 'Modifiée par le client',
+  correctedByCustomer: 'Corrigée par le client',
   revision: 'Révision',
   revisionId: 'Révision',
   role: 'Rôle',

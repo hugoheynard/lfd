@@ -90,6 +90,7 @@ export interface OrderRow extends FreeDeliveryRow {
   readonly note: string;
   readonly budgetCommitmentNumber: string | null;
   readonly budgetCommitmentServiceCode: string | null;
+  readonly externalOrderNumber: string | null;
   readonly subtotalCents: number;
   readonly discountCents: number;
   readonly discountAdjustment: Prisma.JsonValue | null;
@@ -146,6 +147,7 @@ export const ORDER_SELECT = {
   note: true,
   budgetCommitmentNumber: true,
   budgetCommitmentServiceCode: true,
+  externalOrderNumber: true,
   subtotalCents: true,
   discountCents: true,
   discountAdjustment: true,
@@ -406,6 +408,7 @@ export class PrismaOrderReader extends OrderReader {
         pickupAddress: true,
         deliveryAddressSnapshot: true,
         note: true,
+        externalOrderNumber: true,
         fromSubscriptionId: true,
         placedByStaffId: true,
         // L'acheminement CONVENU, figé à la passation. C'est lui qui dit le
@@ -472,6 +475,7 @@ export class PrismaOrderReader extends OrderReader {
       // paraissent dire deux choses.
       issuedAt: (row.revisedAt ?? row.createdAt).toISOString(),
       revision: row.revision,
+      externalOrderNumber: row.externalOrderNumber,
       lines: row.lines.map((line) => ({
         sku: line.sku,
         productName: line.productNameSnapshot,
@@ -494,6 +498,7 @@ interface ProductionRow {
   readonly pickupAddress: Prisma.JsonValue | null;
   readonly deliveryAddressSnapshot: Prisma.JsonValue | null;
   readonly note: string;
+  readonly externalOrderNumber: string | null;
   readonly fromSubscriptionId: string | null;
   readonly placedByStaffId: string | null;
   readonly revision: number;
@@ -597,6 +602,7 @@ export function toOrderView(row: OrderRow, refunds: OrderRefundsReading): OrderV
     fulfillment: fulfillmentOf(row.fulfillment),
     note: row.note,
     ...budgetCommitmentFieldOf(row.budgetCommitmentNumber, row.budgetCommitmentServiceCode),
+    ...(row.externalOrderNumber === null ? {} : { externalOrderNumber: row.externalOrderNumber }),
     subtotalCents: row.subtotalCents,
     discountCents: row.discountCents,
     discountAdjustment: parseAdjustment(row.discountAdjustment),

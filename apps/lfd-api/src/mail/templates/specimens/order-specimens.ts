@@ -37,6 +37,7 @@ const SHEET: ClientSheet = {
   origin: "self_service",
   issuedAt: "2026-09-07T06:00:00.000Z",
   revision: 0,
+  externalOrderNumber: null,
   customer: {
     tradeName: `${SPECIMEN_MARK} — Hôtel des Trois Ponts`,
     legalName: `${SPECIMEN_MARK} — SAS des Trois Ponts`,

@@ -620,6 +620,18 @@ export type {
   ChorusRoutingView,
   CommitmentTiming,
 } from "./chorus-routing.js";
+export {
+  EXTERNAL_ORDER_NUMBER_ERRORS,
+  EXTERNAL_ORDER_NUMBER_MAX_LENGTH,
+  correctExternalOrderNumberPayloadSchema,
+  externalOrderNumberScopePayloadSchema,
+} from "./external-order-number.js";
+export type {
+  CorrectExternalOrderNumberPayload,
+  ExternalOrderNumberScopePayload,
+  ExternalOrderNumberScopeView,
+  ExternalOrderNumberSiteView,
+} from "./external-order-number.js";
 export { inHousePayerPayloadSchema } from "./in-house-payer.js";
 export type { InHousePayerPayload, InHousePayerView } from "./in-house-payer.js";
 export type {

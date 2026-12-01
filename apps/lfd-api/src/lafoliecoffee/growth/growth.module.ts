@@ -29,6 +29,7 @@ import { OnOrderRevised } from "./application/handlers/on-order-revised.handler.
 import { OnOrderShortfallDecided } from "./application/handlers/on-order-shortfall-decided.handler.js";
 import { OnPackingShortfallReportedActivity } from "./application/handlers/on-packing-shortfall-reported.handler.js";
 import { OnOrderBudgetCommitmentCorrected } from "./application/handlers/on-order-budget-commitment-corrected.handler.js";
+import { OnOrderExternalNumberCorrected } from "./application/handlers/on-order-external-number-corrected.handler.js";
 import { OnOrderOffered } from "./application/handlers/on-order-offered.handler.js";
 import { OnOrderOfferRevalued } from "./application/handlers/on-order-offer-revalued.handler.js";
 import { OnOrderReady } from "./application/handlers/on-order-ready.handler.js";
@@ -257,6 +258,7 @@ import { PrismaLeadScoreStore } from "./infrastructure/prisma-lead-score.store.j
     OnOrderShortfallDecided,
     OnPackingShortfallReportedActivity,
     OnOrderBudgetCommitmentCorrected,
+    OnOrderExternalNumberCorrected,
     OnOrderOffered,
     OnOrderOfferRevalued,
     OnOrderHandedOver,

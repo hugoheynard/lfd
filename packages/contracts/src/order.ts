@@ -554,6 +554,14 @@ export const placeOrderPayloadSchema = z
      * privé. Cf. `budgetCommitmentPayloadSchema`.
      */
     budgetCommitment: budgetCommitmentPayloadSchema.optional(),
+    /**
+     * La référence de commande donnée par le client (son bon de commande), ou
+     * absente. Le serveur la refuse quand la société qui commande ne donne
+     * pas de référence (réglage décoché) ; vide, elle est ignorée. Hors de
+     * l'empreinte d'idempotence, comme la note. Cf.
+     * `correctExternalOrderNumberPayloadSchema`.
+     */
+    externalOrderNumber: z.string("référence de commande : un texte").optional(),
     ...orderContentShape,
   })
   .refine(hasAddressWhenDelivered, deliveryAddressIssue())
@@ -891,6 +899,12 @@ export interface OrderView {
    * corrigé depuis ; absent pour toute commande qui n'en porte pas.
    */
   readonly budgetCommitment?: BudgetCommitmentView;
+  /**
+   * La référence de commande donnée par le client, saisie à la passation,
+   * héritée de la commande d'origine ou corrigée depuis ; absente quand la
+   * commande n'en porte pas.
+   */
+  readonly externalOrderNumber?: string;
   /** Sous-total marchandises **HT**, en centimes. */
   readonly subtotalCents: number;
   /** Remise (retrait) déduite du sous-total, en centimes. `0` si aucune. */
@@ -1297,6 +1311,8 @@ export interface CustomerOrderView {
    * organisme public : le client les a saisis, il les relit. Absent sinon.
    */
   readonly budgetCommitment?: BudgetCommitmentView;
+  /** Sa référence de commande, qu'il relit et corrige ; absente quand la commande n'en porte pas. */
+  readonly externalOrderNumber?: string;
 }
 
 /**
@@ -1393,6 +1409,9 @@ export function toCustomerOrder(view: OrderView): CustomerOrderView {
     ...(view.ttcTerms === undefined ? {} : { ttcTerms: view.ttcTerms }),
     ...(view.ttcByRate === undefined ? {} : { ttcByRate: view.ttcByRate }),
     ...(view.budgetCommitment === undefined ? {} : { budgetCommitment: view.budgetCommitment }),
+    ...(view.externalOrderNumber === undefined
+      ? {}
+      : { externalOrderNumber: view.externalOrderNumber }),
   };
 }
 

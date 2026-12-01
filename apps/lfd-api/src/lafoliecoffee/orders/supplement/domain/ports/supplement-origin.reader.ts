@@ -13,6 +13,7 @@ import type {
 } from "../../../domain/entities/order-shapes.js";
 import type { ReplayableOrder } from "../../../domain/services/basket-discount-replay.js";
 import type { BudgetCommitment } from "../../../domain/value-objects/budget-commitment.js";
+import type { ExternalOrderNumber } from "../../../domain/value-objects/external-order-number.js";
 import type { OrderBuyerKind } from "../../../domain/value-objects/order-buyer-kind.js";
 import type { OrderLineSnapshot } from "../../../domain/value-objects/order-line.js";
 import type { OrderSupply } from "../../../domain/value-objects/order-supply.js";
@@ -49,6 +50,8 @@ export interface SupplementOriginRecord {
   /** `null` : une commande d'avant les CGV figées. */
   readonly salesTerms: OrderSalesTerms | null;
   readonly budgetCommitment: BudgetCommitment | null;
+  /** La référence de commande du client, `null` sans référence. */
+  readonly externalOrderNumber: ExternalOrderNumber | null;
   /** `null` : une commande d'avant le mode figé. */
   readonly deliveryVatMode: DeliveryVatMode | null;
   /** Le barème de livraison figé, sa zone étant `fulfillment.deliveryZoneId`. */

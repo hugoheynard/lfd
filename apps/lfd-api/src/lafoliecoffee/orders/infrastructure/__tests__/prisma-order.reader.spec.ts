@@ -22,6 +22,7 @@ function row(overrides: Partial<OrderRow> = {}): OrderRow {
     note: "",
     budgetCommitmentNumber: null,
     budgetCommitmentServiceCode: null,
+    externalOrderNumber: null,
     subtotalCents: 10_000,
     discountCents: 1_000,
     discountAdjustment: null,
@@ -111,6 +112,18 @@ describe("toOrderView — l'engagement budgétaire (P2)", () => {
     );
 
     expect(view.budgetCommitment).toEqual({ number: "1300012345", serviceCode: "" });
+  });
+});
+
+describe("toOrderView — la référence de commande du client (X3)", () => {
+  it("absente quand la commande n'en porte pas", () => {
+    expect(toOrderView(row(), NO_REFUNDS)).not.toHaveProperty("externalOrderNumber");
+  });
+
+  it("servie telle qu'elle est rangée", () => {
+    const view = toOrderView(row({ externalOrderNumber: "PO-2026-0778" }), NO_REFUNDS);
+
+    expect(view.externalOrderNumber).toBe("PO-2026-0778");
   });
 });
 

@@ -33,6 +33,11 @@ import { CustomerCancellationDeadline } from "../../cancellation/application/ser
 import { OrderDrafting } from "../services/order-drafting.service.js";
 import { commitOrderBudget } from "../services/order-budget-commitment.js";
 import { PayerCommitmentRequirements } from "../../domain/ports/payer-commitment-requirements.js";
+import {
+  ExternalOrderNumberPolicy,
+  NO_EXTERNAL_ORDER_NUMBER,
+} from "../../domain/ports/external-order-number-policy.js";
+import { takeExternalOrderNumber } from "../services/order-external-order-number.js";
 import { OrderIntake } from "../services/order-intake.service.js";
 import { OrderCardRetrieval } from "../../domain/ports/order-card-payments.js";
 import { orderCardSubject } from "../services/order-card-subject.js";
@@ -83,6 +88,8 @@ export class PlaceOrderHandler implements ICommandHandler<PlaceOrderCommand, Pla
     private readonly consent: OrderMarketingConsent,
     private readonly commitments: PayerCommitmentRequirements,
     private readonly recipients: OrderRecipientReader,
+    // Facultatif pour les doubles des suites ; Nest l'injecte toujours.
+    private readonly externalOrderNumbers: ExternalOrderNumberPolicy = NO_EXTERNAL_ORDER_NUMBER,
   ) {}
 
   /**
@@ -190,6 +197,14 @@ export class PlaceOrderHandler implements ICommandHandler<PlaceOrderCommand, Pla
     // L'engagement budgétaire d'un payeur public (E2′) : refusé ici, avant
     // toute intention, s'il manque alors qu'il est exigé.
     await commitOrderBudget(order, payload.budgetCommitment, this.commitments);
+    // La référence de commande du client (X4) : refusée ici, avant toute
+    // intention, si la société qui commande n'en donne pas.
+    await takeExternalOrderNumber(
+      order,
+      companyId,
+      payload.externalOrderNumber,
+      this.externalOrderNumbers,
+    );
     // Le délai d'annulation du réglage d'AUJOURD'HUI, celui que les CGV ont
     // rappelé : figé avant l'écriture (Hugo, 2026-10-26).
     await this.cancellationDeadline.fixOn(order);

@@ -212,6 +212,24 @@ export const ACCOUNTS_AND_CARTS_FACTS = {
     commitmentNumber: z.string(),
     commitmentEndsOn: day().nullable(),
   }),
+  /**
+   * L'équipe règle « ce client donne un numéro de commande » (plan
+   * `plan-numero-de-commande-externe.md`, X2 et X19) : la valeur propre de la
+   * société (`own`), « concerne aussi ses sites » (`sitesInherit`), et les
+   * dérogations de ses sites qui changent, chacun sous son nom du moment —
+   * `null` : la dérogation est retirée, le site suit son principal. Le sujet
+   * est la société réglée.
+   */
+  "company.external_order_number_set": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      own: z.boolean(),
+      sitesInherit: z.boolean(),
+      siteOverrides: z.array(
+        z.strictObject({ company: named("company"), enabled: z.boolean().nullable() }),
+      ),
+    }),
+  ),
   "company.identity_corrected": labelled({
     raisonSociale: z.string(),
     formeJuridique: z.string(),

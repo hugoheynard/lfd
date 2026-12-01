@@ -56,6 +56,8 @@ export const ACCOUNT_FACTS = {
   chorusRoutingRecorded: "company.chorus_routing_recorded",
   /** Un agent pose la fiche du service Chorus d'une société qui commande. */
   chorusServiceRecorded: "company.chorus_service_recorded",
+  /** L'équipe règle « ce client donne un numéro de commande », pour la société et ses sites. */
+  externalOrderNumberSet: "company.external_order_number_set",
   /** Un agent accorde (ou retire) des délais de paiement. */
   paymentTermsGranted: "company.payment_terms_granted",
   /** Un agent suspend, réactive ou résilie le compte. */

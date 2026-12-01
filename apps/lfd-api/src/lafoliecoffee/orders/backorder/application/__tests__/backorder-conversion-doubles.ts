@@ -2,6 +2,7 @@ import type { CartAdjustment } from "@lfd/contracts";
 import { lineTotalCents, pieces } from "@lfd/money";
 
 import type { RevisableDiscount } from "../../../domain/services/basket-discount-replay.js";
+import type { ExternalOrderNumber } from "../../../domain/value-objects/external-order-number.js";
 import type { OrderLineSnapshot } from "../../../domain/value-objects/order-line.js";
 import { Backorder, type BackorderSnapshot } from "../../domain/entities/backorder.js";
 import {
@@ -123,6 +124,7 @@ export function originReplay(
   over: {
     readonly lines?: readonly OrderLineSnapshot[];
     readonly discounts?: readonly RevisableDiscount[];
+    readonly externalOrderNumber?: ExternalOrderNumber | null;
   } = {},
 ): BackorderOriginReplay {
   return {
@@ -136,6 +138,7 @@ export function originReplay(
       discountCents: 0,
       discountTtcCents: null,
     },
+    externalOrderNumber: over.externalOrderNumber ?? null,
   };
 }
 

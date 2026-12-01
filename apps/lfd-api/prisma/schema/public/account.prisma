@@ -339,14 +339,16 @@ model Company {
   clientNotebook ClientNotebook?
 
   /// La fiche Chorus Pro d'un organisme public — au plus une.
-  chorusRouting    CompanyChorusRouting?
+  chorusRouting       CompanyChorusRouting?
   /// La nature « maison » du payeur — présente : c'est un de nos restaurants.
-  inHouse          PayerInHouse[]
+  inHouse             PayerInHouse[]
   /// Les récapitulatifs des BL d'un restaurant maison, et leurs issues mensuelles.
-  inHouseRecaps    InHouseRecap[]
-  inHouseRecapRuns InHouseRecapRun[]
+  inHouseRecaps       InHouseRecap[]
+  inHouseRecapRuns    InHouseRecapRun[]
   /// La fiche du service Chorus de la société qui commande — au plus une.
-  chorusService    CompanyChorusService?
+  chorusService       CompanyChorusService?
+  /// Le réglage « ce client donne un numéro de commande » — au plus un.
+  externalOrderNumber CompanyExternalOrderNumber?
 
   // Unicité du SIRET : index PARTIEL (`siret <> ''`), donc invisible du schéma
   // Prisma — il vit dans la migration `20260811160000_unicite_siret_et_interlocuteur`.
@@ -501,6 +503,31 @@ model CompanyChorusService {
   recordedByRole    String    @default("") @map("recorded_by_role")
 
   @@map("company_chorus_service")
+  @@schema("public")
+}
+
+/// **« Ce client donne un numéro de commande »** — le réglage d'une société
+/// (plan `documentation/commandes/passation/plan-numero-de-commande-externe.md`,
+/// X1). Sur un principal : sa valeur propre et « concerne aussi ses sites ».
+/// Sur un site : une dérogation, qui l'emporte sur l'héritage. La valeur
+/// effective se lit dans cet ordre : la valeur propre, sinon `sites_inherit`
+/// du principal au moment de la lecture, sinon non.
+model CompanyExternalOrderNumber {
+  companyId         String   @id @map("company_id")
+  company           Company  @relation(fields: [companyId], references: [id])
+  /// La valeur PROPRE ; NULL : aucune — un site suit alors son principal.
+  enabled           Boolean?
+  /// « Concerne aussi ses sites » — n'a de sens que sur un principal
+  /// (l'agrégat refuse `true` sur un site).
+  sitesInherit      Boolean  @default(false) @map("sites_inherit")
+  recordedAt        DateTime @map("recorded_at") @db.Timestamptz(3)
+  /// L'id de fiche de l'agent — sans clé étrangère, comme les autres traces.
+  recordedByStaffId String   @map("recorded_by_staff_id")
+  /// Instantanés à l'instant du geste, vides si l'annuaire ne connaît pas l'agent.
+  recordedByName    String   @default("") @map("recorded_by_name")
+  recordedByRole    String   @default("") @map("recorded_by_role")
+
+  @@map("company_external_order_number")
   @@schema("public")
 }
 

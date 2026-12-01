@@ -231,6 +231,10 @@ import { AdminCompanyChorusRoutingController } from "./http/admin-company-chorus
 import { RecordChorusRoutingHandler } from "./application/commands/record-chorus-routing.handler.js";
 import { ChorusRoutingRepository } from "./domain/ports/chorus-routing.repository.js";
 import { PrismaChorusRoutingRepository } from "./infrastructure/prisma-chorus-routing.repository.js";
+import {
+  EXTERNAL_ORDER_NUMBER_CONTROLLERS,
+  EXTERNAL_ORDER_NUMBER_PROVIDERS,
+} from "./external-order-number.providers.js";
 import { AdminCompanyChorusServiceController } from "./http/admin-company-chorus-service.controller.js";
 import { RecordChorusServiceHandler } from "./application/commands/record-chorus-service.handler.js";
 import { ChorusServiceRepository } from "./domain/ports/chorus-service.repository.js";
@@ -379,8 +383,10 @@ import { PrismaPrincipalSitesMenuReader } from "./infrastructure/prisma-principa
     AdminCompanyInHouseController,
     CompanySitesMenuController,
     AdminCompanySitesMenuController,
+    ...EXTERNAL_ORDER_NUMBER_CONTROLLERS,
   ],
   providers: [
+    ...EXTERNAL_ORDER_NUMBER_PROVIDERS,
     CompaniesVersionSource,
     PruneCompanyChangesHandler,
     { provide: CompanyChangeVersionReader, useClass: PrismaCompanyChangeVersionReader },

@@ -252,6 +252,7 @@ function sheetOf(
     origin: "self_service",
     issuedAt: now.toISOString(),
     revision: 0,
+    externalOrderNumber: state.externalOrderNumber,
     audience: "client",
     customer: variant === "pro" ? PRO_CUSTOMER : PUBLIC_CUSTOMER,
     variant,

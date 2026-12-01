@@ -1575,6 +1575,33 @@
       "information": false
     },
     {
+      "colonne": "public.company_external_order_number.recorded_by_name",
+      "personne": "staff",
+      "categorie": "identite",
+      "finalite": "Nom figé de l'agent qui a réglé « ce client donne un numéro de commande » (valeur propre, « concerne aussi ses sites », dérogation d'un site), lisible même si la fiche staff change.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "public.company_external_order_number.recorded_by_role",
+      "personne": "staff",
+      "categorie": "identite",
+      "finalite": "Fonction figée de l'agent qui a réglé « ce client donne un numéro de commande », lisible même si la fiche staff change.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "public.company_external_order_number.recorded_by_staff_id",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a réglé « ce client donne un numéro de commande » (`recorded_by_staff_id`) sur `company_external_order_number`.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "public.companies.declared_by_staff_id",
       "personne": "staff",
       "categorie": "auteur-geste",

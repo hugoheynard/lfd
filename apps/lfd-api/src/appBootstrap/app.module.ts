@@ -14,6 +14,7 @@ import { NegotiatedScopeModule } from "./negotiated-scope.module.js";
 import { PeriodQuoteCommitmentModule } from "./period-quote-commitment.module.js";
 import { QuoteMercurialeModule } from "./quote-mercuriale.module.js";
 import { PayerCommitmentRequirementsModule } from "./payer-commitment-requirements.module.js";
+import { ExternalOrderNumberPolicyModule } from "./external-order-number-policy.module.js";
 import { AlertsModule } from "../lafoliecoffee/alerts/alerts.module.js";
 import { ClientNotesModule } from "../lafoliecoffee/client-notes/client-notes.module.js";
 import { SubAccountNoticesModule } from "../lafoliecoffee/sub-account-notices/sub-account-notices.module.js";
@@ -341,6 +342,7 @@ import { DevImpersonation } from "../platform/auth/dev-impersonation.js";
     QuoteMercurialeModule,
     PeriodQuoteCommitmentModule,
     PayerCommitmentRequirementsModule,
+    ExternalOrderNumberPolicyModule,
     OrderPricingModule,
     // La façade de lecture du prix. Après Orders, dont elle emprunte la recette.
     PricerModule,

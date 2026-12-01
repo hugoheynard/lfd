@@ -244,6 +244,49 @@ function orderBudgetCommitmentCorrected(fact: PhraseFact): Said {
   );
 }
 
+/** « PO-778 », ou « aucune » quand la commande n'en portait pas. */
+function externalNumberOf(raw: unknown): Segment[] {
+  const number = optional(raw);
+  return number === null ? [text('aucune')] : [value(number)];
+}
+
+/**
+ * La référence de commande donnée par le client, corrigée (plan du numéro de
+ * commande externe, X5) : « Marie D. a corrigé la réf. de commande du client
+ * sur la commande ORD-7 : de aucune à PO-778 », ou « Jean D. a corrigé la
+ * référence de sa commande ORD-7 : … » quand c'est le client.
+ */
+function orderExternalNumberCorrected(fact: PhraseFact): Said {
+  const number = name(orDash(fact.payload['orderNumber']));
+  const change = fromTo(
+    externalNumberOf(fact.payload['before']),
+    externalNumberOf(fact.payload['after']),
+  );
+  if (fact.payload['correctedBy'] === null) {
+    return said(
+      [
+        ...citePerson(fact.payload['correctedByCustomer'], 'Un client'),
+        text(' a corrigé la référence de sa commande '),
+        number,
+        text(' : '),
+        ...change,
+      ],
+      ['orderNumber', 'correctedBy', 'correctedByCustomer', 'before', 'after'],
+    );
+  }
+  return staffGesture(
+    fact,
+    'correctedBy',
+    [
+      text(' a corrigé la réf. de commande du client sur la commande '),
+      number,
+      text(' : '),
+      ...change,
+    ],
+    ['orderNumber', 'before', 'after'],
+  );
+}
+
 /** « une dégustation », « un geste commercial »… — `null` hors du registre. */
 function offerNatureOf(raw: unknown): string | null {
   const known = ORDER_OFFER_NATURES.find((nature) => nature.key === raw);
@@ -598,6 +641,7 @@ export const ORDERS_PHRASES = {
   'order.cancelled': orderCancelled,
   'order.revised': orderRevised,
   'order.budget_commitment_corrected': orderBudgetCommitmentCorrected,
+  'order.external_number_corrected': orderExternalNumberCorrected,
   'order.offered': orderOffered,
   'order.offer_revalued': orderOfferRevalued,
   'order.shortfall_decided': orderShortfallDecided,

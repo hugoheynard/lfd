@@ -2,6 +2,7 @@ import { cartAdjustmentSchema } from "@lfd/contracts";
 import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../../platform/database/prisma.service.js";
+import { ExternalOrderNumber } from "../../domain/value-objects/external-order-number.js";
 import {
   frozenLabelOf,
   REVISABLE_ORDER_DISCOUNTS_SELECT,
@@ -38,6 +39,7 @@ export class PrismaBackorderReplayReader extends BackorderReplayReader {
         discountLabel: true,
         discountCents: true,
         discountTtcCents: true,
+        externalOrderNumber: true,
         lines: { select: REVISABLE_LINE_SELECT, orderBy: { sku: "asc" } },
         discounts: REVISABLE_ORDER_DISCOUNTS_SELECT,
       },
@@ -61,6 +63,7 @@ export class PrismaBackorderReplayReader extends BackorderReplayReader {
         discountCents: row.discountCents,
         discountTtcCents: row.discountTtcCents,
       },
+      externalOrderNumber: ExternalOrderNumber.stored(row.externalOrderNumber),
     };
   }
 }

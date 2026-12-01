@@ -65,6 +65,10 @@ import {
   ORDER_SHORTFALL_PROVIDERS,
 } from "./order-shortfall.providers.js";
 import {
+  ORDER_EXTERNAL_ORDER_NUMBER_CONTROLLERS,
+  ORDER_EXTERNAL_ORDER_NUMBER_PROVIDERS,
+} from "./order-external-order-number.providers.js";
+import {
   ORDER_BUDGET_COMMITMENT_CONTROLLERS,
   ORDER_BUDGET_COMMITMENT_PROVIDERS,
 } from "./order-budget-commitment.providers.js";
@@ -432,6 +436,7 @@ import { AdminSupervisionController } from "./http/admin-supervision.controller.
     ...CARD_INCREASE_CONTROLLERS,
     ...ORDER_SHORTFALL_CONTROLLERS,
     ...ORDER_BUDGET_COMMITMENT_CONTROLLERS,
+    ...ORDER_EXTERNAL_ORDER_NUMBER_CONTROLLERS,
     ...ORDER_REVIEW_CONTROLLERS,
     ...ORDER_SHORTFALL_REFUND_CONTROLLERS,
     OrdersController,
@@ -562,6 +567,7 @@ import { AdminSupervisionController } from "./http/admin-supervision.controller.
     ...ORDER_SHORTFALL_PROVIDERS,
     ...ORDER_BACKORDER_PROVIDERS,
     ...ORDER_BUDGET_COMMITMENT_PROVIDERS,
+    ...ORDER_EXTERNAL_ORDER_NUMBER_PROVIDERS,
     ...ORDER_REVIEW_PROVIDERS,
     VoucherRestitutionRefusal,
     // Lot C5 : la règle d'annulation et l'engagement comptable — le port est

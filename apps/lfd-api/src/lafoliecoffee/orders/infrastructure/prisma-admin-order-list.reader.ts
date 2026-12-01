@@ -53,6 +53,7 @@ const ADMIN_ROW_SELECT = {
   entryOrigin: true,
   entryShortcut: true,
   createdAt: true,
+  externalOrderNumber: true,
   company: {
     select: {
       raisonSociale: true,
@@ -199,12 +200,16 @@ function companyWhere(criteria: AdminOrderListCriteria): Prisma.OrderWhereInput 
   };
 }
 
-/** Un mot : dans la référence, la raison sociale, l'enseigne, le prénom ou le nom. */
+/**
+ * Un mot : dans la référence, la référence de commande du client (il appelle
+ * avec la sienne), la raison sociale, l'enseigne, le prénom ou le nom.
+ */
 function searchWhere(term: string): Prisma.OrderWhereInput {
   const contains = { contains: term, mode: "insensitive" } as const;
   return {
     OR: [
       { orderNumber: contains },
+      { externalOrderNumber: contains },
       { company: { raisonSociale: contains } },
       { company: { enseigne: contains } },
       { placedBy: { firstName: contains } },
@@ -286,5 +291,6 @@ function toAdminRow(row: AdminRow): AdminOrderRow {
         : companyDisplayName(row.company.parentCompany),
     origin: orderOriginOf(row),
     entryOrigin: orderEntryOriginOf(row),
+    externalOrderNumber: row.externalOrderNumber,
   };
 }

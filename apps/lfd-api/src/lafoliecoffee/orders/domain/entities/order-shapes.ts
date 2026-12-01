@@ -263,6 +263,12 @@ export interface OrderToPlace {
    */
   readonly budgetCommitmentNumber: string | null;
   readonly budgetCommitmentServiceCode: string | null;
+  /**
+   * La référence de commande donnée par le client (`Order.takeExternalOrderNumber`),
+   * `null` sans référence. Écrite par la passation ; corrigée ensuite par son
+   * propre geste (`OrderExternalOrderNumber`).
+   */
+  readonly externalOrderNumber: string | null;
   /** `null` sans principal ; sinon s'il voit le montant (Q1). */
   readonly principalSeesAmount: boolean | null;
   /** Qui commande, déduit par l'agrégat — cf. `clienteleOf` dans `order-fulfillment.ts`. */

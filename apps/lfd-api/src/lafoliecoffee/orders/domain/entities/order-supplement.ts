@@ -1,6 +1,7 @@
 import type { OrderFulfillment as AgreedFulfillment } from "@lfd/contracts";
 
 import type { BudgetCommitment } from "../value-objects/budget-commitment.js";
+import type { ExternalOrderNumber } from "../value-objects/external-order-number.js";
 import type { OrderBuyerKind } from "../value-objects/order-buyer-kind.js";
 import type { OrderPricingRequest, PricedDraftInput } from "./order-priced-draft.js";
 import type { OrderFulfillmentInput, OrderPrincipal, OrderSalesTerms } from "./order-shapes.js";
@@ -9,9 +10,10 @@ import type { OrderFulfillmentInput, OrderPrincipal, OrderSalesTerms } from "./o
  * **Ce qu'un complément recopie de sa commande d'origine**
  * (`le-pointage-et-les-rattrapages.md`, « L'entrée est recopiée de
  * l'origine, jamais relue au présent ») : qui commande et qui paie, par où
- * c'est parti, pour quel jour, sous quelles CGV, et l'engagement budgétaire.
- * Le même payeur et le même engagement mettent le complément sur la même
- * facture que son origine.
+ * c'est parti, pour quel jour, sous quelles CGV, l'engagement budgétaire et
+ * la référence de commande du client. Le même payeur et le même engagement
+ * mettent le complément sur la même facture que son origine ; la même
+ * référence le range sous le même bon du client.
  */
 export interface SupplementOrigin {
   readonly companyId: string;
@@ -26,6 +28,8 @@ export interface SupplementOrigin {
   readonly requestedDeliveryDate: Date;
   readonly salesTerms: OrderSalesTerms;
   readonly budgetCommitment: BudgetCommitment | null;
+  /** Reprise telle quelle, sans rejuger le réglage (X14). */
+  readonly externalOrderNumber: ExternalOrderNumber | null;
 }
 
 /** Ce que le complément tient de son geste : qui l'a constaté, et le panier chiffré. */

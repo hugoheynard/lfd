@@ -166,6 +166,12 @@ const BARE_REFS: Readonly<Record<string, string>> = {
   "order.offer_revalued:orderId": "voisine son nom figé (`orderNumber`)",
   "order.budget_commitment_corrected:correctedBy":
     "une fiche staff que l'annuaire ne nomme pas se cite par son id",
+  // La référence de commande donnée par le client, corrigée (plan du numéro externe, X5).
+  "order.external_number_corrected:orderId": "voisine son nom figé (`orderNumber`)",
+  "order.external_number_corrected:correctedBy":
+    "une fiche staff que l'annuaire ne nomme pas se cite par son id",
+  "order.external_number_corrected:correctedByCustomer":
+    "un client que l'annuaire ne nomme pas se cite par son id",
   "order.shortfall_decided:decidedBy":
     "une fiche staff que l'annuaire ne nomme pas se cite par son id",
   "order.shortfall_reported:reportedBy":

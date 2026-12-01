@@ -50,6 +50,7 @@ function sheet(reference: string, lines: [string, string, number][]): AtelierShe
     origin: 'self_service',
     issuedAt: '2026-09-07T04:00:00.000Z',
     revision: 0,
+    externalOrderNumber: null,
     lines: lines.map(([sku, productName, quantity]) => ({ sku, productName, quantity })),
   };
 }

@@ -43,6 +43,7 @@ const COMMON = {
   origin: "self_service" as const,
   issuedAt: "2026-09-07T06:00:00.000Z",
   revision: 0,
+  externalOrderNumber: null,
 };
 
 const MONEY = {
@@ -266,5 +267,31 @@ describe("le tirage", () => {
     });
 
     expect(parsed.revision).toBe(0);
+  });
+});
+
+describe("la référence de commande donnée par le client", () => {
+  it("voyage sur les trois feuilles, à côté de notre référence", () => {
+    const parsed = atelierSheetSchema.parse({
+      ...COMMON,
+      externalOrderNumber: "PO-2026-0778",
+      audience: "atelier",
+      customer: CUSTOMER,
+      lines: [],
+    });
+
+    expect([parsed.reference, parsed.externalOrderNumber]).toEqual(["CMD-4812", "PO-2026-0778"]);
+  });
+
+  it("refuse une référence vide : l'absence s'écrit `null`", () => {
+    expect(() =>
+      atelierSheetSchema.parse({
+        ...COMMON,
+        externalOrderNumber: "",
+        audience: "atelier",
+        customer: CUSTOMER,
+        lines: [],
+      }),
+    ).toThrow();
   });
 });

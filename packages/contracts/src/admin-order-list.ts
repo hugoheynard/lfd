@@ -132,6 +132,12 @@ export interface AdminOrderRow {
    */
   readonly parentCompanyDisplayName?: string | null;
   /**
+   * La référence de commande donnée par le client, `null` sans référence —
+   * celle que le client cite quand il appelle. Facultatif : un serveur plus
+   * ancien ne la sert pas.
+   */
+  readonly externalOrderNumber?: string | null;
+  /**
    * Par quelle porte elle est entrée — cf. {@link OrderOrigin}. Remplace le
    * booléen `fromSubscription` : deux façons de dire la provenance sur la même
    * ligne finissaient par se contredire dès qu'une troisième porte s'ouvrait,

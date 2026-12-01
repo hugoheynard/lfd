@@ -26,6 +26,7 @@ import {
 import { STAFF_PLACEMENT_REPLAY, staffPlacementIntent } from "./staff-placement-intent.js";
 import { IdGenerator } from "../../../../platform/id/id-generator.js";
 import { CounterAccountCeilingCheck } from "../services/counter-account-ceiling-check.js";
+import { ExternalOrderNumberPolicy } from "../../domain/ports/external-order-number-policy.js";
 import { ItemLimitOverrideRecorder } from "../../domain/ports/item-limit-override.recorder.js";
 
 /**
@@ -77,6 +78,8 @@ export class PlaceOrderForCustomerHandler implements ICommandHandler<
     recipients: OrderRecipientReader,
     // Facultatif pour les doubles des suites ; Nest l'injecte toujours (§ 3.3).
     ceiling?: CounterAccountCeilingCheck,
+    // Facultatif pour les doubles des suites ; Nest l'injecte toujours.
+    externalOrderNumbers?: ExternalOrderNumberPolicy,
   ) {
     this.placement = new StaffOrderPlacement({
       guard,
@@ -95,6 +98,7 @@ export class PlaceOrderForCustomerHandler implements ICommandHandler<
       ids,
       recipients,
       ...(ceiling === undefined ? {} : { ceiling }),
+      ...(externalOrderNumbers === undefined ? {} : { externalOrderNumbers }),
     });
   }
 

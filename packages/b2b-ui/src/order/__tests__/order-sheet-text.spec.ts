@@ -29,6 +29,7 @@ const COMMON = {
   note: '',
   issuedAt: '2026-09-07T06:00:00.000Z',
   revision: 0,
+  externalOrderNumber: null,
 };
 
 const MONEY = {

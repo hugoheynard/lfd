@@ -110,6 +110,7 @@ export function originRecord(over: Partial<SupplementOriginRecord> = {}): Supple
     requestedDeliveryDate: new Date(`${RECEIVED_ON}T00:00:00.000Z`),
     salesTerms: { document: "salesTermsPro", revision: 1, fileId: null },
     budgetCommitment: null,
+    externalOrderNumber: null,
     deliveryVatMode: "standard",
     deliveryFeeAdjustment: null,
     freeDeliveryThresholdCents: null,

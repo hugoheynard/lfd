@@ -264,6 +264,7 @@ function commonOf(order: OrderView, stamp: OrderRevisionStamp) {
     origin: order.origin,
     issuedAt: issuedAtOf(order, stamp),
     revision: stamp.revision,
+    externalOrderNumber: order.externalOrderNumber ?? null,
   };
 }
 

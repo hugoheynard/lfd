@@ -62,6 +62,7 @@ const ORIGIN: SupplementOrigin = {
   requestedDeliveryDate: ORIGIN_DAY,
   salesTerms: { document: "salesTermsPro", revision: 3, fileId: "file_cgv" },
   budgetCommitment: BudgetCommitment.stored("EJ-42", "SERV-1"),
+  externalOrderNumber: null,
 };
 
 const CROISSANT: OrderLineInput = {

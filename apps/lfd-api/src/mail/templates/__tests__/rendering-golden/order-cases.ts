@@ -31,6 +31,7 @@ export function sheet(overrides: Partial<ClientSheet> = {}): ClientSheet {
     origin: "self_service",
     issuedAt: "2026-09-07T06:00:00.000Z",
     revision: 0,
+    externalOrderNumber: null,
     customer: { tradeName: "Hôtel des Trois Ponts", legalName: "SAS des Trois Ponts" },
     variant: "pro",
     customerPhone: null,

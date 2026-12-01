@@ -424,6 +424,10 @@ model Order {
   budgetCommitmentNumber      String? @map("budget_commitment_number")
   /// Le code service Chorus (BT-10) ; NULL = aucun.
   budgetCommitmentServiceCode String? @map("budget_commitment_service_code")
+  /// La référence de commande donnée par le client (son bon de commande),
+  /// recopiée sur ses papiers ; NULL = aucune. 1 à 50 caractères, rognée
+  /// (CHECK `orders_external_order_number_shape`). N'entre dans aucune clé.
+  externalOrderNumber         String? @map("external_order_number")
 
   // Origine récurrente : le panier (`recurring.basket`, identifiant opaque) qui
   // a produit cette commande, le jour de l'échéance servie, et l'écart avec son

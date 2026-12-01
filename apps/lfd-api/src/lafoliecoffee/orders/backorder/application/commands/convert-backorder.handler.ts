@@ -132,6 +132,8 @@ export class ConvertBackorderHandler implements ICommandHandler<
             staffUserId: command.staffUserId,
             payload: entry,
             exceedItemLimits: command.exceedItemLimits,
+            // La référence de la commande d'origine, sans rejuger le réglage (X14).
+            inherited: { externalOrderNumber: origin.externalOrderNumber },
           },
           policy,
           backorderClosing(

@@ -43,6 +43,7 @@ export const SUPPLEMENT_ORIGIN: SupplementOrigin = {
   requestedDeliveryDate: new Date("2026-11-20T00:00:00.000Z"),
   salesTerms: { document: "salesTermsPro", revision: 3, fileId: "file_cgv" },
   budgetCommitment: null,
+  externalOrderNumber: null,
 };
 
 /** Un pain de campagne à 2,00 € HT la pièce, TVA 5,5 %. */

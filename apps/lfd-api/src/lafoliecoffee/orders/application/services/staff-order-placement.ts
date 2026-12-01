@@ -21,6 +21,11 @@ import type { OrderRepository, PlacedOrder } from "../../domain/ports/order.repo
 import type { OrderRecipientReader } from "../../domain/ports/order-recipient.reader.js";
 import type { PayerCommitmentRequirements } from "../../domain/ports/payer-commitment-requirements.js";
 import {
+  type ExternalOrderNumberPolicy,
+  NO_EXTERNAL_ORDER_NUMBER,
+} from "../../domain/ports/external-order-number-policy.js";
+import type { ExternalOrderNumber } from "../../domain/value-objects/external-order-number.js";
+import {
   itemLimitOverridesOf,
   justifyItemLimitOverrides,
 } from "../../domain/services/item-limit-overrides.js";
@@ -29,6 +34,7 @@ import { paymentUrlFor } from "../../domain/services/payment-link.js";
 import { ensureTotalSeen } from "../../domain/services/seen-total.js";
 import type { PlaceOrderForCustomerResult } from "../commands/place-order-for-customer.command.js";
 import { commitOrderBudget } from "./order-budget-commitment.js";
+import { takeExternalOrderNumber } from "./order-external-order-number.js";
 import { orderCardLabel, orderCardPayer } from "./order-card-label.js";
 import { ORDER_CARD_SUBJECT_TYPE, orderCardSubject, orderCardTag } from "./order-card-subject.js";
 import type { DraftPolicy, OrderDrafting } from "./order-drafting.service.js";
@@ -62,6 +68,8 @@ export interface StaffOrderPlacementPorts {
   readonly recipients: OrderRecipientReader;
   /** Le plafond d'un compte du comptoir (§ 3.3) ; absent, aucun plafond n'est jugé. */
   readonly ceiling?: Pick<CounterAccountCeilingCheck, "refusalFor">;
+  /** Le réglage « ce client donne un numéro de commande » ; absent, aucune société n'en donne. */
+  readonly externalOrderNumbers?: ExternalOrderNumberPolicy;
 }
 
 /** Une saisie de l'équipe : qui saisit, ce qu'il saisit, et son droit de passer une limite. */
@@ -71,6 +79,12 @@ export interface StaffPlacementRequest {
   readonly exceedItemLimits: boolean;
   /** Son droit `b2b_counter_accounts:write` : régler au compte d'un compte du comptoir. */
   readonly chargesCounterAccounts?: boolean;
+  /**
+   * La référence de commande reprise de la commande d'origine (X14 — le
+   * reliquat transformé), sans rejuger le réglage. Absente : la saisie
+   * ordinaire, dont la référence se juge contre le réglage (X4).
+   */
+  readonly inherited?: { readonly externalOrderNumber: ExternalOrderNumber | null };
 }
 
 /**
@@ -139,6 +153,18 @@ export class StaffOrderPlacement {
     // L'engagement budgétaire d'un payeur public (E2′) : l'estimation ne le
     // juge pas, la passation si — avant le règlement et le lien.
     await commitOrderBudget(order, payload.budgetCommitment, this.ports.commitments);
+    // La référence de commande du client (X4), avant le règlement et le lien ;
+    // reprise telle quelle d'une commande d'origine (X14).
+    if (request.inherited === undefined) {
+      await takeExternalOrderNumber(
+        order,
+        payload.companyId,
+        payload.externalOrderNumber,
+        this.ports.externalOrderNumbers ?? NO_EXTERNAL_ORDER_NUMBER,
+      );
+    } else {
+      order.inheritExternalOrderNumber(request.inherited.externalOrderNumber);
+    }
     // Le total que l'estimation a montré, avant le règlement (T2) : un refus ici
     // précède celui du compte sans crédit et ne crée aucun lien.
     ensureTotalSeen(order.totalCents, payload.expectedTotalCents);

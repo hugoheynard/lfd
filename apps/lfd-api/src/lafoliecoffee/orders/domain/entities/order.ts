@@ -80,6 +80,8 @@ import type {
   BudgetCommitment,
   EnteredBudgetCommitment,
 } from "../value-objects/budget-commitment.js";
+import type { ExternalOrderNumber } from "../value-objects/external-order-number.js";
+import { externalOrderNumberFor } from "../services/external-order-number-rule.js";
 import type { OrderBuyerKind } from "../value-objects/order-buyer-kind.js";
 import type { OrderLocale } from "../value-objects/order-locale.js";
 import type { SettlementVenue } from "../value-objects/settlement-venue.js";
@@ -139,6 +141,7 @@ export class Order {
   private customerCancellation: FixedCustomerCancellation = NOT_FIXED_CANCELLATION;
   private customerCancellableUntil: Date | null = null;
   private budgetCommitment: BudgetCommitment | null = null;
+  private externalOrderNumberValue: ExternalOrderNumber | null = null;
   // Posé par `settleAtShopTill` seulement, à la passation ; `null` sinon.
   private settlementVenueValue: SettlementVenue | null = null;
   // Posé par `offerDelivery` seulement — la commande issue d'un reliquat.
@@ -236,6 +239,7 @@ export class Order {
       notes,
     );
     order.budgetCommitment = origin.budgetCommitment;
+    order.externalOrderNumberValue = origin.externalOrderNumber;
     order.offerDelivery();
     order.deferPayment();
     if (order.totalCents <= 0) {
@@ -504,6 +508,34 @@ export class Order {
     this.budgetCommitment = budgetCommitmentFor(entered, terms);
   }
 
+  /**
+   * **La référence de commande donnée par le client** (X4), jugée à la
+   * PASSATION, comme l'engagement : l'estimation ne la lit pas. Vide, la
+   * commande n'en porte pas ; posée, elle demande le réglage coché pour la
+   * société qui commande.
+   *
+   * @param accepted le réglage de la société de la commande ; `false` sans société.
+   * @throws voir {@link externalOrderNumberFor}.
+   */
+  takeExternalOrderNumber(entered: string | null | undefined, accepted: boolean): void {
+    this.externalOrderNumberValue = externalOrderNumberFor(entered, accepted);
+  }
+
+  /**
+   * **La référence de la commande d'origine**, reprise par une commande qui
+   * en naît (X14 — le reliquat transformé) : le client l'a déjà donnée, le
+   * réglage n'est pas rejugé. Sans quoi la commande née d'ORD-1042 tomberait
+   * « sans référence » sur la page de correspondance de la facture.
+   */
+  inheritExternalOrderNumber(origin: ExternalOrderNumber | null): void {
+    this.externalOrderNumberValue = origin;
+  }
+
+  /** La référence que la commande porte, `null` sans référence. */
+  get externalOrderNumber(): ExternalOrderNumber | null {
+    return this.externalOrderNumberValue;
+  }
+
   /** Règlement **carte** : rattache l'intention Stripe. Refuse un total nul. */
   payByCard(paymentIntentId: string): void {
     if (this.drafted.totalCents <= 0) {
@@ -662,6 +694,7 @@ export class Order {
       principalCompanyId: this.principal?.companyId ?? null,
       budgetCommitmentNumber: nullIfEmpty(this.budgetCommitment?.number),
       budgetCommitmentServiceCode: nullIfEmpty(this.budgetCommitment?.serviceCode),
+      externalOrderNumber: this.externalOrderNumberValue?.value ?? null,
       principalSeesAmount: this.principal?.seesAmount ?? null,
       clientele: this.clientele,
       placedByUserId: this.placedByUserId,
