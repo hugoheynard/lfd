@@ -150,6 +150,12 @@ Ce que ça dit :
   journée pendant un appel au planificateur de tournées, qui peut se
   réveiller à froid. Une seule suite le voit, parce que les autres n'ont pas
   de site approvisionné par transfert avec des coordonnées.
+  **Fermé le 2026-12-01** (Hugo : « un problème de livraison ne bloque
+  jamais l'arrêt de la prod ») : en production, le calculateur en panne
+  faisait expirer la transaction de l'arrêt (P2028) à chaque essai.
+  `RoutedTravelTimeReader` n'appelle plus le réseau dans une transaction :
+  il rend le dernier trajet calculé hors transaction pour ces coordonnées,
+  sinon `null` (l'échéance passe « sans heure »).
 - **Aucune violation Stripe, Auth0, R2 (médias), webhook, web-push, purge de
   cache ni géocodage** sur les chemins lancés.
 

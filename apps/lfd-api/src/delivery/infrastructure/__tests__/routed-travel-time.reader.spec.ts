@@ -3,6 +3,7 @@ import { type CostFn, DistanceMatrix } from "../../domain/ports/distance-matrix.
 import { StraightLineDistanceMatrix } from "../../domain/ports/__tests__/road-routing-doubles.js";
 import { DisabledDistanceMatrix } from "../disabled-road-routing.js";
 import { RoutedTravelTimeReader } from "../routed-travel-time.reader.js";
+import { runInTransaction } from "../../../platform/database/transaction.store.js";
 
 /** Une matrice qui rend une durée fixe, en secondes. */
 class FixedSecondsMatrix extends DistanceMatrix {
@@ -50,5 +51,30 @@ describe("RoutedTravelTimeReader — le trajet d'un transfert", () => {
     await expect(
       new RoutedTravelTimeReader(new BrokenMatrix()).minutesBetween(LAB, VILLAGE),
     ).rejects.toThrow(RangeError);
+  });
+
+  /**
+   * Régression : l'arrêt du plan attendait le calculateur d'itinéraires sous
+   * le verrou de la journée, et échouait (P2028) tant qu'il était en panne.
+   */
+  it("n'appelle jamais le calcul routier dans une transaction : rend le dernier trajet connu", async () => {
+    const matrix = new StraightLineDistanceMatrix();
+    const reader = new RoutedTravelTimeReader(matrix);
+    const outside = await reader.minutesBetween(LAB, VILLAGE);
+
+    const inside = await runInTransaction({}, () => reader.minutesBetween(LAB, VILLAGE));
+
+    expect(inside).toBe(outside);
+    expect(matrix.requested).toHaveLength(1);
+  });
+
+  it("rend null dans une transaction quand ce trajet n'a jamais été calculé", async () => {
+    const matrix = new StraightLineDistanceMatrix();
+    const reader = new RoutedTravelTimeReader(matrix);
+
+    await expect(
+      runInTransaction({}, () => reader.minutesBetween(LAB, VILLAGE)),
+    ).resolves.toBeNull();
+    expect(matrix.requested).toHaveLength(0);
   });
 });
