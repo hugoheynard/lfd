@@ -51,7 +51,26 @@ export const SPECIMEN_ORDER: ProductionOrderSnapshot = {
       madeToOrder: true,
     },
   ],
-  sheetDetails: null,
+  // Le bon figé à l'arrêt, tel que le commerce le résout — avec la référence
+  // de commande du client, pour qu'on voie où elle s'imprime (plan
+  // `plan-numero-de-commande-externe.md`, X6).
+  sheetDetails: {
+    tradeName: "EXEMPLE — Hôtel des Trois Ponts",
+    legalName: "EXEMPLE — SAS des Trois Ponts",
+    pickupLabel: null,
+    address: {
+      line1: "EXEMPLE — 1 rue des Trois Ponts",
+      line2: "",
+      postalCode: "73150",
+      city: "Val d'Isère",
+    },
+    window: { start: "07:00", end: "08:30" },
+    contact: { source: "order", name: "EXEMPLE Réception", phone: "04 00 00 00 00" },
+    signatureRequired: true,
+    note: "",
+    recurring: false,
+    externalOrderNumber: "PO-EXEMPLE-0778",
+  },
 };
 
 /** La journée de service de l'exemple : le lendemain de `now`, à Paris. */

@@ -1,12 +1,13 @@
 import {
   ExternalOrderNumberForeignSiteError,
+  ExternalOrderNumberOwnRequiredError,
   ExternalOrderNumberRepeatedSiteError,
   ExternalOrderNumberSitesInheritOnSiteError,
 } from "../../errors/external-order-number-scope-errors.js";
 import { ExternalOrderNumberScope } from "../external-order-number-scope.js";
 
 /**
- * « Ce client donne un numéro de commande » (X1, X2, X19 ; l'héritage décidé
+ * « Ce client donne une référence de commande » (X1, X2, X19 ; l'héritage décidé
  * par Hugo le 2026-12-01) : un principal, « concerne aussi ses sites », et
  * les dérogations de ses sites. L'instant n'est comparé à aucune horloge.
  */
@@ -140,6 +141,58 @@ describe("ExternalOrderNumberScope.set", () => {
     expect(site.changes).toEqual([
       { companyId: "site_a", companyName: "Chalet A", enabled: false, sitesInherit: false },
     ]);
+  });
+
+  it("un site en dérogation revient à son principal par sa propre fiche : `own: null`", () => {
+    const site = ExternalOrderNumberScope.of({
+      company: {
+        id: "site_b",
+        name: "Chalet B",
+        enabled: false,
+        sitesInherit: false,
+        isSite: true,
+      },
+      sites: [],
+    });
+
+    const changed = site.set({ own: null, sitesInherit: false, siteOverrides: [] }, AT, AGENT);
+
+    expect(changed).toBe(true);
+    expect(site.changes).toEqual([
+      { companyId: "site_b", companyName: "Chalet B", enabled: null, sitesInherit: false },
+    ]);
+  });
+
+  it("un site qui suit déjà son principal : « comme le principal » n'est pas un geste", () => {
+    const site = ExternalOrderNumberScope.of({
+      company: { id: "site_a", name: "Chalet A", enabled: null, sitesInherit: false, isSite: true },
+      sites: [],
+    });
+
+    expect(site.set({ own: null, sitesInherit: false, siteOverrides: [] }, AT, AGENT)).toBe(false);
+    expect(site.changes).toEqual([]);
+  });
+
+  it.each([
+    ["un principal", principal()],
+    [
+      "une société seule",
+      ExternalOrderNumberScope.of({
+        company: {
+          id: "co_seule",
+          name: "Hôtel Seul",
+          enabled: true,
+          sitesInherit: false,
+          isSite: false,
+        },
+        sites: [],
+      }),
+    ],
+  ])("refuse « comme le principal » sur %s : personne dont hériter", (_, scope) => {
+    expect(() =>
+      scope.set({ own: null, sitesInherit: false, siteOverrides: [] }, AT, AGENT),
+    ).toThrow(ExternalOrderNumberOwnRequiredError);
+    expect(scope.changes).toEqual([]);
   });
 
   it("refuse « concerne aussi ses sites » sur un site : l'héritage n'a qu'un étage", () => {

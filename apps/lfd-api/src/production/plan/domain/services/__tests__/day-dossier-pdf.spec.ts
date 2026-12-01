@@ -86,6 +86,7 @@ describe("renderDayDossierPdf — le bon figé à l'arrêt (E1b)", () => {
         signatureRequired: true,
         note: "Sonner deux fois",
         recurring: true,
+        externalOrderNumber: null,
       },
     };
     const pages = pdfPages(
@@ -129,6 +130,51 @@ describe("renderDayDossierPdf — le bon figé à l'arrêt (E1b)", () => {
       await rendered(DOSSIER, { ...STAMP, closedAt: lateNight }, () => "", NO_COLORS, NO_COLORS),
     );
     expect(pages[0]).toContain("Arrêté le jeudi 8 octobre 2026 à 00:30");
+  });
+});
+
+describe("renderDayDossierPdf — la référence de commande du client (X6)", () => {
+  const LONGEST = "PO-2026-GROUPE-DES-CHALETS-TIGNES-VAL-0000000778-A";
+
+  function withReference(externalOrderNumber: string | null): ProductionOrderSnapshot {
+    return {
+      ...order("ORD-0001", 6),
+      sheetDetails: {
+        tradeName: "Hôtel des Trois Ponts",
+        legalName: "SAS Trois Ponts",
+        pickupLabel: null,
+        address: null,
+        window: null,
+        contact: null,
+        signatureRequired: false,
+        note: "",
+        recurring: false,
+        externalOrderNumber,
+      },
+    };
+  }
+
+  async function sheetPage(externalOrderNumber: string | null): Promise<string> {
+    const dossier = dayDossierOf([withReference(externalOrderNumber)], new Map());
+    const pages = pdfPages(await rendered(dossier, STAMP, () => "", NO_COLORS, NO_COLORS));
+    return pages[2] ?? "";
+  }
+
+  it("le bon la porte sous notre numéro, dans les mots de l'équipe", async () => {
+    const page = await sheetPage("PO-2026-0778");
+
+    expect(page).toContain("Réf. de commande donnée par le client : PO-2026-0778");
+    expect(page.indexOf("Réf. de commande")).toBeGreaterThan(page.indexOf("ORD-0001"));
+  });
+
+  it("une référence de 50 caractères s'imprime entière, sur une ligne", async () => {
+    expect(await sheetPage(LONGEST)).toContain(
+      `Réf. de commande donnée par le client : ${LONGEST}`,
+    );
+  });
+
+  it("sans référence, rien ne s'imprime", async () => {
+    expect(await sheetPage(null)).not.toContain("Réf. de commande");
   });
 });
 

@@ -8,7 +8,8 @@ import type { ProductionOrderSnapshot } from "../../../day/index.js";
  * `documentation/fournil/dossier-prod-du-jour.md`) : un condensat
  * de tout ce que la fiche de commande et son en-tête portent — référence,
  * client, acheminement, échéance, lignes (article, nom, quantité, unité, sur
- * mesure, options) et le bloc du bon (adresse, fenêtre, contact, note…).
+ * mesure, options) et le bloc du bon (adresse, fenêtre, contact, note,
+ * référence de commande du client…).
  *
  * « Modifiée depuis #N » = empreinte différente de celle gardée au tirage #N.
  * La commande servie au fournil ne porte aucun horodatage : l'empreinte évite
@@ -62,7 +63,15 @@ function sheetOf(details: OrderSheetDetails | null): unknown {
     details.signatureRequired,
     details.note,
     details.recurring,
+    // Ajoutée seulement quand il y en a une, comme les options : l'empreinte
+    // d'une commande sans référence reste celle que le tirage précédent a
+    // gardée, et aucune fiche déjà tirée ne se dit « Modifiée » (X16).
+    ...externalOrderNumberOf(details),
   ];
+}
+
+function externalOrderNumberOf(details: OrderSheetDetails): readonly unknown[] {
+  return details.externalOrderNumber === null ? [] : [["ref", details.externalOrderNumber]];
 }
 
 /** L'empreinte de chaque commande, par `orderId`. */

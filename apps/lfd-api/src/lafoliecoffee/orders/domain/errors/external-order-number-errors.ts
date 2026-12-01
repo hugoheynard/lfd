@@ -25,8 +25,9 @@ export class ExternalOrderNumberNotAcceptedError extends BusinessError {
   constructor() {
     super(
       EXTERNAL_ORDER_NUMBER_ERRORS.notAccepted,
-      "Ce client n'a pas de numéro de commande externe : cochez « Ce client donne un numéro de " +
-        "commande » sur sa fiche, ou videz le champ de la référence, puis validez de nouveau.",
+      "Ce client ne donne pas de référence de commande : cochez « Ce client donne une " +
+        "référence de commande » sur sa fiche, ou videz le champ de la référence, puis validez " +
+        "de nouveau.",
     );
   }
 }

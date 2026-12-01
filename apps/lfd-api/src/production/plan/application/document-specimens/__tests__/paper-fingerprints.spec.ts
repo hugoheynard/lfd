@@ -34,8 +34,8 @@ import { GetProductionCountSpecimenHandler } from "../../queries/get-production-
  * `FINGERPRINTS`, et dire dans le commit pourquoi le papier a changé.
  */
 const FINGERPRINTS = {
-  dayDossier: "988d04bfb71996135cc168dd2547c1738d0dcbbb689a953f4bae061be423ef2b",
-  dayDossierWithQr: "c368966bb5f35796e84e488a8adce4c3f62923c6e020f242c5e2c6eeb6d14a8c",
+  dayDossier: "8649b5b57b781d95ff9c81726f4480c570bde6bf70686fe59aba314f57f74835",
+  dayDossierWithQr: "83ef8b46d7a742e19537b36f8ad1f5d13f721db2a2cb8196535f947ea03e3ba4",
   productionCount: "ae2d87bb35d06986769dd95ccf739611500577940a16bc5e93bd45f310e5af39",
 } as const;
 

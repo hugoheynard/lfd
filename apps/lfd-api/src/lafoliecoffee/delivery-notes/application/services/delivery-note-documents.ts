@@ -85,6 +85,7 @@ export function orderPartsOf(owned: OwnedOrder): DeliveryNoteOnOrder {
       customer: sheet.customer,
       fulfillment: sheet.fulfillment,
       note: sheet.note,
+      externalOrderNumber: sheet.externalOrderNumber,
     },
     billing: { variant: sheet.variant, customerPhone: sheet.customerPhone, money: sheet.money },
   };

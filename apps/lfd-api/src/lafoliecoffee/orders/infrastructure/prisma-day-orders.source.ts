@@ -79,6 +79,7 @@ export const DAY_ORDER_SELECT = {
   pickupAddress: true,
   deliveryAddressSnapshot: true,
   note: true,
+  externalOrderNumber: true,
   fromSubscriptionId: true,
   placedByStaffId: true,
   clientele: true,
@@ -202,6 +203,7 @@ interface SheetSource {
   readonly pickupAddress: unknown;
   readonly deliveryAddressSnapshot: unknown;
   readonly note: string;
+  readonly externalOrderNumber: string | null;
   readonly fromSubscriptionId: string | null;
   readonly placedByStaffId: string | null;
   readonly company:
@@ -251,6 +253,7 @@ function sheetDetailsOf(row: SheetSource): OrderSheetDetails {
     signatureRequired: agreed.signatureRequired.value,
     note: row.note,
     recurring: row.placedByStaffId === null && row.fromSubscriptionId !== null,
+    externalOrderNumber: row.externalOrderNumber,
   };
 }
 

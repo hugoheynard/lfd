@@ -23,6 +23,8 @@ import type { CountColorShare } from "./count-color-shares.js";
 import { drawLineMentions, lineMentionsHeight } from "./line-mentions-pdf.js";
 import { type CountPaperRow, MADE_TO_ORDER_MENTION } from "./made-to-order.js";
 import { drawRouting } from "./order-routing-pdf.js";
+import { drawExternalOrderNumber } from "./external-order-number-pdf.js";
+import { externalOrderNumberLine } from "./dossier-sheet-head.js";
 import { PaperPages } from "../../../../../platform/pdf/paper-pages.js";
 
 /**
@@ -81,7 +83,8 @@ export function renderAtelierSheetPdf(
       let y = pages.open(`${order.reference} // Fiche de préparation`);
       drawRouting(doc, order, color, { right: RIGHT, y, size: 12 });
       put(doc, order.reference, LEFT, y, { size: 13, bold: true });
-      y += 7 * MM;
+      const external = externalOrderNumberLine(order.sheetDetails?.externalOrderNumber ?? null);
+      y = drawExternalOrderNumber(doc, external, y + 7 * MM, 11);
       y = drawParties(doc, order, y);
       y = drawLines(doc, order, y, (at, needed) => pages.room(at, needed));
       if (colisageUrl !== "") {

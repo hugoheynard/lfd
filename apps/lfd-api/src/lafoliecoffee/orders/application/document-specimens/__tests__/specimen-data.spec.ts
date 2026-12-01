@@ -1,6 +1,10 @@
 import { addDays, instantToLocal } from "@lfd/contracts";
 
-import { specimenClientSheet, specimenProOrderState } from "../specimen-data.js";
+import {
+  SPECIMEN_EXTERNAL_ORDER_NUMBER,
+  specimenClientSheet,
+  specimenProOrderState,
+} from "../specimen-data.js";
 
 /**
  * Le bon d'exemple de la planche des documents : composé par l'agrégat, jamais
@@ -23,6 +27,13 @@ describe("la confirmation de commande d'exemple", () => {
     expect(sheet.money.settlement).toBe("account");
     expect(sheet.lines.every((line) => line.unitPriceTtcCents === null)).toBe(true);
     expect(sheet.note).toContain("EXEMPLE");
+  });
+
+  it("pro : porte la référence de commande du client ; public : aucune, faute de société", () => {
+    expect(specimenClientSheet("pro", NOW).externalOrderNumber).toBe(
+      SPECIMEN_EXTERNAL_ORDER_NUMBER,
+    );
+    expect(specimenClientSheet("public", NOW).externalOrderNumber).toBeNull();
   });
 
   it("public : retrait, TTC scellé, payé par carte, téléphone imprimé", () => {

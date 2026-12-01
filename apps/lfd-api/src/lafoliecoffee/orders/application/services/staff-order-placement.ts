@@ -68,7 +68,7 @@ export interface StaffOrderPlacementPorts {
   readonly recipients: OrderRecipientReader;
   /** Le plafond d'un compte du comptoir (§ 3.3) ; absent, aucun plafond n'est jugé. */
   readonly ceiling?: Pick<CounterAccountCeilingCheck, "refusalFor">;
-  /** Le réglage « ce client donne un numéro de commande » ; absent, aucune société n'en donne. */
+  /** Le réglage « Ce client donne une référence de commande » ; absent, aucune société n'en donne. */
   readonly externalOrderNumbers?: ExternalOrderNumberPolicy;
 }
 

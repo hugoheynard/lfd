@@ -37,7 +37,9 @@ const SHEET: ClientSheet = {
   origin: "self_service",
   issuedAt: "2026-09-07T06:00:00.000Z",
   revision: 0,
-  externalOrderNumber: null,
+  // Un pro qui donne la référence de son bon : la confirmation et la
+  // modification l'impriment en tête du récapitulatif (X6).
+  externalOrderNumber: `PO-${SPECIMEN_MARK}-0778`,
   customer: {
     tradeName: `${SPECIMEN_MARK} — Hôtel des Trois Ponts`,
     legalName: `${SPECIMEN_MARK} — SAS des Trois Ponts`,

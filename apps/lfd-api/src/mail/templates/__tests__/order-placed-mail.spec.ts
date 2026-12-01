@@ -167,6 +167,21 @@ describe("le courriel de confirmation", () => {
     expect(render({ locale: "en" }).html).toContain("13.67");
   });
 
+  it("ouvre le récapitulatif par la référence de commande du client, quand il en a donné une", () => {
+    const html = render({ sheet: sheet({ externalOrderNumber: "PO-2026-0778" }) }).html;
+    const reference = html.indexOf("Votre référence de commande");
+
+    expect(reference).toBeGreaterThanOrEqual(0);
+    expect(html).toContain("PO-2026-0778");
+    // En tête : avant le jour et le trajet.
+    expect(reference).toBeLessThan(html.indexOf("Retrait"));
+  });
+
+  it("sans référence, ne dit rien de la référence — le récapitulatif d'avant", () => {
+    expect(render().html).not.toContain("Votre référence de commande");
+    expect(render().html).toBe(render({ sheet: sheet({ externalOrderNumber: null }) }).html);
+  });
+
   it("porte le numéro de commande dans son OBJET", () => {
     expect(render().subject).toContain("ORD-4812");
   });

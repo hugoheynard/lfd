@@ -28,6 +28,8 @@ export const SPECIMEN_DAY_ORDERS: readonly ProductionOrderSnapshot[] = [
     fulfillmentMethod: "pickup",
     destination: "EXEMPLE — Boutique du Village",
     dueAt: "08:30",
+    // Une commande figée sans le bloc du bon : l'en-tête d'avant, sans référence.
+    sheetDetails: null,
     lines: [
       { sku: "EXEMPLE-BAG", productName: "Baguette tradition", quantity: 12, saleUnit: "piece" },
       { sku: "EXEMPLE-PAC", productName: "Pain au chocolat", quantity: 24, saleUnit: "piece" },
@@ -40,6 +42,7 @@ export const SPECIMEN_DAY_ORDERS: readonly ProductionOrderSnapshot[] = [
     customerLabel: "EXEMPLE — Restaurant Le Belvédère",
     destination: "EXEMPLE — 4 route du Fornet, 73150 Val d'Isère",
     dueAt: "10:00",
+    sheetDetails: null,
     lines: [
       { sku: "EXEMPLE-CRO", productName: "Croissant pur beurre", quantity: 18, saleUnit: "piece" },
       { sku: "EXEMPLE-CAM", productName: "Pain de campagne", quantity: 6, saleUnit: "piece" },

@@ -12,8 +12,9 @@ export type ExternalNumberCorrectionAuthor =
 /**
  * **« La référence de commande du client est corrigée »** (X5, Q3) — écrit
  * dans la boîte d'envoi, dans la transaction de la correction. Le journal en
- * garde le témoin (qui, avant, après). C'est aussi le fait qu'écoutera la
- * nouvelle version d'un bon de livraison déjà remis (X15). Clé
+ * garde le témoin (qui, avant, après) ; le bon de livraison en tire une
+ * version neuve de chaque bon vivant de la commande (X15,
+ * `ReissueNotesOnExternalNumberCorrected`). Clé
  * `…:<orderId>:<correctionId>` : chaque correction est un geste.
  */
 export class OrderExternalNumberCorrectedEvent implements DurableEvent {

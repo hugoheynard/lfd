@@ -9,6 +9,7 @@ const ROW: DayOrderRow = {
   pickupAddress: null,
   deliveryAddressSnapshot: null,
   note: "",
+  externalOrderNumber: null,
   fromSubscriptionId: null,
   placedByStaffId: null,
   clientele: "public",

@@ -12,6 +12,7 @@ const DETAILS: OrderSheetDetails = {
   signatureRequired: true,
   note: "Sonner deux fois",
   recurring: true,
+  externalOrderNumber: null,
 };
 
 describe("la journée et le colisage (plan colisage, K1)", () => {

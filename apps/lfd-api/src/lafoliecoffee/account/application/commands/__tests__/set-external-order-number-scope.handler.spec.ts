@@ -10,6 +10,7 @@ import {
 import { CompanyNotFoundError } from "../../../domain/errors/account-errors.js";
 import {
   ExternalOrderNumberForeignSiteError,
+  ExternalOrderNumberOwnRequiredError,
   ExternalOrderNumberSitesInheritOnSiteError,
 } from "../../../domain/errors/external-order-number-scope-errors.js";
 import { ExternalOrderNumberScopeRepository } from "../../../domain/ports/external-order-number-scope.repository.js";
@@ -18,7 +19,7 @@ import { SetExternalOrderNumberScopeCommand } from "../set-external-order-number
 import { SetExternalOrderNumberScopeHandler } from "../set-external-order-number-scope.handler.js";
 
 /**
- * Régler « ce client donne un numéro de commande » (X2) — l'orchestration,
+ * Régler « Ce client donne une référence de commande » (X2) — l'orchestration,
  * ports doublés à la main : la société relue, l'agrégat qui juge, puis les
  * lignes et leur fait ensemble. L'instant n'est comparé qu'à lui-même.
  */
@@ -194,6 +195,31 @@ describe("SetExternalOrderNumberScopeHandler", () => {
     ).rejects.toThrow(ExternalOrderNumberSitesInheritOnSiteError);
 
     expect([...h.scopes.rows]).toEqual([["site_b", { enabled: true, sitesInherit: false }]]);
+  });
+
+  it("un site revient à son principal par sa propre fiche : sa ligne seule, son fait seul", async () => {
+    const h = scene();
+    await h.set("co_groupe", ONE_SITE_OUT_OF_TWO);
+
+    await h.set("site_b", { own: null, sitesInherit: false, siteOverrides: [] });
+
+    expect(h.scopes.rows.get("site_b")).toEqual({ enabled: null, sitesInherit: false });
+    expect(h.scopes.rows.get("co_groupe")).toEqual({ enabled: true, sitesInherit: true });
+    expect(h.scopes.written.at(-1)?.companyId).toBe("site_b");
+    expect(h.events.traced.at(-1)?.journalFact()).toMatchObject({
+      subjectId: "site_b",
+      payload: { own: null, sitesInherit: false, siteOverrides: [] },
+    });
+  });
+
+  it("refuse « comme le principal » sur un principal : rien n'est écrit ni journalisé", async () => {
+    const h = scene();
+
+    await expect(
+      h.set("co_groupe", { own: null, sitesInherit: true, siteOverrides: [] }),
+    ).rejects.toThrow(ExternalOrderNumberOwnRequiredError);
+    expect(h.scopes.written).toEqual([]);
+    expect(h.events.traced).toEqual([]);
   });
 
   it("une société inconnue : 404", async () => {

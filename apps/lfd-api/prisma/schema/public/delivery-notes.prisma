@@ -144,7 +144,8 @@ model DeliveryNoteVersion {
   note           DeliveryNote @relation(fields: [deliveryNoteId], references: [id], onDelete: Restrict)
   contentVersion Int          @map("content_version")
   rendered       Json
-  /// `born` | `departure_decided` | `replanned` | `corrected_after_handover`.
+  /// `born` | `departure_decided` | `replanned` | `corrected_after_handover`
+  /// | `external_number_corrected`.
   cause          String
   recordedAt     DateTime     @map("recorded_at") @db.Timestamptz(6)
 

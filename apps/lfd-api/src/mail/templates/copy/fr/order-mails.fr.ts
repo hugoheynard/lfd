@@ -22,6 +22,7 @@ export const ORDER_MAILS_FR: OrderMailsCopy = {
       offered: "Offerte",
       inHouse: "Commande interne — sans facturation",
     },
+    recapExternalOrderNumber: "Votre référence de commande",
     recapDay: "Jour",
     recapPickup: "Retrait",
     recapDelivery: "Livraison",

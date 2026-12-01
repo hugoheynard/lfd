@@ -59,7 +59,7 @@ export const ORDER_MAIL_LAYOUTS: Readonly<
       {
         id: "summary",
         texts: [
-          ...texts("recapDay"),
+          ...texts("recapExternalOrderNumber", "recapDay"),
           ...variants({ recapPickup: "En retrait", recapDelivery: "En livraison" }),
           ...variants({ windowBetween: "Créneau borné", windowBefore: "Créneau « avant »" }),
           ...texts(

@@ -78,6 +78,7 @@ export const HEAD: DeliveryNoteOrderHead = {
     signatureRequired: true,
   },
   note: "Entrée de service.",
+  externalOrderNumber: null,
 };
 
 export const PRO_BILLING: DeliveryNoteOrderBilling = {

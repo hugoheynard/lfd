@@ -157,22 +157,28 @@ model ProductionOrder {
   ///
   /// Tout nullable : une commande figée avant le lot ne les porte pas.
   /// `legal_name` fait foi — non nul, le bloc est présent.
-  tradeName         String?  @map("trade_name")
-  legalName         String?  @map("legal_name")
-  pickupLabel       String?  @map("pickup_label")
-  addressLine1      String?  @map("address_line1")
-  addressLine2      String?  @map("address_line2")
-  addressPostalCode String?  @map("address_postal_code")
-  addressCity       String?  @map("address_city")
-  windowStart       String?  @map("window_start") @db.VarChar(5)
-  windowEnd         String?  @map("window_end") @db.VarChar(5)
+  tradeName           String?  @map("trade_name")
+  legalName           String?  @map("legal_name")
+  pickupLabel         String?  @map("pickup_label")
+  addressLine1        String?  @map("address_line1")
+  addressLine2        String?  @map("address_line2")
+  addressPostalCode   String?  @map("address_postal_code")
+  addressCity         String?  @map("address_city")
+  windowStart         String?  @map("window_start") @db.VarChar(5)
+  windowEnd           String?  @map("window_end") @db.VarChar(5)
   /// `order` (convenu sur la commande) ou `holder` (détenteur du compte).
-  contactSource     String?  @map("contact_source")
-  contactName       String?  @map("contact_name")
-  contactPhone      String?  @map("contact_phone")
-  signatureRequired Boolean? @map("signature_required")
-  note              String?
-  recurring         Boolean?
+  contactSource       String?  @map("contact_source")
+  contactName         String?  @map("contact_name")
+  contactPhone        String?  @map("contact_phone")
+  signatureRequired   Boolean? @map("signature_required")
+  note                String?
+  recurring           Boolean?
+  /// La référence de commande donnée par le client (son bon de commande),
+  /// figée à l'arrêt avec le reste du bon (plan
+  /// `plan-numero-de-commande-externe.md`, X6). `null` : sans référence, ou
+  /// commande figée avant la colonne. Une correction après l'arrêt ne la
+  /// change pas — elle ne change pas la fabrication.
+  externalOrderNumber String?  @map("external_order_number")
 
   /// Le COLISAGE, tel que le fournil le constate. `null` = pas encore fermé.
   ///

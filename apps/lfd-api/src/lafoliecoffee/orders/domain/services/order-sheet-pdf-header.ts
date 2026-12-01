@@ -1,6 +1,6 @@
 import type { Buffer } from "node:buffer";
 
-import type { ClientSheet } from "@lfd/contracts";
+import { type ClientSheet, EXTERNAL_ORDER_NUMBER_LABELS } from "@lfd/contracts";
 
 import {
   BOLD,
@@ -14,6 +14,7 @@ import {
   RIGHT as CONTENT_RIGHT,
   rule,
 } from "../../../../platform/pdf/paper-pdf-kit.js";
+import { putOnOneLine } from "../../../../platform/pdf/paper-one-line.js";
 import { fillBox } from "../../../../platform/pdf/paper-pdf-shapes.js";
 
 const LOGO_SIZE = 18 * MM;
@@ -24,15 +25,24 @@ const COLOR_RULE_HEIGHT = 1.8 * MM;
 /** Le numéro descend sous le trait quand il y en a un ; sinon, à sa place d'origine. */
 const REFERENCE_OFFSET = 7 * MM;
 const REFERENCE_OFFSET_UNDER_RULE = 9 * MM;
+/** Où le titre, le numéro et la référence du client commencent : à droite du logo. */
+const TITLE_X = CONTENT_LEFT + LOGO_SIZE + 5 * MM;
+/** La largeur de la ligne de la référence du client : du titre à la marge droite. */
+export const HEAD_LINE_WIDTH = CONTENT_RIGHT - TITLE_X;
+/** La ligne de la référence du client, sous notre numéro. */
+const EXTERNAL_LINE_OFFSET = 5.5 * MM;
+const EXTERNAL_LINE_SIZE = 10;
+const EXTERNAL_LINE_HEIGHT = 4.5 * MM;
 
 /**
  * L'en-tête : le logo à gauche, le titre et la référence à sa droite, les
  * dates cadrées à droite. Le logo dit qui émet — « La Folie Coffee — B2B » et
  * « EXEMPLAIRE CHIFFRÉ » sont retirés (Hugo, 2026-10-09).
  *
- * Depuis le 2026-10-13 (Hugo, plan `commandes/back-office/tri-depart-et-couleurs.md`,
- * L5) : un trait épais de la couleur de la commande entre « Bon de commande »
- * et son numéro. Sans couleur, l'en-tête est celui d'avant, au point près.
+ * Un trait épais de la couleur de la commande entre « Bon de commande » et
+ * son numéro (Hugo, plan `commandes/back-office/tri-depart-et-couleurs.md`,
+ * L5) ; sans couleur, pas de trait. La référence du client, quand il en a
+ * donné une, sous notre numéro.
  *
  * @returns l'ordonnée sous le filet de l'en-tête.
  */
@@ -44,6 +54,7 @@ export function header(doc: Doc, sheet: ClientSheet, logo: Buffer, color: string
       reference: sheet.reference,
       dateLine: `Passée le ${longDate(sheet.placedAt)}`,
       subLine: sheet.requestedFor === null ? null : `Souhaitée le ${longDate(sheet.requestedFor)}`,
+      externalLine: externalOrderNumberLine(sheet.externalOrderNumber),
     },
     logo,
     color,
@@ -60,13 +71,29 @@ export interface PaperHead {
   readonly reference: string;
   readonly dateLine: string;
   readonly subLine: string | null;
+  /**
+   * La référence de commande donnée par le client, sous notre numéro (plan
+   * `plan-numero-de-commande-externe.md`, X6) ; `null` : l'en-tête d'avant,
+   * au point près.
+   */
+  readonly externalLine: string | null;
+}
+
+/**
+ * « Votre référence de commande : PO-2026-0778 » — la ligne que le client
+ * cherche pour rapprocher nos papiers de son bon ; `null` sans référence.
+ */
+export function externalOrderNumberLine(externalOrderNumber: string | null): string | null {
+  return externalOrderNumber === null
+    ? null
+    : `${EXTERNAL_ORDER_NUMBER_LABELS.customer} : ${externalOrderNumber}`;
 }
 
 /** L'en-tête, quels que soient ses mots. @returns l'ordonnée sous son filet. */
 export function paperHeader(doc: Doc, head: PaperHead, logo: Buffer, color: string | null): number {
   const top = MARGIN_Y;
   doc.image(logo, CONTENT_LEFT, top, { fit: [LOGO_SIZE, LOGO_SIZE] });
-  const titleX = CONTENT_LEFT + LOGO_SIZE + 5 * MM;
+  const titleX = TITLE_X;
   const y = top + 3 * MM;
   put(doc, head.title, titleX, y, { size: TITLE_SIZE, bold: true });
   putRight(doc, head.dateLine, CONTENT_RIGHT, y + 3, 10);
@@ -79,7 +106,16 @@ export function paperHeader(doc: Doc, head: PaperHead, logo: Buffer, color: stri
   if (head.subLine !== null) {
     putRight(doc, head.subLine, CONTENT_RIGHT, referenceY, 10);
   }
-  const bottom = top + LOGO_SIZE + 2 * MM;
+  let bottom = top + LOGO_SIZE + 2 * MM;
+  if (head.externalLine !== null) {
+    // Une ligne, jamais coupée : elle rapetisse plutôt que de passer la marge.
+    const lineY = referenceY + EXTERNAL_LINE_OFFSET;
+    putOnOneLine(doc, head.externalLine, titleX, lineY, {
+      size: EXTERNAL_LINE_SIZE,
+      width: HEAD_LINE_WIDTH,
+    });
+    bottom = Math.max(bottom, lineY + EXTERNAL_LINE_HEIGHT);
+  }
   rule(doc, bottom, 2);
   return bottom + 2;
 }

@@ -3,14 +3,18 @@
  * `born`, le bon naît ; `departure_decided`, il suit un départ incomplet
  * décidé ; `replanned`, toute autre réécriture de ses lignes ou de ses
  * montants ; `corrected_after_handover`, le livré d'un bon remis est corrigé
- * après coup (`le-pointage-et-les-rattrapages.md`). 🔴 Valeurs écrites en
- * base (CHECK `delivery_note_version_cause_known`).
+ * après coup (`le-pointage-et-les-rattrapages.md`) ;
+ * `external_number_corrected`, la référence de commande du client est
+ * corrigée sur une commande qui a déjà son bon (plan
+ * `plan-numero-de-commande-externe.md`, X15). 🔴 Valeurs écrites en base
+ * (CHECK `delivery_note_version_cause_known`).
  */
 export const DELIVERY_NOTE_VERSION_CAUSES = [
   "born",
   "departure_decided",
   "replanned",
   "corrected_after_handover",
+  "external_number_corrected",
 ] as const;
 export type DeliveryNoteVersionCause = (typeof DELIVERY_NOTE_VERSION_CAUSES)[number];
 

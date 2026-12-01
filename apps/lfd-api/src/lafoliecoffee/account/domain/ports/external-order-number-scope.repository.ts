@@ -1,7 +1,7 @@
 import type { ExternalOrderNumberScope } from "../entities/external-order-number-scope.js";
 
 /**
- * Port d'**écriture** du réglage « ce client donne un numéro de commande »
+ * Port d'**écriture** du réglage « Ce client donne une référence de commande »
  * (plan `plan-numero-de-commande-externe.md`, X2) — il prend et rend
  * l'agrégat {@link ExternalOrderNumberScope}. L'écran le lit par
  * `ExternalOrderNumberScopeReader`, la passation par

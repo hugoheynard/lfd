@@ -23,8 +23,8 @@ export class ExternalOrderNumberRepeatedSiteError extends DomainError {
   constructor(siteName: string) {
     super(
       EXTERNAL_ORDER_NUMBER_ERRORS.repeatedSite,
-      `Le site ${siteName} est cité deux fois dans le réglage « ce client donne un numéro de ` +
-        "commande » : rien n'est enregistré. Rechargez la fiche, puis cochez chaque site une fois.",
+      `Le site ${siteName} est cité deux fois dans le réglage « Ce client donne une référence ` +
+        "de commande » : rien n'est enregistré. Rechargez la fiche, puis cochez chaque site une fois.",
     );
   }
 }
@@ -39,6 +39,22 @@ export class ExternalOrderNumberSitesInheritOnSiteError extends BusinessError {
       EXTERNAL_ORDER_NUMBER_ERRORS.sitesInheritOnSite,
       `${siteName} est un site : la case « concerne aussi ses sites » ne se coche que sur son ` +
         "principal. Rien n'est enregistré ; décochez-la, ou réglez les sites depuis la fiche du principal.",
+    );
+  }
+}
+
+/**
+ * **« Comme le principal » sur une société qui n'est le site de personne**
+ * (400) : un principal ou une société seule n'a pas de principal dont
+ * hériter ; sa case dit oui ou non.
+ */
+export class ExternalOrderNumberOwnRequiredError extends DomainError {
+  constructor(companyName: string) {
+    super(
+      EXTERNAL_ORDER_NUMBER_ERRORS.ownRequired,
+      `${companyName} n'est le site d'aucun principal : « Ce client donne une référence de ` +
+        "commande » se règle à oui ou à non, pas « comme le principal ». Rien n'est enregistré ; " +
+        "cochez ou décochez la case.",
     );
   }
 }

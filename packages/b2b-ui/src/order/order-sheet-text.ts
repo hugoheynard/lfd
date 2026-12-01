@@ -1,9 +1,10 @@
-import type {
-  AtelierSheetLine,
-  ClientSheetLine,
-  OrderSheet,
-  SheetMoney,
-  StaffSheetLine,
+import {
+  EXTERNAL_ORDER_NUMBER_LABELS,
+  type AtelierSheetLine,
+  type ClientSheetLine,
+  type OrderSheet,
+  type SheetMoney,
+  type StaffSheetLine,
 } from '@lfd/contracts';
 
 import { saleQuantityLabel } from '../catalog/sale-terms';
@@ -72,12 +73,29 @@ function addressLines(sheet: OrderSheet): readonly string[] {
   ];
 }
 
+/**
+ * La référence de commande donnée par le client, sous notre numéro : dans
+ * les mots du client sur sa feuille, dans ceux de l'équipe sur les autres.
+ * Absente sans référence — la feuille d'avant, à la lettre.
+ */
+function externalOrderNumberLines(sheet: OrderSheet): readonly string[] {
+  if (sheet.externalOrderNumber === null) {
+    return [];
+  }
+  const label =
+    sheet.audience === 'client'
+      ? EXTERNAL_ORDER_NUMBER_LABELS.customer
+      : EXTERNAL_ORDER_NUMBER_LABELS.team;
+  return [`${label} : ${sheet.externalOrderNumber}`];
+}
+
 /** L'en-tête : ce que la feuille dit d'elle-même avant de dire son contenu. */
 function headerLines(sheet: OrderSheet): readonly string[] {
   return [
     'CONFIRMATION DE COMMANDE',
     '',
     `Commande      : ${sheet.reference}`,
+    ...externalOrderNumberLines(sheet),
     `Passée le     : ${formatOrderDate(sheet.placedAt)}`,
     ...(sheet.requestedFor === null
       ? []

@@ -32,6 +32,18 @@ const SHEET = {
   signatureRequired: false,
   note: "Sonner deux fois",
   recurring: false,
+  externalOrderNumber: null,
+};
+
+/**
+ * Les empreintes de ces commandes avant que le bon ne porte la référence du
+ * client, calculées par le code d'avant : une commande sans référence doit
+ * les garder au caractère près, sans quoi chaque fiche déjà tirée se dirait
+ * « Modifiée » au tirage suivant.
+ */
+const BEFORE_REFERENCE = {
+  withSheet: "cdd9ff465c74209883babac524da389c717ae4f2fa6238ec2233691dc8538805",
+  withoutSheet: "a6d1d1546cc915e3438bb716712a8687e5977bc29e07c17996d34858daab457d",
 };
 
 describe("l'empreinte d'une commande imprimée", () => {
@@ -51,6 +63,26 @@ describe("l'empreinte d'une commande imprimée", () => {
     const before = frozen("ord_1", { sheetDetails: SHEET });
     const after = frozen("ord_1", { sheetDetails: SHEET }, change);
     expect(printedOrderFingerprint(after)).not.toBe(printedOrderFingerprint(before));
+  });
+
+  it("sans référence du client, l'empreinte est celle d'avant la référence (X16)", () => {
+    expect(printedOrderFingerprint(frozen("ord_1", { sheetDetails: SHEET }))).toBe(
+      BEFORE_REFERENCE.withSheet,
+    );
+    expect(printedOrderFingerprint(frozen("ord_1"))).toBe(BEFORE_REFERENCE.withoutSheet);
+  });
+
+  it("change quand la référence du client apparaît, change ou disparaît", () => {
+    const without = printedOrderFingerprint(frozen("ord_1", { sheetDetails: SHEET }));
+    const given = printedOrderFingerprint(
+      frozen("ord_1", { sheetDetails: { ...SHEET, externalOrderNumber: "PO-777" } }),
+    );
+    const changed = printedOrderFingerprint(
+      frozen("ord_1", { sheetDetails: { ...SHEET, externalOrderNumber: "PO-778" } }),
+    );
+
+    expect(given).not.toBe(without);
+    expect(changed).not.toBe(given);
   });
 
   it("ne dépend pas de ce que la fiche n'imprime pas : l'état de colisage", () => {

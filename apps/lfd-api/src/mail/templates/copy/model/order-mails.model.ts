@@ -43,6 +43,13 @@ export interface OrderPlacedCopy {
   readonly windowBefore: string;
   /** Libellé de la ligne de total, selon le même régime. */
   readonly totalLabel: OrderSettlementCopy;
+  /**
+   * La première ligne du récapitulatif : la référence de commande donnée par
+   * le client (son bon de commande, plan `plan-numero-de-commande-externe.md`,
+   * X6) — absente d'une commande sans référence. Jamais « n° de commande » :
+   * notre numéro est déjà dans l'objet et la phrase d'ouverture.
+   */
+  readonly recapExternalOrderNumber: string;
   /** La ligne du jour de service demandé — absente d'une commande sans jour. */
   readonly recapDay: string;
   readonly recapPickup: string;

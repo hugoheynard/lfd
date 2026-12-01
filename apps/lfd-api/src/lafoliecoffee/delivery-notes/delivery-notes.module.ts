@@ -50,6 +50,7 @@ import { DeliveryNoteRepository } from "./domain/ports/delivery-note.repository.
 import { PrismaDeliveryNoteRepository } from "./infrastructure/prisma-delivery-note.repository.js";
 import { OnRemainderPacked } from "./application/handlers/on-remainder-packed.handler.js";
 import { OnRemainderHandedOver } from "./application/handlers/on-remainder-handed-over.handler.js";
+import { ReissueNotesOnExternalNumberCorrected } from "./application/handlers/reissue-notes-on-external-number-corrected.handler.js";
 import { RecordDeliveryNotePrintHandler } from "./application/commands/record-delivery-note-print.handler.js";
 import { PrismaDeliveryNoteReprintsReader } from "./infrastructure/prisma-delivery-note-reprints.reader.js";
 import { OrderBillingCloser } from "./application/services/order-billing-closer.js";
@@ -97,6 +98,9 @@ import {
     RecordDeliveryNotePrintHandler,
     OnRemainderPacked,
     OnRemainderHandedOver,
+    // La référence de commande du client corrigée : chaque bon vivant prend
+    // une version neuve (`plan-numero-de-commande-externe.md`, X15).
+    ReissueNotesOnExternalNumberCorrected,
     ListOrderDeliveryNotesHandler,
     GetCarrierNotePdfHandler,
     GetAdminClientNotePdfHandler,

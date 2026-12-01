@@ -9,7 +9,7 @@ import { PrismaExternalOrderNumberScopeReader } from "./infrastructure/prisma-ex
 import { PrismaExternalOrderNumberScopeRepository } from "./infrastructure/prisma-external-order-number-scope.repository.js";
 
 /**
- * « Ce client donne un numéro de commande » (plan
+ * « Ce client donne une référence de commande » (plan
  * `plan-numero-de-commande-externe.md`, X1 et X2) : le geste et la lecture de
  * la carte de la fiche client. À part du module, qui dépasse déjà la taille
  * d'un fichier. La passation lit le réglage par `ExternalOrderNumberPolicy`,

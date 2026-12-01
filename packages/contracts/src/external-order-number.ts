@@ -17,10 +17,30 @@ import type { StaffActorView } from "./admin-company.js";
 export const EXTERNAL_ORDER_NUMBER_MAX_LENGTH = 50;
 
 /**
- * Le réglage « ce client donne un numéro de commande », posé par l'équipe sur
- * la fiche d'une société (`PUT /admin/companies/:companyId/external-order-number`).
+ * **Les deux noms de la référence sur nos papiers** (décidés par Hugo le
+ * 2026-12-01, Q4). Nos documents disent déjà « Commande n° ORD-… », « BL-… »
+ * et « bon de commande » : « votre n° de commande » se confondrait avec eux,
+ * et « référence client » désigne déjà l'encart en tête du dossier société.
  *
- * - `own` : la valeur propre de la société ;
+ * - `customer` : ce que lit le client — courriel, bon de commande, bon de
+ *   livraison, « Mes commandes » ;
+ * - `team` : ce que lit l'équipe — fiche commande, feuille et dossier du
+ *   fournil.
+ */
+export const EXTERNAL_ORDER_NUMBER_LABELS = {
+  customer: "Votre référence de commande",
+  team: "Réf. de commande donnée par le client",
+} as const;
+
+/**
+ * Le réglage « Ce client donne une référence de commande », posé par
+ * l'équipe sur la fiche d'une société
+ * (`PUT /admin/companies/:companyId/external-order-number`).
+ *
+ * - `own` : la valeur propre de la société. `null` : pas de valeur propre —
+ *   sur un site seulement, qui revient alors à l'héritage de son principal
+ *   par sa propre fiche ; refusé sur un principal ou une société seule, qui
+ *   n'ont personne dont hériter ;
  * - `sitesInherit` : « concerne aussi ses sites » — sur un principal
  *   seulement. Ses sites suivent alors sa case, sites créés plus tard compris ;
  * - `siteOverrides` : les dérogations de ceux de ses sites que l'écran cite.
@@ -30,11 +50,11 @@ export const EXTERNAL_ORDER_NUMBER_MAX_LENGTH = 50;
  *
  * Sur un site ou une société seule, `sitesInherit` est `false` et
  * `siteOverrides` vide. Le schéma ne tient que la FORME : qu'un site soit bien
- * un site de ce principal, qu'il ne soit cité qu'une fois, et qu'un site ne
- * fasse pas hériter, se juge au serveur.
+ * un site de ce principal, qu'il ne soit cité qu'une fois, qu'un site ne
+ * fasse pas hériter, et que `own: null` vise un site, se juge au serveur.
  */
 export const externalOrderNumberScopePayloadSchema = z.object({
-  own: z.boolean("la case de la société : oui ou non"),
+  own: z.boolean("la case de la société : oui, non, ou comme le principal").nullable(),
   sitesInherit: z.boolean("« concerne aussi ses sites » : oui ou non"),
   siteOverrides: z.array(
     z.object({
@@ -126,4 +146,6 @@ export const EXTERNAL_ORDER_NUMBER_ERRORS = {
   repeatedSite: "external_order_number.repeated_site",
   /** 409 — « concerne aussi ses sites » sur une société qui est elle-même un site. */
   sitesInheritOnSite: "external_order_number.sites_inherit_on_site",
+  /** 400 — « comme le principal » (`own: null`) sur une société qui n'est le site de personne. */
+  ownRequired: "external_order_number.own_required",
 } as const;

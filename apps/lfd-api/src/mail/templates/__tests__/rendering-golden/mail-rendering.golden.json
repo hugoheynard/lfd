@@ -24,6 +24,11 @@
       "subject": "Votre commande ORD-4812 — La Folie Coffee",
       "htmlSha256": "5b0178f6c0e4f61469314519623a260d5e4a7b56b829642d1654a641c57932ec",
       "attachmentsSha256": "d9fd8a13837ada8c57c1476624a60e085272932d2196e572a7b9d2b3d83e71f7"
+    },
+    "accountWithReference": {
+      "subject": "Votre commande ORD-4812 — La Folie Coffee",
+      "htmlSha256": "68865d71477869d6f01defdbc417c57abd6a4a44be1787a985ae0c43c0e71f91",
+      "attachmentsSha256": "4ed8d0c0f72da35145b273e7ed226c309e4b3eb021722537cdc72fef82d2207f"
     }
   },
   "customer.order-ready": {

@@ -95,6 +95,32 @@ function staff(): StaffSheet {
   };
 }
 
+describe("l'en-tête — la référence de commande du client", () => {
+  it('le client la lit dans ses mots, sous notre numéro', () => {
+    const text = renderOrderSheetText(client({ externalOrderNumber: 'PO-2026-0778' }));
+    const lines = text.split('\n');
+    const ours = lines.findIndex((line) => line.startsWith('Commande      : CMD-4812'));
+
+    expect(lines[ours + 1]).toBe('Votre référence de commande : PO-2026-0778');
+  });
+
+  it("l'équipe et le fournil la lisent dans les mots de l'équipe", () => {
+    const team = 'Réf. de commande donnée par le client : PO-2026-0778';
+
+    expect(renderOrderSheetText({ ...staff(), externalOrderNumber: 'PO-2026-0778' })).toContain(
+      team,
+    );
+    expect(renderOrderSheetText(atelier({ externalOrderNumber: 'PO-2026-0778' }))).toContain(team);
+  });
+
+  it("sans référence, l'en-tête d'avant, à la lettre", () => {
+    const text = renderOrderSheetText(client());
+
+    expect(text).not.toContain('référence de commande');
+    expect(text).not.toContain('Réf. de commande');
+  });
+});
+
 describe("l'en-tête", () => {
   it('annonce une CONFIRMATION DE COMMANDE, jamais une livraison — y compris sur un RETRAIT', () => {
     // Régression : l'en-tête était en dur `BON DE LIVRAISON`, sous une ligne

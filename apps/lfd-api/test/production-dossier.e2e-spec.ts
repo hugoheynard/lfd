@@ -78,6 +78,8 @@ describe("le bon figé à l'arrêt (E1b)", () => {
       signatureRequired: false,
       note: "",
       recurring: false,
+      // Une commande sans société ne donne pas de référence de commande.
+      externalOrderNumber: null,
     });
   });
 

@@ -56,3 +56,28 @@ describe("customer.order-revised — les totaux", () => {
     expect(textOf("unchangedBare")).toContain("Le total reste de 38,00 € TTC (36,02 € HT).");
   });
 });
+
+describe("customer.order-revised — la référence de commande du client", () => {
+  function revisedText(externalOrderNumber: string | null): string {
+    const data = CASES["account"];
+    if (data === undefined) {
+      throw new TypeError("cas inconnu : account");
+    }
+    const mail = REGISTRY["customer.order-revised"]({
+      ...data,
+      sheet: { ...data.sheet, externalOrderNumber },
+    });
+    return mail.text ?? "";
+  }
+
+  it("le détail à jour l'ouvre, comme la confirmation", () => {
+    const text = revisedText("PO-2026-0778");
+
+    expect(text).toContain("Votre référence de commande");
+    expect(text).toContain("PO-2026-0778");
+  });
+
+  it("sans référence, le détail ne la nomme pas", () => {
+    expect(revisedText(null)).not.toContain("Votre référence de commande");
+  });
+});

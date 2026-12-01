@@ -1,7 +1,7 @@
 import type { ExternalOrderNumberScopePayload } from "@lfd/contracts";
 
 /**
- * **Règle « ce client donne un numéro de commande »** pour une société —
+ * **Règle « Ce client donne une référence de commande »** pour une société —
  * sa valeur propre, et sur un principal « concerne aussi ses sites » et les
  * dérogations de ceux de ses sites que l'écran cite (plan
  * `plan-numero-de-commande-externe.md`, X2). Acte **staff**, sous le droit

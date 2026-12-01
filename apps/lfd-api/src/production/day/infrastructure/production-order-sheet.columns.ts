@@ -2,7 +2,7 @@ import type { Clientele, OrderSheetDetails } from "../../channels/commerce/day-o
 
 /**
  * **Le bon figé à l'arrêt, colonne par colonne** (E1b, 2026-10-06) — les deux
- * mappers de `production_order.trade_name … recurring`, sortis du dépôt de la
+ * mappers de `production_order.trade_name … external_order_number`, sortis du dépôt de la
  * journée pour qu'il garde sa taille.
  *
  * `legal_name` fait foi : nul, la commande a été figée avant le lot et le bloc
@@ -24,6 +24,7 @@ export const SHEET_COLUMNS = {
   signatureRequired: true,
   note: true,
   recurring: true,
+  externalOrderNumber: true,
 } as const;
 
 /** Les colonnes telles que la base les rend — toutes nullables. */
@@ -43,6 +44,7 @@ export interface SheetRow {
   readonly signatureRequired: boolean | null;
   readonly note: string | null;
   readonly recurring: boolean | null;
+  readonly externalOrderNumber: string | null;
 }
 
 /** Ligne → bloc du domaine ; `null` pour une commande figée avant le lot. */
@@ -76,6 +78,7 @@ export function sheetDetailsOf(row: SheetRow): OrderSheetDetails | null {
     signatureRequired: row.signatureRequired ?? false,
     note: row.note ?? "",
     recurring: row.recurring ?? false,
+    externalOrderNumber: row.externalOrderNumber,
   };
 }
 
@@ -97,6 +100,7 @@ export function sheetRowOf(details: OrderSheetDetails | null): SheetRow {
     signatureRequired: details?.signatureRequired ?? null,
     note: details?.note ?? null,
     recurring: details?.recurring ?? null,
+    externalOrderNumber: details?.externalOrderNumber ?? null,
   };
 }
 

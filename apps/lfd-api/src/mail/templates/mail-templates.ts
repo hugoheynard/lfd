@@ -108,6 +108,10 @@ function recapRows(
   const ttc = sheet.money.ttcTerms;
   const voucherCents = ttc?.voucherCents ?? sheet.money.voucherDiscountCents;
   return [
+    // En tête : le client rapproche ce courriel de SON bon de commande (X6).
+    ...(sheet.externalOrderNumber === null
+      ? []
+      : [{ label: copy.recapExternalOrderNumber, value: sheet.externalOrderNumber }]),
     ...orderPlacedRouteRows(sheet, copy, locale),
     {
       label: copy.recapContent,

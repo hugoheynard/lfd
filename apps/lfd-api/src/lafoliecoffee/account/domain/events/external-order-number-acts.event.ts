@@ -11,14 +11,14 @@ export interface SiteOverrideFact {
 }
 
 /**
- * L'équipe a réglé « ce client donne un numéro de commande » : la valeur
- * propre de la société, « concerne aussi ses sites », et les dérogations qui
+ * L'équipe a réglé « Ce client donne une référence de commande » : la valeur
+ * propre de la société (`null` : un site revenu à son principal), « concerne aussi ses sites », et les dérogations qui
  * changent. L'auteur est sur la ligne du journal, pas dans la charge.
  */
 export class ExternalOrderNumberSetEvent extends CompanyStaffAct {
   constructor(
     company: NamedRef,
-    readonly own: boolean,
+    readonly own: boolean | null,
     readonly sitesInherit: boolean,
     readonly siteOverrides: readonly SiteOverrideFact[],
   ) {

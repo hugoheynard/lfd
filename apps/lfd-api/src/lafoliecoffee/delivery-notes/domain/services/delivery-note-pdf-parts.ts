@@ -15,7 +15,10 @@ import {
 } from "../../../../platform/pdf/paper-pdf-kit.js";
 import { fulfillmentLines, methodLabel } from "../../../orders/domain/services/order-sheet-pdf.js";
 import { articlesHeading as linesHeading } from "../../../orders/domain/services/order-sheet-pdf-format.js";
-import { paperHeader } from "../../../orders/domain/services/order-sheet-pdf-header.js";
+import {
+  externalOrderNumberLine,
+  paperHeader,
+} from "../../../orders/domain/services/order-sheet-pdf-header.js";
 
 /**
  * **Les morceaux communs aux deux BL imprimés** — transport et client (plan
@@ -33,7 +36,10 @@ export interface DeliveryNoteArt {
 /** Un BL imprimable : celui du transport, ou celui du client. */
 export type PrintableNote = CarrierNote | ClientNote;
 
-/** « BON DE LIVRAISON », son numéro, et le rappel de la commande. */
+/**
+ * « BON DE LIVRAISON », son numéro, le rappel de la commande, et la référence
+ * de commande du client sous le numéro quand il en a donné une.
+ */
 export function noteHeader(doc: Doc, note: PrintableNote, logo: Buffer): number {
   const dateLine = `Commande ${note.orderReference} du ${longDate(note.orderPlacedAt)}`;
   const subLine =
@@ -44,7 +50,13 @@ export function noteHeader(doc: Doc, note: PrintableNote, logo: Buffer): number 
         : `Prévu le ${longDate(note.requestedFor)}`;
   return paperHeader(
     doc,
-    { title: "BON DE LIVRAISON", reference: note.number, dateLine, subLine },
+    {
+      title: "BON DE LIVRAISON",
+      reference: note.number,
+      dateLine,
+      subLine,
+      externalLine: externalOrderNumberLine(note.externalOrderNumber ?? null),
+    },
     logo,
     null,
   );

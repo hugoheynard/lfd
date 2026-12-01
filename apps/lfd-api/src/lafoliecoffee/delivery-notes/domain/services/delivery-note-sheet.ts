@@ -45,6 +45,8 @@ export interface DeliveryNoteOrderHead {
   readonly customer: SheetCustomer;
   readonly fulfillment: SheetFulfillment;
   readonly note: string;
+  /** La référence de commande donnée par le client, `null` sans référence. */
+  readonly externalOrderNumber: string | null;
 }
 
 /**
@@ -107,6 +109,9 @@ function commonOf(note: DeliveryNoteState, head: DeliveryNoteOrderHead) {
     fulfillment: head.fulfillment,
     note: head.note,
     issuedAt: issuedAtOf(note),
+    // Écrite seulement quand il y en a une : un BL sans référence, et ses
+    // versions figées, se rendent au bit près comme avant.
+    ...(head.externalOrderNumber === null ? {} : { externalOrderNumber: head.externalOrderNumber }),
   };
 }
 

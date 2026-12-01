@@ -80,6 +80,11 @@ const DELIVERY = sheet({
 });
 const ACCOUNT = sheet({ money: { ...PAID.money, settlement: "account" } });
 const FREE = sheet({ requestedFor: null, money: { ...PAID.money, settlement: "free" } });
+/** Un pro qui a donné la référence de son bon (plan du numéro de commande externe, X6). */
+const ACCOUNT_WITH_REFERENCE = sheet({
+  money: { ...PAID.money, settlement: "account" },
+  externalOrderNumber: "PO-2026-0778",
+});
 
 /**
  * Une commande de particulier composée en TTC (`exact_ht`, plan du centime,
@@ -157,6 +162,15 @@ export const ORDER_CASES: Pick<
       handoverToken: null,
       orderUrl: "https://shop.lfc.test/c/1",
       handoverUrl: "",
+      document: null,
+      locale: "fr",
+    },
+    accountWithReference: {
+      sheet: ACCOUNT_WITH_REFERENCE,
+      handoverToken: "tok_abc",
+      orderUrl: "https://shop.lfc.test/c/1",
+      manageUrl: "",
+      handoverUrl: HANDOVER,
       document: null,
       locale: "fr",
     },

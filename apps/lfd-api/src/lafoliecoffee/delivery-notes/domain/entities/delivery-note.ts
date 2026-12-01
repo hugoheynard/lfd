@@ -343,6 +343,23 @@ export class DeliveryNote {
   }
 
   /**
+   * **La référence de commande du client a été corrigée** (plan
+   * `plan-numero-de-commande-externe.md`, X15) : le bon la lit sur sa
+   * commande, donc ses lignes ne changent pas, mais son papier si. La version
+   * du contenu monte et se fige sous `external_number_corrected` : le client
+   * qui repointe reçoit un BL qui dit la bonne référence, celui d'avant reste
+   * lisible, et un papier déjà imprimé est à réimprimer. Remis compris — une
+   * référence manquante se découvre souvent à la livraison.
+   *
+   * @throws {DeliveryNoteTransitionRefusedError} le bon est annulé.
+   */
+  reissueForCorrectedExternalNumber(): void {
+    this.ensureIn(["planned", "prepared", "handed_over"], "réédité pour la référence du client");
+    this.paper = { ...this.paper, contentVersion: this.paper.contentVersion + 1 };
+    this.changeCause = "external_number_corrected";
+  }
+
+  /**
    * Annule un BL **non remis** — sa commande est annulée. Il reste en base,
    * garde son instant de préparation s'il en a un, et son numéro n'est jamais
    * réemployé.

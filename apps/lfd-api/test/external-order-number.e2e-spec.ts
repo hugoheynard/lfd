@@ -4,6 +4,7 @@ import {
   type AdminOrdersPage,
   EXTERNAL_ORDER_NUMBER_ERRORS,
   type ExternalOrderNumberScopeView,
+  type MyExternalOrderNumberView,
 } from "@lfd/contracts";
 
 import {
@@ -28,7 +29,7 @@ import { cardProvidersOverride } from "./card-payments.js";
 /**
  * E2E — **la référence de commande donnée par le client** (plan
  * `documentation/commandes/passation/plan-numero-de-commande-externe.md`,
- * lots N1 et N2).
+ * lots N1, N2 et N4).
  *
  * Ce que seul le vrai serveur prouve : le réglage écrit puis lu en base par la
  * passation, l'héritage des sites vivant et la dérogation qui l'emporte, le
@@ -177,6 +178,121 @@ describe("le réglage, sur la fiche du principal (N1)", () => {
       EXTERNAL_ORDER_NUMBER_ERRORS.foreignSite,
     );
     expect(await ctx.prisma.companyExternalOrderNumber.count()).toBe(0);
+  });
+});
+
+describe("le champ de la boutique (N4, GET /me/external-order-number)", () => {
+  it("le site qui hérite voit le champ, le site en dérogation et l'autre maison non", async () => {
+    await oneSiteOutOfTwo();
+
+    const accepted = async (sub: string): Promise<boolean> =>
+      jsonBody<MyExternalOrderNumberView>(
+        await ctx.asSub(sub).get("/me/external-order-number").expect(200),
+      ).accepted;
+
+    expect(await accepted(BUYER_A)).toBe(true);
+    expect(await accepted(BUYER_B)).toBe(false);
+    expect(await accepted(STRANGER)).toBe(false);
+  });
+});
+
+describe("un site revient à l'héritage par sa propre fiche (N4)", () => {
+  it("la dérogation du site est retirée chez lui ; le principal n'a ni ligne ni fait de plus", async () => {
+    await oneSiteOutOfTwo();
+    const principalRow = await ctx.prisma.companyExternalOrderNumber.findUniqueOrThrow({
+      where: { companyId: principalId },
+    });
+
+    await ctx
+      .asSub(E2E_STAFF_SUB)
+      .put(`/admin/companies/${siteB}/external-order-number`)
+      .send({ own: null, sitesInherit: false, siteOverrides: [] })
+      .expect(204);
+
+    const site = jsonBody<ExternalOrderNumberScopeView>(
+      await ctx
+        .asSub(E2E_STAFF_SUB)
+        .get(`/admin/companies/${siteB}/external-order-number`)
+        .expect(200),
+    );
+    expect(site).toMatchObject({ own: null, effective: true });
+    expect(
+      await ctx.prisma.companyExternalOrderNumber.findUniqueOrThrow({
+        where: { companyId: principalId },
+      }),
+    ).toEqual(principalRow);
+    const principalFacts = await ctx.prisma.activityEvent.count({
+      where: { subjectId: principalId, type: "company.external_order_number_set" },
+    });
+    expect(principalFacts).toBe(1);
+    const siteFacts = await ctx.prisma.activityEvent.count({
+      where: { subjectId: siteB, type: "company.external_order_number_set" },
+    });
+    expect(siteFacts).toBe(1);
+    expect(await placedBy(BUYER_B, "PO-2026-0778")).toEqual(expect.any(String));
+  });
+
+  it("« comme le principal » sur un principal : 400 nommé, rien n'est écrit", async () => {
+    const response = await ctx
+      .asSub(E2E_STAFF_SUB)
+      .put(`/admin/companies/${principalId}/external-order-number`)
+      .send({ own: null, sitesInherit: true, siteOverrides: [] });
+
+    expect(response.status).toBe(400);
+    expect(jsonBody<{ code: string }>(response).code).toBe(
+      EXTERNAL_ORDER_NUMBER_ERRORS.ownRequired,
+    );
+    expect(await ctx.prisma.companyExternalOrderNumber.count()).toBe(0);
+  });
+});
+
+/** Un staff qui a la saisie (`b2b_place_order:write`), sans la fiche client. */
+async function placingOnlyStaff(): Promise<string> {
+  const key = "saisie-seule";
+  await ctx.prisma.staffRoleDefinition.create({
+    data: {
+      key,
+      label: key,
+      grants: [
+        { resource: "b2b_counter", action: "read" },
+        { resource: "b2b_place_order", action: "write" },
+      ],
+    },
+  });
+  await ctx.prisma.staffUser.create({
+    data: {
+      firstName: "Léa",
+      lastName: key,
+      email: `${key}@lfc.test`,
+      roleKey: key,
+      role: null,
+      status: "active",
+      auth0Id: `sub-${key}`,
+    },
+  });
+  return `sub-${key}`;
+}
+
+describe("le champ de la saisie de l'équipe (N4, GET /admin/orders/external-order-number-policy)", () => {
+  it("le comptoir, sans la fiche client, lit si le champ paraît, avec la règle de la passation", async () => {
+    await oneSiteOutOfTwo();
+    const counter = await placingOnlyStaff();
+    const accepted = async (companyId: string): Promise<boolean> =>
+      jsonBody<MyExternalOrderNumberView>(
+        await ctx
+          .asSub(counter)
+          .get(`/admin/orders/external-order-number-policy/${companyId}`)
+          .expect(200),
+      ).accepted;
+
+    expect(await accepted(siteA)).toBe(true);
+    expect(await accepted(siteB)).toBe(false);
+    expect(await accepted("societe-inconnue")).toBe(false);
+    // Il n'a pas la fiche : le réglage lui-même lui reste fermé.
+    await ctx
+      .asSub(counter)
+      .get(`/admin/companies/${principalId}/external-order-number`)
+      .expect(403);
   });
 });
 
@@ -329,6 +445,47 @@ describe("la correction (X5, Q3)", () => {
       .expect(404);
 
     expect(await numberOf(id)).toBe("PO-777");
+  });
+});
+
+describe("le bon de livraison déjà remis (N4, X15)", () => {
+  it("une correction fige une version neuve du BL, qui porte la référence corrigée", async () => {
+    const origin = await remittedAccountOrder(ctx, 5);
+    const { companyId } = await ctx.prisma.order.findUniqueOrThrow({
+      where: { id: origin.id },
+      select: { companyId: true },
+    });
+    await ctx
+      .asSub(E2E_STAFF_SUB)
+      .put(`/admin/companies/${companyId ?? ""}/external-order-number`)
+      .send({ own: true, sitesInherit: false, siteOverrides: [] })
+      .expect(204);
+    const before = await ctx.prisma.deliveryNoteVersion.findMany({
+      where: { note: { orderId: origin.id } },
+    });
+    expect(before.length).toBeGreaterThan(0);
+
+    await ctx
+      .asSub(E2E_STAFF_SUB)
+      .put(`/admin/orders/${origin.id}/external-order-number`)
+      .send({ externalOrderNumber: "PO-2026-0778" })
+      .expect(204);
+    await ctx.drain();
+
+    const versions = await ctx.prisma.deliveryNoteVersion.findMany({
+      where: { note: { orderId: origin.id } },
+      orderBy: { contentVersion: "asc" },
+    });
+    expect(versions).toHaveLength(before.length + 1);
+    const latest = versions.at(-1);
+    expect(latest?.cause).toBe("external_number_corrected");
+    expect(latest?.rendered).toMatchObject({ note: { externalOrderNumber: "PO-2026-0778" } });
+    // L'exemplaire d'avant reste tel qu'il est sorti : sans référence.
+    expect(versions[0]?.rendered).not.toMatchObject({
+      note: { externalOrderNumber: "PO-2026-0778" },
+    });
+    const note = await ctx.prisma.deliveryNote.findFirstOrThrow({ where: { orderId: origin.id } });
+    expect(note.contentVersion).toBe(latest?.contentVersion);
   });
 });
 

@@ -112,6 +112,13 @@ export interface OrderSheetDetails {
   readonly note: string;
   /** Passée par un abonnement — la seule origine qui apprend quelque chose au fournil. */
   readonly recurring: boolean;
+  /**
+   * La référence de commande donnée par le client (son bon de commande),
+   * `null` sans référence. Figée à l'arrêt comme le reste : une correction
+   * après l'arrêt ne réimprime pas la feuille, elle ne change pas la
+   * fabrication (plan `plan-numero-de-commande-externe.md`, X6).
+   */
+  readonly externalOrderNumber: string | null;
 }
 
 /**

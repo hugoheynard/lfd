@@ -11,7 +11,7 @@ import { StaffDirectory } from "../../domain/ports/staff-directory.js";
 import { SetExternalOrderNumberScopeCommand } from "./set-external-order-number-scope.command.js";
 
 /**
- * Règle « ce client donne un numéro de commande » (X2) : la société, sa
+ * Règle « Ce client donne une référence de commande » (X2) : la société, sa
  * place (site ou non) et ses sites relus dans la transaction, l'agrégat qui juge et ne garde que ce qui
  * change, puis les lignes et leur fait au journal ensemble. Rejoué à
  * l'identique, rien ne change : rien n'est écrit ni journalisé.
@@ -20,6 +20,7 @@ import { SetExternalOrderNumberScopeCommand } from "./set-external-order-number-
  * @throws {ExternalOrderNumberForeignSiteError} un site cité n'est pas un des siens.
  * @throws {ExternalOrderNumberRepeatedSiteError} un site est cité deux fois.
  * @throws {ExternalOrderNumberSitesInheritOnSiteError} un site qui ferait hériter.
+ * @throws {ExternalOrderNumberOwnRequiredError} « comme le principal » hors d'un site.
  */
 @CommandHandler(SetExternalOrderNumberScopeCommand)
 export class SetExternalOrderNumberScopeHandler implements ICommandHandler<

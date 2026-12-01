@@ -17,6 +17,7 @@ export const ORDER_MAILS_EN: OrderMailsCopy = {
       offered: "On the house",
       inHouse: "Internal order — not invoiced",
     },
+    recapExternalOrderNumber: "Your order reference",
     recapDay: "Day",
     recapPickup: "Pickup",
     recapDelivery: "Delivery",

@@ -14,6 +14,9 @@
     },
     "free": {
       "textSha256": "2b71a488532ce04ebaafe8eafff4db487f7d8a5e5f33653d9b38fd92fdae50ae"
+    },
+    "accountWithReference": {
+      "textSha256": "70deda8e51978750e99487cc0669326e0a9dc069213f4b4674b9cfaecb878f6e"
     }
   },
   "customer.order-ready": {

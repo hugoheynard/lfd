@@ -213,7 +213,7 @@ export const ACCOUNTS_AND_CARTS_FACTS = {
     commitmentEndsOn: day().nullable(),
   }),
   /**
-   * L'équipe règle « ce client donne un numéro de commande » (plan
+   * L'équipe règle « Ce client donne une référence de commande » (plan
    * `plan-numero-de-commande-externe.md`, X2 et X19) : la valeur propre de la
    * société (`own`), « concerne aussi ses sites » (`sitesInherit`), et les
    * dérogations de ses sites qui changent, chacun sous son nom du moment —
@@ -223,7 +223,8 @@ export const ACCOUNTS_AND_CARTS_FACTS = {
   "company.external_order_number_set": fact(
     payload({
       subjectLabel: subjectLabel(),
-      own: z.boolean(),
+      // `null` : un site revenu à l'héritage de son principal par sa fiche.
+      own: z.boolean().nullable(),
       sitesInherit: z.boolean(),
       siteOverrides: z.array(
         z.strictObject({ company: named("company"), enabled: z.boolean().nullable() }),

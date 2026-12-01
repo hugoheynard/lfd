@@ -14,6 +14,7 @@ const DETAILS: OrderSheetDetails = {
   signatureRequired: true,
   note: "Sonner deux fois",
   recurring: true,
+  externalOrderNumber: null,
 };
 
 function order(overrides: Partial<ProductionOrderSnapshot> = {}): ProductionOrderSnapshot {
@@ -39,6 +40,7 @@ describe("dossierSheetHeadOf", () => {
   it("dit l'enseigne, la raison sociale, l'adresse en lignes, la fenêtre et ce que le livreur doit savoir", () => {
     expect(dossierSheetHeadOf(order())).toEqual({
       title: "Hôtel des Trois Ponts",
+      externalOrderNumber: null,
       subtitle: "SAS Trois Ponts",
       where: ["3 rue du Four", "73150 Val d'Isère"],
       when: "7 h 00 – 8 h 30",
@@ -84,9 +86,17 @@ describe("dossierSheetHeadOf", () => {
     expect(head.note).toBeNull();
   });
 
+  it("dit la référence de commande du client dans les mots de l'équipe", () => {
+    const head = dossierSheetHeadOf(
+      order({ sheetDetails: { ...DETAILS, externalOrderNumber: "PO-2026-0778" } }),
+    );
+    expect(head.externalOrderNumber).toBe("Réf. de commande donnée par le client : PO-2026-0778");
+  });
+
   it("une commande figée avant le lot garde le rendu d'avant et omet le reste", () => {
     expect(dossierSheetHeadOf(order({ sheetDetails: null }))).toEqual({
       title: "Hôtel des Trois Ponts",
+      externalOrderNumber: null,
       subtitle: null,
       where: ["3 rue du Four, Val d'Isère"],
       when: "Pour 07:00",

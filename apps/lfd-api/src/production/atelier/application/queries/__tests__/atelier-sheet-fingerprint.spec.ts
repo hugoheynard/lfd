@@ -21,8 +21,8 @@ import { GetAtelierSheetSpecimenHandler } from "../get-atelier-sheet-specimen.ha
  * pourquoi le papier a changé.
  */
 const FINGERPRINTS = {
-  plain: "84199030d94c41df553832854e271aeb9d9250d9154a690700bd1623111f66bd",
-  withQr: "9e170630686480c59d5767b5e8381e079f15ea2c632ae9a95231ed39b9f27ed6",
+  plain: "9411577faf5f16b2cbe1cfde8f81298ea1ed9d39e7a292e7be9482e5b3001f14",
+  withQr: "09d919a4afc299f4b6bd397ddfbf773435d8d04366ce3a79f3e93e8c492fe0cd",
 } as const;
 
 const AT = new Date("2026-03-10T15:30:00.000Z");

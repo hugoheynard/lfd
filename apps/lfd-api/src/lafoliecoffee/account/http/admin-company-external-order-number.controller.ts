@@ -14,7 +14,7 @@ import { SetExternalOrderNumberScopeCommand } from "../application/commands/set-
 import { GetExternalOrderNumberScopeQuery } from "../application/queries/get-external-order-number-scope.query.js";
 
 /**
- * **« Ce client donne un numéro de commande »**, sur la fiche client (plan
+ * **« Ce client donne une référence de commande »**, sur la fiche client (plan
  * `documentation/commandes/passation/plan-numero-de-commande-externe.md`,
  * X1 et X2). Même surface et même droit (`b2b_companies`, lecture et
  * écriture) que la fiche du service Chorus

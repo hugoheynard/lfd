@@ -17,6 +17,7 @@ import {
   weekdayShortDate,
   type Doc,
 } from "../../../../platform/pdf/paper-pdf-kit.js";
+import { putOnOneLine } from "../../../../platform/pdf/paper-one-line.js";
 import type { DossierPrint, DossierStamp } from "./day-dossier-pdf.js";
 
 /**
@@ -94,8 +95,8 @@ function drawSheet(
 
 /**
  * Qui, et par où ça part (« Retrait Village · pro », derrière la pastille de
- * la commande) ; puis la référence et l'heure, et les mentions. Rend le `y`
- * du trait.
+ * la commande) ; puis la référence et l'heure, la référence du client s'il
+ * en a donné une, et les mentions. Rend le `y` du trait.
  */
 function drawHead(
   doc: Doc,
@@ -116,7 +117,13 @@ function drawHead(
   }
   put(doc, order.reference, LEFT, y, { size: 12, bold: true });
   putRight(doc, head.when, RIGHT, y, 11);
-  return drawMentions(doc, head, y + 5.5 * MM) + 2.5 * MM;
+  y += 5.5 * MM;
+  if (head.externalOrderNumber !== null) {
+    // Une ligne, jamais coupée : elle rapetisse plutôt que de passer la marge.
+    putOnOneLine(doc, head.externalOrderNumber, LEFT, y, { size: 11, width: WIDTH });
+    y += 5 * MM;
+  }
+  return drawMentions(doc, head, y) + 2.5 * MM;
 }
 
 /** Où, puis ce que le livreur doit savoir avant de sonner — une ligne par mention. */

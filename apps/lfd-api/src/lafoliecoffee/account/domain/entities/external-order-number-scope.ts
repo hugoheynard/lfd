@@ -1,5 +1,6 @@
 import {
   ExternalOrderNumberForeignSiteError,
+  ExternalOrderNumberOwnRequiredError,
   ExternalOrderNumberRepeatedSiteError,
   ExternalOrderNumberSitesInheritOnSiteError,
 } from "../errors/external-order-number-scope-errors.js";
@@ -30,9 +31,13 @@ export interface ExternalOrderNumberScopeState {
   readonly sites: readonly ScopedSite[];
 }
 
-/** Ce que l'équipe demande : la case de la société, l'héritage, et les dérogations citées. */
+/**
+ * Ce que l'équipe demande : la case de la société, l'héritage, et les
+ * dérogations citées. `own: null` : pas de valeur propre — un site qui
+ * revient à son principal.
+ */
 export interface ExternalOrderNumberScopeRequest {
-  readonly own: boolean;
+  readonly own: boolean | null;
   readonly sitesInherit: boolean;
   readonly siteOverrides: readonly {
     readonly siteId: string;
@@ -59,16 +64,18 @@ export interface ExternalOrderNumberSettingChange {
 }
 
 /**
- * **« Ce client donne un numéro de commande », pour une société et ses
+ * **« Ce client donne une référence de commande », pour une société et ses
  * sites** (plan `plan-numero-de-commande-externe.md`, X1, X2 et X19 ;
  * l'héritage décidé par Hugo le 2026-12-01).
  *
  * Un principal porte sa valeur propre et « concerne aussi ses sites ». Ses
  * sites suivent cette seconde case, sites créés plus tard compris, sauf
  * dérogation : la dérogation d'un site l'emporte, et la retirer le rend à
- * l'héritage. L'agrégat porte les règles qui peuvent refuser : un site cité
- * est un site de CETTE société, il n'est cité qu'une fois, et un site ne fait
- * pas hériter — l'héritage n'a qu'un étage.
+ * l'héritage — depuis la fiche du principal, ou depuis la sienne
+ * (`own: null`). L'agrégat porte les règles qui peuvent refuser : un site
+ * cité est un site de CETTE société, il n'est cité qu'une fois, un site ne
+ * fait pas hériter — l'héritage n'a qu'un étage —, et seul un site peut
+ * n'avoir pas de valeur propre.
  *
  * Seul ce qui change s'écrit : une ligne déjà dans l'état demandé ne réécrit
  * rien, ce qui rend le geste rejouable à l'identique.
@@ -113,6 +120,7 @@ export class ExternalOrderNumberScope {
    *
    * @returns `false` : tout est déjà dans l'état demandé, rien à écrire.
    * @throws {ExternalOrderNumberSitesInheritOnSiteError} un site qui ferait hériter.
+   * @throws {ExternalOrderNumberOwnRequiredError} « comme le principal » hors d'un site.
    * @throws {ExternalOrderNumberForeignSiteError} un site cité n'est pas un site de la société.
    * @throws {ExternalOrderNumberRepeatedSiteError} un site est cité deux fois.
    */
@@ -120,6 +128,9 @@ export class ExternalOrderNumberScope {
     const { company } = this.state;
     if (company.isSite && request.sitesInherit) {
       throw new ExternalOrderNumberSitesInheritOnSiteError(company.name);
+    }
+    if (!company.isSite && request.own === null) {
+      throw new ExternalOrderNumberOwnRequiredError(company.name);
     }
     const overrides = this.citedSites(request);
     const changes = [

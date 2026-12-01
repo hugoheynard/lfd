@@ -622,6 +622,7 @@ export type {
 } from "./chorus-routing.js";
 export {
   EXTERNAL_ORDER_NUMBER_ERRORS,
+  EXTERNAL_ORDER_NUMBER_LABELS,
   EXTERNAL_ORDER_NUMBER_MAX_LENGTH,
   correctExternalOrderNumberPayloadSchema,
   externalOrderNumberScopePayloadSchema,

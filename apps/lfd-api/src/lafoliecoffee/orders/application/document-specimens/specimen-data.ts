@@ -42,6 +42,12 @@ import {
 export const SPECIMEN_REFERENCE = "EXEMPLE-0001";
 const SPECIMEN_ORDER_ID = "specimen-order";
 const SPECIMEN_COMPANY_ID = "specimen-company";
+/**
+ * La référence de commande donnée par le client pro d'exemple : la planche
+ * montre où elle s'imprime (plan `plan-numero-de-commande-externe.md`, X6).
+ * Le bon public n'en porte pas — sans société, pas de réglage.
+ */
+export const SPECIMEN_EXTERNAL_ORDER_NUMBER = "PO-EXEMPLE-0778";
 
 const PRO_CUSTOMER = {
   tradeName: "EXEMPLE — Hôtel des Trois Ponts",
@@ -208,6 +214,7 @@ function publicInput(requestedFor: Date, now: Date): PricedDraftInput {
 export function specimenClientSheet(variant: SheetVariant, now: Date): ClientSheet {
   const order = specimenOrder(variant, now);
   if (variant === "pro") {
+    order.takeExternalOrderNumber(SPECIMEN_EXTERNAL_ORDER_NUMBER, true);
     order.deferPayment();
   } else {
     order.payByCard("specimen-payment");

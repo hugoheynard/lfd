@@ -56,6 +56,8 @@ const noteCommonShape = {
   fulfillment: sheetFulfillmentSchema,
   note: z.string(),
   issuedAt: z.string().min(1),
+  /** Cf. {@link NoteCommon.externalOrderNumber}. */
+  externalOrderNumber: z.string().min(1).optional(),
 } as const;
 
 interface NoteCommon {
@@ -69,6 +71,14 @@ interface NoteCommon {
   readonly fulfillment: SheetFulfillment;
   readonly note: string;
   readonly issuedAt: string;
+  /**
+   * La référence de commande donnée par le client — lue sur la commande, pas
+   * recopiée par le bon : une correction la change sur le bon courant, et la
+   * version du bon monte (plan `plan-numero-de-commande-externe.md`, X15).
+   * **Absente = aucune**, comme `options` : un BL sans référence, et toute
+   * version figée avant elle, se rend au bit près comme avant.
+   */
+  readonly externalOrderNumber?: string;
 }
 
 /**
@@ -183,7 +193,8 @@ export interface StaffNote extends Omit<ClientNote, "audience" | "money"> {
   readonly voidedAt: string | null;
   /**
    * **Le papier ne dit plus le contenu** (plan E6, § 14) : le BL a été
-   * imprimé, puis ses lignes ou ses montants ont changé. Calculé par le
+   * imprimé, puis ses lignes, ses montants ou la référence de commande du
+   * client ont changé. Calculé par le
    * serveur ; jamais imprimé = `false`. L'écran dit alors « réimprimez-le ».
    */
   readonly reprintNeeded: boolean;
@@ -193,13 +204,17 @@ export interface StaffNote extends Omit<ClientNote, "audience" | "money"> {
  * Pourquoi une version d'un BL est née (`documentation/commandes/reliquat/reliquat.md`, § 7) : `born`,
  * le bon naît ; `departure_decided`, un départ incomplet est décidé ;
  * `replanned`, toute autre réécriture ; `corrected_after_handover`, le livré
- * d'un bon remis est corrigé après coup (`le-pointage-et-les-rattrapages.md`). 🔴 Valeurs écrites en base : elles ne se renomment pas.
+ * d'un bon remis est corrigé après coup (`le-pointage-et-les-rattrapages.md`) ;
+ * `external_number_corrected`, la référence de commande du client est
+ * corrigée sur une commande qui a déjà son bon. 🔴 Valeurs écrites en
+ * base : elles ne se renomment pas.
  */
 export const deliveryNoteVersionCauseSchema = z.enum([
   "born",
   "departure_decided",
   "replanned",
   "corrected_after_handover",
+  "external_number_corrected",
 ]);
 export type DeliveryNoteVersionCause = z.infer<typeof deliveryNoteVersionCauseSchema>;
 

@@ -80,6 +80,11 @@
         "required": [],
         "fr": "Commande interne — sans facturation"
       },
+      "recapExternalOrderNumber": {
+        "variables": [],
+        "required": [],
+        "fr": "Votre référence de commande"
+      },
       "recapDay": {
         "variables": [],
         "required": [],

@@ -1,4 +1,4 @@
-import { ORDER_ORIGIN_LABELS } from "@lfd/contracts";
+import { EXTERNAL_ORDER_NUMBER_LABELS, ORDER_ORIGIN_LABELS } from "@lfd/contracts";
 
 import type { ProductionOrderSnapshot } from "../../../../day/index.js";
 
@@ -19,6 +19,11 @@ import type { ProductionOrderSnapshot } from "../../../../day/index.js";
 export interface DossierSheetHead {
   /** L'enseigne, sinon la raison sociale (ou la personne). */
   readonly title: string;
+  /**
+   * « Réf. de commande donnée par le client : PO-… », sous notre numéro —
+   * ce que le client citera au téléphone. `null` sans référence.
+   */
+  readonly externalOrderNumber: string | null;
   /** La raison sociale sous l'enseigne, quand les deux existent. */
   readonly subtitle: string | null;
   /** Le point nommé, puis l'adresse en lignes. */
@@ -43,6 +48,7 @@ export function dossierSheetHeadOf(order: ProductionOrderSnapshot): DossierSheet
   if (details === null) {
     return {
       title: order.customerLabel,
+      externalOrderNumber: null,
       subtitle: null,
       where: order.destination === "" ? [] : [order.destination],
       when: order.dueAt === null ? NO_TIME : `Pour ${order.dueAt}`,
@@ -60,6 +66,7 @@ export function dossierSheetHeadOf(order: ProductionOrderSnapshot): DossierSheet
       : [address.line1, address.line2, `${address.postalCode} ${address.city}`.trim()];
   return {
     title: details.tradeName === "" ? details.legalName : details.tradeName,
+    externalOrderNumber: externalOrderNumberLine(details.externalOrderNumber),
     subtitle: details.tradeName === "" ? null : details.legalName,
     where: [details.pickupLabel ?? "", ...addressLines].filter((line) => line !== ""),
     when: details.window === null ? NO_TIME : windowLabel(details.window),
@@ -68,6 +75,17 @@ export function dossierSheetHeadOf(order: ProductionOrderSnapshot): DossierSheet
     origin: details.recurring ? ORDER_ORIGIN_LABELS.recurring : null,
     note: details.note === "" ? null : details.note,
   };
+}
+
+/**
+ * La référence du client dans les mots de l'équipe (Hugo, 2026-12-01) — le
+ * fournil ne s'adresse pas au client. Le même texte sur la feuille d'une
+ * commande et sur le bon du dossier.
+ */
+export function externalOrderNumberLine(externalOrderNumber: string | null): string | null {
+  return externalOrderNumber === null
+    ? null
+    : `${EXTERNAL_ORDER_NUMBER_LABELS.team} : ${externalOrderNumber}`;
 }
 
 function contactLine(

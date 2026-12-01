@@ -1,26 +1,47 @@
 import {
   type CorrectExternalOrderNumberPayload,
   correctExternalOrderNumberPayloadSchema,
+  type MyExternalOrderNumberView,
 } from "@lfd/contracts";
-import { Body, Controller, HttpCode, HttpStatus, Param, Put } from "@nestjs/common";
-import { CommandBus } from "@nestjs/cqrs";
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Put } from "@nestjs/common";
+import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
 import { AdminSurface, RequirePermission } from "../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { CorrectExternalOrderNumberCommand } from "../application/commands/correct-external-order-number.command.js";
+import { GetExternalOrderNumberAcceptanceQuery } from "../application/queries/get-external-order-number-acceptance.query.js";
 
 /**
  * **La référence de commande du client, corrigée par l'équipe** (plan
  * `plan-numero-de-commande-externe.md`, X5), tant que la comptabilité n'a pas
- * pris la commande. Même surface et même droit que la correction de
- * l'engagement budgétaire ({@link AdminOrderBudgetCommitmentController}).
+ * pris la commande ; et, pour la saisie, si la société accepte une
+ * référence. Même surface et même droit que l'engagement budgétaire
+ * ({@link AdminOrderBudgetCommitmentController}).
  */
 @Controller("admin")
 @AdminSurface("b2b_orders")
 export class AdminOrderExternalOrderNumberController {
-  constructor(private readonly commands: CommandBus) {}
+  constructor(
+    private readonly commands: CommandBus,
+    private readonly queries: QueryBus,
+  ) {}
+
+  /**
+   * **Le champ de la saisie paraît-il ?** — la règle même de la passation,
+   * pour la société qui commande. Sous le droit de la saisie, pas de la
+   * fiche client : le comptoir saisit sans lire la fiche. Une société
+   * inconnue n'accepte rien (`{ accepted: false }`) ; la passation dira
+   * `404` si on la lui envoie.
+   */
+  @Get("orders/external-order-number-policy/:companyId")
+  @RequirePermission("b2b_place_order:write")
+  acceptance(@Param("companyId") companyId: string): Promise<MyExternalOrderNumberView> {
+    return this.queries.execute<GetExternalOrderNumberAcceptanceQuery, MyExternalOrderNumberView>(
+      new GetExternalOrderNumberAcceptanceQuery(companyId),
+    );
+  }
 
   /**
    * Corps `{ externalOrderNumber: string | null }` ; `null` ou vide l'efface.
