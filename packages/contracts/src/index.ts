@@ -4065,3 +4065,11 @@ export type {
   SubstitutionDraftSavedView,
   SubstitutionDraftView,
 } from "./accounting-substitution-draft.js";
+
+export { dayOrderMixQuerySchema } from "./day-order-mix.js";
+export type {
+  DayOrderMixQuery,
+  DayOrderMixRow,
+  DayOrderMixView,
+  OrderAudienceCounts,
+} from "./day-order-mix.js";

@@ -110,6 +110,14 @@ export const COMMERCIAL_VIEWS: readonly CommercialView[] = [
       'Les comptes pro ouverts au comptoir : ce qu’ils doivent, ce qui manque, et leur conversion.',
   },
   {
+    key: 'synthese-du-jour',
+    label: 'Synthèse du jour',
+    link: '/commercial/synthese-du-jour',
+    icon: 'list',
+    needs: 'b2b_orders:read',
+    description: 'Les commandes du lendemain par point de retrait, livraison et clientèle.',
+  },
+  {
     key: 'suivi',
     label: 'Suivi commercial',
     link: '/commercial/suivi',
