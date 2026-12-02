@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { weekdaySchema } from "./address.js";
+import { weekdaySchema, type FulfillmentWindow } from "./address.js";
 
 /**
  * Contrat de fil de la **grille de fenêtres de livraison d'une zone**
@@ -51,3 +51,24 @@ export interface DeliveryZoneWindowsView {
   readonly source: DeliveryWindowSource;
   readonly rules: readonly DeliveryZoneWindowRulePayload[];
 }
+
+/**
+ * **Les fenêtres qu'on peut demander pour un code postal livré un jour donné**
+ * (`GET /delivery-zones/windows?postalCode=…&day=YYYY-MM-DD`, lot Z3) — ce que
+ * la boutique propose au choix de l'heure.
+ *
+ * - `commercial` : la zone laisse décider l'adresse (ses fenêtres inscrites),
+ *   ou aucune zone ne couvre le code postal (`zoneId` nul) ;
+ * - `generated` : la grille de la zone ce jour-là, et elle seule — la passation
+ *   refuse toute autre fenêtre, pour le pro comme pour le particulier. Les deux
+ *   rendus sont servis : le mode se résout côté écran comme à la passation
+ *   (celui de l'adresse, sinon le global).
+ */
+export type DeliveryDayWindowsView =
+  | { readonly zoneId: string | null; readonly source: "commercial" }
+  | {
+      readonly zoneId: string;
+      readonly source: "generated";
+      readonly slots: readonly FulfillmentWindow[];
+      readonly deadlines: readonly string[];
+    };

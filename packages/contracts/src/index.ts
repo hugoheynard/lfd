@@ -1394,6 +1394,7 @@ export {
   deliveryZoneWindowsPayloadSchema,
 } from "./delivery-zone-windows.js";
 export type {
+  DeliveryDayWindowsView,
   DeliveryWindowSource,
   DeliveryZoneWindowRulePayload,
   DeliveryZoneWindowsPayload,

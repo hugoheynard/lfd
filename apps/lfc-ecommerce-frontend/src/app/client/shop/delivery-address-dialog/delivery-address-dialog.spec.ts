@@ -4,15 +4,18 @@ import { instantToLocal } from '@lfd/contracts';
 import type {
   AudienceDeliveryZoneView,
   DeliveryAddressView,
+  DeliveryDayWindowsView,
   DeliverySpecs,
   Weekday,
 } from '@lfd/contracts';
 import { FoldPanelRef } from 'fold-ng';
+import { type Observable, of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 
 import { ClientAddresses } from '../../client-addresses.service';
 import type { ServiceChoice } from '../../order-context.store';
 import { ServicePoints, zoneFeeLabel } from '../pickup-points.store';
+import { DeliveryDayWindowsGateway } from '../delivery-day-windows.gateway';
 import { CHANGE_DAY } from '../slot-picker-dialog/slot-picker-dialog';
 import { weekdayOfIsoDate } from '../delivery-window';
 import { DeliveryAddressDialog } from './delivery-address-dialog';
@@ -67,12 +70,31 @@ const TWO_DEADLINES: DeliverySpecs = {
   deadlines: { mode: 'everyday', times: ['06:00', '11:00'] },
 };
 
+/** La zone de toute adresse existante : elle laisse les heures au carnet. */
+const COMMERCIAL: DeliveryDayWindowsView = { zoneId: 'z1', source: 'commercial' };
+
+/**
+ * Les heures de zone, en mémoire : la même réponse pour toute question, rendue
+ * tout de suite, et la trace des questions (`code@jour`).
+ */
+class FixedDayWindows {
+  readonly asked: string[] = [];
+
+  constructor(private readonly answer: DeliveryDayWindowsView) {}
+
+  read(postalCode: string, day: string): Observable<DeliveryDayWindowsView> {
+    this.asked.push(`${postalCode}@${day}`);
+    return of(this.answer);
+  }
+}
+
 function boot(
   book: readonly DeliveryAddressView[],
   currentId: string | null = null,
   windowMode: 'slot' | 'deadline' = 'slot',
   allowFreeEntry = false,
   day: string = DAY,
+  dayWindows: FixedDayWindows = new FixedDayWindows(COMMERCIAL),
 ) {
   const closed: (ServiceChoice | typeof CHANGE_DAY | undefined)[] = [];
   TestBed.resetTestingModule();
@@ -92,6 +114,7 @@ function boot(
           deliveryAvailability: signal({ openToB2b: true, openToB2c: true, windowMode }),
         },
       },
+      { provide: DeliveryDayWindowsGateway, useValue: dayWindows },
       {
         provide: FoldPanelRef,
         useValue: { close: (v: ServiceChoice | typeof CHANGE_DAY | undefined) => closed.push(v) },
@@ -407,6 +430,115 @@ describe('DeliveryAddressDialog', () => {
       expect(cta(fixture)?.disabled).toBe(true);
       cta(fixture)?.click();
       expect(closed).toEqual([]);
+    });
+  });
+
+  /**
+   * Lot Z3 (`plan-fenetres-par-zone.md`) : en zone générée, la passation
+   * refuse toute heure hors de la grille, pour le pro comme pour le
+   * particulier. L'écran ne propose donc QUE la grille servie, liste fermée.
+   */
+  describe('zone qui génère ses heures', () => {
+    const GRID: DeliveryDayWindowsView = {
+      zoneId: 'z1',
+      source: 'generated',
+      slots: [
+        { start: '06:00', end: '07:00' },
+        { start: '07:00', end: '08:00' },
+      ],
+      deadlines: ['06:00', '07:00', '08:00'],
+    };
+    const EMPTY_DAY: DeliveryDayWindowsView = {
+      zoneId: 'z1',
+      source: 'generated',
+      slots: [],
+      deadlines: [],
+    };
+    const host = (fixture: ComponentFixture<DeliveryAddressDialog>): HTMLElement =>
+      fixture.nativeElement as HTMLElement;
+
+    it('au carnet, la grille remplace les échéances de l’adresse, et c’est elle qui part', () => {
+      const windows = new FixedDayWindows(GRID);
+      const { fixture, closed } = boot(
+        [address({ id: 'a', isDefault: true, specs: TWO_DEADLINES })],
+        null,
+        'slot',
+        false,
+        DAY,
+        windows,
+      );
+
+      expect(windows.asked).toEqual([`73150@${DAY}`]);
+      const values = fixture.componentInstance['deadlineOptions']().map((option) => option.value);
+      expect(values).toEqual(['06:00', '07:00', '08:00']);
+      // L'échéance inscrite sur l'adresse n'est plus proposée, ni acceptée.
+      fixture.componentInstance['deadlinePick'].set('11:00');
+      fixture.detectChanges();
+      expect(cta(fixture)?.disabled).toBe(true);
+
+      fixture.componentInstance['deadlinePick'].set('08:00');
+      fixture.detectChanges();
+      cta(fixture)?.click();
+      expect(closed[0]).toMatchObject({ window: { start: null, end: '08:00' } });
+    });
+
+    it('en saisie libre, le particulier choisit un créneau de la grille — plus d’heure tapée', () => {
+      const windows = new FixedDayWindows(GRID);
+      const { fixture, closed } = boot([], null, 'slot', true, DAY, windows);
+      fixture.componentInstance['ligne1'].set('3 rue du Lac');
+      fixture.componentInstance['codePostal'].set('73150');
+      fixture.componentInstance['ville'].set("Val d'Isère");
+      fixture.detectChanges();
+
+      expect(windows.asked).toEqual([`73150@${DAY}`]);
+      expect(host(fixture).querySelector('[data-book-slot]')).not.toBeNull();
+      expect(host(fixture).querySelector('[data-slot-start]')).toBeNull();
+      // Un créneau tapé ne part pas : seule la liste compte.
+      fixture.componentInstance['slotStart'].set('07:15');
+      fixture.componentInstance['slotEnd'].set('08:15');
+      fixture.detectChanges();
+      expect(cta(fixture)?.disabled).toBe(true);
+
+      fixture.componentInstance['slotPick'].set('07:00-08:00');
+      fixture.detectChanges();
+      cta(fixture)?.click();
+      expect(closed[0]).toMatchObject({ window: { start: '07:00', end: '08:00' } });
+    });
+
+    it('en saisie libre et en échéance, une liste au lieu de l’heure tapée', () => {
+      const { fixture } = boot([], null, 'deadline', true, DAY, new FixedDayWindows(GRID));
+      fixture.componentInstance['ligne1'].set('3 rue du Lac');
+      fixture.componentInstance['codePostal'].set('73150');
+      fixture.componentInstance['ville'].set("Val d'Isère");
+      fixture.detectChanges();
+
+      expect(host(fixture).querySelector('[data-deadline]')).not.toBeNull();
+      expect(host(fixture).querySelector('[data-deadline-typed]')).toBeNull();
+    });
+
+    it('sans heure générée ce jour-là : rien à choisir, et le dit', () => {
+      const { fixture, closed } = boot(
+        [address({ id: 'a', isDefault: true, specs: TWO_DEADLINES })],
+        null,
+        'deadline',
+        false,
+        DAY,
+        new FixedDayWindows(EMPTY_DAY),
+      );
+
+      expect(host(fixture).querySelector('[data-deadline]')).toBeNull();
+      expect(host(fixture).textContent).toContain('Nous ne livrons pas cette adresse ce jour-là');
+      cta(fixture)?.click();
+      expect(closed).toEqual([]);
+    });
+
+    it('n’interroge pas la zone tant que le code postal tapé est incomplet', () => {
+      const windows = new FixedDayWindows(GRID);
+      const { fixture } = boot([], null, 'slot', true, DAY, windows);
+      fixture.componentInstance['codePostal'].set('731');
+      fixture.detectChanges();
+
+      expect(windows.asked).toEqual([]);
     });
   });
 });

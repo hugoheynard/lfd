@@ -133,6 +133,19 @@ le requérant jugé devient **`pro`, ou tout requérant d'une zone générée**
 La fenêtre préférée (`preferredWindowOf`) suit la même liste : une seule
 échéance générée ce jour-là est proposée, plusieurs ne le sont pas.
 
+### 3.4 bis La lecture servie à la boutique (Z3)
+
+`GET /delivery-zones/windows?postalCode=…&day=YYYY-MM-DD`, publique et
+aveugle à l'appelant, sans cache partagé (l'enregistrement d'une grille ne
+purge pas Workers Cache) : la zone du code postal par
+`DeliveryZoneOfPostalCodeReader` (la règle des frais), puis
+`ZoneWindowsReader.forZone` — les deux lectures mêmes que la passation.
+Réponse `DeliveryDayWindowsView` : `{ zoneId, source: "commercial" }` ou
+`{ zoneId, source: "generated", slots, deadlines }`. En zone générée, la
+porte du coursier (`delivery-address-dialog`) ne propose que cette liste,
+saisie libre du particulier comprise ; une lecture en échec se lit comme
+`commercial` (la passation juge de toute façon).
+
 ### 3.5 Écran
 
 Réglages de livraison → zones : un sélecteur « Fenêtres : du commercial /

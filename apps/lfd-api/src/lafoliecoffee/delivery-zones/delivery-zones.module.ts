@@ -27,6 +27,7 @@ import { DeliveryZoneTermsReader } from "./domain/ports/delivery-zone-terms.read
 import { PrismaDeliveryZoneTermsReader } from "./infrastructure/prisma-delivery-zone-terms.reader.js";
 import { DeliveryZonesController } from "./http/delivery-zones.controller.js";
 import { AdminDeliveryZoneWindowsController } from "./http/admin-delivery-zone-windows.controller.js";
+import { GetDeliveryDayWindowsHandler } from "./application/get-delivery-day-windows.handler.js";
 import { GetDeliveryZoneWindowsHandler } from "./application/get-delivery-zone-windows.handler.js";
 import { SaveDeliveryZoneWindowsHandler } from "./application/save-delivery-zone-windows.handler.js";
 import { DeliveryZoneScheduleRepository } from "./domain/ports/delivery-zone-schedule.repository.js";
@@ -73,6 +74,7 @@ import { PrismaZoneWindowsReader } from "./infrastructure/prisma-zone-windows.re
     { provide: DeliveryZoneScheduleRepository, useClass: PrismaDeliveryZoneScheduleRepository },
     { provide: DeliveryZoneWindowsReader, useClass: PrismaDeliveryZoneWindowsReader },
     GetDeliveryZoneWindowsHandler,
+    GetDeliveryDayWindowsHandler,
     SaveDeliveryZoneWindowsHandler,
     { provide: ZoneWindowsReader, useClass: PrismaZoneWindowsReader },
   ],

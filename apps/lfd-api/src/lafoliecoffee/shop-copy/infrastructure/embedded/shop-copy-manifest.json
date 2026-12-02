@@ -3320,6 +3320,13 @@
           "variables": []
         },
         {
+          "key": "deliveryAddress.when.noneInZone",
+          "fr": "Nous ne livrons pas cette adresse ce jour-là. Choisissez un autre jour — le retrait, lui, reste ouvert.",
+          "en": "We do not deliver to this address on that day. Pick another day — pickup is still open.",
+          "it": "Non consegniamo a questo indirizzo in quel giorno. Scegliete un altro giorno — il ritiro resta aperto.",
+          "variables": []
+        },
+        {
           "key": "deliveryAddress.cta",
           "fr": "Composer mon panier",
           "en": "Fill my basket",
