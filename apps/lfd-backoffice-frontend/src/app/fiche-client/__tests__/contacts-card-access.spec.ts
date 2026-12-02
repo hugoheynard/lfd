@@ -70,6 +70,15 @@ describe('carte contacts — état de l’accès', () => {
     expect(host.textContent).toContain("Renvoyer l'e-mail d'accès");
   });
 
+  it('propose de renvoyer l’accès quand l’invitation a expiré', () => {
+    // Régression : passé 7 jours, la carte n'affichait plus que « Compte créé »,
+    // sans aucun geste, et la personne se voyait refuser l'entrée par code.
+    const host = render([card({ access: 'expired', emailVerified: false })]);
+
+    expect(host.textContent).toContain("L'invitation a expiré");
+    expect(host.textContent).toContain("Renvoyer l'e-mail d'accès");
+  });
+
   it('coche les deux quand l’adresse a été prouvée', () => {
     const host = render([card({ access: 'active', emailVerified: true })]);
 

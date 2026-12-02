@@ -107,9 +107,14 @@
             </li>
           </ul>
 
-          @if (card.access === 'invited') {
+          @if (card.access === 'invited' || card.access === 'expired') {
             <fold-callout variant="warning">
-              L'e-mail d'accès est parti ; la personne ne s'est pas encore connectée.
+              @if (card.access === 'expired') {
+                L'invitation a expiré : la personne ne peut plus entrer, même par code, tant qu'on
+                ne lui renvoie pas l'e-mail d'accès.
+              } @else {
+                L'e-mail d'accès est parti ; la personne ne s'est pas encore connectée.
+              }
               <!-- Renvoyer et inviter sont le MÊME appel : l'API est idempotente
                    sur l'adresse. Deux boutons pour un geste, ce serait deux
                    façons de se tromper. -->
