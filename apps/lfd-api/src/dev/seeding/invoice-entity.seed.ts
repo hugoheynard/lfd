@@ -84,14 +84,18 @@ export async function readyLegalEntity(context: SeedContext, at: Date): Promise<
         }),
       );
     }
+    const billing = await context.prisma.invoiceIssuer.findUnique({
+      where: { legalEntityId: entity.id },
+    });
     const unset =
-      entity.invoiceLatePenaltyRateBasisPoints === null ||
-      entity.invoiceRecoveryIndemnityCents === null ||
-      entity.invoiceEarlyPaymentDiscount === null;
+      billing === null ||
+      billing.invoiceLatePenaltyRateBasisPoints === null ||
+      billing.invoiceRecoveryIndemnityCents === null ||
+      billing.invoiceEarlyPaymentDiscount === null;
     if (unset) {
       await context.commands.execute(new SetInvoicePaymentTermsCommand(entity.id, PAYMENT_TERMS));
     }
-    if (entity.invoicePrefix === null) {
+    if (billing === null || billing.invoicePrefix === null) {
       await context.commands.execute(new SetInvoicePrefixCommand(entity.id, INVOICE_PREFIX));
     }
   });

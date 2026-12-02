@@ -54,10 +54,6 @@ class InMemoryEntities extends LegalEntityRepository {
   hasAnotherActive(): Promise<boolean> {
     return Promise.resolve(false);
   }
-
-  invoicePrefixHolder(): Promise<string | null> {
-    return Promise.resolve(null);
-  }
 }
 
 function rib(iban: string): CreditorAccount {
@@ -119,7 +115,7 @@ describe("ConfirmCreditorAccountHandler", () => {
       new ConfirmCreditorAccountCommand("le1", "pending_1", NEW_IBAN, CONFIRMER),
     );
 
-    expect(entities.rows.get("le1")?.creditorSnapshot().creditorIban).toBe(NEW_IBAN);
+    expect(entities.rows.get("le1")?.creditorAccount?.iban.value).toBe(NEW_IBAN);
     expect(entities.rows.get("le1")?.pendingCreditorAccount).toBeNull();
     const fact = events.traced[0]?.journalFact();
     expect(fact).toMatchObject({
@@ -196,7 +192,7 @@ describe("CancelPendingCreditorAccountHandler", () => {
     );
 
     expect(entities.rows.get("le1")?.pendingCreditorAccount).toBeNull();
-    expect(entities.rows.get("le1")?.creditorSnapshot().creditorIban).toBe(OLD_IBAN);
+    expect(entities.rows.get("le1")?.creditorAccount?.iban.value).toBe(OLD_IBAN);
     expect(events.traced[0]?.journalFact()).toMatchObject({
       type: ACCOUNTING_FACTS.creditorAccountProposalCancelled,
       payload: { pendingId: "pending_1", last4: "0189" },

@@ -15,7 +15,6 @@
       "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-auto-collection-entities.reader.ts",
       "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-collection-batch.reader.ts",
       "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-creditor.reader.ts",
-      "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-first-mandate-ledger.ts",
       "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-invoice-issuers.reader.ts",
       "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-invoice-numbering.ts",
       "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-invoice-periods.reader.ts",

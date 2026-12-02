@@ -135,7 +135,7 @@ l'entité `FOR SHARE` avant de prendre le compteur.
 - **La frappe d'un mandat** (`payments/application/mint-mandate-support.ts`)
   lit l'instantané du créancier **sans verrou**, écrit le brouillon, puis
   appelle `FirstMandateLedger.note` dans la **même unité de travail**
-  (`prisma-first-mandate-ledger.ts` : `updateMany where { id,
+  (son adaptateur Prisma, retiré en E2 : `updateMany where { id,
 firstMandateIssuedAt: null }`, **sans** toucher à `version`).
 - **Le scellement de l'IBAN** (`platform/crypto/aes-gcm-field-cipher.ts:74-110`) :
   AES-256-GCM, format `v.empreinte.iv.tag.chiffré`, **sans données
@@ -146,7 +146,7 @@ firstMandateIssuedAt: null }`, **sans** toucher à `version`).
   - `accounting/infrastructure/` : `prisma-legal-entity.repository.ts`,
     `prisma-legal-entity.reader.ts`, `prisma-legal-entity-logo.reader.ts`,
     `prisma-creditor.reader.ts`, `prisma-invoice-issuers.reader.ts`,
-    `prisma-invoice-numbering.ts`, `prisma-first-mandate-ledger.ts`,
+    `prisma-invoice-numbering.ts`, l'adaptateur du registre du premier mandat (retiré en E2),
     `prisma-auto-collection-entities.reader.ts`,
     `prisma-unpaid-transfer-invoices.reader.ts`,
     `prisma-collection-batch.reader.ts`, `prisma-invoice-periods.reader.ts`,
@@ -361,6 +361,35 @@ divergent des colonnes mortes ; revenir en arrière demanderait de recopier
 dans l'autre sens. D'où la règle de la carte : l'étape part entière et
 verte, ou pas du tout.
 
+**Déploiement** (lu dans `.github/workflows/deploy_lfd_api.yml` le
+2026-12-02). Le workflow construit et pousse l'image, puis lance
+`prisma migrate deploy` par l'URL directe, puis `wrangler deploy` ; l'étape
+« Attendre que l'image neuve serve » attend que `/health` rende la révision
+poussée, et l'ancienne image répond encore une à deux minutes après
+`wrangler deploy`. Entre `migrate deploy` et le moment où l'image neuve sert,
+l'**ancien code tourne sur le nouveau schéma** :
+
+- un réglage de facturation ou de prélèvement modifié par l'ancien code
+  s'écrit dans les colonnes mortes de `legal_entities` : il est **perdu** à la
+  bascule (les tables neuves gardent la valeur copiée) ;
+- un préfixe changé par l'ancien code n'est plus gelé en base (le
+  déclencheur a quitté `legal_entities`) et n'atteint pas `invoice_issuer` :
+  la facture suivante est **refusée** par `invoice_prefix_of_entity` ;
+- une entité déclarée par l'ancien code n'a aucune ligne dans les tables
+  neuves : ses lectures lèvent `InvoiceIssuerMissingError` /
+  `EntityCollectionSettingsMissingError`, et toute facture de cette entité
+  est refusée.
+
+**Consigne** : pendant ce déploiement, aucun réglage d'entité (préfixe,
+mentions, échéance, pré-notification, calendrier, mandats) ni aucune
+déclaration d'entité. Les émissions de facture et les frappes de mandat
+restent possibles : les valeurs copiées sont celles que l'ancien code lit.
+
+La `version` des tables neuves part à 0 sans conséquence : le back-office
+n'envoie aucune version (le contrat `LegalEntityView` n'en porte pas), chaque
+geste relit la ligne puis l'écrit ; un écran ouvert avant la bascule ne voit au
+pire que le refus « rechargez » d'un geste concurrent.
+
 ## 6. Les traversées qui restent
 
 Les dix-neuf FK du § 1.2 pointent une table d'un autre bloc : elles
@@ -395,12 +424,31 @@ neuve qui la pointe se verra à la relecture de sa migration
 Tout sur `feat/invoicing`. Chaque lot laisse la branche verte (suites
 ciblées, portes, typechecks) ; l'étape 1 ne rejoint `dev` qu'entière.
 
-| Lot | Contenu                                                                                                                         | Preuve                                                                                                     |
-| --- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| E1  | Le test de régression du § 4.2, **rouge** sur le code d'aujourd'hui ; bloc vide `src/legal-entities/` ; portes armées ; matrice | le test échoue ; un import interdit écrit exprès fait rougir la porte                                      |
-| E2  | Migration (§ 5) ; trois agrégats découpés de `LegalEntity` ; dépôts ; la frappe passe par `CreditorFreeze`                      | le test du § 4.2 passe ; e2e de l'entité, du compte à deux, du préfixe gelé, de la frappe, inchangées      |
-| E3  | Contrôleurs répartis (§ 3) ; la fiche composée par l'application                                                                | e2e des écrans de l'entité inchangées ; le back-office non modifié                                         |
-| E4  | Les 14 lecteurs hors bloc (et les 2 semis de `dev/`) rebranchés sur les lectures nommées ou sur les tables neuves ; seeds       | portes vertes ; `pain.008` d'un lot de test identique à celui d'avant E2 ; spécimens de facture identiques |
+| Lot | Contenu                                                                                                                                                                                                                                                                                | Preuve                                                                                                              |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| E1  | Le test de régression du § 4.2, **rouge** sur le code d'aujourd'hui ; bloc vide `src/legal-entities/` ; portes armées ; matrice                                                                                                                                                        | le test échoue ; un import interdit écrit exprès fait rougir la porte                                               |
+| E2  | Migration (§ 5) ; trois agrégats découpés de `LegalEntity` ; dépôts ; la frappe passe par `CreditorFreeze`                                                                                                                                                                             | le test du § 4.2 passe ; e2e de l'entité, du compte à deux, du préfixe gelé, de la frappe, inchangées               |
+| E3  | Contrôleurs répartis (§ 3) ; la fiche composée par l'application ; la société (agrégat, dépôt, handlers) quitte `accounting` pour `legal-entities` avec ses contrôleurs, et `LegalEntities.declare` naît alors — en E2 elle reste dans `accounting`, seul `CreditorFreeze` est au bloc | e2e des écrans de l'entité inchangées ; le back-office non modifié                                                  |
+| E4  | Les 14 lecteurs hors bloc (et les 2 semis de `dev/`) rebranchés sur les lectures nommées ou sur les tables neuves ; seeds                                                                                                                                                              | portes vertes ; `pain.008` d'un lot de test identique à celui d'avant E2 ; spécimens de facture identiques          |
+| E5  | Les 19 clés étrangères vers `legal_entities` retirées (§ 8 bis) ; chaque geste qui écrit un `legal_entity_id` le lit d'abord par le canal                                                                                                                                              | migration sans mouvement de données ; un id inconnu est refusé par le geste avec une erreur nommée ; e2e inchangées |
+| E6  | `legal_entities` passe dans son schéma Postgres `legal_entities` (`SET SCHEMA`), avec ses deux fonctions déclenchées et le SQL écrit à la main                                                                                                                                         | aucune requête traversante restante ; `lint:cross-schema-join` vert ; e2e inchangées                                |
+
+### 8 bis. Pourquoi retirer les clés (décidé par Hugo le 2026-12-02)
+
+Une société ne se supprime jamais : elle s'archive. Les dix-neuf clés
+étrangères ne protègent donc que contre un identifiant inconnu à
+l'insertion, et ce refus se tient dans le geste qui écrit, qui lit déjà la
+société par le canal (`PrintableIdentity`, `CreditorAccountOf`) avant
+d'écrire. C'est la règle des blocs récents (`production`, `delivery`,
+`packing`, `cart`, `recurring`, `events`) : un identifiant opaque, sans clé
+étrangère. Sans elles, le schéma dédié (E6) ne porte aucune traversée, et
+aucune exception écrite n'est nécessaire.
+
+E5 et E6 viennent **après E4**, quand plus personne ne lit la table hors du
+bloc. Toutes deux sont des migrations : `vitruve` et `lecteur-de-migrations`
+avant le bâti. Les deux fonctions déclenchées du préfixe auront alors quitté
+`legal_entities` pour `invoice_issuer` (E2) ; E6 vérifie qu'aucune ne cite
+plus la table par son ancien chemin.
 
 ## 9. Contradiction
 
@@ -479,6 +527,13 @@ fichier nettoyé qui reste inscrit échoue, un fichier neuf qui lit la table
 sort du schéma, la suite est **réécrite** sur `invoice_issuer` et éprouve le
 déclencheur déplacé, avec le même scénario. Les autres e2e de l'entité
 restent inchangées ; la preuve d'E2 se lit ainsi.
+
+Deux autres e2e changent, et c'est dit (décidé au bâti d'E2, 2026-12-02) :
+`creditor-account-four-eyes` (« le verrou de version ») éprouvait le verrou de
+la société par la pré-notification, qui vit désormais sous la version des
+réglages du prélèvement : il l'éprouve par `correctIdentity`.
+`first-mandate-ledger` attendait qu'une entité chargée avant la frappe se
+sauve après ; avec le § 9 bis c, ce `save` est refusé et le gel reste posé.
 
 **g. L'écart admis s'inscrit tel que la porte le voit.** `prisma migrate
 diff` rendra probablement **une** instruction `ALTER TABLE … DROP COLUMN …`

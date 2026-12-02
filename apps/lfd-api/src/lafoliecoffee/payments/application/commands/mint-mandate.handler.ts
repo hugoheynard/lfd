@@ -1,7 +1,7 @@
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { CreditorReader } from "../../../accounting/domain/ports/creditor.reader.js";
-import { FirstMandateLedger } from "../../../accounting/domain/ports/first-mandate-ledger.js";
+import { CreditorFreeze } from "../../../../legal-entities/channels/gestures/index.js";
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { DomainEventPublisher } from "../../../../platform/events/domain-event-publisher.js";
 import { Clock } from "../../../../platform/time/clock.js";
@@ -48,7 +48,7 @@ export class MintMandateHandler implements ICommandHandler<MintMandateCommand, s
     private readonly accounts: CompanyBankAccountRepository,
     private readonly events: DomainEventPublisher,
     private readonly uow: UnitOfWork,
-    private readonly ledger: FirstMandateLedger,
+    private readonly freeze: CreditorFreeze,
     private readonly debtors: MandateDebtorReader,
   ) {}
 
@@ -63,7 +63,7 @@ export class MintMandateHandler implements ICommandHandler<MintMandateCommand, s
         secrets: this.secrets,
         events: this.events,
         uow: this.uow,
-        ledger: this.ledger,
+        freeze: this.freeze,
       },
       command.companyId,
       "staff",

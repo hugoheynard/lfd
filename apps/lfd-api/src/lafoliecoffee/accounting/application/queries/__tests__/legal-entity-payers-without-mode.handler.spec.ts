@@ -9,7 +9,7 @@ import {
   type LegalEntityRecord,
 } from "../../../domain/ports/legal-entity.reader.js";
 import { RecordedClosureReader } from "../../../domain/ports/recorded-closure.reader.js";
-import { toView } from "../../../infrastructure/legal-entity.mapper.js";
+import { entityView } from "../../__tests__/entity-settings-doubles.js";
 import {
   ModeDatesStore,
   PayerModesStore,
@@ -27,7 +27,7 @@ import { GetLegalEntityQuery } from "../legal-entity-queries.js";
 const NOW = new Date("2026-10-08T09:00:00.000Z");
 
 class OneEntity extends LegalEntityReader {
-  private readonly record = toView(declaredEntity(), true);
+  private readonly record = entityView(declaredEntity());
   list(): Promise<readonly LegalEntityRecord[]> {
     return Promise.resolve([this.record]);
   }

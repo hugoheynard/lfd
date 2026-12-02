@@ -10,6 +10,7 @@ import {
   StepPublisher,
   StepUnitOfWork,
 } from "./mandate-setting-doubles.js";
+import { openedSettingsFor } from "../../__tests__/entity-settings-doubles.js";
 
 /** Date du fait : comparée à aucune horloge, seulement recopiée. */
 const NOW = new Date("2026-10-24T09:00:00.000Z");
@@ -25,14 +26,16 @@ function harness() {
   const steps = new SettingSteps();
   const entities = new StepEntities(steps);
   entities.rows.set("le1", declaredEntity());
+  const { settings } = openedSettingsFor("le1", steps.log);
   const events = new StepPublisher(steps);
   const handler = new SetBankCollectionLimitsHandler(
     entities,
+    settings,
     new FixedClock(NOW),
     events,
     new StepUnitOfWork(steps),
   );
-  return { steps, entities, events, handler };
+  return { steps, entities, settings, events, handler };
 }
 
 describe("SetBankCollectionLimitsHandler — les plafonds de la banque", () => {
@@ -43,7 +46,7 @@ describe("SetBankCollectionLimitsHandler — les plafonds de la banque", () => {
 
     expect(h.steps.log).toEqual([
       "uow:begin",
-      "entity:save",
+      "settings:save",
       "journal:legal_entity.bank_collection_limits_set",
       "uow:end",
     ]);
@@ -60,7 +63,7 @@ describe("SetBankCollectionLimitsHandler — les plafonds de la banque", () => {
         monthlyCents: null,
       },
     });
-    const entity = h.entities.rows.get("le1");
+    const entity = h.settings.rows.get("le1");
     expect(entity?.bankCollectionLimits("B2B").perDebitCents).toBe(500_000);
     expect(entity?.bankCollectionLimits("CORE").isEmpty).toBe(true);
   });
@@ -87,7 +90,7 @@ describe("SetBankCollectionLimitsHandler — les plafonds de la banque", () => {
       new SetBankCollectionLimitsCommand("le1", { ...LIMITS, monthlyCents: 100 }),
     );
 
-    expect(h.entities.rows.get("le1")?.bankCollectionLimits("B2B").monthlyCents).toBe(100);
+    expect(h.settings.rows.get("le1")?.bankCollectionLimits("B2B").monthlyCents).toBe(100);
   });
 
   it("refuse un plafond nul, sans rien écrire", async () => {

@@ -2,9 +2,11 @@ import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { IssuedDraftMandates } from "../../domain/ports/issued-draft-mandates.js";
+import { EntityCollectionSettingsRepository } from "../../domain/ports/entity-collection-settings.repository.js";
 import { LegalEntityRepository } from "../../domain/ports/legal-entity.repository.js";
 import { defaultsChangeReprintsDraft } from "../../domain/services/mandate-printed-zones.js";
 import { MandateDefaults } from "../../domain/value-objects/mandate-defaults.js";
+import { loadCollectionSettingsOrFail } from "../entity-settings-support.js";
 import { loadOrFail } from "../legal-entity-support.js";
 import { SetMandateDefaultsCommand } from "./legal-entity-commands.js";
 
@@ -36,22 +38,25 @@ import { SetMandateDefaultsCommand } from "./legal-entity-commands.js";
 export class SetMandateDefaultsHandler implements ICommandHandler<SetMandateDefaultsCommand, void> {
   constructor(
     private readonly entities: LegalEntityRepository,
+    private readonly collectionSettings: EntityCollectionSettingsRepository,
     private readonly drafts: IssuedDraftMandates,
     private readonly uow: UnitOfWork,
   ) {}
 
   async execute({ legalEntityId, payload }: SetMandateDefaultsCommand): Promise<void> {
-    const entity = await loadOrFail(this.entities, legalEntityId);
-    const previous = entity.mandateDefaults;
+    // L'entité d'abord : une entité inconnue est un 404, pas des réglages absents.
+    await loadOrFail(this.entities, legalEntityId);
+    const settings = await loadCollectionSettingsOrFail(this.collectionSettings, legalEntityId);
+    const previous = settings.mandateDefaults;
     const next = MandateDefaults.create(payload.contractDescription, payload.paymentType);
-    entity.setMandateDefaults(next);
+    settings.setMandateDefaults(next);
 
-    if (!defaultsChangeReprintsDraft(previous, next, entity.mandateScheme)) {
-      await this.entities.save(entity);
+    if (!defaultsChangeReprintsDraft(previous, next, settings.mandateScheme)) {
+      await this.collectionSettings.save(settings);
       return;
     }
     const voided = await this.uow.run(async () => {
-      await this.entities.save(entity);
+      await this.collectionSettings.save(settings);
       return this.drafts.voidDraftsOf(legalEntityId, "mandate_defaults_changed", "staff");
     });
     await this.drafts.announceVoided(voided, "mandate_defaults_changed");

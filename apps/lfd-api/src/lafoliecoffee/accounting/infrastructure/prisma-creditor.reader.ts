@@ -1,11 +1,14 @@
 import { Injectable } from "@nestjs/common";
 
 import { FieldCipher } from "../../../platform/crypto/field-cipher.js";
+import type { LegalEntity as LegalEntityRow } from "../../../platform/database/client/client.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import type { CreditorSnapshot } from "../domain/creditor-snapshot.js";
 import { SeveralIssuersError } from "../domain/errors/accounting-errors.js";
 import { CreditorReader } from "../domain/ports/creditor.reader.js";
-import { LEGAL_ENTITY_ROW_INCLUDE, toDomain } from "./legal-entity.mapper.js";
+import { creditorSnapshotOf } from "../domain/services/entity-composition.js";
+import { loadEntitySettings } from "./entity-settings-rows.js";
+import { toDomain } from "./legal-entity.mapper.js";
 
 /**
  * Adaptateur Prisma de l'émetteur figé.
@@ -15,6 +18,10 @@ import { LEGAL_ENTITY_ROW_INCLUDE, toDomain } from "./legal-entity.mapper.js";
  * entité connue mais inutilisable ⇒ `EntityCannotCollectError`, levée par
  * l'agrégat (la fiche est à compléter, c'est un geste humain). Les rendre
  * identiques enverrait chercher une panne au mauvais endroit.
+ *
+ * L'instantané se compose de la société, de sa facturation et des réglages de
+ * son prélèvement, lus dans l'unité de travail de l'appelant
+ * (`plan-legal-entities.md`, § 4.3).
  */
 @Injectable()
 export class PrismaCreditorReader extends CreditorReader {
@@ -26,11 +33,8 @@ export class PrismaCreditorReader extends CreditorReader {
   }
 
   async snapshot(legalEntityId: string): Promise<CreditorSnapshot | null> {
-    const row = await this.prisma.legalEntity.findUnique({
-      where: { id: legalEntityId },
-      include: LEGAL_ENTITY_ROW_INCLUDE,
-    });
-    return row === null ? null : toDomain(row, this.cipher).creditorSnapshot();
+    const row = await this.prisma.legalEntity.findUnique({ where: { id: legalEntityId } });
+    return row === null ? null : this.compose(row);
   }
 
   async soleIssuer(): Promise<CreditorSnapshot | null> {
@@ -41,7 +45,6 @@ export class PrismaCreditorReader extends CreditorReader {
       where: { archivedAt: null },
       orderBy: { createdAt: "asc" },
       take: 2,
-      include: LEGAL_ENTITY_ROW_INCLUDE,
     });
     if (rows.length === 0) {
       return null;
@@ -49,6 +52,11 @@ export class PrismaCreditorReader extends CreditorReader {
     if (rows.length > 1) {
       throw new SeveralIssuersError(rows.length);
     }
-    return toDomain(rows[0]!, this.cipher).creditorSnapshot();
+    return this.compose(rows[0]!);
+  }
+
+  private async compose(row: LegalEntityRow): Promise<CreditorSnapshot> {
+    const { issuer, collection } = (await loadEntitySettings(this.prisma, [row.id]))(row.id);
+    return creditorSnapshotOf(toDomain(row, this.cipher), issuer, collection);
   }
 }

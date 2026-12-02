@@ -11,7 +11,7 @@ import { PayersCollectionMeansReader } from "../../../domain/ports/payers-collec
 import type { CollectionMeans } from "../../../domain/value-objects/collection-means.js";
 import { PendingBankReturnsReader } from "../../../domain/ports/pending-bank-returns.reader.js";
 import type { PayerMeansEntry } from "../../../domain/services/collection-means-timeline.js";
-import { toView } from "../../../infrastructure/legal-entity.mapper.js";
+import { entityView } from "../../__tests__/entity-settings-doubles.js";
 import { declaredEntity } from "./mandate-setting-doubles.js";
 
 /**
@@ -90,7 +90,7 @@ export class OnlyLe1 extends LegalEntityReader {
     return Promise.resolve([]);
   }
   byId(id: string): Promise<LegalEntityRecord | null> {
-    return Promise.resolve(id === "le1" ? toView(declaredEntity(), true) : null);
+    return Promise.resolve(id === "le1" ? entityView(declaredEntity()) : null);
   }
 }
 

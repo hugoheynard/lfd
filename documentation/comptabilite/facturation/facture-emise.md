@@ -131,15 +131,16 @@ WHERE last_issued_on <= jour` dans la transaction de l'émission, refusé hors
 - **Le brouillon se construit après le numéro** : `InvoiceIssuer.issue` reçoit
   une fonction `draft(number)`.
 - **Numéro unique dans toute la base**, en plus de (entité, année, rang).
-- **Préfixe par entité** (lot ZA, migration `20261022160000_le_prefixe_de_numero`) :
-  `legal_entities.invoice_prefix`, posé dans la fiche de l'entité au
+- **Préfixe par entité** (lot ZA, migration `20261022160000_le_prefixe_de_numero` ;
+  sur `invoice_issuer` depuis `20261202190000_l_emetteur_et_les_reglages_de_prelevement`) :
+  `invoice_issuer.invoice_prefix`, posé dans la fiche de l'entité au
   back-office (carte « Numérotation des factures », `PUT
 /admin/accounting/legal-entities/:id/invoice-prefix`), unique entre entités,
   **figé dès la première pièce** — agrégat (`InvoicePrefixIsFrozenError`) et
-  base (`legal_entity_invoice_prefix_frozen`). Sans préfixe, l'entité n'émet
+  base (`invoice_issuer_prefix_frozen`). Sans préfixe, l'entité n'émet
   pas (`invoice_prefix_missing`). Recopié sur `invoice.invoice_prefix` ;
-  `invoice_prefix_of_entity` refuse une pièce d'un autre préfixe, la ligne de
-  l'entité lue `FOR SHARE`.
+  `invoice_prefix_of_entity` refuse une pièce d'un autre préfixe, la ligne
+  d'`invoice_issuer` lue `FOR SHARE` (jamais celle de la société).
 - **Rang lié au compteur en base** (lot ZA) : `invoice_rank_from_counter`
   refuse une pièce dont le rang n'est pas celui que le compteur vient
   d'atteindre ; `invoice_number_counter_has_invoice` (différé au COMMIT)

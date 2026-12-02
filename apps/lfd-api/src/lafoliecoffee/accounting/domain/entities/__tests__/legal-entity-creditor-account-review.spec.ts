@@ -14,7 +14,20 @@ import { Iban } from "../../value-objects/iban.js";
 import { LegalAddress } from "../../value-objects/legal-address.js";
 import { PendingCreditorAccount } from "../../value-objects/pending-creditor-account.js";
 import { Siren } from "../../value-objects/siren.js";
+import type { CreditorSnapshot } from "../../creditor-snapshot.js";
+import { creditorSnapshotOf } from "../../services/entity-composition.js";
+import { EntityCollectionSettings } from "../entity-collection-settings.js";
+import { InvoiceIssuerSettings } from "../invoice-issuer-settings.js";
 import { LegalEntity } from "../legal-entity.js";
+
+/** L'instantané que lisent la facture, le lot et le mandat — compte CONFIRMÉ seul. */
+function snapshotOf(entity: LegalEntity): CreditorSnapshot {
+  return creditorSnapshotOf(
+    entity,
+    InvoiceIssuerSettings.openFor(entity.id),
+    EntityCollectionSettings.openFor(entity.id),
+  );
+}
 
 /** IBAN d'exemple de la documentation EPC — clé mod-97 valide. */
 const OLD_IBAN = "FR1420041010050500013M02606";
@@ -81,7 +94,7 @@ describe("LegalEntity — la première saisie du compte", () => {
     const entity = collecting();
 
     expect(entity.pendingCreditorAccount).toBeNull();
-    expect(entity.creditorSnapshot().creditorIban).toBe(OLD_IBAN);
+    expect(snapshotOf(entity).creditorIban).toBe(OLD_IBAN);
   });
 
   it("ne rend aucune proposition", () => {
@@ -105,7 +118,7 @@ describe("LegalEntity — une modification du compte attend un second membre", (
     expect(pending?.proposedByStaffId).toBe(AUTHOR);
     expect(pending?.last4()).toBe("0189");
     // 🔴 Le seul point qui compte : factures, lot et mandat lisent ceci.
-    expect(entity.creditorSnapshot().creditorIban).toBe(OLD_IBAN);
+    expect(snapshotOf(entity).creditorIban).toBe(OLD_IBAN);
     expect(entity.toPersistence()).toMatchObject({
       creditorIban: OLD_IBAN,
       pendingCreditorIban: NEW_IBAN,
@@ -122,7 +135,7 @@ describe("LegalEntity — une modification du compte attend un second membre", (
       proposal(),
     );
 
-    expect(entity.creditorSnapshot()).toMatchObject({
+    expect(snapshotOf(entity)).toMatchObject({
       accountHolder: "Crazeativity",
       creditorBic: "CEPAFRPP751",
     });
@@ -149,7 +162,7 @@ describe("LegalEntity — une modification du compte attend un second membre", (
       proposedAt: PROPOSED_AT,
     });
     expect(reloaded.pendingCreditorAccount?.account.iban.value).toBe(NEW_IBAN);
-    expect(reloaded.creditorSnapshot().creditorIban).toBe(OLD_IBAN);
+    expect(snapshotOf(reloaded).creditorIban).toBe(OLD_IBAN);
   });
 });
 
@@ -167,7 +180,7 @@ describe("LegalEntity — confirmer une modification du compte", () => {
 
     expect(confirmed.id).toBe("pending_1");
     expect(entity.pendingCreditorAccount).toBeNull();
-    expect(entity.creditorSnapshot().creditorIban).toBe(NEW_IBAN);
+    expect(snapshotOf(entity).creditorIban).toBe(NEW_IBAN);
   });
 
   it("accepte l'IBAN ressaisi avec espaces et en minuscules — c'est le même compte", () => {
@@ -179,7 +192,7 @@ describe("LegalEntity — confirmer une modification du compte", () => {
       CONFIRMER,
     );
 
-    expect(entity.creditorSnapshot().creditorIban).toBe(NEW_IBAN);
+    expect(snapshotOf(entity).creditorIban).toBe(NEW_IBAN);
   });
 
   it("REFUSE l'auteur de la saisie, et rien ne change", () => {
@@ -188,7 +201,7 @@ describe("LegalEntity — confirmer une modification du compte", () => {
     expect(() => entity.confirmCreditorAccount("pending_1", Iban.create(NEW_IBAN), AUTHOR)).toThrow(
       CreditorAccountSelfConfirmationError,
     );
-    expect(entity.creditorSnapshot().creditorIban).toBe(OLD_IBAN);
+    expect(snapshotOf(entity).creditorIban).toBe(OLD_IBAN);
     expect(entity.pendingCreditorAccount?.id).toBe("pending_1");
   });
 
@@ -207,7 +220,7 @@ describe("LegalEntity — confirmer une modification du compte", () => {
     expect(message).not.toContain(NEW_IBAN);
     expect(message).not.toContain(OTHER_IBAN);
     expect(message).not.toContain("0189");
-    expect(entity.creditorSnapshot().creditorIban).toBe(OLD_IBAN);
+    expect(snapshotOf(entity).creditorIban).toBe(OLD_IBAN);
   });
 
   it("REFUSE une saisie remplacée entre-temps", () => {
@@ -217,7 +230,7 @@ describe("LegalEntity — confirmer une modification du compte", () => {
     expect(() =>
       entity.confirmCreditorAccount("pending_1", Iban.create(NEW_IBAN), CONFIRMER),
     ).toThrow(PendingCreditorAccountGoneError);
-    expect(entity.creditorSnapshot().creditorIban).toBe(OLD_IBAN);
+    expect(snapshotOf(entity).creditorIban).toBe(OLD_IBAN);
   });
 
   it("REFUSE une saisie déjà confirmée — rejouer ne refait rien", () => {
@@ -252,7 +265,7 @@ describe("LegalEntity — confirmer une modification du compte", () => {
     expect(() =>
       entity.confirmCreditorAccount("pending_1", Iban.create(OLD_IBAN), CONFIRMER),
     ).toThrow(CreditorIdentityIsFrozenError);
-    expect(entity.creditorSnapshot().accountHolder).toBe("Crazeativity");
+    expect(snapshotOf(entity).accountHolder).toBe("Crazeativity");
   });
 
   it("laisse confirmer un IBAN changé après le premier mandat — aucun mandat ne le porte", () => {
@@ -261,7 +274,7 @@ describe("LegalEntity — confirmer une modification du compte", () => {
 
     entity.confirmCreditorAccount("pending_1", Iban.create(NEW_IBAN), CONFIRMER);
 
-    expect(entity.creditorSnapshot().creditorIban).toBe(NEW_IBAN);
+    expect(snapshotOf(entity).creditorIban).toBe(NEW_IBAN);
   });
 });
 
@@ -274,7 +287,7 @@ describe("LegalEntity — annuler une modification du compte", () => {
 
     expect(cancelled.id).toBe("pending_1");
     expect(entity.pendingCreditorAccount).toBeNull();
-    expect(entity.creditorSnapshot().creditorIban).toBe(OLD_IBAN);
+    expect(snapshotOf(entity).creditorIban).toBe(OLD_IBAN);
   });
 
   it("une saisie annulée ne se confirme plus", () => {

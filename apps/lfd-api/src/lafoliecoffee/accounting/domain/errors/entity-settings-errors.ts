@@ -1,0 +1,38 @@
+import { TechnicalError } from "../../../../platform/shared/errors/app-error.js";
+
+/**
+ * Une entité juridique existe sans sa ligne de **facturation**
+ * (`invoice_issuer`).
+ *
+ * Inatteignable par le produit : la déclaration d'une entité crée ses
+ * réglages dans la même transaction, et la migration les a copiés pour les
+ * entités existantes. La rencontrer veut dire qu'une ligne a été écrite ou
+ * retirée en dehors du produit ; on refuse plutôt que d'inventer un préfixe ou
+ * des mentions.
+ */
+export class InvoiceIssuerMissingError extends TechnicalError {
+  constructor(readonly legalEntityId: string) {
+    super(
+      "accounting.invoice_issuer.missing",
+      `Réglages de facturation absents pour l'entité juridique « ${legalEntityId} » ` +
+        `(préfixe, mentions de paiement, échéance au virement). Rien n'a été modifié : ` +
+        `signalez-le à l'équipe technique, la ligne doit être recréée en base.`,
+    );
+  }
+}
+
+/**
+ * Une entité juridique existe sans sa ligne de **réglages du prélèvement**
+ * (`entity_collection_settings`). Même cause et même refus que
+ * {@link InvoiceIssuerMissingError}.
+ */
+export class EntityCollectionSettingsMissingError extends TechnicalError {
+  constructor(readonly legalEntityId: string) {
+    super(
+      "accounting.entity_collection_settings.missing",
+      `Réglages de prélèvement absents pour l'entité juridique « ${legalEntityId} » ` +
+        `(pré-notification, calendrier, mandats). Rien n'a été modifié : signalez-le à ` +
+        `l'équipe technique, la ligne doit être recréée en base.`,
+    );
+  }
+}

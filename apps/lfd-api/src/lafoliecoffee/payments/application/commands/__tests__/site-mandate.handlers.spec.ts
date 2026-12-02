@@ -15,7 +15,7 @@ import {
   StepUnitOfWork,
   bankAccount,
 } from "../../__tests__/payment-doubles.js";
-import { RecordingFirstMandateLedger } from "../../__tests__/recording-first-mandate-ledger.js";
+import { RecordingCreditorFreeze } from "../../__tests__/recording-creditor-freeze.js";
 import { MintMandateCommand } from "../mint-mandate.command.js";
 import { MintMandateHandler } from "../mint-mandate.handler.js";
 import { MintMyCompanyMandateCommand } from "../mint-my-company-mandate.command.js";
@@ -54,7 +54,7 @@ describe("La frappe d'un mandat de site (staff)", () => {
       scene.accounts,
       new StepPublisher(scene.steps),
       new StepUnitOfWork(scene.steps),
-      new RecordingFirstMandateLedger(),
+      new RecordingCreditorFreeze(),
       scene.debtors,
     ).execute(new MintMandateCommand("cmp_1"));
   }
@@ -96,7 +96,7 @@ describe("La frappe d'un mandat de site (client) — §3", () => {
       new FixedSecrets(),
       new StepPublisher(scene.steps),
       new StepUnitOfWork(scene.steps),
-      new RecordingFirstMandateLedger(scene.steps),
+      new RecordingCreditorFreeze(scene.steps),
       scene.debtors,
     ).execute(new MintMyCompanyMandateCommand("usr_1", "cmp_1"));
   }

@@ -111,13 +111,16 @@ Ces cases entrent dans la matrice du CLAUDE.md (§ 3) à la première étape
 qui crée le bloc, et dans `lint:context-boundaries` **avant** le premier
 fichier déplacé.
 
-**Ce qui traverse en base, assumé** : les FK vers `legal_entities` (dix-huit
-relations) et vers `invoice` restent, en **exception écrite**. Une société et
-une facture ne se suppriment jamais, la FK ne coûte rien à tenir, et la
-retirer serait une migration sans gain. Les colonnes qui changent de
-propriétaire sont **copiées** dans la table du nouveau propriétaire ;
-l'ancienne colonne reste en base, sort du schéma Prisma, et l'écart est
-inscrit dans `prisma/schema-drift-admitted.json`.
+**Ce qui traverse en base** : les clés étrangères vers `legal_entities`
+(dix-neuf) **sont retirées** (décidé par Hugo le 2026-12-02,
+`plan-legal-entities.md` § 8 bis) : une société ne se supprime jamais, et le
+geste qui écrit un `legal_entity_id` lit la société par le canal avant
+d'écrire. La table rejoint ensuite son schéma `legal_entities`. Celles vers
+`invoice` restent, en **exception écrite**, jusqu'à ce que `invoicing`
+décide de son schéma. Les colonnes qui changent de propriétaire sont
+**copiées** dans la table du nouveau propriétaire ; l'ancienne colonne reste
+en base, sort du schéma Prisma, et l'écart est inscrit dans
+`prisma/schema-drift-admitted.json`.
 
 ## 3. L'ordre
 
@@ -159,5 +162,6 @@ suit fait foi là où ils divergent.
 - **Un service à part** pour `invoicing` : le jour où une application qui
   facture ne tourne pas dans ce processus. Préparé par la clé d'intention sur
   `Invoices.issue`.
-- **Un schéma Postgres à lui** pour `legal-entities` ou `invoicing` : le même
-  jour. D'ici là, leurs tables restent dans `public`.
+- **Un schéma Postgres à lui** : `legal-entities` l'a dès son lot E6, sans
+  clé étrangère qui le traverse. `invoicing` le jour où il devient un service
+  à part ; d'ici là, ses tables restent dans `public`.

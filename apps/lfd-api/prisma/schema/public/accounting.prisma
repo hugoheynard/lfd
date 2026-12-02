@@ -93,43 +93,13 @@ model LegalEntity {
   city         String
   countryCode  String @default("FR") @map("country_code")
 
-  /// Ce que nos mandats disent du contrat qu'ils servent — zone 20, et le type
-  /// de paiement de la zone 12.
-  ///
-  /// 🔴 Ils vivent ICI et non sur le compte d'un client, parce qu'ils décrivent
-  /// **ce que nous vendons**, pas ce que ce client-là a acheté : la même phrase
-  /// et le même régime sur tous les mandats que cette entité émet. Les poser par
-  /// client ferait ressaisir la même chose à chaque dossier, et deux
-  /// formulations concurrentes finiraient par circuler chez des clients voisins.
-  ///
-  /// Ce qui reste par client, et pourquoi : le **numéro** de contrat (zone 19)
-  /// et le code du débiteur (zone 14) désignent un dossier précis.
-  mandateContractDescription String             @default("") @map("mandate_contract_description")
-  mandatePaymentType         MandatePaymentType @default(recurrent) @map("mandate_payment_type")
-
-  /// Le schéma des mandats que cette entité FRAPPE désormais. 🔴 Il ne décrit
-  /// que les frappes à venir : chaque mandat fige le sien (`payment_mandates.scheme`),
-  /// et c'est celui-là que le papier et le lot lisent. Changer ce réglage rend
-  /// caducs les brouillons en cours, jamais les actifs.
-  mandateScheme SepaScheme @default(B2B) @map("mandate_scheme")
-
   // `null` = pas encore attribué par la Banque de France. C'est un état normal
   // et durable : on prépare le dossier des semaines avant de recevoir l'ICS.
   ics String? @unique
 
   // Le compte où l'argent arrive. Il change — on peut changer de banque — et
-  // c'est ce qui le distingue de l'ICS.
-  // 🔴 DEUX colonnes pour un seul IBAN, le temps d'une bascule (palier 1 sur 3,
-  // 2026-09-12). `creditor_iban_sealed` porte un scellé AES-256-GCM ;
-  // `creditor_iban` garde la valeur claire d'avant, et n'existe plus que comme
-  // retour arrière. Le code écrit le scellé et lit « scellé d'abord, clair
-  // sinon » — un scellé commence par `v1.`, rien d'autre ne le peut.
-  //
-  // La valeur existante NE SE CONVERTIT PAS en SQL : la clé vit dans
-  // l'application. Elle se ressaisit par l'écran, ce qui évite d'avoir à sortir
-  // la clé de production sur un poste. Palier 3, plus tard et irréversible :
-  // supprimer `creditor_iban`.
-  creditorIban       String? @map("creditor_iban")
+  // c'est ce qui le distingue de l'ICS. L'IBAN est scellé (AES-256-GCM) : la
+  // clé vit dans l'application, et la valeur claire n'est lue par personne.
   creditorIbanSealed String? @map("creditor_iban_sealed")
 
   /// Le BIC de la banque du compte ci-dessus — `CdtrAgt` du `pain.008`.
@@ -184,45 +154,12 @@ model LegalEntity {
   /// porte. L'IBAN et le BIC, eux, restent libres : aucun mandat ne les porte.
   firstMandateIssuedAt DateTime? @map("first_mandate_issued_at")
 
-  // Le délai annoncé au débiteur entre la pré-notification et le débit. Négocié
-  // avec la banque, donc DE LA DONNÉE : le renégocier est une saisie, pas un
-  // déploiement, et deux entités peuvent ne pas avoir le même.
-  preNotificationDays Int @default(14) @map("pre_notification_days")
-
-  // L'échéance d'une facture AU VIREMENT, en jours après son émission (V6,
-  // `le-paiement-par-virement.md`). Bornes 1..45 tenues par l'agrégat ; chaque
-  // facture fige la sienne dans `invoice.due_on`.
-  transferDueDaysAfterIssue Int @default(15) @map("transfer_due_days_after_issue")
-
-  // Le PRÉLÈVEMENT AUTOMATIQUE (plan `prelevement-automatique.md`, PA1).
-  // Désactivé par défaut, et aucune migration ne l'active : c'est un fait de
-  // journal. Le délai (1 à 23 h) garde la constitution le jour de la clôture.
-  autoCollectionEnabled      Boolean @default(false) @map("auto_collection_enabled")
-  autoCollectionDelayHours   Int     @default(1) @map("auto_collection_delay_hours")
-  // N : l'échéance en jours après la clôture. NULL = le délai de
-  // pré-notification, d'où un défaut qui ne change rien. N ≥ ce délai est
-  // tenu par l'agrégat (il lit les deux colonnes).
-  collectionDaysAfterClosure Int?    @map("collection_days_after_closure")
-  // Le cut-off du portail bancaire : k jours ouvrés TARGET2 avant l'échéance,
-  // à HH:MM. Les deux NULL = « à renseigner » ; un CHECK refuse l'un sans l'autre.
-  depositCutoffBusinessDays  Int?    @map("deposit_cutoff_business_days")
-  depositCutoffTime          String? @map("deposit_cutoff_time")
-
-  // Les MENTIONS DE PAIEMENT de la facture (plan `facture-emise.md`). Toutes NULL = « à renseigner » : aucune migration ne pose le taux
-  // légal, qui n'est qu'une suggestion d'écran (Q4). Taux en points de base
-  // (1 % = 100), indemnité en centimes (40 € = 4000). Bornes tenues par
-  // l'agrégat ET par un CHECK.
-  invoiceLatePenaltyRateBasisPoints Int?    @map("invoice_late_penalty_rate_bp")
-  invoiceRecoveryIndemnityCents     Int?    @map("invoice_recovery_indemnity_cents")
-  invoiceEarlyPaymentDiscount       String? @map("invoice_early_payment_discount")
-
-  /// Le préfixe de numéro des factures — le `LFD` de `FA-LFD-2026-000001`
-  /// (plan `plan-zero-faille.md`, F14, lot ZA). `null` = pas encore posé :
-  /// l'entité n'émet pas. Unique entre entités ; 2 à 6 lettres majuscules
-  /// (CHECK) ; ne change plus dès qu'une `invoice` de l'entité existe
-  /// (déclencheur `legal_entity_invoice_prefix_frozen`, invisible ici —
-  /// `20261022160000_le_prefixe_de_numero`).
-  invoicePrefix String? @unique @map("invoice_prefix")
+  // Les colonnes de la facturation (préfixe, mentions, échéance au virement)
+  // et du prélèvement (pré-notification, calendrier, automatisme, mandats),
+  // ainsi que `creditor_iban` en clair, RESTENT en base et sortent du schéma :
+  // leurs valeurs vivent dans `invoice_issuer` et `entity_collection_settings`
+  // (`plan-legal-entities.md`, § 5). L'écart est admis dans
+  // `prisma/schema-drift-admitted.json`.
 
   // La clé de l'objet qui porte le LOGO de l'entité, dans le stockage objet.
   // `null` = pas de logo, et c'est un état parfaitement vivable : le mandat sort
@@ -303,6 +240,74 @@ model LegalEntityBankLimits {
 
   @@id([legalEntityId, scheme])
   @@map("legal_entity_bank_limits")
+  @@schema("public")
+}
+
+/// **La facturation d'une entité émettrice** — préfixe de numéro, mentions de
+/// paiement, échéance au virement (`plan-legal-entities.md`, § 2.2). Une ligne
+/// par entité, clé `legal_entity_id`, écrite par la comptabilité de
+/// l'application (puis par `invoicing`) : la société ne sait rien de ses
+/// factures.
+///
+/// Sans clé étrangère vers `legal_entities` : la table appartient à un autre
+/// bloc que la société (§ 6, § 7). Le préfixe ne change plus dès qu'une
+/// `invoice` de l'entité existe (déclencheur `invoice_issuer_prefix_frozen`,
+/// invisible ici), et une pièce n'entre que sous le préfixe de cette ligne
+/// (`invoice_prefix_of_entity`).
+model InvoiceIssuer {
+  legalEntityId String @id @map("legal_entity_id")
+
+  /// 2 à 6 lettres majuscules (CHECK), unique entre entités ; `null` = pas
+  /// encore posé, l'entité n'émet pas.
+  invoicePrefix                     String? @unique @map("invoice_prefix")
+  /// Toutes NULL = « à renseigner » ; bornes tenues par l'agrégat ET par un CHECK.
+  invoiceLatePenaltyRateBasisPoints Int?    @map("invoice_late_penalty_rate_bp")
+  invoiceRecoveryIndemnityCents     Int?    @map("invoice_recovery_indemnity_cents")
+  invoiceEarlyPaymentDiscount       String? @map("invoice_early_payment_discount")
+  /// Bornes 1..45 tenues par l'agrégat ; chaque facture fige la sienne.
+  transferDueDaysAfterIssue         Int     @default(15) @map("transfer_due_days_after_issue")
+
+  /// Le verrou optimiste des gestes de la facturation, distinct de celui de
+  /// la société : régler une mention ne gêne pas une correction d'adresse.
+  version Int @default(0)
+
+  @@map("invoice_issuer")
+  @@schema("public")
+}
+
+/// **Les réglages du prélèvement d'une entité émettrice** — pré-notification,
+/// calendrier, automatisme, ce que les mandats disent du contrat
+/// (`plan-legal-entities.md`, § 2.3). Une ligne par entité, clé
+/// `legal_entity_id`, écrite par la comptabilité de l'application ; elle
+/// suivra le prélèvement le jour où il rejoindra `payment`.
+///
+/// Sans clé étrangère vers `legal_entities`, pour la même raison
+/// qu'`InvoiceIssuer`. Les plafonds de la banque (`legal_entity_bank_limits`)
+/// s'hydratent dans le même agrégat.
+model EntityCollectionSettings {
+  legalEntityId String @id @map("legal_entity_id")
+
+  /// Zone 20 et type de paiement de la zone 12 : ce que nous vendons, la même
+  /// phrase sur tous les mandats de l'entité.
+  mandateContractDescription String             @default("") @map("mandate_contract_description")
+  mandatePaymentType         MandatePaymentType @default(recurrent) @map("mandate_payment_type")
+  /// Le schéma des mandats frappés DÉSORMAIS — chaque mandat fige le sien.
+  mandateScheme              SepaScheme         @default(B2B) @map("mandate_scheme")
+  /// Négocié avec la banque : une saisie, pas un déploiement.
+  preNotificationDays        Int                @default(14) @map("pre_notification_days")
+  /// Désactivé par défaut ; l'activer est un fait de journal.
+  autoCollectionEnabled      Boolean            @default(false) @map("auto_collection_enabled")
+  autoCollectionDelayHours   Int                @default(1) @map("auto_collection_delay_hours")
+  /// N, en jours après la clôture ; NULL = le délai de pré-notification.
+  collectionDaysAfterClosure Int?               @map("collection_days_after_closure")
+  /// Le cut-off du portail bancaire ; les deux NULL = « à renseigner » (CHECK).
+  depositCutoffBusinessDays  Int?               @map("deposit_cutoff_business_days")
+  depositCutoffTime          String?            @map("deposit_cutoff_time")
+
+  /// Le verrou optimiste des gestes du prélèvement.
+  version Int @default(0)
+
+  @@map("entity_collection_settings")
   @@schema("public")
 }
 

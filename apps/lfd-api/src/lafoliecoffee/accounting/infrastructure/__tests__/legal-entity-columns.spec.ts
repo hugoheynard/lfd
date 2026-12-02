@@ -65,31 +65,22 @@ describe("legalEntityColumns", () => {
   it("écrit TOUT l'état, sauf l'identité et le verrou du premier mandat", () => {
     const snapshot = declared().toPersistence();
     const written = Object.keys(legalEntityColumns(snapshot, CIPHER)).sort();
-    // `creditorIban` sort de la liste et `creditorIbanSealed` y entre : c'est la
-    // bascule du 2026-09-12, où la colonne claire cesse d'être alimentée pour
-    // ne plus servir que de retour arrière. Le test dit la substitution plutôt
-    // que de la subir — sans quoi il suffirait de retirer une colonne pour le
-    // faire passer.
+    // `creditorIban` sort de la liste et `creditorIbanSealed` y entre : seul le
+    // scellé porte l'IBAN. Le test dit la substitution plutôt que de la subir —
+    // sans quoi il suffirait de retirer une colonne pour le faire passer.
     //
-    // `firstMandateIssuedAt` sort aussi, et c'est une EXCLUSION voulue, pas un
-    // oubli (plan `restes-du-mandat.md` #6, 2026-09-15) : le verrou n'a
-    // qu'un auteur, `FirstMandateLedger`, qui l'écrit sous condition dans la
-    // transaction de la frappe. Réécrit par `save`, il serait remis à `null` par
-    // tout geste staff ayant chargé l'entité avant une frappe concurrente.
+    // `firstMandateIssuedAt` sort aussi, et c'est une EXCLUSION voulue : le gel
+    // n'a qu'un auteur, `CreditorFreeze`, qui le pose sous verrou dans la
+    // transaction de la frappe.
     //
-    // `invoicesIssued` sort enfin (lot ZA) : ce n'est pas une colonne, c'est
-    // l'existence d'une pièce de l'entité, lue à la relecture — le gel du
-    // préfixe n'a d'autre auteur que l'émission elle-même.
-    //
-    // `pendingCreditorIban` suit le même régime que `creditorIban` (T0, quatre
-    // yeux) : il s'écrit scellé. `version` sort aussi : `save` la compare et
-    // l'incrémente lui-même, dans la même requête.
+    // `pendingCreditorIban` suit le même régime que `creditorIban` : il s'écrit
+    // scellé. `version` sort aussi : `save` la compare et l'incrémente
+    // lui-même, dans la même requête.
     const excluded = new Set([
       "id",
       "creditorIban",
       "pendingCreditorIban",
       "firstMandateIssuedAt",
-      "invoicesIssued",
       "version",
     ]);
     const expected = Object.keys(snapshot)
@@ -154,9 +145,9 @@ describe("legalEntityColumns", () => {
   });
 
   /**
-   * 🔴 Régression prévenue (plan `restes-du-mandat.md` #6) : `save`
-   * réécrivait toute la ligne, verrou compris. Une entité chargée avant la
-   * frappe et sauvée après effaçait `first_mandate_issued_at`.
+   * 🔴 Régression prévenue : `save` réécrivait toute la ligne, verrou compris.
+   * Une entité chargée avant la frappe et sauvée après effaçait
+   * `first_mandate_issued_at`.
    */
   it("n'écrit PAS le verrou du premier mandat, même posé sur l'état", () => {
     const frozen = LegalEntity.reconstitute({
@@ -171,11 +162,5 @@ describe("legalEntityColumns", () => {
 
   it("laisse le scellé à null quand aucun IBAN n'est renseigné", () => {
     expect(legalEntityColumns(declared().toPersistence(), CIPHER).creditorIbanSealed).toBeNull();
-  });
-
-  it("porte les réglages de mandat, qui manquaient", () => {
-    const columns = legalEntityColumns(declared().toPersistence(), CIPHER);
-    expect(columns.mandateContractDescription).toBe("");
-    expect(columns.mandatePaymentType).toBe("recurrent");
   });
 });

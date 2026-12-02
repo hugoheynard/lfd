@@ -1,21 +1,8 @@
-import type { CreditorSnapshot } from "../creditor-snapshot.js";
 import {
   CreditorIdentityIsFrozenError,
   CreditorIdentifierIsImmutableError,
-  EntityCannotCollectError,
   InvalidLegalEntityError,
 } from "../errors/accounting-errors.js";
-import {
-  assertCollectionAfterNotice,
-  CollectionSchedule,
-  type CollectionScheduleInput,
-} from "../value-objects/collection-schedule.js";
-import { MandateDefaults, type MandatePaymentType } from "../value-objects/mandate-defaults.js";
-import type { SepaScheme } from "../value-objects/sepa-scheme.js";
-import {
-  BankCollectionLimits,
-  type BankCollectionLimitsInput,
-} from "../value-objects/bank-collection-limits.js";
 import { CreditorIdentifier } from "../value-objects/creditor-identifier.js";
 import { Bic } from "../value-objects/bic.js";
 import { CreditorAccount } from "../value-objects/creditor-account.js";
@@ -26,42 +13,7 @@ import {
 import { Iban } from "../value-objects/iban.js";
 import { LegalAddress } from "../value-objects/legal-address.js";
 import { Siren } from "../value-objects/siren.js";
-import {
-  InvoicePaymentTerms,
-  type InvoicePaymentTermsInput,
-} from "../value-objects/invoice-payment-terms.js";
-import type { InvoiceSellerFacts } from "../services/invoice-issuance-blockers.js";
-import { InvoicePrefixIsFrozenError } from "../errors/invoice-errors.js";
-import { InvoicePrefix } from "../value-objects/invoice-prefix.js";
 import { PendingCreditorAccountGoneError } from "../errors/creditor-account-review-errors.js";
-
-/**
- * Le délai EPC par défaut entre la pré-notification et le débit. Il se réduit
- * **par contrat** avec la banque, et c'est ce qui rend un cycle mensuel tenable.
- */
-export const PRE_NOTIFICATION_DEFAULT_DAYS = 14;
-/**
- * Trois jours au moins (Hugo, 2026-10-24) : en dessous, l'avis et le débit se
- * croisent presque, et le client n'a pas le temps de provisionner. Une entité
- * déjà réglée à 1 ou 2 jours se relit telle quelle — seul un nouvel
- * enregistrement est refusé.
- */
-export const PRE_NOTIFICATION_MIN_DAYS = 3;
-export const PRE_NOTIFICATION_MAX_DAYS = 60;
-
-/**
- * L'échéance d'une facture réglée par virement, en jours après son émission
- * (V6, `le-paiement-par-virement.md`). 15 par défaut (Hugo, 2026-11-13), posé
- * par la migration pour les entités existantes et ici pour les nouvelles.
- */
-export const TRANSFER_DUE_DAYS_DEFAULT = 15;
-export const TRANSFER_DUE_DAYS_MIN = 1;
-/**
- * L441-10 du code de commerce admet 60 jours après l'émission ou 45 jours fin
- * de mois : 45 jours nets respectent les deux, quelle que soit la date
- * d'émission. Un plafond de prudence, pas le maximum légal.
- */
-export const TRANSFER_DUE_DAYS_MAX = 45;
 
 /** L'identité déclarée à la création. Les coordonnées bancaires viennent après. */
 export interface LegalEntityDeclaration {
@@ -107,7 +59,7 @@ export interface LegalEntitySnapshot {
   /**
    * Le compte PROPOSÉ, en attente de la confirmation d'un second membre
    * (quatre yeux, `le-paiement-par-virement.md`, T0). Tous
-   * nuls = rien en attente. 🔴 `creditorSnapshot()` ne les lit jamais.
+   * nuls = rien en attente. 🔴 `creditorSnapshotOf` ne les lit jamais.
    */
   readonly pendingCreditorAccountId: string | null;
   readonly pendingCreditorIban: string | null;
@@ -128,63 +80,22 @@ export interface LegalEntitySnapshot {
   /**
    * Quand le PREMIER mandat a été frappé sous cette entité, ou `null`.
    *
-   * Posé par la frappe elle-même, dans sa transaction, via `FirstMandateLedger`
-   * — `accounting` ne lit pas les tables de `payments`. Tant qu'il est nul, le
-   * créancier imprimé se corrige librement ; après, il est gelé (cf.
-   * {@link LegalEntity.setCreditorAccount}).
+   * Posé par la frappe elle-même, dans sa transaction, via
+   * `CreditorFreeze.markFirstMandateIssued` — qui fait monter `version` au
+   * premier gel. Tant qu'il est nul, le créancier imprimé se corrige
+   * librement ; après, il est gelé (cf. {@link LegalEntity.setCreditorAccount}).
    *
    * ⚠️ **L'agrégat le LIT, il ne l'écrit jamais** : aucune méthode ne le pose, et
-   * `save` ne réécrit pas la colonne. Une entité chargée avant une frappe et
-   * sauvée après ne peut donc pas effacer le verrou (plan
-   * `restes-du-mandat.md` #6).
+   * `save` ne réécrit pas la colonne. Une entité chargée avant le gel échoue à
+   * l'écriture sur la version, au lieu de passer derrière lui.
    */
   readonly firstMandateIssuedAt: Date | null;
-  readonly preNotificationDays: number;
-  /** L'échéance d'une facture au virement, en jours après l'émission. */
-  readonly transferDueDaysAfterIssue: number;
-  readonly mandateContractDescription: string;
-  readonly mandatePaymentType: MandatePaymentType;
-  /** Le schéma des mandats frappés DÉSORMAIS — chaque mandat fige le sien. */
-  readonly mandateScheme: SepaScheme;
   /**
    * La clé de l'objet de stockage qui porte le logo, ou `null`. 🔴 Elle ne sort
    * d'aucune API — une clé qui sort finit par être acceptée en entrée.
    */
   readonly logoKey: string | null;
   readonly archivedAt: Date | null;
-  /**
-   * Le prélèvement automatique (plan `prelevement-automatique.md`, PA1).
-   * Désactivé par défaut ; l'activer est un fait de journal, jamais une
-   * migration.
-   */
-  readonly autoCollectionEnabled: boolean;
-  readonly autoCollectionDelayHours: number;
-  /** N — l'échéance en jours après la clôture ; `null` = le délai de pré-notification. */
-  readonly collectionDaysAfterClosure: number | null;
-  /** Le cut-off du portail bancaire ; les deux nuls = « à renseigner ». */
-  readonly depositCutoffBusinessDays: number | null;
-  readonly depositCutoffTime: string | null;
-  /** Les mentions de paiement de la facture (lot E0) ; chacune nulle = « à renseigner ». */
-  readonly invoiceLatePenaltyRateBasisPoints: number | null;
-  readonly invoiceRecoveryIndemnityCents: number | null;
-  readonly invoiceEarlyPaymentDiscount: string | null;
-  /** Le préfixe de numéro des factures (lot ZA) ; `null` = pas encore posé. */
-  readonly invoicePrefix: string | null;
-  /**
-   * L'entité a-t-elle déjà émis une pièce ? Lu en base (`invoice`), jamais
-   * écrit : comme `firstMandateIssuedAt`, l'agrégat le LIT pour geler le
-   * préfixe, et `save` ne l'écrit pas — il n'a pas de colonne.
-   */
-  readonly invoicesIssued: boolean;
-}
-
-/**
- * Les plafonds de la banque pour un schéma, tels qu'une ligne de
- * `legal_entity_bank_limits` les range. Hors de {@link LegalEntitySnapshot} :
- * c'est une autre table, écrite par schéma.
- */
-export interface BankCollectionLimitsSnapshot extends BankCollectionLimitsInput {
-  readonly scheme: SepaScheme;
 }
 
 /**
@@ -201,12 +112,17 @@ export interface BankCollectionLimitsSnapshot extends BankCollectionLimitsInput 
  *   changer ici ferait prélever sous un identifiant que personne n'a autorisé ;
  * - **encaisser demande un ICS ET un compte.** Un émetteur à moitié renseigné
  *   n'est pas une entité incomplète qu'on rattrapera à l'écran, c'est un lot de
- *   prélèvement qui part faux. `creditorSnapshot()` refuse plutôt que de rendre
+ *   prélèvement qui part faux. `creditorSnapshotOf` refuse plutôt que de rendre
  *   des chaînes vides qu'un gabarit imprimerait sans broncher.
  *
  * Tout le reste — raison sociale, adresse, capital — **change librement**, et
- * c'est pour ça que les documents en prennent une copie (cf.
- * {@link CreditorSnapshot}).
+ * c'est pour ça que les documents en prennent une copie (`CreditorSnapshot`).
+ *
+ * La facturation de l'entité (`InvoiceIssuerSettings`) et les réglages de son
+ * prélèvement (`EntityCollectionSettings`) sont deux autres agrégats, sous
+ * leur propre version : ce qui ne se gêne pas ne se sérialise pas
+ * (`plan-legal-entities.md`, § 4.4). Le compte créancier et le gel du
+ * titulaire, eux, restent ici, sous la même version (§ 4.2).
  */
 export class LegalEntity {
   private constructor(
@@ -223,18 +139,8 @@ export class LegalEntity {
     private pendingCreditorAccountValue: PendingCreditorAccount | null,
     private versionValue: number,
     private readonly firstMandateIssuedAtValue: Date | null,
-    private preNotificationDaysValue: number,
-    private transferDueDaysValue: number,
-    private mandateDefaultsValue: MandateDefaults,
-    private mandateSchemeValue: SepaScheme,
     private logoKeyValue: string | null,
     private archivedAtValue: Date | null,
-    private autoCollectionEnabledValue: boolean,
-    private collectionScheduleValue: CollectionSchedule,
-    private paymentTermsValue: InvoicePaymentTerms,
-    private invoicePrefixValue: InvoicePrefix | null,
-    private readonly invoicesIssuedValue: boolean,
-    private readonly bankLimitsValue: Map<SepaScheme, BankCollectionLimits>,
   ) {}
 
   /**
@@ -259,39 +165,13 @@ export class LegalEntity {
       null,
       0,
       null,
-      PRE_NOTIFICATION_DEFAULT_DAYS,
-      TRANSFER_DUE_DAYS_DEFAULT,
-      // Rien à dire du contrat, et récurrent : le régime de l'immense majorité
-      // des mandats, et celui qu'on corrige le moins souvent.
-      MandateDefaults.initial(),
-      // Interentreprises : le schéma du contrat signé avec la banque, et celui
-      // de nos débiteurs, qui sont tous des professionnels.
-      "B2B",
       null,
       null,
-      // Le prélèvement automatique est désactivé, et le calendrier vide : une
-      // entité déclarée se comporte comme avant le plan.
-      false,
-      CollectionSchedule.initial(),
-      // Les mentions de paiement : à renseigner. Le taux légal n'est qu'une
-      // suggestion d'écran (Q4), jamais un défaut posé ici.
-      InvoicePaymentTerms.empty(),
-      // Le préfixe se choisit à l'écran, et rien n'est émis.
-      null,
-      false,
-      // Les plafonds de la banque : non renseignés (PL1).
-      new Map(),
     );
   }
 
-  /**
-   * Reconstruit une entité depuis sa ligne en base ; les VO revalident.
-   * `bankLimits` : les lignes de plafonds, une par schéma renseigné.
-   */
-  static reconstitute(
-    snapshot: LegalEntitySnapshot,
-    bankLimits: readonly BankCollectionLimitsSnapshot[] = [],
-  ): LegalEntity {
+  /** Reconstruit une entité depuis sa ligne en base ; les VO revalident. */
+  static reconstitute(snapshot: LegalEntitySnapshot): LegalEntity {
     return new LegalEntity(
       snapshot.id,
       snapshot.name,
@@ -312,37 +192,38 @@ export class LegalEntity {
       pendingAccountOf(snapshot),
       snapshot.version,
       snapshot.firstMandateIssuedAt,
-      snapshot.preNotificationDays,
-      snapshot.transferDueDaysAfterIssue,
-      MandateDefaults.create(snapshot.mandateContractDescription, snapshot.mandatePaymentType),
-      snapshot.mandateScheme,
       snapshot.logoKey,
       snapshot.archivedAt,
-      snapshot.autoCollectionEnabled,
-      CollectionSchedule.create({
-        delayHours: snapshot.autoCollectionDelayHours,
-        daysAfterClosure: snapshot.collectionDaysAfterClosure,
-        depositCutoff:
-          snapshot.depositCutoffBusinessDays === null || snapshot.depositCutoffTime === null
-            ? null
-            : {
-                businessDaysBefore: snapshot.depositCutoffBusinessDays,
-                time: snapshot.depositCutoffTime,
-              },
-      }),
-      InvoicePaymentTerms.create({
-        latePenaltyRateBasisPoints: snapshot.invoiceLatePenaltyRateBasisPoints,
-        recoveryIndemnityCents: snapshot.invoiceRecoveryIndemnityCents,
-        earlyPaymentDiscount: snapshot.invoiceEarlyPaymentDiscount,
-      }),
-      snapshot.invoicePrefix === null ? null : InvoicePrefix.create(snapshot.invoicePrefix),
-      snapshot.invoicesIssued,
-      new Map(bankLimits.map((row) => [row.scheme, BankCollectionLimits.create(row)])),
     );
   }
 
   get name(): string {
     return this.nameValue;
+  }
+
+  get legalForm(): string {
+    return this.legalFormValue;
+  }
+
+  get rcs(): string {
+    return this.rcsValue;
+  }
+
+  get vatNumber(): string {
+    return this.vatNumberValue;
+  }
+
+  get shareCapitalCents(): number {
+    return this.shareCapitalCentsValue;
+  }
+
+  get address(): LegalAddress {
+    return this.addressValue;
+  }
+
+  /** L'ICS attribué, ou `null` tant que la Banque de France ne l'a pas donné. */
+  get ics(): CreditorIdentifier | null {
+    return this.icsValue;
   }
 
   get archived(): boolean {
@@ -581,253 +462,6 @@ export class LegalEntity {
     return this.creditorAccountValue;
   }
 
-  /**
-   * Le délai annoncé au débiteur entre la notification et le débit. Négocié avec
-   * la banque, donc **de la donnée** : le renégocier est une saisie, pas un
-   * déploiement — et deux entités peuvent ne pas avoir le même.
-   */
-  /** @returns `false` quand le délai est déjà celui-là (rien à écrire). */
-  setPreNotificationDays(days: number): boolean {
-    if (
-      !Number.isInteger(days) ||
-      days < PRE_NOTIFICATION_MIN_DAYS ||
-      days > PRE_NOTIFICATION_MAX_DAYS
-    ) {
-      throw new InvalidLegalEntityError(
-        "Délai de pré-notification",
-        `au moins ${PRE_NOTIFICATION_MIN_DAYS} jours (le client doit avoir le temps de lire l'avis ` +
-          `et de provisionner son compte) et au plus ${PRE_NOTIFICATION_MAX_DAYS} jours, en nombre ` +
-          `entier — saisissez un délai dans ces bornes`,
-      );
-    }
-    // Porter le délai au-dessus d'une échéance déjà réglée est le même refus
-    // que l'inverse : le débiteur serait prélevé avant le terme annoncé.
-    assertCollectionAfterNotice(this.collectionScheduleValue.daysAfterClosure, days);
-    if (days === this.preNotificationDaysValue) {
-      return false;
-    }
-    this.preNotificationDaysValue = days;
-    return true;
-  }
-
-  /** L'échéance d'une facture au virement, en jours après son émission. */
-  get transferDueDaysAfterIssue(): number {
-    return this.transferDueDaysValue;
-  }
-
-  /**
-   * Règle l'échéance des factures au virement. Aucun gel : chaque facture
-   * fige SA date à l'émission, et changer le réglage n'en touche aucune.
-   *
-   * @returns `false` quand le délai est déjà celui-là (rien à écrire).
-   * @throws {InvalidLegalEntityError} hors de 1 à 45 jours, ou non entier.
-   */
-  setTransferDueDays(days: number): boolean {
-    if (!Number.isInteger(days) || days < TRANSFER_DUE_DAYS_MIN || days > TRANSFER_DUE_DAYS_MAX) {
-      throw new InvalidLegalEntityError(
-        "Échéance des factures au virement",
-        `au moins ${TRANSFER_DUE_DAYS_MIN} jour et au plus ${TRANSFER_DUE_DAYS_MAX} jours après ` +
-          `l'émission (plafond de prudence sous l'article L441-10), en nombre entier — saisissez ` +
-          `un délai dans ces bornes`,
-      );
-    }
-    if (days === this.transferDueDaysValue) {
-      return false;
-    }
-    this.transferDueDaysValue = days;
-    return true;
-  }
-
-  get collectionSchedule(): CollectionSchedule {
-    return this.collectionScheduleValue;
-  }
-
-  /** Les plafonds de la banque pour ce schéma — vides tant que rien n'est saisi. */
-  bankCollectionLimits(scheme: SepaScheme): BankCollectionLimits {
-    return this.bankLimitsValue.get(scheme) ?? BankCollectionLimits.empty();
-  }
-
-  /**
-   * Règle les plafonds de la convention d'émission pour un schéma (PL1).
-   *
-   * Seule la forme des montants est refusée (non entier, ≤ 0) : l'ordre
-   * unitaire ≤ remise ≤ mensuel ne l'est pas, la banque n'en a rien dit.
-   * Aucun plafond ne bloque un dépôt (décision Q1 du 2026-10-24) : ils
-   * n'avertissent qu'à la lecture.
-   *
-   * @returns vrai si quelque chose a changé — une saisie rejouée n'est pas un fait.
-   * @throws {InvalidBankCollectionLimitError} un montant non entier ou ≤ 0.
-   */
-  setBankCollectionLimits(scheme: SepaScheme, input: BankCollectionLimitsInput): boolean {
-    const limits = BankCollectionLimits.create(input);
-    if (limits.equals(this.bankCollectionLimits(scheme))) {
-      return false;
-    }
-    this.bankLimitsValue.set(scheme, limits);
-    return true;
-  }
-
-  /** Les plafonds à écrire, un par schéma connu de l'agrégat — vides compris. */
-  bankLimitsToPersistence(): readonly BankCollectionLimitsSnapshot[] {
-    return [...this.bankLimitsValue].map(([scheme, limits]) => ({
-      scheme,
-      perDebitCents: limits.perDebitCents,
-      perRemittanceCents: limits.perRemittanceCents,
-      monthlyCents: limits.monthlyCents,
-    }));
-  }
-
-  get autoCollectionEnabled(): boolean {
-    return this.autoCollectionEnabledValue;
-  }
-
-  /**
-   * Règle le calendrier de prélèvement : délai de constitution, échéance N,
-   * date limite de dépôt.
-   *
-   * @returns vrai si quelque chose a changé — une saisie rejouée n'est pas un fait.
-   * @throws {InvalidCollectionScheduleError} une valeur hors de ses bornes.
-   * @throws {CollectionBeforeNoticeError} N est plus court que le délai de pré-notification.
-   */
-  setCollectionSchedule(input: CollectionScheduleInput): boolean {
-    const schedule = CollectionSchedule.create(input);
-    assertCollectionAfterNotice(schedule.daysAfterClosure, this.preNotificationDaysValue);
-    if (schedule.equals(this.collectionScheduleValue)) {
-      return false;
-    }
-    this.collectionScheduleValue = schedule;
-    return true;
-  }
-
-  /**
-   * Active ou désactive la constitution automatique. Rien ne la refuse ici :
-   * l'automatisme ne prélève rien de plus que le bouton, il le presse à
-   * l'heure dite (PA3).
-   *
-   * @returns vrai si l'état a réellement changé.
-   */
-  setAutoCollection(enabled: boolean): boolean {
-    if (enabled === this.autoCollectionEnabledValue) {
-      return false;
-    }
-    this.autoCollectionEnabledValue = enabled;
-    return true;
-  }
-
-  get paymentTerms(): InvoicePaymentTerms {
-    return this.paymentTermsValue;
-  }
-
-  /**
-   * Règle les mentions de paiement de la facture — pénalités de retard,
-   * indemnité de recouvrement, escompte. Aucun gel : une facture émise en
-   * prendra copie (E1), comme de l'identité.
-   *
-   * @returns vrai si quelque chose a changé — une saisie rejouée n'est pas un fait.
-   * @throws {InvalidInvoicePaymentTermsError} une valeur hors de ses bornes.
-   */
-  setInvoicePaymentTerms(input: InvoicePaymentTermsInput): boolean {
-    const terms = InvoicePaymentTerms.create(input);
-    if (terms.equals(this.paymentTermsValue)) {
-      return false;
-    }
-    this.paymentTermsValue = terms;
-    return true;
-  }
-
-  get invoicePrefix(): InvoicePrefix | null {
-    return this.invoicePrefixValue;
-  }
-
-  /** Le préfixe est-il gelé ? La fiche l'affiche pour refuser AVANT la saisie. */
-  get invoicePrefixFrozen(): boolean {
-    return this.invoicesIssuedValue;
-  }
-
-  /**
-   * Pose le préfixe de numéro des factures (plan `plan-zero-faille.md`, F14,
-   * lot ZA). Libre tant que l'entité n'a rien émis ; **gelé dès la première
-   * pièce** (Q-M3, Hugo, 2026-10-22) : chaque numéro l'imprime, et une suite
-   * qui changerait de nom en cours d'année ne se justifierait plus.
-   *
-   * La base tient la même règle (`legal_entity_invoice_prefix_frozen`) pour
-   * une pièce émise entre la lecture de l'entité et son écriture.
-   *
-   * @returns vrai si le préfixe a réellement changé — une saisie rejouée n'est pas un fait.
-   * @throws {InvoicePrefixIsFrozenError} l'entité a émis, et le préfixe change.
-   */
-  setInvoicePrefix(prefix: InvoicePrefix): boolean {
-    const current = this.invoicePrefixValue;
-    if (current !== null && current.equals(prefix)) {
-      return false;
-    }
-    if (this.invoicesIssuedValue) {
-      throw new InvoicePrefixIsFrozenError(this.nameValue, current?.value ?? "", prefix.value);
-    }
-    this.invoicePrefixValue = prefix;
-    return true;
-  }
-
-  /** Le vendeur tel que `invoiceIssuanceBlockers` le juge — une copie à plat. */
-  invoiceSellerFacts(): InvoiceSellerFacts {
-    return {
-      legalEntityId: this.id,
-      name: this.nameValue,
-      legalForm: this.legalFormValue,
-      rcs: this.rcsValue,
-      vatNumber: this.vatNumberValue,
-      archived: this.archivedAtValue !== null,
-      paymentTerms: this.paymentTermsValue,
-      invoicePrefix: this.invoicePrefixValue?.value ?? null,
-    };
-  }
-
-  get mandateDefaults(): MandateDefaults {
-    return this.mandateDefaultsValue;
-  }
-
-  /**
-   * Ce que les mandats de cette entité diront du contrat — zones 20 et 12.
-   *
-   * ⚠️ **Pas de gel après le premier mandat**, contrairement au titulaire et à
-   * l'adresse du créancier. La raison est dans ce que chacun engage : le nom
-   * gelé est celui que le débiteur a lu et signé, et en changer dirait qu'il a
-   * autorisé quelqu'un d'autre. Une description de contrat, elle, n'est
-   * qu'indicative — la norme le dit — et un mandat déjà signé garde la sienne,
-   * imprimée sur son papier. Geler ici empêcherait de corriger une faute de
-   * frappe pour tous les mandats à venir, sans rien protéger.
-   */
-  setMandateDefaults(defaults: MandateDefaults): void {
-    this.mandateDefaultsValue = defaults;
-  }
-
-  get mandateScheme(): SepaScheme {
-    return this.mandateSchemeValue;
-  }
-
-  /**
-   * Change le schéma des mandats que cette entité frappera — CORE ou
-   * interentreprises.
-   *
-   * 🔴 **Hors de `MandateDefaults`, et c'est voulu** : la commande des réglages
-   * reconstruit cette valeur entière à chaque édition de la description, et un
-   * schéma rangé dedans retomberait à son défaut sans que personne l'ait
-   * décidé. Un changement de régime de prélèvement a sa méthode, sa commande et
-   * son fait au journal.
-   *
-   * Aucun gel : les mandats déjà frappés ont figé le leur. Ce qui en découle —
-   * les brouillons en cours deviennent caducs — est le travail de l'appelant.
-   *
-   * @returns vrai si le schéma a réellement changé.
-   */
-  changeMandateScheme(scheme: SepaScheme): boolean {
-    if (scheme === this.mandateSchemeValue) {
-      return false;
-    }
-    this.mandateSchemeValue = scheme;
-    return true;
-  }
-
   /** Une entité archivée n'émet plus rien, et ses documents passés restent. */
   /** @returns `false` quand elle l'est déjà : sa date d'archivage ne bouge pas. */
   archive(at: Date): boolean {
@@ -850,40 +484,6 @@ export class LegalEntity {
   /** Peut-elle émettre un prélèvement ? Il lui faut un ICS, un compte, et vivre. */
   canCollect(): boolean {
     return this.missingToCollect().length === 0;
-  }
-
-  /**
-   * L'émetteur figé, à recopier sur un mandat ou une facture.
-   *
-   * @throws {EntityCannotCollectError} l'entité ne peut pas encaisser.
-   */
-  creditorSnapshot(): CreditorSnapshot {
-    const missing = this.missingToCollect();
-    if (missing.length > 0) {
-      throw new EntityCannotCollectError(missing);
-    }
-    return {
-      legalEntityId: this.id,
-      name: this.nameValue,
-      legalForm: this.legalFormValue,
-      siren: this.siren.value,
-      vatNumber: this.vatNumberValue,
-      rcs: this.rcsValue,
-      shareCapitalCents: this.shareCapitalCentsValue,
-      addressLines: this.addressValue.lines(),
-      // `canCollect()` vient de prouver les deux non nuls.
-      ics: String(this.icsValue),
-      creditorIban: String(this.creditorAccountValue?.iban),
-      creditorBic: this.creditorAccountValue?.bic.value ?? null,
-      accountHolder: this.creditorAccountValue?.holder ?? null,
-      accountAddressLines: this.creditorAccountValue?.address.lines() ?? [],
-      preNotificationDays: this.preNotificationDaysValue,
-      collectionDaysAfterClosure: this.collectionScheduleValue.daysAfterClosure,
-      transferDueDaysAfterIssue: this.transferDueDaysValue,
-      mandateContractDescription: this.mandateDefaultsValue.contractDescription,
-      mandatePaymentType: this.mandateDefaultsValue.paymentType,
-      mandateScheme: this.mandateSchemeValue,
-    };
   }
 
   /** L'état complet, à écrire tel quel. */
@@ -913,24 +513,8 @@ export class LegalEntity {
       ...pendingColumnsOf(this.pendingCreditorAccountValue),
       version: this.versionValue,
       firstMandateIssuedAt: this.firstMandateIssuedAtValue,
-      preNotificationDays: this.preNotificationDaysValue,
-      transferDueDaysAfterIssue: this.transferDueDaysValue,
-      mandateContractDescription: this.mandateDefaultsValue.contractDescription,
-      mandatePaymentType: this.mandateDefaultsValue.paymentType,
-      mandateScheme: this.mandateSchemeValue,
       logoKey: this.logoKeyValue,
       archivedAt: this.archivedAtValue,
-      autoCollectionEnabled: this.autoCollectionEnabledValue,
-      autoCollectionDelayHours: this.collectionScheduleValue.delayHours,
-      collectionDaysAfterClosure: this.collectionScheduleValue.daysAfterClosure,
-      depositCutoffBusinessDays:
-        this.collectionScheduleValue.depositCutoff?.businessDaysBefore ?? null,
-      depositCutoffTime: this.collectionScheduleValue.depositCutoff?.time ?? null,
-      invoiceLatePenaltyRateBasisPoints: this.paymentTermsValue.latePenaltyRateBasisPoints,
-      invoiceRecoveryIndemnityCents: this.paymentTermsValue.recoveryIndemnityCents,
-      invoiceEarlyPaymentDiscount: this.paymentTermsValue.earlyPaymentDiscount,
-      invoicePrefix: this.invoicePrefixValue?.value ?? null,
-      invoicesIssued: this.invoicesIssuedValue,
     };
   }
 

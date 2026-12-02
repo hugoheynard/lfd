@@ -4,7 +4,9 @@ import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { DomainEventPublisher } from "../../../../platform/events/domain-event-publisher.js";
 import { Clock } from "../../../../platform/time/clock.js";
 import { PreNotificationChangedEvent } from "../../domain/events/legal-entity.events.js";
+import { EntityCollectionSettingsRepository } from "../../domain/ports/entity-collection-settings.repository.js";
 import { LegalEntityRepository } from "../../domain/ports/legal-entity.repository.js";
+import { loadCollectionSettingsOrFail } from "../entity-settings-support.js";
 import { loadOrFail } from "../legal-entity-support.js";
 import { SetPreNotificationCommand } from "./legal-entity-commands.js";
 
@@ -23,6 +25,7 @@ import { SetPreNotificationCommand } from "./legal-entity-commands.js";
 export class SetPreNotificationHandler implements ICommandHandler<SetPreNotificationCommand, void> {
   constructor(
     private readonly entities: LegalEntityRepository,
+    private readonly collectionSettings: EntityCollectionSettingsRepository,
     private readonly clock: Clock,
     private readonly events: DomainEventPublisher,
     private readonly uow: UnitOfWork,
@@ -30,13 +33,17 @@ export class SetPreNotificationHandler implements ICommandHandler<SetPreNotifica
 
   async execute(command: SetPreNotificationCommand): Promise<void> {
     const entity = await loadOrFail(this.entities, command.legalEntityId);
-    if (!entity.setPreNotificationDays(command.days)) {
+    const settings = await loadCollectionSettingsOrFail(
+      this.collectionSettings,
+      command.legalEntityId,
+    );
+    if (!settings.setPreNotificationDays(command.days)) {
       return;
     }
 
     const at = this.clock.now();
     await this.uow.run(async () => {
-      await this.entities.save(entity);
+      await this.collectionSettings.save(settings);
       await this.events.publishTraced(
         new PreNotificationChangedEvent(
           { id: command.legalEntityId, name: entity.name },

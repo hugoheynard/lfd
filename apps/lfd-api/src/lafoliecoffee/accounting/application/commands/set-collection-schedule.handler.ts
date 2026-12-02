@@ -4,7 +4,9 @@ import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { DomainEventPublisher } from "../../../../platform/events/domain-event-publisher.js";
 import { Clock } from "../../../../platform/time/clock.js";
 import { CollectionScheduleChangedEvent } from "../../domain/events/legal-entity.events.js";
+import { EntityCollectionSettingsRepository } from "../../domain/ports/entity-collection-settings.repository.js";
 import { LegalEntityRepository } from "../../domain/ports/legal-entity.repository.js";
+import { loadCollectionSettingsOrFail } from "../entity-settings-support.js";
 import { loadOrFail } from "../legal-entity-support.js";
 import { SetCollectionScheduleCommand } from "./legal-entity-commands.js";
 
@@ -25,6 +27,7 @@ export class SetCollectionScheduleHandler implements ICommandHandler<
 > {
   constructor(
     private readonly entities: LegalEntityRepository,
+    private readonly collectionSettings: EntityCollectionSettingsRepository,
     private readonly clock: Clock,
     private readonly events: DomainEventPublisher,
     private readonly uow: UnitOfWork,
@@ -32,8 +35,12 @@ export class SetCollectionScheduleHandler implements ICommandHandler<
 
   async execute(command: SetCollectionScheduleCommand): Promise<void> {
     const entity = await loadOrFail(this.entities, command.legalEntityId);
+    const settings = await loadCollectionSettingsOrFail(
+      this.collectionSettings,
+      command.legalEntityId,
+    );
     const { payload } = command;
-    const changed = entity.setCollectionSchedule({
+    const changed = settings.setCollectionSchedule({
       delayHours: payload.delayHours,
       daysAfterClosure: payload.daysAfterClosure,
       depositCutoff: payload.depositCutoff,
@@ -42,9 +49,9 @@ export class SetCollectionScheduleHandler implements ICommandHandler<
       return;
     }
     const at = this.clock.now();
-    const schedule = entity.collectionSchedule;
+    const schedule = settings.collectionSchedule;
     await this.uow.run(async () => {
-      await this.entities.save(entity);
+      await this.collectionSettings.save(settings);
       await this.events.publishTraced(
         new CollectionScheduleChangedEvent({ id: entity.id, name: entity.name }, at, {
           delayHours: schedule.delayHours,

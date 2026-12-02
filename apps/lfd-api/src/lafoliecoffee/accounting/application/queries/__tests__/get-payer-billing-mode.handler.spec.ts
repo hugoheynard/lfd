@@ -6,7 +6,7 @@ import {
   type LegalEntityRecord,
 } from "../../../domain/ports/legal-entity.reader.js";
 import { paris } from "../../../domain/services/__tests__/billing-mode-fixtures.js";
-import { toView } from "../../../infrastructure/legal-entity.mapper.js";
+import { entityView } from "../../__tests__/entity-settings-doubles.js";
 import {
   FixedStandings,
   ModeDatesStore,
@@ -24,7 +24,7 @@ class OnlyLe1 extends LegalEntityReader {
     return Promise.resolve([]);
   }
   byId(id: string): Promise<LegalEntityRecord | null> {
-    return Promise.resolve(id === "le1" ? toView(declaredEntity(), true) : null);
+    return Promise.resolve(id === "le1" ? entityView(declaredEntity()) : null);
   }
 }
 

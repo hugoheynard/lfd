@@ -21,6 +21,8 @@ import {
 import { SetCreditorAccountHandler } from "../set-creditor-account.handler.js";
 import { SetLegalEntityArchivedHandler } from "../set-legal-entity-archived.handler.js";
 import { SetPreNotificationHandler } from "../set-pre-notification.handler.js";
+import { EntityCollectionSettings } from "../../../domain/entities/entity-collection-settings.js";
+import { openedSettingsFor } from "../../__tests__/entity-settings-doubles.js";
 
 /**
  * **Une saisie rejouée ne refait rien** — la fiche de l'entité émettrice. Un
@@ -28,7 +30,6 @@ import { SetPreNotificationHandler } from "../set-pre-notification.handler.js";
  * posée : ni écriture, ni fait au journal, ni proposition de compte de plus.
  * Les instants ne sont comparés qu'entre eux.
  */
-
 const NOW = new Date("2026-09-10T09:00:00.000Z");
 const LATER = new Date("2026-09-11T09:00:00.000Z");
 const ADDRESS = {
@@ -64,9 +65,6 @@ class MemoryEntities extends LegalEntityRepository {
   hasAnotherActive(exceptId: string): Promise<boolean> {
     return Promise.resolve([...this.rows.values()].some((e) => e.id !== exceptId && !e.archived));
   }
-  invoicePrefixHolder(): Promise<string | null> {
-    return Promise.resolve(null);
-  }
 }
 
 function world(clock = new FixedClock(NOW)) {
@@ -87,7 +85,9 @@ function world(clock = new FixedClock(NOW)) {
     );
   }
   const events = new RecordingPublisher();
-  return { entities, events, clock, uow: new DirectUnitOfWork() };
+  const { issuers, settings } = openedSettingsFor("le1");
+  settings.rows.set("le2", EntityCollectionSettings.openFor("le2"));
+  return { entities, issuers, settings, events, clock, uow: new DirectUnitOfWork() };
 }
 
 describe("La fiche de l'entité — une saisie rejouée", () => {
@@ -99,6 +99,8 @@ describe("La fiche de l'entité — une saisie rejouée", () => {
     const w = world();
     const handler = new DeclareLegalEntityHandler(
       w.entities,
+      w.issuers,
+      w.settings,
       new FixedIdGenerator("le"),
       w.clock,
       w.events,
@@ -161,7 +163,7 @@ describe("La fiche de l'entité — une saisie rejouée", () => {
   /** Régression : le même délai rejoué rejournalisait le changement. */
   it("le même délai de pré-notification rejoué ne rejournalise pas", async () => {
     const w = world();
-    const handler = new SetPreNotificationHandler(w.entities, w.clock, w.events, w.uow);
+    const handler = new SetPreNotificationHandler(w.entities, w.settings, w.clock, w.events, w.uow);
 
     await handler.execute(new SetPreNotificationCommand("le1", 10));
     await handler.execute(new SetPreNotificationCommand("le1", 10));

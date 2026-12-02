@@ -4,7 +4,14 @@ import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/dir
 import { RecordingPublisher } from "../../../../../platform/events/__tests__/recording-publisher.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import { FixedIdGenerator } from "../../../../../platform/id/fixed-id-generator.js";
+import { EntityCollectionSettings } from "../../../domain/entities/entity-collection-settings.js";
+import { InvoiceIssuerSettings } from "../../../domain/entities/invoice-issuer-settings.js";
 import { LegalEntity } from "../../../domain/entities/legal-entity.js";
+import { creditorSnapshotOf } from "../../../domain/services/entity-composition.js";
+import {
+  InMemoryEntityCollectionSettings,
+  InMemoryInvoiceIssuerSettings,
+} from "../../__tests__/entity-settings-doubles.js";
 import { ACCOUNTING_FACTS } from "../../../domain/events/accounting-facts.js";
 import {
   CreditorIdentifierIsImmutableError,
@@ -58,6 +65,37 @@ function account(over: { holder?: string } = {}) {
 /** SIREN dont la clé de Luhn est bonne — un SIREN inventé se fait refuser, et c'est le sujet. */
 const SIREN = "552100554";
 
+/** Une déclaration complète, telle que l'écran l'envoie. */
+const DECLARATION = {
+  name: "La Folie Douce",
+  legalForm: "SAS",
+  siren: SIREN,
+  rcs: "",
+  shareCapitalCents: 1_000_000,
+  vatNumber: "",
+  address: {
+    line1: "12 rue du Fournil",
+    line2: "",
+    postalCode: "73000",
+    city: "Chambéry",
+    countryCode: "FR",
+  },
+};
+
+/** Une unité de travail qui marque son début et sa fin. */
+class LoggingUnitOfWork extends DirectUnitOfWork {
+  constructor(private readonly log: string[]) {
+    super();
+  }
+
+  override async run<T>(work: () => Promise<T>): Promise<T> {
+    this.log.push("begin");
+    const result = await super.run(work);
+    this.log.push("end");
+    return result;
+  }
+}
+
 /** Dépôt en mémoire : il rend l'agrégat, il n'écrit pas de colonnes. */
 class InMemoryEntities extends LegalEntityRepository {
   readonly rows = new Map<string, LegalEntity>();
@@ -80,13 +118,6 @@ class InMemoryEntities extends LegalEntityRepository {
   hasAnotherActive(exceptId: string): Promise<boolean> {
     const other = [...this.rows.values()].some((e) => e.id !== exceptId && !e.archived);
     return Promise.resolve(other);
-  }
-
-  invoicePrefixHolder(prefix: string, exceptId: string): Promise<string | null> {
-    const holder = [...this.rows.values()].find(
-      (e) => e.id !== exceptId && e.invoicePrefix?.value === prefix,
-    );
-    return Promise.resolve(holder?.name ?? null);
   }
 }
 
@@ -115,6 +146,8 @@ describe("DeclareLegalEntityHandler", () => {
     const events = new RecordingPublisher();
     const handler = new DeclareLegalEntityHandler(
       entities,
+      new InMemoryInvoiceIssuerSettings(),
+      new InMemoryEntityCollectionSettings(),
       new FixedIdGenerator("le"),
       new FixedClock(NOW),
       events,
@@ -151,10 +184,62 @@ describe("DeclareLegalEntityHandler", () => {
     expect(events.factTypes()).toEqual([ACCOUNTING_FACTS.legalEntityDeclared]);
   });
 
+  /**
+   * plan-legal-entities.md § 9 bis a : une entité neuve sans ses deux lignes
+   * n'aurait ni préfixe, ni réglages, ni instantané de créancier.
+   */
+  it("crée la facturation et les réglages du prélèvement avec les défauts de déclaration, dans la même transaction", async () => {
+    const log: string[] = [];
+    const issuers = new InMemoryInvoiceIssuerSettings(log);
+    const settings = new InMemoryEntityCollectionSettings(log);
+    const handler = new DeclareLegalEntityHandler(
+      new InMemoryEntities(),
+      issuers,
+      settings,
+      new FixedIdGenerator("le"),
+      new FixedClock(NOW),
+      new RecordingPublisher(),
+      new LoggingUnitOfWork(log),
+      inMemoryIntents(),
+    );
+
+    const id = await handler.execute(
+      new DeclareLegalEntityCommand(DECLARATION, "staff_compta", randomUUID()),
+    );
+
+    expect(issuers.rows.get(id)?.toPersistence()).toEqual({
+      legalEntityId: id,
+      invoicePrefix: null,
+      invoiceLatePenaltyRateBasisPoints: null,
+      invoiceRecoveryIndemnityCents: null,
+      invoiceEarlyPaymentDiscount: null,
+      transferDueDaysAfterIssue: 15,
+      version: 0,
+      invoicesIssued: false,
+    });
+    expect(settings.rows.get(id)?.toPersistence()).toEqual({
+      legalEntityId: id,
+      mandateContractDescription: "",
+      mandatePaymentType: "recurrent",
+      mandateScheme: "B2B",
+      preNotificationDays: 14,
+      autoCollectionEnabled: false,
+      autoCollectionDelayHours: 1,
+      collectionDaysAfterClosure: null,
+      depositCutoffBusinessDays: null,
+      depositCutoffTime: null,
+      version: 0,
+    });
+    expect(settings.rows.get(id)?.bankLimitsToPersistence()).toEqual([]);
+    expect(log).toEqual(["begin", "issuer:save", "settings:save", "end"]);
+  });
+
   it("refuse un SIREN mal formé AVANT toute écriture", async () => {
     const entities = new InMemoryEntities();
     const handler = new DeclareLegalEntityHandler(
       entities,
+      new InMemoryInvoiceIssuerSettings(),
+      new InMemoryEntityCollectionSettings(),
       new FixedIdGenerator("le"),
       new FixedClock(NOW),
       new RecordingPublisher(),
@@ -405,7 +490,13 @@ describe("SetLegalEntityArchivedHandler", () => {
     expect(archived?.canCollect()).toBe(false);
     // Rien n'est effacé : l'identité reste lisible pour les documents qui la citent.
     expect(archived?.toPersistence()).toMatchObject({ ics: ICS, name: "La Folie Douce" });
-    expect(() => archived?.creditorSnapshot()).toThrow(EntityCannotCollectError);
+    expect(() =>
+      creditorSnapshotOf(
+        archived!,
+        InvoiceIssuerSettings.openFor("le1"),
+        EntityCollectionSettings.openFor("le1"),
+      ),
+    ).toThrow(EntityCannotCollectError);
     expect(events.factTypes()).toEqual([ACCOUNTING_FACTS.legalEntityArchived]);
   });
 

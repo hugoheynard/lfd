@@ -4,8 +4,8 @@ import {
   EntityCannotCollectError,
   InvalidLegalEntityError,
 } from "../../errors/accounting-errors.js";
-import { CollectionBeforeNoticeError } from "../../errors/collection-schedule-errors.js";
-import { InvalidInvoicePaymentTermsError } from "../../errors/invoice-issuance-errors.js";
+import type { CreditorSnapshot } from "../../creditor-snapshot.js";
+import { creditorSnapshotOf } from "../../services/entity-composition.js";
 import { CreditorIdentifier } from "../../value-objects/creditor-identifier.js";
 import { Bic } from "../../value-objects/bic.js";
 import { CreditorAccount } from "../../value-objects/creditor-account.js";
@@ -13,11 +13,11 @@ import { LegalAddress } from "../../value-objects/legal-address.js";
 import { Iban } from "../../value-objects/iban.js";
 import { Siren } from "../../value-objects/siren.js";
 import {
-  LegalEntity,
+  EntityCollectionSettings,
   PRE_NOTIFICATION_DEFAULT_DAYS,
-  PRE_NOTIFICATION_MAX_DAYS,
-  type LegalEntityDeclaration,
-} from "../legal-entity.js";
+} from "../entity-collection-settings.js";
+import { InvoiceIssuerSettings } from "../invoice-issuer-settings.js";
+import { LegalEntity, type LegalEntityDeclaration } from "../legal-entity.js";
 
 const ICS = CreditorIdentifier.create("FR72ZZZ123456");
 const BIC = Bic.create("CEPAFRPP751");
@@ -83,7 +83,7 @@ describe("LegalEntity — déclaration", () => {
     const entity = LegalEntity.declare(declaration());
     expect(entity.canCollect()).toBe(false);
     expect(entity.toPersistence().ics).toBeNull();
-    expect(entity.toPersistence().preNotificationDays).toBe(PRE_NOTIFICATION_DEFAULT_DAYS);
+    expect(entity.creditorIdentityFrozen).toBe(false);
   });
 
   it("refuse une identité incomplète", () => {
@@ -139,29 +139,38 @@ describe("LegalEntity — l'ICS ne se remplace pas", () => {
   });
 });
 
+/** L'instantané du créancier, composé avec la facturation et le prélèvement à leurs défauts. */
+function snapshotOf(entity: LegalEntity): CreditorSnapshot {
+  return creditorSnapshotOf(
+    entity,
+    InvoiceIssuerSettings.openFor(entity.id),
+    EntityCollectionSettings.openFor(entity.id),
+  );
+}
+
 describe("LegalEntity — encaisser demande tout", () => {
   it("refuse le snapshot tant que l'ICS manque, en le nommant", () => {
     const entity = LegalEntity.declare(declaration());
     entity.setCreditorAccount(ACCOUNT, PROPOSAL);
-    expect(() => entity.creditorSnapshot()).toThrow(EntityCannotCollectError);
-    expect(() => entity.creditorSnapshot()).toThrow(/identifiant créancier/u);
+    expect(() => snapshotOf(entity)).toThrow(EntityCannotCollectError);
+    expect(() => snapshotOf(entity)).toThrow(/identifiant créancier/u);
   });
 
   it("refuse le snapshot tant que le compte manque", () => {
     const entity = LegalEntity.declare(declaration());
     entity.assignCreditorIdentifier(ICS);
-    expect(() => entity.creditorSnapshot()).toThrow(/compte bancaire/u);
+    expect(() => snapshotOf(entity)).toThrow(/compte bancaire/u);
   });
 
   it("refuse d'encaisser sous une entité archivée", () => {
     const entity = collecting();
     entity.archive(new Date("2026-09-01T10:00:00.000Z"));
     expect(entity.canCollect()).toBe(false);
-    expect(() => entity.creditorSnapshot()).toThrow(/archivée/u);
+    expect(() => snapshotOf(entity)).toThrow(/archivée/u);
   });
 
   it("rend un émetteur complet, prêt à imprimer", () => {
-    expect(collecting().creditorSnapshot()).toEqual({
+    expect(snapshotOf(collecting())).toEqual({
       legalEntityId: "01JBXY000000000000000000LE",
       name: "La Folie Coffee",
       legalForm: "SAS",
@@ -188,7 +197,7 @@ describe("LegalEntity — encaisser demande tout", () => {
 
   it("rend une COPIE : déménager ne réécrit pas un mandat déjà signé", () => {
     const entity = collecting();
-    const signed = entity.creditorSnapshot();
+    const signed = snapshotOf(entity);
     entity.moveTo(
       LegalAddress.create({
         line1: "3 avenue du Port",
@@ -199,161 +208,13 @@ describe("LegalEntity — encaisser demande tout", () => {
       }),
     );
     expect(signed.addressLines).toEqual(["12 rue des Lilas", "75011 Paris", "FR"]);
-    expect(entity.creditorSnapshot().addressLines).toContain("33000 Bordeaux");
-  });
-});
-
-describe("LegalEntity — le délai de pré-notification", () => {
-  it("se règle par entité : c'est une négociation bancaire, pas un déploiement", () => {
-    const entity = collecting();
-    entity.setPreNotificationDays(5);
-    expect(entity.creditorSnapshot().preNotificationDays).toBe(5);
-  });
-
-  it("refuse moins de 3 jours, en le disant (Hugo, 2026-10-24)", () => {
-    const entity = collecting();
-    expect(() => entity.setPreNotificationDays(2)).toThrow(/au moins 3 jours/u);
-    expect(() => entity.setPreNotificationDays(1)).toThrow(InvalidLegalEntityError);
-    entity.setPreNotificationDays(3);
-    expect(entity.creditorSnapshot().preNotificationDays).toBe(3);
-  });
-
-  it("relit telle quelle une entité réglée à 2 jours avant le minimum de 3", () => {
-    const legacy = LegalEntity.reconstitute({
-      ...collecting().toPersistence(),
-      preNotificationDays: 2,
-    });
-    expect(legacy.creditorSnapshot().preNotificationDays).toBe(2);
-  });
-
-  it("refuse un délai nul, négatif, fractionnaire ou déraisonnable", () => {
-    const entity = collecting();
-    expect(() => entity.setPreNotificationDays(0)).toThrow(InvalidLegalEntityError);
-    expect(() => entity.setPreNotificationDays(-3)).toThrow(InvalidLegalEntityError);
-    expect(() => entity.setPreNotificationDays(1.5)).toThrow(/entier/u);
-    expect(() => entity.setPreNotificationDays(PRE_NOTIFICATION_MAX_DAYS + 1)).toThrow(
-      InvalidLegalEntityError,
-    );
-  });
-});
-
-describe("LegalEntity — le calendrier de prélèvement (PA1)", () => {
-  const SCHEDULE = { delayHours: 1, daysAfterClosure: null, depositCutoff: null };
-
-  it("se déclare sans automatisme, N = délai, cut-off à renseigner : rien ne change", () => {
-    const written = collecting().toPersistence();
-    expect(written).toMatchObject({
-      autoCollectionEnabled: false,
-      autoCollectionDelayHours: 1,
-      collectionDaysAfterClosure: null,
-      depositCutoffBusinessDays: null,
-      depositCutoffTime: null,
-    });
-  });
-
-  it("refuse une échéance N plus courte que le délai de pré-notification", () => {
-    const entity = collecting();
-    expect(() => entity.setCollectionSchedule({ ...SCHEDULE, daysAfterClosure: 4 })).toThrow(
-      CollectionBeforeNoticeError,
-    );
-    expect(entity.collectionSchedule.daysAfterClosure).toBeNull();
-  });
-
-  it("refuse de porter le délai de pré-notification au-dessus d'un N réglé — l'autre sens", () => {
-    const entity = collecting();
-    entity.setPreNotificationDays(4);
-    entity.setCollectionSchedule({ ...SCHEDULE, daysAfterClosure: 4 });
-
-    expect(() => entity.setPreNotificationDays(5)).toThrow(/clôture \+ 4 jours.*5 jours/su);
-    expect(entity.creditorSnapshot().preNotificationDays).toBe(4);
-  });
-
-  it("laisse le délai monter librement quand N n'est pas réglé — il le suit", () => {
-    const entity = collecting();
-    entity.setPreNotificationDays(30);
-    expect(entity.creditorSnapshot()).toMatchObject({
-      preNotificationDays: 30,
-      collectionDaysAfterClosure: null,
-    });
-  });
-
-  it("dit si le calendrier a changé : une saisie rejouée n'est pas un fait", () => {
-    const entity = collecting();
-    const cutoff = { businessDaysBefore: 2, time: "16:00" };
-    expect(entity.setCollectionSchedule({ ...SCHEDULE, depositCutoff: cutoff })).toBe(true);
-    expect(entity.setCollectionSchedule({ ...SCHEDULE, depositCutoff: { ...cutoff } })).toBe(false);
-  });
-
-  it("active et désactive l'automatisme, et dit si l'état a changé", () => {
-    const entity = collecting();
-    expect(entity.setAutoCollection(false)).toBe(false);
-    expect(entity.setAutoCollection(true)).toBe(true);
-    expect(entity.autoCollectionEnabled).toBe(true);
-  });
-
-  it("relit ses réglages sans rien perdre", () => {
-    const entity = collecting();
-    entity.setAutoCollection(true);
-    entity.setCollectionSchedule({
-      delayHours: 3,
-      daysAfterClosure: 20,
-      depositCutoff: { businessDaysBefore: 2, time: "16:00" },
-    });
-    const written = entity.toPersistence();
-    expect(LegalEntity.reconstitute(written).toPersistence()).toEqual(written);
-  });
-});
-
-describe("LegalEntity — les mentions de paiement de la facture (E0)", () => {
-  const TERMS = {
-    latePenaltyRateBasisPoints: 1_415,
-    recoveryIndemnityCents: 4_000,
-    earlyPaymentDiscount: "néant",
-  };
-
-  it("déclarée, rien n'est posé d'office : tout est à renseigner", () => {
-    const entity = LegalEntity.declare(declaration());
-    expect(entity.paymentTerms.missing()).toHaveLength(3);
-    expect(entity.toPersistence()).toMatchObject({
-      invoiceLatePenaltyRateBasisPoints: null,
-      invoiceRecoveryIndemnityCents: null,
-      invoiceEarlyPaymentDiscount: null,
-    });
-  });
-
-  it("se règle, dit si quelque chose a changé, et fait l'aller-retour", () => {
-    const entity = collecting();
-    expect(entity.setInvoicePaymentTerms(TERMS)).toBe(true);
-    expect(entity.setInvoicePaymentTerms(TERMS)).toBe(false);
-    const written = entity.toPersistence();
-    expect(written.invoiceLatePenaltyRateBasisPoints).toBe(1_415);
-    expect(LegalEntity.reconstitute(written).paymentTerms.equals(entity.paymentTerms)).toBe(true);
-  });
-
-  it("refuse une valeur hors bornes sans toucher aux mentions en place", () => {
-    const entity = collecting();
-    entity.setInvoicePaymentTerms(TERMS);
-    expect(() =>
-      entity.setInvoicePaymentTerms({ ...TERMS, latePenaltyRateBasisPoints: 0 }),
-    ).toThrow(InvalidInvoicePaymentTermsError);
-    expect(entity.paymentTerms.latePenaltyRateBasisPoints).toBe(1_415);
-  });
-
-  it("rend ses faits vendeur à plat, archivage compris", () => {
-    const entity = collecting();
-    entity.archive(new Date("2026-09-01T10:00:00.000Z"));
-    expect(entity.invoiceSellerFacts()).toMatchObject({
-      legalEntityId: entity.id,
-      name: entity.name,
-      archived: true,
-    });
+    expect(snapshotOf(entity).addressLines).toContain("33000 Bordeaux");
   });
 });
 
 describe("LegalEntity — relecture", () => {
   it("fait l'aller-retour sans rien perdre", () => {
     const entity = collecting();
-    entity.setPreNotificationDays(3);
     const written = entity.toPersistence();
     expect(LegalEntity.reconstitute(written).toPersistence()).toEqual(written);
   });
@@ -438,10 +299,9 @@ describe("LegalEntity — le créancier imprimé gèle au premier mandat", () =>
   }
 
   /**
-   * L'entité telle que la relit la base après une frappe. L'agrégat ne pose plus
-   * le verrou lui-même : `FirstMandateLedger` l'écrit en base, sous condition,
-   * dans la transaction de la frappe (plan `restes-du-mandat.md` #6).
-   * Son idempotence s'éprouve donc en e2e, là où elle vit.
+   * L'entité telle que la relit la base après une frappe. L'agrégat ne pose pas
+   * le gel lui-même : `CreditorFreeze` l'écrit en base, sous verrou, dans la
+   * transaction de la frappe. Son idempotence s'éprouve donc en e2e, là où elle vit.
    */
   function frozen(entity: LegalEntity): LegalEntity {
     return LegalEntity.reconstitute({

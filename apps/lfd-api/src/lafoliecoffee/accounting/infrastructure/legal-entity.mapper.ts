@@ -1,33 +1,13 @@
 import type { LegalEntityRecord } from "../domain/ports/legal-entity.reader.js";
 
 import type { FieldCipher } from "../../../platform/crypto/field-cipher.js";
-import type {
-  LegalEntity as LegalEntityTable,
-  Prisma,
-} from "../../../platform/database/client/client.js";
-import {
-  type BankCollectionLimitsSnapshot,
-  LegalEntity,
-  type LegalEntitySnapshot,
-} from "../domain/entities/legal-entity.js";
+import type { LegalEntity as LegalEntityRow } from "../../../platform/database/client/client.js";
+import type { EntityCollectionSettings } from "../domain/entities/entity-collection-settings.js";
+import type { InvoiceIssuerSettings } from "../domain/entities/invoice-issuer-settings.js";
+import { LegalEntity, type LegalEntitySnapshot } from "../domain/entities/legal-entity.js";
 import type { SepaScheme } from "../domain/value-objects/sepa-scheme.js";
+import { invoiceSellerFactsOf } from "../domain/services/entity-composition.js";
 import { sellerBlockers } from "../domain/services/invoice-issuance-blockers.js";
-
-/**
- * Ce que toute relecture d'une entité charge en plus de sa ligne : UNE de ses
- * pièces, s'il y en a — c'est ce qui gèle son préfixe de numéro (lot ZA).
- */
-export const LEGAL_ENTITY_ROW_INCLUDE = {
-  invoices: { select: { id: true }, take: 1 },
-  bankLimits: {
-    select: { scheme: true, perDebitCents: true, perRemittanceCents: true, monthlyCents: true },
-  },
-} as const satisfies Prisma.LegalEntityInclude;
-
-export type LegalEntityRow = LegalEntityTable & {
-  readonly invoices: readonly { readonly id: string }[];
-  readonly bankLimits: readonly BankCollectionLimitsSnapshot[];
-};
 
 /**
  * Ligne → agrégat. Les value objects **revalident** au passage : une ligne écrite
@@ -35,7 +15,7 @@ export type LegalEntityRow = LegalEntityTable & {
  * plutôt que promenée dans le domaine.
  */
 export function toDomain(row: LegalEntityRow, cipher: FieldCipher): LegalEntity {
-  return LegalEntity.reconstitute(toSnapshot(row, cipher), row.bankLimits);
+  return LegalEntity.reconstitute(toSnapshot(row, cipher));
 }
 
 /**
@@ -44,10 +24,9 @@ export function toDomain(row: LegalEntityRow, cipher: FieldCipher): LegalEntity 
  * 🔴 L'instantané du créancier (factures, lot SEPA, mandat, arrêtés) se bâtit
  * sur ce que rend cette fonction : ni la proposition en attente
  * (`pending_creditor_iban_sealed`), ni l'ancienne colonne claire
- * `creditor_iban`, qui n'est plus alimentée depuis le scellement et ne sert
- * plus que de retour arrière (`le-paiement-par-virement.md`,
- * T0). Une entité qui n'aurait que la valeur claire se lit sans compte, et son
- * compte se ressaisit par l'écran — première saisie, donc immédiate.
+ * `creditor_iban`, restée en base hors du schéma. Une entité qui n'aurait que
+ * la valeur claire se lit sans compte, et son compte se ressaisit par l'écran
+ * — première saisie, donc immédiate.
  */
 function creditorIbanOf(row: LegalEntityRow, cipher: FieldCipher): string | null {
   return openSealed(row.creditorIbanSealed, cipher);
@@ -63,9 +42,20 @@ function sealOrNull(iban: string | null, cipher: FieldCipher): string | null {
   return iban === null || iban === "" ? null : cipher.seal(iban);
 }
 
-/** Agrégat → vue d'écran. */
-export function toView(entity: LegalEntity, isLastActive: boolean): LegalEntityRecord {
+/**
+ * Les trois agrégats d'une entité → la fiche d'écran. La forme de la fiche ne
+ * change pas : elle se compose de la société, de sa facturation et des
+ * réglages de son prélèvement.
+ */
+export function toView(
+  entity: LegalEntity,
+  issuer: InvoiceIssuerSettings,
+  settings: EntityCollectionSettings,
+  isLastActive: boolean,
+): LegalEntityRecord {
   const snapshot = entity.toPersistence();
+  const billing = issuer.toPersistence();
+  const collection = settings.toPersistence();
   return {
     id: snapshot.id,
     name: snapshot.name,
@@ -100,25 +90,27 @@ export function toView(entity: LegalEntity, isLastActive: boolean): LegalEntityR
     creditorAccountCountryCode: snapshot.creditorAccountCountryCode ?? "",
     creditorIdentityFrozen: entity.creditorIdentityFrozen,
     pendingCreditorAccount: pendingView(entity),
-    preNotificationDays: snapshot.preNotificationDays,
-    transferDueDaysAfterIssue: snapshot.transferDueDaysAfterIssue,
-    autoCollectionEnabled: snapshot.autoCollectionEnabled,
-    autoCollectionDelayHours: snapshot.autoCollectionDelayHours,
-    collectionDaysAfterClosure: snapshot.collectionDaysAfterClosure,
-    depositCutoff: entity.collectionSchedule.depositCutoff,
-    bankCollectionLimits: { CORE: limitsView(entity, "CORE"), B2B: limitsView(entity, "B2B") },
+    preNotificationDays: collection.preNotificationDays,
+    transferDueDaysAfterIssue: billing.transferDueDaysAfterIssue,
+    autoCollectionEnabled: collection.autoCollectionEnabled,
+    autoCollectionDelayHours: collection.autoCollectionDelayHours,
+    collectionDaysAfterClosure: collection.collectionDaysAfterClosure,
+    depositCutoff: settings.collectionSchedule.depositCutoff,
+    bankCollectionLimits: { CORE: limitsView(settings, "CORE"), B2B: limitsView(settings, "B2B") },
     invoicePaymentTerms: {
-      latePenaltyRateBasisPoints: snapshot.invoiceLatePenaltyRateBasisPoints,
-      recoveryIndemnityCents: snapshot.invoiceRecoveryIndemnityCents,
-      earlyPaymentDiscount: snapshot.invoiceEarlyPaymentDiscount,
+      latePenaltyRateBasisPoints: billing.invoiceLatePenaltyRateBasisPoints,
+      recoveryIndemnityCents: billing.invoiceRecoveryIndemnityCents,
+      earlyPaymentDiscount: billing.invoiceEarlyPaymentDiscount,
     },
     // Du domaine, comme `missingToCollect` : une seule définition de « peut facturer ».
-    missingToInvoice: sellerBlockers(entity.invoiceSellerFacts()).map((blocker) => blocker.message),
-    invoicePrefix: snapshot.invoicePrefix,
-    invoicePrefixFrozen: entity.invoicePrefixFrozen,
-    mandateContractDescription: snapshot.mandateContractDescription,
-    mandatePaymentType: snapshot.mandatePaymentType,
-    mandateScheme: snapshot.mandateScheme,
+    missingToInvoice: sellerBlockers(invoiceSellerFactsOf(entity, issuer)).map(
+      (blocker) => blocker.message,
+    ),
+    invoicePrefix: billing.invoicePrefix,
+    invoicePrefixFrozen: issuer.invoicePrefixFrozen,
+    mandateContractDescription: collection.mandateContractDescription,
+    mandatePaymentType: collection.mandatePaymentType,
+    mandateScheme: collection.mandateScheme,
     archivedAt: snapshot.archivedAt?.toISOString() ?? null,
     canCollect: entity.canCollect(),
     missingToCollect: entity.missingToCollect(),
@@ -161,10 +153,10 @@ function pendingView(entity: LegalEntity): LegalEntityRecord["pendingCreditorAcc
 
 /** Les plafonds d'un schéma, tels que l'écran les lit ; `null` = non renseigné. */
 function limitsView(
-  entity: LegalEntity,
+  settings: EntityCollectionSettings,
   scheme: SepaScheme,
 ): LegalEntityRecord["bankCollectionLimits"][SepaScheme] {
-  const limits = entity.bankCollectionLimits(scheme);
+  const limits = settings.bankCollectionLimits(scheme);
   return {
     perDebitCents: limits.perDebitCents,
     perRemittanceCents: limits.perRemittanceCents,
@@ -209,23 +201,8 @@ function toSnapshot(row: LegalEntityRow, cipher: FieldCipher): LegalEntitySnapsh
     pendingCreditorAccountProposedAt: row.pendingCreditorAccountProposedAt,
     version: row.version,
     firstMandateIssuedAt: row.firstMandateIssuedAt,
-    preNotificationDays: row.preNotificationDays,
-    transferDueDaysAfterIssue: row.transferDueDaysAfterIssue,
-    mandateContractDescription: row.mandateContractDescription,
-    mandatePaymentType: row.mandatePaymentType,
-    mandateScheme: row.mandateScheme,
     logoKey: row.logoKey,
     archivedAt: row.archivedAt,
-    autoCollectionEnabled: row.autoCollectionEnabled,
-    autoCollectionDelayHours: row.autoCollectionDelayHours,
-    collectionDaysAfterClosure: row.collectionDaysAfterClosure,
-    depositCutoffBusinessDays: row.depositCutoffBusinessDays,
-    depositCutoffTime: row.depositCutoffTime,
-    invoiceLatePenaltyRateBasisPoints: row.invoiceLatePenaltyRateBasisPoints,
-    invoiceRecoveryIndemnityCents: row.invoiceRecoveryIndemnityCents,
-    invoiceEarlyPaymentDiscount: row.invoiceEarlyPaymentDiscount,
-    invoicePrefix: row.invoicePrefix,
-    invoicesIssued: row.invoices.length > 0,
   };
 }
 
@@ -245,21 +222,13 @@ function toSnapshot(row: LegalEntityRow, cipher: FieldCipher): LegalEntitySnapsh
 /**
  * Agrégat → colonnes.
  *
- * ⚠️ **N'écrit plus la colonne claire.** `creditor_iban` garde ce qu'elle avait
- * et n'est plus alimentée : c'est ce qui fait d'elle un retour arrière plutôt
- * qu'une seconde vérité qui dériverait. Une entité corrigée après le
- * 2026-09-12 laisse donc derrière elle une valeur claire PÉRIMÉE — inoffensive,
- * puisque la lecture prend le scellé d'abord, et supprimée au palier 3.
+ * ⚠️ **N'écrit jamais la colonne claire** `creditor_iban`, sortie du schéma :
+ * seul le scellé porte l'IBAN.
  *
- * 🔴 **N'écrit pas `first_mandate_issued_at`** (depuis le 2026-09-15, plan
- * `restes-du-mandat.md` #6). Le verrou n'a qu'un auteur,
- * `FirstMandateLedger`, qui l'écrit sous condition dans la transaction de la
- * frappe. S'il figurait ici, un geste staff qui a chargé l'entité AVANT une
- * frappe concurrente le remettrait à `null` en sauvant — et le créancier
- * imprimé redeviendrait corrigeable sous des mandats déjà frappés.
- *
- * N'écrit pas non plus `invoicesIssued` (lot ZA) : ce n'est pas une colonne,
- * c'est l'existence d'une ligne d'`invoice`, lue à la relecture.
+ * 🔴 **N'écrit pas `first_mandate_issued_at`.** Le gel n'a qu'un auteur,
+ * `CreditorFreeze`, qui le pose sous verrou dans la transaction de la frappe
+ * et fait monter `version`. S'il figurait ici, un geste staff qui a chargé
+ * l'entité avant le gel pourrait le remettre à `null`.
  *
  * N'écrit pas `version` : c'est `save` qui la compare et l'incrémente, dans la
  * même requête que ces colonnes. La proposition en attente part, comme le
@@ -270,12 +239,7 @@ export function legalEntityColumns(
   cipher: FieldCipher,
 ): Omit<
   LegalEntitySnapshot,
-  | "id"
-  | "creditorIban"
-  | "pendingCreditorIban"
-  | "firstMandateIssuedAt"
-  | "invoicesIssued"
-  | "version"
+  "id" | "creditorIban" | "pendingCreditorIban" | "firstMandateIssuedAt" | "version"
 > & {
   readonly creditorIbanSealed: string | null;
   readonly pendingCreditorIbanSealed: string | null;
@@ -312,21 +276,7 @@ export function legalEntityColumns(
     pendingCreditorAccountCountryCode: snapshot.pendingCreditorAccountCountryCode,
     pendingCreditorAccountProposedByStaffId: snapshot.pendingCreditorAccountProposedByStaffId,
     pendingCreditorAccountProposedAt: snapshot.pendingCreditorAccountProposedAt,
-    preNotificationDays: snapshot.preNotificationDays,
-    transferDueDaysAfterIssue: snapshot.transferDueDaysAfterIssue,
-    mandateContractDescription: snapshot.mandateContractDescription,
-    mandatePaymentType: snapshot.mandatePaymentType,
-    mandateScheme: snapshot.mandateScheme,
     logoKey: snapshot.logoKey,
     archivedAt: snapshot.archivedAt,
-    autoCollectionEnabled: snapshot.autoCollectionEnabled,
-    autoCollectionDelayHours: snapshot.autoCollectionDelayHours,
-    collectionDaysAfterClosure: snapshot.collectionDaysAfterClosure,
-    depositCutoffBusinessDays: snapshot.depositCutoffBusinessDays,
-    depositCutoffTime: snapshot.depositCutoffTime,
-    invoiceLatePenaltyRateBasisPoints: snapshot.invoiceLatePenaltyRateBasisPoints,
-    invoiceRecoveryIndemnityCents: snapshot.invoiceRecoveryIndemnityCents,
-    invoiceEarlyPaymentDiscount: snapshot.invoiceEarlyPaymentDiscount,
-    invoicePrefix: snapshot.invoicePrefix,
   };
 }

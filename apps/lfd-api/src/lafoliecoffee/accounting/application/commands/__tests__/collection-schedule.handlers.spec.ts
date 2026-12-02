@@ -14,6 +14,7 @@ import {
   StepPublisher,
   StepUnitOfWork,
 } from "./mandate-setting-doubles.js";
+import { openedSettingsFor } from "../../__tests__/entity-settings-doubles.js";
 
 /** Date du fait : comparée à aucune horloge, seulement recopiée. */
 const NOW = new Date("2026-10-08T09:00:00.000Z");
@@ -28,15 +29,17 @@ function harness() {
   const steps = new SettingSteps();
   const entities = new StepEntities(steps);
   entities.rows.set("le1", declaredEntity());
+  const { settings } = openedSettingsFor("le1", steps.log);
   const events = new StepPublisher(steps);
   const uow = new StepUnitOfWork(steps);
   const clock = new FixedClock(NOW);
   return {
     steps,
     entities,
+    settings,
     events,
-    schedule: new SetCollectionScheduleHandler(entities, clock, events, uow),
-    auto: new SetAutoCollectionHandler(entities, clock, events, uow),
+    schedule: new SetCollectionScheduleHandler(entities, settings, clock, events, uow),
+    auto: new SetAutoCollectionHandler(entities, settings, clock, events, uow),
   };
 }
 
@@ -48,7 +51,7 @@ describe("SetCollectionScheduleHandler — le calendrier de prélèvement", () =
 
     expect(h.steps.log).toEqual([
       "uow:begin",
-      "entity:save",
+      "settings:save",
       "journal:legal_entity.collection_schedule_changed",
       "uow:end",
     ]);
@@ -65,7 +68,7 @@ describe("SetCollectionScheduleHandler — le calendrier de prélèvement", () =
         depositCutoffTime: "16:00",
       },
     });
-    expect(h.entities.rows.get("le1")?.collectionSchedule.daysAfterClosure).toBe(20);
+    expect(h.settings.rows.get("le1")?.collectionSchedule.daysAfterClosure).toBe(20);
   });
 
   it("n'écrit rien quand la saisie ne change rien", async () => {
@@ -111,11 +114,11 @@ describe("SetAutoCollectionHandler — un fait distinct à chaque bascule", () =
 
     expect(h.steps.log).toEqual([
       "uow:begin",
-      "entity:save",
+      "settings:save",
       "journal:legal_entity.auto_collection_enabled",
       "uow:end",
       "uow:begin",
-      "entity:save",
+      "settings:save",
       "journal:legal_entity.auto_collection_disabled",
       "uow:end",
     ]);

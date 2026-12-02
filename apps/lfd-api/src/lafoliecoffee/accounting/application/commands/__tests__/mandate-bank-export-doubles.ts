@@ -29,7 +29,7 @@ import {
   type MandatesForBankExport,
 } from "../../../domain/ports/mandates-for-bank-export.reader.js";
 import { CreditorIdentifier } from "../../../domain/value-objects/creditor-identifier.js";
-import { toView } from "../../../infrastructure/legal-entity.mapper.js";
+import { entityView } from "../../__tests__/entity-settings-doubles.js";
 import { AbandonMandateBankExportHandler } from "../abandon-mandate-bank-export.handler.js";
 import { ExportMandatesForBankHandler } from "../export-mandates-for-bank.handler.js";
 import { MarkMandateBankExportImportedHandler } from "../mark-mandate-bank-export-imported.handler.js";
@@ -56,7 +56,7 @@ export function entityRecord(withIcs = true): LegalEntityRecord {
   if (withIcs) {
     entity.assignCreditorIdentifier(CreditorIdentifier.create(ICS));
   }
-  return toView(entity, true);
+  return entityView(entity);
 }
 
 export class OneEntity extends LegalEntityReader {

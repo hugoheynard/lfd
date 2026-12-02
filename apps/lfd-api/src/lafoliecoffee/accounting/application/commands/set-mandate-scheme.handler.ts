@@ -5,7 +5,9 @@ import { DomainEventPublisher } from "../../../../platform/events/domain-event-p
 import { Clock } from "../../../../platform/time/clock.js";
 import { MandateSchemeChangedEvent } from "../../domain/events/legal-entity.events.js";
 import { IssuedDraftMandates } from "../../domain/ports/issued-draft-mandates.js";
+import { EntityCollectionSettingsRepository } from "../../domain/ports/entity-collection-settings.repository.js";
 import { LegalEntityRepository } from "../../domain/ports/legal-entity.repository.js";
+import { loadCollectionSettingsOrFail } from "../entity-settings-support.js";
 import { loadOrFail } from "../legal-entity-support.js";
 import { SetMandateSchemeCommand } from "./set-mandate-scheme.command.js";
 
@@ -36,6 +38,7 @@ import { SetMandateSchemeCommand } from "./set-mandate-scheme.command.js";
 export class SetMandateSchemeHandler implements ICommandHandler<SetMandateSchemeCommand, void> {
   constructor(
     private readonly entities: LegalEntityRepository,
+    private readonly collectionSettings: EntityCollectionSettingsRepository,
     private readonly drafts: IssuedDraftMandates,
     private readonly clock: Clock,
     private readonly events: DomainEventPublisher,
@@ -44,14 +47,15 @@ export class SetMandateSchemeHandler implements ICommandHandler<SetMandateScheme
 
   async execute({ legalEntityId, scheme }: SetMandateSchemeCommand): Promise<void> {
     const entity = await loadOrFail(this.entities, legalEntityId);
-    const previous = entity.mandateScheme;
-    if (!entity.changeMandateScheme(scheme)) {
+    const settings = await loadCollectionSettingsOrFail(this.collectionSettings, legalEntityId);
+    const previous = settings.mandateScheme;
+    if (!settings.changeMandateScheme(scheme)) {
       return;
     }
 
     const at = this.clock.now();
     const voided = await this.uow.run(async () => {
-      await this.entities.save(entity);
+      await this.collectionSettings.save(settings);
       await this.events.publishTraced(
         new MandateSchemeChangedEvent(
           { id: legalEntityId, name: entity.name },

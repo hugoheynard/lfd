@@ -5,8 +5,10 @@ import { DomainEventPublisher } from "../../../../platform/events/domain-event-p
 import { Clock } from "../../../../platform/time/clock.js";
 import { InvoicePrefixTakenError } from "../../domain/errors/invoice-errors.js";
 import { InvoicePrefixSetEvent } from "../../domain/events/legal-entity.events.js";
+import { InvoiceIssuerSettingsRepository } from "../../domain/ports/invoice-issuer-settings.repository.js";
 import { LegalEntityRepository } from "../../domain/ports/legal-entity.repository.js";
 import { InvoicePrefix } from "../../domain/value-objects/invoice-prefix.js";
+import { loadIssuerOrFail } from "../entity-settings-support.js";
 import { loadOrFail } from "../legal-entity-support.js";
 import { SetInvoicePrefixCommand } from "./legal-entity-commands.js";
 
@@ -17,7 +19,7 @@ import { SetInvoicePrefixCommand } from "./legal-entity-commands.js";
  * L'agrégat refuse un changement après la première pièce ; l'unicité entre
  * entités est une question sur l'ensemble, posée ici au dépôt pour refuser
  * avec un nom. La base tient les deux pour qui passerait entre la lecture et
- * l'écriture (index unique, déclencheur `legal_entity_invoice_prefix_frozen`).
+ * l'écriture (index unique, déclencheur `invoice_issuer_prefix_frozen`).
  * Une saisie rejouée n'écrit rien.
  *
  * @throws {InvalidInvoicePrefixError} autre chose que 2 à 6 lettres.
@@ -28,6 +30,7 @@ import { SetInvoicePrefixCommand } from "./legal-entity-commands.js";
 export class SetInvoicePrefixHandler implements ICommandHandler<SetInvoicePrefixCommand, void> {
   constructor(
     private readonly entities: LegalEntityRepository,
+    private readonly issuers: InvoiceIssuerSettingsRepository,
     private readonly clock: Clock,
     private readonly events: DomainEventPublisher,
     private readonly uow: UnitOfWork,
@@ -36,17 +39,19 @@ export class SetInvoicePrefixHandler implements ICommandHandler<SetInvoicePrefix
   async execute(command: SetInvoicePrefixCommand): Promise<void> {
     const prefix = InvoicePrefix.create(command.prefix);
     const entity = await loadOrFail(this.entities, command.legalEntityId);
-    const before = entity.invoicePrefix?.value ?? null;
-    if (!entity.setInvoicePrefix(prefix)) {
+    const issuer = await loadIssuerOrFail(this.issuers, command.legalEntityId);
+    const before = issuer.invoicePrefix?.value ?? null;
+    if (!issuer.setInvoicePrefix(prefix, entity.name)) {
       return;
     }
-    const holder = await this.entities.invoicePrefixHolder(prefix.value, entity.id);
-    if (holder !== null) {
-      throw new InvoicePrefixTakenError(prefix.value, holder);
+    const holderId = await this.issuers.prefixHolder(prefix.value, entity.id);
+    if (holderId !== null) {
+      const holder = await this.entities.load(holderId);
+      throw new InvoicePrefixTakenError(prefix.value, holder?.name ?? holderId);
     }
     const at = this.clock.now();
     await this.uow.run(async () => {
-      await this.entities.save(entity);
+      await this.issuers.save(issuer);
       await this.events.publishTraced(
         new InvoicePrefixSetEvent({ id: entity.id, name: entity.name }, at, before, prefix.value),
       );

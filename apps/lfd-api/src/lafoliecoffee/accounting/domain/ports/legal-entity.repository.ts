@@ -1,7 +1,9 @@
 import type { LegalEntity } from "../entities/legal-entity.js";
 
 /**
- * Port d'**écriture** des entités juridiques.
+ * Port d'**écriture** de la société : identité, compte créancier, logo, en
+ * service. La facturation et les réglages du prélèvement ont leurs propres
+ * dépôts (`InvoiceIssuerRepository`, `EntityCollectionSettingsRepository`).
  *
  * Deux méthodes, et pas une de plus : l'agrégat porte des règles de durée (ICS
  * immuable, complétude pour encaisser) qu'une écriture ciblée du genre
@@ -31,12 +33,4 @@ export abstract class LegalEntityRepository {
    * elle vit dans le handler plutôt que dans `archive()`.
    */
   abstract hasAnotherActive(exceptId: string): Promise<boolean>;
-
-  /**
-   * Le nom de l'**autre** entité qui porte déjà ce préfixe de numéro, ou
-   * `null` (lot ZA). Même raison que la précédente : l'unicité est une
-   * propriété de l'ensemble, qu'un agrégat ne voit pas. La base la tient
-   * aussi (index unique) ; cette question sert à refuser avec un nom.
-   */
-  abstract invoicePrefixHolder(prefix: string, exceptId: string): Promise<string | null>;
 }

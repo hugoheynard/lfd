@@ -10,44 +10,53 @@ import {
 } from "../../../domain/errors/invoice-errors.js";
 import { ACCOUNTING_FACTS } from "../../../domain/events/accounting-facts.js";
 import { LegalEntityRepository } from "../../../domain/ports/legal-entity.repository.js";
+import { InvoiceIssuerSettings } from "../../../domain/entities/invoice-issuer-settings.js";
 import { LegalAddress } from "../../../domain/value-objects/legal-address.js";
 import { Siren } from "../../../domain/value-objects/siren.js";
 import { SetInvoicePrefixCommand } from "../legal-entity-commands.js";
 import { SetInvoicePrefixHandler } from "../set-invoice-prefix.handler.js";
+import { InMemoryInvoiceIssuerSettings } from "../../__tests__/entity-settings-doubles.js";
 
 const NOW = new Date("2026-10-22T09:00:00.000Z");
 
-/** Dépôt en mémoire ; l'unicité se CALCULE sur ce qu'il porte, comme en base. */
+/** La société en mémoire : seul son nom compte ici (le refus le cite). */
 class InMemoryEntities extends LegalEntityRepository {
   readonly rows = new Map<string, LegalEntity>();
-  saves = 0;
 
   load(id: string): Promise<LegalEntity | null> {
     return Promise.resolve(this.rows.get(id) ?? null);
   }
   save(entity: LegalEntity): Promise<void> {
-    this.saves += 1;
     this.rows.set(entity.id, entity);
     return Promise.resolve();
   }
   hasAnotherActive(): Promise<boolean> {
     return Promise.resolve(false);
   }
-  invoicePrefixHolder(prefix: string, exceptId: string): Promise<string | null> {
-    const holder = [...this.rows.values()].find(
-      (entity) => entity.id !== exceptId && entity.toPersistence().invoicePrefix === prefix,
-    );
-    return Promise.resolve(holder?.name ?? null);
+}
+
+/** La facturation en mémoire ; l'unicité du préfixe se CALCULE sur elle, comme en base. */
+class CountingIssuers extends InMemoryInvoiceIssuerSettings {
+  saves = 0;
+
+  override save(issuer: InvoiceIssuerSettings): Promise<void> {
+    this.saves += 1;
+    return super.save(issuer);
   }
 }
 
-function entity(
+interface Seed {
+  readonly entity: LegalEntity;
+  readonly issuer: InvoiceIssuerSettings;
+}
+
+function seed(
   id: string,
   name: string,
   siren: string,
   persisted: { invoicePrefix?: string; invoicesIssued?: boolean } = {},
-): LegalEntity {
-  const declared = LegalEntity.declare({
+): Seed {
+  const entity = LegalEntity.declare({
     id,
     name,
     legalForm: "SAS",
@@ -63,35 +72,39 @@ function entity(
     shareCapitalCents: 1_000_000,
     vatNumber: "",
   });
-  return LegalEntity.reconstitute({
-    ...declared.toPersistence(),
+  const issuer = InvoiceIssuerSettings.reconstitute({
+    ...InvoiceIssuerSettings.openFor(id).toPersistence(),
     invoicePrefix: persisted.invoicePrefix ?? null,
     invoicesIssued: persisted.invoicesIssued ?? false,
   });
+  return { entity, issuer };
 }
 
-function doubles(...seeded: LegalEntity[]) {
+function doubles(...seeded: Seed[]) {
   const entities = new InMemoryEntities();
-  for (const seed of seeded) {
-    entities.rows.set(seed.id, seed);
+  const issuers = new CountingIssuers();
+  for (const { entity, issuer } of seeded) {
+    entities.rows.set(entity.id, entity);
+    issuers.rows.set(issuer.legalEntityId, issuer);
   }
   const events = new RecordingPublisher();
   const handler = new SetInvoicePrefixHandler(
     entities,
+    issuers,
     new FixedClock(NOW),
     events,
     new DirectUnitOfWork(),
   );
-  return { entities, events, handler };
+  return { issuers, events, handler };
 }
 
 describe("SetInvoicePrefixHandler (lot ZA)", () => {
   it("pose le préfixe, en majuscules, et journalise l'avant et l'après", async () => {
-    const { entities, events, handler } = doubles(entity("le1", "La Folie Douce", "552100554"));
+    const { issuers, events, handler } = doubles(seed("le1", "La Folie Douce", "552100554"));
 
     await handler.execute(new SetInvoicePrefixCommand("le1", " lfd "));
 
-    expect(entities.rows.get("le1")?.toPersistence().invoicePrefix).toBe("LFD");
+    expect(issuers.rows.get("le1")?.toPersistence().invoicePrefix).toBe("LFD");
     expect(events.traced.map((event) => event.journalFact())).toEqual([
       expect.objectContaining({
         type: ACCOUNTING_FACTS.invoicePrefixSet,
@@ -103,38 +116,38 @@ describe("SetInvoicePrefixHandler (lot ZA)", () => {
   });
 
   it("une saisie rejouée n'écrit rien et ne journalise rien", async () => {
-    const { entities, events, handler } = doubles(
-      entity("le1", "La Folie Douce", "552100554", { invoicePrefix: "LFD" }),
+    const { issuers, events, handler } = doubles(
+      seed("le1", "La Folie Douce", "552100554", { invoicePrefix: "LFD" }),
     );
 
     await handler.execute(new SetInvoicePrefixCommand("le1", "LFD"));
 
-    expect(entities.saves).toBe(0);
+    expect(issuers.saves).toBe(0);
     expect(events.traced).toEqual([]);
   });
 
   it("refuse un préfixe déjà pris par une autre entité, en la nommant, sans écrire", async () => {
-    const { entities, handler } = doubles(
-      entity("le1", "La Folie Douce", "552100554"),
-      entity("le2", "Seconde entité", "732829320", { invoicePrefix: "LFD" }),
+    const { issuers, handler } = doubles(
+      seed("le1", "La Folie Douce", "552100554"),
+      seed("le2", "Seconde entité", "732829320", { invoicePrefix: "LFD" }),
     );
 
     const refused = handler.execute(new SetInvoicePrefixCommand("le1", "LFD"));
 
     await expect(refused).rejects.toBeInstanceOf(InvoicePrefixTakenError);
     await expect(refused).rejects.toThrow(/« Seconde entité »/u);
-    expect(entities.saves).toBe(0);
+    expect(issuers.saves).toBe(0);
   });
 
   it("refuse de changer le préfixe d'une entité qui a déjà émis", async () => {
-    const { entities, handler } = doubles(
-      entity("le1", "La Folie Douce", "552100554", { invoicePrefix: "LFD", invoicesIssued: true }),
+    const { issuers, handler } = doubles(
+      seed("le1", "La Folie Douce", "552100554", { invoicePrefix: "LFD", invoicesIssued: true }),
     );
 
     await expect(handler.execute(new SetInvoicePrefixCommand("le1", "LFC"))).rejects.toBeInstanceOf(
       InvoicePrefixIsFrozenError,
     );
-    expect(entities.saves).toBe(0);
+    expect(issuers.saves).toBe(0);
   });
 
   it("refuse une forme fausse avant de charger quoi que ce soit", async () => {

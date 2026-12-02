@@ -1,30 +1,14 @@
 import { InvalidBankCollectionLimitError } from "../../errors/bank-collection-limits-errors.js";
-import { LegalAddress } from "../../value-objects/legal-address.js";
-import { Siren } from "../../value-objects/siren.js";
-import { LegalEntity } from "../legal-entity.js";
+import { EntityCollectionSettings } from "../entity-collection-settings.js";
 
 const NONE = { perDebitCents: null, perRemittanceCents: null, monthlyCents: null };
 
-function declared(): LegalEntity {
-  return LegalEntity.declare({
-    id: "01JBXY000000000000000000LE",
-    name: "La Folie Coffee",
-    legalForm: "SAS",
-    siren: Siren.create("552100554"),
-    address: LegalAddress.create({
-      line1: "12 rue des Lilas",
-      line2: "",
-      postalCode: "75011",
-      city: "Paris",
-      countryCode: "FR",
-    }),
-    rcs: "Paris B 552 100 554",
-    shareCapitalCents: 1_000_000,
-    vatNumber: "FR40552100554",
-  });
+/** Les réglages d'une entité qu'on vient de déclarer. */
+function declared(): EntityCollectionSettings {
+  return EntityCollectionSettings.openFor("01JBXY000000000000000000LE");
 }
 
-describe("LegalEntity — les plafonds de la banque (PL1)", () => {
+describe("EntityCollectionSettings — les plafonds de la banque (PL1)", () => {
   it("part sans plafond, pour chaque schéma, et n'a rien à écrire", () => {
     const entity = declared();
 
@@ -80,11 +64,11 @@ describe("LegalEntity — les plafonds de la banque (PL1)", () => {
     });
     const rows = entity.bankLimitsToPersistence();
 
-    const reloaded = LegalEntity.reconstitute(entity.toPersistence(), rows);
+    const reloaded = EntityCollectionSettings.reconstitute(entity.toPersistence(), rows);
 
     expect(reloaded.bankLimitsToPersistence()).toEqual(rows);
     expect(() =>
-      LegalEntity.reconstitute(entity.toPersistence(), [
+      EntityCollectionSettings.reconstitute(entity.toPersistence(), [
         { scheme: "B2B", ...NONE, monthlyCents: -1 },
       ]),
     ).toThrow(InvalidBankCollectionLimitError);

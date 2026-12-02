@@ -6,7 +6,7 @@ import {
 } from "../../../domain/ports/legal-entity.reader.js";
 import type { PayerStanding } from "../../../domain/ports/payer-standing.reader.js";
 import { paris } from "../../../domain/services/__tests__/billing-mode-fixtures.js";
-import { toView } from "../../../infrastructure/legal-entity.mapper.js";
+import { entityView } from "../../__tests__/entity-settings-doubles.js";
 import {
   FixedStandings,
   PAYER,
@@ -20,7 +20,7 @@ import { GetInitialPayerBillingModeQuery } from "../get-initial-payer-billing-mo
 const NOW = paris("2026-10-08", "11:00");
 
 function record(id: string, name: string, archivedAt: string | null = null): LegalEntityRecord {
-  return { ...toView(declaredEntity(), true), id, name, archivedAt };
+  return { ...entityView(declaredEntity()), id, name, archivedAt };
 }
 
 class ListedEntities extends LegalEntityReader {

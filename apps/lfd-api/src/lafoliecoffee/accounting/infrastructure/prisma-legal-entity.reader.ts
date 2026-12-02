@@ -3,7 +3,8 @@ import { Injectable } from "@nestjs/common";
 import { FieldCipher } from "../../../platform/crypto/field-cipher.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { LegalEntityReader, type LegalEntityRecord } from "../domain/ports/legal-entity.reader.js";
-import { LEGAL_ENTITY_ROW_INCLUDE, toDomain, toView } from "./legal-entity.mapper.js";
+import { loadEntitySettings } from "./entity-settings-rows.js";
+import { toDomain, toView } from "./legal-entity.mapper.js";
 
 /**
  * Adaptateur Prisma de la lecture d'écran.
@@ -14,6 +15,9 @@ import { LEGAL_ENTITY_ROW_INCLUDE, toDomain, toView } from "./legal-entity.mappe
  * Une projection SQL équivalente (« ics non nul ET iban non nul ET pas
  * archivée ») dériverait le jour où la règle gagne une condition, et c'est
  * l'écran qui mentirait.
+ *
+ * La fiche se compose de la société et des deux agrégats de l'application
+ * (facturation, prélèvement) : sa forme ne change pas.
  */
 @Injectable()
 export class PrismaLegalEntityReader extends LegalEntityReader {
@@ -29,21 +33,23 @@ export class PrismaLegalEntityReader extends LegalEntityReader {
       // Les vivantes d'abord : une entité archivée est une trace qu'on garde
       // pour les documents qui la citent, pas une fiche qu'on vient consulter.
       orderBy: [{ archivedAt: { sort: "asc", nulls: "first" } }, { name: "asc" }],
-      include: LEGAL_ENTITY_ROW_INCLUDE,
     });
+    const settingsOf = await loadEntitySettings(
+      this.prisma,
+      rows.map((row) => row.id),
+    );
     // La liste porte déjà l'ensemble : « la dernière en service » se lit sans
     // seconde requête, et sans que la définition existe à deux endroits.
     const actives = rows.filter((row) => row.archivedAt === null);
-    return rows.map((row) =>
-      toView(toDomain(row, this.cipher), row.archivedAt === null && actives.length === 1),
-    );
+    return rows.map((row) => {
+      const { issuer, collection } = settingsOf(row.id);
+      const isLastActive = row.archivedAt === null && actives.length === 1;
+      return toView(toDomain(row, this.cipher), issuer, collection, isLastActive);
+    });
   }
 
   async byId(id: string): Promise<LegalEntityRecord | null> {
-    const row = await this.prisma.legalEntity.findUnique({
-      where: { id },
-      include: LEGAL_ENTITY_ROW_INCLUDE,
-    });
+    const row = await this.prisma.legalEntity.findUnique({ where: { id } });
     if (row === null) {
       return null;
     }
@@ -55,6 +61,8 @@ export class PrismaLegalEntityReader extends LegalEntityReader {
       where: { id: { not: id }, archivedAt: null },
       select: { id: true },
     });
-    return toView(toDomain(row, this.cipher), row.archivedAt === null && another === null);
+    const { issuer, collection } = (await loadEntitySettings(this.prisma, [id]))(id);
+    const isLastActive = row.archivedAt === null && another === null;
+    return toView(toDomain(row, this.cipher), issuer, collection, isLastActive);
   }
 }

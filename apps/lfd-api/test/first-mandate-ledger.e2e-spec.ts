@@ -16,6 +16,7 @@
  */
 import type { LegalEntityView } from "@lfd/contracts";
 
+import { LegalEntityChangedConcurrentlyError } from "../src/lafoliecoffee/accounting/domain/errors/creditor-account-review-errors.js";
 import { LegalEntityRepository } from "../src/lafoliecoffee/accounting/domain/ports/legal-entity.repository.js";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { bootstrapE2e, E2E_STAFF_SUB, jsonBody, type E2eContext } from "./e2e-harness.js";
@@ -178,7 +179,11 @@ describe("Le verrou du créancier imprimé", () => {
     expect(stale?.creditorIdentityFrozen).toBe(false);
 
     await mintFor(await companyWithRib());
-    await repository.save(stale!);
+    // Le premier gel fait monter la version (plan-legal-entities.md, § 9 bis c) :
+    // l'écriture périmée est refusée au lieu de passer derrière le gel.
+    await expect(repository.save(stale!)).rejects.toBeInstanceOf(
+      LegalEntityChangedConcurrentlyError,
+    );
 
     expect(await lockOf()).not.toBeNull();
   });

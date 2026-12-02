@@ -277,6 +277,18 @@ describe("Compte de l'entité — la confirmation", () => {
   });
 });
 
+/**
+ * Le verrou de version de la société s'éprouve par un geste de la société
+ * (`correctIdentity`) : la pré-notification vit dans les réglages du
+ * prélèvement, sous leur propre version (plan-legal-entities.md, § 4.4, § 9 bis f).
+ */
+const IDENTITY = {
+  legalForm: "SAS",
+  rcs: "Chambéry",
+  shareCapitalCents: 1_000_000,
+  vatNumber: "",
+};
+
 describe("Entité juridique — le verrou de version", () => {
   it("refuse l'écriture d'une entité lue avant une autre écriture", async () => {
     const id = await collectingEntity();
@@ -284,13 +296,13 @@ describe("Entité juridique — le verrou de version", () => {
     const stale = await repository.load(id);
 
     await propose(id, NEW_IBAN);
-    stale!.setPreNotificationDays(10);
+    stale!.correctIdentity({ ...IDENTITY, name: "Nom périmé" });
 
     await expect(repository.save(stale!)).rejects.toBeInstanceOf(
       LegalEntityChangedConcurrentlyError,
     );
     const row = await ctx.prisma.legalEntity.findUniqueOrThrow({ where: { id } });
-    expect(row.preNotificationDays).not.toBe(10);
+    expect(row.name).not.toBe("Nom périmé");
     expect(row.pendingCreditorAccountId).not.toBeNull();
   });
 
@@ -300,15 +312,15 @@ describe("Entité juridique — le verrou de version", () => {
     const first = await repository.load(id);
     const late = await repository.load(id);
 
-    first!.setPreNotificationDays(10);
+    first!.correctIdentity({ ...IDENTITY, name: "Premier" });
     await repository.save(first!);
-    late!.setPreNotificationDays(20);
+    late!.correctIdentity({ ...IDENTITY, name: "Second" });
 
     await expect(repository.save(late!)).rejects.toMatchObject({
       code: "accounting.legal_entity.changed_concurrently",
     });
     const row = await ctx.prisma.legalEntity.findUniqueOrThrow({ where: { id } });
-    expect(row.preNotificationDays).toBe(10);
+    expect(row.name).toBe("Premier");
   });
 
   it("une même entité sauvée deux fois de suite ne se croit pas périmée", async () => {
@@ -316,12 +328,12 @@ describe("Entité juridique — le verrou de version", () => {
     const repository = ctx.app.get(LegalEntityRepository);
     const entity = await repository.load(id);
 
-    entity!.setPreNotificationDays(10);
+    entity!.correctIdentity({ ...IDENTITY, name: "Premier" });
     await repository.save(entity!);
-    entity!.setPreNotificationDays(12);
+    entity!.correctIdentity({ ...IDENTITY, name: "Second" });
     await repository.save(entity!);
 
     const row = await ctx.prisma.legalEntity.findUniqueOrThrow({ where: { id } });
-    expect(row.preNotificationDays).toBe(12);
+    expect(row.name).toBe("Second");
   });
 });

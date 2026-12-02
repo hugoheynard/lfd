@@ -5,7 +5,7 @@ import { PrismaService } from "../../../platform/database/prisma.service.js";
 import type { LegalEntity } from "../domain/entities/legal-entity.js";
 import { LegalEntityChangedConcurrentlyError } from "../domain/errors/creditor-account-review-errors.js";
 import { LegalEntityRepository } from "../domain/ports/legal-entity.repository.js";
-import { LEGAL_ENTITY_ROW_INCLUDE, legalEntityColumns, toDomain } from "./legal-entity.mapper.js";
+import { legalEntityColumns, toDomain } from "./legal-entity.mapper.js";
 
 /**
  * Adaptateur Prisma du port d'**écriture**.
@@ -30,10 +30,7 @@ export class PrismaLegalEntityRepository extends LegalEntityRepository {
   }
 
   async load(id: string): Promise<LegalEntity | null> {
-    const row = await this.prisma.legalEntity.findUnique({
-      where: { id },
-      include: LEGAL_ENTITY_ROW_INCLUDE,
-    });
+    const row = await this.prisma.legalEntity.findUnique({ where: { id } });
     return row === null ? null : toDomain(row, this.cipher);
   }
 
@@ -41,11 +38,9 @@ export class PrismaLegalEntityRepository extends LegalEntityRepository {
    * ⚠️ **La liste est EXPLICITE, donc une colonne neuve s'y ajoute à la main.**
    * Un champ posé sur l'agrégat mais absent d'ici s'écrit sans erreur et ne
    * persiste rien : la commande réussit, l'écran annonce, et la relecture rend
-   * l'ancienne valeur. C'est arrivé le 2026-09-12 avec les réglages de mandat —
-   * le semis disait « posés » sur une colonne restée vide.
+   * l'ancienne valeur.
    *
-   * 🔴 **Le verrou optimiste** (`le-paiement-par-virement.md`,
-   * T0) : la ligne ne s'écrit que si elle porte encore la version que l'agrégat
+   * 🔴 **Le verrou optimiste** : la ligne ne s'écrit que si elle porte encore la version que l'agrégat
    * a lue, et elle passe à la suivante. Sous Postgres, un second écrivain
    * concurrent attend le verrou de ligne, puis relit la condition et ne trouve
    * plus rien : son geste est refusé (409) au lieu d'écraser le premier. Une
@@ -65,7 +60,6 @@ export class PrismaLegalEntityRepository extends LegalEntityRepository {
       await this.createOrRefuse(snapshot.id, columns, next);
     }
     entity.persistedAsNextVersion();
-    await this.saveBankLimits(entity);
   }
 
   /** Pas de ligne à cette version : neuve, on la crée ; changée, on refuse. */
@@ -85,21 +79,6 @@ export class PrismaLegalEntityRepository extends LegalEntityRepository {
   }
 
   /**
-   * Les plafonds de la banque, une ligne par schéma que l'agrégat connaît —
-   * vides compris : effacer un plafond est une écriture, pas une suppression.
-   * Dans la transaction de l'appelant (même client Prisma, CLS).
-   */
-  private async saveBankLimits(entity: LegalEntity): Promise<void> {
-    for (const { scheme, ...limits } of entity.bankLimitsToPersistence()) {
-      await this.prisma.legalEntityBankLimits.upsert({
-        where: { legalEntityId_scheme: { legalEntityId: entity.id, scheme } },
-        create: { legalEntityId: entity.id, scheme, ...limits },
-        update: limits,
-      });
-    }
-  }
-
-  /**
    * `findFirst` plutôt que `count` : la question est « en existe-t-il une ? »,
    * et Postgres s'arrête au premier enregistrement au lieu de parcourir la
    * table. Sur deux lignes l'écart est nul ; c'est la REQUÊTE qui doit dire ce
@@ -112,13 +91,5 @@ export class PrismaLegalEntityRepository extends LegalEntityRepository {
       select: { id: true },
     });
     return other !== null;
-  }
-
-  async invoicePrefixHolder(prefix: string, exceptId: string): Promise<string | null> {
-    const holder = await this.prisma.legalEntity.findFirst({
-      where: { invoicePrefix: prefix, id: { not: exceptId } },
-      select: { name: true },
-    });
-    return holder?.name ?? null;
   }
 }

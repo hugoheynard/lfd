@@ -6,8 +6,12 @@ import { IdGenerator } from "../../../../platform/id/id-generator.js";
 import { OncePerIntent } from "../../../../platform/intent/once-per-intent.js";
 import { intentSubject } from "../../../../platform/intent/intent-subject.js";
 import { Clock } from "../../../../platform/time/clock.js";
+import { EntityCollectionSettings } from "../../domain/entities/entity-collection-settings.js";
+import { InvoiceIssuerSettings } from "../../domain/entities/invoice-issuer-settings.js";
 import { LegalEntity } from "../../domain/entities/legal-entity.js";
 import { LegalEntityDeclaredEvent } from "../../domain/events/legal-entity.events.js";
+import { EntityCollectionSettingsRepository } from "../../domain/ports/entity-collection-settings.repository.js";
+import { InvoiceIssuerSettingsRepository } from "../../domain/ports/invoice-issuer-settings.repository.js";
 import { LegalEntityRepository } from "../../domain/ports/legal-entity.repository.js";
 import { LegalAddress } from "../../domain/value-objects/legal-address.js";
 import { Siren } from "../../domain/value-objects/siren.js";
@@ -27,6 +31,11 @@ import { DeclareLegalEntityCommand } from "./legal-entity-commands.js";
  * c'est ce qui permettra à la RUM d'un mandat d'en dériver avant la première
  * écriture.
  *
+ * **Trois lignes, une transaction** (`plan-legal-entities.md`, § 9 bis a) : la
+ * société, sa facturation et les réglages de son prélèvement, avec les défauts
+ * que portent `InvoiceIssuerSettings.openFor` et `EntityCollectionSettings.openFor`.
+ * Une entité sans ses réglages n'aurait ni préfixe ni instantané de créancier.
+ *
  * **Une fois par intention** : sujet, le SIREN déclaré. L'index unique du
  * SIREN refuse déjà une seconde entité, mais un double clic lisait ce refus
  * (409) après un succès ; la même clé rend la première, scellée avec elle.
@@ -38,6 +47,8 @@ export class DeclareLegalEntityHandler implements ICommandHandler<
 > {
   constructor(
     private readonly entities: LegalEntityRepository,
+    private readonly issuers: InvoiceIssuerSettingsRepository,
+    private readonly collectionSettings: EntityCollectionSettingsRepository,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
     private readonly events: DomainEventPublisher,
@@ -80,6 +91,8 @@ export class DeclareLegalEntityHandler implements ICommandHandler<
     const at = this.clock.now();
     await this.uow.run(async () => {
       await this.entities.save(entity);
+      await this.issuers.save(InvoiceIssuerSettings.openFor(id));
+      await this.collectionSettings.save(EntityCollectionSettings.openFor(id));
       await this.events.publishTraced(
         new LegalEntityDeclaredEvent({ id, name: entity.name }, at, payload.name, payload.siren),
       );

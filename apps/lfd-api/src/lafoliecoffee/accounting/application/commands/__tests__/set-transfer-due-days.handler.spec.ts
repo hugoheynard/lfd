@@ -12,6 +12,7 @@ import {
   StepPublisher,
   StepUnitOfWork,
 } from "./mandate-setting-doubles.js";
+import { openedSettingsFor } from "../../__tests__/entity-settings-doubles.js";
 
 /** Date du fait : comparée à aucune horloge, seulement recopiée. */
 const NOW = new Date("2026-11-13T09:00:00.000Z");
@@ -20,14 +21,16 @@ function harness() {
   const steps = new SettingSteps();
   const entities = new StepEntities(steps);
   entities.rows.set("le1", declaredEntity());
+  const { issuers } = openedSettingsFor("le1", steps.log);
   const events = new StepPublisher(steps);
   const handler = new SetTransferDueDaysHandler(
     entities,
+    issuers,
     new FixedClock(NOW),
     events,
     new StepUnitOfWork(steps),
   );
-  return { steps, entities, events, handler };
+  return { steps, entities, issuers, events, handler };
 }
 
 describe("SetTransferDueDaysHandler — l'échéance des factures au virement", () => {
@@ -38,7 +41,7 @@ describe("SetTransferDueDaysHandler — l'échéance des factures au virement", 
 
     expect(h.steps.log).toEqual([
       "uow:begin",
-      "entity:save",
+      "issuer:save",
       "journal:legal_entity.transfer_due_days_changed",
       "uow:end",
     ]);
@@ -49,7 +52,7 @@ describe("SetTransferDueDaysHandler — l'échéance des factures au virement", 
       occurredAt: NOW,
       payload: { subjectLabel: "La Folie Douce", days: 30 },
     });
-    expect(h.entities.rows.get("le1")?.transferDueDaysAfterIssue).toBe(30);
+    expect(h.issuers.rows.get("le1")?.transferDueDaysAfterIssue).toBe(30);
   });
 
   it("n'écrit rien quand le délai est déjà celui-là (15, le défaut)", async () => {

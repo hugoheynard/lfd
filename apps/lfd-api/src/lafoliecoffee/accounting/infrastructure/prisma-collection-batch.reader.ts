@@ -6,6 +6,7 @@ import type {
 import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";
+import { EntityCollectionSettingsMissingError } from "../domain/errors/entity-settings-errors.js";
 import { isBatchDepositable } from "../domain/entities/collection-batch-depositability.js";
 import {
   CollectionBatchReader,
@@ -47,9 +48,6 @@ export class PrismaCollectionBatchReader extends CollectionBatchReader {
         unmandatedCompanies: true,
         requestedCollectionDay: true,
         postponedFromDay: true,
-        legalEntity: {
-          select: { depositCutoffBusinessDays: true, depositCutoffTime: true },
-        },
         lines: {
           orderBy: { rank: "asc" },
           select: {
@@ -77,6 +75,14 @@ export class PrismaCollectionBatchReader extends CollectionBatchReader {
         },
       },
     });
+    // Le cut-off ACTUEL de l'entité, le même pour tous ses lots.
+    const cutoff = await this.prisma.entityCollectionSettings.findUnique({
+      where: { legalEntityId },
+      select: { depositCutoffBusinessDays: true, depositCutoffTime: true },
+    });
+    if (cutoff === null && rows.length > 0) {
+      throw new EntityCollectionSettingsMissingError(legalEntityId);
+    }
     return rows.map((row) => ({
       id: row.id,
       scheme: row.scheme,
@@ -97,7 +103,7 @@ export class PrismaCollectionBatchReader extends CollectionBatchReader {
       totalCents: row.lines.reduce((sum, line) => sum + line.amountCents, 0),
       unmandatedCompanies: row.unmandatedCompanies,
       depositable: isBatchDepositable(row.lines.length),
-      ...batchCalendar(row.requestedCollectionDay, row.legalEntity),
+      ...batchCalendar(row.requestedCollectionDay, cutoff),
       postponedFromDay: row.postponedFromDay?.toISOString().slice(0, 10) ?? null,
       payerRefs: row.lines.flatMap((line): readonly LotPayerRef[] =>
         line.invoices.length === 0
@@ -271,9 +277,9 @@ function batchCalendar(
   cutoff: {
     readonly depositCutoffBusinessDays: number | null;
     readonly depositCutoffTime: string | null;
-  },
+  } | null,
 ): Pick<CollectionBatchView, "requestedCollectionDay" | "depositDeadline"> {
-  if (column === null) {
+  if (column === null || cutoff === null) {
     return { requestedCollectionDay: null, depositDeadline: null };
   }
   const day = column.toISOString().slice(0, 10);

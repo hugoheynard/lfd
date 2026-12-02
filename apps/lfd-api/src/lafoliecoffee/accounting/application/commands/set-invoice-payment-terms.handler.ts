@@ -4,7 +4,9 @@ import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { DomainEventPublisher } from "../../../../platform/events/domain-event-publisher.js";
 import { Clock } from "../../../../platform/time/clock.js";
 import { InvoicePaymentTermsChangedEvent } from "../../domain/events/legal-entity.events.js";
+import { InvoiceIssuerSettingsRepository } from "../../domain/ports/invoice-issuer-settings.repository.js";
 import { LegalEntityRepository } from "../../domain/ports/legal-entity.repository.js";
+import { loadIssuerOrFail } from "../entity-settings-support.js";
 import { loadOrFail } from "../legal-entity-support.js";
 import { SetInvoicePaymentTermsCommand } from "./legal-entity-commands.js";
 
@@ -23,6 +25,7 @@ export class SetInvoicePaymentTermsHandler implements ICommandHandler<
 > {
   constructor(
     private readonly entities: LegalEntityRepository,
+    private readonly issuers: InvoiceIssuerSettingsRepository,
     private readonly clock: Clock,
     private readonly events: DomainEventPublisher,
     private readonly uow: UnitOfWork,
@@ -30,13 +33,14 @@ export class SetInvoicePaymentTermsHandler implements ICommandHandler<
 
   async execute(command: SetInvoicePaymentTermsCommand): Promise<void> {
     const entity = await loadOrFail(this.entities, command.legalEntityId);
-    if (!entity.setInvoicePaymentTerms(command.payload)) {
+    const issuer = await loadIssuerOrFail(this.issuers, command.legalEntityId);
+    if (!issuer.setInvoicePaymentTerms(command.payload)) {
       return;
     }
-    const terms = entity.paymentTerms;
+    const terms = issuer.paymentTerms;
     const at = this.clock.now();
     await this.uow.run(async () => {
-      await this.entities.save(entity);
+      await this.issuers.save(issuer);
       await this.events.publishTraced(
         new InvoicePaymentTermsChangedEvent({ id: entity.id, name: entity.name }, at, {
           latePenaltyRateBasisPoints: terms.latePenaltyRateBasisPoints,

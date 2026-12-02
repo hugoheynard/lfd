@@ -203,7 +203,11 @@ export async function seedAccounting({ prisma, commands }: AccountingContext): P
 
   // Les réglages de mandat. Reposés seulement s'ils sont à leur valeur de
   // déclaration : une description saisie à la main sur le poste survit au semis.
-  if (existing && existing.mandateContractDescription !== "") {
+  const mandateSettings = await prisma.entityCollectionSettings.findUnique({
+    where: { legalEntityId: entityId },
+    select: { mandateContractDescription: true },
+  });
+  if (mandateSettings !== null && mandateSettings.mandateContractDescription !== "") {
     console.log("· Réglages de mandat déjà posés — inchangés.");
   } else {
     await commands.execute(

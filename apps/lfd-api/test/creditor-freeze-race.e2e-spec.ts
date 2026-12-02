@@ -122,31 +122,27 @@ async function companyWithRib(): Promise<string> {
 }
 
 describe("Le gel du titulaire sous une frappe concurrente", () => {
-  // Rouge tant qu'E2 n'a pas fermé le trou ; passer en `it` en E2.
-  it.failing(
-    "un mandat frappé sous un titulaire que la société a changé dans le même temps : la confirmation est refusée",
-    async () => {
-      const repository = ctx.app.get(LegalEntityRepository);
-      const confirmation = await repository.load(issuerId);
-      const pending = confirmation?.pendingCreditorAccount ?? null;
-      expect(confirmation?.creditorIdentityFrozen).toBe(false);
-      expect(pending).not.toBeNull();
+  it("un mandat frappé sous un titulaire que la société a changé dans le même temps : la confirmation est refusée", async () => {
+    const repository = ctx.app.get(LegalEntityRepository);
+    const confirmation = await repository.load(issuerId);
+    const pending = confirmation?.pendingCreditorAccount ?? null;
+    expect(confirmation?.creditorIdentityFrozen).toBe(false);
+    expect(pending).not.toBeNull();
 
-      // La frappe se glisse entre la lecture et l'écriture de la confirmation.
-      await staff()
-        .post(`/admin/companies/${await companyWithRib()}/mandate`)
-        .expect(201);
+    // La frappe se glisse entre la lecture et l'écriture de la confirmation.
+    await staff()
+      .post(`/admin/companies/${await companyWithRib()}/mandate`)
+      .expect(201);
 
-      confirmation!.confirmCreditorAccount(
-        pending!.id,
-        Iban.create(PROPOSED_IBAN),
-        CONFIRMER_STAFF_ID,
-      );
-      await expect(repository.save(confirmation!)).rejects.toBeInstanceOf(
-        LegalEntityChangedConcurrentlyError,
-      );
-      const row = await ctx.prisma.legalEntity.findUniqueOrThrow({ where: { id: issuerId } });
-      expect(row.creditorAccountHolder).toBe("Crazeativity");
-    },
-  );
+    confirmation!.confirmCreditorAccount(
+      pending!.id,
+      Iban.create(PROPOSED_IBAN),
+      CONFIRMER_STAFF_ID,
+    );
+    await expect(repository.save(confirmation!)).rejects.toBeInstanceOf(
+      LegalEntityChangedConcurrentlyError,
+    );
+    const row = await ctx.prisma.legalEntity.findUniqueOrThrow({ where: { id: issuerId } });
+    expect(row.creditorAccountHolder).toBe("Crazeativity");
+  });
 });
