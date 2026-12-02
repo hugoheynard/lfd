@@ -186,7 +186,38 @@ describe("la vitrine en XML", () => {
 
     const plain = bodyText(await read("/vitrine/articles/VIE-001-1?format=xml", key).expect(200));
     expect(plain).toContain("<shelfName>");
-    expect(plain).not.toContain("<thumbnail>");
+  });
+
+  /**
+   * L'agence exige une vignette pour chaque article (Hugo, 2026-12-02) : un
+   * article sans photo reçoit le logo de la maison, à l'adresse absolue de la
+   * boutique, dans la forme de toute vignette — le XSD n'a pas bougé.
+   */
+  it("envoie le logo de la maison en vignette d'un article sans photo", async () => {
+    const key = await aSubscriberWithACatalogue([{ sku: "VIE-001", priceMillicents: 140_000 }]);
+    const logo = `${SHOP_ORIGIN}/brand/lfc-mark.png`;
+    const json = jsonBody<VitrineCatalogueView>(
+      await ctx.http().get("/vitrine/catalogue").set("x-vitrine-key", key).expect(200),
+    );
+    const served = json.items.find((entry) => entry.sku === "VIE-001-1");
+    expect(served?.image).toBeNull();
+    expect(served?.thumbnail).toEqual({
+      url: logo,
+      alt: "Produit VIE-001",
+      width: 227,
+      height: 264,
+      focal: null,
+      focale: "",
+    });
+
+    const xml = bodyText(await read("/vitrine/articles/VIE-001-1?format=xml", key).expect(200));
+    expect(xml).toContain(`<thumbnail>\n    <url>${logo}</url>`);
+    expect(xml).not.toContain("<image>");
+    await expectDeclaredBySchema(xml);
+
+    shopOrigin = null;
+    const bare = bodyText(await read("/vitrine/articles/VIE-001-1?format=xml", key).expect(200));
+    expect(bare).not.toContain("<thumbnail>");
   });
 
   /**

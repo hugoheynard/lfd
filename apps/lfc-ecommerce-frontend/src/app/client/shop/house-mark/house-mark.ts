@@ -1,11 +1,14 @@
 import { computed, Directive, input } from '@angular/core';
+import { HOUSE_MARK_PATH } from '@lfd/contracts/house-mark';
 
 /**
  * Le logo de la maison — le bonhomme au croissant, sans texte — servi depuis
  * `public/brand/`. C'est le repli de TOUT article de la boutique sans photo
- * (Hugo, 2026-10-28) : il remplace les illustrations de rayon dessinées.
+ * (Hugo, 2026-10-28) : il remplace les illustrations de rayon dessinées. Le
+ * chemin est partagé avec le flux de la vitrine, qui en publie l'adresse à
+ * l'agence.
  */
-export const HOUSE_MARK = 'brand/lfc-mark.png';
+export const HOUSE_MARK = HOUSE_MARK_PATH;
 
 /** Le retrait du logo par rapport aux bords du cadre, pour qu'il respire. */
 const MARK_INSET = '12%';

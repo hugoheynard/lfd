@@ -2,7 +2,7 @@ import type { ShopImageView } from "@lfd/contracts";
 
 import { catalogue, item } from "../../__tests__/vitrine-fixtures.js";
 import { VitrineContents } from "../../vitrine-contents.js";
-import { altOf, euroText, focaleOf, vitrineItemOf } from "../vitrine-item.js";
+import { altOf, euroText, focaleOf, thumbnailSourceOf, vitrineItemOf } from "../vitrine-item.js";
 import { vitrineCatalogueOf } from "../vitrine-view.js";
 
 const SHELVES = { shelfNames: new Map([["viennoiseries", "Viennoiseries"]]), shopOrigin: null };
@@ -123,5 +123,53 @@ describe("l'adresse de la fiche (URLProduct)", () => {
 
   it("est vide quand l'origine n'est pas configurée : jamais inventée", () => {
     expect(at(null)).toBe("");
+  });
+});
+
+describe("la vignette de l'agence, toujours remplie", () => {
+  const SHOP = { ...SHELVES, shopOrigin: "https://boutique.example/" };
+  const LOGO = "https://boutique.example/brand/lfc-mark.png";
+
+  it("garde la vignette de la fiche quand elle en a une", () => {
+    const own = image({ url: "https://media.example/vignette.jpg", focal: { x: 0.2, y: 0.4 } });
+    const view = vitrineItemOf(item("CRO-01", { image: image(), thumbnail: own }), SHOP);
+    expect(view.thumbnail).toEqual({ ...own, focale: "0.20,0.40" });
+  });
+
+  it("retombe sur la photo principale quand la fiche n'a pas de vignette", () => {
+    const photo = image({ focal: { x: 0.5, y: 0.3 } });
+    const view = vitrineItemOf(item("CRO-01", { image: photo, thumbnail: null }), SHOP);
+    expect(view.thumbnail).toEqual({ ...photo, focale: "0.50,0.30" });
+    expect(view.image).toEqual(photo);
+  });
+
+  it("envoie le logo de la maison quand l'article n'a aucune photo", () => {
+    const view = vitrineItemOf(
+      item("CRO-01", { name: "Croissant", image: null, thumbnail: null }),
+      SHOP,
+    );
+    expect(view.thumbnail).toEqual({
+      url: LOGO,
+      alt: "Croissant",
+      width: 227,
+      height: 264,
+      focal: null,
+      focale: "",
+    });
+  });
+
+  it("n'invente pas de vignette pour la photo principale : `image` reste absente", () => {
+    const view = vitrineItemOf(item("CRO-01", { image: null, thumbnail: null }), SHOP);
+    expect(view.image).toBeNull();
+  });
+
+  it("reste absente sans origine de boutique, plutôt qu'une adresse relative", () => {
+    expect(thumbnailSourceOf(null, null, null)).toBeNull();
+    expect(thumbnailSourceOf(null, null, "")).toBeNull();
+    expect(vitrineItemOf(item("CRO-01"), SHELVES).thumbnail).toBeNull();
+  });
+
+  it("garde la photo sans origine de boutique : seul le logo en a besoin", () => {
+    expect(thumbnailSourceOf(null, image(), null)).toEqual(image());
   });
 });
