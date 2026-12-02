@@ -1,0 +1,29 @@
+{
+  "$comment": "Modèles promis à un bloc qui ne les écrit pas encore (documentation/comptabilite/facturation/plan-legal-entities.md, § 9 bis e). files : les fichiers hors du bloc qui les lisent ou les écrivent encore. Dette décroissante : un fichier neuf échoue, un fichier nettoyé qui reste inscrit échoue ; la liste est vide à la fin du lot E4.",
+  "since": "2026-12-02",
+  "declaredOwners": {
+    "legalEntity": {
+      "block": "legal-entities",
+      "table": "legal_entities",
+      "relation": "legalEntity"
+    }
+  },
+  "files": {
+    "legalEntity": [
+      "apps/lfd-api/src/lafoliecoffee/account/infrastructure/transfer-payers.projection.ts",
+      "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/chorus-deposit-rows.ts",
+      "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-auto-collection-entities.reader.ts",
+      "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-collection-batch.reader.ts",
+      "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-creditor.reader.ts",
+      "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-first-mandate-ledger.ts",
+      "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-invoice-issuers.reader.ts",
+      "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-invoice-numbering.ts",
+      "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-invoice-periods.reader.ts",
+      "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-legal-entity-logo.reader.ts",
+      "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-legal-entity.reader.ts",
+      "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-legal-entity.repository.ts",
+      "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-unpaid-transfer-invoices.reader.ts",
+      "apps/lfd-api/src/lafoliecoffee/growth/infrastructure/sales-sheet-steps.batch.ts"
+    ]
+  }
+}

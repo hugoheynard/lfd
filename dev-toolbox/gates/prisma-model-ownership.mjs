@@ -38,7 +38,8 @@
  * Usage : `pnpm gate prisma-model-ownership` (branché dans `lint:gates`).
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const ROOT = process.cwd();
 const SCAN_ROOT = "apps/lfd-api/src";
@@ -102,6 +103,11 @@ const BLOCKS = new Set([
   //   serait ignoré, et le fournil pourrait relire `events.function_sheet` en
   //   direct au lieu du port qu'il déclare.
   "events",
+  // ▸ LA SOCIÉTÉ QUI VEND ET ENCAISSE (`plan-legal-entities.md`, § 2.1 et
+  //   § 9 bis e). Armée AVANT que le bloc reçoive son premier fichier : le
+  //   modèle `LegalEntity` lui est DÉCLARÉ (`prisma-model-ownership-debt.json`),
+  //   et ses lecteurs d'aujourd'hui y sont comptés en dette décroissante.
+  "legal-entities",
 ]);
 
 /**
@@ -204,6 +210,41 @@ if (!statSync(root, { throwIfNoEntry: false })?.isDirectory()) {
 
 const TABLES = modelsByTable();
 
+/**
+ * **Les propriétaires DÉCLARÉS**, et les fichiers qui les lisent encore.
+ *
+ * La propriété se dérive de l'écrivain, sauf pendant un déménagement : le
+ * modèle est promis à un bloc qui ne l'écrit pas encore, et c'est l'ancien
+ * écrivain qui devient lecteur hors bloc. Pour ces modèles-là, la dette se
+ * compte par FICHIER (`files`), pas par bloc : un fichier nettoyé qui reste
+ * inscrit échoue, un fichier neuf qui touche le modèle échoue.
+ *
+ * Un fichier touche le modèle s'il appelle son délégué (`prisma.<modèle>`),
+ * s'il nomme sa table en SQL (`"<table>"`), ou — s'il parle à Prisma — s'il
+ * suit la relation (`<relation>: {` dans un `select`, un `include`, un
+ * `where`).
+ */
+const DEBT = JSON.parse(
+  readFileSync(
+    join(dirname(fileURLToPath(import.meta.url)), "prisma-model-ownership-debt.json"),
+    "utf8",
+  ),
+);
+const DECLARED_OWNERS = DEBT.declaredOwners ?? {};
+
+/** modèle déclaré → fichiers hors de son bloc qui le touchent. */
+const declaredReaders = new Map(Object.keys(DECLARED_OWNERS).map((model) => [model, new Set()]));
+
+function touchesDeclared(source, model, { table, relation }) {
+  if (new RegExp(`\\bprisma\\s*\\.\\s*${model}\\b`, "u").test(source)) {
+    return true;
+  }
+  if (source.includes(`"${table}"`)) {
+    return true;
+  }
+  return /\bprisma\b/iu.test(source) && new RegExp(`\\b${relation}\\s*:\\s*\\{`, "u").test(source);
+}
+
 /** modèle → bloc → { writes, reads, exemples de fichiers } */
 const usage = new Map();
 for (const file of sourceFiles(root)) {
@@ -239,6 +280,11 @@ for (const file of sourceFiles(root)) {
   for (const match of source.matchAll(DELEGATE)) {
     note(match[1], "reads");
   }
+  for (const [model, declaration] of Object.entries(DECLARED_OWNERS)) {
+    if (top !== declaration.block && touchesDeclared(source, model, declaration)) {
+      declaredReaders.get(model).add(rel);
+    }
+  }
 }
 
 const declared = new Set(DEROGATIONS.map((entry) => `${entry.model}@${entry.block}`));
@@ -247,6 +293,10 @@ const disowned = [];
 const trespassing = [];
 
 for (const [model, blocks] of [...usage].sort(([a], [b]) => a.localeCompare(b))) {
+  if (model in DECLARED_OWNERS) {
+    // Tenu par fichier, plus bas.
+    continue;
+  }
   const writers = [...blocks].filter(([, seen]) => seen.writes > 0).map(([block]) => block);
   if (writers.length > 1) {
     disowned.push({ model, writers, blocks });
@@ -272,8 +322,41 @@ for (const [model, blocks] of [...usage].sort(([a], [b]) => a.localeCompare(b)))
 
 const stale = [...declared].filter((key) => !used.has(key));
 
-if (disowned.length > 0 || trespassing.length > 0 || stale.length > 0) {
+/** fichiers neufs / fichiers nettoyés encore inscrits, par modèle déclaré. */
+const declaredNew = [];
+const declaredStale = [];
+for (const [model, readers] of declaredReaders) {
+  const inscribed = new Set(DEBT.files?.[model] ?? []);
+  for (const file of readers) {
+    if (!inscribed.has(file)) {
+      declaredNew.push({ model, file });
+    }
+  }
+  for (const file of inscribed) {
+    if (!readers.has(file)) {
+      declaredStale.push({ model, file });
+    }
+  }
+}
+
+if (
+  disowned.length > 0 ||
+  trespassing.length > 0 ||
+  stale.length > 0 ||
+  declaredNew.length > 0 ||
+  declaredStale.length > 0
+) {
   console.error("\n✗ prisma-model-ownership\n");
+  for (const { model, file } of declaredNew) {
+    console.error(
+      `  ${model} appartient à « ${DECLARED_OWNERS[model].block} » — lu hors du bloc par un fichier neuf : ${file}`,
+    );
+  }
+  for (const { model, file } of declaredStale) {
+    console.error(
+      `  ${model} — ${file} ne le lit plus : le retirer de prisma-model-ownership-debt.json`,
+    );
+  }
   for (const { model, writers } of disowned) {
     console.error(
       `  ${model} — ÉCRIT par ${writers.join(" ET ")} : deux auteurs, aucun propriétaire`,
@@ -301,6 +384,11 @@ if (disowned.length > 0 || trespassing.length > 0 || stale.length > 0) {
 console.log(
   `✓ prisma-model-ownership : ${String(usage.size)} modèle(s), chacun lu par son seul propriétaire.`,
 );
+for (const [model, readers] of declaredReaders) {
+  console.log(
+    `  ${model} → « ${DECLARED_OWNERS[model].block} » : ${String(readers.size)} lecteur(s) hors bloc en dette — en baisse seulement.`,
+  );
+}
 if (DEROGATIONS.length > 0) {
   console.log(`  Dérogations déclarées : ${String(DEROGATIONS.length)} — en baisse seulement.`);
 }

@@ -62,6 +62,9 @@
  * **Les paniers récurrents** (le bloc `recurring/**`) : même discipline — cf.
  * `RECURRING_ZONE` plus bas.
  *
+ * **La société** (le bloc `legal-entities/**`) : même discipline — cf.
+ * `LEGAL_ENTITIES_ZONE` plus bas.
+ *
  * **Le fournil** (`production/**`, depuis le 2026-09-19) : tout
  * `@CommandHandler` doit APPELER `publishTraced` sous `UnitOfWork` — cf.
  * `PRODUCTION_ZONE` plus bas.
@@ -333,6 +336,16 @@ const CATALOG_ZONE = "catalog";
  * (`plan-bloc-recurrent.md`, § 4), d'où sa racine à part.
  */
 const RECURRING_ZONE = "recurring";
+
+/**
+ * **La société qui vend et encaisse** (le bloc `legal-entities/**`,
+ * `documentation/comptabilite/facturation/plan-legal-entities.md`, § 7) :
+ * identité, compte créancier, gel du titulaire. Tout `@CommandHandler` y
+ * APPELLE `publishTraced` sous `UnitOfWork`, comme les comptes clients : un
+ * compte créancier changé sans trace change le compte que nos débiteurs ont
+ * autorisé.
+ */
+const LEGAL_ENTITIES_ZONE = join(SRC, "legal-entities");
 
 /**
  * **Le fournil** (lot 1 du plan du journal, tranche (d), 2026-09-19) : arrêter,
@@ -741,6 +754,14 @@ const ZONES = [
     root: join(SRC, RECURRING_ZONE),
     audit: (source, index, params, handler) => auditTraced(source, index, params, handler),
   },
+  ...(existsSync(LEGAL_ENTITIES_ZONE)
+    ? [
+        {
+          root: LEGAL_ENTITIES_ZONE,
+          audit: (source, index, params, handler) => auditTraced(source, index, params, handler),
+        },
+      ]
+    : []),
   {
     root: join(SRC, PRODUCTION_ZONE),
     audit: (source, index, params, handler) => auditProduction(source, index, params, handler),

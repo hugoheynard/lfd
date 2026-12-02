@@ -115,6 +115,12 @@ const BLOCK_OF = {
   //   applications : il n'importe que le socle et la plateforme, et seule la
   //   racine l'importe.
   events: "events",
+  // ▸ LA SOCIÉTÉ QUI VEND ET ENCAISSE
+  //   (`documentation/comptabilite/facturation/plan-legal-entities.md`, § 2.1).
+  //   L'entité émettrice, son compte créancier et le gel du titulaire. Il
+  //   n'importe que le socle (qui propose, qui confirme) et la plateforme ;
+  //   les blocs qui le lisent passent par `legal-entities/channels/`.
+  "legal-entities": "legal-entities",
 
   // ▸ LA RACINE DE COMPOSITION — le seul endroit qui a le droit de connaître
   //   tout le monde, parce que son unique travail est de relier les blocs
@@ -201,6 +207,8 @@ const ALLOWED = {
     // Le commerce implémente ce que les paniers récurrents déclarent : par
     // leur canal SEULEMENT.
     "recurring",
+    // La société qui vend et encaisse : par son canal SEULEMENT.
+    "legal-entities",
   ]),
   production: new Set(["staff", "platform", "mail"]),
   // `delivery` depuis le 2026-10-01 (a-la-porte.md, BQ) : le retrait
@@ -242,6 +250,9 @@ const ALLOWED = {
   // fournil par son canal SEULEMENT (`PORT_SURFACE`) : les événements
   // implémentent les fiches de fonction que le dossier du jour déclare.
   events: new Set(["staff", "platform", "production"]),
+  // Le socle (qui propose, qui confirme un compte créancier) et la
+  // plateforme ; aucun bloc métier : la société ne sait pas qui la lit.
+  "legal-entities": new Set(["staff", "platform"]),
   platform: new Set([]),
   ops: new Set(["platform"]),
   root: new Set([
@@ -260,6 +271,7 @@ const ALLOWED = {
     "shop-cart",
     "recurring",
     "events",
+    "legal-entities",
   ]),
 };
 
@@ -425,6 +437,11 @@ const PORT_SURFACE = {
   // (`evenements/plan-evenements.md`). `production → events` reste INTERDIT :
   // le fournil ne sait pas qui lui fournit des fiches.
   "events→production": "production/channels/events/",
+  // Le commerce lit la société (identité, compte créancier) et pose le gel du
+  // titulaire par ce que `legal-entities` déclare ET implémente
+  // (`plan-legal-entities.md`, § 2.1). `legal-entities → lafoliecoffee` reste
+  // INTERDIT : la société ne sait pas qui la lit.
+  "lafoliecoffee→legal-entities": "legal-entities/channels/",
 };
 
 /**

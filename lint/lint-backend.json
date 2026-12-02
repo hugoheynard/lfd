@@ -66,7 +66,11 @@
       "script": "dev-toolbox/gates/prisma-model-ownership.mjs",
       "holds": "Un modèle Prisma n'est lu que par le bloc qui l'écrit.",
       "since": "2026-09-08",
-      "watch": ["apps/lfd-api/src/**", "apps/lfd-api/prisma/schema/**"]
+      "watch": [
+        "apps/lfd-api/src/**",
+        "apps/lfd-api/prisma/schema/**",
+        "dev-toolbox/gates/prisma-model-ownership-debt.json"
+      ]
     },
     {
       "name": "prisma-schema-layout",

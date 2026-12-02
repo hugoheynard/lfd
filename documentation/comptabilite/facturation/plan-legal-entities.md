@@ -400,7 +400,7 @@ ciblées, portes, typechecks) ; l'étape 1 ne rejoint `dev` qu'entière.
 | E1  | Le test de régression du § 4.2, **rouge** sur le code d'aujourd'hui ; bloc vide `src/legal-entities/` ; portes armées ; matrice | le test échoue ; un import interdit écrit exprès fait rougir la porte                                      |
 | E2  | Migration (§ 5) ; trois agrégats découpés de `LegalEntity` ; dépôts ; la frappe passe par `CreditorFreeze`                      | le test du § 4.2 passe ; e2e de l'entité, du compte à deux, du préfixe gelé, de la frappe, inchangées      |
 | E3  | Contrôleurs répartis (§ 3) ; la fiche composée par l'application                                                                | e2e des écrans de l'entité inchangées ; le back-office non modifié                                         |
-| E4  | Les 27 lecteurs rebranchés sur les lectures nommées ou sur les tables neuves ; seeds                                            | portes vertes ; `pain.008` d'un lot de test identique à celui d'avant E2 ; spécimens de facture identiques |
+| E4  | Les 14 lecteurs hors bloc (et les 2 semis de `dev/`) rebranchés sur les lectures nommées ou sur les tables neuves ; seeds       | portes vertes ; `pain.008` d'un lot de test identique à celui d'avant E2 ; spécimens de facture identiques |
 
 ## 9. Contradiction
 
@@ -469,8 +469,8 @@ elles.
 
 **e. La porte de propriété est armée en E1 avec une dette comptée.**
 `prisma-model-ownership` saurait dès E1 que `LegalEntity` est au bloc, et
-les 27 lecteurs ne sont rebranchés qu'en E4. Comme les autres portes du
-dépôt : les 27 fichiers sont inscrits en **dette décroissante** en E1 (un
+les lecteurs ne sont rebranchés qu'en E4. Comme les autres portes du
+dépôt : les fichiers sont inscrits (14 au bâti d’E1, le 2026-12-02 : le grep brut de 27 comptait aussi les faits, des champs du domaine, un commentaire et les semis) en **dette décroissante** en E1 (un
 fichier nettoyé qui reste inscrit échoue, un fichier neuf qui lit la table
 échoue), et la liste est vide à la fin d'E4.
 
