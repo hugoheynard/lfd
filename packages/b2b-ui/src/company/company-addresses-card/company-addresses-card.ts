@@ -107,7 +107,7 @@ export class CompanyAddressesCard {
    * Les adresses dont la zone de livraison **génère** ses fenêtres (plan
    * `plan-fenetres-par-zone.md`, D2) : celles du commercial n'y sont plus
    * proposées, et s'affichent grisées. Elles restent enregistrées (D3). Vide
-   * par défaut — la boutique ne passe rien.
+   * par défaut.
    */
   readonly replacedWindowsAddressIds = input<ReadonlySet<string>>(new Set<string>());
 

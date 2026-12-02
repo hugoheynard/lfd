@@ -187,14 +187,20 @@ Droits : `delivery_fee`, comme le reste des zones.
   `DeliveryZoneOfPostalCodeReader` + `ZoneWindowsReader`.
 - ~~Boutique : la ligne d'une adresse du carnet affiche encore sa fenêtre du
   commercial~~ — fait le 2026-12-02 : le dialogue lit la zone de chaque code
-  postal du carnet par la route publique de Z3 (gardée le temps de l'onglet
-  par `DeliveryDayWindowsGateway`) et tait la fenêtre en zone générée.
+  postal du carnet par la route publique de Z3 (une réponse gardée cinq
+  minutes par `DeliveryDayWindowsGateway`, `DAY_WINDOWS_FRESH_MS`) et tait la
+  fenêtre en zone générée.
 - ~~Fiche client : « pas utilisable pour les commandes »~~ — fait le
   2026-12-02 : `isUsable` (`company-addresses-card`) tient une adresse en zone
-  générée pour utilisable. Reste : « Mon compte » de la boutique
-  (`legacy/profil/adresses-section`) monte la même carte sans
-  `replacedWindowsAddressIds`, et y dit encore « pas utilisable ». La règle
-  n'existe qu'à l'écran (ni `isOrderable`, qui juge la carte des sites, ni la
-  passation, qui juge la grille depuis Z2).
+  générée pour utilisable. « Mon compte » de la boutique
+  (`legacy/profil/adresses-section`) lui passe aussi
+  `replacedWindowsAddressIds`, lu par la route publique de Z3 pour aujourd'hui
+  (fait le 2026-12-02, non commité). La règle n'existe qu'à l'écran (ni
+  `isOrderable`, qui juge la carte des sites, ni la passation, qui juge la
+  grille depuis Z2).
+- ~~Rejouer la même grille dans un autre ordre la réécrivait~~ — fait le
+  2026-12-02 (non commité) : `DeliveryZoneSchedule` tient ses règles dans un
+  ordre canonique (« tous les jours », puis du lundi au dimanche, puis par
+  début) ; la même grille réordonnée n'écrit rien et ne publie aucun fait.
 - `pnpm gate e2e-durations` : trois suites neuves sans durée ;
   `pnpm tool e2e:durations-from-ci` après un passage vert de la CI.

@@ -6,6 +6,23 @@ import {
   DeliveryZoneWindowStepError,
 } from "./delivery-zone-errors.js";
 
+/**
+ * L'ordre des jours d'une grille : la semaine française, du lundi au dimanche.
+ * Une règle « tous les jours » passe avant toutes les autres.
+ */
+const WEEKDAY_RANK: Readonly<Record<Weekday, number>> = {
+  mon: 1,
+  tue: 2,
+  wed: 3,
+  thu: 4,
+  fri: 5,
+  sat: 6,
+  sun: 7,
+};
+
+/** Le rang d'une règle « tous les jours », avant le lundi. */
+const EVERYDAY_RANK = 0;
+
 /** Ce qu'une règle porte, en primitives — la forme lue et écrite par l'adaptateur. */
 export interface DeliveryZoneWindowRuleState {
   readonly weekday: Weekday | null;
@@ -93,6 +110,16 @@ export class DeliveryZoneWindowRule {
     return this.startMinutes < other.endMinutes && other.startMinutes < this.endMinutes;
   }
 
+  /**
+   * L'ordre canonique d'une grille : « tous les jours » d'abord, puis du lundi
+   * au dimanche, puis par heure de début. Dans une grille sans chevauchement,
+   * deux règles n'ont jamais le même jour et le même début : l'ordre est total.
+   */
+  static compare(first: DeliveryZoneWindowRule, second: DeliveryZoneWindowRule): number {
+    const byDay = rankOf(first.weekday) - rankOf(second.weekday);
+    return byDay !== 0 ? byDay : first.startMinutes - second.startMinutes;
+  }
+
   /** Même jour, mêmes bornes, même pas, même badge. */
   equals(other: DeliveryZoneWindowRule): boolean {
     return (
@@ -119,4 +146,8 @@ export class DeliveryZoneWindowRule {
       badge: this.badge,
     };
   }
+}
+
+function rankOf(weekday: Weekday | null): number {
+  return weekday === null ? EVERYDAY_RANK : WEEKDAY_RANK[weekday];
 }

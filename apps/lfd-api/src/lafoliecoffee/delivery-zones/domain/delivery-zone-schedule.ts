@@ -29,6 +29,10 @@ export interface DeliveryZoneScheduleState {
  * Une zone générée a toujours au moins une règle : sans elle, aucune fenêtre ne
  * serait proposée et toute livraison de la zone serait refusée.
  *
+ * Les règles sont tenues dans l'ordre canonique de
+ * {@link DeliveryZoneWindowRule.compare} : deux grilles qui portent les mêmes
+ * règles sont la même grille, dans quelque ordre qu'on les ait données.
+ *
  * Changer de source n'efface rien (D3) : `keepCommercial()` garde les règles,
  * prêtes pour un retour en `generated`.
  *
@@ -52,7 +56,7 @@ export class DeliveryZoneSchedule {
   static reconstitute(state: DeliveryZoneScheduleState): DeliveryZoneSchedule {
     const rules = state.rules.map((rule) => DeliveryZoneWindowRule.of(rule));
     assertNoOverlap(rules);
-    return new DeliveryZoneSchedule(state.zoneId, state.source, rules);
+    return new DeliveryZoneSchedule(state.zoneId, state.source, inCanonicalOrder(rules));
   }
 
   get id(): string {
@@ -86,7 +90,7 @@ export class DeliveryZoneSchedule {
   addRule(rule: DeliveryZoneWindowRule): void {
     const next = [...this.rules, rule];
     assertNoOverlap(next);
-    this.rules = next;
+    this.rules = inCanonicalOrder(next);
   }
 
   /**
@@ -108,7 +112,8 @@ export class DeliveryZoneSchedule {
   /**
    * Remplace **en bloc** la source et les règles — le geste de l'écran, qui
    * enregistre une grille entière. En bloc, parce que le chevauchement se juge
-   * sur l'ensemble.
+   * sur l'ensemble. L'ordre des règles données ne compte pas : la même grille
+   * réordonnée ne change rien.
    *
    * @throws {DeliveryZoneWindowRulesOverlapError} deux des règles données se chevauchent.
    * @throws {DeliveryZoneGeneratedWithoutRulesError} une source générée sans aucune règle.
@@ -120,7 +125,7 @@ export class DeliveryZoneSchedule {
       assertGeneratable(rules);
     }
     const before = this.toPersistence();
-    this.rules = [...rules];
+    this.rules = inCanonicalOrder(rules);
     if (source === "generated") {
       this.generate();
     } else {
@@ -136,6 +141,12 @@ export class DeliveryZoneSchedule {
       rules: this.rules.map((rule) => rule.toPersistence()),
     };
   }
+}
+
+function inCanonicalOrder(
+  rules: readonly DeliveryZoneWindowRule[],
+): readonly DeliveryZoneWindowRule[] {
+  return [...rules].sort((first, second) => DeliveryZoneWindowRule.compare(first, second));
 }
 
 /** Une grille générée offre au moins une fenêtre. */

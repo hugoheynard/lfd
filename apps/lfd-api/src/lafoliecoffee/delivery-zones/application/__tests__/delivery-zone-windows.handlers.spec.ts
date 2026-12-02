@@ -129,6 +129,22 @@ describe("SaveDeliveryZoneWindowsHandler", () => {
     expect(schedules.written).toEqual([]);
   });
 
+  it("rejeu avec les règles dans un autre ordre : rien d'écrit, aucun fait", async () => {
+    const tuesday = { ...MORNING, weekday: "tue" } as const;
+    const everyday = { ...MORNING, weekday: null, startTime: "12:00", endTime: "14:00" } as const;
+    // La base rend les règles dans son ordre ; l'écran les renvoie dans le sien.
+    const stored = DeliveryZoneSchedule.reconstitute({
+      zoneId: ZONE_ID,
+      source: "generated",
+      rules: [MORNING, tuesday, everyday],
+    });
+    const schedules = new StoredSchedules(stored);
+    const events = new RecordingPublisher();
+    await save(schedules, { source: "generated", rules: [tuesday, everyday, MORNING] }, events);
+    expect(schedules.written).toEqual([]);
+    expect(events.traced).toEqual([]);
+  });
+
   it("refuse une zone inconnue", async () => {
     await expect(
       save(new StoredSchedules(null), { source: "generated", rules: [] }),

@@ -104,6 +104,45 @@ describe("DeliveryZoneSchedule", () => {
     expect(schedule.replace("commercial", [rule()])).toBe(true);
   });
 
+  it("replace ne voit aucun changement dans la même grille donnée dans un autre ordre", () => {
+    const grid = [
+      rule({ weekday: "tue" }),
+      rule({ weekday: null, startTime: "12:00", endTime: "14:00" }),
+      rule(),
+    ];
+    const schedule = commercial();
+    expect(schedule.replace("generated", grid)).toBe(true);
+    expect(schedule.replace("generated", [...grid].reverse())).toBe(false);
+  });
+
+  it("tient ses règles dans l'ordre canonique : tous les jours, puis du lundi au dimanche, puis par début", () => {
+    const schedule = DeliveryZoneSchedule.reconstitute({
+      zoneId: "zone_1",
+      source: "generated",
+      rules: [
+        { ...MORNING, weekday: "sun" },
+        { ...MORNING, startTime: "10:00", endTime: "12:00" },
+        { ...MORNING, weekday: null, startTime: "14:00", endTime: "16:00" },
+        MORNING,
+        { ...MORNING, weekday: "fri" },
+      ],
+    });
+    expect(schedule.windowRules.map((r) => r.label())).toEqual([
+      "tous les jours 14:00–16:00",
+      "mon 06:00–09:00",
+      "mon 10:00–12:00",
+      "fri 06:00–09:00",
+      "sun 06:00–09:00",
+    ]);
+  });
+
+  it("range dans l'ordre canonique une règle ajoutée", () => {
+    const schedule = commercial();
+    schedule.addRule(rule({ weekday: "wed" }));
+    schedule.addRule(rule());
+    expect(schedule.windowRules.map((r) => r.weekday)).toEqual(["mon", "wed"]);
+  });
+
   it("replace refuse un chevauchement et ne touche à rien", () => {
     const schedule = commercial();
     expect(() =>
