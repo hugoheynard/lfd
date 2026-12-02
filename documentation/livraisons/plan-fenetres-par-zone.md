@@ -1,6 +1,6 @@
 # Les fenêtres de livraison, par zone
 
-> 📐 **Plan, doc-first** (2026-12-02). Rien n'est bâti. Décisions de Hugo du
+> ✅ **Bâti le 2026-12-02** (Z1 `8b6ff998d`, Z2 `710f62fee`, Z3 `68888f73c`, Z4 : commit suivant), non poussé. Décisions de Hugo du
 > 2026-12-02 ; affirmations sur l'existant vérifiées dans le code le même jour.
 
 ## 1. En deux mots
@@ -171,3 +171,18 @@ Droits : `delivery_fee`, comme le reste des zones.
 - Q1 — Un particulier dans une zone générée, en mode global `deadline` : on
   lui propose des échéances, comme aux pros ? (Défaut proposé : oui, le mode
   global vaut pour lui comme pour une adresse sans réglage.)
+
+## 6. Reste à faire (relevé au bâti, 2026-12-02)
+
+- La liste des zones du back-office ne montre pas leur source : ajouter
+  `windowSource` à `GET /admin/delivery-zones`.
+- Le back-office lit la zone d'un code postal par la route publique de Z3, un
+  appel par code postal ; une lecture admin serait plus nette.
+- Boutique : la ligne d'une adresse du carnet affiche encore sa fenêtre du
+  commercial en zone générée (le choix, lui, est juste).
+- Fiche client : une adresse sans fenêtre du commercial en zone générée reste
+  dite « pas utilisable pour les commandes » — à revoir avec `isOrderable`.
+- `pnpm gate e2e-durations` : trois suites neuves sans durée ;
+  `pnpm tool e2e:durations-from-ci` après un passage vert de la CI.
+- D7 (révision jugée contre la grille) et Q1 (particulier au mode global) :
+  appliqués par défaut, à confirmer par Hugo.

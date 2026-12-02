@@ -328,6 +328,7 @@
             [showPickup]="fiche.deliveryHidden()"
             [pickup]="fiche.preselectedPickup()"
             [globalWindowMode]="fiche.windowMode()"
+            [replacedWindowsAddressIds]="replacedWindows.ids()"
           />
 
           @if (fiche.company(); as c) {

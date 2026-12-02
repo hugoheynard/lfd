@@ -38,6 +38,10 @@ import {
 import { ADD_POSTAL_CODE_PARAM } from './add-postal-code-param';
 import { UncoveredPostalCodes } from './uncovered-postal-codes/uncovered-postal-codes';
 import { ZonePanel, type ZonePanelData } from './zone-panel/zone-panel';
+import {
+  ZoneWindowsPanel,
+  type ZoneWindowsPanelData,
+} from './zone-windows-panel/zone-windows-panel';
 
 const POSTAL_PREFIX = /^\d{2,5}$/u;
 
@@ -243,6 +247,19 @@ export class DeliveryZonesSection {
 
   protected edit(zone: DeliveryZoneView | AdminDeliveryZoneView): void {
     void this.openPanel({ zone });
+  }
+
+  /**
+   * Les fenêtres de livraison de la zone (plan `plan-fenetres-par-zone.md`,
+   * § 3.5) : en lecture sous `delivery_fee:read`, réglables sous `:write`.
+   * La liste ne porte pas la source : rien à recharger après l'enregistrement.
+   */
+  protected openWindows(zone: DeliveryZoneView | AdminDeliveryZoneView): void {
+    this.panels.open<ZoneWindowsPanelData, boolean>(ZoneWindowsPanel, {
+      data: { zone, canWrite: this.canWrite() },
+      width: 'lg',
+      side: dialogSide(),
+    });
   }
 
   private async openPanel(data: ZonePanelData): Promise<void> {

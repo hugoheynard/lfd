@@ -1,0 +1,118 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-lg);
+  padding: var(--fold-space-lg);
+  overflow-y: auto;
+  flex: 1;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-sm);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fold-space-md);
+}
+
+.title,
+.kicker {
+  margin: 0;
+  font-size: var(--fold-text-sm);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: var(--fold-tracking-wide);
+  color: var(--fold-color-text-muted);
+}
+
+.said {
+  margin: 0;
+  font-size: var(--fold-text-sm);
+  color: var(--fold-color-text-muted);
+}
+
+.list,
+.chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+}
+
+.list {
+  flex-direction: column;
+}
+
+/* Une règle par rang, séparée d'un filet — la forme des plages du retrait. */
+.rule {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--fold-space-md);
+  padding: var(--fold-space-sm) 0;
+  border-top: 1px solid var(--fold-color-border-subtle);
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.when {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.sub {
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+}
+
+.tags,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--fold-space-xs);
+}
+
+/* L'aperçu se balaie du regard : une grille de pastilles, pas une liste. */
+.chips {
+  flex-wrap: wrap;
+  gap: var(--fold-space-xs);
+}
+
+.chip {
+  padding: var(--fold-space-xs) var(--fold-space-sm);
+  border: 1px solid var(--fold-color-border-subtle);
+  border-radius: var(--fold-radius-sm);
+  font-size: var(--fold-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--fold-space-sm);
+  padding: var(--fold-space-md) var(--fold-space-lg);
+  border-top: 1px solid var(--fold-color-border-subtle);
+}
+
+@media (max-width: 44rem) {
+  .rule {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+}

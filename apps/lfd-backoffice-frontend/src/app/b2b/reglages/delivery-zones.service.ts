@@ -9,6 +9,9 @@ import type {
   DeliveryPricingPatch,
   DeliveryPricingView,
   CustomerAudience,
+  DeliveryDayWindowsView,
+  DeliveryZoneWindowsPayload,
+  DeliveryZoneWindowsView,
   DeliveryZonePayload,
   DeliveryZoneView,
   UncoveredPostalCodeView,
@@ -105,5 +108,36 @@ export class DeliveryZonesService {
   /** Supprime une zone (staff). */
   async remove(id: string): Promise<void> {
     await firstValueFrom(this.http.delete<void>(`${B2B_API_BASE}/admin/delivery-zones/${id}`));
+  }
+
+  /** La grille de fenêtres d'une zone (staff, `delivery_fee`) : sa source et ses règles. */
+  windows(id: string): Promise<DeliveryZoneWindowsView> {
+    return firstValueFrom(
+      this.http.get<DeliveryZoneWindowsView>(`${B2B_API_BASE}/admin/delivery-zones/${id}/windows`),
+    );
+  }
+
+  /**
+   * Enregistre la grille **en bloc** (source et toutes les règles). La route
+   * est `@Idempotent` : rejouée, elle retrouve la même grille et n'écrit rien —
+   * aucune clé d'intention à porter. Répond `204`.
+   */
+  async saveWindows(id: string, payload: DeliveryZoneWindowsPayload): Promise<void> {
+    await firstValueFrom(
+      this.http.put<void>(`${B2B_API_BASE}/admin/delivery-zones/${id}/windows`, payload),
+    );
+  }
+
+  /**
+   * Les fenêtres qu'un code postal livré propose un jour donné (route
+   * publique de la boutique, `YYYY-MM-DD`) : la zone s'y résout au serveur, par
+   * la règle des frais — la même lecture que la passation.
+   */
+  dayWindows(postalCode: string, day: string): Promise<DeliveryDayWindowsView> {
+    return firstValueFrom(
+      this.http.get<DeliveryDayWindowsView>(`${B2B_API_BASE}/delivery-zones/windows`, {
+        params: { postalCode, day },
+      }),
+    );
   }
 }

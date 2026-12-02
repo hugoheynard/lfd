@@ -1,0 +1,50 @@
+<fold-panel-header
+  [title]="heading()"
+  subtitle="Les fenêtres se déduisent de ces bornes et du pas."
+/>
+
+<div class="body">
+  <fold-listbox
+    label="S'applique à"
+    [options]="dayOptions"
+    [value]="dayChoice()"
+    (selectionChange)="onDay($event)"
+  />
+
+  <div class="row">
+    <fold-time label="Début" [(value)]="startTime" required />
+    <fold-time label="Fin" [(value)]="endTime" required />
+  </div>
+
+  <fold-number-input
+    label="Pas"
+    hint="En minutes. La plage se découpe en créneaux de cette longueur ; chaque borne est une échéance."
+    [min]="minStep"
+    [max]="maxStep"
+    [step]="5"
+    [(value)]="slotMinutes"
+  />
+
+  <fold-input
+    label="Pastille"
+    optional
+    hint="Ce que l'on dit au client de ces heures-là — « Première tournée »."
+    [(value)]="badge"
+  />
+
+  @if (leftover() > 0 && slotCount() > 0) {
+    <fold-callout variant="alert">
+      Le pas ne divise pas la plage : les {{ leftover() }} dernières minutes formeraient une fenêtre
+      tronquée. Ajustez la fin ou le pas.
+    </fold-callout>
+  }
+
+  <fold-callout [variant]="slotCount() === 0 ? 'alert' : 'info'">{{ recap() }}</fold-callout>
+</div>
+
+<div class="actions">
+  <button foldButton emphasis="outline" intent="neutral" (click)="cancel()">Annuler</button>
+  <button foldButton [disabled]="!canSubmit()" (click)="submit()">
+    {{ isCreate() ? 'Ajouter la règle' : 'Enregistrer' }}
+  </button>
+</div>

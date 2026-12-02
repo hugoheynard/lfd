@@ -70,6 +70,11 @@
   justify-content: space-between;
   gap: var(--fold-space-sm);
 }
+.zone-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--fold-space-xs);
+}
 .zone-main {
   display: flex;
   align-items: center;
