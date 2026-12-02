@@ -1,7 +1,8 @@
 # La référence de commande donnée par le client
 
 > **Doc d'état**, écrite le 2026-12-01 à partir du code bâti le même jour
-> (commits `1b9022773` à `43b70d171`, sur `dev`, non déployé). Elle remplace
+> (commits `1b9022773` à `158bda968`), **déployée en production le
+> 2026-12-01** (les cinq migrations appliquées). Elle remplace
 > le plan « numéro de commande externe » (supprimé ; il reste dans
 > l'historique git, avec les objections de `vitruve`). Touche la **facture** :
 > tout changement de conception repasse par `vitruve` (CLAUDE.md § 9 bis).
@@ -305,6 +306,7 @@ casserait le rendu d'une pièce pas encore rangée.
 
 - **Non vu à l'écran** : les deux fronts sont construits et testés, pas
   ouverts dans un navigateur.
-- **Non déployé** : tout est sur `dev`.
+- **Aucune facture n'a encore été émise avec une référence** : jusque-là, le
+  retour arrière de la dernière migration reste sûr (§ 7).
 - **Un numéro sur le panier récurrent**, recopié sur chaque échéance, pour
   les bons de commande ouverts : pas fait (§ 2).
