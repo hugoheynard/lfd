@@ -12,6 +12,7 @@ import { EVENTS_SCENARIOS } from "./events-scenarios.js";
 import { DOCUMENTS_SCENARIOS } from "./documents-scenarios.js";
 import { GROWTH_SCENARIOS } from "./growth-scenarios.js";
 import { IDENTITY_SCENARIOS } from "./identity-scenarios.js";
+import { INVOICE_RECAP_SCENARIOS } from "./invoice-recap-scenarios.js";
 import { MAIL_SCENARIOS } from "./mail-scenarios.js";
 import { MEDIA_VITRINE_SCENARIOS } from "./media-vitrine-scenarios.js";
 import { PAYMENTS_SCENARIOS } from "./payments-scenarios.js";
@@ -39,6 +40,7 @@ export const REPLAY_SCENARIOS: ScenarioSet = {
   ...BACKORDER_SCENARIOS,
   ...CARD_PAYMENT_SCENARIOS,
   ...IDENTITY_SCENARIOS,
+  ...INVOICE_RECAP_SCENARIOS,
   ...MAIL_SCENARIOS,
   ...MEDIA_VITRINE_SCENARIOS,
   ...PAYMENTS_SCENARIOS,
