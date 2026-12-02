@@ -1,0 +1,53 @@
+.pcal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+  max-width: 420px;
+}
+
+.pcal-day {
+  display: flex;
+  align-items: center;
+  gap: var(--fold-space-sm);
+}
+
+.pcal-title {
+  margin: 0;
+}
+
+// Un petit calendrier : aucune bande d'événement, des rangées basses.
+.pcal-month {
+  --fold-calendar-month-row-min-height: 36px;
+}
+
+.pcal-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  min-height: 26px;
+  border-radius: var(--fold-radius-round);
+}
+
+.pcal-pointed {
+  background: var(--fold-color-success-surface);
+  color: var(--fold-color-success-text);
+  border: 1px solid var(--fold-color-success-border);
+}
+
+.pcal-to-point {
+  background: var(--fold-color-alert-surface);
+  color: var(--fold-color-alert-text);
+  border: 1px solid var(--fold-color-alert-border);
+}
+
+.pcal-open {
+  font-weight: 700;
+  outline: 2px solid var(--fold-color-text-secondary);
+  outline-offset: 1px;
+}
+
+.pcal-error {
+  margin: 0;
+  color: var(--fold-color-alert-text);
+}

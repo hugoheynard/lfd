@@ -249,3 +249,55 @@ export type PointOrdersPayload = z.infer<typeof pointOrdersPayloadSchema>;
 /** `PUT admin/accounting/settings/pointage` — allumer ou éteindre le blocage. */
 export const setPointageHoldPayloadSchema = z.strictObject({ holds: z.boolean() });
 export type SetPointageHoldPayload = z.infer<typeof setPointageHoldPayloadSchema>;
+
+/**
+ * **La vue par jour du pointage** — un jour, c'est le jour de réception d'un
+ * bon (`receivedOn`). Un jour est **entièrement pointé** quand chacun de ses
+ * bons que la facture n'a pas encore pris porte un pointage vivant ; un bon
+ * qui porte un écart compte « à pointer » (l'écart se règle d'abord). Un bon
+ * déjà facturé n'a plus rien à pointer : un jour qui n'a que de ceux-là est
+ * un jour sans rien à pointer, comme un jour sans bon.
+ */
+export type PointageDayStatus = "pointed" | "to_point";
+
+const monthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "mois attendu au format AAAA-MM");
+
+/** `GET admin/accounting/adjustments/days?entityId=&month=` — le calendrier d'un mois. */
+export const pointageMonthQuerySchema = z.object({
+  entityId: z.string().min(1),
+  month: monthSchema,
+});
+export type PointageMonthQuery = z.infer<typeof pointageMonthQuerySchema>;
+
+/** Un jour du mois qui a des bons à pointer ou pointés. */
+export interface PointageDayStatusView {
+  /** `AAAA-MM-JJ` (Paris). */
+  readonly day: string;
+  readonly orderCount: number;
+  readonly pointedCount: number;
+  readonly status: PointageDayStatus;
+}
+
+export interface PointageMonthView {
+  readonly entityId: string;
+  /** `AAAA-MM`. */
+  readonly month: string;
+  /** Les seuls jours qui ont des bons, dans l'ordre ; un jour absent n'a rien à pointer. */
+  readonly days: readonly PointageDayStatusView[];
+  /** La lecture a atteint sa borne de clôtures : des jours de la fin du mois peuvent manquer. */
+  readonly truncated: boolean;
+}
+
+/** `GET admin/accounting/adjustments/day?entityId=&day=` — les bons d'un jour. */
+export const pointageDayQuerySchema = z.object({ entityId: z.string().min(1), day: daySchema });
+export type PointageDayQuery = z.infer<typeof pointageDayQuerySchema>;
+
+/**
+ * Les clôtures qui prendront les bons reçus ce jour-là, chacune réduite à ces
+ * bons : même forme que la vue par clôture, comptes recalculés sur le jour ;
+ * le verdict reste celui de la facture entière.
+ */
+export interface PointageDayView extends PointageClosuresView {
+  /** `AAAA-MM-JJ`. */
+  readonly day: string;
+}

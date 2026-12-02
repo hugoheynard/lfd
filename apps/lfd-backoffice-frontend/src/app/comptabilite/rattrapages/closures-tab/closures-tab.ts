@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   POINTAGE_MAX_CLOSURES,
@@ -57,6 +67,7 @@ import {
 import { MonthlyInvoicesService } from '../../monthly-invoices.service';
 import type { KeptOrderChoice } from '../observed-cancellation-dialog/observed-cancellation-dialog';
 import { OrderAdjustmentGestures } from '../order-adjustment-gestures/order-adjustment-gestures';
+import { PointageCalendar } from '../pointage-calendar/pointage-calendar';
 import { PointageHoldCard } from '../pointage-hold-card/pointage-hold-card';
 
 /** Un bon sous la ligne de sa facture. */
@@ -207,6 +218,7 @@ interface ClosureCard {
     FoldTextareaComponent,
     FoldLoadingStateComponent,
     OrderAdjustmentGestures,
+    PointageCalendar,
     PointageHoldCard,
     RouterLink,
   ],
@@ -224,6 +236,16 @@ export class ClosuresTab {
 
   /** Le client cherché, posé par la page au-dessus des onglets. */
   readonly search = input('');
+
+  /**
+   * La vue par jour : `AAAA-MM-JJ`, les clôtures réduites aux bons reçus ce
+   * jour, sous le calendrier du mois ; `null`, la vue par clôture.
+   */
+  readonly day = input<string | null>(null);
+  /** Un jour choisi au calendrier ou par ses flèches : la page l'écrit dans l'adresse. */
+  readonly dayChange = output<string>();
+  /** Monte à chaque lecture du jour : le calendrier se relit avec. */
+  protected readonly version = signal(0);
 
   private readonly intents = new GestureIntents();
 
@@ -317,7 +339,18 @@ export class ClosuresTab {
   protected readonly truncated = computed(() => this.view()?.truncated === true);
 
   constructor() {
-    void this.start();
+    let started = false;
+    effect(() => {
+      this.day();
+      untracked(() => {
+        if (started) {
+          void this.load();
+        } else {
+          started = true;
+          void this.start();
+        }
+      });
+    });
   }
 
   /** Les entités vivantes, la première choisie, puis ses clôtures. */
@@ -355,9 +388,15 @@ export class ClosuresTab {
     }
     this.loading.set(true);
     this.loadError.set(null);
-    const { from, to } = closuresWindow(parisToday());
+    const day = this.day();
     try {
-      this.view.set(await this.api.closures(entityId, from, to));
+      if (day === null) {
+        const { from, to } = closuresWindow(parisToday());
+        this.view.set(await this.api.closures(entityId, from, to));
+      } else {
+        this.view.set(await this.api.pointageDay(entityId, day));
+        this.version.update((version) => version + 1);
+      }
     } catch (caught) {
       this.loadError.set(httpErrorMessage(caught, 'Les clôtures sont illisibles.'));
     } finally {

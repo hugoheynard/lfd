@@ -27,6 +27,12 @@
       (activeKeyChange)="select($event)"
     />
 
+    <fold-tab-panel [tabs]="bar" key="by-day">
+      @if (tab() === 'by-day') {
+        <app-closures-tab [search]="search()" [day]="day()" (dayChange)="selectDay($event)" />
+      }
+    </fold-tab-panel>
+
     <fold-tab-panel [tabs]="bar" key="to-confirm">
       @if (tab() === 'to-confirm') {
         <app-unconfirmed-deliveries-tab [search]="search()" (openStops)="select('open-stops')" />

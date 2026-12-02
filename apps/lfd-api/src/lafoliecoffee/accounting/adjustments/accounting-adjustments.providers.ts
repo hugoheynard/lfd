@@ -36,6 +36,9 @@ import { ListLivePointagesHandler } from "./application/queries/list-live-pointa
 import { ListAdjustmentProposalsHandler } from "./application/queries/list-adjustment-proposals.handler.js";
 import { ListOpenStopsHandler } from "./application/queries/list-open-stops.handler.js";
 import { ListPointageClosuresHandler } from "./application/queries/list-pointage-closures.handler.js";
+import { ListPointageDaysHandler } from "./application/queries/list-pointage-days.handler.js";
+import { GetPointageDayHandler } from "./application/queries/get-pointage-day.handler.js";
+import { PointageClosuresReading } from "./application/services/pointage-closures-reading.js";
 import { PreviewDeliveredCorrectionHandler } from "./application/queries/preview-delivered-correction.handler.js";
 import { PreviewDeliveredSupplementHandler } from "./application/queries/preview-delivered-supplement.handler.js";
 import { PreviewObservedCancellationHandler } from "./application/queries/preview-observed-cancellation.handler.js";
@@ -129,12 +132,15 @@ export const ACCOUNTING_ADJUSTMENTS_PROVIDERS: readonly Provider[] = [
   { provide: OrderPointageRepository, useClass: PrismaOrderPointageRepository },
   PointageFall,
   ClosureBoardSource,
+  PointageClosuresReading,
   PointOrdersHandler,
   RetractPointageHandler,
   SetPointageHoldHandler,
   GetPointageHoldHandler,
   ListLivePointagesHandler,
   ListPointageClosuresHandler,
+  ListPointageDaysHandler,
+  GetPointageDayHandler,
   GetPointageClosurePayerHandler,
   DropPointageOnBillingSettled,
   ...ADJUSTMENT_GESTURE_EXECUTORS,

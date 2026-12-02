@@ -45,6 +45,15 @@
         </fold-callout>
       }
 
+      @if (day(); as openDay) {
+        <app-pointage-calendar
+          [entityId]="entityId() ?? ''"
+          [day]="openDay"
+          [version]="version()"
+          (dayChange)="dayChange.emit($event)"
+        />
+      }
+
       @if (holdLine(); as sentence) {
         <fold-callout [variant]="hold()?.holds ? 'info' : 'neutral'" data-closures-hold>
           {{ sentence }}
@@ -58,6 +67,14 @@
           data-closures-no-match
         >
           <fold-icon empty-icon name="search" />
+        </fold-empty-state>
+      } @else if (cards().length === 0 && day() !== null) {
+        <fold-empty-state
+          title="Aucun bon à pointer ce jour"
+          subtitle="Aucun bon reçu ce jour n’attend une facture : rien n’y reste à pointer."
+          data-day-empty
+        >
+          <fold-icon empty-icon name="calendar" />
         </fold-empty-state>
       } @else if (cards().length === 0) {
         <fold-empty-state

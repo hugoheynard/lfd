@@ -88,13 +88,14 @@ avoir émis par l'équipe, qui n'existe pas encore.
 
 La page dit en tête : « Ce que l'équipe a oublié d'enregistrer, rattrapé après
 coup avec son motif. Chaque rattrapage est signalé au superviseur. » Sous ce
-titre, une recherche de client, puis six onglets, dans cet ordre : « À
-constater » (celui qui s'ouvre), « Clôtures », « À valider », « Mes
-propositions », « Arrêts ouverts » et « Statistiques » (décidé par Hugo le
-2026-11-30).
+titre, une recherche de client, puis sept onglets, dans cet ordre : « Par
+jour » (celui qui s'ouvre, décidé par Hugo le 2026-12-02), « À constater »,
+« Clôtures », « À valider », « Mes propositions », « Arrêts ouverts » et
+« Statistiques » (ordre décidé par Hugo le 2026-11-30).
 
-- **L'onglet ouvert et la recherche sont dans l'adresse** (`?onglet=clotures`,
-  `a-valider`, `mes-propositions`, `arrets-ouverts`, `statistiques` ;
+- **L'onglet ouvert, le jour et la recherche sont dans l'adresse**
+  (`?onglet=par-jour`, `a-constater`, `clotures`, `a-valider`,
+  `mes-propositions`, `arrets-ouverts`, `statistiques` ; `?jour=AAAA-MM-JJ` ;
   `?client=…`) : un rechargement ou un lien retombe sur la même vue.
 - **La recherche de client** cherche l'enseigne ou la raison sociale, sans
   casse ni accent. « À constater » et « Clôtures » filtrent leur liste. Les
@@ -103,7 +104,39 @@ propositions », « Arrêts ouverts » et « Statistiques » (décidé par Hugo 
   « Arrêts ouverts » par le nom figé au départ de la tournée. Le compteur de
   « À valider » ne suit pas la recherche.
 
-#### Onglet « À constater » (par défaut)
+#### Onglet « Par jour » (par défaut)
+
+Le pointage jour par jour, plutôt que clôture par clôture. Il s'ouvre sur
+**aujourd'hui** ; deux flèches passent à la veille et au lendemain,
+« Aujourd'hui » y revient, et un petit calendrier du mois colore chaque jour :
+
+| Couleur | Ce que dit le jour                                                   |
+| ------- | -------------------------------------------------------------------- |
+| vert    | **entièrement pointé** : chacun de ses bons porte un pointage        |
+| rouge   | il reste au moins un bon à pointer — un bon à écart compte ici aussi |
+| neutre  | rien à pointer : aucun bon reçu, ou tous déjà pris par une facture   |
+
+Un clic sur un jour l'ouvre. Sous le calendrier, la même liste que
+« Clôtures », réduite aux bons **reçus ce jour-là** : chaque clôture qui les
+prendra, ses factures, et sous chaque facture ses bons du jour avec les mêmes
+gestes (pointer, dépointer, proposer un rattrapage, émettre une facture
+retenue). Les comptes « Bons » et « À pointer » d'une ligne sont ceux du jour ;
+le verdict reste celui de la facture entière. La recherche de client et
+l'entité émettrice filtrent comme dans « Clôtures ».
+
+Ce que « jour » et « pointé » veulent dire (tranché le 2026-12-02) :
+
+- **le jour d'un bon est son jour de réception** — la colonne « Reçu le » des
+  clôtures. Un bon sans date de réception n'est d'aucun jour : il vit dans
+  « À constater » ;
+- **un jour est entièrement pointé** quand tous ses bons que la facture n'a
+  pas encore pris ont un pointage vivant, que le réglage « Le pointage retient
+  la facture » soit allumé ou non ; un bon qui porte un écart ne se pointe
+  pas, donc le jour reste rouge jusqu'à ce que l'écart soit réglé ;
+- **un bon déjà facturé n'a plus rien à pointer** : il ne compte pas, et un
+  jour qui n'a que de ceux-là est neutre.
+
+#### Onglet « À constater »
 
 Les bons servis jusqu'à aujourd'hui **inclus** dont personne n'a enregistré le retrait : ceux du jour à acheminer y sont aussi (décidé par Hugo le 2026-11-30).
 C'est là que vit une commande qui ne partira jamais : elle n'est dans aucune
@@ -773,6 +806,8 @@ intention (`runSealed`).
 | `POST adjustments/stops/:stopId`                                    | `adjustments:write`                 | constater l'arrêt                                            |
 | `GET adjustments/flow-rate?from=&to=`                               | `adjustments:read`                  | le taux (400 jours au plus)                                  |
 | `GET adjustments/closures?entityId=&from=&to=`                      | `adjustments:read`                  | les clôtures (douze au plus)                                 |
+| `GET adjustments/days?entityId=&month=AAAA-MM`                      | `adjustments:read`                  | le calendrier de « Par jour » : un statut par jour à bons    |
+| `GET adjustments/day?entityId=&day=AAAA-MM-JJ`                      | `adjustments:read`                  | « Par jour » : les clôtures réduites aux bons reçus ce jour  |
 | `GET adjustments/closures/:closesAt/companies/:companyId?entityId=` | `adjustments:read`                  | le client dans sa clôture (l'écran ne la lit plus)           |
 | `POST adjustments/closures/:closesAt/companies/:companyId/pointage` | `adjustments:write`                 | pointer (500 bons au plus)                                   |
 | `POST adjustments/orders/:orderId/pointage/retraction`              | `adjustments:write`                 | dépointer                                                    |
@@ -1003,6 +1038,17 @@ transaction de la proposition, du refus ou du retrait).
   et ajoute les clôtures passées retenues (une issue `blocked`) ou reprises.
   Les clôtures viennent du calendrier même de l'émission (`closuresInWindow`) ;
   la date limite est la clôture suivante du payeur (`nextPayerClosure`).
+- **La vue par jour** relit la vue par clôture, sans lecture de plus :
+  `PointageClosuresReading` (`application/services/pointage-closures-reading.ts`)
+  est la passe unique des deux vues — l'assiette, le calendrier, les
+  pointages vivants, les enseignes —, sur la fenêtre `[début, fin + 36 jours[`
+  (la clôture mensuelle qui prend un bon tombe au plus un mois après sa
+  réception), au plus 40 clôtures. Le mois (`ListPointageDaysHandler`) et le
+  jour (`GetPointageDayHandler`) en tirent leur réponse par deux fonctions
+  pures de `pointage-days.view.ts` : `daysOfMonth` (un bon lu sous deux
+  clôtures ne compte qu'une fois) et `closuresOfDay` (les factures et
+  clôtures sans bon ce jour sortent, les comptes sont recalculés). Une
+  lecture par mois, jamais une par jour.
 - **Les écarts** d'un bon : `pointageGapsOf` (`pointage-gaps.ts`).
 - **Pointer** (`point-orders.handler.ts`) : le lot (500 au plus, sans
   doublon), les arrêts ouverts lus hors transaction, puis une unité : les

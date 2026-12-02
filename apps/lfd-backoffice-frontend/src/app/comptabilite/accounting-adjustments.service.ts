@@ -27,6 +27,8 @@ import type {
   OpenStopsView,
   PointageClosurePayerView,
   PointageClosuresView,
+  PointageDayView,
+  PointageMonthView,
   PointageHoldView,
   PointOrdersPayload,
   RecordHandoverAdjustmentPayload,
@@ -144,6 +146,24 @@ export class AccountingAdjustmentsService {
     return firstValueFrom(
       this.http.get<PointageClosuresView>(`${ADJUSTMENTS_URL}/closures`, { params }),
     );
+  }
+
+  /**
+   * `GET …/days?entityId=&month=` — le calendrier de la vue par jour : un
+   * statut par jour du mois qui a des bons, en une lecture.
+   */
+  async pointageMonth(entityId: string, month: string): Promise<PointageMonthView> {
+    const params = new HttpParams().set('entityId', entityId).set('month', month);
+    return firstValueFrom(this.http.get<PointageMonthView>(`${ADJUSTMENTS_URL}/days`, { params }));
+  }
+
+  /**
+   * `GET …/day?entityId=&day=` — les clôtures qui prendront les bons reçus ce
+   * jour, réduites à ces bons : la forme de `closures`.
+   */
+  async pointageDay(entityId: string, day: string): Promise<PointageDayView> {
+    const params = new HttpParams().set('entityId', entityId).set('day', day);
+    return firstValueFrom(this.http.get<PointageDayView>(`${ADJUSTMENTS_URL}/day`, { params }));
   }
 
   /**
