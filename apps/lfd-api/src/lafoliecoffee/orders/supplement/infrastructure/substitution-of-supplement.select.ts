@@ -22,6 +22,7 @@ const NAMED_LINE_SELECT = { sku: true, productNameSnapshot: true } as const;
 export const SUBSTITUTION_OF_SUPPLEMENT_SELECT = {
   select: {
     kind: true,
+    originOrderId: true,
     replacedSku: true,
     replacedQuantity: true,
     replacedSaleUnit: true,
@@ -106,4 +107,14 @@ export function namedArticleOf(
     quantity,
     saleUnit: saleUnit === "weight" ? "weight" : "piece",
   };
+}
+
+/**
+ * La commande AVEC laquelle un complément part — son origine, qu'il soit un
+ * remplacement ou un article en plus ; `null` pour une commande qui n'est pas
+ * un complément. Le complément n'a pas de retrait à lui : il est remis avec
+ * l'origine, et c'est le retrait de l'origine qui l'atteste.
+ */
+export function supplementOriginOrderIdOf(row: SupplementOfRow | null): string | null {
+  return row?.originOrderId ?? null;
 }

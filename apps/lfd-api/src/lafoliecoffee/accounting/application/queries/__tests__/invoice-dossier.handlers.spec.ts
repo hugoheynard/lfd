@@ -224,6 +224,7 @@ function entry(
     order,
     place: { method: "pickup", label: "Labo", address: "1 rue du Four, 75001 Paris" },
     cancelledAfterInvoicing: false,
+    deliveredWithOrderId: null,
   };
 }
 
@@ -464,6 +465,46 @@ describe("GetInvoiceDossierHandler", () => {
     ]);
     expect(view.orders[1]?.actualDeliveryDay).toBe("2026-09-16");
     expect(view.orders[2]?.history).toEqual([]);
+  });
+
+  /**
+   * Régression : un complément ajouté après coup (ORD-101, livré avec ORD-48)
+   * était signalé « jamais retiré » — il n'a aucun retrait à lui (2026-12-02).
+   */
+  it("prend le retrait de la commande d'origine pour un complément qui n'en a pas à lui", async () => {
+    const reader = new RecordingDossiers("Maison mère", [
+      entry("c1", bon("ORD-48", "2026-09-14")),
+      { ...entry("c1", bon("ORD-101", "2026-09-14")), deliveredWithOrderId: "id-ORD-48" },
+      { ...entry("c1", bon("ORD-102", "2026-09-15")), deliveredWithOrderId: "id-ORD-48" },
+    ]);
+    const handovers = new FixedHandovers([
+      {
+        orderId: "id-ORD-48",
+        handedOverAt: new Date("2026-09-14T07:30:00.000Z"),
+        via: "scan",
+        atDoor: false,
+        afterTheFact: null,
+      },
+    ]);
+    // ORD-102 est parti dans SA tournée et n'a pas été remis : il reste signalé.
+    const stops = new FixedStops([
+      {
+        orderId: "id-ORD-102",
+        serviceDay: "2026-09-15",
+        placedAt: new Date("2026-09-14T15:00:00.000Z"),
+        departedAt: new Date("2026-09-15T06:00:00.000Z"),
+        closedAt: null,
+        broughtBackAt: null,
+      },
+    ]);
+
+    const view = await getHandler(reader, new FixedBilling(), handovers, stops).execute(
+      new GetInvoiceDossierQuery("c1", SEPTEMBER_CLOSES_AT),
+    );
+
+    expect(handovers.asked).toEqual([["id-ORD-48", "id-ORD-101", "id-ORD-102"]]);
+    expect(view.neverHandedOver).toEqual(["ORD-102"]);
+    expect(view.orders[1]?.history).toEqual(view.orders[0]?.history);
   });
 
   it("arrête le dossier sur une surtaxe sans taux, en nommant le bon", async () => {

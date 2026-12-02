@@ -1,3 +1,4 @@
+import { supplementOriginOrderIdOf } from "../../orders/supplement/infrastructure/substitution-of-supplement.select.js";
 import { billingAddressPayloadSchema } from "@lfd/contracts";
 import { Injectable } from "@nestjs/common";
 
@@ -82,6 +83,7 @@ function toDossierOrder(
   return {
     orderId: row.id,
     cancelledAfterInvoicing,
+    deliveredWithOrderId: supplementOriginOrderIdOf(row.supplementOf),
     place: placeOf(row),
     // Jamais vide : `accountOrderWhere` exige une société, et un bon facturé l'a passé.
     companyId: row.companyId ?? "",

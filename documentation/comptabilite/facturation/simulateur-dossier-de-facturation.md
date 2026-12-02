@@ -66,7 +66,10 @@ L'« arrondi des lignes » n'existe plus depuis F6 (nul par construction).
   `handover` et `delivery` déclarent **et** implémentent dans leur canal vers
   le commerce (`OrderHandoverHistoryReader`, `OrderDeliveryHistoryReader`).
 - **Signalés en tête** : les bons jamais retirés, ceux livrés un autre mois,
-  ceux sans date demandée.
+  ceux sans date demandée. Un complément (remplacement, article en plus) est
+  remis avec sa commande d'origine et n'a aucun fait de retrait à lui : sans
+  retrait ni arrêt de tournée propre, il prend ceux de l'origine, et n'est
+  signalé que si l'origine elle-même ne l'est.
 - **Les lignes des bons** (`lines.csv`) : une ligne par article et par bon,
   avec son jour (celui de l'envoi pour un reste livré à part), sa quantité,
   son prix, son taux, son montant, et le **chemin du prix** lu dans la trace

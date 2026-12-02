@@ -1,5 +1,8 @@
 import type { OrderDeliveryHistoryReader } from "../../../delivery/channels/commerce/index.js";
-import type { OrderHandoverHistoryReader } from "../../../handover/channels/commerce/index.js";
+import type {
+  OrderHandoverHistoryFact,
+  OrderHandoverHistoryReader,
+} from "../../../handover/channels/commerce/index.js";
 import type { Clock } from "../../../platform/time/clock.js";
 import { StatementCompanyNotFoundError } from "../domain/errors/statement-errors.js";
 import type {
@@ -18,6 +21,7 @@ import {
 import {
   neverHandedOver,
   orderHistory,
+  type DossierOrderHistory,
   type DossierOrderRecord,
   type DossierStopFact,
 } from "../domain/services/invoice-dossier-history.js";
@@ -124,12 +128,26 @@ function payerOrders(
   );
 }
 
-/** Deux lectures par lot, une par bloc — jamais une par bon. */
+/**
+ * Deux lectures par lot, une par bloc — jamais une par bon. Un complément
+ * (remplacement, article en plus) est remis avec sa commande d'origine et n'a
+ * aucun fait de retrait à lui : sans fait propre, il prend ceux de l'origine,
+ * lue dans le même lot. Sinon le dossier le dirait « jamais retiré » alors
+ * qu'il est parti avec elle.
+ */
 async function withHistories(
   deps: InvoiceDossierDeps,
   entries: readonly InvoiceDossierOrder[],
 ): Promise<readonly DossierOrderRecord[]> {
-  const ids = entries.map((entry) => entry.orderId);
+  const ids = [
+    ...new Set(
+      entries.flatMap((entry) =>
+        entry.deliveredWithOrderId === null
+          ? [entry.orderId]
+          : [entry.orderId, entry.deliveredWithOrderId],
+      ),
+    ),
+  ];
   const [handovers, stops] = await Promise.all([
     deps.handovers.ofOrders(ids),
     deps.deliveries.ofOrders(ids),
@@ -144,9 +162,22 @@ async function withHistories(
     order: entry.order,
     place: entry.place,
     cancelledAfterInvoicing: entry.cancelledAfterInvoicing,
-    history: orderHistory(
-      handovers.get(entry.orderId) ?? null,
-      stopsByOrder.get(entry.orderId) ?? [],
-    ),
+    history: historyOf(entry, handovers, stopsByOrder),
   }));
+}
+
+/**
+ * Les faits du bon, ou ceux de sa commande d'origine quand c'est un complément
+ * qui n'en a aucun à lui (ni retrait, ni arrêt de tournée).
+ */
+function historyOf(
+  entry: InvoiceDossierOrder,
+  handovers: ReadonlyMap<string, OrderHandoverHistoryFact>,
+  stopsByOrder: ReadonlyMap<string, readonly DossierStopFact[]>,
+): DossierOrderHistory {
+  const ownStops = stopsByOrder.get(entry.orderId) ?? [];
+  const silent = !handovers.has(entry.orderId) && ownStops.length === 0;
+  const source =
+    silent && entry.deliveredWithOrderId !== null ? entry.deliveredWithOrderId : entry.orderId;
+  return orderHistory(handovers.get(source) ?? null, stopsByOrder.get(source) ?? []);
 }

@@ -15,6 +15,12 @@ export interface InvoiceDossierOrder {
   readonly place: DossierOrderPlace;
   /** Porté par la facture émise du cycle, puis annulé : il reste, l'avoir est à émettre (ZB). */
   readonly cancelledAfterInvoicing: boolean;
+  /**
+   * La commande d'origine d'un complément (remplacement ou article en plus),
+   * avec laquelle il est remis ; `null` pour une commande qui n'en est pas un.
+   * Le retrait d'un complément est celui de son origine.
+   */
+  readonly deliveredWithOrderId: string | null;
 }
 
 /**
