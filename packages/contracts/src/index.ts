@@ -4076,3 +4076,9 @@ export type {
   RegularAbsenteesQuery,
   RegularAbsenteesView,
 } from "./day-order-mix.js";
+
+export type {
+  NewAccountGap,
+  NewAccountReadinessView,
+  NewAccountsReadinessView,
+} from "./new-accounts-readiness.js";

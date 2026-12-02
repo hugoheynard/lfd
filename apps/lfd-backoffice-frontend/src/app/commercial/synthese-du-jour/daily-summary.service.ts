@@ -1,6 +1,10 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import type { DayOrderMixView, RegularAbsenteesView } from '@lfd/contracts';
+import type {
+  DayOrderMixView,
+  NewAccountsReadinessView,
+  RegularAbsenteesView,
+} from '@lfd/contracts';
 import { firstValueFrom } from 'rxjs';
 
 import { B2B_API_BASE } from '../../api/api-config';
@@ -32,6 +36,13 @@ export class DailySummaryService {
       this.http.get<RegularAbsenteesView>(`${B2B_API_BASE}/admin/daily-summary/regular-absentees`, {
         params,
       }),
+    );
+  }
+
+  /** Les comptes entrés aujourd'hui, et ce qui leur manque pour commander demain (`b2b_growth`). */
+  newAccounts(): Promise<NewAccountsReadinessView> {
+    return firstValueFrom(
+      this.http.get<NewAccountsReadinessView>(`${B2B_API_BASE}/admin/daily-summary/new-accounts`),
     );
   }
 }

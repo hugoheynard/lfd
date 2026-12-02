@@ -12,6 +12,7 @@ import {
 import { dayLabel } from '../../cockpit/cockpit-bar/tomorrow-orders';
 import { isoDay, shiftDay } from '../../../production/previsionnel/previsionnel-range';
 import { DailySummaryService } from '../daily-summary.service';
+import { NewAccounts } from '../new-accounts/new-accounts';
 import { RegularAbsentees } from '../regular-absentees/regular-absentees';
 import { deltaLabel, orderMixRows, type OrderMixTableRow } from '../order-mix-rows';
 
@@ -33,6 +34,7 @@ type LoadState = 'loading' | 'error' | 'ready';
     FoldDataTableComponent,
     FoldEmptyStateComponent,
     FoldLoadingStateComponent,
+    NewAccounts,
     RegularAbsentees,
   ],
   templateUrl: './next-day-tab.html',
