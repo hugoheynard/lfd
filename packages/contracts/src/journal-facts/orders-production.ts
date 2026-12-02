@@ -8,6 +8,7 @@ import {
 import { OBSERVED_CANCELLATION_CAUSES } from "../observed-cancellation.values.js";
 import { ORDER_REVISION_CHANGES } from "../order-revision.values.js";
 import { WINDOW_MODES } from "../delivery-availability.values.js";
+import { DELIVERY_WINDOW_SOURCES } from "../delivery-zone-windows.js";
 import { DELIVERY_BIN_FACTS } from "./delivery-bins.js";
 import { SITE_TABLE_FACTS } from "./site-tables.js";
 import { DELIVERY_LOADING_FACTS } from "./delivery-loading.js";
@@ -246,6 +247,26 @@ const deliveryZone = () =>
     postalPrefixCount: count(),
     fee: percentOrAmount(),
     audienceTerms: deliveryPricingTerms().optional(),
+  });
+
+/**
+ * La grille de fenêtres d'une zone, réécrite en bloc : la source et chaque
+ * plage, telles qu'enregistrées — une grille tient en quelques lignes, et
+ * c'est elle qu'on vient relire quand un client se voit refuser une heure.
+ */
+const deliveryZoneWindows = () =>
+  payload({
+    subjectLabel: subjectLabel(),
+    windowSource: z.enum(DELIVERY_WINDOW_SOURCES),
+    rules: z.array(
+      z.object({
+        weekday: weekdaySchema.nullable(),
+        startTime: clockTime(),
+        endTime: clockTime(),
+        slotMinutes: minutes(),
+        badge: z.string().nullable(),
+      }),
+    ),
   });
 
 /** Une heure limite de commande, avant le lot B : le point par son seul id. */
@@ -579,6 +600,7 @@ export const ORDERS_PRODUCTION_FACTS = {
   "delivery_zone.updated": fact(deliveryZone(), [deliveryZoneBeforeLabel()]),
   /** Le nom de la zone au moment où elle disparaît — le fait de création dit ce qu'elle facturait. */
   "delivery_zone.removed": fact(payload({ subjectLabel: subjectLabel() }), [empty()]),
+  "delivery_zone.windows_updated": fact(deliveryZoneWindows()),
 
   "pickup_address.created": fact(pickupPoint(), [
     pickupPointBeforeAudienceDiscounts(),

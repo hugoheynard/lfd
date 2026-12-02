@@ -38,6 +38,7 @@ import { PickupAddressRepository } from "../../../../pickup-addresses/domain/pic
 import { PreferredPickupReader } from "../../../domain/ports/preferred-pickup.reader.js";
 import {
   DeadlineNotRegisteredError,
+  SlotNotRegisteredError,
   DeadlineWindowHasStartError,
   DeliveryClosedForAudienceError,
   FulfillmentWindowRequiredError,
@@ -206,6 +207,7 @@ import {
   pointDiscountPromotions,
   deliveryFeePromotions,
 } from "../../services/__tests__/basket-promotions.doubles.js";
+import { FixedZoneWindows } from "../../services/__tests__/zone-windows.doubles.js";
 
 /**
  * L'historique du tarif canonique — **jamais consulté ici** : ces cas ne posent
@@ -546,6 +548,7 @@ function drafting(
     readonly classifications?: FixedLineClassifications;
     readonly shelf?: ShelfCircuit;
     readonly inHouse?: KnownInHousePayers;
+    readonly zoneWindows?: FixedZoneWindows;
   } = {},
 ): OrderDrafting {
   const classifications = audience.classifications ?? new FixedLineClassifications();
@@ -598,6 +601,7 @@ function drafting(
     audience.salesTerms ?? new FixedSalesTerms(),
     classifications,
     audience.shelf ?? shelfCircuitOf(audience.plans ?? openPlanGate()),
+    audience.zoneWindows ?? new FixedZoneWindows(),
   );
 }
 
@@ -2164,7 +2168,11 @@ describe("PlaceOrderHandler — créneau ou échéance", () => {
 
   async function place(
     window: FulfillmentWindow | null | undefined,
-    options: { readonly global?: "slot" | "deadline"; readonly book?: DeliveryDefaultsReader } = {},
+    options: {
+      readonly global?: "slot" | "deadline";
+      readonly book?: DeliveryDefaultsReader;
+      readonly zone?: FixedZoneWindows;
+    } = {},
   ): Promise<OrderToPlace | null> {
     const sink = { placed: null as OrderToPlace | null };
     const handler = new SeeingPlaceOrderHandler(
@@ -2172,6 +2180,7 @@ describe("PlaceOrderHandler — créneau ou échéance", () => {
       drafting(pickups(), zones(TARENTAISE), {
         delivery: { ...DEFAULT_DELIVERY_AVAILABILITY, windowMode: options.global ?? "slot" },
         ...(options.book === undefined ? {} : { book: options.book }),
+        ...(options.zone === undefined ? {} : { zoneWindows: options.zone }),
       }),
       capturingRepo(sink),
       payments(),
@@ -2205,6 +2214,30 @@ describe("PlaceOrderHandler — créneau ou échéance", () => {
     );
     return sink.placed;
   }
+
+  /** Plan `plan-fenetres-par-zone.md`, D2 : la grille de la zone remplace l'adresse. */
+  it("en zone générée, juge le pro contre la grille et demande la zone livrée, au jour servi", async () => {
+    const zone = new FixedZoneWindows({
+      source: "generated",
+      slots: [{ start: "06:00", end: "07:00" }],
+      deadlines: ["06:00", "07:00"],
+    });
+    const book = new BookWithDeadlines({ slots: [{ start: null, end: "10:00" }] });
+
+    const placed = await place({ start: "06:00", end: "07:00" }, { book, zone });
+
+    expect(placed?.agreed.window).toEqual({
+      value: { start: "06:00", end: "07:00" },
+      source: "default",
+    });
+    // Le harnais « total vu » exécute la passation deux fois : chaque question vise la même zone et le même jour.
+    expect(new Set(zone.asked)).toEqual(
+      new Set([`${TARENTAISE.id}@${payload().requestedDeliveryDate ?? "-"}`]),
+    );
+    await expect(place({ start: null, end: "10:00" }, { book, zone })).rejects.toThrow(
+      SlotNotRegisteredError,
+    );
+  });
 
   it("en échéance globale, fige une fenêtre sans début", async () => {
     const placed = await place(BEFORE_TEN, { global: "deadline" });

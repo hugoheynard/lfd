@@ -118,6 +118,36 @@ describe('les réglages du retrait, de la livraison et des heures limites', () =
     ).toBe('Colette Martin a réglé les créneaux publics du point de retrait « Halles » (1 plage)');
   });
 
+  it('dit la source des fenêtres d’une zone, et le nombre de plages générées', () => {
+    const rule = {
+      weekday: null,
+      startTime: '06:00',
+      endTime: '09:00',
+      slotMinutes: 60,
+      badge: null,
+    };
+    expect(
+      sentence(
+        fact({
+          type: 'delivery_zone.windows_updated',
+          payload: { subjectLabel: 'Paris', windowSource: 'generated', rules: [rule] },
+        }),
+      ),
+    ).toBe(
+      'Colette Martin a réglé les fenêtres de livraison de la zone de livraison « Paris » : générées par la grille (1 plage)',
+    );
+    expect(
+      sentence(
+        fact({
+          type: 'delivery_zone.windows_updated',
+          payload: { subjectLabel: 'Paris', windowSource: 'commercial', rules: [rule] },
+        }),
+      ),
+    ).toBe(
+      'Colette Martin a réglé les fenêtres de livraison de la zone de livraison « Paris » : celles du commercial',
+    );
+  });
+
   it('dit l’heure limite posée, portée, supprimée', () => {
     const rule = {
       pickupAddress: null,

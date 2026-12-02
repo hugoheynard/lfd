@@ -1,4 +1,5 @@
 import {
+  DeliveryZoneGeneratedWithoutRulesError,
   DeliveryZoneWindowBadgeEmptyError,
   DeliveryZoneWindowRangeError,
   DeliveryZoneWindowRuleNotFoundError,
@@ -119,5 +120,35 @@ describe("DeliveryZoneSchedule", () => {
         rules: [MORNING, { ...MORNING, weekday: null }],
       }),
     ).toThrow(DeliveryZoneWindowRulesOverlapError);
+  });
+
+  it("refuse de générer une zone sans aucune règle", () => {
+    const schedule = commercial();
+    expect(() => schedule.generate()).toThrow(DeliveryZoneGeneratedWithoutRulesError);
+    expect(schedule.windowSource).toBe("commercial");
+  });
+
+  it("replace refuse une source générée sans règle et ne touche à rien", () => {
+    const schedule = commercial();
+    schedule.addRule(rule());
+    expect(() => schedule.replace("generated", [])).toThrow(DeliveryZoneGeneratedWithoutRulesError);
+    expect(schedule.toPersistence()).toEqual({
+      zoneId: "zone_1",
+      source: "commercial",
+      rules: [MORNING],
+    });
+  });
+
+  it("garde une zone commerciale vide : seule la source générée exige une règle", () => {
+    const schedule = commercial();
+    expect(schedule.replace("commercial", [])).toBe(false);
+  });
+
+  it("refuse de retirer la dernière règle d'une zone générée", () => {
+    const schedule = commercial();
+    schedule.addRule(rule());
+    schedule.generate();
+    expect(() => schedule.removeRule(rule())).toThrow(DeliveryZoneGeneratedWithoutRulesError);
+    expect(schedule.windowRules).toHaveLength(1);
   });
 });

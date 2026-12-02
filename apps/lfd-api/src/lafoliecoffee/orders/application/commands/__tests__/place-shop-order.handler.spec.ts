@@ -129,6 +129,7 @@ import {
   deliveryFeePromotions,
 } from "../../services/__tests__/basket-promotions.doubles.js";
 import { UnboundedNegotiatedScope } from "../../services/__tests__/negotiated-scope.doubles.js";
+import { FixedZoneWindows } from "../../services/__tests__/zone-windows.doubles.js";
 
 /**
  * **La commande sans compte**, éprouvée là où elle décide — plan
@@ -309,6 +310,7 @@ function drafting(
     salesTerms,
     new FixedLineClassifications(),
     shelf,
+    new FixedZoneWindows(),
   );
 }
 

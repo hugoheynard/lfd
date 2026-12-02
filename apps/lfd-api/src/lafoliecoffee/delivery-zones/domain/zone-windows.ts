@@ -13,7 +13,8 @@ export type ZoneWindows =
   | { readonly mode: "deadline"; readonly deadlines: readonly string[] };
 
 /**
- * **Les fenêtres générées** d'une grille pour un jour (plan
+ * **Les fenêtres générées** d'une grille pour un jour — `null` = sans jour
+ * choisi, les seules règles « tous les jours » (plan
  * `plan-fenetres-par-zone.md`, § 1 et § 3.3). Pure.
  *
  * - `slot` : chaque règle du jour découpée en morceaux
@@ -24,7 +25,7 @@ export type ZoneWindows =
  */
 export function windowsOf(
   rules: readonly DeliveryZoneWindowRule[],
-  day: Weekday,
+  day: Weekday | null,
   mode: WindowMode,
 ): ZoneWindows {
   const pieces = rules

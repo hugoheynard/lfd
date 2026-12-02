@@ -1,12 +1,19 @@
-import type { DeliveryZoneWindowsPayload, DeliveryZoneWindowsView } from "@lfd/contracts";
+import type {
+  DeliveryZoneView,
+  DeliveryZoneWindowsPayload,
+  DeliveryZoneWindowsView,
+} from "@lfd/contracts";
 
 import { DirectUnitOfWork } from "../../../../platform/database/__tests__/direct-unit-of-work.js";
+import { RecordingPublisher } from "../../../../platform/events/__tests__/recording-publisher.js";
 import {
+  DeliveryZoneGeneratedWithoutRulesError,
   DeliveryZoneNotFoundError,
   DeliveryZoneWindowRulesOverlapError,
   DeliveryZoneWindowStepError,
 } from "../../domain/delivery-zone-errors.js";
 import { DeliveryZoneSchedule } from "../../domain/delivery-zone-schedule.js";
+import { DeliveryZoneRepository } from "../../domain/delivery-zone.repository.js";
 import { DeliveryZoneScheduleRepository } from "../../domain/ports/delivery-zone-schedule.repository.js";
 import { DeliveryZoneWindowsReader } from "../../domain/ports/delivery-zone-windows.reader.js";
 import { GetDeliveryZoneWindowsHandler } from "../get-delivery-zone-windows.handler.js";
@@ -55,10 +62,51 @@ class StoredWindows extends DeliveryZoneWindowsReader {
 const emptyZone = (): DeliveryZoneSchedule =>
   DeliveryZoneSchedule.reconstitute({ zoneId: ZONE_ID, source: "commercial", rules: [] });
 
-function save(schedules: StoredSchedules, payload: DeliveryZoneWindowsPayload): Promise<void> {
-  return new SaveDeliveryZoneWindowsHandler(schedules, new DirectUnitOfWork()).execute(
-    new SaveDeliveryZoneWindowsCommand(ZONE_ID, payload),
-  );
+/** La zone `zone_1`, seule connue ; le reste du port n'est pas lu par l'enregistrement. */
+class KnownZone extends DeliveryZoneRepository {
+  private readonly zone: DeliveryZoneView = {
+    id: ZONE_ID,
+    postalPrefixes: ["73"],
+    label: "Tarentaise",
+    fee: { mode: "amount", cents: 500 },
+  };
+
+  list(): Promise<readonly DeliveryZoneView[]> {
+    return Promise.resolve([this.zone]);
+  }
+
+  findById(id: string): Promise<DeliveryZoneView | null> {
+    return Promise.resolve(id === ZONE_ID ? this.zone : null);
+  }
+
+  resolveForPostalCode(): Promise<DeliveryZoneView | null> {
+    return Promise.resolve(this.zone);
+  }
+
+  create(): Promise<string> {
+    return Promise.reject(new Error("non utilisé"));
+  }
+
+  update(): Promise<boolean> {
+    return Promise.reject(new Error("non utilisé"));
+  }
+
+  remove(): Promise<void> {
+    return Promise.reject(new Error("non utilisé"));
+  }
+}
+
+function save(
+  schedules: StoredSchedules,
+  payload: DeliveryZoneWindowsPayload,
+  events: RecordingPublisher = new RecordingPublisher(),
+): Promise<void> {
+  return new SaveDeliveryZoneWindowsHandler(
+    new KnownZone(),
+    schedules,
+    events,
+    new DirectUnitOfWork(),
+  ).execute(new SaveDeliveryZoneWindowsCommand(ZONE_ID, payload));
 }
 
 describe("SaveDeliveryZoneWindowsHandler", () => {
@@ -85,6 +133,46 @@ describe("SaveDeliveryZoneWindowsHandler", () => {
     await expect(
       save(new StoredSchedules(null), { source: "generated", rules: [] }),
     ).rejects.toBeInstanceOf(DeliveryZoneNotFoundError);
+  });
+
+  it("publie la grille enregistrée au journal, sous le nom de la zone", async () => {
+    const events = new RecordingPublisher();
+    await save(new StoredSchedules(emptyZone()), { source: "generated", rules: [MORNING] }, events);
+    expect(events.traced.map((event) => event.journalFact())).toEqual([
+      {
+        type: "delivery_zone.windows_updated",
+        subjectType: "delivery_zone",
+        subjectId: ZONE_ID,
+        payload: { subjectLabel: "Tarentaise", windowSource: "generated", rules: [MORNING] },
+      },
+    ]);
+  });
+
+  it("ne publie rien quand la grille est déjà celle-là", async () => {
+    const stored = DeliveryZoneSchedule.reconstitute({
+      zoneId: ZONE_ID,
+      source: "generated",
+      rules: [MORNING],
+    });
+    const events = new RecordingPublisher();
+    await save(new StoredSchedules(stored), { source: "generated", rules: [MORNING] }, events);
+    expect(events.traced).toEqual([]);
+  });
+
+  it("ne publie rien quand l'enregistrement est refusé", async () => {
+    const events = new RecordingPublisher();
+    await expect(
+      save(new StoredSchedules(emptyZone()), { source: "generated", rules: [] }, events),
+    ).rejects.toBeInstanceOf(DeliveryZoneGeneratedWithoutRulesError);
+    expect(events.traced).toEqual([]);
+  });
+
+  it("refuse une zone générée sans règle, sans rien écrire (409)", async () => {
+    const schedules = new StoredSchedules(emptyZone());
+    await expect(save(schedules, { source: "generated", rules: [] })).rejects.toBeInstanceOf(
+      DeliveryZoneGeneratedWithoutRulesError,
+    );
+    expect(schedules.written).toEqual([]);
   });
 
   it("refuse un chevauchement sans rien écrire", async () => {

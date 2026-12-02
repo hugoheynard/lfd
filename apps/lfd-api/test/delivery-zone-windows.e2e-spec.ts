@@ -94,6 +94,15 @@ describe("GET|PUT /admin/delivery-zones/:id/windows", () => {
     expect(await windows(zoneId)).toEqual({ zoneId, source: "commercial", rules: [] });
   });
 
+  it("refuse une zone générée sans aucune plage (409)", async () => {
+    const zoneId = await seedZone();
+    await staff()
+      .put(`/admin/delivery-zones/${zoneId}/windows`)
+      .send({ source: "generated", rules: [] })
+      .expect(409);
+    expect(await windows(zoneId)).toEqual({ zoneId, source: "commercial", rules: [] });
+  });
+
   it("une zone inconnue est un 404", async () => {
     await staff().get("/admin/delivery-zones/zone_absente/windows").expect(404);
     await staff()

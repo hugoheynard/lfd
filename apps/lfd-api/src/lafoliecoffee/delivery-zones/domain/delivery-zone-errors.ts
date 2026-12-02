@@ -90,3 +90,16 @@ export class DeliveryZoneWindowRuleNotFoundError extends ResourceNotFoundError {
     );
   }
 }
+
+/**
+ * Une zone générée sans aucune plage (**409**) : ses clients ne pourraient
+ * demander aucune fenêtre, et toute livraison y serait refusée.
+ */
+export class DeliveryZoneGeneratedWithoutRulesError extends BusinessError {
+  constructor() {
+    super(
+      "delivery_zone.windows.generated_without_rules",
+      "Une zone aux fenêtres générées doit avoir au moins une plage : ajoutez-en une, ou laissez les fenêtres au commercial.",
+    );
+  }
+}

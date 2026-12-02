@@ -50,8 +50,10 @@ créneau et la fin du dernier compris (Hugo, 2026-12-02).
 - **D6 — Les paniers récurrents restent honorés** tels qu'ouverts
   (`SUBSCRIPTION_WINDOW`, décision du 2026-11-24) : une zone qui change de
   grille ne refuse pas leurs échéances.
-- **D7 — Seule la passation juge**, comme aujourd'hui : une commande déjà
-  passée n'est jamais relue contre la nouvelle grille.
+- **D7 — Seules la passation et la révision jugent** : une commande déjà
+  passée n'est jamais relue d'office ; une révision repasse par la même
+  composition et se juge contre la grille du moment, comme É12 la juge
+  contre l'adresse (tranché le 2026-12-02 pendant le bâti, à confirmer par Hugo).
 
 ## 3. Partie technique
 
@@ -120,10 +122,10 @@ catalogue lit `delivery_zones` ; si oui, ranger les deux colonnes neuves.
 ### 3.4 La lecture qui juge
 
 Le propriétaire de la zone publie une lecture nommée
-`ZoneWindowsReader.forAddress(addressId, day)` :
+`ZoneWindowsReader.forZone(zoneId, day)` (déclarée par les commandes, implémentée par les zones ; la zone est celle que la règle des frais a déjà résolue depuis le code postal livré, ce qui couvre le particulier sans carnet) :
 `{ source: "commercial" } | { source: "generated", slots, deadlines }`.
 
-`DeliveryDefaults` (commandes) la compose : en `generated`, ses `slots` et
+La fonction pure `windowsOfDay(defaults, zone)` la compose : en `generated`, ses `slots` et
 `deadlines` remplacent ceux de `delivery_specs`. Dans `ensureRegisteredWindow`,
 le requérant jugé devient **`pro`, ou tout requérant d'une zone générée**
 (D2) ; `subscription` reste exempté (D6).

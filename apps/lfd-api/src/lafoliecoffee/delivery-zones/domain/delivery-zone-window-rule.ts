@@ -75,7 +75,8 @@ export class DeliveryZoneWindowRule {
   }
 
   /** La règle vaut-elle ce jour ? Une règle sans jour vaut tous les jours. */
-  appliesOn(day: Weekday): boolean {
+  appliesOn(day: Weekday | null): boolean {
+    // Sans jour choisi, seules les règles « tous les jours » valent.
     return this.weekday === null || this.weekday === day;
   }
 

@@ -2,6 +2,7 @@ import type { DeliveryWindowSource } from "@lfd/contracts";
 
 import { sameStructure } from "../../../platform/shared/equality/same-structure.js";
 import {
+  DeliveryZoneGeneratedWithoutRulesError,
   DeliveryZoneWindowRuleNotFoundError,
   DeliveryZoneWindowRulesOverlapError,
 } from "./delivery-zone-errors.js";
@@ -24,6 +25,9 @@ export interface DeliveryZoneScheduleState {
  * L'invariant de l'agrégat est le **chevauchement** : deux règles qui visent le
  * même jour à la même heure offriraient la même fenêtre deux fois. Les refus
  * qui ne regardent qu'une règle vivent dans {@link DeliveryZoneWindowRule}.
+ *
+ * Une zone générée a toujours au moins une règle : sans elle, aucune fenêtre ne
+ * serait proposée et toute livraison de la zone serait refusée.
  *
  * Changer de source n'efface rien (D3) : `keepCommercial()` garde les règles,
  * prêtes pour un retour en `generated`.
@@ -63,8 +67,13 @@ export class DeliveryZoneSchedule {
     return this.rules;
   }
 
-  /** La zone tire ses fenêtres de sa grille (D2). */
+  /**
+   * La zone tire ses fenêtres de sa grille (D2).
+   *
+   * @throws {DeliveryZoneGeneratedWithoutRulesError} la grille n'a aucune règle.
+   */
   generate(): void {
+    assertGeneratable(this.rules);
     this.source = "generated";
   }
 
@@ -80,13 +89,20 @@ export class DeliveryZoneSchedule {
     this.rules = next;
   }
 
-  /** @throws {DeliveryZoneWindowRuleNotFoundError} la règle n'est pas dans la grille. */
+  /**
+   * @throws {DeliveryZoneWindowRuleNotFoundError} la règle n'est pas dans la grille.
+   * @throws {DeliveryZoneGeneratedWithoutRulesError} c'est la dernière règle d'une zone générée.
+   */
   removeRule(rule: DeliveryZoneWindowRule): void {
     const index = this.rules.findIndex((candidate) => candidate.equals(rule));
     if (index === -1) {
       throw new DeliveryZoneWindowRuleNotFoundError(rule.label());
     }
-    this.rules = this.rules.filter((_, i) => i !== index);
+    const next = this.rules.filter((_, i) => i !== index);
+    if (this.source === "generated") {
+      assertGeneratable(next);
+    }
+    this.rules = next;
   }
 
   /**
@@ -95,17 +111,21 @@ export class DeliveryZoneSchedule {
    * sur l'ensemble.
    *
    * @throws {DeliveryZoneWindowRulesOverlapError} deux des règles données se chevauchent.
+   * @throws {DeliveryZoneGeneratedWithoutRulesError} une source générée sans aucune règle.
    * @returns `false` quand la grille est déjà celle-là : rien n'a changé.
    */
   replace(source: DeliveryWindowSource, rules: readonly DeliveryZoneWindowRule[]): boolean {
     assertNoOverlap(rules);
+    if (source === "generated") {
+      assertGeneratable(rules);
+    }
     const before = this.toPersistence();
+    this.rules = [...rules];
     if (source === "generated") {
       this.generate();
     } else {
       this.keepCommercial();
     }
-    this.rules = [...rules];
     return !sameStructure(before, this.toPersistence());
   }
 
@@ -115,6 +135,13 @@ export class DeliveryZoneSchedule {
       source: this.source,
       rules: this.rules.map((rule) => rule.toPersistence()),
     };
+  }
+}
+
+/** Une grille générée offre au moins une fenêtre. */
+function assertGeneratable(rules: readonly DeliveryZoneWindowRule[]): void {
+  if (rules.length === 0) {
+    throw new DeliveryZoneGeneratedWithoutRulesError();
   }
 }
 
