@@ -174,13 +174,27 @@ Droits : `delivery_fee`, comme le reste des zones.
 
 ## 6. Reste à faire (relevé au bâti, 2026-12-02)
 
-- La liste des zones du back-office ne montre pas leur source : ajouter
-  `windowSource` à `GET /admin/delivery-zones`.
-- Le back-office lit la zone d'un code postal par la route publique de Z3, un
-  appel par code postal ; une lecture admin serait plus nette.
-- Boutique : la ligne d'une adresse du carnet affiche encore sa fenêtre du
-  commercial en zone générée (le choix, lui, est juste).
-- Fiche client : une adresse sans fenêtre du commercial en zone générée reste
-  dite « pas utilisable pour les commandes » — à revoir avec `isOrderable`.
+- ~~La liste des zones du back-office ne montre pas leur source~~ — fait le
+  2026-12-02 (non commité) : `GET /admin/delivery-zones` rend
+  `AdminDeliveryZoneListView` (`windowSource` en plus, lu par le port étroit
+  `DeliveryZoneWindowSourcesReader` ; `AdminDeliveryZoneView`, que le frais lit,
+  ne bouge pas) ; pastille « Fenêtres générées » dans la liste, relue après
+  l'enregistrement d'une grille.
+- ~~Le back-office lit la zone d'un code postal par la route publique de Z3~~ —
+  fait le 2026-12-02 : `GET /admin/delivery-zones/window-sources?postalCodes=…`
+  (plusieurs codes en un appel, `delivery_fee:read` **ou**
+  `b2b_companies:read`, le droit de la fiche client), par
+  `DeliveryZoneOfPostalCodeReader` + `ZoneWindowsReader`.
+- ~~Boutique : la ligne d'une adresse du carnet affiche encore sa fenêtre du
+  commercial~~ — fait le 2026-12-02 : le dialogue lit la zone de chaque code
+  postal du carnet par la route publique de Z3 (gardée le temps de l'onglet
+  par `DeliveryDayWindowsGateway`) et tait la fenêtre en zone générée.
+- ~~Fiche client : « pas utilisable pour les commandes »~~ — fait le
+  2026-12-02 : `isUsable` (`company-addresses-card`) tient une adresse en zone
+  générée pour utilisable. Reste : « Mon compte » de la boutique
+  (`legacy/profil/adresses-section`) monte la même carte sans
+  `replacedWindowsAddressIds`, et y dit encore « pas utilisable ». La règle
+  n'existe qu'à l'écran (ni `isOrderable`, qui juge la carte des sites, ni la
+  passation, qui juge la grille depuis Z2).
 - `pnpm gate e2e-durations` : trois suites neuves sans durée ;
   `pnpm tool e2e:durations-from-ci` après un passage vert de la CI.

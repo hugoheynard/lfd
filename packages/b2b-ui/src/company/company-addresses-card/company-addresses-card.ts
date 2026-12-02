@@ -164,11 +164,16 @@ export class CompanyAddressesCard {
   }
 
   /**
-   * Commandable seulement si une heure de livraison est déclarée : un créneau,
-   * ou une échéance préférée.
+   * Commandable seulement si une heure de livraison est proposée : celles de
+   * sa zone quand elle les génère (elles remplacent celles de l'adresse), sinon
+   * un créneau ou une échéance préférée inscrits par le commercial.
    */
   protected isUsable(address: DeliveryAddressView): boolean {
-    return hasPreferredSlot(address.specs) || hasPreferredDeadline(address.specs.deadlines);
+    return (
+      this.windowsReplaced(address) ||
+      hasPreferredSlot(address.specs) ||
+      hasPreferredDeadline(address.specs.deadlines)
+    );
   }
 
   /** L'adresse se demande-t-elle par échéance ? La sienne, sinon le réglage général. */

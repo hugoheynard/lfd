@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import type { DeliveryAddressView, DeliveryDayWindowsView } from '@lfd/contracts';
+import type { DeliveryAddressView, PostalCodeWindowSourceView } from '@lfd/contracts';
 import { describe, expect, it } from 'vitest';
 
 import { DeliveryZonesService } from '../../b2b/reglages/delivery-zones.service';
@@ -26,22 +26,35 @@ const address = (id: string, codePostal: string): DeliveryAddressView => ({
   },
 });
 
-class FakeZones {
-  readonly asked: string[] = [];
-  constructor(private readonly answers: Record<string, DeliveryDayWindowsView | 'fail'>) {}
+type Answer = 'generated' | 'commercial';
 
-  dayWindows(postalCode: string): Promise<DeliveryDayWindowsView> {
-    this.asked.push(postalCode);
-    const answer = this.answers[postalCode] ?? { zoneId: null, source: 'commercial' };
-    return answer === 'fail' ? Promise.reject(new Error('hors ligne')) : Promise.resolve(answer);
+class FakeZones {
+  readonly asked: (readonly string[])[] = [];
+  constructor(
+    private readonly answers: Record<string, Answer>,
+    private readonly fails = false,
+  ) {}
+
+  windowSources(postalCodes: readonly string[]): Promise<readonly PostalCodeWindowSourceView[]> {
+    this.asked.push(postalCodes);
+    if (this.fails) {
+      return Promise.reject(new Error('hors ligne'));
+    }
+    return Promise.resolve(
+      postalCodes.map((postalCode) => {
+        const source = this.answers[postalCode] ?? 'commercial';
+        return { postalCode, zoneId: source === 'generated' ? 'zone_1' : null, source };
+      }),
+    );
   }
 }
 
 async function settle(
-  answers: Record<string, DeliveryDayWindowsView | 'fail'>,
+  answers: Record<string, Answer>,
   deliveries: readonly DeliveryAddressView[],
+  fails = false,
 ): Promise<{ ids: ReadonlySet<string>; zones: FakeZones }> {
-  const zones = new FakeZones(answers);
+  const zones = new FakeZones(answers, fails);
   TestBed.configureTestingModule({
     providers: [ReplacedWindowsAddresses, { provide: DeliveryZonesService, useValue: zones }],
   });
@@ -53,12 +66,7 @@ async function settle(
   return { ids: reader.ids(), zones };
 }
 
-const GENERATED: DeliveryDayWindowsView = {
-  zoneId: 'zone_1',
-  source: 'generated',
-  slots: [],
-  deadlines: [],
-};
+const GENERATED: Answer = 'generated';
 
 describe('ReplacedWindowsAddresses — les adresses en zone générée', () => {
   it('ne retient que les adresses dont le code postal tombe dans une zone générée', async () => {
@@ -70,14 +78,24 @@ describe('ReplacedWindowsAddresses — les adresses en zone générée', () => {
     expect([...ids]).toEqual(['a']);
   });
 
-  it('lit chaque code postal une seule fois', async () => {
-    const { zones } = await settle({}, [address('a', '73150'), address('b', '73150')]);
+  it('lit tous les codes postaux en un appel, chacun une fois', async () => {
+    const { zones } = await settle({}, [
+      address('a', '73150'),
+      address('b', '73150'),
+      address('c', '73000'),
+    ]);
 
-    expect(zones.asked).toEqual(['73150']);
+    expect(zones.asked).toEqual([['73150', '73000']]);
+  });
+
+  it('sans adresse, aucun appel', async () => {
+    const { zones } = await settle({}, []);
+
+    expect(zones.asked).toEqual([]);
   });
 
   it('une lecture en échec laisse l’adresse telle quelle', async () => {
-    const { ids } = await settle({ '73150': 'fail' }, [address('a', '73150')]);
+    const { ids } = await settle({ '73150': GENERATED }, [address('a', '73150')], true);
 
     expect(ids.size).toBe(0);
   });

@@ -36,6 +36,9 @@ import { PrismaDeliveryZoneScheduleRepository } from "./infrastructure/prisma-de
 import { PrismaDeliveryZoneWindowsReader } from "./infrastructure/prisma-delivery-zone-windows.reader.js";
 import { ZoneWindowsReader } from "../orders/domain/ports/zone-windows.reader.js";
 import { PrismaZoneWindowsReader } from "./infrastructure/prisma-zone-windows.reader.js";
+import { ListPostalCodeWindowSourcesHandler } from "./application/list-postal-code-window-sources.handler.js";
+import { DeliveryZoneWindowSourcesReader } from "./domain/ports/delivery-zone-window-sources.reader.js";
+import { PrismaDeliveryZoneWindowSourcesReader } from "./infrastructure/prisma-delivery-zone-window-sources.reader.js";
 
 /**
  * **Zones de livraison** (globales) — code postal → frais de livraison. Exporte
@@ -77,6 +80,8 @@ import { PrismaZoneWindowsReader } from "./infrastructure/prisma-zone-windows.re
     GetDeliveryDayWindowsHandler,
     SaveDeliveryZoneWindowsHandler,
     { provide: ZoneWindowsReader, useClass: PrismaZoneWindowsReader },
+    { provide: DeliveryZoneWindowSourcesReader, useClass: PrismaDeliveryZoneWindowSourcesReader },
+    ListPostalCodeWindowSourcesHandler,
   ],
   exports: [
     DeliveryZoneRepository,

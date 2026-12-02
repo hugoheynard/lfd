@@ -3,6 +3,7 @@ import { provideRouter, Router } from '@angular/router';
 import {
   DEFAULT_DELIVERY_AVAILABILITY,
   DEFAULT_DELIVERY_PRICING,
+  type AdminDeliveryZoneListView,
   type AdminDeliveryZoneView,
   type DeliveryAvailabilityView,
   type DeliveryPricingView,
@@ -38,7 +39,7 @@ class RecordingPanels {
 interface Setup {
   readonly open?: Pick<DeliveryAvailabilityView, 'openToB2b' | 'openToB2c'>;
   readonly pricing?: DeliveryPricingView;
-  readonly zones?: readonly AdminDeliveryZoneView[];
+  readonly zones?: readonly (AdminDeliveryZoneView | AdminDeliveryZoneListView)[];
 }
 
 let mounted: HTMLElement | null = null;
@@ -213,5 +214,34 @@ describe('DeliveryZonesSection — le réglage global et les remplacements (0b)'
     );
     expect(badges).toContain('Pros : livraison offerte dès 120,00 € HT');
     expect(badges.some((b) => b?.includes('50,00'))).toBe(false);
+  });
+});
+
+describe('DeliveryZonesSection — la source des fenêtres', () => {
+  const ZONE: AdminDeliveryZoneListView = {
+    id: 'zone_1',
+    postalPrefixes: ['73150'],
+    label: 'Val d’Isère',
+    fee: { mode: 'amount', cents: 2_000 },
+    audienceTerms: {
+      b2b: { fee: null, freeDeliveryThresholdCents: null },
+      b2c: { fee: null, freeDeliveryThresholdCents: null },
+    },
+    windowSource: 'generated',
+  };
+
+  it('une zone qui génère ses fenêtres porte la pastille', async () => {
+    await mount('/reglages/livraison/zones', ['delivery_fee:read'], { zones: [ZONE] });
+
+    expect(mounted?.querySelector('[data-zone-generated]')).not.toBeNull();
+    expect(text()).toContain('Fenêtres générées');
+  });
+
+  it('une zone du commercial n’en porte pas', async () => {
+    await mount('/reglages/livraison/zones', ['delivery_fee:read'], {
+      zones: [{ ...ZONE, windowSource: 'commercial' }],
+    });
+
+    expect(mounted?.querySelector('[data-zone-generated]')).toBeNull();
   });
 });

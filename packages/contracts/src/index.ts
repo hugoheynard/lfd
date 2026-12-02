@@ -1379,6 +1379,7 @@ export {
   UNCOVERED_POSTAL_CODE_COMPANIES_SHOWN,
 } from "./delivery-zone.js";
 export type {
+  AdminDeliveryZoneListView,
   AdminDeliveryZoneView,
   AudienceDeliveryZoneView,
   DeliveryZonePayload,
@@ -1399,6 +1400,7 @@ export type {
   DeliveryZoneWindowRulePayload,
   DeliveryZoneWindowsPayload,
   DeliveryZoneWindowsView,
+  PostalCodeWindowSourceView,
 } from "./delivery-zone-windows.js";
 export {
   staffResourceSchema,

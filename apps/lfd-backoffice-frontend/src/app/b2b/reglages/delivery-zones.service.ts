@@ -3,17 +3,17 @@ import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import type {
-  AdminDeliveryZoneView,
+  AdminDeliveryZoneListView,
   AudienceDeliveryZoneView,
   CreatedDeliveryZoneResponse,
   DeliveryPricingPatch,
   DeliveryPricingView,
   CustomerAudience,
-  DeliveryDayWindowsView,
   DeliveryZoneWindowsPayload,
   DeliveryZoneWindowsView,
   DeliveryZonePayload,
   DeliveryZoneView,
+  PostalCodeWindowSourceView,
   UncoveredPostalCodeView,
 } from '@lfd/contracts';
 
@@ -57,9 +57,9 @@ export class DeliveryZonesService {
    * Les zones AVEC leurs remplacements par audience (staff, plan
    * `frais-et-livraison-offerte.md`) — ce que la route publique ne sert pas.
    */
-  listAdmin(): Promise<readonly AdminDeliveryZoneView[]> {
+  listAdmin(): Promise<readonly AdminDeliveryZoneListView[]> {
     return firstValueFrom(
-      this.http.get<readonly AdminDeliveryZoneView[]>(`${B2B_API_BASE}/admin/delivery-zones`),
+      this.http.get<readonly AdminDeliveryZoneListView[]>(`${B2B_API_BASE}/admin/delivery-zones`),
     );
   }
 
@@ -129,15 +129,16 @@ export class DeliveryZonesService {
   }
 
   /**
-   * Les fenêtres qu'un code postal livré propose un jour donné (route
-   * publique de la boutique, `YYYY-MM-DD`) : la zone s'y résout au serveur, par
-   * la règle des frais — la même lecture que la passation.
+   * La source des fenêtres de la zone de chaque code postal, en un appel
+   * (staff, `delivery_fee:read` ou `b2b_companies:read`) : la zone s'y résout
+   * au serveur par la règle des frais — la même lecture que la passation.
    */
-  dayWindows(postalCode: string, day: string): Promise<DeliveryDayWindowsView> {
+  windowSources(postalCodes: readonly string[]): Promise<readonly PostalCodeWindowSourceView[]> {
     return firstValueFrom(
-      this.http.get<DeliveryDayWindowsView>(`${B2B_API_BASE}/delivery-zones/windows`, {
-        params: { postalCode, day },
-      }),
+      this.http.get<readonly PostalCodeWindowSourceView[]>(
+        `${B2B_API_BASE}/admin/delivery-zones/window-sources`,
+        { params: { postalCodes: postalCodes.join(',') } },
+      ),
     );
   }
 }

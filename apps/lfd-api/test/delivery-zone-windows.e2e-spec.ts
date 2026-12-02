@@ -8,7 +8,12 @@
  * règles (D3), les refus du domaine sortent avec leur statut, et les CHECK de
  * la base refusent une règle écrite hors du domaine.
  */
-import type { CreatedDeliveryZoneResponse, DeliveryZoneWindowsView } from "@lfd/contracts";
+import type {
+  AdminDeliveryZoneListView,
+  CreatedDeliveryZoneResponse,
+  DeliveryZoneWindowsView,
+  PostalCodeWindowSourceView,
+} from "@lfd/contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { bootstrapE2e, E2E_STAFF_SUB, jsonBody, type E2eContext } from "./e2e-harness.js";
@@ -123,5 +128,46 @@ describe("GET|PUT /admin/delivery-zones/:id/windows", () => {
         data: { id: "dzwin_bad", zoneId, startTime: "09:00", endTime: "07:00", slotMinutes: 60 },
       }),
     ).rejects.toThrow(/delivery_zone_window_rules/u);
+  });
+});
+
+describe("la source des fenêtres, lue par le back-office", () => {
+  it("la liste des zones porte la source de chacune", async () => {
+    const zoneId = await seedZone();
+    await staff()
+      .put(`/admin/delivery-zones/${zoneId}/windows`)
+      .send({ source: "generated", rules: [MORNING] })
+      .expect(204);
+
+    const zones = jsonBody<AdminDeliveryZoneListView[]>(
+      await staff().get("/admin/delivery-zones").expect(200),
+    );
+    expect(zones.map((zone) => [zone.id, zone.windowSource])).toEqual([[zoneId, "generated"]]);
+  });
+
+  it("rend la source de la zone de plusieurs codes postaux en un appel", async () => {
+    const zoneId = await seedZone();
+    await staff()
+      .put(`/admin/delivery-zones/${zoneId}/windows`)
+      .send({ source: "generated", rules: [MORNING] })
+      .expect(204);
+
+    const view = jsonBody<PostalCodeWindowSourceView[]>(
+      await staff()
+        .get("/admin/delivery-zones/window-sources")
+        .query({ postalCodes: "73150, 99999,73150" })
+        .expect(200),
+    );
+    expect(view).toEqual([
+      { postalCode: "73150", zoneId, source: "generated" },
+      { postalCode: "99999", zoneId: null, source: "commercial" },
+    ]);
+  });
+
+  it("refuse un appel sans code postal (400)", async () => {
+    await staff()
+      .get("/admin/delivery-zones/window-sources")
+      .query({ postalCodes: " , " })
+      .expect(400);
   });
 });

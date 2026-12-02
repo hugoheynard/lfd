@@ -532,6 +532,42 @@ describe('DeliveryAddressDialog', () => {
       expect(closed).toEqual([]);
     });
 
+    it('la rangée tait la fenêtre du commercial que la zone remplace', () => {
+      const { fixture } = boot(
+        [address({ id: 'a', isDefault: true, specs: SLOTTED })],
+        null,
+        'slot',
+        false,
+        DAY,
+        new FixedDayWindows(GRID),
+      );
+
+      expect(rows(fixture)[0]?.querySelector('.window')).toBeNull();
+    });
+
+    it('hors zone générée, la rangée garde la fenêtre du commercial', () => {
+      const { fixture } = boot([address({ id: 'a', isDefault: true, specs: SLOTTED })]);
+
+      expect(rows(fixture)[0]?.querySelector('.window')).not.toBeNull();
+    });
+
+    it('lit la zone de chaque code postal du carnet une seule fois', () => {
+      const windows = new FixedDayWindows(COMMERCIAL);
+      boot(
+        [
+          address({ id: 'a', isDefault: true, specs: SLOTTED }),
+          address({ id: 'b', isDefault: false, specs: SLOTTED }),
+        ],
+        null,
+        'slot',
+        false,
+        DAY,
+        windows,
+      );
+
+      expect(windows.asked).toEqual([`73150@${DAY}`]);
+    });
+
     it('n’interroge pas la zone tant que le code postal tapé est incomplet', () => {
       const windows = new FixedDayWindows(GRID);
       const { fixture } = boot([], null, 'slot', true, DAY, windows);

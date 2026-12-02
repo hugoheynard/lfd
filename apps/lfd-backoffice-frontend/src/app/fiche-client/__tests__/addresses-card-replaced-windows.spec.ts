@@ -39,7 +39,7 @@ const ADRESSE: DeliveryAddressView = {
   />`,
 })
 class Host {
-  readonly deliveries = [ADRESSE];
+  readonly deliveries: readonly DeliveryAddressView[] = [ADRESSE];
   readonly replaced = input<ReadonlySet<string>>(new Set<string>());
 }
 
@@ -74,5 +74,44 @@ describe('carte adresses — fenêtres remplacées par la zone', () => {
 
     expect(host.querySelector('[data-windows-replaced]')).toBeNull();
     expect(host.textContent).not.toContain('remplacées par la zone');
+  });
+});
+
+/** Une adresse sans aucune heure inscrite par le commercial. */
+const SANS_HEURE: DeliveryAddressView = {
+  ...ADRESSE,
+  specs: { ...ADRESSE.specs, deadlines: { mode: 'everyday', times: [] } },
+};
+
+@Component({
+  imports: [CompanyAddressesCard],
+  template: `<lfd-company-addresses-card
+    [deliveries]="deliveries"
+    [replacedWindowsAddressIds]="replaced()"
+  />`,
+})
+class BareHost {
+  readonly deliveries: readonly DeliveryAddressView[] = [SANS_HEURE];
+  readonly replaced = input<ReadonlySet<string>>(new Set<string>());
+}
+
+function bare(replaced: ReadonlySet<string>): string {
+  const fixture = TestBed.createComponent(BareHost);
+  fixture.componentRef.setInput('replaced', replaced);
+  fixture.detectChanges();
+  return (fixture.nativeElement as HTMLElement).textContent ?? '';
+}
+
+describe('carte adresses — utilisable pour les commandes', () => {
+  beforeEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  it('sans heure du commercial, en zone générée : utilisable, la zone propose les siennes', () => {
+    expect(bare(new Set(['addr_1']))).not.toContain('pas utilisable pour les commandes');
+  });
+
+  it('sans heure du commercial, hors zone générée : pas utilisable', () => {
+    expect(bare(new Set())).toContain('pas utilisable pour les commandes');
   });
 });

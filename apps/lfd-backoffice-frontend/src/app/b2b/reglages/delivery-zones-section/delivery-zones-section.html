@@ -84,6 +84,9 @@
                 @for (badge of zoneBadges(zone); track badge.content) {
                   <fold-badge [content]="badge.content" [variant]="badge.variant" />
                 }
+                @if (generatesWindows(zone)) {
+                  <fold-badge content="Fenêtres générées" variant="info" data-zone-generated />
+                }
               </div>
 
               <div class="zone-actions">
@@ -96,7 +99,7 @@
                     emphasis="soft"
                     intent="neutral"
                     icon="clock"
-                    (click)="openWindows(zone)"
+                    (click)="void openWindows(zone)"
                     data-zone-windows
                   >
                     Fenêtres

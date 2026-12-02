@@ -72,3 +72,16 @@ export type DeliveryDayWindowsView =
       readonly slots: readonly FulfillmentWindow[];
       readonly deadlines: readonly string[];
     };
+
+/**
+ * **La source des fenêtres de la zone d'un code postal**
+ * (`GET /admin/delivery-zones/window-sources?postalCodes=…`) — ce que la fiche
+ * client lit pour griser les fenêtres du commercial qu'une zone générée
+ * remplace. La zone se résout par la règle des frais, comme à la passation ;
+ * `zoneId` nul = aucune zone ne couvre le code postal (`commercial`).
+ */
+export interface PostalCodeWindowSourceView {
+  readonly postalCode: string;
+  readonly zoneId: string | null;
+  readonly source: DeliveryWindowSource;
+}

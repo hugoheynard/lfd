@@ -8,11 +8,9 @@ import { DeliveryZonesService } from '../../b2b/reglages/delivery-zones.service'
  * `plan-fenetres-par-zone.md`, § 3.5) : leurs fenêtres du commercial ne sont
  * plus proposées, et la fiche les grise.
  *
- * Lu par la route publique de la boutique (`GET /delivery-zones/windows`),
- * la seule qui résout la zone d'un code postal par la règle des frais — la
- * passation lit la même. La source ne dépend pas du jour ; la route en
- * demande un, on lui passe aujourd'hui. Un code postal lu une fois par jeu
- * d'adresses : une société a rarement plus d'une poignée de codes.
+ * Lu par `GET /admin/delivery-zones/window-sources`, en un appel pour tous
+ * les codes postaux des adresses : la zone s'y résout par la règle des frais,
+ * celle que la passation lit. Ouverte au droit de la fiche client.
  *
  * ⚠️ Un échec se tait : la fiche montre alors les fenêtres telles quelles,
  * comme avant le chantier. Ce n'est qu'une mention — la passation juge.
@@ -36,23 +34,21 @@ export class ReplacedWindowsAddresses {
 
   private async read(addresses: readonly DeliveryAddressView[]): Promise<void> {
     const generation = ++this.generation;
-    const day = new Date().toLocaleDateString('sv-SE');
     const codes = [...new Set(addresses.map((address) => address.codePostal.trim()))].filter(
       (code) => code !== '',
     );
     const generated = new Set<string>();
-    await Promise.all(
-      codes.map(async (code) => {
-        try {
-          const view = await this.zones.dayWindows(code, day);
+    if (codes.length > 0) {
+      try {
+        for (const view of await this.zones.windowSources(codes)) {
           if (view.source === 'generated') {
-            generated.add(code);
+            generated.add(view.postalCode);
           }
-        } catch {
-          // Une lecture perdue laisse l'adresse telle quelle (cf. JSDoc).
         }
-      }),
-    );
+      } catch {
+        // Une lecture perdue laisse les adresses telles quelles (cf. JSDoc).
+      }
+    }
     if (generation === this.generation) {
       this.ids.set(
         new Set(

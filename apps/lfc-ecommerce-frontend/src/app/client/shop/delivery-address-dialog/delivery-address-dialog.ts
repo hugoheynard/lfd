@@ -29,6 +29,7 @@ import {
   FoldPanelHostService,
   FoldPanelRef,
 } from 'fold-ng';
+import type { Subscription } from 'rxjs';
 
 import { addressAt, ClientAddresses } from '../../client-addresses.service';
 import { fill } from '../../copy/client-copy.service';
@@ -88,7 +89,7 @@ interface Entry {
   readonly fee: string;
   /** `true` quand le code postal ne tombe dans aucune zone servie. */
   readonly outOfZone: boolean;
-  /** La fenêtre que le CARNET déclare, ou `''`. */
+  /** La fenêtre que le CARNET déclare, ou `''` — et `''` en zone générée, qui la remplace. */
   readonly window: string;
   readonly isDefault: boolean;
   readonly selected: boolean;
@@ -240,32 +241,56 @@ export class DeliveryAddressDialog {
         this.picked.set(book.find((address) => address.isDefault)?.id ?? null);
       }
     });
-    // Les heures de la zone livrée ce jour-là (lot Z3), relues quand le code
-    // postal ou le jour change.
+    // Les heures de la zone de chaque adresse du carnet ce jour-là (lot Z3) :
+    // la réponse sert le choix de l'heure ET la rangée, qui tait la fenêtre du
+    // commercial en zone générée (D2). Une lecture par code postal.
     effect((onCleanup) => {
-      const key = this.zoneKey();
+      const day = this.date();
+      const codes = new Set(
+        this.book()
+          .map((address) => address.codePostal.trim())
+          .filter((code) => code !== ''),
+      );
+      const readings = [...codes].map((code) => this.readZone(code, day));
+      onCleanup(() => readings.forEach((reading) => reading.unsubscribe()));
+    });
+    // Le code postal tapé, en saisie libre, dès qu'il est complet et servi.
+    effect((onCleanup) => {
+      const key = this.freeEntry() ? this.zoneKey() : null;
       if (key === null) {
         return;
       }
-      const reading = this.dayWindows
-        .read(key.postalCode, key.day)
-        .subscribe((view) => this.zoneAnswer.set({ key: key.id, view }));
+      const reading = this.readZone(key.postalCode, key.day);
       onCleanup(() => reading.unsubscribe());
     });
   }
 
+  /** Lit les heures de la zone d'un code postal ce jour-là, et range la réponse. */
+  private readZone(code: string, day: string): Subscription {
+    return this.dayWindows.read(code, day).subscribe((view) => {
+      this.zoneAnswers.update((known) => new Map(known).set(`${code}@${day}`, view));
+    });
+  }
+
+  /** Les réponses reçues, par `codePostal@jour`. */
+  private readonly zoneAnswers = signal<ReadonlyMap<string, DeliveryDayWindowsView>>(new Map());
+
   protected readonly entries = computed<readonly Entry[]>(() => {
     const copy = this.c();
     const selectedId = this.picked() ?? this.data().currentId;
+    const answers = this.zoneAnswers();
+    const day = this.date();
     return this.book().map((address) => {
       const zone = this.points.zoneFor(address.codePostal);
+      const replaced = answers.get(`${address.codePostal.trim()}@${day}`)?.source === 'generated';
       return {
         address,
         name: address.label || address.ligne1,
         place: `${address.ligne1} · ${address.codePostal}`,
         fee: zone === null ? '' : fill(copy.fee, { fee: zoneFeeLabel(zone.fee) }),
         outOfZone: zone === null,
-        window: windowOf(address, copy.window, copy.when.before),
+        // En zone générée, la fenêtre du commercial ne vaut plus : la rangée la tait.
+        window: replaced ? '' : windowOf(address, copy.window, copy.when.before),
         isDefault: address.isDefault,
         selected: address.id === selectedId,
       };
@@ -305,21 +330,15 @@ export class DeliveryAddressDialog {
       ? this.typedZone() === null || this.codePostal().trim().length < POSTAL_CODE_LENGTH
         ? null
         : this.codePostal().trim()
-      : (this.chosen()?.address.codePostal ?? null);
+      : (this.chosen()?.address.codePostal.trim() ?? null);
     const day = this.date();
     return code === null ? null : { postalCode: code, day, id: `${code}@${day}` };
   });
 
-  /** La dernière réponse reçue, et la clé à laquelle elle répond. */
-  private readonly zoneAnswer = signal<{
-    readonly key: string;
-    readonly view: DeliveryDayWindowsView;
-  } | null>(null);
-
   /** La réponse de la zone livrée — `null` tant qu'elle n'est pas arrivée. */
   private readonly zoneView = computed(() => {
-    const answer = this.zoneAnswer();
-    return answer !== null && answer.key === this.zoneKey()?.id ? answer.view : null;
+    const key = this.zoneKey();
+    return key === null ? null : (this.zoneAnswers().get(key.id) ?? null);
   });
 
   /**
