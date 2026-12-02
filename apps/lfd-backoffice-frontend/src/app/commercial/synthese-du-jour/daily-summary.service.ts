@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import type { DayOrderMixView } from '@lfd/contracts';
+import type { DayOrderMixView, RegularAbsenteesView } from '@lfd/contracts';
 import { firstValueFrom } from 'rxjs';
 
 import { B2B_API_BASE } from '../../api/api-config';
@@ -15,6 +15,23 @@ export class DailySummaryService {
     const params = new HttpParams().set('date', day);
     return firstValueFrom(
       this.http.get<DayOrderMixView>(`${B2B_API_BASE}/admin/daily-summary/order-mix`, { params }),
+    );
+  }
+
+  /** Les comptes réguliers sans commande pour `day`, sous le seuil choisi à l'écran. */
+  regularAbsentees(
+    day: string,
+    minDaysPerWeek: number,
+    weeks: number,
+  ): Promise<RegularAbsenteesView> {
+    const params = new HttpParams()
+      .set('date', day)
+      .set('minDaysPerWeek', minDaysPerWeek)
+      .set('weeks', weeks);
+    return firstValueFrom(
+      this.http.get<RegularAbsenteesView>(`${B2B_API_BASE}/admin/daily-summary/regular-absentees`, {
+        params,
+      }),
     );
   }
 }

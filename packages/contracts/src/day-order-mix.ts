@@ -41,3 +41,42 @@ export interface DayOrderMixView {
   readonly rows: readonly DayOrderMixRow[];
   readonly total: OrderAudienceCounts;
 }
+
+const MAX_WEEKS = 12;
+const DAYS_IN_WEEK = 7;
+
+/**
+ * `GET /admin/daily-summary/regular-absentees?date=&minDaysPerWeek=&weeks=` —
+ * le seuil de régularité est un paramètre de l'écran : « au moins
+ * `minDaysPerWeek` jours de commande par semaine, en moyenne sur `weeks`
+ * semaines ».
+ */
+export const regularAbsenteesQuerySchema = z.object({
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/u, "date attendue au format AAAA-MM-JJ"),
+  minDaysPerWeek: z.coerce.number().min(0.5).max(DAYS_IN_WEEK).default(3),
+  weeks: z.coerce.number().int().min(1).max(MAX_WEEKS).default(4),
+});
+export type RegularAbsenteesQuery = z.infer<typeof regularAbsenteesQuerySchema>;
+
+/** Un compte régulier sans commande pour le jour demandé. */
+export interface RegularAbsenteeView {
+  readonly companyId: string;
+  readonly reference: string;
+  readonly name: string;
+  /** Jours de service distincts commandés dans la fenêtre. */
+  readonly orderedDays: number;
+  /** Moyenne de jours de commande par semaine sur la fenêtre. */
+  readonly daysPerWeek: number;
+  /** Le dernier jour de service commandé, `AAAA-MM-JJ`. */
+  readonly lastServiceDay: string;
+}
+
+export interface RegularAbsenteesView {
+  readonly date: string;
+  readonly minDaysPerWeek: number;
+  readonly weeks: number;
+  /** Combien de comptes passent le seuil, absents ou non. */
+  readonly regularCount: number;
+  /** Les plus réguliers d'abord. */
+  readonly absentees: readonly RegularAbsenteeView[];
+}

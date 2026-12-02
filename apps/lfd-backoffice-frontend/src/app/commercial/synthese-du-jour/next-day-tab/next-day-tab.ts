@@ -12,6 +12,7 @@ import {
 import { dayLabel } from '../../cockpit/cockpit-bar/tomorrow-orders';
 import { isoDay, shiftDay } from '../../../production/previsionnel/previsionnel-range';
 import { DailySummaryService } from '../daily-summary.service';
+import { RegularAbsentees } from '../regular-absentees/regular-absentees';
 import { deltaLabel, orderMixRows, type OrderMixTableRow } from '../order-mix-rows';
 
 const DAYS_IN_WEEK = 7;
@@ -32,6 +33,7 @@ type LoadState = 'loading' | 'error' | 'ready';
     FoldDataTableComponent,
     FoldEmptyStateComponent,
     FoldLoadingStateComponent,
+    RegularAbsentees,
   ],
   templateUrl: './next-day-tab.html',
   styleUrl: './next-day-tab.scss',
