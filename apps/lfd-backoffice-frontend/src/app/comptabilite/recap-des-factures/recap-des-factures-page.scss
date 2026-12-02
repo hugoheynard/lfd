@@ -1,8 +1,15 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--fold-space-md);
+  margin-block-end: var(--fold-space-md);
+}
+
 .month-bar {
   display: flex;
   align-items: center;
   gap: var(--fold-space-sm);
-  margin-block-end: var(--fold-space-md);
 }
 
 .month-label {
@@ -14,9 +21,23 @@
 .two-lines {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  gap: var(--fold-space-xs);
 }
 
 .secondary {
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+}
+
+/* Déjà téléchargé : le bouton reste cliquable, mais se met en retrait. */
+.already {
+  opacity: 0.6;
+}
+
+.history {
+  margin: 0;
+  padding-inline-start: var(--fold-space-md);
   color: var(--fold-color-text-muted);
   font-size: var(--fold-text-sm);
 }

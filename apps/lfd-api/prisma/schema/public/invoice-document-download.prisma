@@ -1,0 +1,47 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// Les deux registres du récap des factures : les téléchargements du PDF par le
+// staff, et les déclarations de règlement (impayée / payée).
+// ─────────────────────────────────────────────────────────────────────────────
+//
+// Propriétaire : `src/lafoliecoffee/accounting/`. Un REGISTRE D'AJOUTS : aucune
+// ligne ne se modifie ni ne s'efface (déclencheur
+// `invoice_document_download_append_only`, migration
+// `20261202090000_le_journal_des_telechargements_de_facture`).
+
+/// Un téléchargement du PDF d'une pièce par un membre du staff.
+model InvoiceDocumentDownload {
+  /// ULID.
+  id String @id
+
+  invoiceId String  @map("invoice_id")
+  invoice   Invoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+
+  /// Référence opaque du staff ; nommée par l'annuaire à la lecture.
+  downloadedByStaffId String   @map("downloaded_by_staff_id")
+  downloadedAt        DateTime @map("downloaded_at") @db.Timestamptz(3)
+
+  @@index([invoiceId, downloadedAt])
+  @@map("invoice_document_download")
+  @@schema("public")
+}
+
+/// Une déclaration de règlement d'une pièce par le staff : `unpaid` ou `paid`.
+/// Registre d'ajouts (`invoice_payment_declaration_append_only`) ; la dernière
+/// ligne d'une pièce fait foi.
+model InvoicePaymentDeclaration {
+  /// ULID.
+  id String @id
+
+  invoiceId String  @map("invoice_id")
+  invoice   Invoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+
+  /// `unpaid` | `paid` (CHECK `invoice_payment_declaration_state_known`).
+  state              String
+  /// Référence opaque du staff ; nommée par l'annuaire à la lecture.
+  declaredByStaffId  String   @map("declared_by_staff_id")
+  declaredAt         DateTime @map("declared_at") @db.Timestamptz(3)
+
+  @@index([invoiceId, declaredAt])
+  @@map("invoice_payment_declaration")
+  @@schema("public")
+}

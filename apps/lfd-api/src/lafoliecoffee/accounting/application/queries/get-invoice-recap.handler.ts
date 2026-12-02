@@ -1,17 +1,22 @@
 import type { InvoiceRecapView } from "@lfd/contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
-import { Clock } from "../../../../platform/time/clock.js";
+import { StaffAuthorDirectory } from "../../../../staff/directory/domain/staff-author-directory.js";
 import { BillingModeDatesReader } from "../../domain/ports/billing-mode-dates.reader.js";
 import { CollectionBatchReader } from "../../domain/ports/collection-batch.reader.js";
+import { InvoiceDownloadsReader } from "../../domain/ports/invoice-downloads.reader.js";
+import { InvoicePaymentDeclarationsReader } from "../../domain/ports/invoice-payment-declarations.js";
 import { InvoicePeriodsReader } from "../../domain/ports/invoice-periods.reader.js";
 import { InvoiceRecapReader } from "../../domain/ports/invoice-recap.reader.js";
 import { PayerBillingModesReader } from "../../domain/ports/payer-billing-modes.reader.js";
-import { UnpaidTransferInvoicesReader } from "../../domain/ports/unpaid-transfer-invoices.reader.js";
-import { parisDayOf } from "../../domain/services/collection-test-file.js";
-import { transferArrearsOf } from "../../domain/services/transfer-arrears.js";
 import { readRecapCycleNamer } from "../invoice-recap-cycle-support.js";
-import { monthBounds, recapRowOf, recapTotalsOf } from "../invoice-recap-support.js";
+import {
+  fileNamesOf,
+  fileStemOf,
+  monthBounds,
+  recapRowOf,
+  recapTotalsOf,
+} from "../invoice-recap-support.js";
 import { GetInvoiceRecapQuery } from "./issued-invoice-queries.js";
 
 /**
@@ -31,16 +36,18 @@ export class GetInvoiceRecapHandler implements IQueryHandler<
     private readonly modeDates: BillingModeDatesReader,
     private readonly payerModes: PayerBillingModesReader,
     private readonly batches: CollectionBatchReader,
-    private readonly unpaidTransfers: UnpaidTransferInvoicesReader,
-    private readonly clock: Clock,
+    private readonly downloads: InvoiceDownloadsReader,
+    private readonly authors: StaffAuthorDirectory,
+    private readonly declarations: InvoicePaymentDeclarationsReader,
   ) {}
 
   async execute(query: GetInvoiceRecapQuery): Promise<InvoiceRecapView> {
     const { fromDay, toDay } = monthBounds(query.month);
     const read = await this.recap.issuedBetween(fromDay, toDay);
     const collections = read.flatMap(({ collection }) => (collection === null ? [] : [collection]));
-    const [periods, nameCycle, unpaid] = await Promise.all([
-      this.periods.periodsOf(read.map(({ invoice }) => invoice.id)),
+    const ids = read.map(({ invoice }) => invoice.id);
+    const [periods, nameCycle, downloads, declarations] = await Promise.all([
+      this.periods.periodsOf(ids),
       readRecapCycleNamer(
         {
           modeDates: this.modeDates,
@@ -50,26 +57,43 @@ export class GetInvoiceRecapHandler implements IQueryHandler<
         },
         collections,
       ),
-      this.unpaidTransfers.unpaid({ legalEntityId: null, payerCompanyId: null }),
+      this.downloads.ofInvoices(ids),
+      this.declarations.ofInvoices(ids),
     ]);
-    const overdueByInvoice = new Map(
-      transferArrearsOf(unpaid, parisDayOf(this.clock.now())).map((arrear) => [
-        arrear.invoiceId,
-        arrear.overdue,
-      ]),
+    const names = await this.authors.identify([
+      ...[...downloads.values()].flatMap((entries) => entries.map((entry) => entry.staffId)),
+      ...[...declarations.values()].flatMap((entries) => entries.map((entry) => entry.staffId)),
+    ]);
+    const fileNames = fileNamesOf(
+      read.map(({ invoice, tradeName }) =>
+        fileStemOf(invoice, tradeName, periods.get(invoice.id) ?? null),
+      ),
     );
-    const rows = read.map(({ invoice, tradeName, collection }) =>
-      recapRowOf(
+    const rows = read.map(({ invoice, tradeName, collection }, index) => {
+      const gestures = declarations.get(invoice.id) ?? [];
+      return recapRowOf(
         invoice,
         tradeName,
         periods.get(invoice.id) ?? null,
         collection === null ? null : nameCycle(collection),
         {
           unresolvedReturn: collection?.unresolvedReturn ?? false,
-          unpaidTransferOverdue: overdueByInvoice.get(invoice.id) ?? null,
+          declared: gestures[0]?.state ?? null,
         },
-      ),
-    );
+        {
+          fileName: fileNames[index] ?? `${invoice.toState().number}.pdf`,
+          downloads: (downloads.get(invoice.id) ?? []).map((entry) => ({
+            byName: names.nameOf(entry.staffId),
+            at: entry.at.toISOString(),
+          })),
+          declarations: gestures.map((entry) => ({
+            state: entry.state,
+            byName: names.nameOf(entry.staffId),
+            at: entry.at.toISOString(),
+          })),
+        },
+      );
+    });
     return { month: query.month, rows, ...recapTotalsOf(rows) };
   }
 }

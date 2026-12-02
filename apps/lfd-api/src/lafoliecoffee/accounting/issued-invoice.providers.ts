@@ -1,6 +1,9 @@
 import type { Provider } from "@nestjs/common";
 
 import { AppConfig } from "../../platform/config/app-config.js";
+import { DeclareInvoicePaymentHandler } from "./application/commands/declare-invoice-payment.handler.js";
+import { ExportInvoiceRecapArchiveHandler } from "./application/queries/export-invoice-recap-archive.handler.js";
+import { RecordInvoiceDownloadHandler } from "./application/commands/record-invoice-download.handler.js";
 import { ResendInvoiceNoticeHandler } from "./application/commands/resend-invoice-notice.handler.js";
 import { RenderCreditNoteDocument } from "./application/handlers/render-credit-note-document.handler.js";
 import { SendInvoiceNotice } from "./application/handlers/send-invoice-notice.handler.js";
@@ -20,6 +23,12 @@ import { CompanyLabelReader } from "./domain/ports/company-label.reader.js";
 import { StoredZipWriter } from "./domain/ports/stored-zip-writer.js";
 import { InvoiceFontSource } from "./domain/ports/invoice-font-source.js";
 import { InvoiceMailOrigins } from "./domain/ports/invoice-mail-origins.js";
+import { InvoiceDownloadLog } from "./domain/ports/invoice-download-log.js";
+import { InvoiceDownloadsReader } from "./domain/ports/invoice-downloads.reader.js";
+import {
+  InvoicePaymentDeclarationLog,
+  InvoicePaymentDeclarationsReader,
+} from "./domain/ports/invoice-payment-declarations.js";
 import { InvoiceRecapReader } from "./domain/ports/invoice-recap.reader.js";
 import { InvoicePeriodsReader } from "./domain/ports/invoice-periods.reader.js";
 import { InvoiceSettlementFactsReader } from "./domain/ports/invoice-settlement-facts.reader.js";
@@ -29,6 +38,12 @@ import { FflateStoredZipWriter } from "./infrastructure/fflate-stored-zip-writer
 import { PrismaCompanyInvoicesReader } from "./infrastructure/prisma-company-invoices.reader.js";
 import { PrismaCompanyLabelReader } from "./infrastructure/prisma-company-label.reader.js";
 import { DiskInvoiceFontSource } from "./infrastructure/disk-invoice-font-source.js";
+import { PrismaInvoiceDownloadLog } from "./infrastructure/prisma-invoice-download-log.js";
+import { PrismaInvoiceDownloadsReader } from "./infrastructure/prisma-invoice-downloads.reader.js";
+import {
+  PrismaInvoicePaymentDeclarationLog,
+  PrismaInvoicePaymentDeclarationsReader,
+} from "./infrastructure/prisma-invoice-payment-declarations.js";
 import { PrismaInvoiceRecapReader } from "./infrastructure/prisma-invoice-recap.reader.js";
 import { PrismaInvoicePeriodsReader } from "./infrastructure/prisma-invoice-periods.reader.js";
 import { PrismaInvoiceSettlementFactsReader } from "./infrastructure/prisma-invoice-settlement-facts.reader.js";
@@ -47,6 +62,13 @@ export const ISSUED_INVOICE_PROVIDERS: readonly Provider[] = [
   { provide: StoredZipWriter, useClass: FflateStoredZipWriter },
   { provide: InvoicePeriodsReader, useClass: PrismaInvoicePeriodsReader },
   { provide: InvoiceRecapReader, useClass: PrismaInvoiceRecapReader },
+  { provide: InvoiceDownloadLog, useClass: PrismaInvoiceDownloadLog },
+  { provide: InvoiceDownloadsReader, useClass: PrismaInvoiceDownloadsReader },
+  { provide: InvoicePaymentDeclarationLog, useClass: PrismaInvoicePaymentDeclarationLog },
+  {
+    provide: InvoicePaymentDeclarationsReader,
+    useClass: PrismaInvoicePaymentDeclarationsReader,
+  },
   { provide: InvoiceSettlementFactsReader, useClass: PrismaInvoiceSettlementFactsReader },
   {
     provide: InvoiceTransferSettlementReader,
@@ -76,6 +98,9 @@ export const ISSUED_INVOICE_PROVIDERS: readonly Provider[] = [
   GetIssuedInvoiceHandler,
   // Le récapitulatif mensuel de la comptabilité.
   GetInvoiceRecapHandler,
+  RecordInvoiceDownloadHandler,
+  DeclareInvoicePaymentHandler,
+  ExportInvoiceRecapArchiveHandler,
   // La facture d'EXEMPLE de la planche des documents (2026-10-20).
   GetInvoiceSpecimenHandler,
 ];

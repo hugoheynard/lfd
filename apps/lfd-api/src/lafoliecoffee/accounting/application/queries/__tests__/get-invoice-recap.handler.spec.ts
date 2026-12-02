@@ -1,10 +1,16 @@
-import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
+import {
+  StaffAuthorDirectory,
+  StaffAuthors,
+} from "../../../../../staff/directory/domain/staff-author-directory.js";
 import { Invoice } from "../../../domain/entities/invoice.js";
 import {
-  UnpaidTransferInvoicesReader,
-  type UnpaidTransferInvoice,
-} from "../../../domain/ports/unpaid-transfer-invoices.reader.js";
-import { NOT_DEPOSITED } from "../../../domain/services/public-invoice-due.js";
+  InvoiceDownloadsReader,
+  type InvoiceDownloadEntry,
+} from "../../../domain/ports/invoice-downloads.reader.js";
+import {
+  InvoicePaymentDeclarationsReader,
+  type InvoicePaymentDeclaration,
+} from "../../../domain/ports/invoice-payment-declarations.js";
 import { BUYER, issueInput } from "../../../domain/entities/__tests__/invoice-fixtures.js";
 import {
   InvoiceRecapReader,
@@ -22,7 +28,8 @@ import {
   StorePayerModesReader,
 } from "../../commands/__tests__/billing-mode-doubles.js";
 import { FixedBatches, stored } from "./collection-procedure-doubles.js";
-import { monthBounds, settlementOf } from "../../invoice-recap-support.js";
+import { fileNamesOf, fileStemOf, monthBounds, settlementOf } from "../../invoice-recap-support.js";
+import { recapArchiveName } from "../export-invoice-recap-archive.handler.js";
 import { GetInvoiceRecapHandler } from "../get-invoice-recap.handler.js";
 import { GetInvoiceRecapQuery } from "../issued-invoice-queries.js";
 
@@ -53,38 +60,37 @@ const NO_MANDATE = Invoice.issue(
   issueInput({ id: "inv_3", number: InvoiceNumber.compose("LFD", 2026, 3), paymentMeans: null }),
 );
 
-class FixedUnpaidTransfers extends UnpaidTransferInvoicesReader {
-  constructor(private readonly invoices: readonly UnpaidTransferInvoice[]) {
+type Gesture = Omit<InvoicePaymentDeclaration, "id" | "invoiceId">;
+
+class FixedDownloads extends InvoiceDownloadsReader {
+  constructor(private readonly entries: ReadonlyMap<string, readonly InvoiceDownloadEntry[]>) {
     super();
   }
-  unpaid(): Promise<readonly UnpaidTransferInvoice[]> {
-    return Promise.resolve(this.invoices);
+  ofInvoices(): Promise<ReadonlyMap<string, readonly InvoiceDownloadEntry[]>> {
+    return Promise.resolve(this.entries);
   }
 }
 
-/** Le jour du jugement : seule l'échéance relative à lui compte. */
-const NOW = new Date("2026-10-20T10:00:00.000Z");
+class FixedDeclarations extends InvoicePaymentDeclarationsReader {
+  constructor(private readonly entries: ReadonlyMap<string, readonly Gesture[]>) {
+    super();
+  }
+  ofInvoices(): Promise<ReadonlyMap<string, readonly Gesture[]>> {
+    return Promise.resolve(this.entries);
+  }
+}
 
-function unpaidTransfer(invoiceId: string, dueOn: string): UnpaidTransferInvoice {
-  return {
-    invoiceId,
-    number: invoiceId,
-    legalEntityId: "le_1",
-    legalEntityName: "La Folie Douce",
-    payerCompanyId: "c_port",
-    payerName: "Le Port",
-    issuedOn: "2026-10-01",
-    dueOn,
-    remainingCents: 1_000,
-    buyerLegalForm: "SARL",
-    chorus: NOT_DEPOSITED,
-  };
+class NoAuthors extends StaffAuthorDirectory {
+  identify(): Promise<StaffAuthors> {
+    return Promise.resolve(StaffAuthors.none());
+  }
 }
 
 function handler(
   recap: InvoiceRecapReader,
   periods: FixedInvoicePeriods,
-  unpaid: readonly UnpaidTransferInvoice[] = [],
+  gestures: ReadonlyMap<string, readonly Gesture[]> = new Map(),
+  downloads: ReadonlyMap<string, readonly InvoiceDownloadEntry[]> = new Map(),
 ): GetInvoiceRecapHandler {
   const batches = new FixedBatches();
   batches.batches = [
@@ -96,8 +102,9 @@ function handler(
     new StoreModeDatesReader(new ModeDatesStore()),
     new StorePayerModesReader(new PayerModesStore()),
     batches,
-    new FixedUnpaidTransfers(unpaid),
-    new FixedClock(NOW),
+    new FixedDownloads(downloads),
+    new NoAuthors(),
+    new FixedDeclarations(gestures),
   );
 }
 
@@ -159,22 +166,18 @@ describe("GetInvoiceRecapHandler", () => {
 });
 
 describe("GetInvoiceRecapHandler — règlement optimiste", () => {
-  const TRANSFER_LATE = Invoice.issue(
+  const TRANSFER = Invoice.issue(
     issueInput({
       id: "inv_4",
       number: InvoiceNumber.compose("LFD", 2026, 4),
       paymentMeans: { code: "58" },
     }),
   );
-  const TRANSFER_SOON = Invoice.issue(
-    issueInput({
-      id: "inv_5",
-      number: InvoiceNumber.compose("LFD", 2026, 5),
-      paymentMeans: { code: "58" },
-    }),
-  );
+  /** Des instants seulement comparés entre eux : l'ordre des gestes est le sujet. */
+  const EARLIER = new Date("2026-10-02T08:00:00.000Z");
+  const LATER = new Date("2026-10-05T08:00:00.000Z");
 
-  it("réglée sauf rejet non résolu ou virement échu ; le total impayé suit", async () => {
+  it("réglée sauf rejet ; le dernier geste du staff fait foi, dans les deux sens", async () => {
     const view = await handler(
       new MemoryRecap([
         {
@@ -183,24 +186,61 @@ describe("GetInvoiceRecapHandler — règlement optimiste", () => {
           collection: { ...SEPTEMBER_LOT, unresolvedReturn: true },
         },
         { invoice: CARD, tradeName: null, collection: null },
-        { invoice: TRANSFER_LATE, tradeName: null, collection: null },
-        { invoice: TRANSFER_SOON, tradeName: null, collection: null },
-        { invoice: NO_MANDATE, tradeName: null, collection: SEPTEMBER_LOT },
+        { invoice: TRANSFER, tradeName: null, collection: null },
+        {
+          invoice: NO_MANDATE,
+          tradeName: null,
+          collection: { ...SEPTEMBER_LOT, unresolvedReturn: true },
+        },
       ]),
       new FixedInvoicePeriods(new Map()),
-      [unpaidTransfer("inv_4", "2026-10-10"), unpaidTransfer("inv_5", "2026-11-10")],
+      new Map<string, readonly Gesture[]>([
+        // Déclarée impayée, puis de nouveau payée : le rejet ne la rend pas impayée.
+        [
+          "inv_3",
+          [
+            { state: "paid", staffId: "s_1", at: LATER },
+            { state: "unpaid", staffId: "s_1", at: EARLIER },
+          ],
+        ],
+        ["inv_2", [{ state: "unpaid", staffId: "s_2", at: LATER }]],
+      ]),
+      new Map([["inv_1", [{ staffId: "s_1", at: LATER }]]]),
     ).execute(new GetInvoiceRecapQuery("2026-10"));
 
     expect(view.rows.map((row) => [row.settlement, row.unpaidReason])).toEqual([
       ["unpaid", "bank_return"],
+      ["unpaid", "declared"],
       ["paid", null],
-      ["unpaid", "transfer_overdue"],
-      ["awaiting", null],
       ["paid", null],
     ]);
+    expect(view.rows[3]?.declarations.map((gesture) => gesture.state)).toEqual(["paid", "unpaid"]);
+    expect(view.rows[0]?.downloads).toEqual([{ byName: null, at: LATER.toISOString() }]);
     expect(view.unpaidTtcCents).toBe(
-      DEBIT.toState().vat.totalCents + TRANSFER_LATE.toState().vat.totalCents,
+      DEBIT.toState().vat.totalCents + CARD.toState().vat.totalCents,
     );
+  });
+});
+
+describe("noms des PDF et du zip", () => {
+  it("Enseigne-Raison sociale-MMAA, numéroté quand un client a plusieurs pièces du mois", () => {
+    const second = Invoice.issue(
+      issueInput({ id: "inv_6", number: InvoiceNumber.compose("LFD", 2026, 6) }),
+    );
+    const names = fileNamesOf([
+      fileStemOf(DEBIT, "Le Port", SEPTEMBER_2026),
+      fileStemOf(second, "Le Port", SEPTEMBER_2026),
+      fileStemOf(CARD, null, SEPTEMBER_2026),
+    ]);
+    expect(names).toEqual([
+      "Le Port-Boulangerie du Port SARL-0926-1.pdf",
+      "Le Port-Boulangerie du Port SARL-0926-2.pdf",
+      "Café Rouge SAS-0926.pdf",
+    ]);
+  });
+
+  it("le zip se nomme factures-AAMM", () => {
+    expect(recapArchiveName("2026-09")).toBe("factures-2609.zip");
   });
 });
 
@@ -215,7 +255,7 @@ describe("monthBounds", () => {
 
 describe("settlementOf", () => {
   it("un avoir n'appelle aucun paiement, même avec un rejet sur la ligne", () => {
-    expect(settlementOf(true, { unresolvedReturn: true, unpaidTransferOverdue: true })).toEqual({
+    expect(settlementOf(true, { unresolvedReturn: true, declared: "unpaid" })).toEqual({
       settlement: "not_applicable",
       unpaidReason: null,
     });

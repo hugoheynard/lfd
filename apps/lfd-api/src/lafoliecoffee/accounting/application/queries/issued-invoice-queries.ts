@@ -66,3 +66,11 @@ export class ExportMyCompanyInvoicesArchiveQuery {
 export class GetInvoiceRecapQuery {
   constructor(readonly month: string) {}
 }
+
+/** Le zip des pièces cochées du récapitulatif d'un mois (`AAAA-MM`). */
+export class ExportInvoiceRecapArchiveQuery {
+  constructor(
+    readonly month: string,
+    readonly invoiceIds: readonly string[],
+  ) {}
+}

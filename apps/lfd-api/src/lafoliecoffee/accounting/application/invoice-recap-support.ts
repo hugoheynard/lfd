@@ -1,5 +1,7 @@
 import type {
   InvoiceRecapCycleView,
+  InvoiceRecapDeclarationView,
+  InvoiceRecapDownloadView,
   InvoiceRecapPaymentMeans,
   InvoiceRecapRowView,
   InvoiceRecapSettlement,
@@ -14,7 +16,7 @@ import {
   type InvoicePaymentMeans,
 } from "../domain/entities/invoice.types.js";
 import type { BillingCycle } from "../domain/services/billing-cycle.js";
-import { periodLabelOf } from "../domain/services/invoicing-closures.js";
+import { periodLabelOf, periodMonthOf } from "../domain/services/invoicing-closures.js";
 
 /** `AAAA-MM` → le premier jour du mois et celui du mois suivant (`AAAA-MM-JJ`). */
 export function monthBounds(month: string): { readonly fromDay: string; readonly toDay: string } {
@@ -37,11 +39,15 @@ const MEANS_BY_CODE: Readonly<Record<InvoicePaymentMeans["code"], InvoiceRecapPa
 export interface RecapSettlementFacts {
   /** Un rejet bancaire non résolu sur sa ligne de prélèvement. */
   readonly unresolvedReturn: boolean;
-  /** Au virement et pas encore réglée : `true` si échue, `false` sinon ; `null` hors liste. */
-  readonly unpaidTransferOverdue: boolean | null;
+  /** Le dernier geste du staff ; `null` sans geste. */
+  readonly declared: "unpaid" | "paid" | null;
 }
 
-/** Réglée sauf signal contraire. */
+/**
+ * Réglée sauf signal contraire — un virement est tenu pour reçu (Hugo,
+ * 2026-12-02). Le dernier geste du staff fait foi ; sans geste, un rejet
+ * bancaire non résolu la dit impayée.
+ */
 export function settlementOf(
   isCreditNote: boolean,
   facts: RecapSettlementFacts,
@@ -52,14 +58,14 @@ export function settlementOf(
   if (isCreditNote) {
     return { settlement: "not_applicable", unpaidReason: null };
   }
+  if (facts.declared === "unpaid") {
+    return { settlement: "unpaid", unpaidReason: "declared" };
+  }
+  if (facts.declared === "paid") {
+    return { settlement: "paid", unpaidReason: null };
+  }
   if (facts.unresolvedReturn) {
     return { settlement: "unpaid", unpaidReason: "bank_return" };
-  }
-  if (facts.unpaidTransferOverdue === true) {
-    return { settlement: "unpaid", unpaidReason: "transfer_overdue" };
-  }
-  if (facts.unpaidTransferOverdue === false) {
-    return { settlement: "awaiting", unpaidReason: null };
   }
   return { settlement: "paid", unpaidReason: null };
 }
@@ -79,6 +85,63 @@ export function recapTotalsOf(rows: readonly InvoiceRecapRowView[]): {
   );
 }
 
+/** Ce qui nomme le PDF d'une pièce, avant numérotation. */
+export interface RecapFileStem {
+  readonly payerCompanyId: string;
+  readonly isCreditNote: boolean;
+  /** `AAAA-MM`. */
+  readonly month: string;
+  readonly stem: string;
+}
+
+/** Les caractères qu'un système de fichiers refuse, et les blancs répétés. */
+function fileSafe(text: string): string {
+  return text
+    .replace(/[\\/:*?"<>|]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** `Enseigne-Raison sociale-MMAA` ; l'enseigne absente, ou égale à la raison sociale, est omise. */
+export function fileStemOf(
+  invoice: Invoice,
+  tradeName: string | null,
+  period: BillingCycle | null,
+): RecapFileStem {
+  const state = invoice.toState();
+  const month = period === null ? state.issuedOn.slice(0, 7) : periodMonthOf(period.closesAt);
+  const legal = fileSafe(`${state.buyer.name} ${state.buyer.legalForm}`);
+  const trade = tradeName === null ? "" : fileSafe(tradeName);
+  const names = trade === "" || trade === legal ? [legal] : [trade, legal];
+  const mmyy = `${month.slice(5, 7)}${month.slice(2, 4)}`;
+  return {
+    payerCompanyId: state.buyer.companyId,
+    isCreditNote: invoice.isCreditNote,
+    month,
+    stem: [...names, mmyy].join("-"),
+  };
+}
+
+/**
+ * Les noms de fichier d'une vue, dans l'ordre des pièces : `-n` numérote les
+ * pièces d'un même client, d'un même mois et d'une même sorte quand il y en a
+ * plusieurs — un rythme plus fin que le mensuel, ou des factures carte.
+ */
+export function fileNamesOf(stems: readonly RecapFileStem[]): readonly string[] {
+  const keyOf = (stem: RecapFileStem): string =>
+    `${stem.payerCompanyId}|${stem.month}|${String(stem.isCreditNote)}`;
+  const totals = new Map<string, number>();
+  stems.forEach((stem) => totals.set(keyOf(stem), (totals.get(keyOf(stem)) ?? 0) + 1));
+  const seen = new Map<string, number>();
+  return stems.map((stem) => {
+    const key = keyOf(stem);
+    const rank = (seen.get(key) ?? 0) + 1;
+    seen.set(key, rank);
+    const numbered = (totals.get(key) ?? 1) > 1 ? `${stem.stem}-${String(rank)}` : stem.stem;
+    return `${numbered}${stem.isCreditNote ? "-avoir" : ""}.pdf`;
+  });
+}
+
 /** Une ligne du récapitulatif. */
 export function recapRowOf(
   invoice: Invoice,
@@ -86,6 +149,11 @@ export function recapRowOf(
   period: BillingCycle | null,
   cycle: InvoiceRecapCycleView | null,
   facts: RecapSettlementFacts,
+  file: {
+    readonly fileName: string;
+    readonly downloads: readonly InvoiceRecapDownloadView[];
+    readonly declarations: readonly InvoiceRecapDeclarationView[];
+  },
 ): InvoiceRecapRowView {
   const state = invoice.toState();
   return {
@@ -100,6 +168,9 @@ export function recapRowOf(
     paymentMeans: state.paymentMeans === null ? "none" : MEANS_BY_CODE[state.paymentMeans.code],
     cycle,
     ...settlementOf(invoice.isCreditNote, facts),
+    fileName: file.fileName,
+    downloads: file.downloads,
+    declarations: file.declarations,
     documentAvailable: state.documentKey !== null,
   };
 }

@@ -4,6 +4,7 @@ import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import type {
+  InvoicePaymentDeclarationState,
   InvoiceRecapView,
   IssuedInvoiceView,
   IssuedInvoicesView,
@@ -47,6 +48,42 @@ export class IssuedInvoicesService {
       this.http.get<InvoiceRecapView>(`${B2B_API_BASE}/admin/accounting/invoice-recap`, {
         params: { month },
       }),
+    );
+  }
+
+  /** `GET admin/accounting/invoice-recap/archive` — le zip `factures-AAMM.zip` des pièces cochées. */
+  async recapArchive(month: string, invoiceIds: readonly string[]): Promise<Blob> {
+    return firstValueFrom(
+      this.http.get(`${B2B_API_BASE}/admin/accounting/invoice-recap/archive`, {
+        params: { month, ids: invoiceIds.join(',') },
+        responseType: 'blob',
+      }),
+    );
+  }
+
+  /** `POST admin/accounting/invoice-downloads` — « j'ai téléchargé ces PDF », une fois par intention. */
+  async recordDownloads(invoiceIds: readonly string[], intentKey: string): Promise<void> {
+    await firstValueFrom(
+      this.http.post<void>(
+        `${B2B_API_BASE}/admin/accounting/invoice-downloads`,
+        { invoiceIds },
+        intentOptions(intentKey),
+      ),
+    );
+  }
+
+  /** `POST admin/accounting/invoices/:id/payment-declarations` — un geste « impayée / payée ». */
+  async declarePayment(
+    invoiceId: string,
+    state: InvoicePaymentDeclarationState,
+    intentKey: string,
+  ): Promise<void> {
+    await firstValueFrom(
+      this.http.post<void>(
+        `${B2B_API_BASE}/admin/accounting/invoices/${encodeURIComponent(invoiceId)}/payment-declarations`,
+        { state },
+        intentOptions(intentKey),
+      ),
     );
   }
 

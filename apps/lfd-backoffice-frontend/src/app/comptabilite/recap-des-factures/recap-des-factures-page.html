@@ -1,33 +1,35 @@
 <fold-page-layout title="Récap des factures" separator>
   <p description>
-    Les factures et avoirs émis sur le mois, toutes sociétés&nbsp;: le client, la période facturée,
-    le montant TTC, le moyen de paiement, le règlement et le cycle de prélèvement qui l'encaisse.
-    Une pièce est dite <strong>réglée</strong> sauf signal contraire&nbsp;: un rejet bancaire non
-    résolu, ou un virement échu non reçu.
+    Les factures et avoirs émis sur le mois, toutes sociétés. Une facture est tenue pour
+    <strong>payée</strong> sauf signal contraire&nbsp;: un rejet bancaire non résolu, ou une
+    déclaration «&nbsp;impayée&nbsp;». Chaque déclaration et chaque téléchargement s'inscrivent à
+    l'historique&nbsp;; rien n'est effacé.
   </p>
 
-  <div class="month-bar">
-    <button
-      foldButton
-      type="button"
-      emphasis="outline"
-      size="sm"
-      (click)="shift(-1)"
-      aria-label="Mois précédent"
-    >
-      <fold-icon name="chevron-left" />
-    </button>
-    <strong class="month-label">{{ monthLabel() }}</strong>
-    <button
-      foldButton
-      type="button"
-      emphasis="outline"
-      size="sm"
-      (click)="shift(1)"
-      aria-label="Mois suivant"
-    >
-      <fold-icon name="chevron-right" />
-    </button>
+  <div class="toolbar">
+    <div class="month-bar">
+      <button
+        foldButton
+        type="button"
+        emphasis="outline"
+        size="sm"
+        (click)="shift(-1)"
+        aria-label="Mois précédent"
+      >
+        <fold-icon name="chevron-left" />
+      </button>
+      <strong class="month-label">{{ monthLabel() }}</strong>
+      <button
+        foldButton
+        type="button"
+        emphasis="outline"
+        size="sm"
+        (click)="shift(1)"
+        aria-label="Mois suivant"
+      >
+        <fold-icon name="chevron-right" />
+      </button>
+    </div>
     <button
       foldButton
       type="button"
@@ -37,6 +39,26 @@
       (click)="toggleUnpaidOnly()"
     >
       Impayées seulement
+    </button>
+    <fold-select label="Cocher" value="" (valueChange)="selectCycle($event)">
+      <option value="" disabled>Choisir…</option>
+      <option value="all">Toutes les factures au PDF produit</option>
+      @for (cycle of cycles(); track cycle) {
+        <option [value]="cycle">
+          {{ cycle === noCycle ? 'Sans cycle de prélèvement' : 'Cycle ' + cycle }}
+        </option>
+      }
+      <option value="none">Aucune</option>
+    </fold-select>
+    <button
+      foldButton
+      type="button"
+      size="sm"
+      emphasis="solid"
+      [disabled]="selectedCount() === 0 || busy() === 'zip'"
+      (click)="downloadSelection()"
+    >
+      <fold-icon name="download" /> Télécharger la sélection ({{ selectedCount() }})
     </button>
   </div>
 
@@ -61,6 +83,14 @@
       >
         <!-- `fold-data-table` n'a AUCUN rendu par défaut : chaque `key` de
              `columns` a son template ici. -->
+        <ng-template foldCell="select" let-row>
+          <fold-checkbox
+            [ariaLabel]="'Cocher ' + of(row).number"
+            [checked]="isSelected(of(row))"
+            [disabled]="!of(row).documentAvailable"
+            (checkedChange)="toggle(of(row), $event)"
+          />
+        </ng-template>
         <ng-template foldCell="client" let-row>
           <span class="two-lines">
             <strong>{{ of(row).clientName ?? of(row).legalName }}</strong>
@@ -82,9 +112,46 @@
         </ng-template>
         <ng-template foldCell="amount" let-row>{{ euros(of(row).totalTtcCents) }}</ng-template>
         <ng-template foldCell="means" let-row>{{ meansLabel(of(row)) }}</ng-template>
-        <ng-template foldCell="settlement" let-row>
-          @let badge = settlementBadge(of(row));
-          <fold-badge [variant]="badge.variant" [content]="badge.label" />
+        <ng-template foldCell="unpaid" let-row>
+          <span class="two-lines">
+            @let badge = settlementBadge(of(row));
+            <fold-badge [variant]="badge.variant" [content]="badge.label" />
+            @if (of(row).settlement === 'paid') {
+              <button
+                foldButton
+                type="button"
+                size="sm"
+                emphasis="outline"
+                [disabled]="busy() === of(row).invoiceId"
+                (click)="declare(of(row), 'unpaid')"
+              >
+                Déclarer impayée
+              </button>
+            } @else if (of(row).settlement === 'unpaid') {
+              <button
+                foldButton
+                type="button"
+                size="sm"
+                emphasis="outline"
+                [disabled]="busy() === of(row).invoiceId"
+                (click)="declare(of(row), 'paid')"
+              >
+                Déclarer payée
+              </button>
+            }
+            @if (of(row).declarations[0]; as last) {
+              <fold-disclosure>
+                <span summary class="secondary">
+                  {{ declarationLabel(last.state) }} {{ byLine(last) }}
+                </span>
+                <ol class="history">
+                  @for (gesture of of(row).declarations; track gesture.at) {
+                    <li>{{ declarationLabel(gesture.state) }} {{ byLine(gesture) }}</li>
+                  }
+                </ol>
+              </fold-disclosure>
+            }
+          </span>
         </ng-template>
         <ng-template foldCell="cycle" let-row>
           @if (of(row).cycle; as cycle) {
@@ -103,15 +170,36 @@
         </ng-template>
         <ng-template foldCell="pdf" let-row>
           @if (of(row).documentAvailable) {
-            <button
-              foldButton
-              emphasis="outline"
-              size="sm"
-              [disabled]="downloading() === of(row).invoiceId"
-              (click)="download(of(row))"
-            >
-              <fold-icon name="download" /> Télécharger
-            </button>
+            <span class="two-lines">
+              <button
+                foldButton
+                type="button"
+                size="sm"
+                [emphasis]="of(row).downloads.length > 0 ? 'soft' : 'outline'"
+                [class.already]="of(row).downloads.length > 0"
+                [disabled]="busy() === of(row).invoiceId"
+                (click)="download(of(row))"
+              >
+                <fold-icon name="download" />
+                {{ of(row).downloads.length > 0 ? 'Retélécharger' : 'Télécharger' }}
+              </button>
+              @if (of(row).downloads[0]; as last) {
+                @if (of(row).downloads.length === 1) {
+                  <span class="secondary">{{ byLine(last) }}</span>
+                } @else {
+                  <fold-disclosure>
+                    <span summary class="secondary">
+                      {{ byLine(last) }} · {{ of(row).downloads.length }} téléchargements
+                    </span>
+                    <ol class="history">
+                      @for (entry of of(row).downloads; track entry.at) {
+                        <li>{{ byLine(entry) }}</li>
+                      }
+                    </ol>
+                  </fold-disclosure>
+                }
+              }
+            </span>
           } @else {
             <span class="secondary">PDF pas encore produit</span>
           }

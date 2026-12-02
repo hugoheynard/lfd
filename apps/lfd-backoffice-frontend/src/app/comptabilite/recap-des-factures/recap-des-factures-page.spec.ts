@@ -30,6 +30,12 @@ const VIEW: InvoiceRecapView = {
       },
       settlement: 'unpaid',
       unpaidReason: 'bank_return',
+      declarations: [],
+      fileName: 'Le Bistrot-Bistrot du Port SARL-0926.pdf',
+      downloads: [
+        { byName: 'Léa Martin', at: '2026-10-02T08:00:00.000Z' },
+        { byName: 'Paul Roux', at: '2026-10-01T08:00:00.000Z' },
+      ],
       documentAvailable: true,
     },
     {
@@ -45,6 +51,9 @@ const VIEW: InvoiceRecapView = {
       cycle: null,
       settlement: 'paid',
       unpaidReason: null,
+      declarations: [{ state: 'paid', byName: 'Léa Martin', at: '2026-10-03T08:00:00.000Z' }],
+      fileName: 'Café Rouge SAS-1026.pdf',
+      downloads: [],
       documentAvailable: false,
     },
   ],
@@ -90,11 +99,17 @@ describe('RecapDesFacturesPage', () => {
     expect(text).toContain('Carte bancaire');
     expect(text).toContain('PRL-261001-MQ');
     expect(text).toContain('du 16 au 30 septembre 2026');
-    expect(text).toContain('Télécharger');
+    expect(text).toContain('Retélécharger');
+    expect(text).toContain('par Léa Martin le');
+    expect(text).toContain('2 téléchargements');
+    expect(text).toContain('Déclarer payée');
+    expect(text).toContain('Déclarer impayée');
+    expect(text).toContain('Déclarée payée par Léa Martin');
+    expect(text).toContain('Télécharger la sélection (0)');
     expect(text).toContain('PDF pas encore produit');
     expect(text).toContain('150,00');
     expect(text).toContain('Impayée — rejet bancaire');
-    expect(text).toContain('Réglée');
+    expect(text).toContain('Payée');
   });
 
   it('sans pièce : l’état vide le dit', async () => {

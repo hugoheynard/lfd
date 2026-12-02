@@ -34,22 +34,45 @@ export function cyclePeriodLine(period: {
 /** Le badge du règlement — réglée sauf signal contraire. */
 export function settlementBadge(row: InvoiceRecapRowView): {
   readonly label: string;
-  readonly variant: 'success' | 'warning' | 'alert' | 'neutral';
+  readonly variant: 'success' | 'alert' | 'neutral';
 } {
   switch (row.settlement) {
     case 'paid':
-      return { label: 'Réglée', variant: 'success' };
-    case 'awaiting':
-      return { label: 'Virement attendu', variant: 'neutral' };
+      return { label: 'Payée', variant: 'success' };
     case 'not_applicable':
       return { label: '—', variant: 'neutral' };
     case 'unpaid':
       return {
-        label:
-          row.unpaidReason === 'bank_return'
-            ? 'Impayée — rejet bancaire'
-            : 'Impayée — virement en retard',
+        label: row.unpaidReason === 'bank_return' ? 'Impayée — rejet bancaire' : 'Impayée',
         variant: 'alert',
       };
   }
+}
+
+/** « 2 déc. 2026, 09:14 ». */
+export function whenLabel(iso: string): string {
+  return new Intl.DateTimeFormat('fr-FR', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'Europe/Paris',
+  }).format(new Date(iso));
+}
+
+/** « par Léa Martin le 2 déc. 2026, 09:14 » ; un auteur que l'annuaire ne connaît plus reste anonyme. */
+export function byLine(entry: { readonly byName: string | null; readonly at: string }): string {
+  return `par ${entry.byName ?? 'un membre du staff'} le ${whenLabel(entry.at)}`;
+}
+
+/** Le libellé d'un geste de règlement. */
+export function declarationLabel(state: 'unpaid' | 'paid'): string {
+  return state === 'unpaid' ? 'Déclarée impayée' : 'Déclarée payée';
+}
+
+/** La clé de regroupement d'un cycle ; les pièces sans cycle se groupent sous « sans cycle ». */
+export const NO_CYCLE = '—';
+export function cycleKey(row: InvoiceRecapRowView): string {
+  return row.cycle?.code ?? NO_CYCLE;
 }

@@ -414,9 +414,21 @@ export type {
   OrderInvoicesView,
 } from "./issued-invoices.js";
 export { myInvoicesQuerySchema } from "./my-issued-invoices.js";
-export { invoiceRecapQuerySchema } from "./invoice-recap.js";
+export {
+  declareInvoicePaymentPayloadSchema,
+  INVOICE_RECAP_SELECTION_MAX,
+  invoiceRecapArchiveQuerySchema,
+  invoiceRecapQuerySchema,
+  recordInvoiceDownloadsPayloadSchema,
+} from "./invoice-recap.js";
 export type {
+  DeclareInvoicePaymentPayload,
+  InvoicePaymentDeclarationState,
+  InvoiceRecapDeclarationView,
+  InvoiceRecapArchiveQuery,
+  RecordInvoiceDownloadsPayload,
   InvoiceRecapCyclePeriodView,
+  InvoiceRecapDownloadView,
   InvoiceRecapCycleView,
   InvoiceRecapPaymentMeans,
   InvoiceRecapQuery,

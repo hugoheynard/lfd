@@ -49,9 +49,13 @@ model Invoice {
   type String
 
   /// La facture qu'un avoir corrige ; NULL pour une facture.
-  correctsInvoiceId String?   @map("corrects_invoice_id")
-  corrects          Invoice?  @relation("InvoiceCorrection", fields: [correctsInvoiceId], references: [id], onDelete: Restrict)
-  creditNotes       Invoice[] @relation("InvoiceCorrection")
+  correctsInvoiceId String?                   @map("corrects_invoice_id")
+  corrects          Invoice?                  @relation("InvoiceCorrection", fields: [correctsInvoiceId], references: [id], onDelete: Restrict)
+  creditNotes       Invoice[]                 @relation("InvoiceCorrection")
+  /// Le journal des téléchargements du PDF par le staff.
+  documentDownloads InvoiceDocumentDownload[]
+  /// Les déclarations de règlement du staff (impayée / payée), la dernière fait foi.
+  paymentDeclarations InvoicePaymentDeclaration[]
 
   issuedOn DateTime  @map("issued_on") @db.Date
   /// NULL pour un avoir, qui n'appelle aucun paiement.
