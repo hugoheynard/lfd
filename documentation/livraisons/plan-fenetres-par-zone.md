@@ -53,7 +53,7 @@ créneau et la fin du dernier compris (Hugo, 2026-12-02).
 - **D7 — Seules la passation et la révision jugent** : une commande déjà
   passée n'est jamais relue d'office ; une révision repasse par la même
   composition et se juge contre la grille du moment, comme É12 la juge
-  contre l'adresse (tranché le 2026-12-02 pendant le bâti, à confirmer par Hugo).
+  contre l'adresse (confirmé par Hugo le 2026-12-02).
 
 ## 3. Partie technique
 
@@ -168,7 +168,7 @@ Droits : `delivery_fee`, comme le reste des zones.
 
 ## 5. Questions ouvertes
 
-- Q1 — Un particulier dans une zone générée, en mode global `deadline` : on
+- Q1 — ✅ Tranchée oui par Hugo le 2026-12-02. Un particulier dans une zone générée, en mode global `deadline` : on
   lui propose des échéances, comme aux pros ? (Défaut proposé : oui, le mode
   global vaut pour lui comme pour une adresse sans réglage.)
 
@@ -184,5 +184,3 @@ Droits : `delivery_fee`, comme le reste des zones.
   dite « pas utilisable pour les commandes » — à revoir avec `isOrderable`.
 - `pnpm gate e2e-durations` : trois suites neuves sans durée ;
   `pnpm tool e2e:durations-from-ci` après un passage vert de la CI.
-- D7 (révision jugée contre la grille) et Q1 (particulier au mode global) :
-  appliqués par défaut, à confirmer par Hugo.
