@@ -5,9 +5,9 @@ import { DomainEventPublisher } from "../../../../platform/events/domain-event-p
 import { Clock } from "../../../../platform/time/clock.js";
 import { BillingModeDatesChangedEvent } from "../../domain/events/billing-mode.events.js";
 import { BillingModeDatesRepository } from "../../domain/ports/billing-mode-dates.repository.js";
-import { LegalEntityRepository } from "../../domain/ports/legal-entity.repository.js";
+import { PrintableIdentity } from "../../../../legal-entities/channels/readings/printable-identity.js";
 import { billingModeOf } from "../../domain/value-objects/billing-mode.js";
-import { loadOrFail } from "../legal-entity-support.js";
+import { identityOrFail } from "../legal-entity-support.js";
 import { CancelBillingModeDatesCommand } from "./cancel-billing-mode-dates.command.js";
 
 /**
@@ -21,7 +21,7 @@ export class CancelBillingModeDatesHandler implements ICommandHandler<
   void
 > {
   constructor(
-    private readonly entities: LegalEntityRepository,
+    private readonly entities: PrintableIdentity,
     private readonly dates: BillingModeDatesRepository,
     private readonly clock: Clock,
     private readonly events: DomainEventPublisher,
@@ -30,7 +30,7 @@ export class CancelBillingModeDatesHandler implements ICommandHandler<
 
   async execute(command: CancelBillingModeDatesCommand): Promise<void> {
     const mode = billingModeOf(command.mode);
-    const entity = await loadOrFail(this.entities, command.legalEntityId);
+    const entity = await identityOrFail(this.entities, command.legalEntityId);
     const history = await this.dates.load(entity.id, mode);
     const at = this.clock.now();
     const change = history.cancelScheduled({ at, staffId: command.staffId });

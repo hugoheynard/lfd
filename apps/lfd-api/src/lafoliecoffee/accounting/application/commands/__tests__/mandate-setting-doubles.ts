@@ -1,16 +1,13 @@
 import { UnitOfWork } from "../../../../../platform/database/unit-of-work.js";
 import { DomainEventPublisher } from "../../../../../platform/events/domain-event-publisher.js";
 import type { JournaledEvent } from "../../../../../platform/journal/journal-fact.js";
-import { LegalEntity } from "../../../domain/entities/legal-entity.js";
 import {
   IssuedDraftMandates,
   type IssuerDraftVoidingCause,
   type IssuerDraftVoidingChannel,
   type VoidedDraftMandate,
 } from "../../../domain/ports/issued-draft-mandates.js";
-import { LegalEntityRepository } from "../../../domain/ports/legal-entity.repository.js";
-import { LegalAddress } from "../../../domain/value-objects/legal-address.js";
-import { Siren } from "../../../domain/value-objects/siren.js";
+import { FixedIdentities } from "../../__tests__/legal-entity-doubles.js";
 import { STRICT_JOURNAL_FACTS } from "../../../../../platform/journal/__tests__/strict-journal-facts.js";
 
 /**
@@ -31,48 +28,12 @@ export const VOIDED: VoidedDraftMandate = {
   reference: "LFC-9P2X4B-260915-K7M3QT",
 };
 
-/** SIREN à clé de Luhn valide : un SIREN inventé serait refusé par le value object. */
-const SIREN = "552100554";
+export { declaredEntity } from "../../__tests__/legal-entity-doubles.js";
 
-/** Une entité fraîchement déclarée — donc interentreprises, récurrente, sans description. */
-export function declaredEntity(): LegalEntity {
-  return LegalEntity.declare({
-    id: "le1",
-    name: "La Folie Douce",
-    legalForm: "SAS",
-    siren: Siren.create(SIREN),
-    address: LegalAddress.create({
-      line1: "12 rue du Fournil",
-      line2: "",
-      postalCode: "73000",
-      city: "Chambéry",
-      countryCode: "FR",
-    }),
-    rcs: "",
-    shareCapitalCents: 1_000_000,
-    vatNumber: "",
-  });
-}
-
-export class StepEntities extends LegalEntityRepository {
-  readonly rows = new Map<string, LegalEntity>();
-
-  constructor(private readonly steps: SettingSteps) {
+/** Le canal de l'identité de la société, garni par le test. */
+export class StepEntities extends FixedIdentities {
+  constructor(readonly steps: SettingSteps) {
     super();
-  }
-
-  load(id: string): Promise<LegalEntity | null> {
-    return Promise.resolve(this.rows.get(id) ?? null);
-  }
-
-  save(entity: LegalEntity): Promise<void> {
-    this.steps.log.push("entity:save");
-    this.rows.set(entity.id, entity);
-    return Promise.resolve();
-  }
-
-  hasAnotherActive(): Promise<boolean> {
-    return Promise.resolve(false);
   }
 }
 

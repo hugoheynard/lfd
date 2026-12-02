@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import type { EntityCollectionSettings } from "../domain/entities/entity-collection-settings.js";
-import { LegalEntityChangedConcurrentlyError } from "../domain/errors/creditor-account-review-errors.js";
+import { LegalEntityChangedConcurrentlyError } from "../domain/errors/entity-settings-errors.js";
 import { EntityCollectionSettingsRepository } from "../domain/ports/entity-collection-settings.repository.js";
 import {
   BANK_LIMITS_SELECT,

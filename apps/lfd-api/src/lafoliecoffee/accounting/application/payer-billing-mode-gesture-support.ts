@@ -10,7 +10,7 @@ import type {
 } from "../domain/entities/payer-billing-mode-history.js";
 import { PayerBillingModeChangedEvent } from "../domain/events/billing-mode.events.js";
 import type { BillingModeDatesReader } from "../domain/ports/billing-mode-dates.reader.js";
-import type { LegalEntityRepository } from "../domain/ports/legal-entity.repository.js";
+import type { PrintableIdentity } from "../../../legal-entities/channels/readings/printable-identity.js";
 import type { PayerChangeLock } from "../domain/ports/payer-change-lock.js";
 import type { PayerCollectionMeansReader } from "../domain/ports/payer-collection-means.reader.js";
 import type { PayerBillingModeRepository } from "../domain/ports/payer-billing-mode.repository.js";
@@ -19,11 +19,11 @@ import type { PayerStandingReader } from "../domain/ports/payer-standing.reader.
 import type { ModeTimelines } from "../domain/services/payer-timeline.js";
 import { requireBillingPayer } from "../domain/services/billing-payer-guard.js";
 import { billingModeOf, type BillingMode } from "../domain/value-objects/billing-mode.js";
-import { loadOrFail } from "./legal-entity-support.js";
+import { identityOrFail } from "./legal-entity-support.js";
 
 /** Les ports d'un geste sur le mode d'un payeur — ceux des deux handlers qui le posent. */
 export interface PayerModeGesturePorts {
-  readonly entities: LegalEntityRepository;
+  readonly entities: PrintableIdentity;
   readonly standings: PayerStandingReader;
   readonly modeDates: BillingModeDatesReader;
   readonly payerModes: PayerBillingModeRepository;
@@ -70,7 +70,7 @@ export async function applyPayerModeGesture(
   decide: PayerModeDecision,
 ): Promise<void> {
   const mode = billingModeOf(input.mode);
-  const entity = await loadOrFail(ports.entities, input.legalEntityId);
+  const entity = await identityOrFail(ports.entities, input.legalEntityId);
   const at = ports.clock.now();
   const payer = requireBillingPayer(
     input.payerCompanyId,

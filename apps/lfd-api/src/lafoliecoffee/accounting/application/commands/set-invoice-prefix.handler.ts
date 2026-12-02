@@ -6,10 +6,10 @@ import { Clock } from "../../../../platform/time/clock.js";
 import { InvoicePrefixTakenError } from "../../domain/errors/invoice-errors.js";
 import { InvoicePrefixSetEvent } from "../../domain/events/legal-entity.events.js";
 import { InvoiceIssuerSettingsRepository } from "../../domain/ports/invoice-issuer-settings.repository.js";
-import { LegalEntityRepository } from "../../domain/ports/legal-entity.repository.js";
+import { PrintableIdentity } from "../../../../legal-entities/channels/readings/printable-identity.js";
 import { InvoicePrefix } from "../../domain/value-objects/invoice-prefix.js";
 import { loadIssuerOrFail } from "../entity-settings-support.js";
-import { loadOrFail } from "../legal-entity-support.js";
+import { identityOrFail } from "../legal-entity-support.js";
 import { SetInvoicePrefixCommand } from "./legal-entity-commands.js";
 
 /**
@@ -29,7 +29,7 @@ import { SetInvoicePrefixCommand } from "./legal-entity-commands.js";
 @CommandHandler(SetInvoicePrefixCommand)
 export class SetInvoicePrefixHandler implements ICommandHandler<SetInvoicePrefixCommand, void> {
   constructor(
-    private readonly entities: LegalEntityRepository,
+    private readonly entities: PrintableIdentity,
     private readonly issuers: InvoiceIssuerSettingsRepository,
     private readonly clock: Clock,
     private readonly events: DomainEventPublisher,
@@ -38,7 +38,7 @@ export class SetInvoicePrefixHandler implements ICommandHandler<SetInvoicePrefix
 
   async execute(command: SetInvoicePrefixCommand): Promise<void> {
     const prefix = InvoicePrefix.create(command.prefix);
-    const entity = await loadOrFail(this.entities, command.legalEntityId);
+    const entity = await identityOrFail(this.entities, command.legalEntityId);
     const issuer = await loadIssuerOrFail(this.issuers, command.legalEntityId);
     const before = issuer.invoicePrefix?.value ?? null;
     if (!issuer.setInvoicePrefix(prefix, entity.name)) {
@@ -46,7 +46,7 @@ export class SetInvoicePrefixHandler implements ICommandHandler<SetInvoicePrefix
     }
     const holderId = await this.issuers.prefixHolder(prefix.value, entity.id);
     if (holderId !== null) {
-      const holder = await this.entities.load(holderId);
+      const holder = await this.entities.of(holderId);
       throw new InvoicePrefixTakenError(prefix.value, holder?.name ?? holderId);
     }
     const at = this.clock.now();

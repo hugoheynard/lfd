@@ -1,10 +1,10 @@
 import { EntityCollectionSettings } from "../../domain/entities/entity-collection-settings.js";
 import { InvoiceIssuerSettings } from "../../domain/entities/invoice-issuer-settings.js";
-import type { LegalEntity } from "../../domain/entities/legal-entity.js";
+import type { EntityRecord } from "../../../../legal-entities/channels/readings/entity-records.js";
 import { EntityCollectionSettingsRepository } from "../../domain/ports/entity-collection-settings.repository.js";
 import { InvoiceIssuerSettingsRepository } from "../../domain/ports/invoice-issuer-settings.repository.js";
 import type { LegalEntityRecord } from "../../domain/ports/legal-entity.reader.js";
-import { toView } from "../../infrastructure/legal-entity.mapper.js";
+import { toLegalEntityRecord } from "../../infrastructure/legal-entity-record.js";
 
 /**
  * Doublés des deux agrégats de l'application autour d'une entité — sa
@@ -70,21 +70,20 @@ export function openedSettingsFor(
 }
 
 /**
- * La fiche d'écran d'une entité, par le vrai mapper — sa facturation et son
- * prélèvement à leurs défauts de déclaration, sauf s'ils sont fournis.
+ * La fiche d'écran d'une entité, par la vraie composition — sa facturation et
+ * son prélèvement à leurs défauts de déclaration, sauf s'ils sont fournis.
  */
 export function entityView(
-  entity: LegalEntity,
+  entity: EntityRecord,
   options: {
     readonly issuer?: InvoiceIssuerSettings;
     readonly settings?: EntityCollectionSettings;
     readonly isLastActive?: boolean;
   } = {},
 ): LegalEntityRecord {
-  return toView(
-    entity,
+  return toLegalEntityRecord(
+    { ...entity, isLastActive: options.isLastActive ?? entity.isLastActive },
     options.issuer ?? InvoiceIssuerSettings.openFor(entity.id),
     options.settings ?? EntityCollectionSettings.openFor(entity.id),
-    options.isLastActive ?? true,
   );
 }

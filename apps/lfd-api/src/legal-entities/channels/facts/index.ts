@@ -5,9 +5,10 @@
  *
  * Les faits gardent leur nom, leur valeur de type et leur sujet : ce sont
  * des valeurs écrites. Ceux de la facturation et du prélèvement restent
- * publiés par l'application, sous le même sujet.
- *
- * Vide tant que les gestes de la société n'ont pas rejoint le bloc ; cf.
- * `documentation/comptabilite/facturation/plan-legal-entities.md`, § 4.5.
+ * publiés par l'application, sous le même sujet (`plan-legal-entities.md`,
+ * § 4.5).
  */
-export {};
+export {
+  LEGAL_ENTITY_FACTS,
+  LEGAL_ENTITY_SUBJECT,
+} from "../../entity/domain/events/legal-entity-facts.js";

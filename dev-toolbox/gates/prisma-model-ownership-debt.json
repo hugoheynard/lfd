@@ -14,13 +14,9 @@
       "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/chorus-deposit-rows.ts",
       "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-auto-collection-entities.reader.ts",
       "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-collection-batch.reader.ts",
-      "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-creditor.reader.ts",
-      "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-invoice-issuers.reader.ts",
       "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-invoice-numbering.ts",
       "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-invoice-periods.reader.ts",
       "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-legal-entity-logo.reader.ts",
-      "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-legal-entity.reader.ts",
-      "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-legal-entity.repository.ts",
       "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-unpaid-transfer-invoices.reader.ts",
       "apps/lfd-api/src/lafoliecoffee/growth/infrastructure/sales-sheet-steps.batch.ts"
     ]

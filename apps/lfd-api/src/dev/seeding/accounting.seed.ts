@@ -4,12 +4,14 @@ import type { SetCreditorAccountPayload, DeclareLegalEntityPayload } from "@lfd/
 import type { CommandBus } from "@nestjs/cqrs";
 
 import {
-  AssignCreditorIdentifierCommand,
   DeclareLegalEntityCommand,
-  SetCreditorAccountCommand,
   SetMandateDefaultsCommand,
-  SetLegalEntityLogoCommand,
 } from "../../lafoliecoffee/accounting/application/commands/legal-entity-commands.js";
+import {
+  AssignCreditorIdentifierCommand,
+  SetCreditorAccountCommand,
+} from "../../legal-entities/creditor/application/commands/creditor-commands.js";
+import { SetLegalEntityLogoCommand } from "../../legal-entities/entity/application/commands/legal-entity-commands.js";
 import type { PrismaClient } from "../../platform/database/client/client.js";
 import { DocumentStorageUnavailableError } from "../../platform/shared/errors/storage-errors.js";
 import { BRAND_LOGO_BW, BRAND_LOGO_FILE_NAME } from "./brand-logo.js";

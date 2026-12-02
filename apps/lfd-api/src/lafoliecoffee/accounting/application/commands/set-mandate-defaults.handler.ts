@@ -3,11 +3,11 @@ import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { IssuedDraftMandates } from "../../domain/ports/issued-draft-mandates.js";
 import { EntityCollectionSettingsRepository } from "../../domain/ports/entity-collection-settings.repository.js";
-import { LegalEntityRepository } from "../../domain/ports/legal-entity.repository.js";
+import { PrintableIdentity } from "../../../../legal-entities/channels/readings/printable-identity.js";
 import { defaultsChangeReprintsDraft } from "../../domain/services/mandate-printed-zones.js";
 import { MandateDefaults } from "../../domain/value-objects/mandate-defaults.js";
 import { loadCollectionSettingsOrFail } from "../entity-settings-support.js";
-import { loadOrFail } from "../legal-entity-support.js";
+import { identityOrFail } from "../legal-entity-support.js";
 import { SetMandateDefaultsCommand } from "./legal-entity-commands.js";
 
 /**
@@ -37,7 +37,7 @@ import { SetMandateDefaultsCommand } from "./legal-entity-commands.js";
 @CommandHandler(SetMandateDefaultsCommand)
 export class SetMandateDefaultsHandler implements ICommandHandler<SetMandateDefaultsCommand, void> {
   constructor(
-    private readonly entities: LegalEntityRepository,
+    private readonly entities: PrintableIdentity,
     private readonly collectionSettings: EntityCollectionSettingsRepository,
     private readonly drafts: IssuedDraftMandates,
     private readonly uow: UnitOfWork,
@@ -45,7 +45,7 @@ export class SetMandateDefaultsHandler implements ICommandHandler<SetMandateDefa
 
   async execute({ legalEntityId, payload }: SetMandateDefaultsCommand): Promise<void> {
     // L'entité d'abord : une entité inconnue est un 404, pas des réglages absents.
-    await loadOrFail(this.entities, legalEntityId);
+    await identityOrFail(this.entities, legalEntityId);
     const settings = await loadCollectionSettingsOrFail(this.collectionSettings, legalEntityId);
     const previous = settings.mandateDefaults;
     const next = MandateDefaults.create(payload.contractDescription, payload.paymentType);

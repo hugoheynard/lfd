@@ -1,18 +1,15 @@
 import { InvalidLegalEntityError } from "../../errors/accounting-errors.js";
 import { InvoicePrefixIsFrozenError } from "../../errors/invoice-errors.js";
 import { InvalidInvoicePaymentTermsError } from "../../errors/invoice-issuance-errors.js";
-import { invoiceSellerFactsOf } from "../../services/entity-composition.js";
+import { invoiceSellerFactsOf, type SellerIdentity } from "../../services/entity-composition.js";
 import { sellerBlockers } from "../../services/invoice-issuance-blockers.js";
 import { InvoicePrefix } from "../../value-objects/invoice-prefix.js";
-import { LegalAddress } from "../../value-objects/legal-address.js";
-import { Siren } from "../../value-objects/siren.js";
 import {
   InvoiceIssuerSettings,
   TRANSFER_DUE_DAYS_DEFAULT,
   TRANSFER_DUE_DAYS_MAX,
   TRANSFER_DUE_DAYS_MIN,
 } from "../invoice-issuer-settings.js";
-import { LegalEntity } from "../legal-entity.js";
 
 /**
  * La facturation d'une entité (`invoice_issuer`, plan-legal-entities.md § 2.2) :
@@ -22,23 +19,20 @@ import { LegalEntity } from "../legal-entity.js";
 
 const NAME = "La Folie Douce";
 
-function entity(): LegalEntity {
-  return LegalEntity.declare({
+/** La société telle que le canal `legal-entities` la rend. */
+function entity(overrides: Partial<SellerIdentity> = {}): SellerIdentity {
+  return {
     id: "le1",
     name: NAME,
     legalForm: "SAS",
-    siren: Siren.create("552100554"),
-    address: LegalAddress.create({
-      line1: "12 rue du Fournil",
-      line2: "",
-      postalCode: "73000",
-      city: "Chambéry",
-      countryCode: "FR",
-    }),
+    siren: "552100554",
+    vatNumber: "FR89552100554",
     rcs: "Chambéry B 552 100 554",
     shareCapitalCents: 1_000_000,
-    vatNumber: "FR89552100554",
-  });
+    addressLines: ["12 rue du Fournil", "73000 Chambéry", "FR"],
+    archived: false,
+    ...overrides,
+  };
 }
 
 /** La même facturation relue après une première pièce émise sous `prefix`. */
@@ -171,8 +165,7 @@ describe("InvoiceIssuerSettings — les mentions de paiement et la version", () 
   });
 
   it("composée avec la société, rend les faits vendeur à plat, archivage compris", () => {
-    const archived = entity();
-    archived.archive(new Date("2026-09-01T10:00:00.000Z"));
+    const archived = entity({ archived: true });
     expect(invoiceSellerFactsOf(archived, InvoiceIssuerSettings.openFor("le1"))).toMatchObject({
       legalEntityId: "le1",
       name: NAME,

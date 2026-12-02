@@ -1,19 +1,24 @@
 /**
  * **Ce que la société sait répondre** — les lectures nommées du bloc
  * `legal-entities`, que les autres blocs composent sans lire
- * `public.legal_entities`.
+ * `public.legal_entities`. Un port étroit par capacité :
  *
- * Le canal publiera, un port étroit par capacité :
- *
- * - `PrintableIdentity` — l'identité imprimable de l'entité (nom, forme,
- *   SIREN, TVA, capital, RCS, adresse) ;
- * - `CreditorAccountOf` — l'ICS et le compte créancier en service ;
+ * - `PrintableIdentity` — l'identité imprimable d'une entité ;
  * - `EntitiesInService` — les entités qui ne sont pas archivées ;
- * - `EntityLogo` — le logo de l'entité ;
- * - `EntityRecords` — la fiche de la société pour l'écran, archivées comprises.
+ * - `CreditorAccountOf` — l'ICS et le compte créancier confirmé, IBAN entier ;
+ * - `EntityLogo` — la clé de stockage du logo, jamais servie au client ;
+ * - `EntityRecords` — la fiche de la société pour l'écran, archivées comprises,
+ *   l'IBAN réduit à quatre caractères.
  *
- * Vide tant que les lecteurs d'aujourd'hui n'y sont pas rebranchés ; cf.
- * `documentation/comptabilite/facturation/plan-legal-entities.md`, § 2.1 et
+ * Cf. `documentation/comptabilite/facturation/plan-legal-entities.md`, § 2.1 et
  * § 9 bis b.
  */
-export {};
+export { CreditorAccountOf, type CreditorAccountView } from "./creditor-account-of.js";
+export { EntitiesInService } from "./entities-in-service.js";
+export { EntityLogo } from "./entity-logo.js";
+export {
+  EntityRecords,
+  type EntityRecord,
+  type PendingCreditorAccountRecord,
+} from "./entity-records.js";
+export { PrintableIdentity, type PrintableIdentityView } from "./printable-identity.js";

@@ -28,9 +28,7 @@ import {
   COLLECTION_TEST_CONTROLLERS,
   COLLECTION_TEST_PROVIDERS,
 } from "./collection-test.providers.js";
-import { AdminCreditorAccountReviewController } from "./http/admin-creditor-account-review.controller.js";
 import { COLLECTION_RETURN_PROVIDERS } from "./collection-return.providers.js";
-import { CREDITOR_ACCOUNT_REVIEW_PROVIDERS } from "./creditor-account-review.providers.js";
 import { AdminCollectionReturnsController } from "./http/admin-collection-returns.controller.js";
 import { ISSUED_INVOICE_PROVIDERS } from "./issued-invoice.providers.js";
 import { Module } from "@nestjs/common";
@@ -165,13 +163,7 @@ import {
 import { PrismaOrderCollectionRepository } from "./infrastructure/prisma-order-collection.repository.js";
 import { PrismaRecordedClosureReader } from "./infrastructure/prisma-recorded-closure.reader.js";
 
-import { AssignCreditorIdentifierHandler } from "./application/commands/assign-creditor-identifier.handler.js";
-import { CorrectLegalEntityHandler } from "./application/commands/correct-legal-entity.handler.js";
 import { DeclareLegalEntityHandler } from "./application/commands/declare-legal-entity.handler.js";
-import { RemoveLegalEntityLogoHandler } from "./application/commands/remove-legal-entity-logo.handler.js";
-import { SetCreditorAccountHandler } from "./application/commands/set-creditor-account.handler.js";
-import { SetLegalEntityArchivedHandler } from "./application/commands/set-legal-entity-archived.handler.js";
-import { SetLegalEntityLogoHandler } from "./application/commands/set-legal-entity-logo.handler.js";
 import { SetMandateDefaultsHandler } from "./application/commands/set-mandate-defaults.handler.js";
 import { SetMandateSchemeHandler } from "./application/commands/set-mandate-scheme.handler.js";
 import { SetPreNotificationHandler } from "./application/commands/set-pre-notification.handler.js";
@@ -192,7 +184,6 @@ import { ListStatementCyclesHandler } from "./application/queries/list-statement
 import { GetMandateSchemeUsageHandler } from "./application/queries/get-mandate-scheme-usage.handler.js";
 import { ExportSampleMandateHandler } from "./application/queries/export-sample-mandate.handler.js";
 import { GetSepaMandateSpecimenHandler } from "./application/queries/get-sepa-mandate-specimen.handler.js";
-import { GetLegalEntityLogoHandler } from "./application/queries/get-legal-entity-logo.handler.js";
 import { GetLegalEntityHandler } from "./application/queries/get-legal-entity.handler.js";
 import { ListLegalEntitiesHandler } from "./application/queries/list-legal-entities.handler.js";
 import { BillableOrdersReader } from "./domain/ports/billable-orders.reader.js";
@@ -202,7 +193,6 @@ import { InvoiceDossierReader } from "./domain/ports/invoice-dossier.reader.js";
 import { StatementBillingReader } from "./domain/ports/statement-billing.reader.js";
 import { LegalEntityLogoReader } from "./domain/ports/legal-entity-logo.reader.js";
 import { LegalEntityReader } from "./domain/ports/legal-entity.reader.js";
-import { LegalEntityRepository } from "./domain/ports/legal-entity.repository.js";
 import { InvoiceIssuerSettingsRepository } from "./domain/ports/invoice-issuer-settings.repository.js";
 import { EntityCollectionSettingsRepository } from "./domain/ports/entity-collection-settings.repository.js";
 import { PrismaInvoiceIssuerSettingsRepository } from "./infrastructure/prisma-invoice-issuer-settings.repository.js";
@@ -219,8 +209,7 @@ import { PrismaInvoiceDossierReader } from "./infrastructure/prisma-invoice-doss
 import { PrismaStatementBillingReader } from "./infrastructure/prisma-statement-billing.reader.js";
 import { PrismaCreditorReader } from "./infrastructure/prisma-creditor.reader.js";
 import { PrismaLegalEntityLogoReader } from "./infrastructure/prisma-legal-entity-logo.reader.js";
-import { PrismaLegalEntityReader } from "./infrastructure/prisma-legal-entity.reader.js";
-import { PrismaLegalEntityRepository } from "./infrastructure/prisma-legal-entity.repository.js";
+import { ComposedLegalEntityReader } from "./infrastructure/composed-legal-entity.reader.js";
 import { AccountOrderEngaging } from "./application/services/account-order-engaging.js";
 import { AccountOrderRevaluing } from "./application/services/account-order-revaluing.js";
 import { AccountOrderSettling } from "./application/services/account-order-settling.js";
@@ -238,22 +227,17 @@ import { PrismaOrderExternalNumbersReader } from "./infrastructure/prisma-order-
 import { PrismaOrderRowsLock } from "./infrastructure/prisma-order-rows-lock.js";
 
 /**
- * Contexte **comptabilité** — qui encaisse, et sous quelle identité.
+ * Contexte **comptabilité** — ce que l'application facture et encaisse au nom
+ * d'une entité émettrice.
  *
- * **Quatre** ports sur la table de la société, et l'ISP n'est pas ici une élégance :
- * `CreditorReader` est le seul port de LECTURE de l'émetteur qui sort, parce
- * qu'il est le seul que d'autres contextes ont le droit de consommer. Il rend une
- * copie figée. Exporter le port
- * d'écriture laisserait `payments` charger l'agrégat et le muter depuis chez
- * lui — et l'immuabilité de l'ICS ne serait plus tenue par personne.
+ * La société elle-même (identité, compte créancier, logo, gel du titulaire)
+ * est au bloc `legal-entities`, que ce contexte lit par son canal. Restent ici
+ * la fiche d'écran composée, la déclaration (avec la facturation et les
+ * réglages du prélèvement de l'entité) et ces réglages.
  *
- * Le quatrième, `LegalEntityLogoReader`, est le plus étroit : une méthode, qui
- * rend une clé de stockage. Les deux chemins qui LISENT un logo — la vignette de
- * la fiche et le dessin du mandat — n'ont besoin que d'elle, et leur donner le
- * port d'écriture leur donnerait `save()` sur un trajet de lecture.
- *
- * Le gel du titulaire, que la frappe pose, n'est plus ici : c'est un geste de
- * la société (`legal-entities/channels/gestures/`, `CreditorFreeze`).
+ * `CreditorReader` est le port de LECTURE de l'émetteur que d'autres contextes
+ * consomment : il rend une copie figée. `LegalEntityLogoReader` sort avec lui
+ * pour l'aperçu de mandat d'un client (`payments`).
  *
  * `DocumentStore` n'est pas déclaré ici : il vient de `ContextModule`, qui est
  * `@Global` et décide du bucket à la racine de composition. Un contexte métier
@@ -268,12 +252,12 @@ import { PrismaOrderRowsLock } from "./infrastructure/prisma-order-rows-lock.js"
   imports: [OrdersModule, DeliveryNotesModule],
   controllers: [
     AdminCollectionReturnsController,
-    // Trois surfaces sur la même adresse de base : le registre, ce qui décide
-    // de l'encaissement, et ce qui sort en octets. Les chemins ne se recouvrent
-    // pas, donc l'ordre ci-dessous ne décide de rien.
+    // Trois surfaces de l'application sur l'adresse des entités, à côté de
+    // celles du bloc `legal-entities` : la fiche et la déclaration, les
+    // réglages du prélèvement, la fiche de mandat. Les chemins ne se
+    // recouvrent pas, donc l'ordre ne décide de rien.
     AdminLegalEntitiesController,
     AdminLegalEntityBankingController,
-    AdminCreditorAccountReviewController,
     AdminLegalEntityDocumentsController,
     AdminBillingCycleController,
     AdminCycleStatementsController,
@@ -303,7 +287,6 @@ import { PrismaOrderRowsLock } from "./infrastructure/prisma-order-rows-lock.js"
     ...ACCOUNTING_ADJUSTMENTS_CONTROLLERS,
   ],
   providers: [
-    { provide: LegalEntityRepository, useClass: PrismaLegalEntityRepository },
     // La facturation et le prélèvement de l'entité : deux agrégats de
     // l'application, sous leur propre version (`plan-legal-entities.md`, § 2.2, § 2.3).
     { provide: InvoiceIssuerSettingsRepository, useClass: PrismaInvoiceIssuerSettingsRepository },
@@ -311,7 +294,7 @@ import { PrismaOrderRowsLock } from "./infrastructure/prisma-order-rows-lock.js"
       provide: EntityCollectionSettingsRepository,
       useClass: PrismaEntityCollectionSettingsRepository,
     },
-    { provide: LegalEntityReader, useClass: PrismaLegalEntityReader },
+    { provide: LegalEntityReader, useClass: ComposedLegalEntityReader },
     { provide: CreditorReader, useClass: PrismaCreditorReader },
     { provide: BillableOrdersReader, useClass: PrismaBillableOrdersReader },
     { provide: CycleOrdersReader, useClass: PrismaCycleOrdersReader },
@@ -396,7 +379,6 @@ import { PrismaOrderRowsLock } from "./infrastructure/prisma-order-rows-lock.js"
     ...COLLECTION_PROCEDURE_PROVIDERS,
     ...ACCOUNT_BANK_EXPORT_PROVIDERS,
     ...COLLECTION_RETURN_PROVIDERS,
-    ...CREDITOR_ACCOUNT_REVIEW_PROVIDERS,
     // Le prélèvement d'essai et nos établissements (plan `plan-prelevement-d-essai.md`).
     ...COLLECTION_TEST_PROVIDERS,
     // La constitution automatique (PA3).
@@ -426,9 +408,6 @@ import { PrismaOrderRowsLock } from "./infrastructure/prisma-order-rows-lock.js"
     ExportCollectionBatchFileHandler,
     ExportCollectionBatchAuditHandler,
     DeclareLegalEntityHandler,
-    CorrectLegalEntityHandler,
-    AssignCreditorIdentifierHandler,
-    SetCreditorAccountHandler,
     SetMandateDefaultsHandler,
     SetMandateSchemeHandler,
     SetPreNotificationHandler,
@@ -438,9 +417,6 @@ import { PrismaOrderRowsLock } from "./infrastructure/prisma-order-rows-lock.js"
     SetAutoCollectionHandler,
     SetInvoicePaymentTermsHandler,
     SetInvoicePrefixHandler,
-    SetLegalEntityArchivedHandler,
-    SetLegalEntityLogoHandler,
-    RemoveLegalEntityLogoHandler,
     ListLegalEntitiesHandler,
     GetLegalEntityHandler,
     GetMandateSchemeUsageHandler,
@@ -454,7 +430,6 @@ import { PrismaOrderRowsLock } from "./infrastructure/prisma-order-rows-lock.js"
     ExportCycleStatementHandler,
     GetInvoiceDossierHandler,
     ExportInvoiceDossierHandler,
-    GetLegalEntityLogoHandler,
   ],
   // `LegalEntityLogoReader` sort avec `CreditorReader`, et pas seul : le seul
   // consommateur extérieur est l'aperçu de mandat d'un client (`payments`), qui

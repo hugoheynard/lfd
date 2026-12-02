@@ -1,13 +1,9 @@
 /**
  * Port de lecture de la **clé de stockage du logo** — rien d'autre.
  *
- * Quatrième port sur la même table, et le plus étroit des quatre. Il existe
- * parce que deux LECTURES ont besoin de cette clé — servir le logo à l'écran, et
- * le dessiner sur un mandat — et qu'aucune des deux n'a le droit d'écrire.
- * Passer par `LegalEntityRepository` leur donnerait `save()`, c'est-à-dire de
- * quoi muter l'agrégat depuis un chemin de lecture ; passer par
- * `LegalEntityReader` ferait sortir la clé dans une vue, ce que le contrat
- * interdit expressément.
+ * Deux lectures de l'application en ont besoin — dessiner le logo sur un
+ * mandat ou une facture — et aucune n'a le droit d'écrire. La société publie
+ * la même lecture dans son canal (`EntityLogo`).
  *
  * 🔴 Ce que ce port rend **ne repart jamais au client**. La clé sert à aller
  * chercher des octets, elle ne s'affiche pas et ne se reçoit pas.

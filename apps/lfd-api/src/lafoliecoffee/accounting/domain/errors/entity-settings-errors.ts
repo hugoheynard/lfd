@@ -1,4 +1,4 @@
-import { TechnicalError } from "../../../../platform/shared/errors/app-error.js";
+import { BusinessError, TechnicalError } from "../../../../platform/shared/errors/app-error.js";
 
 /**
  * Une entité juridique existe sans sa ligne de **facturation**
@@ -33,6 +33,21 @@ export class EntityCollectionSettingsMissingError extends TechnicalError {
       `Réglages de prélèvement absents pour l'entité juridique « ${legalEntityId} » ` +
         `(pré-notification, calendrier, mandats). Rien n'a été modifié : signalez-le à ` +
         `l'équipe technique, la ligne doit être recréée en base.`,
+    );
+  }
+}
+
+/**
+ * Les réglages de l'entité ont été modifiés par un autre geste entre leur
+ * lecture et leur écriture : écrire quand même écraserait ce geste. Code et
+ * message sont ceux de la société : l'écran ne distingue pas les deux.
+ */
+export class LegalEntityChangedConcurrentlyError extends BusinessError {
+  constructor(readonly legalEntityId: string) {
+    super(
+      "accounting.legal_entity.changed_concurrently",
+      "L'entité juridique a été modifiée par quelqu'un d'autre pendant votre saisie : rien n'a " +
+        "été enregistré. Rechargez la fiche, vérifiez ce qui a changé, puis refaites votre geste.",
     );
   }
 }

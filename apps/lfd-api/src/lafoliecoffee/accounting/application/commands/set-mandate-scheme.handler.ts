@@ -6,9 +6,9 @@ import { Clock } from "../../../../platform/time/clock.js";
 import { MandateSchemeChangedEvent } from "../../domain/events/legal-entity.events.js";
 import { IssuedDraftMandates } from "../../domain/ports/issued-draft-mandates.js";
 import { EntityCollectionSettingsRepository } from "../../domain/ports/entity-collection-settings.repository.js";
-import { LegalEntityRepository } from "../../domain/ports/legal-entity.repository.js";
+import { PrintableIdentity } from "../../../../legal-entities/channels/readings/printable-identity.js";
 import { loadCollectionSettingsOrFail } from "../entity-settings-support.js";
-import { loadOrFail } from "../legal-entity-support.js";
+import { identityOrFail } from "../legal-entity-support.js";
 import { SetMandateSchemeCommand } from "./set-mandate-scheme.command.js";
 
 /**
@@ -37,7 +37,7 @@ import { SetMandateSchemeCommand } from "./set-mandate-scheme.command.js";
 @CommandHandler(SetMandateSchemeCommand)
 export class SetMandateSchemeHandler implements ICommandHandler<SetMandateSchemeCommand, void> {
   constructor(
-    private readonly entities: LegalEntityRepository,
+    private readonly entities: PrintableIdentity,
     private readonly collectionSettings: EntityCollectionSettingsRepository,
     private readonly drafts: IssuedDraftMandates,
     private readonly clock: Clock,
@@ -46,7 +46,7 @@ export class SetMandateSchemeHandler implements ICommandHandler<SetMandateScheme
   ) {}
 
   async execute({ legalEntityId, scheme }: SetMandateSchemeCommand): Promise<void> {
-    const entity = await loadOrFail(this.entities, legalEntityId);
+    const entity = await identityOrFail(this.entities, legalEntityId);
     const settings = await loadCollectionSettingsOrFail(this.collectionSettings, legalEntityId);
     const previous = settings.mandateScheme;
     if (!settings.changeMandateScheme(scheme)) {

@@ -1,8 +1,8 @@
 import {
-  CorrectLegalEntityCommand,
   SetInvoicePaymentTermsCommand,
   SetInvoicePrefixCommand,
 } from "../../lafoliecoffee/accounting/application/commands/legal-entity-commands.js";
+import { CorrectLegalEntityCommand } from "../../legal-entities/entity/application/commands/legal-entity-commands.js";
 import { InvoiceSeedPrerequisiteError } from "./invoice-seed-errors.js";
 import { asStaff, type SeedContext } from "./order-placing.seed.js";
 

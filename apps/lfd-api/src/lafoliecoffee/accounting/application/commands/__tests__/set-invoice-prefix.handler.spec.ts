@@ -1,7 +1,6 @@
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { RecordingPublisher } from "../../../../../platform/events/__tests__/recording-publisher.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
-import { LegalEntity } from "../../../domain/entities/legal-entity.js";
 import { LegalEntityNotFoundError } from "../../../domain/errors/accounting-errors.js";
 import {
   InvalidInvoicePrefixError,
@@ -9,31 +8,17 @@ import {
   InvoicePrefixTakenError,
 } from "../../../domain/errors/invoice-errors.js";
 import { ACCOUNTING_FACTS } from "../../../domain/events/accounting-facts.js";
-import { LegalEntityRepository } from "../../../domain/ports/legal-entity.repository.js";
 import { InvoiceIssuerSettings } from "../../../domain/entities/invoice-issuer-settings.js";
-import { LegalAddress } from "../../../domain/value-objects/legal-address.js";
-import { Siren } from "../../../domain/value-objects/siren.js";
 import { SetInvoicePrefixCommand } from "../legal-entity-commands.js";
 import { SetInvoicePrefixHandler } from "../set-invoice-prefix.handler.js";
 import { InMemoryInvoiceIssuerSettings } from "../../__tests__/entity-settings-doubles.js";
+import {
+  declaredEntity,
+  type DeclaredEntity,
+  FixedIdentities,
+} from "../../__tests__/legal-entity-doubles.js";
 
 const NOW = new Date("2026-10-22T09:00:00.000Z");
-
-/** La société en mémoire : seul son nom compte ici (le refus le cite). */
-class InMemoryEntities extends LegalEntityRepository {
-  readonly rows = new Map<string, LegalEntity>();
-
-  load(id: string): Promise<LegalEntity | null> {
-    return Promise.resolve(this.rows.get(id) ?? null);
-  }
-  save(entity: LegalEntity): Promise<void> {
-    this.rows.set(entity.id, entity);
-    return Promise.resolve();
-  }
-  hasAnotherActive(): Promise<boolean> {
-    return Promise.resolve(false);
-  }
-}
 
 /** La facturation en mémoire ; l'unicité du préfixe se CALCULE sur elle, comme en base. */
 class CountingIssuers extends InMemoryInvoiceIssuerSettings {
@@ -46,7 +31,7 @@ class CountingIssuers extends InMemoryInvoiceIssuerSettings {
 }
 
 interface Seed {
-  readonly entity: LegalEntity;
+  readonly entity: DeclaredEntity;
   readonly issuer: InvoiceIssuerSettings;
 }
 
@@ -56,22 +41,8 @@ function seed(
   siren: string,
   persisted: { invoicePrefix?: string; invoicesIssued?: boolean } = {},
 ): Seed {
-  const entity = LegalEntity.declare({
-    id,
-    name,
-    legalForm: "SAS",
-    siren: Siren.create(siren),
-    address: LegalAddress.create({
-      line1: "12 rue du Fournil",
-      line2: "",
-      postalCode: "73000",
-      city: "Chambéry",
-      countryCode: "FR",
-    }),
-    rcs: `Chambéry B ${siren}`,
-    shareCapitalCents: 1_000_000,
-    vatNumber: "",
-  });
+  // La société telle que le canal la rend : seul son nom compte ici (le refus le cite).
+  const entity = declaredEntity({ id, name, siren, rcs: `Chambéry B ${siren}` });
   const issuer = InvoiceIssuerSettings.reconstitute({
     ...InvoiceIssuerSettings.openFor(id).toPersistence(),
     invoicePrefix: persisted.invoicePrefix ?? null,
@@ -81,7 +52,7 @@ function seed(
 }
 
 function doubles(...seeded: Seed[]) {
-  const entities = new InMemoryEntities();
+  const entities = new FixedIdentities();
   const issuers = new CountingIssuers();
   for (const { entity, issuer } of seeded) {
     entities.rows.set(entity.id, entity);

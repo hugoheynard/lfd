@@ -5,9 +5,9 @@ import { DomainEventPublisher } from "../../../../platform/events/domain-event-p
 import { Clock } from "../../../../platform/time/clock.js";
 import { PreNotificationChangedEvent } from "../../domain/events/legal-entity.events.js";
 import { EntityCollectionSettingsRepository } from "../../domain/ports/entity-collection-settings.repository.js";
-import { LegalEntityRepository } from "../../domain/ports/legal-entity.repository.js";
+import { PrintableIdentity } from "../../../../legal-entities/channels/readings/printable-identity.js";
 import { loadCollectionSettingsOrFail } from "../entity-settings-support.js";
-import { loadOrFail } from "../legal-entity-support.js";
+import { identityOrFail } from "../legal-entity-support.js";
 import { SetPreNotificationCommand } from "./legal-entity-commands.js";
 
 /**
@@ -24,7 +24,7 @@ import { SetPreNotificationCommand } from "./legal-entity-commands.js";
 @CommandHandler(SetPreNotificationCommand)
 export class SetPreNotificationHandler implements ICommandHandler<SetPreNotificationCommand, void> {
   constructor(
-    private readonly entities: LegalEntityRepository,
+    private readonly entities: PrintableIdentity,
     private readonly collectionSettings: EntityCollectionSettingsRepository,
     private readonly clock: Clock,
     private readonly events: DomainEventPublisher,
@@ -32,7 +32,7 @@ export class SetPreNotificationHandler implements ICommandHandler<SetPreNotifica
   ) {}
 
   async execute(command: SetPreNotificationCommand): Promise<void> {
-    const entity = await loadOrFail(this.entities, command.legalEntityId);
+    const entity = await identityOrFail(this.entities, command.legalEntityId);
     const settings = await loadCollectionSettingsOrFail(
       this.collectionSettings,
       command.legalEntityId,

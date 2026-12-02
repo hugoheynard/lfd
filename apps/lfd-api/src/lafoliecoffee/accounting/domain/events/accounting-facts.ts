@@ -1,42 +1,15 @@
 import type { JournalFactType } from "@lfd/contracts/journal-facts";
 
 /**
- * Les **faits de la comptabilité** — ce que le journal retient de notre propre
- * identité d'émetteur.
+ * Les **faits de la comptabilité** sur une entité émettrice : ses réglages de
+ * facturation et de prélèvement, les modes de ses payeurs, les virements
+ * reçus. Ceux de la société elle-même (identité, compte créancier) sont
+ * publiés par le bloc `legal-entities`, sous le même sujet `legal_entity`.
  *
- * Tous partent par `publishTraced`, sans exception, et la raison n'est pas la
- * même que pour les comptes clients. Là-bas, on trace parce qu'un agent agit sur
- * le dossier de quelqu'un d'autre. Ici, il n'y a pas de tiers : on trace parce
- * que **chacun de ces champs finit imprimé sur un document opposable**, ou
- * décide d'où l'argent arrive. Le jour où un mandat est contesté, la question
- * n'est pas « quelle est notre adresse » mais « quelle adresse portait le papier
- * qu'il a signé, et qui l'avait saisie ».
- *
- * `creditorAccountChanged` mérite une mention à part : changer l'IBAN qui reçoit
- * est le geste que la fraude au virement vise en premier. Une trace ne l'empêche
- * pas — elle rend le détournement **racontable**, ce qui est tout ce qu'un
- * journal peut promettre.
- *
- * ⚠️ Aucun de ces payloads ne porte l'IBAN. Le journal est lu par du personnel
- * qui n'a pas à connaître le compte, et une trace se relit des années après :
- * y déposer une coordonnée bancaire, c'est la répandre dans le temps.
+ * Tous partent par `publishTraced` : chacun de ces réglages finit imprimé sur
+ * un document opposable, ou décide quand et comment l'argent arrive.
  */
 export const ACCOUNTING_FACTS = {
-  /** Une entité émettrice est déclarée — sans ICS ni compte, c'est normal. */
-  legalEntityDeclared: "legal_entity.declared",
-  /** Raison sociale, forme, RCS, capital, TVA ou adresse corrigés. */
-  legalEntityCorrected: "legal_entity.corrected",
-  /** L'ICS est attribué. **Une seule fois dans la vie de l'entité.** */
-  creditorIdentifierAssigned: "legal_entity.creditor_identifier_assigned",
-  /** Le compte où l'argent arrive change. */
-  creditorAccountChanged: "legal_entity.creditor_account_changed",
-  /**
-   * Une modification du compte attend la confirmation d'un second membre
-   * (quatre yeux) ; sa confirmation s'écrit `creditorAccountChanged`.
-   */
-  creditorAccountProposed: "legal_entity.creditor_account_proposed",
-  /** Une modification en attente est annulée — le compte ne change pas. */
-  creditorAccountProposalCancelled: "legal_entity.creditor_account_proposal_cancelled",
   /** Le délai annoncé entre pré-notification et débit est renégocié. */
   preNotificationChanged: "legal_entity.pre_notification_changed",
   /** Le calendrier de prélèvement : délai de constitution, échéance N, cut-off de dépôt. */
@@ -75,9 +48,6 @@ export const ACCOUNTING_FACTS = {
    * actifs gardent le leur.
    */
   mandateSchemeChanged: "legal_entity.mandate_scheme_changed",
-  /** L'entité n'émet plus rien ; ses documents passés restent. */
-  legalEntityArchived: "legal_entity.archived",
-  legalEntityRestored: "legal_entity.restored",
 } as const satisfies Readonly<Record<string, JournalFactType>>;
 
 /** Les faits du lot de prélèvement figé (plan `lot-de-prelevement-fige.md`). */

@@ -5,9 +5,9 @@ import { DomainEventPublisher } from "../../../../platform/events/domain-event-p
 import { Clock } from "../../../../platform/time/clock.js";
 import { InvoicePaymentTermsChangedEvent } from "../../domain/events/legal-entity.events.js";
 import { InvoiceIssuerSettingsRepository } from "../../domain/ports/invoice-issuer-settings.repository.js";
-import { LegalEntityRepository } from "../../domain/ports/legal-entity.repository.js";
+import { PrintableIdentity } from "../../../../legal-entities/channels/readings/printable-identity.js";
 import { loadIssuerOrFail } from "../entity-settings-support.js";
-import { loadOrFail } from "../legal-entity-support.js";
+import { identityOrFail } from "../legal-entity-support.js";
 import { SetInvoicePaymentTermsCommand } from "./legal-entity-commands.js";
 
 /**
@@ -24,7 +24,7 @@ export class SetInvoicePaymentTermsHandler implements ICommandHandler<
   void
 > {
   constructor(
-    private readonly entities: LegalEntityRepository,
+    private readonly entities: PrintableIdentity,
     private readonly issuers: InvoiceIssuerSettingsRepository,
     private readonly clock: Clock,
     private readonly events: DomainEventPublisher,
@@ -32,7 +32,7 @@ export class SetInvoicePaymentTermsHandler implements ICommandHandler<
   ) {}
 
   async execute(command: SetInvoicePaymentTermsCommand): Promise<void> {
-    const entity = await loadOrFail(this.entities, command.legalEntityId);
+    const entity = await identityOrFail(this.entities, command.legalEntityId);
     const issuer = await loadIssuerOrFail(this.issuers, command.legalEntityId);
     if (!issuer.setInvoicePaymentTerms(command.payload)) {
       return;

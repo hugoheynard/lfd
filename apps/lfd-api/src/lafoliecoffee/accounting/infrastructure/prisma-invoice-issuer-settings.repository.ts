@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import type { InvoiceIssuerSettings } from "../domain/entities/invoice-issuer-settings.js";
-import { LegalEntityChangedConcurrentlyError } from "../domain/errors/creditor-account-review-errors.js";
+import { LegalEntityChangedConcurrentlyError } from "../domain/errors/entity-settings-errors.js";
 import { InvoiceIssuerSettingsRepository } from "../domain/ports/invoice-issuer-settings.repository.js";
 import { invoiceIssuerSettingsColumns, toInvoiceIssuerSettings } from "./entity-settings.mapper.js";
 
