@@ -54,6 +54,16 @@ export const comptabiliteRoutes: Routes = [
           ),
       },
       {
+        // Les pièces émises d'un mois, toutes sociétés : client, période,
+        // TTC, moyen de paiement, cycle de prélèvement et PDF. Une lecture.
+        path: 'recap-des-factures',
+        title: 'Récap des factures — LFC B2B admin',
+        loadComponent: () =>
+          import('./recap-des-factures/recap-des-factures-page').then(
+            (m) => m.RecapDesFacturesPage,
+          ),
+      },
+      {
         // Les factures au virement non réglées après leur échéance (plan
         // le-paiement-par-virement.md, V8, C7) : une lecture.
         path: 'virements-en-retard',

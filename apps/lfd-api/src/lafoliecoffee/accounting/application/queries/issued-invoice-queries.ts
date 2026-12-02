@@ -61,3 +61,8 @@ export class ExportMyCompanyInvoicesArchiveQuery {
     readonly selection: ArchiveSelection,
   ) {}
 }
+
+/** Le récapitulatif des pièces émises sur un mois (`AAAA-MM`), pour la comptabilité. */
+export class GetInvoiceRecapQuery {
+  constructor(readonly month: string) {}
+}

@@ -1,4 +1,10 @@
-import type { IssuedInvoiceView, IssuedInvoicesView } from "@lfd/contracts";
+import {
+  invoiceRecapQuerySchema,
+  type InvoiceRecapQuery,
+  type InvoiceRecapView,
+  type IssuedInvoiceView,
+  type IssuedInvoicesView,
+} from "@lfd/contracts";
 import {
   Controller,
   Get,
@@ -6,6 +12,7 @@ import {
   HttpStatus,
   Param,
   Post,
+  Query,
   Res,
   StreamableFile,
 } from "@nestjs/common";
@@ -15,9 +22,11 @@ import type { Response } from "express";
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
+import { ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
 import { ResendInvoiceNoticeCommand } from "../application/commands/resend-invoice-notice.command.js";
 import type { InvoiceDocument } from "../application/invoice-document-support.js";
 import {
+  GetInvoiceRecapQuery,
   GetIssuedInvoiceDocumentQuery,
   GetIssuedInvoiceQuery,
   ListCompanyInvoicesQuery,
@@ -55,6 +64,16 @@ export class AdminIssuedInvoicesController {
   ofCompany(@Param("companyId") companyId: string): Promise<IssuedInvoicesView> {
     return this.queries.execute<ListCompanyInvoicesQuery, IssuedInvoicesView>(
       new ListCompanyInvoicesQuery(companyId),
+    );
+  }
+
+  /** Le récapitulatif des pièces émises sur un mois, toutes sociétés. */
+  @Get("accounting/invoice-recap")
+  recap(
+    @Query(new ZodQuery(invoiceRecapQuerySchema)) query: InvoiceRecapQuery,
+  ): Promise<InvoiceRecapView> {
+    return this.queries.execute<GetInvoiceRecapQuery, InvoiceRecapView>(
+      new GetInvoiceRecapQuery(query.month),
     );
   }
 

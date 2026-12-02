@@ -1,0 +1,121 @@
+<fold-page-layout title="Récap des factures" separator>
+  <p description>
+    Les factures et avoirs émis sur le mois, toutes sociétés&nbsp;: le client, la période facturée,
+    le montant TTC, le moyen de paiement, le règlement et le cycle de prélèvement qui l'encaisse.
+    Une pièce est dite <strong>réglée</strong> sauf signal contraire&nbsp;: un rejet bancaire non
+    résolu, ou un virement échu non reçu.
+  </p>
+
+  <div class="month-bar">
+    <button
+      foldButton
+      type="button"
+      emphasis="outline"
+      size="sm"
+      (click)="shift(-1)"
+      aria-label="Mois précédent"
+    >
+      <fold-icon name="chevron-left" />
+    </button>
+    <strong class="month-label">{{ monthLabel() }}</strong>
+    <button
+      foldButton
+      type="button"
+      emphasis="outline"
+      size="sm"
+      (click)="shift(1)"
+      aria-label="Mois suivant"
+    >
+      <fold-icon name="chevron-right" />
+    </button>
+    <button
+      foldButton
+      type="button"
+      size="sm"
+      [emphasis]="unpaidOnly() ? 'solid' : 'outline'"
+      [attr.aria-pressed]="unpaidOnly()"
+      (click)="toggleUnpaidOnly()"
+    >
+      Impayées seulement
+    </button>
+  </div>
+
+  @if (loadError(); as message) {
+    <fold-empty-state tone="alert" title="Impossible de lire le récapitulatif" [subtitle]="message">
+      <button foldButton type="button" (click)="load()">Réessayer</button>
+    </fold-empty-state>
+  } @else if (empty()) {
+    <fold-empty-state title="Aucune pièce émise" [subtitle]="'Rien en ' + monthLabel() + '.'">
+      <fold-icon empty-icon name="receipt" />
+    </fold-empty-state>
+  } @else {
+    <fold-card>
+      <fold-data-table
+        [caption]="caption()"
+        narrowLayout="cards"
+        zebra
+        [columns]="columns"
+        [rows]="rows()"
+        [rowKey]="rowKey"
+        [loading]="loading()"
+      >
+        <!-- `fold-data-table` n'a AUCUN rendu par défaut : chaque `key` de
+             `columns` a son template ici. -->
+        <ng-template foldCell="client" let-row>
+          <span class="two-lines">
+            <strong>{{ of(row).clientName ?? of(row).legalName }}</strong>
+            @if (of(row).clientName !== null) {
+              <span class="secondary">{{ of(row).legalName }}</span>
+            }
+          </span>
+        </ng-template>
+        <ng-template foldCell="invoice" let-row>
+          <span class="two-lines">
+            <a [routerLink]="['/comptabilite/factures', of(row).invoiceId]">{{ of(row).number }}</a>
+            <span class="secondary">
+              {{ kindLabel(of(row).kind) }} du {{ day(of(row).issuedOn) }}
+            </span>
+          </span>
+        </ng-template>
+        <ng-template foldCell="period" let-row>
+          {{ of(row).periodLabel ?? '—' }}
+        </ng-template>
+        <ng-template foldCell="amount" let-row>{{ euros(of(row).totalTtcCents) }}</ng-template>
+        <ng-template foldCell="means" let-row>{{ meansLabel(of(row)) }}</ng-template>
+        <ng-template foldCell="settlement" let-row>
+          @let badge = settlementBadge(of(row));
+          <fold-badge [variant]="badge.variant" [content]="badge.label" />
+        </ng-template>
+        <ng-template foldCell="cycle" let-row>
+          @if (of(row).cycle; as cycle) {
+            <span class="two-lines">
+              <strong>{{ cycle.code }}</strong>
+              @for (period of cycle.periods; track period.mode) {
+                <span class="secondary">{{ cyclePeriodLine(period) }}</span>
+              }
+              @if (cycle.collectionDay !== null) {
+                <span class="secondary">Échéance le {{ day(cycle.collectionDay) }}</span>
+              }
+            </span>
+          } @else {
+            —
+          }
+        </ng-template>
+        <ng-template foldCell="pdf" let-row>
+          @if (of(row).documentAvailable) {
+            <button
+              foldButton
+              variant="ghost"
+              [disabled]="downloading() === of(row).invoiceId"
+              (click)="download(of(row))"
+            >
+              <fold-icon name="download" /> Télécharger
+            </button>
+          } @else {
+            <span class="secondary">PDF pas encore produit</span>
+          }
+        </ng-template>
+      </fold-data-table>
+    </fold-card>
+  }
+</fold-page-layout>

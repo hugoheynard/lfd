@@ -1,0 +1,22 @@
+.month-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--fold-space-sm);
+  margin-block-end: var(--fold-space-md);
+}
+
+.month-label {
+  min-inline-size: 10rem;
+  text-align: center;
+  text-transform: capitalize;
+}
+
+.two-lines {
+  display: flex;
+  flex-direction: column;
+}
+
+.secondary {
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+}

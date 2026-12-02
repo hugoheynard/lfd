@@ -3,7 +3,12 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
-import type { IssuedInvoiceView, IssuedInvoicesView, OrderInvoicesView } from '@lfd/contracts';
+import type {
+  InvoiceRecapView,
+  IssuedInvoiceView,
+  IssuedInvoicesView,
+  OrderInvoicesView,
+} from '@lfd/contracts';
 
 import { B2B_API_BASE } from '../api/api-config';
 
@@ -33,6 +38,15 @@ export class IssuedInvoicesService {
       this.http.get<OrderInvoicesView>(
         `${B2B_API_BASE}/admin/accounting/orders/${encodeURIComponent(orderId)}/invoices`,
       ),
+    );
+  }
+
+  /** `GET admin/accounting/invoice-recap?month=AAAA-MM` — les pièces émises du mois, toutes sociétés. */
+  async recap(month: string): Promise<InvoiceRecapView> {
+    return firstValueFrom(
+      this.http.get<InvoiceRecapView>(`${B2B_API_BASE}/admin/accounting/invoice-recap`, {
+        params: { month },
+      }),
     );
   }
 

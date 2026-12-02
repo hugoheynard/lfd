@@ -46,6 +46,14 @@ const SKIP_DIRS = new Set(["node_modules", "client", "__tests__"]);
  */
 export const ADMITTED = new Map([
   [
+    "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-invoice-recap.reader.ts",
+    {
+      calls: 1,
+      reason:
+        "nomme par identifiant les payeurs des pièces émises du mois : un compte supprimé a pu être facturé, son enseigne reste à dire",
+    },
+  ],
+  [
     "apps/lfd-api/src/lafoliecoffee/accounting/adjustments/infrastructure/prisma-payer-trade-names.reader.ts",
     {
       calls: 2,

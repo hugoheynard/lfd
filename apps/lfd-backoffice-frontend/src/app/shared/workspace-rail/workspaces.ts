@@ -857,6 +857,14 @@ export const COMPTABILITE_VIEWS: readonly WorkspaceView[] = [
     needs: 'b2b_accounting:read',
   },
   {
+    // Les pièces émises d'un mois, toutes sociétés, et leur PDF.
+    key: 'recap-des-factures',
+    label: 'Récap des factures',
+    link: '/comptabilite/recap-des-factures',
+    icon: 'receipt',
+    needs: 'b2b_accounting:read',
+  },
+  {
     // Les factures au virement échues sans virement reçu (V8) : on signale.
     key: 'virements-en-retard',
     label: 'Virements en retard',
