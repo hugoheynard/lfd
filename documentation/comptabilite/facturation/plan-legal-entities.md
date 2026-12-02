@@ -1,305 +1,503 @@
 # Plan — le bloc `legal-entities` : la société qui vend et encaisse
 
-> 🧭 **Rattaché à la [carte cible](carte-cible-facturation.md)**, qui prime
-> sur ce plan là où ils divergent (§ 4 de la carte).
+> 🧭 **Rattaché à la [carte cible](carte-cible-facturation.md)** (étape 1),
+> qui prime sur ce plan là où ils divergent.
 
-> 📝 **Plan à valider par Hugo** (écrit le 2026-12-02, branche
-> `feat/invoicing`). Aucune ligne n'est bâtie. Migration de données,
-> frontière, argent (comptes créanciers) : il passe par `vitruve` avant Hugo
-> (CLAUDE.md, § 9 bis). **v2 après `vitruve`** (même jour) : le § 5 bis
-> prime.
+> 📝 **Plan v3.1, à valider par Hugo** — le § 9 bis prime sur les §§ 2 à 8.
+> **Plan v3** (2026-12-02, branche `feat/invoicing`).
+> Aucune ligne n'est bâtie. Migration de données, frontière, comptes
+> créanciers : contredit par `vitruve` (§ 9).
 >
-> Décidé avec Hugo le 2026-12-02 : l'entité émettrice ne vit ni dans
-> l'application ni dans la facture, mais dans un **petit bloc à la racine**,
-> comme `staff/`. C'est le **lot préalable** du bloc `invoicing`
-> ([`plan-bloc-invoicing.md`](plan-bloc-invoicing.md)), dont il remplace les
-> §§ 7.1 et 7.9 a/b sur l'entité.
+> La v3 remplace les v1 et v2 : **chaque affirmation du § 1 a été ouverte
+> dans le code le 2026-12-02**, sur la branche (identique à `dev` au commit
+> `6c086eb9e`). L'inventaire qui était le lot E0 est fait ; il est dans ce
+> document.
 
 # Partie 1 — En simple
 
 L'**entité émettrice** est la société au nom de laquelle on vend et on
-encaisse : son nom, son SIREN, sa TVA, son adresse, son logo, ses comptes
-bancaires. Aujourd'hui, une seule table la décrit, `legal_entities`, et elle
-mélange quatre sujets :
+encaisse. Une seule table la décrit, `legal_entities`, et elle mélange
+quatre sujets :
 
-| Sujet               | Exemples                                                                              | Qui en a besoin                                                 |
-| ------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| **La société**      | nom, forme, SIREN, TVA, capital, adresse, logo, en service                            | la facture, le prélèvement, la boutique (mentions), les exports |
-| **Sa banque**       | ICS, IBAN scellé, compte proposé et confirmé à deux                                   | le prélèvement, le virement (IBAN sur la facture)               |
-| **Sa facturation**  | préfixe de numéro et son gel, pénalités, indemnité, escompte, échéance du virement    | la facture seule                                                |
-| **Son prélèvement** | pré-notification, calendrier, coupure de dépôt, plafonds, automatisme, type de mandat | le prélèvement seul                                             |
+| Sujet               | Exemples                                                                              | Qui en a besoin                                      |
+| ------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| **La société**      | nom, forme, SIREN, TVA, capital, adresse, logo, en service                            | la facture, le prélèvement, la boutique, les exports |
+| **Sa banque**       | ICS, IBAN, compte proposé puis confirmé à deux, gel du titulaire                      | le prélèvement, le virement (IBAN sur la facture)    |
+| **Sa facturation**  | préfixe de numéro et son gel, pénalités, indemnité, escompte, échéance du virement    | la facture seule                                     |
+| **Son prélèvement** | pré-notification, calendrier, coupure de dépôt, plafonds, automatisme, type de mandat | le prélèvement seul                                  |
 
-Les deux premiers sujets appartiennent à **la société**. Les deux derniers
-sont des **réglages d'un métier** qui l'utilise. Le plan les sépare :
+Les deux premiers appartiennent à **la société** : ils vont dans un petit
+bloc à la racine, `legal-entities`, comme `staff/` pour les personnes. Les
+deux derniers sont des **réglages d'un métier** : ils vont chez ce métier.
 
 ```mermaid
 flowchart TB
-  LE["legal-entities<br/>la société et sa banque"]
-  INV["invoicing<br/>préfixe, gel, mentions, échéance"]
-  APP["lafoliecoffee<br/>réglages du prélèvement"]
-  PAY["payment<br/>(demain : le prélèvement)"]
-  INV -->|lit l'identité imprimable| LE
-  APP -->|lit l'identité et le compte créancier| LE
-  PAY -.->|demain| LE
+  LE["legal-entities<br/>la société, sa banque, le gel du titulaire"]
+  ISS["invoice_issuer<br/>préfixe, mentions, échéance<br/>(application, puis invoicing)"]
+  COL["entity_collection_settings<br/>réglages du prélèvement<br/>(application)"]
+  ISS -->|lit l'identité| LE
+  COL -->|lit le compte créancier| LE
 ```
 
-- **Le bloc est petit, et c'est voulu** : une notion, ses règles (SIREN
-  valide, identité complète, compte bancaire confirmé par deux personnes,
-  archivage), plusieurs lecteurs. C'est la forme de `staff/` pour les
-  personnes.
-- **Personne n'y écrit en direct** : l'écran Comptabilité › Entités
-  juridiques passe par lui.
-- **Il ne sait rien de qui le lit.**
-- Pour l'équipe, rien ne change à l'écran : les mêmes cartes, rangées
-  pareil ; seules les routes derrière changent de bloc.
+Ce qui ne change pas :
+
+- **les écrans** : mêmes adresses, mêmes cartes ; le back-office n'est pas
+  touché ;
+- **les données** : rien n'est supprimé ; les valeurs sont copiées dans les
+  tables neuves, les anciennes colonnes restent en base ;
+- **le journal** : les faits gardent leur nom et leur sujet (`legal_entity`).
+
+Ce qui change, et c'est voulu : un trou de concurrence **existant
+aujourd'hui** entre la frappe d'un premier mandat et la confirmation d'un
+compte créancier est fermé (§ 4.2).
 
 # Partie 2 — Technique
 
-## 1. Ce qui existe (ouvert le 2026-12-02, branche `feat/invoicing` = `dev`)
+## 1. Ce qui existe (ouvert le 2026-12-02)
 
-- **Le modèle** `LegalEntity` (`prisma/schema/public/accounting.prisma:75`,
-  table `public.legal_entities`) porte : identité (`name`, `legal_form`,
-  `siren` unique, `rcs`, `vat_number`, `share_capital_cents`, adresse,
-  `country_code`), banque (`ics` unique, `creditor_iban` /
-  `creditor_iban_sealed`, `creditor_bic`, titulaire et adresse du compte, et
-  les mêmes en `pending_creditor_*` avec `…_proposed_by_staff_id` /
-  `…_proposed_at`), prélèvement (`mandate_contract_description`,
-  `mandate_payment_type`, `mandate_scheme`, `first_mandate_issued_at`,
-  `pre_notification_days`, `auto_collection_enabled`,
-  `auto_collection_delay_hours`, `collection_days_after_closure`,
-  `deposit_cutoff_business_days`, `deposit_cutoff_time`), facturation
-  (`transfer_due_days_after_issue`, `invoice_late_penalty_rate_bp`,
-  `invoice_recovery_indemnity_cents`, `invoice_early_payment_discount`,
-  `invoice_prefix` unique), `logo_key`, `archived_at`, et un `version`
-  (verrou optimiste) commun à tout.
-- **Dix-huit relations entrantes** (déclarées sur le modèle) : mandats, lots
-  de prélèvement et leur automatisme, factures, compteur, issues du mois et
-  carte, automatisme des factures, exports bancaires (mandats, comptes),
-  comptes bancaires connus, contrôles de retours, dates des modes de
-  facturation, modes des payeurs, moyens des payeurs, plafonds bancaires
-  (`legal_entity_bank_limits`), devis de période et leur compteur.
+### 1.1 La table
+
+`public.legal_entities` (`prisma/schema/public/accounting.prisma:75`) :
+
+| Sujet       | Colonnes                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Société     | `id`, `name`, `legal_form`, `siren` (unique), `rcs`, `vat_number`, `share_capital_cents`, `address_line1`, `address_line2`, `postal_code`, `city`, `country_code`, `logo_key`, `archived_at`, `created_at`, `updated_at`                                                                                                                                                                                                                             |
+| Banque      | `ics` (unique), `creditor_iban` (en clair, **plus lue** : le mapper ne lit que le scellé, `legal-entity.mapper.ts:52-54`), `creditor_iban_sealed`, `creditor_bic`, `creditor_account_holder`, `creditor_account_line1`, `creditor_account_line2`, `creditor_account_postal_code`, `creditor_account_city`, `creditor_account_country_code`, les dix `pending_creditor_*` (dont `…_proposed_by_staff_id`, `…_proposed_at`), `first_mandate_issued_at` |
+| Prélèvement | `mandate_contract_description`, `mandate_payment_type`, `mandate_scheme`, `pre_notification_days`, `auto_collection_enabled`, `auto_collection_delay_hours`, `collection_days_after_closure`, `deposit_cutoff_business_days`, `deposit_cutoff_time`                                                                                                                                                                                                  |
+| Facturation | `invoice_prefix` (unique), `invoice_late_penalty_rate_bp`, `invoice_recovery_indemnity_cents`, `invoice_early_payment_discount`, `transfer_due_days_after_issue`                                                                                                                                                                                                                                                                                     |
+| Commun      | `version` (verrou optimiste de tous les gestes)                                                                                                                                                                                                                                                                                                                                                                                                      |
+
+### 1.2 Ce que la base tient sur elle
+
+**Dix-neuf clés étrangères** la visent (relevées dans les migrations ; le
+modèle Prisma en déclare dix-huit relations) :
+
+| Table                      | Contrainte                                      | Propriétaire après le plan     |
+| -------------------------- | ----------------------------------------------- | ------------------------------ |
+| `account_bank_export`      | `account_bank_export_legal_entity_id_fkey`      | application                    |
+| `bank_return_check`        | `bank_return_check_legal_entity_id_fkey`        | application                    |
+| `billing_mode_dates`       | `billing_mode_dates_legal_entity_id_fkey`       | application                    |
+| `card_invoice_outcome`     | `card_invoice_outcome_legal_entity_id_fkey`     | application                    |
+| `collection_autopilot_run` | `collection_autopilot_run_legal_entity_id_fkey` | application                    |
+| `collection_batch`         | `collection_batch_legal_entity_id_fkey`         | application                    |
+| `invoice`                  | `invoice_legal_entity_id_fkey`                  | application (puis `invoicing`) |
+| `invoice_autopilot_run`    | `invoice_autopilot_run_legal_entity_id_fkey`    | application                    |
+| `invoice_monthly_outcome`  | `invoice_monthly_outcome_legal_entity_id_fkey`  | application                    |
+| `invoice_number_counter`   | `invoice_number_counter_legal_entity_id_fkey`   | application (puis `invoicing`) |
+| `known_bank_account`       | `known_bank_account_legal_entity_id_fkey`       | application                    |
+| `legal_entity_bank_limits` | `legal_entity_bank_limits_legal_entity_id_fkey` | application                    |
+| `mandate_bank_export`      | `mandate_bank_export_legal_entity_id_fkey`      | application                    |
+| `payer_billing_mode`       | `payer_billing_mode_legal_entity_id_fkey`       | application                    |
+| `payer_collection_means`   | `payer_collection_means_legal_entity_id_fkey`   | application                    |
+| `payment_mandates`         | `payment_mandates_creditor_id_fkey`             | application                    |
+| `period_quote`             | `period_quote_legal_entity_id_fkey`             | application                    |
+| `period_quote_counter`     | `period_quote_counter_legal_entity_id_fkey`     | application                    |
+| `received_bank_transfer`   | `received_bank_transfer_legal_entity_id_fkey`   | application                    |
+
+**Deux fonctions déclenchées** la lisent ou la gardent (migration
+`20261022160000_le_prefixe_de_numero`) :
+
+- `invoice_prefix_of_entity` — à chaque INSERT d'`invoice`, relit
+  `legal_entities.invoice_prefix` et refuse une facture d'un autre préfixe ;
+- `legal_entity_invoice_prefix_frozen` — BEFORE UPDATE ON
+  `legal_entities`, refuse de changer le préfixe dès qu'une facture existe
+  (lit `invoice`).
+
+Plus une lecture en SQL : `prisma-invoice-numbering.ts:83-87` relit
+l'entité `FOR SHARE` avant de prendre le compteur.
+
+**Les CHECK sur la table** (vivants ; les deux `…billing_rhythm_shape` ont
+été retirés par `20261012400000_les_dates_des_modes_et_le_mode_du_client`) :
+
+| CHECK                                                                                                                                                                          | Sujet                                        |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------- |
+| `legal_entity_pending_creditor_account_whole`                                                                                                                                  | banque                                       |
+| `legal_entities_auto_collection_delay_hours_range`, `…collection_days_after_closure_range`, `…deposit_cutoff_complete`, `…deposit_cutoff_range`, `…deposit_cutoff_time_format` | prélèvement                                  |
+| `legal_entities_invoice_prefix_shape`, `…invoice_late_penalty_rate_range`, `…invoice_recovery_indemnity_range`, `…invoice_early_payment_discount_length`                       | facturation                                  |
+| `legal_entity_bank_limits_*_positive` (trois)                                                                                                                                  | prélèvement (sur `legal_entity_bank_limits`) |
+
+### 1.3 Le code
+
 - **L'agrégat** `accounting/domain/entities/legal-entity.ts` (1 065 lignes)
   porte tous les gestes : `declare`, `correctIdentity`, `moveTo`,
   `attachLogo` / `detachLogo`, `assignCreditorIdentifier`,
   `setCreditorAccount` / `confirmCreditorAccount` /
-  `cancelPendingCreditorAccount` (le compte à deux personnes),
-  `setPreNotificationDays`, `setTransferDueDays`, `setBankCollectionLimits`,
-  `setCollectionSchedule`, `setAutoCollection`, `setInvoicePaymentTerms`,
-  `setInvoicePrefix`, `setMandateDefaults`, `changeMandateScheme`,
-  `archive` / `restore`, et les lectures `invoiceSellerFacts`,
-  `creditorSnapshot`, `canCollect`, `missingToCollect`.
-- **Qui lit ou écrit la table en Prisma** (hors client généré et tests) :
-  dans `accounting/infrastructure/` — `prisma-legal-entity.repository.ts`,
-  `prisma-legal-entity.reader.ts`, `prisma-legal-entity-logo.reader.ts`,
-  `prisma-creditor.reader.ts`, `prisma-invoice-issuers.reader.ts`,
-  `prisma-invoice-numbering.ts`, `prisma-first-mandate-ledger.ts`,
-  `prisma-auto-collection-entities.reader.ts`,
-  `prisma-unpaid-transfer-invoices.reader.ts` ; hors d'`accounting/` —
-  `account/infrastructure/transfer-payers.projection.ts`,
-  `growth/infrastructure/sales-sheet-steps.batch.ts` ; et `dev/seeding/`
-  (trois fichiers).
-- **Les écrans** : dix contrôleurs d'`accounting/http/` citent l'entité
-  (`admin-legal-entities`, `admin-legal-entity-banking`,
-  `admin-legal-entity-documents`, `admin-creditor-account-review`, les
-  exports bancaires, les modes de facturation, les moyens des payeurs, les
-  virements).
-- **Un déclencheur** sur la table : `legal_entity_invoice_prefix_frozen`
-  (lit `invoice` ; migration `20261022160000_le_prefixe_de_numero`). La table
-  apparaît dans 28 migrations.
+  `cancelPendingCreditorAccount`, `setPreNotificationDays`,
+  `setTransferDueDays`, `setBankCollectionLimits`, `setCollectionSchedule`,
+  `setAutoCollection`, `setInvoicePaymentTerms`, `setInvoicePrefix`,
+  `setMandateDefaults`, `changeMandateScheme`, `archive` / `restore` ; et
+  les lectures `invoiceSellerFacts`, `creditorSnapshot` (identité, banque,
+  réglages du prélèvement et échéance du virement mêlés, `:860-889`),
+  `canCollect`, `missingToCollect`. Le gel du titulaire
+  (`assertIdentityKept`, `:559-575`) lit `firstMandateIssuedAt`.
+- **Le dépôt** (`prisma-legal-entity.repository.ts:48-84`) écrit par
+  `updateMany where { id, version }` et incrémente `version`.
+- **La frappe d'un mandat** (`payments/application/mint-mandate-support.ts`)
+  lit l'instantané du créancier **sans verrou**, écrit le brouillon, puis
+  appelle `FirstMandateLedger.note` dans la **même unité de travail**
+  (`prisma-first-mandate-ledger.ts` : `updateMany where { id,
+firstMandateIssuedAt: null }`, **sans** toucher à `version`).
+- **Le scellement de l'IBAN** (`platform/crypto/aes-gcm-field-cipher.ts:74-110`) :
+  AES-256-GCM, format `v.empreinte.iv.tag.chiffré`, **sans données
+  associées** — le scellé ne dépend ni de la ligne ni de la table.
+- **Les lecteurs en Prisma ou en SQL** (27 fichiers, hors client généré et
+  tests ; grep sur `prisma.legalEntity`, `legalEntity: {`, `.legalEntity`,
+  `legal_entities`) :
+  - `accounting/infrastructure/` : `prisma-legal-entity.repository.ts`,
+    `prisma-legal-entity.reader.ts`, `prisma-legal-entity-logo.reader.ts`,
+    `prisma-creditor.reader.ts`, `prisma-invoice-issuers.reader.ts`,
+    `prisma-invoice-numbering.ts`, `prisma-first-mandate-ledger.ts`,
+    `prisma-auto-collection-entities.reader.ts`,
+    `prisma-unpaid-transfer-invoices.reader.ts`,
+    `prisma-collection-batch.reader.ts`, `prisma-invoice-periods.reader.ts`,
+    `chorus-deposit-rows.ts` ;
+  - `accounting/` ailleurs : `record-collection-test-bank-account-download.handler.ts`,
+    `admin-collection-tests.controller.ts` ;
+  - hors `accounting/` : `account/infrastructure/transfer-payers.projection.ts`,
+    `growth/infrastructure/sales-sheet-steps.batch.ts` ;
+  - `dev/seeding/` : `accounting.seed.ts`, `brand-logo.ts`,
+    `invoice-entity.seed.ts` ;
+  - les fichiers de `domain/events/` cités par le grep **ne lisent pas la
+    table** : ils portent `{ id, name }` dans leur charge, ou
+    `subjectType: "legal_entity"`.
+- **Les faits** (`accounting/domain/events/legal-entity.events.ts`,
+  `creditor-account-review.events.ts`, valeurs dans `accounting-facts.ts`) :
+  `legal_entity.declared`, `…corrected`, `…archived` / `…restored`, l'ICS,
+  le compte créancier (proposé, confirmé, annulé, changé), la
+  pré-notification, le schéma de mandat, le calendrier, les plafonds,
+  l'automatisme, le préfixe, l'échéance du virement, les mentions de
+  paiement — tous sous le sujet `legal_entity`, publiés par `publishTraced`.
+- **Les écrans** : quatre contrôleurs sous le même préfixe
+  `admin/accounting/legal-entities`, surface `@AdminSurface("b2b_accounting")` :
+  - `admin-legal-entities` : `GET /`, `GET /:id`, `POST /`, `PUT /:id`,
+    `PUT /:id/invoice-payment-terms`, `PUT /:id/transfer-due-days`,
+    `PUT /:id/invoice-prefix`, `PUT /:id/archived` ;
+  - `admin-legal-entity-banking` : `PUT /:id/creditor-identifier`,
+    `PUT /:id/creditor-account`, `PUT /:id/mandate-defaults`,
+    `PUT|GET /:id/mandate-scheme`, `PUT /:id/pre-notification`,
+    `PUT /:id/collection-schedule`, `PUT /:id/bank-collection-limits`,
+    `PUT /:id/auto-collection` ;
+  - `admin-legal-entity-documents` : `GET /:id/mandat-sepa-exemple.pdf`,
+    `GET|POST|DELETE /:id/logo` ;
+  - `admin-creditor-account-review` :
+    `POST /:id/creditor-account/pending/:pendingId/confirm`,
+    `DELETE /:id/creditor-account/pending/:pendingId`.
 
 ## 2. Le découpage
 
-### 2.1 `legal-entities/` — la société et sa banque
+### 2.1 `src/legal-entities/` — la société et sa banque
 
 ```
 src/legal-entities/
-├── entity/        l'agrégat LegalEntity : identité, adresse, logo,
-│                  en service / archivée ; ses gestes et l'écran
-├── creditor/      le compte créancier : ICS, IBAN scellé, compte proposé
-│                  puis confirmé par une autre personne
+├── entity/       l'agrégat LegalEntity : identité, adresse, logo, en service ;
+│                 gestes declare, correctIdentity, moveTo, attach/detachLogo,
+│                 archive, restore
+├── creditor/     ICS, compte créancier scellé, compte proposé puis confirmé
+│                 par une autre personne, gel du titulaire
+│                 (first_mandate_issued_at)
 └── channels/
-    ├── readings/  PrintableIdentity, CreditorAccountOf, EntitiesInService,
-    │              EntityLogo — une lecture par capacité
-    └── facts/     legal_entity.declared, .identity_corrected, .archived,
-                   .restored, .creditor_account_confirmed
+    ├── readings/ PrintableIdentity, CreditorAccountOf, EntitiesInService,
+    │             EntityLogo
+    ├── gestures/ CreditorFreeze.markFirstMandateIssued
+    └── facts/    les faits legal_entity.* de la société et de la banque
 ```
 
-Propriétaire de `public.legal_entities` — la table **reste**, avec son id ;
-les colonnes des autres sujets y deviennent **mortes** (§ 3), jamais
-supprimées.
+- **Possède** `public.legal_entities` (la table garde son nom et son id) et
+  ses colonnes Société et Banque, avec `legal_entity_pending_creditor_account_whole`.
+- **Le compte créancier et le gel restent ensemble**, sous le **même**
+  `version` : le gel du titulaire est une règle de la société (« ce que nos
+  débiteurs ont autorisé ») ; le séparer du compte ferait perdre le verrou
+  qui les sérialise (§ 4.2).
+- **Pourquoi pas à `payment`** : le compte de l'émetteur s'imprime aussi sur
+  la facture au virement, et `payment` reçoit le compte au moment du fichier
+  sans le posséder (`payment/le-prelevement-dans-payment.md` § 1).
+- **Importe** : `platform`, `staff` (qui édite, qui propose, qui confirme).
+  **Est importé** par `lafoliecoffee` (port uniquement), et à l'étape 2 par
+  `invoicing`. Rien d'autre.
 
-Le compte créancier reste avec la société, et non avec le prélèvement :
-l'IBAN s'imprime aussi sur la facture au virement, et la confirmation à deux
-personnes est une règle de **la société** (« qui peut changer notre
-banque ? »), pas d'un moyen de paiement. C'est aussi le tri de
-`payment/le-prelevement-dans-payment.md` § 1 : côté émetteur, `payment` ne
-garde rien et reçoit le compte au moment du fichier.
+### 2.2 `invoice_issuer` — la facturation de l'entité
 
-Matrice : `legal-entities` n'importe que `platform` et `staff`
-(autorisation de l'éditeur, identité de qui propose et confirme). `invoicing`,
-`lafoliecoffee` et demain `payment` le lisent par **port uniquement** ;
-`legal-entities → *` interdit. `mail` : non — un avis de changement de
-compte, s'il en faut un, est un fait que l'application écoute.
+Table neuve `public.invoice_issuer`, clé `legal_entity_id` :
+`invoice_prefix` (unique), `invoice_late_penalty_rate_bp`,
+`invoice_recovery_indemnity_cents`, `invoice_early_payment_discount`,
+`transfer_due_days_after_issue`, `version`. Les quatre CHECK de facturation
+y sont recréés (même expression, nom `invoice_issuer_…`).
 
-### 2.2 `invoicing/issuers/` — la facturation de l'entité
+**Propriétaire : `lafoliecoffee/accounting/`** à l'étape 1 (où vivent
+aujourd'hui `invoice` et le compteur), puis **`invoicing`** à l'étape 2,
+avec eux, sans migration (seul le propriétaire change ; carte cible § 3).
 
-Nouvelle table `public.invoice_issuer` (propriétaire `invoicing`) :
-`legal_entity_id` (clé, opaque), `invoice_prefix` (unique), le gel,
-`late_penalty_rate_bp`, `recovery_indemnity_cents`,
-`early_payment_discount`, `transfer_due_days_after_issue`, et les réglages de
-la facture libre. Le déclencheur du gel s'y rattache et lit `invoice` — deux
-tables du même bloc. Gestes : `setInvoicePrefix`, `setInvoicePaymentTerms`,
-`setTransferDueDays`.
+Gestes : `setInvoicePrefix`, `setInvoicePaymentTerms`, `setTransferDueDays`.
+Lecture : `invoiceSellerFacts` se compose de `PrintableIdentity` et
+d'`invoice_issuer`.
 
-C'est le § 7.9 a du plan `invoicing` (le préfixe au bloc), élargi aux
-mentions de paiement : ce sont des **mentions de la facture**, que seule la
-facture lit (`invoiceSellerFacts`).
+### 2.3 `entity_collection_settings` — les réglages du prélèvement
 
-### 2.3 `lafoliecoffee/accounting/` — les réglages du prélèvement
+Table neuve `public.entity_collection_settings`, clé `legal_entity_id`,
+propriétaire `lafoliecoffee/accounting/` : `mandate_contract_description`,
+`mandate_payment_type`, `mandate_scheme`, `pre_notification_days`,
+`auto_collection_enabled`, `auto_collection_delay_hours`,
+`collection_days_after_closure`, `deposit_cutoff_business_days`,
+`deposit_cutoff_time`, `version`. Les cinq CHECK du prélèvement y sont
+recréés. `legal_entity_bank_limits` ne bouge pas et s'hydrate dans **cet**
+agrégat (aujourd'hui dans celui de la société, `legal-entity.mapper.ts:38`).
 
-Nouvelle table `public.entity_collection_settings` (propriétaire
-l'application, tant qu'elle prélève) : `legal_entity_id`,
-`mandate_contract_description`, `mandate_payment_type`, `mandate_scheme`,
-`first_mandate_issued_at`, `pre_notification_days`, l'automatisme, le
-calendrier, la coupure de dépôt. `legal_entity_bank_limits` reste où il est,
-à l'application. Gestes : `setPreNotificationDays`, `setCollectionSchedule`,
+Gestes : `setPreNotificationDays`, `setCollectionSchedule`,
 `setAutoCollection`, `setBankCollectionLimits`, `setMandateDefaults`,
-`changeMandateScheme`, et l'écriture de `first_mandate_issued_at`.
-`canCollect` / `missingToCollect` se composent ici, en lisant le compte
-créancier par le canal.
+`changeMandateScheme`. Lectures : `canCollect`, `missingToCollect`, et
+`creditorSnapshot` (§ 4.3).
 
-Le jour où le prélèvement rejoint `payment`, cette table le suit ; ce plan
-ne le préjuge pas.
+Le jour où le prélèvement rejoint `payment` (carte cible, étape 4), cette
+table le suit.
 
-## 3. La migration : copier, basculer, laisser mortes
+## 3. Les écrans : mêmes adresses
 
-Tout sur la branche ; la branche part entière.
+Nest admet plusieurs contrôleurs sous un même préfixe, dans des modules
+différents. Les **adresses ne changent pas** ; seuls les contrôleurs se
+répartissent, chacun dans le bloc qui possède le geste, tous sous
+`@AdminSurface("b2b_accounting")` :
 
-1. **Additive** : créer `invoice_issuer` et `entity_collection_settings`,
-   `INSERT … SELECT` depuis `legal_entities` (une ligne par entité, mêmes
-   valeurs). Recréer le gel du préfixe sur `invoice_issuer` ; retirer celui
-   de `legal_entities` (un déclencheur retiré n'efface aucune donnée).
-2. **Bascule** : les trois agrégats lisent et écrivent leur table. Les
-   colonnes copiées de `legal_entities` ne sont plus lues **ni écrites**.
-3. **Les colonnes mortes restent** (pas de suppression en production, § 0
-   du CLAUDE.md). Une porte (extension de `prisma-model-ownership`) refuse
-   toute lecture ou écriture d'une colonne déclarée morte, sans quoi une
-   valeur périmée reviendrait par un lecteur oublié.
-4. Le `version` de `legal_entities` ne garde que les gestes de la société ;
-   chaque table neuve a le sien. Deux gestes qui se gênaient (un changement
-   de pré-notification et une correction d'adresse) ne se gênent plus — c'est
-   voulu.
+| Routes                                                                                                                                                                         | Contrôleur, bloc                                                                                                               |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `POST /`, `PUT /:id`, `PUT /:id/archived`, `GET                                                                                                                                | POST                                                                                                                           | DELETE /:id/logo` | `legal-entities` |
+| `PUT /:id/creditor-identifier`, `PUT /:id/creditor-account`, `POST                                                                                                             | DELETE …/creditor-account/pending/…`                                                                                           | `legal-entities`  |
+| `PUT /:id/invoice-payment-terms`, `/transfer-due-days`, `/invoice-prefix`                                                                                                      | application (puis `invoicing`)                                                                                                 |
+| `PUT /:id/mandate-defaults`, `/mandate-scheme`, `/pre-notification`, `/collection-schedule`, `/bank-collection-limits`, `/auto-collection`, `GET /:id/mandat-sepa-exemple.pdf` | application                                                                                                                    |
+| `GET /`, `GET /:id` (la fiche entière)                                                                                                                                         | **application** : elle compose la vue à partir des lectures nommées et de ses deux tables ; c'est la seule à pouvoir tout lire |
 
-⚠️ L'unicité de `invoice_prefix` passe d'une table à l'autre. La migration
-crée l'index unique sur `invoice_issuer` **avant** de recopier, pour qu'une
-copie fautive échoue au lieu de passer.
+Le back-office n'est pas touché. Critère : les e2e des écrans de l'entité
+passent **sans modification**.
 
-## 4. Les traversées qui restent
+## 4. Les règles qui traversent la découpe
 
-Les dix-huit relations entrantes vers `legal_entities` pointent désormais
-une table d'un autre bloc. Elles restent, **exception écrite** : une entité
-ne se supprime jamais (archivage seulement), le risque couvert par la FK est
-nul, et les retirer serait une migration pour aucun gain. La liste exacte
-(nom de contrainte, table, propriétaire) est le **lot E0** ; la porte qui
-compte les FK traversantes (plan `invoicing`, § 7.9 i) les inscrit.
+### 4.1 Le préfixe : trois règles, déménagées ensemble
 
-## 5. Les lots
+Dans **une** migration :
 
-| Lot | Contenu                                                                                                                                                                                                  | Preuve                                                                                            |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| E0  | Recenser les dix-huit FK (contraintes SQL), chaque lecteur de chaque colonne, les déclencheurs et vues qui citent `legal_entities`                                                                       | la liste, relue                                                                                   |
-| E1  | Bloc vide `src/legal-entities/` ; portes armées (`context-boundaries`, `prisma-model-ownership`, `journal-tracked`) ; matrice du CLAUDE.md                                                               | import interdit écrit exprès : rouge                                                              |
-| E2  | Migration additive (§ 3, 1) ; les trois agrégats découpés de `LegalEntity` ; gestes et contrôleurs répartis ; lectures nommées                                                                           | e2e Entités juridiques, compte créancier à deux, préfixe gelé, réglages du prélèvement inchangées |
-| E3  | Lecteurs hors bloc rebranchés sur les lectures nommées (`prisma-creditor.reader`, `prisma-invoice-issuers.reader`, `transfer-payers.projection`, `sales-sheet-steps.batch`…) ; porte des colonnes mortes | portes vertes ; `pain.008` du lot de test identique                                               |
-| E4  | Le bloc `invoicing` (B0→) lit l'identité par `PrintableIdentity` et le logo par `EntityLogo` au lieu de les recevoir de l'application                                                                    | spécimens de facture identiques                                                                   |
+1. créer `invoice_issuer` avec son index unique et ses CHECK, puis copier
+   (`INSERT … SELECT` depuis `legal_entities`) — l'index existe avant la
+   copie, une copie fautive échoue ;
+2. réécrire `invoice_prefix_of_entity` pour lire `invoice_issuer` ;
+3. créer le gel sur `invoice_issuer` (BEFORE UPDATE, lit `invoice`) et
+   retirer `legal_entity_invoice_prefix_frozen` de `legal_entities` ;
+4. dans le code, `prisma-invoice-numbering.ts` relit `invoice_issuer`
+   `FOR SHARE`.
 
-E0 à E3 précèdent B1 du plan `invoicing`. E4 se fond dans son B5.
+Sans 2, le premier préfixe changé ferait refuser toute facture par une
+fonction qui lirait encore la colonne morte.
 
-## 5 bis. Après contradiction (même jour) — ce qui remplace les §§ 1 à 5
+### 4.2 Le gel du titulaire : le trou d'aujourd'hui, fermé
 
-`vitruve` a relu le plan contre le code : quatre bloquants. Ce paragraphe
-**prime** sur ceux qui précèdent.
+**Le trou** (présent sur `dev`, vérifié le 2026-12-02) : la frappe lit le
+créancier sans verrou, puis pose `first_mandate_issued_at` sans toucher à
+`version`. Une confirmation de compte (ou une correction du titulaire)
+concurrente lit l'entité **avant** le gel, change le titulaire, et écrit
+avec `where version = v` — que la frappe n'a pas fait monter. Les deux
+valident : un mandat imprimé sous l'ancien titulaire, une entité qui porte
+le nouveau, et le gel posé **après** le changement qu'il devait interdire.
 
-**a. `first_mandate_issued_at` reste à la société.** Le gel du créancier
-imprimé en dépend : `assertIdentityKept` refuse de changer le titulaire ou
-l'adresse du compte dès qu'un premier mandat est frappé
-(`legal-entity.ts:559-575`). C'est une règle **de la société** (« ce que nos
-débiteurs ont autorisé »), pas du prélèvement. La colonne reste dans
-`legal_entities` ; le bloc expose le geste `CreditorFreeze.markFirstMandateIssued(entityId)`,
-que l'application appelle **dans la transaction** où elle frappe le mandat,
-avec l'écriture atomique d'aujourd'hui (`prisma-first-mandate-ledger.ts:24`,
-`updateMany … where firstMandateIssuedAt: null`) déménagée dans le bloc. Le
-compte créancier et ce gel gardent **le même verrou optimiste** (`version`) :
-un compte confirmé pendant qu'un mandat est frappé reste un conflit.
+**La fermeture**, dans `legal-entities/creditor/` :
 
-**b. `creditorSnapshot()` se compose dans l'application.** Il rassemble
-aujourd'hui l'identité, la banque, les réglages du prélèvement et
-`transferDueDaysAfterIssue` (`legal-entity.ts:860-889`). Après la découpe,
-l'application le compose dans **la même unité de travail** à partir de
-deux lectures nommées (`CreditorAccountOf` du bloc, l'échéance au virement
-d'`invoice_issuer`) et de ses propres réglages ; `missingToCollect` aussi.
-Les lectures nommées s'exécutent dans la transaction ambiante (comme le
-canal `Invoices`, plan `invoicing` § 7.5) : une seule photographie.
-L'arête `lafoliecoffee → invoicing` (port) est déjà dans la matrice du plan
-voisin.
+- `CreditorFreeze.markFirstMandateIssued(entityId, at)` prend la ligne
+  `FOR UPDATE`, pose le gel **et incrémente `version`** ;
+- la frappe appelle **d'abord** ce geste, puis relit l'instantané du
+  créancier sous ce verrou, puis écrit le brouillon — dans la même unité de
+  travail. Un changement de compte concurrent attend le verrou, puis échoue
+  sur `version` (refus nommé, qui dit de recharger) ;
+- `markFirstMandateIssued` reste idempotent (un gel déjà posé ne déplace pas
+  la date, mais la ligne est verrouillée quand même, pour la relecture).
 
-**c. Les trois règles du préfixe déménagent ensemble.** Il y en a trois, pas
-une : `invoice_prefix_of_entity` (chaque INSERT d'`invoice` relit le préfixe
-`FOR SHARE`), la relecture `FOR SHARE` de `prisma-invoice-numbering.ts:83-87`,
-et `legal_entity_invoice_prefix_frozen` (migration
-`20261022160000_le_prefixe_de_numero`, l. 55-93). Les trois sont réécrites
-sur `invoice_issuer` **dans la même migration**, avec le CHECK de forme
-(`legal_entities_invoice_prefix_shape`, `^[A-Z]{2,6}$`) et l'index unique.
-Sinon, le premier préfixe changé ferait refuser toute facture par un
-déclencheur qui lirait encore la colonne morte. Schéma unique pour les deux
-plans : clé `legal_entity_id` (le plan `invoicing` § 7.9 a disait `id`, il
-s'aligne).
+Test de régression (§ 5 du CLAUDE.md, « Anti-régression ») : deux
+transactions, frappe et confirmation de compte, entrelacées ; la seconde
+doit échouer. Il échoue sur `dev` aujourd'hui.
 
-**d. `invoice_issuer` naît à l'application, et déménage avec la facture.**
-Le bloc `invoicing` n'existe qu'à son B1 et ne possède `invoice` qu'à son
-B5. Donc : E2 crée `invoice_issuer` **propriété de
-`lafoliecoffee/accounting/`** (où vivent aujourd'hui `invoice` et le
-compteur) ; elle passe à `invoicing` en B5, avec `invoice` et le compteur,
-sans migration (seul le propriétaire change).
+### 4.3 L'instantané du créancier
 
-**e. Les lecteurs, comptés** (grep du 2026-12-02 sur `prisma.legalEntity`,
-`legalEntity: {`, `.legalEntity`, `legal_entities`, hors client généré et
-tests — 27 fichiers) :
+`creditorSnapshot()` mêle aujourd'hui les quatre sujets. Il se compose dans
+l'**application**, dans **une** unité de travail, à partir de
+`CreditorAccountOf` (bloc), d'`invoice_issuer` (échéance du virement) et
+d'`entity_collection_settings`. La frappe le lit **après** le verrou du
+§ 4.2. Les autres lecteurs (lots, avis de prélèvement, exports) le lisent
+comme aujourd'hui, dans leur unité de travail : la photographie est celle de
+leur transaction.
 
-| Où                           | Fichiers                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `accounting/infrastructure/` | `prisma-legal-entity.repository.ts`, `prisma-legal-entity.reader.ts`, `prisma-legal-entity-logo.reader.ts`, `prisma-creditor.reader.ts`, `prisma-invoice-issuers.reader.ts`, `prisma-invoice-numbering.ts`, `prisma-first-mandate-ledger.ts`, `prisma-auto-collection-entities.reader.ts`, `prisma-unpaid-transfer-invoices.reader.ts`, `prisma-collection-batch.reader.ts`, `prisma-invoice-periods.reader.ts`, `chorus-deposit-rows.ts` |
-| `accounting/` ailleurs       | `record-collection-test-bank-account-download.handler.ts`, `admin-collection-tests.controller.ts`, huit `domain/events/*.events.ts` (à ouvrir en E0 : lecture de la table ou simple champ de charge utile)                                                                                                                                                                                                                                |
-| hors `accounting/`           | `account/infrastructure/transfer-payers.projection.ts`, `growth/infrastructure/sales-sheet-steps.batch.ts`                                                                                                                                                                                                                                                                                                                                |
-| `dev/seeding/`               | `accounting.seed.ts`, `brand-logo.ts`, `invoice-entity.seed.ts`                                                                                                                                                                                                                                                                                                                                                                           |
+### 4.4 Les verrous optimistes
 
-E0 se réduit à ouvrir les huit fichiers d'événements et à nommer, pour
-chacun des autres, la lecture nommée qui le remplace.
+Trois `version` au lieu d'un. Ce qui se sérialisait à tort (une
+pré-notification et une correction d'adresse) ne se gêne plus. Ce qui doit
+rester sérialisé l'est : compte créancier et gel du titulaire partagent la
+ligne de `legal_entities` (§ 4.2).
 
-**f. Les colonnes mortes sortent du schéma Prisma**, au lieu d'une porte
-par colonne. Elles restent en base (pas de suppression en production) mais
-quittent `accounting.prisma` ; l'écart est inscrit dans
-`prisma/schema-drift-admitted.json`, que la porte `schema-drift` lit déjà.
-Le client généré ne les connaît plus : aucune lecture, implicite ou non,
-n'est possible. Une porte neuve n'est pas nécessaire.
+### 4.5 Le journal
 
-**g. `legal_entity_bank_limits`** est hydraté aujourd'hui dans l'agrégat de
-la société (`legal-entity.mapper.ts:38`). Il passe à l'agrégat des réglages
-du prélèvement (application), qui le charge avec `entity_collection_settings`.
+Chaque geste garde **son fait, sa valeur de type et le sujet
+`legal_entity`** : ce sont des valeurs écrites (CLAUDE.md § 8, troisième
+exception). Un historique de l'entité qui lit le journal par sujet continue
+de tout voir. Les faits de la société et de la banque sont publiés par le
+bloc ; ceux de la facturation et du prélèvement par l'application, sous le
+même sujet.
 
-**h. Irréversible une fois servi.** Après la copie et la bascule, les
-tables neuves divergent des colonnes mortes. Revenir en arrière demanderait
-de recopier dans l'autre sens : c'est pourquoi la branche ne part qu'entière
-et verte, et qu'aucun lot ne se déploie seul.
+## 5. La migration
 
-**i. Ordre, recalé** : E0 → E1 → B0 (plan `invoicing`) → B1 → E2 → E3 →
-B2… → B5 (dont E4 et le déménagement d'`invoice_issuer`) → B6.
+Une migration, additive à l'exception du déclencheur retiré (§ 4.1, 3) :
 
-## 6. Questions
+1. créer `invoice_issuer` et `entity_collection_settings`, leurs index
+   uniques et leurs CHECK ;
+2. copier depuis `legal_entities` (une ligne par entité, archivées
+   comprises) ;
+3. réécrire `invoice_prefix_of_entity`, déplacer le gel (§ 4.1) ;
+4. les colonnes copiées **restent en base** et **sortent du schéma
+   Prisma** ; chaque `DROP COLUMN` que `prisma migrate diff` en déduit est
+   inscrit dans `prisma/schema-drift-admitted.json`, avec sa raison et sa
+   date — la forme existe déjà (`pim.product_variant.price_per_kg_shown`).
+   Le client généré ne les connaît plus : aucune lecture ni écriture
+   possible. `creditor_iban` (en clair, déjà plus lu) sort du schéma de la
+   même façon ;
+5. les CHECK de ces colonnes **restent** sur `legal_entities` : une colonne
+   morte ne change plus, ils ne refusent plus rien et ne coûtent rien.
 
-| #   | Question                                                                   | Qui  | Défaut                      |
-| --- | -------------------------------------------------------------------------- | ---- | --------------------------- |
-| Q1  | Le compte créancier avec la société (et non le prélèvement)                | Hugo | oui (§ 2.1)                 |
-| Q2  | Les mentions de paiement (pénalités, indemnité, escompte) à la facturation | Hugo | oui (§ 2.2)                 |
-| Q3  | Les colonnes mortes gardées, une porte refusant leur lecture               | Hugo | oui                         |
-| Q4  | Le nom `legal-entities`                                                    | Hugo | oui, c'est celui de l'écran |
+**Irréversible une fois servie** : après la bascule, les tables neuves
+divergent des colonnes mortes ; revenir en arrière demanderait de recopier
+dans l'autre sens. D'où la règle de la carte : l'étape part entière et
+verte, ou pas du tout.
+
+## 6. Les traversées qui restent
+
+Les dix-neuf FK du § 1.2 pointent une table d'un autre bloc : elles
+restent, **exception écrite et datée**. Une entité ne se supprime jamais
+(archivage seulement) : la FK ne couvre aucun risque réel, et la retirer
+serait une migration sans gain.
+
+## 7. Les portes
+
+Avant le premier fichier déplacé :
+
+- `dev-toolbox/gates/context-boundaries.mjs`, `prisma-model-ownership.mjs`,
+  `journal-tracked.mjs` : leurs listes de blocs en dur connaissent
+  `legal-entities` ; la matrice du CLAUDE.md gagne sa ligne et sa colonne ;
+- `prisma-model-ownership` : `LegalEntity` appartient au bloc ;
+  `InvoiceIssuer` et `EntityCollectionSettings` à l'application ;
+- `journal-tracked` : un handler du bloc qui écrit appelle `publishTraced`,
+  comme ceux des comptes clients ;
+- les portes qui citent des chemins `lafoliecoffee/accounting/…` de
+  l'entité (`intent-key-gestures`, `write-idempotence-exceptions.json`,
+  `company-archived-views`, `mail-through-block`, `mail-receipt-admitted`)
+  sont repointées dans le lot qui déplace le fichier.
+
+Les FK qui traversent ne sont pas une porte neuve : `prisma-model-ownership`
+ne lit pas les relations, et la liste du § 1.2, écrite ici et dans le
+CLAUDE.md, suffit tant qu'aucune table neuve ne pointe l'entité. Une table
+neuve qui la pointe se verra à la relecture de sa migration
+(`lecteur-de-migrations`).
+
+## 8. Les lots
+
+Tout sur `feat/invoicing`. Chaque lot laisse la branche verte (suites
+ciblées, portes, typechecks) ; l'étape 1 ne rejoint `dev` qu'entière.
+
+| Lot | Contenu                                                                                                                         | Preuve                                                                                                     |
+| --- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| E1  | Le test de régression du § 4.2, **rouge** sur le code d'aujourd'hui ; bloc vide `src/legal-entities/` ; portes armées ; matrice | le test échoue ; un import interdit écrit exprès fait rougir la porte                                      |
+| E2  | Migration (§ 5) ; trois agrégats découpés de `LegalEntity` ; dépôts ; la frappe passe par `CreditorFreeze`                      | le test du § 4.2 passe ; e2e de l'entité, du compte à deux, du préfixe gelé, de la frappe, inchangées      |
+| E3  | Contrôleurs répartis (§ 3) ; la fiche composée par l'application                                                                | e2e des écrans de l'entité inchangées ; le back-office non modifié                                         |
+| E4  | Les 27 lecteurs rebranchés sur les lectures nommées ou sur les tables neuves ; seeds                                            | portes vertes ; `pain.008` d'un lot de test identique à celui d'avant E2 ; spécimens de facture identiques |
+
+## 9. Contradiction
+
+- **v1** (2026-12-02) : quatre bloquants — le gel du titulaire envoyé dans
+  un autre bloc, l'instantané du créancier sans compositeur, deux règles du
+  préfixe oubliées, `invoice_issuer` sans propriétaire dans l'ordre annoncé.
+- **v2** : levés ; compte des lecteurs refait.
+- **v3** : tout le § 1 ouvert dans le code ; trou de concurrence existant
+  trouvé et fermé (§ 4.2) ; dix-neuf FK nommées ; CHECK répartis ; routes
+  gardées ; scellement vérifié ; faits gardés.
+
+## 9 bis. v3.1 — après la contradiction de la v3 (même jour)
+
+`vitruve` a recompté le § 1 et l'a trouvé juste (19 FK, 13 CHECK, 27
+lecteurs, dépôt et registre de la frappe tels que décrits ; aucune vue ni
+autre déclencheur ; aucune colonne sortante NOT NULL sans défaut). Ce qui
+suit **corrige** les §§ 2 à 8 là où il les contredit.
+
+**a. Déclarer une entité crée ses trois lignes, dans une transaction.**
+Après la migration, une entité neuve n'aurait aucune ligne dans
+`invoice_issuer` ni dans `entity_collection_settings` : préfixe introuvable,
+réglages en 404, instantané impossible. Donc `POST /` (déclarer) appartient à
+l'**application** : son handler ouvre l'unité de travail, appelle
+`LegalEntities.declare` (geste du bloc, dans la transaction de l'appelant,
+comme le canal `Invoices`), puis crée ses deux lignes avec les défauts
+**d'aujourd'hui**, écrits dans le code et dans ce plan : pré-notification
+14 jours, échéance du virement 15 jours, schéma `B2B`, type `recurrent`,
+description vide, prélèvement automatique coupé (délai 1 h), le reste vide.
+Le bloc ne sait rien de ces tables. Un lecteur qui ne trouve pas la ligne
+lève une erreur **nommée** (« réglages de facturation absents pour
+l'entité X »), jamais un 404 générique ni une valeur inventée.
+
+**b. La fiche d'écran est une lecture nommée du bloc.** Les quatre lectures
+du § 2.1 ne suffisent pas à recomposer `GET /` et `GET /:id`
+(`legal-entity.mapper.ts:67-132`). Le bloc publie **`EntityRecords`** —
+une capacité : « la fiche de la société pour l'écran » — qui rend, archivées
+comprises : identité, `hasLogo`, `archivedAt`, `isLastActive`, les quatre
+derniers caractères du compte, la proposition en attente (auteur, date,
+quatre derniers), `creditorIdentityFrozen`, et ce qui manque à la société
+pour encaisser. L'application y ajoute ce qui est à elle :
+`invoicePrefixFrozen` (une facture existe — elle possède `invoice`),
+`missingToInvoice` (identité **et** préfixe), ses réglages. La règle
+« dernière entité en service » (`LastActiveLegalEntityError`,
+`set-legal-entity-archived.handler.ts:60`) est une règle de la société : elle
+va au bloc avec `archive`.
+
+**c. Le verrou de la frappe est `FOR NO KEY UPDATE`, pas `FOR UPDATE`.**
+`FOR UPDATE` entrerait en conflit avec le `FOR KEY SHARE` que Postgres prend
+à chaque INSERT d'une des dix-neuf tables qui pointent l'entité : une frappe
+bloquerait l'émission des factures. `FOR NO KEY UPDATE` (le mode de
+l'`UPDATE` du dépôt) sérialise contre `save` sans gêner les clés
+étrangères. **`version` ne monte qu'à la première frappe** (quand le gel se
+pose) : une frappe ordinaire verrouille sans faire échouer une correction
+d'identité qui la suit. `readMintReadiness` entre dans l'unité de travail,
+après le verrou ; le commentaire « refus avant tirage »
+(`mint-mandate-support.ts:57-62`) se réécrit : un refus annule le gel avec la
+transaction.
+
+**d. La prise de numéro ne verrouille plus `legal_entities`.**
+`lockedPrefix` (`prisma-invoice-numbering.ts:83-92`) prend aujourd'hui
+`name` et le préfixe `FOR SHARE` sur l'entité. Après la découpe : `FOR SHARE`
+sur `invoice_issuer` seul (préfixe), et le nom pour le message d'erreur lu
+par `PrintableIdentity` **sans verrou**. Numérotation et frappe ne
+verrouillent alors jamais la même ligne : pas d'interblocage possible entre
+elles.
+
+**e. La porte de propriété est armée en E1 avec une dette comptée.**
+`prisma-model-ownership` saurait dès E1 que `LegalEntity` est au bloc, et
+les 27 lecteurs ne sont rebranchés qu'en E4. Comme les autres portes du
+dépôt : les 27 fichiers sont inscrits en **dette décroissante** en E1 (un
+fichier nettoyé qui reste inscrit échoue, un fichier neuf qui lit la table
+échoue), et la liste est vide à la fin d'E4.
+
+**f. Un e2e change, et c'est dit.** `test/invoice-numbering-guards.e2e-spec.ts:200-203`
+écrit `invoicePrefix` sur `legalEntity` pour éprouver le gel ; la colonne
+sort du schéma, la suite est **réécrite** sur `invoice_issuer` et éprouve le
+déclencheur déplacé, avec le même scénario. Les autres e2e de l'entité
+restent inchangées ; la preuve d'E2 se lit ainsi.
+
+**g. L'écart admis s'inscrit tel que la porte le voit.** `prisma migrate
+diff` rendra probablement **une** instruction `ALTER TABLE … DROP COLUMN …`
+pour la vingtaine de colonnes, plus `DROP INDEX
+"legal_entities_invoice_prefix_key"`. La porte compare mot pour mot
+(`migration-drift.mjs`, `normalizeStatement`) : en E2, on exécute le diff,
+on inscrit **exactement** ce qu'il rend, avec raison et date. L'entrée est
+fragile — une migration future qui touche autrement la table la casse —
+et c'est voulu : elle force à la relire.
+
+**h. Les colonnes mortes d'une entité neuve** portent les défauts de la
+base, pas une recopie ; personne ne les lit, et les CHECK laissés sur elles
+les acceptent.
+
+## 10. Questions
+
+| #   | Question                                                               | Qui  | Défaut                               |
+| --- | ---------------------------------------------------------------------- | ---- | ------------------------------------ |
+| Q1  | Le compte créancier avec la société (et non le prélèvement)            | Hugo | oui                                  |
+| Q2  | Les mentions de paiement à la facturation                              | Hugo | oui                                  |
+| Q3  | Le trou du § 4.2 se corrige dans ce chantier (et non à part sur `dev`) | Hugo | dans ce chantier ; le test le prouve |
+| Q4  | Le nom `legal-entities`                                                | Hugo | oui                                  |
