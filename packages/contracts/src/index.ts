@@ -1388,6 +1388,18 @@ export type {
   UncoveredPostalCodeView,
 } from "./delivery-zone.js";
 export {
+  DELIVERY_WINDOW_SOURCES,
+  deliveryWindowSourceSchema,
+  deliveryZoneWindowRulePayloadSchema,
+  deliveryZoneWindowsPayloadSchema,
+} from "./delivery-zone-windows.js";
+export type {
+  DeliveryWindowSource,
+  DeliveryZoneWindowRulePayload,
+  DeliveryZoneWindowsPayload,
+  DeliveryZoneWindowsView,
+} from "./delivery-zone-windows.js";
+export {
   staffResourceSchema,
   staffActionSchema,
   staffRoleSchema,

@@ -26,6 +26,13 @@ import { ListAdminDeliveryZonesHandler } from "./application/list-admin-delivery
 import { DeliveryZoneTermsReader } from "./domain/ports/delivery-zone-terms.reader.js";
 import { PrismaDeliveryZoneTermsReader } from "./infrastructure/prisma-delivery-zone-terms.reader.js";
 import { DeliveryZonesController } from "./http/delivery-zones.controller.js";
+import { AdminDeliveryZoneWindowsController } from "./http/admin-delivery-zone-windows.controller.js";
+import { GetDeliveryZoneWindowsHandler } from "./application/get-delivery-zone-windows.handler.js";
+import { SaveDeliveryZoneWindowsHandler } from "./application/save-delivery-zone-windows.handler.js";
+import { DeliveryZoneScheduleRepository } from "./domain/ports/delivery-zone-schedule.repository.js";
+import { DeliveryZoneWindowsReader } from "./domain/ports/delivery-zone-windows.reader.js";
+import { PrismaDeliveryZoneScheduleRepository } from "./infrastructure/prisma-delivery-zone-schedule.repository.js";
+import { PrismaDeliveryZoneWindowsReader } from "./infrastructure/prisma-delivery-zone-windows.reader.js";
 
 /**
  * **Zones de livraison** (globales) — code postal → frais de livraison. Exporte
@@ -42,6 +49,7 @@ import { DeliveryZonesController } from "./http/delivery-zones.controller.js";
     DeliveryZonesController,
     AdminDeliveryZonesController,
     AdminDeliveryPricingController,
+    AdminDeliveryZoneWindowsController,
   ],
   providers: [
     { provide: DeliveryZoneRepository, useClass: PrismaDeliveryZoneRepository },
@@ -59,6 +67,10 @@ import { DeliveryZonesController } from "./http/delivery-zones.controller.js";
     { provide: DeliveryZoneTermsReader, useClass: PrismaDeliveryZoneTermsReader },
     { provide: DeliveryZoneFeeReader, useClass: DeliveryZoneFeeResolver },
     ListAdminDeliveryZonesHandler,
+    { provide: DeliveryZoneScheduleRepository, useClass: PrismaDeliveryZoneScheduleRepository },
+    { provide: DeliveryZoneWindowsReader, useClass: PrismaDeliveryZoneWindowsReader },
+    GetDeliveryZoneWindowsHandler,
+    SaveDeliveryZoneWindowsHandler,
   ],
   exports: [DeliveryZoneRepository, DeliveryZoneOfPostalCodeReader, DeliveryZoneFeeReader],
 })

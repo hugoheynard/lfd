@@ -220,6 +220,15 @@ model DeliveryZone {
   /// Les promotions qui nomment cette zone (`promotions.md`, § 2.14).
   promotionTargets PromotionDeliveryZone[]
 
+  /// D'où viennent les fenêtres de livraison d'une adresse de la zone : de
+  /// l'adresse (`commercial`, le défaut) ou de la grille de la zone
+  /// (`generated`). Changer de source n'efface rien, ni d'un côté ni de
+  /// l'autre (plan `documentation/livraisons/plan-fenetres-par-zone.md`, D3).
+  windowSource DeliveryWindowSource @default(commercial) @map("window_source")
+
+  /// La grille de la zone, lue quand elle est `generated`.
+  windowRules DeliveryZoneWindowRule[]
+
   @@map("delivery_zones")
   @@schema("public")
 }
@@ -235,6 +244,49 @@ model DeliveryZone {
 /// audience. Sa propre table et non `delivery_settings`, dont chaque geste
 /// réécrit la ligne entière. Auteur figé comme `OrderOpening`. Propriétaire :
 /// `src/lafoliecoffee/delivery-zones/`. Posé en 0a, lu par le calcul au 0b.
+/// La source des fenêtres de livraison d'une zone.
+enum DeliveryWindowSource {
+  commercial
+  generated
+
+  @@map("delivery_window_source")
+  @@schema("public")
+}
+
+/// **Une règle de fenêtres de livraison d'une zone** — une plage homogène,
+/// découpée à pas constant. Le même découpage rend des créneaux ou des
+/// échéances selon le mode de l'adresse. Le chevauchement de deux règles d'un
+/// même jour est refusé par l'agrégat `DeliveryZoneSchedule`, pas par un index.
+/// Aucune colonne de capacité (D4). CHECK en base : début avant fin, pas
+/// positif, plage divisible par le pas.
+model DeliveryZoneWindowRule {
+  /// ULID préfixé `dzwin_`.
+  id String @id
+
+  zoneId String       @map("zone_id")
+  zone   DeliveryZone @relation(fields: [zoneId], references: [id], onDelete: Cascade)
+
+  /// `null` = tous les jours ; sinon `mon`…`sun` (`Weekday` du contrat).
+  weekday String?
+
+  /// Bornes locales `HH:MM`, pendule d'Europe/Paris.
+  startTime String @map("start_time")
+  endTime   String @map("end_time")
+
+  /// Le pas de découpe, en minutes.
+  slotMinutes Int @map("slot_minutes")
+
+  /// Texte libre ; `null` = pas de pastille.
+  badge String?
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([zoneId, weekday])
+  @@map("delivery_zone_window_rules")
+  @@schema("public")
+}
+
 model DeliveryPricing {
   /// Toujours `delivery` : il n'y a qu'un réglage.
   key String @id
