@@ -432,8 +432,8 @@ ciblées, portes, typechecks) ; l'étape 1 ne rejoint `dev` qu'entière.
 | E2    | Migration (§ 5) ; trois agrégats découpés de `LegalEntity` ; dépôts ; la frappe passe par `CreditorFreeze`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | le test du § 4.2 passe ; e2e de l'entité, du compte à deux, du préfixe gelé, de la frappe, inchangées               |
 | E3 ✅ | **Bâti le 2026-12-02.** Les objets de valeur `Iban`, `Bic`, `LegalAddress`, `Siren` sont dupliqués dans le bloc (il n'importe que `platform` et `staff` ; `account` a déjà sa copie de `Siren`) ; `SeveralIssuersError` donne le nombre réel. Contrôleurs répartis (§ 3) ; la fiche composée par l'application ; la société (agrégat, dépôt, handlers) quitte `accounting` pour `legal-entities` avec ses contrôleurs, et `LegalEntities.declare` naît alors — en E2 elle reste dans `accounting`, seul `CreditorFreeze` est au bloc                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | e2e des écrans de l'entité inchangées ; le back-office non modifié                                                  |
 | E4 ✅ | **Bâti le 2026-12-03.** Les 9 lecteurs encore inscrits à la dette au début du lot et les 2 semis lisent la société par son canal ; la dette de `prisma-model-ownership` est vide et son entrée retirée (le bloc écrit la table : la règle ordinaire du propriétaire la tient). Décisions : deux lectures nommées étroites ajoutées au canal — `EntityNames` (la raison sociale d'un lot d'entités, archivées comprises : la page Chorus Pro, les virements attendus, qui faisaient une jointure) et `EntityIds` (tous les identifiants, archivées comprises : le payeur « au virement chez toutes les entités ») ; `EntitiesInService` départage deux créations au même instant par l'identifiant (l'ordre que la fiche de vente lisait déjà) et sert la constitution automatique et la fiche de vente ; `PrintableIdentity` sert le SIREN du lot SEPA et le nom du refus de numérotation (sans verrou, § 9 bis d) ; le repli des périodes lit `billing_mode_dates` par `legal_entity_id` au lieu de suivre la relation ; `LegalEntityLogoReader` et son adaptateur sont retirés, ses consommateurs (`accounting`, `payments`) lisent `EntityLogo` ; une entité introuvable là où la clé étrangère la garantissait est un refus nommé (`UnreadableInvoiceError`, `LegalEntityNotFoundError`), jamais un nom inventé. Les semis lisent `EntityRecords` / `EntitiesInService` (le semis comptable retrouve son entité par SIREN dans la liste). | portes vertes ; `pain.008` d'un lot de test identique à celui d'avant E2 ; spécimens de facture identiques          |
-| E5    | Les 19 clés étrangères vers `legal_entities` retirées (§ 8 bis) ; chaque geste qui écrit un `legal_entity_id` le lit d'abord par le canal                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | migration sans mouvement de données ; un id inconnu est refusé par le geste avec une erreur nommée ; e2e inchangées |
-| E6    | `legal_entities` passe dans son schéma Postgres `legal_entities` (`SET SCHEMA`), avec ses deux fonctions déclenchées et le SQL écrit à la main                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | aucune requête traversante restante ; `lint:cross-schema-join` vert ; e2e inchangées                                |
+| E5    | Les 18 clés étrangères vers `legal_entities` retirées (§ 8 bis) ; chaque geste qui écrit un `legal_entity_id` le lit d'abord par le canal                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | migration sans mouvement de données ; un id inconnu est refusé par le geste avec une erreur nommée ; e2e inchangées |
+| E6    | `legal_entities` passe dans son schéma Postgres `legal_entities` (`SET SCHEMA`), avec le SQL écrit à la main (les fonctions du préfixe ont quitté la table en E2)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | aucune requête traversante restante ; `lint:cross-schema-join` vert ; e2e inchangées                                |
 
 ### 8 bis. Pourquoi retirer les clés (décidé par Hugo le 2026-12-02)
 
@@ -451,6 +451,91 @@ bloc. Toutes deux sont des migrations : `vitruve` et `lecteur-de-migrations`
 avant le bâti. Les deux fonctions déclenchées du préfixe auront alors quitté
 `legal_entities` pour `invoice_issuer` (E2) ; E6 vérifie qu'aucune ne cite
 plus la table par son ancien chemin.
+
+## 8 ter. E5 et E6 en détail (écrit le 2026-12-03)
+
+### E5 — retirer les clés
+
+- **Le compte fait foi en base, pas dans le schéma.** Le schéma Prisma porte
+  18 relations vers `LegalEntity` (compté le 2026-12-03) ; le § 1 en annonce 19. La migration lit `pg_constraint` (`confrelid = 'legal_entities'::regclass`)
+  et le bâti liste les noms trouvés dans la migration elle-même, un
+  `ALTER TABLE … DROP CONSTRAINT` nommé par clé — pas de boucle dynamique,
+  pour que la relecture voie chaque clé. Elle finit par un garde
+  `DO $$ … RAISE EXCEPTION` si une clé vers `legal_entities` subsiste.
+- **Les index restent.** Une clé retirée ne retire pas l'index de sa colonne ;
+  les colonnes `legal_entity_id` gardent leur `NOT NULL` et leur index.
+- **Prisma** : les champs de relation (`legalEntity`, `creditor`) et les
+  rétro-relations de `LegalEntity` disparaissent ; le scalaire reste. Aucun
+  `include`/`connect` ne doit subsister (vérifié à zéro pour `connect` le
+  2026-12-03 ; E4 a retiré les lectures).
+- **Le refus d'un identifiant inconnu** passe au geste. Chaque handler qui
+  écrit un `legal_entity_id` venu de l'extérieur (choix d'entité à l'écran,
+  payload) le lit par le canal (`PrintableIdentity.of` ou `EntityRecords.of`)
+  dans la même unité de travail et lève `LegalEntityNotFoundError` (404) s'il
+  est inconnu. Un identifiant **recopié** d'une ligne déjà écrite (la facture
+  qui reprend celui de son lot) n'est pas relu : il a été vérifié à sa
+  source. Une société ne se supprime jamais, donc aucun verrou n'est requis
+  entre la lecture et l'écriture.
+- **Fenêtre de déploiement** : l'ancienne image ne dépend d'aucune clé (une
+  relation Prisma se joint côté client) ; rien à geler.
+- **Retour arrière** : `ADD CONSTRAINT … NOT VALID` puis `VALIDATE`, mêmes
+  noms, mêmes `ON DELETE`, précédé de `prisma migrate resolve --rolled-back`.
+
+### E6 — le schéma `legal_entities`
+
+- `CREATE SCHEMA legal_entities; ALTER TABLE public.legal_entities SET SCHEMA
+legal_entities;` — les index, CHECK et séquences suivent la table.
+- **La fenêtre de déploiement casse l'ancienne image** : elle interroge
+  `public.legal_entities` pendant une à deux minutes. La migration crée donc
+  une vue de compatibilité `public.legal_entities` (`SELECT *` sur la
+  nouvelle table, vue simple donc modifiable), retirée par une migration du
+  déploiement suivant. La vue est inscrite et datée dans les écarts admis de
+  `schema-drift` s'il le faut.
+- `datasource.prisma` déclare `legal_entities` ; le modèle passe dans
+  `prisma/schema/legal_entities/` (`lint:prisma-schema-layout`) avec
+  `@@schema("legal_entities")`.
+- **SQL écrit à la main** : `prisma-creditor-freeze.ts` et toute requête
+  `$queryRaw` qui nomme la table sont qualifiées `"legal_entities"."legal_entities"`.
+  Les deux fonctions déclenchées du préfixe lisent `invoice_issuer` (E2) ;
+  le bâti vérifie par `pg_proc.prosrc` qu'aucune fonction ne cite plus la
+  table sans schéma.
+- `lint:cross-schema-join` et `context-boundaries` verts ; la matrice du
+  CLAUDE.md nomme le schéma du bloc.
+
+### 8 ter bis. Après contradiction (2026-12-03) — ces points priment
+
+- **Retour arrière = une migration EN AVANT**, jamais `migrate resolve
+--rolled-back` (qui ne vaut que pour une migration en échec). Pour E5 : un
+  fichier `prisma/rollback/` écrit comme une migration à ajouter, qui (1)
+  liste les orphelins (`legal_entity_id` sans société) et s'arrête s'il y en
+  a, (2) recrée chaque clé `NOT VALID` avec son nom et son `ON DELETE` réel
+  (lu dans `confdeltype` avant E5, recopié dans le fichier), (3) `VALIDATE`.
+  Le retour d'E2 commence par la même phrase fausse : il est corrigé dans le
+  même lot.
+- **Le retour d'E6** est écrit aussi : supprimer la vue, `SET SCHEMA public`,
+  puis rétablir `datasource.prisma`, le dossier du modèle et le SQL qualifié.
+- **« Une société ne se supprime jamais » devient une règle en base** : E5
+  pose un déclencheur `BEFORE DELETE` sur `legal_entities` qui refuse
+  (l'interdit remplace la clé `RESTRICT`, il ne descend pas d'un cran).
+- **Le refus d'un id inconnu est une liste**, écrite au bâti ici même : pour
+  chaque commande de `accounting/` et `payments/` qui porte un
+  `legalEntityId`, « écrit et relit par le canal », « écrit un id recopié »
+  ou « n'écrit pas ». Les lecteurs locaux (`exportEntityOrFail`) passent au
+  canal. La relecture se fait dans l'unité de travail quand le geste en
+  ouvre une ; une lecture avant `uow.run` suffit aussi, puisqu'une société
+  ne disparaît plus (déclencheur ci-dessus).
+- **E6 réécrit les deux écarts de `schema-drift-admitted.json`** au nom
+  qualifié ; la vue, invisible au diff, n'y entre pas.
+- **La fenêtre se juge contre l'image de `dev`** (E2→E6 partent ensemble) :
+  son SQL brut (`prisma-invoice-numbering.ts`, `prisma-unpaid-transfer-
+invoices.reader.ts`, verrous `FOR UPDATE`, upserts) est rejoué à travers
+  la vue sur le Postgres local avant d'écrire E6.
+- **Le compte** : 18 clés (une 19ᵉ a été retirée par
+  `20261122180000_le_virement_recu_dans_payment`). Deux colonnes sont
+  nullables (`creditor_id`, et celle de `invoice.prisma:270`).
+- **La ligne E6 du § 8** ne déplace aucune fonction déclenchée : elles ont
+  quitté la table en E2. `test/dev-scenario-scene.ts` (`MEASURED_SCHEMAS`)
+  et `datasource.prisma` reçoivent le schéma en E6.
 
 ## 9. Contradiction
 
