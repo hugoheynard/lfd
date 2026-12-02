@@ -105,7 +105,8 @@
           @if (of(row).documentAvailable) {
             <button
               foldButton
-              variant="ghost"
+              emphasis="outline"
+              size="sm"
               [disabled]="downloading() === of(row).invoiceId"
               (click)="download(of(row))"
             >
