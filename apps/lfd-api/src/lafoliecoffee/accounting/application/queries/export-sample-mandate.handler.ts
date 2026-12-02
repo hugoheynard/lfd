@@ -5,7 +5,7 @@ import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 import { DocumentStore } from "../../../../platform/storage/document-store.js";
 import { LegalEntityNotFoundError } from "../../domain/errors/accounting-errors.js";
 import { CreditorReader } from "../../domain/ports/creditor.reader.js";
-import { LegalEntityLogoReader } from "../../domain/ports/legal-entity-logo.reader.js";
+import { EntityLogo } from "../../../../legal-entities/channels/readings/entity-logo.js";
 import {
   renderSepaMandatePdf,
   sampleMandateFileName,
@@ -47,7 +47,7 @@ export class ExportSampleMandateHandler implements IQueryHandler<
 > {
   constructor(
     private readonly creditors: CreditorReader,
-    private readonly logos: LegalEntityLogoReader,
+    private readonly logos: EntityLogo,
     private readonly store: DocumentStore,
   ) {}
 

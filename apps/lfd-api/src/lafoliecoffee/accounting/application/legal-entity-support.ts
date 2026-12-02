@@ -7,7 +7,7 @@ import type {
   PrintableIdentity,
   PrintableIdentityView,
 } from "../../../legal-entities/channels/readings/printable-identity.js";
-import type { LegalEntityLogoReader } from "../domain/ports/legal-entity-logo.reader.js";
+import type { EntityLogo } from "../../../legal-entities/channels/readings/entity-logo.js";
 import { LegalEntityNotFoundError } from "../domain/errors/accounting-errors.js";
 
 /**
@@ -49,7 +49,7 @@ const logger = new Logger("EntityLogo");
  * un document qu'on n'imprime pas tous les jours.
  */
 export async function readEntityLogo(
-  logos: LegalEntityLogoReader,
+  logos: EntityLogo,
   store: DocumentStore,
   legalEntityId: string,
 ): Promise<Buffer | null> {

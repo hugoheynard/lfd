@@ -1,6 +1,6 @@
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import { drawnText } from "../../../../accounting/domain/services/__tests__/pdf-drawn-text.js";
-import { LegalEntityLogoReader } from "../../../../accounting/domain/ports/legal-entity-logo.reader.js";
+import { EntityLogo } from "../../../../../legal-entities/channels/readings/entity-logo.js";
 import {
   BankAccountCompanyNotFoundError,
   BankAccountRoleRequiredError,
@@ -27,7 +27,7 @@ import {
 import { GetMyCompanyMandateDocumentHandler } from "../get-my-company-mandate-document.handler.js";
 import { GetMyCompanyMandateDocumentQuery } from "../get-my-company-mandate-document.query.js";
 
-class NoLogo extends LegalEntityLogoReader {
+class NoLogo extends EntityLogo {
   logoKeyOf(): Promise<string | null> {
     return Promise.resolve(null);
   }

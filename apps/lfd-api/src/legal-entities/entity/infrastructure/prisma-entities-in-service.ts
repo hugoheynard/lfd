@@ -7,7 +7,7 @@ import { PRINTABLE_IDENTITY_SELECT, toPrintableIdentity } from "./printable-iden
 
 /**
  * Adaptateur Prisma des entités en service : `archived_at` nul, la plus
- * ancienne d'abord — l'ordre que lisaient l'émetteur unique et la facturation
+ * ancienne d'abord (l'identifiant départage deux créations au même instant) — l'ordre que lisaient l'émetteur unique et la facturation
  * du mois.
  */
 @Injectable()
@@ -19,7 +19,7 @@ export class PrismaEntitiesInService extends EntitiesInService {
   async list(): Promise<readonly PrintableIdentityView[]> {
     const rows = await this.prisma.legalEntity.findMany({
       where: { archivedAt: null },
-      orderBy: { createdAt: "asc" },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
       select: PRINTABLE_IDENTITY_SELECT,
     });
     return rows.map(toPrintableIdentity);

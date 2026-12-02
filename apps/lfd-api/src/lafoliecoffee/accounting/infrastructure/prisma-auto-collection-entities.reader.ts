@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
+import { EntitiesInService } from "../../../legal-entities/channels/readings/entities-in-service.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import {
   AutoCollectionEntitiesReader,
@@ -8,12 +9,15 @@ import {
 
 /**
  * Les entités vivantes dont la constitution automatique est activée : le
- * réglage dans `entity_collection_settings`, le nom et « en service » dans la
- * société.
+ * réglage dans `entity_collection_settings`, le nom et « en service » lus au
+ * canal de la société (`EntitiesInService`).
  */
 @Injectable()
 export class PrismaAutoCollectionEntitiesReader extends AutoCollectionEntitiesReader {
-  constructor(private readonly prisma: PrismaService) {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly inService: EntitiesInService,
+  ) {
     super();
   }
 
@@ -23,10 +27,10 @@ export class PrismaAutoCollectionEntitiesReader extends AutoCollectionEntitiesRe
       orderBy: { legalEntityId: "asc" },
       select: { legalEntityId: true, autoCollectionDelayHours: true },
     });
-    const alive = await this.prisma.legalEntity.findMany({
-      where: { id: { in: settings.map((row) => row.legalEntityId) }, archivedAt: null },
-      select: { id: true, name: true },
-    });
+    if (settings.length === 0) {
+      return [];
+    }
+    const alive = await this.inService.list();
     const nameOf = new Map(alive.map((row) => [row.id, row.name]));
     return settings.flatMap((row) => {
       const name = nameOf.get(row.legalEntityId);

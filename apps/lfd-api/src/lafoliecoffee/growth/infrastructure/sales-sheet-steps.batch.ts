@@ -1,3 +1,4 @@
+import type { EntitiesInService } from "../../../legal-entities/channels/readings/entities-in-service.js";
 import type { PrismaService } from "../../../platform/database/prisma.service.js";
 import { collectionMeansAt } from "../../accounting/domain/services/collection-means-timeline.js";
 import { PayerTimeline } from "../../accounting/domain/services/payer-timeline.js";
@@ -30,8 +31,8 @@ export interface StepBatch {
  * Le payeur est la fiche elle-même : le suivi n'a que des fiches principales,
  * qui ne suivent la facturation de personne.
  *
- * L'entité : celle en service la plus ancienne (`archived_at` nul, par
- * `created_at`), l'ordre de `activeIssuers`. Aucune : le mensuel et le
+ * L'entité : celle en service la plus ancienne, la première que rend le canal
+ * de la société (`EntitiesInService`). Aucune : le mensuel et le
  * prélèvement, les défauts de la comptabilité. Le rythme est le mode en
  * vigueur à `now` (`PayerTimeline.modeAt`, mensuel sans segment vivant), le
  * moyen celui de `collectionMeansAt` (prélèvement sans segment vivant) : un
@@ -39,11 +40,12 @@ export interface StepBatch {
  */
 export async function readStepBatch(
   prisma: PrismaService,
+  inService: EntitiesInService,
   ids: readonly string[],
   now: Date,
 ): Promise<StepBatch> {
   const companyId = { in: [...ids] };
-  const [contacts, banks, mandates, entity, modes, means] = await Promise.all([
+  const [contacts, banks, mandates, entities, modes, means] = await Promise.all([
     prisma.companyContact.findMany({
       where: { companyId, telephone: { not: "" } },
       select: { companyId: true, telephone: true },
@@ -54,11 +56,7 @@ export async function readStepBatch(
       distinct: ["companyId"],
       select: { companyId: true },
     }),
-    prisma.legalEntity.findFirst({
-      where: { archivedAt: null },
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      select: { id: true },
-    }),
+    inService.list(),
     prisma.payerBillingMode.findMany({
       where: { payerCompanyId: companyId, cancelledAt: null },
       select: {
@@ -71,6 +69,7 @@ export async function readStepBatch(
     }),
     prisma.payerCollectionMeans.findMany({ where: { payerCompanyId: companyId } }),
   ]);
+  const entity = entities[0] ?? null;
   const ofEntity = <T extends { readonly legalEntityId: string }>(rows: readonly T[]): T[] =>
     entity === null ? [] : rows.filter((row) => row.legalEntityId === entity.id);
   const noDates = modeTimelinesOf([]);

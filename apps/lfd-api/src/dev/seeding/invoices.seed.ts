@@ -1,3 +1,5 @@
+import type { EntitiesInService } from "../../legal-entities/channels/readings/entities-in-service.js";
+import type { EntityRecords } from "../../legal-entities/channels/readings/entity-records.js";
 import type { AppConfig } from "../../platform/config/app-config.js";
 import { refuseUnlessLocalDevelopment } from "../local-development.lock.js";
 import { HOTEL_GROUP, HOTELS } from "./sub-account-hotels.seed.js";
@@ -32,6 +34,9 @@ import { dropOrderRestrictedChildren } from "./order-restricted-children.seed.js
 
 export interface InvoiceSeedContext extends SeedContext {
   readonly config: Pick<AppConfig, "isProduction" | "databaseUrl">;
+  /** L'entité émettrice se lit au canal de la société, jamais dans sa table. */
+  readonly inService: EntitiesInService;
+  readonly entities: EntityRecords;
   /** L'utilisateur de développement à rattacher en administrateur des deux hôtels. */
   readonly devUserId: string;
 }

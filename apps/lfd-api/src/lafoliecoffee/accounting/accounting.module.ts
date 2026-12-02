@@ -191,7 +191,6 @@ import { CreditorReader } from "./domain/ports/creditor.reader.js";
 import { CycleOrdersReader } from "./domain/ports/cycle-orders.reader.js";
 import { InvoiceDossierReader } from "./domain/ports/invoice-dossier.reader.js";
 import { StatementBillingReader } from "./domain/ports/statement-billing.reader.js";
-import { LegalEntityLogoReader } from "./domain/ports/legal-entity-logo.reader.js";
 import { LegalEntityReader } from "./domain/ports/legal-entity.reader.js";
 import { InvoiceIssuerSettingsRepository } from "./domain/ports/invoice-issuer-settings.repository.js";
 import { EntityCollectionSettingsRepository } from "./domain/ports/entity-collection-settings.repository.js";
@@ -208,7 +207,6 @@ import { PrismaCycleOrdersReader } from "./infrastructure/prisma-cycle-orders.re
 import { PrismaInvoiceDossierReader } from "./infrastructure/prisma-invoice-dossier.reader.js";
 import { PrismaStatementBillingReader } from "./infrastructure/prisma-statement-billing.reader.js";
 import { PrismaCreditorReader } from "./infrastructure/prisma-creditor.reader.js";
-import { PrismaLegalEntityLogoReader } from "./infrastructure/prisma-legal-entity-logo.reader.js";
 import { ComposedLegalEntityReader } from "./infrastructure/composed-legal-entity.reader.js";
 import { AccountOrderEngaging } from "./application/services/account-order-engaging.js";
 import { AccountOrderRevaluing } from "./application/services/account-order-revaluing.js";
@@ -236,8 +234,8 @@ import { PrismaOrderRowsLock } from "./infrastructure/prisma-order-rows-lock.js"
  * réglages du prélèvement de l'entité) et ces réglages.
  *
  * `CreditorReader` est le port de LECTURE de l'émetteur que d'autres contextes
- * consomment : il rend une copie figée. `LegalEntityLogoReader` sort avec lui
- * pour l'aperçu de mandat d'un client (`payments`).
+ * consomment : il rend une copie figée. Le logo se lit au canal du bloc
+ * `legal-entities` (`EntityLogo`), que son module global résout partout.
  *
  * `DocumentStore` n'est pas déclaré ici : il vient de `ContextModule`, qui est
  * `@Global` et décide du bucket à la racine de composition. Un contexte métier
@@ -301,7 +299,6 @@ import { PrismaOrderRowsLock } from "./infrastructure/prisma-order-rows-lock.js"
     // Le dossier de facturation simulé (plan `simulateur-dossier-de-facturation.md`).
     { provide: InvoiceDossierReader, useClass: PrismaInvoiceDossierReader },
     { provide: StatementBillingReader, useClass: PrismaStatementBillingReader },
-    { provide: LegalEntityLogoReader, useClass: PrismaLegalEntityLogoReader },
     // Le lot de prélèvement figé (plan `lot-de-prelevement-fige.md`).
     { provide: CollectionCandidatesReader, useClass: PrismaCollectionCandidatesReader },
     // Le compte des clients rejoue le lot avec SES lectures (prelevement-sepa § 12 bis).
@@ -431,10 +428,9 @@ import { PrismaOrderRowsLock } from "./infrastructure/prisma-order-rows-lock.js"
     GetInvoiceDossierHandler,
     ExportInvoiceDossierHandler,
   ],
-  // `LegalEntityLogoReader` sort avec `CreditorReader`, et pas seul : le seul
-  // consommateur extérieur est l'aperçu de mandat d'un client (`payments`), qui
-  // a besoin des deux pour dessiner le MÊME document que la fiche d'exemple.
-  // Exporter le lecteur de logo sans l'émetteur n'aurait aucun usage.
+  // `CreditorReader` sort pour l'aperçu de mandat d'un client (`payments`),
+  // qui dessine le MÊME document que la fiche d'exemple ; le logo, lui, se lit
+  // au canal `EntityLogo` du bloc `legal-entities`.
   // `AccountOrderEngaging` sort pour la commande, qui le reçoit sous SES
   // tokens (`appBootstrap/account-order-engagement.module.ts`).
   // `PublicPayerOpener` sort pour l'activation d'un organisme public, qui le
@@ -445,7 +441,6 @@ import { PrismaOrderRowsLock } from "./infrastructure/prisma-order-rows-lock.js"
     PublicPayerOpener,
     CounterPayerOpener,
     CreditorReader,
-    LegalEntityLogoReader,
     AccountOrderEngaging,
     AccountOrderRevaluing,
     AccountOrderSettling,

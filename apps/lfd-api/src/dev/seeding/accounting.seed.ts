@@ -12,6 +12,7 @@ import {
   SetCreditorAccountCommand,
 } from "../../legal-entities/creditor/application/commands/creditor-commands.js";
 import { SetLegalEntityLogoCommand } from "../../legal-entities/entity/application/commands/legal-entity-commands.js";
+import type { EntityRecords } from "../../legal-entities/channels/readings/entity-records.js";
 import type { PrismaClient } from "../../platform/database/client/client.js";
 import { DocumentStorageUnavailableError } from "../../platform/shared/errors/storage-errors.js";
 import { BRAND_LOGO_BW, BRAND_LOGO_FILE_NAME } from "./brand-logo.js";
@@ -150,27 +151,37 @@ const ENTITY: DeclareLegalEntityPayload = {
   },
 };
 
-/** Ce dont le semis a besoin : le bus pour écrire, la base pour constater. */
+/**
+ * Ce dont le semis a besoin : le bus pour écrire, la base et la fiche de la
+ * société (son canal, `EntityRecords`) pour constater.
+ */
 export interface AccountingContext {
   readonly prisma: PrismaClient;
   readonly commands: CommandBus;
+  readonly entities: EntityRecords;
 }
 
 /**
  * Sème l'entité, puis complète ce qui lui manque. Trois décisions séparées, pour
  * la raison dite plus haut : un poste peut porter l'une sans les autres.
  *
- * La lecture est directe — constater qu'un ICS est déjà posé n'engage aucune
- * règle. L'écriture, elle, passe toujours par le bus.
+ * La lecture passe par la fiche publiée de la société — constater qu'un ICS
+ * est déjà posé n'engage aucune règle. L'écriture, elle, passe toujours par le
+ * bus.
  */
-export async function seedAccounting({ prisma, commands }: AccountingContext): Promise<void> {
+export async function seedAccounting({
+  prisma,
+  commands,
+  entities,
+}: AccountingContext): Promise<void> {
   // L'idempotence se joue sur le SIREN plutôt que sur le nom : c'est lui qui
   // porte l'index unique, donc lui qui trancherait de toute façon. Constater sur
   // autre chose laisserait un second passage échouer en base.
-  const existing = await prisma.legalEntity.findUnique({ where: { siren: SEEDED_SIREN } });
+  // Le semis ne voit qu'une poignée d'entités : la liste entière suffit.
+  const existing = (await entities.list()).find((entity) => entity.siren === SEEDED_SIREN);
 
   let entityId: string;
-  if (existing) {
+  if (existing !== undefined) {
     console.log(`· Entité « ${existing.name} » déjà présente — inchangée.`);
     entityId = existing.id;
   } else {
@@ -183,7 +194,7 @@ export async function seedAccounting({ prisma, commands }: AccountingContext): P
   // L'ICS est IRRÉVERSIBLE : l'agrégat refuse de le remplacer. La garde n'est
   // donc pas une optimisation, c'est ce qui évite de faire échouer un second
   // `db:seed` sur une exception métier parfaitement légitime.
-  if (existing?.ics) {
+  if (existing !== undefined && existing.ics !== "") {
     console.log(`· ICS déjà attribué (${existing.ics}) — inchangé.`);
   } else {
     await commands.execute(new AssignCreditorIdentifierCommand(entityId, SEEDED_ICS));
@@ -194,7 +205,7 @@ export async function seedAccounting({ prisma, commands }: AccountingContext): P
   // s'il manque : c'est alors une première saisie, prise tout de suite. Un
   // second passage proposerait une modification aux quatre yeux, au nom d'un
   // auteur qui n'est personne. Le compte confirmé vit dans la colonne scellée.
-  if (existing?.creditorIbanSealed) {
+  if (existing !== undefined && existing.creditorAccountLast4 !== "") {
     console.log("· Compte créancier déjà posé — inchangé.");
   } else {
     await commands.execute(
@@ -221,7 +232,7 @@ export async function seedAccounting({ prisma, commands }: AccountingContext): P
     console.log("✓ Réglages de mandat posés — description du contrat et régime récurrent.");
   }
 
-  if (existing?.logoKey) {
+  if (existing?.hasLogo === true) {
     console.log("· Logo déjà attaché — inchangé.");
   } else {
     await seedLogo(entityId, commands);

@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
+import { PrintableIdentity } from "../../../legal-entities/channels/readings/printable-identity.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { currentTransaction } from "../../../platform/database/transaction.store.js";
 import { TechnicalError } from "../../../platform/shared/errors/app-error.js";
@@ -50,11 +51,15 @@ export class InvoiceNumberingUnknownEntityError extends TechnicalError {
  * `invoice_prefix_of_entity`. La ligne de la société n'est jamais
  * verrouillée ici : la numérotation et la frappe d'un mandat (qui la prend
  * `FOR NO KEY UPDATE`) ne s'attendent pas (`plan-legal-entities.md`,
- * § 9 bis d). Le nom, pour un refus, se lit sans verrou.
+ * § 9 bis d). Le nom, pour un refus, se lit sans verrou au canal de la
+ * société (`PrintableIdentity`).
  */
 @Injectable()
 export class PrismaInvoiceNumbering extends InvoiceNumbering {
-  constructor(private readonly prisma: PrismaService) {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly identities: PrintableIdentity,
+  ) {
     super();
   }
 
@@ -97,10 +102,7 @@ export class PrismaInvoiceNumbering extends InvoiceNumbering {
     if (issuer !== undefined && issuer.invoice_prefix !== null) {
       return issuer.invoice_prefix;
     }
-    const entity = await this.prisma.legalEntity.findUnique({
-      where: { id: legalEntityId },
-      select: { name: true },
-    });
+    const entity = await this.identities.of(legalEntityId);
     if (entity === null) {
       throw new InvoiceNumberingUnknownEntityError(legalEntityId);
     }

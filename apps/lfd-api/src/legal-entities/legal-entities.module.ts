@@ -4,7 +4,9 @@ import { CreditorFreeze } from "./channels/gestures/creditor-freeze.js";
 import { LegalEntities } from "./channels/gestures/legal-entities.js";
 import { CreditorAccountOf } from "./channels/readings/creditor-account-of.js";
 import { EntitiesInService } from "./channels/readings/entities-in-service.js";
+import { EntityIds } from "./channels/readings/entity-ids.js";
 import { EntityLogo } from "./channels/readings/entity-logo.js";
+import { EntityNames } from "./channels/readings/entity-names.js";
 import { EntityRecords } from "./channels/readings/entity-records.js";
 import { PrintableIdentity } from "./channels/readings/printable-identity.js";
 import { AssignCreditorIdentifierHandler } from "./creditor/application/commands/assign-creditor-identifier.handler.js";
@@ -26,7 +28,9 @@ import { LegalEntityRepository } from "./entity/domain/ports/legal-entity.reposi
 import { AdminLegalEntityIdentityController } from "./entity/http/admin-legal-entity-identity.controller.js";
 import { AdminLegalEntityLogoController } from "./entity/http/admin-legal-entity-logo.controller.js";
 import { PrismaEntitiesInService } from "./entity/infrastructure/prisma-entities-in-service.js";
+import { PrismaEntityIds } from "./entity/infrastructure/prisma-entity-ids.js";
 import { PrismaEntityLogo } from "./entity/infrastructure/prisma-entity-logo.js";
+import { PrismaEntityNames } from "./entity/infrastructure/prisma-entity-names.js";
 import { PrismaEntityRecords } from "./entity/infrastructure/prisma-entity-records.js";
 import { PrismaLegalEntityRepository } from "./entity/infrastructure/prisma-legal-entity.repository.js";
 import { PrismaPrintableIdentity } from "./entity/infrastructure/prisma-printable-identity.js";
@@ -63,6 +67,8 @@ import { PrismaPrintableIdentity } from "./entity/infrastructure/prisma-printabl
     { provide: CreditorAccountOf, useClass: PrismaCreditorAccountOf },
     { provide: EntityRecords, useClass: PrismaEntityRecords },
     { provide: EntityLogo, useClass: PrismaEntityLogo },
+    { provide: EntityNames, useClass: PrismaEntityNames },
+    { provide: EntityIds, useClass: PrismaEntityIds },
     CorrectLegalEntityHandler,
     SetLegalEntityArchivedHandler,
     SetLegalEntityLogoHandler,
@@ -82,6 +88,8 @@ import { PrismaPrintableIdentity } from "./entity/infrastructure/prisma-printabl
     CreditorAccountOf,
     EntityRecords,
     EntityLogo,
+    EntityNames,
+    EntityIds,
   ],
 })
 export class LegalEntitiesModule {}

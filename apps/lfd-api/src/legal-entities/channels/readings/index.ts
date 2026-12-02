@@ -6,6 +6,8 @@
  * - `PrintableIdentity` — l'identité imprimable d'une entité ;
  * - `EntitiesInService` — les entités qui ne sont pas archivées ;
  * - `CreditorAccountOf` — l'ICS et le compte créancier confirmé, IBAN entier ;
+ * - `EntityNames` — la raison sociale de plusieurs entités, en un lot ;
+ * - `EntityIds` — les identifiants de toutes les entités, archivées comprises ;
  * - `EntityLogo` — la clé de stockage du logo, jamais servie au client ;
  * - `EntityRecords` — la fiche de la société pour l'écran, archivées comprises,
  *   l'IBAN réduit à quatre caractères.
@@ -15,7 +17,9 @@
  */
 export { CreditorAccountOf, type CreditorAccountView } from "./creditor-account-of.js";
 export { EntitiesInService } from "./entities-in-service.js";
+export { EntityIds } from "./entity-ids.js";
 export { EntityLogo } from "./entity-logo.js";
+export { EntityNames } from "./entity-names.js";
 export {
   EntityRecords,
   type EntityRecord,

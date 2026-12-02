@@ -1,6 +1,7 @@
 import { instantToLocal } from "@lfd/contracts";
 import { Injectable } from "@nestjs/common";
 
+import { EntitiesInService } from "../../../legal-entities/channels/readings/entities-in-service.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { Clock } from "../../../platform/time/clock.js";
 import { ACCOUNT_FACTS } from "../../account/domain/events/account-facts.js";
@@ -80,6 +81,7 @@ export class PrismaSalesSheetReader extends SalesSheetReader {
     private readonly prisma: PrismaService,
     /** Le rythme et le moyen du payeur se lisent à l'instant de la requête. */
     private readonly clock: Clock,
+    private readonly inService: EntitiesInService,
   ) {
     super();
   }
@@ -92,7 +94,7 @@ export class PrismaSalesSheetReader extends SalesSheetReader {
     const ids = rows.map((row) => row.id);
     const [batch, steps] = await Promise.all([
       this.batch(ids),
-      readStepBatch(this.prisma, ids, this.clock.now()),
+      readStepBatch(this.prisma, this.inService, ids, this.clock.now()),
     ]);
     return rows.map((row) => toFacts(row, batch, steps));
   }

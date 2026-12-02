@@ -19,7 +19,7 @@ import {
   type InvoicePdfFonts,
 } from "../../../domain/ports/invoice-font-source.js";
 import { InvoiceRepository } from "../../../domain/ports/invoice.repository.js";
-import { LegalEntityLogoReader } from "../../../domain/ports/legal-entity-logo.reader.js";
+import { EntityLogo } from "../../../../../legal-entities/channels/readings/entity-logo.js";
 import { TEST_FONTS } from "../../../domain/services/__tests__/invoice-fonts-fixture.js";
 import { InvoiceNumber } from "../../../domain/value-objects/invoice-number.js";
 import { sha256Hex } from "../../invoice-document-support.js";
@@ -53,7 +53,7 @@ class Fonts extends InvoiceFontSource {
   }
 }
 
-class NoLogo extends LegalEntityLogoReader {
+class NoLogo extends EntityLogo {
   logoKeyOf(): Promise<string | null> {
     return Promise.resolve(null);
   }

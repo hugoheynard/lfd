@@ -5,7 +5,9 @@ import type {
 } from "@lfd/contracts";
 import { Injectable } from "@nestjs/common";
 
+import { PrintableIdentity } from "../../../legal-entities/channels/readings/printable-identity.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
+import { LegalEntityNotFoundError } from "../domain/errors/accounting-errors.js";
 import { EntityCollectionSettingsMissingError } from "../domain/errors/entity-settings-errors.js";
 import { isBatchDepositable } from "../domain/entities/collection-batch-depositability.js";
 import {
@@ -20,10 +22,16 @@ import { periodLabelOf } from "../domain/services/invoicing-closures.js";
 import type { LotPayerRef } from "../domain/services/lot-payer-modes.js";
 import { bankRejectionFromRow } from "./collection-batch-row.mapper.js";
 
-/** Lecture des lots — jamais le fichier dans la liste, il est lourd. */
+/**
+ * Lecture des lots — jamais le fichier dans la liste, il est lourd. Le SIREN
+ * du créancier se lit au canal de la société (`PrintableIdentity`).
+ */
 @Injectable()
 export class PrismaCollectionBatchReader extends CollectionBatchReader {
-  constructor(private readonly prisma: PrismaService) {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly identities: PrintableIdentity,
+  ) {
     super();
   }
 
@@ -177,18 +185,21 @@ export class PrismaCollectionBatchReader extends CollectionBatchReader {
         unmandatedCompanies: true,
         xml: true,
         fileSha256: true,
-        legalEntity: { select: { siren: true } },
         _count: { select: { lines: true } },
       },
     });
     if (row === null) {
       return null;
     }
+    const creditor = await this.identities.of(row.legalEntityId);
+    if (creditor === null) {
+      throw new LegalEntityNotFoundError(row.legalEntityId);
+    }
     return {
       batchId: row.id,
       legalEntityId: row.legalEntityId,
       scheme: row.scheme,
-      creditorSiren: row.legalEntity.siren,
+      creditorSiren: creditor.siren,
       collectionDay: row.requestedCollectionDay?.toISOString().slice(0, 10) ?? null,
       debitCount: row._count.lines,
       cycleClosesAt: row.cycleClosesAt,
