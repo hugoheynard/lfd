@@ -147,7 +147,7 @@ describe('ProposalCard', () => {
       }),
     );
 
-    expect(page.textContent).toContain('Article en plus');
+    expect(page.textContent).toContain('Articles en plus');
     expect(page.querySelector('[data-proposal-detail="Livré en plus"]')?.textContent).toContain(
       'VIE-001-1 — 2',
     );

@@ -3,6 +3,8 @@ import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import type {
+  AdjustmentDraftResponse,
+  AdjustmentDraftSavedView,
   AdjustmentProposalApprovalView,
   AdjustmentProposalStatus,
   AdjustmentProposalsView,
@@ -17,11 +19,13 @@ import type {
   ProposeObservedCancellationPayload,
   PreviewSubstitutionPayload,
   SaveSubstitutionDraftPayload,
+  SaveSupplementDraftPayload,
   SubstitutionDraftResponse,
   SubstitutionDraftSavedView,
   ProposeSubstitutionPayload,
   RejectAdjustmentProposalPayload,
   SubstitutionPreviewView,
+  SupplementDraftPayload,
   SupplementLinesPayload,
   FlowRateView,
   OpenStopsView,
@@ -281,8 +285,8 @@ export class AccountingAdjustmentsService {
   }
 
   /**
-   * `POST …/orders/:orderId/supplement/preview` — le complément qu'« Un
-   * article en plus » créerait, au prix de la passation de l'origine, ou son
+   * `POST …/orders/:orderId/supplement/preview` — le complément que « Des
+   * articles en plus » créerait, au prix de la passation de l'origine, ou son
    * refus. Une lecture : les articles sont dans le corps.
    */
   async previewSupplement(
@@ -304,6 +308,41 @@ export class AccountingAdjustmentsService {
     intentKey: string,
   ): Promise<CreatedIdResponse> {
     return this.propose(orderGestureUrl(orderId, 'supplement'), payload, intentKey);
+  }
+
+  /**
+   * `GET …/orders/:orderId/supplement/draft` — le brouillon ouvert de « Des
+   * articles en plus », ou `null`.
+   */
+  async supplementDraft(orderId: string): Promise<AdjustmentDraftResponse<SupplementDraftPayload>> {
+    return firstValueFrom(
+      this.http.get<AdjustmentDraftResponse<SupplementDraftPayload>>(
+        `${orderGestureUrl(orderId, 'supplement')}/draft`,
+      ),
+    );
+  }
+
+  /**
+   * `PUT …/orders/:orderId/supplement/draft` — la saisie entière, avec la
+   * révision lue (`0` : aucun brouillon). 409 : un collègue l'a modifié.
+   */
+  async saveSupplementDraft(
+    orderId: string,
+    payload: SaveSupplementDraftPayload,
+  ): Promise<AdjustmentDraftSavedView> {
+    return firstValueFrom(
+      this.http.put<AdjustmentDraftSavedView>(
+        `${orderGestureUrl(orderId, 'supplement')}/draft`,
+        payload,
+      ),
+    );
+  }
+
+  /** `POST …/orders/:orderId/supplement/draft/abandon` — « Abandonner le brouillon ». */
+  async abandonSupplementDraft(orderId: string): Promise<void> {
+    await firstValueFrom(
+      this.http.post<void>(`${orderGestureUrl(orderId, 'supplement')}/draft/abandon`, {}),
+    );
   }
 
   /**

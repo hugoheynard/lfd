@@ -1,6 +1,6 @@
 /**
  * Les mots des **trois rattrapages du livré** (plan
- * `documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`) : « Corriger le livré », « Un article en plus » et « Un article
+ * `documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`) : « Corriger le livré », « Des articles en plus » et « Un article
  * remplacé » — leurs motifs, ce que leur aperçu dit du prix, du jour et du
  * port, et ce que la carte d'une proposition montre de leur acte.
  *
@@ -43,7 +43,7 @@ export const DELIVERED_CORRECTION_REASON_OPTIONS: readonly FoldSelectOption<Deli
     label: DELIVERED_CORRECTION_REASON_LABELS[code],
   }));
 
-/** Les motifs d'un article en plus, dans l'ordre du contrat. */
+/** Les motifs de « Des articles en plus », dans l'ordre du contrat. */
 export const DELIVERED_SUPPLEMENT_REASON_OPTIONS: readonly FoldSelectOption<DeliveredSupplementReasonCode>[] =
   DELIVERED_SUPPLEMENT_REASON_CODES.map((code) => ({
     value: code,
