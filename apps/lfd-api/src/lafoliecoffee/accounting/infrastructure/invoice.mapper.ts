@@ -15,7 +15,6 @@ import { vatBreakdownSchema } from "./billing-statement-json.schema.js";
 import {
   addressLinesJson,
   INVOICE_BODY_VERSION,
-  invoiceLinesJson,
   mentionsJson,
   paymentMeansJson,
 } from "./invoice-json.js";
@@ -28,7 +27,11 @@ import {
   invoiceSellerSchema,
   invoiceTypeSchema,
 } from "./invoice-json.schema.js";
-import { INVOICE_BODY_VERSION_V2, invoiceDocumentLinesOf } from "./invoice-document-json.js";
+import {
+  INVOICE_BODY_VERSION_V2,
+  invoiceDocumentLinesJson,
+  invoiceDocumentLinesOf,
+} from "./invoice-document-json.js";
 import { invoiceFreeDeliveryColumn } from "./invoice-free-delivery.columns.js";
 import { citedOrdersOf, invoiceReferenceCreates } from "./invoice-reference.columns.js";
 
@@ -61,10 +64,10 @@ function nullIfEmpty(value: string | undefined): string | null {
 /** Agrégat → données de création, bons compris. Le numéro se redécompose en préfixe, année et rang. */
 export function toInvoiceCreate(invoice: Invoice): Prisma.InvoiceUncheckedCreateInput {
   const state = invoice.toState();
-  // L'émission écrit le corps v1 tant que le second déploiement n'est pas
-  // là (`plan-bloc-invoicing.md`, § 10) ; une pièce v2 ne naît pas ici.
-  if (state.bodyVersion === 2) {
-    throw new UnreadableInvoiceError(state.id, "un corps v2 ne s'émet pas encore");
+  // Une pièce naît au corps v2 (`plan-bloc-invoicing.md`, § 5) ; une v1 ne
+  // vient que d'une relecture, et ne se réécrit jamais.
+  if (state.bodyVersion !== INVOICE_BODY_VERSION_V2) {
+    throw new UnreadableInvoiceError(state.id, "un corps v1 ne s'émet plus");
   }
   const number = InvoiceNumber.parse(state.number);
   return {
@@ -82,7 +85,7 @@ export function toInvoiceCreate(invoice: Invoice): Prisma.InvoiceUncheckedCreate
     buyer: buyerJson(state.buyer),
     payerCompanyId: state.buyer.companyId,
     mentions: mentionsJson(state.mentions),
-    lines: invoiceLinesJson(state.lines),
+    lines: invoiceDocumentLinesJson(state.lines),
     vatBreakdown: vatBreakdownJson(state.vat),
     totalHtCents: state.vat.taxableBaseCents,
     totalVatCents: state.vat.vatCents,
@@ -96,7 +99,7 @@ export function toInvoiceCreate(invoice: Invoice): Prisma.InvoiceUncheckedCreate
     budgetCommitmentNumber: nullIfEmpty(state.budgetCommitment?.number),
     budgetCommitmentServiceCode: nullIfEmpty(state.budgetCommitment?.serviceCode),
     paidOn: state.prepayment === null ? null : dayColumn(state.prepayment.paidOn),
-    bodyVersion: INVOICE_BODY_VERSION,
+    bodyVersion: INVOICE_BODY_VERSION_V2,
     documentKey: state.documentKey,
     documentSha256: state.documentSha256,
     orders: {

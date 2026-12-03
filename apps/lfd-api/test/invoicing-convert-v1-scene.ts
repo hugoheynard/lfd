@@ -1,22 +1,25 @@
-import { Buffer } from "node:buffer";
-import { mkdir, writeFile } from "node:fs/promises";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { EntityLogo } from "../src/legal-entities/channels/readings/entity-logo.js";
 import { InvoiceFontSource } from "../src/lafoliecoffee/accounting/domain/ports/invoice-font-source.js";
-import { invoiceDocumentLinesJson } from "../src/lafoliecoffee/accounting/infrastructure/invoice-document-json.js";
-import { INVOICE_ROW_INCLUDE } from "../src/lafoliecoffee/accounting/infrastructure/invoice.mapper.js";
+import { InvoiceNumbering } from "../src/lafoliecoffee/accounting/domain/ports/invoice-numbering.js";
+import { invoiceDocumentLinesOf } from "../src/lafoliecoffee/accounting/infrastructure/invoice-document-json.js";
+import { invoiceLinesJson } from "../src/lafoliecoffee/accounting/infrastructure/invoice-json.js";
+import { INVOICE_V2_FIXTURE_DIRECTORY } from "../src/lafoliecoffee/accounting/infrastructure/__tests__/invoice-v2-fixture.js";
 import { ConvertV1Invoices } from "../src/lafoliecoffee/accounting/legacy-v1/conversion/convert-v1.js";
-import type { V1PieceOutcome } from "../src/lafoliecoffee/accounting/legacy-v1/conversion/v1-piece-proof.js";
+import { V1ConversionWriter } from "../src/lafoliecoffee/accounting/legacy-v1/conversion/v1-conversion-writer.js";
+import { Prisma } from "../src/platform/database/client/client.js";
+import { UnitOfWork } from "../src/platform/database/unit-of-work.js";
+import { Clock } from "../src/platform/time/clock.js";
 import { CustomerDocumentStore } from "../src/platform/storage/customer-document-store.js";
 import { DocumentStore } from "../src/platform/storage/document-store.js";
 import { ctx } from "./invoicing-compare-scene.js";
-import { INVOICE_V2_FIXTURE_OUT } from "./setup-env.js";
 
 /**
  * L'outil `invoicing:convert-v1`, monté sur l'application de la spec : il
  * n'est branché à aucun module servi, on l'assemble ici avec les vrais
- * adaptateurs (base, stockage, polices, logo).
+ * adaptateurs (base, stockage, polices, logo, horloge).
  */
 export function conversionTool(): ConvertV1Invoices {
   const get = <T>(token: abstract new (...args: never[]) => T): T =>
@@ -27,41 +30,67 @@ export function conversionTool(): ConvertV1Invoices {
     get(InvoiceFontSource),
     get(EntityLogo),
     get(DocumentStore),
+    new V1ConversionWriter(ctx.prisma, get(Clock)),
   );
-}
-
-/** Relit à blanc toutes les pièces v1, et exige qu'aucune ne soit non prouvée. */
-export async function dryRunProvesAll(): Promise<readonly V1PieceOutcome[]> {
-  const outcomes = await conversionTool().dryRun();
-  expect(outcomes.filter((outcome) => outcome.level === "non_prouvee")).toEqual([]);
-  return outcomes;
 }
 
 /**
- * Quand `LFD_INVOICE_V2_FIXTURE_OUT` est posé, écrit la ligne que la
- * conversion produirait (corps v2, document compris) et le PDF archivé : la
- * fixture du format v2, tirée du vrai chemin d'émission.
+ * **Une pièce au corps v1, comme l'émission les écrivait avant le corps v2.**
+ * L'émission n'en fabrique plus : on recopie une pièce émise par le vrai
+ * chemin, sous le numéro suivant de sa société, ses lignes réécrites dans les
+ * mots du commerce (`sku`) — des lignes simples seulement, sans remise ni
+ * remplacement. Ni bons ni pièces citées : la conversion n'y touche pas. Le
+ * numéro est pris par la vraie numérotation, dans une unité de travail, pour
+ * que les déclencheurs du compteur l'acceptent.
  */
-export async function keepV2Fixture(name: string, outcome: V1PieceOutcome): Promise<void> {
-  if (INVOICE_V2_FIXTURE_OUT === undefined || outcome.level === "non_prouvee") {
-    return;
+export async function legacyV1CopyOf(invoiceId: string, id: string): Promise<string> {
+  const source = await ctx.prisma.invoice.findUniqueOrThrow({ where: { id: invoiceId } });
+  const lines = invoiceDocumentLinesOf(source.lines) ?? [];
+  if (lines.some((line) => line.itemReference === undefined || line.group !== undefined)) {
+    throw new TypeError("une copie v1 ne se fait que de lignes simples, à référence");
   }
-  const row = await ctx.prisma.invoice.findFirstOrThrow({
-    where: { number: outcome.number },
-    include: INVOICE_ROW_INCLUDE,
+  const issuedOn = source.issuedOn.toISOString().slice(0, 10);
+  await ctx.app.get(UnitOfWork).run(async () => {
+    const number = await ctx.app
+      .get(InvoiceNumbering, { strict: false })
+      .next(source.legalEntityId, issuedOn);
+    const { createdAt: _createdAt, ...row } = source;
+    await ctx.prisma.invoice.create({
+      data: {
+        ...row,
+        id,
+        number: number.value,
+        rank: number.sequence,
+        seller: row.seller ?? {},
+        buyer: row.buyer ?? {},
+        mentions: row.mentions ?? {},
+        vatBreakdown: row.vatBreakdown ?? {},
+        deliveryAddress: row.deliveryAddress ?? Prisma.DbNull,
+        paymentMeans: row.paymentMeans ?? Prisma.DbNull,
+        bodyVersion: 1,
+        documentKey: null,
+        documentSha256: null,
+        lines: invoiceLinesJson(
+          lines.map(({ itemReference, ...line }) => ({ ...line, sku: itemReference ?? "" })),
+        ),
+      },
+    });
   });
-  const converted = {
-    ...row,
-    bodyVersion: 2,
-    lines: invoiceDocumentLinesJson(outcome.converted.lines),
-  };
-  await mkdir(INVOICE_V2_FIXTURE_OUT, { recursive: true });
-  await writeFile(
-    join(INVOICE_V2_FIXTURE_OUT, `${name}.json`),
-    `${JSON.stringify(converted, null, 2)}\n`,
+  return id;
+}
+
+/** Les lignes v2 figées par la fixture de B4a, par cas. */
+export function fixtureLinesByCase(): ReadonlyMap<string, unknown> {
+  return new Map(
+    readdirSync(INVOICE_V2_FIXTURE_DIRECTORY)
+      .filter((name) => name.endsWith(".json"))
+      .map((name) => {
+        const row: unknown = JSON.parse(
+          readFileSync(join(INVOICE_V2_FIXTURE_DIRECTORY, name), "utf8"),
+        );
+        const lines =
+          typeof row === "object" && row !== null && "lines" in row ? row.lines : undefined;
+        return [name.replace(/\.json$/u, ""), lines] as const;
+      }),
   );
-  if (row.documentKey !== null) {
-    const pdf = await ctx.app.get(CustomerDocumentStore, { strict: false }).read(row.documentKey);
-    await writeFile(join(INVOICE_V2_FIXTURE_OUT, `${name}.pdf`), Buffer.from(pdf));
-  }
 }

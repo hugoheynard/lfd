@@ -24,11 +24,10 @@ const DAY = new Intl.DateTimeFormat("fr-FR", {
 export function orderProposalBlockers(
   orders: readonly InvoiceOrderFacts[],
 ): readonly InvoiceIssuanceBlocker[] {
-  const held = orders.flatMap((order) =>
-    order.adjustmentPendingSince === undefined
-      ? []
-      : [`${order.reference} (proposé le ${DAY.format(order.adjustmentPendingSince)})`],
-  );
+  const held = orders.flatMap((order) => {
+    const since = order.adjustmentPendingSince ?? null;
+    return since === null ? [] : [`${order.reference} (proposé le ${DAY.format(since)})`];
+  });
   if (held.length === 0) {
     return [];
   }

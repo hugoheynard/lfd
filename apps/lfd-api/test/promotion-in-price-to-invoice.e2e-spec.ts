@@ -188,11 +188,12 @@ describe("une promotion dans le prix affiché, de la passation à la facture du 
     expect(state.lines).toHaveLength(BONS);
     for (const line of state.lines) {
       expect(line).toMatchObject({
-        sku: CROISSANT,
+        itemReference: CROISSANT,
         quantityThousandths: PIECES * 1_000,
         unitPriceMillicents: NET,
         amountCents: BON_LINE_CENTS,
-        priceDiscount: { grossUnitPriceMillicents: GROSS, labels: [LABEL] },
+        grossUnitPriceMillicents: GROSS,
+        allowanceReasons: [LABEL],
       });
     }
 

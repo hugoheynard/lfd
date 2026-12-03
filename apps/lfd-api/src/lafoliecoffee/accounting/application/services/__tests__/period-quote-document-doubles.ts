@@ -61,6 +61,8 @@ export function armyOrder(id: string, pieces = 1): InvoiceableOrder {
           },
     deliveryNoteNumbers: [],
     budgetCommitment: null,
+    notPointed: false,
+    adjustmentPendingSince: null,
   };
 }
 

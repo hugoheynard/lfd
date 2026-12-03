@@ -128,14 +128,13 @@ export function creditedOrdersOf(
   orders: readonly InvoiceOrderReference[],
 ): InvoiceOrderReference[] {
   return orders.map((order) => {
-    const { orderId, reference, receivedOn, deliveryNoteNumbers, unsettled } = order;
+    const { orderId, reference, receivedOn, deliveryNoteNumbers } = order;
     const { externalOrderNumber } = order;
     return {
       orderId,
       reference,
       receivedOn,
       ...(deliveryNoteNumbers === undefined ? {} : { deliveryNoteNumbers }),
-      ...(unsettled === undefined ? {} : { unsettled }),
       ...(externalOrderNumber === undefined ? {} : { externalOrderNumber }),
     };
   });

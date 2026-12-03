@@ -32,7 +32,7 @@ import { addBillingAddress, attachTo, createCompany, createUser } from "./factor
 import { cardPaid } from "./card-payments.js";
 import { cardGatewayDouble, pickupSite, placeOrder } from "./order-factory.js";
 import { INTENT_KEY, freshIntent } from "./intent-key.js";
-import { v1LinesOf } from "../src/lafoliecoffee/accounting/legacy-v1/v1-state.js";
+import { invoiceDocumentOf } from "../src/lafoliecoffee/accounting/domain/services/invoice-document-of.js";
 
 const ENTITIES = "/admin/accounting/legal-entities";
 const STAFF = "staff-e2e";
@@ -202,8 +202,8 @@ describe("la facture carte d'une commande au poids (P7)", () => {
       where: { orders: { some: { orderId: order.orderId } } },
     });
     const invoice = await ctx.app.get(InvoiceReader).byId(row.id);
-    const lines = invoice === null ? [] : v1LinesOf(invoice.toState());
-    expect(lines.map((l) => [l.sku, l.unitCode, l.quantityThousandths])).toEqual([
+    const lines = invoice === null ? [] : invoiceDocumentOf(invoice.toState()).lines;
+    expect(lines.map((l) => [l.itemReference, l.unitCode, l.quantityThousandths])).toEqual([
       ["VIE-001-1", "H87", 3_000],
       [WEIGHED, "KGM", WEIGHT_GRAMS],
     ]);

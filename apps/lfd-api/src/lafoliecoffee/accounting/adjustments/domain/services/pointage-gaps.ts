@@ -42,7 +42,7 @@ export function pointageGapsOf(
   if (openStop) {
     gaps.push("open_stop");
   }
-  if (order.adjustmentPendingSince !== undefined) {
+  if (order.adjustmentPendingSince !== null) {
     gaps.push("proposal_pending");
   }
   return gaps;

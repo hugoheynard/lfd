@@ -10,7 +10,6 @@ import type { PayerCommitmentRequirement } from "../services/public-commitment-b
 import type { InvoiceBudgetCommitment } from "../value-objects/invoice-budget-commitment.js";
 import { InvoiceNumber } from "../value-objects/invoice-number.js";
 import {
-  assertLines,
   assertPaymentMeans,
   assertTransferPayee,
   assertPrepayment,
@@ -26,15 +25,17 @@ import {
   assertOrdersPretax,
   creditedOrdersOf,
 } from "./invoice-shape.js";
-import { assertStoredLines } from "./invoice-document-invariants.js";
+import { assertDocumentLines, assertStoredLines } from "./invoice-document-invariants.js";
+import type { InvoiceDocumentLine } from "./invoice-document.types.js";
+import type { GuardedOrderReferences } from "../services/guarded-order-references.js";
 import { distinctDeliveryAddress, issuableParties } from "./invoice-parties.js";
 import {
   BANK_CARD,
   COMMERCIAL_INVOICE,
   CREDIT_NOTE,
   SEPA_CREDIT_TRANSFER,
+  INVOICE_BODY_V2,
   type InvoiceBuyer,
-  type InvoiceLineInput,
   type InvoiceOrderReference,
   type InvoicePaymentMeans,
   type InvoicePrepayment,
@@ -55,8 +56,10 @@ export interface IssueInvoiceInput {
   /** Le payeur légal ; `null` = absent de l'annuaire. */
   readonly buyer: InvoiceBuyer | null;
   readonly deliveryAddressLines: readonly string[] | null;
-  readonly orders: readonly InvoiceOrderReference[];
-  readonly lines: readonly InvoiceLineInput[];
+  /** Les bons cités, leurs gardes jugées sur le chemin de l'émetteur (`guardOrders`). */
+  readonly orders: GuardedOrderReferences;
+  /** Les lignes du corps v2, composées par l'émetteur (`invoice-document-lines.ts`). */
+  readonly lines: readonly InvoiceDocumentLine[];
   readonly vat: InvoiceVatBreakdown;
   /** Le mandat effectif du payeur (BG-16) ; `null` s'il n'y en a pas un seul. */
   readonly paymentMeans: InvoicePaymentMeans | null;
@@ -84,7 +87,7 @@ export interface IssueCreditNoteInput {
   readonly priorCreditNotes: readonly Invoice[];
   /** Les bons visés, parmi ceux de la facture ; vide pour un geste global. */
   readonly orders: readonly InvoiceOrderReference[];
-  readonly lines: readonly InvoiceLineInput[];
+  readonly lines: readonly InvoiceDocumentLine[];
   readonly vat: InvoiceVatBreakdown;
 }
 
@@ -133,16 +136,18 @@ export class Invoice {
       settlementKindOf(input.paymentMeans),
       { requirement: input.commitmentRequirement ?? null, commitment },
     );
+    const orders = input.orders.references;
     assertDates(input.number, input.issuedOn, input.dueOn);
-    assertIssuedOrders(input.orders);
-    assertLines(input.lines);
+    assertIssuedOrders(orders);
+    assertDocumentLines(input.lines);
     assertTotals(number, input.lines, input.vat);
-    assertOrdersPretax(number, input.orders, input.vat);
+    assertOrdersPretax(number, orders, input.vat);
     assertPaymentMeans(input.paymentMeans);
     assertTransferPayee(input.paymentMeans, input.seller.creditorIban);
     assertPrepayment(number, input.issuedOn, input.paymentMeans, input.prepayment, input.vat);
     return new Invoice(
       {
+        bodyVersion: INVOICE_BODY_V2,
         id: input.id,
         number,
         type: COMMERCIAL_INVOICE,
@@ -153,7 +158,7 @@ export class Invoice {
         dueOn: input.dueOn,
         ...parties,
         deliveryAddressLines: distinctDeliveryAddress(parties.buyer, input.deliveryAddressLines),
-        orders: [...input.orders],
+        orders: [...orders],
         lines: [...input.lines],
         vat: input.vat,
         paymentMeans: input.paymentMeans,
@@ -186,7 +191,7 @@ export class Invoice {
     });
     assertDates(input.number, input.issuedOn, null);
     assertOrders(input.orders);
-    assertLines(input.lines);
+    assertDocumentLines(input.lines);
     assertTotals(number, input.lines, input.vat);
     const prior = input.priorCreditNotes.map((note) => note.state.vat);
     assertWithinCorrected(corrected.number, corrected.vat, prior, input.vat);
@@ -194,6 +199,7 @@ export class Invoice {
     return new Invoice(
       {
         ...head,
+        bodyVersion: INVOICE_BODY_V2,
         id: input.id,
         number,
         type: CREDIT_NOTE,

@@ -14,6 +14,7 @@ import { CREDITOR } from "../../../domain/services/__tests__/collection-fixtures
 import type { InvoiceableOrder } from "../../../domain/services/monthly-invoicing.js";
 import type { CollectionMeans } from "../../../domain/value-objects/collection-means.js";
 import { InvoiceIssuer } from "../../services/invoice-issuer.js";
+import { OrderInvoiceRequests } from "../../services/order-invoice-requests.js";
 import { PeriodQuoteInvoicePlanner } from "../../services/period-quote-invoice-planner.js";
 import { PeriodQuoteInvoicing } from "../../services/period-quote-invoicing.js";
 import {
@@ -163,7 +164,7 @@ export function commitmentWorld(
     new MemoryQuoteOrders(orders),
     taking,
     planner,
-    issuer,
+    new OrderInvoiceRequests(issuer, new UlidSequence()),
     outcomes,
     new UlidSequence(),
     clock,

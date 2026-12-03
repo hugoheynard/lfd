@@ -11,7 +11,7 @@ import { PeriodQuoteOrdersReader } from "../../domain/ports/period-quote-orders.
 import { PeriodQuoteRepository } from "../../domain/ports/period-quote.repository.js";
 import { QuotedOrdersCommitment } from "../../domain/ports/quoted-orders-commitment.js";
 import { draftOf, outcomeKey } from "../monthly-invoice-issuance.js";
-import { InvoiceIssuer } from "./invoice-issuer.js";
+import { OrderInvoiceRequests } from "./order-invoice-requests.js";
 import { PeriodQuoteInvoicePlanner } from "./period-quote-invoice-planner.js";
 
 /** Le numéro reçu, tel que le geste le transmet. */
@@ -47,7 +47,7 @@ export interface InvoicedPeriodQuote {
  * 4. les commandes RELUES sous le verrou, regroupées comme à la clôture —
  *    un seul groupe, jamais `withoutMovedCommitments` contre le plan d'avant
  *    l'écriture (`PeriodQuoteInvoicePlanner`) ;
- * 5. la facture émise (`InvoiceIssuer`, son fait `invoice.issued` avec elle),
+ * 5. la facture émise (`OrderInvoiceRequests`, son fait `invoice.issued` avec elle),
  *    son issue `issued` rangée sous sa clé ;
  * 6. le devis `invoiced`, sa facture posée.
  *
@@ -62,7 +62,7 @@ export class PeriodQuoteInvoicing {
     private readonly orders: PeriodQuoteOrdersReader,
     private readonly commitments: QuotedOrdersCommitment,
     private readonly planner: PeriodQuoteInvoicePlanner,
-    private readonly issuer: InvoiceIssuer,
+    private readonly requests: OrderInvoiceRequests,
     private readonly outcomes: MonthlyInvoiceOutcomes,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
@@ -96,7 +96,7 @@ export class PeriodQuoteInvoicing {
         numbered,
         this.clock.now(),
       );
-      const invoice = await this.issuer.issue({
+      const invoice = await this.requests.invoice({
         legalEntityId: issuance.legalEntityId,
         issuedOn: issuance.issuedOn,
         draft: (reserved) => draftOf(group, issuance, this.ids.next(), reserved),

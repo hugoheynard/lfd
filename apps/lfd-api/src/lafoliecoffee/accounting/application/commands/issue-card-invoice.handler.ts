@@ -19,7 +19,7 @@ import {
   type CardInvoiceVerdict,
 } from "../../domain/services/card-invoicing.js";
 import { prepareCardInvoice, type CardInvoicePreparation } from "../card-invoice-support.js";
-import { InvoiceIssuer } from "../services/invoice-issuer.js";
+import { OrderInvoiceRequests } from "../services/order-invoice-requests.js";
 import { RefundReconciler } from "../services/refund-reconciler.js";
 import { IssueCardInvoiceCommand } from "./issue-card-invoice.command.js";
 
@@ -29,7 +29,7 @@ import { IssueCardInvoiceCommand } from "./issue-card-invoice.command.js";
  *
  * Sous le verrou de la commande : lire (« déjà facturée ? »), juger
  * (`cardInvoiceVerdict`), préparer — tout refus se juge AVANT le numéro
- * (`prepareCardInvoice`) — puis émettre par `InvoiceIssuer`, ranger l'issue,
+ * (`prepareCardInvoice`) — puis émettre par `OrderInvoiceRequests`, ranger l'issue,
  * et rapprocher les remboursements déjà notés (un remboursement partiel
  * d'avant le retrait devient son avoir aussitôt, § 2).
  *
@@ -54,7 +54,7 @@ export class IssueCardInvoiceHandler implements ICommandHandler<
     private readonly creditors: CreditorReader,
     private readonly issuers: InvoiceIssuersReader,
     private readonly buyers: StatementBuyerReader,
-    private readonly issuer: InvoiceIssuer,
+    private readonly requests: OrderInvoiceRequests,
     private readonly outcomes: CardInvoiceOutcomes,
     private readonly reconciler: RefundReconciler,
     private readonly journal: Journal,
@@ -95,7 +95,7 @@ export class IssueCardInvoiceHandler implements ICommandHandler<
   private async issue(
     prepared: Extract<CardInvoicePreparation, { kind: "ready" }>,
   ): Promise<CardInvoiceRetryView> {
-    const invoice = await this.issuer.issue({
+    const invoice = await this.requests.invoice({
       legalEntityId: prepared.key.legalEntityId,
       issuedOn: prepared.issuedOn,
       draft: prepared.draft,

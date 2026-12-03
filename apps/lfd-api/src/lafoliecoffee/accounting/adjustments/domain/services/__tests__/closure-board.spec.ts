@@ -38,6 +38,8 @@ function row(
       frozen: frozenOrder(orderNumber, PLACED),
       deliveryNoteNumbers: [],
       budgetCommitment: null,
+      notPointed: false,
+      adjustmentPendingSince: null,
       ...overrides,
     },
   };

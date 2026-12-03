@@ -61,7 +61,7 @@ import {
 import { placeServedOrder, type ServedOrder, type ServedOrderSeed } from "./served-order.js";
 import { TEST_RECOMPUTE_TOKEN } from "./setup-env.js";
 import { INTENT_KEY, freshIntent } from "./intent-key.js";
-import { v1LinesOf } from "../src/lafoliecoffee/accounting/legacy-v1/v1-state.js";
+import { invoiceDocumentOf } from "../src/lafoliecoffee/accounting/domain/services/invoice-document-of.js";
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
@@ -1490,7 +1490,7 @@ describe("la référence de commande du client, figée sur la facture du mois (N
       throw new Error("la facture émise ne se relit pas");
     }
     const state = corrected.toState();
-    const [creditedLine] = v1LinesOf(state);
+    const [creditedLine] = invoiceDocumentOf(state).lines;
     if (creditedLine === undefined) {
       throw new Error("la facture émise n'a pas de ligne");
     }

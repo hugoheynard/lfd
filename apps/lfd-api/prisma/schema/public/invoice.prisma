@@ -53,6 +53,8 @@ model Invoice {
   creditNotes         Invoice[]                   @relation("InvoiceCorrection")
   /// Le journal des téléchargements du PDF par le staff.
   documentDownloads   InvoiceDocumentDownload[]
+  /// La conversion de son corps v1 en v2 (§ 5.3) ; aucune pour une pièce née v2.
+  bodyConversion      InvoiceBodyConversion?
   /// Les déclarations de règlement du staff (impayée / payée), la dernière fait foi.
   paymentDeclarations InvoicePaymentDeclaration[]
 

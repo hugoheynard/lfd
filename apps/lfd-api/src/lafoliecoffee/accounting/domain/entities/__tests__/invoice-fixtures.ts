@@ -1,5 +1,11 @@
 import { invoiceVatBreakdown, type InvoiceVatBreakdown } from "@lfd/money";
 
+import {
+  ACCOUNT_ORDER_GUARDS,
+  guardOrders,
+  type GuardedOrderReferences,
+} from "../../services/guarded-order-references.js";
+import { invoiceDocumentLinesOf } from "../../services/invoice-document-lines.js";
 import type { InvoiceSellerFacts } from "../../services/invoice-issuance-blockers.js";
 import { CREDITOR } from "../../services/__tests__/collection-fixtures.js";
 import { InvoiceNumber } from "../../value-objects/invoice-number.js";
@@ -102,12 +108,43 @@ export function withPretax(
   });
 }
 
-export function issueInput(overrides: Partial<IssueInvoiceInput> = {}): IssueInvoiceInput {
-  const input = baseIssueInput(overrides);
-  return { ...input, orders: withPretax(input.orders, input.vat) };
+/**
+ * Ce qu'une spec change à la facture de base : les bons en pièces citées
+ * (gardées ici sur le chemin des bons au compte, rien ne retenu), les lignes
+ * dans les mots du commerce (composées au corps v2 comme l'émission le fait).
+ */
+export type IssueInputOverrides = Partial<Omit<IssueInvoiceInput, "orders" | "lines">> & {
+  readonly orders?: readonly InvoiceOrderReference[];
+  readonly lines?: readonly InvoiceLineInput[];
+};
+
+/** Des bons cités, gardés sur le chemin des bons au compte sans rien qui les retienne. */
+export function guarded(orders: readonly InvoiceOrderReference[]): GuardedOrderReferences {
+  return guardOrders(
+    orders.map((cited) => ({
+      cited,
+      facts: { unsettled: false, notPointed: false, adjustmentPendingSince: null },
+    })),
+    ACCOUNT_ORDER_GUARDS,
+  );
 }
 
-function baseIssueInput(overrides: Partial<IssueInvoiceInput>): IssueInvoiceInput {
+export function issueInput(overrides: IssueInputOverrides = {}): IssueInvoiceInput {
+  const { orders, lines, ...input } = baseIssueInput(overrides);
+  return {
+    ...input,
+    orders: guarded(withPretax(orders, input.vat)),
+    lines: invoiceDocumentLinesOf(lines, input.vat),
+  };
+}
+
+function baseIssueInput(overrides: IssueInputOverrides): Omit<
+  IssueInvoiceInput,
+  "orders" | "lines"
+> & {
+  readonly orders: readonly InvoiceOrderReference[];
+  readonly lines: readonly InvoiceLineInput[];
+} {
   return {
     id: "inv_1",
     number: InvoiceNumber.compose("LFD", 2026, 1),

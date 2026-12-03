@@ -29,7 +29,7 @@ describe("invoiceFromDossier", () => {
     expect(state.vat).toBe(given.computed.vat);
     expect(state.lines).toEqual([
       {
-        sku: "PAIN-1",
+        itemReference: "PAIN-1",
         label: "Pain",
         unitCode: "H87",
         quantityThousandths: 2_000,

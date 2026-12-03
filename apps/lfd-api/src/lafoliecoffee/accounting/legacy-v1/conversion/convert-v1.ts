@@ -16,27 +16,37 @@ import { renderFacturXml } from "../../domain/services/facturx-xml.js";
 import { renderInvoicePdf } from "../../domain/services/invoice-pdf.js";
 import { INVOICE_ROW_INCLUDE, toInvoiceState } from "../../infrastructure/invoice.mapper.js";
 import { v1StateOf } from "../v1-state.js";
+import { archivedLogoOf, type ArchivedLogo } from "./archived-logo.js";
+import { V1ConversionWriter } from "./v1-conversion-writer.js";
 import { proveV1Piece, type V1PieceOutcome } from "./v1-piece-proof.js";
 
 /** Le `body_version` des pièces à convertir. */
 const V1 = 1;
 
-/**
- * La variable de session qui ouvrira l'exception de conversion dans
- * `invoice_immutable` (`plan-bloc-invoicing.md`, § 5.3). Elle n'apparaît
- * qu'ici et dans la migration du second déploiement ; un test le vérifie.
- */
-export const CONVERSION_SESSION_SETTING = "lfd.invoice_body_conversion";
+/** Une pièce relue et ce que l'outil en conclut. */
+interface ProvedPiece {
+  readonly state: InvoiceStateV1;
+  readonly outcome: V1PieceOutcome;
+}
+
+/** Ce que `--apply` a fait : les conclusions, les pièces écrites, les logos ressortis. */
+export interface V1ConversionRun {
+  readonly outcomes: readonly V1PieceOutcome[];
+  /** Les numéros des pièces converties ; vide dès qu'une seule n'est pas prouvée. */
+  readonly converted: readonly string[];
+  /** Pour chaque pièce « logo changé », l'image archivée ressortie, ou pourquoi elle ne l'est pas. */
+  readonly logos: readonly { readonly number: string; readonly logo: ArchivedLogo }[];
+}
 
 /**
  * **`invoicing:convert-v1`** — relit chaque pièce au corps v1, dans l'ordre
  * d'émission, la traduit en v2, la rend en mémoire avec les polices et le
  * logo courant, et la compare à son document archivé (`v1-piece-proof.ts`).
  *
- * À ce stade, seule la relecture existe (`--dry-run`) : elle n'écrit RIEN,
- * ni en base ni au stockage. L'écriture (`--apply`) attend la migration du
- * second déploiement — l'exception d'`invoice_immutable` et le journal
- * `invoice_body_conversion`.
+ * `--dry-run` n'écrit RIEN, ni en base ni au stockage. `--apply` convertit,
+ * une transaction par pièce (`V1ConversionWriter`) — et ne convertit AUCUNE
+ * pièce tant qu'une seule n'est pas prouvée : il ressort alors le logo
+ * archivé de chaque pièce « logo changé », pour le geste de sortie.
  */
 @Injectable()
 export class ConvertV1Invoices {
@@ -46,24 +56,63 @@ export class ConvertV1Invoices {
     @Inject(InvoiceFontSource) private readonly fonts: InvoiceFontSource,
     @Inject(EntityLogo) private readonly logos: EntityLogo,
     @Inject(DocumentStore) private readonly logoStore: DocumentStore,
+    @Inject(V1ConversionWriter) private readonly writer: V1ConversionWriter,
   ) {}
 
   /** Toutes les pièces v1, prouvées une à une ; rien n'est écrit. */
   async dryRun(): Promise<readonly V1PieceOutcome[]> {
+    return (await this.proveAll()).map((piece) => piece.outcome);
+  }
+
+  /** Prouve tout, puis convertit tout — ou rien, si une seule pièce n'est pas prouvée. */
+  async apply(): Promise<V1ConversionRun> {
+    const pieces = await this.proveAll();
+    const outcomes = pieces.map((piece) => piece.outcome);
+    const proven = outcomes.flatMap((outcome) =>
+      outcome.level === "non_prouvee" ? [] : [outcome],
+    );
+    if (proven.length < outcomes.length) {
+      return { outcomes, converted: [], logos: await this.archivedLogos(pieces) };
+    }
+    const converted: string[] = [];
+    for (const piece of proven) {
+      if (await this.writer.convert(piece)) {
+        converted.push(piece.number);
+      }
+    }
+    return { outcomes, converted, logos: [] };
+  }
+
+  private async proveAll(): Promise<readonly ProvedPiece[]> {
     const rows = await this.prisma.invoice.findMany({
       where: { bodyVersion: V1 },
       include: INVOICE_ROW_INCLUDE,
       orderBy: [{ issuedOn: "asc" }, { number: "asc" }],
     });
-    const outcomes: V1PieceOutcome[] = [];
+    const pieces: ProvedPiece[] = [];
     for (const row of rows) {
       const state = v1StateOf(toInvoiceState(row));
-      if (state === null) {
+      if (state !== null) {
+        pieces.push({ state, outcome: await this.prove(state) });
+      }
+    }
+    return pieces;
+  }
+
+  /** Le logo de chaque document archivé dont la pièce tombe en « logo changé ». */
+  private async archivedLogos(pieces: readonly ProvedPiece[]): Promise<V1ConversionRun["logos"]> {
+    const logos: { number: string; logo: ArchivedLogo }[] = [];
+    for (const { state, outcome } of pieces) {
+      const key = state.documentKey;
+      if (outcome.level !== "non_prouvee" || !outcome.logoChanged || key === null) {
         continue;
       }
-      outcomes.push(await this.prove(state));
+      const archived = await this.kept.readIfPresent(key);
+      if (archived !== null) {
+        logos.push({ number: state.number, logo: archivedLogoOf(archived) });
+      }
     }
-    return outcomes;
+    return logos;
   }
 
   /** Une pièce ; une panne de rendu ou de lecture la rend non prouvée, sans arrêter les autres. */
@@ -82,15 +131,6 @@ export class ConvertV1Invoices {
         firstDifference: `rendu ou lecture en échec — ${reason}`,
       };
     }
-  }
-
-  /** `--apply` : refusé tant que la migration du second déploiement n'existe pas. */
-  async applyRefusal(): Promise<string> {
-    const [journal] = await this.prisma.$queryRaw<{ readonly present: boolean }[]>`
-      SELECT to_regclass('public.invoice_body_conversion') IS NOT NULL AS present`;
-    return journal?.present === true
-      ? `La conversion écrite (${CONVERSION_SESSION_SETTING}) n'est pas encore bâtie dans cet outil : seul --dry-run sert.`
-      : "Le journal invoice_body_conversion n'existe pas : la migration du second déploiement n'est pas passée. Seul --dry-run sert.";
   }
 
   /** Le rendu du document : les mêmes étapes que `InvoiceDocumentRenderer`, en mémoire. */

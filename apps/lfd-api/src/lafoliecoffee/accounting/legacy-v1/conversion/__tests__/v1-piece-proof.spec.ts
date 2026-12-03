@@ -1,8 +1,7 @@
 import { Buffer } from "node:buffer";
 
-import { issuedInvoice } from "../../../domain/entities/__tests__/invoice-fixtures.js";
 import type { InvoiceStateV1 } from "../../../domain/entities/invoice.types.js";
-import { v1StateOf } from "../../v1-state.js";
+import { legacyV1State } from "../../__tests__/v1-fixtures.js";
 import { sha256Of } from "../pdf-proof.js";
 import { proveV1Piece, type V1ProofPorts } from "../v1-piece-proof.js";
 
@@ -11,15 +10,7 @@ const ARCHIVED = Buffer.from("%PDF-1.7\nle document archivé\n%%EOF\n", "latin1"
 const KEY = "invoices/FA-LFD-2026-000001.pdf";
 
 function v1(withDocument: boolean): InvoiceStateV1 {
-  const invoice = issuedInvoice();
-  if (withDocument) {
-    invoice.attachDocument(KEY, sha256Of(ARCHIVED));
-  }
-  const state = v1StateOf(invoice.toState());
-  if (state === null) {
-    throw new TypeError("une pièce émise aujourd'hui est v1");
-  }
-  return state;
+  return legacyV1State(withDocument ? { key: KEY, sha256: sha256Of(ARCHIVED) } : null);
 }
 
 class StubPorts implements V1ProofPorts {

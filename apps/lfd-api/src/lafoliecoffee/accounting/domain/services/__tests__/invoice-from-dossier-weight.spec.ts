@@ -6,7 +6,7 @@ import type { FrozenInvoiceLine, FrozenInvoiceOrder } from "../invoice-dossier.t
 import { invoiceFromDossier } from "../invoice-from-dossier.js";
 import { renderFacturXml } from "../facturx-xml.js";
 import { frozenOrder } from "./collection-fixtures.js";
-import { v1LinesOf } from "../../../legacy-v1/v1-state.js";
+import { invoiceDocumentOf } from "../invoice-document-of.js";
 
 /**
  * L'émission d'une facture au poids (plan `vente-au-poids.md`, § 3 bis) :
@@ -46,14 +46,14 @@ function issued(bons: readonly FrozenInvoiceOrder[]) {
   const computed = simulateInvoiceDossier(bons).invoice;
   const { lines: _lines, vat: _vat, ...issue } = issueInput({ vat: computed.vat });
   const state = invoiceFromDossier({ ...issue, computed }).toState();
-  return { ...state, lines: v1LinesOf(state) };
+  return invoiceDocumentOf(state);
 }
 
 describe("invoiceFromDossier — la vente au poids", () => {
   it("1 250 g partent en 1 250 millièmes de KGM, au prix des bons, à côté du pain en H87", () => {
     const state = issued([mixedBon("ORD-1", 1_250)]);
 
-    expect(state.lines.map((l) => [l.sku, l.unitCode, l.quantityThousandths])).toEqual([
+    expect(state.lines.map((l) => [l.itemReference, l.unitCode, l.quantityThousandths])).toEqual([
       ["GRAV-1", "KGM", 1_250],
       ["PAIN-1", "H87", 1_000],
     ]);

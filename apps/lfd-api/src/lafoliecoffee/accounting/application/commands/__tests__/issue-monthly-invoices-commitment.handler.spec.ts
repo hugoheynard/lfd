@@ -18,6 +18,7 @@ import {
   type InvoiceableOrder,
 } from "../../../domain/services/monthly-invoicing.js";
 import { InvoiceIssuer } from "../../services/invoice-issuer.js";
+import { OrderInvoiceRequests } from "../../services/order-invoice-requests.js";
 import { PeriodQuoteShelver } from "../../services/period-quote-shelver.js";
 import { IssueMonthlyInvoicesCommand } from "../issue-monthly-invoices.command.js";
 import { IssueMonthlyInvoicesHandler } from "../issue-monthly-invoices.handler.js";
@@ -76,6 +77,8 @@ function bon(companyId: string, overrides: Partial<InvoiceableOrder> = {}): Invo
     frozen: frozenOrder(orderNumber, placedAt),
     deliveryNoteNumbers: [],
     budgetCommitment: null,
+    notPointed: false,
+    adjustmentPendingSince: null,
     ...overrides,
   };
 }
@@ -136,7 +139,7 @@ function harness(
     options.army === true ? new ArmyBuyers() : new FixedBuyers(),
     mandates,
     new StorePayersMeansReader(means),
-    issuer,
+    new OrderInvoiceRequests(issuer, new UlidSequence()),
     outcomes,
     new RecordingRowsLock({ log: [] }),
     new FakeCancelled(),

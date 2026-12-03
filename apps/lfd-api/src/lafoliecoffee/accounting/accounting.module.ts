@@ -85,6 +85,7 @@ import { InvoiceNumbering } from "./domain/ports/invoice-numbering.js";
 import { InvoiceReader } from "./domain/ports/invoice.reader.js";
 import { InvoiceRepository } from "./domain/ports/invoice.repository.js";
 import { InvoiceIssuer } from "./application/services/invoice-issuer.js";
+import { OrderInvoiceRequests } from "./application/services/order-invoice-requests.js";
 import { PrismaInvoiceNumbering } from "./infrastructure/prisma-invoice-numbering.js";
 import { PrismaInvoiceReader } from "./infrastructure/prisma-invoice.reader.js";
 import { IssuedCreditNotesReader } from "./domain/ports/issued-credit-notes.reader.js";
@@ -341,6 +342,8 @@ import { PrismaOrderRowsLock } from "./infrastructure/prisma-order-rows-lock.js"
     { provide: InvoiceReader, useClass: PrismaInvoiceReader },
     { provide: IssuedCreditNotesReader, useClass: PrismaIssuedCreditNotesReader },
     InvoiceIssuer,
+    // La seule porte par laquelle l'application demande une pièce (§ 3.3).
+    OrderInvoiceRequests,
     // La facture du mois, et le lot qui encaisse des factures (E4).
     { provide: MonthlyInvoicingReader, useClass: PrismaMonthlyInvoicingReader },
     // L'onglet « Factures » de la procédure lit les mêmes suivis (2026-10-24).

@@ -5,6 +5,7 @@ import type { MonthlyInvoiceOutcomeKey } from "../domain/ports/monthly-invoice-o
 import type { BillingCycle } from "../domain/services/billing-cycle.js";
 import { periodLabelOf } from "../domain/services/invoicing-closures.js";
 import { invoiceFromDossier } from "../domain/services/invoice-from-dossier.js";
+import { ACCOUNT_ORDER_GUARDS, guardOrders } from "../domain/services/guarded-order-references.js";
 import type { InvoiceSellerFacts } from "../domain/services/invoice-issuance-blockers.js";
 import { publicInvoiceDueOn } from "../domain/services/public-invoice-due.js";
 import { simulateInvoiceDossier } from "../domain/services/invoice-dossier.js";
@@ -86,24 +87,29 @@ export function draftOf(
     // L'adresse de livraison n'est pas figée par bon : aucune n'est imprimée
     // plutôt qu'une parmi plusieurs (rapport du lot E4).
     deliveryAddressLines: null,
-    orders: payer.billable.map((order) => ({
-      orderId: order.orderId,
-      reference: order.orderNumber,
-      receivedOn: context.receivedOn.get(order.orderId) ?? null,
-      deliveryNoteNumbers: order.deliveryNoteNumbers,
-      // Le HT du bon, du calcul même qui fait les lignes et la base (§ 5).
-      pretaxCents: orderPretaxCents(order.frozen),
-      // La valeur relue sous le verrou du groupe (§ 5).
-      ...(order.externalOrderNumber === undefined
-        ? {}
-        : { externalOrderNumber: order.externalOrderNumber }),
-      ...(order.freeDelivery === undefined ? {} : { freeDelivery: order.freeDelivery }),
-      ...(order.settlement === "unsettled" ? { unsettled: true } : {}),
-      ...(order.notPointed === true ? { notPointed: true } : {}),
-      ...(order.adjustmentPendingSince === undefined
-        ? {}
-        : { adjustmentPendingSince: order.adjustmentPendingSince }),
-    })),
+    orders: guardOrders(
+      payer.billable.map((order) => ({
+        cited: {
+          orderId: order.orderId,
+          reference: order.orderNumber,
+          receivedOn: context.receivedOn.get(order.orderId) ?? null,
+          deliveryNoteNumbers: order.deliveryNoteNumbers,
+          // Le HT du bon, du calcul même qui fait les lignes et la base (§ 5).
+          pretaxCents: orderPretaxCents(order.frozen),
+          // La valeur relue sous le verrou du groupe (§ 5).
+          ...(order.externalOrderNumber === undefined
+            ? {}
+            : { externalOrderNumber: order.externalOrderNumber }),
+          ...(order.freeDelivery === undefined ? {} : { freeDelivery: order.freeDelivery }),
+        },
+        facts: {
+          unsettled: order.settlement === "unsettled",
+          notPointed: order.notPointed,
+          adjustmentPendingSince: order.adjustmentPendingSince,
+        },
+      })),
+      ACCOUNT_ORDER_GUARDS,
+    ),
     paymentMeans,
     // Rien n'est payé d'avance sur un bon au compte : il sera prélevé ou viré.
     prepayment: null,

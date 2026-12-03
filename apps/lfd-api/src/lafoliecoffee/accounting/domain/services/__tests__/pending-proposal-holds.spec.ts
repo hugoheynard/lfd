@@ -29,7 +29,8 @@ function order(id: string, pendingSince: Date | null = null): InvoiceableOrder {
     frozen: frozenOrder(`ORD-${id}`, PLACED_AT),
     deliveryNoteNumbers: [],
     budgetCommitment: null,
-    ...(pendingSince === null ? {} : { adjustmentPendingSince: pendingSince }),
+    notPointed: false,
+    adjustmentPendingSince: pendingSince,
   };
 }
 
@@ -45,14 +46,13 @@ function group(billable: readonly InvoiceableOrder[]): PayerInvoicePlan {
 }
 
 describe("withPendingProposals — la marque relue", () => {
-  it("pose la marque des propositions citées, ôte celle des autres", () => {
+  it("pose la marque des propositions citées, écrit `null` sur les autres (§ 3.3)", () => {
     const marked = withPendingProposals(
       [order("1"), order("2", PROPOSED_AT)],
       new Map([["1", PROPOSED_AT]]),
     );
 
-    expect(marked.map((o) => o.adjustmentPendingSince ?? null)).toEqual([PROPOSED_AT, null]);
-    expect(Object.hasOwn(marked[1] ?? {}, "adjustmentPendingSince")).toBe(false);
+    expect(marked.map((o) => o.adjustmentPendingSince)).toEqual([PROPOSED_AT, null]);
   });
 });
 

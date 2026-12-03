@@ -1,6 +1,6 @@
 import { millicentsFromCents, type InvoiceVatBreakdown, type InvoiceVatCategory } from "@lfd/money";
 
-import type { InvoiceLineInput } from "../entities/invoice.types.js";
+import type { InvoiceDocumentLine } from "../entities/invoice-document.types.js";
 
 /**
  * **L'avoir d'un remboursement** (plan `facture-carte-et-remboursements.md` ; arbitrage A9) : Stripe rend un montant, pas des
@@ -52,7 +52,7 @@ export function remainingTtcCents(
 /** La ventilation et les lignes d'un avoir. */
 export interface RefundCreditNote {
   readonly vat: InvoiceVatBreakdown;
-  readonly lines: readonly InvoiceLineInput[];
+  readonly lines: readonly InvoiceDocumentLine[];
 }
 
 /**
@@ -163,10 +163,10 @@ function breakdownOf(categories: readonly InvoiceVatCategory[]): InvoiceVatBreak
   };
 }
 
-function lineOf(category: InvoiceVatCategory): InvoiceLineInput {
+function lineOf(category: InvoiceVatCategory): InvoiceDocumentLine {
   return {
-    sku: REFUND_LINE_SKU,
     label: REFUND_LINE_LABEL,
+    itemReference: REFUND_LINE_SKU,
     unitCode: "H87",
     quantityThousandths: ONE_PIECE_THOUSANDTHS,
     unitPriceMillicents: millicentsFromCents(category.taxableBaseCents),

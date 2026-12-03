@@ -60,6 +60,10 @@ export function toInvoiceableOrder(
     ...(order.externalOrderNumber === null
       ? {}
       : { externalOrderNumber: order.externalOrderNumber }),
+    // Écrits sans avoir lu le pointage ni les propositions : la facture du
+    // mois les relit sous le verrou du groupe (`invoice-group-under-lock.ts`).
+    notPointed: false,
+    adjustmentPendingSince: null,
     // Non soldé : la facture de son payeur ne part pas (bloqueur) ; le
     // dossier montré en attendant est celui de la commande.
     ...(order.billableTotalCents === null

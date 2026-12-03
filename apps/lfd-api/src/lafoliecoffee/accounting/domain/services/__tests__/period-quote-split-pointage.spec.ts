@@ -26,7 +26,8 @@ function order(id: string, notPointed = false): InvoiceableOrder {
     frozen: frozenOrder(`ORD-${id}`, PLACED_AT),
     deliveryNoteNumbers: [],
     budgetCommitment: null,
-    ...(notPointed ? { notPointed: true } : {}),
+    notPointed,
+    adjustmentPendingSince: null,
   };
 }
 

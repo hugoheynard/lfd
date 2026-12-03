@@ -1,7 +1,6 @@
 import { issuedInvoice } from "../../domain/entities/__tests__/invoice-fixtures.js";
 import { UnreadableInvoiceError } from "../../domain/errors/invoice-errors.js";
-import { translateV1State } from "../../legacy-v1/translate-v1-body.js";
-import { v1StateOf } from "../../legacy-v1/v1-state.js";
+import { legacyV1State } from "../../legacy-v1/__tests__/v1-fixtures.js";
 import { Invoice } from "../../domain/entities/invoice.js";
 import { invoiceDocumentLinesJson, invoiceDocumentLinesOf } from "../invoice-document-json.js";
 import { toInvoiceCreate, toInvoiceState } from "../invoice.mapper.js";
@@ -9,7 +8,7 @@ import { invoiceV2FixtureCases } from "./invoice-v2-fixture.js";
 
 /**
  * Le mapper lit les deux formes (`body_version` 1 et 2) ; l'émission
- * n'écrit que la v1 (`plan-bloc-invoicing.md`, § 9 B4a).
+ * n'écrit que la v2 (`plan-bloc-invoicing.md`, § 9 B4b).
  */
 const [fixture] = invoiceV2FixtureCases();
 
@@ -56,14 +55,10 @@ describe("invoice.mapper — le corps v2", () => {
     );
   });
 
-  it("l'émission n'écrit pas une pièce v2", () => {
-    const v1 = v1StateOf(issuedInvoice().toState());
-    if (v1 === null) {
-      throw new TypeError("une pièce émise aujourd'hui est v1");
-    }
-    expect(() => toInvoiceCreate(Invoice.restore(translateV1State(v1)))).toThrow(
-      UnreadableInvoiceError,
-    );
-    expect(toInvoiceCreate(issuedInvoice()).bodyVersion).toBe(1);
+  it("🔴 l'émission écrit une pièce v2, et une pièce v1 relue ne se réécrit jamais", () => {
+    const issued = toInvoiceCreate(issuedInvoice());
+    expect(issued.bodyVersion).toBe(2);
+    expect(invoiceDocumentLinesOf(issued.lines)).not.toBeNull();
+    expect(() => toInvoiceCreate(Invoice.restore(legacyV1State()))).toThrow(UnreadableInvoiceError);
   });
 });

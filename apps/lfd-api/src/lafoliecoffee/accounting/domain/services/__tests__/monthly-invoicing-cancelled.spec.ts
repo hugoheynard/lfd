@@ -29,6 +29,8 @@ function bon(id: string): InvoiceableOrder {
     frozen: frozenOrder(`ORD-${id}`, PLACED),
     deliveryNoteNumbers: [],
     budgetCommitment: null,
+    notPointed: false,
+    adjustmentPendingSince: null,
   };
 }
 

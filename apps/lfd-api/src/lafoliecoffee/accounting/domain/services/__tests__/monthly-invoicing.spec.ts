@@ -31,6 +31,8 @@ function bon(companyId: string, overrides: Partial<InvoiceableOrder> = {}): Invo
     frozen: frozenOrder(orderNumber, placedAt),
     deliveryNoteNumbers: [],
     budgetCommitment: null,
+    notPointed: false,
+    adjustmentPendingSince: null,
     ...overrides,
   };
 }

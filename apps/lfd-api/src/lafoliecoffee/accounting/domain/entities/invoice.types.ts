@@ -88,12 +88,6 @@ export interface InvoiceOrderReference {
    * cités par la ligne de référence. Absent d'une facture émise avant E6c2.
    */
   readonly deliveryNoteNumbers?: readonly string[];
-  /** Remis mais pas soldé : le bloqueur arrête la facture (plan E6c2, § 1). Absent = soldé. */
-  readonly unsettled?: boolean;
-  /** Tenu d'être pointé et pas pointé : le bloqueur retient la facture (pointage, § 28). Absent = rien. */
-  readonly notPointed?: boolean;
-  /** Un rattrapage d'argent proposé attend sa validation : le bloqueur retient la facture (§ 29). */
-  readonly adjustmentPendingSince?: Date;
   /**
    * La livraison offerte du bon, figée à l'émission : la pièce la dit sans
    * relire la commande. Absente = rien d'offert, ou pièce émise avant.
@@ -240,7 +234,8 @@ export interface InvoiceHead {
 }
 
 /**
- * Une pièce au corps v1 — la forme que l'émission écrit encore. Ses lignes
+ * Une pièce au corps v1 — la forme des pièces émises avant le corps v2, que
+ * `invoicing:convert-v1` convertit une fois. Ses lignes
  * parlent de commandes (`sku`, `substitution`) ; le rendu ne les lit pas,
  * il lit leur traduction (`legacy-v1/`).
  */
@@ -249,9 +244,12 @@ export interface InvoiceStateV1 extends InvoiceHead {
   readonly lines: readonly InvoiceLineInput[];
 }
 
+/** Le format du corps que l'émission écrit (`plan-bloc-invoicing.md`, § 5). */
+export const INVOICE_BODY_V2 = 2;
+
 /** Une pièce au corps v2 : des lignes génériques, celles que le rendu imprime. */
 export interface InvoiceStateV2 extends InvoiceHead {
-  readonly bodyVersion: 2;
+  readonly bodyVersion: typeof INVOICE_BODY_V2;
   readonly lines: readonly InvoiceDocumentLine[];
 }
 

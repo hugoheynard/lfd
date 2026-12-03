@@ -2,10 +2,9 @@ import { instantToLocal } from "@lfd/contracts";
 import { Injectable } from "@nestjs/common";
 
 import { DomainEventPublisher } from "../../../../platform/events/domain-event-publisher.js";
-import { IdGenerator } from "../../../../platform/id/id-generator.js";
 import { Journal } from "../../../../platform/journal/journal.js";
 import { Clock } from "../../../../platform/time/clock.js";
-import { Invoice } from "../../domain/entities/invoice.js";
+import type { Invoice } from "../../domain/entities/invoice.js";
 import { RefundNotCreditedEvent } from "../../domain/events/refund-not-credited.event.js";
 import { OrderInvoicesReader } from "../../domain/ports/order-invoices.reader.js";
 import {
@@ -13,21 +12,16 @@ import {
   RefundsToCreditReader,
   type CreditableRefund,
 } from "../../domain/ports/refunds-to-credit.js";
-import {
-  refundCreditNote,
-  type RefundCreditNote,
-} from "../../domain/services/refund-credit-note.js";
-import { InvoiceIssuer } from "./invoice-issuer.js";
-
-/** Pourquoi un remboursement réussi reste sans avoir — et qu'un humain doit le voir. */
-export type RefundNotCreditedReason = "account_invoice" | "exceeds_invoice";
+import { OrderInvoiceRequests, type RefundNotCreditedReason } from "./order-invoice-requests.js";
 
 /**
  * **Le rapprochement des remboursements** (plan
  * `facture-carte-et-remboursements.md`) : un
  * BALAYAGE, pas un effet de bord. Pour chaque remboursement réussi sans avoir
  * d'une commande qui a une facture carte, un avoir du montant — ventilé au
- * prorata (`refundCreditNote`), le dernier prenant le reste exact.
+ * prorata (`refundCreditNote`), le dernier prenant le reste exact —, demandé
+ * par la porte des demandes (`OrderInvoiceRequests`), qui rend le signal
+ * quand l'avoir est refusé.
  *
  * Appelé après chaque facture carte émise et après chaque remboursement
  * réussi constaté, **sous le verrou de la commande** que l'appelant a pris :
@@ -51,10 +45,9 @@ export class RefundReconciler {
     private readonly invoices: OrderInvoicesReader,
     private readonly refunds: RefundsToCreditReader,
     private readonly links: RefundCreditLinks,
-    private readonly issuer: InvoiceIssuer,
+    private readonly requests: OrderInvoiceRequests,
     private readonly journal: Journal,
     private readonly events: DomainEventPublisher,
-    private readonly ids: IdGenerator,
     private readonly clock: Clock,
   ) {}
 
@@ -71,17 +64,22 @@ export class RefundReconciler {
       return 0;
     }
     const notes = pieces.filter((piece) => piece.toState().correctedInvoiceId === invoice.id);
+    const orders = invoice.toState().orders.filter((reference) => reference.orderId === orderId);
     let issued = 0;
     for (const refund of pending) {
-      const note = invoice.isPrepaid ? this.creditFor(invoice, notes, refund) : null;
-      if (note === null) {
-        const reason = invoice.isPrepaid ? "exceeds_invoice" : "account_invoice";
-        await this.signal(orderId, invoice, refund, reason);
+      const outcome = await this.requests.creditNote({
+        issuedOn: instantToLocal(this.clock.now()).day,
+        corrected: invoice,
+        priorCreditNotes: notes,
+        orders,
+        amountCents: refund.amountCents,
+      });
+      if (outcome.kind === "not_credited") {
+        await this.signal(orderId, invoice, refund, outcome.reason);
         continue;
       }
-      const credit = await this.issue(orderId, invoice, notes, note);
-      await this.links.link(refund.refundId, credit.id, this.clock.now());
-      notes.push(credit);
+      await this.links.link(refund.refundId, outcome.creditNote.id, this.clock.now());
+      notes.push(outcome.creditNote);
       issued += 1;
     }
     return issued;
@@ -100,42 +98,6 @@ export class RefundReconciler {
       }
     }
     return credited;
-  }
-
-  private creditFor(
-    invoice: Invoice,
-    notes: readonly Invoice[],
-    refund: CreditableRefund,
-  ): RefundCreditNote | null {
-    const prior = notes.map((note) => note.toState().vat);
-    return refundCreditNote(invoice.toState().vat, prior, refund.amountCents);
-  }
-
-  private issue(
-    orderId: string,
-    invoice: Invoice,
-    notes: readonly Invoice[],
-    note: RefundCreditNote,
-  ): Promise<Invoice> {
-    const state = invoice.toState();
-    const issuedOn = instantToLocal(this.clock.now()).day;
-    const id = this.ids.next();
-    const order = state.orders.filter((reference) => reference.orderId === orderId);
-    return this.issuer.issue({
-      legalEntityId: state.legalEntityId,
-      issuedOn,
-      draft: (number) =>
-        Invoice.creditNote({
-          id,
-          number,
-          issuedOn,
-          corrected: invoice,
-          priorCreditNotes: notes,
-          orders: order,
-          lines: note.lines,
-          vat: note.vat,
-        }),
-    });
   }
 
   /** Le journal dans la transaction ; la cloche par un fait en mémoire. */

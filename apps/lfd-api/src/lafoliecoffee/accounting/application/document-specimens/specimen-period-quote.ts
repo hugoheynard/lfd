@@ -46,6 +46,8 @@ export function specimenQuoteOrders(now: Date): readonly InvoiceableOrder[] {
     frozen: order.frozen,
     deliveryNoteNumbers: [],
     budgetCommitment: null,
+    notPointed: false,
+    adjustmentPendingSince: null,
   }));
 }
 

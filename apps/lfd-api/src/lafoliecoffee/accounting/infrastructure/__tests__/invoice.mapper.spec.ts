@@ -9,6 +9,7 @@ import {
   line,
 } from "../../domain/entities/__tests__/invoice-fixtures.js";
 import { UnreadableInvoiceError } from "../../domain/errors/invoice-errors.js";
+import { invoiceDocumentLinesOf } from "../../domain/services/invoice-document-lines.js";
 import { InvoiceNumber } from "../../domain/value-objects/invoice-number.js";
 import { toInvoice, toInvoiceCreate, type InvoiceRow } from "../invoice.mapper.js";
 
@@ -122,7 +123,7 @@ describe("invoice.mapper — écrire puis relire", () => {
       rank: 1,
       type: "380",
       payerCompanyId: "c_port",
-      bodyVersion: 1,
+      bodyVersion: 2,
       totalTtcCents: data.totalHtCents + data.totalVatCents,
     });
     expect(data.deliveryAddress).toBeUndefined();
@@ -141,7 +142,9 @@ describe("invoice.mapper — écrire puis relire", () => {
 
   it("relit un avoir lié à sa facture, sans échéance", () => {
     const corrected = issuedInvoice();
-    const lines = [line("PAIN", 5.5, 500)];
+    const given = [line("PAIN", 5.5, 500)];
+    const vat = breakdownOf(given);
+    const lines = invoiceDocumentLinesOf(given, vat);
     const note = Invoice.creditNote({
       id: "cn_1",
       number: InvoiceNumber.compose("LFD", 2026, 2),
@@ -150,7 +153,7 @@ describe("invoice.mapper — écrire puis relire", () => {
       priorCreditNotes: [],
       orders: [],
       lines,
-      vat: breakdownOf(lines),
+      vat,
     });
 
     const read = toInvoice(rowOf(note, corrected.number)).toState();
@@ -213,7 +216,7 @@ describe("invoice.mapper — la livraison offerte figée (plan livraison offerte
 
 describe("invoice.mapper — refuser une ligne illisible", () => {
   it("refuse une forme inconnue", () => {
-    const row = { ...rowOf(issuedInvoice()), bodyVersion: 2 };
+    const row = { ...rowOf(issuedInvoice()), bodyVersion: 3 };
 
     expect(() => toInvoice(row)).toThrow(UnreadableInvoiceError);
   });

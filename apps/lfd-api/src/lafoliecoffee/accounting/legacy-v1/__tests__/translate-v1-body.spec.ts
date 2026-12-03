@@ -1,10 +1,6 @@
 import { invoiceVatBreakdown } from "@lfd/money";
 
-import {
-  breakdownOf,
-  issuedInvoice,
-  line,
-} from "../../domain/entities/__tests__/invoice-fixtures.js";
+import { breakdownOf, line } from "../../domain/entities/__tests__/invoice-fixtures.js";
 import type { InvoiceLineInput } from "../../domain/entities/invoice.types.js";
 import { substitutionCeilingKey } from "../../domain/services/invoice-discount-allowances.js";
 import { invoiceDocumentOf } from "../../domain/services/invoice-document-of.js";
@@ -15,7 +11,7 @@ import {
 } from "../../domain/services/invoice-substitution-mentions.js";
 import { translateV1Lines, translateV1State } from "../translate-v1-body.js";
 import { v1Euros } from "../v1-frozen-wording.js";
-import { v1StateOf } from "../v1-state.js";
+import { legacyV1State } from "./v1-fixtures.js";
 
 /**
  * Le traducteur v1 → v2 (`plan-bloc-invoicing.md`, § 5.3) : tout ce que le
@@ -116,15 +112,11 @@ describe("v1Euros — la copie figée de l'écriture du papier", () => {
 
 describe("invoiceDocumentOf", () => {
   it("une pièce v1 se rend par sa traduction ; une pièce v2, telle quelle", () => {
-    const v1 = issuedInvoice().toState();
-    const document = invoiceDocumentOf(v1);
+    const v1State = legacyV1State();
+    const document = invoiceDocumentOf(v1State);
     expect(document.lines.map((l) => l.itemReference)).toEqual(["PAIN", "JUS"]);
     expect("bodyVersion" in document).toBe(false);
 
-    const v1State = v1StateOf(v1);
-    if (v1State === null) {
-      throw new TypeError("une pièce émise aujourd'hui est v1");
-    }
     const v2 = translateV1State(v1State);
     expect(v2.bodyVersion).toBe(2);
     const { bodyVersion: _version, ...expected } = v2;

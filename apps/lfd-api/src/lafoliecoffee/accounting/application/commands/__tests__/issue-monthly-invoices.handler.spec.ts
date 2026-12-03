@@ -32,6 +32,7 @@ import {
 import type { PayerModeSegments } from "../../../domain/ports/payer-billing-modes.reader.js";
 import { paris } from "../../../domain/services/__tests__/billing-mode-fixtures.js";
 import { InvoiceIssuer } from "../../services/invoice-issuer.js";
+import { OrderInvoiceRequests } from "../../services/order-invoice-requests.js";
 import { PeriodQuoteShelver } from "../../services/period-quote-shelver.js";
 import { RecordingDurable } from "./notice-doubles.js";
 import { meansRow, PayerMeansStore, StorePayersMeansReader } from "./collection-means-doubles.js";
@@ -97,6 +98,8 @@ function bon(companyId: string, overrides: Partial<InvoiceableOrder> = {}): Invo
     frozen: frozenOrder(orderNumber, placedAt),
     deliveryNoteNumbers: [`BL-${String(seq).padStart(3, "0")}-1`],
     budgetCommitment: null,
+    notPointed: false,
+    adjustmentPendingSince: null,
     ...overrides,
   };
 }
@@ -176,7 +179,7 @@ function harness(
     options.buyers ?? new FixedBuyers(),
     mandates,
     new StorePayersMeansReader(options.means),
-    issuer,
+    new OrderInvoiceRequests(issuer, new UlidSequence()),
     outcomes,
     rows,
     cancelled,
@@ -548,13 +551,16 @@ describe("IssueMonthlyInvoices — la facture du mois (E4)", () => {
         new FixedBuyers(),
         new FakeMandates(),
         new StorePayersMeansReader(),
-        new InvoiceIssuer(
-          new CountingNumbering(),
-          h.invoices,
-          new FixedClock(AFTER_MOMENT),
-          h.events,
-          new DirectUnitOfWork(),
-          new RecordingDurable(),
+        new OrderInvoiceRequests(
+          new InvoiceIssuer(
+            new CountingNumbering(),
+            h.invoices,
+            new FixedClock(AFTER_MOMENT),
+            h.events,
+            new DirectUnitOfWork(),
+            new RecordingDurable(),
+          ),
+          new UlidSequence(),
         ),
         h.outcomes,
         new RecordingRowsLock({ log: [] }),

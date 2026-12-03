@@ -3,6 +3,7 @@ import { instantToLocal } from "@lfd/contracts";
 import { BusinessError, DomainError } from "../../../platform/shared/errors/app-error.js";
 import { statementSellerOf } from "../domain/entities/billing-statement.js";
 import type { Invoice } from "../domain/entities/invoice.js";
+import type { InvoiceOrderReference } from "../domain/entities/invoice.types.js";
 import { UnsettledCardInvoicePreparationError } from "../domain/errors/card-invoice-errors.js";
 import { InvoiceIssuanceBlockedError } from "../domain/errors/invoice-errors.js";
 import type { CardInvoiceOutcomeKey } from "../domain/ports/card-invoice-outcomes.js";
@@ -16,6 +17,7 @@ import {
   type CardInvoiceCandidate,
 } from "../domain/services/card-invoicing.js";
 import { invoiceFromDossier } from "../domain/services/invoice-from-dossier.js";
+import { CARD_ORDER_GUARDS, guardOrders } from "../domain/services/guarded-order-references.js";
 import { isBillable } from "../domain/services/invoice-billability.js";
 import { simulateInvoiceDossier } from "../domain/services/invoice-dossier.js";
 import { orderPretaxCents } from "../domain/services/invoice-order-consistency.js";
@@ -134,23 +136,7 @@ export async function prepareCardInvoice(
         seller: statementSellerOf(creditor),
         buyer,
         deliveryAddressLines: null,
-        orders: [
-          {
-            orderId: candidate.orderId,
-            reference: candidate.orderNumber,
-            // La colonne posée avec la remise (date-de-reception, B2) :
-            // une remise à la porte y prend le jour de la tournée.
-            receivedOn: candidate.receivedOn,
-            deliveryNoteNumbers: candidate.deliveryNoteNumbers,
-            pretaxCents: orderPretaxCents(candidate.frozen),
-            ...(candidate.externalOrderNumber === undefined
-              ? {}
-              : { externalOrderNumber: candidate.externalOrderNumber }),
-            ...(candidate.freeDelivery === undefined
-              ? {}
-              : { freeDelivery: candidate.freeDelivery }),
-          },
-        ],
+        orders: guardOrders([{ cited: citedOrderOf(candidate), facts: {} }], CARD_ORDER_GUARDS),
         paymentMeans: CARD_PAYMENT_MEANS,
         // Le facturable, égal par le verdict à l'encaissé net d'ajustements.
         prepayment: { amountCents: billable, paidOn },
@@ -166,6 +152,23 @@ export async function prepareCardInvoice(
     }
     throw error;
   }
+}
+
+/** La pièce citée d'une facture carte : son seul bon. */
+function citedOrderOf(candidate: CardInvoiceCandidate): InvoiceOrderReference {
+  return {
+    orderId: candidate.orderId,
+    reference: candidate.orderNumber,
+    // La colonne posée avec la remise (date-de-reception, B2) : une remise à
+    // la porte y prend le jour de la tournée.
+    receivedOn: candidate.receivedOn,
+    deliveryNoteNumbers: candidate.deliveryNoteNumbers,
+    pretaxCents: orderPretaxCents(candidate.frozen),
+    ...(candidate.externalOrderNumber === undefined
+      ? {}
+      : { externalOrderNumber: candidate.externalOrderNumber }),
+    ...(candidate.freeDelivery === undefined ? {} : { freeDelivery: candidate.freeDelivery }),
+  };
 }
 
 /**

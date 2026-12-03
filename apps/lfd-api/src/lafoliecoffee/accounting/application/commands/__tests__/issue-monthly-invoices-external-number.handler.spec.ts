@@ -12,6 +12,7 @@ import { renderFacturXml } from "../../../domain/services/facturx-xml.js";
 import { orderPretaxCents } from "../../../domain/services/invoice-order-consistency.js";
 import type { InvoiceableOrder } from "../../../domain/services/monthly-invoicing.js";
 import { InvoiceIssuer } from "../../services/invoice-issuer.js";
+import { OrderInvoiceRequests } from "../../services/order-invoice-requests.js";
 import { PeriodQuoteShelver } from "../../services/period-quote-shelver.js";
 import { IssueMonthlyInvoicesCommand } from "../issue-monthly-invoices.command.js";
 import { IssueMonthlyInvoicesHandler } from "../issue-monthly-invoices.handler.js";
@@ -68,6 +69,8 @@ function bon(externalOrderNumber?: string): InvoiceableOrder {
     frozen: frozenOrder(orderNumber, placedAt),
     deliveryNoteNumbers: [`BL-${orderNumber}-1`],
     budgetCommitment: null,
+    notPointed: false,
+    adjustmentPendingSince: null,
     ...(externalOrderNumber === undefined ? {} : { externalOrderNumber }),
   };
 }
@@ -97,7 +100,7 @@ function harness() {
     new FixedBuyers(),
     mandates,
     new StorePayersMeansReader(new PayerMeansStore()),
-    issuer,
+    new OrderInvoiceRequests(issuer, new UlidSequence()),
     outcomes,
     new RecordingRowsLock({ log: [] }),
     new FakeCancelled(),

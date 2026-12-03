@@ -13,6 +13,10 @@ import { TRANSFER_DUE_DAYS_DEFAULT } from "../../domain/entities/invoice-issuer-
 import { simulateInvoiceDossier } from "../../domain/services/invoice-dossier.js";
 import { transferDueDay } from "../../domain/services/invoice-due-day.js";
 import type { FrozenInvoiceOrder } from "../../domain/services/invoice-dossier.types.js";
+import {
+  ACCOUNT_ORDER_GUARDS,
+  guardOrders,
+} from "../../domain/services/guarded-order-references.js";
 import { invoiceFromDossier } from "../../domain/services/invoice-from-dossier.js";
 import { orderPretaxCents } from "../../domain/services/invoice-order-consistency.js";
 import type { InvoiceSellerFacts } from "../../domain/services/invoice-issuance-blockers.js";
@@ -187,16 +191,22 @@ export function specimenInvoice(now: Date, means: InvoiceSpecimenMeans = "none")
     seller: SELLER,
     buyer: BUYER,
     deliveryAddressLines: null,
-    orders: bons.map(({ order, frozen }) => ({
-      orderId: order.orderId,
-      reference: order.reference,
-      receivedOn: addDays(today, -order.daysBefore),
-      deliveryNoteNumbers: [`${order.reference}-BL-1`],
-      pretaxCents: orderPretaxCents(frozen),
-      ...(order.externalOrderNumber === undefined
-        ? {}
-        : { externalOrderNumber: order.externalOrderNumber }),
-    })),
+    orders: guardOrders(
+      bons.map(({ order, frozen }) => ({
+        cited: {
+          orderId: order.orderId,
+          reference: order.reference,
+          receivedOn: addDays(today, -order.daysBefore),
+          deliveryNoteNumbers: [`${order.reference}-BL-1`],
+          pretaxCents: orderPretaxCents(frozen),
+          ...(order.externalOrderNumber === undefined
+            ? {}
+            : { externalOrderNumber: order.externalOrderNumber }),
+        },
+        facts: { unsettled: false, notPointed: false, adjustmentPendingSince: null },
+      })),
+      ACCOUNT_ORDER_GUARDS,
+    ),
     paymentMeans: SPECIMEN_MEANS[means],
     prepayment: null,
     computed: simulateInvoiceDossier(bons.map(({ frozen }) => frozen)).invoice,

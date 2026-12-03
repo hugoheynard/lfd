@@ -23,7 +23,8 @@ function order(id: string, pending: boolean): InvoiceableOrder {
     frozen: frozenOrder(`ORD-${id}`, PLACED),
     deliveryNoteNumbers: [],
     budgetCommitment: null,
-    ...(pending ? { adjustmentPendingSince: PROPOSED } : {}),
+    notPointed: false,
+    adjustmentPendingSince: pending ? PROPOSED : null,
   };
 }
 

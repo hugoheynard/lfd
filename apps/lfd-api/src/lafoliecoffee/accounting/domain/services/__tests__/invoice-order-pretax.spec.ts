@@ -1,4 +1,4 @@
-import { issueInput } from "../../entities/__tests__/invoice-fixtures.js";
+import { guarded, issueInput } from "../../entities/__tests__/invoice-fixtures.js";
 import { InvoiceOrdersPretaxMismatchError } from "../../errors/invoice-errors.js";
 import { simulateInvoiceDossier } from "../invoice-dossier.js";
 import type { FrozenInvoiceOrder } from "../invoice-dossier.types.js";
@@ -177,15 +177,17 @@ describe("Invoice.issue — l'égalité est un invariant d'émission", () => {
     const { lines: _lines, vat: _vat, orders: _orders, ...input } = issueInput();
     return invoiceFromDossier({
       ...input,
-      orders: ALL.map((bon, index) => {
-        const pretaxCents = pretaxOf(bon, index);
-        return {
-          orderId: `o_${String(index)}`,
-          reference: bon.reference,
-          receivedOn: "2026-09-12",
-          ...(pretaxCents === undefined ? {} : { pretaxCents }),
-        };
-      }),
+      orders: guarded(
+        ALL.map((bon, index) => {
+          const pretaxCents = pretaxOf(bon, index);
+          return {
+            orderId: `o_${String(index)}`,
+            reference: bon.reference,
+            receivedOn: "2026-09-12",
+            ...(pretaxCents === undefined ? {} : { pretaxCents }),
+          };
+        }),
+      ),
       computed,
     });
   };

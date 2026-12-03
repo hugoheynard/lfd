@@ -12,6 +12,7 @@
  * contenu d'une facture est le sujet d'E1, ici on éprouve sa persistance. Les
  * dates d'émission ne sont comparées qu'entre elles, jamais à l'horloge.
  */
+import { invoiceDocumentLinesOf } from "../src/lafoliecoffee/accounting/domain/services/invoice-document-lines.js";
 import { InvoiceFontsUnavailableError } from "../src/lafoliecoffee/accounting/domain/errors/invoice-document-errors.js";
 import {
   InvoiceFontSource,
@@ -373,7 +374,9 @@ describe("l'avoir", () => {
     const entity = await declareEntity();
     const orders = freshOrders();
     const invoice = await issue(entity, { orders });
-    const lines = [line("PAIN", 5.5, 500)];
+    const given = [line("PAIN", 5.5, 500)];
+    const vat = breakdownOf(given);
+    const lines = invoiceDocumentLinesOf(given, vat);
 
     const creditNote = await ctx.app.get(InvoiceIssuer).issue({
       legalEntityId: entity,
@@ -387,7 +390,7 @@ describe("l'avoir", () => {
           priorCreditNotes: [],
           orders: [orders[0]],
           lines,
-          vat: breakdownOf(lines),
+          vat,
         }),
     });
 

@@ -24,6 +24,7 @@ import type { InvoiceSellerFacts } from "../../../domain/services/invoice-issuan
 import { CREDITOR } from "../../../domain/services/__tests__/collection-fixtures.js";
 import { InvoiceNumber } from "../../../domain/value-objects/invoice-number.js";
 import { InvoiceIssuer } from "../../services/invoice-issuer.js";
+import { OrderInvoiceRequests } from "../../services/order-invoice-requests.js";
 import { RefundReconciler } from "../../services/refund-reconciler.js";
 import { IssueCardInvoiceHandler } from "../issue-card-invoice.handler.js";
 import { ReconcileRefundsHandler } from "../reconcile-refunds.handler.js";
@@ -189,14 +190,14 @@ export function cardWorld(at: Date, issuers: readonly InvoiceSellerFacts[] = [SE
   const uow = new DirectUnitOfWork();
   const ids = new UlidSequence();
   const issuer = new InvoiceIssuer(numbering, invoices, clock, events, uow, durable);
+  const requests = new OrderInvoiceRequests(issuer, ids);
   const reconciler = new RefundReconciler(
     new MemoryOrderInvoices(invoices),
     refunds,
     refunds.links,
-    issuer,
+    requests,
     journal,
     events,
-    ids,
     clock,
   );
   const handler = new IssueCardInvoiceHandler(
@@ -205,7 +206,7 @@ export function cardWorld(at: Date, issuers: readonly InvoiceSellerFacts[] = [SE
     new FixedCreditors(CREDITOR),
     new FixedIssuers(issuers),
     new FixedBuyers(),
-    issuer,
+    requests,
     outcomes,
     reconciler,
     journal,

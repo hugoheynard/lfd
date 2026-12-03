@@ -39,6 +39,8 @@ function order(id: string, overrides: Partial<InvoiceableOrder> = {}): Invoiceab
     },
     deliveryNoteNumbers: [`BL-${id}`],
     budgetCommitment: null,
+    notPointed: false,
+    adjustmentPendingSince: null,
     ...overrides,
   };
 }

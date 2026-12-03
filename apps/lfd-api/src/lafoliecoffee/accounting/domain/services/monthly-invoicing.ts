@@ -79,17 +79,18 @@ export interface InvoiceableOrder {
    * il ne l'est pas (`le-pointage-et-les-rattrapages.md`) : la facture de
    * son groupe est retenue (bloqueur `order_not_pointed`), et le groupe n'est
    * pas rangé en devis. Lu par le port que publient les rattrapages, relu
-   * sous le verrou du groupe. Absent = rien n'est retenu.
+   * sous le verrou du groupe. Toujours écrit par son producteur : `false`
+   * quand rien n'est retenu, jamais absent.
    */
-  readonly notPointed?: boolean;
+  readonly notPointed: boolean;
   /**
    * Un rattrapage d'argent proposé attend sa validation sur lui, depuis cet
    * instant (`le-pointage-et-les-rattrapages.md`) : la facture de son
    * groupe est retenue (bloqueur `adjustment_pending`), et le groupe n'est pas
    * rangé en devis. Lu par le port que publient les rattrapages, relu sous le
-   * verrou du groupe. Absent = aucune proposition vivante.
+   * verrou du groupe. `null` : aucune proposition vivante — toujours écrit.
    */
-  readonly adjustmentPendingSince?: Date;
+  readonly adjustmentPendingSince: Date | null;
 }
 
 /** Les bons du mois d'UN payeur légal, dans l'ordre reçu (date de passation). */

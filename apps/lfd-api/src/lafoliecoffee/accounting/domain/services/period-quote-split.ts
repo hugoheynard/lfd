@@ -65,9 +65,7 @@ export function splitForPeriodQuotes(
  */
 function heldByAdjustments(group: PayerInvoicePlan): boolean {
   // Les bons que la facture prendrait : un bon signalé hors facture n'a pas à être pointé pour elle.
-  return group.billable.some(
-    (order) => order.notPointed === true || order.adjustmentPendingSince !== undefined,
-  );
+  return group.billable.some((order) => order.notPointed || order.adjustmentPendingSince !== null);
 }
 
 function awaitsQuote(

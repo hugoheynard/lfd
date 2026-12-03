@@ -19,6 +19,7 @@ import {
 import { periodQuoteFigures } from "../../../domain/services/period-quote-fingerprint.js";
 import { INVOICE_ISSUED } from "../../../domain/events/invoice-issued.fact.js";
 import { InvoiceIssuer } from "../../services/invoice-issuer.js";
+import { OrderInvoiceRequests } from "../../services/order-invoice-requests.js";
 import { PeriodQuoteShelver } from "../../services/period-quote-shelver.js";
 import { IssueMonthlyInvoicesCommand } from "../issue-monthly-invoices.command.js";
 import { IssueMonthlyInvoicesHandler } from "../issue-monthly-invoices.handler.js";
@@ -77,6 +78,8 @@ function bon(companyId: string, overrides: Partial<InvoiceableOrder> = {}): Invo
     frozen: frozenOrder(orderNumber, placedAt),
     deliveryNoteNumbers: [],
     budgetCommitment: null,
+    notPointed: false,
+    adjustmentPendingSince: null,
     ...overrides,
   };
 }
@@ -132,7 +135,7 @@ function harness() {
     new PublicBuyers(),
     mandates,
     new StorePayersMeansReader(means),
-    issuer,
+    new OrderInvoiceRequests(issuer, new UlidSequence()),
     outcomes,
     new RecordingRowsLock({ log: [] }),
     cancelled,

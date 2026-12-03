@@ -37,6 +37,8 @@ function bon(id: string, overrides: Partial<InvoiceableOrder> = {}): Invoiceable
     frozen: frozenOrder(`ORD-${id}`, PLACED),
     deliveryNoteNumbers: [],
     budgetCommitment: null,
+    notPointed: false,
+    adjustmentPendingSince: null,
     ...overrides,
   };
 }

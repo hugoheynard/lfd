@@ -41,6 +41,8 @@ function order(id: string): InvoiceableOrder {
     frozen: frozenOrder(`ORD-${id}`, PLACED_AT),
     deliveryNoteNumbers: ["BL-1"],
     budgetCommitment: null,
+    notPointed: false,
+    adjustmentPendingSince: null,
   };
 }
 

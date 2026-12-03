@@ -177,8 +177,8 @@ export interface InvoiceOrderFacts {
    * n'est retenu.
    */
   readonly notPointed?: boolean;
-  /** Un rattrapage d'argent proposé attend sa validation, depuis cet instant (§ 29). Absent = aucun. */
-  readonly adjustmentPendingSince?: Date;
+  /** Un rattrapage d'argent proposé attend sa validation, depuis cet instant (§ 29). Absent ou `null` = aucun. */
+  readonly adjustmentPendingSince?: Date | null;
 }
 
 /**

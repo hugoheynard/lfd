@@ -1,12 +1,9 @@
 import { InvoiceAssemblyError, InvoiceIssuanceBlockedError } from "../errors/invoice-errors.js";
+import type { GuardedOrderReferences } from "../services/guarded-order-references.js";
 import {
   invoiceIssuanceBlockers,
-  orderDeliveryBlockers,
-  orderSettlementBlockers,
   type InvoiceSellerFacts,
 } from "../services/invoice-issuance-blockers.js";
-import { orderPointageBlockers } from "../services/order-pointage-blocker.js";
-import { orderProposalBlockers } from "../services/order-proposal-blocker.js";
 import {
   publicPayerMeansBlockers,
   type InvoiceSettlementKind,
@@ -17,12 +14,7 @@ import {
 } from "../services/public-commitment-blocker.js";
 import type { InvoiceBudgetCommitment } from "../value-objects/invoice-budget-commitment.js";
 import type { InvoiceNumber } from "../value-objects/invoice-number.js";
-import type {
-  InvoiceBuyer,
-  InvoiceMentions,
-  InvoiceOrderReference,
-  InvoiceSeller,
-} from "./invoice.types.js";
+import type { InvoiceBuyer, InvoiceMentions, InvoiceSeller } from "./invoice.types.js";
 
 /** Les parties d'une facture qu'on a le droit d'émettre. */
 export interface IssuableParties {
@@ -34,10 +26,8 @@ export interface IssuableParties {
 /**
  * Juge les parties par `invoiceIssuanceBlockers` (E0), le moyen d'un payeur
  * public par `publicPayerMeansBlockers`, son engagement exigé par
- * `publicCommitmentBlockers` (E7), et les bons par
- * `orderDeliveryBlockers` (M5, lot ZA), `orderPointageBlockers` (le
- * pointage qui retient la facture) et `orderProposalBlockers` (un rattrapage
- * d'argent qui attend sa validation), et refuse en citant TOUS les manques
+ * `publicCommitmentBlockers` (E7), y ajoute ce que les gardes de bons ont
+ * déjà jugé (`guardOrders`, chacune sur son chemin), et refuse en citant TOUS les manques
  * — l'écran du dossier et l'émission disent la même chose. Rien n'est
  * comblé : un SIREN vide, un taux absent ou une date de livraison inconnue
  * arrêtent l'émission.
@@ -51,7 +41,7 @@ export function issuableParties(
   sellerFacts: InvoiceSellerFacts | null,
   seller: InvoiceSeller,
   buyer: InvoiceBuyer | null,
-  orders: readonly InvoiceOrderReference[],
+  orders: GuardedOrderReferences,
   settlement: InvoiceSettlementKind,
   budget: {
     readonly requirement: PayerCommitmentRequirement | null;
@@ -66,12 +56,9 @@ export function issuableParties(
       buyer?.name ?? "",
       budget.requirement,
       budget.commitment,
-      orders.map((order) => order.reference),
+      orders.references.map((order) => order.reference),
     ),
-    ...orderDeliveryBlockers(orders),
-    ...orderSettlementBlockers(orders),
-    ...orderPointageBlockers(orders),
-    ...orderProposalBlockers(orders),
+    ...orders.blockers,
   ];
   if (blockers.length > 0 || sellerFacts === null || buyer === null) {
     throw new InvoiceIssuanceBlockedError(blockers);

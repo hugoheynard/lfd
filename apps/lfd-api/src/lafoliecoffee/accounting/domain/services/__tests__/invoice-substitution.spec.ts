@@ -14,7 +14,10 @@ import {
 import { TEST_FONTS } from "./invoice-fonts-fixture.js";
 import { drawnUnicodeText } from "./pdf-objects.js";
 import { frozenBon, goodsLine } from "./per-order-cycle-fixtures.js";
-import { v1LinesOf } from "../../../legacy-v1/v1-state.js";
+import { invoiceDocumentLinesOf } from "../invoice-document-lines.js";
+import { invoiceDocumentOf } from "../invoice-document-of.js";
+import { euros } from "../invoice-pdf-wording.js";
+import { translateV1Lines } from "../../../legacy-v1/translate-v1-body.js";
 
 /**
  * **La facture d'un complément de remplacement** (`plan-prix-du-remplacement.md`,
@@ -201,7 +204,42 @@ describe("le Factur-X d'un complément de remplacement", () => {
     expect(printed.split(PHRASE)).toHaveLength(2);
   });
 
-  it("la ligne émise garde son remplacement", () => {
-    expect(v1LinesOf(issued.toState()).filter((l) => l.substitution !== undefined)).toHaveLength(2);
+  it("🔴 la ligne émise porte le remplacement en mots : son groupe, sa mention et sa note", () => {
+    const lines = invoiceDocumentOf(issued.toState()).lines.filter((l) => l.group === "CMD-2");
+
+    expect(lines).toHaveLength(2);
+    expect(
+      lines.every(
+        (l) =>
+          l.printedGroupMention ===
+          substitutionPrintedMention({ supplementReference: "CMD-2", phrase: PHRASE }, CEILING),
+      ),
+    ).toBe(true);
+    expect(
+      lines.every((l) => l.note === `${PHRASE}, ramené au prix commandé par la remise de document`),
+    ).toBe(true);
+  });
+});
+
+describe("le plafond composé par l'application (`plan-bloc-invoicing.md`, § 5.2)", () => {
+  const { invoice } = simulateInvoiceDossier([origin(), supplement()]);
+  const commerce = invoice.lines.filter((l) => l.substitution !== undefined);
+  const composed = invoiceDocumentLinesOf(commerce, invoice.vat);
+
+  it("🔴 le montant imprimé est la remise ventilée sous la clé du complément, au centime", () => {
+    const ventilated = invoice.vat.categories
+      .flatMap((c) => c.allowances)
+      .filter((part) => part.key === substitutionCeilingKey("CMD-2"))
+      .reduce((total, part) => total + part.amountCents, 0);
+
+    expect(ventilated).toBe(CEILING);
+    expect(composed.map((l) => l.printedGroupMention)).toEqual([
+      `${PHRASE} — ramené au prix commandé : ${euros(-ventilated)} HT`,
+      `${PHRASE} — ramené au prix commandé : ${euros(-ventilated)} HT`,
+    ]);
+  });
+
+  it("🔴 l'application écrit les mêmes textes que la copie figée de la v1", () => {
+    expect(composed).toEqual(translateV1Lines(commerce, invoice.vat));
   });
 });

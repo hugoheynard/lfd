@@ -91,8 +91,8 @@ export function groupOrderIds(group: PayerInvoicePlan): readonly string[] {
 }
 
 /**
- * **Les bons, marqués de ce que le pointage en dit** : `notPointed` posé sur
- * ceux que `unpointed` cite, ôté des autres — un bon pointé depuis la
+ * **Les bons, marqués de ce que le pointage en dit** : `notPointed` vrai sur
+ * ceux que `unpointed` cite, écrit `false` sur les autres — un bon pointé depuis la
  * préparation ne retient plus rien, un bon dont le pointage est tombé retient
  * de nouveau.
  */
@@ -100,15 +100,13 @@ export function withPointage(
   orders: readonly InvoiceableOrder[],
   unpointed: ReadonlySet<string>,
 ): readonly InvoiceableOrder[] {
-  return orders.map((order) => {
-    const { notPointed: _previous, ...rest } = order;
-    return unpointed.has(order.orderId) ? { ...rest, notPointed: true } : rest;
-  });
+  return orders.map((order) => ({ ...order, notPointed: unpointed.has(order.orderId) }));
 }
 
 /**
  * **Les bons, marqués des propositions qui les retiennent** :
- * `adjustmentPendingSince` posé sur ceux que `pending` cite, ôté des autres —
+ * `adjustmentPendingSince` posé sur ceux que `pending` cite, écrit `null`
+ * sur les autres —
  * une proposition décidée depuis la préparation ne retient plus rien, une
  * proposition faite depuis retient.
  */
@@ -116,11 +114,10 @@ export function withPendingProposals(
   orders: readonly InvoiceableOrder[],
   pending: ReadonlyMap<string, Date>,
 ): readonly InvoiceableOrder[] {
-  return orders.map((order) => {
-    const { adjustmentPendingSince: _previous, ...rest } = order;
-    const since = pending.get(order.orderId);
-    return since === undefined ? rest : { ...rest, adjustmentPendingSince: since };
-  });
+  return orders.map((order) => ({
+    ...order,
+    adjustmentPendingSince: pending.get(order.orderId) ?? null,
+  }));
 }
 
 /** Le groupe d'une facture, ses bons relus par {@link withPointage}. */

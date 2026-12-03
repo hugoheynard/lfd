@@ -1,5 +1,6 @@
 import { Invoice, type IssueInvoiceInput } from "../entities/invoice.js";
 import type { InvoiceLineInput } from "../entities/invoice.types.js";
+import { invoiceDocumentLinesOf } from "./invoice-document-lines.js";
 import { billedUnitPriceMillicents } from "./invoice-net-price.js";
 import type { Invoice as ComputedInvoice, InvoiceLine } from "./invoice-dossier.types.js";
 
@@ -24,6 +25,7 @@ export type InvoiceFromDossierInput = Omit<IssueInvoiceInput, "lines" | "vat"> &
  * prix × quantité — celle d'un particulier, dont le HT se déduit d'une
  * étiquette TTC arrondie. La remise de promotion n'est chiffrée que sur un
  * prix émis égal à celui des bons : brut − remise = net, sans approximation.
+ * Les lignes s'écrivent au corps v2 (`invoice-document-lines.ts`).
  * Les dates demandées des lignes du dossier ne passent PAS : la facture porte
  * les dates de livraison réelles des bons (`orders[].receivedOn`), ou rien.
  */
@@ -31,7 +33,7 @@ export function invoiceFromDossier(input: InvoiceFromDossierInput): Invoice {
   const { computed, ...issue } = input;
   return Invoice.issue({
     ...issue,
-    lines: computed.lines.map(issuedLineOf),
+    lines: invoiceDocumentLinesOf(computed.lines.map(issuedLineOf), computed.vat),
     vat: computed.vat,
   });
 }

@@ -13,6 +13,10 @@ import { inflateSync } from "node:zlib";
 export type PdfStreamKind = "image" | "other";
 
 export interface PdfStream {
+  /** Le numéro de l'objet qui porte le flux (`12 0 obj`). */
+  readonly objectId: number;
+  /** Le dictionnaire du flux, tel qu'écrit. */
+  readonly dictionary: string;
   readonly kind: PdfStreamKind;
   /** Le contenu décompressé — ou brut, s'il n'est pas en FlateDecode. */
   readonly content: Buffer;
@@ -27,6 +31,7 @@ const END_STREAM = /\r?\nendstream/u;
 const DIRECT_LENGTH = /\/Length (\d+)\b(?!\s+\d+\s+R)/u;
 
 interface StreamSpan {
+  readonly objectId: number;
   readonly dictionary: string;
   readonly start: number;
   readonly end: number;
@@ -40,7 +45,7 @@ function streamSpans(raw: string): readonly StreamSpan[] {
     const direct = DIRECT_LENGTH.exec(dictionary);
     const length = direct === null ? raw.slice(start).search(END_STREAM) : Number(direct[1]);
     if (length >= 0) {
-      spans.push({ dictionary, start, end: start + length });
+      spans.push({ objectId: Number(match[1]), dictionary, start, end: start + length });
     }
   }
   return spans;
@@ -50,7 +55,7 @@ function streamSpans(raw: string): readonly StreamSpan[] {
 export function pdfStreams(bytes: Buffer): readonly PdfStream[] {
   const raw = bytes.toString("latin1");
   return streamSpans(raw).map((span) =>
-    streamOf(span.dictionary, Buffer.from(raw.slice(span.start, span.end), "latin1")),
+    streamOf(span, Buffer.from(raw.slice(span.start, span.end), "latin1")),
   );
 }
 
@@ -74,10 +79,12 @@ export function pdfSkeleton(bytes: Buffer): string {
     .replace(/startxref\s+\d+/u, "startxref _");
 }
 
-function streamOf(dictionary: string, encoded: Buffer): PdfStream {
+function streamOf({ objectId, dictionary }: StreamSpan, encoded: Buffer): PdfStream {
   const isImage = /\/Subtype\s*\/Image\b/u.test(dictionary);
   const decoded = decode(dictionary, encoded);
   return {
+    objectId,
+    dictionary,
     kind: isImage ? "image" : "other",
     content: decoded ?? encoded,
     imageShape: isImage ? imageShapeOf(dictionary) : null,

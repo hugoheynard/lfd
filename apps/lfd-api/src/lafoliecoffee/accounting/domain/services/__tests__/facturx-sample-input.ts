@@ -3,6 +3,7 @@ import type { IssueInvoiceInput } from "../../entities/invoice.js";
 import {
   BUYER,
   issueInput,
+  type IssueInputOverrides,
   line,
   SELLER,
   SELLER_FACTS,
@@ -17,7 +18,7 @@ import { billedUnitPriceMillicents } from "../invoice-net-price.js";
  * Schematron refuse BR-09, BR-11 et BR-S-02 — à raison, mais sur une pièce
  * que l'émission ne produit pas (vérifié le 2026-10-09).
  */
-export function realisticInput(overrides: Partial<IssueInvoiceInput>): IssueInvoiceInput {
+export function realisticInput(overrides: IssueInputOverrides): IssueInvoiceInput {
   return issueInput({
     seller: {
       ...SELLER,

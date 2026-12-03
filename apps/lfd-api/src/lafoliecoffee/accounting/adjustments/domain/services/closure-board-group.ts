@@ -78,7 +78,7 @@ export function orderBlockersOf(
   if (billable.some((order) => order.notPointed === true)) {
     codes.push("order_not_pointed");
   }
-  if (billable.some((order) => order.adjustmentPendingSince !== undefined)) {
+  if (billable.some((order) => order.adjustmentPendingSince !== null)) {
     codes.push("adjustment_pending");
   }
   return codes;

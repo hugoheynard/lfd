@@ -107,7 +107,7 @@ describe("le jeu de la comparaison des factures (§ 9.1)", () => {
     await issueMonthly(entityId);
 
     const invoice = await monthlyInvoiceOf(customer.companyId);
-    expect(JSON.stringify(invoice.lines)).toContain("substitution");
+    expect(JSON.stringify(invoice.lines)).toMatch(/"substitution"|"printedGroupMention"/);
     await keepPdf("substitution", invoice.id);
   });
 
@@ -138,7 +138,7 @@ describe("le jeu de la comparaison des factures (§ 9.1)", () => {
     await issueMonthly(entityId);
 
     const invoice = await monthlyInvoiceOf(customer.companyId);
-    expect(JSON.stringify(invoice.lines)).toContain("priceDiscount");
+    expect(JSON.stringify(invoice.lines)).toMatch(/"priceDiscount"|"allowanceReasons"/);
     expect(JSON.stringify(invoice.vatBreakdown)).toMatch(/"allowances":\[\{/u);
     await keepPdf("price-and-basket-discounts", invoice.id);
   });

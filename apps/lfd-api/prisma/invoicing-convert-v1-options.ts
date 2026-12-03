@@ -5,9 +5,11 @@ export interface ConversionOptions {
   readonly mode: "dry-run" | "apply";
   /** Le nom de la base distante, retapé ; `null` : cible locale seulement. */
   readonly production: string | null;
+  /** Où ressortir le logo archivé d'une pièce « logo changé » ; `null` : nulle part. */
+  readonly logoOut: string | null;
 }
 
-/** `--dry-run` ou `--apply`, l'un des deux exactement ; `--production <base>` en option. */
+/** `--dry-run` ou `--apply`, l'un des deux exactement ; `--production <base>` et `--logo-out <dossier>` en option. */
 export function parseConversionArgs(args: readonly string[]): ConversionOptions {
   const dryRun = args.includes("--dry-run");
   const apply = args.includes("--apply");
@@ -19,7 +21,12 @@ export function parseConversionArgs(args: readonly string[]): ConversionOptions 
   if (production === "") {
     throw new Error("--production attend le nom exact de la base visée.");
   }
-  return { mode: dryRun ? "dry-run" : "apply", production };
+  const out = args.indexOf("--logo-out");
+  const logoOut = out < 0 ? null : (args[out + 1] ?? "");
+  if (logoOut === "") {
+    throw new Error("--logo-out attend le dossier où ressortir les logos archivés.");
+  }
+  return { mode: dryRun ? "dry-run" : "apply", production, logoOut };
 }
 
 /** Une base distante n'est visée que si son nom est retapé à l'identique. */

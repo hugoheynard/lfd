@@ -64,7 +64,7 @@ import { closureIssuance, readIssuingParties } from "../closure-issuance.js";
 import { readInvoicingCalendar } from "../invoicing-calendar-support.js";
 import { liveGroupUnderLock } from "../live-invoice-group.js";
 import { unique } from "../unique-ids.js";
-import { InvoiceIssuer } from "../services/invoice-issuer.js";
+import { OrderInvoiceRequests } from "../services/order-invoice-requests.js";
 import { PeriodQuoteShelver } from "../services/period-quote-shelver.js";
 import { IssueMonthlyInvoicesCommand } from "./issue-monthly-invoices.command.js";
 
@@ -86,7 +86,7 @@ import { IssueMonthlyInvoicesCommand } from "./issue-monthly-invoices.command.js
  * effectif** de ses bons (E4b, option b — une seule s'il n'en a qu'un, ou
  * aucun), calculée par
  * `simulateInvoiceDossier` puis `invoiceFromDossier`, numérotée et écrite
- * par `InvoiceIssuer` — **une transaction courte par payeur**, pour ne pas
+ * par `OrderInvoiceRequests` — **une transaction courte par payeur**, pour ne pas
  * tenir le compteur pendant toute la période des autres.
  *
  * - émise la **veille de la clôture** (jour local), échéance = la date de
@@ -127,7 +127,7 @@ export class IssueMonthlyInvoicesHandler implements ICommandHandler<
     private readonly buyers: StatementBuyerReader,
     private readonly mandates: CollectionMandatesReader,
     private readonly means: PayersCollectionMeansReader,
-    private readonly issuer: InvoiceIssuer,
+    private readonly requests: OrderInvoiceRequests,
     private readonly outcomes: MonthlyInvoiceOutcomes,
     private readonly rows: OrderRowsLock,
     private readonly cancelled: CancelledOrdersReader,
@@ -258,7 +258,7 @@ export class IssueMonthlyInvoicesHandler implements ICommandHandler<
           const message = `Aucun bon facturable sur la période ${payerPeriodLabelOf(payerId, issuance)} : ${key.unbillableOrders.join(", ")} (bon incohérent ou sans taux de TVA) — le signaler à l'équipe technique.`;
           return this.signal(key, message);
         }
-        const invoice = await this.issuer.issue({
+        const invoice = await this.requests.invoice({
           legalEntityId: issuance.legalEntityId,
           issuedOn: issuance.issuedOn,
           draft: (reserved) => draftOf(payer, issuance, this.ids.next(), reserved),
