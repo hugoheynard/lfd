@@ -780,7 +780,8 @@ tomberait en entier pour la société concernée.
   transaction et rangée chez le bloc ; « transmise », marquée par le bloc,
   dont c'est le travail (`InvoiceForTransmission`) —, l'existant recopié une
   fois par migration. Touche l'argent et une migration de données : plan
-  écrit et `vitruve` avant de bâtir. À ouvrir après B8.
+  écrit et `vitruve` avant de bâtir. À ouvrir après B8 :
+  [`plan-ce-que-le-bloc-sait-de-ses-factures.md`](plan-ce-que-le-bloc-sait-de-ses-factures.md).
 
 ## 12. Questions
 
