@@ -207,6 +207,29 @@ describe("des articles en plus, en une seule proposition", () => {
     expect(dossier.inconsistentOrders).toEqual([]);
   });
 
+  it("🔴 un second complément du même article compte le premier : six livrés, deux, puis deux font le palier « dix »", async () => {
+    // Régression : le palier ne lisait que le bon de l'origine et la demande en cours.
+    await ladderOn(CROISSANT, 10);
+    ctx.app.get(PricingMaterialsCache).invalidate();
+    const { author, approver } = await team(ctx);
+    const origin = await remittedAccountOrder(ctx, 6);
+    const originState = await supplementStateOf(ctx, origin.id);
+    const originPrice = originState.lines.find(
+      (line) => line.sku === CROISSANT,
+    )?.unitPriceMillicents;
+
+    // Six plus deux : huit, sous le palier.
+    const first = await possiblePreview(author.agent, origin.id, [{ sku: CROISSANT, quantity: 2 }]);
+    expect(first.get(CROISSANT)?.unitPriceMillicents).toBe(originPrice);
+    await supplemented(author.agent, approver.agent, origin.id, [{ sku: CROISSANT, quantity: 2 }]);
+
+    // Six plus deux déjà complétés plus deux : dix, le palier mord.
+    const second = await possiblePreview(author.agent, origin.id, [
+      { sku: CROISSANT, quantity: 2 },
+    ]);
+    expect(second.get(CROISSANT)?.unitPriceMillicents).toBeLessThan(originPrice ?? 0);
+  });
+
   it("🔴 après un remplacement validé, deux compléments de plus sur la même origine : admis, tous sur la même facture", async () => {
     const { author, approver } = await team(ctx);
     const origin = await remittedAccountOrder(ctx, 5);

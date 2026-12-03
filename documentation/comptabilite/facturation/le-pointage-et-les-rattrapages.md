@@ -466,7 +466,10 @@ le refus « Cette commande est déjà retirée : elle ne s'annule plus. »
   puisqu'une commande bien saisie l'aurait été à ce moment-là, et :
   - chaque article au palier de **sa** quantité totale livrée (ici 42
     croissants, pas 2 ; 3 chaussons) : on ne facture jamais plus que si la
-    commande avait été bien saisie ;
+    commande avait été bien saisie. Les compléments déjà écrits sur la même
+    origine (des articles en plus, un article remplacé) y comptent : six
+    croissants livrés, deux en plus, puis deux encore se jugent sur dix
+    (décidé par Hugo le 2026-12-03) ;
   - avec la **remise habituelle** du client (ses pourcentages de panier),
     rejouée comme sur un reliquat ; aucune promotion jugée à neuf ;
   - sans frais de port.
@@ -1036,7 +1039,10 @@ le bon dès que `settlesOnNotesOf` le dit
 verrou de la ligne `orders` de l'origine, relit l'origine et compare de
 nouveau. Le prix passe par `OrderLinePricing.resolveAsPlacedOn`, seule entrée
 datée, à `orders.created_at` de l'origine, au palier de `tierQuantitiesOf`
-(bon remis de l'origine + complément), avec les pourcentages de panier rejoués
+(bon remis de l'origine + bons remis des compléments déjà écrits sur elle +
+demande ; `DeliveredSupplementJudge.examine` lit les liens
+`order_supplement` puis `OriginNotesReader.handedOverLinesOf`), avec les
+pourcentages de panier rejoués
 (`supplementReplayOf`) ; `vatRateChangeOf` refuse un taux changé.
 `DeliveredSupplementWriting` place la commande, la marque remise à l'instant
 et au jour de réception de l'origine, fait naître son bon remis
@@ -1223,13 +1229,23 @@ geste qui la toucherait refuse, en le disant.
 - **La carte de « À valider »** écrit les références des articles, pas
   leurs noms ; un écart retiré parce que son article n'est plus sur le bon
   est nommé par sa référence.
-- **Le palier d'un second complément ne compte pas le premier.** Plusieurs
-  compléments sur une même origine sont admis (un remplacement puis des
-  articles en plus, par exemple), mais `tierQuantitiesOf` lit le bon remis de
-  l'origine plus la demande en cours, jamais un complément déjà validé
-  (`supplement-basis.ts`, `delivered-supplement-judge.ts`, vérifié le
-  2026-12-03). Deux compléments successifs du même article peuvent rester
-  sous un palier que leur somme atteindrait. À trancher par Hugo.
+- **Rien n'est rechiffré après coup.** Le palier d'un complément compte ce
+  qui est remis au moment où il se chiffre. Un bon corrigé ensuite (l'origine,
+  ou un complément précédent par « Corriger le livré », qui verrouille ce
+  bon-là et non l'origine) ne rechiffre pas les compléments déjà écrits, et un
+  complément ne rechiffre pas ceux d'avant : chacun garde le palier de son
+  moment.
+- **Plus de quantité ne veut pas dire moins cher.** Entre deux règles, la plus
+  spécifique gagne (`pricing/domain/specificity.ts`) : un barème de produit
+  « dès 50 » l'emporte sur un barème de famille « dès 10 » plus généreux. Un
+  second complément qui franchit ce seuil peut donc sortir plus cher à
+  l'unité que le premier — c'est le prix qu'aurait eu la commande bien saisie.
+- **Prix tombé sur aujourd'hui et engagement de volume** : le cumul de
+  l'engagement compte les commandes jusqu'à l'instant du prix, l'origine et
+  les compléments compris, que le palier compte déjà ; ils comptent deux fois
+  dans ce cumul (`loaded-pricer.ts`, `commitmentOf`, vérifié le 2026-12-03).
+  Au jour de la passation (le cas ordinaire), le cumul s'arrête avant
+  l'origine et rien ne compte deux fois.
 - **Un remplacement « au prix d'origine » sur deux taux de TVA** est refusé :
   un geste par taux. Chaque remplaçant a le taux de son remplacé.
 - **« Émettre la facture de cette clôture »** émet toute la clôture de

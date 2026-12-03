@@ -17,8 +17,10 @@ import {
 import type { OrderLineInput } from "../../../domain/value-objects/order-line.js";
 import type { SupplementLink } from "../../domain/entities/supplement-link.js";
 import { OrderEngagementReader } from "../../domain/ports/order-engagement.reader.js";
+import type { OrderSupplementLinkRecord } from "../../domain/ports/order-supplement-links.reader.js";
 import {
   OriginNotesReader,
+  type HandedOverLine,
   type OriginNotes,
 } from "../../domain/ports/origin-handed-over-note.reader.js";
 import { SupplementDeliveryNote } from "../../domain/ports/supplement-delivery-note.js";
@@ -34,6 +36,7 @@ import {
 } from "../../domain/ports/supplement-pricer.js";
 import { DeliveredSupplementDesking } from "../services/delivered-supplement-desking.js";
 import { DeliveredSupplementJudge } from "../services/delivered-supplement-judge.js";
+import { FixedSupplementLinks } from "./adjustment-reading-doubles.js";
 import { DeliveredSupplementWriting } from "../services/delivered-supplement-writing.js";
 
 /**
@@ -159,9 +162,33 @@ export class Notes extends OriginNotesReader {
       lines: [{ sku: "CRO", quantity: 10, saleUnit: "piece" }],
     },
   };
+  /** Les lignes remises de chaque complément déjà écrit, par commande. */
+  readonly handedOver = new Map<string, readonly HandedOverLine[]>();
   notesOf(): Promise<OriginNotes> {
     return Promise.resolve(this.answer);
   }
+  handedOverLinesOf(orderIds: readonly string[]): Promise<readonly HandedOverLine[]> {
+    return Promise.resolve(orderIds.flatMap((orderId) => this.handedOver.get(orderId) ?? []));
+  }
+}
+
+/** Un complément déjà écrit sur l'origine `ord_origin`. */
+export function priorSupplementLink(
+  supplementOrderId: string,
+  gesture: OrderSupplementLinkRecord["gesture"] = "supplement",
+): OrderSupplementLinkRecord {
+  return {
+    supplementOrderId,
+    supplementOrderNumber: `ORD-${supplementOrderId}`,
+    originOrderId: "ord_origin",
+    originOrderNumber: "ORD-142",
+    originReceivedOn: RECEIVED_ON,
+    gesture,
+    reason: "Article en plus non saisi — ",
+    recordedAt: HANDED_OVER_AT,
+    recordedByStaffId: "staff_constat",
+    proposalId: `prop_${supplementOrderId}`,
+  };
 }
 
 export class Engagements extends OrderEngagementReader {
@@ -294,8 +321,11 @@ export class Lock extends OrderLock {
   constructor(private readonly steps: Steps) {
     super();
   }
+  /** Ce qu'un collègue écrit pendant qu'on attend le verrou. */
+  meanwhile: (() => void) | null = null;
   lock(orderId: string): Promise<void> {
     this.steps.seen.push(`lock:${orderId}`);
+    this.meanwhile?.();
     return Promise.resolve();
   }
 }
@@ -311,7 +341,16 @@ export function supplementDesk(intents: OncePerIntent = inMemoryIntents()) {
   const orders = new Orders(steps);
   const links = new Links(steps);
   const events = new RecordingPublisher();
-  const judge = new DeliveredSupplementJudge(origins, notes, engagements, quotes, pricer);
+  /** Les liens des compléments déjà écrits, lus à chaque jugement. */
+  const priorLinks: OrderSupplementLinkRecord[] = [];
+  const judge = new DeliveredSupplementJudge(
+    origins,
+    notes,
+    engagements,
+    quotes,
+    pricer,
+    new FixedSupplementLinks(priorLinks),
+  );
   const writing = new DeliveredSupplementWriting(
     orders,
     new Births(steps),
@@ -319,10 +358,11 @@ export function supplementDesk(intents: OncePerIntent = inMemoryIntents()) {
     events,
     new FixedClock(HANDED_OVER_AT),
   );
+  const lock = new Lock(steps);
   const desk = new DeliveredSupplementDesking(
     judge,
     writing,
-    new Lock(steps),
+    lock,
     intents,
     new DirectUnitOfWork(),
   );
@@ -331,6 +371,8 @@ export function supplementDesk(intents: OncePerIntent = inMemoryIntents()) {
     steps,
     origins,
     notes,
+    priorLinks,
+    lock,
     engagements,
     quotes,
     pricer,
