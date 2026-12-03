@@ -20,6 +20,7 @@
 import { htMillicentsOf } from "@lfd/pim-contracts";
 
 import { issueInput } from "../src/lafoliecoffee/accounting/domain/entities/__tests__/invoice-fixtures.js";
+import { guarded } from "../src/lafoliecoffee/accounting/domain/services/__tests__/guarded-fixtures.js";
 import { MonthlyInvoicingReader } from "../src/lafoliecoffee/accounting/domain/ports/monthly-invoicing.reader.js";
 import { TEST_FONTS } from "../src/lafoliecoffee/accounting/domain/services/__tests__/invoice-fonts-fixture.js";
 import { drawnUnicodeText } from "../src/lafoliecoffee/accounting/domain/services/__tests__/pdf-objects.js";
@@ -119,7 +120,7 @@ describe("la facture du mois d'un BL au poids partiel (P7)", () => {
     ).invoice;
     // Les HT des bons tombent sur la base du dossier (§ 5).
     const { lines: _lines, vat: _vat, ...issue } = issueInput({ vat: computed.vat });
-    const invoice = invoiceFromDossier({ ...issue, computed });
+    const invoice = invoiceFromDossier({ ...issue, orders: guarded(issue.orders), computed });
     const lines = invoiceDocumentOf(invoice.toState()).lines;
     expect(lines.map((l) => [l.itemReference, l.unitCode, l.quantityThousandths])).toEqual([
       ["VIE-001-1", "H87", 3_000],

@@ -1,10 +1,5 @@
 import { invoiceVatBreakdown, type InvoiceVatBreakdown } from "@lfd/money";
 
-import {
-  ACCOUNT_ORDER_GUARDS,
-  guardOrders,
-  type GuardedOrderReferences,
-} from "../../services/guarded-order-references.js";
 import { invoiceDocumentLinesOf } from "../../services/invoice-document-lines.js";
 import type { InvoiceSellerFacts } from "../../services/invoice-issuance-blockers.js";
 import { CREDITOR } from "../../services/__tests__/collection-fixtures.js";
@@ -110,7 +105,7 @@ export function withPretax(
 
 /**
  * Ce qu'une spec change à la facture de base : les bons en pièces citées
- * (gardées ici sur le chemin des bons au compte, rien ne retenu), les lignes
+ (leurs gardes sont jugées par l'application, pas par l'agrégat), les lignes
  * dans les mots du commerce (composées au corps v2 comme l'émission le fait).
  */
 export type IssueInputOverrides = Partial<Omit<IssueInvoiceInput, "orders" | "lines">> & {
@@ -118,22 +113,11 @@ export type IssueInputOverrides = Partial<Omit<IssueInvoiceInput, "orders" | "li
   readonly lines?: readonly InvoiceLineInput[];
 };
 
-/** Des bons cités, gardés sur le chemin des bons au compte sans rien qui les retienne. */
-export function guarded(orders: readonly InvoiceOrderReference[]): GuardedOrderReferences {
-  return guardOrders(
-    orders.map((cited) => ({
-      cited,
-      facts: { unsettled: false, notPointed: false, adjustmentPendingSince: null },
-    })),
-    ACCOUNT_ORDER_GUARDS,
-  );
-}
-
 export function issueInput(overrides: IssueInputOverrides = {}): IssueInvoiceInput {
   const { orders, lines, ...input } = baseIssueInput(overrides);
   return {
     ...input,
-    orders: guarded(withPretax(orders, input.vat)),
+    orders: withPretax(orders, input.vat),
     lines: invoiceDocumentLinesOf(lines, input.vat),
   };
 }

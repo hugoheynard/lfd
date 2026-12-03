@@ -27,7 +27,6 @@ import {
 } from "./invoice-shape.js";
 import { assertDocumentLines, assertStoredLines } from "./invoice-document-invariants.js";
 import type { InvoiceDocumentLine } from "./invoice-document.types.js";
-import type { GuardedOrderReferences } from "../services/guarded-order-references.js";
 import { distinctDeliveryAddress, issuableParties } from "./invoice-parties.js";
 import {
   BANK_CARD,
@@ -56,8 +55,8 @@ export interface IssueInvoiceInput {
   /** Le payeur légal ; `null` = absent de l'annuaire. */
   readonly buyer: InvoiceBuyer | null;
   readonly deliveryAddressLines: readonly string[] | null;
-  /** Les bons cités, leurs gardes jugées sur le chemin de l'émetteur (`guardOrders`). */
-  readonly orders: GuardedOrderReferences;
+  /** Les pièces citées ; leurs gardes ont été jugées par l'application avant la demande. */
+  readonly orders: readonly InvoiceOrderReference[];
   /** Les lignes du corps v2, composées par l'émetteur (`invoice-document-lines.ts`). */
   readonly lines: readonly InvoiceDocumentLine[];
   readonly vat: InvoiceVatBreakdown;
@@ -112,7 +111,7 @@ export class Invoice {
 
   /**
    * Émet une facture. Les parties et les bons sont jugés par
-   * `invoiceIssuanceBlockers` et `orderDeliveryBlockers` AVANT tout le reste :
+   * `partyBlockers` AVANT tout le reste (les gardes de bons, l'application) :
    * un manque se dit en premier, et en entier.
    *
    * @throws {InvoiceIssuanceBlockedError} un manque nommé (vendeur, préfixe,
@@ -132,11 +131,11 @@ export class Invoice {
       input.sellerFacts,
       input.seller,
       input.buyer,
-      input.orders,
+      input.orders.map((order) => order.reference),
       settlementKindOf(input.paymentMeans),
       { requirement: input.commitmentRequirement ?? null, commitment },
     );
-    const orders = input.orders.references;
+    const orders = input.orders;
     assertDates(input.number, input.issuedOn, input.dueOn);
     assertIssuedOrders(orders);
     assertDocumentLines(input.lines);
@@ -300,7 +299,7 @@ export class Invoice {
 }
 
 /** Ce que le filet du payeur public lit du moyen de la facture. */
-function settlementKindOf(means: InvoicePaymentMeans | null): InvoiceSettlementKind {
+export function settlementKindOf(means: InvoicePaymentMeans | null): InvoiceSettlementKind {
   if (means?.code === SEPA_CREDIT_TRANSFER) {
     return "transfer";
   }

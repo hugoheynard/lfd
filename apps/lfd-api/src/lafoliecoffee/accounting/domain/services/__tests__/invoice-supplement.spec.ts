@@ -1,4 +1,5 @@
 import { issueInput } from "../../entities/__tests__/invoice-fixtures.js";
+import { guardedDossierInput } from "./guarded-fixtures.js";
 import { facturXArithmeticViolations } from "../facturx-arithmetic.js";
 import { renderFacturXml } from "../facturx-xml.js";
 import { renderInvoicePdf } from "../invoice-pdf.js";
@@ -75,7 +76,7 @@ describe("la facture du mois d'un complément « article en plus »", () => {
 
 describe("le Factur-X et le PDF d'un complément « article en plus »", () => {
   const { invoice } = simulateInvoiceDossier([origin(), supplement()]);
-  const issued = invoiceFromDossier({ ...issueInput({ vat: invoice.vat }), computed: invoice });
+  const issued = invoiceFromDossier(guardedDossierInput(issueInput({ vat: invoice.vat }), invoice));
   const xml = renderFacturXml(issued);
 
   it("🔴 la ligne du complément, et elle seule, porte la note BT-127", () => {

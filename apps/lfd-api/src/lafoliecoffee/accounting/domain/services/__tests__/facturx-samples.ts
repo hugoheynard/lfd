@@ -1,4 +1,5 @@
 import { addDays } from "@lfd/contracts";
+import { guarded } from "./guarded-fixtures.js";
 import { grams, invoiceVatBreakdown, lineTotalCents, splitOrderByRate } from "@lfd/money";
 
 import { BUYER, breakdownOf, ISSUED_ON, line } from "../../entities/__tests__/invoice-fixtures.js";
@@ -178,7 +179,7 @@ function perOrderCycle(): Invoice {
     // Les HT des bons tombent sur la base du dossier, pas sur celle de la fixture.
     vat: computed.vat,
   });
-  return invoiceFromDossier({ ...issue, computed });
+  return invoiceFromDossier({ ...issue, orders: guarded(issue.orders), computed });
 }
 
 /**
@@ -230,7 +231,7 @@ function cumulatedBasketPromotions(): Invoice {
     // Les HT des bons tombent sur la base du dossier, pas sur celle de la fixture.
     vat: computed.vat,
   });
-  return invoiceFromDossier({ ...issue, computed });
+  return invoiceFromDossier({ ...issue, orders: guarded(issue.orders), computed });
 }
 
 /** 12,34567 € HT le kilo : un prix au millicentime, que trente arrondis écartent. */
@@ -269,7 +270,7 @@ function weighedDossier(): Invoice {
     // Les HT des bons tombent sur la base du dossier, pas sur celle de la fixture.
     vat: computed.vat,
   });
-  return invoiceFromDossier({ ...issue, computed });
+  return invoiceFromDossier({ ...issue, orders: guarded(issue.orders), computed });
 }
 
 /**

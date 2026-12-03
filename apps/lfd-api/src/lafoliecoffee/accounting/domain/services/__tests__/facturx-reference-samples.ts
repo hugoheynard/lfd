@@ -1,4 +1,5 @@
 import { breakdownOf } from "../../entities/__tests__/invoice-fixtures.js";
+import { guarded } from "./guarded-fixtures.js";
 import { Invoice } from "../../entities/invoice.js";
 import {
   BANK_CARD,
@@ -49,7 +50,7 @@ function monthlyOf(id: string, bons: readonly ReferencedBon[]): Invoice {
     orders,
     paymentMeans: { code: SEPA_DIRECT_DEBIT, mandateReference: "RUM-LFD-000042" },
   });
-  return invoiceFromDossier({ ...issue, computed });
+  return invoiceFromDossier({ ...issue, orders: guarded(issue.orders), computed });
 }
 
 /** Deux références, la première sur deux bons, et un bon sans : BT-13 reste vide. */

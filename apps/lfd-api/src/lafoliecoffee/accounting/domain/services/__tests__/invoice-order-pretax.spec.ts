@@ -1,4 +1,5 @@
-import { guarded, issueInput } from "../../entities/__tests__/invoice-fixtures.js";
+import { issueInput } from "../../entities/__tests__/invoice-fixtures.js";
+import { guarded } from "./guarded-fixtures.js";
 import { InvoiceOrdersPretaxMismatchError } from "../../errors/invoice-errors.js";
 import { simulateInvoiceDossier } from "../invoice-dossier.js";
 import type { FrozenInvoiceOrder } from "../invoice-dossier.types.js";

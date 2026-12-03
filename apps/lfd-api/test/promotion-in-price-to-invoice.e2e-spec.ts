@@ -26,6 +26,7 @@ import {
   SELLER,
   SELLER_FACTS,
 } from "../src/lafoliecoffee/accounting/domain/entities/__tests__/invoice-fixtures.js";
+import { guarded } from "../src/lafoliecoffee/accounting/domain/services/__tests__/guarded-fixtures.js";
 import { MonthlyInvoicingReader } from "../src/lafoliecoffee/accounting/domain/ports/monthly-invoicing.reader.js";
 import {
   compiledSchematron,
@@ -163,7 +164,14 @@ async function monthlyInvoiceOf(orderIds: readonly string[]) {
     // Les HT des bons tombent sur la base du dossier (§ 5).
     vat: dossier.invoice.vat,
   });
-  return { dossier, invoice: invoiceFromDossier({ ...issue, computed: dossier.invoice }) };
+  return {
+    dossier,
+    invoice: invoiceFromDossier({
+      ...issue,
+      orders: guarded(issue.orders),
+      computed: dossier.invoice,
+    }),
+  };
 }
 
 describe("une promotion dans le prix affiché, de la passation à la facture du mois (§ 18.6)", () => {

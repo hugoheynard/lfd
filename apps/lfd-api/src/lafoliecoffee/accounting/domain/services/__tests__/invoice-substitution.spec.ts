@@ -1,4 +1,5 @@
 import { issueInput } from "../../entities/__tests__/invoice-fixtures.js";
+import { guardedDossierInput } from "./guarded-fixtures.js";
 import { facturXArithmeticViolations } from "../facturx-arithmetic.js";
 import { renderFacturXml } from "../facturx-xml.js";
 import { renderInvoicePdf } from "../invoice-pdf.js";
@@ -178,7 +179,7 @@ describe("les mots du remplacement", () => {
 
 describe("le Factur-X d'un complément de remplacement", () => {
   const { invoice } = simulateInvoiceDossier([origin(), supplement()]);
-  const issued = invoiceFromDossier({ ...issueInput({ vat: invoice.vat }), computed: invoice });
+  const issued = invoiceFromDossier(guardedDossierInput(issueInput({ vat: invoice.vat }), invoice));
   const xml = renderFacturXml(issued);
   const reason = `${PHRASE}, ramené au prix commandé`;
 

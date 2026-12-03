@@ -28,6 +28,7 @@ import {
   SELLER,
   SELLER_FACTS,
 } from "../src/lafoliecoffee/accounting/domain/entities/__tests__/invoice-fixtures.js";
+import { guarded } from "../src/lafoliecoffee/accounting/domain/services/__tests__/guarded-fixtures.js";
 import { MonthlyInvoicingReader } from "../src/lafoliecoffee/accounting/domain/ports/monthly-invoicing.reader.js";
 import {
   compiledSchematron,
@@ -176,7 +177,10 @@ async function monthlyInvoiceOf(orderId: string) {
     // Les HT des bons tombent sur la base du dossier (§ 5).
     vat: computed.vat,
   });
-  return { computed, invoice: invoiceFromDossier({ ...issue, computed }) };
+  return {
+    computed,
+    invoice: invoiceFromDossier({ ...issue, orders: guarded(issue.orders), computed }),
+  };
 }
 
 function allowancesOf(xml: string): readonly { reason: string; amount: string; rate: string }[] {

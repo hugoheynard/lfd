@@ -1,11 +1,16 @@
-import { Invoice, type IssueInvoiceInput } from "../entities/invoice.js";
+import { Invoice, settlementKindOf, type IssueInvoiceInput } from "../entities/invoice.js";
+import { partyBlockers } from "../entities/invoice-parties.js";
+import { InvoiceIssuanceBlockedError } from "../errors/invoice-errors.js";
+import type { GuardedOrderReferences } from "./guarded-order-references.js";
 import type { InvoiceLineInput } from "../entities/invoice.types.js";
 import { invoiceDocumentLinesOf } from "./invoice-document-lines.js";
 import { billedUnitPriceMillicents } from "./invoice-net-price.js";
 import type { Invoice as ComputedInvoice, InvoiceLine } from "./invoice-dossier.types.js";
 
 /** Tout ce que l'émission ajoute à la facture calculée — sauf les lignes et la ventilation. */
-export type InvoiceFromDossierInput = Omit<IssueInvoiceInput, "lines" | "vat"> & {
+export type InvoiceFromDossierInput = Omit<IssueInvoiceInput, "lines" | "vat" | "orders"> & {
+  /** Les bons cités, leurs gardes jugées sur le chemin de l'émetteur (`guardOrders`). */
+  readonly orders: GuardedOrderReferences;
   /** `simulateInvoiceDossier(bons).invoice` — calculée UNE fois, jamais recalculée ici. */
   readonly computed: ComputedInvoice;
 };
@@ -30,12 +35,36 @@ export type InvoiceFromDossierInput = Omit<IssueInvoiceInput, "lines" | "vat"> &
  * les dates de livraison réelles des bons (`orders[].receivedOn`), ou rien.
  */
 export function invoiceFromDossier(input: InvoiceFromDossierInput): Invoice {
-  const { computed, ...issue } = input;
+  const { computed, orders, ...issue } = input;
+  assertGuardsPassed(input);
   return Invoice.issue({
     ...issue,
+    orders: orders.references,
     lines: invoiceDocumentLinesOf(computed.lines.map(issuedLineOf), computed.vat),
     vat: computed.vat,
   });
+}
+
+/**
+ * Une garde de bon a refusé : les manques des parties d'abord, puis ceux des
+ * bons, dans une seule erreur — ce que le staff lisait quand l'agrégat jugeait
+ * les deux (`plan-bloc-invoicing.md`, § 3.5, point 2).
+ */
+function assertGuardsPassed(input: InvoiceFromDossierInput): void {
+  if (input.orders.blockers.length === 0) {
+    return;
+  }
+  const parties = partyBlockers(
+    input.sellerFacts,
+    input.buyer,
+    settlementKindOf(input.paymentMeans),
+    {
+      requirement: input.commitmentRequirement ?? null,
+      commitment: input.budgetCommitment ?? null,
+    },
+    input.orders.references.map((order) => order.reference),
+  );
+  throw new InvoiceIssuanceBlockedError([...parties, ...input.orders.blockers]);
 }
 
 function issuedLineOf(line: InvoiceLine): InvoiceLineInput {

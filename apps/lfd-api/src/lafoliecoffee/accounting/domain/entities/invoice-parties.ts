@@ -1,5 +1,4 @@
 import { InvoiceAssemblyError, InvoiceIssuanceBlockedError } from "../errors/invoice-errors.js";
-import type { GuardedOrderReferences } from "../services/guarded-order-references.js";
 import {
   invoiceIssuanceBlockers,
   type InvoiceSellerFacts,
@@ -14,6 +13,7 @@ import {
 } from "../services/public-commitment-blocker.js";
 import type { InvoiceBudgetCommitment } from "../value-objects/invoice-budget-commitment.js";
 import type { InvoiceNumber } from "../value-objects/invoice-number.js";
+import type { InvoiceIssuanceBlocker } from "../services/invoice-issuance-blockers.js";
 import type { InvoiceBuyer, InvoiceMentions, InvoiceSeller } from "./invoice.types.js";
 
 /** Les parties d'une facture qu'on a le droit d'émettre. */
@@ -23,14 +23,43 @@ export interface IssuableParties {
   readonly mentions: InvoiceMentions;
 }
 
+/** Ce que le payeur public exige, et l'engagement que la facture porte. */
+export interface InvoiceBudget {
+  readonly requirement: PayerCommitmentRequirement | null;
+  readonly commitment: InvoiceBudgetCommitment | null;
+}
+
 /**
- * Juge les parties par `invoiceIssuanceBlockers` (E0), le moyen d'un payeur
- * public par `publicPayerMeansBlockers`, son engagement exigé par
- * `publicCommitmentBlockers` (E7), y ajoute ce que les gardes de bons ont
- * déjà jugé (`guardOrders`, chacune sur son chemin), et refuse en citant TOUS les manques
- * — l'écran du dossier et l'émission disent la même chose. Rien n'est
- * comblé : un SIREN vide, un taux absent ou une date de livraison inconnue
- * arrêtent l'émission.
+ * Les manques des parties d'une facture, sans rien écrire : le vendeur et
+ * l'acheteur par `invoiceIssuanceBlockers` (E0), le moyen d'un payeur public
+ * par `publicPayerMeansBlockers`, son engagement exigé par
+ * `publicCommitmentBlockers` (E7). Les gardes de bons n'y sont pas : elles
+ * sont jugées par l'application, qui réunit les deux listes, celle-ci
+ * d'abord (`plan-bloc-invoicing.md`, § 3.5).
+ */
+export function partyBlockers(
+  sellerFacts: InvoiceSellerFacts | null,
+  buyer: InvoiceBuyer | null,
+  settlement: InvoiceSettlementKind,
+  budget: InvoiceBudget,
+  references: readonly string[],
+): readonly InvoiceIssuanceBlocker[] {
+  return [
+    ...invoiceIssuanceBlockers(sellerFacts, buyer),
+    ...publicPayerMeansBlockers(buyer, settlement),
+    ...publicCommitmentBlockers(
+      buyer?.name ?? "",
+      budget.requirement,
+      budget.commitment,
+      references,
+    ),
+  ];
+}
+
+/**
+ * Juge les parties par {@link partyBlockers} et refuse en citant TOUS les
+ * manques — l'écran du dossier et l'émission disent la même chose. Rien
+ * n'est comblé : un SIREN vide ou un taux absent arrêtent l'émission.
  *
  * @throws {InvoiceIssuanceBlockedError} au moins un manque.
  * @throws {InvoiceAssemblyError} le vendeur figé n'est pas l'entité jugée, ou
@@ -41,25 +70,12 @@ export function issuableParties(
   sellerFacts: InvoiceSellerFacts | null,
   seller: InvoiceSeller,
   buyer: InvoiceBuyer | null,
-  orders: GuardedOrderReferences,
+  references: readonly string[],
   settlement: InvoiceSettlementKind,
-  budget: {
-    readonly requirement: PayerCommitmentRequirement | null;
-    readonly commitment: InvoiceBudgetCommitment | null;
-  },
+  budget: InvoiceBudget,
 ): IssuableParties {
   const legalEntityId = seller.legalEntityId;
-  const blockers = [
-    ...invoiceIssuanceBlockers(sellerFacts, buyer),
-    ...publicPayerMeansBlockers(buyer, settlement),
-    ...publicCommitmentBlockers(
-      buyer?.name ?? "",
-      budget.requirement,
-      budget.commitment,
-      orders.references.map((order) => order.reference),
-    ),
-    ...orders.blockers,
-  ];
+  const blockers = partyBlockers(sellerFacts, buyer, settlement, budget, references);
   if (blockers.length > 0 || sellerFacts === null || buyer === null) {
     throw new InvoiceIssuanceBlockedError(blockers);
   }

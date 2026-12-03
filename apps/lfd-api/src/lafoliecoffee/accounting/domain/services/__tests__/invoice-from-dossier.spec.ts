@@ -1,4 +1,5 @@
 import { InvoiceIssuanceBlockedError } from "../../errors/invoice-errors.js";
+import { guarded } from "./guarded-fixtures.js";
 import { issueInput } from "../../entities/__tests__/invoice-fixtures.js";
 import { simulateInvoiceDossier } from "../invoice-dossier.js";
 import { invoiceFromDossier, type InvoiceFromDossierInput } from "../invoice-from-dossier.js";
@@ -19,7 +20,7 @@ function input(overrides: Partial<InvoiceFromDossierInput> = {}): InvoiceFromDos
   const computed = simulateInvoiceDossier(bons).invoice;
   // Les HT des bons tombent sur la base du dossier (§ 5).
   const { lines: _lines, vat: _vat, ...issue } = issueInput({ vat: computed.vat });
-  return { ...issue, computed, ...overrides };
+  return { ...issue, orders: guarded(issue.orders), computed, ...overrides };
 }
 
 describe("invoiceFromDossier", () => {
@@ -60,5 +61,38 @@ describe("invoiceFromDossier", () => {
     expect(() =>
       invoiceFromDossier(input({ buyer: buyer === null ? null : { ...buyer, siren: "" } })),
     ).toThrow(InvoiceIssuanceBlockedError);
+  });
+
+  /** M5 (plan `plan-zero-faille.md`, lot ZA) : la date de livraison ne s'invente pas. */
+  it("refuse un bon sans date de livraison, en le nommant avec le geste de sortie", () => {
+    const issue = () =>
+      invoiceFromDossier(
+        input({
+          orders: guarded([
+            { orderId: "o_1", reference: "ORD-001", receivedOn: "2026-09-12" },
+            { orderId: "o_2", reference: "ORD-002", receivedOn: null },
+          ]),
+        }),
+      );
+    expect(issue).toThrow(InvoiceIssuanceBlockedError);
+    expect(issue).toThrow(/Le bon ORD-002 n'a pas de date de livraison/u);
+    expect(issue).toThrow(/Enregistrer son retrait ou sa livraison/u);
+    expect(issue).not.toThrow(/ORD-001/u);
+  });
+
+  it("dit les manques des parties avant ceux des bons, dans la même erreur", () => {
+    const given = input({
+      sellerFacts: null,
+      orders: guarded([{ orderId: "o_2", reference: "ORD-002", receivedOn: null }]),
+    });
+    let codes: readonly string[] = [];
+    try {
+      invoiceFromDossier(given);
+    } catch (error: unknown) {
+      if (error instanceof InvoiceIssuanceBlockedError) {
+        codes = error.blockers.map((blocker) => blocker.code);
+      }
+    }
+    expect(codes).toEqual(["no_issuer", "order_delivery_unknown"]);
   });
 });

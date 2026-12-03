@@ -71,23 +71,6 @@ describe("Invoice.issue", () => {
     ).toEqual(["2026-09-12", "2026-09-13"]);
   });
 
-  /** M5 (plan `plan-zero-faille.md`, lot ZA) : la date de livraison ne s'invente pas. */
-  it("refuse un bon sans date de livraison, en le nommant avec le geste de sortie", () => {
-    const issue = (): Invoice =>
-      Invoice.issue(
-        issueInput({
-          orders: [
-            { orderId: "o_1", reference: "ORD-001", receivedOn: "2026-09-12" },
-            { orderId: "o_2", reference: "ORD-002", receivedOn: null },
-          ],
-        }),
-      );
-    expect(issue).toThrow(InvoiceIssuanceBlockedError);
-    expect(issue).toThrow(/Le bon ORD-002 n'a pas de date de livraison/u);
-    expect(issue).toThrow(/Enregistrer son retrait ou sa livraison/u);
-    expect(issue).not.toThrow(/ORD-001/u);
-  });
-
   /** F14 (lot ZA) : le numéro nomme l'entité ; un autre préfixe est une pièce mal assemblée. */
   it("refuse un numéro pris sous un autre préfixe que celui de l'entité", () => {
     expect(() =>
