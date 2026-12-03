@@ -250,9 +250,8 @@ Le **code**, lui, se retire par lots :
 
 ### 3. Le back-office
 
-- **Une brique `AdjustmentDraftSession<P>`**
-  (`comptabilite/adjustment-draft-session.ts`), classe à signaux comme
-  `KeyedPreview`. Elle reçoit **trois fonctions** (lire, enregistrer,
+- **Une brique `AdjustmentDraftSession<P>`**, à créer dans `comptabilite/`
+  à côté de `KeyedPreview`, classe à signaux comme elle. Elle reçoit **trois fonctions** (lire, enregistrer,
   abandonner) plutôt qu'un service : la fenêtre du remplacement lui passe ses
   méthodes d'aujourd'hui (`substitutionDraft`, `saveSubstitutionDraft`,
   `abandonSubstitutionDraft`), et les faux de sa spec restent appelés. Elle
