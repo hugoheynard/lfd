@@ -1,7 +1,7 @@
 /**
  * **Ce que la société sait répondre** — les lectures nommées du bloc
  * `legal-entities`, que les autres blocs composent sans lire
- * `public.legal_entities`. Un port étroit par capacité :
+ * `legal_entities.legal_entities`. Un port étroit par capacité :
  *
  * - `PrintableIdentity` — l'identité imprimable d'une entité ;
  * - `EntitiesInService` — les entités qui ne sont pas archivées ;

@@ -25,7 +25,7 @@ export class PrismaCreditorFreeze extends CreditorFreeze {
 
   async markFirstMandateIssued(legalEntityId: string, at: Date): Promise<void> {
     await this.prisma.$queryRaw`
-      SELECT "id" FROM "legal_entities" WHERE "id" = ${legalEntityId} FOR NO KEY UPDATE`;
+      SELECT "id" FROM "legal_entities"."legal_entities" WHERE "id" = ${legalEntityId} FOR NO KEY UPDATE`;
     await this.prisma.legalEntity.updateMany({
       where: { id: legalEntityId, firstMandateIssuedAt: null },
       data: { firstMandateIssuedAt: at, version: { increment: 1 } },

@@ -342,7 +342,7 @@ Bounded contexts distincts, **schémas Postgres séparés dans UNE seule base** 
 | `User` désigne      | le staff                                            | le client (customer)           |
 
 🔴 **Une seule base, une seule URL, un seul client Prisma.** `prisma/schema/datasource.prisma`
-déclare tous les schémas (`public`, `growth`, `ops`, `pim` et ceux des blocs, `cart` compris — la liste fait foi), et `AppConfig` ne lit
+déclare tous les schémas (`public`, `growth`, `ops`, `pim` et ceux des blocs, `cart` et `legal_entities` compris — la liste fait foi), et `AppConfig` ne lit
 que `DATABASE_LFD_URL`. Le référentiel a eu sa propre base ; il ne l'a plus
 depuis B4 (`test/setup-test-database.ts` le dit à sa première ligne de
 commentaire).
@@ -509,7 +509,8 @@ src/
 │                   `production/channels/events/` (les fiches du dossier du
 │                   jour) ; seule la racine l'importe. Cf. evenements/plan-evenements.md
 ├── legal-entities/ ▸ LA SOCIÉTÉ — l'entité émettrice, son compte créancier, le
-│                   gel du titulaire. N'importe que staff et platform ; atteinte
+│                   gel du titulaire, dans SON schéma `legal_entities`, sans
+│                   clé étrangère. N'importe que staff et platform ; atteinte
 │                   par `legal-entities/channels/` SEULEMENT.
 │                   Cf. comptabilite/facturation/plan-legal-entities.md
 ├── ops/          ▸ LA CARTE DE SANTÉ — health, sondes, journal, trafic, vitals
@@ -686,9 +687,12 @@ le bloc est au bas des flèches de la facturation. Il n'importe que `staff`
 (qui propose, qui confirme un compte) et `platform` ; `lafoliecoffee`
 l'atteint par `legal-entities/channels/` seulement, et `invoicing` et
 `payment` en feront autant. `legal-entities → <bloc métier>` reste
-interdit. Le modèle `LegalEntity` lui est déclaré dans
-`lint:prisma-model-ownership` ; les fichiers du commerce qui le lisent encore
-sont une dette comptée qui ne peut que décroître.
+interdit. La table vit dans le schéma Postgres `legal_entities`, et aucune
+clé étrangère ne la vise : une société ne se supprime pas (un déclencheur
+`BEFORE DELETE` le refuse), et le geste qui écrit un identifiant de société
+le relit par le canal. Le modèle `LegalEntity` est déclaré au bloc dans
+`lint:prisma-model-ownership`, qui le tient par la règle ordinaire du
+propriétaire.
 
 🔴 **`production → lafoliecoffee` est INTERDIT**, et c'est le sens qui compte. Le fournil
 DÉCLARE ce dont il a besoin (`production/channels/commerce/`) et le commerce
