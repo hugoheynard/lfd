@@ -8,7 +8,7 @@ import {
   InvoiceNoticeNotForCreditNoteError,
   InvoiceNoticeResendRefusedError,
 } from "../../domain/errors/invoice-notice-errors.js";
-import { InvoiceReader } from "../../../../invoicing/channels/readings/index.js";
+import { InvoiceById, invoiceOfRecord } from "../../../../invoicing/channels/readings/index.js";
 import { InvoiceDocuments } from "../../../../invoicing/channels/documents/invoice-documents.js";
 import { InvoiceNoticeSender } from "../services/invoice-notice-sender.js";
 import { ResendInvoiceNoticeCommand } from "./resend-invoice-notice.command.js";
@@ -33,7 +33,7 @@ export class ResendInvoiceNoticeHandler implements ICommandHandler<
   void
 > {
   constructor(
-    private readonly invoices: InvoiceReader,
+    private readonly invoices: InvoiceById,
     private readonly documents: InvoiceDocuments,
     private readonly sender: InvoiceNoticeSender,
     private readonly intents: OncePerIntent,
@@ -56,7 +56,7 @@ export class ResendInvoiceNoticeHandler implements ICommandHandler<
     command: ResendInvoiceNoticeCommand,
     seal: (result: void) => Promise<void>,
   ): Promise<void> {
-    const invoice = await this.invoices.byId(command.invoiceId);
+    const invoice = await invoiceOfRecord(await this.invoices.byId(command.invoiceId));
     if (invoice === null) {
       throw new InvoiceNotFoundError(command.invoiceId);
     }

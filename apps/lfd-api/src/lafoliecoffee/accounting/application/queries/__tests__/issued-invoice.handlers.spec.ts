@@ -22,7 +22,8 @@ import {
   FixedChorusStandings,
   FixedTransferSettlements,
   MemoryCompanyInvoices,
-  MemoryInvoiceReader,
+  MemoryInvoiceById,
+  MemoryPayerInvoices,
 } from "../../services/__tests__/issued-invoice-doubles.js";
 import { GetIssuedInvoiceHandler } from "../get-issued-invoice.handler.js";
 import { GetMyCompanyInvoiceHandler } from "../get-my-company-invoice.handler.js";
@@ -57,7 +58,9 @@ const OTHER_PAYER = Invoice.issue(
   }),
 );
 
-const invoices = new MemoryInvoiceReader([SEPTEMBER, OCTOBER, OTHER_PAYER]);
+const ALL = [SEPTEMBER, OCTOBER, OTHER_PAYER];
+const invoiceById = new MemoryInvoiceById(ALL);
+const payerInvoices = new MemoryPayerInvoices(ALL);
 const periods = new FixedInvoicePeriods(new Map([["inv_1", SEPTEMBER_2026]]));
 /** `inv_2` réglée par un virement reçu ; les autres, non. */
 const TRANSFER_DAY = "2026-11-10";
@@ -301,17 +304,20 @@ describe("« Mes factures » : règlement, total dû, filtres (plan page-mes-fac
 
 describe("les factures depuis le back-office (E6)", () => {
   it("la fiche lit celles de la société ; la comptabilité lit n'importe quelle pièce", async () => {
-    const list = await new ListCompanyInvoicesHandler(invoices, periods, chorus, DETAIL[2]).execute(
-      new ListCompanyInvoicesQuery("c_other"),
-    );
+    const list = await new ListCompanyInvoicesHandler(
+      payerInvoices,
+      periods,
+      chorus,
+      DETAIL[2],
+    ).execute(new ListCompanyInvoicesQuery("c_other"));
     expect(list.invoices.map((invoice) => invoice.number)).toEqual(["FA-LFD-2026-000003"]);
 
-    const one = await new GetIssuedInvoiceHandler(invoices, ...DETAIL).execute(
+    const one = await new GetIssuedInvoiceHandler(invoiceById, ...DETAIL).execute(
       new GetIssuedInvoiceQuery("inv_3"),
     );
     expect(one.payerCompanyId).toBe("c_other");
     await expect(
-      new GetIssuedInvoiceHandler(invoices, ...DETAIL).execute(
+      new GetIssuedInvoiceHandler(invoiceById, ...DETAIL).execute(
         new GetIssuedInvoiceQuery("absente"),
       ),
     ).rejects.toBeInstanceOf(InvoiceNotFoundError);
@@ -320,7 +326,7 @@ describe("les factures depuis le back-office (E6)", () => {
 
 describe("« Réglée par virement le … » dans la vue d'une pièce (V7)", () => {
   it("le back-office lit le jour du virement reçu qui règle la facture, et null sinon", async () => {
-    const handler = new GetIssuedInvoiceHandler(invoices, ...DETAIL);
+    const handler = new GetIssuedInvoiceHandler(invoiceById, ...DETAIL);
 
     expect((await handler.execute(new GetIssuedInvoiceQuery("inv_2"))).settledByTransferOn).toBe(
       TRANSFER_DAY,

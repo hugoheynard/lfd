@@ -3,23 +3,49 @@ import { Buffer } from "node:buffer";
 import { CustomerDocumentStore } from "../../../platform/storage/customer-document-store.js";
 import type { StoredDocument } from "../../../platform/storage/document-store.js";
 import type { Invoice } from "../../invoice/domain/entities/invoice.js";
-import { InvoiceReader } from "../../invoice/domain/ports/invoice.reader.js";
+import { recordOf } from "../../invoice/infrastructure/__tests__/invoice-rows.js";
+import { InvoiceById } from "../readings/invoice-by-id.js";
+import type { InvoiceRecord } from "../readings/invoice-record.js";
+import { PayerInvoices, type PayerInvoicesQuery } from "../readings/payer-invoices.js";
 
-/** Les pièces en mémoire, lues comme le canal les rend. */
-export class MemoryInvoiceReader extends InvoiceReader {
+/** Les pièces en mémoire, servies comme les lectures nommées les rendent. */
+function recordsOf(invoices: readonly Invoice[]): InvoiceRecord[] {
+  return invoices.map((invoice) => {
+    const notes = invoices.filter((other) => other.toState().correctedInvoiceId === invoice.id);
+    return recordOf(invoice, invoice.toState().correctedInvoiceNumber, notes.length);
+  });
+}
+
+/** `InvoiceById` sur une mémoire de pièces. */
+export class MemoryInvoiceById extends InvoiceById {
   constructor(private readonly invoices: readonly Invoice[]) {
     super();
   }
-  byId(invoiceId: string): Promise<Invoice | null> {
-    return Promise.resolve(this.invoices.find((invoice) => invoice.id === invoiceId) ?? null);
-  }
-  byPayer(payerCompanyId: string): Promise<readonly Invoice[]> {
+  byId(invoiceId: string): Promise<InvoiceRecord | null> {
     return Promise.resolve(
-      this.invoices.filter((invoice) => invoice.toState().buyer.companyId === payerCompanyId),
+      recordsOf(this.invoices).find((record) => record.id === invoiceId) ?? null,
     );
   }
-  byEntityAndYear(): Promise<readonly Invoice[]> {
-    return Promise.resolve(this.invoices);
+  byIds(invoiceIds: readonly string[]): Promise<readonly InvoiceRecord[]> {
+    return Promise.resolve(
+      recordsOf(this.invoices).filter((record) => invoiceIds.includes(record.id)),
+    );
+  }
+}
+
+/** `PayerInvoices` sur une mémoire de pièces : le payeur, plus les pièces ajoutées. */
+export class MemoryPayerInvoices extends PayerInvoices {
+  constructor(private readonly invoices: readonly Invoice[]) {
+    super();
+  }
+  of(query: PayerInvoicesQuery): Promise<readonly InvoiceRecord[]> {
+    return Promise.resolve(
+      recordsOf(this.invoices).filter(
+        (record) =>
+          (record.payerCompanyId === query.payerRef || query.alsoIds.includes(record.id)) &&
+          (query.onlyIds === undefined || query.onlyIds.includes(record.id)),
+      ),
+    );
   }
 }
 

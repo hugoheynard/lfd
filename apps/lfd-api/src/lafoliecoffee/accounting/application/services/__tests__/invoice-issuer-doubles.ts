@@ -2,6 +2,7 @@ import { UlidSequence } from "../../commands/__tests__/collection-doubles.js";
 import {
   FixedSellerSource,
   memoryInvoices,
+  memoryReadiness,
   requestOf,
   type MemoryIssuancePorts as ChannelIssuancePorts,
 } from "../../../../../invoicing/channels/__tests__/invoices-doubles.js";
@@ -57,12 +58,13 @@ export class MemoryInvoiceOrderIds extends InvoiceOrderIdsReader {
 }
 
 /** Ce que l'émetteur des specs reçoit ; le vendeur, les liens et les identifiants sont ceux des doubles. */
-export type MemoryIssuancePorts = Omit<ChannelIssuancePorts, "ids" | "sellers">;
+export type MemoryIssuancePorts = Omit<ChannelIssuancePorts, "ids">;
 
 /** La porte des demandes des specs : l'émetteur réel, sur des doubles, au vendeur des fixtures. */
 export function memoryRequests(ports: MemoryIssuancePorts): OrderInvoiceRequests {
   return new OrderInvoiceRequests(
     memoryInvoices({ ...ports, ids: new UlidSequence() }),
     new MemoryInvoiceOrderLinks(),
+    memoryReadiness(ports.sellers),
   );
 }

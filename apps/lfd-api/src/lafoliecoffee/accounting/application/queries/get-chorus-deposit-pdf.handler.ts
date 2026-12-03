@@ -7,7 +7,7 @@ import {
 } from "../../domain/errors/chorus-deposit-errors.js";
 import { ChorusDepositRepository } from "../../domain/ports/chorus-deposit.repository.js";
 import { InvoiceFontSource } from "../../../../invoicing/channels/documents/index.js";
-import { InvoiceReader } from "../../../../invoicing/channels/readings/index.js";
+import { InvoiceById, invoiceOfRecord } from "../../../../invoicing/channels/readings/index.js";
 import { EntityLogo } from "../../../../legal-entities/channels/readings/entity-logo.js";
 import { renderInvoicePdf } from "../../../../invoicing/channels/documents/index.js";
 import { isPublicInvoice } from "../../../../invoicing/channels/documents/index.js";
@@ -36,7 +36,7 @@ export class GetChorusDepositPdfHandler implements IQueryHandler<
 > {
   constructor(
     private readonly deposits: ChorusDepositRepository,
-    private readonly invoices: InvoiceReader,
+    private readonly invoices: InvoiceById,
     private readonly fonts: InvoiceFontSource,
     private readonly logos: EntityLogo,
     private readonly logoStore: DocumentStore,
@@ -44,7 +44,7 @@ export class GetChorusDepositPdfHandler implements IQueryHandler<
 
   async execute(query: GetChorusDepositPdfQuery): Promise<InvoiceDocument> {
     const deposit = await this.deposits.load(query.invoiceId);
-    const invoice = await this.invoices.byId(query.invoiceId);
+    const invoice = await invoiceOfRecord(await this.invoices.byId(query.invoiceId));
     if (deposit === null || invoice === null) {
       throw new ChorusDepositInvoiceNotFoundError(query.invoiceId);
     }

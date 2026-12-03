@@ -3,7 +3,7 @@ import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { InvoicePeriodsReader } from "../../domain/ports/invoice-periods.reader.js";
 import { InvoiceTransferSettlementReader } from "../../domain/ports/invoice-transfer-settlement.reader.js";
-import { InvoiceReader } from "../../../../invoicing/channels/readings/index.js";
+import { InvoiceById } from "../../../../invoicing/channels/readings/index.js";
 import { issuedInvoiceOf } from "../issued-invoice-view-support.js";
 import { GetIssuedInvoiceQuery } from "./issued-invoice-queries.js";
 import { InvoiceOrderIdsReader } from "../../domain/ports/invoice-order-links.js";
@@ -16,7 +16,7 @@ export class GetIssuedInvoiceHandler implements IQueryHandler<
   IssuedInvoiceView
 > {
   constructor(
-    private readonly invoices: InvoiceReader,
+    private readonly invoiceById: InvoiceById,
     private readonly periods: InvoicePeriodsReader,
     private readonly chorus: ChorusDepositStandingsReader,
     private readonly orderIds: InvoiceOrderIdsReader,
@@ -26,7 +26,7 @@ export class GetIssuedInvoiceHandler implements IQueryHandler<
   execute(query: GetIssuedInvoiceQuery): Promise<IssuedInvoiceView> {
     return issuedInvoiceOf(
       {
-        invoices: this.invoices,
+        invoiceById: this.invoiceById,
         periods: this.periods,
         chorus: this.chorus,
         orderIds: this.orderIds,

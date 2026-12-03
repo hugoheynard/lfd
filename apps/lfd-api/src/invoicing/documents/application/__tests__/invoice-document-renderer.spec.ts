@@ -18,10 +18,8 @@ import { TEST_FONTS } from "../../../channels/__tests__/invoicing-fixtures.js";
 import { InvoiceNumber } from "../../../channels/body/index.js";
 import { sha256Hex } from "../../../channels/documents/index.js";
 import { InvoiceDocumentRenderer } from "../invoice-document-renderer.js";
-import {
-  MemoryInvoiceReader,
-  MemoryKeptStore,
-} from "../../../channels/__tests__/invoice-reader-doubles.js";
+import { MemoryKeptStore } from "../../../channels/__tests__/invoice-reader-doubles.js";
+import { MemoryInvoiceReader } from "../../../invoice/domain/ports/__tests__/memory-invoice-reader.js";
 
 /**
  * Le rendu du PDF/A-3 d'une pièce émise (plan `facture-emise.md`) : rendu, rangé, attaché, journalisé — une fois. Les dates des pièces ne

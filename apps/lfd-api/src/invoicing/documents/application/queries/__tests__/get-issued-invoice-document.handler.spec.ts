@@ -1,10 +1,8 @@
 import { Buffer } from "node:buffer";
 
 import { BUYER, Invoice, issueInput } from "../../../../channels/__tests__/invoicing-fixtures.js";
-import {
-  MemoryInvoiceReader,
-  MemoryKeptStore,
-} from "../../../../channels/__tests__/invoice-reader-doubles.js";
+import { MemoryKeptStore } from "../../../../channels/__tests__/invoice-reader-doubles.js";
+import { MemoryInvoiceReader } from "../../../../invoice/domain/ports/__tests__/memory-invoice-reader.js";
 import { InvoiceNotFoundError as PieceNotFoundError } from "../../../../invoice/domain/errors/invoice-not-found.error.js";
 import { InvoiceNumber } from "../../../../numbering/domain/value-objects/invoice-number.js";
 import { sha256Hex } from "../../invoice-document-support.js";

@@ -82,7 +82,12 @@ export class IssueCardInvoiceHandler implements ICommandHandler<
         // la facture — rien n'est à corriger dans une fiche.
         return { outcome: verdict, number: null, message: waitingMessageOf(verdict) };
       }
-      const readers = { creditors: this.creditors, issuers: this.issuers, buyers: this.buyers };
+      const readers = {
+        creditors: this.creditors,
+        issuers: this.issuers,
+        buyers: this.buyers,
+        readiness: this.requests,
+      };
       const prepared = await prepareCardInvoice(
         readers,
         candidate,

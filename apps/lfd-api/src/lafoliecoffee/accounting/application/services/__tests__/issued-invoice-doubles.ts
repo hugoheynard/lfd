@@ -1,5 +1,6 @@
 export {
-  MemoryInvoiceReader,
+  MemoryInvoiceById,
+  MemoryPayerInvoices,
   MemoryKeptStore,
 } from "../../../../../invoicing/channels/__tests__/invoice-reader-doubles.js";
 import { linkedOrderIds } from "./invoice-issuer-doubles.js";

@@ -1,3 +1,5 @@
+import type { InvoiceSellerFacts } from "../domain/services/invoice-issuance-blockers.js";
+import type { IssuanceReadiness } from "../../../invoicing/channels/readings/index.js";
 import type { CreditorSnapshot } from "../domain/creditor-snapshot.js";
 import { SEPA_CREDIT_TRANSFER } from "../../../invoicing/channels/body/index.js";
 import type { StatementBuyer } from "../domain/entities/billing-statement.js";
@@ -9,7 +11,6 @@ import {
   type OrderInvoiceRequest,
 } from "../domain/services/invoice-from-dossier.js";
 import { ACCOUNT_ORDER_GUARDS, guardOrders } from "../domain/services/guarded-order-references.js";
-import type { InvoiceSellerFacts } from "../domain/services/invoice-issuance-blockers.js";
 import { publicInvoiceDueOn } from "../../../invoicing/channels/documents/index.js";
 import { simulateInvoiceDossier } from "../domain/services/invoice-dossier.js";
 import { orderPretaxCents } from "../domain/services/invoice-order-consistency.js";
@@ -74,51 +75,54 @@ export function requestOf(
   payer: PayerInvoicePlan,
   issuance: Issuance,
   id: string,
-): OrderInvoiceRequest {
+  readiness: Pick<IssuanceReadiness, "refusalsOf">,
+): Promise<OrderInvoiceRequest> {
   const { context } = issuance;
   const paymentMeans = invoicePaymentMeansOf(payer);
   const buyer = context.buyers.get(payer.payerId) ?? null;
-  return invoiceRequestFromDossier({
-    id,
-    legalEntityId: issuance.legalEntityId,
-    issuedOn: issuance.issuedOn,
-    dueOn: dueOnOf(buyer, paymentMeans?.code ?? null, issuance),
-    sellerFacts: issuance.sellerFacts,
-    buyer,
-    // L'adresse de livraison n'est pas figée par bon : aucune n'est imprimée
-    // plutôt qu'une parmi plusieurs (rapport du lot E4).
-    deliveryAddressLines: null,
-    orders: guardOrders(
-      payer.billable.map((order) => ({
-        cited: {
-          orderId: order.orderId,
-          reference: order.orderNumber,
-          receivedOn: context.receivedOn.get(order.orderId) ?? null,
-          deliveryNoteNumbers: order.deliveryNoteNumbers,
-          // Le HT du bon, du calcul même qui fait les lignes et la base (§ 5).
-          pretaxCents: orderPretaxCents(order.frozen),
-          // La valeur relue sous le verrou du groupe (§ 5).
-          ...(order.externalOrderNumber === undefined
-            ? {}
-            : { externalOrderNumber: order.externalOrderNumber }),
-          ...(order.freeDelivery === undefined ? {} : { freeDelivery: order.freeDelivery }),
-        },
-        facts: {
-          unsettled: order.settlement === "unsettled",
-          notPointed: order.notPointed,
-          adjustmentPendingSince: order.adjustmentPendingSince,
-        },
-      })),
-      ACCOUNT_ORDER_GUARDS,
-    ),
-    paymentMeans,
-    // Rien n'est payé d'avance sur un bon au compte : il sera prélevé ou viré.
-    prepayment: null,
-    // L'engagement de tous ses bons (P2) et ce que le payeur exige (E7).
-    budgetCommitment: payer.budgetCommitment,
-    commitmentRequirement: context.commitmentRequirements.get(payer.payerId) ?? null,
-    computed: simulateInvoiceDossier(payer.billable.map((order) => order.frozen)).invoice,
-  });
+  return invoiceRequestFromDossier(
+    {
+      id,
+      legalEntityId: issuance.legalEntityId,
+      issuedOn: issuance.issuedOn,
+      dueOn: dueOnOf(buyer, paymentMeans?.code ?? null, issuance),
+      buyer,
+      // L'adresse de livraison n'est pas figée par bon : aucune n'est imprimée
+      // plutôt qu'une parmi plusieurs (rapport du lot E4).
+      deliveryAddressLines: null,
+      orders: guardOrders(
+        payer.billable.map((order) => ({
+          cited: {
+            orderId: order.orderId,
+            reference: order.orderNumber,
+            receivedOn: context.receivedOn.get(order.orderId) ?? null,
+            deliveryNoteNumbers: order.deliveryNoteNumbers,
+            // Le HT du bon, du calcul même qui fait les lignes et la base (§ 5).
+            pretaxCents: orderPretaxCents(order.frozen),
+            // La valeur relue sous le verrou du groupe (§ 5).
+            ...(order.externalOrderNumber === undefined
+              ? {}
+              : { externalOrderNumber: order.externalOrderNumber }),
+            ...(order.freeDelivery === undefined ? {} : { freeDelivery: order.freeDelivery }),
+          },
+          facts: {
+            unsettled: order.settlement === "unsettled",
+            notPointed: order.notPointed,
+            adjustmentPendingSince: order.adjustmentPendingSince,
+          },
+        })),
+        ACCOUNT_ORDER_GUARDS,
+      ),
+      paymentMeans,
+      // Rien n'est payé d'avance sur un bon au compte : il sera prélevé ou viré.
+      prepayment: null,
+      // L'engagement de tous ses bons (P2) et ce que le payeur exige (E7).
+      budgetCommitment: payer.budgetCommitment,
+      commitmentRequirement: context.commitmentRequirements.get(payer.payerId) ?? null,
+      computed: simulateInvoiceDossier(payer.billable.map((order) => order.frozen)).invoice,
+    },
+    readiness,
+  );
 }
 
 /**

@@ -17,6 +17,8 @@ import { InvoiceHeaders } from "./channels/readings/invoice-headers.js";
 import { InvoiceRecap } from "./channels/readings/invoice-recap.js";
 import { IssuedCreditNotes } from "./channels/readings/issued-credit-notes.js";
 import { IssuerSettings } from "./channels/readings/issuer-settings.js";
+import { IssuanceReadiness } from "./channels/readings/issuance-readiness.js";
+import { SellerIssuanceReadiness } from "./invoice/application/seller-issuance-readiness.js";
 import { PayerInvoices } from "./channels/readings/payer-invoices.js";
 import { TransferInvoiceCandidates } from "./channels/readings/transfer-invoice-candidates.js";
 import { PrismaBuyerFormInvoices } from "./invoice/infrastructure/prisma-buyer-form-invoices.js";
@@ -54,6 +56,7 @@ const READINGS = [
   { provide: InvoiceRecap, useClass: PrismaInvoiceRecap },
   { provide: IssuedCreditNotes, useClass: PrismaIssuedCreditNotes },
   { provide: IssuerSettings, useClass: PrismaIssuerSettings },
+  { provide: IssuanceReadiness, useClass: SellerIssuanceReadiness },
   { provide: BuyerFormInvoices, useClass: PrismaBuyerFormInvoices },
   { provide: TransferInvoiceCandidates, useClass: PrismaTransferInvoiceCandidates },
 ];

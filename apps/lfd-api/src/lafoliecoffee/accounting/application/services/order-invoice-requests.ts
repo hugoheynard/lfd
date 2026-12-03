@@ -11,6 +11,11 @@ import {
 } from "../../../../invoicing/channels/requests/index.js";
 import { translatedRefusal } from "../../domain/services/invoice-refusal-translation.js";
 import { Invoices } from "../../../../invoicing/channels/requests/invoices.js";
+import {
+  IssuanceReadiness,
+  type IssuanceReadinessQuery,
+} from "../../../../invoicing/channels/readings/issuance-readiness.js";
+import type { InvoiceRequestRefusal } from "../../../../invoicing/channels/requests/index.js";
 
 /** Pourquoi un remboursement réussi reste sans avoir — et qu'un humain doit le voir. */
 export type RefundNotCreditedReason = "account_invoice" | "exceeds_invoice";
@@ -59,7 +64,16 @@ export class OrderInvoiceRequests {
   constructor(
     private readonly issuer: Invoices,
     private readonly links: InvoiceOrderLinks,
+    private readonly readiness: IssuanceReadiness,
   ) {}
+
+  /**
+   * Ce qui manque aux parties d'une demande, sans émettre : ce que la
+   * constitution réunit aux refus de ses gardes de bons (§ 3.5, point 2).
+   */
+  refusalsOf(query: IssuanceReadinessQuery): Promise<readonly InvoiceRequestRefusal[]> {
+    return this.readiness.refusalsOf(query);
+  }
 
   /**
    * Juge une demande de facture sans rien écrire — ce que la facture carte

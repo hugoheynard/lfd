@@ -1,10 +1,14 @@
 import type { Invoice, IssueInvoiceInput } from "../../../../invoicing/channels/body/index.js";
 import { specimenInvoice } from "../../../../invoicing/channels/documents/index.js";
-import { partyRefusals } from "../../../../invoicing/channels/requests/index.js";
-import type { InvoiceRequest } from "../../../../invoicing/channels/requests/index.js";
+import {
+  partyRefusals,
+  settlementKindOf,
+  type InvoiceRequest,
+  type InvoiceRequestRefusal,
+} from "../../../../invoicing/channels/requests/index.js";
+import type { IssuanceReadiness } from "../../../../invoicing/channels/readings/index.js";
 import { InvoiceIssuanceBlockedError } from "../errors/invoice-issuance-blocked.error.js";
 import { blockerOfRefusal } from "./invoice-issuance-blockers.js";
-import { settlementKindOf } from "../../../../invoicing/channels/requests/index.js";
 import { translatedRefusal } from "./invoice-refusal-translation.js";
 import type { CitedOrder, GuardedOrderReferences } from "./guarded-order-references.js";
 import type { InvoiceLineInput } from "../../../../invoicing/channels/body/index.js";
@@ -21,11 +25,14 @@ export type InvoiceFromDossierInput = Omit<IssueInvoiceInput, "lines" | "vat" | 
 };
 
 /**
- * La demande de facture d'un payeur : sans numéro ni vendeur figé, que
- * l'émission compose. `sellerFacts` n'y passe pas : il ne sert qu'à dire les
- * manques des parties quand une garde de bon refuse.
+ * La demande de facture d'un payeur : sans numéro ni vendeur, que
+ * l'émission compose. Quand une garde de bon refuse, les manques des parties
+ * se lisent au bloc (`IssuanceReadiness`).
  */
-export type DossierRequestInput = Omit<InvoiceFromDossierInput, "number" | "seller"> & {
+export type DossierRequestInput = Omit<
+  InvoiceFromDossierInput,
+  "number" | "seller" | "sellerFacts"
+> & {
   readonly legalEntityId: string;
 };
 
@@ -47,9 +54,27 @@ export interface OrderInvoiceRequest {
  *
  * @throws {InvoiceIssuanceBlockedError} une garde de bon refuse.
  */
-export function invoiceRequestFromDossier(input: DossierRequestInput): OrderInvoiceRequest {
-  const { computed, orders, sellerFacts: _facts, ...request } = input;
-  assertGuardsPassed(input);
+export async function invoiceRequestFromDossier(
+  input: DossierRequestInput,
+  readiness: Pick<IssuanceReadiness, "refusalsOf">,
+): Promise<OrderInvoiceRequest> {
+  if (input.orders.blockers.length > 0) {
+    const parties = await readiness.refusalsOf({
+      legalEntityId: input.legalEntityId,
+      buyer: input.buyer,
+      paymentMeans: input.paymentMeans,
+      commitmentRequirement: input.commitmentRequirement ?? null,
+      budgetCommitment: input.budgetCommitment ?? null,
+      references: input.orders.references.map((order) => order.reference),
+    });
+    throw blockedBy(parties, input.orders.blockers);
+  }
+  return requestFromDossier(input);
+}
+
+/** La demande, les gardes déjà passées : les lignes au corps v2, la ventilation reprise. */
+function requestFromDossier(input: DossierRequestInput): OrderInvoiceRequest {
+  const { computed, orders, ...request } = input;
   return {
     invoice: {
       ...request,
@@ -82,8 +107,9 @@ export function invoiceRequestFromDossier(input: DossierRequestInput): OrderInvo
  */
 export function invoiceFromDossier(input: InvoiceFromDossierInput): Invoice {
   const { number, seller, sellerFacts } = input;
-  const { number: _n, seller: _s, ...dossier } = input;
-  const { legalEntityId: _entity, ...request } = invoiceRequestFromDossier({
+  const { number: _n, seller: _s, sellerFacts: _f, ...dossier } = input;
+  assertSpecimenGuardsPassed(input);
+  const { legalEntityId: _entity, ...request } = requestFromDossier({
     ...dossier,
     legalEntityId: seller.legalEntityId,
   }).invoice;
@@ -96,10 +122,17 @@ export function invoiceFromDossier(input: InvoiceFromDossierInput): Invoice {
 
 /**
  * Une garde de bon a refusé : les manques des parties d'abord, puis ceux des
- * bons, dans une seule erreur — ce que le staff lisait quand l'agrégat jugeait
- * les deux (`plan-bloc-invoicing.md`, § 3.5, point 2).
+ * bons, dans une seule erreur (`plan-bloc-invoicing.md`, § 3.5, point 2).
  */
-function assertGuardsPassed(input: DossierRequestInput): void {
+function blockedBy(
+  parties: readonly InvoiceRequestRefusal[],
+  orders: GuardedOrderReferences["blockers"],
+): InvoiceIssuanceBlockedError {
+  return new InvoiceIssuanceBlockedError([...parties.map(blockerOfRefusal), ...orders]);
+}
+
+/** Le même jugement pour un spécimen, sur les faits du vendeur qu'il porte déjà. */
+function assertSpecimenGuardsPassed(input: InvoiceFromDossierInput): void {
   if (input.orders.blockers.length === 0) {
     return;
   }
@@ -113,10 +146,7 @@ function assertGuardsPassed(input: DossierRequestInput): void {
     },
     input.orders.references.map((order) => order.reference),
   );
-  throw new InvoiceIssuanceBlockedError([
-    ...parties.map(blockerOfRefusal),
-    ...input.orders.blockers,
-  ]);
+  throw blockedBy(parties, input.orders.blockers);
 }
 
 function issuedLineOf(line: InvoiceLine): InvoiceLineInput {

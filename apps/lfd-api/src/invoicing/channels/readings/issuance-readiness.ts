@@ -1,0 +1,33 @@
+import type {
+  InvoiceBuyer,
+  InvoicePaymentMeans,
+} from "../../invoice/domain/entities/invoice.types.js";
+import type {
+  InvoiceRequestRefusal,
+  PayerCommitmentRequirement,
+} from "../../invoice/domain/services/invoice-request-refusals.js";
+import type { InvoiceBudgetCommitment } from "../../invoice/domain/value-objects/invoice-budget-commitment.js";
+
+/** Ce qu'une demande de facture dit de ses parties : assez pour les juger, sans émettre. */
+export interface IssuanceReadinessQuery {
+  /** La société qui émettrait ; le bloc compose son vendeur comme à l'émission. */
+  readonly legalEntityId: string;
+  readonly buyer: InvoiceBuyer | null;
+  readonly paymentMeans: InvoicePaymentMeans | null;
+  readonly commitmentRequirement: PayerCommitmentRequirement | null;
+  readonly budgetCommitment: InvoiceBudgetCommitment | null;
+  /** Les références des pièces citées, que l'engagement d'un payeur public nomme. */
+  readonly references: readonly string[];
+}
+
+/**
+ * **Ce qui manque aux parties d'une facture** (`plan-bloc-invoicing.md`,
+ * § 3.5, point 2) : les codes du vendeur et de l'acheteur que l'émission
+ * opposerait, dans le même ordre, sans rien écrire ni prendre de numéro.
+ * L'application la lit quand une de ses gardes de bons refuse, pour dire
+ * tous les manques ensemble. Une société introuvable se dit par ses codes
+ * (`no_issuer`), jamais par une panne.
+ */
+export abstract class IssuanceReadiness {
+  abstract refusalsOf(query: IssuanceReadinessQuery): Promise<readonly InvoiceRequestRefusal[]>;
+}

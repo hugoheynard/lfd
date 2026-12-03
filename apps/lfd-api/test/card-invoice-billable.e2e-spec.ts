@@ -22,6 +22,7 @@ import { CreditorReader } from "../src/lafoliecoffee/accounting/domain/ports/cre
 import { Invoice } from "../src/invoicing/invoice/domain/entities/invoice.js";
 import { InvoiceIssuersReader } from "../src/lafoliecoffee/accounting/domain/ports/invoice-issuers.reader.js";
 import { InvoiceSellerSource } from "../src/invoicing/invoice/domain/ports/invoice-seller-source.js";
+import { IssuanceReadiness } from "../src/invoicing/channels/readings/issuance-readiness.js";
 import { StatementBuyerReader } from "../src/lafoliecoffee/accounting/domain/ports/statement-buyer.reader.js";
 import { renderFacturXml } from "../src/invoicing/documents/domain/services/facturx-xml.js";
 import { InvoiceNumber } from "../src/invoicing/numbering/domain/value-objects/invoice-number.js";
@@ -290,6 +291,7 @@ describe("la non-régression du contenu (lot F, § 3.3)", () => {
           creditors: ctx.app.get(CreditorReader),
           issuers: ctx.app.get(InvoiceIssuersReader),
           buyers: ctx.app.get(StatementBuyerReader),
+          readiness: ctx.app.get(IssuanceReadiness),
         },
         { ...candidate, invoiced: false },
         "inv_neutral",

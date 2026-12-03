@@ -11,7 +11,7 @@ import type { BillingCycle } from "../services/billing-cycle.js";
  * précédente réelle DU PAYEUR au jour de l'émission. Une issue d'avant (borne
  * basse absente) la recalcule sous le mode mensuel de l'entité.
  *
- * Port à part d'`InvoiceReader` (ISP) : seules les vues l'appellent.
+ * Port à part des lectures de la facture (ISP) : seules les vues l'appellent.
  */
 export abstract class InvoicePeriodsReader {
   abstract periodsOf(invoiceIds: readonly string[]): Promise<ReadonlyMap<string, BillingCycle>>;

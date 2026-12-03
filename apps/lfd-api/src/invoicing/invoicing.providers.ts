@@ -72,8 +72,7 @@ export const INVOICING_HANDLERS: readonly Provider[] = [
 /**
  * **Ce que le canal publie en ports** — chacun résolu par le bloc, et le seul
  * que les applications injectent : les demandes (`Invoices`,
- * `IssuerOpening`), le PDF d'une pièce (`InvoiceDocuments`), les pièces en
- * agrégats (`InvoiceReader`), les déclarations de règlement, et les polices
+ * `IssuerOpening`), le PDF d'une pièce (`InvoiceDocuments`), les déclarations de règlement, et les polices
  * que la planche d'un devis partage avec la facture.
  */
 export const INVOICING_CHANNEL_PORTS: readonly Provider[] = [
@@ -87,7 +86,6 @@ export const INVOICING_CHANNEL_EXPORTS = [
   Invoices,
   IssuerOpening,
   InvoiceDocuments,
-  InvoiceReader,
   InvoiceFontSource,
   InvoicePaymentDeclarationsReader,
 ];

@@ -2,7 +2,7 @@ import type { IssuedInvoicesView } from "@lfd/contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { InvoicePeriodsReader } from "../../domain/ports/invoice-periods.reader.js";
-import { InvoiceReader } from "../../../../invoicing/channels/readings/index.js";
+import { PayerInvoices } from "../../../../invoicing/channels/readings/index.js";
 import { issuedInvoicesOf } from "../issued-invoice-view-support.js";
 import { ListCompanyInvoicesQuery } from "./issued-invoice-queries.js";
 import { InvoiceOrderIdsReader } from "../../domain/ports/invoice-order-links.js";
@@ -15,7 +15,7 @@ export class ListCompanyInvoicesHandler implements IQueryHandler<
   IssuedInvoicesView
 > {
   constructor(
-    private readonly invoices: InvoiceReader,
+    private readonly payerInvoices: PayerInvoices,
     private readonly periods: InvoicePeriodsReader,
     private readonly chorus: ChorusDepositStandingsReader,
     private readonly orderIds: InvoiceOrderIdsReader,
@@ -24,7 +24,7 @@ export class ListCompanyInvoicesHandler implements IQueryHandler<
   execute(query: ListCompanyInvoicesQuery): Promise<IssuedInvoicesView> {
     return issuedInvoicesOf(
       {
-        invoices: this.invoices,
+        payerInvoices: this.payerInvoices,
         periods: this.periods,
         chorus: this.chorus,
         orderIds: this.orderIds,

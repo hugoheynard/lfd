@@ -96,7 +96,9 @@ export class PeriodQuoteInvoicing {
         numbered,
         this.clock.now(),
       );
-      const invoice = await this.requests.invoice(requestOf(group, issuance, this.ids.next()));
+      const invoice = await this.requests.invoice(
+        await requestOf(group, issuance, this.ids.next(), this.requests),
+      );
       await this.outcomes.recordIssued(outcomeKey(group, issuance), invoice.id);
       const invoiced = quote.invoiced(invoice.id);
       await this.quotes.recordInvoiced(invoiced);

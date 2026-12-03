@@ -16,7 +16,10 @@ import {
 } from "../../commands/__tests__/monthly-invoice-doubles.js";
 import { UlidSequence } from "../../commands/__tests__/collection-doubles.js";
 import { RecordingDurable } from "../../commands/__tests__/notice-doubles.js";
-import { memoryInvoices } from "../../../../../invoicing/channels/__tests__/invoices-doubles.js";
+import {
+  memoryInvoices,
+  memoryReadiness,
+} from "../../../../../invoicing/channels/__tests__/invoices-doubles.js";
 import { OrderInvoiceRequests } from "../order-invoice-requests.js";
 import { linkedOrderIds, MemoryInvoiceOrderLinks } from "./invoice-issuer-doubles.js";
 
@@ -55,7 +58,7 @@ function harness() {
     invoices,
     ids,
     numbering,
-    requests: new OrderInvoiceRequests(issuer, new MemoryInvoiceOrderLinks()),
+    requests: new OrderInvoiceRequests(issuer, new MemoryInvoiceOrderLinks(), memoryReadiness()),
   };
 }
 

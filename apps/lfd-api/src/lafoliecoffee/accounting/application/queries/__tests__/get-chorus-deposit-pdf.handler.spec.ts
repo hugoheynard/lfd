@@ -15,7 +15,7 @@ import {
 import { EntityLogo } from "../../../../../legal-entities/channels/readings/entity-logo.js";
 import { TEST_FONTS } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
 import { drawnUnicodeText } from "../../../domain/services/__tests__/pdf-objects.js";
-import { MemoryInvoiceReader } from "../../services/__tests__/issued-invoice-doubles.js";
+import { MemoryInvoiceById } from "../../services/__tests__/issued-invoice-doubles.js";
 import { GetChorusDepositPdfHandler } from "../get-chorus-deposit-pdf.handler.js";
 import { GetChorusDepositPdfQuery } from "../get-chorus-deposit-pdf.query.js";
 
@@ -76,7 +76,7 @@ class UntouchedStore extends DocumentStore {
 function handler(facts: ChorusInvoiceFacts | null): GetChorusDepositPdfHandler {
   return new GetChorusDepositPdfHandler(
     new Deposits(facts),
-    new MemoryInvoiceReader([INVOICE]),
+    new MemoryInvoiceById([INVOICE]),
     new Fonts(),
     new NoLogo(),
     new UntouchedStore(),

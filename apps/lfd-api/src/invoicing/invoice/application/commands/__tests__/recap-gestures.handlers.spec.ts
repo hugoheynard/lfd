@@ -13,7 +13,7 @@ import {
   InvoicePaymentDeclarationLog,
   type InvoicePaymentDeclaration,
 } from "../../../domain/ports/invoice-payment-declarations.js";
-import { MemoryInvoiceReader } from "../../../../channels/__tests__/invoice-reader-doubles.js";
+import { MemoryInvoiceReader } from "../../../domain/ports/__tests__/memory-invoice-reader.js";
 import { DeclareInvoicePaymentCommand } from "../declare-invoice-payment.command.js";
 import { DeclareInvoicePaymentHandler } from "../declare-invoice-payment.handler.js";
 import { RecordInvoiceDownloadCommand } from "../record-invoice-download.command.js";

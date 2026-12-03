@@ -1,3 +1,4 @@
+import type { IssuanceReadiness } from "../../../invoicing/channels/readings/index.js";
 import { instantToLocal } from "@lfd/contracts";
 
 import { BusinessError, DomainError } from "../../../platform/shared/errors/app-error.js";
@@ -35,6 +36,8 @@ export interface CardInvoiceReaders {
   readonly creditors: CreditorReader;
   readonly issuers: InvoiceIssuersReader;
   readonly buyers: StatementBuyerReader;
+  /** Les manques des parties, quand une garde de bon refuse (`OrderInvoiceRequests`). */
+  readonly readiness: Pick<IssuanceReadiness, "refusalsOf">;
 }
 
 /**
@@ -129,20 +132,22 @@ export async function prepareCardInvoice(
     }
     const issuedOn = instantToLocal(at).day;
     const paidOn = instantToLocal(candidate.paidAt ?? at).day;
-    const request = invoiceRequestFromDossier({
-      id,
-      legalEntityId: entityId,
-      issuedOn,
-      dueOn: cardInvoiceDueOn(paidOn, issuedOn),
-      sellerFacts: seller,
-      buyer,
-      deliveryAddressLines: null,
-      orders: guardOrders([{ cited: citedOrderOf(candidate), facts: {} }], CARD_ORDER_GUARDS),
-      paymentMeans: CARD_PAYMENT_MEANS,
-      // Le facturable, égal par le verdict à l'encaissé net d'ajustements.
-      prepayment: { amountCents: billable, paidOn },
-      computed,
-    });
+    const request = await invoiceRequestFromDossier(
+      {
+        id,
+        legalEntityId: entityId,
+        issuedOn,
+        dueOn: cardInvoiceDueOn(paidOn, issuedOn),
+        buyer,
+        deliveryAddressLines: null,
+        orders: guardOrders([{ cited: citedOrderOf(candidate), facts: {} }], CARD_ORDER_GUARDS),
+        paymentMeans: CARD_PAYMENT_MEANS,
+        // Le facturable, égal par le verdict à l'encaissé net d'ajustements.
+        prepayment: { amountCents: billable, paidOn },
+        computed,
+      },
+      readers.readiness,
+    );
     return { kind: "ready", key: { ...base, legalEntityId: entityId }, issuedOn, request };
   } catch (error: unknown) {
     if (error instanceof DomainError || error instanceof BusinessError) {

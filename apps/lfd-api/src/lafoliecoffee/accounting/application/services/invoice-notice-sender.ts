@@ -14,7 +14,7 @@ import { InvoiceMailOrigins } from "../../domain/ports/invoice-mail-origins.js";
 import { InvoicePeriodsReader } from "../../domain/ports/invoice-periods.reader.js";
 import { InvoiceOrderIdsReader } from "../../domain/ports/invoice-order-links.js";
 import { InvoiceSiteContactsReader } from "../../domain/ports/invoice-site-contacts.reader.js";
-import { InvoiceReader } from "../../../../invoicing/channels/readings/index.js";
+import { InvoiceById, invoiceOfRecord } from "../../../../invoicing/channels/readings/index.js";
 import { PayerNoticeContactsReader } from "../../domain/ports/payer-notice-contacts.reader.js";
 import {
   invoiceNoticeRecipients,
@@ -77,7 +77,7 @@ interface NoticeSubject {
 @Injectable()
 export class InvoiceNoticeSender {
   constructor(
-    private readonly invoices: InvoiceReader,
+    private readonly invoices: InvoiceById,
     private readonly periods: InvoicePeriodsReader,
     private readonly payers: PayerNoticeContactsReader,
     private readonly sites: InvoiceSiteContactsReader,
@@ -202,7 +202,7 @@ export class InvoiceNoticeSender {
 
   /** La facture, ses mots et ses destinataires ; `null` pour une pièce absente ou un avoir. */
   private async subjectOf(invoiceId: string): Promise<NoticeSubject | null> {
-    const invoice = await this.invoices.byId(invoiceId);
+    const invoice = await invoiceOfRecord(await this.invoices.byId(invoiceId));
     if (invoice === null) {
       return null;
     }

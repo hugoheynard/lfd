@@ -12,7 +12,12 @@ import { InvoiceNotFoundError } from "../domain/errors/invoice-access-errors.js"
 import type { InvoiceOrderIdsReader } from "../domain/ports/invoice-order-links.js";
 import type { InvoicePeriodsReader } from "../domain/ports/invoice-periods.reader.js";
 import type { InvoiceTransferSettlementReader } from "../domain/ports/invoice-transfer-settlement.reader.js";
-import type { InvoiceReader } from "../../../invoicing/channels/readings/index.js";
+import {
+  invoiceOfRecord,
+  invoicesOfRecords,
+  type InvoiceById,
+  type PayerInvoices,
+} from "../../../invoicing/channels/readings/index.js";
 import type { OrderInvoicesReader } from "../domain/ports/order-invoices.reader.js";
 import type { BillingCycle } from "../domain/services/billing-cycle.js";
 import type { ChorusDepositStandingsReader } from "../domain/ports/chorus-deposit-standings.reader.js";
@@ -26,7 +31,6 @@ import { chorusStatusViewOf } from "../domain/services/chorus-status-view.js";
 
 /** Les ports qu'une lecture de facture appelle. */
 export interface IssuedInvoiceReaders {
-  readonly invoices: InvoiceReader;
   readonly periods: InvoicePeriodsReader;
   /** Le dépôt Chorus des pièces publiques : leur échéance effective (T3′). */
   readonly chorus: ChorusDepositStandingsReader;
@@ -50,15 +54,16 @@ export interface InvoiceDetailReaders {
  * pièces de ses bons et leur règlement.
  */
 export async function issuedInvoicesOf(
-  readers: IssuedInvoiceReaders,
+  readers: IssuedInvoiceReaders & { readonly payerInvoices: PayerInvoices },
   payerCompanyId: string,
 ): Promise<IssuedInvoicesView> {
-  return invoicesViewOf(readers, await readers.invoices.byPayer(payerCompanyId));
+  const records = await readers.payerInvoices.of({ payerRef: payerCompanyId, alsoIds: [] });
+  return invoicesViewOf(readers, await invoicesOfRecords(records));
 }
 
 /** Des pièces déjà lues (dans l'ordre des numéros), les plus récentes d'abord, avec leur mois facturé. */
 async function invoicesViewOf(
-  readers: Pick<IssuedInvoiceReaders, "periods" | "chorus" | "orderIds">,
+  readers: IssuedInvoiceReaders,
   read: readonly Invoice[],
 ): Promise<IssuedInvoicesView> {
   const invoices = [...read].reverse();
@@ -106,11 +111,11 @@ export async function invoiceViewOf(
  * @throws {InvoiceNotFoundError}
  */
 export async function issuedInvoiceOf(
-  readers: IssuedInvoiceReaders & InvoiceDetailReaders,
+  readers: IssuedInvoiceReaders & InvoiceDetailReaders & { readonly invoiceById: InvoiceById },
   invoiceId: string,
   payerCompanyId: string | null,
 ): Promise<IssuedInvoiceView> {
-  const invoice = await readers.invoices.byId(invoiceId);
+  const invoice = await invoiceOfRecord(await readers.invoiceById.byId(invoiceId));
   if (
     invoice === null ||
     (payerCompanyId !== null && invoice.toState().buyer.companyId !== payerCompanyId)

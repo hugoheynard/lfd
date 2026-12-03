@@ -20,7 +20,7 @@ import {
   FixedInvoicePeriods,
   SEPTEMBER_2026,
   FixedPayerContacts,
-  MemoryInvoiceReader,
+  MemoryInvoiceById,
 } from "./issued-invoice-doubles.js";
 
 /** Comparé au tampon du fait seulement, jamais au mur. */
@@ -87,7 +87,7 @@ function setup(
   const sites = new FixedSites(options.sites ?? []);
   const payerId = invoice.toState().buyer.companyId;
   const sender = new InvoiceNoticeSender(
-    new MemoryInvoiceReader([invoice]),
+    new MemoryInvoiceById([invoice]),
     new FixedInvoicePeriods(new Map([[invoice.id, options.period ?? SEPTEMBER_2026]])),
     new FixedPayerContacts(
       new Map([

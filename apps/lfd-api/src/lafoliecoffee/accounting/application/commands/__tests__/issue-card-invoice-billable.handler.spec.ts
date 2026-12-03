@@ -1,3 +1,4 @@
+import { memoryReadiness } from "../../../../../invoicing/channels/__tests__/invoices-doubles.js";
 import { SELLER_FACTS } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
 import { UnsettledCardInvoicePreparationError } from "../../../domain/errors/card-invoice-errors.js";
 import {
@@ -130,6 +131,7 @@ describe("prepareCardInvoice — sans solde", () => {
       creditors: new FixedCreditors(CREDITOR),
       issuers: new FixedIssuers([SELLER_FACTS]),
       buyers: new FixedBuyers(),
+      readiness: memoryReadiness(),
     };
 
     await expect(

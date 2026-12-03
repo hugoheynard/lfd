@@ -7,7 +7,7 @@ import {
 } from "../../../../platform/outbox/durable-handler.js";
 import { INVOICE_ISSUED, InvoiceIssuedFact } from "../../../../invoicing/channels/facts/index.js";
 import { EInvoiceTransport } from "../../domain/ports/e-invoice-transport.js";
-import { InvoiceReader } from "../../../../invoicing/channels/readings/index.js";
+import { InvoiceById, invoiceOfRecord } from "../../../../invoicing/channels/readings/index.js";
 import { dueFactsOf } from "../../../../invoicing/channels/documents/index.js";
 import { isPublicInvoice } from "../../../../invoicing/channels/documents/index.js";
 
@@ -26,13 +26,13 @@ export const TRANSMIT_PUBLIC_INVOICE = "accounting.transmit-public-invoice";
 @DurableHandler({ type: INVOICE_ISSUED, subscriber: TRANSMIT_PUBLIC_INVOICE })
 export class TransmitPublicInvoice implements DurableSubscriber {
   constructor(
-    private readonly invoices: InvoiceReader,
+    private readonly invoices: InvoiceById,
     private readonly transport: EInvoiceTransport,
   ) {}
 
   async handle(delivery: DurableDelivery): Promise<void> {
     const fact = InvoiceIssuedFact.fromPayload(delivery.payload);
-    const invoice = await this.invoices.byId(fact.invoiceId);
+    const invoice = await invoiceOfRecord(await this.invoices.byId(fact.invoiceId));
     if (invoice === null) {
       return;
     }

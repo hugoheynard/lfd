@@ -10,6 +10,7 @@
  * - `InvoiceRecap` — les pièces émises entre deux jours ;
  * - `IssuedCreditNotes` — les avoirs émis dans une période ;
  * - `IssuerSettings` — les réglages d'émission de plusieurs sociétés ;
+ * - `IssuanceReadiness` — ce qui manque aux parties d'une facture, sans émettre ;
  * - `InvoiceDownloads` — qui a téléchargé chaque pièce, et quand ;
  * - `BuyerFormInvoices` — les factures dont l'acheteur a une forme juridique donnée ;
  * - `TransferInvoiceCandidates` — les factures au virement à rapprocher.
@@ -24,6 +25,7 @@ export { InvoiceDownloads, type InvoiceDownloadEntry } from "./invoice-downloads
 export { InvoiceById } from "./invoice-by-id.js";
 export { InvoiceHeaders } from "./invoice-headers.js";
 export { InvoiceRecap } from "./invoice-recap.js";
+export { IssuanceReadiness, type IssuanceReadinessQuery } from "./issuance-readiness.js";
 export type { InvoiceHeader, InvoiceRecord, InvoiceReferenceRecord } from "./invoice-record.js";
 export { IssuedCreditNotes } from "./issued-credit-notes.js";
 export { IssuerSettings, type IssuerSettingsRecord } from "./issuer-settings.js";
@@ -35,12 +37,10 @@ export {
 } from "./transfer-invoice-candidates.js";
 
 /**
- * Les pièces rebâties en agrégats, à lire par leurs getters : `InvoiceReader`
- * (une pièce, celles d'un payeur, celles d'une société pour une année) et
- * `invoicesOfRecords`, qui relit les enregistrements des lectures nommées.
+ * Les pièces rebâties en agrégats, à lire par leurs getters :
+ * `invoicesOfRecords` relit les enregistrements des lectures nommées.
  * Les déclarations de règlement sont au bloc ; il en publie la lecture.
  */
-export { InvoiceReader } from "../../invoice/domain/ports/invoice.reader.js";
 export {
   invoiceOfRecord,
   invoicesOfRecords,

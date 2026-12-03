@@ -14,6 +14,8 @@ import type { ComposedInvoiceSeller } from "../../invoice/domain/services/invoic
 import { InvoiceNumbering } from "../../numbering/domain/ports/invoice-numbering.js";
 import { InvoiceNumber } from "../../numbering/domain/value-objects/invoice-number.js";
 import type { Invoices } from "../requests/invoices.js";
+import type { IssuanceReadiness } from "../readings/issuance-readiness.js";
+import { SellerIssuanceReadiness } from "../../invoice/application/seller-issuance-readiness.js";
 
 /**
  * **Les doublés du canal des demandes** : l'émission réelle du bloc, sur une
@@ -116,4 +118,11 @@ export function memoryInvoices(ports: MemoryIssuancePorts): Invoices {
     durable,
     ids,
   );
+}
+
+/** Les manques des parties, jugés sur le vendeur des specs (celui des fixtures par défaut). */
+export function memoryReadiness(
+  sellers: InvoiceSellerSource = new FixedSellerSource(),
+): IssuanceReadiness {
+  return new SellerIssuanceReadiness(sellers);
 }
