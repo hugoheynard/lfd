@@ -5,7 +5,7 @@ import type { FrozenLinePriceTrace } from "../domain/services/invoice-dossier.ty
 import {
   promotionPriceDiscountOf,
   type InvoicePriceDiscount,
-} from "../domain/services/invoice-price-discount.js";
+} from "../../../invoicing/documents/domain/services/invoice-price-discount.js";
 
 /**
  * Les colonnes de la trace de prix d'une ligne de commande que la facture lit

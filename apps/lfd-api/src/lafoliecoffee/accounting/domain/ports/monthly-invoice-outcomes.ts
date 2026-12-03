@@ -1,4 +1,4 @@
-import type { InvoiceBudgetCommitment } from "../value-objects/invoice-budget-commitment.js";
+import type { InvoiceBudgetCommitment } from "../../../../invoicing/invoice/domain/value-objects/invoice-budget-commitment.js";
 
 /** Ce que la facture du mois retient d'un payeur. */
 export interface MonthlyInvoiceOutcomeKey {

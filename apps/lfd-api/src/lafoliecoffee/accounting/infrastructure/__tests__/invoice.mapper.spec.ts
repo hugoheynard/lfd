@@ -1,17 +1,21 @@
 import { z } from "zod";
 
 import { Prisma } from "../../../../platform/database/client/client.js";
-import { Invoice } from "../../domain/entities/invoice.js";
+import { Invoice } from "../../../../invoicing/invoice/domain/entities/invoice.js";
 import {
   breakdownOf,
   issuedInvoice,
   issueInput,
   line,
-} from "../../domain/entities/__tests__/invoice-fixtures.js";
-import { UnreadableInvoiceError } from "../../domain/errors/invoice-errors.js";
+} from "../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
+import { UnreadableInvoiceError } from "../../../../invoicing/invoice/domain/errors/invoice-errors.js";
 import { invoiceDocumentLinesOf } from "../../domain/services/invoice-document-lines.js";
-import { InvoiceNumber } from "../../domain/value-objects/invoice-number.js";
-import { toInvoice, toInvoiceCreate, type InvoiceRow } from "../invoice.mapper.js";
+import { InvoiceNumber } from "../../../../invoicing/numbering/domain/value-objects/invoice-number.js";
+import {
+  toInvoice,
+  toInvoiceCreate,
+  type InvoiceRow,
+} from "../../../../invoicing/invoice/infrastructure/invoice.mapper.js";
 
 /**
  * Le mapper de la facture émise (lot E2) : ce qu'il écrit se relit à

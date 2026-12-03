@@ -3,7 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../../../../platform/database/prisma.service.js";
 import type { InvoiceableOrder } from "../../domain/services/monthly-invoicing.js";
 import type { InvoicingProgress } from "../../domain/services/pending-order-cycle.js";
-import { budgetCommitmentOf } from "../../domain/value-objects/invoice-budget-commitment.js";
+import { budgetCommitmentOf } from "../../../../invoicing/invoice/domain/value-objects/invoice-budget-commitment.js";
 import { invoicingProgress } from "../../infrastructure/cycle-order-membership.js";
 import {
   readInvoicingBase,

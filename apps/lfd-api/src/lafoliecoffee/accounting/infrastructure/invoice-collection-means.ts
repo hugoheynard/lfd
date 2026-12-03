@@ -1,6 +1,6 @@
-import { SEPA_CREDIT_TRANSFER } from "../domain/entities/invoice.types.js";
+import { SEPA_CREDIT_TRANSFER } from "../../../invoicing/invoice/domain/entities/invoice.types.js";
 import type { CollectionMeans } from "../domain/value-objects/collection-means.js";
-import { invoicePaymentMeansSchema } from "./invoice-json.schema.js";
+import { invoicePaymentMeansSchema } from "../../../invoicing/invoice/infrastructure/invoice-json.schema.js";
 
 /**
  * **Le moyen d'encaissement qu'une facture a figé** (plan

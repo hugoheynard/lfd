@@ -2,7 +2,7 @@ import { instantToLocal } from "@lfd/contracts";
 
 import { BusinessError, DomainError } from "../../../platform/shared/errors/app-error.js";
 import { UnsettledCardInvoicePreparationError } from "../domain/errors/card-invoice-errors.js";
-import { InvoiceIssuanceBlockedError } from "../domain/errors/invoice-errors.js";
+import { InvoiceIssuanceBlockedError } from "../domain/errors/invoice-issuance-blocked.error.js";
 import type { CardInvoiceOutcomeKey } from "../domain/ports/card-invoice-outcomes.js";
 import type { CreditorReader } from "../domain/ports/creditor.reader.js";
 import type { InvoiceIssuersReader } from "../domain/ports/invoice-issuers.reader.js";

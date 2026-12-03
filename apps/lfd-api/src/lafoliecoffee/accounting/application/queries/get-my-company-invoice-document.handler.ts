@@ -5,7 +5,10 @@ import { InvoiceNotFoundError } from "../../domain/errors/invoice-access-errors.
 import { CompanyInvoicesReader } from "../../domain/ports/company-invoices.reader.js";
 import { UnpaidAccessReader } from "../../domain/ports/unpaid-access.reader.js";
 import { ensureInvoiceAccess } from "../../domain/services/invoice-access.js";
-import { type InvoiceDocument, readInvoiceDocument } from "../invoice-document-support.js";
+import {
+  type InvoiceDocument,
+  readInvoiceDocument,
+} from "../../../../invoicing/documents/application/invoice-document-support.js";
 import { GetMyCompanyInvoiceDocumentQuery } from "./issued-invoice-queries.js";
 
 /**

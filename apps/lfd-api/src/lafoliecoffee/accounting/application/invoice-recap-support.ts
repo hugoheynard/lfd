@@ -8,13 +8,13 @@ import type {
   InvoiceRecapUnpaidReason,
 } from "@lfd/contracts";
 
-import type { Invoice } from "../domain/entities/invoice.js";
+import type { Invoice } from "../../../invoicing/invoice/domain/entities/invoice.js";
 import {
   BANK_CARD,
   SEPA_CREDIT_TRANSFER,
   SEPA_DIRECT_DEBIT,
   type InvoicePaymentMeans,
-} from "../domain/entities/invoice.types.js";
+} from "../../../invoicing/invoice/domain/entities/invoice.types.js";
 import type { BillingCycle } from "../domain/services/billing-cycle.js";
 import { periodLabelOf, periodMonthOf } from "../domain/services/invoicing-closures.js";
 

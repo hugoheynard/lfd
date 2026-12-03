@@ -4,7 +4,7 @@ import { inMemoryIntents } from "../../../../../platform/intent/__tests__/in-mem
 import { SealingIntentLedger } from "../../../../../platform/intent/__tests__/sealing-intent-ledger.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import type { StatementBuyer } from "../../../domain/entities/billing-statement.js";
-import { SELLER_FACTS } from "../../../domain/entities/__tests__/invoice-fixtures.js";
+import { SELLER_FACTS } from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
 import {
   QuotedOrdersCommitment,
   type QuotedCommitmentReceipt,

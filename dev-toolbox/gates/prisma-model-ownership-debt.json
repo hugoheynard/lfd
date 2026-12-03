@@ -1,5 +1,5 @@
 {
-  "$comment": "Modèles promis à un bloc qui ne les écrit pas encore (`declaredOwners`), et fichiers hors du bloc qui les touchent encore (`files`, dette décroissante : un fichier neuf échoue, un fichier nettoyé qui reste inscrit échoue). Depuis B5 (plan-bloc-invoicing.md, § 9), les tables de la facture sont déclarées au bloc `invoicing` : les lecteurs de l'application passent par ses lectures nommées (`invoicing/channels/readings/`), et ne restent ici que les fichiers qui les ÉCRIVENT, que B6 déménage. `invoice_order` est déclarée à l'application : personne ne l'écrit par son délégué (elle naît sous `invoice`), et sans propriétaire la porte ne verrait pas sa clé vers `invoice`. `foreignKeys` : les clés étrangères déclarées qui vont d'un bloc à un autre, chacune `{ key, since, reason }` (plan-bloc-invoicing.md, § 7).",
+  "$comment": "Modèles promis à un bloc qui ne les écrit pas encore (`declaredOwners`), et fichiers hors du bloc qui les touchent encore (`files`, dette décroissante : un fichier neuf échoue, un fichier nettoyé qui reste inscrit échoue). Depuis B5 (plan-bloc-invoicing.md, § 9), les tables de la facture sont déclarées au bloc `invoicing` : les lecteurs de l'application passent par ses lectures nommées (`invoicing/channels/readings/`), et ne reste ici que le lecteur des téléchargements du récapitulatif, que le canal remplacera. `invoice_order` est déclarée à l'application : personne ne l'écrit par son délégué (elle naît sous `invoice`), et sans propriétaire la porte ne verrait pas sa clé vers `invoice`. `foreignKeys` : les clés étrangères déclarées qui vont d'un bloc à un autre, chacune `{ key, since, reason }` (plan-bloc-invoicing.md, § 7).",
   "declaredOwners": {
     "invoice": {
       "block": "invoicing",
@@ -43,27 +43,8 @@
     }
   },
   "files": {
-    "invoice": [
-      "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-invoice-issuer-settings.repository.ts",
-      "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-invoice.repository.ts",
-      "apps/lfd-api/src/lafoliecoffee/accounting/legacy-v1/conversion/convert-v1.ts"
-    ],
-    "invoiceNumberCounter": [
-      "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-invoice-numbering.ts"
-    ],
-    "invoiceIssuer": [
-      "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-invoice-issuer-settings.repository.ts",
-      "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-invoice-numbering.ts"
-    ],
-    "invoicePaymentDeclaration": [
-      "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-invoice-payment-declarations.ts"
-    ],
     "invoiceDocumentDownload": [
-      "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-invoice-download-log.ts",
       "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-invoice-downloads.reader.ts"
-    ],
-    "invoiceReference": [
-      "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/invoice.mapper.ts"
     ]
   },
   "foreignKeys": [

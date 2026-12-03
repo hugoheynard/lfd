@@ -1,22 +1,28 @@
-import { InvoiceSellerSource } from "../../../domain/ports/invoice-seller-source.js";
+import { InvoiceSellerSource } from "../../../../../invoicing/invoice/domain/ports/invoice-seller-source.js";
 import type { UnitOfWork } from "../../../../../platform/database/unit-of-work.js";
 import type { DomainEventPublisher } from "../../../../../platform/events/domain-event-publisher.js";
 import type { DurablePublisher } from "../../../../../platform/outbox/durable-publisher.js";
 import type { Clock } from "../../../../../platform/time/clock.js";
-import type { InvoiceNumbering } from "../../../domain/ports/invoice-numbering.js";
-import type { InvoiceRepository } from "../../../domain/ports/invoice.repository.js";
+import type { InvoiceNumbering } from "../../../../../invoicing/numbering/domain/ports/invoice-numbering.js";
+import type { InvoiceRepository } from "../../../../../invoicing/invoice/domain/ports/invoice.repository.js";
 import { UlidSequence } from "../../commands/__tests__/collection-doubles.js";
-import { InvoiceIssuer } from "../invoice-issuer.js";
+import { InvoiceIssuer } from "../../../../../invoicing/invoice/application/invoice-issuer.js";
 import { OrderInvoiceRequests } from "../order-invoice-requests.js";
-import type { InvoiceRequest } from "../../../domain/entities/invoice-request.js";
-import type { Invoice, IssueInvoiceInput } from "../../../domain/entities/invoice.js";
+import type { InvoiceRequest } from "../../../../../invoicing/invoice/domain/entities/invoice-request.js";
+import type {
+  Invoice,
+  IssueInvoiceInput,
+} from "../../../../../invoicing/invoice/domain/entities/invoice.js";
 import {
   InvoiceOrderIdsReader,
   InvoiceOrderLinks,
 } from "../../../domain/ports/invoice-order-links.js";
 import type { CitedOrder } from "../../../domain/services/guarded-order-references.js";
-import { SELLER, SELLER_FACTS } from "../../../domain/entities/__tests__/invoice-fixtures.js";
-import type { ComposedInvoiceSeller } from "../../../domain/services/invoice-seller-composition.js";
+import {
+  SELLER,
+  SELLER_FACTS,
+} from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
+import type { ComposedInvoiceSeller } from "../../../../../invoicing/invoice/domain/services/invoice-seller-composition.js";
 
 /** Le vendeur des specs : l'entité des fixtures, ou un autre qu'on lui donne. */
 export class FixedSellerSource extends InvoiceSellerSource {

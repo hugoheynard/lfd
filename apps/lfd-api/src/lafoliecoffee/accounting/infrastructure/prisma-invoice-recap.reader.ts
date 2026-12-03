@@ -7,7 +7,7 @@ import {
   type RecapCollection,
   type RecapInvoice,
 } from "../domain/ports/invoice-recap.reader.js";
-import { invoicesOfRecords } from "./invoice-records.js";
+import { invoicesOfRecords } from "../../../invoicing/invoice/infrastructure/invoice-records.js";
 import { LIVE_BATCH_STATUS } from "./live-batch-status.js";
 
 /**

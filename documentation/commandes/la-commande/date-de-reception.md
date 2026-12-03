@@ -97,7 +97,7 @@ une heure de Paris et rendrait le jour de la session.
 | `src/lafoliecoffee/accounting/infrastructure/prisma-unconfirmed-deliveries.reader.ts` | « Bons à constater » : pas de date égale pas remis                  |
 | `src/lafoliecoffee/accounting/infrastructure/prisma-procedure-orders.reader.ts`       | statut de l'onglet Factures                                         |
 | `src/lafoliecoffee/accounting/application/card-invoice-support.ts`                    | facture carte : lit la colonne, sans recalcul                       |
-| `src/lafoliecoffee/accounting/domain/services/facturx-xml.ts`, `facturx-mentions.ts`  | BT-72 `ActualDeliverySupplyChainEvent` et « reçue le … »            |
+| `src/invoicing/documents/domain/services/facturx-xml.ts`, `facturx-mentions.ts`       | BT-72 `ActualDeliverySupplyChainEvent` et « reçue le … »            |
 
 **La copie figée** : `invoice_order.received_on` est écrite à l'émission et ne
 bouge plus. Une ligne émise avant le lot ZL garde `NULL` et ses mentions sans

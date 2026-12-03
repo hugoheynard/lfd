@@ -9,7 +9,7 @@ import {
 import type { CollectionCalendarReader } from "../domain/ports/collection-calendar.reader.js";
 import type { CompanyNamesReader } from "../domain/ports/company-names.reader.js";
 import type { CountedLotInputsReader } from "../domain/ports/counted-lot-inputs.reader.js";
-import { COMMERCIAL_INVOICE } from "../domain/entities/invoice.types.js";
+import { COMMERCIAL_INVOICE } from "../../../invoicing/invoice/domain/entities/invoice.types.js";
 import { invoiceCollectionMeansOf } from "./invoice-collection-means.js";
 import type { BillingFollow } from "../domain/ports/statement-billing.reader.js";
 import type { CollectableInvoice } from "../domain/services/collection-assembly.js";

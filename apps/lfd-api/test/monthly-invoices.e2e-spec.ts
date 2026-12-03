@@ -34,8 +34,8 @@ import {
   type StatementCyclesView,
 } from "@lfd/contracts";
 
-import { Invoice } from "../src/lafoliecoffee/accounting/domain/entities/invoice.js";
-import { InvoiceReader } from "../src/lafoliecoffee/accounting/domain/ports/invoice.reader.js";
+import { Invoice } from "../src/invoicing/invoice/domain/entities/invoice.js";
+import { InvoiceReader } from "../src/invoicing/invoice/domain/ports/invoice.reader.js";
 import { nextClosureAfter } from "../src/lafoliecoffee/accounting/domain/services/billing-cycle.js";
 import {
   invoicingMomentOf,
@@ -61,7 +61,7 @@ import {
 import { placeServedOrder, type ServedOrder, type ServedOrderSeed } from "./served-order.js";
 import { TEST_RECOMPUTE_TOKEN } from "./setup-env.js";
 import { INTENT_KEY, freshIntent } from "./intent-key.js";
-import { invoiceDocumentOf } from "../src/lafoliecoffee/accounting/domain/services/invoice-document-of.js";
+import { invoiceDocumentOf } from "../src/invoicing/documents/domain/services/invoice-document-of.js";
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;

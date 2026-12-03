@@ -13,19 +13,19 @@
  * dates d'émission ne sont comparées qu'entre elles, jamais à l'horloge.
  */
 import { invoiceDocumentLinesOf } from "../src/lafoliecoffee/accounting/domain/services/invoice-document-lines.js";
-import { InvoiceRequestRefusedError } from "../src/lafoliecoffee/accounting/domain/errors/invoice-request-refused.error.js";
+import { InvoiceRequestRefusedError } from "../src/invoicing/invoice/domain/errors/invoice-request-refused.error.js";
 import { issueHandBuilt } from "./hand-built-invoice.js";
-import { InvoiceFontsUnavailableError } from "../src/lafoliecoffee/accounting/domain/errors/invoice-document-errors.js";
+import { InvoiceFontsUnavailableError } from "../src/invoicing/documents/domain/errors/invoice-document-errors.js";
 import {
   InvoiceFontSource,
   type InvoicePdfFonts,
-} from "../src/lafoliecoffee/accounting/domain/ports/invoice-font-source.js";
-import { Invoice } from "../src/lafoliecoffee/accounting/domain/entities/invoice.js";
+} from "../src/invoicing/documents/domain/ports/invoice-font-source.js";
+import { Invoice } from "../src/invoicing/invoice/domain/entities/invoice.js";
 import {
   breakdownOf,
   issueInput,
   line,
-} from "../src/lafoliecoffee/accounting/domain/entities/__tests__/invoice-fixtures.js";
+} from "../src/invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
 import {
   referenceOf,
   type CitedOrder,
@@ -33,10 +33,10 @@ import {
 import {
   InvoiceDocumentAlreadyAttachedError,
   InvoiceIssuedBeforePreviousError,
-} from "../src/lafoliecoffee/accounting/domain/errors/invoice-errors.js";
-import { InvoiceReader } from "../src/lafoliecoffee/accounting/domain/ports/invoice.reader.js";
-import { InvoiceRepository } from "../src/lafoliecoffee/accounting/domain/ports/invoice.repository.js";
-import type { InvoiceNumber } from "../src/lafoliecoffee/accounting/domain/value-objects/invoice-number.js";
+} from "../src/invoicing/invoice/domain/errors/invoice-errors.js";
+import { InvoiceReader } from "../src/invoicing/invoice/domain/ports/invoice.reader.js";
+import { InvoiceRepository } from "../src/invoicing/invoice/domain/ports/invoice.repository.js";
+import type { InvoiceNumber } from "../src/invoicing/numbering/domain/value-objects/invoice-number.js";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { INTENT_KEY, freshIntent } from "./intent-key.js";

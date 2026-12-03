@@ -6,7 +6,7 @@ import {
 } from "../../../domain/ports/unpaid-transfer-invoices.reader.js";
 import { ListUnpaidTransferInvoicesHandler } from "../list-unpaid-transfer-invoices.handler.js";
 import { ListUnpaidTransferInvoicesQuery } from "../list-unpaid-transfer-invoices.query.js";
-import { NOT_DEPOSITED } from "../../../domain/services/public-invoice-due.js";
+import { NOT_DEPOSITED } from "../../../../../invoicing/documents/domain/services/public-invoice-due.js";
 
 /** Horloge FIXE : le 20 novembre 2026 à 10 h à Paris. */
 const NOW = new Date("2026-11-20T09:00:00.000Z");

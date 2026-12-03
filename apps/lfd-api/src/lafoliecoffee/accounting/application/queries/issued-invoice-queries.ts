@@ -45,11 +45,6 @@ export class GetMyCompanyInvoiceDocumentQuery {
   ) {}
 }
 
-/** Le PDF rangé d'une pièce, depuis la comptabilité du back-office (E3b). */
-export class GetIssuedInvoiceDocumentQuery {
-  constructor(readonly invoiceId: string) {}
-}
-
 /**
  * Le zip de « Mes factures » (P2) : les PDF rangés des pièces filtrées, ou
  * d'une sélection — le mur de la liste, et un zip entier ou un refus.

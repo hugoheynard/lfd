@@ -1,16 +1,16 @@
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { RecordingPublisher } from "../../../../../platform/events/__tests__/recording-publisher.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
-import { LegalEntityNotFoundError } from "../../../domain/errors/accounting-errors.js";
+import { LegalEntityNotFoundError } from "../../../../../invoicing/issuer/domain/errors/issuer-errors.js";
 import {
   InvalidInvoicePrefixError,
   InvoicePrefixIsFrozenError,
   InvoicePrefixTakenError,
-} from "../../../domain/errors/invoice-errors.js";
-import { ACCOUNTING_FACTS } from "../../../domain/events/accounting-facts.js";
-import { InvoiceIssuerSettings } from "../../../domain/entities/invoice-issuer-settings.js";
-import { SetInvoicePrefixCommand } from "../legal-entity-commands.js";
-import { SetInvoicePrefixHandler } from "../set-invoice-prefix.handler.js";
+} from "../../../../../invoicing/invoice/domain/errors/invoice-errors.js";
+import { ISSUER_FACTS } from "../../../../../invoicing/invoice/domain/events/invoicing-facts.js";
+import { InvoiceIssuerSettings } from "../../../../../invoicing/issuer/domain/entities/invoice-issuer-settings.js";
+import { SetInvoicePrefixCommand } from "../../../../../invoicing/issuer/application/commands/issuer-commands.js";
+import { SetInvoicePrefixHandler } from "../../../../../invoicing/issuer/application/commands/set-invoice-prefix.handler.js";
 import { InMemoryInvoiceIssuerSettings } from "../../__tests__/entity-settings-doubles.js";
 import {
   declaredEntity,
@@ -78,7 +78,7 @@ describe("SetInvoicePrefixHandler (lot ZA)", () => {
     expect(issuers.rows.get("le1")?.toPersistence().invoicePrefix).toBe("LFD");
     expect(events.traced.map((event) => event.journalFact())).toEqual([
       expect.objectContaining({
-        type: ACCOUNTING_FACTS.invoicePrefixSet,
+        type: ISSUER_FACTS.invoicePrefixSet,
         subjectId: "le1",
         occurredAt: NOW,
         payload: { subjectLabel: "La Folie Douce", from: null, to: "LFD" },

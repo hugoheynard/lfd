@@ -1,6 +1,6 @@
-import { InvoiceIssuanceBlockedError } from "../../errors/invoice-errors.js";
+import { InvoiceIssuanceBlockedError } from "../../errors/invoice-issuance-blocked.error.js";
 import { guarded } from "./guarded-fixtures.js";
-import { issueInput } from "../../entities/__tests__/invoice-fixtures.js";
+import { issueInput } from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
 import { simulateInvoiceDossier } from "../invoice-dossier.js";
 import { invoiceFromDossier, type InvoiceFromDossierInput } from "../invoice-from-dossier.js";
 import { frozenOrder } from "./collection-fixtures.js";

@@ -2,9 +2,9 @@ import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import {
   InvalidLegalEntityError,
   LegalEntityNotFoundError,
-} from "../../../domain/errors/accounting-errors.js";
-import { SetTransferDueDaysCommand } from "../legal-entity-commands.js";
-import { SetTransferDueDaysHandler } from "../set-transfer-due-days.handler.js";
+} from "../../../../../invoicing/issuer/domain/errors/issuer-errors.js";
+import { SetTransferDueDaysCommand } from "../../../../../invoicing/issuer/application/commands/issuer-commands.js";
+import { SetTransferDueDaysHandler } from "../../../../../invoicing/issuer/application/commands/set-transfer-due-days.handler.js";
 import {
   declaredEntity,
   SettingSteps,

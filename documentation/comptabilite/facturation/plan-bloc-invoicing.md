@@ -83,7 +83,7 @@ facturation (`invoice-lines`, `invoice-substitution-mentions`,
 `frozen-invoice-order.mapper`, `prisma-invoice-dossier.reader`).
 
 **L'émission.** `InvoiceIssuer.issue({ legalEntityId, issuedOn, draft })`
-(`application/services/invoice-issuer.ts`) prend le numéro, appelle
+(`invoicing/invoice/application/invoice-issuer.ts`) prend le numéro, appelle
 `draft(number)` qui construit l'agrégat, l'écrit, et pose le fait durable,
 dans une unité de travail. **Quatre** appelants :
 `issue-monthly-invoices.handler.ts`, `issue-card-invoice.handler.ts`,

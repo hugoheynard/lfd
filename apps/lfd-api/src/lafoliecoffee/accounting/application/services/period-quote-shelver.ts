@@ -6,7 +6,7 @@ import { PointageReader } from "../../adjustments/domain/ports/pointage.reader.j
 import { IdGenerator } from "../../../../platform/id/id-generator.js";
 import { DurablePublisher } from "../../../../platform/outbox/durable-publisher.js";
 import { PeriodQuote } from "../../domain/entities/period-quote.js";
-import { InvoiceIssuanceBlockedError } from "../../domain/errors/invoice-errors.js";
+import { InvoiceIssuanceBlockedError } from "../../domain/errors/invoice-issuance-blocked.error.js";
 import { PeriodQuoteOrdersTakenError } from "../../domain/errors/period-quote-errors.js";
 import { PeriodQuoteIssuedFact } from "../../domain/events/period-quote-issued.fact.js";
 import { CancelledOrdersReader } from "../../domain/ports/cancelled-orders.reader.js";

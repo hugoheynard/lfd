@@ -1,4 +1,4 @@
-import { SELLER_FACTS } from "../../domain/entities/__tests__/invoice-fixtures.js";
+import { SELLER_FACTS } from "../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
 import { LegalEntityNotFoundError } from "../../domain/errors/accounting-errors.js";
 import { NotTheInvoicingEntityError } from "../../domain/errors/monthly-invoice-errors.js";
 import type { BillingCycle } from "../../domain/services/billing-cycle.js";

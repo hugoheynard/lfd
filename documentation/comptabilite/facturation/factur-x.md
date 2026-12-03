@@ -55,13 +55,13 @@ champ de TVA mêlées à d'autres taux, sous-traitance, mandat).
 
 ## 3. Ce que le code produit (lu le 2026-10-22)
 
-| Élément                    | Valeur                                                                                                                    | Où                                                                         |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| Syntaxe                    | CII D16B                                                                                                                  | `apps/lfd-api/src/lafoliecoffee/accounting/domain/services/facturx-xml.ts` |
-| Profil dans le XML (BT-24) | `urn:cen.eu:en16931:2017`                                                                                                 | `facturx-xml.ts`, `FACTURX_EN16931_PROFILE`                                |
-| Profil dans le XMP         | `ConformanceLevel` = `EN 16931`, espace `…:invoice:1p0#`                                                                  | `facturx-xmp.ts`                                                           |
-| Contenant                  | PDF/A-3**b** (pas « a » : `pdfkit` ne balise pas le document)                                                             | `facturx-pdf-document.ts`                                                  |
-| Version Factur-X visée     | 1.07 dans les commentaires ; la FNFE-MPE publie 1.08 (en vigueur depuis le 15/01/2026, compatible D16B) et annonce 1.09.2 | à trancher par le lot de conformité                                        |
+| Élément                    | Valeur                                                                                                                    | Où                                                                    |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Syntaxe                    | CII D16B                                                                                                                  | `apps/lfd-api/src/invoicing/documents/domain/services/facturx-xml.ts` |
+| Profil dans le XML (BT-24) | `urn:cen.eu:en16931:2017`                                                                                                 | `facturx-xml.ts`, `FACTURX_EN16931_PROFILE`                           |
+| Profil dans le XMP         | `ConformanceLevel` = `EN 16931`, espace `…:invoice:1p0#`                                                                  | `facturx-xmp.ts`                                                      |
+| Contenant                  | PDF/A-3**b** (pas « a » : `pdfkit` ne balise pas le document)                                                             | `facturx-pdf-document.ts`                                             |
+| Version Factur-X visée     | 1.07 dans les commentaires ; la FNFE-MPE publie 1.08 (en vigueur depuis le 15/01/2026, compatible D16B) et annonce 1.09.2 | à trancher par le lot de conformité                                   |
 
 ## 4. Les arrondis — par ligne, ou un seul à la fin ?
 
@@ -118,7 +118,7 @@ sequenceDiagram
 
 - **Le XML est une fonction pure de la pièce** (pas d'horloge, pas d'entrée-
   sortie) : `domain/services/`. Le PDF, le stockage et l'événement sont dans
-  `application/services/invoice-document-renderer.ts`.
+  `invoicing/documents/application/invoice-document-renderer.ts`.
 - **Rendu une fois, gardé ensuite** : une pièce qui a déjà sa clé de document
   est relue, jamais régénérée ; l'empreinte SHA-256 est gardée avec elle.
 - **Le transport vers la plateforme agréée est un port**

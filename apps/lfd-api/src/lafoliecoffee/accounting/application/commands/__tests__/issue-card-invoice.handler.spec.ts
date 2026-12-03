@@ -1,4 +1,4 @@
-import { SELLER_FACTS } from "../../../domain/entities/__tests__/invoice-fixtures.js";
+import { SELLER_FACTS } from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
 import { linkedOrderIds } from "../../services/__tests__/invoice-issuer-doubles.js";
 import type { CardInvoiceCandidate } from "../../../domain/services/card-invoicing.js";
 import { frozenOrder } from "../../../domain/services/__tests__/collection-fixtures.js";

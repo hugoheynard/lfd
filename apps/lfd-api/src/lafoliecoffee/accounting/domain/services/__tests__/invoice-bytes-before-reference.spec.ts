@@ -1,11 +1,15 @@
 import { createHash } from "node:crypto";
 
-import { breakdownOf, issueInput, line } from "../../entities/__tests__/invoice-fixtures.js";
-import { Invoice } from "../../entities/invoice.js";
-import { renderFacturXml } from "../facturx-xml.js";
-import { renderInvoicePdf } from "../invoice-pdf.js";
+import {
+  breakdownOf,
+  issueInput,
+  line,
+} from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
+import { Invoice } from "../../../../../invoicing/invoice/domain/entities/invoice.js";
+import { renderFacturXml } from "../../../../../invoicing/documents/domain/services/facturx-xml.js";
+import { renderInvoicePdf } from "../../../../../invoicing/documents/domain/services/invoice-pdf.js";
 import { facturXSamples } from "./facturx-samples.js";
-import { TEST_FONTS } from "./invoice-fonts-fixture.js";
+import { TEST_FONTS } from "../../../../../invoicing/documents/domain/services/__tests__/invoice-fonts-fixture.js";
 
 /**
  * **Une pièce sans référence du client garde ses octets**

@@ -3,7 +3,7 @@ import { linkedOrderIds } from "./invoice-issuer-doubles.js";
 
 import { CustomerDocumentStore } from "../../../../../platform/storage/customer-document-store.js";
 import type { StoredDocument } from "../../../../../platform/storage/document-store.js";
-import type { Invoice } from "../../../domain/entities/invoice.js";
+import type { Invoice } from "../../../../../invoicing/invoice/domain/entities/invoice.js";
 import { ChorusDepositStandingsReader } from "../../../domain/ports/chorus-deposit-standings.reader.js";
 import { CompanyInvoicesReader } from "../../../domain/ports/company-invoices.reader.js";
 import { InvoicePeriodsReader } from "../../../domain/ports/invoice-periods.reader.js";
@@ -13,8 +13,8 @@ import {
 } from "../../../domain/ports/invoice-settlement-facts.reader.js";
 import { InvoiceTransferSettlementReader } from "../../../domain/ports/invoice-transfer-settlement.reader.js";
 import type { BillingCycle } from "../../../domain/services/billing-cycle.js";
-import type { ChorusDepositStanding } from "../../../domain/services/public-invoice-due.js";
-import { InvoiceReader } from "../../../domain/ports/invoice.reader.js";
+import type { ChorusDepositStanding } from "../../../../../invoicing/documents/domain/services/public-invoice-due.js";
+import { InvoiceReader } from "../../../../../invoicing/invoice/domain/ports/invoice.reader.js";
 import { PayerNoticeContactsReader } from "../../../domain/ports/payer-notice-contacts.reader.js";
 import {
   UnpaidAccessReader,

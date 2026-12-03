@@ -19,10 +19,10 @@ import type { MyShopQuoteView } from "@lfd/contracts";
 import { QueryBus } from "@nestjs/cqrs";
 
 import { QuoteMyShopCartQuery } from "../src/lafoliecoffee/orders/application/queries/quote-my-shop-cart.handler.js";
-import { issueInput } from "../src/lafoliecoffee/accounting/domain/entities/__tests__/invoice-fixtures.js";
-import { Invoice } from "../src/lafoliecoffee/accounting/domain/entities/invoice.js";
-import { facturXArithmeticViolations } from "../src/lafoliecoffee/accounting/domain/services/facturx-arithmetic.js";
-import { renderFacturXml } from "../src/lafoliecoffee/accounting/domain/services/facturx-xml.js";
+import { issueInput } from "../src/invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
+import { Invoice } from "../src/invoicing/invoice/domain/entities/invoice.js";
+import { facturXArithmeticViolations } from "../src/invoicing/documents/domain/services/facturx-arithmetic.js";
+import { renderFacturXml } from "../src/invoicing/documents/domain/services/facturx-xml.js";
 import { BASKET_PROMOTION_PREFIX } from "../src/lafoliecoffee/accounting/domain/services/invoice-discount-allowances.js";
 import { simulateInvoiceDossier } from "../src/lafoliecoffee/accounting/domain/services/invoice-dossier.js";
 import type { FrozenInvoiceOrder } from "../src/lafoliecoffee/accounting/domain/services/invoice-dossier.types.js";

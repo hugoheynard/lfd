@@ -7,15 +7,18 @@ import {
 } from "../../../invoicing/channels/readings/transfer-invoice-candidates.js";
 import { EntityNames } from "../../../legal-entities/channels/readings/entity-names.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
-import { COMMERCIAL_INVOICE, SEPA_CREDIT_TRANSFER } from "../domain/entities/invoice.types.js";
-import { UnreadableInvoiceError } from "../domain/errors/invoice-errors.js";
+import {
+  COMMERCIAL_INVOICE,
+  SEPA_CREDIT_TRANSFER,
+} from "../../../invoicing/invoice/domain/entities/invoice.types.js";
+import { UnreadableInvoiceError } from "../../../invoicing/invoice/domain/errors/invoice-errors.js";
 import {
   UnpaidTransferInvoicesReader,
   type UnpaidTransferFilter,
   type UnpaidTransferInvoice,
 } from "../domain/ports/unpaid-transfer-invoices.reader.js";
 import { chorusStandingOfRows } from "./chorus-deposit-rows.js";
-import { invoicePaymentMeansSchema } from "./invoice-json.schema.js";
+import { invoicePaymentMeansSchema } from "../../../invoicing/invoice/infrastructure/invoice-json.schema.js";
 import { invoicePayerOf } from "./invoice-payer-name.js";
 import {
   invoicesAsI,

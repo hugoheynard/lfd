@@ -1,6 +1,6 @@
-import { Invoice } from "../../../domain/entities/invoice.js";
+import { Invoice } from "../../../../../invoicing/invoice/domain/entities/invoice.js";
 import { linkOrders } from "../../services/__tests__/invoice-issuer-doubles.js";
-import { issueInput } from "../../../domain/entities/__tests__/invoice-fixtures.js";
+import { issueInput } from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
 import { RefundNotCreditedEvent } from "../../../domain/events/refund-not-credited.event.js";
 import { ReconcileRefundsCommand } from "../reconcile-refunds.command.js";
 import { cardWorld } from "./card-invoice-doubles.js";

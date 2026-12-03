@@ -1,6 +1,6 @@
 import type { InvoiceHeader } from "../../../invoicing/channels/readings/invoice-record.js";
 import { Prisma } from "../../../platform/database/client/client.js";
-import { COMMERCIAL_INVOICE } from "../domain/entities/invoice.types.js";
+import { COMMERCIAL_INVOICE } from "../../../invoicing/invoice/domain/entities/invoice.types.js";
 
 /**
  * **La trace du virement sur les bons**, pour la facture d'alias `i` : le

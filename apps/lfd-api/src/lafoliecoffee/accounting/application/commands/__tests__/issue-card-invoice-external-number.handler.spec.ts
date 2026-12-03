@@ -1,4 +1,4 @@
-import { renderFacturXml } from "../../../domain/services/facturx-xml.js";
+import { renderFacturXml } from "../../../../../invoicing/documents/domain/services/facturx-xml.js";
 import type { CardInvoiceCandidate } from "../../../domain/services/card-invoicing.js";
 import { frozenOrder } from "../../../domain/services/__tests__/collection-fixtures.js";
 import { IssueCardInvoiceCommand } from "../issue-card-invoice.command.js";

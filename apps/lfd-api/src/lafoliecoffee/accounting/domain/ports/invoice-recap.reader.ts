@@ -1,4 +1,4 @@
-import type { Invoice } from "../entities/invoice.js";
+import type { Invoice } from "../../../../invoicing/invoice/domain/entities/invoice.js";
 
 /** Le lot de prélèvement vivant qui encaisse une facture. */
 export interface RecapCollection {

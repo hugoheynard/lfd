@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { InvoiceHeaders } from "../../../invoicing/channels/readings/invoice-headers.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
-import { COMMERCIAL_INVOICE } from "../domain/entities/invoice.types.js";
+import { COMMERCIAL_INVOICE } from "../../../invoicing/invoice/domain/entities/invoice.types.js";
 import {
   ProcedureOrdersReader,
   type ProcedureOrderRow,

@@ -6,7 +6,7 @@ import {
   PeriodQuoteOutdatedError,
   PeriodQuoteSellerMissingError,
 } from "../../domain/errors/period-quote-errors.js";
-import { InvoiceFontSource } from "../../domain/ports/invoice-font-source.js";
+import { InvoiceFontSource } from "../../../../invoicing/documents/domain/ports/invoice-font-source.js";
 import { LegalEntityReader } from "../../domain/ports/legal-entity.reader.js";
 import { PeriodQuoteOrdersReader } from "../../domain/ports/period-quote-orders.reader.js";
 import { QuoteMercurialeReader } from "../../domain/ports/quote-mercuriale.reader.js";

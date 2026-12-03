@@ -13,7 +13,7 @@ import {
   isPublicInvoice,
   type ChorusDepositStanding,
   type DueInvoiceFacts,
-} from "../services/public-invoice-due.js";
+} from "../../../../invoicing/documents/domain/services/public-invoice-due.js";
 
 /** Ce que le staff note d'une facture sur le portail Chorus Pro. */
 export type ChorusDepositKind = "deposited" | "rejected" | "accepted";

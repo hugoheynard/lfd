@@ -16,12 +16,12 @@
  */
 import { CommandBus } from "@nestjs/cqrs";
 
-import { InvoiceReader } from "../src/lafoliecoffee/accounting/domain/ports/invoice.reader.js";
+import { InvoiceReader } from "../src/invoicing/invoice/domain/ports/invoice.reader.js";
 import {
   drawnUnicodeText,
   streamsWith,
 } from "../src/lafoliecoffee/accounting/domain/services/__tests__/pdf-objects.js";
-import { renderFacturXml } from "../src/lafoliecoffee/accounting/domain/services/facturx-xml.js";
+import { renderFacturXml } from "../src/invoicing/documents/domain/services/facturx-xml.js";
 import { MarkOrderFulfilledCommand } from "../src/lafoliecoffee/orders/application/commands/mark-order-fulfilled.command.js";
 import { CardProviders } from "../src/payment/card/domain/ports/card-providers.js";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
@@ -32,7 +32,7 @@ import { addBillingAddress, attachTo, createCompany, createUser } from "./factor
 import { cardPaid } from "./card-payments.js";
 import { cardGatewayDouble, pickupSite, placeOrder } from "./order-factory.js";
 import { INTENT_KEY, freshIntent } from "./intent-key.js";
-import { invoiceDocumentOf } from "../src/lafoliecoffee/accounting/domain/services/invoice-document-of.js";
+import { invoiceDocumentOf } from "../src/invoicing/documents/domain/services/invoice-document-of.js";
 
 const ENTITIES = "/admin/accounting/legal-entities";
 const STAFF = "staff-e2e";

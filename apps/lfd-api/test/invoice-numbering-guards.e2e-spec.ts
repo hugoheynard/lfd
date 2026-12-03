@@ -10,16 +10,16 @@
  * elles, jamais à l'horloge.
  */
 import { issueHandBuilt } from "./hand-built-invoice.js";
-import { Invoice } from "../src/lafoliecoffee/accounting/domain/entities/invoice.js";
-import { issueInput } from "../src/lafoliecoffee/accounting/domain/entities/__tests__/invoice-fixtures.js";
-import { InvoiceRequestRefusedError } from "../src/lafoliecoffee/accounting/domain/errors/invoice-request-refused.error.js";
-import { InvoiceFontsUnavailableError } from "../src/lafoliecoffee/accounting/domain/errors/invoice-document-errors.js";
+import { Invoice } from "../src/invoicing/invoice/domain/entities/invoice.js";
+import { issueInput } from "../src/invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
+import { InvoiceRequestRefusedError } from "../src/invoicing/invoice/domain/errors/invoice-request-refused.error.js";
+import { InvoiceFontsUnavailableError } from "../src/invoicing/documents/domain/errors/invoice-document-errors.js";
 import {
   InvoiceFontSource,
   type InvoicePdfFonts,
-} from "../src/lafoliecoffee/accounting/domain/ports/invoice-font-source.js";
-import { InvoiceNumber } from "../src/lafoliecoffee/accounting/domain/value-objects/invoice-number.js";
-import { toInvoiceCreate } from "../src/lafoliecoffee/accounting/infrastructure/invoice.mapper.js";
+} from "../src/invoicing/documents/domain/ports/invoice-font-source.js";
+import { InvoiceNumber } from "../src/invoicing/numbering/domain/value-objects/invoice-number.js";
+import { toInvoiceCreate } from "../src/invoicing/invoice/infrastructure/invoice.mapper.js";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { INTENT_KEY, freshIntent } from "./intent-key.js";

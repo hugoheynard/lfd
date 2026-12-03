@@ -1,8 +1,8 @@
 import { EntityCollectionSettings } from "../../domain/entities/entity-collection-settings.js";
-import { InvoiceIssuerSettings } from "../../domain/entities/invoice-issuer-settings.js";
+import { InvoiceIssuerSettings } from "../../../../invoicing/issuer/domain/entities/invoice-issuer-settings.js";
 import type { EntityRecord } from "../../../../legal-entities/channels/readings/entity-records.js";
 import { EntityCollectionSettingsRepository } from "../../domain/ports/entity-collection-settings.repository.js";
-import { InvoiceIssuerSettingsRepository } from "../../domain/ports/invoice-issuer-settings.repository.js";
+import { InvoiceIssuerSettingsRepository } from "../../../../invoicing/issuer/domain/ports/invoice-issuer-settings.repository.js";
 import type { LegalEntityRecord } from "../../domain/ports/legal-entity.reader.js";
 import { toLegalEntityRecord } from "../../infrastructure/legal-entity-record.js";
 

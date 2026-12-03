@@ -1,7 +1,7 @@
 import type { Buffer } from "node:buffer";
 
 import { DocumentStore } from "../../../../../platform/storage/document-store.js";
-import { issuedInvoice } from "../../../domain/entities/__tests__/invoice-fixtures.js";
+import { issuedInvoice } from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
 import { ChorusDeposit, type ChorusInvoiceFacts } from "../../../domain/entities/chorus-deposit.js";
 import {
   ChorusDepositInvoiceNotFoundError,
@@ -11,9 +11,9 @@ import { ChorusDepositRepository } from "../../../domain/ports/chorus-deposit.re
 import {
   type InvoicePdfFonts,
   InvoiceFontSource,
-} from "../../../domain/ports/invoice-font-source.js";
+} from "../../../../../invoicing/documents/domain/ports/invoice-font-source.js";
 import { EntityLogo } from "../../../../../legal-entities/channels/readings/entity-logo.js";
-import { TEST_FONTS } from "../../../domain/services/__tests__/invoice-fonts-fixture.js";
+import { TEST_FONTS } from "../../../../../invoicing/documents/domain/services/__tests__/invoice-fonts-fixture.js";
 import { drawnUnicodeText } from "../../../domain/services/__tests__/pdf-objects.js";
 import { MemoryInvoiceReader } from "../../services/__tests__/issued-invoice-doubles.js";
 import { GetChorusDepositPdfHandler } from "../get-chorus-deposit-pdf.handler.js";

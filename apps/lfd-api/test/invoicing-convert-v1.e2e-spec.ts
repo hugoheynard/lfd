@@ -10,7 +10,7 @@
  * ce geste-là : sans le réglage de session, pour une autre colonne, ou pour
  * une pièce déjà v2, elle refuse. Aucune date absolue.
  */
-import { InvoiceDocumentRenderer } from "../src/lafoliecoffee/accounting/application/services/invoice-document-renderer.js";
+import { InvoiceDocumentRenderer } from "../src/invoicing/documents/application/invoice-document-renderer.js";
 import { Prisma } from "../src/platform/database/client/client.js";
 import { paidCardOrder } from "./invoicing-compare-cases.js";
 import {

@@ -2,7 +2,7 @@ import {
   BANK_CARD,
   type InvoiceFreeDelivery,
   type InvoicePaymentMeans,
-} from "../entities/invoice.types.js";
+} from "../../../../invoicing/invoice/domain/entities/invoice.types.js";
 import type { BillingFollow } from "../ports/statement-billing.reader.js";
 import type { FrozenInvoiceOrder } from "./invoice-dossier.types.js";
 

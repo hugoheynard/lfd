@@ -6,7 +6,7 @@ import type { Response } from "express";
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { GetInvoiceSpecimenQuery } from "../application/queries/get-invoice-specimen.query.js";
 import { GetPeriodQuoteSpecimenQuery } from "../application/queries/get-period-quote-specimen.query.js";
-import type { InvoiceDocument } from "../application/invoice-document-support.js";
+import type { InvoiceDocument } from "../../../invoicing/documents/application/invoice-document-support.js";
 
 /**
  * **La facture d'EXEMPLE** — la planche des documents de la Comptabilité

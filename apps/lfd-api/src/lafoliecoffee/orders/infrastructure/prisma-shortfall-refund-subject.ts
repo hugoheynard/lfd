@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import type { Prisma } from "../../../platform/database/client/client.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
-import { COMMERCIAL_INVOICE } from "../../accounting/domain/entities/invoice.types.js";
+import { COMMERCIAL_INVOICE } from "../../../invoicing/invoice/domain/entities/invoice.types.js";
 import {
   ShortfallRefundSubjectLock,
   ShortfallRefundSubjectReader,

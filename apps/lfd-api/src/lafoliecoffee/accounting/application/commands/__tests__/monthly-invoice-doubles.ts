@@ -9,12 +9,12 @@ import {
 } from "../../../../../handover/channels/commerce/index.js";
 import { PendingProposalsReader } from "../../../adjustments/domain/ports/pending-proposals.reader.js";
 import { PointageReader } from "../../../adjustments/domain/ports/pointage.reader.js";
-import type { Invoice } from "../../../domain/entities/invoice.js";
+import type { Invoice } from "../../../../../invoicing/invoice/domain/entities/invoice.js";
 import { BillingModeDatesReader } from "../../../domain/ports/billing-mode-dates.reader.js";
 import { InvoiceIssuersReader } from "../../../domain/ports/invoice-issuers.reader.js";
 import { InvoicingFloorReader } from "../../../domain/ports/invoicing-floor.reader.js";
-import { InvoiceNumbering } from "../../../domain/ports/invoice-numbering.js";
-import { InvoiceRepository } from "../../../domain/ports/invoice.repository.js";
+import { InvoiceNumbering } from "../../../../../invoicing/numbering/domain/ports/invoice-numbering.js";
+import { InvoiceRepository } from "../../../../../invoicing/invoice/domain/ports/invoice.repository.js";
 import {
   MonthlyInvoiceOutcomes,
   type MonthlyInvoiceOutcomeKey,
@@ -23,7 +23,7 @@ import { MonthlyInvoicingReader } from "../../../domain/ports/monthly-invoicing.
 import { OrderBudgetCommitmentsReader } from "../../../domain/ports/order-budget-commitments.reader.js";
 import { PayerCommitmentRequirementsReader } from "../../../domain/ports/payer-commitment-requirements.reader.js";
 import type { PayerCommitmentSheet } from "../../../domain/services/public-commitment-blocker.js";
-import type { InvoiceBudgetCommitment } from "../../../domain/value-objects/invoice-budget-commitment.js";
+import type { InvoiceBudgetCommitment } from "../../../../../invoicing/invoice/domain/value-objects/invoice-budget-commitment.js";
 import {
   PayerBillingModesReader,
   type PayerModeSegments,
@@ -37,7 +37,7 @@ import {
   type InvoiceableOrder,
 } from "../../../domain/services/monthly-invoicing.js";
 import type { CollectionFormName } from "../../../domain/value-objects/collection-form.js";
-import { InvoiceNumber } from "../../../domain/value-objects/invoice-number.js";
+import { InvoiceNumber } from "../../../../../invoicing/numbering/domain/value-objects/invoice-number.js";
 
 /**
  * Doublés de la facture du mois (lot E4), chacun héritant de son port.

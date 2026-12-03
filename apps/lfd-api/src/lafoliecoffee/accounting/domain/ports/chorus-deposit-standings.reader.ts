@@ -1,4 +1,4 @@
-import type { ChorusDepositStanding } from "../services/public-invoice-due.js";
+import type { ChorusDepositStanding } from "../../../../invoicing/documents/domain/services/public-invoice-due.js";
 
 /**
  * Port de LECTURE du journal de dépôt Chorus de pièces déjà lues (plan

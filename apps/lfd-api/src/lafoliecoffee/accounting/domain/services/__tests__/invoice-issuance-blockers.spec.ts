@@ -7,7 +7,7 @@ import {
   type InvoiceBuyerFacts,
   type InvoiceSellerFacts,
 } from "../invoice-issuance-blockers.js";
-import { InvoicePaymentTerms } from "../../value-objects/invoice-payment-terms.js";
+import { InvoicePaymentTerms } from "../../../../../invoicing/issuer/domain/value-objects/invoice-payment-terms.js";
 
 const SELLER: InvoiceSellerFacts = {
   legalEntityId: "le1",

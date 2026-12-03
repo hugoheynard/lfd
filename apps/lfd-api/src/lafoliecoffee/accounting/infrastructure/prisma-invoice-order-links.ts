@@ -1,11 +1,11 @@
 import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";
-import type { Invoice } from "../domain/entities/invoice.js";
-import { InvoiceAssemblyError } from "../domain/errors/invoice-errors.js";
+import type { Invoice } from "../../../invoicing/invoice/domain/entities/invoice.js";
+import { InvoiceAssemblyError } from "../../../invoicing/invoice/domain/errors/invoice-errors.js";
 import { InvoiceOrderIdsReader, InvoiceOrderLinks } from "../domain/ports/invoice-order-links.js";
 import type { CitedOrder } from "../domain/services/guarded-order-references.js";
-import { invoiceFreeDeliveryColumn } from "./invoice-free-delivery.columns.js";
+import { invoiceFreeDeliveryColumn } from "../../../invoicing/invoice/infrastructure/invoice-free-delivery.columns.js";
 
 /** Un jour local écrit à minuit UTC : la colonne est un DATE, sans fuseau. */
 function dayColumn(day: string): Date {

@@ -486,8 +486,15 @@ const PORT_SURFACE = {
  * reparties le jour même : il lit désormais ce que le PIM a projeté. Elles
  * auront duré le temps d'un arbitrage, ce qui est exactement la durée de vie
  * qu'une entrée d'ici doit avoir.
+ *
+ * Elles vivent dans `context-boundaries-known.json` depuis le déménagement
+ * de la facture (plan-bloc-invoicing.md, B6) : une liste par fichier, avec
+ * sa raison, que l'étape C vide.
  */
-const KNOWN = new Map([]);
+const KNOWN_FILE = JSON.parse(
+  readFileSync(new URL("./context-boundaries-known.json", import.meta.url), "utf8"),
+);
+const KNOWN = new Map(KNOWN_FILE.keys.map((key) => [key, KNOWN_FILE.reason]));
 
 function* walk(dir) {
   for (const entry of readdirSync(dir)) {

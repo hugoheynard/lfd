@@ -1,10 +1,10 @@
-import { PAYMENT_TERM_LABELS } from "../value-objects/invoice-payment-terms.js";
+import { PAYMENT_TERM_LABELS } from "../../../../invoicing/issuer/domain/value-objects/invoice-payment-terms.js";
 import type {
   CommitmentField,
   InvoiceRequestRefusal,
   InvoiceRequestRefusalCode,
   SellerIdentityField,
-} from "./invoice-request-refusals.js";
+} from "../../../../invoicing/invoice/domain/services/invoice-request-refusals.js";
 
 /**
  * **La phrase d'un refus de l'émission** : le code vient de la demande

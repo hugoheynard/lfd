@@ -2,9 +2,9 @@ import { Injectable } from "@nestjs/common";
 
 import { PayerInvoices } from "../../../invoicing/channels/readings/payer-invoices.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
-import type { Invoice } from "../domain/entities/invoice.js";
+import type { Invoice } from "../../../invoicing/invoice/domain/entities/invoice.js";
 import { CompanyInvoicesReader } from "../domain/ports/company-invoices.reader.js";
-import { invoicesOfRecords } from "./invoice-records.js";
+import { invoicesOfRecords } from "../../../invoicing/invoice/infrastructure/invoice-records.js";
 
 /**
  * Le mur de « Mes factures » : `payer_company_id` = la société, OU un bon de

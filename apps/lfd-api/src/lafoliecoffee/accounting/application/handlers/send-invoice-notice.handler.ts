@@ -7,8 +7,11 @@ import {
   DurableHandler,
   type DurableSubscriber,
 } from "../../../../platform/outbox/durable-handler.js";
-import { INVOICE_ISSUED, InvoiceIssuedFact } from "../../domain/events/invoice-issued.fact.js";
-import { InvoiceDocumentRenderer } from "../services/invoice-document-renderer.js";
+import {
+  INVOICE_ISSUED,
+  InvoiceIssuedFact,
+} from "../../../../invoicing/invoice/domain/events/invoice-issued.fact.js";
+import { InvoiceDocumentRenderer } from "../../../../invoicing/documents/application/invoice-document-renderer.js";
 import { InvoiceNoticeSender } from "../services/invoice-notice-sender.js";
 
 /** Nom STABLE de l'abonné — clé de son reçu dans la boîte d'envoi. */

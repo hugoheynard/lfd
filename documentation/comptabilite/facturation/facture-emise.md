@@ -80,7 +80,7 @@ compte actif sans SIREN reste actif.
 
 ## L'agrégat `Invoice`
 
-`lafoliecoffee/accounting/domain/entities/invoice.ts` (+ `invoice.types.ts`,
+`invoicing/invoice/domain/entities/invoice.ts` (+ `invoice.types.ts`,
 `invoice-invariants.ts`, `invoice-parties.ts`), `value-objects/invoice-number.ts`,
 `value-objects/invoice-quantity.ts`, `services/invoice-from-dossier.ts`.
 
@@ -120,7 +120,7 @@ Schéma `apps/lfd-api/prisma/schema/public/invoice.prisma` ; tables `invoice`,
 `invoice_order`, `invoice_number_counter`, `invoice_monthly_outcome`,
 `invoice_autopilot_run`, `invoicing_floor`. Ports `InvoiceNumbering`,
 `InvoiceRepository` (`insert`, `attachDocument`), `InvoiceReader` ; service
-`InvoiceIssuer` (`application/services/invoice-issuer.ts`).
+`InvoiceIssuer` (`invoicing/invoice/application/invoice-issuer.ts`).
 
 - **Compteur par (entité, année)**, avancé par `INSERT … ON CONFLICT DO UPDATE …
 WHERE last_issued_on <= jour` dans la transaction de l'émission, refusé hors

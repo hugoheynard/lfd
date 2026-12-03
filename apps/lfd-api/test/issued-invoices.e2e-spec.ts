@@ -26,8 +26,8 @@ import { invoiceVatBreakdown } from "@lfd/money";
 import type { SendMailArgs } from "@lfd/mailer";
 
 import { placeServedOrder, type ServedOrder } from "./served-order.js";
-import { Invoice } from "../src/lafoliecoffee/accounting/domain/entities/invoice.js";
-import { InvoiceReader } from "../src/lafoliecoffee/accounting/domain/ports/invoice.reader.js";
+import { Invoice } from "../src/invoicing/invoice/domain/entities/invoice.js";
+import { InvoiceReader } from "../src/invoicing/invoice/domain/ports/invoice.reader.js";
 import { invoicingMomentOf } from "../src/lafoliecoffee/accounting/domain/services/invoicing-closures.js";
 import { noticeAmount } from "../src/lafoliecoffee/accounting/domain/services/collection-notice-wording.js";
 import { StatementMonth } from "../src/lafoliecoffee/accounting/domain/value-objects/statement-month.js";
@@ -39,7 +39,7 @@ import { Clock } from "../src/platform/time/clock.js";
 import { FixedClock } from "../src/platform/time/fixed-clock.js";
 import { bootstrapE2e, daysAgo, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { addBillingAddress, attachTo, createCompany, createUser, handOver } from "./factories.js";
-import { invoiceDocumentOf } from "../src/lafoliecoffee/accounting/domain/services/invoice-document-of.js";
+import { invoiceDocumentOf } from "../src/invoicing/documents/domain/services/invoice-document-of.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const ICS = "FR72ZZZ123456";

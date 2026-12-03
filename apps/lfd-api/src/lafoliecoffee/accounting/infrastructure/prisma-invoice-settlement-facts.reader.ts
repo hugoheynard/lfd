@@ -3,7 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { BankTransfers } from "../../../payment/channels/requests/index.js";
 import { movementSubjectKey } from "../../../payment/channels/subjects/index.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
-import { INVOICE_PAYMENT_SUBJECT } from "../domain/entities/invoice.types.js";
+import { INVOICE_PAYMENT_SUBJECT } from "../../../invoicing/invoice/domain/entities/invoice.types.js";
 import {
   InvoiceSettlementFactsReader,
   type InvoiceCollectionFacts,

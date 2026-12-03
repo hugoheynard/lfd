@@ -6,14 +6,14 @@ import {
 } from "../../../payment/channels/requests/index.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { orderCardSubject } from "../../orders/application/services/order-card-subject.js";
-import { COMMERCIAL_INVOICE } from "../domain/entities/invoice.types.js";
+import { COMMERCIAL_INVOICE } from "../../../invoicing/invoice/domain/entities/invoice.types.js";
 import { CardInvoicingReader } from "../domain/ports/card-invoicing.reader.js";
 import type { CardInvoiceCandidate } from "../domain/services/card-invoicing.js";
 import { toFrozenInvoiceOrder } from "./frozen-invoice-order.mapper.js";
 import {
   INVOICE_ORDER_FREE_DELIVERY_SELECT,
   freeDeliveryFieldOf,
-} from "./invoice-free-delivery.columns.js";
+} from "../../../invoicing/invoice/infrastructure/invoice-free-delivery.columns.js";
 import {
   BILLABLE_INVOICE_ORDER_SELECT,
   handedOverNoteNumbersOf,

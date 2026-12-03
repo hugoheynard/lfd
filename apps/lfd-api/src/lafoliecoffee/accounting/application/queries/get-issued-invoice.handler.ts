@@ -3,7 +3,7 @@ import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { InvoicePeriodsReader } from "../../domain/ports/invoice-periods.reader.js";
 import { InvoiceTransferSettlementReader } from "../../domain/ports/invoice-transfer-settlement.reader.js";
-import { InvoiceReader } from "../../domain/ports/invoice.reader.js";
+import { InvoiceReader } from "../../../../invoicing/invoice/domain/ports/invoice.reader.js";
 import { issuedInvoiceOf } from "../issued-invoice-view-support.js";
 import { GetIssuedInvoiceQuery } from "./issued-invoice-queries.js";
 import { InvoiceOrderIdsReader } from "../../domain/ports/invoice-order-links.js";

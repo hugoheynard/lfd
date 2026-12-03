@@ -1,14 +1,14 @@
-import { issueInput } from "../../entities/__tests__/invoice-fixtures.js";
-import { Invoice } from "../../entities/invoice.js";
-import type { InvoiceOrderReference } from "../../entities/invoice.types.js";
-import { InvalidInvoiceError } from "../../errors/invoice-errors.js";
-import { InvoiceNumber } from "../../value-objects/invoice-number.js";
-import { freeDeliveryTexts } from "../facturx-mentions.js";
-import { renderFacturXml } from "../facturx-xml.js";
-import { renderInvoicePdf } from "../invoice-pdf.js";
-import { TEST_FONTS } from "./invoice-fonts-fixture.js";
+import { issueInput } from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
+import { Invoice } from "../../../../../invoicing/invoice/domain/entities/invoice.js";
+import type { InvoiceOrderReference } from "../../../../../invoicing/invoice/domain/entities/invoice.types.js";
+import { InvalidInvoiceError } from "../../../../../invoicing/invoice/domain/errors/invoice-errors.js";
+import { InvoiceNumber } from "../../../../../invoicing/numbering/domain/value-objects/invoice-number.js";
+import { freeDeliveryTexts } from "../../../../../invoicing/documents/domain/services/facturx-mentions.js";
+import { renderFacturXml } from "../../../../../invoicing/documents/domain/services/facturx-xml.js";
+import { renderInvoicePdf } from "../../../../../invoicing/documents/domain/services/invoice-pdf.js";
+import { TEST_FONTS } from "../../../../../invoicing/documents/domain/services/__tests__/invoice-fonts-fixture.js";
 import { drawnUnicodeText } from "./pdf-objects.js";
-import { invoiceDocumentOf } from "../invoice-document-of.js";
+import { invoiceDocumentOf } from "../../../../../invoicing/documents/domain/services/invoice-document-of.js";
 
 /**
  * La livraison offerte sur la facture (doc `frais-et-livraison-offerte.md`,

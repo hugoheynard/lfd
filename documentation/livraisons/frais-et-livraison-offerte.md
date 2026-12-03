@@ -421,12 +421,12 @@ Une facture se rend depuis l'agrégat `Invoice` et ses tables, jamais depuis
   `bodyVersion`.
 - **À l'émission** : `accounting` a sa propre lecture des colonnes figées de la
   commande
-  ([`invoice-free-delivery.columns.ts`](../../apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/invoice-free-delivery.columns.ts),
+  ([`invoice-free-delivery.columns.ts`](../../apps/lfd-api/src/invoicing/invoice/infrastructure/invoice-free-delivery.columns.ts),
   `INVOICE_ORDER_FREE_DELIVERY_SELECT`), sans importer l'infrastructure des
   commandes. `InvoiceOrderReference.freeDelivery` porte le champ ;
   `invoice.mapper.ts` l'écrit et le relit.
 - **La phrase** :
-  [`facturx-mentions.ts`](../../apps/lfd-api/src/lafoliecoffee/accounting/domain/services/facturx-mentions.ts),
+  [`facturx-mentions.ts`](../../apps/lfd-api/src/invoicing/documents/domain/services/facturx-mentions.ts),
   `freeDeliveryTexts` — « Livraison offerte — 24,00 € HT (ORD-1042). » (ou le
   libellé français de la promotion), **une par bon concerné**, parce qu'une
   facture du mois en couvre plusieurs. Le barème est HT : une facture pro se lit

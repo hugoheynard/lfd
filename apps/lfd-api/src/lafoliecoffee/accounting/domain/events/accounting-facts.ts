@@ -31,18 +31,6 @@ export const ACCOUNTING_FACTS = {
   autoCollectionEnabled: "legal_entity.auto_collection_enabled",
   autoCollectionDisabled: "legal_entity.auto_collection_disabled",
   /**
-   * Les mentions de paiement de la facture — pénalités de retard, indemnité de
-   * recouvrement, escompte (plan `facture-emise.md`).
-   */
-  invoicePaymentTermsChanged: "legal_entity.invoice_payment_terms_changed",
-  /** L'échéance des factures au virement, en jours après l'émission (V6). */
-  transferDueDaysChanged: "legal_entity.transfer_due_days_changed",
-  /**
-   * Le préfixe de numéro des factures est posé (plan `plan-zero-faille.md`,
-   * lot ZA) — libre tant que l'entité n'a rien émis, gelé ensuite.
-   */
-  invoicePrefixSet: "legal_entity.invoice_prefix_set",
-  /**
    * Le schéma des mandats à venir bascule — CORE ↔ interentreprises. Les
    * brouillons de l'entité deviennent caducs dans la même transaction ; les
    * actifs gardent le leur.
@@ -129,20 +117,14 @@ export const BILLING_STATEMENT_FACT_TYPES = {
 } as const satisfies Readonly<Record<string, JournalFactType>>;
 
 /**
- * Les faits de la facture émise (plan `facture-emise.md`) :
- * une facture, un avoir. Aucun autre ne la change — une pièce émise ne
- * change plus ; « prévenu » et « non prévenu » (E6) disent l'e-mail parti, « renvoyé »
- * le geste du staff (suite (b)),
- * « rendu » et « rendu en échec » (E3b) son PDF/A-3.
+ * Les faits de la facture que l'application publie : « prévenu » et « non
+ * prévenu » disent l'e-mail parti, « renvoyé » le geste du staff ; le passage
+ * automatique et Chorus. L'émission et le rendu sont au bloc `invoicing`.
  */
 export const INVOICE_FACT_TYPES = {
-  issued: "invoice.issued",
-  creditNoteIssued: "invoice.credit_note_issued",
   noticeSent: "invoice.notice_sent",
   noticeFailed: "invoice.notice_failed",
   noticeResent: "invoice.notice_resent",
-  documentRendered: "invoice.document_rendered",
-  documentRenderFailed: "invoice.document_render_failed",
   /** Le passage automatique a tenté le mois — son issue, jamais avalée. */
   autopilotRan: "invoice.autopilot_ran",
   /** Un payeur n'est pas facturé ce mois-ci : la raison, jamais un montant. */

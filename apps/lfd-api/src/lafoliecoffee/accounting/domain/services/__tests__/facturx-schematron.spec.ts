@@ -8,7 +8,7 @@ import {
   schematronFailures,
   SCHEMATRON_COMPILE_TIMEOUT_MS,
 } from "./en16931-schematron.js";
-import { renderFacturXml } from "../facturx-xml.js";
+import { renderFacturXml } from "../../../../../invoicing/documents/domain/services/facturx-xml.js";
 import { facturXSamples } from "./facturx-samples.js";
 
 /**

@@ -1,4 +1,4 @@
-import type { InvoiceBudgetCommitment } from "../value-objects/invoice-budget-commitment.js";
+import type { InvoiceBudgetCommitment } from "../../../../invoicing/invoice/domain/value-objects/invoice-budget-commitment.js";
 
 /**
  * L'engagement budgétaire que ces commandes portent **maintenant** (E4″) —

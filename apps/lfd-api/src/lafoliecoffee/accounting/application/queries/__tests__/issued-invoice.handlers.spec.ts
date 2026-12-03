@@ -3,14 +3,17 @@ import {
   linkOrders,
   MemoryInvoiceOrderIds,
 } from "../../services/__tests__/invoice-issuer-doubles.js";
-import { Invoice } from "../../../domain/entities/invoice.js";
-import { BUYER, issueInput } from "../../../domain/entities/__tests__/invoice-fixtures.js";
+import { Invoice } from "../../../../../invoicing/invoice/domain/entities/invoice.js";
+import {
+  BUYER,
+  issueInput,
+} from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
 import {
   InvoiceCompanyNotFoundError,
   InvoiceNotFoundError,
   InvoiceRoleRequiredError,
 } from "../../../domain/errors/invoice-access-errors.js";
-import { InvoiceNumber } from "../../../domain/value-objects/invoice-number.js";
+import { InvoiceNumber } from "../../../../../invoicing/numbering/domain/value-objects/invoice-number.js";
 import {
   FixedInvoicePeriods,
   SEPTEMBER_2026,

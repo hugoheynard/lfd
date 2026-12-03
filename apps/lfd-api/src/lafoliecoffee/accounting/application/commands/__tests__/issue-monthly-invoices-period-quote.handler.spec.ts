@@ -2,7 +2,7 @@ import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/dir
 import { RecordingPublisher } from "../../../../../platform/events/__tests__/recording-publisher.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import type { StatementBuyer } from "../../../domain/entities/billing-statement.js";
-import { SELLER_FACTS } from "../../../domain/entities/__tests__/invoice-fixtures.js";
+import { SELLER_FACTS } from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
 import { PERIOD_QUOTE_ISSUED } from "../../../domain/events/period-quote-issued.fact.js";
 import { StatementBuyerReader } from "../../../domain/ports/statement-buyer.reader.js";
 import { paris } from "../../../domain/services/__tests__/billing-mode-fixtures.js";
@@ -17,7 +17,7 @@ import {
   type InvoiceableOrder,
 } from "../../../domain/services/monthly-invoicing.js";
 import { periodQuoteFigures } from "../../../domain/services/period-quote-fingerprint.js";
-import { INVOICE_ISSUED } from "../../../domain/events/invoice-issued.fact.js";
+import { INVOICE_ISSUED } from "../../../../../invoicing/invoice/domain/events/invoice-issued.fact.js";
 import { linkedOrderIds, memoryRequests } from "../../services/__tests__/invoice-issuer-doubles.js";
 import { PeriodQuoteShelver } from "../../services/period-quote-shelver.js";
 import { IssueMonthlyInvoicesCommand } from "../issue-monthly-invoices.command.js";

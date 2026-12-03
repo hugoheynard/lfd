@@ -11,19 +11,19 @@ import {
   breakdownOf,
   issuedInvoice,
   line,
-} from "../../../domain/entities/__tests__/invoice-fixtures.js";
-import { Invoice } from "../../../domain/entities/invoice.js";
-import { InvoiceFontsUnavailableError } from "../../../domain/errors/invoice-document-errors.js";
+} from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
+import { Invoice } from "../../../../../invoicing/invoice/domain/entities/invoice.js";
+import { InvoiceFontsUnavailableError } from "../../../../../invoicing/documents/domain/errors/invoice-document-errors.js";
 import {
   InvoiceFontSource,
   type InvoicePdfFonts,
-} from "../../../domain/ports/invoice-font-source.js";
-import { InvoiceRepository } from "../../../domain/ports/invoice.repository.js";
+} from "../../../../../invoicing/documents/domain/ports/invoice-font-source.js";
+import { InvoiceRepository } from "../../../../../invoicing/invoice/domain/ports/invoice.repository.js";
 import { EntityLogo } from "../../../../../legal-entities/channels/readings/entity-logo.js";
-import { TEST_FONTS } from "../../../domain/services/__tests__/invoice-fonts-fixture.js";
-import { InvoiceNumber } from "../../../domain/value-objects/invoice-number.js";
-import { sha256Hex } from "../../invoice-document-support.js";
-import { InvoiceDocumentRenderer } from "../invoice-document-renderer.js";
+import { TEST_FONTS } from "../../../../../invoicing/documents/domain/services/__tests__/invoice-fonts-fixture.js";
+import { InvoiceNumber } from "../../../../../invoicing/numbering/domain/value-objects/invoice-number.js";
+import { sha256Hex } from "../../../../../invoicing/documents/application/invoice-document-support.js";
+import { InvoiceDocumentRenderer } from "../../../../../invoicing/documents/application/invoice-document-renderer.js";
 import { MemoryInvoiceReader, MemoryKeptStore } from "./issued-invoice-doubles.js";
 
 /**

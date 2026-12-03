@@ -19,15 +19,15 @@
  */
 import { htMillicentsOf } from "@lfd/pim-contracts";
 
-import { issueInput } from "../src/lafoliecoffee/accounting/domain/entities/__tests__/invoice-fixtures.js";
+import { issueInput } from "../src/invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
 import { guarded } from "../src/lafoliecoffee/accounting/domain/services/__tests__/guarded-fixtures.js";
 import { MonthlyInvoicingReader } from "../src/lafoliecoffee/accounting/domain/ports/monthly-invoicing.reader.js";
-import { TEST_FONTS } from "../src/lafoliecoffee/accounting/domain/services/__tests__/invoice-fonts-fixture.js";
+import { TEST_FONTS } from "../src/invoicing/documents/domain/services/__tests__/invoice-fonts-fixture.js";
 import { drawnUnicodeText } from "../src/lafoliecoffee/accounting/domain/services/__tests__/pdf-objects.js";
-import { renderFacturXml } from "../src/lafoliecoffee/accounting/domain/services/facturx-xml.js";
+import { renderFacturXml } from "../src/invoicing/documents/domain/services/facturx-xml.js";
 import { simulateInvoiceDossier } from "../src/lafoliecoffee/accounting/domain/services/invoice-dossier.js";
 import { invoiceFromDossier } from "../src/lafoliecoffee/accounting/domain/services/invoice-from-dossier.js";
-import { renderInvoicePdf } from "../src/lafoliecoffee/accounting/domain/services/invoice-pdf.js";
+import { renderInvoicePdf } from "../src/invoicing/documents/domain/services/invoice-pdf.js";
 import type { E2eContext } from "./e2e-harness.js";
 import type { OrderLineSeed } from "./order-factory.js";
 import {
@@ -44,7 +44,7 @@ import {
   report,
   windowAroundServiceDay,
 } from "./shortfall-decision-scene.js";
-import { invoiceDocumentOf } from "../src/lafoliecoffee/accounting/domain/services/invoice-document-of.js";
+import { invoiceDocumentOf } from "../src/invoicing/documents/domain/services/invoice-document-of.js";
 
 /** Le pain au chocolat du semis, vendu au poids, par 50 g. */
 const WEIGHED = "VIE-002-1";

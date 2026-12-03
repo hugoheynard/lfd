@@ -8,8 +8,8 @@ import {
   InvoiceNoticeNotForCreditNoteError,
   InvoiceNoticeResendRefusedError,
 } from "../../domain/errors/invoice-notice-errors.js";
-import { InvoiceReader } from "../../domain/ports/invoice.reader.js";
-import { InvoiceDocumentRenderer } from "../services/invoice-document-renderer.js";
+import { InvoiceReader } from "../../../../invoicing/invoice/domain/ports/invoice.reader.js";
+import { InvoiceDocumentRenderer } from "../../../../invoicing/documents/application/invoice-document-renderer.js";
 import { InvoiceNoticeSender } from "../services/invoice-notice-sender.js";
 import { ResendInvoiceNoticeCommand } from "./resend-invoice-notice.command.js";
 

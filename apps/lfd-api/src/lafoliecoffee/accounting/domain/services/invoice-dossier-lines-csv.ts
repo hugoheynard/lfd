@@ -1,5 +1,8 @@
 import { CSV_SEPARATOR, csvEuros, csvQuoted } from "../../../../platform/csv/csv-cells.js";
-import { invoiceThousandthsOf, invoiceUnitCodeOf } from "../value-objects/invoice-unit.js";
+import {
+  invoiceThousandthsOf,
+  invoiceUnitCodeOf,
+} from "../../../../invoicing/invoice/domain/value-objects/invoice-unit.js";
 import { rateLabel } from "./cycle-statement-csv.js";
 import {
   file,
@@ -10,7 +13,10 @@ import {
 import type { DossierOrderRecord } from "./invoice-dossier-history.js";
 import type { FrozenInvoiceLine, FrozenLinePriceTrace } from "./invoice-dossier.types.js";
 import { normalizedVatRate } from "./invoice-lines.js";
-import { PRINTED_UNIT_SYMBOLS, printedQuantity } from "./invoice-printed-quantity.js";
+import {
+  PRINTED_UNIT_SYMBOLS,
+  printedQuantity,
+} from "../../../../invoicing/documents/domain/services/invoice-printed-quantity.js";
 
 /** Le nom d'un étage de prix, tel qu'un comptable le lit. */
 const STAGE_LABELS: Readonly<Record<string, string>> = {

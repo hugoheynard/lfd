@@ -5,13 +5,13 @@ import { InvoiceHeaders } from "../../../invoicing/channels/readings/invoice-hea
 import type { InvoiceHeader } from "../../../invoicing/channels/readings/invoice-record.js";
 import { EntityNames } from "../../../legal-entities/channels/readings/entity-names.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
-import { COMMERCIAL_INVOICE } from "../domain/entities/invoice.types.js";
+import { COMMERCIAL_INVOICE } from "../../../invoicing/invoice/domain/entities/invoice.types.js";
 import {
   ChorusInvoicesReader,
   type ChorusInvoicesFilter,
   type ChorusListedInvoice,
 } from "../domain/ports/chorus-invoices.reader.js";
-import { isPublicInvoice } from "../domain/services/public-invoice-due.js";
+import { isPublicInvoice } from "../../../invoicing/documents/domain/services/public-invoice-due.js";
 import {
   chorusListedOf,
   PUBLIC_LEGAL_FORMS,

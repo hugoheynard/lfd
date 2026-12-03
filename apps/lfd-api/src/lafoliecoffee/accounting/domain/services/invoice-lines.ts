@@ -8,7 +8,7 @@ import {
   invoiceThousandthsOf,
   invoiceUnitCodeOf,
   type InvoiceUnitCode,
-} from "../value-objects/invoice-unit.js";
+} from "../../../../invoicing/invoice/domain/value-objects/invoice-unit.js";
 import {
   supplementPhrase,
   substitutionPhrase,
@@ -19,7 +19,10 @@ import type {
   InvoiceLine,
   InvoiceLineSubstitution,
 } from "./invoice-dossier.types.js";
-import { priceDiscountKey, type InvoicePriceDiscount } from "./invoice-price-discount.js";
+import {
+  priceDiscountKey,
+  type InvoicePriceDiscount,
+} from "../../../../invoicing/documents/domain/services/invoice-price-discount.js";
 
 /**
  * **Les lignes de la facture** : une par `(sku, unité, prix, taux normalisé,

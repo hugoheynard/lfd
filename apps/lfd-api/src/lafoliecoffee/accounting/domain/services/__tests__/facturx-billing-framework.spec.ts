@@ -1,7 +1,14 @@
-import { breakdownOf, issueInput, LINES } from "../../entities/__tests__/invoice-fixtures.js";
-import { Invoice } from "../../entities/invoice.js";
-import { BANK_CARD } from "../../entities/invoice.types.js";
-import { billingFramework, renderFacturXml } from "../facturx-xml.js";
+import {
+  breakdownOf,
+  issueInput,
+  LINES,
+} from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
+import { Invoice } from "../../../../../invoicing/invoice/domain/entities/invoice.js";
+import { BANK_CARD } from "../../../../../invoicing/invoice/domain/entities/invoice.types.js";
+import {
+  billingFramework,
+  renderFacturXml,
+} from "../../../../../invoicing/documents/domain/services/facturx-xml.js";
 import { facturXSamples } from "./facturx-samples.js";
 
 /**

@@ -3,7 +3,7 @@ import { contentDispositionAttachment, sanitiseFileName } from "@lfd/storage";
 import type { Response } from "express";
 
 import type { InvoiceArchive } from "../application/invoice-archive-support.js";
-import type { InvoiceDocument } from "../application/invoice-document-support.js";
+import type { InvoiceDocument } from "../../../invoicing/documents/application/invoice-document-support.js";
 
 /**
  * La réponse HTTP d'un PDF de facture (E3b), commune aux deux surfaces :

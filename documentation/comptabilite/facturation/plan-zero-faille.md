@@ -121,7 +121,7 @@ code le 2026-10-22) :
 | M3  | **Le prélèvement prend le TTC plein** des factures commerciales, sans déduire les avoirs                                                                                                                         | argent     | `infrastructure/prisma-collection-candidates.reader.ts` (`totalTtcCents`, type 380 seul) |
 | M4  | **Un remboursement partiel avant la facture du mois** : la facture porte-t-elle le total plein ?                                                                                                                 | argent     | non établi                                                                               |
 | M5  | **Date de livraison inconnue** (`invoice_order.delivered_on` NULL) alors que la mention est obligatoire                                                                                                          | conformité | —                                                                                        |
-| M6  | **Le rendu n'est pas déterministe** : le logo est lu en direct à chaque rendu                                                                                                                                    | intégrité  | `application/services/invoice-document-renderer.ts` (`readEntityLogo`)                   |
+| M6  | **Le rendu n'est pas déterministe** : le logo est lu en direct à chaque rendu                                                                                                                                    | intégrité  | `invoicing/documents/application/invoice-document-renderer.ts` (`readEntityLogo`)        |
 
 **Remèdes contredits** :
 

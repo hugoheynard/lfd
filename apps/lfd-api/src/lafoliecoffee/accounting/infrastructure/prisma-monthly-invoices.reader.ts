@@ -12,9 +12,12 @@ import {
   MonthlyInvoicesReader,
   type MonthlyInvoicesRead,
 } from "../domain/ports/monthly-invoices.reader.js";
-import { COMMERCIAL_INVOICE, mandateReferenceOf } from "../domain/entities/invoice.types.js";
-import { budgetCommitmentOf } from "../domain/value-objects/invoice-budget-commitment.js";
-import { invoicePaymentMeansSchema } from "./invoice-json.schema.js";
+import {
+  COMMERCIAL_INVOICE,
+  mandateReferenceOf,
+} from "../../../invoicing/invoice/domain/entities/invoice.types.js";
+import { budgetCommitmentOf } from "../../../invoicing/invoice/domain/value-objects/invoice-budget-commitment.js";
+import { invoicePaymentMeansSchema } from "../../../invoicing/invoice/infrastructure/invoice-json.schema.js";
 import {
   chorusViewOf,
   monthlyIssuedInvoices,

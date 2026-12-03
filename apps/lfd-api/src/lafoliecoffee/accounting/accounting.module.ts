@@ -81,16 +81,9 @@ import { CollectionCandidatesReader } from "./domain/ports/collection-candidates
 import { CompanyNamesReader } from "./domain/ports/company-names.reader.js";
 import { CollectionLock } from "./domain/ports/collection-lock.js";
 import { CollectionBatchLock } from "./domain/ports/collection-batch-lock.js";
-import { InvoiceNumbering } from "./domain/ports/invoice-numbering.js";
-import { InvoiceReader } from "./domain/ports/invoice.reader.js";
-import { InvoiceRepository } from "./domain/ports/invoice.repository.js";
-import { InvoiceIssuer } from "./application/services/invoice-issuer.js";
 import { OrderInvoiceRequests } from "./application/services/order-invoice-requests.js";
-import { PrismaInvoiceNumbering } from "./infrastructure/prisma-invoice-numbering.js";
-import { PrismaInvoiceReader } from "./infrastructure/prisma-invoice.reader.js";
 import { IssuedCreditNotesReader } from "./domain/ports/issued-credit-notes.reader.js";
 import { PrismaIssuedCreditNotesReader } from "./infrastructure/prisma-issued-credit-notes.reader.js";
-import { PrismaInvoiceRepository } from "./infrastructure/prisma-invoice.repository.js";
 import { OrderCollectionRepository } from "./domain/ports/order-collection.repository.js";
 import { OrderNumbersReader } from "./domain/ports/order-numbers.reader.js";
 import { RecordedClosureReader } from "./domain/ports/recorded-closure.reader.js";
@@ -168,12 +161,9 @@ import { DeclareLegalEntityHandler } from "./application/commands/declare-legal-
 import { SetMandateDefaultsHandler } from "./application/commands/set-mandate-defaults.handler.js";
 import { SetMandateSchemeHandler } from "./application/commands/set-mandate-scheme.handler.js";
 import { SetPreNotificationHandler } from "./application/commands/set-pre-notification.handler.js";
-import { SetTransferDueDaysHandler } from "./application/commands/set-transfer-due-days.handler.js";
 import { SetCollectionScheduleHandler } from "./application/commands/set-collection-schedule.handler.js";
 import { SetBankCollectionLimitsHandler } from "./application/commands/set-bank-collection-limits.handler.js";
 import { SetAutoCollectionHandler } from "./application/commands/set-auto-collection.handler.js";
-import { SetInvoicePaymentTermsHandler } from "./application/commands/set-invoice-payment-terms.handler.js";
-import { SetInvoicePrefixHandler } from "./application/commands/set-invoice-prefix.handler.js";
 import { ExportCycleAuditHandler } from "./application/queries/export-cycle-audit.handler.js";
 import { ExportCycleDraftHandler } from "./application/queries/export-cycle-draft.handler.js";
 import { GetCurrentBillingCycleHandler } from "./application/queries/get-current-billing-cycle.handler.js";
@@ -193,9 +183,7 @@ import { CycleOrdersReader } from "./domain/ports/cycle-orders.reader.js";
 import { InvoiceDossierReader } from "./domain/ports/invoice-dossier.reader.js";
 import { StatementBillingReader } from "./domain/ports/statement-billing.reader.js";
 import { LegalEntityReader } from "./domain/ports/legal-entity.reader.js";
-import { InvoiceIssuerSettingsRepository } from "./domain/ports/invoice-issuer-settings.repository.js";
 import { EntityCollectionSettingsRepository } from "./domain/ports/entity-collection-settings.repository.js";
-import { PrismaInvoiceIssuerSettingsRepository } from "./infrastructure/prisma-invoice-issuer-settings.repository.js";
 import { PrismaEntityCollectionSettingsRepository } from "./infrastructure/prisma-entity-collection-settings.repository.js";
 import { AdminBillingCycleController } from "./http/admin-billing-cycle.controller.js";
 import { AdminCycleStatementsController } from "./http/admin-cycle-statements.controller.js";
@@ -288,7 +276,6 @@ import { PrismaOrderRowsLock } from "./infrastructure/prisma-order-rows-lock.js"
   providers: [
     // La facturation et le prélèvement de l'entité : deux agrégats de
     // l'application, sous leur propre version (`plan-legal-entities.md`, § 2.2, § 2.3).
-    { provide: InvoiceIssuerSettingsRepository, useClass: PrismaInvoiceIssuerSettingsRepository },
     {
       provide: EntityCollectionSettingsRepository,
       useClass: PrismaEntityCollectionSettingsRepository,
@@ -337,11 +324,7 @@ import { PrismaOrderRowsLock } from "./infrastructure/prisma-order-rows-lock.js"
     AccountOrderSettling,
     { provide: OrderNumbersReader, useClass: PrismaOrderNumbersReader },
     // La facture émise (plan `facture-emise.md`).
-    { provide: InvoiceNumbering, useClass: PrismaInvoiceNumbering },
-    { provide: InvoiceRepository, useClass: PrismaInvoiceRepository },
-    { provide: InvoiceReader, useClass: PrismaInvoiceReader },
     { provide: IssuedCreditNotesReader, useClass: PrismaIssuedCreditNotesReader },
-    InvoiceIssuer,
     // La seule porte par laquelle l'application demande une pièce (§ 3.3).
     OrderInvoiceRequests,
     // La facture du mois, et le lot qui encaisse des factures (E4).
@@ -411,12 +394,9 @@ import { PrismaOrderRowsLock } from "./infrastructure/prisma-order-rows-lock.js"
     SetMandateDefaultsHandler,
     SetMandateSchemeHandler,
     SetPreNotificationHandler,
-    SetTransferDueDaysHandler,
     SetCollectionScheduleHandler,
     SetBankCollectionLimitsHandler,
     SetAutoCollectionHandler,
-    SetInvoicePaymentTermsHandler,
-    SetInvoicePrefixHandler,
     ListLegalEntitiesHandler,
     GetLegalEntityHandler,
     GetMandateSchemeUsageHandler,

@@ -10,7 +10,7 @@ import {
   periodQuoteDocumentKey,
   periodQuoteFileName,
 } from "../../domain/services/period-quote-pdf.js";
-import type { InvoiceDocument } from "../invoice-document-support.js";
+import type { InvoiceDocument } from "../../../../invoicing/documents/application/invoice-document-support.js";
 import { GetPeriodQuoteDocumentQuery } from "./get-period-quote-document.query.js";
 
 /**

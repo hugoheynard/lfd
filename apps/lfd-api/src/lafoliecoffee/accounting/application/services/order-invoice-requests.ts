@@ -1,16 +1,16 @@
 import { Injectable } from "@nestjs/common";
 
-import type { Invoice } from "../../domain/entities/invoice.js";
-import type { InvoiceRequest } from "../../domain/entities/invoice-request.js";
+import type { Invoice } from "../../../../invoicing/invoice/domain/entities/invoice.js";
+import type { InvoiceRequest } from "../../../../invoicing/invoice/domain/entities/invoice-request.js";
 import { InvoiceOrderLinks } from "../../domain/ports/invoice-order-links.js";
 import { referenceOf, type CitedOrder } from "../../domain/services/guarded-order-references.js";
 import type { OrderInvoiceRequest } from "../../domain/services/invoice-from-dossier.js";
 import {
   CreditNoteRequestRefusedError,
   type CreditNoteRefusalCode,
-} from "../../domain/errors/credit-note-request-errors.js";
+} from "../../../../invoicing/invoice/domain/errors/credit-note-request-errors.js";
 import { translatedRefusal } from "../../domain/services/invoice-refusal-translation.js";
-import { InvoiceIssuer } from "./invoice-issuer.js";
+import { InvoiceIssuer } from "../../../../invoicing/invoice/application/invoice-issuer.js";
 
 /** Pourquoi un remboursement réussi reste sans avoir — et qu'un humain doit le voir. */
 export type RefundNotCreditedReason = "account_invoice" | "exceeds_invoice";

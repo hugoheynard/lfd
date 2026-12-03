@@ -1,4 +1,4 @@
-import type { Invoice } from "../entities/invoice.js";
+import type { Invoice } from "../../../../invoicing/invoice/domain/entities/invoice.js";
 import type { CitedOrder } from "../services/guarded-order-references.js";
 
 /**

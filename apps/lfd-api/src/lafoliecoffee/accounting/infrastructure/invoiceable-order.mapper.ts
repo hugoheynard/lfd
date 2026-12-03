@@ -1,6 +1,6 @@
 import type { Prisma } from "../../../platform/database/client/client.js";
 import type { InvoiceableOrder } from "../domain/services/monthly-invoicing.js";
-import { budgetCommitmentOf } from "../domain/value-objects/invoice-budget-commitment.js";
+import { budgetCommitmentOf } from "../../../invoicing/invoice/domain/value-objects/invoice-budget-commitment.js";
 import {
   BILLABLE_INVOICE_ORDER_SELECT,
   handedOverNoteNumbersOf,
@@ -11,7 +11,7 @@ import { toFrozenInvoiceOrder } from "./frozen-invoice-order.mapper.js";
 import {
   INVOICE_ORDER_FREE_DELIVERY_SELECT,
   freeDeliveryFieldOf,
-} from "./invoice-free-delivery.columns.js";
+} from "../../../invoicing/invoice/infrastructure/invoice-free-delivery.columns.js";
 
 /** `AAAA-MM-JJ`. */
 const DAY_LENGTH = 10;

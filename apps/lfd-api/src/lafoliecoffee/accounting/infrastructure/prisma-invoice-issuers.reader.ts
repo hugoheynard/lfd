@@ -5,7 +5,7 @@ import { IssuerSettings } from "../../../invoicing/channels/readings/issuer-sett
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { InvoiceIssuersReader } from "../domain/ports/invoice-issuers.reader.js";
 import type { InvoiceSellerFacts } from "../domain/services/invoice-issuance-blockers.js";
-import { invoiceSellerFactsOf } from "../domain/services/entity-composition.js";
+import { invoiceSellerFactsOf } from "../../../invoicing/invoice/domain/services/invoice-seller-composition.js";
 import { loadEntitySettings } from "./entity-settings-rows.js";
 
 /**

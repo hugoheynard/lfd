@@ -1,7 +1,10 @@
 import { Buffer } from "node:buffer";
 
-import { Invoice } from "../../../domain/entities/invoice.js";
-import { BUYER, issueInput } from "../../../domain/entities/__tests__/invoice-fixtures.js";
+import { Invoice } from "../../../../../invoicing/invoice/domain/entities/invoice.js";
+import {
+  BUYER,
+  issueInput,
+} from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
 import {
   InvoiceCompanyNotFoundError,
   InvoiceNotFoundError,
@@ -10,21 +13,20 @@ import {
 import {
   InvoiceDocumentNotRenderedError,
   InvoiceDocumentTamperedError,
-} from "../../../domain/errors/invoice-document-errors.js";
-import { InvoiceNumber } from "../../../domain/value-objects/invoice-number.js";
-import { sha256Hex } from "../../invoice-document-support.js";
+} from "../../../../../invoicing/documents/domain/errors/invoice-document-errors.js";
+import { InvoiceNumber } from "../../../../../invoicing/numbering/domain/value-objects/invoice-number.js";
+import { sha256Hex } from "../../../../../invoicing/documents/application/invoice-document-support.js";
 import {
   FixedRoles,
   MemoryCompanyInvoices,
   MemoryInvoiceReader,
   MemoryKeptStore,
 } from "../../services/__tests__/issued-invoice-doubles.js";
-import { GetIssuedInvoiceDocumentHandler } from "../get-issued-invoice-document.handler.js";
+import { GetIssuedInvoiceDocumentHandler } from "../../../../../invoicing/documents/application/queries/get-issued-invoice-document.handler.js";
+import { InvoiceNotFoundError as PieceNotFoundError } from "../../../../../invoicing/invoice/domain/errors/invoice-not-found.error.js";
+import { GetIssuedInvoiceDocumentQuery } from "../../../../../invoicing/documents/application/queries/get-issued-invoice-document.query.js";
 import { GetMyCompanyInvoiceDocumentHandler } from "../get-my-company-invoice-document.handler.js";
-import {
-  GetIssuedInvoiceDocumentQuery,
-  GetMyCompanyInvoiceDocumentQuery,
-} from "../issued-invoice-queries.js";
+import { GetMyCompanyInvoiceDocumentQuery } from "../issued-invoice-queries.js";
 
 /**
  * Lire le PDF rangé d'une pièce (E3b) : le mur client d'E6, un 404 nommé tant
@@ -112,7 +114,7 @@ describe("le PDF d'une pièce, depuis la comptabilité (E3b)", () => {
     ).toBe(true);
     await expect(
       admin.execute(new GetIssuedInvoiceDocumentQuery("absente")),
-    ).rejects.toBeInstanceOf(InvoiceNotFoundError);
+    ).rejects.toBeInstanceOf(PieceNotFoundError);
     await expect(admin.execute(new GetIssuedInvoiceDocumentQuery("inv_2"))).rejects.toBeInstanceOf(
       InvoiceDocumentNotRenderedError,
     );

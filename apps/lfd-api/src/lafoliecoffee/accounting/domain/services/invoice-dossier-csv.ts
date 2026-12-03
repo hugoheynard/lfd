@@ -4,7 +4,10 @@ import type { DossierCalendarNotes } from "./invoice-dossier-calendar.js";
 import { historyCell, placeCell } from "./invoice-dossier-history-cells.js";
 import { neverHandedOver, type DossierOrderRecord } from "./invoice-dossier-history.js";
 import type { FrozenInvoiceOrder, InvoiceDossier } from "./invoice-dossier.types.js";
-import { PRINTED_UNIT_SYMBOLS, printedQuantity } from "./invoice-printed-quantity.js";
+import {
+  PRINTED_UNIT_SYMBOLS,
+  printedQuantity,
+} from "../../../../invoicing/documents/domain/services/invoice-printed-quantity.js";
 
 /** Ce que l'en-tête de chaque fichier dit de lui-même. */
 export interface InvoiceDossierCsvHeading {

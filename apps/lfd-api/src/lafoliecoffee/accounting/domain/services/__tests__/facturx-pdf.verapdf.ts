@@ -4,10 +4,10 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { renderFacturXml } from "../facturx-xml.js";
-import { renderInvoicePdf } from "../invoice-pdf.js";
+import { renderFacturXml } from "../../../../../invoicing/documents/domain/services/facturx-xml.js";
+import { renderInvoicePdf } from "../../../../../invoicing/documents/domain/services/invoice-pdf.js";
 import { facturXSamples } from "./facturx-samples.js";
-import { TEST_FONTS } from "./invoice-fonts-fixture.js";
+import { TEST_FONTS } from "../../../../../invoicing/documents/domain/services/__tests__/invoice-fonts-fixture.js";
 
 /**
  * **veraPDF sur le PDF/A-3b Factur-X** — `pnpm --filter lfd-api

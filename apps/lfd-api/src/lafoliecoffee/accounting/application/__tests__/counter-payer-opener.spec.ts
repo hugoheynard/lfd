@@ -2,7 +2,7 @@ import { RecordingPublisher } from "../../../../platform/events/__tests__/record
 import { FixedIdGenerator } from "../../../../platform/id/fixed-id-generator.js";
 import { collectionMeansAt } from "../../domain/services/collection-means-timeline.js";
 import { paris } from "../../domain/services/__tests__/billing-mode-fixtures.js";
-import { SELLER_FACTS } from "../../domain/entities/__tests__/invoice-fixtures.js";
+import { SELLER_FACTS } from "../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
 import {
   ModeDatesStore,
   PayerModesStore,

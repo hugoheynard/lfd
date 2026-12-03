@@ -1,0 +1,289 @@
+import type { InvoiceVatBreakdown } from "@lfd/money";
+
+import type { InvoiceBudgetCommitment } from "../value-objects/invoice-budget-commitment.js";
+
+import type { InvoiceLineSubstitution } from "../../legacy-v1/v1-line-substitution.js";
+import type { InvoicePriceDiscount } from "../../../documents/domain/services/invoice-price-discount.js";
+import type { InvoiceUnitCode } from "../value-objects/invoice-unit.js";
+import type { InvoiceDocumentLine } from "../../../documents/domain/entities/invoice-document.types.js";
+
+/**
+ * Les types de **l'agrégat `Invoice`** (plan
+ * `documentation/comptabilite/facturation/facture-emise.md`).
+ */
+
+/** 380 facture commerciale, 381 avoir — UNTDID 1001, BT-3. */
+export const COMMERCIAL_INVOICE = "380";
+export const CREDIT_NOTE = "381";
+export type InvoiceTypeCode = typeof COMMERCIAL_INVOICE | typeof CREDIT_NOTE;
+
+/**
+ * Le vendeur figé, recopié de l'entité au jour de l'émission : son identité,
+ * son ICS et le compte où l'argent arrive. Propre au corps de la facture
+ * (`plan-bloc-invoicing.md`, § 3.5, point 4) ; l'arrêté de l'application a
+ * le sien, de même forme.
+ */
+export interface InvoiceSeller {
+  /** L'entité d'origine — opaque, pour retrouver la fiche, jamais pour relire. */
+  readonly legalEntityId: string;
+  readonly name: string;
+  readonly legalForm: string;
+  readonly siren: string;
+  readonly vatNumber: string;
+  readonly rcs: string;
+  readonly shareCapitalCents: number;
+  /** Les lignes d'adresse, prêtes à imprimer, sans les vides. */
+  readonly addressLines: readonly string[];
+  readonly ics: string;
+  readonly creditorIban: string;
+  /** `null` : une entité renseignée sans BIC. */
+  readonly creditorBic: string | null;
+}
+
+/**
+ * L'acheteur figé — le **payeur légal** (Q3 : la maison mère pour un site qui
+ * suit sa facturation). Un champ vide y est inconnu de la fiche, et
+ * l'émission le refuse plutôt que de le deviner. `companyId` est la
+ * référence opaque du payeur.
+ */
+export interface InvoiceBuyer {
+  readonly companyId: string;
+  readonly name: string;
+  readonly legalForm: string;
+  readonly siret: string;
+  readonly siren: string;
+  readonly vatNumber: string;
+  /** L'adresse de facturation, prête à imprimer ; vide quand la fiche n'en a pas. */
+  readonly billingAddressLines: readonly string[];
+}
+
+/**
+ * Les mentions de la facture, toutes **renseignées** : l'émission refuse tant
+ * qu'une manque (`invoiceIssuanceBlockers`). Copiées de l'entité, jamais
+ * relues.
+ */
+export interface InvoiceMentions {
+  readonly latePenaltyRateBasisPoints: number;
+  readonly recoveryIndemnityCents: number;
+  readonly earlyPaymentDiscount: string;
+  /** La catégorie d'opération de la réforme : nous livrons des biens. */
+  readonly operationCategory: "goods";
+  /** L'option pour le paiement de la TVA d'après les débits : jamais prise. */
+  readonly vatOnDebits: false;
+}
+
+/** Une ligne émise : un produit, à un prix, à un taux (D2), HT repris des bons (F6). */
+export interface InvoiceLineInput {
+  readonly sku: string;
+  readonly label: string;
+  readonly unitCode: InvoiceUnitCode;
+  /** En millièmes entiers d'unité (`InvoiceQuantity`) — 1 pièce = 1000. */
+  readonly quantityThousandths: number;
+  readonly unitPriceMillicents: number;
+  readonly vatRate: number;
+  readonly amountCents: number;
+  /**
+   * La remise d'une promotion « dans le prix affiché » (plan
+   * `plan-remise-par-ligne.md`, § 18.6) : le prix brut et ses noms ; le net
+   * est `unitPriceMillicents`. Absent = aucune remise à chiffrer, et toute
+   * facture émise avant ce lot.
+   */
+  readonly priceDiscount?: InvoicePriceDiscount;
+  /**
+   * La ligne vient du complément d'un remplacement d'article
+   * (`plan-prix-du-remplacement.md`, § 2.3 bis) : le papier imprime sous les
+   * lignes du complément la phrase et la remise de plafond (sa clé de
+   * remise, `substitution_ceiling:<complément>`), le Factur-X la cite en note
+   * de ligne. Absent : une autre ligne, et toute facture émise avant.
+   */
+  readonly substitution?: InvoiceLineSubstitution;
+}
+
+/**
+ * Un bon couvert (BT-13) et sa date de livraison **réelle** — `null` tant
+ * qu'aucun fait de retrait ou de tournée ne la donne : jamais la date
+ * demandée à sa place.
+ */
+export interface InvoiceOrderReference {
+  readonly reference: string;
+  /** `AAAA-MM-JJ`, ou `null` : non livré (ou inconnu) au jour de l'émission. */
+  readonly receivedOn: string | null;
+  /**
+   * Les bons de livraison remis qu'elle facture, par rang (plan E6 § 11, E6c2) :
+   * cités par la ligne de référence. Absent d'une facture émise avant E6c2.
+   */
+  readonly deliveryNoteNumbers?: readonly string[];
+  /**
+   * La livraison offerte du bon, figée à l'émission : la pièce la dit sans
+   * relire la commande. Absente = rien d'offert, ou pièce émise avant.
+   */
+  readonly freeDelivery?: InvoiceFreeDelivery;
+  /**
+   * La référence de commande donnée par le client (« PO-2026-0778 »), figée
+   * à l'émission, relue sous le verrou de la commande ; l'avoir la recopie.
+   * Absente : le bon n'en porte pas, ou la pièce est d'avant la colonne.
+   * Elle n'entre dans aucune clé : un bon ne quitte jamais sa facture pour
+   * elle.
+   */
+  readonly externalOrderNumber?: string;
+  /**
+   * Le HT du bon tel que la facture le compte (`orderPretaxCents`), figé à
+   * l'émission : la somme de ceux d'une facture vaut sa base imposable, et la
+   * page de correspondance des bons l'imprime. Absent sur un avoir, dont le
+   * montant ne se découpe pas par bon, et sur une pièce d'avant la colonne.
+   */
+  readonly pretaxCents?: number;
+}
+
+/**
+ * **La livraison offerte d'un bon, telle que la facture la cite** (plan
+ * `frais-et-livraison-offerte.md`). AFFICHÉE, pas comptable : le frais
+ * facturé vaut déjà 0, aucun montant, aucune TVA, aucun total n'en dépend.
+ */
+export interface InvoiceFreeDelivery {
+  /** Ce que la livraison aurait coûté, HT, en centimes. */
+  readonly waivedCents: number;
+  /** La même chose TTC quand la commande l'a figée, `null` sinon. */
+  readonly waivedTtcCents: number | null;
+  /** Le libellé figé de la promotion qui l'a offerte ; absent = le franco de la route. */
+  readonly label?: InvoiceFreeDeliveryLabel;
+}
+
+/** Un libellé figé, trois langues. */
+export interface InvoiceFreeDeliveryLabel {
+  readonly fr: string;
+  readonly en: string;
+  readonly it: string;
+}
+
+/** UNTDID 4461 — le prélèvement SEPA, le moyen de la facture du mois. */
+export const SEPA_DIRECT_DEBIT = "59";
+
+/**
+ * UNTDID 4461 — la carte bancaire : le moyen d'une facture carte (lot E5a),
+ * déjà réglée à l'émission.
+ */
+export const BANK_CARD = "48";
+
+/**
+ * Le prélèvement SEPA sous le mandat EFFECTIF du payeur au jour de
+ * l'émission (BG-16, lot E4). L'ICS (BT-90) se relit sur le vendeur figé ;
+ * la RUM (BT-89) est la seule chose que le mandat ajoute. Un lot préparé
+ * plus tard sous un autre mandat ne réécrit pas la facture.
+ */
+export interface SepaDirectDebitMeans {
+  readonly code: typeof SEPA_DIRECT_DEBIT;
+  /** BT-89 — la RUM du mandat. */
+  readonly mandateReference: string;
+}
+
+/**
+ * La carte (lot E5a) : rien d'autre que le code. Ni le numéro masqué ni le
+ * réseau (BG-18) ne sont connus ici — Stripe les garde, et une valeur
+ * devinée serait pire qu'une absence.
+ */
+export interface BankCardMeans {
+  readonly code: typeof BANK_CARD;
+}
+
+/**
+ * UNTDID 4461 — le virement SEPA : le moyen de la facture d'une période au
+ * virement (`le-paiement-par-virement.md`, V5, K10).
+ */
+export const SEPA_CREDIT_TRANSFER = "58";
+
+/**
+ * Le virement (K10) : rien d'autre que le code. Le compte à créditer (BT-84,
+ * l'IBAN de l'entité) se relit sur le vendeur figé, comme l'ICS du
+ * prélèvement ; la référence à reporter (BT-83) est le numéro de la facture.
+ * Les recopier ici ferait deux vérités sur la même pièce.
+ */
+export interface SepaCreditTransferMeans {
+  readonly code: typeof SEPA_CREDIT_TRANSFER;
+}
+
+/** Le moyen de paiement figé à l'émission (BG-16). */
+export type InvoicePaymentMeans = SepaDirectDebitMeans | BankCardMeans | SepaCreditTransferMeans;
+
+/** La RUM d'un prélèvement ; `null` pour tout autre moyen, ou aucun. */
+export function mandateReferenceOf(means: InvoicePaymentMeans | null): string | null {
+  return means?.code === SEPA_DIRECT_DEBIT ? means.mandateReference : null;
+}
+
+/**
+ * **Ce qui a déjà été payé** à l'émission (BT-113, lot E5a) : une facture
+ * carte est ACQUITTÉE — le montant encaissé et le jour (local) de
+ * l'encaissement. Le reste dû (BT-115) en découle : TTC − déjà payé.
+ */
+export interface InvoicePrepayment {
+  readonly amountCents: number;
+  /** `AAAA-MM-JJ` — le jour local de l'encaissement. */
+  readonly paidOn: string;
+}
+
+/**
+ * Tout ce que la facture fige, sauf ses lignes — la part du corps dont la
+ * forme est la même en v1 et en v2 (`plan-bloc-invoicing.md`, § 5). Le
+ * rendu ne lit que cette part et les lignes v2 (`InvoiceDocument`).
+ */
+export interface InvoiceHead {
+  readonly id: string;
+  readonly number: string;
+  readonly type: InvoiceTypeCode;
+  /** L'id de la facture corrigée, pour un avoir ; `null` pour une facture. */
+  readonly correctedInvoiceId: string | null;
+  readonly correctedInvoiceNumber: string | null;
+  readonly legalEntityId: string;
+  /** `AAAA-MM-JJ`. */
+  readonly issuedOn: string;
+  /** `AAAA-MM-JJ` ; `null` pour un avoir, qui n'appelle aucun paiement. */
+  readonly dueOn: string | null;
+  readonly seller: InvoiceSeller;
+  readonly buyer: InvoiceBuyer;
+  /** `null` quand elle ne diffère pas de l'adresse de facturation. */
+  readonly deliveryAddressLines: readonly string[] | null;
+  readonly orders: readonly InvoiceOrderReference[];
+  readonly vat: InvoiceVatBreakdown;
+  readonly mentions: InvoiceMentions;
+  /** `null` : aucun mandat unique à l'émission, ou un avoir. */
+  readonly paymentMeans: InvoicePaymentMeans | null;
+  /** `null` : rien n'était payé à l'émission (facture du mois), ou un avoir. */
+  readonly prepayment: InvoicePrepayment | null;
+  /**
+   * L'engagement budgétaire d'un organisme public (BT-13, BT-10), figé à
+   * l'émission, recopié par l'avoir ; `null` sans engagement.
+   */
+  readonly budgetCommitment: InvoiceBudgetCommitment | null;
+  readonly documentKey: string | null;
+  readonly documentSha256: string | null;
+}
+
+/**
+ * Une pièce au corps v1 — la forme des pièces émises avant le corps v2, que
+ * `invoicing:convert-v1` convertit une fois. Ses lignes
+ * parlent de commandes (`sku`, `substitution`) ; le rendu ne les lit pas,
+ * il lit leur traduction (`legacy-v1/`).
+ */
+export interface InvoiceStateV1 extends InvoiceHead {
+  readonly bodyVersion?: 1;
+  readonly lines: readonly InvoiceLineInput[];
+}
+
+/** Le format du corps que l'émission écrit (`plan-bloc-invoicing.md`, § 5). */
+export const INVOICE_BODY_V2 = 2;
+
+/** Une pièce au corps v2 : des lignes génériques, celles que le rendu imprime. */
+export interface InvoiceStateV2 extends InvoiceHead {
+  readonly bodyVersion: typeof INVOICE_BODY_V2;
+  readonly lines: readonly InvoiceDocumentLine[];
+}
+
+/** Tout ce que la facture fige — la forme persistée et relue, en v1 ou en v2. */
+export type InvoiceState = InvoiceStateV1 | InvoiceStateV2;
+
+/**
+ * Le type de sujet sous lequel une facture est réglée par le bloc `payment`
+ * (le virement reçu, `payment.transfer_allocation.subject_type`). Une VALEUR
+ * écrite : elle ne se renomme que par migration.
+ */
+export const INVOICE_PAYMENT_SUBJECT = "invoice";

@@ -1,7 +1,7 @@
 import type { InvoiceHeaders } from "../../../invoicing/channels/readings/invoice-headers.js";
 import type { Prisma } from "../../../platform/database/client/client.js";
 import type { PrismaService } from "../../../platform/database/prisma.service.js";
-import { COMMERCIAL_INVOICE } from "../domain/entities/invoice.types.js";
+import { COMMERCIAL_INVOICE } from "../../../invoicing/invoice/domain/entities/invoice.types.js";
 import type { InvoiceAutopilotOutcome } from "../domain/ports/invoice-autopilot-runs.js";
 import type { BillingCycle } from "../domain/services/billing-cycle.js";
 import {

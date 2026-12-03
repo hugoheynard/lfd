@@ -1,12 +1,12 @@
-import { issueInput } from "../../entities/__tests__/invoice-fixtures.js";
+import { issueInput } from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
 import { guardedDossierInput } from "./guarded-fixtures.js";
-import { facturXArithmeticViolations } from "../facturx-arithmetic.js";
-import { renderFacturXml } from "../facturx-xml.js";
-import { renderInvoicePdf } from "../invoice-pdf.js";
+import { facturXArithmeticViolations } from "../../../../../invoicing/documents/domain/services/facturx-arithmetic.js";
+import { renderFacturXml } from "../../../../../invoicing/documents/domain/services/facturx-xml.js";
+import { renderInvoicePdf } from "../../../../../invoicing/documents/domain/services/invoice-pdf.js";
 import { simulateInvoiceDossier } from "../invoice-dossier.js";
 import type { FrozenInvoiceOrder, InvoiceLine } from "../invoice-dossier.types.js";
 import { invoiceFromDossier } from "../invoice-from-dossier.js";
-import { TEST_FONTS } from "./invoice-fonts-fixture.js";
+import { TEST_FONTS } from "../../../../../invoicing/documents/domain/services/__tests__/invoice-fonts-fixture.js";
 import { drawnUnicodeText } from "./pdf-objects.js";
 import { frozenBon, goodsLine } from "./per-order-cycle-fixtures.js";
 

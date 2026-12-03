@@ -70,7 +70,7 @@ comptable.
 
 ## 1. Ce qui existe (ouvert le 2026-12-02)
 
-- **L'agrégat `Invoice`** (`accounting/domain/entities/invoice.ts`) : deux
+- **L'agrégat `Invoice`** (`invoicing/invoice/domain/entities/invoice.ts`) : deux
   fabriques, `issue` (380) et `creditNote` (381). `issue` exige au moins un
   bon : `assertIssuedOrders` refuse une liste vide (« une facture couvre au
   moins un bon (BT-13) », `invoice-shape.ts:53`), et `assertOrdersPretax`

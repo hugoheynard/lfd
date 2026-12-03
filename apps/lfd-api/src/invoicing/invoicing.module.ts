@@ -1,5 +1,13 @@
 import { Global, Module } from "@nestjs/common";
 
+import { AdminIssuedPiecesController } from "./invoice/http/admin-issued-pieces.controller.js";
+import { AdminInvoiceIssuerController } from "./issuer/http/admin-invoice-issuer.controller.js";
+import {
+  INVOICING_HANDLERS,
+  INVOICING_PORTS,
+  INVOICING_TRANSITIONAL_EXPORTS,
+} from "./invoicing.providers.js";
+
 import { BuyerFormInvoices } from "./channels/readings/buyer-form-invoices.js";
 import { EntityYearInvoices } from "./channels/readings/entity-year-invoices.js";
 import { InvoiceById } from "./channels/readings/invoice-by-id.js";
@@ -30,9 +38,10 @@ import { PrismaTransferInvoiceCandidates } from "./invoice/infrastructure/prisma
  * racine de composition l'importe une fois, et les ports du canal se
  * résolvent partout.
  *
- * Il sert aujourd'hui ses lectures nommées (`channels/readings/`) ;
- * l'émission, le rendu et les réglages de l'émetteur vivent encore dans
- * `lafoliecoffee/accounting/`.
+ * Il sert ses lectures nommées (`channels/readings/`), émet, rend, et tient
+ * les réglages de l'émetteur et leurs routes. L'application l'atteint encore
+ * par quelques ports exportés en direct (`INVOICING_TRANSITIONAL_EXPORTS`),
+ * que le canal des demandes remplacera.
  */
 const READINGS = [
   { provide: InvoiceById, useClass: PrismaInvoiceById },
@@ -48,7 +57,8 @@ const READINGS = [
 
 @Global()
 @Module({
-  providers: READINGS,
-  exports: READINGS.map((reading) => reading.provide),
+  controllers: [AdminInvoiceIssuerController, AdminIssuedPiecesController],
+  providers: [...READINGS, ...INVOICING_PORTS, ...INVOICING_HANDLERS],
+  exports: [...READINGS.map((reading) => reading.provide), ...INVOICING_TRANSITIONAL_EXPORTS],
 })
 export class InvoicingModule {}

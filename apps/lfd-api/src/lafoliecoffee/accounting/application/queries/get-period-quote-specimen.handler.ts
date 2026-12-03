@@ -1,7 +1,7 @@
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { Clock } from "../../../../platform/time/clock.js";
-import { InvoiceFontSource } from "../../domain/ports/invoice-font-source.js";
+import { InvoiceFontSource } from "../../../../invoicing/documents/domain/ports/invoice-font-source.js";
 import {
   periodQuoteFileName,
   renderPeriodQuotePdf,
@@ -12,7 +12,7 @@ import {
   specimenPeriodQuote,
   specimenQuoteOrders,
 } from "../document-specimens/specimen-period-quote.js";
-import type { InvoiceDocument } from "../invoice-document-support.js";
+import type { InvoiceDocument } from "../../../../invoicing/documents/application/invoice-document-support.js";
 import { GetPeriodQuoteSpecimenQuery } from "./get-period-quote-specimen.query.js";
 
 /** Le mot posé en travers du devis d'exemple, comme sur la facture d'exemple. */

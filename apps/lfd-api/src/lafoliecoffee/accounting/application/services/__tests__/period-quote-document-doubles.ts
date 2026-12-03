@@ -13,9 +13,9 @@ import { QuoteMercurialeReader } from "../../../domain/ports/quote-mercuriale.re
 import type { PayerNoticeContacts } from "../../../domain/services/collection-notice-recipient.js";
 import type { InvoiceableOrder } from "../../../domain/services/monthly-invoicing.js";
 import { frozenOrder } from "../../../domain/services/__tests__/collection-fixtures.js";
-import { TEST_FONTS } from "../../../domain/services/__tests__/invoice-fonts-fixture.js";
-import { InvoiceFontSource } from "../../../domain/ports/invoice-font-source.js";
-import type { InvoicePdfFonts } from "../../../domain/ports/invoice-font-source.js";
+import { TEST_FONTS } from "../../../../../invoicing/documents/domain/services/__tests__/invoice-fonts-fixture.js";
+import { InvoiceFontSource } from "../../../../../invoicing/documents/domain/ports/invoice-font-source.js";
+import type { InvoicePdfFonts } from "../../../../../invoicing/documents/domain/ports/invoice-font-source.js";
 import { entityRecord, OneEntity } from "../../commands/__tests__/mandate-bank-export-doubles.js";
 import { RecordingDurable } from "../../commands/__tests__/notice-doubles.js";
 import { MemoryPeriodQuotes } from "../../commands/__tests__/period-quote-doubles.js";

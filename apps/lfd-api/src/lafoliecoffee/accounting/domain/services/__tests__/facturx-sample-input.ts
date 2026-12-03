@@ -1,5 +1,5 @@
-import type { InvoiceLineInput } from "../../entities/invoice.types.js";
-import type { IssueInvoiceInput } from "../../entities/invoice.js";
+import type { InvoiceLineInput } from "../../../../../invoicing/invoice/domain/entities/invoice.types.js";
+import type { IssueInvoiceInput } from "../../../../../invoicing/invoice/domain/entities/invoice.js";
 import {
   BUYER,
   issueInput,
@@ -7,7 +7,7 @@ import {
   line,
   SELLER,
   SELLER_FACTS,
-} from "../../entities/__tests__/invoice-fixtures.js";
+} from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
 import { billedUnitPriceMillicents } from "../invoice-net-price.js";
 
 /**

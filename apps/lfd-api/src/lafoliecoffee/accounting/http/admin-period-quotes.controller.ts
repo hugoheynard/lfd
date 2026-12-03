@@ -23,7 +23,7 @@ import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js
 import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { ReceivePeriodQuoteCommitmentCommand } from "../application/commands/receive-period-quote-commitment.command.js";
 import { ResendPeriodQuoteCommand } from "../application/commands/resend-period-quote.command.js";
-import type { InvoiceDocument } from "../application/invoice-document-support.js";
+import type { InvoiceDocument } from "../../../invoicing/documents/application/invoice-document-support.js";
 import { GetPeriodQuoteDocumentQuery } from "../application/queries/get-period-quote-document.query.js";
 
 /**

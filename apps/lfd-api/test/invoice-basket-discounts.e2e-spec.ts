@@ -21,10 +21,10 @@ import { randomUUID } from "node:crypto";
 
 import { ttcCentsFromHtMillicents } from "@lfd/money";
 
-import { issueInput } from "../src/lafoliecoffee/accounting/domain/entities/__tests__/invoice-fixtures.js";
-import { Invoice } from "../src/lafoliecoffee/accounting/domain/entities/invoice.js";
-import { facturXArithmeticViolations } from "../src/lafoliecoffee/accounting/domain/services/facturx-arithmetic.js";
-import { renderFacturXml } from "../src/lafoliecoffee/accounting/domain/services/facturx-xml.js";
+import { issueInput } from "../src/invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
+import { Invoice } from "../src/invoicing/invoice/domain/entities/invoice.js";
+import { facturXArithmeticViolations } from "../src/invoicing/documents/domain/services/facturx-arithmetic.js";
+import { renderFacturXml } from "../src/invoicing/documents/domain/services/facturx-xml.js";
 import { BASKET_PROMOTION_PREFIX } from "../src/lafoliecoffee/accounting/domain/services/invoice-discount-allowances.js";
 import {
   COMPANY_DISCOUNT,

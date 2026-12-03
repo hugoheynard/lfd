@@ -1,22 +1,22 @@
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { RecordingPublisher } from "../../../../../platform/events/__tests__/recording-publisher.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
-import { Invoice } from "../../../domain/entities/invoice.js";
-import { BANK_CARD } from "../../../domain/entities/invoice.types.js";
+import { Invoice } from "../../../../../invoicing/invoice/domain/entities/invoice.js";
+import { BANK_CARD } from "../../../../../invoicing/invoice/domain/entities/invoice.types.js";
 import {
   breakdownOf,
   ISSUED_ON,
   issuedInvoice,
   issueInput,
   LINES,
-} from "../../../domain/entities/__tests__/invoice-fixtures.js";
+} from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
 import {
   CountingNumbering,
   MemoryInvoices,
 } from "../../commands/__tests__/monthly-invoice-doubles.js";
 import { UlidSequence } from "../../commands/__tests__/collection-doubles.js";
 import { RecordingDurable } from "../../commands/__tests__/notice-doubles.js";
-import { InvoiceIssuer } from "../invoice-issuer.js";
+import { InvoiceIssuer } from "../../../../../invoicing/invoice/application/invoice-issuer.js";
 import { OrderInvoiceRequests } from "../order-invoice-requests.js";
 import {
   FixedSellerSource,

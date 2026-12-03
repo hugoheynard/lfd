@@ -19,12 +19,12 @@ import { prepareCardInvoice } from "../src/lafoliecoffee/accounting/application/
 import { ISSUE_CARD_INVOICE_ON_BILLING_SETTLED } from "../src/lafoliecoffee/accounting/application/handlers/issue-card-invoice-on-billing-settled.handler.js";
 import { CardInvoicingReader } from "../src/lafoliecoffee/accounting/domain/ports/card-invoicing.reader.js";
 import { CreditorReader } from "../src/lafoliecoffee/accounting/domain/ports/creditor.reader.js";
-import { Invoice } from "../src/lafoliecoffee/accounting/domain/entities/invoice.js";
+import { Invoice } from "../src/invoicing/invoice/domain/entities/invoice.js";
 import { InvoiceIssuersReader } from "../src/lafoliecoffee/accounting/domain/ports/invoice-issuers.reader.js";
-import { InvoiceSellerSource } from "../src/lafoliecoffee/accounting/domain/ports/invoice-seller-source.js";
+import { InvoiceSellerSource } from "../src/invoicing/invoice/domain/ports/invoice-seller-source.js";
 import { StatementBuyerReader } from "../src/lafoliecoffee/accounting/domain/ports/statement-buyer.reader.js";
-import { renderFacturXml } from "../src/lafoliecoffee/accounting/domain/services/facturx-xml.js";
-import { InvoiceNumber } from "../src/lafoliecoffee/accounting/domain/value-objects/invoice-number.js";
+import { renderFacturXml } from "../src/invoicing/documents/domain/services/facturx-xml.js";
+import { InvoiceNumber } from "../src/invoicing/numbering/domain/value-objects/invoice-number.js";
 import { BILLABLE_INVOICE_ORDER_SELECT } from "../src/lafoliecoffee/accounting/infrastructure/billable-invoice-order.mapper.js";
 import { toFrozenInvoiceOrder } from "../src/lafoliecoffee/accounting/infrastructure/frozen-invoice-order.mapper.js";
 import { ReconcileDeliveryNotesCommand } from "../src/lafoliecoffee/delivery-notes/application/commands/reconcile-delivery-notes.command.js";

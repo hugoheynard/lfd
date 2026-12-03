@@ -2,7 +2,7 @@ import {
   StaffAuthorDirectory,
   StaffAuthors,
 } from "../../../../../staff/directory/domain/staff-author-directory.js";
-import { Invoice } from "../../../domain/entities/invoice.js";
+import { Invoice } from "../../../../../invoicing/invoice/domain/entities/invoice.js";
 import {
   InvoiceDownloadsReader,
   type InvoiceDownloadEntry,
@@ -10,13 +10,16 @@ import {
 import {
   InvoicePaymentDeclarationsReader,
   type InvoicePaymentDeclaration,
-} from "../../../domain/ports/invoice-payment-declarations.js";
-import { BUYER, issueInput } from "../../../domain/entities/__tests__/invoice-fixtures.js";
+} from "../../../../../invoicing/invoice/domain/ports/invoice-payment-declarations.js";
+import {
+  BUYER,
+  issueInput,
+} from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
 import {
   InvoiceRecapReader,
   type RecapInvoice,
 } from "../../../domain/ports/invoice-recap.reader.js";
-import { InvoiceNumber } from "../../../domain/value-objects/invoice-number.js";
+import { InvoiceNumber } from "../../../../../invoicing/numbering/domain/value-objects/invoice-number.js";
 import {
   FixedInvoicePeriods,
   SEPTEMBER_2026,

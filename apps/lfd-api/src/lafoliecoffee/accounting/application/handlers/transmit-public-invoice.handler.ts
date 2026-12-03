@@ -5,11 +5,14 @@ import {
   DurableHandler,
   type DurableSubscriber,
 } from "../../../../platform/outbox/durable-handler.js";
-import { INVOICE_ISSUED, InvoiceIssuedFact } from "../../domain/events/invoice-issued.fact.js";
+import {
+  INVOICE_ISSUED,
+  InvoiceIssuedFact,
+} from "../../../../invoicing/invoice/domain/events/invoice-issued.fact.js";
 import { EInvoiceTransport } from "../../domain/ports/e-invoice-transport.js";
-import { InvoiceReader } from "../../domain/ports/invoice.reader.js";
-import { dueFactsOf } from "../../domain/services/facturx-mentions.js";
-import { isPublicInvoice } from "../../domain/services/public-invoice-due.js";
+import { InvoiceReader } from "../../../../invoicing/invoice/domain/ports/invoice.reader.js";
+import { dueFactsOf } from "../../../../invoicing/documents/domain/services/facturx-mentions.js";
+import { isPublicInvoice } from "../../../../invoicing/documents/domain/services/public-invoice-due.js";
 
 /** Nom STABLE de l'abonné — clé de son reçu dans la boîte d'envoi. */
 export const TRANSMIT_PUBLIC_INVOICE = "accounting.transmit-public-invoice";

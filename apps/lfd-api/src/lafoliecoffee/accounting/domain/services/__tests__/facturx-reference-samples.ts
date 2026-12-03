@@ -1,11 +1,11 @@
-import { breakdownOf } from "../../entities/__tests__/invoice-fixtures.js";
+import { breakdownOf } from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
 import { guarded } from "./guarded-fixtures.js";
-import { Invoice } from "../../entities/invoice.js";
+import { Invoice } from "../../../../../invoicing/invoice/domain/entities/invoice.js";
 import {
   BANK_CARD,
   SEPA_DIRECT_DEBIT,
   type InvoiceOrderReference,
-} from "../../entities/invoice.types.js";
+} from "../../../../../invoicing/invoice/domain/entities/invoice.types.js";
 import { simulateInvoiceDossier } from "../invoice-dossier.js";
 import type { FrozenInvoiceOrder } from "../invoice-dossier.types.js";
 import { invoiceFromDossier } from "../invoice-from-dossier.js";

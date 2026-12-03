@@ -1,8 +1,6 @@
 import type { CreditorSnapshot } from "../creditor-snapshot.js";
 import type { EntityCollectionSettings } from "../entities/entity-collection-settings.js";
-import type { InvoiceIssuerSettings } from "../entities/invoice-issuer-settings.js";
 import { EntityCannotCollectError } from "../errors/accounting-errors.js";
-import type { InvoiceSellerFacts } from "./invoice-issuance-blockers.js";
 
 /**
  * L'identité de la société, telle que la composition la lit — la forme de
@@ -35,26 +33,6 @@ export interface SellerCreditor {
 }
 
 /**
- * Le vendeur tel que `invoiceIssuanceBlockers` le juge — l'identité de la
- * société et la facturation de l'entité, copiées à plat.
- */
-export function invoiceSellerFactsOf(
-  identity: Pick<SellerIdentity, "id" | "name" | "legalForm" | "rcs" | "vatNumber" | "archived">,
-  issuer: InvoiceIssuerSettings,
-): InvoiceSellerFacts {
-  return {
-    legalEntityId: identity.id,
-    name: identity.name,
-    legalForm: identity.legalForm,
-    rcs: identity.rcs,
-    vatNumber: identity.vatNumber,
-    archived: identity.archived,
-    paymentTerms: issuer.paymentTerms,
-    invoicePrefix: issuer.invoicePrefix?.value ?? null,
-  };
-}
-
-/**
  * **L'émetteur figé**, à recopier sur un mandat, une facture ou un lot
  * (`plan-legal-entities.md`, § 4.3) : la société et son compte créancier,
  * l'échéance au virement de sa facturation, les réglages de son prélèvement.
@@ -69,7 +47,7 @@ export function invoiceSellerFactsOf(
 export function creditorSnapshotOf(
   identity: SellerIdentity,
   creditor: SellerCreditor,
-  issuer: InvoiceIssuerSettings,
+  issuer: { readonly transferDueDaysAfterIssue: number },
   settings: EntityCollectionSettings,
 ): CreditorSnapshot {
   const { ics, creditorIban, accountAddressLines } = creditor;

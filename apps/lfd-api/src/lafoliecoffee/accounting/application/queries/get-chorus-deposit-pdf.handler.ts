@@ -6,12 +6,12 @@ import {
   InvoiceNotForChorusError,
 } from "../../domain/errors/chorus-deposit-errors.js";
 import { ChorusDepositRepository } from "../../domain/ports/chorus-deposit.repository.js";
-import { InvoiceFontSource } from "../../domain/ports/invoice-font-source.js";
-import { InvoiceReader } from "../../domain/ports/invoice.reader.js";
+import { InvoiceFontSource } from "../../../../invoicing/documents/domain/ports/invoice-font-source.js";
+import { InvoiceReader } from "../../../../invoicing/invoice/domain/ports/invoice.reader.js";
 import { EntityLogo } from "../../../../legal-entities/channels/readings/entity-logo.js";
-import { renderInvoicePdf } from "../../domain/services/invoice-pdf.js";
-import { isPublicInvoice } from "../../domain/services/public-invoice-due.js";
-import type { InvoiceDocument } from "../invoice-document-support.js";
+import { renderInvoicePdf } from "../../../../invoicing/documents/domain/services/invoice-pdf.js";
+import { isPublicInvoice } from "../../../../invoicing/documents/domain/services/public-invoice-due.js";
+import type { InvoiceDocument } from "../../../../invoicing/documents/application/invoice-document-support.js";
 import { readEntityLogo } from "../legal-entity-support.js";
 import { GetChorusDepositPdfQuery } from "./get-chorus-deposit-pdf.query.js";
 

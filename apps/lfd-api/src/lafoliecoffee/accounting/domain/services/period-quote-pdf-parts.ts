@@ -10,8 +10,8 @@ import {
   MUTED,
   RIGHT,
   type TextStyle,
-} from "./invoice-pdf-sheet.js";
-import { day } from "./invoice-pdf-wording.js";
+} from "../../../../invoicing/documents/domain/services/invoice-pdf-sheet.js";
+import { day } from "../../../../invoicing/documents/domain/services/invoice-pdf-wording.js";
 import type { InvoiceableOrder } from "./monthly-invoicing.js";
 import type { PeriodQuoteSeller } from "./period-quote-pdf.js";
 

@@ -1,0 +1,79 @@
+import type { Provider } from "@nestjs/common";
+
+import { GetIssuedInvoiceDocumentHandler } from "./documents/application/queries/get-issued-invoice-document.handler.js";
+import { RenderCreditNoteDocument } from "./documents/application/handlers/render-credit-note-document.handler.js";
+import { InvoiceDocumentRenderer } from "./documents/application/invoice-document-renderer.js";
+import { InvoiceFontSource } from "./documents/domain/ports/invoice-font-source.js";
+import { DiskInvoiceFontSource } from "./documents/infrastructure/disk-invoice-font-source.js";
+import { DeclareInvoicePaymentHandler } from "./invoice/application/commands/declare-invoice-payment.handler.js";
+import { RecordInvoiceDownloadHandler } from "./invoice/application/commands/record-invoice-download.handler.js";
+import { InvoiceIssuer } from "./invoice/application/invoice-issuer.js";
+import { InvoiceDownloadLog } from "./invoice/domain/ports/invoice-download-log.js";
+import {
+  InvoicePaymentDeclarationLog,
+  InvoicePaymentDeclarationsReader,
+} from "./invoice/domain/ports/invoice-payment-declarations.js";
+import { InvoiceSellerSource } from "./invoice/domain/ports/invoice-seller-source.js";
+import { InvoiceReader } from "./invoice/domain/ports/invoice.reader.js";
+import { InvoiceRepository } from "./invoice/domain/ports/invoice.repository.js";
+import { PrismaInvoiceDownloadLog } from "./invoice/infrastructure/prisma-invoice-download-log.js";
+import {
+  PrismaInvoicePaymentDeclarationLog,
+  PrismaInvoicePaymentDeclarationsReader,
+} from "./invoice/infrastructure/prisma-invoice-payment-declarations.js";
+import { PrismaInvoiceSellerSource } from "./invoice/infrastructure/prisma-invoice-seller-source.js";
+import { PrismaInvoiceReader } from "./invoice/infrastructure/prisma-invoice.reader.js";
+import { PrismaInvoiceRepository } from "./invoice/infrastructure/prisma-invoice.repository.js";
+import { SetInvoicePaymentTermsHandler } from "./issuer/application/commands/set-invoice-payment-terms.handler.js";
+import { SetInvoicePrefixHandler } from "./issuer/application/commands/set-invoice-prefix.handler.js";
+import { SetTransferDueDaysHandler } from "./issuer/application/commands/set-transfer-due-days.handler.js";
+import { InvoiceIssuerSettingsRepository } from "./issuer/domain/ports/invoice-issuer-settings.repository.js";
+import { PrismaInvoiceIssuerSettingsRepository } from "./issuer/infrastructure/prisma-invoice-issuer-settings.repository.js";
+import { InvoiceNumbering } from "./numbering/domain/ports/invoice-numbering.js";
+import { PrismaInvoiceNumbering } from "./numbering/infrastructure/prisma-invoice-numbering.js";
+
+/**
+ * Les ports du bloc et leurs adaptateurs : l'émetteur, la numérotation, la
+ * pièce et son dépôt, le vendeur composé, le rendu et ses polices, le
+ * règlement déclaré, les téléchargements.
+ */
+export const INVOICING_PORTS: readonly Provider[] = [
+  { provide: InvoiceIssuerSettingsRepository, useClass: PrismaInvoiceIssuerSettingsRepository },
+  { provide: InvoiceNumbering, useClass: PrismaInvoiceNumbering },
+  { provide: InvoiceRepository, useClass: PrismaInvoiceRepository },
+  { provide: InvoiceReader, useClass: PrismaInvoiceReader },
+  { provide: InvoiceSellerSource, useClass: PrismaInvoiceSellerSource },
+  { provide: InvoiceFontSource, useClass: DiskInvoiceFontSource },
+  { provide: InvoiceDownloadLog, useClass: PrismaInvoiceDownloadLog },
+  { provide: InvoicePaymentDeclarationLog, useClass: PrismaInvoicePaymentDeclarationLog },
+  {
+    provide: InvoicePaymentDeclarationsReader,
+    useClass: PrismaInvoicePaymentDeclarationsReader,
+  },
+];
+
+/** L'émission et le rendu, puis les gestes du bloc et la lecture de son PDF. */
+export const INVOICING_HANDLERS: readonly Provider[] = [
+  InvoiceIssuer,
+  InvoiceDocumentRenderer,
+  SetInvoicePrefixHandler,
+  SetInvoicePaymentTermsHandler,
+  SetTransferDueDaysHandler,
+  DeclareInvoicePaymentHandler,
+  RecordInvoiceDownloadHandler,
+  RenderCreditNoteDocument,
+  GetIssuedInvoiceDocumentHandler,
+];
+
+/**
+ * Ce que l'application injecte encore directement, le temps que le canal des
+ * demandes (`channels/requests/`) et ses lectures le remplacent.
+ */
+export const INVOICING_TRANSITIONAL_EXPORTS = [
+  InvoiceIssuer,
+  InvoiceDocumentRenderer,
+  InvoiceReader,
+  InvoiceIssuerSettingsRepository,
+  InvoiceFontSource,
+  InvoicePaymentDeclarationsReader,
+];

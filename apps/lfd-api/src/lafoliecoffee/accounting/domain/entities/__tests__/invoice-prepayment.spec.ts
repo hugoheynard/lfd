@@ -1,12 +1,17 @@
-import { InvalidInvoiceError } from "../../errors/invoice-errors.js";
-import { facturXArithmeticViolations } from "../../services/facturx-arithmetic.js";
-import { renderFacturXml } from "../../services/facturx-xml.js";
-import { renderInvoicePdf } from "../../services/invoice-pdf.js";
-import { TEST_FONTS } from "../../services/__tests__/invoice-fonts-fixture.js";
+import { InvalidInvoiceError } from "../../../../../invoicing/invoice/domain/errors/invoice-errors.js";
+import { facturXArithmeticViolations } from "../../../../../invoicing/documents/domain/services/facturx-arithmetic.js";
+import { renderFacturXml } from "../../../../../invoicing/documents/domain/services/facturx-xml.js";
+import { renderInvoicePdf } from "../../../../../invoicing/documents/domain/services/invoice-pdf.js";
+import { TEST_FONTS } from "../../../../../invoicing/documents/domain/services/__tests__/invoice-fonts-fixture.js";
 import { drawnUnicodeText } from "../../services/__tests__/pdf-objects.js";
-import { Invoice } from "../invoice.js";
-import { BANK_CARD } from "../invoice.types.js";
-import { breakdownOf, ISSUED_ON, issueInput, LINES } from "./invoice-fixtures.js";
+import { Invoice } from "../../../../../invoicing/invoice/domain/entities/invoice.js";
+import { BANK_CARD } from "../../../../../invoicing/invoice/domain/entities/invoice.types.js";
+import {
+  breakdownOf,
+  ISSUED_ON,
+  issueInput,
+  LINES,
+} from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
 
 /**
  * **La facture carte, acquittée** (lot E5a, plan

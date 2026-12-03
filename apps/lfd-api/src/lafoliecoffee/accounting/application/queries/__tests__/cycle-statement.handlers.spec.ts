@@ -16,7 +16,7 @@ import {
   type SelfPayingEntity,
 } from "../../../domain/ports/statement-billing.reader.js";
 import type { BillingCycle } from "../../../domain/services/billing-cycle.js";
-import { SELLER_FACTS } from "../../../domain/entities/__tests__/invoice-fixtures.js";
+import { SELLER_FACTS } from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
 import {
   PayerBillingModesReader,
   type PayerModeSegments,

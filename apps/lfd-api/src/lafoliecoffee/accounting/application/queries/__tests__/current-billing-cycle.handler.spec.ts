@@ -1,5 +1,5 @@
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
-import { SELLER_FACTS } from "../../../domain/entities/__tests__/invoice-fixtures.js";
+import { SELLER_FACTS } from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
 import { RecordedClosureReader } from "../../../domain/ports/recorded-closure.reader.js";
 import {
   FixedIssuers,

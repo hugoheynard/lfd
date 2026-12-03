@@ -8,14 +8,14 @@ import { NestFactory } from "@nestjs/core";
 
 import { EntityLogo } from "../src/legal-entities/channels/readings/entity-logo.js";
 import { PrismaEntityLogo } from "../src/legal-entities/entity/infrastructure/prisma-entity-logo.js";
-import { InvoiceFontSource } from "../src/lafoliecoffee/accounting/domain/ports/invoice-font-source.js";
-import { DiskInvoiceFontSource } from "../src/lafoliecoffee/accounting/infrastructure/disk-invoice-font-source.js";
-import { ConvertV1Invoices } from "../src/lafoliecoffee/accounting/legacy-v1/conversion/convert-v1.js";
-import { V1ConversionWriter } from "../src/lafoliecoffee/accounting/legacy-v1/conversion/v1-conversion-writer.js";
+import { InvoiceFontSource } from "../src/invoicing/documents/domain/ports/invoice-font-source.js";
+import { DiskInvoiceFontSource } from "../src/invoicing/documents/infrastructure/disk-invoice-font-source.js";
+import { ConvertV1Invoices } from "../src/invoicing/invoice/legacy-v1/conversion/convert-v1.js";
+import { V1ConversionWriter } from "../src/invoicing/invoice/legacy-v1/conversion/v1-conversion-writer.js";
 import {
   applyReport,
   conversionReport,
-} from "../src/lafoliecoffee/accounting/legacy-v1/conversion/v1-conversion-report.js";
+} from "../src/invoicing/invoice/legacy-v1/conversion/v1-conversion-report.js";
 import { AppConfigModule } from "../src/platform/config/config.module.js";
 import { ContextModule } from "../src/platform/context/context.module.js";
 import { DatabaseModule } from "../src/platform/database/database.module.js";

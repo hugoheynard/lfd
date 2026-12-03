@@ -1,8 +1,8 @@
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
-import { LegalEntityNotFoundError } from "../../../domain/errors/accounting-errors.js";
-import { InvalidInvoicePaymentTermsError } from "../../../domain/errors/invoice-issuance-errors.js";
-import { SetInvoicePaymentTermsCommand } from "../legal-entity-commands.js";
-import { SetInvoicePaymentTermsHandler } from "../set-invoice-payment-terms.handler.js";
+import { LegalEntityNotFoundError } from "../../../../../invoicing/issuer/domain/errors/issuer-errors.js";
+import { InvalidInvoicePaymentTermsError } from "../../../../../invoicing/invoice/domain/errors/invoice-issuance-errors.js";
+import { SetInvoicePaymentTermsCommand } from "../../../../../invoicing/issuer/application/commands/issuer-commands.js";
+import { SetInvoicePaymentTermsHandler } from "../../../../../invoicing/issuer/application/commands/set-invoice-payment-terms.handler.js";
 import {
   declaredEntity,
   SettingSteps,

@@ -5,7 +5,7 @@ import {
   SEPA_DIRECT_DEBIT,
   type InvoiceFreeDelivery,
   type InvoicePaymentMeans,
-} from "../entities/invoice.types.js";
+} from "../../../../invoicing/invoice/domain/entities/invoice.types.js";
 import type { CollectionMandate } from "../ports/collection-mandates.reader.js";
 import type { BillingFollow } from "../ports/statement-billing.reader.js";
 import { billedPayerOf } from "./billed-payer.js";
@@ -15,7 +15,7 @@ import { orderHistory } from "./invoice-dossier-history.js";
 import { isBillable } from "./invoice-billability.js";
 import type { FrozenInvoiceOrder } from "./invoice-dossier.types.js";
 import type { CollectionMeans } from "../value-objects/collection-means.js";
-import type { InvoiceBudgetCommitment } from "../value-objects/invoice-budget-commitment.js";
+import type { InvoiceBudgetCommitment } from "../../../../invoicing/invoice/domain/value-objects/invoice-budget-commitment.js";
 
 /**
  * **La facture du mois**, sa partie pure (plan

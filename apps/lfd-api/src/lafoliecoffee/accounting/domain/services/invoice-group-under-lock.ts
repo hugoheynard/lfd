@@ -1,7 +1,7 @@
 import {
   sameBudgetCommitment,
   type InvoiceBudgetCommitment,
-} from "../value-objects/invoice-budget-commitment.js";
+} from "../../../../invoicing/invoice/domain/value-objects/invoice-budget-commitment.js";
 import type { InvoiceableOrder, PayerInvoicePlan } from "./monthly-invoicing.js";
 
 /**

@@ -1,6 +1,6 @@
 import type { InvoiceHeaders } from "../../../invoicing/channels/readings/invoice-headers.js";
 import type { InvoiceHeader } from "../../../invoicing/channels/readings/invoice-record.js";
-import { UnreadableInvoiceError } from "../domain/errors/invoice-errors.js";
+import { UnreadableInvoiceError } from "../../../invoicing/invoice/domain/errors/invoice-errors.js";
 
 /**
  * **Les têtes de pièces que l'application tient par identifiant** dans ses

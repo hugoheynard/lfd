@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { ChorusDepositStandingsReader } from "../domain/ports/chorus-deposit-standings.reader.js";
-import type { ChorusDepositStanding } from "../domain/services/public-invoice-due.js";
+import type { ChorusDepositStanding } from "../../../invoicing/documents/domain/services/public-invoice-due.js";
 import { chorusStandingOfRows } from "./chorus-deposit-rows.js";
 
 /** Le journal de dépôt de plusieurs pièces, en UNE requête. */

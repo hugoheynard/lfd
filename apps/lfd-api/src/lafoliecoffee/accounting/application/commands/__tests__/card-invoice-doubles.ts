@@ -7,15 +7,15 @@ import {
 import { RecordingPublisher } from "../../../../../platform/events/__tests__/recording-publisher.js";
 import { RecordingJournal } from "../../../../../platform/journal/__tests__/recording-journal.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
-import type { Invoice } from "../../../domain/entities/invoice.js";
-import { SELLER_FACTS } from "../../../domain/entities/__tests__/invoice-fixtures.js";
-import { InvoiceIssuedBeforePreviousError } from "../../../domain/errors/invoice-errors.js";
+import type { Invoice } from "../../../../../invoicing/invoice/domain/entities/invoice.js";
+import { SELLER_FACTS } from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
+import { InvoiceIssuedBeforePreviousError } from "../../../../../invoicing/invoice/domain/errors/invoice-errors.js";
 import {
   CardInvoiceOutcomes,
   type CardInvoiceOutcomeKey,
 } from "../../../domain/ports/card-invoice-outcomes.js";
 import { CardInvoicingReader } from "../../../domain/ports/card-invoicing.reader.js";
-import { InvoiceNumbering } from "../../../domain/ports/invoice-numbering.js";
+import { InvoiceNumbering } from "../../../../../invoicing/numbering/domain/ports/invoice-numbering.js";
 import { OrderInvoicesReader } from "../../../domain/ports/order-invoices.reader.js";
 import { OrderInvoicingLock } from "../../../domain/ports/order-invoicing-lock.js";
 import {
@@ -27,7 +27,7 @@ import {
 import type { CardInvoiceCandidate } from "../../../domain/services/card-invoicing.js";
 import type { InvoiceSellerFacts } from "../../../domain/services/invoice-issuance-blockers.js";
 import { CREDITOR } from "../../../domain/services/__tests__/collection-fixtures.js";
-import { InvoiceNumber } from "../../../domain/value-objects/invoice-number.js";
+import { InvoiceNumber } from "../../../../../invoicing/numbering/domain/value-objects/invoice-number.js";
 import { RefundReconciler } from "../../services/refund-reconciler.js";
 import { IssueCardInvoiceHandler } from "../issue-card-invoice.handler.js";
 import { ReconcileRefundsHandler } from "../reconcile-refunds.handler.js";

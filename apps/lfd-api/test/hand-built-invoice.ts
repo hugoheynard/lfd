@@ -1,20 +1,20 @@
 import type { INestApplication } from "@nestjs/common";
 
-import type { Invoice } from "../src/lafoliecoffee/accounting/domain/entities/invoice.js";
-import { CreditNoteIssuedFact } from "../src/lafoliecoffee/accounting/domain/events/credit-note-issued.fact.js";
-import { InvoiceIssuedFact } from "../src/lafoliecoffee/accounting/domain/events/invoice-issued.fact.js";
+import type { Invoice } from "../src/invoicing/invoice/domain/entities/invoice.js";
+import { CreditNoteIssuedFact } from "../src/invoicing/invoice/domain/events/credit-note-issued.fact.js";
+import { InvoiceIssuedFact } from "../src/invoicing/invoice/domain/events/invoice-issued.fact.js";
 import {
   CreditNoteIssuedEvent,
   InvoiceIssuedEvent,
-} from "../src/lafoliecoffee/accounting/domain/events/invoice.events.js";
+} from "../src/invoicing/invoice/domain/events/invoice.events.js";
 import {
   InvoiceOrderIdsReader,
   InvoiceOrderLinks,
 } from "../src/lafoliecoffee/accounting/domain/ports/invoice-order-links.js";
 import type { CitedOrder } from "../src/lafoliecoffee/accounting/domain/services/guarded-order-references.js";
-import { InvoiceNumbering } from "../src/lafoliecoffee/accounting/domain/ports/invoice-numbering.js";
-import { InvoiceRepository } from "../src/lafoliecoffee/accounting/domain/ports/invoice.repository.js";
-import type { InvoiceNumber } from "../src/lafoliecoffee/accounting/domain/value-objects/invoice-number.js";
+import { InvoiceNumbering } from "../src/invoicing/numbering/domain/ports/invoice-numbering.js";
+import { InvoiceRepository } from "../src/invoicing/invoice/domain/ports/invoice.repository.js";
+import type { InvoiceNumber } from "../src/invoicing/numbering/domain/value-objects/invoice-number.js";
 import { UnitOfWork } from "../src/platform/database/unit-of-work.js";
 import { DomainEventPublisher } from "../src/platform/events/domain-event-publisher.js";
 import { DurablePublisher } from "../src/platform/outbox/durable-publisher.js";

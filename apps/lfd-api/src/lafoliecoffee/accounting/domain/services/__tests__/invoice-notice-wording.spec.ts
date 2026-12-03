@@ -1,12 +1,12 @@
-import { Invoice } from "../../entities/invoice.js";
-import { SEPA_CREDIT_TRANSFER } from "../../entities/invoice.types.js";
+import { Invoice } from "../../../../../invoicing/invoice/domain/entities/invoice.js";
+import { SEPA_CREDIT_TRANSFER } from "../../../../../invoicing/invoice/domain/entities/invoice.types.js";
 import {
   breakdownOf,
   issueInput,
   issuedInvoice,
   line,
-} from "../../entities/__tests__/invoice-fixtures.js";
-import { InvoiceNumber } from "../../value-objects/invoice-number.js";
+} from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
+import { InvoiceNumber } from "../../../../../invoicing/numbering/domain/value-objects/invoice-number.js";
 import { paris } from "./billing-mode-fixtures.js";
 import { invoiceNoticeContent } from "../invoice-notice-wording.js";
 

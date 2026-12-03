@@ -5,9 +5,9 @@ import { OncePerIntent } from "../../../../platform/intent/once-per-intent.js";
 import { intentSubject } from "../../../../platform/intent/intent-subject.js";
 import { LegalEntities } from "../../../../legal-entities/channels/gestures/legal-entities.js";
 import { EntityCollectionSettings } from "../../domain/entities/entity-collection-settings.js";
-import { InvoiceIssuerSettings } from "../../domain/entities/invoice-issuer-settings.js";
+import { InvoiceIssuerSettings } from "../../../../invoicing/issuer/domain/entities/invoice-issuer-settings.js";
 import { EntityCollectionSettingsRepository } from "../../domain/ports/entity-collection-settings.repository.js";
-import { InvoiceIssuerSettingsRepository } from "../../domain/ports/invoice-issuer-settings.repository.js";
+import { InvoiceIssuerSettingsRepository } from "../../../../invoicing/issuer/domain/ports/invoice-issuer-settings.repository.js";
 import { CREATED_ID_REPLAY } from "../created-id-replay.js";
 import { DeclareLegalEntityCommand } from "./legal-entity-commands.js";
 

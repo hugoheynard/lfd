@@ -3,7 +3,7 @@ import type { ChorusDepositStatusView } from "@lfd/contracts";
 import type { InvoiceHeaders } from "../../../invoicing/channels/readings/invoice-headers.js";
 import type { InvoiceHeader } from "../../../invoicing/channels/readings/invoice-record.js";
 import type { PrismaService } from "../../../platform/database/prisma.service.js";
-import { CREDIT_NOTE } from "../domain/entities/invoice.types.js";
+import { CREDIT_NOTE } from "../../../invoicing/invoice/domain/entities/invoice.types.js";
 import { chorusStatusViewOf } from "../domain/services/chorus-status-view.js";
 import { chorusStandingOfRows } from "./chorus-deposit-rows.js";
 import { invoiceHeaderLookup } from "./invoice-header-lookup.js";

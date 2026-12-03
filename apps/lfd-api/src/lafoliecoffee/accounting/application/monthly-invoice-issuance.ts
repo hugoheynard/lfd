@@ -1,5 +1,5 @@
 import type { CreditorSnapshot } from "../domain/creditor-snapshot.js";
-import { SEPA_CREDIT_TRANSFER } from "../domain/entities/invoice.types.js";
+import { SEPA_CREDIT_TRANSFER } from "../../../invoicing/invoice/domain/entities/invoice.types.js";
 import type { StatementBuyer } from "../domain/entities/billing-statement.js";
 import type { MonthlyInvoiceOutcomeKey } from "../domain/ports/monthly-invoice-outcomes.js";
 import type { BillingCycle } from "../domain/services/billing-cycle.js";
@@ -10,7 +10,7 @@ import {
 } from "../domain/services/invoice-from-dossier.js";
 import { ACCOUNT_ORDER_GUARDS, guardOrders } from "../domain/services/guarded-order-references.js";
 import type { InvoiceSellerFacts } from "../domain/services/invoice-issuance-blockers.js";
-import { publicInvoiceDueOn } from "../domain/services/public-invoice-due.js";
+import { publicInvoiceDueOn } from "../../../invoicing/documents/domain/services/public-invoice-due.js";
 import { simulateInvoiceDossier } from "../domain/services/invoice-dossier.js";
 import { orderPretaxCents } from "../domain/services/invoice-order-consistency.js";
 import type { MonthlyInvoiceReport } from "../domain/services/monthly-invoice-report.js";

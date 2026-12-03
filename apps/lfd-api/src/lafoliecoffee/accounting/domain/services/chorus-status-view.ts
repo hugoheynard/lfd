@@ -5,7 +5,7 @@ import {
   publicDeadlineDaysOf,
   type ChorusDepositStanding,
   type DueInvoiceFacts,
-} from "./public-invoice-due.js";
+} from "../../../../invoicing/documents/domain/services/public-invoice-due.js";
 
 /**
  * L'état Chorus d'une pièce, tel que toutes les vues le servent (plan

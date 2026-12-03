@@ -2,18 +2,23 @@ import { addDays } from "@lfd/contracts";
 import { guarded } from "./guarded-fixtures.js";
 import { grams, invoiceVatBreakdown, lineTotalCents, splitOrderByRate } from "@lfd/money";
 
-import { BUYER, breakdownOf, ISSUED_ON, line } from "../../entities/__tests__/invoice-fixtures.js";
-import { Invoice } from "../../entities/invoice.js";
+import {
+  BUYER,
+  breakdownOf,
+  ISSUED_ON,
+  line,
+} from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
+import { Invoice } from "../../../../../invoicing/invoice/domain/entities/invoice.js";
 import {
   BANK_CARD,
   SEPA_CREDIT_TRANSFER,
   SEPA_DIRECT_DEBIT,
   type InvoiceLineInput,
-} from "../../entities/invoice.types.js";
-import { InvoiceNumber } from "../../value-objects/invoice-number.js";
+} from "../../../../../invoicing/invoice/domain/entities/invoice.types.js";
+import { InvoiceNumber } from "../../../../../invoicing/numbering/domain/value-objects/invoice-number.js";
 import { simulateInvoiceDossier } from "../invoice-dossier.js";
 import { invoiceFromDossier } from "../invoice-from-dossier.js";
-import { refundCreditNote } from "../refund-credit-note.js";
+import { refundCreditNote } from "../../../../../invoicing/invoice/domain/services/refund-credit-note.js";
 import type { FrozenInvoiceOrder } from "../invoice-dossier.types.js";
 import { frozenOrder } from "./collection-fixtures.js";
 import { billedLine, realisticInput } from "./facturx-sample-input.js";

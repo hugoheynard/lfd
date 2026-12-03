@@ -1,7 +1,10 @@
-import { Invoice } from "../../entities/invoice.js";
-import { SEPA_CREDIT_TRANSFER } from "../../entities/invoice.types.js";
-import { BUYER, issueInput } from "../../entities/__tests__/invoice-fixtures.js";
-import { renderFacturXml } from "../facturx-xml.js";
+import { Invoice } from "../../../../../invoicing/invoice/domain/entities/invoice.js";
+import { SEPA_CREDIT_TRANSFER } from "../../../../../invoicing/invoice/domain/entities/invoice.types.js";
+import {
+  BUYER,
+  issueInput,
+} from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
+import { renderFacturXml } from "../../../../../invoicing/documents/domain/services/facturx-xml.js";
 import { invoiceNoticeContent } from "../invoice-notice-wording.js";
 import {
   awaitsPayment,
@@ -11,7 +14,7 @@ import {
   publicDeadlineDaysOf,
   publicInvoiceDueOn,
   type DueInvoiceFacts,
-} from "../public-invoice-due.js";
+} from "../../../../../invoicing/documents/domain/services/public-invoice-due.js";
 
 // Jours comparés entre eux seulement : aucune horloge.
 const ARMY: DueInvoiceFacts = {

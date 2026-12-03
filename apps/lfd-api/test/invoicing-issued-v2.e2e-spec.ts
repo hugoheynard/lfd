@@ -36,7 +36,7 @@ import {
   useInvoicingCompareScene,
 } from "./invoicing-compare-scene.js";
 import { fixtureLinesByCase } from "./invoicing-convert-v1-scene.js";
-import { invoiceDocumentLinesSchema } from "../src/lafoliecoffee/accounting/infrastructure/invoice-document-json.js";
+import { invoiceDocumentLinesSchema } from "../src/invoicing/documents/infrastructure/invoice-document-json.js";
 import { PricingMaterialsCache } from "../src/lafoliecoffee/pricing/infrastructure/pricing-materials.cache.js";
 
 useInvoicingCompareScene();

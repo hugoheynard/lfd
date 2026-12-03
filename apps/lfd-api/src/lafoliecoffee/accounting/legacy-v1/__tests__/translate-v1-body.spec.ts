@@ -1,17 +1,23 @@
 import { invoiceVatBreakdown } from "@lfd/money";
 
-import { breakdownOf, line } from "../../domain/entities/__tests__/invoice-fixtures.js";
-import type { InvoiceLineInput } from "../../domain/entities/invoice.types.js";
+import {
+  breakdownOf,
+  line,
+} from "../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
+import type { InvoiceLineInput } from "../../../../invoicing/invoice/domain/entities/invoice.types.js";
 import { substitutionCeilingKey } from "../../domain/services/invoice-discount-allowances.js";
-import { invoiceDocumentOf } from "../../domain/services/invoice-document-of.js";
-import { euros } from "../../domain/services/invoice-pdf-wording.js";
+import { invoiceDocumentOf } from "../../../../invoicing/documents/domain/services/invoice-document-of.js";
+import { euros } from "../../../../invoicing/documents/domain/services/invoice-pdf-wording.js";
 import {
   substitutionLineNote,
   substitutionPrintedMention,
 } from "../../domain/services/invoice-substitution-mentions.js";
-import { translateV1Lines, translateV1State } from "../translate-v1-body.js";
-import { v1Euros } from "../v1-frozen-wording.js";
-import { legacyV1State } from "./v1-fixtures.js";
+import {
+  translateV1Lines,
+  translateV1State,
+} from "../../../../invoicing/invoice/legacy-v1/translate-v1-body.js";
+import { v1Euros } from "../../../../invoicing/invoice/legacy-v1/v1-frozen-wording.js";
+import { legacyV1State } from "../../../../invoicing/invoice/legacy-v1/__tests__/v1-fixtures.js";
 
 /**
  * Le traducteur v1 → v2 (`plan-bloc-invoicing.md`, § 5.3) : tout ce que le

@@ -5,7 +5,7 @@ import { StaffAuthorDirectory } from "../../../../staff/directory/domain/staff-a
 import { BillingModeDatesReader } from "../../domain/ports/billing-mode-dates.reader.js";
 import { CollectionBatchReader } from "../../domain/ports/collection-batch.reader.js";
 import { InvoiceDownloadsReader } from "../../domain/ports/invoice-downloads.reader.js";
-import { InvoicePaymentDeclarationsReader } from "../../domain/ports/invoice-payment-declarations.js";
+import { InvoicePaymentDeclarationsReader } from "../../../../invoicing/invoice/domain/ports/invoice-payment-declarations.js";
 import { InvoicePeriodsReader } from "../../domain/ports/invoice-periods.reader.js";
 import { InvoiceRecapReader } from "../../domain/ports/invoice-recap.reader.js";
 import { PayerBillingModesReader } from "../../domain/ports/payer-billing-modes.reader.js";

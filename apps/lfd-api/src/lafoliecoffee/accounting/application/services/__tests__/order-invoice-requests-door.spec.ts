@@ -3,7 +3,7 @@ import "reflect-metadata";
 import { Injectable, Module } from "@nestjs/common";
 
 import { AccountingModule } from "../../../accounting.module.js";
-import { InvoiceIssuer } from "../invoice-issuer.js";
+import { InvoiceIssuer } from "../../../../../invoicing/invoice/application/invoice-issuer.js";
 import { OrderInvoiceRequests } from "../order-invoice-requests.js";
 
 /**

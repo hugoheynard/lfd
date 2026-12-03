@@ -257,7 +257,7 @@ flowchart TD
   l'espace client.
 - **La ligne de référence de la facture** cite commandes et BL :
   « Commandes : ORD-1042 — Bons de livraison : BL-1042-1 »
-  (`accounting/domain/services/facturx-mentions.ts`), stockée dans
+  (`invoicing/documents/domain/services/facturx-mentions.ts`), stockée dans
   `invoice_order.delivery_note_numbers` (vide pour une pièce émise avant).
   La mention « Confirmations de commande : … » remplace « Bons de commande »
   (`8be52e80e`).

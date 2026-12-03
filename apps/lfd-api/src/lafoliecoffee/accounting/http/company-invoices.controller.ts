@@ -14,7 +14,7 @@ import { CurrentUser } from "../../../platform/auth/current-user.decorator.js";
 import type { Principal } from "../../../platform/auth/principal.js";
 import { ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
 import type { InvoiceArchive } from "../application/invoice-archive-support.js";
-import type { InvoiceDocument } from "../application/invoice-document-support.js";
+import type { InvoiceDocument } from "../../../invoicing/documents/application/invoice-document-support.js";
 import {
   ExportMyCompanyInvoicesArchiveQuery,
   GetMyCompanyInvoiceDocumentQuery,

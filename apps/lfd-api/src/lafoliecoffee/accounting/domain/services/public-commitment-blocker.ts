@@ -1,13 +1,13 @@
 import type { CommitmentTiming } from "@lfd/contracts";
 
-import type { InvoiceBudgetCommitment } from "../value-objects/invoice-budget-commitment.js";
+import type { InvoiceBudgetCommitment } from "../../../../invoicing/invoice/domain/value-objects/invoice-budget-commitment.js";
 import { blockerOfRefusal, type InvoiceIssuanceBlocker } from "./invoice-issuance-blockers.js";
 import {
   publicCommitmentRefusals,
   type PayerCommitmentRequirement,
-} from "./invoice-request-refusals.js";
+} from "../../../../invoicing/invoice/domain/services/invoice-request-refusals.js";
 
-export type { PayerCommitmentRequirement } from "./invoice-request-refusals.js";
+export type { PayerCommitmentRequirement } from "../../../../invoicing/invoice/domain/services/invoice-request-refusals.js";
 
 /**
  * La fiche Chorus d'un payeur public telle que la clôture la lit : ce qu'elle

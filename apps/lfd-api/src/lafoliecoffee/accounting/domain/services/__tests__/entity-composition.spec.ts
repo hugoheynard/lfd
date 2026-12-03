@@ -2,7 +2,7 @@ import {
   EntityCollectionSettings,
   PRE_NOTIFICATION_DEFAULT_DAYS,
 } from "../../entities/entity-collection-settings.js";
-import { InvoiceIssuerSettings } from "../../entities/invoice-issuer-settings.js";
+import { InvoiceIssuerSettings } from "../../../../../invoicing/issuer/domain/entities/invoice-issuer-settings.js";
 import { EntityCannotCollectError } from "../../errors/accounting-errors.js";
 import {
   creditorSnapshotOf,

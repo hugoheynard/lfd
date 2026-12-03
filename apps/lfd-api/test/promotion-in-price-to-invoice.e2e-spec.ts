@@ -25,7 +25,7 @@ import {
   issueInput,
   SELLER,
   SELLER_FACTS,
-} from "../src/lafoliecoffee/accounting/domain/entities/__tests__/invoice-fixtures.js";
+} from "../src/invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
 import { guarded } from "../src/lafoliecoffee/accounting/domain/services/__tests__/guarded-fixtures.js";
 import { MonthlyInvoicingReader } from "../src/lafoliecoffee/accounting/domain/ports/monthly-invoicing.reader.js";
 import {
@@ -33,13 +33,13 @@ import {
   schematronFailures,
   SCHEMATRON_COMPILE_TIMEOUT_MS,
 } from "../src/lafoliecoffee/accounting/domain/services/__tests__/en16931-schematron.js";
-import { TEST_FONTS } from "../src/lafoliecoffee/accounting/domain/services/__tests__/invoice-fonts-fixture.js";
+import { TEST_FONTS } from "../src/invoicing/documents/domain/services/__tests__/invoice-fonts-fixture.js";
 import { drawnUnicodeText } from "../src/lafoliecoffee/accounting/domain/services/__tests__/pdf-objects.js";
-import { facturXArithmeticViolations } from "../src/lafoliecoffee/accounting/domain/services/facturx-arithmetic.js";
-import { renderFacturXml } from "../src/lafoliecoffee/accounting/domain/services/facturx-xml.js";
+import { facturXArithmeticViolations } from "../src/invoicing/documents/domain/services/facturx-arithmetic.js";
+import { renderFacturXml } from "../src/invoicing/documents/domain/services/facturx-xml.js";
 import { simulateInvoiceDossier } from "../src/lafoliecoffee/accounting/domain/services/invoice-dossier.js";
 import { invoiceFromDossier } from "../src/lafoliecoffee/accounting/domain/services/invoice-from-dossier.js";
-import { renderInvoicePdf } from "../src/lafoliecoffee/accounting/domain/services/invoice-pdf.js";
+import { renderInvoicePdf } from "../src/invoicing/documents/domain/services/invoice-pdf.js";
 import { PricingMaterialsCache } from "../src/lafoliecoffee/pricing/infrastructure/pricing-materials.cache.js";
 import { DeferredTerm } from "../src/platform/database/client/client.js";
 import { E2E_STAFF_ID, type E2eContext } from "./e2e-harness.js";
