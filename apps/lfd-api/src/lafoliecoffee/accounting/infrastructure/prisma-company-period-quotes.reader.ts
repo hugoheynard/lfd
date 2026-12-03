@@ -1,9 +1,11 @@
 import type { CompanyPeriodQuoteState, CompanyPeriodQuoteView } from "@lfd/contracts";
 import { Injectable } from "@nestjs/common";
 
+import { InvoiceHeaders } from "../../../invoicing/channels/readings/invoice-headers.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { CompanyPeriodQuotesReader } from "../domain/ports/company-period-quotes.reader.js";
 import { UnknownPeriodQuoteStateError } from "../domain/errors/period-quote-errors.js";
+import { invoiceHeaderLookup } from "./invoice-header-lookup.js";
 
 /** Les états qu'une version vivante porte — ceux que la fiche liste. */
 const LIVE_STATES: readonly CompanyPeriodQuoteState[] = ["awaiting", "invoiced"];
@@ -11,13 +13,17 @@ const LIVE_STATES: readonly CompanyPeriodQuoteState[] = ["awaiting", "invoiced"]
 const SUPERSEDED = "superseded";
 
 /**
- * Les devis d'un payeur (`period_quote`) : deux lectures, les versions
- * vivantes puis les versions remplacées de leurs numéros, pour l'écart.
+ * Les devis d'un payeur (`period_quote`) : trois lectures, les versions
+ * vivantes, les versions remplacées de leurs numéros pour l'écart, et le
+ * numéro des factures nées d'un devis au canal de la facture.
  * Surface staff : la fiche client lit le payeur qu'on lui donne.
  */
 @Injectable()
 export class PrismaCompanyPeriodQuotesReader extends CompanyPeriodQuotesReader {
-  constructor(private readonly prisma: PrismaService) {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly headers: InvoiceHeaders,
+  ) {
     super();
   }
 
@@ -35,11 +41,15 @@ export class PrismaCompanyPeriodQuotesReader extends CompanyPeriodQuotesReader {
         serviceCode: true,
         totalTtcCents: true,
         createdAt: true,
-        invoice: { select: { id: true, number: true } },
+        invoiceId: true,
         _count: { select: { orders: true } },
       },
     });
     const previous = await this.previousTotals(rows.filter((row) => row.version > 1));
+    const invoiceOf = await invoiceHeaderLookup(
+      this.headers,
+      rows.flatMap((row) => (row.invoiceId === null ? [] : [row.invoiceId])),
+    );
     return rows.map((row) => {
       const replacedTotal = previous.get(versionKey(row.number, row.version - 1));
       return {
@@ -58,7 +68,9 @@ export class PrismaCompanyPeriodQuotesReader extends CompanyPeriodQuotesReader {
             ? null
             : { totalCents: replacedTotal, gapCents: row.totalTtcCents - replacedTotal },
         invoice:
-          row.invoice === null ? null : { invoiceId: row.invoice.id, number: row.invoice.number },
+          row.invoiceId === null
+            ? null
+            : { invoiceId: row.invoiceId, number: invoiceOf(row.invoiceId).number },
       };
     });
   }

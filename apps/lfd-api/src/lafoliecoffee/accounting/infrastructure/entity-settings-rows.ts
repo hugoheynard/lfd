@@ -1,15 +1,12 @@
+import type { IssuerSettings } from "../../../invoicing/channels/readings/issuer-settings.js";
 import type { PrismaService } from "../../../platform/database/prisma.service.js";
 import type { EntityCollectionSettings } from "../domain/entities/entity-collection-settings.js";
-import type { InvoiceIssuerSettings } from "../domain/entities/invoice-issuer-settings.js";
+import { InvoiceIssuerSettings } from "../domain/entities/invoice-issuer-settings.js";
 import {
   EntityCollectionSettingsMissingError,
   InvoiceIssuerMissingError,
 } from "../domain/errors/entity-settings-errors.js";
-import {
-  BANK_LIMITS_SELECT,
-  toCollectionSettings,
-  toInvoiceIssuerSettings,
-} from "./entity-settings.mapper.js";
+import { BANK_LIMITS_SELECT, toCollectionSettings } from "./entity-settings.mapper.js";
 
 /** La facturation et les réglages du prélèvement d'une entité, rebâtis. */
 export interface EntitySettings {
@@ -21,18 +18,20 @@ export interface EntitySettings {
  * Les deux agrégats de l'application pour un lot d'entités, en quatre requêtes
  * quel que soit le nombre d'entités — les lecteurs qui composent la fiche ou
  * l'instantané du créancier les lisent ici, dans l'unité de travail de
- * l'appelant.
+ * l'appelant. Les réglages de l'émetteur sont lus au canal de la facture
+ * (`IssuerSettings`) ; ceux du prélèvement, dans les tables de l'application.
  *
  * Une ligne absente lève une erreur **nommée** au moment où l'entité est
  * demandée : jamais un 404 générique, jamais une valeur inventée.
  */
 export async function loadEntitySettings(
   prisma: PrismaService,
+  issuerSettings: IssuerSettings,
   legalEntityIds: readonly string[],
 ): Promise<(legalEntityId: string) => EntitySettings> {
   const ids = [...legalEntityIds];
   // L'une après l'autre : dans une transaction, elles partagent une connexion.
-  const issuers = await prisma.invoiceIssuer.findMany({ where: { legalEntityId: { in: ids } } });
+  const issuers = await issuerSettings.of(ids);
   const collections = await prisma.entityCollectionSettings.findMany({
     where: { legalEntityId: { in: ids } },
   });
@@ -40,12 +39,6 @@ export async function loadEntitySettings(
     where: { legalEntityId: { in: ids } },
     select: { legalEntityId: true, ...BANK_LIMITS_SELECT },
   });
-  const issued = await prisma.invoice.findMany({
-    where: { legalEntityId: { in: ids } },
-    distinct: ["legalEntityId"],
-    select: { legalEntityId: true },
-  });
-  const issuedBy = new Set(issued.map((row) => row.legalEntityId));
   const issuerOf = new Map(issuers.map((row) => [row.legalEntityId, row]));
   const collectionOf = new Map(collections.map((row) => [row.legalEntityId, row]));
   return (legalEntityId) => {
@@ -58,7 +51,7 @@ export async function loadEntitySettings(
       throw new EntityCollectionSettingsMissingError(legalEntityId);
     }
     return {
-      issuer: toInvoiceIssuerSettings(issuer, issuedBy.has(legalEntityId)),
+      issuer: InvoiceIssuerSettings.reconstitute(issuer),
       collection: toCollectionSettings(
         collection,
         limits.filter((row) => row.legalEntityId === legalEntityId),

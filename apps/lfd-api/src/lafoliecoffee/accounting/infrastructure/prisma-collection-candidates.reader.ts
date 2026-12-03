@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
+import { InvoiceHeaders } from "../../../invoicing/channels/readings/invoice-headers.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import {
   CollectionCandidatesReader,
@@ -42,7 +43,10 @@ export class PrismaCollectionCandidatesReader
   extends CollectionCandidatesReader
   implements CollectionCalendarReader, CountedLotInputsReader, CompanyNamesReader
 {
-  constructor(private readonly prisma: PrismaService) {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly headers: InvoiceHeaders,
+  ) {
     super();
   }
 
@@ -123,15 +127,15 @@ export class PrismaCollectionCandidatesReader
     orderIds: readonly string[],
     closesAt: Date,
   ): Promise<ReadonlySet<string>> {
-    const rows = await this.prisma.invoiceOrder.findMany({
-      where: {
-        orderId: { in: [...orderIds] },
-        invoiceType: COMMERCIAL_INVOICE,
-        invoice: { monthlyOutcome: { periodClosesAt: { gt: closesAt } } },
-      },
-      select: { orderId: true },
-    });
-    return new Set(rows.map((row) => row.orderId));
+    // L'issue de clôture porte sa facture : la jointure reste dans la comptabilité.
+    const rows = await this.prisma.$queryRaw<readonly { readonly order_id: string }[]>`
+      SELECT io."order_id"
+        FROM "public"."invoice_order" io
+        JOIN "public"."invoice_monthly_outcome" mo ON mo."invoice_id" = io."invoice_id"
+       WHERE io."order_id" = ANY(${[...orderIds]}::text[])
+         AND io."invoice_type" = ${COMMERCIAL_INVOICE}
+         AND mo."period_closes_at" > ${closesAt}`;
+    return new Set(rows.map((row) => row.order_id));
   }
 
   async billingFollowsOf(companyIds: readonly string[]): Promise<readonly BillingFollow[]> {
@@ -201,16 +205,21 @@ export class PrismaCollectionCandidatesReader
   }
 
   async invoicesOf(orderIds: readonly string[]): Promise<ReadonlyMap<string, CollectableInvoice>> {
-    const rows = await this.prisma.invoice.findMany({
-      where: { type: COMMERCIAL_INVOICE, orders: { some: { orderId: { in: [...orderIds] } } } },
-      select: {
-        id: true,
-        number: true,
-        totalTtcCents: true,
-        paymentMeans: true,
-        orders: { select: { orderId: true }, orderBy: { position: "asc" } },
-      },
+    // Les bons → leurs factures dans `invoice_order`, puis tous les bons de
+    // ces factures ; la tête au canal de la facture.
+    const invoiced = await this.prisma.invoiceOrder.findMany({
+      where: { orderId: { in: [...orderIds] }, invoiceType: COMMERCIAL_INVOICE },
+      select: { invoiceId: true },
     });
+    const links = await this.prisma.invoiceOrder.findMany({
+      where: { invoiceId: { in: invoiced.map((link) => link.invoiceId) } },
+      select: { invoiceId: true, orderId: true },
+      orderBy: { position: "asc" },
+    });
+    const rows = (await this.headers.byIds(links.map((link) => link.invoiceId))).map((header) => ({
+      ...header,
+      orders: links.filter((link) => link.invoiceId === header.id),
+    }));
     const byOrder = new Map<string, CollectableInvoice>();
     for (const row of rows) {
       const invoice: CollectableInvoice = {

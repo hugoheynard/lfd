@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { EntityRecords } from "../../../legal-entities/channels/readings/entity-records.js";
+import { IssuerSettings } from "../../../invoicing/channels/readings/issuer-settings.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { LegalEntityReader, type LegalEntityRecord } from "../domain/ports/legal-entity.reader.js";
 import { loadEntitySettings } from "./entity-settings-rows.js";
@@ -18,6 +19,7 @@ export class ComposedLegalEntityReader extends LegalEntityReader {
   constructor(
     private readonly records: EntityRecords,
     private readonly prisma: PrismaService,
+    private readonly issuerSettings: IssuerSettings,
   ) {
     super();
   }
@@ -26,6 +28,7 @@ export class ComposedLegalEntityReader extends LegalEntityReader {
     const records = await this.records.list();
     const settingsOf = await loadEntitySettings(
       this.prisma,
+      this.issuerSettings,
       records.map((record) => record.id),
     );
     return records.map((record) => {
@@ -39,7 +42,9 @@ export class ComposedLegalEntityReader extends LegalEntityReader {
     if (record === null) {
       return null;
     }
-    const { issuer, collection } = (await loadEntitySettings(this.prisma, [id]))(id);
+    const { issuer, collection } = (
+      await loadEntitySettings(this.prisma, this.issuerSettings, [id])
+    )(id);
     return toLegalEntityRecord(record, issuer, collection);
   }
 }

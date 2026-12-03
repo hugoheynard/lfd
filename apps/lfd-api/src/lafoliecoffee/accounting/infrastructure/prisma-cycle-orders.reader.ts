@@ -2,6 +2,7 @@ import { companyDisplayName, vatSharesSchema } from "@lfd/contracts";
 import { Injectable } from "@nestjs/common";
 
 import type { Prisma } from "../../../platform/database/client/client.js";
+import { InvoiceHeaders } from "../../../invoicing/channels/readings/invoice-headers.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import {
   CycleOrdersReader,
@@ -27,7 +28,10 @@ import {
  */
 @Injectable()
 export class PrismaCycleOrdersReader extends CycleOrdersReader {
-  constructor(private readonly prisma: PrismaService) {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly headers: InvoiceHeaders,
+  ) {
     super();
   }
 
@@ -45,7 +49,7 @@ export class PrismaCycleOrdersReader extends CycleOrdersReader {
     companyIds: readonly string[],
     cycle: BillingCycle,
   ): Promise<readonly CycleOrder[]> {
-    const membership = await cycleOrderMembership(this.prisma, companyIds, cycle);
+    const membership = await cycleOrderMembership(this.prisma, this.headers, companyIds, cycle);
     const rows = await this.prisma.order.findMany({
       // Les commandes de ces sociétés, ET celles qu'elles paient (le payeur
       // copié, S4) : un site détaché depuis reste sur le relevé de qui l'a

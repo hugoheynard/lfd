@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { EntitiesInService } from "../../../legal-entities/channels/readings/entities-in-service.js";
+import { IssuerSettings } from "../../../invoicing/channels/readings/issuer-settings.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { InvoiceIssuersReader } from "../domain/ports/invoice-issuers.reader.js";
 import type { InvoiceSellerFacts } from "../domain/services/invoice-issuance-blockers.js";
@@ -15,6 +16,7 @@ import { loadEntitySettings } from "./entity-settings-rows.js";
 export class PrismaInvoiceIssuersReader extends InvoiceIssuersReader {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly issuerSettings: IssuerSettings,
     private readonly inService: EntitiesInService,
   ) {
     super();
@@ -24,6 +26,7 @@ export class PrismaInvoiceIssuersReader extends InvoiceIssuersReader {
     const identities = await this.inService.list();
     const settingsOf = await loadEntitySettings(
       this.prisma,
+      this.issuerSettings,
       identities.map((identity) => identity.id),
     );
     return identities.map((identity) =>

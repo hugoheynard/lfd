@@ -1,48 +1,49 @@
 import { Injectable } from "@nestjs/common";
 
+import { PayerInvoices } from "../../../invoicing/channels/readings/payer-invoices.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import type { Invoice } from "../domain/entities/invoice.js";
 import { CompanyInvoicesReader } from "../domain/ports/company-invoices.reader.js";
-import { INVOICE_ROW_INCLUDE, toInvoice } from "./invoice.mapper.js";
+import { invoicesOfRecords } from "./invoice-records.js";
 
 /**
  * Le mur de « Mes factures » : `payer_company_id` = la société, OU un bon de
- * la pièce (`invoice_order`) passé par elle (`orders.company_id`). Tables du
- * même bloc `b2b` (comme `PrismaInvoiceSiteContactsReader`), en lecture.
+ * la pièce (`invoice_order`) passé par elle (`orders.company_id`). La
+ * jointure `invoice_order` × `orders` est à l'application
+ * (`visibleInvoiceIds`) ; le canal de la facture applique « payeur ou
+ * ajoutée » (`PayerInvoices`).
  */
 @Injectable()
 export class PrismaCompanyInvoicesReader extends CompanyInvoicesReader {
-  constructor(private readonly prisma: PrismaService) {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly payerInvoices: PayerInvoices,
+  ) {
     super();
   }
 
   async visibleTo(companyId: string, onlyIds?: readonly string[]): Promise<readonly Invoice[]> {
-    const covering = await this.coveringOrdersOf(companyId, null);
-    const rows = await this.prisma.invoice.findMany({
-      where: {
-        ...(onlyIds === undefined ? {} : { id: { in: [...onlyIds] } }),
-        OR: [{ payerCompanyId: companyId }, { id: { in: [...covering] } }],
-      },
-      include: INVOICE_ROW_INCLUDE,
-      orderBy: [{ year: "desc" }, { rank: "desc" }],
+    const records = await this.payerInvoices.of({
+      payerRef: companyId,
+      alsoIds: await this.visibleInvoiceIds(companyId, null),
+      ...(onlyIds === undefined ? {} : { onlyIds }),
     });
-    return rows.map(toInvoice);
+    // Les plus récentes d'abord : le canal rend l'ordre croissant des numéros.
+    return (await invoicesOfRecords(this.prisma, records)).reverse();
   }
 
   async oneVisibleTo(invoiceId: string, companyId: string): Promise<Invoice | null> {
-    const covering = await this.coveringOrdersOf(companyId, invoiceId);
-    const row = await this.prisma.invoice.findFirst({
-      where: {
-        id: invoiceId,
-        OR: [{ payerCompanyId: companyId }, { id: { in: [...covering] } }],
-      },
-      include: INVOICE_ROW_INCLUDE,
+    const records = await this.payerInvoices.of({
+      payerRef: companyId,
+      alsoIds: await this.visibleInvoiceIds(companyId, invoiceId),
+      onlyIds: [invoiceId],
     });
-    return row === null ? null : toInvoice(row);
+    const [invoice] = await invoicesOfRecords(this.prisma, records);
+    return invoice ?? null;
   }
 
   /** Les pièces qui portent au moins un bon de la société (une seule si `invoiceId`). */
-  private async coveringOrdersOf(
+  private async visibleInvoiceIds(
     companyId: string,
     invoiceId: string | null,
   ): Promise<readonly string[]> {

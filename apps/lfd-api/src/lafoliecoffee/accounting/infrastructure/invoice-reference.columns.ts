@@ -42,20 +42,20 @@ export function invoiceReferenceCreates(
 }
 
 /** Ce que la relecture lit d'un bon : son rang et sa commande. */
-interface InvoiceOrderLink {
+export interface InvoiceOrderLink {
   readonly orderId: string;
   readonly position: number;
 }
 
 /** Ce que la relecture lit d'une pièce citée. */
-interface InvoiceReferenceRow {
+export interface InvoiceReferenceRow {
   readonly position: number;
   readonly reference: string;
   readonly buyerReference: string | null;
   readonly receivedOn: Date | null;
   readonly pretaxCents: number | null;
   readonly despatchAdviceNumbers: readonly string[];
-  readonly freeDelivery: Prisma.JsonValue | null;
+  readonly freeDelivery: unknown;
 }
 
 /**
@@ -106,7 +106,7 @@ function citedOrderOf(
   };
 }
 
-function freeDeliveryOf(invoiceId: string, column: Prisma.JsonValue): InvoiceFreeDelivery {
+function freeDeliveryOf(invoiceId: string, column: unknown): InvoiceFreeDelivery {
   const parsed = invoiceFreeDeliveryColumnSchema.safeParse(column);
   if (!parsed.success) {
     throw new UnreadableInvoiceError(

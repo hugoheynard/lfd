@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
+import { InvoiceHeaders } from "../../../invoicing/channels/readings/invoice-headers.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { COMMERCIAL_INVOICE } from "../domain/entities/invoice.types.js";
 import {
@@ -8,24 +9,29 @@ import {
 } from "../domain/ports/order-engagement.reader.js";
 
 /**
- * L'engagement comptable d'une commande, en trois lectures courtes. Par le
- * client ROUTÉ : appelé dans la transaction de l'annulation, sous le verrou
- * de sa ligne `orders`.
+ * L'engagement comptable d'une commande, en quatre lectures courtes — le
+ * numéro et le jour de sa facture au canal de la facture. Par le client
+ * ROUTÉ : appelé dans la transaction de l'annulation, sous le verrou de sa
+ * ligne `orders`.
  *
  * Pas de jointure vers `orders` : la commande n'est connue que par son
  * identifiant opaque, comme partout dans la comptabilité.
  */
 @Injectable()
 export class PrismaOrderEngagementReader extends OrderEngagementReader {
-  constructor(private readonly prisma: PrismaService) {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly headers: InvoiceHeaders,
+  ) {
     super();
   }
 
   async factsOf(orderId: string): Promise<OrderEngagementFacts> {
     const invoiced = await this.prisma.invoiceOrder.findFirst({
       where: { orderId, invoiceType: COMMERCIAL_INVOICE },
-      select: { invoice: { select: { number: true, issuedOn: true } } },
+      select: { invoiceId: true },
     });
+    const [invoice] = invoiced === null ? [] : await this.headers.byIds([invoiced.invoiceId]);
     const row = await this.prisma.orderCollection.findUnique({
       where: { orderId },
       select: {
@@ -40,9 +46,9 @@ export class PrismaOrderEngagementReader extends OrderEngagementReader {
     });
     return {
       invoice:
-        invoiced === null
+        invoice === undefined
           ? null
-          : { number: invoiced.invoice.number, issuedOn: dayOf(invoiced.invoice.issuedOn) },
+          : { number: invoice.number, issuedOn: dayOf(invoice.issuedOn) },
       collection:
         row === null
           ? null

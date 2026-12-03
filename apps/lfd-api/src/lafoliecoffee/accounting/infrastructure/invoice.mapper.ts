@@ -33,7 +33,12 @@ import {
   invoiceDocumentLinesOf,
 } from "./invoice-document-json.js";
 import { invoiceFreeDeliveryColumn } from "./invoice-free-delivery.columns.js";
-import { citedOrdersOf, invoiceReferenceCreates } from "./invoice-reference.columns.js";
+import {
+  citedOrdersOf,
+  invoiceReferenceCreates,
+  type InvoiceOrderLink,
+  type InvoiceReferenceRow,
+} from "./invoice-reference.columns.js";
 
 /**
  * Ce que la relecture charge : la ligne, ses bons (leur commande), ses pièces
@@ -46,6 +51,39 @@ export const INVOICE_ROW_INCLUDE = {
 } as const satisfies Prisma.InvoiceInclude;
 
 export type InvoiceRow = Prisma.InvoiceGetPayload<{ include: typeof INVOICE_ROW_INCLUDE }>;
+
+/**
+ * Ce que la relecture lit d'une pièce : ses colonnes, ses bons (leur
+ * commande), ses pièces citées, et le numéro de la pièce corrigée. Une ligne
+ * Prisma (`InvoiceRow`) la satisfait, comme une pièce du canal de la facture
+ * complétée de ses bons (`invoice-records.ts`).
+ */
+export interface InvoiceSource {
+  readonly id: string;
+  readonly number: string;
+  readonly type: string;
+  readonly correctsInvoiceId: string | null;
+  readonly corrects: { readonly number: string } | null;
+  readonly legalEntityId: string;
+  readonly issuedOn: Date;
+  readonly dueOn: Date | null;
+  readonly seller: unknown;
+  readonly buyer: unknown;
+  readonly deliveryAddress: unknown;
+  readonly vatBreakdown: unknown;
+  readonly mentions: unknown;
+  readonly paymentMeans: unknown;
+  readonly lines: unknown;
+  readonly prepaidCents: number | null;
+  readonly paidOn: Date | null;
+  readonly budgetCommitmentNumber: string | null;
+  readonly budgetCommitmentServiceCode: string | null;
+  readonly bodyVersion: number;
+  readonly documentKey: string | null;
+  readonly documentSha256: string | null;
+  readonly orders: readonly InvoiceOrderLink[];
+  readonly references: readonly InvoiceReferenceRow[];
+}
 
 /** Un jour local écrit à minuit UTC : la colonne est un DATE, sans fuseau. */
 function dayColumn(day: string): Date {
@@ -127,7 +165,7 @@ export function toInvoiceCreate(invoice: Invoice): Prisma.InvoiceUncheckedCreate
  *
  * @throws {UnreadableInvoiceError} forme inconnue, ou JSON hors schéma.
  */
-export function toInvoice(row: InvoiceRow): Invoice {
+export function toInvoice(row: InvoiceSource): Invoice {
   return Invoice.restore(toInvoiceState(row));
 }
 
@@ -135,7 +173,7 @@ export function toInvoice(row: InvoiceRow): Invoice {
  * Ligne → état, en v1 ou en v2 (`body_version`) : la tête et les pièces
  * citées se lisent de même ; seules les lignes changent de forme.
  */
-export function toInvoiceState(row: InvoiceRow): InvoiceState {
+export function toInvoiceState(row: InvoiceSource): InvoiceState {
   const head = toInvoiceHead(row);
   if (row.bodyVersion === INVOICE_BODY_VERSION) {
     return { ...head, lines: v1LinesOf(row) };
@@ -150,7 +188,7 @@ export function toInvoiceState(row: InvoiceRow): InvoiceState {
   throw new UnreadableInvoiceError(row.id, `forme ${String(row.bodyVersion)} inconnue`);
 }
 
-function v1LinesOf(row: InvoiceRow): InvoiceStateV1["lines"] {
+function v1LinesOf(row: InvoiceSource): InvoiceStateV1["lines"] {
   const parsed = invoiceLinesSchema.safeParse(row.lines);
   if (!parsed.success) {
     throw new UnreadableInvoiceError(row.id, "colonne lines hors schéma");
@@ -162,7 +200,7 @@ function v1LinesOf(row: InvoiceRow): InvoiceStateV1["lines"] {
   }));
 }
 
-function toInvoiceHead(row: InvoiceRow): InvoiceHead {
+function toInvoiceHead(row: InvoiceSource): InvoiceHead {
   const read = <T>(schema: z.ZodType<T>, value: unknown, field: string): T => {
     const parsed = schema.safeParse(value);
     if (!parsed.success) {

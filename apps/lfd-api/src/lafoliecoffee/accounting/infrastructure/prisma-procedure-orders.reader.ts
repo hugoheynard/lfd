@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
+import { InvoiceHeaders } from "../../../invoicing/channels/readings/invoice-headers.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { COMMERCIAL_INVOICE } from "../domain/entities/invoice.types.js";
 import {
@@ -8,6 +9,7 @@ import {
   type ProcedureOrdersScope,
 } from "../domain/ports/procedure-orders.reader.js";
 import { accountOrderWhere, billableOrderWhere, dayColumnOf } from "./billable-order-criterion.js";
+import { invoiceHeaderLookup } from "./invoice-header-lookup.js";
 
 /** Une partie retirée, le reste à venir : pas facturable avant son solde. */
 const PARTIALLY_HANDED_OVER = "partially_handed_over" as const;
@@ -38,7 +40,10 @@ function dayOf(column: Date | null): string | null {
  */
 @Injectable()
 export class PrismaProcedureOrdersReader extends ProcedureOrdersReader {
-  constructor(private readonly prisma: PrismaService) {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly headers: InvoiceHeaders,
+  ) {
     super();
   }
 
@@ -121,10 +126,18 @@ export class PrismaProcedureOrdersReader extends ProcedureOrdersReader {
   ): Promise<ReadonlyMap<string, { readonly invoiceId: string; readonly number: string }>> {
     const rows = await this.prisma.invoiceOrder.findMany({
       where: { orderId: { in: [...orderIds] }, invoiceType: COMMERCIAL_INVOICE },
-      select: { orderId: true, invoiceId: true, invoice: { select: { number: true } } },
+      select: { orderId: true, invoiceId: true },
     });
+    // Le numéro au canal de la facture, en un lot.
+    const invoiceOf = await invoiceHeaderLookup(
+      this.headers,
+      rows.map((row) => row.invoiceId),
+    );
     return new Map(
-      rows.map((row) => [row.orderId, { invoiceId: row.invoiceId, number: row.invoice.number }]),
+      rows.map((row) => [
+        row.orderId,
+        { invoiceId: row.invoiceId, number: invoiceOf(row.invoiceId).number },
+      ]),
     );
   }
 }

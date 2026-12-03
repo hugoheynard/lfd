@@ -1,35 +1,42 @@
 import { Injectable } from "@nestjs/common";
 
+import { IssuedCreditNotes } from "../../../invoicing/channels/readings/issued-credit-notes.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
-import { CREDIT_NOTE } from "../domain/entities/invoice.types.js";
 import {
   IssuedCreditNotesReader,
   type IssuedCreditNote,
 } from "../domain/ports/issued-credit-notes.reader.js";
-import { ISSUED_CREDIT_NOTE_SELECT, issuedCreditNoteOf } from "./issued-credit-note.rows.js";
+import { issuedCreditNoteOf } from "./issued-credit-note.rows.js";
 
 /**
- * **Les avoirs d'une période d'émission** — une requête, bornée sur
- * `issued_on` (`@db.Date`, déjà un jour local), bons compris.
+ * **Les avoirs d'une période d'émission** — au canal de la facture
+ * (`IssuedCreditNotes`), puis les bons qu'ils nomment dans `invoice_order` :
+ * deux requêtes.
  */
 @Injectable()
 export class PrismaIssuedCreditNotesReader extends IssuedCreditNotesReader {
-  constructor(private readonly prisma: PrismaService) {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly creditNotes: IssuedCreditNotes,
+  ) {
     super();
   }
 
   async issuedBetween(fromDay: string, toDay: string): Promise<readonly IssuedCreditNote[]> {
-    const rows = await this.prisma.invoice.findMany({
-      where: {
-        type: CREDIT_NOTE,
-        issuedOn: {
-          gte: new Date(`${fromDay}T00:00:00.000Z`),
-          lte: new Date(`${toDay}T00:00:00.000Z`),
-        },
-      },
-      select: ISSUED_CREDIT_NOTE_SELECT,
-      orderBy: [{ issuedOn: "asc" }, { number: "asc" }],
+    const notes = await this.creditNotes.issuedBetween(fromDay, toDay);
+    if (notes.length === 0) {
+      return [];
+    }
+    const orders = await this.prisma.invoiceOrder.findMany({
+      where: { invoiceId: { in: notes.map((note) => note.id) } },
+      select: { invoiceId: true, orderNumber: true },
+      orderBy: { position: "asc" },
     });
-    return rows.map(issuedCreditNoteOf);
+    return notes.map((note) =>
+      issuedCreditNoteOf({
+        ...note,
+        orders: orders.filter((order) => order.invoiceId === note.id),
+      }),
+    );
   }
 }

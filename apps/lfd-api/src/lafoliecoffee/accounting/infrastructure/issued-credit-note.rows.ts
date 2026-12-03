@@ -1,17 +1,6 @@
 import type { IssuedCreditNote } from "../domain/ports/issued-credit-notes.reader.js";
 
-/** Les colonnes d'un avoir que l'export sert, et les bons qu'il nomme. */
-export const ISSUED_CREDIT_NOTE_SELECT = {
-  number: true,
-  issuedOn: true,
-  payerCompanyId: true,
-  totalHtCents: true,
-  totalVatCents: true,
-  totalTtcCents: true,
-  orders: { select: { orderNumber: true }, orderBy: { position: "asc" } },
-} as const;
-
-/** Un avoir lu, sous la forme que le `select` rend. */
+/** Un avoir lu au canal de la facture, et les bons que `invoice_order` lui donne. */
 export interface IssuedCreditNoteRow {
   readonly number: string;
   readonly issuedOn: Date;

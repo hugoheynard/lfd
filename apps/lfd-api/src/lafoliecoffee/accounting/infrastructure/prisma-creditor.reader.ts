@@ -6,6 +6,7 @@ import {
   PrintableIdentity,
   type PrintableIdentityView,
 } from "../../../legal-entities/channels/readings/printable-identity.js";
+import { IssuerSettings } from "../../../invoicing/channels/readings/issuer-settings.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import type { CreditorSnapshot } from "../domain/creditor-snapshot.js";
 import {
@@ -34,6 +35,7 @@ import { loadEntitySettings } from "./entity-settings-rows.js";
 export class PrismaCreditorReader extends CreditorReader {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly issuerSettings: IssuerSettings,
     private readonly identities: PrintableIdentity,
     private readonly creditors: CreditorAccountOf,
     private readonly inService: EntitiesInService,
@@ -65,9 +67,9 @@ export class PrismaCreditorReader extends CreditorReader {
     if (creditor === null) {
       throw new LegalEntityNotFoundError(identity.id);
     }
-    const { issuer, collection } = (await loadEntitySettings(this.prisma, [identity.id]))(
-      identity.id,
-    );
+    const { issuer, collection } = (
+      await loadEntitySettings(this.prisma, this.issuerSettings, [identity.id])
+    )(identity.id);
     return creditorSnapshotOf(identity, creditor, issuer, collection);
   }
 }

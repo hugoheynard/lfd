@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
+import { InvoiceHeaders } from "../../../invoicing/channels/readings/invoice-headers.js";
 import { FieldCipher } from "../../../platform/crypto/field-cipher.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { TechnicalError } from "../../../platform/shared/errors/app-error.js";
@@ -17,6 +18,7 @@ import { Iban } from "../domain/value-objects/iban.js";
 import { Rum } from "../domain/value-objects/rum.js";
 import { CollectionBatchRepository } from "../domain/ports/collection-batch.repository.js";
 import { bankRejectionFromRow, sequenceFromRow } from "./collection-batch-row.mapper.js";
+import { invoiceHeaderLookup } from "./invoice-header-lookup.js";
 
 /**
  * Adaptateur d'écriture du lot. Les LIGNES et le FICHIER sont écrits à la
@@ -36,6 +38,7 @@ export class PrismaCollectionBatchRepository extends CollectionBatchRepository {
   constructor(
     private readonly prisma: PrismaService,
     private readonly cipher: FieldCipher,
+    private readonly headers: InvoiceHeaders,
   ) {
     super();
   }
@@ -51,7 +54,7 @@ export class PrismaCollectionBatchRepository extends CollectionBatchRepository {
           orderBy: { rank: "asc" },
           include: {
             orders: { select: { orderId: true } },
-            invoices: { select: { invoiceId: true, invoice: { select: { number: true } } } },
+            invoices: { select: { invoiceId: true } },
           },
         },
       },
@@ -59,6 +62,11 @@ export class PrismaCollectionBatchRepository extends CollectionBatchRepository {
     if (row === null) {
       return null;
     }
+    // Le numéro des pièces au canal de la facture, en un lot.
+    const invoiceOf = await invoiceHeaderLookup(
+      this.headers,
+      row.lines.flatMap((line) => line.invoices.map((link) => link.invoiceId)),
+    );
     const batch = CollectionBatch.rehydrate({
       id: row.id,
       legalEntityId: row.legalEntityId,
@@ -89,7 +97,7 @@ export class PrismaCollectionBatchRepository extends CollectionBatchRepository {
         ordersTotalCents: line.ordersTotalCents,
         orderIds: line.orders.map((order) => order.orderId),
         invoices: line.invoices
-          .map((link) => ({ invoiceId: link.invoiceId, number: link.invoice.number }))
+          .map((link) => ({ invoiceId: link.invoiceId, number: invoiceOf(link.invoiceId).number }))
           .sort((left, right) => left.number.localeCompare(right.number)),
         priorOrderCount: line.priorOrderCount,
       })),

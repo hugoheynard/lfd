@@ -1,12 +1,13 @@
 import { Injectable } from "@nestjs/common";
 
+import { InvoiceRecap } from "../../../invoicing/channels/readings/invoice-recap.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import {
   InvoiceRecapReader,
   type RecapCollection,
   type RecapInvoice,
 } from "../domain/ports/invoice-recap.reader.js";
-import { INVOICE_ROW_INCLUDE, toInvoice } from "./invoice.mapper.js";
+import { invoicesOfRecords } from "./invoice-records.js";
 import { LIVE_BATCH_STATUS } from "./live-batch-status.js";
 
 /**
@@ -16,31 +17,35 @@ import { LIVE_BATCH_STATUS } from "./live-batch-status.js";
 const UNRESOLVED_RETURNS: ReadonlySet<string> = new Set(["pending", "written_off"]);
 
 /**
- * Trois requêtes, quel que soit le nombre de pièces : les pièces du mois, les
- * enseignes de leurs payeurs, les lots vivants qui les prélèvent. Les pièces
- * sont relues par `Invoice.restore`, comme partout.
+ * Quatre requêtes, quel que soit le nombre de pièces : les pièces du mois au
+ * canal de la facture (`InvoiceRecap`) et leurs bons, les enseignes de leurs
+ * payeurs, les lots vivants qui les prélèvent. Les pièces sont relues par
+ * `Invoice.restore`, comme partout.
  */
 @Injectable()
 export class PrismaInvoiceRecapReader extends InvoiceRecapReader {
-  constructor(private readonly prisma: PrismaService) {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly recap: InvoiceRecap,
+  ) {
     super();
   }
 
   async issuedBetween(fromDay: string, toDay: string): Promise<readonly RecapInvoice[]> {
-    const rows = await this.prisma.invoice.findMany({
-      where: { issuedOn: { gte: new Date(fromDay), lt: new Date(toDay) } },
-      include: INVOICE_ROW_INCLUDE,
-      orderBy: [{ issuedOn: "asc" }, { number: "asc" }],
-    });
-    const [tradeNames, collections] = await Promise.all([
+    const rows = await this.recap.issuedBetween(fromDay, toDay);
+    const [invoices, tradeNames, collections] = await Promise.all([
+      invoicesOfRecords(this.prisma, rows),
       this.tradeNamesOf([...new Set(rows.map((row) => row.payerCompanyId))]),
       this.collectionsOf(rows.map((row) => row.id)),
     ]);
-    return rows.map((row) => ({
-      invoice: toInvoice(row),
-      tradeName: tradeNames.get(row.payerCompanyId) ?? null,
-      collection: collections.get(row.id) ?? null,
-    }));
+    return invoices.map((invoice) => {
+      const { id, buyer } = invoice.toState();
+      return {
+        invoice,
+        tradeName: tradeNames.get(buyer.companyId) ?? null,
+        collection: collections.get(id) ?? null,
+      };
+    });
   }
 
   private async tradeNamesOf(companyIds: readonly string[]): Promise<Map<string, string | null>> {

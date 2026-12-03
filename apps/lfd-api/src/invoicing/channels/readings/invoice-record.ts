@@ -1,0 +1,61 @@
+/**
+ * **Une pièce émise, telle que le bloc la garde** — la tête (`InvoiceHeader`)
+ * et le corps figé entier (`InvoiceRecord`).
+ *
+ * Les colonnes JSON (`buyer`, `seller`, `lines`…) sortent telles qu'elles
+ * sont écrites : la forme du corps et sa relecture stricte restent, jusqu'au
+ * déménagement de l'agrégat, au code qui l'émet (`plan-bloc-invoicing.md`,
+ * § 9, B6). Les jours (`DATE`) sortent à minuit UTC, comme Prisma les rend.
+ */
+export interface InvoiceHeader {
+  readonly id: string;
+  readonly number: string;
+  /** `380` facture, `381` avoir. */
+  readonly type: string;
+  readonly legalEntityId: string;
+  /** Le payeur légal, identifiant opaque (`buyer.companyId`). */
+  readonly payerCompanyId: string;
+  readonly issuedOn: Date;
+  readonly dueOn: Date | null;
+  readonly totalHtCents: number;
+  readonly totalVatCents: number;
+  readonly totalTtcCents: number;
+  readonly prepaidCents: number | null;
+  readonly paidOn: Date | null;
+  /** La facture qu'un avoir corrige ; `null` pour une facture. */
+  readonly correctsInvoiceId: string | null;
+  /** Le nombre d'avoirs qui corrigent cette pièce. */
+  readonly creditNoteCount: number;
+  readonly buyer: unknown;
+  readonly paymentMeans: unknown;
+  readonly budgetCommitmentNumber: string | null;
+  readonly budgetCommitmentServiceCode: string | null;
+  readonly documentKey: string | null;
+}
+
+/** Une pièce citée (BT-13, BT-16), à son rang. */
+export interface InvoiceReferenceRecord {
+  readonly position: number;
+  readonly reference: string;
+  readonly buyerReference: string | null;
+  readonly receivedOn: Date | null;
+  readonly pretaxCents: number | null;
+  readonly despatchAdviceNumbers: readonly string[];
+  readonly freeDelivery: unknown;
+}
+
+/** La pièce entière : tête, corps figé, pièces citées et numéro de la pièce corrigée. */
+export interface InvoiceRecord extends InvoiceHeader {
+  readonly invoicePrefix: string;
+  readonly year: number;
+  readonly rank: number;
+  readonly seller: unknown;
+  readonly mentions: unknown;
+  readonly lines: unknown;
+  readonly vatBreakdown: unknown;
+  readonly deliveryAddress: unknown;
+  readonly bodyVersion: number;
+  readonly documentSha256: string | null;
+  readonly correctedInvoiceNumber: string | null;
+  readonly references: readonly InvoiceReferenceRecord[];
+}

@@ -1,0 +1,33 @@
+/**
+ * **Ce que la facture sait répondre** — les lectures nommées du bloc
+ * `invoicing`, que les applications composent sans lire `invoice`,
+ * `invoice_reference` ni `invoice_issuer`. Un port étroit par capacité :
+ *
+ * - `InvoiceById` — le corps entier d'une pièce, ou de plusieurs ;
+ * - `InvoiceHeaders` — la tête de plusieurs pièces, par identifiant ;
+ * - `PayerInvoices` — les pièces d'un payeur ∪ celles que l'appelant ajoute ;
+ * - `EntityYearInvoices` — la suite des pièces d'une société pour une année ;
+ * - `InvoiceRecap` — les pièces émises entre deux jours ;
+ * - `IssuedCreditNotes` — les avoirs émis dans une période ;
+ * - `IssuerSettings` — les réglages d'émission de plusieurs sociétés ;
+ * - `BuyerFormInvoices` — les factures dont l'acheteur a une forme juridique donnée ;
+ * - `TransferInvoiceCandidates` — les factures au virement à rapprocher.
+ *
+ * Une jointure entre les tables du bloc et celles d'une application se coupe
+ * en deux : l'application lit ses tables, en tire des identifiants, et
+ * demande ici. Cf. `documentation/comptabilite/facturation/plan-bloc-invoicing.md`, § 4.
+ */
+export { BuyerFormInvoices, type BuyerFormInvoicesQuery } from "./buyer-form-invoices.js";
+export { EntityYearInvoices } from "./entity-year-invoices.js";
+export { InvoiceById } from "./invoice-by-id.js";
+export { InvoiceHeaders } from "./invoice-headers.js";
+export { InvoiceRecap } from "./invoice-recap.js";
+export type { InvoiceHeader, InvoiceRecord, InvoiceReferenceRecord } from "./invoice-record.js";
+export { IssuedCreditNotes } from "./issued-credit-notes.js";
+export { IssuerSettings, type IssuerSettingsRecord } from "./issuer-settings.js";
+export { PayerInvoices, type PayerInvoicesQuery } from "./payer-invoices.js";
+export {
+  TransferInvoiceCandidates,
+  type PayerAtEntity,
+  type TransferInvoiceCandidatesQuery,
+} from "./transfer-invoice-candidates.js";

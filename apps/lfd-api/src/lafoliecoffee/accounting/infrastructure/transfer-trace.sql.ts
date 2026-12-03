@@ -1,3 +1,4 @@
+import type { InvoiceHeader } from "../../../invoicing/channels/readings/invoice-record.js";
 import { Prisma } from "../../../platform/database/client/client.js";
 import { COMMERCIAL_INVOICE } from "../domain/entities/invoice.types.js";
 
@@ -53,3 +54,18 @@ export const SETTLING_TRANSFER_OF_INVOICE_I = Prisma.sql`(
      AND oc."bank_transfer_id" IS NOT NULL
    ORDER BY oc."bank_transfer_id"
    LIMIT 1)`;
+
+/**
+ * **Les pièces données, sous l'alias `i`** — l'identifiant, la société et le
+ * payeur de chaque tête lue au canal de la facture, déroulés en une table
+ * (`unnest`). Les deux fragments ci-dessus s'y évaluent tels quels, sur les
+ * seules tables de l'application : la jointure avec `invoice` est coupée en
+ * deux.
+ */
+export function invoicesAsI(headers: readonly InvoiceHeader[]): Prisma.Sql {
+  return Prisma.sql`unnest(
+      ${headers.map((header) => header.id)}::text[],
+      ${headers.map((header) => header.legalEntityId)}::text[],
+      ${headers.map((header) => header.payerCompanyId)}::text[]
+    ) AS i("id", "legal_entity_id", "payer_company_id")`;
+}

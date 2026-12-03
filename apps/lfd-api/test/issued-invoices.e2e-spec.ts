@@ -20,7 +20,7 @@ import { INTENT_KEY, freshIntent } from "./intent-key.js";
 import { Buffer } from "node:buffer";
 import { createHash } from "node:crypto";
 
-import type { IssuedInvoiceView, IssuedInvoicesView } from "@lfd/contracts";
+import type { InvoiceRecapView, IssuedInvoiceView, IssuedInvoicesView } from "@lfd/contracts";
 import { invoiceVatBreakdown } from "@lfd/money";
 import type { SendMailArgs } from "@lfd/mailer";
 
@@ -512,6 +512,31 @@ describe("les factures depuis le back-office (E6)", () => {
     expect(detail.payerCompanyId).toBe(company.id);
     expect(list.invoices[0]?.documentAvailable).toBe(true);
     await staff().get("/admin/accounting/invoices/absente").expect(404);
+  });
+
+  it("le récapitulatif du mois lit la pièce au canal de la facture, avec l'enseigne du payeur (B5)", async () => {
+    const id = await entity();
+    const { company, owner } = await payer(id, "patron@port.test");
+    await ctx.prisma.company.update({ where: { id: company.id }, data: { enseigne: "Le Port" } });
+    await orderOf(company.id, owner);
+    await issue(id);
+    const [issued] = jsonBody<IssuedInvoicesView>(
+      await staff().get(`/admin/companies/${company.id}/invoices`).expect(200),
+    ).invoices;
+
+    const recap = jsonBody<InvoiceRecapView>(
+      await staff()
+        .get(`/admin/accounting/invoice-recap?month=${(issued?.issuedOn ?? "").slice(0, 7)}`)
+        .expect(200),
+    );
+
+    expect(recap.rows).toHaveLength(1);
+    expect(recap.rows[0]).toMatchObject({
+      invoiceId: issued?.invoiceId,
+      number: issued?.number,
+      clientName: "Le Port",
+      totalTtcCents: issued?.totalTtcCents,
+    });
   });
 
   it("le PDF/A-3 rendu après l'émission est rangé, attaché une fois, et servi tel quel (E3b)", async () => {

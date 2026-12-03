@@ -1,3 +1,4 @@
+import type { InvoiceHeaders } from "../../../invoicing/channels/readings/invoice-headers.js";
 import type { Prisma } from "../../../platform/database/client/client.js";
 import type { PrismaService } from "../../../platform/database/prisma.service.js";
 import { COMMERCIAL_INVOICE } from "../domain/entities/invoice.types.js";
@@ -40,9 +41,9 @@ const PASSED_RUN_OUTCOMES: readonly InvoiceAutopilotOutcome[] = ["issued", "noth
  *   (`pendingOrderIsInCycle`), qui applique la même assiette que la facture.
  *
  * `invoice_order` n'a pas de relation vers `orders` (l'id est opaque, comme
- * dans `PrismaMonthlyInvoicingReader`) : trois lectures du même bloc, jointes
- * en mémoire. Rien ne traverse une frontière — `invoice*` et `orders` sont
- * tous deux lus par la comptabilité depuis le lot E2.
+ * dans `PrismaMonthlyInvoicingReader`) : trois lectures de la comptabilité,
+ * jointes en mémoire. Le payeur d'une facture se lit au canal de la facture
+ * (`InvoiceHeaders`), jamais dans `invoice`.
  *
  * 🔴 Le mur : chaque lecture de `orders` porte `company_id` (ou le payeur
  * copié) parmi les sociétés demandées, et le lecteur qui rend les lignes le
@@ -58,12 +59,13 @@ const PASSED_RUN_OUTCOMES: readonly InvoiceAutopilotOutcome[] = ["issued", "noth
  */
 export async function cycleOrderMembership(
   prisma: PrismaService,
+  headers: InvoiceHeaders,
   companyIds: readonly string[],
   cycle: BillingCycle,
 ): Promise<CycleOrderMembership> {
   const progress = await invoicingProgress(prisma);
   const [invoiced, quoted, pending] = await Promise.all([
-    invoicedInCycle(prisma, companyIds, cycle),
+    invoicedInCycle(prisma, headers, companyIds, cycle),
     quotedInCycle(prisma, companyIds, cycle),
     pendingInCycle(prisma, companyIds, cycle, progress),
   ]);
@@ -153,20 +155,27 @@ export async function invoicingProgress(prisma: PrismaService): Promise<Invoicin
 
 async function invoicedInCycle(
   prisma: PrismaService,
+  headers: InvoiceHeaders,
   companyIds: readonly string[],
   cycle: BillingCycle,
 ): Promise<readonly string[]> {
-  const rows = await prisma.invoiceOrder.findMany({
-    where: {
-      invoiceType: COMMERCIAL_INVOICE,
-      invoice: {
-        payerCompanyId: { in: [...companyIds] },
-        monthlyOutcome: { periodClosesAt: cycle.closesAt, outcome: ISSUED_OUTCOME },
-      },
-    },
-    select: { orderId: true },
-  });
-  return rows.map((row) => row.orderId);
+  // L'issue rangée de la clôture porte sa facture : la jointure reste ici.
+  const rows = await prisma.$queryRaw<
+    readonly { readonly order_id: string; readonly invoice_id: string }[]
+  >`
+    SELECT io."order_id", io."invoice_id"
+      FROM "public"."invoice_order" io
+      JOIN "public"."invoice_monthly_outcome" mo ON mo."invoice_id" = io."invoice_id"
+     WHERE io."invoice_type" = ${COMMERCIAL_INVOICE}
+       AND mo."period_closes_at" = ${cycle.closesAt}
+       AND mo."outcome" = ${ISSUED_OUTCOME}`;
+  const payers = new Set(companyIds);
+  const ofPayers = new Set(
+    (await headers.byIds([...new Set(rows.map((row) => row.invoice_id))]))
+      .filter((header) => payers.has(header.payerCompanyId))
+      .map((header) => header.id),
+  );
+  return rows.filter((row) => ofPayers.has(row.invoice_id)).map((row) => row.order_id);
 }
 
 /**

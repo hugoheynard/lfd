@@ -1,40 +1,40 @@
 import { Injectable } from "@nestjs/common";
 
+import { EntityYearInvoices } from "../../../invoicing/channels/readings/entity-year-invoices.js";
+import { InvoiceById } from "../../../invoicing/channels/readings/invoice-by-id.js";
+import { PayerInvoices } from "../../../invoicing/channels/readings/payer-invoices.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import type { Invoice } from "../domain/entities/invoice.js";
 import { InvoiceReader } from "../domain/ports/invoice.reader.js";
-import { INVOICE_ROW_INCLUDE, toInvoice } from "./invoice.mapper.js";
+import { invoiceOfRecord, invoicesOfRecords } from "./invoice-records.js";
 
-/** Relit les factures émises par `Invoice.restore` — aucun montant recalculé. */
+/**
+ * Relit les factures émises par le canal de la facture (`InvoiceById`,
+ * `PayerInvoices`, `EntityYearInvoices`), puis `Invoice.restore` — aucun montant recalculé. Les
+ * bons de chaque pièce sont lus dans `invoice_order`, la table de
+ * l'application.
+ */
 @Injectable()
 export class PrismaInvoiceReader extends InvoiceReader {
-  constructor(private readonly prisma: PrismaService) {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly invoiceById: InvoiceById,
+    private readonly payerInvoices: PayerInvoices,
+    private readonly entityYearInvoices: EntityYearInvoices,
+  ) {
     super();
   }
 
   async byId(invoiceId: string): Promise<Invoice | null> {
-    const row = await this.prisma.invoice.findUnique({
-      where: { id: invoiceId },
-      include: INVOICE_ROW_INCLUDE,
-    });
-    return row === null ? null : toInvoice(row);
+    return invoiceOfRecord(this.prisma, await this.invoiceById.byId(invoiceId));
   }
 
   async byPayer(payerCompanyId: string): Promise<readonly Invoice[]> {
-    const rows = await this.prisma.invoice.findMany({
-      where: { payerCompanyId },
-      include: INVOICE_ROW_INCLUDE,
-      orderBy: [{ year: "asc" }, { rank: "asc" }],
-    });
-    return rows.map(toInvoice);
+    const records = await this.payerInvoices.of({ payerRef: payerCompanyId, alsoIds: [] });
+    return invoicesOfRecords(this.prisma, records);
   }
 
   async byEntityAndYear(legalEntityId: string, year: number): Promise<readonly Invoice[]> {
-    const rows = await this.prisma.invoice.findMany({
-      where: { legalEntityId, year },
-      include: INVOICE_ROW_INCLUDE,
-      orderBy: { rank: "asc" },
-    });
-    return rows.map(toInvoice);
+    return invoicesOfRecords(this.prisma, await this.entityYearInvoices.of(legalEntityId, year));
   }
 }

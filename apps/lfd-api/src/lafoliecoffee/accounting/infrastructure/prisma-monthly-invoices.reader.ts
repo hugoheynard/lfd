@@ -1,5 +1,4 @@
 import type {
-  ChorusDepositStatusView,
   BudgetCommitmentView,
   MonthlyInvoiceAutopilotOutcomeView,
   MonthlyInvoiceAutopilotRunView,
@@ -7,21 +6,20 @@ import type {
 } from "@lfd/contracts";
 import { Injectable } from "@nestjs/common";
 
+import { InvoiceHeaders } from "../../../invoicing/channels/readings/invoice-headers.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import {
   MonthlyInvoicesReader,
   type MonthlyInvoicesRead,
 } from "../domain/ports/monthly-invoices.reader.js";
-import {
-  COMMERCIAL_INVOICE,
-  CREDIT_NOTE,
-  mandateReferenceOf,
-} from "../domain/entities/invoice.types.js";
-import { chorusStatusViewOf } from "../domain/services/chorus-status-view.js";
+import { COMMERCIAL_INVOICE, mandateReferenceOf } from "../domain/entities/invoice.types.js";
 import { budgetCommitmentOf } from "../domain/value-objects/invoice-budget-commitment.js";
-import { chorusStandingOfRows } from "./chorus-deposit-rows.js";
 import { invoicePaymentMeansSchema } from "./invoice-json.schema.js";
-import { invoicePayerOf } from "./invoice-payer-name.js";
+import {
+  chorusViewOf,
+  monthlyIssuedInvoices,
+  type MonthlyIssuedInvoice,
+} from "./monthly-issued-invoices.js";
 import { awaitingPeriodQuotesOf } from "./period-quote-views.js";
 import { BLOCKED_OUTCOME, ISSUED_OUTCOME } from "./prisma-monthly-invoice-outcomes.js";
 
@@ -35,12 +33,16 @@ const OUTCOMES: readonly MonthlyInvoiceAutopilotOutcomeView[] = [
 
 /**
  * Les issues d'une clôture, leurs factures, ses devis de période en attente
- * (P2 bis), et la tentative automatique — quatre lectures ; deux de plus
+ * (P2 bis), et la tentative automatique — quatre lectures, puis trois pour
+ * les factures émises (leur tête au canal de la facture) ; deux de plus
  * quand un payeur est signalé (E10).
  */
 @Injectable()
 export class PrismaMonthlyInvoicesReader extends MonthlyInvoicesReader {
-  constructor(private readonly prisma: PrismaService) {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly headers: InvoiceHeaders,
+  ) {
     super();
   }
 
@@ -54,22 +56,6 @@ export class PrismaMonthlyInvoicesReader extends MonthlyInvoicesReader {
       this.prisma.invoiceMonthlyOutcome.findMany({
         where: { legalEntityId, periodClosesAt },
         orderBy: [{ payerName: "asc" }, { mandateReference: "asc" }],
-        include: {
-          invoice: {
-            select: {
-              id: true,
-              number: true,
-              issuedOn: true,
-              dueOn: true,
-              totalTtcCents: true,
-              paymentMeans: true,
-              type: true,
-              buyer: true,
-              chorusDeposits: { select: { kind: true, occurredOn: true, reason: true } },
-              _count: { select: { orders: true } },
-            },
-          },
-        },
       }),
       this.prisma.invoiceAutopilotRun.findUnique({
         where: { legalEntityId_periodClosesAt: { legalEntityId, periodClosesAt } },
@@ -77,29 +63,19 @@ export class PrismaMonthlyInvoicesReader extends MonthlyInvoicesReader {
       awaitingPeriodQuotesOf(this.prisma, legalEntityId, periodClosesAt),
     ]);
     const blocked = outcomes.filter((row) => row.outcome === BLOCKED_OUTCOME);
+    const issued = await monthlyIssuedInvoices(
+      this.prisma,
+      this.headers,
+      outcomes.flatMap((row) =>
+        row.outcome === ISSUED_OUTCOME && row.invoiceId !== null ? [row.invoiceId] : [],
+      ),
+    );
     return {
       floorAt: floor?.floorAt ?? null,
       invoices: outcomes.flatMap((row): MonthlyInvoiceView[] =>
-        row.outcome !== ISSUED_OUTCOME || row.invoice === null
+        row.outcome !== ISSUED_OUTCOME || row.invoiceId === null
           ? []
-          : [
-              {
-                invoiceId: row.invoice.id,
-                number: row.invoice.number,
-                payerCompanyId: row.payerCompanyId,
-                payerName: row.payerName,
-                issuedOn: dayOf(row.invoice.issuedOn),
-                dueOn: row.invoice.dueOn === null ? null : dayOf(row.invoice.dueOn),
-                totalCents: row.invoice.totalTtcCents,
-                orderCount: row.invoice._count.orders,
-                mandateReference: mandateReferenceOf(
-                  invoicePaymentMeansSchema.safeParse(row.invoice.paymentMeans).data ?? null,
-                ),
-                unbillableOrders: row.unbillableOrders,
-                ...commitmentViewOf(row),
-                ...chorusViewOf(row.invoice),
-              },
-            ],
+          : [monthlyInvoiceViewOf(row, issued(row.invoiceId))],
       ),
       signaled: (await this.stillCarried(blocked, periodClosesAt)).map((row) => ({
         payerCompanyId: row.payerCompanyId,
@@ -213,34 +189,36 @@ function runView(run: {
   };
 }
 
-function dayOf(column: Date): string {
-  return column.toISOString().slice(0, 10);
+/** Une issue émise et sa facture, telles que l'écran les lit. */
+function monthlyInvoiceViewOf(
+  row: {
+    readonly payerCompanyId: string;
+    readonly payerName: string;
+    readonly unbillableOrders: MonthlyInvoiceView["unbillableOrders"];
+    readonly budgetCommitmentNumber: string;
+    readonly budgetCommitmentServiceCode: string;
+  },
+  invoice: MonthlyIssuedInvoice,
+): MonthlyInvoiceView {
+  const { header } = invoice;
+  return {
+    invoiceId: header.id,
+    number: header.number,
+    payerCompanyId: row.payerCompanyId,
+    payerName: row.payerName,
+    issuedOn: dayOf(header.issuedOn),
+    dueOn: header.dueOn === null ? null : dayOf(header.dueOn),
+    totalCents: header.totalTtcCents,
+    orderCount: invoice.orderCount,
+    mandateReference: mandateReferenceOf(
+      invoicePaymentMeansSchema.safeParse(header.paymentMeans).data ?? null,
+    ),
+    unbillableOrders: row.unbillableOrders,
+    ...commitmentViewOf(row),
+    ...chorusViewOf(invoice),
+  };
 }
 
-/**
- * L'état Chorus d'une facture d'organisme public et son échéance effective
- * (T3′) ; rien pour toute autre.
- */
-function chorusViewOf(invoice: {
-  readonly id: string;
-  readonly type: string;
-  readonly buyer: unknown;
-  readonly issuedOn: Date;
-  readonly dueOn: Date | null;
-  readonly chorusDeposits: readonly {
-    readonly kind: string;
-    readonly occurredOn: Date;
-    readonly reason: string | null;
-  }[];
-}): { readonly chorus?: ChorusDepositStatusView } {
-  const chorus = chorusStatusViewOf(
-    {
-      isCreditNote: invoice.type === CREDIT_NOTE,
-      buyerLegalForm: invoicePayerOf(invoice.id, invoice.buyer).legalForm,
-      issuedOn: dayOf(invoice.issuedOn),
-      dueOn: invoice.dueOn === null ? null : dayOf(invoice.dueOn),
-    },
-    chorusStandingOfRows(invoice.id, invoice.chorusDeposits),
-  );
-  return chorus === null ? {} : { chorus };
+function dayOf(column: Date): string {
+  return column.toISOString().slice(0, 10);
 }

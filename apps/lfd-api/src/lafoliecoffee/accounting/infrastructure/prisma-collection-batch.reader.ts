@@ -1,10 +1,7 @@
-import type {
-  CollectionBatchView,
-  CollectionExclusionView,
-  CollectionLineNoticeView,
-} from "@lfd/contracts";
+import type { CollectionExclusionView } from "@lfd/contracts";
 import { Injectable } from "@nestjs/common";
 
+import { InvoiceHeaders } from "../../../invoicing/channels/readings/invoice-headers.js";
 import { PrintableIdentity } from "../../../legal-entities/channels/readings/printable-identity.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { LegalEntityNotFoundError } from "../domain/errors/accounting-errors.js";
@@ -13,24 +10,25 @@ import { isBatchDepositable } from "../domain/entities/collection-batch-deposita
 import {
   CollectionBatchReader,
   type StoredBatchFile,
-  type StoredBatchRejection,
   type StoredBatchView,
 } from "../domain/ports/collection-batch.reader.js";
 import type { BatchCsvLine } from "../domain/services/collection-batch-csv.js";
-import { depositDeadlineOf } from "../domain/services/collection-calendar.js";
 import { periodLabelOf } from "../domain/services/invoicing-closures.js";
 import type { LotPayerRef } from "../domain/services/lot-payer-modes.js";
-import { bankRejectionFromRow } from "./collection-batch-row.mapper.js";
+import { batchCalendar, lineNotice, storedRejection } from "./collection-batch-views.js";
+import { invoiceHeaderLookup } from "./invoice-header-lookup.js";
 
 /**
  * Lecture des lots — jamais le fichier dans la liste, il est lourd. Le SIREN
- * du créancier se lit au canal de la société (`PrintableIdentity`).
+ * du créancier se lit au canal de la société (`PrintableIdentity`), le
+ * numéro et le payeur des pièces au canal de la facture (`InvoiceHeaders`).
  */
 @Injectable()
 export class PrismaCollectionBatchReader extends CollectionBatchReader {
   constructor(
     private readonly prisma: PrismaService,
     private readonly identities: PrintableIdentity,
+    private readonly headers: InvoiceHeaders,
   ) {
     super();
   }
@@ -66,9 +64,7 @@ export class PrismaCollectionBatchReader extends CollectionBatchReader {
             orderCount: true,
             debtorCompanyId: true,
             statement: { select: { id: true } },
-            invoices: {
-              select: { invoice: { select: { id: true, number: true, payerCompanyId: true } } },
-            },
+            invoices: { select: { invoiceId: true } },
           },
         },
         notices: {
@@ -91,6 +87,10 @@ export class PrismaCollectionBatchReader extends CollectionBatchReader {
     if (cutoff === null && rows.length > 0) {
       throw new EntityCollectionSettingsMissingError(legalEntityId);
     }
+    const invoiceOf = await invoiceHeaderLookup(
+      this.headers,
+      rows.flatMap((row) => row.lines.flatMap((line) => line.invoices.map((l) => l.invoiceId))),
+    );
     return rows.map((row) => ({
       id: row.id,
       scheme: row.scheme,
@@ -117,8 +117,8 @@ export class PrismaCollectionBatchReader extends CollectionBatchReader {
         line.invoices.length === 0
           ? [{ payerCompanyId: line.debtorCompanyId, invoiceId: null }]
           : line.invoices.map((link) => ({
-              payerCompanyId: link.invoice.payerCompanyId,
-              invoiceId: link.invoice.id,
+              payerCompanyId: invoiceOf(link.invoiceId).payerCompanyId,
+              invoiceId: link.invoiceId,
             })),
       ),
       // Un lot d'avant F3 n'a pas d'arrêté : `null`, jamais un identifiant inventé.
@@ -129,7 +129,7 @@ export class PrismaCollectionBatchReader extends CollectionBatchReader {
         ordersTotalCents: line.ordersTotalCents,
         billingStatementId: line.statement?.id ?? null,
         invoiceNumbers: line.invoices
-          .map((link) => link.invoice.number)
+          .map((link) => invoiceOf(link.invoiceId).number)
           .sort((left, right) => left.localeCompare(right)),
         // Un lot d'avant PA2 n'a pas d'avis : `null`, et il ne se dépose pas.
         notice: lineNotice(row.notices, line.rank),
@@ -238,68 +238,4 @@ export class PrismaCollectionBatchReader extends CollectionBatchReader {
         .sort((left, right) => left.localeCompare(right)),
     }));
   }
-}
-
-/** Le rejet tel que l'écran le lit. */
-function storedRejection(
-  at: Date | null,
-  byStaffId: string | null,
-  reason: string | null,
-): StoredBatchRejection | null {
-  const stamp = bankRejectionFromRow(at, byStaffId, reason);
-  return stamp === null
-    ? null
-    : { at: stamp.at.toISOString(), reason: stamp.reason, byStaffId: stamp.staffId };
-}
-
-/** L'avis d'une ligne, tel que l'écran le lit. */
-
-function lineNotice(
-  notices: readonly {
-    readonly lineRank: number | null;
-    readonly kind: CollectionLineNoticeView["kind"];
-    readonly status: CollectionLineNoticeView["status"];
-    readonly recipientEmail: string | null;
-    readonly sentAt: Date | null;
-    readonly failure: string | null;
-  }[],
-  rank: number,
-): CollectionLineNoticeView | null {
-  const notice = notices.find((candidate) => candidate.lineRank === rank);
-  if (notice === undefined) {
-    return null;
-  }
-  return {
-    kind: notice.kind,
-    status: notice.status,
-    recipientEmail: notice.recipientEmail,
-    sentAt: notice.sentAt?.toISOString() ?? null,
-    failure: notice.failure,
-  };
-}
-
-/**
- * L'échéance figée du lot, et la date limite de dépôt au cut-off ACTUEL de
- * l'entité. Un lot d'avant le 2026-10-08 n'a pas d'échéance figée : `null`
- * pour les deux, jamais une valeur recalculée (son XML fait foi).
- */
-function batchCalendar(
-  column: Date | null,
-  cutoff: {
-    readonly depositCutoffBusinessDays: number | null;
-    readonly depositCutoffTime: string | null;
-  } | null,
-): Pick<CollectionBatchView, "requestedCollectionDay" | "depositDeadline"> {
-  if (column === null || cutoff === null) {
-    return { requestedCollectionDay: null, depositDeadline: null };
-  }
-  const day = column.toISOString().slice(0, 10);
-  const { depositCutoffBusinessDays: businessDaysBefore, depositCutoffTime: time } = cutoff;
-  return {
-    requestedCollectionDay: day,
-    depositDeadline:
-      businessDaysBefore === null || time === null
-        ? null
-        : depositDeadlineOf(day, { businessDaysBefore, time }),
-  };
 }

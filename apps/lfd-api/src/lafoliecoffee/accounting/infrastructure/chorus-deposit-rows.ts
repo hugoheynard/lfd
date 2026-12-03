@@ -1,6 +1,8 @@
 import { isPublicLegalForm, legalFormSchema } from "@lfd/contracts";
 
+import type { InvoiceHeader } from "../../../invoicing/channels/readings/invoice-record.js";
 import type { Prisma } from "../../../platform/database/client/client.js";
+import type { PrismaService } from "../../../platform/database/prisma.service.js";
 import {
   standingOf,
   type ChorusDepositEntry,
@@ -16,46 +18,55 @@ import { invoiceBuyerSchema } from "./invoice-json.schema.js";
 const DAY_LENGTH = 10;
 const KINDS: readonly ChorusDepositKind[] = ["deposited", "rejected", "accepted"];
 
-/** Ce que le dépôt Chorus lit d'une pièce et de son journal, en une requête. */
-export const CHORUS_INVOICE_SELECT = {
+/** Ce que le dépôt Chorus lit de son journal (`invoice_chorus_deposit`). */
+export const CHORUS_DEPOSIT_SELECT = {
+  invoiceId: true,
   id: true,
-  number: true,
-  type: true,
-  issuedOn: true,
-  dueOn: true,
-  buyer: true,
-  payerCompanyId: true,
-  legalEntityId: true,
-  totalTtcCents: true,
-  budgetCommitmentNumber: true,
-  budgetCommitmentServiceCode: true,
-  documentKey: true,
-  creditNotes: { select: { id: true }, take: 1 },
-  chorusDeposits: {
-    select: {
-      id: true,
-      kind: true,
-      occurredOn: true,
-      reason: true,
-      staffId: true,
-      staffName: true,
-      recordedAt: true,
-    },
-  },
-} as const satisfies Prisma.InvoiceSelect;
+  kind: true,
+  occurredOn: true,
+  reason: true,
+  staffId: true,
+  staffName: true,
+  recordedAt: true,
+} as const satisfies Prisma.InvoiceChorusDepositSelect;
 
-type ChorusInvoiceRow = Prisma.InvoiceGetPayload<{ select: typeof CHORUS_INVOICE_SELECT }>;
-type ChorusDepositRow = ChorusInvoiceRow["chorusDeposits"][number];
+type ChorusDepositRow = Prisma.InvoiceChorusDepositGetPayload<{
+  select: typeof CHORUS_DEPOSIT_SELECT;
+}>;
+
+/** La tête de la pièce, lue au canal de la facture, et son journal Chorus. */
+export interface ChorusInvoiceRow extends InvoiceHeader {
+  readonly chorusDeposits: readonly ChorusDepositRow[];
+}
 
 /**
- * Les pièces d'un acheteur public : sa forme juridique figée (`buyer.legalForm`)
- * est une des formes publiques. Le domaine rejuge (`isPublicInvoice`).
+ * Les formes juridiques d'un acheteur public. Le domaine rejuge
+ * (`isPublicInvoice`) sur la forme figée de chaque pièce.
  */
-export const PUBLIC_BUYER_WHERE: Prisma.InvoiceWhereInput = {
-  OR: legalFormSchema.options
-    .filter((form) => isPublicLegalForm(form))
-    .map((form) => ({ buyer: { path: ["legalForm"], equals: form } })),
-};
+export const PUBLIC_LEGAL_FORMS: readonly string[] = legalFormSchema.options.filter((form) =>
+  isPublicLegalForm(form),
+);
+
+/**
+ * Les têtes et leur journal Chorus : la jointure est coupée en deux — la
+ * tête au canal de la facture, le journal dans la table de l'application.
+ */
+export async function withChorusDeposits(
+  prisma: PrismaService,
+  headers: readonly InvoiceHeader[],
+): Promise<readonly ChorusInvoiceRow[]> {
+  if (headers.length === 0) {
+    return [];
+  }
+  const deposits = await prisma.invoiceChorusDeposit.findMany({
+    where: { invoiceId: { in: headers.map((header) => header.id) } },
+    select: CHORUS_DEPOSIT_SELECT,
+  });
+  return headers.map((header) => ({
+    ...header,
+    chorusDeposits: deposits.filter((deposit) => deposit.invoiceId === header.id),
+  }));
+}
 
 export function dayOf(column: Date): string {
   return column.toISOString().slice(0, DAY_LENGTH);
@@ -76,7 +87,7 @@ export function chorusFactsOf(row: ChorusInvoiceRow): ChorusInvoiceFacts {
     buyerLegalForm: buyer.data.legalForm,
     issuedOn: dayOf(row.issuedOn),
     dueOn: row.dueOn === null ? null : dayOf(row.dueOn),
-    creditedOut: row.creditNotes.length > 0,
+    creditedOut: row.creditNoteCount > 0,
   };
 }
 
