@@ -356,6 +356,7 @@
             <app-site-payment-note
               [parent]="parent"
               [settlesOnAccount]="fiche.company()?.payerSettlesOnAccount ?? false"
+              [inHouse]="fiche.company()?.payerIsInHouse ?? false"
             />
             <!-- Un site n'a pas de bloc « Paiement différé » : la carte du mode
                  reste sous sa note, et dit qu'il suit son payeur. -->

@@ -26,7 +26,9 @@ import {
   FoldPanelRef,
 } from 'fold-ng';
 
+import { payerIsInHouse } from '../../../account/settles-on-account';
 import { addressAt, ClientAddresses } from '../../client-addresses.service';
+import { ClientCompany } from '../../client-company.service';
 import { fill } from '../../copy/client-copy.service';
 import { deliveryAddressCopy } from '../../copy/screens/delivery-address.copy';
 import { screenCopy } from '../../copy/shop-copy-composer';
@@ -166,6 +168,12 @@ export class DeliveryAddressDialog {
    * chez quelqu'un d'autre ne se corrige pas au téléphone.
    */
   private readonly book = inject(ClientAddresses).deliveries;
+  /**
+   * Un de nos restaurants ne paie pas sa livraison : sa commande est interne,
+   * sans montant. Ses lignes et son action ne citent donc aucun frais.
+   */
+  private readonly firm = inject(ClientCompany);
+  private readonly inHouse = computed(() => payerIsInHouse(this.firm.company()));
 
   protected readonly c = screenCopy('deliveryAddress', deliveryAddressCopy);
 
@@ -255,6 +263,7 @@ export class DeliveryAddressDialog {
     const copy = this.c();
     const selectedId = this.picked() ?? this.data().currentId;
     const day = this.date();
+    const inHouse = this.inHouse();
     return this.book().map((address) => {
       const zone = this.points.zoneFor(address.codePostal);
       const replaced = generatedGrid(this.zones.answer(address.codePostal, day)) !== null;
@@ -262,7 +271,7 @@ export class DeliveryAddressDialog {
         address,
         name: address.label || address.ligne1,
         place: `${address.ligne1} · ${address.codePostal}`,
-        fee: zone === null ? '' : fill(copy.fee, { fee: zoneFeeLabel(zone.fee) }),
+        fee: zone === null || inHouse ? '' : fill(copy.fee, { fee: zoneFeeLabel(zone.fee) }),
         outOfZone: zone === null,
         window: bookLineWindow(address, replaced, copy.window, copy.when.before),
         isDefault: address.isDefault,

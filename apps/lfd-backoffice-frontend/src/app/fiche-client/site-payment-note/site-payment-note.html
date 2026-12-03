@@ -1,5 +1,9 @@
 <fold-callout variant="info" icon="credit-card" data-site-payment>
-  @if (settlesOnAccount()) {
+  @if (inHouse()) {
+    Restaurant maison : les commandes de ce site sont internes, au nom de
+    <a [routerLink]="['/comptes-clients', parent().id]">{{ parent().enseigne }}</a
+    >. Elles ne sont ni facturées, ni prélevées, ni réglées par carte.
+  } @else if (settlesOnAccount()) {
     Ce site commande au compte, sur le crédit de
     <a [routerLink]="['/comptes-clients', parent().id]">{{ parent().enseigne }}</a
     >, qui le facture et le prélève. Il peut aussi régler par carte.

@@ -13,6 +13,7 @@ import { type Observable, of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 
 import { ClientAddresses } from '../../client-addresses.service';
+import { ClientCompany } from '../../client-company.service';
 import type { ServiceChoice } from '../../order-context.store';
 import { ServicePoints, zoneFeeLabel } from '../pickup-points.store';
 import { DeliveryDayWindowsGateway } from '../delivery-day-windows.gateway';
@@ -88,6 +89,9 @@ class FixedDayWindows {
   }
 }
 
+/** Le payeur servi au montage suivant est-il un de nos restaurants ? */
+let inHousePayer = false;
+
 function boot(
   book: readonly DeliveryAddressView[],
   currentId: string | null = null,
@@ -102,6 +106,10 @@ function boot(
     imports: [DeliveryAddressDialog],
     providers: [
       { provide: ClientAddresses, useValue: { deliveries: signal(book) } },
+      {
+        provide: ClientCompany,
+        useValue: { company: signal(inHousePayer ? { payerIsInHouse: true } : null) },
+      },
       {
         provide: ServicePoints,
         useValue: {
@@ -156,6 +164,18 @@ describe('DeliveryAddressDialog', () => {
 
     expect(rows(fixture)[0]?.textContent).toContain(zoneFeeLabel(ZONE.fee));
     expect(rows(fixture)[0]?.textContent).toContain('6,90');
+  });
+
+  /**
+   * Régression : un de nos restaurants lisait « Frais · 5,00 € » sur son
+   * adresse, alors que sa commande interne ne porte aucun montant.
+   */
+  it('ne cite aucun frais à un de nos restaurants', () => {
+    inHousePayer = true;
+    const { fixture } = boot([address({ id: 'a', isDefault: true, specs: SLOTTED })]);
+    inHousePayer = false;
+
+    expect(rows(fixture)[0]?.textContent).not.toContain(zoneFeeLabel(ZONE.fee));
   });
 
   /** L'action dit le geste, sans montant (Hugo, 2026-10-27). */

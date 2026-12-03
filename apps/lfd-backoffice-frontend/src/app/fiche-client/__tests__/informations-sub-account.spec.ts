@@ -196,6 +196,23 @@ describe('InformationsPage — un SITE (suit la facturation)', () => {
     );
   });
 
+  /**
+   * Régression : la note d'un site de nos restaurants disait « Le site règle par
+   * carte à la commande », alors que la carte est refusée à un payeur maison.
+   */
+  it('dit qu’un site de nos restaurants ne règle rien, ni au compte ni par carte', async () => {
+    const site = {
+      ...child([{ aspect: 'billing', since: '2026-09-10T08:00:00.000Z' }]),
+      payerIsInHouse: true,
+    };
+    const note = ((await boot(site)).nativeElement as HTMLElement).querySelector(
+      '[data-site-payment]',
+    )?.textContent;
+
+    expect(note).toContain('Restaurant maison');
+    expect(note).not.toContain('règle par carte à la commande');
+  });
+
   it('n’a plus de case « facturation », et met la case « contacts » dans la carte Contacts', async () => {
     const host = (await boot(child([{ aspect: 'billing', since: '2026-09-10T08:00:00.000Z' }])))
       .nativeElement as HTMLElement;

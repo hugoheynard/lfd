@@ -79,6 +79,13 @@
           "variables": []
         },
         {
+          "key": "accueilPublic.hello.proPillInHouse",
+          "fr": "Commande interne",
+          "en": "Internal order",
+          "it": "Ordine interno",
+          "variables": []
+        },
+        {
           "key": "accueilPublic.doors.pickup.tag",
           "fr": "Retrait",
           "en": "Pickup",
