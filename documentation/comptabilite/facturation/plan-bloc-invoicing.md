@@ -5,7 +5,7 @@
 > ([`plan-legal-entities.md`](plan-legal-entities.md)) est bâtie sur
 > `feat/invoicing` : ce plan s'appuie sur elle telle qu'elle est.
 
-> 📝 **v3.2, plan à valider par Hugo** (réécrit le 2026-12-03 d'une seule
+> 📝 **v3.3, questions tranchées par Hugo le 2026-12-03 ; la conversion des pièces v1 (Q3) remplace le lecteur permanent** (réécrit le 2026-12-03 d'une seule
 > pièce, d'accord avec la carte et l'étape 1 ; les versions du 2026-12-02
 > sont dans git). Contredit **deux fois** par `vitruve` le 2026-12-03 :
 > trois bloquants et sept sérieux, puis un bloquant et quatre sérieux, tous
@@ -55,9 +55,12 @@ flowchart LR
 **Deux points délicats.**
 
 1. **Le corps de la facture** nomme aujourd'hui des choses de La Folie
-   Coffee. Il devient générique (« v2 »). Les factures déjà émises ne se
-   réécrivent jamais : le bloc garde pour toujours un lecteur de l'ancien
-   format.
+   Coffee. Il devient générique (« v2 »). Les quelques factures déjà émises
+   sont **converties une fois** dans la nouvelle forme (Hugo, 2026-12-03) :
+   la facture légale est le PDF archivé, il ne bouge pas, et chaque
+   conversion est refusée si le PDF refait depuis la copie convertie
+   n'est pas identique, octet pour octet, à celui archivé. L'ancienne forme
+   ne vit que le temps de la bascule.
 2. **Le déploiement.** Pendant une minute, l'ancienne version de l'API
    répond encore. Si elle tombait sur une facture v2, elle ne saurait pas la
    lire : l'e-mail « Votre facture » ne partirait jamais. La parade est
@@ -440,24 +443,133 @@ et BT-16 se rendent de la même ligne). Un déclencheur la fige.
   (`@lfd/money`) ; l'égalité avec la ventilation est un test de B4b.
 - **`sku`** devient `itemReference`, facultatif.
 
-### 5.3 Le lecteur v1, pour toujours
+### 5.3 La conversion des pièces v1 (décidée par Hugo le 2026-12-03)
 
-Le **lecteur v1** traduit une pièce v1 en v2 à la lecture, rangé à part
-(`invoice/legacy-v1/`). Il garde une **copie figée** de ce qu'il traduit
-avec des textes : la formulation du remplacement (sans lien avec
-`orders/supplement/`) et `INVOICE_FREE_DELIVERY_LABEL`. Une pièce émise a
-été formulée une fois ; ses mots ne suivent plus l'application.
+**La facture légale est le document envoyé et archivé** — le PDF/A-3
+Factur-X, rangé sous `document_key`, d'empreinte `document_sha256`. Les
+colonnes de corps d'`invoice` sont la copie interne qui sert à le rendre.
+Les pièces v1 sont donc **converties une fois** en v2, et le lecteur v1 ne
+vit que pendant la bascule, au lieu d'un lecteur permanent.
 
-**Toutes les pièces réelles passent par lui avant la bascule** :
-`pnpm tool invoicing:reread` charge chaque pièce par le lecteur v1, la
-traduit et la rend en mémoire, sans rien écrire, et liste celles qui
-échouent. Il tourne sur la base de dev en B4a, et sur la production en
-**lecture seule, sur ordre de Hugo**, avant le premier déploiement (§ 10).
-Le corpus réel est petit et récent (Hugo, 2026-12-03) : les premières
-factures ont été émises le 2026-12-01, les suivantes le seront le
-2026-12-06, et toutes après les BL. La relecture reste le geste qui le
-prouve, pas une supposition ; ses variantes à surveiller sont les champs
+**Pourquoi c'est faisable.** Le rendu est déterministe : sa seule date est
+celle de l'émission (`CreationDate` tirée d'`issuedOn`,
+`facturx-pdf-document.ts:81`), et deux rendus du même corps donnent les
+mêmes octets (constaté le 2026-12-03, § 1). Il lit en revanche le logo
+**courant**, et ses octets dépendent des outils (ci-dessous) : la preuve a
+donc deux niveaux.
+
+**Le traducteur v1 → v2** (`invoice/legacy-v1/`, B4a) garde une copie
+figée de ce qu'il traduit avec des textes : la formulation du remplacement
+(sans lien avec `orders/supplement/`) et `INVOICE_FREE_DELIVERY_LABEL`.
+Il sert au rendu pendant la bascule, puis à la conversion, puis il est
+supprimé (B8).
+
+**Ce qui fige le rendu jusqu'à la conversion.** Les octets dépendent aussi
+des outils : `pdfkit` (déclaré `^0.20.2`, `apps/lfd-api/package.json:79`)
+et `fontkit` derrière lui, les polices de `fonts/`, et le zlib de Node
+(22, `.nvmrc` et `engines`) qui compresse les flux. B4a **épingle `pdfkit`
+exact**, et un test de B4a garde l'empreinte des polices ; Node reste en 22
+jusqu'à B8. Mais la preuve ne repose pas sur ces seuls verrous (ci-dessous).
+
+**La preuve, à deux niveaux**, calculée par l'outil pour chaque pièce :
+
+1. **l'empreinte** — le rendu du corps converti a exactement l'empreinte
+   `document_sha256` du document archivé. C'est la preuve attendue ;
+2. **le contenu**, quand l'empreinte diffère — l'outil décompresse les deux
+   PDF et compare, flux par flux : les flux de contenu de chaque page, le
+   XML Factur-X joint et le XMP. Ils doivent être **identiques** ; seules peuvent différer la
+   compression des flux (une autre version de zlib) et les **données
+   d'une image de même dimensions et de même mode** (le logo remplacé par
+   un autre de mêmes proportions, avec ou sans transparence comme
+   l'ancien). Le seul `doc.image` du rendu d'une facture est le logo
+   (`invoice-pdf-header.ts:106`), et le XMP ne porte aucune date
+   (`facturx-pdf-document.ts:122`) : la tolérance n'ouvre rien d'autre.
+   Toute autre différence — un caractère, un montant, une ligne de XML, la
+   place d'un bloc — est un échec.
+
+   **Un logo de proportions différentes, ajouté ou retiré** depuis
+   l'émission déplace le texte (`fit`, et le vendeur s'écrit sous le logo,
+   `invoice-pdf-header.ts:101-106`) : la pièce tombe en « non prouvée —
+   logo changé », que l'outil nomme ainsi en comparant l'image archivée à
+   la courante. **Le geste de sortie est écrit d'avance** : l'ancien
+   fichier n'existe plus au stockage (clé unique, écrasée), l'outil
+   **extrait** donc l'image du PDF archivé et la **ré-encode** en PNG, aux
+   mêmes dimensions et dans le même mode ; on la dépose sur la fiche de la
+   société, on relance, puis on remet le nouveau logo. Le ré-encodage change
+   les octets de l'image, pas sa place : la tolérance l'absorbe. Pendant ce
+   temps, tout document rendu (facture carte, mandat) prend l'ancien logo
+   pour toujours (`keepOnce`) — un effet seulement visuel ; le geste se fait
+   donc hors des heures d'émission du § 10, et le plus court possible.
+
+**Ce que fait l'outil** `pnpm tool invoicing:convert-v1`, pour chaque
+pièce `body_version = 1`, dans l'ordre :
+
+- **avec document** : traduit, rend en mémoire, prouve (empreinte, sinon
+  contenu) ; prouvée, la pièce est convertie ;
+- **sans document** (rendu jamais réussi, aucun PDF envoyé) : convertie
+  **sans preuve d'archive**, et nommée comme telle dans le rapport. Sa
+  seule garantie est celle des tests de traduction (B2, B4a) : il n'existe
+  aucun original à comparer, et le premier rendu se fera sur la v2 ;
+- **non prouvée** : rien n'est écrit pour elle. L'outil **ne convertit
+  aucune pièce** tant qu'une seule échoue, et rend pour chacune la
+  première différence. On décide alors avec Hugo, pièce par pièce, et **B8
+  attend** que la dernière soit résolue : il n'y a pas d'exception au
+  `CHECK`.
+
+Chaque conversion écrit une ligne au **journal de conversion**
+(`invoice_body_conversion` : pièce, niveau de preuve — `sha`, `contenu` ou
+`sans_document` —, empreintes comparées, flux d'image différents, instant)
+dans la même transaction : ce qui a été fait à une pièce émise reste
+lisible. Elle porte une clé étrangère vers `invoice`, **interne au bloc** (huitième
+clé vers `invoice`, sans traversée, comptée par la porte étendue en B1). La table est créée par la migration du second déploiement, avec
+l'exception ; son propriétaire est `invoicing`, déclaré dans
+`prisma-model-ownership`. Elle ne garde **aucun auteur** (qui a ordonné la
+conversion se lit dans le commit et l'ordre de Hugo) : aucune donnée
+personnelle, la porte `rgpd-staff` n'est pas concernée.
+
+**Son lancement** : `pnpm tool invoicing:convert-v1` ouvre un contexte Nest
+dédié (`NestFactory.createApplicationContext`) sur les modules du bloc —
+Prisma, rendu, polices, stockage —, sans serveur HTTP, comme les semis
+rejouent les vrais handlers ; il pose `SET LOCAL` dans sa propre
+transaction, une par pièce.
+
+Deux modes : `--dry-run` (aucune écriture : c'est la relecture de Q2) et
+`--apply`. **Les deux ne se lancent en production que sur ordre de Hugo.**
+Le corpus est petit et récent : premières factures le 2026-12-01, toutes
+après les BL (Hugo, 2026-12-03). Les variantes à surveiller sont les champs
 facultatifs (`free_delivery`, `external_order_number`, remise, remplacement).
+
+**L'exception à l'immuabilité, unique et datée.** `invoice_immutable`
+(`20261008190000_la_facture_emise/migration.sql`) ne liste pas ce qu'elle
+protège : elle compare la ligne entière moins la pose du document
+(`to_jsonb(NEW) - 'document_key' - 'document_sha256'`), si bien que toute
+colonne future est gelée d'office. L'exception garde cette forme. Une
+migration du second déploiement remplace la fonction (`CREATE OR REPLACE
+FUNCTION` dans une migration neuve) par une version qui, **avant** ses
+tests actuels, admet un seul geste :
+
+- la transaction a posé `SET LOCAL lfd.invoice_body_conversion =
+'v1-to-v2'` ;
+- `OLD.body_version = 1 AND NEW.body_version = 2` ;
+- `(to_jsonb(NEW) - <colonnes de corps v2> - 'body_version') IS NOT
+DISTINCT FROM (to_jsonb(OLD) - <les mêmes>)` : tout le reste, document
+  compris, est identique.
+
+Les **colonnes de corps v2** sont celles dont le format v2 change la forme,
+figées en B4a et écrites dans la migration — `lines` au moins. **`seller`
+et `buyer` n'y sont pas** : le vendeur garde sa forme (le logo n'est pas
+figé, § 3.1), il reste donc gelé. Si B4a montrait qu'une autre colonne doit
+changer, le plan est corrigé et recontredit avant d'écrire la migration.
+
+La chaîne entière `lfd.invoice_body_conversion` (préfixe compris : le nom
+nu est aussi celui de la table) n'apparaît que dans la migration et dans
+l'outil, rangé à part (`src/invoicing/invoice/legacy-v1/conversion/`, qui
+n'est branché à aucun module servi). Un test de B4a la cherche dans `src/`
+et échoue s'il la trouve ailleurs, pour qu'aucun chemin de l'API ne puisse
+ouvrir l'exception.
+
+Le nettoyage (B8) rend à `invoice_immutable` sa forme stricte, ajoute
+`CHECK (body_version = 2)`, et garde le journal de conversion.
 
 ## 6. La transaction de l'appelant
 
@@ -510,11 +622,13 @@ chemins `lafoliecoffee/accounting/` dans `dev-toolbox/gates/` et `lint/`.
 | B1  | Bloc vide `src/invoicing/` ; matrice du CLAUDE.md et des portes ; `prisma-model-ownership` étendue aux clés déclarées (§ 7) et **resserrée** : une table se reconnaît à son nom qualifié (`"public"."invoice"`) ou après `FROM`, `JOIN`, `UPDATE`, `INSERT INTO` ou `DELETE FROM`, plus à la seule chaîne `"invoice"`, qui est aussi une valeur (`revision-money-note.ts:13`, `order-revised-mail.ts:18`, `my-invoices-ledger.ts:69`, `invoice-dossier-queries.ts:8`) | un import interdit et une clé étrangère ajoutés exprès rougissent                                                                                                                                                                           |
 | B2  | **L'outil de comparaison** (§ 9.1) et sa spec dédiée                                                                                                                                                                                                                                                                                                                                                                                                                  | sur ce commit contre lui-même : tout identique ; une faute de rendu exprès : une différence                                                                                                                                                 |
 | B3  | `invoice_reference` : **une** migration crée la table, recopie `invoice_order`, et pose le déclencheur de transition (§ 10) ; l'émission l'écrit aussi ; le rendu la lit                                                                                                                                                                                                                                                                                              | comparaison contre B2 : identique ; e2e facture du mois, carte, avoir                                                                                                                                                                       |
-| B4a | **Le format v2 complet, lu ET rendu**, dans le code d'aujourd'hui : le mapper lit v1 et v2 ; le lecteur v1 traduit en v2 (copie figée) ; **le rendu ne connaît plus que la v2** (une pièce v1 est rendue par sa traduction) ; l'émission **écrit toujours v1** ; `invoicing:reread`. Le format est **figé** par une fixture v2 (un corps par cas du § 9.1) et ses PDF attendus                                                                                        | comparaison identique (les pièces v1, rendues par la v2, ne bougent pas d'un octet) ; `reread` sur la base de dev : zéro échec ; la fixture v2 se lit et se rend                                                                            |
+| B4a | **Le format v2 complet, lu ET rendu**, dans le code d'aujourd'hui : le mapper lit v1 et v2 ; le lecteur v1 traduit en v2 (copie figée) ; **le rendu ne connaît plus que la v2** (une pièce v1 est rendue par sa traduction) ; l'émission **écrit toujours v1** ; `invoicing:convert-v1` (seul `--dry-run` sert à ce stade). Le format est **figé** par une fixture v2 (un corps par cas du § 9.1) et ses PDF attendus                                                 | comparaison identique (les pièces v1, rendues par la v2, ne bougent pas d'un octet) ; `convert-v1 --dry-run` sur la base de dev : zéro différence ; la fixture v2 se lit et se rend                                                         |
 | B4b | L'émission écrit v2 ; remise générique ; textes du remplacement composés par l'application ; `guardOrders` et `OrderInvoiceRequests` (§ 3.3) ; refus par codes                                                                                                                                                                                                                                                                                                        | comparaison identique ; égalité du plafond ; test de la porte unique ; **chaque corps émis valide contre la fixture v2 de B4a** (aucun champ neuf) ; la fixture rendue par le code de B4a et par celui de la branche donne les mêmes octets |
 | B5  | **Les lectures nommées d'abord** : bâties dans `src/invoicing/channels/readings/` sur les tables d'aujourd'hui ; les 14 lecteurs et les 21 consommateurs de ports basculent, les 2 se coupent. `invoicing` est déclaré propriétaire des tables (`DECLARED_OWNERS`) : le bloc les lit librement, et les fichiers de l'application qui les écrivent encore sont comptés en **dette décroissante**                                                                       | e2e virement, récap, export, Chorus, « Mes factures » (sous-compte compris) ; comparaison identique                                                                                                                                         |
 | B6  | **Le déménagement** : `invoice_issuer` et ses gestes et routes, compteur, agrégat, ventilation de l'avoir, documents, déclarations, téléchargements ; le canal `Invoices` ; `ensureRendered` ; les quatre émetteurs passent par `OrderInvoiceRequests`                                                                                                                                                                                                                | e2e inchangées ; comparaison identique ; dette de `prisma-model-ownership` pour ces tables à zéro ; le test de la fixture v2 vert                                                                                                           |
 | B7  | Doc d'état, CLAUDE.md, carte ; ce plan supprimé                                                                                                                                                                                                                                                                                                                                                                                                                       | `doc-references`, `doc-orphans` verts                                                                                                                                                                                                       |
+| C   | **La conversion** en production, après le second déploiement, sur ordre de Hugo : `--dry-run`, puis `--apply` (§ 5.3)                                                                                                                                                                                                                                                                                                                                                 | plus aucune pièce `body_version = 1` ; chaque pièce convertie a été comparée à son document                                                                                                                                                 |
+| B8  | **Le nettoyage** (déploiement de suivi) : `invoice_immutable` rendue stricte, `CHECK (body_version = 2)`, déclencheur de transition retiré, traducteur v1 et mapper v1 supprimés                                                                                                                                                                                                                                                                                      | la migration échoue s'il reste une pièce v1 ; `prisma-model-ownership` et `doc-references` verts                                                                                                                                            |
 
 La facture libre ([`plan-facture-libre.md`](plan-facture-libre.md)) se
 bâtit après B6, comme une source de l'application (étape 3 de la carte).
@@ -559,13 +673,13 @@ Aucun des deux déploiements ne se fait **du dimanche soir au lundi
 13 h 45**, ni le 31 décembre : ni pendant une émission, ni pendant la
 préparation du lot qui la suit. Le reste de la semaine est libre.
 
-**Deux déploiements**, et seulement ces deux-là (Q1) :
+**Deux déploiements, une conversion, un nettoyage** (Q1, Q3) :
 
 1. **Le préalable, B1 à B4a** : le bloc vide et ses portes, l'outil,
    `invoice_reference`, le lecteur v2 tolérant. Il lit v1 et v2, n'écrit
    que v1, et aucun comportement ne change (la comparaison le prouve).
-   Avant lui, `invoicing:reread` passe sur la production (lecture seule,
-   sur ordre de Hugo). Pendant sa fenêtre, l'image d'aujourd'hui écrit
+   Avant lui, `invoicing:convert-v1 --dry-run` passe sur la production
+   (aucune écriture, sur ordre de Hugo). Pendant sa fenêtre, l'image d'aujourd'hui écrit
    `invoice_order` sans `invoice_reference` : le déclencheur de transition
    (`CREATE CONSTRAINT TRIGGER … AFTER INSERT ON invoice_order DEFERRABLE
 INITIALLY DEFERRED`, créé dans la **même** migration que la recopie)
@@ -574,8 +688,14 @@ INITIALLY DEFERRED`, créé dans la **même** migration que la recopie)
 2. **Le reste, B4b à B7**. Pendant sa fenêtre, l'image du préalable
    **lit** les pièces v2 que la nouvelle émet (ses abonnés « Votre
    facture » et rendu des avoirs fonctionnent) et **écrit** déjà
-   `invoice_reference`. La migration de ce déploiement retire le
-   déclencheur de transition, devenu inutile.
+   `invoice_reference`. Sa migration pose l'exception de conversion de
+   `invoice_immutable` (§ 5.3).
+3. **La conversion** (C), sur ordre de Hugo, une fois le second
+   déploiement stable : elle convertit aussi les pièces v1 que l'image du
+   préalable a pu écrire pendant la fenêtre.
+4. **Le nettoyage** (B8), un déploiement ordinaire qui suit : il retire le
+   déclencheur de transition, l'exception de conversion, l'ancienne forme,
+   et interdit en base toute pièce v1.
 
 **Ce que l'image du préalable rend est ce que rendra l'image finale.**
 Pendant la fenêtre du second déploiement, c'est peut-être elle qui rend le
@@ -590,7 +710,11 @@ un troisième déploiement, pas une retouche.
 **Le retour arrière** du second déploiement est un retour à l'image du
 préalable, qui lit les pièces v2 : un retour d'image ordinaire. Celui du
 préalable est un retour à l'image d'aujourd'hui, tant qu'aucune pièce v2
-n'existe — c'est-à-dire toujours, puisqu'il n'en écrit pas. Les migrations de
+n'existe — c'est-à-dire tant que le second déploiement n'a pas émis et que
+la conversion n'a pas tourné. Celui du nettoyage est un retour à l'image du
+second déploiement, qui lit encore les deux formes. Si l'on revient du second
+déploiement à l'image du préalable **après** la conversion, cette image
+écrit de nouveau des pièces v1 : la conversion se relance avant B8. Les migrations de
 l'étape sont additives et restent.
 
 Sans le premier déploiement, l'ancienne image recevrait `invoice.issued`
@@ -614,13 +738,13 @@ tomberait en entier pour la société concernée.
 
 ## 12. Questions
 
-| #   | Question                                                                   | Qui  | Défaut                                          |
-| --- | -------------------------------------------------------------------------- | ---- | ----------------------------------------------- |
-| Q1  | Deux déploiements (B1–B4a, puis B4b–B7) au lieu d'un (§ 10)                | Hugo | ✅ oui (Hugo, 2026-12-03)                       |
-| Q2  | `invoicing:reread` sur la production, en lecture seule, avant le préalable | Hugo | ✅ oui (Hugo, 2026-12-03) ; lancé sur son ordre |
-| Q3  | Le lecteur v1 permanent dans le bloc (§ 5.3)                               | Hugo | ✅ oui (Hugo, 2026-12-03)                       |
-| Q4  | Le nom du bloc                                                             | Hugo | ✅ `invoicing` (Hugo, 2026-12-03)               |
-| Q5  | Le devis de période reste à l'application                                  | Hugo | ✅ oui « pour l'instant » (Hugo, 2026-12-03)    |
+| #   | Question                                                                   | Qui  | Défaut                                                     |
+| --- | -------------------------------------------------------------------------- | ---- | ---------------------------------------------------------- |
+| Q1  | Deux déploiements (B1–B4a, puis B4b–B7) au lieu d'un (§ 10)                | Hugo | ✅ oui (Hugo, 2026-12-03)                                  |
+| Q2  | Relire toutes les pièces réelles avant la bascule (`convert-v1 --dry-run`) | Hugo | ✅ oui (Hugo, 2026-12-03) ; lancé sur son ordre            |
+| Q3  | Les pièces v1 : lecteur permanent, ou conversion une fois (§ 5.3)          | Hugo | ✅ conversion (Hugo, 2026-12-03) ; `--apply` sur son ordre |
+| Q4  | Le nom du bloc                                                             | Hugo | ✅ `invoicing` (Hugo, 2026-12-03)                          |
+| Q5  | Le devis de période reste à l'application                                  | Hugo | ✅ oui « pour l'instant » (Hugo, 2026-12-03)               |
 
 ## 13. Ce que la contradiction du 2026-12-03 a changé
 
@@ -653,3 +777,14 @@ Les troisième et quatrième passes ont chacune conclu « reste 0 BLOQUANT,
 1 SÉRIEUX », levés ci-dessus. La cinquième conclut : « plus rien de
 BLOQUANT ni de SÉRIEUX » ; ses deux remarques mineures sont reprises au
 § 3.3.
+| **Conversion (v3.3)** | |
+| S — la vérification « colonne par colonne » était plus faible que `invoice_immutable` | § 5.3 : même calcul `to_jsonb` avec une liste blanche, avant les tests actuels, `seller` gelé |
+| S — l'empreinte dépendait de versions non figées | § 5.3 : `pdfkit` épinglé, polices gardées, Node 22 ; preuve par le contenu quand l'empreinte diffère |
+| S — une différence bloquait tout sans issue | § 5.3 : niveaux `sha` / `contenu` / `sans_document`, journal de conversion, B8 attend sans exception |
+| m — tautologie de la pièce sans document ; chaîne de session ouverte à l'API ; retour arrière après C | § 5.3 : « sans preuve d'archive » ; test sur `src/` ; § 10 : relancer C avant B8 |
+| S — un logo de proportions différentes déplace le contenu | § 5.3 : tolérance réduite à une image de mêmes dimensions et mode ; « logo changé » nommé, geste de sortie écrit |
+| m — journal sans migration ni propriétaire ; chaîne de garde ambiguë ; ancien logo introuvable ; lancement de l'outil | § 5.3 : migration du second déploiement, propriétaire `invoicing`, sans auteur ; chaîne préfixée, outil à part |
+
+La dernière passe sur la conversion conclut : « reste 0 BLOQUANT, 0 SÉRIEUX » ;
+ses trois remarques mineures (origine de l'ancien logo, fenêtre du geste,
+lancement de l'outil) sont reprises au § 5.3.
