@@ -545,10 +545,19 @@ en B2.
 
 ## 10. Le déploiement
 
-**Le calendrier d'émission** (Hugo, 2026-12-03) : premières factures
-le 2026-12-01, suivantes le 2026-12-06. Aucun des deux déploiements ne
-se fait un jour d'émission ; le préalable passe soit avant le 6 s'il est
-prêt et relu, soit après, jamais la veille au soir.
+**Le calendrier d'émission** (lu sur le tableau de bord de la
+comptabilité en production le 2026-12-03) : une clôture fait émettre ses
+factures **la veille à 23 h 55**, et le lot de prélèvement se dépose le
+jour de la clôture avant 13 h 45. En décembre 2026 :
+
+| Rythme                   | Clôtures                      | Factures émises                   |
+| ------------------------ | ----------------------------- | --------------------------------- |
+| hebdomadaire (2 clients) | lundis 7, 14, 21, 28 décembre | dimanches 6, 13, 20, 27 à 23 h 55 |
+| mensuel (21 clients)     | 1er janvier 2027 (mutualisée) | jeudi 31 décembre à 23 h 55       |
+
+Aucun des deux déploiements ne se fait **du dimanche soir au lundi
+13 h 45**, ni le 31 décembre : ni pendant une émission, ni pendant la
+préparation du lot qui la suit. Le reste de la semaine est libre.
 
 **Deux déploiements**, et seulement ces deux-là (Q1) :
 
