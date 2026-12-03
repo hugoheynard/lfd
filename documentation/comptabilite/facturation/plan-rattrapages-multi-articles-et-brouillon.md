@@ -1,7 +1,8 @@
 # Plan — les rattrapages à articles sur le modèle du remplacement
 
 > 📐 **Plan** (2026-12-03, demandé par Hugo), contredit par `vitruve` le
-> 2026-12-03 (§ 6) — doc-first, rien n'est bâti.
+> 2026-12-03 (§ 6), questions tranchées par Hugo le même jour (§ 7) —
+> doc-first, rien n'est bâti.
 >
 > Doc d'état des gestes : [`le-pointage-et-les-rattrapages.md`](le-pointage-et-les-rattrapages.md).
 > Modèle suivi : « Un article remplacé », [`plan-prix-du-remplacement.md`](plan-prix-du-remplacement.md), § 6.
@@ -276,7 +277,7 @@ Le **code**, lui, se retire par lots :
   est refusé, ou que la saisie a changé depuis sa lecture ; « Abandonner le
   brouillon ».
 - La liste des clôtures et la vue d'un payeur disent le geste du brouillon
-  (Q3).
+  (§ 7).
 
 ### 4. Lots
 
@@ -300,7 +301,7 @@ seul (`delivered-supplement.e2e-spec.ts` ne saisit qu'une ligne, vérifié le
 2026-12-03). L'e2e de R2 :
 
 - deux articles, dont un **absent** de la commande d'origine ;
-- deux articles **à deux taux de TVA** (si Hugo l'admet, Q2) ;
+- deux articles **à deux taux de TVA** (admis par Hugo, § 7) ;
 - le palier de chacun sur **sa** quantité totale livrée ;
 - la facture du mois : une ligne par article du complément, la base de
   chaque taux égale à la somme des bons ;
@@ -346,15 +347,14 @@ propositions, toujours présent ; R5 attend le commit de `closures-tab.*`.
 **Non vérifié, au premier geste du lot** : `intentSubject` (R2) ; un second
 complément sur la même origine (R2) ; la facture à deux taux (R2).
 
-### 7. Questions pour Hugo
+### 7. Décisions de Hugo (2026-12-03)
 
-1. **L'annulation sans brouillon** : son formulaire tient en un motif, une
-   cause et une case. D'accord pour la laisser telle quelle ?
-2. **Un complément à deux taux de TVA** dans une même proposition : admis
-   (c'est une commande comme une autre), ou un geste par taux comme pour le
-   remplacement au prix d'origine ?
-3. **La marque de la liste** : « Brouillon : articles en plus » (le geste
-   nommé), ou un simple « Brouillon » comme aujourd'hui ?
+1. **L'annulation reste sans brouillon** : son formulaire tient en un motif,
+   une cause et une case.
+2. **Un complément à deux taux de TVA est admis** dans une même proposition :
+   c'est une commande comme une autre. L'e2e de R2 le prouve sur la facture.
+3. **La marque nomme le geste** : « Brouillon : articles en plus »,
+   « Brouillon : livré corrigé », « Brouillon : article remplacé ».
 
 ### 8. Hors de ce plan
 
