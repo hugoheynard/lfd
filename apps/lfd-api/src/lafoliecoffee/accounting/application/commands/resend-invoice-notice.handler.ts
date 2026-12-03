@@ -8,8 +8,8 @@ import {
   InvoiceNoticeNotForCreditNoteError,
   InvoiceNoticeResendRefusedError,
 } from "../../domain/errors/invoice-notice-errors.js";
-import { InvoiceReader } from "../../../../invoicing/invoice/domain/ports/invoice.reader.js";
-import { InvoiceDocumentRenderer } from "../../../../invoicing/documents/application/invoice-document-renderer.js";
+import { InvoiceReader } from "../../../../invoicing/channels/readings/index.js";
+import { InvoiceDocuments } from "../../../../invoicing/channels/documents/invoice-documents.js";
 import { InvoiceNoticeSender } from "../services/invoice-notice-sender.js";
 import { ResendInvoiceNoticeCommand } from "./resend-invoice-notice.command.js";
 
@@ -34,7 +34,7 @@ export class ResendInvoiceNoticeHandler implements ICommandHandler<
 > {
   constructor(
     private readonly invoices: InvoiceReader,
-    private readonly documents: InvoiceDocumentRenderer,
+    private readonly documents: InvoiceDocuments,
     private readonly sender: InvoiceNoticeSender,
     private readonly intents: OncePerIntent,
   ) {}
@@ -64,7 +64,7 @@ export class ResendInvoiceNoticeHandler implements ICommandHandler<
     if (invoice.isCreditNote) {
       throw new InvoiceNoticeNotForCreditNoteError(number);
     }
-    const document = await this.documents.ensure(invoice.id);
+    const document = await this.documents.ensureRendered(invoice.id);
     const outcome = await this.sender.resend(invoice.id, document, command.intentKey, () =>
       seal(undefined),
     );

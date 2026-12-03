@@ -1,11 +1,11 @@
-import type { InvoiceBuyer } from "../../../../../invoicing/invoice/domain/entities/invoice.types.js";
-import { buyerParty } from "../../../../../invoicing/documents/domain/services/facturx-parties.js";
+import type { InvoiceBuyer } from "../../../../../invoicing/channels/body/index.js";
+import { buyerParty } from "../../../../../invoicing/channels/documents/index.js";
 import {
   invoiceIssuanceBlockers,
   type InvoiceBuyerFacts,
   type InvoiceSellerFacts,
 } from "../invoice-issuance-blockers.js";
-import { InvoicePaymentTerms } from "../../../../../invoicing/issuer/domain/value-objects/invoice-payment-terms.js";
+import { InvoicePaymentTerms } from "../../../../../invoicing/channels/issuer/index.js";
 
 /**
  * A43 (Hugo, 2026-10-09) : un acheteur sans adresse, ou dont le pays ne se

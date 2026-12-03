@@ -1,30 +1,27 @@
 import { Buffer } from "node:buffer";
 
-import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
-import { RecordingPublisher } from "../../../../../platform/events/__tests__/recording-publisher.js";
-import {
-  DocumentStore,
-  type StoredDocument,
-} from "../../../../../platform/storage/document-store.js";
-import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
+import { DirectUnitOfWork } from "../../../../platform/database/__tests__/direct-unit-of-work.js";
+import { RecordingPublisher } from "../../../../platform/events/__tests__/recording-publisher.js";
+import { DocumentStore, type StoredDocument } from "../../../../platform/storage/document-store.js";
+import { FixedClock } from "../../../../platform/time/fixed-clock.js";
 import {
   breakdownOf,
   issuedInvoice,
   line,
-} from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
-import { Invoice } from "../../../../../invoicing/invoice/domain/entities/invoice.js";
-import { InvoiceFontsUnavailableError } from "../../../../../invoicing/documents/domain/errors/invoice-document-errors.js";
+} from "../../../channels/__tests__/invoicing-fixtures.js";
+import { Invoice } from "../../../channels/__tests__/invoicing-fixtures.js";
+import { InvoiceFontsUnavailableError } from "../../../channels/documents/index.js";
+import { InvoiceFontSource, type InvoicePdfFonts } from "../../../channels/documents/index.js";
+import { InvoiceRepository } from "../../../invoice/domain/ports/invoice.repository.js";
+import { EntityLogo } from "../../../../legal-entities/channels/readings/entity-logo.js";
+import { TEST_FONTS } from "../../../channels/__tests__/invoicing-fixtures.js";
+import { InvoiceNumber } from "../../../channels/body/index.js";
+import { sha256Hex } from "../../../channels/documents/index.js";
+import { InvoiceDocumentRenderer } from "../invoice-document-renderer.js";
 import {
-  InvoiceFontSource,
-  type InvoicePdfFonts,
-} from "../../../../../invoicing/documents/domain/ports/invoice-font-source.js";
-import { InvoiceRepository } from "../../../../../invoicing/invoice/domain/ports/invoice.repository.js";
-import { EntityLogo } from "../../../../../legal-entities/channels/readings/entity-logo.js";
-import { TEST_FONTS } from "../../../../../invoicing/documents/domain/services/__tests__/invoice-fonts-fixture.js";
-import { InvoiceNumber } from "../../../../../invoicing/numbering/domain/value-objects/invoice-number.js";
-import { sha256Hex } from "../../../../../invoicing/documents/application/invoice-document-support.js";
-import { InvoiceDocumentRenderer } from "../../../../../invoicing/documents/application/invoice-document-renderer.js";
-import { MemoryInvoiceReader, MemoryKeptStore } from "./issued-invoice-doubles.js";
+  MemoryInvoiceReader,
+  MemoryKeptStore,
+} from "../../../channels/__tests__/invoice-reader-doubles.js";
 
 /**
  * Le rendu du PDF/A-3 d'une pièce émise (plan `facture-emise.md`) : rendu, rangé, attaché, journalisé — une fois. Les dates des pièces ne

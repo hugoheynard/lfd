@@ -8,7 +8,7 @@ import { ensureInvoiceAccess } from "../../domain/services/invoice-access.js";
 import {
   type InvoiceDocument,
   readInvoiceDocument,
-} from "../../../../invoicing/documents/application/invoice-document-support.js";
+} from "../../../../invoicing/channels/documents/index.js";
 import { GetMyCompanyInvoiceDocumentQuery } from "./issued-invoice-queries.js";
 
 /**

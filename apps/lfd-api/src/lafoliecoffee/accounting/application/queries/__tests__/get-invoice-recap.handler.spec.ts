@@ -2,24 +2,24 @@ import {
   StaffAuthorDirectory,
   StaffAuthors,
 } from "../../../../../staff/directory/domain/staff-author-directory.js";
-import { Invoice } from "../../../../../invoicing/invoice/domain/entities/invoice.js";
+import { Invoice } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
 import {
-  InvoiceDownloadsReader,
+  InvoiceDownloads,
   type InvoiceDownloadEntry,
-} from "../../../domain/ports/invoice-downloads.reader.js";
+} from "../../../../../invoicing/channels/readings/invoice-downloads.js";
 import {
   InvoicePaymentDeclarationsReader,
   type InvoicePaymentDeclaration,
-} from "../../../../../invoicing/invoice/domain/ports/invoice-payment-declarations.js";
+} from "../../../../../invoicing/channels/readings/index.js";
 import {
   BUYER,
   issueInput,
-} from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
+} from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
 import {
   InvoiceRecapReader,
   type RecapInvoice,
 } from "../../../domain/ports/invoice-recap.reader.js";
-import { InvoiceNumber } from "../../../../../invoicing/numbering/domain/value-objects/invoice-number.js";
+import { InvoiceNumber } from "../../../../../invoicing/channels/body/index.js";
 import {
   FixedInvoicePeriods,
   SEPTEMBER_2026,
@@ -65,7 +65,7 @@ const NO_MANDATE = Invoice.issue(
 
 type Gesture = Omit<InvoicePaymentDeclaration, "id" | "invoiceId">;
 
-class FixedDownloads extends InvoiceDownloadsReader {
+class FixedDownloads extends InvoiceDownloads {
   constructor(private readonly entries: ReadonlyMap<string, readonly InvoiceDownloadEntry[]>) {
     super();
   }

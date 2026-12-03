@@ -1,4 +1,4 @@
-import type { Invoice } from "../../../../invoicing/invoice/domain/entities/invoice.js";
+import type { Invoice } from "../../../../invoicing/channels/body/index.js";
 
 /**
  * **Les pièces qui portent une commande** — sa facture (380) et les avoirs

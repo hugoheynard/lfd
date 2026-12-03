@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { PayerUninvoicedOrdersReader } from "../../account/domain/ports/payer-uninvoiced-orders.reader.js";
-import { COMMERCIAL_INVOICE } from "../../../invoicing/invoice/domain/entities/invoice.types.js";
+import { COMMERCIAL_INVOICE } from "../../../invoicing/channels/body/index.js";
 import { accountOrderWhere } from "./billable-order-criterion.js";
 
 /**

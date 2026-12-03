@@ -1,10 +1,10 @@
-import { Invoice } from "../../../../../invoicing/invoice/domain/entities/invoice.js";
-import { SEPA_CREDIT_TRANSFER } from "../../../../../invoicing/invoice/domain/entities/invoice.types.js";
+import { Invoice } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
+import { SEPA_CREDIT_TRANSFER } from "../../../../../invoicing/channels/body/index.js";
 import {
   BUYER,
   issueInput,
-} from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
-import { renderFacturXml } from "../../../../../invoicing/documents/domain/services/facturx-xml.js";
+} from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
+import { renderFacturXml } from "../../../../../invoicing/channels/documents/index.js";
 import { invoiceNoticeContent } from "../invoice-notice-wording.js";
 import {
   awaitsPayment,
@@ -14,7 +14,7 @@ import {
   publicDeadlineDaysOf,
   publicInvoiceDueOn,
   type DueInvoiceFacts,
-} from "../../../../../invoicing/documents/domain/services/public-invoice-due.js";
+} from "../../../../../invoicing/channels/documents/index.js";
 
 // Jours comparés entre eux seulement : aucune horloge.
 const ARMY: DueInvoiceFacts = {

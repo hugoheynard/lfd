@@ -3,21 +3,14 @@ import type { Buffer } from "node:buffer";
 import { instantToLocal } from "@lfd/contracts";
 
 import type { PeriodQuoteSnapshot } from "../entities/period-quote.js";
-import type { InvoicePdfFonts } from "../../../../invoicing/documents/domain/ports/invoice-font-source.js";
-import { renderFacturXPdf } from "../../../../invoicing/documents/domain/services/facturx-pdf-document.js";
+import type { InvoicePdfFonts } from "../../../../invoicing/channels/documents/index.js";
+import { renderFacturXPdf } from "../../../../invoicing/channels/documents/index.js";
 import { simulateInvoiceDossier } from "./invoice-dossier.js";
 import { invoiceDocumentLinesOf } from "./invoice-document-lines.js";
-import { drawWatermark } from "../../../../invoicing/documents/domain/services/invoice-pdf.js";
-import { drawLineTable } from "../../../../invoicing/documents/domain/services/invoice-pdf-lines.js";
-import {
-  InvoiceSheet,
-  LEFT,
-  MUTED,
-} from "../../../../invoicing/documents/domain/services/invoice-pdf-sheet.js";
-import {
-  drawTotals,
-  drawVatBreakdown,
-} from "../../../../invoicing/documents/domain/services/invoice-pdf-summary.js";
+import { drawWatermark } from "../../../../invoicing/channels/documents/index.js";
+import { drawLineTable } from "../../../../invoicing/channels/documents/index.js";
+import { InvoiceSheet, LEFT, MUTED } from "../../../../invoicing/channels/documents/index.js";
+import { drawTotals, drawVatBreakdown } from "../../../../invoicing/channels/documents/index.js";
 import type { InvoiceableOrder } from "./monthly-invoicing.js";
 import {
   drawPeriodQuoteFooters,

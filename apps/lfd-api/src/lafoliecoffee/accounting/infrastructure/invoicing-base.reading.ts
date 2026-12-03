@@ -1,6 +1,6 @@
 import type { Prisma } from "../../../platform/database/client/client.js";
 import type { PrismaService } from "../../../platform/database/prisma.service.js";
-import { COMMERCIAL_INVOICE } from "../../../invoicing/invoice/domain/entities/invoice.types.js";
+import { COMMERCIAL_INVOICE } from "../../../invoicing/channels/body/index.js";
 import type { InvoiceableOrder } from "../domain/services/monthly-invoicing.js";
 import {
   accountOrderWhere,

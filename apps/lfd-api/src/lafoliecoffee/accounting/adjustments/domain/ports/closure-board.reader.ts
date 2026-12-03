@@ -1,6 +1,6 @@
 import type { InvoiceableOrder } from "../../../domain/services/monthly-invoicing.js";
 import type { InvoicingProgress } from "../../../domain/services/pending-order-cycle.js";
-import type { InvoiceBudgetCommitment } from "../../../../../invoicing/invoice/domain/value-objects/invoice-budget-commitment.js";
+import type { InvoiceBudgetCommitment } from "../../../../../invoicing/channels/body/index.js";
 
 /** Un bon de l'assiette, et le jour de son solde — ce qui le range dans un cycle. */
 export interface ClosureOrder {

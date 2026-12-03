@@ -1,5 +1,5 @@
 import type { JournalFact, JournaledEvent } from "../../../../platform/journal/journal-fact.js";
-import type { Invoice } from "../../../../invoicing/invoice/domain/entities/invoice.js";
+import type { Invoice } from "../../../../invoicing/channels/body/index.js";
 import { INVOICE_FACT_TYPES } from "./accounting-facts.js";
 
 const INVOICE_SUBJECT = "invoice";

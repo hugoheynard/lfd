@@ -6,7 +6,7 @@ import {
 } from "../../../orders/supplement/domain/services/substitution-ceiling-wording.js";
 import { substitutionCeilingKey } from "./invoice-discount-allowances.js";
 import type { InvoiceLineSubstitution } from "./invoice-dossier.types.js";
-import { euros } from "../../../../invoicing/documents/domain/services/invoice-pdf-wording.js";
+import { euros } from "../../../../invoicing/channels/documents/index.js";
 
 /**
  * **Ce que la facture dit d'un complément de remplacement** — pur

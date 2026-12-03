@@ -1,5 +1,5 @@
 import type { TransferToRecord } from "../../../payment/channels/requests/index.js";
-import { INVOICE_PAYMENT_SUBJECT } from "../../../invoicing/invoice/domain/entities/invoice.types.js";
+import { INVOICE_PAYMENT_SUBJECT } from "../../../invoicing/channels/body/index.js";
 import type { ReceivedBankTransfer } from "../domain/entities/received-bank-transfer.js";
 
 /**

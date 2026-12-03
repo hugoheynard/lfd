@@ -2,13 +2,13 @@ import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import {
-  InvoiceDownloadsReader,
+  InvoiceDownloads,
   type InvoiceDownloadEntry,
-} from "../domain/ports/invoice-downloads.reader.js";
+} from "../../channels/readings/invoice-downloads.js";
 
 /** Une requête pour toutes les pièces d'une vue. */
 @Injectable()
-export class PrismaInvoiceDownloadsReader extends InvoiceDownloadsReader {
+export class PrismaInvoiceDownloads extends InvoiceDownloads {
   constructor(private readonly prisma: PrismaService) {
     super();
   }

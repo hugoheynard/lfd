@@ -6,7 +6,7 @@ import {
   InvoiceAlreadySettledByTransferError,
   InvoiceNotPaidByTransferError,
 } from "../errors/bank-transfer-errors.js";
-import { SEPA_CREDIT_TRANSFER } from "../../../../invoicing/invoice/domain/entities/invoice.types.js";
+import { SEPA_CREDIT_TRANSFER } from "../../../../invoicing/channels/body/index.js";
 
 /** La longueur d'une référence lue sur un relevé (SEPA : 140 caractères). */
 export const TRANSFER_REFERENCE_MAX = 140;

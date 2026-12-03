@@ -1,22 +1,22 @@
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { RecordingPublisher } from "../../../../../platform/events/__tests__/recording-publisher.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
-import { LegalEntityNotFoundError } from "../../../../../invoicing/issuer/domain/errors/issuer-errors.js";
+import { LegalEntityNotFoundError } from "../../../../channels/issuer/index.js";
 import {
   InvalidInvoicePrefixError,
   InvoicePrefixIsFrozenError,
   InvoicePrefixTakenError,
-} from "../../../../../invoicing/invoice/domain/errors/invoice-errors.js";
-import { ISSUER_FACTS } from "../../../../../invoicing/invoice/domain/events/invoicing-facts.js";
-import { InvoiceIssuerSettings } from "../../../../../invoicing/issuer/domain/entities/invoice-issuer-settings.js";
-import { SetInvoicePrefixCommand } from "../../../../../invoicing/issuer/application/commands/issuer-commands.js";
-import { SetInvoicePrefixHandler } from "../../../../../invoicing/issuer/application/commands/set-invoice-prefix.handler.js";
-import { InMemoryInvoiceIssuerSettings } from "../../__tests__/entity-settings-doubles.js";
+} from "../../../../channels/body/index.js";
+import { ISSUER_FACTS } from "../../../../channels/facts/index.js";
+import { InvoiceIssuerSettings } from "../../../domain/entities/invoice-issuer-settings.js";
+import { SetInvoicePrefixCommand } from "../issuer-commands.js";
+import { SetInvoicePrefixHandler } from "../set-invoice-prefix.handler.js";
+import { InMemoryInvoiceIssuerSettings } from "./issuer-doubles.js";
 import {
   declaredEntity,
   type DeclaredEntity,
   FixedIdentities,
-} from "../../__tests__/legal-entity-doubles.js";
+} from "../../../../../legal-entities/channels/__tests__/printable-identity-doubles.js";
 
 const NOW = new Date("2026-10-22T09:00:00.000Z");
 

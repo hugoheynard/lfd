@@ -1,7 +1,7 @@
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { RecordingPublisher } from "../../../../../platform/events/__tests__/recording-publisher.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
-import { SELLER_FACTS } from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
+import { SELLER_FACTS } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
 import { InvoicingNotYetOpenError } from "../../../domain/errors/monthly-invoice-errors.js";
 import { AutomaticMonthlyInvoicer } from "../../../domain/ports/automatic-monthly-invoicer.js";
 import {

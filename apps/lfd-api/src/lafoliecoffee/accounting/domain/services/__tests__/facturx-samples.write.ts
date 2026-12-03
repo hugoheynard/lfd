@@ -1,10 +1,10 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
-import { renderFacturXml } from "../../../../../invoicing/documents/domain/services/facturx-xml.js";
-import { renderInvoicePdf } from "../../../../../invoicing/documents/domain/services/invoice-pdf.js";
+import { renderFacturXml } from "../../../../../invoicing/channels/documents/index.js";
+import { renderInvoicePdf } from "../../../../../invoicing/channels/documents/index.js";
 import { facturXSamples } from "./facturx-samples.js";
-import { TEST_FONTS } from "../../../../../invoicing/documents/domain/services/__tests__/invoice-fonts-fixture.js";
+import { TEST_FONTS } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
 
 /**
  * **Écrit les pièces témoins Factur-X sur disque** — `pnpm --filter lfd-api

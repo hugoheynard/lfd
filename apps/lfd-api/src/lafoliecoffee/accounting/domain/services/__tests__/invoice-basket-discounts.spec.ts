@@ -1,9 +1,9 @@
 import type { InvoiceVatBreakdown } from "@lfd/money";
 
-import { issueInput } from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
-import { Invoice } from "../../../../../invoicing/invoice/domain/entities/invoice.js";
-import { facturXArithmeticViolations } from "../../../../../invoicing/documents/domain/services/facturx-arithmetic.js";
-import { renderFacturXml } from "../../../../../invoicing/documents/domain/services/facturx-xml.js";
+import { issueInput } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
+import { Invoice } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
+import { facturXArithmeticViolations } from "../../../../../invoicing/channels/documents/index.js";
+import { renderFacturXml } from "../../../../../invoicing/channels/documents/index.js";
 import { BASKET_PROMOTION_PREFIX } from "../invoice-discount-allowances.js";
 import { COMPANY_DISCOUNT, LOYALTY_VOUCHER, simulateInvoiceDossier } from "../invoice-dossier.js";
 import type { FrozenInvoiceDiscount, FrozenInvoiceOrder } from "../invoice-dossier.types.js";

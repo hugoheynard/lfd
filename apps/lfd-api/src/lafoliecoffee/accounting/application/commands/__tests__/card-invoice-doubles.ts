@@ -7,15 +7,14 @@ import {
 import { RecordingPublisher } from "../../../../../platform/events/__tests__/recording-publisher.js";
 import { RecordingJournal } from "../../../../../platform/journal/__tests__/recording-journal.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
-import type { Invoice } from "../../../../../invoicing/invoice/domain/entities/invoice.js";
-import { SELLER_FACTS } from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
-import { InvoiceIssuedBeforePreviousError } from "../../../../../invoicing/invoice/domain/errors/invoice-errors.js";
+import type { Invoice } from "../../../../../invoicing/channels/body/index.js";
+import { SELLER_FACTS } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
 import {
   CardInvoiceOutcomes,
   type CardInvoiceOutcomeKey,
 } from "../../../domain/ports/card-invoice-outcomes.js";
 import { CardInvoicingReader } from "../../../domain/ports/card-invoicing.reader.js";
-import { InvoiceNumbering } from "../../../../../invoicing/numbering/domain/ports/invoice-numbering.js";
+import { ChronologicalNumbering } from "../../../../../invoicing/channels/__tests__/invoices-doubles.js";
 import { OrderInvoicesReader } from "../../../domain/ports/order-invoices.reader.js";
 import { OrderInvoicingLock } from "../../../domain/ports/order-invoicing-lock.js";
 import {
@@ -27,7 +26,6 @@ import {
 import type { CardInvoiceCandidate } from "../../../domain/services/card-invoicing.js";
 import type { InvoiceSellerFacts } from "../../../domain/services/invoice-issuance-blockers.js";
 import { CREDITOR } from "../../../domain/services/__tests__/collection-fixtures.js";
-import { InvoiceNumber } from "../../../../../invoicing/numbering/domain/value-objects/invoice-number.js";
 import { RefundReconciler } from "../../services/refund-reconciler.js";
 import { IssueCardInvoiceHandler } from "../issue-card-invoice.handler.js";
 import { ReconcileRefundsHandler } from "../reconcile-refunds.handler.js";
@@ -41,22 +39,7 @@ import { RecordingDurable } from "./notice-doubles.js";
  * émise est vue par le lecteur suivant, comme en base.
  */
 
-/** Le compteur, avec la règle que la base tient : jamais un jour antérieur au dernier émis. */
-export class ChronologicalNumbering extends InvoiceNumbering {
-  private rank = 0;
-  private lastIssuedOn = "";
-  readonly taken: string[] = [];
-  next(legalEntityId: string, issuedOn: string): Promise<InvoiceNumber> {
-    if (issuedOn < this.lastIssuedOn) {
-      return Promise.reject(new InvoiceIssuedBeforePreviousError(legalEntityId, issuedOn));
-    }
-    this.rank += 1;
-    this.lastIssuedOn = issuedOn;
-    const number = InvoiceNumber.compose("LFD", Number(issuedOn.slice(0, 4)), this.rank);
-    this.taken.push(number.value);
-    return Promise.resolve(number);
-  }
-}
+export { ChronologicalNumbering };
 
 export class FakeCardReader extends CardInvoicingReader {
   readonly orders = new Map<string, CardInvoiceCandidate>();

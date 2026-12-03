@@ -2,8 +2,8 @@ import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import {
   type InvoicePdfFonts,
   InvoiceFontSource,
-} from "../../../../../invoicing/documents/domain/ports/invoice-font-source.js";
-import { TEST_FONTS } from "../../../../../invoicing/documents/domain/services/__tests__/invoice-fonts-fixture.js";
+} from "../../../../../invoicing/channels/documents/index.js";
+import { TEST_FONTS } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
 import { drawnUnicodeText } from "../../../domain/services/__tests__/pdf-objects.js";
 import { GetPeriodQuoteSpecimenHandler } from "../get-period-quote-specimen.handler.js";
 

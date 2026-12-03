@@ -1,4 +1,4 @@
-import { renderFacturXml } from "../../../../../invoicing/documents/domain/services/facturx-xml.js";
+import { renderFacturXml } from "../../../../../invoicing/channels/documents/index.js";
 import { facturXSamples } from "./facturx-samples.js";
 
 /**

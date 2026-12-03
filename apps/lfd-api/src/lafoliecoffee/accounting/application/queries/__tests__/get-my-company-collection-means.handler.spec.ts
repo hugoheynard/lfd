@@ -1,5 +1,5 @@
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
-import { SELLER_FACTS } from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
+import { SELLER_FACTS } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
 import { SeveralClientCollectionMeansError } from "../../../domain/errors/collection-means-errors.js";
 import { InvoiceCompanyNotFoundError } from "../../../domain/errors/invoice-access-errors.js";
 import { paris } from "../../../domain/services/__tests__/billing-mode-fixtures.js";

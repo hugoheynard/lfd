@@ -5,7 +5,7 @@ import {
   transferArrearsOf,
   transferOverdueFrom,
 } from "../transfer-arrears.js";
-import { NOT_DEPOSITED } from "../../../../../invoicing/documents/domain/services/public-invoice-due.js";
+import { NOT_DEPOSITED } from "../../../../../invoicing/channels/documents/index.js";
 
 // Jours comparés entre eux seulement : `today` est donné.
 const unpaid = (over: Partial<UnpaidTransferInvoice> = {}): UnpaidTransferInvoice => ({

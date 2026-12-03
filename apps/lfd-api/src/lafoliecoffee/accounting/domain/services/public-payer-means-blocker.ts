@@ -3,9 +3,9 @@ import {
   publicPayerMeansRefusals,
   type InvoiceBuyerFacts,
   type InvoiceSettlementKind,
-} from "../../../../invoicing/invoice/domain/services/invoice-request-refusals.js";
+} from "../../../../invoicing/channels/requests/index.js";
 
-export type { InvoiceSettlementKind } from "../../../../invoicing/invoice/domain/services/invoice-request-refusals.js";
+export type { InvoiceSettlementKind } from "../../../../invoicing/channels/requests/index.js";
 
 /**
  * **Une facture publique ne s'émet jamais au prélèvement**, dit avec sa

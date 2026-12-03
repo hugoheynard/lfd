@@ -1,14 +1,14 @@
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { RecordingPublisher } from "../../../../../platform/events/__tests__/recording-publisher.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
-import { SELLER_FACTS } from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
+import { SELLER_FACTS } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
 import {
   CREDITOR,
   ENTITY_ID,
   frozenOrder,
   mandate,
 } from "../../../domain/services/__tests__/collection-fixtures.js";
-import { renderFacturXml } from "../../../../../invoicing/documents/domain/services/facturx-xml.js";
+import { renderFacturXml } from "../../../../../invoicing/channels/documents/index.js";
 import { orderPretaxCents } from "../../../domain/services/invoice-order-consistency.js";
 import type { InvoiceableOrder } from "../../../domain/services/monthly-invoicing.js";
 import { linkedOrderIds, memoryRequests } from "../../services/__tests__/invoice-issuer-doubles.js";

@@ -6,15 +6,15 @@ import {
   issuedInvoice,
   line,
   LINES,
-} from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
-import { Invoice } from "../../../../../invoicing/invoice/domain/entities/invoice.js";
-import type { InvoiceOrderReference } from "../../../../../invoicing/invoice/domain/entities/invoice.types.js";
-import { InvoiceNumber } from "../../../../../invoicing/numbering/domain/value-objects/invoice-number.js";
-import { renderFacturXml } from "../../../../../invoicing/documents/domain/services/facturx-xml.js";
-import { renderInvoicePdf } from "../../../../../invoicing/documents/domain/services/invoice-pdf.js";
-import { euros } from "../../../../../invoicing/documents/domain/services/invoice-pdf-wording.js";
+} from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
+import { Invoice } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
+import type { InvoiceOrderReference } from "../../../../../invoicing/channels/body/index.js";
+import { InvoiceNumber } from "../../../../../invoicing/channels/body/index.js";
+import { renderFacturXml } from "../../../../../invoicing/channels/documents/index.js";
+import { renderInvoicePdf } from "../../../../../invoicing/channels/documents/index.js";
+import { euros } from "../../../../../invoicing/channels/documents/index.js";
 import { referenceSamples } from "./facturx-reference-samples.js";
-import { TEST_FONTS } from "../../../../../invoicing/documents/domain/services/__tests__/invoice-fonts-fixture.js";
+import { TEST_FONTS } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
 import { drawnUnicodeText, pdfObjects } from "./pdf-objects.js";
 
 /**

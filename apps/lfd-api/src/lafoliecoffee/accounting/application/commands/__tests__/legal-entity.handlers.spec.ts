@@ -5,10 +5,8 @@ import type { DeclareLegalEntityPayload } from "@lfd/contracts";
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { DomainError } from "../../../../../platform/shared/errors/app-error.js";
 import { LegalEntities } from "../../../../../legal-entities/channels/gestures/legal-entities.js";
-import {
-  InMemoryEntityCollectionSettings,
-  InMemoryInvoiceIssuerSettings,
-} from "../../__tests__/entity-settings-doubles.js";
+import { InMemoryEntityCollectionSettings } from "../../__tests__/entity-settings-doubles.js";
+import { RecordingIssuerOpening } from "../../../../../invoicing/channels/__tests__/issuer-opening-doubles.js";
 import { DeclareLegalEntityHandler } from "../declare-legal-entity.handler.js";
 import { DeclareLegalEntityCommand } from "../legal-entity-commands.js";
 
@@ -77,7 +75,7 @@ class DeclaringEntities extends LegalEntities {
 
 function handler(
   entities: LegalEntities,
-  issuers: InMemoryInvoiceIssuerSettings,
+  issuers: RecordingIssuerOpening,
   settings: InMemoryEntityCollectionSettings,
   uow: DirectUnitOfWork = new DirectUnitOfWork(),
 ): DeclareLegalEntityHandler {
@@ -90,7 +88,7 @@ describe("DeclareLegalEntityHandler", () => {
 
     const id = await handler(
       entities,
-      new InMemoryInvoiceIssuerSettings(),
+      new RecordingIssuerOpening(),
       new InMemoryEntityCollectionSettings(),
     ).execute(new DeclareLegalEntityCommand(DECLARATION, "staff_compta", randomUUID()));
 
@@ -104,7 +102,7 @@ describe("DeclareLegalEntityHandler", () => {
    */
   it("crée la société, sa facturation et les réglages du prélèvement avec les défauts de déclaration, dans la même transaction", async () => {
     const log: string[] = [];
-    const issuers = new InMemoryInvoiceIssuerSettings(log);
+    const issuers = new RecordingIssuerOpening(log);
     const settings = new InMemoryEntityCollectionSettings(log);
 
     const id = await handler(
@@ -114,16 +112,7 @@ describe("DeclareLegalEntityHandler", () => {
       new LoggingUnitOfWork(log),
     ).execute(new DeclareLegalEntityCommand(DECLARATION, "staff_compta", randomUUID()));
 
-    expect(issuers.rows.get(id)?.toPersistence()).toEqual({
-      legalEntityId: id,
-      invoicePrefix: null,
-      invoiceLatePenaltyRateBasisPoints: null,
-      invoiceRecoveryIndemnityCents: null,
-      invoiceEarlyPaymentDiscount: null,
-      transferDueDaysAfterIssue: 15,
-      version: 0,
-      invoicesIssued: false,
-    });
+    expect(issuers.opened).toEqual([id]);
     expect(settings.rows.get(id)?.toPersistence()).toEqual({
       legalEntityId: id,
       mandateContractDescription: "",
@@ -138,11 +127,11 @@ describe("DeclareLegalEntityHandler", () => {
       version: 0,
     });
     expect(settings.rows.get(id)?.bankLimitsToPersistence()).toEqual([]);
-    expect(log).toEqual(["begin", "entity:declare", "issuer:save", "settings:save", "end"]);
+    expect(log).toEqual(["begin", "entity:declare", "issuer:open", "settings:save", "end"]);
   });
 
   it("n'écrit aucun réglage quand le bloc refuse la société", async () => {
-    const issuers = new InMemoryInvoiceIssuerSettings();
+    const issuers = new RecordingIssuerOpening();
     const settings = new InMemoryEntityCollectionSettings();
 
     await expect(
@@ -155,7 +144,7 @@ describe("DeclareLegalEntityHandler", () => {
         ),
       ),
     ).rejects.toBeInstanceOf(RefusedDeclaration);
-    expect(issuers.rows.size).toBe(0);
+    expect(issuers.opened).toEqual([]);
     expect(settings.rows.size).toBe(0);
   });
 });

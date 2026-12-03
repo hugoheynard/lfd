@@ -1,5 +1,5 @@
 import type { UnpaidTransferInvoice } from "../ports/unpaid-transfer-invoices.reader.js";
-import { effectiveDueOn } from "../../../../invoicing/documents/domain/services/public-invoice-due.js";
+import { effectiveDueOn } from "../../../../invoicing/channels/documents/index.js";
 import { businessDaysAfter } from "./target2-calendar.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;

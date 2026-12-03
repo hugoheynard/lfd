@@ -1,30 +1,23 @@
 import { Buffer } from "node:buffer";
 
-import { Invoice } from "../../../../../invoicing/invoice/domain/entities/invoice.js";
+import { Invoice } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
 import {
   BUYER,
   issueInput,
-} from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
+} from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
 import {
   InvoiceCompanyNotFoundError,
   InvoiceNotFoundError,
   InvoiceRoleRequiredError,
 } from "../../../domain/errors/invoice-access-errors.js";
-import {
-  InvoiceDocumentNotRenderedError,
-  InvoiceDocumentTamperedError,
-} from "../../../../../invoicing/documents/domain/errors/invoice-document-errors.js";
-import { InvoiceNumber } from "../../../../../invoicing/numbering/domain/value-objects/invoice-number.js";
-import { sha256Hex } from "../../../../../invoicing/documents/application/invoice-document-support.js";
+import { InvoiceDocumentNotRenderedError } from "../../../../../invoicing/channels/documents/index.js";
+import { InvoiceNumber } from "../../../../../invoicing/channels/body/index.js";
+import { sha256Hex } from "../../../../../invoicing/channels/documents/index.js";
 import {
   FixedRoles,
   MemoryCompanyInvoices,
-  MemoryInvoiceReader,
   MemoryKeptStore,
 } from "../../services/__tests__/issued-invoice-doubles.js";
-import { GetIssuedInvoiceDocumentHandler } from "../../../../../invoicing/documents/application/queries/get-issued-invoice-document.handler.js";
-import { InvoiceNotFoundError as PieceNotFoundError } from "../../../../../invoicing/invoice/domain/errors/invoice-not-found.error.js";
-import { GetIssuedInvoiceDocumentQuery } from "../../../../../invoicing/documents/application/queries/get-issued-invoice-document.query.js";
 import { GetMyCompanyInvoiceDocumentHandler } from "../get-my-company-invoice-document.handler.js";
 import { GetMyCompanyInvoiceDocumentQuery } from "../issued-invoice-queries.js";
 
@@ -62,10 +55,8 @@ const roles = new FixedRoles(
 function harness() {
   const store = new MemoryKeptStore();
   store.objects.set(KEY, { bytes: PDF, contentType: "application/pdf" });
-  const invoices = new MemoryInvoiceReader([rendered(), PENDING, OTHER_PAYER]);
   return {
     store,
-    admin: new GetIssuedInvoiceDocumentHandler(invoices, store),
     client: new GetMyCompanyInvoiceDocumentHandler(
       roles,
       new MemoryCompanyInvoices([rendered(), PENDING, OTHER_PAYER]),
@@ -102,33 +93,5 @@ describe("le PDF d'une pièce, côté client (E3b)", () => {
     await expect(
       harness().client.execute(new GetMyCompanyInvoiceDocumentQuery("u_compta", "c_port", "inv_2")),
     ).rejects.toBeInstanceOf(InvoiceDocumentNotRenderedError);
-  });
-});
-
-describe("le PDF d'une pièce, depuis la comptabilité (E3b)", () => {
-  it("sert n'importe quelle pièce rendue ; 404 pour une absente ou une pas encore rendue", async () => {
-    const { admin } = harness();
-
-    expect(
-      (await admin.execute(new GetIssuedInvoiceDocumentQuery("inv_1"))).bytes.equals(PDF),
-    ).toBe(true);
-    await expect(
-      admin.execute(new GetIssuedInvoiceDocumentQuery("absente")),
-    ).rejects.toBeInstanceOf(PieceNotFoundError);
-    await expect(admin.execute(new GetIssuedInvoiceDocumentQuery("inv_2"))).rejects.toBeInstanceOf(
-      InvoiceDocumentNotRenderedError,
-    );
-  });
-
-  it("un objet altéré dans le seau n'est pas servi sous le nom de la pièce", async () => {
-    const h = harness();
-    h.store.objects.set(KEY, {
-      bytes: Buffer.from("%PDF- falsifié"),
-      contentType: "application/pdf",
-    });
-
-    await expect(
-      h.admin.execute(new GetIssuedInvoiceDocumentQuery("inv_1")),
-    ).rejects.toBeInstanceOf(InvoiceDocumentTamperedError);
   });
 });

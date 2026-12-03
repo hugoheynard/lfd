@@ -5,11 +5,13 @@ import { AdminInvoiceIssuerController } from "./issuer/http/admin-invoice-issuer
 import {
   INVOICING_HANDLERS,
   INVOICING_PORTS,
-  INVOICING_TRANSITIONAL_EXPORTS,
+  INVOICING_CHANNEL_EXPORTS,
+  INVOICING_CHANNEL_PORTS,
 } from "./invoicing.providers.js";
 
 import { BuyerFormInvoices } from "./channels/readings/buyer-form-invoices.js";
 import { EntityYearInvoices } from "./channels/readings/entity-year-invoices.js";
+import { InvoiceDownloads } from "./channels/readings/invoice-downloads.js";
 import { InvoiceById } from "./channels/readings/invoice-by-id.js";
 import { InvoiceHeaders } from "./channels/readings/invoice-headers.js";
 import { InvoiceRecap } from "./channels/readings/invoice-recap.js";
@@ -18,6 +20,7 @@ import { IssuerSettings } from "./channels/readings/issuer-settings.js";
 import { PayerInvoices } from "./channels/readings/payer-invoices.js";
 import { TransferInvoiceCandidates } from "./channels/readings/transfer-invoice-candidates.js";
 import { PrismaBuyerFormInvoices } from "./invoice/infrastructure/prisma-buyer-form-invoices.js";
+import { PrismaInvoiceDownloads } from "./invoice/infrastructure/prisma-invoice-downloads.js";
 import { PrismaEntityYearInvoices } from "./invoice/infrastructure/prisma-entity-year-invoices.js";
 import { PrismaInvoiceById } from "./invoice/infrastructure/prisma-invoice-by-id.js";
 import { PrismaInvoiceHeaders } from "./invoice/infrastructure/prisma-invoice-headers.js";
@@ -39,15 +42,15 @@ import { PrismaTransferInvoiceCandidates } from "./invoice/infrastructure/prisma
  * résolvent partout.
  *
  * Il sert ses lectures nommées (`channels/readings/`), émet, rend, et tient
- * les réglages de l'émetteur et leurs routes. L'application l'atteint encore
- * par quelques ports exportés en direct (`INVOICING_TRANSITIONAL_EXPORTS`),
- * que le canal des demandes remplacera.
+ * les réglages de l'émetteur et leurs routes. Il n'exporte que les ports de
+ * son canal (`INVOICING_CHANNEL_EXPORTS`).
  */
 const READINGS = [
   { provide: InvoiceById, useClass: PrismaInvoiceById },
   { provide: InvoiceHeaders, useClass: PrismaInvoiceHeaders },
   { provide: PayerInvoices, useClass: PrismaPayerInvoices },
   { provide: EntityYearInvoices, useClass: PrismaEntityYearInvoices },
+  { provide: InvoiceDownloads, useClass: PrismaInvoiceDownloads },
   { provide: InvoiceRecap, useClass: PrismaInvoiceRecap },
   { provide: IssuedCreditNotes, useClass: PrismaIssuedCreditNotes },
   { provide: IssuerSettings, useClass: PrismaIssuerSettings },
@@ -58,7 +61,7 @@ const READINGS = [
 @Global()
 @Module({
   controllers: [AdminInvoiceIssuerController, AdminIssuedPiecesController],
-  providers: [...READINGS, ...INVOICING_PORTS, ...INVOICING_HANDLERS],
-  exports: [...READINGS.map((reading) => reading.provide), ...INVOICING_TRANSITIONAL_EXPORTS],
+  providers: [...READINGS, ...INVOICING_PORTS, ...INVOICING_HANDLERS, ...INVOICING_CHANNEL_PORTS],
+  exports: [...READINGS.map((reading) => reading.provide), ...INVOICING_CHANNEL_EXPORTS],
 })
 export class InvoicingModule {}

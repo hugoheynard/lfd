@@ -1,14 +1,14 @@
-import { issueInput } from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
-import { Invoice } from "../../../../../invoicing/invoice/domain/entities/invoice.js";
-import type { InvoiceOrderReference } from "../../../../../invoicing/invoice/domain/entities/invoice.types.js";
-import { InvalidInvoiceError } from "../../../../../invoicing/invoice/domain/errors/invoice-errors.js";
-import { InvoiceNumber } from "../../../../../invoicing/numbering/domain/value-objects/invoice-number.js";
-import { freeDeliveryTexts } from "../../../../../invoicing/documents/domain/services/facturx-mentions.js";
-import { renderFacturXml } from "../../../../../invoicing/documents/domain/services/facturx-xml.js";
-import { renderInvoicePdf } from "../../../../../invoicing/documents/domain/services/invoice-pdf.js";
-import { TEST_FONTS } from "../../../../../invoicing/documents/domain/services/__tests__/invoice-fonts-fixture.js";
+import { issueInput } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
+import { Invoice } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
+import type { InvoiceOrderReference } from "../../../../../invoicing/channels/body/index.js";
+import { InvalidInvoiceError } from "../../../../../invoicing/channels/body/index.js";
+import { InvoiceNumber } from "../../../../../invoicing/channels/body/index.js";
+import { freeDeliveryTexts } from "../../../../../invoicing/channels/documents/index.js";
+import { renderFacturXml } from "../../../../../invoicing/channels/documents/index.js";
+import { renderInvoicePdf } from "../../../../../invoicing/channels/documents/index.js";
+import { TEST_FONTS } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
 import { drawnUnicodeText } from "./pdf-objects.js";
-import { invoiceDocumentOf } from "../../../../../invoicing/documents/domain/services/invoice-document-of.js";
+import { invoiceDocumentOf } from "../../../../../invoicing/channels/documents/index.js";
 
 /**
  * La livraison offerte sur la facture (doc `frais-et-livraison-offerte.md`,

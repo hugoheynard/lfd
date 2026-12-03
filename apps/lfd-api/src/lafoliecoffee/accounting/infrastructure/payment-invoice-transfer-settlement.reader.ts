@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { BankTransfers } from "../../../payment/channels/requests/index.js";
 import { movementSubjectKey } from "../../../payment/channels/subjects/index.js";
-import { INVOICE_PAYMENT_SUBJECT } from "../../../invoicing/invoice/domain/entities/invoice.types.js";
+import { INVOICE_PAYMENT_SUBJECT } from "../../../invoicing/channels/body/index.js";
 import { InvoiceTransferSettlementReader } from "../domain/ports/invoice-transfer-settlement.reader.js";
 
 /**

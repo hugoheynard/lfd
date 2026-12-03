@@ -25,7 +25,7 @@ import {
 import { splitForPeriodQuotes } from "../../../domain/services/period-quote-split.js";
 import type { PayerCommitmentSheet } from "../../../domain/services/public-commitment-blocker.js";
 import type { BillingMode } from "../../../domain/value-objects/billing-mode.js";
-import type { InvoiceBudgetCommitment } from "../../../../../invoicing/invoice/domain/value-objects/invoice-budget-commitment.js";
+import type { InvoiceBudgetCommitment } from "../../../../../invoicing/channels/body/index.js";
 import type { ClosureOrder, ClosureOutcome } from "../ports/closure-board.reader.js";
 import {
   pendingGroup,

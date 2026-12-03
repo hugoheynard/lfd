@@ -4,7 +4,7 @@ import { Injectable } from "@nestjs/common";
 import { DomainEventPublisher } from "../../../../platform/events/domain-event-publisher.js";
 import { Journal } from "../../../../platform/journal/journal.js";
 import { Clock } from "../../../../platform/time/clock.js";
-import type { Invoice } from "../../../../invoicing/invoice/domain/entities/invoice.js";
+import type { Invoice } from "../../../../invoicing/channels/body/index.js";
 import { RefundNotCreditedEvent } from "../../domain/events/refund-not-credited.event.js";
 import { OrderInvoicesReader } from "../../domain/ports/order-invoices.reader.js";
 import {

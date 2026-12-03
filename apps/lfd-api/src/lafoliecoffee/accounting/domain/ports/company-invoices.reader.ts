@@ -1,4 +1,4 @@
-import type { Invoice } from "../../../../invoicing/invoice/domain/entities/invoice.js";
+import type { Invoice } from "../../../../invoicing/channels/body/index.js";
 
 /**
  * Port de LECTURE des pièces qu'une société cliente voit dans « Mes

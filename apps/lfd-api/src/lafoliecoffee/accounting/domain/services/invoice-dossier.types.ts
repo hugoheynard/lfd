@@ -1,7 +1,7 @@
 import type { InvoiceVatBreakdown, SaleUnit } from "@lfd/money";
 
-import type { InvoiceUnitCode } from "../../../../invoicing/invoice/domain/value-objects/invoice-unit.js";
-import type { InvoicePriceDiscount } from "../../../../invoicing/documents/domain/services/invoice-price-discount.js";
+import type { InvoiceUnitCode } from "../../../../invoicing/channels/body/index.js";
+import type { InvoicePriceDiscount } from "../../../../invoicing/channels/body/index.js";
 
 /**
  * Les types du **simulateur de dossier de facturation** (plan

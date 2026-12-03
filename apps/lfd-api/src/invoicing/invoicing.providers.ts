@@ -1,5 +1,9 @@
 import type { Provider } from "@nestjs/common";
 
+import { InvoiceDocuments } from "./channels/documents/invoice-documents.js";
+import { Invoices } from "./channels/requests/invoices.js";
+import { IssuerOpening } from "./channels/requests/issuer-opening.js";
+import { SettingsIssuerOpening } from "./issuer/application/settings-issuer-opening.js";
 import { GetIssuedInvoiceDocumentHandler } from "./documents/application/queries/get-issued-invoice-document.handler.js";
 import { RenderCreditNoteDocument } from "./documents/application/handlers/render-credit-note-document.handler.js";
 import { InvoiceDocumentRenderer } from "./documents/application/invoice-document-renderer.js";
@@ -66,14 +70,24 @@ export const INVOICING_HANDLERS: readonly Provider[] = [
 ];
 
 /**
- * Ce que l'application injecte encore directement, le temps que le canal des
- * demandes (`channels/requests/`) et ses lectures le remplacent.
+ * **Ce que le canal publie en ports** — chacun résolu par le bloc, et le seul
+ * que les applications injectent : les demandes (`Invoices`,
+ * `IssuerOpening`), le PDF d'une pièce (`InvoiceDocuments`), les pièces en
+ * agrégats (`InvoiceReader`), les déclarations de règlement, et les polices
+ * que la planche d'un devis partage avec la facture.
  */
-export const INVOICING_TRANSITIONAL_EXPORTS = [
-  InvoiceIssuer,
-  InvoiceDocumentRenderer,
+export const INVOICING_CHANNEL_PORTS: readonly Provider[] = [
+  { provide: Invoices, useExisting: InvoiceIssuer },
+  { provide: IssuerOpening, useClass: SettingsIssuerOpening },
+  { provide: InvoiceDocuments, useExisting: InvoiceDocumentRenderer },
+];
+
+/** Les jetons que le module exporte : les ports du canal et ceux qu'il relaie. */
+export const INVOICING_CHANNEL_EXPORTS = [
+  Invoices,
+  IssuerOpening,
+  InvoiceDocuments,
   InvoiceReader,
-  InvoiceIssuerSettingsRepository,
   InvoiceFontSource,
   InvoicePaymentDeclarationsReader,
 ];

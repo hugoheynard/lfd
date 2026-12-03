@@ -1,4 +1,4 @@
-import { SELLER_FACTS } from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
+import { SELLER_FACTS } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
 import { UnsettledCardInvoicePreparationError } from "../../../domain/errors/card-invoice-errors.js";
 import {
   CARD_INVOICE_AWAITS_SETTLEMENT,

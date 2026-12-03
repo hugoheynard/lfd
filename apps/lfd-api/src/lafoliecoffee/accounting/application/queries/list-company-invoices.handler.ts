@@ -2,7 +2,7 @@ import type { IssuedInvoicesView } from "@lfd/contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { InvoicePeriodsReader } from "../../domain/ports/invoice-periods.reader.js";
-import { InvoiceReader } from "../../../../invoicing/invoice/domain/ports/invoice.reader.js";
+import { InvoiceReader } from "../../../../invoicing/channels/readings/index.js";
 import { issuedInvoicesOf } from "../issued-invoice-view-support.js";
 import { ListCompanyInvoicesQuery } from "./issued-invoice-queries.js";
 import { InvoiceOrderIdsReader } from "../../domain/ports/invoice-order-links.js";

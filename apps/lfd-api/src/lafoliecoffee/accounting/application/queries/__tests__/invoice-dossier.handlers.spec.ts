@@ -25,7 +25,7 @@ import { InvoiceIssuersReader } from "../../../domain/ports/invoice-issuers.read
 import { StatementBuyerReader } from "../../../domain/ports/statement-buyer.reader.js";
 import type { StatementBuyer } from "../../../domain/entities/billing-statement.js";
 import type { InvoiceSellerFacts } from "../../../domain/services/invoice-issuance-blockers.js";
-import { InvoicePaymentTerms } from "../../../../../invoicing/issuer/domain/value-objects/invoice-payment-terms.js";
+import { InvoicePaymentTerms } from "../../../../../invoicing/channels/issuer/index.js";
 import {
   FixedModeDates,
   FixedPayerModes,

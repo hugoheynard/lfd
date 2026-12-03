@@ -1,10 +1,10 @@
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
-import { mandateReferenceOf } from "../../../../../invoicing/invoice/domain/entities/invoice.types.js";
+import { mandateReferenceOf } from "../../../../../invoicing/channels/body/index.js";
 import { RecordingPublisher } from "../../../../../platform/events/__tests__/recording-publisher.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import type { CreditorSnapshot } from "../../../domain/creditor-snapshot.js";
 import type { StatementBuyer } from "../../../domain/entities/billing-statement.js";
-import { SELLER_FACTS } from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
+import { SELLER_FACTS } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
 import {
   InvoicingNotYetOpenError,
   NotABillingClosureError,
@@ -14,10 +14,10 @@ import {
 import { CreditorReader } from "../../../domain/ports/creditor.reader.js";
 import { StatementBuyerReader } from "../../../domain/ports/statement-buyer.reader.js";
 import { noticeDay } from "../../../domain/services/collection-notice-wording.js";
-import { renderFacturXml } from "../../../../../invoicing/documents/domain/services/facturx-xml.js";
+import { renderFacturXml } from "../../../../../invoicing/channels/documents/index.js";
 import { invoiceNoticeContent } from "../../../domain/services/invoice-notice-wording.js";
-import { renderInvoicePdf } from "../../../../../invoicing/documents/domain/services/invoice-pdf.js";
-import { TEST_FONTS } from "../../../../../invoicing/documents/domain/services/__tests__/invoice-fonts-fixture.js";
+import { renderInvoicePdf } from "../../../../../invoicing/channels/documents/index.js";
+import { TEST_FONTS } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
 import { drawnUnicodeText } from "../../../domain/services/__tests__/pdf-objects.js";
 import {
   CREDITOR,

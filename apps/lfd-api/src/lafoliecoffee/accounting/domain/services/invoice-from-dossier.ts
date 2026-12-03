@@ -1,15 +1,13 @@
-import {
-  Invoice,
-  type IssueInvoiceInput,
-} from "../../../../invoicing/invoice/domain/entities/invoice.js";
-import { partyRefusals } from "../../../../invoicing/invoice/domain/entities/invoice-parties.js";
-import type { InvoiceRequest } from "../../../../invoicing/invoice/domain/entities/invoice-request.js";
+import type { Invoice, IssueInvoiceInput } from "../../../../invoicing/channels/body/index.js";
+import { specimenInvoice } from "../../../../invoicing/channels/documents/index.js";
+import { partyRefusals } from "../../../../invoicing/channels/requests/index.js";
+import type { InvoiceRequest } from "../../../../invoicing/channels/requests/index.js";
 import { InvoiceIssuanceBlockedError } from "../errors/invoice-issuance-blocked.error.js";
 import { blockerOfRefusal } from "./invoice-issuance-blockers.js";
-import { settlementKindOf } from "../../../../invoicing/invoice/domain/services/invoice-request-refusals.js";
+import { settlementKindOf } from "../../../../invoicing/channels/requests/index.js";
 import { translatedRefusal } from "./invoice-refusal-translation.js";
 import type { CitedOrder, GuardedOrderReferences } from "./guarded-order-references.js";
-import type { InvoiceLineInput } from "../../../../invoicing/invoice/domain/entities/invoice.types.js";
+import type { InvoiceLineInput } from "../../../../invoicing/channels/body/index.js";
 import { invoiceDocumentLinesOf } from "./invoice-document-lines.js";
 import { billedUnitPriceMillicents } from "./invoice-net-price.js";
 import type { Invoice as ComputedInvoice, InvoiceLine } from "./invoice-dossier.types.js";
@@ -90,7 +88,7 @@ export function invoiceFromDossier(input: InvoiceFromDossierInput): Invoice {
     legalEntityId: seller.legalEntityId,
   }).invoice;
   try {
-    return Invoice.issue({ ...request, number, seller, sellerFacts });
+    return specimenInvoice({ ...request, number, seller, sellerFacts });
   } catch (error: unknown) {
     throw translatedRefusal(error);
   }

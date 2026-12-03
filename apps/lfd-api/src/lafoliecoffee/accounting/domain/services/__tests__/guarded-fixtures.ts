@@ -1,8 +1,8 @@
 import {
   Invoice,
   type IssueInvoiceInput,
-} from "../../../../../invoicing/invoice/domain/entities/invoice.js";
-import type { InvoiceOrderReference } from "../../../../../invoicing/invoice/domain/entities/invoice.types.js";
+} from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
+import type { InvoiceOrderReference } from "../../../../../invoicing/channels/body/index.js";
 import {
   ACCOUNT_ORDER_GUARDS,
   guardOrders,

@@ -1,9 +1,9 @@
 import type { EntityRecord } from "../../../legal-entities/channels/readings/entity-records.js";
 import type { EntityCollectionSettings } from "../domain/entities/entity-collection-settings.js";
-import type { InvoiceIssuerSettings } from "../../../invoicing/issuer/domain/entities/invoice-issuer-settings.js";
+import type { InvoiceIssuerSettings } from "../../../invoicing/channels/issuer/index.js";
 import type { LegalEntityRecord } from "../domain/ports/legal-entity.reader.js";
 import type { SepaScheme } from "../domain/value-objects/sepa-scheme.js";
-import { invoiceSellerFactsOf } from "../../../invoicing/invoice/domain/services/invoice-seller-composition.js";
+import { invoiceSellerFactsOf } from "../../../invoicing/channels/requests/index.js";
 import { sellerBlockers } from "../domain/services/invoice-issuance-blockers.js";
 
 /**

@@ -1,10 +1,10 @@
 import { Buffer } from "node:buffer";
 
-import { Invoice } from "../../../../../invoicing/invoice/domain/entities/invoice.js";
+import { Invoice } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
 import {
   BUYER,
   issueInput,
-} from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
+} from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
 import {
   InvoiceCompanyNotFoundError,
   InvoiceRoleRequiredError,
@@ -17,8 +17,8 @@ import {
 import { CompanyLabelReader } from "../../../domain/ports/company-label.reader.js";
 import { StoredZipWriter, type ZipEntry } from "../../../domain/ports/stored-zip-writer.js";
 import { NO_LEDGER_FILTER } from "../../../domain/services/my-invoices-ledger.js";
-import { InvoiceNumber } from "../../../../../invoicing/numbering/domain/value-objects/invoice-number.js";
-import { sha256Hex } from "../../../../../invoicing/documents/application/invoice-document-support.js";
+import { InvoiceNumber } from "../../../../../invoicing/channels/body/index.js";
+import { sha256Hex } from "../../../../../invoicing/channels/documents/index.js";
 import {
   FixedRoles,
   MemoryCompanyInvoices,

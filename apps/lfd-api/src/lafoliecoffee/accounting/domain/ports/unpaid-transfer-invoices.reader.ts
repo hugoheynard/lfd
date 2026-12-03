@@ -1,4 +1,4 @@
-import type { ChorusDepositStanding } from "../../../../invoicing/documents/domain/services/public-invoice-due.js";
+import type { ChorusDepositStanding } from "../../../../invoicing/channels/documents/index.js";
 
 /** Une facture au virement qu'aucun virement reçu n'a encore réglée. */
 export interface UnpaidTransferInvoice {

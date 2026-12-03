@@ -3,6 +3,7 @@ import type { Buffer } from "node:buffer";
 import { Injectable, Logger } from "@nestjs/common";
 
 import { UnitOfWork } from "../../../platform/database/unit-of-work.js";
+import { InvoiceDocuments } from "../../channels/documents/invoice-documents.js";
 import { DomainEventPublisher } from "../../../platform/events/domain-event-publisher.js";
 import { CustomerDocumentStore } from "../../../platform/storage/customer-document-store.js";
 import { DocumentStore } from "../../../platform/storage/document-store.js";
@@ -55,7 +56,7 @@ const MAX_FAILURE_LENGTH = 500;
  * PDF, état visible (404 nommé sur la route du PDF).
  */
 @Injectable()
-export class InvoiceDocumentRenderer {
+export class InvoiceDocumentRenderer extends InvoiceDocuments {
   private readonly logger = new Logger(InvoiceDocumentRenderer.name);
 
   constructor(
@@ -68,7 +69,13 @@ export class InvoiceDocumentRenderer {
     private readonly clock: Clock,
     private readonly events: DomainEventPublisher,
     private readonly uow: UnitOfWork,
-  ) {}
+  ) {
+    super();
+  }
+
+  ensureRendered(invoiceId: string): Promise<InvoiceDocument | null> {
+    return this.ensure(invoiceId);
+  }
 
   /** @returns le PDF de la pièce ; `null` si elle n'existe pas ou si le rendu a échoué (journalisé). */
   async ensure(invoiceId: string): Promise<InvoiceDocument | null> {

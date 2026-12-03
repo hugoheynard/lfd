@@ -2,7 +2,7 @@ import { lineTotalCents, pieces } from "@lfd/money";
 
 import { aggregateInvoiceLines } from "../invoice-lines.js";
 import type { FrozenInvoiceLine, FrozenInvoiceOrder } from "../invoice-dossier.types.js";
-import type { InvoicePriceDiscount } from "../../../../../invoicing/documents/domain/services/invoice-price-discount.js";
+import type { InvoicePriceDiscount } from "../../../../../invoicing/channels/body/index.js";
 
 /**
  * **Pas de prix moyen** — plan `plan-remise-par-ligne.md`, § 18.6, point 3.

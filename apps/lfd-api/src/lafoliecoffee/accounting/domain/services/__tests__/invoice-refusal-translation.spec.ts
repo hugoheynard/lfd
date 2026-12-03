@@ -1,5 +1,5 @@
 import { InvoiceIssuanceBlockedError } from "../../errors/invoice-issuance-blocked.error.js";
-import { InvoiceRequestRefusedError } from "../../../../../invoicing/invoice/domain/errors/invoice-request-refused.error.js";
+import { InvoiceRequestRefusedError } from "../../../../../invoicing/channels/requests/index.js";
 import { phraseOfRefusal } from "../invoice-refusal-phrases.js";
 import { translatedRefusal } from "../invoice-refusal-translation.js";
 

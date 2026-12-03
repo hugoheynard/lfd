@@ -9,12 +9,13 @@ import {
 } from "../../../../../handover/channels/commerce/index.js";
 import { PendingProposalsReader } from "../../../adjustments/domain/ports/pending-proposals.reader.js";
 import { PointageReader } from "../../../adjustments/domain/ports/pointage.reader.js";
-import type { Invoice } from "../../../../../invoicing/invoice/domain/entities/invoice.js";
 import { BillingModeDatesReader } from "../../../domain/ports/billing-mode-dates.reader.js";
 import { InvoiceIssuersReader } from "../../../domain/ports/invoice-issuers.reader.js";
 import { InvoicingFloorReader } from "../../../domain/ports/invoicing-floor.reader.js";
-import { InvoiceNumbering } from "../../../../../invoicing/numbering/domain/ports/invoice-numbering.js";
-import { InvoiceRepository } from "../../../../../invoicing/invoice/domain/ports/invoice.repository.js";
+import {
+  CountingNumbering,
+  MemoryInvoices,
+} from "../../../../../invoicing/channels/__tests__/invoices-doubles.js";
 import {
   MonthlyInvoiceOutcomes,
   type MonthlyInvoiceOutcomeKey,
@@ -23,7 +24,7 @@ import { MonthlyInvoicingReader } from "../../../domain/ports/monthly-invoicing.
 import { OrderBudgetCommitmentsReader } from "../../../domain/ports/order-budget-commitments.reader.js";
 import { PayerCommitmentRequirementsReader } from "../../../domain/ports/payer-commitment-requirements.reader.js";
 import type { PayerCommitmentSheet } from "../../../domain/services/public-commitment-blocker.js";
-import type { InvoiceBudgetCommitment } from "../../../../../invoicing/invoice/domain/value-objects/invoice-budget-commitment.js";
+import type { InvoiceBudgetCommitment } from "../../../../../invoicing/channels/body/index.js";
 import {
   PayerBillingModesReader,
   type PayerModeSegments,
@@ -37,7 +38,6 @@ import {
   type InvoiceableOrder,
 } from "../../../domain/services/monthly-invoicing.js";
 import type { CollectionFormName } from "../../../domain/value-objects/collection-form.js";
-import { InvoiceNumber } from "../../../../../invoicing/numbering/domain/value-objects/invoice-number.js";
 
 /**
  * Doublés de la facture du mois (lot E4), chacun héritant de son port.
@@ -45,24 +45,7 @@ import { InvoiceNumber } from "../../../../../invoicing/numbering/domain/value-o
  * un rejeu voit ce que le premier passage a écrit, comme la base.
  */
 
-export class MemoryInvoices extends InvoiceRepository {
-  readonly inserted: Invoice[] = [];
-  insert(invoice: Invoice): Promise<void> {
-    this.inserted.push(invoice);
-    return Promise.resolve();
-  }
-  attachDocument(): Promise<void> {
-    return Promise.resolve();
-  }
-}
-
-export class CountingNumbering extends InvoiceNumbering {
-  private rank = 0;
-  next(_legalEntityId: string, issuedOn: string): Promise<InvoiceNumber> {
-    this.rank += 1;
-    return Promise.resolve(InvoiceNumber.compose("LFD", Number(issuedOn.slice(0, 4)), this.rank));
-  }
-}
+export { CountingNumbering, MemoryInvoices };
 
 export class FakeMonthlyReader extends MonthlyInvoicingReader {
   floorAt: Date | null = null;

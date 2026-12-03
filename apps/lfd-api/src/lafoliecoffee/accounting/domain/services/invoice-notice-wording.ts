@@ -2,12 +2,12 @@ import {
   mandateReferenceOf,
   SEPA_CREDIT_TRANSFER,
   type InvoiceHead,
-} from "../../../../invoicing/invoice/domain/entities/invoice.types.js";
+} from "../../../../invoicing/channels/body/index.js";
 import type { BillingCycle } from "./billing-cycle.js";
 import { noticeAmount, noticeDay } from "./collection-notice-wording.js";
-import { dueFactsOf } from "../../../../invoicing/documents/domain/services/facturx-mentions.js";
+import { dueFactsOf } from "../../../../invoicing/channels/documents/index.js";
 import { periodLabelOf } from "./invoicing-closures.js";
-import { publicDeadlineDaysOf } from "../../../../invoicing/documents/domain/services/public-invoice-due.js";
+import { publicDeadlineDaysOf } from "../../../../invoicing/channels/documents/index.js";
 
 /** Ce que l'e-mail « Votre facture » imprime, mis en forme une fois. */
 export interface InvoiceNoticeContent {

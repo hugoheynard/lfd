@@ -24,7 +24,7 @@ import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js"
 import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
-import type { InvoiceDocument } from "../../../invoicing/documents/application/invoice-document-support.js";
+import type { InvoiceDocument } from "../../../invoicing/channels/documents/index.js";
 import { NoteChorusAcceptanceCommand } from "../application/commands/note-chorus-acceptance.command.js";
 import { NoteChorusDepositCommand } from "../application/commands/note-chorus-deposit.command.js";
 import { NoteChorusRejectionCommand } from "../application/commands/note-chorus-rejection.command.js";

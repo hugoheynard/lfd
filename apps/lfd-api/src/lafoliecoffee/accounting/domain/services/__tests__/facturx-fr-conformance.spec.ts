@@ -11,7 +11,7 @@ import {
   xsdErrors,
 } from "./facturx-fr-validation.js";
 import { facturXSamples } from "./facturx-samples.js";
-import { renderFacturXml } from "../../../../../invoicing/documents/domain/services/facturx-xml.js";
+import { renderFacturXml } from "../../../../../invoicing/channels/documents/index.js";
 
 /**
  * **La conformité française du XML Factur-X émis** — profil EN 16931 avec

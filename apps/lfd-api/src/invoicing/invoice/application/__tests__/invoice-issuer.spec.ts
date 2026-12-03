@@ -1,22 +1,22 @@
-import type { DurableFact } from "../../../../../platform/outbox/durable-event.js";
-import { CreditNoteRequestRefusedError } from "../../../../../invoicing/invoice/domain/errors/credit-note-request-errors.js";
-import { InvoiceRequestRefusedError } from "../../../../../invoicing/invoice/domain/errors/invoice-request-refused.error.js";
-import { DurablePublisher } from "../../../../../platform/outbox/durable-publisher.js";
-import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
-import type { Invoice } from "../../../../../invoicing/invoice/domain/entities/invoice.js";
-import { BANK_CARD } from "../../../../../invoicing/invoice/domain/entities/invoice.types.js";
-import { issueInput } from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
-import { InvoiceNumbering } from "../../../../../invoicing/numbering/domain/ports/invoice-numbering.js";
-import { InvoiceRepository } from "../../../../../invoicing/invoice/domain/ports/invoice.repository.js";
-import { InvoiceNumber } from "../../../../../invoicing/numbering/domain/value-objects/invoice-number.js";
+import type { DurableFact } from "../../../../platform/outbox/durable-event.js";
+import { CreditNoteRequestRefusedError } from "../../../channels/requests/index.js";
+import { InvoiceRequestRefusedError } from "../../../channels/requests/index.js";
+import { DurablePublisher } from "../../../../platform/outbox/durable-publisher.js";
+import { FixedClock } from "../../../../platform/time/fixed-clock.js";
+import type { Invoice } from "../../../channels/body/index.js";
+import { BANK_CARD } from "../../../channels/body/index.js";
+import { issueInput } from "../../../channels/__tests__/invoicing-fixtures.js";
+import { InvoiceNumbering } from "../../../numbering/domain/ports/invoice-numbering.js";
+import { InvoiceRepository } from "../../domain/ports/invoice.repository.js";
+import { InvoiceNumber } from "../../../channels/body/index.js";
 import {
   SettingSteps,
   StepPublisher,
   StepUnitOfWork,
-} from "../../commands/__tests__/mandate-setting-doubles.js";
-import { UlidSequence } from "../../commands/__tests__/collection-doubles.js";
-import { InvoiceIssuer } from "../../../../../invoicing/invoice/application/invoice-issuer.js";
-import { FixedSellerSource, requestOf } from "./invoice-issuer-doubles.js";
+} from "../../../issuer/application/commands/__tests__/issuer-doubles.js";
+import { SequentialIds } from "../../../channels/__tests__/invoices-doubles.js";
+import { InvoiceIssuer } from "../invoice-issuer.js";
+import { FixedSellerSource, requestOf } from "../../../channels/__tests__/invoices-doubles.js";
 
 /** Date du fait : comparée à aucune horloge, seulement recopiée. */
 const NOW = new Date("2026-10-08T09:00:00.000Z");
@@ -84,7 +84,7 @@ function harness() {
     events,
     new StepUnitOfWork(steps),
     durable,
-    new UlidSequence(),
+    new SequentialIds(),
   );
   return { steps, invoices, events, durable, issuer };
 }

@@ -6,6 +6,7 @@ import { LegalEntities } from "../../../../../legal-entities/channels/gestures/l
 import { EntityCollectionSettings } from "../../../domain/entities/entity-collection-settings.js";
 import { openedSettingsFor } from "../../__tests__/entity-settings-doubles.js";
 import { declaredEntity, FixedIdentities } from "../../__tests__/legal-entity-doubles.js";
+import { RecordingIssuerOpening } from "../../../../../invoicing/channels/__tests__/issuer-opening-doubles.js";
 import { DeclareLegalEntityHandler } from "../declare-legal-entity.handler.js";
 import { DeclareLegalEntityCommand, SetPreNotificationCommand } from "../legal-entity-commands.js";
 import { SetPreNotificationHandler } from "../set-pre-notification.handler.js";
@@ -39,7 +40,8 @@ function world() {
     declaredEntity({ id: "le1" }),
     declaredEntity({ id: "le2" }),
   );
-  const { issuers, settings } = openedSettingsFor("le1");
+  const { settings } = openedSettingsFor("le1");
+  const issuers = new RecordingIssuerOpening();
   settings.rows.set("le2", EntityCollectionSettings.openFor("le2"));
   return {
     identities,

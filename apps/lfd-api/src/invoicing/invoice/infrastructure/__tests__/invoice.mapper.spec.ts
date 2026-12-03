@@ -1,21 +1,17 @@
 import { z } from "zod";
 
 import { Prisma } from "../../../../platform/database/client/client.js";
-import { Invoice } from "../../../../invoicing/invoice/domain/entities/invoice.js";
+import { Invoice } from "../../../channels/__tests__/invoicing-fixtures.js";
 import {
   breakdownOf,
   issuedInvoice,
   issueInput,
   line,
-} from "../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
-import { UnreadableInvoiceError } from "../../../../invoicing/invoice/domain/errors/invoice-errors.js";
-import { invoiceDocumentLinesOf } from "../../domain/services/invoice-document-lines.js";
-import { InvoiceNumber } from "../../../../invoicing/numbering/domain/value-objects/invoice-number.js";
-import {
-  toInvoice,
-  toInvoiceCreate,
-  type InvoiceRow,
-} from "../../../../invoicing/invoice/infrastructure/invoice.mapper.js";
+} from "../../../channels/__tests__/invoicing-fixtures.js";
+import { UnreadableInvoiceError } from "../../../channels/body/index.js";
+import { translateV1Lines } from "../../legacy-v1/translate-v1-body.js";
+import { InvoiceNumber } from "../../../channels/body/index.js";
+import { toInvoice, toInvoiceCreate, type InvoiceRow } from "../invoice.mapper.js";
 
 /**
  * Le mapper de la facture émise (lot E2) : ce qu'il écrit se relit à
@@ -143,7 +139,7 @@ describe("invoice.mapper — écrire puis relire", () => {
     const corrected = issuedInvoice();
     const given = [line("PAIN", 5.5, 500)];
     const vat = breakdownOf(given);
-    const lines = invoiceDocumentLinesOf(given, vat);
+    const lines = translateV1Lines(given, vat);
     const note = Invoice.creditNote({
       id: "cn_1",
       number: InvoiceNumber.compose("LFD", 2026, 2),

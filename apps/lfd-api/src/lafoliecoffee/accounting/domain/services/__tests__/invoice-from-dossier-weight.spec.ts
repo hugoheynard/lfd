@@ -1,13 +1,13 @@
 import { composeTtcOrder, grams, lineTotalCents } from "@lfd/money";
 import { guarded } from "./guarded-fixtures.js";
 
-import { issueInput } from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
+import { issueInput } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
 import { simulateInvoiceDossier } from "../invoice-dossier.js";
 import type { FrozenInvoiceLine, FrozenInvoiceOrder } from "../invoice-dossier.types.js";
 import { invoiceFromDossier } from "../invoice-from-dossier.js";
-import { renderFacturXml } from "../../../../../invoicing/documents/domain/services/facturx-xml.js";
+import { renderFacturXml } from "../../../../../invoicing/channels/documents/index.js";
 import { frozenOrder } from "./collection-fixtures.js";
-import { invoiceDocumentOf } from "../../../../../invoicing/documents/domain/services/invoice-document-of.js";
+import { invoiceDocumentOf } from "../../../../../invoicing/channels/documents/index.js";
 
 /**
  * L'émission d'une facture au poids (plan `vente-au-poids.md`, § 3 bis) :

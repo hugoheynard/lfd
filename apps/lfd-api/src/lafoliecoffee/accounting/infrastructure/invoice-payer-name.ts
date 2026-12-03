@@ -1,5 +1,5 @@
-import { UnreadableInvoiceError } from "../../../invoicing/invoice/domain/errors/invoice-errors.js";
-import { invoiceBuyerSchema } from "../../../invoicing/invoice/infrastructure/invoice-json.schema.js";
+import { UnreadableInvoiceError } from "../../../invoicing/channels/body/index.js";
+import { invoiceBuyerSchema } from "../../../invoicing/channels/readings/index.js";
 
 /** Le nom du payeur figé sur la pièce (`buyer.name`) ; illisible : refus technique, jamais deviné. */
 export function invoicePayerName(invoiceId: string, buyer: unknown): string {

@@ -2,17 +2,17 @@ import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import {
   InvalidLegalEntityError,
   LegalEntityNotFoundError,
-} from "../../../../../invoicing/issuer/domain/errors/issuer-errors.js";
-import { SetTransferDueDaysCommand } from "../../../../../invoicing/issuer/application/commands/issuer-commands.js";
-import { SetTransferDueDaysHandler } from "../../../../../invoicing/issuer/application/commands/set-transfer-due-days.handler.js";
+} from "../../../../channels/issuer/index.js";
+import { SetTransferDueDaysCommand } from "../issuer-commands.js";
+import { SetTransferDueDaysHandler } from "../set-transfer-due-days.handler.js";
 import {
   declaredEntity,
   SettingSteps,
   StepEntities,
   StepPublisher,
   StepUnitOfWork,
-} from "./mandate-setting-doubles.js";
-import { openedSettingsFor } from "../../__tests__/entity-settings-doubles.js";
+} from "./issuer-doubles.js";
+import { openedIssuersFor } from "./issuer-doubles.js";
 
 /** Date du fait : comparée à aucune horloge, seulement recopiée. */
 const NOW = new Date("2026-11-13T09:00:00.000Z");
@@ -21,7 +21,7 @@ function harness() {
   const steps = new SettingSteps();
   const entities = new StepEntities(steps);
   entities.rows.set("le1", declaredEntity());
-  const { issuers } = openedSettingsFor("le1", steps.log);
+  const issuers = openedIssuersFor("le1", steps.log);
   const events = new StepPublisher(steps);
   const handler = new SetTransferDueDaysHandler(
     entities,

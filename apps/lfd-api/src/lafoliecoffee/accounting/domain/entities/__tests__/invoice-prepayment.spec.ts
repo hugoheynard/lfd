@@ -1,17 +1,17 @@
-import { InvalidInvoiceError } from "../../../../../invoicing/invoice/domain/errors/invoice-errors.js";
-import { facturXArithmeticViolations } from "../../../../../invoicing/documents/domain/services/facturx-arithmetic.js";
-import { renderFacturXml } from "../../../../../invoicing/documents/domain/services/facturx-xml.js";
-import { renderInvoicePdf } from "../../../../../invoicing/documents/domain/services/invoice-pdf.js";
-import { TEST_FONTS } from "../../../../../invoicing/documents/domain/services/__tests__/invoice-fonts-fixture.js";
+import { InvalidInvoiceError } from "../../../../../invoicing/channels/body/index.js";
+import { facturXArithmeticViolations } from "../../../../../invoicing/channels/documents/index.js";
+import { renderFacturXml } from "../../../../../invoicing/channels/documents/index.js";
+import { renderInvoicePdf } from "../../../../../invoicing/channels/documents/index.js";
+import { TEST_FONTS } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
 import { drawnUnicodeText } from "../../services/__tests__/pdf-objects.js";
-import { Invoice } from "../../../../../invoicing/invoice/domain/entities/invoice.js";
-import { BANK_CARD } from "../../../../../invoicing/invoice/domain/entities/invoice.types.js";
+import { Invoice } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
+import { BANK_CARD } from "../../../../../invoicing/channels/body/index.js";
 import {
   breakdownOf,
   ISSUED_ON,
   issueInput,
   LINES,
-} from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
+} from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
 
 /**
  * **La facture carte, acquittée** (lot E5a, plan

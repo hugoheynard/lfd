@@ -1,28 +1,24 @@
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { RecordingPublisher } from "../../../../../platform/events/__tests__/recording-publisher.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
-import { Invoice } from "../../../../../invoicing/invoice/domain/entities/invoice.js";
-import { BANK_CARD } from "../../../../../invoicing/invoice/domain/entities/invoice.types.js";
+import { Invoice } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
+import { BANK_CARD } from "../../../../../invoicing/channels/body/index.js";
 import {
   breakdownOf,
   ISSUED_ON,
   issuedInvoice,
   issueInput,
   LINES,
-} from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
+} from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
 import {
   CountingNumbering,
   MemoryInvoices,
 } from "../../commands/__tests__/monthly-invoice-doubles.js";
 import { UlidSequence } from "../../commands/__tests__/collection-doubles.js";
 import { RecordingDurable } from "../../commands/__tests__/notice-doubles.js";
-import { InvoiceIssuer } from "../../../../../invoicing/invoice/application/invoice-issuer.js";
+import { memoryInvoices } from "../../../../../invoicing/channels/__tests__/invoices-doubles.js";
 import { OrderInvoiceRequests } from "../order-invoice-requests.js";
-import {
-  FixedSellerSource,
-  linkedOrderIds,
-  MemoryInvoiceOrderLinks,
-} from "./invoice-issuer-doubles.js";
+import { linkedOrderIds, MemoryInvoiceOrderLinks } from "./invoice-issuer-doubles.js";
 
 /**
  * **La porte des demandes de pièce** (`plan-bloc-invoicing.md`, § 3.2 et
@@ -46,16 +42,15 @@ function harness() {
   const invoices = new MemoryInvoices();
   const ids = new CountedIds();
   const numbering = new CountingNumbering();
-  const issuer = new InvoiceIssuer(
+  const issuer = memoryInvoices({
     numbering,
     invoices,
-    new FixedSellerSource(),
-    new FixedClock(NOW),
-    new RecordingPublisher(),
-    new DirectUnitOfWork(),
-    new RecordingDurable(),
+    clock: new FixedClock(NOW),
+    events: new RecordingPublisher(),
+    uow: new DirectUnitOfWork(),
+    durable: new RecordingDurable(),
     ids,
-  );
+  });
   return {
     invoices,
     ids,

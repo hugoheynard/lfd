@@ -1,5 +1,5 @@
 import type { ChorusInvoiceFacts } from "../entities/chorus-deposit.js";
-import type { ChorusDepositStanding } from "../../../../invoicing/documents/domain/services/public-invoice-due.js";
+import type { ChorusDepositStanding } from "../../../../invoicing/channels/documents/index.js";
 
 /** Une facture d'organisme public, telle que la page « Chorus Pro » la liste. */
 export interface ChorusListedInvoice extends ChorusInvoiceFacts {

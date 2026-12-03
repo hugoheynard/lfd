@@ -1,13 +1,13 @@
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { Clock } from "../../../../platform/time/clock.js";
-import { InvoiceXmlInconsistentError } from "../../../../invoicing/documents/domain/errors/invoice-document-errors.js";
-import { InvoiceFontSource } from "../../../../invoicing/documents/domain/ports/invoice-font-source.js";
-import { facturXArithmeticViolations } from "../../../../invoicing/documents/domain/services/facturx-arithmetic.js";
-import { renderFacturXml } from "../../../../invoicing/documents/domain/services/facturx-xml.js";
-import { renderInvoicePdf } from "../../../../invoicing/documents/domain/services/invoice-pdf.js";
+import { InvoiceXmlInconsistentError } from "../../../../invoicing/channels/documents/index.js";
+import { InvoiceFontSource } from "../../../../invoicing/channels/documents/index.js";
+import { facturXArithmeticViolations } from "../../../../invoicing/channels/documents/index.js";
+import { renderFacturXml } from "../../../../invoicing/channels/documents/index.js";
+import { renderInvoicePdf } from "../../../../invoicing/channels/documents/index.js";
 import { type InvoiceSpecimenMeans, specimenInvoice } from "../document-specimens/specimen-data.js";
-import type { InvoiceDocument } from "../../../../invoicing/documents/application/invoice-document-support.js";
+import type { InvoiceDocument } from "../../../../invoicing/channels/documents/index.js";
 import { GetInvoiceSpecimenQuery } from "./get-invoice-specimen.query.js";
 
 /**

@@ -4,14 +4,14 @@ import type {
   MyIssuedInvoiceView,
 } from "@lfd/contracts";
 
-import type { Invoice } from "../../../invoicing/invoice/domain/entities/invoice.js";
+import type { Invoice } from "../../../invoicing/channels/body/index.js";
 import type { InvoicePeriodsReader } from "../domain/ports/invoice-periods.reader.js";
 import type { InvoiceSettlementFactsReader } from "../domain/ports/invoice-settlement-facts.reader.js";
-import { SEPA_CREDIT_TRANSFER } from "../../../invoicing/invoice/domain/entities/invoice.types.js";
+import { SEPA_CREDIT_TRANSFER } from "../../../invoicing/channels/body/index.js";
 import type { ChorusDepositStandingsReader } from "../domain/ports/chorus-deposit-standings.reader.js";
-import { dueFactsOf } from "../../../invoicing/documents/domain/services/facturx-mentions.js";
+import { dueFactsOf } from "../../../invoicing/channels/documents/index.js";
 import { settlementOf } from "../domain/services/invoice-settlement.js";
-import { effectiveDueOn } from "../../../invoicing/documents/domain/services/public-invoice-due.js";
+import { effectiveDueOn } from "../../../invoicing/channels/documents/index.js";
 import {
   amountDueOf,
   filteredLedger,

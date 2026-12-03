@@ -466,35 +466,16 @@ const PORT_SURFACE = {
 };
 
 /**
- * Les franchissements **connus**, tolérés le temps de l'étape B2.
+ * Les franchissements **connus** : chacun porterait sa raison et sa cible.
+ * Une entrée sans raison n'est pas une exception, c'est un oubli — et la
+ * liste ne grandit pas : elle se vide.
  *
- * Chacun porte sa raison et sa cible. Une entrée sans raison n'est pas une
- * exception, c'est un oubli — et la liste ne grandit pas : elle se vide.
+ * Vide. Une entrée qui réapparaît ici doit porter une décision, pas une
+ * commodité, et la durée de vie d'une entrée est celle d'un arbitrage.
+ *
+ * @type {ReadonlyMap<string, string>}
  */
-/**
- * Les franchissements **connus**, tolérés le temps de l'étape B2.
- *
- * Chacun porte sa raison et sa cible. Une entrée sans raison n'est pas une
- * exception, c'est un oubli — et la liste ne grandit pas : elle se vide.
- *
- * Vide depuis le 2026-08-19 : les sept franchissements trouvés à la pose du gate
- * ont tous été résorbés. Une entrée qui réapparaît ici doit donc porter une
- * décision, pas une commodité.
- *
- * Deux y sont revenues le 2026-09-03 avec la surface de port — le back-office
- * RECALCULAIT les mentions d'allergènes depuis `pim/allergens/` — et en sont
- * reparties le jour même : il lit désormais ce que le PIM a projeté. Elles
- * auront duré le temps d'un arbitrage, ce qui est exactement la durée de vie
- * qu'une entrée d'ici doit avoir.
- *
- * Elles vivent dans `context-boundaries-known.json` depuis le déménagement
- * de la facture (plan-bloc-invoicing.md, B6) : une liste par fichier, avec
- * sa raison, que l'étape C vide.
- */
-const KNOWN_FILE = JSON.parse(
-  readFileSync(new URL("./context-boundaries-known.json", import.meta.url), "utf8"),
-);
-const KNOWN = new Map(KNOWN_FILE.keys.map((key) => [key, KNOWN_FILE.reason]));
+const KNOWN = new Map();
 
 function* walk(dir) {
   for (const entry of readdirSync(dir)) {

@@ -7,18 +7,18 @@ import {
   breakdownOf,
   ISSUED_ON,
   line,
-} from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
-import { Invoice } from "../../../../../invoicing/invoice/domain/entities/invoice.js";
+} from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
+import { Invoice } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
 import {
   BANK_CARD,
   SEPA_CREDIT_TRANSFER,
   SEPA_DIRECT_DEBIT,
   type InvoiceLineInput,
-} from "../../../../../invoicing/invoice/domain/entities/invoice.types.js";
-import { InvoiceNumber } from "../../../../../invoicing/numbering/domain/value-objects/invoice-number.js";
+} from "../../../../../invoicing/channels/body/index.js";
+import { InvoiceNumber } from "../../../../../invoicing/channels/body/index.js";
 import { simulateInvoiceDossier } from "../invoice-dossier.js";
 import { invoiceFromDossier } from "../invoice-from-dossier.js";
-import { refundCreditNote } from "../../../../../invoicing/invoice/domain/services/refund-credit-note.js";
+import { refundCreditNote } from "../../../../../invoicing/channels/__tests__/legacy-v1-fixtures.js";
 import type { FrozenInvoiceOrder } from "../invoice-dossier.types.js";
 import { frozenOrder } from "./collection-fixtures.js";
 import { billedLine, realisticInput } from "./facturx-sample-input.js";

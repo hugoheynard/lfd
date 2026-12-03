@@ -1,16 +1,16 @@
 import { Injectable } from "@nestjs/common";
 
-import type { Invoice } from "../../../../invoicing/invoice/domain/entities/invoice.js";
-import type { InvoiceRequest } from "../../../../invoicing/invoice/domain/entities/invoice-request.js";
+import type { Invoice } from "../../../../invoicing/channels/body/index.js";
+import type { InvoiceRequest } from "../../../../invoicing/channels/requests/index.js";
 import { InvoiceOrderLinks } from "../../domain/ports/invoice-order-links.js";
 import { referenceOf, type CitedOrder } from "../../domain/services/guarded-order-references.js";
 import type { OrderInvoiceRequest } from "../../domain/services/invoice-from-dossier.js";
 import {
   CreditNoteRequestRefusedError,
   type CreditNoteRefusalCode,
-} from "../../../../invoicing/invoice/domain/errors/credit-note-request-errors.js";
+} from "../../../../invoicing/channels/requests/index.js";
 import { translatedRefusal } from "../../domain/services/invoice-refusal-translation.js";
-import { InvoiceIssuer } from "../../../../invoicing/invoice/application/invoice-issuer.js";
+import { Invoices } from "../../../../invoicing/channels/requests/invoices.js";
 
 /** Pourquoi un remboursement réussi reste sans avoir — et qu'un humain doit le voir. */
 export type RefundNotCreditedReason = "account_invoice" | "exceeds_invoice";
@@ -57,7 +57,7 @@ export type OrderCreditNoteOutcome =
 @Injectable()
 export class OrderInvoiceRequests {
   constructor(
-    private readonly issuer: InvoiceIssuer,
+    private readonly issuer: Invoices,
     private readonly links: InvoiceOrderLinks,
   ) {}
 

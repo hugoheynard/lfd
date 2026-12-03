@@ -8,9 +8,9 @@ import {
 } from "../../../../../mail/channels/requests/__tests__/recording-mail.js";
 import { RecordingPublisher } from "../../../../../platform/events/__tests__/recording-publisher.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
-import { Invoice } from "../../../../../invoicing/invoice/domain/entities/invoice.js";
-import { SEPA_CREDIT_TRANSFER } from "../../../../../invoicing/invoice/domain/entities/invoice.types.js";
-import { issueInput } from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
+import { Invoice } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
+import { SEPA_CREDIT_TRANSFER } from "../../../../../invoicing/channels/body/index.js";
+import { issueInput } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
 import { InvoiceMailOrigins } from "../../../domain/ports/invoice-mail-origins.js";
 import { InvoiceSiteContactsReader } from "../../../domain/ports/invoice-site-contacts.reader.js";
 import type { PayerNoticeContacts } from "../../../domain/services/collection-notice-recipient.js";

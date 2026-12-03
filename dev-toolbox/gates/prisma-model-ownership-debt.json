@@ -42,11 +42,7 @@
       "relation": "invoiceOrder"
     }
   },
-  "files": {
-    "invoiceDocumentDownload": [
-      "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-invoice-downloads.reader.ts"
-    ]
-  },
+  "files": {},
   "foreignKeys": [
     {
       "key": "invoiceChorusDeposit.invoice → invoice",

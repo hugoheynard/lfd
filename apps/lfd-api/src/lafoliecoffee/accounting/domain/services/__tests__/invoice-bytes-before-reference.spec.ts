@@ -4,12 +4,12 @@ import {
   breakdownOf,
   issueInput,
   line,
-} from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
-import { Invoice } from "../../../../../invoicing/invoice/domain/entities/invoice.js";
-import { renderFacturXml } from "../../../../../invoicing/documents/domain/services/facturx-xml.js";
-import { renderInvoicePdf } from "../../../../../invoicing/documents/domain/services/invoice-pdf.js";
+} from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
+import { Invoice } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
+import { renderFacturXml } from "../../../../../invoicing/channels/documents/index.js";
+import { renderInvoicePdf } from "../../../../../invoicing/channels/documents/index.js";
 import { facturXSamples } from "./facturx-samples.js";
-import { TEST_FONTS } from "../../../../../invoicing/documents/domain/services/__tests__/invoice-fonts-fixture.js";
+import { TEST_FONTS } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
 
 /**
  * **Une pièce sans référence du client garde ses octets**

@@ -1,11 +1,11 @@
 import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";
-import type { Invoice } from "../../../invoicing/invoice/domain/entities/invoice.js";
-import { InvoiceAssemblyError } from "../../../invoicing/invoice/domain/errors/invoice-errors.js";
+import type { Invoice } from "../../../invoicing/channels/body/index.js";
+import { InvoiceAssemblyError } from "../../../invoicing/channels/body/index.js";
 import { InvoiceOrderIdsReader, InvoiceOrderLinks } from "../domain/ports/invoice-order-links.js";
 import type { CitedOrder } from "../domain/services/guarded-order-references.js";
-import { invoiceFreeDeliveryColumn } from "../../../invoicing/invoice/infrastructure/invoice-free-delivery.columns.js";
+import { invoiceOrderFreeDeliveryColumn } from "./invoice-order-free-delivery.columns.js";
 
 /** Un jour local écrit à minuit UTC : la colonne est un DATE, sans fuseau. */
 function dayColumn(day: string): Date {
@@ -49,7 +49,7 @@ export class PrismaInvoiceOrderLinks extends InvoiceOrderLinks {
           orderNumber: order.reference,
           receivedOn: order.receivedOn === null ? null : dayColumn(order.receivedOn),
           deliveryNoteNumbers: [...(order.deliveryNoteNumbers ?? [])],
-          freeDelivery: invoiceFreeDeliveryColumn(order.freeDelivery),
+          freeDelivery: invoiceOrderFreeDeliveryColumn(order.freeDelivery),
           // Figés à l'INSERT, tenus par `invoice_order_immutable` ; le HT est
           // NULL sur un avoir, qui ne le porte pas.
           externalOrderNumber: order.externalOrderNumber ?? null,

@@ -1,7 +1,10 @@
 import type { IssuerSettings } from "../../../invoicing/channels/readings/issuer-settings.js";
 import type { PrismaService } from "../../../platform/database/prisma.service.js";
 import type { EntityCollectionSettings } from "../domain/entities/entity-collection-settings.js";
-import { InvoiceIssuerSettings } from "../../../invoicing/issuer/domain/entities/invoice-issuer-settings.js";
+import {
+  issuerSettingsOfRecord,
+  type InvoiceIssuerSettings,
+} from "../../../invoicing/channels/issuer/index.js";
 import {
   EntityCollectionSettingsMissingError,
   InvoiceIssuerMissingError,
@@ -51,7 +54,7 @@ export async function loadEntitySettings(
       throw new EntityCollectionSettingsMissingError(legalEntityId);
     }
     return {
-      issuer: InvoiceIssuerSettings.reconstitute(issuer),
+      issuer: issuerSettingsOfRecord(issuer),
       collection: toCollectionSettings(
         collection,
         limits.filter((row) => row.legalEntityId === legalEntityId),

@@ -7,7 +7,7 @@ import {
 } from "../../../../payment/channels/requests/index.js";
 import { DomainEventPublisher } from "../../../../platform/events/domain-event-publisher.js";
 import { Clock } from "../../../../platform/time/clock.js";
-import { INVOICE_PAYMENT_SUBJECT } from "../../../../invoicing/invoice/domain/entities/invoice.types.js";
+import { INVOICE_PAYMENT_SUBJECT } from "../../../../invoicing/channels/body/index.js";
 import { BankTransferGapFoundEvent } from "../../domain/events/bank-transfer-gap.event.js";
 import { BankTransferTraceReader } from "../../domain/ports/bank-transfer-trace.reader.js";
 import {

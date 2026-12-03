@@ -1,12 +1,12 @@
 import { Buffer } from "node:buffer";
 
 import type { CustomerDocumentStore } from "../../../platform/storage/customer-document-store.js";
-import type { Invoice } from "../../../invoicing/invoice/domain/entities/invoice.js";
+import type { Invoice } from "../../../invoicing/channels/body/index.js";
 import { InvoiceArchiveTamperedError } from "../domain/errors/invoice-archive-errors.js";
-import { InvoiceDocumentTamperedError } from "../../../invoicing/documents/domain/errors/invoice-document-errors.js";
+import { InvoiceDocumentTamperedError } from "../../../invoicing/channels/documents/index.js";
 import type { ArchiveCandidate } from "../domain/services/invoice-archive.js";
 import type { ZipEntry } from "../domain/ports/stored-zip-writer.js";
-import { readInvoiceDocument } from "../../../invoicing/documents/application/invoice-document-support.js";
+import { readInvoiceDocument } from "../../../invoicing/channels/documents/index.js";
 
 /** Le zip tel qu'on le remet : son nom et ses octets. */
 export interface InvoiceArchive {

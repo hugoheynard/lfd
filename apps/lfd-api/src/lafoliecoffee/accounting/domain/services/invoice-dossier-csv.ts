@@ -7,7 +7,7 @@ import type { FrozenInvoiceOrder, InvoiceDossier } from "./invoice-dossier.types
 import {
   PRINTED_UNIT_SYMBOLS,
   printedQuantity,
-} from "../../../../invoicing/documents/domain/services/invoice-printed-quantity.js";
+} from "../../../../invoicing/channels/body/index.js";
 
 /** Ce que l'en-tête de chaque fichier dit de lui-même. */
 export interface InvoiceDossierCsvHeading {

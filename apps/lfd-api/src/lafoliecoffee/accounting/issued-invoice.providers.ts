@@ -17,7 +17,6 @@ import { CompanyInvoicesReader } from "./domain/ports/company-invoices.reader.js
 import { CompanyLabelReader } from "./domain/ports/company-label.reader.js";
 import { StoredZipWriter } from "./domain/ports/stored-zip-writer.js";
 import { InvoiceMailOrigins } from "./domain/ports/invoice-mail-origins.js";
-import { InvoiceDownloadsReader } from "./domain/ports/invoice-downloads.reader.js";
 import { InvoiceRecapReader } from "./domain/ports/invoice-recap.reader.js";
 import { InvoicePeriodsReader } from "./domain/ports/invoice-periods.reader.js";
 import { InvoiceSettlementFactsReader } from "./domain/ports/invoice-settlement-facts.reader.js";
@@ -27,7 +26,6 @@ import { InvoiceOrderIdsReader, InvoiceOrderLinks } from "./domain/ports/invoice
 import { FflateStoredZipWriter } from "./infrastructure/fflate-stored-zip-writer.js";
 import { PrismaCompanyInvoicesReader } from "./infrastructure/prisma-company-invoices.reader.js";
 import { PrismaCompanyLabelReader } from "./infrastructure/prisma-company-label.reader.js";
-import { PrismaInvoiceDownloadsReader } from "./infrastructure/prisma-invoice-downloads.reader.js";
 import { PrismaInvoiceRecapReader } from "./infrastructure/prisma-invoice-recap.reader.js";
 import { PrismaInvoicePeriodsReader } from "./infrastructure/prisma-invoice-periods.reader.js";
 import { PrismaInvoiceSettlementFactsReader } from "./infrastructure/prisma-invoice-settlement-facts.reader.js";
@@ -50,7 +48,6 @@ export const ISSUED_INVOICE_PROVIDERS: readonly Provider[] = [
   { provide: StoredZipWriter, useClass: FflateStoredZipWriter },
   { provide: InvoicePeriodsReader, useClass: PrismaInvoicePeriodsReader },
   { provide: InvoiceRecapReader, useClass: PrismaInvoiceRecapReader },
-  { provide: InvoiceDownloadsReader, useClass: PrismaInvoiceDownloadsReader },
   { provide: InvoiceSettlementFactsReader, useClass: PrismaInvoiceSettlementFactsReader },
   {
     provide: InvoiceTransferSettlementReader,

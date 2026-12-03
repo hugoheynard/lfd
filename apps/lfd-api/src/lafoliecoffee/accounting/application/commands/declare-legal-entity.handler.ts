@@ -5,9 +5,8 @@ import { OncePerIntent } from "../../../../platform/intent/once-per-intent.js";
 import { intentSubject } from "../../../../platform/intent/intent-subject.js";
 import { LegalEntities } from "../../../../legal-entities/channels/gestures/legal-entities.js";
 import { EntityCollectionSettings } from "../../domain/entities/entity-collection-settings.js";
-import { InvoiceIssuerSettings } from "../../../../invoicing/issuer/domain/entities/invoice-issuer-settings.js";
 import { EntityCollectionSettingsRepository } from "../../domain/ports/entity-collection-settings.repository.js";
-import { InvoiceIssuerSettingsRepository } from "../../../../invoicing/issuer/domain/ports/invoice-issuer-settings.repository.js";
+import { IssuerOpening } from "../../../../invoicing/channels/requests/issuer-opening.js";
 import { CREATED_ID_REPLAY } from "../created-id-replay.js";
 import { DeclareLegalEntityCommand } from "./legal-entity-commands.js";
 
@@ -19,7 +18,7 @@ import { DeclareLegalEntityCommand } from "./legal-entity-commands.js";
  * La société est déclarée par son bloc (`LegalEntities.declare`, dans cette
  * unité de travail : identité validée, identifiant frappé, fait
  * `legal_entity.declared`) ; l'application y ajoute ce qui est à elle, avec
- * les défauts que portent `InvoiceIssuerSettings.openFor` et
+ * les défauts de l'émetteur (`IssuerOpening`, au bloc de la facture) et
  * `EntityCollectionSettings.openFor`. Une entité sans ses réglages n'aurait ni
  * préfixe ni instantané de créancier.
  *
@@ -34,7 +33,7 @@ export class DeclareLegalEntityHandler implements ICommandHandler<
 > {
   constructor(
     private readonly entities: LegalEntities,
-    private readonly issuers: InvoiceIssuerSettingsRepository,
+    private readonly issuers: IssuerOpening,
     private readonly collectionSettings: EntityCollectionSettingsRepository,
     private readonly uow: UnitOfWork,
     private readonly intents: OncePerIntent,
@@ -59,7 +58,7 @@ export class DeclareLegalEntityHandler implements ICommandHandler<
   ): Promise<string> {
     return this.uow.run(async () => {
       const { id } = await this.entities.declare(command.payload);
-      await this.issuers.save(InvoiceIssuerSettings.openFor(id));
+      await this.issuers.openIssuer(id);
       await this.collectionSettings.save(EntityCollectionSettings.openFor(id));
       await seal(id);
       return id;

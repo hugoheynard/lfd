@@ -4,8 +4,8 @@ import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 import { StaffAuthorDirectory } from "../../../../staff/directory/domain/staff-author-directory.js";
 import { BillingModeDatesReader } from "../../domain/ports/billing-mode-dates.reader.js";
 import { CollectionBatchReader } from "../../domain/ports/collection-batch.reader.js";
-import { InvoiceDownloadsReader } from "../../domain/ports/invoice-downloads.reader.js";
-import { InvoicePaymentDeclarationsReader } from "../../../../invoicing/invoice/domain/ports/invoice-payment-declarations.js";
+import { InvoiceDownloads } from "../../../../invoicing/channels/readings/invoice-downloads.js";
+import { InvoicePaymentDeclarationsReader } from "../../../../invoicing/channels/readings/index.js";
 import { InvoicePeriodsReader } from "../../domain/ports/invoice-periods.reader.js";
 import { InvoiceRecapReader } from "../../domain/ports/invoice-recap.reader.js";
 import { PayerBillingModesReader } from "../../domain/ports/payer-billing-modes.reader.js";
@@ -36,7 +36,7 @@ export class GetInvoiceRecapHandler implements IQueryHandler<
     private readonly modeDates: BillingModeDatesReader,
     private readonly payerModes: PayerBillingModesReader,
     private readonly batches: CollectionBatchReader,
-    private readonly downloads: InvoiceDownloadsReader,
+    private readonly downloads: InvoiceDownloads,
     private readonly authors: StaffAuthorDirectory,
     private readonly declarations: InvoicePaymentDeclarationsReader,
   ) {}

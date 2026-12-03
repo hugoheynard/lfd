@@ -3,7 +3,7 @@ import {
   DomainError,
   ResourceNotFoundError,
 } from "../../../../platform/shared/errors/app-error.js";
-import { euros } from "../../../../invoicing/documents/domain/services/invoice-pdf-wording.js";
+import { euros } from "../../../../invoicing/channels/documents/index.js";
 
 /**
  * Les refus du geste **« virement reçu »** (plan

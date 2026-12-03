@@ -5,7 +5,7 @@ import {
   MonthlyInvoiceOutcomes,
   type MonthlyInvoiceOutcomeKey,
 } from "../domain/ports/monthly-invoice-outcomes.js";
-import { budgetCommitmentColumnsOf } from "../../../invoicing/invoice/domain/value-objects/invoice-budget-commitment.js";
+import { budgetCommitmentColumnsOf } from "../../../invoicing/channels/body/index.js";
 
 /** Les deux valeurs de `invoice_monthly_outcome.outcome` (CHECK en base). */
 export const ISSUED_OUTCOME = "issued";

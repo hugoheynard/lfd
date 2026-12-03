@@ -5,7 +5,7 @@ import { MonthlyInvoicingReader } from "../domain/ports/monthly-invoicing.reader
 import type { BillingFollow } from "../domain/ports/statement-billing.reader.js";
 import { invoiceGroupKey, type InvoiceableOrder } from "../domain/services/monthly-invoicing.js";
 import type { CollectionFormName } from "../domain/value-objects/collection-form.js";
-import { budgetCommitmentOf } from "../../../invoicing/invoice/domain/value-objects/invoice-budget-commitment.js";
+import { budgetCommitmentOf } from "../../../invoicing/channels/body/index.js";
 import { readInvoicingBase } from "./invoicing-base.reading.js";
 import { ISSUED_OUTCOME, mandateIdOfColumn } from "./prisma-monthly-invoice-outcomes.js";
 

@@ -2,10 +2,10 @@ import { Injectable } from "@nestjs/common";
 
 import { InvoiceHeaders } from "../../../invoicing/channels/readings/invoice-headers.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
-import { CREDIT_NOTE } from "../../../invoicing/invoice/domain/entities/invoice.types.js";
+import { CREDIT_NOTE } from "../../../invoicing/channels/body/index.js";
 import type { TransferInvoice } from "../domain/entities/received-bank-transfer.js";
 import { TransferInvoicesReader } from "../domain/ports/transfer-invoices.reader.js";
-import { invoicePaymentMeansSchema } from "../../../invoicing/invoice/infrastructure/invoice-json.schema.js";
+import { invoicePaymentMeansSchema } from "../../../invoicing/channels/readings/index.js";
 import { invoicePayerName } from "./invoice-payer-name.js";
 import {
   invoicesAsI,

@@ -1,7 +1,7 @@
 import type { InvoiceVatBreakdown } from "@lfd/money";
 
-import type { InvoiceDocumentLine } from "../../../../invoicing/documents/domain/entities/invoice-document.types.js";
-import type { InvoiceLineInput } from "../../../../invoicing/invoice/domain/entities/invoice.types.js";
+import type { InvoiceDocumentLine } from "../../../../invoicing/channels/documents/index.js";
+import type { InvoiceLineInput } from "../../../../invoicing/channels/body/index.js";
 import {
   substitutionCeilingCentsOf,
   substitutionLineNote,

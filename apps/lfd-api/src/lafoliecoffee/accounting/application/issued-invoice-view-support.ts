@@ -6,25 +6,22 @@ import type {
 } from "@lfd/contracts";
 import type { InvoiceVatPart } from "@lfd/money";
 
-import type { Invoice } from "../../../invoicing/invoice/domain/entities/invoice.js";
-import {
-  mandateReferenceOf,
-  type InvoiceState,
-} from "../../../invoicing/invoice/domain/entities/invoice.types.js";
+import type { Invoice } from "../../../invoicing/channels/body/index.js";
+import { mandateReferenceOf, type InvoiceState } from "../../../invoicing/channels/body/index.js";
 import { InvoiceNotFoundError } from "../domain/errors/invoice-access-errors.js";
 import type { InvoiceOrderIdsReader } from "../domain/ports/invoice-order-links.js";
 import type { InvoicePeriodsReader } from "../domain/ports/invoice-periods.reader.js";
 import type { InvoiceTransferSettlementReader } from "../domain/ports/invoice-transfer-settlement.reader.js";
-import type { InvoiceReader } from "../../../invoicing/invoice/domain/ports/invoice.reader.js";
+import type { InvoiceReader } from "../../../invoicing/channels/readings/index.js";
 import type { OrderInvoicesReader } from "../domain/ports/order-invoices.reader.js";
 import type { BillingCycle } from "../domain/services/billing-cycle.js";
 import type { ChorusDepositStandingsReader } from "../domain/ports/chorus-deposit-standings.reader.js";
-import { dueFactsOf } from "../../../invoicing/documents/domain/services/facturx-mentions.js";
+import { dueFactsOf } from "../../../invoicing/channels/documents/index.js";
 import { periodLabelOf, periodMonthOf } from "../domain/services/invoicing-closures.js";
 import {
   effectiveDueOn,
   type ChorusDepositStanding,
-} from "../../../invoicing/documents/domain/services/public-invoice-due.js";
+} from "../../../invoicing/channels/documents/index.js";
 import { chorusStatusViewOf } from "../domain/services/chorus-status-view.js";
 
 /** Les ports qu'une lecture de facture appelle. */

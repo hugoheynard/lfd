@@ -1,4 +1,4 @@
-import { invoiceFreeDeliveryOfOrder } from "../invoice-free-delivery.columns.js";
+import { invoiceFreeDeliveryOfOrder } from "../invoice-order-free-delivery.columns.js";
 
 /** La livraison offerte de la commande, relue pour être figée sur la facture (§ 2.9). */
 describe("invoiceFreeDeliveryOfOrder", () => {

@@ -1,9 +1,10 @@
-import { Buffer } from "node:buffer";
+export {
+  MemoryInvoiceReader,
+  MemoryKeptStore,
+} from "../../../../../invoicing/channels/__tests__/invoice-reader-doubles.js";
 import { linkedOrderIds } from "./invoice-issuer-doubles.js";
 
-import { CustomerDocumentStore } from "../../../../../platform/storage/customer-document-store.js";
-import type { StoredDocument } from "../../../../../platform/storage/document-store.js";
-import type { Invoice } from "../../../../../invoicing/invoice/domain/entities/invoice.js";
+import type { Invoice } from "../../../../../invoicing/channels/body/index.js";
 import { ChorusDepositStandingsReader } from "../../../domain/ports/chorus-deposit-standings.reader.js";
 import { CompanyInvoicesReader } from "../../../domain/ports/company-invoices.reader.js";
 import { InvoicePeriodsReader } from "../../../domain/ports/invoice-periods.reader.js";
@@ -13,8 +14,7 @@ import {
 } from "../../../domain/ports/invoice-settlement-facts.reader.js";
 import { InvoiceTransferSettlementReader } from "../../../domain/ports/invoice-transfer-settlement.reader.js";
 import type { BillingCycle } from "../../../domain/services/billing-cycle.js";
-import type { ChorusDepositStanding } from "../../../../../invoicing/documents/domain/services/public-invoice-due.js";
-import { InvoiceReader } from "../../../../../invoicing/invoice/domain/ports/invoice.reader.js";
+import type { ChorusDepositStanding } from "../../../../../invoicing/channels/documents/index.js";
 import { PayerNoticeContactsReader } from "../../../domain/ports/payer-notice-contacts.reader.js";
 import {
   UnpaidAccessReader,
@@ -23,23 +23,6 @@ import {
 import type { PayerNoticeContacts } from "../../../domain/services/collection-notice-recipient.js";
 
 /** Doublés des lectures de factures émises (E6), chacun héritant de son port. */
-
-export class MemoryInvoiceReader extends InvoiceReader {
-  constructor(private readonly invoices: readonly Invoice[]) {
-    super();
-  }
-  byId(invoiceId: string): Promise<Invoice | null> {
-    return Promise.resolve(this.invoices.find((invoice) => invoice.id === invoiceId) ?? null);
-  }
-  byPayer(payerCompanyId: string): Promise<readonly Invoice[]> {
-    return Promise.resolve(
-      this.invoices.filter((invoice) => invoice.toState().buyer.companyId === payerCompanyId),
-    );
-  }
-  byEntityAndYear(): Promise<readonly Invoice[]> {
-    return Promise.resolve(this.invoices);
-  }
-}
 
 /**
  * Le mur de « Mes factures » en mémoire : l'acheteur, ou la société qui a
@@ -156,31 +139,5 @@ export class FixedRoles extends UnpaidAccessReader {
   }
   roleOf(userId: string, companyId: string): Promise<UnpaidAccessRole | null> {
     return Promise.resolve(this.roles.get(`${userId}:${companyId}`) ?? null);
-  }
-}
-
-/** Le seau des pièces gardées, en mémoire — sans `delete`, comme le port. */
-export class MemoryKeptStore extends CustomerDocumentStore {
-  readonly objects = new Map<string, StoredDocument>();
-  readonly saved: string[] = [];
-
-  save(key: string, document: StoredDocument): Promise<string> {
-    this.saved.push(key);
-    this.objects.set(key, document);
-    return Promise.resolve(key);
-  }
-
-  readonly readKeys: string[] = [];
-
-  read(key: string): Promise<Buffer> {
-    this.readKeys.push(key);
-    const found = this.objects.get(key);
-    return found === undefined
-      ? Promise.reject(new Error(`objet absent : ${key}`))
-      : Promise.resolve(Buffer.from(found.bytes));
-  }
-
-  readIfPresent(key: string): Promise<Buffer | null> {
-    return Promise.resolve(this.objects.get(key)?.bytes ?? null);
   }
 }

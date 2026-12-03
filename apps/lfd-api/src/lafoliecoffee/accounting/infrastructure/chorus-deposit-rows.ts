@@ -9,11 +9,11 @@ import {
   type ChorusDepositKind,
   type ChorusInvoiceFacts,
 } from "../domain/entities/chorus-deposit.js";
-import { CREDIT_NOTE } from "../../../invoicing/invoice/domain/entities/invoice.types.js";
-import { UnreadableInvoiceError } from "../../../invoicing/invoice/domain/errors/invoice-errors.js";
+import { CREDIT_NOTE } from "../../../invoicing/channels/body/index.js";
+import { UnreadableInvoiceError } from "../../../invoicing/channels/body/index.js";
 import type { ChorusListedInvoice } from "../domain/ports/chorus-invoices.reader.js";
-import type { ChorusDepositStanding } from "../../../invoicing/documents/domain/services/public-invoice-due.js";
-import { invoiceBuyerSchema } from "../../../invoicing/invoice/infrastructure/invoice-json.schema.js";
+import type { ChorusDepositStanding } from "../../../invoicing/channels/documents/index.js";
+import { invoiceBuyerSchema } from "../../../invoicing/channels/readings/index.js";
 
 const DAY_LENGTH = 10;
 const KINDS: readonly ChorusDepositKind[] = ["deposited", "rejected", "accepted"];

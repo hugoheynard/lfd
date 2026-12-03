@@ -8,20 +8,20 @@ import type { ByReference } from "../../../../mail/channels/requests/mail.js";
 import type { InvoiceIssuedMailData } from "../../../../mail/channels/templates/b2b-mails.js";
 import { Clock } from "../../../../platform/time/clock.js";
 import type { MailSubject } from "../../../../mail/channels/requests/mail-subject.js";
-import type { Invoice } from "../../../../invoicing/invoice/domain/entities/invoice.js";
+import type { Invoice } from "../../../../invoicing/channels/body/index.js";
 import { InvoiceNoticeEvent } from "../../domain/events/invoice-notice.events.js";
 import { InvoiceMailOrigins } from "../../domain/ports/invoice-mail-origins.js";
 import { InvoicePeriodsReader } from "../../domain/ports/invoice-periods.reader.js";
 import { InvoiceOrderIdsReader } from "../../domain/ports/invoice-order-links.js";
 import { InvoiceSiteContactsReader } from "../../domain/ports/invoice-site-contacts.reader.js";
-import { InvoiceReader } from "../../../../invoicing/invoice/domain/ports/invoice.reader.js";
+import { InvoiceReader } from "../../../../invoicing/channels/readings/index.js";
 import { PayerNoticeContactsReader } from "../../domain/ports/payer-notice-contacts.reader.js";
 import {
   invoiceNoticeRecipients,
   type InvoiceRecipient,
 } from "../../domain/services/invoice-notice-recipients.js";
 import { invoiceNoticeContent } from "../../domain/services/invoice-notice-wording.js";
-import type { InvoiceDocument } from "../../../../invoicing/documents/application/invoice-document-support.js";
+import type { InvoiceDocument } from "../../../../invoicing/channels/documents/index.js";
 
 /** Longueur gardée d'un refus du fournisseur : un témoin, pas une pile. */
 const MAX_FAILURE_LENGTH = 500;

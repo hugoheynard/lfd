@@ -2,13 +2,13 @@ import {
   breakdownOf,
   issueInput,
   LINES,
-} from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
-import { Invoice } from "../../../../../invoicing/invoice/domain/entities/invoice.js";
-import { BANK_CARD } from "../../../../../invoicing/invoice/domain/entities/invoice.types.js";
+} from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
+import { Invoice } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
+import { BANK_CARD } from "../../../../../invoicing/channels/body/index.js";
 import {
   billingFramework,
   renderFacturXml,
-} from "../../../../../invoicing/documents/domain/services/facturx-xml.js";
+} from "../../../../../invoicing/channels/documents/index.js";
 import { facturXSamples } from "./facturx-samples.js";
 
 /**

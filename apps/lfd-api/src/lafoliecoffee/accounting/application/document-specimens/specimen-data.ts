@@ -2,14 +2,14 @@ import { addDays, instantToLocal } from "@lfd/contracts";
 
 import type { OrderToPlace } from "../../../orders/domain/entities/order.js";
 import { specimenProOrderState } from "../../../orders/application/document-specimens/specimen-data.js";
-import type { Invoice } from "../../../../invoicing/invoice/domain/entities/invoice.js";
+import type { Invoice } from "../../../../invoicing/channels/body/index.js";
 import {
   SEPA_CREDIT_TRANSFER,
   type InvoiceBuyer,
   type InvoicePaymentMeans,
   type InvoiceSeller,
-} from "../../../../invoicing/invoice/domain/entities/invoice.types.js";
-import { TRANSFER_DUE_DAYS_DEFAULT } from "../../../../invoicing/issuer/domain/entities/invoice-issuer-settings.js";
+} from "../../../../invoicing/channels/body/index.js";
+import { TRANSFER_DUE_DAYS_DEFAULT } from "../../../../invoicing/channels/issuer/index.js";
 import { simulateInvoiceDossier } from "../../domain/services/invoice-dossier.js";
 import { transferDueDay } from "../../domain/services/invoice-due-day.js";
 import type { FrozenInvoiceOrder } from "../../domain/services/invoice-dossier.types.js";
@@ -20,8 +20,8 @@ import {
 import { invoiceFromDossier } from "../../domain/services/invoice-from-dossier.js";
 import { orderPretaxCents } from "../../domain/services/invoice-order-consistency.js";
 import type { InvoiceSellerFacts } from "../../domain/services/invoice-issuance-blockers.js";
-import { InvoiceNumber } from "../../../../invoicing/numbering/domain/value-objects/invoice-number.js";
-import { InvoicePaymentTerms } from "../../../../invoicing/issuer/domain/value-objects/invoice-payment-terms.js";
+import { InvoiceNumber } from "../../../../invoicing/channels/body/index.js";
+import { InvoicePaymentTerms } from "../../../../invoicing/channels/issuer/index.js";
 
 /**
  * **Les données d'exemple de la facture** — la planche des documents de la

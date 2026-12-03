@@ -3,12 +3,13 @@ import "reflect-metadata";
 import { Injectable, Module } from "@nestjs/common";
 
 import { AccountingModule } from "../../../accounting.module.js";
-import { InvoiceIssuer } from "../../../../../invoicing/invoice/application/invoice-issuer.js";
+import { Invoices } from "../../../../../invoicing/channels/requests/invoices.js";
 import { OrderInvoiceRequests } from "../order-invoice-requests.js";
 
 /**
  * **La porte unique des demandes** (`plan-bloc-invoicing.md`, § 3.3) : une
- * seule classe de l'application dépend de l'émetteur, `OrderInvoiceRequests`.
+ * seule classe de l'application dépend du canal des demandes (`Invoices`),
+ * `OrderInvoiceRequests`.
  * Une autre qui l'injecterait demanderait une pièce sans passer par les
  * gardes typées des bons, ni par la traduction des refus de l'avoir.
  *
@@ -74,19 +75,19 @@ function dependentsOf(root: Constructor, token: Constructor): readonly string[] 
 
 @Injectable()
 class SideDoor {
-  constructor(readonly issuer: InvoiceIssuer) {}
+  constructor(readonly issuer: Invoices) {}
 }
 
 @Module({ imports: [AccountingModule], providers: [SideDoor] })
 class ModuleWithASideDoor {}
 
 describe("la porte unique des demandes de pièce", () => {
-  it("🔴 seule OrderInvoiceRequests dépend de l'émetteur", () => {
-    expect(dependentsOf(AccountingModule, InvoiceIssuer)).toEqual([OrderInvoiceRequests.name]);
+  it("🔴 seule OrderInvoiceRequests dépend du canal des demandes", () => {
+    expect(dependentsOf(AccountingModule, Invoices)).toEqual([OrderInvoiceRequests.name]);
   });
 
-  it("une classe de plus qui injecte l'émetteur est vue", () => {
-    expect(dependentsOf(ModuleWithASideDoor, InvoiceIssuer)).toEqual([
+  it("une classe de plus qui injecte le canal des demandes est vue", () => {
+    expect(dependentsOf(ModuleWithASideDoor, Invoices)).toEqual([
       OrderInvoiceRequests.name,
       SideDoor.name,
     ]);

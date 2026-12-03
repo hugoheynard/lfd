@@ -7,7 +7,7 @@ import {
   type PeriodQuoteSeller,
 } from "../period-quote-pdf.js";
 import { frozenOrder } from "./collection-fixtures.js";
-import { TEST_FONTS } from "../../../../../invoicing/documents/domain/services/__tests__/invoice-fonts-fixture.js";
+import { TEST_FONTS } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
 import { drawnUnicodeText } from "./pdf-objects.js";
 
 /**

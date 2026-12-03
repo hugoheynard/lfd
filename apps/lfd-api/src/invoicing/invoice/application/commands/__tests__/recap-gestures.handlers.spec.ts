@@ -2,22 +2,22 @@ import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/dir
 import { FixedIdGenerator } from "../../../../../platform/id/fixed-id-generator.js";
 import { inMemoryIntents } from "../../../../../platform/intent/__tests__/in-memory-gesture-intent.ledger.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
-import { Invoice } from "../../../../../invoicing/invoice/domain/entities/invoice.js";
-import { issueInput } from "../../../../../invoicing/invoice/domain/entities/__tests__/invoice-fixtures.js";
-import { InvoiceNotFoundError } from "../../../../../invoicing/invoice/domain/errors/invoice-not-found.error.js";
+import { Invoice } from "../../../../channels/__tests__/invoicing-fixtures.js";
+import { issueInput } from "../../../../channels/__tests__/invoicing-fixtures.js";
+import { InvoiceNotFoundError } from "../../../../channels/body/index.js";
 import {
   InvoiceDownloadLog,
   type InvoiceDownload,
-} from "../../../../../invoicing/invoice/domain/ports/invoice-download-log.js";
+} from "../../../domain/ports/invoice-download-log.js";
 import {
   InvoicePaymentDeclarationLog,
   type InvoicePaymentDeclaration,
-} from "../../../../../invoicing/invoice/domain/ports/invoice-payment-declarations.js";
-import { MemoryInvoiceReader } from "../../services/__tests__/issued-invoice-doubles.js";
-import { DeclareInvoicePaymentCommand } from "../../../../../invoicing/invoice/application/commands/declare-invoice-payment.command.js";
-import { DeclareInvoicePaymentHandler } from "../../../../../invoicing/invoice/application/commands/declare-invoice-payment.handler.js";
-import { RecordInvoiceDownloadCommand } from "../../../../../invoicing/invoice/application/commands/record-invoice-download.command.js";
-import { RecordInvoiceDownloadHandler } from "../../../../../invoicing/invoice/application/commands/record-invoice-download.handler.js";
+} from "../../../domain/ports/invoice-payment-declarations.js";
+import { MemoryInvoiceReader } from "../../../../channels/__tests__/invoice-reader-doubles.js";
+import { DeclareInvoicePaymentCommand } from "../declare-invoice-payment.command.js";
+import { DeclareInvoicePaymentHandler } from "../declare-invoice-payment.handler.js";
+import { RecordInvoiceDownloadCommand } from "../record-invoice-download.command.js";
+import { RecordInvoiceDownloadHandler } from "../record-invoice-download.handler.js";
 
 class MemoryDownloads extends InvoiceDownloadLog {
   readonly rows: InvoiceDownload[] = [];

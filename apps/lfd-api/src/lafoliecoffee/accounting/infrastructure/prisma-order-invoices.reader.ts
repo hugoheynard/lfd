@@ -2,9 +2,9 @@ import { Injectable } from "@nestjs/common";
 
 import { InvoiceById } from "../../../invoicing/channels/readings/invoice-by-id.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
-import type { Invoice } from "../../../invoicing/invoice/domain/entities/invoice.js";
+import type { Invoice } from "../../../invoicing/channels/body/index.js";
 import { OrderInvoicesReader } from "../domain/ports/order-invoices.reader.js";
-import { invoicesOfRecords } from "../../../invoicing/invoice/infrastructure/invoice-records.js";
+import { invoicesOfRecords } from "../../../invoicing/channels/readings/index.js";
 
 /**
  * Les pièces d'une commande, par `invoice_order` : la 380 qui porte le bon et

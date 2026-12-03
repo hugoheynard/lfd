@@ -5,13 +5,13 @@ import {
   type InvoiceRequestRefusal,
   type InvoiceRequestRefusalCode,
   type InvoiceSellerFacts,
-} from "../../../../invoicing/invoice/domain/services/invoice-request-refusals.js";
+} from "../../../../invoicing/channels/requests/index.js";
 import { phraseOfRefusal } from "./invoice-refusal-phrases.js";
 
 export type {
   InvoiceBuyerFacts,
   InvoiceSellerFacts,
-} from "../../../../invoicing/invoice/domain/services/invoice-request-refusals.js";
+} from "../../../../invoicing/channels/requests/index.js";
 
 export type InvoiceIssuanceBlockerCode =
   | InvoiceRequestRefusalCode

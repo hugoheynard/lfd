@@ -1,16 +1,16 @@
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
-import { LegalEntityNotFoundError } from "../../../../../invoicing/issuer/domain/errors/issuer-errors.js";
-import { InvalidInvoicePaymentTermsError } from "../../../../../invoicing/invoice/domain/errors/invoice-issuance-errors.js";
-import { SetInvoicePaymentTermsCommand } from "../../../../../invoicing/issuer/application/commands/issuer-commands.js";
-import { SetInvoicePaymentTermsHandler } from "../../../../../invoicing/issuer/application/commands/set-invoice-payment-terms.handler.js";
+import { LegalEntityNotFoundError } from "../../../../channels/issuer/index.js";
+import { InvalidInvoicePaymentTermsError } from "../../../../channels/issuer/index.js";
+import { SetInvoicePaymentTermsCommand } from "../issuer-commands.js";
+import { SetInvoicePaymentTermsHandler } from "../set-invoice-payment-terms.handler.js";
 import {
   declaredEntity,
   SettingSteps,
   StepEntities,
   StepPublisher,
   StepUnitOfWork,
-} from "./mandate-setting-doubles.js";
-import { openedSettingsFor } from "../../__tests__/entity-settings-doubles.js";
+} from "./issuer-doubles.js";
+import { openedIssuersFor } from "./issuer-doubles.js";
 
 /** Date du fait : comparée à aucune horloge, seulement recopiée. */
 const NOW = new Date("2026-10-08T09:00:00.000Z");
@@ -25,7 +25,7 @@ function harness() {
   const steps = new SettingSteps();
   const entities = new StepEntities(steps);
   entities.rows.set("le1", declaredEntity());
-  const { issuers } = openedSettingsFor("le1", steps.log);
+  const issuers = openedIssuersFor("le1", steps.log);
   const events = new StepPublisher(steps);
   const handler = new SetInvoicePaymentTermsHandler(
     entities,

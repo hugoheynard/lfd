@@ -14,7 +14,7 @@ import {
   PeriodQuoteNotFoundError,
 } from "../../../domain/errors/period-quote-errors.js";
 import { InvoiceIssuanceBlockedError } from "../../../domain/errors/invoice-issuance-blocked.error.js";
-import { INVOICE_ISSUED } from "../../../../../invoicing/invoice/domain/events/invoice-issued.fact.js";
+import { INVOICE_ISSUED } from "../../../../../invoicing/channels/facts/index.js";
 import { PERIOD_QUOTE_COMMITMENT_RECEIVED } from "../../../domain/events/period-quote.events.js";
 import { armyOrder } from "../../services/__tests__/period-quote-document-doubles.js";
 import { ReceivePeriodQuoteCommitmentCommand } from "../receive-period-quote-commitment.command.js";

@@ -1,4 +1,4 @@
-import type { InvoiceOrderReference } from "../../../../invoicing/invoice/domain/entities/invoice.types.js";
+import type { InvoiceOrderReference } from "../../../../invoicing/channels/body/index.js";
 import {
   orderDeliveryBlockers,
   orderSettlementBlockers,

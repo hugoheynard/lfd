@@ -14,7 +14,7 @@ import type { PayerCommitmentSheet } from "../domain/services/public-commitment-
 import {
   budgetCommitmentOf,
   type InvoiceBudgetCommitment,
-} from "../../../invoicing/invoice/domain/value-objects/invoice-budget-commitment.js";
+} from "../../../invoicing/channels/body/index.js";
 
 /** Les deux colonnes de l'engagement sur `orders`, relues sous le verrou de l'émission. */
 @Injectable()

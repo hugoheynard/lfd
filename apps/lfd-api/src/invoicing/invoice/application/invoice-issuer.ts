@@ -5,6 +5,7 @@ import { DomainEventPublisher } from "../../../platform/events/domain-event-publ
 import { IdGenerator } from "../../../platform/id/id-generator.js";
 import { DurablePublisher } from "../../../platform/outbox/durable-publisher.js";
 import { Clock } from "../../../platform/time/clock.js";
+import { Invoices } from "../../channels/requests/invoices.js";
 import { Invoice } from "../domain/entities/invoice.js";
 import { partyRefusals } from "../domain/entities/invoice-parties.js";
 import type { CreditNoteRequest, InvoiceRequest } from "../domain/entities/invoice-request.js";
@@ -39,7 +40,7 @@ const TRIAL_RANK = 1;
  * validée. Un avoir écrit le sien, `invoice.credit_note_issued`.
  */
 @Injectable()
-export class InvoiceIssuer {
+export class InvoiceIssuer extends Invoices {
   constructor(
     private readonly numbering: InvoiceNumbering,
     private readonly invoices: InvoiceRepository,
@@ -49,7 +50,9 @@ export class InvoiceIssuer {
     private readonly uow: UnitOfWork,
     private readonly durable: DurablePublisher,
     private readonly ids: IdGenerator,
-  ) {}
+  ) {
+    super();
+  }
 
   /**
    * Juge la demande sans rien écrire ni prendre de numéro.
