@@ -26,6 +26,7 @@ import {
   assertOrdersPretax,
   creditedOrdersOf,
 } from "./invoice-shape.js";
+import { assertStoredLines } from "./invoice-document-invariants.js";
 import { distinctDeliveryAddress, issuableParties } from "./invoice-parties.js";
 import {
   BANK_CARD,
@@ -189,9 +190,10 @@ export class Invoice {
     assertTotals(number, input.lines, input.vat);
     const prior = input.priorCreditNotes.map((note) => note.state.vat);
     assertWithinCorrected(corrected.number, corrected.vat, prior, input.vat);
+    const { bodyVersion: _version, lines: _lines, ...head } = corrected;
     return new Invoice(
       {
-        ...corrected,
+        ...head,
         id: input.id,
         number,
         type: CREDIT_NOTE,
@@ -216,14 +218,14 @@ export class Invoice {
   }
 
   /**
-   * Relit une pièce persistée (E2). Revalide la forme et les totaux ; ne
+   * Relit une pièce persistée (E2), en v1 ou en v2. Revalide la forme et les totaux ; ne
    * rejuge PAS les parties — une facture émise reste émise même si la fiche
    * du client a perdu son SIREN depuis.
    */
   static restore(state: InvoiceState): Invoice {
     const number = InvoiceNumber.parse(state.number);
     assertDates(number, state.issuedOn, state.dueOn);
-    assertLines(state.lines);
+    assertStoredLines(state);
     assertTotals(state.number, state.lines, state.vat);
     assertPaymentMeans(state.paymentMeans);
     assertPrepayment(state.number, state.issuedOn, state.paymentMeans, state.prepayment, state.vat);

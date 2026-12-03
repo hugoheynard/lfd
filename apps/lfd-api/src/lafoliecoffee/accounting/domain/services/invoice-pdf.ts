@@ -1,11 +1,12 @@
 import type { Buffer } from "node:buffer";
 
 import type { Invoice } from "../entities/invoice.js";
-import type { InvoiceState } from "../entities/invoice.types.js";
+import type { InvoiceDocument } from "../entities/invoice-document.types.js";
 import type { InvoicePdfFonts } from "../ports/invoice-font-source.js";
 import { BOLD, type InvoiceDoc, renderFacturXPdf } from "./facturx-pdf-document.js";
 import { drawOrderCorrespondence } from "./invoice-pdf-correspondence.js";
 import { drawHeader, drawParties } from "./invoice-pdf-header.js";
+import { invoiceDocumentOf } from "./invoice-document-of.js";
 import { drawLines } from "./invoice-pdf-lines.js";
 import { InvoiceSheet, LEFT, MUTED } from "./invoice-pdf-sheet.js";
 import { drawFooters, drawMentions, drawTotals, drawVatBreakdown } from "./invoice-pdf-summary.js";
@@ -44,7 +45,7 @@ export interface InvoicePdfInput {
  * facture qu'il corrige.
  */
 export function renderInvoicePdf(input: InvoicePdfInput): Promise<Buffer> {
-  const state = input.invoice.toState();
+  const state = invoiceDocumentOf(input.invoice.toState());
   const kind = state.correctedInvoiceId === null ? "Facture" : "Avoir";
   return renderFacturXPdf(
     {
@@ -105,7 +106,7 @@ export function drawWatermark(doc: InvoiceDoc, text: string): void {
 }
 
 /** En tête d'une page de suite : de quelle pièce elle est. */
-function continuationHeader(sheet: InvoiceSheet, state: InvoiceState): void {
+function continuationHeader(sheet: InvoiceSheet, state: InvoiceDocument): void {
   const height = sheet.put(`${documentTitle(state)} ${state.number} (suite)`, LEFT, sheet.y, {
     size: 9,
     bold: true,

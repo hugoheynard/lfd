@@ -1,0 +1,143 @@
+{
+  "id": "01M8QAT0K0XHXMD4ZZA70M4E08",
+  "legalEntityId": "01M8QAT0K0XHXMD4ZZA70M4DZM",
+  "number": "FA-LFD-2026-000001",
+  "invoicePrefix": "LFD",
+  "year": 2026,
+  "rank": 1,
+  "type": "380",
+  "correctsInvoiceId": null,
+  "issuedOn": "2026-11-30T00:00:00.000Z",
+  "dueOn": "2026-12-15T00:00:00.000Z",
+  "seller": {
+    "ics": "FR72ZZZ123456",
+    "rcs": "Chambéry B 552 100 554",
+    "name": "La Folie Douce",
+    "siren": "552100554",
+    "legalForm": "SAS",
+    "vatNumber": "FR89552100554",
+    "creditorBic": "BNPAFRPPXXX",
+    "addressLines": ["12 rue du Fournil", "73000 Chambéry", "FR"],
+    "creditorIban": "FR1420041010050500013M02606",
+    "legalEntityId": "01M8QAT0K0XHXMD4ZZA70M4DZM",
+    "shareCapitalCents": 1000000
+  },
+  "buyer": {
+    "name": "Brasserie des Remises",
+    "siren": "123400046",
+    "siret": "12340004600017",
+    "companyId": "cmx7njla9001pudtyebu7hqlq",
+    "legalForm": "SAS",
+    "vatNumber": "FR40303265045",
+    "billingAddressLines": ["1 rue du Port", "73000 Chambéry", "France"]
+  },
+  "payerCompanyId": "cmx7njla9001pudtyebu7hqlq",
+  "mentions": {
+    "vatOnDebits": false,
+    "operationCategory": "goods",
+    "earlyPaymentDiscount": "néant",
+    "recoveryIndemnityCents": 4000,
+    "latePenaltyRateBasisPoints": 1415
+  },
+  "lines": [
+    {
+      "label": "Croissant",
+      "itemReference": "VIE-001-1",
+      "unitCode": "H87",
+      "quantityThousandths": 7000,
+      "unitPriceMillicents": 176000,
+      "vatRate": 5.5,
+      "amountCents": 1232,
+      "grossUnitPriceMillicents": 200000,
+      "allowanceReasons": ["Croissants du printemps"]
+    },
+    {
+      "label": "Pain au chocolat",
+      "itemReference": "VIE-002-1",
+      "unitCode": "H87",
+      "quantityThousandths": 5000,
+      "unitPriceMillicents": 220000,
+      "vatRate": 20,
+      "amountCents": 1100
+    }
+  ],
+  "vatBreakdown": {
+    "vatCents": 259,
+    "categories": [
+      {
+        "rate": 5.5,
+        "charges": [],
+        "vatCents": 61,
+        "allowances": [
+          {
+            "key": "company_discount",
+            "amountCents": 123
+          },
+          {
+            "key": "loyalty_voucher",
+            "amountCents": 0
+          }
+        ],
+        "goodsHtCents": 1232,
+        "taxableBaseCents": 1109
+      },
+      {
+        "rate": 20,
+        "charges": [],
+        "vatCents": 198,
+        "allowances": [
+          {
+            "key": "company_discount",
+            "amountCents": 110
+          },
+          {
+            "key": "loyalty_voucher",
+            "amountCents": 0
+          }
+        ],
+        "goodsHtCents": 1100,
+        "taxableBaseCents": 990
+      }
+    ],
+    "totalCents": 2358,
+    "chargesCents": 0,
+    "goodsHtCents": 2332,
+    "allowancesCents": 233,
+    "taxableBaseCents": 2099
+  },
+  "totalHtCents": 2099,
+  "totalVatCents": 259,
+  "totalTtcCents": 2358,
+  "deliveryAddress": null,
+  "paymentMeans": {
+    "code": "59",
+    "mandateReference": "RUM-CMP-8"
+  },
+  "prepaidCents": null,
+  "paidOn": null,
+  "budgetCommitmentNumber": null,
+  "budgetCommitmentServiceCode": null,
+  "bodyVersion": 2,
+  "documentKey": "invoices/01M8QAT0K0XHXMD4ZZA70M4DZM/FA-LFD-2026-000001.pdf",
+  "documentSha256": "07a413a0e93b5b7aebccc77de44426232471c62725b87e450068476471bde0f6",
+  "createdAt": "2026-12-03T14:30:35.914Z",
+  "orders": [
+    {
+      "orderId": "cmx7njldg001vudtyqpqvgcse",
+      "position": 0
+    }
+  ],
+  "references": [
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4E08",
+      "position": 0,
+      "reference": "ORD-1",
+      "buyerReference": null,
+      "receivedOn": "2026-11-28T00:00:00.000Z",
+      "pretaxCents": 2099,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    }
+  ],
+  "corrects": null
+}

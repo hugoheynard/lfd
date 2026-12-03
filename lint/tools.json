@@ -12,6 +12,11 @@
       "does": "Émet le jeu de factures de la spec invoicing-compare sur <ref> (B2 ou après) et sur la copie courante, bases recréées, et compare chaque PDF à l'octet ; une différence est dépliée (flux, XML Factur-X). Sortie 1 sur différence. [--keep] garde la copie de <ref>."
     },
     {
+      "name": "invoicing:convert-v1",
+      "run": "pnpm --filter lfd-api invoicing:convert-v1",
+      "does": "Relit chaque facture au corps v1, la traduit en v2, la rend en mémoire et la compare à son PDF archivé (empreinte, sinon contenu). --dry-run seulement (rien n'est écrit) ; --apply refusé tant que la migration du second déploiement n'existe pas. Cible locale, ou --production <nom de la base> retapé, sur ordre de Hugo. Sortie 1 si une pièce n'est pas prouvée."
+    },
+    {
       "name": "copy:digest",
       "run": "node dev-toolbox/shop-copy-digest.mjs",
       "does": "Régénère le recueil des textes de la boutique et son manifeste après un texte changé (porte shop-copy-digest)."

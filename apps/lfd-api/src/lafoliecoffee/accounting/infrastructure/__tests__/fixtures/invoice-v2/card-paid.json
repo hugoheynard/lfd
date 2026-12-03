@@ -1,0 +1,123 @@
+{
+  "id": "01M8QAT0K0XHXMD4ZZA70M4EHC",
+  "legalEntityId": "01M8QAT0K0XHXMD4ZZA70M4EGM",
+  "number": "FA-LFD-2026-000001",
+  "invoicePrefix": "LFD",
+  "year": 2026,
+  "rank": 1,
+  "type": "380",
+  "correctsInvoiceId": null,
+  "issuedOn": "2026-11-28T00:00:00.000Z",
+  "dueOn": "2026-11-28T00:00:00.000Z",
+  "seller": {
+    "ics": "FR72ZZZ123456",
+    "rcs": "Chambéry B 552 100 554",
+    "name": "La Folie Douce",
+    "siren": "552100554",
+    "legalForm": "SAS",
+    "vatNumber": "FR89552100554",
+    "creditorBic": "BNPAFRPPXXX",
+    "addressLines": ["12 rue du Fournil", "73000 Chambéry", "FR"],
+    "creditorIban": "FR1420041010050500013M02606",
+    "legalEntityId": "01M8QAT0K0XHXMD4ZZA70M4EGM",
+    "shareCapitalCents": 1000000
+  },
+  "buyer": {
+    "name": "Café de la Gare",
+    "siren": "123400061",
+    "siret": "12340006100016",
+    "companyId": "cmx7njszj0055udty5amog7cg",
+    "legalForm": "SAS",
+    "vatNumber": "FR40303265045",
+    "billingAddressLines": ["1 rue du Port", "73000 Chambéry", "France"]
+  },
+  "payerCompanyId": "cmx7njszj0055udty5amog7cg",
+  "mentions": {
+    "vatOnDebits": false,
+    "operationCategory": "goods",
+    "earlyPaymentDiscount": "néant",
+    "recoveryIndemnityCents": 4000,
+    "latePenaltyRateBasisPoints": 1415
+  },
+  "lines": [
+    {
+      "label": "Baguette artisane 200 g",
+      "itemReference": "PAI-002-1",
+      "unitCode": "H87",
+      "quantityThousandths": 2000,
+      "unitPriceMillicents": 180000,
+      "vatRate": 5.5,
+      "amountCents": 360
+    },
+    {
+      "label": "Croissant",
+      "itemReference": "VIE-001-1",
+      "unitCode": "H87",
+      "quantityThousandths": 6000,
+      "unitPriceMillicents": 200000,
+      "vatRate": 5.5,
+      "amountCents": 1200
+    }
+  ],
+  "vatBreakdown": {
+    "vatCents": 86,
+    "categories": [
+      {
+        "rate": 5.5,
+        "charges": [],
+        "vatCents": 86,
+        "allowances": [
+          {
+            "key": "company_discount",
+            "amountCents": 0
+          },
+          {
+            "key": "loyalty_voucher",
+            "amountCents": 0
+          }
+        ],
+        "goodsHtCents": 1560,
+        "taxableBaseCents": 1560
+      }
+    ],
+    "totalCents": 1646,
+    "chargesCents": 0,
+    "goodsHtCents": 1560,
+    "allowancesCents": 0,
+    "taxableBaseCents": 1560
+  },
+  "totalHtCents": 1560,
+  "totalVatCents": 86,
+  "totalTtcCents": 1646,
+  "deliveryAddress": null,
+  "paymentMeans": {
+    "code": "48"
+  },
+  "prepaidCents": 1646,
+  "paidOn": "2026-11-28T00:00:00.000Z",
+  "budgetCommitmentNumber": null,
+  "budgetCommitmentServiceCode": null,
+  "bodyVersion": 2,
+  "documentKey": "invoices/01M8QAT0K0XHXMD4ZZA70M4EGM/FA-LFD-2026-000001.pdf",
+  "documentSha256": "7e0dfa98ab9aa2f86bf35c5c09ecbe6c211246f15873e723f8c9aa7eed8c2be3",
+  "createdAt": "2026-12-03T14:30:45.982Z",
+  "orders": [
+    {
+      "orderId": "cmx7njt23005audtycrjhq1ou",
+      "position": 0
+    }
+  ],
+  "references": [
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EHC",
+      "position": 0,
+      "reference": "ORD-1",
+      "buyerReference": null,
+      "receivedOn": "2026-11-28T00:00:00.000Z",
+      "pretaxCents": 1560,
+      "despatchAdviceNumbers": ["BL-1-1"],
+      "freeDelivery": null
+    }
+  ],
+  "corrects": null
+}

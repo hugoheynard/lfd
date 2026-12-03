@@ -7,7 +7,7 @@ import type {
 import type { InvoiceVatPart } from "@lfd/money";
 
 import type { Invoice } from "../domain/entities/invoice.js";
-import { mandateReferenceOf } from "../domain/entities/invoice.types.js";
+import { mandateReferenceOf, type InvoiceState } from "../domain/entities/invoice.types.js";
 import { InvoiceNotFoundError } from "../domain/errors/invoice-access-errors.js";
 import type { InvoicePeriodsReader } from "../domain/ports/invoice-periods.reader.js";
 import type { InvoiceTransferSettlementReader } from "../domain/ports/invoice-transfer-settlement.reader.js";
@@ -192,7 +192,7 @@ function detailOf(
       reference: order.reference,
       receivedOn: order.receivedOn,
     })),
-    lines: state.lines.map((line) => ({ ...line })),
+    lines: lineViewsOf(state),
     vat: {
       categories: vat.categories.map((category) => ({
         rate: category.rate,
@@ -215,4 +215,23 @@ function detailOf(
     paidOn: state.prepayment?.paidOn ?? null,
     settledByTransferOn,
   };
+}
+
+/**
+ * Une pièce v1 sert ses lignes telles qu'elle les a figées ; une v2, la
+ * forme du contrat — une référence d'article absente se sert vide.
+ */
+function lineViewsOf(state: InvoiceState): IssuedInvoiceView["lines"] {
+  if (state.bodyVersion !== 2) {
+    return state.lines.map((line) => ({ ...line }));
+  }
+  return state.lines.map((line) => ({
+    sku: line.itemReference ?? "",
+    label: line.label,
+    unitCode: line.unitCode,
+    quantityThousandths: line.quantityThousandths,
+    unitPriceMillicents: line.unitPriceMillicents,
+    vatRate: line.vatRate,
+    amountCents: line.amountCents,
+  }));
 }

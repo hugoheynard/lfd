@@ -14,6 +14,7 @@ import {
 import { TEST_FONTS } from "./invoice-fonts-fixture.js";
 import { drawnUnicodeText } from "./pdf-objects.js";
 import { frozenBon, goodsLine } from "./per-order-cycle-fixtures.js";
+import { v1LinesOf } from "../../../legacy-v1/v1-state.js";
 
 /**
  * **La facture d'un complément de remplacement** (`plan-prix-du-remplacement.md`,
@@ -201,6 +202,6 @@ describe("le Factur-X d'un complément de remplacement", () => {
   });
 
   it("la ligne émise garde son remplacement", () => {
-    expect(issued.toState().lines.filter((l) => l.substitution !== undefined)).toHaveLength(2);
+    expect(v1LinesOf(issued.toState()).filter((l) => l.substitution !== undefined)).toHaveLength(2);
   });
 });

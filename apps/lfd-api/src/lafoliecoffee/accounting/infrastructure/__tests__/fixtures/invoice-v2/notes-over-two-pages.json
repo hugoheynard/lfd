@@ -1,0 +1,773 @@
+{
+  "id": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+  "legalEntityId": "01M8QAT0K0XHXMD4ZZA70M4E0G",
+  "number": "FA-LFD-2026-000001",
+  "invoicePrefix": "LFD",
+  "year": 2026,
+  "rank": 1,
+  "type": "380",
+  "correctsInvoiceId": null,
+  "issuedOn": "2026-11-30T00:00:00.000Z",
+  "dueOn": "2026-12-15T00:00:00.000Z",
+  "seller": {
+    "ics": "FR72ZZZ123456",
+    "rcs": "Chambéry B 552 100 554",
+    "name": "La Folie Douce",
+    "siren": "552100554",
+    "legalForm": "SAS",
+    "vatNumber": "FR89552100554",
+    "creditorBic": "BNPAFRPPXXX",
+    "addressLines": ["12 rue du Fournil", "73000 Chambéry", "FR"],
+    "creditorIban": "FR1420041010050500013M02606",
+    "legalEntityId": "01M8QAT0K0XHXMD4ZZA70M4E0G",
+    "shareCapitalCents": 1000000
+  },
+  "buyer": {
+    "name": "Restaurant des Pistes",
+    "siren": "123400053",
+    "siret": "12340005300013",
+    "companyId": "cmx7njly80024udtyp82nm4l4",
+    "legalForm": "SAS",
+    "vatNumber": "FR40303265045",
+    "billingAddressLines": ["1 rue du Port", "73000 Chambéry", "France"]
+  },
+  "payerCompanyId": "cmx7njly80024udtyp82nm4l4",
+  "mentions": {
+    "vatOnDebits": false,
+    "operationCategory": "goods",
+    "earlyPaymentDiscount": "néant",
+    "recoveryIndemnityCents": 4000,
+    "latePenaltyRateBasisPoints": 1415
+  },
+  "lines": [
+    {
+      "label": "Croissant",
+      "itemReference": "VIE-001-1",
+      "unitCode": "H87",
+      "quantityThousandths": 1608000,
+      "unitPriceMillicents": 200000,
+      "vatRate": 5.5,
+      "amountCents": 321600
+    }
+  ],
+  "vatBreakdown": {
+    "vatCents": 17688,
+    "categories": [
+      {
+        "rate": 5.5,
+        "charges": [],
+        "vatCents": 17688,
+        "allowances": [
+          {
+            "key": "company_discount",
+            "amountCents": 0
+          },
+          {
+            "key": "loyalty_voucher",
+            "amountCents": 0
+          }
+        ],
+        "goodsHtCents": 321600,
+        "taxableBaseCents": 321600
+      }
+    ],
+    "totalCents": 339288,
+    "chargesCents": 0,
+    "goodsHtCents": 321600,
+    "allowancesCents": 0,
+    "taxableBaseCents": 321600
+  },
+  "totalHtCents": 321600,
+  "totalVatCents": 17688,
+  "totalTtcCents": 339288,
+  "deliveryAddress": null,
+  "paymentMeans": {
+    "code": "59",
+    "mandateReference": "RUM-CMP-10"
+  },
+  "prepaidCents": null,
+  "paidOn": null,
+  "budgetCommitmentNumber": null,
+  "budgetCommitmentServiceCode": null,
+  "bodyVersion": 2,
+  "documentKey": "invoices/01M8QAT0K0XHXMD4ZZA70M4E0G/FA-LFD-2026-000001.pdf",
+  "documentSha256": "630f9a445b4dea7ba4eed3b009f1206493f5052b67aae99c09efeaac124b7749",
+  "createdAt": "2026-12-03T14:30:45.002Z",
+  "orders": [
+    {
+      "orderId": "cmx7njoof003cudtynvc1ydnr",
+      "position": 0
+    },
+    {
+      "orderId": "cmx7njral004gudtybwjsi151",
+      "position": 1
+    },
+    {
+      "orderId": "cmx7njoja003audtywdpom240",
+      "position": 2
+    },
+    {
+      "orderId": "cmx7njr60004eudtyqltj3g15",
+      "position": 3
+    },
+    {
+      "orderId": "cmx7njoek0038udtytmi8xn67",
+      "position": 4
+    },
+    {
+      "orderId": "cmx7njr1c004cudtyov6kl1mw",
+      "position": 5
+    },
+    {
+      "orderId": "cmx7njo9u0036udtydo2gl8ye",
+      "position": 6
+    },
+    {
+      "orderId": "cmx7njqwn004audty7x8atw6d",
+      "position": 7
+    },
+    {
+      "orderId": "cmx7njo560034udtyq0faams6",
+      "position": 8
+    },
+    {
+      "orderId": "cmx7njqrx0048udtyk75xspu8",
+      "position": 9
+    },
+    {
+      "orderId": "cmx7njo0k0032udtywmku8pf6",
+      "position": 10
+    },
+    {
+      "orderId": "cmx7njqn00046udtyjh8b8v2p",
+      "position": 11
+    },
+    {
+      "orderId": "cmx7njnvq0030udty5y6abhg9",
+      "position": 12
+    },
+    {
+      "orderId": "cmx7njqie0044udty1o0soydx",
+      "position": 13
+    },
+    {
+      "orderId": "cmx7njnqz002yudtysp264751",
+      "position": 14
+    },
+    {
+      "orderId": "cmx7njqdq0042udtysz8uz8es",
+      "position": 15
+    },
+    {
+      "orderId": "cmx7njnm2002wudty9mzfwk9x",
+      "position": 16
+    },
+    {
+      "orderId": "cmx7njq8y0040udtymi1k2q7x",
+      "position": 17
+    },
+    {
+      "orderId": "cmx7njnh2002uudtyl7qzfpp1",
+      "position": 18
+    },
+    {
+      "orderId": "cmx7njq4a003yudtybq62d0gi",
+      "position": 19
+    },
+    {
+      "orderId": "cmx7njnc2002sudty365q6jeh",
+      "position": 20
+    },
+    {
+      "orderId": "cmx7njpzm003wudtyiwmllsvv",
+      "position": 21
+    },
+    {
+      "orderId": "cmx7njpuv003uudtyvth630ry",
+      "position": 22
+    },
+    {
+      "orderId": "cmx7njn6v002qudtyni514p8c",
+      "position": 23
+    },
+    {
+      "orderId": "cmx7njpqe003sudtyr0602vw5",
+      "position": 24
+    },
+    {
+      "orderId": "cmx7njscv004wudty7nuo4nzn",
+      "position": 25
+    },
+    {
+      "orderId": "cmx7njn1d002oudty94bmqvs8",
+      "position": 26
+    },
+    {
+      "orderId": "cmx7njpli003qudtyp40r9uiz",
+      "position": 27
+    },
+    {
+      "orderId": "cmx7njs87004uudtygx5f2784",
+      "position": 28
+    },
+    {
+      "orderId": "cmx7njmwg002mudtyml73v8rf",
+      "position": 29
+    },
+    {
+      "orderId": "cmx7njph0003oudtypansujqc",
+      "position": 30
+    },
+    {
+      "orderId": "cmx7njs3a004sudty048eeztp",
+      "position": 31
+    },
+    {
+      "orderId": "cmx7njmro002kudty6w4isfr7",
+      "position": 32
+    },
+    {
+      "orderId": "cmx7njpcg003mudtyyvpj2xkx",
+      "position": 33
+    },
+    {
+      "orderId": "cmx7njryc004qudtyrhgjkfqf",
+      "position": 34
+    },
+    {
+      "orderId": "cmx7njmmu002iudty06k2yu2t",
+      "position": 35
+    },
+    {
+      "orderId": "cmx7njp7t003kudtyhf7kcii6",
+      "position": 36
+    },
+    {
+      "orderId": "cmx7njmht002gudtynrljxpiw",
+      "position": 37
+    },
+    {
+      "orderId": "cmx7njrth004oudtysbwzw3eq",
+      "position": 38
+    },
+    {
+      "orderId": "cmx7njp36003iudtykxd48v9c",
+      "position": 39
+    },
+    {
+      "orderId": "cmx7njmcs002eudty922nfb38",
+      "position": 40
+    },
+    {
+      "orderId": "cmx7njrop004mudty69l2cw9z",
+      "position": 41
+    },
+    {
+      "orderId": "cmx7njm7j002cudtyborxmd7a",
+      "position": 42
+    },
+    {
+      "orderId": "cmx7njoya003gudtyldyr13hf",
+      "position": 43
+    },
+    {
+      "orderId": "cmx7njrjy004kudtyhoseo4so",
+      "position": 44
+    },
+    {
+      "orderId": "cmx7njm21002audtyd9opredt",
+      "position": 45
+    },
+    {
+      "orderId": "cmx7njota003eudtyyxfiwoqv",
+      "position": 46
+    },
+    {
+      "orderId": "cmx7njrfd004iudty1242h71m",
+      "position": 47
+    }
+  ],
+  "references": [
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 0,
+      "reference": "ORD-20",
+      "buyerReference": "PO-0005",
+      "receivedOn": "2026-11-10T00:00:00.000Z",
+      "pretaxCents": 5800,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 1,
+      "reference": "ORD-40",
+      "buyerReference": "PO-0010",
+      "receivedOn": "2026-11-10T00:00:00.000Z",
+      "pretaxCents": 9800,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 2,
+      "reference": "ORD-19",
+      "buyerReference": "PO-0005",
+      "receivedOn": "2026-11-11T00:00:00.000Z",
+      "pretaxCents": 5600,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 3,
+      "reference": "ORD-39",
+      "buyerReference": "PO-0010",
+      "receivedOn": "2026-11-11T00:00:00.000Z",
+      "pretaxCents": 9600,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 4,
+      "reference": "ORD-18",
+      "buyerReference": "PO-0005",
+      "receivedOn": "2026-11-12T00:00:00.000Z",
+      "pretaxCents": 5400,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 5,
+      "reference": "ORD-38",
+      "buyerReference": "PO-0010",
+      "receivedOn": "2026-11-12T00:00:00.000Z",
+      "pretaxCents": 9400,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 6,
+      "reference": "ORD-17",
+      "buyerReference": "PO-0005",
+      "receivedOn": "2026-11-13T00:00:00.000Z",
+      "pretaxCents": 5200,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 7,
+      "reference": "ORD-37",
+      "buyerReference": "PO-0010",
+      "receivedOn": "2026-11-13T00:00:00.000Z",
+      "pretaxCents": 9200,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 8,
+      "reference": "ORD-16",
+      "buyerReference": "PO-0004",
+      "receivedOn": "2026-11-14T00:00:00.000Z",
+      "pretaxCents": 5000,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 9,
+      "reference": "ORD-36",
+      "buyerReference": "PO-0009",
+      "receivedOn": "2026-11-14T00:00:00.000Z",
+      "pretaxCents": 9000,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 10,
+      "reference": "ORD-15",
+      "buyerReference": "PO-0004",
+      "receivedOn": "2026-11-15T00:00:00.000Z",
+      "pretaxCents": 4800,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 11,
+      "reference": "ORD-35",
+      "buyerReference": "PO-0009",
+      "receivedOn": "2026-11-15T00:00:00.000Z",
+      "pretaxCents": 8800,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 12,
+      "reference": "ORD-14",
+      "buyerReference": "PO-0004",
+      "receivedOn": "2026-11-16T00:00:00.000Z",
+      "pretaxCents": 4600,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 13,
+      "reference": "ORD-34",
+      "buyerReference": "PO-0009",
+      "receivedOn": "2026-11-16T00:00:00.000Z",
+      "pretaxCents": 8600,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 14,
+      "reference": "ORD-13",
+      "buyerReference": "PO-0004",
+      "receivedOn": "2026-11-17T00:00:00.000Z",
+      "pretaxCents": 4400,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 15,
+      "reference": "ORD-33",
+      "buyerReference": "PO-0009",
+      "receivedOn": "2026-11-17T00:00:00.000Z",
+      "pretaxCents": 8400,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 16,
+      "reference": "ORD-12",
+      "buyerReference": "PO-0003",
+      "receivedOn": "2026-11-18T00:00:00.000Z",
+      "pretaxCents": 4200,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 17,
+      "reference": "ORD-32",
+      "buyerReference": "PO-0008",
+      "receivedOn": "2026-11-18T00:00:00.000Z",
+      "pretaxCents": 8200,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 18,
+      "reference": "ORD-11",
+      "buyerReference": "PO-0003",
+      "receivedOn": "2026-11-19T00:00:00.000Z",
+      "pretaxCents": 4000,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 19,
+      "reference": "ORD-31",
+      "buyerReference": "PO-0008",
+      "receivedOn": "2026-11-19T00:00:00.000Z",
+      "pretaxCents": 8000,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 20,
+      "reference": "ORD-10",
+      "buyerReference": "PO-0003",
+      "receivedOn": "2026-11-20T00:00:00.000Z",
+      "pretaxCents": 3800,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 21,
+      "reference": "ORD-30",
+      "buyerReference": "PO-0008",
+      "receivedOn": "2026-11-20T00:00:00.000Z",
+      "pretaxCents": 7800,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 22,
+      "reference": "ORD-29",
+      "buyerReference": "PO-0008",
+      "receivedOn": "2026-11-21T00:00:00.000Z",
+      "pretaxCents": 7600,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 23,
+      "reference": "ORD-9",
+      "buyerReference": "PO-0003",
+      "receivedOn": "2026-11-21T00:00:00.000Z",
+      "pretaxCents": 3600,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 24,
+      "reference": "ORD-28",
+      "buyerReference": "PO-0007",
+      "receivedOn": "2026-11-22T00:00:00.000Z",
+      "pretaxCents": 7400,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 25,
+      "reference": "ORD-48",
+      "buyerReference": "PO-0012",
+      "receivedOn": "2026-11-22T00:00:00.000Z",
+      "pretaxCents": 11400,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 26,
+      "reference": "ORD-8",
+      "buyerReference": "PO-0002",
+      "receivedOn": "2026-11-22T00:00:00.000Z",
+      "pretaxCents": 3400,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 27,
+      "reference": "ORD-27",
+      "buyerReference": "PO-0007",
+      "receivedOn": "2026-11-23T00:00:00.000Z",
+      "pretaxCents": 7200,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 28,
+      "reference": "ORD-47",
+      "buyerReference": "PO-0012",
+      "receivedOn": "2026-11-23T00:00:00.000Z",
+      "pretaxCents": 11200,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 29,
+      "reference": "ORD-7",
+      "buyerReference": "PO-0002",
+      "receivedOn": "2026-11-23T00:00:00.000Z",
+      "pretaxCents": 3200,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 30,
+      "reference": "ORD-26",
+      "buyerReference": "PO-0007",
+      "receivedOn": "2026-11-24T00:00:00.000Z",
+      "pretaxCents": 7000,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 31,
+      "reference": "ORD-46",
+      "buyerReference": "PO-0012",
+      "receivedOn": "2026-11-24T00:00:00.000Z",
+      "pretaxCents": 11000,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 32,
+      "reference": "ORD-6",
+      "buyerReference": "PO-0002",
+      "receivedOn": "2026-11-24T00:00:00.000Z",
+      "pretaxCents": 3000,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 33,
+      "reference": "ORD-25",
+      "buyerReference": "PO-0007",
+      "receivedOn": "2026-11-25T00:00:00.000Z",
+      "pretaxCents": 6800,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 34,
+      "reference": "ORD-45",
+      "buyerReference": "PO-0012",
+      "receivedOn": "2026-11-25T00:00:00.000Z",
+      "pretaxCents": 10800,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 35,
+      "reference": "ORD-5",
+      "buyerReference": "PO-0002",
+      "receivedOn": "2026-11-25T00:00:00.000Z",
+      "pretaxCents": 2800,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 36,
+      "reference": "ORD-24",
+      "buyerReference": "PO-0006",
+      "receivedOn": "2026-11-26T00:00:00.000Z",
+      "pretaxCents": 6600,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 37,
+      "reference": "ORD-4",
+      "buyerReference": "PO-0001",
+      "receivedOn": "2026-11-26T00:00:00.000Z",
+      "pretaxCents": 2600,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 38,
+      "reference": "ORD-44",
+      "buyerReference": "PO-0011",
+      "receivedOn": "2026-11-26T00:00:00.000Z",
+      "pretaxCents": 10600,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 39,
+      "reference": "ORD-23",
+      "buyerReference": "PO-0006",
+      "receivedOn": "2026-11-27T00:00:00.000Z",
+      "pretaxCents": 6400,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 40,
+      "reference": "ORD-3",
+      "buyerReference": "PO-0001",
+      "receivedOn": "2026-11-27T00:00:00.000Z",
+      "pretaxCents": 2400,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 41,
+      "reference": "ORD-43",
+      "buyerReference": "PO-0011",
+      "receivedOn": "2026-11-27T00:00:00.000Z",
+      "pretaxCents": 10400,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 42,
+      "reference": "ORD-2",
+      "buyerReference": "PO-0001",
+      "receivedOn": "2026-11-28T00:00:00.000Z",
+      "pretaxCents": 2200,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 43,
+      "reference": "ORD-22",
+      "buyerReference": "PO-0006",
+      "receivedOn": "2026-11-28T00:00:00.000Z",
+      "pretaxCents": 6200,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 44,
+      "reference": "ORD-42",
+      "buyerReference": "PO-0011",
+      "receivedOn": "2026-11-28T00:00:00.000Z",
+      "pretaxCents": 10200,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 45,
+      "reference": "ORD-1",
+      "buyerReference": "PO-0001",
+      "receivedOn": "2026-11-29T00:00:00.000Z",
+      "pretaxCents": 2000,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 46,
+      "reference": "ORD-21",
+      "buyerReference": "PO-0006",
+      "receivedOn": "2026-11-29T00:00:00.000Z",
+      "pretaxCents": 6000,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EGC",
+      "position": 47,
+      "reference": "ORD-41",
+      "buyerReference": "PO-0011",
+      "receivedOn": "2026-11-29T00:00:00.000Z",
+      "pretaxCents": 10000,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    }
+  ],
+  "corrects": null
+}

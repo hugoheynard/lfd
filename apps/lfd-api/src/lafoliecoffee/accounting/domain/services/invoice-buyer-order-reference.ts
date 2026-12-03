@@ -1,4 +1,4 @@
-import type { InvoiceOrderReference, InvoiceState } from "../entities/invoice.types.js";
+import type { InvoiceOrderReference, InvoiceHead } from "../entities/invoice.types.js";
 
 /**
  * **BT-13, la référence de commande de l'acheteur** — la seule case
@@ -18,7 +18,7 @@ import type { InvoiceOrderReference, InvoiceState } from "../entities/invoice.ty
  * `budgetCommitment` : le dépôt Chorus ne lit que l'engagement.
  */
 export function buyerOrderReferenceOf(
-  state: Pick<InvoiceState, "budgetCommitment" | "orders">,
+  state: Pick<InvoiceHead, "budgetCommitment" | "orders">,
 ): string | null {
   const commitment = state.budgetCommitment?.number ?? "";
   if (commitment !== "") {

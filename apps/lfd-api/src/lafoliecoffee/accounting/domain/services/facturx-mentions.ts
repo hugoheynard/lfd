@@ -2,7 +2,7 @@ import {
   CREDIT_NOTE,
   type InvoiceMentions,
   type InvoiceOrderReference,
-  type InvoiceState,
+  type InvoiceHead,
 } from "../entities/invoice.types.js";
 import {
   publicDeadlineDaysOf,
@@ -33,7 +33,7 @@ const OPERATION_LABELS: Readonly<Record<InvoiceMentions["operationCategory"], st
 };
 
 /** BT-20 — l'échéance et les trois mentions de retard, en une phrase par sujet. */
-export function paymentTermsDescription(state: InvoiceState): string {
+export function paymentTermsDescription(state: InvoiceHead): string {
   return [
     ...(state.prepayment === null ? [] : [settledText(state)]),
     dueText(state),
@@ -48,7 +48,7 @@ export function paymentTermsDescription(state: InvoiceState): string {
  * (le délai part du dépôt, T1″) — choisie par la nature de l'acheteur figé,
  * jamais par `dueOn === null`, qui désigne l'avoir.
  */
-export function dueText(state: InvoiceState): string {
+export function dueText(state: InvoiceHead): string {
   const publicDays = publicDeadlineDaysOf(dueFactsOf(state));
   if (publicDays !== null) {
     return publicPaymentConditionText(publicDays);
@@ -57,7 +57,7 @@ export function dueText(state: InvoiceState): string {
 }
 
 /** Les faits d'échéance d'une pièce figée. */
-export function dueFactsOf(state: InvoiceState): DueInvoiceFacts {
+export function dueFactsOf(state: InvoiceHead): DueInvoiceFacts {
   return {
     isCreditNote: state.type === CREDIT_NOTE,
     buyerLegalForm: state.buyer.legalForm,
@@ -67,7 +67,7 @@ export function dueFactsOf(state: InvoiceState): DueInvoiceFacts {
 }
 
 /** BG-1 — les mentions légales et la liste des bons couverts. */
-export function documentNotes(state: InvoiceState): string {
+export function documentNotes(state: InvoiceHead): string {
   return [
     note(latePenaltiesText(state), SUBJECT_LATE_PENALTIES),
     note(recoveryIndemnityText(state), SUBJECT_RECOVERY_INDEMNITY),
@@ -82,20 +82,20 @@ export function documentNotes(state: InvoiceState): string {
  * « Facture acquittée le 12/10/2026 par carte. » — la facture carte (E5a) ;
  * la même phrase sur le XML et le PDF.
  */
-export function settledText(state: InvoiceState): string {
+export function settledText(state: InvoiceHead): string {
   return state.prepayment === null
     ? ""
     : `Facture acquittée le ${frenchDate(state.prepayment.paidOn)} par carte.`;
 }
 
 /** « Pénalités de retard : 10,15 % l'an. » — la même phrase sur le XML et le PDF. */
-export function latePenaltiesText(state: InvoiceState): string {
+export function latePenaltiesText(state: InvoiceHead): string {
   const rate = basisPointsPercent(state.mentions.latePenaltyRateBasisPoints).replace(".", ",");
   return `Pénalités de retard : ${rate} % l'an.`;
 }
 
 /** « Indemnité forfaitaire pour frais de recouvrement : 40,00 €. » */
-export function recoveryIndemnityText(state: InvoiceState): string {
+export function recoveryIndemnityText(state: InvoiceHead): string {
   const amount = centsAmount(state.mentions.recoveryIndemnityCents).replace(".", ",");
   return `Indemnité forfaitaire pour frais de recouvrement : ${amount} €.`;
 }
@@ -104,7 +104,7 @@ export function recoveryIndemnityText(state: InvoiceState): string {
  * La catégorie d'opération. L'option débits n'est jamais prise
  * (`vatOnDebits: false`) : rien ne l'annonce, faute de mention à porter.
  */
-export function operationText(state: InvoiceState): string {
+export function operationText(state: InvoiceHead): string {
   return `Catégorie d'opération : ${OPERATION_LABELS[state.mentions.operationCategory]}.`;
 }
 

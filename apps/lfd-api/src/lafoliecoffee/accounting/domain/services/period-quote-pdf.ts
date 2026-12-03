@@ -7,6 +7,7 @@ import type { InvoicePdfFonts } from "../ports/invoice-font-source.js";
 import { renderFacturXPdf } from "./facturx-pdf-document.js";
 import { simulateInvoiceDossier } from "./invoice-dossier.js";
 import { drawWatermark } from "./invoice-pdf.js";
+import { translateV1Lines } from "../../legacy-v1/translate-v1-body.js";
 import { drawLineTable } from "./invoice-pdf-lines.js";
 import { InvoiceSheet, LEFT, MUTED } from "./invoice-pdf-sheet.js";
 import { drawTotals, drawVatBreakdown } from "./invoice-pdf-summary.js";
@@ -79,7 +80,9 @@ export function renderPeriodQuotePdf(input: PeriodQuotePdfInput): Promise<Buffer
       });
       drawPeriodQuoteHeader(sheet, quote);
       drawPeriodQuoteParties(sheet, quote, input.seller, input.mercuriale);
-      drawLineTable(sheet, invoice.lines, invoice.vat);
+      // Le devis n'est pas une pièce : ses lignes se traduisent comme celles
+      // d'une pièce v1, pour s'imprimer par le même tableau v2.
+      drawLineTable(sheet, translateV1Lines(invoice.lines, invoice.vat));
       drawVatBreakdown(sheet, invoice);
       drawTotals(sheet, { vat: invoice.vat, correctedInvoiceId: null });
       drawReturnRequest(sheet);

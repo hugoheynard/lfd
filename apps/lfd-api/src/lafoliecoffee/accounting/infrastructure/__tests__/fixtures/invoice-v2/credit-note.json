@@ -1,0 +1,105 @@
+{
+  "id": "01M8QAT0K0XHXMD4ZZA70M4EJW",
+  "legalEntityId": "01M8QAT0K0XHXMD4ZZA70M4EHP",
+  "number": "FA-LFD-2026-000002",
+  "invoicePrefix": "LFD",
+  "year": 2026,
+  "rank": 2,
+  "type": "381",
+  "correctsInvoiceId": "01M8QAT0K0XHXMD4ZZA70M4EJF",
+  "issuedOn": "2026-11-28T00:00:00.000Z",
+  "dueOn": null,
+  "seller": {
+    "ics": "FR72ZZZ123456",
+    "rcs": "Chambéry B 552 100 554",
+    "name": "La Folie Douce",
+    "siren": "552100554",
+    "legalForm": "SAS",
+    "vatNumber": "FR89552100554",
+    "creditorBic": "BNPAFRPPXXX",
+    "addressLines": ["12 rue du Fournil", "73000 Chambéry", "FR"],
+    "creditorIban": "FR1420041010050500013M02606",
+    "legalEntityId": "01M8QAT0K0XHXMD4ZZA70M4EHP",
+    "shareCapitalCents": 1000000
+  },
+  "buyer": {
+    "name": "Épicerie du Lac",
+    "siren": "123400079",
+    "siret": "12340007900018",
+    "companyId": "cmx7njtns005iudty4dez58mm",
+    "legalForm": "SAS",
+    "vatNumber": "FR40303265045",
+    "billingAddressLines": ["1 rue du Port", "73000 Chambéry", "France"]
+  },
+  "payerCompanyId": "cmx7njtns005iudty4dez58mm",
+  "mentions": {
+    "vatOnDebits": false,
+    "operationCategory": "goods",
+    "earlyPaymentDiscount": "néant",
+    "recoveryIndemnityCents": 4000,
+    "latePenaltyRateBasisPoints": 1415
+  },
+  "lines": [
+    {
+      "label": "Remboursement",
+      "itemReference": "REMBOURSEMENT",
+      "unitCode": "H87",
+      "quantityThousandths": 1000,
+      "unitPriceMillicents": 379000,
+      "vatRate": 5.5,
+      "amountCents": 379
+    }
+  ],
+  "vatBreakdown": {
+    "vatCents": 21,
+    "categories": [
+      {
+        "rate": 5.5,
+        "charges": [],
+        "vatCents": 21,
+        "allowances": [],
+        "goodsHtCents": 379,
+        "taxableBaseCents": 379
+      }
+    ],
+    "totalCents": 400,
+    "chargesCents": 0,
+    "goodsHtCents": 379,
+    "allowancesCents": 0,
+    "taxableBaseCents": 379
+  },
+  "totalHtCents": 379,
+  "totalVatCents": 21,
+  "totalTtcCents": 400,
+  "deliveryAddress": null,
+  "paymentMeans": null,
+  "prepaidCents": null,
+  "paidOn": null,
+  "budgetCommitmentNumber": null,
+  "budgetCommitmentServiceCode": null,
+  "bodyVersion": 2,
+  "documentKey": "invoices/01M8QAT0K0XHXMD4ZZA70M4EHP/FA-LFD-2026-000002.pdf",
+  "documentSha256": "26e91c981cb4756ad447cf8c74261b171419d3ac6f8d8450adf21ec6d1e8a203",
+  "createdAt": "2026-12-03T14:30:47.021Z",
+  "orders": [
+    {
+      "orderId": "cmx7njtqc005nudtyuh112wxd",
+      "position": 0
+    }
+  ],
+  "references": [
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EJW",
+      "position": 0,
+      "reference": "ORD-1",
+      "buyerReference": null,
+      "receivedOn": "2026-11-28T00:00:00.000Z",
+      "pretaxCents": null,
+      "despatchAdviceNumbers": ["BL-1-1"],
+      "freeDelivery": null
+    }
+  ],
+  "corrects": {
+    "number": "FA-LFD-2026-000001"
+  }
+}

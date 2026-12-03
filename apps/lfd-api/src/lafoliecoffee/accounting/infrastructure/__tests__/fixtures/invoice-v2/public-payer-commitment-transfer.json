@@ -1,0 +1,114 @@
+{
+  "id": "01M8QAT0K0XHXMD4ZZA70M4EKK",
+  "legalEntityId": "01M8QAT0K0XHXMD4ZZA70M4EK1",
+  "number": "FA-LFD-2026-000001",
+  "invoicePrefix": "LFD",
+  "year": 2026,
+  "rank": 1,
+  "type": "380",
+  "correctsInvoiceId": null,
+  "issuedOn": "2026-11-30T00:00:00.000Z",
+  "dueOn": "2026-12-30T00:00:00.000Z",
+  "seller": {
+    "ics": "FR72ZZZ123456",
+    "rcs": "Chambéry B 552 100 554",
+    "name": "La Folie Douce",
+    "siren": "552100554",
+    "legalForm": "SAS",
+    "vatNumber": "FR89552100554",
+    "creditorBic": "BNPAFRPPXXX",
+    "addressLines": ["12 rue du Fournil", "73000 Chambéry", "FR"],
+    "creditorIban": "FR1420041010050500013M02606",
+    "legalEntityId": "01M8QAT0K0XHXMD4ZZA70M4EK1",
+    "shareCapitalCents": 1000000
+  },
+  "buyer": {
+    "name": "Caserne des Alpes",
+    "siren": "123400087",
+    "siret": "12340008700011",
+    "companyId": "cmx7njuhb005vudtyj29c7gno",
+    "legalForm": "public_state",
+    "vatNumber": "FR40303265045",
+    "billingAddressLines": ["1 rue du Port", "73000 Chambéry", "France"]
+  },
+  "payerCompanyId": "cmx7njuhb005vudtyj29c7gno",
+  "mentions": {
+    "vatOnDebits": false,
+    "operationCategory": "goods",
+    "earlyPaymentDiscount": "néant",
+    "recoveryIndemnityCents": 4000,
+    "latePenaltyRateBasisPoints": 1415
+  },
+  "lines": [
+    {
+      "label": "Croissant",
+      "itemReference": "VIE-001-1",
+      "unitCode": "H87",
+      "quantityThousandths": 40000,
+      "unitPriceMillicents": 200000,
+      "vatRate": 5.5,
+      "amountCents": 8000
+    }
+  ],
+  "vatBreakdown": {
+    "vatCents": 440,
+    "categories": [
+      {
+        "rate": 5.5,
+        "charges": [],
+        "vatCents": 440,
+        "allowances": [
+          {
+            "key": "company_discount",
+            "amountCents": 0
+          },
+          {
+            "key": "loyalty_voucher",
+            "amountCents": 0
+          }
+        ],
+        "goodsHtCents": 8000,
+        "taxableBaseCents": 8000
+      }
+    ],
+    "totalCents": 8440,
+    "chargesCents": 0,
+    "goodsHtCents": 8000,
+    "allowancesCents": 0,
+    "taxableBaseCents": 8000
+  },
+  "totalHtCents": 8000,
+  "totalVatCents": 440,
+  "totalTtcCents": 8440,
+  "deliveryAddress": null,
+  "paymentMeans": {
+    "code": "58"
+  },
+  "prepaidCents": null,
+  "paidOn": null,
+  "budgetCommitmentNumber": "1300012345",
+  "budgetCommitmentServiceCode": "SERV-RH",
+  "bodyVersion": 2,
+  "documentKey": "invoices/01M8QAT0K0XHXMD4ZZA70M4EK1/FA-LFD-2026-000001.pdf",
+  "documentSha256": "84aed01375a923ffbe5eb3a860137641ae8964708ab0d9d59e27555eee80650d",
+  "createdAt": "2026-12-03T14:30:47.821Z",
+  "orders": [
+    {
+      "orderId": "cmx7njukc0061udtyzjiat574",
+      "position": 0
+    }
+  ],
+  "references": [
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4EKK",
+      "position": 0,
+      "reference": "ORD-1",
+      "buyerReference": null,
+      "receivedOn": "2026-11-28T00:00:00.000Z",
+      "pretaxCents": 8000,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    }
+  ],
+  "corrects": null
+}
