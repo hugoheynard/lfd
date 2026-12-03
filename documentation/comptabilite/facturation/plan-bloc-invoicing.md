@@ -369,6 +369,35 @@ Gestes du bloc sur sa table, par ses routes (§ 2.1) : `setPrefix` (refusé
 une fois gelé, par le déclencheur comme aujourd'hui), `setPaymentTerms`,
 `setTransferDueDays`. Personne d'autre ne les appelle.
 
+### 3.5 Ce que le déménagement a tranché (2026-12-03, au bâti de B6)
+
+Quatre décisions que les paragraphes précédents ne prenaient pas :
+
+1. **Le canal porte une troisième demande, `openIssuer(legalEntityId)`**,
+   dans l'unité de travail de l'appelant. La déclaration d'une société
+   (`declare-legal-entity.handler.ts`, application) ouvre la ligne
+   `invoice_issuer` dans la même transaction, comme aujourd'hui ; ce n'est
+   pas un réglage (§ 3.4) mais la naissance de la ligne, et le bloc reste
+   seul à l'écrire.
+2. **Les refus restent dits tous ensemble.** L'application juge ses gardes
+   de bons ; si l'une échoue, elle lit `IssuanceReadiness` (les codes du
+   vendeur et de l'acheteur, sans écrire) et réunit les deux listes dans la
+   même `InvoiceIssuanceBlockedError` qu'aujourd'hui, dans le même ordre.
+   Si les gardes passent, un refus du bloc (`InvoiceRequestRefusedError`)
+   est traduit de même. Le staff lit les mêmes phrases.
+3. **Le corps ne connaît pas la commande.** L'agrégat `Invoice` du bloc
+   cite des références (§ 5.1), sans `orderId` ; il ne reçoit plus
+   `GuardedOrderReferences`, qui reste à l'application (la porte le
+   déroule en `references`). L'application recopie ses `invoice_order`
+   par rang, dans la même unité de travail (§ 3.2). L'arête
+   `invoice.ts → order-*-blocker` est coupée.
+4. **Le bloc possède ses types de parties.** `InvoiceSeller` et
+   `InvoiceBuyer` sont publiés par le canal ; le relevé de l'application
+   (`billing-statement.ts`) les réutilise ou garde les siens, au choix du
+   bâti, mais le bloc n'importe rien de l'application.
+   `InvoiceLineSubstitution`, propre à la v1, est copié figé dans
+   `legacy-v1/`.
+
 ## 4. Ce que le bloc sait répondre, et ce qu'il publie
 
 **Lectures nommées**, chacune avec la requête qu'aurait écrite l'appelant,
