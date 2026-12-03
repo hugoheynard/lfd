@@ -82,8 +82,10 @@ des blocs déjà en place.
 - **Publie** : le canal `Invoices` (`issue`, `credit`), synchrone, dans
   l'unité de travail de l'appelant ; des lectures nommées (factures d'un
   payeur, impayées, récap) ; les faits `invoice.*`.
-- **Lit** : `legal-entities`, `payment` (le sujet `"invoice"`), `mail`,
-  `staff`, `platform`.
+- **Lit** : `legal-entities`, `payment` (le sujet `"invoice"`), `staff`,
+  `platform`. Pas `mail` : l’e-mail « Votre facture » et ses destinataires
+  sont un savoir de l’annuaire, et restent à l’application
+  (`plan-bloc-invoicing.md` § 2.2).
 - **Ne sait pas** : ce qu'est une commande, un bon pointé, un client de
   l'annuaire. Il reçoit l'acheteur figé, sa sorte et un `payerRef` opaque.
 
