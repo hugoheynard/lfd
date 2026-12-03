@@ -7,7 +7,7 @@
 // `20261203160000_la_conversion_des_pieces_v1`. Gardé après le nettoyage.
 
 /// La conversion d'une pièce du corps v1 au corps v2, une fois
-/// (`documentation/comptabilite/facturation/plan-bloc-invoicing.md`, § 5.3) :
+/// (`documentation/comptabilite/facturation/le-bloc-invoicing.md`, § 5.1) :
 /// ce qui a été fait à une pièce émise, et sur quelle preuve. Écrite par
 /// `invoicing:convert-v1 --apply` dans la transaction de la conversion.
 /// Registre d'ajouts (`invoice_body_conversion_append_only`) ; aucun auteur —

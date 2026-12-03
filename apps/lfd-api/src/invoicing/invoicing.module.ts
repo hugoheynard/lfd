@@ -36,7 +36,7 @@ import { PrismaTransferInvoiceCandidates } from "./invoice/infrastructure/prisma
  * **Le bloc `invoicing`** — émet les factures et les avoirs pour qui les
  * demande, sans métier propre : une seule suite de numéros par société
  * émettrice, quelle que soit l'application qui vend
- * (`documentation/comptabilite/facturation/plan-bloc-invoicing.md`, § 2).
+ * (`documentation/comptabilite/facturation/le-bloc-invoicing.md`, § 1).
  *
  * **Global**, comme `mail` et `legal-entities` : un bloc métier n'a le droit
  * d'importer que le canal (`invoicing/channels/`), jamais ce module ; la

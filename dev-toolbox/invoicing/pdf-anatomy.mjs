@@ -1,6 +1,6 @@
 // **Ouvrir un PDF pour montrer en quoi deux factures diffèrent** — la moitié
 // pure de `pnpm tool invoicing:compare` (plan
-// `documentation/comptabilite/facturation/plan-bloc-invoicing.md`, § 9.1).
+// `documentation/comptabilite/facturation/le-bloc-invoicing.md`, § 8).
 //
 // Deux PDF qui diffèrent d'un octet ne disent rien à l'œil : leurs flux sont
 // compressés, et le XML Factur-X est une pièce jointe compressée elle aussi.

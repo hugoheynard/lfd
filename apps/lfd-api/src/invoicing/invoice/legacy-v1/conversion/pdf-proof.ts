@@ -5,7 +5,7 @@ import { pdfSkeleton, pdfStreams, type PdfStream } from "./pdf-streams.js";
 
 /**
  * **La preuve qu'un corps converti rend le document archivé**
- * (`plan-bloc-invoicing.md`, § 5.3), à deux niveaux :
+ * (`le-bloc-invoicing.md`, § 5.1), à deux niveaux :
  *
  * 1. `sha` — le rendu a l'empreinte exacte du document archivé ;
  * 2. `contenu` — l'empreinte diffère, mais chaque flux décompressé est

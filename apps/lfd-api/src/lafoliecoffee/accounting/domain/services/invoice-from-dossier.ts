@@ -39,7 +39,7 @@ export type DossierRequestInput = Omit<
 /**
  * Une demande de facture de l'application : ce que l'émission reçoit, et les
  * bons cités, au même rang que ses pièces citées, que l'application range
- * dans `invoice_order` une fois la pièce émise (`plan-bloc-invoicing.md`, § 3.5).
+ * dans `invoice_order` une fois la pièce émise (`le-bloc-invoicing.md`, § 2.1).
  */
 export interface OrderInvoiceRequest {
   readonly invoice: InvoiceRequest;
@@ -48,7 +48,7 @@ export interface OrderInvoiceRequest {
 
 /**
  * **La demande de facture d'un payeur, depuis son dossier calculé**
- * (`plan-bloc-invoicing.md`, § 3.1) : les gardes de bons jugées, les lignes
+ * (`le-bloc-invoicing.md`, § 2.1) : les gardes de bons jugées, les lignes
  * au corps v2, la ventilation reprise sans recalcul — ce que
  * {@link invoiceFromDossier} émet, sans numéro ni vendeur.
  *
@@ -122,7 +122,7 @@ export function invoiceFromDossier(input: InvoiceFromDossierInput): Invoice {
 
 /**
  * Une garde de bon a refusé : les manques des parties d'abord, puis ceux des
- * bons, dans une seule erreur (`plan-bloc-invoicing.md`, § 3.5, point 2).
+ * bons, dans une seule erreur (`le-bloc-invoicing.md`, § 2.1, point 2).
  */
 function blockedBy(
   parties: readonly InvoiceRequestRefusal[],

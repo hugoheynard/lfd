@@ -10,7 +10,7 @@ import {
 
 /**
  * **Les lignes du corps v2, composées par l'application**
- * (`documentation/comptabilite/facturation/plan-bloc-invoicing.md`, § 5.2).
+ * (`documentation/comptabilite/facturation/le-bloc-invoicing.md`, § 5).
  * Le corps v2 ne sait pas ce qu'est une commande : il reçoit des lignes
  * génériques et les textes qu'il imprime, tout écrits. C'est ici que les
  * mots du commerce deviennent ces textes :

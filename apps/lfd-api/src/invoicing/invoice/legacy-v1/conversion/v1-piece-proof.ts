@@ -5,7 +5,7 @@ import { translateV1State } from "../translate-v1-body.js";
 import { provePdf, sha256Of } from "./pdf-proof.js";
 
 /**
- * **Ce que l'outil conclut d'une pièce v1** (`plan-bloc-invoicing.md`,
+ * **Ce que l'outil conclut d'une pièce v1** (`le-bloc-invoicing.md`,
  * § 5.3) : prouvée par l'empreinte, prouvée par le contenu, convertie sans
  * preuve d'archive faute de document, ou non prouvée — avec sa première
  * différence.

@@ -3,7 +3,7 @@ import { inflateSync } from "node:zlib";
 
 /**
  * **Les flux d'un PDF rendu par `pdfkit`, dépliés** — la lecture que la
- * preuve « par le contenu » compare (`plan-bloc-invoicing.md`, § 5.3).
+ * preuve « par le contenu » compare (`le-bloc-invoicing.md`, § 5.1).
  * Lecture volontairement naïve, suffisante pour ce que `pdfkit` écrit : des
  * objets `N 0 obj << … >> stream … endstream`, compressés en FlateDecode ou
  * non (même lecture que `dev-toolbox/invoicing/pdf-anatomy.mjs`).

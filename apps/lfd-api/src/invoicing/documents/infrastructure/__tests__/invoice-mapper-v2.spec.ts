@@ -8,7 +8,7 @@ import { invoiceV2FixtureCases } from "./invoice-v2-fixture.js";
 
 /**
  * Le mapper lit les deux formes (`body_version` 1 et 2) ; l'émission
- * n'écrit que la v2 (`plan-bloc-invoicing.md`, § 9 B4b).
+ * n'écrit que la v2 (`le-bloc-invoicing.md`, § 9.1 B4b).
  */
 const [fixture] = invoiceV2FixtureCases();
 

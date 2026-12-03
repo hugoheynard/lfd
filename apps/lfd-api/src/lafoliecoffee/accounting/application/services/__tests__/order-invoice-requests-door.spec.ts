@@ -7,7 +7,7 @@ import { Invoices } from "../../../../../invoicing/channels/requests/invoices.js
 import { OrderInvoiceRequests } from "../order-invoice-requests.js";
 
 /**
- * **La porte unique des demandes** (`plan-bloc-invoicing.md`, § 3.3) : une
+ * **La porte unique des demandes** (`le-bloc-invoicing.md`, § 2.2) : une
  * seule classe de l'application dépend du canal des demandes (`Invoices`),
  * `OrderInvoiceRequests`.
  * Une autre qui l'injecterait demanderait une pièce sans passer par les

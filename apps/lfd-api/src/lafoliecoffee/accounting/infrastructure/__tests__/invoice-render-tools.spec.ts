@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { z } from "zod";
 
 /**
- * **Ce qui fige les octets d'un rendu** (`plan-bloc-invoicing.md`, § 5.3) :
+ * **Ce qui fige les octets d'un rendu** (`le-bloc-invoicing.md`, § 5.1) :
  * `pdfkit` épinglé exact, et les polices embarquées gardées par leur
  * empreinte. Une pièce émise se reprouve à l'octet tant qu'ils ne bougent
  * pas ; s'ils bougent, la conversion n'a plus que la preuve par le contenu.

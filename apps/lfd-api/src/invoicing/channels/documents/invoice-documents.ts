@@ -1,7 +1,7 @@
 import type { InvoiceDocument } from "../../documents/application/invoice-document-support.js";
 
 /**
- * **Le PDF d'une pièce émise** (`plan-bloc-invoicing.md`, § 4) : rendu une
+ * **Le PDF d'une pièce émise** (`le-bloc-invoicing.md`, § 3) : rendu une
  * fois, rangé, puis relu. L'abonné de l'application qui envoie « Votre
  * facture » l'appelle **avant** d'envoyer l'e-mail.
  *

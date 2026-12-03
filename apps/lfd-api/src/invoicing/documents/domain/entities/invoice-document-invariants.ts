@@ -5,7 +5,7 @@ import { assertLines } from "../../../invoice/domain/entities/invoice-invariants
 import type { InvoiceState } from "../../../invoice/domain/entities/invoice.types.js";
 
 /**
- * Les invariants des lignes v2 (`plan-bloc-invoicing.md`, § 5.2) : la même
+ * Les invariants des lignes v2 (`le-bloc-invoicing.md`, § 5) : la même
  * exigence que les lignes v1, dite sur la forme générique — un nom, une
  * quantité admise par son unité, des montants entiers positifs, une remise
  * de ligne complète ou absente, des textes non vides quand ils sont là.

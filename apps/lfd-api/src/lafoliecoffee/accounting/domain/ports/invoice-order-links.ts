@@ -3,7 +3,7 @@ import type { CitedOrder } from "../services/guarded-order-references.js";
 
 /**
  * **Le lien d'une pièce à ses commandes** (`invoice_order`), écrit par
- * l'application dans l'unité de travail de l'émission (`plan-bloc-invoicing.md`,
+ * l'application dans l'unité de travail de l'émission (`le-bloc-invoicing.md`,
  * § 3.5, point 3) : la pièce cite des références, l'application sait de
  * quelles commandes elles viennent.
  */

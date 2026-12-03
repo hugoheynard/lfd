@@ -1,6 +1,6 @@
 /**
  * **La scène de la comparaison des factures** (`test/invoicing-compare.e2e-spec.ts`,
- * plan `documentation/comptabilite/facturation/plan-bloc-invoicing.md`, § 9.1).
+ * plan `documentation/comptabilite/facturation/le-bloc-invoicing.md`, § 8).
  *
  * La spec émet un jeu de pièces par le vrai chemin, puis l'outil
  * `pnpm tool invoicing:compare <ref>` la lance sur deux commits et compare

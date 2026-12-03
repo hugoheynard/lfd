@@ -4,7 +4,7 @@ import type { V1PieceOutcome } from "./v1-piece-proof.js";
 /**
  * **Le rapport de `invoicing:convert-v1`** : une ligne par pièce, puis le
  * compte par niveau de preuve. Une seule pièce non prouvée et l'outil ne
- * convertit rien (`plan-bloc-invoicing.md`, § 5.3).
+ * convertit rien (`le-bloc-invoicing.md`, § 5.1).
  */
 export function conversionReport(outcomes: readonly V1PieceOutcome[], dryRun: boolean): string {
   const lines = outcomes.map(outcomeLine);

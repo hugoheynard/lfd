@@ -7,7 +7,7 @@ import { toInvoiceState } from "../../../invoice/infrastructure/invoice.mapper.j
 import { invoiceV2FixtureCases } from "./invoice-v2-fixture.js";
 
 /**
- * **Le format v2 est figé par sa fixture** (`plan-bloc-invoicing.md`, § 9
+ * **Le format v2 est figé par sa fixture** (`le-bloc-invoicing.md`, § 9.1
  * B4a, § 10) : chaque corps v2 se lit par le mapper — strictement, une clé
  * de plus serait refusée — et se rend en un PDF identique à l'octet à celui
  * qu'il a rendu le jour où il a été figé. Un rendu de pièce v2 qui change

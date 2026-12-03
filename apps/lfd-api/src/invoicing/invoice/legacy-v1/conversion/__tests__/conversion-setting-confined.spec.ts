@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 /**
  * **La variable qui ouvre l'exception d'`invoice_immutable` ne sort pas de
- * l'outil** (`plan-bloc-invoicing.md`, § 5.3) : on la cherche dans tout
+ * l'outil** (`le-bloc-invoicing.md`, § 5.1) : on la cherche dans tout
  * `src/`, et elle n'apparaît que dans `legacy-v1/conversion/`, que rien de
  * servi n'importe. Un chemin de l'API qui la poserait pourrait réécrire une
  * pièce émise.

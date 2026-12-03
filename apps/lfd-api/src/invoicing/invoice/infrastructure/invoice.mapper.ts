@@ -97,7 +97,7 @@ function nullIfEmpty(value: string | undefined): string | null {
 /** Agrégat → données de création, bons compris. Le numéro se redécompose en préfixe, année et rang. */
 export function toInvoiceCreate(invoice: Invoice): Prisma.InvoiceUncheckedCreateInput {
   const state = invoice.toState();
-  // Une pièce naît au corps v2 (`plan-bloc-invoicing.md`, § 5) ; une v1 ne
+  // Une pièce naît au corps v2 (`le-bloc-invoicing.md`, § 5) ; une v1 ne
   // vient que d'une relecture, et ne se réécrit jamais.
   if (state.bodyVersion !== INVOICE_BODY_VERSION_V2) {
     throw new UnreadableInvoiceError(state.id, "un corps v1 ne s'émet plus");

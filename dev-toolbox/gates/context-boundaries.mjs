@@ -121,7 +121,7 @@ const BLOCK_OF = {
   //   n'importe que le socle (qui propose, qui confirme) et la plateforme ;
   //   les blocs qui le lisent passent par `legal-entities/channels/`.
   "legal-entities": "legal-entities",
-  // ▸ LA FACTURE (`documentation/comptabilite/facturation/plan-bloc-invoicing.md`,
+  // ▸ LA FACTURE (`documentation/comptabilite/facturation/le-bloc-invoicing.md`,
   //   § 2). Émet factures et avoirs pour qui le demande, sans métier propre.
   //   Il n'atteint que le socle, la plateforme et les canaux de la société
   //   et de l'encaissement ; le commerce l'atteint par `invoicing/channels/`
@@ -264,7 +264,7 @@ const ALLOWED = {
   // Le socle (l'autorisation de ses routes), la plateforme, la société
   // (l'identité imprimable) et l'encaissement (le règlement du sujet
   // `invoice`) par leurs canaux SEULEMENT ; aucun bloc métier, et pas `mail` :
-  // le bloc n'envoie aucun e-mail (`plan-bloc-invoicing.md`, § 2.1).
+  // le bloc n'envoie aucun e-mail (`le-bloc-invoicing.md`, § 1).
   invoicing: new Set(["staff", "platform", "legal-entities", "payment"]),
   platform: new Set([]),
   ops: new Set(["platform"]),
@@ -457,7 +457,7 @@ const PORT_SURFACE = {
   // INTERDIT : la société ne sait pas qui la lit.
   "lafoliecoffee→legal-entities": "legal-entities/channels/",
   // Le commerce demande une facture et lit ce que le bloc sait répondre par
-  // ce que `invoicing` déclare ET implémente (`plan-bloc-invoicing.md`, § 3–4).
+  // ce que `invoicing` déclare ET implémente (`le-bloc-invoicing.md`, § 2–3).
   // `invoicing → lafoliecoffee` reste INTERDIT : il ne sait pas qui facture.
   "lafoliecoffee→invoicing": "invoicing/channels/",
   // La facture lit la société et le règlement de son sujet par leurs canaux.

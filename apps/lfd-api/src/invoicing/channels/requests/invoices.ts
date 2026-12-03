@@ -5,7 +5,7 @@ import type {
 } from "../../invoice/domain/entities/invoice-request.js";
 
 /**
- * **Ce qu'une application demande à la facture** (`plan-bloc-invoicing.md`,
+ * **Ce qu'une application demande à la facture** (`le-bloc-invoicing.md`,
  * § 3). Chaque demande s'exécute **dans l'unité de travail de l'appelant** :
  * l'émission la rejoint, et un échec de l'appelant annule la pièce, numéro
  * compris (§ 6).

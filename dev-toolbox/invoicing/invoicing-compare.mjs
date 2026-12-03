@@ -1,7 +1,7 @@
 // pnpm tool invoicing:compare <ref> [--keep]
 //
 // **Rien ne change pour un client quand la facture sort de l'application** —
-// la preuve du plan `documentation/comptabilite/facturation/plan-bloc-invoicing.md`,
+// la preuve du plan `documentation/comptabilite/facturation/le-bloc-invoicing.md`,
 // § 9.1. La spec `apps/lfd-api/test/invoicing-compare.e2e-spec.ts` émet un jeu
 // de factures par le vrai chemin et écrit leurs PDF ; cet outil la lance sur
 // `<ref>` (le commit de B2 ou un commit postérieur : la spec n'existe pas

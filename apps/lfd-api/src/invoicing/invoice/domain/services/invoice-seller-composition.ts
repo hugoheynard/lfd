@@ -60,7 +60,7 @@ export interface ComposedInvoiceSeller {
 }
 
 /**
- * **Le vendeur composé par l'émission** (`plan-bloc-invoicing.md`, § 3.1) :
+ * **Le vendeur composé par l'émission** (`le-bloc-invoicing.md`, § 2.1) :
  * l'identité de la société et son compte créancier (`legal-entities`), et la
  * facturation de l'entité (`invoice_issuer`). Les mêmes champs que le
  * créancier figé du mandat imprimait sur la facture, et le même refus quand

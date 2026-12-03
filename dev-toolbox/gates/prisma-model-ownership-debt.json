@@ -1,5 +1,5 @@
 {
-  "$comment": "Modèles promis à un bloc qui ne les écrit pas encore (`declaredOwners`), et fichiers hors du bloc qui les touchent encore (`files`, dette décroissante : un fichier neuf échoue, un fichier nettoyé qui reste inscrit échoue). Depuis B5 (plan-bloc-invoicing.md, § 9), les tables de la facture sont déclarées au bloc `invoicing` : les lecteurs de l'application passent par ses lectures nommées (`invoicing/channels/readings/`), et ne reste ici que le lecteur des téléchargements du récapitulatif, que le canal remplacera. `invoice_order` est déclarée à l'application : personne ne l'écrit par son délégué (elle naît sous `invoice`), et sans propriétaire la porte ne verrait pas sa clé vers `invoice`. `foreignKeys` : les clés étrangères déclarées qui vont d'un bloc à un autre, chacune `{ key, since, reason }` (plan-bloc-invoicing.md, § 7).",
+  "$comment": "Modèles promis à un bloc qui ne les écrit pas encore (`declaredOwners`), et fichiers hors du bloc qui les touchent encore (`files`, dette décroissante : un fichier neuf échoue, un fichier nettoyé qui reste inscrit échoue). Depuis B5 (le-bloc-invoicing.md, § 9.1), les tables de la facture sont déclarées au bloc `invoicing` : les lecteurs de l'application passent par ses lectures nommées (`invoicing/channels/readings/`), et ne reste ici que le lecteur des téléchargements du récapitulatif, que le canal remplacera. `invoice_order` est déclarée à l'application : personne ne l'écrit par son délégué (elle naît sous `invoice`), et sans propriétaire la porte ne verrait pas sa clé vers `invoice`. `foreignKeys` : les clés étrangères déclarées qui vont d'un bloc à un autre, chacune `{ key, since, reason }` (le-bloc-invoicing.md, § 6).",
   "declaredOwners": {
     "invoice": {
       "block": "invoicing",
@@ -47,37 +47,37 @@
     {
       "key": "invoiceChorusDeposit.invoice → invoice",
       "since": "2026-12-03",
-      "reason": "Le journal des dépôts chorus d'une facture. Exception écrite de la carte cible (§ 2) et du plan-bloc-invoicing.md (§ 7) : une pièce ne se supprime jamais (ON DELETE RESTRICT, déclencheur invoice_immutable), le risque couvert est nul ; conséquence assumée, invoice.id et invoice.type ne changent pas."
+      "reason": "Le journal des dépôts chorus d'une facture. Exception écrite de la carte cible (§ 2) et de le-bloc-invoicing.md (§ 6) : une pièce ne se supprime jamais (ON DELETE RESTRICT, déclencheur invoice_immutable), le risque couvert est nul ; conséquence assumée, invoice.id et invoice.type ne changent pas."
     },
     {
       "key": "collectionBatchLineInvoice.invoice → invoice",
       "since": "2026-12-03",
-      "reason": "La facture qu'une ligne de lot de prélèvement encaisse. Exception écrite de la carte cible (§ 2) et du plan-bloc-invoicing.md (§ 7) : une pièce ne se supprime jamais (ON DELETE RESTRICT, déclencheur invoice_immutable), le risque couvert est nul ; conséquence assumée, invoice.id et invoice.type ne changent pas."
+      "reason": "La facture qu'une ligne de lot de prélèvement encaisse. Exception écrite de la carte cible (§ 2) et de le-bloc-invoicing.md (§ 6) : une pièce ne se supprime jamais (ON DELETE RESTRICT, déclencheur invoice_immutable), le risque couvert est nul ; conséquence assumée, invoice.id et invoice.type ne changent pas."
     },
     {
       "key": "invoiceOrder.invoice → invoice",
       "since": "2026-12-03",
-      "reason": "Les bons qu'une pièce porte (clé composite id, type). Exception écrite de la carte cible (§ 2) et du plan-bloc-invoicing.md (§ 7) : une pièce ne se supprime jamais (ON DELETE RESTRICT, déclencheur invoice_immutable), le risque couvert est nul ; conséquence assumée, invoice.id et invoice.type ne changent pas."
+      "reason": "Les bons qu'une pièce porte (clé composite id, type). Exception écrite de la carte cible (§ 2) et de le-bloc-invoicing.md (§ 6) : une pièce ne se supprime jamais (ON DELETE RESTRICT, déclencheur invoice_immutable), le risque couvert est nul ; conséquence assumée, invoice.id et invoice.type ne changent pas."
     },
     {
       "key": "invoiceMonthlyOutcome.invoice → invoice",
       "since": "2026-12-03",
-      "reason": "L'issue de clôture et la facture du mois qu'elle a émise. Exception écrite de la carte cible (§ 2) et du plan-bloc-invoicing.md (§ 7) : une pièce ne se supprime jamais (ON DELETE RESTRICT, déclencheur invoice_immutable), le risque couvert est nul ; conséquence assumée, invoice.id et invoice.type ne changent pas."
+      "reason": "L'issue de clôture et la facture du mois qu'elle a émise. Exception écrite de la carte cible (§ 2) et de le-bloc-invoicing.md (§ 6) : une pièce ne se supprime jamais (ON DELETE RESTRICT, déclencheur invoice_immutable), le risque couvert est nul ; conséquence assumée, invoice.id et invoice.type ne changent pas."
     },
     {
       "key": "cardInvoiceOutcome.invoice → invoice",
       "since": "2026-12-03",
-      "reason": "L'issue d'une facture carte. Exception écrite de la carte cible (§ 2) et du plan-bloc-invoicing.md (§ 7) : une pièce ne se supprime jamais (ON DELETE RESTRICT, déclencheur invoice_immutable), le risque couvert est nul ; conséquence assumée, invoice.id et invoice.type ne changent pas."
+      "reason": "L'issue d'une facture carte. Exception écrite de la carte cible (§ 2) et de le-bloc-invoicing.md (§ 6) : une pièce ne se supprime jamais (ON DELETE RESTRICT, déclencheur invoice_immutable), le risque couvert est nul ; conséquence assumée, invoice.id et invoice.type ne changent pas."
     },
     {
       "key": "refundCredit.creditNote → invoice",
       "since": "2026-12-03",
-      "reason": "L'avoir qu'un remboursement par carte constate. Exception écrite de la carte cible (§ 2) et du plan-bloc-invoicing.md (§ 7) : une pièce ne se supprime jamais (ON DELETE RESTRICT, déclencheur invoice_immutable), le risque couvert est nul ; conséquence assumée, invoice.id et invoice.type ne changent pas."
+      "reason": "L'avoir qu'un remboursement par carte constate. Exception écrite de la carte cible (§ 2) et de le-bloc-invoicing.md (§ 6) : une pièce ne se supprime jamais (ON DELETE RESTRICT, déclencheur invoice_immutable), le risque couvert est nul ; conséquence assumée, invoice.id et invoice.type ne changent pas."
     },
     {
       "key": "periodQuote.invoice → invoice",
       "since": "2026-12-03",
-      "reason": "La facture née d'un devis de période. Exception écrite de la carte cible (§ 2) et du plan-bloc-invoicing.md (§ 7) : une pièce ne se supprime jamais (ON DELETE RESTRICT, déclencheur invoice_immutable), le risque couvert est nul ; conséquence assumée, invoice.id et invoice.type ne changent pas."
+      "reason": "La facture née d'un devis de période. Exception écrite de la carte cible (§ 2) et de le-bloc-invoicing.md (§ 6) : une pièce ne se supprime jamais (ON DELETE RESTRICT, déclencheur invoice_immutable), le risque couvert est nul ; conséquence assumée, invoice.id et invoice.type ne changent pas."
     }
   ]
 }

@@ -3,7 +3,7 @@ import { InvoiceRequestRefusedError } from "../../../../invoicing/channels/reque
 import { blockerOfRefusal } from "./invoice-issuance-blockers.js";
 
 /**
- * **Le refus de l'émission, dit au staff** (`plan-bloc-invoicing.md`, § 3.5,
+ * **Le refus de l'émission, dit au staff** (`le-bloc-invoicing.md`, § 2.1,
  * point 2) : une `InvoiceRequestRefusedError` par codes devient la même
  * `InvoiceIssuanceBlockedError` qu'avant, avec ses phrases et dans le même
  * ordre. Toute autre erreur passe telle quelle.

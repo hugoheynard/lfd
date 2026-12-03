@@ -2,7 +2,7 @@ import { BusinessError } from "../../../../platform/shared/errors/app-error.js";
 
 /**
  * Les deux raisons pour lesquelles un avoir de remboursement ne s'émet pas
- * (`documentation/comptabilite/facturation/plan-bloc-invoicing.md`, § 3.2) :
+ * (`documentation/comptabilite/facturation/le-bloc-invoicing.md`, § 2.1) :
  * des CODES, que la demande lève avant de prendre un numéro et que
  * `OrderInvoiceRequests` traduit en signal. Des valeurs écrites dans aucun
  * journal : c'est la traduction qui l'est.

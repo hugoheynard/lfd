@@ -24,7 +24,7 @@ import { OrderInvoiceRequests } from "../order-invoice-requests.js";
 import { linkedOrderIds, MemoryInvoiceOrderLinks } from "./invoice-issuer-doubles.js";
 
 /**
- * **La porte des demandes de pièce** (`plan-bloc-invoicing.md`, § 3.2 et
+ * **La porte des demandes de pièce** (`le-bloc-invoicing.md`, § 2.1 et
  * § 3.3) : un avoir refusé par code devient le signal d'aujourd'hui, sans
  * numéro pris ni identifiant tiré ; un avoir accepté s'émet. Le jour du
  * fait n'est comparé à aucune horloge métier.

@@ -1,6 +1,6 @@
 /**
  * E2E — **le jeu de factures de la comparaison** (plan
- * `documentation/comptabilite/facturation/plan-bloc-invoicing.md`, § 9.1).
+ * `documentation/comptabilite/facturation/le-bloc-invoicing.md`, § 8).
  *
  * Chaque cas émet une pièce par le vrai chemin (routes, commandes, faits
  * durables), relit son PDF par la route du staff et, quand

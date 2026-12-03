@@ -10,7 +10,7 @@ export type ProvenPiece = Exclude<V1PieceOutcome, { readonly level: "non_prouvee
 
 /**
  * La variable de session qui ouvre l'exception de conversion dans
- * `invoice_immutable` (`plan-bloc-invoicing.md`, § 5.3). Elle n'apparaît
+ * `invoice_immutable` (`le-bloc-invoicing.md`, § 5.1). Elle n'apparaît
  * qu'ici, dans l'outil, et dans la migration
  * `20261203160000_la_conversion_des_pieces_v1` ; un test le vérifie.
  */

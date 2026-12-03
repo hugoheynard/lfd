@@ -1,6 +1,6 @@
 import { refuseNonLocalTarget } from "./local-target.js";
 
-/** Les deux modes de l'outil (`plan-bloc-invoicing.md`, § 5.3). */
+/** Les deux modes de l'outil (`le-bloc-invoicing.md`, § 5.1). */
 export interface ConversionOptions {
   readonly mode: "dry-run" | "apply";
   /** Le nom de la base distante, retapé ; `null` : cible locale seulement. */

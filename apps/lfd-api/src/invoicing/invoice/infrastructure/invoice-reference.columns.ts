@@ -12,7 +12,7 @@ import {
 
 /**
  * **Les pièces citées d'une facture** (`invoice_reference`, plan
- * `plan-bloc-invoicing.md` § 5.1) : une ligne par pièce citée, que le rendu
+ * `le-bloc-invoicing.md` § 5) : une ligne par pièce citée, que le rendu
  * lit. `invoice_order`, écrit par l'application au même rang, garde le lien
  * métier — l'identifiant de la commande — et la facture ne le relit pas.
  */

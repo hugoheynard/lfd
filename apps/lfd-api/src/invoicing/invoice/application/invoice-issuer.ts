@@ -26,7 +26,7 @@ import { InvoiceNumber } from "../../numbering/domain/value-objects/invoice-numb
 const TRIAL_RANK = 1;
 
 /**
- * **Émet une facture ou un avoir** (`plan-bloc-invoicing.md`, § 3) : compose
+ * **Émet une facture ou un avoir** (`le-bloc-invoicing.md`, § 2) : compose
  * le vendeur, juge la demande, prend le numéro, écrit la pièce et pose ses
  * faits, dans l'unité de travail de l'appelant (qu'il rejoint).
  *

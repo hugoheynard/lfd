@@ -352,7 +352,7 @@ const LEGAL_ENTITIES_ZONE = join(SRC, "legal-entities");
 
 /**
  * **La facture** (le bloc `invoicing/**`,
- * `documentation/comptabilite/facturation/plan-bloc-invoicing.md`, § 8) :
+ * `documentation/comptabilite/facturation/le-bloc-invoicing.md`, § 7) :
  * réglages de l'émetteur, émission, règlement déclaré. Tout `@CommandHandler`
  * y APPELLE `publishTraced` sous `UnitOfWork` : une pièce comptable émise ou
  * un préfixe changé sans trace ne se reconstitue plus. Armée avant que le

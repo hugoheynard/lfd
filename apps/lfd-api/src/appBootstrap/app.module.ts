@@ -314,7 +314,7 @@ import { DevImpersonation } from "../platform/auth/dev-impersonation.js";
     // La société qui vend et encaisse : le gel du titulaire, que la frappe
     // d'un mandat pose (`plan-legal-entities.md`, § 4.2).
     LegalEntitiesModule,
-    // La facture, émise pour qui la demande (`plan-bloc-invoicing.md`, § 2).
+    // La facture, émise pour qui la demande (`le-bloc-invoicing.md`, § 1).
     InvoicingModule,
     ShopCartModule,
     // La livraison : la flotte et le départ des tournées (lot 2 du plan de

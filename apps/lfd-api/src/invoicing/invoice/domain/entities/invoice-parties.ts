@@ -31,7 +31,7 @@ export interface InvoiceBudget {
  * Les refus des parties d'une facture, sans rien écrire : le vendeur, puis
  * l'acheteur, le moyen d'un payeur public, et son engagement. Les gardes de
  * bons n'y sont pas : elles sont jugées par l'application, qui réunit les
- * deux listes, celle-ci d'abord (`plan-bloc-invoicing.md`, § 3.5).
+ * deux listes, celle-ci d'abord (`le-bloc-invoicing.md`, § 2.1).
  */
 export function partyRefusals(
   sellerFacts: InvoiceSellerFacts | null,

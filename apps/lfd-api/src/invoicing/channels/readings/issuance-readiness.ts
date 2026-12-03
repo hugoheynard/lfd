@@ -21,7 +21,7 @@ export interface IssuanceReadinessQuery {
 }
 
 /**
- * **Ce qui manque aux parties d'une facture** (`plan-bloc-invoicing.md`,
+ * **Ce qui manque aux parties d'une facture** (`le-bloc-invoicing.md`,
  * § 3.5, point 2) : les codes du vendeur et de l'acheteur que l'émission
  * opposerait, dans le même ordre, sans rien écrire ni prendre de numéro.
  * L'application la lit quand une de ses gardes de bons refuse, pour dire

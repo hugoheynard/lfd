@@ -12,7 +12,7 @@ import type {
 import { v1CeilingCentsOf, v1LineNote, v1PrintedMention } from "./v1-frozen-wording.js";
 
 /**
- * **Le traducteur v1 → v2** (`plan-bloc-invoicing.md`, § 5.3) : pur, sans
+ * **Le traducteur v1 → v2** (`le-bloc-invoicing.md`, § 5.1) : pur, sans
  * perte pour le rendu. Seules les lignes changent de forme ; la tête et les
  * pièces citées (`invoice_reference`) sont les mêmes dans les deux formats.
  *

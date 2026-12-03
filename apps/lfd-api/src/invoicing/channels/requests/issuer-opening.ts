@@ -1,6 +1,6 @@
 /**
  * **La naissance des réglages d'émission d'une société**
- * (`plan-bloc-invoicing.md`, § 3.5, point 1) : la déclaration d'une société
+ * (`le-bloc-invoicing.md`, § 2.1, point 1) : la déclaration d'une société
  * ouvre sa ligne `invoice_issuer` dans la même transaction. Ce n'est pas un
  * réglage (§ 3.4) : seul le bloc écrit la ligne, l'appelant ne fait que
  * demander qu'elle existe.

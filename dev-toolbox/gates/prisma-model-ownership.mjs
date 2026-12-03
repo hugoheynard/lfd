@@ -116,7 +116,7 @@ const BLOCKS = new Set([
   //   modèle `LegalEntity` lui est DÉCLARÉ (`prisma-model-ownership-debt.json`),
   //   et ses lecteurs d'aujourd'hui y sont comptés en dette décroissante.
   "legal-entities",
-  // ▸ LA FACTURE (`plan-bloc-invoicing.md`, § 8). Armée AVANT que le bloc
+  // ▸ LA FACTURE (`le-bloc-invoicing.md`, § 7). Armée AVANT que le bloc
   //   reçoive son premier fichier : sans cette ligne, `src/invoicing/` serait
   //   ignoré, et les tables qu'il recevra seraient lisibles de partout.
   "invoicing",
@@ -327,7 +327,7 @@ const stale = [...declared].filter((key) => !used.has(key));
 
 /**
  * **Les clés étrangères déclarées qui traversent un propriétaire**
- * (`plan-bloc-invoicing.md`, § 7). Le propriétaire d'une table est son seul
+ * (`le-bloc-invoicing.md`, § 6). Le propriétaire d'une table est son seul
  * écrivain, ou le bloc qui lui est déclaré. Une clé qui va d'un bloc à un
  * autre couple leurs tables en base sans qu'aucun import ni aucune requête le
  * montre : chacune est inscrite dans `foreignKeys` de

@@ -3,7 +3,7 @@
 > 📐 **Plan v2.1, 2026-12-03, contredit deux fois par vitruve** — reste
 > 0 bloquant, 0 sérieux (§ 9). Ouvert sur `feat/invoicing` après
 > l'étape C de B6 (`8b2ecb15d`). Il suit le plan du bloc
-> ([`plan-bloc-invoicing.md`](plan-bloc-invoicing.md), § 11) et ne se bâtit
+> ([`le-bloc-invoicing.md`](le-bloc-invoicing.md), § 9.2) et ne se bâtit
 > **qu'après son B8** (Hugo, 2026-12-03 : « note-le, mais on finit d'abord
 > le plan d'origine »). Q1 tranchée par Hugo (§ 8).
 

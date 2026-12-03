@@ -13,7 +13,7 @@ import { creditNoteVentilationOf } from "../credit-note-request.js";
 
 /**
  * **L'avoir d'un remboursement refusé par code, avant tout numéro**
- * (`plan-bloc-invoicing.md`, § 3.2). Les dates ne sont comparées qu'entre elles.
+ * (`le-bloc-invoicing.md`, § 2.1). Les dates ne sont comparées qu'entre elles.
  */
 
 const TTC = breakdownOf(LINES).totalCents;

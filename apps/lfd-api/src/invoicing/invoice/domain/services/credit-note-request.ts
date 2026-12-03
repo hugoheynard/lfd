@@ -4,7 +4,7 @@ import { refundCreditNote, type RefundCreditNote } from "./refund-credit-note.js
 
 /**
  * **La ventilation d'un avoir de remboursement, ou son refus par code**
- * (`documentation/comptabilite/facturation/plan-bloc-invoicing.md`, § 3.2).
+ * (`documentation/comptabilite/facturation/le-bloc-invoicing.md`, § 2.1).
  * Pur, et appelé AVANT de prendre un numéro : un refus venu plus tard
  * avorterait la transaction de l'appelant, dont la boucle doit continuer.
  *

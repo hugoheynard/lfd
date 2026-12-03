@@ -1,6 +1,6 @@
 /**
  * E2E des **pièces citées d'une facture** (`invoice_reference`, plan
- * `documentation/comptabilite/facturation/plan-bloc-invoicing.md`, § 5.1,
+ * `documentation/comptabilite/facturation/le-bloc-invoicing.md`, § 5,
  * § 10, lot B3).
  *
  * Ce que seul le vrai SQL prouve : l'émission écrit une pièce citée par bon

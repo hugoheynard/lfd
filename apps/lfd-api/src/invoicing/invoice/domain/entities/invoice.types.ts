@@ -20,7 +20,7 @@ export type InvoiceTypeCode = typeof COMMERCIAL_INVOICE | typeof CREDIT_NOTE;
 /**
  * Le vendeur figé, recopié de l'entité au jour de l'émission : son identité,
  * son ICS et le compte où l'argent arrive. Propre au corps de la facture
- * (`plan-bloc-invoicing.md`, § 3.5, point 4) ; l'arrêté de l'application a
+ * (`le-bloc-invoicing.md`, § 2.1, point 4) ; l'arrêté de l'application a
  * le sien, de même forme.
  */
 export interface InvoiceSeller {
@@ -223,7 +223,7 @@ export interface InvoicePrepayment {
 
 /**
  * Tout ce que la facture fige, sauf ses lignes — la part du corps dont la
- * forme est la même en v1 et en v2 (`plan-bloc-invoicing.md`, § 5). Le
+ * forme est la même en v1 et en v2 (`le-bloc-invoicing.md`, § 5). Le
  * rendu ne lit que cette part et les lignes v2 (`InvoiceDocument`).
  */
 export interface InvoiceHead {
@@ -269,7 +269,7 @@ export interface InvoiceStateV1 extends InvoiceHead {
   readonly lines: readonly InvoiceLineInput[];
 }
 
-/** Le format du corps que l'émission écrit (`plan-bloc-invoicing.md`, § 5). */
+/** Le format du corps que l'émission écrit (`le-bloc-invoicing.md`, § 5). */
 export const INVOICE_BODY_V2 = 2;
 
 /** Une pièce au corps v2 : des lignes génériques, celles que le rendu imprime. */

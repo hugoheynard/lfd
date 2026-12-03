@@ -4,7 +4,7 @@ import { deflateSync } from "node:zlib";
 import { provePdf, sha256Of } from "../pdf-proof.js";
 
 /**
- * La preuve à deux niveaux (`plan-bloc-invoicing.md`, § 5.3) sur des PDF
+ * La preuve à deux niveaux (`le-bloc-invoicing.md`, § 5.1) sur des PDF
  * minimaux de la forme qu'écrit `pdfkit` : des objets à flux FlateDecode.
  */
 function stream(object: number, dictionary: string, content: string, level = 6): string {

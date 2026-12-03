@@ -80,9 +80,15 @@ compte actif sans SIREN reste actif.
 
 ## L'agrégat `Invoice`
 
+L'agrégat vit dans le bloc `invoicing`
+([`le-bloc-invoicing.md`](le-bloc-invoicing.md)) :
 `invoicing/invoice/domain/entities/invoice.ts` (+ `invoice.types.ts`,
-`invoice-invariants.ts`, `invoice-parties.ts`), `value-objects/invoice-number.ts`,
-`value-objects/invoice-quantity.ts`, `services/invoice-from-dossier.ts`.
+`invoice-invariants.ts`, `invoice-parties.ts`),
+`invoicing/numbering/domain/value-objects/invoice-number.ts`,
+`invoicing/invoice/domain/value-objects/invoice-quantity.ts`. La
+constitution d'une facture à partir des bons reste à l'application
+(`lafoliecoffee/accounting/domain/services/invoice-from-dossier.ts`), qui la
+demande par `invoicing/channels/`.
 
 - **Numéro** `FA-<préfixe>-<année>-<6 chiffres>` (ex. `FA-LFD-2026-000001`,
   lot ZA de [`plan-zero-faille.md`](plan-zero-faille.md)), avoirs dans la même

@@ -5,7 +5,7 @@ import type { InvoiceDocumentLine } from "../domain/entities/invoice-document.ty
 import { INVOICE_UNIT_CODES } from "../../invoice/domain/value-objects/invoice-unit.js";
 
 /**
- * **La colonne `lines` au format v2** (`plan-bloc-invoicing.md`, § 5.2),
+ * **La colonne `lines` au format v2** (`le-bloc-invoicing.md`, § 5),
  * écrite et relue champ à champ, comme la v1 (`invoice-json.ts`) : un champ
  * ajouté au domaine n'entre pas dans une pièce sans qu'on l'ait décidé.
  *

@@ -40,7 +40,7 @@ class ConvertV1ToolModule {}
 /**
  * **`pnpm tool invoicing:convert-v1 --dry-run | --apply`** — relit chaque
  * facture au corps v1, la traduit en v2, la rend en mémoire et la compare à
- * son document archivé (`documentation/comptabilite/facturation/plan-bloc-invoicing.md`,
+ * son document archivé (`documentation/comptabilite/facturation/le-bloc-invoicing.md`,
  * § 5.3). `--apply` convertit ensuite chaque pièce, ou aucune si une seule
  * n'est pas prouvée ; `--logo-out <dossier>` y ressort alors le logo archivé
  * des pièces « logo changé ». Sortie 0 : zéro différence ; 1 : au moins une

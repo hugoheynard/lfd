@@ -7,7 +7,7 @@ import {
 } from "../guarded-order-references.js";
 
 /**
- * **Les gardes de bons, une fois par chemin** (`plan-bloc-invoicing.md`,
+ * **Les gardes de bons, une fois par chemin** (`le-bloc-invoicing.md`,
  * § 3.3) : les bons au compte jugent livré, soldé, pointé et rattrapage en
  * attente ; la facture carte, livré seulement. Les pièces citées sortent
  * sans les faits des gardes. Les dates ne sont comparées à aucune horloge.

@@ -222,7 +222,7 @@ describe("le Factur-X d'un complément de remplacement", () => {
   });
 });
 
-describe("le plafond composé par l'application (`plan-bloc-invoicing.md`, § 5.2)", () => {
+describe("le plafond composé par l'application (`le-bloc-invoicing.md`, § 5)", () => {
   const { invoice } = simulateInvoiceDossier([origin(), supplement()]);
   const commerce = invoice.lines.filter((l) => l.substitution !== undefined);
   const composed = invoiceDocumentLinesOf(commerce, invoice.vat);

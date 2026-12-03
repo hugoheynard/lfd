@@ -3,7 +3,7 @@
  * scènes n'ont pas sous cette forme : livraison offerte au franco, remises,
  * remplacement d'article, payeur public, carte acquittée et son avoir
  * (`test/invoicing-compare.e2e-spec.ts`, plan
- * `documentation/comptabilite/facturation/plan-bloc-invoicing.md`, § 9.1).
+ * `documentation/comptabilite/facturation/le-bloc-invoicing.md`, § 8).
  *
  * Toutes passent par les routes et les commandes de la production ; l'instant
  * est celui de l'horloge fixe de la scène, jamais celui du mur.

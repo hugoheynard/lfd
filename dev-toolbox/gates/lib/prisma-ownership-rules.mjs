@@ -12,7 +12,7 @@
  * - **les clés étrangères déclarées** dans le schéma : une clé qui va d'une
  *   table d'un bloc vers celle d'un autre est une frontière franchie en base,
  *   que ni le graphe d'imports ni les requêtes ne montrent
- *   (`plan-bloc-invoicing.md`, § 7).
+ *   (`le-bloc-invoicing.md`, § 6).
  */
 
 function escapeRegExp(text) {

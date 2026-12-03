@@ -10,7 +10,7 @@ import { archivedLogoOf } from "../archived-logo.js";
 import { provePdf, sha256Of } from "../pdf-proof.js";
 
 /**
- * **Le geste de sortie « logo changé »** (`plan-bloc-invoicing.md`, § 5.3) :
+ * **Le geste de sortie « logo changé »** (`le-bloc-invoicing.md`, § 5.1) :
  * le logo ressorti d'un document archivé, redéposé, rend un document que la
  * preuve accepte — même place, même mode ; seules les données de l'image
  * peuvent différer. Les logos sont fabriqués ici, en trois modes.

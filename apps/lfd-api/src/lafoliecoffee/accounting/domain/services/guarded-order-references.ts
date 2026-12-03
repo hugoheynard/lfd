@@ -10,7 +10,7 @@ import { orderProposalBlockers } from "./order-proposal-blocker.js";
 
 /**
  * **Les gardes de bons, jugées une fois, avant toute demande de facture**
- * (`documentation/comptabilite/facturation/plan-bloc-invoicing.md`, § 3.3).
+ * (`documentation/comptabilite/facturation/le-bloc-invoicing.md`, § 2.2).
  *
  * Une demande de facture ne prend pas des bons, elle prend des
  * `GuardedOrderReferences`, que seul {@link guardOrders} fabrique : un
@@ -37,7 +37,7 @@ export type CardOrderGuardFacts = Readonly<Record<never, never>>;
 /**
  * Un bon cité : la pièce que la facture imprime, et la commande qu'elle
  * désigne — l'identifiant ne quitte pas l'application, qui le range dans
- * `invoice_order` au rang de la pièce (`plan-bloc-invoicing.md`, § 3.5).
+ * `invoice_order` au rang de la pièce (`le-bloc-invoicing.md`, § 2.1).
  */
 export type CitedOrder = InvoiceOrderReference & { readonly orderId: string };
 

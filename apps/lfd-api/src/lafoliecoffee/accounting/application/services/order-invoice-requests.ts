@@ -45,7 +45,7 @@ export type OrderCreditNoteOutcome =
 
 /**
  * **La seule porte par laquelle l'application demande une pièce**
- * (`documentation/comptabilite/facturation/plan-bloc-invoicing.md`, § 3.3).
+ * (`documentation/comptabilite/facturation/le-bloc-invoicing.md`, § 2.2).
  * Aucune autre classe n'injecte l'émetteur : un test d'architecture le tient
  * (`__tests__/order-invoice-requests-door.spec.ts`).
  *

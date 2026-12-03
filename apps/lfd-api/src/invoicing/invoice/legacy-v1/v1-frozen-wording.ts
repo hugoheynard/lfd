@@ -1,7 +1,7 @@
 import type { InvoiceVatBreakdown } from "@lfd/money";
 
 /**
- * **Les textes que le corps v1 ne portait pas, figés ici** (`plan-bloc-invoicing.md`,
+ * **Les textes que le corps v1 ne portait pas, figés ici** (`le-bloc-invoicing.md`,
  * § 5.3) : une pièce v1 garde un remplacement sous forme de données
  * (`supplementReference`, `phrase`), et le rendu d'aujourd'hui en tirait ses
  * phrases. Le corps v2 porte les phrases elles-mêmes ; pour qu'une pièce v1

@@ -3,7 +3,7 @@ import type { InvoiceRequestRefusal } from "../services/invoice-request-refusals
 
 /**
  * **La demande de facture est refusée**, par codes, tous ensemble
- * (`plan-bloc-invoicing.md`, § 3.1). Levée avant de prendre un numéro.
+ * (`le-bloc-invoicing.md`, § 2.1). Levée avant de prendre un numéro.
  * L'application la traduit en `InvoiceIssuanceBlockedError`, avec les
  * phrases qui renvoient à ses écrans ; ce message-ci ne sert qu'au journal
  * technique d'un appelant qui l'aurait laissée passer.

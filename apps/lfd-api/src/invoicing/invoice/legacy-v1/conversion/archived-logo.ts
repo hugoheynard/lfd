@@ -4,7 +4,7 @@ import { crc32, deflateSync } from "node:zlib";
 import { pdfStreams, type PdfStream } from "./pdf-streams.js";
 
 /**
- * **Le logo d'un document archivé, ressorti en fichier** (`plan-bloc-invoicing.md`,
+ * **Le logo d'un document archivé, ressorti en fichier** (`le-bloc-invoicing.md`,
  * § 5.3, « logo changé »). L'ancien fichier n'existe plus au stockage (la clé
  * du logo est unique, écrasée à chaque dépôt) : l'image est relue dans le PDF
  * archivé et réécrite en un fichier qu'on redépose sur la fiche de la

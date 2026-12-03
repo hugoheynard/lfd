@@ -4,7 +4,7 @@ import { translateV1Document } from "../../../invoice/legacy-v1/translate-v1-bod
 
 /**
  * **Ce que le rendu lit d'une pièce** : son corps v2 — tel quel pour une
- * pièce v2, traduit pour une pièce v1 (`plan-bloc-invoicing.md`, § 5.3).
+ * pièce v2, traduit pour une pièce v1 (`le-bloc-invoicing.md`, § 5.1).
  * Le rendu ne connaît pas d'autre forme.
  */
 export function invoiceDocumentOf(state: InvoiceState): InvoiceDocument {

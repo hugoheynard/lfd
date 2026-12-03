@@ -10,7 +10,7 @@ import type {
  * **La phrase d'un refus de l'émission** : le code vient de la demande
  * refusée (`invoice-request-refusals.ts`), la phrase renvoie aux écrans de
  * l'application — c'est elle qui sait où l'on corrige
- * (`plan-bloc-invoicing.md`, § 3.1 et § 3.5).
+ * (`le-bloc-invoicing.md`, § 2.1).
  */
 export function phraseOfRefusal<C extends InvoiceRequestRefusalCode>(
   refusal: InvoiceRequestRefusal<C>,

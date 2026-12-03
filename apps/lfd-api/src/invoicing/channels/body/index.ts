@@ -7,7 +7,7 @@
  * L'agrégat `Invoice` ne sort qu'en **type** : une application le lit (ses
  * getters, `toState()`), elle ne le construit pas — une pièce naît par
  * `Invoices.issue` ou se relit par `invoicesOfRecords`
- * (`documentation/comptabilite/facturation/plan-bloc-invoicing.md`, § 3–4).
+ * (`documentation/comptabilite/facturation/le-bloc-invoicing.md`, § 2–3).
  */
 export type {
   Invoice,

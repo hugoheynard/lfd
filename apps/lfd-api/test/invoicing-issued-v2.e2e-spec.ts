@@ -1,6 +1,6 @@
 /**
  * E2E — **chaque corps émis valide contre la fixture v2** (plan
- * `documentation/comptabilite/facturation/plan-bloc-invoicing.md`, § 9 B4b).
+ * `documentation/comptabilite/facturation/le-bloc-invoicing.md`, § 9.1 B4b).
  *
  * Chaque cas du jeu de la comparaison (§ 9.1) émet une pièce par le vrai
  * chemin, désormais au corps v2 : elle se relit par le schéma strict (aucun

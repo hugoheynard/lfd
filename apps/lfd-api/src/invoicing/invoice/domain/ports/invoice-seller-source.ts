@@ -2,7 +2,7 @@ import type { ComposedInvoiceSeller } from "../services/invoice-seller-compositi
 
 /**
  * **Le vendeur d'une facture, lu par l'émission** dans l'unité de travail de
- * l'appelant (`plan-bloc-invoicing.md`, § 3.1) : l'application ne le compose
+ * l'appelant (`le-bloc-invoicing.md`, § 2.1) : l'application ne le compose
  * plus, elle nomme l'entité.
  */
 export abstract class InvoiceSellerSource {

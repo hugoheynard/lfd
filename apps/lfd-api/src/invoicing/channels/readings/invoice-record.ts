@@ -4,7 +4,7 @@
  *
  * Les colonnes JSON (`buyer`, `seller`, `lines`…) sortent telles qu'elles
  * sont écrites : la forme du corps et sa relecture stricte restent, jusqu'au
- * déménagement de l'agrégat, au code qui l'émet (`plan-bloc-invoicing.md`,
+ * déménagement de l'agrégat, au code qui l'émet (`le-bloc-invoicing.md`,
  * § 9, B6). Les jours (`DATE`) sortent à minuit UTC, comme Prisma les rend.
  */
 export interface InvoiceHeader {

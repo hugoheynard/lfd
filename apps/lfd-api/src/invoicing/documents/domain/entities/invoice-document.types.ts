@@ -2,7 +2,7 @@ import type { InvoiceUnitCode } from "../../../invoice/domain/value-objects/invo
 import type { InvoiceHead } from "../../../invoice/domain/entities/invoice.types.js";
 
 /**
- * **Le corps v2 d'une pièce** (`documentation/comptabilite/facturation/plan-bloc-invoicing.md`,
+ * **Le corps v2 d'une pièce** (`documentation/comptabilite/facturation/le-bloc-invoicing.md`,
  * § 5.2) : des lignes qui ne parlent plus de commande. Ce que le papier et le
  * Factur-X impriment y est écrit en toutes lettres par qui émet ; le rendu
  * n'y ajoute que les mots génériques d'EN 16931 (la remise de ligne).

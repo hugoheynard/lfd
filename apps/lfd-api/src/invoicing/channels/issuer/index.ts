@@ -2,7 +2,7 @@
  * **Les réglages de l'émetteur, en lecture** — les conditions de paiement,
  * le délai du virement et leurs bornes, que la fiche d'une société affiche
  * et que l'application cite dans ses phrases de refus. Seul le bloc les
- * écrit (`plan-bloc-invoicing.md`, § 3.4) : l'agrégat ne sort qu'en type.
+ * écrit (`le-bloc-invoicing.md`, § 2.1) : l'agrégat ne sort qu'en type.
  */
 export type {
   InvoiceIssuerSettings,

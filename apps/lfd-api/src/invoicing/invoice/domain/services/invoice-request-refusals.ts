@@ -13,7 +13,7 @@ import {
 import { addressCountryCode } from "../../../documents/domain/services/facturx-parties.js";
 
 /**
- * **Ce que l'émission refuse d'une demande, par codes** (`plan-bloc-invoicing.md`,
+ * **Ce que l'émission refuse d'une demande, par codes** (`le-bloc-invoicing.md`,
  * § 3.1) : les invariants de toute facture — vendeur en service et complet,
  * préfixe posé, acheteur complet, payeur public au virement et avec son
  * engagement. Un code porte ce qu'il faut pour dire le manque (un nom, les

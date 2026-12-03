@@ -7,7 +7,7 @@ import { z } from "zod";
 import type { InvoiceRow } from "../../../invoice/infrastructure/invoice.mapper.js";
 
 /**
- * **La fixture du format v2** (`plan-bloc-invoicing.md`, § 9 B4a) : un
+ * **La fixture du format v2** (`le-bloc-invoicing.md`, § 9.1 B4a) : un
  * fichier par cas du jeu de la comparaison (§ 9.1) — la ligne `invoice`
  * telle que la conversion l'écrirait, pièces citées comprises — et, à côté,
  * le PDF que ce corps rend. Tirée du vrai chemin d'émission quand il

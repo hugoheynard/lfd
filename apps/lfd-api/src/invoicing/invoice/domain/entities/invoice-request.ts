@@ -2,7 +2,7 @@ import type { Invoice, IssueInvoiceInput } from "./invoice.js";
 import type { InvoiceOrderReference } from "./invoice.types.js";
 
 /**
- * **Ce qu'une application demande pour une facture** (`plan-bloc-invoicing.md`,
+ * **Ce qu'une application demande pour une facture** (`le-bloc-invoicing.md`,
  * § 3.1) : tout ce que la pièce fige, sauf son numéro et son vendeur — le
  * vendeur est composé par l'émission depuis `legalEntityId`, le numéro pris
  * dans la séquence de l'entité. Les gardes de bons ont été jugées avant.

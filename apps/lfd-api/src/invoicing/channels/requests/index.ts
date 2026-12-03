@@ -2,7 +2,7 @@
  * **Ce que les applications demandent à la facture** — émettre, juger une
  * demande, créditer, ouvrir l'émetteur d'une société — et ce qu'elles
  * reçoivent en retour : les refus par codes, que l'application traduit en
- * phrases (`plan-bloc-invoicing.md`, § 3).
+ * phrases (`le-bloc-invoicing.md`, § 2).
  */
 export { Invoices } from "./invoices.js";
 export { IssuerOpening } from "./issuer-opening.js";

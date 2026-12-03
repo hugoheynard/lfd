@@ -6,7 +6,7 @@
 > 📝 **Plan à valider par Hugo** (écrit le 2026-12-02). Aucune ligne n'est
 > bâtie. Il touche l'argent, la TVA et une migration : il passe par `vitruve`
 > avant Hugo (CLAUDE.md, § 9 bis). **v3 (même jour)** : posée sur le bloc
-> `invoicing` ([`plan-bloc-invoicing.md`](plan-bloc-invoicing.md)), dont elle
+> `invoicing` ([`le-bloc-invoicing.md`](le-bloc-invoicing.md)), dont elle
 > attend le lot B5 ; v3.1 : elle vit dans l'application, pas dans le bloc
 > (§ 7.4 du plan du bloc). **v2 après `vitruve`** (même jour) :
 > trois bloquants corrigés — l'acheteur ponctuel a un identifiant au lieu
@@ -114,7 +114,7 @@ comptable.
 **La facture libre est une source de l'application**
 (`lafoliecoffee/accounting/manual-invoicing/`), qui appelle le canal du bloc
 `invoicing` après son lot B5
-([`plan-bloc-invoicing.md`](plan-bloc-invoicing.md)). Le bloc émet alors une
+([`le-bloc-invoicing.md`](le-bloc-invoicing.md)). Le bloc émet alors une
 facture **sans connaître de commande** : la facture libre n'a pas besoin
 d'une fabrique à part ni d'une colonne `origin`. Elle est une demande comme
 une autre, dont l'appelant est le staff (`issuer = "staff"`) et qui ne cite

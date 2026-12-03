@@ -17,7 +17,7 @@
  *
  * Une jointure entre les tables du bloc et celles d'une application se coupe
  * en deux : l'application lit ses tables, en tire des identifiants, et
- * demande ici. Cf. `documentation/comptabilite/facturation/plan-bloc-invoicing.md`, § 4.
+ * demande ici. Cf. `documentation/comptabilite/facturation/le-bloc-invoicing.md`, § 3.
  */
 export { BuyerFormInvoices, type BuyerFormInvoicesQuery } from "./buyer-form-invoices.js";
 export { EntityYearInvoices } from "./entity-year-invoices.js";

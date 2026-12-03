@@ -1,6 +1,6 @@
 /**
  * E2E — **la conversion des pièces v1** (`invoicing:convert-v1`, plan
- * `documentation/comptabilite/facturation/plan-bloc-invoicing.md`, § 5.3).
+ * `documentation/comptabilite/facturation/le-bloc-invoicing.md`, § 5.1).
  *
  * Deux pièces v1 sont posées comme l'émission les écrivait avant le corps
  * v2 : l'une avec son document rendu et archivé par la route du staff,

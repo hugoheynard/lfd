@@ -17,7 +17,7 @@ import { v1Euros } from "../../../../invoicing/channels/__tests__/legacy-v1-fixt
 import { legacyV1State } from "../../../../invoicing/channels/__tests__/legacy-v1-fixtures.js";
 
 /**
- * Le traducteur v1 → v2 (`plan-bloc-invoicing.md`, § 5.3) : tout ce que le
+ * Le traducteur v1 → v2 (`le-bloc-invoicing.md`, § 5.1) : tout ce que le
  * rendu v1 imprimait se retrouve, en toutes lettres, dans le corps v2.
  */
 const PHRASE = "Remplacement de 2 × Croissant (ORD-1)";

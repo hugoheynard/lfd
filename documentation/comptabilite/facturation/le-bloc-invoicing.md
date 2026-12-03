@@ -1,0 +1,395 @@
+# Le bloc `invoicing` — la facture, émise pour qui la demande
+
+> ✅ **Doc d'état** (2026-12-03), étape 2 de la
+> [carte cible](carte-cible-facturation.md). Bâtie sur `feat/invoicing`,
+> **pas encore dans `dev`** : elle y entrera par les deux déploiements du
+> § 9. La conversion des pièces v1 (C) et le nettoyage (B8) restent à faire.
+
+# Partie 1 — En simple
+
+La loi impose **une seule suite de numéros sans trou par société
+émettrice**, quelle que soit l'application qui vend. La facture vit donc
+dans un bloc à part, `invoicing`, sans métier propre — comme `mail` et
+`payment`. Une application ne fabrique plus une facture : elle **en
+demande une**.
+
+```mermaid
+flowchart LR
+  LFC["La Folie Coffee<br/>facture du mois, facture carte,<br/>avoir de remboursement, devis de période"] -->|demande une facture ou un avoir| INV
+  EV["demain : d'autres applications"] -.->|demandera| INV
+  INV["invoicing<br/>préfixe et compteur, facture, avoir,<br/>PDF, Factur-X, règlement déclaré"]
+  INV -->|lit la société| LE["legal-entities"]
+  INV -->|sujet « invoice »| PAY["payment"]
+  INV -.->|faits invoice.*| LFC
+  LFC -->|lit| R["lectures nommées<br/>du bloc"]
+```
+
+- **L'application dit quoi facturer et quand** : la société choisie,
+  l'acheteur figé, les lignes déjà chiffrées, les pièces à citer (commandes,
+  bons), les notes, le moyen de paiement. Elle reçoit la pièce numérotée.
+- **Le bloc lit lui-même la société** (nom, SIREN, adresse) dans
+  `legal-entities`, et ses propres réglages (préfixe, mentions, échéance du
+  virement) dans sa table `invoice_issuer`.
+- **Ce qui reste à l'application** : la constitution d'une facture à partir
+  des bons, les gardes de bons (livré, soldé, pointé, rattrapage en attente),
+  le sens de ses mots (« remplacement d'article »), l'e-mail « Votre
+  facture » et ses destinataires, et **qui a le droit de voir quelle
+  facture**.
+- **Rien n'a changé pour un client** : mêmes numéros, mêmes PDF, mêmes
+  e-mails, mêmes adresses d'API. Un outil le prouve, PDF contre PDF, à
+  l'octet (`pnpm tool invoicing:compare <ref>`, § 8).
+
+**Ce qui reste à faire** : convertir une fois, en production et sur ordre
+de Hugo, les quelques factures déjà émises dans l'ancienne forme du corps
+(« v1 »), puis retirer cette ancienne forme (§ 9).
+
+# Partie 2 — Technique
+
+Tout ce qui suit a été relu dans le code le 2026-12-03.
+
+## 1. L'arborescence
+
+```
+apps/lfd-api/src/invoicing/
+├── issuer/      invoice_issuer : préfixe et son gel, mentions, échéance au
+│                virement — l'agrégat InvoiceIssuerSettings, ses gestes, ses routes
+├── numbering/   le compteur, la prise de numéro sous FOR SHARE
+├── invoice/     l'agrégat Invoice (380 / 381), l'émission (InvoiceIssuer),
+│   │            l'avoir et sa ventilation, les pièces citées, le règlement
+│   │            déclaré, les téléchargements
+│   └── legacy-v1/   le traducteur du corps v1, figé ; conversion/ = l'outil
+├── documents/   PDF, Factur-X (XML, XMP, PDF/A-3), polices, stockage, rendu
+└── channels/    la seule surface qu'un autre bloc atteint (§ 2)
+```
+
+Le bloc n'importe que `staff` (l'autorisation de ses routes), `platform`, et
+les canaux de `legal-entities` (`PrintableIdentity`, le logo) et de
+`payment` (le règlement du sujet `"invoice"`). Il n'envoie aucun e-mail et
+n'importe aucun bloc métier ; `lafoliecoffee` ne l'atteint que par
+`invoicing/channels/` (`lint:context-boundaries`).
+
+**Ses tables**, toutes dans `public` : `invoice`, `invoice_number_counter`,
+`invoice_issuer`, `invoice_payment_declaration`, `invoice_document_download`,
+`invoice_reference` (§ 4) et `invoice_body_conversion` (§ 5). Elles sont
+déclarées au bloc dans `dev-toolbox/gates/prisma-model-ownership-debt.json`
+(`declaredOwners`), et aucun fichier hors du bloc ne les lit (la liste
+`files` est vide). `invoice_order` reste à l'application.
+
+**Ses routes**, aux adresses d'avant :
+
+| Route                                                                                                                    | Contrôleur                                       |
+| ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
+| `PUT admin/accounting/legal-entities/:id/{invoice-prefix,invoice-payment-terms,transfer-due-days}`                       | `issuer/http/admin-invoice-issuer.controller.ts` |
+| `GET admin/accounting/invoices/:invoiceId/pdf`, `POST …/payment-declarations`, `POST admin/accounting/invoice-downloads` | `invoice/http/admin-issued-pieces.controller.ts` |
+
+La liste, la fiche et la déclaration d'une société
+(`admin/accounting/legal-entities`) restent à l'application ; la fiche lit
+les réglages par `IssuerSettings` et les refus par `IssuanceReadiness`.
+
+## 2. Le canal
+
+| Dossier               | Ce qu'il porte                                                                                                                                |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `channels/requests/`  | `Invoices` (`check`, `issue`, `credit`), `IssuerOpening` (`openIssuer`), les demandes et les refus par codes                                  |
+| `channels/readings/`  | les lectures nommées (§ 3)                                                                                                                    |
+| `channels/facts/`     | les faits du bloc                                                                                                                             |
+| `channels/body/`      | les types du corps d'une pièce ; l'agrégat `Invoice` n'en sort qu'en **type**                                                                 |
+| `channels/documents/` | `InvoiceDocuments` (`ensureRendered`), le vocabulaire imprimé, les briques de mise en page (le devis de période s'en sert), `specimenInvoice` |
+| `channels/issuer/`    | les réglages de l'émetteur en lecture, leurs bornes et leurs erreurs                                                                          |
+
+### 2.1 Les demandes
+
+`Invoices` s'exécute **dans l'unité de travail de l'appelant** :
+`UnitOfWork.run` rejoint la transaction en cours, et la numérotation refuse
+d'être appelée hors d'une transaction. Un échec de l'appelant annule la
+pièce, numéro compris.
+
+```mermaid
+sequenceDiagram
+  participant A as application
+  participant I as invoicing
+  participant L as legal-entities
+  A->>A: ouvre l'unité de travail, verrouille ses bons, guardOrders
+  A->>I: Invoices.issue(demande)
+  I->>I: FOR SHARE sur invoice_issuer, prend le numéro
+  I->>L: PrintableIdentity (état validé)
+  I->>I: compose le vendeur, juge, écrit invoice et invoice_reference
+  I->>I: invoice.issued dans la boîte d'envoi
+  I-->>A: la pièce numérotée
+  A->>A: écrit invoice_order et ses issues
+  A->>A: validation (un échec annule tout, numéro compris)
+```
+
+- **`InvoiceRequest`** ne connaît ni commande ni vendeur : société,
+  jour, acheteur figé (sa sorte et un `payerRef` opaque), lignes, pièces
+  citées, notes, moyen de paiement, échéance, prépaiement, engagement
+  budgétaire, adresse de livraison. Le **vendeur** est composé par le bloc,
+  dans la transaction. Le **logo** est lu au rendu (sa clé est unique par
+  société et écrasée à chaque dépôt : la figer ne figerait pas l'image).
+- **Les refus** sont des codes (`seller_incomplete:vat_number`…), tous
+  ensemble, dans une `InvoiceRequestRefusedError` (409). Les phrases sont à
+  l'application, qui les traduit.
+- **`credit`** (l'avoir) recopie le vendeur et l'acheteur de la pièce
+  corrigée, retire la livraison offerte des références recopiées, et
+  ventile au bloc (`refundCreditNote`). Les avoirs antérieurs sont relus
+  dans la transaction de l'appelant. Un débordement est un code
+  (`credit_exceeds_remaining`, `credit_not_prepaid`,
+  `CreditNoteRequestRefusedError`), levé avant toute écriture et avant de
+  prendre un numéro.
+- **`IssuerOpening.openIssuer`** : la déclaration d'une société ouvre sa
+  ligne `invoice_issuer` dans la même transaction. Port à part : celui qui
+  déclare une société n'émet rien.
+
+### 2.2 La porte unique et les gardes de bons
+
+`OrderInvoiceRequests`
+(`lafoliecoffee/accounting/application/services/order-invoice-requests.ts`)
+est la **seule** classe de l'application qui injecte `Invoices`. Le test
+`order-invoice-requests-door.spec.ts` parcourt les fournisseurs de
+`AccountingModule` et échoue si une autre en dépend.
+
+Ses demandes de facture prennent des `GuardedOrderReferences`, type à
+constructeur privé que seul `guardOrders` fabrique
+(`domain/services/guarded-order-references.ts`). Chaque émetteur garde
+exactement ses gardes :
+
+| Chemin                                             | Gardes                                                                                                                                   |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| bons au compte (facture du mois, devis de période) | `ACCOUNT_ORDER_GUARDS` : reçu, soldé, pointé, rattrapage en attente — drapeaux obligatoires, `false` / `null` écrits par leur producteur |
+| facture carte                                      | `CARD_ORDER_GUARDS` : reçu seul                                                                                                          |
+
+L'avoir ne passe pas par les gardes, comme avant le déménagement. Les refus
+restent dits tous ensemble : si une garde échoue, l'application lit
+`IssuanceReadiness` et réunit les deux listes dans la même
+`InvoiceIssuanceBlockedError`, dans le même ordre ; un
+`InvoiceRequestRefusedError` du bloc est traduit de même.
+`OrderInvoiceRequests` intercepte les deux codes de l'avoir et rend le
+signal de l'application (`exceeds_invoice`, `account_invoice`).
+
+## 3. Les lectures nommées
+
+Un port étroit par capacité, chacun implémenté par la requête qu'aurait
+écrite l'appelant (`channels/readings/index.ts`) :
+
+| Lecture                     | Ce qu'elle répond                                                  |
+| --------------------------- | ------------------------------------------------------------------ |
+| `InvoiceById`               | le corps entier d'une ou plusieurs pièces                          |
+| `InvoiceHeaders`            | la tête de plusieurs pièces, par identifiant                       |
+| `PayerInvoices`             | les pièces d'un payeur ∪ les identifiants que l'appelant ajoute    |
+| `EntityYearInvoices`        | la suite des pièces d'une société pour une année                   |
+| `InvoiceRecap`              | les pièces émises entre deux jours                                 |
+| `IssuedCreditNotes`         | les avoirs émis dans une période (l'export des ventes)             |
+| `IssuerSettings`            | les réglages d'émission de plusieurs sociétés                      |
+| `IssuanceReadiness`         | ce qui manque aux parties d'une facture, sans émettre              |
+| `InvoiceDownloads`          | qui a téléchargé chaque pièce, et quand                            |
+| `BuyerFormInvoices`         | les factures dont l'acheteur a une forme juridique donnée (Chorus) |
+| `TransferInvoiceCandidates` | les factures au virement à rapprocher                              |
+
+S'y ajoutent `InvoicePaymentDeclarationsReader` et `invoicesOfRecords`, qui
+rebâtit l'agrégat depuis un enregistrement pour le lire par ses getters.
+
+**Une jointure entre une table du bloc et une table de l'application se
+coupe en deux** : l'application lit ses tables (`invoice_order`,
+`order_collection`, `invoice_chorus_deposit`…), en tire des identifiants, et
+demande au bloc.
+
+**Le mur de « Mes factures »** reste à l'application : une société voit une
+pièce dont elle est le payeur, **ou** dont un bon est passé par elle (un
+sous-compte). L'application calcule les identifiants visibles par sa
+jointure `invoice_order` × `orders`, demande la liste à `PayerInvoices`, et
+ne sert le détail ni le PDF qu'après la même fonction.
+
+## 4. Les faits et le rendu
+
+Par la boîte d'envoi, dans la transaction de l'émission
+(`channels/facts/`). Les valeurs sont des valeurs écrites et ne se
+renomment pas :
+
+- `invoice.issued`, `invoice.credit_note_issued`,
+  `invoice.document_rendered`, `invoice.document_render_failed` ;
+- les réglages de l'émetteur, sous le sujet `legal_entity` :
+  `legal_entity.invoice_payment_terms_changed`,
+  `legal_entity.transfer_due_days_changed`,
+  `legal_entity.invoice_prefix_set`.
+
+L'abonné `accounting.send-invoice-notice` reste à l'application : il
+appelle `InvoiceDocuments.ensureRendered(invoiceId)` (idempotent) **avant**
+d'envoyer l'e-mail. Le rendu des avoirs est au bloc
+(`render-credit-note-document.handler.ts`), sous son nom d'abonné
+d'origine, `accounting.render-credit-note-document` : une livraison en
+attente retrouve son abonné.
+
+## 5. Le corps v2
+
+**Les pièces citées : `invoice_reference`** (migration
+`20261203120000_les_pieces_citees_de_la_facture`) — une ligne par pièce
+citée : `invoice_id`, `position`, `reference`, `buyer_reference`,
+`received_on`, `pretax_cents`, `despatch_advice_numbers`, `free_delivery`.
+Figée par `invoice_reference_immutable`. La page de correspondance et les
+mentions Factur-X des bons s'en rendent ; la livraison offerte y est une
+donnée du bloc, imprimée avec le libellé par défaut quand `label` manque.
+
+La même migration pose `invoice_reference_from_order`, un `CONSTRAINT
+TRIGGER` différé sur `invoice_order`, qui écrit la référence quand elle
+manque à la validation : il sert à l'image du premier déploiement, qui
+écrit encore `invoice_order` seule (§ 9).
+
+**Les lignes** : la remise de prix est une remise de ligne EN 16931
+(`grossUnitPriceMillicents`, `allowanceReasons`) ; le remplacement
+d'article arrive en deux textes composés par l'application
+(`printedGroupMention` avec `group`, et `note`) ; `sku` devient
+`itemReference`, facultatif.
+
+**Les versions** : l'émission écrit `body_version = 2`. Le mapper
+(`invoice/infrastructure/invoice.mapper.ts`) lit encore la v1 par le
+traducteur figé `invoice/legacy-v1/translate-v1-body.ts`, qui garde sa copie
+des textes (formulation du remplacement, libellé de la livraison offerte).
+Le rendu ne connaît que la v2.
+
+### 5.1 La conversion des pièces v1
+
+La facture légale est le PDF/A-3 archivé (`document_key`,
+`document_sha256`) ; les colonnes du corps sont la copie qui sert à le
+rendre. Les pièces v1 se convertissent **une fois** en v2 (décidé par Hugo
+le 2026-12-03), par `pnpm tool invoicing:convert-v1`
+(`apps/lfd-api/prisma/invoicing-convert-v1.ts`, code dans
+`src/invoicing/invoice/legacy-v1/conversion/`, branché à aucun module
+servi), en `--dry-run` ou `--apply` — **en production, l'un et l'autre
+seulement sur ordre de Hugo**.
+
+Pour chaque pièce `body_version = 1`, l'outil traduit, rend en mémoire et
+prouve :
+
+1. **`sha`** — le rendu du corps converti a l'empreinte du document archivé ;
+2. **`contenu`** — sinon, les deux PDF décompressés ont les mêmes flux de
+   contenu, le même XML Factur-X, le même XMP ; seules peuvent différer la
+   compression et les données d'une image de mêmes dimensions et même mode
+   (le logo) ;
+3. **`sans_document`** — une pièce jamais rendue est convertie sans preuve
+   d'archive, et nommée comme telle.
+
+**Une seule pièce non prouvée, et rien n'est écrit.** Un logo de
+proportions différentes depuis l'émission donne « non prouvée — logo
+changé » ; le geste de sortie : l'outil extrait l'image du PDF archivé et
+la ré-encode en PNG, on la dépose sur la fiche de la société, on relance,
+puis on remet le nouveau logo — hors des heures d'émission du § 9, car tout
+document rendu entre-temps garde l'ancien logo pour toujours.
+
+Chaque conversion écrit une ligne au journal `invoice_body_conversion`
+(migration `20261203160000_la_conversion_des_pieces_v1`, sans auteur ni
+donnée personnelle), dans la même transaction. La même migration remplace
+`invoice_immutable` par une version qui admet **un seul** geste : la
+transaction a posé `SET LOCAL lfd.invoice_body_conversion = 'v1-to-v2'`,
+la pièce passe de 1 à 2, et rien d'autre que `lines` et `body_version` ne
+change. Cette chaîne n'apparaît que dans la migration et l'outil ; le test
+`conversion-setting-confined.spec.ts` échoue si elle paraît ailleurs dans
+`src/`.
+
+## 6. Ce qui traverse en base
+
+- **Vers `legal_entities`** : rien.
+- **Vers `invoice`**, sept clés étrangères depuis l'application,
+  `ON DELETE RESTRICT`, inscrites et datées dans
+  `prisma-model-ownership-debt.json` (`foreignKeys`) :
+  `invoiceOrder`, `invoiceMonthlyOutcome`, `cardInvoiceOutcome`,
+  `refundCredit.creditNote`, `invoiceChorusDeposit`, `periodQuote`,
+  `collectionBatchLineInvoice`. Une pièce ne se supprime jamais ; en
+  contrepartie, `invoice.id` et `invoice.type` ne changent pas.
+- `lint:prisma-model-ownership` compte les clés déclarées qui traversent un
+  propriétaire : une nouvelle sans entrée échoue, une entrée qui ne
+  traverse plus aussi.
+
+## 7. Les portes qui tiennent le bloc
+
+`context-boundaries` (la matrice), `prisma-model-ownership` (tables,
+relations suivies, SQL écrit, clés déclarées), `journal-tracked`,
+`durable-cross-block` (l'application écoute `invoice.issued` par un
+`@DurableHandler`), et le test de la porte unique (§ 2.2).
+
+## 8. L'outil de comparaison
+
+`pnpm tool invoicing:compare <ref>` (`dev-toolbox/invoicing/invoicing-compare.mjs`)
+fait un worktree de `<ref>` (un commit qui porte la spec
+`test/invoicing-compare.e2e-spec.ts`, à partir de `7155adc81`), recrée les
+bases de test des deux côtés (le `setup` ne remet pas à zéro une base
+existante), émet le même jeu de factures des deux côtés le même jour, et
+compare chaque PDF à l'octet ; une différence est dépliée (flux, XML
+Factur-X). Le jeu couvre la facture du mois à plusieurs bons, le
+remplacement, la livraison offerte sans libellé, les remises, une
+correspondance sur deux pages, la facture carte acquittée, l'avoir et le
+payeur public au virement.
+
+La spec et ses fabriques (`invoicing-compare-scene.ts`,
+`invoicing-compare-cases.ts`, `order-factory.ts`, `served-order.ts`,
+`factories.ts`) sont figées : une fabrique changée d'un seul côté ferait
+une fausse différence. Un changement qui doit les toucher recommence la
+comparaison depuis son propre commit. Une comparaison ne franchit pas
+minuit.
+
+## 9. Ce qui reste à faire
+
+### 9.1 Le déploiement, en quatre temps — à faire
+
+**Le calendrier d'émission** (relu en production le 2026-12-03) : une
+clôture émet ses factures **la veille à 23 h 55**, et le lot de
+prélèvement se dépose le jour de la clôture avant 13 h 45. En décembre
+2026 : clôtures hebdomadaires les lundis 7, 14, 21 et 28 (factures les
+dimanches à 23 h 55), clôture mensuelle le 1er janvier 2027 (factures le
+jeudi 31 décembre à 23 h 55). **Aucun déploiement du dimanche soir au lundi
+13 h 45, ni le 31 décembre.**
+
+1. **Le préalable** (le code jusqu'au rendu de la v2 compris : bloc vide et
+   portes, outil de comparaison, `invoice_reference`, lecteur v2) : il lit
+   v1 et v2, n'écrit que v1. Avant lui, `invoicing:convert-v1 --dry-run`
+   passe sur la production, sur ordre de Hugo. Sans lui, l'image d'avant
+   recevrait `invoice.issued` d'une pièce v2, échouerait à la lire, et
+   l'e-mail « Votre facture » ne partirait jamais (l'abonné acquitte puis
+   avale).
+2. **Le reste** (émission v2, porte unique, lectures nommées, déménagement) :
+   l'image du préalable lit les pièces v2 et écrit déjà
+   `invoice_reference`. Sa migration pose l'exception de conversion.
+3. **La conversion (C)**, sur ordre de Hugo, une fois le second déploiement
+   stable : `--dry-run`, puis `--apply`. Preuve : plus aucune pièce
+   `body_version = 1`, chacune comparée à son document.
+4. **Le nettoyage (B8)**, déploiement ordinaire : `invoice_immutable`
+   rendue stricte, `CHECK (body_version = 2)`, déclencheur de transition
+   retiré, traducteur et mapper v1 supprimés, journal de conversion gardé.
+   La migration échoue s'il reste une pièce v1. B8 attend que la dernière
+   pièce non prouvée soit résolue avec Hugo : pas d'exception au `CHECK`.
+
+**Ce que l'image du préalable rend est ce que rendra l'image finale** : le
+PDF d'une pièce v2 est gardé pour toujours (`keepOnce` refuse d'écraser des
+octets différents). Aucun changement ne touche au rendu d'une pièce v2 sans
+un déploiement de plus.
+
+**Le retour arrière** du second déploiement est un retour à l'image du
+préalable, qui lit les pièces v2 ; celui du préalable revient à l'image
+d'avant tant qu'aucune pièce v2 n'existe. Si l'on revient au préalable
+**après** la conversion, il écrit de nouveau des pièces v1 : la conversion
+se relance avant B8.
+
+**Ce qui fige le rendu jusqu'à la conversion** : `pdfkit` épinglé exact,
+l'empreinte des polices gardée par un test, Node 22 jusqu'à B8.
+
+### 9.2 Les autres restes
+
+- **Les deux listes d'exclusion qui grossissent** (`exceptIds` de
+  `BuyerFormInvoices` et de `TransferInvoiceCandidates`) : le bloc devrait
+  tenir lui-même « réglée » et « transmise ». Plan :
+  [`plan-ce-que-le-bloc-sait-de-ses-factures.md`](plan-ce-que-le-bloc-sait-de-ses-factures.md),
+  à ouvrir après B8.
+- **Les champs morts** `Issuance.sellerFacts` et `IssuingParties.sellerFacts`
+  (`lafoliecoffee/accounting/application/monthly-invoice-issuance.ts`,
+  `closure-issuance.ts`) : le vendeur est composé par le bloc ; à retirer.
+- **`partyRefusals`** est encore publié par `channels/requests/`, pour le
+  spécimen de l'application (`invoice-from-dossier.ts`) : à remplacer par
+  `IssuanceReadiness` ou par le spécimen du bloc.
+- **Un fichier dépasse 300 lignes** : `invoice/domain/entities/invoice.ts`
+  (302).
+- **Hors de l'étape** : le prélèvement (étape 4 de la carte), le logo figé
+  par pièce (il demande une clé versionnée dans `legal-entities`), l'abonné
+  « Votre facture » qui avale ses erreurs (`sendLogged`, rien ne relance),
+  un schéma Postgres `invoicing`.
+
+La facture libre ([`plan-facture-libre.md`](plan-facture-libre.md)) se
+bâtit sur ce bloc, comme une source de l'application (étape 3 de la carte).

@@ -517,8 +517,8 @@ src/
 │                   sans métier propre (préfixe, compteur, PDF, Factur-X).
 │                   N'importe que staff, platform, et les canaux de
 │                   legal-entities et payment ; atteint par
-│                   `invoicing/channels/` SEULEMENT. VIDE à ce jour (lot B1).
-│                   Cf. comptabilite/facturation/plan-bloc-invoicing.md
+│                   `invoicing/channels/` SEULEMENT.
+│                   Cf. comptabilite/facturation/le-bloc-invoicing.md
 ├── ops/          ▸ LA CARTE DE SANTÉ — health, sondes, journal, trafic, vitals
 │                   il OBSERVE et ne possède rien
 ├── platform/     ▸ TECHNIQUE PURE — zéro connaissance métier
@@ -701,16 +701,17 @@ le relit par le canal. Le modèle `LegalEntity` est déclaré au bloc dans
 `lint:prisma-model-ownership`, qui le tient par la règle ordinaire du
 propriétaire.
 
-🔴 **`invoicing` émet la facture pour qui la demande** (plan
-[`documentation/comptabilite/facturation/plan-bloc-invoicing.md`](documentation/comptabilite/facturation/plan-bloc-invoicing.md),
-§ 2). Une seule suite de numéros par société émettrice, quelle que soit
+🔴 **`invoicing` émet la facture pour qui la demande**
+([`documentation/comptabilite/facturation/le-bloc-invoicing.md`](documentation/comptabilite/facturation/le-bloc-invoicing.md)). Une seule suite de numéros par société émettrice, quelle que soit
 l'application qui vend : le bloc n'a pas de métier propre, comme `mail` et
 `payment`. Il n'importe que `staff` (l'autorisation de ses routes),
 `platform`, et les canaux de `legal-entities` (l'identité imprimable) et de
 `payment` (le règlement du sujet `invoice`) ; il n'envoie aucun e-mail.
 `lafoliecoffee` l'atteint par `invoicing/channels/` seulement ;
-`invoicing → <bloc métier>` reste interdit. Le bloc est vide : ses portes
-sont armées avant le premier fichier déplacé. Les clés étrangères déclarées
+`invoicing → <bloc métier>` reste interdit. L'application lui demande une
+facture ou un avoir (`channels/requests/`, une seule classe l'injecte :
+`OrderInvoiceRequests`), lit ce qu'il sait répondre
+(`channels/readings/`) et écoute ses faits (`channels/facts/`). Les clés étrangères déclarées
 qui traversent un propriétaire sont tenues par `lint:prisma-model-ownership`
 (liste admise et datée dans `prisma-model-ownership-debt.json`).
 

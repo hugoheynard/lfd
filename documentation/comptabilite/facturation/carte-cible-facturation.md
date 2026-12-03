@@ -7,7 +7,10 @@
 >
 > **L'étape 1 est bâtie** sur `feat/invoicing` (lots E1 à E6 de
 > [`plan-legal-entities.md`](plan-legal-entities.md), 2026-12-03), pas
-> encore dans `dev`. Les étapes 2 à 4 ne sont pas commencées. Tout ne rejoint
+> encore dans `dev`. **L'étape 2 est bâtie** sur `feat/invoicing` aussi
+> (doc d'état [`le-bloc-invoicing.md`](le-bloc-invoicing.md), 2026-12-03),
+> pas encore dans `dev` ; sa conversion des pièces v1 et son nettoyage
+> restent à faire. Les étapes 3 et 4 ne sont pas commencées. Tout ne rejoint
 > `dev` qu'étape par étape, chacune entière et verte (Hugo : « pas de bouts
 > d'update en production »).
 
@@ -85,7 +88,7 @@ des blocs déjà en place.
 - **Lit** : `legal-entities`, `payment` (le sujet `"invoice"`), `staff`,
   `platform`. Pas `mail` : l’e-mail « Votre facture » et ses destinataires
   sont un savoir de l’annuaire, et restent à l’application
-  (`plan-bloc-invoicing.md` § 2.2).
+  (`le-bloc-invoicing.md` § 1).
 - **Ne sait pas** : ce qu'est une commande, un bon pointé, un client de
   l'annuaire. Il reçoit l'acheteur figé, sa sorte et un `payerRef` opaque.
 
@@ -137,7 +140,7 @@ en base, sort du schéma Prisma, et l'écart est inscrit dans
 | Étape | Ce qui se fait                                                                                                                  | Ne dépend que de | Plan                                                                                           | Quand                                                      |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
 | **1** | `legal-entities` : la société, son compte, le gel ; `invoice_issuer` et `entity_collection_settings` créées **à l'application** | rien             | [`plan-legal-entities.md`](plan-legal-entities.md)                                             | ✅ bâtie sur `feat/invoicing` (2026-12-03), pas dans `dev` |
-| **2** | `invoicing` : pièces citées, corps v2, canal `Invoices` ; la facture, le compteur et `invoice_issuer` déménagent                | 1                | [`plan-bloc-invoicing.md`](plan-bloc-invoicing.md)                                             | après 1                                                    |
+| **2** | `invoicing` : pièces citées, corps v2, canal `Invoices` ; la facture, le compteur et `invoice_issuer` déménagent                | 1                | [`le-bloc-invoicing.md`](le-bloc-invoicing.md)                                                 | après 1                                                    |
 | **3** | La facture libre, source de l'application                                                                                       | 1, 2             | [`plan-facture-libre.md`](plan-facture-libre.md)                                               | après 2                                                    |
 | **4** | Le prélèvement rejoint `payment` (mandats, lots, `pain.008`) ; `entity_collection_settings` le suit                             | 1                | [`../../payment/le-prelevement-dans-payment.md`](../../payment/le-prelevement-dans-payment.md) | quand une deuxième application prélèvera, ou sur décision  |
 
@@ -159,7 +162,7 @@ suit fait foi là où ils divergent.
 
 | Sujet                                           | Tranché                                                                                                                                                                     |
 | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Où vit l'entité                                 | `legal-entities`, pas l'application (contre `plan-bloc-invoicing.md` § 7.1)                                                                                                 |
+| Où vit l'entité                                 | `legal-entities`, pas l'application                                                                                                                                         |
 | Le compte créancier                             | avec la société, pas avec `payment`                                                                                                                                         |
 | Le gel du titulaire (`first_mandate_issued_at`) | avec la société                                                                                                                                                             |
 | Le préfixe, son gel, les trois règles en base   | `invoice_issuer`, née à l'application (étape 1), déménagée avec la facture (étape 2)                                                                                        |
