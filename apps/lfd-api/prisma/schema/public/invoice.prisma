@@ -101,6 +101,8 @@ model Invoice {
   createdAt DateTime @default(now()) @map("created_at")
 
   orders          InvoiceOrder[]
+  /// Les pièces citées (BT-13, BT-16), une par bon, au rang de son `invoice_order`.
+  references      InvoiceReference[]
   monthlyOutcome  InvoiceMonthlyOutcome?
   chorusDeposits  InvoiceChorusDeposit[]
   /// Le devis de période dont la facture est née (P2 bis) ; aucun pour les autres.
@@ -116,6 +118,37 @@ model Invoice {
   @@index([payerCompanyId])
   @@index([correctsInvoiceId])
   @@map("invoice")
+  @@schema("public")
+}
+
+/// Les pièces citées d'une facture ou d'un avoir (EN 16931 : BT-13, BT-16),
+/// une ligne par pièce, au rang de son `invoice_order` — sans identifiant de
+/// commande : c'est la table que le rendu lit. Figée
+/// (`invoice_reference_immutable`) ; tant que le déclencheur de transition
+/// `invoice_reference_from_order` vit, une ligne d'`invoice_order` écrite
+/// sans elle la reçoit à la validation (migration
+/// `20261203120000_les_pieces_citees_de_la_facture`).
+model InvoiceReference {
+  invoiceId String  @map("invoice_id")
+  invoice   Invoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+
+  /// Le rang de la pièce sur la facture — l'ordre de relecture.
+  position              Int
+  /// Le numéro de la pièce citée (BT-13).
+  reference             String
+  /// La référence que l'acheteur lui a donnée ; NULL sans elle.
+  buyerReference        String?   @map("buyer_reference")
+  /// Le jour de réception réelle ; NULL quand inconnu à l'émission.
+  receivedOn            DateTime? @map("received_on") @db.Date
+  /// Le HT de la pièce tel que la facture le compte ; NULL sur un avoir.
+  pretaxCents           Int?      @map("pretax_cents")
+  /// Les avis d'expédition cités (BT-16), par rang.
+  despatchAdviceNumbers String[]  @default([]) @map("despatch_advice_numbers")
+  /// `{ waivedCents, waivedTtcCents, label? }` ; NULL = rien d'offert.
+  freeDelivery          Json?     @map("free_delivery")
+
+  @@id([invoiceId, position])
+  @@map("invoice_reference")
   @@schema("public")
 }
 

@@ -24,15 +24,16 @@ import {
   invoiceSellerSchema,
   invoiceTypeSchema,
 } from "./invoice-json.schema.js";
-import {
-  invoiceFreeDeliveryColumn,
-  invoiceFreeDeliveryColumnSchema,
-  invoiceFreeDeliveryOfColumn,
-} from "./invoice-free-delivery.columns.js";
+import { invoiceFreeDeliveryColumn } from "./invoice-free-delivery.columns.js";
+import { citedOrdersOf, invoiceReferenceCreates } from "./invoice-reference.columns.js";
 
-/** Ce que la relecture charge : la ligne, ses bons, et le numéro de la facture corrigée. */
+/**
+ * Ce que la relecture charge : la ligne, ses bons (leur commande), ses pièces
+ * citées (ce qui s'imprime), et le numéro de la facture corrigée.
+ */
 export const INVOICE_ROW_INCLUDE = {
-  orders: { orderBy: { position: "asc" } },
+  orders: { orderBy: { position: "asc" }, select: { orderId: true, position: true } },
+  references: { orderBy: { position: "asc" } },
   corrects: { select: { number: true } },
 } as const satisfies Prisma.InvoiceInclude;
 
@@ -102,6 +103,9 @@ export function toInvoiceCreate(invoice: Invoice): Prisma.InvoiceUncheckedCreate
         pretaxCents: order.pretaxCents ?? null,
       })),
     },
+    // Écrites dans la même transaction que les bons : le déclencheur de
+    // transition n'a alors rien à faire.
+    references: { create: invoiceReferenceCreates(state.orders) },
   };
 }
 
@@ -140,32 +144,7 @@ function toInvoiceState(row: InvoiceRow): InvoiceState {
       row.deliveryAddress === null
         ? null
         : read(addressLinesSchema, row.deliveryAddress, "delivery_address"),
-    orders: row.orders.map((order) => ({
-      orderId: order.orderId,
-      reference: order.orderNumber,
-      receivedOn: order.receivedOn === null ? null : dayOf(order.receivedOn),
-      // Vide sur une pièce d'avant E6c2 : la ligne de référence ne cite alors aucun BL.
-      ...(order.deliveryNoteNumbers.length === 0
-        ? {}
-        : { deliveryNoteNumbers: order.deliveryNoteNumbers }),
-      // NULL sur une pièce sans livraison offerte, ou émise avant : elle n'en dit rien.
-      ...(order.freeDelivery === null
-        ? {}
-        : {
-            freeDelivery: invoiceFreeDeliveryOfColumn(
-              read(
-                invoiceFreeDeliveryColumnSchema,
-                order.freeDelivery,
-                "invoice_order.free_delivery",
-              ),
-            ),
-          }),
-      // NULL sur une pièce d'avant la colonne : elle n'en dit rien.
-      ...(order.externalOrderNumber === null
-        ? {}
-        : { externalOrderNumber: order.externalOrderNumber }),
-      ...(order.pretaxCents === null ? {} : { pretaxCents: order.pretaxCents }),
-    })),
+    orders: citedOrdersOf(row.id, row.orders, row.references),
     lines: read(invoiceLinesSchema, row.lines, "lines").map(
       ({ priceDiscount, substitution, ...line }) => ({
         ...line,
