@@ -1,5 +1,15 @@
+import { IntentKeyReusedError } from "../../../../../../platform/intent/intent-errors.js";
+import { intentSubject } from "../../../../../../platform/intent/intent-subject.js";
+import {
+  InMemoryGestureIntentLedger,
+  inMemoryIntents,
+} from "../../../../../../platform/intent/__tests__/in-memory-gesture-intent.ledger.js";
 import { OrderNumberReader } from "../../../../../orders/domain/ports/order-number.reader.js";
 import { AdjustmentReasonInvalidError } from "../../../domain/errors/adjustment-errors.js";
+import {
+  DraftChangedConcurrentlyError,
+  DraftOfAnotherGestureError,
+} from "../../../domain/errors/draft-errors.js";
 import {
   ProposalAlreadyPendingError,
   ProposalPreviewRefusedError,
@@ -12,9 +22,13 @@ import {
   DELIVERED_SEEN,
   ScriptedDeliveredDesk,
 } from "../../__tests__/delivered-correction-desk-double.js";
+import { openDraftState } from "../../__tests__/draft-doubles.js";
 import { AUTHOR, NOW, proposalScene } from "../../__tests__/proposal-doubles.js";
 import { ProposeDeliveredCorrectionCommand } from "../propose-delivered-correction.command.js";
-import { ProposeDeliveredCorrectionHandler } from "../propose-delivered-correction.handler.js";
+import {
+  PROPOSE_DELIVERED_CORRECTION_GESTURE,
+  ProposeDeliveredCorrectionHandler,
+} from "../propose-delivered-correction.handler.js";
 
 /**
  * « Corriger le livré » — proposer (`le-pointage-et-les-rattrapages.md`
@@ -30,7 +44,7 @@ class Numbers extends OrderNumberReader {
 
 const DEPARTING = [{ sku: "CRO", quantity: 6 }];
 
-function harness() {
+function harness(ledger = new InMemoryGestureIntentLedger()) {
   const scene = proposalScene();
   const desk = new ScriptedDeliveredDesk();
   const executors = new AdjustmentGestureExecutors([
@@ -42,8 +56,9 @@ function harness() {
     scene.proposals,
     new Numbers(),
     scene.proposalBell,
+    scene.proposalDrafts,
     scene.events,
-    scene.intents,
+    inMemoryIntents(ledger),
     scene.ids,
     scene.clock,
     scene.uow,
@@ -55,6 +70,8 @@ function harness() {
       reasonCode: "shortfall_not_declared" | "other";
       reason: string;
       departing: readonly { sku: string; quantity: number }[];
+      draft: { readonly id: string; readonly revision: number };
+      key: string;
     }> = {},
   ) => {
     key += 1;
@@ -62,11 +79,12 @@ function harness() {
       new ProposeDeliveredCorrectionCommand(
         "ord_1",
         AUTHOR,
-        `intent-${String(key)}`,
+        overrides.key ?? `intent-${String(key)}`,
         overrides.departing ?? DEPARTING,
         overrides.reasonCode ?? "shortfall_not_declared",
         overrides.reason ?? "deux écrasés",
         overrides.seen ?? { ...DELIVERED_SEEN },
+        overrides.draft ?? null,
       ),
     );
   };
@@ -134,5 +152,57 @@ describe("ProposeDeliveredCorrectionHandler — proposer", () => {
     await h.propose();
 
     await expect(h.propose()).rejects.toThrow(ProposalAlreadyPendingError);
+  });
+});
+
+describe("ProposeDeliveredCorrectionHandler — le brouillon d'où vient la saisie", () => {
+  it("🔴 proposé sur la dernière révision : le brouillon passe « proposé » avec la proposition", async () => {
+    const h = harness();
+    h.drafts.put(openDraftState("delivered_correction"));
+
+    const id = await h.propose({ draft: { id: "draft_1", revision: 2 } });
+
+    expect(h.drafts.rows.get("draft_1")).toMatchObject({ status: "proposed", proposalId: id });
+  });
+
+  it("🔴 le brouillon d'un autre geste refuse, et reste ouvert", async () => {
+    const h = harness();
+    h.drafts.put(openDraftState("supplement"));
+
+    await expect(h.propose({ draft: { id: "draft_1", revision: 2 } })).rejects.toThrow(
+      DraftOfAnotherGestureError,
+    );
+    expect(h.drafts.rows.get("draft_1")?.status).toBe("open");
+  });
+
+  it("une révision dépassée refuse", async () => {
+    const h = harness();
+    h.drafts.put(openDraftState("delivered_correction", 3));
+
+    await expect(h.propose({ draft: { id: "draft_1", revision: 2 } })).rejects.toThrow(
+      DraftChangedConcurrentlyError,
+    );
+  });
+
+  it("🔴 sans brouillon, l'empreinte est celle d'avant lui : une intention déjà scellée se rejoue", async () => {
+    const ledger = new InMemoryGestureIntentLedger();
+    const sealed = {
+      actorId: AUTHOR,
+      key: "intent-avant",
+      gesture: PROPOSE_DELIVERED_CORRECTION_GESTURE,
+      subject: intentSubject("ord_1", DEPARTING, "shortfall_not_declared", "deux écrasés", {
+        ...DELIVERED_SEEN,
+      }),
+    };
+    await ledger.claim(sealed, NOW);
+    await ledger.resolve(sealed, { id: "prop_avant" });
+    const h = harness(ledger);
+    h.drafts.put(openDraftState("delivered_correction"));
+
+    expect(await h.propose({ key: "intent-avant" })).toBe("prop_avant");
+    expect(h.proposals.rows.size).toBe(0);
+    await expect(
+      h.propose({ key: "intent-avant", draft: { id: "draft_1", revision: 2 } }),
+    ).rejects.toThrow(IntentKeyReusedError);
   });
 });

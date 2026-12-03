@@ -20,6 +20,7 @@ import { ProposeSubstitutionHandler } from "../propose-substitution.handler.js";
 import {
   DraftChangedConcurrentlyError,
   DraftNotOpenError,
+  DraftOfAnotherGestureError,
 } from "../../../domain/errors/draft-errors.js";
 import type { AdjustmentDraftState } from "../../../domain/entities/adjustment-draft.js";
 
@@ -237,6 +238,16 @@ describe("ProposeSubstitutionHandler — le brouillon d'où vient la saisie (§ 
     await expect(harness().propose({ draft: { id: "inconnu", revision: 1 } })).rejects.toThrow(
       DraftNotOpenError,
     );
+  });
+
+  it("🔴 le brouillon d'un autre geste refuse, et reste ouvert", async () => {
+    const h = harness();
+    h.drafts.put({ ...openDraft(), gesture: "delivered_correction" });
+
+    await expect(h.propose({ draft: { id: "draft_1", revision: 2 } })).rejects.toThrow(
+      DraftOfAnotherGestureError,
+    );
+    expect(h.drafts.rows.get("draft_1")?.status).toBe("open");
   });
 
   it("sans brouillon, aucun n'est touché", async () => {

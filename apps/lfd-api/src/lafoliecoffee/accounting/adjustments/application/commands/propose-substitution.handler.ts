@@ -45,7 +45,8 @@ const GESTURE = "substitution";
  *
  * @throws {ProposalPreviewRefusedError} @throws {ProposalSeenChangedError}
  * @throws {ProposalAlreadyPendingError} @throws {AdjustmentReasonInvalidError}
- * @throws {DraftNotOpenError} @throws {DraftChangedConcurrentlyError} le brouillon nommé.
+ * @throws {DraftNotOpenError} @throws {DraftChangedConcurrentlyError}
+ * @throws {DraftOfAnotherGestureError} le brouillon nommé.
  * @throws les refus de la porte du prix sur le remplaçant (article inconnu, réservé…).
  */
 @CommandHandler(ProposeSubstitutionCommand)
@@ -133,6 +134,7 @@ export class ProposeSubstitutionHandler implements ICommandHandler<
       if (command.draft !== null) {
         await this.drafts.markProposed(command.draft, {
           proposalId: proposal.id,
+          gesture: GESTURE,
           orderId: command.orderId,
           staffId: command.staffUserId,
           at: proposedAt,

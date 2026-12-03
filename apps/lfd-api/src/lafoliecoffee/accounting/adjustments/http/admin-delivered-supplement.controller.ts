@@ -57,9 +57,12 @@ export class AdminDeliveredSupplementController {
   /**
    * « Un article en plus » : propose, avec le `seen` de l'aperçu. Rien n'est
    * écrit sur la commande ; la cloche prévient qui valide. Rend l'id de la
-   * proposition. Une fois par intention (`Idempotency-Key`). 409 qui nomme
-   * l'empêchement (le refus de l'aperçu, un prix ou une origine qui ont changé
-   * depuis l'aperçu, une proposition qui attend déjà).
+   * proposition. Une fois par intention (`Idempotency-Key`). Depuis un
+   * brouillon (`draft`), il passe « proposé » avec elle. 400 au-delà de
+   * `SUPPLEMENT_DRAFT_LINES_MAX` lignes. 409 qui nomme l'empêchement (le
+   * refus de l'aperçu, un prix ou une origine qui ont changé depuis l'aperçu,
+   * une proposition qui attend déjà, un brouillon modifié ou proposé
+   * entre-temps, ou d'un autre geste).
    */
   @Post("orders/:orderId/supplement/proposal")
   @HttpCode(HttpStatus.CREATED)
@@ -79,6 +82,7 @@ export class AdminDeliveredSupplementController {
         payload.reasonCode,
         payload.reason,
         payload.seen,
+        payload.draft ?? null,
       ),
     );
     return { id };

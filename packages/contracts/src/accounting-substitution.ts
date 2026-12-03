@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { ADJUSTMENT_REASON_TEXT_MAX } from "./accounting-adjustment.js";
+import { proposalDraftReferenceSchema } from "./accounting-adjustment-draft.js";
 import {
   deliveredCorrectionSeenSchema,
   type DeliveredCorrectionLineView,
@@ -219,9 +220,7 @@ export const proposeSubstitutionPayloadSchema = substitutionInputSchema.extend({
    * « proposé » avec la proposition, et une révision dépassée refuse.
    * Absent : une proposition sans brouillon, comme avant lui.
    */
-  draft: z
-    .strictObject({ id: z.string().trim().min(1), revision: z.number().int().min(1) })
-    .optional(),
+  draft: proposalDraftReferenceSchema.optional(),
 });
 export type ProposeSubstitutionPayload = z.infer<typeof proposeSubstitutionPayloadSchema>;
 

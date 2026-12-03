@@ -5,7 +5,10 @@ import {
   adjustmentDraftRevisionSchema,
   adjustmentDraftSkuSchema,
 } from "./accounting-adjustment-draft.js";
-import { DELIVERED_SUPPLEMENT_REASON_CODES } from "./accounting-delivered-supplement.js";
+import {
+  DELIVERED_SUPPLEMENT_REASON_CODES,
+  SUPPLEMENT_DRAFT_LINES_MAX,
+} from "./accounting-delivered-supplement.js";
 import { orderSaleUnitSchema } from "./order.js";
 
 /**
@@ -17,8 +20,8 @@ import { orderSaleUnitSchema } from "./order.js";
  * Réponses : celles de tous les brouillons (`accounting-adjustment-draft.ts`).
  */
 
-/** Au-delà, la saisie n'est plus un complément constaté : une borne du `jsonb` rangé. */
-export const SUPPLEMENT_DRAFT_LINES_MAX = 50;
+/** La borne de la saisie, celle de la route de proposition : le brouillon la reprend. */
+export { SUPPLEMENT_DRAFT_LINES_MAX };
 
 /**
  * Une ligne du brouillon : chaque champ peut manquer — elle est en cours de

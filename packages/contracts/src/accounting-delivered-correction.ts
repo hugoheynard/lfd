@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { ADJUSTMENT_REASON_TEXT_MAX } from "./accounting-adjustment.js";
+import { proposalDraftReferenceSchema } from "./accounting-adjustment-draft.js";
 
 /**
  * **Le livré corrigé** (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`) : un client a reçu moins que son bon remis ne le dit, et
@@ -97,6 +98,8 @@ export const proposeDeliveredCorrectionPayloadSchema = z.strictObject({
   reasonCode: z.enum(DELIVERED_CORRECTION_REASON_CODES),
   reason: z.string().max(ADJUSTMENT_REASON_TEXT_MAX).default(""),
   seen: deliveredCorrectionSeenSchema,
+  /** Le brouillon d'où vient la saisie ; absent, une proposition sans brouillon. */
+  draft: proposalDraftReferenceSchema.optional(),
 });
 export type ProposeDeliveredCorrectionPayload = z.infer<
   typeof proposeDeliveredCorrectionPayloadSchema

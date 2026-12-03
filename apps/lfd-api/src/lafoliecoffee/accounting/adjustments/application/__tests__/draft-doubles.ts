@@ -125,3 +125,26 @@ export class ListedNoteVersions extends HandedOverNoteVersionReader {
     return Promise.resolve(this.versions.get(orderId) ?? null);
   }
 }
+
+/** L'instant de la dernière écriture d'un brouillon semé ; comparé à lui-même seulement. */
+const DRAFT_WRITTEN_AT = new Date(1_900_000_000_000);
+
+/** Un brouillon ouvert de `orderId`, du geste `gesture`, à la révision `revision`. */
+export function openDraftState(
+  gesture: AdjustmentDraftGesture,
+  revision = 2,
+  orderId = "ord_1",
+): AdjustmentDraftState {
+  return {
+    id: "draft_1",
+    orderId,
+    gesture,
+    payload: {},
+    noteContentVersion: 1,
+    revision,
+    updatedByStaffId: "fiche-auteur",
+    updatedAt: DRAFT_WRITTEN_AT,
+    status: "open",
+    proposalId: null,
+  };
+}

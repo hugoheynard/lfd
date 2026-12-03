@@ -57,9 +57,10 @@ export class AdminDeliveredCorrectionController {
   /**
    * « Corriger le livré » : propose, avec le `seen` de l'aperçu. Rien n'est
    * corrigé ; la cloche prévient qui valide. Rend l'id de la proposition. Une
-   * fois par intention (`Idempotency-Key`). 409 qui nomme l'empêchement (le
-   * refus de l'aperçu, un bon qui a changé depuis l'aperçu, une proposition
-   * qui attend déjà).
+   * fois par intention (`Idempotency-Key`). Depuis un brouillon (`draft`), il
+   * passe « proposé » avec elle. 409 qui nomme l'empêchement (le refus de
+   * l'aperçu, un bon qui a changé depuis l'aperçu, une proposition qui attend
+   * déjà, un brouillon modifié ou proposé entre-temps, ou d'un autre geste).
    */
   @Post("orders/:orderId/delivered-correction/proposal")
   @HttpCode(HttpStatus.CREATED)
@@ -79,6 +80,7 @@ export class AdminDeliveredCorrectionController {
         payload.reasonCode,
         payload.reason,
         payload.seen,
+        payload.draft ?? null,
       ),
     );
     return { id };

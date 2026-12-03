@@ -1,6 +1,10 @@
 import type { AdjustmentDraftGesture } from "@lfd/contracts";
 
-import { DraftChangedConcurrentlyError, DraftNotOpenError } from "../errors/draft-errors.js";
+import {
+  DraftChangedConcurrentlyError,
+  DraftNotOpenError,
+  DraftOfAnotherGestureError,
+} from "../errors/draft-errors.js";
 import { sameDocument } from "../services/gesture-documents.js";
 import type { GestureDocument } from "./adjustment-proposal.js";
 
@@ -151,12 +155,24 @@ export class AdjustmentDraft {
   }
 
   /**
-   * La proposition est née de ce brouillon, sur la révision lue.
+   * La proposition est née de ce brouillon, sur la révision lue. Elle est du
+   * geste du brouillon : la saisie d'un geste ne devient jamais la
+   * proposition d'un autre.
    *
+   * @throws {DraftOfAnotherGestureError} la proposition est d'un autre geste.
    * @throws {DraftNotOpenError} le brouillon n'est plus ouvert.
    * @throws {DraftChangedConcurrentlyError} la révision lue n'est plus la dernière.
    */
-  propose(proposalId: string, readRevision: number, staffId: string, at: Date): void {
+  propose(
+    proposalId: string,
+    gesture: AdjustmentDraftGesture,
+    readRevision: number,
+    staffId: string,
+    at: Date,
+  ): void {
+    if (gesture !== this.current.gesture) {
+      throw new DraftOfAnotherGestureError();
+    }
     this.assertOpen();
     if (readRevision !== this.current.revision) {
       throw new DraftChangedConcurrentlyError();

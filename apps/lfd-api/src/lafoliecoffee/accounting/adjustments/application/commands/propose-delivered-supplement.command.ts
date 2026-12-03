@@ -4,6 +4,8 @@ import type {
   SupplementLinesPayload,
 } from "@lfd/contracts";
 
+import type { DraftReference } from "../services/proposal-drafts.js";
+
 /**
  * **« Un article en plus »** — proposer le complément constaté après coup
  * d'une commande remise, qu'une autre personne validera
@@ -26,5 +28,7 @@ export class ProposeDeliveredSupplementCommand {
     readonly reasonText: string,
     /** Ce que l'aperçu a montré. */
     readonly seen: DeliveredSupplementSeenView,
+    /** Le brouillon d'où vient la saisie, et la révision lue ; `null` : sans brouillon. */
+    readonly draft: DraftReference | null = null,
   ) {}
 }

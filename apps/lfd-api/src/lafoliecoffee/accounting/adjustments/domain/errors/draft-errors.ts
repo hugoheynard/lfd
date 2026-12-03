@@ -50,3 +50,17 @@ export class DraftOnEngagedOrderError extends BusinessError {
     );
   }
 }
+
+/**
+ * La proposition nomme le brouillon d'un autre geste : proposer une
+ * correction depuis le brouillon d'un complément mettrait l'une à la place de
+ * l'autre. Rien n'est proposé.
+ */
+export class DraftOfAnotherGestureError extends BusinessError {
+  constructor() {
+    super(
+      "accounting.draft.other_gesture",
+      "Ce brouillon est celui d'un autre geste : rouvrez la fenêtre du geste.",
+    );
+  }
+}

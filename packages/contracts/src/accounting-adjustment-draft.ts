@@ -33,6 +33,18 @@ export const adjustmentDraftSkuSchema = z.string().trim().min(1);
 /** La révision lue, que l'enregistrement renvoie : `0`, aucun brouillon lu. */
 export const adjustmentDraftRevisionSchema = z.number().int().min(0);
 
+/**
+ * **Le brouillon d'où vient une proposition**, et la révision lue : il passe
+ * « proposé » avec elle, une révision dépassée refuse, et un brouillon d'un
+ * autre geste aussi. Facultatif sur chaque route de proposition à articles :
+ * absent, c'est une proposition sans brouillon.
+ */
+export const proposalDraftReferenceSchema = z.strictObject({
+  id: z.string().trim().min(1),
+  revision: z.number().int().min(1),
+});
+export type ProposalDraftReference = z.infer<typeof proposalDraftReferenceSchema>;
+
 /** Le brouillon enregistré : son id, et la révision à renvoyer au prochain enregistrement. */
 export interface AdjustmentDraftSavedView {
   readonly id: string;

@@ -105,11 +105,11 @@ Tout ce qui suit décrit l'existant **ouvert le 2026-12-03**.
 
 #### 2.1 Une forme de brouillon par geste, et des commandes communes
 
-| Aujourd'hui (remplacement seul)                                                                                   | Demain                                                                                                                                                                          |
-| ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SUBSTITUTION_DRAFT_GESTURE`, `draftDocumentOf`, `draftPayloadOf` (`substitution-draft-document.ts`)              | une classe `AdjustmentDraftForm` par geste (`documentOf`, `payloadOf`), rangées par `AdjustmentDraftForms`                                                                      |
-| `SaveSubstitutionDraft…`, `AbandonSubstitutionDraft…`, `GetSubstitutionDraftQuery`, et leurs deux specs unitaires | `SaveAdjustmentDraft…`, `AbandonAdjustmentDraft…`, `GetAdjustmentDraftQuery`, qui portent le geste ; les deux specs unitaires sont **réécrites** sur eux, pour les trois formes |
-| `AdminSubstitutionDraftController`                                                                                | **gardé** (mêmes routes, mêmes corps), il envoie les commandes communes ; deux contrôleurs frères                                                                               |
+| Aujourd'hui (remplacement seul)                                                                                            | Demain                                                                                                                                                                          |
+| -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SUBSTITUTION_DRAFT_GESTURE`, `draftDocumentOf`, `draftPayloadOf` (le document du brouillon du remplacement, retiré en R1) | une classe `AdjustmentDraftForm` par geste (`documentOf`, `payloadOf`), rangées par `AdjustmentDraftForms`                                                                      |
+| `SaveSubstitutionDraft…`, `AbandonSubstitutionDraft…`, `GetSubstitutionDraftQuery`, et leurs deux specs unitaires          | `SaveAdjustmentDraft…`, `AbandonAdjustmentDraft…`, `GetAdjustmentDraftQuery`, qui portent le geste ; les deux specs unitaires sont **réécrites** sur eux, pour les trois formes |
+| `AdminSubstitutionDraftController`                                                                                         | **gardé** (mêmes routes, mêmes corps), il envoie les commandes communes ; deux contrôleurs frères                                                                               |
 
 **Un contrôleur par geste, pas une route `:gesture`.** Chaque contrôleur
 valide le corps du `PUT` par son `ZodBody` (CLAUDE.md § 3 : le contrôleur
@@ -284,7 +284,7 @@ Le **code**, lui, se retire par lots :
 | Lot | Contenu                                                                                                                                                                                                                                                                                                                                                                 | Touche        |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
 | R1  | Le brouillon commun : formes et registre, commandes et requête communes, deux contrôleurs neufs, migration du CHECK et mapper, alias des contrats, `draftGestures` sur les deux lecteurs, l'engagement une fois par commande ; e2e des deux brouillons (concurrence, bon changé, brouillon vide jamais écrit) ; `substitution-draft.e2e-spec.ts` vert sans modification | API, contrats |
-| R2  | Proposer depuis un brouillon (correction, complément), `DraftOfAnotherGestureError`, l'échec qui rouvre (§ 2.5, avec son test de régression, remplacement compris), la borne de la route ; e2e : refus, retrait et échec qui rouvrent ; complément à deux articles (§ 2.8) ; rejeu d'une intention scellée sans brouillon                                               | API, contrats |
+| R2  | Proposer depuis un brouillon (correction, complément), `DraftOfAnotherGestureError`, l'échec qui rouvre (§ 2.5, avec son test de régression, remplacement compris), la borne de la route ; e2e : refus, retrait et échec qui rouvrent ; complément à deux articles (§ 5) ; rejeu d'une intention scellée sans brouillon                                                 | API, contrats |
 | R3  | `AdjustmentDraftSession`, `ADJUSTMENT_PAUSES`, le remplacement dessus, spec inchangée                                                                                                                                                                                                                                                                                   | back-office   |
 | R4  | « Des articles en plus » : N lignes, catalogue, brouillon, simulation                                                                                                                                                                                                                                                                                                   | back-office   |
 | R5  | « Corriger le livré » : écarts en brouillon, simulation, « Repartir du bon » ; la marque du geste dans la liste et la vue du payeur — **après** le commit du travail en cours sur `closures-tab.*` (une autre session, 2026-12-03)                                                                                                                                      | back-office   |
@@ -306,8 +306,19 @@ seul (`delivered-supplement.e2e-spec.ts` ne saisit qu'une ligne, vérifié le
 - la facture du mois : une ligne par article du complément, la base de
   chaque taux égale à la somme des bons ;
 - **un second complément sur la même origine** (après un remplacement
-  validé, par exemple) : admis ou refusé, et le message — à lire dans le
-  code au premier geste de R2, non vérifié.
+  validé, par exemple) : **admis** — `DeliveredSupplementJudge` ne refuse
+  qu'un complément d'un complément, et le lien `order_supplement.origin_order_id`
+  n'est pas unique (constaté en R2, éprouvé par
+  `delivered-supplement-lines.e2e-spec.ts`).
+
+**Constat de R2, à décider par Hugo** : le palier d'un second complément
+ne compte pas le premier. `tierQuantitiesOf` lit le bon remis de l'origine
+plus la demande en cours, jamais un complément déjà validé
+(`supplement-basis.ts`, `delivered-supplement-judge.ts`). Deux compléments
+successifs du même article peuvent donc rester sous un palier que leur
+somme atteindrait : le client paierait plus qu'une commande bien saisie.
+C'est vrai depuis que le complément existe (remplacement puis article en
+plus compris) ; ce plan ne le change pas.
 
 ### 6. Ce que `vitruve` a contredit (2026-12-03) — et ce qui est retenu
 

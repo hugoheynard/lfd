@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { ADJUSTMENT_REASON_TEXT_MAX } from "./accounting-adjustment.js";
+import { proposalDraftReferenceSchema } from "./accounting-adjustment-draft.js";
 import { orderSaleUnitSchema } from "./order.js";
 
 /**
@@ -29,6 +30,13 @@ export const DELIVERED_SUPPLEMENT_REASON_LABELS: Readonly<
   surplus_not_declared: "Article en plus non saisi",
   other: "Autre",
 };
+
+/**
+ * Au-delà, la saisie n'est plus un complément constaté : la borne de la route
+ * de proposition et du brouillon. Le schéma des lignes ne la porte pas — il
+ * relit aussi les propositions rangées, qui restent lisibles.
+ */
+export const SUPPLEMENT_DRAFT_LINES_MAX = 50;
 
 /**
  * Ce qui est parti en plus, article par article : des pièces, ou des grammes
@@ -124,10 +132,12 @@ export type DeliveredSupplementPreviewView =
  * proposition.
  */
 export const proposeDeliveredSupplementPayloadSchema = z.strictObject({
-  lines: supplementLinesSchema,
+  lines: supplementLinesSchema.max(SUPPLEMENT_DRAFT_LINES_MAX),
   reasonCode: z.enum(DELIVERED_SUPPLEMENT_REASON_CODES),
   reason: z.string().max(ADJUSTMENT_REASON_TEXT_MAX).default(""),
   seen: deliveredSupplementSeenSchema,
+  /** Le brouillon d'où vient la saisie ; absent, une proposition sans brouillon. */
+  draft: proposalDraftReferenceSchema.optional(),
 });
 export type ProposeDeliveredSupplementPayload = z.infer<
   typeof proposeDeliveredSupplementPayloadSchema

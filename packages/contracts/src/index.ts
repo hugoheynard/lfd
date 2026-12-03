@@ -4079,12 +4079,14 @@ export {
   ADJUSTMENT_DRAFT_GESTURES,
   adjustmentDraftRevisionSchema,
   adjustmentDraftSkuSchema,
+  proposalDraftReferenceSchema,
 } from "./accounting-adjustment-draft.js";
 export type {
   AdjustmentDraftGesture,
   AdjustmentDraftResponse,
   AdjustmentDraftSavedView,
   AdjustmentDraftView,
+  ProposalDraftReference,
 } from "./accounting-adjustment-draft.js";
 export {
   deliveredCorrectionDraftChangeSchema,
