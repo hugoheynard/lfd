@@ -74,6 +74,7 @@ import {
 } from "./order-budget-commitment.providers.js";
 import { QuotedCommitmentAccepting } from "./application/services/quoted-commitment-accepting.js";
 import { ORDER_CUSTOMER_NUDGES_PROVIDERS } from "./order-customer-nudges.providers.js";
+import { ORDER_DAILY_SUMMARY_PROVIDERS } from "./order-daily-summary.providers.js";
 import { ORDER_NO_SHOW_PROVIDERS } from "./order-no-show.providers.js";
 import { ORDER_LATE_TOLERANCE_PROVIDERS } from "./order-late-tolerance.providers.js";
 import { ORDER_ITEM_LIMIT_OVERRIDE_PROVIDERS } from "./order-item-limit-override.providers.js";
@@ -362,6 +363,7 @@ import { GetMyOrderAdmissionHandler } from "./application/queries/get-my-order-a
 import { GetGuestOrderAdmissionHandler } from "./application/queries/get-guest-order-admission.handler.js";
 import { ReadMyShopCatalogueHandler } from "./application/queries/read-my-shop-catalogue.js";
 import { ReadCustomerShelfPricesHandler } from "./application/queries/read-customer-shelf-prices.js";
+import { ReadCustomerCataloguePricesHandler } from "./application/queries/read-customer-catalogue-prices.js";
 import { ReadCounterParticularShelfPricesHandler } from "./application/queries/read-counter-particular-shelf-prices.js";
 import { GetDaySupervisionHandler } from "./application/queries/get-day-supervision.handler.js";
 import { DaySupervisionReader } from "./domain/ports/day-supervision.reader.js";
@@ -389,6 +391,7 @@ import { OrderDayChangePruner } from "./domain/ports/order-day-change.pruner.js"
 import { PrismaOrderDayVersionReader } from "./infrastructure/prisma-order-day-version.reader.js";
 import { PrismaOrderDayChangePruner } from "./infrastructure/prisma-order-day-change.pruner.js";
 import { AdminSupervisionController } from "./http/admin-supervision.controller.js";
+import { AdminDailySummaryController } from "./http/admin-daily-summary.controller.js";
 
 /**
  * Contexte **commandes** : le checkout (panier → `Order` en Postgres) et la
@@ -477,6 +480,8 @@ import { AdminSupervisionController } from "./http/admin-supervision.controller.
     // La Supervision du jour, sous sa propre ressource `b2b_supervision` :
     // elle lit les commandes d'ici, mais ne les ouvre pas.
     AdminSupervisionController,
+    // La Synthèse du jour du commercial : lecture des commandes, `b2b_orders`.
+    AdminDailySummaryController,
     // La seule surface PUBLIQUE de ce contexte. Rangée avec les autres parce
     // qu'elle tarife un panier — c'est un sujet de commande, pas de catalogue —
     // et son absence de jeton est écrite dans son en-tête, pas dans sa place.
@@ -716,6 +721,7 @@ import { AdminSupervisionController } from "./http/admin-supervision.controller.
     DeliveryEnRouteMail,
     MailDeliveryEnRoute,
     ...ORDER_CUSTOMER_NUDGES_PROVIDERS,
+    ...ORDER_DAILY_SUMMARY_PROVIDERS,
     ...ORDER_NO_SHOW_PROVIDERS,
     ...ORDER_LATE_TOLERANCE_PROVIDERS,
     ...ORDER_ITEM_LIMIT_OVERRIDE_PROVIDERS,
@@ -775,6 +781,7 @@ import { AdminSupervisionController } from "./http/admin-supervision.controller.
     GetClientOrderingFactsHandler,
     ReadMyShopCatalogueHandler,
     ReadCustomerShelfPricesHandler,
+    ReadCustomerCataloguePricesHandler,
     ReadCounterParticularShelfPricesHandler,
     ShopCartQuoting,
     // La surtaxe prévue au devis d'une société (plan `le-prix-d-un-panier.md`, T1).

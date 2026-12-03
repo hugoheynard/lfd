@@ -84,19 +84,40 @@
                 @for (badge of zoneBadges(zone); track badge.content) {
                   <fold-badge [content]="badge.content" [variant]="badge.variant" />
                 }
+                @if (generatesWindows(zone)) {
+                  <fold-badge content="Fenêtres générées" variant="info" data-zone-generated />
+                }
               </div>
 
-              <!-- Pas de menu : modifier comme supprimer se font dans le panneau. -->
-              @if (canWrite()) {
-                <button
-                  type="button"
-                  class="edit-trigger"
-                  aria-label="Ouvrir la zone de livraison"
-                  (click)="edit(zone)"
-                >
-                  <fold-icon name="more-vertical" [size]="18" />
-                </button>
-              }
+              <div class="zone-actions">
+                <!-- Les fenêtres de la zone ont leur panneau : leur enregistrement
+                     et leurs refus ne sont pas ceux du frais. -->
+                @if (canReadFees()) {
+                  <button
+                    foldButton
+                    size="sm"
+                    emphasis="soft"
+                    intent="neutral"
+                    icon="clock"
+                    (click)="void openWindows(zone)"
+                    data-zone-windows
+                  >
+                    Fenêtres
+                  </button>
+                }
+
+                <!-- Pas de menu : modifier comme supprimer se font dans le panneau. -->
+                @if (canWrite()) {
+                  <button
+                    type="button"
+                    class="edit-trigger"
+                    aria-label="Ouvrir la zone de livraison"
+                    (click)="edit(zone)"
+                  >
+                    <fold-icon name="more-vertical" [size]="18" />
+                  </button>
+                }
+              </div>
             </div>
           </li>
         } @empty {

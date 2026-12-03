@@ -113,6 +113,11 @@ export interface DeliveryAddressCopy {
      * heures inscrites sont valides (Hugo, 2026-10-12), elle se règle ailleurs.
      */
     readonly noneRegistered: string;
+    /**
+     * La zone livrée génère ses heures et n'en a aucune ce jour-là : seules
+     * celles de sa grille sont valides (lot Z3) — on change de jour.
+     */
+    readonly noneInZone: string;
   };
 
   /**
@@ -171,6 +176,8 @@ export const DELIVERY_ADDRESS_FR: DeliveryAddressCopy = {
     missingBookSlot: 'Une livraison se commande avec une heure : choisissez un de vos créneaux.',
     noneRegistered:
       'Aucune heure de livraison n’est inscrite sur cette adresse pour ce jour. Les heures se règlent avec votre commercial, dans « Mon compte » — le retrait, lui, reste ouvert.',
+    noneInZone:
+      'Nous ne livrons pas cette adresse ce jour-là. Choisissez un autre jour — le retrait, lui, reste ouvert.',
   },
   cta: 'Composer mon panier',
   ctaIdle: 'Choisissez une adresse',
@@ -217,6 +224,8 @@ export const DELIVERY_ADDRESS_EN: DeliveryAddressCopy = {
     missingBookSlot: 'A delivery needs a time: pick one of your slots.',
     noneRegistered:
       'No delivery time is set on this address for that day. Times are agreed with your sales contact, in “My account” — pickup is still open.',
+    noneInZone:
+      'We do not deliver to this address on that day. Pick another day — pickup is still open.',
   },
   cta: 'Fill my basket',
   ctaIdle: 'Pick an address',
@@ -268,6 +277,8 @@ export const DELIVERY_ADDRESS_IT: DeliveryAddressCopy = {
     missingBookSlot: 'Una consegna si ordina con un orario: scegliete una delle vostre fasce.',
     noneRegistered:
       'Nessun orario di consegna è registrato su questo indirizzo per quel giorno. Gli orari si concordano con il vostro commerciale, in « Il mio account » — il ritiro resta aperto.',
+    noneInZone:
+      'Non consegniamo a questo indirizzo in quel giorno. Scegliete un altro giorno — il ritiro resta aperto.',
   },
   cta: 'Comporre il carrello',
   ctaIdle: 'Scegliete un indirizzo',

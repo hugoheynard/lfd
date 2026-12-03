@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { Router } from '@angular/router';
 import {
   DEFAULT_DELIVERY_PRICING,
+  type AdminDeliveryZoneListView,
   type AdminDeliveryZoneView,
   type CartAdjustment,
   type CustomerAudience,
@@ -38,6 +39,10 @@ import {
 import { ADD_POSTAL_CODE_PARAM } from './add-postal-code-param';
 import { UncoveredPostalCodes } from './uncovered-postal-codes/uncovered-postal-codes';
 import { ZonePanel, type ZonePanelData } from './zone-panel/zone-panel';
+import {
+  ZoneWindowsPanel,
+  type ZoneWindowsPanelData,
+} from './zone-windows-panel/zone-windows-panel';
 
 const POSTAL_PREFIX = /^\d{2,5}$/u;
 
@@ -91,7 +96,7 @@ export class DeliveryZonesSection {
   protected readonly canReadFees = computed(() => this.permissions.can('delivery_fee:read'));
 
   protected readonly state = signal<LoadState>('loading');
-  protected readonly list = signal<readonly (DeliveryZoneView | AdminDeliveryZoneView)[]>([]);
+  protected readonly list = signal<readonly (DeliveryZoneView | AdminDeliveryZoneListView)[]>([]);
   protected readonly pricing = signal<DeliveryPricingView>(DEFAULT_DELIVERY_PRICING);
   protected readonly audiences = signal<readonly CustomerAudience[]>([]);
   protected readonly audienceLabels = AUDIENCE_LABELS;
@@ -243,6 +248,30 @@ export class DeliveryZonesSection {
 
   protected edit(zone: DeliveryZoneView | AdminDeliveryZoneView): void {
     void this.openPanel({ zone });
+  }
+
+  /**
+   * La zone génère-t-elle ses fenêtres ? Seule la liste du staff
+   * (`delivery_fee:read`) porte la source ; la liste publique n'en dit rien.
+   */
+  protected generatesWindows(zone: DeliveryZoneView | AdminDeliveryZoneListView): boolean {
+    return 'windowSource' in zone && zone.windowSource === 'generated';
+  }
+
+  /**
+   * Les fenêtres de livraison de la zone (plan `plan-fenetres-par-zone.md`,
+   * § 3.5) : en lecture sous `delivery_fee:read`, réglables sous `:write`.
+   * Un enregistrement relit la liste, qui montre la source de chaque zone.
+   */
+  protected async openWindows(zone: DeliveryZoneView | AdminDeliveryZoneView): Promise<void> {
+    const ref = this.panels.open<ZoneWindowsPanelData, boolean>(ZoneWindowsPanel, {
+      data: { zone, canWrite: this.canWrite() },
+      width: 'lg',
+      side: dialogSide(),
+    });
+    if ((await ref.closed) === true) {
+      await this.load();
+    }
   }
 
   private async openPanel(data: ZonePanelData): Promise<void> {

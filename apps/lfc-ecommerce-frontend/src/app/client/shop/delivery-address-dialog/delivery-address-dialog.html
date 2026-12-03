@@ -112,8 +112,10 @@
         {{ c().day.change }}
       </button>
     </div>
-    <!-- Au carnet, SEULES les heures inscrites (2026-10-12) ; la saisie libre tape la sienne. -->
-    @if (windowMode() === 'deadline' && freeEntry()) {
+    <!-- Au carnet, SEULES les heures inscrites (2026-10-12) ; en zone générée,
+         SEULES celles de la grille, saisie libre comprise (lot Z3) ; hors de
+         là, la saisie libre tape la sienne. -->
+    @if (windowMode() === 'deadline' && typesWindow()) {
       <fold-time
         size="lg"
         [label]="c().when.otherLabel"

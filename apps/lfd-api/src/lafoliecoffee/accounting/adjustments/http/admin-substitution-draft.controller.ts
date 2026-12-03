@@ -14,16 +14,20 @@ import {
 import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
 import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
-import { AbandonSubstitutionDraftCommand } from "../application/commands/abandon-substitution-draft.command.js";
-import { SaveSubstitutionDraftCommand } from "../application/commands/save-substitution-draft.command.js";
-import { GetSubstitutionDraftQuery } from "../application/queries/get-substitution-draft.query.js";
+import { AbandonAdjustmentDraftCommand } from "../application/commands/abandon-adjustment-draft.command.js";
+import { SaveAdjustmentDraftCommand } from "../application/commands/save-adjustment-draft.command.js";
+import { GetAdjustmentDraftQuery } from "../application/queries/get-adjustment-draft.query.js";
+
+/** Le geste de ce brouillon, au CHECK de la table. */
+const GESTURE = "substitution";
 
 /**
  * Surface du **brouillon d'« Un article remplacé »**
- * (`documentation/comptabilite/facturation/plan-prix-du-remplacement.md`,
- * § 6.4) : la saisie en cours, partagée par l'équipe. Lire et écrire
- * demandent `b2b_accounting_adjustments:write` — celui de proposer : lire
- * seul ne sert à rien.
+ * (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`) :
+ * la saisie en cours, partagée par l'équipe. Lire et écrire demandent
+ * `b2b_accounting_adjustments:write` — celui de proposer : lire seul ne sert
+ * à rien. Le contrôleur lit la forme du corps par le schéma souple du geste ;
+ * les commandes sont celles de tous les brouillons.
  */
 @Controller("admin/accounting/adjustments")
 @AdminSurface("b2b_accounting_adjustments")
@@ -41,8 +45,8 @@ export class AdminSubstitutionDraftController {
   @Get("orders/:orderId/substitution/draft")
   @RequirePermission("b2b_accounting_adjustments:write")
   read(@Param("orderId") orderId: string): Promise<SubstitutionDraftResponse> {
-    return this.queries.execute<GetSubstitutionDraftQuery, SubstitutionDraftResponse>(
-      new GetSubstitutionDraftQuery(orderId),
+    return this.queries.execute<GetAdjustmentDraftQuery, SubstitutionDraftResponse>(
+      new GetAdjustmentDraftQuery(GESTURE, orderId),
     );
   }
 
@@ -63,8 +67,8 @@ export class AdminSubstitutionDraftController {
     @Body(new ZodBody(saveSubstitutionDraftPayloadSchema))
     body: SaveSubstitutionDraftPayload,
   ): Promise<SubstitutionDraftSavedView> {
-    return this.commands.execute<SaveSubstitutionDraftCommand, SubstitutionDraftSavedView>(
-      new SaveSubstitutionDraftCommand(orderId, staffUserId, body.revision, body.payload),
+    return this.commands.execute<SaveAdjustmentDraftCommand, SubstitutionDraftSavedView>(
+      new SaveAdjustmentDraftCommand(GESTURE, orderId, staffUserId, body.revision, body.payload),
     );
   }
 
@@ -77,8 +81,8 @@ export class AdminSubstitutionDraftController {
     @Param("orderId") orderId: string,
     @StaffUserId() staffUserId: string,
   ): Promise<void> {
-    await this.commands.execute<AbandonSubstitutionDraftCommand, void>(
-      new AbandonSubstitutionDraftCommand(orderId, staffUserId),
+    await this.commands.execute<AbandonAdjustmentDraftCommand, void>(
+      new AbandonAdjustmentDraftCommand(GESTURE, orderId, staffUserId),
     );
   }
 }

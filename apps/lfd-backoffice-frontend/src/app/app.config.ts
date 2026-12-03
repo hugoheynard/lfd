@@ -1,4 +1,4 @@
-import { type ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { type ApplicationConfig, inject, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import {
   provideRouter,
@@ -25,6 +25,11 @@ import { B2B_API_BASE } from './api/api-config';
 import { routes } from './app.routes';
 import { ADDRESS_WRITER, LFD_NOTIFY } from '@lfd/b2b-ui/panel';
 
+import { DeliveryZonesService } from './b2b/reglages/delivery-zones.service';
+import {
+  ZONE_DAY_WINDOWS,
+  type ZoneDayWindowsReader,
+} from './commandes/nouvelle-commande/zone-day-windows.reader';
 import { AdminCompaniesService } from './comptes-clients/admin-companies.service';
 import { NotifyService } from './notify.service';
 import { provideAppIcons } from './shared/icons/app-icons';
@@ -134,5 +139,14 @@ export const appConfig: ApplicationConfig = {
     // L'écriture d'adresse, côté STAFF : `/admin/companies/:id/…`, sans mur —
     // un commercial n'est membre d'aucune des sociétés qu'il renseigne.
     { provide: ADDRESS_WRITER, useExisting: AdminCompaniesService },
+    // Les fenêtres du jour d'une zone, que la saisie de commande propose quand
+    // la zone génère les siennes (cf. `zone-day-windows.reader.ts`).
+    {
+      provide: ZONE_DAY_WINDOWS,
+      useFactory: (): ZoneDayWindowsReader => {
+        const zones = inject(DeliveryZonesService);
+        return (postalCode, day) => zones.dayWindows(postalCode, day);
+      },
+    },
   ],
 };

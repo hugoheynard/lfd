@@ -3,10 +3,13 @@ import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import type {
+  AdjustmentDraftResponse,
+  AdjustmentDraftSavedView,
   AdjustmentProposalApprovalView,
   AdjustmentProposalStatus,
   AdjustmentProposalsView,
   CreatedIdResponse,
+  DeliveredCorrectionDraftPayload,
   DeliveredCorrectionPreviewView,
   DeliveredQuantitiesPayload,
   DeliveredSupplementPreviewView,
@@ -16,17 +19,22 @@ import type {
   ProposeDeliveredSupplementPayload,
   ProposeObservedCancellationPayload,
   PreviewSubstitutionPayload,
+  SaveDeliveredCorrectionDraftPayload,
   SaveSubstitutionDraftPayload,
+  SaveSupplementDraftPayload,
   SubstitutionDraftResponse,
   SubstitutionDraftSavedView,
   ProposeSubstitutionPayload,
   RejectAdjustmentProposalPayload,
   SubstitutionPreviewView,
+  SupplementDraftPayload,
   SupplementLinesPayload,
   FlowRateView,
   OpenStopsView,
   PointageClosurePayerView,
   PointageClosuresView,
+  PointageDayView,
+  PointageMonthView,
   PointageHoldView,
   PointOrdersPayload,
   RecordHandoverAdjustmentPayload,
@@ -147,6 +155,24 @@ export class AccountingAdjustmentsService {
   }
 
   /**
+   * `GET …/days?entityId=&month=` — le calendrier de la vue par jour : un
+   * statut par jour du mois qui a des bons, en une lecture.
+   */
+  async pointageMonth(entityId: string, month: string): Promise<PointageMonthView> {
+    const params = new HttpParams().set('entityId', entityId).set('month', month);
+    return firstValueFrom(this.http.get<PointageMonthView>(`${ADJUSTMENTS_URL}/days`, { params }));
+  }
+
+  /**
+   * `GET …/day?entityId=&day=` — les clôtures qui prendront les bons reçus ce
+   * jour, réduites à ces bons : la forme de `closures`.
+   */
+  async pointageDay(entityId: string, day: string): Promise<PointageDayView> {
+    const params = new HttpParams().set('entityId', entityId).set('day', day);
+    return firstValueFrom(this.http.get<PointageDayView>(`${ADJUSTMENTS_URL}/day`, { params }));
+  }
+
+  /**
    * `GET …/closures/:closesAt/companies/:companyId?entityId=` — un client dans
    * sa clôture : ses factures, leurs bons, leur pointage et leurs écarts.
    */
@@ -261,8 +287,45 @@ export class AccountingAdjustmentsService {
   }
 
   /**
-   * `POST …/orders/:orderId/supplement/preview` — le complément qu'« Un
-   * article en plus » créerait, au prix de la passation de l'origine, ou son
+   * `GET …/orders/:orderId/delivered-correction/draft` — le brouillon ouvert
+   * de « Corriger le livré » (ses écarts au bon remis), ou `null`.
+   */
+  async deliveredCorrectionDraft(
+    orderId: string,
+  ): Promise<AdjustmentDraftResponse<DeliveredCorrectionDraftPayload>> {
+    return firstValueFrom(
+      this.http.get<AdjustmentDraftResponse<DeliveredCorrectionDraftPayload>>(
+        `${orderGestureUrl(orderId, 'delivered-correction')}/draft`,
+      ),
+    );
+  }
+
+  /**
+   * `PUT …/orders/:orderId/delivered-correction/draft` — la saisie entière,
+   * avec la révision lue (`0` : aucun brouillon). 409 : un collègue l'a modifié.
+   */
+  async saveDeliveredCorrectionDraft(
+    orderId: string,
+    payload: SaveDeliveredCorrectionDraftPayload,
+  ): Promise<AdjustmentDraftSavedView> {
+    return firstValueFrom(
+      this.http.put<AdjustmentDraftSavedView>(
+        `${orderGestureUrl(orderId, 'delivered-correction')}/draft`,
+        payload,
+      ),
+    );
+  }
+
+  /** `POST …/orders/:orderId/delivered-correction/draft/abandon` — « Abandonner le brouillon ». */
+  async abandonDeliveredCorrectionDraft(orderId: string): Promise<void> {
+    await firstValueFrom(
+      this.http.post<void>(`${orderGestureUrl(orderId, 'delivered-correction')}/draft/abandon`, {}),
+    );
+  }
+
+  /**
+   * `POST …/orders/:orderId/supplement/preview` — le complément que « Des
+   * articles en plus » créerait, au prix de la passation de l'origine, ou son
    * refus. Une lecture : les articles sont dans le corps.
    */
   async previewSupplement(
@@ -284,6 +347,41 @@ export class AccountingAdjustmentsService {
     intentKey: string,
   ): Promise<CreatedIdResponse> {
     return this.propose(orderGestureUrl(orderId, 'supplement'), payload, intentKey);
+  }
+
+  /**
+   * `GET …/orders/:orderId/supplement/draft` — le brouillon ouvert de « Des
+   * articles en plus », ou `null`.
+   */
+  async supplementDraft(orderId: string): Promise<AdjustmentDraftResponse<SupplementDraftPayload>> {
+    return firstValueFrom(
+      this.http.get<AdjustmentDraftResponse<SupplementDraftPayload>>(
+        `${orderGestureUrl(orderId, 'supplement')}/draft`,
+      ),
+    );
+  }
+
+  /**
+   * `PUT …/orders/:orderId/supplement/draft` — la saisie entière, avec la
+   * révision lue (`0` : aucun brouillon). 409 : un collègue l'a modifié.
+   */
+  async saveSupplementDraft(
+    orderId: string,
+    payload: SaveSupplementDraftPayload,
+  ): Promise<AdjustmentDraftSavedView> {
+    return firstValueFrom(
+      this.http.put<AdjustmentDraftSavedView>(
+        `${orderGestureUrl(orderId, 'supplement')}/draft`,
+        payload,
+      ),
+    );
+  }
+
+  /** `POST …/orders/:orderId/supplement/draft/abandon` — « Abandonner le brouillon ». */
+  async abandonSupplementDraft(orderId: string): Promise<void> {
+    await firstValueFrom(
+      this.http.post<void>(`${orderGestureUrl(orderId, 'supplement')}/draft/abandon`, {}),
+    );
   }
 
   /**

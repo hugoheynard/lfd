@@ -37,6 +37,7 @@ const order = (over: Partial<PointageOrderView> = {}): PointageOrderView => ({
   gaps: [],
   heldForPointage: true,
   pointage: null,
+  draftGestures: [],
   ...over,
 });
 
@@ -97,7 +98,7 @@ describe('OrderAdjustmentGestures', () => {
       'Corriger le livré',
     );
     expect(page.querySelector('[data-propose-supplement="ord_1"]')?.textContent).toContain(
-      'Un article en plus',
+      'Des articles en plus',
     );
     expect(page.querySelector('[data-propose-substitution="ord_1"]')?.textContent).toContain(
       'Un article remplacé',

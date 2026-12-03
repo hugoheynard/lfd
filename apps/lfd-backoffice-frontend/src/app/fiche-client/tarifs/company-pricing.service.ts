@@ -8,6 +8,7 @@ import type {
   CloseCompanyMercurialePayload,
   CompanyPricingView,
   CorrectMercurialeWindowPayload,
+  CustomerCataloguePricesView,
   MercurialeDraftResponse,
   MercurialeAmendmentPreviewView,
   MercurialeDraftView,
@@ -40,6 +41,16 @@ export class CompanyPricingService {
   /** Ce que ce client paie **aujourd'hui**, et ses mercuriales. */
   async read(companyId: string): Promise<CompanyPricingView> {
     return firstValueFrom(this.http.get<CompanyPricingView>(this.path(companyId)));
+  }
+
+  /**
+   * **Tout le catalogue au prix de ce client, aujourd'hui** — mercuriale,
+   * remise générale et promotions en cours comprises, lu sur son rayon.
+   */
+  async cataloguePrices(companyId: string): Promise<CustomerCataloguePricesView> {
+    return firstValueFrom(
+      this.http.get<CustomerCataloguePricesView>(this.path(companyId, '/catalogue-prices')),
+    );
   }
 
   /**

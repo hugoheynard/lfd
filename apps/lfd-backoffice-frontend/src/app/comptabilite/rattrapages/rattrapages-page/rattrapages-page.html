@@ -5,7 +5,7 @@
   </p>
 
   <!-- Une recherche de client pour tous les onglets qui listent des clients :
-       « À constater » et « Clôtures » filtrent leur liste, les onglets paginés
+       « À constater » et « Pointage » filtrent leur liste, les onglets paginés
        la passent au serveur, avant la pagination. -->
   <fold-search
     placeholder="Chercher un client : enseigne ou raison sociale"
@@ -35,7 +35,13 @@
 
     <fold-tab-panel [tabs]="bar" key="closures">
       @if (tab() === 'closures') {
-        <app-closures-tab [search]="search()" />
+        <app-closures-tab
+          [search]="search()"
+          [mode]="mode()"
+          [day]="day()"
+          (modeChange)="selectMode($event)"
+          (dayChange)="selectDay($event)"
+        />
       }
     </fold-tab-panel>
 

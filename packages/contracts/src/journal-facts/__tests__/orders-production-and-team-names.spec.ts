@@ -100,6 +100,36 @@ describe("les noms figés des commandes, de la production et de l'équipe (lot B
   });
 });
 
+describe("la grille de fenêtres d'une zone — `delivery_zone.windows_updated`", () => {
+  const rule = {
+    weekday: "mon",
+    startTime: "06:00",
+    endTime: "09:00",
+    slotMinutes: 60,
+    badge: null,
+  };
+
+  it("porte la source et chaque plage, sous le nom de la zone", () => {
+    expect(
+      checkJournalFact("delivery_zone.windows_updated", {
+        subjectLabel: "Paris",
+        windowSource: "generated",
+        rules: [rule],
+      }),
+    ).toBeNull();
+  });
+
+  it("refuse une source inconnue", () => {
+    expect(
+      checkJournalFact("delivery_zone.windows_updated", {
+        subjectLabel: "Paris",
+        windowSource: "manual",
+        rules: [rule],
+      }),
+    ).toMatchObject({ kind: "invalid_payload" });
+  });
+});
+
 /** Un instant quelconque : recopié, comparé à aucune horloge. */
 const AT = "2026-09-19T08:00:00.000Z";
 

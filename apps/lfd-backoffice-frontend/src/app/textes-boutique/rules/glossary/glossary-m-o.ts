@@ -91,6 +91,7 @@ export const GLOSSARY_M_O: Readonly<Record<string, string>> = {
   noWindow: 'Aucune tranche horaire',
   noZone: 'Hors zone',
   none: 'Aucun',
+  noneInZone: 'Aucune fenêtre de la zone ce jour-là',
   noneRegistered: 'Aucune heure inscrite ce jour-là',
   noneSubtitle: 'Aucun — sous-titre',
   noneTitle: 'Aucun — titre',

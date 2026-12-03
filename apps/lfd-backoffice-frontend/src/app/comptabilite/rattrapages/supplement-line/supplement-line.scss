@@ -1,0 +1,11 @@
+.sl-line {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-lg);
+}
+
+.sl-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fold-space-md);
+}

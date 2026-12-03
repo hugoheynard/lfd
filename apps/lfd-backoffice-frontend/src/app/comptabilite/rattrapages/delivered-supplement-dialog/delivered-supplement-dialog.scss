@@ -4,12 +4,10 @@
   gap: var(--fold-space-lg);
 }
 
-.dsd-quantity {
+.dsd-draft,
+.dsd-add {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--fold-space-md);
-}
-
-.dsd-read {
-  display: flex;
 }

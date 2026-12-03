@@ -11,7 +11,7 @@ import type {
   OrderLineSnapshot,
 } from "../../../domain/value-objects/order-line.js";
 
-/** Une ligne du bon remis de l'origine, telle que le palier la compte. */
+/** Une ligne déjà remise pour l'origine, telle que le palier la compte. */
 export interface HandedOverQuantity {
   readonly sku: string;
   readonly quantity: number;
@@ -28,9 +28,11 @@ export interface SupplementRequestLine {
 /**
  * **La quantité sur laquelle chaque palier se juge** (arbitrage 1 de Hugo,
  * `le-pointage-et-les-rattrapages.md`, révisé par le § 36 :
- * `tierQuantity`) : celle du bon remis de l'origine plus celle du complément,
- * pour le même article dans la même unité. « On ne facture jamais plus que si
- * la commande avait été bien saisie. » Pur.
+ * `tierQuantity`) : ce qui est déjà remis — le bon de l'origine et ceux des
+ * compléments déjà écrits sur elle — plus la demande, pour le même article
+ * dans la même unité. « On ne facture jamais plus que si la commande avait
+ * été bien saisie » : deux compléments successifs atteignent le palier que
+ * leur somme atteindrait. Pur.
  */
 export function tierQuantitiesOf(
   handedOver: readonly HandedOverQuantity[],

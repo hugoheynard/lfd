@@ -26,7 +26,9 @@ import {
   FoldPanelRef,
 } from 'fold-ng';
 
+import { payerIsInHouse } from '../../../account/settles-on-account';
 import { addressAt, ClientAddresses } from '../../client-addresses.service';
+import { ClientCompany } from '../../client-company.service';
 import { fill } from '../../copy/client-copy.service';
 import { deliveryAddressCopy } from '../../copy/screens/delivery-address.copy';
 import { screenCopy } from '../../copy/shop-copy-composer';
@@ -37,13 +39,14 @@ import { formatWindow } from '../../format-hour';
 import type { ServiceChoice } from '../../order-context.store';
 import { dialogSide } from '../../panel-side';
 import { ORDER_DIALOG } from '../order-dialog';
+import { deliveryWindowOf, slotKey, weekdayOfIsoDate } from '../delivery-window';
 import {
-  bookSlotsOfDay,
-  deadlinesOfDay,
-  deliveryWindowOf,
-  slotKey,
-  weekdayOfIsoDate,
-} from '../delivery-window';
+  bookLineWindow,
+  followZoneDayWindows,
+  generatedGrid,
+  proposedDeadlines,
+  proposedSlots,
+} from '../zone-day-windows';
 import { ServicePoints, zoneFeeLabel } from '../pickup-points.store';
 import { RovingRadioGroup } from '../../a11y/roving-radio-group';
 
@@ -83,7 +86,7 @@ interface Entry {
   readonly fee: string;
   /** `true` quand le code postal ne tombe dans aucune zone servie. */
   readonly outOfZone: boolean;
-  /** La fenêtre que le CARNET déclare, ou `''`. */
+  /** La fenêtre que le CARNET déclare, ou `''` — et `''` en zone générée, qui la remplace. */
   readonly window: string;
   readonly isDefault: boolean;
   readonly selected: boolean;
@@ -96,37 +99,23 @@ interface Entry {
  * la rangée sélectionne, le pied confirme. Les deux portes de l'accueil mènent
  * donc au même enchaînement.
  *
- * ## Ce qu'il ne fait PAS, et pourquoi
+ * ## L'heure se choisit ici, dans une liste fermée
  *
- * ⚠️ **Depuis CA1b (2026-10-03), l'heure se convient ici.** Depuis le
- * 2026-10-12 (Hugo : « seules les échéances inscrites sont valides »), une
- * adresse du carnet ne propose QUE ses échéances ou créneaux inscrits pour ce
- * jour — plus d'« autre heure », plus de créneau tapé. Seule la saisie libre
- * (un visiteur sans carnet) tape encore son heure. Le paragraphe qui suit est
- * l'historique d'avant.
+ * Une adresse du carnet ne propose QUE ses échéances ou créneaux inscrits pour
+ * le jour du panneau (Hugo, 2026-10-12 : « seules les échéances inscrites sont
+ * valides ») ; en zone générée, la grille de la zone les remplace (plan
+ * `plan-fenetres-par-zone.md`, D2). Seule la saisie libre hors zone générée
+ * tape son heure.
  *
- * 🔴 **Aucune grille d'heures.** Celle de `/nouvelle-commande` est décorative :
- * `requestedWindow` ne part qu'en RETRAIT (`client-orders.service.ts`), et ses
- * heures viennent de `DELIVERY_SLOTS`, qui dit lui-même n'affirmer rien de
- * vrai. La supprimer ne retire donc RIEN de la commande.
+ * Le choix porte l'`id` de l'adresse du carnet (`deliveryAddressId`) : le
+ * serveur en lit le contact et la signature.
  *
- * Ce que les rangées montrent à la place est vrai : la fenêtre que le CARNET
- * déclare pour cette adresse, quand il en déclare une.
- *
- * Elle atteint la commande par le serveur : le choix porte l'`id` de
- * l'adresse du carnet, `payloadOf` l'envoie en `deliveryAddressId`, et le
- * serveur en lit la fenêtre, le contact et la signature (vérifié le
- * 2026-09-29 ; jusque-là l'identifiant partait à `null` en dur et la fenêtre
- * affichée n'était qu'une promesse). Le front, lui, n'envoie toujours aucune
- * heure de livraison.
- *
- * 🔴 **Aucune saisie libre.** Cette porte est celle d'un pro, dont le carnet
- * appartient à sa société et se tient dans « Mon compte ». Un champ libre y
- * créerait une adresse que personne ne retrouverait au bon de livraison
- * suivant.
- *
- * ⚠️ Le carnet du visiteur, lui, n'existe pas — d'où l'état vide, qui dit où
- * les adresses se règlent au lieu d'ouvrir un formulaire.
+ * 🔴 **La saisie libre est réservée au visiteur sans carnet**, et c'est
+ * l'appelant qui l'ouvre ({@link DeliveryAddressData.allowFreeEntry}). Le
+ * carnet d'un pro appartient à sa société et se tient dans « Mon compte » : un
+ * champ libre y créerait une adresse que personne ne retrouverait au bon de
+ * livraison suivant. Un carnet vide sans saisie libre montre l'état vide, qui
+ * dit où les adresses se règlent.
  */
 @Component({
   selector: 'app-delivery-address-dialog',
@@ -179,6 +168,12 @@ export class DeliveryAddressDialog {
    * chez quelqu'un d'autre ne se corrige pas au téléphone.
    */
   private readonly book = inject(ClientAddresses).deliveries;
+  /**
+   * Un de nos restaurants ne paie pas sa livraison : sa commande est interne,
+   * sans montant. Ses lignes et son action ne citent donc aucun frais.
+   */
+  private readonly firm = inject(ClientCompany);
+  private readonly inHouse = computed(() => payerIsInHouse(this.firm.company()));
 
   protected readonly c = screenCopy('deliveryAddress', deliveryAddressCopy);
 
@@ -236,18 +231,49 @@ export class DeliveryAddressDialog {
     });
   }
 
+  /**
+   * Le code postal tapé, en saisie libre, dès qu'il est complet et servi —
+   * `null` sinon.
+   */
+  private readonly typedCode = computed(() => {
+    const code = this.codePostal().trim();
+    return this.freeEntry() && this.typedZone() !== null && code.length >= POSTAL_CODE_LENGTH
+      ? code
+      : null;
+  });
+
+  /**
+   * Les heures de la zone ce jour-là, pour chaque code postal du carnet — ou
+   * pour le code tapé : elles servent le choix de l'heure ET la rangée, qui
+   * tait la fenêtre du commercial en zone générée (D2).
+   */
+  private readonly zones = followZoneDayWindows(
+    () => {
+      const typed = this.typedCode();
+      return this.freeEntry()
+        ? typed === null
+          ? []
+          : [typed]
+        : this.book().map((address) => address.codePostal);
+    },
+    () => this.date(),
+  );
+
   protected readonly entries = computed<readonly Entry[]>(() => {
     const copy = this.c();
     const selectedId = this.picked() ?? this.data().currentId;
+    const day = this.date();
+    const inHouse = this.inHouse();
     return this.book().map((address) => {
       const zone = this.points.zoneFor(address.codePostal);
+      const replaced = generatedGrid(this.zones.answer(address.codePostal, day)) !== null;
       return {
         address,
         name: address.label || address.ligne1,
         place: `${address.ligne1} · ${address.codePostal}`,
-        fee: zone === null ? '' : fill(copy.fee, { fee: zoneFeeLabel(zone.fee) }),
+        fee: zone === null || inHouse ? '' : fill(copy.fee, { fee: zoneFeeLabel(zone.fee) }),
         outOfZone: zone === null,
-        window: windowOf(address, copy.window, copy.when.before),
+        window: bookLineWindow(address, replaced, copy.window, copy.when.before),
         isDefault: address.isDefault,
         selected: address.id === selectedId,
       };
@@ -275,6 +301,35 @@ export class DeliveryAddressDialog {
   private readonly bookAddress = computed(() =>
     this.freeEntry() ? null : (this.chosen()?.address ?? null),
   );
+
+  // ─── Les heures de la zone (plan `plan-fenetres-par-zone.md`, lot Z3) ───────
+
+  /**
+   * Le code postal livré et le jour : celui de l'adresse retenue, ou celui
+   * tapé dès qu'il est complet et qu'une zone le sert.
+   */
+  private readonly zoneCode = computed(() =>
+    this.freeEntry() ? this.typedCode() : (this.chosen()?.address.codePostal.trim() ?? null),
+  );
+
+  /** La réponse de la zone livrée — `null` tant qu'elle n'est pas arrivée. */
+  private readonly zoneView = computed(() => {
+    const code = this.zoneCode();
+    return code === null ? null : this.zones.answer(code, this.date());
+  });
+
+  /**
+   * La grille de la zone ce jour-là, quand elle génère ses heures : elle
+   * REMPLACE celles de l'adresse et ferme la saisie libre — la passation
+   * refuse toute autre heure, pour le pro comme pour le particulier (D2).
+   */
+  protected readonly zoneGrid = computed(() => generatedGrid(this.zoneView()));
+
+  /** On sait ce que la zone impose — ou il n'y a pas encore de lieu à demander. */
+  private readonly zoneKnown = computed(() => this.zoneCode() === null || this.zoneView() !== null);
+
+  /** L'heure se TAPE : saisie libre hors zone générée seulement. */
+  protected readonly typesWindow = computed(() => this.freeEntry() && this.zoneGrid() === null);
 
   /** Créneau ou échéance : celui de l'adresse, sinon le réglage général. */
   protected readonly windowMode = computed(() =>
@@ -306,17 +361,19 @@ export class DeliveryAddressDialog {
   private readonly day = computed(() => weekdayOfIsoDate(this.date()));
 
   private readonly dayDeadlines = computed(() =>
-    deadlinesOfDay(this.bookAddress()?.specs.deadlines, this.day()),
+    proposedDeadlines(this.zoneGrid(), this.bookAddress(), this.day()),
   );
 
-  /** Les créneaux du carnet pour ce jour (CA3b) — plusieurs possibles. */
-  private readonly daySlots = computed(() => bookSlotsOfDay(this.bookAddress(), this.day()));
+  /** Les créneaux proposés ce jour (CA3b) — plusieurs possibles. */
+  private readonly daySlots = computed(() =>
+    proposedSlots(this.zoneGrid(), this.bookAddress(), this.day()),
+  );
 
   /**
    * Faut-il taper un créneau ? Seulement en saisie libre : une adresse du
    * carnet n'admet que ses créneaux inscrits (2026-10-12).
    */
-  protected readonly asksSlot = computed(() => this.freeEntry() && this.windowMode() === 'slot');
+  protected readonly asksSlot = computed(() => this.typesWindow() && this.windowMode() === 'slot');
 
   /**
    * L'adresse du carnet n'a AUCUNE heure inscrite pour ce jour dans son mode :
@@ -324,7 +381,8 @@ export class DeliveryAddressDialog {
    */
   protected readonly noneRegistered = computed(
     () =>
-      !this.freeEntry() &&
+      !this.typesWindow() &&
+      this.zoneKnown() &&
       (this.windowMode() === 'deadline'
         ? this.dayDeadlines().length === 0
         : this.daySlots().length === 0),
@@ -368,15 +426,16 @@ export class DeliveryAddressDialog {
 
   /** La fenêtre envoyée ; `undefined` tant qu'il manque une heure. */
   private readonly window = computed<FulfillmentWindow | undefined>(() => {
-    const free = this.freeEntry();
+    const typed = this.typesWindow();
     return deliveryWindowOf({
       mode: this.windowMode(),
       daySlots: this.daySlots(),
-      // Une heure tapée ne part qu'en saisie libre ; au carnet, seule la liste.
-      deadline: free ? this.typedDeadline() : this.deadlinePick(),
+      // Une heure tapée ne part qu'en saisie libre hors zone générée ; sinon,
+      // seule une heure de la liste du moment.
+      deadline: typed ? this.typedDeadline() : this.deadlineValue(),
       slot: this.slotPick(),
-      slotStart: free ? this.slotStart() : '',
-      slotEnd: free ? this.slotEnd() : '',
+      slotStart: typed ? this.slotStart() : '',
+      slotEnd: typed ? this.slotEnd() : '',
     });
   });
 
@@ -386,7 +445,7 @@ export class DeliveryAddressDialog {
       return null;
     }
     if (this.noneRegistered()) {
-      return this.c().when.noneRegistered;
+      return this.zoneGrid() === null ? this.c().when.noneRegistered : this.c().when.noneInZone;
     }
     if (this.windowMode() === 'deadline') {
       return this.c().when.missingDeadline;
@@ -399,7 +458,9 @@ export class DeliveryAddressDialog {
   /** L'action est-elle ouverte ? L'adresse, puis l'heure — une livraison ne part plus sans. */
   protected readonly ready = computed(
     () =>
-      (this.freeEntry() ? this.freeReady() : this.chosen() !== null) && this.window() !== undefined,
+      (this.freeEntry() ? this.freeReady() : this.chosen() !== null) &&
+      this.zoneKnown() &&
+      this.window() !== undefined,
   );
 
   protected readonly ctaLabel = computed(() => {
@@ -530,26 +591,3 @@ const PAYS = 'France';
 
 /** Un code postal français en compte cinq — ce qui rend « complet » vérifiable. */
 const POSTAL_CODE_LENGTH = 5;
-
-/**
- * La fenêtre que le CARNET déclare pour cette adresse, ou `''`.
- *
- * 🔴 **`everyday` SEULEMENT.** Un carnet peut déclarer ses créneaux par JOUR
- * (`perDay`) ; la journée de livraison ne se choisit pas ici, donc en nommer un
- * reviendrait à tirer un jour au sort. Une adresse sans créneau global ne dit
- * rien — elle se livre dans la tournée, et annoncer une heure serait exactement
- * la promesse que ce parcours refuse d'écrire.
- *
- * ⚠️ `formatWindow` et non un gabarit local : la même fenêtre s'écrit déjà dans
- * quatre surfaces de l'app, et une cinquième façon de la composer finirait par
- * différer d'un tiret.
- */
-function windowOf(address: DeliveryAddressView, gabarit: string, before: string): string {
-  // Jour `null` : seuls les créneaux « tous les jours » répondent (CA3b).
-  const slots = bookSlotsOfDay(address, null);
-  if (slots.length === 0) {
-    return '';
-  }
-  const text = slots.map((slot) => formatWindow(slot.start, slot.end, before)).join(' · ');
-  return fill(gabarit, { window: text });
-}

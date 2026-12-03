@@ -115,6 +115,8 @@ let lastSwitching: WritableSignal<WorkspaceSwitching | null> = signal(null);
 
 /** Le crédit du payeur servi au montage suivant ; aucun par défaut. */
 let proCredit: readonly string[] = [];
+/** Le payeur servi au montage suivant est-il un de nos restaurants ? */
+let proInHouse = false;
 
 function whoProviders(who: Regard, status?: CompanyStatus): readonly unknown[] {
   lastSwitching = signal<WorkspaceSwitching | null>(null);
@@ -126,6 +128,7 @@ function whoProviders(who: Regard, status?: CompanyStatus): readonly unknown[] {
           status,
           grantedTerms: proCredit,
           directDebitBlocked: false,
+          payerIsInHouse: proInHouse,
         }
       : null;
   // ⚠️ La doublure de l'espace porte TOUTE sa surface de lecture, pas seulement
@@ -525,6 +528,22 @@ describe('AccueilPublic — les trois états', () => {
     proCredit = ['monthly'];
     expect(pills(await mount(POINTS, 'pro')).at(-1)).toBe('Paiement au compte');
     proCredit = [];
+  });
+
+  /**
+   * Régression : un de nos restaurants voyait « Paiement à la commande »,
+   * alors que ses commandes sont internes et ne se règlent pas.
+   */
+  it('dit « Commande interne » à un de nos restaurants, crédit ou non', async () => {
+    proInHouse = true;
+    const fixture = await mount(POINTS, 'pro');
+    proInHouse = false;
+    const shown = Array.from(
+      fixture.nativeElement.querySelectorAll('.pro-pill') as NodeListOf<HTMLElement>,
+    ).map((pill) => pill.textContent?.trim() ?? '');
+
+    expect(shown.at(-1)).toBe('Commande interne');
+    expect(shown).not.toContain('Paiement à la commande');
   });
 
   /**

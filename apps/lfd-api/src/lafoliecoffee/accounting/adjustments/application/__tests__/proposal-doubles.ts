@@ -199,10 +199,11 @@ export function proposalScene() {
   const ledger = new RecordingLedger();
   const pointages = new MemoryPointages();
   const drafts = new MemoryDrafts();
+  const proposalDrafts = new ProposalDrafts(drafts);
   return {
     proposals,
     drafts,
-    proposalDrafts: new ProposalDrafts(drafts),
+    proposalDrafts,
     closure,
     executors,
     events,
@@ -222,7 +223,7 @@ export function proposalScene() {
       new BackgroundWork(),
     ),
     fall: new PointageFall(pointages, new StepRowsLock({ log: [] }), events),
-    failures: new ProposalExecutionFailures(proposals, events, clock, uow),
+    failures: new ProposalExecutionFailures(proposals, proposalDrafts, events, clock, uow),
   };
 }
 

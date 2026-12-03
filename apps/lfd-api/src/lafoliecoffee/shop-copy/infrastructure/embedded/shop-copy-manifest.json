@@ -79,6 +79,13 @@
           "variables": []
         },
         {
+          "key": "accueilPublic.hello.proPillInHouse",
+          "fr": "Commande interne",
+          "en": "Internal order",
+          "it": "Ordine interno",
+          "variables": []
+        },
+        {
           "key": "accueilPublic.doors.pickup.tag",
           "fr": "Retrait",
           "en": "Pickup",
@@ -3317,6 +3324,13 @@
           "fr": "Aucune heure de livraison n’est inscrite sur cette adresse pour ce jour. Les heures se règlent avec votre commercial, dans « Mon compte » — le retrait, lui, reste ouvert.",
           "en": "No delivery time is set on this address for that day. Times are agreed with your sales contact, in “My account” — pickup is still open.",
           "it": "Nessun orario di consegna è registrato su questo indirizzo per quel giorno. Gli orari si concordano con il vostro commerciale, in « Il mio account » — il ritiro resta aperto.",
+          "variables": []
+        },
+        {
+          "key": "deliveryAddress.when.noneInZone",
+          "fr": "Nous ne livrons pas cette adresse ce jour-là. Choisissez un autre jour — le retrait, lui, reste ouvert.",
+          "en": "We do not deliver to this address on that day. Pick another day — pickup is still open.",
+          "it": "Non consegniamo a questo indirizzo in quel giorno. Scegliete un altro giorno — il ritiro resta aperto.",
           "variables": []
         },
         {

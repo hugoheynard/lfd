@@ -1,0 +1,167 @@
+<fold-panel-header
+  [title]="'Fenêtres — ' + zoneName()"
+  subtitle="D'où viennent les créneaux et les échéances qu'un client de cette zone peut demander."
+/>
+
+<div class="body">
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement des fenêtres de la zone…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de charger les fenêtres de la zone">
+        <button foldButton (click)="reload()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (refusal(); as message) {
+        <fold-callout variant="alert" announce>{{ message }}</fold-callout>
+      }
+
+      <fold-listbox
+        label="Fenêtres"
+        [options]="sourceOptions"
+        [value]="source()"
+        [disabled]="!canWrite()"
+        (selectionChange)="setSource($event)"
+        data-windows-source
+      />
+
+      @if (generated()) {
+        <fold-callout variant="info">
+          Dans cette zone, les fenêtres inscrites sur chaque adresse ne sont plus proposées : chacun
+          choisit parmi les fenêtres générées, pro comme particulier. Elles restent enregistrées sur
+          les adresses.
+        </fold-callout>
+      } @else if (rules().length > 0) {
+        <fold-callout variant="info" data-rules-kept>
+          Les fenêtres viennent des adresses. Les {{ rules().length }} règles ci-dessous restent
+          enregistrées, prêtes si la zone repasse en « générées ».
+        </fold-callout>
+      }
+
+      @if (generated() || rules().length > 0) {
+        <div class="block">
+          <div class="head">
+            <h3 class="title">Règles</h3>
+            @if (canWrite()) {
+              <button foldButton size="sm" emphasis="soft" icon="plus" (click)="addRule()">
+                Ajouter une règle
+              </button>
+            }
+          </div>
+
+          @if (rules().length === 0) {
+            <fold-empty-state
+              title="Aucune règle"
+              subtitle="Une règle découpe une plage à pas constant. Une zone générée en demande au moins une."
+            >
+              <fold-icon empty-icon name="clock" [size]="28" />
+            </fold-empty-state>
+          } @else {
+            <ul class="list">
+              @for (rule of rules(); track rule.key) {
+                <li class="rule">
+                  <div class="main">
+                    <span class="when">{{ rule.startTime }}–{{ rule.endTime }}</span>
+                    <span class="sub">{{ label(rule) }} · {{ countOf(rule) }}</span>
+                  </div>
+
+                  <div class="tags">
+                    @if (rule.badge !== null) {
+                      <fold-badge [content]="rule.badge" variant="accent" />
+                    }
+                  </div>
+
+                  @if (canWrite()) {
+                    <div class="actions">
+                      @if (pendingRemove() === rule.key) {
+                        <fold-inline-confirm
+                          message="Retirer cette règle ?"
+                          [labels]="{ confirm: 'Retirer' }"
+                          (confirmed)="removeRule(rule)"
+                          (cancelled)="cancelRemove()"
+                        />
+                      } @else {
+                        <button
+                          foldButton
+                          emphasis="soft"
+                          size="sm"
+                          icon="edit"
+                          (click)="editRule(rule)"
+                        >
+                          Modifier
+                        </button>
+                        <button
+                          foldButton
+                          emphasis="soft"
+                          intent="danger"
+                          size="sm"
+                          icon="bin"
+                          (click)="askRemove(rule)"
+                        >
+                          Retirer
+                        </button>
+                      }
+                    </div>
+                  }
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      }
+
+      <!-- L'aperçu des DEUX rendus : le mode reste celui de l'adresse, la même
+           grille rend l'un ou l'autre. Calculé ici pour l'affichage ; le
+           serveur reste juge à l'enregistrement et à la passation. -->
+      @if (generated() && rules().length > 0) {
+        <div class="block">
+          <div class="head">
+            <h3 class="title">Aperçu</h3>
+            <fold-listbox
+              ariaLabel="Jour de l'aperçu"
+              size="sm"
+              [options]="dayOptions"
+              [value]="previewDay()"
+              (selectionChange)="previewDay.set($event)"
+            />
+          </div>
+
+          @if (preview().slots.length === 0) {
+            <p class="said">Aucune règle ne vise ce jour : aucune fenêtre n'y est proposée.</p>
+          } @else {
+            <p class="kicker">Compte en créneau</p>
+            <ul class="chips" data-preview-slots>
+              @for (slot of preview().slots; track slot.start) {
+                <li class="chip">{{ slot.start }}–{{ slot.end }}</li>
+              }
+            </ul>
+            <p class="kicker">Compte en échéance</p>
+            <ul class="chips" data-preview-deadlines>
+              @for (time of preview().deadlines; track time) {
+                <li class="chip">avant {{ time }}</li>
+              }
+            </ul>
+          }
+        </div>
+      }
+    }
+  }
+</div>
+
+<div class="foot">
+  <button foldButton emphasis="outline" intent="neutral" (click)="cancel()">
+    {{ canWrite() ? 'Annuler' : 'Fermer' }}
+  </button>
+  @if (canWrite()) {
+    <button
+      foldButton
+      [disabled]="!dirty() || saving() || state() !== 'ready'"
+      [loading]="saving()"
+      (click)="save()"
+    >
+      Enregistrer
+    </button>
+  }
+</div>

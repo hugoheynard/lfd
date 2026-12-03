@@ -141,6 +141,7 @@ import {
   pointDiscountPromotions,
   deliveryFeePromotions,
 } from "../../services/__tests__/basket-promotions.doubles.js";
+import { FixedZoneWindows } from "../../services/__tests__/zone-windows.doubles.js";
 
 /**
  * L'historique du tarif canonique — **jamais consulté ici** : ces cas ne posent
@@ -507,6 +508,7 @@ function draftingFor(guardDouble: OrderGuardReader, options: DraftingOptions = {
     options.salesTerms ?? new FixedSalesTerms(),
     new FixedLineClassifications(),
     options.shelf ?? shelfCircuitOf(options.plans ?? openPlanGate()),
+    new FixedZoneWindows(),
   );
 }
 
@@ -1216,6 +1218,7 @@ describe("PlaceOrderForCustomerHandler — le règlement", () => {
         new FixedSalesTerms(),
         new FixedLineClassifications(),
         shelfCircuitOf(openPlanGate()),
+        new FixedZoneWindows(),
       ),
       repo(sink),
       payments(intents),

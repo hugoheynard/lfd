@@ -66,7 +66,31 @@
         Corriger les dates
       </button>
     }
-    <button foldButton size="sm" emphasis="outline" (click)="exportCsv()">Exporter en CSV</button>
+    <!-- Le choix de ce qu'on exporte (décidé par Hugo le 2026-12-03) : la
+         mercuriale seule, ou tout le catalogue au prix du client. -->
+    <fold-dropdown placement="bottom-end" ariaLabel="Exporter en CSV">
+      <button
+        foldPopoverTrigger="menu"
+        foldButton
+        type="button"
+        size="sm"
+        emphasis="outline"
+        [loading]="exporting()"
+        data-export-menu
+      >
+        Exporter en CSV
+      </button>
+      <fold-dropdown-item (selected)="exportCsv()" data-export-mercuriale>
+        La mercuriale seule — prix fermes et remise générale
+      </fold-dropdown-item>
+      <fold-dropdown-item
+        [disabled]="exporting()"
+        (selected)="exportCatalogue()"
+        data-export-catalogue
+      >
+        Tout le catalogue au prix du client — promotions en cours comprises
+      </fold-dropdown-item>
+    </fold-dropdown>
     @if (canWrite() && mercuriale().status !== 'expired') {
       <!--
         **Derrière un popover, et une zone de danger dedans.** Clore

@@ -1,0 +1,69 @@
+<div class="pcal" data-pointage-calendar>
+  <div class="pcal-head">
+    <fold-button-icon
+      icon="chevron-left"
+      size="xs"
+      tooltip="Mois précédent"
+      (clicked)="step(-1)"
+      data-month-previous
+    />
+    <span class="pcal-month" data-month-title>{{ monthTitle() }}</span>
+    <fold-button-icon
+      icon="chevron-right"
+      size="xs"
+      tooltip="Mois suivant"
+      (clicked)="step(1)"
+      data-month-next
+    />
+  </div>
+
+  <!-- Chaque case coupée en diagonale : en haut les retraits et livraisons
+       enregistrés, en bas les bons pointés ; vert fait, rouge à faire, neutre
+       rien. La couleur n'est jamais seule : chaque case dit ses deux états
+       en toutes lettres (aria-label), et la légende les nomme. -->
+  <table class="pcal-grid">
+    <thead>
+      <tr>
+        @for (weekday of weekdays; track $index) {
+          <th scope="col" class="pcal-weekday">{{ weekday }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (week of weeks(); track $index) {
+        <tr>
+          @for (cell of week; track $index) {
+            <td>
+              @if (cell; as c) {
+                <button
+                  type="button"
+                  class="pcal-day"
+                  [attr.data-handover-tone]="tones(c.date).handover"
+                  [attr.data-pointage-tone]="tones(c.date).pointage"
+                  [class.pcal-open]="c.date === day()"
+                  [class.pcal-today]="c.date === today"
+                  [attr.aria-label]="label(c)"
+                  [attr.aria-current]="c.date === day() ? 'date' : null"
+                  [attr.data-day]="c.date"
+                  (click)="open(c.date)"
+                >
+                  {{ c.dayOfMonth }}
+                </button>
+              }
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <p class="pcal-legend" data-calendar-legend>
+    <span class="pcal-swatch pcal-swatch-up" aria-hidden="true"></span> en haut : retraits et
+    livraisons enregistrés<br />
+    <span class="pcal-swatch pcal-swatch-low" aria-hidden="true"></span> en bas : bons pointés
+  </p>
+
+  @if (loadError(); as message) {
+    <p class="pcal-error" data-calendar-error>{{ message }}</p>
+  }
+</div>

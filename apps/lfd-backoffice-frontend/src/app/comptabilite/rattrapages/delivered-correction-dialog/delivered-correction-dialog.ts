@@ -2,14 +2,16 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   input,
   signal,
   type OnInit,
 } from '@angular/core';
-import { saleQuantityLabel } from '@lfd/b2b-ui/catalog';
+import { maxError } from '@angular/forms/signals';
 import type {
-  DeliveredCorrectionLineView,
+  AdjustmentDraftView,
+  DeliveredCorrectionDraftPayload,
   DeliveredCorrectionPreviewView,
   DeliveredCorrectionReasonCode,
   ProposeDeliveredCorrectionPayload,
@@ -18,10 +20,7 @@ import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,
-  FoldDataTableComponent,
   FoldEmptyStateComponent,
-  FoldFieldComponent,
-  FoldFieldListComponent,
   FoldListboxComponent,
   FoldLoadingStateComponent,
   FoldNumberInputComponent,
@@ -32,75 +31,65 @@ import {
   FoldTextareaComponent,
   type FoldPanelContent,
   type FoldPanelDefaults,
-  type FoldTableColumn,
 } from 'fold-ng';
 
 import { GestureIntents } from '../../../shared/gesture-intents';
 import { AccountingAdjustmentsService } from '../../accounting-adjustments.service';
+import { AdjustmentDraftSession } from '../../adjustment-draft-session';
+import { ADJUSTMENT_PAUSES } from '../../adjustment-pauses';
 import { AdjustmentReasonDraft } from '../../adjustment-reason-draft';
 import { PROPOSAL_GESTURE_WORDS } from '../../adjustment-proposal-wording';
 import {
+  aboveOrderedMessage,
   DELIVERED_CORRECTION_REASON_OPTIONS,
   deliveredFieldHint,
+  droppedChangeSentence,
   quantityFieldLabel,
 } from '../../delivered-adjustment-wording';
+import {
+  correctionDraftPayloadOf,
+  correctionInputOfDraft,
+  departingOf,
+  handedOverQuantities,
+  isEmptyCorrectionDraft,
+  outOfBounds,
+  type CorrectionInputState,
+} from '../../delivered-correction-draft';
 import type { DeliveredGestureDialogData } from '../../delivered-gesture';
 import { type HandedOverArticle, type HandedOverNote } from '../../handed-over-note';
 import { HandedOverNoteService } from '../../handed-over-note.service';
-import { euros } from '../../invoice-dossier-format';
 import { KeyedPreview } from '../../keyed-preview';
+import { CorrectionPreview } from '../correction-preview/correction-preview';
 
 type Correctable = Extract<DeliveredCorrectionPreviewView, { kind: 'correctable' }>;
 
-const LINE_COLUMNS: readonly FoldTableColumn<DeliveredCorrectionLineView>[] = [
-  { key: 'article', label: 'Article', value: (line) => line.productName },
-  {
-    key: 'before',
-    label: 'Remis',
-    numeric: true,
-    value: (line) => saleQuantityLabel(line.quantityBefore, line.saleUnit),
-  },
-  {
-    key: 'after',
-    label: 'Corrigé',
-    numeric: true,
-    value: (line) => saleQuantityLabel(line.quantityAfter, line.saleUnit),
-  },
-  {
-    key: 'totalBefore',
-    label: 'HT remis',
-    numeric: true,
-    value: (line) => euros(line.lineTotalBeforeCents),
-  },
-  {
-    key: 'totalAfter',
-    label: 'HT corrigé',
-    numeric: true,
-    value: (line) => euros(line.lineTotalAfterCents),
-  },
-];
+type FieldErrors = readonly ReturnType<typeof maxError>[];
+const NO_ERRORS: FieldErrors = [];
 
 /**
- * **« Corriger le livré »** d'un bon remis (plan `le-pointage-et-les-rattrapages.md`) : chaque article de la commande avec ce qui est vraiment parti,
- * pré-rempli au bon remis, le motif, sa précision, et l'aperçu — le bon remis
- * et le bon corrigé ligne à ligne, le facturable avant et après — ou le refus
- * tel que le serveur le rédige.
+ * **« Corriger le livré »** d'un bon remis (doc d'état
+ * `le-pointage-et-les-rattrapages.md`) : chaque article de la commande avec
+ * ce qui est vraiment parti, pré-rempli au bon remis, le motif et sa
+ * précision.
  *
- * L'aperçu se lit à la demande : une quantité changée le fait disparaître, et
- * une réponse arrivée après un autre changement est jetée. « Proposer »
- * envoie le `seen` de l'aperçu affiché, sous une clé tirée du contenu du
- * geste. Rien n'est corrigé ici : une autre personne valide.
+ * Un seul écran : dès qu'une quantité s'écarte du bon, l'aperçu — le bon
+ * remis et le bon corrigé ligne à ligne, le facturable avant et après, ou le
+ * refus tel que le serveur le rédige — se relit après une courte pause à
+ * chaque changement. « Proposer » envoie le `seen` affiché ; il attend tant
+ * que l'aperçu se recalcule ou qu'il est refusé.
+ *
+ * La saisie est un brouillon partagé, rangé au serveur en ÉCARTS au bon
+ * remis, lu après le bon et rejoué sur lui. Rien n'est corrigé ici : une
+ * autre personne valide.
  */
 @Component({
   selector: 'app-delivered-correction-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    CorrectionPreview,
     FoldButtonComponent,
     FoldCalloutComponent,
-    FoldDataTableComponent,
     FoldEmptyStateComponent,
-    FoldFieldComponent,
-    FoldFieldListComponent,
     FoldListboxComponent,
     FoldLoadingStateComponent,
     FoldNumberInputComponent,
@@ -122,19 +111,21 @@ export class DeliveredCorrectionDialog
   private readonly api = inject(AccountingAdjustmentsService);
   private readonly notes = inject(HandedOverNoteService);
   private readonly ref = inject(FoldPanelRef<boolean>);
+  private readonly pauses = inject(ADJUSTMENT_PAUSES);
   private readonly intents = new GestureIntents();
 
   protected readonly reasonOptions = DELIVERED_CORRECTION_REASON_OPTIONS;
-  protected readonly lineColumns = LINE_COLUMNS;
-  protected readonly lineKey = (line: DeliveredCorrectionLineView): string => line.sku;
   protected readonly guard = PROPOSAL_GESTURE_WORDS.delivered_correction.guard;
   protected readonly reason = new AdjustmentReasonDraft<DeliveredCorrectionReasonCode>();
 
   protected readonly note = signal<HandedOverNote | null>(null);
+  /** Le bon remis, puis le brouillon, se lisent avant que la saisie s'affiche. */
   protected readonly loading = signal(true);
   protected readonly loadError = signal<string | null>(null);
   /** Ce qui est vraiment parti, par article ; `null` : champ vidé. */
   private readonly quantities = signal<ReadonlyMap<string, number | null>>(new Map());
+  /** Les écarts du brouillon retirés : leur article n'est plus sur le bon. */
+  protected readonly dropped = signal<readonly string[]>([]);
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
 
@@ -147,20 +138,29 @@ export class DeliveredCorrectionDialog
       ? 'Aucun bon remis n’est lu : les quantités commandées sont pré-remplies.'
       : `Ce qui est vraiment parti, article par article — pré-rempli au bon remis ${number}.`;
   });
+  protected readonly droppedSentences = computed(() => this.dropped().map(droppedChangeSentence));
 
-  /** Le livré saisi, dans l'ordre de la commande ; `null` s'il manque une quantité ou en dépasse une. */
-  private readonly departing = computed(() => {
-    const articles = this.note()?.articles ?? [];
-    const departing: { sku: string; quantity: number }[] = [];
-    for (const article of articles) {
-      const quantity = this.quantities().get(article.sku) ?? null;
-      if (quantity === null || quantity < 0 || quantity > article.ordered) {
-        return null;
+  private readonly articles = computed(() => this.note()?.articles ?? []);
+  private readonly state = computed<CorrectionInputState>(() => ({
+    quantities: this.quantities(),
+    reasonCode: this.reason.code(),
+    reason: this.reason.text(),
+  }));
+
+  /** Un champ au-delà du commandé dit pourquoi la simulation attend. */
+  private readonly fieldErrors = computed(() => {
+    const errors = new Map<string, FieldErrors>();
+    for (const article of this.articles()) {
+      if (outOfBounds(article, this.quantities().get(article.sku) ?? null)) {
+        const message = aboveOrderedMessage(article.ordered, article.saleUnit);
+        errors.set(article.sku, [maxError(article.ordered, { message })]);
       }
-      departing.push({ sku: article.sku, quantity });
     }
-    return departing.length === 0 ? null : departing;
+    return errors;
   });
+
+  /** Le livré saisi ; `null` sans écart au bon, ou si un champ est vide ou hors bornes. */
+  private readonly departing = computed(() => departingOf(this.articles(), this.quantities()));
   private readonly previewKey = computed(() => {
     const departing = this.departing();
     return departing === null ? null : JSON.stringify(departing);
@@ -175,44 +175,76 @@ export class DeliveredCorrectionDialog
     const view = this.preview.view();
     return view?.kind === 'refused' ? view.message : null;
   });
-  protected readonly billableBefore = computed(() => {
-    const view = this.correctable();
-    return view === null ? '' : `${euros(view.seen.billableBeforeCents)} TTC`;
-  });
-  protected readonly billableAfter = computed(() => {
-    const view = this.correctable();
-    return view === null ? '' : `${euros(view.seen.billableAfterCents)} TTC`;
+  /** La saisie s'écarte du bon, et son aperçu n'est pas encore là : en pause ou en lecture. */
+  protected readonly simulating = computed(
+    () =>
+      this.previewKey() !== null && this.preview.view() === null && this.preview.error() === null,
+  );
+
+  // ── Le brouillon ──────────────────────────────────────────────────────────
+  protected readonly draft = new AdjustmentDraftSession<DeliveredCorrectionDraftPayload>({
+    read: () => this.api.deliveredCorrectionDraft(this.data().orderId),
+    save: (request) => this.api.saveDeliveredCorrectionDraft(this.data().orderId, request),
+    abandon: () => this.api.abandonDeliveredCorrectionDraft(this.data().orderId),
+    payload: computed(() => correctionDraftPayloadOf(this.articles(), this.state())),
+    isEmpty: isEmptyCorrectionDraft,
+    apply: (draft) => this.applyDraft(draft),
+    held: this.saving,
+    pauseMs: this.pauses.draftMs,
   });
 
-  protected readonly canPreview = computed(
-    () => this.departing() !== null && !this.preview.previewing() && !this.saving(),
-  );
+  /** « Proposer » : l'aperçu affiché dit la saisie, et le brouillon est à jour. */
   protected readonly canSubmit = computed(
     () =>
       this.correctable() !== null &&
       this.reason.complete() &&
-      !this.preview.previewing() &&
-      !this.saving(),
+      !this.saving() &&
+      !this.draft.saving(),
   );
+
+  constructor() {
+    // L'aperçu suit la saisie, après une pause : pas à chaque frappe.
+    effect((onCleanup) => {
+      if (this.previewKey() === null) {
+        return;
+      }
+      const timer = setTimeout(() => void this.readPreview(), this.pauses.previewMs);
+      onCleanup(() => clearTimeout(timer));
+    });
+  }
 
   // Pas au constructeur : `data` n'est posé qu'après.
   ngOnInit(): void {
     void this.load();
   }
 
-  /** Lit la commande et son bon remis ; pré-remplit chaque article à sa quantité remise. */
+  /**
+   * Lit le bon remis et le pré-remplit, puis lit le brouillon et rejoue ses
+   * écarts dessus : la session n'enregistre qu'après ces deux lectures.
+   */
   protected async load(): Promise<void> {
     this.loading.set(true);
     this.loadError.set(null);
     try {
       const note = await this.notes.read(this.data().orderId);
       this.note.set(note);
-      this.quantities.set(new Map(note.articles.map((a) => [a.sku, a.handedOver])));
+      this.quantities.set(handedOverQuantities(note.articles));
     } catch (caught) {
       this.loadError.set(httpErrorMessage(caught, 'Le bon remis de cette commande est illisible.'));
-    } finally {
       this.loading.set(false);
+      return;
     }
+    await this.draft.load();
+    this.loading.set(false);
+  }
+
+  /** Pose le brouillon lu sur le bon d'aujourd'hui ; `null` : la saisie repart du bon. */
+  private applyDraft(draft: AdjustmentDraftView<DeliveredCorrectionDraftPayload> | null): void {
+    const state = correctionInputOfDraft(this.articles(), draft?.payload ?? {});
+    this.quantities.set(state.quantities);
+    this.dropped.set(state.dropped);
+    this.reason.code.set(state.reasonCode);
+    this.reason.text.set(state.reason);
   }
 
   protected labelOf(article: HandedOverArticle): string {
@@ -223,6 +255,10 @@ export class DeliveredCorrectionDialog
     return deliveredFieldHint(article.ordered, article.handedOver, article.saleUnit);
   }
 
+  protected errorsOf(sku: string): FieldErrors {
+    return this.fieldErrors().get(sku) ?? NO_ERRORS;
+  }
+
   protected quantityOf(sku: string): number | null {
     return this.quantities().get(sku) ?? null;
   }
@@ -231,6 +267,7 @@ export class DeliveredCorrectionDialog
     this.quantities.update((current) => new Map(current).set(sku, quantity));
   }
 
+  // ── L'aperçu et la proposition ────────────────────────────────────────────
   protected async readPreview(): Promise<void> {
     const departing = this.departing();
     if (departing === null) {
@@ -275,6 +312,13 @@ export class DeliveredCorrectionDialog
     if (departing === null || view === null || reasonCode === null) {
       return null;
     }
-    return { departing, reasonCode, reason: this.reason.text().trim(), seen: view.seen };
+    const draft = this.draft.reference();
+    return {
+      departing,
+      reasonCode,
+      reason: this.reason.text().trim(),
+      seen: view.seen,
+      ...(draft === null ? {} : { draft }),
+    };
   }
 }

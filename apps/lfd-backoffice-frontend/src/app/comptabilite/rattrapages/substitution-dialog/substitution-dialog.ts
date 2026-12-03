@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -15,6 +14,7 @@ import type {
   DeliveredCorrectionLineView,
   OrderSaleUnit,
   ProposeSubstitutionPayload,
+  SubstitutionDraftPayload,
   SubstitutionDraftView,
   SubstitutionPreviewView,
   SubstitutionPricing,
@@ -49,6 +49,8 @@ import {
 import { AdminCatalogService } from '../../../commandes/catalog.service';
 import { GestureIntents } from '../../../shared/gesture-intents';
 import { AccountingAdjustmentsService } from '../../accounting-adjustments.service';
+import { AdjustmentDraftSession } from '../../adjustment-draft-session';
+import { ADJUSTMENT_PAUSES } from '../../adjustment-pauses';
 import { AdjustmentReasonDraft } from '../../adjustment-reason-draft';
 import { PROPOSAL_GESTURE_WORDS } from '../../adjustment-proposal-wording';
 import {
@@ -70,7 +72,7 @@ import {
   draftPayloadOf,
   emptyLine,
   inputOfDraft,
-  SUBSTITUTION_PAUSES,
+  isEmptySubstitutionDraft,
   type SubstitutionInputState,
   type SubstitutionLineInput,
 } from '../../substitution-lines';
@@ -108,9 +110,6 @@ interface LineRow {
   readonly replacedMax: number | undefined;
   readonly replacementQuantityLabel: string;
 }
-
-const CONFLICT = 409;
-const TIME = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' });
 
 /**
  * **« Un article remplacé »** sur un bon remis (plan
@@ -163,7 +162,7 @@ export class SubstitutionDialog implements FoldPanelContent<DeliveredGestureDial
   private readonly notes = inject(HandedOverNoteService);
   private readonly catalogApi = inject(AdminCatalogService);
   private readonly ref = inject(FoldPanelRef<boolean>);
-  private readonly pauses = inject(SUBSTITUTION_PAUSES);
+  private readonly pauses = inject(ADJUSTMENT_PAUSES);
   private readonly intents = new GestureIntents();
   private nextKey = 1;
 
@@ -295,29 +294,21 @@ export class SubstitutionDialog implements FoldPanelContent<DeliveredGestureDial
   });
 
   // ── Le brouillon ──────────────────────────────────────────────────────────
-  private readonly draftId = signal<string | null>(null);
-  private readonly revision = signal(0);
-  /** Le brouillon a été lu : avant, rien ne s'enregistre (on écraserait ce qu'on n'a pas vu). */
-  private readonly draftReady = signal(false);
-  private readonly draftJson = computed(() => JSON.stringify(draftPayloadOf(this.state())));
-  private readonly lastSaved = signal(this.draftJson());
-  protected readonly draftSaving = signal(false);
-  protected readonly savedAt = signal<string | null>(null);
-  protected readonly draftError = signal<string | null>(null);
-  protected readonly noteChanged = signal(false);
-  protected readonly hasDraft = computed(() => this.draftId() !== null);
-  protected readonly draftStatus = computed(() => {
-    if (this.draftSaving()) {
-      return 'Enregistrement…';
-    }
-    const at = this.savedAt();
-    return at === null ? '' : `Brouillon enregistré à ${at}`;
+  protected readonly draft = new AdjustmentDraftSession<SubstitutionDraftPayload>({
+    read: () => this.api.substitutionDraft(this.data().orderId),
+    save: (request) => this.api.saveSubstitutionDraft(this.data().orderId, request),
+    abandon: () => this.api.abandonSubstitutionDraft(this.data().orderId),
+    payload: computed(() => draftPayloadOf(this.state())),
+    isEmpty: isEmptySubstitutionDraft,
+    apply: (draft) => this.applyDraft(draft),
+    held: this.saving,
+    pauseMs: this.pauses.draftMs,
   });
 
   /** « Proposer » : la simulation affichée dit la saisie, et le brouillon est à jour. */
   protected readonly canSubmit = computed(
     () =>
-      this.possible() !== null && this.reason.complete() && !this.saving() && !this.draftSaving(),
+      this.possible() !== null && this.reason.complete() && !this.saving() && !this.draft.saving(),
   );
 
   constructor() {
@@ -327,15 +318,6 @@ export class SubstitutionDialog implements FoldPanelContent<DeliveredGestureDial
         return;
       }
       const timer = setTimeout(() => void this.readPreview(), this.pauses.previewMs);
-      onCleanup(() => clearTimeout(timer));
-    });
-    // Le brouillon s'enregistre après une pause de saisie.
-    effect((onCleanup) => {
-      const json = this.draftJson();
-      if (!this.draftReady() || this.draftSaving() || this.saving() || json === this.lastSaved()) {
-        return;
-      }
-      const timer = setTimeout(() => void this.saveDraft(), this.pauses.draftMs);
       onCleanup(() => clearTimeout(timer));
     });
   }
@@ -365,19 +347,8 @@ export class SubstitutionDialog implements FoldPanelContent<DeliveredGestureDial
       this.loading.set(false);
       return;
     }
-    await this.loadDraft();
+    await this.draft.load();
     this.loading.set(false);
-  }
-
-  private async loadDraft(): Promise<void> {
-    try {
-      const { draft } = await this.api.substitutionDraft(this.data().orderId);
-      this.applyDraft(draft);
-    } catch (caught) {
-      this.draftError.set(httpErrorMessage(caught, 'Le brouillon n’a pas pu être lu.'));
-    } finally {
-      this.draftReady.set(true);
-    }
   }
 
   /** Pose le brouillon lu dans la saisie ; `null` : une saisie vide. */
@@ -388,62 +359,6 @@ export class SubstitutionDialog implements FoldPanelContent<DeliveredGestureDial
     this.pricing.set(state.pricing);
     this.reason.code.set(state.reasonCode);
     this.reason.text.set(state.reason);
-    this.draftId.set(draft?.id ?? null);
-    this.revision.set(draft?.revision ?? 0);
-    this.noteChanged.set(draft?.noteChanged ?? false);
-    this.savedAt.set(draft === null ? null : TIME.format(new Date(draft.updatedAt)));
-    this.lastSaved.set(this.draftJson());
-  }
-
-  private async saveDraft(): Promise<void> {
-    const json = this.draftJson();
-    const payload = draftPayloadOf(this.state());
-    this.draftSaving.set(true);
-    try {
-      const saved = await this.api.saveSubstitutionDraft(this.data().orderId, {
-        revision: this.revision(),
-        payload,
-      });
-      this.draftId.set(saved.id);
-      this.revision.set(saved.revision);
-      this.savedAt.set(TIME.format(new Date()));
-      this.draftError.set(null);
-      this.lastSaved.set(json);
-    } catch (caught) {
-      this.draftError.set(httpErrorMessage(caught, 'Le brouillon n’a pas pu être enregistré.'));
-      if (caught instanceof HttpErrorResponse && caught.status === CONFLICT) {
-        await this.reloadDraft();
-      } else {
-        // Pas de nouvel essai tant que la saisie ne change pas.
-        this.lastSaved.set(json);
-      }
-    } finally {
-      this.draftSaving.set(false);
-    }
-  }
-
-  /** Un collègue a modifié le brouillon : on lit le sien, sans l'écraser. */
-  private async reloadDraft(): Promise<void> {
-    try {
-      const { draft } = await this.api.substitutionDraft(this.data().orderId);
-      this.applyDraft(draft);
-    } catch {
-      this.lastSaved.set(this.draftJson());
-    }
-  }
-
-  /** « Abandonner le brouillon » : il passe abandonné, et la saisie repart vide. */
-  protected async abandonDraft(): Promise<void> {
-    this.draftSaving.set(true);
-    try {
-      await this.api.abandonSubstitutionDraft(this.data().orderId);
-      this.draftError.set(null);
-      this.applyDraft(null);
-    } catch (caught) {
-      this.draftError.set(httpErrorMessage(caught, 'Le brouillon n’a pas pu être abandonné.'));
-    } finally {
-      this.draftSaving.set(false);
-    }
   }
 
   // ── Les lignes ────────────────────────────────────────────────────────────
@@ -561,13 +476,13 @@ export class SubstitutionDialog implements FoldPanelContent<DeliveredGestureDial
     if (articles === null || view === null || reasonCode === null) {
       return null;
     }
-    const draftId = this.draftId();
+    const draft = this.draft.reference();
     return {
       ...articles,
       reasonCode,
       reason: this.reason.text().trim(),
       seen: view.seen,
-      ...(draftId === null ? {} : { draft: { id: draftId, revision: this.revision() } }),
+      ...(draft === null ? {} : { draft }),
     };
   }
 }

@@ -182,6 +182,12 @@ export const DEMO_ROUTES: readonly DemoRoute[] = [
   },
   {
     method: 'GET',
+    pattern: /^\/delivery-zones\/windows$/u,
+    serves: 'les fenêtres de la zone : celles du commercial, sans grille',
+    answer: () => ok({ zoneId: null, source: 'commercial' }),
+  },
+  {
+    method: 'GET',
     pattern: /^\/delivery-availability$/u,
     serves: 'la livraison ouverte aux deux clientèles',
     answer: () => ok(DEMO_DELIVERY_AVAILABILITY),

@@ -38,6 +38,11 @@
       "import": "./dist/journal-facts/index.js",
       "require": "./dist/journal-facts/index.js"
     },
+    "./house-mark": {
+      "types": "./src/house-mark.ts",
+      "import": "./dist/house-mark.js",
+      "require": "./dist/house-mark.js"
+    },
     "./product-path": {
       "types": "./src/product-path.ts",
       "import": "./dist/product-path.js",

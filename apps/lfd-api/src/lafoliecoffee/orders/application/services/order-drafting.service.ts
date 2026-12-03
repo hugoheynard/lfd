@@ -8,6 +8,7 @@ import { Injectable, Logger } from "@nestjs/common";
 import { CartAdjustments } from "./cart-adjustments.service.js";
 import { CustomerAudiences } from "./customer-audiences.service.js";
 import { DeliveryDefaultsReader } from "../../domain/ports/delivery-defaults.reader.js";
+import { ZoneWindowsReader } from "../../domain/ports/zone-windows.reader.js";
 import {
   SUBSCRIPTION_WINDOW,
   windowRequesterOf,
@@ -174,6 +175,7 @@ export class OrderDrafting {
     private readonly salesTerms: OrderSalesTermsReader,
     classifications: OrderLineClassificationReader,
     private readonly shelf: ShelfCircuit,
+    zoneWindows: ZoneWindowsReader,
   ) {
     this.composition = new OrderComposition(
       linePricing,
@@ -183,6 +185,7 @@ export class OrderDrafting {
       deliveryVat,
       classifications,
       audiences,
+      zoneWindows,
     );
   }
 

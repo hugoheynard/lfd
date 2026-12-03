@@ -1,15 +1,21 @@
 import type { Provider, Type } from "@nestjs/common";
 
-import { AbandonSubstitutionDraftHandler } from "./application/commands/abandon-substitution-draft.handler.js";
-import { SaveSubstitutionDraftHandler } from "./application/commands/save-substitution-draft.handler.js";
-import { GetSubstitutionDraftHandler } from "./application/queries/get-substitution-draft.handler.js";
+import { AbandonAdjustmentDraftHandler } from "./application/commands/abandon-adjustment-draft.handler.js";
+import { SaveAdjustmentDraftHandler } from "./application/commands/save-adjustment-draft.handler.js";
+import { AdjustmentDraftForms } from "./application/drafts/adjustment-draft-forms.js";
+import { DeliveredCorrectionDraftForm } from "./application/drafts/delivered-correction-draft.form.js";
+import { SubstitutionDraftForm } from "./application/drafts/substitution-draft.form.js";
+import { SupplementDraftForm } from "./application/drafts/supplement-draft.form.js";
+import { GetAdjustmentDraftHandler } from "./application/queries/get-adjustment-draft.handler.js";
 import { LiveDrafts } from "./application/services/live-drafts.js";
 import { ProposalDrafts } from "./application/services/proposal-drafts.js";
 import { AdjustmentDraftRepository } from "./domain/ports/adjustment-draft.repository.js";
 import { OpenDraftsReader } from "./domain/ports/open-drafts.reader.js";
 import { PrismaAdjustmentDraftRepository } from "./infrastructure/prisma-adjustment-draft.repository.js";
 import { PrismaOpenDraftsReader } from "./infrastructure/prisma-open-drafts.reader.js";
+import { AdminDeliveredCorrectionDraftController } from "./http/admin-delivered-correction-draft.controller.js";
 import { AdminSubstitutionDraftController } from "./http/admin-substitution-draft.controller.js";
+import { AdminSupplementDraftController } from "./http/admin-supplement-draft.controller.js";
 import { ApproveProposalHandler } from "./application/commands/approve-proposal.handler.js";
 import { PointOrdersHandler } from "./application/commands/point-orders.handler.js";
 import { ProposeDeliveredCorrectionHandler } from "./application/commands/propose-delivered-correction.handler.js";
@@ -36,6 +42,9 @@ import { ListLivePointagesHandler } from "./application/queries/list-live-pointa
 import { ListAdjustmentProposalsHandler } from "./application/queries/list-adjustment-proposals.handler.js";
 import { ListOpenStopsHandler } from "./application/queries/list-open-stops.handler.js";
 import { ListPointageClosuresHandler } from "./application/queries/list-pointage-closures.handler.js";
+import { ListPointageDaysHandler } from "./application/queries/list-pointage-days.handler.js";
+import { GetPointageDayHandler } from "./application/queries/get-pointage-day.handler.js";
+import { PointageClosuresReading } from "./application/services/pointage-closures-reading.js";
 import { PreviewDeliveredCorrectionHandler } from "./application/queries/preview-delivered-correction.handler.js";
 import { PreviewDeliveredSupplementHandler } from "./application/queries/preview-delivered-supplement.handler.js";
 import { PreviewObservedCancellationHandler } from "./application/queries/preview-observed-cancellation.handler.js";
@@ -129,12 +138,15 @@ export const ACCOUNTING_ADJUSTMENTS_PROVIDERS: readonly Provider[] = [
   { provide: OrderPointageRepository, useClass: PrismaOrderPointageRepository },
   PointageFall,
   ClosureBoardSource,
+  PointageClosuresReading,
   PointOrdersHandler,
   RetractPointageHandler,
   SetPointageHoldHandler,
   GetPointageHoldHandler,
   ListLivePointagesHandler,
   ListPointageClosuresHandler,
+  ListPointageDaysHandler,
+  GetPointageDayHandler,
   GetPointageClosurePayerHandler,
   DropPointageOnBillingSettled,
   ...ADJUSTMENT_GESTURE_EXECUTORS,
@@ -161,14 +173,23 @@ export const ACCOUNTING_ADJUSTMENTS_PROVIDERS: readonly Provider[] = [
   PreviewDeliveredSupplementHandler,
   PreviewSubstitutionHandler,
   ListAdjustmentProposalsHandler,
-  // Le brouillon d'« Un article remplacé » (`plan-prix-du-remplacement.md`, § 6.4).
+  // Le brouillon des gestes à articles : une forme par geste, des commandes communes.
   { provide: AdjustmentDraftRepository, useClass: PrismaAdjustmentDraftRepository },
   { provide: OpenDraftsReader, useClass: PrismaOpenDraftsReader },
+  {
+    provide: AdjustmentDraftForms,
+    useFactory: () =>
+      new AdjustmentDraftForms([
+        new SubstitutionDraftForm(),
+        new DeliveredCorrectionDraftForm(),
+        new SupplementDraftForm(),
+      ]),
+  },
   LiveDrafts,
   ProposalDrafts,
-  SaveSubstitutionDraftHandler,
-  AbandonSubstitutionDraftHandler,
-  GetSubstitutionDraftHandler,
+  SaveAdjustmentDraftHandler,
+  AbandonAdjustmentDraftHandler,
+  GetAdjustmentDraftHandler,
 ];
 
 export const ACCOUNTING_ADJUSTMENTS_CONTROLLERS: readonly Type[] = [
@@ -180,4 +201,6 @@ export const ACCOUNTING_ADJUSTMENTS_CONTROLLERS: readonly Type[] = [
   AdminDeliveredSupplementController,
   AdminSubstitutionController,
   AdminSubstitutionDraftController,
+  AdminDeliveredCorrectionDraftController,
+  AdminSupplementDraftController,
 ];

@@ -1,115 +1,142 @@
-<fold-panel-header title="Un article en plus" [subtitle]="subtitle()" closeLabel="Fermer" />
+<fold-panel-header title="Des articles en plus" [subtitle]="subtitle()" closeLabel="Fermer" />
 
 <fold-panel-body>
-  <div class="dsd-body">
-    <fold-callout appearance="inset" variant="info">
-      Un article livré en plus du bon remis, que personne n’a saisi. Il devient une petite commande
-      à part, remise le jour de la commande d’origine, sur la même facture.
-    </fold-callout>
+  @if (loading()) {
+    <fold-loading message="Lecture du brouillon…" />
+  } @else {
+    <div class="dsd-body" data-supplement-input>
+      <div class="dsd-draft" aria-live="polite">
+        <span data-supplement-draft-status>{{ draft.status() }}</span>
+        @if (draft.hasDraft()) {
+          <button
+            foldButton
+            size="sm"
+            emphasis="outline"
+            intent="neutral"
+            type="button"
+            data-supplement-abandon-draft
+            [disabled]="draft.saving() || saving()"
+            (click)="draft.abandon()"
+          >
+            Abandonner le brouillon
+          </button>
+        }
+      </div>
+      @if (draft.noteChanged()) {
+        <fold-callout appearance="inset" variant="warning" data-supplement-note-changed>
+          Le bon a changé depuis ce brouillon : vérifiez les lignes.
+        </fold-callout>
+      }
+      @if (draft.error(); as message) {
+        <fold-callout appearance="inset" variant="alert" announce data-supplement-draft-error>
+          {{ message }}
+        </fold-callout>
+      }
 
-    <fold-input
-      label="Référence de l’article"
-      required
-      hint="Le SKU de l’article livré en plus. L’aperçu le nomme."
-      [(value)]="sku"
-      data-supplement-sku
-    />
-    <div class="dsd-quantity">
-      <fold-listbox
-        label="Unité"
-        required
-        [options]="unitOptions"
-        [value]="saleUnit()"
-        (selectionChange)="saleUnit.set($event)"
-        data-supplement-unit
-      />
-      <fold-number-input
-        integer
-        required
-        [label]="quantityLabel()"
-        [min]="1"
-        [(value)]="quantity"
-        data-supplement-quantity
-      />
-    </div>
-
-    <fold-listbox
-      label="Motif"
-      required
-      placeholder="Choisir un motif"
-      [options]="reasonOptions"
-      [value]="reason.code()"
-      (selectionChange)="reason.code.set($event)"
-      data-supplement-reason-code
-    />
-    <fold-textarea
-      label="Précision"
-      [required]="reason.asksText()"
-      [optional]="!reason.asksText()"
-      [hint]="reason.hint()"
-      [(value)]="reason.text"
-      data-supplement-reason
-    />
-    @if (reason.tooLong()) {
-      <fold-callout appearance="inset" variant="warning">
-        Le texte dépasse {{ reason.max }} caractères.
+      <fold-callout appearance="inset" variant="info">
+        Des articles livrés en plus du bon remis, que personne n’a saisis. Ils deviennent une petite
+        commande à part, remise le jour de la commande d’origine, sur la même facture.
       </fold-callout>
-    }
 
-    <div class="dsd-read">
-      <button
-        foldButton
-        size="sm"
-        emphasis="outline"
-        type="button"
-        [disabled]="!canPreview()"
-        (click)="readPreview()"
-        data-supplement-read-preview
-      >
-        Lire l’aperçu
-      </button>
-    </div>
-
-    @if (preview.previewing()) {
-      <fold-loading message="Lecture de l’aperçu…" />
-    } @else if (preview.error(); as message) {
-      <fold-callout variant="alert" announce data-supplement-preview-error>
-        {{ message }}
+      @for (row of rows(); track row.line.key) {
+        <app-supplement-line
+          [line]="row.line"
+          [position]="row.position"
+          [options]="row.options"
+          [catalog]="catalogState()"
+          [removable]="rows().length > 1"
+          [repeated]="row.repeated"
+          (chosen)="chooseArticle(row.line.key, $event)"
+          (typed)="typeArticle(row.line.key, $event)"
+          (unitChange)="chooseUnit(row.line.key, $event)"
+          (quantityChange)="setQuantity(row.line.key, $event)"
+          (removed)="removeLine(row.line.key)"
+        />
+      }
+      <div class="dsd-add">
         <button
-          actions
           foldButton
-          size="sm"
           emphasis="outline"
           type="button"
-          (click)="readPreview()"
+          data-supplement-add-line
+          [disabled]="!canAddLine()"
+          (click)="addLine()"
         >
-          Réessayer
+          Ajouter un article
         </button>
-      </fold-callout>
-    } @else if (refused(); as message) {
-      <fold-callout variant="alert" announce data-supplement-refused>{{ message }}</fold-callout>
-    } @else if (possible(); as view) {
-      <app-supplement-preview
-        [pricedAsOf]="view.pricedAsOf"
-        [pricedToday]="view.pricedToday === true"
-        [receivedOn]="view.receivedOn"
-        [lines]="view.lines"
-        [discountCents]="view.discountCents"
-        [totalHtCents]="view.seen.totalHtCents"
-        [totalCents]="view.seen.totalCents"
-        data-supplement-preview
-      />
-      <fold-callout appearance="inset" variant="warning" data-supplement-guard>
-        {{ guard }}
-      </fold-callout>
-    }
+        @if (!canAddLine()) {
+          <span data-supplement-lines-max>
+            Un complément compte {{ maxLines }} articles au plus.
+          </span>
+        }
+      </div>
 
-    @if (error(); as message) {
-      <fold-callout appearance="inset" variant="alert" announce data-supplement-error>
-        {{ message }}
-      </fold-callout>
-    }
-  </div>
+      <fold-listbox
+        label="Motif"
+        required
+        placeholder="Choisir un motif"
+        [options]="reasonOptions"
+        [value]="reason.code()"
+        (selectionChange)="reason.code.set($event)"
+        data-supplement-reason-code
+      />
+      <fold-textarea
+        label="Précision"
+        [required]="reason.asksText()"
+        [optional]="!reason.asksText()"
+        [hint]="reason.hint()"
+        [(value)]="reason.text"
+        data-supplement-reason
+      />
+      @if (reason.tooLong()) {
+        <fold-callout appearance="inset" variant="warning">
+          Le texte dépasse {{ reason.max }} caractères.
+        </fold-callout>
+      }
+
+      <section class="dsd-body" aria-live="polite" data-supplement-simulation>
+        @if (simulating()) {
+          <fold-loading message="Calcul de l’aperçu…" data-supplement-simulating />
+        } @else if (preview.error(); as message) {
+          <fold-callout variant="alert" data-supplement-preview-error>
+            {{ message }}
+            <button
+              actions
+              foldButton
+              size="sm"
+              emphasis="outline"
+              type="button"
+              (click)="readPreview()"
+            >
+              Réessayer
+            </button>
+          </fold-callout>
+        } @else if (refused(); as message) {
+          <fold-callout variant="alert" data-supplement-refused>{{ message }}</fold-callout>
+        } @else if (possible(); as view) {
+          <app-supplement-preview
+            [pricedAsOf]="view.pricedAsOf"
+            [pricedToday]="view.pricedToday === true"
+            [receivedOn]="view.receivedOn"
+            [lines]="view.lines"
+            [discountCents]="view.discountCents"
+            [totalHtCents]="view.seen.totalHtCents"
+            [totalCents]="view.seen.totalCents"
+            data-supplement-preview
+          />
+          <fold-callout appearance="inset" variant="warning" data-supplement-guard>
+            {{ guard }}
+          </fold-callout>
+        }
+      </section>
+
+      @if (error(); as message) {
+        <fold-callout appearance="inset" variant="alert" announce data-supplement-error>
+          {{ message }}
+        </fold-callout>
+      }
+    </div>
+  }
 </fold-panel-body>
 
 <fold-panel-footer align="end">

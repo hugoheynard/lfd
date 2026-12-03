@@ -2,9 +2,12 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import type {
+  AdjustmentDraftView,
+  DeliveredCorrectionDraftPayload,
   DeliveredCorrectionPreviewView,
   DeliveredQuantitiesPayload,
   ProposeDeliveredCorrectionPayload,
+  SaveDeliveredCorrectionDraftPayload,
 } from '@lfd/contracts';
 import {
   FoldListboxComponent,
@@ -15,6 +18,7 @@ import {
 import { describe, expect, it } from 'vitest';
 
 import { AccountingAdjustmentsService } from '../../accounting-adjustments.service';
+import { ADJUSTMENT_PAUSES } from '../../adjustment-pauses';
 import { correctablePreview } from '../../__tests__/adjustment-proposal-fixture';
 import type { DeliveredGestureDialogData } from '../../delivered-gesture';
 import type { HandedOverNote } from '../../handed-over-note';
@@ -23,13 +27,14 @@ import { euros } from '../../invoice-dossier-format';
 import { DeliveredCorrectionDialog } from './delivered-correction-dialog';
 
 /**
- * Ce que ces cas tiennent : chaque article de la commande est pré-rempli à sa
- * quantité sur le bon remis ; l'aperçu se lit à la demande, avec le livré de
- * chaque article, et dit le bon remis et le bon corrigé ligne à ligne, le
- * facturable avant et après — ou le refus, ou l'échec, tels que le serveur
- * les rédige ; une quantité changée cache l'aperçu, et une réponse arrivée
- * après est jetée ; « Proposer » attend un aperçu et un motif, envoie le
- * `seen` affiché sous une clé gardée sur un réessai, et ferme sur un succès.
+ * Ce que ces cas tiennent : chaque article pré-rempli au bon remis ; le
+ * brouillon qui ne range que les écarts (un champ vidé est `null`), jamais
+ * écrit à l'ouverture, relu et rejoué sur le bon — un bon changé le dit, un
+ * article disparu est nommé, une quantité devenue trop haute reste saisie et
+ * retient la simulation —, « Repartir du bon », un 409 qui recharge ;
+ * l'aperçu relu sous la saisie après une pause, sans bouton ; « Proposer »
+ * grisé tant qu'il se recalcule, qu'il est refusé ou que le motif manque, qui
+ * envoie le `seen` affiché et le brouillon sous une clé gardée au réessai.
  */
 
 const DATA: DeliveredGestureDialogData = {
@@ -46,22 +51,39 @@ const NOTE: HandedOverNote = {
   ],
 };
 
+type DraftView = AdjustmentDraftView<DeliveredCorrectionDraftPayload>;
+
+const DRAFT: DraftView = {
+  id: 'draft_1',
+  revision: 3,
+  payload: { changes: [{ sku: 'VIE-001-1', quantity: 2 }], reasonCode: 'shortfall_not_declared' },
+  noteChanged: false,
+  updatedAt: '2026-11-30T13:32:00.000Z',
+  updatedByStaffId: 'stf_1',
+};
+
 interface Setup {
   readonly note?: () => Promise<HandedOverNote>;
-  readonly preview?: (
-    departing: DeliveredQuantitiesPayload,
-  ) => Promise<DeliveredCorrectionPreviewView>;
+  readonly preview?: () => Promise<DeliveredCorrectionPreviewView>;
   readonly refusePropose?: string;
+  readonly draft?: () => Promise<{ draft: DraftView | null }>;
+  readonly save?: () => Promise<{ id: string; revision: number }>;
 }
+
+const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function render(setup: Setup = {}) {
   const previews: DeliveredQuantitiesPayload[] = [];
   const proposed: { orderId: string; payload: ProposeDeliveredCorrectionPayload; key: string }[] =
     [];
+  const saves: SaveDeliveredCorrectionDraftPayload[] = [];
+  const draftReads: number[] = [];
+  const abandons: string[] = [];
   const closed: unknown[] = [];
   TestBed.configureTestingModule({
     imports: [DeliveredCorrectionDialog],
     providers: [
+      { provide: ADJUSTMENT_PAUSES, useValue: { previewMs: 1, draftMs: 2 } },
       {
         provide: HandedOverNoteService,
         useValue: { read: () => (setup.note === undefined ? Promise.resolve(NOTE) : setup.note()) },
@@ -73,7 +95,7 @@ async function render(setup: Setup = {}) {
             previews.push(departing);
             return setup.preview === undefined
               ? Promise.resolve(correctablePreview())
-              : setup.preview(departing);
+              : setup.preview();
           },
           proposeDeliveredCorrection: (
             orderId: string,
@@ -90,6 +112,23 @@ async function render(setup: Setup = {}) {
                   }),
                 );
           },
+          deliveredCorrectionDraft: () => {
+            draftReads.push(draftReads.length);
+            return setup.draft === undefined ? Promise.resolve({ draft: null }) : setup.draft();
+          },
+          saveDeliveredCorrectionDraft: (
+            _orderId: string,
+            payload: SaveDeliveredCorrectionDraftPayload,
+          ) => {
+            saves.push(payload);
+            return setup.save === undefined
+              ? Promise.resolve({ id: 'draft_9', revision: payload.revision + 1 })
+              : setup.save();
+          },
+          abandonDeliveredCorrectionDraft: (orderId: string) => {
+            abandons.push(orderId);
+            return Promise.resolve();
+          },
         },
       },
       { provide: FoldPanelRef, useValue: { close: (value?: unknown) => closed.push(value) } },
@@ -97,99 +136,317 @@ async function render(setup: Setup = {}) {
   });
   const fixture = TestBed.createComponent(DeliveredCorrectionDialog);
   fixture.componentRef.setInput('data', DATA);
-  await fixture.whenStable();
-  fixture.detectChanges();
   const page = fixture.nativeElement as HTMLElement;
   const settle = async (): Promise<void> => {
     await fixture.whenStable();
     fixture.detectChanges();
   };
-  const click = async (selector: string): Promise<void> => {
-    page.querySelector<HTMLButtonElement>(selector)?.click();
+  /** Laisse passer les pauses, les lectures et les enregistrements. */
+  const flush = async (): Promise<void> => {
+    for (let round = 0; round < 4; round += 1) {
+      await settle();
+      await wait(10);
+    }
     await settle();
   };
-  return { fixture, page, previews, proposed, closed, settle, click };
+  const click = async (selector: string): Promise<void> => {
+    page.querySelector<HTMLButtonElement>(selector)?.click();
+    await flush();
+  };
+  await flush();
+  return {
+    fixture,
+    page,
+    previews,
+    proposed,
+    saves,
+    draftReads,
+    abandons,
+    closed,
+    settle,
+    flush,
+    click,
+  };
 }
 
-function quantityField(
-  fixture: ComponentFixture<DeliveredCorrectionDialog>,
-  sku: string,
-): FoldNumberInputComponent {
+type Fixture = ComponentFixture<DeliveredCorrectionDialog>;
+
+function quantityField(fixture: Fixture, sku: string): FoldNumberInputComponent {
   return fixture.debugElement.query(By.css(`[data-delivered-quantity="${sku}"]`))
     .componentInstance as FoldNumberInputComponent;
 }
 
-async function chooseReason(
-  fixture: ComponentFixture<DeliveredCorrectionDialog>,
-  settle: () => Promise<void>,
+async function setQuantity(
+  fixture: Fixture,
+  flush: () => Promise<void>,
+  sku: string,
+  quantity: number | null,
 ): Promise<void> {
-  (
-    fixture.debugElement.query(By.css('[data-delivered-reason-code]'))
-      .componentInstance as FoldListboxComponent<string>
-  ).selectionChange.emit('shortfall_not_declared');
-  await settle();
+  quantityField(fixture, sku).value.set(quantity);
+  await flush();
 }
 
-function submit(page: HTMLElement): HTMLButtonElement | null {
-  return page.querySelector<HTMLButtonElement>('[data-delivered-submit]');
+function reasonCode(fixture: Fixture): FoldListboxComponent<string> {
+  return fixture.debugElement.query(By.css('[data-delivered-reason-code]'))
+    .componentInstance as FoldListboxComponent<string>;
 }
 
-describe('DeliveredCorrectionDialog', () => {
-  it('pré-remplit chaque article au bon remis, et ne lit rien avant qu’on le demande', async () => {
-    const { fixture, page, previews } = await render();
+async function chooseReason(fixture: Fixture, flush: () => Promise<void>): Promise<void> {
+  reasonCode(fixture).selectionChange.emit('shortfall_not_declared');
+  await flush();
+}
+
+const submit = (page: HTMLElement): HTMLButtonElement | null =>
+  page.querySelector<HTMLButtonElement>('[data-delivered-submit]');
+
+const text = (page: HTMLElement, selector: string): string | undefined =>
+  page.querySelector(selector)?.textContent?.trim();
+
+const DEPARTING_3 = [
+  { sku: 'VIE-001-1', quantity: 3 },
+  { sku: 'SAU-001-1', quantity: 500 },
+];
+
+describe('DeliveredCorrectionDialog — la saisie et son brouillon', () => {
+  it('ouvrir pré-remplit au bon remis, et n’écrit ni ne simule rien', async () => {
+    const { fixture, page, previews, saves, draftReads } = await render();
 
     expect(quantityField(fixture, 'VIE-001-1').value()).toBe(5);
     expect(quantityField(fixture, 'SAU-001-1').value()).toBe(500);
     expect(quantityField(fixture, 'SAU-001-1').label()).toBe('Saumon, en grammes');
-    expect(page.querySelector('[data-delivered-intro]')?.textContent).toContain(
+    expect(text(page, '[data-delivered-intro]')).toContain(
       'pré-rempli au bon remis CMD-2026-0042-1',
     );
+    expect(draftReads).toHaveLength(1);
+    expect(saves).toEqual([]);
     expect(previews).toEqual([]);
+    expect(text(page, '[data-delivered-draft-status]')).toBe('');
+    expect(page.querySelector('[data-delivered-abandon-draft]')).toBeNull();
+    expect(page.querySelector('[data-delivered-read-preview]')).toBeNull();
     expect(submit(page)?.disabled).toBe(true);
   });
 
-  it('l’aperçu dit le bon remis et le bon corrigé, et « Proposer » attend le motif', async () => {
-    const { fixture, page, previews, settle, click } = await render();
-    quantityField(fixture, 'VIE-001-1').value.set(3);
-    await settle();
+  it('le brouillon ne range que les écarts, et un champ vidé y est `null`', async () => {
+    const { fixture, saves, flush } = await render();
 
-    await click('[data-delivered-read-preview]');
+    await setQuantity(fixture, flush, 'VIE-001-1', 3);
+    await setQuantity(fixture, flush, 'SAU-001-1', null);
 
+    expect(saves.at(-1)).toEqual({
+      revision: saves.length - 1,
+      payload: {
+        changes: [
+          { sku: 'VIE-001-1', quantity: 3 },
+          { sku: 'SAU-001-1', quantity: null },
+        ],
+      },
+    });
+  });
+
+  it('un brouillon vidé s’enregistre vide : la prochaine ouverture ne rétablit rien', async () => {
+    const { fixture, saves, flush } = await render({
+      draft: () =>
+        Promise.resolve({
+          draft: { ...DRAFT, payload: { changes: [{ sku: 'VIE-001-1', quantity: 2 }] } },
+        }),
+    });
+
+    await setQuantity(fixture, flush, 'VIE-001-1', 5);
+
+    expect(saves).toEqual([{ revision: 3, payload: { changes: [] } }]);
+  });
+
+  it('à l’ouverture, le brouillon rejoue ses écarts sur le bon et son motif', async () => {
+    const { fixture, page, saves, previews } = await render({
+      draft: () => Promise.resolve({ draft: DRAFT }),
+    });
+
+    expect(quantityField(fixture, 'VIE-001-1').value()).toBe(2);
+    expect(quantityField(fixture, 'SAU-001-1').value()).toBe(500);
+    expect(reasonCode(fixture).value()).toBe('shortfall_not_declared');
+    expect(text(page, '[data-delivered-draft-status]')).toMatch(
+      /^Brouillon enregistré à \d\d:\d\d$/,
+    );
+    expect(page.querySelector('[data-delivered-note-changed]')).toBeNull();
+    expect(saves).toEqual([]);
     expect(previews).toEqual([
       [
-        { sku: 'VIE-001-1', quantity: 3 },
+        { sku: 'VIE-001-1', quantity: 2 },
         { sku: 'SAU-001-1', quantity: 500 },
       ],
     ]);
-    const preview = page.querySelector('[data-delivered-preview]')?.textContent ?? '';
-    expect(preview).toContain('Croissant');
-    expect(page.querySelector('[data-delivered-before]')?.textContent).toBe(`${euros(4_250)} TTC`);
-    expect(page.querySelector('[data-delivered-after]')?.textContent).toBe(`${euros(2_550)} TTC`);
-    expect(page.querySelector('[data-delivered-guard]')?.textContent).toContain(
+  });
+
+  it('un bon changé : bandeau, article disparu nommé, quantité trop haute gardée sans simulation', async () => {
+    const { fixture, page, previews, saves } = await render({
+      draft: () =>
+        Promise.resolve({
+          draft: {
+            ...DRAFT,
+            noteChanged: true,
+            payload: {
+              changes: [
+                { sku: 'PAI-002-1', quantity: 3 },
+                { sku: 'VIE-001-1', quantity: 7 },
+              ],
+            },
+          },
+        }),
+    });
+
+    expect(text(page, '[data-delivered-note-changed]')).toContain(
+      'Le bon a changé depuis ce brouillon',
+    );
+    expect(text(page, '[data-delivered-dropped]')).toBe(
+      'PAI-002-1 n’est plus sur le bon : son écart est retiré.',
+    );
+    expect(quantityField(fixture, 'VIE-001-1').value()).toBe(7);
+    expect(page.querySelector('[data-delivered-quantity="VIE-001-1"]')?.textContent).toContain(
+      'Au-delà du commandé (5) : la simulation attend.',
+    );
+    expect(previews).toEqual([]);
+    expect(submit(page)?.disabled).toBe(true);
+    expect(saves).toEqual([]);
+  });
+
+  it('« Repartir du bon » abandonne le brouillon et pré-remplit au bon', async () => {
+    const { fixture, page, abandons, saves, click } = await render({
+      draft: () => Promise.resolve({ draft: { ...DRAFT, noteChanged: true } }),
+    });
+
+    await click('[data-delivered-restart]');
+
+    expect(abandons).toEqual(['ord_1']);
+    expect(quantityField(fixture, 'VIE-001-1').value()).toBe(5);
+    expect(reasonCode(fixture).value()).toBeNull();
+    expect(page.querySelector('[data-delivered-note-changed]')).toBeNull();
+    expect(page.querySelector('[data-delivered-abandon-draft]')).toBeNull();
+    expect(saves).toEqual([]);
+  });
+
+  it('« Abandonner le brouillon » repart du bon', async () => {
+    const { fixture, abandons, click } = await render({
+      draft: () => Promise.resolve({ draft: DRAFT }),
+    });
+
+    await click('[data-delivered-abandon-draft]');
+
+    expect(abandons).toEqual(['ord_1']);
+    expect(quantityField(fixture, 'VIE-001-1').value()).toBe(5);
+  });
+
+  it('un 409 à l’enregistrement recharge le brouillon du collègue et le dit', async () => {
+    const colleague: DraftView = {
+      ...DRAFT,
+      revision: 5,
+      payload: { changes: [{ sku: 'SAU-001-1', quantity: 450 }] },
+    };
+    const reads = [DRAFT, colleague];
+    const { fixture, page, draftReads, flush } = await render({
+      draft: () => Promise.resolve({ draft: reads.shift() ?? colleague }),
+      save: () =>
+        Promise.reject(
+          new HttpErrorResponse({
+            status: 409,
+            error: { message: 'Un collègue a modifié ce brouillon : il est rechargé.' },
+          }),
+        ),
+    });
+
+    await setQuantity(fixture, flush, 'VIE-001-1', 4);
+
+    expect(draftReads).toHaveLength(2);
+    expect(text(page, '[data-delivered-draft-error]')).toBe(
+      'Un collègue a modifié ce brouillon : il est rechargé.',
+    );
+    expect(quantityField(fixture, 'VIE-001-1').value()).toBe(5);
+    expect(quantityField(fixture, 'SAU-001-1').value()).toBe(450);
+  });
+
+  it('un bon remis illisible se dit, avec « Réessayer », et le brouillon n’est pas lu', async () => {
+    const { page, draftReads } = await render({
+      note: () =>
+        Promise.reject(new HttpErrorResponse({ status: 403, error: { message: 'Accès refusé.' } })),
+    });
+
+    expect(page.querySelector('fold-empty-state')?.textContent).toContain('Accès refusé.');
+    expect(page.querySelector('[data-delivered-quantity]')).toBeNull();
+    expect(draftReads).toEqual([]);
+  });
+});
+
+describe('DeliveredCorrectionDialog — la simulation et « Proposer »', () => {
+  it('suit la saisie sans bouton : le bon remis et le bon corrigé, puis le motif ouvre « Proposer »', async () => {
+    const { fixture, page, previews, flush } = await render();
+
+    await setQuantity(fixture, flush, 'VIE-001-1', 3);
+
+    expect(previews).toEqual([DEPARTING_3]);
+    expect(text(page, '[data-delivered-preview]')).toContain('Croissant');
+    expect(text(page, '[data-delivered-before]')).toBe(`${euros(4_250)} TTC`);
+    expect(text(page, '[data-delivered-after]')).toBe(`${euros(2_550)} TTC`);
+    expect(text(page, '[data-delivered-guard]')).toContain(
       'Le bon remis prendra une nouvelle version',
     );
     expect(submit(page)?.disabled).toBe(true);
 
-    await chooseReason(fixture, settle);
+    await chooseReason(fixture, flush);
     expect(submit(page)?.disabled).toBe(false);
   });
 
-  it('le refus de l’aperçu s’affiche tel quel, et « Proposer » reste fermé', async () => {
+  it('une saisie changée cache l’aperçu et grise « Proposer » jusqu’à la relecture', async () => {
+    const { fixture, page, previews, settle, flush } = await render();
+    await setQuantity(fixture, flush, 'VIE-001-1', 3);
+    await chooseReason(fixture, flush);
+    expect(submit(page)?.disabled).toBe(false);
+
+    quantityField(fixture, 'VIE-001-1').value.set(2);
+    await settle();
+
+    expect(page.querySelector('[data-delivered-preview]')).toBeNull();
+    expect(submit(page)?.disabled).toBe(true);
+    await flush();
+    expect(previews).toHaveLength(2);
+    expect(submit(page)?.disabled).toBe(false);
+  });
+
+  it('pendant le recalcul, « Proposer » est grisé, et une réponse arrivée après un changement est jetée', async () => {
+    const releases: ((view: DeliveredCorrectionPreviewView) => void)[] = [];
+    const { fixture, page, flush } = await render({
+      preview: () => new Promise((resolve) => releases.push(resolve)),
+    });
+    await chooseReason(fixture, flush);
+    await setQuantity(fixture, flush, 'VIE-001-1', 3);
+
+    expect(page.querySelector('[data-delivered-simulating]')).not.toBeNull();
+    expect(submit(page)?.disabled).toBe(true);
+
+    await setQuantity(fixture, flush, 'VIE-001-1', 2);
+    releases[0]?.(correctablePreview());
+    await flush();
+    expect(page.querySelector('[data-delivered-preview]')).toBeNull();
+    expect(submit(page)?.disabled).toBe(true);
+
+    releases[1]?.(correctablePreview());
+    await flush();
+    expect(submit(page)?.disabled).toBe(false);
+  });
+
+  it('un refus s’affiche tel quel, et « Proposer » reste grisé', async () => {
     const refusal = 'Rien ne change par rapport au bon remis.';
-    const { fixture, page, settle, click } = await render({
+    const { fixture, page, flush } = await render({
       preview: () => Promise.resolve({ kind: 'refused', code: 'x', message: refusal }),
     });
-    await chooseReason(fixture, settle);
+    await chooseReason(fixture, flush);
+    await setQuantity(fixture, flush, 'VIE-001-1', 3);
 
-    await click('[data-delivered-read-preview]');
-
-    expect(page.querySelector('[data-delivered-refused]')?.textContent).toContain(refusal);
+    expect(text(page, '[data-delivered-refused]')).toBe(refusal);
     expect(page.querySelector('[data-delivered-preview]')).toBeNull();
     expect(submit(page)?.disabled).toBe(true);
   });
 
   it('un aperçu refusé en 400 se dit avec la phrase du serveur', async () => {
-    const { page, click } = await render({
+    const { fixture, page, flush } = await render({
       preview: () =>
         Promise.reject(
           new HttpErrorResponse({
@@ -199,97 +456,63 @@ describe('DeliveredCorrectionDialog', () => {
         ),
     });
 
-    await click('[data-delivered-read-preview]');
+    await setQuantity(fixture, flush, 'VIE-001-1', 3);
 
-    expect(page.querySelector('[data-delivered-preview-error]')?.textContent).toContain(
+    expect(text(page, '[data-delivered-preview-error]')).toContain(
       'Le livré dépasse la commande pour VIE-001-1.',
     );
   });
 
-  it('une quantité changée cache l’aperçu, et une réponse arrivée après est jetée', async () => {
-    let release: (view: DeliveredCorrectionPreviewView) => void = () => undefined;
-    const { fixture, page, settle, click } = await render({
-      preview: () =>
-        new Promise((resolve) => {
-          release = resolve;
-        }),
-    });
+  it('un livré au-delà de la commande ne se simule pas', async () => {
+    const { fixture, page, previews, flush } = await render();
 
-    await click('[data-delivered-read-preview]');
-    quantityField(fixture, 'VIE-001-1').value.set(2);
-    await settle();
-    release(correctablePreview());
-    await settle();
+    await setQuantity(fixture, flush, 'VIE-001-1', 6);
 
-    expect(page.querySelector('[data-delivered-preview]')).toBeNull();
-    expect(submit(page)?.disabled).toBe(true);
+    expect(previews).toEqual([]);
+    expect(page.querySelector('[data-delivered-simulating]')).toBeNull();
   });
 
-  it('un livré au-delà de la commande ne se lit pas', async () => {
-    const { fixture, page, settle } = await render();
-    quantityField(fixture, 'VIE-001-1').value.set(6);
-    await settle();
-
-    expect(page.querySelector<HTMLButtonElement>('[data-delivered-read-preview]')?.disabled).toBe(
-      true,
-    );
-  });
-
-  it('« Proposer » envoie le `seen` de l’aperçu, puis se ferme', async () => {
-    const { fixture, page, proposed, closed, settle, click } = await render();
-    quantityField(fixture, 'VIE-001-1').value.set(3);
-    await settle();
-    await click('[data-delivered-read-preview]');
-    await chooseReason(fixture, settle);
-    const reason = fixture.debugElement.query(By.directive(FoldTextareaComponent))
-      .componentInstance as FoldTextareaComponent;
-    reason.value.set('  Deux croissants restés au labo  ');
-    await settle();
+  it('« Proposer » envoie le `seen` affiché et le brouillon sous une clé, puis se ferme', async () => {
+    const { fixture, page, proposed, saves, closed, flush } = await render();
+    await setQuantity(fixture, flush, 'VIE-001-1', 3);
+    await chooseReason(fixture, flush);
+    (
+      fixture.debugElement.query(By.directive(FoldTextareaComponent))
+        .componentInstance as FoldTextareaComponent
+    ).value.set('  Deux croissants restés au labo  ');
+    await flush();
 
     submit(page)?.click();
-    await settle();
+    await flush();
 
     expect(proposed).toHaveLength(1);
     expect(proposed[0]?.orderId).toBe('ord_1');
     expect(proposed[0]?.payload).toEqual({
-      departing: [
-        { sku: 'VIE-001-1', quantity: 3 },
-        { sku: 'SAU-001-1', quantity: 500 },
-      ],
+      departing: DEPARTING_3,
       reasonCode: 'shortfall_not_declared',
       reason: 'Deux croissants restés au labo',
       seen: { billableBeforeCents: 4_250, billableAfterCents: 2_550 },
+      // La révision du dernier enregistrement du brouillon.
+      draft: { id: 'draft_9', revision: saves.length },
     });
     expect(proposed[0]?.key).toMatch(/[0-9a-f-]{36}/);
     expect(closed).toEqual([true]);
   });
 
-  it('un refus reste dans le dialogue, et le réessai garde la clé', async () => {
+  it('un 409 de « Proposer » reste dans le dialogue, et le réessai garde la clé', async () => {
     const refusal = 'Une proposition attend déjà sur cette commande.';
-    const { fixture, page, proposed, closed, settle, click } = await render({
-      refusePropose: refusal,
-    });
-    await click('[data-delivered-read-preview]');
-    await chooseReason(fixture, settle);
+    const { fixture, page, proposed, closed, flush } = await render({ refusePropose: refusal });
+    await setQuantity(fixture, flush, 'VIE-001-1', 3);
+    await chooseReason(fixture, flush);
 
     submit(page)?.click();
-    await settle();
-    expect(page.querySelector('[data-delivered-error]')?.textContent).toContain(refusal);
+    await flush();
+    expect(text(page, '[data-delivered-error]')).toBe(refusal);
     expect(closed).toEqual([]);
 
     submit(page)?.click();
-    await settle();
+    await flush();
     expect(proposed).toHaveLength(2);
     expect(proposed[1]?.key).toBe(proposed[0]?.key);
-  });
-
-  it('un bon remis illisible se dit, avec « Réessayer »', async () => {
-    const { page } = await render({
-      note: () =>
-        Promise.reject(new HttpErrorResponse({ status: 403, error: { message: 'Accès refusé.' } })),
-    });
-
-    expect(page.querySelector('fold-empty-state')?.textContent).toContain('Accès refusé.');
-    expect(page.querySelector('[data-delivered-quantity]')).toBeNull();
   });
 });

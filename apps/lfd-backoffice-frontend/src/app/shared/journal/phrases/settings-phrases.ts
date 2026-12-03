@@ -24,6 +24,7 @@ import {
 
 const ZONE: Noun = { the: 'la zone de livraison', a: 'une zone de livraison' };
 const PICKUP: Noun = { the: 'le point de retrait', a: 'un point de retrait' };
+const OF_ZONE: Noun = { the: 'de la zone de livraison', a: 'd’une zone de livraison' };
 const OF_PICKUP: Noun = { the: 'du point de retrait', a: 'd’un point de retrait' };
 const WITH_CLIENT: Noun = { the: 'avec le client', a: 'avec un client' };
 const OF_CLIENT: Noun = { the: 'du client', a: 'd’un client' };
@@ -142,6 +143,24 @@ export const SETTINGS_PHRASES = {
   'delivery_zone.created': onSetting('a créé', ZONE),
   'delivery_zone.updated': onSetting('a modifié', ZONE),
   'delivery_zone.removed': onSetting('a supprimé', ZONE),
+  // La source dit qui décide des heures proposées : le commercial, adresse par
+  // adresse, ou la grille de la zone. Les plages se lisent dans le détail.
+  'delivery_zone.windows_updated': (fact) => {
+    const generated = fact.payload['windowSource'] === 'generated';
+    const rules = Array.isArray(fact.payload['rules'])
+      ? countOf(fact.payload['rules'].length, 'plage', 'plages')
+      : null;
+    return byActor(
+      fact,
+      [
+        text('a réglé les fenêtres de livraison '),
+        ...setting(fact, OF_ZONE),
+        text(generated ? ' : générées par la grille' : ' : celles du commercial'),
+        ...(generated && rules !== null ? [text(' ('), rules, text(')')] : []),
+      ],
+      ['subjectLabel', 'windowSource'],
+    );
+  },
   'pickup_address.created': onSetting('a créé', PICKUP),
   'pickup_address.updated': onSetting('a modifié', PICKUP),
   'pickup_address.removed': onSetting('a supprimé', PICKUP),

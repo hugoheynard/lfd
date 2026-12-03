@@ -1,4 +1,8 @@
-import type { AudienceDeliveryZoneView, CustomerAudience } from "@lfd/contracts";
+import type {
+  AudienceDeliveryZoneView,
+  CustomerAudience,
+  DeliveryDayWindowsView,
+} from "@lfd/contracts";
 import { Controller, Get, Query, Res } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 import { Throttle } from "@nestjs/throttler";
@@ -8,6 +12,7 @@ import { z } from "zod";
 import { Public } from "../../../platform/auth/public.decorator.js";
 import { ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
 import { cachePublicSettings } from "../../shared/public-settings-cache/http/public-settings-cache-headers.js";
+import { GetDeliveryDayWindowsQuery } from "../application/get-delivery-day-windows.query.js";
 import { ListDeliveryZonesQuery } from "../application/list-delivery-zones.query.js";
 
 /**
@@ -18,6 +23,16 @@ import { ListDeliveryZonesQuery } from "../application/list-delivery-zones.query
  * d'une autre clientèle.
  */
 const audienceSchema = z.enum(["b2b", "b2c"]).optional();
+
+/**
+ * `?postalCode=…&day=YYYY-MM-DD` — la forme seulement : un code postal que
+ * nulle zone ne couvre rend `commercial` (la passation le refusera de toute
+ * façon), un jour mal formé est un 400.
+ */
+const dayWindowsSchema = z.object({
+  postalCode: z.string().trim().min(1, "code postal requis").max(10),
+  day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/u, "jour attendu au format AAAA-MM-JJ"),
+});
 
 /** La clientèle d'un visiteur, quand l'appel n'en déclare aucune. */
 const VISITOR_AUDIENCE: CustomerAudience = "b2c";
@@ -57,5 +72,21 @@ export class DeliveryZonesController {
     >(new ListDeliveryZonesQuery(audience ?? VISITOR_AUDIENCE));
     cachePublicSettings(response);
     return zones;
+  }
+
+  /**
+   * Les fenêtres qu'on peut demander pour ce code postal ce jour-là (lot Z3) :
+   * la grille de la zone quand elle est générée. Publique comme la liste — un
+   * visiteur choisit son heure avant de se faire connaître — et sans cache
+   * partagé : l'enregistrement d'une grille ne purge pas Workers Cache, et une
+   * grille périmée ferait proposer une heure que la passation refuse.
+   */
+  @Get("windows")
+  async dayWindows(
+    @Query(new ZodQuery(dayWindowsSchema)) query: z.infer<typeof dayWindowsSchema>,
+  ): Promise<DeliveryDayWindowsView> {
+    return this.queries.execute<GetDeliveryDayWindowsQuery, DeliveryDayWindowsView>(
+      new GetDeliveryDayWindowsQuery(query.postalCode, query.day),
+    );
   }
 }

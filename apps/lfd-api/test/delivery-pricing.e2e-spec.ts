@@ -12,7 +12,7 @@ import { randomUUID } from "node:crypto";
 
 import {
   DEFAULT_DELIVERY_PRICING,
-  type AdminDeliveryZoneView,
+  type AdminDeliveryZoneListView,
   type AudienceDeliveryZoneView,
   type CreatedDeliveryZoneResponse,
   type DeliveryPricingView,
@@ -385,7 +385,7 @@ describe("le frais facturé, résolu par audience (0b)", () => {
   it("la vue admin des zones porte les remplacements ; la route publique ne les sert pas", async () => {
     const id = await createZone({ ...ZONE, audienceTerms: AMOUNTS });
 
-    const admin = jsonBody<AdminDeliveryZoneView[]>(
+    const admin = jsonBody<AdminDeliveryZoneListView[]>(
       await staff().get("/admin/delivery-zones").expect(200),
     );
     expect(admin).toEqual([
@@ -395,6 +395,7 @@ describe("le frais facturé, résolu par audience (0b)", () => {
         postalPrefixes: ZONE.postalPrefixes,
         fee: ZONE.fee,
         audienceTerms: AMOUNTS,
+        windowSource: "commercial",
       },
     ]);
     const zones = jsonBody<AudienceDeliveryZoneView[]>(

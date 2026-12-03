@@ -59,6 +59,7 @@ import { ownPayers } from "./payer-doubles.js";
 import { openPlanGate } from "./plan-doubles.js";
 import { RecordingDurable } from "./durable-doubles.js";
 import { UnboundedNegotiatedScope } from "../../services/__tests__/negotiated-scope.doubles.js";
+import { FixedZoneWindows } from "../../services/__tests__/zone-windows.doubles.js";
 
 /**
  * La scène de la commande d'un particulier notée au comptoir : le handler, son
@@ -173,6 +174,7 @@ export function drafting(): OrderDrafting {
     new FixedSalesTerms(),
     new FixedLineClassifications(),
     shelfCircuitOf(plans),
+    new FixedZoneWindows(),
   );
 }
 

@@ -4,6 +4,12 @@ import {
   type LivePointagesView,
   pointageClosurePayerQuerySchema,
   pointageClosuresQuerySchema,
+  pointageDayQuerySchema,
+  pointageMonthQuerySchema,
+  type PointageDayQuery,
+  type PointageDayView,
+  type PointageMonthQuery,
+  type PointageMonthView,
   pointOrdersPayloadSchema,
   type PointageClosurePayerQuery,
   type PointageClosurePayerView,
@@ -22,7 +28,9 @@ import { PointOrdersCommand } from "../application/commands/point-orders.command
 import { RetractPointageCommand } from "../application/commands/retract-pointage.command.js";
 import { GetPointageClosurePayerQuery } from "../application/queries/get-pointage-closure-payer.query.js";
 import { ListLivePointagesQuery } from "../application/queries/list-live-pointages.query.js";
+import { GetPointageDayQuery } from "../application/queries/get-pointage-day.query.js";
 import { ListPointageClosuresQuery } from "../application/queries/list-pointage-closures.query.js";
+import { ListPointageDaysQuery } from "../application/queries/list-pointage-days.query.js";
 
 /**
  * Surface du **pointage avant facture**
@@ -53,6 +61,34 @@ export class AdminAccountingPointageController {
   ): Promise<PointageClosuresView> {
     return this.queries.execute<ListPointageClosuresQuery, PointageClosuresView>(
       new ListPointageClosuresQuery(query.entityId, query.from, query.to),
+    );
+  }
+
+  /**
+   * Le calendrier de la vue par jour : pour chaque jour du mois qui a des bons
+   * pas encore facturés, « entièrement pointé » ou « à pointer ». Une seule
+   * lecture pour le mois. 404 sur une entité inconnue ; 400 sur un mois mal écrit.
+   */
+  @Get("days")
+  days(
+    @Query(new ZodQuery<PointageMonthQuery>(pointageMonthQuerySchema)) query: PointageMonthQuery,
+  ): Promise<PointageMonthView> {
+    return this.queries.execute<ListPointageDaysQuery, PointageMonthView>(
+      new ListPointageDaysQuery(query.entityId, query.month),
+    );
+  }
+
+  /**
+   * Un jour de la vue par jour : les clôtures qui prendront les bons reçus ce
+   * jour, réduites à ces bons. 404 sur une entité inconnue ; 400 sur un jour
+   * mal écrit.
+   */
+  @Get("day")
+  day(
+    @Query(new ZodQuery<PointageDayQuery>(pointageDayQuerySchema)) query: PointageDayQuery,
+  ): Promise<PointageDayView> {
+    return this.queries.execute<GetPointageDayQuery, PointageDayView>(
+      new GetPointageDayQuery(query.entityId, query.day),
     );
   }
 

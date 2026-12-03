@@ -1,0 +1,111 @@
+.pcal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-xs);
+  width: max-content;
+}
+
+.pcal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fold-space-xs);
+}
+
+.pcal-month {
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.pcal-grid {
+  border-collapse: separate;
+  border-spacing: 2px;
+}
+
+.pcal-weekday {
+  color: var(--fold-color-text-muted);
+  font-weight: 400;
+}
+
+.pcal-day {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--fold-radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+// La case coupée en diagonale : la moitié haute dit les gestes, la basse le
+// pointage. Chaque moitié prend sa couleur d'un attribut, neutre par défaut.
+.pcal-day {
+  --pcal-up: transparent;
+  --pcal-low: transparent;
+  background: linear-gradient(
+    to bottom right,
+    var(--pcal-up) calc(50% - 0.5px),
+    var(--fold-color-border) 50%,
+    var(--pcal-low) calc(50% + 0.5px)
+  );
+}
+
+.pcal-day[data-handover-tone='done'] {
+  --pcal-up: var(--fold-color-success-surface);
+}
+
+.pcal-day[data-handover-tone='todo'] {
+  --pcal-up: var(--fold-color-alert-surface);
+}
+
+.pcal-day[data-pointage-tone='done'] {
+  --pcal-low: var(--fold-color-success-surface);
+}
+
+.pcal-day[data-pointage-tone='todo'] {
+  --pcal-low: var(--fold-color-alert-surface);
+}
+
+.pcal-day[data-handover-tone='none'][data-pointage-tone='none'] {
+  background: transparent;
+}
+
+.pcal-legend {
+  margin: 0;
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-xs);
+  line-height: var(--fold-leading-normal);
+}
+
+.pcal-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--fold-color-border);
+  vertical-align: middle;
+}
+
+.pcal-swatch-up {
+  background: linear-gradient(to bottom right, var(--fold-color-text-muted) 50%, transparent 50%);
+}
+
+.pcal-swatch-low {
+  background: linear-gradient(to bottom right, transparent 50%, var(--fold-color-text-muted) 50%);
+}
+
+.pcal-today {
+  font-weight: 700;
+}
+
+.pcal-open {
+  outline: 2px solid var(--fold-color-text-secondary);
+  outline-offset: 1px;
+}
+
+.pcal-error {
+  margin: 0;
+  max-width: 220px;
+  color: var(--fold-color-alert-text);
+}

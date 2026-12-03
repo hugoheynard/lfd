@@ -1,12 +1,22 @@
-import { DraftChangedConcurrentlyError, DraftNotOpenError } from "../errors/draft-errors.js";
+import type { AdjustmentDraftGesture } from "@lfd/contracts";
+
+import {
+  DraftChangedConcurrentlyError,
+  DraftNotOpenError,
+  DraftOfAnotherGestureError,
+} from "../errors/draft-errors.js";
 import { sameDocument } from "../services/gesture-documents.js";
 import type { GestureDocument } from "./adjustment-proposal.js";
 
 /** Les sorts d'un brouillon (CHECK) ; il n'est jamais effacé. */
 export type AdjustmentDraftStatus = "open" | "proposed" | "abandoned";
 
-/** Le geste d'un brouillon (CHECK) : le remplacement d'un article, seul aujourd'hui. */
-export type AdjustmentDraftGesture = "substitution";
+/**
+ * Le geste d'un brouillon (CHECK) : un geste qui porte des articles — le
+ * remplacement, le livré corrigé, le complément —, aux valeurs des
+ * propositions.
+ */
+export type { AdjustmentDraftGesture };
 
 /** L'état entier d'un brouillon, tel que l'adaptateur le range. */
 export interface AdjustmentDraftState {
@@ -46,8 +56,9 @@ export interface AdjustmentDraftOpening {
 const FIRST_REVISION = 1;
 
 /**
- * **Le brouillon d'un rattrapage** (`plan-prix-du-remplacement.md`, § 6.4) :
- * la saisie en cours, partagée par l'équipe, en concurrence optimiste.
+ * **Le brouillon d'un rattrapage** (`le-pointage-et-les-rattrapages.md`) :
+ * la saisie en cours d'un geste, partagée par l'équipe, en concurrence
+ * optimiste. Un ouvert au plus par commande et par geste.
  *
  * ```
  * open ──propose──▶ proposed ──reopen──▶ open
@@ -144,12 +155,24 @@ export class AdjustmentDraft {
   }
 
   /**
-   * La proposition est née de ce brouillon, sur la révision lue.
+   * La proposition est née de ce brouillon, sur la révision lue. Elle est du
+   * geste du brouillon : la saisie d'un geste ne devient jamais la
+   * proposition d'un autre.
    *
+   * @throws {DraftOfAnotherGestureError} la proposition est d'un autre geste.
    * @throws {DraftNotOpenError} le brouillon n'est plus ouvert.
    * @throws {DraftChangedConcurrentlyError} la révision lue n'est plus la dernière.
    */
-  propose(proposalId: string, readRevision: number, staffId: string, at: Date): void {
+  propose(
+    proposalId: string,
+    gesture: AdjustmentDraftGesture,
+    readRevision: number,
+    staffId: string,
+    at: Date,
+  ): void {
+    if (gesture !== this.current.gesture) {
+      throw new DraftOfAnotherGestureError();
+    }
     this.assertOpen();
     if (readRevision !== this.current.revision) {
       throw new DraftChangedConcurrentlyError();

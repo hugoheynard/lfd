@@ -1,6 +1,13 @@
 import { z } from "zod";
 
 import { ADJUSTMENT_REASON_TEXT_MAX } from "./accounting-adjustment.js";
+import {
+  adjustmentDraftRevisionSchema,
+  adjustmentDraftSkuSchema,
+  type AdjustmentDraftResponse,
+  type AdjustmentDraftSavedView,
+  type AdjustmentDraftView,
+} from "./accounting-adjustment-draft.js";
 import { SUBSTITUTION_PRICINGS, SUBSTITUTION_REASON_CODES } from "./accounting-substitution.js";
 import { orderSaleUnitSchema } from "./order.js";
 
@@ -8,8 +15,9 @@ import { orderSaleUnitSchema } from "./order.js";
  * **Le brouillon d'« Un article remplacé »**
  * (`documentation/comptabilite/facturation/plan-prix-du-remplacement.md`, § 6.4) :
  * la saisie en cours, rangée au serveur et partagée par l'équipe — un
- * brouillon ouvert par commande. Il ne bloque rien, la facture ne le lit
- * pas ; « Proposer » le passe « proposé ».
+ * brouillon ouvert par commande et par geste. Il ne bloque rien, la facture
+ * ne le lit pas ; « Proposer » le passe « proposé ». Les réponses sont celles
+ * de tous les brouillons (`accounting-adjustment-draft.ts`).
  *
  * Lire, enregistrer et abandonner : `b2b_accounting_adjustments:write`.
  */
@@ -17,8 +25,6 @@ import { orderSaleUnitSchema } from "./order.js";
 /** Au-delà, la saisie n'est plus un remplacement constaté : une borne du `jsonb` rangé. */
 export const SUBSTITUTION_DRAFT_LINES_MAX = 50;
 
-/** Un SKU saisi : absent tant qu'il n'est pas choisi, jamais vide. */
-const draftSkuSchema = z.string().trim().min(1);
 /** Une quantité saisie : absente tant qu'elle n'est pas tapée, jamais nulle ni négative. */
 const draftQuantitySchema = z.number().int().min(1);
 
@@ -29,13 +35,13 @@ const draftQuantitySchema = z.number().int().min(1);
 export const substitutionDraftLineSchema = z.strictObject({
   replaced: z
     .strictObject({
-      sku: draftSkuSchema.optional(),
+      sku: adjustmentDraftSkuSchema.optional(),
       quantity: draftQuantitySchema.optional(),
     })
     .optional(),
   replacement: z
     .strictObject({
-      sku: draftSkuSchema.optional(),
+      sku: adjustmentDraftSkuSchema.optional(),
       quantity: draftQuantitySchema.optional(),
       saleUnit: orderSaleUnitSchema.optional(),
     })
@@ -64,38 +70,20 @@ export type SubstitutionDraftPayload = z.infer<typeof substitutionDraftPayloadSc
  * {@link SubstitutionDraftSavedView}.
  */
 export const saveSubstitutionDraftPayloadSchema = z.strictObject({
-  revision: z.number().int().min(0),
+  revision: adjustmentDraftRevisionSchema,
   payload: substitutionDraftPayloadSchema,
 });
 export type SaveSubstitutionDraftPayload = z.infer<typeof saveSubstitutionDraftPayloadSchema>;
 
-/** Le brouillon enregistré : son id, et la révision à renvoyer au prochain enregistrement. */
-export interface SubstitutionDraftSavedView {
-  readonly id: string;
-  readonly revision: number;
-}
+/** Le brouillon enregistré : la forme commune à tous les brouillons. */
+export type SubstitutionDraftSavedView = AdjustmentDraftSavedView;
 
-/** Le brouillon vivant d'une commande, servi. */
-export interface SubstitutionDraftView {
-  readonly id: string;
-  readonly revision: number;
-  readonly payload: SubstitutionDraftPayload;
-  /**
-   * Le bon remis a changé depuis le début de la saisie (un autre rattrapage
-   * validé) : les quantités ont été pensées contre un bon qui n'existe plus.
-   */
-  readonly noteChanged: boolean;
-  /** ISO. */
-  readonly updatedAt: string;
-  /** La fiche staff qui l'a touché en dernier. */
-  readonly updatedByStaffId: string;
-}
+/** Le brouillon vivant d'une commande, servi : la forme commune, sur la saisie du remplacement. */
+export type SubstitutionDraftView = AdjustmentDraftView<SubstitutionDraftPayload>;
 
 /**
  * `GET admin/accounting/adjustments/orders/:orderId/substitution/draft` —
  * le brouillon vivant (ouvert, sur une commande pas encore engagée), ou
  * `null`.
  */
-export interface SubstitutionDraftResponse {
-  readonly draft: SubstitutionDraftView | null;
-}
+export type SubstitutionDraftResponse = AdjustmentDraftResponse<SubstitutionDraftPayload>;

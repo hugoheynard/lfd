@@ -1379,6 +1379,7 @@ export {
   UNCOVERED_POSTAL_CODE_COMPANIES_SHOWN,
 } from "./delivery-zone.js";
 export type {
+  AdminDeliveryZoneListView,
   AdminDeliveryZoneView,
   AudienceDeliveryZoneView,
   DeliveryZonePayload,
@@ -1387,6 +1388,20 @@ export type {
   UncoveredPostalCodeCompany,
   UncoveredPostalCodeView,
 } from "./delivery-zone.js";
+export {
+  DELIVERY_WINDOW_SOURCES,
+  deliveryWindowSourceSchema,
+  deliveryZoneWindowRulePayloadSchema,
+  deliveryZoneWindowsPayloadSchema,
+} from "./delivery-zone-windows.js";
+export type {
+  DeliveryDayWindowsView,
+  DeliveryWindowSource,
+  DeliveryZoneWindowRulePayload,
+  DeliveryZoneWindowsPayload,
+  DeliveryZoneWindowsView,
+  PostalCodeWindowSourceView,
+} from "./delivery-zone-windows.js";
 export {
   staffResourceSchema,
   staffActionSchema,
@@ -1673,6 +1688,8 @@ export type {
   AdminOrderEstimateAmountsView,
   AdminOrderEstimateLineView,
   AdminOrderEstimateDiscountView,
+  CustomerCataloguePriceView,
+  CustomerCataloguePricesView,
   CustomerShelfPriceView,
   CustomerShelfPricesView,
 } from "./admin-order-estimate.js";
@@ -3898,6 +3915,8 @@ export {
   livePointagesQuerySchema,
   pointageClosurePayerQuerySchema,
   pointageClosuresQuerySchema,
+  pointageDayQuerySchema,
+  pointageMonthQuerySchema,
   pointOrdersPayloadSchema,
   setPointageHoldPayloadSchema,
 } from "./accounting-pointage.js";
@@ -3910,7 +3929,14 @@ export type {
   PointageClosuresView,
   PointageClosureVerdict,
   PointageClosureView,
+  PointageDayPayerView,
+  PointageDayQuery,
+  PointageDayStatus,
+  PointageDayStatusView,
+  PointageDayView,
   PointageGapCode,
+  PointageMonthQuery,
+  PointageMonthView,
   PointageHoldView,
   LivePointagesQuery,
   LivePointagesView,
@@ -4052,6 +4078,40 @@ export type {
   SubstitutionStoredSeenView,
 } from "./accounting-substitution.js";
 export {
+  ADJUSTMENT_DRAFT_GESTURES,
+  adjustmentDraftRevisionSchema,
+  adjustmentDraftSkuSchema,
+  proposalDraftReferenceSchema,
+} from "./accounting-adjustment-draft.js";
+export type {
+  AdjustmentDraftGesture,
+  AdjustmentDraftResponse,
+  AdjustmentDraftSavedView,
+  AdjustmentDraftView,
+  ProposalDraftReference,
+} from "./accounting-adjustment-draft.js";
+export {
+  deliveredCorrectionDraftChangeSchema,
+  deliveredCorrectionDraftPayloadSchema,
+  saveDeliveredCorrectionDraftPayloadSchema,
+} from "./accounting-delivered-correction-draft.js";
+export type {
+  DeliveredCorrectionDraftChange,
+  DeliveredCorrectionDraftPayload,
+  SaveDeliveredCorrectionDraftPayload,
+} from "./accounting-delivered-correction-draft.js";
+export {
+  SUPPLEMENT_DRAFT_LINES_MAX,
+  saveSupplementDraftPayloadSchema,
+  supplementDraftLineSchema,
+  supplementDraftPayloadSchema,
+} from "./accounting-delivered-supplement-draft.js";
+export type {
+  SaveSupplementDraftPayload,
+  SupplementDraftLinePayload,
+  SupplementDraftPayload,
+} from "./accounting-delivered-supplement-draft.js";
+export {
   SUBSTITUTION_DRAFT_LINES_MAX,
   saveSubstitutionDraftPayloadSchema,
   substitutionDraftLineSchema,
@@ -4065,3 +4125,20 @@ export type {
   SubstitutionDraftSavedView,
   SubstitutionDraftView,
 } from "./accounting-substitution-draft.js";
+
+export { dayOrderMixQuerySchema, regularAbsenteesQuerySchema } from "./day-order-mix.js";
+export type {
+  DayOrderMixQuery,
+  DayOrderMixRow,
+  DayOrderMixView,
+  OrderAudienceCounts,
+  RegularAbsenteeView,
+  RegularAbsenteesQuery,
+  RegularAbsenteesView,
+} from "./day-order-mix.js";
+
+export type {
+  NewAccountGap,
+  NewAccountReadinessView,
+  NewAccountsReadinessView,
+} from "./new-accounts-readiness.js";

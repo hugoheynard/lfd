@@ -1,3 +1,4 @@
+import { ADJUSTMENT_DRAFT_GESTURES } from "@lfd/contracts";
 import { Injectable } from "@nestjs/common";
 
 import { OrderEngagementReader as OrderEngagements } from "../../../../orders/supplement/domain/ports/order-engagement.reader.js";
@@ -9,15 +10,16 @@ import { OpenDraftsReader } from "../../domain/ports/open-drafts.reader.js";
 
 /**
  * **Le brouillon vivant** — LA lecture nommée du brouillon
- * (`plan-prix-du-remplacement.md`, § 6.9, point 6) : ouvert, ET sa commande
- * pas encore engagée (facturée, relevée, prélevée — la règle du solde,
+ * (`le-pointage-et-les-rattrapages.md`) : ouvert, ET sa commande pas encore
+ * engagée (facturée, relevée, prélevée — la règle du solde,
  * `OrderEngagementReader`). Un brouillon ouvert sur une commande engagée ne
- * sert plus : la proposition serait refusée. Elle sert la fenêtre (`GET`) et
- * le petit « Brouillon » de la liste des bons ; elle n'écrit rien, ne purge
- * rien.
+ * sert plus : la proposition serait refusée. Elle sert les fenêtres (`GET`)
+ * et le petit « Brouillon » de la liste des bons ; elle n'écrit rien, ne
+ * purge rien.
  *
- * L'engagement se lit commande par commande, pour les seules commandes qui
- * ont un brouillon ouvert — peu, au regard d'une clôture.
+ * Une lecture des brouillons pour tous les gestes demandés, puis
+ * l'engagement lu une fois par commande qui en porte un — pas une fois par
+ * brouillon : une commande peut en porter un par geste.
  */
 @Injectable()
 export class LiveDrafts {
@@ -26,31 +28,41 @@ export class LiveDrafts {
     private readonly engagements: OrderEngagements,
   ) {}
 
-  /** Les brouillons vivants de ces commandes, un au plus par commande. */
+  /** Les brouillons vivants de ces commandes pour ces gestes, un au plus par commande et par geste. */
   async among(
     orderIds: readonly string[],
-    gesture: AdjustmentDraftGesture,
+    gestures: readonly AdjustmentDraftGesture[],
   ): Promise<readonly AdjustmentDraftState[]> {
-    const open = await this.open.openAmong(orderIds, gesture);
-    const live: AdjustmentDraftState[] = [];
-    for (const draft of open) {
-      if (!(await this.engagements.isEngaged(draft.orderId))) {
-        live.push(draft);
+    const open = await this.open.openAmong(orderIds, gestures);
+    const engaged = new Set<string>();
+    for (const orderId of new Set(open.map((draft) => draft.orderId))) {
+      if (await this.engagements.isEngaged(orderId)) {
+        engaged.add(orderId);
       }
     }
-    return live;
+    return open.filter((draft) => !engaged.has(draft.orderId));
   }
 
-  /** Le brouillon vivant de la commande ; `null` s'il n'y en a pas. */
+  /** Le brouillon vivant de la commande pour ce geste ; `null` s'il n'y en a pas. */
   async of(orderId: string, gesture: AdjustmentDraftGesture): Promise<AdjustmentDraftState | null> {
-    return (await this.among([orderId], gesture))[0] ?? null;
+    return (await this.among([orderId], [gesture]))[0] ?? null;
   }
 
-  /** Parmi ces commandes, celles qui portent un brouillon vivant. */
-  async ordersAmong(
+  /**
+   * Parmi ces commandes, celles qui portent un brouillon vivant, et les gestes
+   * de leurs brouillons dans l'ordre de `ADJUSTMENT_DRAFT_GESTURES`, tous
+   * gestes lus. Une commande sans brouillon vivant n'y est pas.
+   */
+  async gesturesAmong(
     orderIds: readonly string[],
-    gesture: AdjustmentDraftGesture,
-  ): Promise<ReadonlySet<string>> {
-    return new Set((await this.among(orderIds, gesture)).map((draft) => draft.orderId));
+  ): Promise<ReadonlyMap<string, readonly AdjustmentDraftGesture[]>> {
+    const live = await this.among(orderIds, ADJUSTMENT_DRAFT_GESTURES);
+    const byOrder = new Map<string, AdjustmentDraftGesture[]>();
+    for (const gesture of ADJUSTMENT_DRAFT_GESTURES) {
+      for (const draft of live.filter((entry) => entry.gesture === gesture)) {
+        byOrder.set(draft.orderId, [...(byOrder.get(draft.orderId) ?? []), gesture]);
+      }
+    }
+    return byOrder;
   }
 }

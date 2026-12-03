@@ -1,0 +1,9 @@
+.na-muted {
+  color: var(--fold-color-text-muted);
+}
+
+.na-gaps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fold-space-xs);
+}

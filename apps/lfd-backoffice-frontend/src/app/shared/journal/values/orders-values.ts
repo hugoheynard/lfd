@@ -354,9 +354,16 @@ export const SAME_DAY_PRO_WITHOUT_CREDIT = domain('sort d’un pro sans crédit,
   payment_link: 'Lien de paiement',
 });
 
+/** D'où viennent les fenêtres de livraison d'une zone (`delivery_zone.windows_updated`). */
+export const DELIVERY_WINDOW_SOURCE = domain('source des fenêtres de livraison', {
+  commercial: 'Du commercial, adresse par adresse',
+  generated: 'Générées par la grille de la zone',
+});
+
 export const ORDERS_VALUES: ValueFamily = {
   enums: [
     WEEKDAY,
+    DELIVERY_WINDOW_SOURCE,
     HANDOVER_VIA,
     ORDER_REVISION_CHANGE,
     INCIDENT_FAMILY,

@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   effect,
+  inject,
   input,
   output,
   signal,
@@ -34,11 +35,13 @@ import {
   weekdayOfDate,
 } from '@lfd/contracts';
 import { fulfillmentWindowLabel } from '../../../shared/window-label';
+import { ZONE_DAY_WINDOWS } from '../zone-day-windows.reader';
 import type {
   BillingAddressPayload,
   CustomerAudience,
   DeliveryAddressView,
   DeliveryAvailabilityView,
+  DeliveryDayWindowsView,
   DeliveryZoneView,
   FulfillmentMethod,
   FulfillmentWindow,
@@ -57,6 +60,19 @@ type ShelfTiming = 'slot' | 'from';
 const OTHER_DEADLINE = '__other__';
 
 const TIME_HHMM = /^([01]\d|2[0-3]):[0-5]\d$/u;
+
+/** La grille d'une zone qui génère ses fenêtres. */
+type GeneratedDayWindows = Extract<DeliveryDayWindowsView, { source: 'generated' }>;
+
+/** Ce que l'on demande à la zone : le code postal livré, le jour `YYYY-MM-DD`. */
+interface ZoneDayAsked {
+  readonly postalCode: string;
+  readonly day: string;
+}
+
+function zoneDayKey(asked: ZoneDayAsked): string {
+  return `${asked.postalCode}@${asked.day}`;
+}
 
 /** L'acheminement d'une commande en cours de saisie, tel que le panier l'enverra. */
 export interface FulfillmentChoice {
@@ -472,12 +488,48 @@ export class AcheminementCommande {
     return date === '' ? null : weekdayOfDate(date);
   });
 
+  private readonly readZoneDayWindows = inject(ZONE_DAY_WINDOWS, { optional: true });
+
+  /** Le code postal livré et le jour, quand les deux sont connus en coursier. */
+  private readonly zoneDayAsked = computed<ZoneDayAsked | null>(() => {
+    if (!this.isCourier()) {
+      return null;
+    }
+    const postalCode = this.address().codePostal.trim();
+    const day = this.draft().requestedDate();
+    return postalCode === '' || day === '' ? null : { postalCode, day };
+  });
+
+  /** La dernière réponse de la zone, avec la demande qu'elle tranche. */
+  private readonly zoneDayAnswer = signal<{
+    readonly key: string;
+    readonly view: DeliveryDayWindowsView;
+  } | null>(null);
+
   /**
-   * Les créneaux que le CARNET déclare pour le jour livré (CA3b, plan
-   * composition automatique §14.1) — plusieurs possibles, la commande n'en
-   * porte qu'un.
+   * La grille de la zone livrée ce jour-là quand elle génère ses fenêtres, sinon
+   * `null`. Elle **remplace** les fenêtres du carnet : le serveur ne juge plus
+   * que la grille, pour tout requérant (plan `plan-fenetres-par-zone.md`, D2).
+   */
+  protected readonly zoneGrid = computed<GeneratedDayWindows | null>(() => {
+    const asked = this.zoneDayAsked();
+    const answer = this.zoneDayAnswer();
+    if (asked === null || answer === null || answer.key !== zoneDayKey(asked)) {
+      return null;
+    }
+    return answer.view.source === 'generated' ? answer.view : null;
+  });
+
+  /**
+   * Les créneaux proposés pour le jour livré : ceux de la zone quand elle les
+   * génère, sinon ceux que le CARNET déclare (CA3b, plan composition
+   * automatique §14.1) — plusieurs possibles, la commande n'en porte qu'un.
    */
   private readonly bookSlots = computed<readonly FulfillmentWindow[]>(() => {
+    const grid = this.zoneGrid();
+    if (grid !== null) {
+      return grid.slots;
+    }
     const specs = this.bookEntry()?.specs;
     return specs === undefined ? [] : slotsFor(specs, this.deliveryDay());
   });
@@ -514,24 +566,31 @@ export class AcheminementCommande {
   /** « Une autre heure » est ouverte — l'heure n'est peut-être pas encore tapée. */
   private readonly otherDeadlineOpen = signal(false);
 
-  /** Les échéances préférées de l'adresse pour le jour livré. */
-  private readonly dayDeadlines = computed(() =>
-    deadlinesFor(this.bookEntry()?.specs.deadlines, this.deliveryDay()),
+  /** Les échéances du jour livré : celles de la zone qui les génère, sinon celles de l'adresse. */
+  private readonly dayDeadlines = computed(
+    () =>
+      this.zoneGrid()?.deadlines ??
+      deadlinesFor(this.bookEntry()?.specs.deadlines, this.deliveryDay()),
   );
 
-  /** Les échéances préférées de l'adresse pour ce jour, puis « une autre heure ». */
-  protected readonly deadlineOptions = computed(() => [
-    ...this.dayDeadlines().map((time) => ({
+  /**
+   * Les échéances du jour, puis « une autre heure » — sauf en zone générée,
+   * où le serveur refuse toute heure hors de la grille.
+   */
+  protected readonly deadlineOptions = computed(() => {
+    const listed = this.dayDeadlines().map((time) => ({
       value: time,
       label: fulfillmentWindowLabel({ start: null, end: time }),
-    })),
-    { value: OTHER_DEADLINE, label: 'Une autre heure…' },
-  ]);
+    }));
+    return this.zoneGrid() === null
+      ? [...listed, { value: OTHER_DEADLINE, label: 'Une autre heure…' }]
+      : listed;
+  });
 
   /** L'option retenue : une échéance de la liste, « une autre heure », ou `''`. */
   protected readonly deadlineChoice = computed<string>(() => {
     const window = this.draft().window();
-    if (this.otherDeadlineOpen()) {
+    if (this.otherDeadlineOpen() && this.zoneGrid() === null) {
       return OTHER_DEADLINE;
     }
     // Rien de présélectionné, pas même la seule échéance du jour (2026-10-14).
@@ -539,7 +598,10 @@ export class AcheminementCommande {
       return '';
     }
     const listed = this.deadlineOptions().some((option) => option.value === window.end);
-    return listed ? window.end : OTHER_DEADLINE;
+    if (listed) {
+      return window.end;
+    }
+    return this.zoneGrid() === null ? OTHER_DEADLINE : '';
   });
 
   protected readonly otherDeadline = computed(() => this.deadlineChoice() === OTHER_DEADLINE);
@@ -591,6 +653,10 @@ export class AcheminementCommande {
   /** La fenêtre d'une livraison et ce qui l'empêche — `null` = rien à redire. */
   private courierWindow(): { window: FulfillmentWindow | null; issue: string | null } {
     const window = this.draft().window();
+    const grid = this.zoneGrid();
+    if (grid !== null) {
+      return this.zoneGridWindow(window, grid);
+    }
     if (this.windowMode() === 'deadline') {
       if (window !== null && window.start === null) {
         return { window, issue: null };
@@ -619,6 +685,36 @@ export class AcheminementCommande {
           issue:
             'Créneau de livraison à convenir — l’adresse n’en déclare aucun pour ce jour. Une livraison ne part plus sans heure.',
         };
+  }
+
+  /**
+   * En zone générée, la fenêtre est l'une de la grille du jour, rien d'autre :
+   * un créneau repris d'un brouillon ou du carnet est refusé à la passation.
+   */
+  private zoneGridWindow(
+    window: FulfillmentWindow | null,
+    grid: GeneratedDayWindows,
+  ): { window: FulfillmentWindow | null; issue: string | null } {
+    const deadline = this.windowMode() === 'deadline';
+    const offered = deadline ? grid.deadlines.length > 0 : grid.slots.length > 0;
+    if (!offered) {
+      return {
+        window: null,
+        issue: deadline
+          ? 'La zone ne propose aucune échéance de livraison ce jour-là — choisissez un autre jour.'
+          : 'La zone ne propose aucun créneau de livraison ce jour-là — choisissez un autre jour.',
+      };
+    }
+    const chosen = deadline ? this.deadlineChoice() : this.bookSlotChoice();
+    if (chosen !== '' && chosen !== OTHER_DEADLINE) {
+      return { window, issue: null };
+    }
+    return {
+      window: null,
+      issue: deadline
+        ? 'Échéance de livraison à choisir parmi celles de la zone. Une livraison ne part plus sans heure.'
+        : 'Créneau de livraison à choisir parmi ceux de la zone. Une livraison ne part plus sans heure.',
+    };
   }
 
   protected onShelfTiming(value: string): void {
@@ -670,6 +766,21 @@ export class AcheminementCommande {
     // les seules interactions aurait laissé le panier sans acheminement tant que
     // le commercial ne touche à rien, c'est-à-dire dans le cas le plus courant.
     effect(() => this.choiceChange.emit(this.choice()));
+    // Les fenêtres de la zone livrée ce jour-là, relues quand l'adresse ou le
+    // jour change. Une lecture en échec se lit comme « du commercial » : la
+    // passation juge de toute façon, et son refus nomme les fenêtres admises.
+    effect(() => {
+      const asked = this.zoneDayAsked();
+      const read = this.readZoneDayWindows;
+      if (asked === null || read === null) {
+        return;
+      }
+      const key = zoneDayKey(asked);
+      read(asked.postalCode, asked.day).then(
+        (view) => this.zoneDayAnswer.set({ key, view }),
+        () => this.zoneDayAnswer.set({ key, view: { zoneId: null, source: 'commercial' } }),
+      );
+    });
     // Le premier créneau du point, pré-rempli (Hugo, 2026-11-21) : le prix ne
     // s'estime que sur une commande complète, et attendre un créneau qui n'en
     // change pas le montant laissait le panier sans prix. Le créneau reste

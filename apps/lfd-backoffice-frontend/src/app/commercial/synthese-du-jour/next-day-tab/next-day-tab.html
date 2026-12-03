@@ -1,0 +1,56 @@
+@switch (state()) {
+  @case ('loading') {
+    <fold-loading message="Chargement des commandes de demain…" />
+  }
+  @case ('error') {
+    <fold-empty-state tone="alert" title="Impossible de lire les commandes de demain">
+      <button foldButton (click)="load()">Réessayer</button>
+    </fold-empty-state>
+  }
+  @default {
+    <p class="nd-lead">
+      Commandes pour <strong>{{ dayLabel }}</strong
+      >, comparées à la veille et au {{ lastWeekLabel }}.
+    </p>
+    <fold-data-table
+      caption="Commandes de demain par mode et par clientèle"
+      [columns]="columns()"
+      [rows]="rows()"
+      [rowKey]="rowKey"
+    >
+      <ng-template foldCell="label" let-row>
+        <span [class.nd-total]="row.isTotal">{{ row.label }}</span>
+      </ng-template>
+      <ng-template foldCell="pro" let-row>
+        <span [class.nd-total]="row.isTotal">{{ row.pro }}</span>
+      </ng-template>
+      <ng-template foldCell="public" let-row>
+        <span [class.nd-total]="row.isTotal">{{ row.public }}</span>
+      </ng-template>
+      <ng-template foldCell="unknown" let-row>
+        <span [class.nd-total]="row.isTotal">{{ row.unknown }}</span>
+      </ng-template>
+      <ng-template foldCell="total" let-row>
+        <span class="nd-total">{{ row.total }}</span>
+      </ng-template>
+      <ng-template foldCell="dayBefore" let-row>
+        @if (row.dayBefore !== null) {
+          <span class="nd-muted">{{ row.dayBefore }} ({{ delta(row.total, row.dayBefore) }})</span>
+        } @else {
+          <span class="nd-muted">—</span>
+        }
+      </ng-template>
+      <ng-template foldCell="lastWeek" let-row>
+        @if (row.lastWeek !== null) {
+          <span class="nd-muted">{{ row.lastWeek }} ({{ delta(row.total, row.lastWeek) }})</span>
+        } @else {
+          <span class="nd-muted">—</span>
+        }
+      </ng-template>
+    </fold-data-table>
+    <h2 class="nd-h2">Réguliers sans commande pour demain</h2>
+    <app-regular-absentees [day]="day" />
+    <h2 class="nd-h2">Comptes entrés aujourd'hui, prêts pour demain ?</h2>
+    <app-new-accounts />
+  }
+}

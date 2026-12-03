@@ -36,7 +36,7 @@ Quand un geste manque, la suite reste coincée, souvent sans bruit :
 | Le livreur a remis sans scanner, et la tournée est rentrée         | l'arrêt reste ouvert pour toujours, la commande n'est ni remise ni facturée        | « Constater l'arrêt »                                                                          |
 | La commande a été remise au comptoir alors qu'elle était au van    | l'arrêt de la tournée reste ouvert                                                 | « Constater l'arrêt » (déjà retirée)                                                           |
 | Moins est parti que commandé, sans que personne le déclare         | le client est facturé de ce qu'il n'a pas reçu                                     | « Corriger le livré »                                                                          |
-| Un article est parti en plus, hors commande                        | il n'est jamais facturé                                                            | « Un article en plus »                                                                         |
+| Un article est parti en plus, hors commande                        | il n'est jamais facturé                                                            | « Des articles en plus »                                                                       |
 | Un article a été remplacé par un autre (rupture, produit voisin)   | facturé au commandé, le remplaçant jamais facturé                                  | « Un article remplacé »                                                                        |
 | La commande ne partira jamais : doublon, pas livrée, client absent | elle reste « prête » pour toujours et attend une facture qui ne viendra pas        | « Constater l'annulation »                                                                     |
 | Une erreur est trouvée après la facture                            | la facture émise est gelée                                                         | **aucun** : l'avoir de l'équipe n'existe pas                                                   |
@@ -89,15 +89,16 @@ avoir émis par l'équipe, qui n'existe pas encore.
 La page dit en tête : « Ce que l'équipe a oublié d'enregistrer, rattrapé après
 coup avec son motif. Chaque rattrapage est signalé au superviseur. » Sous ce
 titre, une recherche de client, puis six onglets, dans cet ordre : « À
-constater » (celui qui s'ouvre), « Clôtures », « À valider », « Mes
+constater » (celui qui s'ouvre), « Pointage », « À valider », « Mes
 propositions », « Arrêts ouverts » et « Statistiques » (décidé par Hugo le
 2026-11-30).
 
-- **L'onglet ouvert et la recherche sont dans l'adresse** (`?onglet=clotures`,
-  `a-valider`, `mes-propositions`, `arrets-ouverts`, `statistiques` ;
-  `?client=…`) : un rechargement ou un lien retombe sur la même vue.
+- **L'onglet ouvert, la vue, le jour et la recherche sont dans l'adresse**
+  (`?onglet=clotures`, `a-valider`, `mes-propositions`, `arrets-ouverts`,
+  `statistiques` ; `?vue=cloture` ; `?jour=AAAA-MM-JJ` ; `?client=…`) : un
+  rechargement ou un lien retombe sur la même vue.
 - **La recherche de client** cherche l'enseigne ou la raison sociale, sans
-  casse ni accent. « À constater » et « Clôtures » filtrent leur liste. Les
+  casse ni accent. « À constater » et « Pointage » filtrent leur liste. Les
   onglets paginés la passent au serveur, avant la pagination (`q`) : « À
   valider » et « Mes propositions » par le nom du payeur que dit le commerce,
   « Arrêts ouverts » par le nom figé au départ de la tournée. Le compteur de
@@ -136,7 +137,48 @@ clôture, qui ne prend que des bons soldés ou remis.
   la place du lien. Le serveur le sait (`proposalPendingSince`) : la ligne le
   dit aussi à la prochaine ouverture.
 
-#### Onglet « Clôtures »
+#### Onglet « Pointage » — par date, ou par clôture
+
+Une bascule en tête de l'onglet, « Par date » (celle qui s'ouvre) ou « Par
+clôture » (décidé par Hugo le 2026-12-03 : une bascule qui change la mise en
+page, pas un onglet de plus). « Par clôture » est la liste décrite plus bas.
+
+**Par date**, à gauche un mini calendrier du mois, à droite le jour ouvert —
+aujourd'hui d'abord, ses flèches vers la veille et le lendemain, et
+« Aujourd'hui » pour y revenir. Un clic sur une case ouvre ce jour ; les
+flèches du calendrier changent de mois. Sous le titre du jour, la liste de
+« Par clôture » réduite aux bons **reçus ce jour-là** : chaque clôture qui
+les prendra, ses factures, et sous chaque facture ses bons du jour avec les
+mêmes gestes. Les comptes « Bons » et « À pointer » d'une ligne sont ceux du
+jour ; le verdict reste celui de la facture entière.
+
+Chaque case du calendrier est **coupée en diagonale** :
+
+| Moitié | Verte                                             | Rouge                                                                            | Neutre         |
+| ------ | ------------------------------------------------- | -------------------------------------------------------------------------------- | -------------- |
+| haut   | le jour a des bons reçus et aucun geste ne manque | une commande servie ce jour attend son retrait ou sa livraison (« À constater ») | rien de servi  |
+| bas    | tous les bons reçus ce jour sont pointés          | il en reste au moins un — un bon à écart compte ici aussi                        | rien à pointer |
+
+Sans recherche, les couleurs valent pour tous les clients. **Avec une
+recherche de client**, elles ne disent que ses clients — enseigne ou raison
+sociale, comme partout ; pour le haut, aussi le principal d'un sous-compte.
+La recherche ne relit rien : le mois porte ses comptes payeur par payeur.
+
+Ce que « jour » et « pointé » veulent dire (tranché le 2026-12-02) :
+
+- **le jour d'un bon est son jour de réception** — la colonne « Reçu le ».
+  Un bon sans date de réception n'est d'aucun jour pour le pointage : il vit
+  dans « À constater », et colore le haut de son **jour de service** ;
+- **un jour est entièrement pointé** quand tous ses bons que la facture n'a
+  pas encore pris ont un pointage vivant, que le réglage « Le pointage
+  retient la facture » soit allumé ou non ; un bon à écart ne se pointe pas ;
+- **un bon déjà facturé n'a plus rien à pointer** : il ne compte pas.
+
+⚠️ Le haut lit « À constater » toutes entités confondues, le bas l'entité
+choisie : avec plusieurs entités émettrices, un geste manquant d'une autre
+entité rougit le haut. Une seule entité aujourd'hui.
+
+#### Par clôture
 
 Ce qui part ensemble à chaque facture, et ce qui reste à pointer.
 
@@ -170,7 +212,7 @@ Ce qui part ensemble à chaque facture, et ce qui reste à pointer.
     pointage suivant de cette facture ;
   - dans la colonne « Rattrapages », sur un bon pas pointé et sans proposition
     qui attend : **« Constater l'annulation »** ; et, s'il est remis,
-    **« Corriger le livré »**, **« Un article en plus »**, **« Un article
+    **« Corriger le livré »**, **« Des articles en plus »**, **« Un article
     remplacé »**.
 - Sous une facture retenue, la phrase rouge, ce qui la retient, et, une fois
   tout pointé à une clôture passée, **« Émettre la facture de cette
@@ -279,10 +321,10 @@ propose, une autre valide, et rien n'a lieu avant la validation.
 | ---------------------- | -------------------------- | ----------------- | ------------------------------------------------------ |
 | Enregistrer le retrait | À constater                | non               | la commande devient facturable, au jour déclaré        |
 | Constater l'arrêt      | Arrêts ouverts             | non               | remise : facturable au jour de la tournée              |
-| Constater l'annulation | À constater ; Clôtures     | oui               | la commande sort de la facture ; carte remboursée      |
-| Corriger le livré      | Clôtures, sur un bon remis | oui               | le montant facturable baisse au livré                  |
-| Un article en plus     | Clôtures, sur un bon remis | oui               | une petite commande de complément, sur la même facture |
-| Un article remplacé    | Clôtures, sur un bon remis | oui               | le livré baisse, le remplaçant entre, au prix choisi   |
+| Constater l'annulation | À constater ; Pointage     | oui               | la commande sort de la facture ; carte remboursée      |
+| Corriger le livré      | Pointage, sur un bon remis | oui               | le montant facturable baisse au livré                  |
+| Des articles en plus   | Pointage, sur un bon remis | oui               | une petite commande de complément, sur la même facture |
+| Un article remplacé    | Pointage, sur un bon remis | oui               | le livré baisse, le remplaçant entre, au prix choisi   |
 
 Chaque geste demande un **motif** dans une liste fermée, et un texte libre
 (400 caractères au plus) obligatoire pour « Autre ».
@@ -381,8 +423,18 @@ le refus « Cette commande est déjà retirée : elle ne s'annule plus. »
 - **La saisie** : chaque article de la commande, pré-rempli à sa quantité sur
   le bon remis, à corriger (jamais au-delà du commandé ; zéro s'il n'est pas
   parti), le motif (« Manque non déclaré au départ », « Autre »).
-- **L'aperçu** : le bon remis et le bon corrigé ligne à ligne, le facturable
-  TTC avant et après.
+- **L'aperçu se lit seul** dès qu'une quantité s'écarte du bon, après une
+  courte pause : le bon remis et le bon corrigé ligne à ligne, le facturable
+  TTC avant et après. « Proposer » envoie exactement cet aperçu ; il est
+  grisé tant qu'il se recalcule, qu'il est refusé, ou que la saisie a changé
+  depuis.
+- **Le brouillon** : comme celui d'« Un article remplacé » (ci-dessous). Il
+  ne garde que les **écarts** au bon remis — un champ vidé y reste vide.
+  Ouvrir la fenêtre sans rien changer n'en crée pas. Si le bon a changé
+  depuis, les écarts sont rejoués sur le bon d'aujourd'hui : un article qui
+  n'y est plus est nommé et son écart retiré, une quantité devenue
+  supérieure au commandé reste saisie et la simulation attend.
+  « Repartir du bon » abandonne le brouillon.
 - **À la validation** : le bon prend une nouvelle version (la cause : corrigé
   après la remise), ses remises se recalculent sur le livré, le solde suit.
   La facture lit le bon. Refaire la correction remplace la précédente, qui
@@ -390,21 +442,34 @@ le refus « Cette commande est déjà retirée : elle ne s'annule plus. »
 - **Refus courants** : pas remise, un reliquat (plusieurs envois), un autre
   règlement que le compte, une décision de départ incomplet déjà prise, un bon
   de fidélité, un devis de période en attente, déjà facturée ou engagée ; rien
-  qui change, rien qui serait parti ; un article en plus (c'est un autre
+  qui change, rien qui serait parti ; des articles en plus (c'est un autre
   geste).
 
-#### Un article en plus
+#### Des articles en plus
 
-> 40 croissants commandés, 42 livrés. Les 2 en plus n'ont jamais été saisis.
+> 40 croissants et 20 pains commandés ; 42 croissants, 20 pains et
+> 3 chaussons livrés. Les 2 croissants et les 3 chaussons n'ont jamais été
+> saisis.
 
 - **Quand** : une commande au compte, remise, avec son bon remis et son solde
   posé au jour de sa réception.
-- **La saisie** : l'article par sa référence, son unité, sa quantité, le
-  motif (« Article en plus non saisi », « Autre »).
+- **La saisie, sur un seul écran** : une ligne par article — cherché dans le
+  catalogue (la référence se tape à la main si le catalogue ne se lit pas),
+  son unité, sa quantité —, « Ajouter un article » jusqu'à 50 lignes ; un
+  même article ne se dit qu'une fois. Puis le motif, une fois pour le geste
+  (« Article en plus non saisi », « Autre »). Un article absent de la
+  commande d'origine s'ajoute comme un autre.
+- **L'aperçu se lit seul** dès que les lignes sont complètes, après une
+  courte pause ; « Proposer » envoie exactement cet aperçu.
+- **Le brouillon** : comme celui d'« Un article remplacé » (ci-dessous).
 - **Le prix** : celui **du jour de la passation** de la commande d'origine,
   puisqu'une commande bien saisie l'aurait été à ce moment-là, et :
-  - au palier de la **quantité totale livrée** (ici 42, pas 2) : on ne facture
-    jamais plus que si la commande avait été bien saisie ;
+  - chaque article au palier de **sa** quantité totale livrée (ici 42
+    croissants, pas 2 ; 3 chaussons) : on ne facture jamais plus que si la
+    commande avait été bien saisie. Les compléments déjà écrits sur la même
+    origine (des articles en plus, un article remplacé) y comptent : six
+    croissants livrés, deux en plus, puis deux encore se jugent sur dix
+    (décidé par Hugo le 2026-12-03) ;
   - avec la **remise habituelle** du client (ses pourcentages de panier),
     rejouée comme sur un reliquat ; aucune promotion jugée à neuf ;
   - sans frais de port.
@@ -417,8 +482,10 @@ le refus « Cette commande est déjà retirée : elle ne s'annule plus. »
   d'origine ») ; le fait du journal porte l'instant réellement utilisé
   (décidé par Hugo le 2026-11-30).
 
-- **À la validation** : une petite **commande de complément** naît, déjà
-  remise, au jour de réception de l'origine. Elle a son propre bon, qui dit
+- **À la validation** : une petite **commande de complément** naît, une
+  ligne par article, déjà remise, au jour de réception de l'origine. Des
+  articles à deux taux de TVA y entrent ensemble (décidé par Hugo le
+  2026-12-03) : c'est une commande comme une autre. Elle a son propre bon, qui dit
   « remis », et part donc sur **la même facture** que l'origine. Elle
   n'apparaît dans aucune journée de terrain (comptoir, tournée, colisage) et
   ne déclenche aucun e-mail de passation.
@@ -449,14 +516,18 @@ le refus « Cette commande est déjà retirée : elle ne s'annule plus. »
   « Le client paie X → Y », ou le refus tel quel. **« Proposer »** envoie
   exactement cette simulation ; il est grisé tant qu'elle se recalcule,
   qu'elle est refusée, ou que la saisie a changé depuis.
-- **Le brouillon** : la saisie s'enregistre au serveur après une pause, et se
-  retrouve en rouvrant la fenêtre, sur n'importe quel poste. Un brouillon par
-  commande, partagé par l'équipe ; il ne bloque rien. Si le bon a changé
+- **Le brouillon**, le même pour les trois gestes à articles : la saisie
+  s'enregistre au serveur après une pause, et se retrouve en rouvrant la
+  fenêtre, sur n'importe quel poste. Un brouillon par commande et par geste,
+  partagé par l'équipe ; il ne bloque rien. Une saisie vide n'en ouvre pas ;
+  un brouillon qu'on vide s'enregistre vide. Si le bon a changé
   depuis (un autre rattrapage validé), l'écran le dit (« vérifiez les
   lignes »). Deux postes qui enregistrent en même temps : le second est
   refusé et rechargé. Proposé, le brouillon se clôt ; une proposition
-  refusée ou retirée le rouvre. « Abandonner le brouillon » le ferme. La
-  liste des clôtures marque « Brouillon » la commande qui en a un vivant
+  refusée, retirée ou en échec à la validation le rouvre. « Abandonner le
+  brouillon » le ferme. La liste des clôtures marque « Brouillon : article
+  remplacé », « Brouillon : livré corrigé » ou « Brouillon : articles en
+  plus » la commande qui en a un vivant
   (ouvert, et commande pas encore engagée).
 - **Ce qui se passe, en un seul geste** : le bon remis est corrigé (30
   croissants, 16 pains aux raisins), et les remplaçants entrent par **un**
@@ -649,24 +720,24 @@ de valider ses propres rattrapages, sans quoi personne ne peut valider.
 
 ### Je veux… → où, quel geste
 
-| Je veux…                                                   | Où                                                          | Le geste                                     |
-| ---------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------------- |
-| voir ce qui part à la prochaine facture, client par client | Pointage et réconciliation › Clôtures                       | lire la clôture, chercher le client          |
-| dire « vu, c'est bon » avant la facture                    | Clôtures › la ligne du bon (note : « Ajouter une note »)    | « Pointer », ou « Pointer les N bons »       |
-| revenir sur un pointage                                    | Clôtures › la ligne du bon                                  | « Dépointer »                                |
-| voir si une commande est pointée                           | Commandes, et l'onglet Commandes d'un compte                | colonne « Pointée » : coche verte ou tiret   |
-| faire partir une facture retenue, une fois tout pointé     | Clôtures › sous la ligne de la facture retenue              | « Émettre la facture de cette clôture »      |
-| arrêter de retenir les factures                            | Clôtures, au pied                                           | éteindre « Le pointage retient la facture »  |
-| enregistrer un retrait au comptoir jamais saisi            | Pointage et réconciliation › À constater                    | « Enregistrer le retrait »                   |
-| fermer un arrêt de tournée resté ouvert                    | Pointage et réconciliation › Arrêts ouverts                 | « Constater l'arrêt »                        |
-| dire qu'il est parti moins que commandé                    | Clôtures › la ligne d’un bon remis, colonne « Rattrapages » | « Corriger le livré », puis une validation   |
-| facturer un article livré en plus                          | Clôtures › la ligne d’un bon remis, colonne « Rattrapages » | « Un article en plus », puis une validation  |
-| dire qu'un article a été remplacé                          | Clôtures › la ligne d’un bon remis, colonne « Rattrapages » | « Un article remplacé », puis une validation |
-| annuler un doublon ou une commande jamais honorée          | Pointage et réconciliation › À constater                    | « Constater l'annulation », puis validation  |
-| valider ou refuser ce que les autres ont proposé           | Pointage et réconciliation › À valider                      | « Valider » ou « Refuser »                   |
-| suivre mes propositions, en retirer une                    | Pointage et réconciliation › Mes propositions               | lire le sort, « Retirer »                    |
-| savoir si l'équipe suit le flux                            | Pointage et réconciliation › Statistiques ; tableau de bord | la carte du taux, la tuile                   |
-| corriger une facture déjà émise                            | —                                                           | n'existe pas (l'avoir de l'équipe)           |
+| Je veux…                                                   | Où                                                          | Le geste                                      |
+| ---------------------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------- |
+| voir ce qui part à la prochaine facture, client par client | Pointage et réconciliation › Pointage                       | lire la clôture, chercher le client           |
+| dire « vu, c'est bon » avant la facture                    | Pointage › la ligne du bon (note : « Ajouter une note »)    | « Pointer », ou « Pointer les N bons »        |
+| revenir sur un pointage                                    | Pointage › la ligne du bon                                  | « Dépointer »                                 |
+| voir si une commande est pointée                           | Commandes, et l'onglet Commandes d'un compte                | colonne « Pointée » : coche verte ou tiret    |
+| faire partir une facture retenue, une fois tout pointé     | Pointage › sous la ligne de la facture retenue              | « Émettre la facture de cette clôture »       |
+| arrêter de retenir les factures                            | Pointage, au pied                                           | éteindre « Le pointage retient la facture »   |
+| enregistrer un retrait au comptoir jamais saisi            | Pointage et réconciliation › À constater                    | « Enregistrer le retrait »                    |
+| fermer un arrêt de tournée resté ouvert                    | Pointage et réconciliation › Arrêts ouverts                 | « Constater l'arrêt »                         |
+| dire qu'il est parti moins que commandé                    | Pointage › la ligne d’un bon remis, colonne « Rattrapages » | « Corriger le livré », puis une validation    |
+| facturer des articles livrés en plus                       | Pointage › la ligne d’un bon remis, colonne « Rattrapages » | « Des articles en plus », puis une validation |
+| dire qu'un article a été remplacé                          | Pointage › la ligne d’un bon remis, colonne « Rattrapages » | « Un article remplacé », puis une validation  |
+| annuler un doublon ou une commande jamais honorée          | Pointage et réconciliation › À constater                    | « Constater l'annulation », puis validation   |
+| valider ou refuser ce que les autres ont proposé           | Pointage et réconciliation › À valider                      | « Valider » ou « Refuser »                    |
+| suivre mes propositions, en retirer une                    | Pointage et réconciliation › Mes propositions               | lire le sort, « Retirer »                     |
+| savoir si l'équipe suit le flux                            | Pointage et réconciliation › Statistiques ; tableau de bord | la carte du taux, la tuile                    |
+| corriger une facture déjà émise                            | —                                                           | n'existe pas (l'avoir de l'équipe)            |
 
 ## Partie 2 — la technique
 
@@ -712,7 +783,7 @@ table appartient au commerce.
 | `delivery_note_version` (cause)      | la version figée d'un bon                               | la cause `corrected_after_handover` entre dans la liste                                                                                                                                                                                                                                                                                                                  |
 | `order_supplement`                   | le lien d'un complément à son origine                   | `kind` = `supplement` ou `substitution` ; les colonnes du remplacement (`replaced_*`, `correction_id`) toutes présentes pour un remplacement, toutes absentes sinon ; `correction_id` unique ; une commande `after_the_fact` a son lien au COMMIT et un lien ne vise qu'elle (déclencheur différé `order_supplement_link_required`) ; écrit une fois                     |
 | `order_supplement_replaced`          | les paires d'un remplacement                            | une ligne par article remplacé et son remplaçant, rang ≥ 1 ; quantités > 0, unités fermées ; écrite une fois, effacée seulement par les purges de dev (`orders.purge`) ; les colonnes `replaced_*` du lien gardent la première paire, et un lien sans paire se relit par elles                                                                                           |
-| `accounting_adjustment_draft`        | le brouillon d'un rattrapage                            | geste `substitution` ; `open`, `proposed` (avec sa proposition) ou `abandoned`, jamais effacé ; un seul ouvert par commande et par geste (index partiel `accounting_adjustment_draft_open_unique`) ; révision ≥ 1, version du bon remis gardée                                                                                                                           |
+| `accounting_adjustment_draft`        | le brouillon d'un rattrapage                            | geste `substitution`, `delivered_correction` ou `supplement` ; `open`, `proposed` (avec sa proposition) ou `abandoned`, jamais effacé ; un seul ouvert par commande et par geste (index partiel `accounting_adjustment_draft_open_unique`) ; révision ≥ 1, version du bon remis gardée                                                                                   |
 | `order_discounts` (colonne `kind`)   | la sorte d'une remise de panier                         | `promotion` (défaut) ou `ceiling` ; un plafond n'a pas de promotion                                                                                                                                                                                                                                                                                                      |
 
 Les trois index uniques partiels (`…_live_unique`) sont posés en SQL et absents
@@ -751,6 +822,7 @@ l'emploie pas dans la transaction qui l'ajoute).
 | `20261129180200_le_geste_du_remplacement`                  | le geste `substitution`                                                                                      |
 | `20261130120000_les_paires_du_remplacement`                | `order_supplement_replaced`, écrite une fois                                                                 |
 | `20261130130000_le_brouillon_du_remplacement`              | `accounting_adjustment_draft`                                                                                |
+| `20261203100000_le_brouillon_des_rattrapages_a_articles`   | le CHECK du geste du brouillon : la correction et le complément                                              |
 | `20261130100000_le_motif_geste_non_realise`                | le motif `not_recorded_in_staff_app` dans la trace                                                           |
 | `20261130110000_la_cause_autre_de_l_annulation_constatee`  | la cause `other` sur `orders` et dans la proposition                                                         |
 
@@ -765,35 +837,43 @@ Toutes sous `admin/accounting/`. Les contrôleurs sont dans
 sauf mention. Chaque écriture porte `@IntentKey` et se scelle une fois par
 intention (`runSealed`).
 
-| Route                                                               | Droit                               | Ce qu'elle fait                                              |
-| ------------------------------------------------------------------- | ----------------------------------- | ------------------------------------------------------------ |
-| `GET adjustments/unconfirmed-deliveries`                            | `adjustments:read`                  | « À constater »                                              |
-| `POST adjustments/orders/:orderId/handover`                         | `adjustments:write`                 | enregistrer le retrait                                       |
-| `GET adjustments/open-stops?page=&pageSize=&q=`                     | `adjustments:read`                  | « Arrêts ouverts »                                           |
-| `POST adjustments/stops/:stopId`                                    | `adjustments:write`                 | constater l'arrêt                                            |
-| `GET adjustments/flow-rate?from=&to=`                               | `adjustments:read`                  | le taux (400 jours au plus)                                  |
-| `GET adjustments/closures?entityId=&from=&to=`                      | `adjustments:read`                  | les clôtures (douze au plus)                                 |
-| `GET adjustments/closures/:closesAt/companies/:companyId?entityId=` | `adjustments:read`                  | le client dans sa clôture (l'écran ne la lit plus)           |
-| `POST adjustments/closures/:closesAt/companies/:companyId/pointage` | `adjustments:write`                 | pointer (500 bons au plus)                                   |
-| `POST adjustments/orders/:orderId/pointage/retraction`              | `adjustments:write`                 | dépointer                                                    |
-| `GET adjustments/pointages?orderIds=a,b`                            | `adjustments:read`                  | la colonne « Pointée » des listes de commandes (200 au plus) |
-| `GET adjustments/orders/:orderId/observed-cancellation/preview`     | `adjustments:read`                  | l'aperçu de l'annulation constatée                           |
-| `POST adjustments/orders/:orderId/observed-cancellation/proposal`   | `adjustments:write`                 | la proposer                                                  |
-| `POST adjustments/orders/:orderId/delivered-correction/preview`     | `adjustments:read` (`@Idempotent`)  | l'aperçu du livré corrigé                                    |
-| `POST adjustments/orders/:orderId/delivered-correction/proposal`    | `adjustments:write`                 | le proposer                                                  |
-| `POST adjustments/orders/:orderId/supplement/preview`               | `adjustments:read` (`@Idempotent`)  | l'aperçu du complément                                       |
-| `POST adjustments/orders/:orderId/supplement/proposal`              | `adjustments:write`                 | le proposer                                                  |
-| `POST adjustments/orders/:orderId/substitution/preview`             | `adjustments:read` (`@Idempotent`)  | l'aperçu du remplacement                                     |
-| `POST adjustments/orders/:orderId/substitution/proposal`            | `adjustments:write`                 | le proposer (avec son brouillon, `draft: {id, revision}`)    |
-| `GET adjustments/orders/:orderId/substitution/draft`                | `adjustments:write`                 | le brouillon vivant, et si le bon a changé depuis            |
-| `PUT adjustments/orders/:orderId/substitution/draft`                | `adjustments:write` (`@Idempotent`) | l'enregistrer, à sa révision                                 |
-| `POST adjustments/orders/:orderId/substitution/draft/abandon`       | `adjustments:write` (`@Idempotent`) | l'abandonner                                                 |
-| `GET adjustments/proposals?status=&mine=&page=&pageSize=&q=`        | `adjustments:read`                  | « À valider », « Mes propositions » (100 par page)           |
-| `POST adjustments/proposals/:proposalId/approval`                   | `adjustments_approval:write`        | valider ; rend `{ adjustmentId, alreadyApproved, result }`   |
-| `POST adjustments/proposals/:proposalId/rejection`                  | `adjustments_approval:write`        | refuser, avec une note                                       |
-| `POST adjustments/proposals/:proposalId/withdrawal`                 | `adjustments:write`                 | retirer (l'auteur seul)                                      |
-| `GET settings/pointage`                                             | `b2b_accounting:read`               | le réglage                                                   |
-| `PUT settings/pointage`                                             | `b2b_accounting:write`              | l'allumer ou l'éteindre                                      |
+| Route                                                                 | Droit                               | Ce qu'elle fait                                              |
+| --------------------------------------------------------------------- | ----------------------------------- | ------------------------------------------------------------ |
+| `GET adjustments/unconfirmed-deliveries`                              | `adjustments:read`                  | « À constater »                                              |
+| `POST adjustments/orders/:orderId/handover`                           | `adjustments:write`                 | enregistrer le retrait                                       |
+| `GET adjustments/open-stops?page=&pageSize=&q=`                       | `adjustments:read`                  | « Arrêts ouverts »                                           |
+| `POST adjustments/stops/:stopId`                                      | `adjustments:write`                 | constater l'arrêt                                            |
+| `GET adjustments/flow-rate?from=&to=`                                 | `adjustments:read`                  | le taux (400 jours au plus)                                  |
+| `GET adjustments/closures?entityId=&from=&to=`                        | `adjustments:read`                  | les clôtures (douze au plus)                                 |
+| `GET adjustments/days?entityId=&month=AAAA-MM`                        | `adjustments:read`                  | le mini calendrier : par jour, en tout et payeur par payeur  |
+| `GET adjustments/day?entityId=&day=AAAA-MM-JJ`                        | `adjustments:read`                  | « Par date » : les clôtures réduites aux bons reçus ce jour  |
+| `GET adjustments/closures/:closesAt/companies/:companyId?entityId=`   | `adjustments:read`                  | le client dans sa clôture (l'écran ne la lit plus)           |
+| `POST adjustments/closures/:closesAt/companies/:companyId/pointage`   | `adjustments:write`                 | pointer (500 bons au plus)                                   |
+| `POST adjustments/orders/:orderId/pointage/retraction`                | `adjustments:write`                 | dépointer                                                    |
+| `GET adjustments/pointages?orderIds=a,b`                              | `adjustments:read`                  | la colonne « Pointée » des listes de commandes (200 au plus) |
+| `GET adjustments/orders/:orderId/observed-cancellation/preview`       | `adjustments:read`                  | l'aperçu de l'annulation constatée                           |
+| `POST adjustments/orders/:orderId/observed-cancellation/proposal`     | `adjustments:write`                 | la proposer                                                  |
+| `POST adjustments/orders/:orderId/delivered-correction/preview`       | `adjustments:read` (`@Idempotent`)  | l'aperçu du livré corrigé                                    |
+| `POST adjustments/orders/:orderId/delivered-correction/proposal`      | `adjustments:write`                 | le proposer (avec son brouillon, `draft: {id, revision}`)    |
+| `GET adjustments/orders/:orderId/delivered-correction/draft`          | `adjustments:write`                 | le brouillon vivant (les écarts au bon), et le bon changé    |
+| `PUT adjustments/orders/:orderId/delivered-correction/draft`          | `adjustments:write` (`@Idempotent`) | l'enregistrer, à sa révision                                 |
+| `POST adjustments/orders/:orderId/delivered-correction/draft/abandon` | `adjustments:write` (`@Idempotent`) | l'abandonner                                                 |
+| `POST adjustments/orders/:orderId/supplement/preview`                 | `adjustments:read` (`@Idempotent`)  | l'aperçu du complément                                       |
+| `POST adjustments/orders/:orderId/supplement/proposal`                | `adjustments:write`                 | le proposer (50 lignes au plus, avec son brouillon)          |
+| `GET adjustments/orders/:orderId/supplement/draft`                    | `adjustments:write`                 | le brouillon vivant, et le bon changé                        |
+| `PUT adjustments/orders/:orderId/supplement/draft`                    | `adjustments:write` (`@Idempotent`) | l'enregistrer, à sa révision                                 |
+| `POST adjustments/orders/:orderId/supplement/draft/abandon`           | `adjustments:write` (`@Idempotent`) | l'abandonner                                                 |
+| `POST adjustments/orders/:orderId/substitution/preview`               | `adjustments:read` (`@Idempotent`)  | l'aperçu du remplacement                                     |
+| `POST adjustments/orders/:orderId/substitution/proposal`              | `adjustments:write`                 | le proposer (avec son brouillon, `draft: {id, revision}`)    |
+| `GET adjustments/orders/:orderId/substitution/draft`                  | `adjustments:write`                 | le brouillon vivant, et si le bon a changé depuis            |
+| `PUT adjustments/orders/:orderId/substitution/draft`                  | `adjustments:write` (`@Idempotent`) | l'enregistrer, à sa révision                                 |
+| `POST adjustments/orders/:orderId/substitution/draft/abandon`         | `adjustments:write` (`@Idempotent`) | l'abandonner                                                 |
+| `GET adjustments/proposals?status=&mine=&page=&pageSize=&q=`          | `adjustments:read`                  | « À valider », « Mes propositions » (100 par page)           |
+| `POST adjustments/proposals/:proposalId/approval`                     | `adjustments_approval:write`        | valider ; rend `{ adjustmentId, alreadyApproved, result }`   |
+| `POST adjustments/proposals/:proposalId/rejection`                    | `adjustments_approval:write`        | refuser, avec une note                                       |
+| `POST adjustments/proposals/:proposalId/withdrawal`                   | `adjustments:write`                 | retirer (l'auteur seul)                                      |
+| `GET settings/pointage`                                               | `b2b_accounting:read`               | le réglage                                                   |
+| `PUT settings/pointage`                                               | `b2b_accounting:write`              | l'allumer ou l'éteindre                                      |
 
 L'écran lit aussi `GET admin/orders/:id` et ses bons de livraison (sous
 `b2b_orders:read`) pour les articles et le bon remis d'une commande, et
@@ -901,7 +981,9 @@ sequenceDiagram
   `ProposalExecutionFailures`) : une erreur d'intention, aucune transition ;
   une panne (`TechnicalError`, erreur hors modèle, ou ce que l'exécuteur
   déclare par `interrupts`) ramène à `pending` ; tout autre refus du
-  propriétaire mène à `failed`, avec son message et un fait.
+  propriétaire mène à `failed`, avec son message et un fait — et rouvre le
+  brouillon d'où venait la proposition (`ProposalDrafts.afterDecision`, dans
+  la même transaction), comme un refus ou un retrait.
 - `AdjustmentProposal`
   (`lafoliecoffee/accounting/adjustments/domain/entities/adjustment-proposal.ts`)
   porte les transitions (`startExecution`, `approve`, `fail`, `backToPending`,
@@ -957,7 +1039,10 @@ le bon dès que `settlesOnNotesOf` le dit
 verrou de la ligne `orders` de l'origine, relit l'origine et compare de
 nouveau. Le prix passe par `OrderLinePricing.resolveAsPlacedOn`, seule entrée
 datée, à `orders.created_at` de l'origine, au palier de `tierQuantitiesOf`
-(bon remis de l'origine + complément), avec les pourcentages de panier rejoués
+(bon remis de l'origine + bons remis des compléments déjà écrits sur elle +
+demande ; `DeliveredSupplementJudge.examine` lit les liens
+`order_supplement` puis `OriginNotesReader.handedOverLinesOf`), avec les
+pourcentages de panier rejoués
 (`supplementReplayOf`) ; `vatRateChangeOf` refuse un taux changé.
 `DeliveredSupplementWriting` place la commande, la marque remise à l'instant
 et au jour de réception de l'origine, fait naître son bon remis
@@ -986,10 +1071,30 @@ article remplacé, apparie chaque remplaçant à son remplacé et range les
 paires (`pairsOf`) que le lien écrit dans `order_supplement_replaced`. La
 cible au prix d'origine est toujours `substitutionTargetOf` sur le taux
 commun. Une proposition rangée en une ligne garde son empreinte
-d'intention (`legacyArticlesOf`). Le brouillon vit dans
-`accounting/adjustments/` (agrégat `AdjustmentDraft`, lecture nommée
-`LiveDrafts`, `ProposalDrafts` qui le clôt ou le rouvre dans la
-transaction de la proposition, du refus ou du retrait).
+d'intention (`legacyArticlesOf`).
+
+**Le brouillon** des trois gestes à articles vit dans
+`accounting/adjustments/` :
+
+- l'agrégat `AdjustmentDraft`, qui refuse d'être proposé par un autre geste
+  que le sien (`DraftOfAnotherGestureError`) ;
+- une forme par geste (`application/drafts/`, `AdjustmentDraftForm`, rangées
+  par `AdjustmentDraftForms`) : le document rangé et sa relecture ;
+- les commandes et la requête communes (`SaveAdjustmentDraft`,
+  `AbandonAdjustmentDraft`, `GetAdjustmentDraftQuery`), derrière un
+  contrôleur par geste qui valide son corps par son propre schéma souple ;
+- la lecture nommée `LiveDrafts` (ouvert et commande pas engagée,
+  l'engagement lu une fois par commande), qui sert `draftGestures` à la
+  liste des clôtures ;
+- `ProposalDrafts`, qui le clôt ou le rouvre dans la transaction de la
+  proposition, du refus, du retrait ou de l'échec.
+
+La correction range les **écarts** au bon remis (`{changes: {sku, quantity |
+null}[]}`, 100 lignes au plus) ; le complément ses lignes, même à moitié
+saisies (50 au plus). Au back-office, la brique `AdjustmentDraftSession`
+(`apps/lfd-backoffice-frontend/src/app/comptabilite/`) porte la mécanique
+pour les trois fenêtres. L'empreinte d'intention d'une proposition ne compte
+le brouillon que s'il est présent.
 
 ### 8. Le pointage et la facture
 
@@ -1003,6 +1108,19 @@ transaction de la proposition, du refus ou du retrait).
   et ajoute les clôtures passées retenues (une issue `blocked`) ou reprises.
   Les clôtures viennent du calendrier même de l'émission (`closuresInWindow`) ;
   la date limite est la clôture suivante du payeur (`nextPayerClosure`).
+- **La vue par date** relit la vue par clôture, sans lecture de plus :
+  `PointageClosuresReading` (`application/services/pointage-closures-reading.ts`)
+  est la passe unique des deux vues — l'assiette, le calendrier, les
+  pointages vivants, les enseignes —, sur la fenêtre `[début, fin + 36 jours[`
+  (la clôture mensuelle qui prend un bon tombe au plus un mois après sa
+  réception), au plus 40 clôtures. Le mois (`ListPointageDaysHandler`) et le
+  jour (`GetPointageDayHandler`) en tirent leur réponse par deux fonctions
+  pures de `pointage-days.view.ts` : `daysOfMonth` (comptes du jour et de
+  chaque payeur ; un bon lu sous deux clôtures ne compte qu'une fois) et `closuresOfDay` (les factures et
+  clôtures sans bon ce jour sortent, les comptes sont recalculés). L'écran
+  lit le mois en deux lectures (`days`, `unconfirmed-deliveries`), jamais une
+  par jour, et colore chaque moitié de case par `tonesOf`
+  (`pointage-calendar.ts`).
 - **Les écarts** d'un bon : `pointageGapsOf` (`pointage-gaps.ts`).
 - **Pointer** (`point-orders.handler.ts`) : le lot (500 au plus, sans
   doublon), les arrêts ouverts lus hors transaction, puis une unité : les
@@ -1108,9 +1226,26 @@ geste qui la toucherait refuse, en le disant.
   prend qu'un identifiant, pas un numéro de commande.
 - **Au compte seulement** pour le livré corrigé, le complément et le
   remplacement.
-- **Un seul article** par complément « Un article en plus » à l'écran (le
-  contrat en admet plusieurs) ; la carte de « À valider » écrit les
-  références, pas les noms.
+- **La carte de « À valider »** écrit les références des articles, pas
+  leurs noms ; un écart retiré parce que son article n'est plus sur le bon
+  est nommé par sa référence.
+- **Rien n'est rechiffré après coup.** Le palier d'un complément compte ce
+  qui est remis au moment où il se chiffre. Un bon corrigé ensuite (l'origine,
+  ou un complément précédent par « Corriger le livré », qui verrouille ce
+  bon-là et non l'origine) ne rechiffre pas les compléments déjà écrits, et un
+  complément ne rechiffre pas ceux d'avant : chacun garde le palier de son
+  moment.
+- **Plus de quantité ne veut pas dire moins cher.** Entre deux règles, la plus
+  spécifique gagne (`pricing/domain/specificity.ts`) : un barème de produit
+  « dès 50 » l'emporte sur un barème de famille « dès 10 » plus généreux. Un
+  second complément qui franchit ce seuil peut donc sortir plus cher à
+  l'unité que le premier — c'est le prix qu'aurait eu la commande bien saisie.
+- **Prix tombé sur aujourd'hui et engagement de volume** : le cumul de
+  l'engagement compte les commandes jusqu'à l'instant du prix, l'origine et
+  les compléments compris, que le palier compte déjà ; ils comptent deux fois
+  dans ce cumul (`loaded-pricer.ts`, `commitmentOf`, vérifié le 2026-12-03).
+  Au jour de la passation (le cas ordinaire), le cumul s'arrête avant
+  l'origine et rien ne compte deux fois.
 - **Un remplacement « au prix d'origine » sur deux taux de TVA** est refusé :
   un geste par taux. Chaque remplaçant a le taux de son remplacé.
 - **« Émettre la facture de cette clôture »** émet toute la clôture de
@@ -1147,7 +1282,7 @@ geste qui la toucherait refuse, en le disant.
 **Choix par défaut, à confirmer par Hugo :**
 
 - le droit de pointer est celui de rattraper (`b2b_accounting_adjustments:write`) ;
-- le réglage a sa propre table et vit au pied de l'onglet « Clôtures » : la
+- le réglage a sa propre table et vit au pied de l'onglet « Pointage » : la
   Comptabilité n'a pas d'écran de réglages ;
 - la fenêtre des clôtures : 35 jours en arrière, 63 en avant, 12 clôtures au
   plus ;
@@ -1175,3 +1310,10 @@ geste qui la toucherait refuse, en le disant.
   - `b2b_accounting_adjustments_self_approval:write` à la personne seule
     d'une équipe d'une personne ;
   - `b2b_orders:read` à qui corrige le livré ou remplace un article.
+- **`20261203100000_le_brouillon_des_rattrapages_a_articles` n'a pas de
+  retour arrière.** Un brouillon n'est jamais effacé : dès le premier
+  brouillon de correction ou de complément, la base ne revient plus au seul
+  remplacement sans effacer des saisies. Le code peut redescendre jusqu'au
+  commit de ce brouillon commun, pas en dessous : l'ancien mapper lève sur
+  un brouillon d'un autre geste, et le refus ou le retrait d'une proposition
+  née d'un tel brouillon répondrait 500.

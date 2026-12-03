@@ -13,9 +13,11 @@
 
 import {
   addDays,
+  ADJUSTMENT_DRAFT_GESTURES,
   BILLING_RHYTHM_KIND_LABELS,
   instantToLocal,
   weekdayOf,
+  type AdjustmentDraftGesture,
   type BillingRhythmKind,
   type MonthlyInvoiceReportView,
   type PointageClosureGroupView,
@@ -46,6 +48,20 @@ export const POINTAGE_ORDER_BLOCKER_LABELS: Readonly<Record<PointageOrderBlocker
   order_delivery_unknown: 'des bons n’ont pas de date de livraison',
   adjustment_pending: 'un rattrapage proposé attend sa validation',
 };
+
+/** La marque d'un bon qui a un brouillon : elle nomme le geste (Hugo, 2026-12-03). */
+export const DRAFT_GESTURE_MARKS: Readonly<Record<AdjustmentDraftGesture, string>> = {
+  delivered_correction: 'Brouillon : livré corrigé',
+  supplement: 'Brouillon : articles en plus',
+  substitution: 'Brouillon : article remplacé',
+};
+
+/** Une marque par geste qui a un brouillon, dans l'ordre des gestes ; aucune sans brouillon. */
+export function draftMarksOf(gestures: readonly AdjustmentDraftGesture[]): readonly string[] {
+  return ADJUSTMENT_DRAFT_GESTURES.filter((gesture) => gestures.includes(gesture)).map(
+    (gesture) => DRAFT_GESTURE_MARKS[gesture],
+  );
+}
 
 /** Un sort tel qu'une pastille le montre. */
 export interface VerdictBadge {
@@ -262,7 +278,7 @@ export function issueOutcomeFor(
   };
 }
 
-/** La fenêtre que l'onglet « Clôtures » demande, en jours de Paris `[from, to[`. */
+/** La fenêtre que la vue « Par clôture » demande, en jours de Paris `[from, to[`. */
 export interface ClosuresWindow {
   readonly from: string;
   readonly to: string;

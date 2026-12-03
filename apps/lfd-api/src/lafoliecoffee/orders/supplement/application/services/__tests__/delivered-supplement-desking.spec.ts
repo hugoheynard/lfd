@@ -15,6 +15,7 @@ import {
   ORIGIN_LINE,
   originRecord,
   PLACED_AT,
+  priorSupplementLink,
   RECEIVED_ON,
   supplementDesk,
   TODAY_PRICING,
@@ -75,6 +76,35 @@ describe("DeliveredSupplementDesk — l'aperçu", () => {
       unitPrices: [{ sku: "CRO", unitPriceMillicents: 170_000 }],
     });
     expect(harness.steps.seen).toEqual(["origin"]);
+  });
+
+  it("🔴 un second complément du même article compte le premier dans son palier", async () => {
+    const harness = supplementDesk();
+    // Régression : le palier ne lisait que le bon de l'origine et la demande ;
+    // deux compléments successifs restaient sous un palier que leur somme atteignait.
+    harness.priorLinks.push(priorSupplementLink("ord_sup_1"));
+    harness.notes.handedOver.set("ord_sup_1", [{ sku: "CRO", quantity: 5, saleUnit: "piece" }]);
+
+    await possible(harness);
+
+    expect(harness.pricer.asks[0]?.tierQuantities).toEqual(new Map([["CRO", 17]]));
+  });
+
+  it("un remplacement compte aussi ; une autre unité et un autre article, non", async () => {
+    const harness = supplementDesk();
+    harness.priorLinks.push(
+      priorSupplementLink("ord_sup_1", "substitution"),
+      priorSupplementLink("ord_sup_2"),
+    );
+    harness.notes.handedOver.set("ord_sup_1", [
+      { sku: "CRO", quantity: 3, saleUnit: "piece" },
+      { sku: "PAI", quantity: 4, saleUnit: "piece" },
+    ]);
+    harness.notes.handedOver.set("ord_sup_2", [{ sku: "CRO", quantity: 500, saleUnit: "weight" }]);
+
+    await possible(harness);
+
+    expect(harness.pricer.asks[0]?.tierQuantities).toEqual(new Map([["CRO", 15]]));
   });
 
   const REFUSALS: readonly (readonly [string, Parameters<typeof originRecord>[0], string])[] = [
@@ -266,6 +296,20 @@ describe("DeliveredSupplementDesk — le geste", () => {
       DeliveredSupplementSeenChangedError,
     );
     expect(harness.steps.seen).toEqual(["origin", "lock:ord_origin", "origin"]);
+  });
+
+  it("🔴 un autre complément écrit pendant l'attente du verrou refuse, sans rien écrire", async () => {
+    const harness = supplementDesk();
+    const preview = await possible(harness);
+    harness.lock.meanwhile = () => {
+      harness.priorLinks.push(priorSupplementLink("ord_sup_1"));
+      harness.notes.handedOver.set("ord_sup_1", [{ sku: "CRO", quantity: 5, saleUnit: "piece" }]);
+    };
+
+    await expect(harness.desk.close(requestOf(preview))).rejects.toBeInstanceOf(
+      DeliveredSupplementSeenChangedError,
+    );
+    expect(harness.orders.placed).toEqual([]);
   });
 
   it("une origine engagée sous le verrou refuse, sans rien écrire", async () => {

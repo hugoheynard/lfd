@@ -4,6 +4,7 @@ import {
   type DeliveryAddressView,
   type DeliveryContact,
   deliveryOpenTo,
+  instantToLocal,
 } from '@lfd/contracts';
 import { FoldPanelHostService } from 'fold-ng';
 import { CompanyAddressesCard } from '@lfd/b2b-ui/company';
@@ -11,6 +12,7 @@ import { CompanyAddressesCard } from '@lfd/b2b-ui/company';
 import type { Company } from '../../../account/account.model';
 import { canManageCompany } from '../../../account/account.model';
 import { ServicePoints } from '../../../client/shop/pickup-points.store';
+import { followZoneDayWindows, generatedAddressIds } from '../../../client/shop/zone-day-windows';
 import { AddressesService } from '../../entreprises/addresses.service';
 import { PickupAddressesService } from '../../entreprises/pickup-addresses.service';
 import {
@@ -64,6 +66,27 @@ export class AdressesSection {
   );
   protected readonly deliveries = computed<readonly DeliveryAddressView[]>(
     () => this.view()?.deliveries ?? [],
+  );
+
+  /**
+   * Aujourd'hui, à Paris : la source des fenêtres est celle de la zone, pas
+   * d'un jour, mais la route qui la dit demande un jour.
+   */
+  private readonly today = instantToLocal(new Date()).day;
+
+  /** La zone de chaque code postal livré — rien à lire quand la livraison est masquée. */
+  private readonly zoneWindows = followZoneDayWindows(
+    () => (this.deliveryHidden() ? [] : this.deliveries().map((address) => address.codePostal)),
+    () => this.today,
+  );
+
+  /**
+   * Les adresses dont la zone génère les fenêtres (plan
+   * `plan-fenetres-par-zone.md`, D2) : la carte les tient pour utilisables et
+   * grise les fenêtres du commercial, qu'elles ne proposent plus.
+   */
+  protected readonly replacedWindows = computed(() =>
+    generatedAddressIds(this.deliveries(), this.today, this.zoneWindows),
   );
 
   constructor() {
