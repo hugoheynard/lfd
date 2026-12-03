@@ -36,6 +36,7 @@ import {
   ZoneWindowRulePanel,
   type ZoneWindowRulePanelData,
 } from '../zone-window-rule-panel/zone-window-rule-panel';
+import { dialogSide } from '../delivery-audiences';
 import { previewZoneWindows } from '../zone-windows-preview';
 
 /** Ce qu'on ouvre : la zone, et si l'on peut en changer la grille. */
@@ -242,12 +243,18 @@ export class ZoneWindowsPanel {
     this.refusal.set(null);
   }
 
+  /**
+   * La règle s'ouvre du MÊME côté que ce panneau. Une boîte centrée se pose
+   * au-dessus des panneaux latéraux avec son fond : une règle ouverte à droite
+   * passerait dessous, et chaque clic dans la règle tomberait sur ce fond, qui
+   * referme la zone.
+   */
   private async openRule(
     data: ZoneWindowRulePanelData,
   ): Promise<DeliveryZoneWindowRulePayload | undefined> {
     const ref = this.panels.open<ZoneWindowRulePanelData, DeliveryZoneWindowRulePayload>(
       ZoneWindowRulePanel,
-      { data, width: 'md', stack: true },
+      { data, width: 'md', stack: true, side: dialogSide() },
     );
     return await ref.closed;
   }

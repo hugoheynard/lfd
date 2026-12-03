@@ -53,14 +53,19 @@ interface Harness {
   readonly zones: FakeZones;
   readonly ref: FoldPanelRef<boolean>;
   readonly opened: DeliveryZoneWindowRulePayload[];
+  readonly configs: { readonly side?: string; readonly stack?: boolean }[];
 }
 
 async function mount(view: DeliveryZoneWindowsView, canWrite = true): Promise<Harness> {
   const zones = new FakeZones(view);
   const ref = new FoldPanelRef<boolean>(1, () => undefined);
   const opened: DeliveryZoneWindowRulePayload[] = [];
+  const configs: { readonly side?: string; readonly stack?: boolean }[] = [];
   const panels = {
-    open: () => ({ closed: Promise.resolve(opened.shift()) }),
+    open: (_component: unknown, config: { readonly side?: string; readonly stack?: boolean }) => {
+      configs.push(config);
+      return { closed: Promise.resolve(opened.shift()) };
+    },
   };
   TestBed.configureTestingModule({
     imports: [ZoneWindowsPanel],
@@ -76,13 +81,25 @@ async function mount(view: DeliveryZoneWindowsView, canWrite = true): Promise<Ha
   fixture.detectChanges();
   await fixture.whenStable();
   fixture.detectChanges();
-  return { fixture, zones, ref, opened };
+  return { fixture, zones, ref, opened, configs };
 }
 
 const text = (fixture: ComponentFixture<ZoneWindowsPanel>): string =>
   (fixture.nativeElement as HTMLElement).textContent ?? '';
 
 describe('ZoneWindowsPanel', () => {
+  /**
+   * Régression : la règle s'ouvrait à droite, sous la boîte centrée de la zone ;
+   * « Ajouter la règle » refermait la zone sans rien garder.
+   */
+  it('ouvre la règle du même côté que la boîte de la zone, empilée dessus', async () => {
+    const { fixture, configs } = await mount({ zoneId: 'zone_1', source: 'generated', rules: [] });
+
+    await fixture.componentInstance['addRule']();
+
+    expect(configs).toEqual([expect.objectContaining({ side: 'center', stack: true })]);
+  });
+
   it('montre les deux rendus de la grille pour le jour choisi', async () => {
     const { fixture } = await mount({ zoneId: 'zone_1', source: 'generated', rules: [MORNING] });
     const host = fixture.nativeElement as HTMLElement;
