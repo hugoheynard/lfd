@@ -3927,6 +3927,7 @@ export type {
   PointageClosuresView,
   PointageClosureVerdict,
   PointageClosureView,
+  PointageDayPayerView,
   PointageDayQuery,
   PointageDayStatus,
   PointageDayStatusView,

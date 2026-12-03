@@ -262,7 +262,7 @@ export function issueOutcomeFor(
   };
 }
 
-/** La fenêtre que l'onglet « Clôtures » demande, en jours de Paris `[from, to[`. */
+/** La fenêtre que la vue « Par clôture » demande, en jours de Paris `[from, to[`. */
 export interface ClosuresWindow {
   readonly from: string;
   readonly to: string;

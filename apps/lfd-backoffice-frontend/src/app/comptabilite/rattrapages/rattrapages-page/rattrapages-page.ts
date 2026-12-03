@@ -20,7 +20,7 @@ import {
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { parisToday } from '../../../shared/paris-today';
 import { AccountingAdjustmentsService } from '../../accounting-adjustments.service';
-import { ClosuresTab } from '../closures-tab/closures-tab';
+import { ClosuresTab, type PointageMode } from '../closures-tab/closures-tab';
 import { FlowRateCard } from '../flow-rate-card/flow-rate-card';
 import { MyProposalsTab } from '../my-proposals-tab/my-proposals-tab';
 import { OpenStopsTab } from '../open-stops-tab/open-stops-tab';
@@ -28,14 +28,13 @@ import { ProposalsToApproveTab } from '../proposals-to-approve-tab/proposals-to-
 import { UnconfirmedDeliveriesTab } from '../unconfirmed-deliveries-tab/unconfirmed-deliveries-tab';
 
 /**
- * Les onglets de la page. Le pointage par jour d'abord, l'onglet par défaut
- * (décidé par Hugo le 2026-12-02 : « défaut par date »), puis, dans l'ordre
- * décidé le 2026-11-30 : les bons servis à constater, les clôtures et ce
+ * Les onglets de la page, dans l'ordre décidé par Hugo le 2026-11-30 : les
+ * bons servis à constater d'abord (l'onglet par défaut), le pointage et ce
  * qui reste à y pointer, les propositions à valider et celles de l'appelant,
  * les arrêts sans sort des tournées parties, puis les statistiques.
  */
 export type AdjustmentsTab =
-  'by-day' | 'to-confirm' | 'closures' | 'to-approve' | 'mine' | 'open-stops' | 'statistics';
+  'to-confirm' | 'closures' | 'to-approve' | 'mine' | 'open-stops' | 'statistics';
 
 /**
  * L'onglet tel que l'adresse le nomme (`?onglet=clotures`) : un rechargement
@@ -43,7 +42,6 @@ export type AdjustmentsTab =
  * compile pas tant qu'il n'a pas son mot.
  */
 const TAB_PARAMS: Readonly<Record<AdjustmentsTab, string>> = {
-  'by-day': 'par-jour',
   'to-confirm': 'a-constater',
   closures: 'clotures',
   'to-approve': 'a-valider',
@@ -52,12 +50,12 @@ const TAB_PARAMS: Readonly<Record<AdjustmentsTab, string>> = {
   statistics: 'statistiques',
 };
 
-/** Le mot de l'adresse → l'onglet ; inconnu ou absent : « Par jour ». */
+/** Le mot de l'adresse → l'onglet ; inconnu ou absent : « À constater ». */
 export function tabOfParam(param: string | undefined): AdjustmentsTab {
   const found = (Object.keys(TAB_PARAMS) as AdjustmentsTab[]).find(
     (tab) => TAB_PARAMS[tab] === param,
   );
-  return found ?? 'by-day';
+  return found ?? 'to-confirm';
 }
 
 /** Un jour `AAAA-MM-JJ` de l'adresse ; absent ou mal écrit : aujourd'hui à Paris. */
@@ -67,9 +65,9 @@ export function dayOfParam(param: string | undefined): string {
 
 /**
  * **Comptabilité › Rattrapages** (`le-pointage-et-les-rattrapages.md`) :
- * le pointage jour par jour sous son calendrier — « Par jour », l'onglet par
- * défaut —, enregistrer après coup ce que l'équipe a oublié (« À constater »),
- * les clôtures et ce qui reste à y pointer, les propositions
+ * enregistrer après coup ce que l'équipe a oublié — « À constater », l'onglet
+ * par défaut —, le pointage, par date sous son mini calendrier ou par
+ * clôture et ce qui reste à y pointer, les propositions
  * qui attendent une validation et celles de l'appelant. Chaque
  * rattrapage est écrit par le propriétaire du fait (le retrait, la livraison,
  * le commerce), avec son motif ; le superviseur en est prévenu à la cloche.
@@ -120,16 +118,31 @@ export class RattrapagesPage {
   readonly client = input<string | undefined>(undefined);
   protected readonly search = linkedSignal(() => this.client() ?? '');
 
-  /** `?jour=AAAA-MM-JJ` : le jour ouvert de « Par jour » ; absent, aujourd'hui. */
+  /** `?vue=cloture` : le pointage par clôture ; absent, par date. */
+  readonly vue = input<string | undefined>(undefined);
+  protected readonly mode = linkedSignal<PointageMode>(() =>
+    this.vue() === 'cloture' ? 'closure' : 'date',
+  );
+  /** `?jour=AAAA-MM-JJ` : le jour ouvert de la vue par date ; absent, aujourd'hui. */
   readonly jour = input<string | undefined>(undefined);
   protected readonly day = linkedSignal(() => dayOfParam(this.jour()));
 
-  /** Un jour choisi s'écrit dans l'adresse, comme l'onglet. */
+  /** La vue choisie s'écrit dans l'adresse, comme l'onglet. */
+  protected selectMode(mode: PointageMode): void {
+    this.mode.set(mode);
+    this.writeParams({ vue: mode === 'closure' ? 'cloture' : null });
+  }
+
+  /** Un jour choisi s'écrit dans l'adresse. */
   protected selectDay(day: string): void {
     this.day.set(day);
+    this.writeParams({ jour: day });
+  }
+
+  private writeParams(queryParams: Readonly<Record<string, string | null>>): void {
     void this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { jour: day },
+      queryParams,
       queryParamsHandling: 'merge',
       replaceUrl: true,
     });
@@ -163,9 +176,8 @@ export class RattrapagesPage {
   protected readonly tabs = computed<readonly FoldTabItem<AdjustmentsTab>[]>(() => {
     const awaiting = this.awaiting();
     return [
-      { key: 'by-day', label: 'Par jour' },
       { key: 'to-confirm', label: 'À constater' },
-      { key: 'closures', label: 'Clôtures' },
+      { key: 'closures', label: 'Pointage' },
       { key: 'to-approve', label: 'À valider', badge: awaiting === 0 ? null : awaiting },
       { key: 'mine', label: 'Mes propositions' },
       { key: 'open-stops', label: 'Arrêts ouverts' },

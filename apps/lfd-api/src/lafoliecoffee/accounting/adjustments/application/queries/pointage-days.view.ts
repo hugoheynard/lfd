@@ -2,7 +2,6 @@ import type {
   PointageClosuresView,
   PointageClosureView,
   PointageDayStatusView,
-  PointageOrderView,
 } from "@lfd/contracts";
 
 /**
@@ -45,40 +44,57 @@ export function closuresOfDay(
 
 /**
  * Les jours du mois `AAAA-MM` qui ont des bons, dans l'ordre, et leur
- * statut : `pointed` quand tous sont pointés, `to_point` sinon. Un bon lu
- * sous deux clôtures ne compte qu'une fois.
+ * statut : `pointed` quand tous sont pointés, `to_point` sinon — en tout et
+ * payeur par payeur. Un bon lu sous deux clôtures ne compte qu'une fois.
  */
 export function daysOfMonth(
   view: PointageClosuresView,
   month: string,
 ): readonly PointageDayStatusView[] {
-  const orders = new Map<string, PointageOrderView>();
+  const seen = new Set<string>();
+  const days = new Map<string, Map<string, Tally>>();
   for (const closure of view.closures) {
     for (const group of closure.groups) {
       for (const order of group.orders ?? []) {
-        if (order.receivedOn?.startsWith(`${month}-`) === true) {
-          orders.set(order.orderId, order);
+        const day = order.receivedOn;
+        if (day?.startsWith(`${month}-`) !== true || seen.has(order.orderId)) {
+          continue;
         }
+        seen.add(order.orderId);
+        const payers = days.get(day) ?? new Map<string, Tally>();
+        days.set(day, payers);
+        const tally = payers.get(group.payerCompanyId) ?? {
+          payerCompanyId: group.payerCompanyId,
+          payerName: group.payerName,
+          payerTradeName: group.payerTradeName ?? null,
+          orderCount: 0,
+          pointedCount: 0,
+        };
+        payers.set(group.payerCompanyId, {
+          ...tally,
+          orderCount: tally.orderCount + 1,
+          pointedCount: tally.pointedCount + (order.pointage === null ? 0 : 1),
+        });
       }
     }
   }
-  const days = new Map<string, { orderCount: number; pointedCount: number }>();
-  for (const order of orders.values()) {
-    const day = order.receivedOn ?? "";
-    const tally = days.get(day) ?? { orderCount: 0, pointedCount: 0 };
-    days.set(day, {
-      orderCount: tally.orderCount + 1,
-      pointedCount: tally.pointedCount + (order.pointage === null ? 0 : 1),
-    });
-  }
   return [...days.entries()]
     .sort(([left], [right]) => left.localeCompare(right))
-    .map(([day, tally]) => ({
-      day,
-      ...tally,
-      status: tally.pointedCount === tally.orderCount ? "pointed" : "to_point",
-    }));
+    .map(([day, byPayer]) => {
+      const payers = [...byPayer.values()];
+      const orderCount = sum(payers.map((payer) => payer.orderCount));
+      const pointedCount = sum(payers.map((payer) => payer.pointedCount));
+      return {
+        day,
+        orderCount,
+        pointedCount,
+        status: pointedCount === orderCount ? "pointed" : "to_point",
+        payers,
+      };
+    });
 }
+
+type Tally = PointageDayStatusView["payers"][number];
 
 function sum(values: readonly number[]): number {
   return values.reduce((total, value) => total + value, 0);

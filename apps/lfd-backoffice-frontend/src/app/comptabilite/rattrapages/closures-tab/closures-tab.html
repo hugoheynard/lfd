@@ -17,8 +17,17 @@
   </fold-empty-state>
 } @else {
   <div class="clt-list">
-    @if (entityOptions().length > 1) {
-      <div class="clt-bar">
+    <div class="clt-bar">
+      <!-- La vue : par date (par défaut) ou par clôture. Elle change la mise
+           en page, pas l'onglet (décidé par Hugo le 2026-12-03). -->
+      <fold-choice-row
+        ariaLabel="Vue du pointage"
+        [options]="modes"
+        [activeKey]="mode()"
+        (selected)="onMode($event)"
+        data-pointage-mode
+      />
+      @if (entityOptions().length > 1) {
         <fold-listbox
           label="Entité émettrice"
           [options]="entityOptions()"
@@ -27,367 +36,421 @@
           (selectionChange)="choose($event)"
           data-closures-entity
         />
-      </div>
-    }
-
-    @if (view() === null && loadError(); as message) {
-      <fold-empty-state tone="alert" title="Impossible de lire les clôtures" [subtitle]="message">
-        <button foldButton type="button" (click)="load()">Réessayer</button>
-      </fold-empty-state>
-    } @else {
-      @if (loadError(); as message) {
-        <!-- Une relecture a échoué : la liste d'avant reste affichée. -->
-        <fold-callout variant="alert" announce data-closures-partial-error>
-          {{ message }}
-          <button foldButton size="sm" emphasis="outline" type="button" (click)="load()">
-            Réessayer
-          </button>
-        </fold-callout>
       }
+    </div>
 
-      @if (day(); as openDay) {
-        <app-pointage-calendar
-          [entityId]="entityId() ?? ''"
-          [day]="openDay"
-          [version]="version()"
-          (dayChange)="dayChange.emit($event)"
-        />
+    <div class="clt-layout" [class.clt-dated]="mode() === 'date'">
+      @if (mode() === 'date') {
+        <aside class="clt-calendar">
+          <app-pointage-calendar
+            [entityId]="entityId() ?? ''"
+            [day]="day()"
+            [search]="search()"
+            [version]="version()"
+            (dayChange)="dayChange.emit($event)"
+          />
+        </aside>
       }
-
-      @if (holdLine(); as sentence) {
-        <fold-callout [variant]="hold()?.holds ? 'info' : 'neutral'" data-closures-hold>
-          {{ sentence }}
-        </fold-callout>
-      }
-
-      @if (cards().length === 0 && search().trim() !== '') {
-        <fold-empty-state
-          title="Aucun client ne correspond"
-          subtitle="Ni enseigne ni raison sociale ne contient cette recherche, dans les clôtures affichées."
-          data-closures-no-match
-        >
-          <fold-icon empty-icon name="search" />
-        </fold-empty-state>
-      } @else if (cards().length === 0 && day() !== null) {
-        <fold-empty-state
-          title="Aucun bon à pointer ce jour"
-          subtitle="Aucun bon reçu ce jour n’attend une facture : rien n’y reste à pointer."
-          data-day-empty
-        >
-          <fold-icon empty-icon name="calendar" />
-        </fold-empty-state>
-      } @else if (cards().length === 0) {
-        <fold-empty-state
-          title="Aucune clôture à venir"
-          subtitle="Aucune facture de cette entité ne part dans les semaines qui viennent, et aucune n’est retenue."
-        >
-          <fold-icon empty-icon name="calendar" />
-        </fold-empty-state>
-      }
-
-      @for (card of cards(); track card.closesAt) {
-        <fold-card [attr.data-closure]="card.closesAt">
-          <fold-element-title
-            cardHeader
-            variant="title"
-            [title]="card.title"
-            [subtitle]="card.subtitle"
-          >
-            @if (card.retainedBadge) {
-              <fold-badge titleAction content="Retenue" variant="alert" data-closure-retained />
-            }
-          </fold-element-title>
-
-          <div class="clt-closure">
-            <p class="clt-countdown" data-closure-countdown>{{ card.countdown }}</p>
-
-            @if (card.rows.length > 0) {
-              <fold-data-table
-                caption="Les factures de cette clôture"
-                narrowLayout="cards"
-                zebra
-                [columns]="columns"
-                [rows]="card.rows"
-                [rowKey]="rowKey"
-                [rowNote]="hasNote"
-                [expanded]="openKeys(card.rows)"
-                expandMode="multi"
-                data-closure-groups
+      <div class="clt-main">
+        @if (mode() === 'date') {
+          <div class="clt-day">
+            <fold-button-icon
+              icon="chevron-left"
+              size="sm"
+              tooltip="Jour précédent"
+              (clicked)="stepDay(-1)"
+              data-day-previous
+            />
+            <h2 class="clt-day-title" data-day-title>{{ dayTitle() }}</h2>
+            <fold-button-icon
+              icon="chevron-right"
+              size="sm"
+              tooltip="Jour suivant"
+              (clicked)="stepDay(1)"
+              data-day-next
+            />
+            @if (day() !== today) {
+              <button
+                foldButton
+                size="sm"
+                emphasis="outline"
+                intent="neutral"
+                type="button"
+                (click)="dayChange.emit(today)"
+                data-day-today
               >
-                <!-- Trois lignes : l'enseigne en gras, la raison sociale, puis le
-                     règlement (prélèvement et son mandat, ou virement) et « Voir
-                     la fiche » en petit (décidé par Hugo le 2026-11-30). -->
-                <ng-template foldCell="payer" let-row>
-                  <div class="clt-payer">
-                    <span class="clt-name" data-client-name>{{
-                      of(row).group.payerTradeName ?? of(row).group.payerName
-                    }}</span>
-                    @if (of(row).group.payerTradeName) {
-                      <span class="clt-legal" data-client-legal>{{ of(row).group.payerName }}</span>
-                    }
-                    <span class="clt-qualifier">
-                      @if (of(row).qualifier; as qualifier) {
-                        <span data-client-settlement>{{ qualifier }}</span> ·
-                      }
-                      <a
-                        class="clt-sheet"
-                        [routerLink]="['/comptes-clients', of(row).group.payerCompanyId]"
-                        (click)="$event.stopPropagation()"
-                        data-client-sheet
-                        >Voir la fiche</a
-                      >
-                    </span>
-                  </div>
-                </ng-template>
-                <ng-template foldCell="period" let-row>{{ of(row).period }}</ng-template>
-                <ng-template foldCell="orders" let-row>{{ of(row).group.orderCount }}</ng-template>
-                <ng-template foldCell="toPoint" let-row>{{
-                  of(row).group.toPointCount
-                }}</ng-template>
-                <ng-template foldCell="verdict" let-row>
-                  <fold-badge [content]="of(row).badge.label" [variant]="of(row).badge.variant" />
-                </ng-template>
-                <!-- Les bons de la facture, par date, sous sa ligne, avec tous
-                     leurs gestes : pointer, dépointer, proposer un rattrapage. -->
-                <ng-template foldRowDetail let-row>
-                  @if (canPoint() && pointableOf(of(row)).length > 0) {
-                    <div class="clt-orders-actions">
-                      @if (noteOf(of(row)) === null) {
-                        <button
-                          foldButton
-                          size="sm"
-                          emphasis="outline"
-                          intent="neutral"
-                          type="button"
-                          [attr.data-add-note]="of(row).group.payerCompanyId"
-                          (click)="openNote(of(row))"
-                        >
-                          Ajouter une note au pointage
-                        </button>
-                      }
-                      @if (pointableOf(of(row)).length > 1) {
-                        <button
-                          foldButton
-                          size="sm"
-                          emphasis="outline"
-                          type="button"
-                          [disabled]="busy() !== null"
-                          [attr.data-point-all]="of(row).group.payerCompanyId"
-                          (click)="point(of(row), pointableOf(of(row)), of(row).key)"
-                        >
-                          {{
-                            busy() === of(row).key
-                              ? 'Pointage…'
-                              : 'Pointer les ' + pointableOf(of(row)).length + ' bons'
-                          }}
-                        </button>
-                      }
-                    </div>
-                    @if (noteOf(of(row)) !== null) {
-                      <div class="clt-note">
-                        <fold-textarea
-                          label="Note du pointage"
-                          optional
-                          [hint]="
-                            'Gardée avec le pointage des bons de cette facture. ' +
-                            (noteOf(of(row)) ?? '').length +
-                            ' / ' +
-                            noteMax +
-                            ' caractères.'
-                          "
-                          [value]="noteOf(of(row)) ?? ''"
-                          (valueChange)="setNote(of(row), $event)"
-                          [attr.data-pointage-note]="of(row).group.payerCompanyId"
-                        />
-                        <button
-                          foldButton
-                          size="sm"
-                          emphasis="outline"
-                          intent="neutral"
-                          type="button"
-                          (click)="closeNote(of(row))"
-                        >
-                          Retirer la note
-                        </button>
-                      </div>
-                    }
-                  }
-                  @for (section of of(row).sections; track section.key) {
-                    @if (section.site; as site) {
-                      <!-- Un sous-compte dont la facture part chez ce payeur (Hugo, 2026-11-30). -->
-                      <div class="clt-site" [attr.data-site]="section.key">
-                        <span class="clt-name">{{ site.tradeName ?? site.legalName }}</span>
-                        @if (site.tradeName) {
-                          <span class="clt-legal">{{ site.legalName }}</span>
-                        }
-                        <fold-badge
-                          variant="neutral"
-                          [content]="
-                            'Sous-compte de ' +
-                            (of(row).group.payerTradeName ?? of(row).group.payerName)
-                          "
-                        />
-                      </div>
-                    }
-                    <fold-data-table
-                      [caption]="
-                        section.site === null
-                          ? 'Les bons de cette facture'
-                          : 'Les bons du sous-compte ' +
-                            (section.site.tradeName ?? section.site.legalName)
-                      "
-                      density="compact"
-                      narrowLayout="cards"
-                      [columns]="orderColumns"
-                      [rows]="section.lines"
-                      [rowKey]="orderKey"
-                      [attr.data-group-orders]="of(row).group.payerCompanyId"
-                      [attr.data-site-orders]="section.key"
-                    >
-                      <ng-template foldCell="received" let-o>{{ line(o).received }}</ng-template>
-                      <ng-template foldCell="order" let-o>
-                        <a [routerLink]="['/commandes', line(o).orderId]">{{
-                          line(o).orderNumber
-                        }}</a>
-                        @if (line(o).order.hasDraft === true) {
-                          <fold-badge
-                            content="Brouillon"
-                            variant="warning"
-                            [attr.data-order-draft]="line(o).orderId"
-                          />
-                        }
-                      </ng-template>
-                      <ng-template foldCell="settled" let-o>{{ line(o).settled }}</ng-template>
-                      <ng-template foldCell="total" let-o>{{ line(o).total }}</ng-template>
-                      <ng-template foldCell="gaps" let-o>{{
-                        line(o).gaps.length === 0 ? '—' : line(o).gaps.join(' · ')
-                      }}</ng-template>
-                      <ng-template foldCell="actions" let-o>
-                        <app-order-adjustment-gestures
-                          [order]="line(o).order"
-                          [payerName]="of(row).group.payerName"
-                          [siblings]="siblingsOf(card, of(row).group.payerCompanyId)"
-                          [disabled]="busy() !== null"
-                          (proposed)="onProposed()"
-                        />
-                      </ng-template>
-                      <ng-template foldCell="pointage" let-o>
-                        <span class="clt-pointage">
-                          @switch (line(o).pointage) {
-                            @case ('pointed') {
-                              <fold-icon
-                                name="check"
-                                class="clt-pointed"
-                                aria-label="Pointé"
-                                [attr.data-order-pointed]="line(o).orderId"
-                              />
-                              @if (line(o).order.pointage?.note; as note) {
-                                <span class="clt-note-text" [attr.data-order-note]="line(o).orderId"
-                                  >« {{ note }} »</span
-                                >
-                              }
-                            }
-                            @case ('to_point') {
-                              <fold-badge
-                                content="À pointer"
-                                variant="warning"
-                                [attr.data-order-to-point]="line(o).orderId"
-                              />
-                            }
-                            @default {
-                              <span class="clt-qualifier">—</span>
-                            }
-                          }
-                          @if (canPoint()) {
-                            @if (line(o).pointable) {
-                              <button
-                                foldButton
-                                size="sm"
-                                emphasis="soft"
-                                type="button"
-                                [disabled]="busy() !== null"
-                                [attr.data-point-order]="line(o).orderId"
-                                (click)="point(of(row), [line(o)], line(o).orderId)"
-                              >
-                                {{ busy() === line(o).orderId ? 'Pointage…' : 'Pointer' }}
-                              </button>
-                            } @else if (line(o).pointage === 'pointed') {
-                              <button
-                                foldButton
-                                size="sm"
-                                emphasis="outline"
-                                intent="neutral"
-                                type="button"
-                                [disabled]="busy() !== null"
-                                [attr.data-retract-order]="line(o).orderId"
-                                (click)="retract(line(o))"
-                              >
-                                {{ busy() === line(o).orderId ? 'Un instant…' : 'Dépointer' }}
-                              </button>
-                            }
-                          }
-                        </span>
-                      </ng-template>
-                    </fold-data-table>
-                  }
-                </ng-template>
-                <ng-template foldRowNote let-row>
-                  @if (of(row).retained; as sentence) {
-                    <fold-callout variant="alert" data-group-retained>
-                      {{ of(row).group.payerName }} — {{ sentence }}
-                      @if (of(row).blockers; as blockers) {
-                        {{ blockers }}
-                      }
-                      @if (of(row).group.retainedMessage; as message) {
-                        <span data-retained-message>{{ message }}</span>
-                      }
-                      @if (of(row).issuable && !canIssue()) {
-                        <span data-issue-needs-right>
-                          Tout est pointé. Émettre la facture demande le droit d’écrire en
-                          Comptabilité : demandez-le à qui le détient.
-                        </span>
-                      }
-                      @if (of(row).issuable && canIssue()) {
-                        <button
-                          actions
-                          foldButton
-                          size="sm"
-                          type="button"
-                          [loading]="busy() === of(row).key"
-                          [disabled]="busy() !== null"
-                          (click)="issue(of(row))"
-                          [attr.data-issue-closure]="of(row).group.payerCompanyId"
-                        >
-                          Émettre la facture de cette clôture
-                        </button>
-                      }
-                    </fold-callout>
-                  }
-                  @if (of(row).group.payerBlockers.length > 0) {
-                    <fold-callout variant="warning" data-payer-blockers>
-                      Ce qui manque au client ou à l’entité pour facturer :
-                      <ul class="clt-blockers">
-                        @for (blocker of of(row).group.payerBlockers; track blocker.message) {
-                          <li>{{ blocker.message }}</li>
-                        }
-                      </ul>
-                    </fold-callout>
-                  }
-                </ng-template>
-              </fold-data-table>
+                Aujourd’hui
+              </button>
             }
           </div>
-        </fold-card>
-      }
+        }
 
-      @if (truncated()) {
-        <fold-callout variant="info" data-closures-truncated>
-          La fenêtre compte plus de {{ maxClosures }} clôtures : seules les
-          {{ maxClosures }} premières sont lues, les suivantes apparaîtront à mesure que celles-ci
-          passeront.
-        </fold-callout>
-      }
-    }
+        @if (view() === null && loadError(); as message) {
+          <fold-empty-state
+            tone="alert"
+            title="Impossible de lire les clôtures"
+            [subtitle]="message"
+          >
+            <button foldButton type="button" (click)="load()">Réessayer</button>
+          </fold-empty-state>
+        } @else {
+          @if (loadError(); as message) {
+            <!-- Une relecture a échoué : la liste d'avant reste affichée. -->
+            <fold-callout variant="alert" announce data-closures-partial-error>
+              {{ message }}
+              <button foldButton size="sm" emphasis="outline" type="button" (click)="load()">
+                Réessayer
+              </button>
+            </fold-callout>
+          }
+
+          @if (holdLine(); as sentence) {
+            <fold-callout [variant]="hold()?.holds ? 'info' : 'neutral'" data-closures-hold>
+              {{ sentence }}
+            </fold-callout>
+          }
+
+          @if (cards().length === 0 && search().trim() !== '') {
+            <fold-empty-state
+              title="Aucun client ne correspond"
+              subtitle="Ni enseigne ni raison sociale ne contient cette recherche, dans les clôtures affichées."
+              data-closures-no-match
+            >
+              <fold-icon empty-icon name="search" />
+            </fold-empty-state>
+          } @else if (cards().length === 0 && mode() === 'date') {
+            <fold-empty-state
+              title="Aucun bon à pointer ce jour"
+              subtitle="Aucun bon reçu ce jour n’attend une facture : rien n’y reste à pointer."
+              data-day-empty
+            >
+              <fold-icon empty-icon name="calendar" />
+            </fold-empty-state>
+          } @else if (cards().length === 0) {
+            <fold-empty-state
+              title="Aucune clôture à venir"
+              subtitle="Aucune facture de cette entité ne part dans les semaines qui viennent, et aucune n’est retenue."
+            >
+              <fold-icon empty-icon name="calendar" />
+            </fold-empty-state>
+          }
+
+          @for (card of cards(); track card.closesAt) {
+            <fold-card [attr.data-closure]="card.closesAt">
+              <fold-element-title
+                cardHeader
+                variant="title"
+                [title]="card.title"
+                [subtitle]="card.subtitle"
+              >
+                @if (card.retainedBadge) {
+                  <fold-badge titleAction content="Retenue" variant="alert" data-closure-retained />
+                }
+              </fold-element-title>
+
+              <div class="clt-closure">
+                <p class="clt-countdown" data-closure-countdown>{{ card.countdown }}</p>
+
+                @if (card.rows.length > 0) {
+                  <fold-data-table
+                    caption="Les factures de cette clôture"
+                    narrowLayout="cards"
+                    zebra
+                    [columns]="columns"
+                    [rows]="card.rows"
+                    [rowKey]="rowKey"
+                    [rowNote]="hasNote"
+                    [expanded]="openKeys(card.rows)"
+                    expandMode="multi"
+                    data-closure-groups
+                  >
+                    <!-- Trois lignes : l'enseigne en gras, la raison sociale, puis le
+                     règlement (prélèvement et son mandat, ou virement) et « Voir
+                     la fiche » en petit (décidé par Hugo le 2026-11-30). -->
+                    <ng-template foldCell="payer" let-row>
+                      <div class="clt-payer">
+                        <span class="clt-name" data-client-name>{{
+                          of(row).group.payerTradeName ?? of(row).group.payerName
+                        }}</span>
+                        @if (of(row).group.payerTradeName) {
+                          <span class="clt-legal" data-client-legal>{{
+                            of(row).group.payerName
+                          }}</span>
+                        }
+                        <span class="clt-qualifier">
+                          @if (of(row).qualifier; as qualifier) {
+                            <span data-client-settlement>{{ qualifier }}</span> ·
+                          }
+                          <a
+                            class="clt-sheet"
+                            [routerLink]="['/comptes-clients', of(row).group.payerCompanyId]"
+                            (click)="$event.stopPropagation()"
+                            data-client-sheet
+                            >Voir la fiche</a
+                          >
+                        </span>
+                      </div>
+                    </ng-template>
+                    <ng-template foldCell="period" let-row>{{ of(row).period }}</ng-template>
+                    <ng-template foldCell="orders" let-row>{{
+                      of(row).group.orderCount
+                    }}</ng-template>
+                    <ng-template foldCell="toPoint" let-row>{{
+                      of(row).group.toPointCount
+                    }}</ng-template>
+                    <ng-template foldCell="verdict" let-row>
+                      <fold-badge
+                        [content]="of(row).badge.label"
+                        [variant]="of(row).badge.variant"
+                      />
+                    </ng-template>
+                    <!-- Les bons de la facture, par date, sous sa ligne, avec tous
+                     leurs gestes : pointer, dépointer, proposer un rattrapage. -->
+                    <ng-template foldRowDetail let-row>
+                      @if (canPoint() && pointableOf(of(row)).length > 0) {
+                        <div class="clt-orders-actions">
+                          @if (noteOf(of(row)) === null) {
+                            <button
+                              foldButton
+                              size="sm"
+                              emphasis="outline"
+                              intent="neutral"
+                              type="button"
+                              [attr.data-add-note]="of(row).group.payerCompanyId"
+                              (click)="openNote(of(row))"
+                            >
+                              Ajouter une note au pointage
+                            </button>
+                          }
+                          @if (pointableOf(of(row)).length > 1) {
+                            <button
+                              foldButton
+                              size="sm"
+                              emphasis="outline"
+                              type="button"
+                              [disabled]="busy() !== null"
+                              [attr.data-point-all]="of(row).group.payerCompanyId"
+                              (click)="point(of(row), pointableOf(of(row)), of(row).key)"
+                            >
+                              {{
+                                busy() === of(row).key
+                                  ? 'Pointage…'
+                                  : 'Pointer les ' + pointableOf(of(row)).length + ' bons'
+                              }}
+                            </button>
+                          }
+                        </div>
+                        @if (noteOf(of(row)) !== null) {
+                          <div class="clt-note">
+                            <fold-textarea
+                              label="Note du pointage"
+                              optional
+                              [hint]="
+                                'Gardée avec le pointage des bons de cette facture. ' +
+                                (noteOf(of(row)) ?? '').length +
+                                ' / ' +
+                                noteMax +
+                                ' caractères.'
+                              "
+                              [value]="noteOf(of(row)) ?? ''"
+                              (valueChange)="setNote(of(row), $event)"
+                              [attr.data-pointage-note]="of(row).group.payerCompanyId"
+                            />
+                            <button
+                              foldButton
+                              size="sm"
+                              emphasis="outline"
+                              intent="neutral"
+                              type="button"
+                              (click)="closeNote(of(row))"
+                            >
+                              Retirer la note
+                            </button>
+                          </div>
+                        }
+                      }
+                      @for (section of of(row).sections; track section.key) {
+                        @if (section.site; as site) {
+                          <!-- Un sous-compte dont la facture part chez ce payeur (Hugo, 2026-11-30). -->
+                          <div class="clt-site" [attr.data-site]="section.key">
+                            <span class="clt-name">{{ site.tradeName ?? site.legalName }}</span>
+                            @if (site.tradeName) {
+                              <span class="clt-legal">{{ site.legalName }}</span>
+                            }
+                            <fold-badge
+                              variant="neutral"
+                              [content]="
+                                'Sous-compte de ' +
+                                (of(row).group.payerTradeName ?? of(row).group.payerName)
+                              "
+                            />
+                          </div>
+                        }
+                        <fold-data-table
+                          [caption]="
+                            section.site === null
+                              ? 'Les bons de cette facture'
+                              : 'Les bons du sous-compte ' +
+                                (section.site.tradeName ?? section.site.legalName)
+                          "
+                          density="compact"
+                          narrowLayout="cards"
+                          [columns]="orderColumns"
+                          [rows]="section.lines"
+                          [rowKey]="orderKey"
+                          [attr.data-group-orders]="of(row).group.payerCompanyId"
+                          [attr.data-site-orders]="section.key"
+                        >
+                          <ng-template foldCell="received" let-o>{{
+                            line(o).received
+                          }}</ng-template>
+                          <ng-template foldCell="order" let-o>
+                            <a [routerLink]="['/commandes', line(o).orderId]">{{
+                              line(o).orderNumber
+                            }}</a>
+                            @if (line(o).order.hasDraft === true) {
+                              <fold-badge
+                                content="Brouillon"
+                                variant="warning"
+                                [attr.data-order-draft]="line(o).orderId"
+                              />
+                            }
+                          </ng-template>
+                          <ng-template foldCell="settled" let-o>{{ line(o).settled }}</ng-template>
+                          <ng-template foldCell="total" let-o>{{ line(o).total }}</ng-template>
+                          <ng-template foldCell="gaps" let-o>{{
+                            line(o).gaps.length === 0 ? '—' : line(o).gaps.join(' · ')
+                          }}</ng-template>
+                          <ng-template foldCell="actions" let-o>
+                            <app-order-adjustment-gestures
+                              [order]="line(o).order"
+                              [payerName]="of(row).group.payerName"
+                              [siblings]="siblingsOf(card, of(row).group.payerCompanyId)"
+                              [disabled]="busy() !== null"
+                              (proposed)="onProposed()"
+                            />
+                          </ng-template>
+                          <ng-template foldCell="pointage" let-o>
+                            <span class="clt-pointage">
+                              @switch (line(o).pointage) {
+                                @case ('pointed') {
+                                  <fold-icon
+                                    name="check"
+                                    class="clt-pointed"
+                                    aria-label="Pointé"
+                                    [attr.data-order-pointed]="line(o).orderId"
+                                  />
+                                  @if (line(o).order.pointage?.note; as note) {
+                                    <span
+                                      class="clt-note-text"
+                                      [attr.data-order-note]="line(o).orderId"
+                                      >« {{ note }} »</span
+                                    >
+                                  }
+                                }
+                                @case ('to_point') {
+                                  <fold-badge
+                                    content="À pointer"
+                                    variant="warning"
+                                    [attr.data-order-to-point]="line(o).orderId"
+                                  />
+                                }
+                                @default {
+                                  <span class="clt-qualifier">—</span>
+                                }
+                              }
+                              @if (canPoint()) {
+                                @if (line(o).pointable) {
+                                  <button
+                                    foldButton
+                                    size="sm"
+                                    emphasis="soft"
+                                    type="button"
+                                    [disabled]="busy() !== null"
+                                    [attr.data-point-order]="line(o).orderId"
+                                    (click)="point(of(row), [line(o)], line(o).orderId)"
+                                  >
+                                    {{ busy() === line(o).orderId ? 'Pointage…' : 'Pointer' }}
+                                  </button>
+                                } @else if (line(o).pointage === 'pointed') {
+                                  <button
+                                    foldButton
+                                    size="sm"
+                                    emphasis="outline"
+                                    intent="neutral"
+                                    type="button"
+                                    [disabled]="busy() !== null"
+                                    [attr.data-retract-order]="line(o).orderId"
+                                    (click)="retract(line(o))"
+                                  >
+                                    {{ busy() === line(o).orderId ? 'Un instant…' : 'Dépointer' }}
+                                  </button>
+                                }
+                              }
+                            </span>
+                          </ng-template>
+                        </fold-data-table>
+                      }
+                    </ng-template>
+                    <ng-template foldRowNote let-row>
+                      @if (of(row).retained; as sentence) {
+                        <fold-callout variant="alert" data-group-retained>
+                          {{ of(row).group.payerName }} — {{ sentence }}
+                          @if (of(row).blockers; as blockers) {
+                            {{ blockers }}
+                          }
+                          @if (of(row).group.retainedMessage; as message) {
+                            <span data-retained-message>{{ message }}</span>
+                          }
+                          @if (of(row).issuable && !canIssue()) {
+                            <span data-issue-needs-right>
+                              Tout est pointé. Émettre la facture demande le droit d’écrire en
+                              Comptabilité : demandez-le à qui le détient.
+                            </span>
+                          }
+                          @if (of(row).issuable && canIssue()) {
+                            <button
+                              actions
+                              foldButton
+                              size="sm"
+                              type="button"
+                              [loading]="busy() === of(row).key"
+                              [disabled]="busy() !== null"
+                              (click)="issue(of(row))"
+                              [attr.data-issue-closure]="of(row).group.payerCompanyId"
+                            >
+                              Émettre la facture de cette clôture
+                            </button>
+                          }
+                        </fold-callout>
+                      }
+                      @if (of(row).group.payerBlockers.length > 0) {
+                        <fold-callout variant="warning" data-payer-blockers>
+                          Ce qui manque au client ou à l’entité pour facturer :
+                          <ul class="clt-blockers">
+                            @for (blocker of of(row).group.payerBlockers; track blocker.message) {
+                              <li>{{ blocker.message }}</li>
+                            }
+                          </ul>
+                        </fold-callout>
+                      }
+                    </ng-template>
+                  </fold-data-table>
+                }
+              </div>
+            </fold-card>
+          }
+
+          @if (truncated()) {
+            <fold-callout variant="info" data-closures-truncated>
+              La fenêtre compte plus de {{ maxClosures }} clôtures : seules les
+              {{ maxClosures }} premières sont lues, les suivantes apparaîtront à mesure que
+              celles-ci passeront.
+            </fold-callout>
+          }
+        }
+      </div>
+    </div>
 
     <!-- Le réglage se change ici, à côté de ce qu'il retient : la Comptabilité
          n'a pas d'écran de réglages. -->

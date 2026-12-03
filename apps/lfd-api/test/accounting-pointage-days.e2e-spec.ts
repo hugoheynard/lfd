@@ -81,6 +81,9 @@ describe("la vue par jour du pointage", () => {
     const received = before.days.map((day) => day.day);
     expect(received.length).toBeGreaterThan(0);
     expect(before.days.every((day) => day.status === "to_point")).toBe(true);
+    expect(
+      before.days.every((day) => day.payers.every((payer) => payer.payerCompanyId === payerId)),
+    ).toBe(true);
     expect(before.days.reduce((total, day) => total + day.orderCount, 0)).toBe(orders.length);
 
     const [first] = received;

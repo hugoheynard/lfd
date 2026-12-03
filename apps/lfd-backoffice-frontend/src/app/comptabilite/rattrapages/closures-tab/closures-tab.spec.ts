@@ -195,6 +195,8 @@ async function render(setup: Setup) {
     ],
   });
   const fixture = TestBed.createComponent(ClosuresTab);
+  // La vue par clôture : celle que cette suite éprouve ; la vue par date a la sienne.
+  fixture.componentRef.setInput('mode', 'closure');
   await fixture.whenStable();
   fixture.detectChanges();
   const settle = async (): Promise<void> => {

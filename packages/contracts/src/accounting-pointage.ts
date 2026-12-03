@@ -269,6 +269,20 @@ export const pointageMonthQuerySchema = z.object({
 });
 export type PointageMonthQuery = z.infer<typeof pointageMonthQuerySchema>;
 
+/**
+ * Les bons d'un payeur reçus ce jour : l'écran recolore le calendrier sur les
+ * seuls clients que cherche la recherche, sans relire le mois.
+ */
+export interface PointageDayPayerView {
+  readonly payerCompanyId: string;
+  /** La raison sociale. */
+  readonly payerName: string;
+  /** L'enseigne ; `null` : aucune. */
+  readonly payerTradeName: string | null;
+  readonly orderCount: number;
+  readonly pointedCount: number;
+}
+
 /** Un jour du mois qui a des bons à pointer ou pointés. */
 export interface PointageDayStatusView {
   /** `AAAA-MM-JJ` (Paris). */
@@ -276,6 +290,8 @@ export interface PointageDayStatusView {
   readonly orderCount: number;
   readonly pointedCount: number;
   readonly status: PointageDayStatus;
+  /** Les mêmes comptes, payeur par payeur. */
+  readonly payers: readonly PointageDayPayerView[];
 }
 
 export interface PointageMonthView {

@@ -13,22 +13,20 @@ import {
 } from '../../accounting-adjustments.service';
 import { LegalEntitiesService } from '../../legal-entities.service';
 import { FlowRateCurve } from '../flow-rate-curve/flow-rate-curve';
-import { dayOfParam, RattrapagesPage, tabOfParam } from './rattrapages-page';
+import { RattrapagesPage, tabOfParam } from './rattrapages-page';
 
 /**
- * La page porte son titre et ouvre sur l'onglet « Par jour » : le jour de
- * l'adresse et son calendrier ; « À constater » lit sa liste quand on l'ouvre, et « Par l'arrêt
- * de sa tournée » ouvre « Arrêts ouverts », qui lit la sienne — et seulement
- * alors. « À valider » vient après « Clôtures », suivi de « Mes
- * propositions » ; son compteur n'est lu que pour qui peut valider, et
- * l'onglet le tient à jour à chaque lecture.
+ * La page porte son titre et ouvre sur « À constater », qui lit sa liste ;
+ * « Pointage » s'ouvre par date (le jour et son mini calendrier), ou par
+ * clôture avec `?vue=cloture` ; « Par l'arrêt de sa tournée » ouvre « Arrêts
+ * ouverts », qui lit la sienne — et seulement alors. « À valider » vient
+ * après « Pointage », suivi de « Mes propositions » ; son compteur n'est lu
+ * que pour qui peut valider, et l'onglet le tient à jour à chaque lecture.
  */
 describe('RattrapagesPage', () => {
   interface Reads {
     count: number;
     unconfirmed: number;
-    days?: string[];
-    months?: string[];
   }
 
   function configure(
@@ -50,28 +48,16 @@ describe('RattrapagesPage', () => {
                 closures: [],
                 truncated: false,
               }),
-            pointageDay: (_entityId: string, day: string) => {
-              openStopsReads.days?.push(day);
-              return Promise.resolve({
+            pointageDay: (_entityId: string, day: string) =>
+              Promise.resolve({
                 entityId: 'le_1',
                 day,
                 hold: { holds: true, enabledFrom: '2026-11-29T10:00:00.000Z' },
                 closures: [],
                 truncated: false,
-              });
-            },
-            pointageMonth: (_entityId: string, month: string) => {
-              openStopsReads.months?.push(month);
-              return Promise.resolve({
-                entityId: 'le_1',
-                month,
-                days: [
-                  { day: '2026-11-03', orderCount: 2, pointedCount: 2, status: 'pointed' },
-                  { day: '2026-11-04', orderCount: 1, pointedCount: 0, status: 'to_point' },
-                ],
-                truncated: false,
-              });
-            },
+              }),
+            pointageMonth: (_entityId: string, month: string) =>
+              Promise.resolve({ entityId: 'le_1', month, days: [], truncated: false }),
             unconfirmedDeliveries: () => {
               openStopsReads.unconfirmed += 1;
               return Promise.resolve({
@@ -149,43 +135,15 @@ describe('RattrapagesPage', () => {
     fixture.detectChanges();
   }
 
-  it('ouvre sur « Par jour » : le jour de l’adresse, et le calendrier de son mois en vert et rouge', async () => {
-    const reads = { count: 0, unconfirmed: 0, days: [] as string[], months: [] as string[] };
+  it('ouvre sur « À constater », qui lit sa liste, sans lire les autres ni le taux', async () => {
+    const reads = { count: 0, unconfirmed: 0 };
     configure(reads);
     const fixture = TestBed.createComponent(RattrapagesPage);
-    fixture.componentRef.setInput('jour', '2026-11-03');
-    await fixture.whenStable();
-    fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
     const page = fixture.nativeElement as HTMLElement;
 
     expect(page.textContent).toContain('Pointage et réconciliation');
-    expect(reads.days).toEqual(['2026-11-03']);
-    expect(reads.months).toEqual(['2026-11']);
-    expect(page.querySelector('[data-day-title]')?.textContent).toContain('Mardi 3 novembre 2026');
-    expect(page.querySelector('[data-day="2026-11-03"]')?.getAttribute('data-day-tone')).toBe(
-      'pointed',
-    );
-    expect(page.querySelector('[data-day="2026-11-04"]')?.getAttribute('data-day-tone')).toBe(
-      'to-point',
-    );
-    expect(page.querySelector('[data-day="2026-11-05"]')?.getAttribute('data-day-tone')).toBe(
-      'none',
-    );
-    expect(page.textContent).toContain('Aucun bon à pointer ce jour');
-    expect(reads.unconfirmed).toBe(0);
-  });
-
-  it('« À constater » lit sa liste quand on l’ouvre, sans lire les autres ni le taux', async () => {
-    const reads = { count: 0, unconfirmed: 0 };
-    configure(reads);
-    const fixture = TestBed.createComponent(RattrapagesPage);
-    fixture.componentRef.setInput('onglet', 'a-constater');
-    await fixture.whenStable();
-    fixture.detectChanges();
-    const page = fixture.nativeElement as HTMLElement;
-
     expect(reads.unconfirmed).toBe(1);
     expect(page.textContent).toContain('CMD-2026-0042');
     expect(page.querySelector('app-closures-tab')).toBeNull();
@@ -193,17 +151,35 @@ describe('RattrapagesPage', () => {
     expect(reads.count).toBe(0);
   });
 
-  it('« Clôtures » s’ouvre au clic', async () => {
+  it('« Pointage » s’ouvre au clic, par date : le jour de l’adresse et son mini calendrier', async () => {
     const reads = { count: 0, unconfirmed: 0 };
     configure(reads);
     const fixture = TestBed.createComponent(RattrapagesPage);
+    fixture.componentRef.setInput('jour', '2026-11-03');
     await fixture.whenStable();
     fixture.detectChanges();
 
-    await openTab(fixture, 'Clôtures');
+    await openTab(fixture, 'Pointage');
+    await fixture.whenStable();
+    fixture.detectChanges();
     const page = fixture.nativeElement as HTMLElement;
 
     expect(page.querySelector('app-closures-tab')).not.toBeNull();
+    expect(page.querySelector('[data-day-title]')?.textContent).toContain('Mardi 3 novembre 2026');
+    expect(page.querySelector('app-pointage-calendar')).not.toBeNull();
+    expect(page.textContent).toContain('Aucun bon à pointer ce jour');
+  });
+
+  it('?vue=cloture ouvre le pointage par clôture, sans calendrier', async () => {
+    configure({ count: 0, unconfirmed: 0 });
+    const fixture = TestBed.createComponent(RattrapagesPage);
+    fixture.componentRef.setInput('onglet', 'clotures');
+    fixture.componentRef.setInput('vue', 'cloture');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+
+    expect(page.querySelector('app-pointage-calendar')).toBeNull();
     expect(page.textContent).toContain('Aucune clôture à venir');
   });
 
@@ -223,7 +199,6 @@ describe('RattrapagesPage', () => {
     const reads = { count: 0, unconfirmed: 0 };
     configure(reads);
     const fixture = TestBed.createComponent(RattrapagesPage);
-    fixture.componentRef.setInput('onglet', 'a-constater');
     await fixture.whenStable();
     fixture.detectChanges();
     const page = fixture.nativeElement as HTMLElement;
@@ -237,7 +212,7 @@ describe('RattrapagesPage', () => {
     expect(page.querySelector('app-unconfirmed-deliveries-tab')).toBeNull();
   });
 
-  it('« Par jour » d’abord, « Statistiques » en dernier, sans compteur lu sans le droit', async () => {
+  it('« À constater » d’abord, « Statistiques » en dernier, sans compteur lu sans le droit', async () => {
     const proposalReads: AdjustmentProposalsRequest[] = [];
     configure({ count: 0, unconfirmed: 0 }, ['b2b_accounting_adjustments:read'], proposalReads);
     const fixture = TestBed.createComponent(RattrapagesPage);
@@ -249,9 +224,8 @@ describe('RattrapagesPage', () => {
       tab.textContent?.trim(),
     );
     expect(labels).toEqual([
-      'Par jour',
       'À constater',
-      'Clôtures',
+      'Pointage',
       'À valider',
       'Mes propositions',
       'Arrêts ouverts',
@@ -297,21 +271,14 @@ describe('RattrapagesPage', () => {
 });
 
 describe("l'onglet des rattrapages dans l'adresse", () => {
-  it('chaque mot nomme son onglet ; inconnu ou absent, « Par jour »', () => {
-    expect(tabOfParam('par-jour')).toBe('by-day');
+  it('chaque mot nomme son onglet ; inconnu ou absent, « À constater »', () => {
     expect(tabOfParam('clotures')).toBe('closures');
     expect(tabOfParam('a-valider')).toBe('to-approve');
     expect(tabOfParam('mes-propositions')).toBe('mine');
     expect(tabOfParam('arrets-ouverts')).toBe('open-stops');
     expect(tabOfParam('statistiques')).toBe('statistics');
     expect(tabOfParam('a-constater')).toBe('to-confirm');
-    expect(tabOfParam('inconnu')).toBe('by-day');
-    expect(tabOfParam(undefined)).toBe('by-day');
-  });
-
-  it('le jour de l’adresse, ou aujourd’hui s’il manque ou se lit mal', () => {
-    expect(dayOfParam('2026-11-03')).toBe('2026-11-03');
-    expect(dayOfParam(undefined)).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect(dayOfParam('demain')).toBe(dayOfParam(undefined));
+    expect(tabOfParam('inconnu')).toBe('to-confirm');
+    expect(tabOfParam(undefined)).toBe('to-confirm');
   });
 });

@@ -31,10 +31,12 @@ function order(
 function group(
   orders: readonly PointageOrderView[],
   verdict: PointageClosureGroupView["verdict"] = "will_leave",
+  payerCompanyId = "payer",
 ): PointageClosureGroupView {
   return {
-    payerCompanyId: "payer",
-    payerName: "Payeur",
+    payerCompanyId,
+    payerName: `Raison ${payerCompanyId}`,
+    payerTradeName: null,
     orders,
     mandateReference: null,
     budgetCommitmentNumber: null,
@@ -120,9 +122,38 @@ describe("daysOfMonth", () => {
       ]),
       "2026-11",
     );
-    expect(days).toEqual([
+    expect(days).toMatchObject([
       { day: "2026-11-02", orderCount: 1, pointedCount: 1, status: "pointed" },
       { day: "2026-11-05", orderCount: 2, pointedCount: 1, status: "to_point" },
+    ]);
+  });
+
+  it("compte aussi payeur par payeur, pour que l'écran recolore sur une recherche", () => {
+    const [day] = daysOfMonth(
+      view([
+        closure([
+          group([order("a", "2026-11-02", true)], "will_leave", "cafe"),
+          group([order("b", "2026-11-02", false)], "will_leave", "hotel"),
+        ]),
+      ]),
+      "2026-11",
+    );
+    expect(day?.status).toBe("to_point");
+    expect(day?.payers).toEqual([
+      {
+        payerCompanyId: "cafe",
+        payerName: "Raison cafe",
+        payerTradeName: null,
+        orderCount: 1,
+        pointedCount: 1,
+      },
+      {
+        payerCompanyId: "hotel",
+        payerName: "Raison hotel",
+        payerTradeName: null,
+        orderCount: 1,
+        pointedCount: 0,
+      },
     ]);
   });
 
@@ -143,9 +174,10 @@ describe("daysOfMonth", () => {
       ]),
       "2026-11",
     );
-    expect(days).toEqual([
+    expect(days).toMatchObject([
       { day: "2026-11-02", orderCount: 1, pointedCount: 1, status: "pointed" },
     ]);
+    expect(days[0]?.payers).toHaveLength(1);
   });
 });
 

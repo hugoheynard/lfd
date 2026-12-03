@@ -12,6 +12,7 @@ import {
 import { RouterLink } from '@angular/router';
 import {
   POINTAGE_MAX_CLOSURES,
+  addDays,
   POINTAGE_NOTE_MAX,
   type LegalEntityView,
   type PointageClosureGroupView,
@@ -24,6 +25,8 @@ import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,
+  FoldButtonIconComponent,
+  FoldChoiceRowComponent,
   FoldCalloutComponent,
   FoldCardComponent,
   FoldDataTableCellDirective,
@@ -36,6 +39,7 @@ import {
   FoldListboxComponent,
   FoldTextareaComponent,
   FoldLoadingStateComponent,
+  type FoldChoiceOption,
   type FoldSelectOption,
   type FoldTableColumn,
 } from 'fold-ng';
@@ -67,8 +71,11 @@ import {
 import { MonthlyInvoicesService } from '../../monthly-invoices.service';
 import type { KeptOrderChoice } from '../observed-cancellation-dialog/observed-cancellation-dialog';
 import { OrderAdjustmentGestures } from '../order-adjustment-gestures/order-adjustment-gestures';
-import { PointageCalendar } from '../pointage-calendar/pointage-calendar';
+import { dayTitle, PointageCalendar } from '../pointage-calendar/pointage-calendar';
 import { PointageHoldCard } from '../pointage-hold-card/pointage-hold-card';
+
+/** La vue du pointage : par date (par défaut) ou par clôture. */
+export type PointageMode = 'date' | 'closure';
 
 /** Un bon sous la ligne de sa facture. */
 interface OrderLine {
@@ -205,7 +212,9 @@ interface ClosureCard {
   imports: [
     FoldBadgeComponent,
     FoldButtonComponent,
+    FoldButtonIconComponent,
     FoldCalloutComponent,
+    FoldChoiceRowComponent,
     FoldCardComponent,
     FoldDataTableCellDirective,
     FoldDataTableComponent,
@@ -238,12 +247,32 @@ export class ClosuresTab {
   readonly search = input('');
 
   /**
-   * La vue par jour : `AAAA-MM-JJ`, les clôtures réduites aux bons reçus ce
-   * jour, sous le calendrier du mois ; `null`, la vue par clôture.
+   * La vue : `date` (par défaut), les clôtures réduites aux bons reçus le
+   * jour ouvert, à côté du mini calendrier ; `closure`, les clôtures de la
+   * fenêtre. La page la garde dans l'adresse.
    */
-  readonly day = input<string | null>(null);
-  /** Un jour choisi au calendrier ou par ses flèches : la page l'écrit dans l'adresse. */
+  readonly mode = input<PointageMode>('date');
+  readonly modeChange = output<PointageMode>();
+  /** Le jour ouvert de la vue par date, `AAAA-MM-JJ`. */
+  readonly day = input(parisToday());
+  /** Un jour choisi au calendrier ou par les flèches : la page l'écrit dans l'adresse. */
   readonly dayChange = output<string>();
+  protected readonly modes: readonly FoldChoiceOption[] = [
+    { key: 'date', label: 'Par date' },
+    { key: 'closure', label: 'Par clôture' },
+  ];
+  protected readonly today = parisToday();
+  protected readonly dayTitle = computed(() => dayTitle(this.day()));
+
+  protected onMode(key: string): void {
+    if (key === 'date' || key === 'closure') {
+      this.modeChange.emit(key);
+    }
+  }
+
+  protected stepDay(days: number): void {
+    this.dayChange.emit(addDays(this.day(), days));
+  }
   /** Monte à chaque lecture du jour : le calendrier se relit avec. */
   protected readonly version = signal(0);
 
@@ -341,6 +370,7 @@ export class ClosuresTab {
   constructor() {
     let started = false;
     effect(() => {
+      this.mode();
       this.day();
       untracked(() => {
         if (started) {
@@ -390,7 +420,7 @@ export class ClosuresTab {
     this.loadError.set(null);
     const day = this.day();
     try {
-      if (day === null) {
+      if (this.mode() === 'closure') {
         const { from, to } = closuresWindow(parisToday());
         this.view.set(await this.api.closures(entityId, from, to));
       } else {

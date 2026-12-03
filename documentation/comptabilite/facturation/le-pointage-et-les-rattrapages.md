@@ -88,55 +88,23 @@ avoir émis par l'équipe, qui n'existe pas encore.
 
 La page dit en tête : « Ce que l'équipe a oublié d'enregistrer, rattrapé après
 coup avec son motif. Chaque rattrapage est signalé au superviseur. » Sous ce
-titre, une recherche de client, puis sept onglets, dans cet ordre : « Par
-jour » (celui qui s'ouvre, décidé par Hugo le 2026-12-02), « À constater »,
-« Clôtures », « À valider », « Mes propositions », « Arrêts ouverts » et
-« Statistiques » (ordre décidé par Hugo le 2026-11-30).
+titre, une recherche de client, puis six onglets, dans cet ordre : « À
+constater » (celui qui s'ouvre), « Pointage », « À valider », « Mes
+propositions », « Arrêts ouverts » et « Statistiques » (décidé par Hugo le
+2026-11-30).
 
-- **L'onglet ouvert, le jour et la recherche sont dans l'adresse**
-  (`?onglet=par-jour`, `a-constater`, `clotures`, `a-valider`,
-  `mes-propositions`, `arrets-ouverts`, `statistiques` ; `?jour=AAAA-MM-JJ` ;
-  `?client=…`) : un rechargement ou un lien retombe sur la même vue.
+- **L'onglet ouvert, la vue, le jour et la recherche sont dans l'adresse**
+  (`?onglet=clotures`, `a-valider`, `mes-propositions`, `arrets-ouverts`,
+  `statistiques` ; `?vue=cloture` ; `?jour=AAAA-MM-JJ` ; `?client=…`) : un
+  rechargement ou un lien retombe sur la même vue.
 - **La recherche de client** cherche l'enseigne ou la raison sociale, sans
-  casse ni accent. « À constater » et « Clôtures » filtrent leur liste. Les
+  casse ni accent. « À constater » et « Pointage » filtrent leur liste. Les
   onglets paginés la passent au serveur, avant la pagination (`q`) : « À
   valider » et « Mes propositions » par le nom du payeur que dit le commerce,
   « Arrêts ouverts » par le nom figé au départ de la tournée. Le compteur de
   « À valider » ne suit pas la recherche.
 
-#### Onglet « Par jour » (par défaut)
-
-Le pointage jour par jour, plutôt que clôture par clôture. Il s'ouvre sur
-**aujourd'hui** ; deux flèches passent à la veille et au lendemain,
-« Aujourd'hui » y revient, et un petit calendrier du mois colore chaque jour :
-
-| Couleur | Ce que dit le jour                                                   |
-| ------- | -------------------------------------------------------------------- |
-| vert    | **entièrement pointé** : chacun de ses bons porte un pointage        |
-| rouge   | il reste au moins un bon à pointer — un bon à écart compte ici aussi |
-| neutre  | rien à pointer : aucun bon reçu, ou tous déjà pris par une facture   |
-
-Un clic sur un jour l'ouvre. Sous le calendrier, la même liste que
-« Clôtures », réduite aux bons **reçus ce jour-là** : chaque clôture qui les
-prendra, ses factures, et sous chaque facture ses bons du jour avec les mêmes
-gestes (pointer, dépointer, proposer un rattrapage, émettre une facture
-retenue). Les comptes « Bons » et « À pointer » d'une ligne sont ceux du jour ;
-le verdict reste celui de la facture entière. La recherche de client et
-l'entité émettrice filtrent comme dans « Clôtures ».
-
-Ce que « jour » et « pointé » veulent dire (tranché le 2026-12-02) :
-
-- **le jour d'un bon est son jour de réception** — la colonne « Reçu le » des
-  clôtures. Un bon sans date de réception n'est d'aucun jour : il vit dans
-  « À constater » ;
-- **un jour est entièrement pointé** quand tous ses bons que la facture n'a
-  pas encore pris ont un pointage vivant, que le réglage « Le pointage retient
-  la facture » soit allumé ou non ; un bon qui porte un écart ne se pointe
-  pas, donc le jour reste rouge jusqu'à ce que l'écart soit réglé ;
-- **un bon déjà facturé n'a plus rien à pointer** : il ne compte pas, et un
-  jour qui n'a que de ceux-là est neutre.
-
-#### Onglet « À constater »
+#### Onglet « À constater » (par défaut)
 
 Les bons servis jusqu'à aujourd'hui **inclus** dont personne n'a enregistré le retrait : ceux du jour à acheminer y sont aussi (décidé par Hugo le 2026-11-30).
 C'est là que vit une commande qui ne partira jamais : elle n'est dans aucune
@@ -169,7 +137,48 @@ clôture, qui ne prend que des bons soldés ou remis.
   la place du lien. Le serveur le sait (`proposalPendingSince`) : la ligne le
   dit aussi à la prochaine ouverture.
 
-#### Onglet « Clôtures »
+#### Onglet « Pointage » — par date, ou par clôture
+
+Une bascule en tête de l'onglet, « Par date » (celle qui s'ouvre) ou « Par
+clôture » (décidé par Hugo le 2026-12-03 : une bascule qui change la mise en
+page, pas un onglet de plus). « Par clôture » est la liste décrite plus bas.
+
+**Par date**, à gauche un mini calendrier du mois, à droite le jour ouvert —
+aujourd'hui d'abord, ses flèches vers la veille et le lendemain, et
+« Aujourd'hui » pour y revenir. Un clic sur une case ouvre ce jour ; les
+flèches du calendrier changent de mois. Sous le titre du jour, la liste de
+« Par clôture » réduite aux bons **reçus ce jour-là** : chaque clôture qui
+les prendra, ses factures, et sous chaque facture ses bons du jour avec les
+mêmes gestes. Les comptes « Bons » et « À pointer » d'une ligne sont ceux du
+jour ; le verdict reste celui de la facture entière.
+
+Chaque case du calendrier est **coupée en diagonale** :
+
+| Moitié | Verte                                             | Rouge                                                                            | Neutre         |
+| ------ | ------------------------------------------------- | -------------------------------------------------------------------------------- | -------------- |
+| haut   | le jour a des bons reçus et aucun geste ne manque | une commande servie ce jour attend son retrait ou sa livraison (« À constater ») | rien de servi  |
+| bas    | tous les bons reçus ce jour sont pointés          | il en reste au moins un — un bon à écart compte ici aussi                        | rien à pointer |
+
+Sans recherche, les couleurs valent pour tous les clients. **Avec une
+recherche de client**, elles ne disent que ses clients — enseigne ou raison
+sociale, comme partout ; pour le haut, aussi le principal d'un sous-compte.
+La recherche ne relit rien : le mois porte ses comptes payeur par payeur.
+
+Ce que « jour » et « pointé » veulent dire (tranché le 2026-12-02) :
+
+- **le jour d'un bon est son jour de réception** — la colonne « Reçu le ».
+  Un bon sans date de réception n'est d'aucun jour pour le pointage : il vit
+  dans « À constater », et colore le haut de son **jour de service** ;
+- **un jour est entièrement pointé** quand tous ses bons que la facture n'a
+  pas encore pris ont un pointage vivant, que le réglage « Le pointage
+  retient la facture » soit allumé ou non ; un bon à écart ne se pointe pas ;
+- **un bon déjà facturé n'a plus rien à pointer** : il ne compte pas.
+
+⚠️ Le haut lit « À constater » toutes entités confondues, le bas l'entité
+choisie : avec plusieurs entités émettrices, un geste manquant d'une autre
+entité rougit le haut. Une seule entité aujourd'hui.
+
+#### Par clôture
 
 Ce qui part ensemble à chaque facture, et ce qui reste à pointer.
 
@@ -312,10 +321,10 @@ propose, une autre valide, et rien n'a lieu avant la validation.
 | ---------------------- | -------------------------- | ----------------- | ------------------------------------------------------ |
 | Enregistrer le retrait | À constater                | non               | la commande devient facturable, au jour déclaré        |
 | Constater l'arrêt      | Arrêts ouverts             | non               | remise : facturable au jour de la tournée              |
-| Constater l'annulation | À constater ; Clôtures     | oui               | la commande sort de la facture ; carte remboursée      |
-| Corriger le livré      | Clôtures, sur un bon remis | oui               | le montant facturable baisse au livré                  |
-| Un article en plus     | Clôtures, sur un bon remis | oui               | une petite commande de complément, sur la même facture |
-| Un article remplacé    | Clôtures, sur un bon remis | oui               | le livré baisse, le remplaçant entre, au prix choisi   |
+| Constater l'annulation | À constater ; Pointage     | oui               | la commande sort de la facture ; carte remboursée      |
+| Corriger le livré      | Pointage, sur un bon remis | oui               | le montant facturable baisse au livré                  |
+| Un article en plus     | Pointage, sur un bon remis | oui               | une petite commande de complément, sur la même facture |
+| Un article remplacé    | Pointage, sur un bon remis | oui               | le livré baisse, le remplaçant entre, au prix choisi   |
 
 Chaque geste demande un **motif** dans une liste fermée, et un texte libre
 (400 caractères au plus) obligatoire pour « Autre ».
@@ -684,17 +693,17 @@ de valider ses propres rattrapages, sans quoi personne ne peut valider.
 
 | Je veux…                                                   | Où                                                          | Le geste                                     |
 | ---------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------------- |
-| voir ce qui part à la prochaine facture, client par client | Pointage et réconciliation › Clôtures                       | lire la clôture, chercher le client          |
-| dire « vu, c'est bon » avant la facture                    | Clôtures › la ligne du bon (note : « Ajouter une note »)    | « Pointer », ou « Pointer les N bons »       |
-| revenir sur un pointage                                    | Clôtures › la ligne du bon                                  | « Dépointer »                                |
+| voir ce qui part à la prochaine facture, client par client | Pointage et réconciliation › Pointage                       | lire la clôture, chercher le client          |
+| dire « vu, c'est bon » avant la facture                    | Pointage › la ligne du bon (note : « Ajouter une note »)    | « Pointer », ou « Pointer les N bons »       |
+| revenir sur un pointage                                    | Pointage › la ligne du bon                                  | « Dépointer »                                |
 | voir si une commande est pointée                           | Commandes, et l'onglet Commandes d'un compte                | colonne « Pointée » : coche verte ou tiret   |
-| faire partir une facture retenue, une fois tout pointé     | Clôtures › sous la ligne de la facture retenue              | « Émettre la facture de cette clôture »      |
-| arrêter de retenir les factures                            | Clôtures, au pied                                           | éteindre « Le pointage retient la facture »  |
+| faire partir une facture retenue, une fois tout pointé     | Pointage › sous la ligne de la facture retenue              | « Émettre la facture de cette clôture »      |
+| arrêter de retenir les factures                            | Pointage, au pied                                           | éteindre « Le pointage retient la facture »  |
 | enregistrer un retrait au comptoir jamais saisi            | Pointage et réconciliation › À constater                    | « Enregistrer le retrait »                   |
 | fermer un arrêt de tournée resté ouvert                    | Pointage et réconciliation › Arrêts ouverts                 | « Constater l'arrêt »                        |
-| dire qu'il est parti moins que commandé                    | Clôtures › la ligne d’un bon remis, colonne « Rattrapages » | « Corriger le livré », puis une validation   |
-| facturer un article livré en plus                          | Clôtures › la ligne d’un bon remis, colonne « Rattrapages » | « Un article en plus », puis une validation  |
-| dire qu'un article a été remplacé                          | Clôtures › la ligne d’un bon remis, colonne « Rattrapages » | « Un article remplacé », puis une validation |
+| dire qu'il est parti moins que commandé                    | Pointage › la ligne d’un bon remis, colonne « Rattrapages » | « Corriger le livré », puis une validation   |
+| facturer un article livré en plus                          | Pointage › la ligne d’un bon remis, colonne « Rattrapages » | « Un article en plus », puis une validation  |
+| dire qu'un article a été remplacé                          | Pointage › la ligne d’un bon remis, colonne « Rattrapages » | « Un article remplacé », puis une validation |
 | annuler un doublon ou une commande jamais honorée          | Pointage et réconciliation › À constater                    | « Constater l'annulation », puis validation  |
 | valider ou refuser ce que les autres ont proposé           | Pointage et réconciliation › À valider                      | « Valider » ou « Refuser »                   |
 | suivre mes propositions, en retirer une                    | Pointage et réconciliation › Mes propositions               | lire le sort, « Retirer »                    |
@@ -806,8 +815,8 @@ intention (`runSealed`).
 | `POST adjustments/stops/:stopId`                                    | `adjustments:write`                 | constater l'arrêt                                            |
 | `GET adjustments/flow-rate?from=&to=`                               | `adjustments:read`                  | le taux (400 jours au plus)                                  |
 | `GET adjustments/closures?entityId=&from=&to=`                      | `adjustments:read`                  | les clôtures (douze au plus)                                 |
-| `GET adjustments/days?entityId=&month=AAAA-MM`                      | `adjustments:read`                  | le calendrier de « Par jour » : un statut par jour à bons    |
-| `GET adjustments/day?entityId=&day=AAAA-MM-JJ`                      | `adjustments:read`                  | « Par jour » : les clôtures réduites aux bons reçus ce jour  |
+| `GET adjustments/days?entityId=&month=AAAA-MM`                      | `adjustments:read`                  | le mini calendrier : par jour, en tout et payeur par payeur  |
+| `GET adjustments/day?entityId=&day=AAAA-MM-JJ`                      | `adjustments:read`                  | « Par date » : les clôtures réduites aux bons reçus ce jour  |
 | `GET adjustments/closures/:closesAt/companies/:companyId?entityId=` | `adjustments:read`                  | le client dans sa clôture (l'écran ne la lit plus)           |
 | `POST adjustments/closures/:closesAt/companies/:companyId/pointage` | `adjustments:write`                 | pointer (500 bons au plus)                                   |
 | `POST adjustments/orders/:orderId/pointage/retraction`              | `adjustments:write`                 | dépointer                                                    |
@@ -1038,17 +1047,19 @@ transaction de la proposition, du refus ou du retrait).
   et ajoute les clôtures passées retenues (une issue `blocked`) ou reprises.
   Les clôtures viennent du calendrier même de l'émission (`closuresInWindow`) ;
   la date limite est la clôture suivante du payeur (`nextPayerClosure`).
-- **La vue par jour** relit la vue par clôture, sans lecture de plus :
+- **La vue par date** relit la vue par clôture, sans lecture de plus :
   `PointageClosuresReading` (`application/services/pointage-closures-reading.ts`)
   est la passe unique des deux vues — l'assiette, le calendrier, les
   pointages vivants, les enseignes —, sur la fenêtre `[début, fin + 36 jours[`
   (la clôture mensuelle qui prend un bon tombe au plus un mois après sa
   réception), au plus 40 clôtures. Le mois (`ListPointageDaysHandler`) et le
   jour (`GetPointageDayHandler`) en tirent leur réponse par deux fonctions
-  pures de `pointage-days.view.ts` : `daysOfMonth` (un bon lu sous deux
-  clôtures ne compte qu'une fois) et `closuresOfDay` (les factures et
-  clôtures sans bon ce jour sortent, les comptes sont recalculés). Une
-  lecture par mois, jamais une par jour.
+  pures de `pointage-days.view.ts` : `daysOfMonth` (comptes du jour et de
+  chaque payeur ; un bon lu sous deux clôtures ne compte qu'une fois) et `closuresOfDay` (les factures et
+  clôtures sans bon ce jour sortent, les comptes sont recalculés). L'écran
+  lit le mois en deux lectures (`days`, `unconfirmed-deliveries`), jamais une
+  par jour, et colore chaque moitié de case par `tonesOf`
+  (`pointage-calendar.ts`).
 - **Les écarts** d'un bon : `pointageGapsOf` (`pointage-gaps.ts`).
 - **Pointer** (`point-orders.handler.ts`) : le lot (500 au plus, sans
   doublon), les arrêts ouverts lus hors transaction, puis une unité : les
@@ -1193,7 +1204,7 @@ geste qui la toucherait refuse, en le disant.
 **Choix par défaut, à confirmer par Hugo :**
 
 - le droit de pointer est celui de rattraper (`b2b_accounting_adjustments:write`) ;
-- le réglage a sa propre table et vit au pied de l'onglet « Clôtures » : la
+- le réglage a sa propre table et vit au pied de l'onglet « Pointage » : la
   Comptabilité n'a pas d'écran de réglages ;
 - la fenêtre des clôtures : 35 jours en arrière, 63 en avant, 12 clôtures au
   plus ;

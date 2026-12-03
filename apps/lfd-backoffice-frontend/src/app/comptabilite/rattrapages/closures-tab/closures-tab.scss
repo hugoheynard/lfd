@@ -82,3 +82,37 @@
   gap: var(--fold-space-sm);
   margin-block: var(--fold-space-md) var(--fold-space-xs);
 }
+
+// Par date : le mini calendrier à gauche, le jour à droite ; l'un sous
+// l'autre quand la largeur manque.
+.clt-layout,
+.clt-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-lg);
+  min-width: 0;
+}
+
+.clt-dated {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.clt-dated .clt-main {
+  flex: 1 1 480px;
+}
+
+.clt-calendar {
+  flex: 0 0 auto;
+}
+
+.clt-day {
+  display: flex;
+  align-items: center;
+  gap: var(--fold-space-sm);
+}
+
+.clt-day-title {
+  margin: 0;
+}

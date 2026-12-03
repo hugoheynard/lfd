@@ -1,65 +1,67 @@
-<div class="pcal">
-  <div class="pcal-day">
+<div class="pcal" data-pointage-calendar>
+  <div class="pcal-head">
     <fold-button-icon
       icon="chevron-left"
-      size="sm"
-      tooltip="Jour précédent"
+      size="xs"
+      tooltip="Mois précédent"
       (clicked)="step(-1)"
-      data-day-previous
+      data-month-previous
     />
-    <h2 class="pcal-title" data-day-title>{{ title() }}</h2>
+    <span class="pcal-month" data-month-title>{{ monthTitle() }}</span>
     <fold-button-icon
       icon="chevron-right"
-      size="sm"
-      tooltip="Jour suivant"
+      size="xs"
+      tooltip="Mois suivant"
       (clicked)="step(1)"
-      data-day-next
+      data-month-next
     />
-    @if (day() !== today) {
-      <button
-        foldButton
-        size="sm"
-        emphasis="outline"
-        intent="neutral"
-        type="button"
-        (click)="open(today)"
-        data-day-today
-      >
-        Aujourd’hui
-      </button>
-    }
   </div>
 
-  <!-- Vert : tous les bons du jour pointés ; rouge : il en reste ; neutre :
-       rien à pointer. La couleur n'est jamais seule : le jour la dit aussi
-       en toutes lettres à l'assistance (aria-label de la pastille). -->
-  <fold-calendar-month
-    class="pcal-month"
-    [(month)]="month"
-    [today]="today"
-    fixedWeeks
-    (dayClick)="open($event)"
-    data-pointage-calendar
-  >
-    <ng-template foldCalendarDay let-cell>
-      <span
-        class="pcal-cell"
-        [class.pcal-pointed]="toneOf(cell.date) === 'pointed'"
-        [class.pcal-to-point]="toneOf(cell.date) === 'to-point'"
-        [class.pcal-open]="cell.date === day()"
-        [attr.data-day-tone]="toneOf(cell.date)"
-        [attr.data-day]="cell.date"
-        [attr.aria-label]="
-          toneOf(cell.date) === 'pointed'
-            ? cell.dayOfMonth + ', entièrement pointé'
-            : toneOf(cell.date) === 'to-point'
-              ? cell.dayOfMonth + ', reste à pointer'
-              : null
-        "
-        >{{ cell.dayOfMonth }}</span
-      >
-    </ng-template>
-  </fold-calendar-month>
+  <!-- Chaque case coupée en diagonale : en haut les retraits et livraisons
+       enregistrés, en bas les bons pointés ; vert fait, rouge à faire, neutre
+       rien. La couleur n'est jamais seule : chaque case dit ses deux états
+       en toutes lettres (aria-label), et la légende les nomme. -->
+  <table class="pcal-grid">
+    <thead>
+      <tr>
+        @for (weekday of weekdays; track $index) {
+          <th scope="col" class="pcal-weekday">{{ weekday }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (week of weeks(); track $index) {
+        <tr>
+          @for (cell of week; track $index) {
+            <td>
+              @if (cell; as c) {
+                <button
+                  type="button"
+                  class="pcal-day"
+                  [attr.data-handover-tone]="tones(c.date).handover"
+                  [attr.data-pointage-tone]="tones(c.date).pointage"
+                  [class.pcal-open]="c.date === day()"
+                  [class.pcal-today]="c.date === today"
+                  [attr.aria-label]="label(c)"
+                  [attr.aria-current]="c.date === day() ? 'date' : null"
+                  [attr.data-day]="c.date"
+                  (click)="open(c.date)"
+                >
+                  {{ c.dayOfMonth }}
+                </button>
+              }
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <p class="pcal-legend" data-calendar-legend>
+    <span class="pcal-swatch pcal-swatch-up" aria-hidden="true"></span> en haut : retraits et
+    livraisons enregistrés<br />
+    <span class="pcal-swatch pcal-swatch-low" aria-hidden="true"></span> en bas : bons pointés
+  </p>
 
   @if (loadError(); as message) {
     <p class="pcal-error" data-calendar-error>{{ message }}</p>
