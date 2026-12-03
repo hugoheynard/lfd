@@ -9,6 +9,7 @@ import type {
   DeliveryPricingPatch,
   DeliveryPricingView,
   CustomerAudience,
+  DeliveryDayWindowsView,
   DeliveryZoneWindowsPayload,
   DeliveryZoneWindowsView,
   DeliveryZonePayload,
@@ -37,6 +38,20 @@ export class DeliveryZonesService {
   list(): Promise<readonly DeliveryZoneView[]> {
     return firstValueFrom(
       this.http.get<readonly DeliveryZoneView[]>(`${B2B_API_BASE}/delivery-zones`),
+    );
+  }
+
+  /**
+   * Les fenêtres du jour de la zone qui dessert `postalCode` — la route
+   * publique que la boutique lit, et que la passation suit pour juger.
+   *
+   * @param day le jour livré, `YYYY-MM-DD`.
+   */
+  dayWindows(postalCode: string, day: string): Promise<DeliveryDayWindowsView> {
+    return firstValueFrom(
+      this.http.get<DeliveryDayWindowsView>(`${B2B_API_BASE}/delivery-zones/windows`, {
+        params: { postalCode, day },
+      }),
     );
   }
 

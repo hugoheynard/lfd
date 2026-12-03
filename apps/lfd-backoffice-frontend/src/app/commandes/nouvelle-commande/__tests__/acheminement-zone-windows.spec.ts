@@ -1,0 +1,184 @@
+import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import type {
+  DeliveryAddressView,
+  DeliveryAvailabilityView,
+  DeliveryDayWindowsView,
+  DeliveryZoneView,
+} from '@lfd/contracts';
+import { describe, expect, it } from 'vitest';
+
+import {
+  AcheminementCommande,
+  type FulfillmentChoice,
+} from '../acheminement-commande/acheminement-commande';
+import { DraftStore } from '../draft.store';
+import { ZONE_DAY_WINDOWS, type ZoneDayWindowsReader } from '../zone-day-windows.reader';
+
+/** Une adresse de station, avec le créneau du commercial que la zone remplace. */
+const STATION: DeliveryAddressView = {
+  id: 'addr_station',
+  label: 'Funiculaire',
+  ligne1: 'Funiculaire Daille',
+  ligne2: '',
+  codePostal: '73150',
+  ville: "Val d'Isère",
+  pays: 'France',
+  isDefault: true,
+  procedureStepCount: 0,
+  depositAllowed: false,
+  specs: {
+    note: '',
+    slotList: { mode: 'everyday', slots: [{ start: '07:25', end: '07:30' }] },
+    deliveryContact: null,
+    gps: null,
+    signatureRequired: false,
+  },
+};
+
+const ZONE_73: DeliveryZoneView = {
+  id: 'zone_73',
+  label: "Secteur Val d'Isère",
+  postalPrefixes: ['73150'],
+  fee: { mode: 'amount', cents: 500 },
+};
+
+const SLOT_MODE: DeliveryAvailabilityView = {
+  openToB2b: true,
+  openToB2c: true,
+  windowMode: 'slot',
+  updatedAt: null,
+  updatedBy: null,
+};
+
+const GENERATED: DeliveryDayWindowsView = {
+  zoneId: 'zone_73',
+  source: 'generated',
+  slots: [
+    { start: '06:00', end: '07:00' },
+    { start: '07:00', end: '08:00' },
+  ],
+  deadlines: ['07:00', '08:00'],
+};
+
+interface Mounted {
+  readonly fixture: ComponentFixture<AcheminementCommande>;
+  readonly draft: DraftStore;
+  readonly asked: { postalCode: string; day: string }[];
+  readonly choice: () => FulfillmentChoice;
+}
+
+/** Monte l'acheminement en coursier, la zone répondant `answer`. */
+async function courier(
+  answer: DeliveryDayWindowsView | 'failure',
+  settings: DeliveryAvailabilityView = SLOT_MODE,
+): Promise<Mounted> {
+  const asked: { postalCode: string; day: string }[] = [];
+  const reader: ZoneDayWindowsReader = (postalCode, day) => {
+    asked.push({ postalCode, day });
+    return answer === 'failure'
+      ? Promise.reject(new Error('zone injoignable'))
+      : Promise.resolve(answer);
+  };
+  TestBed.configureTestingModule({ providers: [{ provide: ZONE_DAY_WINDOWS, useValue: reader }] });
+  const fixture = TestBed.createComponent(AcheminementCommande);
+  const draft = new DraftStore();
+  fixture.componentRef.setInput('draft', draft);
+  fixture.componentRef.setInput('pickups', []);
+  fixture.componentRef.setInput('addresses', [STATION]);
+  fixture.componentRef.setInput('zones', [ZONE_73]);
+  fixture.componentRef.setInput('deliveryAvailability', settings);
+  fixture.componentRef.setInput('audience', 'b2b');
+  let last: FulfillmentChoice | null = null;
+  fixture.componentInstance.choiceChange.subscribe((choice) => (last = choice));
+  fixture.detectChanges();
+  fixture.componentInstance['onMethod']('delivery');
+  fixture.detectChanges();
+  await fixture.whenStable();
+  fixture.detectChanges();
+  return {
+    fixture,
+    draft,
+    asked,
+    choice: () => {
+      if (last === null) {
+        throw new Error('aucun choix émis');
+      }
+      return last;
+    },
+  };
+}
+
+describe('AcheminementCommande — fenêtres générées par la zone', () => {
+  /**
+   * Régression : chez le commercial, l'écran proposait le créneau du carnet
+   * (07:25–07:30) d'une adresse en zone générée, et la passation le refusait.
+   */
+  it('🔴 propose les créneaux de la zone, pas celui du carnet', async () => {
+    const { fixture, asked, draft } = await courier(GENERATED);
+
+    expect(asked).toEqual([{ postalCode: '73150', day: draft.requestedDate() }]);
+    expect(fixture.componentInstance['bookSlotOptions']().map((o) => o.value)).toEqual([
+      '06:00-07:00',
+      '07:00-08:00',
+    ]);
+  });
+
+  it('🔴 un créneau du carnet repris d’un brouillon ne part pas', async () => {
+    const { fixture, draft, choice } = await courier(GENERATED);
+    draft.window.set({ start: '07:25', end: '07:30' });
+    fixture.detectChanges();
+
+    expect(choice().window).toBeNull();
+    expect(choice().issue).toContain('parmi ceux de la zone');
+  });
+
+  it('envoie le créneau de la zone choisi', async () => {
+    const { fixture, choice } = await courier(GENERATED);
+    fixture.componentInstance['onBookSlot']('07:00-08:00');
+    fixture.detectChanges();
+
+    expect(choice().window).toEqual({ start: '07:00', end: '08:00' });
+    expect(choice().issue).toBeNull();
+  });
+
+  it('une zone sans créneau ce jour-là ne laisse rien taper', async () => {
+    const { fixture, choice } = await courier({ ...GENERATED, slots: [], deadlines: [] });
+    const root: HTMLElement = fixture.nativeElement;
+
+    expect(root.querySelector('[data-zone-no-slot]')).not.toBeNull();
+    expect(root.querySelector('[data-slot-start]')).toBeNull();
+    expect(choice().issue).toContain('aucun créneau');
+  });
+
+  it('en échéance, ne propose que celles de la zone, sans « une autre heure »', async () => {
+    const { fixture, draft, choice } = await courier(GENERATED, {
+      ...SLOT_MODE,
+      windowMode: 'deadline',
+    });
+
+    expect(fixture.componentInstance['deadlineOptions']().map((o) => o.value)).toEqual([
+      '07:00',
+      '08:00',
+    ]);
+    draft.window.set({ start: null, end: '09:15' });
+    fixture.detectChanges();
+    expect(choice().window).toBeNull();
+    expect(choice().issue).toContain('parmi celles de la zone');
+  });
+
+  it('une zone du commercial garde le créneau du carnet', async () => {
+    const { fixture } = await courier({ zoneId: 'zone_73', source: 'commercial' });
+
+    expect(fixture.componentInstance['bookSlotOptions']().map((o) => o.value)).toEqual([
+      '07:25-07:30',
+    ]);
+  });
+
+  it('une lecture en échec se lit comme une zone du commercial', async () => {
+    const { fixture } = await courier('failure');
+
+    expect(fixture.componentInstance['bookSlotOptions']().map((o) => o.value)).toEqual([
+      '07:25-07:30',
+    ]);
+  });
+});

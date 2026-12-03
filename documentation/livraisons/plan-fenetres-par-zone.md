@@ -202,5 +202,16 @@ Droits : `delivery_fee`, comme le reste des zones.
   2026-12-02 (non commité) : `DeliveryZoneSchedule` tient ses règles dans un
   ordre canonique (« tous les jours », puis du lundi au dimanche, puis par
   début) ; la même grille réordonnée n'écrit rien et ne publie aucun fait.
+- ~~La saisie de commande du back-office proposait les fenêtres du carnet~~ —
+  fait le 2026-12-03 : en zone générée, la passation refusait le créneau du
+  commercial (« 07:25–07:30 n'est pas inscrit sur cette adresse »).
+  `AcheminementCommande` (saisie, modification d'une commande, conversion d'un
+  reliquat) lit la grille du jour par la route publique de Z3, jeton
+  `ZONE_DAY_WINDOWS` fourni dans `app.config.ts`, et ne propose qu'elle — ni
+  « une autre heure », ni créneau tapé. Une lecture en échec se lit comme
+  `commercial`.
+- Le comptoir (`comptoir/particular-offer-draft.ts`, la commande d'un
+  particulier livrée) fait encore taper un créneau libre : en zone générée, la
+  passation le refusera s'il n'est pas l'un de la grille.
 - `pnpm gate e2e-durations` : trois suites neuves sans durée ;
   `pnpm tool e2e:durations-from-ci` après un passage vert de la CI.
