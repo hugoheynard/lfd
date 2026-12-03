@@ -65,6 +65,9 @@
  * **La société** (le bloc `legal-entities/**`) : même discipline — cf.
  * `LEGAL_ENTITIES_ZONE` plus bas.
  *
+ * **La facture** (le bloc `invoicing/**`) : même discipline — cf.
+ * `INVOICING_ZONE` plus bas.
+ *
  * **Le fournil** (`production/**`, depuis le 2026-09-19) : tout
  * `@CommandHandler` doit APPELER `publishTraced` sous `UnitOfWork` — cf.
  * `PRODUCTION_ZONE` plus bas.
@@ -346,6 +349,16 @@ const RECURRING_ZONE = "recurring";
  * autorisé.
  */
 const LEGAL_ENTITIES_ZONE = join(SRC, "legal-entities");
+
+/**
+ * **La facture** (le bloc `invoicing/**`,
+ * `documentation/comptabilite/facturation/plan-bloc-invoicing.md`, § 8) :
+ * réglages de l'émetteur, émission, règlement déclaré. Tout `@CommandHandler`
+ * y APPELLE `publishTraced` sous `UnitOfWork` : une pièce comptable émise ou
+ * un préfixe changé sans trace ne se reconstitue plus. Armée avant que le
+ * premier handler y entre.
+ */
+const INVOICING_ZONE = join(SRC, "invoicing");
 
 /**
  * **Le fournil** (lot 1 du plan du journal, tranche (d), 2026-09-19) : arrêter,
@@ -758,6 +771,14 @@ const ZONES = [
     ? [
         {
           root: LEGAL_ENTITIES_ZONE,
+          audit: (source, index, params, handler) => auditTraced(source, index, params, handler),
+        },
+      ]
+    : []),
+  ...(existsSync(INVOICING_ZONE)
+    ? [
+        {
+          root: INVOICING_ZONE,
           audit: (source, index, params, handler) => auditTraced(source, index, params, handler),
         },
       ]

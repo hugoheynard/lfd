@@ -69,7 +69,8 @@
       "watch": [
         "apps/lfd-api/src/**",
         "apps/lfd-api/prisma/schema/**",
-        "dev-toolbox/gates/prisma-model-ownership-debt.json"
+        "dev-toolbox/gates/prisma-model-ownership-debt.json",
+        "dev-toolbox/gates/lib/prisma-ownership-rules.mjs"
       ]
     },
     {

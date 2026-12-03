@@ -85,6 +85,7 @@ import { ProductionFeedModule } from "./production-feed.module.js";
 import { PackingModule } from "../packing/packing.module.js";
 import { MailModule } from "../mail/mail.module.js";
 import { LegalEntitiesModule } from "../legal-entities/legal-entities.module.js";
+import { InvoicingModule } from "../invoicing/invoicing.module.js";
 import { ShopCartModule } from "../shop-cart/shop-cart.module.js";
 import { AccountFeatureLevelsModule } from "./account-feature-levels.module.js";
 import { ParticularNoShowCountsModule } from "./particular-no-show-counts.module.js";
@@ -313,6 +314,8 @@ import { DevImpersonation } from "../platform/auth/dev-impersonation.js";
     // La société qui vend et encaisse : le gel du titulaire, que la frappe
     // d'un mandat pose (`plan-legal-entities.md`, § 4.2).
     LegalEntitiesModule,
+    // La facture, émise pour qui la demande (`plan-bloc-invoicing.md`, § 2).
+    InvoicingModule,
     ShopCartModule,
     // La livraison : la flotte et le départ des tournées (lot 2 du plan de
     // tournée). Le fil relie les points de retrait du commerce à son port.
