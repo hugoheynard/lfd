@@ -7,6 +7,11 @@
       "does": "Réécrit apps/lfd-api/test/e2e-durations.json depuis les durées d'un run CI vert (dernier vert de dev par défaut, ou [run-id]) ; refuse un run rouge ou qui ne couvre pas toutes les suites."
     },
     {
+      "name": "invoicing:compare",
+      "run": "node dev-toolbox/invoicing/invoicing-compare.mjs",
+      "does": "Émet le jeu de factures de la spec invoicing-compare sur <ref> (B2 ou après) et sur la copie courante, bases recréées, et compare chaque PDF à l'octet ; une différence est dépliée (flux, XML Factur-X). Sortie 1 sur différence. [--keep] garde la copie de <ref>."
+    },
+    {
       "name": "copy:digest",
       "run": "node dev-toolbox/shop-copy-digest.mjs",
       "does": "Régénère le recueil des textes de la boutique et son manifeste après un texte changé (porte shop-copy-digest)."

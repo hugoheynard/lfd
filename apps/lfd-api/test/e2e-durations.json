@@ -329,6 +329,7 @@
   "test/invoice-weight-card.e2e-spec.ts": 4253,
   "test/invoice-weight-monthly.e2e-spec.ts": 3744,
   "test/invoices.e2e-spec.ts": 3202,
+  "test/invoicing-compare.e2e-spec.ts": 30000,
   "test/issued-credit-notes-reader.e2e-spec.ts": 10434,
   "test/issued-invoices.e2e-spec.ts": 8045,
   "test/kbis.e2e-spec.ts": 3902,

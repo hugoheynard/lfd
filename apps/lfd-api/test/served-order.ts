@@ -20,7 +20,9 @@ import type { E2eContext } from "./e2e-harness.js";
 import {
   pickupSite,
   placeOrder,
+  type FulfillmentSeed,
   type OrderLineSeed,
+  type OrderSeed,
   type PlacedTestOrder,
 } from "./order-factory.js";
 
@@ -36,6 +38,12 @@ export interface ServedOrderSeed {
   /** L'instant de service ; son jour de Paris est le jour demandé. */
   readonly servedAt: Date;
   readonly lines?: readonly OrderLineSeed[];
+  /** Absent = retrait au point des tests. */
+  readonly fulfillment?: FulfillmentSeed;
+  /** Absente = la tranche par défaut de la passation. */
+  readonly window?: OrderSeed["window"];
+  /** L'engagement qu'un payeur public exige ; absent = aucun. */
+  readonly budgetCommitment?: OrderSeed["budgetCommitment"];
 }
 
 /** Ce que la passation a écrit, relu — jamais recopié. */
@@ -60,8 +68,13 @@ export async function placeServedOrder(
       settlement: "account",
       placedAt,
       forDay: instantToLocal(seed.servedAt).day,
-      fulfillment: { method: "pickup", pickupSiteId: await pickupSite(ctx.prisma) },
+      fulfillment: seed.fulfillment ?? {
+        method: "pickup",
+        pickupSiteId: await pickupSite(ctx.prisma),
+      },
       lines: seed.lines ?? DEFAULT_LINES,
+      ...(seed.window === undefined ? {} : { window: seed.window }),
+      ...(seed.budgetCommitment === undefined ? {} : { budgetCommitment: seed.budgetCommitment }),
     });
     const { totalCents } = await ctx.prisma.order.findUniqueOrThrow({
       where: { id: order.id },

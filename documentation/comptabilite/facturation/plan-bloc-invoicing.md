@@ -644,6 +644,11 @@ bâtit après B6, comme une source de l'application (étape 3 de la carte).
   de test qui lit l'environnement) ;
 - elle est **figée** : un lot qui doit la modifier recommence la
   comparaison depuis son propre commit, en le disant dans son message ;
+- le gel couvre aussi les fabriques qu'elle appelle (`invoicing-compare-scene.ts`,
+  `invoicing-compare-cases.ts`, `order-factory.ts`, `served-order.ts`,
+  `factories.ts`) : chaque côté lance sa propre copie, et une fabrique changée
+  d'un seul côté ferait une fausse différence ou en masquerait une ; une
+  comparaison ne franchit pas minuit (décidé au bâti de B2, 2026-12-03) ;
 - l'outil fait un worktree de `<ref>`, **recrée** les bases de test des deux
   côtés (le `setup` ne remet pas à zéro une base existante : constaté le
   2026-12-03), lance la spec des deux côtés le même jour, et compare chaque
