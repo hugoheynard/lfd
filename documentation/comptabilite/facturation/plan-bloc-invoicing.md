@@ -453,8 +453,11 @@ avec des textes : la formulation du remplacement (sans lien avec
 traduit et la rend en mémoire, sans rien écrire, et liste celles qui
 échouent. Il tourne sur la base de dev en B4a, et sur la production en
 **lecture seule, sur ordre de Hugo**, avant le premier déploiement (§ 10).
-Les variantes réelles (pièces d'avant les BL, `pretax_cents` ou
-`free_delivery` NULL) y sont toutes.
+Le corpus réel est petit et récent (Hugo, 2026-12-03) : les premières
+factures ont été émises le 2026-12-01, les suivantes le seront le
+2026-12-06, et toutes après les BL. La relecture reste le geste qui le
+prouve, pas une supposition ; ses variantes à surveiller sont les champs
+facultatifs (`free_delivery`, `external_order_number`, remise, remplacement).
 
 ## 6. La transaction de l'appelant
 
@@ -541,6 +544,11 @@ budgétaire, au virement. Les fabriques qui manquent pour un cas s'écrivent
 en B2.
 
 ## 10. Le déploiement
+
+**Le calendrier d'émission** (Hugo, 2026-12-03) : premières factures
+le 2026-12-01, suivantes le 2026-12-06. Aucun des deux déploiements ne
+se fait un jour d'émission ; le préalable passe soit avant le 6 s'il est
+prêt et relu, soit après, jamais la veille au soir.
 
 **Deux déploiements**, et seulement ces deux-là (Q1) :
 
