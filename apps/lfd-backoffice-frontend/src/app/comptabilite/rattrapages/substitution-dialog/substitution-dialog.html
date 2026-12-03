@@ -6,8 +6,8 @@
   } @else if (note() !== null) {
     <div class="sd-body" data-substitution-input>
       <div class="sd-draft" aria-live="polite">
-        <span data-substitution-draft-status>{{ draftStatus() }}</span>
-        @if (hasDraft()) {
+        <span data-substitution-draft-status>{{ draft.status() }}</span>
+        @if (draft.hasDraft()) {
           <button
             foldButton
             size="sm"
@@ -15,19 +15,19 @@
             intent="neutral"
             type="button"
             data-substitution-abandon-draft
-            [disabled]="draftSaving() || saving()"
-            (click)="abandonDraft()"
+            [disabled]="draft.saving() || saving()"
+            (click)="draft.abandon()"
           >
             Abandonner le brouillon
           </button>
         }
       </div>
-      @if (noteChanged()) {
+      @if (draft.noteChanged()) {
         <fold-callout appearance="inset" variant="warning" data-substitution-note-changed>
           Le bon a changé depuis ce brouillon : vérifiez les lignes.
         </fold-callout>
       }
-      @if (draftError(); as message) {
+      @if (draft.error(); as message) {
         <fold-callout appearance="inset" variant="alert" announce data-substitution-draft-error>
           {{ message }}
         </fold-callout>
