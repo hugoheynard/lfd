@@ -10,6 +10,7 @@ import {
   type AmendedMercurialeResponse,
   type CloseCompanyMercurialePayload,
   type CompanyPricingView,
+  type CustomerCataloguePricesView,
   type CorrectMercurialeWindowPayload,
   type MercurialeAmendmentPreviewView,
   type MercurialeDraftResponse,
@@ -32,6 +33,7 @@ import {
 } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
+import { ReadCustomerCataloguePricesQuery } from "../../orders/application/queries/read-customer-catalogue-prices.js";
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
@@ -83,6 +85,21 @@ export class AdminCompanyPricingController {
   async read(@Param("companyId") companyId: string): Promise<CompanyPricingView> {
     return this.queries.execute<ReadCompanyPricingQuery, CompanyPricingView>(
       new ReadCompanyPricingQuery(companyId),
+    );
+  }
+
+  /**
+   * **Tout le catalogue au prix de ce client, aujourd'hui** — l'export de la
+   * page Tarifs : son rayon, article par article, mercuriale, remise générale
+   * et promotions en cours comprises, par le calcul qui facture. Société
+   * inconnue → 404 ; résiliée ou supprimée → 409.
+   */
+  @Get("catalogue-prices")
+  async cataloguePrices(
+    @Param("companyId") companyId: string,
+  ): Promise<CustomerCataloguePricesView> {
+    return this.queries.execute<ReadCustomerCataloguePricesQuery, CustomerCataloguePricesView>(
+      new ReadCustomerCataloguePricesQuery(companyId),
     );
   }
 

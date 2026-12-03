@@ -150,3 +150,40 @@ export interface CustomerShelfPricesView {
   readonly items: readonly CustomerShelfPriceView[];
   readonly audience: "pro" | "public";
 }
+
+/**
+ * **Un article du catalogue au prix d'un client**, pour l'export de la page
+ * Tarifs (`documentation/pricing/mercuriales/exporter-le-catalogue-du-client.md`).
+ *
+ * Lu sur le rayon reconnu de ce client, comme {@link CustomerShelfPriceView} :
+ * le prix qu'il paierait aujourd'hui à la quantité 1 — mercuriale, remise
+ * générale et promotions en cours comprises, par le calcul qui facture.
+ */
+export interface CustomerCataloguePriceView {
+  readonly sku: string;
+  readonly name: string;
+  /** Le rayon de l'article, pour ranger l'export. */
+  readonly shelfName: string;
+  /** HT, en millicentimes. Au kilo quand `saleUnit` vaut `weight`. */
+  readonly unitPriceMillicents: number;
+  /** TTC, en centimes, calculé par le serveur. */
+  readonly unitPriceTtcCents: number;
+  /** Le tarif catalogue barré, HT ; `null` : le client paie le tarif. */
+  readonly catalogPriceMillicents: number | null;
+  readonly vatRatePercent: number;
+  readonly saleUnit: OrderSaleUnit;
+  /** `null` : aucun minimum. */
+  readonly minQuantity: number | null;
+  /** Les promotions en cours qui font le prix ; vide sinon. */
+  readonly promotionNames: readonly string[];
+  /** Pourquoi l'article ne se commande pas pour ce client ; `null` s'il se commande. */
+  readonly lockedReason: ShopItemLockedReason | null;
+}
+
+/** La réponse de `GET /admin/pricing/companies/:companyId/catalogue-prices`. */
+export interface CustomerCataloguePricesView {
+  /** ISO — l'instant auquel ces prix valent. */
+  readonly at: string;
+  readonly audience: "pro" | "public";
+  readonly items: readonly CustomerCataloguePriceView[];
+}

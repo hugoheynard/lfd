@@ -1688,6 +1688,8 @@ export type {
   AdminOrderEstimateAmountsView,
   AdminOrderEstimateLineView,
   AdminOrderEstimateDiscountView,
+  CustomerCataloguePriceView,
+  CustomerCataloguePricesView,
   CustomerShelfPriceView,
   CustomerShelfPricesView,
 } from "./admin-order-estimate.js";

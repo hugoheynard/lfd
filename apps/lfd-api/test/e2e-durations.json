@@ -185,6 +185,7 @@
   "test/custom-recipe-report-migration.e2e-spec.ts": 3852,
   "test/customer-audience.e2e-spec.ts": 4111,
   "test/customer-bank-account.e2e-spec.ts": 7426,
+  "test/customer-catalogue-prices.e2e-spec.ts": 6000,
   "test/customer-mandate-options.e2e-spec.ts": 5013,
   "test/customer-mandate.e2e-spec.ts": 7267,
   "test/customer-nudges.e2e-spec.ts": 5042,
