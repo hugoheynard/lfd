@@ -101,6 +101,7 @@ const orderOf = (id: string, receivedOn: string | null, pointed: boolean): Point
   pointage: pointed
     ? { pointedAt: '2026-11-20T08:00:00.000Z', pointedByStaffId: 's1', note: '' }
     : null,
+  draftGestures: [],
 });
 
 interface Setup {
@@ -279,15 +280,27 @@ describe('ClosuresTab', () => {
     expect(page.querySelectorAll('[data-order-to-point]')).toHaveLength(2);
   });
 
-  it('un bon qui a un brouillon de remplacement porte « Brouillon »', async () => {
+  it('un bon porte une marque par geste qui a un brouillon, qui nomme le geste', async () => {
     const withOrders = group({
-      orders: [{ ...orderOf('a', '2026-11-03', false), hasDraft: true }, orderOf('b', null, false)],
+      orders: [
+        {
+          ...orderOf('a', '2026-11-03', false),
+          hasDraft: true,
+          draftGestures: ['delivered_correction', 'substitution'],
+        },
+        { ...orderOf('b', '2026-11-04', false), hasDraft: true, draftGestures: ['supplement'] },
+        orderOf('c', null, false),
+      ],
     });
     const { page } = await render({ views: [viewOf([upcoming({ groups: [withOrders] })])] });
 
     const drafts = [...page.querySelectorAll('[data-order-draft]')];
-    expect(drafts.map((el) => el.getAttribute('data-order-draft'))).toEqual(['a']);
-    expect(drafts[0]?.textContent).toContain('Brouillon');
+    expect(drafts.map((el) => el.getAttribute('data-order-draft'))).toEqual(['a', 'a', 'b']);
+    expect(drafts.map((el) => el.textContent?.trim())).toEqual([
+      'Brouillon : livré corrigé',
+      'Brouillon : article remplacé',
+      'Brouillon : articles en plus',
+    ]);
   });
 
   it('les bons d’un sous-compte ont leur table, sous un sous-titre, après ceux du payeur', async () => {

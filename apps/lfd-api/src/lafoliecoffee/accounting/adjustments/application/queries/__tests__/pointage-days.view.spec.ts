@@ -25,6 +25,7 @@ function order(
     gaps,
     heldForPointage: !pointed,
     pointage: pointed ? { pointedAt: "x", pointedByStaffId: "s", note: "" } : null,
+    draftGestures: [],
   };
 }
 

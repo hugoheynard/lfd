@@ -223,10 +223,9 @@ export interface PointageOrderView {
   /**
    * Les gestes des brouillons vivants de ce bon, aux valeurs des
    * propositions, dans l'ordre de `ADJUSTMENT_DRAFT_GESTURES` ; `[]`
-   * sans brouillon. L'API le sert toujours ; facultatif dans le type pour les
-   * vues construites à la main.
+   * sans brouillon. Toujours servi : l'écran dit quel geste a un brouillon.
    */
-  readonly draftGestures?: readonly AdjustmentDraftGesture[];
+  readonly draftGestures: readonly AdjustmentDraftGesture[];
 }
 
 /** Une facture du payeur à cette clôture, et ses bons. */

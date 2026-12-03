@@ -101,6 +101,20 @@ export function deliveredFieldHint(
 }
 
 /**
+ * Ce que dit le champ d'une quantité au-delà du commandé — un brouillon
+ * rejoué sur un bon qui a changé : la quantité reste saisie, la simulation
+ * attend.
+ */
+export function aboveOrderedMessage(ordered: number, unit: OrderSaleUnit): string {
+  return `Au-delà du commandé (${saleQuantityLabel(ordered, unit)}) : la simulation attend.`;
+}
+
+/** L'écart d'un brouillon sur un article qui n'est plus sur le bon : il est retiré. */
+export function droppedChangeSentence(sku: string): string {
+  return `${sku} n’est plus sur le bon : son écart est retiré.`;
+}
+
+/**
  * « Au prix du 12 novembre 2026, jour où la commande d'origine a été
  * passée. » — ou, quand aucun tarif n'existait ce jour-là pour un article,
  * le prix d'aujourd'hui, dit comme tel (Hugo, 2026-11-30).

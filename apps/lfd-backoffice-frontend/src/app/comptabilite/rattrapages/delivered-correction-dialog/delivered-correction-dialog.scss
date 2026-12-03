@@ -1,11 +1,12 @@
-.dcd-body,
-.dcd-articles,
-.dcd-preview {
+.dcd-body {
   display: flex;
   flex-direction: column;
   gap: var(--fold-space-lg);
 }
 
-.dcd-read {
+.dcd-draft {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fold-space-md);
 }

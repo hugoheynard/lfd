@@ -37,6 +37,7 @@ const order = (over: Partial<PointageOrderView> = {}): PointageOrderView => ({
   gaps: [],
   heldForPointage: true,
   pointage: null,
+  draftGestures: [],
   ...over,
 });
 

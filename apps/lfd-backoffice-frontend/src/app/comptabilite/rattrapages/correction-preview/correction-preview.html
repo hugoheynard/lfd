@@ -1,0 +1,18 @@
+<div class="cp-body">
+  <fold-data-table
+    [caption]="caption()"
+    narrowLayout="cards"
+    zebra
+    [columns]="columns"
+    [rows]="lines()"
+    [rowKey]="lineKey"
+  />
+  <fold-field-list>
+    <fold-field label="Facturable, bon remis">
+      <span data-delivered-before>{{ before() }}</span>
+    </fold-field>
+    <fold-field label="Facturable, bon corrigé">
+      <span data-delivered-after>{{ after() }}</span>
+    </fold-field>
+  </fold-field-list>
+</div>

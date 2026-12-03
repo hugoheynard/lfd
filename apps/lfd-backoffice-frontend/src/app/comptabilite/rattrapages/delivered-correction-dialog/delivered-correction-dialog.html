@@ -1,15 +1,60 @@
 <fold-panel-header title="Corriger le livré" [subtitle]="subtitle()" closeLabel="Fermer" />
 
 <fold-panel-body>
-  @if (loading() && note() === null) {
+  @if (loading()) {
     <fold-loading message="Lecture du bon remis…" />
   } @else if (note(); as read) {
     <div class="dcd-body">
+      <div class="dcd-draft" aria-live="polite">
+        <span data-delivered-draft-status>{{ draft.status() }}</span>
+        @if (draft.hasDraft()) {
+          <button
+            foldButton
+            size="sm"
+            emphasis="outline"
+            intent="neutral"
+            type="button"
+            data-delivered-abandon-draft
+            [disabled]="draft.saving() || saving()"
+            (click)="draft.abandon()"
+          >
+            Abandonner le brouillon
+          </button>
+        }
+      </div>
+      @if (draft.noteChanged()) {
+        <fold-callout appearance="inset" variant="warning" data-delivered-note-changed>
+          Le bon a changé depuis ce brouillon : ses écarts sont rejoués sur le bon d’aujourd’hui.
+          <button
+            actions
+            foldButton
+            size="sm"
+            emphasis="outline"
+            type="button"
+            data-delivered-restart
+            [disabled]="draft.saving() || saving()"
+            (click)="draft.abandon()"
+          >
+            Repartir du bon
+          </button>
+        </fold-callout>
+      }
+      @for (sentence of droppedSentences(); track sentence) {
+        <fold-callout appearance="inset" variant="warning" data-delivered-dropped>
+          {{ sentence }}
+        </fold-callout>
+      }
+      @if (draft.error(); as message) {
+        <fold-callout appearance="inset" variant="alert" announce data-delivered-draft-error>
+          {{ message }}
+        </fold-callout>
+      }
+
       <fold-callout appearance="inset" variant="info" data-delivered-intro>{{
         intro()
       }}</fold-callout>
 
-      <div class="dcd-articles">
+      <div class="dcd-body">
         @for (article of read.articles; track article.sku) {
           <fold-number-input
             integer
@@ -17,6 +62,8 @@
             [hint]="hintOf(article)"
             [min]="0"
             [max]="article.ordered"
+            [touched]="true"
+            [errors]="errorsOf(article.sku)"
             [value]="quantityOf(article.sku)"
             (valueChange)="setQuantity(article.sku, $event)"
             [attr.data-delivered-quantity]="article.sku"
@@ -47,61 +94,38 @@
         </fold-callout>
       }
 
-      <div class="dcd-read">
-        <button
-          foldButton
-          size="sm"
-          emphasis="outline"
-          type="button"
-          [disabled]="!canPreview()"
-          (click)="readPreview()"
-          data-delivered-read-preview
-        >
-          Lire l’aperçu
-        </button>
-      </div>
-
-      @if (preview.previewing()) {
-        <fold-loading message="Lecture de l’aperçu…" />
-      } @else if (preview.error(); as message) {
-        <fold-callout variant="alert" announce data-delivered-preview-error>
-          {{ message }}
-          <button
-            actions
-            foldButton
-            size="sm"
-            emphasis="outline"
-            type="button"
-            (click)="readPreview()"
-          >
-            Réessayer
-          </button>
-        </fold-callout>
-      } @else if (refused(); as message) {
-        <fold-callout variant="alert" announce data-delivered-refused>{{ message }}</fold-callout>
-      } @else if (correctable(); as view) {
-        <div class="dcd-preview" data-delivered-preview>
-          <fold-data-table
-            [caption]="'Le bon ' + view.noteNumber + ', remis puis corrigé'"
-            narrowLayout="cards"
-            zebra
-            [columns]="lineColumns"
-            [rows]="view.lines"
-            [rowKey]="lineKey"
+      <section class="dcd-body" aria-live="polite" data-delivered-simulation>
+        @if (simulating()) {
+          <fold-loading message="Calcul de l’aperçu…" data-delivered-simulating />
+        } @else if (preview.error(); as message) {
+          <fold-callout variant="alert" data-delivered-preview-error>
+            {{ message }}
+            <button
+              actions
+              foldButton
+              size="sm"
+              emphasis="outline"
+              type="button"
+              (click)="readPreview()"
+            >
+              Réessayer
+            </button>
+          </fold-callout>
+        } @else if (refused(); as message) {
+          <fold-callout variant="alert" data-delivered-refused>{{ message }}</fold-callout>
+        } @else if (correctable(); as view) {
+          <app-correction-preview
+            [noteNumber]="view.noteNumber"
+            [lines]="view.lines"
+            [billableBeforeCents]="view.seen.billableBeforeCents"
+            [billableAfterCents]="view.seen.billableAfterCents"
+            data-delivered-preview
           />
-          <fold-field-list>
-            <fold-field label="Facturable, bon remis">
-              <span data-delivered-before>{{ billableBefore() }}</span>
-            </fold-field>
-            <fold-field label="Facturable, bon corrigé">
-              <span data-delivered-after>{{ billableAfter() }}</span>
-            </fold-field>
-          </fold-field-list>
-        </div>
-        <fold-callout appearance="inset" variant="warning" data-delivered-guard>
-          {{ guard }}
-        </fold-callout>
-      }
+          <fold-callout appearance="inset" variant="warning" data-delivered-guard>
+            {{ guard }}
+          </fold-callout>
+        }
+      </section>
 
       @if (error(); as message) {
         <fold-callout appearance="inset" variant="alert" announce data-delivered-error>

@@ -10,6 +10,7 @@ import {
   closuresWindow,
   closureTitle,
   countOf,
+  draftMarksOf,
   groupQualifier,
   holdSentence,
   issueOutcomeFor,
@@ -155,6 +156,15 @@ describe('pointage-wording', () => {
       text: 'Des bons restent à pointer.',
     });
     expect(issueOutcomeFor(report, 'co_3').issued).toBe(false);
+  });
+
+  it('une marque par geste qui a un brouillon, dans l’ordre des gestes', () => {
+    expect(draftMarksOf([])).toEqual([]);
+    expect(draftMarksOf(['substitution', 'delivered_correction', 'supplement'])).toEqual([
+      'Brouillon : livré corrigé',
+      'Brouillon : articles en plus',
+      'Brouillon : article remplacé',
+    ]);
   });
 
   it('la fenêtre : cinq semaines en arrière, neuf en avant', () => {

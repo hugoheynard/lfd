@@ -9,6 +9,7 @@ import type {
   AdjustmentProposalStatus,
   AdjustmentProposalsView,
   CreatedIdResponse,
+  DeliveredCorrectionDraftPayload,
   DeliveredCorrectionPreviewView,
   DeliveredQuantitiesPayload,
   DeliveredSupplementPreviewView,
@@ -18,6 +19,7 @@ import type {
   ProposeDeliveredSupplementPayload,
   ProposeObservedCancellationPayload,
   PreviewSubstitutionPayload,
+  SaveDeliveredCorrectionDraftPayload,
   SaveSubstitutionDraftPayload,
   SaveSupplementDraftPayload,
   SubstitutionDraftResponse,
@@ -282,6 +284,43 @@ export class AccountingAdjustmentsService {
     intentKey: string,
   ): Promise<CreatedIdResponse> {
     return this.propose(orderGestureUrl(orderId, 'delivered-correction'), payload, intentKey);
+  }
+
+  /**
+   * `GET …/orders/:orderId/delivered-correction/draft` — le brouillon ouvert
+   * de « Corriger le livré » (ses écarts au bon remis), ou `null`.
+   */
+  async deliveredCorrectionDraft(
+    orderId: string,
+  ): Promise<AdjustmentDraftResponse<DeliveredCorrectionDraftPayload>> {
+    return firstValueFrom(
+      this.http.get<AdjustmentDraftResponse<DeliveredCorrectionDraftPayload>>(
+        `${orderGestureUrl(orderId, 'delivered-correction')}/draft`,
+      ),
+    );
+  }
+
+  /**
+   * `PUT …/orders/:orderId/delivered-correction/draft` — la saisie entière,
+   * avec la révision lue (`0` : aucun brouillon). 409 : un collègue l'a modifié.
+   */
+  async saveDeliveredCorrectionDraft(
+    orderId: string,
+    payload: SaveDeliveredCorrectionDraftPayload,
+  ): Promise<AdjustmentDraftSavedView> {
+    return firstValueFrom(
+      this.http.put<AdjustmentDraftSavedView>(
+        `${orderGestureUrl(orderId, 'delivered-correction')}/draft`,
+        payload,
+      ),
+    );
+  }
+
+  /** `POST …/orders/:orderId/delivered-correction/draft/abandon` — « Abandonner le brouillon ». */
+  async abandonDeliveredCorrectionDraft(orderId: string): Promise<void> {
+    await firstValueFrom(
+      this.http.post<void>(`${orderGestureUrl(orderId, 'delivered-correction')}/draft/abandon`, {}),
+    );
   }
 
   /**

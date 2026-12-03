@@ -308,9 +308,9 @@
                             <a [routerLink]="['/commandes', line(o).orderId]">{{
                               line(o).orderNumber
                             }}</a>
-                            @if (line(o).order.hasDraft === true) {
+                            @for (mark of line(o).draftMarks; track mark) {
                               <fold-badge
-                                content="Brouillon"
+                                [content]="mark"
                                 variant="warning"
                                 [attr.data-order-draft]="line(o).orderId"
                               />

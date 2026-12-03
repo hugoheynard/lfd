@@ -56,6 +56,7 @@ import {
   closuresWindow,
   closureTitle,
   countOf,
+  draftMarksOf,
   holdSentence,
   POINTAGE_GAP_LABELS,
   modesLabel,
@@ -86,6 +87,8 @@ interface OrderLine {
   readonly settled: string;
   readonly total: string;
   readonly gaps: readonly string[];
+  /** Une marque par geste qui a un brouillon sur ce bon : « Brouillon : livré corrigé »… */
+  readonly draftMarks: readonly string[];
   /** `pointed`, `to_point` (la facture l'attend), ou `free` (pas tenu d'être pointé). */
   readonly pointage: 'pointed' | 'to_point' | 'free';
   /** Pas encore pointé, et sans écart : un bon qui porte un écart ne se pointe pas. */
@@ -146,6 +149,7 @@ function orderLinesOf(orders: readonly PointageOrderView[]): readonly OrderLine[
       settled: order.settledOn === null ? 'pas soldé' : day(order.settledOn),
       total: euros(order.totalCents),
       gaps: order.gaps.map((gap) => POINTAGE_GAP_LABELS[gap]),
+      draftMarks: draftMarksOf(order.draftGestures),
       pointage: order.pointage !== null ? 'pointed' : order.heldForPointage ? 'to_point' : 'free',
       pointable: order.pointage === null && order.gaps.length === 0,
     }));
