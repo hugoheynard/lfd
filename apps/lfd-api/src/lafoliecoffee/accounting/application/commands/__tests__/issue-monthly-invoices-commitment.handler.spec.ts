@@ -17,8 +17,7 @@ import {
   invoiceGroupKey,
   type InvoiceableOrder,
 } from "../../../domain/services/monthly-invoicing.js";
-import { InvoiceIssuer } from "../../services/invoice-issuer.js";
-import { OrderInvoiceRequests } from "../../services/order-invoice-requests.js";
+import { linkedOrderIds, memoryRequests } from "../../services/__tests__/invoice-issuer-doubles.js";
 import { PeriodQuoteShelver } from "../../services/period-quote-shelver.js";
 import { IssueMonthlyInvoicesCommand } from "../issue-monthly-invoices.command.js";
 import { IssueMonthlyInvoicesHandler } from "../issue-monthly-invoices.handler.js";
@@ -117,14 +116,14 @@ function harness(
   const clock = new FixedClock(options.at ?? AFTER_MOMENT);
   const events = new RecordingPublisher();
   const uow = new DirectUnitOfWork();
-  const issuer = new InvoiceIssuer(
-    new CountingNumbering(),
-    invoices,
-    clock,
-    events,
-    uow,
-    new RecordingDurable(),
-  );
+  const requests = memoryRequests({
+    numbering: new CountingNumbering(),
+    invoices: invoices,
+    clock: clock,
+    events: events,
+    uow: uow,
+    durable: new RecordingDurable(),
+  });
   const commitments = new CurrentCommitments(reader);
   const externalNumbers = new CurrentExternalNumbers(reader);
   const requirements = new FixedCommitmentRequirements();
@@ -139,7 +138,7 @@ function harness(
     options.army === true ? new ArmyBuyers() : new FixedBuyers(),
     mandates,
     new StorePayersMeansReader(means),
-    new OrderInvoiceRequests(issuer, new UlidSequence()),
+    requests,
     outcomes,
     new RecordingRowsLock({ log: [] }),
     new FakeCancelled(),
@@ -185,7 +184,10 @@ describe("IssueMonthlyInvoices — l'engagement budgétaire (P2)", () => {
     expect(report.issued).toHaveLength(2);
     const states = h.invoices.inserted.map((invoice) => invoice.toState());
     expect(
-      states.map((state) => [state.budgetCommitment, state.orders.map((o) => o.orderId)]),
+      h.invoices.inserted.map((invoice) => [
+        invoice.toState().budgetCommitment,
+        linkedOrderIds(invoice),
+      ]),
     ).toEqual([
       [ARMY_A, [a1.orderId, a2.orderId]],
       [ARMY_B, [b1.orderId]],
@@ -235,7 +237,7 @@ describe("IssueMonthlyInvoices — l'engagement budgétaire (P2)", () => {
     const states = h.invoices.inserted.map((invoice) => invoice.toState());
     expect(states).toHaveLength(1);
     expect(states[0]?.budgetCommitment).toEqual(ARMY_A);
-    expect(states[0]?.orders.map((o) => o.orderId)).toEqual([kept.orderId]);
+    expect(linkedOrderIds(h.invoices.inserted[0])).toEqual([kept.orderId]);
   });
 
   it("tous les bons corrigés : rien d'émis ni de signalé sous l'ancienne clé", async () => {

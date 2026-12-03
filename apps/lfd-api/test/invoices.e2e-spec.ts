@@ -13,6 +13,8 @@
  * dates d'émission ne sont comparées qu'entre elles, jamais à l'horloge.
  */
 import { invoiceDocumentLinesOf } from "../src/lafoliecoffee/accounting/domain/services/invoice-document-lines.js";
+import { InvoiceRequestRefusedError } from "../src/lafoliecoffee/accounting/domain/errors/invoice-request-refused.error.js";
+import { issueHandBuilt } from "./hand-built-invoice.js";
 import { InvoiceFontsUnavailableError } from "../src/lafoliecoffee/accounting/domain/errors/invoice-document-errors.js";
 import {
   InvoiceFontSource,
@@ -24,15 +26,16 @@ import {
   issueInput,
   line,
 } from "../src/lafoliecoffee/accounting/domain/entities/__tests__/invoice-fixtures.js";
-import type { InvoiceOrderReference } from "../src/lafoliecoffee/accounting/domain/entities/invoice.types.js";
+import {
+  referenceOf,
+  type CitedOrder,
+} from "../src/lafoliecoffee/accounting/domain/services/guarded-order-references.js";
 import {
   InvoiceDocumentAlreadyAttachedError,
-  InvoiceIssuanceBlockedError,
   InvoiceIssuedBeforePreviousError,
 } from "../src/lafoliecoffee/accounting/domain/errors/invoice-errors.js";
 import { InvoiceReader } from "../src/lafoliecoffee/accounting/domain/ports/invoice.reader.js";
 import { InvoiceRepository } from "../src/lafoliecoffee/accounting/domain/ports/invoice.repository.js";
-import { InvoiceIssuer } from "../src/lafoliecoffee/accounting/application/services/invoice-issuer.js";
 import type { InvoiceNumber } from "../src/lafoliecoffee/accounting/domain/value-objects/invoice-number.js";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";
@@ -118,7 +121,7 @@ async function declareEntity(
 }
 
 /** Des bons neufs à chaque appel : l'unicité d'un bon facturé ne se croise pas entre tests. */
-function freshOrders(): [InvoiceOrderReference, InvoiceOrderReference] {
+function freshOrders(): [CitedOrder, CitedOrder] {
   seq += 2;
   // Pas dans l'ordre des numéros : la relecture rend l'ordre d'écriture (`position`).
   return [
@@ -134,7 +137,7 @@ function freshOrders(): [InvoiceOrderReference, InvoiceOrderReference] {
 interface DraftOptions {
   readonly issuedOn?: string;
   readonly dueOn?: string;
-  readonly orders?: readonly InvoiceOrderReference[];
+  readonly orders?: readonly CitedOrder[];
 }
 
 /** Le brouillon d'une facture de l'entité, à numéroter. */
@@ -161,18 +164,21 @@ function draftFor(
                 invoicePrefix: number.prefix,
               },
             }),
-        orders: options.orders ?? freshOrders(),
+        orders: (options.orders ?? freshOrders()).map(referenceOf),
       }),
     );
   };
 }
 
 async function issue(entityId: string, options: DraftOptions = {}): Promise<Invoice> {
-  return ctx.app.get(InvoiceIssuer).issue({
-    legalEntityId: entityId,
-    issuedOn: options.issuedOn ?? ISSUED_ON,
-    draft: draftFor(entityId, options),
-  });
+  const orders = options.orders ?? freshOrders();
+  return issueHandBuilt(
+    ctx.app,
+    entityId,
+    options.issuedOn ?? ISSUED_ON,
+    draftFor(entityId, { ...options, orders }),
+    orders.map((order) => order.orderId),
+  );
 }
 
 function reader(): InvoiceReader {
@@ -251,12 +257,10 @@ describe("la facture émise", () => {
     const entity = await declareEntity();
     await issue(entity);
 
-    const refused = ctx.app.get(InvoiceIssuer).issue({
-      legalEntityId: entity,
-      issuedOn: ISSUED_ON,
-      draft: (number) => Invoice.issue(issueInput({ number, buyer: null, orders: freshOrders() })),
-    });
-    await expect(refused).rejects.toBeInstanceOf(InvoiceIssuanceBlockedError);
+    const refused = issueHandBuilt(ctx.app, entity, ISSUED_ON, (number) =>
+      Invoice.issue(issueInput({ number, buyer: null, orders: freshOrders().map(referenceOf) })),
+    );
+    await expect(refused).rejects.toBeInstanceOf(InvoiceRequestRefusedError);
     await issue(entity);
 
     expect(await numbersOf(entity, 2026)).toEqual(["FA-LFD-2026-000001", "FA-LFD-2026-000002"]);
@@ -378,21 +382,23 @@ describe("l'avoir", () => {
     const vat = breakdownOf(given);
     const lines = invoiceDocumentLinesOf(given, vat);
 
-    const creditNote = await ctx.app.get(InvoiceIssuer).issue({
-      legalEntityId: entity,
-      issuedOn: DUE_ON,
-      draft: (number) =>
+    const creditNote = await issueHandBuilt(
+      ctx.app,
+      entity,
+      DUE_ON,
+      (number) =>
         Invoice.creditNote({
           id: "cn_e2e",
           number,
           issuedOn: DUE_ON,
           corrected: invoice,
           priorCreditNotes: [],
-          orders: [orders[0]],
+          orders: [referenceOf(orders[0])],
           lines,
           vat,
         }),
-    });
+      [orders[0].orderId],
+    );
 
     expect(creditNote.number).toBe("FA-LFD-2026-000002");
     const read = (await reader().byId("cn_e2e"))?.toState();

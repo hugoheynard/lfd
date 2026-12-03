@@ -58,7 +58,8 @@ export function assertIssuedOrders(orders: readonly InvoiceOrderReference[]): vo
 }
 
 export function assertOrders(orders: readonly InvoiceOrderReference[]): void {
-  const ids = new Set(orders.map((order) => order.orderId));
+  // La référence d'un bon est son numéro de commande : unique, comme le bon.
+  const ids = new Set(orders.map((order) => order.reference));
   if (ids.size !== orders.length) {
     throw new InvalidInvoiceError("bons", "un bon cité deux fois");
   }
@@ -128,10 +129,9 @@ export function creditedOrdersOf(
   orders: readonly InvoiceOrderReference[],
 ): InvoiceOrderReference[] {
   return orders.map((order) => {
-    const { orderId, reference, receivedOn, deliveryNoteNumbers } = order;
+    const { reference, receivedOn, deliveryNoteNumbers } = order;
     const { externalOrderNumber } = order;
     return {
-      orderId,
       reference,
       receivedOn,
       ...(deliveryNoteNumbers === undefined ? {} : { deliveryNoteNumbers }),
@@ -171,8 +171,8 @@ export function assertCorrectable(corrected: InvoiceHead, input: CreditNoteClaim
   if (input.priorCorrectedIds.some((id) => id !== corrected.id)) {
     fail("un avoir antérieur cité corrige une autre facture");
   }
-  const invoicedIds = new Set(corrected.orders.map((order) => order.orderId));
-  if (input.orders.some((order) => !invoicedIds.has(order.orderId))) {
+  const invoiced = new Set(corrected.orders.map((order) => order.reference));
+  if (input.orders.some((order) => !invoiced.has(order.reference))) {
     fail("un bon cité n'est pas sur la facture");
   }
 }

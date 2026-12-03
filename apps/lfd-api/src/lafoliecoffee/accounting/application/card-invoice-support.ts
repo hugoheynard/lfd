@@ -1,9 +1,6 @@
 import { instantToLocal } from "@lfd/contracts";
 
 import { BusinessError, DomainError } from "../../../platform/shared/errors/app-error.js";
-import { statementSellerOf } from "../domain/entities/billing-statement.js";
-import type { Invoice } from "../domain/entities/invoice.js";
-import type { InvoiceOrderReference } from "../domain/entities/invoice.types.js";
 import { UnsettledCardInvoicePreparationError } from "../domain/errors/card-invoice-errors.js";
 import { InvoiceIssuanceBlockedError } from "../domain/errors/invoice-errors.js";
 import type { CardInvoiceOutcomeKey } from "../domain/ports/card-invoice-outcomes.js";
@@ -16,8 +13,15 @@ import {
   cardInvoiceDueOn,
   type CardInvoiceCandidate,
 } from "../domain/services/card-invoicing.js";
-import { invoiceFromDossier } from "../domain/services/invoice-from-dossier.js";
-import { CARD_ORDER_GUARDS, guardOrders } from "../domain/services/guarded-order-references.js";
+import {
+  invoiceRequestFromDossier,
+  type OrderInvoiceRequest,
+} from "../domain/services/invoice-from-dossier.js";
+import {
+  CARD_ORDER_GUARDS,
+  guardOrders,
+  type CitedOrder,
+} from "../domain/services/guarded-order-references.js";
 import { isBillable } from "../domain/services/invoice-billability.js";
 import { simulateInvoiceDossier } from "../domain/services/invoice-dossier.js";
 import { orderPretaxCents } from "../domain/services/invoice-order-consistency.js";
@@ -25,7 +29,6 @@ import {
   invoiceIssuanceBlockers,
   severalIssuersBlocker,
 } from "../domain/services/invoice-issuance-blockers.js";
-import { InvoiceNumber } from "../domain/value-objects/invoice-number.js";
 
 /** Ce que la préparation lit — une fois par commande. */
 export interface CardInvoiceReaders {
@@ -37,12 +40,12 @@ export interface CardInvoiceReaders {
 /**
  * La facture carte, prête à numéroter — ou le refus, en clair.
  *
- * 🔴 Tout ce qui peut REFUSER se juge ICI, avant qu'un numéro soit pris :
+ * 🔴 Tout ce qui peut REFUSER se juge avant qu'un numéro soit pris :
  * l'abonné durable qui l'appelle tourne dans la transaction de son reçu, et
  * un refus levé après `InvoiceNumbering.next` laisserait le compteur avancé
  * dans une transaction que l'abonné validerait — un trou dans la séquence.
- * D'où le brouillon construit à blanc sous un numéro factice : l'agrégat a dit
- * tout ce qu'il avait à dire avant le vrai.
+ * Les manques se jugent ici ; la demande prête, l'émission la juge encore à
+ * blanc (`OrderInvoiceRequests.check`) avant de numéroter.
  */
 export type CardInvoicePreparation =
   | { readonly kind: "blocked"; readonly key: CardInvoiceOutcomeKey; readonly message: string }
@@ -50,7 +53,7 @@ export type CardInvoicePreparation =
       readonly kind: "ready";
       readonly key: CardInvoiceOutcomeKey & { readonly legalEntityId: string };
       readonly issuedOn: string;
-      readonly draft: (number: InvoiceNumber) => Invoice;
+      readonly request: OrderInvoiceRequest;
     };
 
 /**
@@ -126,26 +129,21 @@ export async function prepareCardInvoice(
     }
     const issuedOn = instantToLocal(at).day;
     const paidOn = instantToLocal(candidate.paidAt ?? at).day;
-    const draft = (number: InvoiceNumber): Invoice =>
-      invoiceFromDossier({
-        id,
-        number,
-        issuedOn,
-        dueOn: cardInvoiceDueOn(paidOn, issuedOn),
-        sellerFacts: seller,
-        seller: statementSellerOf(creditor),
-        buyer,
-        deliveryAddressLines: null,
-        orders: guardOrders([{ cited: citedOrderOf(candidate), facts: {} }], CARD_ORDER_GUARDS),
-        paymentMeans: CARD_PAYMENT_MEANS,
-        // Le facturable, égal par le verdict à l'encaissé net d'ajustements.
-        prepayment: { amountCents: billable, paidOn },
-        computed,
-      });
-    // À blanc, sous un numéro de la bonne année et du préfixe de l'entité :
-    // seul le rang changera. `invoiceIssuanceBlockers` a refusé un préfixe absent.
-    draft(InvoiceNumber.compose(seller.invoicePrefix ?? "", Number(issuedOn.slice(0, 4)), 1));
-    return { kind: "ready", key: { ...base, legalEntityId: entityId }, issuedOn, draft };
+    const request = invoiceRequestFromDossier({
+      id,
+      legalEntityId: entityId,
+      issuedOn,
+      dueOn: cardInvoiceDueOn(paidOn, issuedOn),
+      sellerFacts: seller,
+      buyer,
+      deliveryAddressLines: null,
+      orders: guardOrders([{ cited: citedOrderOf(candidate), facts: {} }], CARD_ORDER_GUARDS),
+      paymentMeans: CARD_PAYMENT_MEANS,
+      // Le facturable, égal par le verdict à l'encaissé net d'ajustements.
+      prepayment: { amountCents: billable, paidOn },
+      computed,
+    });
+    return { kind: "ready", key: { ...base, legalEntityId: entityId }, issuedOn, request };
   } catch (error: unknown) {
     if (error instanceof DomainError || error instanceof BusinessError) {
       return blocked(error.message, entityId);
@@ -155,7 +153,7 @@ export async function prepareCardInvoice(
 }
 
 /** La pièce citée d'une facture carte : son seul bon. */
-function citedOrderOf(candidate: CardInvoiceCandidate): InvoiceOrderReference {
+function citedOrderOf(candidate: CardInvoiceCandidate): CitedOrder {
   return {
     orderId: candidate.orderId,
     reference: candidate.orderNumber,

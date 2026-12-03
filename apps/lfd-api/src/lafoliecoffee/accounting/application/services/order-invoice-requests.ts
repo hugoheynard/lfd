@@ -1,14 +1,16 @@
 import { Injectable } from "@nestjs/common";
 
-import { IdGenerator } from "../../../../platform/id/id-generator.js";
-import { Invoice } from "../../domain/entities/invoice.js";
-import type { InvoiceOrderReference } from "../../domain/entities/invoice.types.js";
+import type { Invoice } from "../../domain/entities/invoice.js";
+import type { InvoiceRequest } from "../../domain/entities/invoice-request.js";
+import { InvoiceOrderLinks } from "../../domain/ports/invoice-order-links.js";
+import { referenceOf, type CitedOrder } from "../../domain/services/guarded-order-references.js";
+import type { OrderInvoiceRequest } from "../../domain/services/invoice-from-dossier.js";
 import {
   CreditNoteRequestRefusedError,
   type CreditNoteRefusalCode,
 } from "../../domain/errors/credit-note-request-errors.js";
-import { creditNoteVentilationOf } from "../../domain/services/credit-note-request.js";
-import { InvoiceIssuer, type InvoiceIssuance } from "./invoice-issuer.js";
+import { translatedRefusal } from "../../domain/services/invoice-refusal-translation.js";
+import { InvoiceIssuer } from "./invoice-issuer.js";
 
 /** Pourquoi un remboursement réussi reste sans avoir — et qu'un humain doit le voir. */
 export type RefundNotCreditedReason = "account_invoice" | "exceeds_invoice";
@@ -26,8 +28,8 @@ export interface OrderCreditNoteRequest {
   readonly corrected: Invoice;
   /** Relus dans la transaction de l'appelant, ceux qu'il vient d'émettre compris. */
   readonly priorCreditNotes: readonly Invoice[];
-  /** Les pièces citées de la facture que l'avoir reprend. */
-  readonly orders: readonly InvoiceOrderReference[];
+  /** Les bons de la facture que l'avoir reprend, avec leur commande. */
+  readonly orders: readonly CitedOrder[];
   readonly amountCents: number;
 }
 
@@ -46,9 +48,8 @@ export type OrderCreditNoteOutcome =
  *   ont été jugés par les gardes de leur chemin (`guardOrders`), et
  *   l'émission dit leurs manques avec ceux du vendeur et de l'acheteur.
  * - **Un avoir** ne passe pas par les gardes, comme il ne l'a jamais fait.
- *   Il est refusé par code avant de prendre un numéro
- *   (`creditNoteVentilationOf`), et le refus devient le signal du
- *   rapprochement : la boucle de l'appelant continue.
+ *   L'émission le refuse par code avant de prendre un numéro, et le refus
+ *   devient le signal du rapprochement : la boucle de l'appelant continue.
  *
  * Elle s'exécute dans l'unité de travail de l'appelant (l'émetteur la
  * rejoint).
@@ -57,46 +58,52 @@ export type OrderCreditNoteOutcome =
 export class OrderInvoiceRequests {
   constructor(
     private readonly issuer: InvoiceIssuer,
-    private readonly ids: IdGenerator,
+    private readonly links: InvoiceOrderLinks,
   ) {}
 
-  /** @throws ce que l'émission refuse — sans numéro consommé. */
-  invoice(request: InvoiceIssuance): Promise<Invoice> {
-    return this.issuer.issue(request);
+  /**
+   * Juge une demande de facture sans rien écrire — ce que la facture carte
+   * fait avant de prendre un numéro, pour ranger un refus au lieu de le lever.
+   *
+   * @throws {InvoiceIssuanceBlockedError} un refus de l'émission, dit avec ses phrases.
+   */
+  async check(request: InvoiceRequest): Promise<void> {
+    try {
+      await this.issuer.check(request);
+    } catch (error: unknown) {
+      throw translatedRefusal(error);
+    }
+  }
+
+  /**
+   * @throws {InvoiceIssuanceBlockedError} un refus de l'émission, dit avec ses
+   *         phrases (`translatedRefusal`) — sans numéro consommé.
+   */
+  async invoice(request: OrderInvoiceRequest): Promise<Invoice> {
+    let invoice: Invoice;
+    try {
+      invoice = await this.issuer.issue(request.invoice);
+    } catch (error: unknown) {
+      throw translatedRefusal(error);
+    }
+    await this.links.link(invoice, request.cited);
+    return invoice;
   }
 
   /** @throws ce que l'émission refuse d'autre que les deux codes de l'avoir. */
   async creditNote(request: OrderCreditNoteRequest): Promise<OrderCreditNoteOutcome> {
-    let ventilation: ReturnType<typeof creditNoteVentilationOf>;
     try {
-      ventilation = creditNoteVentilationOf(
-        request.corrected,
-        request.priorCreditNotes,
-        request.amountCents,
-      );
+      const creditNote = await this.issuer.credit({
+        ...request,
+        orders: request.orders.map(referenceOf),
+      });
+      await this.links.link(creditNote, request.orders);
+      return { kind: "credited", creditNote };
     } catch (error: unknown) {
       if (error instanceof CreditNoteRequestRefusedError) {
         return { kind: "not_credited", reason: REASON_OF_REFUSAL[error.refusal] };
       }
       throw error;
     }
-    // L'identifiant n'est tiré que pour un avoir qui s'émet.
-    const id = this.ids.next();
-    const creditNote = await this.issuer.issue({
-      legalEntityId: request.corrected.toState().legalEntityId,
-      issuedOn: request.issuedOn,
-      draft: (number) =>
-        Invoice.creditNote({
-          id,
-          number,
-          issuedOn: request.issuedOn,
-          corrected: request.corrected,
-          priorCreditNotes: request.priorCreditNotes,
-          orders: request.orders,
-          lines: ventilation.lines,
-          vat: ventilation.vat,
-        }),
-    });
-    return { kind: "credited", creditNote };
   }
 }

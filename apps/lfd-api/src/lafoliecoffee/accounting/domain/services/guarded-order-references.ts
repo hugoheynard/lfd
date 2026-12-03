@@ -34,9 +34,16 @@ export interface AccountOrderGuardFacts {
 /** La facture carte ne juge que la date de livraison, que la pièce citée porte déjà. */
 export type CardOrderGuardFacts = Readonly<Record<never, never>>;
 
+/**
+ * Un bon cité : la pièce que la facture imprime, et la commande qu'elle
+ * désigne — l'identifiant ne quitte pas l'application, qui le range dans
+ * `invoice_order` au rang de la pièce (`plan-bloc-invoicing.md`, § 3.5).
+ */
+export type CitedOrder = InvoiceOrderReference & { readonly orderId: string };
+
 /** Un bon à garder : ce que la facture citera, et ce que ses gardes lisent. */
 export interface OrderToGuard<F> {
-  readonly cited: InvoiceOrderReference;
+  readonly cited: CitedOrder;
   readonly facts: F;
 }
 
@@ -61,9 +68,14 @@ export const CARD_ORDER_GUARDS: readonly OrderGuard<CardOrderGuardFacts>[] = [
 /** Des pièces citées dont les gardes ont été jugées, et ce qu'elles ont refusé. */
 export class GuardedOrderReferences {
   private constructor(
-    readonly references: readonly InvoiceOrderReference[],
+    readonly cited: readonly CitedOrder[],
     readonly blockers: readonly InvoiceIssuanceBlocker[],
   ) {}
+
+  /** Les pièces citées, au rang de leur bon, sans la commande. */
+  get references(): readonly InvoiceOrderReference[] {
+    return this.cited.map(referenceOf);
+  }
 
   /**
    * Juge les bons par les gardes de leur chemin, dans l'ordre, et rend les
@@ -92,4 +104,10 @@ export function guardOrders<F>(
   guards: readonly OrderGuard<F>[],
 ): GuardedOrderReferences {
   return GuardedOrderReferences.guard(orders, guards);
+}
+
+/** La pièce citée d'un bon : tout sauf l'identifiant de sa commande. */
+export function referenceOf(cited: CitedOrder): InvoiceOrderReference {
+  const { orderId: _orderId, ...reference } = cited;
+  return reference;
 }

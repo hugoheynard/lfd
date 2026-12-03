@@ -13,8 +13,7 @@ import { StatementBuyerReader } from "../../../domain/ports/statement-buyer.read
 import { CREDITOR } from "../../../domain/services/__tests__/collection-fixtures.js";
 import type { InvoiceableOrder } from "../../../domain/services/monthly-invoicing.js";
 import type { CollectionMeans } from "../../../domain/value-objects/collection-means.js";
-import { InvoiceIssuer } from "../../services/invoice-issuer.js";
-import { OrderInvoiceRequests } from "../../services/order-invoice-requests.js";
+import { memoryRequests } from "../../services/__tests__/invoice-issuer-doubles.js";
 import { PeriodQuoteInvoicePlanner } from "../../services/period-quote-invoice-planner.js";
 import { PeriodQuoteInvoicing } from "../../services/period-quote-invoicing.js";
 import {
@@ -157,14 +156,21 @@ export function commitmentWorld(
     new FixedModeDates(),
     new FixedPayerModes(),
   );
-  const issuer = new InvoiceIssuer(new CountingNumbering(), invoices, clock, events, uow, durable);
+  const requests = memoryRequests({
+    numbering: new CountingNumbering(),
+    invoices: invoices,
+    clock: clock,
+    events: events,
+    uow: uow,
+    durable: durable,
+  });
   const invoicing = new PeriodQuoteInvoicing(
     quotes,
     rows,
     new MemoryQuoteOrders(orders),
     taking,
     planner,
-    new OrderInvoiceRequests(issuer, new UlidSequence()),
+    requests,
     outcomes,
     new UlidSequence(),
     clock,

@@ -6,6 +6,7 @@ import {
   InvoiceIssuanceBlockedError,
   InvoiceTotalsMismatchError,
 } from "../../errors/invoice-errors.js";
+import { saidIssue } from "../../services/__tests__/guarded-fixtures.js";
 import { InvoiceNumber } from "../../value-objects/invoice-number.js";
 import { InvoicePaymentTerms } from "../../value-objects/invoice-payment-terms.js";
 import { Invoice } from "../invoice.js";
@@ -73,14 +74,14 @@ describe("Invoice.issue", () => {
 
   /** F14 (lot ZA) : le numéro nomme l'entité ; un autre préfixe est une pièce mal assemblée. */
   it("refuse un numéro pris sous un autre préfixe que celui de l'entité", () => {
-    expect(() =>
-      Invoice.issue(issueInput({ number: InvoiceNumber.compose("XYZ", 2026, 1) })),
-    ).toThrow(InvoiceAssemblyError);
+    expect(() => saidIssue(issueInput({ number: InvoiceNumber.compose("XYZ", 2026, 1) }))).toThrow(
+      InvoiceAssemblyError,
+    );
   });
 
   it("refuse d'émettre pour une entité sans préfixe, en disant où le poser", () => {
     const issue = (): Invoice =>
-      Invoice.issue(issueInput({ sellerFacts: { ...SELLER_FACTS, invoicePrefix: null } }));
+      saidIssue(issueInput({ sellerFacts: { ...SELLER_FACTS, invoicePrefix: null } }));
     expect(issue).toThrow(InvoiceIssuanceBlockedError);
     expect(issue).toThrow(/n'a pas de préfixe de numéro de facture/u);
     expect(issue).toThrow(/Numérotation des factures/u);
@@ -93,22 +94,20 @@ describe("Invoice.issue", () => {
       quantityThousandths: 1_250,
     };
     const lines = [kilo, line("JUS", 20, 500)];
-    const state = Invoice.issue(issueInput({ lines, vat: breakdownOf(lines) })).toState();
+    const state = saidIssue(issueInput({ lines, vat: breakdownOf(lines) })).toState();
     expect(state.lines[0]).toMatchObject({ unitCode: "KGM", quantityThousandths: 1_250 });
   });
 
   it("refuse une demi-pièce", () => {
     const lines = [{ ...line("PAIN", 5.5, 1_000), quantityThousandths: 500 }];
-    expect(() => Invoice.issue(issueInput({ lines, vat: breakdownOf(lines) }))).toThrow(
+    expect(() => saidIssue(issueInput({ lines, vat: breakdownOf(lines) }))).toThrow(
       InvalidInvoiceQuantityError,
     );
   });
 
   it("n'imprime l'adresse de livraison que si elle diffère", () => {
-    const same = Invoice.issue(
-      issueInput({ deliveryAddressLines: [...BUYER.billingAddressLines] }),
-    );
-    const other = Invoice.issue(issueInput({ deliveryAddressLines: ["Quai 2", "73000 Chambéry"] }));
+    const same = saidIssue(issueInput({ deliveryAddressLines: [...BUYER.billingAddressLines] }));
+    const other = saidIssue(issueInput({ deliveryAddressLines: ["Quai 2", "73000 Chambéry"] }));
     expect(same.toState().deliveryAddressLines).toBeNull();
     expect(other.toState().deliveryAddressLines).toEqual(["Quai 2", "73000 Chambéry"]);
   });
@@ -117,7 +116,7 @@ describe("Invoice.issue", () => {
 describe("Invoice.issue — refus d'émettre", () => {
   it("refuse un acheteur sans SIREN ni TVA en citant les deux manques", () => {
     const buyer = { ...BUYER, siren: "", vatNumber: "" };
-    expect(blockerCodes(() => Invoice.issue(issueInput({ buyer })))).toEqual([
+    expect(blockerCodes(() => saidIssue(issueInput({ buyer })))).toEqual([
       "buyer_siren_missing",
       "buyer_vat_missing",
     ]);
@@ -125,20 +124,21 @@ describe("Invoice.issue — refus d'émettre", () => {
 
   it("refuse des mentions de paiement absentes, sans leur substituer le taux légal", () => {
     const sellerFacts = { ...SELLER_FACTS, paymentTerms: InvoicePaymentTerms.empty() };
-    expect(blockerCodes(() => Invoice.issue(issueInput({ sellerFacts })))).toEqual([
+    expect(blockerCodes(() => saidIssue(issueInput({ sellerFacts })))).toEqual([
       "payment_terms_missing",
     ]);
   });
 
   it("refuse sans entité ni acheteur", () => {
-    expect(
-      blockerCodes(() => Invoice.issue(issueInput({ sellerFacts: null, buyer: null }))),
-    ).toEqual(["no_issuer", "buyer_unknown"]);
+    expect(blockerCodes(() => saidIssue(issueInput({ sellerFacts: null, buyer: null })))).toEqual([
+      "no_issuer",
+      "buyer_unknown",
+    ]);
   });
 
   it("refuse une entité archivée ou incomplète", () => {
     const sellerFacts = { ...SELLER_FACTS, archived: true, rcs: "" };
-    expect(blockerCodes(() => Invoice.issue(issueInput({ sellerFacts })))).toEqual([
+    expect(blockerCodes(() => saidIssue(issueInput({ sellerFacts })))).toEqual([
       "issuer_archived",
       "seller_incomplete",
     ]);
@@ -146,13 +146,13 @@ describe("Invoice.issue — refus d'émettre", () => {
 
   it("refuse un vendeur figé qui n'est pas l'entité jugée", () => {
     const sellerFacts = { ...SELLER_FACTS, legalEntityId: "le_autre" };
-    expect(() => Invoice.issue(issueInput({ sellerFacts }))).toThrow(InvoiceAssemblyError);
+    expect(() => saidIssue(issueInput({ sellerFacts }))).toThrow(InvoiceAssemblyError);
   });
 
   it("refuse un numéro d'une autre année que l'émission", () => {
-    expect(() =>
-      Invoice.issue(issueInput({ number: InvoiceNumber.compose("LFD", 2025, 1) })),
-    ).toThrow(InvoiceAssemblyError);
+    expect(() => saidIssue(issueInput({ number: InvoiceNumber.compose("LFD", 2025, 1) }))).toThrow(
+      InvoiceAssemblyError,
+    );
   });
 
   it.each([
@@ -175,7 +175,7 @@ describe("Invoice.issue — refus d'émettre", () => {
     ],
     ["aucune ligne", { lines: [], vat: breakdownOf([]) }],
   ])("refuse : %s", (_case, overrides) => {
-    expect(() => Invoice.issue(issueInput(overrides))).toThrow(InvalidInvoiceError);
+    expect(() => saidIssue(issueInput(overrides))).toThrow(InvalidInvoiceError);
   });
 });
 
@@ -193,7 +193,7 @@ describe("Invoice.issue — les totaux se recomposent", () => {
     ["TTC ≠ HT + TVA", { ...vat, totalCents: vat.totalCents + 1 }],
     ["ligne à un taux absent", { ...vat, categories: [low!] }],
   ])("refuse : %s", (_case, broken) => {
-    expect(() => Invoice.issue(issueInput({ vat: broken }))).toThrow(InvoiceTotalsMismatchError);
+    expect(() => saidIssue(issueInput({ vat: broken }))).toThrow(InvoiceTotalsMismatchError);
   });
 });
 

@@ -6,7 +6,7 @@
  *
  * Frontières doublées : la signature du jeton staff, les polices du PDF.
  */
-import { InvoiceIssuer } from "../src/lafoliecoffee/accounting/application/services/invoice-issuer.js";
+import { issueHandBuilt } from "./hand-built-invoice.js";
 import { Invoice } from "../src/lafoliecoffee/accounting/domain/entities/invoice.js";
 import { issueInput } from "../src/lafoliecoffee/accounting/domain/entities/__tests__/invoice-fixtures.js";
 import { InvoiceFontsUnavailableError } from "../src/lafoliecoffee/accounting/domain/errors/invoice-document-errors.js";
@@ -79,10 +79,11 @@ async function anIssuedPiece(): Promise<string> {
     .expect(204);
   const issuedOn = daysAgo(1).slice(0, 10);
   const base = issueInput();
-  const invoice = await ctx.app.get(InvoiceIssuer).issue({
-    legalEntityId: entityId,
+  const invoice = await issueHandBuilt(
+    ctx.app,
+    entityId,
     issuedOn,
-    draft: (number: InvoiceNumber) =>
+    (number: InvoiceNumber) =>
       Invoice.issue(
         issueInput({
           id: "inv_refund_credit",
@@ -99,10 +100,11 @@ async function anIssuedPiece(): Promise<string> {
                   invoicePrefix: number.prefix,
                 },
               }),
-          orders: [{ orderId: "o_refund_credit", reference: "ORD-RC", receivedOn: issuedOn }],
+          orders: [{ reference: "ORD-RC", receivedOn: issuedOn }],
         }),
       ),
-  });
+    ["o_refund_credit"],
+  );
   return invoice.id;
 }
 

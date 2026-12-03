@@ -21,13 +21,11 @@ const LABEL = { fr: "Livraison offerte — client fidèle", en: "Free delivery",
 
 const ORDERS: readonly InvoiceOrderReference[] = [
   {
-    orderId: "o_1",
     reference: "ORD-001",
     receivedOn: "2026-09-12",
     freeDelivery: { waivedCents: 2_400, waivedTtcCents: null },
   },
   {
-    orderId: "o_2",
     reference: "ORD-002",
     receivedOn: "2026-09-13",
     freeDelivery: { waivedCents: 1_500, waivedTtcCents: 1_800, label: LABEL },
@@ -49,9 +47,8 @@ describe("freeDeliveryTexts", () => {
   it("un bon sans livraison offerte, ou à barème nul, n'en dit rien", () => {
     expect(
       freeDeliveryTexts([
-        { orderId: "o_1", reference: "ORD-001", receivedOn: null },
+        { reference: "ORD-001", receivedOn: null },
         {
-          orderId: "o_2",
           reference: "ORD-002",
           receivedOn: null,
           freeDelivery: { waivedCents: 0, waivedTtcCents: null },
@@ -69,7 +66,6 @@ describe("Invoice — la livraison offerte d'un bon", () => {
   it("refuse un barème offert qui n'est pas un entier de centimes positif", () => {
     const broken = [
       {
-        orderId: "o_1",
         reference: "ORD-001",
         receivedOn: "2026-09-12",
         freeDelivery: { waivedCents: -1, waivedTtcCents: null },
@@ -96,9 +92,7 @@ describe("Invoice — la livraison offerte d'un bon", () => {
       vat: corrected.toState().vat,
     });
 
-    expect(note.toState().orders).toEqual([
-      { orderId: "o_2", reference: "ORD-002", receivedOn: "2026-09-13" },
-    ]);
+    expect(note.toState().orders).toEqual([{ reference: "ORD-002", receivedOn: "2026-09-13" }]);
     expect(freeDeliveryTexts(note.toState().orders)).toEqual([]);
   });
 });

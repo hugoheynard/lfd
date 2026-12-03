@@ -10,7 +10,7 @@ import { OrderRowsLock } from "../../domain/ports/order-rows-lock.js";
 import { PeriodQuoteOrdersReader } from "../../domain/ports/period-quote-orders.reader.js";
 import { PeriodQuoteRepository } from "../../domain/ports/period-quote.repository.js";
 import { QuotedOrdersCommitment } from "../../domain/ports/quoted-orders-commitment.js";
-import { draftOf, outcomeKey } from "../monthly-invoice-issuance.js";
+import { requestOf, outcomeKey } from "../monthly-invoice-issuance.js";
 import { OrderInvoiceRequests } from "./order-invoice-requests.js";
 import { PeriodQuoteInvoicePlanner } from "./period-quote-invoice-planner.js";
 
@@ -96,11 +96,7 @@ export class PeriodQuoteInvoicing {
         numbered,
         this.clock.now(),
       );
-      const invoice = await this.requests.invoice({
-        legalEntityId: issuance.legalEntityId,
-        issuedOn: issuance.issuedOn,
-        draft: (reserved) => draftOf(group, issuance, this.ids.next(), reserved),
-      });
+      const invoice = await this.requests.invoice(requestOf(group, issuance, this.ids.next()));
       await this.outcomes.recordIssued(outcomeKey(group, issuance), invoice.id);
       const invoiced = quote.invoiced(invoice.id);
       await this.quotes.recordInvoiced(invoiced);

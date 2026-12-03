@@ -17,7 +17,6 @@ const ARMY = { number: "1300012345", serviceCode: "SERV-RH" };
 
 function bon(id: string, externalOrderNumber?: string): InvoiceOrderReference {
   return {
-    orderId: id,
     reference: `ORD-${id}`,
     receivedOn: "2026-11-04",
     ...(externalOrderNumber === undefined ? {} : { externalOrderNumber }),

@@ -104,7 +104,7 @@ function paidByCard(): Invoice {
   return Invoice.issue(
     realisticInput({
       id: "inv_card",
-      orders: [{ orderId: "o_1", reference: "ORD-001", receivedOn: "2026-09-29" }],
+      orders: [{ reference: "ORD-001", receivedOn: "2026-09-29" }],
       lines: CARD_LINES,
       vat,
       dueOn: "2026-09-30",
@@ -300,13 +300,11 @@ function freeDelivery(): Invoice {
       id: "inv_free_delivery",
       orders: [
         {
-          orderId: "o_1",
           reference: "ORD-001",
           receivedOn: "2026-09-29",
           freeDelivery: { waivedCents: 2_400, waivedTtcCents: null },
         },
         {
-          orderId: "o_2",
           reference: "ORD-002",
           receivedOn: "2026-09-29",
           freeDelivery: {

@@ -139,8 +139,8 @@ function baseIssueInput(overrides: IssueInputOverrides): Omit<
     buyer: BUYER,
     deliveryAddressLines: null,
     orders: [
-      { orderId: "o_1", reference: "ORD-001", receivedOn: "2026-09-12" },
-      { orderId: "o_2", reference: "ORD-002", receivedOn: "2026-09-13" },
+      { reference: "ORD-001", receivedOn: "2026-09-12" },
+      { reference: "ORD-002", receivedOn: "2026-09-13" },
     ],
     lines: LINES,
     vat: breakdownOf(LINES),

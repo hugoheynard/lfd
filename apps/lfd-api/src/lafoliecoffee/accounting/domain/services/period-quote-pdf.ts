@@ -51,7 +51,7 @@ export interface PeriodQuotePdfInput {
  *
  * Ses lignes et ses totaux viennent de `simulateInvoiceDossier` sur les
  * commandes du devis : le calcul même de la facture qu'il annonce, celui de
- * son empreinte (v5 B1). Jamais de `draftOf`, qui juge, numérote et date.
+ * son empreinte (v5 B1). Jamais de `requestOf`, qui juge et date une demande de facture.
  *
  * Pur et déterministe : la date du fichier est le jour (Paris) où cette
  * version a été rangée, une donnée du devis.

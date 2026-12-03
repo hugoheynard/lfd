@@ -9,10 +9,10 @@
  * transaction sans sa pièce. Les dates d'émission ne sont comparées qu'entre
  * elles, jamais à l'horloge.
  */
-import { InvoiceIssuer } from "../src/lafoliecoffee/accounting/application/services/invoice-issuer.js";
+import { issueHandBuilt } from "./hand-built-invoice.js";
 import { Invoice } from "../src/lafoliecoffee/accounting/domain/entities/invoice.js";
 import { issueInput } from "../src/lafoliecoffee/accounting/domain/entities/__tests__/invoice-fixtures.js";
-import { InvoiceIssuanceBlockedError } from "../src/lafoliecoffee/accounting/domain/errors/invoice-errors.js";
+import { InvoiceRequestRefusedError } from "../src/lafoliecoffee/accounting/domain/errors/invoice-request-refused.error.js";
 import { InvoiceFontsUnavailableError } from "../src/lafoliecoffee/accounting/domain/errors/invoice-document-errors.js";
 import {
   InvoiceFontSource,
@@ -111,19 +111,13 @@ function invoiceOf(entityId: string, number: InvoiceNumber): Invoice {
               invoicePrefix: number.prefix,
             },
           }),
-      orders: [
-        { orderId: `o_${String(seq)}`, reference: `ORD-${String(seq)}`, receivedOn: ISSUED_ON },
-      ],
+      orders: [{ reference: `ORD-${String(seq)}`, receivedOn: ISSUED_ON }],
     }),
   );
 }
 
 async function issue(entityId: string): Promise<Invoice> {
-  return ctx.app.get(InvoiceIssuer).issue({
-    legalEntityId: entityId,
-    issuedOn: ISSUED_ON,
-    draft: (number) => invoiceOf(entityId, number),
-  });
+  return issueHandBuilt(ctx.app, entityId, ISSUED_ON, (number) => invoiceOf(entityId, number));
 }
 
 async function viewOf(entityId: string): Promise<{
@@ -184,8 +178,11 @@ describe("la base tient le préfixe", () => {
   it("une entité sans préfixe n'émet pas : refus nommé, aucun compteur ouvert", async () => {
     const entity = await declareEntity();
 
-    await expect(issue(entity)).rejects.toBeInstanceOf(InvoiceIssuanceBlockedError);
-    await expect(issue(entity)).rejects.toThrow(/n'a pas de préfixe de numéro de facture/u);
+    // Refusé par code ; la phrase est celle de l'application (`translatedRefusal`).
+    await expect(issue(entity)).rejects.toBeInstanceOf(InvoiceRequestRefusedError);
+    await expect(issue(entity)).rejects.toMatchObject({
+      refusals: [{ code: "invoice_prefix_missing", entityName: "La Folie Douce" }],
+    });
     expect(await ctx.prisma.invoiceNumberCounter.count({ where: { legalEntityId: entity } })).toBe(
       0,
     );
@@ -210,12 +207,9 @@ describe("la base tient le préfixe", () => {
     await setPrefix(entity, "LFD").expect(204);
 
     await expect(
-      ctx.app.get(InvoiceIssuer).issue({
-        legalEntityId: entity,
-        issuedOn: ISSUED_ON,
-        draft: (number) =>
-          invoiceOf(entity, InvoiceNumber.compose("XYZ", number.year, number.sequence)),
-      }),
+      issueHandBuilt(ctx.app, entity, ISSUED_ON, (number) =>
+        invoiceOf(entity, InvoiceNumber.compose("XYZ", number.year, number.sequence)),
+      ),
     ).rejects.toThrow(/invoice_prefix_of_entity/u);
     expect(await ctx.prisma.invoice.count({ where: { legalEntityId: entity } })).toBe(0);
   });

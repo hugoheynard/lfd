@@ -1,4 +1,5 @@
 import { Buffer } from "node:buffer";
+import { linkedOrderIds } from "./invoice-issuer-doubles.js";
 
 import { CustomerDocumentStore } from "../../../../../platform/storage/customer-document-store.js";
 import type { StoredDocument } from "../../../../../platform/storage/document-store.js";
@@ -72,7 +73,7 @@ export class MemoryCompanyInvoices extends CompanyInvoicesReader {
     const state = invoice.toState();
     return (
       state.buyer.companyId === companyId ||
-      state.orders.some((order) => this.orderCompanies.get(order.orderId) === companyId)
+      linkedOrderIds(invoice).some((orderId) => this.orderCompanies.get(orderId) === companyId)
     );
   }
 }

@@ -53,7 +53,7 @@ import {
   type PeriodQuoteSplit,
 } from "../../domain/services/period-quote-split.js";
 import {
-  draftOf,
+  requestOf,
   outcomeKey,
   payerPeriodLabelOf,
   report,
@@ -258,11 +258,7 @@ export class IssueMonthlyInvoicesHandler implements ICommandHandler<
           const message = `Aucun bon facturable sur la période ${payerPeriodLabelOf(payerId, issuance)} : ${key.unbillableOrders.join(", ")} (bon incohérent ou sans taux de TVA) — le signaler à l'équipe technique.`;
           return this.signal(key, message);
         }
-        const invoice = await this.requests.invoice({
-          legalEntityId: issuance.legalEntityId,
-          issuedOn: issuance.issuedOn,
-          draft: (reserved) => draftOf(payer, issuance, this.ids.next(), reserved),
-        });
+        const invoice = await this.requests.invoice(requestOf(payer, issuance, this.ids.next()));
         await this.outcomes.recordIssued(key, invoice.id);
         return {
           kind: "issued",

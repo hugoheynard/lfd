@@ -12,9 +12,9 @@
  * reprise. Aucune date absolue : le mois est le précédent du jour du test.
  */
 import { addDays } from "@lfd/contracts";
+import { issueHandBuilt, orderIdsOf } from "./hand-built-invoice.js";
 import { invoiceVatBreakdown } from "@lfd/money";
 
-import { InvoiceIssuer } from "../src/lafoliecoffee/accounting/application/services/invoice-issuer.js";
 import { Invoice } from "../src/lafoliecoffee/accounting/domain/entities/invoice.js";
 import { InvoiceReader } from "../src/lafoliecoffee/accounting/domain/ports/invoice.reader.js";
 import { IssuedCreditNotesReader } from "../src/lafoliecoffee/accounting/domain/ports/issued-credit-notes.reader.js";
@@ -174,10 +174,11 @@ async function creditNoteOn(entityId: string, companyId: string): Promise<Invoic
   const state = corrected.toState();
   const [first] = invoiceDocumentOf(state).lines;
   const lines = first === undefined ? [] : [{ ...first, amountCents: 100 }];
-  const note = await ctx.app.get(InvoiceIssuer).issue({
-    legalEntityId: entityId,
-    issuedOn: state.issuedOn,
-    draft: (number) =>
+  const note = await issueHandBuilt(
+    ctx.app,
+    entityId,
+    state.issuedOn,
+    (number) =>
       Invoice.creditNote({
         id: "cn_export",
         number,
@@ -192,7 +193,8 @@ async function creditNoteOn(entityId: string, companyId: string): Promise<Invoic
           charges: [],
         }),
       }),
-  });
+    await orderIdsOf(ctx.app, corrected.id),
+  );
   await ctx.drain();
   return note;
 }

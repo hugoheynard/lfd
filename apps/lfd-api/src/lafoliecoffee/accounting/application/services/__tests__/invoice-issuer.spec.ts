@@ -1,16 +1,11 @@
 import type { DurableFact } from "../../../../../platform/outbox/durable-event.js";
+import { CreditNoteRequestRefusedError } from "../../../domain/errors/credit-note-request-errors.js";
+import { InvoiceRequestRefusedError } from "../../../domain/errors/invoice-request-refused.error.js";
 import { DurablePublisher } from "../../../../../platform/outbox/durable-publisher.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
-import { Invoice } from "../../../domain/entities/invoice.js";
-import {
-  breakdownOf,
-  issueInput,
-  line,
-} from "../../../domain/entities/__tests__/invoice-fixtures.js";
-import {
-  InvoiceAssemblyError,
-  InvoiceIssuanceBlockedError,
-} from "../../../domain/errors/invoice-errors.js";
+import type { Invoice } from "../../../domain/entities/invoice.js";
+import { BANK_CARD } from "../../../domain/entities/invoice.types.js";
+import { issueInput } from "../../../domain/entities/__tests__/invoice-fixtures.js";
 import { InvoiceNumbering } from "../../../domain/ports/invoice-numbering.js";
 import { InvoiceRepository } from "../../../domain/ports/invoice.repository.js";
 import { InvoiceNumber } from "../../../domain/value-objects/invoice-number.js";
@@ -19,7 +14,9 @@ import {
   StepPublisher,
   StepUnitOfWork,
 } from "../../commands/__tests__/mandate-setting-doubles.js";
+import { UlidSequence } from "../../commands/__tests__/collection-doubles.js";
 import { InvoiceIssuer } from "../invoice-issuer.js";
+import { FixedSellerSource, requestOf } from "./invoice-issuer-doubles.js";
 
 /** Date du fait : comparée à aucune horloge, seulement recopiée. */
 const NOW = new Date("2026-10-08T09:00:00.000Z");
@@ -82,21 +79,31 @@ function harness() {
   const issuer = new InvoiceIssuer(
     new StepNumbering(steps),
     invoices,
+    new FixedSellerSource(),
     new FixedClock(NOW),
     events,
     new StepUnitOfWork(steps),
     durable,
+    new UlidSequence(),
   );
   return { steps, invoices, events, durable, issuer };
 }
 
-const draft = (number: InvoiceNumber): Invoice => Invoice.issue(issueInput({ number }));
+const REQUEST = requestOf(issueInput());
+
+/** Une facture carte, acquittée à l'émission : la seule qu'un avoir automatique corrige. */
+const CARD_REQUEST = requestOf(
+  issueInput({
+    paymentMeans: { code: BANK_CARD },
+    prepayment: { amountCents: issueInput().vat.totalCents, paidOn: issueInput().issuedOn },
+  }),
+);
 
 describe("InvoiceIssuer — numéroter, écrire, journaliser en une transaction", () => {
   it("prend le numéro, écrit la pièce et son fait, dans cet ordre et dans l'unité de travail", async () => {
     const h = harness();
 
-    const invoice = await h.issuer.issue({ legalEntityId: ENTITY, issuedOn: ISSUED_ON, draft });
+    const invoice = await h.issuer.issue(REQUEST);
 
     expect(invoice.number).toBe("FA-LFD-2026-000001");
     expect(h.steps.log).toEqual([
@@ -132,34 +139,26 @@ describe("InvoiceIssuer — numéroter, écrire, journaliser en une transaction"
 
   it("journalise un avoir sous son propre fait, en citant la facture corrigée", async () => {
     const h = harness();
-    const corrected = await h.issuer.issue({ legalEntityId: ENTITY, issuedOn: ISSUED_ON, draft });
-    const lines = [line("PAIN", 5.5, 500)];
+    const corrected = await h.issuer.issue(CARD_REQUEST);
 
-    await h.issuer.issue({
-      legalEntityId: ENTITY,
+    const note: Invoice = await h.issuer.credit({
       issuedOn: ISSUED_ON,
-      draft: (number) =>
-        Invoice.creditNote({
-          id: "cn_1",
-          number,
-          issuedOn: ISSUED_ON,
-          corrected,
-          priorCreditNotes: [],
-          orders: [],
-          lines,
-          vat: breakdownOf(lines),
-        }),
+      corrected,
+      priorCreditNotes: [],
+      orders: [],
+      amountCents: 500,
     });
 
     // Q3 ne prévient qu'à l'émission d'une facture : l'avoir n'écrit pas
     // `invoice.issued`, mais le sien, qui fait rendre son PDF (E3b).
     expect(h.durable.facts.map((fact) => fact.key)).toEqual([
       `invoice.issued:${corrected.id}`,
-      "invoice.credit_note_issued:cn_1",
+      `invoice.credit_note_issued:${note.id}`,
     ]);
+    expect(note.totalTtcCents).toBe(500);
     expect(h.events.traced[1]?.journalFact()).toMatchObject({
       type: "invoice.credit_note_issued",
-      subjectId: "cn_1",
+      subjectId: note.id,
       payload: {
         subjectLabel: "FA-LFD-2026-000002",
         correctedInvoice: { id: corrected.id, name: "FA-LFD-2026-000001" },
@@ -167,31 +166,33 @@ describe("InvoiceIssuer — numéroter, écrire, journaliser en une transaction"
     });
   });
 
-  it("n'écrit rien quand l'agrégat refuse la pièce numérotée", async () => {
+  /** Un refus levé après la numérotation avorterait la transaction de l'appelant. */
+  it("refuse la demande avant de prendre un numéro, et n'écrit rien", async () => {
     const h = harness();
 
-    await expect(
-      h.issuer.issue({
-        legalEntityId: ENTITY,
-        issuedOn: ISSUED_ON,
-        draft: (number) => Invoice.issue(issueInput({ number, buyer: null })),
-      }),
-    ).rejects.toBeInstanceOf(InvoiceIssuanceBlockedError);
+    await expect(h.issuer.issue(requestOf(issueInput({ buyer: null })))).rejects.toBeInstanceOf(
+      InvoiceRequestRefusedError,
+    );
+    expect(h.steps.log).toEqual(["uow:begin"]);
     expect(h.invoices.inserted).toEqual([]);
     expect(h.events.traced).toEqual([]);
     expect(h.durable.facts).toEqual([]);
   });
 
-  /** Le numéro a été pris pour une séquence : une pièce d'une autre entité ne la consomme pas. */
-  it("refuse une pièce d'une autre entité ou d'un autre jour que le numéro pris", async () => {
+  it("refuse un avoir au-delà de la facture avant de prendre un numéro", async () => {
     const h = harness();
+    const corrected = await h.issuer.issue(CARD_REQUEST);
+    const before = h.steps.log.length;
 
     await expect(
-      h.issuer.issue({ legalEntityId: "autre", issuedOn: ISSUED_ON, draft }),
-    ).rejects.toBeInstanceOf(InvoiceAssemblyError);
-    await expect(
-      h.issuer.issue({ legalEntityId: ENTITY, issuedOn: "2026-09-29", draft }),
-    ).rejects.toBeInstanceOf(InvoiceAssemblyError);
-    expect(h.invoices.inserted).toEqual([]);
+      h.issuer.credit({
+        issuedOn: ISSUED_ON,
+        corrected,
+        priorCreditNotes: [],
+        orders: [],
+        amountCents: corrected.totalTtcCents + 1,
+      }),
+    ).rejects.toBeInstanceOf(CreditNoteRequestRefusedError);
+    expect(h.steps.log.length).toBe(before);
   });
 });

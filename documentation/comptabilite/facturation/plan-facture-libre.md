@@ -79,8 +79,8 @@ comptable.
   obligatoire, une unité, une quantité en millièmes, un PU en millicentimes,
   un taux, un HT en centimes, une remise facultative (`priceDiscount`).
 - **L'acheteur** (`StatementBuyer`, `billing-statement.ts:58`) porte un
-  `companyId` obligatoire et un SIREN que `buyerBlockers` exige
-  (`invoice-issuance-blockers.ts:245`) ; la TVA intracom l'est selon la forme
+  `companyId` obligatoire et un SIREN que `buyerRefusals` exige
+  (`invoice-request-refusals.ts:144`) ; la TVA intracom l'est selon la forme
   juridique (`vatNumberRequired`). En base, `invoice.payer_company_id` est
   `NOT NULL` (migration `20261008190000_la_facture_emise`) : c'est la clé de
   « ses factures ».

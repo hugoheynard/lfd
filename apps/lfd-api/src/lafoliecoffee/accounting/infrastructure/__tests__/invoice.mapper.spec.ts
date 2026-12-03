@@ -32,11 +32,9 @@ function dateOf(value: string | Date | null | undefined): Date | null {
   return value === null || value === undefined ? null : new Date(value);
 }
 
-/** La ligne que la base rendrait après `create` — bons et pièces citées dans leur rang d'écriture. */
+/** La ligne que la base rendrait après `create` — pièces citées dans leur rang d'écriture. */
 function rowOf(invoice: Invoice, correctsNumber: string | null = null): InvoiceRow {
   const data = toInvoiceCreate(invoice);
-  const created = data.orders?.create;
-  const orders = Array.isArray(created) ? created : [];
   const cited = data.references?.create;
   const references = Array.isArray(cited) ? cited : [];
   return {
@@ -69,9 +67,6 @@ function rowOf(invoice: Invoice, correctsNumber: string | null = null): InvoiceR
     budgetCommitmentNumber: data.budgetCommitmentNumber ?? null,
     budgetCommitmentServiceCode: data.budgetCommitmentServiceCode ?? null,
     createdAt: new Date(0),
-    orders: orders
-      .map((order) => ({ orderId: order.orderId, position: order.position }))
-      .sort((a, b) => a.position - b.position),
     references: references
       .map((cited) => ({
         invoiceId: data.id,
@@ -168,7 +163,6 @@ describe("invoice.mapper — la livraison offerte figée (plan livraison offerte
     issueInput({
       orders: [
         {
-          orderId: "o_1",
           reference: "ORD-001",
           receivedOn: "2026-09-12",
           freeDelivery: {
@@ -177,16 +171,16 @@ describe("invoice.mapper — la livraison offerte figée (plan livraison offerte
             label: { fr: "Client fidèle", en: "Loyal customer", it: "Cliente fedele" },
           },
         },
-        { orderId: "o_2", reference: "ORD-002", receivedOn: "2026-09-13" },
+        { reference: "ORD-002", receivedOn: "2026-09-13" },
       ],
     }),
   );
 
   it("l'écrit sur le bon qui l'a, NULL sur l'autre, et la relit à l'identique", () => {
-    const created = toInvoiceCreate(offered).orders?.create;
-    const orders = Array.isArray(created) ? created : [];
+    const created = toInvoiceCreate(offered).references?.create;
+    const references = Array.isArray(created) ? created : [];
 
-    expect(orders.map((order) => order.freeDelivery)).toEqual([
+    expect(references.map((cited) => cited.freeDelivery)).toEqual([
       {
         waivedCents: 2_400,
         waivedTtcCents: null,
@@ -250,13 +244,12 @@ describe("invoice.mapper — les pièces citées (`invoice_reference`, plan bloc
     issueInput({
       orders: [
         {
-          orderId: "o_1",
           reference: "ORD-001",
           receivedOn: "2026-09-12",
           deliveryNoteNumbers: ["BL-1", "BL-2"],
           externalOrderNumber: "PO-778",
         },
-        { orderId: "o_2", reference: "ORD-002", receivedOn: "2026-09-13" },
+        { reference: "ORD-002", receivedOn: "2026-09-13" },
       ],
     }),
   );
@@ -276,7 +269,7 @@ describe("invoice.mapper — les pièces citées (`invoice_reference`, plan bloc
     ]);
   });
 
-  it("relit ce qui s'imprime dans la pièce citée, la commande dans le bon", () => {
+  it("relit ce qui s'imprime dans la pièce citée", () => {
     const row = rowOf(cited);
     const references = row.references.map((reference) => ({
       ...reference,
@@ -285,24 +278,15 @@ describe("invoice.mapper — les pièces citées (`invoice_reference`, plan bloc
 
     const orders = toInvoice({ ...row, references }).toState().orders;
 
-    expect(orders.map((order) => [order.orderId, order.reference])).toEqual([
-      ["o_1", "ORD-001-cité"],
-      ["o_2", "ORD-002-cité"],
-    ]);
+    expect(orders.map((order) => order.reference)).toEqual(["ORD-001-cité", "ORD-002-cité"]);
   });
 
-  it("refuse un bon sans pièce citée plutôt que de deviner ce qu'elle imprime", () => {
+  it("relit les pièces citées dans leur rang, quel que soit l'ordre où la base les rend", () => {
     const row = rowOf(cited);
 
-    expect(() => toInvoice({ ...row, references: row.references.slice(1) })).toThrow(
-      UnreadableInvoiceError,
-    );
-  });
+    const orders = toInvoice({ ...row, references: [...row.references].reverse() }).toState()
+      .orders;
 
-  it("refuse une pièce citée dont le rang n'a pas de bon", () => {
-    const row = rowOf(cited);
-    const references = row.references.map((reference) => ({ ...reference, position: 7 }));
-
-    expect(() => toInvoice({ ...row, references })).toThrow(UnreadableInvoiceError);
+    expect(orders.map((order) => order.reference)).toEqual(["ORD-001", "ORD-002"]);
   });
 });

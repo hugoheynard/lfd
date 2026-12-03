@@ -85,15 +85,20 @@ export class InvoicePaymentTerms {
 
   /** Les mentions encore à renseigner, nommées pour du personnel. */
   missing(): readonly string[] {
-    const missing: string[] = [];
+    return this.missingTerms().map((term) => PAYMENT_TERM_LABELS[term]);
+  }
+
+  /** Les mentions absentes, par code : ce que la demande refusée porte. */
+  missingTerms(): readonly PaymentTermCode[] {
+    const missing: PaymentTermCode[] = [];
     if (this.latePenaltyRateBasisPoints === null) {
-      missing.push("le taux des pénalités de retard");
+      missing.push("late_penalty_rate");
     }
     if (this.recoveryIndemnityCents === null) {
-      missing.push("l'indemnité forfaitaire de recouvrement");
+      missing.push("recovery_indemnity");
     }
     if (this.earlyPaymentDiscount === null) {
-      missing.push("les conditions d'escompte pour paiement anticipé");
+      missing.push("early_payment_discount");
     }
     return missing;
   }
@@ -143,3 +148,13 @@ function discountText(raw: string | null): string | null {
   }
   return trimmed;
 }
+
+/** Une mention de paiement, par son code. */
+export type PaymentTermCode = "late_penalty_rate" | "recovery_indemnity" | "early_payment_discount";
+
+/** Ce que la fiche et les refus disent d'une mention absente. */
+export const PAYMENT_TERM_LABELS: Readonly<Record<PaymentTermCode, string>> = {
+  late_penalty_rate: "le taux des pénalités de retard",
+  recovery_indemnity: "l'indemnité forfaitaire de recouvrement",
+  early_payment_discount: "les conditions d'escompte pour paiement anticipé",
+};

@@ -1,19 +1,17 @@
-import { InvoiceAssemblyError, InvoiceIssuanceBlockedError } from "../errors/invoice-errors.js";
+import { InvoiceAssemblyError } from "../errors/invoice-errors.js";
+import { InvoiceRequestRefusedError } from "../errors/invoice-request-refused.error.js";
 import {
-  invoiceIssuanceBlockers,
+  buyerRefusals,
+  publicCommitmentRefusals,
+  publicPayerMeansRefusals,
+  sellerRefusals,
+  type InvoiceRequestRefusal,
   type InvoiceSellerFacts,
-} from "../services/invoice-issuance-blockers.js";
-import {
-  publicPayerMeansBlockers,
   type InvoiceSettlementKind,
-} from "../services/public-payer-means-blocker.js";
-import {
-  publicCommitmentBlockers,
   type PayerCommitmentRequirement,
-} from "../services/public-commitment-blocker.js";
+} from "../services/invoice-request-refusals.js";
 import type { InvoiceBudgetCommitment } from "../value-objects/invoice-budget-commitment.js";
 import type { InvoiceNumber } from "../value-objects/invoice-number.js";
-import type { InvoiceIssuanceBlocker } from "../services/invoice-issuance-blockers.js";
 import type { InvoiceBuyer, InvoiceMentions, InvoiceSeller } from "./invoice.types.js";
 
 /** Les parties d'une facture qu'on a le droit d'émettre. */
@@ -30,24 +28,23 @@ export interface InvoiceBudget {
 }
 
 /**
- * Les manques des parties d'une facture, sans rien écrire : le vendeur et
- * l'acheteur par `invoiceIssuanceBlockers` (E0), le moyen d'un payeur public
- * par `publicPayerMeansBlockers`, son engagement exigé par
- * `publicCommitmentBlockers` (E7). Les gardes de bons n'y sont pas : elles
- * sont jugées par l'application, qui réunit les deux listes, celle-ci
- * d'abord (`plan-bloc-invoicing.md`, § 3.5).
+ * Les refus des parties d'une facture, sans rien écrire : le vendeur, puis
+ * l'acheteur, le moyen d'un payeur public, et son engagement. Les gardes de
+ * bons n'y sont pas : elles sont jugées par l'application, qui réunit les
+ * deux listes, celle-ci d'abord (`plan-bloc-invoicing.md`, § 3.5).
  */
-export function partyBlockers(
+export function partyRefusals(
   sellerFacts: InvoiceSellerFacts | null,
   buyer: InvoiceBuyer | null,
   settlement: InvoiceSettlementKind,
   budget: InvoiceBudget,
   references: readonly string[],
-): readonly InvoiceIssuanceBlocker[] {
+): readonly InvoiceRequestRefusal[] {
   return [
-    ...invoiceIssuanceBlockers(sellerFacts, buyer),
-    ...publicPayerMeansBlockers(buyer, settlement),
-    ...publicCommitmentBlockers(
+    ...sellerRefusals(sellerFacts),
+    ...buyerRefusals(buyer),
+    ...publicPayerMeansRefusals(buyer, settlement),
+    ...publicCommitmentRefusals(
       buyer?.name ?? "",
       budget.requirement,
       budget.commitment,
@@ -57,11 +54,11 @@ export function partyBlockers(
 }
 
 /**
- * Juge les parties par {@link partyBlockers} et refuse en citant TOUS les
- * manques — l'écran du dossier et l'émission disent la même chose. Rien
+ * Juge les parties par {@link partyRefusals} et refuse en citant TOUS les
+ * manques, par codes — l'écran du dossier et l'émission disent la même chose. Rien
  * n'est comblé : un SIREN vide ou un taux absent arrêtent l'émission.
  *
- * @throws {InvoiceIssuanceBlockedError} au moins un manque.
+ * @throws {InvoiceRequestRefusedError} au moins un manque.
  * @throws {InvoiceAssemblyError} le vendeur figé n'est pas l'entité jugée, ou
  *         le numéro ne porte pas le préfixe de l'entité.
  */
@@ -75,9 +72,9 @@ export function issuableParties(
   budget: InvoiceBudget,
 ): IssuableParties {
   const legalEntityId = seller.legalEntityId;
-  const blockers = partyBlockers(sellerFacts, buyer, settlement, budget, references);
-  if (blockers.length > 0 || sellerFacts === null || buyer === null) {
-    throw new InvoiceIssuanceBlockedError(blockers);
+  const refusals = partyRefusals(sellerFacts, buyer, settlement, budget, references);
+  if (refusals.length > 0 || sellerFacts === null || buyer === null) {
+    throw new InvoiceRequestRefusedError(refusals);
   }
   if (sellerFacts.legalEntityId !== legalEntityId) {
     throw new InvoiceAssemblyError(number.value, "le vendeur figé n'est pas l'entité émettrice");
@@ -94,7 +91,7 @@ export function issuableParties(
 function mentionsOf(number: string, facts: InvoiceSellerFacts): InvoiceMentions {
   const terms = facts.paymentTerms;
   const { latePenaltyRateBasisPoints, recoveryIndemnityCents, earlyPaymentDiscount } = terms;
-  // Inatteignable : `invoiceIssuanceBlockers` a refusé toute mention absente.
+  // Inatteignable : `sellerRefusals` a refusé toute mention absente.
   if (
     latePenaltyRateBasisPoints === null ||
     recoveryIndemnityCents === null ||

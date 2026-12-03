@@ -3,7 +3,6 @@ import { Injectable } from "@nestjs/common";
 import { EntityYearInvoices } from "../../../invoicing/channels/readings/entity-year-invoices.js";
 import { InvoiceById } from "../../../invoicing/channels/readings/invoice-by-id.js";
 import { PayerInvoices } from "../../../invoicing/channels/readings/payer-invoices.js";
-import { PrismaService } from "../../../platform/database/prisma.service.js";
 import type { Invoice } from "../domain/entities/invoice.js";
 import { InvoiceReader } from "../domain/ports/invoice.reader.js";
 import { invoiceOfRecord, invoicesOfRecords } from "./invoice-records.js";
@@ -17,7 +16,6 @@ import { invoiceOfRecord, invoicesOfRecords } from "./invoice-records.js";
 @Injectable()
 export class PrismaInvoiceReader extends InvoiceReader {
   constructor(
-    private readonly prisma: PrismaService,
     private readonly invoiceById: InvoiceById,
     private readonly payerInvoices: PayerInvoices,
     private readonly entityYearInvoices: EntityYearInvoices,
@@ -26,15 +24,15 @@ export class PrismaInvoiceReader extends InvoiceReader {
   }
 
   async byId(invoiceId: string): Promise<Invoice | null> {
-    return invoiceOfRecord(this.prisma, await this.invoiceById.byId(invoiceId));
+    return invoiceOfRecord(await this.invoiceById.byId(invoiceId));
   }
 
   async byPayer(payerCompanyId: string): Promise<readonly Invoice[]> {
     const records = await this.payerInvoices.of({ payerRef: payerCompanyId, alsoIds: [] });
-    return invoicesOfRecords(this.prisma, records);
+    return invoicesOfRecords(records);
   }
 
   async byEntityAndYear(legalEntityId: string, year: number): Promise<readonly Invoice[]> {
-    return invoicesOfRecords(this.prisma, await this.entityYearInvoices.of(legalEntityId, year));
+    return invoicesOfRecords(await this.entityYearInvoices.of(legalEntityId, year));
   }
 }

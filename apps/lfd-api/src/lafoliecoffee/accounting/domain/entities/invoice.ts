@@ -4,9 +4,11 @@ import {
   InvalidInvoiceError,
   InvoiceDocumentAlreadyAttachedError,
 } from "../errors/invoice-errors.js";
-import type { InvoiceSellerFacts } from "../services/invoice-issuance-blockers.js";
-import type { InvoiceSettlementKind } from "../services/public-payer-means-blocker.js";
-import type { PayerCommitmentRequirement } from "../services/public-commitment-blocker.js";
+import {
+  settlementKindOf,
+  type InvoiceSellerFacts,
+  type PayerCommitmentRequirement,
+} from "../services/invoice-request-refusals.js";
 import type { InvoiceBudgetCommitment } from "../value-objects/invoice-budget-commitment.js";
 import { InvoiceNumber } from "../value-objects/invoice-number.js";
 import {
@@ -29,10 +31,8 @@ import { assertDocumentLines, assertStoredLines } from "./invoice-document-invar
 import type { InvoiceDocumentLine } from "./invoice-document.types.js";
 import { distinctDeliveryAddress, issuableParties } from "./invoice-parties.js";
 import {
-  BANK_CARD,
   COMMERCIAL_INVOICE,
   CREDIT_NOTE,
-  SEPA_CREDIT_TRANSFER,
   INVOICE_BODY_V2,
   type InvoiceBuyer,
   type InvoiceOrderReference,
@@ -110,12 +110,12 @@ export class Invoice {
   ) {}
 
   /**
-   * Émet une facture. Les parties et les bons sont jugés par
-   * `partyBlockers` AVANT tout le reste (les gardes de bons, l'application) :
-   * un manque se dit en premier, et en entier.
+   * Émet une facture. Les parties sont jugées par `partyRefusals` AVANT tout
+   * le reste — les gardes de bons l'ont été par l'application : un manque se
+   * dit en premier, et en entier.
    *
-   * @throws {InvoiceIssuanceBlockedError} un manque nommé (vendeur, préfixe,
-   *         mentions, acheteur, bon sans date de livraison).
+   * @throws {InvoiceRequestRefusedError} un manque, par code (vendeur, préfixe,
+   *         mentions, acheteur, payeur public).
    * @throws {InvalidInvoiceError} date, ligne ou bon mal formé.
    * @throws {InvoiceTotalsMismatchError} la ventilation ne se recompose pas.
    * @throws {InvoiceOrdersPretaxMismatchError} les HT des bons ne font pas la base imposable.
@@ -296,12 +296,4 @@ export class Invoice {
       documentSha256: this.documentSha256Value,
     };
   }
-}
-
-/** Ce que le filet du payeur public lit du moyen de la facture. */
-export function settlementKindOf(means: InvoicePaymentMeans | null): InvoiceSettlementKind {
-  if (means?.code === SEPA_CREDIT_TRANSFER) {
-    return "transfer";
-  }
-  return means?.code === BANK_CARD ? "card" : "other";
 }

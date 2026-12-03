@@ -12,6 +12,7 @@ import type { Invoice } from "../../domain/entities/invoice.js";
 import { InvoiceNoticeEvent } from "../../domain/events/invoice.events.js";
 import { InvoiceMailOrigins } from "../../domain/ports/invoice-mail-origins.js";
 import { InvoicePeriodsReader } from "../../domain/ports/invoice-periods.reader.js";
+import { InvoiceOrderIdsReader } from "../../domain/ports/invoice-order-links.js";
 import { InvoiceSiteContactsReader } from "../../domain/ports/invoice-site-contacts.reader.js";
 import { InvoiceReader } from "../../domain/ports/invoice.reader.js";
 import { PayerNoticeContactsReader } from "../../domain/ports/payer-notice-contacts.reader.js";
@@ -47,6 +48,8 @@ interface NoticeSubject {
   readonly invoice: Invoice;
   readonly content: Omit<InvoiceIssuedMailData, "document">;
   readonly recipients: readonly InvoiceRecipient[];
+  /** Ses commandes, par rang (`invoice_order`). */
+  readonly orderIds: readonly string[];
 }
 
 /**
@@ -78,6 +81,7 @@ export class InvoiceNoticeSender {
     private readonly periods: InvoicePeriodsReader,
     private readonly payers: PayerNoticeContactsReader,
     private readonly sites: InvoiceSiteContactsReader,
+    private readonly orderIds: InvoiceOrderIdsReader,
     private readonly origins: InvoiceMailOrigins,
     private readonly clock: Clock,
     private readonly events: DomainEventPublisher,
@@ -101,7 +105,7 @@ export class InvoiceNoticeSender {
     if (subject === null) {
       return null;
     }
-    const { invoice, content, recipients } = subject;
+    const { invoice, content, recipients, orderIds } = subject;
     const key = document === null ? null : invoice.toState().documentKey;
     const data = {
       ...content,
@@ -119,7 +123,7 @@ export class InvoiceNoticeSender {
           template: TEMPLATE,
           to: recipient.email,
           data,
-          subjects: invoiceMailSubjects(invoice),
+          subjects: invoiceMailSubjects(invoice, orderIds),
           idempotencyKey: `invoice.notice:${invoice.id}:${recipient.id}`,
         });
       }
@@ -153,7 +157,7 @@ export class InvoiceNoticeSender {
     if (subject === null) {
       return null;
     }
-    const { invoice, content, recipients } = subject;
+    const { invoice, content, recipients, orderIds } = subject;
     if (recipients.length === 0) {
       return { recipients, failure: NO_RECIPIENT };
     }
@@ -170,7 +174,12 @@ export class InvoiceNoticeSender {
               pdfStored: { store: "customer-documents" as const, key },
             },
     };
-    const failure = await this.sendEach(data, recipients, resendId, invoiceMailSubjects(invoice));
+    const failure = await this.sendEach(
+      data,
+      recipients,
+      resendId,
+      invoiceMailSubjects(invoice, orderIds),
+    );
     await this.uow.run(async () => {
       await this.journal(invoice, recipients, failure, true);
       if (failure === null) {
@@ -201,7 +210,8 @@ export class InvoiceNoticeSender {
     if (content === null) {
       return null;
     }
-    return { invoice, content, recipients: await this.recipientsOf(invoice) };
+    const orderIds = (await this.orderIds.orderIdsOf([invoice.id])).get(invoice.id) ?? [];
+    return { invoice, content, orderIds, recipients: await this.recipientsOf(invoice, orderIds) };
   }
 
   /** Les mots de l'e-mail ; `null` pour un avoir (Q3 ne prévient qu'à la facture). */
@@ -225,14 +235,13 @@ export class InvoiceNoticeSender {
     return { ...content, locale: DEFAULT_MAIL_LOCALE };
   }
 
-  private async recipientsOf(invoice: Invoice): Promise<readonly InvoiceRecipient[]> {
-    const state = invoice.toState();
-    const payerId = state.buyer.companyId;
+  private async recipientsOf(
+    invoice: Invoice,
+    orderIds: readonly string[],
+  ): Promise<readonly InvoiceRecipient[]> {
+    const payerId = invoice.toState().buyer.companyId;
     const payer = (await this.payers.contactsOf([payerId])).get(payerId);
-    const sites = await this.sites.billingContactsOf(
-      state.orders.map((order) => order.orderId),
-      payerId,
-    );
+    const sites = await this.sites.billingContactsOf(orderIds, payerId);
     return invoiceNoticeRecipients(payer, sites);
   }
 
@@ -272,11 +281,14 @@ export class InvoiceNoticeSender {
  * de ses commandes — la fiche d'une commande retrouve ainsi sa facture (plan
  * `le-sujet-des-e-mails.md`, règle 2).
  */
-export function invoiceMailSubjects(invoice: Invoice): readonly MailSubject[] {
+export function invoiceMailSubjects(
+  invoice: Invoice,
+  orderIds: readonly string[],
+): readonly MailSubject[] {
   const state = invoice.toState();
   return [
     { type: "invoice", id: state.id },
     { type: "company", id: state.buyer.companyId },
-    ...state.orders.map((order) => ({ type: "order" as const, id: order.orderId })),
+    ...orderIds.map((id) => ({ type: "order" as const, id })),
   ];
 }

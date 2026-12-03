@@ -1,4 +1,5 @@
 import { DomainError } from "../../../../../platform/shared/errors/app-error.js";
+import { linkedOrderIds } from "../../services/__tests__/invoice-issuer-doubles.js";
 
 /** Le refus que la commande lève sur un numéro mal formé (`InvalidBudgetCommitmentError`). */
 class MalformedNumberError extends DomainError {
@@ -62,7 +63,7 @@ describe("ReceivePeriodQuoteCommitmentHandler — l'engagement reçu", () => {
       issuedOn: "2026-11-03",
       dueOn: "2026-12-03",
     });
-    expect(state?.orders.map((order) => order.orderId)).toEqual(["a", "b"]);
+    expect(linkedOrderIds(w.invoices.inserted[0])).toEqual(["a", "b"]);
     expect(w.quotes.quotes.get(w.quote.id)).toMatchObject({ state: "invoiced", invoiceId });
     const [outcome] = [...w.outcomes.rows.values()];
     expect(outcome).toMatchObject({
@@ -208,10 +209,13 @@ describe("ReceivePeriodQuoteCommitmentHandler — la référence de commande du 
     await receive(w);
 
     const state = w.invoices.inserted[0]?.toState();
-    expect(state?.orders.map((order) => [order.orderId, order.externalOrderNumber])).toEqual([
-      ["a", "PO-2026-0778"],
-      ["b", undefined],
-    ]);
+    const orderIds = linkedOrderIds(w.invoices.inserted[0]);
+    expect(state?.orders.map((order, rank) => [orderIds[rank], order.externalOrderNumber])).toEqual(
+      [
+        ["a", "PO-2026-0778"],
+        ["b", undefined],
+      ],
+    );
     const pretax = state?.orders.map((order) => order.pretaxCents ?? Number.NaN) ?? [];
     expect(pretax.reduce((total, cents) => total + cents, 0)).toBe(state?.vat.taxableBaseCents);
   });

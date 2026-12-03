@@ -13,14 +13,12 @@ import { breakdownOf, issueInput, line, LINES } from "./invoice-fixtures.js";
 
 const VAT = breakdownOf(LINES);
 const REFERENCED: InvoiceOrderReference = {
-  orderId: "o_1",
   reference: "ORD-001",
   receivedOn: "2026-09-12",
   externalOrderNumber: "PO-2026-0778",
   pretaxCents: 1_000,
 };
 const UNREFERENCED: InvoiceOrderReference = {
-  orderId: "o_2",
   reference: "ORD-002",
   receivedOn: "2026-09-13",
   pretaxCents: VAT.taxableBaseCents - 1_000,

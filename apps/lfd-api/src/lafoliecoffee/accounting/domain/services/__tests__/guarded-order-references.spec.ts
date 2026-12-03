@@ -1,9 +1,9 @@
-import type { InvoiceOrderReference } from "../../entities/invoice.types.js";
 import {
   ACCOUNT_ORDER_GUARDS,
   CARD_ORDER_GUARDS,
   guardOrders,
   type AccountOrderGuardFacts,
+  type CitedOrder,
 } from "../guarded-order-references.js";
 
 /**
@@ -20,7 +20,7 @@ const CLEAR: AccountOrderGuardFacts = {
   adjustmentPendingSince: null,
 };
 
-function cited(reference: string, receivedOn: string | null = "2026-03-03"): InvoiceOrderReference {
+function cited(reference: string, receivedOn: string | null = "2026-03-03"): CitedOrder {
   return { orderId: `o_${reference}`, reference, receivedOn };
 }
 
@@ -29,7 +29,9 @@ describe("guardOrders — le chemin des bons au compte", () => {
     const guarded = guardOrders([{ cited: cited("ORD-1"), facts: CLEAR }], ACCOUNT_ORDER_GUARDS);
 
     expect(guarded.blockers).toEqual([]);
-    expect(guarded.references).toEqual([cited("ORD-1")]);
+    expect(guarded.cited).toEqual([cited("ORD-1")]);
+    // La pièce citée ne porte pas la commande : `invoice_order` la range (§ 3.5).
+    expect(guarded.references).toEqual([{ reference: "ORD-1", receivedOn: "2026-03-03" }]);
   });
 
   it("🔴 juge les quatre gardes, dans l'ordre de l'émission", () => {
@@ -57,7 +59,7 @@ describe("guardOrders — le chemin des bons au compte", () => {
       ACCOUNT_ORDER_GUARDS,
     );
 
-    expect(Object.keys(guarded.references[0] ?? {}).sort()).toEqual([
+    expect(Object.keys(guarded.cited[0] ?? {}).sort()).toEqual([
       "orderId",
       "receivedOn",
       "reference",

@@ -19,7 +19,9 @@ import { prepareCardInvoice } from "../src/lafoliecoffee/accounting/application/
 import { ISSUE_CARD_INVOICE_ON_BILLING_SETTLED } from "../src/lafoliecoffee/accounting/application/handlers/issue-card-invoice-on-billing-settled.handler.js";
 import { CardInvoicingReader } from "../src/lafoliecoffee/accounting/domain/ports/card-invoicing.reader.js";
 import { CreditorReader } from "../src/lafoliecoffee/accounting/domain/ports/creditor.reader.js";
+import { Invoice } from "../src/lafoliecoffee/accounting/domain/entities/invoice.js";
 import { InvoiceIssuersReader } from "../src/lafoliecoffee/accounting/domain/ports/invoice-issuers.reader.js";
+import { InvoiceSellerSource } from "../src/lafoliecoffee/accounting/domain/ports/invoice-seller-source.js";
 import { StatementBuyerReader } from "../src/lafoliecoffee/accounting/domain/ports/statement-buyer.reader.js";
 import { renderFacturXml } from "../src/lafoliecoffee/accounting/domain/services/facturx-xml.js";
 import { InvoiceNumber } from "../src/lafoliecoffee/accounting/domain/value-objects/invoice-number.js";
@@ -298,7 +300,14 @@ describe("la non-régression du contenu (lot F, § 3.3)", () => {
       }
       // Numéro, identifiant et date d'émission neutralisés : les mêmes des deux côtés.
       const number = InvoiceNumber.compose("LFD", Number(prepared.issuedOn.slice(0, 4)), 1);
-      return renderFacturXml(prepared.draft(number));
+      const { legalEntityId, ...request } = prepared.request.invoice;
+      const seller = await ctx.app.get(InvoiceSellerSource).sellerOf(legalEntityId);
+      if (seller === null) {
+        throw new TypeError("L'entité émettrice de la facture carte doit se relire.");
+      }
+      return renderFacturXml(
+        Invoice.issue({ ...request, number, sellerFacts: seller.facts, seller: seller.seller }),
+      );
     };
 
     expect(await xmlOf(delivered)).toBe(await xmlOf(ordered));

@@ -32,20 +32,17 @@ import {
   invoiceDocumentLinesJson,
   invoiceDocumentLinesOf,
 } from "./invoice-document-json.js";
-import { invoiceFreeDeliveryColumn } from "./invoice-free-delivery.columns.js";
 import {
   citedOrdersOf,
   invoiceReferenceCreates,
-  type InvoiceOrderLink,
   type InvoiceReferenceRow,
 } from "./invoice-reference.columns.js";
 
 /**
- * Ce que la relecture charge : la ligne, ses bons (leur commande), ses pièces
- * citées (ce qui s'imprime), et le numéro de la facture corrigée.
+ * Ce que la relecture charge : la ligne, ses pièces citées (ce qui
+ * s'imprime), et le numéro de la facture corrigée.
  */
 export const INVOICE_ROW_INCLUDE = {
-  orders: { orderBy: { position: "asc" }, select: { orderId: true, position: true } },
   references: { orderBy: { position: "asc" } },
   corrects: { select: { number: true } },
 } as const satisfies Prisma.InvoiceInclude;
@@ -53,10 +50,9 @@ export const INVOICE_ROW_INCLUDE = {
 export type InvoiceRow = Prisma.InvoiceGetPayload<{ include: typeof INVOICE_ROW_INCLUDE }>;
 
 /**
- * Ce que la relecture lit d'une pièce : ses colonnes, ses bons (leur
- * commande), ses pièces citées, et le numéro de la pièce corrigée. Une ligne
- * Prisma (`InvoiceRow`) la satisfait, comme une pièce du canal de la facture
- * complétée de ses bons (`invoice-records.ts`).
+ * Ce que la relecture lit d'une pièce : ses colonnes, ses pièces citées, et
+ * le numéro de la pièce corrigée. Une ligne Prisma (`InvoiceRow`) la
+ * satisfait, comme une pièce du canal de la facture (`invoice-records.ts`).
  */
 export interface InvoiceSource {
   readonly id: string;
@@ -81,7 +77,6 @@ export interface InvoiceSource {
   readonly bodyVersion: number;
   readonly documentKey: string | null;
   readonly documentSha256: string | null;
-  readonly orders: readonly InvoiceOrderLink[];
   readonly references: readonly InvoiceReferenceRow[];
 }
 
@@ -140,22 +135,8 @@ export function toInvoiceCreate(invoice: Invoice): Prisma.InvoiceUncheckedCreate
     bodyVersion: INVOICE_BODY_VERSION_V2,
     documentKey: state.documentKey,
     documentSha256: state.documentSha256,
-    orders: {
-      create: state.orders.map((order, position) => ({
-        position,
-        orderId: order.orderId,
-        orderNumber: order.reference,
-        receivedOn: order.receivedOn === null ? null : dayColumn(order.receivedOn),
-        deliveryNoteNumbers: [...(order.deliveryNoteNumbers ?? [])],
-        freeDelivery: invoiceFreeDeliveryColumn(order.freeDelivery),
-        // Figés à l'INSERT, tenus par `invoice_order_immutable` (§ 5) ; le HT
-        // est NULL sur un avoir (§ 5), qui ne le porte pas.
-        externalOrderNumber: order.externalOrderNumber ?? null,
-        pretaxCents: order.pretaxCents ?? null,
-      })),
-    },
-    // Écrites dans la même transaction que les bons : le déclencheur de
-    // transition n'a alors rien à faire.
+    // `invoice_order` est écrit par l'application dans la même transaction,
+    // au même rang : le déclencheur de transition n'a alors rien à faire.
     references: { create: invoiceReferenceCreates(state.orders) },
   };
 }
@@ -223,7 +204,7 @@ function toInvoiceHead(row: InvoiceSource): InvoiceHead {
       row.deliveryAddress === null
         ? null
         : read(addressLinesSchema, row.deliveryAddress, "delivery_address"),
-    orders: citedOrdersOf(row.id, row.orders, row.references),
+    orders: citedOrdersOf(row.id, row.references),
     vat: read(vatBreakdownSchema, row.vatBreakdown, "vat_breakdown"),
     mentions: read(invoiceMentionsSchema, row.mentions, "mentions"),
     paymentMeans:

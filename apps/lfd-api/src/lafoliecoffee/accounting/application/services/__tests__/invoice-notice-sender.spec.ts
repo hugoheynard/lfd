@@ -1,4 +1,5 @@
 import type { NoticeAddress } from "../../../domain/services/collection-notice-recipient.js";
+import { linkOrders, MemoryInvoiceOrderIds } from "./invoice-issuer-doubles.js";
 import { Buffer } from "node:buffer";
 
 import {
@@ -54,12 +55,15 @@ class FixedOrigins extends InvoiceMailOrigins {
 }
 
 function monthly(transfer = false): Invoice {
-  return Invoice.issue(
-    issueInput({
-      paymentMeans: transfer
-        ? { code: SEPA_CREDIT_TRANSFER }
-        : { code: "59", mandateReference: "RUM-PORT-1" },
-    }),
+  return linkOrders(
+    Invoice.issue(
+      issueInput({
+        paymentMeans: transfer
+          ? { code: SEPA_CREDIT_TRANSFER }
+          : { code: "59", mandateReference: "RUM-PORT-1" },
+      }),
+    ),
+    ["o_1", "o_2"],
   );
 }
 
@@ -97,6 +101,7 @@ function setup(
       ]),
     ),
     sites,
+    new MemoryInvoiceOrderIds(),
     new FixedOrigins(options.origin === undefined ? "https://boutique.test" : options.origin),
     new FixedClock(NOW),
     events,

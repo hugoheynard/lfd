@@ -4,12 +4,9 @@ import { PrintableIdentity } from "../../../legal-entities/channels/readings/pri
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { currentTransaction } from "../../../platform/database/transaction.store.js";
 import { TechnicalError } from "../../../platform/shared/errors/app-error.js";
-import {
-  InvoiceIssuanceBlockedError,
-  InvoiceIssuedBeforePreviousError,
-} from "../domain/errors/invoice-errors.js";
+import { InvoiceIssuedBeforePreviousError } from "../domain/errors/invoice-errors.js";
 import { InvoiceIssuerMissingError } from "../domain/errors/entity-settings-errors.js";
-import { invoicePrefixMissingBlocker } from "../domain/services/invoice-issuance-blockers.js";
+import { InvoiceRequestRefusedError } from "../domain/errors/invoice-request-refused.error.js";
 import { InvoiceNumbering } from "../domain/ports/invoice-numbering.js";
 import { InvoiceNumber } from "../domain/value-objects/invoice-number.js";
 
@@ -90,7 +87,7 @@ export class PrismaInvoiceNumbering extends InvoiceNumbering {
   }
 
   /**
-   * @throws {InvoiceIssuanceBlockedError} l'entité n'a pas de préfixe — aucun rang pris.
+   * @throws {InvoiceRequestRefusedError} `invoice_prefix_missing` : l'entité n'a pas de préfixe — aucun rang pris.
    * @throws {InvoiceIssuerMissingError} l'entité existe sans sa ligne de facturation.
    */
   private async lockedPrefix(legalEntityId: string): Promise<string> {
@@ -109,6 +106,8 @@ export class PrismaInvoiceNumbering extends InvoiceNumbering {
     if (issuer === undefined) {
       throw new InvoiceIssuerMissingError(legalEntityId);
     }
-    throw new InvoiceIssuanceBlockedError([invoicePrefixMissingBlocker(entity.name)]);
+    throw new InvoiceRequestRefusedError([
+      { code: "invoice_prefix_missing", entityName: entity.name },
+    ]);
   }
 }

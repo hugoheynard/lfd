@@ -1,4 +1,5 @@
 import { InvoiceIssuanceBlockedError } from "../../errors/invoice-errors.js";
+import { saidIssue } from "../../services/__tests__/guarded-fixtures.js";
 import { renderFacturXml } from "../../services/facturx-xml.js";
 import { budgetCommitmentLines } from "../../services/invoice-pdf-header.js";
 import { InvoiceNumber } from "../../value-objects/invoice-number.js";
@@ -16,7 +17,7 @@ const ARMY = { number: "1300012345", serviceCode: "SERV-RH-01" };
 const PUBLIC_BUYER = { ...BUYER, legalForm: "public_state" };
 
 function publicInvoice(): Invoice {
-  return Invoice.issue(
+  return saidIssue(
     issueInput({
       buyer: PUBLIC_BUYER,
       paymentMeans: { code: SEPA_CREDIT_TRANSFER },
@@ -32,7 +33,7 @@ describe("Invoice — l'engagement budgétaire figé à l'émission", () => {
   });
 
   it("une facture sans engagement n'en porte pas", () => {
-    expect(Invoice.issue(issueInput()).toState().budgetCommitment).toBeNull();
+    expect(saidIssue(issueInput()).toState().budgetCommitment).toBeNull();
   });
 
   it("BT-10 est le premier fils de l'accord, BT-13 suit l'acheteur (ordre du XSD)", () => {
@@ -49,7 +50,7 @@ describe("Invoice — l'engagement budgétaire figé à l'émission", () => {
   });
 
   it("sans engagement, ni BT-10 ni BT-13", () => {
-    const xml = renderFacturXml(Invoice.issue(issueInput()));
+    const xml = renderFacturXml(saidIssue(issueInput()));
 
     expect(xml).not.toContain("BuyerReference");
     expect(xml).not.toContain("BuyerOrderReferencedDocument");
@@ -89,7 +90,7 @@ describe("Invoice — le filet `public_commitment_missing` (E7)", () => {
     serviceCodeRequired: boolean;
   }): () => Invoice {
     return () =>
-      Invoice.issue(
+      saidIssue(
         issueInput({
           buyer: PUBLIC_BUYER,
           paymentMeans: { code: SEPA_CREDIT_TRANSFER },
@@ -112,7 +113,7 @@ describe("Invoice — le filet `public_commitment_missing` (E7)", () => {
 
   it("refuse un code service exigé et absent", () => {
     const issue = () =>
-      Invoice.issue(
+      saidIssue(
         issueInput({
           buyer: PUBLIC_BUYER,
           paymentMeans: { code: SEPA_CREDIT_TRANSFER },

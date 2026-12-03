@@ -54,7 +54,7 @@ flowchart LR
   refuse tout statut autre que `active` (`company_inactive`). La boutique,
   elle, passe par `accountStanding`.
 - **La facture exige un SIREN et une adresse** :
-  `accounting/domain/services/invoice-issuance-blockers.ts:246`
+  `accounting/domain/services/invoice-request-refusals.ts:144`
   (`buyer_siren_missing`) et `:271` (`buyer_address_missing`).
 - **Le mode de facturation** : aucune ligne `payer_billing_mode` = mensuel
   (`billing-mode.prisma:30`) ; rien à écrire à l'ouverture.

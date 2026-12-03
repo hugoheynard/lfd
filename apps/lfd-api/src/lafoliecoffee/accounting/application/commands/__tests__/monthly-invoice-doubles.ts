@@ -2,6 +2,7 @@ import {
   OrderDeliveryHistoryReader,
   type OrderDeliveryStopFact,
 } from "../../../../../delivery/channels/commerce/index.js";
+import { linkedOrderIds } from "../../services/__tests__/invoice-issuer-doubles.js";
 import {
   OrderHandoverHistoryReader,
   type OrderHandoverHistoryFact,
@@ -84,11 +85,7 @@ export class FakeMonthlyReader extends MonthlyInvoicingReader {
   }
   uninvoicedOrders(from: Date, to: Date): Promise<readonly InvoiceableOrder[]> {
     this.asked.push({ from, to });
-    const taken = new Set(
-      this.invoices.inserted.flatMap((invoice) =>
-        invoice.toState().orders.map((order) => order.orderId),
-      ),
-    );
+    const taken = new Set(this.invoices.inserted.flatMap((invoice) => linkedOrderIds(invoice)));
     return Promise.resolve(
       this.orders.filter(
         (order) => !taken.has(order.orderId) && !this.quotedOrders.has(order.orderId),

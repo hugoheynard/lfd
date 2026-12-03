@@ -11,8 +11,7 @@ import {
 import { renderFacturXml } from "../../../domain/services/facturx-xml.js";
 import { orderPretaxCents } from "../../../domain/services/invoice-order-consistency.js";
 import type { InvoiceableOrder } from "../../../domain/services/monthly-invoicing.js";
-import { InvoiceIssuer } from "../../services/invoice-issuer.js";
-import { OrderInvoiceRequests } from "../../services/order-invoice-requests.js";
+import { linkedOrderIds, memoryRequests } from "../../services/__tests__/invoice-issuer-doubles.js";
 import { PeriodQuoteShelver } from "../../services/period-quote-shelver.js";
 import { IssueMonthlyInvoicesCommand } from "../issue-monthly-invoices.command.js";
 import { IssueMonthlyInvoicesHandler } from "../issue-monthly-invoices.handler.js";
@@ -86,7 +85,14 @@ function harness() {
   const events = new RecordingPublisher();
   const uow = new DirectUnitOfWork();
   const durable = new RecordingDurable();
-  const issuer = new InvoiceIssuer(new CountingNumbering(), invoices, clock, events, uow, durable);
+  const requests = memoryRequests({
+    numbering: new CountingNumbering(),
+    invoices: invoices,
+    clock: clock,
+    events: events,
+    uow: uow,
+    durable: durable,
+  });
   const commitments = new CurrentCommitments(reader);
   const externalNumbers = new CurrentExternalNumbers(reader);
   const pointage = new FixedPointage();
@@ -100,7 +106,7 @@ function harness() {
     new FixedBuyers(),
     mandates,
     new StorePayersMeansReader(new PayerMeansStore()),
-    new OrderInvoiceRequests(issuer, new UlidSequence()),
+    requests,
     outcomes,
     new RecordingRowsLock({ log: [] }),
     new FakeCancelled(),
@@ -169,11 +175,14 @@ describe("IssueMonthlyInvoices — la référence du client, figée bon par bon"
 
     expect(h.invoices.inserted).toHaveLength(1);
     const state = h.invoices.inserted[0]?.toState();
-    expect(state?.orders.map((order) => [order.orderId, order.externalOrderNumber])).toEqual([
-      [corrected.orderId, "PO-CORRIGÉE"],
-      [cleared.orderId, undefined],
-      [added.orderId, "PO-AJOUTÉE"],
-    ]);
+    const orderIds = linkedOrderIds(h.invoices.inserted[0]);
+    expect(state?.orders.map((order, rank) => [orderIds[rank], order.externalOrderNumber])).toEqual(
+      [
+        [corrected.orderId, "PO-CORRIGÉE"],
+        [cleared.orderId, undefined],
+        [added.orderId, "PO-AJOUTÉE"],
+      ],
+    );
     expect(h.externalNumbers.asked).toEqual([[corrected.orderId, cleared.orderId, added.orderId]]);
   });
 

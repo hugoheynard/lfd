@@ -12,6 +12,8 @@ import {
   RefundsToCreditReader,
   type CreditableRefund,
 } from "../../domain/ports/refunds-to-credit.js";
+import { InvoiceOrderIdsReader } from "../../domain/ports/invoice-order-links.js";
+import type { CitedOrder } from "../../domain/services/guarded-order-references.js";
 import { OrderInvoiceRequests, type RefundNotCreditedReason } from "./order-invoice-requests.js";
 
 /**
@@ -46,6 +48,7 @@ export class RefundReconciler {
     private readonly refunds: RefundsToCreditReader,
     private readonly links: RefundCreditLinks,
     private readonly requests: OrderInvoiceRequests,
+    private readonly orderIds: InvoiceOrderIdsReader,
     private readonly journal: Journal,
     private readonly events: DomainEventPublisher,
     private readonly clock: Clock,
@@ -64,7 +67,7 @@ export class RefundReconciler {
       return 0;
     }
     const notes = pieces.filter((piece) => piece.toState().correctedInvoiceId === invoice.id);
-    const orders = invoice.toState().orders.filter((reference) => reference.orderId === orderId);
+    const orders = await this.citedOf(invoice, orderId);
     let issued = 0;
     for (const refund of pending) {
       const outcome = await this.requests.creditNote({
@@ -83,6 +86,16 @@ export class RefundReconciler {
       issued += 1;
     }
     return issued;
+  }
+
+  /** Le bon de la commande sur la facture, sa pièce citée au rang de son `invoice_order`. */
+  private async citedOf(invoice: Invoice, orderId: string): Promise<readonly CitedOrder[]> {
+    const orderIds = (await this.orderIds.orderIdsOf([invoice.id])).get(invoice.id) ?? [];
+    const references = invoice.toState().orders;
+    return orderIds.flatMap((id, rank) => {
+      const reference = references[rank];
+      return id === orderId && reference !== undefined ? [{ ...reference, orderId: id }] : [];
+    });
   }
 
   /** Les ajustements rapprochés sans avoir ; rend ce qui en appelle un. */
@@ -107,7 +120,7 @@ export class RefundReconciler {
     refund: CreditableRefund,
     reason: RefundNotCreditedReason,
   ): Promise<void> {
-    const reference = invoice.toState().orders.find((o) => o.orderId === orderId);
+    const [reference] = await this.citedOf(invoice, orderId);
     const orderNumber = reference?.reference ?? orderId;
     await this.journal.append({
       type: "order.refund_not_credited",

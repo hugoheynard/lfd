@@ -30,6 +30,6 @@ export class PrismaOrderInvoicesReader extends OrderInvoicesReader {
       select: { invoiceId: true },
     });
     const records = await this.invoiceById.byIds(links.map((link) => link.invoiceId));
-    return invoicesOfRecords(this.prisma, records);
+    return invoicesOfRecords(records);
   }
 }

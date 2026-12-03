@@ -18,6 +18,11 @@ import { UlidSequence } from "../../commands/__tests__/collection-doubles.js";
 import { RecordingDurable } from "../../commands/__tests__/notice-doubles.js";
 import { InvoiceIssuer } from "../invoice-issuer.js";
 import { OrderInvoiceRequests } from "../order-invoice-requests.js";
+import {
+  FixedSellerSource,
+  linkedOrderIds,
+  MemoryInvoiceOrderLinks,
+} from "./invoice-issuer-doubles.js";
 
 /**
  * **La porte des demandes de pièce** (`plan-bloc-invoicing.md`, § 3.2 et
@@ -44,18 +49,25 @@ function harness() {
   const issuer = new InvoiceIssuer(
     numbering,
     invoices,
+    new FixedSellerSource(),
     new FixedClock(NOW),
     new RecordingPublisher(),
     new DirectUnitOfWork(),
     new RecordingDurable(),
+    ids,
   );
-  return { invoices, ids, numbering, requests: new OrderInvoiceRequests(issuer, ids) };
+  return {
+    invoices,
+    ids,
+    numbering,
+    requests: new OrderInvoiceRequests(issuer, new MemoryInvoiceOrderLinks()),
+  };
 }
 
 function prepaid(): Invoice {
   return Invoice.issue(
     issueInput({
-      orders: [{ orderId: "o_1", reference: "ORD-001", receivedOn: "2026-09-29" }],
+      orders: [{ reference: "ORD-001", receivedOn: "2026-09-29" }],
       dueOn: ISSUED_ON,
       paymentMeans: { code: BANK_CARD },
       prepayment: { amountCents: TTC, paidOn: "2026-09-28" },
@@ -74,11 +86,15 @@ describe("OrderInvoiceRequests — l'avoir d'un remboursement", () => {
       issuedOn: ISSUED_ON,
       corrected,
       priorCreditNotes: [],
-      orders: corrected.toState().orders,
+      orders: corrected.toState().orders.map((order) => ({ ...order, orderId: "o_1" })),
       amountCents: 300,
     });
 
     expect(outcome.kind).toBe("credited");
+    // La commande de l'avoir est rangée par l'application, au rang de sa pièce citée.
+    expect(linkedOrderIds(outcome.kind === "credited" ? outcome.creditNote : undefined)).toEqual([
+      "o_1",
+    ]);
     const state = outcome.kind === "credited" ? outcome.creditNote.toState() : null;
     expect(state?.bodyVersion).toBe(2);
     expect(state?.correctedInvoiceId).toBe(corrected.id);

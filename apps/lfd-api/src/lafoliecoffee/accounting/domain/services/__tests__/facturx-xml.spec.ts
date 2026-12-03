@@ -309,8 +309,8 @@ describe("renderFacturXml — BG-14, la période d'une facture récapitulative",
       Invoice.issue(
         issueInput({
           orders: [
-            { orderId: "o_2", reference: "ORD-002", receivedOn: "2026-09-13" },
-            { orderId: "o_1", reference: "ORD-001", receivedOn: "2026-09-12" },
+            { reference: "ORD-002", receivedOn: "2026-09-13" },
+            { reference: "ORD-001", receivedOn: "2026-09-12" },
           ],
         }),
       ),
@@ -326,7 +326,7 @@ describe("renderFacturXml — BG-14, la période d'une facture récapitulative",
     const xml = renderFacturXml(
       Invoice.issue(
         issueInput({
-          orders: [{ orderId: "o_1", reference: "ORD-001", receivedOn: "2026-09-12" }],
+          orders: [{ reference: "ORD-001", receivedOn: "2026-09-12" }],
         }),
       ),
     );

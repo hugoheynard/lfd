@@ -16,7 +16,7 @@ export interface PeriodQuoteFigures {
  * **L'empreinte d'un devis de période** (plan
  * `plan-clients-publics-chorus.md`, § 6 sexies, QD5 et v5 B1) : un SHA-256 de
  * ce que la facture de ces commandes imprimerait, calculé par
- * `simulateInvoiceDossier` — jamais par `draftOf`, qui juge les bloqueurs,
+ * `simulateInvoiceDossier` — jamais par `requestOf`, qui juge les bloqueurs,
  * réserve un numéro et fige des dates.
  *
  * Entrent : chaque commande (identifiant, numéro, jour de réception, BL,

@@ -2,10 +2,9 @@ import type { InvoiceVatBreakdown } from "@lfd/money";
 
 import type { InvoiceBudgetCommitment } from "../value-objects/invoice-budget-commitment.js";
 
-import type { InvoiceLineSubstitution } from "../services/invoice-dossier.types.js";
+import type { InvoiceLineSubstitution } from "../../legacy-v1/v1-line-substitution.js";
 import type { InvoicePriceDiscount } from "../services/invoice-price-discount.js";
 import type { InvoiceUnitCode } from "../value-objects/invoice-unit.js";
-import type { StatementBuyer, StatementSeller } from "./billing-statement.js";
 import type { InvoiceDocumentLine } from "./invoice-document.types.js";
 
 /**
@@ -19,17 +18,44 @@ export const CREDIT_NOTE = "381";
 export type InvoiceTypeCode = typeof COMMERCIAL_INVOICE | typeof CREDIT_NOTE;
 
 /**
- * Le vendeur figé : le même bloc que l'arrêté imprime (`StatementSeller`),
- * recopié de l'entité au jour de l'émission.
+ * Le vendeur figé, recopié de l'entité au jour de l'émission : son identité,
+ * son ICS et le compte où l'argent arrive. Propre au corps de la facture
+ * (`plan-bloc-invoicing.md`, § 3.5, point 4) ; l'arrêté de l'application a
+ * le sien, de même forme.
  */
-export type InvoiceSeller = StatementSeller;
+export interface InvoiceSeller {
+  /** L'entité d'origine — opaque, pour retrouver la fiche, jamais pour relire. */
+  readonly legalEntityId: string;
+  readonly name: string;
+  readonly legalForm: string;
+  readonly siren: string;
+  readonly vatNumber: string;
+  readonly rcs: string;
+  readonly shareCapitalCents: number;
+  /** Les lignes d'adresse, prêtes à imprimer, sans les vides. */
+  readonly addressLines: readonly string[];
+  readonly ics: string;
+  readonly creditorIban: string;
+  /** `null` : une entité renseignée sans BIC. */
+  readonly creditorBic: string | null;
+}
 
 /**
  * L'acheteur figé — le **payeur légal** (Q3 : la maison mère pour un site qui
- * suit sa facturation). Même bloc que l'arrêté ; un champ vide y est inconnu
- * de la fiche, et l'émission le refuse plutôt que de le deviner.
+ * suit sa facturation). Un champ vide y est inconnu de la fiche, et
+ * l'émission le refuse plutôt que de le deviner. `companyId` est la
+ * référence opaque du payeur.
  */
-export type InvoiceBuyer = StatementBuyer;
+export interface InvoiceBuyer {
+  readonly companyId: string;
+  readonly name: string;
+  readonly legalForm: string;
+  readonly siret: string;
+  readonly siren: string;
+  readonly vatNumber: string;
+  /** L'adresse de facturation, prête à imprimer ; vide quand la fiche n'en a pas. */
+  readonly billingAddressLines: readonly string[];
+}
 
 /**
  * Les mentions de la facture, toutes **renseignées** : l'émission refuse tant
@@ -79,7 +105,6 @@ export interface InvoiceLineInput {
  * demandée à sa place.
  */
 export interface InvoiceOrderReference {
-  readonly orderId: string;
   readonly reference: string;
   /** `AAAA-MM-JJ`, ou `null` : non livré (ou inconnu) au jour de l'émission. */
   readonly receivedOn: string | null;

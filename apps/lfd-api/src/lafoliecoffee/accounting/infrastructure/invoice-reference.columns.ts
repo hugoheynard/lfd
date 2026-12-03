@@ -12,9 +12,9 @@ import {
 
 /**
  * **Les pièces citées d'une facture** (`invoice_reference`, plan
- * `plan-bloc-invoicing.md` § 5.1) : une ligne par bon, au rang de son
- * `invoice_order`, que le rendu lit. `invoice_order` garde le lien métier —
- * l'identifiant de la commande — et rien d'autre n'y est relu.
+ * `plan-bloc-invoicing.md` § 5.1) : une ligne par pièce citée, que le rendu
+ * lit. `invoice_order`, écrit par l'application au même rang, garde le lien
+ * métier — l'identifiant de la commande — et la facture ne le relit pas.
  */
 
 /** Un jour local écrit à minuit UTC : la colonne est un DATE, sans fuseau. */
@@ -26,7 +26,7 @@ function dayOf(column: Date): string {
   return column.toISOString().slice(0, 10);
 }
 
-/** Bons de l'agrégat → lignes `invoice_reference`, au même rang que leur `invoice_order`. */
+/** Pièces citées de l'agrégat → lignes `invoice_reference`, par rang. */
 export function invoiceReferenceCreates(
   orders: readonly InvoiceOrderReference[],
 ): Prisma.InvoiceReferenceCreateWithoutInvoiceInput[] {
@@ -41,12 +41,6 @@ export function invoiceReferenceCreates(
   }));
 }
 
-/** Ce que la relecture lit d'un bon : son rang et sa commande. */
-export interface InvoiceOrderLink {
-  readonly orderId: string;
-  readonly position: number;
-}
-
 /** Ce que la relecture lit d'une pièce citée. */
 export interface InvoiceReferenceRow {
   readonly position: number;
@@ -58,39 +52,18 @@ export interface InvoiceReferenceRow {
   readonly freeDelivery: unknown;
 }
 
-/**
- * Pièces citées + bons → les bons de l'agrégat, par rang. Chaque bon a sa
- * pièce au même rang (recopie et déclencheur de transition de la migration
- * `20261203120000_les_pieces_citees_de_la_facture`) : un écart est une
- * facture illisible, jamais une pièce citée devinée.
- *
- * @throws {UnreadableInvoiceError} un bon sans pièce citée, ou l'inverse.
- */
+/** Pièces citées → les pièces citées de l'agrégat, par rang. */
 export function citedOrdersOf(
   invoiceId: string,
-  orders: readonly InvoiceOrderLink[],
   references: readonly InvoiceReferenceRow[],
 ): InvoiceOrderReference[] {
-  const orderIdAt = new Map(orders.map((order) => [order.position, order.orderId]));
-  if (references.length !== orders.length) {
-    throw new UnreadableInvoiceError(invoiceId, "pièces citées et bons en nombre différent");
-  }
-  return references.map((cited) => {
-    const orderId = orderIdAt.get(cited.position);
-    if (orderId === undefined) {
-      throw new UnreadableInvoiceError(invoiceId, `pièce citée sans bon au rang ${cited.position}`);
-    }
-    return citedOrderOf(invoiceId, orderId, cited);
-  });
+  return [...references]
+    .sort((left, right) => left.position - right.position)
+    .map((cited) => citedOrderOf(invoiceId, cited));
 }
 
-function citedOrderOf(
-  invoiceId: string,
-  orderId: string,
-  cited: InvoiceReferenceRow,
-): InvoiceOrderReference {
+function citedOrderOf(invoiceId: string, cited: InvoiceReferenceRow): InvoiceOrderReference {
   return {
-    orderId,
     reference: cited.reference,
     receivedOn: cited.receivedOn === null ? null : dayOf(cited.receivedOn),
     // Vide sur une pièce d'avant E6c2 : la ligne de référence ne cite alors aucun BL.

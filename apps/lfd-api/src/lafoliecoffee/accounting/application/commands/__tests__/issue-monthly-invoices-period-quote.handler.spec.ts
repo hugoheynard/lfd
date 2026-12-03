@@ -18,8 +18,7 @@ import {
 } from "../../../domain/services/monthly-invoicing.js";
 import { periodQuoteFigures } from "../../../domain/services/period-quote-fingerprint.js";
 import { INVOICE_ISSUED } from "../../../domain/events/invoice-issued.fact.js";
-import { InvoiceIssuer } from "../../services/invoice-issuer.js";
-import { OrderInvoiceRequests } from "../../services/order-invoice-requests.js";
+import { linkedOrderIds, memoryRequests } from "../../services/__tests__/invoice-issuer-doubles.js";
 import { PeriodQuoteShelver } from "../../services/period-quote-shelver.js";
 import { IssueMonthlyInvoicesCommand } from "../issue-monthly-invoices.command.js";
 import { IssueMonthlyInvoicesHandler } from "../issue-monthly-invoices.handler.js";
@@ -108,7 +107,14 @@ function harness() {
   const events = new RecordingPublisher();
   const uow = new DirectUnitOfWork();
   const durable = new RecordingDurable();
-  const issuer = new InvoiceIssuer(new CountingNumbering(), invoices, clock, events, uow, durable);
+  const requests = memoryRequests({
+    numbering: new CountingNumbering(),
+    invoices: invoices,
+    clock: clock,
+    events: events,
+    uow: uow,
+    durable: durable,
+  });
   const commitments = new CurrentCommitments(reader);
   const externalNumbers = new CurrentExternalNumbers(reader);
   const requirements = new FixedCommitmentRequirements();
@@ -135,7 +141,7 @@ function harness() {
     new PublicBuyers(),
     mandates,
     new StorePayersMeansReader(means),
-    new OrderInvoiceRequests(issuer, new UlidSequence()),
+    requests,
     outcomes,
     new RecordingRowsLock({ log: [] }),
     cancelled,
@@ -217,9 +223,9 @@ describe("IssueMonthlyInvoices — le devis de période (P2 bis)", () => {
 
     expect(report.quoted).toBe(1);
     expect(report.issued.map((issued) => issued.payerCompanyId)).toEqual([SCHOOL]);
-    expect(
-      h.invoices.inserted.map((invoice) => invoice.toState().orders.map((o) => o.orderId)),
-    ).toEqual([[school.orderId]]);
+    expect(h.invoices.inserted.map((invoice) => linkedOrderIds(invoice))).toEqual([
+      [school.orderId],
+    ]);
     expect(h.durable.facts.map((fact) => fact.type)).toEqual([PERIOD_QUOTE_ISSUED, INVOICE_ISSUED]);
   });
 

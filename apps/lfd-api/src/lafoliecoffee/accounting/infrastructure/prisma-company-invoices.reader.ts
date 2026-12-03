@@ -29,7 +29,7 @@ export class PrismaCompanyInvoicesReader extends CompanyInvoicesReader {
       ...(onlyIds === undefined ? {} : { onlyIds }),
     });
     // Les plus récentes d'abord : le canal rend l'ordre croissant des numéros.
-    return (await invoicesOfRecords(this.prisma, records)).reverse();
+    return (await invoicesOfRecords(records)).reverse();
   }
 
   async oneVisibleTo(invoiceId: string, companyId: string): Promise<Invoice | null> {
@@ -38,7 +38,7 @@ export class PrismaCompanyInvoicesReader extends CompanyInvoicesReader {
       alsoIds: await this.visibleInvoiceIds(companyId, invoiceId),
       onlyIds: [invoiceId],
     });
-    const [invoice] = await invoicesOfRecords(this.prisma, records);
+    const [invoice] = await invoicesOfRecords(records);
     return invoice ?? null;
   }
 

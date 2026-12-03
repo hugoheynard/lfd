@@ -9,6 +9,7 @@ import type { InvoiceVatPart } from "@lfd/money";
 import type { Invoice } from "../domain/entities/invoice.js";
 import { mandateReferenceOf, type InvoiceState } from "../domain/entities/invoice.types.js";
 import { InvoiceNotFoundError } from "../domain/errors/invoice-access-errors.js";
+import type { InvoiceOrderIdsReader } from "../domain/ports/invoice-order-links.js";
 import type { InvoicePeriodsReader } from "../domain/ports/invoice-periods.reader.js";
 import type { InvoiceTransferSettlementReader } from "../domain/ports/invoice-transfer-settlement.reader.js";
 import type { InvoiceReader } from "../domain/ports/invoice.reader.js";
@@ -29,6 +30,8 @@ export interface IssuedInvoiceReaders {
   readonly periods: InvoicePeriodsReader;
   /** Le dépôt Chorus des pièces publiques : leur échéance effective (T3′). */
   readonly chorus: ChorusDepositStandingsReader;
+  /** Les commandes de chaque pièce (`invoice_order`). */
+  readonly orderIds: InvoiceOrderIdsReader;
 }
 
 /** Ce que la vue d'UNE pièce lit en plus : son mois facturé, et le virement qui l'a réglée. */
@@ -36,6 +39,7 @@ export interface InvoiceDetailReaders {
   readonly periods: InvoicePeriodsReader;
   readonly transfers: InvoiceTransferSettlementReader;
   readonly chorus: ChorusDepositStandingsReader;
+  readonly orderIds: InvoiceOrderIdsReader;
 }
 
 /**
@@ -54,18 +58,24 @@ export async function issuedInvoicesOf(
 
 /** Des pièces déjà lues (dans l'ordre des numéros), les plus récentes d'abord, avec leur mois facturé. */
 async function invoicesViewOf(
-  readers: Pick<IssuedInvoiceReaders, "periods" | "chorus">,
+  readers: Pick<IssuedInvoiceReaders, "periods" | "chorus" | "orderIds">,
   read: readonly Invoice[],
 ): Promise<IssuedInvoicesView> {
   const invoices = [...read].reverse();
   const ids = invoices.map((invoice) => invoice.id);
-  const [periods, standings] = await Promise.all([
+  const [periods, standings, orderIds] = await Promise.all([
     readers.periods.periodsOf(ids),
     readers.chorus.standingsOf(ids),
+    readers.orderIds.orderIdsOf(ids),
   ]);
   return {
     invoices: invoices.map((invoice) =>
-      summaryOf(invoice, periods.get(invoice.id) ?? null, standings.get(invoice.id) ?? null),
+      summaryOf(
+        invoice,
+        periods.get(invoice.id) ?? null,
+        standings.get(invoice.id) ?? null,
+        orderIds.get(invoice.id) ?? [],
+      ),
     ),
   };
 }
@@ -75,17 +85,18 @@ export async function invoiceViewOf(
   readers: InvoiceDetailReaders,
   invoice: Invoice,
 ): Promise<IssuedInvoiceView> {
-  const [periods, settledByTransferOn, standings] = await Promise.all([
+  const [periods, settledByTransferOn, standings, orderIds] = await Promise.all([
     readers.periods.periodsOf([invoice.id]),
     readers.transfers.receivedOnOf(invoice.id),
     readers.chorus.standingsOf([invoice.id]),
+    readers.orderIds.orderIdsOf([invoice.id]),
   ]);
-  return detailOf(
-    invoice,
-    periods.get(invoice.id) ?? null,
+  return detailOf(invoice, {
+    period: periods.get(invoice.id) ?? null,
     settledByTransferOn,
-    standings.get(invoice.id) ?? null,
-  );
+    standing: standings.get(invoice.id) ?? null,
+    orderIds: orderIds.get(invoice.id) ?? [],
+  });
 }
 
 /**
@@ -118,6 +129,7 @@ export async function orderInvoicesOf(
     readonly invoices: OrderInvoicesReader;
     readonly periods: InvoicePeriodsReader;
     readonly chorus: ChorusDepositStandingsReader;
+    readonly orderIds: InvoiceOrderIdsReader;
   },
   orderId: string,
 ): Promise<OrderInvoicesView> {
@@ -134,6 +146,7 @@ export function summaryOf(
   invoice: Invoice,
   period: BillingCycle | null,
   standing: ChorusDepositStanding | null,
+  orderIds: readonly string[],
 ): IssuedInvoiceSummaryView {
   const state = invoice.toState();
   const facts = dueFactsOf(state);
@@ -149,7 +162,7 @@ export function summaryOf(
     period: period === null ? null : periodMonthOf(period.closesAt),
     periodClosesAt: period === null ? null : period.closesAt.toISOString(),
     periodLabel: period === null ? null : periodLabelOf(period),
-    orderIds: state.orders.map((order) => order.orderId),
+    orderIds: [...orderIds],
     totalHtCents: state.vat.taxableBaseCents,
     totalVatCents: state.vat.vatCents,
     totalTtcCents: state.vat.totalCents,
@@ -163,14 +176,18 @@ const sum = (parts: readonly InvoiceVatPart[]): number =>
 /** Le vendeur sans son IBAN ni son BIC : une facture se lit, elle ne fait pas virer. */
 function detailOf(
   invoice: Invoice,
-  period: BillingCycle | null,
-  settledByTransferOn: string | null,
-  standing: ChorusDepositStanding | null,
+  read: {
+    readonly period: BillingCycle | null;
+    readonly settledByTransferOn: string | null;
+    readonly standing: ChorusDepositStanding | null;
+    readonly orderIds: readonly string[];
+  },
 ): IssuedInvoiceView {
+  const { period, settledByTransferOn, standing } = read;
   const state = invoice.toState();
   const { seller, buyer, vat, mentions } = state;
   return {
-    ...summaryOf(invoice, period, standing),
+    ...summaryOf(invoice, period, standing, read.orderIds),
     payerCompanyId: buyer.companyId,
     seller: {
       name: seller.name,

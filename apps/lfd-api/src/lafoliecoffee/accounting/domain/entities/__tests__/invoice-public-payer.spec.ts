@@ -1,5 +1,5 @@
 import { InvoiceIssuanceBlockedError } from "../../errors/invoice-errors.js";
-import { Invoice } from "../invoice.js";
+import { saidIssue } from "../../services/__tests__/guarded-fixtures.js";
 import { BUYER, issueInput } from "./invoice-fixtures.js";
 
 /**
@@ -24,7 +24,7 @@ function blockerCodes(run: () => unknown): readonly string[] {
 
 describe("Invoice.issue — une facture publique ne s'émet jamais au prélèvement", () => {
   it("bloque la facture d'un organisme public au prélèvement, en nommant le geste", () => {
-    const issue = () => Invoice.issue(issueInput({ buyer: PUBLIC_BUYER, paymentMeans: SEPA }));
+    const issue = () => saidIssue(issueInput({ buyer: PUBLIC_BUYER, paymentMeans: SEPA }));
 
     expect(blockerCodes(issue)).toEqual(["public_payer_not_on_transfer"]);
     expect(issue).toThrow(/organisme public : il règle par virement\. Posez le virement/u);
@@ -32,17 +32,17 @@ describe("Invoice.issue — une facture publique ne s'émet jamais au prélèvem
 
   it("bloque aussi sans moyen nommé (prélèvement sans mandat)", () => {
     expect(
-      blockerCodes(() => Invoice.issue(issueInput({ buyer: PUBLIC_BUYER, paymentMeans: null }))),
+      blockerCodes(() => saidIssue(issueInput({ buyer: PUBLIC_BUYER, paymentMeans: null }))),
     ).toEqual(["public_payer_not_on_transfer"]);
   });
 
   it("émet la facture d'un organisme public au virement", () => {
-    const invoice = Invoice.issue(issueInput({ buyer: PUBLIC_BUYER, paymentMeans: TRANSFER }));
+    const invoice = saidIssue(issueInput({ buyer: PUBLIC_BUYER, paymentMeans: TRANSFER }));
 
     expect(invoice.toState().paymentMeans).toEqual(TRANSFER);
   });
 
   it("laisse une entreprise être prélevée", () => {
-    expect(blockerCodes(() => Invoice.issue(issueInput({ paymentMeans: SEPA })))).toEqual([]);
+    expect(blockerCodes(() => saidIssue(issueInput({ paymentMeans: SEPA })))).toEqual([]);
   });
 });

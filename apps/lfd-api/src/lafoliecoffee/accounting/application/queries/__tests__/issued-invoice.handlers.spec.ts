@@ -1,4 +1,8 @@
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
+import {
+  linkOrders,
+  MemoryInvoiceOrderIds,
+} from "../../services/__tests__/invoice-issuer-doubles.js";
 import { Invoice } from "../../../domain/entities/invoice.js";
 import { BUYER, issueInput } from "../../../domain/entities/__tests__/invoice-fixtures.js";
 import {
@@ -66,16 +70,21 @@ const roles = new FixedRoles(
   ] as const),
 );
 /** La facture de la maison mère `c_port` qui porte aussi le bon `o_site` du site `c_site`. */
-const MOTHER = Invoice.issue(
-  issueInput({
-    id: "inv_9",
-    number: InvoiceNumber.compose("LFD", 2026, 9),
-    orders: [
-      { orderId: "o_port", reference: "ORD-008", receivedOn: "2026-09-20" },
-      { orderId: "o_site", reference: "ORD-009", receivedOn: "2026-09-21" },
-    ],
-  }),
+const MOTHER = linkOrders(
+  Invoice.issue(
+    issueInput({
+      id: "inv_9",
+      number: InvoiceNumber.compose("LFD", 2026, 9),
+      orders: [
+        { reference: "ORD-008", receivedOn: "2026-09-20" },
+        { reference: "ORD-009", receivedOn: "2026-09-21" },
+      ],
+    }),
+  ),
+  ["o_port", "o_site"],
 );
+/** Ce que la vue d'une pièce lit en plus de la pièce, dans l'ordre des handlers. */
+const DETAIL = [periods, chorus, new MemoryInvoiceOrderIds(), transfers] as const;
 const visible = new MemoryCompanyInvoices([SEPTEMBER, OCTOBER, OTHER_PAYER]);
 const siteVisible = new MemoryCompanyInvoices(
   [SEPTEMBER, OCTOBER, OTHER_PAYER, MOTHER],
@@ -91,7 +100,7 @@ describe("« Mes factures » côté client (E6)", () => {
     new FixedSettlementFacts(),
     CLOCK,
   );
-  const read = new GetMyCompanyInvoiceHandler(roles, visible, periods, chorus, transfers);
+  const read = new GetMyCompanyInvoiceHandler(roles, visible, ...DETAIL);
 
   it("le détenteur et le rôle facturation voient les pièces adressées à leur société, récentes d'abord", async () => {
     for (const user of ["u_owner", "u_compta"]) {
@@ -176,7 +185,7 @@ describe("« Mes factures » d'un site (E6, suite (a))", () => {
     new FixedSettlementFacts(),
     CLOCK,
   );
-  const read = new GetMyCompanyInvoiceHandler(roles, siteVisible, periods, chorus, transfers);
+  const read = new GetMyCompanyInvoiceHandler(roles, siteVisible, ...DETAIL);
 
   it("voit, en lecture, les pièces de sa maison mère qui couvrent un de ses bons", async () => {
     const view = await list.execute(new ListMyCompanyInvoicesQuery("u_site", "c_site"));
@@ -289,17 +298,17 @@ describe("« Mes factures » : règlement, total dû, filtres (plan page-mes-fac
 
 describe("les factures depuis le back-office (E6)", () => {
   it("la fiche lit celles de la société ; la comptabilité lit n'importe quelle pièce", async () => {
-    const list = await new ListCompanyInvoicesHandler(invoices, periods, chorus).execute(
+    const list = await new ListCompanyInvoicesHandler(invoices, periods, chorus, DETAIL[2]).execute(
       new ListCompanyInvoicesQuery("c_other"),
     );
     expect(list.invoices.map((invoice) => invoice.number)).toEqual(["FA-LFD-2026-000003"]);
 
-    const one = await new GetIssuedInvoiceHandler(invoices, periods, chorus, transfers).execute(
+    const one = await new GetIssuedInvoiceHandler(invoices, ...DETAIL).execute(
       new GetIssuedInvoiceQuery("inv_3"),
     );
     expect(one.payerCompanyId).toBe("c_other");
     await expect(
-      new GetIssuedInvoiceHandler(invoices, periods, chorus, transfers).execute(
+      new GetIssuedInvoiceHandler(invoices, ...DETAIL).execute(
         new GetIssuedInvoiceQuery("absente"),
       ),
     ).rejects.toBeInstanceOf(InvoiceNotFoundError);
@@ -308,7 +317,7 @@ describe("les factures depuis le back-office (E6)", () => {
 
 describe("« Réglée par virement le … » dans la vue d'une pièce (V7)", () => {
   it("le back-office lit le jour du virement reçu qui règle la facture, et null sinon", async () => {
-    const handler = new GetIssuedInvoiceHandler(invoices, periods, chorus, transfers);
+    const handler = new GetIssuedInvoiceHandler(invoices, ...DETAIL);
 
     expect((await handler.execute(new GetIssuedInvoiceQuery("inv_2"))).settledByTransferOn).toBe(
       TRANSFER_DAY,
@@ -319,7 +328,7 @@ describe("« Réglée par virement le … » dans la vue d'une pièce (V7)", () 
   });
 
   it("le client lit le même jour dans sa facture", async () => {
-    const handler = new GetMyCompanyInvoiceHandler(roles, visible, periods, chorus, transfers);
+    const handler = new GetMyCompanyInvoiceHandler(roles, visible, ...DETAIL);
 
     const view = await handler.execute(new GetMyCompanyInvoiceQuery("u_owner", "c_port", "inv_2"));
 

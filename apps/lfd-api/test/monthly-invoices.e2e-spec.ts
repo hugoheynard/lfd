@@ -17,6 +17,7 @@
  * FIXE est posée relativement à eux.
  */
 import { invoiceVatBreakdown, orderPretaxCents } from "@lfd/money";
+import { issueHandBuilt, orderIdsOf } from "./hand-built-invoice.js";
 import {
   EXTERNAL_ORDER_NUMBER_ERRORS,
   addDays,
@@ -33,7 +34,6 @@ import {
   type StatementCyclesView,
 } from "@lfd/contracts";
 
-import { InvoiceIssuer } from "../src/lafoliecoffee/accounting/application/services/invoice-issuer.js";
 import { Invoice } from "../src/lafoliecoffee/accounting/domain/entities/invoice.js";
 import { InvoiceReader } from "../src/lafoliecoffee/accounting/domain/ports/invoice.reader.js";
 import { nextClosureAfter } from "../src/lafoliecoffee/accounting/domain/services/billing-cycle.js";
@@ -1496,10 +1496,11 @@ describe("la référence de commande du client, figée sur la facture du mois (N
     }
     const lines = [{ ...creditedLine, quantityThousandths: 1_000, amountCents: 100 }];
 
-    const note = await ctx.app.get(InvoiceIssuer).issue({
-      legalEntityId: entityId,
-      issuedOn: state.issuedOn,
-      draft: (number) =>
+    const note = await issueHandBuilt(
+      ctx.app,
+      entityId,
+      state.issuedOn,
+      (number) =>
         Invoice.creditNote({
           id: "cn_external_reference",
           number,
@@ -1514,7 +1515,8 @@ describe("la référence de commande du client, figée sur la facture du mois (N
             charges: [],
           }),
         }),
-    });
+      await orderIdsOf(ctx.app, corrected.id),
+    );
 
     const rows = await ctx.prisma.invoiceOrder.findMany({
       where: { invoiceId: note.id },

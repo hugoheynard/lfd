@@ -34,6 +34,8 @@ import { InvoicePeriodsReader } from "./domain/ports/invoice-periods.reader.js";
 import { InvoiceSettlementFactsReader } from "./domain/ports/invoice-settlement-facts.reader.js";
 import { InvoiceTransferSettlementReader } from "./domain/ports/invoice-transfer-settlement.reader.js";
 import { InvoiceSiteContactsReader } from "./domain/ports/invoice-site-contacts.reader.js";
+import { InvoiceSellerSource } from "./domain/ports/invoice-seller-source.js";
+import { InvoiceOrderIdsReader, InvoiceOrderLinks } from "./domain/ports/invoice-order-links.js";
 import { FflateStoredZipWriter } from "./infrastructure/fflate-stored-zip-writer.js";
 import { PrismaCompanyInvoicesReader } from "./infrastructure/prisma-company-invoices.reader.js";
 import { PrismaCompanyLabelReader } from "./infrastructure/prisma-company-label.reader.js";
@@ -49,6 +51,11 @@ import { PrismaInvoicePeriodsReader } from "./infrastructure/prisma-invoice-peri
 import { PrismaInvoiceSettlementFactsReader } from "./infrastructure/prisma-invoice-settlement-facts.reader.js";
 import { PaymentInvoiceTransferSettlementReader } from "./infrastructure/payment-invoice-transfer-settlement.reader.js";
 import { PrismaInvoiceSiteContactsReader } from "./infrastructure/prisma-invoice-site-contacts.reader.js";
+import { PrismaInvoiceSellerSource } from "./infrastructure/prisma-invoice-seller-source.js";
+import {
+  PrismaInvoiceOrderIdsReader,
+  PrismaInvoiceOrderLinks,
+} from "./infrastructure/prisma-invoice-order-links.js";
 
 /**
  * Les providers des lots E6 et E3b (plan `facture-emise.md`) :
@@ -75,6 +82,11 @@ export const ISSUED_INVOICE_PROVIDERS: readonly Provider[] = [
     useClass: PaymentInvoiceTransferSettlementReader,
   },
   { provide: InvoiceSiteContactsReader, useClass: PrismaInvoiceSiteContactsReader },
+  // Le vendeur que l'émission compose elle-même (`plan-bloc-invoicing.md`, § 3.1).
+  { provide: InvoiceSellerSource, useClass: PrismaInvoiceSellerSource },
+  // Le lien d'une pièce à ses commandes, écrit et lu par l'application (§ 3.5).
+  { provide: InvoiceOrderLinks, useClass: PrismaInvoiceOrderLinks },
+  { provide: InvoiceOrderIdsReader, useClass: PrismaInvoiceOrderIdsReader },
   {
     provide: InvoiceMailOrigins,
     inject: [AppConfig],

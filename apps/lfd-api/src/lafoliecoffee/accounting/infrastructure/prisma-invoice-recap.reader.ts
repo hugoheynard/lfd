@@ -34,7 +34,7 @@ export class PrismaInvoiceRecapReader extends InvoiceRecapReader {
   async issuedBetween(fromDay: string, toDay: string): Promise<readonly RecapInvoice[]> {
     const rows = await this.recap.issuedBetween(fromDay, toDay);
     const [invoices, tradeNames, collections] = await Promise.all([
-      invoicesOfRecords(this.prisma, rows),
+      invoicesOfRecords(rows),
       this.tradeNamesOf([...new Set(rows.map((row) => row.payerCompanyId))]),
       this.collectionsOf(rows.map((row) => row.id)),
     ]);

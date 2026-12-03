@@ -20,7 +20,6 @@ function bon(
   externalOrderNumber?: string,
 ): InvoiceOrderReference {
   return {
-    orderId: `o_${reference}`,
     reference,
     receivedOn: "2026-11-04",
     deliveryNoteNumbers: [`BL-${reference}-1`],

@@ -10,7 +10,7 @@
  * pas avant ; une pièce citée ne se retouche pas. Les dates d'émission ne
  * sont jamais comparées à l'horloge.
  */
-import { InvoiceIssuer } from "../src/lafoliecoffee/accounting/application/services/invoice-issuer.js";
+import { issueHandBuilt } from "./hand-built-invoice.js";
 import { Invoice } from "../src/lafoliecoffee/accounting/domain/entities/invoice.js";
 import { issueInput } from "../src/lafoliecoffee/accounting/domain/entities/__tests__/invoice-fixtures.js";
 import { InvoiceFontsUnavailableError } from "../src/lafoliecoffee/accounting/domain/errors/invoice-document-errors.js";
@@ -104,18 +104,17 @@ async function issueTwoOrders(entityId: string): Promise<Invoice> {
             }),
         orders: [
           {
-            orderId: "o_1",
             reference: "ORD-1",
             receivedOn: ISSUED_ON,
             deliveryNoteNumbers: ["BL-1"],
             externalOrderNumber: "PO-1",
           },
-          { orderId: "o_2", reference: "ORD-2", receivedOn: ISSUED_ON },
+          { reference: "ORD-2", receivedOn: ISSUED_ON },
         ],
       }),
     );
   };
-  return ctx.app.get(InvoiceIssuer).issue({ legalEntityId: entityId, issuedOn: ISSUED_ON, draft });
+  return issueHandBuilt(ctx.app, entityId, ISSUED_ON, draft, ["o_1", "o_2"]);
 }
 
 function referencesOf(invoiceId: string) {

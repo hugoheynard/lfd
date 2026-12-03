@@ -31,8 +31,7 @@ import {
 } from "../../../domain/services/monthly-invoicing.js";
 import type { PayerModeSegments } from "../../../domain/ports/payer-billing-modes.reader.js";
 import { paris } from "../../../domain/services/__tests__/billing-mode-fixtures.js";
-import { InvoiceIssuer } from "../../services/invoice-issuer.js";
-import { OrderInvoiceRequests } from "../../services/order-invoice-requests.js";
+import { linkedOrderIds, memoryRequests } from "../../services/__tests__/invoice-issuer-doubles.js";
 import { PeriodQuoteShelver } from "../../services/period-quote-shelver.js";
 import { RecordingDurable } from "./notice-doubles.js";
 import { meansRow, PayerMeansStore, StorePayersMeansReader } from "./collection-means-doubles.js";
@@ -161,7 +160,14 @@ function harness(
   const events = new RecordingPublisher();
   const uow = new DirectUnitOfWork();
   const durable = new RecordingDurable();
-  const issuer = new InvoiceIssuer(new CountingNumbering(), invoices, clock, events, uow, durable);
+  const requests = memoryRequests({
+    numbering: new CountingNumbering(),
+    invoices: invoices,
+    clock: clock,
+    events: events,
+    uow: uow,
+    durable: durable,
+  });
   const steps = { log: [] as string[] };
   const rows = new RecordingRowsLock(steps);
   const cancelled = new FakeCancelled();
@@ -179,7 +185,7 @@ function harness(
     options.buyers ?? new FixedBuyers(),
     mandates,
     new StorePayersMeansReader(options.means),
-    new OrderInvoiceRequests(issuer, new UlidSequence()),
+    requests,
     outcomes,
     rows,
     cancelled,
@@ -425,7 +431,7 @@ describe("IssueMonthlyInvoices — la facture du mois (E4)", () => {
     const report = await h.run();
 
     expect(report.unbillableOrders).toBe(2);
-    expect(h.invoices.inserted[0]?.toState().orders.map((o) => o.orderId)).toEqual([good.orderId]);
+    expect(linkedOrderIds(h.invoices.inserted[0])).toEqual([good.orderId]);
     expect(h.outcomes.rows.get(PORT)?.key.unbillableOrders).toEqual([broken.orderNumber]);
     expect(h.outcomes.rows.get(PRINCIPAL)?.message).toContain(lonely.orderNumber);
     expect(h.events.factTypes().filter((type) => type === "invoice.signalled")).toHaveLength(1);
@@ -551,17 +557,14 @@ describe("IssueMonthlyInvoices — la facture du mois (E4)", () => {
         new FixedBuyers(),
         new FakeMandates(),
         new StorePayersMeansReader(),
-        new OrderInvoiceRequests(
-          new InvoiceIssuer(
-            new CountingNumbering(),
-            h.invoices,
-            new FixedClock(AFTER_MOMENT),
-            h.events,
-            new DirectUnitOfWork(),
-            new RecordingDurable(),
-          ),
-          new UlidSequence(),
-        ),
+        memoryRequests({
+          numbering: new CountingNumbering(),
+          invoices: h.invoices,
+          clock: new FixedClock(AFTER_MOMENT),
+          events: h.events,
+          uow: new DirectUnitOfWork(),
+          durable: new RecordingDurable(),
+        }),
         h.outcomes,
         new RecordingRowsLock({ log: [] }),
         new FakeCancelled(),
@@ -683,9 +686,9 @@ describe("IssueMonthlyInvoices — la facture du mois (E4)", () => {
       "c_principal",
     ]);
     expect(report.periodLabel).toBe("du 1er au 30 septembre 2026");
-    expect(
-      h.invoices.inserted.map((invoice) => invoice.toState().orders[0]?.orderId).sort(),
-    ).toEqual([monthly.orderId, weekly.orderId].sort());
+    expect(h.invoices.inserted.map((invoice) => linkedOrderIds(invoice)[0]).sort()).toEqual(
+      [monthly.orderId, weekly.orderId].sort(),
+    );
   });
 
   it("le site d'un payeur hebdomadaire est facturé avec lui, au lundi", async () => {
@@ -701,9 +704,7 @@ describe("IssueMonthlyInvoices — la facture du mois (E4)", () => {
     const report = await h.run();
 
     expect(report.issued.map((issue) => issue.payerCompanyId)).toEqual(["c_principal"]);
-    expect(h.invoices.inserted[0]?.toState().orders.map((o) => o.orderId)).toEqual([
-      chalet.orderId,
-    ]);
+    expect(linkedOrderIds(h.invoices.inserted[0])).toEqual([chalet.orderId]);
   });
 
   it("un payeur qui passe à l'hebdomadaire au 1er : facturé au 1er sur son mois, puis sur sa première semaine", async () => {

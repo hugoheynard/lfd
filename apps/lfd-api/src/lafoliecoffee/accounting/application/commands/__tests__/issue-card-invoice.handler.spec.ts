@@ -1,4 +1,5 @@
 import { SELLER_FACTS } from "../../../domain/entities/__tests__/invoice-fixtures.js";
+import { linkedOrderIds } from "../../services/__tests__/invoice-issuer-doubles.js";
 import type { CardInvoiceCandidate } from "../../../domain/services/card-invoicing.js";
 import { frozenOrder } from "../../../domain/services/__tests__/collection-fixtures.js";
 import { IssueCardInvoiceCommand } from "../issue-card-invoice.command.js";
@@ -83,8 +84,9 @@ describe("IssueCardInvoiceHandler — les deux ordres d'arrivée", () => {
       dueOn: "2026-09-30",
       paymentMeans: { code: "48" },
       prepayment: { amountCents: 1_000, paidOn: "2026-09-29" },
-      orders: [{ orderId: "o_1", reference: "ORD-001", receivedOn: "2026-09-30" }],
+      orders: [{ reference: "ORD-001", receivedOn: "2026-09-30" }],
     });
+    expect(linkedOrderIds(w.invoices.inserted[0])).toEqual(["o_1"]);
     expect(state?.buyer.companyId).toBe("c_port");
     expect(w.outcomes.rows.get("o_1")?.invoiceId).toBe(state?.id);
     expect(w.lock.locked).toEqual(["o_1"]);

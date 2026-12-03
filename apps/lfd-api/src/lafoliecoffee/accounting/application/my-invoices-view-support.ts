@@ -69,7 +69,10 @@ export async function myInvoicesViewOf(
       issuedOn: state.issuedOn,
       totalTtcCents: invoice.totalTtcCents,
       settlement,
-      view: { ...clientSummaryOf(invoice, periods.get(invoice.id) ?? null, standing), settlement },
+      view: {
+        ...clientSummaryOf(invoice, periods.get(invoice.id) ?? null, standing, []),
+        settlement,
+      },
     };
   });
   return {

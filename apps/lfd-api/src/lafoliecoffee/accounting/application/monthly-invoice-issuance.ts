@@ -1,10 +1,13 @@
 import type { CreditorSnapshot } from "../domain/creditor-snapshot.js";
 import { SEPA_CREDIT_TRANSFER } from "../domain/entities/invoice.types.js";
-import { statementSellerOf, type StatementBuyer } from "../domain/entities/billing-statement.js";
+import type { StatementBuyer } from "../domain/entities/billing-statement.js";
 import type { MonthlyInvoiceOutcomeKey } from "../domain/ports/monthly-invoice-outcomes.js";
 import type { BillingCycle } from "../domain/services/billing-cycle.js";
 import { periodLabelOf } from "../domain/services/invoicing-closures.js";
-import { invoiceFromDossier } from "../domain/services/invoice-from-dossier.js";
+import {
+  invoiceRequestFromDossier,
+  type OrderInvoiceRequest,
+} from "../domain/services/invoice-from-dossier.js";
 import { ACCOUNT_ORDER_GUARDS, guardOrders } from "../domain/services/guarded-order-references.js";
 import type { InvoiceSellerFacts } from "../domain/services/invoice-issuance-blockers.js";
 import { publicInvoiceDueOn } from "../domain/services/public-invoice-due.js";
@@ -66,23 +69,21 @@ export type PayerIssue =
    */
   | { readonly kind: "void"; readonly payerCompanyId: string };
 
-/** La facture d'un payeur, une fois son numéro réservé — rien n'y est recalculé. */
-export function draftOf(
+/** La demande de facture d'un payeur — rien n'y est recalculé ; l'émission la numérote. */
+export function requestOf(
   payer: PayerInvoicePlan,
   issuance: Issuance,
   id: string,
-  number: Parameters<typeof invoiceFromDossier>[0]["number"],
-): ReturnType<typeof invoiceFromDossier> {
+): OrderInvoiceRequest {
   const { context } = issuance;
   const paymentMeans = invoicePaymentMeansOf(payer);
   const buyer = context.buyers.get(payer.payerId) ?? null;
-  return invoiceFromDossier({
+  return invoiceRequestFromDossier({
     id,
-    number,
+    legalEntityId: issuance.legalEntityId,
     issuedOn: issuance.issuedOn,
     dueOn: dueOnOf(buyer, paymentMeans?.code ?? null, issuance),
     sellerFacts: issuance.sellerFacts,
-    seller: statementSellerOf(issuance.creditor),
     buyer,
     // L'adresse de livraison n'est pas figée par bon : aucune n'est imprimée
     // plutôt qu'une parmi plusieurs (rapport du lot E4).

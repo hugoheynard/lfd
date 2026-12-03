@@ -32,7 +32,6 @@ interface ReferencedBon {
 function monthlyOf(id: string, bons: readonly ReferencedBon[]): Invoice {
   const computed = simulateInvoiceDossier(bons.map((bon) => bon.frozen)).invoice;
   const orders: InvoiceOrderReference[] = bons.map((bon, index) => ({
-    orderId: `o_${String(index + 1)}`,
     reference: bon.frozen.reference,
     receivedOn: `2026-09-${String(10 + index)}`,
     deliveryNoteNumbers: [bon.deliveryNote],
@@ -116,7 +115,6 @@ function cardWithReference(): Invoice {
       id: "inv_card_reference",
       orders: [
         {
-          orderId: "o_1",
           reference: "ORD-001",
           receivedOn: "2026-09-29",
           externalOrderNumber: "PO-CARTE-12",

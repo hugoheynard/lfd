@@ -17,6 +17,7 @@
  * PRÉCÉDENT du jour du test, l'horloge FIXE est posée relativement à lui.
  */
 import { INTENT_KEY, freshIntent } from "./intent-key.js";
+import { issueHandBuilt } from "./hand-built-invoice.js";
 import { Buffer } from "node:buffer";
 import { createHash } from "node:crypto";
 
@@ -25,7 +26,6 @@ import { invoiceVatBreakdown } from "@lfd/money";
 import type { SendMailArgs } from "@lfd/mailer";
 
 import { placeServedOrder, type ServedOrder } from "./served-order.js";
-import { InvoiceIssuer } from "../src/lafoliecoffee/accounting/application/services/invoice-issuer.js";
 import { Invoice } from "../src/lafoliecoffee/accounting/domain/entities/invoice.js";
 import { InvoiceReader } from "../src/lafoliecoffee/accounting/domain/ports/invoice.reader.js";
 import { invoicingMomentOf } from "../src/lafoliecoffee/accounting/domain/services/invoicing-closures.js";
@@ -581,25 +581,22 @@ describe("les factures depuis le back-office (E6)", () => {
     const lines = first === undefined ? [] : [{ ...first, amountCents: 100 }];
     sentMails.splice(0);
 
-    const note = await ctx.app.get(InvoiceIssuer).issue({
-      legalEntityId: id,
-      issuedOn: corrected.toState().issuedOn,
-      draft: (number) =>
-        Invoice.creditNote({
-          id: "cn_e3b",
-          number,
-          issuedOn: corrected.toState().issuedOn,
-          corrected,
-          priorCreditNotes: [],
-          orders: [],
-          lines,
-          vat: invoiceVatBreakdown({
-            goods: lines.map((line) => ({ htCents: line.amountCents, vatRate: line.vatRate })),
-            allowances: [],
-            charges: [],
-          }),
+    const note = await issueHandBuilt(ctx.app, id, corrected.toState().issuedOn, (number) =>
+      Invoice.creditNote({
+        id: "cn_e3b",
+        number,
+        issuedOn: corrected.toState().issuedOn,
+        corrected,
+        priorCreditNotes: [],
+        orders: [],
+        lines,
+        vat: invoiceVatBreakdown({
+          goods: lines.map((line) => ({ htCents: line.amountCents, vatRate: line.vatRate })),
+          allowances: [],
+          charges: [],
         }),
-    });
+      }),
+    );
     await ctx.drain();
 
     const stored = await ctx.prisma.invoice.findUniqueOrThrow({ where: { id: note.id } });

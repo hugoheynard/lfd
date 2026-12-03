@@ -1,4 +1,9 @@
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
+import {
+  linkedOrderIds,
+  MemoryInvoiceOrderIds,
+  memoryRequests,
+} from "../../services/__tests__/invoice-issuer-doubles.js";
 import { RecordingPublisher } from "../../../../../platform/events/__tests__/recording-publisher.js";
 import { RecordingJournal } from "../../../../../platform/journal/__tests__/recording-journal.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
@@ -23,8 +28,6 @@ import type { CardInvoiceCandidate } from "../../../domain/services/card-invoici
 import type { InvoiceSellerFacts } from "../../../domain/services/invoice-issuance-blockers.js";
 import { CREDITOR } from "../../../domain/services/__tests__/collection-fixtures.js";
 import { InvoiceNumber } from "../../../domain/value-objects/invoice-number.js";
-import { InvoiceIssuer } from "../../services/invoice-issuer.js";
-import { OrderInvoiceRequests } from "../../services/order-invoice-requests.js";
 import { RefundReconciler } from "../../services/refund-reconciler.js";
 import { IssueCardInvoiceHandler } from "../issue-card-invoice.handler.js";
 import { ReconcileRefundsHandler } from "../reconcile-refunds.handler.js";
@@ -69,8 +72,7 @@ export class FakeCardReader extends CardInvoicingReader {
       return Promise.resolve(null);
     }
     const invoiced = this.invoices.inserted.some(
-      (invoice) =>
-        !invoice.isCreditNote && invoice.toState().orders.some((o) => o.orderId === orderId),
+      (invoice) => !invoice.isCreditNote && linkedOrderIds(invoice).includes(orderId),
     );
     const refundedCents = this.refunds.rows
       .filter((row) => row.orderId === orderId)
@@ -115,9 +117,7 @@ export class MemoryOrderInvoices extends OrderInvoicesReader {
   }
   ofOrder(orderId: string): Promise<readonly Invoice[]> {
     return Promise.resolve(
-      this.invoices.inserted.filter((invoice) =>
-        invoice.toState().orders.some((order) => order.orderId === orderId),
-      ),
+      this.invoices.inserted.filter((invoice) => linkedOrderIds(invoice).includes(orderId)),
     );
   }
 }
@@ -189,13 +189,20 @@ export function cardWorld(at: Date, issuers: readonly InvoiceSellerFacts[] = [SE
   const clock = new FixedClock(at);
   const uow = new DirectUnitOfWork();
   const ids = new UlidSequence();
-  const issuer = new InvoiceIssuer(numbering, invoices, clock, events, uow, durable);
-  const requests = new OrderInvoiceRequests(issuer, ids);
+  const requests = memoryRequests({
+    numbering: numbering,
+    invoices: invoices,
+    clock: clock,
+    events: events,
+    uow: uow,
+    durable: durable,
+  });
   const reconciler = new RefundReconciler(
     new MemoryOrderInvoices(invoices),
     refunds,
     refunds.links,
     requests,
+    new MemoryInvoiceOrderIds(),
     journal,
     events,
     clock,

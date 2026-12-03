@@ -1,4 +1,5 @@
 import type { CardInvoiceRetryView } from "@lfd/contracts";
+import { BusinessError, DomainError } from "../../../../platform/shared/errors/app-error.js";
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
@@ -95,14 +96,32 @@ export class IssueCardInvoiceHandler implements ICommandHandler<
   private async issue(
     prepared: Extract<CardInvoicePreparation, { kind: "ready" }>,
   ): Promise<CardInvoiceRetryView> {
-    const invoice = await this.requests.invoice({
-      legalEntityId: prepared.key.legalEntityId,
-      issuedOn: prepared.issuedOn,
-      draft: prepared.draft,
-    });
+    const refused = await this.refusalOf(prepared);
+    if (refused !== null) {
+      return this.signal(refused);
+    }
+    const invoice = await this.requests.invoice(prepared.request);
     await this.outcomes.recordIssued(prepared.key, invoice.id);
     await this.reconciler.reconcile(prepared.key.orderId);
     return { outcome: "issued", number: invoice.number, message: null };
+  }
+
+  /**
+   * La demande jugée à blanc, avant tout numéro : un refus se range au lieu
+   * de se lever, et la transaction du reçu reste valide.
+   */
+  private async refusalOf(
+    prepared: Extract<CardInvoicePreparation, { kind: "ready" }>,
+  ): Promise<Extract<CardInvoicePreparation, { kind: "blocked" }> | null> {
+    try {
+      await this.requests.check(prepared.request.invoice);
+      return null;
+    } catch (error: unknown) {
+      if (error instanceof DomainError || error instanceof BusinessError) {
+        return { kind: "blocked", key: prepared.key, message: error.message };
+      }
+      throw error;
+    }
   }
 
   /** Rangée et journalisée — jamais levée ; le même refus rejoué ne se redit pas. */
