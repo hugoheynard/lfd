@@ -5,7 +5,7 @@
 > l'étape C de B6 (`8b2ecb15d`). Il suit le plan du bloc
 > ([`plan-bloc-invoicing.md`](plan-bloc-invoicing.md), § 11) et ne se bâtit
 > **qu'après son B8** (Hugo, 2026-12-03 : « note-le, mais on finit d'abord
-> le plan d'origine »). Une question reste à Hugo (§ 8).
+> le plan d'origine »). Q1 tranchée par Hugo (§ 8).
 
 ## Partie 1 — en très simple
 
@@ -286,23 +286,31 @@ après. `invoicing:compare` reste à 0 : aucun lot ne touche au rendu.
   staff, que « à rapprocher » ne lit pas aujourd'hui. Ce plan ne change
   pas ce qu'affiche l'écran.
 
-### 8. Question à Hugo
+### 8. Les payeurs passés au virement (décidé par Hugo le 2026-12-03)
 
-**Q1 — Les factures des payeurs passés au virement.** « À rapprocher »
-rend aussi les factures d'un payeur passé au virement depuis l'émission
-(`alsoPayers`), et le bloc les rend **toutes**, prélevées avant le
-changement comprises, avant que l'application les écarte en mémoire
-(`PAYER_MOVED_TO_TRANSFER_OF_INVOICE_I`). Même chose pour une facture au
-virement réglée autrement (`settleOtherwise`). Ce plan ne supprime pas
-cette croissance-là, bornée par le nombre de ces payeurs et leur
-historique :
+« À rapprocher » rend aussi les factures d'un payeur passé au virement
+depuis l'émission (`alsoPayers`), et le bloc les rend **toutes**, prélevées
+avant le changement comprises, avant que l'application les écarte en
+mémoire (`PAYER_MOVED_TO_TRANSFER_OF_INVOICE_I`). Même chose pour une
+facture au virement réglée autrement (`settleOtherwise`). Cette croissance
+reste, bornée par le nombre de ces payeurs et leur historique.
 
-- **(a)** l'accepter et la mesurer au récapitulatif de l'écran (ce plan
-  tel quel) ;
-- **(b)** étendre le registre à **tout** règlement d'une facture (virement,
-  prélèvement encaissé, réglée autrement), pour que le bloc sache
-  « ouverte ou soldée » : « à rapprocher » devient « ouvertes, au
-  virement ». C'est un plan plus large, qui touche le prélèvement.
+**Décision : on l'accepte et on la mesure** (choix (a) ; Hugo : « choix 1
+mais on documente pour réfléchir au meilleur moyen après »). X2 ajoute au
+journal de la lecture le nombre de candidates rendues et le nombre
+gardées : l'écart dit ce que coûte ce tri.
+
+**À réfléchir ensuite** — le meilleur moyen, ouvert, pas décidé :
+
+- **étendre le registre à tout règlement** d'une facture (virement,
+  prélèvement encaissé, réglée autrement) : le bloc sait « ouverte ou
+  soldée », et « à rapprocher » devient « ouvertes, au virement ». Le
+  candidat naturel, mais il touche le prélèvement : avec son chantier
+  (étape 4 de la carte) ;
+- **figer le moyen à la date du changement** : un payeur passé au virement
+  n'entraîne que ses factures émises après, ce que le bloc peut filtrer
+  par `issuedOn` si l'application lui donne la date ;
+- **ne rien faire** tant que la mesure reste petite.
 
 ### 9. Ce que la contradiction du 2026-12-03 a changé
 
