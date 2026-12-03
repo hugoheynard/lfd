@@ -769,6 +769,18 @@ tomberait en entier pour la société concernée.
   à ouvrir à part.
 - **Un schéma Postgres** `invoicing` et **un service à part** (carte, §§ 4
   et 5).
+- **Les deux listes d'exclusion qui grossissent** (constaté au bâti de B5,
+  le 2026-12-03 ; Hugo : « note-le, mais on finit d'abord le plan
+  d'origine »). Couper en deux la jointure facture × application fait passer
+  au bloc, par `exceptIds`, les pièces déjà déposées sur Chorus
+  (`BuyerFormInvoices`) et celles réglées par virement
+  (`TransferInvoiceCandidates`) : deux listes qui croissent avec le temps.
+  La forme visée : le bloc tient lui-même ce qu'il lui faut pour répondre —
+  « réglée », dite par l'application par une demande du canal dans sa
+  transaction et rangée chez le bloc ; « transmise », marquée par le bloc,
+  dont c'est le travail (`InvoiceForTransmission`) —, l'existant recopié une
+  fois par migration. Touche l'argent et une migration de données : plan
+  écrit et `vitruve` avant de bâtir. À ouvrir après B8.
 
 ## 12. Questions
 
