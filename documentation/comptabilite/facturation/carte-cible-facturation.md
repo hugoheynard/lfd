@@ -5,8 +5,10 @@
 > plans de chaque étape s'y rattachent ; quand un plan la contredit, **la
 > carte prime** et le plan se corrige.
 >
-> Rien n'est bâti. Tout se bâtit sur `feat/invoicing` et ne rejoint `dev`
-> qu'étape par étape, chacune entière et verte (Hugo : « pas de bouts
+> **L'étape 1 est bâtie** sur `feat/invoicing` (lots E1 à E6 de
+> [`plan-legal-entities.md`](plan-legal-entities.md), 2026-12-03), pas
+> encore dans `dev`. Les étapes 2 à 4 ne sont pas commencées. Tout ne rejoint
+> `dev` qu'étape par étape, chacune entière et verte (Hugo : « pas de bouts
 > d'update en production »).
 
 # Partie 1 — En simple
@@ -54,10 +56,14 @@ des blocs déjà en place.
   logo, en service ou archivée ; compte créancier (ICS, IBAN scellé,
   titulaire, compte proposé puis confirmé par une autre personne) ; le gel
   du titulaire (`first_mandate_issued_at`) et le geste qui le pose. Table
-  `public.legal_entities`.
-- **Publie** : `PrintableIdentity`, `CreditorAccountOf`,
-  `EntitiesInService`, `EntityLogo` ; le geste
-  `CreditorFreeze.markFirstMandateIssued` ; les faits `legal_entity.*`.
+  `legal_entities.legal_entities`, dans son propre schéma Postgres, sans
+  aucune clé étrangère qui la vise ; un déclencheur refuse sa suppression.
+- **Publie** (`src/legal-entities/channels/`) : les lectures
+  `PrintableIdentity`, `CreditorAccountOf`, `EntitiesInService`,
+  `EntityLogo`, `EntityRecords`, `EntityNames`, `EntityIds` ; les gestes
+  `LegalEntities.declare` et `CreditorFreeze.markFirstMandateIssued` ; les
+  faits `legal_entity.*`. Personne d'autre ne lit sa table
+  (`lint:prisma-model-ownership`, dette à zéro).
 - **Lit** : `platform`, `staff` (qui peut éditer, qui propose, qui confirme).
 - **Pourquoi le compte créancier ici, et pas à `payment`** : il appartient à
   la société, s'imprime aussi sur la facture au virement, et `payment` reçoit
@@ -111,11 +117,13 @@ Ces cases entrent dans la matrice du CLAUDE.md (§ 3) à la première étape
 qui crée le bloc, et dans `lint:context-boundaries` **avant** le premier
 fichier déplacé.
 
-**Ce qui traverse en base** : les clés étrangères vers `legal_entities`
-(dix-neuf) **sont retirées** (décidé par Hugo le 2026-12-02,
-`plan-legal-entities.md` § 8 bis) : une société ne se supprime jamais, et le
-geste qui écrit un `legal_entity_id` lit la société par le canal avant
-d'écrire. La table rejoint ensuite son schéma `legal_entities`. Celles vers
+**Ce qui traverse en base** : rien vers `legal_entities`. Ses dix-huit clés
+étrangères sont retirées (décidé par Hugo le 2026-12-02,
+`plan-legal-entities.md` § 8 bis ; lot E5) : une société ne se supprime
+jamais — un déclencheur le refuse —, et le geste qui écrit un
+`legal_entity_id` lit la société par le canal avant d'écrire. La table vit
+dans son schéma `legal_entities` (lot E6) ; une vue `public.legal_entities`
+sert l'ancienne image le temps du déploiement et se retire au suivant. Celles vers
 `invoice` restent, en **exception écrite**, jusqu'à ce que `invoicing`
 décide de son schéma. Les colonnes qui changent de propriétaire sont
 **copiées** dans la table du nouveau propriétaire ; l'ancienne colonne reste
@@ -124,19 +132,22 @@ en base, sort du schéma Prisma, et l'écart est inscrit dans
 
 ## 3. L'ordre
 
-| Étape | Ce qui se fait                                                                                                                  | Ne dépend que de | Plan                                                                                           | Quand                                                     |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| **1** | `legal-entities` : la société, son compte, le gel ; `invoice_issuer` et `entity_collection_settings` créées **à l'application** | rien             | [`plan-legal-entities.md`](plan-legal-entities.md)                                             | maintenant                                                |
-| **2** | `invoicing` : pièces citées, corps v2, canal `Invoices` ; la facture, le compteur et `invoice_issuer` déménagent                | 1                | [`plan-bloc-invoicing.md`](plan-bloc-invoicing.md)                                             | après 1                                                   |
-| **3** | La facture libre, source de l'application                                                                                       | 1, 2             | [`plan-facture-libre.md`](plan-facture-libre.md)                                               | après 2                                                   |
-| **4** | Le prélèvement rejoint `payment` (mandats, lots, `pain.008`) ; `entity_collection_settings` le suit                             | 1                | [`../../payment/le-prelevement-dans-payment.md`](../../payment/le-prelevement-dans-payment.md) | quand une deuxième application prélèvera, ou sur décision |
+| Étape | Ce qui se fait                                                                                                                  | Ne dépend que de | Plan                                                                                           | Quand                                                      |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| **1** | `legal-entities` : la société, son compte, le gel ; `invoice_issuer` et `entity_collection_settings` créées **à l'application** | rien             | [`plan-legal-entities.md`](plan-legal-entities.md)                                             | ✅ bâtie sur `feat/invoicing` (2026-12-03), pas dans `dev` |
+| **2** | `invoicing` : pièces citées, corps v2, canal `Invoices` ; la facture, le compteur et `invoice_issuer` déménagent                | 1                | [`plan-bloc-invoicing.md`](plan-bloc-invoicing.md)                                             | après 1                                                    |
+| **3** | La facture libre, source de l'application                                                                                       | 1, 2             | [`plan-facture-libre.md`](plan-facture-libre.md)                                               | après 2                                                    |
+| **4** | Le prélèvement rejoint `payment` (mandats, lots, `pain.008`) ; `entity_collection_settings` le suit                             | 1                | [`../../payment/le-prelevement-dans-payment.md`](../../payment/le-prelevement-dans-payment.md) | quand une deuxième application prélèvera, ou sur décision  |
 
 L'étape 4 attend une décision de conception, déjà notée : un mandat connaît
 aujourd'hui la **société cliente**, alors que `payment` ne connaît que des
 sujets opaques. Elle ne bloque ni 2 ni 3.
 
 **Chaque étape rejoint `dev` seule, entière** : elle a ses e2e inchangées,
-ses portes vertes et, pour 2, ses spécimens de facture identiques. Une
+ses portes vertes et ses spécimens identiques. Pour 1, c'est vérifié le
+2026-12-03 : le PDF d'une facture émise (Factur-X compris) est le même
+octet pour octet avant E1 et après E6, et le `pain.008` d'un prélèvement
+d'essai ne diffère que par ses identifiants et son horodatage. Une
 étape à moitié faite ne quitte pas la branche.
 
 ## 4. Ce que la carte tranche entre les plans
