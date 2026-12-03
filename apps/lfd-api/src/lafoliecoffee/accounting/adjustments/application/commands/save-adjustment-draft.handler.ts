@@ -1,4 +1,4 @@
-import type { SubstitutionDraftSavedView } from "@lfd/contracts";
+import type { AdjustmentDraftSavedView } from "@lfd/contracts";
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { UnitOfWork } from "../../../../../platform/database/unit-of-work.js";
@@ -13,35 +13,35 @@ import {
   DraftWithoutHandedOverNoteError,
 } from "../../domain/errors/draft-errors.js";
 import { AdjustmentDraftRepository } from "../../domain/ports/adjustment-draft.repository.js";
-import {
-  draftDocumentOf,
-  SUBSTITUTION_DRAFT_GESTURE,
-} from "../services/substitution-draft-document.js";
-import { SaveSubstitutionDraftCommand } from "./save-substitution-draft.command.js";
+import { AdjustmentDraftForms } from "../drafts/adjustment-draft-forms.js";
+import { SaveAdjustmentDraftCommand } from "./save-adjustment-draft.command.js";
 
 /** La révision envoyée quand aucun brouillon n'a été lu. */
 const NONE_READ = 0;
 
 /**
- * **Enregistrer le brouillon** (`plan-prix-du-remplacement.md`, § 6.4 et
- * § 6.9, point 5). Hors transaction : la commande a un bon remis (sa
- * version est celle du début de la saisie) et n'est pas engagée. Puis une
- * transaction : le brouillon ouvert verrouillé, révisé par l'agrégat — une
- * saisie égale ne change rien, une saisie différente sur une révision
- * dépassée refuse —, ou ouvert s'il n'y en a pas et que rien n'a été lu.
+ * **Enregistrer le brouillon d'un geste** (`le-pointage-et-les-rattrapages.md`),
+ * le même pour tous les gestes à articles. Hors transaction, les
+ * préconditions de tout rattrapage à articles : la commande a un bon remis
+ * (sa version est celle du début de la saisie) et n'est pas engagée. La
+ * saisie rangée par la forme du geste. Puis une transaction : le brouillon
+ * ouvert du geste verrouillé, révisé par l'agrégat — une saisie égale ne
+ * change rien, une saisie différente sur une révision dépassée refuse —, ou
+ * ouvert s'il n'y en a pas et que rien n'a été lu.
  *
  * Un remplacement entier de la saisie : idempotent par nature.
  *
  * @throws {DraftWithoutHandedOverNoteError} @throws {DraftOnEngagedOrderError}
  * @throws {DraftChangedConcurrentlyError} un collègue est passé entre-temps.
  */
-@CommandHandler(SaveSubstitutionDraftCommand)
-export class SaveSubstitutionDraftHandler implements ICommandHandler<
-  SaveSubstitutionDraftCommand,
-  SubstitutionDraftSavedView
+@CommandHandler(SaveAdjustmentDraftCommand)
+export class SaveAdjustmentDraftHandler implements ICommandHandler<
+  SaveAdjustmentDraftCommand,
+  AdjustmentDraftSavedView
 > {
   constructor(
     private readonly drafts: AdjustmentDraftRepository,
+    private readonly forms: AdjustmentDraftForms,
     private readonly notes: HandedOverNoteVersionReader,
     private readonly engagements: OrderEngagements,
     private readonly ids: IdGenerator,
@@ -49,7 +49,7 @@ export class SaveSubstitutionDraftHandler implements ICommandHandler<
     private readonly uow: UnitOfWork,
   ) {}
 
-  async execute(command: SaveSubstitutionDraftCommand): Promise<SubstitutionDraftSavedView> {
+  async execute(command: SaveAdjustmentDraftCommand): Promise<AdjustmentDraftSavedView> {
     const noteVersion = await this.notes.versionOf(command.orderId);
     if (noteVersion === null) {
       throw new DraftWithoutHandedOverNoteError();
@@ -57,10 +57,10 @@ export class SaveSubstitutionDraftHandler implements ICommandHandler<
     if (await this.engagements.isEngaged(command.orderId)) {
       throw new DraftOnEngagedOrderError();
     }
-    const payload = draftDocumentOf(command.payload);
+    const payload = this.forms.of(command.gesture).documentOf(command.payload);
     const at = this.clock.now();
     return this.uow.run(async () => {
-      const found = await this.drafts.lockOpen(command.orderId, SUBSTITUTION_DRAFT_GESTURE);
+      const found = await this.drafts.lockOpen(command.orderId, command.gesture);
       if (found === null && command.revision !== NONE_READ) {
         throw new DraftChangedConcurrentlyError();
       }
@@ -69,7 +69,7 @@ export class SaveSubstitutionDraftHandler implements ICommandHandler<
         AdjustmentDraft.open({
           id: this.ids.next(),
           orderId: command.orderId,
-          gesture: SUBSTITUTION_DRAFT_GESTURE,
+          gesture: command.gesture,
           payload,
           noteContentVersion: noteVersion,
           staffId: command.staffUserId,

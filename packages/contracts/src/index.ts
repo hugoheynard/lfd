@@ -4076,6 +4076,38 @@ export type {
   SubstitutionStoredSeenView,
 } from "./accounting-substitution.js";
 export {
+  ADJUSTMENT_DRAFT_GESTURES,
+  adjustmentDraftRevisionSchema,
+  adjustmentDraftSkuSchema,
+} from "./accounting-adjustment-draft.js";
+export type {
+  AdjustmentDraftGesture,
+  AdjustmentDraftResponse,
+  AdjustmentDraftSavedView,
+  AdjustmentDraftView,
+} from "./accounting-adjustment-draft.js";
+export {
+  deliveredCorrectionDraftChangeSchema,
+  deliveredCorrectionDraftPayloadSchema,
+  saveDeliveredCorrectionDraftPayloadSchema,
+} from "./accounting-delivered-correction-draft.js";
+export type {
+  DeliveredCorrectionDraftChange,
+  DeliveredCorrectionDraftPayload,
+  SaveDeliveredCorrectionDraftPayload,
+} from "./accounting-delivered-correction-draft.js";
+export {
+  SUPPLEMENT_DRAFT_LINES_MAX,
+  saveSupplementDraftPayloadSchema,
+  supplementDraftLineSchema,
+  supplementDraftPayloadSchema,
+} from "./accounting-delivered-supplement-draft.js";
+export type {
+  SaveSupplementDraftPayload,
+  SupplementDraftLinePayload,
+  SupplementDraftPayload,
+} from "./accounting-delivered-supplement-draft.js";
+export {
   SUBSTITUTION_DRAFT_LINES_MAX,
   saveSubstitutionDraftPayloadSchema,
   substitutionDraftLineSchema,

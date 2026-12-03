@@ -19,7 +19,7 @@ export class MemoryDrafts extends AdjustmentDraftRepository {
   writes = 0;
 
   /** Le lecteur des brouillons ouverts, sur les mêmes lignes. */
-  readonly reader: OpenDraftsReader = new MemoryOpenDrafts(this.rows);
+  readonly reader = new MemoryOpenDrafts(this.rows);
 
   lockOpen(orderId: string, gesture: AdjustmentDraftGesture): Promise<AdjustmentDraft | null> {
     const row = [...this.rows.values()].find(
@@ -84,28 +84,35 @@ export class MemoryDrafts extends AdjustmentDraftRepository {
   }
 }
 
-class MemoryOpenDrafts extends OpenDraftsReader {
+/** Le lecteur des brouillons ouverts ; chaque lecture garde les gestes demandés. */
+export class MemoryOpenDrafts extends OpenDraftsReader {
   constructor(private readonly rows: ReadonlyMap<string, AdjustmentDraftState>) {
     super();
   }
 
+  readonly reads: (readonly AdjustmentDraftGesture[])[] = [];
+
   openAmong(
     orderIds: readonly string[],
-    gesture: AdjustmentDraftGesture,
+    gestures: readonly AdjustmentDraftGesture[],
   ): Promise<readonly AdjustmentDraftState[]> {
+    this.reads.push(gestures);
     return Promise.resolve(
       [...this.rows.values()].filter(
-        (row) => orderIds.includes(row.orderId) && row.gesture === gesture && row.status === "open",
+        (row) =>
+          orderIds.includes(row.orderId) && gestures.includes(row.gesture) && row.status === "open",
       ),
     );
   }
 }
 
-/** Les commandes engagées, nommées ; les autres ne le sont pas. */
+/** Les commandes engagées, nommées ; les autres ne le sont pas. Chaque lecture est comptée. */
 export class ListedEngagements extends OrderEngagementReader {
   readonly engaged = new Set<string>();
+  readonly asked: string[] = [];
 
   isEngaged(orderId: string): Promise<boolean> {
+    this.asked.push(orderId);
     return Promise.resolve(this.engaged.has(orderId));
   }
 }

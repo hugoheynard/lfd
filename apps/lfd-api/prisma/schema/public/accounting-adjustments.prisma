@@ -170,9 +170,10 @@ model AccountingAdjustmentProposal {
   @@schema("public")
 }
 
-/// **LE BROUILLON D'UN RATTRAPAGE** — la saisie en cours d'« Un article
-/// remplacé », rangée au serveur et partagée par l'équipe
-/// (`plan-prix-du-remplacement.md`, § 6.4). Il ne bloque rien et la facture
+/// **LE BROUILLON D'UN RATTRAPAGE** — la saisie en cours d'un geste à
+/// articles (un article remplacé, le livré corrigé, des articles en plus),
+/// rangée au serveur et partagée par l'équipe
+/// (`le-pointage-et-les-rattrapages.md`). Il ne bloque rien et la facture
 /// ne le lit pas. Un brouillon OUVERT par commande et par geste : index
 /// unique PARTIEL `accounting_adjustment_draft_open_unique`, posé en SQL par
 /// la migration `20261130130000_le_brouillon_du_remplacement` (Prisma ne le
@@ -182,7 +183,8 @@ model AccountingAdjustmentDraft {
   id                 String   @id
   /// Opaque : la commande du commerce, sans clé étrangère.
   orderId            String   @map("order_id")
-  /// Le geste, liste fermée (CHECK) : `substitution`.
+  /// Le geste, liste fermée (CHECK), aux valeurs des propositions :
+  /// `substitution`, `delivered_correction`, `supplement`.
   gesture            String
   /// La saisie, lue par le schéma SOUPLE du geste : un champ peut manquer,
   /// aucun n'est mal formé.

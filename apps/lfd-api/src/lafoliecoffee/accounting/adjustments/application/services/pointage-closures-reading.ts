@@ -13,7 +13,6 @@ import { closuresInWindow } from "../../domain/services/closure-window.js";
 import { closureViewOf, holdViewOf, payerGroupViewOf } from "../queries/closure-board.view.js";
 import { ClosureBoardSource } from "./closure-board-source.js";
 import { LiveDrafts } from "./live-drafts.js";
-import { SUBSTITUTION_DRAFT_GESTURE } from "./substitution-draft-document.js";
 
 /** Minuit de Paris, le début d'un jour. */
 const MIDNIGHT = "00:00";
@@ -72,13 +71,14 @@ export class PointageClosuresReading {
       ),
     ];
     // Cinq lectures pour toute la fenêtre : le réglage, les enseignes, les
-    // noms des sous-comptes, les pointages, les brouillons vivants.
+    // noms des sous-comptes, les pointages, les brouillons vivants de tous
+    // les gestes.
     const [hold, tradeNames, siteNames, live, drafted] = await Promise.all([
       this.holds.read(),
       this.tradeNames.tradeNamesOf(payerIds),
       this.tradeNames.namesOf(siteIds),
       this.pointages.liveOf(orderIds),
-      this.drafts.ordersAmong(orderIds, SUBSTITUTION_DRAFT_GESTURE),
+      this.drafts.gesturesAmong(orderIds),
     ]);
     const byOrder = new Map(live.map((pointage) => [pointage.orderId, pointage]));
     return {

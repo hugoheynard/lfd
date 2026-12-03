@@ -1,4 +1,5 @@
 import type {
+  AdjustmentDraftGesture,
   PointageClosureGroupView,
   PointageClosurePayerGroupView,
   PointageClosureView,
@@ -64,18 +65,22 @@ export function groupViewOf(group: BoardGroup): PointageClosureGroupView {
 }
 
 /**
- * Une facture d'un payeur et ses bons, chacun avec son pointage vivant et,
- * s'il en porte un, son brouillon vivant de remplacement (`LiveDrafts`).
+ * Une facture d'un payeur et ses bons, chacun avec son pointage vivant et
+ * les gestes de ses brouillons vivants (`LiveDrafts.gesturesAmong`).
  */
 export function payerGroupViewOf(
   group: BoardGroup,
   pointages: ReadonlyMap<string, LivePointage>,
-  drafts: ReadonlySet<string>,
+  drafts: ReadonlyMap<string, readonly AdjustmentDraftGesture[]>,
 ): PointageClosurePayerGroupView {
   return {
     ...groupViewOf(group),
     orders: group.orders.map((row) =>
-      orderViewOf(row, pointages.get(row.order.orderId) ?? null, drafts.has(row.order.orderId)),
+      orderViewOf(
+        row,
+        pointages.get(row.order.orderId) ?? null,
+        drafts.get(row.order.orderId) ?? [],
+      ),
     ),
   };
 }
@@ -83,7 +88,7 @@ export function payerGroupViewOf(
 function orderViewOf(
   row: BoardOrder,
   pointage: LivePointage | null,
-  hasDraft: boolean,
+  draftGestures: readonly AdjustmentDraftGesture[],
 ): PointageOrderView {
   const { order } = row;
   return {
@@ -96,7 +101,8 @@ function orderViewOf(
     gaps: [...row.gaps],
     heldForPointage: order.notPointed === true,
     pointage: pointage === null ? null : markViewOf(pointage),
-    hasDraft,
+    hasDraft: draftGestures.length > 0,
+    draftGestures,
   };
 }
 

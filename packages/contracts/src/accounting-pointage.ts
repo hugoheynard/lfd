@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import type { AdjustmentDraftGesture } from "./accounting-adjustment-draft.js";
 import type { InvoiceIssuanceBlockerView } from "./invoice-dossier.js";
 import type { BillingRhythmKind } from "./legal-entity.js";
 
@@ -214,10 +215,18 @@ export interface PointageOrderView {
   readonly heldForPointage: boolean;
   readonly pointage: PointageMarkView | null;
   /**
-   * Un brouillon d'« Un article remplacé » est ouvert sur ce bon — lu par la
-   * même lecture que le brouillon servi. Absent : `false`.
+   * Un brouillon vivant est ouvert sur ce bon, pour un geste ou plus — lu par
+   * la même lecture que le brouillon servi. Vaut `draftGestures.length > 0`.
+   * Absent : `false`.
    */
   readonly hasDraft?: boolean;
+  /**
+   * Les gestes des brouillons vivants de ce bon, aux valeurs des
+   * propositions, dans l'ordre de `ADJUSTMENT_DRAFT_GESTURES` ; `[]`
+   * sans brouillon. L'API le sert toujours ; facultatif dans le type pour les
+   * vues construites à la main.
+   */
+  readonly draftGestures?: readonly AdjustmentDraftGesture[];
 }
 
 /** Une facture du payeur à cette clôture, et ses bons. */

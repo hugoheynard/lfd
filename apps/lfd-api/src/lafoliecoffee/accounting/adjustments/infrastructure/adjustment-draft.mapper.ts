@@ -1,3 +1,5 @@
+import { ADJUSTMENT_DRAFT_GESTURES } from "@lfd/contracts";
+
 import { CorruptedRecordError } from "../../../../platform/database/json-columns.js";
 import type {
   AdjustmentDraftGesture,
@@ -6,7 +8,8 @@ import type {
 } from "../domain/entities/adjustment-draft.js";
 import { documentOf } from "./adjustment-proposal.mapper.js";
 
-const GESTURES: readonly AdjustmentDraftGesture[] = ["substitution"];
+/** Les gestes du CHECK `accounting_adjustment_draft_gesture_known` ; un autre lève. */
+const GESTURES: readonly AdjustmentDraftGesture[] = ADJUSTMENT_DRAFT_GESTURES;
 const STATUSES: readonly AdjustmentDraftStatus[] = ["open", "proposed", "abandoned"];
 
 /** Les colonnes d'un brouillon, telles que l'adaptateur les lit. */

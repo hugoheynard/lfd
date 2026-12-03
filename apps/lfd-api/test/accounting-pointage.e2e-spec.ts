@@ -221,6 +221,52 @@ describe("le pointage retient la facture du payeur", () => {
     );
   });
 
+  it("🔴 un bon dit les gestes de ses brouillons vivants (`draftGestures`), dans la liste et le détail ; `[]` sans brouillon", async () => {
+    const entityId = await setUpEntity(staff);
+    const payerId = await invoicedPayer(ctx, staff, entityId, closesAt);
+    await served(payerId, 3);
+    const [drafted, other] = await ordersOf(payerId);
+    // Ouverts par la factory du domaine et le vrai dépôt, comme le badge.
+    for (const gesture of ["supplement", "delivered_correction"] as const) {
+      await ctx.app.get(AdjustmentDraftRepository).save(
+        AdjustmentDraft.open({
+          id: `draft-${gesture}`,
+          orderId: drafted?.id ?? "",
+          gesture,
+          payload: {},
+          noteContentVersion: 1,
+          staffId: "fiche-badge",
+          at: closesAt,
+        }),
+      );
+    }
+
+    const detail = jsonBody<PointageClosurePayerView>(
+      await staff()
+        .get(`${CLOSURES}/${closesAt.toISOString()}/companies/${payerId}?entityId=${entityId}`)
+        .expect(200),
+    );
+    const marks = new Map(
+      (detail.groups[0]?.orders ?? []).map((order) => [
+        order.orderId,
+        { hasDraft: order.hasDraft, draftGestures: order.draftGestures },
+      ]),
+    );
+    expect(marks.get(drafted?.id ?? "")).toEqual({
+      hasDraft: true,
+      draftGestures: ["delivered_correction", "supplement"],
+    });
+    expect(marks.get(other?.id ?? "")).toEqual({ hasDraft: false, draftGestures: [] });
+
+    const listed = (await closuresOf(entityId)).closures.flatMap((closure) =>
+      closure.groups.flatMap((group) => group.orders ?? []),
+    );
+    const listedMarks = new Map(listed.map((order) => [order.orderId, order.draftGestures]));
+    expect(listedMarks.get(drafted?.id ?? "")).toEqual(["delivered_correction", "supplement"]);
+    expect(listedMarks.get(other?.id ?? "")).toEqual([]);
+    expect(listed.filter((order) => order.draftGestures === undefined)).toEqual([]);
+  });
+
   it("un bon soldé avant l'allumage retient aussi la facture", async () => {
     const entityId = await setUpEntity(staff);
     await invoicedPayer(ctx, staff, entityId, closesAt);
