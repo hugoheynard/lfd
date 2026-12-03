@@ -614,13 +614,13 @@ tomberait en entier pour la société concernée.
 
 ## 12. Questions
 
-| #   | Question                                                                   | Qui  | Défaut                                        |
-| --- | -------------------------------------------------------------------------- | ---- | --------------------------------------------- |
-| Q1  | Deux déploiements (B1–B4a, puis B4b–B7) au lieu d'un (§ 10)                | Hugo | oui : le premier ne change aucun comportement |
-| Q2  | `invoicing:reread` sur la production, en lecture seule, avant le préalable | Hugo | oui                                           |
-| Q3  | Le lecteur v1 permanent dans le bloc (§ 5.3)                               | Hugo | oui, assumé                                   |
-| Q4  | Le nom du bloc                                                             | Hugo | `invoicing`                                   |
-| Q5  | Le devis de période reste à l'application                                  | Hugo | oui : il range des bons                       |
+| #   | Question                                                                   | Qui  | Défaut                                          |
+| --- | -------------------------------------------------------------------------- | ---- | ----------------------------------------------- |
+| Q1  | Deux déploiements (B1–B4a, puis B4b–B7) au lieu d'un (§ 10)                | Hugo | ✅ oui (Hugo, 2026-12-03)                       |
+| Q2  | `invoicing:reread` sur la production, en lecture seule, avant le préalable | Hugo | ✅ oui (Hugo, 2026-12-03) ; lancé sur son ordre |
+| Q3  | Le lecteur v1 permanent dans le bloc (§ 5.3)                               | Hugo | ✅ oui (Hugo, 2026-12-03)                       |
+| Q4  | Le nom du bloc                                                             | Hugo | ✅ `invoicing` (Hugo, 2026-12-03)               |
+| Q5  | Le devis de période reste à l'application                                  | Hugo | ✅ oui « pour l'instant » (Hugo, 2026-12-03)    |
 
 ## 13. Ce que la contradiction du 2026-12-03 a changé
 
