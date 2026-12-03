@@ -32,8 +32,7 @@ model Invoice {
   /// ULID.
   id String @id
 
-  legalEntityId String      @map("legal_entity_id")
-  legalEntity   LegalEntity @relation(fields: [legalEntityId], references: [id], onDelete: Restrict)
+  legalEntityId String @map("legal_entity_id")
 
   /// `FA-<préfixe>-<année>-<n° sur 6 chiffres>` — recomposé de
   /// `invoicePrefix`, `year` et `rank`.
@@ -49,11 +48,11 @@ model Invoice {
   type String
 
   /// La facture qu'un avoir corrige ; NULL pour une facture.
-  correctsInvoiceId String?                   @map("corrects_invoice_id")
-  corrects          Invoice?                  @relation("InvoiceCorrection", fields: [correctsInvoiceId], references: [id], onDelete: Restrict)
-  creditNotes       Invoice[]                 @relation("InvoiceCorrection")
+  correctsInvoiceId   String?                     @map("corrects_invoice_id")
+  corrects            Invoice?                    @relation("InvoiceCorrection", fields: [correctsInvoiceId], references: [id], onDelete: Restrict)
+  creditNotes         Invoice[]                   @relation("InvoiceCorrection")
   /// Le journal des téléchargements du PDF par le staff.
-  documentDownloads InvoiceDocumentDownload[]
+  documentDownloads   InvoiceDocumentDownload[]
   /// Les déclarations de règlement du staff (impayée / payée), la dernière fait foi.
   paymentDeclarations InvoicePaymentDeclaration[]
 
@@ -162,12 +161,11 @@ model InvoiceOrder {
 
 /// Le dernier rang attribué, par entité et par année. Une ligne par couple.
 model InvoiceNumberCounter {
-  legalEntityId String      @map("legal_entity_id")
-  legalEntity   LegalEntity @relation(fields: [legalEntityId], references: [id], onDelete: Restrict)
+  legalEntityId String   @map("legal_entity_id")
   year          Int
-  lastRank      Int         @map("last_rank")
+  lastRank      Int      @map("last_rank")
   /// Le jour d'émission du dernier rang : un rang suivant ne se date pas avant.
-  lastIssuedOn  DateTime    @map("last_issued_on") @db.Date
+  lastIssuedOn  DateTime @map("last_issued_on") @db.Date
 
   @@id([legalEntityId, year])
   @@map("invoice_number_counter")
@@ -184,39 +182,38 @@ model InvoiceNumberCounter {
 /// L'issue d'UNE facture du mois — un payeur légal ET un mandat effectif
 /// (E4b) : émise, ou signalée.
 model InvoiceMonthlyOutcome {
-  legalEntityId               String      @map("legal_entity_id")
-  legalEntity                 LegalEntity @relation(fields: [legalEntityId], references: [id], onDelete: Restrict)
+  legalEntityId               String    @map("legal_entity_id")
   /// `AAAA-MM` — l'ancienne clé (E4). MORTE depuis R3 : plus écrite, gardée
   /// en base (CLAUDE.md §0), NULL pour toute issue d'après.
   month                       String?
   /// La clôture de la période facturée — clé depuis R3 (rythme de l'entité).
-  periodClosesAt              DateTime    @map("period_closes_at") @db.Timestamptz(3)
+  periodClosesAt              DateTime  @map("period_closes_at") @db.Timestamptz(3)
   /// Le début de la période DU PAYEUR (sa clôture précédente réelle), écrit à
   /// l'émission depuis M4a. NULL pour une issue d'avant : le lecteur la
   /// recalcule sous le mensuel de l'entité.
-  periodStartsAt              DateTime?   @map("period_starts_at") @db.Timestamptz(3)
+  periodStartsAt              DateTime? @map("period_starts_at") @db.Timestamptz(3)
   /// Le payeur légal — opaque.
-  payerCompanyId              String      @map("payer_company_id")
-  payerName                   String      @map("payer_name")
+  payerCompanyId              String    @map("payer_company_id")
+  payerName                   String    @map("payer_name")
   /// Le mandat effectif de la facture (E4b) ; `""` = aucun (clé primaire,
   /// donc jamais NULL), et toute issue d'avant E4b.
-  mandateId                   String      @default("") @map("mandate_id")
+  mandateId                   String    @default("") @map("mandate_id")
   /// Sa RUM, figée pour l'écran ; NULL sans mandat.
-  mandateReference            String?     @map("mandate_reference")
+  mandateReference            String?   @map("mandate_reference")
   /// `issued` | `blocked`.
   outcome                     String
-  invoiceId                   String?     @unique @map("invoice_id")
-  invoice                     Invoice?    @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  invoiceId                   String?   @unique @map("invoice_id")
+  invoice                     Invoice?  @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
   /// Le refus, en clair, pour `blocked`.
   message                     String?
   /// Les références des bons signalés non facturables.
-  unbillableOrders            String[]    @default([]) @map("unbillable_orders")
-  recordedAt                  DateTime    @map("recorded_at") @db.Timestamptz(3)
+  unbillableOrders            String[]  @default([]) @map("unbillable_orders")
+  recordedAt                  DateTime  @map("recorded_at") @db.Timestamptz(3)
   /// L'engagement budgétaire de la facture (P2) ; `""` = aucun — clé primaire,
   /// donc jamais NULL, comme `mandateId`.
-  budgetCommitmentNumber      String      @default("") @map("budget_commitment_number")
+  budgetCommitmentNumber      String    @default("") @map("budget_commitment_number")
   /// Le code service de la facture (P2) ; `""` = aucun.
-  budgetCommitmentServiceCode String      @default("") @map("budget_commitment_service_code")
+  budgetCommitmentServiceCode String    @default("") @map("budget_commitment_service_code")
 
   @@id([legalEntityId, periodClosesAt, payerCompanyId, mandateId, budgetCommitmentNumber, budgetCommitmentServiceCode])
   @@map("invoice_monthly_outcome")
@@ -225,13 +222,12 @@ model InvoiceMonthlyOutcome {
 
 /// UNE tentative du passage automatique de la facture par (entité, clôture) — R3.
 model InvoiceAutopilotRun {
-  legalEntityId  String      @map("legal_entity_id")
-  legalEntity    LegalEntity @relation(fields: [legalEntityId], references: [id], onDelete: Restrict)
+  legalEntityId  String   @map("legal_entity_id")
   /// `AAAA-MM` — l'ancienne clé (E4). MORTE depuis R3 : plus écrite.
   month          String?
   /// La clôture tentée — clé depuis R3.
-  periodClosesAt DateTime    @map("period_closes_at") @db.Timestamptz(3)
-  ranAt          DateTime    @map("ran_at") @db.Timestamptz(3)
+  periodClosesAt DateTime @map("period_closes_at") @db.Timestamptz(3)
+  ranAt          DateTime @map("ran_at") @db.Timestamptz(3)
   /// `pending` | `issued` | `nothing_to_invoice` | `not_yet_open` | `failed`.
   outcome        String
   message        String?
@@ -262,20 +258,19 @@ model InvoicingFloor {
 /// l'écran la montre et le bouton « Réessayer » la rejoue. Propriétaire :
 /// `src/lafoliecoffee/accounting/`.
 model CardInvoiceOutcome {
-  orderId        String       @id @map("order_id")
-  order          Order        @relation(fields: [orderId], references: [id], onDelete: Restrict)
-  orderNumber    String       @map("order_number")
+  orderId        String   @id @map("order_id")
+  order          Order    @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  orderNumber    String   @map("order_number")
   /// Nulle quand aucune entité ne pouvait émettre.
-  legalEntityId  String?      @map("legal_entity_id")
-  legalEntity    LegalEntity? @relation(fields: [legalEntityId], references: [id], onDelete: Restrict)
-  payerCompanyId String       @map("payer_company_id")
-  payerName      String       @map("payer_name")
+  legalEntityId  String?  @map("legal_entity_id")
+  payerCompanyId String   @map("payer_company_id")
+  payerName      String   @map("payer_name")
   /// `issued` | `blocked` (CHECK en base).
   outcome        String
-  invoiceId      String?      @unique @map("invoice_id")
-  invoice        Invoice?     @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  invoiceId      String?  @unique @map("invoice_id")
+  invoice        Invoice? @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
   message        String?
-  recordedAt     DateTime     @map("recorded_at") @db.Timestamptz(3)
+  recordedAt     DateTime @map("recorded_at") @db.Timestamptz(3)
 
   @@index([outcome])
   @@map("card_invoice_outcome")

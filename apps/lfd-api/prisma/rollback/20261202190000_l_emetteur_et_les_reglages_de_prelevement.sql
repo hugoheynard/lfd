@@ -1,19 +1,38 @@
 -- RETOUR ARRIÈRE de 20261202190000_l_emetteur_et_les_reglages_de_prelevement.
 --
--- Après l'avoir joué, dire à Prisma que la migration n'est plus appliquée :
---   pnpm --filter lfd-api exec prisma migrate resolve --rolled-back 20261202190000_l_emetteur_et_les_reglages_de_prelevement
--- et redéployer le code d'avant E2 avec lui : le code d'E2 ne lit plus les
--- colonnes de `legal_entities`.
+-- Ce fichier s'ajoute comme une migration EN AVANT : on le copie dans
+-- `prisma/migrations/<horodatage du jour>_l_emetteur_rendu_a_la_societe/migration.sql`
+-- et `prisma migrate deploy` l'applique. `migrate resolve --rolled-back` ne
+-- vaut que pour une migration en échec ; une migration appliquée ne se
+-- « désapplique » pas, on en écrit une autre qui défait. Le code d'avant E2
+-- (et son schéma Prisma) part dans le même déploiement : le code d'E2 ne lit
+-- plus les colonnes de `legal_entities`. Si E5 est servie, son retour
+-- (`20261203100000_la_societe_sans_cle_etrangere.sql`) passe d'abord.
 --
 -- Ce qu'il fait, dans UNE transaction : recopier dans `legal_entities` ce que
 -- les tables neuves portent (préfixe d'abord : le perdre arrêterait la
 -- facturation), rétablir les deux déclencheurs du préfixe sur
 -- `legal_entities`, puis supprimer les tables neuves. Le geste se décide avec
 -- Hugo.
+--
+-- Fenêtre : les `DROP TABLE` partent avant que l'image d'avant E2 soit
+-- servie ; pendant une à deux minutes, l'image d'E2 lit des tables absentes
+-- (émission et prélèvement en erreur). À jouer hors des heures d'émission.
 
 BEGIN;
 
 SET LOCAL lock_timeout = '5s';
+
+-- 0. Chaque société a sa ligne d'émetteur et de réglages, sinon la recopie
+-- laisserait un préfixe ancien que le déclencheur rétabli refuserait.
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM "public"."legal_entities" le
+              WHERE NOT EXISTS (SELECT 1 FROM "public"."invoice_issuer" i WHERE i."legal_entity_id" = le."id")
+                 OR NOT EXISTS (SELECT 1 FROM "public"."entity_collection_settings" c WHERE c."legal_entity_id" = le."id")) THEN
+    RAISE EXCEPTION 'retour E2 arrêté : une société n''a pas sa ligne dans invoice_issuer ou entity_collection_settings';
+  END IF;
+END $$;
 
 -- 1. La recopie, avant tout DROP. Le gel du préfixe de `legal_entities` est
 -- retiré à ce moment-là : la recopie ne le heurte pas.

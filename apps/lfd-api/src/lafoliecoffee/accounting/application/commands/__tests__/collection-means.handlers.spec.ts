@@ -2,6 +2,7 @@ import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/dir
 import { RecordingPublisher } from "../../../../../platform/events/__tests__/recording-publisher.js";
 import { FixedIdGenerator } from "../../../../../platform/id/fixed-id-generator.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
+import { LegalEntityNotFoundError } from "../../../domain/errors/accounting-errors.js";
 import { BillingPayerNotFoundError } from "../../../domain/errors/billing-mode-errors.js";
 import {
   CollectionMeansReturnPendingError,
@@ -307,6 +308,37 @@ describe("CancelPayerCollectionMeansHandler", () => {
     await expect(
       world().cancel.execute(new CancelPayerCollectionMeansCommand("le1", PAYER.companyId, "s")),
     ).rejects.toThrow(NoScheduledCollectionMeansError);
+  });
+});
+
+/** Sans clé étrangère vers `legal_entities`, le geste refuse seul une société inconnue. */
+describe("une société inconnue est refusée par le geste, rien n'est écrit", () => {
+  it("SetPayerCollectionMeansHandler", async () => {
+    const w = world();
+
+    await expect(
+      w.set.execute(
+        new SetPayerCollectionMeansCommand(
+          "inconnue",
+          PAYER.companyId,
+          "bank_transfer",
+          REASON,
+          "s",
+        ),
+      ),
+    ).rejects.toThrow(LegalEntityNotFoundError);
+    expect(w.means.rows).toHaveLength(0);
+    expect(w.events.factTypes()).toEqual([]);
+  });
+
+  it("CancelPayerCollectionMeansHandler", async () => {
+    const w = world();
+    await w.set.execute(toTransfer(PAYER.companyId));
+
+    await expect(
+      w.cancel.execute(new CancelPayerCollectionMeansCommand("inconnue", PAYER.companyId, "s")),
+    ).rejects.toThrow(LegalEntityNotFoundError);
+    expect(w.means.rows[0]).toMatchObject({ cancelledAt: null });
   });
 });
 

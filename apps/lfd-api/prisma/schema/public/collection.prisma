@@ -72,8 +72,7 @@ model CollectionBatch {
   /// ULID — il entre dans `MsgId`, `PmtInfId` et `EndToEndId` (format arrêté).
   id String @id
 
-  legalEntityId String      @map("legal_entity_id")
-  legalEntity   LegalEntity @relation(fields: [legalEntityId], references: [id], onDelete: Restrict)
+  legalEntityId String @map("legal_entity_id")
 
   scheme SepaScheme
 
@@ -319,11 +318,10 @@ model CollectionNotice {
 /// depuis `20261012300000_la_tentative_manquee` (R4b) ; un échec porte son
 /// message.
 model CollectionAutopilotRun {
-  legalEntityId String      @map("legal_entity_id")
-  legalEntity   LegalEntity @relation(fields: [legalEntityId], references: [id], onDelete: Restrict)
+  legalEntityId String   @map("legal_entity_id")
   /// La clôture du cycle tenté — exclusive.
-  cycleClosesAt DateTime    @map("cycle_closes_at") @db.Timestamptz(3)
-  ranAt         DateTime    @map("ran_at") @db.Timestamptz(3)
+  cycleClosesAt DateTime @map("cycle_closes_at") @db.Timestamptz(3)
+  ranAt         DateTime @map("ran_at") @db.Timestamptz(3)
   outcome       String
   /// Le refus tel quel (`failed`), ou ce que l'issue doit dire en clair.
   message       String?

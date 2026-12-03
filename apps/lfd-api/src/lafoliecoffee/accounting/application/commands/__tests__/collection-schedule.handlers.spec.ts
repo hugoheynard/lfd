@@ -4,9 +4,11 @@ import { CollectionBeforeNoticeError } from "../../../domain/errors/collection-s
 import {
   SetAutoCollectionCommand,
   SetCollectionScheduleCommand,
+  SetPreNotificationCommand,
 } from "../legal-entity-commands.js";
 import { SetAutoCollectionHandler } from "../set-auto-collection.handler.js";
 import { SetCollectionScheduleHandler } from "../set-collection-schedule.handler.js";
+import { SetPreNotificationHandler } from "../set-pre-notification.handler.js";
 import {
   declaredEntity,
   SettingSteps,
@@ -40,6 +42,7 @@ function harness() {
     events,
     schedule: new SetCollectionScheduleHandler(entities, settings, clock, events, uow),
     auto: new SetAutoCollectionHandler(entities, settings, clock, events, uow),
+    preNotification: new SetPreNotificationHandler(entities, settings, clock, events, uow),
   };
 }
 
@@ -130,6 +133,30 @@ describe("SetAutoCollectionHandler — un fait distinct à chaque bascule", () =
 
     await h.auto.execute(new SetAutoCollectionCommand("le1", false));
 
+    expect(h.steps.log).toEqual([]);
+  });
+});
+
+/**
+ * Sans clé étrangère vers `legal_entities`, c'est le geste qui refuse une
+ * société inconnue : la base ne le fait plus.
+ */
+describe("une société inconnue est refusée par le geste, rien n'est écrit", () => {
+  it("SetAutoCollectionHandler", async () => {
+    const h = harness();
+
+    await expect(h.auto.execute(new SetAutoCollectionCommand("absente", true))).rejects.toThrow(
+      LegalEntityNotFoundError,
+    );
+    expect(h.steps.log).toEqual([]);
+  });
+
+  it("SetPreNotificationHandler", async () => {
+    const h = harness();
+
+    await expect(
+      h.preNotification.execute(new SetPreNotificationCommand("absente", 14)),
+    ).rejects.toThrow(LegalEntityNotFoundError);
     expect(h.steps.log).toEqual([]);
   });
 });

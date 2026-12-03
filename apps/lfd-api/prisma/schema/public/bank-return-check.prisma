@@ -15,8 +15,7 @@ model BankReturnCheck {
   /// ULID.
   id String @id
 
-  legalEntityId String      @map("legal_entity_id")
-  legalEntity   LegalEntity @relation(fields: [legalEntityId], references: [id], onDelete: Restrict)
+  legalEntityId String @map("legal_entity_id")
 
   /// Le jour de Paris contrôlé.
   day              DateTime @db.Date

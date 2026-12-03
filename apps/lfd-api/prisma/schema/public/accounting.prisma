@@ -171,46 +171,10 @@ model LegalEntity {
   logoKey String? @map("logo_key")
 
   // Archivée : elle n'émet plus rien, et ses documents passés restent. Pas de
-  // DELETE physique — une entité citée par un mandat signé ne s'efface pas.
+  // DELETE physique : le déclencheur `legal_entity_never_deleted` le refuse
+  // en base. Aucune clé étrangère ne la pointe — ceux qui la citent portent
+  // son identifiant opaque et le relisent par le canal du bloc.
   archivedAt DateTime? @map("archived_at")
-
-  // Les mandats émis sous cette entité. Côté inverse obligatoire pour Prisma ;
-  // personne ne lit une entité PAR ses mandats — c'est le mandat qui nomme son
-  // émetteur, et le FK empêche d'effacer une entité qu'un papier signé cite.
-  mandates PaymentMandate[]
-
-  // Les lots de prélèvement constitués sous cette entité (plan
-  // `lot-de-prelevement-fige.md`). Côté inverse obligatoire pour Prisma.
-  collectionBatches CollectionBatch[]
-  autopilotRuns     CollectionAutopilotRun[]
-
-  // Les factures et avoirs émis sous cette entité, et leur compteur par année
-  // (plan `facture-emise.md`). Côté inverse obligatoire pour
-  // Prisma ; le FK empêche d'effacer une entité qu'une facture cite. Depuis
-  // le lot ZA, la relecture d'une entité en lit UNE : elle gèle le préfixe.
-  invoices               Invoice[]
-  invoiceCounter         InvoiceNumberCounter[]
-  // La facture du mois (E4) : l'issue par payeur, et la tentative automatique.
-  monthlyInvoiceOutcomes InvoiceMonthlyOutcome[]
-  cardInvoiceOutcomes    CardInvoiceOutcome[]
-  invoiceAutopilotRuns   InvoiceAutopilotRun[]
-  // Les exports des mandats pour le portail de la banque (plan
-  // `export-des-mandats-pour-la-banque.md`). Côté inverse obligatoire.
-  mandateBankExports     MandateBankExport[]
-  accountBankExports     AccountBankExport[]
-  knownBankAccounts      KnownBankAccount[]
-  // « Retours contrôlés » (P3, `plan-page-procedure-de-prelevement.md`).
-  bankReturnChecks       BankReturnCheck[]
-  // Les dates des modes et le mode des payeurs (M1, `plan-rythme-de-facturation.md`).
-  billingModeDates       BillingModeDates[]
-  payerBillingModes      PayerBillingMode[]
-  payerCollectionMeans   PayerCollectionMeans[]
-  // Les plafonds de la convention d'émission, par schéma (PL1,
-  // `plan-plafonds-de-la-banque.md`). Côté inverse obligatoire.
-  bankLimits             LegalEntityBankLimits[]
-  // Les devis de période et leur compteur (P2 bis, QD3). Côté inverse obligatoire.
-  periodQuotes           PeriodQuote[]
-  periodQuoteCounters    PeriodQuoteCounter[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -228,12 +192,11 @@ model LegalEntity {
 /// banque n'a rien dit de cette relation. Ils n'avertissent qu'à la lecture
 /// (PL2), ils ne bloquent rien.
 model LegalEntityBankLimits {
-  legalEntityId      String      @map("legal_entity_id")
-  legalEntity        LegalEntity @relation(fields: [legalEntityId], references: [id])
+  legalEntityId      String     @map("legal_entity_id")
   scheme             SepaScheme
-  perDebitCents      Int?        @map("per_debit_cents")
-  perRemittanceCents Int?        @map("per_remittance_cents")
-  monthlyCents       Int?        @map("monthly_cents")
+  perDebitCents      Int?       @map("per_debit_cents")
+  perRemittanceCents Int?       @map("per_remittance_cents")
+  monthlyCents       Int?       @map("monthly_cents")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -491,8 +454,7 @@ model PaymentMandate {
   // Laquelle de NOS entités a émis ce mandat. `null` pour une RUM reprise d'un
   // autre créancier, émise sous son ICS — pas pour d'anciens mandats Stripe :
   // il n'y en a aucun (table vide, aucune route de création).
-  creditorId String?      @map("creditor_id")
-  creditor   LegalEntity? @relation(fields: [creditorId], references: [id], onDelete: Restrict)
+  creditorId String? @map("creditor_id")
 
   // 🔴 Le schéma et le type de paiement FIGÉS à la frappe, recopiés de
   // l'émetteur. Le papier signé et le lot de prélèvement lisent CES colonnes,

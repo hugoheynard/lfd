@@ -1,4 +1,7 @@
-import { MandateFieldTooLongError } from "../../../domain/errors/accounting-errors.js";
+import {
+  LegalEntityNotFoundError,
+  MandateFieldTooLongError,
+} from "../../../domain/errors/accounting-errors.js";
 import { SetMandateDefaultsCommand } from "../legal-entity-commands.js";
 import { SetMandateDefaultsHandler } from "../set-mandate-defaults.handler.js";
 import {
@@ -29,6 +32,7 @@ function harness(scheme: "CORE" | "B2B" = "B2B") {
     steps,
     settings,
     drafts,
+    handler,
     run: (contractDescription: string, paymentType: "recurrent" | "one_off") =>
       handler.execute(new SetMandateDefaultsCommand("le1", { contractDescription, paymentType })),
   };
@@ -96,5 +100,21 @@ describe("SetMandateDefaultsHandler — ce que le papier imprime", () => {
 
     await expect(h.run("x".repeat(91), "one_off")).rejects.toBeInstanceOf(MandateFieldTooLongError);
     expect(h.steps.log).toEqual([]);
+  });
+
+  /** Sans clé étrangère vers `legal_entities`, le geste refuse seul une société inconnue. */
+  it("refuse en 404 une société inconnue, sans rien écrire ni rendre caduc", async () => {
+    const h = harness("CORE");
+
+    await expect(
+      h.handler.execute(
+        new SetMandateDefaultsCommand("inconnue", {
+          contractDescription: DESCRIPTION,
+          paymentType: "one_off",
+        }),
+      ),
+    ).rejects.toThrow(LegalEntityNotFoundError);
+    expect(h.steps.log).toEqual([]);
+    expect(h.drafts.calls).toEqual([]);
   });
 });
