@@ -115,6 +115,18 @@ const BLOCK_OF = {
   //   applications : il n'importe que le socle et la plateforme, et seule la
   //   racine l'importe.
   events: "events",
+  // ▸ LA SOCIÉTÉ QUI VEND ET ENCAISSE
+  //   (`documentation/comptabilite/facturation/plan-legal-entities.md`, § 2.1).
+  //   L'entité émettrice, son compte créancier et le gel du titulaire. Il
+  //   n'importe que le socle (qui propose, qui confirme) et la plateforme ;
+  //   les blocs qui le lisent passent par `legal-entities/channels/`.
+  "legal-entities": "legal-entities",
+  // ▸ LA FACTURE (`documentation/comptabilite/facturation/plan-bloc-invoicing.md`,
+  //   § 2). Émet factures et avoirs pour qui le demande, sans métier propre.
+  //   Il n'atteint que le socle, la plateforme et les canaux de la société
+  //   et de l'encaissement ; le commerce l'atteint par `invoicing/channels/`
+  //   SEULEMENT.
+  invoicing: "invoicing",
 
   // ▸ LA RACINE DE COMPOSITION — le seul endroit qui a le droit de connaître
   //   tout le monde, parce que son unique travail est de relier les blocs
@@ -201,6 +213,10 @@ const ALLOWED = {
     // Le commerce implémente ce que les paniers récurrents déclarent : par
     // leur canal SEULEMENT.
     "recurring",
+    // La société qui vend et encaisse : par son canal SEULEMENT.
+    "legal-entities",
+    // La facture : par son canal SEULEMENT.
+    "invoicing",
   ]),
   production: new Set(["staff", "platform", "mail"]),
   // `delivery` depuis le 2026-10-01 (a-la-porte.md, BQ) : le retrait
@@ -242,6 +258,14 @@ const ALLOWED = {
   // fournil par son canal SEULEMENT (`PORT_SURFACE`) : les événements
   // implémentent les fiches de fonction que le dossier du jour déclare.
   events: new Set(["staff", "platform", "production"]),
+  // Le socle (qui propose, qui confirme un compte créancier) et la
+  // plateforme ; aucun bloc métier : la société ne sait pas qui la lit.
+  "legal-entities": new Set(["staff", "platform"]),
+  // Le socle (l'autorisation de ses routes), la plateforme, la société
+  // (l'identité imprimable) et l'encaissement (le règlement du sujet
+  // `invoice`) par leurs canaux SEULEMENT ; aucun bloc métier, et pas `mail` :
+  // le bloc n'envoie aucun e-mail (`plan-bloc-invoicing.md`, § 2.1).
+  invoicing: new Set(["staff", "platform", "legal-entities", "payment"]),
   platform: new Set([]),
   ops: new Set(["platform"]),
   root: new Set([
@@ -260,6 +284,8 @@ const ALLOWED = {
     "shop-cart",
     "recurring",
     "events",
+    "legal-entities",
+    "invoicing",
   ]),
 };
 
@@ -425,6 +451,18 @@ const PORT_SURFACE = {
   // (`evenements/plan-evenements.md`). `production → events` reste INTERDIT :
   // le fournil ne sait pas qui lui fournit des fiches.
   "events→production": "production/channels/events/",
+  // Le commerce lit la société (identité, compte créancier) et pose le gel du
+  // titulaire par ce que `legal-entities` déclare ET implémente
+  // (`plan-legal-entities.md`, § 2.1). `legal-entities → lafoliecoffee` reste
+  // INTERDIT : la société ne sait pas qui la lit.
+  "lafoliecoffee→legal-entities": "legal-entities/channels/",
+  // Le commerce demande une facture et lit ce que le bloc sait répondre par
+  // ce que `invoicing` déclare ET implémente (`plan-bloc-invoicing.md`, § 3–4).
+  // `invoicing → lafoliecoffee` reste INTERDIT : il ne sait pas qui facture.
+  "lafoliecoffee→invoicing": "invoicing/channels/",
+  // La facture lit la société et le règlement de son sujet par leurs canaux.
+  "invoicing→legal-entities": "legal-entities/channels/",
+  "invoicing→payment": "payment/channels/",
 };
 
 /**

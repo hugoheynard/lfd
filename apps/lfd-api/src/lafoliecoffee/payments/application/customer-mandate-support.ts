@@ -2,7 +2,7 @@ import type { Buffer } from "node:buffer";
 
 import { NoIssuerError } from "../../accounting/domain/errors/accounting-errors.js";
 import type { CreditorReader } from "../../accounting/domain/ports/creditor.reader.js";
-import type { LegalEntityLogoReader } from "../../accounting/domain/ports/legal-entity-logo.reader.js";
+import type { EntityLogo } from "../../../legal-entities/channels/readings/entity-logo.js";
 import { readEntityLogo } from "../../accounting/application/legal-entity-support.js";
 import {
   type MandateForm,
@@ -36,7 +36,7 @@ export interface CustomerMandateDeps {
   readonly accounts: CompanyBankAccountRepository;
   readonly mandates: PaymentMandateRepository;
   readonly creditors: CreditorReader;
-  readonly logos: LegalEntityLogoReader;
+  readonly logos: EntityLogo;
   readonly store: DocumentStore;
   /** Le débiteur et le compte RÉSOLUS — la société du principal pour un site (§2.1 ter). */
   readonly debtors: MandateDebtorReader;

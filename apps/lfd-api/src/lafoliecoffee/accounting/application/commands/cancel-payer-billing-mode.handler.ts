@@ -5,11 +5,11 @@ import { DomainEventPublisher } from "../../../../platform/events/domain-event-p
 import { Clock } from "../../../../platform/time/clock.js";
 import { BillingPayerNotFoundError } from "../../domain/errors/billing-mode-errors.js";
 import { PayerBillingModeChangedEvent } from "../../domain/events/billing-mode.events.js";
-import { LegalEntityRepository } from "../../domain/ports/legal-entity.repository.js";
+import { PrintableIdentity } from "../../../../legal-entities/channels/readings/printable-identity.js";
 import { PayerBillingModeRepository } from "../../domain/ports/payer-billing-mode.repository.js";
 import { PayerChangeLock } from "../../domain/ports/payer-change-lock.js";
 import { PayerStandingReader } from "../../domain/ports/payer-standing.reader.js";
-import { loadOrFail } from "../legal-entity-support.js";
+import { identityOrFail } from "../legal-entity-support.js";
 import { CancelPayerBillingModeCommand } from "./cancel-payer-billing-mode.command.js";
 
 /**
@@ -23,7 +23,7 @@ export class CancelPayerBillingModeHandler implements ICommandHandler<
   void
 > {
   constructor(
-    private readonly entities: LegalEntityRepository,
+    private readonly entities: PrintableIdentity,
     private readonly standings: PayerStandingReader,
     private readonly payerModes: PayerBillingModeRepository,
     private readonly clock: Clock,
@@ -33,7 +33,7 @@ export class CancelPayerBillingModeHandler implements ICommandHandler<
   ) {}
 
   async execute(command: CancelPayerBillingModeCommand): Promise<void> {
-    const entity = await loadOrFail(this.entities, command.legalEntityId);
+    const entity = await identityOrFail(this.entities, command.legalEntityId);
     const at = this.clock.now();
     const standing = await this.standings.standingOf(command.payerCompanyId, at);
     if (standing === null) {

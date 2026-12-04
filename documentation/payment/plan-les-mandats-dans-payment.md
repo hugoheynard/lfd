@@ -69,17 +69,17 @@ qui portent aussi le plafond des liens libres).
 Imports de `lafoliecoffee/payments` vers `lafoliecoffee/accounting`
 (décomptés le 2026-11-22, hors tests) :
 
-| Symbole                                   | Nature                                                           | Où il doit aller                                                                                                                                                              |
-| ----------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Iban`, `Bic`, `InvalidIbanError`         | objets-valeurs bancaires                                         | **`payment`** : ce sont des formes bancaires ; la facturation les importera par le canal                                                                                      |
-| `Rum`, `SepaScheme`, `MandatePaymentType` | objets-valeurs du mandat                                         | **`payment`**                                                                                                                                                                 |
-| `LegalAddress`                            | adresse légale                                                   | reste à la facturation (identité) ; le mandat reçoit une adresse par un type du canal                                                                                         |
-| `CreditorReader`, `CreditorSnapshot`      | le créancier : IBAN, ICS, nom de l'entité                        | **reste avec l'entité** (décision de Hugo du 2026-11-22) : `payment` **déclare** le port, la facturation l'implémente (`prisma-creditor.reader.ts`), `appBootstrap` les relie |
-| `LegalEntityLogoReader`, `readEntityLogo` | le logo imprimé sur le document du mandat                        | idem : port déclaré par `payment`, implémenté par la facturation                                                                                                              |
-| `FirstMandateLedger`                      | « ce mandat a-t-il déjà été prélevé ? » (séquence `FRST`/`RCUR`) | port déclaré par `payment`, implémenté par la facturation (`prisma-first-mandate-ledger.ts`), qui tient les lots                                                              |
-| `printOptionalZones`, `bankExportBicOf`   | services de mise en forme                                        | à trier à la lecture : ils suivent l'objet-valeur qu'ils servent                                                                                                              |
-| `NoIssuerError`                           | erreur de la facturation                                         | remplacée par une erreur du bloc                                                                                                                                              |
-| `AccountingModule`                        | import de module Nest                                            | disparaît : les ports se relient dans `appBootstrap`                                                                                                                          |
+| Symbole                                                    | Nature                                                           | Où il doit aller                                                                                                                                                              |
+| ---------------------------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Iban`, `Bic`, `InvalidIbanError`                          | objets-valeurs bancaires                                         | **`payment`** : ce sont des formes bancaires ; la facturation les importera par le canal                                                                                      |
+| `Rum`, `SepaScheme`, `MandatePaymentType`                  | objets-valeurs du mandat                                         | **`payment`**                                                                                                                                                                 |
+| `LegalAddress`                                             | adresse légale                                                   | reste à la facturation (identité) ; le mandat reçoit une adresse par un type du canal                                                                                         |
+| `CreditorReader`, `CreditorSnapshot`                       | le créancier : IBAN, ICS, nom de l'entité                        | **reste avec l'entité** (décision de Hugo du 2026-11-22) : `payment` **déclare** le port, la facturation l'implémente (`prisma-creditor.reader.ts`), `appBootstrap` les relie |
+| `EntityLogo` (canal de `legal-entities`), `readEntityLogo` | le logo imprimé sur le document du mandat                        | idem : port déclaré par `payment`, implémenté par la facturation                                                                                                              |
+| `FirstMandateLedger`                                       | « ce mandat a-t-il déjà été prélevé ? » (séquence `FRST`/`RCUR`) | port déclaré par `payment`, implémenté par la facturation (adaptateur retiré le 2026-12-02 : le gel passe par `CreditorFreeze`, `legal-entities`), qui tient les lots         |
+| `printOptionalZones`, `bankExportBicOf`                    | services de mise en forme                                        | à trier à la lecture : ils suivent l'objet-valeur qu'ils servent                                                                                                              |
+| `NoIssuerError`                                            | erreur de la facturation                                         | remplacée par une erreur du bloc                                                                                                                                              |
+| `AccountingModule`                                         | import de module Nest                                            | disparaît : les ports se relient dans `appBootstrap`                                                                                                                          |
 
 ### 1.3 Ce que la facturation et la croissance prennent aux mandats
 
@@ -145,7 +145,7 @@ déclare quoi** :
    `payment/channels/`. La facturation et les mandats les importent de là.
    Le code est **déplacé tel quel**, sans un caractère changé hors imports.
 2. `payment/channels/` **déclare** les ports dont les mandats ont besoin
-   (`CreditorReader`, `LegalEntityLogoReader`, `FirstMandateLedger`) ; la
+   (`CreditorReader`, `EntityLogo` (canal de `legal-entities`), `FirstMandateLedger`) ; la
    facturation garde ses implémentations, reliées dans `appBootstrap/`.
 3. Les quatre lecteurs aujourd'hui déclarés par la facturation deviennent
    des **lectures publiées** de `payment/channels/` ; leurs implémentations

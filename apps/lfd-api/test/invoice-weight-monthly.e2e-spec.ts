@@ -43,6 +43,7 @@ import {
   report,
   windowAroundServiceDay,
 } from "./shortfall-decision-scene.js";
+import { v1LinesOf } from "../src/lafoliecoffee/accounting/legacy-v1/v1-state.js";
 
 /** Le pain au chocolat du semis, vendu au poids, par 50 g. */
 const WEIGHED = "VIE-002-1";
@@ -119,7 +120,7 @@ describe("la facture du mois d'un BL au poids partiel (P7)", () => {
     // Les HT des bons tombent sur la base du dossier (§ 5).
     const { lines: _lines, vat: _vat, ...issue } = issueInput({ vat: computed.vat });
     const invoice = invoiceFromDossier({ ...issue, computed });
-    const lines = invoice.toState().lines;
+    const lines = v1LinesOf(invoice.toState());
     expect(lines.map((l) => [l.sku, l.unitCode, l.quantityThousandths])).toEqual([
       ["VIE-001-1", "H87", 3_000],
       [WEIGHED, "KGM", PACKED_GRAMS],

@@ -12,7 +12,7 @@ import {
   type InvoicePdfFonts,
   InvoiceFontSource,
 } from "../../../domain/ports/invoice-font-source.js";
-import { LegalEntityLogoReader } from "../../../domain/ports/legal-entity-logo.reader.js";
+import { EntityLogo } from "../../../../../legal-entities/channels/readings/entity-logo.js";
 import { TEST_FONTS } from "../../../domain/services/__tests__/invoice-fonts-fixture.js";
 import { drawnUnicodeText } from "../../../domain/services/__tests__/pdf-objects.js";
 import { MemoryInvoiceReader } from "../../services/__tests__/issued-invoice-doubles.js";
@@ -52,7 +52,7 @@ class Fonts extends InvoiceFontSource {
 }
 
 /** Aucune entité n'a de logo : le seau n'est jamais lu. */
-class NoLogo extends LegalEntityLogoReader {
+class NoLogo extends EntityLogo {
   logoKeyOf(): Promise<string | null> {
     return Promise.resolve(null);
   }

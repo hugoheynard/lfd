@@ -11,7 +11,7 @@ import { assertCalendarDate } from "./invoice-invariants.js";
 import {
   COMMERCIAL_INVOICE,
   type InvoiceOrderReference,
-  type InvoiceState,
+  type InvoiceHead,
 } from "./invoice.types.js";
 
 /** Ce qu'un avoir à émettre dit de lui-même, face à la facture qu'il corrige. */
@@ -156,7 +156,7 @@ function assertFreeDelivery(order: InvoiceOrderReference): void {
   }
 }
 
-export function assertCorrectable(corrected: InvoiceState, input: CreditNoteClaim): void {
+export function assertCorrectable(corrected: InvoiceHead, input: CreditNoteClaim): void {
   const fail = (reason: string): never => {
     throw new InvalidCreditNoteError(corrected.number, reason);
   };

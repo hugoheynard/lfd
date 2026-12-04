@@ -96,6 +96,8 @@ export interface OrderSeed {
   readonly locale?: "fr" | "en" | "it";
   /** Le bon de fidélité imputé ; absent = aucun. Un particulier seulement. */
   readonly voucherId?: string;
+  /** L'engagement budgétaire qu'un payeur public exige ; absent = aucun. */
+  readonly budgetCommitment?: { readonly number: string; readonly serviceCode: string };
 }
 
 /** La commande passée : son identifiant et le numéro que la production lui a donné. */
@@ -162,6 +164,7 @@ function payloadOf(seed: OrderSeed, expectedTotalCents: number): PlaceOrderPaylo
     settlement: seed.settlement ?? null,
     ...(seed.locale === undefined ? {} : { locale: seed.locale }),
     ...(seed.voucherId === undefined ? {} : { voucherId: seed.voucherId }),
+    ...(seed.budgetCommitment === undefined ? {} : { budgetCommitment: seed.budgetCommitment }),
   });
 }
 

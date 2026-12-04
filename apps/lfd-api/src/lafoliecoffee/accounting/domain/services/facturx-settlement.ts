@@ -3,7 +3,7 @@ import type { InvoiceVatCategory, InvoiceVatPart } from "@lfd/money";
 import {
   mandateReferenceOf,
   SEPA_CREDIT_TRANSFER,
-  type InvoiceState,
+  type InvoiceHead,
 } from "../entities/invoice.types.js";
 import { centsAmount, dateElement, ratePercent, textElement } from "./facturx-format.js";
 import { dueFactsOf, paymentTermsDescription } from "./facturx-mentions.js";
@@ -69,7 +69,7 @@ export function lineTradeTax(rate: number): string {
 }
 
 /** Le règlement de l'en-tête, en entier. */
-export function headerSettlement(state: InvoiceState): string {
+export function headerSettlement(state: InvoiceHead): string {
   return [
     "<ram:ApplicableHeaderTradeSettlement>",
     mandateReferenceOf(state.paymentMeans) === null
@@ -92,7 +92,7 @@ export function headerSettlement(state: InvoiceState): string {
  * BG-16 — BT-81, le code du moyen (59 prélèvement, 48 carte, 58 virement) ;
  * rien sans moyen figé. Au virement, BG-17 : le compte à créditer.
  */
-function paymentMeans(state: InvoiceState): string {
+function paymentMeans(state: InvoiceHead): string {
   if (state.paymentMeans === null) {
     return "";
   }
@@ -104,12 +104,12 @@ function paymentMeans(state: InvoiceState): string {
   ].join("");
 }
 
-function isTransfer(state: InvoiceState): boolean {
+function isTransfer(state: InvoiceHead): boolean {
   return state.paymentMeans?.code === SEPA_CREDIT_TRANSFER;
 }
 
 /** BT-84 (IBAN) et BT-86 (BIC, s'il est figé) — le compte de l'entité. */
-function creditTransferAccount(state: InvoiceState): string {
+function creditTransferAccount(state: InvoiceHead): string {
   const { creditorIban, creditorBic } = state.seller;
   return [
     "<ram:PayeePartyCreditorFinancialAccount>",
@@ -131,7 +131,7 @@ function creditTransferAccount(state: InvoiceState): string {
  * calculée sans ce bon en dirait une fausse. Une pièce d'un seul bon porte
  * déjà BT-72 (`headerDelivery`).
  */
-export function billingPeriod(state: InvoiceState): string {
+export function billingPeriod(state: InvoiceHead): string {
   if (state.orders.length < 2) {
     return "";
   }
@@ -219,7 +219,7 @@ function reasonOf(part: InvoiceVatPart): string {
  * Une facture publique omet BT-9 : son échéance part du dépôt sur Chorus, et
  * BT-20, toujours présent, tient BR-CO-25 (T1″).
  */
-function paymentTerms(state: InvoiceState): string {
+function paymentTerms(state: InvoiceHead): string {
   const printedDueOn = publicDeadlineDaysOf(dueFactsOf(state)) === null ? state.dueOn : null;
   return [
     "<ram:SpecifiedTradePaymentTerms>",
@@ -239,7 +239,7 @@ function directDebitMandate(reference: string | null): string {
  * TVA, BT-112 TTC, BT-113 déjà payé (facture carte, E5a), BT-115 à payer =
  * TTC − déjà payé. Aucun arrondi (BT-114).
  */
-function monetarySummation(state: InvoiceState): string {
+function monetarySummation(state: InvoiceHead): string {
   const { vat, prepayment } = state;
   const prepaid = prepayment?.amountCents ?? 0;
   return [

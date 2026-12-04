@@ -10,6 +10,7 @@ import {
   StepPublisher,
   StepUnitOfWork,
 } from "./mandate-setting-doubles.js";
+import { openedSettingsFor } from "../../__tests__/entity-settings-doubles.js";
 
 /** Date du fait : comparée à aucune horloge, seulement recopiée. */
 const NOW = new Date("2026-10-08T09:00:00.000Z");
@@ -24,14 +25,16 @@ function harness() {
   const steps = new SettingSteps();
   const entities = new StepEntities(steps);
   entities.rows.set("le1", declaredEntity());
+  const { issuers } = openedSettingsFor("le1", steps.log);
   const events = new StepPublisher(steps);
   const handler = new SetInvoicePaymentTermsHandler(
     entities,
+    issuers,
     new FixedClock(NOW),
     events,
     new StepUnitOfWork(steps),
   );
-  return { steps, entities, events, handler };
+  return { steps, entities, issuers, events, handler };
 }
 
 describe("SetInvoicePaymentTermsHandler — les mentions de paiement de la facture", () => {
@@ -42,7 +45,7 @@ describe("SetInvoicePaymentTermsHandler — les mentions de paiement de la factu
 
     expect(h.steps.log).toEqual([
       "uow:begin",
-      "entity:save",
+      "issuer:save",
       "journal:legal_entity.invoice_payment_terms_changed",
       "uow:end",
     ]);
@@ -53,7 +56,7 @@ describe("SetInvoicePaymentTermsHandler — les mentions de paiement de la factu
       occurredAt: NOW,
       payload: { subjectLabel: "La Folie Douce", ...TERMS },
     });
-    expect(h.entities.rows.get("le1")?.paymentTerms.recoveryIndemnityCents).toBe(4_000);
+    expect(h.issuers.rows.get("le1")?.paymentTerms.recoveryIndemnityCents).toBe(4_000);
   });
 
   it("n'écrit rien quand la saisie ne change rien (tout encore à renseigner)", async () => {

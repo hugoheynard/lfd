@@ -6,7 +6,7 @@ import type { InvoicePaymentTerms } from "../value-objects/invoice-payment-terms
 /**
  * Ce qu'il faut savoir du **vendeur** pour juger qu'une facture peut partir :
  * l'identité qui s'imprime, et les mentions de paiement. Une copie à plat,
- * rendue par `LegalEntity.invoiceSellerFacts()` — jamais l'agrégat.
+ * rendue par `invoiceSellerFactsOf` — jamais l'agrégat.
  */
 export interface InvoiceSellerFacts {
   readonly legalEntityId: string;

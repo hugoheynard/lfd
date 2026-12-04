@@ -196,12 +196,13 @@ describe("la base tient le préfixe", () => {
     await setPrefix(entity, "LFD").expect(204);
     await issue(entity);
 
+    const where = { legalEntityId: entity };
     await expect(
-      ctx.prisma.legalEntity.update({ where: { id: entity }, data: { invoicePrefix: "XYZ" } }),
-    ).rejects.toThrow(/legal_entity_invoice_prefix_frozen/u);
+      ctx.prisma.invoiceIssuer.update({ where, data: { invoicePrefix: "XYZ" } }),
+    ).rejects.toThrow(/invoice_issuer_prefix_frozen/u);
     await expect(
-      ctx.prisma.legalEntity.update({ where: { id: entity }, data: { invoicePrefix: null } }),
-    ).rejects.toThrow(/legal_entity_invoice_prefix_frozen/u);
+      ctx.prisma.invoiceIssuer.update({ where, data: { invoicePrefix: null } }),
+    ).rejects.toThrow(/invoice_issuer_prefix_frozen/u);
   });
 
   it("refuse une pièce dont le préfixe n'est pas celui de son entité", async () => {

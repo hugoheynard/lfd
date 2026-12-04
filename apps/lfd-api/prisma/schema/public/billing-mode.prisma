@@ -10,19 +10,18 @@
 /// 1er et le 16, hebdomadaire le lundi). Forme tenue par `BillingRhythm` ET par
 /// le CHECK `billing_rhythm_is_well_formed(mode, days)`.
 model BillingModeDates {
-  id                 String      @id
-  legalEntityId      String      @map("legal_entity_id")
-  legalEntity        LegalEntity @relation(fields: [legalEntityId], references: [id], onDelete: Restrict)
+  id                 String    @id
+  legalEntityId      String    @map("legal_entity_id")
   /// `monthly` | `semimonthly` | `weekly`.
   mode               String
-  effectiveFrom      DateTime    @map("effective_from") @db.Timestamptz(3)
+  effectiveFrom      DateTime  @map("effective_from") @db.Timestamptz(3)
   days               Int[]
   /// Posée une fois, avant la prise d'effet ; le segment ne compte plus.
-  cancelledAt        DateTime?   @map("cancelled_at") @db.Timestamptz(3)
+  cancelledAt        DateTime? @map("cancelled_at") @db.Timestamptz(3)
   /// L'id de fiche staff, pas une clé étrangère : la trace survit au départ.
-  cancelledByStaffId String?     @map("cancelled_by_staff_id")
-  createdAt          DateTime    @map("created_at") @db.Timestamptz(3)
-  createdByStaffId   String      @map("created_by_staff_id")
+  cancelledByStaffId String?   @map("cancelled_by_staff_id")
+  createdAt          DateTime  @map("created_at") @db.Timestamptz(3)
+  createdByStaffId   String    @map("created_by_staff_id")
 
   @@index([legalEntityId, mode, effectiveFrom], map: "billing_mode_dates_entity_mode_effective_from_idx")
   @@map("billing_mode_dates")
@@ -34,17 +33,16 @@ model BillingModeDates {
 /// ligne = mensuel. `payer_company_id` est opaque : aucune clé étrangère vers
 /// le compte client.
 model PayerBillingMode {
-  id                 String      @id
-  legalEntityId      String      @map("legal_entity_id")
-  legalEntity        LegalEntity @relation(fields: [legalEntityId], references: [id], onDelete: Restrict)
-  payerCompanyId     String      @map("payer_company_id")
-  effectiveFrom      DateTime    @map("effective_from") @db.Timestamptz(3)
+  id                 String    @id
+  legalEntityId      String    @map("legal_entity_id")
+  payerCompanyId     String    @map("payer_company_id")
+  effectiveFrom      DateTime  @map("effective_from") @db.Timestamptz(3)
   /// `monthly` | `semimonthly` | `weekly`.
   mode               String
-  cancelledAt        DateTime?   @map("cancelled_at") @db.Timestamptz(3)
-  cancelledByStaffId String?     @map("cancelled_by_staff_id")
-  createdAt          DateTime    @map("created_at") @db.Timestamptz(3)
-  createdByStaffId   String      @map("created_by_staff_id")
+  cancelledAt        DateTime? @map("cancelled_at") @db.Timestamptz(3)
+  cancelledByStaffId String?   @map("cancelled_by_staff_id")
+  createdAt          DateTime  @map("created_at") @db.Timestamptz(3)
+  createdByStaffId   String    @map("created_by_staff_id")
 
   @@index([legalEntityId, payerCompanyId, effectiveFrom], map: "payer_billing_mode_entity_payer_effective_from_idx")
   @@map("payer_billing_mode")

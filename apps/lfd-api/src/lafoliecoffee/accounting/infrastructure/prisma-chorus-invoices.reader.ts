@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
+import { EntityNames } from "../../../legal-entities/channels/readings/entity-names.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { COMMERCIAL_INVOICE } from "../domain/entities/invoice.types.js";
 import {
@@ -20,7 +21,10 @@ import {
  */
 @Injectable()
 export class PrismaChorusInvoicesReader extends ChorusInvoicesReader {
-  constructor(private readonly prisma: PrismaService) {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly entityNames: EntityNames,
+  ) {
     super();
   }
 
@@ -34,7 +38,10 @@ export class PrismaChorusInvoicesReader extends ChorusInvoicesReader {
       orderBy: [{ issuedOn: "asc" }, { number: "asc" }],
       select: CHORUS_INVOICE_SELECT,
     });
-    return rows.map(chorusListedOf).filter((invoice) => isPublicInvoice(invoice));
+    const names = await this.namesOf(rows);
+    return rows
+      .map((row) => chorusListedOf(row, names))
+      .filter((invoice) => isPublicInvoice(invoice));
   }
 
   async deposited(filter: ChorusInvoicesFilter): Promise<readonly ChorusListedInvoice[]> {
@@ -43,10 +50,15 @@ export class PrismaChorusInvoicesReader extends ChorusInvoicesReader {
       orderBy: { number: "desc" },
       select: CHORUS_INVOICE_SELECT,
     });
+    const names = await this.namesOf(rows);
     return rows
-      .map(chorusListedOf)
+      .map((row) => chorusListedOf(row, names))
       .filter((invoice) => isPublicInvoice(invoice))
       .sort((a, b) => (b.standing.depositedOn ?? "").localeCompare(a.standing.depositedOn ?? ""));
+  }
+
+  private namesOf(rows: readonly { readonly legalEntityId: string }[]) {
+    return this.entityNames.namesOf(rows.map((row) => row.legalEntityId));
   }
 
   private base(filter: ChorusInvoicesFilter) {

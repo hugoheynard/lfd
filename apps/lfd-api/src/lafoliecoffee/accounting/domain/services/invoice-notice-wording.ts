@@ -1,7 +1,7 @@
 import {
   mandateReferenceOf,
   SEPA_CREDIT_TRANSFER,
-  type InvoiceState,
+  type InvoiceHead,
 } from "../entities/invoice.types.js";
 import type { BillingCycle } from "./billing-cycle.js";
 import { noticeAmount, noticeDay } from "./collection-notice-wording.js";
@@ -40,7 +40,7 @@ export interface InvoiceNoticeContent {
  * octobre 2026 » pour un hebdomadaire, plus le mois où elle s'achève.
  */
 export function invoiceNoticeContent(
-  state: InvoiceState,
+  state: InvoiceHead,
   period: BillingCycle | null,
   invoicesUrl: string,
 ): InvoiceNoticeContent | null {
@@ -65,7 +65,7 @@ export function invoiceNoticeContent(
 }
 
 /** Le règlement, s'il est figé sur la pièce : le prélèvement et sa RUM, ou la carte (E5a). */
-function paymentMeansText(state: InvoiceState): string | null {
+function paymentMeansText(state: InvoiceHead): string | null {
   const reference = mandateReferenceOf(state.paymentMeans);
   if (reference !== null) {
     return `Prélèvement SEPA — mandat ${reference}`;

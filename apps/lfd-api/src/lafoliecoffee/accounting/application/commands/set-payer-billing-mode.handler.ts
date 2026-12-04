@@ -5,7 +5,7 @@ import { DomainEventPublisher } from "../../../../platform/events/domain-event-p
 import { IdGenerator } from "../../../../platform/id/id-generator.js";
 import { Clock } from "../../../../platform/time/clock.js";
 import { BillingModeDatesReader } from "../../domain/ports/billing-mode-dates.reader.js";
-import { LegalEntityRepository } from "../../domain/ports/legal-entity.repository.js";
+import { PrintableIdentity } from "../../../../legal-entities/channels/readings/printable-identity.js";
 import { PayerChangeLock } from "../../domain/ports/payer-change-lock.js";
 import { PayerCollectionMeansReader } from "../../domain/ports/payer-collection-means.reader.js";
 import { PayerBillingModeRepository } from "../../domain/ports/payer-billing-mode.repository.js";
@@ -28,7 +28,7 @@ export class SetPayerBillingModeHandler implements ICommandHandler<
   void
 > {
   constructor(
-    readonly entities: LegalEntityRepository,
+    readonly entities: PrintableIdentity,
     readonly standings: PayerStandingReader,
     readonly modeDates: BillingModeDatesReader,
     readonly payerModes: PayerBillingModeRepository,

@@ -5,7 +5,7 @@ import { DomainEventPublisher } from "../../../../platform/events/domain-event-p
 import { NOTHING_TO_REPLAY, OncePerIntent } from "../../../../platform/intent/once-per-intent.js";
 import { intentSubject } from "../../../../platform/intent/intent-subject.js";
 import { CreditorReader } from "../../../accounting/domain/ports/creditor.reader.js";
-import { LegalEntityLogoReader } from "../../../accounting/domain/ports/legal-entity-logo.reader.js";
+import { EntityLogo } from "../../../../legal-entities/channels/readings/entity-logo.js";
 import { CustomerDocumentStore } from "../../../../platform/storage/customer-document-store.js";
 import { DocumentStore } from "../../../../platform/storage/document-store.js";
 import {
@@ -113,7 +113,7 @@ export class SendMandateHandler implements ICommandHandler<SendMandateCommand, v
     private readonly mandates: PaymentMandateRepository,
     private readonly accounts: CompanyBankAccountRepository,
     private readonly creditors: CreditorReader,
-    private readonly logos: LegalEntityLogoReader,
+    private readonly logos: EntityLogo,
     private readonly store: DocumentStore,
     private readonly kept: CustomerDocumentStore,
     private readonly mail: Mail,

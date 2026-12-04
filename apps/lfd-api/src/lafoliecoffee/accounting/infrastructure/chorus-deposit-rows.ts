@@ -26,7 +26,6 @@ export const CHORUS_INVOICE_SELECT = {
   buyer: true,
   payerCompanyId: true,
   legalEntityId: true,
-  legalEntity: { select: { name: true } },
   totalTtcCents: true,
   budgetCommitmentNumber: true,
   budgetCommitmentServiceCode: true,
@@ -116,12 +115,23 @@ export function chorusEntryOf(invoiceId: string, row: ChorusDepositRow): ChorusD
   };
 }
 
-/** Une ligne de la page « Chorus Pro ». */
-export function chorusListedOf(row: ChorusInvoiceRow): ChorusListedInvoice {
+/**
+ * Une ligne de la page « Chorus Pro ». Le nom de l'entité vient du canal de la
+ * société (`EntityNames`), lu une fois pour la page ; une entité absente est
+ * un refus technique, jamais un nom inventé.
+ */
+export function chorusListedOf(
+  row: ChorusInvoiceRow,
+  entityNames: ReadonlyMap<string, string>,
+): ChorusListedInvoice {
+  const legalEntityName = entityNames.get(row.legalEntityId);
+  if (legalEntityName === undefined) {
+    throw new UnreadableInvoiceError(row.id, "legal_entity_id");
+  }
   return {
     ...chorusFactsOf(row),
     legalEntityId: row.legalEntityId,
-    legalEntityName: row.legalEntity.name,
+    legalEntityName,
     totalTtcCents: row.totalTtcCents,
     budgetCommitmentNumber: row.budgetCommitmentNumber,
     budgetCommitmentServiceCode: row.budgetCommitmentServiceCode,

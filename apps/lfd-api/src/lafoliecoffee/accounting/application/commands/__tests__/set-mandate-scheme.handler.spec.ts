@@ -10,6 +10,7 @@ import {
   StepPublisher,
   StepUnitOfWork,
 } from "./mandate-setting-doubles.js";
+import { openedSettingsFor } from "../../__tests__/entity-settings-doubles.js";
 
 /** Date du fait : comparée à aucune horloge, seulement recopiée. */
 const NOW = new Date("2026-09-15T09:00:00.000Z");
@@ -18,16 +19,18 @@ function harness() {
   const steps = new SettingSteps();
   const entities = new StepEntities(steps);
   entities.rows.set("le1", declaredEntity());
+  const { settings } = openedSettingsFor("le1", steps.log);
   const drafts = new StepDrafts(steps);
   const events = new StepPublisher(steps);
   const handler = new SetMandateSchemeHandler(
     entities,
+    settings,
     drafts,
     new FixedClock(NOW),
     events,
     new StepUnitOfWork(steps),
   );
-  return { steps, entities, drafts, events, handler };
+  return { steps, entities, settings, drafts, events, handler };
 }
 
 describe("SetMandateSchemeHandler — la bascule CORE ↔ interentreprises", () => {
@@ -51,7 +54,7 @@ describe("SetMandateSchemeHandler — la bascule CORE ↔ interentreprises", () 
 
     expect(h.steps.log).toEqual([
       "uow:begin",
-      "entity:save",
+      "settings:save",
       "journal:legal_entity.mandate_scheme_changed",
       "drafts:void:mandate_scheme_changed",
       "uow:end",
@@ -68,7 +71,7 @@ describe("SetMandateSchemeHandler — la bascule CORE ↔ interentreprises", () 
     expect(h.drafts.calls).toEqual([
       { creditorId: "le1", cause: "mandate_scheme_changed", via: "staff" },
     ]);
-    expect(h.entities.rows.get("le1")?.mandateScheme).toBe("CORE");
+    expect(h.settings.rows.get("le1")?.mandateScheme).toBe("CORE");
   });
 
   it("n'utilise que publishTraced dans la transaction — un abonné y hériterait d'une transaction refermée", async () => {

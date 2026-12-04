@@ -1,3 +1,4 @@
+import type { EntityIds } from "../../../legal-entities/channels/readings/entity-ids.js";
 import type { PrismaService } from "../../../platform/database/prisma.service.js";
 import {
   collectionMeansAt,
@@ -9,7 +10,8 @@ const TRANSFER = "bank_transfer";
 
 /**
  * **Les payeurs qui règlent par virement à `now`**, parmi `payerIds` — deux
- * lectures pour tout le lot (les entités, puis les segments), jamais une par
+ * lectures pour tout le lot (les entités, par le canal de la société, puis
+ * les segments), jamais une par
  * société : la galerie et le compteur du menu parcourent tout le portefeuille.
  *
  * Le moyen se lit par entité juridique avec la règle de la comptabilité
@@ -22,6 +24,7 @@ const TRANSFER = "bank_transfer";
  */
 export async function transferPayersAmong(
   prisma: PrismaService,
+  entityIds: EntityIds,
   payerIds: readonly string[],
   now: Date,
 ): Promise<ReadonlySet<string>> {
@@ -29,7 +32,7 @@ export async function transferPayersAmong(
     return new Set();
   }
   const [entities, rows] = await Promise.all([
-    prisma.legalEntity.findMany({ select: { id: true } }),
+    entityIds.all(),
     prisma.payerCollectionMeans.findMany({
       where: { payerCompanyId: { in: [...new Set(payerIds)] } },
     }),
@@ -46,8 +49,8 @@ export async function transferPayersAmong(
   return new Set(
     [...payers].filter((payerId) =>
       entities.every(
-        (entity) =>
-          collectionMeansAt(byKey.get(`${payerId}|${entity.id}`) ?? [], now).means === TRANSFER,
+        (entityId) =>
+          collectionMeansAt(byKey.get(`${payerId}|${entityId}`) ?? [], now).means === TRANSFER,
       ),
     ),
   );

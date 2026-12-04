@@ -1,7 +1,7 @@
 import type { CreditorReader } from "../../accounting/domain/ports/creditor.reader.js";
-import type { FirstMandateLedger } from "../../accounting/domain/ports/first-mandate-ledger.js";
 import type { MandatePaymentType } from "../../accounting/domain/value-objects/mandate-defaults.js";
 import type { SepaScheme } from "../../accounting/domain/value-objects/sepa-scheme.js";
+import type { CreditorFreeze } from "../../../legal-entities/channels/gestures/index.js";
 import type { UnitOfWork } from "../../../platform/database/unit-of-work.js";
 import type { DomainEventPublisher } from "../../../platform/events/domain-event-publisher.js";
 import type { SecretGenerator } from "../../../platform/secret/secret-generator.js";
@@ -26,8 +26,8 @@ export interface MintMandateDeps {
   readonly creditors: CreditorReader;
   /** Le débiteur résolu — la société du principal pour un site (§2.1 ter). */
   readonly debtors: MandateDebtorReader;
-  /** Le verrou du créancier imprimé, posé dans la transaction de la frappe. */
-  readonly ledger: FirstMandateLedger;
+  /** Le gel du titulaire, posé dans la transaction de la frappe, AVANT la relecture. */
+  readonly freeze: CreditorFreeze;
   readonly clock: Clock;
   readonly secrets: SecretGenerator;
   readonly events: DomainEventPublisher;
@@ -57,17 +57,22 @@ export type MintOutcome =
 /**
  * Frappe un brouillon — **sans mur** : l'appelant a déjà décidé du droit d'agir.
  *
- * ## L'ordre des refus
+ * ## L'ordre, dans UNE transaction
  *
- * Société (404) → **mentions** (409) → brouillon, tous AVANT le tirage : une
- * RUM fabriquée puis jetée porterait l'horodatage d'une frappe qui n'a pas eu
- * lieu.
+ * Société (404) → **mentions** (409) → brouillon existant → **gel du
+ * titulaire** → relecture du créancier sous ce verrou → tirage de la RUM →
+ * écriture. Un refus après le gel l'annule avec la transaction ; aucune RUM
+ * n'est tirée avant que tout soit jugé.
  *
- * ⚠️ Depuis le 2026-09-15, le RIB et l'émetteur ne se refusent plus un par un
- * (`MandateWithoutBankAccountError`, puis `NoIssuerError`) : ils sont deux
- * mentions parmi celles de `mintBlockersOf`, toutes opposées ensemble par
- * `MandateMentionsMissingError`. Les dire une à une ferait recommencer autant de
- * fois qu'il en manque (plan `mentions-obligatoires-du-mandat.md`).
+ * Le gel (`CreditorFreeze`) verrouille la ligne de l'entité et fait monter sa
+ * version au premier mandat : une confirmation de compte lue avant échoue au
+ * lieu d'imprimer un autre titulaire, et le créancier relu ici est celui que
+ * personne ne peut plus changer avant la fin de la frappe
+ * (`plan-legal-entities.md`, § 4.2).
+ *
+ * Le RIB et l'émetteur sont deux mentions parmi celles de `mintBlockersOf`,
+ * toutes opposées ensemble par `MandateMentionsMissingError` : les dire une à
+ * une ferait recommencer autant de fois qu'il en manque.
  *
  * ## La course
  *
@@ -80,13 +85,8 @@ export async function mintDraftMandate(
   companyId: string,
   via: MandateActorChannel,
 ): Promise<MintOutcome> {
-  const customerReference = await mintPreconditions(deps, companyId);
-  const existing = await deps.mandates.findDraft(companyId);
-  if (existing !== null) {
-    return { minted: false, draft: existing };
-  }
   try {
-    return { minted: true, mandateId: await writeMinted(deps, companyId, customerReference, via) };
+    return await deps.uow.run(() => mintInTransaction(deps, companyId, via));
   } catch (error) {
     const raced = error instanceof MandateDraftAlreadyExistsError;
     const draft = raced ? await deps.mandates.findDraft(companyId) : null;
@@ -95,6 +95,29 @@ export async function mintDraftMandate(
     }
     return { minted: false, draft };
   }
+}
+
+/** La frappe entière, dans la transaction ouverte par l'appelant. */
+async function mintInTransaction(
+  deps: MintMandateDeps,
+  companyId: string,
+  via: MandateActorChannel,
+): Promise<MintOutcome> {
+  const before = await mintPreconditions(deps, companyId);
+  const existing = await deps.mandates.findDraft(companyId);
+  if (existing !== null) {
+    return { minted: false, draft: existing };
+  }
+  const mintedAt = deps.clock.now();
+  await deps.freeze.markFirstMandateIssued(before.creditorId, mintedAt);
+  // Sous le verrou : le créancier que le mandat imprimera ne bouge plus.
+  const issuer = await mintPreconditions(deps, companyId);
+  if (issuer.creditorId !== before.creditorId) {
+    // L'émetteur unique a changé entre les deux lectures : c'est celui que le
+    // mandat nommera qui doit être gelé.
+    await deps.freeze.markFirstMandateIssued(issuer.creditorId, mintedAt);
+  }
+  return { minted: true, mandateId: await writeMinted(deps, companyId, issuer, via, mintedAt) };
 }
 
 /**
@@ -129,48 +152,40 @@ async function mintPreconditions(deps: MintMandateDeps, companyId: string): Prom
 }
 
 /**
- * Tire la RUM, écrit le brouillon, **gèle le créancier imprimé** et trace — le
- * tout dans la même transaction.
- *
- * 🔴 Le verrou part avec le mandat, ou pas du tout (plan
- * `restes-du-mandat.md`) : un brouillon écrit sans lui laisserait
- * corriger le nom du créancier sous un papier déjà imprimable. Le port est
- * idempotent, donc la seconde frappe ne déplace pas le moment du gel. Un seul
- * instant pour la RUM et le verrou : les deux disent la même frappe.
+ * Tire la RUM, écrit le brouillon et trace — dans la transaction de la
+ * frappe, après le gel. Un seul instant pour la RUM et le gel : les deux
+ * disent la même frappe.
  */
 async function writeMinted(
   deps: MintMandateDeps,
   companyId: string,
   issuer: MintIssuer,
   via: MandateActorChannel,
+  mintedAt: Date,
 ): Promise<string> {
-  const mintedAt = deps.clock.now();
   const rum = Rum.mint({
     customerReference: issuer.customer,
     at: mintedAt,
     secret: deps.secrets.next(),
   });
-  return deps.uow.run(async () => {
-    const mandateId = await deps.mandates.create(
-      mintMandate({
-        companyId,
-        creditorId: issuer.creditorId,
-        reference: rum.value,
-        scheme: issuer.scheme,
-        paymentType: issuer.paymentType,
-        bankAccountId: issuer.bankAccountId,
-        debtor: issuer.debtor,
-      }),
-    );
-    await deps.ledger.note(issuer.creditorId, mintedAt);
-    await deps.events.publishTraced(
-      new MandateMintedEvent(
-        mandateId,
-        await mandateCompanyOf(deps.mandates, companyId),
-        rum.value,
-        via,
-      ),
-    );
-    return mandateId;
-  });
+  const mandateId = await deps.mandates.create(
+    mintMandate({
+      companyId,
+      creditorId: issuer.creditorId,
+      reference: rum.value,
+      scheme: issuer.scheme,
+      paymentType: issuer.paymentType,
+      bankAccountId: issuer.bankAccountId,
+      debtor: issuer.debtor,
+    }),
+  );
+  await deps.events.publishTraced(
+    new MandateMintedEvent(
+      mandateId,
+      await mandateCompanyOf(deps.mandates, companyId),
+      rum.value,
+      via,
+    ),
+  );
+  return mandateId;
 }

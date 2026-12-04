@@ -28,22 +28,11 @@ export class PrismaInvoicePeriodsReader extends InvoicePeriodsReader {
     }
     const rows = await this.prisma.invoiceMonthlyOutcome.findMany({
       where: { invoiceId: { in: [...invoiceIds] } },
-      select: {
-        invoiceId: true,
-        periodClosesAt: true,
-        periodStartsAt: true,
-        legalEntity: {
-          select: {
-            // Le repli seulement — lu pour toute ligne, ignoré dès qu'elle
-            // porte son début.
-            billingModeDates: {
-              where: { mode: "monthly", cancelledAt: null },
-              select: MODE_DATES_SELECT,
-            },
-          },
-        },
-      },
+      select: { invoiceId: true, periodClosesAt: true, periodStartsAt: true, legalEntityId: true },
     });
+    const monthlyOf = await this.monthlyFallbacks(
+      rows.filter((row) => row.periodStartsAt === null).map((row) => row.legalEntityId),
+    );
     return new Map(
       rows.flatMap((row) => {
         if (row.invoiceId === null) {
@@ -52,9 +41,28 @@ export class PrismaInvoicePeriodsReader extends InvoicePeriodsReader {
         const closesAt = row.periodClosesAt;
         const startsAt =
           row.periodStartsAt ??
-          previousClosureOf(closesAt, modeTimelinesOf(row.legalEntity.billingModeDates).monthly);
+          previousClosureOf(closesAt, modeTimelinesOf(monthlyOf(row.legalEntityId)).monthly);
         return [[row.invoiceId, { startsAt, closesAt }] as const];
       }),
     );
+  }
+
+  /**
+   * Les dates du mode mensuel des entités qui en ont besoin pour le repli —
+   * une lecture pour tout le lot, aucune quand chaque ligne porte son début.
+   */
+  private async monthlyFallbacks(legalEntityIds: readonly string[]) {
+    const rows =
+      legalEntityIds.length === 0
+        ? []
+        : await this.prisma.billingModeDates.findMany({
+            where: {
+              legalEntityId: { in: [...new Set(legalEntityIds)] },
+              mode: "monthly",
+              cancelledAt: null,
+            },
+            select: { ...MODE_DATES_SELECT, legalEntityId: true },
+          });
+    return (legalEntityId: string) => rows.filter((row) => row.legalEntityId === legalEntityId);
   }
 }

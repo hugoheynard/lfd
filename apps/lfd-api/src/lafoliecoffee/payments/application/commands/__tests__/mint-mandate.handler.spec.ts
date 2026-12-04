@@ -20,7 +20,7 @@ import {
   Steps,
   StepUnitOfWork,
 } from "../../__tests__/payment-doubles.js";
-import { RecordingFirstMandateLedger } from "../../__tests__/recording-first-mandate-ledger.js";
+import { RecordingCreditorFreeze } from "../../__tests__/recording-creditor-freeze.js";
 import {
   mintMandate,
   PaymentMandate,
@@ -121,7 +121,7 @@ function build(
     accounts.stored = bankAccount();
   }
   const events = new StepPublisher(steps);
-  const ledger = new RecordingFirstMandateLedger(steps);
+  const freeze = new RecordingCreditorFreeze(steps);
   return {
     handler: new MintMandateHandler(
       mandates,
@@ -131,48 +131,47 @@ function build(
       accounts,
       events,
       new StepUnitOfWork(steps),
-      ledger,
+      freeze,
       new FixedDebtors(mandates),
     ),
     written,
     steps,
     events,
-    ledger,
+    freeze,
   };
 }
 
 describe("MintMandateHandler — frapper sans signer", () => {
   /**
-   * Plan `restes-du-mandat.md` et §8 (lot B) : le verrou du créancier
-   * imprimé et le mandat s'écrivent ensemble, ou pas du tout. Hors de la
-   * transaction, un brouillon pourrait exister sous un créancier encore
-   * corrigeable.
+   * Le gel du titulaire et le mandat s'écrivent ensemble, ou pas du tout ; le
+   * gel vient AVANT le brouillon, pour que le créancier imprimé soit relu sous
+   * son verrou (plan-legal-entities.md, § 4.2).
    */
-  it("gèle le créancier imprimé DANS l'unité de travail, à l'instant de la frappe", async () => {
-    const { handler, steps, ledger } = build();
+  it("gèle le créancier imprimé DANS l'unité de travail, avant le brouillon", async () => {
+    const { handler, steps, freeze } = build();
 
     await handler.execute(new MintMandateCommand("cmp_1"));
 
     expect(steps.log).toEqual([
       "uow:begin",
+      "freeze:mark",
       "mandate:create",
-      "ledger:note",
       "journal:payment_mandate.minted",
       "uow:end",
     ]);
-    expect(ledger.noted).toEqual([{ creditorId: "ent_1", at: NOW }]);
+    expect(freeze.marked).toEqual([{ legalEntityId: "ent_1", at: NOW }]);
   });
 
   it("ne pose PAS le verrou quand la frappe est refusée", async () => {
-    const { handler, ledger } = build({ issuer: null });
+    const { handler, freeze } = build({ issuer: null });
 
     await expect(handler.execute(new MintMandateCommand("cmp_1"))).rejects.toThrow(
       MandateMentionsMissingError,
     );
-    expect(ledger.noted).toHaveLength(0);
+    expect(freeze.marked).toHaveLength(0);
   });
 
-  it("ne pose PAS le verrou quand l'index rend le brouillon d'un autre onglet", async () => {
+  it("le gel part avec la transaction avortée quand l'index rend le brouillon d'un autre onglet", async () => {
     const winner = PaymentMandate.reconstitute({
       ...mintMandate({
         scheme: "B2B",
@@ -190,10 +189,11 @@ describe("MintMandateHandler — frapper sans signer", () => {
       }),
       id: "mdt_gagnant",
     });
-    const { handler, ledger } = build({ raceWinner: winner });
+    const { handler, steps } = build({ raceWinner: winner });
 
     await expect(handler.execute(new MintMandateCommand("cmp_1"))).rejects.toThrow("LFC-GAGNANT");
-    expect(ledger.noted).toHaveLength(0);
+    // Posé dans l'unité de travail, qui n'atteint jamais sa fin : annulé avec elle.
+    expect(steps.log).toEqual(["uow:begin", "freeze:mark"]);
   });
 
   it("écrit un brouillon sans date de signature", async () => {
@@ -230,12 +230,11 @@ describe("MintMandateHandler — frapper sans signer", () => {
 
     await handler.execute(new MintMandateCommand("cmp_1"));
 
-    // `ledger:note` depuis le 2026-09-15 : le verrou du créancier imprimé part
-    // dans la même transaction que le brouillon (plan restes du mandat §8).
+    // Le gel du titulaire part dans la même transaction que le brouillon.
     expect(steps.log).toEqual([
       "uow:begin",
+      "freeze:mark",
       "mandate:create",
-      "ledger:note",
       "journal:payment_mandate.minted",
       "uow:end",
     ]);

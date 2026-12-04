@@ -38,7 +38,16 @@
  * Usage : `pnpm gate prisma-model-ownership` (branché dans `lint:gates`).
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { prismaSchemaSource } from "./lib/prisma-schema.mjs";
+import {
+  crossingForeignKeys,
+  declaredForeignKeys,
+  judgeForeignKeys,
+  touchesDeclared,
+} from "./lib/prisma-ownership-rules.mjs";
 
 const ROOT = process.cwd();
 const SCAN_ROOT = "apps/lfd-api/src";
@@ -102,6 +111,15 @@ const BLOCKS = new Set([
   //   serait ignoré, et le fournil pourrait relire `events.function_sheet` en
   //   direct au lieu du port qu'il déclare.
   "events",
+  // ▸ LA SOCIÉTÉ QUI VEND ET ENCAISSE (`plan-legal-entities.md`, § 2.1 et
+  //   § 9 bis e). Armée AVANT que le bloc reçoive son premier fichier : le
+  //   modèle `LegalEntity` lui est DÉCLARÉ (`prisma-model-ownership-debt.json`),
+  //   et ses lecteurs d'aujourd'hui y sont comptés en dette décroissante.
+  "legal-entities",
+  // ▸ LA FACTURE (`plan-bloc-invoicing.md`, § 8). Armée AVANT que le bloc
+  //   reçoive son premier fichier : sans cette ligne, `src/invoicing/` serait
+  //   ignoré, et les tables qu'il recevra seraient lisibles de partout.
+  "invoicing",
 ]);
 
 /**
@@ -204,6 +222,32 @@ if (!statSync(root, { throwIfNoEntry: false })?.isDirectory()) {
 
 const TABLES = modelsByTable();
 
+/**
+ * **Les propriétaires DÉCLARÉS**, et les fichiers qui les lisent encore.
+ *
+ * La propriété se dérive de l'écrivain, sauf pendant un déménagement : le
+ * modèle est promis à un bloc qui ne l'écrit pas encore, et c'est l'ancien
+ * écrivain qui devient lecteur hors bloc. Pour ces modèles-là, la dette se
+ * compte par FICHIER (`files`), pas par bloc : un fichier nettoyé qui reste
+ * inscrit échoue, un fichier neuf qui touche le modèle échoue.
+ *
+ * Un fichier touche le modèle s'il appelle son délégué (`prisma.<modèle>`),
+ * s'il nomme sa table en SQL — qualifiée, ou derrière `FROM`, `JOIN`,
+ * `UPDATE`, `INSERT INTO`, `DELETE FROM` —, ou s'il parle à Prisma et suit la
+ * relation (`<relation>: {`). La chaîne `"<table>"` seule ne suffit pas : elle
+ * est aussi une valeur (`"invoice"` est un type de sujet de paiement).
+ */
+const DEBT = JSON.parse(
+  readFileSync(
+    join(dirname(fileURLToPath(import.meta.url)), "prisma-model-ownership-debt.json"),
+    "utf8",
+  ),
+);
+const DECLARED_OWNERS = DEBT.declaredOwners ?? {};
+
+/** modèle déclaré → fichiers hors de son bloc qui le touchent. */
+const declaredReaders = new Map(Object.keys(DECLARED_OWNERS).map((model) => [model, new Set()]));
+
 /** modèle → bloc → { writes, reads, exemples de fichiers } */
 const usage = new Map();
 for (const file of sourceFiles(root)) {
@@ -239,6 +283,11 @@ for (const file of sourceFiles(root)) {
   for (const match of source.matchAll(DELEGATE)) {
     note(match[1], "reads");
   }
+  for (const [model, declaration] of Object.entries(DECLARED_OWNERS)) {
+    if (top !== declaration.block && touchesDeclared(source, model, declaration)) {
+      declaredReaders.get(model).add(rel);
+    }
+  }
 }
 
 const declared = new Set(DEROGATIONS.map((entry) => `${entry.model}@${entry.block}`));
@@ -247,6 +296,10 @@ const disowned = [];
 const trespassing = [];
 
 for (const [model, blocks] of [...usage].sort(([a], [b]) => a.localeCompare(b))) {
+  if (model in DECLARED_OWNERS) {
+    // Tenu par fichier, plus bas.
+    continue;
+  }
   const writers = [...blocks].filter(([, seen]) => seen.writes > 0).map(([block]) => block);
   if (writers.length > 1) {
     disowned.push({ model, writers, blocks });
@@ -272,8 +325,70 @@ for (const [model, blocks] of [...usage].sort(([a], [b]) => a.localeCompare(b)))
 
 const stale = [...declared].filter((key) => !used.has(key));
 
-if (disowned.length > 0 || trespassing.length > 0 || stale.length > 0) {
+/**
+ * **Les clés étrangères déclarées qui traversent un propriétaire**
+ * (`plan-bloc-invoicing.md`, § 7). Le propriétaire d'une table est son seul
+ * écrivain, ou le bloc qui lui est déclaré. Une clé qui va d'un bloc à un
+ * autre couple leurs tables en base sans qu'aucun import ni aucune requête le
+ * montre : chacune est inscrite dans `foreignKeys` de
+ * `prisma-model-ownership-debt.json`, avec sa date et sa raison. Une clé neuve
+ * échoue ; une entrée qui ne traverse plus échoue aussi.
+ */
+const ownerOf = new Map();
+for (const [model, blocks] of usage) {
+  const writers = [...blocks].filter(([, seen]) => seen.writes > 0).map(([block]) => block);
+  if (writers.length === 1) {
+    ownerOf.set(model, writers[0]);
+  }
+}
+for (const [model, declaration] of Object.entries(DECLARED_OWNERS)) {
+  ownerOf.set(model, declaration.block);
+}
+const ADMITTED_KEYS = DEBT.foreignKeys ?? [];
+const undated = ADMITTED_KEYS.filter(
+  (entry) => !/^\d{4}-\d{2}-\d{2}$/u.test(entry.since ?? "") || !entry.reason,
+);
+const crossingKeys = crossingForeignKeys(declaredForeignKeys(prismaSchemaSource(ROOT)), ownerOf);
+const foreignKeys = judgeForeignKeys(crossingKeys, ADMITTED_KEYS);
+
+/** fichiers neufs / fichiers nettoyés encore inscrits, par modèle déclaré. */
+const declaredNew = [];
+const declaredStale = [];
+for (const [model, readers] of declaredReaders) {
+  const inscribed = new Set(DEBT.files?.[model] ?? []);
+  for (const file of readers) {
+    if (!inscribed.has(file)) {
+      declaredNew.push({ model, file });
+    }
+  }
+  for (const file of inscribed) {
+    if (!readers.has(file)) {
+      declaredStale.push({ model, file });
+    }
+  }
+}
+
+if (
+  disowned.length > 0 ||
+  trespassing.length > 0 ||
+  stale.length > 0 ||
+  declaredNew.length > 0 ||
+  declaredStale.length > 0 ||
+  foreignKeys.unadmitted.length > 0 ||
+  foreignKeys.stale.length > 0 ||
+  undated.length > 0
+) {
   console.error("\n✗ prisma-model-ownership\n");
+  for (const { model, file } of declaredNew) {
+    console.error(
+      `  ${model} appartient à « ${DECLARED_OWNERS[model].block} » — lu hors du bloc par un fichier neuf : ${file}`,
+    );
+  }
+  for (const { model, file } of declaredStale) {
+    console.error(
+      `  ${model} — ${file} ne le lit plus : le retirer de prisma-model-ownership-debt.json`,
+    );
+  }
   for (const { model, writers } of disowned) {
     console.error(
       `  ${model} — ÉCRIT par ${writers.join(" ET ")} : deux auteurs, aucun propriétaire`,
@@ -288,6 +403,18 @@ if (disowned.length > 0 || trespassing.length > 0 || stale.length > 0) {
   for (const key of stale) {
     console.error(`  ${key} — dérogation déclarée qui n'existe plus : la retirer`);
   }
+  for (const { key, fromBlock, toBlock } of foreignKeys.unadmitted) {
+    console.error(
+      `  clé étrangère ${key} — de « ${fromBlock} » vers « ${toBlock} » : une frontière franchie en base. ` +
+        "La retirer (identifiant opaque), ou l'inscrire dans `foreignKeys` avec sa date et sa raison.",
+    );
+  }
+  for (const key of foreignKeys.stale) {
+    console.error(`  clé étrangère ${key} — ne traverse plus : la retirer de \`foreignKeys\``);
+  }
+  for (const entry of undated) {
+    console.error(`  clé étrangère ${entry.key} — entrée sans date (\`since\`) ou sans raison`);
+  }
   console.error(
     "\n  Un bloc qui lit la table d'un autre a franchi une frontière que ni le\n" +
       "  graphe d'imports ni la porte des schémas ne voient. Le remède est un\n" +
@@ -300,6 +427,14 @@ if (disowned.length > 0 || trespassing.length > 0 || stale.length > 0) {
 
 console.log(
   `✓ prisma-model-ownership : ${String(usage.size)} modèle(s), chacun lu par son seul propriétaire.`,
+);
+for (const [model, readers] of declaredReaders) {
+  console.log(
+    `  ${model} → « ${DECLARED_OWNERS[model].block} » : ${String(readers.size)} lecteur(s) hors bloc en dette — en baisse seulement.`,
+  );
+}
+console.log(
+  `  Clés étrangères qui traversent un propriétaire : ${String(crossingKeys.length)}, toutes inscrites et datées.`,
 );
 if (DEROGATIONS.length > 0) {
   console.log(`  Dérogations déclarées : ${String(DEROGATIONS.length)} — en baisse seulement.`);

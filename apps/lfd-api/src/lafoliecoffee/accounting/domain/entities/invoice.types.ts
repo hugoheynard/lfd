@@ -6,6 +6,7 @@ import type { InvoiceLineSubstitution } from "../services/invoice-dossier.types.
 import type { InvoicePriceDiscount } from "../services/invoice-price-discount.js";
 import type { InvoiceUnitCode } from "../value-objects/invoice-unit.js";
 import type { StatementBuyer, StatementSeller } from "./billing-statement.js";
+import type { InvoiceDocumentLine } from "./invoice-document.types.js";
 
 /**
  * Les types de **l'agrégat `Invoice`** (plan
@@ -201,8 +202,12 @@ export interface InvoicePrepayment {
   readonly paidOn: string;
 }
 
-/** Tout ce que la facture fige — la forme persistée et relue (E2). */
-export interface InvoiceState {
+/**
+ * Tout ce que la facture fige, sauf ses lignes — la part du corps dont la
+ * forme est la même en v1 et en v2 (`plan-bloc-invoicing.md`, § 5). Le
+ * rendu ne lit que cette part et les lignes v2 (`InvoiceDocument`).
+ */
+export interface InvoiceHead {
   readonly id: string;
   readonly number: string;
   readonly type: InvoiceTypeCode;
@@ -219,7 +224,6 @@ export interface InvoiceState {
   /** `null` quand elle ne diffère pas de l'adresse de facturation. */
   readonly deliveryAddressLines: readonly string[] | null;
   readonly orders: readonly InvoiceOrderReference[];
-  readonly lines: readonly InvoiceLineInput[];
   readonly vat: InvoiceVatBreakdown;
   readonly mentions: InvoiceMentions;
   /** `null` : aucun mandat unique à l'émission, ou un avoir. */
@@ -234,6 +238,25 @@ export interface InvoiceState {
   readonly documentKey: string | null;
   readonly documentSha256: string | null;
 }
+
+/**
+ * Une pièce au corps v1 — la forme que l'émission écrit encore. Ses lignes
+ * parlent de commandes (`sku`, `substitution`) ; le rendu ne les lit pas,
+ * il lit leur traduction (`legacy-v1/`).
+ */
+export interface InvoiceStateV1 extends InvoiceHead {
+  readonly bodyVersion?: 1;
+  readonly lines: readonly InvoiceLineInput[];
+}
+
+/** Une pièce au corps v2 : des lignes génériques, celles que le rendu imprime. */
+export interface InvoiceStateV2 extends InvoiceHead {
+  readonly bodyVersion: 2;
+  readonly lines: readonly InvoiceDocumentLine[];
+}
+
+/** Tout ce que la facture fige — la forme persistée et relue, en v1 ou en v2. */
+export type InvoiceState = InvoiceStateV1 | InvoiceStateV2;
 
 /**
  * Le type de sujet sous lequel une facture est réglée par le bloc `payment`

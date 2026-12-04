@@ -1,13 +1,7 @@
-import type { InvoiceVatBreakdown } from "@lfd/money";
-
-import type { InvoiceLineInput, InvoiceState } from "../entities/invoice.types.js";
+import type { InvoiceDocument, InvoiceDocumentLine } from "../entities/invoice-document.types.js";
 import { type InvoiceSheet, LEFT, MM, MUTED, type TextStyle } from "./invoice-pdf-sheet.js";
 import { euros, quantityLabel, unitPrice, vatRateLabel } from "./invoice-pdf-wording.js";
-import { priceDiscountNote } from "./invoice-price-discount.js";
-import {
-  substitutionCeilingCentsOf,
-  substitutionPrintedMention,
-} from "./invoice-substitution-mentions.js";
+import { lineAllowanceNote } from "./invoice-line-allowance.js";
 
 /**
  * **Les lignes de la facture** (E3b) — une par produit, par prix et par taux
@@ -15,14 +9,13 @@ import {
  * quantité et unité (H87 pièce, KGM kilogramme ; millièmes entiers), prix
  * unitaire HT, taux, montant HT. Rien n'est recalculé.
  *
- * Une ligne remisée par une promotion « dans le prix affiché » porte, sous sa
- * désignation, le prix brut et la remise (taux et nom) : le prix unitaire de
- * la colonne est le net (plan `plan-remise-par-ligne.md`, § 18.6, point 2).
+ * Une ligne qui porte une remise de ligne (BT-147/148) imprime, sous sa
+ * désignation, le prix brut et la remise (taux et motifs) : le prix unitaire
+ * de la colonne est le net.
  *
- * Les lignes d'un complément de remplacement se suivent (`invoice-lines.ts`) ;
- * sous la dernière, une phrase nomme ce qu'il remplace et la remise de
- * plafond qui l'a ramené au prix commandé — la remise elle-même reste dans
- * la ventilation (`plan-prix-du-remplacement.md`, § 2.3 bis).
+ * Les lignes d'un groupe se suivent ; sous la dernière, la mention du groupe
+ * telle que la pièce l'a figée (`printedGroupMention`) — un remplacement
+ * d'article et la remise qui l'a ramené au prix commandé, par exemple.
  *
  * Une page qui déborde rouvre l'en-tête des colonnes : une ligne lue seule
  * en haut d'une page deux doit dire ce que sont ses nombres.
@@ -32,7 +25,7 @@ interface Column {
   readonly title: string;
   readonly width: number;
   readonly align: "left" | "right";
-  readonly cell: (line: InvoiceLineInput) => string;
+  readonly cell: (line: InvoiceDocumentLine) => string;
 }
 
 const COLUMNS: readonly Column[] = [
@@ -81,15 +74,19 @@ function drawHead(sheet: InvoiceSheet): void {
   sheet.advance(height + ROW_GAP + 1);
 }
 
-/** Sous la désignation : la référence, puis la remise de promotion s'il y en a une. */
-function detailOf(line: InvoiceLineInput): string {
-  const discount = line.priceDiscount;
-  return discount === undefined
-    ? `Réf. ${line.sku}`
-    : `Réf. ${line.sku}\nPrix brut HT ${unitPrice(discount.grossUnitPriceMillicents)} · ${priceDiscountNote(line.unitPriceMillicents, discount)}`;
+/** Sous la désignation : la référence de l'article, puis la remise de ligne s'il y en a une. */
+function detailOf(line: InvoiceDocumentLine): string {
+  const reference = line.itemReference === undefined ? null : `Réf. ${line.itemReference}`;
+  const allowance = lineAllowanceNote(line);
+  const gross = line.grossUnitPriceMillicents;
+  const discount =
+    allowance === null || gross === undefined
+      ? null
+      : `Prix brut HT ${unitPrice(gross)} · ${allowance}`;
+  return [reference, discount].filter((part): part is string => part !== null).join("\n");
 }
 
-function rowHeight(sheet: InvoiceSheet, line: InvoiceLineInput): number {
+function rowHeight(sheet: InvoiceSheet, line: InvoiceDocumentLine): number {
   const [label] = COLUMNS;
   const width = (label?.width ?? 0) - GUTTER;
   return (
@@ -98,7 +95,7 @@ function rowHeight(sheet: InvoiceSheet, line: InvoiceLineInput): number {
   );
 }
 
-function drawRow(sheet: InvoiceSheet, line: InvoiceLineInput): void {
+function drawRow(sheet: InvoiceSheet, line: InvoiceDocumentLine): void {
   const height = rowHeight(sheet, line);
   if (!sheet.fits(height + ROW_GAP)) {
     sheet.ensure(HEAD_RESERVE + height + ROW_GAP);
@@ -118,20 +115,8 @@ function drawRow(sheet: InvoiceSheet, line: InvoiceLineInput): void {
   sheet.advance(height + ROW_GAP);
 }
 
-/** Sous la dernière ligne d'un complément de remplacement, ce qu'il remplace et sa remise. */
-function drawSubstitutionMention(
-  sheet: InvoiceSheet,
-  line: InvoiceLineInput,
-  vat: Pick<InvoiceVatBreakdown, "categories">,
-): void {
-  const { substitution } = line;
-  if (substitution === undefined) {
-    return;
-  }
-  const mention = substitutionPrintedMention(
-    substitution,
-    substitutionCeilingCentsOf(vat, substitution.supplementReference),
-  );
+/** Sous la dernière ligne d'un groupe, sa mention. */
+function drawGroupMention(sheet: InvoiceSheet, mention: string): void {
   const style = { ...MENTION, width: CONTENT_WIDTH_OF_TABLE };
   const height = sheet.heightOf(mention, style);
   sheet.ensure(height + ROW_GAP);
@@ -139,32 +124,32 @@ function drawSubstitutionMention(
   sheet.advance(height + ROW_GAP);
 }
 
-/** La ligne suivante ne vient plus du même complément : c'était la dernière du groupe. */
-function closesSubstitution(line: InvoiceLineInput, next: InvoiceLineInput | undefined): boolean {
-  const reference = line.substitution?.supplementReference;
-  return reference !== undefined && next?.substitution?.supplementReference !== reference;
+/** La mention à imprimer sous cette ligne : la ligne suivante n'est plus du même groupe. */
+function closingMentionOf(
+  line: InvoiceDocumentLine,
+  next: InvoiceDocumentLine | undefined,
+): string | null {
+  const { group } = line;
+  if (group === undefined || next?.group === group) {
+    return null;
+  }
+  return line.printedGroupMention ?? null;
 }
 
 /** Le tableau des lignes, sur autant de pages qu'il faut. */
-export function drawLines(sheet: InvoiceSheet, state: InvoiceState): void {
-  drawLineTable(sheet, state.lines, state.vat);
+export function drawLines(sheet: InvoiceSheet, state: InvoiceDocument): void {
+  drawLineTable(sheet, state.lines);
 }
 
-/**
- * Le même tableau, sur des lignes qui ne sont pas encore une pièce (le devis
- * de période) ; la ventilation donne la remise de plafond d'un remplacement.
- */
-export function drawLineTable(
-  sheet: InvoiceSheet,
-  lines: readonly InvoiceLineInput[],
-  vat: Pick<InvoiceVatBreakdown, "categories">,
-): void {
+/** Le même tableau, sur des lignes qui ne sont pas encore une pièce (le devis de période). */
+export function drawLineTable(sheet: InvoiceSheet, lines: readonly InvoiceDocumentLine[]): void {
   sheet.ensure(HEAD_RESERVE * 3);
   drawHead(sheet);
   lines.forEach((line, index) => {
     drawRow(sheet, line);
-    if (closesSubstitution(line, lines[index + 1])) {
-      drawSubstitutionMention(sheet, line, vat);
+    const mention = closingMentionOf(line, lines[index + 1]);
+    if (mention !== null) {
+      drawGroupMention(sheet, mention);
     }
   });
   sheet.rule(sheet.y - ROW_GAP / 2);

@@ -9,7 +9,7 @@ import {
   type InvoicePaymentMeans,
   type InvoiceSeller,
 } from "../../domain/entities/invoice.types.js";
-import { TRANSFER_DUE_DAYS_DEFAULT } from "../../domain/entities/legal-entity.js";
+import { TRANSFER_DUE_DAYS_DEFAULT } from "../../domain/entities/invoice-issuer-settings.js";
 import { simulateInvoiceDossier } from "../../domain/services/invoice-dossier.js";
 import { transferDueDay } from "../../domain/services/invoice-due-day.js";
 import type { FrozenInvoiceOrder } from "../../domain/services/invoice-dossier.types.js";

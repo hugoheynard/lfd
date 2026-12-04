@@ -1,5 +1,6 @@
 import "dotenv/config";
 
+import { EntityRecords } from "../src/legal-entities/channels/readings/entity-records.js";
 import { seedAccounting } from "../src/dev/seeding/accounting.seed.js";
 import {
   CLIENT_ENSEIGNE,
@@ -54,7 +55,12 @@ async function main(): Promise<void> {
   try {
     // Le mur se lit ICI, une fois : une ligne de commande EST l'adaptateur de
     // son propre instant, et `src/` n'a pas le droit d'y toucher (`clock-port`).
-    const context = { prisma: harness.prisma, commands: harness.commands, now: new Date() };
+    const context = {
+      prisma: harness.prisma,
+      commands: harness.commands,
+      now: new Date(),
+      entities: harness.module.get(EntityRecords, { strict: false }),
+    };
     await seedStation(context);
     // Après la station, avant le client : une entité émettrice ne dépend de rien,
     // mais la lire dans le journal juste après la station dit qu'elle appartient

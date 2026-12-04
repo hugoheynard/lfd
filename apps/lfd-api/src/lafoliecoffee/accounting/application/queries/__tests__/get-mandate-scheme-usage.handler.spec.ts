@@ -7,7 +7,8 @@ import {
   LegalEntityReader,
   type LegalEntityRecord,
 } from "../../../domain/ports/legal-entity.reader.js";
-import { toView } from "../../../infrastructure/legal-entity.mapper.js";
+import { EntityCollectionSettings } from "../../../domain/entities/entity-collection-settings.js";
+import { entityView } from "../../__tests__/entity-settings-doubles.js";
 import { declaredEntity } from "../../commands/__tests__/mandate-setting-doubles.js";
 import { GetMandateSchemeUsageHandler } from "../get-mandate-scheme-usage.handler.js";
 import { GetMandateSchemeUsageQuery } from "../get-mandate-scheme-usage.query.js";
@@ -45,10 +46,11 @@ const USAGE: IssuedMandatesUsage = { activeByScheme: { CORE: 2, B2B: 5 }, drafts
 describe("GetMandateSchemeUsageHandler — ce qu'une bascule laisserait derrière elle", () => {
   it("rend le schéma courant de l'entité, les actifs par schéma et les brouillons", async () => {
     const entity = declaredEntity();
-    entity.changeMandateScheme("CORE");
+    const settings = EntityCollectionSettings.openFor(entity.id);
+    settings.changeMandateScheme("CORE");
     const usage = new FixedUsage(USAGE);
     const handler = new GetMandateSchemeUsageHandler(
-      new FixedEntities(toView(entity, true)),
+      new FixedEntities(entityView(entity, { settings })),
       usage,
     );
 

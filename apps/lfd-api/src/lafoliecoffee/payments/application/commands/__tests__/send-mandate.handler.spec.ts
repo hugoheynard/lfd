@@ -16,7 +16,7 @@ import { DocumentStorageUnavailableError } from "../../../../../platform/shared/
 import { KeptDocumentStore } from "../../../../../platform/storage/kept-document-store.js";
 import type { StoredDocument } from "../../../../../platform/storage/document-store.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
-import { LegalEntityLogoReader } from "../../../../accounting/domain/ports/legal-entity-logo.reader.js";
+import { EntityLogo } from "../../../../../legal-entities/channels/readings/entity-logo.js";
 import { MandateNotSendableError } from "../../../domain/errors/mandate-errors.js";
 import {
   FixedDebtors,
@@ -34,7 +34,7 @@ import {
 import { SendMandateCommand } from "../send-mandate.command.js";
 import { mandateCopyKey, SendMandateHandler } from "../send-mandate.handler.js";
 
-class NoLogo extends LegalEntityLogoReader {
+class NoLogo extends EntityLogo {
   logoKeyOf(): Promise<string | null> {
     return Promise.resolve(null);
   }

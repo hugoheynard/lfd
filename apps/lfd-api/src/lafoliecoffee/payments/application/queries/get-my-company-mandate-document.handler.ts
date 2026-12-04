@@ -1,7 +1,7 @@
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { CreditorReader } from "../../../accounting/domain/ports/creditor.reader.js";
-import { LegalEntityLogoReader } from "../../../accounting/domain/ports/legal-entity-logo.reader.js";
+import { EntityLogo } from "../../../../legal-entities/channels/readings/entity-logo.js";
 import { DocumentStore } from "../../../../platform/storage/document-store.js";
 import { MandateDocumentNotFoundError } from "../../domain/errors/mandate-errors.js";
 import { PaymentMandateRepository } from "../../domain/payment-mandate.repository.js";
@@ -42,7 +42,7 @@ export class GetMyCompanyMandateDocumentHandler implements IQueryHandler<
     private readonly accounts: CompanyBankAccountRepository,
     private readonly mandates: PaymentMandateRepository,
     private readonly creditors: CreditorReader,
-    private readonly logos: LegalEntityLogoReader,
+    private readonly logos: EntityLogo,
     private readonly store: DocumentStore,
     private readonly debtors: MandateDebtorReader,
     private readonly clock: Clock,

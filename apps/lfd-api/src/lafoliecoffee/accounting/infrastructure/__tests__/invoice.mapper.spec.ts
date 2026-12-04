@@ -31,11 +31,13 @@ function dateOf(value: string | Date | null | undefined): Date | null {
   return value === null || value === undefined ? null : new Date(value);
 }
 
-/** La ligne que la base rendrait après `create` — bons dans leur rang d'écriture. */
+/** La ligne que la base rendrait après `create` — bons et pièces citées dans leur rang d'écriture. */
 function rowOf(invoice: Invoice, correctsNumber: string | null = null): InvoiceRow {
   const data = toInvoiceCreate(invoice);
   const created = data.orders?.create;
   const orders = Array.isArray(created) ? created : [];
+  const cited = data.references?.create;
+  const references = Array.isArray(cited) ? cited : [];
   return {
     id: data.id,
     legalEntityId: data.legalEntityId,
@@ -67,19 +69,20 @@ function rowOf(invoice: Invoice, correctsNumber: string | null = null): InvoiceR
     budgetCommitmentServiceCode: data.budgetCommitmentServiceCode ?? null,
     createdAt: new Date(0),
     orders: orders
-      .map((order) => ({
+      .map((order) => ({ orderId: order.orderId, position: order.position }))
+      .sort((a, b) => a.position - b.position),
+    references: references
+      .map((cited) => ({
         invoiceId: data.id,
-        invoiceType: data.type,
-        orderId: order.orderId,
-        orderNumber: order.orderNumber,
-        receivedOn: dateOf(order.receivedOn),
-        deliveryNoteNumbers: Array.isArray(order.deliveryNoteNumbers)
-          ? [...order.deliveryNoteNumbers]
+        position: cited.position,
+        reference: cited.reference,
+        buyerReference: cited.buyerReference ?? null,
+        receivedOn: dateOf(cited.receivedOn),
+        pretaxCents: cited.pretaxCents ?? null,
+        despatchAdviceNumbers: Array.isArray(cited.despatchAdviceNumbers)
+          ? [...cited.despatchAdviceNumbers]
           : [],
-        freeDelivery: storedOrNull(order.freeDelivery),
-        externalOrderNumber: order.externalOrderNumber ?? null,
-        pretaxCents: order.pretaxCents ?? null,
-        position: order.position,
+        freeDelivery: storedOrNull(cited.freeDelivery),
       }))
       .sort((a, b) => a.position - b.position),
     corrects: correctsNumber === null ? null : { number: correctsNumber },
@@ -199,9 +202,12 @@ describe("invoice.mapper — la livraison offerte figée (plan livraison offerte
 
   it("refuse une mention hors schéma plutôt que de la taire", () => {
     const row = rowOf(offered);
-    const orders = row.orders.map((order) => ({ ...order, freeDelivery: { waivedCents: "24" } }));
+    const references = row.references.map((cited) => ({
+      ...cited,
+      freeDelivery: { waivedCents: "24" },
+    }));
 
-    expect(() => toInvoice({ ...row, orders })).toThrow(UnreadableInvoiceError);
+    expect(() => toInvoice({ ...row, references })).toThrow(UnreadableInvoiceError);
   });
 });
 
@@ -233,5 +239,67 @@ describe("invoice.mapper — refuser une ligne illisible", () => {
     const row = { ...rowOf(issuedInvoice()), type: "384" };
 
     expect(() => toInvoice(row)).toThrow(UnreadableInvoiceError);
+  });
+});
+
+describe("invoice.mapper — les pièces citées (`invoice_reference`, plan bloc invoicing § 5.1)", () => {
+  const cited = Invoice.issue(
+    issueInput({
+      orders: [
+        {
+          orderId: "o_1",
+          reference: "ORD-001",
+          receivedOn: "2026-09-12",
+          deliveryNoteNumbers: ["BL-1", "BL-2"],
+          externalOrderNumber: "PO-778",
+        },
+        { orderId: "o_2", reference: "ORD-002", receivedOn: "2026-09-13" },
+      ],
+    }),
+  );
+
+  it("écrit une pièce citée par bon, au même rang, BL et référence de l'acheteur compris", () => {
+    const created = toInvoiceCreate(cited).references?.create;
+
+    expect(created).toEqual([
+      expect.objectContaining({
+        position: 0,
+        reference: "ORD-001",
+        buyerReference: "PO-778",
+        despatchAdviceNumbers: ["BL-1", "BL-2"],
+        freeDelivery: Prisma.DbNull,
+      }),
+      expect.objectContaining({ position: 1, reference: "ORD-002", buyerReference: null }),
+    ]);
+  });
+
+  it("relit ce qui s'imprime dans la pièce citée, la commande dans le bon", () => {
+    const row = rowOf(cited);
+    const references = row.references.map((reference) => ({
+      ...reference,
+      reference: `${reference.reference}-cité`,
+    }));
+
+    const orders = toInvoice({ ...row, references }).toState().orders;
+
+    expect(orders.map((order) => [order.orderId, order.reference])).toEqual([
+      ["o_1", "ORD-001-cité"],
+      ["o_2", "ORD-002-cité"],
+    ]);
+  });
+
+  it("refuse un bon sans pièce citée plutôt que de deviner ce qu'elle imprime", () => {
+    const row = rowOf(cited);
+
+    expect(() => toInvoice({ ...row, references: row.references.slice(1) })).toThrow(
+      UnreadableInvoiceError,
+    );
+  });
+
+  it("refuse une pièce citée dont le rang n'a pas de bon", () => {
+    const row = rowOf(cited);
+    const references = row.references.map((reference) => ({ ...reference, position: 7 }));
+
+    expect(() => toInvoice({ ...row, references })).toThrow(UnreadableInvoiceError);
   });
 });

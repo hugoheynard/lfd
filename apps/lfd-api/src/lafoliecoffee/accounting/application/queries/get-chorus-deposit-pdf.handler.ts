@@ -8,7 +8,7 @@ import {
 import { ChorusDepositRepository } from "../../domain/ports/chorus-deposit.repository.js";
 import { InvoiceFontSource } from "../../domain/ports/invoice-font-source.js";
 import { InvoiceReader } from "../../domain/ports/invoice.reader.js";
-import { LegalEntityLogoReader } from "../../domain/ports/legal-entity-logo.reader.js";
+import { EntityLogo } from "../../../../legal-entities/channels/readings/entity-logo.js";
 import { renderInvoicePdf } from "../../domain/services/invoice-pdf.js";
 import { isPublicInvoice } from "../../domain/services/public-invoice-due.js";
 import type { InvoiceDocument } from "../invoice-document-support.js";
@@ -38,7 +38,7 @@ export class GetChorusDepositPdfHandler implements IQueryHandler<
     private readonly deposits: ChorusDepositRepository,
     private readonly invoices: InvoiceReader,
     private readonly fonts: InvoiceFontSource,
-    private readonly logos: LegalEntityLogoReader,
+    private readonly logos: EntityLogo,
     private readonly logoStore: DocumentStore,
   ) {}
 

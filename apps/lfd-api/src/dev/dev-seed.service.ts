@@ -9,6 +9,7 @@ import { Injectable } from "@nestjs/common";
 import { CommandBus } from "@nestjs/cqrs";
 
 import { DayComposer } from "../delivery/application/day-composer.js";
+import { EntityRecords } from "../legal-entities/channels/readings/entity-records.js";
 import { AppConfig } from "../platform/config/app-config.js";
 import { PrismaService } from "../platform/database/prisma.service.js";
 import { BackgroundWork } from "../platform/events/background-work.js";
@@ -65,6 +66,7 @@ export class DevSeedService {
     private readonly clock: Clock,
     private readonly work: BackgroundWork,
     private readonly composer: DayComposer,
+    private readonly entities: EntityRecords,
   ) {}
 
   /**
@@ -87,6 +89,7 @@ export class DevSeedService {
       now: this.clock.now(),
       requester,
       settle: () => this.work.whenIdle(),
+      entities: this.entities,
     };
     await seedStation(context);
     // L'entité émettrice passe ici, comme dans `prisma/seed.ts` : les deux corpus

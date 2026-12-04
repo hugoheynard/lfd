@@ -28,8 +28,7 @@ import {
   type MandateForBankExport,
   type MandatesForBankExport,
 } from "../../../domain/ports/mandates-for-bank-export.reader.js";
-import { CreditorIdentifier } from "../../../domain/value-objects/creditor-identifier.js";
-import { toView } from "../../../infrastructure/legal-entity.mapper.js";
+import { entityView } from "../../__tests__/entity-settings-doubles.js";
 import { AbandonMandateBankExportHandler } from "../abandon-mandate-bank-export.handler.js";
 import { ExportMandatesForBankHandler } from "../export-mandates-for-bank.handler.js";
 import { MarkMandateBankExportImportedHandler } from "../mark-mandate-bank-export-imported.handler.js";
@@ -37,7 +36,7 @@ import { RecordMandateBankExportDownloadHandler } from "../record-mandate-bank-e
 import { RejectMandateAtBankHandler } from "../reject-mandate-at-bank.handler.js";
 import { ReportMandateKnownToBankHandler } from "../report-mandate-known-to-bank.handler.js";
 import { FakeCandidates, Steps, UlidSequence } from "./collection-doubles.js";
-import { declaredEntity } from "./mandate-setting-doubles.js";
+import { declaredEntity, withIcs } from "../../__tests__/legal-entity-doubles.js";
 
 /**
  * Les doublés de l'export des mandats pour la banque : la mémoire des exports
@@ -51,12 +50,9 @@ export const IBAN_A = "FR7630004000031234567890143";
 export const IBAN_B = "FR1420041010050500013M02606";
 
 /** L'entité `le1`, avec son ICS — par le vrai mapper, pas une vue écrite à la main. */
-export function entityRecord(withIcs = true): LegalEntityRecord {
+export function entityRecord(withIcsAssigned = true): LegalEntityRecord {
   const entity = declaredEntity();
-  if (withIcs) {
-    entity.assignCreditorIdentifier(CreditorIdentifier.create(ICS));
-  }
-  return toView(entity, true);
+  return entityView(withIcsAssigned ? withIcs(entity, ICS) : entity);
 }
 
 export class OneEntity extends LegalEntityReader {

@@ -342,7 +342,7 @@ Bounded contexts distincts, **schémas Postgres séparés dans UNE seule base** 
 | `User` désigne      | le staff                                            | le client (customer)           |
 
 🔴 **Une seule base, une seule URL, un seul client Prisma.** `prisma/schema/datasource.prisma`
-déclare tous les schémas (`public`, `growth`, `ops`, `pim` et ceux des blocs, `cart` compris — la liste fait foi), et `AppConfig` ne lit
+déclare tous les schémas (`public`, `growth`, `ops`, `pim` et ceux des blocs, `cart` et `legal_entities` compris — la liste fait foi), et `AppConfig` ne lit
 que `DATABASE_LFD_URL`. Le référentiel a eu sa propre base ; il ne l'a plus
 depuis B4 (`test/setup-test-database.ts` le dit à sa première ligne de
 commentaire).
@@ -508,6 +508,17 @@ src/
 │                   Il n'importe que staff et platform, et IMPLÉMENTE
 │                   `production/channels/events/` (les fiches du dossier du
 │                   jour) ; seule la racine l'importe. Cf. evenements/plan-evenements.md
+├── legal-entities/ ▸ LA SOCIÉTÉ — l'entité émettrice, son compte créancier, le
+│                   gel du titulaire, dans SON schéma `legal_entities`, sans
+│                   clé étrangère. N'importe que staff et platform ; atteinte
+│                   par `legal-entities/channels/` SEULEMENT.
+│                   Cf. comptabilite/facturation/plan-legal-entities.md
+├── invoicing/    ▸ LA FACTURE — émet factures et avoirs pour qui le demande,
+│                   sans métier propre (préfixe, compteur, PDF, Factur-X).
+│                   N'importe que staff, platform, et les canaux de
+│                   legal-entities et payment ; atteint par
+│                   `invoicing/channels/` SEULEMENT. VIDE à ce jour (lot B1).
+│                   Cf. comptabilite/facturation/plan-bloc-invoicing.md
 ├── ops/          ▸ LA CARTE DE SANTÉ — health, sondes, journal, trafic, vitals
 │                   il OBSERVE et ne possède rien
 ├── platform/     ▸ TECHNIQUE PURE — zéro connaissance métier
@@ -519,25 +530,27 @@ src/
 └── main.ts
 ```
 
-| Depuis ↓ vers →     | `staff`          | `pim`               | `media`             | `lafoliecoffee` | `production`        | `handover`          | `ops` | `delivery`          | `packing`           | `mail`              | `payment`           | `shop-cart`         | `recurring`         | `events` | `platform` |
-| ------------------- | ---------------- | ------------------- | ------------------- | --------------- | ------------------- | ------------------- | ----- | ------------------- | ------------------- | ------------------- | ------------------- | ------------------- | ------------------- | -------- | ---------- |
-| **`staff`**         | —                | ✗                   | ✗                   | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | **port uniquement** | ✗                   | ✗                   | ✗                   | ✗        | ✓          |
-| **`pim`**           | ✓ (autorisation) | —                   | **port uniquement** | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | **port uniquement** | ✗                   | ✗                   | ✗                   | ✗        | ✓          |
-| **`media`**         | ✓ (autorisation) | **port uniquement** | —                   | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | **port uniquement** | ✗                   | ✗                   | ✗                   | ✗        | ✓          |
-| **`lafoliecoffee`** | ✓ (autorisation) | **port uniquement** | ✗                   | —               | **port uniquement** | **port uniquement** | ✗     | **port uniquement** | **port uniquement** | **port uniquement** | **port uniquement** | **port uniquement** | **port uniquement** | ✗        | ✓          |
-| **`production`**    | ✓ (autorisation) | ✗                   | ✗                   | **✗**           | —                   | ✗                   | ✗     | ✗                   | **✗**               | **port uniquement** | ✗                   | ✗                   | ✗                   | ✗        | ✓          |
-| **`handover`**      | ✓ (autorisation) | ✗                   | ✗                   | **✗**           | **port uniquement** | —                   | ✗     | **port uniquement** | ✗                   | **port uniquement** | ✗                   | ✗                   | ✗                   | ✗        | ✓          |
-| **`delivery`**      | ✓ (autorisation) | ✗                   | ✗                   | **✗**           | **port uniquement** | ✗                   | ✗     | —                   | **port uniquement** | **port uniquement** | ✗                   | ✗                   | ✗                   | ✗        | ✓          |
-| **`packing`**       | ✓ (autorisation) | ✗                   | ✗                   | ✗               | **port uniquement** | **port uniquement** | ✗     | ✗                   | —                   | **port uniquement** | ✗                   | ✗                   | ✗                   | ✗        | ✓          |
-| **`mail`**          | ✓ (autorisation) | ✗                   | ✗                   | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | —                   | ✗                   | ✗                   | ✗                   | ✗        | ✓          |
-| **`payment`**       | ✓ (autorisation) | ✗                   | ✗                   | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | **port uniquement** | —                   | ✗                   | ✗                   | ✗        | ✓          |
-| **`shop-cart`**     | ✗                | ✗                   | ✗                   | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | ✗                   | ✗                   | —                   | ✗                   | ✗        | ✓          |
-| **`recurring`**     | ✓ (autorisation) | ✗                   | ✗                   | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | **port uniquement** | ✗                   | ✗                   | —                   | ✗        | ✓          |
-| **`events`**        | ✓ (autorisation) | ✗                   | ✗                   | ✗               | **port uniquement** | ✗                   | ✗     | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | —        | ✓          |
-| **`ops`**           | ✗                | ✗                   | ✗                   | ✗               | ✗                   | ✗                   | —     | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗        | ✓          |
-| **`platform`**      | ✗                | ✗                   | ✗                   | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗        | —          |
-| **`appBootstrap`**  | ✓                | ✓                   | ✓                   | ✓               | ✓                   | ✓                   | ✓     | ✓                   | ✓                   | ✓                   | ✓                   | ✓                   | ✓                   | ✓        | ✓          |
-| **`dev`**           | ✓                | ✓                   | ✓                   | ✓               | ✓                   | ✓                   | ✓     | ✓                   | ✓                   | ✓                   | ✓                   | ✓                   | ✓                   | ✓        | ✓          |
+| Depuis ↓ vers →      | `staff`          | `pim`               | `media`             | `lafoliecoffee` | `production`        | `handover`          | `ops` | `delivery`          | `packing`           | `mail`              | `payment`           | `shop-cart`         | `recurring`         | `events` | `legal-entities`    | `invoicing`         | `platform` |
+| -------------------- | ---------------- | ------------------- | ------------------- | --------------- | ------------------- | ------------------- | ----- | ------------------- | ------------------- | ------------------- | ------------------- | ------------------- | ------------------- | -------- | ------------------- | ------------------- | ---------- |
+| **`staff`**          | —                | ✗                   | ✗                   | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | **port uniquement** | ✗                   | ✗                   | ✗                   | ✗        | ✗                   | ✗                   | ✓          |
+| **`pim`**            | ✓ (autorisation) | —                   | **port uniquement** | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | **port uniquement** | ✗                   | ✗                   | ✗                   | ✗        | ✗                   | ✗                   | ✓          |
+| **`media`**          | ✓ (autorisation) | **port uniquement** | —                   | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | **port uniquement** | ✗                   | ✗                   | ✗                   | ✗        | ✗                   | ✗                   | ✓          |
+| **`lafoliecoffee`**  | ✓ (autorisation) | **port uniquement** | ✗                   | —               | **port uniquement** | **port uniquement** | ✗     | **port uniquement** | **port uniquement** | **port uniquement** | **port uniquement** | **port uniquement** | **port uniquement** | ✗        | **port uniquement** | **port uniquement** | ✓          |
+| **`production`**     | ✓ (autorisation) | ✗                   | ✗                   | **✗**           | —                   | ✗                   | ✗     | ✗                   | **✗**               | **port uniquement** | ✗                   | ✗                   | ✗                   | ✗        | ✗                   | ✗                   | ✓          |
+| **`handover`**       | ✓ (autorisation) | ✗                   | ✗                   | **✗**           | **port uniquement** | —                   | ✗     | **port uniquement** | ✗                   | **port uniquement** | ✗                   | ✗                   | ✗                   | ✗        | ✗                   | ✗                   | ✓          |
+| **`delivery`**       | ✓ (autorisation) | ✗                   | ✗                   | **✗**           | **port uniquement** | ✗                   | ✗     | —                   | **port uniquement** | **port uniquement** | ✗                   | ✗                   | ✗                   | ✗        | ✗                   | ✗                   | ✓          |
+| **`packing`**        | ✓ (autorisation) | ✗                   | ✗                   | ✗               | **port uniquement** | **port uniquement** | ✗     | ✗                   | —                   | **port uniquement** | ✗                   | ✗                   | ✗                   | ✗        | ✗                   | ✗                   | ✓          |
+| **`mail`**           | ✓ (autorisation) | ✗                   | ✗                   | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | —                   | ✗                   | ✗                   | ✗                   | ✗        | ✗                   | ✗                   | ✓          |
+| **`payment`**        | ✓ (autorisation) | ✗                   | ✗                   | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | **port uniquement** | —                   | ✗                   | ✗                   | ✗        | ✗                   | ✗                   | ✓          |
+| **`shop-cart`**      | ✗                | ✗                   | ✗                   | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | ✗                   | ✗                   | —                   | ✗                   | ✗        | ✗                   | ✗                   | ✓          |
+| **`recurring`**      | ✓ (autorisation) | ✗                   | ✗                   | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | **port uniquement** | ✗                   | ✗                   | —                   | ✗        | ✗                   | ✗                   | ✓          |
+| **`events`**         | ✓ (autorisation) | ✗                   | ✗                   | ✗               | **port uniquement** | ✗                   | ✗     | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | —        | ✗                   | ✗                   | ✓          |
+| **`legal-entities`** | ✓ (autorisation) | ✗                   | ✗                   | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗        | —                   | ✗                   | ✓          |
+| **`invoicing`**      | ✓ (autorisation) | ✗                   | ✗                   | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | ✗                   | **port uniquement** | ✗                   | ✗                   | ✗        | **port uniquement** | —                   | ✓          |
+| **`ops`**            | ✗                | ✗                   | ✗                   | ✗               | ✗                   | ✗                   | —     | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗        | ✗                   | ✗                   | ✓          |
+| **`platform`**       | ✗                | ✗                   | ✗                   | ✗               | ✗                   | ✗                   | ✗     | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗                   | ✗        | ✗                   | ✗                   | —          |
+| **`appBootstrap`**   | ✓                | ✓                   | ✓                   | ✓               | ✓                   | ✓                   | ✓     | ✓                   | ✓                   | ✓                   | ✓                   | ✓                   | ✓                   | ✓        | ✓                   | ✓                   | ✓          |
+| **`dev`**            | ✓                | ✓                   | ✓                   | ✓               | ✓                   | ✓                   | ✓     | ✓                   | ✓                   | ✓                   | ✓                   | ✓                   | ✓                   | ✓        | ✓                   | ✓                   | ✓          |
 
 🔴 **`pim` et `media` sont les deux aux DEUX CÔTÉS d'un canal** — le cas que
 `handover` était seul à connaître. Chacun déclare ce dont il a besoin et
@@ -672,6 +685,34 @@ applications qui encaisseront, donc du bloc qui encaisse, pas de chacune
 (§ 5 de la même doc). Son schéma Postgres s'appelle `payment` ; les faits
 gardent leur nom `card_payment.*` : ce sont des valeurs écrites, elles ne se
 renomment pas.
+
+🔴 **`legal-entities` est la société qui vend et encaisse** (plan
+[`documentation/comptabilite/facturation/plan-legal-entities.md`](documentation/comptabilite/facturation/plan-legal-entities.md),
+§ 2.1). L'entité émettrice, son compte créancier et le gel du titulaire
+(`first_mandate_issued_at`) sont une règle de la société, pas d'un métier :
+le bloc est au bas des flèches de la facturation. Il n'importe que `staff`
+(qui propose, qui confirme un compte) et `platform` ; `lafoliecoffee`
+l'atteint par `legal-entities/channels/` seulement, et `invoicing` et
+`payment` en feront autant. `legal-entities → <bloc métier>` reste
+interdit. La table vit dans le schéma Postgres `legal_entities`, et aucune
+clé étrangère ne la vise : une société ne se supprime pas (un déclencheur
+`BEFORE DELETE` le refuse), et le geste qui écrit un identifiant de société
+le relit par le canal. Le modèle `LegalEntity` est déclaré au bloc dans
+`lint:prisma-model-ownership`, qui le tient par la règle ordinaire du
+propriétaire.
+
+🔴 **`invoicing` émet la facture pour qui la demande** (plan
+[`documentation/comptabilite/facturation/plan-bloc-invoicing.md`](documentation/comptabilite/facturation/plan-bloc-invoicing.md),
+§ 2). Une seule suite de numéros par société émettrice, quelle que soit
+l'application qui vend : le bloc n'a pas de métier propre, comme `mail` et
+`payment`. Il n'importe que `staff` (l'autorisation de ses routes),
+`platform`, et les canaux de `legal-entities` (l'identité imprimable) et de
+`payment` (le règlement du sujet `invoice`) ; il n'envoie aucun e-mail.
+`lafoliecoffee` l'atteint par `invoicing/channels/` seulement ;
+`invoicing → <bloc métier>` reste interdit. Le bloc est vide : ses portes
+sont armées avant le premier fichier déplacé. Les clés étrangères déclarées
+qui traversent un propriétaire sont tenues par `lint:prisma-model-ownership`
+(liste admise et datée dans `prisma-model-ownership-debt.json`).
 
 🔴 **`production → lafoliecoffee` est INTERDIT**, et c'est le sens qui compte. Le fournil
 DÉCLARE ce dont il a besoin (`production/channels/commerce/`) et le commerce

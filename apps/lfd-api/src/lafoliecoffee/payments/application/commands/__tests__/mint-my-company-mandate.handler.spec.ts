@@ -25,7 +25,7 @@ import {
   Steps,
   StepUnitOfWork,
 } from "../../__tests__/payment-doubles.js";
-import { RecordingFirstMandateLedger } from "../../__tests__/recording-first-mandate-ledger.js";
+import { RecordingCreditorFreeze } from "../../__tests__/recording-creditor-freeze.js";
 import { MintMyCompanyMandateCommand } from "../mint-my-company-mandate.command.js";
 import { MintMyCompanyMandateHandler } from "../mint-my-company-mandate.handler.js";
 
@@ -47,7 +47,7 @@ function harness(
     accounts.stored = bankAccount();
   }
   const events = new StepPublisher(steps);
-  const ledger = new RecordingFirstMandateLedger(steps);
+  const freeze = new RecordingCreditorFreeze(steps);
   const debtors = new FixedDebtors(mandates);
   const handler = new MintMyCompanyMandateHandler(
     new FixedGuard(steps, options.role === undefined ? "owner" : options.role),
@@ -59,11 +59,11 @@ function harness(
     new FixedSecrets(),
     events,
     new StepUnitOfWork(steps),
-    ledger,
+    freeze,
     debtors,
   );
   const run = () => handler.execute(new MintMyCompanyMandateCommand("usr_1", "cmp_1"));
-  return { steps, mandates, accounts, events, ledger, debtors, run };
+  return { steps, mandates, accounts, events, freeze, debtors, run };
 }
 
 describe("MintMyCompanyMandateHandler — le client génère son mandat", () => {
@@ -76,16 +76,18 @@ describe("MintMyCompanyMandateHandler — le client génère son mandat", () => 
 
       expect(h.mandates.created[0]?.status).toBe("draft");
       expect(h.mandates.created[0]?.reference).toContain("9P2X4B");
-      // Le verrou du créancier imprimé tombe dans la même transaction : la
-      // frappe client gèle l'émetteur comme celle du staff (plan restes §8).
-      expect(h.steps.log.slice(-5)).toEqual([
-        "uow:begin",
+      // Le gel du titulaire tombe dans la même transaction, avant le
+      // brouillon : la frappe client gèle l'émetteur comme celle du staff.
+      const begin = h.steps.log.indexOf("uow:begin");
+      expect(begin).toBeGreaterThanOrEqual(0);
+      expect(h.steps.log.slice(h.steps.log.indexOf("freeze:mark"))).toEqual([
+        "freeze:mark",
         "mandate:create",
-        "ledger:note",
         "journal:payment_mandate.minted",
         "uow:end",
       ]);
-      expect(h.ledger.noted).toEqual([{ creditorId: "ent_1", at: NOW }]);
+      expect(h.steps.log.indexOf("freeze:mark")).toBeGreaterThan(begin);
+      expect(h.freeze.marked).toEqual([{ legalEntityId: "ent_1", at: NOW }]);
       expect(h.events.traced[0]?.journalFact().payload).toEqual({
         subjectLabel: h.mandates.created[0]?.reference,
         company: { id: "cmp_1", name: "Le Refuge du Col" },

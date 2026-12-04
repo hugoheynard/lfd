@@ -1,4 +1,4 @@
-import type { InvoiceState } from "../entities/invoice.types.js";
+import type { InvoiceHead } from "../entities/invoice.types.js";
 import {
   orderCorrespondenceOf,
   type OrderCorrespondence,
@@ -55,7 +55,7 @@ const NOTES = {
 const LABEL_WIDTH = 60 * MM;
 
 /** Dessine la page si la pièce en a une ; ne touche à rien sinon. */
-export function drawOrderCorrespondence(sheet: InvoiceSheet, state: InvoiceState): void {
+export function drawOrderCorrespondence(sheet: InvoiceSheet, state: InvoiceHead): void {
   const correspondence = orderCorrespondenceOf(state);
   if (correspondence === null) {
     return;
@@ -73,7 +73,7 @@ export function drawOrderCorrespondence(sheet: InvoiceSheet, state: InvoiceState
 /** « Correspondance des bons — facture FA-… », puis l'en-tête des colonnes. */
 function pageHead(
   page: InvoiceSheet,
-  state: InvoiceState,
+  state: InvoiceHead,
   withAmounts: boolean,
   continued: boolean,
 ): void {
