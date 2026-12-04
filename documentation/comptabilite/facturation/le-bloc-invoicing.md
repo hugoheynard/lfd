@@ -345,7 +345,7 @@ minuit.
 
 ## 9. Ce qui reste à faire
 
-### 9.1 Le déploiement, en quatre temps — deux faits, deux à faire
+### 9.1 Le déploiement, en quatre temps — trois faits, le nettoyage à faire
 
 **Le calendrier d'émission** (relu en production le 2026-12-03) : une
 clôture émet ses factures **la veille à 23 h 55**, et le lot de
@@ -365,7 +365,7 @@ jeudi 31 décembre à 23 h 55). **Aucun déploiement du dimanche soir au lundi
 2. ✅ **En production le 2026-12-04** (`bc4a2c5c1`, avec la page de conversion). **Le reste** (émission v2, porte unique, lectures nommées, déménagement) :
    l'image du préalable lit les pièces v2 et écrit déjà
    `invoice_reference`. Sa migration pose l'exception de conversion.
-3. ⏳ **La conversion (C)**, depuis le back-office (Comptabilité › Conversion des factures, `plan-conversion-au-back-office.md`), sur ordre de Hugo, une fois le second déploiement
+3. ✅ **Faite le 2026-12-04 à 11 h 53** : 16 pièces (`FA-CRZ-2026-000001` à `000016`), toutes prouvées à l'octet, essai en 9 s ; plus aucune pièce v1. **La conversion (C)**, depuis le back-office (Comptabilité › Conversion des factures, `plan-conversion-au-back-office.md`), sur ordre de Hugo, une fois le second déploiement
    stable, depuis le back-office : l'essai à sec, puis « Convertir ». Preuve : plus aucune pièce
    `body_version = 1`, chacune comparée à son document.
 4. **Le nettoyage (B8)**, déploiement ordinaire : `invoice_immutable`
