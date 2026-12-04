@@ -130,6 +130,33 @@ jobs:
       - name: Build (static, browser-only)
         run: pnpm --filter lfc-ecommerce-frontend exec ng build --configuration cloudflare
 
+      # Les source maps partent chez Sentry, puis SORTENT du dossier publié :
+      # construites « cachées » (aucun `sourceMappingURL` dans les .js), elles
+      # rendent lisible la pile d'une erreur sans exposer le code source à qui
+      # visite le site. `inject` pose un identifiant de débogage dans chaque
+      # .js et sa carte : Sentry les rapproche par lui, sans dépendre de la
+      # release. Sans le secret SENTRY_AUTH_TOKEN, rien ne part — mais les
+      # cartes sont retirées quand même : elles ne se publient jamais.
+      - name: Source maps → Sentry
+        working-directory: apps/lfc-ecommerce-frontend/dist/lfc-ecommerce-frontend/browser
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: la-folie-douce
+          SENTRY_PROJECT: node-nestjs
+          RELEASE: ${{ github.sha }}
+        run: |
+          if [ -n "$SENTRY_AUTH_TOKEN" ]; then
+            npx --yes @sentry/cli@3.8.2 sourcemaps inject .
+            npx --yes @sentry/cli@3.8.2 sourcemaps upload --release "$RELEASE" .
+          else
+            echo "::notice::SENTRY_AUTH_TOKEN absent : source maps non téléversées."
+          fi
+          find . -name '*.map' -delete
+          if find . -name '*.map' | grep -q .; then
+            echo "::error::Des source maps restent dans le dossier publié."
+            exit 1
+          fi
+
       # L'identité du build, servie (plan-nouvelle-version-des-fronts.md, N1) :
       # `version.json` dit ce qui est en ligne, la balise `lfd-build` dit ce
       # qu'un onglet a chargé. Même étape, même SHA — un onglet qui voit les

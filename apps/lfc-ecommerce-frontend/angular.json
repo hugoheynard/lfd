@@ -66,6 +66,12 @@
               "ssr": false,
               "server": false,
               "outputHashing": "all",
+              "sourceMap": {
+                "scripts": true,
+                "styles": false,
+                "vendor": false,
+                "hidden": true
+              },
               "budgets": [
                 {
                   "type": "initial",

@@ -68,15 +68,30 @@ production.
 - Côté Sentry (projet `node-nestjs`, région UE) : nettoyage des données côté
   serveur et filtres par défaut actifs, stockage des adresses IP bloqué.
 
-## Reste à faire
+## Les source maps des fronts
 
-- Ajouter au texte **publié** de la politique de confidentialité (back-office,
-  Contenu › Mentions légales › Confidentialité, paragraphe « Qui reçoit vos
-  données ») la ligne Sentry, déjà écrite dans
-  [`../legal/texte-politique-de-confidentialite.md`](../legal/texte-politique-de-confidentialite.md).
-  Sentry est inscrit aux sous-traitants de
-  [`../legal/rgpd-livreur.md`](../legal/rgpd-livreur.md) § 4.
-- Vérifier que le contrat de sous-traitance (DPA) de Sentry est accepté pour
-  l'organisation.
-- Téléverser les _source maps_ des fronts au build, sans quoi leurs piles
-  restent minifiées.
+Le build `cloudflare` des deux fronts produit des cartes « cachées »
+(`sourceMap.hidden` dans `angular.json` : aucun `sourceMappingURL` dans les
+.js). L'étape « Source maps → Sentry » de `deploy_lfd_backoffice.yml` et
+`deploy_lfc_boutique.yml` :
+
+1. injecte un identifiant de débogage dans chaque .js et sa carte
+   (`sentry-cli sourcemaps inject`) — Sentry les rapproche par lui ;
+2. téléverse les cartes au projet `node-nestjs` ;
+3. **retire toutes les .map** du dossier publié, et échoue s'il en reste une :
+   le code source ne se publie jamais.
+
+Sans le secret GitHub `SENTRY_AUTH_TOKEN`, les étapes 1 et 2 sont sautées, la 3
+a lieu quand même. Le jeton est un _Organization Auth Token_ de Sentry
+(Settings › Auth Tokens) :
+
+```bash
+gh secret set SENTRY_AUTH_TOKEN
+```
+
+## Ce que Sentry dit au public
+
+L'article « Détection des erreurs techniques » de la politique de
+confidentialité publiée (back-office, Réglages › Légal › Confidentialité), en
+trois langues ; Sentry figure aussi aux sous-traitants de
+[`../legal/rgpd-livreur.md`](../legal/rgpd-livreur.md) § 4.
