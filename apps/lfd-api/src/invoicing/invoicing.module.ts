@@ -8,8 +8,12 @@ import {
   INVOICING_CHANNEL_EXPORTS,
   INVOICING_CHANNEL_PORTS,
 } from "./invoicing.providers.js";
+import {
+  CHORUS_STANDINGS_READING,
+  TRANSMISSION_CONTROLLERS,
+  TRANSMISSION_PROVIDERS,
+} from "./transmission/transmission.providers.js";
 
-import { BuyerFormInvoices } from "./channels/readings/buyer-form-invoices.js";
 import { EntityYearInvoices } from "./channels/readings/entity-year-invoices.js";
 import { InvoiceDownloads } from "./channels/readings/invoice-downloads.js";
 import { InvoiceById } from "./channels/readings/invoice-by-id.js";
@@ -21,7 +25,6 @@ import { IssuanceReadiness } from "./channels/readings/issuance-readiness.js";
 import { SellerIssuanceReadiness } from "./invoice/application/seller-issuance-readiness.js";
 import { PayerInvoices } from "./channels/readings/payer-invoices.js";
 import { TransferInvoiceCandidates } from "./channels/readings/transfer-invoice-candidates.js";
-import { PrismaBuyerFormInvoices } from "./invoice/infrastructure/prisma-buyer-form-invoices.js";
 import { PrismaInvoiceDownloads } from "./invoice/infrastructure/prisma-invoice-downloads.js";
 import { PrismaEntityYearInvoices } from "./invoice/infrastructure/prisma-entity-year-invoices.js";
 import { PrismaInvoiceById } from "./invoice/infrastructure/prisma-invoice-by-id.js";
@@ -43,8 +46,9 @@ import { PrismaTransferInvoiceCandidates } from "./invoice/infrastructure/prisma
  * racine de composition l'importe une fois, et les ports du canal se
  * résolvent partout.
  *
- * Il sert ses lectures nommées (`channels/readings/`), émet, rend, et tient
- * les réglages de l'émetteur et leurs routes. Il n'exporte que les ports de
+ * Il sert ses lectures nommées (`channels/readings/`), émet, rend, tient
+ * les réglages de l'émetteur et leurs routes, et transmet les factures
+ * d'organisme public (le dépôt sur Chorus Pro, `transmission/`). Il n'exporte que les ports de
  * son canal (`INVOICING_CHANNEL_EXPORTS`).
  */
 const READINGS = [
@@ -57,14 +61,24 @@ const READINGS = [
   { provide: IssuedCreditNotes, useClass: PrismaIssuedCreditNotes },
   { provide: IssuerSettings, useClass: PrismaIssuerSettings },
   { provide: IssuanceReadiness, useClass: SellerIssuanceReadiness },
-  { provide: BuyerFormInvoices, useClass: PrismaBuyerFormInvoices },
+  CHORUS_STANDINGS_READING,
   { provide: TransferInvoiceCandidates, useClass: PrismaTransferInvoiceCandidates },
 ];
 
 @Global()
 @Module({
-  controllers: [AdminInvoiceIssuerController, AdminIssuedPiecesController],
-  providers: [...READINGS, ...INVOICING_PORTS, ...INVOICING_HANDLERS, ...INVOICING_CHANNEL_PORTS],
+  controllers: [
+    AdminInvoiceIssuerController,
+    AdminIssuedPiecesController,
+    ...TRANSMISSION_CONTROLLERS,
+  ],
+  providers: [
+    ...READINGS,
+    ...INVOICING_PORTS,
+    ...INVOICING_HANDLERS,
+    ...INVOICING_CHANNEL_PORTS,
+    ...TRANSMISSION_PROVIDERS,
+  ],
   exports: [...READINGS.map((reading) => reading.provide), ...INVOICING_CHANNEL_EXPORTS],
 })
 export class InvoicingModule {}

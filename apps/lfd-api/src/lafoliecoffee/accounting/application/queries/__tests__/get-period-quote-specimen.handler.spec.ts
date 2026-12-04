@@ -4,7 +4,7 @@ import {
   InvoiceFontSource,
 } from "../../../../../invoicing/channels/documents/index.js";
 import { TEST_FONTS } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
-import { drawnUnicodeText } from "../../../domain/services/__tests__/pdf-objects.js";
+import { drawnUnicodeText } from "../../../../../invoicing/channels/__tests__/pdf-objects.js";
 import { GetPeriodQuoteSpecimenHandler } from "../get-period-quote-specimen.handler.js";
 
 /** Les vraies polices, servies par un double du port. */

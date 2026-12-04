@@ -1,7 +1,7 @@
 import type { Buffer } from "node:buffer";
 
 import { DocumentStore } from "../../../../../platform/storage/document-store.js";
-import { issuedInvoice } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
+import { issuedInvoice } from "../../../../channels/__tests__/invoicing-fixtures.js";
 import { ChorusDeposit, type ChorusInvoiceFacts } from "../../../domain/entities/chorus-deposit.js";
 import {
   ChorusDepositInvoiceNotFoundError,
@@ -11,11 +11,11 @@ import { ChorusDepositRepository } from "../../../domain/ports/chorus-deposit.re
 import {
   type InvoicePdfFonts,
   InvoiceFontSource,
-} from "../../../../../invoicing/channels/documents/index.js";
+} from "../../../../documents/domain/ports/invoice-font-source.js";
 import { EntityLogo } from "../../../../../legal-entities/channels/readings/entity-logo.js";
-import { TEST_FONTS } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
-import { drawnUnicodeText } from "../../../domain/services/__tests__/pdf-objects.js";
-import { MemoryInvoiceById } from "../../services/__tests__/issued-invoice-doubles.js";
+import { TEST_FONTS } from "../../../../channels/__tests__/invoicing-fixtures.js";
+import { drawnUnicodeText } from "../../../../channels/__tests__/pdf-objects.js";
+import { MemoryInvoiceReader } from "../../../../invoice/domain/ports/__tests__/memory-invoice-reader.js";
 import { GetChorusDepositPdfHandler } from "../get-chorus-deposit-pdf.handler.js";
 import { GetChorusDepositPdfQuery } from "../get-chorus-deposit-pdf.query.js";
 
@@ -76,7 +76,7 @@ class UntouchedStore extends DocumentStore {
 function handler(facts: ChorusInvoiceFacts | null): GetChorusDepositPdfHandler {
   return new GetChorusDepositPdfHandler(
     new Deposits(facts),
-    new MemoryInvoiceById([INVOICE]),
+    new MemoryInvoiceReader([INVOICE]),
     new Fonts(),
     new NoLogo(),
     new UntouchedStore(),

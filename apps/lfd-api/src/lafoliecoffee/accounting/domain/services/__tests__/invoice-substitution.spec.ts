@@ -13,7 +13,7 @@ import {
   substitutionPrintedMention,
 } from "../invoice-substitution-mentions.js";
 import { TEST_FONTS } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
-import { drawnUnicodeText } from "./pdf-objects.js";
+import { drawnUnicodeText } from "../../../../../invoicing/channels/__tests__/pdf-objects.js";
 import { frozenBon, goodsLine } from "./per-order-cycle-fixtures.js";
 import { invoiceDocumentLinesOf } from "../invoice-document-lines.js";
 import { invoiceDocumentOf } from "../../../../../invoicing/channels/documents/index.js";

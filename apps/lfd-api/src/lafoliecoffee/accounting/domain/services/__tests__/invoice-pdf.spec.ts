@@ -19,7 +19,11 @@ import {
 } from "../../../../../invoicing/channels/documents/index.js";
 import { facturXSamples } from "./facturx-samples.js";
 import { TEST_FONTS } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
-import { drawnUnicodeText, pdfObjects, streamsWith } from "./pdf-objects.js";
+import {
+  drawnUnicodeText,
+  pdfObjects,
+  streamsWith,
+} from "../../../../../invoicing/channels/__tests__/pdf-objects.js";
 
 /**
  * Le PDF/A-3b Factur-X d'une pièce (plan `facture-emise.md`). veraPDF tourne hors Jest

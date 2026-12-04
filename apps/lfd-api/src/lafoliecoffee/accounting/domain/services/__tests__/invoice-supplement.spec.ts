@@ -7,7 +7,7 @@ import { simulateInvoiceDossier } from "../invoice-dossier.js";
 import type { FrozenInvoiceOrder, InvoiceLine } from "../invoice-dossier.types.js";
 import { invoiceFromDossier } from "../invoice-from-dossier.js";
 import { TEST_FONTS } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
-import { drawnUnicodeText } from "./pdf-objects.js";
+import { drawnUnicodeText } from "../../../../../invoicing/channels/__tests__/pdf-objects.js";
 import { frozenBon, goodsLine } from "./per-order-cycle-fixtures.js";
 
 /**

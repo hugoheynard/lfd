@@ -15,7 +15,10 @@ import { renderInvoicePdf } from "../../../../../invoicing/channels/documents/in
 import { euros } from "../../../../../invoicing/channels/documents/index.js";
 import { referenceSamples } from "./facturx-reference-samples.js";
 import { TEST_FONTS } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
-import { drawnUnicodeText, pdfObjects } from "./pdf-objects.js";
+import {
+  drawnUnicodeText,
+  pdfObjects,
+} from "../../../../../invoicing/channels/__tests__/pdf-objects.js";
 
 /**
  * **La page de correspondance des bons** (plan

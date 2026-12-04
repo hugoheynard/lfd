@@ -3,7 +3,7 @@ import { facturXArithmeticViolations } from "../../../../../invoicing/channels/d
 import { renderFacturXml } from "../../../../../invoicing/channels/documents/index.js";
 import { renderInvoicePdf } from "../../../../../invoicing/channels/documents/index.js";
 import { TEST_FONTS } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
-import { drawnUnicodeText } from "../../services/__tests__/pdf-objects.js";
+import { drawnUnicodeText } from "../../../../../invoicing/channels/__tests__/pdf-objects.js";
 import { Invoice } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
 import { BANK_CARD } from "../../../../../invoicing/channels/body/index.js";
 import {

@@ -7,7 +7,7 @@ import { InvoiceById } from "../../../../invoicing/channels/readings/index.js";
 import { issuedInvoiceOf } from "../issued-invoice-view-support.js";
 import { GetIssuedInvoiceQuery } from "./issued-invoice-queries.js";
 import { InvoiceOrderIdsReader } from "../../domain/ports/invoice-order-links.js";
-import { ChorusDepositStandingsReader } from "../../domain/ports/chorus-deposit-standings.reader.js";
+import { ChorusStandings } from "../../../../invoicing/channels/readings/index.js";
 
 /** Une pièce émise, dans la comptabilité du back-office (E6) — 404 si elle n'existe pas. */
 @QueryHandler(GetIssuedInvoiceQuery)
@@ -18,7 +18,7 @@ export class GetIssuedInvoiceHandler implements IQueryHandler<
   constructor(
     private readonly invoiceById: InvoiceById,
     private readonly periods: InvoicePeriodsReader,
-    private readonly chorus: ChorusDepositStandingsReader,
+    private readonly chorus: ChorusStandings,
     private readonly orderIds: InvoiceOrderIdsReader,
     private readonly transfers: InvoiceTransferSettlementReader,
   ) {}

@@ -6,8 +6,8 @@ import { DomainEventPublisher } from "../../../../platform/events/domain-event-p
 import { IdGenerator } from "../../../../platform/id/id-generator.js";
 import { Clock } from "../../../../platform/time/clock.js";
 import { ChorusDepositRepository } from "../../domain/ports/chorus-deposit.repository.js";
-import { noteChorusGesture } from "../chorus-deposit-support.js";
-import { NoteChorusAcceptanceCommand } from "./note-chorus-acceptance.command.js";
+import { chorusGestureOf, noteOnDeposit } from "../chorus-deposit-support.js";
+import { NoteChorusDepositCommand } from "./note-chorus-deposit.command.js";
 
 /**
  * Le geste noté par l'agrégat `ChorusDeposit`, qui en juge l'ordre et les
@@ -16,11 +16,8 @@ import { NoteChorusAcceptanceCommand } from "./note-chorus-acceptance.command.js
  * @throws {ChorusDepositInvoiceNotFoundError} la pièce n'existe pas.
  * @throws les refus de `ChorusDeposit`.
  */
-@CommandHandler(NoteChorusAcceptanceCommand)
-export class NoteChorusAcceptanceHandler implements ICommandHandler<
-  NoteChorusAcceptanceCommand,
-  void
-> {
+@CommandHandler(NoteChorusDepositCommand)
+export class NoteChorusDepositHandler implements ICommandHandler<NoteChorusDepositCommand, void> {
   constructor(
     private readonly deposits: ChorusDepositRepository,
     private readonly authors: StaffAuthorDirectory,
@@ -30,12 +27,14 @@ export class NoteChorusAcceptanceHandler implements ICommandHandler<
     private readonly uow: UnitOfWork,
   ) {}
 
-  execute(command: NoteChorusAcceptanceCommand): Promise<void> {
-    const { deposits, authors, ids, clock, events, uow } = this;
-    return noteChorusGesture(
-      { deposits, authors, ids, clock, events, uow },
-      command,
-      (deposit, gesture) => deposit.accept(gesture),
-    );
+  async execute(command: NoteChorusDepositCommand): Promise<void> {
+    const { authors, ids, clock } = this;
+    const gesture = await chorusGestureOf({ authors, ids, clock }, command);
+    await this.uow.run(async () => {
+      const noted = await noteOnDeposit(this.deposits, command.invoiceId, (deposit) =>
+        deposit.deposit(gesture),
+      );
+      await this.events.publishTraced(noted);
+    });
   }
 }

@@ -10,7 +10,7 @@ import { ensureInvoiceAccess } from "../../domain/services/invoice-access.js";
 import { invoiceViewOf } from "../issued-invoice-view-support.js";
 import { GetMyCompanyInvoiceQuery } from "./issued-invoice-queries.js";
 import { InvoiceOrderIdsReader } from "../../domain/ports/invoice-order-links.js";
-import { ChorusDepositStandingsReader } from "../../domain/ports/chorus-deposit-standings.reader.js";
+import { ChorusStandings } from "../../../../invoicing/channels/readings/index.js";
 
 /**
  * Une facture de « Mes factures » (E6) : le mur de la liste, puis la pièce
@@ -26,7 +26,7 @@ export class GetMyCompanyInvoiceHandler implements IQueryHandler<
     private readonly access: UnpaidAccessReader,
     private readonly invoices: CompanyInvoicesReader,
     private readonly periods: InvoicePeriodsReader,
-    private readonly chorus: ChorusDepositStandingsReader,
+    private readonly chorus: ChorusStandings,
     private readonly orderIds: InvoiceOrderIdsReader,
     private readonly transfers: InvoiceTransferSettlementReader,
   ) {}

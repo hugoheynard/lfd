@@ -6,7 +6,7 @@ export {
 import { linkedOrderIds } from "./invoice-issuer-doubles.js";
 
 import type { Invoice } from "../../../../../invoicing/channels/body/index.js";
-import { ChorusDepositStandingsReader } from "../../../domain/ports/chorus-deposit-standings.reader.js";
+import { ChorusStandings } from "../../../../../invoicing/channels/readings/index.js";
 import { CompanyInvoicesReader } from "../../../domain/ports/company-invoices.reader.js";
 import { InvoicePeriodsReader } from "../../../domain/ports/invoice-periods.reader.js";
 import {
@@ -104,12 +104,12 @@ export class FixedTransferSettlements extends InvoiceTransferSettlementReader {
 }
 
 /** Le journal de dépôt Chorus de chaque pièce ; aucun par défaut. Retient les lectures. */
-export class FixedChorusStandings extends ChorusDepositStandingsReader {
+export class FixedChorusStandings extends ChorusStandings {
   readonly calls: (readonly string[])[] = [];
   constructor(private readonly standings: ReadonlyMap<string, ChorusDepositStanding> = new Map()) {
     super();
   }
-  standingsOf(invoiceIds: readonly string[]): Promise<ReadonlyMap<string, ChorusDepositStanding>> {
+  of(invoiceIds: readonly string[]): Promise<ReadonlyMap<string, ChorusDepositStanding>> {
     this.calls.push([...invoiceIds]);
     return Promise.resolve(
       new Map(

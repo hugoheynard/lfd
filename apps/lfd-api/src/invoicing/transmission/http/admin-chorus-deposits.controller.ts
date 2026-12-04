@@ -24,14 +24,14 @@ import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js"
 import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
-import type { InvoiceDocument } from "../../../invoicing/channels/documents/index.js";
+import type { InvoiceDocument } from "../../documents/application/invoice-document-support.js";
 import { NoteChorusAcceptanceCommand } from "../application/commands/note-chorus-acceptance.command.js";
 import { NoteChorusDepositCommand } from "../application/commands/note-chorus-deposit.command.js";
 import { NoteChorusRejectionCommand } from "../application/commands/note-chorus-rejection.command.js";
 import { GetChorusDepositPdfQuery } from "../application/queries/get-chorus-deposit-pdf.query.js";
 import { ListChorusInvoicesDepositedQuery } from "../application/queries/list-chorus-invoices-deposited.query.js";
 import { ListChorusInvoicesToDepositQuery } from "../application/queries/list-chorus-invoices-to-deposit.query.js";
-import { invoicePdfResponse } from "./invoice-pdf-response.js";
+import { invoicePdfResponse } from "../../documents/http/invoice-pdf-response.js";
 
 /** Un filtre de chaîne vide vaut « pas de filtre ». */
 function filterOf(value: string | undefined): string | null {

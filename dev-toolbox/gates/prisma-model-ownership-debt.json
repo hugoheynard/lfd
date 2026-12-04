@@ -45,11 +45,6 @@
   "files": {},
   "foreignKeys": [
     {
-      "key": "invoiceChorusDeposit.invoice → invoice",
-      "since": "2026-12-03",
-      "reason": "Le journal des dépôts chorus d'une facture. Exception écrite de la carte cible (§ 2) et de le-bloc-invoicing.md (§ 6) : une pièce ne se supprime jamais (ON DELETE RESTRICT, déclencheur invoice_immutable), le risque couvert est nul ; conséquence assumée, invoice.id et invoice.type ne changent pas."
-    },
-    {
       "key": "collectionBatchLineInvoice.invoice → invoice",
       "since": "2026-12-03",
       "reason": "La facture qu'une ligne de lot de prélèvement encaisse. Exception écrite de la carte cible (§ 2) et de le-bloc-invoicing.md (§ 6) : une pièce ne se supprime jamais (ON DELETE RESTRICT, déclencheur invoice_immutable), le risque couvert est nul ; conséquence assumée, invoice.id et invoice.type ne changent pas."

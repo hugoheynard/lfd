@@ -6,7 +6,7 @@ import { PayerInvoices } from "../../../../invoicing/channels/readings/index.js"
 import { issuedInvoicesOf } from "../issued-invoice-view-support.js";
 import { ListCompanyInvoicesQuery } from "./issued-invoice-queries.js";
 import { InvoiceOrderIdsReader } from "../../domain/ports/invoice-order-links.js";
-import { ChorusDepositStandingsReader } from "../../domain/ports/chorus-deposit-standings.reader.js";
+import { ChorusStandings } from "../../../../invoicing/channels/readings/index.js";
 
 /** Les factures et avoirs d'une société, pour l'onglet « Facturation » de sa fiche (E6). */
 @QueryHandler(ListCompanyInvoicesQuery)
@@ -17,7 +17,7 @@ export class ListCompanyInvoicesHandler implements IQueryHandler<
   constructor(
     private readonly payerInvoices: PayerInvoices,
     private readonly periods: InvoicePeriodsReader,
-    private readonly chorus: ChorusDepositStandingsReader,
+    private readonly chorus: ChorusStandings,
     private readonly orderIds: InvoiceOrderIdsReader,
   ) {}
 

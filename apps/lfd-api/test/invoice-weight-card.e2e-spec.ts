@@ -17,10 +17,7 @@
 import { CommandBus } from "@nestjs/cqrs";
 
 import { InvoiceReader } from "../src/invoicing/invoice/domain/ports/invoice.reader.js";
-import {
-  drawnUnicodeText,
-  streamsWith,
-} from "../src/lafoliecoffee/accounting/domain/services/__tests__/pdf-objects.js";
+import { drawnUnicodeText, streamsWith } from "../src/invoicing/channels/__tests__/pdf-objects.js";
 import { renderFacturXml } from "../src/invoicing/documents/domain/services/facturx-xml.js";
 import { MarkOrderFulfilledCommand } from "../src/lafoliecoffee/orders/application/commands/mark-order-fulfilled.command.js";
 import { CardProviders } from "../src/payment/card/domain/ports/card-providers.js";

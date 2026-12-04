@@ -1,14 +1,8 @@
 import type { JournalFact, JournaledEvent } from "../../../../platform/journal/journal-fact.js";
 import type { ChorusDepositEntry, ChorusInvoiceFacts } from "../entities/chorus-deposit.js";
-import { INVOICE_FACT_TYPES } from "./accounting-facts.js";
+import { CHORUS_DEPOSIT_FACTS } from "./transmission-facts.js";
 
 const INVOICE_SUBJECT = "invoice";
-
-const TYPES = {
-  deposited: INVOICE_FACT_TYPES.chorusDeposited,
-  rejected: INVOICE_FACT_TYPES.chorusRejected,
-  accepted: INVOICE_FACT_TYPES.chorusAccepted,
-} as const;
 
 /**
  * Un geste noté du dépôt sur Chorus Pro (plan `plan-clients-publics-chorus.md`,
@@ -23,7 +17,7 @@ export class ChorusDepositNotedEvent implements JournaledEvent {
 
   journalFact(): JournalFact {
     return {
-      type: TYPES[this.entry.kind],
+      type: CHORUS_DEPOSIT_FACTS[this.entry.kind],
       subjectType: INVOICE_SUBJECT,
       subjectId: this.invoice.invoiceId,
       occurredAt: this.entry.recordedAt,

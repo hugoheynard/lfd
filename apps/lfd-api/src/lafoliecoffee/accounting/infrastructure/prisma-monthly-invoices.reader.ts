@@ -6,6 +6,7 @@ import type {
 } from "@lfd/contracts";
 import { Injectable } from "@nestjs/common";
 
+import { ChorusStandings } from "../../../invoicing/channels/readings/chorus-standings.js";
 import { InvoiceHeaders } from "../../../invoicing/channels/readings/invoice-headers.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import {
@@ -42,6 +43,7 @@ export class PrismaMonthlyInvoicesReader extends MonthlyInvoicesReader {
   constructor(
     private readonly prisma: PrismaService,
     private readonly headers: InvoiceHeaders,
+    private readonly chorus: ChorusStandings,
   ) {
     super();
   }
@@ -65,7 +67,7 @@ export class PrismaMonthlyInvoicesReader extends MonthlyInvoicesReader {
     const blocked = outcomes.filter((row) => row.outcome === BLOCKED_OUTCOME);
     const issued = await monthlyIssuedInvoices(
       this.prisma,
-      this.headers,
+      { headers: this.headers, chorus: this.chorus },
       outcomes.flatMap((row) =>
         row.outcome === ISSUED_OUTCOME && row.invoiceId !== null ? [row.invoiceId] : [],
       ),

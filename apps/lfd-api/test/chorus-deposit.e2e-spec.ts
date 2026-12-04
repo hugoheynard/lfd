@@ -13,6 +13,11 @@
  * est celle de la scène.
  */
 import { addDays, type ChorusInvoicesView, type UnpaidTransferInvoicesView } from "@lfd/contracts";
+import { invoiceVatBreakdown } from "@lfd/money";
+
+import { invoiceDocumentOf } from "../src/invoicing/documents/domain/services/invoice-document-of.js";
+import { Invoice } from "../src/invoicing/invoice/domain/entities/invoice.js";
+import { InvoiceReader } from "../src/invoicing/invoice/domain/ports/invoice.reader.js";
 
 import { transferSinceMonthStart, today } from "./bank-transfer-scene.js";
 import {
@@ -26,6 +31,7 @@ import {
   useCollectionReturnScene,
 } from "./collection-returns-scene.js";
 import { jsonBody } from "./e2e-harness.js";
+import { issueHandBuilt, orderIdsOf } from "./hand-built-invoice.js";
 
 useCollectionReturnScene();
 
@@ -48,6 +54,38 @@ async function publicInvoice(): Promise<{ readonly id: string; readonly issuedOn
     .expect(200);
   const row = await ctx.prisma.invoice.findFirstOrThrow({ where: { payerCompanyId: payer } });
   return { id: row.id, issuedOn: row.issuedOn.toISOString().slice(0, 10) };
+}
+
+/** Un avoir partiel sur la facture : elle reste émise, mais ne se dépose plus. */
+async function creditNoteOn(invoiceId: string): Promise<void> {
+  const corrected = await ctx.app.get(InvoiceReader).byId(invoiceId);
+  if (corrected === null) {
+    throw new Error("La facture vient d'être émise : elle doit se relire.");
+  }
+  const state = corrected.toState();
+  const [first] = invoiceDocumentOf(state).lines;
+  const lines = first === undefined ? [] : [{ ...first, amountCents: 100 }];
+  await issueHandBuilt(
+    ctx.app,
+    state.legalEntityId,
+    state.issuedOn,
+    (number) =>
+      Invoice.creditNote({
+        id: `cn_${invoiceId}`,
+        number,
+        issuedOn: state.issuedOn,
+        corrected,
+        priorCreditNotes: [],
+        orders: state.orders,
+        lines,
+        vat: invoiceVatBreakdown({
+          goods: lines.map((line) => ({ htCents: line.amountCents, vatRate: line.vatRate })),
+          allowances: [],
+          charges: [],
+        }),
+      }),
+    await orderIdsOf(ctx.app, invoiceId),
+  );
 }
 
 async function unpaidOf(invoiceId: string) {
@@ -132,6 +170,17 @@ describe("une facture d'organisme public, de l'émission au rejet", () => {
       jsonBody<ChorusInvoicesView>(await staff().get(`${CHORUS}/to-deposit`).expect(200)).invoices,
     ).toEqual([]);
     await staff().post(`${CHORUS}/${row.id}/deposit`).send({ occurredOn: today() }).expect(409);
+  });
+
+  it("une facture publique corrigée par un avoir n'est plus à déposer, et son dépôt est refusé (409)", async () => {
+    const invoice = await publicInvoice();
+    await creditNoteOn(invoice.id);
+
+    expect(
+      jsonBody<ChorusInvoicesView>(await staff().get(`${CHORUS}/to-deposit`).expect(200)).invoices,
+    ).toEqual([]);
+    await staff().post(`${CHORUS}/${invoice.id}/deposit`).send({ occurredOn: today() }).expect(409);
+    expect(await ctx.prisma.invoiceChorusDeposit.count()).toBe(0);
   });
 
   it("le journal de dépôt refuse UPDATE et DELETE (déclencheur)", async () => {

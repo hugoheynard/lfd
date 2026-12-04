@@ -23,7 +23,7 @@ import { issueInput } from "../src/invoicing/invoice/domain/entities/__tests__/i
 import { guarded } from "../src/lafoliecoffee/accounting/domain/services/__tests__/guarded-fixtures.js";
 import { MonthlyInvoicingReader } from "../src/lafoliecoffee/accounting/domain/ports/monthly-invoicing.reader.js";
 import { TEST_FONTS } from "../src/invoicing/documents/domain/services/__tests__/invoice-fonts-fixture.js";
-import { drawnUnicodeText } from "../src/lafoliecoffee/accounting/domain/services/__tests__/pdf-objects.js";
+import { drawnUnicodeText } from "../src/invoicing/channels/__tests__/pdf-objects.js";
 import { renderFacturXml } from "../src/invoicing/documents/domain/services/facturx-xml.js";
 import { simulateInvoiceDossier } from "../src/lafoliecoffee/accounting/domain/services/invoice-dossier.js";
 import { invoiceFromDossier } from "../src/lafoliecoffee/accounting/domain/services/invoice-from-dossier.js";

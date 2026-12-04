@@ -20,20 +20,20 @@ import {
 } from "../../../invoicing/channels/readings/index.js";
 import type { OrderInvoicesReader } from "../domain/ports/order-invoices.reader.js";
 import type { BillingCycle } from "../domain/services/billing-cycle.js";
-import type { ChorusDepositStandingsReader } from "../domain/ports/chorus-deposit-standings.reader.js";
+import type { ChorusStandings } from "../../../invoicing/channels/readings/index.js";
 import { dueFactsOf } from "../../../invoicing/channels/documents/index.js";
 import { periodLabelOf, periodMonthOf } from "../domain/services/invoicing-closures.js";
 import {
   effectiveDueOn,
   type ChorusDepositStanding,
 } from "../../../invoicing/channels/documents/index.js";
-import { chorusStatusViewOf } from "../domain/services/chorus-status-view.js";
+import { chorusStatusViewOf } from "../../../invoicing/channels/readings/index.js";
 
 /** Les ports qu'une lecture de facture appelle. */
 export interface IssuedInvoiceReaders {
   readonly periods: InvoicePeriodsReader;
   /** Le dépôt Chorus des pièces publiques : leur échéance effective (T3′). */
-  readonly chorus: ChorusDepositStandingsReader;
+  readonly chorus: ChorusStandings;
   /** Les commandes de chaque pièce (`invoice_order`). */
   readonly orderIds: InvoiceOrderIdsReader;
 }
@@ -42,7 +42,7 @@ export interface IssuedInvoiceReaders {
 export interface InvoiceDetailReaders {
   readonly periods: InvoicePeriodsReader;
   readonly transfers: InvoiceTransferSettlementReader;
-  readonly chorus: ChorusDepositStandingsReader;
+  readonly chorus: ChorusStandings;
   readonly orderIds: InvoiceOrderIdsReader;
 }
 
@@ -70,7 +70,7 @@ async function invoicesViewOf(
   const ids = invoices.map((invoice) => invoice.id);
   const [periods, standings, orderIds] = await Promise.all([
     readers.periods.periodsOf(ids),
-    readers.chorus.standingsOf(ids),
+    readers.chorus.of(ids),
     readers.orderIds.orderIdsOf(ids),
   ]);
   return {
@@ -93,7 +93,7 @@ export async function invoiceViewOf(
   const [periods, settledByTransferOn, standings, orderIds] = await Promise.all([
     readers.periods.periodsOf([invoice.id]),
     readers.transfers.receivedOnOf(invoice.id),
-    readers.chorus.standingsOf([invoice.id]),
+    readers.chorus.of([invoice.id]),
     readers.orderIds.orderIdsOf([invoice.id]),
   ]);
   return detailOf(invoice, {
@@ -133,7 +133,7 @@ export async function orderInvoicesOf(
   readers: {
     readonly invoices: OrderInvoicesReader;
     readonly periods: InvoicePeriodsReader;
-    readonly chorus: ChorusDepositStandingsReader;
+    readonly chorus: ChorusStandings;
     readonly orderIds: InvoiceOrderIdsReader;
   },
   orderId: string,

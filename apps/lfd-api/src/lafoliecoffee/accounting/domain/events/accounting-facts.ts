@@ -119,7 +119,8 @@ export const BILLING_STATEMENT_FACT_TYPES = {
 /**
  * Les faits de la facture que l'application publie : « prévenu » et « non
  * prévenu » disent l'e-mail parti, « renvoyé » le geste du staff ; le passage
- * automatique et Chorus. L'émission et le rendu sont au bloc `invoicing`.
+ * automatique. L'émission, le rendu et le dépôt sur Chorus sont au bloc
+ * `invoicing`.
  */
 export const INVOICE_FACT_TYPES = {
   noticeSent: "invoice.notice_sent",
@@ -129,12 +130,6 @@ export const INVOICE_FACT_TYPES = {
   autopilotRan: "invoice.autopilot_ran",
   /** Un payeur n'est pas facturé ce mois-ci : la raison, jamais un montant. */
   signalled: "invoice.signalled",
-  /** Déposée sur Chorus Pro, à la main (P3) : le délai de paiement part de ce jour. */
-  chorusDeposited: "invoice.chorus_deposited",
-  /** Rejetée par Chorus Pro, avec le motif du portail. */
-  chorusRejected: "invoice.chorus_rejected",
-  /** Mise en paiement par Chorus Pro — informatif. */
-  chorusAccepted: "invoice.chorus_accepted",
 } as const satisfies Readonly<Record<string, JournalFactType>>;
 
 /**

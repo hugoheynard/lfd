@@ -5,6 +5,11 @@ import {
   TransferInvoiceCandidates,
   type PayerAtEntity,
 } from "../../../invoicing/channels/readings/transfer-invoice-candidates.js";
+import { ChorusStandings } from "../../../invoicing/channels/readings/chorus-standings.js";
+import {
+  NOT_DEPOSITED,
+  type ChorusDepositStanding,
+} from "../../../invoicing/channels/documents/index.js";
 import { EntityNames } from "../../../legal-entities/channels/readings/entity-names.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import {
@@ -17,7 +22,6 @@ import {
   type UnpaidTransferFilter,
   type UnpaidTransferInvoice,
 } from "../domain/ports/unpaid-transfer-invoices.reader.js";
-import { chorusStandingOfRows } from "./chorus-deposit-rows.js";
 import { invoicePaymentMeansSchema } from "../../../invoicing/channels/readings/index.js";
 import { invoicePayerOf } from "./invoice-payer-name.js";
 import {
@@ -28,19 +32,11 @@ import {
 
 const DAY_LENGTH = 10;
 
-/** Une ligne du journal Chorus, telle que `json_build_object` la rend (date en `AAAA-MM-JJ`). */
-interface ChorusDepositJson {
-  readonly kind: string;
-  readonly occurredOn: string;
-  readonly reason: string | null;
-}
-
 /** Ce que les tables de la comptabilité disent d'une candidate. */
 interface TraceRow {
   readonly id: string;
   readonly payer_moved_to_transfer: boolean;
   readonly settled_by_transfer_id: string | null;
-  readonly chorus_deposits: readonly ChorusDepositJson[];
 }
 
 /**
@@ -62,6 +58,7 @@ export class PrismaUnpaidTransferInvoicesReader extends UnpaidTransferInvoicesRe
     private readonly prisma: PrismaService,
     private readonly entityNames: EntityNames,
     private readonly candidates: TransferInvoiceCandidates,
+    private readonly chorus: ChorusStandings,
   ) {
     super();
   }
@@ -84,8 +81,13 @@ export class PrismaUnpaidTransferInvoicesReader extends UnpaidTransferInvoicesRe
         ? [{ header, trace }]
         : [];
     });
-    const names = await this.entityNames.namesOf(rows.map(({ header }) => header.legalEntityId));
-    return rows.map(({ header, trace }) => toUnpaid(header, trace, names));
+    const [names, standings] = await Promise.all([
+      this.entityNames.namesOf(rows.map(({ header }) => header.legalEntityId)),
+      this.chorus.of(rows.map(({ header }) => header.id)),
+    ]);
+    return rows.map(({ header }) =>
+      toUnpaid(header, standings.get(header.id) ?? NOT_DEPOSITED, names),
+    );
   }
 
   /** Les factures dont un bon cite un virement : réglées. */
@@ -126,7 +128,7 @@ export class PrismaUnpaidTransferInvoicesReader extends UnpaidTransferInvoicesRe
     }));
   }
 
-  /** La trace de chaque candidate et son journal Chorus, en une requête. */
+  /** La trace de chaque candidate, en une requête. */
   private async tracesOf(headers: readonly InvoiceHeader[]): Promise<Map<string, TraceRow>> {
     if (headers.length === 0) {
       return new Map();
@@ -134,13 +136,7 @@ export class PrismaUnpaidTransferInvoicesReader extends UnpaidTransferInvoicesRe
     const rows = await this.prisma.$queryRaw<readonly TraceRow[]>`
       SELECT i."id",
              ${PAYER_MOVED_TO_TRANSFER_OF_INVOICE_I} AS payer_moved_to_transfer,
-             ${SETTLING_TRANSFER_OF_INVOICE_I} AS settled_by_transfer_id,
-             COALESCE((SELECT json_agg(json_build_object(
-                                'kind', d."kind",
-                                'occurredOn', d."occurred_on",
-                                'reason', d."reason"))
-                         FROM "public"."invoice_chorus_deposit" d
-                        WHERE d."invoice_id" = i."id"), '[]'::json) AS chorus_deposits
+             ${SETTLING_TRANSFER_OF_INVOICE_I} AS settled_by_transfer_id
         FROM ${invoicesAsI(headers)}`;
     return new Map(rows.map((row) => [row.id, row]));
   }
@@ -148,7 +144,7 @@ export class PrismaUnpaidTransferInvoicesReader extends UnpaidTransferInvoicesRe
 
 function toUnpaid(
   header: InvoiceHeader,
-  trace: TraceRow,
+  chorus: ChorusDepositStanding,
   names: ReadonlyMap<string, string>,
 ): UnpaidTransferInvoice {
   if (header.dueOn === null) {
@@ -170,13 +166,6 @@ function toUnpaid(
     dueOn: header.dueOn.toISOString().slice(0, DAY_LENGTH),
     remainingCents: header.totalTtcCents - (header.prepaidCents ?? 0),
     buyerLegalForm: buyer.legalForm,
-    chorus: chorusStandingOfRows(
-      header.id,
-      trace.chorus_deposits.map((deposit) => ({
-        kind: deposit.kind,
-        occurredOn: new Date(`${deposit.occurredOn}T00:00:00.000Z`),
-        reason: deposit.reason,
-      })),
-    ),
+    chorus,
   };
 }

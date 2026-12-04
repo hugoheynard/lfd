@@ -7,7 +7,7 @@ import { freeDeliveryTexts } from "../../../../../invoicing/channels/documents/i
 import { renderFacturXml } from "../../../../../invoicing/channels/documents/index.js";
 import { renderInvoicePdf } from "../../../../../invoicing/channels/documents/index.js";
 import { TEST_FONTS } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
-import { drawnUnicodeText } from "./pdf-objects.js";
+import { drawnUnicodeText } from "../../../../../invoicing/channels/__tests__/pdf-objects.js";
 import { invoiceDocumentOf } from "../../../../../invoicing/channels/documents/index.js";
 
 /**

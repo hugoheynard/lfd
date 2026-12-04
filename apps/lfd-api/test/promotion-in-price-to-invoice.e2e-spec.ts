@@ -34,7 +34,7 @@ import {
   SCHEMATRON_COMPILE_TIMEOUT_MS,
 } from "../src/lafoliecoffee/accounting/domain/services/__tests__/en16931-schematron.js";
 import { TEST_FONTS } from "../src/invoicing/documents/domain/services/__tests__/invoice-fonts-fixture.js";
-import { drawnUnicodeText } from "../src/lafoliecoffee/accounting/domain/services/__tests__/pdf-objects.js";
+import { drawnUnicodeText } from "../src/invoicing/channels/__tests__/pdf-objects.js";
 import { facturXArithmeticViolations } from "../src/invoicing/documents/domain/services/facturx-arithmetic.js";
 import { renderFacturXml } from "../src/invoicing/documents/domain/services/facturx-xml.js";
 import { simulateInvoiceDossier } from "../src/lafoliecoffee/accounting/domain/services/invoice-dossier.js";

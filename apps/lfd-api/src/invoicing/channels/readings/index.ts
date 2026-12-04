@@ -12,14 +12,14 @@
  * - `IssuerSettings` — les réglages d'émission de plusieurs sociétés ;
  * - `IssuanceReadiness` — ce qui manque aux parties d'une facture, sans émettre ;
  * - `InvoiceDownloads` — qui a téléchargé chaque pièce, et quand ;
- * - `BuyerFormInvoices` — les factures dont l'acheteur a une forme juridique donnée ;
- * - `TransferInvoiceCandidates` — les factures au virement à rapprocher.
+ * - `TransferInvoiceCandidates` — les factures au virement à rapprocher ;
+ * - `ChorusStandings` — l'état du dépôt Chorus d'une page de pièces.
  *
  * Une jointure entre les tables du bloc et celles d'une application se coupe
  * en deux : l'application lit ses tables, en tire des identifiants, et
  * demande ici. Cf. `documentation/comptabilite/facturation/le-bloc-invoicing.md`, § 3.
  */
-export { BuyerFormInvoices, type BuyerFormInvoicesQuery } from "./buyer-form-invoices.js";
+export { ChorusStandings } from "./chorus-standings.js";
 export { EntityYearInvoices } from "./entity-year-invoices.js";
 export { InvoiceDownloads, type InvoiceDownloadEntry } from "./invoice-downloads.js";
 export { InvoiceById } from "./invoice-by-id.js";
@@ -58,3 +58,9 @@ export {
   invoiceBuyerSchema,
   invoicePaymentMeansSchema,
 } from "../../invoice/infrastructure/invoice-json.schema.js";
+
+/**
+ * L'état Chorus d'une pièce tel que toutes les vues le servent, depuis ce que
+ * `ChorusStandings` rend ; `null` hors facture d'organisme public.
+ */
+export { chorusStatusViewOf } from "../../transmission/domain/services/chorus-status-view.js";

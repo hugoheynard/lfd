@@ -1,43 +1,41 @@
 import type { ChorusDepositStatusView } from "@lfd/contracts";
 
+import type { ChorusStandings } from "../../../invoicing/channels/readings/chorus-standings.js";
 import type { InvoiceHeaders } from "../../../invoicing/channels/readings/invoice-headers.js";
 import type { InvoiceHeader } from "../../../invoicing/channels/readings/invoice-record.js";
 import type { PrismaService } from "../../../platform/database/prisma.service.js";
 import { CREDIT_NOTE } from "../../../invoicing/channels/body/index.js";
-import { chorusStatusViewOf } from "../domain/services/chorus-status-view.js";
-import { chorusStandingOfRows } from "./chorus-deposit-rows.js";
+import type { ChorusDepositStanding } from "../../../invoicing/channels/documents/index.js";
+import { chorusStatusViewOf } from "../../../invoicing/channels/readings/index.js";
 import { invoiceHeaderLookup } from "./invoice-header-lookup.js";
 import { invoicePayerOf } from "./invoice-payer-name.js";
 
-/** Une facture émise d'une clôture : sa tête, son journal Chorus, le nombre de ses bons. */
+/** Une facture émise d'une clôture : sa tête, son état Chorus, le nombre de ses bons. */
 export interface MonthlyIssuedInvoice {
   readonly header: InvoiceHeader;
-  readonly chorusDeposits: readonly {
-    readonly kind: string;
-    readonly occurredOn: Date;
-    readonly reason: string | null;
-  }[];
+  /** `null` : aucun dépôt noté. */
+  readonly standing: ChorusDepositStanding | null;
   readonly orderCount: number;
 }
 
+/** Les lectures du bloc qu'une clôture compose : la tête des pièces, leur état Chorus. */
+export interface MonthlyIssuedReadings {
+  readonly headers: InvoiceHeaders;
+  readonly chorus: ChorusStandings;
+}
+
 /**
- * Les factures émises d'une clôture : la tête au canal de la facture, le
- * journal Chorus et le compte des bons dans les tables de la comptabilité —
- * trois requêtes, quel que soit le nombre de pièces.
+ * Les factures émises d'une clôture : la tête et l'état Chorus au canal de
+ * la facture, le compte des bons dans les tables de la comptabilité — trois
+ * requêtes, quel que soit le nombre de pièces.
  */
 export async function monthlyIssuedInvoices(
   prisma: PrismaService,
-  headers: InvoiceHeaders,
+  readings: MonthlyIssuedReadings,
   invoiceIds: readonly string[],
 ): Promise<(invoiceId: string) => MonthlyIssuedInvoice> {
-  const headerOf = await invoiceHeaderLookup(headers, invoiceIds);
-  const deposits =
-    invoiceIds.length === 0
-      ? []
-      : await prisma.invoiceChorusDeposit.findMany({
-          where: { invoiceId: { in: [...invoiceIds] } },
-          select: { invoiceId: true, kind: true, occurredOn: true, reason: true },
-        });
+  const headerOf = await invoiceHeaderLookup(readings.headers, invoiceIds);
+  const standings = await readings.chorus.of(invoiceIds);
   const counts =
     invoiceIds.length === 0
       ? []
@@ -49,7 +47,7 @@ export async function monthlyIssuedInvoices(
   const countOf = new Map(counts.map((row) => [row.invoiceId, row._count._all]));
   return (invoiceId) => ({
     header: headerOf(invoiceId),
-    chorusDeposits: deposits.filter((deposit) => deposit.invoiceId === invoiceId),
+    standing: standings.get(invoiceId) ?? null,
     orderCount: countOf.get(invoiceId) ?? 0,
   });
 }
@@ -74,7 +72,7 @@ export function chorusViewOf(invoice: MonthlyIssuedInvoice): {
       issuedOn: dayOf(header.issuedOn),
       dueOn: header.dueOn === null ? null : dayOf(header.dueOn),
     },
-    chorusStandingOfRows(header.id, invoice.chorusDeposits),
+    invoice.standing,
   );
   return chorus === null ? {} : { chorus };
 }

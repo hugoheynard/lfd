@@ -8,7 +8,7 @@ import {
 } from "../period-quote-pdf.js";
 import { frozenOrder } from "./collection-fixtures.js";
 import { TEST_FONTS } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
-import { drawnUnicodeText } from "./pdf-objects.js";
+import { drawnUnicodeText } from "../../../../../invoicing/channels/__tests__/pdf-objects.js";
 
 /**
  * Le PDF du devis de période (QD4) : ses mentions obligatoires, ses totaux

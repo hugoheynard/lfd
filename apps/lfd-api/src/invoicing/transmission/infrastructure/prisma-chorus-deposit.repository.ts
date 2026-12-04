@@ -1,32 +1,36 @@
 import { Injectable } from "@nestjs/common";
 
-import { InvoiceHeaders } from "../../../invoicing/channels/readings/invoice-headers.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { ChorusDeposit } from "../domain/entities/chorus-deposit.js";
 import { ChorusDepositRepository } from "../domain/ports/chorus-deposit.repository.js";
-import { dayColumn } from "./collection-notice.mapper.js";
-import { chorusEntryOf, chorusFactsOf, withChorusDeposits } from "./chorus-deposit-rows.js";
+import {
+  chorusEntryOf,
+  chorusFactsOf,
+  chorusInvoiceRowOf,
+  CHORUS_INVOICE_SELECT,
+} from "./chorus-deposit-rows.js";
 
 /**
- * Le dépôt Chorus d'une facture : la tête de la pièce au canal de la facture
- * et son journal, les lignes neuves en un `createMany`. Append-only (déclencheur
+ * Le dépôt Chorus d'une facture : la pièce et son journal en une lecture, les
+ * lignes neuves en un `createMany`. Append-only (déclencheur
  * `invoice_chorus_deposit_append_only`) ; l'unicité (facture, sorte) est le
  * filet de deux gestes concurrents — le chemin, c'est l'agrégat.
  */
 @Injectable()
 export class PrismaChorusDepositRepository extends ChorusDepositRepository {
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly headers: InvoiceHeaders,
-  ) {
+  constructor(private readonly prisma: PrismaService) {
     super();
   }
 
   async load(invoiceId: string): Promise<ChorusDeposit | null> {
-    const [row] = await withChorusDeposits(this.prisma, await this.headers.byIds([invoiceId]));
-    if (row === undefined) {
+    const found = await this.prisma.invoice.findUnique({
+      where: { id: invoiceId },
+      select: CHORUS_INVOICE_SELECT,
+    });
+    if (found === null) {
       return null;
     }
+    const row = chorusInvoiceRowOf(found);
     return ChorusDeposit.of(
       chorusFactsOf(row),
       row.chorusDeposits.map((entry) => chorusEntryOf(row.id, entry)),
@@ -51,4 +55,9 @@ export class PrismaChorusDepositRepository extends ChorusDepositRepository {
       })),
     });
   }
+}
+
+/** `AAAA-MM-JJ` → la colonne `@db.Date` (minuit UTC). */
+function dayColumn(day: string): Date {
+  return new Date(`${day}T00:00:00.000Z`);
 }

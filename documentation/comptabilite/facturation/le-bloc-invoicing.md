@@ -20,7 +20,7 @@ demande une**.
 flowchart LR
   LFC["La Folie Coffee<br/>facture du mois, facture carte,<br/>avoir de remboursement, devis de période"] -->|demande une facture ou un avoir| INV
   EV["demain : d'autres applications"] -.->|demandera| INV
-  INV["invoicing<br/>préfixe et compteur, facture, avoir,<br/>PDF, Factur-X, règlement déclaré"]
+  INV["invoicing<br/>préfixe et compteur, facture, avoir,<br/>PDF, Factur-X, règlement déclaré,<br/>dépôt sur Chorus Pro"]
   INV -->|lit la société| LE["legal-entities"]
   INV -->|sujet « invoice »| PAY["payment"]
   INV -.->|faits invoice.*| LFC
@@ -61,6 +61,8 @@ apps/lfd-api/src/invoicing/
 │   │            l'avoir et sa ventilation, les pièces citées, le règlement
 │   │            déclaré, les téléchargements
 ├── documents/   PDF, Factur-X (XML, XMP, PDF/A-3), polices, stockage, rendu
+├── transmission/ le dépôt sur Chorus Pro : le journal, ses trois gestes, la
+│                file de l'écran, le PDF à déposer, l'abonné qui transmet (§ 4.1)
 └── channels/    la seule surface qu'un autre bloc atteint (§ 2)
 ```
 
@@ -72,17 +74,20 @@ n'importe aucun bloc métier ; `lafoliecoffee` ne l'atteint que par
 
 **Ses tables**, toutes dans `public` : `invoice`, `invoice_number_counter`,
 `invoice_issuer`, `invoice_payment_declaration`, `invoice_document_download`,
-`invoice_reference` (§ 4) et `invoice_body_conversion` (§ 5). Elles sont
-déclarées au bloc dans `dev-toolbox/gates/prisma-model-ownership-debt.json`
-(`declaredOwners`), et aucun fichier hors du bloc ne les lit (la liste
-`files` est vide). `invoice_order` reste à l'application.
+`invoice_reference` (§ 4), `invoice_body_conversion` (§ 5) et
+`invoice_chorus_deposit` (§ 4.1). Les six premières sont déclarées au bloc
+dans `dev-toolbox/gates/prisma-model-ownership-debt.json` (`declaredOwners`) ;
+le journal Chorus lui revient parce qu'il est seul à l'écrire. Aucun fichier
+hors du bloc ne les lit (la liste `files` est vide). `invoice_order` reste à
+l'application.
 
 **Ses routes**, aux adresses d'avant :
 
-| Route                                                                                                                    | Contrôleur                                       |
-| ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
-| `PUT admin/accounting/legal-entities/:id/{invoice-prefix,invoice-payment-terms,transfer-due-days}`                       | `issuer/http/admin-invoice-issuer.controller.ts` |
-| `GET admin/accounting/invoices/:invoiceId/pdf`, `POST …/payment-declarations`, `POST admin/accounting/invoice-downloads` | `invoice/http/admin-issued-pieces.controller.ts` |
+| Route                                                                                                                            | Contrôleur                                              |
+| -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `PUT admin/accounting/legal-entities/:id/{invoice-prefix,invoice-payment-terms,transfer-due-days}`                               | `issuer/http/admin-invoice-issuer.controller.ts`        |
+| `GET admin/accounting/invoices/:invoiceId/pdf`, `POST …/payment-declarations`, `POST admin/accounting/invoice-downloads`         | `invoice/http/admin-issued-pieces.controller.ts`        |
+| `GET admin/accounting/chorus/invoices/{to-deposit,deposited,:invoiceId/pdf}`, `POST …/:invoiceId/{deposit,rejection,acceptance}` | `transmission/http/admin-chorus-deposits.controller.ts` |
 
 La liste, la fiche et la déclaration d'une société
 (`admin/accounting/legal-entities`) restent à l'application ; la fiche lit
@@ -173,27 +178,28 @@ signal de l'application (`exceeds_invoice`, `account_invoice`).
 Un port étroit par capacité, chacun implémenté par la requête qu'aurait
 écrite l'appelant (`channels/readings/index.ts`) :
 
-| Lecture                     | Ce qu'elle répond                                                  |
-| --------------------------- | ------------------------------------------------------------------ |
-| `InvoiceById`               | le corps entier d'une ou plusieurs pièces                          |
-| `InvoiceHeaders`            | la tête de plusieurs pièces, par identifiant                       |
-| `PayerInvoices`             | les pièces d'un payeur ∪ les identifiants que l'appelant ajoute    |
-| `EntityYearInvoices`        | la suite des pièces d'une société pour une année                   |
-| `InvoiceRecap`              | les pièces émises entre deux jours                                 |
-| `IssuedCreditNotes`         | les avoirs émis dans une période (l'export des ventes)             |
-| `IssuerSettings`            | les réglages d'émission de plusieurs sociétés                      |
-| `IssuanceReadiness`         | ce qui manque aux parties d'une facture, sans émettre              |
-| `InvoiceDownloads`          | qui a téléchargé chaque pièce, et quand                            |
-| `BuyerFormInvoices`         | les factures dont l'acheteur a une forme juridique donnée (Chorus) |
-| `TransferInvoiceCandidates` | les factures au virement à rapprocher                              |
+| Lecture                     | Ce qu'elle répond                                               |
+| --------------------------- | --------------------------------------------------------------- |
+| `InvoiceById`               | le corps entier d'une ou plusieurs pièces                       |
+| `InvoiceHeaders`            | la tête de plusieurs pièces, par identifiant                    |
+| `PayerInvoices`             | les pièces d'un payeur ∪ les identifiants que l'appelant ajoute |
+| `EntityYearInvoices`        | la suite des pièces d'une société pour une année                |
+| `InvoiceRecap`              | les pièces émises entre deux jours                              |
+| `IssuedCreditNotes`         | les avoirs émis dans une période (l'export des ventes)          |
+| `IssuerSettings`            | les réglages d'émission de plusieurs sociétés                   |
+| `IssuanceReadiness`         | ce qui manque aux parties d'une facture, sans émettre           |
+| `InvoiceDownloads`          | qui a téléchargé chaque pièce, et quand                         |
+| `TransferInvoiceCandidates` | les factures au virement à rapprocher                           |
+| `ChorusStandings`           | l'état du dépôt Chorus d'une page de pièces, par lot            |
 
-S'y ajoutent `InvoicePaymentDeclarationsReader` et `invoicesOfRecords`, qui
-rebâtit l'agrégat depuis un enregistrement pour le lire par ses getters.
+S'y ajoutent `InvoicePaymentDeclarationsReader`, `invoicesOfRecords`, qui
+rebâtit l'agrégat depuis un enregistrement pour le lire par ses getters, et
+`chorusStatusViewOf`, l'état Chorus d'une pièce tel que toutes les vues le
+servent.
 
 **Une jointure entre une table du bloc et une table de l'application se
 coupe en deux** : l'application lit ses tables (`invoice_order`,
-`order_collection`, `invoice_chorus_deposit`…), en tire des identifiants, et
-demande au bloc.
+`order_collection`…), en tire des identifiants, et demande au bloc.
 
 **Le mur de « Mes factures »** reste à l'application : une société voit une
 pièce dont elle est le payeur, **ou** dont un bon est passé par elle (un
@@ -220,6 +226,42 @@ d'envoyer l'e-mail. Le rendu des avoirs est au bloc
 (`render-credit-note-document.handler.ts`), sous son nom d'abonné
 d'origine, `accounting.render-credit-note-document` : une livraison en
 attente retrouve son abonné.
+
+### 4.1 La transmission : le dépôt sur Chorus Pro
+
+Une facture d'organisme public (une `380` dont l'acheteur figé a une forme
+juridique publique) se dépose sur Chorus Pro. Le bloc tient tout ce
+chemin, dans `transmission/` :
+
+- **L'abonné `TransmitPublicInvoice`** écoute `invoice.issued`, un fait de
+  son propre bloc, par un `@DurableHandler` sous le nom d'abonné
+  `accounting.transmit-public-invoice` — une valeur écrite, gardée pour
+  qu'une livraison en attente retrouve son abonné. Il passe la facture
+  publique au port `EInvoiceTransport` ; l'adaptateur branché,
+  `ManualChorusDeposit`, n'envoie rien : la facture attend dans la file
+  « À déposer ».
+- **Le journal** `invoice_chorus_deposit` est append-only (déclencheur
+  `invoice_chorus_deposit_append_only`). L'agrégat `ChorusDeposit` juge
+  l'ordre et les dates ; les trois gestes (« Déposée le … », « Rejetée par
+  Chorus », « Mise en paiement ») écrivent une ligne et un fait
+  `invoice.chorus_deposited` / `_rejected` / `_accepted` dans la même
+  transaction. L'auteur est nommé par l'annuaire du staff.
+- **L'écran** lit deux listes, une requête chacune, la pièce et son
+  journal ensemble : « À déposer » (`380`, forme publique, **aucun avoir**,
+  aucune ligne au journal, puis le second jugement `isPublicInvoice`) et
+  « Déposées » (une ligne `deposited`, même filtre de société, triées par
+  date de dépôt). Aucune liste d'identifiants ne passe de l'application au
+  bloc.
+- **Le PDF à déposer** est la pièce redessinée sans le XML Factur-X : le
+  portail refuse une Factur-X déposée à la main. Rendu à la demande, jamais
+  rangé.
+- **Ce que l'application en affiche ailleurs** (le détail staff, les
+  factures d'une commande et d'une société, « Mes factures » et sa pièce,
+  la facture du mois d'une clôture, les virements à rapprocher) se lit par
+  `ChorusStandings.of(invoiceIds)` : le lot est la page affichée.
+
+Les codes d'erreur (`accounting.chorus_deposit.*`) et les faits gardent les
+valeurs écrites.
 
 ## 5. Le corps v2
 
@@ -304,12 +346,12 @@ déclarée au schéma et inerte.
 ## 6. Ce qui traverse en base
 
 - **Vers `legal_entities`** : rien.
-- **Vers `invoice`**, sept clés étrangères depuis l'application,
+- **Vers `invoice`**, six clés étrangères depuis l'application,
   `ON DELETE RESTRICT`, inscrites et datées dans
   `prisma-model-ownership-debt.json` (`foreignKeys`) :
   `invoiceOrder`, `invoiceMonthlyOutcome`, `cardInvoiceOutcome`,
-  `refundCredit.creditNote`, `invoiceChorusDeposit`, `periodQuote`,
-  `collectionBatchLineInvoice`. Une pièce ne se supprime jamais ; en
+  `refundCredit.creditNote`, `periodQuote`,
+  `collectionBatchLineInvoice`. Celle du journal Chorus est interne au bloc. Une pièce ne se supprime jamais ; en
   contrepartie, `invoice.id` et `invoice.type` ne changent pas.
 - `lint:prisma-model-ownership` compte les clés déclarées qui traversent un
   propriétaire : une nouvelle sans entrée échoue, une entrée qui ne
@@ -320,7 +362,7 @@ déclarée au schéma et inerte.
 `context-boundaries` (la matrice), `prisma-model-ownership` (tables,
 relations suivies, SQL écrit, clés déclarées), `journal-tracked`,
 `durable-cross-block` (l'application écoute `invoice.issued` par un
-`@DurableHandler`), et le test de la porte unique (§ 2.2).
+`@DurableHandler` ; `TransmitPublicInvoice` l'écoute dans son bloc), et le test de la porte unique (§ 2.2).
 
 ## 8. L'outil de comparaison
 
@@ -400,11 +442,11 @@ l'empreinte des polices gardée par un test, Node 22 jusqu'à B8.
 
 ### 9.2 Les autres restes
 
-- **Les deux listes d'exclusion qui grossissent** (`exceptIds` de
-  `BuyerFormInvoices` et de `TransferInvoiceCandidates`) : le bloc devrait
-  tenir lui-même « réglée » et « transmise ». Plan :
+- **La liste d'exclusion qui grossit** (`exceptIds` de
+  `TransferInvoiceCandidates`) : le bloc devrait tenir lui-même « réglée
+  par virement ». « Transmise » l'est déjà (§ 4.1). Plan :
   [`plan-ce-que-le-bloc-sait-de-ses-factures.md`](plan-ce-que-le-bloc-sait-de-ses-factures.md),
-  à ouvrir après B8.
+  lots X2 et X3.
 - **`partyRefusals`** est encore publié par `channels/requests/`, pour le
   spécimen de l'application (`invoice-from-dossier.ts`) : à remplacer par
   `IssuanceReadiness` ou par le spécimen du bloc.

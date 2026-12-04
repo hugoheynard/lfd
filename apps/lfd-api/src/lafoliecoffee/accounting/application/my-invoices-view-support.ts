@@ -8,7 +8,7 @@ import type { Invoice } from "../../../invoicing/channels/body/index.js";
 import type { InvoicePeriodsReader } from "../domain/ports/invoice-periods.reader.js";
 import type { InvoiceSettlementFactsReader } from "../domain/ports/invoice-settlement-facts.reader.js";
 import { SEPA_CREDIT_TRANSFER } from "../../../invoicing/channels/body/index.js";
-import type { ChorusDepositStandingsReader } from "../domain/ports/chorus-deposit-standings.reader.js";
+import type { ChorusStandings } from "../../../invoicing/channels/readings/index.js";
 import { dueFactsOf } from "../../../invoicing/channels/documents/index.js";
 import { settlementOf } from "../domain/services/invoice-settlement.js";
 import { effectiveDueOn } from "../../../invoicing/channels/documents/index.js";
@@ -25,7 +25,7 @@ export interface MyInvoicesReaders {
   readonly periods: InvoicePeriodsReader;
   readonly settlements: InvoiceSettlementFactsReader;
   /** Le dépôt Chorus des pièces publiques : leur échéance effective (T3′). */
-  readonly chorus: ChorusDepositStandingsReader;
+  readonly chorus: ChorusStandings;
 }
 
 type Entry = LedgerEntry & { readonly view: MyIssuedInvoiceView };
@@ -46,7 +46,7 @@ export async function myInvoicesViewOf(
   const [periods, facts, standings] = await Promise.all([
     readers.periods.periodsOf(ids),
     readers.settlements.factsOf(ids),
-    readers.chorus.standingsOf(ids),
+    readers.chorus.of(ids),
   ]);
   const entries = visible.map((invoice): Entry => {
     const state = invoice.toState();
