@@ -4,7 +4,7 @@
 > [carte cible](carte-cible-facturation.md). Bâtie sur `feat/invoicing`,
 > **pas encore dans `dev`** : elle y entrera par les deux déploiements du
 > § 9. La conversion des pièces v1 (C) est faite en production le
-> 2026-12-04. Le nettoyage (B8) est bâti sur la branche
+> 2026-12-04. ✅ **En production le 2026-12-04** (`83bf92bd2`). Le nettoyage (B8) est bâti sur la branche
 > `feat/invoicing-b8-v2`, **non fusionné, en attente de déploiement**
 > (§ 9.1, quatrième temps).
 
@@ -344,7 +344,7 @@ minuit.
 
 ## 9. Ce qui reste à faire
 
-### 9.1 Le déploiement, en quatre temps — trois faits, le nettoyage à faire
+### 9.1 Le déploiement, en quatre temps — faits tous les quatre
 
 **Le calendrier d'émission** (relu en production le 2026-12-03) : une
 clôture émet ses factures **la veille à 23 h 55**, et le lot de
@@ -367,8 +367,7 @@ jeudi 31 décembre à 23 h 55). **Aucun déploiement du dimanche soir au lundi
 3. ✅ **Faite le 2026-12-04 à 11 h 53** : 16 pièces (`FA-CRZ-2026-000001` à `000016`), toutes prouvées à l'octet, essai en 9 s ; plus aucune pièce v1. **La conversion (C)**, depuis le back-office (Comptabilité › Conversion des factures, `plan-conversion-au-back-office.md`), sur ordre de Hugo, une fois le second déploiement
    stable, depuis le back-office : l'essai à sec, puis « Convertir ». Preuve : plus aucune pièce
    `body_version = 1`, chacune comparée à son document.
-4. 🟦 **Le nettoyage (B8)** — bâti sur `feat/invoicing-b8-v2`, non
-   fusionné, **en attente de déploiement**. Déploiement ordinaire (hors des
+4. ✅ **Le nettoyage (B8)** — en production le 2026-12-04 (`83bf92bd2`). Déploiement ordinaire (hors des
    heures d'émission ci-dessus). Migration
    `20261204140000_le_nettoyage_des_pieces_v1` (retour arrière manuel :
    `prisma/rollback/` du même nom) : elle échoue s'il reste une pièce
