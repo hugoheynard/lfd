@@ -2,6 +2,7 @@ import { Invoice } from "../../../invoice/domain/entities/invoice.js";
 import { facturXArithmeticViolations } from "../../domain/services/facturx-arithmetic.js";
 import { renderFacturXml } from "../../domain/services/facturx-xml.js";
 import { renderInvoicePdf } from "../../domain/services/invoice-pdf.js";
+import { provePdf, sha256Of } from "../../../invoice/legacy-v1/conversion/pdf-proof.js";
 import { DiskInvoiceFontSource } from "../disk-invoice-font-source.js";
 import { toInvoiceState } from "../../../invoice/infrastructure/invoice.mapper.js";
 import { invoiceV2FixtureCases } from "./invoice-v2-fixture.js";
@@ -32,7 +33,7 @@ describe("la fixture du format v2", () => {
   });
 
   it.each(cases.map((one) => [one.name, one] as const))(
-    "%s se lit en v2 et se rend à l'octet",
+    "%s se lit en v2 et se rend au même contenu",
     async (_name, fixture) => {
       const state = toInvoiceState(fixture.row);
       expect(state.bodyVersion).toBe(2);
@@ -45,7 +46,14 @@ describe("la fixture du format v2", () => {
         fonts: await new DiskInvoiceFontSource().load(),
         logo: null,
       });
-      expect(pdf.equals(fixture.pdf)).toBe(true);
+      // Le contenu, pas les octets : la compression varie d'un zlib à l'autre
+      // (le poste et la CI), alors que pages, XML et images restent les mêmes.
+      // L'égalité à l'octet entre deux images se prouve sur une même machine
+      // (`pnpm tool invoicing:compare`).
+      expect(provePdf(fixture.pdf, sha256Of(fixture.pdf), pdf)).toMatchObject({
+        proven: true,
+        differingImages: 0,
+      });
     },
   );
 });
