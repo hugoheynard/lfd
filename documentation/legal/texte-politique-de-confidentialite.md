@@ -133,6 +133,7 @@ Elles sont aussi traitées, pour notre compte et sur nos instructions, par les p
 - Okta (Auth0) — authentification et connexion au service — [À VÉRIFIER : région du tenant] ;
 - Stripe — paiement en ligne et prélèvement ; lors d'un paiement par carte, vos nom et adresse électronique lui sont transmis pour rattacher le paiement à votre compte client chez Stripe (Stripe ne vous envoie aucun reçu) — [À VÉRIFIER : entité et localisation] ;
 - Resend — envoi des courriers électroniques — [À VÉRIFIER : localisation] ;
+- Functional Software, Inc. (Sentry) — détection des erreurs techniques et mesure des performances du site et de l'application ; ne reçoit ni votre nom, ni vos coordonnées, ni votre adresse IP, seulement la nature de l'erreur, la page concernée (sans ses paramètres) et votre type de navigateur — données hébergées dans l'Union européenne (Allemagne) ;
 - Google — connexion avec Google, si vous choisissez cette méthode ;
 - Meta Platforms Ireland Limited — connexion avec Facebook, si vous choisissez cette méthode.
 

@@ -70,7 +70,13 @@ production.
 
 ## Reste à faire
 
-- Inscrire Sentry au registre RGPD (`documentation/legal/rgpd-registre.json`)
-  comme sous-traitant, avant d'allumer en production.
+- Ajouter au texte **publié** de la politique de confidentialité (back-office,
+  Contenu › Mentions légales › Confidentialité, paragraphe « Qui reçoit vos
+  données ») la ligne Sentry, déjà écrite dans
+  [`../legal/texte-politique-de-confidentialite.md`](../legal/texte-politique-de-confidentialite.md).
+  Sentry est inscrit aux sous-traitants de
+  [`../legal/rgpd-livreur.md`](../legal/rgpd-livreur.md) § 4.
+- Vérifier que le contrat de sous-traitance (DPA) de Sentry est accepté pour
+  l'organisation.
 - Téléverser les _source maps_ des fronts au build, sans quoi leurs piles
   restent minifiées.
