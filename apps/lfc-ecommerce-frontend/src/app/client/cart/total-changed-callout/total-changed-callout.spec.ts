@@ -66,7 +66,7 @@ const buttons = (fixture: ComponentFixture<TotalChangedCallout>): HTMLButtonElem
 describe('TotalChangedCallout — l’écart de total, en un message (plan total vu, T3)', () => {
   it('nomme les deux totaux et la surtaxe apparue', () => {
     const fixture = boot({
-      change: { before: BEFORE, settlement: 'account' },
+      change: { before: BEFORE, settlement: 'account', message: '' },
       after: { ...BEFORE, lateFeeCents: 500, totalCents: 4730 },
     });
 
@@ -76,13 +76,16 @@ describe('TotalChangedCallout — l’écart de total, en un message (plan total
   });
 
   it('un écart nul ne dit rien', () => {
-    const fixture = boot({ change: { before: BEFORE, settlement: null }, after: { ...BEFORE } });
+    const fixture = boot({
+      change: { before: BEFORE, settlement: null, message: '' },
+      after: { ...BEFORE },
+    });
     expect(text(fixture)).toBe('');
   });
 
   it('se tait tant que le devis neuf est en vol', () => {
     const fixture = boot({
-      change: { before: BEFORE, settlement: null },
+      change: { before: BEFORE, settlement: null, message: '' },
       after: { ...BEFORE, totalCents: 4730 },
       pricing: 'loading',
     });
@@ -91,7 +94,7 @@ describe('TotalChangedCallout — l’écart de total, en un message (plan total
 
   it('sans écart reconnu terme à terme, dit que les prix ont été mis à jour', () => {
     const fixture = boot({
-      change: { before: BEFORE, settlement: null },
+      change: { before: BEFORE, settlement: null, message: '' },
       after: { ...BEFORE, totalCents: 4231 },
     });
     expect(text(fixture)).toContain(FR.cart.changeOther);
@@ -99,7 +102,7 @@ describe('TotalChangedCallout — l’écart de total, en un message (plan total
 
   it('confirmer rejoue le règlement choisi au premier clic', () => {
     const fixture = boot({
-      change: { before: BEFORE, settlement: 'card' },
+      change: { before: BEFORE, settlement: 'card', message: '' },
       after: { ...BEFORE, totalCents: 4730 },
     });
     const emitted: (string | null)[] = [];
@@ -114,7 +117,7 @@ describe('TotalChangedCallout — l’écart de total, en un message (plan total
 
   it('modifier referme l’écart', () => {
     const fixture = boot({
-      change: { before: BEFORE, settlement: null },
+      change: { before: BEFORE, settlement: null, message: '' },
       after: { ...BEFORE, totalCents: 4730 },
     });
     buttons(fixture)[1]?.click();

@@ -342,6 +342,10 @@ import { PrismaOrderRepository } from "./infrastructure/prisma-order.repository.
 import { CompanyOrdersController } from "./http/company-orders.controller.js";
 import { AdminCatalogController } from "./http/admin-catalog.controller.js";
 import { AdminOrderDraftsController } from "./http/admin-order-drafts.controller.js";
+import { AdminOpenShopCartsController } from "./http/admin-open-shop-carts.controller.js";
+import { ListOpenShopCartsHandler } from "./application/queries/list-open-shop-carts.handler.js";
+import { CartOwnersReader } from "./domain/ports/cart-owners.reader.js";
+import { PrismaCartOwnersReader } from "./infrastructure/prisma-cart-owners.reader.js";
 import { AdminOfferedPickupsController } from "./http/admin-offered-pickups.controller.js";
 import { MyPickupAddressesController } from "./http/my-pickup-addresses.controller.js";
 import { ListCustomerPickupsHandler } from "./application/queries/list-customer-pickups.handler.js";
@@ -464,6 +468,7 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     AdminOrderMailsController,
     AdminProductionController,
     AdminOrderDraftsController,
+    AdminOpenShopCartsController,
     // Les points de retrait par clientèle (2026-10-15) : la caisse les filtre,
     // la liste aussi — client reconnu, et équipe pour un client choisi.
     AdminOfferedPickupsController,
@@ -791,6 +796,7 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     QuoteMyShopCartHandler,
     GetOrderDraftHandler,
     ListOrderDraftSummariesHandler,
+    ListOpenShopCartsHandler,
     SaveOrderDraftHandler,
     DiscardOrderDraftHandler,
     { provide: OrderGuardReader, useClass: PrismaOrderGuardReader },
@@ -845,6 +851,7 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     { provide: GuestBuyerRegistrar, useClass: PrismaGuestBuyerRegistrar },
     { provide: GuestOrderNoticeReader, useClass: PrismaGuestOrderNoticeReader },
     { provide: OrderDraftRepository, useClass: PrismaOrderDraftRepository },
+    { provide: CartOwnersReader, useClass: PrismaCartOwnersReader },
     { provide: OrderReader, useClass: PrismaOrderReader },
     { provide: AdminOrderListReader, useClass: PrismaAdminOrderListReader },
     { provide: AdminOrderAuthorReader, useClass: PrismaAdminOrderAuthorReader },

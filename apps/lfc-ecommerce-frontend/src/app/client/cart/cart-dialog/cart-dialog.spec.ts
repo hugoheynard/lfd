@@ -933,6 +933,16 @@ describe('le panier fait accepter les CGV', () => {
     expect(bouton(fixture)?.disabled).toBe(false);
   });
 
+  /** Une commande interne accepte les CGV d'office (Hugo, 2026-12-04). */
+  it('un payeur interne ne voit pas la case, et son bouton reste actif', () => {
+    const fixture = boot({ auth: RECONNU, cgv: true, inHousePayer: true });
+
+    expect(caseCgv(fixture)).toBeNull();
+    expect(
+      el(fixture).querySelector<HTMLButtonElement>('button[data-settle-in-house]')?.disabled,
+    ).toBe(false);
+  });
+
   /**
    * Hugo (lot A5, 2026-10-26) : la case est une rangée à part, juste sous
    * « Vider le panier » — dans le corps, après le décompte, plus dans le pied.

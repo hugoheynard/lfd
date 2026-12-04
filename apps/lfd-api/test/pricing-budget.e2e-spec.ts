@@ -726,8 +726,13 @@ describe("l'estimation de la saisie", () => {
  * les lignes lues deux fois, les SKU d'opération, le classement et l'heure
  * limite (cinq lectures) deviennent les numéros, les réservations de la
  * société, les articles et l'heure limite (quatre).
+ *
+ * 🔴 **De 19 à 20 le 2026-12-04** (Hugo, commande interne depuis la
+ * boutique) : le devis lit le payeur, comme la passation, pour prédire le
+ * total d'un de nos restaurants (0 €). Une lecture constante — sans elle, la
+ * garde du total vu refusait chaque commande interne.
  */
-const COLD_COMPANY_QUOTE_OPS = 19;
+const COLD_COMPANY_QUOTE_OPS = 20;
 
 describe("le devis d'une société, un jour choisi", () => {
   async function seedBuyer(): Promise<string> {

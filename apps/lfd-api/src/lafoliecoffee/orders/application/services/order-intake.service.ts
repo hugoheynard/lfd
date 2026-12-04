@@ -18,6 +18,8 @@ import { ActiveOrderOpeningExemptions } from "../../../order-opening/domain/port
 import { OrderOpeningReader } from "../../../order-opening/domain/ports/order-opening.reader.js";
 import { OrdersClosedForAudienceError } from "../../domain/errors/orders-closed-for-audience.error.js";
 import { ServiceDayBeforeFirstOrderableDayError } from "../../domain/errors/service-day-before-first-orderable-day.error.js";
+import { OrderPayerReader } from "../../domain/ports/order-payer.reader.js";
+import { orderPayerInHouseOf } from "../../domain/services/order-payer.js";
 import { OrderRecipientReader } from "../../domain/ports/order-recipient.reader.js";
 import { OrderSalesTermsReader } from "../../domain/ports/order-sales-terms.reader.js";
 import { ensureSalesTermsAccepted } from "../../domain/services/sales-terms-acceptance.js";
@@ -73,6 +75,7 @@ export class OrderIntake {
     private readonly recipients: OrderRecipientReader,
     private readonly salesTerms: OrderSalesTermsReader,
     private readonly clock: Clock,
+    private readonly payers: OrderPayerReader,
   ) {}
 
   /**
@@ -101,9 +104,26 @@ export class OrderIntake {
   ): Promise<void> {
     const standing = await this.openStandingOf(companyId, buyer);
     ensureDayAdmitted(standing, serviceDay);
+    if (accepted === null && (await this.payerInHouse(companyId))) {
+      return;
+    }
     const document = salesTermsOf(standing.audience);
     const { revision } = await this.salesTerms.inForce(document);
     ensureSalesTermsAccepted(accepted, document, revision);
+  }
+
+  /**
+   * **Une commande interne accepte les CGV d'office** (décidé par Hugo le
+   * 2026-12-04) : un de nos restaurants n'a pas à cocher la case. La commande
+   * fige quand même le texte en vigueur — `OrderDrafting` le résout sans lire
+   * la case. Même lecture du payeur et même jugement que la composition ; lue
+   * seulement quand la case manque, pour ne rien coûter au cas courant.
+   */
+  private async payerInHouse(companyId: string | null): Promise<boolean> {
+    if (companyId === null) {
+      return false;
+    }
+    return orderPayerInHouseOf(await this.payers.standingAt(companyId, this.clock.now()));
   }
 
   /**

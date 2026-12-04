@@ -36,6 +36,8 @@ import { CheckoutConsent } from './marketing/checkout-consent.service';
 import { LOYALTY_REFUSAL_PREFIX, VoucherChoice } from './cart/voucher-choice.service';
 import { ClientLocale, type LocaleCode } from './client-locale.service';
 import { ClientWorkspace } from './client-workspace.service';
+import { ClientCompany } from './client-company.service';
+import { payerIsInHouse } from '../account/settles-on-account';
 import { OrderContextStore, type ServiceChoice } from './order-context.store';
 import { OrderAdmissionStore } from './shop/order-admission.store';
 import { ShelfStockToday } from './shop/shelf-stock-today.store';
@@ -53,6 +55,8 @@ export interface SeenTotalChange {
   /** Le dernier devis AFFICHÉ au clic — celui dont le total est parti. */
   readonly before: ShopQuoteView;
   readonly settlement: OrderSettlement | null;
+  /** Le message du serveur, dit tel quel si le devis relu ne montre aucun écart. */
+  readonly message: string;
 }
 
 /** Une ligne figée : le nom et le prix du jour, pas une référence au catalogue. */
@@ -340,6 +344,7 @@ export class ClientOrders {
   private readonly reference = inject(ClientExternalOrderNumber);
   /** La case des CGV du panier : sa version part avec la commande, son refus la renouvelle. */
   private readonly salesTerms = inject(SalesTermsConsent);
+  private readonly firm = inject(ClientCompany);
   private readonly checkoutConsent = inject(CheckoutConsent);
   private readonly locale = inject(ClientLocale);
   private readonly admission = inject(OrderAdmissionStore);
@@ -355,7 +360,24 @@ export class ClientOrders {
    * voile sans être annoncé. Remis à `null` à chaque tentative.
    */
   private readonly lastRefusal = signal<string | null>(null);
-  readonly refusal = this.lastRefusal.asReadonly();
+
+  /**
+   * Le refus, ou le total refusé que le devis relu ne sait pas expliquer : le
+   * serveur compose un autre total que son propre devis, et l'encadré de
+   * l'écart (`TotalChangedCallout`) n'aurait rien à montrer. Le message du
+   * serveur se dit alors comme un refus — sans quoi le clic paraît mort.
+   */
+  readonly refusal = computed<string | null>(() => {
+    const refused = this.lastRefusal();
+    if (refused !== null) {
+      return refused;
+    }
+    const change = this.lastTotalChange();
+    if (change === null || this.cart.pricing() !== 'ready') {
+      return null;
+    }
+    return this.cart.totals().totalCents === change.before.totalCents ? change.message : null;
+  });
 
   /**
    * **La commande déjà en vol** (le serveur refuse un second envoi de la même
@@ -810,7 +832,8 @@ export class ClientOrders {
         this.locale.current(),
       ),
       // La version des CGV cochée au panier, `null` s'il n'y avait rien à cocher.
-      salesTerms: this.salesTerms.accepted(),
+      // Un payeur interne accepte les CGV d'office : le serveur les fige.
+      salesTerms: payerIsInHouse(this.firm.company()) ? null : this.salesTerms.accepted(),
       // La case des offres, seulement si elle a paru (lot C2, règle 17).
       ...this.marketingConsent(),
       // Omis sans bon, jamais `null` : le contrat le déclare facultatif.
@@ -906,7 +929,7 @@ export class ClientOrders {
     if (httpErrorCode(error) !== ORDER_TOTAL_CHANGED) {
       return false;
     }
-    this.lastTotalChange.set({ before: seen, settlement });
+    this.lastTotalChange.set({ before: seen, settlement, message: httpErrorMessage(error, '') });
     this.cart.requote();
     return true;
   }

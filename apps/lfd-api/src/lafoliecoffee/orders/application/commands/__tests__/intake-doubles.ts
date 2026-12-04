@@ -1,3 +1,5 @@
+import type { OrderPayerReader } from "../../../domain/ports/order-payer.reader.js";
+import { ownPayers } from "./payer-doubles.js";
 import {
   DEFAULT_ORDER_OPENING,
   type OrderOpeningView,
@@ -84,6 +86,8 @@ export function intakeAt(
   // L'horloge ne compte que si un premier jour commandable est posé : le test
   // qui en pose un passe la sienne, et y place ses dates relativement.
   clock: Clock = new FixedClock(new Date(0)),
+  // Chaque société paie seule et n'est pas maison, sauf payeurs décrits.
+  payers: OrderPayerReader = ownPayers(),
 ): OrderIntake {
   return new OrderIntake(
     new FixedOrderOpening(opening),
@@ -92,5 +96,6 @@ export function intakeAt(
     new FixedRecipients(emails),
     salesTerms,
     clock,
+    payers,
   );
 }

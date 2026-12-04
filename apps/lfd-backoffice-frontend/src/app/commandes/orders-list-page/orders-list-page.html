@@ -28,12 +28,12 @@
       </button>
     }
     <!-- Au téléphone, le filtre et les statistiques sur la ligne du cadrage. -->
-    @if (narrow() && !draftsTab()) {
+    @if (narrow() && !notOrdersTab()) {
       <ng-container ngProjectAs="button" *ngTemplateOutlet="filterToggle" />
     }
     <!-- La recherche et le filtre, dans le bandeau ; leur panneau reste dans
          le corps. Les brouillons n'en ont pas. -->
-    @if (!draftsTab()) {
+    @if (!notOrdersTab()) {
       <div class="ol-bar" mastheadBar>
         <fold-search
           class="ol-search"
@@ -56,8 +56,8 @@
     }
   </app-orders-list-masthead>
 
-  <!-- Les brouillons ne sont pas des commandes : ni filtres ni cadrage. -->
-  @if (!draftsTab()) {
+  <!-- Les brouillons et les paniers ne sont pas des commandes : ni filtres ni cadrage. -->
+  @if (!notOrdersTab()) {
     <!-- Les filtres restent à l'écran dans les quatre états : c'est par eux qu'on
        sort d'une liste vide ou d'un échec. -->
     <section class="ol-filters" aria-label="Filtres">
@@ -79,6 +79,8 @@
   <fold-tab-panel class="ol-panel" [tabs]="bar" [key]="tab()">
     @if (draftsTab()) {
       <app-order-drafts-list />
+    } @else if (openCartsTab()) {
+      <app-open-shop-carts-list />
     } @else {
       @switch (state()) {
         @case ('loading') {

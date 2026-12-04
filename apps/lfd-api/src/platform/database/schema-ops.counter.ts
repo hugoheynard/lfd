@@ -23,6 +23,12 @@ import { Clock } from "../time/clock.js";
 @Injectable()
 export class SchemaOpsCounter {
   private readonly counts = new Map<string, number>();
+  /**
+   * Le même compte, par modèle. Le schéma dit quel bloc consomme ; le modèle
+   * dit quelle table, et c'est elle qui désigne l'écran ou la tâche qui la
+   * relit en boucle. Borné par le nombre de modèles du schéma Prisma.
+   */
+  private readonly modelCounts = new Map<string, number>();
   private startedAt: number | null = null;
 
   constructor(private readonly clock: Clock) {}
@@ -33,6 +39,8 @@ export class SchemaOpsCounter {
     this.startedAt ??= now;
     const bucket = schemaOf(model);
     this.counts.set(bucket, (this.counts.get(bucket) ?? 0) + 1);
+    const modelKey = model ?? RAW_BUCKET;
+    this.modelCounts.set(modelKey, (this.modelCounts.get(modelKey) ?? 0) + 1);
   }
 
   /**
@@ -77,6 +85,31 @@ export class SchemaOpsCounter {
   }
 
   /**
+   * Les modèles les plus sollicités, en opérations par minute, chacun avec
+   * son schéma. Vide sous une seconde d'observation, comme {@link perMinute}.
+   */
+  modelsPerMinute(limit: number): readonly ModelOpsRate[] {
+    const minutes = this.elapsedMinutes();
+    if (minutes === null) {
+      return [];
+    }
+    return [...this.modelCounts.entries()]
+      .map(([model, operations]) => ({
+        model,
+        schema: model === RAW_BUCKET ? RAW_BUCKET : schemaOf(model),
+        operations,
+        perMinute: operations / minutes,
+      }))
+      .sort((left, right) => right.operations - left.operations)
+      .slice(0, limit);
+  }
+
+  /** L'instant de la première opération comptée, ou `null` avant elle. */
+  countingSince(): Date | null {
+    return this.startedAt === null ? null : new Date(this.startedAt);
+  }
+
+  /**
    * Minutes écoulées depuis la première opération, ou `null` tant qu'il est trop
    * tôt pour diviser. Sous une seconde, un taux serait du bruit multiplié par
    * soixante — et ce bruit-là s'afficherait comme une mesure.
@@ -97,6 +130,14 @@ const MIN_ELAPSED_MS = 1_000;
 export interface SchemaOpsCount {
   readonly schema: string;
   readonly operations: number;
+}
+
+/** Le régime d'un modèle Prisma (ou du SQL brut). */
+export interface ModelOpsRate {
+  readonly model: string;
+  readonly schema: string;
+  readonly operations: number;
+  readonly perMinute: number;
 }
 
 export interface SchemaOpsRate {

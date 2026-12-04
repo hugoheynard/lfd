@@ -18,6 +18,8 @@ import {
 } from './client-orders.fixture';
 import { loyaltyDouble, provideLoyalty, type LoyaltyDouble } from './client-loyalty.fixture';
 import { SalesTermsConsent } from './cart/sales-terms-consent.service';
+import { ClientCompany } from './client-company.service';
+import { TOMMEUSES } from './mon-compte/account.fixture';
 import { CheckoutConsent } from './marketing/checkout-consent.service';
 import { MarketingPreferences } from './marketing/marketing-preferences.service';
 import { VoucherChoice } from './cart/voucher-choice.service';
@@ -963,13 +965,92 @@ describe('passer commande — le total vu', () => {
       );
 
     expect(await placing).toBeNull();
-    expect(orders.refusal()).toBeNull();
-    expect(orders.totalChange()).toEqual({ before, settlement: 'account' });
+    expect(orders.totalChange()).toEqual({
+      before,
+      settlement: 'account',
+      message: 'Le total a changé.',
+    });
     expect(requote).toHaveBeenCalledTimes(1);
     expect(cart.isEmpty()).toBe(false);
 
     orders.dismissTotalChange();
     expect(orders.totalChange()).toBeNull();
+  });
+
+  /**
+   * Régression : le serveur composait un autre total que son propre devis ; le
+   * devis relu était identique, l'encadré de l'écart se taisait, et le clic
+   * paraissait mort à chaque essai.
+   */
+  it('au 409 « total changé » sans écart au devis relu : dit le message du serveur en refus', async () => {
+    const http = boot();
+    TestBed.inject(OrderContextStore).choice.set(AU_LABO);
+    const cart = TestBed.inject(ClientCart);
+    cart.add('VIE-001');
+    vi.spyOn(cart, 'requote').mockImplementation(() => undefined);
+    vi.spyOn(cart, 'pricing').mockReturnValue('ready');
+    const orders = TestBed.inject(ClientOrders);
+
+    const placing = orders.place('account');
+    await Promise.resolve();
+    await Promise.resolve();
+    http
+      .expectOne((r) => r.url.endsWith('/orders'))
+      .flush(
+        { code: 'orders.total_changed', message: 'Le total est passé de 55,99 € à 0,00 €.' },
+        { status: 409, statusText: 'Conflict' },
+      );
+    await placing;
+
+    expect(orders.refusal()).toBe('Le total est passé de 55,99 € à 0,00 €.');
+  });
+
+  it('au 409 « total changé » avec un écart réel : aucun refus, l’écart se montre', async () => {
+    const http = boot();
+    TestBed.inject(OrderContextStore).choice.set(AU_LABO);
+    const cart = TestBed.inject(ClientCart);
+    cart.add('VIE-001');
+    vi.spyOn(cart, 'requote').mockImplementation(() => undefined);
+    vi.spyOn(cart, 'pricing').mockReturnValue('ready');
+    const orders = TestBed.inject(ClientOrders);
+
+    const placing = orders.place('account');
+    await Promise.resolve();
+    await Promise.resolve();
+    http
+      .expectOne((r) => r.url.endsWith('/orders'))
+      .flush(
+        { code: 'orders.total_changed', message: 'Le total a changé.' },
+        { status: 409, statusText: 'Conflict' },
+      );
+    await placing;
+    const before = cart.totals();
+    vi.spyOn(cart, 'totals').mockReturnValue({ ...before, totalCents: before.totalCents + 100 });
+
+    expect(orders.refusal()).toBeNull();
+    expect(orders.totalChange()).not.toBeNull();
+  });
+
+  it('un payeur interne n’envoie aucune version de CGV : le serveur les fige d’office', async () => {
+    const http = boot();
+    TestBed.inject(OrderContextStore).choice.set(AU_LABO);
+    TestBed.inject(ClientCart).add('VIE-001');
+    vi.spyOn(TestBed.inject(SalesTermsConsent), 'accepted').mockReturnValue({
+      key: 'salesTerms',
+      revision: 3,
+    });
+    vi.spyOn(TestBed.inject(ClientCompany), 'company').mockReturnValue({
+      ...TOMMEUSES,
+      payerIsInHouse: true,
+    });
+
+    const placing = TestBed.inject(ClientOrders).place();
+    await Promise.resolve();
+    await Promise.resolve();
+    const body = sentBody(http);
+    await placing;
+
+    expect(body.salesTerms).toBeNull();
   });
 
   it('l’invité envoie aussi le total affiché', async () => {

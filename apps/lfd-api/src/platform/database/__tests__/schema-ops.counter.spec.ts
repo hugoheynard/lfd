@@ -55,6 +55,49 @@ describe("SchemaOpsCounter — un régime, pas un cumul", () => {
   });
 });
 
+describe("SchemaOpsCounter — par modèle", () => {
+  it("rend les modèles du plus sollicité au plus discret, avec leur schéma, bornés", () => {
+    const clock = new MovingClock();
+    const counter = new SchemaOpsCounter(clock);
+    for (let i = 0; i < 4; i++) {
+      counter.record("Lead");
+    }
+    counter.record("Company");
+    counter.record("Company");
+    counter.record(undefined);
+    clock.advance(60_000);
+
+    expect(counter.modelsPerMinute(2)).toEqual([
+      { model: "Lead", schema: "growth", operations: 4, perMinute: 4 },
+      { model: "Company", schema: "public", operations: 2, perMinute: 2 },
+    ]);
+    expect(counter.modelsPerMinute(10).at(-1)).toMatchObject({
+      model: RAW_BUCKET,
+      schema: RAW_BUCKET,
+    });
+  });
+
+  it("ne rend aucun modèle avant une seconde d'observation", () => {
+    const counter = new SchemaOpsCounter(new MovingClock());
+    counter.record("Company");
+
+    expect(counter.modelsPerMinute(10)).toEqual([]);
+  });
+
+  it("dit depuis quand il compte : la première opération", () => {
+    const clock = new MovingClock();
+    const counter = new SchemaOpsCounter(clock);
+    expect(counter.countingSince()).toBeNull();
+
+    const first = clock.now();
+    counter.record("Company");
+    clock.advance(30_000);
+    counter.record("Company");
+
+    expect(counter.countingSince()).toEqual(first);
+  });
+});
+
 /** Une horloge qu'on avance à la main — le temps est une donnée, pas un effet. */
 class MovingClock extends Clock {
   private current = new Date("2026-08-19T12:00:00.000Z");
