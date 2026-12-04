@@ -84,3 +84,39 @@ export interface ShopCartView extends ShopCartPayload {
 export interface ShopCartResponse {
   readonly cart: ShopCartView | null;
 }
+
+/**
+ * Une ligne d'un panier en cours, **vue du staff** : la ligne du devis, nommée.
+ *
+ * `name` vient du catalogue au moment de la lecture ; `null` quand le SKU n'y
+ * est plus servi — on montre le SKU plutôt qu'un nom inventé.
+ */
+export interface AdminOpenShopCartLineView {
+  readonly sku: string;
+  readonly name: string | null;
+  readonly quantity: number;
+  readonly saleUnit?: ShopCartPayload["lines"][number]["saleUnit"];
+}
+
+/**
+ * **Un panier pro en cours de construction**, vu du back-office : ce qu'un
+ * client compose pour sa société et n'a pas encore commandé.
+ *
+ * Seuls les paniers d'une société et non vides sont servis : le perso d'un
+ * particulier n'est pas le sujet de l'équipe, et un panier vidé n'a rien à
+ * montrer.
+ */
+export interface AdminOpenShopCartView {
+  readonly cartId: string;
+  readonly companyId: string;
+  /** Nom d'usage de la société ; `null` si elle n'est plus connue. */
+  readonly companyName: string | null;
+  /** Référence humaine courte (`C-XXXXXX`) ; `null` si la société n'est plus connue. */
+  readonly companyReference: string | null;
+  /** « Prénom Nom » de qui compose ; `null` si la fiche n'a pas de nom. */
+  readonly personName: string | null;
+  readonly lines: readonly AdminOpenShopCartLineView[];
+  readonly lineCount: number;
+  /** ISO du dernier enregistrement. */
+  readonly savedAt: string;
+}

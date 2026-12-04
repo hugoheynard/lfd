@@ -63,6 +63,7 @@ import {
 import { SitePaletteStore } from '../../shared/logistics-colors/site-palette.store';
 import { AdminOrdersService } from '../orders.service';
 import { OrderDraftsList } from '../order-drafts-list/order-drafts-list';
+import { OpenShopCartsList } from '../open-shop-carts-list/open-shop-carts-list';
 import { OrdersTable } from '../orders-table/orders-table';
 import { PointedOrders } from '../orders-table/pointed-orders';
 import { tableSortOf } from '../orders-table/orders-table-sort';
@@ -110,6 +111,7 @@ const TABS: readonly FoldTabItem<OrdersPageTab>[] = [
   { key: 'orders', label: 'Commandes', icon: 'shopping-cart' },
   { key: 'drafts', label: 'Brouillons', icon: 'edit' },
   { key: 'abandoned_attempts', label: 'Tentatives abandonnées', icon: 'credit-card' },
+  { key: 'open_carts', label: 'Paniers en cours', icon: 'shopping-cart' },
 ];
 
 /**
@@ -128,8 +130,16 @@ const TO_REVIEW_TAB = {
  * une saisie mise de côté n'en est pas une (Hugo, 2026-11-21) : il ne passe
  * ni par les filtres ni par `GET /admin/orders`.
  */
-type OrdersPageTab = OrderListTab | typeof DRAFTS_TAB | typeof PAYMENT_FAILED_TAB;
+type OrdersPageTab =
+  OrderListTab | typeof DRAFTS_TAB | typeof OPEN_CARTS_TAB | typeof PAYMENT_FAILED_TAB;
 const DRAFTS_TAB = 'drafts';
+
+/**
+ * « Paniers en cours » (Hugo, 2026-12-04) : ce que les clients pro composent
+ * dans la boutique sans l'avoir commandé. Comme les brouillons, ce ne sont pas
+ * des commandes : ni filtres, ni `GET /admin/orders`.
+ */
+const OPEN_CARTS_TAB = 'open_carts';
 
 /** La largeur de la feuille des filtres ; au téléphone, elle prend l'écran. */
 const FILTERS_SHEET_WIDTH = 490;
@@ -233,6 +243,7 @@ function sameFilters(left: OrderListFilters, right: OrderListFilters): boolean {
     FoldSearchComponent,
     FoldTabPanelComponent,
     OrderDraftsList,
+    OpenShopCartsList,
     FoldTabsComponent,
     OrdersListMasthead,
     OrdersTable,
@@ -462,11 +473,18 @@ export class OrdersListPage {
   protected readonly paymentFailedCount = signal<number | null>(null);
   /** L'onglet des brouillons : ni filtres, ni tableau des commandes. */
   protected readonly draftsTab = computed(() => this.view() === DRAFTS_TAB);
+  /** L'onglet des paniers en cours : pas plus de filtres que les brouillons. */
+  protected readonly openCartsTab = computed(() => this.view() === OPEN_CARTS_TAB);
+  /** Un onglet qui n'est pas une liste de commandes : ni filtres, ni cadrage. */
+  protected readonly notOrdersTab = computed(() => this.draftsTab() || this.openCartsTab());
   /** La liste de commandes affichée — celle des filtres, hors brouillons. */
   private readonly listTab = computed<OrderListTab>(() => this.filters().view ?? 'orders');
   protected readonly tab = computed<OrdersPageTab>(() => {
     if (this.draftsTab()) {
       return DRAFTS_TAB;
+    }
+    if (this.openCartsTab()) {
+      return OPEN_CARTS_TAB;
     }
     const list = this.listTab();
     return list === 'orders' && this.filters().paymentStatus === 'failed'
@@ -499,7 +517,7 @@ export class OrdersListPage {
     effect(() => {
       const filters = this.filters();
       const page = this.currentPage();
-      if (this.draftsTab()) {
+      if (this.notOrdersTab()) {
         return;
       }
       untracked(() => void this.load(filters, page));
@@ -757,10 +775,10 @@ export class OrdersListPage {
     if (this.tab() === DRAFTS_TAB) {
       void this.countDrafts();
     }
-    if (tab === DRAFTS_TAB) {
+    if (tab === DRAFTS_TAB || tab === OPEN_CARTS_TAB) {
       void this.router.navigate([], {
         relativeTo: this.route,
-        queryParams: { view: DRAFTS_TAB },
+        queryParams: { view: tab },
         replaceUrl: true,
       });
       return;
