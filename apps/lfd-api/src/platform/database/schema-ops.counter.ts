@@ -128,6 +128,8 @@ const DEFAULT_SCHEMA = "public";
 const NON_PUBLIC_SCHEMA_OF_MODEL: Readonly<Record<string, string>> = {
   ActivityEvent: "growth",
   LeadScore: "growth",
+  // La société émettrice : son propre schéma, sans métier de l'application.
+  LegalEntity: "legal_entities",
   Lead: "growth",
   MarketNafCode: "growth",
   MarketZone: "growth",
