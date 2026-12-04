@@ -11,6 +11,7 @@ import {
   PrismaReachableStaff,
   PrismaStaffContacts,
 } from "./infrastructure/prisma-staff-contacts.js";
+import { StaffAuthorIndex } from "./infrastructure/staff-author-index.js";
 import { PrismaStaffPermissionHolders } from "./infrastructure/prisma-staff-permission-holders.js";
 
 /**
@@ -36,6 +37,7 @@ import { PrismaStaffPermissionHolders } from "./infrastructure/prisma-staff-perm
 @Global()
 @Module({
   providers: [
+    StaffAuthorIndex,
     { provide: StaffAuthorDirectory, useClass: PrismaStaffAuthorDirectory },
     { provide: StaffAuthorReferences, useClass: PrismaStaffAuthorReferences },
     { provide: StaffPermissionHolders, useClass: PrismaStaffPermissionHolders },
@@ -43,6 +45,7 @@ import { PrismaStaffPermissionHolders } from "./infrastructure/prisma-staff-perm
     { provide: ReachableStaff, useClass: PrismaReachableStaff },
   ],
   exports: [
+    StaffAuthorIndex,
     StaffAuthorDirectory,
     StaffAuthorReferences,
     StaffPermissionHolders,

@@ -170,6 +170,10 @@ const ADMITTED = new Map([
   ],
   [
     `${STAFF_DIR}directory/infrastructure/prisma-staff-author-directory.ts`,
+    "rassemble les `sub` sous lesquels une fiche a écrit — la lecture tolérante du plan, D4",
+  ],
+  [
+    `${STAFF_DIR}directory/infrastructure/staff-author-index.ts`,
     "nomme un acte écrit sous un `sub` (ancien ou actuel) — la lecture tolérante du plan, D4",
   ],
   [

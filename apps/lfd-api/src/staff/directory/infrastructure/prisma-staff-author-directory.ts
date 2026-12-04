@@ -1,89 +1,33 @@
 import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";
-import {
-  HELD_ROLE_SELECT,
-  heldRoleKey,
-  heldRoleLabel,
-  type HeldRoleRow,
-} from "../../permissions/infrastructure/held-role.js";
+import { heldRoleKey, heldRoleLabel } from "../../permissions/infrastructure/held-role.js";
 import {
   StaffAuthorDirectory,
   StaffAuthorReferences,
   StaffAuthors,
   type StaffAuthor,
 } from "../domain/staff-author-directory.js";
-
-const AUTHOR_SELECT = {
-  id: true,
-  firstName: true,
-  lastName: true,
-  ...HELD_ROLE_SELECT,
-  jobTitle: true,
-  auth0Id: true,
-} as const;
-
-interface AuthorRow extends HeldRoleRow {
-  readonly id: string;
-  readonly firstName: string;
-  readonly lastName: string;
-  readonly jobTitle: string;
-  readonly auth0Id: string | null;
-}
+import { type AuthorRow, StaffAuthorIndex } from "./staff-author-index.js";
 
 /**
- * Adaptateur de {@link StaffAuthorDirectory} : deux lectures quel que soit le
- * nombre de références, zéro compris — la table des `sub`, puis les fiches.
- *
- * L'ordre de résolution est celui du port, et il compte quand deux formes se
- * recouvrent : l'**id** de fiche d'abord, puis la **table des `sub`** (le lien
- * que la base a elle-même établi), puis l'`auth0_id` — qui couvre une liaison
- * écrite par une instance antérieure à la table.
+ * Adaptateur de {@link StaffAuthorDirectory} : résout dans l'index gardé en
+ * mémoire ({@link StaffAuthorIndex}), qui ne relit la base qu'à son échéance
+ * ou pour une référence jamais vue.
  */
 @Injectable()
 export class PrismaStaffAuthorDirectory extends StaffAuthorDirectory {
-  constructor(private readonly prisma: PrismaService) {
+  constructor(private readonly index: StaffAuthorIndex) {
     super();
   }
 
   async identify(references: readonly (string | null)[]): Promise<StaffAuthors> {
-    const wanted = distinct(references);
-    // PAS de raccourci sur une liste vide, et c'est voulu : le coût d'une vue
-    // ne doit pas dépendre de ce qu'elle contient. Sans quoi une fiche client
-    // AVEC mercuriale coûte deux lectures de plus que la même SANS — ce que
-    // `pricing-budget.e2e-spec.ts` interdit (« ne coûte pas plus cher parce que
-    // le client a une mercuriale »). Deux lectures par vue, toujours.
-    const aliases = await this.prisma.staffSubjectAlias.findMany({
-      where: { sub: { in: wanted } },
-      select: { sub: true, staffUserId: true },
-    });
-    const rows: readonly AuthorRow[] = await this.prisma.staffUser.findMany({
-      where: {
-        OR: [
-          { id: { in: [...wanted, ...aliases.map((alias) => alias.staffUserId)] } },
-          { auth0Id: { in: wanted } },
-        ],
-      },
-      select: AUTHOR_SELECT,
-    });
-    const byId = new Map(rows.map((row) => [row.id, row]));
-    const bySub = new Map(
-      rows.flatMap((row) => (row.auth0Id === null ? [] : [[row.auth0Id, row]])),
+    const rows = await this.index.rowsFor(distinct(references));
+    return new StaffAuthors(
+      new Map(
+        [...rows].map(([reference, row]): [string, StaffAuthor] => [reference, toAuthor(row)]),
+      ),
     );
-    const aliasOf = new Map(aliases.map((alias) => [alias.sub, alias.staffUserId]));
-
-    const found = new Map<string, StaffAuthor>();
-    for (const reference of wanted) {
-      const aliased = aliasOf.get(reference);
-      const row =
-        byId.get(reference) ??
-        (aliased === undefined ? undefined : byId.get(aliased)) ??
-        bySub.get(reference);
-      if (row !== undefined) {
-        found.set(reference, toAuthor(row));
-      }
-    }
-    return new StaffAuthors(found);
   }
 }
 

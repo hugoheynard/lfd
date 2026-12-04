@@ -1,5 +1,6 @@
 import { Logger, Module, type OnModuleInit } from "@nestjs/common";
 
+import { StaffCaches } from "./staff-caches.js";
 import { AppConfig } from "../platform/config/app-config.js";
 import { StartupReport } from "../platform/startup/startup-report.service.js";
 import { GetStaffMeHandler } from "./directory/application/get-staff-me.handler.js";
@@ -86,9 +87,9 @@ import {
     // racine de composition qui le relie au port (cf. `StaffAccessModule`).
     PrismaStaffAccessResolver,
     StaffEntryRefusal,
-    // Le resolver EST le cache : il n'y en a qu'un, et l'annuaire ne le connaît
-    // que par ce port étroit — il ne sait ni sa clé, ni sa durée de vie.
-    { provide: StaffAccessCache, useExisting: PrismaStaffAccessResolver },
+    // Deux caches s'oublient ensemble (`StaffCaches`) : l'accès et l'index des
+    // auteurs. L'annuaire ne les connaît que par ce port étroit.
+    { provide: StaffAccessCache, useClass: StaffCaches },
     ListStaffUsersHandler,
     GetStaffMeHandler,
     UpdateStaffNavPrefsHandler,
