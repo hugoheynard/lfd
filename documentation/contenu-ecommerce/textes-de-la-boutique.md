@@ -4,7 +4,7 @@
 >
 > La base de la reformulation (plan [`plan-textes-de-la-boutique.md`](plan-textes-de-la-boutique.md), §7 bis). Il dit le texte **du code**. `∅` : la clé manque dans cette langue ; `_(vide)_` : elle y vaut la chaîne vide.
 
-## Sommaire — 2127 textes
+## Sommaire — 2132 textes
 
 Clés présentes dans une langue et absentes d'une autre : 0.
 
@@ -14,7 +14,7 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [Accueil public — le visiteur sans compte](#espace-accueilpublic) | `accueilPublic` | 65 |
 | [Accueil pro public — le professionnel sans compte (/pro)](#espace-prolanding) | `proLanding` | 30 |
 | [Accueil — l'en-tête de bienvenue](#espace-hero) | `hero` | 4 |
-| [Accueil — les portes d'entrée](#espace-doors) | `doors` | 23 |
+| [Accueil — les portes d'entrée](#espace-doors) | `doors` | 28 |
 | [Accueil — la carte d'événement](#espace-event) | `event` | 5 |
 | [Connexion et création de compte](#espace-signup) | `signup` | 24 |
 | [Commander — l'écran d'entrée de la commande](#espace-commande) | `commande` | 39 |
@@ -54,7 +54,7 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [Les cases des e-mails marketing, « Mes e-mails » et le pied de page](#espace-marketingconsent) | `marketingConsent` | 29 |
 | [Les documents légaux](#espace-legaldocument) | `legalDocument` | 14 |
 | [Le suivi des corrections d’accessibilité — sous la déclaration](#espace-accessibilityfollowup) | `accessibilityFollowUp` | 28 |
-| **Total** | | **2127** |
+| **Total** | | **2132** |
 
 ## Le parcours de commande
 
@@ -188,7 +188,7 @@ Source : `fr.ts · en.ts · it.ts` · 4 textes.
 
 ### Accueil — les portes d'entrée — `doors`
 
-Source : `fr.ts · en.ts · it.ts` · 23 textes.
+Source : `fr.ts · en.ts · it.ts` · 28 textes.
 
 | Clé | FR | EN | IT | Variables |
 | --- | --- | --- | --- | --- |
@@ -205,6 +205,11 @@ Source : `fr.ts · en.ts · it.ts` · 23 textes.
 | `doors.firstTitle` | Première visite ? | First time ? | Prima volta ? |  |
 | `doors.firstSub` | Prénom, e-mail, téléphone | First name, email, phone | Nome, e-mail, telefono |  |
 | `doors.signInLead` | Reprenez par le chemin que vous avez choisi en ouvrant votre compte. | Continue the way you chose when you opened your account. | Riprendi dal metodo che hai scelto aprendo il tuo account. |  |
+| `doors.lastSignIn` | Dernière connexion sur cet appareil : | Last sign-in on this device: | Ultimo accesso su questo dispositivo: |  |
+| `doors.lastSignInGoogle` | Google | Google | Google |  |
+| `doors.lastSignInFacebook` | Facebook | Facebook | Facebook |  |
+| `doors.lastSignInEmailCode` | code par e-mail | email code | codice via e-mail |  |
+| `doors.lastSignInPassword` | mot de passe | password | password |  |
 | `doors.signInSubmit` | Recevoir un code | Get a code | Ricevi un codice |  |
 | `doors.usePassword` | Utiliser un mot de passe | Use a password | Usa una password |  |
 | `doors.switchLabel` | Type de compte | Account type | Tipo di account |  |

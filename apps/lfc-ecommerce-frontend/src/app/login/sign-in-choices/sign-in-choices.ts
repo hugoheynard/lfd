@@ -2,13 +2,15 @@ import {
   ChangeDetectionStrategy,
   Component,
   inject,
+  computed,
   input,
   linkedSignal,
   output,
 } from '@angular/core';
-import { FoldButtonComponent, FoldInputComponent } from 'fold-ng';
+import { FoldButtonComponent, FoldCalloutComponent, FoldInputComponent } from 'fold-ng';
 
 import { AuthFacade } from '../../auth/auth.facade';
+import { readLastSignIn, type SignInMethod } from '../../auth/last-sign-in';
 import { ClientCopyService } from '../../client/copy/client-copy.service';
 import { ClientFeatureAccess } from '../../client/feature-access/client-feature-access.service';
 import { RuleOu } from '../accueil-page/rule-ou/rule-ou';
@@ -31,7 +33,7 @@ import { RuleOu } from '../accueil-page/rule-ou/rule-ou';
 @Component({
   selector: 'app-sign-in-choices',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FoldButtonComponent, FoldInputComponent, RuleOu],
+  imports: [FoldButtonComponent, FoldCalloutComponent, FoldInputComponent, RuleOu],
   templateUrl: './sign-in-choices.html',
   styleUrl: './sign-in-choices.scss',
 })
@@ -46,6 +48,29 @@ export class SignInChoices {
   protected readonly t = inject(ClientCopyService).t;
   protected readonly facebookShown = inject(ClientFeatureAccess).facebookLoginShown;
   private readonly auth = inject(AuthFacade);
+
+  /**
+   * Le moyen qui a ouvert le compte la dernière fois sur cet appareil — lu une
+   * fois, à l'affichage : il ne change pas tant que les choix sont à l'écran.
+   */
+  protected readonly lastSignIn: SignInMethod | null = readLastSignIn();
+
+  /** Son nom, dans la langue choisie ; `null` quand on ne le sait pas. */
+  protected readonly lastSignInWord = computed(() => {
+    const doors = this.t().doors;
+    switch (this.lastSignIn) {
+      case 'google':
+        return doors.lastSignInGoogle;
+      case 'facebook':
+        return doors.lastSignInFacebook;
+      case 'emailCode':
+        return doors.lastSignInEmailCode;
+      case 'password':
+        return doors.lastSignInPassword;
+      case null:
+        return null;
+    }
+  });
 
   /** `linkedSignal` : un `input` n'est pas lisible au constructeur. */
   protected readonly typed = linkedSignal(() => this.email());

@@ -72,6 +72,10 @@ export const KEPT_ON_SIGN_OUT: readonly KeyRule[] = [
   // s'effacent eux-mêmes une fois affichés, et la session d'onglet les borne.
   exact('lfc-invitation-expired'),
   exact('lfc-identity-link-required'),
+  // Le moyen de la dernière session acceptée (`auth/last-sign-in.ts`) : c'est
+  // APRÈS la sortie qu'il sert, au-dessus des choix de connexion. Un nom de
+  // connexion (« google-oauth2 »), ni adresse ni identifiant.
+  exact('lfc-last-sign-in'),
   // L'état « déconnecté » du bypass dev (`auth/auth.facade.ts`), que la
   // déconnexion elle-même pose.
   exact('lfc-dev-signed-out'),

@@ -808,6 +808,41 @@
           "variables": []
         },
         {
+          "key": "doors.lastSignIn",
+          "fr": "Dernière connexion sur cet appareil :",
+          "en": "Last sign-in on this device:",
+          "it": "Ultimo accesso su questo dispositivo:",
+          "variables": []
+        },
+        {
+          "key": "doors.lastSignInGoogle",
+          "fr": "Google",
+          "en": "Google",
+          "it": "Google",
+          "variables": []
+        },
+        {
+          "key": "doors.lastSignInFacebook",
+          "fr": "Facebook",
+          "en": "Facebook",
+          "it": "Facebook",
+          "variables": []
+        },
+        {
+          "key": "doors.lastSignInEmailCode",
+          "fr": "code par e-mail",
+          "en": "email code",
+          "it": "codice via e-mail",
+          "variables": []
+        },
+        {
+          "key": "doors.lastSignInPassword",
+          "fr": "mot de passe",
+          "en": "password",
+          "it": "password",
+          "variables": []
+        },
+        {
           "key": "doors.signInSubmit",
           "fr": "Recevoir un code",
           "en": "Get a code",

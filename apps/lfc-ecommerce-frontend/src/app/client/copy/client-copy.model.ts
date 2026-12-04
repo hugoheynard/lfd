@@ -332,6 +332,16 @@ export interface ClientCopy {
      */
     readonly signInLead: string;
     /**
+     * Le rappel du moyen qui a ouvert le compte la dernière fois, SUR CET
+     * APPAREIL (`auth/last-sign-in.ts`) — suivi du nom du moyen. Il ne promet
+     * rien sur les autres moyens : il dit seulement ce qui a marché ici.
+     */
+    readonly lastSignIn: string;
+    readonly lastSignInGoogle: string;
+    readonly lastSignInFacebook: string;
+    readonly lastSignInEmailCode: string;
+    readonly lastSignInPassword: string;
+    /**
      * L'action du dialogue — elle mène à l'écran d'Auth0, elle ne connecte pas.
      * Depuis le 2026-10-09, elle part sur la connexion par code e-mail.
      */

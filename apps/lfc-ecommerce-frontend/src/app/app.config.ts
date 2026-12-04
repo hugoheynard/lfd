@@ -16,6 +16,7 @@ import { ShelfRefreshOnReturn } from './client/shop/shelf-refresh-on-return.serv
 import { workspaceInterceptor } from './client/client-workspace.interceptor';
 import { sessionExpiredInterceptor } from './auth/session-expired';
 import { identityConflictInterceptor } from './auth/identity-conflict';
+import { lastSignInInterceptor } from './auth/last-sign-in';
 import { invitationExpiredInterceptor } from './auth/invitation-expired';
 import { refusedIntentKeyInterceptor } from './client/gesture-intents';
 import { ADDRESS_WRITER, LFD_NOTIFY } from '@lfd/b2b-ui/panel';
@@ -69,6 +70,7 @@ export const appConfig: ApplicationConfig = {
         // Après l'espace : il lit l'en-tête posé pour savoir quel espace est refusé.
         workspaceUnreachableInterceptor,
         identityConflictInterceptor,
+        lastSignInInterceptor,
         invitationExpiredInterceptor,
         sessionExpiredInterceptor,
         refusedIntentKeyInterceptor,

@@ -195,10 +195,12 @@
   <!-- LE COMPTE QUI EXISTE DÉJÀ : une connexion Google a été refusée, parce que
        son adresse porte un compte (plan `plan-connexion-sociale.md`). La
        personne a été sortie ; cet avis lui dit pourquoi et par où revenir. -->
-  @if (identityConflict.pending() && !recognised()) {
+  @if (identityConflict.pending() !== null && !recognised()) {
     <div class="shell-notice">
       <fold-callout variant="warning">
-        {{ t().chrome.identityConflict }}
+        <!-- Le message de l'API nomme le moyen par lequel le compte se connecte ;
+             la phrase générale n'est qu'un repli, quand il n'est pas arrivé. -->
+        {{ identityConflict.pending() || t().chrome.identityConflict }}
         <button
           actions
           foldButton

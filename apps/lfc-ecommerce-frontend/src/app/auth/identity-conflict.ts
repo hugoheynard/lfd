@@ -1,7 +1,7 @@
 import { HttpErrorResponse, type HttpInterceptorFn } from '@angular/common/http';
 import { inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { httpErrorCode } from '@lfd/endpoints';
+import { httpErrorCode, httpErrorMessage } from '@lfd/endpoints';
 import { catchError, throwError } from 'rxjs';
 
 import { AuthFacade } from './auth.facade';
@@ -9,10 +9,9 @@ import { AuthFacade } from './auth.facade';
 /**
  * Le code que l'API rend quand une connexion — Google, code e-mail, mot de
  * passe — arrive sous l'adresse d'un compte qui se connecte par un AUTRE moyen
- * (`AccountExistsUnderAnotherSignInError` ; Google seulement jusqu'au
- * 2026-10-09). Le message de l'API nomme ce moyen ; l'avis d'ici invite à
- * « reprendre ce chemin » sans le nommer, l'enveloppe d'erreur ne portant que
- * des nombres publiables.
+ * (`AccountExistsUnderAnotherSignInError`). Le message de l'API NOMME ce
+ * moyen (« il se connecte avec Google ») : c'est lui que l'avis affiche, sans
+ * quoi la personne doit essayer les trois au hasard.
  */
 export const IDENTITY_LINK_REQUIRED = 'account.identity.link_required';
 
@@ -38,26 +37,33 @@ export class IdentityConflictNotice {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly raisedHere = signal(false);
 
-  /** L'avis est à montrer. */
-  readonly pending = signal(this.browser && readNotice());
+  /**
+   * L'avis à montrer, ou `null`. La chaîne vide est un avis sans message du
+   * serveur : l'écran met alors sa phrase générale.
+   *
+   * Le message est celui de l'API, en français quelle que soit la langue
+   * choisie, comme l'avis d'invitation expirée : l'enveloppe d'erreur ne
+   * porte pas le moyen sous une forme qu'on pourrait traduire ici.
+   */
+  readonly pending = signal<string | null>(this.browser ? readNotice() : null);
 
   /**
    * Pose l'avis. Rend `true` la PREMIÈRE fois seulement : plusieurs requêtes
    * partent au chargement, et une seule doit déclencher la sortie.
    */
-  raise(): boolean {
+  raise(message: string): boolean {
     if (this.raisedHere()) {
       return false;
     }
     this.raisedHere.set(true);
-    writeNotice(true);
-    this.pending.set(true);
+    writeNotice(message);
+    this.pending.set(message);
     return true;
   }
 
   dismiss(): void {
-    writeNotice(false);
-    this.pending.set(false);
+    writeNotice(null);
+    this.pending.set(null);
   }
 }
 
@@ -74,7 +80,7 @@ export const identityConflictInterceptor: HttpInterceptorFn = (request, next) =>
       if (
         error instanceof HttpErrorResponse &&
         httpErrorCode(error) === IDENTITY_LINK_REQUIRED &&
-        notice.raise()
+        notice.raise(httpErrorMessage(error, ''))
       ) {
         auth.logout();
       }
@@ -83,18 +89,18 @@ export const identityConflictInterceptor: HttpInterceptorFn = (request, next) =>
   );
 };
 
-function readNotice(): boolean {
+function readNotice(): string | null {
   try {
-    return sessionStorage.getItem(NOTICE_KEY) === '1';
+    return sessionStorage.getItem(NOTICE_KEY);
   } catch {
-    return false;
+    return null;
   }
 }
 
-function writeNotice(on: boolean): void {
+function writeNotice(message: string | null): void {
   try {
-    if (on) {
-      sessionStorage.setItem(NOTICE_KEY, '1');
+    if (message !== null) {
+      sessionStorage.setItem(NOTICE_KEY, message);
     } else {
       sessionStorage.removeItem(NOTICE_KEY);
     }

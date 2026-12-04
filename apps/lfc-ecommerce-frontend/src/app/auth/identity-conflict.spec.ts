@@ -34,11 +34,12 @@ describe('identityConflictInterceptor', () => {
     sessionStorage.clear();
   });
 
-  function refuse(url: string, code: string): Promise<unknown> {
+  const GOOGLE_REFUSAL =
+    'Un compte existe déjà avec cette adresse, et il se connecte avec Google. Reprenez ce chemin.';
+
+  function refuse(url: string, code: string, message = GOOGLE_REFUSAL): Promise<unknown> {
     const call = firstValueFrom(http.get(url)).catch((error: unknown) => error);
-    backend
-      .expectOne(url)
-      .flush({ code, message: 'refus' }, { status: 409, statusText: 'Conflict' });
+    backend.expectOne(url).flush({ code, message }, { status: 409, statusText: 'Conflict' });
     return call;
   }
 
@@ -50,8 +51,25 @@ describe('identityConflictInterceptor', () => {
     await refuse('/me', IDENTITY_LINK_REQUIRED);
 
     expect(logouts).toBe(1);
-    expect(TestBed.inject(IdentityConflictNotice).pending()).toBe(true);
-    expect(sessionStorage.getItem('lfc-identity-link-required')).toBe('1');
+    expect(TestBed.inject(IdentityConflictNotice).pending()).toBe(GOOGLE_REFUSAL);
+    expect(sessionStorage.getItem('lfc-identity-link-required')).toBe(GOOGLE_REFUSAL);
+  });
+
+  /**
+   * Régression : l'avis citait les trois moyens au lieu de celui du compte, et
+   * un client a dû appeler pour savoir lequel reprendre (2026-12-04).
+   */
+  it('🔴 garde le message de l’API, qui nomme le moyen du compte existant', async () => {
+    await refuse('/me', IDENTITY_LINK_REQUIRED);
+
+    expect(TestBed.inject(IdentityConflictNotice).pending()).toContain('avec Google');
+  });
+
+  it('pose un avis vide quand l’API n’a pas rendu de message', async () => {
+    await refuse('/me', IDENTITY_LINK_REQUIRED, '');
+
+    expect(logouts).toBe(1);
+    expect(TestBed.inject(IdentityConflictNotice).pending()).toBe('');
   });
 
   it('ne fait sortir qu’une fois, même si plusieurs écrans prennent le refus', async () => {
@@ -65,7 +83,7 @@ describe('identityConflictInterceptor', () => {
     await refuse('/orders', 'order.cutoff.passed');
 
     expect(logouts).toBe(0);
-    expect(TestBed.inject(IdentityConflictNotice).pending()).toBe(false);
+    expect(TestBed.inject(IdentityConflictNotice).pending()).toBeNull();
   });
 
   it('rend l’erreur à l’écran qui attendait la réponse', async () => {
@@ -80,7 +98,7 @@ describe('identityConflictInterceptor', () => {
 
     notice.dismiss();
 
-    expect(notice.pending()).toBe(false);
+    expect(notice.pending()).toBeNull();
     expect(sessionStorage.getItem('lfc-identity-link-required')).toBeNull();
   });
 });
