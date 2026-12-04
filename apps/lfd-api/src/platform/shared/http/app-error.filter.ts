@@ -1,4 +1,5 @@
 import { Catch, HttpException, HttpStatus, Logger } from "@nestjs/common";
+import { captureException } from "@sentry/nestjs";
 import type { ArgumentsHost, ExceptionFilter } from "@nestjs/common";
 import type { Response } from "express";
 
@@ -30,6 +31,10 @@ const STATUS_BY_CATEGORY: Record<ErrorCategory, HttpStatus> = {
  * 2. `HttpException` de Nest (401 du guard, 404 de route…) — on laisse passer son statut.
  * 3. Tout le reste — filet technique 500, tracé, détail masqué.
  *
+ * Les 500 (technique et inconnue) partent aussi à Sentry : un incident s'y lit
+ * avec sa route et sa pile. Sentry éteint (sans `SENTRY_DSN`), l'appel ne
+ * fait rien.
+ *
  * **Hors production**, les 500 (technical + inconnues) portent en plus un champ
  * `detail` avec la cause réelle — pour la lire dans l'onglet réseau sans ouvrir
  * les logs serveur. Le `message` reste neutre dans les deux cas : `detail` est un
@@ -57,6 +62,7 @@ export class AppErrorFilter implements ExceptionFilter {
     }
 
     // Inconnue : jamais de fuite. On trace le détail, on renvoie un message neutre.
+    captureException(exception);
     this.logger.error(
       "internal.unexpected — erreur non catégorisée",
       exception instanceof Error ? exception.stack : String(exception),
@@ -77,6 +83,7 @@ export class AppErrorFilter implements ExceptionFilter {
 
     // Une erreur technique est un incident : elle se trace, et son détail ne sort pas.
     if (error.category === "technical") {
+      captureException(error);
       this.logger.error(`${error.code} — ${error.message}`, error.stack);
     }
 

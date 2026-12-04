@@ -89,6 +89,10 @@
       "class": "local",
       "reason": "Recadrage et réencodage d'images en mémoire (libvips), aucun appel."
     },
+    "@sentry/nestjs": {
+      "class": "local",
+      "reason": "Sentry met erreurs et traces en file et les envoie hors de la requête, par son propre transport : aucun appel ne part pendant l'appel qui le déclenche, donc jamais dans une transaction."
+    },
     "stripe": { "class": "network", "reason": "Le SDK Stripe appelle l'API Stripe." },
     "ulid": { "class": "local", "reason": "Fabrique d'identifiants." },
     "uuid": { "class": "local", "reason": "Fabrique d'identifiants." },

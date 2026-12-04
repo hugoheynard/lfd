@@ -59,4 +59,7 @@ ARG APP_REVISION=""
 ENV APP_REVISION=$APP_REVISION
 COPY --from=build /app ./
 EXPOSE 8080
-CMD ["node", "dist/main.js"]
+# Sentry se charge AVANT l'application : l'instrumentation des requêtes HTTP et
+# de Prisma doit précéder l'import de ces modules. Sans `SENTRY_DSN`, ce
+# premier fichier ne fait rien.
+CMD ["node", "--import", "./dist/platform/observability/sentry-instrument.js", "dist/main.js"]

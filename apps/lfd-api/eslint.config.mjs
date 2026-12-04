@@ -25,6 +25,9 @@ const ENV_ALLOWLIST = [
   "src/platform/config/__tests__/env-readers-media-url.spec.ts",
   "src/platform/config/__tests__/env-readers-card-accounts.spec.ts",
   "test/setup-env.ts",
+  // Chargé par `node --import` AVANT l'application : `AppConfig` n'existe pas
+  // encore, et Sentry doit s'initialiser avant les modules qu'il instrumente.
+  "src/platform/observability/sentry-instrument.ts",
 ];
 
 export default tseslint.config(

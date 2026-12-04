@@ -65,6 +65,10 @@ const ALLOWED_SUFFIXES = [
   "src/platform/config/__tests__/env-readers-media-url.spec.ts",
   "src/platform/config/__tests__/env-readers-r2.spec.ts",
   "src/platform/config/__tests__/env-readers-card-accounts.spec.ts",
+  // Sentry, chargé par `node --import` AVANT l'application : `AppConfig`
+  // n'existe pas encore, et l'instrumentation doit précéder les modules
+  // qu'elle observe.
+  "src/platform/observability/sentry-instrument.ts",
   // Les scripts `prisma/` : des CLI qui tournent HORS du runtime Nest — seeds,
   // provisionnement, clonage. `AppConfig` n'y existe pas, et lui en fabriquer
   // une pour un script jetable serait un coût sans contrepartie.
