@@ -1,8 +1,19 @@
 import { inject } from '@angular/core';
-import { EVERY_STAFF, type GlobalVersionSubject, type VersionReaders } from '@lfd/contracts';
+import type {
+  EVERY_STAFF as EveryStaff,
+  GlobalVersionSubject,
+  VersionReaders,
+} from '@lfd/contracts';
 
 import { PermissionsStore } from '../../auth/permissions.store';
 import { VersionWatcher } from './version-watcher';
+
+/**
+ * La valeur de `EVERY_STAFF`, recopiée sous son type : importer la valeur du
+ * baril `@lfd/contracts` ferait entrer zod dans le paquet initial du
+ * back-office. Le type importé garde les deux alignés à la compilation.
+ */
+const EVERY_STAFF: typeof EveryStaff = 'every-staff';
 
 /**
  * Les droits qui ouvrent chaque sujet global (`le-cache-du-back-office.md`,

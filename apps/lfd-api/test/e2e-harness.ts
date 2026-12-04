@@ -48,6 +48,7 @@ import { PricingMaterialsCache } from "../src/lafoliecoffee/pricing/infrastructu
 import { PublicShelfFlagMemory } from "../src/lafoliecoffee/catalog/application/public-shelf-flag-memory.js";
 import { CachedPublishedMailCopyReader } from "../src/mail/copy/infrastructure/cached-published-mail-copy.reader.js";
 import { CachedPublishedShopCopyReader } from "../src/lafoliecoffee/shop-copy/infrastructure/cached-published-shop-copy.reader.js";
+import { StaffAuthorIndex } from "../src/staff/directory/infrastructure/staff-author-index.js";
 import { StaffAccessResolver } from "../src/platform/auth/staff-access.resolver.js";
 import { prismaSchemaSource } from "../src/platform/database/prisma-schema-source.js";
 import { addDays, instantToLocal, localToInstant } from "@lfd/contracts";
@@ -306,6 +307,9 @@ export async function bootstrapE2e(options: E2eOptions = {}): Promise<E2eContext
         // La résolution d'accès garde un cache court par `sub` : sans cet oubli,
         // le test suivant travaillerait avec l'id d'une fiche qu'on vient d'effacer.
         app.get(StaffAccessResolver).forgetAll();
+        // L'index des auteurs, pour la même raison : il garderait le nom d'une
+        // fiche effacée, ou celui qu'une suite a changé en base dans son dos.
+        app.get(StaffAuthorIndex).forgetAll();
         // Le principal client, gardé sous l'estampille que le `TRUNCATE` fait
         // revenir en arrière : sans cet oubli, deux suites partageraient un principal.
         app.get(CachedPrincipalResolver).forget();

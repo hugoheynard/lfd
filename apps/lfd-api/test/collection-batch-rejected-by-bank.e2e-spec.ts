@@ -23,6 +23,7 @@ import { CustomerRole } from "../src/platform/database/client/client.js";
 import { MAILER } from "../src/mail/templates/mailer.tokens.js";
 import { Clock } from "../src/platform/time/clock.js";
 import { FixedClock } from "../src/platform/time/fixed-clock.js";
+import { StaffAccessCache } from "../src/staff/permissions/staff-access-cache.port.js";
 import { invoicedPayer, setUpEntity } from "./collection-returns-scene.js";
 import { bootstrapE2e, daysAgo, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { attachTo, createUser } from "./factories.js";
@@ -151,6 +152,8 @@ describe("« La banque a rejeté ce fichier »", () => {
       where: { auth0Id: "staff-e2e" },
       data: { firstName: "Claire", lastName: "Compta" },
     });
+    // Renommée en base, hors du geste qui vide l'index des auteurs.
+    ctx.app.get(StaffAccessCache).forgetAll();
     const entityId = await setUpEntity(staff);
     await invoicedPayer(ctx, staff, entityId, closesAt);
     await issueMonthlyInvoice(entityId);
@@ -251,6 +254,8 @@ describe("« La banque a rejeté ce fichier »", () => {
       where: { auth0Id: "staff-e2e" },
       data: { firstName: "Claire", lastName: "Compta" },
     });
+    // Renommée en base, hors du geste qui vide l'index des auteurs.
+    ctx.app.get(StaffAccessCache).forgetAll();
     const entityId = await setUpEntity(staff);
     await invoicedPayer(ctx, staff, entityId, closesAt);
     await issueMonthlyInvoice(entityId);
