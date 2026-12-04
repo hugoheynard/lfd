@@ -1,4 +1,9 @@
 import {
+  InvoiceSettlementRefusedError,
+  InvoiceSettlements,
+  type TransferSettlementRequest,
+} from "../../../../../invoicing/channels/requests/index.js";
+import {
   BankTransfers,
   type RecordedTransferView,
   type TransferAllocationView,
@@ -127,6 +132,34 @@ export class LoggingInvoicingLock extends OrderInvoicingLock {
   }
   lock(orderId: string): Promise<void> {
     this.log.push(`lock:${orderId}`);
+    return Promise.resolve();
+  }
+}
+
+/**
+ * Le registre des règlements du bloc `invoicing` : une facture, un
+ * règlement ; une facture déjà réglée refuse tout le lot, rien n'est écrit.
+ * Chaque écriture est notée au journal partagé.
+ */
+export class MemoryInvoiceSettlements extends InvoiceSettlements {
+  readonly settled = new Map<string, string>();
+  constructor(
+    private readonly log: string[],
+    private readonly numbers: ReadonlyMap<string, string>,
+  ) {
+    super();
+  }
+  recordTransfer(request: TransferSettlementRequest): Promise<void> {
+    const taken = request.invoiceIds.find((invoiceId) => this.settled.has(invoiceId));
+    if (taken !== undefined) {
+      return Promise.reject(
+        new InvoiceSettlementRefusedError(taken, this.numbers.get(taken) ?? taken),
+      );
+    }
+    for (const invoiceId of request.invoiceIds) {
+      this.settled.set(invoiceId, request.bankTransferRef);
+    }
+    this.log.push(`settlements:record:${request.bankTransferRef}:${request.invoiceIds.join(",")}`);
     return Promise.resolve();
   }
 }

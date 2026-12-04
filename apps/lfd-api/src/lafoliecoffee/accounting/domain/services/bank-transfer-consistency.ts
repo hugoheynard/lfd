@@ -12,14 +12,22 @@ import type { InvoiceTrace, SettledOrderTrace } from "../ports/bank-transfer-tra
  * - `allocation_order_not_settled` : une part du bloc sur une facture dont un
  *   bon n'est pas réglé par ce virement ;
  * - `allocation_unknown_subject` : une part sur un sujet qui n'est pas une
- *   facture.
+ *   facture ;
+ * - `orders_without_settlement` : un bon réglé par virement dont la facture
+ *   n'a pas de ligne au registre du bloc `invoicing` (ou celle d'un autre
+ *   virement) — l'écart que la fenêtre de transition peut créer ;
+ * - `settlement_without_orders` : une facture que le registre du bloc
+ *   `invoicing` dit réglée par un virement, sans que tous ses bons le soient
+ *   par lui — l'écart qui la retirerait en silence de « à rapprocher ».
  */
 export type BankTransferGapKind =
   | "order_without_allocation"
   | "order_without_invoice"
   | "allocation_unknown_invoice"
   | "allocation_order_not_settled"
-  | "allocation_unknown_subject";
+  | "allocation_unknown_subject"
+  | "orders_without_settlement"
+  | "settlement_without_orders";
 
 /** Un écart entre la facturation et le bloc `payment`. Rien ne le corrige tout seul. */
 export interface BankTransferGap {
@@ -34,6 +42,12 @@ export interface BankTransferGap {
 
 /** Ce que le bloc dit d'une facture : le virement qui la règle. */
 export interface InvoiceAllocationFact {
+  readonly invoiceId: string;
+  readonly transferId: string;
+}
+
+/** Ce que le registre du bloc `invoicing` dit d'une facture : le virement qui la règle. */
+export interface InvoiceSettlementFact {
   readonly invoiceId: string;
   readonly transferId: string;
 }
@@ -109,6 +123,60 @@ export function recordedTransferGaps(
     }
   }
   return gaps;
+}
+
+/**
+ * **Côté bons, face au registre de la facture** : chaque bon réglé par
+ * virement et porté par une facture trouve au registre le même virement.
+ */
+export function unsettledOrderGaps(
+  orders: readonly SettledOrderTrace[],
+  settlements: readonly InvoiceSettlementFact[],
+): readonly BankTransferGap[] {
+  const byInvoice = new Map(settlements.map((fact) => [fact.invoiceId, fact.transferId]));
+  return orders.flatMap((order) =>
+    order.invoiceId === null || byInvoice.get(order.invoiceId) === order.bankTransferId
+      ? []
+      : [
+          gap(
+            "orders_without_settlement",
+            order.bankTransferId,
+            order.invoiceId,
+            order.invoiceNumber,
+            order.orderId,
+          ),
+        ],
+  );
+}
+
+/**
+ * **Côté registre de la facture** : chaque règlement rangé par le bloc
+ * `invoicing` doit tomber sur une facture dont tous les bons sont réglés par
+ * ce virement.
+ */
+export function settlementGaps(
+  settlements: readonly InvoiceSettlementFact[],
+  invoices: readonly InvoiceTrace[],
+): readonly BankTransferGap[] {
+  const byId = new Map(invoices.map((invoice) => [invoice.invoiceId, invoice]));
+  return settlements.flatMap((settlement) => {
+    const invoice = byId.get(settlement.invoiceId);
+    const stray = invoice?.orders.find(
+      (order) => order.settledByTransferId !== settlement.transferId,
+    );
+    if (invoice !== undefined && invoice.orders.length > 0 && stray === undefined) {
+      return [];
+    }
+    return [
+      gap(
+        "settlement_without_orders",
+        settlement.transferId,
+        settlement.invoiceId,
+        invoice?.number ?? null,
+        stray?.orderId ?? null,
+      ),
+    ];
+  });
 }
 
 function gap(

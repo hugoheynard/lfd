@@ -1,0 +1,25 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// Le règlement d'une facture par un virement reçu.
+// ─────────────────────────────────────────────────────────────────────────────
+//
+// Propriétaire : `src/invoicing/` (`InvoiceSettlements.recordTransfer`). Une
+// facture, un règlement, pour toujours : aucune ligne ne se modifie ni ne
+// s'efface (déclencheur `invoice_transfer_settlement_immutable`, migration
+// `20261204180000_le_registre_des_reglements_par_virement`). C'est la seule
+// lecture de « réglée par virement » (plan
+// `plan-ce-que-le-bloc-sait-de-ses-factures.md`, § 3).
+
+/// Une facture (380) réglée par un virement reçu.
+model InvoiceTransferSettlement {
+  /// Une facture, un règlement.
+  invoiceId       String   @id @map("invoice_id")
+  invoice         Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  /// L'identifiant du virement reçu, OPAQUE : le virement vit chez l'appelant.
+  bankTransferRef String   @map("bank_transfer_ref")
+  /// L'instant de l'enregistrement.
+  settledAt       DateTime @map("settled_at") @db.Timestamptz(3)
+
+  @@index([settledAt])
+  @@map("invoice_transfer_settlement")
+  @@schema("public")
+}

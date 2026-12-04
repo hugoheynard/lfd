@@ -107,6 +107,8 @@ model Invoice {
   references      InvoiceReference[]
   monthlyOutcome  InvoiceMonthlyOutcome?
   chorusDeposits  InvoiceChorusDeposit[]
+  /// Le virement reçu qui la règle (`invoice_transfer_settlement`) ; aucun sinon.
+  transferSettlement InvoiceTransferSettlement?
   /// Le devis de période dont la facture est née (P2 bis) ; aucun pour les autres.
   periodQuote     PeriodQuote?
   cardOutcome     CardInvoiceOutcome?

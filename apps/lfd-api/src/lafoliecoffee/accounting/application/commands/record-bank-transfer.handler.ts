@@ -1,5 +1,9 @@
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
+import {
+  InvoiceSettlementRefusedError,
+  InvoiceSettlements,
+} from "../../../../invoicing/channels/requests/index.js";
 import { BankTransfers } from "../../../../payment/channels/requests/index.js";
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { DomainEventPublisher } from "../../../../platform/events/domain-event-publisher.js";
@@ -15,7 +19,10 @@ import { Clock } from "../../../../platform/time/clock.js";
 import type { StaffStamp } from "../../domain/entities/collection-batch.js";
 import type { OrderCollection } from "../../domain/entities/order-collection.js";
 import { ReceivedBankTransfer } from "../../domain/entities/received-bank-transfer.js";
-import { BankTransferOrderOutOfScopeError } from "../../domain/errors/bank-transfer-errors.js";
+import {
+  BankTransferOrderOutOfScopeError,
+  InvoiceAlreadySettledByTransferError,
+} from "../../domain/errors/bank-transfer-errors.js";
 import { BankTransferReceivedEvent } from "../../domain/events/bank-transfer.events.js";
 import { PrintableIdentity } from "../../../../legal-entities/channels/readings/printable-identity.js";
 import { OrderCollectionRepository } from "../../domain/ports/order-collection.repository.js";
@@ -55,6 +62,10 @@ export const TRANSFER_ID_REPLAY: IntentCodec<string> = {
  * ensuite. Le bloc rejuge la répartition (défense en profondeur) ; la
  * facturation a jugé avant lui, avec les mots de ses factures.
  *
+ * Le bloc `invoicing` range enfin le règlement de chaque facture
+ * (`InvoiceSettlements.recordTransfer`), dans la même transaction : c'est lui
+ * qui répond ensuite à « réglée par virement ? ».
+ *
  * ## Une fois par intention
  *
  * Sujet : l'entité. Un second envoi de même clé rend le virement d'origine
@@ -63,6 +74,7 @@ export const TRANSFER_ID_REPLAY: IntentCodec<string> = {
  *
  * @throws {LegalEntityNotFoundError} entité inconnue.
  * @throws les refus de `ReceivedBankTransfer.record` et de `OrderCollection.settleByTransfer`.
+ * @throws {InvoiceAlreadySettledByTransferError} le registre du bloc porte déjà un règlement.
  * @throws {BankTransferOrderOutOfScopeError} un bon hors de l'assiette d'encaissement.
  */
 @CommandHandler(RecordBankTransferCommand)
@@ -74,6 +86,7 @@ export class RecordBankTransferHandler implements ICommandHandler<
     private readonly entities: PrintableIdentity,
     private readonly invoices: TransferInvoicesReader,
     private readonly transfers: BankTransfers,
+    private readonly settlements: InvoiceSettlements,
     private readonly orders: OrderCollectionRepository,
     private readonly rows: OrderInvoicingLock,
     private readonly ids: IdGenerator,
@@ -120,12 +133,28 @@ export class RecordBankTransferHandler implements ICommandHandler<
       const settled = await this.settleOrders(transfer, stamp);
       await this.transfers.record(transferToRecord(transfer));
       await this.orders.saveAll(settled);
+      await this.recordSettlements(transfer);
       await this.events.publishTraced(
         new BankTransferReceivedEvent(transfer, { id: entity.id, name: entity.name }),
       );
       await seal(transfer.id);
       return transfer.id;
     });
+  }
+
+  /** Le règlement rangé au bloc ; son refus dit, avec nos mots, la facture déjà réglée. */
+  private async recordSettlements(transfer: ReceivedBankTransfer): Promise<void> {
+    try {
+      await this.settlements.recordTransfer({
+        invoiceIds: transfer.toState().invoices.map((invoice) => invoice.invoiceId),
+        bankTransferRef: transfer.id,
+      });
+    } catch (error) {
+      if (error instanceof InvoiceSettlementRefusedError) {
+        throw new InvoiceAlreadySettledByTransferError(error.invoiceNumber);
+      }
+      throw error;
+    }
   }
 
   /** Les bons des factures citées, verrouillés dans un ordre stable. */

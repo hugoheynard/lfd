@@ -12,7 +12,7 @@ import { INVOICE_HEADER_SELECT, invoiceHeaderOf } from "./invoice-record.rows.js
 /** `380` : une facture commerciale (UNTDID 1001). */
 const COMMERCIAL_INVOICE = "380";
 
-/** Moyen figé OU payeur donné, hors pièces réglées, et les filtres : une requête. */
+/** Moyen figé OU payeur donné, sans règlement au registre (`NOT EXISTS`), et les filtres : une requête. */
 @Injectable()
 export class PrismaTransferInvoiceCandidates extends TransferInvoiceCandidates {
   constructor(private readonly prisma: PrismaService) {
@@ -31,7 +31,7 @@ export class PrismaTransferInvoiceCandidates extends TransferInvoiceCandidates {
       where: {
         type: COMMERCIAL_INVOICE,
         OR: means,
-        ...(query.exceptIds.length === 0 ? {} : { id: { notIn: [...query.exceptIds] } }),
+        transferSettlement: { is: null },
         ...(query.legalEntityId === null ? {} : { legalEntityId: query.legalEntityId }),
         ...(query.payerCompanyId === null ? {} : { payerCompanyId: query.payerCompanyId }),
       },

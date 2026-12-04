@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, Logger } from "@nestjs/common";
 
 import type { InvoiceHeader } from "../../../invoicing/channels/readings/invoice-record.js";
 import {
@@ -12,10 +12,7 @@ import {
 } from "../../../invoicing/channels/documents/index.js";
 import { EntityNames } from "../../../legal-entities/channels/readings/entity-names.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
-import {
-  COMMERCIAL_INVOICE,
-  SEPA_CREDIT_TRANSFER,
-} from "../../../invoicing/channels/body/index.js";
+import { SEPA_CREDIT_TRANSFER } from "../../../invoicing/channels/body/index.js";
 import { UnreadableInvoiceError } from "../../../invoicing/channels/body/index.js";
 import {
   UnpaidTransferInvoicesReader,
@@ -24,11 +21,7 @@ import {
 } from "../domain/ports/unpaid-transfer-invoices.reader.js";
 import { invoicePaymentMeansSchema } from "../../../invoicing/channels/readings/index.js";
 import { invoicePayerOf } from "./invoice-payer-name.js";
-import {
-  invoicesAsI,
-  PAYER_MOVED_TO_TRANSFER_OF_INVOICE_I,
-  SETTLING_TRANSFER_OF_INVOICE_I,
-} from "./transfer-trace.sql.js";
+import { invoicesAsI, PAYER_MOVED_TO_TRANSFER_OF_INVOICE_I } from "./transfer-trace.sql.js";
 
 const DAY_LENGTH = 10;
 
@@ -36,24 +29,29 @@ const DAY_LENGTH = 10;
 interface TraceRow {
   readonly id: string;
   readonly payer_moved_to_transfer: boolean;
-  readonly settled_by_transfer_id: string | null;
 }
 
 /**
  * Les factures au virement (code 58 figé dans `payment_means`, ou d'un
  * payeur passé au virement depuis qu'aucun lot n'a prises) qu'aucun
  * virement reçu ne règle, puis le nom des entités au canal de la société
- * (`EntityNames`), une fois pour la liste. « Réglée » se lit sur la trace de
- * la facturation — ses bons qui citent un virement — et jamais dans les
- * tables du bloc `payment`. Un avoir n'a pas de moyen : il n'y entre pas.
+ * (`EntityNames`), une fois pour la liste. « Réglée par virement » se lit au
+ * registre du bloc, que `TransferInvoiceCandidates` écarte lui-même ; jamais
+ * dans les tables du bloc `payment`. Un avoir n'a pas de moyen : il n'y
+ * entre pas.
  *
- * La jointure avec `invoice` est coupée en deux : la comptabilité dit ce
- * qu'elle sait (pièces réglées, payeurs passés au virement), le canal de la
- * facture rend les candidates (`TransferInvoiceCandidates`), et le prédicat
- * d'origine est rejugé sur elles, sur les seules tables de la comptabilité.
+ * La jointure avec `invoice` est coupée en deux : la comptabilité dit les
+ * payeurs passés au virement, le canal de la facture rend les candidates, et
+ * le prédicat du payeur est rejugé sur elles, sur les seules tables de la
+ * comptabilité. Ce tri rend toutes les factures d'un payeur passé au
+ * virement, prélevées avant comprises (décision de Hugo du 2026-12-03 : on
+ * l'accepte et on le mesure) — le journal dit combien de candidates sont
+ * rendues et combien gardées.
  */
 @Injectable()
 export class PrismaUnpaidTransferInvoicesReader extends UnpaidTransferInvoicesReader {
+  private readonly logger = new Logger(PrismaUnpaidTransferInvoicesReader.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly entityNames: EntityNames,
@@ -67,7 +65,6 @@ export class PrismaUnpaidTransferInvoicesReader extends UnpaidTransferInvoicesRe
     const candidates = await this.candidates.of({
       meansCode: SEPA_CREDIT_TRANSFER,
       alsoPayers: await this.payersMovedToTransfer(),
-      exceptIds: await this.settledInvoiceIds(),
       legalEntityId: filter.legalEntityId,
       payerCompanyId: filter.payerCompanyId,
     });
@@ -77,10 +74,11 @@ export class PrismaUnpaidTransferInvoicesReader extends UnpaidTransferInvoicesRe
       const byTransfer =
         invoicePaymentMeansSchema.safeParse(header.paymentMeans).data?.code ===
           SEPA_CREDIT_TRANSFER || trace?.payer_moved_to_transfer === true;
-      return trace !== undefined && byTransfer && trace.settled_by_transfer_id === null
-        ? [{ header, trace }]
-        : [];
+      return trace !== undefined && byTransfer ? [{ header, trace }] : [];
     });
+    this.logger.log(
+      `À rapprocher : ${candidates.length} candidate(s) rendue(s) par le bloc, ${rows.length} gardée(s)`,
+    );
     const [names, standings] = await Promise.all([
       this.entityNames.namesOf(rows.map(({ header }) => header.legalEntityId)),
       this.chorus.of(rows.map(({ header }) => header.id)),
@@ -88,17 +86,6 @@ export class PrismaUnpaidTransferInvoicesReader extends UnpaidTransferInvoicesRe
     return rows.map(({ header }) =>
       toUnpaid(header, standings.get(header.id) ?? NOT_DEPOSITED, names),
     );
-  }
-
-  /** Les factures dont un bon cite un virement : réglées. */
-  private async settledInvoiceIds(): Promise<readonly string[]> {
-    const rows = await this.prisma.$queryRaw<readonly { readonly invoice_id: string }[]>`
-      SELECT DISTINCT io."invoice_id"
-        FROM "public"."invoice_order" io
-        JOIN "public"."order_collection" oc ON oc."order_id" = io."order_id"
-       WHERE io."invoice_type" = ${COMMERCIAL_INVOICE}
-         AND oc."bank_transfer_id" IS NOT NULL`;
-    return rows.map((row) => row.invoice_id);
   }
 
   /**
@@ -135,8 +122,7 @@ export class PrismaUnpaidTransferInvoicesReader extends UnpaidTransferInvoicesRe
     }
     const rows = await this.prisma.$queryRaw<readonly TraceRow[]>`
       SELECT i."id",
-             ${PAYER_MOVED_TO_TRANSFER_OF_INVOICE_I} AS payer_moved_to_transfer,
-             ${SETTLING_TRANSFER_OF_INVOICE_I} AS settled_by_transfer_id
+             ${PAYER_MOVED_TO_TRANSFER_OF_INVOICE_I} AS payer_moved_to_transfer
         FROM ${invoicesAsI(headers)}`;
     return new Map(rows.map((row) => [row.id, row]));
   }

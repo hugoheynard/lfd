@@ -1,0 +1,97 @@
+import { settlementGaps, unsettledOrderGaps } from "../bank-transfer-consistency.js";
+
+const SETTLEMENT = { invoiceId: "inv_1", transferId: "vir_1" };
+const INVOICE = {
+  invoiceId: "inv_1",
+  number: "FA-1",
+  orders: [
+    { orderId: "o1", settledByTransferId: "vir_1" },
+    { orderId: "o2", settledByTransferId: "vir_1" },
+  ],
+};
+
+describe("le contrôle de cohérence du virement reçu — côté registre de la facture", () => {
+  it("un règlement dont tous les bons citent le virement : aucun écart", () => {
+    expect(settlementGaps([SETTLEMENT], [INVOICE])).toEqual([]);
+  });
+
+  it("un bon non réglé : l'écart nomme la facture et le bon", () => {
+    expect(
+      settlementGaps(
+        [SETTLEMENT],
+        [
+          {
+            ...INVOICE,
+            orders: [
+              { orderId: "o1", settledByTransferId: "vir_1" },
+              { orderId: "o2", settledByTransferId: null },
+            ],
+          },
+        ],
+      ),
+    ).toEqual([
+      {
+        kind: "settlement_without_orders",
+        transferId: "vir_1",
+        invoiceId: "inv_1",
+        invoiceNumber: "FA-1",
+        orderId: "o2",
+      },
+    ]);
+  });
+
+  it("un bon réglé par un autre virement", () => {
+    expect(
+      settlementGaps([{ ...SETTLEMENT, transferId: "vir_2" }], [INVOICE]).map((gap) => gap.orderId),
+    ).toEqual(["o1"]);
+  });
+
+  it("une facture sans bon, ou inconnue de la facturation : un écart sans bon", () => {
+    expect(settlementGaps([SETTLEMENT], [{ ...INVOICE, orders: [] }])).toEqual([
+      {
+        kind: "settlement_without_orders",
+        transferId: "vir_1",
+        invoiceId: "inv_1",
+        invoiceNumber: "FA-1",
+        orderId: null,
+      },
+    ]);
+    expect(settlementGaps([SETTLEMENT], [])[0]).toMatchObject({
+      invoiceNumber: null,
+      orderId: null,
+    });
+  });
+});
+
+describe("le contrôle de cohérence du virement reçu — des bons vers le registre", () => {
+  const ORDER = {
+    orderId: "o1",
+    bankTransferId: "vir_1",
+    invoiceId: "inv_1",
+    invoiceNumber: "FA-1",
+  };
+
+  it("la facture du bon est au registre sous le même virement : aucun écart", () => {
+    expect(unsettledOrderGaps([ORDER], [SETTLEMENT])).toEqual([]);
+  });
+
+  it("absente du registre, ou sous un autre virement : l'écart nomme le bon", () => {
+    const expected = {
+      kind: "orders_without_settlement",
+      transferId: "vir_1",
+      invoiceId: "inv_1",
+      invoiceNumber: "FA-1",
+      orderId: "o1",
+    };
+    expect(unsettledOrderGaps([ORDER], [])).toEqual([expected]);
+    expect(unsettledOrderGaps([ORDER], [{ ...SETTLEMENT, transferId: "vir_2" }])).toEqual([
+      expected,
+    ]);
+  });
+
+  it("un bon sans facture relève de `order_without_invoice`, pas d'ici", () => {
+    expect(unsettledOrderGaps([{ ...ORDER, invoiceId: null, invoiceNumber: null }], [])).toEqual(
+      [],
+    );
+  });
+});

@@ -1,3 +1,7 @@
+import {
+  InvoiceTransferSettlements,
+  type InvoiceTransferSettlement,
+} from "../../../../../invoicing/channels/readings/invoice-transfer-settlements.js";
 import { RecordingPublisher } from "../../../../../platform/events/__tests__/recording-publisher.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import { BankTransferGapFoundEvent } from "../../../domain/events/bank-transfer-gap.event.js";
@@ -32,6 +36,25 @@ class FixedTrace extends BankTransferTraceReader {
   }
 }
 
+/** Le registre du bloc `invoicing`, fixé par le test ; `since` filtre comme la base. */
+class FixedSettlements extends InvoiceTransferSettlements {
+  constructor(private readonly rows: readonly InvoiceTransferSettlement[]) {
+    super();
+  }
+  of(invoiceIds: readonly string[]): Promise<ReadonlyMap<string, InvoiceTransferSettlement>> {
+    return Promise.resolve(
+      new Map(
+        this.rows
+          .filter((row) => invoiceIds.includes(row.invoiceId))
+          .map((row) => [row.invoiceId, row]),
+      ),
+    );
+  }
+  since(since: Date): Promise<readonly InvoiceTransferSettlement[]> {
+    return Promise.resolve(this.rows.filter((row) => row.settledAt >= since));
+  }
+}
+
 const NOW = new Date(10 * CONSISTENCY_LOOKBACK_MS);
 
 async function recordedTransfer(bankTransfers: MemoryBankTransfers): Promise<void> {
@@ -48,13 +71,18 @@ async function recordedTransfer(bankTransfers: MemoryBankTransfers): Promise<voi
   });
 }
 
-function world(orders: readonly SettledOrderTrace[], invoices: readonly InvoiceTrace[]) {
+function world(
+  orders: readonly SettledOrderTrace[],
+  invoices: readonly InvoiceTrace[],
+  settlements: readonly InvoiceTransferSettlement[] = [],
+) {
   const bankTransfers = new MemoryBankTransfers([]);
   const trace = new FixedTrace(orders, invoices);
   const events = new RecordingPublisher();
   const handler = new CheckBankTransferConsistencyHandler(
     trace,
     bankTransfers,
+    new FixedSettlements(settlements),
     events,
     new FixedClock(NOW),
   );
@@ -68,6 +96,12 @@ const SETTLED_ORDER: SettledOrderTrace = {
   invoiceId: "inv_1",
   invoiceNumber: "FA-1",
 };
+/** La ligne du registre du bloc `invoicing` qui dit la même chose que le bon. */
+const SETTLEMENT: InvoiceTransferSettlement = {
+  invoiceId: "inv_1",
+  bankTransferRef: "vir_1",
+  settledAt: NOW,
+};
 const SETTLED_INVOICE: InvoiceTrace = {
   invoiceId: "inv_1",
   number: "FA-1",
@@ -76,7 +110,7 @@ const SETTLED_INVOICE: InvoiceTrace = {
 
 describe("CheckBankTransferConsistencyHandler — le contrôle de nuit (§3.6)", () => {
   it("les deux côtés d'accord : aucun écart, rien ne sonne", async () => {
-    const { bankTransfers, events, run } = world([SETTLED_ORDER], [SETTLED_INVOICE]);
+    const { bankTransfers, events, run } = world([SETTLED_ORDER], [SETTLED_INVOICE], [SETTLEMENT]);
     await recordedTransfer(bankTransfers);
 
     const report = await run();
@@ -99,7 +133,7 @@ describe("CheckBankTransferConsistencyHandler — le contrôle de nuit (§3.6)",
   });
 
   it("un bon qui cite un virement absent du bloc : un écart publié, rien de corrigé", async () => {
-    const { bankTransfers, events, run } = world([SETTLED_ORDER], []);
+    const { bankTransfers, events, run } = world([SETTLED_ORDER], [SETTLED_INVOICE], [SETTLEMENT]);
 
     const report = await run();
 
@@ -128,6 +162,75 @@ describe("CheckBankTransferConsistencyHandler — le contrôle de nuit (§3.6)",
     expect(events.published).toEqual([
       new BankTransferGapFoundEvent({
         kind: "allocation_order_not_settled",
+        transferId: "vir_1",
+        invoiceId: "inv_1",
+        invoiceNumber: "FA-1",
+        orderId: "o1",
+      }),
+    ]);
+  });
+
+  it("les trois registres d'accord : le règlement rangé au bloc ne sonne pas", async () => {
+    const { bankTransfers, events, run } = world(
+      [SETTLED_ORDER],
+      [SETTLED_INVOICE],
+      [{ invoiceId: "inv_1", bankTransferRef: "vir_1", settledAt: NOW }],
+    );
+    await recordedTransfer(bankTransfers);
+
+    await run();
+
+    expect(events.published).toEqual([]);
+  });
+
+  it("un règlement au registre sans bon réglé : `settlement_without_orders`, rien de corrigé", async () => {
+    const { events, run } = world(
+      [],
+      [{ ...SETTLED_INVOICE, orders: [{ orderId: "o1", settledByTransferId: null }] }],
+      [{ invoiceId: "inv_1", bankTransferRef: "vir_1", settledAt: NOW }],
+    );
+
+    const report = await run();
+
+    expect(report.gaps).toBe(1);
+    expect(events.published).toEqual([
+      new BankTransferGapFoundEvent({
+        kind: "settlement_without_orders",
+        transferId: "vir_1",
+        invoiceId: "inv_1",
+        invoiceNumber: "FA-1",
+        orderId: "o1",
+      }),
+    ]);
+  });
+
+  it("un règlement rangé avant la fenêtre n'est pas relu", async () => {
+    const { events, run } = world(
+      [],
+      [],
+      [
+        {
+          invoiceId: "inv_1",
+          bankTransferRef: "vir_1",
+          settledAt: new Date(NOW.getTime() - 2 * CONSISTENCY_LOOKBACK_MS),
+        },
+      ],
+    );
+
+    await run();
+
+    expect(events.published).toEqual([]);
+  });
+
+  it("un bon réglé dont la facture manque au registre : `orders_without_settlement`", async () => {
+    const { bankTransfers, events, run } = world([SETTLED_ORDER], [SETTLED_INVOICE]);
+    await recordedTransfer(bankTransfers);
+
+    await run();
+
+    expect(events.published).toEqual([
+      new BankTransferGapFoundEvent({
+        kind: "orders_without_settlement",
         transferId: "vir_1",
         invoiceId: "inv_1",
         invoiceNumber: "FA-1",

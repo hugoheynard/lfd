@@ -1,6 +1,7 @@
 import type { Provider } from "@nestjs/common";
 
 import { InvoiceDocuments } from "./channels/documents/invoice-documents.js";
+import { InvoiceSettlements } from "./channels/requests/invoice-settlements.js";
 import { Invoices } from "./channels/requests/invoices.js";
 import { IssuerOpening } from "./channels/requests/issuer-opening.js";
 import { SettingsIssuerOpening } from "./issuer/application/settings-issuer-opening.js";
@@ -25,6 +26,7 @@ import {
   PrismaInvoicePaymentDeclarationLog,
   PrismaInvoicePaymentDeclarationsReader,
 } from "./invoice/infrastructure/prisma-invoice-payment-declarations.js";
+import { PrismaInvoiceSettlements } from "./invoice/infrastructure/prisma-invoice-settlements.js";
 import { PrismaInvoiceSellerSource } from "./invoice/infrastructure/prisma-invoice-seller-source.js";
 import { PrismaInvoiceReader } from "./invoice/infrastructure/prisma-invoice.reader.js";
 import { PrismaInvoiceRepository } from "./invoice/infrastructure/prisma-invoice.repository.js";
@@ -72,18 +74,20 @@ export const INVOICING_HANDLERS: readonly Provider[] = [
 /**
  * **Ce que le canal publie en ports** — chacun résolu par le bloc, et le seul
  * que les applications injectent : les demandes (`Invoices`,
- * `IssuerOpening`), le PDF d'une pièce (`InvoiceDocuments`), les déclarations de règlement, et les polices
+ * `IssuerOpening`, `InvoiceSettlements`), le PDF d'une pièce (`InvoiceDocuments`), les déclarations de règlement, et les polices
  * que la planche d'un devis partage avec la facture.
  */
 export const INVOICING_CHANNEL_PORTS: readonly Provider[] = [
   { provide: Invoices, useExisting: InvoiceIssuer },
   { provide: IssuerOpening, useClass: SettingsIssuerOpening },
   { provide: InvoiceDocuments, useExisting: InvoiceDocumentRenderer },
+  { provide: InvoiceSettlements, useClass: PrismaInvoiceSettlements },
 ];
 
 /** Les jetons que le module exporte : les ports du canal et ceux qu'il relaie. */
 export const INVOICING_CHANNEL_EXPORTS = [
   Invoices,
+  InvoiceSettlements,
   IssuerOpening,
   InvoiceDocuments,
   InvoiceFontSource,

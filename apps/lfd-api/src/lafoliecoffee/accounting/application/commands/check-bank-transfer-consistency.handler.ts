@@ -8,6 +8,7 @@ import {
 import { DomainEventPublisher } from "../../../../platform/events/domain-event-publisher.js";
 import { Clock } from "../../../../platform/time/clock.js";
 import { INVOICE_PAYMENT_SUBJECT } from "../../../../invoicing/channels/body/index.js";
+import { InvoiceTransferSettlements } from "../../../../invoicing/channels/readings/invoice-transfer-settlements.js";
 import { BankTransferGapFoundEvent } from "../../domain/events/bank-transfer-gap.event.js";
 import { BankTransferTraceReader } from "../../domain/ports/bank-transfer-trace.reader.js";
 import {
@@ -16,6 +17,8 @@ import {
   recordedTransferGaps,
   type RecordedTransferFact,
   settledOrderGaps,
+  settlementGaps,
+  unsettledOrderGaps,
 } from "../../domain/services/bank-transfer-consistency.js";
 import {
   type BankTransferConsistencyReport,
@@ -38,10 +41,13 @@ const ALLOCATION_BATCH = 500;
  * 2026-11-22) — ce qui remplace les clés étrangères entre la facturation et
  * le bloc `payment`, comme dans un service de paiement à part.
  *
- * Deux sens, sur la fenêtre : les bons réglés par virement trouvent-ils, au
- * bloc, la part de leur virement sur leur facture ? Les virements que le bloc
- * a enregistrés tombent-ils sur des factures connues, dont tous les bons sont
- * réglés par eux ? Chaque écart : une ligne au journal technique, et la
+ * Trois registres du même fait, chacun à son propriétaire : les bons (la
+ * facturation), les parts du bloc `payment` (l'argent reçu), le registre du
+ * bloc `invoicing` (la facture). Sur la fenêtre : les bons réglés par
+ * virement trouvent-ils, au bloc `payment`, la part de leur virement sur leur
+ * facture ? Les virements qu'il a enregistrés tombent-ils sur des factures
+ * connues, dont tous les bons sont réglés par eux ? Les règlements que le
+ * bloc `invoicing` a rangés aussi ? Chaque écart : une ligne au journal technique, et la
  * cloche. **Rien n'est corrigé** : un écart d'argent se regarde.
  */
 @CommandHandler(CheckBankTransferConsistencyCommand)
@@ -54,6 +60,7 @@ export class CheckBankTransferConsistencyHandler implements ICommandHandler<
   constructor(
     private readonly trace: BankTransferTraceReader,
     private readonly bankTransfers: BankTransfers,
+    private readonly settlements: InvoiceTransferSettlements,
     private readonly events: DomainEventPublisher,
     private readonly clock: Clock,
   ) {}
@@ -65,12 +72,27 @@ export class CheckBankTransferConsistencyHandler implements ICommandHandler<
       orders.flatMap((order) => (order.invoiceId === null ? [] : [order.invoiceId])),
     );
     const transfers = (await this.bankTransfers.recordedSince(since)).map(toFact);
+    const settlements = (await this.settlements.since(since)).map((settlement) => ({
+      invoiceId: settlement.invoiceId,
+      transferId: settlement.bankTransferRef,
+    }));
+    const invoiceIdsOfOrders = [
+      ...new Set(orders.flatMap((order) => (order.invoiceId === null ? [] : [order.invoiceId]))),
+    ];
+    const settledOfOrders = [...(await this.settlements.of(invoiceIdsOfOrders)).values()].map(
+      (settlement) => ({ invoiceId: settlement.invoiceId, transferId: settlement.bankTransferRef }),
+    );
     const invoices = await this.trace.invoicesOf([
-      ...new Set(transfers.flatMap((transfer) => transfer.invoiceIds)),
+      ...new Set([
+        ...transfers.flatMap((transfer) => transfer.invoiceIds),
+        ...settlements.map((settlement) => settlement.invoiceId),
+      ]),
     ]);
     const gaps = [
       ...settledOrderGaps(orders, allocations),
       ...recordedTransferGaps(transfers, invoices),
+      ...unsettledOrderGaps(orders, settledOfOrders),
+      ...settlementGaps(settlements, invoices),
     ];
     for (const gap of gaps) {
       this.logger.error(`Virement reçu incohérent : ${describe(gap)}`);

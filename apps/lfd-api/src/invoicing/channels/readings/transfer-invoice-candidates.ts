@@ -12,8 +12,6 @@ export interface TransferInvoiceCandidatesQuery {
   readonly meansCode: string;
   /** Les payeurs que l'appelant tient pour passés au virement depuis l'émission. */
   readonly alsoPayers: readonly PayerAtEntity[];
-  /** Les pièces que l'appelant sait réglées. */
-  readonly exceptIds: readonly string[];
   readonly legalEntityId: string | null;
   readonly payerCompanyId: string | null;
 }
@@ -21,8 +19,9 @@ export interface TransferInvoiceCandidatesQuery {
 /**
  * **Les factures (380) au virement, candidates au rapprochement** : moyen
  * figé au virement, ou payeur que l'appelant donne pour passé au virement,
- * hors celles qu'il sait réglées. Ce qui règle une facture se lit chez
- * l'appelant (la trace de ses bons) : le bloc ne le sait pas.
+ * hors celles que le bloc sait réglées par virement
+ * (`invoice_transfer_settlement`). Un payeur passé au virement entraîne
+ * toutes ses factures, prélevées avant comprises : l'appelant les rejuge.
  */
 export abstract class TransferInvoiceCandidates {
   /** Dans l'ordre des numéros. */

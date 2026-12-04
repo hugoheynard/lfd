@@ -95,14 +95,14 @@ les réglages par `IssuerSettings` et les refus par `IssuanceReadiness`.
 
 ## 2. Le canal
 
-| Dossier               | Ce qu'il porte                                                                                                                                |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `channels/requests/`  | `Invoices` (`check`, `issue`, `credit`), `IssuerOpening` (`openIssuer`), les demandes et les refus par codes                                  |
-| `channels/readings/`  | les lectures nommées (§ 3)                                                                                                                    |
-| `channels/facts/`     | les faits du bloc                                                                                                                             |
-| `channels/body/`      | les types du corps d'une pièce ; l'agrégat `Invoice` n'en sort qu'en **type**                                                                 |
-| `channels/documents/` | `InvoiceDocuments` (`ensureRendered`), le vocabulaire imprimé, les briques de mise en page (le devis de période s'en sert), `specimenInvoice` |
-| `channels/issuer/`    | les réglages de l'émetteur en lecture, leurs bornes et leurs erreurs                                                                          |
+| Dossier               | Ce qu'il porte                                                                                                                                        |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `channels/requests/`  | `Invoices` (`check`, `issue`, `credit`), `IssuerOpening` (`openIssuer`), `InvoiceSettlements` (`recordTransfer`), les demandes et les refus par codes |
+| `channels/readings/`  | les lectures nommées (§ 3)                                                                                                                            |
+| `channels/facts/`     | les faits du bloc                                                                                                                                     |
+| `channels/body/`      | les types du corps d'une pièce ; l'agrégat `Invoice` n'en sort qu'en **type**                                                                         |
+| `channels/documents/` | `InvoiceDocuments` (`ensureRendered`), le vocabulaire imprimé, les briques de mise en page (le devis de période s'en sert), `specimenInvoice`         |
+| `channels/issuer/`    | les réglages de l'émetteur en lecture, leurs bornes et leurs erreurs                                                                                  |
 
 ### 2.1 Les demandes
 
@@ -146,6 +146,11 @@ sequenceDiagram
 - **`IssuerOpening.openIssuer`** : la déclaration d'une société ouvre sa
   ligne `invoice_issuer` dans la même transaction. Port à part : celui qui
   déclare une société n'émet rien.
+- **`InvoiceSettlements.recordTransfer({ invoiceIds, bankTransferRef })`**
+  (§ 3.1) : « ce virement reçu règle ces factures ». Port à part
+  d'`Invoices`, dans l'unité de travail de l'appelant ; une facture déjà
+  réglée est refusée par code (`invoice_already_settled`,
+  `InvoiceSettlementRefusedError`) avant toute écriture.
 
 ### 2.2 La porte unique et les gardes de bons
 
@@ -178,19 +183,20 @@ signal de l'application (`exceeds_invoice`, `account_invoice`).
 Un port étroit par capacité, chacun implémenté par la requête qu'aurait
 écrite l'appelant (`channels/readings/index.ts`) :
 
-| Lecture                     | Ce qu'elle répond                                               |
-| --------------------------- | --------------------------------------------------------------- |
-| `InvoiceById`               | le corps entier d'une ou plusieurs pièces                       |
-| `InvoiceHeaders`            | la tête de plusieurs pièces, par identifiant                    |
-| `PayerInvoices`             | les pièces d'un payeur ∪ les identifiants que l'appelant ajoute |
-| `EntityYearInvoices`        | la suite des pièces d'une société pour une année                |
-| `InvoiceRecap`              | les pièces émises entre deux jours                              |
-| `IssuedCreditNotes`         | les avoirs émis dans une période (l'export des ventes)          |
-| `IssuerSettings`            | les réglages d'émission de plusieurs sociétés                   |
-| `IssuanceReadiness`         | ce qui manque aux parties d'une facture, sans émettre           |
-| `InvoiceDownloads`          | qui a téléchargé chaque pièce, et quand                         |
-| `TransferInvoiceCandidates` | les factures au virement à rapprocher                           |
-| `ChorusStandings`           | l'état du dépôt Chorus d'une page de pièces, par lot            |
+| Lecture                      | Ce qu'elle répond                                                          |
+| ---------------------------- | -------------------------------------------------------------------------- |
+| `InvoiceById`                | le corps entier d'une ou plusieurs pièces                                  |
+| `InvoiceHeaders`             | la tête de plusieurs pièces, par identifiant                               |
+| `PayerInvoices`              | les pièces d'un payeur ∪ les identifiants que l'appelant ajoute            |
+| `EntityYearInvoices`         | la suite des pièces d'une société pour une année                           |
+| `InvoiceRecap`               | les pièces émises entre deux jours                                         |
+| `IssuedCreditNotes`          | les avoirs émis dans une période (l'export des ventes)                     |
+| `IssuerSettings`             | les réglages d'émission de plusieurs sociétés                              |
+| `IssuanceReadiness`          | ce qui manque aux parties d'une facture, sans émettre                      |
+| `InvoiceDownloads`           | qui a téléchargé chaque pièce, et quand                                    |
+| `TransferInvoiceCandidates`  | les factures au virement à rapprocher, sans règlement au registre          |
+| `InvoiceTransferSettlements` | les règlements par virement, par lot (`of`) ou depuis un instant (`since`) |
+| `ChorusStandings`            | l'état du dépôt Chorus d'une page de pièces, par lot                       |
 
 S'y ajoutent `InvoicePaymentDeclarationsReader`, `invoicesOfRecords`, qui
 rebâtit l'agrégat depuis un enregistrement pour le lire par ses getters, et
@@ -206,6 +212,62 @@ pièce dont elle est le payeur, **ou** dont un bon est passé par elle (un
 sous-compte). L'application calcule les identifiants visibles par sa
 jointure `invoice_order` × `orders`, demande la liste à `PayerInvoices`, et
 ne sert le détail ni le PDF qu'après la même fonction.
+
+### 3.1 Le règlement par virement, rangé par le bloc
+
+Quand le staff enregistre un virement reçu, l'application le dit au bloc
+dans la même transaction, et le bloc le range pour toujours. C'est la
+seule lecture de « réglée par virement ».
+
+```mermaid
+sequenceDiagram
+  participant A as application (virement reçu)
+  participant P as payment
+  participant I as invoicing
+  A->>A: verrouille les bons, juge (InvoiceTransferSettlements.of)
+  A->>A: règle chaque bon (settleByTransfer)
+  A->>P: BankTransfers.record
+  A->>A: écrit les bons
+  A->>I: InvoiceSettlements.recordTransfer
+  I->>I: refuse une facture déjà réglée, écrit invoice_transfer_settlement
+  A->>A: le fait, le sceau, validation
+```
+
+- **La table** `invoice_transfer_settlement` (`invoice_id` clé primaire et
+  clé étrangère interne, `bank_transfer_ref` opaque, `settled_at`) est
+  immuable (déclencheur `invoice_transfer_settlement_immutable`).
+- **« À rapprocher »** : `TransferInvoiceCandidates` écarte lui-même les
+  factures réglées (`NOT EXISTS`) ; l'application ne passe plus de liste.
+  Elle donne encore les payeurs passés au virement depuis l'émission, et le
+  bloc rend toutes leurs factures, prélevées avant comprises : l'application
+  les rejuge et journalise le nombre de candidates rendues et gardées
+  (décision de Hugo du 2026-12-03 : on accepte cette croissance et on la
+  mesure).
+- **Le refus d'un second règlement** a deux gardes : l'agrégat
+  `ReceivedBankTransfer` lit le registre (`InvoiceTransferSettlements.of`) ;
+  `OrderCollection.settleByTransfer` refuse de toute façon un bon déjà
+  réglé.
+- **Le contrôle de cohérence de nuit** compare trois registres du même
+  fait : les bons (l'application), les parts du bloc `payment`, le registre
+  du bloc. Les règlements rangés depuis le début de la fenêtre
+  (`InvoiceTransferSettlements.since`) dont un bon n'est pas réglé par le
+  même virement sonnent `settlement_without_orders` : l'écart qui retirerait
+  en silence une facture impayée de « à rapprocher ». Dans l'autre sens, un
+  bon réglé dans la fenêtre dont la facture n'a pas sa ligne au registre
+  (`InvoiceTransferSettlements.of`) sonne `orders_without_settlement`.
+- **La transition** : la migration
+  `20261204180000_le_registre_des_reglements_par_virement` pose un
+  deux déclencheurs différés, `order_collection_settles_invoice` (un bon
+  qui passe de « sans virement » à « avec virement ») et
+  `order_collection_settles_invoice_on_insert` (un bon sans ligne
+  d'encaissement réglé d'emblée, par l'`upsert`), `ON CONFLICT DO NOTHING`, puis
+  recopie l'existant, puis échoue sur une facture dont les bons citent deux
+  virements ou sont réglés en partie. Retour arrière manuel :
+  `prisma/rollback/` du même nom. L'essai à sec,
+  `pnpm tool invoicing:transfer-settlements --dry-run` (lecture seule, cible
+  locale ou `--production <base>` retapé), rend ce que la recopie écrirait
+  et les factures que la vérification refuserait ; il vit sous
+  `lafoliecoffee/accounting/`, parce qu'il lit les tables de l'application.
 
 ## 4. Les faits et le rendu
 
@@ -442,11 +504,13 @@ l'empreinte des polices gardée par un test, Node 22 jusqu'à B8.
 
 ### 9.2 Les autres restes
 
-- **La liste d'exclusion qui grossit** (`exceptIds` de
-  `TransferInvoiceCandidates`) : le bloc devrait tenir lui-même « réglée
-  par virement ». « Transmise » l'est déjà (§ 4.1). Plan :
-  [`plan-ce-que-le-bloc-sait-de-ses-factures.md`](plan-ce-que-le-bloc-sait-de-ses-factures.md),
-  lots X2 et X3.
+- **Le registre des règlements par virement** (§ 3.1) : X2 bâti, pas
+  déployé ; X3 (contrôle du registre, retrait du déclencheur de transition)
+  au déploiement suivant. Plan :
+  [`plan-ce-que-le-bloc-sait-de-ses-factures.md`](plan-ce-que-le-bloc-sait-de-ses-factures.md).
+- **Les payeurs passés au virement** : « à rapprocher » rend toutes leurs
+  factures, et la mesure est journalisée ; le meilleur moyen de la borner
+  reste ouvert (plan, § 8).
 - **`partyRefusals`** est encore publié par `channels/requests/`, pour le
   spécimen de l'application (`invoice-from-dossier.ts`) : à remplacer par
   `IssuanceReadiness` ou par le spécimen du bloc.

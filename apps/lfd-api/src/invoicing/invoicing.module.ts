@@ -19,6 +19,7 @@ import { InvoiceDownloads } from "./channels/readings/invoice-downloads.js";
 import { InvoiceById } from "./channels/readings/invoice-by-id.js";
 import { InvoiceHeaders } from "./channels/readings/invoice-headers.js";
 import { InvoiceRecap } from "./channels/readings/invoice-recap.js";
+import { InvoiceTransferSettlements } from "./channels/readings/invoice-transfer-settlements.js";
 import { IssuedCreditNotes } from "./channels/readings/issued-credit-notes.js";
 import { IssuerSettings } from "./channels/readings/issuer-settings.js";
 import { IssuanceReadiness } from "./channels/readings/issuance-readiness.js";
@@ -30,6 +31,7 @@ import { PrismaEntityYearInvoices } from "./invoice/infrastructure/prisma-entity
 import { PrismaInvoiceById } from "./invoice/infrastructure/prisma-invoice-by-id.js";
 import { PrismaInvoiceHeaders } from "./invoice/infrastructure/prisma-invoice-headers.js";
 import { PrismaInvoiceRecap } from "./invoice/infrastructure/prisma-invoice-recap.js";
+import { PrismaInvoiceTransferSettlements } from "./invoice/infrastructure/prisma-invoice-transfer-settlements.js";
 import { PrismaIssuedCreditNotes } from "./invoice/infrastructure/prisma-issued-credit-notes.js";
 import { PrismaIssuerSettings } from "./invoice/infrastructure/prisma-issuer-settings.js";
 import { PrismaPayerInvoices } from "./invoice/infrastructure/prisma-payer-invoices.js";
@@ -63,6 +65,7 @@ const READINGS = [
   { provide: IssuanceReadiness, useClass: SellerIssuanceReadiness },
   CHORUS_STANDINGS_READING,
   { provide: TransferInvoiceCandidates, useClass: PrismaTransferInvoiceCandidates },
+  { provide: InvoiceTransferSettlements, useClass: PrismaInvoiceTransferSettlements },
 ];
 
 @Global()

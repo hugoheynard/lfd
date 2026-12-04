@@ -77,14 +77,18 @@ export async function setUpEntity(staff: Staff): Promise<string> {
   return id;
 }
 
-/** Un payeur au compte : mandat B2B actif, détenteur joignable, un bon avant la clôture. */
+/**
+ * Un payeur au compte : mandat B2B actif, détenteur joignable, un bon avant la
+ * clôture. `ownerSub` distingue plusieurs payeurs d'une même scène.
+ */
 export async function invoicedPayer(
   ctx: E2eContext,
   staff: Staff,
   entityId: string,
   closesAt: Date,
-  options: { readonly paymentType?: "recurrent" | "one_off" } = {},
+  options: { readonly paymentType?: "recurrent" | "one_off"; readonly ownerSub?: string } = {},
 ): Promise<string> {
+  const ownerSub = options.ownerSub ?? "r5-owner";
   const company = await createCompany(ctx.prisma, { raisonSociale: "Boulangerie du Port" });
   await addBillingAddress(ctx.prisma, company.id);
   await ctx.prisma.company.update({
@@ -96,14 +100,17 @@ export async function invoicedPayer(
     data: {
       companyId: company.id,
       creditorId: entityId,
-      reference: "RUM-R5-1",
+      reference: ownerSub === "r5-owner" ? "RUM-R5-1" : `RUM-${ownerSub}`,
       status: "active",
       acceptedAt: new Date(closesAt.getTime() - 60 * DAY_MS),
       scheme: "B2B",
       paymentType: options.paymentType ?? "recurrent",
     },
   });
-  const owner = await createUser(ctx.prisma, { auth0Sub: "r5-owner", email: "patron@port.test" });
+  const owner = await createUser(ctx.prisma, {
+    auth0Sub: ownerSub,
+    email: ownerSub === "r5-owner" ? "patron@port.test" : `${ownerSub}@port.test`,
+  });
   await attachTo(ctx.prisma, owner.id, company.id, CustomerRole.owner);
   await ctx.prisma.company.update({
     where: { id: company.id },
@@ -111,6 +118,19 @@ export async function invoicedPayer(
   });
   await placeServedBeforeClosure(ctx, owner.id, company.id, closesAt);
   return company.id;
+}
+
+/** Un bon de plus du même payeur, servi avant la clôture : sa facture en portera deux. */
+export async function servedBeforeClosure(
+  ctx: E2eContext,
+  ownerSub: string,
+  companyId: string,
+  closesAt: Date,
+): Promise<void> {
+  const owner = await ctx.prisma.user.findFirstOrThrow({
+    where: { email: `${ownerSub}@port.test` },
+  });
+  await placeServedBeforeClosure(ctx, owner.id, companyId, closesAt);
 }
 
 /**

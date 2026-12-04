@@ -28,6 +28,14 @@ const WHAT: Readonly<Record<BankTransferGapKind, (gap: BankTransferGap) => strin
       : `son bon ${gap.orderId} n'est pas marqué réglé par ce virement`),
   allocation_unknown_subject: (gap) =>
     `le virement enregistré règle « ${gap.invoiceId ?? "?"} », qui n'est pas une facture`,
+  orders_without_settlement: (gap) =>
+    `le bon ${gap.orderId ?? "?"} de la facture ${label(gap)} est marqué réglé par ce virement, ` +
+    "mais le registre des factures ne la dit pas réglée par lui",
+  settlement_without_orders: (gap) =>
+    `le registre des factures dit la facture ${label(gap)} réglée par ce virement, mais ` +
+    (gap.orderId === null
+      ? "aucun de ses bons ne l'est (elle n'apparaît plus dans « à rapprocher »)"
+      : `son bon ${gap.orderId} n'est pas marqué réglé par ce virement (elle n'apparaît plus dans « à rapprocher »)`),
 };
 
 /**

@@ -337,6 +337,7 @@
   "test/invoice-numbering-guards.e2e-spec.ts": 5673,
   "test/invoice-payment-terms.e2e-spec.ts": 4857,
   "test/invoice-reference-transition.e2e-spec.ts": 5000,
+  "test/invoice-transfer-settlement.e2e-spec.ts": 26000,
   "test/invoice-v1-cleanup-migration.e2e-spec.ts": 13000,
   "test/invoice-weight-card.e2e-spec.ts": 4253,
   "test/invoice-weight-monthly.e2e-spec.ts": 3744,

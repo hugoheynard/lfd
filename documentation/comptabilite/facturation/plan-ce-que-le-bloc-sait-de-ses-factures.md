@@ -183,7 +183,10 @@ Une table du bloc, `invoice_transfer_settlement` :
   (`InvoiceTransferSettlements.since(date)`). Le sort neuf
   `settlement_without_orders` nomme une ligne du registre sans bon réglé :
   c'est l'écart qui retirerait en silence une facture impayée de « à
-  rapprocher ».
+  rapprocher ». Dans l'autre sens, `orders_without_settlement` nomme un bon
+  réglé dont la facture n'a pas sa ligne au registre (lu par
+  `InvoiceTransferSettlements.of` sur les factures des bons réglés depuis la
+  date) : l'écart que la fenêtre de transition peut créer.
 - **Deux gardes contre un second règlement.** Le refus de l'agrégat lit le
   registre (`invoice_already_settled`) ; `OrderCollection.settleByTransfer`
   (`order-collection.ts:224`) refuse de toute façon un bon déjà réglé. Si
@@ -204,7 +207,8 @@ de l'application : il vit sous `lafoliecoffee/accounting/` (inscrit dans
 **La migration** (lot X2) :
 
 1. crée `invoice_transfer_settlement` et son déclencheur d'immuabilité ;
-2. pose le **déclencheur de transition** :
+2. pose les **deux déclencheurs de transition**, l'un sur `UPDATE`, l'autre
+   sur `INSERT` :
 
    ```sql
    CREATE CONSTRAINT TRIGGER order_collection_settles_invoice
@@ -213,7 +217,19 @@ de l'application : il vit sous `lafoliecoffee/accounting/` (inscrit dans
      FOR EACH ROW
      WHEN (NEW.bank_transfer_id IS NOT NULL AND OLD.bank_transfer_id IS NULL)
      EXECUTE FUNCTION public.invoice_transfer_settlement_from_order();
+
+   CREATE CONSTRAINT TRIGGER order_collection_settles_invoice_on_insert
+     AFTER INSERT ON public.order_collection
+     DEFERRABLE INITIALLY DEFERRED
+     FOR EACH ROW
+     WHEN (NEW.bank_transfer_id IS NOT NULL)
+     EXECUTE FUNCTION public.invoice_transfer_settlement_from_order();
    ```
+
+   Le second couvre le cas courant : un bon jamais mis en lot n'a pas de
+   ligne `order_collection` (l'absence vaut `due`), et l'image d'avant le
+   règle par un `upsert`, c'est-à-dire un `INSERT` (oubli de la v2.1, relevé
+   au bâti de X2 et corrigé le 2026-12-04).
 
    `OLD … IS NULL` dit « vient d'être réglé » sans comparaison `<>` (qui
    vaudrait NULL) ; la clause `WHEN` évite d'empiler un événement différé à
@@ -267,11 +283,11 @@ invoice` sort de `foreignKeys` ; les six lecteurs de l'application
 
 ### 6. Les lots
 
-| Lot                                                         | Contenu                                                                                                                                                         | Preuve                                                                                                                                                                                     |
-| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| ~~X1~~ ✅ bâti le 2026-12-04 sur `feat/listes`, non commité | Chorus déménage (§ 2) : journal, gestes, routes, PDF, écran, abonné ; `ChorusStandings` par lot ; `exceptIds` retiré de la lecture de l'écran                   | e2e `chorus*`, « Mes factures », détail staff, récapitulatif, rapprochement inchangées ; une facture avec avoir semée reste hors de « à déposer » ; portes du § 5 vertes                   |
-| X2                                                          | `invoice_transfer_settlement`, l'outil d'essai à sec, la migration (§ 4), `InvoiceSettlements.recordTransfer`, les deux lecteurs basculés, la cohérence à trois | e2e du déclencheur (réglé, sauvegarde sans règlement : rien) ; la recopie égale l'ancien prédicat sur un jeu semé (réglée, non réglée, deux factures d'un virement) ; e2e `bank-transfer*` |
-| X3                                                          | Contrôle du registre, puis retrait du déclencheur de transition                                                                                                 | la migration échoue sur un registre incomplet ; `schema-drift` vert                                                                                                                        |
+| Lot                                                                 | Contenu                                                                                                                                                         | Preuve                                                                                                                                                                                                                        |
+| ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ~~X1~~ ✅ bâti le 2026-12-04 sur `feat/listes`, commité `ffac0af77` | Chorus déménage (§ 2) : journal, gestes, routes, PDF, écran, abonné ; `ChorusStandings` par lot ; `exceptIds` retiré de la lecture de l'écran                   | e2e `chorus*`, « Mes factures », détail staff, récapitulatif, rapprochement inchangées ; une facture avec avoir semée reste hors de « à déposer » ; portes du § 5 vertes                                                      |
+| ~~X2~~ ✅ bâti le 2026-12-04 sur `feat/listes`, non commité         | `invoice_transfer_settlement`, l'outil d'essai à sec, la migration (§ 4), `InvoiceSettlements.recordTransfer`, les deux lecteurs basculés, la cohérence à trois | e2e des déclencheurs (réglé par `UPDATE`, réglé par `INSERT`, sauvegarde sans règlement : rien) ; la recopie égale l'ancien prédicat sur un jeu semé (réglée, non réglée, deux factures d'un virement) ; e2e `bank-transfer*` |
+| X3                                                                  | Contrôle du registre, puis retrait du déclencheur de transition                                                                                                 | la migration échoue sur un registre incomplet ; `schema-drift` vert                                                                                                                                                           |
 
 X1 part seul (aucune migration) ; X2 dans le déploiement suivant ; X3
 après. `invoicing:compare` reste à 0 : aucun lot ne touche au rendu.

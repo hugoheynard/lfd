@@ -13,6 +13,7 @@
  * - `IssuanceReadiness` — ce qui manque aux parties d'une facture, sans émettre ;
  * - `InvoiceDownloads` — qui a téléchargé chaque pièce, et quand ;
  * - `TransferInvoiceCandidates` — les factures au virement à rapprocher ;
+ * - `InvoiceTransferSettlements` — les factures réglées par virement, par lot ou depuis un instant ;
  * - `ChorusStandings` — l'état du dépôt Chorus d'une page de pièces.
  *
  * Une jointure entre les tables du bloc et celles d'une application se coupe
@@ -25,6 +26,10 @@ export { InvoiceDownloads, type InvoiceDownloadEntry } from "./invoice-downloads
 export { InvoiceById } from "./invoice-by-id.js";
 export { InvoiceHeaders } from "./invoice-headers.js";
 export { InvoiceRecap } from "./invoice-recap.js";
+export {
+  InvoiceTransferSettlements,
+  type InvoiceTransferSettlement,
+} from "./invoice-transfer-settlements.js";
 export { IssuanceReadiness, type IssuanceReadinessQuery } from "./issuance-readiness.js";
 export type { InvoiceHeader, InvoiceRecord, InvoiceReferenceRecord } from "./invoice-record.js";
 export { IssuedCreditNotes } from "./issued-credit-notes.js";
