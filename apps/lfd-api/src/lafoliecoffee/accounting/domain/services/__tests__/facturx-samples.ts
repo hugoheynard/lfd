@@ -18,7 +18,7 @@ import {
 import { InvoiceNumber } from "../../../../../invoicing/channels/body/index.js";
 import { simulateInvoiceDossier } from "../invoice-dossier.js";
 import { invoiceFromDossier } from "../invoice-from-dossier.js";
-import { refundCreditNote } from "../../../../../invoicing/channels/__tests__/legacy-v1-fixtures.js";
+import { refundCreditNote } from "../../../../../invoicing/channels/__tests__/credit-note-fixtures.js";
 import type { FrozenInvoiceOrder } from "../invoice-dossier.types.js";
 import { frozenOrder } from "./collection-fixtures.js";
 import { billedLine, realisticInput } from "./facturx-sample-input.js";

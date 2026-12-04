@@ -4,12 +4,12 @@ import { Prisma } from "../../../../platform/database/client/client.js";
 import { Invoice } from "../../../channels/__tests__/invoicing-fixtures.js";
 import {
   breakdownOf,
+  documentLineOf,
   issuedInvoice,
   issueInput,
   line,
 } from "../../../channels/__tests__/invoicing-fixtures.js";
 import { UnreadableInvoiceError } from "../../../channels/body/index.js";
-import { translateV1Lines } from "../../legacy-v1/translate-v1-body.js";
 import { InvoiceNumber } from "../../../channels/body/index.js";
 import { toInvoice, toInvoiceCreate } from "../invoice.mapper.js";
 import { rowOf } from "./invoice-rows.js";
@@ -73,7 +73,7 @@ describe("invoice.mapper — écrire puis relire", () => {
     const corrected = issuedInvoice();
     const given = [line("PAIN", 5.5, 500)];
     const vat = breakdownOf(given);
-    const lines = translateV1Lines(given, vat);
+    const lines = given.map(documentLineOf);
     const note = Invoice.creditNote({
       id: "cn_1",
       number: InvoiceNumber.compose("LFD", 2026, 2),

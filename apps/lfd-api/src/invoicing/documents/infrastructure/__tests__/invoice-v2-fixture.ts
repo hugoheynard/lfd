@@ -9,9 +9,8 @@ import type { InvoiceRow } from "../../../invoice/infrastructure/invoice.mapper.
 /**
  * **La fixture du format v2** (`le-bloc-invoicing.md`, § 9.1 B4a) : un
  * fichier par cas du jeu de la comparaison (§ 9.1) — la ligne `invoice`
- * telle que la conversion l'écrirait, pièces citées comprises — et, à côté,
- * le PDF que ce corps rend. Tirée du vrai chemin d'émission quand il
- * écrivait encore v1, puis figée : `test/invoicing-issued-v2.e2e-spec.ts`
+ * au corps v2, pièces citées comprises — et, à côté, le PDF que ce corps
+ * rend. Figée : `test/invoicing-issued-v2.e2e-spec.ts`
  * exige que l'émission v2 écrive, pour chaque cas, exactement ces lignes.
  *
  * 🔴 Une fois livrée, elle ne change plus : une pièce v2 rendue est gardée

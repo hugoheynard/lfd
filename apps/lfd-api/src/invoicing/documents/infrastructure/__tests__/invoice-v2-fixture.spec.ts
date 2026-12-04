@@ -2,7 +2,7 @@ import { Invoice } from "../../../invoice/domain/entities/invoice.js";
 import { facturXArithmeticViolations } from "../../domain/services/facturx-arithmetic.js";
 import { renderFacturXml } from "../../domain/services/facturx-xml.js";
 import { renderInvoicePdf } from "../../domain/services/invoice-pdf.js";
-import { provePdf, sha256Of } from "../../../invoice/legacy-v1/conversion/pdf-proof.js";
+import { provePdf, sha256Of } from "./pdf-proof.js";
 import { DiskInvoiceFontSource } from "../disk-invoice-font-source.js";
 import { toInvoiceState } from "../../../invoice/infrastructure/invoice.mapper.js";
 import { invoiceV2FixtureCases } from "./invoice-v2-fixture.js";

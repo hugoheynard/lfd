@@ -239,14 +239,8 @@ function detailOf(
   };
 }
 
-/**
- * Une pièce v1 sert ses lignes telles qu'elle les a figées ; une v2, la
- * forme du contrat — une référence d'article absente se sert vide.
- */
+/** Les lignes dans la forme du contrat — une référence d'article absente se sert vide. */
 function lineViewsOf(state: InvoiceState): IssuedInvoiceView["lines"] {
-  if (state.bodyVersion !== 2) {
-    return state.lines.map((line) => ({ ...line }));
-  }
   return state.lines.map((line) => ({
     sku: line.itemReference ?? "",
     label: line.label,

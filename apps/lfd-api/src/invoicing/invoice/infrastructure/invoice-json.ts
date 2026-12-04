@@ -1,7 +1,6 @@
 import type { Prisma } from "../../../platform/database/client/client.js";
 import {
   SEPA_DIRECT_DEBIT,
-  type InvoiceLineInput,
   type InvoiceMentions,
   type InvoicePaymentMeans,
 } from "../domain/entities/invoice.types.js";
@@ -14,9 +13,6 @@ import {
  * `body_version` doit alors bouger avec elle.
  */
 
-/** La forme des colonnes JSON que ce fichier écrit. */
-export const INVOICE_BODY_VERSION = 1;
-
 export function mentionsJson(mentions: InvoiceMentions): Prisma.InputJsonValue {
   return {
     latePenaltyRateBasisPoints: mentions.latePenaltyRateBasisPoints,
@@ -25,34 +21,6 @@ export function mentionsJson(mentions: InvoiceMentions): Prisma.InputJsonValue {
     operationCategory: mentions.operationCategory,
     vatOnDebits: mentions.vatOnDebits,
   };
-}
-
-export function invoiceLinesJson(lines: readonly InvoiceLineInput[]): Prisma.InputJsonValue {
-  return lines.map((line) => ({
-    sku: line.sku,
-    label: line.label,
-    unitCode: line.unitCode,
-    quantityThousandths: line.quantityThousandths,
-    unitPriceMillicents: line.unitPriceMillicents,
-    vatRate: line.vatRate,
-    amountCents: line.amountCents,
-    ...(line.priceDiscount === undefined
-      ? {}
-      : {
-          priceDiscount: {
-            grossUnitPriceMillicents: line.priceDiscount.grossUnitPriceMillicents,
-            labels: [...line.priceDiscount.labels],
-          },
-        }),
-    ...(line.substitution === undefined
-      ? {}
-      : {
-          substitution: {
-            supplementReference: line.substitution.supplementReference,
-            phrase: line.substitution.phrase,
-          },
-        }),
-  }));
 }
 
 export function addressLinesJson(lines: readonly string[]): Prisma.InputJsonValue {

@@ -2,7 +2,6 @@ import type { InvoiceVatBreakdown } from "@lfd/money";
 
 import type { InvoiceBudgetCommitment } from "../value-objects/invoice-budget-commitment.js";
 
-import type { InvoiceLineSubstitution } from "../../legacy-v1/v1-line-substitution.js";
 import type { InvoicePriceDiscount } from "../../../documents/domain/services/invoice-price-discount.js";
 import type { InvoiceUnitCode } from "../value-objects/invoice-unit.js";
 import type { InvoiceDocumentLine } from "../../../documents/domain/entities/invoice-document.types.js";
@@ -96,7 +95,12 @@ export interface InvoiceLineInput {
    * remise, `substitution_ceiling:<complément>`), le Factur-X la cite en note
    * de ligne. Absent : une autre ligne, et toute facture émise avant.
    */
-  readonly substitution?: InvoiceLineSubstitution;
+  readonly substitution?: {
+    /** Le numéro du complément (CMD-…). */
+    readonly supplementReference: string;
+    /** « Remplacement de 10 × Croissant (CMD-1042) », ou « Complément de CMD-1042 ». */
+    readonly phrase: string;
+  };
 }
 
 /**
@@ -222,9 +226,8 @@ export interface InvoicePrepayment {
 }
 
 /**
- * Tout ce que la facture fige, sauf ses lignes — la part du corps dont la
- * forme est la même en v1 et en v2 (`le-bloc-invoicing.md`, § 5). Le
- * rendu ne lit que cette part et les lignes v2 (`InvoiceDocument`).
+ * Tout ce que la facture fige, sauf ses lignes (`le-bloc-invoicing.md`,
+ * § 5). Le rendu ne lit que cette part et les lignes v2 (`InvoiceDocument`).
  */
 export interface InvoiceHead {
   readonly id: string;
@@ -258,17 +261,6 @@ export interface InvoiceHead {
   readonly documentSha256: string | null;
 }
 
-/**
- * Une pièce au corps v1 — la forme des pièces émises avant le corps v2, que
- * `invoicing:convert-v1` convertit une fois. Ses lignes
- * parlent de commandes (`sku`, `substitution`) ; le rendu ne les lit pas,
- * il lit leur traduction (`legacy-v1/`).
- */
-export interface InvoiceStateV1 extends InvoiceHead {
-  readonly bodyVersion?: 1;
-  readonly lines: readonly InvoiceLineInput[];
-}
-
 /** Le format du corps que l'émission écrit (`le-bloc-invoicing.md`, § 5). */
 export const INVOICE_BODY_V2 = 2;
 
@@ -278,8 +270,8 @@ export interface InvoiceStateV2 extends InvoiceHead {
   readonly lines: readonly InvoiceDocumentLine[];
 }
 
-/** Tout ce que la facture fige — la forme persistée et relue, en v1 ou en v2. */
-export type InvoiceState = InvoiceStateV1 | InvoiceStateV2;
+/** Tout ce que la facture fige — la forme persistée et relue, au corps v2 seul. */
+export type InvoiceState = InvoiceStateV2;
 
 /**
  * Le type de sujet sous lequel une facture est réglée par le bloc `payment`

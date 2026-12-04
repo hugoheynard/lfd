@@ -6,8 +6,8 @@ import { INVOICE_UNIT_CODES } from "../../invoice/domain/value-objects/invoice-u
 
 /**
  * **La colonne `lines` au format v2** (`le-bloc-invoicing.md`, § 5),
- * écrite et relue champ à champ, comme la v1 (`invoice-json.ts`) : un champ
- * ajouté au domaine n'entre pas dans une pièce sans qu'on l'ait décidé.
+ * écrite et relue champ à champ, comme les autres colonnes (`invoice-json.ts`) :
+ * un champ ajouté au domaine n'entre pas dans une pièce sans qu'on l'ait décidé.
  *
  * Le schéma est **strict** : une clé inconnue rend la pièce illisible plutôt
  * qu'ignorée — un corps v2 qui porterait un champ de plus n'est plus le

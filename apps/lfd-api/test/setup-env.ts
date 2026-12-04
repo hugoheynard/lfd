@@ -69,13 +69,6 @@ export const GOLDEN_MASTER_WRITE = process.env["LFD_GOLDEN_MASTER_WRITE"] === "1
 export const INVOICING_COMPARE_OUT: string | undefined = process.env["LFD_INVOICING_COMPARE_OUT"];
 
 /**
- * Où la spec de la conversion v1 → v2 (`test/invoicing-convert-v1.e2e-spec.ts`)
- * réécrit la fixture du format v2 — un corps converti et son PDF par cas.
- * Absent (la CI, un run ordinaire) : la spec prouve, sans rien écrire.
- */
-export const INVOICE_V2_FIXTURE_OUT: string | undefined = process.env["LFD_INVOICE_V2_FIXTURE_OUT"];
-
-/**
  * Le numéro du worker courant, 1..N.
  *
  * Jest pose `JEST_WORKER_ID` dans chaque worker. Hors de Jest — le script de

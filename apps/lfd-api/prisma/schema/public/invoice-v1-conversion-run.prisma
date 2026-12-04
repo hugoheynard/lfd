@@ -2,9 +2,9 @@
 // L'état de la conversion des pièces v1, depuis le back-office
 // ─────────────────────────────────────────────────────────────────────────────
 //
-// Écrit par le bloc `invoicing` (`src/invoicing/invoice/legacy-v1/conversion/`),
-// migration `20261204100100_l_etat_de_la_conversion_v1`. Reste en base après
-// le retrait de la conversion, jusqu'à une suppression que Hugo ordonnera ou
+// Migration `20261204100100_l_etat_de_la_conversion_v1`. Plus rien ne l'écrit
+// ni ne la lit depuis le nettoyage (B8) : la conversion est faite et retirée.
+// Elle reste en base, inerte, jusqu'à une suppression que Hugo ordonnera ou
 // non (`plan-conversion-au-back-office.md`, § 7).
 
 /// **Une seule ligne** (`id = 'v1'`) : l'interrupteur et le dernier essai à

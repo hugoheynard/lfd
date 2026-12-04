@@ -327,18 +327,20 @@ export const COLLECTION_FACTS = {
   /** Le rendu a échoué : la pièce reste sans PDF, `failure` dit pourquoi. */
   "invoice.document_render_failed": fact(payload({ ...invoiceDocument, failure: z.string() })),
   /**
-   * La conversion des factures v1 est ouverte, jusqu'à `expiresAt`
-   * (`plan-conversion-au-back-office.md`, § 4). Sujet :
-   * `invoice_v1_conversion`, la ligne d'état unique. L'essai précédent est
-   * effacé.
+   * La conversion des factures v1 a été ouverte, jusqu'à `expiresAt`
+   * (`le-bloc-invoicing.md`, § 5.1). Sujet : `invoice_v1_conversion`, la
+   * ligne d'état unique. Plus rien ne l'émet depuis le nettoyage (B8) : le
+   * type reste pour relire les faits écrits.
    */
   "invoice.v1_conversion_opened": fact(
     payload({ subjectLabel: subjectLabel(), expiresAt: instant() }),
   ),
   /**
-   * Le corps d'une pièce v1 est réécrit en v2, une fois, sur la preuve que
-   * son PDF ne change pas (§ 4). Sujet : `invoice`, nommé par son numéro ;
-   * `differingImages` : les images différentes tolérées au niveau `contenu`.
+   * Le corps d'une pièce v1 a été réécrit en v2, une fois, sur la preuve que
+   * son PDF ne change pas (`le-bloc-invoicing.md`, § 5.1). Sujet : `invoice`,
+   * nommé par son numéro ; `differingImages` : les images différentes
+   * tolérées au niveau `contenu`. Plus rien ne l'émet depuis le nettoyage
+   * (B8) : le type reste pour relire les faits écrits.
    */
   "invoice.body_converted": fact(
     payload({

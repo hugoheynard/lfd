@@ -2,25 +2,15 @@ import type { z } from "zod";
 
 import type { Prisma } from "../../../platform/database/client/client.js";
 import { Invoice } from "../domain/entities/invoice.js";
-import type {
-  InvoiceHead,
-  InvoiceState,
-  InvoiceStateV1,
-} from "../domain/entities/invoice.types.js";
+import type { InvoiceHead, InvoiceState } from "../domain/entities/invoice.types.js";
 import { UnreadableInvoiceError } from "../domain/errors/invoice-errors.js";
 import { budgetCommitmentOf } from "../domain/value-objects/invoice-budget-commitment.js";
 import { InvoiceNumber } from "../../numbering/domain/value-objects/invoice-number.js";
 import { buyerJson, sellerJson, vatBreakdownJson } from "./invoice-parties-json.js";
-import {
-  addressLinesJson,
-  INVOICE_BODY_VERSION,
-  mentionsJson,
-  paymentMeansJson,
-} from "./invoice-json.js";
+import { addressLinesJson, mentionsJson, paymentMeansJson } from "./invoice-json.js";
 import {
   addressLinesSchema,
   invoiceBuyerSchema,
-  invoiceLinesSchema,
   invoiceMentionsSchema,
   invoicePaymentMeansSchema,
   invoiceSellerSchema,
@@ -97,11 +87,6 @@ function nullIfEmpty(value: string | undefined): string | null {
 /** Agrégat → données de création, bons compris. Le numéro se redécompose en préfixe, année et rang. */
 export function toInvoiceCreate(invoice: Invoice): Prisma.InvoiceUncheckedCreateInput {
   const state = invoice.toState();
-  // Une pièce naît au corps v2 (`le-bloc-invoicing.md`, § 5) ; une v1 ne
-  // vient que d'une relecture, et ne se réécrit jamais.
-  if (state.bodyVersion !== INVOICE_BODY_VERSION_V2) {
-    throw new UnreadableInvoiceError(state.id, "un corps v1 ne s'émet plus");
-  }
   const number = InvoiceNumber.parse(state.number);
   return {
     id: state.id,
@@ -135,8 +120,8 @@ export function toInvoiceCreate(invoice: Invoice): Prisma.InvoiceUncheckedCreate
     bodyVersion: INVOICE_BODY_VERSION_V2,
     documentKey: state.documentKey,
     documentSha256: state.documentSha256,
-    // `invoice_order` est écrit par l'application dans la même transaction,
-    // au même rang : le déclencheur de transition n'a alors rien à faire.
+    // Les pièces citées s'écrivent ici, dans la transaction de l'émission :
+    // aucun déclencheur ne les recopie d'`invoice_order`.
     references: { create: invoiceReferenceCreates(state.orders) },
   };
 }
@@ -151,14 +136,11 @@ export function toInvoice(row: InvoiceSource): Invoice {
 }
 
 /**
- * Ligne → état, en v1 ou en v2 (`body_version`) : la tête et les pièces
- * citées se lisent de même ; seules les lignes changent de forme.
+ * Ligne → état. Seul le corps v2 se lit (`CHECK invoice_body_version_v2`) ;
+ * toute autre forme est illisible plutôt que devinée.
  */
 export function toInvoiceState(row: InvoiceSource): InvoiceState {
   const head = toInvoiceHead(row);
-  if (row.bodyVersion === INVOICE_BODY_VERSION) {
-    return { ...head, lines: v1LinesOf(row) };
-  }
   if (row.bodyVersion === INVOICE_BODY_VERSION_V2) {
     const lines = invoiceDocumentLinesOf(row.lines);
     if (lines === null) {
@@ -167,18 +149,6 @@ export function toInvoiceState(row: InvoiceSource): InvoiceState {
     return { ...head, bodyVersion: INVOICE_BODY_VERSION_V2, lines };
   }
   throw new UnreadableInvoiceError(row.id, `forme ${String(row.bodyVersion)} inconnue`);
-}
-
-function v1LinesOf(row: InvoiceSource): InvoiceStateV1["lines"] {
-  const parsed = invoiceLinesSchema.safeParse(row.lines);
-  if (!parsed.success) {
-    throw new UnreadableInvoiceError(row.id, "colonne lines hors schéma");
-  }
-  return parsed.data.map(({ priceDiscount, substitution, ...line }) => ({
-    ...line,
-    ...(priceDiscount === undefined ? {} : { priceDiscount }),
-    ...(substitution === undefined ? {} : { substitution }),
-  }));
 }
 
 function toInvoiceHead(row: InvoiceSource): InvoiceHead {

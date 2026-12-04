@@ -157,10 +157,11 @@ describe('grantGroups', () => {
    * (comptabilite/facturation/le-pointage-et-les-rattrapages.md).
    * 87 le même jour : `b2b_accounting_adjustments_approval` et
    * `b2b_accounting_adjustments_self_approval`, la validation à deux (§ 29).
-   * 88 le 2026-12-04 : `invoicing_v1_conversion`, la conversion des factures v1
-   * (comptabilite/facturation/plan-conversion-au-back-office.md).
+   * 88 le 2026-12-04 : `invoicing_v1_conversion`, la conversion des factures v1,
+   * puis 87 le même jour : elle est faite, la ressource est retirée
+   * (comptabilite/facturation/le-bloc-invoicing.md, § 9.1).
    */
   it('compte les domaines du catalogue', () => {
-    expect(RESOURCE_COUNT).toBe(88);
+    expect(RESOURCE_COUNT).toBe(87);
   });
 });

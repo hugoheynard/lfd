@@ -1,23 +1,18 @@
 import { InvalidInvoiceError } from "../../../invoice/domain/errors/invoice-errors.js";
 import { InvoiceQuantity } from "../../../invoice/domain/value-objects/invoice-quantity.js";
 import type { InvoiceDocumentLine } from "./invoice-document.types.js";
-import { assertLines } from "../../../invoice/domain/entities/invoice-invariants.js";
 import type { InvoiceState } from "../../../invoice/domain/entities/invoice.types.js";
 
 /**
- * Les invariants des lignes v2 (`le-bloc-invoicing.md`, § 5) : la même
- * exigence que les lignes v1, dite sur la forme générique — un nom, une
+ * Les invariants des lignes v2 (`le-bloc-invoicing.md`, § 5), dits sur la
+ * forme générique — un nom, une
  * quantité admise par son unité, des montants entiers positifs, une remise
  * de ligne complète ou absente, des textes non vides quand ils sont là.
  */
 
-/** Les lignes d'une pièce relue, selon son format. @throws {InvalidInvoiceError} */
+/** Les lignes d'une pièce relue. @throws {InvalidInvoiceError} */
 export function assertStoredLines(state: InvoiceState): void {
-  if (state.bodyVersion === 2) {
-    assertDocumentLines(state.lines);
-  } else {
-    assertLines(state.lines);
-  }
+  assertDocumentLines(state.lines);
 }
 
 /** @throws {InvalidInvoiceError} */

@@ -50,7 +50,7 @@ export const PROOF_PURGE_CAUSE = domain('cause d’effacement d’une preuve de 
   draft_voided: 'Brouillon annulé',
 });
 
-/** Le niveau de preuve d'une pièce v1 convertie (`plan-conversion-au-back-office.md`). */
+/** Le niveau de preuve d'une pièce v1 convertie (`le-bloc-invoicing.md`, § 5.1) — un fait passé, relu au journal. */
 export const V1_PROOF_LEVEL = domain('preuve d’une conversion de facture', {
   sha: 'Prouvée à l’octet',
   contenu: 'Prouvée par le contenu',

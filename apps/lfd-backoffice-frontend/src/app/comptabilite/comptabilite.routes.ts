@@ -155,19 +155,6 @@ export const comptabiliteRoutes: Routes = [
           ),
       },
       {
-        // LA CONVERSION DES FACTURES v1 — l'essai à sec, l'interrupteur, la
-        // conversion et son journal. Sous `invoicing_v1_conversion` ; les
-        // gestes demandent `:write`, et l'écran les masque sans.
-        // Plan : documentation/comptabilite/facturation/plan-conversion-au-back-office.md.
-        path: 'conversion-des-factures',
-        canActivate: [permissionGuard('invoicing_v1_conversion:read')],
-        title: 'Conversion des factures — LFC B2B admin',
-        loadComponent: () =>
-          import('./conversion-des-factures/conversion-des-factures-page').then(
-            (m) => m.ConversionDesFacturesPage,
-          ),
-      },
-      {
         // NOS ÉTABLISSEMENTS — les sociétés à nous (Q1), et la décision écrite
         // de pré-notification (Q6). Même garde que l'outil d'essai.
         path: 'nos-etablissements',

@@ -5,7 +5,6 @@ import {
   InvalidInvoiceError,
   InvoiceTotalsMismatchError,
 } from "../errors/invoice-errors.js";
-import { InvoiceQuantity } from "../value-objects/invoice-quantity.js";
 import {
   BANK_CARD,
   SEPA_CREDIT_TRANSFER,
@@ -52,61 +51,6 @@ export function assertSha256(value: string): void {
       "SHA-256 en 64 caractères hexadécimaux attendu",
     );
   }
-}
-
-/**
- * Chaque ligne est bien formée : un produit nommé, une quantité admise par
- * son unité, des montants entiers et non négatifs. @throws {InvalidInvoiceError}
- */
-export function assertLines(lines: readonly InvoiceLineInput[]): void {
-  if (lines.length === 0) {
-    throw new InvalidInvoiceError("lignes", "une facture porte au moins une ligne");
-  }
-  for (const line of lines) {
-    if (line.sku.trim() === "" || line.label.trim() === "") {
-      throw new InvalidInvoiceError(
-        "ligne",
-        "un produit sans référence ou sans nom ne se facture pas",
-      );
-    }
-    InvoiceQuantity.ofThousandths(line.quantityThousandths, line.unitCode);
-    if (
-      !isNonNegativeInteger(line.amountCents) ||
-      !isNonNegativeInteger(line.unitPriceMillicents)
-    ) {
-      throw new InvalidInvoiceError(`ligne ${line.sku}`, "montants en entiers positifs attendus");
-    }
-    if (!Number.isFinite(line.vatRate) || line.vatRate < 0) {
-      throw new InvalidInvoiceError(
-        `ligne ${line.sku}`,
-        `taux de TVA ${String(line.vatRate)} illisible`,
-      );
-    }
-    assertPriceDiscount(line);
-  }
-}
-
-/** Une remise chiffrée a un prix brut entier au-dessus du net, et un nom. */
-function assertPriceDiscount(line: InvoiceLineInput): void {
-  const discount = line.priceDiscount;
-  if (discount === undefined) {
-    return;
-  }
-  if (
-    !isNonNegativeInteger(discount.grossUnitPriceMillicents) ||
-    discount.grossUnitPriceMillicents <= line.unitPriceMillicents ||
-    discount.labels.length === 0 ||
-    discount.labels.some((label) => label.trim() === "")
-  ) {
-    throw new InvalidInvoiceError(
-      `ligne ${line.sku}`,
-      "une remise de promotion porte un prix brut supérieur au prix net et le nom de la promotion",
-    );
-  }
-}
-
-function isNonNegativeInteger(value: number): boolean {
-  return Number.isSafeInteger(value) && value >= 0;
 }
 
 /**

@@ -1,7 +1,7 @@
 import { Buffer } from "node:buffer";
 import { deflateSync } from "node:zlib";
 
-import { provePdf, sha256Of } from "../pdf-proof.js";
+import { provePdf, sha256Of } from "./pdf-proof.js";
 
 /**
  * La preuve à deux niveaux (`le-bloc-invoicing.md`, § 5.1) sur des PDF

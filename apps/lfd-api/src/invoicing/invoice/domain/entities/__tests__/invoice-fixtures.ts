@@ -174,7 +174,7 @@ export function issuedInvoice(): Invoice {
  * elle en porte une. Les fixtures ne portent pas de complément de
  * remplacement ; ses textes sont composés par l'application.
  */
-function documentLineOf(line: InvoiceLineInput): InvoiceDocumentLine {
+export function documentLineOf(line: InvoiceLineInput): InvoiceDocumentLine {
   const { priceDiscount } = line;
   return {
     label: line.label,

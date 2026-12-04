@@ -1,7 +1,5 @@
 import { z } from "zod";
 
-import { INVOICE_UNIT_CODES } from "../domain/value-objects/invoice-unit.js";
-
 /*
  * La RELECTURE des colonnes JSON de la facture émise — le miroir de
  * `invoice-json.ts` et `invoice-parties-json.ts`.
@@ -66,25 +64,6 @@ export const invoiceMentionsSchema = z.object({
   operationCategory: z.literal("goods"),
   vatOnDebits: z.literal(false),
 });
-
-export const invoiceLinesSchema = z.array(
-  z.object({
-    sku: z.string(),
-    label: z.string(),
-    unitCode: z.enum(INVOICE_UNIT_CODES),
-    quantityThousandths: z.number().int(),
-    unitPriceMillicents: z.number().int(),
-    vatRate: z.number(),
-    amountCents: cents,
-    // Absent sur toute facture émise avant le § 18.6 (plan `plan-remise-par-ligne.md`).
-    priceDiscount: z
-      .object({ grossUnitPriceMillicents: z.number().int(), labels: z.array(z.string()) })
-      .optional(),
-    // Absent sur toute ligne qui ne vient pas d'un complément de remplacement,
-    // et sur toute facture émise avant (`plan-prix-du-remplacement.md`, § 2.3 bis).
-    substitution: z.object({ supplementReference: z.string(), phrase: z.string() }).optional(),
-  }),
-);
 
 export const addressLinesSchema = z.array(z.string());
 

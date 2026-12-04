@@ -35,7 +35,7 @@ import {
   transferSinceMonthStart,
   useInvoicingCompareScene,
 } from "./invoicing-compare-scene.js";
-import { fixtureLinesByCase } from "./invoicing-convert-v1-scene.js";
+import { fixtureLinesByCase } from "./invoice-v2-fixture-lines.js";
 import { invoiceDocumentLinesSchema } from "../src/invoicing/documents/infrastructure/invoice-document-json.js";
 import { PricingMaterialsCache } from "../src/lafoliecoffee/pricing/infrastructure/pricing-materials.cache.js";
 

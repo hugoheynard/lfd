@@ -5,9 +5,10 @@ import { byActor, inUnit, subjectLabelOf, text, value, valueIn, type Phrase } fr
 import { V1_PROOF_LEVEL } from '../values/accounting-values';
 
 /**
- * **La conversion des factures v1** (plan
- * `documentation/comptabilite/facturation/plan-conversion-au-back-office.md`) —
- * l'ouverture de l'interrupteur et chaque pièce convertie.
+ * **La conversion des factures v1** (
+ * `documentation/comptabilite/facturation/le-bloc-invoicing.md`, § 5.1) —
+ * l'ouverture de l'interrupteur et chaque pièce convertie. Plus rien ne les
+ * émet : ces phrases relisent les faits écrits.
  */
 
 /** « … a ouvert la conversion des factures v1 jusqu'au … ». */

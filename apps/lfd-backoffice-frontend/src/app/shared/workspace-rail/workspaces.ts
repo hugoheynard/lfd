@@ -925,15 +925,6 @@ export const COMPTABILITE_VIEWS: readonly WorkspaceView[] = [
     needs: 'pay_link_test:read',
   },
   {
-    // Son propre droit : `invoicing_v1_conversion`, que seul Hugo s'accorde
-    // (plan `plan-conversion-au-back-office.md`, § 6).
-    key: 'conversion-des-factures',
-    label: 'Conversion des factures',
-    link: '/comptabilite/conversion-des-factures',
-    icon: 'receipt',
-    needs: 'invoicing_v1_conversion:read',
-  },
-  {
     // Les sociétés à nous, seules visées par l'essai — même droit (Q1).
     key: 'nos-etablissements',
     label: 'Nos établissements',

@@ -304,8 +304,8 @@ enum StaffResource {
   events
   /// La conversion des factures v1, depuis le back-office : lire l'état, le
   /// rapport et le journal ; ouvrir, essayer, convertir (2026-12-04,
-  /// `plan-conversion-au-back-office.md`, § 3). Accordée à l'écran ; retirée
-  /// avec la conversion.
+  /// `plan-conversion-au-back-office.md`, § 3). Retirée depuis le nettoyage
+  /// (B8) : la valeur reste, des rôles peuvent la porter.
   invoicing_v1_conversion
 
   activity

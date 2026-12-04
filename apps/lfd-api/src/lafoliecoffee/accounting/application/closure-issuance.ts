@@ -12,7 +12,6 @@ import {
   transferDueDay,
   type NextClosure,
 } from "../domain/services/invoice-due-day.js";
-import type { InvoiceSellerFacts } from "../domain/services/invoice-issuance-blockers.js";
 import { lastDayOf } from "../domain/services/invoicing-closures.js";
 import type { PayerOrders } from "../domain/services/monthly-invoicing.js";
 import { later, type Issuance } from "./monthly-invoice-issuance.js";
@@ -33,10 +32,9 @@ export interface IssuingPartiesReaders {
   readonly issuers: InvoiceIssuersReader;
 }
 
-/** L'entité qui facture : son créancier et ses faits de vendeur. */
+/** L'entité qui facture : son créancier. Le vendeur, le bloc le compose. */
 export interface IssuingParties {
   readonly creditor: CreditorSnapshot;
-  readonly sellerFacts: InvoiceSellerFacts;
 }
 
 /**
@@ -58,7 +56,7 @@ export interface ClosureFrame {
 }
 
 /**
- * Le créancier et le vendeur — la seule entité en service, et c'est elle
+ * Le créancier — celui de la seule entité en service, et c'est elle
  * (comme le mandat, `soleIssuer`).
  *
  * @throws {LegalEntityNotFoundError} l'entité n'existe pas.
@@ -77,7 +75,7 @@ export async function readIssuingParties(
   if (sole === undefined || others.length > 0 || sole.legalEntityId !== legalEntityId) {
     throw new NotTheInvoicingEntityError(legalEntityId);
   }
-  return { creditor, sellerFacts: sole };
+  return { creditor };
 }
 
 /**
@@ -116,7 +114,6 @@ export async function closureIssuance(
       }),
     ),
     creditor,
-    sellerFacts: parties.sellerFacts,
     context,
     at,
   };

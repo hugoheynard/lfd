@@ -64,10 +64,10 @@ function frame(at: Date, payerPeriodOf: (payerId: string) => BillingCycle = () =
   return closure;
 }
 
-const PARTIES = { creditor: CREDITOR, sellerFacts: SELLER_FACTS };
+const PARTIES = { creditor: CREDITOR };
 
 describe("readIssuingParties — l'entité qui facture", () => {
-  it("rend le créancier et le vendeur de la seule entité en service", async () => {
+  it("rend le créancier de la seule entité en service", async () => {
     const parties = await readIssuingParties(
       { creditors: new FixedCreditors(CREDITOR), issuers: new FixedIssuers([SELLER_FACTS]) },
       ENTITY_ID,

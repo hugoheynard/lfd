@@ -842,15 +842,13 @@ export const staffResourceSchema = z.enum([
    */
   "events",
   /**
-   * **La conversion des factures v1** — l'essai à sec et la conversion, une
-   * fois, des pièces émises au corps v1
-   * (`documentation/comptabilite/facturation/plan-conversion-au-back-office.md`,
-   * § 3). `read` : voir l'état, le rapport de l'essai et le journal des
-   * conversions ; `write` : ouvrir la conversion, lancer l'essai, convertir.
-   * Sans préfixe : la clé est le nom du bloc. Ajoutée sans être accordée :
-   * Hugo se l'accorde à l'écran ; la graine ne la donne qu'à
-   * l'administrateur. Elle passe dans {@link RETIRED_STAFF_RESOURCES} quand la
-   * conversion disparaît.
+   * 🔴 **RETIRÉ** (B8 du bloc invoicing, `documentation/comptabilite/facturation/le-bloc-invoicing.md`,
+   * § 9.1) : la conversion des factures v1 est faite, son écran et ses routes
+   * sont retirés.
+   *
+   * Il reste dans le schéma pour la même raison que `b2b_catalog` : des rôles
+   * peuvent le porter en base, et une valeur inconnue ferait échouer la
+   * lecture du rôle entier. Il est dans {@link RETIRED_STAFF_RESOURCES}.
    */
   "invoicing_v1_conversion",
 ]);
@@ -873,6 +871,7 @@ export type StaffResource = z.infer<typeof staffResourceSchema>;
 export const RETIRED_STAFF_RESOURCES = [
   "b2b_catalog",
   "shop_vitrine",
+  "invoicing_v1_conversion",
 ] as const satisfies readonly StaffResource[];
 export type RetiredStaffResource = (typeof RETIRED_STAFF_RESOURCES)[number];
 
@@ -1036,7 +1035,7 @@ export const STAFF_RESOURCE_LABELS: Readonly<Record<StaffResource, string>> = {
   activity: "Journal d'activité",
   exports: "Export des ventes",
   events: "Événements",
-  invoicing_v1_conversion: "Conversion des factures v1",
+  invoicing_v1_conversion: "Conversion des factures v1 (retirée)",
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1274,9 +1273,7 @@ export const ROLE_GRANTS: Readonly<Record<StaffRole, RoleGrants>> = {
     // L'administrateur seul (2026-11-24, plan des événements, E1) : en
     // production, accordée à l'écran.
     events: "write",
-    // L'administrateur seul (2026-12-04, conversion des factures v1, K1) : en
-    // production, accordée à l'écran.
-    invoicing_v1_conversion: "write",
+    // `invoicing_v1_conversion` n'est plus semé : il est retiré (B8).
   },
   commercial: {
     b2b_companies: "write",

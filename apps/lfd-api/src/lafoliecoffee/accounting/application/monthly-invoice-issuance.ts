@@ -1,4 +1,3 @@
-import type { InvoiceSellerFacts } from "../domain/services/invoice-issuance-blockers.js";
 import type { IssuanceReadiness } from "../../../invoicing/channels/readings/index.js";
 import type { CreditorSnapshot } from "../domain/creditor-snapshot.js";
 import { SEPA_CREDIT_TRANSFER } from "../../../invoicing/channels/body/index.js";
@@ -49,7 +48,6 @@ export interface Issuance {
   /** L'échéance d'une facture au virement : `issuedOn` plus le réglage de l'entité (V6). */
   readonly transferDueOn: string;
   readonly creditor: CreditorSnapshot;
-  readonly sellerFacts: InvoiceSellerFacts;
   readonly context: MonthlyContext;
   readonly at: Date;
 }

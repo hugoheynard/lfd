@@ -18,7 +18,6 @@ import { frozenBon, goodsLine } from "./per-order-cycle-fixtures.js";
 import { invoiceDocumentLinesOf } from "../invoice-document-lines.js";
 import { invoiceDocumentOf } from "../../../../../invoicing/channels/documents/index.js";
 import { euros } from "../../../../../invoicing/channels/documents/index.js";
-import { translateV1Lines } from "../../../../../invoicing/channels/__tests__/legacy-v1-fixtures.js";
 
 /**
  * **La facture d'un complément de remplacement** (`plan-prix-du-remplacement.md`,
@@ -238,9 +237,5 @@ describe("le plafond composé par l'application (`le-bloc-invoicing.md`, § 5)",
       `${PHRASE} — ramené au prix commandé : ${euros(-ventilated)} HT`,
       `${PHRASE} — ramené au prix commandé : ${euros(-ventilated)} HT`,
     ]);
-  });
-
-  it("🔴 l'application écrit les mêmes textes que la copie figée de la v1", () => {
-    expect(composed).toEqual(translateV1Lines(commerce, invoice.vat));
   });
 });

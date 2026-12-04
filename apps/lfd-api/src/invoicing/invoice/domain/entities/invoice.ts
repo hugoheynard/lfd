@@ -226,7 +226,7 @@ export class Invoice {
   }
 
   /**
-   * Relit une pièce persistée (E2), en v1 ou en v2. Revalide la forme et les totaux ; ne
+   * Relit une pièce persistée (E2), au corps v2. Revalide la forme et les totaux ; ne
    * rejuge PAS les parties — une facture émise reste émise même si la fiche
    * du client a perdu son SIREN depuis.
    */

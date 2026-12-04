@@ -113,8 +113,8 @@ export interface ToolGroup {
  * - `events` : les fiches de fonction d'un événement sortent avec le dossier de
  *   production du jour (`evenements/plan-evenements.md`) ; rangé au fournil,
  *   à côté de la production, plutôt qu'en « Transverse ».
- * - `invoicing_v1_conversion` : la conversion des factures v1 vit dans la
- *   Comptabilité (plan `plan-conversion-au-back-office.md`, § 6) ; rangée avec
+ * - `invoicing_v1_conversion` (retiré) : la conversion des factures v1 vivait
+ *   dans la Comptabilité ; un rôle qui le porte encore le voit rangé avec
  *   `b2b_accounting`. Le préfixe `invoicing` nomme un bloc, pas un outil.
  */
 const RESOURCE_TOOL_EXCEPTIONS: Readonly<Partial<Record<StaffResource, StaffTool>>> = {

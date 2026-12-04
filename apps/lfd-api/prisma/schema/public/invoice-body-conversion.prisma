@@ -2,14 +2,14 @@
 // Le journal de conversion des pièces v1 en v2
 // ─────────────────────────────────────────────────────────────────────────────
 //
-// Écrit par la conversion du back-office (`src/invoicing/invoice/legacy-v1/
-// conversion/`), migration
-// `20261203160000_la_conversion_des_pieces_v1`. Gardé après le nettoyage.
+// Écrit une fois par la conversion du back-office, retirée depuis (migration
+// `20261203160000_la_conversion_des_pieces_v1`). Gardé : c'est la trace de ce
+// qui a été fait à chaque pièce convertie.
 
 /// La conversion d'une pièce du corps v1 au corps v2, une fois
 /// (`documentation/comptabilite/facturation/le-bloc-invoicing.md`, § 5.1) :
-/// ce qui a été fait à une pièce émise, et sur quelle preuve. Écrite par la
-/// route `POST admin/accounting/v1-conversion/conversions`, dans sa transaction.
+/// ce qui a été fait à une pièce émise, et sur quelle preuve. Plus rien ne
+/// l'écrit ; elle reste la trace de la conversion.
 /// Registre d'ajouts (`invoice_body_conversion_append_only`) ; aucun auteur —
 /// qui l'a ordonnée se lit au journal d'activité (`invoice.body_converted`).
 model InvoiceBodyConversion {

@@ -5,7 +5,7 @@ import {
   InvalidInvoiceQuantityError,
 } from "../../../../invoice/domain/errors/invoice-errors.js";
 
-/** Les invariants des lignes v2 : la forme générique refuse ce que la v1 refusait. */
+/** Les invariants des lignes v2, sur la forme générique. */
 const LINE: InvoiceDocumentLine = {
   label: "Croissant",
   itemReference: "VIE-001-1",

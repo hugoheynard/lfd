@@ -4,8 +4,9 @@ import { createHash } from "node:crypto";
 import { pdfSkeleton, pdfStreams, type PdfStream } from "./pdf-streams.js";
 
 /**
- * **La preuve qu'un corps converti rend le document archivé**
- * (`le-bloc-invoicing.md`, § 5.1), à deux niveaux :
+ * **La preuve qu'un rendu redonne un PDF de référence** — l'outil de test
+ * de la fixture v2 (`invoice-v2-fixture.spec.ts`), hérité de la preuve de la
+ * conversion des pièces v1 (`le-bloc-invoicing.md`, § 5.1), à deux niveaux :
  *
  * 1. `sha` — le rendu a l'empreinte exacte du document archivé ;
  * 2. `contenu` — l'empreinte diffère, mais chaque flux décompressé est
@@ -29,7 +30,7 @@ export function sha256Of(bytes: Buffer): string {
   return createHash("sha256").update(bytes).digest("hex");
 }
 
-/** Compare le rendu du corps converti au document archivé, d'empreinte `archivedSha256`. */
+/** Compare le rendu au PDF de référence `archived`, d'empreinte `archivedSha256`. */
 export function provePdf(archived: Buffer, archivedSha256: string, rendered: Buffer): PdfProof {
   if (sha256Of(rendered) === archivedSha256) {
     return { proven: true, level: "sha", differingImages: 0 };

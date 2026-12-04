@@ -1,5 +1,12 @@
 # Plan — la conversion des factures v1, depuis le back-office
 
+> 🗄️ **Retiré.** K1 et K2 bâtis et déployés le 2026-12-04 (`5c5fc4a17`,
+> `2aac9d947`), les 16 pièces v1 converties le même jour ; le nettoyage (B8,
+> branche `feat/invoicing-b8-v2`) retire routes, cas, faits émis, canal,
+> écran, outil et ressource (§ 7). Ce qui reste : la table
+> `invoice_v1_conversion_run` (inerte), la valeur d'enum, et les phrases des
+> deux faits au journal du staff. État : [`le-bloc-invoicing.md`](le-bloc-invoicing.md), § 5.1 et § 9.1.
+
 > 📐 **Plan v4, 2026-12-04, contredit quatre fois par vitruve, reste 0 bloquant** ; réécrit d'un seul tenant après la troisième passe (§ 9 : ce que chaque passe a changé). Décidé par Hugo le 2026-12-04
 > (« ajoute-la au back-office »), pour que l'essai à sec et la conversion se
 > lancent depuis son accès staff, sans secret de production sur un poste.
@@ -43,13 +50,13 @@ flowchart LR
 
 ### 1. Ce qui existe (ouvert le 2026-12-04, `feat/invoicing`)
 
-- `ConvertV1Invoices` (`src/invoicing/invoice/legacy-v1/conversion/convert-v1.ts:52`) :
+- `ConvertV1Invoices` (le fichier de la conversion, retiré par B8) :
   `dryRun()` rend les `V1PieceOutcome` sans rien écrire ; `apply()` prouve
   tout, puis écrit par `V1ConversionWriter` (une `$transaction` par pièce,
   `set_config('lfd.invoice_body_conversion', …, true)`, condition
   `body_version = 1`, journal `invoice_body_conversion`) ; tri
-  `issuedOn` puis `number` (`convert-v1.ts:90`).
-- L'outil en ligne de commande (`prisma/invoicing-convert-v1.ts`) les monte
+  `issuedOn` puis `number` (retiré par B8).
+- L'outil en ligne de commande (`invoicing:convert-v1`, retiré par B8) les monte
   dans un contexte Nest minimal. Un test
   (le test de confinement, remplacé en K1 par le test du chemin unique) garantit
   qu'aucun module servi ne les importe : c'est ce qui ferme aujourd'hui

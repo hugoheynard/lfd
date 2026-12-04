@@ -81,7 +81,6 @@ import { AccountOrderEngagementModule } from "./account-order-engagement.module.
 import { DeliveryNotePlanningModule } from "./delivery-note-planning.module.js";
 import { OrderAdjustmentReadingsModule } from "./order-adjustment-readings.module.js";
 import { IssuedMandatesModule } from "./issued-mandates.module.js";
-import { IssuanceCalendarModule } from "./issuance-calendar.module.js";
 import { ProductionFeedModule } from "./production-feed.module.js";
 import { PackingModule } from "../packing/packing.module.js";
 import { MailModule } from "../mail/mail.module.js";
@@ -336,8 +335,6 @@ import { DevImpersonation } from "../platform/auth/dev-impersonation.js";
     DeliveryNotePlanningModule,
     OrderAdjustmentReadingsModule,
     IssuedMandatesModule,
-    // La conversion des pièces v1 lit le calendrier des émissions du commerce.
-    IssuanceCalendarModule,
     PricingAdminModule,
     PriceGridModule,
     // Les promotions (plan des promotions, L3) : l'agrégat et ses gestes, sans écran.

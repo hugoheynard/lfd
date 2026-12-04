@@ -3,7 +3,10 @@
 > ✅ **Doc d'état** (2026-12-03), étape 2 de la
 > [carte cible](carte-cible-facturation.md). Bâtie sur `feat/invoicing`,
 > **pas encore dans `dev`** : elle y entrera par les deux déploiements du
-> § 9. La conversion des pièces v1 (C) et le nettoyage (B8) restent à faire.
+> § 9. La conversion des pièces v1 (C) est faite en production le
+> 2026-12-04. Le nettoyage (B8) est bâti sur la branche
+> `feat/invoicing-b8-v2`, **non fusionné, en attente de déploiement**
+> (§ 9.1, quatrième temps).
 
 # Partie 1 — En simple
 
@@ -57,7 +60,6 @@ apps/lfd-api/src/invoicing/
 ├── invoice/     l'agrégat Invoice (380 / 381), l'émission (InvoiceIssuer),
 │   │            l'avoir et sa ventilation, les pièces citées, le règlement
 │   │            déclaré, les téléchargements
-│   └── legacy-v1/   le traducteur du corps v1, figé ; conversion/ = l'outil
 ├── documents/   PDF, Factur-X (XML, XMP, PDF/A-3), polices, stockage, rendu
 └── channels/    la seule surface qu'un autre bloc atteint (§ 2)
 ```
@@ -229,10 +231,10 @@ Figée par `invoice_reference_immutable`. La page de correspondance et les
 mentions Factur-X des bons s'en rendent ; la livraison offerte y est une
 donnée du bloc, imprimée avec le libellé par défaut quand `label` manque.
 
-La même migration pose `invoice_reference_from_order`, un `CONSTRAINT
-TRIGGER` différé sur `invoice_order`, qui écrit la référence quand elle
-manque à la validation : il sert à l'image du premier déploiement, qui
-écrit encore `invoice_order` seule (§ 9).
+L'émission écrit ses pièces citées dans sa propre transaction. Le
+déclencheur de transition `invoice_reference_from_order`, qui servait
+l'image du premier déploiement, est retiré par le nettoyage (migration
+`20261204140000_le_nettoyage_des_pieces_v1`).
 
 **Les lignes** : la remise de prix est une remise de ligne EN 16931
 (`grossUnitPriceMillicents`, `allowanceReasons`) ; le remplacement
@@ -240,11 +242,11 @@ d'article arrive en deux textes composés par l'application
 (`printedGroupMention` avec `group`, et `note`) ; `sku` devient
 `itemReference`, facultatif.
 
-**Les versions** : l'émission écrit `body_version = 2`. Le mapper
-(`invoice/infrastructure/invoice.mapper.ts`) lit encore la v1 par le
-traducteur figé `invoice/legacy-v1/translate-v1-body.ts`, qui garde sa copie
-des textes (formulation du remplacement, libellé de la livraison offerte).
-Le rendu ne connaît que la v2.
+**Les versions** : l'émission écrit `body_version = 2`, et c'est la seule
+forme qui existe — `CHECK invoice_body_version_v2` (migration
+`20261204140000_le_nettoyage_des_pieces_v1`) refuse une pièce v1, et le
+mapper (`invoice/infrastructure/invoice.mapper.ts`) tient toute autre
+forme pour illisible. Le rendu ne connaît que la v2.
 
 ### 5.1 La conversion des pièces v1
 
@@ -253,14 +255,14 @@ La facture légale est le PDF/A-3 archivé (`document_key`,
 rendre. Les pièces v1 se convertissent **une fois** en v2 (décidé par Hugo
 le 2026-12-03), **depuis le back-office** (décidé par Hugo le 2026-12-04),
 page Comptabilité › Conversion des factures, sous la ressource
-`invoicing_v1_conversion` : ouvrir l'interrupteur (deux heures), lancer
-l'essai à sec, convertir — routes `admin/accounting/v1-conversion`, code
-dans `src/invoicing/invoice/legacy-v1/conversion/`. La conversion refuse,
-chacun en 409 nommé : interrupteur fermé, émission en cours ou imminente
-(le calendrier que le commerce sert par `invoicing/channels/calendar/`, et
-refus s'il ne répond pas), pas d'essai propre depuis l'ouverture sur le
-même nombre de pièces. Détail : [`plan-conversion-au-back-office.md`](plan-conversion-au-back-office.md).
-`pnpm tool invoicing:convert-v1 --dry-run` ne fait plus que relire.
+`invoicing_v1_conversion`. **Elle est faite** : 16 pièces converties le
+2026-12-04 (§ 9.1). Le nettoyage (B8) retire la page, ses routes
+(`admin/accounting/v1-conversion`), ses cas, le canal du calendrier
+(`invoicing/channels/calendar/`) et son implémentation au commerce, l'outil
+`invoicing:convert-v1` et tout `legacy-v1/` ; la ressource passe aux
+ressources retirées. Les faits `invoice.v1_conversion_opened` et
+`invoice.body_converted` restent lisibles au journal du staff : plus rien
+ne les émet. Ce qui suit décrit ce qu'elle a fait.
 
 Pour chaque pièce `body_version = 1`, l'essai et la conversion traduisent,
 rendent en mémoire et prouvent :
@@ -292,15 +294,12 @@ d'activité, qui porte l'auteur. La même migration remplace
 `invoice_immutable` par une version qui admet **un seul** geste : la
 transaction a posé `SET LOCAL lfd.invoice_body_conversion = 'v1-to-v2'`,
 la pièce passe de 1 à 2, et rien d'autre que `lines` et `body_version` ne
-change. Cette chaîne n'apparaît que dans la migration et l'écrivain
-(`v1-conversion-writer.ts`), dont le seul appelant est le handler de la
-conversion ; le test `v1-conversion-single-path.spec.ts` le tient. Le
-commentaire de la migration, qui dit « seul l'outil », est périmé : il ne
-se modifie pas (somme de contrôle).
-
-L'état de la conversion — l'interrupteur, qui l'a ouvert, le dernier essai
-et son rapport — tient sur une ligne de `invoice_v1_conversion_run`
-(migration `20261204100100_l_etat_de_la_conversion_v1`).
+change. Le nettoyage rend à `invoice_immutable` sa forme stricte : sous ce
+réglage, une mise à jour est refusée comme toute autre. Le journal reste,
+c'est la trace de ce qui a été fait à chaque pièce ; la ligne d'état de la
+conversion (`invoice_v1_conversion_run`, migration
+`20261204100100_l_etat_de_la_conversion_v1`) reste aussi en base,
+déclarée au schéma et inerte.
 
 ## 6. Ce qui traverse en base
 
@@ -368,11 +367,23 @@ jeudi 31 décembre à 23 h 55). **Aucun déploiement du dimanche soir au lundi
 3. ✅ **Faite le 2026-12-04 à 11 h 53** : 16 pièces (`FA-CRZ-2026-000001` à `000016`), toutes prouvées à l'octet, essai en 9 s ; plus aucune pièce v1. **La conversion (C)**, depuis le back-office (Comptabilité › Conversion des factures, `plan-conversion-au-back-office.md`), sur ordre de Hugo, une fois le second déploiement
    stable, depuis le back-office : l'essai à sec, puis « Convertir ». Preuve : plus aucune pièce
    `body_version = 1`, chacune comparée à son document.
-4. **Le nettoyage (B8)**, déploiement ordinaire : `invoice_immutable`
-   rendue stricte, `CHECK (body_version = 2)`, déclencheur de transition
-   retiré, traducteur et mapper v1 supprimés, journal de conversion gardé.
-   La migration échoue s'il reste une pièce v1. B8 attend que la dernière
-   pièce non prouvée soit résolue avec Hugo : pas d'exception au `CHECK`.
+4. 🟦 **Le nettoyage (B8)** — bâti sur `feat/invoicing-b8-v2`, non
+   fusionné, **en attente de déploiement**. Déploiement ordinaire (hors des
+   heures d'émission ci-dessus). Migration
+   `20261204140000_le_nettoyage_des_pieces_v1` (retour arrière manuel :
+   `prisma/rollback/` du même nom) : elle échoue s'il reste une pièce
+   `body_version = 1` en renvoyant à Comptabilité › Conversion des factures
+   (image d'avant le nettoyage), puis pose `CHECK invoice_body_version_v2`,
+   rend `invoice_immutable` stricte et retire `invoice_reference_from_order`.
+   Le journal de conversion et la ligne d'état restent. Le code v1
+   (traducteur, lecture et types v1, mots figés, `legacy-v1/`, l'outil
+   `invoicing:convert-v1`) et la conversion au back-office (routes, cas,
+   canal du calendrier, écran, ressource retirée) sont supprimés. La preuve
+   par le contenu survit comme outil de test de la fixture v2
+   (`documents/infrastructure/__tests__/pdf-proof.ts`). Preuve :
+   `test/invoice-v1-cleanup-migration.e2e-spec.ts` (la migration refuse une
+   base qui a une pièce v1, passe sur une base toute v2 ; une pièce v1 et
+   une mise à jour sous le réglage de conversion sont refusées).
 
 **Ce que l'image du préalable rend est ce que rendra l'image finale** : le
 PDF d'une pièce v2 est gardé pour toujours (`keepOnce` refuse d'écraser des
@@ -395,9 +406,6 @@ l'empreinte des polices gardée par un test, Node 22 jusqu'à B8.
   tenir lui-même « réglée » et « transmise ». Plan :
   [`plan-ce-que-le-bloc-sait-de-ses-factures.md`](plan-ce-que-le-bloc-sait-de-ses-factures.md),
   à ouvrir après B8.
-- **Les champs morts** `Issuance.sellerFacts` et `IssuingParties.sellerFacts`
-  (`lafoliecoffee/accounting/application/monthly-invoice-issuance.ts`,
-  `closure-issuance.ts`) : le vendeur est composé par le bloc ; à retirer.
 - **`partyRefusals`** est encore publié par `channels/requests/`, pour le
   spécimen de l'application (`invoice-from-dossier.ts`) : à remplacer par
   `IssuanceReadiness` ou par le spécimen du bloc.
