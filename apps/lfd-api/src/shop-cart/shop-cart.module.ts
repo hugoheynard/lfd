@@ -2,10 +2,12 @@ import { Global, Module } from "@nestjs/common";
 
 import { SaveShopCartHandler } from "./application/commands/save-shop-cart.handler.js";
 import { GetShopCartHandler } from "./application/queries/get-shop-cart.handler.js";
+import { CompanyCartEmptying } from "./channels/commerce/company-cart-emptying.js";
 import { OpenCompanyCarts } from "./channels/commerce/open-company-carts.js";
 import { ShopCartSkuUsage } from "./channels/commerce/shop-cart-sku-usage.js";
 import { ShopCartRepository } from "./domain/ports/shop-cart.repository.js";
 import { ShopCartController } from "./http/shop-cart.controller.js";
+import { PrismaCompanyCartEmptying } from "./infrastructure/prisma-company-cart-emptying.js";
 import { PrismaOpenCompanyCarts } from "./infrastructure/prisma-open-company-carts.js";
 import { PrismaShopCartSkuUsage } from "./infrastructure/prisma-shop-cart-sku-usage.js";
 import { PrismaShopCartRepository } from "./infrastructure/prisma-shop-cart.repository.js";
@@ -27,7 +29,8 @@ import { PrismaShopCartRepository } from "./infrastructure/prisma-shop-cart.repo
     { provide: ShopCartRepository, useClass: PrismaShopCartRepository },
     { provide: ShopCartSkuUsage, useClass: PrismaShopCartSkuUsage },
     { provide: OpenCompanyCarts, useClass: PrismaOpenCompanyCarts },
+    { provide: CompanyCartEmptying, useClass: PrismaCompanyCartEmptying },
   ],
-  exports: [ShopCartSkuUsage, OpenCompanyCarts],
+  exports: [ShopCartSkuUsage, OpenCompanyCarts, CompanyCartEmptying],
 })
 export class ShopCartModule {}

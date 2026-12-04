@@ -80,7 +80,7 @@
     @if (draftsTab()) {
       <app-order-drafts-list />
     } @else if (openCartsTab()) {
-      <app-open-shop-carts-list />
+      <app-open-shop-carts-list (emptied)="countOpenCarts()" />
     } @else {
       @switch (state()) {
         @case ('loading') {

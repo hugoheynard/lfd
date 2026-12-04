@@ -617,7 +617,7 @@ export class OrdersListPage {
    * liste même de l'onglet, bornée à 200 par le serveur. Un échec laisse la
    * pastille vide.
    */
-  private async countOpenCarts(): Promise<void> {
+  protected async countOpenCarts(): Promise<void> {
     try {
       this.openCartCount.set((await this.openCarts.list()).length);
     } catch {

@@ -5,7 +5,8 @@
  * société vide tient — un panier perso et un panier vidé ne sortent pas —,
  * que la société et la personne sont nommées depuis le commerce sans que le
  * commerce lise la table du panier, et que la liste reste murée au droit de
- * lecture des commandes.
+ * lecture des commandes ; et que « Supprimer » vide le panier pro sans le
+ * détruire, sous le droit d'écriture des commandes.
  *
  * Paniers posés par la vraie route du client : une donnée que la boutique ne
  * pourrait pas écrire ne prouverait rien. Frontière doublée : la signature des
@@ -16,6 +17,7 @@ import {
   WORKSPACE_HEADER,
   type AdminOpenShopCartView,
   type ShopCartPayload,
+  type ShopCartResponse,
 } from "@lfd/contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
@@ -65,6 +67,31 @@ async function putCart(space: string, payload: ShopCartPayload): Promise<void> {
   await ctx.asSub(CLIENT).put("/shop/cart").set(WORKSPACE_HEADER, space).send(payload).expect(200);
 }
 
+/** Une personne du staff à qui l'on n'accorde que le colisage. */
+async function seedPackingOnlyStaff(): Promise<string> {
+  await ctx
+    .asSub("staff-e2e")
+    .post("/admin/staff-roles")
+    .send({
+      key: "colisage-seul",
+      label: "colisage-seul",
+      grants: [{ resource: "production_packing", action: "write" }],
+    })
+    .expect(201);
+  await ctx.prisma.staffUser.create({
+    data: {
+      firstName: "Test",
+      lastName: "Colisage",
+      email: "colisage-seul@lfc.test",
+      role: null,
+      roleKey: "colisage-seul",
+      status: "active",
+      auth0Id: "staff-colisage-seul",
+    },
+  });
+  return "staff-colisage-seul";
+}
+
 async function list(): Promise<readonly AdminOpenShopCartView[]> {
   return jsonBody<readonly AdminOpenShopCartView[]>(
     await ctx.asSub("staff-e2e").get("/admin/shop-carts").expect(200),
@@ -106,27 +133,44 @@ describe("GET /admin/shop-carts", () => {
   });
 
   it("refuse la liste à un membre du staff sans droit de lecture des commandes", async () => {
+    const sub = await seedPackingOnlyStaff();
+
+    await ctx.asSub(sub).get("/admin/shop-carts").expect(403);
+  });
+});
+
+describe("DELETE /admin/shop-carts/:cartId", () => {
+  it("vide le panier pro : il sort de la liste et le client retrouve un panier vide", async () => {
+    const { companyId } = await seedClient();
+    await putCart(companyId, CROISSANTS);
+    const [cart] = await list();
+
     await ctx
       .asSub("staff-e2e")
-      .post("/admin/staff-roles")
-      .send({
-        key: "colisage-seul",
-        label: "colisage-seul",
-        grants: [{ resource: "production_packing", action: "write" }],
-      })
-      .expect(201);
-    await ctx.prisma.staffUser.create({
-      data: {
-        firstName: "Test",
-        lastName: "Colisage",
-        email: "colisage-seul@lfc.test",
-        role: null,
-        roleKey: "colisage-seul",
-        status: "active",
-        auth0Id: "staff-colisage-seul",
-      },
-    });
+      .delete(`/admin/shop-carts/${cart?.cartId ?? ""}`)
+      .expect(204);
 
-    await ctx.asSub("staff-colisage-seul").get("/admin/shop-carts").expect(403);
+    expect(await list()).toEqual([]);
+    const reread = jsonBody<ShopCartResponse>(
+      await ctx.asSub(CLIENT).get("/shop/cart").set(WORKSPACE_HEADER, companyId).expect(200),
+    );
+    expect(reread.cart?.lines).toEqual([]);
+  });
+
+  it("rend 404 pour un panier inconnu", async () => {
+    await ctx.asSub("staff-e2e").delete("/admin/shop-carts/panier-inconnu").expect(404);
+  });
+
+  it("refuse de vider un panier à un membre du staff sans droit d'écriture des commandes", async () => {
+    const { companyId } = await seedClient();
+    await putCart(companyId, CROISSANTS);
+    const [cart] = await list();
+    const sub = await seedPackingOnlyStaff();
+
+    await ctx
+      .asSub(sub)
+      .delete(`/admin/shop-carts/${cart?.cartId ?? ""}`)
+      .expect(403);
+    expect(await list()).toHaveLength(1);
   });
 });

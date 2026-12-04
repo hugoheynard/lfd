@@ -343,6 +343,7 @@ import { CompanyOrdersController } from "./http/company-orders.controller.js";
 import { AdminCatalogController } from "./http/admin-catalog.controller.js";
 import { AdminOrderDraftsController } from "./http/admin-order-drafts.controller.js";
 import { AdminOpenShopCartsController } from "./http/admin-open-shop-carts.controller.js";
+import { EmptyOpenShopCartHandler } from "./application/commands/empty-open-shop-cart.handler.js";
 import { ListOpenShopCartsHandler } from "./application/queries/list-open-shop-carts.handler.js";
 import { CartOwnersReader } from "./domain/ports/cart-owners.reader.js";
 import { PrismaCartOwnersReader } from "./infrastructure/prisma-cart-owners.reader.js";
@@ -797,6 +798,7 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     GetOrderDraftHandler,
     ListOrderDraftSummariesHandler,
     ListOpenShopCartsHandler,
+    EmptyOpenShopCartHandler,
     SaveOrderDraftHandler,
     DiscardOrderDraftHandler,
     { provide: OrderGuardReader, useClass: PrismaOrderGuardReader },

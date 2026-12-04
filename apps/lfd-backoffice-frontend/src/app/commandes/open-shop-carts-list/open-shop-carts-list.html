@@ -12,6 +12,9 @@
     </fold-empty-state>
   }
   @default {
+    @if (emptyError(); as message) {
+      <fold-callout variant="alert" announce data-empty-error>{{ message }}</fold-callout>
+    }
     <!-- Une ligne se déplie sur tout le contenu du panier. -->
     <fold-data-table
       hover
@@ -19,7 +22,7 @@
       mobileLayout="auto-cards"
       caption="Paniers en cours des clients pro"
       expandMode="multi"
-      [columns]="columns"
+      [columns]="columns()"
       [rows]="rows()"
       [rowKey]="rowKey"
       [empty]="empty"
@@ -35,8 +38,8 @@
         </span>
       </ng-template>
       <ng-template foldCell="person" let-row>{{ row.personName ?? '—' }}</ng-template>
-      <ng-template foldCell="lineCount" let-row>
-        <span class="osc-count">{{ row.lineCount }}</span>
+      <ng-template foldCell="pieces" let-row>
+        <span class="osc-count">{{ pieces(row) }}</span>
       </ng-template>
       <ng-template foldCell="summary" let-row>{{ summary(row) }}</ng-template>
       <ng-template foldCell="savedAt" let-row>
@@ -44,6 +47,24 @@
           <span>{{ ago(row) }}</span>
           <span class="osc-muted">{{ date(row) }}</span>
         </span>
+      </ng-template>
+      <ng-template foldCell="actions" let-row>
+        <fold-inline-confirm
+          message="Le panier du client sera vidé : il ne le retrouvera pas dans la boutique."
+          [labels]="{ confirm: 'Vider le panier', cancel: 'Garder' }"
+          [loading]="emptying() === row.cartId"
+          (confirmed)="emptyCart(row)"
+        >
+          <button
+            foldButton
+            size="sm"
+            emphasis="outline"
+            intent="danger"
+            [attr.data-empty-cart]="row.cartId"
+          >
+            Supprimer
+          </button>
+        </fold-inline-confirm>
       </ng-template>
       <ng-template foldRowDetail let-row>
         <ul class="osc-lines" [attr.data-cart-lines]="row.cartId">

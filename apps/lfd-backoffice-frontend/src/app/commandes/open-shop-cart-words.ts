@@ -26,6 +26,17 @@ export function cartSummary(cart: AdminOpenShopCartView): string {
   return `${shown} et ${rest} ${rest === 1 ? 'autre' : 'autres'}`;
 }
 
+/**
+ * Le total des pièces du panier. Une ligne au poids n'y compte pas : des
+ * grammes ne s'additionnent pas à des pièces — la règle de `missingSummary`
+ * (`handover-shop/handover-queue.ts`, vérifié le 2026-12-04).
+ */
+export function cartPieces(cart: AdminOpenShopCartView): number {
+  return cart.lines
+    .filter((line) => line.saleUnit !== 'weight')
+    .reduce((sum, line) => sum + line.quantity, 0);
+}
+
 /** « il y a 3 min », « il y a 2 h », « il y a 4 j » — depuis le dernier enregistrement. */
 export function savedAgo(savedAt: string, nowMs: number): string {
   const minutes = Math.max(0, Math.floor((nowMs - Date.parse(savedAt)) / MINUTE_MS));

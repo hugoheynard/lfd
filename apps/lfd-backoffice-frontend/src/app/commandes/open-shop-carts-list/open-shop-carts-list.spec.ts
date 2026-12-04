@@ -3,8 +3,9 @@ import { provideRouter, Router } from '@angular/router';
 import type { AdminOpenShopCartView } from '@lfd/contracts';
 import { describe, expect, it, vi } from 'vitest';
 
+import { PermissionsStore } from '../../auth/permissions.store';
 import { OpenShopCartsService } from '../open-shop-carts.service';
-import { cartSummary, savedAgo } from '../open-shop-cart-words';
+import { cartPieces, cartSummary, savedAgo } from '../open-shop-cart-words';
 import { OpenShopCartsList } from './open-shop-carts-list';
 
 const MINUTE_MS = 60_000;
@@ -24,20 +25,55 @@ const CART: AdminOpenShopCartView = {
   savedAt: new Date(Date.now() - 5 * MINUTE_MS).toISOString(),
 };
 
-async function mount(list: () => Promise<readonly AdminOpenShopCartView[]>): Promise<{
+async function mount(
+  list: () => Promise<readonly AdminOpenShopCartView[]>,
+  options: { empty?: (cartId: string) => Promise<void>; canWrite?: boolean } = {},
+): Promise<{
   host: HTMLElement;
   navigate: ReturnType<typeof vi.spyOn>;
+  settle: () => Promise<void>;
+  emptied: ReturnType<typeof vi.fn>;
 }> {
+  const empty = options.empty ?? (() => Promise.resolve());
+  const canWrite = options.canWrite ?? true;
   TestBed.configureTestingModule({
-    providers: [provideRouter([]), { provide: OpenShopCartsService, useValue: { list } }],
+    providers: [
+      provideRouter([]),
+      { provide: OpenShopCartsService, useValue: { list, empty } },
+      {
+        provide: PermissionsStore,
+        useValue: { can: (permission: string) => canWrite || permission !== 'b2b_orders:write' },
+      },
+    ],
   });
   const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
   const fixture = TestBed.createComponent(OpenShopCartsList);
-  for (let i = 0; i < 3; i++) {
-    await fixture.whenStable();
-    fixture.detectChanges();
-  }
-  return { host: fixture.nativeElement as HTMLElement, navigate };
+  const emptied = vi.fn();
+  fixture.componentInstance.emptied.subscribe(emptied);
+  const settle = async (): Promise<void> => {
+    for (let i = 0; i < 3; i++) {
+      await fixture.whenStable();
+      fixture.detectChanges();
+    }
+  };
+  await settle();
+  return { host: fixture.nativeElement as HTMLElement, navigate, settle, emptied };
+}
+
+/** Ouvre la confirmation du panier, puis clique sur le bouton nommé. */
+async function confirmThen(
+  host: HTMLElement,
+  settle: () => Promise<void>,
+  choice: 'Vider le panier' | 'Garder',
+): Promise<void> {
+  host.querySelector<HTMLElement>('[data-empty-cart="cart_1"]')?.click();
+  await settle();
+  const button = [...host.querySelectorAll<HTMLButtonElement>('button')].find(
+    (b) => b.textContent?.trim() === choice,
+  );
+  expect(button).toBeDefined();
+  button?.click();
+  await settle();
 }
 
 describe('OpenShopCartsList — l’onglet « Paniers en cours » des commandes', () => {
@@ -71,9 +107,62 @@ describe('OpenShopCartsList — l’onglet « Paniers en cours » des commandes'
   });
 });
 
+describe('OpenShopCartsList — vider un panier', () => {
+  it('après confirmation, vide le panier, retire la ligne et prévient la page', async () => {
+    const empty = vi.fn((_cartId: string) => Promise.resolve());
+    let carts: readonly AdminOpenShopCartView[] = [CART];
+    const { host, settle, emptied } = await mount(() => Promise.resolve(carts), {
+      empty: (id) => {
+        carts = [];
+        return empty(id);
+      },
+    });
+    await confirmThen(host, settle, 'Vider le panier');
+    expect(empty).toHaveBeenCalledWith('cart_1');
+    expect(host.querySelector('[data-cart="cart_1"]')).toBeNull();
+    expect(emptied).toHaveBeenCalledTimes(1);
+  });
+
+  it('annuler ne vide rien', async () => {
+    const empty = vi.fn((_cartId: string) => Promise.resolve());
+    const { host, settle, emptied } = await mount(() => Promise.resolve([CART]), { empty });
+    await confirmThen(host, settle, 'Garder');
+    expect(empty).not.toHaveBeenCalled();
+    expect(emptied).not.toHaveBeenCalled();
+    expect(host.querySelector('[data-cart="cart_1"]')).not.toBeNull();
+  });
+
+  it('un refus du serveur se dit, et la ligne reste', async () => {
+    const { host, settle, emptied } = await mount(() => Promise.resolve([CART]), {
+      empty: () => Promise.reject(new Error('403')),
+    });
+    await confirmThen(host, settle, 'Vider le panier');
+    expect(host.querySelector('[data-empty-error]')?.textContent).toContain('Café des Halles');
+    expect(host.querySelector('[data-cart="cart_1"]')).not.toBeNull();
+    expect(emptied).not.toHaveBeenCalled();
+  });
+
+  it('sans le droit de modifier les commandes, le geste n’est pas offert', async () => {
+    const { host } = await mount(() => Promise.resolve([CART]), { canWrite: false });
+    expect(host.querySelector('[data-empty-cart]')).toBeNull();
+  });
+});
+
 describe('les mots d’un panier en cours', () => {
   it('un résumé court ne compte pas de reste', () => {
     expect(cartSummary({ ...CART, lines: CART.lines.slice(0, 1) })).toBe('5 × Quiche lorraine');
+  });
+
+  it('compte les pièces, sans les lignes au poids', () => {
+    expect(cartPieces(CART)).toBe(8);
+    const weighed = {
+      ...CART,
+      lines: [
+        ...CART.lines,
+        { sku: 'FRO-04', name: 'Comté', quantity: 500, saleUnit: 'weight' as const },
+      ],
+    };
+    expect(cartPieces(weighed)).toBe(8);
   });
 
   it('dit le temps écoulé en minutes, heures puis jours', () => {
