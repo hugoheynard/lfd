@@ -1,0 +1,146 @@
+{
+  "id": "01M8QAT0K0XHXMD4ZZA70M4DXZ",
+  "legalEntityId": "01M8QAT0K0XHXMD4ZZA70M4DWC",
+  "number": "FA-LFD-2026-000001",
+  "invoicePrefix": "LFD",
+  "year": 2026,
+  "rank": 1,
+  "type": "380",
+  "correctsInvoiceId": null,
+  "issuedOn": "2026-11-30T00:00:00.000Z",
+  "dueOn": "2026-12-15T00:00:00.000Z",
+  "seller": {
+    "ics": "FR72ZZZ123456",
+    "rcs": "Chambéry B 552 100 554",
+    "name": "La Folie Douce",
+    "siren": "552100554",
+    "legalForm": "SAS",
+    "vatNumber": "FR89552100554",
+    "creditorBic": "BNPAFRPPXXX",
+    "addressLines": ["12 rue du Fournil", "73000 Chambéry", "FR"],
+    "creditorIban": "FR1420041010050500013M02606",
+    "legalEntityId": "01M8QAT0K0XHXMD4ZZA70M4DWC",
+    "shareCapitalCents": 1000000
+  },
+  "buyer": {
+    "name": "Hôtel du Col",
+    "siren": "123400020",
+    "siret": "12340002000012",
+    "companyId": "cmx7njjcd000rudty7lbm7up0",
+    "legalForm": "SAS",
+    "vatNumber": "FR40303265045",
+    "billingAddressLines": ["1 rue du Port", "73000 Chambéry", "France"]
+  },
+  "payerCompanyId": "cmx7njjcd000rudty7lbm7up0",
+  "mentions": {
+    "vatOnDebits": false,
+    "operationCategory": "goods",
+    "earlyPaymentDiscount": "néant",
+    "recoveryIndemnityCents": 4000,
+    "latePenaltyRateBasisPoints": 1415
+  },
+  "lines": [
+    {
+      "label": "Croissant",
+      "itemReference": "VIE-001-1",
+      "unitCode": "H87",
+      "quantityThousandths": 3000,
+      "unitPriceMillicents": 200000,
+      "vatRate": 5.5,
+      "amountCents": 600
+    },
+    {
+      "label": "Pain au chocolat",
+      "itemReference": "VIE-002-1",
+      "unitCode": "H87",
+      "quantityThousandths": 2000,
+      "unitPriceMillicents": 220000,
+      "vatRate": 5.5,
+      "amountCents": 440,
+      "note": "Remplacement de 2 × Croissant (ORD-1), ramené au prix commandé par la remise de document",
+      "group": "ORD-2",
+      "printedGroupMention": "Remplacement de 2 × Croissant (ORD-1) — ramené au prix commandé : -0,40 € HT"
+    }
+  ],
+  "vatBreakdown": {
+    "vatCents": 55,
+    "categories": [
+      {
+        "rate": 5.5,
+        "charges": [],
+        "vatCents": 55,
+        "allowances": [
+          {
+            "key": "company_discount",
+            "amountCents": 0
+          },
+          {
+            "key": "substitution_ceiling:ORD-2",
+            "label": "Remplacement de 2 × Croissant (ORD-1), ramené au prix commandé",
+            "amountCents": 40
+          },
+          {
+            "key": "loyalty_voucher",
+            "amountCents": 0
+          }
+        ],
+        "goodsHtCents": 1040,
+        "taxableBaseCents": 1000
+      }
+    ],
+    "totalCents": 1055,
+    "chargesCents": 0,
+    "goodsHtCents": 1040,
+    "allowancesCents": 40,
+    "taxableBaseCents": 1000
+  },
+  "totalHtCents": 1000,
+  "totalVatCents": 55,
+  "totalTtcCents": 1055,
+  "deliveryAddress": null,
+  "paymentMeans": {
+    "code": "59",
+    "mandateReference": "RUM-CMP-4"
+  },
+  "prepaidCents": null,
+  "paidOn": null,
+  "budgetCommitmentNumber": null,
+  "budgetCommitmentServiceCode": null,
+  "bodyVersion": 2,
+  "documentKey": "invoices/01M8QAT0K0XHXMD4ZZA70M4DWC/FA-LFD-2026-000001.pdf",
+  "documentSha256": "fe8ff1fb2c1daa7f568221cfdec45be4e24751ede50444c12da915c94757a43f",
+  "createdAt": "2026-12-03T14:30:34.098Z",
+  "orders": [
+    {
+      "orderId": "cmx7njjfq000xudtyzlftuimv",
+      "position": 0
+    },
+    {
+      "orderId": "cmx7njjx60012udtyc06pgpc6",
+      "position": 1
+    }
+  ],
+  "references": [
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4DXZ",
+      "position": 0,
+      "reference": "ORD-1",
+      "buyerReference": null,
+      "receivedOn": "2026-11-26T00:00:00.000Z",
+      "pretaxCents": 600,
+      "despatchAdviceNumbers": ["BL-1-1"],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4DXZ",
+      "position": 1,
+      "reference": "ORD-2",
+      "buyerReference": null,
+      "receivedOn": "2026-11-26T00:00:00.000Z",
+      "pretaxCents": 400,
+      "despatchAdviceNumbers": ["BL-2-1"],
+      "freeDelivery": null
+    }
+  ],
+  "corrects": null
+}

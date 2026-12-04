@@ -5,7 +5,7 @@ import { DomainEventPublisher } from "../../../../platform/events/domain-event-p
 import { IdGenerator } from "../../../../platform/id/id-generator.js";
 import { Clock } from "../../../../platform/time/clock.js";
 import { BillingModeDatesReader } from "../../domain/ports/billing-mode-dates.reader.js";
-import { LegalEntityRepository } from "../../domain/ports/legal-entity.repository.js";
+import { PrintableIdentity } from "../../../../legal-entities/channels/readings/printable-identity.js";
 import { PayerChangeLock } from "../../domain/ports/payer-change-lock.js";
 import { PayerBillingModesReader } from "../../domain/ports/payer-billing-modes.reader.js";
 import { PayerCollectionMeansRepository } from "../../domain/ports/payer-collection-means.repository.js";
@@ -17,7 +17,7 @@ import {
   requireCollectionMeansPayer,
 } from "../../domain/services/collection-means-payer.js";
 import { collectionMeansOf } from "../../domain/value-objects/collection-means.js";
-import { loadOrFail } from "../legal-entity-support.js";
+import { identityOrFail } from "../legal-entity-support.js";
 import { changePayerCollectionMeans } from "../payer-collection-means-change.js";
 import { SetPayerCollectionMeansCommand } from "./set-payer-collection-means.command.js";
 
@@ -40,7 +40,7 @@ export class SetPayerCollectionMeansHandler implements ICommandHandler<
   void
 > {
   constructor(
-    private readonly entities: LegalEntityRepository,
+    private readonly entities: PrintableIdentity,
     private readonly standings: PayerStandingReader,
     readonly modeDates: BillingModeDatesReader,
     readonly payerModes: PayerBillingModesReader,
@@ -56,7 +56,7 @@ export class SetPayerCollectionMeansHandler implements ICommandHandler<
 
   async execute(command: SetPayerCollectionMeansCommand): Promise<void> {
     const means = collectionMeansOf(command.means);
-    const entity = await loadOrFail(this.entities, command.legalEntityId);
+    const entity = await identityOrFail(this.entities, command.legalEntityId);
     const at = this.clock.now();
     const standing = await this.standings.standingOf(command.payerCompanyId, at);
     const payer = requireCollectionMeansPayer(command.payerCompanyId, standing, at);

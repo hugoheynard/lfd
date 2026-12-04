@@ -1,4 +1,4 @@
-import { COMMERCIAL_INVOICE, type InvoiceState } from "../entities/invoice.types.js";
+import { COMMERCIAL_INVOICE, type InvoiceHead } from "../entities/invoice.types.js";
 
 /**
  * **La correspondance des bons** — ce que la dernière page d'une facture dit
@@ -44,7 +44,7 @@ export interface OrderCorrespondenceRow {
  * référence — la page n'existe pas, et la pièce garde ses octets d'avant.
  */
 export function orderCorrespondenceOf(
-  state: Pick<InvoiceState, "type" | "orders" | "vat">,
+  state: Pick<InvoiceHead, "type" | "orders" | "vat">,
 ): OrderCorrespondence | null {
   if (!state.orders.some((order) => order.externalOrderNumber !== undefined)) {
     return null;

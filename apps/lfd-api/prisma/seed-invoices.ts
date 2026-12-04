@@ -1,6 +1,8 @@
 import "dotenv/config";
 
 import { seedInvoices } from "../src/dev/seeding/invoices.seed.js";
+import { EntitiesInService } from "../src/legal-entities/channels/readings/entities-in-service.js";
+import { EntityRecords } from "../src/legal-entities/channels/readings/entity-records.js";
 import { AppConfig } from "../src/platform/config/app-config.js";
 import { refuseNonLocalTarget } from "./local-target.js";
 import { bootstrapHarness } from "./seed-growth/harness.js";
@@ -32,6 +34,8 @@ async function main(): Promise<void> {
       now: new Date(),
       settle: () => harness.settle(),
       config: harness.module.get(AppConfig, { strict: false }),
+      inService: harness.module.get(EntitiesInService, { strict: false }),
+      entities: harness.module.get(EntityRecords, { strict: false }),
       devUserId: DEV_USER_ID,
     });
     if (report.kind === "already_seeded") {

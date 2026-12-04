@@ -4,6 +4,7 @@ import { Injectable } from "@nestjs/common";
 import type { Prisma } from "../../../platform/database/client/client.js";
 
 import { commitmentTimingOf } from "./prisma-chorus-routing.repository.js";
+import { EntityIds } from "../../../legal-entities/channels/readings/entity-ids.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { Clock } from "../../../platform/time/clock.js";
 import { CompanyAddressReader } from "../domain/ports/company-address.reader.js";
@@ -140,6 +141,7 @@ export class PrismaAdminCompanyReader extends AdminCompanyReader {
   constructor(
     private readonly prisma: PrismaService,
     private readonly addresses: CompanyAddressReader,
+    private readonly entityIds: EntityIds,
     /** L'échéance d'une invitation se juge à l'instant de la requête. */
     private readonly clock: Clock,
   ) {
@@ -155,7 +157,7 @@ export class PrismaAdminCompanyReader extends AdminCompanyReader {
       select: COMPANY_SELECT,
     });
     const now = this.clock.now();
-    const ledger = await warningLedgerOf(this.prisma, rows, now);
+    const ledger = await warningLedgerOf(this.prisma, this.entityIds, rows, now);
     return rows.map((row) => toView(row, now, ledger));
   }
 
@@ -208,7 +210,7 @@ export class PrismaAdminCompanyReader extends AdminCompanyReader {
         },
       }),
       readHierarchy(this.prisma, row, now),
-      warningLedgerOf(this.prisma, [row], now),
+      warningLedgerOf(this.prisma, this.entityIds, [row], now),
       this.payerOf(row, now),
     ]);
     return {

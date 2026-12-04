@@ -25,8 +25,7 @@ model AccountBankExport {
   /// ULID.
   id String @id
 
-  legalEntityId String      @map("legal_entity_id")
-  legalEntity   LegalEntity @relation(fields: [legalEntityId], references: [id], onDelete: Restrict)
+  legalEntityId String @map("legal_entity_id")
 
   createdAt        DateTime @map("created_at") @db.Timestamptz(3)
   /// Identifiant staff LOCAL — jamais un `sub`.
@@ -103,8 +102,7 @@ model KnownBankAccount {
   bankAccountId      String @map("bank_account_id")
   companyId          String @map("company_id")
 
-  legalEntityId String      @map("legal_entity_id")
-  legalEntity   LegalEntity @relation(fields: [legalEntityId], references: [id], onDelete: Restrict)
+  legalEntityId String @map("legal_entity_id")
 
   declaredAt        DateTime @map("declared_at") @db.Timestamptz(3)
   /// Identifiant staff LOCAL — jamais un `sub`.

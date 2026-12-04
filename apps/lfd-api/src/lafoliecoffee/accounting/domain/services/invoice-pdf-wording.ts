@@ -1,4 +1,5 @@
-import type { InvoiceLineInput, InvoiceState } from "../entities/invoice.types.js";
+import type { InvoiceDocumentLine } from "../entities/invoice-document.types.js";
+import type { InvoiceHead } from "../entities/invoice.types.js";
 import { centsAmount, millicentsPrice, ratePercent } from "./facturx-format.js";
 import { frenchDate } from "./facturx-mentions.js";
 import { PRINTED_UNIT_SYMBOLS, printedQuantity } from "./invoice-printed-quantity.js";
@@ -44,7 +45,7 @@ export function vatRateLabel(rate: number): string {
  * PDF : BT-129 garde sa forme sans zéro superflu (`thousandthsQuantity`).
  */
 export function quantityLabel(
-  line: Pick<InvoiceLineInput, "quantityThousandths" | "unitCode">,
+  line: Pick<InvoiceDocumentLine, "quantityThousandths" | "unitCode">,
 ): string {
   const figure = frenchDecimal(printedQuantity(line.quantityThousandths, line.unitCode));
   return `${figure} ${PRINTED_UNIT_SYMBOLS[line.unitCode]}`;
@@ -61,12 +62,12 @@ export function day(isoDate: string): string {
 }
 
 /** « FACTURE » ou « AVOIR » — le mot en tête de la pièce. */
-export function documentTitle(state: InvoiceState): string {
+export function documentTitle(state: InvoiceHead): string {
   return state.correctedInvoiceId === null ? "FACTURE" : "AVOIR";
 }
 
 /** Le nom du fichier remis : `FA-LFD-2026-000001.pdf`. */
-export function invoiceDocumentFileName(state: Pick<InvoiceState, "number">): string {
+export function invoiceDocumentFileName(state: Pick<InvoiceHead, "number">): string {
   return `${state.number}.pdf`;
 }
 
@@ -75,6 +76,6 @@ export function invoiceDocumentFileName(state: Pick<InvoiceState, "number">): st
  * d'autre. Un numéro n'est attribué qu'une fois dans une entité (E2) : la
  * clé ne désigne jamais deux pièces, et n'est jamais réécrite.
  */
-export function invoiceDocumentKey(state: Pick<InvoiceState, "legalEntityId" | "number">): string {
+export function invoiceDocumentKey(state: Pick<InvoiceHead, "legalEntityId" | "number">): string {
   return `invoices/${state.legalEntityId}/${state.number}.pdf`;
 }

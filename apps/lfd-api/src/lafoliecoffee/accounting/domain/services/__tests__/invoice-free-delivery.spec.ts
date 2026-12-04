@@ -8,6 +8,7 @@ import { renderFacturXml } from "../facturx-xml.js";
 import { renderInvoicePdf } from "../invoice-pdf.js";
 import { TEST_FONTS } from "./invoice-fonts-fixture.js";
 import { drawnUnicodeText } from "./pdf-objects.js";
+import { v1LinesOf } from "../../../legacy-v1/v1-state.js";
 
 /**
  * La livraison offerte sur la facture (doc `frais-et-livraison-offerte.md`,
@@ -91,7 +92,7 @@ describe("Invoice — la livraison offerte d'un bon", () => {
       corrected,
       priorCreditNotes: [],
       orders: [ORDERS[1]!],
-      lines: corrected.toState().lines,
+      lines: v1LinesOf(corrected.toState()),
       vat: corrected.toState().vat,
     });
 

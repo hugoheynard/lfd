@@ -33,6 +33,8 @@ const MEASURED_SCHEMAS = [
   "delivery",
   // Le suivi des e-mails (S2) : chaque demande du scénario y laisse une ligne.
   "mail",
+  // La société qui émet, dans le schéma de son bloc.
+  "legal_entities",
 ];
 
 /**

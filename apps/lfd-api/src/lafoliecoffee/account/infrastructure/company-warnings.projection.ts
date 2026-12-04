@@ -1,6 +1,7 @@
 import type { Prisma } from "../../../platform/database/client/client.js";
 
 import type { WarningInput } from "../domain/services/company-warnings.js";
+import type { EntityIds } from "../../../legal-entities/channels/readings/entity-ids.js";
 import type { PrismaService } from "../../../platform/database/prisma.service.js";
 import { awaitingQuotesSinceAmong } from "./awaiting-period-quotes.projection.js";
 import { billingCarriedAt } from "./company-hierarchy.projection.js";
@@ -61,11 +62,12 @@ export interface WarningLedger {
 /** Les deux lectures du lot, en parallèle. */
 export async function warningLedgerOf(
   prisma: PrismaService,
+  entityIds: EntityIds,
   rows: readonly WarningRow[],
   now: Date,
 ): Promise<WarningLedger> {
   const [transferPayers, awaitingQuotes] = await Promise.all([
-    transferPayersAmong(prisma, warningPayersOf(rows, now), now),
+    transferPayersAmong(prisma, entityIds, warningPayersOf(rows, now), now),
     awaitingQuotesSinceAmong(
       prisma,
       rows.map((row) => row.id),

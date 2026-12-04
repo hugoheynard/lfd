@@ -1,0 +1,161 @@
+{
+  "id": "01M8QAT0K0XHXMD4ZZA70M4DW4",
+  "legalEntityId": "01M6DYN0W0HSMVX0BGGMS8JEPQ",
+  "number": "FA-LFD-2026-000001",
+  "invoicePrefix": "LFD",
+  "year": 2026,
+  "rank": 1,
+  "type": "380",
+  "correctsInvoiceId": null,
+  "issuedOn": "2026-11-30T00:00:00.000Z",
+  "dueOn": "2026-12-15T00:00:00.000Z",
+  "seller": {
+    "ics": "FR72ZZZ123456",
+    "rcs": "Chambéry B 552 100 554",
+    "name": "La Folie Douce",
+    "siren": "552100554",
+    "legalForm": "SAS",
+    "vatNumber": "FR89552100554",
+    "creditorBic": "BNPAFRPPXXX",
+    "addressLines": ["12 rue du Fournil", "73000 Chambéry", "FR"],
+    "creditorIban": "FR1420041010050500013M02606",
+    "legalEntityId": "01M6DYN0W0HSMVX0BGGMS8JEPQ",
+    "shareCapitalCents": 1000000
+  },
+  "buyer": {
+    "name": "Boulangerie du Port",
+    "siren": "123400012",
+    "siret": "12340001200019",
+    "companyId": "cmx7nji060008udty6n1h5zui",
+    "legalForm": "SAS",
+    "vatNumber": "FR40303265045",
+    "billingAddressLines": ["1 rue du Port", "73000 Chambéry", "France"]
+  },
+  "payerCompanyId": "cmx7nji060008udty6n1h5zui",
+  "mentions": {
+    "vatOnDebits": false,
+    "operationCategory": "goods",
+    "earlyPaymentDiscount": "néant",
+    "recoveryIndemnityCents": 4000,
+    "latePenaltyRateBasisPoints": 1415
+  },
+  "lines": [
+    {
+      "label": "Baguette artisane 200 g",
+      "itemReference": "PAI-002-1",
+      "unitCode": "H87",
+      "quantityThousandths": 8000,
+      "unitPriceMillicents": 180000,
+      "vatRate": 5.5,
+      "amountCents": 1440
+    },
+    {
+      "label": "Croissant",
+      "itemReference": "VIE-001-1",
+      "unitCode": "H87",
+      "quantityThousandths": 36000,
+      "unitPriceMillicents": 200000,
+      "vatRate": 5.5,
+      "amountCents": 7200
+    },
+    {
+      "label": "Pain au chocolat",
+      "itemReference": "VIE-002-1",
+      "unitCode": "H87",
+      "quantityThousandths": 18000,
+      "unitPriceMillicents": 220000,
+      "vatRate": 5.5,
+      "amountCents": 3960
+    }
+  ],
+  "vatBreakdown": {
+    "vatCents": 693,
+    "categories": [
+      {
+        "rate": 5.5,
+        "charges": [],
+        "vatCents": 693,
+        "allowances": [
+          {
+            "key": "company_discount",
+            "amountCents": 0
+          },
+          {
+            "key": "loyalty_voucher",
+            "amountCents": 0
+          }
+        ],
+        "goodsHtCents": 12600,
+        "taxableBaseCents": 12600
+      }
+    ],
+    "totalCents": 13293,
+    "chargesCents": 0,
+    "goodsHtCents": 12600,
+    "allowancesCents": 0,
+    "taxableBaseCents": 12600
+  },
+  "totalHtCents": 12600,
+  "totalVatCents": 693,
+  "totalTtcCents": 13293,
+  "deliveryAddress": null,
+  "paymentMeans": {
+    "code": "59",
+    "mandateReference": "RUM-CMP-2"
+  },
+  "prepaidCents": null,
+  "paidOn": null,
+  "budgetCommitmentNumber": null,
+  "budgetCommitmentServiceCode": null,
+  "bodyVersion": 2,
+  "documentKey": "invoices/01M6DYN0W0HSMVX0BGGMS8JEPQ/FA-LFD-2026-000001.pdf",
+  "documentSha256": "04c26c226b396aa68b1f6d437fcc3e85698af85c8600bd8f6fa32f1d6dc2dbe9",
+  "createdAt": "2026-12-03T14:30:32.425Z",
+  "orders": [
+    {
+      "orderId": "cmx7nji78000eudtyvzwob0sw",
+      "position": 0
+    },
+    {
+      "orderId": "cmx7njig1000gudtybq9qbp44",
+      "position": 1
+    },
+    {
+      "orderId": "cmx7njin7000iudtyhgho27yz",
+      "position": 2
+    }
+  ],
+  "references": [
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4DW4",
+      "position": 0,
+      "reference": "ORD-1",
+      "buyerReference": null,
+      "receivedOn": "2026-11-25T00:00:00.000Z",
+      "pretaxCents": 4800,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4DW4",
+      "position": 1,
+      "reference": "ORD-2",
+      "buyerReference": null,
+      "receivedOn": "2026-11-27T00:00:00.000Z",
+      "pretaxCents": 3840,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    },
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4DW4",
+      "position": 2,
+      "reference": "ORD-3",
+      "buyerReference": null,
+      "receivedOn": "2026-11-29T00:00:00.000Z",
+      "pretaxCents": 3960,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": null
+    }
+  ],
+  "corrects": null
+}

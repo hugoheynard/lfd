@@ -12,7 +12,7 @@ import type { PayerStanding } from "../../../domain/ports/payer-standing.reader.
 import type { CollectionMandate } from "../../../domain/ports/collection-mandates.reader.js";
 import { paris } from "../../../domain/services/__tests__/billing-mode-fixtures.js";
 import { depositDeadlineOf } from "../../../domain/services/collection-calendar.js";
-import { toView } from "../../../infrastructure/legal-entity.mapper.js";
+import { entityView } from "../../__tests__/entity-settings-doubles.js";
 import {
   ModeDatesStore,
   PAYER,
@@ -37,7 +37,7 @@ class OnlyLe1 extends LegalEntityReader {
   }
   byId(id: string): Promise<LegalEntityRecord | null> {
     return Promise.resolve(
-      id === "le1" ? { ...toView(declaredEntity(), true), ...this.overrides } : null,
+      id === "le1" ? { ...entityView(declaredEntity()), ...this.overrides } : null,
     );
   }
 }
@@ -107,7 +107,7 @@ describe("GetBillingRhythmsCalendarHandler — les trois rythmes sur un axe", ()
       month: "2026-10",
       startsOn: "2026-10-01",
       endsOn: "2026-11-01",
-      preNotificationDays: toView(declaredEntity(), true).preNotificationDays,
+      preNotificationDays: entityView(declaredEntity()).preNotificationDays,
     });
     expect(view.rhythms.map((lane) => lane.mode)).toEqual(["weekly", "semimonthly", "monthly"]);
     for (const lane of view.rhythms) {

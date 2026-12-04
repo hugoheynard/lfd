@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
+import { PrintableIdentity } from "../../../legal-entities/channels/readings/printable-identity.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { currentTransaction } from "../../../platform/database/transaction.store.js";
 import { TechnicalError } from "../../../platform/shared/errors/app-error.js";
@@ -7,6 +8,7 @@ import {
   InvoiceIssuanceBlockedError,
   InvoiceIssuedBeforePreviousError,
 } from "../domain/errors/invoice-errors.js";
+import { InvoiceIssuerMissingError } from "../domain/errors/entity-settings-errors.js";
 import { invoicePrefixMissingBlocker } from "../domain/services/invoice-issuance-blockers.js";
 import { InvoiceNumbering } from "../domain/ports/invoice-numbering.js";
 import { InvoiceNumber } from "../domain/value-objects/invoice-number.js";
@@ -42,14 +44,22 @@ export class InvoiceNumberingUnknownEntityError extends TechnicalError {
  * un compteur qui finit la transaction sans sa pièce
  * (`invoice_number_counter_has_invoice`, lot ZA).
  *
- * Le préfixe de l'entité est lu AVANT le compteur, sous `FOR SHARE` : un
- * changement de préfixe concurrent attend la fin de l'émission (puis la base
- * le refuse, une pièce existant), et l'ordre des verrous — entité, puis
- * compteur — est celui du déclencheur `invoice_prefix_of_entity`.
+ * Le préfixe est lu AVANT le compteur, sous `FOR SHARE` sur `invoice_issuer`
+ * — et là seulement : un changement de préfixe concurrent attend la fin de
+ * l'émission (puis la base le refuse, une pièce existant), et l'ordre des
+ * verrous — facturation, puis compteur — est celui du déclencheur
+ * `invoice_prefix_of_entity`. La ligne de la société n'est jamais
+ * verrouillée ici : la numérotation et la frappe d'un mandat (qui la prend
+ * `FOR NO KEY UPDATE`) ne s'attendent pas (`plan-legal-entities.md`,
+ * § 9 bis d). Le nom, pour un refus, se lit sans verrou au canal de la
+ * société (`PrintableIdentity`).
  */
 @Injectable()
 export class PrismaInvoiceNumbering extends InvoiceNumbering {
-  constructor(private readonly prisma: PrismaService) {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly identities: PrintableIdentity,
+  ) {
     super();
   }
 
@@ -79,19 +89,26 @@ export class PrismaInvoiceNumbering extends InvoiceNumbering {
     return InvoiceNumber.compose(prefix, year, rank);
   }
 
-  /** @throws {InvoiceIssuanceBlockedError} l'entité n'a pas de préfixe — aucun rang pris. */
+  /**
+   * @throws {InvoiceIssuanceBlockedError} l'entité n'a pas de préfixe — aucun rang pris.
+   * @throws {InvoiceIssuerMissingError} l'entité existe sans sa ligne de facturation.
+   */
   private async lockedPrefix(legalEntityId: string): Promise<string> {
-    const rows = await this.prisma.$queryRaw<{ name: string; invoice_prefix: string | null }[]>`
-      SELECT "name", "invoice_prefix" FROM "legal_entities"
-      WHERE "id" = ${legalEntityId}
+    const rows = await this.prisma.$queryRaw<{ invoice_prefix: string | null }[]>`
+      SELECT "invoice_prefix" FROM "invoice_issuer"
+      WHERE "legal_entity_id" = ${legalEntityId}
       FOR SHARE`;
-    const entity = rows[0];
-    if (entity === undefined) {
+    const issuer = rows[0];
+    if (issuer !== undefined && issuer.invoice_prefix !== null) {
+      return issuer.invoice_prefix;
+    }
+    const entity = await this.identities.of(legalEntityId);
+    if (entity === null) {
       throw new InvoiceNumberingUnknownEntityError(legalEntityId);
     }
-    if (entity.invoice_prefix === null) {
-      throw new InvoiceIssuanceBlockedError([invoicePrefixMissingBlocker(entity.name)]);
+    if (issuer === undefined) {
+      throw new InvoiceIssuerMissingError(legalEntityId);
     }
-    return entity.invoice_prefix;
+    throw new InvoiceIssuanceBlockedError([invoicePrefixMissingBlocker(entity.name)]);
   }
 }

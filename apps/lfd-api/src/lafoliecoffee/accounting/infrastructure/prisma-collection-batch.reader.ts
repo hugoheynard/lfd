@@ -5,7 +5,10 @@ import type {
 } from "@lfd/contracts";
 import { Injectable } from "@nestjs/common";
 
+import { PrintableIdentity } from "../../../legal-entities/channels/readings/printable-identity.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
+import { LegalEntityNotFoundError } from "../domain/errors/accounting-errors.js";
+import { EntityCollectionSettingsMissingError } from "../domain/errors/entity-settings-errors.js";
 import { isBatchDepositable } from "../domain/entities/collection-batch-depositability.js";
 import {
   CollectionBatchReader,
@@ -19,10 +22,16 @@ import { periodLabelOf } from "../domain/services/invoicing-closures.js";
 import type { LotPayerRef } from "../domain/services/lot-payer-modes.js";
 import { bankRejectionFromRow } from "./collection-batch-row.mapper.js";
 
-/** Lecture des lots — jamais le fichier dans la liste, il est lourd. */
+/**
+ * Lecture des lots — jamais le fichier dans la liste, il est lourd. Le SIREN
+ * du créancier se lit au canal de la société (`PrintableIdentity`).
+ */
 @Injectable()
 export class PrismaCollectionBatchReader extends CollectionBatchReader {
-  constructor(private readonly prisma: PrismaService) {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly identities: PrintableIdentity,
+  ) {
     super();
   }
 
@@ -47,9 +56,6 @@ export class PrismaCollectionBatchReader extends CollectionBatchReader {
         unmandatedCompanies: true,
         requestedCollectionDay: true,
         postponedFromDay: true,
-        legalEntity: {
-          select: { depositCutoffBusinessDays: true, depositCutoffTime: true },
-        },
         lines: {
           orderBy: { rank: "asc" },
           select: {
@@ -77,6 +83,14 @@ export class PrismaCollectionBatchReader extends CollectionBatchReader {
         },
       },
     });
+    // Le cut-off ACTUEL de l'entité, le même pour tous ses lots.
+    const cutoff = await this.prisma.entityCollectionSettings.findUnique({
+      where: { legalEntityId },
+      select: { depositCutoffBusinessDays: true, depositCutoffTime: true },
+    });
+    if (cutoff === null && rows.length > 0) {
+      throw new EntityCollectionSettingsMissingError(legalEntityId);
+    }
     return rows.map((row) => ({
       id: row.id,
       scheme: row.scheme,
@@ -97,7 +111,7 @@ export class PrismaCollectionBatchReader extends CollectionBatchReader {
       totalCents: row.lines.reduce((sum, line) => sum + line.amountCents, 0),
       unmandatedCompanies: row.unmandatedCompanies,
       depositable: isBatchDepositable(row.lines.length),
-      ...batchCalendar(row.requestedCollectionDay, row.legalEntity),
+      ...batchCalendar(row.requestedCollectionDay, cutoff),
       postponedFromDay: row.postponedFromDay?.toISOString().slice(0, 10) ?? null,
       payerRefs: row.lines.flatMap((line): readonly LotPayerRef[] =>
         line.invoices.length === 0
@@ -171,18 +185,21 @@ export class PrismaCollectionBatchReader extends CollectionBatchReader {
         unmandatedCompanies: true,
         xml: true,
         fileSha256: true,
-        legalEntity: { select: { siren: true } },
         _count: { select: { lines: true } },
       },
     });
     if (row === null) {
       return null;
     }
+    const creditor = await this.identities.of(row.legalEntityId);
+    if (creditor === null) {
+      throw new LegalEntityNotFoundError(row.legalEntityId);
+    }
     return {
       batchId: row.id,
       legalEntityId: row.legalEntityId,
       scheme: row.scheme,
-      creditorSiren: row.legalEntity.siren,
+      creditorSiren: creditor.siren,
       collectionDay: row.requestedCollectionDay?.toISOString().slice(0, 10) ?? null,
       debitCount: row._count.lines,
       cycleClosesAt: row.cycleClosesAt,
@@ -271,9 +288,9 @@ function batchCalendar(
   cutoff: {
     readonly depositCutoffBusinessDays: number | null;
     readonly depositCutoffTime: string | null;
-  },
+  } | null,
 ): Pick<CollectionBatchView, "requestedCollectionDay" | "depositDeadline"> {
-  if (column === null) {
+  if (column === null || cutoff === null) {
     return { requestedCollectionDay: null, depositDeadline: null };
   }
   const day = column.toISOString().slice(0, 10);

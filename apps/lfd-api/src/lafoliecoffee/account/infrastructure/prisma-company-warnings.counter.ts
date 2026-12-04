@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
+import { EntityIds } from "../../../legal-entities/channels/readings/entity-ids.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { Clock } from "../../../platform/time/clock.js";
 import { CompanyWarningsCounter } from "../domain/ports/company-warnings.counter.js";
@@ -18,6 +19,7 @@ import { WARNING_SELECT, warningInputOf, warningLedgerOf } from "./company-warni
 export class PrismaCompanyWarningsCounter extends CompanyWarningsCounter {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly entityIds: EntityIds,
     /** L'âge d'un dossier en attente se juge à l'instant de la requête. */
     private readonly clock: Clock,
   ) {
@@ -32,7 +34,7 @@ export class PrismaCompanyWarningsCounter extends CompanyWarningsCounter {
       select: WARNING_SELECT,
     });
     const now = this.clock.now();
-    const ledger = await warningLedgerOf(this.prisma, rows, now);
+    const ledger = await warningLedgerOf(this.prisma, this.entityIds, rows, now);
     return rows.reduce(
       (total, row) => total + companyWarnings(warningInputOf(row, now, ledger), now).length,
       0,

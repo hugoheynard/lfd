@@ -19,7 +19,7 @@ import {
 import { InvoiceFontSource } from "../../domain/ports/invoice-font-source.js";
 import { InvoiceReader } from "../../domain/ports/invoice.reader.js";
 import { InvoiceRepository } from "../../domain/ports/invoice.repository.js";
-import { LegalEntityLogoReader } from "../../domain/ports/legal-entity-logo.reader.js";
+import { EntityLogo } from "../../../../legal-entities/channels/readings/entity-logo.js";
 import { facturXArithmeticViolations } from "../../domain/services/facturx-arithmetic.js";
 import { renderFacturXml } from "../../domain/services/facturx-xml.js";
 import { renderInvoicePdf } from "../../domain/services/invoice-pdf.js";
@@ -63,7 +63,7 @@ export class InvoiceDocumentRenderer {
     private readonly repository: InvoiceRepository,
     private readonly kept: CustomerDocumentStore,
     private readonly fonts: InvoiceFontSource,
-    private readonly logos: LegalEntityLogoReader,
+    private readonly logos: EntityLogo,
     private readonly logoStore: DocumentStore,
     private readonly clock: Clock,
     private readonly events: DomainEventPublisher,

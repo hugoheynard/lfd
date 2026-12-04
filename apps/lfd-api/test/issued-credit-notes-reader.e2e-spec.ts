@@ -28,6 +28,7 @@ import { bootstrapE2e, daysAgo, jsonBody, type E2eContext } from "./e2e-harness.
 import { addBillingAddress, attachTo, createCompany, createUser, handOver } from "./factories.js";
 import { INTENT_KEY, freshIntent } from "./intent-key.js";
 import { placeServedOrder, type ServedOrder } from "./served-order.js";
+import { v1LinesOf } from "../src/lafoliecoffee/accounting/legacy-v1/v1-state.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const ENTITIES = "/admin/accounting/legal-entities";
@@ -171,7 +172,7 @@ async function creditNoteOn(entityId: string, companyId: string): Promise<Invoic
     throw new Error("La facture du mois vient d'être émise : elle doit se relire.");
   }
   const state = corrected.toState();
-  const [first] = state.lines;
+  const [first] = v1LinesOf(state);
   const lines = first === undefined ? [] : [{ ...first, amountCents: 100 }];
   const note = await ctx.app.get(InvoiceIssuer).issue({
     legalEntityId: entityId,

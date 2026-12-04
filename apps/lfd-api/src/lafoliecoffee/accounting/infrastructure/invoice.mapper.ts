@@ -2,7 +2,11 @@ import type { z } from "zod";
 
 import type { Prisma } from "../../../platform/database/client/client.js";
 import { Invoice } from "../domain/entities/invoice.js";
-import type { InvoiceState } from "../domain/entities/invoice.types.js";
+import type {
+  InvoiceHead,
+  InvoiceState,
+  InvoiceStateV1,
+} from "../domain/entities/invoice.types.js";
 import { UnreadableInvoiceError } from "../domain/errors/invoice-errors.js";
 import { budgetCommitmentOf } from "../domain/value-objects/invoice-budget-commitment.js";
 import { InvoiceNumber } from "../domain/value-objects/invoice-number.js";
@@ -24,15 +28,17 @@ import {
   invoiceSellerSchema,
   invoiceTypeSchema,
 } from "./invoice-json.schema.js";
-import {
-  invoiceFreeDeliveryColumn,
-  invoiceFreeDeliveryColumnSchema,
-  invoiceFreeDeliveryOfColumn,
-} from "./invoice-free-delivery.columns.js";
+import { INVOICE_BODY_VERSION_V2, invoiceDocumentLinesOf } from "./invoice-document-json.js";
+import { invoiceFreeDeliveryColumn } from "./invoice-free-delivery.columns.js";
+import { citedOrdersOf, invoiceReferenceCreates } from "./invoice-reference.columns.js";
 
-/** Ce que la relecture charge : la ligne, ses bons, et le numéro de la facture corrigée. */
+/**
+ * Ce que la relecture charge : la ligne, ses bons (leur commande), ses pièces
+ * citées (ce qui s'imprime), et le numéro de la facture corrigée.
+ */
 export const INVOICE_ROW_INCLUDE = {
-  orders: { orderBy: { position: "asc" } },
+  orders: { orderBy: { position: "asc" }, select: { orderId: true, position: true } },
+  references: { orderBy: { position: "asc" } },
   corrects: { select: { number: true } },
 } as const satisfies Prisma.InvoiceInclude;
 
@@ -55,6 +61,11 @@ function nullIfEmpty(value: string | undefined): string | null {
 /** Agrégat → données de création, bons compris. Le numéro se redécompose en préfixe, année et rang. */
 export function toInvoiceCreate(invoice: Invoice): Prisma.InvoiceUncheckedCreateInput {
   const state = invoice.toState();
+  // L'émission écrit le corps v1 tant que le second déploiement n'est pas
+  // là (`plan-bloc-invoicing.md`, § 10) ; une pièce v2 ne naît pas ici.
+  if (state.bodyVersion === 2) {
+    throw new UnreadableInvoiceError(state.id, "un corps v2 ne s'émet pas encore");
+  }
   const number = InvoiceNumber.parse(state.number);
   return {
     id: state.id,
@@ -102,6 +113,9 @@ export function toInvoiceCreate(invoice: Invoice): Prisma.InvoiceUncheckedCreate
         pretaxCents: order.pretaxCents ?? null,
       })),
     },
+    // Écrites dans la même transaction que les bons : le déclencheur de
+    // transition n'a alors rien à faire.
+    references: { create: invoiceReferenceCreates(state.orders) },
   };
 }
 
@@ -111,13 +125,41 @@ export function toInvoiceCreate(invoice: Invoice): Prisma.InvoiceUncheckedCreate
  * @throws {UnreadableInvoiceError} forme inconnue, ou JSON hors schéma.
  */
 export function toInvoice(row: InvoiceRow): Invoice {
-  if (row.bodyVersion !== INVOICE_BODY_VERSION) {
-    throw new UnreadableInvoiceError(row.id, `forme ${String(row.bodyVersion)} inconnue`);
-  }
   return Invoice.restore(toInvoiceState(row));
 }
 
-function toInvoiceState(row: InvoiceRow): InvoiceState {
+/**
+ * Ligne → état, en v1 ou en v2 (`body_version`) : la tête et les pièces
+ * citées se lisent de même ; seules les lignes changent de forme.
+ */
+export function toInvoiceState(row: InvoiceRow): InvoiceState {
+  const head = toInvoiceHead(row);
+  if (row.bodyVersion === INVOICE_BODY_VERSION) {
+    return { ...head, lines: v1LinesOf(row) };
+  }
+  if (row.bodyVersion === INVOICE_BODY_VERSION_V2) {
+    const lines = invoiceDocumentLinesOf(row.lines);
+    if (lines === null) {
+      throw new UnreadableInvoiceError(row.id, "colonne lines hors schéma v2");
+    }
+    return { ...head, bodyVersion: INVOICE_BODY_VERSION_V2, lines };
+  }
+  throw new UnreadableInvoiceError(row.id, `forme ${String(row.bodyVersion)} inconnue`);
+}
+
+function v1LinesOf(row: InvoiceRow): InvoiceStateV1["lines"] {
+  const parsed = invoiceLinesSchema.safeParse(row.lines);
+  if (!parsed.success) {
+    throw new UnreadableInvoiceError(row.id, "colonne lines hors schéma");
+  }
+  return parsed.data.map(({ priceDiscount, substitution, ...line }) => ({
+    ...line,
+    ...(priceDiscount === undefined ? {} : { priceDiscount }),
+    ...(substitution === undefined ? {} : { substitution }),
+  }));
+}
+
+function toInvoiceHead(row: InvoiceRow): InvoiceHead {
   const read = <T>(schema: z.ZodType<T>, value: unknown, field: string): T => {
     const parsed = schema.safeParse(value);
     if (!parsed.success) {
@@ -140,39 +182,7 @@ function toInvoiceState(row: InvoiceRow): InvoiceState {
       row.deliveryAddress === null
         ? null
         : read(addressLinesSchema, row.deliveryAddress, "delivery_address"),
-    orders: row.orders.map((order) => ({
-      orderId: order.orderId,
-      reference: order.orderNumber,
-      receivedOn: order.receivedOn === null ? null : dayOf(order.receivedOn),
-      // Vide sur une pièce d'avant E6c2 : la ligne de référence ne cite alors aucun BL.
-      ...(order.deliveryNoteNumbers.length === 0
-        ? {}
-        : { deliveryNoteNumbers: order.deliveryNoteNumbers }),
-      // NULL sur une pièce sans livraison offerte, ou émise avant : elle n'en dit rien.
-      ...(order.freeDelivery === null
-        ? {}
-        : {
-            freeDelivery: invoiceFreeDeliveryOfColumn(
-              read(
-                invoiceFreeDeliveryColumnSchema,
-                order.freeDelivery,
-                "invoice_order.free_delivery",
-              ),
-            ),
-          }),
-      // NULL sur une pièce d'avant la colonne : elle n'en dit rien.
-      ...(order.externalOrderNumber === null
-        ? {}
-        : { externalOrderNumber: order.externalOrderNumber }),
-      ...(order.pretaxCents === null ? {} : { pretaxCents: order.pretaxCents }),
-    })),
-    lines: read(invoiceLinesSchema, row.lines, "lines").map(
-      ({ priceDiscount, substitution, ...line }) => ({
-        ...line,
-        ...(priceDiscount === undefined ? {} : { priceDiscount }),
-        ...(substitution === undefined ? {} : { substitution }),
-      }),
-    ),
+    orders: citedOrdersOf(row.id, row.orders, row.references),
     vat: read(vatBreakdownSchema, row.vatBreakdown, "vat_breakdown"),
     mentions: read(invoiceMentionsSchema, row.mentions, "mentions"),
     paymentMeans:

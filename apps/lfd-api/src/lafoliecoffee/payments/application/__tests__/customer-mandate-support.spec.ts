@@ -1,6 +1,6 @@
 import { FixedClock } from "../../../../platform/time/fixed-clock.js";
 import { drawnText } from "../../../accounting/domain/services/__tests__/pdf-drawn-text.js";
-import { LegalEntityLogoReader } from "../../../accounting/domain/ports/legal-entity-logo.reader.js";
+import { EntityLogo } from "../../../../legal-entities/channels/readings/entity-logo.js";
 import { CompanyBankAccount } from "../../domain/entities/company-bank-account.js";
 import { CompanyNotFoundForMandateError } from "../../domain/errors/mandate-errors.js";
 import { MandateAccountChangedError } from "../../domain/errors/sub-account-mandate-errors.js";
@@ -18,7 +18,7 @@ import {
   Steps,
 } from "./payment-doubles.js";
 
-class NoLogo extends LegalEntityLogoReader {
+class NoLogo extends EntityLogo {
   logoKeyOf(): Promise<string | null> {
     return Promise.resolve(null);
   }

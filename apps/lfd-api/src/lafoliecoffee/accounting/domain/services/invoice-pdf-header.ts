@@ -1,6 +1,6 @@
 import type { Buffer } from "node:buffer";
 
-import type { InvoiceState } from "../entities/invoice.types.js";
+import type { InvoiceHead } from "../entities/invoice.types.js";
 import {
   CONTENT_WIDTH,
   type InvoiceSheet,
@@ -44,7 +44,7 @@ function stack(
 }
 
 /** Les mentions du vendeur que le Code de commerce exige sur la pièce. */
-function sellerLines(state: InvoiceState): readonly string[] {
+function sellerLines(state: InvoiceHead): readonly string[] {
   const { seller } = state;
   return [
     `${seller.legalForm} au capital de ${euros(seller.shareCapitalCents)}`,
@@ -57,7 +57,7 @@ function sellerLines(state: InvoiceState): readonly string[] {
 }
 
 /** Le bloc de la pièce, aligné à droite : ce qu'un service comptable cherche d'abord. */
-function pieceLines(state: InvoiceState): readonly string[] {
+function pieceLines(state: InvoiceHead): readonly string[] {
   return [
     `N° ${state.number}`,
     `Date d'émission : ${day(state.issuedOn)}`,
@@ -73,7 +73,7 @@ function pieceLines(state: InvoiceState): readonly string[] {
  * La date d'échéance ; une facture publique dit la condition de Chorus à la
  * place (le délai part du dépôt, T1″).
  */
-function dueLines(state: InvoiceState): readonly string[] {
+function dueLines(state: InvoiceHead): readonly string[] {
   const publicDays = publicDeadlineDaysOf(dueFactsOf(state));
   if (publicDays !== null) {
     return [publicPaymentConditionText(publicDays)];
@@ -87,7 +87,7 @@ function dueLines(state: InvoiceState): readonly string[] {
  * engagement.
  */
 export function budgetCommitmentLines(
-  state: Pick<InvoiceState, "budgetCommitment">,
+  state: Pick<InvoiceHead, "budgetCommitment">,
 ): readonly string[] {
   const number = state.budgetCommitment?.number ?? "";
   const service = state.budgetCommitment?.serviceCode ?? "";
@@ -99,7 +99,7 @@ export function budgetCommitmentLines(
 }
 
 /** Le vendeur (sous son logo s'il existe) et la pièce, côte à côte. */
-export function drawHeader(sheet: InvoiceSheet, state: InvoiceState, logo: Buffer | null): void {
+export function drawHeader(sheet: InvoiceSheet, state: InvoiceHead, logo: Buffer | null): void {
   const top = sheet.y;
   let sellerY = top;
   if (logo !== null) {
@@ -115,7 +115,7 @@ export function drawHeader(sheet: InvoiceSheet, state: InvoiceState, logo: Buffe
 }
 
 /** L'acheteur (le payeur légal, Q3) et, si elle diffère, l'adresse de livraison. */
-export function drawParties(sheet: InvoiceSheet, state: InvoiceState): void {
+export function drawParties(sheet: InvoiceSheet, state: InvoiceHead): void {
   const { buyer } = state;
   const buyerLines = [
     buyer.legalForm,

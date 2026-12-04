@@ -1,10 +1,18 @@
 import {
-  CorrectLegalEntityCommand,
   SetInvoicePaymentTermsCommand,
   SetInvoicePrefixCommand,
 } from "../../lafoliecoffee/accounting/application/commands/legal-entity-commands.js";
+import { CorrectLegalEntityCommand } from "../../legal-entities/entity/application/commands/legal-entity-commands.js";
 import { InvoiceSeedPrerequisiteError } from "./invoice-seed-errors.js";
+import type { EntitiesInService } from "../../legal-entities/channels/readings/entities-in-service.js";
+import type { EntityRecords } from "../../legal-entities/channels/readings/entity-records.js";
 import { asStaff, type SeedContext } from "./order-placing.seed.js";
+
+/** Le semis, et les deux lectures de la société dont il tire l'émetteur. */
+interface EntitySeedContext extends SeedContext {
+  readonly inService: EntitiesInService;
+  readonly entities: EntityRecords;
+}
 
 /**
  * **L'entité émettrice, prête à facturer** — et les deux mises en service
@@ -54,11 +62,9 @@ export function frenchVatNumberOf(siren: string): string {
 }
 
 /** L'entité en service ; ses manques posés par les mêmes commandes que l'écran. */
-export async function readyLegalEntity(context: SeedContext, at: Date): Promise<string> {
-  const entity = await context.prisma.legalEntity.findFirst({
-    where: { archivedAt: null },
-    orderBy: { createdAt: "asc" },
-  });
+export async function readyLegalEntity(context: EntitySeedContext, at: Date): Promise<string> {
+  const first = (await context.inService.list())[0];
+  const entity = first === undefined ? null : await context.entities.of(first.id);
   if (entity === null) {
     throw new InvoiceSeedPrerequisiteError(
       "Aucune entité émettrice en service",
@@ -84,14 +90,18 @@ export async function readyLegalEntity(context: SeedContext, at: Date): Promise<
         }),
       );
     }
+    const billing = await context.prisma.invoiceIssuer.findUnique({
+      where: { legalEntityId: entity.id },
+    });
     const unset =
-      entity.invoiceLatePenaltyRateBasisPoints === null ||
-      entity.invoiceRecoveryIndemnityCents === null ||
-      entity.invoiceEarlyPaymentDiscount === null;
+      billing === null ||
+      billing.invoiceLatePenaltyRateBasisPoints === null ||
+      billing.invoiceRecoveryIndemnityCents === null ||
+      billing.invoiceEarlyPaymentDiscount === null;
     if (unset) {
       await context.commands.execute(new SetInvoicePaymentTermsCommand(entity.id, PAYMENT_TERMS));
     }
-    if (entity.invoicePrefix === null) {
+    if (billing === null || billing.invoicePrefix === null) {
       await context.commands.execute(new SetInvoicePrefixCommand(entity.id, INVOICE_PREFIX));
     }
   });

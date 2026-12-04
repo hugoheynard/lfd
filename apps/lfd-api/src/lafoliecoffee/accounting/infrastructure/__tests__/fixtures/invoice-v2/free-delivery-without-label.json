@@ -1,0 +1,118 @@
+{
+  "id": "01M8QAT0K0XHXMD4ZZA70M4DZ2",
+  "legalEntityId": "01M8QAT0K0XHXMD4ZZA70M4DY7",
+  "number": "FA-LFD-2026-000001",
+  "invoicePrefix": "LFD",
+  "year": 2026,
+  "rank": 1,
+  "type": "380",
+  "correctsInvoiceId": null,
+  "issuedOn": "2026-11-30T00:00:00.000Z",
+  "dueOn": "2026-12-15T00:00:00.000Z",
+  "seller": {
+    "ics": "FR72ZZZ123456",
+    "rcs": "Chambéry B 552 100 554",
+    "name": "La Folie Douce",
+    "siren": "552100554",
+    "legalForm": "SAS",
+    "vatNumber": "FR89552100554",
+    "creditorBic": "BNPAFRPPXXX",
+    "addressLines": ["12 rue du Fournil", "73000 Chambéry", "FR"],
+    "creditorIban": "FR1420041010050500013M02606",
+    "legalEntityId": "01M8QAT0K0XHXMD4ZZA70M4DY7",
+    "shareCapitalCents": 1000000
+  },
+  "buyer": {
+    "name": "Chalet des Neiges",
+    "siren": "123400038",
+    "siret": "12340003800014",
+    "companyId": "cmx7njkk8001audtyu32uwih1",
+    "legalForm": "SAS",
+    "vatNumber": "FR40303265045",
+    "billingAddressLines": ["1 rue du Port", "73000 Chambéry", "France"]
+  },
+  "payerCompanyId": "cmx7njkk8001audtyu32uwih1",
+  "mentions": {
+    "vatOnDebits": false,
+    "operationCategory": "goods",
+    "earlyPaymentDiscount": "néant",
+    "recoveryIndemnityCents": 4000,
+    "latePenaltyRateBasisPoints": 1415
+  },
+  "lines": [
+    {
+      "label": "Croissant",
+      "itemReference": "VIE-001-1",
+      "unitCode": "H87",
+      "quantityThousandths": 30000,
+      "unitPriceMillicents": 200000,
+      "vatRate": 5.5,
+      "amountCents": 6000
+    }
+  ],
+  "vatBreakdown": {
+    "vatCents": 330,
+    "categories": [
+      {
+        "rate": 5.5,
+        "charges": [],
+        "vatCents": 330,
+        "allowances": [
+          {
+            "key": "company_discount",
+            "amountCents": 0
+          },
+          {
+            "key": "loyalty_voucher",
+            "amountCents": 0
+          }
+        ],
+        "goodsHtCents": 6000,
+        "taxableBaseCents": 6000
+      }
+    ],
+    "totalCents": 6330,
+    "chargesCents": 0,
+    "goodsHtCents": 6000,
+    "allowancesCents": 0,
+    "taxableBaseCents": 6000
+  },
+  "totalHtCents": 6000,
+  "totalVatCents": 330,
+  "totalTtcCents": 6330,
+  "deliveryAddress": null,
+  "paymentMeans": {
+    "code": "59",
+    "mandateReference": "RUM-CMP-6"
+  },
+  "prepaidCents": null,
+  "paidOn": null,
+  "budgetCommitmentNumber": null,
+  "budgetCommitmentServiceCode": null,
+  "bodyVersion": 2,
+  "documentKey": "invoices/01M8QAT0K0XHXMD4ZZA70M4DY7/FA-LFD-2026-000001.pdf",
+  "documentSha256": "3f04679d431c1ca7d4f07c1b8339182330b99a7b99acaeaedee5015931f9c64e",
+  "createdAt": "2026-12-03T14:30:35.080Z",
+  "orders": [
+    {
+      "orderId": "cmx7njkpu001gudtyd5ncxt9w",
+      "position": 0
+    }
+  ],
+  "references": [
+    {
+      "invoiceId": "01M8QAT0K0XHXMD4ZZA70M4DZ2",
+      "position": 0,
+      "reference": "ORD-1",
+      "buyerReference": null,
+      "receivedOn": "2026-11-28T00:00:00.000Z",
+      "pretaxCents": 6000,
+      "despatchAdviceNumbers": [],
+      "freeDelivery": {
+        "waivedCents": 900,
+        "waivedTtcCents": null
+      }
+    }
+  ],
+  "corrects": null
+}

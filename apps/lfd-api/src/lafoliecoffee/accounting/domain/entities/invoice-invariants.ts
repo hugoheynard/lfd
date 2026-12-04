@@ -117,7 +117,7 @@ function isNonNegativeInteger(value: number): boolean {
  */
 export function assertTotals(
   number: string,
-  lines: readonly InvoiceLineInput[],
+  lines: readonly Pick<InvoiceLineInput, "vatRate" | "amountCents">[],
   vat: InvoiceVatBreakdown,
 ): void {
   const fail = (reason: string): never => {

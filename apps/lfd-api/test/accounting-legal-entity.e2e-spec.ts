@@ -144,6 +144,21 @@ describe("Entité juridique — déclaration", () => {
   });
 });
 
+/**
+ * Aucune clé étrangère ne pointe plus la société : l'interdit de la supprimer,
+ * que la clé `RESTRICT` tenait par ricochet, est un déclencheur en base.
+ */
+describe("Entité juridique — elle s'archive, elle ne se supprime pas", () => {
+  it("la base refuse un DELETE, et la ligne reste", async () => {
+    const id = await declare();
+
+    await expect(ctx.prisma.legalEntity.delete({ where: { id } })).rejects.toThrow(
+      /legal_entity_never_deleted/u,
+    );
+    expect(await ctx.prisma.legalEntity.count({ where: { id } })).toBe(1);
+  });
+});
+
 describe("Entité juridique — l'ICS ne se remplace pas", () => {
   it("l'attribue, puis REFUSE un autre en 409 en nommant celui qui tient", async () => {
     const id = await declare();

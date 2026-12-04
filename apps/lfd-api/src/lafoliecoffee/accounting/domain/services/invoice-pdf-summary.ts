@@ -3,7 +3,7 @@ import type { InvoiceVatCategory, InvoiceVatPart } from "@lfd/money";
 import {
   mandateReferenceOf,
   SEPA_CREDIT_TRANSFER,
-  type InvoiceState,
+  type InvoiceHead,
 } from "../entities/invoice.types.js";
 import {
   dueFactsOf,
@@ -54,7 +54,7 @@ const VAT_COLUMNS: readonly (readonly [string, (category: InvoiceVatCategory) =>
 const VAT_WIDTH = CONTENT_WIDTH / VAT_COLUMNS.length;
 
 /** La ventilation de la TVA, un rang par taux (BG-23). */
-export function drawVatBreakdown(sheet: InvoiceSheet, state: Pick<InvoiceState, "vat">): void {
+export function drawVatBreakdown(sheet: InvoiceSheet, state: Pick<InvoiceHead, "vat">): void {
   const row = sheet.heightOf("0", { size: 9 }) + 1.5 * MM;
   sheet.ensure(row * (state.vat.categories.length + 2));
   const top = sheet.y;
@@ -77,7 +77,7 @@ export function drawVatBreakdown(sheet: InvoiceSheet, state: Pick<InvoiceState, 
 /** Total HT, TVA et TTC, à droite — le TTC en gras. */
 export function drawTotals(
   sheet: InvoiceSheet,
-  state: Pick<InvoiceState, "vat" | "correctedInvoiceId">,
+  state: Pick<InvoiceHead, "vat" | "correctedInvoiceId">,
 ): void {
   const ttc = state.correctedInvoiceId === null ? "Total TTC" : "Total TTC de l'avoir";
   const rows: readonly (readonly [string, string, boolean])[] = [
@@ -120,7 +120,7 @@ function paragraph(
  * le virement : le compte à créditer et la référence ; sinon l'échéance seule),
  * les mentions de retard, la catégorie d'opération, les bons couverts.
  */
-export function drawMentions(sheet: InvoiceSheet, state: InvoiceState): void {
+export function drawMentions(sheet: InvoiceSheet, state: InvoiceHead): void {
   const reference = mandateReferenceOf(state.paymentMeans);
   if (reference !== null) {
     paragraph(sheet, "Règlement", [
@@ -153,7 +153,7 @@ export function drawMentions(sheet: InvoiceSheet, state: InvoiceState): void {
  * relues sur le vendeur figé — jamais sur l'entité du jour. Le bénéficiaire
  * est le vendeur : la pièce ne déclare pas de bénéficiaire distinct (BG-10).
  */
-function transferSentences(state: InvoiceState): readonly string[] {
+function transferSentences(state: InvoiceHead): readonly string[] {
   const { name, creditorIban, creditorBic } = state.seller;
   return [
     ...transferDueLines(state),
@@ -165,7 +165,7 @@ function transferSentences(state: InvoiceState): readonly string[] {
 }
 
 /** « À régler avant le … », ou la condition de Chorus d'une facture publique (T1″). */
-function transferDueLines(state: InvoiceState): readonly string[] {
+function transferDueLines(state: InvoiceHead): readonly string[] {
   const publicDays = publicDeadlineDaysOf(dueFactsOf(state));
   if (publicDays !== null) {
     return [publicPaymentConditionText(publicDays)];
@@ -174,7 +174,7 @@ function transferDueLines(state: InvoiceState): readonly string[] {
 }
 
 /** Le pied de chaque page : la pièce, le vendeur, la page sur le total. */
-export function drawFooters(sheet: InvoiceSheet, state: InvoiceState): void {
+export function drawFooters(sheet: InvoiceSheet, state: InvoiceHead): void {
   const range = sheet.doc.bufferedPageRange();
   for (let index = range.start; index < range.start + range.count; index += 1) {
     sheet.doc.switchToPage(index);

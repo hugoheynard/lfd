@@ -7,15 +7,6 @@ import {
 
 // ─── Données mal formées : le modèle se protège lui-même (400) ───────────────
 
-export class InvalidSirenError extends DomainError {
-  constructor(
-    readonly raw: string,
-    readonly reason: string,
-  ) {
-    super("accounting.siren.invalid", `SIREN « ${raw} » : ${reason}`);
-  }
-}
-
 /**
  * 🔴 **Cette erreur ne porte PAS l'IBAN refusé, et c'est tout son sujet.**
  *
@@ -79,15 +70,6 @@ export class InvalidRumError extends DomainError {
   }
 }
 
-export class InvalidCreditorIdentifierError extends DomainError {
-  constructor(
-    readonly raw: string,
-    readonly reason: string,
-  ) {
-    super("accounting.ics.invalid", `Identifiant créancier « ${raw} » : ${reason}`);
-  }
-}
-
 export class InvalidLegalAddressError extends DomainError {
   constructor(
     readonly field: string,
@@ -106,70 +88,7 @@ export class InvalidLegalEntityError extends DomainError {
   }
 }
 
-/**
- * Le logo déposé n'est pas dessinable sur un mandat.
- *
- * Le message porte la RAISON et le GESTE, pas un code : il est lu par une
- * assistante de gestion devant un écran de dépôt, qui doit savoir quoi refaire
- * du fichier qu'elle a sous la main — recadrer, réexporter, ou en reprendre un
- * autre.
- */
-export class InvalidEntityLogoError extends DomainError {
-  constructor(readonly reason: string) {
-    super("accounting.entity_logo.invalid", `Logo refusé : ${reason}`);
-  }
-}
-
 // ─── Refus métier : la demande est bien formée mais impossible ici (409) ─────
-
-/**
- * L'identifiant créancier ne se remplace pas.
- *
- * Chaque mandat signé porte l'ICS **imprimé sur le papier**. Le changer ici
- * n'irait pas rechercher les signatures : on se retrouverait à prélever sous un
- * identifiant que le débiteur n'a jamais autorisé, et chaque opération serait
- * contestable. Un ICS qui change est une nouvelle entité émettrice, avec de
- * nouveaux mandats à faire signer.
- */
-export class CreditorIdentifierIsImmutableError extends BusinessError {
-  constructor(
-    readonly current: string,
-    readonly attempted: string,
-  ) {
-    super(
-      "accounting.ics.immutable",
-      `Cette entité encaisse déjà sous l'ICS ${current} ; il ne peut pas devenir ${attempted}. ` +
-        `Les mandats déjà signés portent l'ancien identifiant. Pour encaisser sous un autre ICS, ` +
-        `créez une seconde entité juridique et faites resigner les mandats concernés.`,
-    );
-  }
-}
-
-/**
- * Le créancier imprimé sur les mandats déjà signés ne se réécrit pas.
- *
- * Le raisonnement est celui de l'ICS, appliqué à ce que le PAPIER porte : un
- * mandat SEPA nomme le créancier — titulaire et adresse — et le débiteur a
- * autorisé CE nom-là. Le changer ici n'irait pas rechercher les signatures : on
- * prélèverait au nom de quelqu'un que personne n'a autorisé.
- *
- * ⚠️ L'IBAN et le BIC ne sont PAS concernés, et c'est volontaire : aucun mandat
- * ne les porte. Changer de banque reste libre, pour toujours.
- */
-export class CreditorIdentityIsFrozenError extends BusinessError {
-  constructor(
-    readonly current: string,
-    readonly attempted: string,
-  ) {
-    super(
-      "accounting.creditor_identity.frozen",
-      `Des mandats ont déjà été émis au nom de « ${current} » : ce nom ne peut pas devenir ` +
-        `« ${attempted} ». Les papiers signés portent l'ancien. Vous pouvez toujours changer ` +
-        `d'IBAN ou de BIC — aucun mandat ne les porte. Pour encaisser sous une autre identité, ` +
-        `déclarez une seconde entité juridique et faites resigner les mandats concernés.`,
-    );
-  }
-}
 
 /** Encaisser demande un ICS **et** un compte où l'argent arrive. */
 export class EntityCannotCollectError extends BusinessError {
@@ -182,65 +101,13 @@ export class EntityCannotCollectError extends BusinessError {
   }
 }
 
-/**
- * On n'archive pas la dernière entité en service.
- *
- * Rien ne se corromprait : les documents déjà émis citent l'entité par son
- * identifiant, et archiver n'efface rien. Ce qui se casse est plus sournois —
- * **plus rien ne peut être émis ni prélevé**, et l'écran qui le dirait est
- * justement celui qu'on vient de vider. Le refus existe pour ça : c'est un
- * accident à un clic, dont le symptôme n'apparaît qu'au prochain cycle.
- *
- * Le message nomme le geste de sortie, parce qu'il est lu par quelqu'un qui n'a
- * pas le code sous les yeux : déclarer la remplaçante d'abord.
- */
-export class LastActiveLegalEntityError extends BusinessError {
-  constructor(readonly legalEntityId: string) {
-    super(
-      "accounting.legal_entity.last_active",
-      "Cette entité est la seule en service : l'archiver empêcherait toute " +
-        "émission et tout prélèvement. Déclarez d'abord celle qui la remplace.",
-    );
-  }
-}
-
 export class LegalEntityNotFoundError extends ResourceNotFoundError {
   constructor(readonly id: string) {
     super("accounting.legal_entity.not_found", `Aucune entité juridique « ${id} ».`);
   }
 }
 
-/** Aucun logo n'est attaché à cette entité — le cas courant, pas une anomalie. */
-export class EntityLogoNotFoundError extends ResourceNotFoundError {
-  constructor(readonly legalEntityId: string) {
-    super(
-      "accounting.entity_logo.not_found",
-      `Aucun logo pour l'entité juridique « ${legalEntityId} ». ` +
-        `Déposez-en un dans Comptabilité › Entités juridiques.`,
-    );
-  }
-}
-
 // ─── Panne : le système se contredit lui-même (500) ──────────────────────────
-
-/**
- * Le logo rangé n'est plus une image que nous savons dessiner.
- *
- * Seul {@link EntityLogo} a pu écrire cet objet, donc ce refus ne peut pas venir
- * d'une saisie : il signale que le bucket et la base ne racontent plus la même
- * chose — une clé écrasée à la main, un objet remplacé hors du produit. C'est
- * une panne, et elle doit se voir plutôt que se rattraper en servant du vide.
- */
-export class EntityLogoUnreadableError extends TechnicalError {
-  constructor(readonly legalEntityId: string) {
-    super(
-      "accounting.entity_logo.unreadable",
-      `Le logo rangé pour l'entité juridique « ${legalEntityId} » n'est ni un PNG ni un ` +
-        `JPEG. Redéposez-le depuis Comptabilité › Entités juridiques, et signalez-le : ` +
-        `le fichier a été remplacé en dehors du produit.`,
-    );
-  }
-}
 
 /**
  * La borne d'un cycle tombe sur une heure locale qui n'existe pas.

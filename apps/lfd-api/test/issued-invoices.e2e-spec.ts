@@ -39,6 +39,7 @@ import { Clock } from "../src/platform/time/clock.js";
 import { FixedClock } from "../src/platform/time/fixed-clock.js";
 import { bootstrapE2e, daysAgo, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { addBillingAddress, attachTo, createCompany, createUser, handOver } from "./factories.js";
+import { v1LinesOf } from "../src/lafoliecoffee/accounting/legacy-v1/v1-state.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const ICS = "FR72ZZZ123456";
@@ -551,7 +552,7 @@ describe("les factures depuis le back-office (E6)", () => {
     if (corrected === null) {
       throw new Error("facture absente");
     }
-    const [first] = corrected.toState().lines;
+    const [first] = v1LinesOf(corrected.toState());
     const lines = first === undefined ? [] : [{ ...first, amountCents: 100 }];
     sentMails.splice(0);
 

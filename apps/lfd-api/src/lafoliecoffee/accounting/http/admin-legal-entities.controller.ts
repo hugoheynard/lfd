@@ -1,9 +1,7 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Put } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 import {
-  correctLegalEntityPayloadSchema,
   declareLegalEntityPayloadSchema,
-  type CorrectLegalEntityPayload,
   type CreatedIdResponse,
   type DeclareLegalEntityPayload,
   type LegalEntityView,
@@ -18,11 +16,9 @@ import {
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import {
-  CorrectLegalEntityCommand,
   DeclareLegalEntityCommand,
   SetInvoicePaymentTermsCommand,
   SetInvoicePrefixCommand,
-  SetLegalEntityArchivedCommand,
   SetTransferDueDaysCommand,
 } from "../application/commands/legal-entity-commands.js";
 import {
@@ -34,39 +30,29 @@ import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js
 import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
 
 /**
- * **Le registre** des entités juridiques émettrices — qui elles sont, et
- * lesquelles émettent encore.
+ * **Le registre** des entités juridiques émettrices, côté application : la
+ * fiche composée, la déclaration, et ce qui s'imprime sur la facture —
+ * mentions de paiement, échéance au virement, préfixe de numéro.
  *
- * Staff-only sans jumeau client, et pas par oubli : un client n'a aucune raison
- * d'interroger notre identité d'émetteur autrement qu'en lisant le document
- * qu'on lui envoie, où elle est **figée**. Une route qui la résoudrait à la
- * demande contredirait la copie.
+ * Staff-only sans jumeau client : un client n'a aucune raison d'interroger
+ * notre identité d'émetteur autrement qu'en lisant le document qu'on lui
+ * envoie, où elle est **figée**.
  *
- * ## Ce fichier ne porte QUE l'identité et le cycle de vie
+ * ⚠️ Plusieurs contrôleurs, une seule adresse de base et une seule ressource
+ * de permission (`b2b_accounting`), répartis entre le bloc qui possède le
+ * geste (`plan-legal-entities.md`, § 3) :
  *
- * Découpé en trois le 2026-09-12, sur la même adresse de base. Le fichier
- * unique tenait douze routes et trois raisons de changer :
+ * - **ici**, la fiche (`GET /`, `GET /:id`) — l'application la compose de la
+ *   fiche de la société et de ses propres réglages —, la déclaration (`POST /`)
+ *   — elle crée la société et ses réglages dans une transaction — et les
+ *   réglages de la facture ;
+ * - {@link AdminLegalEntityBankingController} — les réglages du prélèvement ;
+ * - {@link AdminLegalEntityDocumentsController} — la fiche de mandat en PDF ;
+ * - au bloc `legal-entities` : l'identité et la mise en service, le logo,
+ *   l'ICS et le compte créancier aux quatre yeux.
  *
- * - **ici** — l'identité et le cycle de vie : ce qui se corrige, et ce qui
- *   cesse d'émettre ; et, depuis le 2026-10-08, les mentions de paiement de la
- *   facture — ce qui s'imprime à côté de l'identité, pas ce qui encaisse ;
- * - {@link AdminLegalEntityBankingController} — l'ICS, le compte créancier, le
- *   délai de pré-notification : ce qui décide de l'encaissement, et ce qu'on
- *   relit quand quelque chose a été détourné ;
- * - {@link AdminLegalEntityDocumentsController} — le logo et la fiche de
- *   mandat : du multipart, des en-têtes, un `StreamableFile`, et le partage
- *   `inline`/`attachment` qui est une frontière de sécurité à lui seul.
- *
- * Le découpage prolonge une distinction qui était déjà écrite ici : les gestes
- * d'encaissement avaient chacun leur route plutôt que d'être des champs de la
- * correction, parce que **ranger un geste sans retour parmi cinq champs qui se
- * corrigent tous les jours est la meilleure façon de le faire poser par
- * mégarde**. Ils ne se croisent plus du tout.
- *
- * ⚠️ Trois contrôleurs, une seule adresse de base et une seule ressource de
- * permission (`b2b_accounting`). Les chemins ne se recouvrent pas — `:id` et
- * `:id/logo` n'ont pas le même nombre de segments —, donc l'ordre
- * d'enregistrement dans le module ne décide de rien.
+ * Les chemins ne se recouvrent pas, donc l'ordre d'enregistrement des modules
+ * ne décide de rien.
  */
 @Controller("admin/accounting/legal-entities")
 @AdminSurface("b2b_accounting")
@@ -109,19 +95,6 @@ export class AdminLegalEntitiesController {
       new DeclareLegalEntityCommand(payload, staffUserId, intentKey),
     );
     return { id };
-  }
-
-  /** Corrige l'identité et l'adresse. Les documents déjà émis en ont pris copie. */
-  @Put(":id")
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @Idempotent(
-    "pose des valeurs : rejouée, la même fiche est trouvée égale (identité et siège) et rien n'est écrit ni journalisé",
-  )
-  async correct(
-    @Param("id") id: string,
-    @Body(new ZodBody(correctLegalEntityPayloadSchema)) payload: CorrectLegalEntityPayload,
-  ): Promise<void> {
-    await this.commands.execute(new CorrectLegalEntityCommand(id, payload));
   }
 
   /**
@@ -172,19 +145,5 @@ export class AdminLegalEntitiesController {
     @Body(new ZodBody(setInvoicePrefixPayloadSchema)) payload: SetInvoicePrefixPayload,
   ): Promise<void> {
     await this.commands.execute(new SetInvoicePrefixCommand(id, payload.prefix));
-  }
-
-  /**
-   * Archive — **pas de suppression**. Une entité citée par un mandat signé ou une
-   * facture émise ne s'efface pas : le document garde son identifiant, et un
-   * `DELETE` transformerait une référence en trou.
-   */
-  @Put(":id/archived")
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @Idempotent(
-    "pose un état : rejouée, l'entité est déjà archivée (sa date ne bouge pas) ou déjà en service, et rien n'est écrit ni journalisé",
-  )
-  async setArchived(@Param("id") id: string, @Body("archived") archived: boolean): Promise<void> {
-    await this.commands.execute(new SetLegalEntityArchivedCommand(id, archived === true));
   }
 }

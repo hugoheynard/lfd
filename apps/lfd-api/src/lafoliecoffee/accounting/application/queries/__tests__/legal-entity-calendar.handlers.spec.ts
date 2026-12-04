@@ -9,7 +9,8 @@ import {
   type AutopilotRunRecord,
 } from "../../../domain/ports/last-autopilot-run.reader.js";
 import { RecordedClosureReader } from "../../../domain/ports/recorded-closure.reader.js";
-import { toView } from "../../../infrastructure/legal-entity.mapper.js";
+import { EntityCollectionSettings } from "../../../domain/entities/entity-collection-settings.js";
+import { entityView } from "../../__tests__/entity-settings-doubles.js";
 import { BillingRhythm } from "../../../domain/value-objects/billing-rhythm.js";
 import { declaredEntity } from "../../commands/__tests__/mandate-setting-doubles.js";
 import {
@@ -99,12 +100,13 @@ function handlerWith(
 
 function record(): LegalEntityRecord {
   const entity = declaredEntity();
-  entity.setCollectionSchedule({
+  const settings = EntityCollectionSettings.openFor(entity.id);
+  settings.setCollectionSchedule({
     delayHours: 2,
     daysAfterClosure: null,
     depositCutoff: { businessDaysBefore: 2, time: "16:00" },
   });
-  return toView(entity, true);
+  return entityView(entity, { settings });
 }
 
 describe("la fiche d'une entité porte le calendrier de son cycle en cours", () => {

@@ -4,16 +4,15 @@ import type { CreditorSnapshot } from "../creditor-snapshot.js";
  * Port de **lecture** de l'émetteur — ce que `payments` et la facturation
  * consomment.
  *
- * Séparé de {@link LegalEntityRepository} par ISP, et la séparation porte plus
- * qu'une convention : ce port ne rend **jamais l'agrégat**, seulement une copie
- * figée. Un consommateur qui recevrait `LegalEntity` pourrait appeler
- * `moveTo()` — depuis un autre contexte, sur un agrégat qu'il ne possède pas.
- * Ici, il n'y a rien à muter.
+ * Une copie figée, jamais un agrégat : il compose l'identité et le compte
+ * créancier lus au canal de la société (`PrintableIdentity`,
+ * `CreditorAccountOf`) avec la facturation et le prélèvement de l'entité,
+ * dans l'unité de travail de l'appelant.
  *
- * Le refus de complétude reste **dans l'agrégat** : `snapshot` rend `null` pour
- * une entité inconnue, mais laisse remonter `EntityCannotCollectError` pour une
- * entité connue et inutilisable. Les deux cas n'appellent pas le même geste —
- * l'un est un identifiant faux, l'autre une fiche à compléter.
+ * `snapshot` rend `null` pour une entité inconnue, mais lève
+ * `EntityCannotCollectError` pour une entité connue et inutilisable. Les deux
+ * cas n'appellent pas le même geste — l'un est un identifiant faux, l'autre
+ * une fiche à compléter.
  */
 export abstract class CreditorReader {
   /**

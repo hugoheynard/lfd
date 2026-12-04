@@ -43,16 +43,17 @@ export const ACCOUNTING_SCENARIOS: ScenarioSet = {
   [routeKey(`${HTTP}/admin-legal-entities.controller.ts`, "declare")]: () =>
     Promise.resolve({ sub: STAFF, path: ENTITIES, body: entityDeclaration() }),
 
-  [routeKey(`${HTTP}/admin-legal-entity-documents.controller.ts`, "setLogo")]: async ({ ctx }) => {
-    const id = await declaredEntity(ctx);
-    return {
-      sub: STAFF,
-      path: `${ENTITIES}/${id}/logo`,
-      files: [
-        { field: "file", content: png(256, 256), filename: "logo.png", contentType: "image/png" },
-      ],
-    };
-  },
+  [routeKey("legal-entities/entity/http/admin-legal-entity-logo.controller.ts", "setLogo")]:
+    async ({ ctx }) => {
+      const id = await declaredEntity(ctx);
+      return {
+        sub: STAFF,
+        path: `${ENTITIES}/${id}/logo`,
+        files: [
+          { field: "file", content: png(256, 256), filename: "logo.png", contentType: "image/png" },
+        ],
+      };
+    },
 
   [routeKey(`${HTTP}/admin-account-bank-exports.controller.ts`, "export")]: async ({ ctx }) => {
     const entityId = await completeEntity(ctx);

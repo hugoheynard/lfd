@@ -1,0 +1,6 @@
+{
+  "$comment": "Modèles promis à un bloc qui ne les écrit pas encore, et fichiers hors du bloc qui les lisent encore (dette décroissante : un fichier neuf échoue, un fichier nettoyé qui reste inscrit échoue). Vide : `legal_entities` est écrit par son bloc et la règle ordinaire du propriétaire le tient (plan-legal-entities.md, § 9 bis e). `foreignKeys` : les clés étrangères déclarées qui vont d'un bloc à un autre, chacune `{ key, since, reason }` (plan-bloc-invoicing.md, § 7) ; aucune aujourd'hui.",
+  "declaredOwners": {},
+  "files": {},
+  "foreignKeys": []
+}

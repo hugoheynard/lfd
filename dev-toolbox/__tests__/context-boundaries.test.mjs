@@ -60,3 +60,24 @@ test("les surfaces existantes tiennent toujours", () => {
     "forbidden",
   );
 });
+
+test("invoicing lit la société et le règlement par leurs canaux seulement", () => {
+  const from = "invoicing/invoice/application/issue-invoice.ts";
+  assert.equal(judgeImport(from, "../../../legal-entities/channels/readings/x.js").kind, "ok");
+  assert.equal(judgeImport(from, "../../../payment/channels/requests/x.js").kind, "ok");
+  assert.equal(judgeImport(from, "../../../payment/card/domain/x.js").kind, "off-surface");
+});
+
+test("invoicing n'importe aucun bloc métier, ni mail", () => {
+  const from = "invoicing/invoice/application/issue-invoice.ts";
+  for (const target of ["lafoliecoffee/accounting/x.js", "mail/channels/requests/x.js"]) {
+    assert.equal(judgeImport(from, `../../../${target}`).kind, "forbidden", target);
+  }
+});
+
+test("le commerce atteint invoicing par son canal seulement", () => {
+  const from = "lafoliecoffee/accounting/application/x.ts";
+  assert.equal(judgeImport(from, "../../../invoicing/channels/requests/x.js").kind, "ok");
+  assert.equal(judgeImport(from, "../../../invoicing/invoice/domain/x.js").kind, "off-surface");
+  assert.equal(judgeImport("production/x.ts", "../invoicing/channels/x.js").kind, "forbidden");
+});

@@ -1,5 +1,6 @@
 import type { Invoice } from "../entities/invoice.js";
-import type { InvoiceLineInput, InvoiceState } from "../entities/invoice.types.js";
+import type { InvoiceDocument, InvoiceDocumentLine } from "../entities/invoice-document.types.js";
+import type { InvoiceHead } from "../entities/invoice.types.js";
 import {
   centsAmount,
   dateElement,
@@ -11,11 +12,8 @@ import { documentNotes } from "./facturx-mentions.js";
 import { buyerParty, sellerParty, shipToParty } from "./facturx-parties.js";
 import { headerSettlement, lineTradeTax } from "./facturx-settlement.js";
 import { buyerOrderReferenceOf } from "./invoice-buyer-order-reference.js";
-import { priceDiscountNote } from "./invoice-price-discount.js";
-import {
-  substitutionCeilingCentsOf,
-  substitutionLineNote,
-} from "./invoice-substitution-mentions.js";
+import { invoiceDocumentOf } from "./invoice-document-of.js";
+import { lineAllowanceNote } from "./invoice-line-allowance.js";
 
 /**
  * **Le XML Factur-X d'une facture émise** — CII D16B, profil EN 16931 (plan
@@ -42,14 +40,18 @@ import {
  * `facturXArithmeticViolations`.
  */
 export function renderFacturXml(invoice: Invoice): string {
-  const state = invoice.toState();
+  return renderDocumentXml(invoiceDocumentOf(invoice.toState()));
+}
+
+/** Le même XML, sur le corps v2 lui-même : le rendu ne lit que lui. */
+export function renderDocumentXml(state: InvoiceDocument): string {
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     `<rsm:CrossIndustryInvoice ${NAMESPACES}>`,
     exchangedDocumentContext(state),
     exchangedDocument(state),
     "<rsm:SupplyChainTradeTransaction>",
-    ...state.lines.map((line, index) => lineItem(line, index, state.vat)),
+    ...state.lines.map((line, index) => lineItem(line, index)),
     headerAgreement(state),
     headerDelivery(state),
     headerSettlement(state),
@@ -74,7 +76,7 @@ const NAMESPACES = [
 export const FACTURX_EN16931_PROFILE = "urn:cen.eu:en16931:2017";
 
 const BILLING_FRAMEWORK_NATURE: Readonly<
-  Record<InvoiceState["mentions"]["operationCategory"], string>
+  Record<InvoiceHead["mentions"]["operationCategory"], string>
 > = { goods: "B" };
 const BILLING_FRAMEWORK_DEPOSIT = "1";
 const BILLING_FRAMEWORK_ALREADY_PAID = "2";
@@ -87,14 +89,14 @@ const BILLING_FRAMEWORK_ALREADY_PAID = "2";
  * (E5a) : le cadre impose BT-113 = BT-112 et un net à payer nul ; sinon `1`,
  * le dépôt d'une facture, déjà-payé partiel compris.
  */
-export function billingFramework(state: InvoiceState): string {
+export function billingFramework(state: InvoiceHead): string {
   const fullyPaid = state.prepayment?.amountCents === state.vat.totalCents;
   const deposit = fullyPaid ? BILLING_FRAMEWORK_ALREADY_PAID : BILLING_FRAMEWORK_DEPOSIT;
   return `${BILLING_FRAMEWORK_NATURE[state.mentions.operationCategory]}${deposit}`;
 }
 
 /** BT-23 puis BT-24, dans l'ordre de `ExchangedDocumentContextType`. */
-function exchangedDocumentContext(state: InvoiceState): string {
+function exchangedDocumentContext(state: InvoiceHead): string {
   return [
     "<rsm:ExchangedDocumentContext>",
     "<ram:BusinessProcessSpecifiedDocumentContextParameter>",
@@ -108,7 +110,7 @@ function exchangedDocumentContext(state: InvoiceState): string {
 }
 
 /** BT-1 numéro, BT-3 type, BT-2 date, BG-1 notes. */
-function exchangedDocument(state: InvoiceState): string {
+function exchangedDocument(state: InvoiceHead): string {
   return [
     "<rsm:ExchangedDocument>",
     textElement("ram:ID", state.number),
@@ -123,12 +125,12 @@ function exchangedDocument(state: InvoiceState): string {
  * BG-25 — BT-126 n°, BT-155 référence, BT-153 nom, BT-146 prix net, BT-129
  * quantité et BT-130 unité, BG-30 TVA, BT-131 montant net repris du bon (F6).
  */
-function lineItem(line: InvoiceLineInput, index: number, vat: InvoiceState["vat"]): string {
+function lineItem(line: InvoiceDocumentLine, index: number): string {
   return [
     "<ram:IncludedSupplyChainTradeLineItem>",
-    `<ram:AssociatedDocumentLineDocument>${textElement("ram:LineID", String(index + 1))}${lineNote(line, vat)}</ram:AssociatedDocumentLineDocument>`,
+    `<ram:AssociatedDocumentLineDocument>${textElement("ram:LineID", String(index + 1))}${lineNote(line)}</ram:AssociatedDocumentLineDocument>`,
     "<ram:SpecifiedTradeProduct>",
-    textElement("ram:SellerAssignedID", line.sku),
+    line.itemReference === undefined ? "" : textElement("ram:SellerAssignedID", line.itemReference),
     textElement("ram:Name", line.label),
     "</ram:SpecifiedTradeProduct>",
     "<ram:SpecifiedLineTradeAgreement>",
@@ -169,45 +171,32 @@ function lineItem(line: InvoiceLineInput, index: number, vat: InvoiceState["vat"
  * BT-147 ni pourcentage ni motif (réservés au profil EXTENDED) : le nom de la
  * promotion et son taux vont dans la note de ligne (BT-127).
  */
-function grossPrice(line: InvoiceLineInput): string {
-  const discount = line.priceDiscount;
-  if (discount === undefined) {
+function grossPrice(line: InvoiceDocumentLine): string {
+  const gross = line.grossUnitPriceMillicents;
+  if (gross === undefined) {
     return "";
   }
   return [
     "<ram:GrossPriceProductTradePrice>",
-    textElement("ram:ChargeAmount", millicentsPrice(discount.grossUnitPriceMillicents)),
+    textElement("ram:ChargeAmount", millicentsPrice(gross)),
     "<ram:AppliedTradeAllowanceCharge>",
     "<ram:ChargeIndicator><udt:Indicator>false</udt:Indicator></ram:ChargeIndicator>",
-    textElement(
-      "ram:ActualAmount",
-      millicentsPrice(discount.grossUnitPriceMillicents - line.unitPriceMillicents),
-    ),
+    textElement("ram:ActualAmount", millicentsPrice(gross - line.unitPriceMillicents)),
     "</ram:AppliedTradeAllowanceCharge>",
     "</ram:GrossPriceProductTradePrice>",
   ].join("");
 }
 
 /**
- * BT-127 — « Remise 12 % : Promo printemps », quand la ligne porte une remise
- * de promotion ; « Remplacement de … (CMD-…), ramené au prix commandé par la
- * remise de document », quand elle vient d'un complément de remplacement
- * (`plan-prix-du-remplacement.md`, § 2.3 bis). BT-127 est unique par ligne
- * (0..1) : les deux, quand la ligne porte les deux, se suivent dans la même
- * note. La remise de plafond reste une BG-20 ; BT-131 ne bouge pas.
+ * BT-127 — la phrase de la remise de ligne (« Remise 12 % : Promo
+ * printemps »), puis la note écrite par qui émet (un remplacement, et où est
+ * sa remise). BT-127 est unique par ligne (0..1) : les deux se suivent dans
+ * la même note.
  */
-function lineNote(line: InvoiceLineInput, vat: InvoiceState["vat"]): string {
-  const discount = line.priceDiscount;
-  const { substitution } = line;
-  const notes = [
-    discount === undefined ? null : priceDiscountNote(line.unitPriceMillicents, discount),
-    substitution === undefined
-      ? null
-      : substitutionLineNote(
-          substitution,
-          substitutionCeilingCentsOf(vat, substitution.supplementReference),
-        ),
-  ].filter((note): note is string => note !== null);
+function lineNote(line: InvoiceDocumentLine): string {
+  const notes = [lineAllowanceNote(line), line.note ?? null].filter(
+    (note): note is string => note !== null,
+  );
   if (notes.length === 0) {
     return "";
   }
@@ -222,7 +211,7 @@ function lineNote(line: InvoiceLineInput, vat: InvoiceState["vat"]): string {
  * référence de commande que tous les bons partagent
  * (`buyerOrderReferenceOf`). La liste des commandes reste en note.
  */
-function headerAgreement(state: InvoiceState): string {
+function headerAgreement(state: InvoiceHead): string {
   const serviceCode = state.budgetCommitment?.serviceCode ?? "";
   const buyerOrder = buyerOrderReferenceOf(state);
   return [
@@ -243,7 +232,7 @@ function headerAgreement(state: InvoiceState): string {
  * qu'UN bon livré (la facture carte, E5a) : plusieurs bons ont plusieurs
  * dates, qui restent en note.
  */
-function headerDelivery(state: InvoiceState): string {
+function headerDelivery(state: InvoiceHead): string {
   const [single, ...others] = state.orders;
   const receivedOn = others.length === 0 ? (single?.receivedOn ?? null) : null;
   return [

@@ -123,8 +123,9 @@ per_remittance_cents, monthly_cents)`, clé (entité, schéma). L'écran ne
 - **unitaire ≤ remise ≤ mensuel n'est pas un refus** : la banque n'a rien dit
   de cette relation. L'agrégat refuse seulement un montant non entier ou ≤ 0 ;
   l'écran avertit d'une incohérence sans la refuser.
-- **La forme** : une méthode de l'agrégat `LegalEntity`
-  (`domain/entities/legal-entity.ts`), `setBankCollectionLimits(scheme, …)`,
+- **La forme** : une méthode de l'agrégat `EntityCollectionSettings`
+  (`accounting/domain/entities/entity-collection-settings.ts`, l'agrégat `LegalEntity` avant le
+  découpage de `plan-legal-entities.md`), `setBankCollectionLimits(scheme, …)`,
   sur le modèle de `SetCollectionScheduleCommand` dans
   `legal-entity-commands.ts` ; fait de journal
   `legal_entity.bank_collection_limits_set` dans `legal-entity.events.ts` ;

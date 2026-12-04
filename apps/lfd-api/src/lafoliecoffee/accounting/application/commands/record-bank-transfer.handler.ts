@@ -17,13 +17,13 @@ import type { OrderCollection } from "../../domain/entities/order-collection.js"
 import { ReceivedBankTransfer } from "../../domain/entities/received-bank-transfer.js";
 import { BankTransferOrderOutOfScopeError } from "../../domain/errors/bank-transfer-errors.js";
 import { BankTransferReceivedEvent } from "../../domain/events/bank-transfer.events.js";
-import { LegalEntityRepository } from "../../domain/ports/legal-entity.repository.js";
+import { PrintableIdentity } from "../../../../legal-entities/channels/readings/printable-identity.js";
 import { OrderCollectionRepository } from "../../domain/ports/order-collection.repository.js";
 import { OrderInvoicingLock } from "../../domain/ports/order-invoicing-lock.js";
 import { TransferInvoicesReader } from "../../domain/ports/transfer-invoices.reader.js";
 import { parisDayOf } from "../../domain/services/collection-test-file.js";
 import { transferToRecord } from "../bank-transfer-recording.js";
-import { loadOrFail } from "../legal-entity-support.js";
+import { identityOrFail } from "../legal-entity-support.js";
 import { RecordBankTransferCommand } from "./record-bank-transfer.command.js";
 
 /** Le nom stable du geste, pour la clé d'intention. */
@@ -71,7 +71,7 @@ export class RecordBankTransferHandler implements ICommandHandler<
   string
 > {
   constructor(
-    private readonly entities: LegalEntityRepository,
+    private readonly entities: PrintableIdentity,
     private readonly invoices: TransferInvoicesReader,
     private readonly transfers: BankTransfers,
     private readonly orders: OrderCollectionRepository,
@@ -100,7 +100,7 @@ export class RecordBankTransferHandler implements ICommandHandler<
     command: RecordBankTransferCommand,
     seal: (transferId: string) => Promise<void>,
   ): Promise<string> {
-    const entity = await loadOrFail(this.entities, command.legalEntityId);
+    const entity = await identityOrFail(this.entities, command.legalEntityId);
     const at = this.clock.now();
     const stamp: StaffStamp = { at, staffId: command.staffUserId };
     const transferId = this.ids.next();
