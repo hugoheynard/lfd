@@ -287,15 +287,13 @@ seulement quand la tâche courante le demande.
 
 ## 0. 🔴 Le back-office est EN SERVICE depuis le 2026-08-17
 
-> ⚠️ **Corrigé par Hugo le 2026-10-04 : on est en PRÉ-RELEASE.** Il n'y a pas
-> encore d'activité commerciale réelle (« je ne suis pas en activité encore »).
-> Conséquence décidée ce jour-là : un contrat servi peut être cassé dans le
-> même déploiement (plus d'obligation « étendre, basculer, resserrer » pour le
-> code et les contrats), sur décision de Hugo par chantier. **Ce qui reste
-> vrai** : pas de suppression ni de remise à blanc en production sans ordre
-> explicite (une colonne morte reste en base), les messages d'erreur nomment le
-> cas réel, et un merge dans `main` déploie. Le texte ci-dessous décrit
-> l'intention d'origine ; il redevient la règle au lancement commercial.
+> 🔴 **EN RELEASE depuis le 2026-12-04 (décidé par Hugo).** L'activité
+> commerciale est réelle : la parenthèse de pré-release ouverte le 2026-10-04
+> est close, et **le texte ci-dessous est la règle, sans exception par
+> chantier**. Un contrat servi ne se casse plus dans le même déploiement
+> (étendre, basculer, resserrer), une migration est additive et réversible, et
+> une donnée en base est une donnée réelle. Les plans qui s'autorisaient une
+> casse « en pré-release » ne le peuvent plus : à relire avant de les bâtir.
 
 Le back-office staff (`lfd-backoffice-frontend` + `/admin/*` du backend B2B) est
 **ouvert à l'usage commercial réel**. Ce n'est plus une maquette qu'on itère : des

@@ -1,5 +1,11 @@
 # Plan de lancement — ouverture commerciale le 20 novembre 2026
 
+> 🔴 **En release depuis le 2026-12-04** (décidé par Hugo) : l'activité
+> commerciale est réelle, et la règle du § 0 de `CLAUDE.md` s'applique sans
+> exception de pré-release. Ce plan visait le 20 novembre ; il n'est pas
+> réécrit ici, et ce qu'il dit des étapes d'avant l'ouverture n'a pas été
+> revérifié.
+
 > **État : 📐 plan, écrit le 2026-10-14** (jour 90 du développement), à la
 > demande de Hugo. **C'est le plan qui pilote jusqu'à l'ouverture** ; il
 > succède à [`release-plan-2026-08.md`](release-plan-2026-08.md).

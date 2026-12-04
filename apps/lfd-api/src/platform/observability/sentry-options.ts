@@ -33,8 +33,8 @@ export interface SentryUrlCarrier {
 /**
  * **Toutes** les requêtes sont tracées : la mesure sert à compter les
  * opérations facturées par la base, route par route, et un échantillon à
- * 10 % donnerait des comptes faux d'un facteur dix. Le trafic du
- * pré-lancement le permet ; ce taux se baissera quand le quota le dira.
+ * 10 % donnerait des comptes faux d'un facteur dix. Ce taux se baisse
+ * quand le quota Sentry le demande.
  */
 export const TRACES_SAMPLE_RATE = 1;
 
