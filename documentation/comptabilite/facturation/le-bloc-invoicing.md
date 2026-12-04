@@ -1,12 +1,11 @@
 # Le bloc `invoicing` — la facture, émise pour qui la demande
 
-> ✅ **Doc d'état** (2026-12-03), étape 2 de la
-> [carte cible](carte-cible-facturation.md). Bâtie sur `feat/invoicing`,
-> **pas encore dans `dev`** : elle y entrera par les deux déploiements du
-> § 9. La conversion des pièces v1 (C) est faite en production le
-> 2026-12-04. ✅ **En production le 2026-12-04** (`83bf92bd2`). Le nettoyage (B8) est bâti sur la branche
-> `feat/invoicing-b8-v2`, **non fusionné, en attente de déploiement**
-> (§ 9.1, quatrième temps).
+> ✅ **Doc d'état**, étape 2 de la [carte cible](carte-cible-facturation.md).
+> **En production depuis le 2026-12-04** : le bloc, la conversion des
+> pièces v1 et le nettoyage (B8, `83bf92bd2`) ; la transmission Chorus et le
+> registre des règlements par virement (X1, X2, `c0f5180d3`). Le retrait des
+> déclencheurs de transition (X3) est bâti, en attente de déploiement
+> (§ 3.1).
 
 # Partie 1 — En simple
 
@@ -255,19 +254,73 @@ sequenceDiagram
   en silence une facture impayée de « à rapprocher ». Dans l'autre sens, un
   bon réglé dans la fenêtre dont la facture n'a pas sa ligne au registre
   (`InvoiceTransferSettlements.of`) sonne `orders_without_settlement`.
-- **La transition** : la migration
-  `20261204180000_le_registre_des_reglements_par_virement` pose un
-  deux déclencheurs différés, `order_collection_settles_invoice` (un bon
-  qui passe de « sans virement » à « avec virement ») et
+- **Où on en est** : le registre (X2) et le déménagement de Chorus (X1)
+  sont en production depuis le 2026-12-04 (`c0f5180d3`). Le retrait des
+  déclencheurs de transition (X3) est bâti sur `feat/listes`, **en attente
+  de déploiement**.
+- **La mise en place** : la migration
+  `20261204180000_le_registre_des_reglements_par_virement` a posé deux
+  déclencheurs différés, `order_collection_settles_invoice` (un bon qui
+  passe de « sans virement » à « avec virement ») et
   `order_collection_settles_invoice_on_insert` (un bon sans ligne
-  d'encaissement réglé d'emblée, par l'`upsert`), `ON CONFLICT DO NOTHING`, puis
-  recopie l'existant, puis échoue sur une facture dont les bons citent deux
-  virements ou sont réglés en partie. Retour arrière manuel :
-  `prisma/rollback/` du même nom. L'essai à sec,
-  `pnpm tool invoicing:transfer-settlements --dry-run` (lecture seule, cible
-  locale ou `--production <base>` retapé), rend ce que la recopie écrirait
-  et les factures que la vérification refuserait ; il vit sous
-  `lafoliecoffee/accounting/`, parce qu'il lit les tables de l'application.
+  d'encaissement réglé d'emblée, par l'`upsert`), `ON CONFLICT DO NOTHING`
+  — ils rangeaient au registre ce que l'image d'avant réglait pendant la
+  fenêtre de déploiement —, puis a recopié l'existant, et échoue sur une
+  facture dont les bons citent deux virements ou sont réglés en partie.
+  L'essai à sec, `pnpm tool invoicing:transfer-settlements --dry-run`
+  (lecture seule, cible locale ou `--production <base>` retapé), rend ce
+  que la recopie écrirait et les factures que la vérification refuserait ;
+  il vit sous `lafoliecoffee/accounting/`, parce qu'il lit les tables de
+  l'application.
+- **Le retrait** : `20261204200000_le_retrait_des_declencheurs_de_transition`
+  contrôle d'abord que toute facture `380` dont un bon est réglé par
+  virement a sa ligne au registre (un bon réglé sans facture `380` n'en
+  attend pas : c'est l'écart `order_without_invoice` du contrôle de
+  cohérence), et échoue en nommant les factures sinon — le geste est de
+  rejouer la recopie de la migration du registre, idempotente. Puis il
+  retire les deux déclencheurs et leur fonction. Le règlement n'est plus
+  écrit que par `InvoiceSettlements.recordTransfer`.
+- **Le retour arrière** est manuel, sur ordre de Hugo
+  (`prisma/rollback/`, un script par migration). Revenir à une image
+  d'avant le registre, une fois les déclencheurs retirés, réglerait des
+  virements sans écrire le registre : on repose d'abord les déclencheurs
+  (le script du retrait), puis on rejoue la recopie. Le script du registre
+  retire ces déclencheurs : il ne se joue qu'après celui du retrait. Si une
+  ligne manquait malgré tout, `OrderCollection.settleByTransfer` refuse
+  encore un second règlement du même bon.
+- **Calendrier** : aucun déploiement du dimanche soir au lundi 13 h 45, ni
+  le 31 décembre.
+
+#### Les payeurs passés au virement (décidé par Hugo le 2026-12-03)
+
+« À rapprocher » rend aussi les factures d'un payeur passé au virement
+depuis l'émission (`alsoPayers`), et le bloc les rend **toutes**, prélevées
+avant le changement comprises, avant que l'application les écarte en
+mémoire (`PAYER_MOVED_TO_TRANSFER_OF_INVOICE_I`). Même chose pour une
+facture au virement réglée autrement (`settleOtherwise`). Cette croissance
+reste, bornée par le nombre de ces payeurs et leur historique.
+
+**Décision : on l'accepte et on la mesure** (Hugo : « choix 1 mais on
+documente pour réfléchir au meilleur moyen après »). Le journal de la
+lecture porte le nombre de candidates rendues et le nombre gardées : l'écart
+dit ce que coûte ce tri.
+
+**À réfléchir ensuite** — le meilleur moyen, ouvert, pas décidé :
+
+- **étendre le registre à tout règlement** d'une facture (virement,
+  prélèvement encaissé, réglée autrement) : le bloc sait « ouverte ou
+  soldée », et « à rapprocher » devient « ouvertes, au virement ». Le
+  candidat naturel, mais il touche le prélèvement : avec son chantier
+  (étape 4 de la carte) ;
+- **figer le moyen à la date du changement** : un payeur passé au virement
+  n'entraîne que ses factures émises après, ce que le bloc peut filtrer
+  par `issuedOn` si l'application lui donne la date ;
+- **ne rien faire** tant que la mesure reste petite.
+
+Hors du registre : un règlement par virement **défait** n'existe pas ; s'il
+venait, il s'écrirait comme un fait de plus dans chacun des trois
+registres, jamais comme un `DELETE`. `invoice_payment_declaration` (un
+règlement déclaré par le staff) n'est pas lu par « à rapprocher ».
 
 ## 4. Les faits et le rendu
 
@@ -504,13 +557,11 @@ l'empreinte des polices gardée par un test, Node 22 jusqu'à B8.
 
 ### 9.2 Les autres restes
 
-- **Le registre des règlements par virement** (§ 3.1) : X2 bâti, pas
-  déployé ; X3 (contrôle du registre, retrait du déclencheur de transition)
-  au déploiement suivant. Plan :
-  [`plan-ce-que-le-bloc-sait-de-ses-factures.md`](plan-ce-que-le-bloc-sait-de-ses-factures.md).
+- **Le retrait des déclencheurs de transition** (§ 3.1) : bâti sur
+  `feat/listes`, à déployer.
 - **Les payeurs passés au virement** : « à rapprocher » rend toutes leurs
   factures, et la mesure est journalisée ; le meilleur moyen de la borner
-  reste ouvert (plan, § 8).
+  reste ouvert (§ 3.1, « Les payeurs passés au virement »).
 - **`partyRefusals`** est encore publié par `channels/requests/`, pour le
   spécimen de l'application (`invoice-from-dossier.ts`) : à remplacer par
   `IssuanceReadiness` ou par le spécimen du bloc.

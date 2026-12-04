@@ -4,18 +4,17 @@
  * (`documentation/comptabilite/facturation/le-bloc-invoicing.md`).
  *
  * Ce que seul le vrai SQL prouve : « virement reçu » range le règlement au
- * registre, qui ne se modifie ni ne s'efface ; le déclencheur de transition
- * écrit la ligne d'un bon réglé par l'image d'avant (UPDATE d'une ligne, ou
- * INSERT d'un bon qui n'en avait pas), et rien pour une
- * sauvegarde sans règlement ; la recopie rend exactement ce que l'ancien
+ * registre, qui ne se modifie ni ne s'efface ; plus aucun déclencheur ne
+ * l'écrit depuis les bons (retirés par
+ * `20261204200000_le_retrait_des_declencheurs_de_transition`) ; la recopie rend exactement ce que l'ancien
  * prédicat (« un bon de la facture cite un virement ») disait, et l'essai à
  * sec le relit ; la vérification arrête la migration sur une facture
  * déchirée ; un second règlement est refusé par le registre, et, s'il lui
  * manquait la ligne, par l'agrégat des bons.
  *
  * Les rejeux de la migration se font par un client `pg` à part, dans une
- * transaction toujours annulée : retour arrière, puis le fichier joué tel
- * quel. Les bons qu'aucune route ne sait régler ainsi (deux factures de deux
+ * transaction toujours annulée : retour arrière du retrait des déclencheurs,
+ * puis celui du registre, puis le fichier joué tel quel. Les bons qu'aucune route ne sait régler ainsi (deux factures de deux
  * payeurs citant un même virement, une facture réglée en partie) y sont
  * écrits en SQL, comme l'image d'avant les écrivait : c'est le sujet.
  */
@@ -49,6 +48,11 @@ useCollectionReturnScene();
 const NAME = "20261204180000_le_registre_des_reglements_par_virement";
 const MIGRATION = join(process.cwd(), `prisma/migrations/${NAME}/migration.sql`);
 const ROLLBACK = join(process.cwd(), `prisma/rollback/${NAME}.sql`);
+/** Le retour arrière du retrait, qui repose les déclencheurs : il précède celui du registre. */
+const TRIGGERS_ROLLBACK = join(
+  process.cwd(),
+  "prisma/rollback/20261204200000_le_retrait_des_declencheurs_de_transition.sql",
+);
 
 /** L'ancien prédicat de « réglée par virement », tel que le lisaient les lecteurs. */
 const OLD_PREDICATE = `
@@ -140,8 +144,7 @@ async function dueRow(client: Client, orderId: string) {
 
 /**
  * Règle un bon comme l'image d'avant : l'état, le virement, l'instant — par
- * un UPDATE d'une ligne existante, le cas que le déclencheur de transition
- * écoute.
+ * un UPDATE d'une ligne existante.
  */
 async function settleOrderBySql(client: Client, orderId: string, transferId: string) {
   await dueRow(client, orderId);
@@ -165,6 +168,7 @@ async function ordersOf(invoiceId: string): Promise<readonly string[]> {
 /** Retour arrière, `prepare`, puis la migration ; rend son erreur ou les deux lectures. */
 async function replay(prepare: (client: Client) => Promise<void>) {
   return inRolledBack(async (client) => {
+    await client.query(readFileSync(TRIGGERS_ROLLBACK, "utf8"));
     await client.query(readFileSync(ROLLBACK, "utf8"));
     await prepare(client);
     const before = (await client.query(OLD_PREDICATE)).rows;
@@ -226,7 +230,7 @@ describe("le second règlement d'une facture, deux gardes", () => {
   it("le registre a perdu la ligne : l'agrégat des bons refuse quand même", async () => {
     const s = await scene();
     await settle(s, FIRST_KEY).expect(201);
-    // Un retour arrière au-delà de X3 sans le déclencheur : la ligne manque.
+    // Une image d'avant le registre, déclencheurs non reposés : la ligne manque.
     await ctx.prisma.$executeRawUnsafe(
       `ALTER TABLE "public"."invoice_transfer_settlement" DISABLE TRIGGER "invoice_transfer_settlement_immutable"`,
     );
@@ -245,62 +249,32 @@ describe("le second règlement d'une facture, deux gardes", () => {
   });
 });
 
-describe("le déclencheur de transition", () => {
-  it("un bon réglé par l'image d'avant : la ligne de sa facture, à l'instant du bon", async () => {
-    const s = await scene();
-    const [orderId] = await ordersOf(s.open);
+describe("sans déclencheur de transition", () => {
+  it("les deux déclencheurs et leur fonction n'existent plus", async () => {
+    const rows = await ctx.prisma.$queryRaw<{ n: number }[]>`
+      SELECT (SELECT count(*)::int FROM pg_trigger
+                WHERE tgname IN ('order_collection_settles_invoice',
+                                 'order_collection_settles_invoice_on_insert'))
+           + (SELECT count(*)::int FROM pg_proc
+                WHERE proname = 'invoice_transfer_settlement_from_order') AS n`;
 
-    const rows = await inRolledBack(async (client) => {
-      await settleOrderBySql(client, orderId ?? "", "vir_avant");
-      await client.query(`SET CONSTRAINTS "order_collection_settles_invoice" IMMEDIATE`);
-      return (
-        await client.query<{ invoice_id: string; bank_transfer_ref: string; at_order: boolean }>(
-          `SELECT s."invoice_id", s."bank_transfer_ref", s."settled_at" = oc."updated_at" AS at_order
-             FROM "public"."invoice_transfer_settlement" s, "public"."order_collection" oc
-            WHERE oc."order_id" = $1`,
-          [orderId],
-        )
-      ).rows;
-    });
-
-    expect(rows).toEqual([{ invoice_id: s.open, bank_transfer_ref: "vir_avant", at_order: true }]);
+    expect(rows).toEqual([{ n: 0 }]);
   });
 
-  it("le cas courant : un bon sans ligne, réglé par un INSERT de l'image d'avant", async () => {
+  it("un bon réglé hors du geste (UPDATE ou INSERT) n'écrit plus rien au registre", async () => {
     const s = await scene();
-    const [orderId] = await ordersOf(s.open);
-    expect(await ctx.prisma.orderCollection.count({ where: { orderId: orderId ?? "" } })).toBe(0);
+    const [updated] = await ordersOf(s.open);
+    const [inserted] = await ordersOf(s.twoOrders);
 
-    const rows = await inRolledBack(async (client) => {
+    const count = await inRolledBack(async (client) => {
+      await settleOrderBySql(client, updated ?? "", "vir_update");
       await client.query(
         `INSERT INTO "public"."order_collection"
            ("order_id", "state", "amount_cents", "bank_transfer_id", "settled_by_staff_id", "updated_at")
          VALUES ($1, 'settled_by_transfer', 100, 'vir_insert', 'staff-e2e', now())`,
-        [orderId],
+        [inserted],
       );
-      await client.query(`SET CONSTRAINTS "order_collection_settles_invoice_on_insert" IMMEDIATE`);
-      return (
-        await client.query<{ invoice_id: string; bank_transfer_ref: string }>(
-          `SELECT "invoice_id", "bank_transfer_ref" FROM "public"."invoice_transfer_settlement"`,
-        )
-      ).rows;
-    });
-
-    expect(rows).toEqual([{ invoice_id: s.open, bank_transfer_ref: "vir_insert" }]);
-  });
-
-  it("une sauvegarde sans règlement n'écrit rien", async () => {
-    const s = await scene();
-    const [orderId] = await ordersOf(s.open);
-
-    const count = await inRolledBack(async (client) => {
-      await dueRow(client, orderId ?? "");
-      await client.query(
-        `UPDATE "public"."order_collection" SET "updated_at" = now(), "bank_transfer_id" = NULL
-          WHERE "order_id" = $1`,
-        [orderId],
-      );
-      await client.query(`SET CONSTRAINTS "order_collection_settles_invoice" IMMEDIATE`);
+      await client.query("SET CONSTRAINTS ALL IMMEDIATE");
       return (
         await client.query<{ n: number }>(
           `SELECT count(*)::int AS n FROM "public"."invoice_transfer_settlement"`,

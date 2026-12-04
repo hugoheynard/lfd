@@ -6,8 +6,8 @@
 // facture, un règlement, pour toujours : aucune ligne ne se modifie ni ne
 // s'efface (déclencheur `invoice_transfer_settlement_immutable`, migration
 // `20261204180000_le_registre_des_reglements_par_virement`). C'est la seule
-// lecture de « réglée par virement » (plan
-// `plan-ce-que-le-bloc-sait-de-ses-factures.md`, § 3).
+// lecture de « réglée par virement »
+// (`documentation/comptabilite/facturation/le-bloc-invoicing.md`, § 3.1).
 
 /// Une facture (380) réglée par un virement reçu.
 model InvoiceTransferSettlement {
