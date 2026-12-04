@@ -95,6 +95,7 @@ import {
   deliveryFeePromotions,
 } from "../../../../application/services/__tests__/basket-promotions.doubles.js";
 import { UnboundedNegotiatedScope } from "../../../../application/services/__tests__/negotiated-scope.doubles.js";
+import { FixedZoneWindows } from "../../../../application/services/__tests__/zone-windows.doubles.js";
 
 /**
  * **La scène de la modification d'une commande** (voir
@@ -284,6 +285,7 @@ export function revisingAt(
     new FixedDeliveryVat(),
     classifications,
     new CustomerAudiences({ companyStatusOf: () => Promise.resolve(companyStatus) }),
+    new FixedZoneWindows(),
   );
   const cutoffs = deadlineOf({
     cutoffs: options.cutoffs ?? { list: () => Promise.resolve([]) },

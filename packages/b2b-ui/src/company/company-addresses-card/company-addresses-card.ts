@@ -103,6 +103,13 @@ export class CompanyAddressesCard {
    * créneaux.
    */
   readonly globalWindowMode = input<WindowMode>('deadline');
+  /**
+   * Les adresses dont la zone de livraison **génère** ses fenêtres (plan
+   * `plan-fenetres-par-zone.md`, D2) : celles du commercial n'y sont plus
+   * proposées, et s'affichent grisées. Elles restent enregistrées (D3). Vide
+   * par défaut.
+   */
+  readonly replacedWindowsAddressIds = input<ReadonlySet<string>>(new Set<string>());
 
   /** Éditer la facturation. */
   readonly editBilling = output<void>();
@@ -157,16 +164,26 @@ export class CompanyAddressesCard {
   }
 
   /**
-   * Commandable seulement si une heure de livraison est déclarée : un créneau,
-   * ou une échéance préférée.
+   * Commandable seulement si une heure de livraison est proposée : celles de
+   * sa zone quand elle les génère (elles remplacent celles de l'adresse), sinon
+   * un créneau ou une échéance préférée inscrits par le commercial.
    */
   protected isUsable(address: DeliveryAddressView): boolean {
-    return hasPreferredSlot(address.specs) || hasPreferredDeadline(address.specs.deadlines);
+    return (
+      this.windowsReplaced(address) ||
+      hasPreferredSlot(address.specs) ||
+      hasPreferredDeadline(address.specs.deadlines)
+    );
   }
 
   /** L'adresse se demande-t-elle par échéance ? La sienne, sinon le réglage général. */
   protected byDeadline(address: DeliveryAddressView): boolean {
     return (address.specs.windowMode ?? this.globalWindowMode()) === 'deadline';
+  }
+
+  /** Ses fenêtres sont-elles remplacées par celles de sa zone ? */
+  protected windowsReplaced(address: DeliveryAddressView): boolean {
+    return this.replacedWindowsAddressIds().has(address.id);
   }
 
   protected deadlines(address: DeliveryAddressView): readonly WindowRow[] {

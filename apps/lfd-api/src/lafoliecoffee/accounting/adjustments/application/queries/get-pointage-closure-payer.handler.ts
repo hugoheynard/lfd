@@ -10,7 +10,6 @@ import {
 } from "../../../domain/services/invoicing-closures.js";
 import { readInvoicingCalendar } from "../../../application/invoicing-calendar-support.js";
 import { LiveDrafts } from "../services/live-drafts.js";
-import { SUBSTITUTION_DRAFT_GESTURE } from "../services/substitution-draft-document.js";
 import { LivePointagesReader } from "../../domain/ports/live-pointages.reader.js";
 import { PointageHoldReader } from "../../domain/ports/pointage-hold.store.js";
 import { closureBoard } from "../../domain/services/closure-board.js";
@@ -64,7 +63,7 @@ export class GetPointageClosurePayerHandler implements IQueryHandler<
     const ids = groups.flatMap((group) => group.orders.map((row) => row.order.orderId));
     const live = await this.pointages.liveOf(ids);
     const byOrder = new Map(live.map((pointage) => [pointage.orderId, pointage]));
-    const drafted = await this.drafts.ordersAmong(ids, SUBSTITUTION_DRAFT_GESTURE);
+    const drafted = await this.drafts.gesturesAmong(ids);
     return {
       entityId: query.legalEntityId,
       ...(closure === undefined ? frameOf(closesAt, facts.now) : closureFrameOf(closure)),

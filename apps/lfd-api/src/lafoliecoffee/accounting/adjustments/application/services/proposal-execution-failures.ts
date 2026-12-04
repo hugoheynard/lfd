@@ -14,6 +14,7 @@ import { ProposalFailedEvent } from "../../domain/events/proposal.events.js";
 import { AdjustmentProposalRepository } from "../../domain/ports/adjustment-proposal.repository.js";
 import type { AdjustmentGestureExecutor } from "../gestures/adjustment-gesture-executor.js";
 import { executionFailureOf } from "../gestures/execution-failure.js";
+import { ProposalDrafts } from "./proposal-drafts.js";
 
 /**
  * **Ce que la validation fait d'un geste qui n'a pas abouti**
@@ -25,7 +26,8 @@ import { executionFailureOf } from "../gestures/execution-failure.js";
  * - une panne : `executing → pending`, sans fait au journal (rien n'a changé
  *   pour la proposition) ; la facture reste retenue ;
  * - un refus du propriétaire : `executing → failed`, avec son message, et le
- *   fait au journal.
+ *   fait au journal ; le brouillon d'où vient la proposition est rouvert,
+ *   comme au refus et au retrait — la saisie n'est pas perdue.
  *
  * Chaque transition est une unité à elle, conditionnée sur `executing` : si
  * une autre validation a achevé entre-temps, rien n'est réécrit.
@@ -36,6 +38,7 @@ export class ProposalExecutionFailures {
 
   constructor(
     private readonly proposals: AdjustmentProposalRepository,
+    private readonly drafts: ProposalDrafts,
     private readonly events: DomainEventPublisher,
     private readonly clock: Clock,
     private readonly uow: UnitOfWork,
@@ -83,8 +86,10 @@ export class ProposalExecutionFailures {
       if (proposal.status !== "executing") {
         return;
       }
-      proposal.fail(approverId, message, this.clock.now());
+      const failedAt = this.clock.now();
+      proposal.fail(approverId, message, failedAt);
       await this.proposals.save(proposal);
+      await this.drafts.afterDecision(proposalId, approverId, failedAt);
       await this.events.publishTraced(new ProposalFailedEvent(proposal, message));
     });
   }

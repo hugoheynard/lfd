@@ -1,0 +1,24 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.nd-lead {
+  margin: 0;
+  color: var(--fold-color-text-muted);
+}
+
+.nd-total {
+  font-weight: var(--fold-weight-semibold);
+}
+
+.nd-muted {
+  color: var(--fold-color-text-muted);
+}
+
+.nd-h2 {
+  margin: var(--fold-space-md) 0 0;
+  font-size: var(--fold-text-md);
+  font-weight: var(--fold-weight-semibold);
+}

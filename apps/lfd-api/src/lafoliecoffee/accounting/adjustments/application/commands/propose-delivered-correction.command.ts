@@ -1,5 +1,7 @@
 import type { DeliveredCorrectionReasonCode, DeliveredCorrectionSeenView } from "@lfd/contracts";
 
+import type { DraftReference } from "../services/proposal-drafts.js";
+
 /**
  * **« Corriger le livré »** — proposer ce qui est vraiment parti d'une
  * commande remise, qu'une autre personne validera
@@ -20,5 +22,7 @@ export class ProposeDeliveredCorrectionCommand {
     readonly reasonText: string,
     /** Ce que l'aperçu a montré. */
     readonly seen: DeliveredCorrectionSeenView,
+    /** Le brouillon d'où vient la saisie, et la révision lue ; `null` : sans brouillon. */
+    readonly draft: DraftReference | null = null,
   ) {}
 }

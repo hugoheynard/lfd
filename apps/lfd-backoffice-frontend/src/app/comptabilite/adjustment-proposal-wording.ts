@@ -120,7 +120,7 @@ export function deliveredSeenAfter(seen: DeliveredCorrectionSeenView): string {
   return `Bon corrigé — ${euros(seen.billableAfterCents)}`;
 }
 
-export const SUPPLEMENT_TITLE = 'Article en plus';
+export const SUPPLEMENT_TITLE = 'Articles en plus';
 
 /** « Complément — 12,50 € HT » : ce que le complément facturera, hors taxe. */
 export function supplementSeenBefore(seen: DeliveredSupplementSeenView): string {

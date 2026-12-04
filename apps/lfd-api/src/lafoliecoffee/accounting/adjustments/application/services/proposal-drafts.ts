@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
+import type { AdjustmentDraftGesture } from "../../domain/entities/adjustment-draft.js";
 import { DraftNotOpenError } from "../../domain/errors/draft-errors.js";
 import { AdjustmentDraftRepository } from "../../domain/ports/adjustment-draft.repository.js";
 
@@ -9,27 +10,30 @@ export interface DraftReference {
   readonly revision: number;
 }
 
-/** La proposition née du brouillon, et qui l'a faite. */
+/** La proposition née du brouillon, son geste, et qui l'a faite. */
 export interface ProposedFrom {
   readonly proposalId: string;
+  readonly gesture: AdjustmentDraftGesture;
   readonly orderId: string;
   readonly staffId: string;
   readonly at: Date;
 }
 
 /**
- * **Le brouillon suit sa proposition** (`plan-prix-du-remplacement.md`,
- * § 6.9, point 7), dans la transaction de l'appelant — à appeler dans une.
- * Proposer le passe `proposed` ; refuser ou retirer la proposition le
- * rouvre, pour que la saisie ne soit pas perdue.
+ * **Le brouillon suit sa proposition** (`le-pointage-et-les-rattrapages.md`),
+ * dans la transaction de l'appelant — à appeler dans une. Proposer le passe
+ * `proposed` ; refuser ou retirer la proposition, ou un refus du geste à la
+ * validation, le rouvre, pour que la saisie ne soit pas perdue.
  */
 @Injectable()
 export class ProposalDrafts {
   constructor(private readonly drafts: AdjustmentDraftRepository) {}
 
   /**
-   * Le brouillon passe `proposed`, sur la révision lue.
+   * Le brouillon passe `proposed`, sur la révision lue, s'il est du geste de
+   * la proposition.
    *
+   * @throws {DraftOfAnotherGestureError} le brouillon est celui d'un autre geste.
    * @throws {DraftNotOpenError} introuvable, d'une autre commande, ou plus ouvert.
    * @throws {DraftChangedConcurrentlyError} la révision lue n'est plus la dernière.
    */
@@ -38,12 +42,13 @@ export class ProposalDrafts {
     if (draft === null || draft.orderId !== from.orderId) {
       throw new DraftNotOpenError();
     }
-    draft.propose(from.proposalId, reference.revision, from.staffId, from.at);
+    draft.propose(from.proposalId, from.gesture, reference.revision, from.staffId, from.at);
     await this.drafts.save(draft);
   }
 
   /**
-   * La proposition est refusée ou retirée : son brouillon redevient ouvert.
+   * La proposition est refusée, retirée, ou son geste refusé à la validation :
+   * son brouillon redevient ouvert.
    * Si un autre brouillon a été ouvert sur la commande pendant qu'elle
    * attendait — il ne bloque rien —, l'index « un ouvert par commande »
    * interdit d'en rouvrir un second : celui-ci passe `abandoned`, et c'est

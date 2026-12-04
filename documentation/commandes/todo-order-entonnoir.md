@@ -53,6 +53,21 @@ départ incomplet, les projections de paiement du dépôt.
 `vitruve` est obligatoire : le chantier touche le calcul de l'argent et
 l'écriture en base de toute commande.
 
+## `OrderDrafting`, la composition qui grossit avec l'entonnoir (2026-12-02)
+
+`OrderDrafting`
+(`apps/lfd-api/src/lafoliecoffee/orders/application/services/order-drafting.service.ts`)
+compte **458 lignes** (règle : ≲ 300) et sa méthode `draft` en fait **~120**
+(règle : ≲ 40), mesuré le 2026-12-02. Elle était déjà à 455 lignes avant les
+fenêtres de livraison par zone, qui n'y ont ajouté que trois lignes (le port
+`ZoneWindowsReader` passé à `OrderComposition`,
+[`plan-fenetres-par-zone.md`](../livraisons/plan-fenetres-par-zone.md), § 3.4).
+C'est le même symptôme que `order.ts` : chaque règle de passation (jour ouvert, circuit,
+heure limite, stock, payeur, CGV, fenêtre) entre dans la même méthode, quelle
+que soit la porte. À découper dans le même plan que l'entonnoir — une garde par
+règle, appelée par `draft` —, pas à part : les deux se découpent selon les
+mêmes morceaux. Aucun lot ne l'a pris.
+
 ## L'export des ventes : l'alerte d'usage (2026-11-23)
 
 Le plan [`export/plan-export-des-ventes.md`](export/plan-export-des-ventes.md)

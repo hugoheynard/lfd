@@ -82,6 +82,7 @@ import type { OrderRepository } from "../../../domain/ports/order.repository.js"
 import { ConvertBackorderHandler } from "../commands/convert-backorder.handler.js";
 import { QuoteBackorderHandler } from "../queries/quote-backorder.handler.js";
 import { InMemoryBackorders, FixedBackorderReplays } from "./backorder-conversion-doubles.js";
+import { FixedZoneWindows } from "../../../application/services/__tests__/zone-windows.doubles.js";
 
 /**
  * **La transformation d'un reliquat, sur la VRAIE composition** : les deux
@@ -366,6 +367,7 @@ export function draftingIn(
     new FixedSalesTerms(),
     new FixedLineClassifications(),
     shelfCircuitOf(plans),
+    new FixedZoneWindows(),
   );
 }
 

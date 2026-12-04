@@ -118,16 +118,25 @@
       />
     }
   } @else if (bookSlotOptions().length > 0) {
-    <!-- Les créneaux du carnet ce jour-là (CA3b) : la commande en porte un, choisi. -->
+    <!-- Les créneaux du carnet ce jour-là (CA3b), ou ceux de la zone quand elle
+         les génère : la commande en porte un, choisi. -->
     <fold-listbox
       label="Créneau de livraison"
       required
-      placeholder="Quel créneau de l’adresse ?"
+      [placeholder]="
+        zoneGrid() === null ? 'Quel créneau de l’adresse ?' : 'Quel créneau de la zone ?'
+      "
       [options]="bookSlotOptions()"
       [value]="bookSlotChoice()"
       (selectionChange)="onBookSlot($event)"
       data-book-slot
     />
+  } @else if (zoneGrid() !== null) {
+    <!-- Zone générée sans créneau ce jour-là : rien à taper, le serveur
+         refuserait toute heure hors de la grille. -->
+    <p class="ach-line" data-zone-no-slot>
+      La zone ne propose aucun créneau de livraison ce jour-là.
+    </p>
   } @else {
     <div class="ach-row">
       <fold-time

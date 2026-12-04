@@ -85,10 +85,10 @@ describe('OrderAdjustmentCard — le rattrapage d’une commande', () => {
     );
   });
 
-  it('un article en plus n’a ni paires, ni prix, ni remise', () => {
+  it('des articles en plus n’ont ni paires, ni prix, ni remise', () => {
     const { pairs: _pairs, pricing: _pricing, ceilingCents: _ceiling, ...rest } = substitution();
     const el = mount({ ...rest, gesture: 'supplement' });
-    expect(squash(el.textContent)).toContain('Un article en plus');
+    expect(squash(el.textContent)).toContain('Des articles en plus');
     expect(el.querySelector('[data-adjustment-pairs]')).toBeNull();
     expect(el.querySelector('[data-adjustment-pricing]')).toBeNull();
     expect(el.querySelector('[data-adjustment-ceiling]')).toBeNull();
@@ -149,7 +149,7 @@ describe('OrderAdjustmentCard — le rattrapage d’une commande', () => {
     const supplements = el.querySelector('[data-adjustment-supplements]');
     expect(supplements?.querySelector('a')?.getAttribute('href')).toBe('/commandes/ord_101');
     expect(squash(supplements?.textContent)).toMatch(
-      /^ORD-101 — Un article en plus, le 30\/11\/2026 à \d\d:00$/u,
+      /^ORD-101 — Des articles en plus, le 30\/11\/2026 à \d\d:00$/u,
     );
     const corrections = [...el.querySelectorAll('[data-adjustment-correction]')];
     expect(corrections).toHaveLength(2);

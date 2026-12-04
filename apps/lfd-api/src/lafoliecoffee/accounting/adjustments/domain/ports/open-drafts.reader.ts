@@ -6,9 +6,12 @@ import type { AdjustmentDraftGesture, AdjustmentDraftState } from "../entities/a
  * non engagée, et c'est elle que l'écran lit.
  */
 export abstract class OpenDraftsReader {
-  /** Les brouillons ouverts de ces commandes pour ce geste, un au plus par commande. */
+  /**
+   * Les brouillons ouverts de ces commandes pour ces gestes, en une lecture :
+   * un au plus par commande et par geste.
+   */
   abstract openAmong(
     orderIds: readonly string[],
-    gesture: AdjustmentDraftGesture,
+    gestures: readonly AdjustmentDraftGesture[],
   ): Promise<readonly AdjustmentDraftState[]>;
 }

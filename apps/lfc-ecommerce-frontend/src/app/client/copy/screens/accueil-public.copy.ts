@@ -106,6 +106,8 @@ export interface AccueilPublicCopy {
     readonly proPillOnAccount: string;
     /** La pastille du règlement, sans crédit actif : on paie à la commande. */
     readonly proPillAtOrder: string;
+    /** La pastille d'un de nos restaurants : ses commandes ne se règlent pas. */
+    readonly proPillInHouse: string;
   };
 
   /**
@@ -310,6 +312,7 @@ export const ACCUEIL_PUBLIC_FR: AccueilPublicCopy = {
     proPills: ['Tarifs pro appliqués', 'Livraison en station'],
     proPillOnAccount: 'Paiement au compte',
     proPillAtOrder: 'Paiement à la commande',
+    proPillInHouse: 'Commande interne',
   },
   doors: {
     pickup: {
@@ -407,6 +410,7 @@ export const ACCUEIL_PUBLIC_EN: AccueilPublicCopy = {
     proPills: ['Trade prices applied', 'Delivery in resort'],
     proPillOnAccount: 'Payment on account',
     proPillAtOrder: 'Payment at checkout',
+    proPillInHouse: 'Internal order',
   },
   doors: {
     pickup: {
@@ -504,6 +508,7 @@ export const ACCUEIL_PUBLIC_IT: AccueilPublicCopy = {
     proPills: ['Prezzi pro applicati', 'Consegna in stazione'],
     proPillOnAccount: 'Pagamento a conto',
     proPillAtOrder: 'Pagamento all’ordine',
+    proPillInHouse: 'Ordine interno',
   },
   doors: {
     pickup: {

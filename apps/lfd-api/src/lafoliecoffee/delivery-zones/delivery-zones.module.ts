@@ -26,13 +26,27 @@ import { ListAdminDeliveryZonesHandler } from "./application/list-admin-delivery
 import { DeliveryZoneTermsReader } from "./domain/ports/delivery-zone-terms.reader.js";
 import { PrismaDeliveryZoneTermsReader } from "./infrastructure/prisma-delivery-zone-terms.reader.js";
 import { DeliveryZonesController } from "./http/delivery-zones.controller.js";
+import { AdminDeliveryZoneWindowsController } from "./http/admin-delivery-zone-windows.controller.js";
+import { GetDeliveryDayWindowsHandler } from "./application/get-delivery-day-windows.handler.js";
+import { GetDeliveryZoneWindowsHandler } from "./application/get-delivery-zone-windows.handler.js";
+import { SaveDeliveryZoneWindowsHandler } from "./application/save-delivery-zone-windows.handler.js";
+import { DeliveryZoneScheduleRepository } from "./domain/ports/delivery-zone-schedule.repository.js";
+import { DeliveryZoneWindowsReader } from "./domain/ports/delivery-zone-windows.reader.js";
+import { PrismaDeliveryZoneScheduleRepository } from "./infrastructure/prisma-delivery-zone-schedule.repository.js";
+import { PrismaDeliveryZoneWindowsReader } from "./infrastructure/prisma-delivery-zone-windows.reader.js";
+import { ZoneWindowsReader } from "../orders/domain/ports/zone-windows.reader.js";
+import { PrismaZoneWindowsReader } from "./infrastructure/prisma-zone-windows.reader.js";
+import { ListPostalCodeWindowSourcesHandler } from "./application/list-postal-code-window-sources.handler.js";
+import { DeliveryZoneWindowSourcesReader } from "./domain/ports/delivery-zone-window-sources.reader.js";
+import { PrismaDeliveryZoneWindowSourcesReader } from "./infrastructure/prisma-delivery-zone-window-sources.reader.js";
 
 /**
  * **Zones de livraison** (globales) — code postal → frais de livraison. Exporte
  * `DeliveryZoneRepository` : le contexte `orders` en a besoin pour calculer le
  * frais d'une commande livrée vers une zone, et `DeliveryZoneOfPostalCodeReader`,
  * la zone d'un code postal pour le fait d'acheminement des promotions, et
- * `DeliveryZoneFeeReader`, la zone et le frais résolu d'une audience (0b). Importe `AccountModule` pour le
+ * `DeliveryZoneFeeReader`, la zone et le frais résolu d'une audience (0b), et
+ * `ZoneWindowsReader`, les fenêtres qu'une zone impose un jour donné. Importe `AccountModule` pour le
  * port des codes postaux de livraison (comptes non couverts, 2026-10-20) et
  * pour `StaffDirectory`, l'auteur figé du réglage global par audience (0a).
  */
@@ -42,6 +56,7 @@ import { DeliveryZonesController } from "./http/delivery-zones.controller.js";
     DeliveryZonesController,
     AdminDeliveryZonesController,
     AdminDeliveryPricingController,
+    AdminDeliveryZoneWindowsController,
   ],
   providers: [
     { provide: DeliveryZoneRepository, useClass: PrismaDeliveryZoneRepository },
@@ -59,7 +74,20 @@ import { DeliveryZonesController } from "./http/delivery-zones.controller.js";
     { provide: DeliveryZoneTermsReader, useClass: PrismaDeliveryZoneTermsReader },
     { provide: DeliveryZoneFeeReader, useClass: DeliveryZoneFeeResolver },
     ListAdminDeliveryZonesHandler,
+    { provide: DeliveryZoneScheduleRepository, useClass: PrismaDeliveryZoneScheduleRepository },
+    { provide: DeliveryZoneWindowsReader, useClass: PrismaDeliveryZoneWindowsReader },
+    GetDeliveryZoneWindowsHandler,
+    GetDeliveryDayWindowsHandler,
+    SaveDeliveryZoneWindowsHandler,
+    { provide: ZoneWindowsReader, useClass: PrismaZoneWindowsReader },
+    { provide: DeliveryZoneWindowSourcesReader, useClass: PrismaDeliveryZoneWindowSourcesReader },
+    ListPostalCodeWindowSourcesHandler,
   ],
-  exports: [DeliveryZoneRepository, DeliveryZoneOfPostalCodeReader, DeliveryZoneFeeReader],
+  exports: [
+    DeliveryZoneRepository,
+    DeliveryZoneOfPostalCodeReader,
+    DeliveryZoneFeeReader,
+    ZoneWindowsReader,
+  ],
 })
 export class DeliveryZonesModule {}

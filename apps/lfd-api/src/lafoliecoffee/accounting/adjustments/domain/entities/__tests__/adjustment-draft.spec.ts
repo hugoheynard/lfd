@@ -1,4 +1,8 @@
-import { DraftChangedConcurrentlyError, DraftNotOpenError } from "../../errors/draft-errors.js";
+import {
+  DraftChangedConcurrentlyError,
+  DraftNotOpenError,
+  DraftOfAnotherGestureError,
+} from "../../errors/draft-errors.js";
 import { AdjustmentDraft } from "../adjustment-draft.js";
 
 /**
@@ -84,7 +88,7 @@ describe("AdjustmentDraft.revise", () => {
 describe("AdjustmentDraft.propose / reopen / abandon", () => {
   it("🔴 proposé sur la dernière révision : porte la proposition", () => {
     const draft = stored(2);
-    draft.propose("prop_1", 2, "fiche-b", T1);
+    draft.propose("prop_1", "substitution", 2, "fiche-b", T1);
     expect(draft.toSnapshot()).toMatchObject({
       status: "proposed",
       proposalId: "prop_1",
@@ -94,21 +98,39 @@ describe("AdjustmentDraft.propose / reopen / abandon", () => {
 
   it("🔴 proposé sur une révision dépassée : refusé", () => {
     const draft = stored(2);
-    expect(() => draft.propose("prop_1", 1, "fiche-b", T1)).toThrow(DraftChangedConcurrentlyError);
+    expect(() => draft.propose("prop_1", "substitution", 1, "fiche-b", T1)).toThrow(
+      DraftChangedConcurrentlyError,
+    );
+  });
+
+  it("🔴 proposé par la proposition d'un autre geste : refusé, et le brouillon reste ouvert", () => {
+    const draft = stored(2);
+    expect(() => draft.propose("prop_1", "supplement", 2, "fiche-b", T1)).toThrow(
+      DraftOfAnotherGestureError,
+    );
+    expect(() => draft.propose("prop_1", "delivered_correction", 2, "fiche-b", T1)).toThrow(
+      "Ce brouillon est celui d'un autre geste : rouvrez la fenêtre du geste.",
+    );
+    expect(draft.toSnapshot()).toMatchObject({ status: "open", proposalId: null });
+    expect(draft.changed).toBe(false);
   });
 
   it("proposer un brouillon déjà proposé ou abandonné : refusé", () => {
     const proposed = stored();
-    proposed.propose("prop_1", 1, "fiche-a", T1);
-    expect(() => proposed.propose("prop_2", 1, "fiche-a", T1)).toThrow(DraftNotOpenError);
+    proposed.propose("prop_1", "substitution", 1, "fiche-a", T1);
+    expect(() => proposed.propose("prop_2", "substitution", 1, "fiche-a", T1)).toThrow(
+      DraftNotOpenError,
+    );
     const abandoned = stored();
     abandoned.abandon("fiche-a", T1);
-    expect(() => abandoned.propose("prop_2", 1, "fiche-a", T1)).toThrow(DraftNotOpenError);
+    expect(() => abandoned.propose("prop_2", "substitution", 1, "fiche-a", T1)).toThrow(
+      DraftNotOpenError,
+    );
   });
 
   it("🔴 rouvert depuis proposé : la saisie revient telle quelle, sans proposition", () => {
     const draft = stored(2);
-    draft.propose("prop_1", 2, "fiche-b", T1);
+    draft.propose("prop_1", "substitution", 2, "fiche-b", T1);
     draft.reopen();
     expect(draft.toSnapshot()).toMatchObject({
       status: "open",
@@ -128,7 +150,7 @@ describe("AdjustmentDraft.propose / reopen / abandon", () => {
     expect(open.toSnapshot()).toMatchObject({ status: "abandoned", proposalId: null });
 
     const proposed = stored();
-    proposed.propose("prop_1", 1, "fiche-a", T0);
+    proposed.propose("prop_1", "substitution", 1, "fiche-a", T0);
     proposed.abandon("fiche-b", T1);
     expect(proposed.toSnapshot()).toMatchObject({ status: "abandoned", proposalId: null });
 

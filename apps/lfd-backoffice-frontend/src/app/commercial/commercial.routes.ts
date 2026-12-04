@@ -67,6 +67,14 @@ export const commercialRoutes: Routes = [
           ),
       },
       {
+        // Les métriques que le mail du soir reprendra ; lit les commandes.
+        path: 'synthese-du-jour',
+        canActivate: [permissionGuard('b2b_orders:read')],
+        title: 'Synthèse du jour — LFC B2B admin',
+        loadComponent: () =>
+          import('./synthese-du-jour/synthese-page/synthese-page').then((m) => m.SynthesePage),
+      },
+      {
         // La page de la cheffe des commerciaux : un tableau de toutes les
         // fiches principales, par niveau de travail. Même droit que la route
         // serveur (`b2b_sales_oversight`).

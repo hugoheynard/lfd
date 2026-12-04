@@ -1,4 +1,3 @@
-import { InjectionToken } from '@angular/core';
 import type {
   OrderSaleUnit,
   PreviewSubstitutionPayload,
@@ -8,6 +7,7 @@ import type {
   SubstitutionReasonCode,
 } from '@lfd/contracts';
 
+import { ADJUSTMENT_PAUSES, type AdjustmentPauses } from './adjustment-pauses';
 import type { HandedOverArticle } from './handed-over-note';
 
 /**
@@ -34,16 +34,14 @@ export interface SubstitutionInputState {
   readonly reason: string;
 }
 
-/** Les pauses de la fenêtre : avant de relire la simulation, avant d'enregistrer le brouillon. */
-export interface SubstitutionPauses {
-  readonly previewMs: number;
-  readonly draftMs: number;
-}
+/** Les pauses de la fenêtre : la forme commune aux rattrapages à articles. */
+export type SubstitutionPauses = AdjustmentPauses;
 
-/** Une simulation relue ~400 ms après la dernière frappe, un brouillon ~1 s après. */
-export const SUBSTITUTION_PAUSES = new InjectionToken<SubstitutionPauses>('SUBSTITUTION_PAUSES', {
-  factory: () => ({ previewMs: 400, draftMs: 1_000 }),
-});
+/**
+ * Le jeton des pauses du remplacement : le MÊME jeton qu'`ADJUSTMENT_PAUSES`,
+ * pas une copie — le fournir règle aussi la fenêtre qui injecte l'autre nom.
+ */
+export const SUBSTITUTION_PAUSES = ADJUSTMENT_PAUSES;
 
 export function emptyLine(key: number): SubstitutionLineInput {
   return {
@@ -125,6 +123,27 @@ export function draftPayloadOf(state: SubstitutionInputState): SubstitutionDraft
     ...(state.reasonCode === null ? {} : { reasonCode: state.reasonCode }),
     ...(reason === '' ? {} : { reason: state.reason }),
   };
+}
+
+/**
+ * Une saisie qui ne dit encore rien : aucun article, aucune quantité, ni prix
+ * ni motif. Elle ne s'enregistre pas — ouvrir la fenêtre n'écrit rien.
+ * L'unité du remplaçant a toujours une valeur, celle par défaut : seule, elle
+ * n'est pas une saisie.
+ */
+export function isEmptySubstitutionDraft(payload: SubstitutionDraftPayload): boolean {
+  return (
+    payload.pricing === undefined &&
+    payload.reasonCode === undefined &&
+    payload.reason === undefined &&
+    (payload.lines ?? []).every(
+      (line) =>
+        line.replaced?.sku === undefined &&
+        line.replaced?.quantity === undefined &&
+        line.replacement?.sku === undefined &&
+        line.replacement?.quantity === undefined,
+    )
+  );
 }
 
 function draftLineOf(line: SubstitutionLineInput): SubstitutionDraftLinePayload {

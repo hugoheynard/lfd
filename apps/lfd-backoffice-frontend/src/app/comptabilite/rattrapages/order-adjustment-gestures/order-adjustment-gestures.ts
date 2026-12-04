@@ -31,7 +31,7 @@ import { SubstitutionDialog } from '../substitution-dialog/substitution-dialog';
  * `le-pointage-et-les-rattrapages.md`) : « Constater
  * l'annulation » sur un bon pas pointé qu'aucune proposition n'attend ; et,
  * sur un bon remis (sa date de réception est posée), « Corriger le livré »,
- * « Un article en plus » et « Un article remplacé ». Chacun ouvre son dialogue
+ * « Des articles en plus » et « Un article remplacé ». Chacun ouvre son dialogue
  * par-dessus le panneau.
  *
  * Tous demandent `b2b_accounting_adjustments:write`. Une proposition faite,

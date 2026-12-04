@@ -13,6 +13,7 @@ import {
   SlotNotRegisteredError,
 } from "../errors/order-errors.js";
 import type { DeliveryDefaults } from "../ports/delivery-defaults.reader.js";
+import { COMMERCIAL_ZONE_WINDOWS, type ZoneWindowsOfDay } from "../ports/zone-windows.reader.js";
 import { agreeFulfillment, type FulfillmentRequest } from "./agreed-fulfillment.js";
 
 /**
@@ -92,9 +93,9 @@ export function windowRequesterOf(companyId: string | null, byStaff: boolean): W
  *
  * @throws {DeadlineWindowHasStartError} un début fourni en mode échéance.
  * @throws {DeadlineNotRegisteredError} une échéance demandée par un client pro
- *   qui n'est pas inscrite sur l'adresse ce jour-là.
- * @throws {SlotNotRegisteredError} un créneau demandé par un client pro qui
- *   n'est pas inscrit sur l'adresse ce jour-là.
+ *   — ou par quiconque en zone générée — qui n'est pas dans la liste du jour.
+ * @throws {SlotNotRegisteredError} un créneau demandé par un client pro — ou
+ *   par quiconque en zone générée — qui n'est pas dans la liste du jour.
  * @throws {FulfillmentWindowRequiredError} une livraison sans fenêtre.
  */
 export function ensureDeliveryWindow(input: {
@@ -107,6 +108,11 @@ export function ensureDeliveryWindow(input: {
   /** Les créneaux inscrits de l'adresse pour le jour servi. */
   readonly slots: readonly FulfillmentWindow[];
   readonly requestedBy: WindowRequester;
+  /**
+   * La zone livrée génère ses fenêtres : `deadlines` et `slots` sont alors les
+   * siens, et tout requérant y est jugé (D2). Absent = zone commerciale.
+   */
+  readonly zoneGenerated?: boolean;
 }): void {
   if (input.method !== "delivery") {
     return;
@@ -135,8 +141,11 @@ function slotLabel(slot: FulfillmentWindow): string {
 /**
  * Un client pro ne demande qu'une fenêtre inscrite sur l'adresse ce jour-là
  * (décision Hugo du 2026-10-12, étendue à la saisie et à la révision de
- * l'équipe le 2026-11-03) ; le particulier reste libre. Rien de demandé =
- * rien à juger : la préférence reprise vient de la liste.
+ * l'équipe le 2026-11-03) ; le particulier reste libre. Dans une zone qui
+ * génère ses fenêtres, chacun — pro, particulier, équipe — choisit parmi
+ * celles de la zone (D2, Hugo, 2026-12-02) ; le panier récurrent n'arrive pas
+ * jusqu'ici (D6). Rien de demandé = rien à juger : la préférence reprise vient
+ * de la liste.
  */
 function ensureRegisteredWindow(input: {
   readonly mode: WindowMode;
@@ -144,9 +153,11 @@ function ensureRegisteredWindow(input: {
   readonly deadlines: readonly string[];
   readonly slots: readonly FulfillmentWindow[];
   readonly requestedBy: WindowRequester;
+  readonly zoneGenerated?: boolean;
 }): void {
   const requested = input.requested;
-  if (input.requestedBy !== "pro" || requested == null) {
+  const judged = input.requestedBy === "pro" || input.zoneGenerated === true;
+  if (!judged || requested == null) {
     return;
   }
   if (input.mode === "deadline") {
@@ -189,15 +200,20 @@ export function ensureWindowChosen(
  * un `default` CHOISI, jamais un défaut appliqué en silence. Les commandes
  * déjà passées ne sont jamais relues : seule la passation juge.
  *
- * `globalMode` vaut `null` en retrait, qui n'a pas de mode.
+ * `globalMode` vaut `null` en retrait, qui n'a pas de mode. `zone` : les
+ * fenêtres de la zone livrée ce jour-là ; générées, elles remplacent celles de
+ * l'adresse ({@link windowsOfDay}), le mode restant celui de l'adresse, sinon
+ * le global.
  */
 export function agreeWithWindow(
   request: FulfillmentRequest & { readonly method: FulfillmentMethod },
-  defaults: DeliveryDefaults,
+  addressDefaults: DeliveryDefaults,
   globalMode: WindowMode | null,
   requestedBy: WindowRequester,
+  zone: ZoneWindowsOfDay = COMMERCIAL_ZONE_WINDOWS,
 ): OrderFulfillment {
   const window = ensureWindowChosen(request.method, request.window);
+  const defaults = windowsOfDay(addressDefaults, zone);
   const mode = resolveWindowMode(defaults.windowMode, globalMode ?? "deadline");
   const agreed = agreeFulfillment(
     { ...request, window },
@@ -217,6 +233,26 @@ export function agreeWithWindow(
     deadlines: defaults.deadlines,
     slots: defaults.slots,
     requestedBy,
+    zoneGenerated: zone.source === "generated",
   });
   return agreed;
+}
+
+/**
+ * Les réglages de l'adresse, fenêtres **remplacées** par celles de la zone
+ * quand elle les génère (D2) : ses créneaux, ses échéances, et le créneau
+ * préféré quand il est seul ce jour-là — la règle même qu'une adresse suit
+ * pour ses créneaux inscrits. Le contact, la signature et le mode restent
+ * ceux de l'adresse ; ses fenêtres inscrites ne sont ni lues ni touchées (D3).
+ */
+export function windowsOfDay(defaults: DeliveryDefaults, zone: ZoneWindowsOfDay): DeliveryDefaults {
+  if (zone.source === "commercial") {
+    return defaults;
+  }
+  return {
+    ...defaults,
+    window: zone.slots.length === 1 ? (zone.slots[0] ?? null) : null,
+    deadlines: zone.deadlines,
+    slots: zone.slots,
+  };
 }

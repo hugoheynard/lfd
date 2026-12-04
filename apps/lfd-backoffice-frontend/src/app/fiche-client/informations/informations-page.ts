@@ -70,6 +70,7 @@ import { parisToday } from '../../shared/paris-today';
 import { kbisAgeOf } from '@lfd/contracts';
 import { UncoveredDeliveryAddresses } from '../uncovered-delivery-addresses/uncovered-delivery-addresses';
 import { watchCompanySubjects } from '../../comptes-clients/company-cache/company-subjects';
+import { ReplacedWindowsAddresses } from './replaced-windows-addresses';
 
 /**
  * Fiche **détail** d'un compte client (staff) — reflète l'**état d'activation**
@@ -94,7 +95,13 @@ import { watchCompanySubjects } from '../../comptes-clients/company-cache/compan
 @Component({
   selector: 'app-informations-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [FicheClientFacade, FicheClientStore, FicheClientPanels, FicheClientActions],
+  providers: [
+    FicheClientFacade,
+    FicheClientStore,
+    FicheClientPanels,
+    FicheClientActions,
+    ReplacedWindowsAddresses,
+  ],
   imports: [
     KbisCertification,
     GroupAccountCard,
@@ -143,6 +150,8 @@ export class InformationsPage {
   private readonly companies = inject(AdminCompaniesService);
   private readonly details = inject(CompanyDetailStore);
   private readonly permissions = inject(PermissionsStore);
+  /** Les adresses en zone générée, dont la carte grise les fenêtres du commercial. */
+  protected readonly replacedWindows = inject(ReplacedWindowsAddresses);
 
   /**
    * Les actions d'identité, d'interlocuteurs et d'adresses écrivent sous
@@ -389,6 +398,7 @@ export class InformationsPage {
   protected readonly principal = signal<AdminCompanyDetail | null>(null);
 
   constructor() {
+    this.replacedWindows.follow(() => this.fiche.deliveries());
     effect(() => {
       const parentId = this.isSite() ? (this.fiche.company()?.hierarchy.parent?.id ?? null) : null;
       untracked(() => void this.loadPrincipal(parentId));

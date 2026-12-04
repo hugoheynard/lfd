@@ -16,12 +16,12 @@ import { FlowRateCurve } from '../flow-rate-curve/flow-rate-curve';
 import { RattrapagesPage, tabOfParam } from './rattrapages-page';
 
 /**
- * La page porte son titre et ouvre sur l'onglet « Clôtures », qui lit les
- * siennes ; « À constater » lit sa liste quand on l'ouvre, et « Par l'arrêt
- * de sa tournée » ouvre « Arrêts ouverts », qui lit la sienne — et seulement
- * alors. « À valider » vient après « Clôtures », suivi de « Mes
- * propositions » ; son compteur n'est lu que pour qui peut valider, et
- * l'onglet le tient à jour à chaque lecture.
+ * La page porte son titre et ouvre sur « À constater », qui lit sa liste ;
+ * « Pointage » s'ouvre par date (le jour et son mini calendrier), ou par
+ * clôture avec `?vue=cloture` ; « Par l'arrêt de sa tournée » ouvre « Arrêts
+ * ouverts », qui lit la sienne — et seulement alors. « À valider » vient
+ * après « Pointage », suivi de « Mes propositions » ; son compteur n'est lu
+ * que pour qui peut valider, et l'onglet le tient à jour à chaque lecture.
  */
 describe('RattrapagesPage', () => {
   interface Reads {
@@ -48,6 +48,16 @@ describe('RattrapagesPage', () => {
                 closures: [],
                 truncated: false,
               }),
+            pointageDay: (_entityId: string, day: string) =>
+              Promise.resolve({
+                entityId: 'le_1',
+                day,
+                hold: { holds: true, enabledFrom: '2026-11-29T10:00:00.000Z' },
+                closures: [],
+                truncated: false,
+              }),
+            pointageMonth: (_entityId: string, month: string) =>
+              Promise.resolve({ entityId: 'le_1', month, days: [], truncated: false }),
             unconfirmedDeliveries: () => {
               openStopsReads.unconfirmed += 1;
               return Promise.resolve({
@@ -141,17 +151,35 @@ describe('RattrapagesPage', () => {
     expect(reads.count).toBe(0);
   });
 
-  it('« Clôtures » s’ouvre au clic', async () => {
+  it('« Pointage » s’ouvre au clic, par date : le jour de l’adresse et son mini calendrier', async () => {
     const reads = { count: 0, unconfirmed: 0 };
     configure(reads);
     const fixture = TestBed.createComponent(RattrapagesPage);
+    fixture.componentRef.setInput('jour', '2026-11-03');
     await fixture.whenStable();
     fixture.detectChanges();
 
-    await openTab(fixture, 'Clôtures');
+    await openTab(fixture, 'Pointage');
+    await fixture.whenStable();
+    fixture.detectChanges();
     const page = fixture.nativeElement as HTMLElement;
 
     expect(page.querySelector('app-closures-tab')).not.toBeNull();
+    expect(page.querySelector('[data-day-title]')?.textContent).toContain('Mardi 3 novembre 2026');
+    expect(page.querySelector('app-pointage-calendar')).not.toBeNull();
+    expect(page.textContent).toContain('Aucun bon à pointer ce jour');
+  });
+
+  it('?vue=cloture ouvre le pointage par clôture, sans calendrier', async () => {
+    configure({ count: 0, unconfirmed: 0 });
+    const fixture = TestBed.createComponent(RattrapagesPage);
+    fixture.componentRef.setInput('onglet', 'clotures');
+    fixture.componentRef.setInput('vue', 'cloture');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+
+    expect(page.querySelector('app-pointage-calendar')).toBeNull();
     expect(page.textContent).toContain('Aucune clôture à venir');
   });
 
@@ -197,7 +225,7 @@ describe('RattrapagesPage', () => {
     );
     expect(labels).toEqual([
       'À constater',
-      'Clôtures',
+      'Pointage',
       'À valider',
       'Mes propositions',
       'Arrêts ouverts',

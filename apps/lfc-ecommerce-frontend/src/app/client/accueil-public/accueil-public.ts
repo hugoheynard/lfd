@@ -17,7 +17,7 @@ import { FoldButtonComponent, FoldCalloutComponent } from 'fold-ng';
 
 import { ClientAudience } from '../client-audience.service';
 import { ClientIdentity } from '../client-identity.service';
-import { settlesOnAccount } from '../../account/settles-on-account';
+import { payerIsInHouse, settlesOnAccount } from '../../account/settles-on-account';
 import { ClientContext } from '../client-context.service';
 import { AuthFacade } from '../../auth/auth.facade';
 import { ClientChrome } from '../client-chrome.service';
@@ -189,11 +189,16 @@ export class AccueilPublic {
   /**
    * Les pastilles d'un pro : les fixes, puis celle du règlement, qui suit le
    * crédit du PAYEUR (le principal d'un site facturé chez lui). Elle ne nomme
-   * pas de rythme : la boutique ne lit pas celui de la facturation.
+   * pas de rythme : la boutique ne lit pas celui de la facturation. Un de nos
+   * restaurants ne règle rien : sa pastille dit « commande interne ».
    */
   protected readonly proPills = computed(() => {
     const hello = this.c().hello;
-    const onAccount = settlesOnAccount(this.context.shownCompany());
+    const company = this.context.shownCompany();
+    if (payerIsInHouse(company)) {
+      return [...hello.proPills, hello.proPillInHouse];
+    }
+    const onAccount = settlesOnAccount(company);
     return [...hello.proPills, onAccount ? hello.proPillOnAccount : hello.proPillAtOrder];
   });
 

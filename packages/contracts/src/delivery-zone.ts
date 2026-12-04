@@ -3,6 +3,7 @@ import { z } from "zod";
 import { cartAdjustmentSchema, type CartAdjustment } from "./cart-adjustment.js";
 import type { CustomerAudience } from "./customer-audience.js";
 import { deliveryPricingTermsSchema, type DeliveryPricingTerms } from "./delivery-pricing.js";
+import type { DeliveryWindowSource } from "./delivery-zone-windows.js";
 
 /**
  * Contrat de fil des **zones de livraison** — un **secteur** de codes postaux
@@ -55,6 +56,16 @@ export interface DeliveryZoneView {
  */
 export interface AdminDeliveryZoneView extends DeliveryZoneView {
   readonly audienceTerms: DeliveryPricingTerms;
+}
+
+/**
+ * Une ligne de la liste des zones du back-office (`GET /admin/delivery-zones`) :
+ * la zone et ses remplacements, plus la source de ses fenêtres de livraison
+ * (plan `plan-fenetres-par-zone.md`). Distincte d'{@link AdminDeliveryZoneView},
+ * que le calcul du frais lit et qui n'a rien à faire de la source.
+ */
+export interface AdminDeliveryZoneListView extends AdminDeliveryZoneView {
+  readonly windowSource: DeliveryWindowSource;
 }
 
 /**

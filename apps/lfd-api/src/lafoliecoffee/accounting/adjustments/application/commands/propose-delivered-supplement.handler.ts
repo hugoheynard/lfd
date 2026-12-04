@@ -19,6 +19,7 @@ import { AdjustmentProposalRepository } from "../../domain/ports/adjustment-prop
 import { sameDocument } from "../../domain/services/gesture-documents.js";
 import { AdjustmentGestureExecutors } from "../gestures/adjustment-gesture-executors.js";
 import { ProposalBell } from "../services/proposal-bell.js";
+import { ProposalDrafts } from "../services/proposal-drafts.js";
 import { ProposeDeliveredSupplementCommand } from "./propose-delivered-supplement.command.js";
 
 /** Le nom stable du geste, dans le registre des intentions. */
@@ -33,14 +34,18 @@ const GESTURE = "supplement";
  * demande lue par le schéma du geste, le motif jugé, l'aperçu refait par les
  * commandes — un refus est dit tel quel, et un `seen` qui n'est plus celui de
  * l'aperçu refuse. Puis une transaction : la proposition écrite (une
- * seule vivante par commande), le fait au journal, l'intention scellée. La
- * cloche de la validation sonne après la validation de la transaction.
+ * seule vivante par commande), son brouillon passé « proposé » quand elle en
+ * vient (sur la dernière révision, du même geste), le fait au journal,
+ * l'intention scellée. La cloche de la validation sonne après la validation
+ * de la transaction.
  *
  * Rend l'identifiant de la proposition. Une fois par intention.
  *
  * @throws {ProposalPreviewRefusedError} @throws {ProposalSeenChangedError}
  * @throws {ProposalAlreadyPendingError} @throws {AdjustmentReasonInvalidError}
  * @throws les refus de la porte du prix sur la saisie (article inconnu, réservé…).
+ * @throws {DraftNotOpenError} @throws {DraftChangedConcurrentlyError}
+ * @throws {DraftOfAnotherGestureError} le brouillon nommé.
  */
 @CommandHandler(ProposeDeliveredSupplementCommand)
 export class ProposeDeliveredSupplementHandler implements ICommandHandler<
@@ -52,6 +57,7 @@ export class ProposeDeliveredSupplementHandler implements ICommandHandler<
     private readonly proposals: AdjustmentProposalRepository,
     private readonly numbers: OrderNumberReader,
     private readonly bell: ProposalBell,
+    private readonly drafts: ProposalDrafts,
     private readonly events: DomainEventPublisher,
     private readonly intents: OncePerIntent,
     private readonly ids: IdGenerator,
@@ -71,6 +77,8 @@ export class ProposeDeliveredSupplementHandler implements ICommandHandler<
           command.reasonCode,
           command.reasonText.trim(),
           command.seen,
+          // Sans brouillon, l'empreinte d'avant lui : une intention scellée se rejoue.
+          ...(command.draft === null ? [] : [command.draft]),
         ),
       },
       CREATED_ID_REPLAY,
@@ -119,6 +127,15 @@ export class ProposeDeliveredSupplementHandler implements ICommandHandler<
     });
     return this.uow.run(async () => {
       await this.proposals.add(proposal);
+      if (command.draft !== null) {
+        await this.drafts.markProposed(command.draft, {
+          proposalId: proposal.id,
+          gesture: GESTURE,
+          orderId: command.orderId,
+          staffId: command.staffUserId,
+          at: proposedAt,
+        });
+      }
       await this.events.publishTraced(new ProposalProposedEvent(proposal));
       this.bell.ringAfterCommit(proposal, proposedAt);
       await seal(proposal.id);

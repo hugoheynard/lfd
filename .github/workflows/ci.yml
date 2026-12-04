@@ -270,8 +270,10 @@ jobs:
     # canceled » vers la 12e minute, aucun test rouge). Mesures : unitaires 4 min 45
     # (étape 3 min 52), lint 4 min 42, typecheck 2 min 24, e2e 8 min 21. Une limite écrite
     # nomme la coupure. Si la suite grossit au point d'approcher la limite,
-    # c'est une mesure à refaire, pas un chiffre à pousser.
-    timeout-minutes: 15
+    # c'est une mesure à refaire, pas un chiffre à pousser. Refaite le
+    # 2026-12-02 (étape : 6 min 44 → plus de 12 dans la journée) : la limite
+    # passe à 22 le temps de comprendre ce doublement.
+    timeout-minutes: 22
     needs: changes
     if: needs.changes.outputs.api == 'true'
     steps:
@@ -295,7 +297,10 @@ jobs:
           key: jest-unit-${{ hashFiles('pnpm-lock.yaml', 'apps/lfd-api/jest.base.cjs') }}-${{ github.sha }}
           restore-keys: jest-unit-${{ hashFiles('pnpm-lock.yaml', 'apps/lfd-api/jest.base.cjs') }}-
       - name: Tests unitaires
-        timeout-minutes: 12
+        # Mesuré le 2026-12-02 : 6 min 44 le matin, 11 min 46 le soir, puis
+        # au-delà de 12 avec 26 320 tests verts. Ce doublement est à
+        # comprendre ; la borne ne doit pas couper une suite verte d'ici là.
+        timeout-minutes: 18
         run: pnpm --filter lfd-api test:unit
       - name: Sauvegarder le cache Jest
         if: github.ref == 'refs/heads/dev'

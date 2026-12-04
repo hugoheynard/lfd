@@ -24,7 +24,7 @@ import { FoldBadgeComponent, FoldCardComponent, FoldElementTitleComponent } from
 const SHEET_DATE_FORMAT = "dd/MM/yyyy 'à' HH:mm";
 
 const GESTURE_LABELS: Readonly<Record<AdminAdjustmentGesture, string>> = {
-  supplement: 'Un article en plus',
+  supplement: 'Des articles en plus',
   substitution: 'Un article remplacé',
 };
 

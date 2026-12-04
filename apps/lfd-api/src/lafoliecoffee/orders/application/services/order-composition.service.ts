@@ -11,6 +11,11 @@ import {
 } from "../../domain/ports/delivery-defaults.reader.js";
 import { OrderDeliveryVatReader } from "../../domain/ports/order-delivery-vat.reader.js";
 import { OrderLineClassificationReader } from "../../domain/ports/order-line-classification.reader.js";
+import {
+  COMMERCIAL_ZONE_WINDOWS,
+  type ZoneWindowsOfDay,
+  ZoneWindowsReader,
+} from "../../domain/ports/zone-windows.reader.js";
 import { handoverMomentOf } from "../../domain/services/handover-moment.js";
 import { agreeWithWindow, type WindowRequester } from "../../domain/services/delivery-window.js";
 import type { BasketDiscountRefusal } from "../../domain/services/basket-discount-replay.js";
@@ -83,6 +88,7 @@ export class OrderComposition {
     deliveryVat: OrderDeliveryVatReader,
     classifications: OrderLineClassificationReader,
     audiences: CustomerAudiences,
+    private readonly zoneWindows: ZoneWindowsReader,
   ) {
     // Le chargement se monte ici, sur les ports qu'on injectait déjà : le
     // contrat d'injection de la composition ne change pas (lot L1a).
@@ -131,6 +137,7 @@ export class OrderComposition {
       at,
     );
     const defaults = await this.defaultsFor(content, parties);
+    const zone = await this.zoneWindowsFor(content, context);
     const agreed = agreeWithWindow(
       {
         method: content.fulfillmentMethod,
@@ -141,6 +148,7 @@ export class OrderComposition {
       defaults,
       context.route.method === "delivery" ? context.route.globalWindowMode : null,
       requester,
+      zone,
     );
     return { agreed, bookAddressId: defaults.bookAddressId };
   }
@@ -171,6 +179,23 @@ export class OrderComposition {
         verdicts,
       },
     };
+  }
+
+  /**
+   * Les fenêtres que la zone livrée impose ce jour-là ({@link ZoneWindowsReader}) ;
+   * aucune en retrait.
+   */
+  private async zoneWindowsFor(
+    content: OrderContent,
+    context: BasketPricingContext,
+  ): Promise<ZoneWindowsOfDay> {
+    // La zone RÉSOLUE au chargement, depuis le code postal livré (la règle des
+    // frais) : la seule que connaît une commande de particulier, qui n'a pas
+    // d'adresse de carnet.
+    if (context.route.method !== "delivery") {
+      return COMMERCIAL_ZONE_WINDOWS;
+    }
+    return this.zoneWindows.forZone(context.route.zoneId, content.requestedDeliveryDate);
   }
 
   /**

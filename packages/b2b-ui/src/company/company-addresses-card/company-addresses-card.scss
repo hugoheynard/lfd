@@ -146,3 +146,10 @@
   margin: 0;
   color: var(--fold-color-text-muted);
 }
+
+/* Fenêtres du commercial remplacées par celles de la zone : grisées, pas
+   effacées — elles restent enregistrées et reviennent si la zone repasse au
+   commercial. */
+.detail-block.is-replaced .detail-line {
+  opacity: 0.6;
+}

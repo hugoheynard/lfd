@@ -123,6 +123,7 @@ export const GLOSSARY_P: Readonly<Record<string, string>> = {
   proOnly: 'Réservé aux pros',
   proPills: 'Pastilles pro',
   proPillAtOrder: 'Pastille pro — règlement à la commande',
+  proPillInHouse: 'Pastille pro — un de nos restaurants',
   proPillOnAccount: 'Pastille pro — règlement au compte',
   proPrice: 'Prix pro',
   proSub: 'Professionnel — sous-titre',

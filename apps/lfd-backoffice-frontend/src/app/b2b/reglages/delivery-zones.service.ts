@@ -3,14 +3,18 @@ import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import type {
-  AdminDeliveryZoneView,
+  AdminDeliveryZoneListView,
   AudienceDeliveryZoneView,
   CreatedDeliveryZoneResponse,
   DeliveryPricingPatch,
   DeliveryPricingView,
   CustomerAudience,
+  DeliveryDayWindowsView,
+  DeliveryZoneWindowsPayload,
+  DeliveryZoneWindowsView,
   DeliveryZonePayload,
   DeliveryZoneView,
+  PostalCodeWindowSourceView,
   UncoveredPostalCodeView,
 } from '@lfd/contracts';
 
@@ -38,6 +42,20 @@ export class DeliveryZonesService {
   }
 
   /**
+   * Les fenêtres du jour de la zone qui dessert `postalCode` — la route
+   * publique que la boutique lit, et que la passation suit pour juger.
+   *
+   * @param day le jour livré, `YYYY-MM-DD`.
+   */
+  dayWindows(postalCode: string, day: string): Promise<DeliveryDayWindowsView> {
+    return firstValueFrom(
+      this.http.get<DeliveryDayWindowsView>(`${B2B_API_BASE}/delivery-zones/windows`, {
+        params: { postalCode, day },
+      }),
+    );
+  }
+
+  /**
    * Les zones avec le frais RÉSOLU pour `audience` (plan
    * `frais-et-livraison-offerte.md`) — celui que le devis facture. La saisie
    * de commande passe la clientèle du client pour qui l'on commande.
@@ -54,9 +72,9 @@ export class DeliveryZonesService {
    * Les zones AVEC leurs remplacements par audience (staff, plan
    * `frais-et-livraison-offerte.md`) — ce que la route publique ne sert pas.
    */
-  listAdmin(): Promise<readonly AdminDeliveryZoneView[]> {
+  listAdmin(): Promise<readonly AdminDeliveryZoneListView[]> {
     return firstValueFrom(
-      this.http.get<readonly AdminDeliveryZoneView[]>(`${B2B_API_BASE}/admin/delivery-zones`),
+      this.http.get<readonly AdminDeliveryZoneListView[]>(`${B2B_API_BASE}/admin/delivery-zones`),
     );
   }
 
@@ -105,5 +123,37 @@ export class DeliveryZonesService {
   /** Supprime une zone (staff). */
   async remove(id: string): Promise<void> {
     await firstValueFrom(this.http.delete<void>(`${B2B_API_BASE}/admin/delivery-zones/${id}`));
+  }
+
+  /** La grille de fenêtres d'une zone (staff, `delivery_fee`) : sa source et ses règles. */
+  windows(id: string): Promise<DeliveryZoneWindowsView> {
+    return firstValueFrom(
+      this.http.get<DeliveryZoneWindowsView>(`${B2B_API_BASE}/admin/delivery-zones/${id}/windows`),
+    );
+  }
+
+  /**
+   * Enregistre la grille **en bloc** (source et toutes les règles). La route
+   * est `@Idempotent` : rejouée, elle retrouve la même grille et n'écrit rien —
+   * aucune clé d'intention à porter. Répond `204`.
+   */
+  async saveWindows(id: string, payload: DeliveryZoneWindowsPayload): Promise<void> {
+    await firstValueFrom(
+      this.http.put<void>(`${B2B_API_BASE}/admin/delivery-zones/${id}/windows`, payload),
+    );
+  }
+
+  /**
+   * La source des fenêtres de la zone de chaque code postal, en un appel
+   * (staff, `delivery_fee:read` ou `b2b_companies:read`) : la zone s'y résout
+   * au serveur par la règle des frais — la même lecture que la passation.
+   */
+  windowSources(postalCodes: readonly string[]): Promise<readonly PostalCodeWindowSourceView[]> {
+    return firstValueFrom(
+      this.http.get<readonly PostalCodeWindowSourceView[]>(
+        `${B2B_API_BASE}/admin/delivery-zones/window-sources`,
+        { params: { postalCodes: postalCodes.join(',') } },
+      ),
+    );
   }
 }

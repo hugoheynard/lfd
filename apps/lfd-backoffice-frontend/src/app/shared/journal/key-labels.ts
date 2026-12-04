@@ -332,6 +332,13 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   role: 'Rôle',
   roleLabel: 'Rôle',
   ruleCount: 'Plages',
+  // La grille de fenêtres d'une zone (`delivery_zone.windows_updated`) : ses plages.
+  rules: 'Plages',
+  startTime: 'De',
+  endTime: 'À',
+  slotMinutes: 'Pas (minutes)',
+  badge: 'Badge',
+  windowSource: 'Fenêtres de livraison',
   saleUnit: 'Unité de vente',
   saltG: 'Sel',
   saturatedFatG: 'Acides gras saturés',

@@ -123,7 +123,7 @@ export const VITRINE_ENTITIES: readonly VitrineEntity[] = [
         type: 'Image',
         presence: NULLABLE,
         description:
-          'La vignette de rayon, cadrée serré pour une grille. null : utilisez image à la place.',
+          'La vignette de rayon, cadrée serré pour une grille. Toujours remplie : à défaut de vignette, le visuel principal, et à défaut de toute photo, le logo de la maison (227 × 264, fond transparent, sans point focal). null seulement si l’adresse de la boutique n’est pas réglée chez nous.',
       },
       {
         field: 'unitPriceMillicents',

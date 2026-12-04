@@ -16,6 +16,8 @@ import {
   FoldDangerZoneComponent,
   FoldDataTableCellDirective,
   FoldDataTableComponent,
+  FoldDropdownComponent,
+  FoldDropdownItemComponent,
   FoldElementTitleComponent,
   FoldInputComponent,
   FoldPanelHostService,
@@ -42,6 +44,8 @@ import {
   impactLabel,
 } from '../../../commercial/tarification/grille/mercuriale-row';
 import { PromotionsService } from '../../../targeted-promotions/promotions.service';
+import { CompanyDetailStore } from '../../../comptes-clients/company-cache/company-detail.store';
+import { catalogueCsv, catalogueFileName } from '../catalogue-csv';
 import { CompanyPricingService } from '../company-pricing.service';
 import {
   NO_PROMOTION_POLICY,
@@ -89,6 +93,8 @@ const STATUS_TONE: Readonly<Record<PosedMercurialeStatus, 'success' | 'neutral' 
     FoldDangerZoneComponent,
     FoldDataTableComponent,
     FoldDataTableCellDirective,
+    FoldDropdownComponent,
+    FoldDropdownItemComponent,
     FoldElementTitleComponent,
     FoldInputComponent,
     FoldPopoverComponent,
@@ -113,6 +119,7 @@ export class PosedMercuriale implements OnInit {
   private readonly permissions = inject(PermissionsStore);
   private readonly promotionsApi = inject(PromotionsService);
   private readonly panels = inject(FoldPanelHostService);
+  private readonly details = inject(CompanyDetailStore);
 
   /**
    * Les promotions, pour NOMMER celles d’un « Seulement celles choisies ». `null` tant qu'elles
@@ -323,29 +330,65 @@ export class PosedMercuriale implements OnInit {
   }
 
   /**
-   * **Exporter.** Un fichier fabriqué dans le navigateur : tout ce qu'il
-   * contient est déjà à l'écran.
+   * **Exporter la mercuriale seule** : ses prix fermes et les articles que sa
+   * remise générale fait. Un fichier fabriqué dans le navigateur : tout ce
+   * qu'il contient est déjà à l'écran.
    */
   protected exportCsv(): void {
     const mercuriale = this.mercuriale();
-    const blob = new Blob(
-      [mercurialeCsv(mercuriale, this.rows(), this.names(), this.discountedRows())],
-      {
-        type: 'text/csv;charset=utf-8',
-      },
+    download(
+      mercurialeCsv(mercuriale, this.rows(), this.names(), this.discountedRows()),
+      mercurialeFileName(mercuriale),
     );
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = mercurialeFileName(mercuriale);
-    link.click();
-    // Libéré tout de suite : un objet d'URL qui survit garde le fichier en
-    // mémoire pour toute la session.
-    URL.revokeObjectURL(url);
+  }
+
+  /** Un export du catalogue en cours : le menu patiente. */
+  protected readonly exporting = signal(false);
+
+  /**
+   * **Exporter tout le catalogue au prix du client** : chaque article de son
+   * rayon au prix d'aujourd'hui — mercuriale, remise générale et promotions
+   * en cours comprises —, lu au serveur par le calcul qui facture.
+   */
+  protected async exportCatalogue(): Promise<void> {
+    if (this.exporting()) {
+      return;
+    }
+    this.exporting.set(true);
+    try {
+      const companyId = this.companyId();
+      const [view, detail] = await Promise.all([
+        this.pricing.cataloguePrices(companyId),
+        this.details.get(companyId),
+      ]);
+      const name =
+        detail === undefined
+          ? companyId
+          : detail.enseigne.trim() === ''
+            ? detail.raisonSociale
+            : detail.enseigne;
+      download(catalogueCsv(name, view), catalogueFileName(name, view));
+    } catch (caught) {
+      this.notify.error(caught, 'Le catalogue au prix du client n’a pas pu être lu.');
+    } finally {
+      this.exporting.set(false);
+    }
   }
 
   /** Une date ISO rendue au jour, pour l'afficher sans heure. */
   protected day(iso: string | null): string {
     return iso === null ? 'sans terme' : new Date(iso).toLocaleDateString('fr-FR');
   }
+}
+
+/** Télécharge un CSV fabriqué dans le navigateur. */
+function download(csv: string, fileName: string): void {
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  link.click();
+  // Libéré tout de suite : un objet d'URL qui survit garde le fichier en
+  // mémoire pour toute la session.
+  URL.revokeObjectURL(url);
 }

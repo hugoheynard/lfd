@@ -158,6 +158,18 @@ describe("SupplementOriginNotes — le bon remis de l'origine", () => {
     });
   });
 
+  it("rend les lignes remises des compléments demandés ; aucun complément, aucune lecture", async () => {
+    const { notes, progress, birth } = scene();
+    progress.put(supplement());
+    await birth.handOverBorn("ord_supplement");
+    const reader = new SupplementOriginNotes(notes);
+
+    expect(await reader.handedOverLinesOf(["ord_supplement", "ord_x"])).toEqual([
+      { sku: "CRO", quantity: 2, saleUnit: "piece" },
+    ]);
+    expect(await reader.handedOverLinesOf([])).toEqual([]);
+  });
+
   it("sans bon remis, rien", async () => {
     expect(await new SupplementOriginNotes(new InMemoryDeliveryNotes()).notesOf("ord_x")).toEqual({
       beyondFirst: false,

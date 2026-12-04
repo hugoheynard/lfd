@@ -1,7 +1,18 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   POINTAGE_MAX_CLOSURES,
+  addDays,
   POINTAGE_NOTE_MAX,
   type LegalEntityView,
   type PointageClosureGroupView,
@@ -14,6 +25,8 @@ import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,
+  FoldButtonIconComponent,
+  FoldChoiceRowComponent,
   FoldCalloutComponent,
   FoldCardComponent,
   FoldDataTableCellDirective,
@@ -26,6 +39,7 @@ import {
   FoldListboxComponent,
   FoldTextareaComponent,
   FoldLoadingStateComponent,
+  type FoldChoiceOption,
   type FoldSelectOption,
   type FoldTableColumn,
 } from 'fold-ng';
@@ -42,6 +56,7 @@ import {
   closuresWindow,
   closureTitle,
   countOf,
+  draftMarksOf,
   holdSentence,
   POINTAGE_GAP_LABELS,
   modesLabel,
@@ -57,7 +72,11 @@ import {
 import { MonthlyInvoicesService } from '../../monthly-invoices.service';
 import type { KeptOrderChoice } from '../observed-cancellation-dialog/observed-cancellation-dialog';
 import { OrderAdjustmentGestures } from '../order-adjustment-gestures/order-adjustment-gestures';
+import { dayTitle, PointageCalendar } from '../pointage-calendar/pointage-calendar';
 import { PointageHoldCard } from '../pointage-hold-card/pointage-hold-card';
+
+/** La vue du pointage : par date (par défaut) ou par clôture. */
+export type PointageMode = 'date' | 'closure';
 
 /** Un bon sous la ligne de sa facture. */
 interface OrderLine {
@@ -68,6 +87,8 @@ interface OrderLine {
   readonly settled: string;
   readonly total: string;
   readonly gaps: readonly string[];
+  /** Une marque par geste qui a un brouillon sur ce bon : « Brouillon : livré corrigé »… */
+  readonly draftMarks: readonly string[];
   /** `pointed`, `to_point` (la facture l'attend), ou `free` (pas tenu d'être pointé). */
   readonly pointage: 'pointed' | 'to_point' | 'free';
   /** Pas encore pointé, et sans écart : un bon qui porte un écart ne se pointe pas. */
@@ -128,6 +149,7 @@ function orderLinesOf(orders: readonly PointageOrderView[]): readonly OrderLine[
       settled: order.settledOn === null ? 'pas soldé' : day(order.settledOn),
       total: euros(order.totalCents),
       gaps: order.gaps.map((gap) => POINTAGE_GAP_LABELS[gap]),
+      draftMarks: draftMarksOf(order.draftGestures),
       pointage: order.pointage !== null ? 'pointed' : order.heldForPointage ? 'to_point' : 'free',
       pointable: order.pointage === null && order.gaps.length === 0,
     }));
@@ -194,7 +216,9 @@ interface ClosureCard {
   imports: [
     FoldBadgeComponent,
     FoldButtonComponent,
+    FoldButtonIconComponent,
     FoldCalloutComponent,
+    FoldChoiceRowComponent,
     FoldCardComponent,
     FoldDataTableCellDirective,
     FoldDataTableComponent,
@@ -207,6 +231,7 @@ interface ClosureCard {
     FoldTextareaComponent,
     FoldLoadingStateComponent,
     OrderAdjustmentGestures,
+    PointageCalendar,
     PointageHoldCard,
     RouterLink,
   ],
@@ -224,6 +249,36 @@ export class ClosuresTab {
 
   /** Le client cherché, posé par la page au-dessus des onglets. */
   readonly search = input('');
+
+  /**
+   * La vue : `date` (par défaut), les clôtures réduites aux bons reçus le
+   * jour ouvert, à côté du mini calendrier ; `closure`, les clôtures de la
+   * fenêtre. La page la garde dans l'adresse.
+   */
+  readonly mode = input<PointageMode>('date');
+  readonly modeChange = output<PointageMode>();
+  /** Le jour ouvert de la vue par date, `AAAA-MM-JJ`. */
+  readonly day = input(parisToday());
+  /** Un jour choisi au calendrier ou par les flèches : la page l'écrit dans l'adresse. */
+  readonly dayChange = output<string>();
+  protected readonly modes: readonly FoldChoiceOption[] = [
+    { key: 'date', label: 'Par date' },
+    { key: 'closure', label: 'Par clôture' },
+  ];
+  protected readonly today = parisToday();
+  protected readonly dayTitle = computed(() => dayTitle(this.day()));
+
+  protected onMode(key: string): void {
+    if (key === 'date' || key === 'closure') {
+      this.modeChange.emit(key);
+    }
+  }
+
+  protected stepDay(days: number): void {
+    this.dayChange.emit(addDays(this.day(), days));
+  }
+  /** Monte à chaque lecture du jour : le calendrier se relit avec. */
+  protected readonly version = signal(0);
 
   private readonly intents = new GestureIntents();
 
@@ -317,7 +372,19 @@ export class ClosuresTab {
   protected readonly truncated = computed(() => this.view()?.truncated === true);
 
   constructor() {
-    void this.start();
+    let started = false;
+    effect(() => {
+      this.mode();
+      this.day();
+      untracked(() => {
+        if (started) {
+          void this.load();
+        } else {
+          started = true;
+          void this.start();
+        }
+      });
+    });
   }
 
   /** Les entités vivantes, la première choisie, puis ses clôtures. */
@@ -355,9 +422,15 @@ export class ClosuresTab {
     }
     this.loading.set(true);
     this.loadError.set(null);
-    const { from, to } = closuresWindow(parisToday());
+    const day = this.day();
     try {
-      this.view.set(await this.api.closures(entityId, from, to));
+      if (this.mode() === 'closure') {
+        const { from, to } = closuresWindow(parisToday());
+        this.view.set(await this.api.closures(entityId, from, to));
+      } else {
+        this.view.set(await this.api.pointageDay(entityId, day));
+        this.version.update((version) => version + 1);
+      }
     } catch (caught) {
       this.loadError.set(httpErrorMessage(caught, 'Les clôtures sont illisibles.'));
     } finally {

@@ -5,6 +5,7 @@ import {
   type VitrineItemView,
   type VitrineThumbnailView,
 } from "@lfd/contracts";
+import { HOUSE_MARK_HEIGHT, HOUSE_MARK_WIDTH, houseMarkUrl } from "@lfd/contracts/house-mark";
 import { unitPriceCents } from "@lfd/money";
 
 const CENTS_PER_EURO = 100;
@@ -47,6 +48,34 @@ export function altOf(image: ShopImageView, itemName: string): string {
 
 function imageFor(image: ShopImageView | null, itemName: string): ShopImageView | null {
   return image === null ? null : { ...image, alt: altOf(image, itemName) };
+}
+
+/**
+ * Le visuel que la vignette de l'agence montre : la vignette de la fiche,
+ * sinon sa photo principale, sinon le logo de la maison — l'agence exige une
+ * vignette pour chaque article (Hugo, 2026-12-02), et c'est le même repli que
+ * la boutique pour un article sans photo.
+ *
+ * Le logo n'a ni alternative (le nom de l'article la prend, cf. {@link altOf})
+ * ni point focal (`focale` vide : recadrer au centre). Sans origine de
+ * boutique, il n'a pas d'adresse absolue, et la vignette reste absente plutôt
+ * qu'inventée.
+ */
+export function thumbnailSourceOf(
+  thumbnail: ShopImageView | null,
+  image: ShopImageView | null,
+  shopOrigin: string | null,
+): ShopImageView | null {
+  if (thumbnail !== null) {
+    return thumbnail;
+  }
+  if (image !== null) {
+    return image;
+  }
+  const url = houseMarkUrl(shopOrigin);
+  return url === null
+    ? null
+    : { url, alt: "", width: HOUSE_MARK_WIDTH, height: HOUSE_MARK_HEIGHT, focal: null };
 }
 
 function thumbnailFor(image: ShopImageView | null, itemName: string): VitrineThumbnailView | null {
@@ -112,7 +141,10 @@ export function vitrineItemOf(
   return {
     ...shown,
     image: imageFor(item.image, item.name),
-    thumbnail: thumbnailFor(item.thumbnail, item.name),
+    thumbnail: thumbnailFor(
+      thumbnailSourceOf(item.thumbnail, item.image, context.shopOrigin),
+      item.name,
+    ),
     unitPriceTTC: euroText(item.unitPriceTtcCents),
     unitPriceHT: euroText(unitPriceCents(item.unitPriceMillicents)),
     shelfName: context.shelfNames.get(item.shelfId) ?? "",

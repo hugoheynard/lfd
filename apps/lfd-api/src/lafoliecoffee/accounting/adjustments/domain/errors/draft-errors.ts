@@ -1,9 +1,10 @@
 import { BusinessError } from "../../../../../platform/shared/errors/app-error.js";
 
 /**
- * **Les refus du brouillon d'« Un article remplacé »**
- * (`plan-prix-du-remplacement.md`, § 6.4). Chaque phrase dit le cas et le
- * geste de sortie : elle s'affiche dans la fenêtre du remplacement.
+ * **Les refus du brouillon d'un rattrapage à articles** — le remplacement,
+ * le livré corrigé, le complément (`le-pointage-et-les-rattrapages.md`).
+ * Chaque phrase dit le cas et le geste de sortie : elle s'affiche dans la
+ * fenêtre du geste, quel qu'il soit.
  */
 
 /**
@@ -30,12 +31,12 @@ export class DraftNotOpenError extends BusinessError {
   }
 }
 
-/** Un brouillon sur une commande sans bon remis : il n'y a rien à remplacer. */
+/** Un brouillon sur une commande sans bon remis : il n'y a rien à rattraper. */
 export class DraftWithoutHandedOverNoteError extends BusinessError {
   constructor() {
     super(
       "accounting.draft.no_handed_over_note",
-      "Cette commande n'a pas de bon de livraison remis : un article ne s'y remplace qu'une fois la commande remise.",
+      "Cette commande n'a pas de bon de livraison remis : un rattrapage ne s'y saisit qu'une fois la commande remise.",
     );
   }
 }
@@ -45,7 +46,21 @@ export class DraftOnEngagedOrderError extends BusinessError {
   constructor() {
     super(
       "accounting.draft.order_engaged",
-      "Cette commande est déjà facturée ou engagée : un remplacement n'y est plus possible, le brouillon n'est pas enregistré.",
+      "Cette commande est déjà facturée ou engagée : ce rattrapage n'y est plus possible, le brouillon n'est pas enregistré.",
+    );
+  }
+}
+
+/**
+ * La proposition nomme le brouillon d'un autre geste : proposer une
+ * correction depuis le brouillon d'un complément mettrait l'une à la place de
+ * l'autre. Rien n'est proposé.
+ */
+export class DraftOfAnotherGestureError extends BusinessError {
+  constructor() {
+    super(
+      "accounting.draft.other_gesture",
+      "Ce brouillon est celui d'un autre geste : rouvrez la fenêtre du geste.",
     );
   }
 }

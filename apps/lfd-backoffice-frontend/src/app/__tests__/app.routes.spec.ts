@@ -472,6 +472,8 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
 
   commercial: 'b2b_companies:read',
   'commercial/cockpit': 'b2b_growth:read',
+  // La synthèse du jour lit les commandes, sous le droit de leur route serveur.
+  'commercial/synthese-du-jour': 'b2b_orders:read',
   'commercial/prospects': 'b2b_growth:read',
   analytics: 'b2b_growth:read',
   // Les audiences de la clientèle (plan-audiences.md, A1, 2026-10-18).

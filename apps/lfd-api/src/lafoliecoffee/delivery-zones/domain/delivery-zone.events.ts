@@ -3,6 +3,7 @@ import type { JournalFactType } from "@lfd/contracts/journal-facts";
 
 import type { JournalFact, JournaledEvent } from "../../../platform/journal/journal-fact.js";
 import { feeOfFact, pricingTermsOfFact } from "./delivery-pricing-fact.js";
+import type { DeliveryZoneScheduleState } from "./delivery-zone-schedule.js";
 
 /**
  * **Les faits des zones de livraison.**
@@ -26,6 +27,7 @@ export const DELIVERY_ZONE_FACTS = {
   created: "delivery_zone.created",
   updated: "delivery_zone.updated",
   removed: "delivery_zone.removed",
+  windowsUpdated: "delivery_zone.windows_updated",
 } as const satisfies Readonly<Record<string, JournalFactType>>;
 
 /**
@@ -95,6 +97,34 @@ export class DeliveryZoneRemovedEvent implements JournaledEvent {
       subjectType: "delivery_zone",
       subjectId: this.zoneId,
       payload: { subjectLabel: this.label },
+    };
+  }
+}
+
+/**
+ * La grille de fenêtres d'une zone a été réécrite **en bloc** : la source et
+ * toutes les plages. Elle décide quelles heures un client de la zone peut
+ * demander, donc quelles commandes la passation refusera — d'où la trace, dans
+ * la transaction de l'écriture.
+ */
+export class DeliveryZoneWindowsUpdatedEvent implements JournaledEvent {
+  constructor(
+    readonly zoneId: string,
+    /** Le nom de la zone au moment du geste. */
+    readonly label: string,
+    readonly schedule: DeliveryZoneScheduleState,
+  ) {}
+
+  journalFact(): JournalFact {
+    return {
+      type: DELIVERY_ZONE_FACTS.windowsUpdated,
+      subjectType: "delivery_zone",
+      subjectId: this.zoneId,
+      payload: {
+        subjectLabel: this.label,
+        windowSource: this.schedule.source,
+        rules: this.schedule.rules.map((rule) => ({ ...rule })),
+      },
     };
   }
 }

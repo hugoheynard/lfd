@@ -12,6 +12,9 @@ import type { ParentCompanyView } from '@lfd/contracts';
  * `settlesOnAccount` est le crédit du PAYEUR (`payerSettlesOnAccount`), celui
  * que la passation lit : la note dit si « au compte » est ouvert au site sans
  * qu'on ait à ouvrir la fiche du principal.
+ *
+ * `inHouse` est la nature du PAYEUR (`payerIsInHouse`) : un de nos restaurants
+ * ne règle rien, ni au compte ni par carte, et la note le dit avant le crédit.
  */
 @Component({
   selector: 'app-site-payment-note',
@@ -22,4 +25,5 @@ import type { ParentCompanyView } from '@lfd/contracts';
 export class SitePaymentNote {
   readonly parent = input.required<ParentCompanyView>();
   readonly settlesOnAccount = input.required<boolean>();
+  readonly inHouse = input(false);
 }

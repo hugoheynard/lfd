@@ -13,6 +13,32 @@ import {
 } from "../../domain/errors/staff-entry-company-closed.error.js";
 
 /**
+ * Comment la société est servie, lue en base AVANT tout rayon : inconnue,
+ * résiliée ou supprimée, elle est refusée par un message écrit pour le
+ * personnel — et rien n'est tarifé.
+ *
+ * @throws {OrderCompanyNotFoundError} la société est inconnue.
+ * @throws {StaffEntryCompanyClosedError} la société est résiliée.
+ * @throws {StaffEntryCompanyArchivedError} la société est supprimée.
+ */
+export async function servedServiceForStaff(
+  companies: ServedCompanyReader,
+  companyId: string,
+): Promise<"pro" | "public"> {
+  const served = await companies.servedOf(companyId);
+  if (served === null) {
+    throw new OrderCompanyNotFoundError(companyId);
+  }
+  const service = servedCompanyServiceOf(served);
+  if (service === "closed") {
+    throw served.archivedAt === null
+      ? new StaffEntryCompanyClosedError(companyId)
+      : new StaffEntryCompanyArchivedError(companyId);
+  }
+  return service;
+}
+
+/**
  * **Les prix du rayon d'un client, pour la saisie de l'équipe** (plan
  * `documentation/commandes/passation/plan-liste-au-prix-du-client.md`, L1).
  *
@@ -50,16 +76,7 @@ export class ReadCustomerShelfPricesHandler implements IQueryHandler<
    * @throws {StaffEntryCompanyArchivedError} la société est supprimée.
    */
   async execute({ companyId }: ReadCustomerShelfPricesQuery): Promise<CustomerShelfPricesView> {
-    const served = await this.companies.servedOf(companyId);
-    if (served === null) {
-      throw new OrderCompanyNotFoundError(companyId);
-    }
-    const service = servedCompanyServiceOf(served);
-    if (service === "closed") {
-      throw served.archivedAt === null
-        ? new StaffEntryCompanyClosedError(companyId)
-        : new StaffEntryCompanyArchivedError(companyId);
-    }
+    const service = await servedServiceForStaff(this.companies, companyId);
     const [view, offered] = await Promise.all([
       this.shelf.read(companyId),
       // Les options à la clientèle du CLIENT (`plan-options-de-commande.md`,

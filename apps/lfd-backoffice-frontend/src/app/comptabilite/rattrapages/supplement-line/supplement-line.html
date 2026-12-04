@@ -1,0 +1,73 @@
+<fold-fieldset
+  appearance="border"
+  [legend]="'Article ' + position()"
+  [attr.data-supplement-line]="position()"
+>
+  <div class="sl-line">
+    @if (catalog() === 'failed') {
+      <!-- Le catalogue ne se lit pas : on garde la saisie de la référence. -->
+      <fold-input
+        label="Référence de l’article"
+        required
+        hint="Le catalogue n’a pas pu être lu : tapez le SKU de l’article livré en plus."
+        [value]="line().sku"
+        (valueChange)="typed.emit($event)"
+        data-supplement-sku
+      />
+    } @else {
+      <fold-combobox
+        label="Article livré en plus"
+        required
+        placeholder="Chercher un produit : nom ou référence"
+        emptyText="Aucun produit ne correspond."
+        loadingText="Chargement du catalogue…"
+        hint="Son unité de vente se pose d’elle-même ; l’aperçu le nomme."
+        [loading]="catalog() === 'loading'"
+        [options]="options()"
+        [value]="searchValue()"
+        (selectionChange)="chosen.emit($event)"
+        data-supplement-search
+      />
+    }
+    @if (repeated()) {
+      <fold-callout appearance="inset" variant="warning" data-supplement-repeated>
+        Cet article est déjà sur une autre ligne : un article ne se dit qu’une fois dans le
+        complément.
+      </fold-callout>
+    }
+    <div class="sl-pair">
+      <fold-listbox
+        label="Unité"
+        required
+        [options]="unitOptions"
+        [value]="line().saleUnit"
+        (selectionChange)="unitChange.emit($event)"
+        data-supplement-unit
+      />
+      <fold-number-input
+        integer
+        required
+        [label]="quantityLabel()"
+        [min]="1"
+        [value]="line().quantity"
+        (valueChange)="quantityChange.emit($event)"
+        data-supplement-quantity
+      />
+    </div>
+    @if (removable()) {
+      <div>
+        <button
+          foldButton
+          size="sm"
+          emphasis="outline"
+          intent="neutral"
+          type="button"
+          data-supplement-remove-line
+          (click)="removed.emit()"
+        >
+          Retirer la ligne
+        </button>
+      </div>
+    }
+  </div>
+</fold-fieldset>

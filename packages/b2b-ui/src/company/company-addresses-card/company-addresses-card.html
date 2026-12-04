@@ -131,10 +131,17 @@
                   @if (expandedId() === a.id) {
                     <div class="detail-body">
                       @if (byDeadline(a)) {
-                        <div class="detail-block">
+                        <div
+                          class="detail-block"
+                          [class.is-replaced]="windowsReplaced(a)"
+                          [attr.data-windows-replaced]="windowsReplaced(a) ? '' : null"
+                        >
                           <p class="detail-title">
                             <fold-icon name="clock" [size]="15" />
                             Échéances de livraison
+                            @if (windowsReplaced(a)) {
+                              <fold-badge content="remplacées par la zone" variant="neutral" />
+                            }
                           </p>
                           @for (row of deadlines(a); track row.key) {
                             <p class="detail-line">
@@ -145,10 +152,17 @@
                           }
                         </div>
                       } @else {
-                        <div class="detail-block">
+                        <div
+                          class="detail-block"
+                          [class.is-replaced]="windowsReplaced(a)"
+                          [attr.data-windows-replaced]="windowsReplaced(a) ? '' : null"
+                        >
                           <p class="detail-title">
                             <fold-icon name="clock" [size]="15" />
                             Créneaux de livraison
+                            @if (windowsReplaced(a)) {
+                              <fold-badge content="remplacées par la zone" variant="neutral" />
+                            }
                           </p>
                           <!-- Les sept jours restent affichés, tiret compris :
                                « mardi, rien » est justement l'information. -->

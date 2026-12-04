@@ -10,8 +10,10 @@ import {
   type DeliveredSupplementRefusal,
 } from "../../domain/errors/delivered-supplement-errors.js";
 import { OrderEngagementReader } from "../../domain/ports/order-engagement.reader.js";
+import { OrderSupplementLinksReader } from "../../domain/ports/order-supplement-links.reader.js";
 import {
   OriginNotesReader,
+  type HandedOverLine,
   type OriginHandedOverNote,
 } from "../../domain/ports/origin-handed-over-note.reader.js";
 import {
@@ -51,6 +53,11 @@ export interface JudgedOrigin {
   /** `AAAA-MM-JJ` : le jour de réception de l'origine, celui du complément. */
   readonly receivedOn: string;
   readonly note: OriginHandedOverNote;
+  /**
+   * Ce qui est déjà parti pour cette origine : son bon remis, puis les bons
+   * des compléments déjà écrits sur elle. Le palier se juge dessus.
+   */
+  readonly delivered: readonly HandedOverLine[];
 }
 
 /** Le panier chiffré au jour de la passation de l'origine. */
@@ -83,6 +90,7 @@ export class DeliveredSupplementJudge {
     private readonly engagements: OrderEngagementReader,
     private readonly quotes: QuotedOrdersReader,
     private readonly pricing: SupplementPricer,
+    private readonly links: OrderSupplementLinksReader,
   ) {}
 
   /**
@@ -97,7 +105,8 @@ export class DeliveredSupplementJudge {
     const handed = await this.handedOverOf(record);
     const origin = copiedOriginOf(record);
     await this.ensureBillable(record);
-    return { record, origin, ...handed };
+    const delivered = await this.deliveredOf(record.orderId, handed.note);
+    return { record, origin, ...handed, delivered };
   }
 
   /** @throws {DeliveredSupplementRefusedError} prix public, ou article sans trace. */
@@ -106,7 +115,7 @@ export class DeliveredSupplementJudge {
     lines: readonly SupplementRequestLine[],
     staffUserId: string,
   ): Promise<PricedSupplement> {
-    const tierQuantities = tierQuantitiesOf(judged.note.lines, lines);
+    const tierQuantities = tierQuantitiesOf(judged.delivered, lines);
     const priced = await this.pricing.price({
       origin: judged.record,
       serviceDay: dayOf(judged.origin.requestedDeliveryDate),
@@ -169,6 +178,21 @@ export class DeliveredSupplementJudge {
       return refuse(record, { kind: "no_handed_over_note" });
     }
     return { handedOverAt, receivedOn, note: notes.firstHandedOver };
+  }
+
+  /**
+   * Le bon remis de l'origine, plus ceux des compléments déjà écrits sur elle
+   * — les deux gestes, un article en plus ou remplacé : un second complément
+   * du même article compte le premier dans son palier.
+   */
+  private async deliveredOf(
+    originOrderId: string,
+    note: OriginHandedOverNote,
+  ): Promise<readonly HandedOverLine[]> {
+    const supplements = (await this.links.linksOf([originOrderId]))
+      .filter((link) => link.originOrderId === originOrderId)
+      .map((link) => link.supplementOrderId);
+    return [...note.lines, ...(await this.notes.handedOverLinesOf(supplements))];
   }
 
   /** Le règlement, le solde, le devis, l'engagement. */

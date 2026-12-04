@@ -54,6 +54,18 @@ describe("tierQuantitiesOf — le palier sur la quantité totale livrée", () =>
     expect(tiers).toEqual(new Map([["CRO", 12]]));
   });
 
+  it("🔴 le bon de l'origine et ceux des compléments déjà écrits s'additionnent", () => {
+    const tiers = tierQuantitiesOf(
+      [
+        { sku: "CRO", quantity: 10, saleUnit: "piece" },
+        { sku: "CRO", quantity: 5, saleUnit: "piece" },
+      ],
+      [{ sku: "CRO", quantity: 2 }],
+    );
+
+    expect(tiers).toEqual(new Map([["CRO", 17]]));
+  });
+
   it("un article absent du bon remis se juge sur sa propre quantité", () => {
     expect(
       tierQuantitiesOf(

@@ -4,14 +4,14 @@
 >
 > La base de la reformulation (plan [`plan-textes-de-la-boutique.md`](plan-textes-de-la-boutique.md), §7 bis). Il dit le texte **du code**. `∅` : la clé manque dans cette langue ; `_(vide)_` : elle y vaut la chaîne vide.
 
-## Sommaire — 2125 textes
+## Sommaire — 2127 textes
 
 Clés présentes dans une langue et absentes d'une autre : 0.
 
 | Espace | Clé | Textes |
 | --- | --- | --- |
 | **Parcours de commande** | | |
-| [Accueil public — le visiteur sans compte](#espace-accueilpublic) | `accueilPublic` | 64 |
+| [Accueil public — le visiteur sans compte](#espace-accueilpublic) | `accueilPublic` | 65 |
 | [Accueil pro public — le professionnel sans compte (/pro)](#espace-prolanding) | `proLanding` | 30 |
 | [Accueil — l'en-tête de bienvenue](#espace-hero) | `hero` | 4 |
 | [Accueil — les portes d'entrée](#espace-doors) | `doors` | 23 |
@@ -27,7 +27,7 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [Choix du lieu et de l’heure — le dialogue commun](#espace-dialog) | `dialog` | 1 |
 | [Choix du lieu — le retrait](#espace-pickupdialog) | `pickupDialog` | 11 |
 | [Choix du lieu — l’adresse de livraison](#espace-addressdialog) | `addressDialog` | 24 |
-| [Choix du lieu — la saisie d’une adresse de livraison](#espace-deliveryaddress) | `deliveryAddress` | 39 |
+| [Choix du lieu — la saisie d’une adresse de livraison](#espace-deliveryaddress) | `deliveryAddress` | 40 |
 | [Choix de l’heure — le sélecteur de créneau](#espace-slotpicker) | `slotPicker` | 15 |
 | [Choix de l’heure — l’étape du créneau](#espace-slotstep) | `slotStep` | 11 |
 | [Choix de l’heure — le rappel téléphonique](#espace-rappel) | `rappel` | 12 |
@@ -54,7 +54,7 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [Les cases des e-mails marketing, « Mes e-mails » et le pied de page](#espace-marketingconsent) | `marketingConsent` | 29 |
 | [Les documents légaux](#espace-legaldocument) | `legalDocument` | 14 |
 | [Le suivi des corrections d’accessibilité — sous la déclaration](#espace-accessibilityfollowup) | `accessibilityFollowUp` | 28 |
-| **Total** | | **2125** |
+| **Total** | | **2127** |
 
 ## Le parcours de commande
 
@@ -62,7 +62,7 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 
 ### Accueil public — le visiteur sans compte — `accueilPublic`
 
-Source : `screens/accueil-public.copy.ts` · 64 textes.
+Source : `screens/accueil-public.copy.ts` · 65 textes.
 
 | Clé | FR | EN | IT | Variables |
 | --- | --- | --- | --- | --- |
@@ -76,6 +76,7 @@ Source : `screens/accueil-public.copy.ts` · 64 textes.
 | `accueilPublic.hello.proPills.1` | Livraison en station | Delivery in resort | Consegna in stazione |  |
 | `accueilPublic.hello.proPillOnAccount` | Paiement au compte | Payment on account | Pagamento a conto |  |
 | `accueilPublic.hello.proPillAtOrder` | Paiement à la commande | Payment at checkout | Pagamento all’ordine |  |
+| `accueilPublic.hello.proPillInHouse` | Commande interne | Internal order | Ordine interno |  |
 | `accueilPublic.doors.pickup.tag` | Retrait | Pickup | Ritiro |  |
 | `accueilPublic.doors.pickup.title` | Je passe<br>la prendre | I’ll come<br>and get it | Passo<br>a prenderlo |  |
 | `accueilPublic.doors.pickup.intro` | Au Labo ou au village, demain à l’heure de mon choix. | At Le Labo or Le Village, tomorrow at the time I choose. | Al Labo o al village, domani all’ora che scelgo. |  |
@@ -631,7 +632,7 @@ Source : `fr.ts · en.ts · it.ts` · 24 textes.
 
 ### Choix du lieu — la saisie d’une adresse de livraison — `deliveryAddress`
 
-Source : `screens/delivery-address.copy.ts` · 39 textes.
+Source : `screens/delivery-address.copy.ts` · 40 textes.
 
 | Clé | FR | EN | IT | Variables |
 | --- | --- | --- | --- | --- |
@@ -671,6 +672,7 @@ Source : `screens/delivery-address.copy.ts` · 39 textes.
 | `deliveryAddress.when.missingSlot` | Une livraison se commande avec une heure : indiquez un créneau, début et fin. | A delivery needs a time: give a slot, start and end. | Una consegna si ordina con un orario: indicate una fascia, inizio e fine. |  |
 | `deliveryAddress.when.missingBookSlot` | Une livraison se commande avec une heure : choisissez un de vos créneaux. | A delivery needs a time: pick one of your slots. | Una consegna si ordina con un orario: scegliete una delle vostre fasce. |  |
 | `deliveryAddress.when.noneRegistered` | Aucune heure de livraison n’est inscrite sur cette adresse pour ce jour. Les heures se règlent avec votre commercial, dans « Mon compte » — le retrait, lui, reste ouvert. | No delivery time is set on this address for that day. Times are agreed with your sales contact, in “My account” — pickup is still open. | Nessun orario di consegna è registrato su questo indirizzo per quel giorno. Gli orari si concordano con il vostro commerciale, in « Il mio account » — il ritiro resta aperto. |  |
+| `deliveryAddress.when.noneInZone` | Nous ne livrons pas cette adresse ce jour-là. Choisissez un autre jour — le retrait, lui, reste ouvert. | We do not deliver to this address on that day. Pick another day — pickup is still open. | Non consegniamo a questo indirizzo in quel giorno. Scegliete un altro giorno — il ritiro resta aperto. |  |
 | `deliveryAddress.cta` | Composer mon panier | Fill my basket | Comporre il carrello |  |
 | `deliveryAddress.ctaIdle` | Choisissez une adresse | Pick an address | Scegliete un indirizzo |  |
 | `deliveryAddress.close` | Fermer | Close | Chiudi |  |
