@@ -1,6 +1,6 @@
 # Plan — la conversion des factures v1, depuis le back-office
 
-> 📐 **Plan v4, 2026-12-04, contredit trois fois par vitruve** ; réécrit d'un seul tenant après la troisième passe (§ 9 : ce que chaque passe a changé). Décidé par Hugo le 2026-12-04
+> 📐 **Plan v4, 2026-12-04, contredit quatre fois par vitruve, reste 0 bloquant** ; réécrit d'un seul tenant après la troisième passe (§ 9 : ce que chaque passe a changé). Décidé par Hugo le 2026-12-04
 > (« ajoute-la au back-office »), pour que l'essai à sec et la conversion se
 > lancent depuis son accès staff, sans secret de production sur un poste.
 > Se livre avec le second déploiement du bloc
@@ -137,6 +137,21 @@ pièces v1 prouvées).
 - **Le corpus** étant borné à 100, une transaction pour tout le corpus
   reste courte ; c'est elle qui tient « une seule pièce non prouvée, et rien
   n'est écrit » (`le-bloc-invoicing.md`, § 5.1), sans lots.
+- **Le plafond se mesure en production, pas en local** (la base y est
+  distante et facturée à l'opération). L'essai rend sa durée et le nombre
+  de pièces ; c'est cette mesure, prise par le premier essai, qui confirme
+  ou corrige le plafond. La transaction de conversion reçoit un
+  `timeoutMs` explicite de **30 s** (`unit-of-work.ts:41`) : un
+  dépassement est intercepté et rendu en refus nommé
+  (`v1_conversion_timed_out`, rien n'est converti), jamais en 500.
+- **Le corpus réel** se compte avant le bâti, sur l'écran des factures du
+  back-office : toutes les pièces émises avant le second déploiement sont
+  v1 (premières émissions le 2026-12-01). **S'il dépasse 100**, ou si la
+  mesure montre qu'une requête de 100 pièces est trop longue, le recours
+  est le même : le plafond est une constante, relevée (ou la conversion
+  découpée par société émettrice, chacune tout ou rien après un essai
+  propre de toutes) dans un déploiement de plus, **avant** B8 — B8 attend
+  de toute façon la conversion.
 
 ### 5. Le calendrier, par un canal
 
@@ -183,6 +198,8 @@ message. Fold-ng d'abord, libellés en français, clés par `GestureIntents`.
   les refus en 409 ; le droit et tout ce qu'il touche ; le retrait.
 - **Deuxième** : un seul chemin d'écriture ; tout ou rien sur tout le
   corpus ; les faits dans la transaction qui écrit ; la course.
+- **Quatrième** (0 bloquant) : le plafond mesuré en production, le délai de la
+  transaction fixé et son dépassement nommé, le recours au-delà de 100.
 - **Troisième** : l'essai devient une commande complète par construction
   (plus de lots enchaînés par l'écran) ; l'effacement d'un essai sur refus
   se valide à part ; le calendrier par un canal que le commerce implémente,
