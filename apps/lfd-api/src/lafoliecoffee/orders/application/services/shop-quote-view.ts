@@ -12,6 +12,8 @@ import {
   type DraftAmountsInput,
   type DraftedAmounts,
 } from "../../domain/entities/order-amounts.js";
+import { offerAppliedTo } from "../../domain/entities/order-offered-amounts.js";
+import type { OrderOfferReason } from "../../domain/value-objects/order-offer.js";
 import type { BasketAmounts, BasketTerms } from "../../domain/services/basket-pricing-context.js";
 import { pickupDiscountBaseOf } from "../../domain/services/pickup-discount-base.js";
 import type { OrderLine } from "../../domain/value-objects/order-line.js";
@@ -36,6 +38,8 @@ export interface QuotedOrder {
   /** `null` : l'acheminement n'est pas encore choisi. */
   readonly method: FulfillmentMethod | null;
   readonly vatMethod: OrderVatMethod;
+  /** L'offre que la passation posera (commande interne) ; absente sinon. */
+  readonly offer?: OrderOfferReason | undefined;
 }
 
 /**
@@ -56,7 +60,13 @@ export function shopQuoteOf(priced: BasketAmounts, order: QuotedOrder): ShopCart
     voucher: order.voucher,
     ...priced.terms,
   };
-  const amounts = draftedAmountsOf(input, { method: order.method }, order.vatMethod);
+  // L'offre retranche ce qui était dû par la fonction même de `Order.draft`.
+  const { amounts } = offerAppliedTo(
+    draftedAmountsOf(input, { method: order.method }, order.vatMethod),
+    order.offer === undefined
+      ? { voucher: order.voucher }
+      : { voucher: order.voucher, offer: order.offer },
+  );
   const lines = amounts.lines.map(lineViewOf);
   const { terms } = priced;
   const cumulated = terms.basketDiscounts;

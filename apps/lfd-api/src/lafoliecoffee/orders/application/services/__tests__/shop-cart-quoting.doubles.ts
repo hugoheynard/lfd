@@ -57,6 +57,8 @@ import type { GuestSignInOffer } from "../guest-sign-in-offer.service.js";
 import type { ForeseenLateFee } from "../foreseen-late-fee.service.js";
 import { foreseenLateFeeOf } from "./foreseen-late-fee.doubles.js";
 import { UnboundedNegotiatedScope } from "./negotiated-scope.doubles.js";
+import type { OrderPayerReader } from "../../../domain/ports/order-payer.reader.js";
+import { ownPayers } from "../../commands/__tests__/payer-doubles.js";
 import type { NegotiatedScope } from "../../../domain/ports/negotiated-scope.js";
 
 /**
@@ -234,6 +236,8 @@ export interface QuotingSetup {
   readonly deliveryFeePromotions?: readonly LivePromotion[];
   /** La surtaxe prévue (plan `le-prix-d-un-panier.md`, T1) ; par défaut, aucune règle d'heure. */
   readonly lateFee?: ForeseenLateFee;
+  /** Le payeur de la société ; par défaut, chacune paie seule et n'est pas maison. */
+  readonly payers?: OrderPayerReader;
 }
 
 /**
@@ -282,5 +286,6 @@ export function quotingOf(setup: QuotingSetup): ShopCartQuoting {
     setup.signIn ?? guestSignInOffer(),
     new FixedLineClassifications(setup.classified ?? {}),
     setup.lateFee ?? foreseenLateFeeOf({ now: PRICED_AT, catalog: setup.catalog }),
+    setup.payers ?? ownPayers(),
   );
 }

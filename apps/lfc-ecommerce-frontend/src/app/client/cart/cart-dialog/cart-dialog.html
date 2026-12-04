@@ -121,12 +121,12 @@
            ouvert dans un nouvel onglet pour ne pas perdre le panier. Elle
            n'existe que si un texte est publié ; sa version part avec la
            commande, et le serveur la refuse si elle a changé. -->
-      @if (salesTerms.outdated()) {
+      @if (salesTermsShown() && salesTerms.outdated()) {
         <fold-callout variant="warning" announce data-terms-outdated>{{
           t().cart.salesTermsOutdated
         }}</fold-callout>
       }
-      @if (salesTerms.asked()) {
+      @if (salesTermsShown() && salesTerms.asked()) {
         <!-- Le libellé est PROJETÉ (fold 0.34.0) : un clic sur le texte coche,
              un clic sur le lien le suit, et la case est nommée par la phrase. -->
         <fold-checkbox

@@ -364,7 +364,7 @@ export class CartDialog {
       return c.externalOrderNumberTooLong;
     }
     // Les CGV publiées se cochent avant de commander (2026-10-26).
-    if (this.termsShown() && this.salesTerms.blocking()) {
+    if (this.salesTermsShown() && this.salesTerms.blocking()) {
       return this.salesTerms.asked() ? c.payBlockedTerms : c.payBlockedTermsLoading;
     }
     // Un devis en vol (Hugo, 2026-11-03, plan total vu T3) : le total qui
@@ -446,6 +446,9 @@ export class CartDialog {
    * un panier vide n'a rien à accepter.
    */
   protected readonly termsShown = computed(() => !this.cart.isEmpty() && this.choice() !== null);
+
+  /** La case des CGV : un payeur interne les accepte d'office (Hugo, 2026-12-04). */
+  protected readonly salesTermsShown = computed(() => this.termsShown() && !this.inHousePayer());
 
   /**
    * « demain · créneau choisi », avec la VRAIE journée : celle que le serveur a

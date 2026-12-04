@@ -9,6 +9,12 @@ import {
 import { LoyaltyVoucherQuoteReader } from "../../domain/ports/loyalty-voucher-quote.reader.js";
 import { OrderDeliveryVatReader } from "../../domain/ports/order-delivery-vat.reader.js";
 import { OrderLineClassificationReader } from "../../domain/ports/order-line-classification.reader.js";
+import { OrderPayerReader } from "../../domain/ports/order-payer.reader.js";
+import { orderPayerInHouseOf } from "../../domain/services/order-payer.js";
+import {
+  IN_HOUSE_ORDER_REASON,
+  type OrderOfferReason,
+} from "../../domain/value-objects/order-offer.js";
 import type { OrderVoucher } from "../../domain/entities/order.js";
 import type { PartialBasketPricingContext } from "../../domain/services/basket-pricing-context.js";
 import { priceBasket } from "../../domain/services/price-basket.js";
@@ -65,6 +71,7 @@ export class ShopCartQuoting {
     private readonly signIn: GuestSignInOffer,
     classifications: OrderLineClassificationReader,
     private readonly lateFee: ForeseenLateFee,
+    private readonly payers: OrderPayerReader,
   ) {
     // Le chargement même de la passation (plan `le-prix-d-un-panier.md`,
     // § 2.1, lot L2) : mêmes lectures, même ordre, panier partiel admis.
@@ -184,8 +191,23 @@ export class ShopCartQuoting {
       voucher,
       method: query.payload.fulfillment?.method ?? null,
       vatMethod,
+      offer: await this.offerOf(query.companyId),
     });
     return { quoted, known: loaded.loaded.known };
+  }
+
+  /**
+   * **L'offre que la passation posera** : un payeur qui est un de nos
+   * restaurants rend la commande interne, donc offerte. Même lecture du payeur
+   * et même jugement (`orderPayerInHouseOf`) que la composition — sans quoi le
+   * devis annoncerait le tarif normal et la passation refuserait un total nul.
+   */
+  private async offerOf(companyId: string | null): Promise<OrderOfferReason | undefined> {
+    if (companyId === null) {
+      return undefined;
+    }
+    const standing = await this.payers.standingAt(companyId, this.clock.now());
+    return orderPayerInHouseOf(standing) ? IN_HOUSE_ORDER_REASON : undefined;
   }
 
   /**
