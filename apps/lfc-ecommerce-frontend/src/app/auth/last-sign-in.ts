@@ -55,6 +55,21 @@ function writeLastSignIn(connection: string): void {
   }
 }
 
+/**
+ * Oublie le rappel s'il nomme le moyen qu'on vient de détacher du compte :
+ * rappeler « Google » à qui vient de retirer Google l'enverrait droit sur le
+ * refus que le rappel doit éviter.
+ */
+export function forgetLastSignInIf(connection: string): void {
+  try {
+    if (localStorage.getItem(LAST_SIGN_IN_KEY) === connection) {
+      localStorage.removeItem(LAST_SIGN_IN_KEY);
+    }
+  } catch {
+    // Stockage refusé : il n'y avait rien à oublier.
+  }
+}
+
 /** `GET /me` : la lecture que l'API ne rend qu'à une session acceptée. */
 function isMeRead(method: string, url: string): boolean {
   return method === 'GET' && new URL(url, 'http://local').pathname.endsWith('/me');

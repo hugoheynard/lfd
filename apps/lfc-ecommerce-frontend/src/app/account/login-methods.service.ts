@@ -14,6 +14,7 @@ import {
   RETRYABLE_REFUSALS,
 } from './login-methods';
 import { GestureIntents, INTENT_KEY_HEADER } from '../client/gesture-intents';
+import { forgetLastSignInIf } from '../auth/last-sign-in';
 
 /** Le sujet de l'intention d'un lien de mot de passe : un à la fois. */
 const PASSWORD_LINK_INTENT = 'password-link';
@@ -130,6 +131,7 @@ export class LoginMethodsService {
           headers(token),
         ),
       );
+      forgetLastSignInIf(provider);
       return { kind: 'loaded', methods };
     } catch (error: unknown) {
       return { kind: 'failed', refusal: refusalFrom(error) };

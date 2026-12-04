@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 
 import { writeLastConnection } from './auth-redirect';
-import { lastSignInInterceptor, readLastSignIn } from './last-sign-in';
+import { forgetLastSignInIf, lastSignInInterceptor, readLastSignIn } from './last-sign-in';
 
 describe('lastSignInInterceptor', () => {
   let http: HttpClient;
@@ -75,6 +75,21 @@ describe('lastSignInInterceptor', () => {
 
     await answerMe(200);
 
+    expect(readLastSignIn()).toBeNull();
+  });
+
+  /**
+   * Régression : un client a retiré Google de son compte, et le rappel l'aurait
+   * renvoyé vers Google, désormais refusé (2026-12-04).
+   */
+  it('🔴 oublie le moyen qu’on vient de détacher, et lui seul', async () => {
+    writeLastConnection('google-oauth2');
+    await answerMe(200);
+
+    forgetLastSignInIf('email');
+    expect(readLastSignIn()).toBe('google');
+
+    forgetLastSignInIf('google-oauth2');
     expect(readLastSignIn()).toBeNull();
   });
 });
