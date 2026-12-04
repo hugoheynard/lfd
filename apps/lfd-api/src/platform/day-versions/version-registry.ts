@@ -3,7 +3,7 @@ import {
   GLOBAL_VERSION_SUBJECTS,
   type GlobalVersionSubject,
   isDayJournal,
-  type StaffPermission,
+  type VersionReaders,
   type VersionSubject,
 } from "@lfd/contracts";
 
@@ -56,7 +56,7 @@ export class VersionRegistry {
   }
 
   /** Les permissions dont l'une ouvre ce sujet. */
-  readersOf(subject: VersionSubject): readonly [StaffPermission, ...StaffPermission[]] {
+  readersOf(subject: VersionSubject): VersionReaders {
     return isDayJournal(subject)
       ? this.days.sourceOf(subject).readers
       : this.globalSource(subject).readers;

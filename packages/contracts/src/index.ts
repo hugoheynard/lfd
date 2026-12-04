@@ -3061,6 +3061,7 @@ export {
 } from "./day-version.js";
 export type { DayJournal, DayVersionsQuery, DayVersionsView } from "./day-version.js";
 export {
+  EVERY_STAFF,
   GLOBAL_VERSION_SUBJECTS,
   VERSION_SUBJECTS,
   isGlobalVersionSubject,
@@ -3070,6 +3071,7 @@ export {
 } from "./versions.js";
 export type {
   GlobalVersionSubject,
+  VersionReaders,
   VersionSubject,
   VersionsQuery,
   VersionsView,

@@ -105,7 +105,18 @@ describe("GetVersionsHandler — le droit, sujet par sujet", () => {
       "orders-all",
       "catalog-admin",
       "pim",
+      "staff-notifications",
     ]);
+  });
+});
+
+describe("GetVersionsHandler — la cloche, ouverte à tout le staff", () => {
+  it("rend le numéro des notifications à une fiche sans aucun droit", async () => {
+    const { versions } = around();
+
+    const view = await versions.execute(new GetVersionsQuery(null, ["staff-notifications"], []));
+
+    expect(view.versions).toEqual({ "staff-notifications": 500 });
   });
 });
 
@@ -139,14 +150,15 @@ describe("GetVersionsHandler — une fenêtre par sujet", () => {
     await settle();
 
     expect(cache.stored.map((one) => Object.keys(one.card.subjects))).toEqual([
-      ["companies", "orders-all", "catalog-admin", "pim"],
-      ["orders-all", "catalog-admin"],
+      ["companies", "orders-all", "catalog-admin", "pim", "staff-notifications"],
+      ["orders-all", "catalog-admin", "staff-notifications"],
     ]);
     expect(Object.keys(cache.cards.get(GLOBAL_SCOPE)?.subjects ?? {})).toEqual([
       "companies",
       "orders-all",
       "catalog-admin",
       "pim",
+      "staff-notifications",
     ]);
   });
 

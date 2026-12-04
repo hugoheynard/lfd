@@ -17,6 +17,8 @@ import { PimVersionSource } from "../pim/changes/application/pim-version.source.
 import { PimChangesModule } from "../pim/changes/pim-changes.module.js";
 import { ProductionDayVersionSource } from "../production/day/production-day.module.js";
 import { ProductionModule } from "../production/production.module.js";
+import { StaffNotificationsVersionSource } from "../staff/notifications/application/staff-notifications-version.source.js";
+import { StaffNotificationsModule } from "../staff/notifications/staff-notifications.module.js";
 
 /**
  * **Le registre des sujets de version, relié** (`version-par-journee.md`, D8 ;
@@ -43,6 +45,7 @@ import { ProductionModule } from "../production/production.module.js";
     ProductionModule,
     DeliveryModule,
     PimChangesModule,
+    StaffNotificationsModule,
     DayVersionsModule,
   ],
   providers: [
@@ -69,13 +72,15 @@ import { ProductionModule } from "../production/production.module.js";
         allOrders: AllOrdersVersionSource,
         catalogAdmin: CatalogAdminVersionSource,
         pim: PimVersionSource,
-      ) => new VersionRegistry(days, [companies, allOrders, catalogAdmin, pim]),
+        notifications: StaffNotificationsVersionSource,
+      ) => new VersionRegistry(days, [companies, allOrders, catalogAdmin, pim, notifications]),
       inject: [
         DayVersionRegistry,
         CompaniesVersionSource,
         AllOrdersVersionSource,
         CatalogAdminVersionSource,
         PimVersionSource,
+        StaffNotificationsVersionSource,
       ],
     },
   ],

@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import type { GlobalVersionSubject, StaffPermission } from '@lfd/contracts';
+import { EVERY_STAFF, type GlobalVersionSubject, type VersionReaders } from '@lfd/contracts';
 
 import { PermissionsStore } from '../../auth/permissions.store';
 import { VersionWatcher } from './version-watcher';
@@ -10,13 +10,12 @@ import { VersionWatcher } from './version-watcher';
  * que le serveur ne lui rendrait pas. `pim` s'ouvre à qui lit une part du
  * référentiel (`le-cache-du-back-office.md`, § 5.3).
  */
-const SUBJECT_PERMISSIONS: Readonly<
-  Record<GlobalVersionSubject, readonly [StaffPermission, ...StaffPermission[]]>
-> = {
+const SUBJECT_PERMISSIONS: Readonly<Record<GlobalVersionSubject, VersionReaders>> = {
   companies: ['b2b_companies:read'],
   'orders-all': ['b2b_orders:read'],
   'catalog-admin': ['lfc_catalog:read'],
   pim: ['pim_catalog:read', 'pim_tax:read', 'pim_settings:read', 'allergen_matrix:read'],
+  'staff-notifications': EVERY_STAFF,
 };
 
 /**
@@ -33,9 +32,10 @@ export function watchGlobalSubjects(
   const permissions = inject(PermissionsStore);
   inject(VersionWatcher).watch({
     subjects: () =>
-      subjects.filter((subject) =>
-        SUBJECT_PERMISSIONS[subject].some((permission) => permissions.can(permission)),
-      ),
+      subjects.filter((subject) => {
+        const readers = SUBJECT_PERMISSIONS[subject];
+        return readers === EVERY_STAFF || readers.some((permission) => permissions.can(permission));
+      }),
     reload,
     ...(held === undefined ? {} : { held }),
   });

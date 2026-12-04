@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import type { StaffPermission } from "./staff-access.js";
 import { DAY_JOURNALS, type DayJournal, isDayJournal, serviceDaySchema } from "./day-version.js";
 
 /**
@@ -29,10 +30,28 @@ import { DAY_JOURNALS, type DayJournal, isDayJournal, serviceDaySchema } from ".
  *   (`public.catalog_admin_change`), sous `lfc_catalog:read` ;
  * - `pim` — le référentiel (`pim.pim_change`), sous `pim_catalog:read`,
  *   `pim_tax:read`, `pim_settings:read` ou `allergen_matrix:read` : le numéro
- *   ne dit qu'« un changement a eu lieu », chaque contenu garde sa route.
+ *   ne dit qu'« un changement a eu lieu », chaque contenu garde sa route ;
+ * - `staff-notifications` — la cloche (`public.staff_notification`), ouverte à
+ *   tout le staff ({@link EVERY_STAFF}) : le numéro ne dit que « une
+ *   notification est arrivée ou a été lue », et chaque fil garde son mur.
  */
-export const GLOBAL_VERSION_SUBJECTS = ["companies", "orders-all", "catalog-admin", "pim"] as const;
+export const GLOBAL_VERSION_SUBJECTS = [
+  "companies",
+  "orders-all",
+  "catalog-admin",
+  "pim",
+  "staff-notifications",
+] as const;
 export type GlobalVersionSubject = (typeof GLOBAL_VERSION_SUBJECTS)[number];
+
+/**
+ * Les lecteurs d'un sujet que toute fiche staff résolue peut suivre, sans
+ * droit particulier — la cloche, que chacun a.
+ */
+export const EVERY_STAFF = "every-staff" as const;
+
+/** Qui suit un sujet : au moins un droit parmi une liste, ou tout le staff. */
+export type VersionReaders = readonly [StaffPermission, ...StaffPermission[]] | typeof EVERY_STAFF;
 
 /** Tous les sujets du fil : les journaux de journée, puis les sujets globaux. */
 export const VERSION_SUBJECTS = [...DAY_JOURNALS, ...GLOBAL_VERSION_SUBJECTS] as const;

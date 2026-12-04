@@ -34,6 +34,7 @@ describe("VersionRegistry — les sujets, journaliers et globaux", () => {
       "orders-all",
       "catalog-admin",
       "pim",
+      "staff-notifications",
     ]);
     expect(registry.subjectsOf("2030-03-12").map((one) => one.subject)).toEqual([
       "orders",
@@ -55,6 +56,7 @@ describe("VersionRegistry — les sujets, journaliers et globaux", () => {
       "orders-all": 15_000,
       "catalog-admin": 15_000,
       pim: 30_000,
+      "staff-notifications": 15_000,
     });
   });
 

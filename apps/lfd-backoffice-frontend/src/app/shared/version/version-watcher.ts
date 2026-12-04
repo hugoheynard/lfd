@@ -22,6 +22,7 @@ const GLOBAL_SUBJECTS: Readonly<Record<GlobalVersionSubject, true>> = {
   'orders-all': true,
   'catalog-admin': true,
   pim: true,
+  'staff-notifications': true,
 };
 
 function isGlobal(subject: VersionSubject): boolean {

@@ -1,5 +1,8 @@
 import { Global, Module } from "@nestjs/common";
 
+import { StaffNotificationsVersionSource } from "./application/staff-notifications-version.source.js";
+import { StaffNotificationsVersionReader } from "./domain/ports/staff-notifications-version.reader.js";
+import { PrismaStaffNotificationsVersionReader } from "./infrastructure/prisma-staff-notifications-version.reader.js";
 import { MarkMyNotificationReadHandler } from "./application/commands/mark-my-notification-read.handler.js";
 import { MarkNotificationReadHandler } from "./application/commands/mark-notification-read.handler.js";
 import { SubscribeStaffPushHandler } from "./application/commands/subscribe-staff-push.handler.js";
@@ -92,7 +95,12 @@ import { PrismaStaffNoticeTargetsReader } from "./infrastructure/prisma-staff-no
     { provide: StaffNoticeRecipients, useClass: PrismaStaffNoticeRecipients },
     SetStaffNoticeAudienceHandler,
     ListStaffNoticeAudiencesHandler,
+    {
+      provide: StaffNotificationsVersionReader,
+      useClass: PrismaStaffNotificationsVersionReader,
+    },
+    StaffNotificationsVersionSource,
   ],
-  exports: [StaffNotifier, StaffNoticeRecipients],
+  exports: [StaffNotifier, StaffNoticeRecipients, StaffNotificationsVersionSource],
 })
 export class StaffNotificationsModule {}

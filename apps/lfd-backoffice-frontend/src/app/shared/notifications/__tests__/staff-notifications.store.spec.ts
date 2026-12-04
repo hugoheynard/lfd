@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type {
   StaffNotificationsSummary,
@@ -11,6 +11,8 @@ import { PermissionsStore } from '../../../auth/permissions.store';
 import { MyStaffNotificationsService } from '../my-staff-notifications.service';
 import { StaffNotificationsService } from '../staff-notifications.service';
 import { StaffNotificationsStore } from '../staff-notifications.store';
+import type { VersionWatch } from '../../version/version-watcher';
+import { VersionWatcher } from '../../version/version-watcher';
 
 /** Les droits de la personne connectée, déjà lus. */
 function permissionsOf(...held: readonly StaffPermission[]) {
@@ -22,57 +24,52 @@ function permissionsOf(...held: readonly StaffPermission[]) {
 
 const NOTHING: StaffNotificationsSummary = { unread: 0, notifications: [] };
 
-let visibility: DocumentVisibilityState = 'visible';
+/** Le veilleur des versions, réduit à ce que la cloche lui confie. */
+function watcherDouble() {
+  const watches: VersionWatch[] = [];
+  return {
+    watches,
+    double: { watch: (spec: VersionWatch) => void watches.push(spec) } satisfies Pick<
+      VersionWatcher,
+      'watch'
+    >,
+  };
+}
 
-describe('la cloche de l’équipe', () => {
+describe('la cloche suit la porte des versions', () => {
   beforeEach(() => {
-    vi.useFakeTimers();
-    visibility = 'visible';
-    Object.defineProperty(document, 'visibilityState', {
-      configurable: true,
-      get: () => visibility,
-    });
     TestBed.resetTestingModule();
   });
 
-  afterEach(() => {
-    TestBed.resetTestingModule();
-    vi.useRealTimers();
-  });
-
-  function brancher(): ReturnType<typeof vi.fn> {
+  function brancher() {
     const summary = vi.fn(async () => ({ notifications: [] }));
+    const watcher = watcherDouble();
     TestBed.configureTestingModule({
       providers: [
         { provide: StaffNotificationsService, useValue: { summary } },
         { provide: MyStaffNotificationsService, useValue: { summary: async () => NOTHING } },
         { provide: PermissionsStore, useValue: permissionsOf('staff_notifications:read') },
+        { provide: VersionWatcher, useValue: watcher.double },
       ],
     });
     TestBed.inject(StaffNotificationsStore);
-    return summary;
+    return { summary, watches: watcher.watches };
   }
 
   /**
-   * Régression 2026-09-28 : la cloche relisait toutes les 60 s même onglet
-   * caché — un back-office oublié interrogeait la base toute la nuit.
+   * Régression 2026-12-04 : chaque onglet relisait ses deux fils toutes les
+   * minutes — quatre lectures de la table par onglet et par minute.
    */
-  it('ne relit pas un onglet caché', async () => {
-    const summary = brancher();
-    await vi.advanceTimersByTimeAsync(0);
-    visibility = 'hidden';
-
-    await vi.advanceTimersByTimeAsync(10 * 60_000);
+  it('lit une fois à l’ouverture, puis seulement quand le numéro change', async () => {
+    const { summary, watches } = brancher();
+    await Promise.resolve();
 
     expect(summary).toHaveBeenCalledTimes(1);
-  });
+    expect(watches.map((one) => one.subjects)).toEqual([['staff-notifications']]);
 
-  it('relit chaque minute tant que l’onglet est visible', async () => {
-    const summary = brancher();
+    await watches[0]?.reload();
 
-    await vi.advanceTimersByTimeAsync(3 * 60_000);
-
-    expect(summary).toHaveBeenCalledTimes(4);
+    expect(summary).toHaveBeenCalledTimes(2);
   });
 });
 
@@ -130,6 +127,7 @@ describe('la cloche, deux fils', () => {
         { provide: StaffNotificationsService, useValue: shared },
         { provide: MyStaffNotificationsService, useValue: mine },
         { provide: PermissionsStore, useValue: permissionsOf(...held) },
+        { provide: VersionWatcher, useValue: watcherDouble().double },
       ],
     });
     return { store: TestBed.inject(StaffNotificationsStore), calls };

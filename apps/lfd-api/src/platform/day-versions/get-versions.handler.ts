@@ -1,4 +1,5 @@
 import {
+  EVERY_STAFF,
   hasStaffPermission,
   isDayJournal,
   type VersionSubject,
@@ -39,11 +40,13 @@ export class GetVersionsHandler implements IQueryHandler<GetVersionsQuery, Versi
   ) {}
 
   async execute(query: GetVersionsQuery): Promise<VersionsView> {
-    const permitted = query.subjects.filter((subject) =>
-      this.registry
-        .readersOf(subject)
-        .some((permission) => hasStaffPermission(query.permissions, permission)),
-    );
+    const permitted = query.subjects.filter((subject) => {
+      const readers = this.registry.readersOf(subject);
+      return (
+        readers === EVERY_STAFF ||
+        readers.some((permission) => hasStaffPermission(query.permissions, permission))
+      );
+    });
     const nothing: ScopeVersionsMap = {};
     const [daily, global] = await Promise.all([
       this.dayVersions(query.serviceDay, permitted),

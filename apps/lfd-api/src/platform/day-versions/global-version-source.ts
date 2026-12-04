@@ -1,4 +1,4 @@
-import type { GlobalVersionSubject, StaffPermission } from "@lfd/contracts";
+import type { GlobalVersionSubject, VersionReaders } from "@lfd/contracts";
 
 /**
  * **Une source de numéro global** — un sujet dont le numéro ne dépend d'aucune
@@ -13,7 +13,7 @@ export abstract class GlobalVersionSource {
   abstract readonly subject: GlobalVersionSubject;
 
   /** L'une suffit. Jamais vide : une source sans droit serait ouverte à tout le staff. */
-  abstract readonly readers: readonly [StaffPermission, ...StaffPermission[]];
+  abstract readonly readers: VersionReaders;
 
   /** La fenêtre pendant laquelle un numéro rangé se sert sans relire la base. */
   abstract readonly freshMs: number;

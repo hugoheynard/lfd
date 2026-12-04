@@ -1,4 +1,10 @@
-import type { DayJournal, GlobalVersionSubject, StaffPermission } from "@lfd/contracts";
+import {
+  type DayJournal,
+  EVERY_STAFF,
+  type GlobalVersionSubject,
+  type StaffPermission,
+  type VersionReaders,
+} from "@lfd/contracts";
 
 import { ScriptedCallDeadline } from "../../cache-calls/__tests__/cache-call-doubles.js";
 import { FixedStopwatch, RecordingTimings } from "../../metrics/__tests__/metrics-doubles.js";
@@ -113,7 +119,7 @@ export class RecordingGlobalSource extends GlobalVersionSource {
 
   constructor(
     readonly subject: GlobalVersionSubject,
-    readonly readers: readonly [StaffPermission, ...StaffPermission[]],
+    readonly readers: VersionReaders,
     readonly freshMs: number,
     public version: number,
   ) {
@@ -130,6 +136,7 @@ export const COMPANIES_FRESH_MS = 30_000;
 export const ALL_ORDERS_FRESH_MS = 15_000;
 export const CATALOG_ADMIN_FRESH_MS = 15_000;
 export const PIM_FRESH_MS = 30_000;
+export const STAFF_NOTIFICATIONS_FRESH_MS = 15_000;
 
 export function globalSources(): Record<GlobalVersionSubject, RecordingGlobalSource> {
   return {
@@ -156,6 +163,12 @@ export function globalSources(): Record<GlobalVersionSubject, RecordingGlobalSou
       ["pim_catalog:read", "pim_tax:read", "pim_settings:read", "allergen_matrix:read"],
       PIM_FRESH_MS,
       400,
+    ),
+    "staff-notifications": new RecordingGlobalSource(
+      "staff-notifications",
+      EVERY_STAFF,
+      STAFF_NOTIFICATIONS_FRESH_MS,
+      500,
     ),
   };
 }

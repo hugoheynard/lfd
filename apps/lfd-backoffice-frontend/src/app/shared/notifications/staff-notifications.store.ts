@@ -3,12 +3,9 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import type { StaffNotificationView } from '@lfd/contracts';
 
 import { PermissionsStore } from '../../auth/permissions.store';
-import { refreshWhileVisible } from '../periodic-refresh';
+import { VersionWatcher } from '../version/version-watcher';
 import { MyStaffNotificationsService } from './my-staff-notifications.service';
 import { StaffNotificationsService } from './staff-notifications.service';
-
-/** Rythme de relance du compteur. Une cloche n'est pas du temps réel. */
-const POLL_MS = 60_000;
 
 /**
  * L'**état** de la cloche — une seule copie pour toute l'app.
@@ -53,10 +50,13 @@ export class StaffNotificationsStore {
 
   constructor() {
     void this.refresh();
-    // 🔴 Onglet visible seulement, et tout de suite au retour (2026-09-28) : la
-    // cloche relisait toutes les 60 s même onglet caché — un back-office
-    // oublié derrière une autre fenêtre interrogeait la base toute la nuit.
-    refreshWhileVisible(() => this.refresh(), POLL_MS);
+    // La cloche suit le numéro `staff-notifications` de la porte des versions,
+    // déjà interrogée par l'onglet : elle ne relit ses deux fils que s'il a
+    // changé, ou au filet du veilleur. Onglet caché : rien ne part.
+    inject(VersionWatcher).watch({
+      subjects: ['staff-notifications'],
+      reload: () => this.refresh(),
+    });
   }
 
   async refresh(): Promise<void> {
