@@ -157,8 +157,10 @@ describe('grantGroups', () => {
    * (comptabilite/facturation/le-pointage-et-les-rattrapages.md).
    * 87 le même jour : `b2b_accounting_adjustments_approval` et
    * `b2b_accounting_adjustments_self_approval`, la validation à deux (§ 29).
+   * 88 le 2026-12-04 : `invoicing_v1_conversion`, la conversion des factures v1
+   * (comptabilite/facturation/plan-conversion-au-back-office.md).
    */
   it('compte les domaines du catalogue', () => {
-    expect(RESOURCE_COUNT).toBe(87);
+    expect(RESOURCE_COUNT).toBe(88);
   });
 });

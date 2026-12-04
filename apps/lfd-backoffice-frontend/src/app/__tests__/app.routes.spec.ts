@@ -95,6 +95,8 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   'comptabilite/factures/:id': null,
   // Le prélèvement d'essai et nos établissements (2026-10-22, plan-prelevement-d-essai.md).
   'comptabilite/prelevement-d-essai': 'collection_test:read',
+  // La conversion des factures v1 (2026-12-04, plan-conversion-au-back-office.md).
+  'comptabilite/conversion-des-factures': 'invoicing_v1_conversion:read',
   'comptabilite/nos-etablissements': 'collection_test:read',
   // Le lien de paiement d'essai (doc payment/les-liens-de-paiement.md, § 4 bis), son propre droit.
   'comptabilite/lien-de-paiement-d-essai': 'pay_link_test:read',
