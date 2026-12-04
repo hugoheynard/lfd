@@ -109,7 +109,7 @@ const PAGINATOR_LABELS: FoldPaginatorLabels = {
  */
 const TABS: readonly FoldTabItem<OrdersPageTab>[] = [
   { key: 'orders', label: 'Commandes', icon: 'shopping-cart' },
-  { key: 'drafts', label: 'Brouillons', icon: 'edit' },
+  { key: 'drafts', label: 'Brouillons de l’équipe', icon: 'edit' },
   { key: 'abandoned_attempts', label: 'Tentatives abandonnées', icon: 'credit-card' },
   { key: 'open_carts', label: 'Paniers en cours', icon: 'shopping-cart' },
 ];
