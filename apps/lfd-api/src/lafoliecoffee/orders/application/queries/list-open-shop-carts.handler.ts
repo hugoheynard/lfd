@@ -39,23 +39,30 @@ export class ListOpenShopCartsHandler implements IQueryHandler<
       ),
       this.catalog.resolveMany(skus, staffViewer("pro")),
     ]);
-    return carts.map((cart) => {
-      const company = owners.companies.get(cart.companyId) ?? null;
-      return {
-        cartId: cart.cartId,
-        companyId: cart.companyId,
-        companyName: company?.name ?? null,
-        companyReference: company?.reference ?? null,
-        personName: owners.persons.get(cart.userId) ?? null,
-        lines: cart.lines.map((line) => ({
-          sku: line.sku,
-          name: items.get(line.sku)?.name ?? null,
-          quantity: line.quantity,
-          ...(line.saleUnit === undefined ? {} : { saleUnit: line.saleUnit }),
-        })),
-        lineCount: cart.lines.length,
-        savedAt: cart.savedAt.toISOString(),
-      };
+    // Une société absente des propriétaires est supprimée (archivée) : son
+    // panier ne se montre pas, comme le compte lui-même.
+    return carts.flatMap((cart) => {
+      const company = owners.companies.get(cart.companyId);
+      if (company === undefined) {
+        return [];
+      }
+      return [
+        {
+          cartId: cart.cartId,
+          companyId: cart.companyId,
+          companyName: company.name,
+          companyReference: company.reference,
+          personName: owners.persons.get(cart.userId) ?? null,
+          lines: cart.lines.map((line) => ({
+            sku: line.sku,
+            name: items.get(line.sku)?.name ?? null,
+            quantity: line.quantity,
+            ...(line.saleUnit === undefined ? {} : { saleUnit: line.saleUnit }),
+          })),
+          lineCount: cart.lines.length,
+          savedAt: cart.savedAt.toISOString(),
+        },
+      ];
     });
   }
 }

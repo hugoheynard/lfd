@@ -109,7 +109,7 @@ describe("ListOpenShopCartsHandler", () => {
     ]);
   });
 
-  it("rend null, jamais un nom inventé, pour une société ou une personne inconnue", async () => {
+  it("écarte le panier d'une société supprimée, absente des propriétaires", async () => {
     const handler = new ListOpenShopCartsHandler(
       new ListedCarts([
         {
@@ -124,11 +124,7 @@ describe("ListOpenShopCartsHandler", () => {
       catalog(),
     );
 
-    const [cart] = await handler.execute();
-
-    expect(cart?.companyName).toBeNull();
-    expect(cart?.companyReference).toBeNull();
-    expect(cart?.personName).toBeNull();
+    expect(await handler.execute()).toEqual([]);
   });
 
   it("nomme toute la liste en une lecture des propriétaires et une du catalogue", async () => {

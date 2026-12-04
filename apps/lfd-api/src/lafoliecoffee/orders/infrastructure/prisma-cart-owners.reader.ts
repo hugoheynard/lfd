@@ -18,7 +18,8 @@ export class PrismaCartOwnersReader extends CartOwnersReader {
   async ownersOf(companyIds: readonly string[], userIds: readonly string[]): Promise<CartOwners> {
     const [companies, users] = await Promise.all([
       this.prisma.company.findMany({
-        where: { id: { in: [...new Set(companyIds)] } },
+        // Un compte supprimé sort des vues du staff : ses paniers aussi.
+        where: { id: { in: [...new Set(companyIds)] }, archivedAt: null },
         select: { id: true, reference: true, raisonSociale: true, enseigne: true },
       }),
       this.prisma.user.findMany({
