@@ -69,7 +69,7 @@ class FakeOrders {
   }
 }
 
-async function open(url: string, orders: FakeOrders) {
+async function open(url: string, orders: FakeOrders, openCarts: readonly unknown[] = []) {
   TestBed.configureTestingModule({
     providers: [
       provideRouter(
@@ -82,7 +82,7 @@ async function open(url: string, orders: FakeOrders) {
       { provide: AdminOrdersService, useValue: orders },
       { provide: SitePaletteService, useValue: { palette: () => Promise.resolve({ sites: [] }) } },
       { provide: OrderDraftsService, useValue: { list: () => Promise.resolve([]) } },
-      { provide: OpenShopCartsService, useValue: { list: () => Promise.resolve([]) } },
+      { provide: OpenShopCartsService, useValue: { list: () => Promise.resolve(openCarts) } },
     ],
   });
   const harness = await RouterTestingHarness.create();
@@ -304,6 +304,21 @@ describe('OrdersListPage — la liste de toutes les commandes', () => {
     expect(root(harness).querySelector('app-open-shop-carts-list')).not.toBeNull();
     expect(root(harness).querySelector('[data-filter="q"]')).toBeNull();
     expect(orders.calls.length).toBe(before);
+  });
+
+  it('la pastille « Paniers en cours » compte les paniers, et se tait à zéro', async () => {
+    const badgeOf = (harness: RouterTestingHarness) =>
+      (
+        harness.fixture.debugElement.query(By.css('[data-tabs="view"]')).componentInstance as {
+          tabs: () => readonly { key: string; badge?: number | null }[];
+        }
+      )
+        .tabs()
+        .find((tab) => tab.key === 'open_carts')?.badge ?? null;
+
+    expect(badgeOf(await open('/commandes', new FakeOrders(), [{}, {}, {}]))).toBe(3);
+    TestBed.resetTestingModule();
+    expect(badgeOf(await open('/commandes', new FakeOrders()))).toBeNull();
   });
 
   it('dit son propre vide, et « Retirer les filtres » garde l’onglet', async () => {
