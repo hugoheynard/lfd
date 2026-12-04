@@ -287,6 +287,12 @@ jobs:
           # ROUTE_PLANNER_URL. Absents, « Mesurer » se dit non configuré.
           DIAGNOSTIC_SECRET: ${{ secrets.DIAGNOSTIC_SECRET }}
           DIAGNOSTIC_BASE_URL: ${{ vars.DIAGNOSTIC_BASE_URL || 'https://lafoliecoffee.info/api/lfd' }}
+          # L'adresse d'envoi de Sentry (erreurs et traces de l'API) : la MÊME
+          # variable GitHub que lisent les deux fronts — un seul projet Sentry,
+          # chaque application s'y distingue. Une VARIABLE : un DSN n'ouvre
+          # qu'un envoi. Vide, rien n'est posé et Sentry reste éteint ; une
+          # fois posée, la retirer de GitHub ne la retire pas du Worker.
+          SENTRY_DSN: ${{ vars.SENTRY_DSN }}
         run: |
           for name in DATABASE_LFD_URL \
                       AUTH0_DOMAIN AUTH0_AUDIENCE AUTH0_ADMIN_AUDIENCE \
@@ -310,7 +316,8 @@ jobs:
                       VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY VAPID_SUBJECT \
                       RECOMPUTE_TOKEN \
                       FIELD_ENCRYPTION_KEY BAN_GEOCODER_URL ROUTE_PLANNER_URL ROUTE_PLANNER_TOKEN \
-                      CATALOGUE_SNAPSHOT_MEMORY DIAGNOSTIC_SECRET DIAGNOSTIC_BASE_URL; do
+                      CATALOGUE_SNAPSHOT_MEMORY DIAGNOSTIC_SECRET DIAGNOSTIC_BASE_URL \
+                      SENTRY_DSN; do
             value="${!name}"
             if [ -n "$value" ]; then
               if ! printf '%s' "$value" | pnpm exec wrangler secret put "$name"; then

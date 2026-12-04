@@ -1,8 +1,11 @@
-# Sentry — erreurs et traces de l'API
+# Sentry — erreurs et traces de l'API et des fronts
 
 ## En bref
 
-Sentry reçoit deux choses de l'API :
+Un seul projet Sentry (`node-nestjs`, région UE) reçoit l'API et les deux
+fronts ; chaque front s'y distingue par l'étiquette `front`.
+
+De l'API, deux choses :
 
 - **les erreurs 500** (technique ou inconnue), avec leur route et leur pile ;
 - **une trace par requête**, où chaque requête à la base est rattachée à la
@@ -17,21 +20,29 @@ flowchart LR
   P -- un span par requête --> S
 ```
 
-Sans la variable `SENTRY_DSN`, rien ne part : Sentry reste éteint, en local
-comme en production.
+Des fronts (back-office et boutique) : les erreurs JavaScript, et 5 % des
+traces de navigation. Le SDK ne se télécharge qu'après le premier rendu, et
+jamais sans DSN.
+
+Sans `SENTRY_DSN`, rien ne part : Sentry reste éteint, en local comme en
+production.
 
 ## Allumer, éteindre
 
-- **Allumer** : poser le secret sur le Worker de l'API, puis redéployer (une
-  variable posée demande une image neuve) :
+- **Allumer** : poser la **variable** GitHub `SENTRY_DSN` du dépôt, puis
+  redéployer l'API et les deux fronts. Le déploiement de l'API la pose sur le
+  Worker (`deploy_lfd_api.yml`), ceux des fronts l'écrivent dans leur build.
 
   ```bash
-  wrangler secret put SENTRY_DSN --config apps/lfd-api/wrangler.jsonc
+  gh variable set SENTRY_DSN --body "<le DSN>"
   ```
 
   Le DSN se lit dans Sentry : projet `node-nestjs` → Client Keys (DSN).
 
-- **Éteindre** : retirer le secret et redéployer.
+- **Éteindre** : vider la variable et redéployer les fronts ; pour l'API, la
+  retirer de GitHub ne la retire pas du Worker :
+  `wrangler secret delete SENTRY_DSN --config apps/lfd-api/wrangler.jsonc`,
+  puis redéployer.
 
 ## Partie technique
 
@@ -51,6 +62,9 @@ comme en production.
 - `AppErrorFilter` appelle `captureException` sur les 500 ; Sentry éteint,
   l'appel ne fait rien.
 - `container/worker.ts` transmet `SENTRY_DSN` au container (`RUNTIME_KEYS`).
+- Les fronts passent par `provideSentry` (`packages/front-ops/src/sentry.ts`) :
+  SDK chargé à la demande, erreurs d'avant son arrivée gardées en file,
+  `sendDefaultPii: false`, utilisateur et corps de requête retirés.
 - Côté Sentry (projet `node-nestjs`, région UE) : nettoyage des données côté
   serveur et filtres par défaut actifs, stockage des adresses IP bloqué.
 
@@ -58,4 +72,5 @@ comme en production.
 
 - Inscrire Sentry au registre RGPD (`documentation/legal/rgpd-registre.json`)
   comme sous-traitant, avant d'allumer en production.
-- Les deux fronts ne sont pas encore branchés.
+- Téléverser les _source maps_ des fronts au build, sans quoi leurs piles
+  restent minifiées.
