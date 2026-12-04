@@ -1,0 +1,69 @@
+<h2 class="title">Qui consomme la base</h2>
+
+@if (report(); as report) {
+  <p class="lead">
+    {{ total() | number: '1.0-1' }} opérations/min, soit ≈ {{ perMonth() | number: '1.0-0' }} par
+    mois au même régime — compté par cette instance depuis
+    {{ report.since | date: 'd MMM, HH:mm' }}.
+  </p>
+
+  <div class="tables">
+    <table class="rates">
+      <caption class="sr-only">
+        Opérations par schéma Postgres.
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Schéma</th>
+          <th scope="col" class="num">/min</th>
+          <th scope="col" class="num">/mois</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of schemas(); track row.name) {
+          <tr>
+            <th scope="row" class="name">
+              <span class="share" [style.width.%]="row.share * 100" aria-hidden="true"></span>
+              <span class="label">{{ row.name }}</span>
+            </th>
+            <td class="num">{{ row.perMinute | number: '1.0-1' }}</td>
+            <td class="num">{{ row.perMonth | number: '1.0-0' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <table class="rates">
+      <caption class="sr-only">
+        Les modèles les plus sollicités.
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Modèle</th>
+          <th scope="col" class="num">/min</th>
+          <th scope="col" class="num">/mois</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of models(); track row.name) {
+          <tr>
+            <th scope="row" class="name">
+              <span class="share" [style.width.%]="row.share * 100" aria-hidden="true"></span>
+              <span class="schema">{{ row.schema }}</span>
+              <span class="label">{{ row.name }}</span>
+            </th>
+            <td class="num">{{ row.perMinute | number: '1.0-1' }}</td>
+            <td class="num">{{ row.perMonth | number: '1.0-0' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <p class="foot">
+    Prisma facture l'appel ORM, pas l'instruction SQL. Avec plusieurs conteneurs, chacun compte sa
+    part ; le compte repart de zéro à chaque redémarrage.
+  </p>
+} @else {
+  <p class="empty">Rien de compté pour l'instant sur cette instance.</p>
+}

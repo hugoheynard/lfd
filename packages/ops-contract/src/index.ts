@@ -8,7 +8,14 @@ export { lifecycleEventSchema, lifecycleEventKindSchema } from "./event.js";
 export type { LifecycleEvent, LifecycleEventKind } from "./event.js";
 
 export { HEALTH_REASONS, isHealthReason } from "./health.js";
-export type { HealthReason, NodeReading, NodeHealth, EcosystemHealth } from "./health.js";
+export type {
+  HealthReason,
+  NodeReading,
+  NodeHealth,
+  EcosystemHealth,
+  DatabaseOperationsReport,
+  DatabaseOperationsRate,
+} from "./health.js";
 
 export type { CacheCallReport, CacheOutcomeView, CacheReport } from "./cache.js";
 export type {

@@ -27,6 +27,7 @@ import { Capabilities, type CapabilitiesState } from '../capabilities/capabiliti
 import { CacheBoard } from '../cache-board/cache-board';
 import { CacheOutcomes } from '../cache-outcomes/cache-outcomes';
 import { ChargeTable } from '../charge-table/charge-table';
+import { DatabaseOperations } from '../database-operations/database-operations';
 import { DeadLetters } from '../dead-letters/dead-letters';
 import { MediaThresholds } from '../media-thresholds/media-thresholds';
 import { PricingProbe } from '../pricing-probe/pricing-probe';
@@ -77,6 +78,7 @@ const TABS: readonly FoldTabItem<SanteTab>[] = [
     CacheOutcomes,
     Capabilities,
     ChargeTable,
+    DatabaseOperations,
     DatePipe,
     DeadLetters,
     DecimalPipe,

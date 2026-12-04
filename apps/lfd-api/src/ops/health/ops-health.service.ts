@@ -17,6 +17,8 @@ import { TrafficReader } from "../traffic/traffic-reader.port.js";
 import { TOPOLOGY } from "../topology/topology.js";
 import { Auth0ReadingsReader } from "./auth0-readings.reader.js";
 import { DatabaseReadingsReader } from "./database-readings.reader.js";
+import { databaseOperationsReport } from "./database-operations-report.js";
+import { SchemaOpsCounter } from "../../platform/database/schema-ops.counter.js";
 import { MailReadingsReader } from "./mail-readings.reader.js";
 import { MailBacklogReadings } from "./mail-backlog-readings.port.js";
 import { mailBacklogReadings } from "./mail-backlog-readings.js";
@@ -95,6 +97,7 @@ export class OpsHealthService {
     private readonly caches: CacheOutcomeReader,
     private readonly timings: TimingWindowReader,
     private readonly clock: Clock,
+    private readonly operations: SchemaOpsCounter,
   ) {}
 
   async read(): Promise<EcosystemHealth> {
@@ -212,6 +215,8 @@ export class OpsHealthService {
         ),
         ...this.dayVersionsCalls(),
       ],
+      // Mémoire de cette instance : qui consomme la base, par schéma et par modèle.
+      databaseOperations: databaseOperationsReport(this.operations),
     };
   }
 

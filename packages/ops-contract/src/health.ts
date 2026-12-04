@@ -123,4 +123,32 @@ export interface EcosystemHealth {
    * d'avant ne le rend pas. Vide quand rien n'a été appelé sur la fenêtre.
    */
   readonly cacheCalls?: readonly CacheCallReport[];
+  /**
+   * Les opérations facturées par Prisma, comptées par CETTE instance depuis
+   * son démarrage : par schéma, et les modèles les plus sollicités.
+   * Facultatif : une API d'avant ne le rend pas, et `null` tant que rien n'a
+   * été compté depuis plus d'une seconde.
+   */
+  readonly databaseOperations?: DatabaseOperationsReport | null;
+}
+
+/** Ce que consomme la base, au régime observé depuis `since`. */
+export interface DatabaseOperationsReport {
+  /** La première opération comptée par l'instance (ISO). */
+  readonly since: string;
+  readonly schemas: readonly DatabaseOperationsRate[];
+  /** Les modèles les plus sollicités, du plus au moins gourmand. */
+  readonly models: readonly DatabaseOperationsRate[];
+}
+
+/**
+ * Une ligne de la répartition. `name` est un schéma Postgres, un modèle
+ * Prisma, ou « SQL brut » pour ce qui ne passe par aucun modèle.
+ */
+export interface DatabaseOperationsRate {
+  readonly name: string;
+  /** Le schéma du modèle ; égal à `name` sur une ligne de schéma. */
+  readonly schema: string;
+  readonly operations: number;
+  readonly perMinute: number;
 }

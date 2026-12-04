@@ -133,6 +133,10 @@
         <app-charge-table [windows]="windows()" />
       </section>
 
+      <section aria-label="Opérations de la base">
+        <app-database-operations [report]="health()?.databaseOperations" />
+      </section>
+
       <!-- À côté du trafic : lui dit ce que ressent le client, réseau compris ;
        celle-ci ce que coûte le calcul des prix lui-même. -->
       <section aria-label="Temps de calcul des prix">
