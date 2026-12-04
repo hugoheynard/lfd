@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CONTAINER = join(HERE, "..");
 const CONFIG = join(HERE, "../../src/platform/config");
+const SENTRY_INSTRUMENT = join(HERE, "../../src/platform/observability/sentry-instrument.ts");
 const WORKFLOW = join(HERE, "../../../../.github/workflows/deploy_lfd_api.yml");
 
 /**
@@ -97,14 +98,16 @@ function forwardedKeys(): string[] {
  * Les noms que la configuration lit réellement.
  *
  * Lus dans la SOURCE et non importés : `env-readers.ts` est le seul endroit du
- * backend autorisé à toucher `process.env` (règle ESLint `no-restricted-properties`).
- * Ces deux fichiers sont donc exhaustifs — et une constante ajoutée dans une
+ * backend autorisé à toucher `process.env` (règle ESLint `no-restricted-properties`),
+ * avec le chargeur de Sentry, lu par `node --import` avant que la configuration
+ * existe. Ces fichiers sont donc exhaustifs — et une constante ajoutée dans une
  * table (`R2_SETTINGS`) compte autant qu'un appel direct.
  */
 function configuredKeys(): string[] {
-  const sources = ["env-readers.ts", "app-config.ts"].map((file) =>
-    readFileSync(join(CONFIG, file), "utf8"),
-  );
+  const sources = [
+    ...["env-readers.ts", "app-config.ts"].map((file) => join(CONFIG, file)),
+    SENTRY_INSTRUMENT,
+  ].map((path) => readFileSync(path, "utf8"));
   const names = sources.flatMap((source) =>
     [...source.matchAll(/"([A-Z][A-Z0-9_]{2,})"/g)].map((match) => match[1]!),
   );
