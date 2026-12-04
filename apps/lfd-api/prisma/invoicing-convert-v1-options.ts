@@ -1,32 +1,32 @@
 import { refuseNonLocalTarget } from "./local-target.js";
 
-/** Les deux modes de l'outil (`le-bloc-invoicing.md`, § 5.1). */
+/**
+ * Le seul mode de l'outil : `--dry-run`. La conversion elle-même se lance
+ * depuis le back-office, page Conversion des factures — un seul chemin
+ * d'écriture (`plan-conversion-au-back-office.md`, § 2.1).
+ */
 export interface ConversionOptions {
-  readonly mode: "dry-run" | "apply";
+  readonly mode: "dry-run";
   /** Le nom de la base distante, retapé ; `null` : cible locale seulement. */
   readonly production: string | null;
-  /** Où ressortir le logo archivé d'une pièce « logo changé » ; `null` : nulle part. */
-  readonly logoOut: string | null;
 }
 
-/** `--dry-run` ou `--apply`, l'un des deux exactement ; `--production <base>` et `--logo-out <dossier>` en option. */
+/** `--dry-run` obligatoire ; `--apply` est refusé ; `--production <base>` en option. */
 export function parseConversionArgs(args: readonly string[]): ConversionOptions {
-  const dryRun = args.includes("--dry-run");
-  const apply = args.includes("--apply");
-  if (dryRun === apply) {
-    throw new Error("Préciser --dry-run (relecture, rien n'est écrit) ou --apply, et un seul.");
+  if (args.includes("--apply")) {
+    throw new Error(
+      "--apply n'existe plus : la conversion se lance depuis le back-office, Comptabilité › Conversion des factures.",
+    );
+  }
+  if (!args.includes("--dry-run")) {
+    throw new Error("Préciser --dry-run (relecture, rien n'est écrit).");
   }
   const at = args.indexOf("--production");
   const production = at < 0 ? null : (args[at + 1] ?? "");
   if (production === "") {
     throw new Error("--production attend le nom exact de la base visée.");
   }
-  const out = args.indexOf("--logo-out");
-  const logoOut = out < 0 ? null : (args[out + 1] ?? "");
-  if (logoOut === "") {
-    throw new Error("--logo-out attend le dossier où ressortir les logos archivés.");
-  }
-  return { mode: dryRun ? "dry-run" : "apply", production, logoOut };
+  return { mode: "dry-run", production };
 }
 
 /** Une base distante n'est visée que si son nom est retapé à l'identique. */

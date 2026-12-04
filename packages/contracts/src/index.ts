@@ -4142,3 +4142,20 @@ export type {
   NewAccountReadinessView,
   NewAccountsReadinessView,
 } from "./new-accounts-readiness.js";
+export {
+  V1_CONVERSION_JOURNAL_MAX_PAGE_SIZE,
+  v1ConversionJournalQuerySchema,
+  v1ConversionReportSchema,
+  v1PieceLevelSchema,
+  v1PieceReportSchema,
+} from "./invoicing-v1-conversion.js";
+export type {
+  V1ConversionCalendarView,
+  V1ConversionJournalEntryView,
+  V1ConversionJournalPageView,
+  V1ConversionJournalQuery,
+  V1ConversionStateView,
+  V1DryRunView,
+  V1PieceLevel,
+  V1PieceReport,
+} from "./invoicing-v1-conversion.js";

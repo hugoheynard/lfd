@@ -3,6 +3,10 @@ import { Global, Module } from "@nestjs/common";
 import { AdminIssuedPiecesController } from "./invoice/http/admin-issued-pieces.controller.js";
 import { AdminInvoiceIssuerController } from "./issuer/http/admin-invoice-issuer.controller.js";
 import {
+  V1_CONVERSION_CONTROLLERS,
+  V1_CONVERSION_PROVIDERS,
+} from "./invoice/legacy-v1/conversion/v1-conversion.providers.js";
+import {
   INVOICING_HANDLERS,
   INVOICING_PORTS,
   INVOICING_CHANNEL_EXPORTS,
@@ -63,8 +67,18 @@ const READINGS = [
 
 @Global()
 @Module({
-  controllers: [AdminInvoiceIssuerController, AdminIssuedPiecesController],
-  providers: [...READINGS, ...INVOICING_PORTS, ...INVOICING_HANDLERS, ...INVOICING_CHANNEL_PORTS],
+  controllers: [
+    AdminInvoiceIssuerController,
+    AdminIssuedPiecesController,
+    ...V1_CONVERSION_CONTROLLERS,
+  ],
+  providers: [
+    ...READINGS,
+    ...INVOICING_PORTS,
+    ...INVOICING_HANDLERS,
+    ...INVOICING_CHANNEL_PORTS,
+    ...V1_CONVERSION_PROVIDERS,
+  ],
   exports: [...READINGS.map((reading) => reading.provide), ...INVOICING_CHANNEL_EXPORTS],
 })
 export class InvoicingModule {}

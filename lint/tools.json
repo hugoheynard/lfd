@@ -14,7 +14,7 @@
     {
       "name": "invoicing:convert-v1",
       "run": "pnpm --filter lfd-api invoicing:convert-v1",
-      "does": "Relit chaque facture au corps v1, la traduit en v2, la rend en mémoire et la compare à son PDF archivé (empreinte, sinon contenu). --dry-run n'écrit rien ; --apply convertit chaque pièce en v2 et l'inscrit au journal invoice_body_conversion, ou n'en convertit aucune si une seule n'est pas prouvée (--logo-out <dossier> ressort alors le logo archivé des pièces « logo changé »). Cible locale, ou --production <nom de la base> retapé, sur ordre de Hugo. Sortie 1 si une pièce n'est pas prouvée."
+      "does": "Relit chaque facture au corps v1, la traduit en v2, la rend en mémoire et la compare à son PDF archivé (empreinte, sinon contenu). --dry-run seulement, rien n'est écrit : la conversion se lance depuis le back-office (Comptabilité › Conversion des factures). Cible locale, ou --production <nom de la base> retapé. Sortie 1 si une pièce n'est pas prouvée."
     },
     {
       "name": "copy:digest",

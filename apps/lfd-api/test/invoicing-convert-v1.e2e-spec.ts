@@ -1,33 +1,26 @@
 /**
- * E2E — **la conversion des pièces v1** (`invoicing:convert-v1`, plan
+ * E2E — **la conversion des pièces v1**, ce que la base en garde (plan
  * `documentation/comptabilite/facturation/le-bloc-invoicing.md`, § 5.1).
  *
  * Deux pièces v1 sont posées comme l'émission les écrivait avant le corps
  * v2 : l'une avec son document rendu et archivé par la route du staff,
- * l'autre sans document. `--dry-run` les prouve sans rien écrire ; `--apply`
- * les convertit en v2, l'une prouvée par l'empreinte, l'autre « sans
- * document », et inscrit chacune au journal. `invoice_immutable` n'admet que
- * ce geste-là : sans le réglage de session, pour une autre colonne, ou pour
- * une pièce déjà v2, elle refuse. Aucune date absolue.
+ * l'autre sans document. `--dry-run` les prouve sans rien écrire.
+ * `invoice_immutable` n'admet que la conversion : sans le réglage de session,
+ * pour une autre colonne, ou pour une pièce déjà v2, elle refuse. La
+ * conversion elle-même passe par les routes du back-office
+ * (`invoicing-v1-conversion.e2e-spec.ts`). Aucune date absolue.
  */
-import { InvoiceDocumentRenderer } from "../src/invoicing/documents/application/invoice-document-renderer.js";
 import { Prisma } from "../src/platform/database/client/client.js";
-import { paidCardOrder } from "./invoicing-compare-cases.js";
+import { ctx, useInvoicingCompareScene } from "./invoicing-compare-scene.js";
 import {
-  accountCustomer,
-  beforeClosure,
-  ctx,
-  entity,
-  keepPdf,
-  monthlyInvoiceOf,
-  useInvoicingCompareScene,
-} from "./invoicing-compare-scene.js";
-import { conversionTool, legacyV1CopyOf } from "./invoicing-convert-v1-scene.js";
+  conversionTool,
+  twoLegacyPieces,
+  WITH_DOCUMENT,
+  WITHOUT_DOCUMENT,
+} from "./invoicing-convert-v1-scene.js";
 
 useInvoicingCompareScene();
 
-const WITH_DOCUMENT = "01M8QAT0K0XHXMD4ZZA70V1D01";
-const WITHOUT_DOCUMENT = "01M8QAT0K0XHXMD4ZZA70V1D02";
 const SETTING = ["lfd", "invoice_body_conversion"].join(".");
 
 /** Une mise à jour d'`invoice` dans sa propre transaction, réglage de session posé ou non. */
@@ -40,26 +33,7 @@ async function update(invoiceId: string, set: Prisma.Sql, withSetting: boolean):
   });
 }
 
-/**
- * La scène, reposée à chaque cas (la base est remise à zéro entre deux) : une
- * facture carte émise en v2, et ses deux copies v1, l'une archivée.
- *
- * @returns l'id de la pièce émise en v2.
- */
-async function twoLegacyPieces(): Promise<string> {
-  await entity();
-  const customer = await accountCustomer("Café de la Conversion");
-  await paidCardOrder(customer, beforeClosure(3));
-  const issuedV2 = (await monthlyInvoiceOf(customer.companyId)).id;
-  await legacyV1CopyOf(issuedV2, WITH_DOCUMENT);
-  // Rendue comme l'abonné « Votre facture » la rendait : par sa traduction.
-  await ctx.app.get(InvoiceDocumentRenderer, { strict: false }).ensure(WITH_DOCUMENT);
-  await keepPdf("legacy-with-document", WITH_DOCUMENT);
-  await legacyV1CopyOf(issuedV2, WITHOUT_DOCUMENT);
-  return issuedV2;
-}
-
-describe("invoicing:convert-v1 — une fois, prouvée, inscrite", () => {
+describe("invoicing:convert-v1 --dry-run et invoice_immutable", () => {
   it("--dry-run prouve les deux pièces v1 et n'écrit rien", async () => {
     await twoLegacyPieces();
 
@@ -103,42 +77,5 @@ describe("invoicing:convert-v1 — une fois, prouvée, inscrite", () => {
     await expect(update(issuedV2, Prisma.sql`"lines" = '[]'::jsonb`, true)).rejects.toThrow(
       /invoice_immutable/u,
     );
-  });
-
-  it("--apply convertit chaque pièce en v2, document intact, et l'inscrit au journal", async () => {
-    const issuedV2 = await twoLegacyPieces();
-    const before = await ctx.prisma.invoice.findUniqueOrThrow({ where: { id: WITH_DOCUMENT } });
-
-    const run = await conversionTool().apply();
-
-    expect(run.converted).toHaveLength(2);
-    const after = await ctx.prisma.invoice.findUniqueOrThrow({ where: { id: WITH_DOCUMENT } });
-    expect(after.bodyVersion).toBe(2);
-    expect([after.documentKey, after.documentSha256]).toEqual([
-      before.documentKey,
-      before.documentSha256,
-    ]);
-    const source = await ctx.prisma.invoice.findUniqueOrThrow({ where: { id: issuedV2 } });
-    expect(after.lines).toEqual(source.lines);
-    const journal = await ctx.prisma.invoiceBodyConversion.findMany({
-      orderBy: { invoiceId: "asc" },
-    });
-    expect(journal.map((row) => [row.invoiceId, row.proofLevel])).toEqual([
-      [WITH_DOCUMENT, "sha"],
-      [WITHOUT_DOCUMENT, "sans_document"],
-    ]);
-    expect(journal[0]?.renderedSha256).toBe(before.documentSha256);
-  });
-
-  it("relancé, --apply ne trouve plus rien, et le journal ne s'efface pas", async () => {
-    await twoLegacyPieces();
-    await conversionTool().apply();
-
-    const run = await conversionTool().apply();
-
-    expect(run.outcomes).toEqual([]);
-    await expect(
-      ctx.prisma.invoiceBodyConversion.deleteMany({ where: { invoiceId: WITH_DOCUMENT } }),
-    ).rejects.toThrow(/invoice_body_conversion_append_only/u);
   });
 });

@@ -1386,6 +1386,15 @@
       "information": false
     },
     {
+      "colonne": "public.invoice_v1_conversion_run.opened_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Dire quel membre du staff a ouvert en dernier la conversion des factures v1 (`invoice_v1_conversion_run`, plan-conversion-au-back-office.md § 4). Une seule ligne, réécrite à chaque ouverture ; la trace durable du geste est au journal d'activité (`invoice.v1_conversion_opened`). Aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "public.invoice_document_download.downloaded_by_staff_id",
       "personne": "staff",
       "categorie": "auteur-geste",

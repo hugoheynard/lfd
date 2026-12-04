@@ -302,6 +302,11 @@ enum StaffResource {
   /// fonction ; écrire = créer, renommer, déposer, retirer (2026-11-24,
   /// `documentation/evenements/plan-evenements.md`). Accordée à l'écran.
   events
+  /// La conversion des factures v1, depuis le back-office : lire l'état, le
+  /// rapport et le journal ; ouvrir, essayer, convertir (2026-12-04,
+  /// `plan-conversion-au-back-office.md`, § 3). Accordée à l'écran ; retirée
+  /// avec la conversion.
+  invoicing_v1_conversion
 
   activity
 

@@ -8,18 +8,29 @@ import { invoiceDocumentLinesOf } from "../src/invoicing/documents/infrastructur
 import { invoiceLinesJson } from "../src/invoicing/invoice/infrastructure/invoice-json.js";
 import { INVOICE_V2_FIXTURE_DIRECTORY } from "../src/invoicing/documents/infrastructure/__tests__/invoice-v2-fixture.js";
 import { ConvertV1Invoices } from "../src/invoicing/invoice/legacy-v1/conversion/convert-v1.js";
-import { V1ConversionWriter } from "../src/invoicing/invoice/legacy-v1/conversion/v1-conversion-writer.js";
 import { Prisma } from "../src/platform/database/client/client.js";
 import { UnitOfWork } from "../src/platform/database/unit-of-work.js";
-import { Clock } from "../src/platform/time/clock.js";
 import { CustomerDocumentStore } from "../src/platform/storage/customer-document-store.js";
 import { DocumentStore } from "../src/platform/storage/document-store.js";
-import { ctx } from "./invoicing-compare-scene.js";
+import { InvoiceDocumentRenderer } from "../src/invoicing/documents/application/invoice-document-renderer.js";
+import { paidCardOrder } from "./invoicing-compare-cases.js";
+import {
+  accountCustomer,
+  beforeClosure,
+  ctx,
+  entity,
+  keepPdf,
+  monthlyInvoiceOf,
+} from "./invoicing-compare-scene.js";
+
+/** Les deux pièces v1 de la scène : l'une archivée, l'autre sans document. */
+export const WITH_DOCUMENT = "01M8QAT0K0XHXMD4ZZA70V1D01";
+export const WITHOUT_DOCUMENT = "01M8QAT0K0XHXMD4ZZA70V1D02";
 
 /**
- * L'outil `invoicing:convert-v1`, monté sur l'application de la spec : il
- * n'est branché à aucun module servi, on l'assemble ici avec les vrais
- * adaptateurs (base, stockage, polices, logo, horloge).
+ * La preuve de l'outil `invoicing:convert-v1 --dry-run`, assemblée ici avec
+ * les vrais adaptateurs (base, stockage, polices, logo) — comme le contexte
+ * minimal de l'outil la monte. Elle n'écrit rien.
  */
 export function conversionTool(): ConvertV1Invoices {
   const get = <T>(token: abstract new (...args: never[]) => T): T =>
@@ -30,7 +41,6 @@ export function conversionTool(): ConvertV1Invoices {
     get(InvoiceFontSource),
     get(EntityLogo),
     get(DocumentStore),
-    new V1ConversionWriter(ctx.prisma, get(Clock)),
   );
 }
 
@@ -93,4 +103,23 @@ export function fixtureLinesByCase(): ReadonlyMap<string, unknown> {
         return [name.replace(/\.json$/u, ""), lines] as const;
       }),
   );
+}
+
+/**
+ * La scène, reposée à chaque cas (la base est remise à zéro entre deux) : une
+ * facture carte émise en v2, et ses deux copies v1, l'une archivée.
+ *
+ * @returns l'id de la pièce émise en v2.
+ */
+export async function twoLegacyPieces(): Promise<string> {
+  await entity();
+  const customer = await accountCustomer("Café de la Conversion");
+  await paidCardOrder(customer, beforeClosure(3));
+  const issuedV2 = (await monthlyInvoiceOf(customer.companyId)).id;
+  await legacyV1CopyOf(issuedV2, WITH_DOCUMENT);
+  // Rendue comme l'abonné « Votre facture » la rendait : par sa traduction.
+  await ctx.app.get(InvoiceDocumentRenderer, { strict: false }).ensure(WITH_DOCUMENT);
+  await keepPdf("legacy-with-document", WITH_DOCUMENT);
+  await legacyV1CopyOf(issuedV2, WITHOUT_DOCUMENT);
+  return issuedV2;
 }

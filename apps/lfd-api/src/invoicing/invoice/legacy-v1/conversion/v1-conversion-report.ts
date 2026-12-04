@@ -1,10 +1,9 @@
-import type { V1ConversionRun } from "./convert-v1.js";
 import type { V1PieceOutcome } from "./v1-piece-proof.js";
 
 /**
- * **Le rapport de `invoicing:convert-v1`** : une ligne par pièce, puis le
- * compte par niveau de preuve. Une seule pièce non prouvée et l'outil ne
- * convertit rien (`le-bloc-invoicing.md`, § 5.1).
+ * **Le rapport de `invoicing:convert-v1 --dry-run`** : une ligne par pièce,
+ * puis le compte par niveau de preuve. Une seule pièce non prouvée et la
+ * conversion ne convertirait rien (`le-bloc-invoicing.md`, § 5.1).
  */
 export function conversionReport(outcomes: readonly V1PieceOutcome[], dryRun: boolean): string {
   const lines = outcomes.map(outcomeLine);
@@ -32,35 +31,4 @@ function outcomeLine(outcome: V1PieceOutcome): string {
     case "non_prouvee":
       return `  ${outcome.number} — NON PROUVÉE${outcome.logoChanged ? " (logo changé)" : ""} : ${outcome.firstDifference}`;
   }
-}
-
-/**
- * Le rapport de `--apply` : celui de la relecture, puis ce qui a été écrit —
- * ou, si une pièce n'est pas prouvée, le geste de sortie pour chaque logo
- * changé (déposer l'ancien logo, relancer, remettre le nouveau).
- */
-export function applyReport(run: V1ConversionRun, writtenLogos: readonly string[]): string {
-  const logoLines = run.logos.map(({ number, logo }) =>
-    logo.kind === "unsupported"
-      ? `  ${number} — ${logo.reason}`
-      : logo.kind === "none"
-        ? `  ${number} — le document archivé ne porte aucun logo : retirer le logo courant, relancer, le remettre`
-        : `  ${number} — logo archivé ressorti (${logo.extension})`,
-  );
-  return [
-    conversionReport(run.outcomes, false),
-    run.converted.length > 0
-      ? `Converties et inscrites au journal : ${String(run.converted.length)}`
-      : "Aucune pièce convertie.",
-    ...logoLines,
-    ...writtenLogos.map(
-      (path) =>
-        `  écrit : ${path} — le déposer sur la fiche de la société, relancer --apply, puis remettre le logo courant`,
-    ),
-    run.logos.some((one) => one.logo.kind === "file") && writtenLogos.length === 0
-      ? "Relancer avec --logo-out <dossier> pour ressortir les logos archivés."
-      : "",
-  ]
-    .filter((line) => line !== "")
-    .join("\n");
 }

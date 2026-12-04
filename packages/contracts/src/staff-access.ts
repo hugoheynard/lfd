@@ -841,6 +841,18 @@ export const staffResourceSchema = z.enum([
    * elle s'accorde à l'écran ; la graine ne la donne qu'à l'administrateur.
    */
   "events",
+  /**
+   * **La conversion des factures v1** — l'essai à sec et la conversion, une
+   * fois, des pièces émises au corps v1
+   * (`documentation/comptabilite/facturation/plan-conversion-au-back-office.md`,
+   * § 3). `read` : voir l'état, le rapport de l'essai et le journal des
+   * conversions ; `write` : ouvrir la conversion, lancer l'essai, convertir.
+   * Sans préfixe : la clé est le nom du bloc. Ajoutée sans être accordée :
+   * Hugo se l'accorde à l'écran ; la graine ne la donne qu'à
+   * l'administrateur. Elle passe dans {@link RETIRED_STAFF_RESOURCES} quand la
+   * conversion disparaît.
+   */
+  "invoicing_v1_conversion",
 ]);
 export type StaffResource = z.infer<typeof staffResourceSchema>;
 
@@ -1024,6 +1036,7 @@ export const STAFF_RESOURCE_LABELS: Readonly<Record<StaffResource, string>> = {
   activity: "Journal d'activité",
   exports: "Export des ventes",
   events: "Événements",
+  invoicing_v1_conversion: "Conversion des factures v1",
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1261,6 +1274,9 @@ export const ROLE_GRANTS: Readonly<Record<StaffRole, RoleGrants>> = {
     // L'administrateur seul (2026-11-24, plan des événements, E1) : en
     // production, accordée à l'écran.
     events: "write",
+    // L'administrateur seul (2026-12-04, conversion des factures v1, K1) : en
+    // production, accordée à l'écran.
+    invoicing_v1_conversion: "write",
   },
   commercial: {
     b2b_companies: "write",

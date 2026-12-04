@@ -1,0 +1,34 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// L'état de la conversion des pièces v1, depuis le back-office
+// ─────────────────────────────────────────────────────────────────────────────
+//
+// Écrit par le bloc `invoicing` (`src/invoicing/invoice/legacy-v1/conversion/`),
+// migration `20261204100100_l_etat_de_la_conversion_v1`. Reste en base après
+// le retrait de la conversion, jusqu'à une suppression que Hugo ordonnera ou
+// non (`plan-conversion-au-back-office.md`, § 7).
+
+/// **Une seule ligne** (`id = 'v1'`) : l'interrupteur et le dernier essai à
+/// sec (`documentation/comptabilite/facturation/plan-conversion-au-back-office.md`,
+/// § 4). Ouvrir efface l'essai ; une conversion refuse sans essai propre fait
+/// par le serveur depuis l'ouverture, sur le même nombre de pièces v1.
+model InvoiceV1ConversionRun {
+  /// Toujours `v1` (CHECK `invoice_v1_conversion_run_single`).
+  id                String    @id @default("v1")
+  /// L'interrupteur : ouvert jusqu'à cet instant ; NULL, jamais ouvert.
+  openedUntil       DateTime? @map("opened_until") @db.Timestamptz(3)
+  /// La fiche staff qui l'a ouvert en dernier (registre RGPD).
+  openedBy          String?   @map("opened_by")
+  /// L'instant du dernier essai ; NULL, aucun essai depuis l'ouverture.
+  dryRunAt          DateTime? @map("dry_run_at") @db.Timestamptz(3)
+  /// Le rapport de l'essai : une ligne par pièce (`v1ConversionReportSchema`).
+  dryRunReport      Json?     @map("dry_run_report")
+  /// Aucune pièce non prouvée ; effacé par une conversion qui en trouve une.
+  dryRunClean       Boolean   @default(false) @map("dry_run_clean")
+  /// Le nombre de pièces v1 relues par l'essai.
+  dryRunPieces      Int?      @map("dry_run_pieces")
+  /// La durée de l'essai, en millisecondes : la mesure qui confirme le plafond.
+  dryRunDurationMs  Int?      @map("dry_run_duration_ms")
+
+  @@map("invoice_v1_conversion_run")
+  @@schema("public")
+}

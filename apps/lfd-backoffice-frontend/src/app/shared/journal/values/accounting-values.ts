@@ -50,6 +50,13 @@ export const PROOF_PURGE_CAUSE = domain('cause d’effacement d’une preuve de 
   draft_voided: 'Brouillon annulé',
 });
 
+/** Le niveau de preuve d'une pièce v1 convertie (`plan-conversion-au-back-office.md`). */
+export const V1_PROOF_LEVEL = domain('preuve d’une conversion de facture', {
+  sha: 'Prouvée à l’octet',
+  contenu: 'Prouvée par le contenu',
+  sans_document: 'Sans document archivé',
+});
+
 /**
  * Pourquoi le pointage d'un bon ne vaut plus (`le-pointage-et-les-rattrapages.md`) : retiré à la main, ou tombé tout seul.
  */
@@ -209,6 +216,7 @@ export const ACCOUNTING_VALUES: ValueFamily = {
     KNOWN_BANK_ACCOUNT_REASON,
     BATCH_ATTESTATION_KIND,
     POINTAGE_RETRACTION_CAUSE,
+    V1_PROOF_LEVEL,
     ADJUSTMENT_PROPOSAL_GESTURE,
     DELIVERED_CORRECTION_REASON,
     DELIVERED_SUPPLEMENT_REASON,

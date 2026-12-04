@@ -450,4 +450,9 @@ export const STAFF_RESOURCE_SCOPES: Readonly<Record<StaffResource, StaffResource
     write:
       "Créer un événement, changer son nom ou sa date, déposer une fiche de fonction en PDF et la retirer.",
   },
+  invoicing_v1_conversion: {
+    read: "Voir la page Conversion des factures : les pièces v1 restantes, l'interrupteur, le calendrier, le rapport du dernier essai et le journal des conversions ; télécharger le logo d'origine d'une pièce.",
+    write:
+      "Ouvrir la conversion pour deux heures, lancer l'essai à sec, et convertir les factures v1 — irréversible : le corps v1 n'est pas gardé, le PDF archivé l'est.",
+  },
 };

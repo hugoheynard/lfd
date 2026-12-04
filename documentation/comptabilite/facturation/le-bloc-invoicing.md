@@ -251,14 +251,19 @@ Le rendu ne connaît que la v2.
 La facture légale est le PDF/A-3 archivé (`document_key`,
 `document_sha256`) ; les colonnes du corps sont la copie qui sert à le
 rendre. Les pièces v1 se convertissent **une fois** en v2 (décidé par Hugo
-le 2026-12-03), par `pnpm tool invoicing:convert-v1`
-(`apps/lfd-api/prisma/invoicing-convert-v1.ts`, code dans
-`src/invoicing/invoice/legacy-v1/conversion/`, branché à aucun module
-servi), en `--dry-run` ou `--apply` — **en production, l'un et l'autre
-seulement sur ordre de Hugo**.
+le 2026-12-03), **depuis le back-office** (décidé par Hugo le 2026-12-04),
+page Comptabilité › Conversion des factures, sous la ressource
+`invoicing_v1_conversion` : ouvrir l'interrupteur (deux heures), lancer
+l'essai à sec, convertir — routes `admin/accounting/v1-conversion`, code
+dans `src/invoicing/invoice/legacy-v1/conversion/`. La conversion refuse,
+chacun en 409 nommé : interrupteur fermé, émission en cours ou imminente
+(le calendrier que le commerce sert par `invoicing/channels/calendar/`, et
+refus s'il ne répond pas), pas d'essai propre depuis l'ouverture sur le
+même nombre de pièces. Détail : [`plan-conversion-au-back-office.md`](plan-conversion-au-back-office.md).
+`pnpm tool invoicing:convert-v1 --dry-run` ne fait plus que relire.
 
-Pour chaque pièce `body_version = 1`, l'outil traduit, rend en mémoire et
-prouve :
+Pour chaque pièce `body_version = 1`, l'essai et la conversion traduisent,
+rendent en mémoire et prouvent :
 
 1. **`sha`** — le rendu du corps converti a l'empreinte du document archivé ;
 2. **`contenu`** — sinon, les deux PDF décompressés ont les mêmes flux de
@@ -268,22 +273,34 @@ prouve :
 3. **`sans_document`** — une pièce jamais rendue est convertie sans preuve
    d'archive, et nommée comme telle.
 
-**Une seule pièce non prouvée, et rien n'est écrit.** Un logo de
+**Une seule pièce non prouvée, et rien n'est écrit** : la conversion
+reprouve tout avant d'écrire, efface l'essai et nomme la pièce. Un logo de
 proportions différentes depuis l'émission donne « non prouvée — logo
-changé » ; le geste de sortie : l'outil extrait l'image du PDF archivé et
-la ré-encode en PNG, on la dépose sur la fiche de la société, on relance,
-puis on remet le nouveau logo — hors des heures d'émission du § 9, car tout
+changé » ; le geste de sortie : la page propose le logo ressorti du PDF
+archivé (`GET admin/accounting/v1-conversion/:invoiceId/logo`), on le
+dépose sur la fiche de la société, on relance l'essai, on convertit, puis
+on remet le nouveau logo — hors des heures d'émission du § 9, car tout
 document rendu entre-temps garde l'ancien logo pour toujours.
 
-Chaque conversion écrit une ligne au journal `invoice_body_conversion`
-(migration `20261203160000_la_conversion_des_pieces_v1`, sans auteur ni
-donnée personnelle), dans la même transaction. La même migration remplace
+La conversion écrit **toutes les pièces dans une seule transaction** (30 s
+au plus, un dépassement est un refus nommé) : chaque corps sous
+`body_version = 1` (une pièce déjà convertie annule tout), sa ligne au
+journal `invoice_body_conversion` (migration
+`20261203160000_la_conversion_des_pieces_v1`, sans auteur ni donnée
+personnelle), et un fait `invoice.body_converted` par pièce au journal
+d'activité, qui porte l'auteur. La même migration remplace
 `invoice_immutable` par une version qui admet **un seul** geste : la
 transaction a posé `SET LOCAL lfd.invoice_body_conversion = 'v1-to-v2'`,
 la pièce passe de 1 à 2, et rien d'autre que `lines` et `body_version` ne
-change. Cette chaîne n'apparaît que dans la migration et l'outil ; le test
-`conversion-setting-confined.spec.ts` échoue si elle paraît ailleurs dans
-`src/`.
+change. Cette chaîne n'apparaît que dans la migration et l'écrivain
+(`v1-conversion-writer.ts`), dont le seul appelant est le handler de la
+conversion ; le test `v1-conversion-single-path.spec.ts` le tient. Le
+commentaire de la migration, qui dit « seul l'outil », est périmé : il ne
+se modifie pas (somme de contrôle).
+
+L'état de la conversion — l'interrupteur, qui l'a ouvert, le dernier essai
+et son rapport — tient sur une ligne de `invoice_v1_conversion_run`
+(migration `20261204100100_l_etat_de_la_conversion_v1`).
 
 ## 6. Ce qui traverse en base
 
@@ -349,7 +366,7 @@ jeudi 31 décembre à 23 h 55). **Aucun déploiement du dimanche soir au lundi
    l'image du préalable lit les pièces v2 et écrit déjà
    `invoice_reference`. Sa migration pose l'exception de conversion.
 3. **La conversion (C)**, sur ordre de Hugo, une fois le second déploiement
-   stable : `--dry-run`, puis `--apply`. Preuve : plus aucune pièce
+   stable, depuis le back-office : l'essai à sec, puis « Convertir ». Preuve : plus aucune pièce
    `body_version = 1`, chacune comparée à son document.
 4. **Le nettoyage (B8)**, déploiement ordinaire : `invoice_immutable`
    rendue stricte, `CHECK (body_version = 2)`, déclencheur de transition

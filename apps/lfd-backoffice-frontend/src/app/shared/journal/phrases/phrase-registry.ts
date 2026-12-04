@@ -22,6 +22,7 @@ import { COLLECTION_BATCH_REJECTION_PHRASES } from './collection-batch-rejection
 import { COLLECTION_RETURN_PHRASES } from './collection-return-phrases';
 import { COLLECTION_TEST_PHRASES } from './collection-test-phrases';
 import { HANDOVER_PROOF_PHRASES } from './handover-proof-phrases';
+import { INVOICE_CONVERSION_PHRASES } from './invoice-conversion-phrases';
 import { INVOICE_PHRASES } from './invoice-phrases';
 import { PERIOD_QUOTE_PHRASES } from './period-quote-phrases';
 import { POINTAGE_PHRASES } from './pointage-phrases';
@@ -218,6 +219,7 @@ export const PHRASES: Readonly<Record<JournalFactType, Phrase>> = {
   ...ACCOUNTING_PHRASES,
   ...BILLING_MODE_PHRASES,
   ...INVOICE_PHRASES,
+  ...INVOICE_CONVERSION_PHRASES,
   ...PERIOD_QUOTE_PHRASES,
   ...POINTAGE_PHRASES,
   ...PROPOSAL_PHRASES,

@@ -39,6 +39,25 @@ export interface UnitOfWorkOptions {
    * effet quand l'unité en rejoint une autre, déjà ouverte avec son délai.
    */
   readonly timeoutMs?: number;
+  /**
+   * L'erreur nommée à lever quand la transaction expire, à la place de
+   * l'erreur technique du client (P2028) : un refus que l'écran sait dire,
+   * plutôt qu'un 500. Rien n'est écrit, comme pour toute unité annulée.
+   */
+  readonly onTimeout?: () => Error;
+}
+
+/** Le code du client Prisma pour une transaction interactive expirée ou refermée. */
+const TRANSACTION_EXPIRED = "P2028";
+
+/** Vrai pour l'erreur que lève le client quand la transaction a dépassé son délai. */
+export function isTransactionExpired(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    error.code === TRANSACTION_EXPIRED
+  );
 }
 
 @Injectable()
@@ -62,10 +81,18 @@ export class PrismaUnitOfWork extends UnitOfWork {
       return work();
     }
     const commits = new CommitQueue();
-    const result = await this.prisma.$transaction(
-      (tx) => runInTransaction(tx, work, commits),
-      options.timeoutMs === undefined ? undefined : { timeout: options.timeoutMs },
-    );
+    let result: T;
+    try {
+      result = await this.prisma.$transaction(
+        (tx) => runInTransaction(tx, work, commits),
+        options.timeoutMs === undefined ? undefined : { timeout: options.timeoutMs },
+      );
+    } catch (error: unknown) {
+      if (options.onTimeout !== undefined && isTransactionExpired(error)) {
+        throw options.onTimeout();
+      }
+      throw error;
+    }
     commits.flush();
     return result;
   }

@@ -327,6 +327,27 @@ export const COLLECTION_FACTS = {
   /** Le rendu a échoué : la pièce reste sans PDF, `failure` dit pourquoi. */
   "invoice.document_render_failed": fact(payload({ ...invoiceDocument, failure: z.string() })),
   /**
+   * La conversion des factures v1 est ouverte, jusqu'à `expiresAt`
+   * (`plan-conversion-au-back-office.md`, § 4). Sujet :
+   * `invoice_v1_conversion`, la ligne d'état unique. L'essai précédent est
+   * effacé.
+   */
+  "invoice.v1_conversion_opened": fact(
+    payload({ subjectLabel: subjectLabel(), expiresAt: instant() }),
+  ),
+  /**
+   * Le corps d'une pièce v1 est réécrit en v2, une fois, sur la preuve que
+   * son PDF ne change pas (§ 4). Sujet : `invoice`, nommé par son numéro ;
+   * `differingImages` : les images différentes tolérées au niveau `contenu`.
+   */
+  "invoice.body_converted": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      proofLevel: z.enum(["sha", "contenu", "sans_document"]),
+      differingImages: count(),
+    }),
+  ),
+  /**
    * La comptabilité a déposé la facture d'un organisme public sur Chorus Pro
    * (plan `plan-clients-publics-chorus.md`, P3) : `occurredOn` est le jour du
    * dépôt, d'où part le délai de paiement. Sujet : `invoice`.
