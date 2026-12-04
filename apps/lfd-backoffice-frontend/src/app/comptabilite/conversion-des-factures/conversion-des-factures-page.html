@@ -1,0 +1,147 @@
+<fold-page-layout title="Conversion des factures" separator>
+  <p description>
+    Les factures émises avant le second déploiement sont rangées dans l'ancien format (v1). Chacune
+    se convertit une fois, après la preuve que son PDF ne change pas.
+  </p>
+
+  @if (loadError(); as message) {
+    <fold-empty-state tone="alert" title="Impossible de lire la conversion" [subtitle]="message">
+      <button foldButton (click)="load()">Réessayer</button>
+    </fold-empty-state>
+  } @else if (state(); as current) {
+    <div class="conversion">
+      <fold-card data-state>
+        <fold-element-title variant="title" title="État" />
+        <fold-field-list>
+          <fold-field label="Pièces v1 restantes" data-remaining>
+            {{ current.remainingPieces }} (plafond d'un essai : {{ current.maxPieces }})
+          </fold-field>
+          <fold-field label="Interrupteur" data-window>
+            @if (current.openUntil; as until) {
+              Ouvert jusqu'au {{ instantOf(until) }}
+            } @else {
+              Fermé
+            }
+          </fold-field>
+          <fold-field label="Calendrier des émissions" data-calendar>{{
+            calendarLabel()
+          }}</fold-field>
+        </fold-field-list>
+
+        @if (actionError(); as message) {
+          <fold-callout appearance="inset" variant="alert" announce data-refusal>{{
+            message
+          }}</fold-callout>
+        }
+
+        @if (canWrite()) {
+          <div class="actions">
+            <fold-inline-confirm
+              intent="primary"
+              message="La conversion s'ouvre pour deux heures et l'essai précédent est effacé."
+              keepOpenOnConfirm
+              [labels]="{ confirm: 'Ouvrir' }"
+              [loading]="pending() === 'open'"
+              [(open)]="confirmOpen"
+              (confirmed)="open()"
+            >
+              <button foldButton emphasis="outline" data-open [disabled]="pending() !== null">
+                Ouvrir la conversion (2 h)
+              </button>
+            </fold-inline-confirm>
+            <button
+              foldButton
+              emphasis="outline"
+              data-dry-run
+              [disabled]="pending() !== null"
+              [loading]="pending() === 'dry-run'"
+              (click)="dryRun()"
+            >
+              Lancer l'essai à sec
+            </button>
+            <fold-inline-confirm
+              intent="danger"
+              keepOpenOnConfirm
+              [message]="convertMessage()"
+              [labels]="{ confirm: 'Convertir' }"
+              [loading]="pending() === 'convert'"
+              [(open)]="confirmConvert"
+              (confirmed)="convert()"
+            >
+              <button
+                foldButton
+                intent="danger"
+                data-convert
+                [disabled]="!canConvert() || pending() !== null"
+              >
+                Convertir
+              </button>
+            </fold-inline-confirm>
+          </div>
+        }
+      </fold-card>
+
+      <fold-card data-dry-run-report>
+        @if (current.lastDryRun; as dryRun) {
+          <fold-element-title
+            variant="title"
+            title="Dernier essai à sec"
+            [subtitle]="instantOf(dryRun.at) + ' — ' + seconds(dryRun.durationMs)"
+          />
+          @if (!dryRun.clean) {
+            <fold-callout appearance="inset" variant="alert" data-unclean>
+              Au moins une pièce n'est pas prouvée : la conversion est refusée.
+            </fold-callout>
+          }
+          <fold-field-list>
+            @for (total of levelTotals(); track total.level) {
+              <fold-field [label]="total.label" [attr.data-total]="total.level">{{
+                total.count
+              }}</fold-field>
+            }
+          </fold-field-list>
+          <fold-data-table
+            caption="Le rapport de l'essai, pièce par pièce"
+            narrowLayout="cards"
+            zebra
+            [columns]="columns"
+            [rows]="dryRun.report"
+            [rowKey]="rowKey"
+          >
+            <ng-template foldCell="number" let-row>{{ row.number }}</ng-template>
+            <ng-template foldCell="level" let-row>
+              <fold-badge [variant]="levelVariant(row)" [content]="levelLabel(row)" />
+            </ng-template>
+            <ng-template foldCell="difference" let-row>{{
+              row.firstDifference ?? '—'
+            }}</ng-template>
+            <ng-template foldCell="logo" let-row>
+              @if (row.logoChanged) {
+                <button
+                  foldButton
+                  size="sm"
+                  emphasis="outline"
+                  data-logo
+                  (click)="downloadLogo(row)"
+                >
+                  Télécharger le logo d'origine
+                </button>
+              }
+            </ng-template>
+          </fold-data-table>
+        } @else {
+          <fold-empty-state
+            title="Aucun essai depuis l'ouverture"
+            subtitle="Un essai à sec relit toutes les pièces v1 sans rien écrire ; la conversion l'exige."
+          >
+            <fold-icon empty-icon name="receipt" />
+          </fold-empty-state>
+        }
+      </fold-card>
+
+      <app-v1-conversion-journal [revision]="journalRevision()" />
+    </div>
+  } @else {
+    <fold-loading message="Lecture de l'état de la conversion…" />
+  }
+</fold-page-layout>

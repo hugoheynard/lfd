@@ -51,7 +51,7 @@ flowchart LR
   `issuedOn` puis `number` (`convert-v1.ts:90`).
 - L'outil en ligne de commande (`prisma/invoicing-convert-v1.ts`) les monte
   dans un contexte Nest minimal. Un test
-  (`conversion/__tests__/conversion-setting-confined.spec.ts`) garantit
+  (le test de confinement, remplacé en K1 par le test du chemin unique) garantit
   qu'aucun module servi ne les importe : c'est ce qui ferme aujourd'hui
   l'exception d'`invoice_immutable` à l'API.
 - Les routes staff du bloc sont sous `@AdminSurface("b2b_accounting")` ;

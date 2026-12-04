@@ -113,6 +113,9 @@ export interface ToolGroup {
  * - `events` : les fiches de fonction d'un événement sortent avec le dossier de
  *   production du jour (`evenements/plan-evenements.md`) ; rangé au fournil,
  *   à côté de la production, plutôt qu'en « Transverse ».
+ * - `invoicing_v1_conversion` : la conversion des factures v1 vit dans la
+ *   Comptabilité (plan `plan-conversion-au-back-office.md`, § 6) ; rangée avec
+ *   `b2b_accounting`. Le préfixe `invoicing` nomme un bloc, pas un outil.
  */
 const RESOURCE_TOOL_EXCEPTIONS: Readonly<Partial<Record<StaffResource, StaffTool>>> = {
   shop_bundles: 'lfc',
@@ -121,6 +124,7 @@ const RESOURCE_TOOL_EXCEPTIONS: Readonly<Partial<Record<StaffResource, StaffTool
   pay_link_test: 'b2b',
   resupply_templates: 'handover',
   events: 'production',
+  invoicing_v1_conversion: 'b2b',
 };
 
 /**
