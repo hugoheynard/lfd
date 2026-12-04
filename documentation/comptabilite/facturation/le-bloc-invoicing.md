@@ -4,8 +4,8 @@
 > **En production depuis le 2026-12-04** : le bloc, la conversion des
 > pièces v1 et le nettoyage (B8, `83bf92bd2`) ; la transmission Chorus et le
 > registre des règlements par virement (X1, X2, `c0f5180d3`). Le retrait des
-> déclencheurs de transition (X3) est bâti, en attente de déploiement
-> (§ 3.1).
+> déclencheurs de transition (X3) l'est aussi, le même jour (`52179b32a`,
+> § 3.1).
 
 # Partie 1 — En simple
 
@@ -256,8 +256,8 @@ sequenceDiagram
   (`InvoiceTransferSettlements.of`) sonne `orders_without_settlement`.
 - **Où on en est** : le registre (X2) et le déménagement de Chorus (X1)
   sont en production depuis le 2026-12-04 (`c0f5180d3`). Le retrait des
-  déclencheurs de transition (X3) est bâti sur `feat/listes`, **en attente
-  de déploiement**.
+  déclencheurs de transition (X3) est en production le même jour
+  (`52179b32a`).
 - **La mise en place** : la migration
   `20261204180000_le_registre_des_reglements_par_virement` a posé deux
   déclencheurs différés, `order_collection_settles_invoice` (un bon qui
