@@ -147,7 +147,13 @@ sur la branche, `bb86bd0ae`). L'heure limite posée au référentiel
 local avec le drapeau : test instable sous charge (la règle arrive par la
 boîte d'envoi), la lecture qu'il traverse ne suit aucune relation.
 
-**Reste à faire** avant de l'adopter : un déploiement et la comparaison Sentry
+**Adopté sur `dev` le 2026-12-05** (`fee293c8f`, `043a118ac`, décidé par
+Hugo) ; partira au prochain déploiement.
+
+**Reste à faire** après le déploiement : la comparaison Sentry
+avant / après — et, si une lecture devient plus lente, la rendre à
+`relationLoadStrategy: "query"` seule. Ce qui suit était écrit avant
+l'adoption : un déploiement et la comparaison Sentry
 avant / après — le temps de réponse compris, la doc de Prisma prévenant de
 « cas limites » où l'agrégation JSON est plus lente.
 
