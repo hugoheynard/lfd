@@ -279,15 +279,15 @@ Sur le modèle de `lint:context-version-columns` :
 
 ## 9. Les lots
 
-| Lot | Contenu                                                                                                                                                                                                                                                                                                                                                                                                       |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| P1  | La migration `cache_stamps`, `bump_cache_stamp`, `attach_cache_stamp` (additive). Tests SQL dans un e2e : chaque événement (dont `TRUNCATE`) fait monter le compteur, un rollback non.                                                                                                                                                                                                                        |
-| P2  | `StampedCache`, le port `StampedStore`, l'adaptateur `lru-cache`, le registre. Tests unitaires des six règles du § 2 ; e2e d'une écriture vue à la requête suivante et dans la même requête.                                                                                                                                                                                                                  |
-| P3  | La porte `cache-stamps`, sa dette de départ comptée.                                                                                                                                                                                                                                                                                                                                                          |
-| P4  | Le premier sujet : la société ([`plan-la-societe-en-memoire.md`](plan-la-societe-en-memoire.md)).                                                                                                                                                                                                                                                                                                             |
-| P5  | Les sujets suivants, chacun sur mesure : les droits du staff (au lieu des 30 s), l'index des auteurs (au lieu des 60 s).                                                                                                                                                                                                                                                                                      |
-| P6  | **Conditionnel** : l'invalidation poussée (§ 12), seulement si la connexion directe existe chez Prisma Postgres **et** si la mesure la justifie (§ 12, point 6). Sujets non sensibles ; les sensibles restent relus par requête (§ 12, 4 bis). Tests : coupure, connexion à moitié ouverte, relecture de sa propre écriture d'une requête à l'autre, visibilité de la donnée à réception à travers le pooler. |
-| P7  | La ruée (§ 13) : la liste des tables sensibles et `staleWhileRevalidate` refusé d'office sur elles. Le bail entre instances attend un magasin partagé : écrit dans le port, bâti avec l'adaptateur Redis.                                                                                                                                                                                                     |
+| Lot | Contenu                                                                                                                                                                                                                                                                                                                           |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P1  | La migration `cache_stamps`, `bump_cache_stamp`, `attach_cache_stamp` (additive). Tests SQL dans un e2e : chaque événement (dont `TRUNCATE`) fait monter le compteur, un rollback non.                                                                                                                                            |
+| P2  | `StampedCache`, le port `StampedStore`, l'adaptateur `lru-cache`, le registre. Tests unitaires des six règles du § 2 ; e2e d'une écriture vue à la requête suivante et dans la même requête.                                                                                                                                      |
+| P3  | La porte `cache-stamps`, sa dette de départ comptée.                                                                                                                                                                                                                                                                              |
+| P4  | Le premier sujet : la société ([`plan-la-societe-en-memoire.md`](plan-la-societe-en-memoire.md)).                                                                                                                                                                                                                                 |
+| P5  | Les sujets suivants, chacun sur mesure : les droits du staff (au lieu des 30 s), l'index des auteurs (au lieu des 60 s).                                                                                                                                                                                                          |
+| P6  | L'invalidation poussée (§ 12) — la connexion directe existe (vérifié le 2026-12-05) ; régime de chaque sujet par la règle « aucun sujet ne recule » (§ 12, 4 bis). Tests : coupure, connexion à moitié ouverte, relecture de sa propre écriture d'une requête à l'autre, visibilité de la donnée à réception à travers le pooler. |
+| P7  | La ruée (§ 13) : la liste des tables sensibles et `staleWhileRevalidate` refusé d'office sur elles. Le bail entre instances attend un magasin partagé : écrit dans le port, bâti avec l'adaptateur Redis.                                                                                                                         |
 
 Hors de ce plan : faire lire `cache_stamps` à la porte des versions au lieu
 de ses journaux purgés. Plausible, mais la porte a ses propres contraintes
@@ -359,11 +359,10 @@ sans service de plus.
    mutualisé de Prisma Postgres (`pooled.db.prisma.io`, `prisma.service.ts`).
    Un pooler en mode transaction ne relaie pas `LISTEN`. Il faut une
    **seconde URL, directe**, pour **une seule** connexion d'écoute par
-   instance. ⚠️ Que l'offre Prisma Postgres de Hugo fournisse une connexion
-   directe, et ce qu'elle facture pour une connexion qui écoute sans
-   requêter, **n'est pas vérifié** : c'est la condition de tout ce
-   paragraphe, à trancher avant P6. Sans elle, la relecture par requête
-   (règle 3) reste le régime. Si elle existe, la nouvelle variable passe par
+   instance. ✅ **Vérifié le 2026-12-05 dans la console Prisma** : la base `LFD_PROD`
+   (région `eu-west-3`) propose la même chaîne de connexion « pooling off,
+   connect directly to the database ». Une connexion d'écoute directe est donc
+   possible. Si elle existe, la nouvelle variable passe par
    les trois endroits que la porte `runtime-keys` et le démarrage exigent :
    `AppConfig` (`env-readers.ts`), `RUNTIME_KEYS` de `container/worker.ts`,
    et la boucle de `deploy_lfd_api.yml` — et CLAUDE.md § 1 (« `AppConfig` ne
@@ -377,8 +376,10 @@ sans service de plus.
      ne lèverait aucune erreur. Un `NOTIFY` émis sur cette même connexion ne
      prouverait rien (Postgres le renvoie à sa propre session), et un
      battement par le pooler coûterait environ 8 640 opérations facturées par
-     jour à 10 s : écarté. Ce que coûte une requête sur la connexion directe
-     chez Prisma Postgres est à vérifier avec le reste (point 1) ;
+     jour à 10 s : écarté. Compté comme une opération, le `SELECT 1` de la
+     connexion directe toutes les 10 s pèse ~260 000 opérations par mois,
+     2,6 % des 10 millions inclus dans l'offre Pro (relevé le 2026-12-05 :
+     767 816 opérations au 5 du mois) ;
    - **douteuse** (battement manqué, reconnexion en cours) : la brique
      **revient d'elle-même à la relecture par requête** (règle 3), et relit
      toutes les estampilles à la reconnexion avant de refaire confiance.
@@ -396,44 +397,46 @@ sans service de plus.
    à l'arrivée de la notification. Ce délai n'a **pas de borne** garantie
    (quelques millisecondes en marche normale, jusqu'à la détection d'une
    coupure sinon). D'où la règle suivante.
-   4 bis. **Deux régimes, sans fenêtre pour le sensible** (Hugo, 2026-12-05 :
-   « essaye de trouver mieux » que d'accepter 10 s).
-   - Les sujets **non sensibles** sont poussés : aucune lecture par requête.
-   - Les sujets **sensibles** (§ 13, registre des tables sensibles : accès,
-     argent, mur tenant) se relisent **à chaque requête, tous ensemble, en
-     une seule lecture** : `SELECT subject, value FROM cache_stamps WHERE
-subject IN (…)` sur une petite table, par clé primaire. C'est le coût
-     **déjà payé aujourd'hui** par la lecture de `principal_stamp` à chaque
-     requête client : en y entrant, le principal la remplace, et le régime
-     sensible ne coûte rien de plus.
-   - Résultat : un compte désactivé reste coupé **à la requête suivante**,
-     sur toutes les instances, sans dépendre de l'écoute. L'écoute ne sert
-     que les sujets où un retard ne trompe personne.
-   - Côté staff, c'est un **gain de sécurité** : l'accès est aujourd'hui gardé
-     30 s (`PrismaStaffAccessResolver`), donc un droit retiré peut rester
-     servi 30 s. Mis sous le régime sensible, il est retiré à la requête
-     suivante, pour une lecture d'estampille au lieu des trois lectures d'une
-     résolution complète toutes les 30 s.
-   - Le basculement de `principal_stamp` et de l'accès du staff dans ce
-     régime est le lot P5, chacun avec son e2e de désactivation.
-   - **Le repli, seulement si on y est contraint** (Hugo, 2026-12-05 :
-     « juste si je suis obligé, je peux faire ce choix ») : pousser aussi les
-     sujets sensibles, avec une fenêtre d'environ 10 s au pire (le temps de
-     détecter une écoute coupée). Le seul déclencheur légitime serait une
-     lecture d'estampille par requête devenue chère, mesurée dans Sentry. Ce
-     n'est pas le régime prévu.
+   4 bis. **Aucun sujet ne recule** (Hugo, 2026-12-05 : « essaye de trouver
+   mieux » que d'accepter 10 s ; « juste si je suis obligé, je peux faire ce
+   choix »). Chaque sujet garde **au moins** la garantie et **au plus** le
+   coût qu'il a aujourd'hui. Le régime se choisit donc sujet par sujet, en
+   partant de l'existant :
+
+   | Sujet                   | Aujourd'hui                                                                        | Régime retenu                                                                                                                                     |
+   | ----------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | le principal client     | relu à chaque requête (`principal_stamp`), coupure immédiate                       | **relu à chaque requête**, dans la lecture groupée des estampilles : même coût, même garantie                                                     |
+   | les droits du staff     | gardés 30 s (`PrismaStaffAccessResolver`) : un droit retiré peut rester servi 30 s | **poussé** : quelques millisecondes en marche normale, ~10 s au pire (écoute coupée), et aucune lecture par requête — mieux sur les deux tableaux |
+   | la société, les auteurs | relus à chaque usage, ou 60 s                                                      | **poussé**                                                                                                                                        |
+   - **La lecture groupée** : les sujets relus à chaque requête le sont tous
+     ensemble, `SELECT subject, value FROM cache_stamps WHERE subject IN
+(…)`, une petite table par clé primaire. Pour le principal client, elle
+     **remplace** la lecture de `principal_stamp` : aucun surcoût.
+   - **Pourquoi ne pas relire les droits du staff à chaque requête** : ce
+     serait une lecture par requête du staff, des dizaines par minute pour
+     une personne qui travaille vite, contre environ 6 par minute
+     aujourd'hui. On gagnerait en sécurité en reculant sur le coût, ce que la
+     règle interdit. Poussés, ils gagnent sur les deux.
+   - **La fenêtre de ~10 s** n'existe donc que pour un sujet qui avait déjà
+     une fenêtre plus longue. Pour un sujet coupé immédiatement aujourd'hui,
+     elle reste un **repli**, seulement si on y est contraint (une lecture
+     par requête devenue chère, mesurée dans Sentry).
+   - Le basculement du principal client et des droits du staff est le lot
+     P5, chacun avec son e2e de désactivation.
 
 5. **Le coût** : le déclencheur ajoute `pg_notify('cache_stamps', sujet ||
 ':' || valeur)`. Postgres ne fusionne que les notifications de même canal
    et de même charge ; avec la valeur dans la charge, chaque instruction en
    émet une. Sans danger, à compter.
 6. **Ce que ça rapporte, honnêtement** : il n'y a qu'une instance
-   (`max_instances: 1`, `wrangler.jsonc`). Le gain est une lecture SQL
-   légère par requête, et **le premier geste est moins cher** : lire toutes
-   les estampilles dont la requête a besoin en **une seule** requête. P6 ne
-   se bâtit donc que sur un déclencheur mesuré — la lecture d'estampille
-   visible dans Sentry parmi les premières routes, ou une deuxième instance —
-   pas parce que les grosses plateformes le font.
+   (`max_instances: 1`, `wrangler.jsonc`). Pour la société et les auteurs, le
+   gain est une lecture d'estampille par requête évitée. Le vrai gain est
+   **sur les droits du staff** : aujourd'hui trois lectures toutes les 30 s
+   par personne et une fenêtre de 30 s ; poussés, aucune lecture tant que
+   rien ne change et une fenêtre de quelques millisecondes (§ 12, 4 bis).
+   C'est ce gain-là, chiffrable dans Sentry (`staff_*` : ~14 % des requêtes
+   le 2026-12-05), qui justifie P6 — pas le fait que les grosses
+   plateformes le font.
 
 ## 13. La protection contre la ruée
 
