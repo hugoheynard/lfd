@@ -1,3 +1,4 @@
+import type { WithoutMoneyRegime } from "@lfd/contracts";
 import type { SaleUnit } from "@lfd/money";
 import { orderPretaxCents } from "@lfd/money";
 
@@ -92,4 +93,27 @@ export function sameSupplementSeen(actual: SupplementSeen, seen: SupplementSeen)
   }
   const expected = new Map(seen.unitPrices.map((line) => [line.sku, line.unitPriceMillicents]));
   return actual.unitPrices.every((line) => expected.get(line.sku) === line.unitPriceMillicents);
+}
+
+/** Ce que vaut un complément offert, TTC en centimes, et le régime qu'il recopie de l'origine. */
+export interface SupplementOfferedValue {
+  readonly regime: WithoutMoneyRegime;
+  readonly valueCents: number;
+}
+
+/**
+ * La valeur d'un complément offert ou interne — son total est nul, ce qu'il
+ * vaut est dans son offre. `null` pour un complément qui se paie.
+ */
+export function supplementOfferedValueOf(
+  outcome: SupplementOutcome,
+): SupplementOfferedValue | null {
+  const offer = outcome.order.offer;
+  if (offer === null) {
+    return null;
+  }
+  return {
+    regime: outcome.order.isInHouse ? "in_house" : "offered",
+    valueCents: offer.value.totalCents,
+  };
 }

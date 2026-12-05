@@ -122,10 +122,19 @@
             [discountCents]="view.discountCents"
             [totalHtCents]="view.seen.totalHtCents"
             [totalCents]="view.seen.totalCents"
+            [moneyless]="withoutMoney() !== null"
             data-supplement-preview
           />
+          @if (withoutMoney(); as recap) {
+            <app-without-money-recap
+              [regime]="recap.regime"
+              [valueAfterCents]="recap.valueCents"
+              afterWhat="le complément"
+              data-supplement-without-money
+            />
+          }
           <fold-callout appearance="inset" variant="warning" data-supplement-guard>
-            {{ guard }}
+            {{ guard() }}
           </fold-callout>
         }
       </section>

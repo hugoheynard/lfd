@@ -469,6 +469,30 @@ describe('SubstitutionDialog — la simulation', () => {
     expect(proposeButton(page)?.disabled).toBe(false);
   });
 
+  it('une commande interne : ni facturable ni « ce que le client paie », sa valeur et le récapitulatif', async () => {
+    const { fixture, page, settle, flush } = await render({
+      preview: () =>
+        Promise.resolve(
+          possibleSubstitution({
+            totalAfterCents: 0,
+            withoutMoney: { regime: 'in_house', valueBeforeCents: 4_250, valueAfterCents: 4_190 },
+          }),
+        ),
+    });
+    await fill(fixture, settle);
+    await flush();
+
+    expect(page.querySelector('[data-substitution-note-change]')).toBeNull();
+    expect(page.querySelector('[data-substitution-client-change]')).toBeNull();
+    expect(page.querySelector('[data-supplement-total]')).toBeNull();
+    expect(text(page, '[data-without-money-before]')).toBe(`${euros(4_250)} TTC`);
+    expect(text(page, '[data-without-money-after]')).toBe(`${euros(4_190)} TTC`);
+    expect(text(page, '[data-substitution-without-money]')).toContain(
+      'le récapitulatif du restaurant sera à réémettre',
+    );
+    expect(text(page, '[data-substitution-guard]')).toContain('rien n’est facturé ni encaissé');
+  });
+
   it('pendant le recalcul, « Proposer » est grisé', async () => {
     let resolve: (view: SubstitutionPreviewView) => void = () => undefined;
     const { fixture, page, settle, flush } = await render({

@@ -394,6 +394,46 @@ describe('DeliveredCorrectionDialog — la simulation et « Proposer »', () => 
     expect(submit(page)?.disabled).toBe(false);
   });
 
+  it('une commande offerte : ni facturable ni facture, la valeur offerte avant et après', async () => {
+    const { fixture, page, flush } = await render({
+      preview: () =>
+        Promise.resolve(
+          correctablePreview({
+            seen: { billableBeforeCents: 0, billableAfterCents: 0 },
+            withoutMoney: { regime: 'offered', valueBeforeCents: 4_250, valueAfterCents: 2_550 },
+          }),
+        ),
+    });
+
+    await setQuantity(fixture, flush, 'VIE-001-1', 3);
+
+    expect(page.querySelector('[data-delivered-before]')).toBeNull();
+    expect(text(page, '[data-without-money-before]')).toBe(`${euros(4_250)} TTC`);
+    expect(text(page, '[data-without-money-after]')).toBe(`${euros(2_550)} TTC`);
+    expect(text(page, '[data-delivered-guard]')).toContain('rien n’est facturé ni encaissé');
+    expect(text(page, '[data-delivered-guard]')).not.toContain('facture suivra');
+    await chooseReason(fixture, flush);
+    expect(submit(page)?.disabled).toBe(false);
+  });
+
+  it('une commande interne : le récapitulatif du restaurant sera à réémettre', async () => {
+    const { fixture, page, flush } = await render({
+      preview: () =>
+        Promise.resolve(
+          correctablePreview({
+            seen: { billableBeforeCents: 0, billableAfterCents: 0 },
+            withoutMoney: { regime: 'in_house', valueBeforeCents: 4_250, valueAfterCents: 2_550 },
+          }),
+        ),
+    });
+
+    await setQuantity(fixture, flush, 'VIE-001-1', 3);
+
+    expect(text(page, '[data-delivered-without-money]')).toContain(
+      'le récapitulatif du restaurant sera à réémettre',
+    );
+  });
+
   it('une saisie changée cache l’aperçu et grise « Proposer » jusqu’à la relecture', async () => {
     const { fixture, page, previews, settle, flush } = await render();
     await setQuantity(fixture, flush, 'VIE-001-1', 3);

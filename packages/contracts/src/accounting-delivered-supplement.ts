@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { ADJUSTMENT_REASON_TEXT_MAX } from "./accounting-adjustment.js";
 import { proposalDraftReferenceSchema } from "./accounting-adjustment-draft.js";
+import type { WithoutMoneyRegime } from "./accounting-delivered-correction.js";
 import { orderSaleUnitSchema } from "./order.js";
 
 /**
@@ -95,6 +96,12 @@ export interface DeliveredSupplementLineView {
   readonly lineTotalCents: number;
 }
 
+/** Ce que vaut un complément offert ou interne, TTC en centimes. */
+export interface DeliveredSupplementValueView {
+  readonly regime: WithoutMoneyRegime;
+  readonly valueCents: number;
+}
+
 /**
  * L'aperçu : la commande d'origine, le jour où le complément sera remis,
  * l'instant dont il prend le prix (la passation de l'origine), ses lignes et
@@ -118,6 +125,12 @@ export type DeliveredSupplementPreviewView =
       readonly lines: readonly DeliveredSupplementLineView[];
       /** Les remises de panier de l'origine, rejouées, en centimes HT. */
       readonly discountCents: number;
+      /**
+       * L'origine est offerte ou interne : le complément l'est aussi, ses
+       * totaux disent zéro et sa valeur, TTC en centimes, est ici. Absent pour
+       * un complément qui se paie — et d'un serveur plus ancien.
+       */
+      readonly withoutMoney?: DeliveredSupplementValueView;
     }
   | { readonly kind: "refused"; readonly code: string; readonly message: string };
 

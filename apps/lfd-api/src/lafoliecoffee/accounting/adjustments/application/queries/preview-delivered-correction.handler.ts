@@ -30,6 +30,7 @@ export class PreviewDeliveredCorrectionHandler implements IQueryHandler<
       seen: { ...preview.seen },
       noteNumber: preview.noteNumber,
       lines: preview.lines.map((line) => ({ ...line })),
+      ...(preview.withoutMoney === null ? {} : { withoutMoney: { ...preview.withoutMoney } }),
     };
   }
 }

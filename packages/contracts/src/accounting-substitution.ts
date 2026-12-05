@@ -5,6 +5,7 @@ import { proposalDraftReferenceSchema } from "./accounting-adjustment-draft.js";
 import {
   deliveredCorrectionSeenSchema,
   type DeliveredCorrectionLineView,
+  type DeliveredCorrectionValueChangeView,
 } from "./accounting-delivered-correction.js";
 import {
   deliveredSupplementSeenSchema,
@@ -198,6 +199,13 @@ export type SubstitutionPreviewView =
       readonly discountCents: number;
       /** Le bon remis et le complément, TTC, après le geste. */
       readonly totalAfterCents: number;
+      /**
+       * Une commande offerte ou interne : sans argent, les totaux disent zéro ;
+       * ce qu'elle vaut avant et après (bon corrigé et complément offert
+       * compris) est ici. Absent pour une commande qui paie — et d'un serveur
+       * plus ancien.
+       */
+      readonly withoutMoney?: DeliveredCorrectionValueChangeView;
     }
   | { readonly kind: "refused"; readonly code: string; readonly message: string };
 

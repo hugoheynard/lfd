@@ -48,6 +48,7 @@ export class PreviewSubstitutionHandler implements IQueryHandler<
       supplementLines: preview.supplementLines.map((line) => ({ ...line })),
       discountCents: preview.discountCents,
       totalAfterCents: preview.totalAfterCents,
+      ...(preview.withoutMoney === null ? {} : { withoutMoney: { ...preview.withoutMoney } }),
     };
   }
 }

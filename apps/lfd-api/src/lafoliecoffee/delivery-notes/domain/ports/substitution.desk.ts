@@ -5,6 +5,7 @@ import type { DeliveredSupplementPlaced } from "../../../orders/supplement/domai
 import type { SupplementLine } from "../../../orders/supplement/domain/services/supplement-outcome.js";
 import type { DeliveredCorrectionLine } from "../services/delivered-correction-outcome.js";
 import type { ReplacedRequest, SubstitutionSeen } from "../services/substitution-outcome.js";
+import type { WithoutMoneyValueChange } from "../services/without-money-value.js";
 
 /** Le remplaçant, tel que la saisie le dit : des pièces, ou des grammes au poids. */
 export interface ReplacementRequest {
@@ -41,6 +42,8 @@ export type SubstitutionPreview =
       /** Les remises du complément, plafond compris, HT. */
       readonly discountCents: number;
       readonly totalAfterCents: number;
+      /** Une commande offerte ou interne : ce qu'elle vaut, bon corrigé et complément compris. */
+      readonly withoutMoney: WithoutMoneyValueChange | null;
     }
   | { readonly kind: "refused"; readonly code: string; readonly message: string };
 

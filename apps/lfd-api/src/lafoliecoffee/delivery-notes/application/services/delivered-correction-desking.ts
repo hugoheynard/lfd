@@ -17,6 +17,7 @@ import {
   type DeliveredCorrectionRequest,
 } from "../../domain/ports/delivered-correction.desk.js";
 import { sameDeliveredSeen } from "../../domain/services/delivered-correction-outcome.js";
+import { withoutMoneyValueChangeOf } from "../../domain/services/without-money-value.js";
 import { DeliveredCorrectionJudge } from "./delivered-correction-judge.js";
 import { DeliveredCorrectionWriting } from "./delivered-correction-writing.js";
 
@@ -51,7 +52,7 @@ export class DeliveredCorrectionDesking extends DeliveredCorrectionDesk {
       throw new OrderNotFoundError(orderId);
     }
     try {
-      const { note, outcome } = await this.judge.judge(order, departing);
+      const { note, outcome, regime } = await this.judge.judge(order, departing);
       return {
         kind: "correctable",
         noteNumber: note.number,
@@ -60,6 +61,7 @@ export class DeliveredCorrectionDesking extends DeliveredCorrectionDesk {
           billableAfterCents: outcome.billableAfterCents,
         },
         lines: outcome.lines,
+        withoutMoney: withoutMoneyValueChangeOf(regime, outcome),
       };
     } catch (refusal) {
       if (refusal instanceof BusinessError) {

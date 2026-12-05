@@ -4028,9 +4028,11 @@ export type {
   DeliveredCorrectionPreviewView,
   DeliveredCorrectionReasonCode,
   DeliveredCorrectionSeenView,
+  DeliveredCorrectionValueChangeView,
   DeliveredQuantitiesPayload,
   PreviewDeliveredCorrectionPayload,
   ProposeDeliveredCorrectionPayload,
+  WithoutMoneyRegime,
 } from "./accounting-delivered-correction.js";
 export {
   DELIVERED_SUPPLEMENT_REASON_CODES,
@@ -4044,6 +4046,7 @@ export type {
   DeliveredSupplementActView,
   DeliveredSupplementLineView,
   DeliveredSupplementPreviewView,
+  DeliveredSupplementValueView,
   DeliveredSupplementReasonCode,
   DeliveredSupplementSeenView,
   PreviewDeliveredSupplementPayload,

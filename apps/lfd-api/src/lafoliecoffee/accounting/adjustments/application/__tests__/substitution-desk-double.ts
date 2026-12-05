@@ -39,6 +39,7 @@ export class ScriptedSubstitutionDesk extends SubstitutionDesk {
     supplementLines: [],
     discountCents: 200,
     totalAfterCents: 2_015,
+    withoutMoney: null,
   };
   readonly previews: {
     readonly orderId: string;

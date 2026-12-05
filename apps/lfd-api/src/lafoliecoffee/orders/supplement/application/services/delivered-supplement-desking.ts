@@ -17,7 +17,10 @@ import {
   type DeliveredSupplementRequest,
 } from "../../domain/ports/delivered-supplement.desk.js";
 import type { SupplementRequestLine } from "../../domain/services/supplement-basis.js";
-import { sameSupplementSeen } from "../../domain/services/supplement-outcome.js";
+import {
+  sameSupplementSeen,
+  supplementOfferedValueOf,
+} from "../../domain/services/supplement-outcome.js";
 import { DeliveredSupplementJudge } from "./delivered-supplement-judge.js";
 import { DeliveredSupplementWriting } from "./delivered-supplement-writing.js";
 import { basisOf } from "./supplement-pricing-basis.js";
@@ -80,6 +83,7 @@ export class DeliveredSupplementDesking extends DeliveredSupplementDesk {
         pricedToday: priced.fellBackToToday,
         lines: outcome.lines,
         discountCents: outcome.discountCents,
+        withoutMoney: supplementOfferedValueOf(outcome),
       };
     } catch (error) {
       return refusedOrThrown(error);

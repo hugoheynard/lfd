@@ -50,6 +50,8 @@ describe("DeliveredCorrectionDesk — l'aperçu", () => {
       kind: "correctable",
       noteNumber: "BL-7-1",
       seen: SEEN,
+      // Au compte : la correction porte de l'argent, aucune valeur offerte n'est dite.
+      withoutMoney: null,
       lines: [
         {
           sku: "CRO",

@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { ADJUSTMENT_REASON_TEXT_MAX } from "./accounting-adjustment.js";
 import { proposalDraftReferenceSchema } from "./accounting-adjustment-draft.js";
+import type { SettlementRegime } from "./order-sheet.js";
 
 /**
  * **Le livré corrigé** (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`) : un client a reçu moins que son bon remis ne le dit, et
@@ -74,6 +75,24 @@ export interface DeliveredCorrectionLineView {
   readonly lineTotalAfterCents: number;
 }
 
+/**
+ * Les régimes d'une commande qui se corrige **sans argent** : offerte, ou
+ * interne (un de nos restaurants). Son bon reste à zéro ; ce qui change est ce
+ * qu'elle vaut.
+ */
+export type WithoutMoneyRegime = Extract<SettlementRegime, "offered" | "in_house">;
+
+/**
+ * Ce que vaut, TTC en centimes, le bon d'une commande offerte ou interne, remis
+ * puis corrigé — au même calcul des deux côtés : le livré recomposé, avant
+ * l'offre.
+ */
+export interface DeliveredCorrectionValueChangeView {
+  readonly regime: WithoutMoneyRegime;
+  readonly valueBeforeCents: number;
+  readonly valueAfterCents: number;
+}
+
 /** L'aperçu : le bon remis et le bon corrigé ligne à ligne, les deux totaux — ou le refus. */
 export type DeliveredCorrectionPreviewView =
   | {
@@ -81,6 +100,12 @@ export type DeliveredCorrectionPreviewView =
       readonly seen: DeliveredCorrectionSeenView;
       readonly noteNumber: string;
       readonly lines: readonly DeliveredCorrectionLineView[];
+      /**
+       * Une commande offerte ou interne : sans argent, `seen` dit zéro des deux
+       * côtés et la valeur est ici. Absent pour une commande qui paie — et
+       * d'un serveur plus ancien.
+       */
+      readonly withoutMoney?: DeliveredCorrectionValueChangeView;
     }
   | { readonly kind: "refused"; readonly code: string; readonly message: string };
 

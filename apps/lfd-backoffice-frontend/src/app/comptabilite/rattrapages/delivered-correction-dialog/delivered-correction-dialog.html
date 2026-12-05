@@ -119,10 +119,19 @@
             [lines]="view.lines"
             [billableBeforeCents]="view.seen.billableBeforeCents"
             [billableAfterCents]="view.seen.billableAfterCents"
+            [moneyless]="withoutMoney() !== null"
             data-delivered-preview
           />
+          @if (withoutMoney(); as recap) {
+            <app-without-money-recap
+              [regime]="recap.regime"
+              [valueBeforeCents]="recap.valueBeforeCents"
+              [valueAfterCents]="recap.valueAfterCents"
+              data-delivered-without-money
+            />
+          }
           <fold-callout appearance="inset" variant="warning" data-delivered-guard>
-            {{ guard }}
+            {{ guard() }}
           </fold-callout>
         }
       </section>

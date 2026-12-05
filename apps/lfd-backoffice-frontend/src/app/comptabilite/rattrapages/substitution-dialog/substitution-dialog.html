@@ -216,11 +216,13 @@
               [rows]="view.correctionLines"
               [rowKey]="lineKey"
             />
-            <fold-field-list>
-              <fold-field label="Facturable du bon remis">
-                <span data-substitution-note-change>{{ noteChange() }}</span>
-              </fold-field>
-            </fold-field-list>
+            @if (withoutMoney() === null) {
+              <fold-field-list>
+                <fold-field label="Facturable du bon remis">
+                  <span data-substitution-note-change>{{ noteChange() }}</span>
+                </fold-field>
+              </fold-field-list>
+            }
             <app-supplement-preview
               [pricedAsOf]="view.pricedAsOf"
               [pricedToday]="view.pricedToday === true"
@@ -230,17 +232,29 @@
               [ceilingCents]="view.seen.ceilingCents"
               [totalHtCents]="view.seen.supplement.totalHtCents"
               [totalCents]="view.seen.supplement.totalCents"
+              [moneyless]="withoutMoney() !== null"
             />
             <fold-field-list>
               <fold-field label="Prix des remplaçants">
                 <span data-substitution-pricing-label>{{ pricingLabel() }}</span>
               </fold-field>
-              <fold-field label="Ce que le client paie">
-                <strong data-substitution-client-change>{{ clientChange() }}</strong>
-              </fold-field>
+              @if (withoutMoney() === null) {
+                <fold-field label="Ce que le client paie">
+                  <strong data-substitution-client-change>{{ clientChange() }}</strong>
+                </fold-field>
+              }
             </fold-field-list>
+            @if (withoutMoney(); as recap) {
+              <app-without-money-recap
+                [regime]="recap.regime"
+                [valueBeforeCents]="recap.valueBeforeCents"
+                [valueAfterCents]="recap.valueAfterCents"
+                afterWhat="bon corrigé et complément"
+                data-substitution-without-money
+              />
+            }
             <fold-callout appearance="inset" variant="warning" data-substitution-guard>
-              {{ guard }}
+              {{ guard() }}
             </fold-callout>
           </div>
         }

@@ -41,7 +41,8 @@ const COLUMNS: readonly FoldTableColumn<DeliveredCorrectionLineView>[] = [
 /**
  * **Le bon corrigé, tel que l'aperçu de « Corriger le livré » le rend** (doc
  * d'état `le-pointage-et-les-rattrapages.md`) : le bon remis et le bon
- * corrigé ligne à ligne, puis le facturable avant et après.
+ * corrigé ligne à ligne, puis le facturable avant et après — tu pour une
+ * commande sans argent.
  */
 @Component({
   selector: 'app-correction-preview',
@@ -57,6 +58,11 @@ export class CorrectionPreview {
   readonly billableBeforeCents = input.required<number>();
   /** TTC en centimes, le bon corrigé. */
   readonly billableAfterCents = input.required<number>();
+  /**
+   * Une commande offerte ou interne : ses deux facturables disent zéro, et
+   * le récapitulatif sans argent dit ce qu'elle vaut à la place.
+   */
+  readonly moneyless = input(false);
 
   protected readonly columns = COLUMNS;
   protected readonly lineKey = (line: DeliveredCorrectionLineView): string => line.sku;

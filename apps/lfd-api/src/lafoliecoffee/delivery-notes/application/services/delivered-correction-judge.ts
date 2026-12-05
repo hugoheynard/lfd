@@ -37,6 +37,8 @@ export interface JudgedCorrection {
   readonly outcome: DeliveredCorrectionOutcome<DeliveryNoteOrderProgress>;
   /** Les règles d'argent figées de la commande, celles qui ont recomposé le bon. */
   readonly adjustments: FrozenOrderAdjustments;
+  /** Le régime de la commande, relu par le juge : il dit si la correction est sans argent. */
+  readonly regime: SettlementRegime;
 }
 
 /**
@@ -133,13 +135,14 @@ export class DeliveredCorrectionJudge {
     if (adjustments === undefined) {
       throw new CorrectionOrderUnreadableError(order.orderId);
     }
+    const regime = (await this.subjectOf(order)).settlementRegime;
     const outcome = deliveredCorrectionOutcomeOf(
       order,
       note,
       { departing: quantities, adjustments },
-      isOfferRegime((await this.subjectOf(order)).settlementRegime),
+      isOfferRegime(regime),
     );
-    return { order, note, departing: quantities, outcome, adjustments };
+    return { order, note, departing: quantities, outcome, adjustments, regime };
   }
 
   /** Remise, en un seul envoi, et son bon remis porte le jour de réception de la commande. */

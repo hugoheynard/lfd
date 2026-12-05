@@ -76,7 +76,9 @@ import {
   type SubstitutionInputState,
   type SubstitutionLineInput,
 } from '../../substitution-lines';
+import { WITHOUT_MONEY_GUARDS } from '../../without-money-wording';
 import { SupplementPreview } from '../supplement-preview/supplement-preview';
+import { WithoutMoneyRecap } from '../without-money-recap/without-money-recap';
 
 type Possible = Extract<SubstitutionPreviewView, { kind: 'possible' }>;
 
@@ -149,6 +151,7 @@ interface LineRow {
     FoldPanelHeaderComponent,
     FoldTextareaComponent,
     SupplementPreview,
+    WithoutMoneyRecap,
   ],
   templateUrl: './substitution-dialog.html',
   styleUrl: './substitution-dialog.scss',
@@ -171,7 +174,6 @@ export class SubstitutionDialog implements FoldPanelContent<DeliveredGestureDial
   protected readonly pricingOptions = SUBSTITUTION_PRICING_OPTIONS;
   protected readonly correctionColumns = CORRECTION_COLUMNS;
   protected readonly lineKey = (line: DeliveredCorrectionLineView): string => line.sku;
-  protected readonly guard = PROPOSAL_GESTURE_WORDS.substitution.guard;
   protected readonly reason = new AdjustmentReasonDraft<SubstitutionReasonCode>();
 
   protected readonly note = signal<HandedOverNote | null>(null);
@@ -252,6 +254,13 @@ export class SubstitutionDialog implements FoldPanelContent<DeliveredGestureDial
     const view = this.preview.view();
     return view?.kind === 'possible' ? view : null;
   });
+  /** Offerte ou interne : le remplacement est sans argent, et l'aperçu dit ce que vaut la commande. */
+  protected readonly withoutMoney = computed(() => this.possible()?.withoutMoney ?? null);
+  protected readonly guard = computed(() =>
+    this.withoutMoney() === null
+      ? PROPOSAL_GESTURE_WORDS.substitution.guard
+      : WITHOUT_MONEY_GUARDS.substitution,
+  );
   protected readonly refused = computed(() => {
     const view = this.preview.view();
     return view?.kind === 'refused' ? view.message : null;

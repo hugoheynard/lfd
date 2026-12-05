@@ -3,6 +3,7 @@ import type {
   DeliveredCorrectionLine,
   DeliveredCorrectionSeen,
 } from "../services/delivered-correction-outcome.js";
+import type { WithoutMoneyValueChange } from "../services/without-money-value.js";
 
 /** L'aperçu : ce que la correction ferait du bon remis, ou le refus qu'elle dirait. */
 export type DeliveredCorrectionPreview =
@@ -11,6 +12,11 @@ export type DeliveredCorrectionPreview =
       readonly noteNumber: string;
       readonly seen: DeliveredCorrectionSeen;
       readonly lines: readonly DeliveredCorrectionLine[];
+      /**
+       * Une commande offerte ou interne : le bon reste à zéro, et ce qui
+       * change est ce qu'elle vaut, TTC, avant et après. `null` sinon.
+       */
+      readonly withoutMoney: WithoutMoneyValueChange | null;
     }
   | { readonly kind: "refused"; readonly code: string; readonly message: string };
 

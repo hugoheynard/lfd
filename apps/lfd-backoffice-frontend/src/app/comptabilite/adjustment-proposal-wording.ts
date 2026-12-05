@@ -188,7 +188,7 @@ export interface ProposalGestureWords {
   readonly approved: (orderReference: string, supplementNumber: string | null) => string;
 }
 
-const NOT_YET = 'une autre personne doit valider la proposition.';
+export const NOT_YET = 'une autre personne doit valider la proposition.';
 
 /**
  * Les mots de chaque geste — exhaustifs : un geste ajouté au contrat ne

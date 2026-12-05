@@ -24,6 +24,7 @@ import { AdminCatalogService } from '../../../commandes/catalog.service';
 import { AccountingAdjustmentsService } from '../../accounting-adjustments.service';
 import { ADJUSTMENT_PAUSES } from '../../adjustment-pauses';
 import { possibleSupplement } from '../../__tests__/adjustment-proposal-fixture';
+import { euros } from '../../invoice-dossier-format';
 import type { DeliveredGestureDialogData } from '../../delivered-gesture';
 import { DeliveredSupplementDialog } from './delivered-supplement-dialog';
 
@@ -335,6 +336,27 @@ describe('DeliveredSupplementDialog — l’aperçu', () => {
     expect(text(page, '[data-supplement-guard]')).toContain('sur la même facture');
   });
 
+  it('une origine offerte : le complément dit sa valeur offerte, pas un total à 0 €', async () => {
+    const { fixture, page, settle, flush } = await render({
+      preview: () =>
+        Promise.resolve(
+          possibleSupplement({
+            seen: { ...possibleSupplementSeen(), totalHtCents: 0, totalCents: 0 },
+            withoutMoney: { regime: 'offered', valueCents: 264 },
+          }),
+        ),
+    });
+
+    await fillLine(fixture, settle, 0, 'VIE-001-1', 2);
+    await flush();
+
+    expect(page.querySelector('[data-supplement-total]')).toBeNull();
+    expect(page.querySelector('[data-without-money-before]')).toBeNull();
+    expect(text(page, '[data-without-money-after]')).toBe(`${euros(264)} TTC`);
+    expect(text(page, '[data-supplement-guard]')).toContain('rien n’est facturé ni encaissé');
+    expect(text(page, '[data-supplement-guard]')).not.toContain('sur la même facture');
+  });
+
   it('une saisie changée cache l’aperçu et grise « Proposer » jusqu’à la relecture', async () => {
     const { fixture, page, previews, settle, flush } = await render();
     await fillLine(fixture, settle, 0, 'VIE-001-1', 2);
@@ -541,3 +563,12 @@ describe('DeliveredSupplementDialog — le brouillon', () => {
     expect(saves).toEqual([]);
   });
 });
+
+/** Le `seen` de l'aperçu ordinaire du complément. */
+function possibleSupplementSeen() {
+  const view = possibleSupplement();
+  if (view.kind !== 'possible') {
+    throw new Error('aperçu attendu');
+  }
+  return view.seen;
+}

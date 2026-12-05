@@ -39,6 +39,7 @@ export class PreviewDeliveredSupplementHandler implements IQueryHandler<
       pricedToday: preview.pricedToday,
       lines: preview.lines.map((line) => ({ ...line })),
       discountCents: preview.discountCents,
+      ...(preview.withoutMoney === null ? {} : { withoutMoney: { ...preview.withoutMoney } }),
     };
   }
 }

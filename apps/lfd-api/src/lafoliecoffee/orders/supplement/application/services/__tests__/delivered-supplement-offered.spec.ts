@@ -47,6 +47,15 @@ describe.each([
       });
     });
 
+    it("l'aperçu dit ce que vaut le complément, que son total nul tait", async () => {
+      const harness = harnessOf();
+
+      const preview = await harness.desk.preview("ord_origin", LINES);
+
+      // 2 × 1,70 € HT, à 5,5 %.
+      expect(preview).toMatchObject({ withoutMoney: { regime, valueCents: 359 } });
+    });
+
     it("🔴 le geste place un complément qui porte l'offre de son origine, et rien d'argent", async () => {
       const harness = harnessOf();
       const preview = await harness.desk.preview("ord_origin", LINES);

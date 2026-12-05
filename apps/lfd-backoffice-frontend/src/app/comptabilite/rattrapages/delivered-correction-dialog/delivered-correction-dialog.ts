@@ -59,7 +59,9 @@ import type { DeliveredGestureDialogData } from '../../delivered-gesture';
 import { type HandedOverArticle, type HandedOverNote } from '../../handed-over-note';
 import { HandedOverNoteService } from '../../handed-over-note.service';
 import { KeyedPreview } from '../../keyed-preview';
+import { WITHOUT_MONEY_GUARDS } from '../../without-money-wording';
 import { CorrectionPreview } from '../correction-preview/correction-preview';
+import { WithoutMoneyRecap } from '../without-money-recap/without-money-recap';
 
 type Correctable = Extract<DeliveredCorrectionPreviewView, { kind: 'correctable' }>;
 
@@ -97,6 +99,7 @@ const NO_ERRORS: FieldErrors = [];
     FoldPanelFooterComponent,
     FoldPanelHeaderComponent,
     FoldTextareaComponent,
+    WithoutMoneyRecap,
   ],
   templateUrl: './delivered-correction-dialog.html',
   styleUrl: './delivered-correction-dialog.scss',
@@ -115,7 +118,6 @@ export class DeliveredCorrectionDialog
   private readonly intents = new GestureIntents();
 
   protected readonly reasonOptions = DELIVERED_CORRECTION_REASON_OPTIONS;
-  protected readonly guard = PROPOSAL_GESTURE_WORDS.delivered_correction.guard;
   protected readonly reason = new AdjustmentReasonDraft<DeliveredCorrectionReasonCode>();
 
   protected readonly note = signal<HandedOverNote | null>(null);
@@ -171,6 +173,13 @@ export class DeliveredCorrectionDialog
     const view = this.preview.view();
     return view?.kind === 'correctable' ? view : null;
   });
+  /** Offerte ou interne : la correction est sans argent, et l'aperçu dit ce que vaut le bon. */
+  protected readonly withoutMoney = computed(() => this.correctable()?.withoutMoney ?? null);
+  protected readonly guard = computed(() =>
+    this.withoutMoney() === null
+      ? PROPOSAL_GESTURE_WORDS.delivered_correction.guard
+      : WITHOUT_MONEY_GUARDS.delivered_correction,
+  );
   protected readonly refused = computed(() => {
     const view = this.preview.view();
     return view?.kind === 'refused' ? view.message : null;

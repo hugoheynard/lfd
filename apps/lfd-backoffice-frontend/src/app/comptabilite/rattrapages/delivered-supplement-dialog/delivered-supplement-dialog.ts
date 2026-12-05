@@ -54,7 +54,9 @@ import {
   type SupplementLineInput,
 } from '../../supplement-lines';
 import { SupplementLine, type SupplementCatalogState } from '../supplement-line/supplement-line';
+import { WITHOUT_MONEY_GUARDS } from '../../without-money-wording';
 import { SupplementPreview } from '../supplement-preview/supplement-preview';
+import { WithoutMoneyRecap } from '../without-money-recap/without-money-recap';
 
 type Possible = Extract<DeliveredSupplementPreviewView, { kind: 'possible' }>;
 
@@ -89,6 +91,7 @@ type Possible = Extract<DeliveredSupplementPreviewView, { kind: 'possible' }>;
     FoldTextareaComponent,
     SupplementLine,
     SupplementPreview,
+    WithoutMoneyRecap,
   ],
   templateUrl: './delivered-supplement-dialog.html',
   styleUrl: './delivered-supplement-dialog.scss',
@@ -108,7 +111,6 @@ export class DeliveredSupplementDialog
   private nextKey = 1;
 
   protected readonly reasonOptions = DELIVERED_SUPPLEMENT_REASON_OPTIONS;
-  protected readonly guard = PROPOSAL_GESTURE_WORDS.supplement.guard;
   protected readonly maxLines = SUPPLEMENT_DRAFT_LINES_MAX;
   protected readonly reason = new AdjustmentReasonDraft<DeliveredSupplementReasonCode>();
 
@@ -158,6 +160,13 @@ export class DeliveredSupplementDialog
     const view = this.preview.view();
     return view?.kind === 'possible' ? view : null;
   });
+  /** L'origine est offerte ou interne : le complément l'est aussi, et l'aperçu dit ce qu'il vaut. */
+  protected readonly withoutMoney = computed(() => this.possible()?.withoutMoney ?? null);
+  protected readonly guard = computed(() =>
+    this.withoutMoney() === null
+      ? PROPOSAL_GESTURE_WORDS.supplement.guard
+      : WITHOUT_MONEY_GUARDS.delivered_supplement,
+  );
   protected readonly refused = computed(() => {
     const view = this.preview.view();
     return view?.kind === 'refused' ? view.message : null;

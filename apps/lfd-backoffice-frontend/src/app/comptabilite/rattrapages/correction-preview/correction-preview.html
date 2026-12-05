@@ -7,12 +7,14 @@
     [rows]="lines()"
     [rowKey]="lineKey"
   />
-  <fold-field-list>
-    <fold-field label="Facturable, bon remis">
-      <span data-delivered-before>{{ before() }}</span>
-    </fold-field>
-    <fold-field label="Facturable, bon corrigé">
-      <span data-delivered-after>{{ after() }}</span>
-    </fold-field>
-  </fold-field-list>
+  @if (!moneyless()) {
+    <fold-field-list>
+      <fold-field label="Facturable, bon remis">
+        <span data-delivered-before>{{ before() }}</span>
+      </fold-field>
+      <fold-field label="Facturable, bon corrigé">
+        <span data-delivered-after>{{ after() }}</span>
+      </fold-field>
+    </fold-field-list>
+  }
 </div>

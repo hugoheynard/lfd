@@ -31,8 +31,10 @@
         <span data-supplement-ceiling>{{ sentence }}</span>
       </fold-field>
     }
-    <fold-field label="Total du complément">
-      <span data-supplement-total>{{ totalHt() }} — {{ total() }}</span>
-    </fold-field>
+    @if (!moneyless()) {
+      <fold-field label="Total du complément">
+        <span data-supplement-total>{{ totalHt() }} — {{ total() }}</span>
+      </fold-field>
+    }
   </fold-field-list>
 </div>

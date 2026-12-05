@@ -32,6 +32,7 @@ export class ScriptedSupplementDesk extends DeliveredSupplementDesk {
     pricedToday: false,
     lines: [],
     discountCents: 0,
+    withoutMoney: null,
   };
   readonly previews: {
     readonly orderId: string;

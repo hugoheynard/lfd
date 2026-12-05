@@ -18,6 +18,7 @@ export class ScriptedDeliveredDesk extends DeliveredCorrectionDesk {
     noteNumber: "BL-42-1",
     seen: DELIVERED_SEEN,
     lines: [],
+    withoutMoney: null,
   };
   readonly previews: {
     readonly orderId: string;

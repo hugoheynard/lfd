@@ -409,7 +409,7 @@ type = 380`. **Le canal** : l'émission vit dans `lafoliecoffee`
 | Z1 ✅ (2026-12-05, bâti, non déployé) | Le régime « au compte à zéro » (colonne figée), le critère et ses lecteurs, l'état `nothing_due` des bons (migration, agrégat, assemblage, gestes), les exports              | API, contrats                   |
 | Z2 ✅ (2026-12-05, bâti, non déployé) | Le pointage et les clôtures suivent (§ 2.5) : aucun lecteur à changer, des tests aux trois niveaux                                                                           | API, back-office                |
 | O1 ✅ (2026-12-05, bâti, non déployé) | Les juges admettent `offered` et `in_house`, sans argent ; le complément offert                                                                                              | API                             |
-| O2                                    | Les dialogues : le récapitulatif d'une offerte ou d'une interne                                                                                                              | back-office                     |
+| O2 ✅ (2026-12-05, bâti, non déployé) | Les dialogues : le récapitulatif d'une offerte ou d'une interne                                                                                                              | back-office                     |
 | I                                     | Pointer les commandes d'un restaurant (§ 2.3), conçu à son ouverture                                                                                                         | API, back-office                |
 | D                                     | La doc d'état ; ce plan retiré                                                                                                                                               | doc                             |
 
@@ -640,3 +640,48 @@ d'exclusion remis à null ; le nom du CHECK des lignes.
   donc pas au fil d'activité ; à décider avec O2 si l'écran en a besoin.
 - **Le remplacement** passe par les deux juges et compose son complément par
   la même fonction : il suit, sans test dédié à une offerte.
+
+## 16. Ce que le bâti d'O2 a appris (2026-12-05)
+
+- **Aucun écran n'ouvre ces dialogues pour une offerte ou une interne.**
+  Les trois gestes (« Corriger le livré », « Des articles en plus », « Un
+  article remplacé ») ne s'ouvrent que depuis la ligne d'un bon dans
+  l'onglet des clôtures du pointage (`order-adjustment-gestures`, seul hôte,
+  vérifié le 2026-12-05), et ce pointage est rangé par payeur : une offerte
+  n'y est « pas concernée », une interne n'y entre qu'avec le lot I. L'API
+  admet le geste, les dialogues savent le dire, mais personne ne peut encore
+  les ouvrir sur une offerte. **Décision à prendre** : où s'ouvrent les
+  gestes d'une offerte (la page de la commande ? un onglet du pointage ?) —
+  pour une interne, l'écran du lot I est l'endroit naturel. O2 n'a posé
+  aucune entrée : l'emplacement d'un écran dit le modèle, il ne se choisit
+  pas au détour d'un lot.
+- **La valeur dans l'aperçu, par extension.** Les trois aperçus portent un
+  champ facultatif `withoutMoney` (`@lfd/contracts` : `DeliveredCorrectionPreviewView`,
+  `DeliveredSupplementPreviewView`, `SubstitutionPreviewView`), absent pour
+  une commande qui paie : le régime (`offered` ou `in_house`) et la valeur
+  TTC, avant et après pour une correction ou un remplacement, seule pour un
+  complément. `seen` n'a pas changé : le geste compare toujours les mêmes
+  totaux, à zéro.
+- **« Avant » se lit au même calcul qu'« après »**, pas sur la valeur gardée
+  (`offered_total_cents`) : le livré du bon remis recomposé, avant l'offre
+  (`offeredValueBefore` de `deliveredCorrectionOutcomeOf`). La valeur gardée
+  d'une offerte jamais corrigée est celle de la passation, et la comparer à
+  une recomposition ferait dire à l'écart autre chose que la correction.
+  Conséquence assumée : « Valeur offerte, bon remis » peut différer de la
+  valeur affichée sur la fiche de la commande ; elle ne diffère que si la
+  recomposition ne rend pas la passation.
+- **Le dialogue de validation ne le sait pas.** La carte d'une proposition
+  et la confirmation (`PROPOSAL_GESTURE_WORDS.*.confirmMessage`) disent
+  encore « la facture suivra » et montrent `seen` (0 € → 0 €) : la vue d'une
+  proposition (`AdjustmentProposalView`) ne porte pas le régime. À étendre
+  avec le lot qui ouvrira les gestes d'une offerte — tant qu'aucun écran ne
+  les ouvre, aucune proposition d'offerte n'existe.
+- **Le fil d'activité de la valeur réécrite** (§ 15) : aucun fait n'est
+  posé. **Décision à prendre** : le récapitulatif de l'aperçu suffit-il, ou
+  la fiche de la commande doit-elle dire « valeur offerte réécrite par la
+  correction du … » ? Si oui, un fait par correction (pas par révision),
+  et son lecteur côté croissance (`on-order-offer-revalued` existe déjà, clé
+  par révision).
+- **Le remplacement d'une offerte** a son récapitulatif côté écran et un
+  aperçu qui le sert, sans test d'API dédié (comme O1) : la valeur d'après
+  additionne le bon corrigé et le complément offert.

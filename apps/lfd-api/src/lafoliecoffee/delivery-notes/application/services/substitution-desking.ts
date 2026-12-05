@@ -37,6 +37,8 @@ import {
 } from "../../domain/services/substitution-outcome.js";
 import { DeliveredCorrectionWriting } from "./delivered-correction-writing.js";
 import { SubstitutionJudge, type JudgedSubstitution } from "./substitution-judge.js";
+import { supplementOfferedValueOf } from "../../../orders/supplement/domain/services/supplement-outcome.js";
+import { withoutMoneyValueChangeOf } from "../../domain/services/without-money-value.js";
 
 /** Nom stable du geste au registre des intentions. */
 export const SUBSTITUTE_ARTICLE_GESTURE = "delivery-notes.substitute-article";
@@ -113,6 +115,11 @@ export class SubstitutionDesking extends SubstitutionDesk {
         supplementLines: outcome.supplement.lines,
         discountCents: outcome.supplement.discountCents,
         totalAfterCents: outcome.totalAfterCents,
+        withoutMoney: withoutMoneyValueChangeOf(
+          correction.regime,
+          outcome.correction,
+          supplementOfferedValueOf(outcome.supplement)?.valueCents ?? 0,
+        ),
       };
     } catch (refusal) {
       if (refusal instanceof BusinessError) {

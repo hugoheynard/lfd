@@ -1,0 +1,15 @@
+<div class="wmr-body">
+  <fold-callout appearance="inset" variant="info" data-without-money-sentence>{{
+    sentence()
+  }}</fold-callout>
+  <fold-field-list>
+    @if (before(); as value) {
+      <fold-field [label]="beforeLabel()">
+        <span data-without-money-before>{{ value }}</span>
+      </fold-field>
+    }
+    <fold-field [label]="afterLabel()">
+      <span data-without-money-after>{{ after() }}</span>
+    </fold-field>
+  </fold-field-list>
+</div>

@@ -1,5 +1,9 @@
 import type { SupplementRequestLine } from "../services/supplement-basis.js";
-import type { SupplementLine, SupplementSeen } from "../services/supplement-outcome.js";
+import type {
+  SupplementLine,
+  SupplementOfferedValue,
+  SupplementSeen,
+} from "../services/supplement-outcome.js";
 
 /**
  * L'aperçu : le complément que le geste écrirait — au prix de la passation de
@@ -19,6 +23,8 @@ export type DeliveredSupplementPreview =
       readonly pricedToday: boolean;
       readonly lines: readonly SupplementLine[];
       readonly discountCents: number;
+      /** L'origine est offerte ou interne : le complément l'est aussi, et voici ce qu'il vaut. */
+      readonly withoutMoney: SupplementOfferedValue | null;
     }
   | { readonly kind: "refused"; readonly code: string; readonly message: string };
 

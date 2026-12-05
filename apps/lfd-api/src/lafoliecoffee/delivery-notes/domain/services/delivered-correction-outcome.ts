@@ -41,6 +41,13 @@ export interface DeliveredCorrectionOutcome<T extends DeliveryNoteSource> {
    * valeur offerte que la commande garde. `null` pour une commande qui paie.
    */
   readonly offeredValue: OrderOfferedValue | null;
+  /**
+   * Ce que valait le bon remis, au même calcul que {@link offeredValue} : le
+   * livré du bon remis recomposé, avant l'offre. L'écran compare les deux sans
+   * que l'écart tienne à autre chose que la correction. `null` pour une
+   * commande qui paie.
+   */
+  readonly offeredValueBefore: OrderOfferedValue | null;
 }
 
 /**
@@ -122,6 +129,11 @@ export function deliveredCorrectionOutcomeOf<T extends DeliveryNoteSource>(
   const offer = offered ? offeredDepartureOf(recomposed) : null;
   const source = offer === null ? recomposed : offer.source;
   const offeredValue = offer === null ? null : offer.value;
+  const offeredValueBefore = offered
+    ? offeredDepartureOf(
+        departingSourceOf(order, { ...correction, departing: handedOverOf(current) }),
+      ).value
+    : null;
   if (current.matches(source)) {
     throw new DeliveredCorrectionUnchangedError(current.number);
   }
@@ -143,7 +155,17 @@ export function deliveredCorrectionOutcomeOf<T extends DeliveryNoteSource>(
     }),
     source,
     offeredValue,
+    offeredValueBefore,
   };
+}
+
+/** Le livré que le bon remis dit, article par article. */
+function handedOverOf(note: DeliveryNote): readonly DepartingQuantity[] {
+  const quantities = new Map<string, number>();
+  for (const line of note.toState().lines) {
+    quantities.set(line.sku, (quantities.get(line.sku) ?? 0) + line.quantity);
+  }
+  return [...quantities.entries()].map(([sku, quantity]) => ({ sku, quantity }));
 }
 
 /** `seen` vu par l'auteur, et celui que le bon dirait aujourd'hui : les mêmes deux totaux ? */

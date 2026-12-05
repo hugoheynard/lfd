@@ -65,6 +65,11 @@ export class SupplementPreview {
   readonly ceilingCents = input(0);
   readonly totalHtCents = input.required<number>();
   readonly totalCents = input.required<number>();
+  /**
+   * Un complément offert ou interne : ses totaux disent zéro, et le
+   * récapitulatif sans argent dit ce qu'il vaut à la place.
+   */
+  readonly moneyless = input(false);
 
   protected readonly columns = COLUMNS;
   protected readonly lineKey = (line: DeliveredSupplementLineView): string => line.sku;

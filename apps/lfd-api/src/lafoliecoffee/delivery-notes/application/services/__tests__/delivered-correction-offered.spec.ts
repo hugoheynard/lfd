@@ -58,6 +58,17 @@ describe.each(["offered", "in_house"] as const)("le livré corrigé d'une comman
     });
   });
 
+  it("dit ce que vaut le bon, remis puis corrigé, au même calcul des deux côtés", async () => {
+    const scene = await offeredScene(regime);
+
+    const preview = await scene.desk.preview("ord_1", SIX);
+
+    // 10 puis 6 croissants à 1,00 € (5,5 %), et 8,00 € de frais (20 %).
+    expect(preview).toMatchObject({
+      withoutMoney: { regime, valueBeforeCents: 2_015, valueAfterCents: 1_593 },
+    });
+  });
+
   it("réécrit le bon à zéro, laisse le solde à zéro, et recompose la valeur offerte", async () => {
     const scene = await offeredScene(regime);
 
@@ -111,5 +122,13 @@ describe("le livré corrigé d'une commande au compte", () => {
     );
 
     expect(scene.offers.written).toEqual([]);
+  });
+
+  it("ne dit aucune valeur à l'aperçu : la correction porte de l'argent", async () => {
+    const scene = await correctionScene();
+
+    const preview = await scene.desk.preview("ord_1", SIX);
+
+    expect(preview).toMatchObject({ kind: "correctable", withoutMoney: null });
   });
 });
