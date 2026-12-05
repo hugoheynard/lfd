@@ -191,12 +191,12 @@ pousser à aplatir leur `where`.
 
 ## 7. Les lots
 
-| Lot | Contenu                                                                                                                                                                                                                                                                    |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| L0  | Inventaire : chaque lecteur `findUnique`/`findFirst` par identifiant, ses colonnes, s'il lit dans une transaction d'écriture. La forme gardée en sort.                                                                                                                     |
-| L1  | Après les lots P1–P3 de la primitive : l'attache du sujet `companies` (migration, colonnes de la forme gardée), le `StampedCache` des sociétés, la lecture nommée dans `account/index.ts`. Tests : une société modifiée vue à la requête suivante et dans la même requête. |
-| L2  | Le devis de la saisie et la commande passée : leurs lectures de la société passent par la brique. Mesure Sentry avant et après.                                                                                                                                            |
-| L3  | La porte et sa dette : les autres lecteurs, migrés au fil des chantiers.                                                                                                                                                                                                   |
+| Lot | Contenu                                                                                                                                                                                                                                                                                        |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| L0  | Inventaire : chaque lecteur `findUnique`/`findFirst` par identifiant, ses colonnes, s'il lit dans une transaction d'écriture. La forme gardée en sort.                                                                                                                                         |
+| L1  | Après les lots P1–P3 de la primitive : l'attache du sujet `companies` (migration, colonnes de la forme gardée), le `StampedCache` des sociétés, la lecture nommée, rangée dans la porte du contexte `account`. Tests : une société modifiée vue à la requête suivante et dans la même requête. |
+| L2  | Le devis de la saisie et la commande passée : leurs lectures de la société passent par la brique. Mesure Sentry avant et après.                                                                                                                                                                |
+| L3  | La porte et sa dette : les autres lecteurs, migrés au fil des chantiers.                                                                                                                                                                                                                       |
 
 ## 8. Comment saura-t-on que ça marche
 

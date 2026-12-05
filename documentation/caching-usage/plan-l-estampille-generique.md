@@ -25,6 +25,19 @@ remplace ça par **deux pièces réutilisables et une porte** :
 3. **Une porte** qui vérifie que chaque table lue par un cache est bien sous
    son sujet, et qui compte les caches faits main restants.
 
+Puis deux étages qu'on trouve dans les grosses plateformes, ajoutés à la
+demande de Hugo (2026-12-05), et un découplage :
+
+4. **L'invalidation poussée** (§ 12) : la base **annonce** chaque nouvelle
+   estampille (`NOTIFY`), l'API l'écoute et ne relit plus rien à chaque
+   requête. La relecture par requête reste le filet quand l'écoute est coupée.
+5. **La protection contre la ruée** (§ 13) : quand une réponse gardée
+   devient périmée, une seule recharge part, et les autres l'attendent — dans
+   une instance, puis entre instances le jour d'un magasin partagé.
+6. **Aucune dépendance à Prisma dans le cœur** (§ 14) : la primitive ne
+   connaît que Postgres (déclencheurs, `NOTIFY`) et quatre ports ; Prisma, le
+   pilote `pg`, `lru-cache` et Redis sont des adaptateurs.
+
 ```mermaid
 flowchart LR
   W[Écriture sur une table] -- déclencheur --> S[(cache_stamps : sujet +1)]
@@ -191,7 +204,7 @@ adaptateur est `lru-cache` (l'outil standard, décidé par Hugo le 2026-12-04).
    le rendent faux, à qui il se sert, combien d'écritures par jour (§ 8).
 2. **Une migration** : `SELECT attach_cache_stamp('<sujet>', '<schéma>',
 '<table>');` par table.
-3. **Déclarer le sujet** dans le registre (`platform/cache/cache-subjects.ts`)
+3. **Déclarer le sujet** dans le registre de la brique (un fichier à créer au lot P2)
    avec ses tables.
 4. **Créer le `StampedCache`** dans l'adaptateur du propriétaire, et le
    publier comme lecture nommée (§ 3 de `CLAUDE.md`).
@@ -266,13 +279,15 @@ Sur le modèle de `lint:context-version-columns` :
 
 ## 9. Les lots
 
-| Lot | Contenu                                                                                                                                                                                      |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| P1  | La migration `cache_stamps`, `bump_cache_stamp`, `attach_cache_stamp` (additive). Tests SQL dans un e2e : chaque événement (dont `TRUNCATE`) fait monter le compteur, un rollback non.       |
-| P2  | `StampedCache`, le port `StampedStore`, l'adaptateur `lru-cache`, le registre. Tests unitaires des six règles du § 2 ; e2e d'une écriture vue à la requête suivante et dans la même requête. |
-| P3  | La porte `cache-stamps`, sa dette de départ comptée.                                                                                                                                         |
-| P4  | Le premier sujet : la société ([`plan-la-societe-en-memoire.md`](plan-la-societe-en-memoire.md)).                                                                                            |
-| P5  | Les sujets suivants, chacun sur mesure : les droits du staff (au lieu des 30 s), l'index des auteurs (au lieu des 60 s).                                                                     |
+| Lot | Contenu                                                                                                                                                                                                                                                                                                                                                                                                       |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P1  | La migration `cache_stamps`, `bump_cache_stamp`, `attach_cache_stamp` (additive). Tests SQL dans un e2e : chaque événement (dont `TRUNCATE`) fait monter le compteur, un rollback non.                                                                                                                                                                                                                        |
+| P2  | `StampedCache`, le port `StampedStore`, l'adaptateur `lru-cache`, le registre. Tests unitaires des six règles du § 2 ; e2e d'une écriture vue à la requête suivante et dans la même requête.                                                                                                                                                                                                                  |
+| P3  | La porte `cache-stamps`, sa dette de départ comptée.                                                                                                                                                                                                                                                                                                                                                          |
+| P4  | Le premier sujet : la société ([`plan-la-societe-en-memoire.md`](plan-la-societe-en-memoire.md)).                                                                                                                                                                                                                                                                                                             |
+| P5  | Les sujets suivants, chacun sur mesure : les droits du staff (au lieu des 30 s), l'index des auteurs (au lieu des 60 s).                                                                                                                                                                                                                                                                                      |
+| P6  | **Conditionnel** : l'invalidation poussée (§ 12), seulement si la connexion directe existe chez Prisma Postgres **et** si la mesure la justifie (§ 12, point 6). Sujets non sensibles ; les sensibles restent relus par requête (§ 12, 4 bis). Tests : coupure, connexion à moitié ouverte, relecture de sa propre écriture d'une requête à l'autre, visibilité de la donnée à réception à travers le pooler. |
+| P7  | La ruée (§ 13) : la liste des tables sensibles et `staleWhileRevalidate` refusé d'office sur elles. Le bail entre instances attend un magasin partagé : écrit dans le port, bâti avec l'adaptateur Redis.                                                                                                                                                                                                     |
 
 Hors de ce plan : faire lire `cache_stamps` à la porte des versions au lieu
 de ses journaux purgés. Plausible, mais la porte a ses propres contraintes
@@ -303,3 +318,188 @@ de ses journaux purgés. Plausible, mais la porte a ses propres contraintes
   (règle 3 bis), Redis sans durée de vie ni lecture sur le primaire (§ 6), le
   harnais qui tronque `cache_stamps` (règle 5), déclencheurs invisibles de
   `schema-drift` (§ 3 et § 7). Tous intégrés.
+- **Seconde contradiction, sur les §§ 12 à 14** : deux bloquants — une
+  estampille poussée reculait la coupure immédiate d'un compte désactivé ;
+  la relecture de sa propre écriture n'était pas tenue d'une requête à
+  l'autre — et six sérieux (configuration de la seconde URL, battement mal
+  défini, gain non chiffré, bail crédité d'une garantie qu'il n'a pas,
+  sensible déclaré à la main, porte irréalisable). Intégrés : les sujets
+  sensibles se relisent tous ensemble à chaque requête (aucune fenêtre), le sujet écrit est mis en
+  relecture pour toute l'instance, P6 devient conditionnel.
+
+## 12. L'invalidation poussée
+
+**Le principe** : au lieu que chaque requête relise l'estampille (une
+requête SQL légère, mais une par requête), la base **pousse** chaque nouvelle
+valeur aux instances de l'API, qui la tiennent en mémoire.
+
+```mermaid
+sequenceDiagram
+  participant E as Écrivain
+  participant B as Postgres
+  participant L as API (écoute)
+  participant R as Requête
+  E->>B: UPDATE companies (déclencheur : estampille +1, pg_notify)
+  E->>B: COMMIT
+  B-->>L: NOTIFY cache_stamps companies:42 (à la validation seulement)
+  L->>L: estampille connue de companies = 42
+  R->>L: société X ?
+  L-->>R: sous 42, gardée ou rechargée, sans relire l'estampille
+```
+
+**Pourquoi `NOTIFY`** : Postgres ne délivre une notification **qu'à la
+validation** de la transaction qui l'émet, et jamais si elle est annulée.
+Une instance n'apprend donc une estampille que lorsque la donnée
+correspondante est visible. C'est le mécanisme natif de Postgres pour ça,
+sans service de plus.
+
+**Les conditions, et ce qui n'est pas vérifié :**
+
+1. **Une connexion directe, hors pooler.** L'API passe par le pooler
+   mutualisé de Prisma Postgres (`pooled.db.prisma.io`, `prisma.service.ts`).
+   Un pooler en mode transaction ne relaie pas `LISTEN`. Il faut une
+   **seconde URL, directe**, pour **une seule** connexion d'écoute par
+   instance. ⚠️ Que l'offre Prisma Postgres de Hugo fournisse une connexion
+   directe, et ce qu'elle facture pour une connexion qui écoute sans
+   requêter, **n'est pas vérifié** : c'est la condition de tout ce
+   paragraphe, à trancher avant P6. Sans elle, la relecture par requête
+   (règle 3) reste le régime. Si elle existe, la nouvelle variable passe par
+   les trois endroits que la porte `runtime-keys` et le démarrage exigent :
+   `AppConfig` (`env-readers.ts`), `RUNTIME_KEYS` de `container/worker.ts`,
+   et la boucle de `deploy_lfd_api.yml` — et CLAUDE.md § 1 (« `AppConfig` ne
+   lit que `DATABASE_LFD_URL` ») est corrigé dans le même lot.
+2. **Le filet quand l'écoute est coupée.** Une notification émise pendant une
+   coupure est perdue (Postgres ne les garde pas). L'API tient l'état de son
+   écoute :
+   - **saine** : connexion ouverte, et un battement réussi il y a moins de
+     10 s. Le battement est un `SELECT 1` avec délai court **sur la connexion
+     d'écoute elle-même** : il détecte une connexion TCP à moitié ouverte, qui
+     ne lèverait aucune erreur. Un `NOTIFY` émis sur cette même connexion ne
+     prouverait rien (Postgres le renvoie à sa propre session), et un
+     battement par le pooler coûterait environ 8 640 opérations facturées par
+     jour à 10 s : écarté. Ce que coûte une requête sur la connexion directe
+     chez Prisma Postgres est à vérifier avec le reste (point 1) ;
+   - **douteuse** (battement manqué, reconnexion en cours) : la brique
+     **revient d'elle-même à la relecture par requête** (règle 3), et relit
+     toutes les estampilles à la reconnexion avant de refaire confiance.
+     Jamais d'estampille poussée crue sans preuve récente que l'écoute vit.
+3. **Sa propre écriture, d'une requête à l'autre** : CLAUDE.md § 4 fait
+   relire le client par une **autre** requête après une commande, qui peut
+   arriver avant que la notification soit traitée. Le signal d'écriture
+   (§ 14) ne marque donc pas seulement la requête : il met le sujet **en
+   relecture pour toute l'instance**. Tant que le sujet est marqué, chaque
+   requête relit l'estampille en base (règle 3) ; la marque ne tombe qu'à
+   l'arrivée d'une notification dont la valeur est **au moins** celle relue
+   après l'écriture. Entre deux requêtes de la même instance, la relecture
+   de sa propre écriture est donc garantie, pas espérée.
+4. **Les écritures des autres** (autre instance, script, migration) sont vues
+   à l'arrivée de la notification. Ce délai n'a **pas de borne** garantie
+   (quelques millisecondes en marche normale, jusqu'à la détection d'une
+   coupure sinon). D'où la règle suivante.
+   4 bis. **Deux régimes, sans fenêtre pour le sensible** (Hugo, 2026-12-05 :
+   « essaye de trouver mieux » que d'accepter 10 s).
+   - Les sujets **non sensibles** sont poussés : aucune lecture par requête.
+   - Les sujets **sensibles** (§ 13, registre des tables sensibles : accès,
+     argent, mur tenant) se relisent **à chaque requête, tous ensemble, en
+     une seule lecture** : `SELECT subject, value FROM cache_stamps WHERE
+subject IN (…)` sur une petite table, par clé primaire. C'est le coût
+     **déjà payé aujourd'hui** par la lecture de `principal_stamp` à chaque
+     requête client : en y entrant, le principal la remplace, et le régime
+     sensible ne coûte rien de plus.
+   - Résultat : un compte désactivé reste coupé **à la requête suivante**,
+     sur toutes les instances, sans dépendre de l'écoute. L'écoute ne sert
+     que les sujets où un retard ne trompe personne.
+   - Côté staff, c'est un **gain de sécurité** : l'accès est aujourd'hui gardé
+     30 s (`PrismaStaffAccessResolver`), donc un droit retiré peut rester
+     servi 30 s. Mis sous le régime sensible, il est retiré à la requête
+     suivante, pour une lecture d'estampille au lieu des trois lectures d'une
+     résolution complète toutes les 30 s.
+   - Le basculement de `principal_stamp` et de l'accès du staff dans ce
+     régime est le lot P5, chacun avec son e2e de désactivation.
+   - **Le repli, seulement si on y est contraint** (Hugo, 2026-12-05 :
+     « juste si je suis obligé, je peux faire ce choix ») : pousser aussi les
+     sujets sensibles, avec une fenêtre d'environ 10 s au pire (le temps de
+     détecter une écoute coupée). Le seul déclencheur légitime serait une
+     lecture d'estampille par requête devenue chère, mesurée dans Sentry. Ce
+     n'est pas le régime prévu.
+
+5. **Le coût** : le déclencheur ajoute `pg_notify('cache_stamps', sujet ||
+':' || valeur)`. Postgres ne fusionne que les notifications de même canal
+   et de même charge ; avec la valeur dans la charge, chaque instruction en
+   émet une. Sans danger, à compter.
+6. **Ce que ça rapporte, honnêtement** : il n'y a qu'une instance
+   (`max_instances: 1`, `wrangler.jsonc`). Le gain est une lecture SQL
+   légère par requête, et **le premier geste est moins cher** : lire toutes
+   les estampilles dont la requête a besoin en **une seule** requête. P6 ne
+   se bâtit donc que sur un déclencheur mesuré — la lecture d'estampille
+   visible dans Sentry parmi les premières routes, ou une deuxième instance —
+   pas parce que les grosses plateformes le font.
+
+## 13. La protection contre la ruée
+
+**Le risque** : un sujet très lu change ; toutes les requêtes en vol trouvent
+leur réponse périmée en même temps et la rechargent toutes. Sur un sujet lourd
+(un contexte de devis à quinze lectures), c'est une rafale.
+
+**Trois étages, du plus simple au plus large :**
+
+1. **Une seule recharge par clé et par instance** (_single-flight_) : la
+   brique partage une recharge en vol entre les appels simultanés de la même
+   clé (§ 4). Tant qu'il n'y a qu'une instance, la ruée est bornée à **une
+   recharge**.
+2. **Le bail entre instances** (_lease_, le mécanisme de Facebook pour
+   memcache) — **seulement avec un magasin partagé**, qui n'existe pas
+   aujourd'hui ; en mémoire, le bail n'est que l'étage 1. La première
+   instance qui trouve une clé manquante prend un bail (`SET … NX PX`, d'une
+   durée supérieure à la recharge la plus lente mesurée) ; les autres
+   attendent au plus 200 ms, puis rechargent elles-mêmes. Une instance qui
+   meurt en tenant son bail coûte donc 200 ms d'attente et une ruée bornée.
+   Le rangement vérifie atomiquement qu'on tient encore le bail (script
+   Lua, ou l'équivalent du magasin). ⚠️ Ce n'est **pas** le bail qui empêche
+   de ranger une valeur périmée : c'est la clé versionnée et le `BEFORE`
+   (règle 2). Le bail évite seulement la ruée.
+3. **Servir l'ancienne valeur pendant la recharge** (_stale-while-revalidate_)
+   — **seulement pour les sujets qui le déclarent**, jamais par défaut.
+   **Interdit** pour ce qui touche l'accès, l'argent ou le mur tenant (un
+   droit retiré, un prix, un statut de société).
+   **Le sensible ne se déclare pas, il se déduit** : la porte tient une
+   **liste de tables sensibles** (`users`, `memberships`, `companies`, les
+   tables `staff_*` de l'accès, les tables de prix et de paiement…), et un
+   sujet qui attache l'une d'elles est sensible d'office : pas de
+   `staleWhileRevalidate`, et relu à chaque requête (§ 12, 4 bis). La liste
+   elle-même se relit à chaque table neuve, et c'est une relecture humaine,
+   dite comme telle.
+
+## 14. Découplée de Prisma
+
+Le cœur de la primitive (`platform/cache/`) ne connaît **que Postgres**, par
+du SQL (déclencheurs, `pg_notify`), et **quatre ports** :
+
+| Port           | Ce qu'il fait                                                  | Adaptateur aujourd'hui                                                                         | Demain                    |
+| -------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------- |
+| `StampSource`  | lire les estampilles d'un ou plusieurs sujets, en une requête  | requête SQL par le pool existant (l'adaptateur `pg` de Prisma, `max: 15`) — pas de second pool | —                         |
+| `StampFeed`    | recevoir les estampilles poussées, dire si l'écoute est saine  | **une** connexion `pg` directe en `LISTEN`, hors pool                                          | —                         |
+| `WriteSignal`  | dire qu'une écriture vient de passer dans la requête (règle 3) | l'extension Prisma `$allOperations` (`counted-prisma.ts`)                                      | un autre ORM, Kysely, SQL |
+| `StampedStore` | garder et rendre une réponse sous sa clé versionnée, avec bail | `lru-cache`                                                                                    | Redis, objet Cloudflare   |
+
+Conséquences :
+
+- **Quitter Prisma** (Prisma 8, un autre ORM) ne touche que l'adaptateur de
+  `WriteSignal` : les déclencheurs sont du SQL, les estampilles se lisent par
+  `pg`, la mémoire ne sait rien de l'ORM.
+- **La fonction `load`** d'un cache reste la lecture du propriétaire, avec
+  l'outil qu'il emploie : la primitive ne l'impose pas.
+- **Ce qui ne peut pas être découplé** : la détection d'une écriture faite
+  par le code de l'application passe forcément par l'outil qui l'exécute. Le
+  port le cantonne à un adaptateur. L'adaptateur Prisma regarde
+  **l'opération**, pas le modèle : `$executeRaw` et `$queryRaw` n'ont pas de
+  modèle (`schema-ops.counter.ts`), et le dépôt compte de l'ordre de 140
+  fichiers en SQL brut.
+- **La porte réaliste** n'essaie pas de vérifier une déclaration : elle
+  interdit tout nouveau client de base (`new Pool`, `new Client`, un second
+  `PrismaClient`) hors de `platform/database/`. Aujourd'hui, aucun n'existe
+  dans `src/`, et `RAW_PRISMA` n'est injecté que dans `database.module.ts`.
+- **Les écritures hors processus** (migrations, scripts, SQL à la main)
+  échappent au `WriteSignal`, mais pas aux déclencheurs : elles font monter
+  l'estampille et émettent leur `NOTIFY`. C'est l'argument de fond pour
+  garder l'invalidation en base.
