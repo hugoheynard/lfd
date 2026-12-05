@@ -29,6 +29,8 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
+import { FAIL, OK, flag, lineAt } from "./lib/report.mjs";
+
 const ROOT = process.cwd();
 const SCAN_ROOTS = ["apps"];
 const SKIP_DIRS = new Set([
@@ -68,9 +70,10 @@ const ALLOWED = new Set([
  */
 const missing = [...ALLOWED].filter((path) => !existsSync(join(ROOT, path)));
 if (missing.length > 0) {
-  console.error("Allowlist périmée : ces chemins exemptés n'existent pas.\n");
+  console.error(`${FAIL} Allowlist périmée : ces chemins exemptés n'existent pas.\n`);
   for (const path of missing) {
-    console.error(`  ${path}`);
+    // sans ligne : entrée d'une liste admise devenue inutile : elle n'a pas d'endroit dans le code scanné
+    flag({ file: path, message: "exemption qui ne désigne aucun fichier" });
   }
   console.error(
     "\nUne exemption qui ne désigne rien ne protège rien, et se tait. La repointer,\n" +
@@ -109,11 +112,20 @@ for (const root of SCAN_ROOTS) {
     const source = readFileSync(file, "utf8");
     if (path !== DURABLE_DEFINITION && /@DurableHandler\(/u.test(source)) {
       durableHandlers += 1;
-      if (/\bUnitOfWork\b/u.test(source)) {
-        durableOffenders.push(`${path} — ouvre sa propre unité de travail`);
+      const unitOfWork = /\bUnitOfWork\b/u.exec(source);
+      if (unitOfWork !== null) {
+        durableOffenders.push({
+          file: path,
+          line: lineAt(source, unitOfWork.index),
+          message: "ouvre sa propre unité de travail",
+        });
       }
       if (!source.includes("implements DurableSubscriber")) {
-        durableOffenders.push(`${path} — n'implémente pas DurableSubscriber`);
+        durableOffenders.push({
+          file: path,
+          line: lineAt(source, source.indexOf("@DurableHandler(")),
+          message: "n'implémente pas DurableSubscriber",
+        });
       }
     }
     // Un module qui se contente d'ENREGISTRER des abonnés n'en est pas un.
@@ -121,7 +133,11 @@ for (const root of SCAN_ROOTS) {
       continue;
     }
     if (!source.includes("this.work.track(")) {
-      offenders.push(path);
+      offenders.push({
+        file: path,
+        line: lineAt(source, source.indexOf("@EventsHandler(")),
+        message: "abonné qui ne passe pas par this.work.track(...)",
+      });
     }
   }
 }
@@ -130,13 +146,16 @@ for (const root of SCAN_ROOTS) {
 // le jour où le premier arrive, il est trop tard pour s'en apercevoir.
 const relayPath = join(ROOT, DURABLE_RELAY);
 if (!existsSync(relayPath) || !readFileSync(relayPath, "utf8").includes("this.work.track(")) {
-  durableOffenders.push(`${DURABLE_RELAY} — le relais ne s'inscrit pas au travail de fond`);
+  durableOffenders.push({
+    file: DURABLE_RELAY,
+    message: "le relais ne s'inscrit pas au travail de fond",
+  });
 }
 
 if (durableOffenders.length > 0) {
-  console.error("Abonnés durables mal branchés :\n");
-  for (const line of durableOffenders) {
-    console.error(`  ${line}`);
+  console.error(`${FAIL} Abonnés durables mal branchés :\n`);
+  for (const offender of durableOffenders) {
+    flag(offender);
   }
   console.error(
     "\nLe relais appelle les @DurableHandler sous `this.work.track(...)`, dans\n" +
@@ -146,9 +165,9 @@ if (durableOffenders.length > 0) {
 }
 
 if (offenders.length > 0) {
-  console.error("Abonnés d'événement non suivis (BackgroundWork.track) :\n");
-  for (const path of offenders) {
-    console.error(`  ${path}`);
+  console.error(`${FAIL} Abonnés d'événement non suivis (BackgroundWork.track) :\n`);
+  for (const offender of offenders) {
+    flag(offender);
   }
   console.error(
     "\nUn abonné tourne hors de la requête : sans `this.work.track(...)`, personne\n" +
@@ -159,6 +178,6 @@ if (offenders.length > 0) {
 }
 
 console.log(
-  `Gate OK : tous les abonnés d'événement s'inscrivent au travail de fond ` +
+  `${OK} Gate OK : tous les abonnés d'événement s'inscrivent au travail de fond ` +
     `(${durableHandlers} abonné(s) durable(s), relais inscrit).`,
 );

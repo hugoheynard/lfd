@@ -221,7 +221,7 @@ for (const path of files(join(ROOT, SCAN)).map((path) => relative(ROOT, path))) 
 if (strangers.length > 0 || unfiltered.length > 0) {
   if (strangers.length > 0) {
     console.error(
-      "\n✖ withdrawn-filter : des articles du catalogue sont lus hors des adaptateurs qui portent le filtre.\n",
+      "\n✗ withdrawn-filter : des articles du catalogue sont lus hors des adaptateurs qui portent le filtre.\n",
     );
     for (const stranger of strangers) {
       console.error(`    ${stranger}`);
@@ -233,7 +233,7 @@ if (strangers.length > 0 || unfiltered.length > 0) {
     );
   }
   if (unfiltered.length > 0) {
-    console.error("\n✖ withdrawn-filter : ces lectures ne portent pas `STILL_SOLD`.\n");
+    console.error("\n✗ withdrawn-filter : ces lectures ne portent pas `STILL_SOLD`.\n");
     for (const read of unfiltered) {
       console.error(`    ${read}`);
     }

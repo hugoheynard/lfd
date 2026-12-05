@@ -52,6 +52,7 @@
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
+import { FAIL, OK, flag, lineAt } from "./lib/report.mjs";
 
 const ROOT = process.cwd();
 const SRC = join(ROOT, "apps/lfd-api/src");
@@ -89,7 +90,10 @@ function typescriptFiles(dir) {
 
 /** Les commentaires citent le décorateur en prose — ils n'abonnent personne. */
 function withoutComments(source) {
-  return source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/[^\n]*/g, "$1");
+  // Un commentaire de bloc garde ses sauts de ligne : les numéros de ligne restent vrais.
+  return source
+    .replace(/\/\*[\s\S]*?\*\//g, (block) => block.replace(/[^\n]/g, ""))
+    .replace(/(^|[^:])\/\/[^\n]*/g, "$1");
 }
 
 /** Le bloc d'un chemin absolu : le premier dossier sous `src/`. */
@@ -128,7 +132,10 @@ function crossingsIn(file) {
       .filter(Boolean)) {
       const origin = imports.get(name);
       if (origin !== undefined && blockOf(origin) !== blockOf(file)) {
-        crossings.push(`${name} (${blockOf(origin)})`);
+        crossings.push({
+          text: `${name} (${blockOf(origin)})`,
+          line: lineAt(source, decorator.index),
+        });
       }
     }
   }
@@ -169,7 +176,10 @@ function crossingPortsIn(file, implementedBy) {
     }
     const impl = implementedBy.get(type) ?? "liaison introuvable";
     if (impl !== blockOf(file)) {
-      crossings.push(`port ${type} (implémenté par ${impl})`);
+      crossings.push({
+        text: `port ${type} (implémenté par ${impl})`,
+        line: lineAt(source, ctor.index),
+      });
     }
   }
   return crossings;
@@ -177,44 +187,59 @@ function crossingPortsIn(file, implementedBy) {
 
 const stale = [...DEBT.keys()].filter((path) => !existsSync(join(ROOT, path)));
 const found = new Map();
+const firstLine = new Map();
 const sources = typescriptFiles(SRC);
 const implementedBy = implementers(sources);
 for (const file of sources) {
   const crossings = [...crossingsIn(file), ...crossingPortsIn(file, implementedBy)];
   if (crossings.length > 0) {
-    found.set(relative(ROOT, file), crossings);
+    found.set(
+      relative(ROOT, file),
+      crossings.map((crossing) => crossing.text),
+    );
+    firstLine.set(relative(ROOT, file), Math.min(...crossings.map((crossing) => crossing.line)));
   }
 }
 
 const failures = [];
 for (const [file, crossings] of found) {
   if (!DEBT.has(file)) {
-    failures.push(
-      `  ${file}  ${crossings.join(", ")} — un abonné en mémoire qui écoute un autre bloc ` +
+    failures.push({
+      file,
+      line: firstLine.get(file),
+      message:
+        `${crossings.join(", ")} — un abonné en mémoire qui écoute un autre bloc ` +
         `ou appelle le port d'un autre bloc traverse la frontière : publie un fait durable ` +
         `dans ton canal et abonne l'autre bloc en @DurableHandler.`,
-    );
+    });
   }
 }
 for (const file of DEBT.keys()) {
   if (!found.has(file) && !stale.includes(file)) {
-    failures.push(
-      `  ${file}  ne traverse plus aucun bloc en mémoire — le retirer de la dette ` +
+    failures.push({
+      file,
+      message:
+        `ne traverse plus aucun bloc en mémoire — le retirer de la dette ` +
         `(une ligne qui reste devient un passe-droit)`,
-    );
+    });
   }
 }
 for (const file of stale) {
-  failures.push(`  ${file}  inscrit en dette mais introuvable — le repointer ou le retirer`);
+  failures.push({
+    file,
+    message: "inscrit en dette mais introuvable — le repointer ou le retirer",
+  });
 }
 
 if (failures.length > 0) {
-  console.error(`\n✗ durable-cross-block\n\n${failures.join("\n")}\n`);
+  console.error(`\n${FAIL} durable-cross-block\n`);
+  for (const failure of failures) flag(failure);
+  console.error("");
   process.exit(1);
 }
 
 console.log(
-  `✓ durable-cross-block : aucun abonné neuf en mémoire entre deux blocs.\n` +
+  `${OK} durable-cross-block : aucun abonné neuf en mémoire entre deux blocs.\n` +
     `  Dette restante : ${DEBT.size} abonné(s) — compté, pas ignoré.`,
 );
 for (const [file, lot] of DEBT) {

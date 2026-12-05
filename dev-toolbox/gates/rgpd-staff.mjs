@@ -299,7 +299,7 @@ function main() {
   const registry = JSON.parse(readFileSync(`${ROOT}/${REGISTRY_PATH}`, "utf8"));
   const problems = check(registry, prismaSchemaSource(ROOT));
   if (problems.length > 0) {
-    console.error(`\n❌ Le registre RGPD (${REGISTRY_PATH}) ne dit pas ce que le schéma porte.\n`);
+    console.error(`\n✗ Le registre RGPD (${REGISTRY_PATH}) ne dit pas ce que le schéma porte.\n`);
     for (const line of problems) console.error(`   ${line}`);
     console.error(
       `\n   Le registre est lu par le texte d'information du livreur : une colonne\n` +

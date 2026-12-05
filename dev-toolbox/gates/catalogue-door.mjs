@@ -37,6 +37,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { basename, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { flag, lineAt } from "./lib/report.mjs";
+
 const SCAN_ROOT = "apps/lfd-api/src";
 const SKIP_DIRS = new Set(["node_modules", "dist", "coverage", ".turbo", "__tests__", "client"]);
 const SRC = "apps/lfd-api/src/";
@@ -157,6 +159,16 @@ export function snapshotReadsOf(source) {
   return [...tables].sort();
 }
 
+/** La ligne de la première lecture directe d'une table de l'instantané. */
+export function firstReadLine(source) {
+  const code = withoutComments(source);
+  const indexes = [MODEL_READ, SQL_READ]
+    .map((pattern) => new RegExp(pattern.source, pattern.flags.replace("g", "")).exec(code))
+    .filter((match) => match !== null)
+    .map((match) => match.index);
+  return indexes.length === 0 ? undefined : lineAt(code, Math.min(...indexes));
+}
+
 const isAdmitted = (path, admitted) =>
   Object.keys(admitted).some((key) => (key.endsWith("/") ? path.startsWith(key) : path === key));
 
@@ -182,6 +194,12 @@ export function verdict(
   { fallbacks = FALLBACKS, admitted = ADMITTED, loader = LOADER } = {},
 ) {
   const failures = [];
+  // Les mêmes refus, avec leur endroit : `failures` reste la phrase lue par les tests.
+  const places = [];
+  const fail = (file, line, message) => {
+    failures.push(`${file}  ${message}`);
+    places.push({ file, line, message });
+  };
   const readers = new Set();
   for (const { path, source } of files) {
     const tables = snapshotReadsOf(source);
@@ -192,30 +210,36 @@ export function verdict(
     if (path === loader || path in fallbacks || isAdmitted(path, admitted)) {
       continue;
     }
-    failures.push(
-      `${path}  lit ${tables.join(", ")} en direct — passer par l'instantané, ou classer le fichier`,
+    fail(
+      path,
+      firstReadLine(source),
+      `lit ${tables.join(", ")} en direct — passer par l'instantané, ou classer le fichier`,
     );
   }
   for (const fallback of Object.keys(fallbacks)) {
     if (!readers.has(fallback)) {
-      failures.push(`${fallback}  inscrit en repli, mais ne lit plus rien : le retirer`);
+      fail(fallback, undefined, "inscrit en repli, mais ne lit plus rien : le retirer");
     } else if (!isWrapped(fallback, files)) {
-      failures.push(
-        `${fallback}  inscrit en repli, mais aucun adaptateur de l'instantané ne l'enveloppe`,
+      fail(
+        fallback,
+        undefined,
+        "inscrit en repli, mais aucun adaptateur de l'instantané ne l'enveloppe",
       );
     }
   }
   for (const entry of Object.keys(admitted)) {
     if (!entry.endsWith("/") && !readers.has(entry)) {
-      failures.push(`${entry}  admis, mais ne lit plus rien : le retirer`);
+      fail(entry, undefined, "admis, mais ne lit plus rien : le retirer");
     }
   }
   if (!readers.has(loader)) {
-    failures.push(
-      `${loader}  le chargeur ne lit plus rien : la porte ne sait plus ce qu'elle garde`,
+    fail(
+      loader,
+      undefined,
+      "le chargeur ne lit plus rien : la porte ne sait plus ce qu'elle garde",
     );
   }
-  return { failures, readers: readers.size };
+  return { failures, places, readers: readers.size };
 }
 
 function* sources(dir) {
@@ -236,11 +260,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     path: relative(join(root, SRC), full),
     source: readFileSync(full, "utf8"),
   }));
-  const { failures, readers } = verdict(files);
+  const { failures, places, readers } = verdict(files);
   if (failures.length > 0) {
     console.error("\n✗ catalogue-door\n");
-    for (const failure of failures) {
-      console.error(`  ${failure}`);
+    for (const { file, line, message } of places) {
+      flag({ file: join(SRC, file), line, message });
     }
     console.error(
       "\n  Le devis, l'estimation et le rayon lisent le catalogue dans l'instantané\n" +

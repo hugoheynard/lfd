@@ -146,7 +146,7 @@ console.log(`  · ${String(SCHEMAS.length)} schéma(s) déclaré(s), tous rangé
 console.log(`  · ${String(prismaSchemaFiles(ROOT).length)} fichier(s) .prisma`);
 
 function fail(lines) {
-  console.error("\n❌ Le rangement des sources Prisma ne dit pas la vérité.\n");
+  console.error("\n✗ Le rangement des sources Prisma ne dit pas la vérité.\n");
   for (const line of lines) {
     console.error(`   ${line}`);
   }

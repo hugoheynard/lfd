@@ -121,7 +121,7 @@ for (const file of files) {
 }
 
 if (broken.length > 0) {
-  console.error("\n✖ Diagrammes qui ne se dessinent pas :\n");
+  console.error("\n✗ Diagrammes qui ne se dessinent pas :\n");
   for (const [where, message] of broken) {
     console.error(`  ${where}\n      → ${message}`);
   }
@@ -133,7 +133,7 @@ if (broken.length > 0) {
 }
 
 if (unportable.length > 0) {
-  console.error("\n✖ Balisage HTML dans un diagramme d'états :\n");
+  console.error("\n✗ Balisage HTML dans un diagramme d'états :\n");
   for (const [where, text] of unportable) {
     console.error(`  ${where}\n      → ${text}`);
   }

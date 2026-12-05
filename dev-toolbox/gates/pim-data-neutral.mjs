@@ -28,7 +28,9 @@
  * Usage : `pnpm gate pim-data-neutral` (branché en CI).
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join } from "node:path";
+
+import { FAIL, OK, flag } from "./lib/report.mjs";
 
 const ROOT = process.cwd();
 
@@ -71,7 +73,7 @@ for (const dir of dataDirs()) {
   for (const file of walk(dir)) {
     checked += 1;
     const source = readFileSync(file, "utf8");
-    for (const line of source.split("\n")) {
+    for (const [lineIndex, line] of source.split("\n").entries()) {
       const match = /from\s+["']([^"']+)["']/u.exec(line);
       if (match === null) {
         continue;
@@ -82,10 +84,14 @@ for (const dir of dataDirs()) {
       );
       if (hit !== undefined) {
         leaks += 1;
-        console.error(
-          `✖ ${relative(ROOT, file)}\n    importe « ${target} » — ` +
+        if (leaks === 1) console.error(`${FAIL} pim-data-neutral\n`);
+        flag({
+          file,
+          line: lineIndex + 1,
+          message:
+            `importe « ${target} » — ` +
             `la couche modèle du référentiel ne connaît pas « ${hit}/ »`,
-        );
+        });
       }
     }
   }
@@ -98,4 +104,4 @@ if (leaks > 0) {
   );
   process.exit(1);
 }
-console.log(`✓ pim-data-neutral : les ${checked} fichiers du modèle ignorent les canaux.`);
+console.log(`${OK} pim-data-neutral : les ${checked} fichiers du modèle ignorent les canaux.`);

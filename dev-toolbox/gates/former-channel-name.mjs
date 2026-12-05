@@ -31,6 +31,8 @@
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
+import { FAIL, OK, flag } from "./lib/report.mjs";
+
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 
 /** Le mot, recomposé pour que ce fichier ne le porte pas. */
@@ -42,23 +44,36 @@ const ADMITTED = ["apps/lfd-api/prisma/migrations/**"];
 const excludes = ADMITTED.map((glob) => `:(exclude,glob)${glob}`);
 const result = spawnSync(
   "git",
-  ["grep", "-l", "-i", "-I", "--untracked", "-e", WORD, "--", ".", ...excludes],
+  ["grep", "-n", "-i", "-I", "--untracked", "-e", WORD, "--", ".", ...excludes],
   { cwd: ROOT, encoding: "utf8" },
 );
 
 // `git grep` : 0 = trouvé, 1 = rien, au-delà = la commande elle-même a échoué.
 if (result.status !== 0 && result.status !== 1) {
-  console.error(`\n✗ former-channel-name : git grep a échoué (code ${String(result.status)}).`);
+  console.error(
+    `\n${FAIL} former-channel-name : git grep a échoué (code ${String(result.status)}).`,
+  );
   console.error(result.stderr);
   process.exit(2);
 }
 
-const offenders = result.stdout.split("\n").filter((line) => line !== "");
+// `chemin:ligne:texte` — on ne garde que l'endroit : le texte porterait le nom.
+const offenders = result.stdout
+  .split("\n")
+  .map((line) => /^(.*?):(\d+):/u.exec(line))
+  .filter((match) => match !== null)
+  .map((match) => ({ file: match[1], line: Number(match[2]) }));
 
 if (offenders.length > 0) {
-  console.error("\n✗ former-channel-name\n");
-  for (const path of offenders) {
-    console.error(`  ${path}`);
+  console.error(`\n${FAIL} former-channel-name\n`);
+  for (const { file, line } of offenders) {
+    flag({
+      file,
+      line,
+      message:
+        "porte le nom de l'ancien canal de vente en ligne — le retirer ; " +
+        "seules les migrations appliquées le portent",
+    });
   }
   console.error(
     "\n  Le nom de l'ancien canal de vente en ligne est sorti du dépôt le 2026-10-16,\n" +
@@ -69,6 +84,6 @@ if (offenders.length > 0) {
 }
 
 console.log(
-  `✓ former-channel-name : aucun fichier suivi ne porte le nom de l'ancien canal\n` +
+  `${OK} former-channel-name : aucun fichier suivi ne porte le nom de l'ancien canal\n` +
     `  (admis : ${ADMITTED.join(", ")}).`,
 );

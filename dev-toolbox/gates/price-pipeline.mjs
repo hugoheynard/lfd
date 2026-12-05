@@ -38,6 +38,7 @@
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { FAIL, OK, flag, lineAt } from "./lib/report.mjs";
 
 const ROOT = process.cwd();
 const SCAN_ROOT = "apps/lfd-api/src";
@@ -88,6 +89,12 @@ function withoutComments(source) {
   return source.replace(/\/\*[\s\S]*?\*\//gu, "").replace(/^\s*\/\/.*$/gmu, "");
 }
 
+/** Les commentaires blanchis, lignes gardées : pour situer l'appel dans le fichier. */
+function blankComments(source) {
+  const blank = (text) => text.replace(/[^\n]/gu, " ");
+  return source.replace(/\/\*[\s\S]*?\*\//gu, blank).replace(/^\s*\/\/.*$/gmu, blank);
+}
+
 function sourceFiles(directory) {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const path = join(directory, entry.name);
@@ -105,7 +112,7 @@ function sourceFiles(directory) {
 
 const root = join(ROOT, SCAN_ROOT);
 if (!statSync(root, { throwIfNoEntry: false })?.isDirectory()) {
-  console.error(`✗ price-pipeline : ${SCAN_ROOT} introuvable.`);
+  console.error(`${FAIL} price-pipeline : ${SCAN_ROOT} introuvable.`);
   process.exit(1);
 }
 
@@ -113,7 +120,8 @@ const undeclared = [];
 const seen = new Set();
 for (const file of sourceFiles(root)) {
   const rel = relative(ROOT, file);
-  const source = withoutComments(readFileSync(file, "utf8"));
+  const text = readFileSync(file, "utf8");
+  const source = withoutComments(text);
   // La définition elle-même n'est pas une entrée.
   if (rel.endsWith("src/lafoliecoffee/pricing/domain/resolve-price.ts")) {
     continue;
@@ -125,18 +133,23 @@ for (const file of sourceFiles(root)) {
     seen.add(rel.split("\\").join("/"));
     continue;
   }
-  undeclared.push(rel);
+  const blanked = blankComments(text);
+  undeclared.push([rel, lineAt(blanked, blanked.search(CALL))]);
 }
 
 const missing = ENTRIES.filter((suffix) => ![...seen].some((rel) => rel.endsWith(suffix)));
 
 if (undeclared.length > 0 || missing.length > 0) {
-  console.error("\n✗ price-pipeline\n");
-  for (const rel of undeclared) {
-    console.error(`  ${rel} — entrée NON DÉCLARÉE dans le pipeline de prix`);
+  console.error(`\n${FAIL} price-pipeline\n`);
+  for (const [rel, line] of undeclared) {
+    flag({ file: rel, line, message: "entrée NON DÉCLARÉE dans le pipeline de prix" });
   }
   for (const suffix of missing) {
-    console.error(`  ${suffix} — entrée déclarée qui n'appelle plus : la retirer de la liste`);
+    // sans ligne : entrée d'une liste admise devenue inutile : elle n'a pas d'endroit dans le code scanné
+    flag({
+      file: `${SCAN_ROOT.replace(/src$/u, "")}${suffix}`,
+      message: "entrée déclarée qui n'appelle plus : la retirer de la liste",
+    });
   }
   console.error(
     "\n  Une entrée de plus, c'est une réponse de plus à « combien coûte cet\n" +
@@ -148,4 +161,4 @@ if (undeclared.length > 0 || missing.length > 0) {
   process.exit(1);
 }
 
-console.log(`✓ price-pipeline : ${String(ENTRIES.length)} entrée déclarée, aucune de plus.`);
+console.log(`${OK} price-pipeline : ${String(ENTRIES.length)} entrée déclarée, aucune de plus.`);

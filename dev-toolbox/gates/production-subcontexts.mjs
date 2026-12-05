@@ -75,6 +75,7 @@ import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { prismaSchemaSource } from "./lib/prisma-schema.mjs";
+import { FAIL, OK, flag, located } from "./lib/report.mjs";
 import {
   ALLOWED,
   GATED,
@@ -87,6 +88,7 @@ import {
   isContextModule,
   isTest,
   memorySubscriptions,
+  modelTouchLine,
   modelsTouched,
   productionModels,
   testContext,
@@ -143,6 +145,7 @@ export function analyse(files, map, models, roots = []) {
     models: new Set(),
     subscribers: new Set(),
     indexCycles: [],
+    lines: new Map(),
   };
   const surface = new Map();
   const runtime = [];
@@ -167,11 +170,14 @@ export function analyse(files, map, models, roots = []) {
       continue;
     }
     const own = contexts.get(path);
-    for (const { target, typeOnly } of imports) {
+    for (const { target, typeOnly, line } of imports) {
       if (!typeOnly) runtime.push([path, target]);
       const theirs = contexts.get(target);
       const verdict = judgeEdge(own, theirs, path, target);
-      if (verdict === "edge") found.edges.add(`${path} → ${target}`);
+      if (verdict === "edge") {
+        found.edges.add(`${path} → ${target}`);
+        found.lines.set(`${path} → ${target}`, { path, line });
+      }
       if (verdict === "door") bump(found.door, `${own} → ${theirs}`);
       if (own !== theirs && own !== ROOT_CONTEXT && theirs !== ROOT_CONTEXT) {
         addTo(surface, theirs, `${target}\t${own}`);
@@ -179,11 +185,18 @@ export function analyse(files, map, models, roots = []) {
     }
     if (own === ROOT_CONTEXT) continue;
     for (const model of modelsTouched(source, models)) {
-      if (map.models[model] !== own) found.models.add(`${path} → ${model} (${map.models[model]})`);
+      if (map.models[model] !== own) {
+        const key = `${path} → ${model} (${map.models[model]})`;
+        found.models.add(key);
+        const touched = models.find((known) => known.name === model);
+        found.lines.set(key, { path, line: modelTouchLine(source, touched) });
+      }
     }
-    for (const { event, origin } of memorySubscriptions(path, source)) {
+    for (const { event, origin, line } of memorySubscriptions(path, source)) {
       if (origin !== null && contexts.has(origin) && contexts.get(origin) !== own) {
-        found.subscribers.add(`${path} → ${event} (${contexts.get(origin)})`);
+        const key = `${path} → ${event} (${contexts.get(origin)})`;
+        found.subscribers.add(key);
+        found.lines.set(key, { path, line });
       }
     }
   }
@@ -212,16 +225,22 @@ const COUNTS = {
   roots: "imports d'une racine dans l'intérieur d'un métier",
 };
 
-/** Le verdict : ce qui est neuf, ce qui ne viole plus, ce qui est compté trop haut. */
-export function verdict(found, debt) {
+/**
+ * Le verdict : ce qui est neuf, ce qui ne viole plus, ce qui est compté trop
+ * haut — un endroit par échec : `path` (sous `production/`) et `line` quand
+ * l'échec tient à une ligne d'un fichier, `where` toujours.
+ */
+export function verdictEntries(found, debt) {
   const failures = [];
+  const lines = found.lines ?? new Map();
   for (const [name, why] of Object.entries(LISTS)) {
     const admitted = new Set(debt[name] ?? []);
     const seen = new Set(found[name]);
-    for (const key of seen) if (!admitted.has(key)) failures.push(`  ${key}  ${why}`);
+    for (const key of seen)
+      if (!admitted.has(key)) failures.push({ ...lines.get(key), where: key, message: why });
     for (const key of admitted) {
       if (!seen.has(key))
-        failures.push(`  ${key}  ne viole plus : retire-le de la dette (${name})`);
+        failures.push({ where: key, message: `ne viole plus : retire-le de la dette (${name})` });
     }
   }
   for (const [name, label] of Object.entries(COUNTS)) {
@@ -229,21 +248,36 @@ export function verdict(found, debt) {
     for (const [pair, count] of found[name]) {
       const allowed = admitted[pair] ?? 0;
       if (count > allowed) {
-        failures.push(
-          `  ${pair}  ${count} ${label}, la dette en admet ${allowed} — entre par l'index.ts du sous-contexte`,
-        );
+        failures.push({
+          where: pair,
+          message: `${count} ${label}, la dette en admet ${allowed} — entre par l'index.ts du sous-contexte`,
+        });
       }
     }
     for (const [pair, allowed] of Object.entries(admitted)) {
       const count = found[name].get(pair) ?? 0;
       if (count < allowed)
-        failures.push(
-          `  ${pair}  ${count} ${label}, la dette en compte ${allowed} — baisse le compte`,
-        );
+        failures.push({
+          where: pair,
+          message: `${count} ${label}, la dette en compte ${allowed} — baisse le compte`,
+        });
     }
   }
-  failures.push(...indexSizeFailures(found.indexSize ?? new Map(), debt.indexSize));
+  for (const text of indexSizeFailures(found.indexSize ?? new Map(), debt.indexSize))
+    failures.push({ text });
   return failures;
+}
+
+/** Une ligne de sortie par échec. */
+function describe({ path, line, where, message, text }) {
+  if (text !== undefined) return text;
+  if (path === undefined) return `  ${where}  ${message}`;
+  return `  ${located(`${PRODUCTION}/${path}`, line)}  ${where} — ${message}`;
+}
+
+/** Le verdict, en lignes de texte. */
+export function verdict(found, debt) {
+  return verdictEntries(found, debt).map(describe);
 }
 
 function sourceFiles(directory) {
@@ -280,12 +314,25 @@ function main() {
     return;
   }
   const debt = JSON.parse(readFileSync(DEBT_FILE, "utf8"));
-  const failures = [...problems.map((problem) => `  ${problem}`), ...verdict(found, debt)];
-  if (failures.length > 0) {
-    console.error(`\n✗ production-subcontexts\n\n${failures.join("\n")}\n`);
+  const failures = verdictEntries(found, debt);
+  if (problems.length > 0 || failures.length > 0) {
+    console.error(`\n${FAIL} production-subcontexts\n`);
+    for (const problem of problems) console.error(`  ${problem}`);
+    for (const failure of failures) {
+      if (failure.path === undefined) console.error(describe(failure));
+      else
+        flag({
+          file: `${PRODUCTION}/${failure.path}`,
+          line: failure.line,
+          message: `${failure.where} — ${failure.message}`,
+        });
+    }
+    console.error("");
     process.exit(1);
   }
-  console.log("✓ production-subcontexts : aucune traversée neuve entre les métiers du fournil.");
+  console.log(
+    `${OK} production-subcontexts : aucune traversée neuve entre les métiers du fournil.`,
+  );
   printReport(contexts, surface, found, process.argv.includes("--carte"));
 }
 

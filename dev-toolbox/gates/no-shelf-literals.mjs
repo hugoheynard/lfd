@@ -38,6 +38,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { FAIL, OK, flag, lineAt } from "./lib/report.mjs";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 
@@ -119,9 +120,15 @@ let allowed = 0;
 for (const root of NAME_ROOTS) {
   for (const file of sources(join(ROOT, root))) {
     const path = posix(relative(ROOT, file));
-    const hits = readFileSync(file, "utf8").match(RETIRED) ?? [];
-    if (hits.length > 0) {
-      failures.push(`${path}  nom retiré : ${[...new Set(hits)].join(", ")}`);
+    const text = readFileSync(file, "utf8");
+    const matches = [...text.matchAll(RETIRED)];
+    if (matches.length > 0) {
+      const names = [...new Set(matches.map((match) => match[0]))].join(", ");
+      failures.push({
+        file: path,
+        line: lineAt(text, matches[0].index),
+        message: `nom retiré : ${names}`,
+      });
     }
   }
 }
@@ -132,7 +139,9 @@ for (const root of LITERAL_ROOTS) {
     if (isReferential(path)) {
       continue;
     }
-    const hits = readFileSync(file, "utf8").match(SHELF_LITERAL) ?? [];
+    const text = readFileSync(file, "utf8");
+    const matches = [...text.matchAll(SHELF_LITERAL)];
+    const hits = matches.map((match) => match[0]);
     if (hits.length === 0) {
       continue;
     }
@@ -140,14 +149,18 @@ for (const root of LITERAL_ROOTS) {
       allowed += hits.length;
       continue;
     }
-    failures.push(`${path}  littéral de rayon : ${[...new Set(hits)].join(", ")}`);
+    failures.push({
+      file: path,
+      line: lineAt(text, matches[0].index),
+      message: `littéral de rayon : ${[...new Set(hits)].join(", ")}`,
+    });
   }
 }
 
 if (failures.length > 0) {
-  console.error("\n✗ no-shelf-literals\n");
+  console.error(`\n${FAIL} no-shelf-literals\n`);
   for (const failure of failures) {
-    console.error(`  ${failure}`);
+    flag(failure);
   }
   console.error(
     "\n  La famille d'un article est une DONNÉE du référentiel : son id, son nom et sa\n" +
@@ -159,6 +172,6 @@ if (failures.length > 0) {
 }
 
 console.log(
-  `✓ no-shelf-literals : aucun rayon écrit dans le code ; ${String(allowed)} ancien(s) code(s)\n` +
+  `${OK} no-shelf-literals : aucun rayon écrit dans le code ; ${String(allowed)} ancien(s) code(s)\n` +
     `  lu(s) dans ${String(LITERAL_ALLOWED.size)} fichier(s) admis, chacun pour sa raison.`,
 );

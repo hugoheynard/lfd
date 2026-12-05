@@ -42,6 +42,7 @@ import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { prismaSchemaSource } from "./lib/prisma-schema.mjs";
+import { FAIL, OK, flag, lineAt } from "./lib/report.mjs";
 import {
   crossingForeignKeys,
   declaredForeignKeys,
@@ -206,17 +207,22 @@ function sourceFiles(directory) {
   });
 }
 
+/** Ne garde d'un passage retiré que ses sauts de ligne : les numéros de ligne restent vrais. */
+function blanked(passage) {
+  return passage.replace(/[^\n]/gu, "");
+}
+
 /** Commentaires et imports retirés : ni l'un ni l'autre n'accède à une table. */
 function withoutNoise(source) {
   return source
-    .replace(/\/\*[\s\S]*?\*\//gu, "")
-    .replace(/^\s*\/\/.*$/gmu, "")
-    .replace(/^import[\s\S]*?;$/gmu, "");
+    .replace(/\/\*[\s\S]*?\*\//gu, blanked)
+    .replace(/^\s*\/\/.*$/gmu, blanked)
+    .replace(/^import[\s\S]*?;$/gmu, blanked);
 }
 
 const root = join(ROOT, SCAN_ROOT);
 if (!statSync(root, { throwIfNoEntry: false })?.isDirectory()) {
-  console.error(`✗ prisma-model-ownership : ${SCAN_ROOT} introuvable.`);
+  console.error(`${FAIL} prisma-model-ownership : ${SCAN_ROOT} introuvable.`);
   process.exit(1);
 }
 
@@ -258,30 +264,32 @@ for (const file of sourceFiles(root)) {
     continue;
   }
   const source = withoutNoise(readFileSync(file, "utf8"));
-  const note = (model, kind) => {
+  const note = (model, kind, index) => {
     if (!usage.has(model)) {
       usage.set(model, new Map());
     }
     const blocks = usage.get(model);
-    const seen = blocks.get(top) ?? { writes: 0, reads: 0, files: new Set() };
+    const seen = blocks.get(top) ?? { writes: 0, reads: 0, files: new Set(), lines: new Map() };
     seen[kind] += 1;
     seen.files.add(rel);
+    const line = lineAt(source, index);
+    seen.lines.set(rel, Math.min(seen.lines.get(rel) ?? line, line));
     blocks.set(top, seen);
   };
   for (const match of source.matchAll(WRITE)) {
-    note(match[1], "writes");
+    note(match[1], "writes", match.index);
   }
   for (const match of source.matchAll(READ)) {
-    note(match[1], "reads");
+    note(match[1], "reads", match.index);
   }
   for (const match of source.matchAll(RAW_WRITE)) {
     const model = TABLES.get(`${match[1]}.${match[2]}`);
     if (model !== undefined) {
-      note(model, "writes");
+      note(model, "writes", match.index);
     }
   }
   for (const match of source.matchAll(DELEGATE)) {
-    note(match[1], "reads");
+    note(match[1], "reads", match.index);
   }
   for (const [model, declaration] of Object.entries(DECLARED_OWNERS)) {
     if (top !== declaration.block && touchesDeclared(source, model, declaration)) {
@@ -319,7 +327,7 @@ for (const [model, blocks] of [...usage].sort(([a], [b]) => a.localeCompare(b)))
       used.add(key);
       continue;
     }
-    trespassing.push({ model, owner, block, files: [...seen.files] });
+    trespassing.push({ model, owner, block, files: [...seen.files], lines: seen.lines });
   }
 }
 
@@ -378,26 +386,33 @@ if (
   foreignKeys.stale.length > 0 ||
   undated.length > 0
 ) {
-  console.error("\n✗ prisma-model-ownership\n");
+  console.error(`\n${FAIL} prisma-model-ownership\n`);
   for (const { model, file } of declaredNew) {
-    console.error(
-      `  ${model} appartient à « ${DECLARED_OWNERS[model].block} » — lu hors du bloc par un fichier neuf : ${file}`,
-    );
+    // sans ligne : le lecteur est relevé par fichier, pas par accès
+    flag({
+      file,
+      message: `${model} appartient à « ${DECLARED_OWNERS[model].block} » — lu hors du bloc par un fichier neuf`,
+    });
   }
   for (const { model, file } of declaredStale) {
-    console.error(
-      `  ${model} — ${file} ne le lit plus : le retirer de prisma-model-ownership-debt.json`,
-    );
+    // sans ligne : entrée d'une liste admise devenue inutile : elle n'a pas d'endroit dans le code scanné
+    flag({
+      file,
+      message: `${model} — ne le lit plus : le retirer de prisma-model-ownership-debt.json`,
+    });
   }
   for (const { model, writers } of disowned) {
     console.error(
       `  ${model} — ÉCRIT par ${writers.join(" ET ")} : deux auteurs, aucun propriétaire`,
     );
   }
-  for (const { model, owner, block, files } of trespassing) {
-    console.error(`  ${model} appartient à « ${owner} » — lu par « ${block} »`);
+  for (const { model, owner, block, files, lines } of trespassing) {
     for (const file of files) {
-      console.error(`      ${file}`);
+      flag({
+        file,
+        line: lines.get(file),
+        message: `${model} appartient à « ${owner} » — lu par « ${block} »`,
+      });
     }
   }
   for (const key of stale) {
@@ -426,7 +441,7 @@ if (
 }
 
 console.log(
-  `✓ prisma-model-ownership : ${String(usage.size)} modèle(s), chacun lu par son seul propriétaire.`,
+  `${OK} prisma-model-ownership : ${String(usage.size)} modèle(s), chacun lu par son seul propriétaire.`,
 );
 for (const [model, readers] of declaredReaders) {
   console.log(

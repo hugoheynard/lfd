@@ -44,6 +44,7 @@ import {
   returnsOf,
   withoutComments,
 } from "./internal-objects-door-source.mjs";
+import { flag, lineAt } from "./lib/report.mjs";
 
 const API_ROOT = "apps/lfd-api/src";
 const CONTAINER = "apps/lfd-api/container";
@@ -238,6 +239,37 @@ function sourceFiles(directory) {
 
 const unix = (path) => path.split("\\").join("/");
 
+/** Commentaires blanchis à longueur égale : les lignes restent celles du fichier. */
+function blanked(source) {
+  const blank = (text) => text.replace(/[^\n]/gu, " ");
+  return source
+    .replace(/\/\*[\s\S]*?\*\//gu, blank)
+    .replace(/(^|[^:])(\/\/.*)$/gmu, (_, lead, comment) => lead + blank(comment));
+}
+
+/**
+ * Un pointeur dans un source : chaque `at(texte)` rend la ligne de la
+ * prochaine occurrence après la précédente — les refus d'un fichier viennent
+ * dans l'ordre du fichier. `undefined` si le texte est introuvable.
+ */
+function cursor(source) {
+  const code = blanked(source);
+  let from = 0;
+  return (needle) => {
+    if (needle === undefined || needle === "") return undefined;
+    const index = code.indexOf(needle, from);
+    if (index === -1) return undefined;
+    from = index + needle.length;
+    return lineAt(code, index);
+  };
+}
+
+/** Le texte cherché d'un refus de règle B : l'expression rendue, sinon la déclaration. */
+function returnNeedle(failure) {
+  const rendered = /rend « (.{1,20})/u.exec(failure)?.[1];
+  return rendered ?? /^(\w+)/u.exec(failure)?.[1];
+}
+
 /** Règle A sur le dépôt : les adaptateurs suivis, puis les mentions hors liste. */
 function ruleA(root) {
   const failures = [];
@@ -246,60 +278,79 @@ function ruleA(root) {
   for (const rel of files) {
     const source = readFileSync(join(root, rel), "utf8");
     const { constructed, unreadable } = urlReadsOf(source);
+    const at = cursor(source);
     for (const read of unreadable) {
-      failures.push(
-        `${rel} : lecture de l'adresse d'un objet partagé illisible (${read}). Passez-la au constructeur d'un adaptateur (new C(url, …)).`,
-      );
+      failures.push({
+        file: rel,
+        line: at(/^[\w.()]+/u.exec(read)?.[0]),
+        message: `lecture de l'adresse d'un objet partagé illisible (${read}). Passez-la au constructeur d'un adaptateur (new C(url, …)).`,
+      });
     }
     for (const name of constructed) {
       const imported = importedPathOf(source, name);
       const target = imported === null ? null : unix(join(dirname(rel), imported));
       if (target === null || !existsSync(join(root, target))) {
-        failures.push(
-          `${rel} : ${name} est construit avec l'adresse d'un objet, mais son fichier est introuvable.`,
-        );
+        failures.push({
+          file: rel,
+          line: cursor(source)(`new ${name}`),
+          message: `${name} est construit avec l'adresse d'un objet, mais son fichier est introuvable.`,
+        });
       } else adapters.add(target);
     }
   }
   if (adapters.size === 0)
     failures.push(`aucun adaptateur suivi dans ${API_ROOT} : la porte ne regarde plus rien.`);
   for (const adapter of adapters) {
-    for (const failure of adapterViolations(readFileSync(join(root, adapter), "utf8"))) {
-      failures.push(`${adapter} : ${failure}`);
+    const source = readFileSync(join(root, adapter), "utf8");
+    const at = cursor(source);
+    for (const failure of adapterViolations(source)) {
+      const call = /: (.+)…$/u.exec(failure)?.[1];
+      failures.push({ file: adapter, line: at(call), message: failure });
     }
   }
   for (const rel of files) {
     if (adapters.has(rel) || MENTION_ADMITTED.has(rel)) continue;
-    if (mentionsPath(readFileSync(join(root, rel), "utf8"))) {
-      failures.push(
-        `${rel} nomme le chemin des objets partagés hors d'un adaptateur suivi : passez par un adaptateur construit avec l'URL de AppConfig.`,
-      );
+    const source = readFileSync(join(root, rel), "utf8");
+    if (mentionsPath(source)) {
+      const mention = PATH_MENTION.exec(blanked(source));
+      failures.push({
+        file: rel,
+        line: mention === null ? undefined : lineAt(source, mention.index),
+        message:
+          "nomme le chemin des objets partagés hors d'un adaptateur suivi : passez par un adaptateur construit avec l'URL de AppConfig.",
+      });
     }
   }
   return { failures, adapters: adapters.size };
+}
+
+/** Les refus de règle B d'un fichier, chacun à la ligne de son `return`. */
+function returnFailures(file, source, found) {
+  const at = cursor(source);
+  return found.map((failure) => ({ file, line: at(returnNeedle(failure)), message: failure }));
 }
 
 function ruleB(root) {
   const failures = [];
   for (const file of sourceFiles(join(root, CONTAINER))) {
     const rel = unix(relative(root, file));
-    failures.push(
-      ...durableObjectViolations(readFileSync(file, "utf8")).map((f) => `${rel} : ${f}`),
-    );
+    const source = readFileSync(file, "utf8");
+    failures.push(...returnFailures(rel, source, durableObjectViolations(source)));
   }
   if (!existsSync(join(root, GATEWAY))) return [...failures, `${GATEWAY} introuvable.`];
-  return [
-    ...failures,
-    ...gatewayViolations(readFileSync(join(root, GATEWAY), "utf8")).map((f) => `${GATEWAY} : ${f}`),
-  ];
+  const gateway = readFileSync(join(root, GATEWAY), "utf8");
+  return [...failures, ...returnFailures(GATEWAY, gateway, gatewayViolations(gateway))];
 }
 
 function ruleC(root) {
   if (tableKeysOf(readFileSync(join(root, TABLE), "utf8")).length === 0) {
-    return [`${TABLE} : INTERNAL_OBJECT_PREFIXES illisible.`];
+    return [{ file: TABLE, message: "INTERNAL_OBJECT_PREFIXES illisible." }];
   }
   if (!existsSync(join(root, SPEC))) return [`${SPEC} introuvable : aucun préfixe n'est rejoué.`];
-  return specViolations(readFileSync(join(root, SPEC), "utf8")).map((f) => `${SPEC} ${f}.`);
+  return specViolations(readFileSync(join(root, SPEC), "utf8")).map((f) => ({
+    file: SPEC,
+    message: `${f}.`,
+  }));
 }
 
 function ruleD(root) {
@@ -320,7 +371,10 @@ function main() {
   const failures = [...a.failures, ...ruleB(root), ...ruleC(root), ...ruleD(root)];
   if (failures.length > 0) {
     console.error("✗ lint:internal-objects-door — un seul chemin vers les objets partagés\n");
-    for (const failure of failures) console.error(`  · ${failure}`);
+    for (const failure of failures) {
+      if (typeof failure === "string") console.error(`  · ${failure}`);
+      else flag(failure);
+    }
     process.exit(1);
   }
   console.log(

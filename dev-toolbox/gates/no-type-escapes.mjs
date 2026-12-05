@@ -45,6 +45,8 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
+import { FAIL, OK, flag } from "./lib/report.mjs";
+
 const ROOT = process.cwd();
 
 /** Les arbres écrits à la main. Le client Prisma est généré, il ne compte pas. */
@@ -118,12 +120,20 @@ for (const scope of SCOPES) {
     lines.forEach((raw, index) => {
       const line = withoutInlineCode(raw);
       if (DIRECTIVES.test(line)) {
-        directives.push(`${path}:${String(index + 1)}`);
+        directives.push({
+          file: path,
+          line: index + 1,
+          message: "directive d'échappement de typage",
+        });
       }
       if (CAST.test(line)) {
         casts += 1;
         if (!KNOWN_CASTS.has(path)) {
-          stray.push(`${path}:${String(index + 1)}`);
+          stray.push({
+            file: path,
+            line: index + 1,
+            message: "`as unknown as` hors de la dette inscrite",
+          });
         }
       }
     });
@@ -139,18 +149,18 @@ let failed = false;
 
 if (directives.length > 0) {
   failed = true;
-  console.error("\n❌ Échappatoires de typage — aucune n'est tolérée :\n");
+  console.error(`\n${FAIL} Échappatoires de typage — aucune n'est tolérée :\n`);
   for (const where of directives) {
-    console.error(`   ${where}`);
+    flag(where);
   }
   console.error("\n   Si les types résistent, le modèle est faux (CLAUDE.md §6).");
 }
 
 if (stray.length > 0) {
   failed = true;
-  console.error("\n❌ `as unknown as` dans un fichier qui n'en portait pas :\n");
+  console.error(`\n${FAIL} \`as unknown as\` dans un fichier qui n'en portait pas :\n`);
   for (const where of stray) {
-    console.error(`   ${where}`);
+    flag(where);
   }
   console.error(
     "\n   Dans un doublé, ce cast lui permet de DÉRIVER du port qu'il joue :\n" +
@@ -160,9 +170,10 @@ if (stray.length > 0) {
 
 if (cleaned.size > 0) {
   failed = true;
-  console.error("\n❌ Fichiers nettoyés, encore inscrits à la dette :\n");
+  console.error(`\n${FAIL} Fichiers nettoyés, encore inscrits à la dette :\n`);
   for (const path of [...cleaned].sort()) {
-    console.error(`   ${path}`);
+    // sans ligne : entrée d'une liste admise devenue inutile : elle n'a pas d'endroit dans le code scanné
+    flag({ file: path, message: "plus aucun `as unknown as` : le retirer de KNOWN_CASTS" });
   }
   console.error("\n   Les retirer de KNOWN_CASTS — la liste se vide, elle ne ment pas.");
 }
@@ -173,7 +184,7 @@ if (failed) {
 
 console.log(
   debt === 0
-    ? "✓ no-type-escapes : aucune échappatoire de typage, et aucune dette."
-    : `✓ no-type-escapes : 0 directive, ${String(debt)} \`as unknown as\` dans ` +
+    ? `${OK} no-type-escapes : aucune échappatoire de typage, et aucune dette.`
+    : `${OK} no-type-escapes : 0 directive, ${String(debt)} \`as unknown as\` dans ` +
         `${String(KNOWN_CASTS.size)} fichier(s) — compté, en baisse seulement.`,
 );

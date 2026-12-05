@@ -719,9 +719,10 @@ chacune renvoie ici pour ses points ouverts.
 
 ## Outillage — ce qui aide à travailler dans le dépôt
 
-| Doc                                              | État | Ce qu'il couvre                                                                                                                        |
-| ------------------------------------------------ | ---- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| [`outillage/graphify.md`](outillage/graphify.md) | ✅   | Le graphe du dépôt : installé au `pnpm install`, rafraîchi par les hooks git, pour s'orienter avant d'ouvrir les fichiers (2026-10-12) |
+| Doc                                                  | État | Ce qu'il couvre                                                                                                                                  |
+| ---------------------------------------------------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [`outillage/graphify.md`](outillage/graphify.md)     | ✅   | Le graphe du dépôt : installé au `pnpm install`, rafraîchi par les hooks git, pour s'orienter avant d'ouvrir les fichiers (2026-10-12)           |
+| [`outillage/les-portes.md`](outillage/les-portes.md) | ✅   | Les portes du dépôt : leurs familles, la forme commune d'une sortie rouge (où, pourquoi, comment relancer) et la porte qui la tient (2026-12-05) |
 
 ## Ailleurs dans le dépôt
 

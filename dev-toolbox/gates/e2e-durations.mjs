@@ -31,7 +31,7 @@ try {
   durations = JSON.parse(readFileSync(DURATIONS, "utf8"));
 } catch (cause) {
   console.error(
-    `\n✖ ${DURATIONS} illisible ou absent.\n`,
+    `\n✗ ${DURATIONS} illisible ou absent.\n`,
     cause instanceof Error ? cause.message : "",
   );
   process.exit(1);
@@ -44,7 +44,7 @@ const missing = suites.filter((suite) => !(suite in durations));
 const ghosts = Object.keys(durations).filter((suite) => !suites.includes(suite));
 
 if (missing.length > 0 || ghosts.length > 0) {
-  console.error("\n✖ Le fichier des durées e2e ne colle plus aux suites :\n");
+  console.error("\n✗ Le fichier des durées e2e ne colle plus aux suites :\n");
   for (const suite of missing) {
     console.error(`  + ${suite}  (nouvelle, jamais mesurée)`);
   }

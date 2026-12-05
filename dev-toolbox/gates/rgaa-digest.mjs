@@ -21,7 +21,7 @@ import {
 const expected = followUpJson();
 const full = join(ROOT, EMBEDDED_PATH);
 if (!existsSync(full) || readFileSync(full, "utf8") !== expected) {
-  console.error(`\n✖ Le suivi d'accessibilité embarqué ne correspond plus à la grille :\n`);
+  console.error(`\n✗ Le suivi d'accessibilité embarqué ne correspond plus à la grille :\n`);
   console.error(`  ${EMBEDDED_PATH}`);
   console.error(
     `\n  ${GRID_PATH} a changé. Régénérer par \`${REGENERATE}\` et commiter le résultat avec la grille.\n`,

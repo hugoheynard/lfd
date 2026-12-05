@@ -42,6 +42,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { FAIL, OK, flag, lineAt } from "./lib/report.mjs";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const API = join(ROOT, "apps", "lfd-api");
@@ -80,23 +81,24 @@ for (const root of ["src", "test"]) {
     if (path.startsWith(INSIDE)) {
       continue;
     }
-    INTERNALS.lastIndex = 0;
-    const hits = (readFileSync(file, "utf8").match(INTERNALS) ?? []).length;
+    const text = readFileSync(file, "utf8");
+    const matches = [...text.matchAll(INTERNALS)];
+    const hits = matches.length;
     if (hits === 0) {
       continue;
     }
     if (isSpec(path)) {
       inSpecs += hits;
     } else {
-      failures.push([relative(ROOT, file), hits]);
+      failures.push([relative(ROOT, file), hits, lineAt(text, matches[0].index)]);
     }
   }
 }
 
 if (failures.length > 0) {
-  console.error("\n✗ price-door\n");
-  for (const [file, hits] of failures) {
-    console.error(`  ${file}  importe un rouage du prix (${String(hits)}×)`);
+  console.error(`\n${FAIL} price-door\n`);
+  for (const [file, hits, line] of failures) {
+    flag({ file, line, message: `importe un rouage du prix (${String(hits)}×)` });
   }
   console.error(
     "\n  Un prix se demande par `Pricer.load({ articles, companyId })`, qui rend un\n" +
@@ -108,7 +110,7 @@ if (failures.length > 0) {
 }
 
 console.log(
-  `✓ price-door : aucun code servi hors de lafoliecoffee/pricing/ n'atteint le chargeur\n` +
+  `${OK} price-door : aucun code servi hors de lafoliecoffee/pricing/ n'atteint le chargeur\n` +
     `  ni le tarificateur ; ${String(inSpecs)} assemblage(s) en suites, qui montent\n` +
     `  le vrai graphe plutôt que de le contourner.`,
 );

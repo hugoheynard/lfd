@@ -80,7 +80,7 @@ export function verdict({ unknown, tolerated, stale }) {
   const lines = [];
   if (unknown.length > 0) {
     lines.push(
-      "\n✖ schema-drift : le schéma Prisma ne dit plus ce que les migrations construisent.\n",
+      "\n✗ schema-drift : le schéma Prisma ne dit plus ce que les migrations construisent.\n",
     );
     for (const statement of unknown) lines.push(`  ✗ ${statement};`);
     lines.push(
@@ -172,7 +172,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const detail =
       typeof error.stderr === "string" && error.stderr !== "" ? `\n${error.stderr}` : "";
     console.error(
-      `\n✖ schema-drift : la comparaison n'a pas pu se faire — ${error.message}${detail}`,
+      `\n✗ schema-drift : la comparaison n'a pas pu se faire — ${error.message}${detail}`,
     );
     process.exitCode = 1;
   }

@@ -62,7 +62,7 @@ for (const scope of SCOPES) {
 }
 
 if (misplaced.length > 0) {
-  console.error("\n❌ Tests hors d'un `__tests__/` :\n");
+  console.error("\n✗ Tests hors d'un `__tests__/` :\n");
   for (const path of misplaced.sort()) {
     const home = join(dirname(path), "__tests__", basename(path));
     console.error(`   ${path}\n      → ${home}`);

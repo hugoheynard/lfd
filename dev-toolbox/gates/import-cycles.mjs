@@ -37,6 +37,8 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { FAIL, OK, flag, lineAt } from "./lib/report.mjs";
+
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 /** Les racines analysées : une app ou un paquet est un graphe à lui seul. */
@@ -170,11 +172,31 @@ for (const root of ROOTS) {
   cycles.push(...findCycles(graph));
 }
 
+/**
+ * La ligne où `from` importe `to` — l'import qui ferme le cycle. Le premier
+ * spécificateur qui y résout ; `undefined` s'il n'est pas retrouvé.
+ */
+function importLine(from, to) {
+  const source = readFileSync(from, "utf8");
+  for (const match of source.matchAll(/["'](\.[^"']+)["']/g)) {
+    if (resolveSpecifier(from, match[1]) === to) {
+      return lineAt(source, match.index);
+    }
+  }
+  return undefined;
+}
+
 if (cycles.length > 0) {
-  console.error("\n✖ Cycles d'import détectés :\n");
+  console.error(`\n${FAIL} Cycles d'import détectés :\n`);
   for (const cycle of cycles) {
+    const closing = cycle[cycle.length - 1];
     const path = [...cycle, cycle[0]].map((file) => relative(ROOT, file));
-    console.error(`  ${path.join("\n    → ")}\n`);
+    flag({
+      file: closing,
+      line: importLine(closing, cycle[0]),
+      message: `ferme le cycle d'import ${path.join(" → ")}`,
+    });
+    console.error(`    ${path.join("\n    → ")}\n`);
   }
   console.error(
     "Un cycle casse le chargement paresseux à l'EXÉCUTION, sans que tsc, les\n" +
@@ -186,4 +208,4 @@ if (cycles.length > 0) {
   process.exit(1);
 }
 
-console.log("✓ import-cycles : aucun cycle d'import.");
+console.log(`${OK} import-cycles : aucun cycle d'import.`);

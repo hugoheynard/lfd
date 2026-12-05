@@ -41,6 +41,8 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
+import { FAIL, OK, flag, lineAt } from "./lib/report.mjs";
+
 const ROOT = process.cwd();
 const SCAN_ROOT = "apps/lfd-api/src";
 const SKIP_DIRS = new Set(["node_modules", "dist", "client", "coverage", ".turbo", "__tests__"]);
@@ -204,6 +206,19 @@ function withoutComments(source) {
   return source.replace(/\/\*[\s\S]*?\*\//gu, "").replace(/^\s*\/\/.*$/gmu, "");
 }
 
+/** Comme `withoutComments`, mais en blanchissant : les positions et les lignes restent. */
+function maskedComments(source) {
+  const blank = (text) => text.replace(/[^\n]/gu, " ");
+  return source.replace(/\/\*[\s\S]*?\*\//gu, blank).replace(/^\s*\/\/.*$/gmu, blank);
+}
+
+/** La ligne du premier motif dans le code — l'endroit seul : la valeur ne sort jamais. */
+function lineOf(source, pattern) {
+  const code = maskedComments(source);
+  const match = pattern.exec(code);
+  return match === null ? undefined : lineAt(code, match.index);
+}
+
 const readsColumn = (source) => COLUMN.test(withoutComments(source));
 const writesInMessage = (source) => IN_MESSAGE.test(withoutComments(source));
 
@@ -232,7 +247,7 @@ function selfCheck() {
   ];
   if (broken.length > 0) {
     console.error(
-      `✗ auth0-id-readers : le détecteur se trompe sur ${broken.length} cas témoin(s).`,
+      `${FAIL} auth0-id-readers : le détecteur se trompe sur ${broken.length} cas témoin(s).`,
     );
     process.exit(1);
   }
@@ -255,7 +270,7 @@ selfCheck();
 
 const root = join(ROOT, SCAN_ROOT);
 if (!statSync(root, { throwIfNoEntry: false })?.isDirectory()) {
-  console.error(`✗ auth0-id-readers : ${SCAN_ROOT} introuvable.`);
+  console.error(`${FAIL} auth0-id-readers : ${SCAN_ROOT} introuvable.`);
   process.exit(1);
 }
 
@@ -269,30 +284,35 @@ for (const file of sourceFiles(root)) {
   }
   const source = readFileSync(file, "utf8");
   if (writesInMessage(source)) {
-    inMessages.push(rel);
+    inMessages.push({ rel, line: lineOf(source, IN_MESSAGE) });
   }
   if (inIdentityHome(rel) || !readsColumn(source)) {
     continue;
   }
   readers.add(rel);
   if (!ADMITTED.has(rel)) {
-    newReaders.push(rel);
+    newReaders.push({ rel, line: lineOf(source, COLUMN) });
   }
 }
 const stale = [...ADMITTED.keys()].filter((rel) => !readers.has(rel));
 
 if (inMessages.length + newReaders.length + stale.length > 0) {
-  for (const rel of inMessages) {
-    console.error(
-      `✗ ${rel}\n    écrit un identifiant de connexion dans un message (log, erreur) : ` +
+  console.error(`\n${FAIL} auth0-id-readers\n`);
+  for (const { rel, line } of inMessages) {
+    flag({
+      file: rel,
+      line,
+      message:
+        "écrit un identifiant de connexion dans un message (log, erreur) : " +
         "désignez la fiche ou le compte par SON id.",
-    );
+    });
   }
-  for (const rel of newReaders) {
-    console.error(`✗ ${rel}\n    lit un identifiant de connexion hors de la liste admise.`);
+  for (const { rel, line } of newReaders) {
+    flag({ file: rel, line, message: "lit un identifiant de connexion hors de la liste admise." });
   }
   for (const rel of stale) {
-    console.error(`✗ ${rel}\n    est admis mais ne lit plus la colonne : retirez-le de ADMITTED.`);
+    // sans ligne : entrée d'une liste admise devenue inutile : elle n'a pas d'endroit dans le code scanné
+    flag({ file: rel, message: "est admis mais ne lit plus la colonne : retirez-le de ADMITTED." });
   }
   console.error(
     "\n  Un auteur, un sujet de log, un identifiant servi à un écran est un id de chez nous.\n" +
@@ -303,6 +323,6 @@ if (inMessages.length + newReaders.length + stale.length > 0) {
 }
 
 console.log(
-  `✓ auth0-id-readers : ${readers.size} lecteur(s) admis de l'identifiant de connexion ` +
+  `${OK} auth0-id-readers : ${readers.size} lecteur(s) admis de l'identifiant de connexion ` +
     "hors de l'authentification ; aucun ne l'écrit dans un message.",
 );

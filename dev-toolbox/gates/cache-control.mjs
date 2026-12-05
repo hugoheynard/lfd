@@ -33,6 +33,8 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
+import { flag, lineAt } from "./lib/report.mjs";
+
 const ROOT = process.cwd();
 const API_ROOT = "apps/lfd-api/src";
 const CONTAINER_ROOT = "apps/lfd-api/container";
@@ -301,6 +303,30 @@ export function gatewayCachesOf(source) {
   return (flatten(source).match(/\bcaches\s*\.\s*(?:default|open)\b/gu) ?? []).length;
 }
 
+/**
+ * Le source, commentaires masqués par des blancs de même longueur : les
+ * positions et les lignes restent celles du fichier, pour dire OÙ.
+ */
+function masked(source) {
+  const blank = (text) => text.replace(/[^\n]/gu, " ");
+  return source.replace(/\/\*[\s\S]*?\*\//gu, blank).replace(/^\s*\/\/.*$/gmu, blank);
+}
+
+/** La ligne de chaque écriture de `Cache-Control`, dans l'ordre de `writesOf`. */
+function writeLinesOf(source) {
+  const code = masked(source);
+  return [...code.matchAll(/(["'`])cache-control\1\s*[,:]\s*/giu)].map((match) =>
+    lineAt(code, match.index),
+  );
+}
+
+/** La ligne de la première occurrence d'un motif (commentaires ignorés). */
+function firstLineOf(source, pattern) {
+  const code = masked(source);
+  const match = new RegExp(pattern.source, pattern.flags.replace("g", "")).exec(code);
+  return match === null ? undefined : lineAt(code, match.index);
+}
+
 function sourceFiles(directory) {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const path = join(directory, entry.name);
@@ -429,19 +455,23 @@ for (const { rel, source } of [...apiFiles, ...containerFiles]) {
 }
 
 const offenders = [];
+const offend = (rel, line, message) => offenders.push({ rel, line, message });
 let writeCount = 0;
 for (const { rel, source } of [...apiFiles, ...containerFiles]) {
   const { writes, unreadable } = writesOf(source);
+  const lines = writeLinesOf(source);
   writeCount += writes.length;
-  for (const value of writes) {
+  writes.forEach((value, index) => {
     const verdict = verdictOf(rel, value, constants);
     if (verdict !== null) {
-      offenders.push(`${rel}\n    ${verdict}`);
+      offend(rel, lines[index], verdict);
     }
-  }
+  });
   if (unreadable > 0) {
-    offenders.push(
-      `${rel}\n    ${String(unreadable)} mention(s) de Cache-Control que la porte ne sait pas lire`,
+    offend(
+      rel,
+      firstLineOf(source, /(["'`])cache-control\1(?!\s*[,:])/iu),
+      `${String(unreadable)} mention(s) de Cache-Control que la porte ne sait pas lire`,
     );
   }
 }
@@ -454,8 +484,11 @@ for (const { rel, source } of apiFiles) {
       !entry.readers.includes(rel) &&
       importsOf(source, admitted)
     ) {
-      offenders.push(
-        `${rel}\n    importe ${admitted}, réservé à ${entry.readers.join(", ")} — ` +
+      const base = admitted.split("/").at(-1).replace(/\.ts$/u, "");
+      offend(
+        rel,
+        firstLineOf(source, new RegExp(`/${base}(?:\\.js)?["']`, "u")),
+        `importe ${admitted}, réservé à ${entry.readers.join(", ")} — ` +
           "`public` ne s'étend pas à une route de plus par un import",
       );
     }
@@ -464,40 +497,56 @@ for (const { rel, source } of apiFiles) {
 
 const sources = new Map(apiFiles.map(({ rel, source }) => [rel, source]));
 for (const rel of CALLER_BLIND) {
-  const reads = callerReadsOf(sources.get(rel) ?? "");
+  const source = sources.get(rel) ?? "";
+  const reads = callerReadsOf(source);
   if (reads.length > 0) {
-    offenders.push(
-      `${rel}\n    lit l'appelant (${[...new Set(reads)].join(", ")}) — sa réponse est \`public\` : ` +
+    offend(
+      rel,
+      firstLineOf(source, CALLER_READS),
+      `lit l'appelant (${[...new Set(reads)].join(", ")}) — sa réponse est \`public\` : ` +
         "Workers Cache servirait un rayon personnel à tous",
     );
   }
 }
 
+const GATEWAY_CACHE = /\bcaches\s*\.\s*(?:default|open)\b/u;
 for (const { rel, source } of containerFiles) {
   if (gatewayCachesOf(source) > 0) {
-    offenders.push(
-      `${rel}\n    ouvre le Cache API local (caches.*) — le rayon public passe par Workers Cache`,
+    offend(
+      rel,
+      firstLineOf(source, GATEWAY_CACHE),
+      "ouvre le Cache API local (caches.*) — le rayon public passe par Workers Cache",
     );
   }
   for (const { pattern, what, files } of CONTAINER_ADMITTED) {
     if (!files.includes(rel) && reservedUsesOf(source, pattern) > 0) {
-      offenders.push(`${rel}\n    porte ${what}, réservé à ${files.join(", ")} (C3, 2026-11-04)`);
+      offend(
+        rel,
+        firstLineOf(source, pattern),
+        `porte ${what}, réservé à ${files.join(", ")} (C3, 2026-11-04)`,
+      );
     }
   }
 }
 
 for (const file of sourceFiles(join(ROOT, GATEWAY_ROOT))) {
   const rel = unix(relative(ROOT, file));
-  if (gatewayCachesOf(readFileSync(file, "utf8")) > 0) {
-    offenders.push(
-      `${rel}\n    ouvre un cache dans la passerelle — un cache partagé de l'API se décide, il ne s'ajoute pas`,
+  const source = readFileSync(file, "utf8");
+  if (gatewayCachesOf(source) > 0) {
+    offend(
+      rel,
+      firstLineOf(source, GATEWAY_CACHE),
+      "ouvre un cache dans la passerelle — un cache partagé de l'API se décide, il ne s'ajoute pas",
     );
   }
 }
 
 if (offenders.length > 0) {
-  for (const offender of offenders) {
-    console.error(`✗ ${offender}`);
+  console.error(
+    `\n✗ cache-control : ${String(offenders.length)} écriture(s) ou lecture(s) refusée(s)\n`,
+  );
+  for (const { rel, line, message } of offenders) {
+    flag({ file: rel, line, message });
   }
   console.error(
     "\n  Une réponse qui n'est ni `private` ni `no-store` peut se garder dans un cache\n" +

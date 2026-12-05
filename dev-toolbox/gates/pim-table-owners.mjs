@@ -30,6 +30,7 @@ import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { ROOT_CONTEXT, contextOf } from "./pim-subcontexts.mjs";
+import { FAIL, OK, flag, lineAt, located } from "./lib/report.mjs";
 
 const PIM = "apps/lfd-api/src/pim";
 const HERE = fileURLToPath(new URL(".", import.meta.url));
@@ -59,16 +60,26 @@ const READS = new Set([
 
 const CALL = /\b(?:prisma|tx|client|db|transaction)\s*\.\s*([a-z]\w*)\s*\.\s*(\w+)\s*\(/g;
 
+/** Les commentaires retirés, leurs sauts de ligne gardés : les numéros de ligne restent vrais. */
 function withoutComments(source) {
-  return source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`])\/\/[^\n]*/g, "$1");
+  return source
+    .replace(/\/\*[\s\S]*?\*\//g, (block) => block.replace(/[^\n]/g, ""))
+    .replace(/(^|[^:"'`])\/\/[^\n]*/g, "$1");
+}
+
+/** Les appels Prisma d'un source, avec la ligne de chacun. */
+function locatedCallsOf(source) {
+  const text = withoutComments(source);
+  return [...text.matchAll(CALL)].map((match) => ({
+    model: match[1],
+    operation: match[2],
+    line: lineAt(text, match.index),
+  }));
 }
 
 /** Les appels Prisma d'un source : `{ model, operation }`. */
 export function callsOf(source) {
-  return [...withoutComments(source).matchAll(CALL)].map((match) => ({
-    model: match[1],
-    operation: match[2],
-  }));
+  return locatedCallsOf(source).map(({ model, operation }) => ({ model, operation }));
 }
 
 const isTest = (path) => path.includes("__tests__/") || path.endsWith(".spec.ts");
@@ -83,27 +94,32 @@ export function analyse(files, declaredOwners = {}) {
     if (isTest(path)) continue;
     const context = contextOf(path);
     if (context === null || context === ROOT_CONTEXT) continue;
-    for (const { model, operation } of callsOf(source)) {
+    for (const { model, operation, line } of locatedCallsOf(source)) {
       if (WRITES.has(operation)) {
         if (!owners.has(model)) owners.set(model, new Set());
         owners.get(model).add(context);
       } else if (READS.has(operation)) {
-        reads.push({ path, context, model });
+        reads.push({ path, context, model, line });
       }
     }
   }
   const violations = new Map();
-  for (const { path, context, model } of reads) {
+  const lines = new Map();
+  for (const { path, context, model, line } of reads) {
     const own = owners.get(model);
     if (own === undefined || own.has(context)) continue;
     const key = `${path} → ${model}`;
     violations.set(key, (violations.get(key) ?? 0) + 1);
+    if (!lines.has(key)) lines.set(key, { path, line });
   }
-  return { owners, violations };
+  return { owners, violations, lines };
 }
 
-/** Le verdict contre la dette inscrite. */
-export function verdict({ owners, violations }, debt) {
+/**
+ * Le verdict contre la dette inscrite, un endroit par échec : `path` (sous
+ * `pim/`) et `line` de la première lecture fautive, quand elle existe encore.
+ */
+export function verdictEntries({ owners, violations, lines = new Map() }, debt) {
   const failures = [];
   const inscribed = debt.reads ?? {};
   for (const [key, count] of violations) {
@@ -111,20 +127,34 @@ export function verdict({ owners, violations }, debt) {
     if (count > allowed) {
       const model = key.split(" → ")[1];
       const who = [...(owners.get(model) ?? [])].join(", ");
-      failures.push(
-        `  ${key}  ${count} lecture(s), la dette en admet ${allowed} — table écrite par ${who} : lis la lecture nommée que le propriétaire publie`,
-      );
+      failures.push({
+        ...lines.get(key),
+        where: key,
+        message: `${count} lecture(s), la dette en admet ${allowed} — table écrite par ${who} : lis la lecture nommée que le propriétaire publie`,
+      });
     }
   }
   for (const [key, allowed] of Object.entries(inscribed)) {
     const count = violations.get(key) ?? 0;
     if (count < allowed) {
-      failures.push(
-        `  ${key}  ${count} lecture(s), la dette en compte ${allowed} — baisse le compte (ou retire la ligne)`,
-      );
+      failures.push({
+        where: key,
+        message: `${count} lecture(s), la dette en compte ${allowed} — baisse le compte (ou retire la ligne)`,
+      });
     }
   }
   return failures;
+}
+
+/** Une ligne de sortie par échec. */
+function describe({ path, line, where, message }) {
+  if (path === undefined) return `  ${where}  ${message}`;
+  return `  ${located(`${PIM}/${path}`, line)}  ${where} — ${message}`;
+}
+
+/** Le verdict contre la dette inscrite, en lignes de texte. */
+export function verdict(found, debt) {
+  return verdictEntries(found, debt).map(describe);
 }
 
 function sourceFiles(directory) {
@@ -148,14 +178,24 @@ function main() {
     console.log(JSON.stringify({ reads: Object.fromEntries(sorted) }, null, 2));
     return;
   }
-  const failures = verdict(found, debt);
+  const failures = verdictEntries(found, debt);
   if (failures.length > 0) {
-    console.error(`\n✗ pim-table-owners\n\n${failures.join("\n")}\n`);
+    console.error(`\n${FAIL} pim-table-owners\n`);
+    for (const failure of failures) {
+      if (failure.path === undefined) console.error(describe(failure));
+      else
+        flag({
+          file: `${PIM}/${failure.path}`,
+          line: failure.line,
+          message: `${failure.where} — ${failure.message}`,
+        });
+    }
+    console.error("");
     process.exit(1);
   }
   const total = [...found.violations.values()].reduce((sum, n) => sum + n, 0);
   console.log(
-    `✓ pim-table-owners : ${found.owners.size} modèle(s) rangés chez leur écrivain ; dette : ${total} lecture(s) étrangère(s), ${found.violations.size} paire(s).`,
+    `${OK} pim-table-owners : ${found.owners.size} modèle(s) rangés chez leur écrivain ; dette : ${total} lecture(s) étrangère(s), ${found.violations.size} paire(s).`,
   );
 }
 

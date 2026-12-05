@@ -77,11 +77,11 @@ for (const [name, seen] of declarations(manifests())) {
 }
 
 if (offenders.length === 0) {
-  console.log("✅ Toute dépendance partagée passe par le catalogue.");
+  console.log("✓ Toute dépendance partagée passe par le catalogue.");
   process.exit(0);
 }
 
-console.error("❌ Dépendances partagées déclarées hors du catalogue :\n");
+console.error("✗ Dépendances partagées déclarées hors du catalogue :\n");
 for (const { name, strays } of offenders.sort((a, b) => a.name.localeCompare(b.name))) {
   console.error(`  ${name}`);
   for (const [file, range] of strays) {

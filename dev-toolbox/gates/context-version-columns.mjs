@@ -281,7 +281,7 @@ function main() {
     registry: JSON.parse(readFileSync(join(ROOT, REGISTRY_PATH), "utf8")),
   });
   if (problems.length > 0) {
-    console.error("\n❌ Les versions par contexte ne disent pas ce que l'instantané lit.\n");
+    console.error("\n✗ Les versions par contexte ne disent pas ce que l'instantané lit.\n");
     for (const line of problems) console.error(`   ${line}`);
     console.error(
       `\n   Une colonne lue sans déclencheur sert un catalogue périmé sans le dire.\n` +

@@ -21,6 +21,7 @@
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { FAIL, OK, flag, lineAt } from "./lib/report.mjs";
 
 const ROOT = process.cwd();
 const SRC = "apps/lfd-api/src";
@@ -412,7 +413,7 @@ const PORT_SURFACE = {
   // URL », « cette image existe-t-elle ». Elle ne voit rien d'autre de lui —
   // ni ses tables, ni ses règles, ni son vocabulaire.
   //
-  // ✅ **Les trois emprunts sont tombés** (vérifié le 2026-10-10) :
+  // ✓ **Les trois emprunts sont tombés** (vérifié le 2026-10-10) :
   // `pim/infra/database` avec le schéma `media`, `pim/journal` le 2026-09-23
   // (`platform/journal/scoped-journal.ts`), et le 2026-10-10 le texte
   // localisé et les lecteurs `jsonb` — leur mécanique est en
@@ -597,7 +598,9 @@ function scan() {
         unusedExceptions.delete(verdict.key);
         continue;
       }
-      (verdict.kind === "forbidden" ? violations : offSurface).push(verdict);
+      const line = lineAt(source, match.index + match[0].search(/\S/));
+      const located = { ...verdict, file: join(SRC, fromRelative), line };
+      (verdict.kind === "forbidden" ? violations : offSurface).push(located);
     }
   }
   return { unknownDirs, violations, offSurface, unusedExceptions };
@@ -609,7 +612,7 @@ function main() {
 
   if (unknownDirs.size > 0) {
     failed = true;
-    console.error("\n❌ Dossiers de premier niveau sans bloc déclaré :\n");
+    console.error(`\n${FAIL} Dossiers de premier niveau sans bloc déclaré :\n`);
     for (const dir of [...unknownDirs].sort()) {
       console.error(`   ${SRC}/${dir}`);
     }
@@ -618,9 +621,13 @@ function main() {
 
   if (violations.length > 0) {
     failed = true;
-    console.error("\n❌ Franchissements de frontière :\n");
-    for (const { key, fromBlock, toBlock } of violations) {
-      console.error(`   ${key}\n      ${fromBlock} → ${toBlock} : interdit par la matrice.`);
+    console.error(`\n${FAIL} Franchissements de frontière :\n`);
+    for (const { key, fromBlock, toBlock, file, line } of violations) {
+      flag({
+        file,
+        line,
+        message: `${key} — ${fromBlock} → ${toBlock} : interdit par la matrice.`,
+      });
     }
     console.error(
       "\n   Le franchissement passe par un PORT déclaré chez l'appelant, jamais par un import direct.",
@@ -629,11 +636,13 @@ function main() {
 
   if (offSurface.length > 0) {
     failed = true;
-    console.error("\n❌ Franchissements HORS de la surface publiée :\n");
-    for (const { key, fromBlock, toBlock, surface } of offSurface) {
-      console.error(
-        `   ${key}\n      ${fromBlock} → ${toBlock} est permis, mais par ${SRC}/${surface} uniquement.`,
-      );
+    console.error(`\n${FAIL} Franchissements HORS de la surface publiée :\n`);
+    for (const { key, fromBlock, toBlock, surface, file, line } of offSurface) {
+      flag({
+        file,
+        line,
+        message: `${key} — ${fromBlock} → ${toBlock} est permis, mais par ${SRC}/${surface} uniquement.`,
+      });
     }
     console.error("\n   Ce qui manque se publie dans le canal, en classe ABSTRAITE — on n'atteint");
     console.error("   pas l'intérieur d'un autre bloc parce qu'on en connaît le chemin.");
@@ -641,9 +650,13 @@ function main() {
 
   if (unusedExceptions.size > 0) {
     failed = true;
-    console.error("\n❌ Exceptions devenues inutiles — la liste doit se vider, pas mentir :\n");
+    console.error(
+      `\n${FAIL} Exceptions devenues inutiles — la liste doit se vider, pas mentir :\n`,
+    );
     for (const key of unusedExceptions) {
-      console.error(`   ${key}`);
+      const [from] = key.split(" → ");
+      // sans ligne : entrée d'une liste admise devenue inutile : elle n'a pas d'endroit dans le code scanné
+      flag({ file: join(SRC, from), message: `exception inutile : ${key}` });
     }
   }
 
@@ -653,8 +666,8 @@ function main() {
 
   console.log(
     KNOWN.size === 0
-      ? "✅ Frontières de contexte tenues, sans aucune exception."
-      : `✅ Frontières de contexte tenues (${String(KNOWN.size)} exception(s) connue(s) à résorber).`,
+      ? `${OK} Frontières de contexte tenues, sans aucune exception.`
+      : `${OK} Frontières de contexte tenues (${String(KNOWN.size)} exception(s) connue(s) à résorber).`,
   );
 }
 

@@ -52,6 +52,7 @@
       "script": "dev-toolbox/gates/typical-buyer.mjs",
       "holds": "Le pro « type » ne se fabrique que dans l'export de la grille de prix.",
       "since": "2026-10-31",
+      "doc": "documentation/pricing/export-grille-de-prix.md",
       "watch": ["apps/lfd-api/src/**"]
     },
     {
@@ -117,6 +118,7 @@
       "script": "dev-toolbox/gates/no-shelf-literals.mjs",
       "holds": "Aucun rayon écrit en dur dans le code : la famille est une donnée.",
       "since": "2026-09-26",
+      "doc": "documentation/catalogue/catalogue-synchronise.md",
       "watch": ["apps/lfd-api/src/**", "apps/lfd-api/test/**", "packages/**"]
     },
     {
@@ -124,6 +126,7 @@
       "script": "dev-toolbox/gates/no-role-grants-in-migrations.mjs",
       "holds": "Une migration ajoute une ressource, jamais un droit à un rôle.",
       "since": "2026-10-01",
+      "doc": "documentation/livraisons/droits/plan-droits-par-geste.md",
       "watch": ["apps/lfd-api/prisma/migrations/**"]
     },
     {
@@ -138,6 +141,7 @@
       "script": "dev-toolbox/gates/context-boundaries.mjs",
       "holds": "Un bloc n'importe un autre bloc que si la matrice du § 3 le permet, et par son canal.",
       "since": "2026-08-18",
+      "doc": "documentation/ops/qui-lit-quelle-table.md",
       "watch": ["apps/lfd-api/src/**"]
     },
     {
@@ -152,6 +156,7 @@
       "script": "dev-toolbox/gates/front-money-reads.mjs",
       "holds": "Un écran lit ses montants, il ne les calcule pas.",
       "since": "2026-11-04",
+      "doc": "documentation/pricing/centime-et-tva/le-prix-d-un-panier.md",
       "watch": [
         "apps/lfd-backoffice-frontend/src/**",
         "apps/lfc-ecommerce-frontend/src/**",
@@ -163,6 +168,7 @@
       "script": "dev-toolbox/gates/context-keyed-readers.mjs",
       "holds": "Un lecteur de la boutique lit l'espace du client par la brique `client/context-keyed/`.",
       "since": "2026-11-05",
+      "doc": "documentation/caching-usage/dans-quel-espace-est-le-client.md",
       "watch": ["apps/lfc-ecommerce-frontend/src/app/**"]
     },
     {
@@ -170,6 +176,7 @@
       "script": "dev-toolbox/gates/durable-cross-block.mjs",
       "holds": "Un fait qui traverse un bloc passe par la boîte d'envoi (@DurableHandler), pas par le bus en mémoire.",
       "since": "2026-10-04",
+      "doc": "documentation/journalisation/plan-evenements-durables.md",
       "watch": ["apps/lfd-api/src/**"]
     },
     {
@@ -177,6 +184,7 @@
       "script": "dev-toolbox/gates/production-subcontexts.mjs",
       "holds": "Le fournil est un noyau et des métiers autour : arêtes admises, entrée par index.ts, un propriétaire par modèle, abonnés durables entre métiers ; la dette d'aujourd'hui est comptée et ne peut que décroître.",
       "since": "2026-11-15",
+      "doc": "documentation/fournil/architecture-contexte-production.md",
       "watch": [
         "apps/lfd-api/src/production/**",
         "apps/lfd-api/prisma/schema/production.prisma",
@@ -188,6 +196,7 @@
       "script": "dev-toolbox/gates/pim-subcontexts.mjs",
       "holds": "Le référentiel se lit dans un seul sens : des référentiels de base vers le catalogue, du catalogue vers les canaux, le noyau lu par tous, aucun cycle ; la carte connaît l'arborescence d'avant et d'après le déménagement, et les imports qui violent aujourd'hui sont une dette comptée par fichier qui ne peut que décroître.",
       "since": "2026-11-18",
+      "doc": "documentation/pim/architecture-du-referentiel.md",
       "watch": ["apps/lfd-api/src/pim/**", "dev-toolbox/gates/pim-subcontexts*"]
     },
     {
@@ -195,6 +204,7 @@
       "script": "dev-toolbox/gates/pim-file-size.mjs",
       "holds": "Aucun fichier du référentiel au-delà de 300 lignes hors liste admise datée ; les dépassements d'aujourd'hui sont une dette à leur taille relevée, qui ne peut que décroître.",
       "since": "2026-11-18",
+      "doc": "documentation/pim/architecture-du-referentiel.md",
       "watch": ["apps/lfd-api/src/pim/**", "dev-toolbox/gates/pim-file-size*"]
     },
     {
@@ -202,6 +212,7 @@
       "script": "dev-toolbox/gates/pim-table-owners.mjs",
       "holds": "Dans le référentiel, un sous-contexte ne lit en Prisma que les tables qu'il écrit : le propriétaire publie une lecture nommée et le lecteur la compose ; les lectures étrangères d'aujourd'hui sont une dette comptée par fichier et par modèle, qui ne peut que décroître.",
       "since": "2026-11-19",
+      "doc": "documentation/pim/architecture-du-referentiel.md",
       "watch": ["apps/lfd-api/src/pim/**", "dev-toolbox/gates/pim-table-owners*"]
     },
     {
@@ -209,6 +220,7 @@
       "script": "dev-toolbox/gates/order-deadline-door.mjs",
       "holds": "« Trop tard ? » se demande au délai de commande (`OrderDeadline`, juge pur dans `order-cutoffs/domain/deadline/`) : personne n'importe l'ancien jugement ni une fonction de décision du contrat hors du juge ; les lecteurs pas encore basculés sont une dette comptée qui ne peut que décroître.",
       "since": "2026-11-19",
+      "doc": "documentation/limites-de-commande/le-verdict-de-l-heure-limite.md",
       "watch": [
         "apps/lfd-api/src/**",
         "apps/lfd-api/test/**",
@@ -220,6 +232,7 @@
       "script": "dev-toolbox/gates/orderable-door.mjs",
       "holds": "« Commandable ? » se lit par `isOrderable` (`catalog/domain/orderable.ts`) : aucun fichier servi ne compare la marque `reservation` à `\"other\"` à la main — il ignorerait la carte du site, et vendrait au sous-compte ce que son principal lui a fermé.",
       "since": "2026-11-20",
+      "doc": "documentation/comptes-client/carte-des-sites.md",
       "watch": ["apps/lfd-api/src/**", "dev-toolbox/gates/orderable-door*"]
     },
     {
@@ -239,6 +252,7 @@
       "script": "dev-toolbox/gates/mail-through-block.mjs",
       "holds": "Un e-mail s'envoie par la porte `Mail` du bloc `mail` ; personne d'autre n'injecte le mailer.",
       "since": "2026-11-06",
+      "doc": "documentation/mail/plan-service-e-mails.md",
       "watch": ["apps/lfd-api/src/**"]
     },
     {
@@ -246,6 +260,7 @@
       "script": "dev-toolbox/gates/mail-receipt-admitted.mjs",
       "holds": "`mail.sendAndAwaitReceipt` ne s'appelle que depuis une liste admise, et la porte `Mail` s'injecte sous le nom `mail`.",
       "since": "2026-11-06",
+      "doc": "documentation/mail/plan-service-e-mails.md",
       "watch": ["apps/lfd-api/src/**"]
     },
     {
@@ -253,6 +268,7 @@
       "script": "dev-toolbox/gates/mail-status-honest.mjs",
       "holds": "Un champ qui dit qu'un e-mail est parti nomme son étape (demandée, acceptée, remise) ; jamais tiré du réglage du mailer ni d'une simple demande ; anciens noms en dette décroissante.",
       "since": "2026-11-08",
+      "doc": "documentation/mail/le-suivi-des-e-mails.md",
       "watch": ["apps/lfd-api/src/**", "packages/contracts/src/**"]
     },
     {
@@ -260,6 +276,7 @@
       "script": "dev-toolbox/gates/mail-subject-declared.mjs",
       "holds": "Hors du bloc mail, chaque demande d'e-mail passée à la porte `Mail` est un littéral qui dit son sujet (`subjects`) ; ni objet étalé, ni variable ; envoyeurs pas encore migrés en dette décroissante.",
       "since": "2026-11-08",
+      "doc": "documentation/mail/le-sujet-des-e-mails.md",
       "watch": ["apps/lfd-api/src/**"]
     },
     {
@@ -267,6 +284,7 @@
       "script": "dev-toolbox/gates/intent-key-gestures.mjs",
       "holds": "Un geste du staff qui envoie un e-mail porte la clé d'intention de l'écran (commande et contrôleur), et aucune clé d'e-mail n'est tirée au hasard hors liste.",
       "since": "2026-11-06",
+      "doc": "documentation/mail/plan-service-e-mails.md",
       "watch": ["apps/lfd-api/src/**"]
     },
     {
@@ -274,6 +292,7 @@
       "script": "dev-toolbox/gates/write-idempotence.mjs",
       "holds": "Chaque route d'écriture dit pourquoi un rejeu ne la refait pas (@Idempotent avec raison, ou @IntentKey et un handler en runSealed), ou figure dans une dette comptée qui ne peut que décroître ; un POST @Idempotent dont le handler crée, envoie un e-mail ou appelle le réseau porte une clé, ou une exception datée.",
       "since": "2026-11-12",
+      "doc": "documentation/ops/l-idempotence-des-ecritures.md",
       "watch": [
         "apps/lfd-api/src/**",
         "dev-toolbox/gates/write-idempotence-debt.json",
@@ -285,6 +304,7 @@
       "script": "dev-toolbox/gates/front-intent-keys.mjs",
       "holds": "Un appel des écrans (back-office, boutique) vers une route « par intention » de l'inventaire de write-idempotence passe la clé d'une GestureIntents (intentOptions, withIntent), et aucune clé d'intention n'est tirée au hasard hors de la brique, sauf écart admis et daté.",
       "since": "2026-11-12",
+      "doc": "documentation/ops/l-idempotence-des-ecritures.md",
       "watch": [
         "apps/lfd-backoffice-frontend/src/**",
         "apps/lfc-ecommerce-frontend/src/**",
@@ -297,6 +317,7 @@
       "script": "dev-toolbox/gates/mail-key-no-pii.mjs",
       "holds": "Aucune clé d'idempotence d'e-mail n'est construite avec une adresse.",
       "since": "2026-11-06",
+      "doc": "documentation/mail/plan-service-e-mails.md",
       "watch": ["apps/lfd-api/src/**"]
     },
     {
@@ -304,6 +325,7 @@
       "script": "dev-toolbox/gates/log-no-email.mjs",
       "holds": "Aucun journal n'écrit une adresse e-mail : la personne s'y désigne par son identifiant.",
       "since": "2026-11-06",
+      "doc": "documentation/mail/plan-service-e-mails.md",
       "watch": ["apps/lfd-api/src/**"]
     },
     {
@@ -311,6 +333,7 @@
       "script": "dev-toolbox/gates/mail-attachment-by-reference.mjs",
       "holds": "Hors du bloc mail, une pièce jointe d'e-mail ne voyage plus en octets (`pdfBase64`) : elle est rangée au stockage et jointe par sa place (`pdfStored`) ; dette datée.",
       "since": "2026-11-06",
+      "doc": "documentation/mail/plan-service-e-mails.md",
       "watch": ["apps/lfd-api/src/**"]
     },
     {
@@ -353,6 +376,7 @@
       "script": "dev-toolbox/gates/doc-orphans.mjs",
       "holds": "Aucune doc de `documentation/` n'est orpheline : une autre la cite.",
       "since": "2026-10-12",
+      "doc": "documentation/README.md",
       "watch": ["documentation/**"]
     },
     {
@@ -367,6 +391,7 @@
       "script": "dev-toolbox/gates/events-tracked.mjs",
       "holds": "Un abonné d'événement s'inscrit au travail de fond (BackgroundWork).",
       "since": "2026-08-12",
+      "doc": "documentation/journalisation/plan-boite-d-envoi.md",
       "watch": ["apps/**"]
     },
     {
@@ -448,6 +473,7 @@
       "script": "dev-toolbox/gates/subject-readers.mjs",
       "holds": "Le `sub` du jeton ne se lit que là où il sert à l'identité.",
       "since": "2026-09-18",
+      "doc": "documentation/journalisation/architecture-journalisation.md",
       "watch": ["apps/**"]
     },
     {
@@ -455,6 +481,7 @@
       "script": "dev-toolbox/gates/company-role-readers.mjs",
       "holds": "Le rôle d'une personne dans une société ne se lit que par `readCompanyStanding`.",
       "since": "2026-10-23",
+      "doc": "documentation/comptes-client/plan-entrer-dans-ses-sites.md",
       "watch": ["apps/lfd-api/src/**"]
     },
     {
@@ -462,6 +489,7 @@
       "script": "dev-toolbox/gates/auth0-id-readers.mjs",
       "holds": "L'identifiant de connexion rangé en base ne se lit que pour l'identité et ne s'écrit jamais dans un message.",
       "since": "2026-09-18",
+      "doc": "documentation/journalisation/architecture-journalisation.md",
       "watch": ["apps/lfd-api/src/**"]
     },
     {
@@ -469,6 +497,7 @@
       "script": "dev-toolbox/gates/rgpd-staff.mjs",
       "holds": "Toute colonne qui porte une donnée personnelle est au registre RGPD.",
       "since": "2026-10-06",
+      "doc": "documentation/legal/rgpd-livreur.md",
       "watch": ["apps/lfd-api/prisma/schema/**", "apps/lfd-api/src/**", "documentation/legal/**"]
     },
     {
@@ -476,6 +505,7 @@
       "script": "dev-toolbox/gates/shop-copy-digest.mjs",
       "holds": "Le recueil des textes de la boutique est à jour des dictionnaires (`pnpm tool copy:digest`).",
       "since": "2026-10-11",
+      "doc": "documentation/contenu-ecommerce/plan-textes-de-la-boutique.md",
       "watch": [
         "apps/lfc-ecommerce-frontend/src/app/client/copy/**",
         "apps/lfd-api/src/lafoliecoffee/shop-copy/**",
@@ -489,6 +519,7 @@
       "script": "dev-toolbox/gates/rgaa-digest.mjs",
       "holds": "Le suivi d'accessibilité que l'API sert est à jour de la grille d'audit (`pnpm tool rgaa:digest`).",
       "since": "2026-10-26",
+      "doc": "documentation/accessibilite/grille-audit-rgaa.md",
       "watch": [
         "documentation/accessibilite/**",
         "apps/lfd-api/src/lafoliecoffee/content/**",
@@ -502,6 +533,7 @@
       "script": "dev-toolbox/gates/mail-copy-digest.mjs",
       "holds": "Le manifeste des textes des e-mails est à jour du dictionnaire (`pnpm tool mail-copy:digest`).",
       "since": "2026-10-23",
+      "doc": "documentation/contenu-ecommerce/plan-textes-des-e-mails.md",
       "watch": [
         "apps/lfd-api/src/mail/**",
         "dev-toolbox/mail-copy/**",
@@ -534,6 +566,7 @@
       "script": "dev-toolbox/gates/pdf-specimens.mjs",
       "holds": "Tout PDF que le système produit a son exemple sur la planche des documents.",
       "since": "2026-10-22",
+      "doc": "documentation/comptabilite/planche-des-documents.md",
       "watch": [
         "apps/lfd-api/src/**",
         "apps/lfd-backoffice-frontend/src/app/comptabilite/**",
@@ -552,6 +585,7 @@
       "script": "dev-toolbox/gates/cache-control.mjs",
       "holds": "Aucune réponse de l'API ne s'offre à un cache partagé hors d'une liste admise.",
       "since": "2026-11-02",
+      "doc": "documentation/caching-usage/aucune-reponse-personnelle-en-cache.md",
       "watch": ["apps/lfd-api/src/**", "apps/lfd-api/container/**", "gateway/src/**"]
     },
     {
@@ -559,6 +593,7 @@
       "script": "dev-toolbox/gates/day-version-door.mjs",
       "holds": "Une seule porte pour savoir si une journée a changé.",
       "since": "2026-11-03",
+      "doc": "documentation/caching-usage/version-par-journee.md",
       "watch": ["apps/lfd-api/src/**", "apps/lfd-backoffice-frontend/src/**"]
     },
     {
@@ -566,6 +601,7 @@
       "script": "dev-toolbox/gates/internal-objects-door.mjs",
       "holds": "Un objet partagé ne se joint que par uncachedInternalCall, ne répond que par withNoStore, et chaque préfixe est rejoué par le test du faux cache.",
       "since": "2026-11-13",
+      "doc": "documentation/caching-usage/le-cache-du-back-office.md",
       "watch": ["apps/lfd-api/src/**", "apps/lfd-api/container/**"]
     },
     {
@@ -573,6 +609,7 @@
       "script": "dev-toolbox/gates/container-start.mjs",
       "holds": "Un container qui intercepte ses sorties démarre quand même (ContainerProxy exporté, ctx.exports).",
       "since": "2026-11-04",
+      "doc": "documentation/caching-usage/le-rayon-en-cache.md",
       "watch": [
         "apps/lfd-api/wrangler.jsonc",
         "apps/lfd-api/container/**",
@@ -584,6 +621,7 @@
       "script": "dev-toolbox/gates/shelf-writes.mjs",
       "holds": "Qui écrit un modèle que le rayon lit émet le signal de purge `ShelfChanges`.",
       "since": "2026-11-04",
+      "doc": "documentation/caching-usage/le-rayon-en-cache.md",
       "watch": ["apps/lfd-api/src/**", "apps/lfd-api/prisma/schema/**"]
     },
     {
@@ -591,6 +629,7 @@
       "script": "dev-toolbox/gates/context-version-columns.mjs",
       "holds": "Toute colonne d'une table de l'instantané du catalogue est classée face à la version de son contexte.",
       "since": "2026-11-06",
+      "doc": "documentation/caching-usage/le-catalogue-en-memoire.md",
       "watch": [
         "apps/lfd-api/src/lafoliecoffee/catalog/infrastructure/**",
         "apps/lfd-api/prisma/**"
@@ -601,6 +640,7 @@
       "script": "dev-toolbox/gates/shelf-changes-after-commit.mjs",
       "holds": "Le signal des rayons part après la validation, et par un seul chemin.",
       "since": "2026-11-06",
+      "doc": "documentation/caching-usage/le-catalogue-en-memoire.md",
       "watch": ["apps/lfd-api/src/**"]
     },
     {
@@ -608,6 +648,7 @@
       "script": "dev-toolbox/gates/catalogue-door.mjs",
       "holds": "Le catalogue servi se lit par l'instantané, pas en direct.",
       "since": "2026-11-06",
+      "doc": "documentation/caching-usage/le-catalogue-en-memoire.md",
       "watch": ["apps/lfd-api/src/**"]
     },
     {
@@ -622,6 +663,7 @@
       "script": "dev-toolbox/gates/network-outside-transaction.mjs",
       "holds": "Tout adaptateur qui appelle le réseau pose la garde `assertOutsideTransaction`, ou est inscrit avec sa raison datée ; tout paquet externe importé par l’API (node:* et @lfd/* compris) est classé network ou local dans lint/dependency-network-class.json, et un import non typé d’un paquet network compte comme appel sortant.",
       "since": "2026-11-06",
+      "doc": "documentation/todos/todo-reseau-hors-transaction.md",
       "watch": ["apps/lfd-api/src/**"]
     },
     {
@@ -629,6 +671,7 @@
       "script": "dev-toolbox/gates/card-accounts.mjs",
       "holds": "Les comptes d'encaissement par carte du registre (`platform/config/card-accounts.ts`) sont exactement ceux que le CHECK `payment_account_known` de la dernière migration qui le pose admet.",
       "since": "2026-11-09",
+      "doc": "documentation/payment/le-bloc-payment.md",
       "watch": [
         "apps/lfd-api/src/platform/config/card-accounts.ts",
         "apps/lfd-api/prisma/migrations/**"
@@ -653,6 +696,7 @@
       "script": "dev-toolbox/gates/export-key-guard.mjs",
       "holds": "La garde de la clé d'export (`ExportReaderKeyGuard`) n'est posée que sur le contrôleur de l'export des ventes : ailleurs, elle ouvrirait une route à la clé de la Direction.",
       "since": "2026-11-23",
+      "doc": "documentation/commandes/export/plan-export-des-ventes.md",
       "watch": ["apps/lfd-api/src/**", "dev-toolbox/gates/export-key-guard.mjs"]
     },
     {
@@ -660,6 +704,7 @@
       "script": "dev-toolbox/gates/delivery-note-version-readers.mjs",
       "holds": "Les versions figées d'un bon de livraison (`delivery_note_version`) ne sont lues que par l'écrivain des versions et l'historique des documents : la facture et « livré = Σ des BL » lisent le bon courant, jamais une version.",
       "since": "2026-11-25",
+      "doc": "documentation/commandes/reliquat/reliquat.md",
       "watch": ["apps/lfd-api/src/**", "dev-toolbox/gates/delivery-note-version-readers.mjs"]
     },
     {
@@ -667,6 +712,7 @@
       "script": "dev-toolbox/gates/cache-stamps.mjs",
       "holds": "Un cache sous estampille est accordé à ses déclencheurs : chaque sujet du registre a son `attach_cache_stamp` dans les migrations et inversement, tout cache se crée par le registre avec un sujet et une audience, `lru-cache` ne s'importe que dans `platform/cache/`, et les caches faits main sont une dette qui ne peut que décroître.",
       "since": "2026-12-05",
+      "doc": "documentation/caching-usage/plan-l-estampille-generique.md",
       "watch": [
         "apps/lfd-api/src/**",
         "apps/lfd-api/prisma/migrations/**",
@@ -681,6 +727,7 @@
       "script": "dev-toolbox/gates/database-clients.mjs",
       "holds": "Aucun client de base hors de `platform/database/` et de la connexion d'écoute des estampilles (`platform/cache/pg-stamp-feed.ts`) : ni import du paquet `pg`, ni `new Client` / `new Pool`, ni second `PrismaClient` — un second client écrirait sans que le signal d'écriture le voie.",
       "since": "2026-12-05",
+      "doc": "documentation/caching-usage/plan-l-ecoute-et-les-droits-du-staff.md",
       "watch": ["apps/lfd-api/src/**", "dev-toolbox/gates/database-clients.mjs"]
     },
     {
@@ -688,6 +735,7 @@
       "script": "dev-toolbox/gates/pricing-snapshot-scope.mjs",
       "holds": "Tout devis lit le catalogue en mémoire : une requête (`@QueryHandler`) qui injecte une brique de chiffrage appelle `withCatalogueSnapshot`, ou passe par une brique qui la pose elle-même ; une écriture ne la pose jamais. Un devis qui l'oublie reste juste et coûte plus cher sans qu'aucun test ne rougisse.",
       "since": "2026-12-05",
+      "doc": "documentation/caching-usage/le-catalogue-en-memoire.md",
       "watch": ["apps/lfd-api/src/**", "dev-toolbox/gates/pricing-snapshot-scope.mjs"]
     },
     {
@@ -702,6 +750,14 @@
         "apps/lfd-api/prisma/schema-drift-admitted.json",
         "dev-toolbox/gates/schema-drift.mjs"
       ]
+    },
+    {
+      "name": "gate-quality",
+      "script": "dev-toolbox/gates/gate-quality.mjs",
+      "holds": "Une porte rouge dit où, au même format partout : ✗ et ✓ seulement, une `doc` au catalogue, chaque violation par `flag()` avec sa ligne (ou `// sans ligne : <raison>`) ; la dette des portes pas encore au format ne peut que décroître.",
+      "since": "2026-12-05",
+      "doc": "documentation/outillage/les-portes.md",
+      "watch": ["dev-toolbox/gates/**", "lint/lint-backend.json"]
     }
   ]
 }

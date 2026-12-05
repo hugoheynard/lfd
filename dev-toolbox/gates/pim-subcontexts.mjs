@@ -60,6 +60,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join, normalize, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { FAIL, OK, flag, lineAt, located } from "./lib/report.mjs";
+
 const PIM = "apps/lfd-api/src/pim";
 const HERE = fileURLToPath(new URL(".", import.meta.url));
 const DEBT_FILE = join(HERE, "pim-subcontexts-debt.json");
@@ -135,21 +137,31 @@ export function isAllowed(a, b, target = "") {
   return false;
 }
 
+/** Les commentaires retirés, leurs sauts de ligne gardés : les numéros de ligne restent vrais. */
 function withoutComments(source) {
-  return source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`])\/\/[^\n]*/g, "$1");
+  return source
+    .replace(/\/\*[\s\S]*?\*\//g, (block) => block.replace(/[^\n]/g, ""))
+    .replace(/(^|[^:"'`])\/\/[^\n]*/g, "$1");
 }
 
 const IMPORT = /(?:^|\n)\s*(?:import|export)[\s\S]*?from\s+["']([^"']+)["']/g;
 
-/** Les imports relatifs d'un fichier qui restent sous `pim/`. */
-export function importsOf(path, source) {
+/** Les imports relatifs d'un fichier qui restent sous `pim/`, avec la ligne de chacun. */
+function locatedImportsOf(path, source) {
   const found = [];
-  for (const match of withoutComments(source).matchAll(IMPORT)) {
+  const text = withoutComments(source);
+  for (const match of text.matchAll(IMPORT)) {
     if (!match[1].startsWith(".")) continue;
     const target = normalize(join(dirname(path), match[1].replace(/\.js$/, ".ts")));
-    if (!target.startsWith("..")) found.push(target.split("\\").join("/"));
+    const line = lineAt(text, match.index + match[0].search(/\S/));
+    if (!target.startsWith("..")) found.push({ target: target.split("\\").join("/"), line });
   }
   return found;
+}
+
+/** Les imports relatifs d'un fichier qui restent sous `pim/`. */
+export function importsOf(path, source) {
+  return locatedImportsOf(path, source).map(({ target }) => target);
 }
 
 /** Les cycles entre sous-contextes, sur les arêtes ADMISES (la dette est jugée à part). */
@@ -178,14 +190,18 @@ export function contextCycles(edges) {
 export function analyse(files) {
   const problems = [];
   const violations = new Map();
+  const lines = new Map();
   const admitted = new Set();
   for (const { path, source } of files) {
     const own = contextOf(path);
     if (own === null) {
-      problems.push(`  ${path}  dossier inconnu de la carte — classe-le dans pim-subcontexts.mjs`);
+      problems.push({
+        path,
+        message: "dossier inconnu de la carte — classe-le dans pim-subcontexts.mjs",
+      });
       continue;
     }
-    for (const target of importsOf(path, source)) {
+    for (const { target, line } of locatedImportsOf(path, source)) {
       const theirs = contextOf(target);
       if (theirs === null || theirs === own) continue;
       if (isAllowed(own, theirs, target)) {
@@ -194,35 +210,54 @@ export function analyse(files) {
       }
       const key = `${path} → ${theirs}`;
       violations.set(key, (violations.get(key) ?? 0) + 1);
+      if (!lines.has(key)) lines.set(key, { path, line });
     }
   }
   const cycles = contextCycles([...admitted].map((edge) => edge.split("\u0000")));
-  return { problems, violations, cycles };
+  return { problems, violations, lines, cycles };
 }
 
-/** Le verdict contre la dette inscrite. */
-export function verdict({ problems, violations, cycles }, debt) {
+/**
+ * Le verdict contre la dette inscrite, un endroit par échec : `path` (sous
+ * `pim/`) et `line` quand l'échec tient à un fichier, `where` sinon.
+ */
+export function verdictEntries({ problems, violations, lines = new Map(), cycles }, debt) {
   const failures = [...problems];
   for (const cycle of cycles)
-    failures.push(`  ${cycle}  cycle entre sous-contextes — coupe-le par un port`);
+    failures.push({ where: cycle, message: "cycle entre sous-contextes — coupe-le par un port" });
   const inscribed = debt.imports ?? {};
   for (const [key, count] of violations) {
     const allowed = inscribed[key] ?? 0;
     if (count > allowed) {
-      failures.push(
-        `  ${key}  ${count} import(s), la dette en admet ${allowed} — arête hors du sens admis : passe par un port que le sous-contexte lu déclare, ou range le fichier là où vivent ses dépendances`,
-      );
+      failures.push({
+        ...lines.get(key),
+        where: key,
+        message: `${count} import(s), la dette en admet ${allowed} — arête hors du sens admis : passe par un port que le sous-contexte lu déclare, ou range le fichier là où vivent ses dépendances`,
+      });
     }
   }
   for (const [key, allowed] of Object.entries(inscribed)) {
     const count = violations.get(key) ?? 0;
     if (count < allowed) {
-      failures.push(
-        `  ${key}  ${count} import(s), la dette en compte ${allowed} — baisse le compte (ou retire la ligne)`,
-      );
+      failures.push({
+        where: key,
+        message: `${count} import(s), la dette en compte ${allowed} — baisse le compte (ou retire la ligne)`,
+      });
     }
   }
   return failures;
+}
+
+/** Une ligne de sortie par échec. */
+function describe({ path, line, where, message }) {
+  if (path === undefined) return `  ${where}  ${message}`;
+  const prefix = where === undefined ? "" : `${where} — `;
+  return `  ${located(`${PIM}/${path}`, line)}  ${prefix}${message}`;
+}
+
+/** Le verdict contre la dette inscrite, en lignes de texte. */
+export function verdict(found, debt) {
+  return verdictEntries(found, debt).map(describe);
 }
 
 function sourceFiles(directory) {
@@ -246,14 +281,26 @@ function main() {
     return;
   }
   const debt = JSON.parse(readFileSync(DEBT_FILE, "utf8"));
-  const failures = verdict(found, debt);
+  const failures = verdictEntries(found, debt);
   if (failures.length > 0) {
-    console.error(`\n✗ pim-subcontexts\n\n${failures.join("\n")}\n`);
+    console.error(`\n${FAIL} pim-subcontexts\n`);
+    for (const failure of failures) {
+      if (failure.path === undefined) console.error(describe(failure));
+      else {
+        const prefix = failure.where === undefined ? "" : `${failure.where} — `;
+        flag({
+          file: `${PIM}/${failure.path}`,
+          line: failure.line,
+          message: `${prefix}${failure.message}`,
+        });
+      }
+    }
+    console.error("");
     process.exit(1);
   }
   const total = [...found.violations.values()].reduce((sum, n) => sum + n, 0);
   console.log(
-    `✓ pim-subcontexts : aucune arête neuve dans le référentiel — dette : ${total} imports, ${found.violations.size} paires fichier → sous-contexte.`,
+    `${OK} pim-subcontexts : aucune arête neuve dans le référentiel — dette : ${total} imports, ${found.violations.size} paires fichier → sous-contexte.`,
   );
 }
 

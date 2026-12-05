@@ -24,7 +24,9 @@
  * Usage : `pnpm gate router-links` (branché en CI).
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join } from "node:path";
+
+import { FAIL, OK, flag, lineAt } from "./lib/report.mjs";
 
 const ROOT = process.cwd();
 
@@ -155,18 +157,23 @@ for (const app of APPS) {
     }
   }
   if (declared.size === 0) {
-    console.error(`✖ ${app.name} : aucune route lue — le gate ne sait plus lire l'arbre.`);
+    console.error(`${FAIL} ${app.name} : aucune route lue — le gate ne sait plus lire l'arbre.`);
     process.exit(1);
   }
   for (const file of walk(root, ".html")) {
     const source = readFileSync(file, "utf8");
-    for (const [, link] of source.matchAll(/\srouterLink="(\/[^"]*)"/g)) {
+    for (const found of source.matchAll(/\srouterLink="(\/[^"]*)"/g)) {
+      const link = found[1];
       checked += 1;
       // La partie chemin seule : un fragment ou une query ne se route pas.
       const path = link.split(/[?#]/)[0];
       if (!matches(path, declared)) {
         broken += 1;
-        console.error(`✖ ${relative(ROOT, file)}\n    routerLink="${link}" ne mène à aucune route`);
+        flag({
+          file,
+          line: lineAt(source, found.index + 1),
+          message: `routerLink="${link}" ne mène à aucune route`,
+        });
       }
     }
   }
@@ -181,16 +188,18 @@ for (const app of APPS) {
       checked += 1;
       if (!matches(target.path, declared, target.exact)) {
         broken += 1;
-        console.error(
-          `✖ ${relative(ROOT, file)}\n    navigate(["${target.path}"…]) ne mène à aucune route`,
-        );
+        flag({
+          file,
+          line: lineAt(source, call.index),
+          message: `navigate(["${target.path}"…]) ne mène à aucune route`,
+        });
       }
     }
   }
 }
 
 if (broken > 0) {
-  console.error(`\n${broken} lien(s) mort(s) sur ${checked} liens absolus.`);
+  console.error(`\n${FAIL} ${broken} lien(s) mort(s) sur ${checked} liens absolus.`);
   process.exit(1);
 }
-console.log(`✓ router-links : les ${checked} liens absolus mènent tous à une route.`);
+console.log(`${OK} router-links : les ${checked} liens absolus mènent tous à une route.`);

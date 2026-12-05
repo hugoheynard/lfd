@@ -22,8 +22,12 @@ export function loadTools(root) {
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-/** Ce qui manque à une entrée du catalogue des portes : une liste de phrases, vide si elle est complète. */
-export function malformedGates(gates) {
+/**
+ * Ce qui manque à une entrée du catalogue des portes : une liste de phrases,
+ * vide si elle est complète. `exists` dit si un chemin relatif à la racine
+ * existe — injecté pour que la règle reste testable sans disque.
+ */
+export function malformedGates(gates, exists = () => true) {
   const problems = [];
   const seen = new Set();
   for (const gate of gates) {
@@ -45,6 +49,9 @@ export function malformedGates(gates) {
       problems.push(`${where} : \`since\` est une date AAAA-MM-JJ.`);
     if (!Array.isArray(gate.watch) || gate.watch.length === 0) {
       problems.push(`${where} : \`watch\` liste au moins un motif de chemin.`);
+    }
+    if (gate.doc !== undefined && (typeof gate.doc !== "string" || !exists(gate.doc))) {
+      problems.push(`${where} : \`doc\` nomme un fichier qui n'existe pas (${String(gate.doc)}).`);
     }
   }
   return problems;
@@ -138,4 +145,33 @@ export function summary(results) {
     lines.push(`   ✗ ${result.name}  — relancer : pnpm gate ${result.name}`);
   }
   return lines.join("\n");
+}
+
+/**
+ * Ce que le lanceur ajoute sous une porte rouge, quelle que soit la porte :
+ * la règle qu'elle tient, la doc qui la fonde, la commande pour la relancer.
+ * Les portes disent OÙ ; ce bloc dit POURQUOI et COMMENT, une fois pour
+ * toutes, au même format partout.
+ */
+export function failureNote(gate) {
+  const lines = [``, `  ↳ règle    : ${gate.holds}`];
+  if (gate.doc !== undefined) lines.push(`  ↳ doc      : ${gate.doc}`);
+  lines.push(`  ↳ relancer : pnpm gate ${gate.name}`);
+  return lines.join("\n");
+}
+
+/** Échappe une valeur pour une commande d'annotation GitHub (`::error …::`). */
+export function escapeAnnotation(text) {
+  return String(text).replaceAll("%", "%25").replaceAll("\r", "%0D").replaceAll("\n", "%0A");
+}
+
+/**
+ * L'annotation GitHub d'une porte rouge : elle s'affiche en tête du run et
+ * sur la PR, sans qu'il faille ouvrir le journal du job.
+ */
+export function failureAnnotation(gate) {
+  const title = escapeAnnotation(`porte ${gate.name}`)
+    .replaceAll(",", "%2C")
+    .replaceAll(":", "%3A");
+  return `::error title=${title}::${escapeAnnotation(`${gate.holds} — pnpm gate ${gate.name}`)}`;
 }

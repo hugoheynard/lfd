@@ -31,6 +31,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
 import { prismaSchemaSource } from "./lib/prisma-schema.mjs";
+import { flag, lineAt } from "./lib/report.mjs";
 
 const ROOT = process.cwd();
 const SCAN_ROOT = "apps/lfd-api/src";
@@ -128,8 +129,13 @@ const WRITE_METHODS = [
   "deleteMany",
 ];
 
-/** Retire commentaires de bloc et de ligne, sans toucher le contenu d'une chaîne. */
-export function withoutComments(source) {
+/**
+ * Retire commentaires de bloc et de ligne, sans toucher le contenu d'une
+ * chaîne. Avec `keepPositions`, ils deviennent des blancs de même longueur
+ * (retours à la ligne gardés) : les positions restent celles du fichier.
+ */
+export function withoutComments(source, keepPositions = false) {
+  const blank = (text) => (keepPositions ? text.replace(/[^\n]/gu, " ") : "");
   let out = "";
   let i = 0;
   let quote = null;
@@ -157,12 +163,16 @@ export function withoutComments(source) {
     }
     if (c === "/" && next === "*") {
       const end = source.indexOf("*/", i + 2);
-      i = end === -1 ? source.length : end + 2;
+      const stop = end === -1 ? source.length : end + 2;
+      out += blank(source.slice(i, stop));
+      i = stop;
       continue;
     }
     if (c === "/" && next === "/") {
       const end = source.indexOf("\n", i);
-      i = end === -1 ? source.length : end;
+      const stop = end === -1 ? source.length : end;
+      out += blank(source.slice(i, stop));
+      i = stop;
       continue;
     }
     out += c;
@@ -209,6 +219,16 @@ export function shelfWritesOf(source, detectors) {
   return detectors
     .filter(({ prisma, sql }) => prisma.test(code) || sql.test(code))
     .map(({ model }) => model);
+}
+
+/** La ligne de la première écriture d'un modèle du rayon dans un source. */
+function firstWriteLine(source, detectors, models) {
+  const code = withoutComments(source, true);
+  const indexes = detectors
+    .filter(({ model }) => models.includes(model))
+    .flatMap(({ prisma, sql }) => [prisma.exec(code)?.index, sql.exec(code)?.index])
+    .filter((index) => index !== undefined);
+  return indexes.length === 0 ? undefined : lineAt(code, Math.min(...indexes));
 }
 
 /** Vrai si le source emploie le port (un commentaire ne compte pas). */
@@ -291,25 +311,33 @@ function main() {
       continue;
     }
     if (!emitsShelfChanges(source)) {
-      failures.push(
-        `${SCAN_ROOT}/${local.slice("src/".length)} écrit ${models.join(", ")} sans ShelfChanges : ` +
+      failures.push({
+        file: `${SCAN_ROOT}/${local.slice("src/".length)}`,
+        line: firstWriteLine(source, detectors, models),
+        message:
+          `écrit ${models.join(", ")} sans ShelfChanges : ` +
           `appelez \`shelfChanges.changed(…)\` avec la portée de l'écriture ` +
           `(une société : companyShelves(id) ; sinon ALL_SHELVES), ou inscrivez le fichier ` +
           `à ADMITTED avec sa date et sa raison.`,
-      );
+      });
     }
   }
   for (const file of admitted) {
     if (!seenAdmitted.has(file)) {
-      failures.push(
-        `${file} est admis mais n'écrit plus aucun modèle du rayon : retirez-le d'ADMITTED.`,
-      );
+      failures.push({
+        file: `apps/lfd-api/${file}`,
+        message: "est admis mais n'écrit plus aucun modèle du rayon : retirez-le d'ADMITTED.",
+      });
     }
   }
   if (failures.length > 0) {
     console.error("✗ lint:shelf-writes — qui écrit ce que le rayon lit émet le signal de purge\n");
     for (const failure of failures) {
-      console.error(`  · ${failure}`);
+      if (typeof failure === "string") {
+        console.error(`  · ${failure}`);
+      } else {
+        flag(failure);
+      }
     }
     process.exit(1);
   }

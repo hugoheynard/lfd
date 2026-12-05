@@ -56,7 +56,7 @@ if (orphans.length === 0) {
   );
   process.exit(0);
 }
-console.error("\n✖ Docs orphelines — aucune autre doc ne les cite :\n");
+console.error("\n✗ Docs orphelines — aucune autre doc ne les cite :\n");
 for (const doc of orphans) {
   console.error(`  ${relative(".", doc)}`);
 }

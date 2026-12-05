@@ -31,6 +31,8 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { flag, lineAt } from "./lib/report.mjs";
+
 const ROOT = process.cwd();
 const API_SRC = "apps/lfd-api/src";
 const HOME = "apps/lfd-api/src/platform/cache/";
@@ -49,6 +51,41 @@ const columnsKey = (columns) => (columns === null ? "*" : [...columns].sort().jo
 /** Commentaires retirés : une porte qui lit la PROSE ne garde rien. */
 function withoutComments(source) {
   return source.replace(/\/\*[\s\S]*?\*\//gu, "").replace(/^\s*\/\/.*$/gmu, "");
+}
+
+/** Commentaires blanchis à longueur égale : les lignes restent celles du fichier. */
+function blanked(source) {
+  const blank = (text) => text.replace(/[^\n]/gu, " ");
+  return source.replace(/\/\*[\s\S]*?\*\//gu, blank).replace(/^\s*\/\/.*$/gmu, blank);
+}
+
+/** La ligne de la première occurrence d'un motif, commentaires ignorés. */
+function lineOf(source, pattern) {
+  const code = blanked(source);
+  const match = pattern.exec(code);
+  return match === null ? undefined : lineAt(code, match.index);
+}
+
+/** La ligne de chaque création de cache, dans l'ordre de `cacheCreations`. */
+function creationLines(source) {
+  const code = blanked(source);
+  return [...code.matchAll(/\.create\s*(?:<[^>]*>)?\s*\(\s*\{([\s\S]*?)\}\s*\)/gu)]
+    .filter((call) => /\bload\s*:/u.test(call[1]) && /\bcapacity\s*:/u.test(call[1]))
+    .map((call) => lineAt(code, call.index));
+}
+
+/** L'endroit de chaque attache des migrations, par clé `sujet → schéma.table` (la dernière gagne). */
+function attachPlaces(files) {
+  const places = new Map();
+  for (const file of files) {
+    const sql = readFileSync(file, "utf8").replace(/--.*$/gmu, (m) => " ".repeat(m.length));
+    for (const call of sql.matchAll(
+      /attach_cache_stamp"?\s*\(\s*'([^']+)'\s*,\s*'([^']+)'\s*,\s*'([^']+)'/giu,
+    )) {
+      places.set(`${call[1]} → ${call[2]}.${call[3]}`, { file, line: lineAt(sql, call.index) });
+    }
+  }
+  return places;
 }
 
 /** `{ schema, table, columns }` par sujet, lus dans le texte du registre. */
@@ -164,33 +201,49 @@ selfCheck();
 const failures = [];
 
 // 1. Le registre et les migrations, dans les deux sens.
-const declared = registrySubjects(readFileSync(join(ROOT, REGISTRY), "utf8"));
+const registrySource = readFileSync(join(ROOT, REGISTRY), "utf8");
+const declared = registrySubjects(registrySource);
+const subjectLine = (subject) =>
+  lineOf(registrySource, new RegExp(`subject\\s*:\\s*"${subject}"`, "u"));
 // Triées par chemin, donc par horodatage : une table rattachée par une
 // migration plus récente (colonnes élargies) garde la DERNIÈRE attache. L'ordre
 // de `readdirSync` n'est pas garanti d'un système de fichiers à l'autre.
-const attached = sourceFiles(join(ROOT, MIGRATIONS), (name) => name === "migration.sql")
-  .sort()
-  .flatMap((file) => migrationAttaches(readFileSync(file, "utf8")));
+const migrationFiles = sourceFiles(
+  join(ROOT, MIGRATIONS),
+  (name) => name === "migration.sql",
+).sort();
+const attached = migrationFiles.flatMap((file) => migrationAttaches(readFileSync(file, "utf8")));
 const attachKey = (entry) => `${entry.subject} → ${entry.schema}.${entry.table}`;
 const attachedByKey = new Map(attached.map((entry) => [attachKey(entry), entry]));
 const declaredKeys = new Set(declared.map(attachKey));
+const places = attachPlaces(migrationFiles);
 for (const entry of declared) {
   const found = attachedByKey.get(attachKey(entry));
   if (found === undefined) {
-    failures.push(
-      `${attachKey(entry)} est au registre sans attach_cache_stamp dans une migration : ce sujet ne serait jamais invalidé par cette table.`,
-    );
+    failures.push({
+      file: REGISTRY,
+      line: subjectLine(entry.subject),
+      message: `${attachKey(entry)} est au registre sans attach_cache_stamp dans une migration : ce sujet ne serait jamais invalidé par cette table.`,
+    });
   } else if (columnsKey(found.columns) !== columnsKey(entry.columns)) {
-    failures.push(
-      `${attachKey(entry)} : colonnes du registre [${columnsKey(entry.columns)}] ≠ colonnes de l'attache [${columnsKey(found.columns)}].`,
-    );
+    const place = places.get(attachKey(entry));
+    failures.push({
+      file: REGISTRY,
+      line: subjectLine(entry.subject),
+      message:
+        `${attachKey(entry)} : colonnes du registre [${columnsKey(entry.columns)}] ≠ colonnes de l'attache [${columnsKey(found.columns)}]` +
+        (place === undefined ? "." : ` (${relative(ROOT, place.file)}:${String(place.line)}).`),
+    });
   }
 }
 for (const entry of attached) {
   if (!declaredKeys.has(attachKey(entry))) {
-    failures.push(
-      `${attachKey(entry)} est attachée dans une migration sans être au registre (${REGISTRY}).`,
-    );
+    const place = places.get(attachKey(entry));
+    failures.push({
+      file: place === undefined ? MIGRATIONS : place.file,
+      line: place?.line,
+      message: `${attachKey(entry)} est attachée dans une migration sans être au registre (${REGISTRY}).`,
+    });
   }
 }
 
@@ -203,21 +256,32 @@ for (const file of apiFiles) {
   const rel = unix(relative(ROOT, file));
   const source = readFileSync(file, "utf8");
   if (!rel.startsWith(HOME) && /new\s+StampedCache\s*[<(]/u.test(withoutComments(source))) {
-    failures.push(`${rel} construit un StampedCache à la main : passer par StampedCaches.create.`);
+    failures.push({
+      file: rel,
+      line: lineOf(source, /new\s+StampedCache\s*[<(]/u),
+      message: "construit un StampedCache à la main : passer par StampedCaches.create.",
+    });
   }
   if (rel.startsWith(HOME) || !/stamped-caches\.js"/u.test(source)) {
     continue;
   }
-  for (const creation of cacheCreations(source)) {
+  const lines = creationLines(source);
+  cacheCreations(source).forEach((creation, index) => {
     if (creation.subject === null || !subjects.has(creation.subject)) {
-      failures.push(
-        `${rel} crée un cache sous un sujet ${creation.subject === null ? "non littéral" : `« ${creation.subject} »`} absent du registre.`,
-      );
+      failures.push({
+        file: rel,
+        line: lines[index],
+        message: `crée un cache sous un sujet ${creation.subject === null ? "non littéral" : `« ${creation.subject} »`} absent du registre.`,
+      });
     }
     if (!creation.audience) {
-      failures.push(`${rel} crée un cache sans audience littérale.`);
+      failures.push({
+        file: rel,
+        line: lines[index],
+        message: "crée un cache sans audience littérale.",
+      });
     }
-  }
+  });
 }
 
 // 3. `lru-cache` reste dans la brique.
@@ -226,18 +290,26 @@ const importers = new Set();
 for (const root of IMPORT_ROOTS) {
   for (const file of sourceFiles(join(ROOT, root), isTs)) {
     const rel = unix(relative(ROOT, file));
-    if (rel.startsWith(HOME) || !/from\s+["']lru-cache["']/u.test(readFileSync(file, "utf8"))) {
+    const source = readFileSync(file, "utf8");
+    if (rel.startsWith(HOME) || !/from\s+["']lru-cache["']/u.test(source)) {
       continue;
     }
     importers.add(rel);
     if (!admittedImports.has(rel)) {
-      failures.push(`${rel} importe lru-cache hors de platform/cache/ : passer par StampedCaches.`);
+      failures.push({
+        file: rel,
+        line: lineAt(source, source.search(/from\s+["']lru-cache["']/u)),
+        message: "importe lru-cache hors de platform/cache/ : passer par StampedCaches.",
+      });
     }
   }
 }
 for (const rel of admittedImports) {
   if (!importers.has(rel)) {
-    failures.push(`${rel} n'importe plus lru-cache : le retirer de cache-stamps-debt.json.`);
+    failures.push({
+      file: rel,
+      message: "n'importe plus lru-cache : le retirer de cache-stamps-debt.json.",
+    });
   }
 }
 
@@ -246,25 +318,33 @@ const admittedCaches = new Set(DEBT.handMadeCaches.map((entry) => entry.file));
 const handMade = new Set();
 for (const file of apiFiles) {
   const rel = unix(relative(ROOT, file));
-  if (rel.startsWith(HOME) || !handMadeCache(readFileSync(file, "utf8"))) {
+  const source = readFileSync(file, "utf8");
+  if (rel.startsWith(HOME) || !handMadeCache(source)) {
     continue;
   }
   handMade.add(rel);
   if (!admittedCaches.has(rel)) {
-    failures.push(
-      `${rel} garde une mémoire avec une durée de vie : déclarer un sujet et passer par StampedCaches.create.`,
-    );
+    failures.push({
+      file: rel,
+      line: lineAt(source, source.search(/new\s+(?:Map|LRUCache)\b/u)),
+      message:
+        "garde une mémoire avec une durée de vie : déclarer un sujet et passer par StampedCaches.create.",
+    });
   }
 }
 for (const rel of admittedCaches) {
   if (!handMade.has(rel)) {
-    failures.push(`${rel} n'est plus un cache fait main : le retirer de cache-stamps-debt.json.`);
+    failures.push({
+      file: rel,
+      message: "n'est plus un cache fait main : le retirer de cache-stamps-debt.json.",
+    });
   }
 }
 
 if (failures.length > 0) {
+  console.error(`\n✗ cache-stamps : ${String(failures.length)} écart(s)\n`);
   for (const failure of failures) {
-    console.error(`✗ ${failure}`);
+    flag(failure);
   }
   console.error(
     "\n  Un cache sous estampille se déclare au registre (platform/cache/cache-subjects.ts),\n" +

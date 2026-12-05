@@ -25,6 +25,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
+import { flag, lineAt } from "./lib/report.mjs";
+
 const ROOT = process.cwd();
 const API_ROOT = "apps/lfd-api/src";
 const FRONT_ROOT = "apps/lfd-backoffice-frontend/src";
@@ -48,20 +50,35 @@ const VERSION_SEGMENT = /(?:^|[/-])versions?(?:$|[/-])/iu;
 const ROUTE_DECORATOR =
   /@(?:Controller|Get|Post|Put|Patch|Delete|Head|All)\(\s*(["'`])([^"'`]*)\1/gu;
 
+/** Commentaires blanchis à longueur égale : les lignes restent celles du fichier. */
 function withoutComments(source) {
-  return source.replace(/\/\*[\s\S]*?\*\//gu, "").replace(/^\s*\/\/.*$/gmu, "");
+  const blank = (text) => text.replace(/[^\n]/gu, " ");
+  return source.replace(/\/\*[\s\S]*?\*\//gu, blank).replace(/^\s*\/\/.*$/gmu, blank);
+}
+
+/** Les routes de version d'un source, hors la porte, avec leur ligne. */
+function versionRoutesAt(source) {
+  const code = withoutComments(source);
+  const found = [];
+  for (const match of code.matchAll(ROUTE_DECORATOR)) {
+    const path = match[2];
+    if (VERSION_SEGMENT.test(path) && !API_DOORS.has(path)) {
+      found.push({ path, line: lineAt(code, match.index) });
+    }
+  }
+  return found;
 }
 
 /** Les chemins de route d'un source qui parlent de version, hors la porte. */
 export function versionRoutesOf(source) {
-  const found = [];
-  for (const match of withoutComments(source).matchAll(ROUTE_DECORATOR)) {
-    const path = match[2];
-    if (VERSION_SEGMENT.test(path) && !API_DOORS.has(path)) {
-      found.push(path);
-    }
-  }
-  return found;
+  return versionRoutesAt(source).map(({ path }) => path);
+}
+
+/** La ligne du premier appel d'une porte de version. */
+function doorCallLine(source) {
+  const code = withoutComments(source);
+  const indexes = [code.indexOf(DOOR), code.indexOf(FRONT_DOOR)].filter((index) => index >= 0);
+  return indexes.length === 0 ? undefined : lineAt(code, Math.min(...indexes));
 }
 
 /** Vrai si le source appelle une porte de version (l'ancienne ou la nouvelle). */
@@ -110,12 +127,15 @@ function main() {
         doorsFound.add(door);
       }
     }
-    for (const path of versionRoutesOf(source)) {
-      failures.push(
-        `${rel} : la route « ${path} » rouvre une porte de version par journal. ` +
+    for (const { path, line } of versionRoutesAt(source)) {
+      failures.push({
+        file: rel,
+        line,
+        message:
+          `la route « ${path} » rouvre une porte de version par journal. ` +
           `Ajoutez une source au registre (appBootstrap/day-version-sources.module.ts) ; ` +
           `les seules portes sont GET ${[...API_DOORS].join(" et GET ")}.`,
-      );
+      });
     }
   }
   for (const door of API_DOORS) {
@@ -128,30 +148,41 @@ function main() {
   let callerFound = false;
   for (const file of sourceFiles(join(ROOT, FRONT_ROOT))) {
     const rel = unix(relative(ROOT, file));
-    if (!callsDoor(readFileSync(file, "utf8"))) {
+    const source = readFileSync(file, "utf8");
+    if (!callsDoor(source)) {
       continue;
     }
     if (rel === FRONT_CALLER) {
       callerFound = true;
       continue;
     }
-    failures.push(
-      `${rel} appelle une porte de version en direct. Confiez les sujets au VersionWatcher : ` +
+    failures.push({
+      file: rel,
+      line: doorCallLine(source),
+      message:
+        `appelle une porte de version en direct. Confiez les sujets au VersionWatcher : ` +
         `il pose une seule question par journée pour tout l'onglet.`,
-    );
+    });
   }
   if (!callerFound) {
-    failures.push(`${FRONT_CALLER} n'appelle plus ${FRONT_DOOR} : la porte ne regarde plus rien.`);
+    failures.push({
+      file: FRONT_CALLER,
+      message: `n'appelle plus ${FRONT_DOOR} : la porte ne regarde plus rien.`,
+    });
   }
   if (failures.length > 0) {
-    console.error("✗ lint:day-version-door — une seule porte pour les versions de journée\n");
+    console.error("✗ day-version-door : une seule porte pour les versions de journée\n");
     for (const failure of failures) {
-      console.error(`  · ${failure}`);
+      if (typeof failure === "string") {
+        console.error(`  · ${failure}`);
+      } else {
+        flag(failure);
+      }
     }
     process.exit(1);
   }
   console.log(
-    `✓ lint:day-version-door — les portes (GET ${[...API_DOORS].join(", GET ")}), un seul appelant au front.`,
+    `✓ day-version-door : les portes (GET ${[...API_DOORS].join(", GET ")}), un seul appelant au front.`,
   );
 }
 

@@ -35,6 +35,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { FAIL, OK, flag, lineAt } from "./lib/report.mjs";
 
 /** La dette héritée, fichier par fichier. Ce nombre ne peut que DESCENDRE. */
 /**
@@ -171,6 +172,8 @@ const RAW_FETCH = /(^|[^.\w])fetch\s*\(/u;
 const FETCH_DECLARATION = /\b(async|function)\s+fetch\s*\(/u;
 
 const offences = new Map();
+/** La première ligne hors contrat de chaque fichier. */
+const firstOffence = new Map();
 const rawFetch = [];
 
 for (const file of frontFiles()) {
@@ -181,7 +184,7 @@ for (const file of frontFiles()) {
       !FETCH_DECLARATION.test(line) &&
       !line.trimStart().startsWith("*")
     ) {
-      rawFetch.push(`${file}:${String(index + 1)}`);
+      rawFetch.push({ file, line: index + 1 });
     }
   });
   const owned = ownedNames(source, file);
@@ -197,6 +200,7 @@ for (const file of frontFiles()) {
       continue;
     }
     offences.set(file, (offences.get(file) ?? 0) + 1);
+    if (!firstOffence.has(file)) firstOffence.set(file, lineAt(source, match.index));
   }
 }
 
@@ -204,7 +208,11 @@ const problems = [];
 for (const [file, count] of offences) {
   const allowed = ALLOWANCE[file] ?? 0;
   if (count > allowed) {
-    problems.push(`  ${file}\n      ${count} appel(s) hors contrat, ${allowed} toléré(s)`);
+    problems.push({
+      file,
+      line: firstOffence.get(file),
+      message: `${count} appel(s) hors contrat, ${allowed} toléré(s)`,
+    });
   }
 }
 // Une tolérance devenue inutile doit DISPARAÎTRE : sinon la dette déclarée
@@ -212,21 +220,24 @@ for (const [file, count] of offences) {
 for (const [file, allowed] of Object.entries(ALLOWANCE)) {
   const count = offences.get(file) ?? 0;
   if (count < allowed) {
-    problems.push(
-      `  ${file}\n      ${count} appel(s) hors contrat pour ${allowed} toléré(s) — baissez la tolérance`,
-    );
+    problems.push({
+      file,
+      message: `${count} appel(s) hors contrat pour ${allowed} toléré(s) — baissez la tolérance`,
+    });
   }
 }
 
-for (const where of rawFetch) {
-  problems.push(
-    `  ${where}\n      \`fetch\` global — passez par HttpClient, dont le type est vérifiable`,
-  );
+for (const { file, line } of rawFetch) {
+  problems.push({
+    file,
+    line,
+    message: "`fetch` global — passez par HttpClient, dont le type est vérifiable",
+  });
 }
 
 if (problems.length > 0) {
-  console.error("\n✖ Types d'API déclarés hors des contrats :\n");
-  console.error(problems.join("\n"));
+  console.error(`\n${FAIL} Types d'API déclarés hors des contrats :\n`);
+  for (const problem of problems) flag(problem);
   console.error(
     "\nLa forme d'une réponse appartient à `@lfd/contracts`. Redéclarée dans un\n" +
       "front, elle en devient une COPIE — et une copie ne suit pas : le backend\n" +
@@ -237,5 +248,5 @@ if (problems.length > 0) {
 
 const debt = Object.values(ALLOWANCE).reduce((sum, count) => sum + count, 0);
 console.log(
-  `✓ api-types : les appels HTTP portent des types de contrat — ${String(debt)} dette(s) déclarée(s), en baisse seulement`,
+  `${OK} api-types : les appels HTTP portent des types de contrat — ${String(debt)} dette(s) déclarée(s), en baisse seulement`,
 );

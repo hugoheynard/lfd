@@ -28,6 +28,8 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 
+import { FAIL, OK, flag } from "./lib/report.mjs";
+
 /** Une chaîne littérale qui ressemble à une date ISO. */
 const ISO_LITERAL = /["'`]\d{4}-\d{2}-\d{2}(T[\d:.]+Z?)?["'`]/u;
 
@@ -62,15 +64,15 @@ for (const file of testFiles()) {
     // un analyseur syntaxique pour trois occurrences serait une machine à
     // entretenir, pas une porte.
     if (SEED_CALL.test(line) && ISO_LITERAL.test(line)) {
-      violations.push([`${file}:${index + 1}`, line.trim()]);
+      violations.push({ file, line: index + 1, text: line.trim() });
     }
   });
 }
 
 if (violations.length > 0) {
-  console.error("\n✖ Dates absolues dans une fixture de journal :\n");
-  for (const [where, line] of violations) {
-    console.error(`  ${where}\n      ${line}`);
+  console.error(`\n${FAIL} Dates absolues dans une fixture de journal :\n`);
+  for (const { file, line, text } of violations) {
+    flag({ file, line, message: `date absolue dans un seed : ${text}` });
   }
   console.error(
     "\nUne date en dur périme le test le jour où le calendrier la dépasse.\n" +
@@ -81,4 +83,4 @@ if (violations.length > 0) {
   process.exit(1);
 }
 
-console.log("✓ test-dates : aucune date absolue dans une fixture de journal");
+console.log(`${OK} test-dates : aucune date absolue dans une fixture de journal`);

@@ -51,6 +51,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { FAIL, OK, flag, lineAt } from "./lib/report.mjs";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const API = join(ROOT, "apps", "lfd-api");
@@ -90,8 +91,8 @@ for (const root of ["src", "test"]) {
     const path = relative(API, file);
     const source = readFileSync(file, "utf8");
     for (const { pattern, what } of FORGE) {
-      pattern.lastIndex = 0;
-      const hits = (source.match(pattern) ?? []).length;
+      const matches = [...source.matchAll(pattern)];
+      const hits = matches.length;
       if (hits === 0) {
         continue;
       }
@@ -100,16 +101,16 @@ for (const root of ["src", "test"]) {
       } else if (isSpec(path)) {
         inSpecs += hits;
       } else {
-        failures.push([relative(ROOT, file), what, hits]);
+        failures.push([relative(ROOT, file), what, hits, lineAt(source, matches[0].index)]);
       }
     }
   }
 }
 
 if (failures.length > 0) {
-  console.error("\n✗ catalogue-authority\n");
-  for (const [file, what, hits] of failures) {
-    console.error(`  ${file}  ${what} (${String(hits)}×) — hors de lafoliecoffee/catalog/`);
+  console.error(`\n${FAIL} catalogue-authority\n`);
+  for (const [file, what, hits, line] of failures) {
+    flag({ file, line, message: `${what} (${String(hits)}×) — hors de lafoliecoffee/catalog/` });
   }
   console.error(
     "\n  Le prix d'entrée d'un article se LIT du catalogue, il ne se fabrique pas.\n" +
@@ -119,7 +120,7 @@ if (failures.length > 0) {
 }
 
 console.log(
-  `✓ catalogue-authority : la frappe vit dans lafoliecoffee/catalog/, ${String(inside)} usage(s).\n` +
+  `${OK} catalogue-authority : la frappe vit dans lafoliecoffee/catalog/, ${String(inside)} usage(s).\n` +
     `  Aucun code servi ne fabrique un prix d'entrée ; ${String(inSpecs)} usage(s) en suites,\n` +
     `  où déclarer son catalogue ne facture personne.`,
 );

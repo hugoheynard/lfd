@@ -20,6 +20,8 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
+import { FAIL, OK, flag, lineAt } from "./lib/report.mjs";
+
 const ROOT = process.cwd();
 const SCAN_ROOTS = ["apps"];
 const SKIP_DIRS = new Set([
@@ -104,6 +106,20 @@ function stripComments(source) {
   return source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
 }
 
+/** Comme `stripComments`, mais en blanchissant : les positions et les lignes restent. */
+function maskComments(source) {
+  const blank = (text) => text.replace(/[^\n]/g, " ");
+  return source
+    .replace(/\/\*[\s\S]*?\*\//g, blank)
+    .replace(/(^|[^:])(\/\/.*)$/gm, (_, before, comment) => before + blank(comment));
+}
+
+/** La ligne du premier motif, ou rien. */
+function lineOf(text, pattern) {
+  const match = pattern.exec(text);
+  return match === null ? undefined : lineAt(text, match.index);
+}
+
 function* walk(dir) {
   for (const entry of readdirSync(dir)) {
     if (SKIP_DIRS.has(entry)) {
@@ -140,24 +156,29 @@ for (const root of SCAN_ROOTS) {
     const raw = readFileSync(file, "utf8");
 
     if (DISABLE_PATTERN.test(raw)) {
-      violations.push([rel, "désactivation de la règle anti-process.env"]);
+      violations.push([
+        rel,
+        lineOf(raw, DISABLE_PATTERN),
+        "désactivation de la règle anti-process.env",
+      ]);
     }
     if (isAllowed(rel)) {
       continue;
     }
     const code = stripComments(raw);
+    const masked = maskComments(raw);
     for (const [pattern, label] of CODE_PATTERNS) {
       if (pattern.test(code)) {
-        violations.push([rel, label]);
+        violations.push([rel, lineOf(masked, pattern), label]);
       }
     }
   }
 }
 
 if (violations.length > 0) {
-  console.error("\n✖ Accès direct à l'environnement détecté :\n");
-  for (const [file, label] of violations) {
-    console.error(`  ${file}\n      → ${label}`);
+  console.error(`\n${FAIL} Accès direct à l'environnement détecté :\n`);
+  for (const [file, line, label] of violations) {
+    flag({ file, line, message: label });
   }
   console.error(
     "\nL’environnement se lit uniquement via AppConfig (src/platform/config/app-config.ts).\n",
@@ -165,4 +186,4 @@ if (violations.length > 0) {
   process.exit(1);
 }
 
-console.log("✓ no-direct-env : aucun accès direct à process.env hors AppConfig");
+console.log(`${OK} no-direct-env : aucun accès direct à process.env hors AppConfig`);

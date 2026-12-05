@@ -268,6 +268,13 @@
 >   le catalogue en mémoire — une requête qui injecte une brique de chiffrage
 >   appelle `withCatalogueSnapshot` ou passe par une brique qui la pose ; un
 >   devis qui l'oublie reste juste, coûte plus cher, et aucun test ne rougit.
+>   Et **89** depuis le 2026-12-05 avec `lint:gate-quality` (doc
+>   `documentation/outillage/les-portes.md`) : une porte rouge dit où, au
+>   même format partout — ✗ et ✓ seulement, une `doc` au catalogue, chaque
+>   violation par `flag()` avec sa ligne ; le lanceur ajoute la règle, la
+>   doc et la commande pour relancer, et pose une annotation GitHub en CI.
+>   Les portes pas encore au format sont une dette comptée qui ne peut que
+>   décroître.
 >   C'est la
 >   **seule** correction faite dans le corps, parce qu'un chiffre faux se vérifie
 >   en une commande et trompe tout de suite ;
@@ -1617,7 +1624,7 @@ pnpm --filter lfd-api seed:pim       # catalogue rejoué PAR LE BUS (cible local
 pnpm lint               # turbo, toutes les apps
 pnpm test
 pnpm build
-pnpm lint:gates         # les 88 portes du dépôt, toutes, et un résumé à la fin
+pnpm lint:gates         # les 89 portes du dépôt, toutes, et un résumé à la fin
 pnpm gate <nom>         # une porte (pnpm gate --list : la liste, avec ce qu'elle tient)
 pnpm lint:watch         # relance les portes dont un fichier lu change
 pnpm tool               # les outils occasionnels (digests, carte, axe…) ; pnpm tool <nom>

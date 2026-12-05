@@ -23,12 +23,14 @@
  * dépôt ») ne dit plus la liste : un chiffre faux s'y est déjà glissé.
  */
 import { spawn } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import {
   commandOf,
   countMismatch,
+  failureAnnotation,
+  failureNote,
   gatesToRun,
   loadGates,
   loadTools,
@@ -51,13 +53,17 @@ function exec(program, args, shell = false) {
 async function runGate(gate) {
   const [program, ...args] = commandOf(gate);
   const code = await exec(program, args);
+  if (code !== 0) {
+    console.error(failureNote(gate));
+    if (process.env["GITHUB_ACTIONS"] === "true") console.log(failureAnnotation(gate));
+  }
   return { name: gate.name, ok: code === 0 };
 }
 
 /** Le catalogue, refusé s'il est incomplet ou si CLAUDE.md ne le compte plus juste. */
 function checkedGates() {
   const gates = loadGates(ROOT);
-  const problems = malformedGates(gates);
+  const problems = malformedGates(gates, (path) => existsSync(`${ROOT}/${path}`));
   const count = countMismatch(readFileSync(`${ROOT}/CLAUDE.md`, "utf8"), gates.length);
   if (count !== null) problems.push(count);
   if (problems.length > 0) {

@@ -506,7 +506,7 @@ const malformed = [...DEBT].filter(
   ([rel, count]) => typeof rel !== "string" || !Number.isInteger(count) || count < 1,
 );
 if (malformed.length > 0) {
-  console.error("\n✖ Entrées de DEBT mal formées (attendu : [chemin, entier ≥ 1]) :\n");
+  console.error("\n✗ Entrées de DEBT mal formées (attendu : [chemin, entier ≥ 1]) :\n");
   for (const [rel, count] of malformed) {
     console.error(`  ${JSON.stringify(rel)} → ${JSON.stringify(count)}`);
   }
@@ -529,7 +529,7 @@ for (const [rel, expected] of DEBT) {
 }
 
 if (failures.length > 0) {
-  console.error("\n✖ Attributs inconnus sur un composant fold :\n");
+  console.error("\n✗ Attributs inconnus sur un composant fold :\n");
   for (const { rel, hits, expected, drained } of failures) {
     if (drained === true) {
       console.error(

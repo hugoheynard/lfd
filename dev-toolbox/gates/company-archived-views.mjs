@@ -319,7 +319,7 @@ function main() {
   const failures = verdict(unnamed);
   if (failures.length > 0) {
     console.error(
-      "\n✖ company-archived-views : une liste de sociétés oublie le compte supprimé.\n",
+      "\n✗ company-archived-views : une liste de sociétés oublie le compte supprimé.\n",
     );
     for (const failure of failures) {
       console.error(`    ${failure}`);

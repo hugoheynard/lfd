@@ -30,6 +30,7 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { FAIL, OK, flag, lineAt } from "./lib/report.mjs";
 
 const SRC = "apps/lfd-api/src";
 
@@ -104,6 +105,22 @@ export function verdictOf(source) {
   return `chiffre par « ${pricing.join(", ")} » sans withCatalogueSnapshot`;
 }
 
+/**
+ * La ligne d'un refus : l'appel à `withCatalogueSnapshot` d'une écriture, ou
+ * l'injection de la première brique de chiffrage d'une requête.
+ */
+export function verdictLine(source) {
+  const text = withoutComments(source);
+  if (WRITERS.test(text)) {
+    return lineAt(text, text.search(/\bwithCatalogueSnapshot\s*\(/));
+  }
+  const match = /(?:private|protected|public)\s+readonly\s+\w+\s*:\s*(\w+)/g;
+  for (const found of text.matchAll(match)) {
+    if (PRICING.includes(found[1])) return lineAt(text, found.index);
+  }
+  return lineAt(text, text.search(/@QueryHandler\s*\(/));
+}
+
 function sourceFiles(directory) {
   return readdirSync(directory).flatMap((entry) => {
     const path = join(directory, entry);
@@ -152,7 +169,7 @@ function selfCheck() {
     const got = verdictOf(source);
     if (JSON.stringify(got) !== JSON.stringify(expected)) {
       console.error(
-        `\n✗ pricing-snapshot-scope : cas témoin faux\n  ${source}\n  attendu ${JSON.stringify(expected)}, obtenu ${JSON.stringify(got)}\n`,
+        `\n${FAIL} pricing-snapshot-scope : cas témoin faux\n  ${source}\n  attendu ${JSON.stringify(expected)}, obtenu ${JSON.stringify(got)}\n`,
       );
       process.exit(1);
     }
@@ -169,9 +186,10 @@ function main() {
     }
     const text = withoutComments(readFileSync(join(root, carrier.file), "utf8"));
     if (!/\bwithCatalogueSnapshot\s*\(/.test(text)) {
-      failures.push(
-        `  ${carrier.file}  « ${name} » est admise comme porteuse, et ne pose plus la portée`,
-      );
+      failures.push({
+        file: carrier.file,
+        message: `« ${name} » est admise comme porteuse, et ne pose plus la portée`,
+      });
     }
   }
   let read = 0;
@@ -190,24 +208,28 @@ function main() {
     if (missing === null || path in ADMITTED) {
       continue;
     }
-    failures.push(`  ${path}  ${missing}`);
+    failures.push({ file: path, line: verdictLine(source), message: missing });
   }
   for (const path of Object.keys(ADMITTED)) {
     let source = null;
     try {
       source = readFileSync(join(root, path), "utf8");
     } catch {
-      failures.push(`  ${path}  admise, et absente du dépôt : la retirer de la liste`);
+      failures.push({
+        file: path,
+        message: "admise, et absente du dépôt : la retirer de la liste",
+      });
       continue;
     }
     if (verdictOf(source) === null) {
-      failures.push(`  ${path}  admise, et en règle : la retirer de la liste`);
+      failures.push({ file: path, message: "admise, et en règle : la retirer de la liste" });
     }
   }
   if (failures.length > 0) {
+    console.error(`\n${FAIL} pricing-snapshot-scope\n`);
+    for (const failure of failures) flag(failure);
     console.error(
-      `\n✗ pricing-snapshot-scope\n\n${failures.join("\n")}\n\n` +
-        "  Un devis lit le catalogue en mémoire : envelopper le handler dans\n" +
+      "\n  Un devis lit le catalogue en mémoire : envelopper le handler dans\n" +
         "  `withCatalogueSnapshot(() => …)` (`catalog/application/catalogue-snapshot-scope.ts`).\n" +
         "  Une écriture (@CommandHandler, @EventsHandler, @DurableHandler) relit la base :\n" +
         "  elle ne pose jamais la portée.\n",
@@ -215,7 +237,7 @@ function main() {
     process.exit(1);
   }
   console.log(
-    `✓ pricing-snapshot-scope : ${read} fichier(s) lus, ${queries} requête(s) ; toute requête qui chiffre lit le catalogue en mémoire.`,
+    `${OK} pricing-snapshot-scope : ${read} fichier(s) lus, ${queries} requête(s) ; toute requête qui chiffre lit le catalogue en mémoire.`,
   );
 }
 

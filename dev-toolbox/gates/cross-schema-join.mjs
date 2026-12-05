@@ -47,7 +47,7 @@ function declaredSchemas() {
   const line = /^\s*schemas\s*=\s*\[([^\]]*)\]/m.exec(source);
   if (line === null) {
     console.error(
-      `\n❌ Aucun \`schemas = [...]\` dans ${PRISMA_SCHEMA_DIR} — la porte ne sait plus`,
+      `\n✗ Aucun \`schemas = [...]\` dans ${PRISMA_SCHEMA_DIR} — la porte ne sait plus`,
     );
     console.error("   ce qu'elle surveille, et une porte qui l'ignore ne garde rien.\n");
     process.exit(1);
@@ -97,7 +97,7 @@ for (const absolute of walk(join(ROOT, SRC))) {
 }
 
 if (violations.length > 0) {
-  console.error("\n❌ Requêtes brutes qui traversent deux schémas :\n");
+  console.error("\n✗ Requêtes brutes qui traversent deux schémas :\n");
   for (const { file, touched } of violations) {
     console.error(`   ${file}\n      ${touched.join(" × ")}`);
   }
@@ -108,4 +108,4 @@ if (violations.length > 0) {
   process.exit(1);
 }
 
-console.log("✅ Aucune requête brute ne joint deux schémas.");
+console.log("✓ Aucune requête brute ne joint deux schémas.");

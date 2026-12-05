@@ -9,6 +9,8 @@
  */
 import { dirname, join, normalize } from "node:path";
 
+import { lineAt } from "./report.mjs";
+
 /**
  * Le dossier de chaque sous-contexte, sous `src/production/`. Une fois un
  * fichier déplacé, c'est son dossier qui dit son sous-contexte ; tant qu'il
@@ -91,7 +93,10 @@ export function isTest(path) {
 
 /** Les commentaires citent des imports et des décorateurs en prose : ils n'en sont pas. */
 export function withoutComments(source) {
-  return source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`])\/\/[^\n]*/g, "$1");
+  // Un commentaire de bloc garde ses sauts de ligne : les numéros de ligne restent vrais.
+  return source
+    .replace(/\/\*[\s\S]*?\*\//g, (block) => block.replace(/[^\n]/g, ""))
+    .replace(/(^|[^:"'`])\/\/[^\n]*/g, "$1");
 }
 
 const IMPORT = /(?:^|\n)\s*((?:import|export)[\s\S]*?)from\s+["']([^"']+)["']/g;
@@ -103,7 +108,8 @@ const IMPORT = /(?:^|\n)\s*((?:import|export)[\s\S]*?)from\s+["']([^"']+)["']/g;
  */
 export function importsOf(path, source) {
   const found = [];
-  for (const match of withoutComments(source).matchAll(IMPORT)) {
+  const clean = withoutComments(source);
+  for (const match of clean.matchAll(IMPORT)) {
     const specifier = match[2];
     if (!specifier.startsWith(".")) continue;
     const target = normalize(join(dirname(path), specifier.replace(/\.js$/, ".ts")));
@@ -112,6 +118,7 @@ export function importsOf(path, source) {
       target,
       typeOnly: /^(?:import|export)\s+type\s/.test(match[1]),
       clause: match[1],
+      line: lineAt(clean, match.index + match[0].search(/\S/)),
     });
   }
   return found;
@@ -201,16 +208,31 @@ export function productionModels(schemaSource) {
 
 const OPERATIONS = "find\\w*|count|aggregate|groupBy|create\\w*|update\\w*|upsert|delete\\w*";
 
+/** Les deux façons de toucher un modèle : accès Prisma, ou sa table nommée en SQL. */
+function touchPatterns(model) {
+  return {
+    accessor: new RegExp(`\\.\\s*${model.accessor}\\s*\\.\\s*(?:${OPERATIONS})\\b`),
+    table: new RegExp(`"?production"?\\s*\\.\\s*"?${model.table}"?(?![\\w])`),
+  };
+}
+
 /** Les modèles qu'un fichier lit ou écrit : accès Prisma (`tx.x.find…`) ou SQL écrit à la main. */
 export function modelsTouched(source, models) {
   const clean = withoutComments(source);
   const touched = new Set();
   for (const model of models) {
-    const accessor = new RegExp(`\\.\\s*${model.accessor}\\s*\\.\\s*(?:${OPERATIONS})\\b`);
-    const table = new RegExp(`"?production"?\\s*\\.\\s*"?${model.table}"?(?![\\w])`);
+    const { accessor, table } = touchPatterns(model);
     if (accessor.test(clean) || table.test(clean)) touched.add(model.name);
   }
   return [...touched];
+}
+
+/** La première ligne où un fichier touche un modèle, ou `undefined`. */
+export function modelTouchLine(source, model) {
+  const clean = withoutComments(source);
+  const { accessor, table } = touchPatterns(model);
+  const at = [accessor.exec(clean)?.index, table.exec(clean)?.index].filter((i) => i !== undefined);
+  return at.length === 0 ? undefined : lineAt(clean, Math.min(...at));
 }
 
 /** Les faits écoutés EN MÉMOIRE, avec le fichier d'où chacun est importé. */
@@ -234,7 +256,11 @@ export function memorySubscriptions(path, source) {
       .split(",")
       .map((part) => part.trim())
       .filter(Boolean)) {
-      found.push({ event: name, origin: origins.get(name) ?? null });
+      found.push({
+        event: name,
+        origin: origins.get(name) ?? null,
+        line: lineAt(clean, decorator.index),
+      });
     }
   }
   return found;

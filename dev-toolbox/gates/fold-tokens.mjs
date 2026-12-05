@@ -27,6 +27,8 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 
+import { FAIL, OK, flag } from "./lib/report.mjs";
+
 const ROOT = process.cwd();
 
 /**
@@ -89,16 +91,16 @@ for (const rel of trackedFiles()) {
     for (const match of line.matchAll(/var\(\s*(--fold-[a-z0-9-]+)/gu)) {
       const token = match[1];
       if (!declared.has(token) && !own.has(token)) {
-        violations.push([`${rel}:${index + 1}`, token]);
+        violations.push({ file: rel, line: index + 1, column: match.index + 1, token });
       }
     }
   });
 }
 
 if (violations.length > 0) {
-  console.error("\n✖ Variables fold inexistantes lues :\n");
-  for (const [where, token] of violations) {
-    console.error(`  ${where}\n      → ${token}`);
+  console.error(`\n${FAIL} Variables fold inexistantes lues :\n`);
+  for (const { file, line, column, token } of violations) {
+    flag({ file, line, column, message: `${token} n'existe pas dans fold-ng` });
   }
   console.error(
     `\n${declared.size} tokens existent dans la version installée de fold-ng.\n` +
@@ -109,5 +111,5 @@ if (violations.length > 0) {
 }
 
 console.log(
-  `✓ fold-tokens : toutes les lectures visent l’un des ${declared.size} tokens existants`,
+  `${OK} fold-tokens : toutes les lectures visent l’un des ${declared.size} tokens existants`,
 );

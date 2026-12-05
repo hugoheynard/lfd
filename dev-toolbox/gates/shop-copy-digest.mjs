@@ -46,7 +46,7 @@ const stale = [
 
 if (stale.length > 0) {
   console.error(
-    "\n✖ Le recueil des textes de la boutique ne correspond plus aux dictionnaires :\n",
+    "\n✗ Le recueil des textes de la boutique ne correspond plus aux dictionnaires :\n",
   );
   for (const [path] of stale) console.error(`  ${path}`);
   console.error(
@@ -61,7 +61,7 @@ const embedded = staleEmbeddedCopies({
   [RENAMES_PATH]: readFileSync(join(ROOT, RENAMES_PATH), "utf8"),
 });
 if (embedded.length > 0) {
-  console.error("\n✖ Les copies que l'API embarque ne sont plus celles de la boutique :\n");
+  console.error("\n✗ Les copies que l'API embarque ne sont plus celles de la boutique :\n");
   for (const path of embedded) console.error(`  ${path}`);
   console.error(`\n  Régénérer par \`${REGENERATE}\` et commiter les copies avec leur source.\n`);
   process.exit(1);
@@ -69,7 +69,7 @@ if (embedded.length > 0) {
 
 const vanished = vanishedKeys(committedManifest(), json, renames);
 if (vanished.length > 0) {
-  console.error("\n✖ Des clés du manifeste commité disparaissent sans renommage :\n");
+  console.error("\n✗ Des clés du manifeste commité disparaissent sans renommage :\n");
   for (const key of vanished) console.error(`  ${key}`);
   console.error(
     `\n  Un remplacement publié sur l'une d'elles deviendrait orphelin. Déclarer\n  « ancienne → nouvelle » dans ${RENAMES_PATH} — ou « ancienne : null » si le\n  texte est retiré —, puis \`${REGENERATE}\`.\n`,

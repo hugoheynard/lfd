@@ -39,7 +39,7 @@ const offenders = [];
 for (const app of CONTAINERIZED) {
   const path = join(ROOT, app.manifest);
   if (!existsSync(path)) {
-    console.error(`❌ Manifeste introuvable : ${app.manifest} (app renommée ou supprimée ?)`);
+    console.error(`✗ Manifeste introuvable : ${app.manifest} (app renommée ou supprimée ?)`);
     process.exit(1);
   }
   const manifest = JSON.parse(readFileSync(path, "utf8"));
@@ -49,11 +49,11 @@ for (const app of CONTAINERIZED) {
 }
 
 if (offenders.length === 0) {
-  console.log("✅ Aucune app conteneurisée ne restreint ce que `pnpm deploy` emporte.");
+  console.log("✓ Aucune app conteneurisée ne restreint ce que `pnpm deploy` emporte.");
   process.exit(0);
 }
 
-console.error("❌ Champ `files` sur une app conteneurisée :\n");
+console.error("✗ Champ `files` sur une app conteneurisée :\n");
 for (const app of offenders) {
   console.error(`  ${app.manifest}`);
 }

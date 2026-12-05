@@ -35,6 +35,8 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
+import { FAIL, OK, flag, lineAt } from "./lib/report.mjs";
+
 const ROOT = process.cwd();
 const SCAN_ROOT = "apps/lfd-api/src";
 const SKIP_DIRS = new Set(["node_modules", "dist", "client", "coverage", ".turbo", "__tests__"]);
@@ -99,6 +101,25 @@ export function readsCompanyRole(source) {
   return BRICK_IMPORT.test(code) || PERSON_READS.some((read) => read.test(code));
 }
 
+/** Comme `withoutNoise`, mais en blanchissant : les positions et les lignes restent. */
+function maskedNoise(source) {
+  const blank = (text) => text.replace(/[^\n]/gu, " ");
+  return source
+    .replace(/\/\*[\s\S]*?\*\//gu, blank)
+    .replace(/^\s*\/\/.*$/gmu, blank)
+    .replace(/`[^`]*`/gu, (text) => `\`${blank(text.slice(1, -1))}\``);
+}
+
+/** La ligne de la première lecture relevée : l'import d'une brique, ou la requête. */
+function roleReadLine(source) {
+  const code = maskedNoise(source);
+  for (const pattern of [BRICK_IMPORT, ...PERSON_READS]) {
+    const match = pattern.exec(code);
+    if (match !== null) return lineAt(code, match.index);
+  }
+  return undefined;
+}
+
 /**
  * Le détecteur, éprouvé à chaque exécution sur des cas refusés et admis.
  * Une porte dont le motif s'est cassé ne refuse plus rien, et le dit en vert.
@@ -129,7 +150,7 @@ function selfCheck() {
   const broken = cases.filter(([source, expected]) => readsCompanyRole(source) !== expected);
   if (broken.length > 0) {
     console.error(
-      `✗ company-role-readers : le détecteur se trompe sur ${broken.length} cas témoin(s).`,
+      `${FAIL} company-role-readers : le détecteur se trompe sur ${broken.length} cas témoin(s).`,
     );
     process.exit(1);
   }
@@ -151,7 +172,7 @@ selfCheck();
 
 const root = join(ROOT, SCAN_ROOT);
 if (!statSync(root, { throwIfNoEntry: false })?.isDirectory()) {
-  console.error(`✗ company-role-readers : ${SCAN_ROOT} introuvable.`);
+  console.error(`${FAIL} company-role-readers : ${SCAN_ROOT} introuvable.`);
   process.exit(1);
 }
 
@@ -159,30 +180,35 @@ const offenders = [];
 const readers = new Set();
 for (const file of sourceFiles(root)) {
   const rel = unix(relative(ROOT, file));
-  if (
-    rel.startsWith(HOME) ||
-    rel.startsWith(TOOLING) ||
-    !readsCompanyRole(readFileSync(file, "utf8"))
-  ) {
+  if (rel.startsWith(HOME) || rel.startsWith(TOOLING)) {
+    continue;
+  }
+  const source = readFileSync(file, "utf8");
+  if (!readsCompanyRole(source)) {
     continue;
   }
   readers.add(rel);
   if (!ADMITTED.has(rel)) {
-    offenders.push(rel);
+    offenders.push({ rel, line: roleReadLine(source) });
   }
 }
 const stale = [...ADMITTED.keys()].filter((rel) => !readers.has(rel));
 
 if (offenders.length + stale.length > 0) {
-  for (const rel of offenders) {
-    console.error(
-      `✗ ${rel}\n    lit le rôle d'une personne dans une société hors de la requête partagée.`,
-    );
+  console.error(`\n${FAIL} company-role-readers\n`);
+  for (const { rel, line } of offenders) {
+    flag({
+      file: rel,
+      line,
+      message: "lit le rôle d'une personne dans une société hors de la requête partagée.",
+    });
   }
   for (const rel of stale) {
-    console.error(
-      `✗ ${rel}\n    est admis mais ne lit plus de rattachement : retirez-le de ADMITTED.`,
-    );
+    // sans ligne : entrée d'une liste admise devenue inutile : elle n'a pas d'endroit dans le code scanné
+    flag({
+      file: rel,
+      message: "est admis mais ne lit plus de rattachement : retirez-le de ADMITTED.",
+    });
   }
   console.error(
     `\n  Le rôle effectif — propre, ou hérité du principal — se lit par ${QUERY},\n` +
@@ -195,6 +221,6 @@ if (offenders.length + stale.length > 0) {
 }
 
 console.log(
-  `✓ company-role-readers : aucun lecteur de rôle hors de la requête partagée ` +
+  `${OK} company-role-readers : aucun lecteur de rôle hors de la requête partagée ` +
     `(${readers.size} lecteur(s) admis, chacun avec sa raison).`,
 );

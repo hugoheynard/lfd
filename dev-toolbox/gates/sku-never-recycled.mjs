@@ -41,6 +41,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
 import { prismaSchemaSource } from "./lib/prisma-schema.mjs";
+import { FAIL, OK, flag } from "./lib/report.mjs";
 
 const ROOT = process.cwd();
 const SRC = "apps/lfd-api/src";
@@ -78,7 +79,7 @@ for (const file of walk(join(ROOT, SRC))) {
   const lines = readFileSync(file, "utf8").split("\n");
   lines.forEach((line, index) => {
     if (DELETE_CALL.test(line)) {
-      offenders.push(`${relative(ROOT, file)}:${String(index + 1)}  ${line.trim()}`);
+      offenders.push({ file: relative(ROOT, file), line: index + 1, message: line.trim() });
     }
   });
 }
@@ -102,18 +103,18 @@ for (const model of ["Product", "ProductVariant"]) {
 }
 
 if (offenders.length === 0 && missingUnique.length === 0) {
-  console.log("✓ sku-never-recycled : aucun SKU ne peut être réattribué.");
+  console.log(`${OK} sku-never-recycled : aucun SKU ne peut être réattribué.`);
   console.log("  · Product.sku et ProductVariant.sku sont @unique");
   console.log("  · aucune suppression physique de produit ni de déclinaison");
   process.exit(0);
 }
 
-console.error("\n✖ Un SKU pourrait être réattribué :\n");
+console.error(`\n${FAIL} Un SKU pourrait être réattribué :\n`);
 for (const entry of missingUnique) {
   console.error(`  ${entry}`);
 }
 for (const entry of offenders) {
-  console.error(`  ${entry}`);
+  flag(entry);
 }
 console.error(
   [

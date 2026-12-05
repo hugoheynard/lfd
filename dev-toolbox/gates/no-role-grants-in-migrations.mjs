@@ -34,6 +34,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { FAIL, OK, flag, lineAt } from "./lib/report.mjs";
+
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const MIGRATIONS = join(ROOT, "apps/lfd-api/prisma/migrations");
 
@@ -58,9 +60,15 @@ function withoutComments(sql) {
     .replace(CACHE_STAMP_ATTACH, "");
 }
 
+/** Comme `withoutComments`, mais en blanchissant : les positions et les lignes restent. */
+function maskedComments(sql) {
+  const blank = (text) => text.replace(/[^\n]/gu, " ");
+  return sql.replace(/--.*$/gmu, blank).replace(CACHE_STAMP_ATTACH, blank);
+}
+
 if (!existsSync(join(MIGRATIONS, SWITCHOVER, "migration.sql"))) {
   console.error(
-    `\n✗ no-role-grants-in-migrations\n\n  Repère introuvable : ${SWITCHOVER}.\n` +
+    `\n${FAIL} no-role-grants-in-migrations\n\n  Repère introuvable : ${SWITCHOVER}.\n` +
       "  La porte compte à partir de la bascule des droits par geste ; sans elle, elle ne\n" +
       "  sait plus où commence l'interdit. Rétablir le dossier, ou mettre à jour le repère.\n",
   );
@@ -78,16 +86,23 @@ for (const migration of later) {
   if (!existsSync(file)) {
     continue;
   }
-  const hits = withoutComments(readFileSync(file, "utf8")).match(GRANT_TABLES) ?? [];
+  const sql = readFileSync(file, "utf8");
+  const hits = withoutComments(sql).match(GRANT_TABLES) ?? [];
   if (hits.length > 0) {
-    failures.push(`${migration}  écrit des droits : ${[...new Set(hits)].join(", ")}`);
+    const masked = maskedComments(sql);
+    const first = masked.search(GRANT_TABLES);
+    failures.push({
+      file,
+      line: first < 0 ? undefined : lineAt(masked, first),
+      message: `écrit des droits : ${[...new Set(hits)].join(", ")}`,
+    });
   }
 }
 
 if (failures.length > 0) {
-  console.error("\n✗ no-role-grants-in-migrations\n");
+  console.error(`\n${FAIL} no-role-grants-in-migrations\n`);
   for (const failure of failures) {
-    console.error(`  ${failure}`);
+    flag(failure);
   }
   console.error(
     '\n  Une migration ajoute une ressource (`ALTER TYPE "StaffResource" ADD VALUE`), jamais\n' +
@@ -99,6 +114,6 @@ if (failures.length > 0) {
 }
 
 console.log(
-  `✓ no-role-grants-in-migrations : ${String(later.length)} migration(s) après la bascule,\n` +
+  `${OK} no-role-grants-in-migrations : ${String(later.length)} migration(s) après la bascule,\n` +
     `  aucune n'écrit de droit ; ${SWITCHOVER} reste la seule exception.`,
 );

@@ -1,6 +1,7 @@
 // node --test dev-toolbox/__tests__/lint-runner.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -12,6 +13,8 @@ import {
   loadGates,
   loadTools,
   malformedGates,
+  failureAnnotation,
+  failureNote,
   summary,
 } from "../../lint/lib/catalogue.mjs";
 import { ignoredPath } from "../../lint/lib/watch.mjs";
@@ -27,7 +30,10 @@ const gate = (name, watch, script = `dev-toolbox/gates/${name}.mjs`) => ({
 });
 
 test("le catalogue réel est complet : chaque porte a nom, script, holds, since, watch", () => {
-  assert.deepEqual(malformedGates(loadGates(ROOT)), []);
+  assert.deepEqual(
+    malformedGates(loadGates(ROOT), (path) => existsSync(`${ROOT}/${path}`)),
+    [],
+  );
 });
 
 test("le catalogue réel : chaque outil a un nom, une commande et une phrase", () => {
@@ -127,4 +133,40 @@ test("une porte qui demande une base tourne par défaut, et s'écarte seulement 
     run: [plain],
     skipped: [withDb],
   });
+});
+
+test("refuse une doc qui n'existe pas, accepte une porte sans doc", () => {
+  const base = {
+    script: "x.mjs",
+    holds: "une règle assez longue",
+    since: "2026-12-05",
+    watch: ["**"],
+  };
+  const problems = malformedGates(
+    [
+      { name: "a", ...base, doc: "nulle-part/absente.md" },
+      { name: "b", ...base },
+    ],
+    () => false,
+  );
+  assert.deepEqual(problems.length, 1);
+  assert.match(problems[0], /› a : `doc` nomme un fichier qui n'existe pas/);
+});
+
+test("sous une porte rouge : la règle, la doc si elle en a une, la commande", () => {
+  const gate = {
+    name: "price-door",
+    holds: "Un prix se demande par la porte.",
+    doc: "nulle-part/x.md",
+  };
+  const note = failureNote(gate);
+  assert.match(note, /règle {4}: Un prix se demande par la porte\./);
+  assert.match(note, /doc {6}: nulle-part\/x\.md/);
+  assert.match(note, /relancer : pnpm gate price-door/);
+  assert.doesNotMatch(failureNote({ ...gate, doc: undefined }), /doc/);
+});
+
+test("l'annotation GitHub échappe ce qui couperait la commande", () => {
+  const line = failureAnnotation({ name: "a", holds: "100% sûr\nsur deux lignes" });
+  assert.equal(line, "::error title=porte a::100%25 sûr%0Asur deux lignes — pnpm gate a");
 });

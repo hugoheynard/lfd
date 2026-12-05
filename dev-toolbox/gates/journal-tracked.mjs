@@ -84,6 +84,8 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
+import { FAIL, flag, lineAt } from "./lib/report.mjs";
+
 const ROOT = process.cwd();
 const SRC = join(ROOT, "apps", "lfd-api", "src");
 const SKIP_DIRS = new Set(["__tests__", "node_modules", "dist", "client"]);
@@ -706,12 +708,16 @@ function auditCardPaymentServices() {
     checked += 1;
     if (!existsSync(join(SRC, file))) {
       offenders.push({
-        file,
+        file: join("apps", "lfd-api", "src", file),
         handler: name,
         missing: ["le fichier déclaré dans CARD_PAYMENT_SERVICES"],
       });
     } else if (!cardPaymentServiceJournals(name)) {
-      offenders.push({ file, handler: name, missing: ["journal.append sous uow.run"] });
+      offenders.push({
+        file: join("apps", "lfd-api", "src", file),
+        handler: name,
+        missing: ["journal.append sous uow.run"],
+      });
     }
   }
 }
@@ -812,7 +818,12 @@ for (const zone of ZONES) {
         if (head.includes("@sans-journal")) {
           excused += 1;
         } else if (!verdict.traced) {
-          offenders.push({ file: relative(ROOT, file), handler, missing: verdict.missing });
+          offenders.push({
+            file: relative(ROOT, file),
+            line: lineAt(source, index),
+            handler,
+            missing: verdict.missing,
+          });
         }
       }
       index = source.indexOf("@CommandHandler(", index + 1);
@@ -823,13 +834,16 @@ for (const zone of ZONES) {
 auditCardPaymentServices();
 
 if (offenders.length > 0) {
-  console.error("\n✖ Handlers qui écrivent SANS journaliser :\n");
+  console.error(`\n${FAIL} Handlers qui écrivent SANS journaliser :\n`);
   for (const offender of offenders) {
-    console.error(`  ${offender.handler} — manque ${offender.missing.join(" + ")}`);
-    console.error(`    ${offender.file}\n`);
+    flag({
+      file: offender.file,
+      line: offender.line,
+      message: `${offender.handler} — manque ${offender.missing.join(" + ")}`,
+    });
   }
   console.error(
-    "Un handler qui écrit sans trace ne se voit nulle part : tsc est content,\n" +
+    "\nUn handler qui écrit sans trace ne se voit nulle part : tsc est content,\n" +
       "les tests passent, l'écran fonctionne. Ça se découvre le jour où l'on\n" +
       "demande « qui a changé ça » — et ce jour-là, le blanc ne se comble plus.\n\n" +
       "Soit il journalise — le journal de son bloc + `UnitOfWork`,\n" +

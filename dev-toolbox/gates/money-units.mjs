@@ -405,7 +405,7 @@ let failed = false;
 
 if (stray.length > 0) {
   failed = true;
-  console.error("\n❌ Un montant en centimes dérivé d'un prix en millicentimes :\n");
+  console.error("\n✗ Un montant en centimes dérivé d'un prix en millicentimes :\n");
   for (const where of stray.sort()) {
     console.error(`   ${where}`);
   }
@@ -418,7 +418,7 @@ if (stray.length > 0) {
 
 if (lying.length > 0) {
   failed = true;
-  console.error("\n❌ Un commentaire qui promet des centimes sur un champ en millicentimes :\n");
+  console.error("\n✗ Un commentaire qui promet des centimes sur un champ en millicentimes :\n");
   for (const where of lying.sort()) {
     console.error(`   ${where}`);
   }
@@ -431,7 +431,7 @@ if (lying.length > 0) {
 
 if (cleaned.length > 0) {
   failed = true;
-  console.error("\n❌ Sites nettoyés, encore inscrits à la dette :\n");
+  console.error("\n✗ Sites nettoyés, encore inscrits à la dette :\n");
   for (const key of cleaned.sort()) {
     console.error(`   ${key}`);
   }
