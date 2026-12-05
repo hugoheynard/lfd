@@ -1,7 +1,9 @@
 # Plan — les commandes à zéro se facturent, les offertes se corrigent
 
-> 📝 **Plan à valider par Hugo** (écrit le 2026-11-30, v2 après `vitruve`). Aucune ligne n'est
-> bâtie. Il touche la facturation (ce qui entre dans la facture du mois) :
+> 📝 **Plan à valider par Hugo** (écrit le 2026-11-30, v8 le 2026-12-05 après
+> les réponses de Hugo et les contradictions des v3 à v7, sans bloquant à
+> la relecture de la v8 ; chemins cités revérifiés le 2026-12-05). Aucune ligne
+> n'est bâtie. Il touche la facturation (ce qui entre dans la facture du mois) :
 > il passe par `vitruve` avant Hugo (CLAUDE.md, § 9 bis).
 >
 > Décisions de Hugo le 2026-11-30 :
@@ -14,6 +16,24 @@
 >   parti doit être juste ;
 > - une commande **interne** (nos restaurants) se refacture : elle se corrige
 >   et se pointe.
+>
+> Décisions de Hugo le 2026-12-05 :
+>
+> - **les internes se pointent** : pointer, c'est d'abord corriger l'absence
+>   des gestes d'acheminement (ce qui est parti l'a-t-il été ?), et ça vaut
+>   pour toute commande qui est partie, refacturée chez nous ou non ;
+> - **une facture à total nul s'émet** dès qu'elle porte des commandes : une
+>   vente ramenée à zéro par une remise ou un bon de fidélité est une vente,
+>   et sa facture prend un numéro légitimement. Sans commande, pas de
+>   facture — ce qui est déjà le cas ;
+> - une commande à zéro par un bon de fidélité **ne se corrige pas** pour
+>   l'instant ;
+> - une facture à zéro est **« rien à payer »** : ni échéance ni moyen,
+>   « rien à régler » dès l'émission, et l'avoir à zéro devient permis pour
+>   l'annuler (§ 2.4) ;
+> - Chorus : **la question part au cabinet** ; d'ici sa réponse, une facture
+>   à zéro d'un acheteur public se dépose comme les autres ;
+> - le pointage des internes est **un geste à part**, dernier lot (§ 2.3).
 
 # Partie 1 — En simple
 
@@ -25,7 +45,7 @@ qu'**une** sorte de commande, la commande au compte à montant positif.
 | au compte, montant positif | oui                     | oui                     | oui                                                   |
 | au compte, **à zéro**      | **non → oui**           | **non → oui**           | **non → oui**                                         |
 | **offerte**                | non (inchangé)          | non (« pas concernée ») | **non → oui**, sans aucun effet d'argent              |
-| **interne** (restaurant)   | non (son récapitulatif) | à trancher (§ 2.3)      | **non → oui** ; le récapitulatif se réémet            |
+| **interne** (restaurant)   | non (son récapitulatif) | **non → oui**           | **non → oui** ; le récapitulatif se réémet            |
 | payée par carte, caisse    | non (inchangé)          | non (inchangé)          | non (inchangé)                                        |
 
 ```mermaid
@@ -42,7 +62,7 @@ flowchart LR
 ## 1. Ce qui bloque (vérifié le 2026-11-30)
 
 - **La facture** : `accountOrderWhere()`
-  (`accounting/infrastructure/billable-order-criterion.ts:150-157`) exige
+  (`accounting/infrastructure/billable-order-criterion.ts:152-159`) exige
   `totalCents > 0`. Ce n'est pas une optimisation : `Order.deferPayment()`
   passe **toute** commande à zéro en `not_required`, terme ou pas (commentaire
   l. 65-68). Le filtre est la traduction SQL du régime `account` de
@@ -72,7 +92,7 @@ serait acceptée en silence et prélevée (`revisionOf`,
 
 - **Une colonne** `orders.intended_settlement` (`account` | `card`), posée à
   la passation par le résultat de `requiresCardFor`, comme `settlement_venue`
-  l'est déjà (`order.ts:142-143`). Migration **additive**, nullable.
+  l'est déjà (`order.ts:146`, posé `:569`). Migration **additive**, nullable.
 - **Le régime** : `not_required`, total nul et `intended_settlement =
 'account'` → `account` ; sinon `free` comme aujourd'hui.
 - **Pas de rétroactivité** : une commande d'avant la colonne (`NULL`) reste
@@ -81,39 +101,161 @@ serait acceptée en silence et prélevée (`revisionOf`,
   la commande était **voulue** au compte.
 
 **La facture.** `accountOrderWhere`
-(`billable-order-criterion.ts:150-157`) perd `totalCents > 0`, mais gagne
+(`billable-order-criterion.ts:152-159`) perd `totalCents > 0`, mais gagne
 **explicitement** ce que ce filtre écartait sans le dire : `offerNature: null`
 (les offertes et les internes sont à 0, `orders_offered_is_free`) et
 `settlementVenue ≠ shop_till`, et lit `intended_settlement = 'account'` pour
-un total nul. Ses **neuf** lecteurs (la facture, l'aperçu et la constitution
-du lot, l'état d'encaissement, la clôture du cycle, le dossier, l'historique
-du payeur, les livraisons non confirmées, les bons non facturés, la
-procédure) se relisent un par un, avec un test chacun.
+un total nul. Ses lecteurs — **quinze fichiers** hors tests citent `accountOrderWhere` ou ses
+dérivés `billableOrderWhere`, `unsettledWhere` (sans appelant),
+`billableSinceWhere`, critère compris (compté par `vitruve` le 2026-12-05 ;
+à recompter au bâti) — se relisent un par un, avec un test chacun. Parmi
+eux : la facture du mois (`prisma-monthly-invoicing.reader.ts`), les
+candidats et la constitution du lot (`prisma-collection-candidates.reader.ts`,
+`prisma-order-collection.repository.ts`), `prisma-billable-orders.reader.ts`,
+`invoicing-base.reading.ts`, le relevé du cycle
+(`prisma-cycle-orders.reader.ts`), le dossier, l'historique du payeur, les
+livraisons non confirmées, les bons non facturés, la procédure.
+`pending-order-cycle.ts` ne le cite qu'en commentaire : il n'est pas un
+lecteur.
 
-**Le prélèvement.** Une facture à zéro **ne se prélève pas**, et ça se dit à
-la **lecture** : l'assiette du lot écarte les factures à total nul. Sinon
-`CollectionNotice.fresh` (`collection-notice.ts:161`) et
-`bank-collection-limits.ts:62` lèvent sur un montant nul, et tout le lot
-tombe. Un test le prouve.
+**Le prélèvement : un état, pas une absence** (décidé par Hugo le
+2026-12-05). Écarter le bon à zéro « à la lecture » échoue (§ 8) : chaque
+lecteur interprète l'absence de ligne `order_collection` à sa façon. Le bon à
+zéro reçoit donc **une ligne `order_collection` à l'état `nothing_due`**,
+`amount_cents = 0`, écrite **dans la transaction de l'émission** de sa
+facture (là où la facture lie ses bons).
 
-**Une facture entièrement à zéro ne s'émet pas** (décidé par Hugo le
-2026-11-30) : elle consommerait un numéro de la séquence de l'entité, qui ne
-peut pas avoir de trou. L'émission se tait pour ce payeur, et l'issue du
-mois le dit (« rien à facturer : toutes ses commandes sont à zéro ») ; ses
-bons à zéro restent pointés et visibles dans le dossier.
+- **Un seul critère de « zéro »** : le montant facturable — `billable_total_cents`
+  une fois le bon soldé, `total_cents` avant. Le même partout : l'émission,
+  les gestes, le relevé du cycle. Un bon à total positif mais à facturable
+  nul (tout retourné, rien remis) **est** un bon à zéro.
+- **L'agrégat porte la transition vers zéro.** Aujourd'hui seul le CHECK
+  refuse un montant nul (`OrderCollection.due`, `order-collection.ts:68`, ne
+  valide rien). `due`, `closedAtCancellation`, `revalue` et
+  `alignOnSettlement` gagnent un garde « montant > 0 ». Une **seule** voie
+  mène à zéro : `OrderCollection.nothingDue(orderId)` (fabrique, bon sans
+  ligne) et `collection.becomeNothingDue()` (transition depuis **toute ligne
+  ouverte**, `due` ou `excluded` — y compris une `due` rendue par `release`,
+  `releaseRejected` ou `represent`, `order-collection.ts:151-186`). Aucune
+  ligne n'est supprimée (§ 3 de CLAUDE.md) : la ligne change d'état et son
+  montant passe à 0 ; le passage depuis `excluded` remet `exclusion_reason`
+  à null (`excluded_has_reason`). `nothing_due` est terminal : toute transition depuis
+  lui lève (« Cette commande n'a rien à régler : son montant facturable est
+  nul. »).
+- **Qui appelle la transition** : la révision vers zéro
+  (`account-order-revaluing.ts:28`, appelée par
+  `order-revision-recording.ts:72`) et le solde à zéro
+  (`order-billing-closer.ts:217`, dont le `catch` de `:195` n'a alors plus
+  rien à avaler) appellent `becomeNothingDue()` au lieu de `revalue(0)` /
+  `alignOnSettlement(0)`. Une révision qui remonterait un bon `nothing_due`
+  au-dessus de zéro est refusée par le terminal (le message dit d'annuler et
+  de repasser la commande). **Ces deux appelants sont défensifs** (vérifié
+  par `vitruve` le 2026-12-05) : une ligne ouverte n'existe que pour un bon
+  déjà facturé, et la facture refuse en amont la révision
+  (`engagementFrom` lit `invoiced` d'abord, `account-order-engaging.ts:64-70`)
+  et gèle le solde (`orders_billable_frozen`). Leurs tests sont des tests
+  d'agrégat, pas des parcours. L'annulation d'un bon à zéro **sans ligne** n'en
+  écrit pas (`order-cancellation.service.ts:284-287`) ; avec une ligne
+  `nothing_due`, elle la laisse. Un test par chemin.
+- **L'écrivain à l'émission** : la méthode partagée
+  `OrderInvoiceRequests.invoice` (`order-invoice-requests.ts:96-104`), que
+  prennent **les trois** émetteurs — mensuel
+  (`issue-monthly-invoices.handler.ts:261`), devis de période
+  (`period-quote-invoicing.ts:99`), carte (`issue-card-invoice.handler.ts:108`).
+  Elle reçoit un paramètre explicite `collection: 'account' | 'none'` ; la
+  carte passe `none` et n'écrit rien ; le mensuel et le devis de période
+  passent `account`. L'écrivain ne connaît aujourd'hui que des références
+  (`CitedOrder`, `guarded-order-references.ts:42`) : il **relit dans la
+  transaction**, dans son bloc, le montant facturable de chaque bon cité
+  (critère unique) plutôt que d'ajouter un montant à `CitedOrder` que trois
+  émetteurs devraient porter. Le devis de période
+  (`period-quote-invoicing.ts:80-104`) facture `liveOrdersOf`, peut-être
+  avant le solde : un bon à zéro y est jugé sur `total_cents` ; **à vérifier
+  au bâti** que `orders_billable_frozen` gèle aussi ces bons — sinon un
+  solde postérieur positif sur une ligne `nothing_due` terminale serait
+  refusé par l'agrégat, et le refus doit nommer le cas. Pour `account`, chaque bon à facturable
+  nul passe par l'agrégat — `nothingDue()` sans ligne, `becomeNothingDue()`
+  avec une ligne ouverte, rien s'il est déjà `nothing_due` — **jamais** un
+  `upsert` brut qui écraserait une ligne
+  (`prisma-order-collection.repository.ts:63-68`). Même transaction que la
+  facture (à vérifier au bâti : une transaction par payeur,
+  `issue-monthly-invoices.handler.ts:89`). Jamais `link()`, que l'avoir
+  emprunte aussi (`:114`).
+- **Deux migrations, dans cet ordre** : la valeur `nothing_due` à l'enum
+  (`collection.prisma:33-45`), puis le CHECK `order_collection_amount`
+  (`20261005140000_le_lot_de_prelevement_fige`, l. 122) supprimé et reposé en
+  `amount_cents > 0 OR (state = 'nothing_due' AND amount_cents = 0)` —
+  Postgres refuse d'employer une valeur d'enum dans la transaction qui
+  l'ajoute (`20261112170000_la_commande_reglee_par_virement/migration.sql:9`).
+- **L'assemblage du lot** (`collection-assembly.ts:263-265`) compare au
+  nombre de bons **à prélever** : `CollectableInvoice`
+  (`prisma-collection-candidates.reader.ts:228-229`) gagne
+  `collectableOrderIds` (bons hors `nothing_due`), lu par `invoicesOf`.
+  Une facture mixte (50 € + 0 €) part au lot pour 50 €. `collectionOf`
+  (`collection-batch-building.ts:102-104`) ne voit jamais un bon à zéro.
+- **L'imputation d'un virement** (`record-bank-transfer.handler.ts:175-181`)
+  parcourt les bons de la facture et **saute** ceux à `nothing_due` ;
+  `settleByTransfer` n'est appelé que sur les autres. Test : virement de
+  50 € sur la facture mixte, imputé.
+- **Les traces du virement ignorent `nothing_due`** :
+  `PAYER_MOVED_TO_TRANSFER_OF_INVOICE_I` (`transfer-trace.sql.ts:31-35`, lu
+  par `prisma-unpaid-transfer-invoices.reader.ts:125` et
+  `prisma-transfer-invoices.reader.ts:48`) admet `nothing_due` à côté de
+  `due` et `excluded` ; le contrôle de cohérence
+  (`prisma-bank-transfer-trace.reader.ts:72-75`,
+  `bank-transfer-consistency.ts:109-111,164-166`) et l'outil
+  `prisma-transfer-settlement-dry-run.ts:64-73` (`tornInvoices`) ne comptent
+  que les bons hors `nothing_due`. Test : facture mixte d'un payeur **passé
+  au virement**, relancée, imputable, imputée, sans écart
+  `allocation_order_not_settled`.
+- **« Bloquée » ne voit pas `nothing_due`** : `blockedOf`
+  (`prisma-invoice-settlement-facts.reader.ts:116-124`) gagne
+  `AND oc.state <> 'nothing_due'`. Test : la facture mixte reste
+  `collection_planned` avant le lot, pas `processing`.
+- **Les gestes sur un bon à zéro** : « régler autrement »
+  (`settle-order-otherwise.handler.ts:43-46`) et l'imputation
+  (`record-bank-transfer.handler.ts:177-179`) lisent d'abord le montant
+  facturable du bon (le critère unique) ; à zéro, ils lèvent `NothingDueOrderError` (`BusinessError`, le
+  message ci-dessus) **avant** `load`, au lieu du 404 actuel. Test sur
+  chacun.
+- **L'engagement** (`account-order-engaging.ts:69-93`) gagne un cas
+  `nothing_due` explicite au lieu du `default` → `free`.
+- **Le relevé du cycle** (`prisma-cycle-orders.reader.ts:71-87`) lit l'état ;
+  un bon à zéro **pas encore facturé** (sans ligne) s'y lit aussi
+  `nothing_due` d'après le critère unique, pas « à prélever » (l. 86, `?? "due"`).
+  `OrderCollectionStateView` (`cycle-statement.ts:88`) gagne `nothing_due`,
+  lu en `Record` exhaustif par le back-office (`cycle-statement-card.ts:230`), libellés dans
+  `packages/contracts/src/collection-batch.ts:81` (même commit)
+  : **contrat servi, deux déploiements** (N0 puis Z1). Le journal du
+  back-office (`accounting-values.ts:73-74`) gagne le libellé.
+- **Après un avoir à zéro**, le bon reste `nothing_due` et reste lié à sa
+  facture (`invoice_order_invoiced_once`, `20261008190000…:105-110`) : une
+  refacturation sera un geste explicite, futur, qui devra relâcher cet
+  index, remplacer la ligne `nothing_due` **et** défaire le gel des montants
+  (`orders_billable_frozen`, `20261025160000…:51-52`, qui voit la ligne).
+  Irréversible
+  aujourd'hui, comme tout bon facturé puis annulé par avoir.
+- **Au bâti** : un `grep` exhaustif de `order_collection.state` et
+  `OrderCollectionState` (SQL brut compris) avant d'écrire, chaque lecteur
+  relu ; et la ligne `nothing_due` éprouvée en e2e contre les CHECK
+  `order_collection_in_a_line_or_returned`, `excluded_has_reason`, `settled_is_signed`
+  et le déclencheur `orders_billable_frozen`.
 
-**Le bon de fidélité.** `termsRefusalOf` (`shortfall-decidability.ts:79-81`)
+**Les relances** : la facture `nothing_due` sort des impayés au virement
+(§ 2.4).
+
+**Le bon de fidélité.** `termsRefusalOf` (`shortfall-decidability.ts`)
 refuse toute correction d'un bon qui porte un bon de fidélité (motif
 `voucher`) ; changer le régime ne lève pas ce refus. Une commande à zéro
-**par un bon de fidélité** reste donc **non corrigible** dans ce plan ; elle
-se facture et se pointe. Lever ce refus est un autre chantier (la remise du
-bon de fidélité à répartir après correction).
+**par un bon de fidélité** reste **non corrigible** (décidé par Hugo le
+2026-12-05) ; elle se facture et se pointe. Lever ce refus est un autre
+chantier (la remise du bon de fidélité à répartir après correction).
 
 **Les lecteurs de `free`** à relire dans le lot : la révision, l'annulation
 (`order-cancellation*.ts`, `customer-cancellability.ts`), les courriels
 (`mail-templates.ts`, `order-cancelled-mail.ts`), les contrats
 (`order-sheet.ts`), le rendu des documents (`packages/mailer`). Le `kind:
-"free"` de l'engagement (`order-budget-commitment.ts:95`) est **un autre
+"free"` de l'engagement (`orders/domain/entities/order-budget-commitment.ts`) est **un autre
 mot** : il ne change pas.
 
 ### 2.2 Les offertes se corrigent, sans argent
@@ -123,7 +265,7 @@ mot** : il ne change pas.
   remis se corrige, une nouvelle version figée le dit, le geste reste une
   **proposition validée à deux**.
 - **Le complément d'une offerte** ne peut pas naître par `Order.supplement` :
-  il lève sur un total nul (`order.ts:240-243`), et une offerte exige cinq
+  il lève sur un total nul (`order.ts:245`), et une offerte exige cinq
   colonnes que la fabrique ne pose pas (`orders_offer_together` : la note
   d'offre, le total et la TVA offerts, leurs parts, la notification). Il faut
   une fabrique **`Order.offeredSupplement`** qui recopie l'offre de l'origine
@@ -133,27 +275,129 @@ mot** : il ne change pas.
   **recalcule** sur la nouvelle version du bon, dans la même transaction. Utile
   au régime fiscal des cadeaux (à confirmer par le cabinet).
 
-### 2.3 Les internes se corrigent ; le pointage reste à trancher
+### 2.3 Les internes se corrigent et se pointent
 
 - Les juges admettent `in_house`, comme `offered` : sans argent.
 - **Le récapitulatif** sait déjà réémettre un BL révisé après coup
   (`restaurants-maison.md`, § 3 : `content_version` au-delà de la figée,
   « Réémettre » fabrique un rectificatif) : rien à bâtir.
-- **Le pointage d'une interne** : la refacturation se fait **hors du
-  système** (`restaurants-maison.md`, § 4). Pointer une commande interne ne
-  retiendrait aucune facture. Proposé : elle n'est pas pointée, mais n'est
-  pas non plus « pas concernée » : son récapitulatif est son contrôle. À
-  trancher par Hugo.
+- **Le pointage d'une interne** (décidé par Hugo le 2026-12-05) : elle se
+  pointe. Pointer, c'est d'abord constater que ce qui est parti est parti —
+  corriger l'absence des gestes d'acheminement. La refacturation reste
+  **hors du système** (`restaurants-maison.md`, § 4).
+- **Un geste à part, pas l'assiette de facturation.** Le pointage
+  d'aujourd'hui est tout entier rangé par payeur : la lecture
+  (`PrismaClosureBoardReader.ordersBetween` → `readInvoicingBase`,
+  `prisma-closure-board.reader.ts:24-38`) comme le geste
+  (`PointOrdersHandler` relit par `PointableOrdersReader.amongIds` →
+  `readInvoicingBaseAmong`, filtré par `accountOrderWhere()` ; il exige un
+  `payerCompanyId`, l. 105-110, juge contre les suivis de facturation, l. 143,
+  et publie `OrdersPointedEvent({payer}, closesAt, …)`, l. 114-119). Une
+  interne y serait « introuvable », et l'y faire entrer la ferait facturer.
+- Le lot **I** bâtit donc « pointer les commandes d'un restaurant » : sa
+  lecture (un port étroit, distinct des deux que `PrismaClosureBoardReader`
+  implémente), son geste, son fait (`in_house_orders.pointed`, par
+  restaurant et fenêtre, sans clôture de facturation), son écran rangé à
+  part dans le pointage. Il n'emprunte ni `readInvoicingBase` ni
+  `PointOrdersHandler`. Sa conception détaillée s'écrit à l'ouverture du lot.
+- **Les livraisons non confirmées** (`prisma-unconfirmed-deliveries.reader.ts:43-44`,
+  surface staff par société) ne changent pas de forme : les internes non
+  pointées sont lues par le lot I, dans son propre écran.
+
+### 2.4 Une facture « rien à payer »
+
+Le bloc `invoicing` suppose aujourd'hui que toute facture du mois a une
+échéance et un moyen (relu par `vitruve` le 2026-12-05) : `Invoice.issue`
+exige `dueOn` (`invoicing/invoice/domain/entities/invoice.ts:54,142`), et
+`dueOn === null` y signifie « avoir » (`public-invoice-due.ts:17`,
+`facturx-mentions.ts:49,56`) ; `monthly-invoice-issuance.ts:79,86,133` pose
+mandat ou virement et une échéance à toute facture ; l'état d'encaissement
+(`accounting/domain/services/invoice-settlement.ts:96-115`) n'a aucune
+branche « total nul ».
+
+- **Une colonne `invoice.nothing_due`** (booléen, défaut `false`, migration
+  additive), pas une forme du JSON `payment_means` : `invoiceCollectionMeansOf`
+  (`accounting/infrastructure/invoice-collection-means.ts:17-21`) lit tout ce
+  qui n'est pas un moyen 58 lisible — `NULL` compris — comme du
+  prélèvement, et une facture sans moyen entrerait au lot. Un CHECK tient
+  `nothing_due ⇒ total TTC = 0 ∧ due_on IS NULL ∧ payment_means IS NULL ∧
+type = 380`. **Le canal** : l'émission vit dans `lafoliecoffee`
+  (`monthly-invoice-issuance.ts:70-122`, qui bâtit l'`OrderInvoiceRequest`),
+  l'invariant dans `invoicing` ; `nothing_due` traverse donc
+  `invoicing/channels/requests/invoices.ts` (la demande), la lecture
+  `channels/readings/invoice-headers` (que lit `invoiceCollectionMeansOf`,
+  `prisma-collection-candidates.reader.ts:219,230`) et les
+  `InvoiceSettlementFacts` de `settlementOf` — jamais une lecture Prisma
+  de `public.invoice` depuis `lafoliecoffee` (`lint:prisma-model-ownership`).
+  Les **31 fichiers** qui lisent `paymentMeans` ou
+  `invoicePaymentMeansSchema` (compté par `vitruve` le 2026-12-05) se
+  relisent ; `invoiceCollectionMeansOf` lit `nothing_due` d'abord.
+- **`Invoice.issue`** accepte `nothing_due` si et seulement si le TTC est
+  nul, et refuse alors échéance et moyen. **L'émission du mois** le pose au
+  lieu du mandat ou du virement quand le total du payeur est nul.
+- **« Pas d'échéance » cesse de vouloir dire « avoir »** : chaque lecteur de
+  `dueOn === null` lit le type (380/381) ou `nothing_due` — l'avis
+  (`invoice-notice-wording.ts:47`, qui sinon ne partirait pas), les mentions
+  Factur-X (`facturx-mentions.ts:49,56`, « Avoir : sans échéance »),
+  `public-invoice-due.ts:17`, les impayés au virement
+  (`prisma-unpaid-transfer-invoices.reader.ts:136`), l'état
+  (`invoice-settlement.ts:113`), et ceux qui propagent `null`
+  (`prisma-monthly-invoices.reader.ts:212`, `monthly-issued-invoices.ts:73`).
+  **Non-régression** : un test par lecteur sur un avoir réel (rendu, avis,
+  état) inchangé, octet pour octet pour le Factur-X d'un avoir.
+- **L'état d'encaissement** : un état neuf **`nothing_due`** (« rien à
+  régler »), pas `settled` — dans le code, « soldé » veut déjà dire
+  `billable_total_cents` posé (`billable-order-criterion.ts:5-15`). Il
+  sort des impayés au virement et des relances. Le contrat servi
+  `MyInvoiceSettlementStatus` (`packages/contracts/src/my-issued-invoices.ts:36-46`)
+  est lu en `Record` exhaustif par la boutique seule
+  (`mes-factures/invoice-format.ts:54,86`, `invoice-dialog.ts:54`) : **deux
+  déploiements** (§ 0) — d'abord le contrat et la boutique qui savent dire
+  « rien à régler », ensuite l'API qui l'envoie. Le « montant dû » du
+  registre (`my-invoices-ledger.ts:32-37`, ensemble `DUE`) n'inclut pas
+  `nothing_due` : un test. Le back-office, lui, lit l'état des **bons**
+  (§ 2.1, relevé du cycle), pas celui de la facture.
+- **Les documents** : l'avis (`invoice-notice-wording.ts:47-56`) et le PDF
+  (`invoice-pdf-summary.ts:173`) disent « Net à payer : 0 € — rien à
+  régler » ; le Factur-X (`facturx-settlement.ts:69-110`) n'écrit ni moyen,
+  ni IBAN, ni RUM, ni échéance. Conformité EN 16931 (BR-CO à net nul)
+  **vérifiée au validateur avant de bâtir le rendu** — non vérifiée à ce
+  jour.
+- **Chorus** (décidé par Hugo le 2026-12-05) : la question part au cabinet —
+  le dépôt est une obligation envers l'acheteur public, pas une modalité de
+  paiement. D'ici sa réponse, une facture `nothing_due` d'un acheteur public
+  **se dépose comme les autres** ; aucun filtre dans
+  `prisma-chorus-invoices.reader.ts`.
+- **Le geste de sortie** : `assertWithinCorrected` (`invoice-invariants.ts:118`)
+  refuse un avoir nul ; l'avoir **à zéro** devient permis contre une facture
+  `nothing_due`, et seulement elle.
+- **Irréversible, deux fois** : la facture à zéro consomme un numéro ; si
+  elle était une erreur, l'avoir à zéro en consomme un second. Deux pièces
+  définitives, sans argent, pour une facture qui ne devait rien (accepté par
+  Hugo le 2026-12-05).
+- **Les exports** : l'export des ventes et l'export comptable (VE3, plan
+  d'une autre session) acceptent une facture et des ventes à zéro ; un test
+  chacun, à coordonner avec VE3.
 
 ## 3. Lots
 
-| Lot | Contenu                                                                                        | Touche           |
-| --- | ---------------------------------------------------------------------------------------------- | ---------------- |
-| Z1  | Le régime « au compte à zéro » (le point du § 2.1 tranché d'abord), la facture, le prélèvement | API, contrats    |
-| Z2  | Le pointage et les clôtures suivent                                                            | API, back-office |
-| O1  | Les juges admettent `offered` et `in_house`, sans argent ; le complément offert                | API              |
-| O2  | Les dialogues : le récapitulatif d'une offerte ou d'une interne                                | back-office      |
-| D   | La doc d'état (`le-pointage-et-les-rattrapages.md`, `restaurants-maison.md`) ; ce plan retiré  | doc              |
+| Lot | Contenu                                                                                                                                                                      | Touche                          |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| N0  | Les contrats et les fronts savent dire « rien à régler » : `MyInvoiceSettlementStatus` (boutique), `OrderCollectionStateView` (relevé du cycle, back-office) — déploiement 1 | contrats, boutique, back-office |
+| N1  | La facture `nothing_due` (§ 2.4) : colonne, émission, lecteurs de `dueOn === null`, état, documents, avoir à 0                                                               | `invoicing`, `accounting`       |
+| Z1  | Le régime « au compte à zéro » (colonne figée), le critère et ses lecteurs, l'état `nothing_due` des bons (migration, agrégat, assemblage, gestes), les exports              | API, contrats                   |
+| Z2  | Le pointage et les clôtures suivent                                                                                                                                          | API, back-office                |
+| O1  | Les juges admettent `offered` et `in_house`, sans argent ; le complément offert                                                                                              | API                             |
+| O2  | Les dialogues : le récapitulatif d'une offerte ou d'une interne                                                                                                              | back-office                     |
+| I   | Pointer les commandes d'un restaurant (§ 2.3), conçu à son ouverture                                                                                                         | API, back-office                |
+| D   | La doc d'état ; ce plan retiré                                                                                                                                               | doc                             |
+
+N0 précède N1 (contrat étendu avant d'être servi). N1 précède Z1 : sans lui,
+la première commande à zéro facturée produirait une facture lue comme un
+prélèvement. **N1 touche des pièces réelles** — le sens de « pas
+d'échéance » pour les avoirs, `assertWithinCorrected` — d'où ses tests de
+non-régression avoir par avoir ; il ne produit aucune facture `nothing_due`
+tant que Z1 n'est pas déployé.
 
 Tests aux trois niveaux : le régime (domaine), les juges (handler), e2e —
 une commande au compte à zéro facturée et non prélevée ; une offerte dont le
@@ -162,10 +406,7 @@ dont le récapitulatif se réémet.
 
 ## 4. Questions ouvertes
 
-1. **Le pointage d'une interne** (§ 2.3) : ni pointée ni « pas concernée » ?
-2. **Le bon de fidélité** : une commande à zéro par un bon de fidélité se
-   facture et se pointe, mais ne se corrige pas — d'accord pour le laisser à
-   un chantier à part ?
+Aucune (tranchées par Hugo le 2026-12-05, cf. l'en-tête).
 
 ## 5. Ce que `vitruve` a contredit (2026-11-30)
 
@@ -178,3 +419,68 @@ correction. Et : le critère écartait aussi les offertes sans le dire ; le lot
 lève sur un montant nul ; neuf lecteurs du critère, pas quatre ;
 rétroactivité ; la valeur offerte jamais recalculée ; un numéro de facture
 consommé à jamais.
+
+## 6. Ce que `vitruve` a contredit sur la v3 (2026-12-05)
+
+Trois bloquants : « aucune échéance, soldée à l'émission » n'avait pas de
+mécanisme dans `invoicing` (d'où le § 2.4) ; pointer une interne la faisait
+entrer dans l'assiette de facturation (d'où la seconde source, § 2.3) ;
+l'exclusion du lot était décrite sur les factures alors que le lot part des
+bons (résolu par la facture soldée et ses bons). Et : Chorus, l'avoir à zéro
+refusé, quatorze lecteurs et non neuf, les exports, des numéros de ligne
+périmés.
+
+## 7. Ce que `vitruve` a contredit sur la v4 (2026-12-05)
+
+Trois bloquants : « ses bons soldés » n'avait pas de forme en base (d'où le
+bon à zéro écarté à la lecture du lot) ; `nothing_due` sans lieu aurait été
+lu comme un prélèvement (d'où la colonne et son CHECK) ; le geste de
+pointage refusait une interne (d'où le lot I, geste à part). Et : le
+contrat servi des statuts, six lecteurs de `dueOn === null` et non trois,
+Chorus comme obligation légale, la double pièce de l'avoir à zéro, N1 qui
+touche des avoirs réels, « soldé » à deux sens.
+
+## 8. Ce que `vitruve` a contredit sur la v5 (2026-12-05)
+
+Écarter le bon à zéro « à la lecture » échouait trois fois : une facture
+mixte sortait du lot en silence (`collection-assembly.ts:263-265`), le
+relevé du cycle lisait l'absence comme « à prélever »
+(`prisma-cycle-orders.reader.ts`), et le repli `load` fabriquait `due(0)`
+que la base refuse (500 sur deux gestes). D'où l'état `nothing_due` sur la
+ligne d'encaissement du bon. Et : le canal `invoicing` à chiffrer dans N1,
+le back-office qui lit les bons et non la facture, le montant dû du
+registre, quinze lecteurs et non quatorze.
+
+## 9. Ce que `vitruve` a contredit sur la v6 (2026-12-05)
+
+Quatre bloquants : l'imputation d'un virement levait sur le bon
+`nothing_due` d'une facture mixte ; `blockedOf` passait la facture mixte en
+« en traitement » ; l'annulation d'un bon au compte à zéro écrivait une
+ligne `cancelled` à 0 (500) ; l'enum et le CHECK ne tiennent pas dans une
+même migration. Et : le garde de `due(0)` n'existait pas, l'écrivain n'était
+pas nommé (`link()` sert aussi l'avoir), `CollectableInvoice` n'avait pas
+l'information, les gestes rendaient un 404, le sort du bon après l'avoir.
+La frontière, elle, tient : `order_collection` et `link()` sont tous deux à
+`lafoliecoffee/accounting`.
+
+## 10. Ce que `vitruve` a contredit sur la v7 (2026-12-05)
+
+Trois bloquants : deux lecteurs en SQL brut des virements
+(`transfer-trace.sql.ts`, la cohérence des imputations) se trompaient sur une
+facture mixte ; « retirer une ligne `excluded` » était un DELETE sans
+mécanisme ni droit ; le garde de `revalue` refusait la révision vers zéro
+d'une ligne `due`. D'où la transition `becomeNothingDue()` depuis toute
+ligne ouverte, sans suppression. Et : le solde à facturable nul d'un bon
+positif, l'écrivain partagé par trois émetteurs (paramètre explicite), un
+critère de « zéro » unique, le gel des montants à défaire par une
+refacturation future.
+
+## 11. La relecture de la v8 (2026-12-05)
+
+**Aucun bloquant.** Une ligne dans un lot est `batched`, jamais `due` : la
+transition ne la touche pas. Le critère se lit dans `lafoliecoffee` seul. Le
+refus de la révision montante ne casse aucun parcours (un bon à zéro non
+facturé n'a pas de ligne). Corrigés : les deux appelants de la transition
+dits défensifs ; l'écrivain relit les montants dans sa transaction ; le
+devis de période passe `account`, son gel à vérifier au bâti ; le motif
+d'exclusion remis à null ; le nom du CHECK des lignes.
