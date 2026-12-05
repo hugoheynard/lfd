@@ -6,6 +6,11 @@
 > puis les droits du staff et l'index des auteurs sous un sujet `staff`. Rien
 > n'est bâti. Contredit par `vitruve` avant le bâti (§ 8).
 
+> 🟦 **Bâti et en production le 2026-12-05** (`9a523e7`, après une heure de
+> panne au premier déploiement : `pg` en dépendance de développement). Le
+> suivi de ce qui reste vit dans
+> [`les-lecteurs-du-staff.md`](les-lecteurs-du-staff.md).
+
 ## En bref
 
 **Aujourd'hui**, à chaque requête du back-office, l'API vérifie les droits de
