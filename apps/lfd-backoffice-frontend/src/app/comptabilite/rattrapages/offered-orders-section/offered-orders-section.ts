@@ -1,0 +1,96 @@
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import type { PointageOfferedOrderView } from '@lfd/contracts';
+import {
+  FoldBadgeComponent,
+  FoldDataTableCellDirective,
+  FoldDataTableComponent,
+  type FoldTableColumn,
+} from 'fold-ng';
+
+import { day, euros } from '../../invoice-dossier-format';
+import { draftMarksOf } from '../../pointage-wording';
+import { OrderAdjustmentGestures } from '../order-adjustment-gestures/order-adjustment-gestures';
+
+/** Une offerte telle que la table l'écrit : le gabarit n'indexe rien. */
+interface OfferedLine {
+  readonly order: PointageOfferedOrderView;
+  readonly orderId: string;
+  readonly orderNumber: string;
+  /** L'enseigne du payeur, sinon sa raison sociale. */
+  readonly client: string;
+  /** Le sous-compte qui a commandé, quand ce n'est pas le payeur. */
+  readonly site: string | null;
+  readonly received: string;
+  readonly value: string;
+  readonly draftMarks: readonly string[];
+}
+
+const COLUMNS: readonly FoldTableColumn[] = [
+  { key: 'client', label: 'Client' },
+  { key: 'received', label: 'Reçu le' },
+  { key: 'order', label: 'Bon' },
+  { key: 'value', label: 'Valeur offerte', numeric: true },
+  { key: 'actions', label: 'Rattrapages' },
+];
+
+/** Par client, puis par date de réception et numéro. */
+function linesOf(orders: readonly PointageOfferedOrderView[]): readonly OfferedLine[] {
+  return orders
+    .map((order) => ({
+      order,
+      orderId: order.orderId,
+      orderNumber: order.orderNumber,
+      client: order.payerTradeName ?? order.payerName,
+      site:
+        order.site === undefined || order.site === null
+          ? null
+          : (order.site.tradeName ?? order.site.legalName),
+      received: order.receivedOn === null ? '—' : day(order.receivedOn),
+      value: order.offeredValueCents === null ? '—' : euros(order.offeredValueCents),
+      draftMarks: draftMarksOf(order.draftGestures),
+    }))
+    .sort(
+      (a, b) =>
+        a.client.localeCompare(b.client) ||
+        (a.order.receivedOn ?? '').localeCompare(b.order.receivedOn ?? '') ||
+        a.orderNumber.localeCompare(b.orderNumber),
+    );
+}
+
+/**
+ * **Les offertes d'une clôture, sous leur client** (plan
+ * `plan-commandes-a-zero-et-offertes.md`, § 2.6) : à côté des factures, jamais
+ * dedans — ni facturées, ni pointées, ni comptées. Elles ne sont là que pour
+ * leurs gestes : « Corriger le livré », « Des articles en plus », « Un
+ * article remplacé », qui disent « sans argent ».
+ */
+@Component({
+  selector: 'app-offered-orders-section',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    FoldBadgeComponent,
+    FoldDataTableCellDirective,
+    FoldDataTableComponent,
+    OrderAdjustmentGestures,
+    RouterLink,
+  ],
+  templateUrl: './offered-orders-section.html',
+  styleUrl: './offered-orders-section.scss',
+})
+export class OfferedOrdersSection {
+  readonly orders = input.required<readonly PointageOfferedOrderView[]>();
+  readonly disabled = input(false);
+  /** Une proposition est faite. */
+  readonly proposed = output();
+
+  protected readonly columns = COLUMNS;
+  protected readonly lines = computed(() => linesOf(this.orders()));
+  protected readonly lineKey = (line: OfferedLine): string => line.orderId;
+
+  // Le contexte d'un `foldCell` n'est pas typé : on entre par une méthode qui
+  // rend la ligne typée.
+  protected line(line: OfferedLine): OfferedLine {
+    return line;
+  }
+}

@@ -1,3 +1,5 @@
+import type { WithoutMoneyRegime } from "@lfd/contracts";
+
 import { OrderPayerNameReader } from "../../../../../orders/domain/ports/order-payer-name.reader.js";
 import {
   AdjustmentProposalsReader,
@@ -13,6 +15,7 @@ import {
   pendingProposal,
   proposalScene,
 } from "../../__tests__/proposal-doubles.js";
+import { WithoutMoneyRegimesReader } from "../../../domain/ports/without-money-regimes.reader.js";
 import { ListAdjustmentProposalsHandler } from "../list-adjustment-proposals.handler.js";
 import { ListAdjustmentProposalsQuery } from "../list-adjustment-proposals.query.js";
 
@@ -93,9 +96,23 @@ class RecordingPayerNames extends OrderPayerNameReader {
   }
 }
 
+/** Les commandes sans argent que la base connaît, rendues parmi celles demandées. */
+class KnownWithoutMoney extends WithoutMoneyRegimesReader {
+  constructor(private readonly known: ReadonlyMap<string, WithoutMoneyRegime>) {
+    super();
+  }
+
+  regimesAmong(orderIds: readonly string[]): Promise<ReadonlyMap<string, WithoutMoneyRegime>> {
+    return Promise.resolve(
+      new Map([...this.known].filter(([orderId]) => orderIds.includes(orderId))),
+    );
+  }
+}
+
 function harness(
   known: ReadonlyMap<string, string> = new Map(),
   tradeNames: ReadonlyMap<string, string> = new Map(),
+  withoutMoney: ReadonlyMap<string, WithoutMoneyRegime> = new Map(),
 ) {
   const scene = proposalScene();
   const payers = new RecordingPayerNames(known, tradeNames);
@@ -104,6 +121,7 @@ function harness(
     scene.executors,
     new NoAuthors(),
     payers,
+    new KnownWithoutMoney(withoutMoney),
   );
   const list = (mine = false, search: string | null = null) =>
     handler.execute(new ListAdjustmentProposalsQuery(APPROVER, null, mine, 1, 50, search));
@@ -167,6 +185,29 @@ describe("ListAdjustmentProposalsHandler — la page", () => {
       ["prop_2", null, "Camille Martin"],
     ]);
     expect(found.proposals.map((p) => p.id)).toEqual(["prop_1"]);
+  });
+
+  it("dit « sans argent » pour une offerte ou une interne, et rien pour une commande qui paie", async () => {
+    const h = harness(
+      new Map(),
+      new Map(),
+      new Map<string, WithoutMoneyRegime>([
+        ["ord_1", "offered"],
+        ["ord_2", "in_house"],
+      ]),
+    );
+    await pendingProposal(h.proposals, { id: "prop_1", orderId: "ord_1" });
+    await pendingProposal(h.proposals, { id: "prop_2", orderId: "ord_2" });
+    await pendingProposal(h.proposals, { id: "prop_3", orderId: "ord_3" });
+
+    const view = await h.list();
+
+    expect(view.proposals.map((p) => [p.id, p.withoutMoney])).toEqual([
+      ["prop_1", "offered"],
+      ["prop_2", "in_house"],
+      ["prop_3", undefined],
+    ]);
+    expect(view.proposals[2]).not.toHaveProperty("withoutMoney");
   });
 
   it("une commande citée deux fois n'est demandée qu'une fois", async () => {

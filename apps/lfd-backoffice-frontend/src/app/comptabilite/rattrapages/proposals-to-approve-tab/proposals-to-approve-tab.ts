@@ -37,6 +37,7 @@ import {
   PROPOSAL_GESTURE_WORDS,
   supplementOrderOf,
 } from '../../adjustment-proposal-wording';
+import { proposalConfirmMessage } from '../../without-money-wording';
 import { ProposalCard } from '../proposal-card/proposal-card';
 import {
   RejectProposalDialog,
@@ -241,7 +242,7 @@ export class ProposalsToApproveTab {
       executing: executing ? executingSentence(proposal) : null,
       canValidate,
       validateLabel: executing ? 'Valider de nouveau pour l’achever' : 'Valider',
-      confirmMessage: words.confirmMessage(proposal.orderReference),
+      confirmMessage: proposalConfirmMessage(proposal),
       confirmLabels: { confirm: words.confirmLabel, cancel: 'Ne pas valider' },
       canReject: this.canApprove() && !proposal.mine && !executing,
       mine: proposal.mine ? this.mineSentence(canValidate) : null,

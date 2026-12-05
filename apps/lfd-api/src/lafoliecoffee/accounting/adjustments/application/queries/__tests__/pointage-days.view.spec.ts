@@ -2,6 +2,7 @@ import type {
   PointageClosureGroupView,
   PointageClosuresView,
   PointageClosureView,
+  PointageOfferedOrderView,
   PointageOrderView,
 } from "@lfd/contracts";
 
@@ -106,6 +107,51 @@ describe("closuresOfDay", () => {
         "2026-11-03",
       ),
     ).toEqual([]);
+  });
+});
+
+function offered(orderId: string, receivedOn: string): PointageOfferedOrderView {
+  return {
+    ...order(orderId, receivedOn, false),
+    settledOn: null,
+    totalCents: 0,
+    heldForPointage: false,
+    payerCompanyId: "payer",
+    payerName: "Raison payer",
+    payerTradeName: null,
+    offeredValueCents: 2400,
+  };
+}
+
+describe("closuresOfDay — les offertes (§ 2.6 du plan des offertes)", () => {
+  it("garde une clôture qui n'a qu'une offerte ce jour, sans rien compter", () => {
+    const [only] = closuresOfDay(
+      [{ ...closure([]), offered: [offered("o1", "2026-11-03"), offered("o2", "2026-11-04")] }],
+      "2026-11-03",
+    );
+    expect(only?.offered?.map((o) => o.orderId)).toEqual(["o1"]);
+    expect(only).toMatchObject({ orderCount: 0, toPointCount: 0, retainedCount: 0, groups: [] });
+  });
+
+  it("n'écrit pas le champ quand aucune offerte n'est de ce jour", () => {
+    const [only] = closuresOfDay(
+      [
+        {
+          ...closure([group([order("a", "2026-11-03", false)])]),
+          offered: [offered("o2", "2026-11-04")],
+        },
+      ],
+      "2026-11-03",
+    );
+    expect(only).not.toHaveProperty("offered");
+  });
+
+  it("ne compte pas une offerte dans les jours du mois : elle ne se pointe pas", () => {
+    const days = daysOfMonth(
+      view([{ ...closure([]), offered: [offered("o1", "2026-11-03")] }]),
+      "2026-11",
+    );
+    expect(days).toEqual([]);
   });
 });
 

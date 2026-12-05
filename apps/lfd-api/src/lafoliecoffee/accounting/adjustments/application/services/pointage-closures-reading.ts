@@ -1,4 +1,8 @@
-import { localToInstant, type PointageClosuresView } from "@lfd/contracts";
+import {
+  localToInstant,
+  type PointageClosuresView,
+  type PointageOfferedOrderView,
+} from "@lfd/contracts";
 import { Injectable } from "@nestjs/common";
 
 import { BillingModeDatesReader } from "../../../domain/ports/billing-mode-dates.reader.js";
@@ -13,6 +17,7 @@ import { closuresInWindow } from "../../domain/services/closure-window.js";
 import { closureViewOf, holdViewOf, payerGroupViewOf } from "../queries/closure-board.view.js";
 import { ClosureBoardSource } from "./closure-board-source.js";
 import { LiveDrafts } from "./live-drafts.js";
+import { OfferedAtClosures } from "./offered-at-closures.js";
 
 /** Minuit de Paris, le début d'un jour. */
 const MIDNIGHT = "00:00";
@@ -35,6 +40,7 @@ export class PointageClosuresReading {
     private readonly tradeNames: PayerTradeNamesReader,
     private readonly pointages: LivePointagesReader,
     private readonly drafts: LiveDrafts,
+    private readonly offered: OfferedAtClosures,
   ) {}
 
   /**
@@ -71,14 +77,16 @@ export class PointageClosuresReading {
       ),
     ];
     // Cinq lectures pour toute la fenêtre : le réglage, les enseignes, les
-    // noms des sous-comptes, les pointages, les brouillons vivants de tous
-    // les gestes.
-    const [hold, tradeNames, siteNames, live, drafted] = await Promise.all([
+    // noms des sous-comptes, les pointages,
+    // les brouillons vivants de tous les gestes ; puis les offertes, à côté
+    // de l'assiette (§ 2.6 du plan des offertes).
+    const [hold, tradeNames, siteNames, live, drafted, offered] = await Promise.all([
       this.holds.read(),
       this.tradeNames.tradeNamesOf(payerIds),
       this.tradeNames.namesOf(siteIds),
       this.pointages.liveOf(orderIds),
       this.drafts.gesturesAmong(orderIds),
+      this.offered.read(calendar, window.closures),
     ]);
     const byOrder = new Map(live.map((pointage) => [pointage.orderId, pointage]));
     return {
@@ -86,6 +94,7 @@ export class PointageClosuresReading {
       hold: holdViewOf(hold),
       closures: boards.map((closure) => ({
         ...closureViewOf(closure),
+        ...offeredOf(offered, closure.closesAt),
         groups: closure.groups.map((group) => {
           const view = payerGroupViewOf(group, byOrder, drafted);
           return {
@@ -102,6 +111,15 @@ export class PointageClosuresReading {
       truncated: window.truncated,
     };
   }
+}
+
+/** Les offertes d'une clôture, absentes quand elle n'en a pas : le champ est facultatif. */
+function offeredOf(
+  offered: ReadonlyMap<string, readonly PointageOfferedOrderView[]>,
+  closesAt: Date,
+): { readonly offered?: readonly PointageOfferedOrderView[] } {
+  const orders = offered.get(closesAt.toISOString());
+  return orders === undefined ? {} : { offered: orders };
 }
 
 function midnightOf(day: string): Date {

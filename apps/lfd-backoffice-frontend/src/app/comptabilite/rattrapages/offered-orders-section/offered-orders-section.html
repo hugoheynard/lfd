@@ -1,0 +1,38 @@
+<p class="oos-lead">
+  Offertes à ces clients : ni facturées ni pointées. Leurs corrections se font sans argent.
+</p>
+<fold-data-table
+  caption="Les commandes offertes de cette clôture"
+  density="compact"
+  narrowLayout="cards"
+  [columns]="columns"
+  [rows]="lines()"
+  [rowKey]="lineKey"
+  data-offered-orders
+>
+  <ng-template foldCell="client" let-o>
+    {{ line(o).client }}
+    @if (line(o).site; as site) {
+      <fold-badge variant="neutral" [content]="'Sous-compte ' + site" />
+    }
+  </ng-template>
+  <ng-template foldCell="received" let-o>{{ line(o).received }}</ng-template>
+  <ng-template foldCell="order" let-o>
+    <a [routerLink]="['/commandes', line(o).orderId]">{{ line(o).orderNumber }}</a>
+    <fold-badge content="Offerte" variant="info" [attr.data-offered-order]="line(o).orderId" />
+    @for (mark of line(o).draftMarks; track mark) {
+      <fold-badge [content]="mark" variant="warning" [attr.data-order-draft]="line(o).orderId" />
+    }
+  </ng-template>
+  <ng-template foldCell="value" let-o>{{ line(o).value }}</ng-template>
+  <ng-template foldCell="actions" let-o>
+    <app-order-adjustment-gestures
+      [order]="line(o).order"
+      [payerName]="line(o).order.payerName"
+      [siblings]="[]"
+      [disabled]="disabled()"
+      [deliveredOnly]="true"
+      (proposed)="proposed.emit()"
+    />
+  </ng-template>
+</fold-data-table>

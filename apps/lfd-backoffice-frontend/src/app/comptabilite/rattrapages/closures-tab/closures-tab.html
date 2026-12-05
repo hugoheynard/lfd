@@ -437,6 +437,14 @@
                     </ng-template>
                   </fold-data-table>
                 }
+                @if (card.offered.length > 0) {
+                  <app-offered-orders-section
+                    [orders]="card.offered"
+                    [disabled]="busy() !== null"
+                    [attr.data-closure-offered]="card.closesAt"
+                    (proposed)="onProposed()"
+                  />
+                }
               </div>
             </fold-card>
           }

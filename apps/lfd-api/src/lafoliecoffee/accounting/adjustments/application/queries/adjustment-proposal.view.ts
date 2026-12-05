@@ -1,4 +1,4 @@
-import type { AdjustmentProposalView } from "@lfd/contracts";
+import type { AdjustmentProposalView, WithoutMoneyRegime } from "@lfd/contracts";
 
 import type { StaffAuthors } from "../../../../../staff/directory/domain/staff-author-directory.js";
 import type { AdjustmentProposalState } from "../../domain/entities/adjustment-proposal.js";
@@ -13,6 +13,8 @@ export interface ProposalPageNames {
   readonly payerNames: ReadonlyMap<string, string>;
   /** L'enseigne du payeur de chaque commande ; absente sans enseigne. */
   readonly payerTradeNames?: ReadonlyMap<string, string>;
+  /** Le régime des commandes offertes ou internes ; absente : une commande qui paie. */
+  readonly withoutMoney?: ReadonlyMap<string, WithoutMoneyRegime>;
 }
 
 /**
@@ -28,6 +30,7 @@ export function adjustmentProposalViewOf(
   names: ProposalPageNames,
 ): AdjustmentProposalView {
   const decidedBy = state.decision?.byStaffId ?? null;
+  const withoutMoney = names.withoutMoney?.get(state.orderId);
   return {
     id: state.id,
     orderId: state.orderId,
@@ -54,5 +57,6 @@ export function adjustmentProposalViewOf(
     failureMessage: state.decision?.failureMessage ?? null,
     adjustmentId: state.adjustmentId,
     result: state.result,
+    ...(withoutMoney === undefined ? {} : { withoutMoney }),
   };
 }

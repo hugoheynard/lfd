@@ -13,7 +13,10 @@ import type {
  * pointé s'il porte un pointage vivant — un bon à écart ne l'est jamais.
  */
 
-/** Les clôtures réduites aux bons reçus ce jour, comptes recalculés ; sans bon, elles sortent. */
+/**
+ * Les clôtures réduites aux bons et aux offertes reçus ce jour, comptes
+ * recalculés (les offertes n'y entrent pas) ; sans l'un ni l'autre, elles sortent.
+ */
 export function closuresOfDay(
   closures: readonly PointageClosureView[],
   day: string,
@@ -31,15 +34,18 @@ export function closuresOfDay(
           };
         })
         .filter((group) => group.orders.length > 0);
+      const { offered: all, ...frame } = closure;
+      const offered = (all ?? []).filter((order) => order.receivedOn === day);
       return {
-        ...closure,
+        ...frame,
+        ...(offered.length > 0 ? { offered } : {}),
         groups,
         orderCount: sum(groups.map((group) => group.orderCount)),
         toPointCount: sum(groups.map((group) => group.toPointCount)),
         retainedCount: groups.filter((group) => group.verdict === "retained").length,
       };
     })
-    .filter((closure) => closure.groups.length > 0);
+    .filter((closure) => closure.groups.length > 0 || (closure.offered?.length ?? 0) > 0);
 }
 
 /**

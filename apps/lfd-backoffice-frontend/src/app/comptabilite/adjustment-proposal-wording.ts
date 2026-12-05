@@ -296,6 +296,16 @@ function decidedBy(proposal: AdjustmentProposalView): string {
   return `par ${who}${when}`;
 }
 
+/**
+ * Ce que la validation a fait : sur une offerte ou une interne, la facture
+ * ne suit pas — le geste est sans argent.
+ */
+function doneOf(proposal: AdjustmentProposalView, words: ProposalGestureWords): string {
+  return proposal.withoutMoney === undefined || proposal.act.gesture === 'observed_cancellation'
+    ? words.done
+    : 'le geste est fait, sans argent : rien n’est facturé ni encaissé.';
+}
+
 /** Le sort d'une proposition, en une phrase : ce que « Mes propositions » dit de chacune. */
 export function fateSentence(proposal: AdjustmentProposalView): string {
   const words = PROPOSAL_GESTURE_WORDS[proposal.act.gesture];
@@ -307,7 +317,7 @@ export function fateSentence(proposal: AdjustmentProposalView): string {
         ? 'Une validation est en cours.'
         : `Une validation est en cours depuis le ${parisMomentLabel(proposal.executingSince)}.`;
     case 'approved':
-      return `Validée ${decidedBy(proposal)} : ${words.done}`;
+      return `Validée ${decidedBy(proposal)} : ${doneOf(proposal, words)}`;
     case 'rejected':
       return proposal.decisionNote === null
         ? `Refusée ${decidedBy(proposal)}.`

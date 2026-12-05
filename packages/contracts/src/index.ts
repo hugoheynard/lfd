@@ -3950,6 +3950,7 @@ export type {
   LivePointagesView,
   PointageMarkView,
   PointageOrderBlockerCode,
+  PointageOfferedOrderView,
   PointageOrderView,
   PointOrdersPayload,
   SetPointageHoldPayload,

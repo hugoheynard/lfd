@@ -52,6 +52,12 @@ export class OrderAdjustmentGestures {
   /** Les bons du client dans cette clôture, celui-ci compris : la commande gardée d'un doublon. */
   readonly siblings = input.required<readonly KeptOrderChoice[]>();
   readonly disabled = input(false);
+  /**
+   * Une commande offerte, ouverte depuis le pointage sans en faire partie
+   * (plan `plan-commandes-a-zero-et-offertes.md`, § 2.6) : seuls les trois
+   * gestes du livré, jamais « Constater l'annulation ».
+   */
+  readonly deliveredOnly = input(false);
   /** Une proposition est faite. */
   readonly proposed = output();
 
@@ -67,11 +73,16 @@ export class OrderAdjustmentGestures {
       !order.gaps.includes('proposal_pending')
     );
   });
+  /** « Constater l'annulation » : un bon du pointage, pas une offerte. */
+  protected readonly cancellable = computed(() => this.open() && !this.deliveredOnly());
   /** Remis : la commande a sa date de réception, posée à sa première remise. */
   protected readonly handedOver = computed(() => this.open() && this.order().receivedOn !== null);
 
   /** « Constater l'annulation », avec les autres bons du client pour la commande gardée. */
   protected async cancel(): Promise<void> {
+    if (!this.cancellable()) {
+      return;
+    }
     const order = this.order();
     await this.run<ObservedCancellationDialogData>(ObservedCancellationDialog, {
       orderId: order.orderId,

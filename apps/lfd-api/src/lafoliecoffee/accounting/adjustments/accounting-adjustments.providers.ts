@@ -58,6 +58,11 @@ import { AccountingAdjustmentLedger } from "./domain/ports/accounting-adjustment
 import { AdjustmentProposalRepository } from "./domain/ports/adjustment-proposal.repository.js";
 import { AdjustmentProposalsReader } from "./domain/ports/adjustment-proposals.reader.js";
 import { ClosureBoardReader } from "./domain/ports/closure-board.reader.js";
+import { OfferedOrdersReader } from "./domain/ports/offered-orders.reader.js";
+import { WithoutMoneyRegimesReader } from "./domain/ports/without-money-regimes.reader.js";
+import { PrismaOfferedOrdersReader } from "./infrastructure/prisma-offered-orders.reader.js";
+import { PrismaWithoutMoneyRegimesReader } from "./infrastructure/prisma-without-money-regimes.reader.js";
+import { OfferedAtClosures } from "./application/services/offered-at-closures.js";
 import { FlowRateReader } from "./domain/ports/flow-rate.reader.js";
 import { LivePointagesReader } from "./domain/ports/live-pointages.reader.js";
 import { PayerTradeNamesReader } from "./domain/ports/payer-trade-names.reader.js";
@@ -138,6 +143,8 @@ export const ACCOUNTING_ADJUSTMENTS_PROVIDERS: readonly Provider[] = [
   { provide: OrderPointageRepository, useClass: PrismaOrderPointageRepository },
   PointageFall,
   ClosureBoardSource,
+  { provide: OfferedOrdersReader, useClass: PrismaOfferedOrdersReader },
+  OfferedAtClosures,
   PointageClosuresReading,
   PointOrdersHandler,
   RetractPointageHandler,
@@ -158,6 +165,7 @@ export const ACCOUNTING_ADJUSTMENTS_PROVIDERS: readonly Provider[] = [
   },
   { provide: AdjustmentProposalRepository, useClass: PrismaAdjustmentProposalRepository },
   { provide: AdjustmentProposalsReader, useClass: PrismaAdjustmentProposalsReader },
+  { provide: WithoutMoneyRegimesReader, useClass: PrismaWithoutMoneyRegimesReader },
   { provide: PendingProposalsReader, useClass: PrismaPendingProposalsReader },
   ProposalBell,
   ProposalExecutionFailures,

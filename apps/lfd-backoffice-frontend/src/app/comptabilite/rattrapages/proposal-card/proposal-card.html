@@ -56,12 +56,18 @@
           </ul>
         </fold-field>
       }
-      <fold-field label="Avant">
-        <span data-proposal-before>{{ before() }}</span>
-      </fold-field>
-      <fold-field label="Après">
-        <span data-proposal-after>{{ after() }}</span>
-      </fold-field>
+      @if (withoutMoney(); as line) {
+        <fold-field label="Argent">
+          <span data-proposal-without-money>{{ line }}</span>
+        </fold-field>
+      } @else {
+        <fold-field label="Avant">
+          <span data-proposal-before>{{ before() }}</span>
+        </fold-field>
+        <fold-field label="Après">
+          <span data-proposal-after>{{ after() }}</span>
+        </fold-field>
+      }
       @if (supplementOrder(); as supplement) {
         <fold-field label="Complément">
           <a [routerLink]="['/commandes', supplement.orderId]" data-proposal-supplement>{{

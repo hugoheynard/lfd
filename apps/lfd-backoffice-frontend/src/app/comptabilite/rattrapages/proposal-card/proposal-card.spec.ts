@@ -52,6 +52,23 @@ describe('ProposalCard', () => {
     expect(page.querySelector('[data-proposal-kept]')).toBeNull();
   });
 
+  it('une offerte corrigée dit « sans argent » au lieu de 0 € → 0 €', () => {
+    const page = render(proposal({ act: CORRECTION_ACT, withoutMoney: 'offered' }));
+
+    expect(page.querySelector('[data-proposal-without-money]')?.textContent).toContain(
+      'Sans argent — commande offerte',
+    );
+    expect(page.querySelector('[data-proposal-before]')).toBeNull();
+    expect(page.querySelector('[data-proposal-after]')).toBeNull();
+  });
+
+  it('une commande qui paie garde son avant et son après', () => {
+    const page = render(proposal({ act: CORRECTION_ACT }));
+
+    expect(page.querySelector('[data-proposal-without-money]')).toBeNull();
+    expect(page.querySelector('[data-proposal-before]')).not.toBeNull();
+  });
+
   it('un doublon renvoie à sa commande gardée', () => {
     const page = render(
       proposal({ act: { ...OBSERVED_ACT, cause: 'duplicate', keptOrderId: 'ord_2' } }),

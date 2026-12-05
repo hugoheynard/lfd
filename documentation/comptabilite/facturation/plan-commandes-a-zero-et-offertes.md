@@ -40,13 +40,13 @@
 Deux trous, une même racine : les rattrapages et la facture ne connaissent
 qu'**une** sorte de commande, la commande au compte à montant positif.
 
-| Commande                   | Facture du mois         | Pointage                | Corriger le contenu (livré, remplacement, annulation) |
-| -------------------------- | ----------------------- | ----------------------- | ----------------------------------------------------- |
-| au compte, montant positif | oui                     | oui                     | oui                                                   |
-| au compte, **à zéro**      | **non → oui**           | **non → oui**           | **non → oui**                                         |
-| **offerte**                | non (inchangé)          | non (« pas concernée ») | **non → oui**, sans aucun effet d'argent              |
-| **interne** (restaurant)   | non (son récapitulatif) | **non → oui**           | **non → oui** ; le récapitulatif se réémet            |
-| payée par carte, caisse    | non (inchangé)          | non (inchangé)          | non (inchangé)                                        |
+| Commande                   | Facture du mois         | Pointage              | Corriger le contenu (livré, remplacement, annulation) |
+| -------------------------- | ----------------------- | --------------------- | ----------------------------------------------------- |
+| au compte, montant positif | oui                     | oui                   | oui                                                   |
+| au compte, **à zéro**      | **non → oui**           | **non → oui**         | **non → oui**                                         |
+| **offerte**                | non (inchangé)          | affichée, pas pointée | **non → oui**, depuis le pointage, sans argent        |
+| **interne** (restaurant)   | non (son récapitulatif) | **non → oui**         | **non → oui** ; le récapitulatif se réémet            |
+| payée par carte, caisse    | non (inchangé)          | non (inchangé)        | non (inchangé)                                        |
 
 ```mermaid
 flowchart LR
@@ -303,6 +303,43 @@ mot** : il ne change pas.
 - **Les livraisons non confirmées** (`prisma-unconfirmed-deliveries.reader.ts:43-44`,
   surface staff par société) ne changent pas de forme : les internes non
   pointées sont lues par le lot I, dans son propre écran.
+
+### 2.6 L'offerte au pointage, sous son client (décidé par Hugo le 2026-12-05)
+
+Les gestes d'une offerte s'ouvrent depuis le pointage, comme le reste. Elle y
+**entre à côté de l'assiette, jamais dedans** :
+
+- **Sa lecture est à part.** Un port étroit, `OfferedOrdersReader`
+  (`handedOverBetween(du, au)`), lit les offertes d'une société — `offer_nature`
+  posée et différente de `in_house` (les internes restent au lot I), pas
+  annulées, remises (`received_on` posé), comptes du comptoir écartés. Il
+  n'emprunte ni `readInvoicingBase`, ni `accountOrderWhere`, ni
+  `PointableOrdersReader` : `facts.orders` de la vue par clôture ne change
+  pas, donc ni la facture, ni le lot, ni les comptes, ni les verdicts, ni les
+  écarts qui retiennent une facture.
+- **Sa clôture** est celle de son client : le payeur (`billedPayerOf`, le
+  principal d'un site), la clôture où il clôt (`closesFor`), et le jour de
+  remise dans sa période (`payerPeriodOf`, `[début, clôture[`), sans la
+  reprise des bons en retard — une offerte n'est jamais facturée, il n'y a
+  rien à rattraper. Pur : `offeredOrdersAt`.
+- **Elle est affichée, pas pointée.** Aucune ligne `order_pointage` ne la
+  vise, elle ne compte dans aucun « à pointer », et la vue par jour ne compte
+  pas ses jours. Elle porte sa valeur offerte (`offered_total_cents`), ses
+  brouillons, la proposition qui l'attend, et les trois gestes d'O2 — pas
+  « Constater l'annulation ».
+- **Le contrat s'étend** : `PointageClosureView.offered` (facultatif), une
+  ligne `PointageOfferedOrderView` par offerte, qui reprend la forme d'un bon
+  (`PointageOrderView`, total et écarts à zéro sauf `proposal_pending`) et y
+  ajoute le payeur et la valeur. L'écran les range sous la carte de la
+  clôture, client par client, marquées « Offerte ».
+- **La proposition le dit.** `AdjustmentProposalView.withoutMoney`
+  (facultatif) porte le régime d'une commande offerte ou interne, lu à la
+  liste ; la carte et la confirmation de validation disent « sans argent ».
+
+Vérifié en lisant `closureBoard`, `ClosureBoardSource.read`,
+`PointOrdersHandler` et l'émission (2026-12-05) : aucun d'eux ne lit la
+nouvelle liste, aucun montant facturé, aucune clôture ni aucun prélèvement
+ne change.
 
 ### 2.5 Z2 — le pointage et les clôtures
 
@@ -685,3 +722,32 @@ d'exclusion remis à null ; le nom du CHECK des lignes.
 - **Le remplacement d'une offerte** a son récapitulatif côté écran et un
   aperçu qui le sert, sans test d'API dédié (comme O1) : la valeur d'après
   additionne le bon corrigé et le complément offert.
+
+## 17. Ce que l'entrée des offertes au pointage a appris (2026-12-05)
+
+- **Elle ne touche aucun montant.** La lecture est un troisième port
+  (`OfferedOrdersReader`), branché dans `PointageClosuresReading` à côté de
+  `ClosureBoardSource` : `closureBoard`, `PointOrdersHandler`, l'émission et
+  le lot n'en savent rien. L'e2e `offered-order-at-pointage` le vérifie : la
+  clôture garde ses comptes, la facture du client vaut la somme de ses bons
+  non offerts, l'offerte n'a ni ligne d'encaissement, ni ligne de facture, ni
+  pointage.
+- **La vue par jour la suit, le calendrier non.** `closuresOfDay` garde une
+  clôture qui n'a qu'une offerte ce jour-là ; `daysOfMonth` ne compte pas ses
+  jours : un jour « pointé » ne doit pas devenir « à pointer » à cause d'une
+  commande qui ne se pointe jamais.
+- **Pas de reprise des retards.** Une offerte remise dans une période déjà
+  close n'apparaît sous aucune clôture à venir : elle n'est jamais facturée,
+  rien n'est à rattraper. Une offerte remise il y a plus d'une période ne
+  s'ouvre donc plus depuis le pointage — la fiche de la commande reste le
+  seul chemin pour la retrouver, sans geste.
+- **Le panneau d'un payeur (`GetPointageClosurePayerHandler`) ne la sert pas** :
+  aucun écran n'appelle `closurePayer` (vérifié le 2026-12-05 : seul le
+  service le déclare), et l'étendre aurait doublé la lecture sans écran pour la montrer.
+- **La proposition dit « sans argent » par sa commande, pas par son geste.**
+  `withoutMoney` se lit à la liste (`WithoutMoneyRegimesReader`, une lecture
+  par page), pas figé dans la proposition : une offerte reste une offerte, la
+  révision refuse de changer le régime (`settlementRegimeOf`). Le sort d'une
+  validée (« Mes propositions ») le dit aussi.
+- **Reste du § 16, inchangé** : le fil d'activité de la valeur réécrite
+  (aucun fait), et le remplacement d'une offerte sans test d'API dédié.

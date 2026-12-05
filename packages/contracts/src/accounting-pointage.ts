@@ -173,6 +173,13 @@ export interface PointageClosureView {
   readonly toPointCount: number;
   readonly retainedCount: number;
   readonly groups: readonly PointageClosureGroupView[];
+  /**
+   * Les commandes offertes remises dans la période de leur client à cette
+   * clôture : affichées pour leurs gestes, jamais pointées ni facturées —
+   * hors de `orderCount`, `toPointCount` et des factures. Absent : aucune
+   * (ou un serveur plus ancien).
+   */
+  readonly offered?: readonly PointageOfferedOrderView[];
 }
 
 export interface PointageClosuresView {
@@ -226,6 +233,21 @@ export interface PointageOrderView {
    * sans brouillon. Toujours servi : l'écran dit quel geste a un brouillon.
    */
   readonly draftGestures: readonly AdjustmentDraftGesture[];
+}
+
+/**
+ * Une commande offerte au pointage, sous son client : la forme d'un bon
+ * (`totalCents` à zéro, jamais pointée ni tenue de l'être, seul écart
+ * possible `proposal_pending`), le payeur sous lequel elle se range et ce
+ * qu'elle vaut.
+ */
+export interface PointageOfferedOrderView extends PointageOrderView {
+  /** Le payeur du client : la société elle-même, ou le principal d'un site. */
+  readonly payerCompanyId: string;
+  readonly payerName: string;
+  readonly payerTradeName: string | null;
+  /** La valeur offerte gardée (`offered_total_cents`), TTC en centimes ; `null` : non gardée. */
+  readonly offeredValueCents: number | null;
 }
 
 /** Une facture du payeur à cette clôture, et ses bons. */

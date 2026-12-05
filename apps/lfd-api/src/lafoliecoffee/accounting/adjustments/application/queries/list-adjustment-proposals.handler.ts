@@ -4,6 +4,7 @@ import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 import { StaffAuthorDirectory } from "../../../../../staff/directory/domain/staff-author-directory.js";
 import { OrderPayerNameReader } from "../../../../orders/domain/ports/order-payer-name.reader.js";
 import { AdjustmentProposalsReader } from "../../domain/ports/adjustment-proposals.reader.js";
+import { WithoutMoneyRegimesReader } from "../../domain/ports/without-money-regimes.reader.js";
 import { AdjustmentGestureExecutors } from "../gestures/adjustment-gesture-executors.js";
 import { adjustmentProposalViewOf } from "./adjustment-proposal.view.js";
 import { ListAdjustmentProposalsQuery } from "./list-adjustment-proposals.query.js";
@@ -25,6 +26,7 @@ export class ListAdjustmentProposalsHandler implements IQueryHandler<
     private readonly executors: AdjustmentGestureExecutors,
     private readonly authors: StaffAuthorDirectory,
     private readonly payers: OrderPayerNameReader,
+    private readonly withoutMoney: WithoutMoneyRegimesReader,
   ) {}
 
   async execute(query: ListAdjustmentProposalsQuery): Promise<AdjustmentProposalsView> {
@@ -39,7 +41,7 @@ export class ListAdjustmentProposalsHandler implements IQueryHandler<
       pageSize: query.pageSize,
     });
     const orderIds = [...new Set(page.proposals.map((proposal) => proposal.orderId))];
-    const [authors, payerNames, payerTradeNames] = await Promise.all([
+    const [authors, payerNames, payerTradeNames, withoutMoney] = await Promise.all([
       this.authors.identify(
         page.proposals.flatMap((proposal) => [
           proposal.proposedByStaffId,
@@ -48,8 +50,15 @@ export class ListAdjustmentProposalsHandler implements IQueryHandler<
       ),
       this.payers.payerNamesOf(orderIds),
       this.payers.payerTradeNamesOf(orderIds),
+      this.withoutMoney.regimesAmong(orderIds),
     ]);
-    const names = { staffUserId: query.staffUserId, authors, payerNames, payerTradeNames };
+    const names = {
+      staffUserId: query.staffUserId,
+      authors,
+      payerNames,
+      payerTradeNames,
+      withoutMoney,
+    };
     return {
       proposals: page.proposals.map((proposal) =>
         adjustmentProposalViewOf(proposal, this.executors.of(proposal.act.gesture), names),

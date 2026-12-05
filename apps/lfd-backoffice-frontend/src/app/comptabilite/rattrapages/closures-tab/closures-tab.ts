@@ -19,6 +19,7 @@ import {
   type PointageClosuresView,
   type PointageClosureView,
   type PointageHoldView,
+  type PointageOfferedOrderView,
   type PointageOrderView,
 } from '@lfd/contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
@@ -71,6 +72,7 @@ import {
 } from '../../pointage-wording';
 import { MonthlyInvoicesService } from '../../monthly-invoices.service';
 import type { KeptOrderChoice } from '../observed-cancellation-dialog/observed-cancellation-dialog';
+import { OfferedOrdersSection } from '../offered-orders-section/offered-orders-section';
 import { OrderAdjustmentGestures } from '../order-adjustment-gestures/order-adjustment-gestures';
 import { dayTitle, PointageCalendar } from '../pointage-calendar/pointage-calendar';
 import { PointageHoldCard } from '../pointage-hold-card/pointage-hold-card';
@@ -196,6 +198,8 @@ interface ClosureCard {
   readonly retainedBadge: boolean;
   readonly countdown: string;
   readonly rows: readonly GroupRow[];
+  /** Les offertes de la clôture, sous leur client : ni facturées, ni pointées (§ 2.6). */
+  readonly offered: readonly PointageOfferedOrderView[];
 }
 
 /**
@@ -230,6 +234,7 @@ interface ClosureCard {
     FoldListboxComponent,
     FoldTextareaComponent,
     FoldLoadingStateComponent,
+    OfferedOrdersSection,
     OrderAdjustmentGestures,
     PointageCalendar,
     PointageHoldCard,
@@ -365,8 +370,14 @@ export class ClosuresTab {
     }
     // Une clôture sans client qui réponde ne s'affiche pas : la recherche est faite pour retrouver.
     return cards
-      .map((card) => ({ ...card, rows: card.rows.filter((row) => rowMatches(row, query)) }))
-      .filter((card) => card.rows.length > 0);
+      .map((card) => ({
+        ...card,
+        rows: card.rows.filter((row) => rowMatches(row, query)),
+        offered: card.offered.filter((order) =>
+          matchesClient(query, [order.payerTradeName, order.payerName]),
+        ),
+      }))
+      .filter((card) => card.rows.length > 0 || card.offered.length > 0);
   });
 
   protected readonly truncated = computed(() => this.view()?.truncated === true);
@@ -575,7 +586,10 @@ function shownClosures(closures: readonly PointageClosureView[]): readonly Point
   const rank = (closure: PointageClosureView): number =>
     closure.passed && closure.retainedCount > 0 ? 0 : 1;
   return closures
-    .filter((closure) => !closure.passed || closure.groups.length > 0)
+    .filter(
+      (closure) =>
+        !closure.passed || closure.groups.length > 0 || (closure.offered?.length ?? 0) > 0,
+    )
     .map((closure, index) => ({ closure, index }))
     .sort((a, b) => rank(a.closure) - rank(b.closure) || a.index - b.index)
     .map(({ closure }) => closure);
@@ -601,6 +615,7 @@ function cardOf(closure: PointageClosureView): ClosureCard {
     subtitle: parts.join(' · '),
     retainedBadge: closure.passed && closure.retainedCount > 0,
     countdown: toPointSentence(closure.toPointCount, closure.issuesAt, closure.passed),
+    offered: closure.offered ?? [],
     rows: closure.groups.map((group, index) => ({
       key: `${group.payerCompanyId}|${group.mandateReference ?? ''}|${group.budgetCommitmentNumber ?? ''}|${String(index)}`,
       group,

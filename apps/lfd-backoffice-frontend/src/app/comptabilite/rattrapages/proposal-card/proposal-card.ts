@@ -28,6 +28,7 @@ import {
   workshopStageAtProposal,
 } from '../../adjustment-proposal-wording';
 import { deliveredActDetails, type ActDetail } from '../../delivered-adjustment-wording';
+import { proposalWithoutMoneyLine } from '../../without-money-wording';
 
 /**
  * **Une proposition de rattrapage** (plan `le-pointage-et-les-rattrapages.md`, « L'écran, après V2 », §§ 33 et 35) : le geste, l'auteur et
@@ -111,6 +112,8 @@ export class ProposalCard {
         return substitutionSeenAfter(act.seen);
     }
   });
+  /** Une offerte ou une interne : l'avant et l'après diraient 0 € → 0 €, la carte dit « sans argent ». */
+  protected readonly withoutMoney = computed(() => proposalWithoutMoneyLine(this.proposal()));
   protected readonly notify = computed(() =>
     this.observed()?.notifyCustomer === true ? 'Oui, par e-mail' : 'Non',
   );

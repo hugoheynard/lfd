@@ -50,6 +50,7 @@ interface Setup {
   readonly order?: PointageOrderView;
   readonly permissions?: readonly StaffPermission[];
   readonly done?: boolean;
+  readonly deliveredOnly?: boolean;
 }
 
 async function render(setup: Setup = {}) {
@@ -77,6 +78,9 @@ async function render(setup: Setup = {}) {
   fixture.componentRef.setInput('order', setup.order ?? order());
   fixture.componentRef.setInput('payerName', 'Café des Arts');
   fixture.componentRef.setInput('siblings', SIBLINGS);
+  if (setup.deliveredOnly !== undefined) {
+    fixture.componentRef.setInput('deliveredOnly', setup.deliveredOnly);
+  }
   fixture.componentInstance.proposed.subscribe(() => {
     proposed += 1;
   });
@@ -103,6 +107,20 @@ describe('OrderAdjustmentGestures', () => {
     expect(page.querySelector('[data-propose-substitution="ord_1"]')?.textContent).toContain(
       'Un article remplacé',
     );
+  });
+
+  it('sur une offerte, les trois gestes du livré, jamais l’annulation', async () => {
+    const { page, opened, click } = await render({
+      order: order({ totalCents: 0, heldForPointage: false, settledOn: null }),
+      deliveredOnly: true,
+    });
+
+    expect(page.querySelector('[data-propose-cancellation]')).toBeNull();
+    expect(page.querySelector('[data-propose-correction="ord_1"]')).not.toBeNull();
+    expect(page.querySelector('[data-propose-supplement="ord_1"]')).not.toBeNull();
+    expect(page.querySelector('[data-propose-substitution="ord_1"]')).not.toBeNull();
+    await click('[data-propose-correction="ord_1"]');
+    expect(opened[0]?.component).toBe(DeliveredCorrectionDialog);
   });
 
   it('sur un bon pas remis, seule l’annulation', async () => {

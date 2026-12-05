@@ -1,7 +1,10 @@
 import { z } from "zod";
 
 import { ADJUSTMENT_REASON_TEXT_MAX } from "./accounting-adjustment.js";
-import type { DeliveredCorrectionActView } from "./accounting-delivered-correction.js";
+import type {
+  DeliveredCorrectionActView,
+  WithoutMoneyRegime,
+} from "./accounting-delivered-correction.js";
 import type { DeliveredSupplementActView } from "./accounting-delivered-supplement.js";
 import type { SubstitutionActView } from "./accounting-substitution.js";
 import {
@@ -272,6 +275,12 @@ export interface AdjustmentProposalView {
   readonly adjustmentId: string | null;
   /** Ce que le geste a rendu, pour une proposition validée ; `null` sinon. */
   readonly result: AdjustmentGestureResultView | null;
+  /**
+   * La commande est offerte ou interne : le geste n'a aucun effet d'argent,
+   * et `seen` dit zéro des deux côtés. Absent pour une commande qui paie — et
+   * d'un serveur plus ancien.
+   */
+  readonly withoutMoney?: WithoutMoneyRegime;
 }
 
 /** Une page de propositions, de la plus récente à la plus ancienne. */
