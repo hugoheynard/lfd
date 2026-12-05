@@ -147,8 +147,13 @@ sur la branche, `bb86bd0ae`). L'heure limite posée au référentiel
 local avec le drapeau : test instable sous charge (la règle arrive par la
 boîte d'envoi), la lecture qu'il traverse ne suit aucune relation.
 
-**Adopté sur `dev` le 2026-12-05** (`fee293c8f`, `043a118ac`, décidé par
-Hugo) ; partira au prochain déploiement.
+**En production le 2026-12-05** (révision `2ec83bf`, décidé par Hugo).
+Mesure Sentry, visite de toutes les sections du back-office, avant (14 h 13,
+`9a523e7`) et après (20 h 45) : **1 316 → 767 requêtes** (−42 %, caches du
+jour compris), crons inchangés (77 → 80). Temps de réponse des routes
+`GET /admin` : médiane 51 → 48 ms, p95 592 → 547 ms. Quatre routes plus
+lentes au premier appel après le déploiement (instance froide) ; revisitées
+à chaud, plus rapides qu'avant (colisage 151 → 67 ms, départs 35 → 28 ms).
 
 **Reste à faire** après le déploiement : la comparaison Sentry
 avant / après — et, si une lecture devient plus lente, la rendre à
