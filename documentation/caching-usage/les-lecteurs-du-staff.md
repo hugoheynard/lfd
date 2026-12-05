@@ -85,7 +85,7 @@ gain est petit (quelques lectures par affichage).
   `prisma-staff-user.repository.ts`) : on charge un agrégat pour l'écrire,
   souvent dans une transaction.
 - **Les destinataires d'une notification** (`prisma-staff-notice-recipients.ts`,
-  `-targets.ts`, `-audience.reader.ts`) : lus au moment d'émettre une
+  `prisma-staff-notice-targets.ts`, `prisma-staff-notice-audience.reader.ts`) : lus au moment d'émettre une
   notification, rarement, et la justesse du destinataire prime.
 - **Les écritures d'entrée** de la résolution d'accès (`recordEntry`).
 
