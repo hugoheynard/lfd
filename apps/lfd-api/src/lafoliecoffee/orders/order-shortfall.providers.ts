@@ -26,6 +26,8 @@ import { PrismaShortfallDecisionReader } from "./infrastructure/prisma-shortfall
 import { PrismaShortfallDecisionRepository } from "./infrastructure/prisma-shortfall-decision.repository.js";
 import { PrismaShortfallLetterReader } from "./infrastructure/prisma-shortfall-letter.reader.js";
 import { PrismaShortfallNoticeRepository } from "./infrastructure/prisma-shortfall-notice.repository.js";
+import { OrderOfferedValueRevaluation } from "./domain/ports/order-offered-value-revaluation.js";
+import { PrismaOrderOfferedValueRevaluation } from "./infrastructure/prisma-order-offered-value-revaluation.js";
 
 /**
  * Les providers des lots E6b et E6c1 (plan
@@ -50,6 +52,8 @@ export const ORDER_SHORTFALL_PROVIDERS: readonly Provider[] = [
   { provide: OrderBasketDiscountsReader, useClass: PrismaOrderBasketDiscountsReader },
   { provide: OrderBillingRepository, useClass: PrismaOrderBillingRepository },
   { provide: OrderFrozenAdjustmentsReader, useClass: PrismaOrderFrozenAdjustmentsReader },
+  // La valeur d'une offerte, que son livré corrigé recompose.
+  { provide: OrderOfferedValueRevaluation, useClass: PrismaOrderOfferedValueRevaluation },
   WriteShortfallLetterHandler,
   GetShortfallLetterDraftHandler,
   { provide: ShortfallNoticeRepository, useClass: PrismaShortfallNoticeRepository },
@@ -67,6 +71,7 @@ export const ORDER_SHORTFALL_EXPORTS = [
   OrderBillingRepository,
   ShortfallDecisionSubjectReader,
   OrderFrozenAdjustmentsReader,
+  OrderOfferedValueRevaluation,
 ] as const;
 
 export const ORDER_SHORTFALL_CONTROLLERS: readonly Type[] = [

@@ -19,7 +19,10 @@ import type {
 } from "@lfd/contracts";
 
 import { InvalidOrderPaymentError } from "../errors/order-errors.js";
-import { SupplementNothingToBillError } from "../errors/supplement-order-errors.js";
+import {
+  OfferedSupplementWithoutValueError,
+  SupplementNothingToBillError,
+} from "../errors/supplement-order-errors.js";
 
 import { ensureDraftable } from "./order-amount-guards.js";
 import { draftedAmountsOf, type DraftedAmounts } from "./order-amounts.js";
@@ -91,7 +94,11 @@ import {
   OfferedDeliveryChargedError,
   OfferedDeliveryTooLateError,
 } from "../errors/offered-delivery-errors.js";
-import { isInHouseReason, type OrderOffer } from "../value-objects/order-offer.js";
+import {
+  isInHouseReason,
+  type OrderOffer,
+  type OrderOfferReason,
+} from "../value-objects/order-offer.js";
 import { offerAppliedTo, offerCarriedOn } from "./order-offered-amounts.js";
 import { ensureShopTillPickup } from "../services/shop-till-rules.js";
 import { placementVatMethodOf, type OrderVatMethod } from "../value-objects/order-vat-method.js";
@@ -226,7 +233,46 @@ export class Order {
    * @throws {SupplementNothingToBillError} le total est nul.
    */
   static supplement(input: SupplementDraftInput, origin: SupplementOrigin): Order {
-    const request = supplementDraftOf(input, origin);
+    const order = Order.composeSupplement(supplementDraftOf(input, origin), origin);
+    // Le complément d'un bon au compte est au compte, comme son origine.
+    order.intendSettlement("account");
+    order.deferPayment();
+    if (order.totalCents <= 0) {
+      throw new SupplementNothingToBillError();
+    }
+    return order;
+  }
+
+  /**
+   * **Le complément d'une commande offerte ou interne**
+   * (`plan-commandes-a-zero-et-offertes.md`, § 2.2) : ce qui est parti en plus
+   * est offert comme son origine. Même composition que {@link supplement}
+   * — l'identité recopiée, le panier au jour de la passation de l'origine, le
+   * port offert —, puis l'offre de l'origine (sa nature, son texte, son choix
+   * de prévenir), appliquée comme à la passation : la valeur offerte du
+   * complément est ce qu'il aurait coûté, son total est nul
+   * (`orders_offer_together` tient les colonnes ensemble). Aucun règlement
+   * voulu : rien ne se facture.
+   *
+   * @throws {SupplementWithoutStaffError} @throws {SupplementWithoutDayError}
+   * @throws {OfferedDeliveryChargedError} le panier facture un port.
+   * @throws {OfferedSupplementWithoutValueError} le complément ne vaut rien.
+   */
+  static offeredSupplement(
+    input: SupplementDraftInput,
+    origin: SupplementOrigin,
+    offer: OrderOfferReason,
+  ): Order {
+    const order = Order.composeSupplement({ ...supplementDraftOf(input, origin), offer }, origin);
+    order.deferPayment();
+    if ((order.offerValue?.value.totalCents ?? 0) <= 0) {
+      throw new OfferedSupplementWithoutValueError();
+    }
+    return order;
+  }
+
+  /** La composition commune des deux compléments, jusqu'au port offert compris. */
+  private static composeSupplement(request: PricedDraftInput, origin: SupplementOrigin): Order {
     const vatMethod = placementVatMethodOf(request.companyId);
     const { input: drafted, notes } = draftInputOf(request, vatMethod);
     ensureSupplyFits(
@@ -244,12 +290,6 @@ export class Order {
     order.budgetCommitment = origin.budgetCommitment;
     order.externalOrderNumberValue = origin.externalOrderNumber;
     order.offerDelivery();
-    // Le complément d'un bon au compte est au compte, comme son origine.
-    order.intendSettlement("account");
-    order.deferPayment();
-    if (order.totalCents <= 0) {
-      throw new SupplementNothingToBillError();
-    }
     return order;
   }
 

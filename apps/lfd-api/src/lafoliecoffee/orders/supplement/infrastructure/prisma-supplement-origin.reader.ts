@@ -33,7 +33,8 @@ const SUPPLEMENT_ORIGIN_SELECT = {
 
 /**
  * La position de remboursement carte n'est pas lue : le complément n'admet
- * qu'une origine au compte, et ne lit rien de ce qui a été encaissé.
+ * qu'une origine au compte, offerte ou interne, et ne lit rien de ce qui a
+ * été encaissé.
  */
 const UNREAD_REFUNDS = refundPositionOf(0, 0, 0);
 
@@ -105,6 +106,7 @@ export class PrismaSupplementOriginReader extends SupplementOriginReader {
         discountCents: order.discountCents,
         discountTtcCents: order.discountTtcCents,
       },
+      ...(order.offer === undefined ? {} : { offer: order.offer }),
     };
   }
 }

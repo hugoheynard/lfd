@@ -31,8 +31,17 @@ import {
   type SupplementOutcome,
 } from "../../domain/services/supplement-outcome.js";
 
-/** Le seul régime admis : au compte (§ 34, en positif). */
-const ACCOUNT: SettlementRegime = "account";
+/**
+ * Les régimes admis : au compte, et les commandes offertes ou internes, dont
+ * le complément est offert comme elles (`plan-commandes-a-zero-et-offertes.md`,
+ * § 2.2 et § 2.3). La carte, la caisse de la boutique et le « sans montant »
+ * restent refusés : leur argent se règle ailleurs.
+ */
+const ADMITTED: ReadonlySet<SettlementRegime> = new Set<SettlementRegime>([
+  "account",
+  "offered",
+  "in_house",
+]);
 
 /** Le régime, tel que le refus le nomme. */
 const REGIME_WORDS: Readonly<Record<SettlementRegime, string>> = {
@@ -76,8 +85,8 @@ export interface PricedSupplement {
  * (`price`), la composition (`compose`).
  *
  * Il refuse, dans l'ordre : une origine qui est elle-même un complément, pas
- * remise, partie en plusieurs envois ou sans bon remis ; un autre régime que
- * le compte ; une origine sans payeur ou sans CGV figés ; un solde pas posé,
+ * remise, partie en plusieurs envois ou sans bon remis ; un régime qui règle
+ * son argent ailleurs (carte, caisse, sans montant) ; une origine sans payeur ou sans CGV figés ; un solde pas posé,
  * ou pas daté de la réception ; un devis de période en attente ; un
  * engagement. Puis, au prix : un client servi au prix public, un article sans
  * trace de prix, un taux de TVA changé ; à la composition, un total nul.
@@ -214,14 +223,14 @@ export class DeliveredSupplementJudge {
 }
 
 /**
- * Ce que le complément recopie de l'origine (§ 35, § 1) — au compte, avec un
- * payeur figé, des CGV figées et une journée.
+ * Ce que le complément recopie de l'origine (§ 35, § 1) — au compte, offerte
+ * ou interne, avec un payeur figé, des CGV figées et une journée.
  *
  * @throws {DeliveredSupplementRefusedError}
  */
 function copiedOriginOf(record: SupplementOriginRecord): SupplementOrigin {
-  if (record.regime !== ACCOUNT) {
-    refuse(record, { kind: "not_account", regime: REGIME_WORDS[record.regime] });
+  if (!ADMITTED.has(record.regime)) {
+    refuse(record, { kind: "regime_refused", regime: REGIME_WORDS[record.regime] });
   }
   const { companyId, billedCompanyId, salesTerms, requestedDeliveryDate } = record;
   if (companyId === null || billedCompanyId === null) {
@@ -246,6 +255,8 @@ function copiedOriginOf(record: SupplementOriginRecord): SupplementOrigin {
     budgetCommitment: record.budgetCommitment,
     // Le complément range sous le même bon du client, sans rejuger le réglage (§ 2).
     externalOrderNumber: record.externalOrderNumber,
+    // Offerte ou interne, l'origine passe son offre au complément.
+    ...(record.offer === undefined ? {} : { offer: record.offer }),
   };
 }
 

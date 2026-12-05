@@ -3,6 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { DomainEventPublisher } from "../../../../platform/events/domain-event-publisher.js";
 import { IdGenerator } from "../../../../platform/id/id-generator.js";
 import { Clock } from "../../../../platform/time/clock.js";
+import { OrderOfferedValueRevaluation } from "../../../orders/domain/ports/order-offered-value-revaluation.js";
 import { DeliveredCorrection } from "../../domain/entities/delivered-correction.js";
 import { OrderDeliveredCorrectedEvent } from "../../domain/events/order-delivered-corrected.event.js";
 import { DeliveredCorrectionRepository } from "../../domain/ports/delivered-correction.repository.js";
@@ -23,7 +24,10 @@ import { OrderBillingCloser } from "./order-billing-closer.js";
  *    porte les parts neuves ;
  * 3. le solde corrigé (`correctLocked`), qui lit la correction pour solder
  *    sur le bon, et lève sur une commande engagée ;
- * 4. le fait au journal.
+ * 4. pour une commande offerte ou interne, sa valeur offerte recomposée sur ce
+ *    qui est parti — son bon reste à zéro, son solde aussi, et aucune ligne
+ *    d'encaissement n'existe pour elle : rien d'argent ne s'écrit ;
+ * 5. le fait au journal.
  *
  * Tout part ensemble, ou rien.
  */
@@ -34,6 +38,7 @@ export class DeliveredCorrectionWriting {
     private readonly notes: DeliveryNoteRepository,
     private readonly departures: DeliveryNoteDepartureRecorder,
     private readonly billing: OrderBillingCloser,
+    private readonly offers: OrderOfferedValueRevaluation,
     private readonly events: DomainEventPublisher,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
@@ -72,7 +77,7 @@ export class DeliveredCorrectionWriting {
     return { id: correction.id, replaced: live !== null };
   }
 
-  /** La seconde moitié : le bon remis réécrit et ses parts, le solde corrigé, le fait. */
+  /** La seconde moitié : le bon remis réécrit et ses parts, le solde corrigé, la valeur offerte, le fait. */
   async apply(
     judged: JudgedCorrection,
     recorded: RecordedCorrection,
@@ -83,6 +88,9 @@ export class DeliveredCorrectionWriting {
     await this.departures.rewriteAfterCorrection(note);
     await this.notes.save(note);
     await this.billing.correctLocked(order.orderId);
+    if (outcome.offeredValue !== null) {
+      await this.offers.revalue(order.orderId, outcome.offeredValue);
+    }
     const { number, contentVersion } = note.toState();
     await this.events.publishTraced(
       new OrderDeliveredCorrectedEvent({

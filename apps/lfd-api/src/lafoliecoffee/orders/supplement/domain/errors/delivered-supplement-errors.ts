@@ -13,7 +13,7 @@ export type DeliveredSupplementRefusal =
   | { readonly kind: "not_handed_over" }
   | { readonly kind: "remainder" }
   | { readonly kind: "no_handed_over_note" }
-  | { readonly kind: "not_account"; readonly regime: string }
+  | { readonly kind: "regime_refused"; readonly regime: string }
   | { readonly kind: "no_payer" }
   | { readonly kind: "no_sales_terms" }
   | { readonly kind: "unsettled" }
@@ -40,8 +40,8 @@ function refusalMessage(reference: string, refusal: DeliveredSupplementRefusal):
       return `La commande ${reference} est partie en plusieurs envois (un reliquat) : un complément n'irait pas sûrement sur la même facture. ${NO_GESTURE}`;
     case "no_handed_over_note":
       return `La commande ${reference} n'a pas de bon de livraison remis. ${NO_GESTURE}`;
-    case "not_account":
-      return `La commande ${reference} est ${refusal.regime}. Hors v1 : seule une commande au compte reçoit un complément.`;
+    case "regime_refused":
+      return `La commande ${reference} est ${refusal.regime} : seule une commande au compte, offerte ou interne reçoit un complément. ${NO_GESTURE}`;
     case "no_payer":
       return `La commande ${reference} a été passée avant que son payeur ne soit figé : le complément ne saurait pas qui paie. ${NO_GESTURE}`;
     case "no_sales_terms":
@@ -62,7 +62,7 @@ function moneyRefusalMessage(
         | "not_handed_over"
         | "remainder"
         | "no_handed_over_note"
-        | "not_account"
+        | "regime_refused"
         | "no_payer"
         | "no_sales_terms";
     }

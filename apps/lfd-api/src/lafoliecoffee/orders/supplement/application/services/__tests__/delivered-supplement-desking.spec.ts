@@ -115,7 +115,12 @@ describe("DeliveredSupplementDesk — l'aperçu", () => {
       { status: "ready", handedOverAt: null, receivedOn: null },
       "enregistrez d'abord son retrait",
     ],
-    ["not_account", { regime: "paid" }, "seule une commande au compte reçoit un complément"],
+    [
+      "regime_refused",
+      { regime: "paid" },
+      "seule une commande au compte, offerte ou interne reçoit un complément",
+    ],
+    ["regime_refused", { regime: "shop_till" }, "à régler à la caisse de la boutique"],
     ["no_payer", { billedCompanyId: null }, "voyez avec la comptabilité"],
     ["no_sales_terms", { salesTerms: null }, "voyez avec la comptabilité"],
     ["unsettled", { billableSettled: false, settledOn: null }, "lancez la réconciliation des bons"],

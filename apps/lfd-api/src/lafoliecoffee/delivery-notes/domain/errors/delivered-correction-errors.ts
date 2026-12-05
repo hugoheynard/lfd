@@ -15,7 +15,7 @@ const NO_GESTURE_YET = "Aucun geste ne corrige ce cas aujourd'hui : voyez avec l
 export type DeliveredCorrectionRefusal =
   | { readonly kind: "not_handed_over" }
   | { readonly kind: "no_handed_over_note" }
-  | { readonly kind: "not_account"; readonly regime: string }
+  | { readonly kind: "regime_refused"; readonly regime: string }
   | { readonly kind: "quoted"; readonly quoteNumber: string }
   | { readonly kind: "departure_decided" }
   | { readonly kind: "remainder" }
@@ -31,8 +31,8 @@ function refusalMessage(reference: string, refusal: DeliveredCorrectionRefusal):
       return `La commande ${reference} n'est pas remise : le livré ne se corrige qu'après la remise. Avant, un manque se déclare au colisage.`;
     case "no_handed_over_note":
       return `La commande ${reference} est remise mais n'a pas de bon de livraison remis : il n'y a rien à corriger. Lancez le rapprochement des bons de livraison, puis réessayez.`;
-    case "not_account":
-      return `La commande ${reference} n'est pas réglée au compte (${refusal.regime}) : seul le livré d'une commande au compte se corrige ici. ${NO_GESTURE_YET}`;
+    case "regime_refused":
+      return `La commande ${reference} est ${refusal.regime} : seul le livré d'une commande au compte, offerte ou interne se corrige ici. ${NO_GESTURE_YET}`;
     case "quoted":
       return `La commande ${reference} est dans le devis de période ${refusal.quoteNumber}, qui attend l'engagement du client : la corriger changerait un montant que le client a reçu. ${NO_GESTURE_YET}`;
     case "departure_decided":

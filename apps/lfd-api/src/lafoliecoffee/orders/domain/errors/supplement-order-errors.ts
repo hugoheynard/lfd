@@ -36,3 +36,13 @@ export class SupplementNothingToBillError extends BusinessError {
     );
   }
 }
+
+/** Le complément d'une offerte ne vaut rien : il n'y aurait rien à offrir. */
+export class OfferedSupplementWithoutValueError extends BusinessError {
+  constructor() {
+    super(
+      "orders.supplement.offered_without_value",
+      "Ce complément d'une commande offerte ou interne ne vaut rien : il n'y a rien à offrir. Rien n'a été fait.",
+    );
+  }
+}

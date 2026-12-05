@@ -15,6 +15,7 @@ import type { ReplayableOrder } from "../../../domain/services/basket-discount-r
 import type { BudgetCommitment } from "../../../domain/value-objects/budget-commitment.js";
 import type { ExternalOrderNumber } from "../../../domain/value-objects/external-order-number.js";
 import type { OrderBuyerKind } from "../../../domain/value-objects/order-buyer-kind.js";
+import type { OrderOfferReason } from "../../../domain/value-objects/order-offer.js";
 import type { OrderLineSnapshot } from "../../../domain/value-objects/order-line.js";
 import type { OrderSupply } from "../../../domain/value-objects/order-supply.js";
 
@@ -61,6 +62,8 @@ export interface SupplementOriginRecord {
   readonly lines: readonly OrderLineSnapshot[];
   /** Ses remises de panier, telles qu'une recomposition les rejoue. */
   readonly discounts: ReplayableOrder;
+  /** Le motif de son offre, si elle est offerte ou interne ; absent sinon. */
+  readonly offer?: OrderOfferReason;
 }
 
 /**

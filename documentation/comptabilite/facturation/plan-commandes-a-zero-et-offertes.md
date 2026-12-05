@@ -408,7 +408,7 @@ type = 380`. **Le canal** : l'émission vit dans `lafoliecoffee`
 | N1 ✅ (2026-12-05, bâti, non déployé) | La facture `nothing_due` (§ 2.4) : colonne, émission, lecteurs de `dueOn === null`, état, documents, avoir à 0                                                               | `invoicing`, `accounting`       |
 | Z1 ✅ (2026-12-05, bâti, non déployé) | Le régime « au compte à zéro » (colonne figée), le critère et ses lecteurs, l'état `nothing_due` des bons (migration, agrégat, assemblage, gestes), les exports              | API, contrats                   |
 | Z2 ✅ (2026-12-05, bâti, non déployé) | Le pointage et les clôtures suivent (§ 2.5) : aucun lecteur à changer, des tests aux trois niveaux                                                                           | API, back-office                |
-| O1                                    | Les juges admettent `offered` et `in_house`, sans argent ; le complément offert                                                                                              | API                             |
+| O1 ✅ (2026-12-05, bâti, non déployé) | Les juges admettent `offered` et `in_house`, sans argent ; le complément offert                                                                                              | API                             |
 | O2                                    | Les dialogues : le récapitulatif d'une offerte ou d'une interne                                                                                                              | back-office                     |
 | I                                     | Pointer les commandes d'un restaurant (§ 2.3), conçu à son ouverture                                                                                                         | API, back-office                |
 | D                                     | La doc d'état ; ce plan retiré                                                                                                                                               | doc                             |
@@ -599,3 +599,44 @@ d'exclusion remis à null ; le nom du CHECK des lignes.
   par Hugo s'il le faut, hors de ce plan.
 - **Le pointage tombe à la correction** d'un bon à zéro, comme d'un autre :
   la chute ne lit pas le montant.
+
+## 15. Ce que le bâti d'O1 a appris (2026-12-05)
+
+- **Le bon recomposé d'une offerte se payait.** La recomposition sur le
+  livré (`departingSourceOf`) compte chaque article à son prix : l'offre n'est
+  pas une règle figée de la commande, elle n'est pas rejouée. Appliquée telle
+  quelle, la correction aurait fait d'un bon à zéro un bon à payer, et posé un
+  facturable positif sur une commande qui ne doit rien. Le livré corrigé
+  d'une offerte ou d'une interne applique donc l'offre au bon recomposé
+  (`delivery-notes/domain/services/offered-departure.ts`, même règle que `offeredAmountsOf` à la
+  passation) : les termes de la composition restent, la TVA, ses parts, le
+  total et les parts TTC tombent à zéro. Ce que la recomposition comptait
+  devient la valeur offerte (`OrderOfferedValueRevaluation`, écriture
+  conditionnée `offer_nature IS NOT NULL`, dans l'unité de la correction).
+  « Recalculée sur la nouvelle version du bon » se lit donc ainsi : sur le
+  livré de cette version, avant l'offre — la version figée, elle, dit zéro.
+- **Le même trou existe déjà, hors de ce lot** : la décision de départ
+  incomplet (`termsRefusalOf` n'écarte pas l'offerte) recompose le bon d'une
+  offerte au prix, sans offre, et le solde la somme. Non touché ; à trancher
+  avec le reste du départ incomplet.
+- **Aucune ligne d'argent en aval, vérifié par l'e2e** : le solde de
+  l'offerte reste à zéro, `alignOnSettlement(0)` ne trouve aucune ligne
+  d'encaissement, le fait `order.billing_settled` n'atteint ni la facture
+  carte ni le remboursement du reste (pas de carte), aucune facture ni lot.
+  Aucune migration : `orders_after_the_fact_shape` et
+  `orders_offer_together` admettent déjà un complément offert.
+- **Le motif de refus** : `regime_refused` remplace `not_account` dans les
+  deux juges (codes `delivery_notes.correction.regime_refused`,
+  `orders.supplement.regime_refused`). Le code n'est lu par aucun front ni
+  par `@lfd/contracts` (le refus de l'aperçu y est une chaîne libre) :
+  rien à déployer en deux temps.
+- **Le complément offert** (`Order.offeredSupplement`) recopie l'offre
+  entière de l'origine — nature, texte, choix de prévenir — et ne pose aucun
+  règlement voulu ; il refuse un complément qui ne vaut rien
+  (`orders.supplement.offered_without_value`). Son aperçu montre un total
+  nul : la valeur n'y est pas, l'écran (O2) aura à la dire.
+- **Pas de fait `order.offer_revalued`** à la correction : il est clé par
+  révision, et une correction n'en est pas une. La valeur réécrite n'est
+  donc pas au fil d'activité ; à décider avec O2 si l'écran en a besoin.
+- **Le remplacement** passe par les deux juges et compose son complément par
+  la même fonction : il suit, sans test dédié à une offerte.

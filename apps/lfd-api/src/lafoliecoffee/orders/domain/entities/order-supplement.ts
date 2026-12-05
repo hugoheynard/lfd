@@ -2,6 +2,7 @@ import type { OrderFulfillment as AgreedFulfillment } from "@lfd/contracts";
 
 import type { BudgetCommitment } from "../value-objects/budget-commitment.js";
 import type { ExternalOrderNumber } from "../value-objects/external-order-number.js";
+import type { OrderOfferReason } from "../value-objects/order-offer.js";
 import type { OrderBuyerKind } from "../value-objects/order-buyer-kind.js";
 import type { OrderPricingRequest, PricedDraftInput } from "./order-priced-draft.js";
 import type { OrderFulfillmentInput, OrderPrincipal, OrderSalesTerms } from "./order-shapes.js";
@@ -30,6 +31,13 @@ export interface SupplementOrigin {
   readonly budgetCommitment: BudgetCommitment | null;
   /** Reprise telle quelle, sans rejuger le réglage (§ 2). */
   readonly externalOrderNumber: ExternalOrderNumber | null;
+  /**
+   * Le motif de l'offre de l'origine — offerte ou interne —, absent pour une
+   * origine au compte. Présent, le complément est offert comme elle
+   * (`Order.offeredSupplement`) : même nature, même texte, même choix de
+   * prévenir.
+   */
+  readonly offer?: OrderOfferReason;
 }
 
 /** Ce que le complément tient de son geste : qui l'a constaté, et le panier chiffré. */

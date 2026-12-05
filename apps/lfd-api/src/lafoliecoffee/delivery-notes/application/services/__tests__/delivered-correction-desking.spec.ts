@@ -121,9 +121,9 @@ describe("DeliveredCorrectionDesk — l'aperçu", () => {
   });
 
   it.each([
-    ["payée par carte", { settlementRegime: "paid" as const }, "not_account"],
-    ["commande interne", { settlementRegime: "in_house" as const }, "not_account"],
-    ["à régler en boutique", { settlementRegime: "shop_till" as const }, "not_account"],
+    ["payée par carte", { settlementRegime: "paid" as const }, "regime_refused"],
+    ["en attente de la carte", { settlementRegime: "due" as const }, "regime_refused"],
+    ["à régler en boutique", { settlementRegime: "shop_till" as const }, "regime_refused"],
     ["avec une décision de départ", { decided: true }, "departure_decided"],
     ["avec un bon de fidélité", { voucherDiscountCents: 300 }, "voucher"],
     [

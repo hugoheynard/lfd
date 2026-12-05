@@ -12,7 +12,9 @@ import type {
   DepartingQuantity,
   ShortfallDecisionSubject,
 } from "../../../orders/domain/entities/shortfall-decision.js";
+import { OrderOfferedValueRevaluation } from "../../../orders/domain/ports/order-offered-value-revaluation.js";
 import type { DeliveryNoteOrderProgress } from "../../../orders/domain/ports/order-progress-for-delivery-note.js";
+import type { OrderOfferedValue } from "../../../orders/domain/value-objects/order-offer.js";
 import {
   QuotedOrdersReader,
   type QuotedOrder,
@@ -211,6 +213,16 @@ export class CorrectionAwareBillings extends InMemoryOrderBillings {
   }
 }
 
+/** La valeur offerte réécrite, gardée pour l'assertion. */
+export class RecordingOfferedValues extends OrderOfferedValueRevaluation {
+  readonly written: { readonly orderId: string; readonly value: OrderOfferedValue }[] = [];
+
+  revalue(orderId: string, value: OrderOfferedValue): Promise<void> {
+    this.written.push({ orderId, value });
+    return Promise.resolve();
+  }
+}
+
 /** Le solde posé d'une commande remise entière. */
 export function settledBilling(order: DeliveryNoteOrderProgress): OrderBillingSnapshot {
   return {
@@ -245,12 +257,14 @@ export async function correctionScene(order: DeliveryNoteOrderProgress = remitte
   adjustments.byOrder.set(order.orderId, RULES);
   const parts = new RecordingNoteDiscounts();
   const events = new RecordingPublisher();
+  const offers = new RecordingOfferedValues();
   const judge = new DeliveredCorrectionJudge(notes, subjects, quotes, closer, adjustments);
   const writing = new DeliveredCorrectionWriting(
     corrections,
     notes,
     departureRecorderOf(new FixedBasketDiscounts(), parts),
     closer,
+    offers,
     events,
     new FixedIdGenerator("cor"),
     new FixedClock(NOW),
@@ -274,6 +288,7 @@ export async function correctionScene(order: DeliveryNoteOrderProgress = remitte
     quotes,
     parts,
     events,
+    offers,
     desk,
     judge,
     writing,

@@ -45,17 +45,21 @@ export interface SupplementOutcome {
  * **L'issue d'un complément, par une seule fonction pure**
  * (`le-pointage-et-les-rattrapages.md`, « `seen`, par une seule fonction
  * pure ») : l'aperçu, la proposition et le geste sous verrou l'appellent
- * tous. Elle compose le complément par `Order.supplement` — synchrone, sans
- * port — et lit ses montants (`order.amounts()`), les valeurs mêmes que la
- * persistance écrira.
+ * tous. Elle compose le complément par `Order.supplement` — ou
+ * `Order.offeredSupplement` quand l'origine est offerte ou interne —,
+ * synchrone, sans port, et lit ses montants (`order.amounts()`), les valeurs
+ * mêmes que la persistance écrira : à zéro pour un complément offert.
  *
- * @throws les refus de `Order.supplement`.
+ * @throws les refus de `Order.supplement` et de `Order.offeredSupplement`.
  */
 export function supplementOutcomeOf(
   origin: SupplementOrigin,
   input: SupplementDraftInput,
 ): SupplementOutcome {
-  const order = Order.supplement(input, origin);
+  const order =
+    origin.offer === undefined
+      ? Order.supplement(input, origin)
+      : Order.offeredSupplement(input, origin, origin.offer);
   const amounts = order.amounts();
   const lines = amounts.lines.map((line) => ({
     sku: line.sku,

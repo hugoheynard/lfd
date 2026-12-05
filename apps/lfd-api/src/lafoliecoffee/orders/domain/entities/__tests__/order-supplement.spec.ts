@@ -3,6 +3,7 @@ import { millicentsFromCents } from "@lfd/money";
 
 import { OfferedDeliveryChargedError } from "../../errors/offered-delivery-errors.js";
 import {
+  OfferedSupplementWithoutValueError,
   SupplementNothingToBillError,
   SupplementWithoutDayError,
   SupplementWithoutStaffError,
@@ -10,6 +11,7 @@ import {
 import { ensureSupplyFits } from "../../services/order-supply-rules.js";
 import { BudgetCommitment } from "../../value-objects/budget-commitment.js";
 import type { OrderLineInput } from "../../value-objects/order-line.js";
+import { IN_HOUSE_ORDER_REASON, type OrderOfferReason } from "../../value-objects/order-offer.js";
 import {
   AFTER_THE_FACT_SUPPLY,
   goesThroughWorkshop,
@@ -138,6 +140,66 @@ describe("Order.supplement — le complément constaté après coup", () => {
     expect(() =>
       Order.supplement(input([{ ...CROISSANT, unitPriceMillicents: 0 }]), ORIGIN),
     ).toThrow(SupplementNothingToBillError);
+  });
+});
+
+describe("Order.offeredSupplement — le complément d'une offerte ou d'une interne", () => {
+  const TASTING: OrderOfferReason = {
+    nature: "tasting",
+    note: "Dégustation chez le client",
+    notifyCustomer: false,
+  };
+
+  it.each([
+    ["offerte", TASTING, "offered"],
+    ["interne", IN_HOUSE_ORDER_REASON, "in_house"],
+  ] as const)(
+    "🔴 une origine %s : l'offre recopiée, un total nul, la valeur de ce qui est parti",
+    (_label, reason, regime) => {
+      const paid = Order.supplement(input(), ORIGIN).toPersistence();
+
+      const order = Order.offeredSupplement(input(), ORIGIN, reason);
+
+      const state = order.toPersistence();
+      expect(state).toMatchObject({
+        supply: "after_the_fact",
+        deliveryOffered: true,
+        paymentStatus: "not_required",
+        intendedSettlement: null,
+        subtotalCents: paid.subtotalCents,
+        vatCents: 0,
+        vatShares: [],
+        totalCents: 0,
+        budgetCommitmentNumber: "EJ-42",
+      });
+      // Les cinq colonnes que `orders_offer_together` exige ensemble.
+      expect(state.offer).toEqual({
+        reason,
+        value: {
+          totalCents: paid.totalCents,
+          htCents: paid.totalCents - paid.vatCents,
+          vatCents: paid.vatCents,
+          vatShares: paid.vatShares,
+        },
+      });
+      expect(order.settlementRegime).toBe(regime);
+    },
+  );
+
+  it("refuse un complément qui ne vaut rien", () => {
+    expect(() =>
+      Order.offeredSupplement(input([{ ...CROISSANT, unitPriceMillicents: 0 }]), ORIGIN, TASTING),
+    ).toThrow(OfferedSupplementWithoutValueError);
+  });
+
+  it("refuse, comme le complément payant, un port facturé", () => {
+    expect(() =>
+      Order.offeredSupplement(
+        input([CROISSANT], { mode: "amount", cents: 1_200 }, null),
+        ORIGIN,
+        TASTING,
+      ),
+    ).toThrow(OfferedDeliveryChargedError);
   });
 });
 

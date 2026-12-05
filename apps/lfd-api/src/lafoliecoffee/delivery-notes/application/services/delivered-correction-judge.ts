@@ -2,12 +2,16 @@ import type { SettlementRegime } from "@lfd/contracts";
 import { Injectable } from "@nestjs/common";
 
 import { TechnicalError } from "../../../../platform/shared/errors/app-error.js";
-import type { DepartingQuantity } from "../../../orders/domain/entities/shortfall-decision.js";
+import type {
+  DepartingQuantity,
+  ShortfallDecisionSubject,
+} from "../../../orders/domain/entities/shortfall-decision.js";
 import { OrderFrozenAdjustmentsReader } from "../../../orders/domain/ports/order-frozen-adjustments.reader.js";
 import type { FrozenOrderAdjustments } from "../../../orders/domain/ports/shortfall-decision.reader.js";
 import type { DeliveryNoteOrderProgress } from "../../../orders/domain/ports/order-progress-for-delivery-note.js";
 import { QuotedOrdersReader } from "../../../orders/domain/ports/quoted-orders.reader.js";
 import { ShortfallDecisionSubjectReader } from "../../../orders/domain/ports/shortfall-decision-subject.reader.js";
+import { isOfferRegime } from "../../../orders/domain/services/settlement-regime.js";
 import { termsRefusalOf } from "../../../orders/domain/services/shortfall-decidability.js";
 import {
   FIRST_DELIVERY_NOTE_RANK,
@@ -35,17 +39,27 @@ export interface JudgedCorrection {
   readonly adjustments: FrozenOrderAdjustments;
 }
 
-/** Le seul régime admis : au compte (§ 34, en positif). */
-const ACCOUNT: SettlementRegime = "account";
+/**
+ * Les régimes admis : au compte, et les commandes offertes ou internes, qui se
+ * corrigent sans argent — leur bon reste à zéro, leur valeur offerte suit le
+ * livré (`plan-commandes-a-zero-et-offertes.md`, § 2.2 et § 2.3). La carte, la
+ * caisse de la boutique et le « sans montant » restent refusés : leur argent se
+ * règle ailleurs.
+ */
+const ADMITTED: ReadonlySet<SettlementRegime> = new Set<SettlementRegime>([
+  "account",
+  "offered",
+  "in_house",
+]);
 
-/** Le régime, tel que le refus le nomme. */
+/** Le régime, tel que le refus le nomme (« La commande … est … »). */
 const REGIME_WORDS: Readonly<Record<SettlementRegime, string>> = {
   account: "au compte",
-  due: "carte en attente de paiement",
+  due: "en attente d'un paiement par carte",
   paid: "payée par carte",
   free: "sans montant",
   offered: "offerte",
-  in_house: "commande interne",
+  in_house: "une commande interne",
   shop_till: "à régler à la caisse de la boutique",
 };
 
@@ -65,8 +79,8 @@ export class CorrectionOrderUnreadableError extends TechnicalError {
  * par le § 34) — une règle, deux lecteurs : l'aperçu, sans verrou, et le
  * geste, sous le verrou de la commande. Il refuse, dans l'ordre : une commande
  * pas remise, un reliquat, un bon remis absent, un jour de réception qui ne
- * serait pas celui du bon, un autre régime que le compte, une décision de
- * départ, des termes qui ne se recomposent pas, un devis de période en
+ * serait pas celui du bon, un régime qui règle son argent ailleurs (carte,
+ * caisse, sans montant), une décision de départ, des termes qui ne se recomposent pas, un devis de période en
  * attente, un engagement ; puis la saisie, et l'issue.
  *
  * @throws {DeliveredCorrectionRefusedError} @throws {DeliveredInputInvalidError}
@@ -91,7 +105,7 @@ export class DeliveredCorrectionJudge {
 
   /**
    * La commande seule, avant toute saisie : remise, en un envoi, avec son bon
-   * remis, au compte, ni décidée, ni engagée… Rend le bon remis — sur lequel
+   * remis, au compte (ou offerte, ou interne), ni décidée, ni engagée… Rend le bon remis — sur lequel
    * le remplacement d'un article (P7b) dérive le livré.
    *
    * @throws {DeliveredCorrectionRefusedError}
@@ -119,10 +133,12 @@ export class DeliveredCorrectionJudge {
     if (adjustments === undefined) {
       throw new CorrectionOrderUnreadableError(order.orderId);
     }
-    const outcome = deliveredCorrectionOutcomeOf(order, note, {
-      departing: quantities,
-      adjustments,
-    });
+    const outcome = deliveredCorrectionOutcomeOf(
+      order,
+      note,
+      { departing: quantities, adjustments },
+      isOfferRegime((await this.subjectOf(order)).settlementRegime),
+    );
     return { order, note, departing: quantities, outcome, adjustments };
   }
 
@@ -155,12 +171,12 @@ export class DeliveredCorrectionJudge {
 
   /** Le règlement, les termes, le devis, l'engagement. */
   private async ensureCorrectable(order: DeliveryNoteOrderProgress): Promise<void> {
-    const subject = await this.subjects.subjectOf(order.orderId, FIRST_DELIVERY_NOTE_RANK);
-    if (subject === null) {
-      throw new CorrectionOrderUnreadableError(order.orderId);
-    }
-    if (subject.settlementRegime !== ACCOUNT) {
-      this.refuse(order, { kind: "not_account", regime: REGIME_WORDS[subject.settlementRegime] });
+    const subject = await this.subjectOf(order);
+    if (!ADMITTED.has(subject.settlementRegime)) {
+      this.refuse(order, {
+        kind: "regime_refused",
+        regime: REGIME_WORDS[subject.settlementRegime],
+      });
     }
     if (subject.decided) {
       this.refuse(order, { kind: "departure_decided" });
@@ -176,6 +192,19 @@ export class DeliveredCorrectionJudge {
     if (await this.billing.isEngaged(order.orderId)) {
       this.refuse(order, { kind: "engaged" });
     }
+  }
+
+  /**
+   * Le sujet de la commande, relu à chaque temps du juge : sous le verrou du
+   * geste, c'est la même lecture, et le régime qui décide de l'offre est
+   * celui qui a été admis.
+   */
+  private async subjectOf(order: DeliveryNoteOrderProgress): Promise<ShortfallDecisionSubject> {
+    const subject = await this.subjects.subjectOf(order.orderId, FIRST_DELIVERY_NOTE_RANK);
+    if (subject === null) {
+      throw new CorrectionOrderUnreadableError(order.orderId);
+    }
+    return subject;
   }
 
   private refuse(order: DeliveryNoteOrderProgress, refusal: DeliveredCorrectionRefusal): never {

@@ -9,7 +9,9 @@ import {
   DeliveredInputInvalidError,
   type DeliveredInputProblem,
 } from "../errors/delivered-correction-errors.js";
+import type { OrderOfferedValue } from "../../../orders/domain/value-objects/order-offer.js";
 import { departingSourceOf } from "./departing-source.js";
+import { offeredDepartureOf } from "./offered-departure.js";
 
 /** Ce que l'auteur voit, et que le geste exige de retrouver : les deux totaux du bon. */
 export interface DeliveredCorrectionSeen {
@@ -34,6 +36,11 @@ export interface DeliveredCorrectionOutcome<T extends DeliveryNoteSource> {
   readonly billableAfterCents: number;
   readonly lines: readonly DeliveredCorrectionLine[];
   readonly source: T;
+  /**
+   * Ce que vaut ce qui est parti, pour une commande offerte ou interne : la
+   * valeur offerte que la commande garde. `null` pour une commande qui paie.
+   */
+  readonly offeredValue: OrderOfferedValue | null;
 }
 
 /**
@@ -96,6 +103,8 @@ function problemOf(
  *
  * `order` est la commande telle quelle ; `correction` porte le livré déjà
  * jugé ({@link deliveredQuantitiesOf}) et les ajustements figés de la commande.
+ * `offered` : la commande est offerte ou interne — le bon recomposé reste à
+ * zéro ({@link offeredDepartureOf}) et l'issue porte la valeur offerte.
  *
  * @throws {DeliveredCorrectionRefusedError} rien ne serait parti.
  * @throws {DeliveredCorrectionUnchangedError} le bon dirait ce qu'il dit déjà.
@@ -104,11 +113,15 @@ export function deliveredCorrectionOutcomeOf<T extends DeliveryNoteSource>(
   order: T,
   current: DeliveryNote,
   correction: DecidedDeparture,
+  offered = false,
 ): DeliveredCorrectionOutcome<T> {
   if (correction.departing.every((line) => line.quantity === 0)) {
     throw new DeliveredCorrectionRefusedError(order.orderNumber, { kind: "nothing_departed" });
   }
-  const source = departingSourceOf(order, correction);
+  const recomposed = departingSourceOf(order, correction);
+  const offer = offered ? offeredDepartureOf(recomposed) : null;
+  const source = offer === null ? recomposed : offer.source;
+  const offeredValue = offer === null ? null : offer.value;
   if (current.matches(source)) {
     throw new DeliveredCorrectionUnchangedError(current.number);
   }
@@ -129,6 +142,7 @@ export function deliveredCorrectionOutcomeOf<T extends DeliveryNoteSource>(
       };
     }),
     source,
+    offeredValue,
   };
 }
 
