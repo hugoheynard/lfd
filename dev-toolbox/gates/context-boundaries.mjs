@@ -21,6 +21,7 @@
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { importsIn, resolveRelative } from "./lib/import-specifiers.mjs";
 import { FAIL, OK, flag, lineAt } from "./lib/report.mjs";
 
 const ROOT = process.cwd();
@@ -504,23 +505,10 @@ function topOf(relativePath) {
  * frontière qu'on tient ici est **interne** à l'application.
  */
 function importedPath(fromRelative, specifier) {
-  if (!specifier.startsWith(".")) {
-    return null;
-  }
-  const segments = fromRelative.split("/").slice(0, -1);
-  for (const part of specifier.split("/")) {
-    if (part === "..") {
-      segments.pop();
-    } else if (part !== ".") {
-      segments.push(part);
-    }
-  }
-  const path = segments.join("/");
-  const top = topOf(path);
+  const path = resolveRelative(fromRelative, specifier, { root: SRC });
+  const top = path === null ? null : topOf(path);
   return top === null ? null : { top, path };
 }
-
-const IMPORT = /(?:^|\n)\s*(?:import|export)[\s\S]*?from\s+["']([^"']+)["']/g;
 
 /**
  * **Le verdict sur un import**, sans lire le disque — c'est ce que les tests
@@ -585,8 +573,8 @@ function scan() {
       continue;
     }
     const source = readFileSync(absolute, "utf8");
-    for (const match of source.matchAll(IMPORT)) {
-      const verdict = judgeImport(fromRelative, match[1]);
+    for (const { specifier, index } of importsIn(source)) {
+      const verdict = judgeImport(fromRelative, specifier);
       if (verdict.kind === "ok") {
         continue;
       }
@@ -598,7 +586,7 @@ function scan() {
         unusedExceptions.delete(verdict.key);
         continue;
       }
-      const line = lineAt(source, match.index + match[0].search(/\S/));
+      const line = lineAt(source, index);
       const located = { ...verdict, file: join(SRC, fromRelative), line };
       (verdict.kind === "forbidden" ? violations : offSurface).push(located);
     }

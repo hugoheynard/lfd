@@ -7,8 +7,8 @@
  * Fonctions pures sur `{ path, source }` : les tests les éprouvent sans
  * disque (`dev-toolbox/__tests__/production-subcontexts.test.mjs`).
  */
-import { dirname, join, normalize } from "node:path";
 
+import { importsIn, resolveRelative } from "./import-specifiers.mjs";
 import { lineAt } from "./report.mjs";
 
 /**
@@ -99,27 +99,23 @@ export function withoutComments(source) {
     .replace(/(^|[^:"'`])\/\/[^\n]*/g, "$1");
 }
 
-const IMPORT = /(?:^|\n)\s*((?:import|export)[\s\S]*?)from\s+["']([^"']+)["']/g;
+/** La place réelle du fournil : un chemin qui remonte jusqu'à `src/` et redescend la retrouve. */
+export const PRODUCTION_ROOT = "apps/lfd-api/src/production";
 
 /**
- * Les imports relatifs d'un fichier, résolus en chemins sous `production/`.
+ * Les imports relatifs d'un fichier, résolus en chemins sous `root` — le
+ * fournil, ou `src/` pour les fichiers de racine. Les `import()` dynamiques
+ * comptent : ils franchissent une frontière autant qu'un import statique.
  * `typeOnly` : `import type …` / `export type …` n'émet rien à l'exécution
  * (`verbatimModuleSyntax`) — compté pour la porte, pas pour les cycles.
  */
-export function importsOf(path, source) {
+export function importsOf(path, source, root = PRODUCTION_ROOT) {
   const found = [];
   const clean = withoutComments(source);
-  for (const match of clean.matchAll(IMPORT)) {
-    const specifier = match[2];
-    if (!specifier.startsWith(".")) continue;
-    const target = normalize(join(dirname(path), specifier.replace(/\.js$/, ".ts")));
-    if (target.startsWith("..")) continue;
-    found.push({
-      target,
-      typeOnly: /^(?:import|export)\s+type\s/.test(match[1]),
-      clause: match[1],
-      line: lineAt(clean, match.index + match[0].search(/\S/)),
-    });
+  for (const { specifier, clause, typeOnly, index } of importsIn(clean)) {
+    const target = resolveRelative(path, specifier, { root, extension: ".ts" });
+    if (target === null) continue;
+    found.push({ target, typeOnly, clause, line: lineAt(clean, index) });
   }
   return found;
 }

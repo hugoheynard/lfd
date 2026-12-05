@@ -57,9 +57,10 @@
  * mesurée (à relire : une entrée neuve est une faute, pas une ligne à coller).
  */
 import { readdirSync, readFileSync } from "node:fs";
-import { dirname, join, normalize, relative } from "node:path";
+import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { importsIn, resolveRelative } from "./lib/import-specifiers.mjs";
 import { FAIL, OK, flag, lineAt, located } from "./lib/report.mjs";
 
 const PIM = "apps/lfd-api/src/pim";
@@ -144,17 +145,17 @@ function withoutComments(source) {
     .replace(/(^|[^:"'`])\/\/[^\n]*/g, "$1");
 }
 
-const IMPORT = /(?:^|\n)\s*(?:import|export)[\s\S]*?from\s+["']([^"']+)["']/g;
-
-/** Les imports relatifs d'un fichier qui restent sous `pim/`, avec la ligne de chacun. */
+/**
+ * Les imports relatifs d'un fichier qui restent sous `pim/`, avec la ligne de
+ * chacun — `import()` dynamiques compris, et résolus depuis la place réelle
+ * du référentiel (un chemin qui remonte jusqu'à `src/` puis redescend y revient).
+ */
 function locatedImportsOf(path, source) {
   const found = [];
   const text = withoutComments(source);
-  for (const match of text.matchAll(IMPORT)) {
-    if (!match[1].startsWith(".")) continue;
-    const target = normalize(join(dirname(path), match[1].replace(/\.js$/, ".ts")));
-    const line = lineAt(text, match.index + match[0].search(/\S/));
-    if (!target.startsWith("..")) found.push({ target: target.split("\\").join("/"), line });
+  for (const { specifier, index } of importsIn(text)) {
+    const target = resolveRelative(path, specifier, { root: PIM, extension: ".ts" });
+    if (target !== null) found.push({ target, line: lineAt(text, index) });
   }
   return found;
 }

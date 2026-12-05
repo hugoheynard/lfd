@@ -168,11 +168,16 @@ export function isRootEntry(target) {
   });
 }
 
+/** Les fichiers de racine se lisent depuis `src/`. */
+const SOURCES_ROOT = "apps/lfd-api/src";
+
 /** Par fichier de racine (chemins sous `src/`), le nombre d'imports à côté des portes du fournil. */
 export function rootImports(files) {
   const found = new Map();
   for (const { path, source } of files) {
-    const count = importsOf(path, source).filter(({ target }) => !isRootEntry(target)).length;
+    const count = importsOf(path, source, SOURCES_ROOT).filter(
+      ({ target }) => !isRootEntry(target),
+    ).length;
     if (count > 0) found.set(path, count);
   }
   return found;
