@@ -121,17 +121,13 @@ eux : mieux vaut lire dix colonnes une fois que trois colonnes quatre fois.
 
 ## 4. La justesse
 
-0. **Pas le numéro du journal : une estampille à elle.** `company_change` est
-   purgé à 7 jours (`PrismaCompanyChangePruner`, `deleteMany`), et
-   `journalVersion` rend alors `0` — un numéro déjà vu, sous lequel une
-   société d'avant une modification redeviendrait valide (`vitruve`,
-   2026-12-05, bloquant). Son `count(*)` parcourt aussi tout le journal à
-   chaque requête. La mémoire se range donc sous une **estampille dédiée**
-   (`public.company_stamp`, une ligne, un compteur qui ne fait que monter),
-   que des déclencheurs d'instruction font monter à toute écriture de
-   `companies` — sans liste de colonnes, à la différence de
-   `principal_stamp`. Un compteur ne se purge pas et ne redescend pas.
-   Lecture : une ligne par clé primaire, le coût d'une estampille.
+0. **L'estampille est celle de la primitive**
+   ([`plan-l-estampille-generique.md`](plan-l-estampille-generique.md)) :
+   le sujet `companies` dans `cache_stamps`, attaché à `public.companies`
+   avec la liste des colonnes de la forme gardée. Pas le numéro du journal
+   `company_change`, purgé à 7 jours et qui revient alors à `0`, un numéro
+   déjà vu (`vitruve`, 2026-12-05, bloquant). Les règles de justesse
+   ci-dessous sont portées par la brique `StampedCache`, pas par ce plan.
 1. **Le numéro d'abord, la société ensuite**, rangée sous le numéro lu
    **avant** la lecture. Lu dans l'autre ordre, une société d'avant une
    écriture pourrait se ranger sous le numéro d'après, et y rester. C'est la
@@ -140,19 +136,9 @@ eux : mieux vaut lire dix colonnes une fois que trois colonnes quatre fois.
    société modifiée est vue à la requête suivante. Il n'y a donc **aucune
    fenêtre** : pas de 30 s comme la porte des versions, pas de délai de vie
    comme l'index des auteurs.
-   2 bis. **Une requête voit sa propre écriture.** Le numéro gardé pour la
-   requête est **oublié à la validation de toute transaction** de cette
-   requête (`deferUntilCommit`, `transaction.store.ts`) : la lecture suivante
-   relit l'estampille. Sans cette règle, une requête qui écrit une société
-   puis la relit servirait la valeur d'avant sa propre écriture (`vitruve`,
-   2026-12-05, bloquant).
-   2 ter. **Le numéro se lit hors transaction**, jamais par le client
-   transactionnel : une première demande faite dans un `UnitOfWork` le
-   lirait dans la transaction, puis le garderait. Dans une transaction
-   (`isInsideTransaction()`), la brique ne sert rien de la mémoire et lit la
-   base (§ 3).
-   2 quater. **`TRUNCATE` ne déclenche rien** : la brique expose `forget()`,
-   comme `CachedPrincipalResolver`, et le `ctx.reset()` des e2e l'appelle.
+   2 bis. **Une requête voit sa propre écriture, rien n'est servi dans une
+   transaction, `TRUNCATE` et le harnais sont couverts** : règles 3, 3 bis, 4
+   et 5 de la primitive.
 3. **Tout ce qui fait monter le journal invalide.** Le numéro est global :
    l'écriture d'une société invalide toutes les autres. C'est voulu — une
    société change rarement, et une invalidation trop large coûte une
@@ -205,12 +191,12 @@ pousser à aplatir leur `where`.
 
 ## 7. Les lots
 
-| Lot | Contenu                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| L0  | Inventaire : chaque lecteur `findUnique`/`findFirst` par identifiant, ses colonnes, s'il lit dans une transaction d'écriture. La forme gardée en sort.                                                                                                                                                                                                                                                                                  |
-| L1  | La brique : la migration `company_stamp` et ses déclencheurs (additive), le numéro par requête (CLS) oublié à chaque validation, lu hors transaction, la mémoire `lru-cache` rangée sous lui, `forget()` appelé par `ctx.reset()`, la lecture nommée dans `account/index.ts`. Tests : l'ordre (numéro avant société), une écriture vue à la requête suivante ET dans la même requête après validation, rien servi dans une transaction. |
-| L2  | Le devis de la saisie et la commande passée : leurs lectures de la société passent par la brique. Mesure Sentry avant et après.                                                                                                                                                                                                                                                                                                         |
-| L3  | La porte et sa dette : les autres lecteurs, migrés au fil des chantiers.                                                                                                                                                                                                                                                                                                                                                                |
+| Lot | Contenu                                                                                                                                                                                                                                                                    |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| L0  | Inventaire : chaque lecteur `findUnique`/`findFirst` par identifiant, ses colonnes, s'il lit dans une transaction d'écriture. La forme gardée en sort.                                                                                                                     |
+| L1  | Après les lots P1–P3 de la primitive : l'attache du sujet `companies` (migration, colonnes de la forme gardée), le `StampedCache` des sociétés, la lecture nommée dans `account/index.ts`. Tests : une société modifiée vue à la requête suivante et dans la même requête. |
+| L2  | Le devis de la saisie et la commande passée : leurs lectures de la société passent par la brique. Mesure Sentry avant et après.                                                                                                                                            |
+| L3  | La porte et sa dette : les autres lecteurs, migrés au fil des chantiers.                                                                                                                                                                                                   |
 
 ## 8. Comment saura-t-on que ça marche
 
