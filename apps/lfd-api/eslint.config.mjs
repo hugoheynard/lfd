@@ -2,6 +2,7 @@
 import eslint from "@eslint/js";
 import eslintPluginPrettierRecommended from "eslint-plugin-prettier/recommended";
 import globals from "globals";
+import importPlugin from "eslint-plugin-import";
 import tseslint from "typescript-eslint";
 
 const ENV_MSG =
@@ -126,6 +127,29 @@ export default tseslint.config(
       "no-restricted-properties": "off",
       "no-restricted-syntax": "off",
       "no-restricted-imports": "off",
+    },
+  } /**
+   * L'image de production ne contient que les `dependencies` (`pnpm deploy
+   * --prod`) : un paquet importé en valeur par le code servi et déclaré
+   * seulement en `devDependencies` marche partout sauf en production, où l'API
+   * ne démarre pas (`pg`, 2026-12-05). Les imports de type, effacés à la
+   * compilation, ne comptent pas. Essai à côté de la porte `prod-dependencies`
+   * (2026-12-05), pour comparer.
+   */,
+  {
+    files: ["src/**/*.ts"],
+    ignores: ["src/**/__tests__/**", "src/**/*.spec.ts", "src/**/*.e2e-spec.ts"],
+    plugins: { import: importPlugin },
+    rules: {
+      "import/no-extraneous-dependencies": [
+        "error",
+        {
+          devDependencies: false,
+          optionalDependencies: false,
+          peerDependencies: false,
+          includeTypes: false,
+        },
+      ],
     },
   },
 );

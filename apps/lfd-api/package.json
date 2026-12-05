@@ -112,6 +112,7 @@
     "dotenv": "^16.4.7",
     "eslint": "catalog:",
     "eslint-config-prettier": "^10.0.1",
+    "eslint-plugin-import": "2.32.0",
     "eslint-plugin-prettier": "catalog:",
     "globals": "catalog:",
     "jest": "catalog:",
