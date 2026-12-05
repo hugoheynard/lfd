@@ -36,8 +36,8 @@ demande de Hugo (2026-12-05), et un découplage :
    une instance, puis entre instances le jour d'un magasin partagé.
 6. **Aucune dépendance à Prisma dans le cœur** (§ 14) : la primitive ne
    connaît que Postgres (déclencheurs, `NOTIFY`) et quatre ports ; Prisma, le
-   pilote `pg` et **BentoCache** (le magasin : mémoire, Redis, ruée) sont
-   des adaptateurs.
+   pilote `pg` et `lru-cache` (le magasin, écrit par nous) sont des
+   adaptateurs.
 
 ```mermaid
 flowchart LR
@@ -61,25 +61,27 @@ aux caches déclarés.
 
 ## Ce qu'on utilise
 
-| Besoin                                                      | Outil                                                                               | Pourquoi lui                                                                                                                                                              |
-| ----------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Savoir qu'un sujet a changé, quelle que soit l'écriture     | **Postgres** : une table `cache_stamps`, des déclencheurs SQL                       | seul endroit qui voit toutes les écritures (code, SQL à la main, migrations) ; aucune librairie ne le fait à notre place                                                  |
-| Prévenir les instances d'un changement (P6)                 | **Postgres `LISTEN` / `NOTIFY`**, par le pilote **`pg`**, sur une connexion directe | natif, délivré à la validation seulement ; `pg-listen` n'a plus bougé depuis 2022, une petite boucle sur `pg` suffit                                                      |
-| Garder les réponses, éviter la ruée, passer à Redis un jour | **BentoCache** `1.6.1` (épinglé ; mémoire seule aujourd'hui, Redis + bus demain)    | mémoire locale, second niveau partagé, protection contre la ruée avec verrou distribué, synchronisation entre instances : la partie générique et difficile, déjà éprouvée |
-| Savoir qu'une requête vient d'écrire                        | l'extension **Prisma** `$allOperations` (déjà là : `counted-prisma.ts`)             | elle voit chaque opération, SQL brut compris ; cantonnée à un adaptateur du port `WriteSignal`                                                                            |
-| Lire les estampilles                                        | le pool existant (adaptateur `pg` de Prisma)                                        | pas de second pool qui prendrait sur le quota de connexions                                                                                                               |
-| Mesurer le gain                                             | **Sentry** (traces et requêtes par route) et l'onglet Cache de la Santé             | déjà en production ; c'est lui qui a montré `companies` et `staff_*`                                                                                                      |
-| Vérifier que tout s'accorde                                 | une porte du dépôt, `cache-stamps`                                                  | sur le modèle de `lint:context-version-columns`                                                                                                                           |
+| Besoin                                                  | Outil                                                                                                                              | Pourquoi lui                                                                                                                                                                                                                                                                               |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Savoir qu'un sujet a changé, quelle que soit l'écriture | **Postgres** : une table `cache_stamps`, des déclencheurs SQL                                                                      | seul endroit qui voit toutes les écritures (code, SQL à la main, migrations) ; aucune librairie ne le fait à notre place                                                                                                                                                                   |
+| Prévenir les instances d'un changement (P6)             | **Postgres `LISTEN` / `NOTIFY`**, par le pilote **`pg`**, sur une connexion directe                                                | natif, délivré à la validation seulement ; `pg-listen` n'a plus bougé depuis 2022, une petite boucle sur `pg` suffit                                                                                                                                                                       |
+| Garder les réponses, éviter la ruée dans une instance   | **`lru-cache`** `11.5.3` (épinglé), et un magasin **écrit par nous** : une table des recharges en vol (une seule recharge par clé) | décidé par Hugo le 2026-12-05 : tout coder nous-mêmes sur `lru-cache` plutôt que dépendre de BentoCache, maintenu par une seule personne (~195 000 téléchargements par semaine) ; aujourd'hui une instance, la partie difficile (Redis, verrou distribué, bus) n'est pas encore nécessaire |
+| Savoir qu'une requête vient d'écrire                    | l'extension **Prisma** `$allOperations` (déjà là : `counted-prisma.ts`)                                                            | elle voit chaque opération, SQL brut compris ; cantonnée à un adaptateur du port `WriteSignal`                                                                                                                                                                                             |
+| Lire les estampilles                                    | le pool existant (adaptateur `pg` de Prisma)                                                                                       | pas de second pool qui prendrait sur le quota de connexions                                                                                                                                                                                                                                |
+| Mesurer le gain                                         | **Sentry** (traces et requêtes par route) et l'onglet Cache de la Santé                                                            | déjà en production ; c'est lui qui a montré `companies` et `staff_*`                                                                                                                                                                                                                       |
+| Vérifier que tout s'accorde                             | une porte du dépôt, `cache-stamps`                                                                                                 | sur le modèle de `lint:context-version-columns`                                                                                                                                                                                                                                            |
 
-**Ce qu'on écrit nous-mêmes**, et seulement ça : la migration (table,
-fonction, attache), la brique `StampedCache` avec ses règles de justesse
-(§ 2), les quatre ports et leurs adaptateurs, la porte.
+**Ce qu'on écrit nous-mêmes** : la migration (table, fonction, attache), la
+brique `StampedCache` avec ses règles de justesse (§ 2), les quatre ports et
+leurs adaptateurs — dont le magasin sur `lru-cache`, avec sa recharge
+partagée —, la porte.
 
-**Ce qu'on n'utilise pas, et pourquoi** : Redis aujourd'hui (une seule
-instance, BentoCache le branchera le jour venu) ; une capture de changements
-type Debezium (trop lourde pour notre taille, les déclencheurs suffisent) ;
-les étiquettes et les périodes de grâce de BentoCache sur les sujets
-sensibles (§ 4).
+**Ce qu'on n'utilise pas, et pourquoi** : **BentoCache** (envisagé le
+2026-12-05, écarté par Hugo le même jour : une dépendance à un seul
+mainteneur pour une partie qu'on n'utilise pas encore) ; Redis aujourd'hui
+(une seule instance ; le port `StampedStore` permettra d'écrire son
+adaptateur le jour venu) ; une capture de changements type Debezium (trop
+lourde pour notre taille, les déclencheurs suffisent).
 
 ## 1. Ce qui existe (ouvert le 2026-12-05)
 
@@ -218,24 +220,15 @@ La brique :
   `CacheOutcomeRecorder`, visibles sur la Santé ;
 - un `forgetAll()` du registre pour le harnais des tests (règle 5).
 
-**Le port de stockage** est séparé de la brique (§ 6) ; son adaptateur est
-**BentoCache** (décidé par Hugo le 2026-12-05 : l'outil standard plutôt que
-la mécanique maison, décision du 2026-12-04). BentoCache apporte, déjà
-éprouvés : la mémoire de l'instance (sur `lru-cache`), un second niveau
-partagé (Redis et d'autres), la protection contre la ruée (une seule recharge,
-verrou distribué avec un second niveau), les délais, et la synchronisation des
-mémoires locales par un bus. Ce que le dépôt garde à lui : l'estampille en
-base, les règles de justesse du § 2, la porte.
+**Le port de stockage** est séparé de la brique (§ 6) ; son adaptateur,
+`LruStampedStore`, est **écrit par nous sur `lru-cache`** (décidé par Hugo
+le 2026-12-05) : un `LRUCache` borné par `capacity`, et une table des
+recharges en vol — les appels simultanés d'une même clé partagent la même
+recharge, une recharge qui échoue ne range rien et ne reste pas en vol. Pas
+de durée de vie : la clé contient l'estampille.
 
-**Ce que l'adaptateur n'emploie pas**, et que la porte refuse hors de lui :
-
-- les **étiquettes d'invalidation** de BentoCache : l'invalidation passe par
-  l'estampille dans la clé, jamais par une purge décidée par le code ;
-- les **périodes de grâce** (servir une valeur expirée quand la recharge
-  échoue) sur un sujet sensible (§ 13) : ce serait servir une valeur
-  périmée, ce que la règle « aucun sujet ne recule » interdit ;
-- tout import de `bentocache` hors de l'adaptateur : la brique ne connaît que
-  le port, et changer de magasin reste un changement d'adaptateur.
+`lru-cache` ne s'importe que dans `platform/cache/` : la brique ne connaît
+que le port, et changer de magasin reste un changement d'adaptateur.
 
 ## 5. Le geste pour un nouveau sujet
 
@@ -264,10 +257,10 @@ magasin :
   écriture fait changer la clé, et l'ancienne meurt par éviction. Une clé
   versionnée se partage donc sans risque entre plusieurs instances.
 
-| Adaptateur                        | Quand                                           |
-| --------------------------------- | ----------------------------------------------- |
-| BentoCache, mémoire seule         | aujourd'hui : une seule instance d'API          |
-| BentoCache, mémoire + Redis + bus | le jour où l'API tourne sur plusieurs instances |
+| Adaptateur                                                       | Quand                                           |
+| ---------------------------------------------------------------- | ----------------------------------------------- |
+| `LruStampedStore` (en mémoire)                                   | aujourd'hui : une seule instance d'API          |
+| un adaptateur Redis à écrire (ou une librairie, à décider alors) | le jour où l'API tourne sur plusieurs instances |
 
 Le jour du passage à Redis, ni les caches déclarés, ni les déclencheurs, ni
 la porte ne changent : un adaptateur de plus, branché dans `appBootstrap/`.
@@ -321,12 +314,12 @@ Sur le modèle de `lint:context-version-columns` :
 | Lot | Contenu                                                                                                                                                                                                                                                                                                                           |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | P1  | La migration `cache_stamps`, `bump_cache_stamp`, `attach_cache_stamp` (additive). Tests SQL dans un e2e : chaque événement (dont `TRUNCATE`) fait monter le compteur, un rollback non.                                                                                                                                            |
-| P2  | `StampedCache`, le port `StampedStore`, l'adaptateur BentoCache (mémoire seule ; vérifier qu'il tourne en ESM sous Node 22 dans le container), le registre. Tests unitaires des six règles du § 2 ; e2e d'une écriture vue à la requête suivante et dans la même requête.                                                         |
+| P2  | `StampedCache`, le port `StampedStore`, l'adaptateur `LruStampedStore` sur `lru-cache` (recharge partagée), le registre. Tests unitaires des six règles du § 2 ; e2e d'une écriture vue à la requête suivante et dans la même requête.                                                                                            |
 | P3  | La porte `cache-stamps`, sa dette de départ comptée.                                                                                                                                                                                                                                                                              |
 | P4  | Le premier sujet : la société ([`plan-la-societe-en-memoire.md`](plan-la-societe-en-memoire.md)).                                                                                                                                                                                                                                 |
 | P5  | Les sujets suivants, chacun sur mesure : les droits du staff (au lieu des 30 s), l'index des auteurs (au lieu des 60 s).                                                                                                                                                                                                          |
 | P6  | L'invalidation poussée (§ 12) — la connexion directe existe (vérifié le 2026-12-05) ; régime de chaque sujet par la règle « aucun sujet ne recule » (§ 12, 4 bis). Tests : coupure, connexion à moitié ouverte, relecture de sa propre écriture d'une requête à l'autre, visibilité de la donnée à réception à travers le pooler. |
-| P7  | La ruée (§ 13) : fournie par BentoCache ; reste la liste des tables sensibles et `staleWhileRevalidate` (périodes de grâce) refusé d'office sur elles.                                                                                                                                                                            |
+| P7  | La ruée (§ 13) : l'étage 1 est livré par P2 ; reste la liste des tables sensibles et `staleWhileRevalidate` (périodes de grâce) refusé d'office sur elles.                                                                                                                                                                        |
 
 **L'ordre des sujets** (décidé par Hugo le 2026-12-05) : **d'abord les
 sujets qui n'ont aucun cache aujourd'hui** (la société en tête) ; la
@@ -491,9 +484,8 @@ sans service de plus.
 
 ## 13. La protection contre la ruée
 
-> Les étages 1 et 2 sont **fournis par BentoCache** (_stampede protection_ :
-> une recharge par clé, verrou distribué avec un second niveau partagé). Ce
-> qui suit dit ce qu'on attend de lui, et ce qu'on lui interdit.
+> L'étage 1 est la recharge partagée de `LruStampedStore`. L'étage 2 (le
+> bail entre instances) attend un magasin partagé et s'écrira avec lui.
 
 **Le risque** : un sujet très lu change ; toutes les requêtes en vol trouvent
 leur réponse périmée en même temps et la rechargent toutes. Sur un sujet lourd
@@ -538,7 +530,7 @@ du SQL (déclencheurs, `pg_notify`), et **quatre ports** :
 | `StampSource`  | lire les estampilles d'un ou plusieurs sujets, en une requête  | requête SQL par le pool existant (l'adaptateur `pg` de Prisma, `max: 15`) — pas de second pool | —                         |
 | `StampFeed`    | recevoir les estampilles poussées, dire si l'écoute est saine  | **une** connexion `pg` directe en `LISTEN`, hors pool                                          | —                         |
 | `WriteSignal`  | dire qu'une écriture vient de passer dans la requête (règle 3) | l'extension Prisma `$allOperations` (`counted-prisma.ts`)                                      | un autre ORM, Kysely, SQL |
-| `StampedStore` | garder et rendre une réponse sous sa clé versionnée, avec bail | BentoCache (mémoire)                                                                           | Redis, objet Cloudflare   |
+| `StampedStore` | garder et rendre une réponse sous sa clé versionnée, avec bail | `LruStampedStore` (`lru-cache`)                                                                | Redis, objet Cloudflare   |
 
 Conséquences :
 
