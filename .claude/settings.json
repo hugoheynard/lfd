@@ -51,6 +51,18 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/lint/claude-hook.mjs\" --stop",
+            "timeout": 120,
+            "statusMessage": "Verdict des portes de la dernière écriture"
+          }
+        ]
+      }
     ]
   }
 }
