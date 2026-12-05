@@ -28,7 +28,10 @@ import type { IssuedInvoiceSummaryView } from "./issued-invoices.js";
  *   occupe ») : elle attend une décision de l'équipe, pas un geste du client ;
  * - `transfer_expected` — au virement, attendu (`date` = l'échéance) ;
  * - `transfer_overdue` — au virement, échéance passée sans virement reçu
- *   (`date` = l'échéance).
+ *   (`date` = l'échéance) ;
+ * - `nothing_due` — son total est nul : rien à régler (`date` = `null`).
+ *   Les fronts le lisent avant que l'API ne l'envoie (§ 0 : étendre, puis
+ *   servir).
  *
  * Une facture au virement réglée par un virement reçu est `settled`, `date` =
  * le jour de réception.
@@ -43,7 +46,8 @@ export type MyInvoiceSettlementStatus =
   | "closed"
   | "processing"
   | "transfer_expected"
-  | "transfer_overdue";
+  | "transfer_overdue"
+  | "nothing_due";
 
 export interface MyInvoiceSettlementView {
   readonly status: MyInvoiceSettlementStatus;

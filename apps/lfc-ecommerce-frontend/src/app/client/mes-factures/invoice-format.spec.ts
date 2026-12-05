@@ -69,6 +69,9 @@ describe('les mises en forme de « Mes factures »', () => {
     expect(
       settlementLabel({ status: 'settled', date: null, otherInvoicesOnDebit: 0 }, COPY, 'fr'),
     ).toBe('Réglée');
+    expect(
+      settlementLabel({ status: 'nothing_due', date: null, otherInvoicesOnDebit: 0 }, COPY, 'fr'),
+    ).toBe('Rien à régler');
   });
 
   it('ne met en défaut que le rejet', () => {
@@ -80,6 +83,7 @@ describe('les mises en forme de « Mes factures »', () => {
     expect(settlementTone('card_paid')).toBe('success');
     expect(settlementTone('settled')).toBe('success');
     expect(settlementTone('closed')).toBe('neutral');
+    expect(settlementTone('nothing_due')).toBe('success');
   });
 
   it('dit les autres factures d’un prélèvement rejeté, et seulement d’un rejet', () => {

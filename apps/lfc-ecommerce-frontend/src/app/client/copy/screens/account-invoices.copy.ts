@@ -69,6 +69,8 @@ export interface AccountInvoicesCopy {
   readonly statusTransferExpected: string;
   /** Au virement, échéance passée sans virement reçu. */
   readonly statusTransferOverdue: string;
+  /** Une facture à total nul : rien à régler (`nothing_due`). */
+  readonly statusNothingDue: string;
   /** Ce que « En cours de traitement » promet. */
   readonly processingHint: string;
   /** `{date}` — accolé au statut. */
@@ -198,6 +200,7 @@ export const ACCOUNT_INVOICES_FR: AccountInvoicesCopy = {
   statusProcessing: 'En cours de traitement',
   statusTransferExpected: 'Virement attendu',
   statusTransferOverdue: 'Virement en retard, échéance passée',
+  statusNothingDue: 'Rien à régler',
   processingHint: 'notre équipe s’en occupe',
   statusOn: 'le {date}',
   rejectedWith: 'rejeté avec {n} autres factures du même prélèvement',
@@ -303,6 +306,7 @@ export const ACCOUNT_INVOICES_EN: AccountInvoicesCopy = {
   statusProcessing: 'Being processed',
   statusTransferExpected: 'Bank transfer expected',
   statusTransferOverdue: 'Bank transfer overdue',
+  statusNothingDue: 'Nothing to pay',
   processingHint: 'our team is on it',
   statusOn: 'on {date}',
   rejectedWith: 'rejected with {n} other invoices of the same debit',
@@ -409,6 +413,7 @@ export const ACCOUNT_INVOICES_IT: AccountInvoicesCopy = {
   statusProcessing: 'In lavorazione',
   statusTransferExpected: 'Bonifico atteso',
   statusTransferOverdue: 'Bonifico in ritardo',
+  statusNothingDue: 'Nulla da pagare',
   processingHint: 'se ne occupa il nostro team',
   statusOn: 'il {date}',
   rejectedWith: 'respinto con altre {n} fatture dello stesso addebito',

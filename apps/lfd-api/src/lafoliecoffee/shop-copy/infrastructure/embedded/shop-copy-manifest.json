@@ -12051,6 +12051,13 @@
           "variables": []
         },
         {
+          "key": "account.invoices.statusNothingDue",
+          "fr": "Rien à régler",
+          "en": "Nothing to pay",
+          "it": "Nulla da pagare",
+          "variables": []
+        },
+        {
           "key": "account.invoices.processingHint",
           "fr": "notre équipe s’en occupe",
           "en": "our team is on it",

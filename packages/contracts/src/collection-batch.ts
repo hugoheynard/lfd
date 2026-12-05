@@ -76,7 +76,13 @@ export type OrderCollectionStateView =
   /** Sa commande a été annulée par l'équipe (lot C5) : la ligne est fermée. */
   | "cancelled"
   /** Sa facture est réglée par un virement reçu (virement, V7). */
-  | "settled_by_transfer";
+  | "settled_by_transfer"
+  /**
+   * Son montant facturable est nul : rien à prélever ni à régler, état
+   * terminal (`plan-commandes-a-zero-et-offertes.md`, § 2.1). Les fronts le
+   * lisent avant que l'API ne l'envoie (§ 0 : étendre, puis servir).
+   */
+  | "nothing_due";
 
 export const ORDER_COLLECTION_STATE_LABELS: Readonly<Record<OrderCollectionStateView, string>> = {
   due: "À prélever",
@@ -88,6 +94,7 @@ export const ORDER_COLLECTION_STATE_LABELS: Readonly<Record<OrderCollectionState
   written_off: "Passée en perte",
   cancelled: "Commande annulée",
   settled_by_transfer: "Réglée par virement",
+  nothing_due: "Rien à régler",
 };
 
 /**

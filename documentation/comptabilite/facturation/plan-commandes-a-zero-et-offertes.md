@@ -381,16 +381,16 @@ type = 380`. **Le canal** : l'émission vit dans `lafoliecoffee`
 
 ## 3. Lots
 
-| Lot | Contenu                                                                                                                                                                      | Touche                          |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| N0  | Les contrats et les fronts savent dire « rien à régler » : `MyInvoiceSettlementStatus` (boutique), `OrderCollectionStateView` (relevé du cycle, back-office) — déploiement 1 | contrats, boutique, back-office |
-| N1  | La facture `nothing_due` (§ 2.4) : colonne, émission, lecteurs de `dueOn === null`, état, documents, avoir à 0                                                               | `invoicing`, `accounting`       |
-| Z1  | Le régime « au compte à zéro » (colonne figée), le critère et ses lecteurs, l'état `nothing_due` des bons (migration, agrégat, assemblage, gestes), les exports              | API, contrats                   |
-| Z2  | Le pointage et les clôtures suivent                                                                                                                                          | API, back-office                |
-| O1  | Les juges admettent `offered` et `in_house`, sans argent ; le complément offert                                                                                              | API                             |
-| O2  | Les dialogues : le récapitulatif d'une offerte ou d'une interne                                                                                                              | back-office                     |
-| I   | Pointer les commandes d'un restaurant (§ 2.3), conçu à son ouverture                                                                                                         | API, back-office                |
-| D   | La doc d'état ; ce plan retiré                                                                                                                                               | doc                             |
+| Lot                                   | Contenu                                                                                                                                                                      | Touche                          |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| N0 ✅ (2026-12-05, bâti, non déployé) | Les contrats et les fronts savent dire « rien à régler » : `MyInvoiceSettlementStatus` (boutique), `OrderCollectionStateView` (relevé du cycle, back-office) — déploiement 1 | contrats, boutique, back-office |
+| N1                                    | La facture `nothing_due` (§ 2.4) : colonne, émission, lecteurs de `dueOn === null`, état, documents, avoir à 0                                                               | `invoicing`, `accounting`       |
+| Z1                                    | Le régime « au compte à zéro » (colonne figée), le critère et ses lecteurs, l'état `nothing_due` des bons (migration, agrégat, assemblage, gestes), les exports              | API, contrats                   |
+| Z2                                    | Le pointage et les clôtures suivent                                                                                                                                          | API, back-office                |
+| O1                                    | Les juges admettent `offered` et `in_house`, sans argent ; le complément offert                                                                                              | API                             |
+| O2                                    | Les dialogues : le récapitulatif d'une offerte ou d'une interne                                                                                                              | back-office                     |
+| I                                     | Pointer les commandes d'un restaurant (§ 2.3), conçu à son ouverture                                                                                                         | API, back-office                |
+| D                                     | La doc d'état ; ce plan retiré                                                                                                                                               | doc                             |
 
 N0 précède N1 (contrat étendu avant d'être servi). N1 précède Z1 : sans lui,
 la première commande à zéro facturée produirait une facture lue comme un
