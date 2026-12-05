@@ -90,6 +90,11 @@
       "name": "clean",
       "run": "turbo run clean",
       "does": "Nettoie les sorties de build de toutes les apps et paquets."
+    },
+    {
+      "name": "ci:failures",
+      "run": "node dev-toolbox/ci/ci-failures.mjs",
+      "does": "Les N derniers runs de CI en échec (10 par défaut) : le job et l'étape tombés, et les lignes qui disent l'erreur — pour se demander, à chacun, quelle porte ou quel test au pre-push l'aurait vu."
     }
   ]
 }

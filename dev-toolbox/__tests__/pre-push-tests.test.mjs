@@ -6,7 +6,7 @@ import { planTests } from "../pre-push-tests.mjs";
 const labels = (plan) => plan.map((step) => step.label);
 
 test("rien de testable : un plan vide", () => {
-  assert.deepEqual(planTests(["documentation/x.md", "lint/run.mjs", ""]), []);
+  assert.deepEqual(planTests(["notes/x.md", "lint/run.mjs", ""]), []);
 });
 
 test("une source du backend : les specs liées, par jest", () => {
