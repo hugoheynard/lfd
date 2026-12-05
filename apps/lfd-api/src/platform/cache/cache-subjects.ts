@@ -95,4 +95,19 @@ export const CACHE_SUBJECTS: readonly CacheSubject[] = [
       { schema: "public", table: "staff_subject_aliases" },
     ],
   },
+  {
+    // Le numéro de la cloche (`PrismaStaffNotificationsVersionReader`) : il
+    // plie le nombre de lignes, la dernière arrivée et la dernière lecture.
+    // Poussé : la porte des versions ne relit plus la table tant que rien ne
+    // bouge.
+    subject: "staff-notifications",
+    regime: "pushed",
+    tables: [
+      {
+        schema: "public",
+        table: "staff_notifications",
+        columns: ["occurred_at", "read_at"],
+      },
+    ],
+  },
 ];

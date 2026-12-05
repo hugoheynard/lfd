@@ -37,21 +37,17 @@ vérification des droits :
 
 ## 2. Ce qui reste
 
-### 2.1 La cloche — `staff_notifications`
+### 2.1 La cloche — `staff_notifications` ✅ pour son numéro
 
-Ce n'est pas une table des droits, et elle n'est pas sous l'estampille
-`staff`. Deux lecteurs :
-
-- **la porte des versions** lit le numéro de la cloche (un agrégat) au plus
-  toutes les 15 s, quel que soit le nombre d'onglets — c'est le sujet
-  `staff-notifications` de la porte, un coût fixe par fenêtre de temps ;
-- **la cloche elle-même** (`GET /admin/notifications`,
-  `GET /admin/me/notifications`) se relit quand ce numéro change.
-
-**Ce qui la débloquerait** : un sujet d'estampille `staff-notifications`,
-poussé, que la porte des versions lirait au lieu de son agrégat. C'est le
-chantier « la porte des versions lit `cache_stamps` » du plan générique, pas
-un chantier du staff.
+- **Le numéro de la cloche** (`PrismaStaffNotificationsVersionReader`), que la
+  porte des versions demandait au plus toutes les 15 s, jour et nuit : il est
+  gardé sous l'estampille `staff-notifications`, poussée
+  (`20261205160000_la_cloche_sous_estampille`). Plus aucune lecture tant
+  qu'aucune notification n'arrive, ne disparaît ni n'est lue.
+- **La cloche elle-même** (`GET /admin/notifications`,
+  `GET /admin/me/notifications`) se relit quand ce numéro change : deux
+  lectures par onglet, seulement au changement. Elle reste en base : la
+  cloche personnelle filtre par les droits de la personne.
 
 ### 2.2 `GET /admin/me` — mon profil ✅
 
