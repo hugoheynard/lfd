@@ -1,7 +1,7 @@
 # Les numéros de journée sans lecture
 
-> 📐 **Plan, 2026-12-05.** Rien n'est bâti : une décision de Hugo est attendue
-> (§ 3). Affirmations relues dans le code le 2026-12-05 (`dev` = `38ca1a863`).
+> 📐 **Plan, 2026-12-05.** Rien n'est bâti : option A retenue par Hugo, mise
+> en attente par la mesure (§ 4). Affirmations relues dans le code le 2026-12-05 (`dev` = `38ca1a863`).
 > Doc d'état des écrans de journée :
 > [`le-cache-du-back-office.md`](le-cache-du-back-office.md).
 
@@ -73,6 +73,20 @@ millisecondes, sans aucun verrou. `pg_notify` prend à la validation un verrou
 de la file des notifications, commun à toutes les transactions qui
 notifient : à notre débit, il ne se sent pas, et c'est déjà le cas des
 estampilles.
+
+## 4. La mesure du 2026-12-05
+
+Sentry n'a des données que depuis le 2026-12-05 (installé ce jour-là), un
+samedi, visites de mesure comprises : **~106 lectures** des journaux de
+journée en 24 h (212 spans, comptés en double), dont le tableau du colisage
+36, la porte des versions 18, le comptoir 24, la Supervision 21. À comparer
+aux ~5 760 lectures par jour du numéro de la cloche, réglées le même jour.
+
+**Décision : A n'est pas bâtie tant qu'une journée de semaine ne la justifie
+pas.** Une mécanique à côté de l'estampille pour une centaine de lectures
+par jour coûterait plus qu'elle ne rend. À remesurer sur un jour ouvré
+(postes ouverts au fournil, au colisage, au comptoir) : si les lectures
+dépassent quelques milliers par jour, A se bâtit telle que décrite.
 
 Avant de bâtir A, **mesurer** dans Sentry, sur une journée : les appels des
 six écrans (le gain) et les écritures des journaux (le débit du signal).
