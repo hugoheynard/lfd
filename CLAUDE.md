@@ -1060,7 +1060,11 @@ documentation : un plan fini devient une doc d'état au présent.
   `test(scope)`, `docs(scope)`, `build(scope)`. Un seul sujet par commit — on ne
   regroupe pas des changements sans rapport.
 - Le message dit **pourquoi**, en français. Le diff dit déjà quoi.
-- Committer localement ; **ne pas pousser** sans demande explicite.
+- **Pousser `dev` est permis sans demander** ; **pousser `main` se demande à
+  Hugo à chaque fois**, parce que `main` déploie (décidé par Hugo le
+  2026-12-05). Avant de pousser `dev` : le pre-push juge les portes, les
+  typechecks et les tests que le diff touche. Un push qui embarque les commits
+  d'une autre session en cours se signale à Hugo avant de partir.
 - Lint sur les fichiers modifiés **avant** de committer.
 
 ---
