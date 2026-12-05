@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";
+import { CompanySnapshots } from "../../shared/company-snapshot/domain/company-snapshot.js";
 import { OwnEstablishment } from "../domain/entities/own-establishment.js";
 import {
   EstablishmentCompaniesReader,
@@ -51,21 +52,21 @@ export class PrismaOwnEstablishmentRepository extends OwnEstablishmentRepository
 }
 
 /**
- * Une société, et si elle est des nôtres. `companies` se lit en lecture seule,
- * même bloc `b2b` (comme `PrismaCompanyLabelReader`).
+ * Une société, et si elle est des nôtres. La société se lit en mémoire
+ * (`CompanySnapshots`), comme `PrismaCompanyLabelReader`.
  */
 @Injectable()
 export class PrismaEstablishmentCompaniesReader extends EstablishmentCompaniesReader {
-  constructor(private readonly prisma: PrismaService) {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly companies: CompanySnapshots,
+  ) {
     super();
   }
 
   async companyOf(companyId: string): Promise<EstablishmentCompany | null> {
     const [company, establishment] = await Promise.all([
-      this.prisma.company.findUnique({
-        where: { id: companyId },
-        select: { id: true, raisonSociale: true, status: true },
-      }),
+      this.companies.of(companyId),
       this.prisma.ownEstablishment.findUnique({
         where: { companyId },
         select: { withdrawnAt: true },

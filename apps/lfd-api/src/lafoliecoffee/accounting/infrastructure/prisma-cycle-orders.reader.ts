@@ -4,6 +4,7 @@ import { Injectable } from "@nestjs/common";
 import type { Prisma } from "../../../platform/database/client/client.js";
 import { InvoiceHeaders } from "../../../invoicing/channels/readings/invoice-headers.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
+import { CompanySnapshots } from "../../shared/company-snapshot/domain/company-snapshot.js";
 import {
   CycleOrdersReader,
   type CycleOrder,
@@ -31,15 +32,13 @@ export class PrismaCycleOrdersReader extends CycleOrdersReader {
   constructor(
     private readonly prisma: PrismaService,
     private readonly headers: InvoiceHeaders,
+    private readonly companies: CompanySnapshots,
   ) {
     super();
   }
 
   async statementCompany(companyId: string): Promise<StatementCompany | null> {
-    const company = await this.prisma.company.findUnique({
-      where: { id: companyId },
-      select: { raisonSociale: true, enseigne: true },
-    });
+    const company = await this.companies.of(companyId);
     return company === null
       ? null
       : { name: company.raisonSociale, label: companyDisplayName(company) };

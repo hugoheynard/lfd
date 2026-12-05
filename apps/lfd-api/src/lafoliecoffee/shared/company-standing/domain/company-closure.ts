@@ -24,5 +24,14 @@ export const CLOSING_STATUS = "terminated" satisfies StandingCompanyStatus;
  * chose, l'une sur une ligne lue, l'autre dans un `where`.
  */
 export function isCompanyClosed(company: CompanyClosureFacts): boolean {
-  return company.archivedAt !== null || company.status === CLOSING_STATUS;
+  return isClosedWith(company.status, company.archivedAt !== null);
+}
+
+/**
+ * La même règle, sur la seule **présence** de l'archivage — la forme que garde
+ * la société en mémoire (`CompanySnapshot.archived`), qui ne porte pas de
+ * date. {@link isCompanyClosed} la délègue : la règle n'est écrite qu'ici.
+ */
+export function isClosedWith(status: StandingCompanyStatus, archived: boolean): boolean {
+  return archived || status === CLOSING_STATUS;
 }

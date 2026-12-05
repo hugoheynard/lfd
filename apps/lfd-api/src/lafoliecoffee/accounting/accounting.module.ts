@@ -208,6 +208,7 @@ import {
 import { PrismaOrderEngagementReader } from "./infrastructure/prisma-order-engagement.reader.js";
 import { PrismaOrderExternalNumbersReader } from "./infrastructure/prisma-order-external-numbers.reader.js";
 import { PrismaOrderRowsLock } from "./infrastructure/prisma-order-rows-lock.js";
+import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapshot.module.js";
 
 /**
  * Contexte **comptabilité** — ce que l'application facture et encaisse au nom
@@ -232,7 +233,7 @@ import { PrismaOrderRowsLock } from "./infrastructure/prisma-order-rows-lock.js"
   // `OrdersModule` n'importe pas la comptabilité, il n'y a pas de cycle. Le
   // guichet du livré corrigé (§ 34) vient des bons de livraison, qui
   // n'importent pas la comptabilité non plus.
-  imports: [OrdersModule, DeliveryNotesModule],
+  imports: [CompanySnapshotModule, OrdersModule, DeliveryNotesModule],
   controllers: [
     AdminCollectionReturnsController,
     // Trois surfaces de l'application sur l'adresse des entités, à côté de

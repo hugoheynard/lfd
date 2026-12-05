@@ -1,7 +1,7 @@
 import { audienceOf, type CustomerAudience } from "@lfd/contracts";
 import { Injectable } from "@nestjs/common";
 
-import { PrismaService } from "../../../platform/database/prisma.service.js";
+import { CompanySnapshots } from "../../shared/company-snapshot/domain/company-snapshot.js";
 import { ContactSenderAudience } from "../domain/ports/contact-sender-audience.js";
 
 /**
@@ -10,7 +10,7 @@ import { ContactSenderAudience } from "../domain/ports/contact-sender-audience.j
  */
 @Injectable()
 export class PrismaContactSenderAudience extends ContactSenderAudience {
-  constructor(private readonly prisma: PrismaService) {
+  constructor(private readonly companies: CompanySnapshots) {
     super();
   }
 
@@ -18,10 +18,7 @@ export class PrismaContactSenderAudience extends ContactSenderAudience {
     if (companyId === null) {
       return audienceOf(null);
     }
-    const company = await this.prisma.company.findUnique({
-      where: { id: companyId },
-      select: { status: true },
-    });
+    const company = await this.companies.of(companyId);
     return audienceOf(company?.status ?? null);
   }
 }

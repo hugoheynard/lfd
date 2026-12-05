@@ -5,6 +5,7 @@ import { Injectable } from "@nestjs/common";
 import type { Prisma } from "../../../platform/database/client/client.js";
 import { InvoiceHeaders } from "../../../invoicing/channels/readings/invoice-headers.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
+import { CompanySnapshots } from "../../shared/company-snapshot/domain/company-snapshot.js";
 import {
   InvoiceDossierReader,
   type InvoiceDossierOrder,
@@ -35,15 +36,13 @@ export class PrismaInvoiceDossierReader extends InvoiceDossierReader {
   constructor(
     private readonly prisma: PrismaService,
     private readonly headers: InvoiceHeaders,
+    private readonly companies: CompanySnapshots,
   ) {
     super();
   }
 
   async dossierCompanyName(companyId: string): Promise<string | null> {
-    const company = await this.prisma.company.findUnique({
-      where: { id: companyId },
-      select: { raisonSociale: true },
-    });
+    const company = await this.companies.of(companyId);
     return company?.raisonSociale ?? null;
   }
 

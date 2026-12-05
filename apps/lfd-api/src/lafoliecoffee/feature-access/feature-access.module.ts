@@ -27,6 +27,7 @@ import { PrismaFeatureAccessBoardReader } from "./infrastructure/prisma-feature-
 import { PrismaFeatureExemptionRepository } from "./infrastructure/prisma-feature-exemption.repository.js";
 import { PrismaFeatureLevelLookup } from "./infrastructure/prisma-feature-level.lookup.js";
 import { PrismaFeatureOverrideRepository } from "./infrastructure/prisma-feature-override.repository.js";
+import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapshot.module.js";
 
 /**
  * **Accès aux fonctionnalités** — le catalogue du code, ses écarts en base, et
@@ -42,7 +43,7 @@ import { PrismaFeatureOverrideRepository } from "./infrastructure/prisma-feature
  * `appBootstrap/recurring-feed.module.ts`). Rien d'autre n'en sort.
  */
 @Module({
-  imports: [AccountModule],
+  imports: [CompanySnapshotModule, AccountModule],
   controllers: [FeatureAccessController, AdminFeatureAccessController],
   providers: [
     { provide: FeatureOverrideRepository, useClass: PrismaFeatureOverrideRepository },

@@ -1,25 +1,24 @@
 import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";
+import { CompanySnapshots } from "../../shared/company-snapshot/domain/company-snapshot.js";
 import { Clock } from "../../../platform/time/clock.js";
 import { readCompanyStanding } from "../../shared/company-standing/infrastructure/read-company-standing.js";
 import { AlertCompanyReader } from "../domain/ports/company.reader.js";
 
-/** Existence seule — `select: { id }` : on ne charge pas un dossier pour un booléen. */
+/** Existence seule, par la société en mémoire ; l'appartenance, par la lecture partagée. */
 @Injectable()
 export class PrismaAlertCompanyReader extends AlertCompanyReader {
   constructor(
     private readonly prisma: PrismaService,
     private readonly clock: Clock,
+    private readonly companies: CompanySnapshots,
   ) {
     super();
   }
 
   async exists(companyId: string): Promise<boolean> {
-    const row = await this.prisma.company.findUnique({
-      where: { id: companyId },
-      select: { id: true },
-    });
+    const row = await this.companies.of(companyId);
     return row !== null;
   }
 

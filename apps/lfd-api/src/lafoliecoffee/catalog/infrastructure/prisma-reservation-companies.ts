@@ -1,21 +1,18 @@
 import { Injectable } from "@nestjs/common";
 import { companyDisplayName } from "@lfd/contracts";
 
-import { PrismaService } from "../../../platform/database/prisma.service.js";
+import { CompanySnapshots } from "../../shared/company-snapshot/domain/company-snapshot.js";
 import { ReservationCompanies } from "../domain/ports/reservation-companies.js";
 
 /** Le nom d'affichage d'une société, lu dans le même bloc (`lafoliecoffee/account` l'écrit). */
 @Injectable()
 export class PrismaReservationCompanies extends ReservationCompanies {
-  constructor(private readonly prisma: PrismaService) {
+  constructor(private readonly companies: CompanySnapshots) {
     super();
   }
 
   async nameOf(companyId: string): Promise<string | null> {
-    const company = await this.prisma.company.findUnique({
-      where: { id: companyId },
-      select: { enseigne: true, raisonSociale: true },
-    });
+    const company = await this.companies.of(companyId);
     return company === null ? null : companyDisplayName(company);
   }
 }

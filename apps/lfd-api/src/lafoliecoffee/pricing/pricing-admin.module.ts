@@ -120,6 +120,7 @@ import { CompanyMercurialeRepository } from "./domain/ports/company-mercuriale.r
 import { PricedDecisionsReader } from "./domain/ports/priced-decisions.reader.js";
 import { PrismaPricedDecisionsReader } from "../orders/infrastructure/prisma-priced-decisions.reader.js";
 import { PrismaCompanyMercurialeRepository } from "./infrastructure/prisma-company-mercuriale.repository.js";
+import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapshot.module.js";
 
 /**
  * **Le paramétrage tarifaire du back-office**, séparé de `PricingModule`.
@@ -140,7 +141,7 @@ import { PrismaCompanyMercurialeRepository } from "./infrastructure/prisma-compa
   // `PricerModule` depuis le 2026-09-09 : les lectures de ce module passent par
   // LA porte du prix, plus par le chargeur. Elles avaient chacune leur
   // chorégraphie, et c'est ainsi que deux d'entre elles ont oublié un étage.
-  imports: [CatalogModule, PricingModule, PricerModule],
+  imports: [CompanySnapshotModule, CatalogModule, PricingModule, PricerModule],
   controllers: [
     AdminPricingController,
     AdminPriceFloorsController,

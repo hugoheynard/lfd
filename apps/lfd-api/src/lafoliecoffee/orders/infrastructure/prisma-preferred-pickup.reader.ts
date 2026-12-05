@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { PrismaService } from "../../../platform/database/prisma.service.js";
+import { CompanySnapshots } from "../../shared/company-snapshot/domain/company-snapshot.js";
 import { PreferredPickupReader } from "../domain/ports/preferred-pickup.reader.js";
 
 /**
@@ -9,15 +9,12 @@ import { PreferredPickupReader } from "../domain/ports/preferred-pickup.reader.j
  */
 @Injectable()
 export class PrismaPreferredPickupReader extends PreferredPickupReader {
-  constructor(private readonly prisma: PrismaService) {
+  constructor(private readonly companies: CompanySnapshots) {
     super();
   }
 
   async preferredPickupOf(companyId: string): Promise<string | null> {
-    const company = await this.prisma.company.findUnique({
-      where: { id: companyId },
-      select: { preferredPickupAddressId: true },
-    });
+    const company = await this.companies.of(companyId);
     return company?.preferredPickupAddressId ?? null;
   }
 }

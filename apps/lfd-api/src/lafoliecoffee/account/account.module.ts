@@ -334,6 +334,7 @@ import { PrincipalSitesMenuRepository } from "./domain/ports/principal-sites-men
 import { PrincipalSitesMenuReader } from "./domain/ports/principal-sites-menu.reader.js";
 import { PrismaPrincipalSitesMenuRepository } from "./infrastructure/prisma-principal-sites-menu.repository.js";
 import { PrismaPrincipalSitesMenuReader } from "./infrastructure/prisma-principal-sites-menu.reader.js";
+import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapshot.module.js";
 
 /**
  * Contexte **compte** : la personne (son profil) et ses entreprises.
@@ -346,7 +347,7 @@ import { PrismaPrincipalSitesMenuReader } from "./infrastructure/prisma-principa
 @Module({
   // Le nom d'un point de retrait, que le journal des préférences fige
   // (`PickupPointNames`, §7 du plan des phrases, 2026-10-30).
-  imports: [PickupAddressesModule],
+  imports: [CompanySnapshotModule, PickupAddressesModule],
   controllers: [
     MeController,
     MeMarketingController,

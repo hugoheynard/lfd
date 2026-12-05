@@ -18,6 +18,7 @@ import { PrismaPricedCompanyNamer } from "./infrastructure/prisma-priced-company
 import { RepositoryPriceGridFulfillmentNamer } from "./infrastructure/price-grid-fulfillment.namer.js";
 import { PricerModule } from "./pricer.module.js";
 import { PricingModule } from "./pricing.module.js";
+import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapshot.module.js";
 
 /**
  * **La grille de prix d'un public** (`export-grille-de-prix.md`) — une
@@ -28,7 +29,14 @@ import { PricingModule } from "./pricing.module.js";
  * paramétrage n'a aucune raison de connaître.
  */
 @Module({
-  imports: [CatalogModule, PricingModule, PricerModule, PickupAddressesModule, DeliveryZonesModule],
+  imports: [
+    CompanySnapshotModule,
+    CatalogModule,
+    PricingModule,
+    PricerModule,
+    PickupAddressesModule,
+    DeliveryZonesModule,
+  ],
   controllers: [AdminPriceGridController],
   providers: [
     PriceGridContexts,

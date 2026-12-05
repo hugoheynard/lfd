@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { isPublicLegalForm, toLegalForm } from "@lfd/contracts";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";
+import { CompanySnapshots } from "../../shared/company-snapshot/domain/company-snapshot.js";
 import {
   BasketBuyerStanding,
   type BasketCompanyMember,
@@ -24,6 +25,7 @@ export class AccountBasketBuyerStanding extends BasketBuyerStanding {
     private readonly memberships: MembershipReader,
     private readonly names: CompanyNameReader,
     private readonly prisma: PrismaService,
+    private readonly companies: CompanySnapshots,
     private readonly principals: SitePrincipalLock,
   ) {
     super();
@@ -46,10 +48,7 @@ export class AccountBasketBuyerStanding extends BasketBuyerStanding {
   }
 
   async isPublicPayer(companyId: string): Promise<boolean> {
-    const company = await this.prisma.company.findUnique({
-      where: { id: companyId },
-      select: { formeJuridique: true },
-    });
+    const company = await this.companies.of(companyId);
     const form = company === null ? null : toLegalForm(company.formeJuridique);
     return form !== null && isPublicLegalForm(form);
   }

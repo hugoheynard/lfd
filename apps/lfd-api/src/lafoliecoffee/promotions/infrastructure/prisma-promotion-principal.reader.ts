@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { PrismaService } from "../../../platform/database/prisma.service.js";
+import { CompanySnapshots } from "../../shared/company-snapshot/domain/company-snapshot.js";
 import { PromotionPrincipalReader } from "../domain/ports/promotion-principal.reader.js";
 
 /**
@@ -10,15 +10,12 @@ import { PromotionPrincipalReader } from "../domain/ports/promotion-principal.re
  */
 @Injectable()
 export class PrismaPromotionPrincipalReader extends PromotionPrincipalReader {
-  constructor(private readonly prisma: PrismaService) {
+  constructor(private readonly companies: CompanySnapshots) {
     super();
   }
 
   async principalOf(companyId: string): Promise<string | null> {
-    const company = await this.prisma.company.findUnique({
-      where: { id: companyId },
-      select: { parentCompanyId: true },
-    });
+    const company = await this.companies.of(companyId);
     return company?.parentCompanyId ?? null;
   }
 }

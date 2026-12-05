@@ -50,6 +50,7 @@ import {
   PrismaProductNormReader,
 } from "./infrastructure/prisma-order-history.reader.js";
 import { PrismaProductNormStore } from "./infrastructure/prisma-product-norm.store.js";
+import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapshot.module.js";
 
 /**
  * **Alertes de compte client** — les règles qui font remarquer au commercial
@@ -66,7 +67,7 @@ import { PrismaProductNormStore } from "./infrastructure/prisma-product-norm.sto
  */
 @Module({
   // La lignée de détachement, lue au catalogue (L7d-bis).
-  imports: [CatalogModule],
+  imports: [CompanySnapshotModule, CatalogModule],
   controllers: [
     AdminAlertRulesController,
     AdminAccountAlertRulesController,

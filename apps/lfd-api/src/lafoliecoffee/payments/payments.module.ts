@@ -68,6 +68,7 @@ import { FreeChargeLinkable } from "./application/free-charge/free-charge-linkab
 import { FreeChargeRefundOutcomes } from "./application/free-charge/free-charge-refund-outcomes.js";
 import { FreeChargeSettlement } from "./application/free-charge/free-charge-settlement.js";
 import { OnPaymentLinkCancelled } from "./application/handlers/on-payment-link-cancelled.handler.js";
+import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapshot.module.js";
 
 /**
  * Contexte **paiement** : le mandat de prélèvement SEPA, et les liens de
@@ -100,7 +101,7 @@ import { OnPaymentLinkCancelled } from "./application/handlers/on-payment-link-c
   // `AccountModule` depuis N4d (2026-10-20) : l'annonce des gestes de site
   // (`SiteGesturePublisher`) — arête neuve, sans cycle (`AccountModule`
   // n'importe aucun module, vérifié le 2026-10-20).
-  imports: [AccountingModule, AccountModule, FeatureAccessModule],
+  imports: [CompanySnapshotModule, AccountingModule, AccountModule, FeatureAccessModule],
   controllers: [
     AdminMandatesController,
     AdminCompanyBankAccountController,

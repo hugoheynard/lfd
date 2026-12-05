@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";
+import { CompanySnapshots } from "../../shared/company-snapshot/domain/company-snapshot.js";
 import { CompanyNamer, type CompanyIdentity } from "../domain/ports/company-namer.js";
 
 /**
@@ -13,15 +14,15 @@ import { CompanyNamer, type CompanyIdentity } from "../domain/ports/company-name
  */
 @Injectable()
 export class PrismaCompanyNamer extends CompanyNamer {
-  constructor(private readonly prisma: PrismaService) {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly companies: CompanySnapshots,
+  ) {
     super();
   }
 
   async nameOf(companyId: string): Promise<CompanyIdentity | null> {
-    const row = await this.prisma.company.findUnique({
-      where: { id: companyId },
-      select: { enseigne: true, raisonSociale: true },
-    });
+    const row = await this.companies.of(companyId);
     if (row === null) {
       return null;
     }

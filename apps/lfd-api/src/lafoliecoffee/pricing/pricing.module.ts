@@ -38,6 +38,7 @@ import {
 import { PrismaPromotionCompanyStatusReader } from "../promotions/infrastructure/prisma-promotion-company-status.reader.js";
 import { PrismaPromotionPrincipalReader } from "../promotions/infrastructure/prisma-promotion-principal.reader.js";
 import { PrismaPromotionsSourceReader } from "../promotions/infrastructure/prisma-promotions-source.reader.js";
+import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapshot.module.js";
 
 /**
  * Contexte **prix** : les règles tarifaires, leurs planchers, et leur résolution.
@@ -49,6 +50,7 @@ import { PrismaPromotionsSourceReader } from "../promotions/infrastructure/prism
  * test plus lourde que leur écriture.
  */
 @Module({
+  imports: [CompanySnapshotModule],
   providers: [
     // 🔴 **La seule séquence de chargement du dépôt.** Elle vivait dans
     // `OrderLinePricing`, et quatre autres appelants en avaient écrit chacun

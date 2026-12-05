@@ -151,6 +151,7 @@ import { PrismaLeadReader } from "./infrastructure/prisma-lead.reader.js";
 import { PrismaLeadRepository } from "./infrastructure/prisma-lead.repository.js";
 import { PrismaLeadScoreReader } from "./infrastructure/prisma-lead-score.reader.js";
 import { PrismaLeadScoreStore } from "./infrastructure/prisma-lead-score.store.js";
+import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapshot.module.js";
 
 /**
  * Module **croissance** (`growth/`) — cross-domain. Il héberge le **journal
@@ -163,7 +164,7 @@ import { PrismaLeadScoreStore } from "./infrastructure/prisma-lead-score.store.j
  */
 @Module({
   // Les prix publient la mercuriale en vigueur ; la croissance la lit par son port.
-  imports: [PricingModule],
+  imports: [CompanySnapshotModule, PricingModule],
   controllers: [
     AdminNewAccountsController,
     AdminProspectsController,

@@ -28,6 +28,7 @@ import {
   PlannedColumnPlacement,
   PlannerFavoriteSkus,
 } from "../recurring/channels/commerce/index.js";
+import { CompanySnapshotModule } from "../lafoliecoffee/shared/company-snapshot/company-snapshot.module.js";
 
 /**
  * **Le fil des paniers récurrents, relié** (plan `plan-bloc-recurrent.md`,
@@ -43,6 +44,7 @@ import {
 @Global()
 @Module({
   imports: [
+    CompanySnapshotModule,
     OrdersModule,
     AccountModule,
     CatalogModule,

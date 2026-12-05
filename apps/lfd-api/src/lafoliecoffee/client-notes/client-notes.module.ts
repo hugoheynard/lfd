@@ -19,6 +19,7 @@ import { PrismaClientNotebookLock } from "./infrastructure/prisma-client-noteboo
 import { PrismaClientNotebookReader } from "./infrastructure/prisma-client-notebook.reader.js";
 import { PrismaClientNotebookRepository } from "./infrastructure/prisma-client-notebook.repository.js";
 import { PrismaNotebookCompanies } from "./infrastructure/prisma-notebook-companies.js";
+import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapshot.module.js";
 
 /**
  * **Les notes du commercial** sur un compte client — doc
@@ -29,7 +30,7 @@ import { PrismaNotebookCompanies } from "./infrastructure/prisma-notebook-compan
  * N'exporte rien : aucun autre contexte ne lit ces notes.
  */
 @Module({
-  imports: [AccountModule],
+  imports: [CompanySnapshotModule, AccountModule],
   controllers: [AdminClientNotesController],
   providers: [
     { provide: ClientNotebookRepository, useClass: PrismaClientNotebookRepository },

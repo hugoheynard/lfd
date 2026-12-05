@@ -168,6 +168,7 @@ import { SnapshotOrderLineClassificationReader } from "./infrastructure/catalogu
  */
 import { ResupplyOnlyArticlesReader } from "./domain/ports/resupply-only-articles.reader.js";
 import { PrismaResupplyOnlyArticlesReader } from "./infrastructure/prisma-resupply-only-articles.reader.js";
+import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapshot.module.js";
 @Module({
   // `PricerModule` parce que la vitrine TARIFE depuis le 2026-09-09 : elle
   // servait le canonique, donc une promotion publique n'apparaissait qu'au
@@ -180,6 +181,7 @@ import { PrismaResupplyOnlyArticlesReader } from "./infrastructure/prisma-resupp
   // `PricingModule` pour les promotions que le rayon mentionne (L10) : il
   // n'importe rien, donc aucun cycle.
   imports: [
+    CompanySnapshotModule,
     // Les contenus versionnés : l'écran Catalogue servi depuis l'objet (§ 3.5).
     DayVersionsModule,
     PricerModule,

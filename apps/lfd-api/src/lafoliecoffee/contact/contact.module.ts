@@ -91,6 +91,7 @@ import {
   PrismaRequestReasonReader,
   PrismaRequestReasonRepository,
 } from "./infrastructure/prisma-request-reasons.js";
+import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapshot.module.js";
 
 /**
  * **Les demandes clients** — motifs par formulaire, demandes (« Nous écrire »,
@@ -105,7 +106,7 @@ import {
  * n'écrit ces tables.
  */
 @Module({
-  imports: [AccountModule, OrdersModule],
+  imports: [CompanySnapshotModule, AccountModule, OrdersModule],
   controllers: [
     AdminRequestReasonsController,
     AdminCustomerRequestsController,

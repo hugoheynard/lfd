@@ -2,6 +2,7 @@ import type { CustomerAudience } from "@lfd/contracts";
 import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";
+import { CompanySnapshots } from "../../shared/company-snapshot/domain/company-snapshot.js";
 import { StaffAuthorDirectory } from "../../../staff/directory/domain/staff-author-directory.js";
 import type { ActivityActorType } from "../domain/activity-event.js";
 
@@ -24,6 +25,7 @@ export class PrismaActorNamer extends ActorNamer {
   constructor(
     private readonly prisma: PrismaService,
     private readonly staffAuthors: StaffAuthorDirectory,
+    private readonly companies: CompanySnapshots,
   ) {
     super();
   }
@@ -92,10 +94,7 @@ export class PrismaActorNamer extends ActorNamer {
     if (companyId === null) {
       return "b2c";
     }
-    const company = await this.prisma.company.findUnique({
-      where: { id: companyId },
-      select: { id: true },
-    });
+    const company = await this.companies.of(companyId);
     return company === null ? "b2c" : "b2b";
   }
 }
