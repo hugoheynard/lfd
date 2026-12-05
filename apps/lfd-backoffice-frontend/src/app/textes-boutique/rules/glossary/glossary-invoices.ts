@@ -38,6 +38,7 @@ export const GLOSSARY_INVOICES: Readonly<Record<string, string>> = {
   statusRejected: 'Statut : prélèvement rejeté',
   statusRecollectionPlanned: 'Statut : nouveau prélèvement prévu',
   statusSettled: 'Statut : réglée',
+  statusNothingDue: 'Statut : rien à régler',
   statusTransferExpected: 'Statut : virement attendu',
   statusTransferOverdue: 'Statut : virement en retard',
   statusClosed: 'Statut : clôturée',
