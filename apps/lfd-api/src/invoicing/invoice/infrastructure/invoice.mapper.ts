@@ -59,6 +59,7 @@ export interface InvoiceSource {
   readonly vatBreakdown: unknown;
   readonly mentions: unknown;
   readonly paymentMeans: unknown;
+  readonly nothingDue: boolean;
   readonly lines: unknown;
   readonly prepaidCents: number | null;
   readonly paidOn: Date | null;
@@ -112,6 +113,7 @@ export function toInvoiceCreate(invoice: Invoice): Prisma.InvoiceUncheckedCreate
       ? {}
       : { deliveryAddress: addressLinesJson(state.deliveryAddressLines) }),
     ...(state.paymentMeans === null ? {} : { paymentMeans: paymentMeansJson(state.paymentMeans) }),
+    nothingDue: state.nothingDue,
     prepaidCents: state.prepayment?.amountCents ?? null,
     // Figé à l'INSERT (P2) ; l'avoir recopie celui de la facture qu'il corrige.
     budgetCommitmentNumber: nullIfEmpty(state.budgetCommitment?.number),
@@ -181,6 +183,7 @@ function toInvoiceHead(row: InvoiceSource): InvoiceHead {
       row.paymentMeans === null
         ? null
         : read(invoicePaymentMeansSchema, row.paymentMeans, "payment_means"),
+    nothingDue: row.nothingDue,
     prepayment:
       row.prepaidCents === null || row.paidOn === null
         ? null

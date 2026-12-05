@@ -144,12 +144,20 @@ export interface CollectableInvoice {
   /** TOUS ses bons : elle ne se prélève qu'entière. */
   readonly orderIds: readonly string[];
   /**
-   * Le moyen qu'elle a figé (K2, K10) : `bank_transfer` pour le code 58 ;
-   * `sepa_debit` sinon — prélèvement sous mandat, ou aucun moyen écrit
-   * (sans mandat, ou d'avant le chantier), qui se lit « prélèvement ».
+   * Le moyen qu'elle a figé (K2, K10) : `nothing_due` pour une facture
+   * rien à payer ; `bank_transfer` pour le code 58 ; `sepa_debit` sinon —
+   * prélèvement sous mandat, ou aucun moyen écrit (sans mandat, ou d'avant
+   * le chantier), qui se lit « prélèvement ».
    */
-  readonly means: CollectionMeans;
+  readonly means: InvoiceCollectionMeans;
 }
+
+/**
+ * Le moyen d'une facture émise : celui d'un payeur, ou « rien à payer » —
+ * une facture à total nul (plan des commandes à zéro, § 2.4), qu'aucun lot
+ * ne prélève.
+ */
+export type InvoiceCollectionMeans = CollectionMeans | "nothing_due";
 
 /**
  * Ce que la ligne encaisse : l'arrêté d'une facture calculée (bons d'avant la
@@ -260,10 +268,12 @@ function collectInvoice(
   input: AssemblyInput,
   acc: Accumulator,
 ): void {
-  if (orders.length !== invoice.orderIds.length) {
+  const means = invoice.means;
+  // Rien à payer : la facture ne se prélève pas, ses bons non plus.
+  if (orders.length !== invoice.orderIds.length || means === "nothing_due") {
     return;
   }
-  const context = { ...input, collectionMeansOf: () => invoice.means };
+  const context = { ...input, collectionMeansOf: () => means };
   const verdicts = orders.map((order) => judged(order, context, input));
   if (
     verdicts.some((verdict) => verdict.kind === "elsewhere" || verdict.kind === "bank_transfer")

@@ -18,6 +18,7 @@ const COLUMNS = {
   correctsInvoiceId: null,
   buyer: { name: "Café", legalForm: "SAS" },
   paymentMeans: null,
+  nothingDue: false,
   budgetCommitmentNumber: null,
   budgetCommitmentServiceCode: null,
   documentKey: null,

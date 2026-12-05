@@ -239,7 +239,7 @@ export interface InvoiceHead {
   readonly legalEntityId: string;
   /** `AAAA-MM-JJ`. */
   readonly issuedOn: string;
-  /** `AAAA-MM-JJ` ; `null` pour un avoir, qui n'appelle aucun paiement. */
+  /** `AAAA-MM-JJ` ; `null` pour un avoir ou une facture rien à payer (`nothingDue`). */
   readonly dueOn: string | null;
   readonly seller: InvoiceSeller;
   readonly buyer: InvoiceBuyer;
@@ -248,8 +248,14 @@ export interface InvoiceHead {
   readonly orders: readonly InvoiceOrderReference[];
   readonly vat: InvoiceVatBreakdown;
   readonly mentions: InvoiceMentions;
-  /** `null` : aucun mandat unique à l'émission, ou un avoir. */
+  /** `null` : aucun mandat unique à l'émission, un avoir, ou rien à payer. */
   readonly paymentMeans: InvoicePaymentMeans | null;
+  /**
+   * **Rien à payer** : une facture (380) à total nul, sans échéance ni moyen,
+   * « rien à régler » dès l'émission. C'est le drapeau, et non `dueOn === null`,
+   * qui la distingue d'un avoir ; `false` sur un avoir.
+   */
+  readonly nothingDue: boolean;
   /** `null` : rien n'était payé à l'émission (facture du mois), ou un avoir. */
   readonly prepayment: InvoicePrepayment | null;
   /**

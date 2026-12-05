@@ -56,6 +56,7 @@ export function rowOf(invoice: Invoice, correctsNumber: string | null = null): I
     documentKey: data.documentKey ?? null,
     documentSha256: data.documentSha256 ?? null,
     paymentMeans: data.paymentMeans === undefined ? null : stored(data.paymentMeans),
+    nothingDue: data.nothingDue ?? false,
     prepaidCents: data.prepaidCents ?? null,
     paidOn: dateOf(data.paidOn),
     budgetCommitmentNumber: data.budgetCommitmentNumber ?? null,

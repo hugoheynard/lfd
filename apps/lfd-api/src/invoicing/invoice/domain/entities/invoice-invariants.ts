@@ -103,19 +103,28 @@ function taxableBaseOf(category: InvoiceVatCategory): number {
   return category.goodsHtCents - allowances + charges;
 }
 
+/** La facture qu'un avoir corrige, telle que le plafond la lit. */
+export interface CorrectedInvoiceFigures {
+  readonly number: string;
+  readonly vat: InvoiceVatBreakdown;
+  readonly nothingDue: boolean;
+}
+
 /**
  * L'avoir ne rend pas plus que ce qui reste à corriger, taux par taux : sa
  * base et sa TVA, ajoutées à celles des avoirs déjà émis sur la même facture,
  * ne dépassent pas celles de la facture. Un taux absent de la facture n'a
- * rien à corriger. @throws {CreditNoteExceedsInvoiceError}
+ * rien à corriger. Un avoir porte un montant positif, sauf contre une facture
+ * rien à payer : l'avoir à zéro est le seul geste qui l'annule (plan des
+ * commandes à zéro, § 2.4). @throws {CreditNoteExceedsInvoiceError}
  */
 export function assertWithinCorrected(
-  correctedNumber: string,
-  corrected: InvoiceVatBreakdown,
+  corrected: CorrectedInvoiceFigures,
   prior: readonly InvoiceVatBreakdown[],
   credit: InvoiceVatBreakdown,
 ): void {
-  if (credit.totalCents <= 0) {
+  const correctedNumber = corrected.number;
+  if (credit.totalCents < 0 || (credit.totalCents === 0 && !corrected.nothingDue)) {
     throw new CreditNoteExceedsInvoiceError(
       correctedNumber,
       0,
@@ -123,7 +132,7 @@ export function assertWithinCorrected(
     );
   }
   for (const category of credit.categories) {
-    const invoiced = corrected.categories.find((c) => c.rate === category.rate);
+    const invoiced = corrected.vat.categories.find((c) => c.rate === category.rate);
     if (invoiced === undefined) {
       throw new CreditNoteExceedsInvoiceError(
         correctedNumber,
@@ -220,4 +229,65 @@ export function assertPrepayment(
       `payée le ${prepayment.paidOn}, après l'émission du ${issuedOn}`,
     );
   }
+}
+
+/**
+ * **Rien à payer** (plan des commandes à zéro, § 2.4) : permis à total nul
+ * seulement, et alors sans échéance, sans moyen et sans « déjà payé ». Une
+ * facture à payer, elle, porte son échéance — sans quoi elle se lirait comme
+ * un avoir. Jugé à l'émission.
+ *
+ * @throws {InvalidInvoiceError}
+ */
+export function assertNothingDueAtIssue(
+  number: string,
+  claim: NothingDueClaim,
+  vat: InvoiceVatBreakdown,
+): void {
+  if (!claim.nothingDue) {
+    if (claim.dueOn === null) {
+      throw new InvalidInvoiceError(
+        "date d'échéance",
+        `la facture ${number} appelle un paiement et n'a pas d'échéance : ` +
+          "seule une facture à total nul s'émet sans échéance, comme « rien à payer »",
+      );
+    }
+    return;
+  }
+  assertNothingDueShape(number, claim, vat);
+}
+
+/**
+ * La forme d'une pièce rien à payer — le `CHECK invoice_nothing_due_shape`,
+ * relu au chargement. @throws {InvalidInvoiceError}
+ */
+export function assertNothingDueShape(
+  number: string,
+  claim: NothingDueClaim,
+  vat: InvoiceVatBreakdown,
+): void {
+  if (!claim.nothingDue) {
+    return;
+  }
+  if (vat.totalCents !== 0) {
+    throw new InvalidInvoiceError(
+      "rien à payer",
+      `la facture ${number} porte ${String(vat.totalCents)} c TTC : « rien à payer » ` +
+        "n'est permis qu'à total nul",
+    );
+  }
+  if (claim.dueOn !== null || claim.paymentMeans !== null || claim.prepayment !== null) {
+    throw new InvalidInvoiceError(
+      "rien à payer",
+      `la facture ${number} ne doit rien : elle n'a ni échéance, ni moyen de paiement, ni « déjà payé »`,
+    );
+  }
+}
+
+/** Ce qu'une pièce dit de son règlement, face au drapeau rien à payer. */
+export interface NothingDueClaim {
+  readonly nothingDue: boolean;
+  readonly dueOn: string | null;
+  readonly paymentMeans: InvoicePaymentMeans | null;
+  readonly prepayment: InvoicePrepayment | null;
 }

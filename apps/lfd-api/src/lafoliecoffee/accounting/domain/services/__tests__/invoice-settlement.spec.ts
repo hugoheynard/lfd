@@ -7,6 +7,7 @@ import {
 // Dates comparées entre elles seulement : jamais à l'horloge.
 const facts = (over: Partial<InvoiceSettlementFacts> = {}): InvoiceSettlementFacts => ({
   isCreditNote: false,
+  nothingDue: false,
   paidOn: null,
   dueOn: "2026-10-14",
   debits: [],
@@ -30,6 +31,25 @@ const debit = (over: Partial<InvoiceDebitFact> = {}): InvoiceDebitFact => ({
 });
 
 describe("le statut de règlement d'une facture (§7.1)", () => {
+  it("1 bis. rien à payer : « rien à régler », sans date, avant le lot et le virement", () => {
+    expect(
+      settlementOf(
+        facts({
+          nothingDue: true,
+          dueOn: null,
+          debits: [debit()],
+          blocked: true,
+          paidByTransfer: true,
+          today: "2026-12-31",
+        }),
+      ),
+    ).toEqual({ status: "nothing_due", date: null, otherInvoicesOnDebit: 0 });
+  });
+
+  it("1 ter. un avoir reste sans statut — « pas d'échéance » n'en fait pas un « rien à régler »", () => {
+    expect(settlementOf(facts({ isCreditNote: true, dueOn: null }))).toBeNull();
+  });
+
   it("1. un avoir n'a pas de statut, même payé ou prélevé", () => {
     expect(
       settlementOf(facts({ isCreditNote: true, paidOn: "2026-10-01", debits: [debit()] })),

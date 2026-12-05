@@ -44,11 +44,21 @@ export function paymentTermsDescription(state: InvoiceHead): string {
 }
 
 /**
- * L'échéance dite en clair. Une facture publique dit la condition de Chorus
- * (le délai part du dépôt, T1″) — choisie par la nature de l'acheteur figé,
- * jamais par `dueOn === null`, qui désigne l'avoir.
+ * Une facture rien à payer (plan des commandes à zéro, § 2.4) : la même
+ * phrase sur le XML (BT-20) et le PDF.
+ */
+export const NOTHING_DUE_TEXT = "Net à payer : 0,00 € — rien à régler.";
+
+/**
+ * L'échéance dite en clair. Une facture rien à payer le dit, sans échéance ;
+ * une facture publique dit la condition de Chorus (le délai part du dépôt,
+ * T1″) — choisie par la nature de l'acheteur figé. `dueOn === null` hors de
+ * ces deux cas désigne l'avoir.
  */
 export function dueText(state: InvoiceHead): string {
+  if (state.nothingDue) {
+    return NOTHING_DUE_TEXT;
+  }
   const publicDays = publicDeadlineDaysOf(dueFactsOf(state));
   if (publicDays !== null) {
     return publicPaymentConditionText(publicDays);

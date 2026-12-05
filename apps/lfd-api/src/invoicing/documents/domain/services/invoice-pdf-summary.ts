@@ -11,6 +11,7 @@ import {
   latePenaltiesText,
   operationText,
   settledText,
+  NOTHING_DUE_TEXT,
   ordersText,
   recoveryIndemnityText,
 } from "./facturx-mentions.js";
@@ -130,6 +131,9 @@ export function drawMentions(sheet: InvoiceSheet, state: InvoiceHead): void {
   }
   if (state.prepayment !== null) {
     paragraph(sheet, "Règlement", [settledText(state), "Reste à payer : 0,00 €."]);
+  }
+  if (state.nothingDue) {
+    paragraph(sheet, "Règlement", [NOTHING_DUE_TEXT]);
   }
   if (state.paymentMeans?.code === SEPA_CREDIT_TRANSFER) {
     paragraph(sheet, "Règlement par virement", transferSentences(state), true);

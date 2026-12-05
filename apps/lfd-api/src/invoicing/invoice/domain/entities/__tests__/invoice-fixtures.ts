@@ -192,3 +192,31 @@ export function documentLineOf(line: InvoiceLineInput): InvoiceDocumentLine {
         }),
   };
 }
+
+/** Deux pains à 10,00 € HT, remise entière : une vente ramenée à zéro. */
+export const NOTHING_DUE_LINES: readonly InvoiceLineInput[] = [line("PAIN", 5.5, 1_000, 2)];
+
+/** La ventilation de {@link NOTHING_DUE_LINES} : la remise client en efface toute la base. */
+export function nothingDueBreakdown(): InvoiceVatBreakdown {
+  return invoiceVatBreakdown({
+    goods: [{ htCents: 1_000, vatRate: 5.5 }],
+    allowances: [{ key: "company_discount", byRate: [{ vatRate: 5.5, amountCents: 1_000 }] }],
+    charges: [],
+  });
+}
+
+/**
+ * Une facture **rien à payer** (plan des commandes à zéro, § 2.4) : total
+ * nul, sans échéance ni moyen, un seul bon.
+ */
+export function nothingDueOverrides(): IssueInputOverrides {
+  return {
+    id: "inv_nothing_due",
+    lines: NOTHING_DUE_LINES,
+    vat: nothingDueBreakdown(),
+    orders: [{ reference: "ORD-001", receivedOn: "2026-09-12" }],
+    dueOn: null,
+    paymentMeans: null,
+    nothingDue: true,
+  };
+}

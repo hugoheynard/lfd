@@ -139,7 +139,7 @@ export class InvoiceIssuer extends Invoices {
         partyRefusals(
           seller.facts,
           request.buyer,
-          settlementKindOf(request.paymentMeans),
+          settlementKindOf(request.paymentMeans, request.nothingDue ?? false),
           {
             requirement: request.commitmentRequirement ?? null,
             commitment: request.budgetCommitment ?? null,

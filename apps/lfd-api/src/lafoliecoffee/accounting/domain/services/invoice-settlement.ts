@@ -12,6 +12,9 @@ import { isTransferOverdue } from "./transfer-arrears.js";
  * est TOTALE et ORDONNÉE — la première règle qui s'applique gagne :
  *
  * 1. un avoir n'a pas de statut ;
+ * 1 bis. une facture rien à payer (total nul, plan des commandes à zéro,
+ *    § 2.4) : « rien à régler » dès l'émission, sans date — ni lot, ni
+ *    virement, ni relance ;
  * 2. payée par carte → acquittée ;
  * 2 bis. au virement (`le-paiement-par-virement.md`, V7, V8) :
  *    réglée dès qu'un virement reçu la règle (le jour de réception), sinon
@@ -37,7 +40,8 @@ export type InvoiceSettlementStatus =
   | "closed"
   | "processing"
   | "transfer_expected"
-  | "transfer_overdue";
+  | "transfer_overdue"
+  | "nothing_due";
 
 /** L'état d'un lot tel que la ligne le voit. */
 export type DebitBatchStatus = CollectionBatchStatus;
@@ -63,6 +67,8 @@ export interface InvoiceDebitFact {
 /** Tout ce qu'il faut pour dire le statut d'une pièce. */
 export interface InvoiceSettlementFacts {
   readonly isCreditNote: boolean;
+  /** Rien à payer : son total est nul, elle n'a ni échéance ni moyen. */
+  readonly nothingDue: boolean;
   readonly paidOn: string | null;
   readonly dueOn: string | null;
   readonly debits: readonly InvoiceDebitFact[];
@@ -89,6 +95,9 @@ export interface InvoiceSettlement {
 export function settlementOf(facts: InvoiceSettlementFacts): InvoiceSettlement | null {
   if (facts.isCreditNote) {
     return null;
+  }
+  if (facts.nothingDue) {
+    return settlement("nothing_due", null, 0);
   }
   if (facts.paidOn !== null) {
     return settlement("card_paid", facts.paidOn, 0);

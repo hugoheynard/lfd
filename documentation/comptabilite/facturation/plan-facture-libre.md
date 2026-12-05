@@ -243,8 +243,8 @@ touche pas `soleSeller` ailleurs (rayon d'impact petit).
 
 - **Lien** : le code `48` désigne aujourd'hui une facture **déjà acquittée**,
   et l'agrégat le tient : `assertPrepayment` exige carte ⇔ prépaiement
-  (`invoice-invariants.ts:257-258`), `settlementKindOf` rend `"card"`
-  (`invoice.ts:299`) et le récap affiche « carte »
+  (`invoice-invariants.ts:210`), `settlementKindOf` rend `"card"`
+  (`invoice-request-refusals.ts:116`) et le récap affiche « carte »
   (`invoice-recap-support.ts:34`). Desserrer cette garde rendrait
   indiscernables une facture payée et une facture à payer. Donc un
   **moyen à lui** : `CardByLinkMeans { code: "48", byLink: true }`, dans

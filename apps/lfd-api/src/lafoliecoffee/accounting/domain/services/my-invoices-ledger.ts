@@ -26,8 +26,9 @@ export interface AmountDue {
  * Ce que le client doit encore : un prélèvement à venir ou rejeté (Q2). Hors
  * du total : l'acquittée, la prélevée, la réglée, la clôturée (Q-D : passer
  * en perte, c'est renoncer) et celle « en cours de traitement » (Q-E : elle
- * attend NOTRE décision). Une re-présentée attend un nouveau prélèvement :
- * elle est due. Une facture au virement l'est jusqu'au virement reçu.
+ * attend NOTRE décision), et la facture rien à payer (`nothing_due`). Une
+ * re-présentée attend un nouveau prélèvement : elle est due. Une facture au
+ * virement l'est jusqu'au virement reçu.
  */
 const DUE: ReadonlySet<InvoiceSettlementStatus> = new Set([
   "collection_planned",

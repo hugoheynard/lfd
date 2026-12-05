@@ -28,6 +28,12 @@ export interface InvoiceHeader {
   readonly creditNoteCount: number;
   readonly buyer: unknown;
   readonly paymentMeans: unknown;
+  /**
+   * Rien à payer : une facture à total nul, sans échéance ni moyen. Se lit
+   * AVANT `paymentMeans` et `dueOn` — un moyen absent n'est pas un
+   * prélèvement, une échéance absente n'est pas un avoir.
+   */
+  readonly nothingDue: boolean;
   readonly budgetCommitmentNumber: string | null;
   readonly budgetCommitmentServiceCode: string | null;
   readonly documentKey: string | null;

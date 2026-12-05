@@ -76,6 +76,21 @@ describe("assembleCollection — le lot encaisse des factures émises (E4)", () 
     expect(exclusions).toEqual([]);
   });
 
+  it("une facture rien à payer ne se prélève jamais : aucune ligne, aucun écart", () => {
+    const zero = order("c_port");
+    const nothingDue = {
+      ...invoice("FA-LFD-2026-000003", [zero], 0),
+      means: "nothing_due" as const,
+    };
+
+    const { debits, exclusions } = assembleCollection(
+      input({ orders: [zero], invoices: byOrder([nothingDue]) }),
+    );
+
+    expect(debits.size).toBe(0);
+    expect(exclusions).toEqual([]);
+  });
+
   it("un bon passé depuis la mise en service, sans facture, attend la sienne", () => {
     const waiting = order("c_port");
 

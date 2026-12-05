@@ -1019,3 +1019,54 @@ describe("IssueMonthlyInvoices — le pointage retient la facture", () => {
     expect(report.blocked).toEqual([]);
   });
 });
+
+/** Un bon ramené à zéro par la remise client : la marchandise, et rien à payer. */
+function zeroBon(companyId: string): InvoiceableOrder {
+  const order = bon(companyId);
+  return {
+    ...order,
+    frozen: {
+      ...order.frozen,
+      discountCents: 948,
+      vatShares: [{ rate: 5.5, amountCents: 0 }],
+      vatCents: 0,
+      totalCents: 0,
+    },
+  };
+}
+
+describe("IssueMonthlyInvoices — le total nul ne doit rien (plan des commandes à zéro, § 2.4)", () => {
+  it("un payeur dont le total est nul : rien à payer, ni échéance ni mandat", async () => {
+    const h = harness();
+    h.reader.orders = [zeroBon("c_port")];
+
+    const report = await h.run();
+
+    expect(report.issued.map((issue) => issue.payerCompanyId)).toEqual(["c_port"]);
+    const state = h.invoices.inserted[0]?.toState();
+    expect(state).toMatchObject({ nothingDue: true, dueOn: null, paymentMeans: null });
+    expect(state?.vat.totalCents).toBe(0);
+  });
+
+  it("un organisme public à total nul est facturé, pas signalé « au prélèvement »", async () => {
+    const h = harness({ buyers: new BuyersPublic("c_port") });
+    h.reader.orders = [zeroBon("c_port")];
+
+    const report = await h.run();
+
+    expect(report.blocked).toEqual([]);
+    expect(h.invoices.inserted[0]?.toState().nothingDue).toBe(true);
+  });
+
+  it("un payeur au montant positif garde son échéance et son mandat", async () => {
+    const h = harness();
+    h.reader.orders = [bon("c_port")];
+
+    await h.run();
+
+    expect(h.invoices.inserted[0]?.toState()).toMatchObject({
+      nothingDue: false,
+      dueOn: "2026-10-15",
+    });
+  });
+});

@@ -1,17 +1,13 @@
-import type { InvoiceVatBreakdown } from "@lfd/money";
-
 import {
   InvalidInvoiceError,
   InvoiceDocumentAlreadyAttachedError,
 } from "../errors/invoice-errors.js";
-import {
-  settlementKindOf,
-  type InvoiceSellerFacts,
-  type PayerCommitmentRequirement,
-} from "../services/invoice-request-refusals.js";
-import type { InvoiceBudgetCommitment } from "../value-objects/invoice-budget-commitment.js";
+import { settlementKindOf } from "../services/invoice-request-refusals.js";
 import { InvoiceNumber } from "../../../numbering/domain/value-objects/invoice-number.js";
+import type { IssueCreditNoteInput, IssueInvoiceInput } from "./invoice-inputs.js";
 import {
+  assertNothingDueAtIssue,
+  assertNothingDueShape,
   assertPaymentMeans,
   assertTransferPayee,
   assertPrepayment,
@@ -31,67 +27,15 @@ import {
   assertDocumentLines,
   assertStoredLines,
 } from "../../../documents/domain/entities/invoice-document-invariants.js";
-import type { InvoiceDocumentLine } from "../../../documents/domain/entities/invoice-document.types.js";
 import { distinctDeliveryAddress, issuableParties } from "./invoice-parties.js";
 import {
   COMMERCIAL_INVOICE,
   CREDIT_NOTE,
   INVOICE_BODY_V2,
-  type InvoiceBuyer,
-  type InvoiceOrderReference,
-  type InvoicePaymentMeans,
-  type InvoicePrepayment,
-  type InvoiceSeller,
   type InvoiceState,
 } from "./invoice.types.js";
 
-/** Ce que l'émission d'une facture (380) reçoit — tout calculé, rien recalculé ici. */
-export interface IssueInvoiceInput {
-  readonly id: string;
-  /** Attribué par le compteur de l'entité (E2), dans la transaction de l'émission. */
-  readonly number: InvoiceNumber;
-  readonly issuedOn: string;
-  readonly dueOn: string;
-  /** `LegalEntity.invoiceSellerFacts()` — ce que les refus jugent ; `null` = aucune entité. */
-  readonly sellerFacts: InvoiceSellerFacts | null;
-  readonly seller: InvoiceSeller;
-  /** Le payeur légal ; `null` = absent de l'annuaire. */
-  readonly buyer: InvoiceBuyer | null;
-  readonly deliveryAddressLines: readonly string[] | null;
-  /** Les pièces citées ; leurs gardes ont été jugées par l'application avant la demande. */
-  readonly orders: readonly InvoiceOrderReference[];
-  /** Les lignes du corps v2, composées par l'émetteur (`invoice-document-lines.ts`). */
-  readonly lines: readonly InvoiceDocumentLine[];
-  readonly vat: InvoiceVatBreakdown;
-  /** Le mandat effectif du payeur (BG-16) ; `null` s'il n'y en a pas un seul. */
-  readonly paymentMeans: InvoicePaymentMeans | null;
-  /**
-   * Ce qui est déjà payé (BT-113) — la facture carte, acquittée (E5a) ;
-   * `null` pour la facture du mois. Exige le moyen « carte », et lui seul.
-   */
-  readonly prepayment: InvoicePrepayment | null;
-  /**
-   * L'engagement budgétaire de la facture (P2) — celui de tous ses bons, la
-   * facture étant découpée par engagement. Absent ou `null` : aucun.
-   */
-  readonly budgetCommitment?: InvoiceBudgetCommitment | null;
-  /** Ce que la fiche Chorus du payeur exige (E7) ; absent ou `null` : rien. */
-  readonly commitmentRequirement?: PayerCommitmentRequirement | null;
-}
-
-/** Ce que l'émission d'un avoir (381) reçoit. */
-export interface IssueCreditNoteInput {
-  readonly id: string;
-  readonly number: InvoiceNumber;
-  readonly issuedOn: string;
-  readonly corrected: Invoice;
-  /** Les avoirs DÉJÀ émis sur la même facture : le plafond est ce qui reste. */
-  readonly priorCreditNotes: readonly Invoice[];
-  /** Les bons visés, parmi ceux de la facture ; vide pour un geste global. */
-  readonly orders: readonly InvoiceOrderReference[];
-  readonly lines: readonly InvoiceDocumentLine[];
-  readonly vat: InvoiceVatBreakdown;
-}
+export type { IssueCreditNoteInput, IssueInvoiceInput } from "./invoice-inputs.js";
 
 /**
  * **La facture émise** — 380, ou l'avoir 381 qui en corrige une (plan
@@ -135,11 +79,13 @@ export class Invoice {
       input.seller,
       input.buyer,
       input.orders.map((order) => order.reference),
-      settlementKindOf(input.paymentMeans),
+      settlementKindOf(input.paymentMeans, input.nothingDue ?? false),
       { requirement: input.commitmentRequirement ?? null, commitment },
     );
     const orders = input.orders;
+    const nothingDue = input.nothingDue ?? false;
     assertDates(input.number, input.issuedOn, input.dueOn);
+    assertNothingDueAtIssue(number, { ...input, nothingDue }, input.vat);
     assertIssuedOrders(orders);
     assertDocumentLines(input.lines);
     assertTotals(number, input.lines, input.vat);
@@ -164,6 +110,7 @@ export class Invoice {
         lines: [...input.lines],
         vat: input.vat,
         paymentMeans: input.paymentMeans,
+        nothingDue,
         prepayment: input.prepayment,
         budgetCommitment: commitment,
         documentKey: null,
@@ -196,7 +143,7 @@ export class Invoice {
     assertDocumentLines(input.lines);
     assertTotals(number, input.lines, input.vat);
     const prior = input.priorCreditNotes.map((note) => note.state.vat);
-    assertWithinCorrected(corrected.number, corrected.vat, prior, input.vat);
+    assertWithinCorrected(corrected, prior, input.vat);
     const { bodyVersion: _version, lines: _lines, ...head } = corrected;
     return new Invoice(
       {
@@ -212,6 +159,7 @@ export class Invoice {
         // Un avoir n'appelle aucun paiement : il n'en dit pas le moyen, ni
         // ce qui aurait été payé.
         paymentMeans: null,
+        nothingDue: false,
         prepayment: null,
         // Les bons repris, sans la livraison offerte : un avoir ne la cite pas.
         orders: creditedOrdersOf(input.orders),
@@ -236,6 +184,7 @@ export class Invoice {
     assertStoredLines(state);
     assertTotals(state.number, state.lines, state.vat);
     assertPaymentMeans(state.paymentMeans);
+    assertNothingDueShape(state.number, state, state.vat);
     assertPrepayment(state.number, state.issuedOn, state.paymentMeans, state.prepayment, state.vat);
     if (state.documentSha256 !== null) {
       assertSha256(state.documentSha256);
@@ -284,6 +233,11 @@ export class Invoice {
 
   get totalTtcCents(): number {
     return this.state.vat.totalCents;
+  }
+
+  /** Rien à payer : une facture à total nul, sans échéance ni moyen. */
+  get isNothingDue(): boolean {
+    return this.state.nothingDue;
   }
 
   /** Acquittée à l'émission (E5a) : une facture carte. */

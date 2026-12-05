@@ -227,7 +227,7 @@ export class PrismaCollectionCandidatesReader
         number: row.number,
         totalCents: row.totalTtcCents,
         orderIds: row.orders.map((order) => order.orderId),
-        means: invoiceCollectionMeansOf(row.paymentMeans),
+        means: invoiceCollectionMeansOf(row),
       };
       for (const orderId of invoice.orderIds) {
         byOrder.set(orderId, invoice);

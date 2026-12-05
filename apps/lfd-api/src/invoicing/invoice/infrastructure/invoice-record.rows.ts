@@ -18,6 +18,7 @@ export const INVOICE_HEADER_SELECT = {
   correctsInvoiceId: true,
   buyer: true,
   paymentMeans: true,
+  nothingDue: true,
   budgetCommitmentNumber: true,
   budgetCommitmentServiceCode: true,
   documentKey: true,

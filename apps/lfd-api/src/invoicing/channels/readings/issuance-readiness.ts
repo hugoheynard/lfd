@@ -14,6 +14,8 @@ export interface IssuanceReadinessQuery {
   readonly legalEntityId: string;
   readonly buyer: InvoiceBuyer | null;
   readonly paymentMeans: InvoicePaymentMeans | null;
+  /** La facture ne doit rien (total nul) : elle n'a pas de moyen, et n'est pas un prélèvement. */
+  readonly nothingDue?: boolean;
   readonly commitmentRequirement: PayerCommitmentRequirement | null;
   readonly budgetCommitment: InvoiceBudgetCommitment | null;
   /** Les références des pièces citées, que l'engagement d'un payeur public nomme. */

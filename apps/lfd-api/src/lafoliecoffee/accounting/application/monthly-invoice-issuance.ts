@@ -76,14 +76,14 @@ export function requestOf(
   readiness: Pick<IssuanceReadiness, "refusalsOf">,
 ): Promise<OrderInvoiceRequest> {
   const { context } = issuance;
-  const paymentMeans = invoicePaymentMeansOf(payer);
+  const computed = simulateInvoiceDossier(payer.billable.map((order) => order.frozen)).invoice;
   const buyer = context.buyers.get(payer.payerId) ?? null;
   return invoiceRequestFromDossier(
     {
       id,
       legalEntityId: issuance.legalEntityId,
       issuedOn: issuance.issuedOn,
-      dueOn: dueOnOf(buyer, paymentMeans?.code ?? null, issuance),
+      ...settlementTermsOf(payer, buyer, computed.vat.totalCents, issuance),
       buyer,
       // L'adresse de livraison n'est pas figée par bon : aucune n'est imprimée
       // plutôt qu'une parmi plusieurs (rapport du lot E4).
@@ -111,16 +111,38 @@ export function requestOf(
         })),
         ACCOUNT_ORDER_GUARDS,
       ),
-      paymentMeans,
       // Rien n'est payé d'avance sur un bon au compte : il sera prélevé ou viré.
       prepayment: null,
       // L'engagement de tous ses bons (P2) et ce que le payeur exige (E7).
       budgetCommitment: payer.budgetCommitment,
       commitmentRequirement: context.commitmentRequirements.get(payer.payerId) ?? null,
-      computed: simulateInvoiceDossier(payer.billable.map((order) => order.frozen)).invoice,
+      computed,
     },
     readiness,
   );
+}
+
+/**
+ * Comment la facture du payeur se règle. Un total nul ne doit rien (plan des
+ * commandes à zéro, § 2.4) : ni mandat, ni virement, ni échéance — sans quoi
+ * la pièce se lirait comme un prélèvement. Sinon, le moyen du payeur et son
+ * échéance.
+ */
+function settlementTermsOf(
+  payer: PayerInvoicePlan,
+  buyer: StatementBuyer | null,
+  totalCents: number,
+  issuance: Issuance,
+): Pick<OrderInvoiceRequest["invoice"], "dueOn" | "paymentMeans" | "nothingDue"> {
+  if (totalCents === 0) {
+    return { dueOn: null, paymentMeans: null, nothingDue: true };
+  }
+  const paymentMeans = invoicePaymentMeansOf(payer);
+  return {
+    dueOn: dueOnOf(buyer, paymentMeans?.code ?? null, issuance),
+    paymentMeans,
+    nothingDue: false,
+  };
 }
 
 /**

@@ -30,6 +30,8 @@ export class PrismaTransferInvoiceCandidates extends TransferInvoiceCandidates {
     const rows = await this.prisma.invoice.findMany({
       where: {
         type: COMMERCIAL_INVOICE,
+        // Une facture rien à payer n'attend aucun virement.
+        nothingDue: false,
         OR: means,
         transferSettlement: { is: null },
         ...(query.legalEntityId === null ? {} : { legalEntityId: query.legalEntityId }),

@@ -92,13 +92,24 @@ export type InvoiceRequestRefusal<C extends InvoiceRequestRefusalCode = InvoiceR
 
 /**
  * Comment la facture demande d'être réglée, réduit à ce que le filet du payeur
- * public juge : `"transfer"` (virement), `"card"` (déjà payée), ou
+ * public juge : `"transfer"` (virement), `"card"` (déjà payée),
+ * `"nothing_due"` (rien à payer, plan des commandes à zéro, § 2.4), ou
  * `"other"` (prélèvement, ou aucun moyen nommé).
  */
-export type InvoiceSettlementKind = "transfer" | "card" | "other";
+export type InvoiceSettlementKind = "transfer" | "card" | "nothing_due" | "other";
 
-/** Ce que le filet du payeur public lit du moyen de la facture. */
-export function settlementKindOf(means: InvoicePaymentMeans | null): InvoiceSettlementKind {
+/**
+ * Ce que le filet du payeur public lit du moyen de la facture. Une facture
+ * rien à payer n'a pas de moyen, et n'est pas un prélèvement : elle se lit
+ * avant le moyen.
+ */
+export function settlementKindOf(
+  means: InvoicePaymentMeans | null,
+  nothingDue = false,
+): InvoiceSettlementKind {
+  if (nothingDue) {
+    return "nothing_due";
+  }
   if (means?.code === SEPA_CREDIT_TRANSFER) {
     return "transfer";
   }
@@ -164,8 +175,8 @@ export function buyerRefusals(buyer: InvoiceBuyerFacts | null): readonly Invoice
 
 /**
  * **Une facture publique ne s'émet jamais au prélèvement** : un organisme
- * public règle par virement. Une facture carte, déjà acquittée, n'est pas
- * retenue ici.
+ * public règle par virement. Une facture carte, déjà acquittée, ou rien à
+ * payer, n'est pas retenue ici.
  */
 export function publicPayerMeansRefusals(
   buyer: Pick<InvoiceBuyerFacts, "name" | "legalForm"> | null,

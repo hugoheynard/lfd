@@ -384,7 +384,7 @@ type = 380`. **Le canal** : l'émission vit dans `lafoliecoffee`
 | Lot                                   | Contenu                                                                                                                                                                      | Touche                          |
 | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
 | N0 ✅ (2026-12-05, bâti, non déployé) | Les contrats et les fronts savent dire « rien à régler » : `MyInvoiceSettlementStatus` (boutique), `OrderCollectionStateView` (relevé du cycle, back-office) — déploiement 1 | contrats, boutique, back-office |
-| N1                                    | La facture `nothing_due` (§ 2.4) : colonne, émission, lecteurs de `dueOn === null`, état, documents, avoir à 0                                                               | `invoicing`, `accounting`       |
+| N1 ✅ (2026-12-05, bâti, non déployé) | La facture `nothing_due` (§ 2.4) : colonne, émission, lecteurs de `dueOn === null`, état, documents, avoir à 0                                                               | `invoicing`, `accounting`       |
 | Z1                                    | Le régime « au compte à zéro » (colonne figée), le critère et ses lecteurs, l'état `nothing_due` des bons (migration, agrégat, assemblage, gestes), les exports              | API, contrats                   |
 | Z2                                    | Le pointage et les clôtures suivent                                                                                                                                          | API, back-office                |
 | O1                                    | Les juges admettent `offered` et `in_house`, sans argent ; le complément offert                                                                                              | API                             |
@@ -484,3 +484,23 @@ facturé n'a pas de ligne). Corrigés : les deux appelants de la transition
 dits défensifs ; l'écrivain relit les montants dans sa transaction ; le
 devis de période passe `account`, son gel à vérifier au bâti ; le motif
 d'exclusion remis à null ; le nom du CHECK des lignes.
+
+## 12. Ce que le bâti de N1 a appris (2026-12-05)
+
+- **L'avoir à zéro n'a pas encore de geste.** L'invariant le permet contre
+  une facture `nothing_due` (`assertWithinCorrected`), mais le seul émetteur
+  d'avoir, `Invoices.credit`, ne sert que le remboursement et refuse avant
+  (`credit_not_prepaid`). Le geste « annuler une facture rien à payer » est à
+  concevoir — avec la facture libre, qui a le même besoin.
+- **Le filet « payeur public au prélèvement »** aurait refusé toute facture
+  publique à zéro (un moyen absent y vaut « autre ») : `settlementKindOf`
+  rend désormais `nothing_due`, ce qui tient la décision Chorus.
+- **Le sens inverse n'est pas refusé** : une facture à TTC nul sans
+  `nothing_due` passe encore l'agrégat. Le refuser pourrait casser une
+  émission vivante ; à reprendre avec Z1, quand une commande à zéro entrera
+  dans l'assiette.
+- **Le récapitulatif du staff** (`invoice-recap-support.ts`) dit « payée »
+  pour une facture `nothing_due` : vrai en substance, à préciser avec Z1.
+- **Conformité** : le Factur-X d'une facture à zéro passe le Schematron
+  EN 16931, le XSD et le Schematron Factur-X du dépôt ; veraPDF et Mustang
+  non lancés.

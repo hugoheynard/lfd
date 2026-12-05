@@ -5,6 +5,9 @@ import {
   issueInput,
   issuedInvoice,
   line,
+  NOTHING_DUE_LINES,
+  nothingDueBreakdown,
+  nothingDueOverrides,
 } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
 import { InvoiceNumber } from "../../../../../invoicing/channels/body/index.js";
 import { paris } from "./billing-mode-fixtures.js";
@@ -66,6 +69,33 @@ describe("le contenu de « Votre facture » (E6)", () => {
       orders: [],
       lines,
       vat: breakdownOf(lines),
+    });
+
+    expect(invoiceNoticeContent(creditNote.toState(), null, "")).toBeNull();
+  });
+
+  it("rien à payer : part quand même, sans échéance — « Net à payer : 0,00 € — rien à régler »", () => {
+    const state = Invoice.issue(issueInput(nothingDueOverrides())).toState();
+
+    expect(invoiceNoticeContent(state, SEPTEMBER, "")).toMatchObject({
+      total: "0,00\u00A0€",
+      dueOn: "Aucune",
+      publicPaymentDeadlineDays: null,
+      paymentMeans: "Net à payer : 0,00\u00A0€ — rien à régler",
+      bankTransferReference: null,
+    });
+  });
+
+  it("l'avoir à zéro d'une facture rien à payer ne prévient personne non plus", () => {
+    const creditNote = Invoice.creditNote({
+      id: "cn_zero",
+      number: InvoiceNumber.compose("LFD", 2026, 2),
+      issuedOn: "2026-10-01",
+      corrected: Invoice.issue(issueInput(nothingDueOverrides())),
+      priorCreditNotes: [],
+      orders: [],
+      lines: issueInput({ lines: NOTHING_DUE_LINES }).lines,
+      vat: nothingDueBreakdown(),
     });
 
     expect(invoiceNoticeContent(creditNote.toState(), null, "")).toBeNull();

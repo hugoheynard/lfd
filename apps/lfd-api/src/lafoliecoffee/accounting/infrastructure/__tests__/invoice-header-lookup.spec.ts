@@ -35,6 +35,7 @@ function header(id: string, number: string): InvoiceHeader {
     creditNoteCount: 0,
     buyer: null,
     paymentMeans: null,
+    nothingDue: false,
     budgetCommitmentNumber: null,
     budgetCommitmentServiceCode: null,
     documentKey: null,

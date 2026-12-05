@@ -35,6 +35,14 @@ describe("le total dû (Q2, Q-D, Q-E)", () => {
     expect(due).toEqual({ totalCents: 700, invoiceCount: 3, rejectedCount: 1, rejectedCents: 200 });
   });
 
+  it("une facture rien à payer n'entre pas dans le montant dû, ni dans son compte", () => {
+    const due = amountDueOf([
+      entry("FA-LFD-2026-000001", "collection_planned", 100),
+      entry("FA-LFD-2026-000002", "nothing_due", 0),
+    ]);
+    expect(due).toEqual({ totalCents: 100, invoiceCount: 1, rejectedCount: 0, rejectedCents: 0 });
+  });
+
   it("rien : zéro partout", () => {
     expect(amountDueOf([])).toEqual({
       totalCents: 0,

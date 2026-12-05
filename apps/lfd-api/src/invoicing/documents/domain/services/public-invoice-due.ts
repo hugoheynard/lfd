@@ -14,7 +14,8 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  * diverger. Ce qui compte pour le règlement est `effectiveDueOn`.
  *
  * La nature se lit sur la forme juridique de l'acheteur FIGÉE dans la
- * facture, jamais sur `dueOn === null` (qui désigne l'avoir).
+ * facture, jamais sur `dueOn === null` (qui désigne l'avoir, ou la facture
+ * rien à payer — une facture à total nul, qui n'a pas d'échéance du tout).
  */
 
 /** Ce qu'il faut d'une pièce pour juger son échéance. Jours `AAAA-MM-JJ`. */

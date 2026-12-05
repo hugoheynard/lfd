@@ -30,8 +30,6 @@ import type { IssuedInvoiceSummaryView } from "./issued-invoices.js";
  * - `transfer_overdue` — au virement, échéance passée sans virement reçu
  *   (`date` = l'échéance) ;
  * - `nothing_due` — son total est nul : rien à régler (`date` = `null`).
- *   Les fronts le lisent avant que l'API ne l'envoie (§ 0 : étendre, puis
- *   servir).
  *
  * Une facture au virement réglée par un virement reçu est `settled`, `date` =
  * le jour de réception.

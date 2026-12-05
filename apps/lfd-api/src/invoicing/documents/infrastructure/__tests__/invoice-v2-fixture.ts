@@ -47,6 +47,8 @@ const fixtureRowSchema = z
     totalTtcCents: z.number().int(),
     deliveryAddress: z.json().nullable(),
     paymentMeans: z.json().nullable(),
+    // Les pièces de la fixture précèdent la colonne : aucune ne doit rien.
+    nothingDue: z.boolean().default(false),
     prepaidCents: z.number().int().nullable(),
     paidOn: day.nullable(),
     budgetCommitmentNumber: z.string().nullable(),

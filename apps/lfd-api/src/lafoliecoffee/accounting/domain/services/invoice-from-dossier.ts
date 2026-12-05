@@ -63,6 +63,7 @@ export async function invoiceRequestFromDossier(
       legalEntityId: input.legalEntityId,
       buyer: input.buyer,
       paymentMeans: input.paymentMeans,
+      nothingDue: input.nothingDue ?? false,
       commitmentRequirement: input.commitmentRequirement ?? null,
       budgetCommitment: input.budgetCommitment ?? null,
       references: input.orders.references.map((order) => order.reference),
@@ -139,7 +140,7 @@ function assertSpecimenGuardsPassed(input: InvoiceFromDossierInput): void {
   const parties = partyRefusals(
     input.sellerFacts,
     input.buyer,
-    settlementKindOf(input.paymentMeans),
+    settlementKindOf(input.paymentMeans, input.nothingDue ?? false),
     {
       requirement: input.commitmentRequirement ?? null,
       commitment: input.budgetCommitment ?? null,

@@ -26,10 +26,20 @@ export interface InvoiceNoticeContent {
   readonly invoicesUrl: string;
 }
 
+/** L'échéance d'une facture rien à payer, telle que l'e-mail l'imprime. */
+export const NOTHING_DUE_NOTICE_DUE = "Aucune";
+
+/** Le règlement d'une facture rien à payer, telle que l'e-mail l'imprime. */
+export function nothingDueNoticeText(): string {
+  return `Net à payer : ${noticeAmount(0)} — rien à régler`;
+}
+
 /**
- * Le contenu de l'e-mail d'une facture émise (E6). `null` pour un avoir, ou
- * une facture sans échéance : Q3 ne prévient qu'à l'émission d'une facture,
- * et une facture 380 porte toujours son échéance (contrôle en base).
+ * Le contenu de l'e-mail d'une facture émise (E6). `null` pour un avoir
+ * (`correctedInvoiceId`), ou une facture à payer sans échéance — une pièce
+ * que l'émission refuse. Q3 ne prévient qu'à l'émission d'une facture. Une
+ * facture rien à payer (plan des commandes à zéro, § 2.4) part aussi : sans
+ * échéance, « Net à payer : 0,00 € — rien à régler ».
  *
  * Le moyen de paiement n'est écrit que s'il est figé sur la pièce (BG-16) :
  * jamais deviné du mandat du jour. Au virement, seule la référence part :
@@ -44,7 +54,7 @@ export function invoiceNoticeContent(
   period: BillingCycle | null,
   invoicesUrl: string,
 ): InvoiceNoticeContent | null {
-  if (state.correctedInvoiceId !== null || state.dueOn === null) {
+  if (state.correctedInvoiceId !== null || (state.dueOn === null && !state.nothingDue)) {
     return null;
   }
   return {
@@ -54,7 +64,7 @@ export function invoiceNoticeContent(
     issuedOn: noticeDay(state.issuedOn),
     period: period === null ? null : periodLabelOf(period),
     total: noticeAmount(state.vat.totalCents),
-    dueOn: noticeDay(state.dueOn),
+    dueOn: state.dueOn === null ? NOTHING_DUE_NOTICE_DUE : noticeDay(state.dueOn),
     // Une facture publique dit la condition, jamais une date : son échéance
     // part du dépôt sur Chorus Pro.
     publicPaymentDeadlineDays: publicDeadlineDaysOf(dueFactsOf(state)),
@@ -64,8 +74,14 @@ export function invoiceNoticeContent(
   };
 }
 
-/** Le règlement, s'il est figé sur la pièce : le prélèvement et sa RUM, ou la carte (E5a). */
+/**
+ * Le règlement, s'il est figé sur la pièce : rien à régler, le prélèvement
+ * et sa RUM, ou la carte (E5a).
+ */
 function paymentMeansText(state: InvoiceHead): string | null {
+  if (state.nothingDue) {
+    return nothingDueNoticeText();
+  }
   const reference = mandateReferenceOf(state.paymentMeans);
   if (reference !== null) {
     return `Prélèvement SEPA — mandat ${reference}`;
