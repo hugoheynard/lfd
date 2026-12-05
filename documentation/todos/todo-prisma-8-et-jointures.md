@@ -139,8 +139,15 @@ notre client sans moteur (`prisma-client`, adaptateur `pg`) :
   propriétaire, et toutes vivent dans `public` : pas de jointure entre
   schémas possible par elles.
 
-**Reste à faire** avant de l'adopter : la suite e2e complète (la CI, en
-poussant la branche), puis un déploiement et la comparaison Sentry
+**La suite e2e complète** (PR brouillon hugoheynard/lfd#6, CI du
+2026-12-05) : toutes les tranches vertes, sauf deux. Le budget de
+l'estimation à froid passe de 25 à 24 opérations (`pricing-budget`, abaissé
+sur la branche, `bb86bd0ae`). L'heure limite posée au référentiel
+(`order-cutoffs`) a rougi une fois, puis passé à la relance, et passe en
+local avec le drapeau : test instable sous charge (la règle arrive par la
+boîte d'envoi), la lecture qu'il traverse ne suit aucune relation.
+
+**Reste à faire** avant de l'adopter : un déploiement et la comparaison Sentry
 avant / après — le temps de réponse compris, la doc de Prisma prévenant de
 « cas limites » où l'agrégation JSON est plus lente.
 
