@@ -36,5 +36,21 @@
       "Bash(test:*)",
       "Bash(echo:*)"
     ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/lint/claude-hook.mjs\"",
+            "asyncRewake": true,
+            "timeout": 120,
+            "statusMessage": "Portes du fichier écrit"
+          }
+        ]
+      }
+    ]
   }
 }

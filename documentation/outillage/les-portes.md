@@ -136,6 +136,17 @@ portes la tiennent désormais en statique, et la spec reste en place.
 Ce qu'aucune porte ne voit : le budget de lectures du devis, les octets d'un
 PDF, un gabarit Angular mal typé — il faut les exécuter.
 
+### Après chaque écriture de Claude
+
+`.claude/settings.json` branche `lint/claude-hook.mjs` en hook `PostToolUse`
+sur `Edit|Write|MultiEdit` (décidé par Hugo le 2026-12-05, plutôt qu'au
+pre-commit). Après chaque fichier écrit, il lance en arrière-plan les portes
+qui le lisent — sans celles qui lisent tout le dépôt (`watch: ["**"]`),
+celles qui demandent une base, et `spec-types` — et ne réveille Claude que
+si l'une rougit, avec sa sortie. Une écriture neuve annule la passe en cours.
+Un fichier du backend en concerne une soixantaine, une vingtaine de secondes
+en parallèle ; l'écriture, elle, n'attend pas.
+
 ### Ajouter une porte
 
 1. le script dans `dev-toolbox/gates/`, qui signale par `flag()` avec la ligne ;
