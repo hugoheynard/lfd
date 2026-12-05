@@ -78,6 +78,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
 import { prismaSchemaFiles } from "./lib/prisma-schema.mjs";
+import { FAIL, OK, flag } from "./lib/report.mjs";
 
 const ROOT = process.cwd();
 
@@ -382,7 +383,7 @@ const scanned = [...WATCHED.flatMap((dir) => tsFiles(join(ROOT, dir))), ...SCHEM
 for (const file of scanned) {
   const path = relative(ROOT, file);
   for (const { name, line } of lyingCommentsIn(file)) {
-    lying.push(`${path}:${String(line)}  ${name}`);
+    lying.push({ file: path, line, message: name });
   }
 }
 
@@ -395,9 +396,14 @@ for (const dir of WATCHED) {
         seen.add(key);
         continue;
       }
-      stray.push(`${path}:${String(line)}  ${name}`);
+      stray.push({ file: path, line, message: name });
     }
   }
+}
+
+/** Trie les endroits par fichier puis par ligne. */
+function byPlace(a, b) {
+  return a.file === b.file ? a.line - b.line : a.file.localeCompare(b.file);
 }
 
 const cleaned = [...KNOWN].filter((key) => !seen.has(key));
@@ -405,9 +411,9 @@ let failed = false;
 
 if (stray.length > 0) {
   failed = true;
-  console.error("\n✗ Un montant en centimes dérivé d'un prix en millicentimes :\n");
-  for (const where of stray.sort()) {
-    console.error(`   ${where}`);
+  console.error(`\n${FAIL} Un montant en centimes dérivé d'un prix en millicentimes :\n`);
+  for (const { file, line, message } of stray.sort(byPlace)) {
+    flag({ file, line, message });
   }
   console.error(
     `\n   Le facteur est MILLE, et il ne se voit pas : la multiplication rend\n` +
@@ -418,9 +424,11 @@ if (stray.length > 0) {
 
 if (lying.length > 0) {
   failed = true;
-  console.error("\n✗ Un commentaire qui promet des centimes sur un champ en millicentimes :\n");
-  for (const where of lying.sort()) {
-    console.error(`   ${where}`);
+  console.error(
+    `\n${FAIL} Un commentaire qui promet des centimes sur un champ en millicentimes :\n`,
+  );
+  for (const { file, line, message } of lying.sort(byPlace)) {
+    flag({ file, line, message });
   }
   console.error(
     "\n   C'est le vecteur exact de D10 : « le commentaire disait centimes ;\n" +
@@ -431,9 +439,11 @@ if (lying.length > 0) {
 
 if (cleaned.length > 0) {
   failed = true;
-  console.error("\n✗ Sites nettoyés, encore inscrits à la dette :\n");
+  console.error(`\n${FAIL} Sites nettoyés, encore inscrits à la dette :\n`);
   for (const key of cleaned.sort()) {
-    console.error(`   ${key}`);
+    const [file, name] = key.split(":");
+    // sans ligne : une entrée de KNOWN nettoyée n'a plus de site dans le fichier
+    flag({ file, message: `${name} — inscrit à la dette, plus trouvé` });
   }
   console.error("\n   Les retirer de KNOWN — la liste se vide, elle ne ment pas.\n");
 }
@@ -444,6 +454,6 @@ if (failed) {
 
 console.log(
   KNOWN.size === 0
-    ? `✓ money-units : aucun centime dérivé d'un millicentime, aucune phrase qui le promet\n  ${String(scanned.length)} fichier(s) lus, schéma Prisma compris. Aucune dette.`
-    : `✓ money-units : 0 site neuf, ${String(KNOWN.size)} déclaré(s) — compté, en baisse seulement.`,
+    ? `${OK} money-units : aucun centime dérivé d'un millicentime, aucune phrase qui le promet\n  ${String(scanned.length)} fichier(s) lus, schéma Prisma compris. Aucune dette.`
+    : `${OK} money-units : 0 site neuf, ${String(KNOWN.size)} déclaré(s) — compté, en baisse seulement.`,
 );

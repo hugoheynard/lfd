@@ -29,6 +29,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { FAIL, OK, flag } from "./lib/report.mjs";
 import { withoutComments } from "./mail-through-block.mjs";
 
 const SRC = "apps/lfd-api/src";
@@ -120,11 +121,14 @@ export function verdict(files) {
     const stripped = withoutComments(source);
     if (MAIL_CALL.test(stripped)) keys += [...stripped.matchAll(KEY)].length;
     for (const { line, named } of piiKeys(source)) {
-      failures.push(
-        `${path}:${line}  clé d'idempotence d'e-mail construite avec une adresse (${named.join(", ")}) — ` +
+      failures.push({
+        file: path,
+        line,
+        message:
+          `clé d'idempotence d'e-mail construite avec une adresse (${named.join(", ")}) — ` +
           "désigne le destinataire par son identifiant stable (le contact, la fiche, le compte) : " +
           "le bloc garde la clé un an, et une adresse n'a rien à y faire",
-      );
+      });
     }
   }
   return { failures, keys };
@@ -155,15 +159,15 @@ function main() {
   const files = sources(process.cwd());
   const { failures, keys } = verdict(files);
   if (failures.length > 0) {
-    console.error("\n✗ mail-key-no-pii\n");
-    for (const failure of failures) console.error(`  ${failure}`);
+    console.error(`\n${FAIL} mail-key-no-pii\n`);
+    for (const failure of failures) flag(failure);
     console.error(
       `\n  ${failures.length} clé(s) à corriger (plan-service-e-mails.md, revue, cas 4).\n`,
     );
     process.exit(1);
   }
   console.log(
-    `✓ mail-key-no-pii : ${files.length} fichier(s) lus, ${keys} clé(s) d'e-mail, aucune ne nomme une adresse.`,
+    `${OK} mail-key-no-pii : ${files.length} fichier(s) lus, ${keys} clé(s) d'e-mail, aucune ne nomme une adresse.`,
   );
 }
 

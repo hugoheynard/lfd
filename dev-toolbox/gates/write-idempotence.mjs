@@ -65,6 +65,7 @@ import { fileURLToPath } from "node:url";
 
 import ts from "typescript";
 
+import { FAIL, OK, flag } from "./lib/report.mjs";
 import {
   EXCEPTIONS_FILE,
   effectsOf,
@@ -367,37 +368,47 @@ export function verdict(routes, debt, sealedFiles = [], bareSubjects = []) {
   const inDebt = new Set(debt.map(key));
   const known = new Map(routes.map((route) => [key(route), route]));
   for (const route of routes) {
-    const where = `${route.file}:${route.line}  ${route.method}`;
+    const at = { file: route.file, line: route.line };
     if (route.case === "empty-reason") {
-      failures.push(
-        `${where} — @Idempotent() sans raison, ou @AcceptedReplay() sans raison ou sans décision : nommer le mécanisme, ou le risque et qui l'a décidé`,
-      );
+      failures.push({
+        ...at,
+        message: `${route.method} — @Idempotent() sans raison, ou @AcceptedReplay() sans raison ou sans décision : nommer le mécanisme, ou le risque et qui l'a décidé`,
+      });
     } else if (route.case === null && !inDebt.has(key(route))) {
-      failures.push(
-        `${where} — route d'écriture non rangée : @Idempotent("raison"), ou @IntentKey() et un handler en OncePerIntent.runSealed`,
-      );
+      failures.push({
+        ...at,
+        message: `${route.method} — route d'écriture non rangée : @Idempotent("raison"), ou @IntentKey() et un handler en OncePerIntent.runSealed`,
+      });
     } else if (route.case !== null && inDebt.has(key(route))) {
-      failures.push(
-        `${where} — rangée (${route.case}) mais encore dans ${DEBT_FILE} : l'en retirer`,
-      );
+      failures.push({
+        ...at,
+        message: `${route.method} — rangée (${route.case}) mais encore dans ${DEBT_FILE} : l'en retirer`,
+      });
     }
   }
   for (const entry of debt) {
     if (!known.has(key(entry))) {
-      failures.push(
-        `${entry.file}  ${entry.method} — inscrite dans ${DEBT_FILE}, plus aucune route d'écriture : l'en retirer`,
-      );
+      // sans ligne : entrée de dette devenue inutile, la route n'existe plus
+      failures.push({
+        file: entry.file,
+        message: `${entry.method} — inscrite dans ${DEBT_FILE}, plus aucune route d'écriture : l'en retirer`,
+      });
     }
   }
   for (const file of sealedFiles) {
-    failures.push(
-      `${file} — runSealed dans un fichier qui ouvre $transaction( en direct : seal ne scelle que sous UnitOfWork`,
-    );
+    // sans ligne : le détecteur juge le fichier entier (runSealed ET $transaction direct)
+    failures.push({
+      file,
+      message:
+        "runSealed dans un fichier qui ouvre $transaction( en direct : seal ne scelle que sous UnitOfWork",
+    });
   }
   for (const { file, line, subject } of bareSubjects) {
-    failures.push(
-      `${file}:${line} — intention dont le sujet n'est pas intentSubject(...) (« ${subject} ») : la même clé renvoyée avec un autre contenu rendrait l'ancien résultat ; écrire intentSubject(cible, ...champs saisis)`,
-    );
+    failures.push({
+      file,
+      line,
+      message: `intention dont le sujet n'est pas intentSubject(...) (« ${subject} ») : la même clé renvoyée avec un autre contenu rendrait l'ancien résultat ; écrire intentSubject(cible, ...champs saisis)`,
+    });
   }
   const ranged = routes.filter((route) => ["nature", "intent", "accepted"].includes(route.case));
   return { failures, ranged, debt: routes.filter((route) => route.case === null) };
@@ -478,8 +489,8 @@ function main(argv) {
     ...natureFailures(routes, (command) => handlerFor(command, handlers), exceptions),
   );
   if (result.failures.length > 0) {
-    console.error("\n✗ write-idempotence\n");
-    for (const failure of result.failures) console.error(`  ${failure}`);
+    console.error(`\n${FAIL} write-idempotence\n`);
+    for (const failure of result.failures) flag(failure);
     console.error(
       `\n  ${result.failures.length} faute(s). Doc : documentation/ops/l-idempotence-des-ecritures.md\n`,
     );
@@ -488,7 +499,7 @@ function main(argv) {
   const count = (name) => result.ranged.filter((route) => route.case === name).length;
   const machine = result.ranged.filter((route) => route.machine).length;
   console.log(
-    `✓ write-idempotence : ${routes.length} route(s) d'écriture, ${result.ranged.length} rangée(s) ` +
+    `${OK} write-idempotence : ${routes.length} route(s) d'écriture, ${result.ranged.length} rangée(s) ` +
       `(${count("intent")} par intention, ${count("nature")} par @Idempotent dont ${machine} sous RecomputeGuard, ` +
       `${count("accepted")} en risque assumé).\n` +
       `  Dette : ${result.debt.length} route(s) non rangée(s) (${DEBT_FILE}) — compté, pas ignoré.`,

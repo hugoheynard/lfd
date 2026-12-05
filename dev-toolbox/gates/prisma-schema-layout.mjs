@@ -40,6 +40,8 @@
 import { readFileSync } from "node:fs";
 import { relative, sep } from "node:path";
 
+import { FAIL, OK, flag } from "./lib/report.mjs";
+
 import { PRISMA_SCHEMA_DIR, prismaSchemaFiles, prismaSchemaSource } from "./lib/prisma-schema.mjs";
 
 const ROOT = process.cwd();
@@ -51,7 +53,12 @@ const ROOT_FILE = "datasource.prisma";
 function declaredSchemas() {
   const found = /schemas\s*=\s*\[([^\]]*)\]/u.exec(prismaSchemaSource(ROOT));
   if (found === null) {
-    fail([`Aucun \`schemas = [...]\` dans ${PRISMA_SCHEMA_DIR} — rien à ranger contre.`]);
+    fail([
+      {
+        file: PRISMA_SCHEMA_DIR,
+        message: "aucun `schemas = [...]` — rien à ranger contre.",
+      },
+    ]);
   }
   return [...found[1].matchAll(/"([^"]+)"/gu)].map((match) => match[1]);
 }
@@ -70,17 +77,18 @@ function announcedSchema(relativePath) {
 function blocksOf(source) {
   const blocks = [];
   let current = null;
-  for (const line of source.split("\n")) {
+  for (const [index, line] of source.split("\n").entries()) {
     if (current === null) {
       const start = /^(model|enum|type|view)\s+(\w+)/u.exec(line);
       if (start !== null) {
-        current = { kind: start[1], name: start[2], schema: null };
+        current = { kind: start[1], name: start[2], schema: null, line: index + 1 };
       }
       continue;
     }
     const schema = /@@schema\("([^"]+)"\)/u.exec(line);
     if (schema !== null) {
       current.schema = schema[1];
+      current.schemaLine = index + 1;
     }
     if (line === "}") {
       blocks.push(current);
@@ -100,16 +108,21 @@ for (const file of prismaSchemaFiles(ROOT)) {
 
   if (path === ROOT_FILE) {
     for (const block of blocks) {
-      problems.push(`${path} — ${block.kind} ${block.name} : la racine ne porte aucun modèle.`);
+      problems.push({
+        file,
+        line: block.line,
+        message: `${block.kind} ${block.name} : la racine ne porte aucun modèle.`,
+      });
     }
     continue;
   }
 
   const announced = announcedSchema(path);
   if (!SCHEMAS.includes(announced)) {
-    problems.push(
-      `${path} — annonce le schéma \`${announced}\`, que le \`datasource\` ne déclare pas.`,
-    );
+    problems.push({
+      file,
+      message: `annonce le schéma \`${announced}\`, que le \`datasource\` ne déclare pas.`,
+    });
     continue;
   }
   seen.add(announced);
@@ -118,22 +131,31 @@ for (const file of prismaSchemaFiles(ROOT)) {
     if (block.schema === null) {
       // Prisma refuse déjà ce cas en mode multi-schémas ; on le dit quand même,
       // parce qu'ici le message nomme le rangement plutôt que la compilation.
-      problems.push(`${path} — ${block.kind} ${block.name} : aucun \`@@schema\`.`);
+      problems.push({
+        file,
+        line: block.line,
+        message: `${block.kind} ${block.name} : aucun \`@@schema\`.`,
+      });
     } else if (block.schema !== announced) {
-      problems.push(
-        `${path} — ${block.kind} ${block.name} déclare \`@@schema("${block.schema}")\` ` +
+      problems.push({
+        file,
+        line: block.schemaLine,
+        message:
+          `${block.kind} ${block.name} déclare \`@@schema("${block.schema}")\` ` +
           `alors que son emplacement annonce \`${announced}\`.`,
-      );
+      });
     }
   }
 }
 
 for (const schema of SCHEMAS) {
   if (!seen.has(schema)) {
-    problems.push(
-      `Le schéma \`${schema}\` est déclaré par le \`datasource\` mais aucun fichier ` +
+    problems.push({
+      file: `${PRISMA_SCHEMA_DIR}/${ROOT_FILE}`,
+      message:
+        `le schéma \`${schema}\` est déclaré par le \`datasource\` mais aucun fichier ` +
         `\`${schema}.prisma\` ni dossier \`${schema}/\` ne le porte.`,
-    );
+    });
   }
 }
 
@@ -141,14 +163,17 @@ if (problems.length > 0) {
   fail(problems);
 }
 
-console.log("✓ prisma-schema-layout : le rangement des sources dit la vérité.");
+console.log(`${OK} prisma-schema-layout : le rangement des sources dit la vérité.`);
 console.log(`  · ${String(SCHEMAS.length)} schéma(s) déclaré(s), tous rangés à leur nom`);
 console.log(`  · ${String(prismaSchemaFiles(ROOT).length)} fichier(s) .prisma`);
 
-function fail(lines) {
-  console.error("\n✗ Le rangement des sources Prisma ne dit pas la vérité.\n");
-  for (const line of lines) {
-    console.error(`   ${line}`);
+/** Chaque problème porte son fichier, et sa ligne quand il désigne un bloc. */
+function fail(found) {
+  console.error(
+    `\n${FAIL} prisma-schema-layout : le rangement des sources Prisma ne dit pas la vérité.\n`,
+  );
+  for (const problem of found) {
+    flag(problem);
   }
   console.error(
     "\n   Prisma se moque de l'emplacement : c'est `@@schema` qui décide, et une\n" +

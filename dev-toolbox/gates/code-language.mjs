@@ -39,6 +39,8 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
+import { FAIL, OK, flag } from "./lib/report.mjs";
+
 const ROOT = process.cwd();
 
 /** Les dossiers dont la dette est purgée. En ajouter un = l'avoir drainé. */
@@ -160,10 +162,10 @@ for (const dir of SCOPE) {
   for (const file of tsFiles(join(ROOT, dir))) {
     for (const [line, word] of findingsIn(file)) {
       if (failures === 0) {
-        console.error("\n✗ code-language\n");
+        console.error(`\n${FAIL} code-language\n`);
       }
       failures += 1;
-      console.error(`  ${relative(ROOT, file)}:${line}  identifiant français : ${word}`);
+      flag({ file: relative(ROOT, file), line, message: `identifiant français : ${word}` });
     }
   }
 }
@@ -188,6 +190,6 @@ if (failures) {
 }
 
 console.log(
-  `✓ code-language : ${SCOPE.length} dossier(s) drainé(s), 0 identifiant français.\n` +
+  `${OK} code-language : ${SCOPE.length} dossier(s) drainé(s), 0 identifiant français.\n` +
     `  Hors scope : ${remaining} restants — compté, pas ignoré.`,
 );

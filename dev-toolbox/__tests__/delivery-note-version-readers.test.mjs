@@ -38,5 +38,7 @@ test("la facture qui lirait une version échoue, avec son fichier et sa ligne", 
     },
   ]);
   assert.equal(failures.length, 1);
-  assert.match(failures[0], /invoice\.reader\.ts:2 {2}touche delivery_note_version/);
+  assert.match(failures[0].file, /invoice\.reader\.ts$/);
+  assert.equal(failures[0].line, 2);
+  assert.match(failures[0].message, /^touche delivery_note_version/);
 });

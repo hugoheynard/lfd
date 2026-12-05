@@ -45,7 +45,7 @@ test("dette : un fichier hors liste qui en gagne une échoue", () => {
 
 test("dette : un fichier inscrit devenu propre échoue", () => {
   const { failures } = verdict([{ path: "a.ts", source: "const x = 1;\n" }], ["a.ts"]);
-  assert.match(failures[0] ?? "", /propre/u);
+  assert.match(failures[0]?.message ?? "", /propre/u);
 });
 
 test("admis : un fichier ou un dossier de la liste admise ne compte pas", () => {

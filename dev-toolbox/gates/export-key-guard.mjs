@@ -26,6 +26,8 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { FAIL, OK, flag } from "./lib/report.mjs";
+
 const SRC = "apps/lfd-api/src";
 const REPORTING = `${SRC}/lafoliecoffee/reporting`;
 
@@ -72,17 +74,24 @@ export function verdict(files) {
     const lines = mentionsIn(source);
     if (lines.length === 0) continue;
     if (path === MODULE) {
-      if (/\bAPP_GUARD\b/.test(withoutComments(source))) {
-        failures.push(
-          `${path}  fournit ExportReaderKeyGuard ET déclare un APP_GUARD — une garde globale ouvrirait toutes les routes à la clé d'export`,
-        );
+      const code = withoutComments(source);
+      const global = /\bAPP_GUARD\b/.exec(code);
+      if (global !== null) {
+        failures.push({
+          file: path,
+          line: lineOf(code, global.index),
+          message:
+            "fournit ExportReaderKeyGuard ET déclare un APP_GUARD — une garde globale ouvrirait toutes les routes à la clé d'export",
+        });
       }
       continue;
     }
     for (const line of lines) {
-      failures.push(
-        `${path}:${line}  nomme ExportReaderKeyGuard — la clé d'export n'ouvre que ${CONTROLLER}`,
-      );
+      failures.push({
+        file: path,
+        line,
+        message: `nomme ExportReaderKeyGuard — la clé d'export n'ouvre que ${CONTROLLER}`,
+      });
     }
   }
   return failures;
@@ -106,7 +115,7 @@ function missingAnchors(root) {
       statSync(join(root, path));
       return [];
     } catch {
-      return [`${path}  introuvable — la garde a déménagé ? corriger la porte`];
+      return [{ file: path, message: "introuvable — la garde a déménagé ? corriger la porte" }];
     }
   });
 }
@@ -120,11 +129,14 @@ function main() {
   const failures = [...missingAnchors(root), ...verdict(files)];
   const controller = files.find((file) => file.path === CONTROLLER);
   if (controller !== undefined && mentionsIn(controller.source).length === 0) {
-    failures.push(`${CONTROLLER}  ne pose plus ExportReaderKeyGuard — l'export serait ouvert`);
+    failures.push({
+      file: CONTROLLER,
+      message: "ne pose plus ExportReaderKeyGuard — l'export serait ouvert",
+    });
   }
   if (failures.length > 0) {
-    console.error("\n✗ export-key-guard\n");
-    for (const failure of failures) console.error(`  ${failure}`);
+    console.error(`\n${FAIL} export-key-guard\n`);
+    for (const failure of failures) flag(failure);
     console.error(
       `\n  ${failures.length} écart(s). La clé d'export n'ouvre que l'export des ventes ` +
         "(plan-export-des-ventes.md, § 6.5).\n",
@@ -132,7 +144,7 @@ function main() {
     process.exit(1);
   }
   console.log(
-    `✓ export-key-guard : ${files.length} fichier(s) lus, la clé d'export n'est posée que sur l'export des ventes.`,
+    `${OK} export-key-guard : ${files.length} fichier(s) lus, la clé d'export n'est posée que sur l'export des ventes.`,
   );
 }
 

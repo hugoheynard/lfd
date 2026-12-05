@@ -33,6 +33,8 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
+import { FAIL, OK, flag, lineAt } from "./lib/report.mjs";
+
 const ROOT = process.cwd();
 
 /** Les Workers qui portent un container, avec leur fichier de configuration. */
@@ -75,8 +77,13 @@ const TRIGGER_USE = new RegExp(
 const PROXY_EXPORT =
   /export\s*\{[^}]*\bContainerProxy\b[^}]*\}\s*from\s*["']@cloudflare\/containers["']/u;
 
-/** Retire commentaires de bloc et de ligne, sans toucher une URL dans une chaîne. */
-export function withoutComments(source) {
+/**
+ * Retire commentaires de bloc et de ligne, sans toucher une URL dans une chaîne.
+ * `keepLines` les remplace par des blancs (sauts de ligne gardés) : les
+ * positions restent alors celles du fichier, pour en dire la ligne.
+ */
+export function withoutComments(source, keepLines = false) {
+  const blank = (text) => (keepLines ? text.replace(/[^\n]/gu, " ") : "");
   let out = "";
   let i = 0;
   let quote = null;
@@ -104,12 +111,16 @@ export function withoutComments(source) {
     }
     if (c === "/" && next === "*") {
       const end = source.indexOf("*/", i + 2);
-      i = end === -1 ? source.length : end + 2;
+      const stop = end === -1 ? source.length : end + 2;
+      out += blank(source.slice(i, stop));
+      i = stop;
       continue;
     }
     if (c === "/" && next === "/") {
       const end = source.indexOf("\n", i);
-      i = end === -1 ? source.length : end;
+      const stop = end === -1 ? source.length : end;
+      out += blank(source.slice(i, stop));
+      i = stop;
       continue;
     }
     out += c;
@@ -140,7 +151,17 @@ export function hasCtxExports(config) {
   );
 }
 
-/** Ce qui manque à un Worker pour que son container démarre. */
+/** La ligne où le source emploie un déclencheur, commentaires ignorés. */
+export function triggerLineOf(source) {
+  const kept = withoutComments(source, true);
+  const match = TRIGGER_USE.exec(kept);
+  return match === null ? undefined : lineAt(kept, match.index);
+}
+
+/**
+ * Ce qui manque à un Worker pour que son container démarre :
+ * `[{ in: "entry" | "config", message }]` — le point d'entrée ou la configuration.
+ */
 export function startFailuresOf(source, config) {
   const trigger = interceptionTriggerOf(source);
   if (trigger === null) {
@@ -148,16 +169,20 @@ export function startFailuresOf(source, config) {
   }
   const failures = [];
   if (!exportsContainerProxy(source)) {
-    failures.push(
-      `emploie « ${trigger} » mais n'exporte pas ContainerProxy : ` +
+    failures.push({
+      in: "entry",
+      message:
+        `emploie « ${trigger} » mais n'exporte pas ContainerProxy : ` +
         `ajoutez \`export { ContainerProxy } from "@cloudflare/containers";\` au point d'entrée`,
-    );
+    });
   }
   if (!hasCtxExports(config)) {
-    failures.push(
-      `emploie « ${trigger} » sans ctx.exports : ajoutez "enable_ctx_exports" à ` +
+    failures.push({
+      in: "config",
+      message:
+        `le point d'entrée emploie « ${trigger} » sans ctx.exports : ajoutez "enable_ctx_exports" à ` +
         `compatibility_flags (une date avancée changerait tout le Worker)`,
-    );
+    });
   }
   return failures;
 }
@@ -198,35 +223,59 @@ function selfCheck() {
     .map(([name]) => `détecteur cassé sur le cas « ${name} »`);
 }
 
-function main() {
-  const failures = selfCheck();
+/** La ligne d'une clé de la configuration, `compatibility_flags` d'abord. */
+function configLineOf(text) {
+  for (const key of ['"compatibility_flags"', '"compatibility_date"']) {
+    const index = text.indexOf(key);
+    if (index !== -1) return lineAt(text, index);
+  }
+  return undefined;
+}
+
+/** Les endroits fautifs des Workers inscrits : `[{ file, line?, message }]`. */
+function workerFailures() {
+  const failures = [];
   for (const configPath of WORKERS) {
-    const config = JSON.parse(
-      withoutComments(readFileSync(join(ROOT, configPath), "utf8")).replace(/,(\s*[}\]])/gu, "$1"),
-    );
+    const text = readFileSync(join(ROOT, configPath), "utf8");
+    const config = JSON.parse(withoutComments(text).replace(/,(\s*[}\]])/gu, "$1"));
     if (!Array.isArray(config.containers) || config.containers.length === 0) {
-      failures.push(
-        `${configPath} ne déclare plus de containers : retirez-le de la liste de la porte.`,
-      );
+      failures.push({
+        file: configPath,
+        message: "ne déclare plus de containers : retirez-le de la liste de la porte.",
+      });
       continue;
     }
     const entry = join(dirname(configPath), config.main);
     const source = readFileSync(join(ROOT, entry), "utf8");
     for (const failure of startFailuresOf(source, config)) {
-      failures.push(`${entry} ${failure}.`);
+      failures.push(
+        failure.in === "entry"
+          ? { file: entry, line: triggerLineOf(source), message: `${failure.message}.` }
+          : { file: configPath, line: configLineOf(text), message: `${failure.message}.` },
+      );
     }
   }
-  if (failures.length > 0) {
+  return failures;
+}
+
+function main() {
+  const broken = selfCheck();
+  const failures = workerFailures();
+  if (broken.length > 0 || failures.length > 0) {
     console.error(
-      "✗ lint:container-start — un container qui intercepte ses sorties doit pouvoir démarrer\n",
+      `\n${FAIL} container-start — un container qui intercepte ses sorties doit pouvoir démarrer\n`,
     );
+    for (const message of broken) {
+      // sans ligne : le détecteur est éprouvé sur des cas écrits dans la porte, pas sur un fichier
+      flag({ file: "dev-toolbox/gates/container-start.mjs", message });
+    }
     for (const failure of failures) {
-      console.error(`  · ${failure}`);
+      flag(failure);
     }
     process.exit(1);
   }
   console.log(
-    `✓ lint:container-start — ${WORKERS.length} Workers à container : aucun ne peut être empêché de démarrer par une interception.`,
+    `${OK} container-start — ${WORKERS.length} Workers à container : aucun ne peut être empêché de démarrer par une interception.`,
   );
 }
 

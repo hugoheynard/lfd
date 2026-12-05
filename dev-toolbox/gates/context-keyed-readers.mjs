@@ -42,6 +42,8 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { FAIL, OK, flag } from "./lib/report.mjs";
+
 const APP = "apps/lfc-ecommerce-frontend/src/app";
 
 /** La brique elle-même : seule à écrire l'en-tête d'espace d'une lecture. */
@@ -137,7 +139,7 @@ function isAdmitted(path, admitted) {
   );
 }
 
-/** Le verdict, pur : ce qui échoue, et la dette restante. */
+/** Le verdict, pur : ce qui échoue (`{ file, line?, message }`), et la dette restante. */
 export function verdict(files, debt, admitted = {}) {
   const failures = [];
   const remaining = [];
@@ -150,15 +152,20 @@ export function verdict(files, debt, admitted = {}) {
       remaining.push([path, found.length]);
     } else {
       for (const [line, message] of found) {
-        failures.push(
-          `${path}:${line}  ${message} (hors liste de dette : elle ne fait que décroître)`,
-        );
+        failures.push({
+          file: path,
+          line,
+          message: `${message} (hors liste de dette : elle ne fait que décroître)`,
+        });
       }
     }
   }
   for (const path of debt) {
     if (!indebted.has(path)) {
-      failures.push(`${path}  inscrit en dette mais propre (ou disparu) — le retirer de DEBT`);
+      failures.push({
+        file: path,
+        message: "inscrit en dette mais propre (ou disparu) — le retirer de DEBT",
+      });
     }
   }
   return { failures, remaining };
@@ -197,11 +204,11 @@ function main() {
   }));
   const { failures, remaining } = verdict(files, DEBT, ADMITTED);
   for (const entry of missing) {
-    failures.push(`${entry}  admis mais introuvable — déplacé ? corriger ADMITTED`);
+    failures.push({ file: entry, message: "admis mais introuvable — déplacé ? corriger ADMITTED" });
   }
   if (failures.length > 0) {
-    console.error("\n✗ context-keyed-readers\n");
-    for (const failure of failures) console.error(`  ${failure}`);
+    console.error(`\n${FAIL} context-keyed-readers\n`);
+    for (const failure of failures) flag(failure);
     console.error(
       `\n  ${failures.length} écart(s). Un lecteur lit l'espace par la brique ` +
         `(client/context-keyed/ — dans-quel-espace-est-le-client.md, lot d).\n`,
@@ -210,7 +217,7 @@ function main() {
   }
   const total = remaining.reduce((sum, [, count]) => sum + count, 0);
   console.log(
-    `✓ context-keyed-readers : ${files.length} fichier(s) lus, ` +
+    `${OK} context-keyed-readers : ${files.length} fichier(s) lus, ` +
       `${Object.keys(ADMITTED).length} admis.\n` +
       `  Dette : ${remaining.length} fichier(s), ${total} lecture(s) hors brique — compté, pas ignoré.`,
   );

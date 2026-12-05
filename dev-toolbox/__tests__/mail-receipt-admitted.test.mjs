@@ -3,6 +3,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { ADMITTED, callsIn, misnamedInjections, verdict } from "../gates/mail-receipt-admitted.mjs";
+import { located } from "../gates/lib/report.mjs";
+
+/** Un écart tel que la porte l'écrit : `chemin:ligne  message`. */
+const shown = (failure) => `${located(failure.file, failure.line)}  ${failure.message}`;
 
 const PATH = "apps/lfd-api/src/lafoliecoffee/x/sender.ts";
 const CALLER = [
@@ -21,12 +25,12 @@ test("admet : un appel depuis un fichier admis", () => {
 test("refuse : un appel hors liste, en disant quoi faire", () => {
   const { failures } = verdict([{ path: PATH, source: CALLER }], {});
   assert.equal(failures.length, 1);
-  assert.match(failures[0], /apps\/lfd-api\/src\/lafoliecoffee\/x\/sender\.ts:3 /);
-  assert.match(failures[0], /mail\.sendAndAwaitReceipt hors liste/);
-  assert.match(failures[0], /modèle « t »/);
-  assert.match(failures[0], /sans outbox/);
-  assert.match(failures[0], /mail\.send dans une unité de travail/);
-  assert.match(failures[0], /ADMITTED .*raison et la date/);
+  assert.match(shown(failures[0]), /apps\/lfd-api\/src\/lafoliecoffee\/x\/sender\.ts:3 /);
+  assert.match(shown(failures[0]), /mail\.sendAndAwaitReceipt hors liste/);
+  assert.match(shown(failures[0]), /modèle « t »/);
+  assert.match(shown(failures[0]), /sans outbox/);
+  assert.match(shown(failures[0]), /mail\.send dans une unité de travail/);
+  assert.match(shown(failures[0]), /ADMITTED .*raison et la date/);
 });
 
 test("refuse : une entrée admise qui n'appelle plus sendAndAwaitReceipt", () => {
@@ -34,7 +38,7 @@ test("refuse : une entrée admise qui n'appelle plus sendAndAwaitReceipt", () =>
   const { failures } = verdict([{ path: PATH, source }], { [PATH]: "raison" });
   assert.equal(failures.length, 1);
   assert.match(
-    failures[0],
+    shown(failures[0]),
     /sender\.ts .*n'appelle plus mail\.sendAndAwaitReceipt.*retire-la de ADMITTED/,
   );
 });
@@ -73,7 +77,7 @@ test("compte : les appels admis, plusieurs par fichier", () => {
 test("lit : le modèle appelé, ou le dit illisible", () => {
   assert.deepEqual(callsIn(CALLER), [3]);
   assert.match(
-    verdict([{ path: PATH, source: "m.sendAndAwaitReceipt(demand);" }], {}).failures[0],
+    verdict([{ path: PATH, source: "m.sendAndAwaitReceipt(demand);" }], {}).failures[0].message,
     /modèle non lisible/,
   );
 });
@@ -82,7 +86,10 @@ test("refuse : la porte injectée sous un autre nom que `mail`, en disant lequel
   const source = "class Y {\n  constructor(\n    private readonly mails: Mail,\n  ) {}\n}";
   const { failures } = verdict([{ path: PATH, source }], {});
   assert.equal(failures.length, 1);
-  assert.match(failures[0], /sender\.ts:3 .*injectée sous le nom « mails ».*renomme-la `mail`/);
+  assert.match(
+    shown(failures[0]),
+    /sender\.ts:3 .*injectée sous le nom « mails ».*renomme-la `mail`/,
+  );
 });
 
 test("refuse : un nom faux même dans le bloc mail", () => {

@@ -118,6 +118,8 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { basename, join, relative, resolve } from "node:path";
 
+import { FAIL, OK, flag } from "./lib/report.mjs";
+
 const ROOT = process.cwd();
 
 /**
@@ -435,10 +437,10 @@ for (const dir of SCOPE) {
     checked += referencesIn(doc);
     for (const [line, raw, why] of deadIn(doc)) {
       if (failures === 0) {
-        console.error("\n✗ doc-references\n");
+        console.error(`\n${FAIL} doc-references\n`);
       }
       failures += 1;
-      console.error(`  ${doc}:${String(line)}  \`${raw}\` — ${why}`);
+      flag({ file: doc, line, message: `\`${raw}\` — ${why}` });
     }
   }
 }
@@ -475,11 +477,11 @@ const SOURCES = everyFile.filter(
 for (const file of SOURCES) {
   for (const [line, raw, why] of deadDocPathsIn(file)) {
     if (failures === 0) {
-      console.error("\n✗ doc-references\n");
+      console.error(`\n${FAIL} doc-references\n`);
     }
     failures += 1;
     checked += 1;
-    console.error(`  ${file}:${String(line)}  ${raw} — ${why}`);
+    flag({ file, line, message: `${raw} — ${why}` });
   }
 }
 const citedFromCode = SOURCES.reduce(
@@ -511,8 +513,8 @@ if (failures > 0) {
 
 console.log(
   counted === 0
-    ? `✓ doc-references : ${String(checked)} référence(s) vérifiée(s), 0 morte.\n` +
+    ? `${OK} doc-references : ${String(checked)} référence(s) vérifiée(s), 0 morte.\n` +
         `  ${String(documents)} document(s) qui nomment des fichiers, et ${String(citedFromCode)} chemin(s) de doc cité(s) depuis le code.`
-    : `✓ doc-references : ${String(SCOPE.length)} dossier(s) drainé(s), 0 référence morte.\n` +
+    : `${OK} doc-references : ${String(SCOPE.length)} dossier(s) drainé(s), 0 référence morte.\n` +
         `  Hors scope : ${String(remaining)} morte(s) sur ${String(counted)} document(s) — compté, pas ignoré.`,
 );

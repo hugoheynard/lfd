@@ -49,14 +49,14 @@ test("vert quand seuls les écarts admis sortent", () => {
 
 test("rouge sur un écart non admis, en le nommant", () => {
   const admitted = parseAdmitted(JSON.stringify({ entries: [entry('DROP INDEX "a"')] }));
-  const { code, lines } = verdict(classifyDrift(['DROP INDEX "a"', 'DROP INDEX "b"'], admitted));
+  const { code, failures } = verdict(classifyDrift(['DROP INDEX "a"', 'DROP INDEX "b"'], admitted));
   assert.equal(code, 1);
-  assert.ok(lines.some((line) => line.includes('DROP INDEX "b"')));
+  assert.ok(failures.some((failure) => failure.message.includes('DROP INDEX "b"')));
 });
 
 test("rouge sur une entrée admise qui ne sort plus", () => {
   const admitted = parseAdmitted(JSON.stringify({ entries: [entry('DROP INDEX "a"')] }));
-  const { code, lines } = verdict(classifyDrift([], admitted));
+  const { code, failures } = verdict(classifyDrift([], admitted));
   assert.equal(code, 1);
-  assert.ok(lines.some((line) => line.includes("plus constaté")));
+  assert.ok(failures.some((failure) => failure.message.includes("plus constaté")));
 });

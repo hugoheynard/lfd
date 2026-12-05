@@ -57,6 +57,8 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { FAIL, OK, flag, lineAt } from "./lib/report.mjs";
+
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const SRC = join(ROOT, "apps", "lfd-api", "src");
 
@@ -76,10 +78,10 @@ function* sources(dir) {
   }
 }
 
-/** Le nombre de handlers DÉCLARÉS — la prose ne compte pas. */
+/** Les lignes des handlers DÉCLARÉS — la prose ne compte pas. */
 function handlersIn(file) {
-  DECORATOR.lastIndex = 0;
-  return (readFileSync(file, "utf8").match(DECORATOR) ?? []).length;
+  const text = readFileSync(file, "utf8");
+  return [...text.matchAll(DECORATOR)].map((match) => lineAt(text, match.index));
 }
 
 const multiples = [];
@@ -87,19 +89,23 @@ let withHandler = 0;
 
 for (const file of sources(SRC)) {
   const path = relative(SRC, file).split(sep).join("/");
-  const count = handlersIn(file);
-  if (count >= 1) {
+  const lines = handlersIn(file);
+  if (lines.length >= 1) {
     withHandler += 1;
   }
-  if (count > 1) {
-    multiples.push([path, count]);
+  if (lines.length > 1) {
+    multiples.push([path, lines.length, lines[1]]);
   }
 }
 
 if (multiples.length > 0) {
-  console.error("\n✗ handler-per-file\n");
-  for (const [path, count] of multiples) {
-    console.error(`  ${path}  porte ${String(count)} handlers — un fichier, un handler`);
+  console.error(`\n${FAIL} handler-per-file\n`);
+  for (const [path, count, line] of multiples) {
+    flag({
+      file: join("apps", "lfd-api", "src", path),
+      line,
+      message: `porte ${String(count)} handlers — un fichier, un handler`,
+    });
   }
   console.error(
     "\n  Un handler fait UNE chose. Le fichier qui en porte plusieurs devient\n" +
@@ -109,4 +115,4 @@ if (multiples.length > 0) {
   process.exit(1);
 }
 
-console.log(`✓ handler-per-file : ${String(withHandler)} fichier(s), un handler chacun.`);
+console.log(`${OK} handler-per-file : ${String(withHandler)} fichier(s), un handler chacun.`);

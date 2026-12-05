@@ -26,5 +26,7 @@ test("la porte et les tests sont admis, un lecteur neuf échoue", () => {
     { path: "apps/lfd-api/src/x/reader.ts", source: compare },
   ]);
   assert.equal(failures.length, 1);
-  assert.match(failures[0], /reader\.ts:1 {2}compare la réservation/);
+  assert.match(failures[0]?.file ?? "", /reader\.ts$/);
+  assert.equal(failures[0]?.line, 1);
+  assert.match(failures[0]?.message ?? "", /compare la réservation/);
 });

@@ -44,6 +44,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { FAIL, OK, flag } from "./lib/report.mjs";
 import { PRISMA_SCHEMA_DIR, prismaSchemaSource } from "./lib/prisma-schema.mjs";
 
 const ROOT = process.cwd();
@@ -273,6 +274,17 @@ function readMigrations(root) {
     .map((name) => ({ name, sql: readFileSync(join(dir, name, "migration.sql"), "utf8") }));
 }
 
+/**
+ * Le fichier où se corrige un refus : le registre, les migrations (le
+ * déclencheur) ou la constante. Un refus confronte plusieurs fichiers ; il
+ * n'a pas de ligne unique.
+ */
+export function fileOf(problem) {
+  if (problem.startsWith("registre") || problem.includes("horsInstantane")) return REGISTRY_PATH;
+  if (/déclencheur|UPDATE OF/u.test(problem)) return MIGRATIONS_DIR;
+  return CONSTANT_PATH;
+}
+
 function main() {
   const problems = check({
     schema: prismaSchemaSource(ROOT),
@@ -281,8 +293,13 @@ function main() {
     registry: JSON.parse(readFileSync(join(ROOT, REGISTRY_PATH), "utf8")),
   });
   if (problems.length > 0) {
-    console.error("\n✗ Les versions par contexte ne disent pas ce que l'instantané lit.\n");
-    for (const line of problems) console.error(`   ${line}`);
+    console.error(
+      `\n${FAIL} context-version-columns : les versions par contexte ne disent pas ce que l'instantané lit.\n`,
+    );
+    for (const problem of problems) {
+      // sans ligne : un refus confronte le schéma, la constante, les migrations et le registre
+      flag({ file: fileOf(problem), message: problem });
+    }
     console.error(
       `\n   Une colonne lue sans déclencheur sert un catalogue périmé sans le dire.\n` +
         `   Schéma lu : ${PRISMA_SCHEMA_DIR} ; migrations : ${MIGRATIONS_DIR}.\n`,
@@ -290,7 +307,7 @@ function main() {
     process.exit(1);
   }
   console.log(
-    "✓ context-version-columns : chaque colonne et chaque table reliée au catalogue est classée face à la version de son contexte.",
+    `${OK} context-version-columns : chaque colonne et chaque table reliée au catalogue est classée face à la version de son contexte.`,
   );
 }
 

@@ -45,7 +45,8 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 
-import { PRISMA_SCHEMA_DIR, prismaSchemaSource } from "./lib/prisma-schema.mjs";
+import { FAIL, OK, flag, rootRelative } from "./lib/report.mjs";
+import { PRISMA_SCHEMA_DIR, prismaSchemaFiles, prismaSchemaSource } from "./lib/prisma-schema.mjs";
 
 const ROOT = process.cwd();
 const REGISTRY_PATH = "documentation/legal/rgpd-registre.json";
@@ -129,29 +130,34 @@ const ACTOR_PATTERNS = [/^actor_(id|name|role)$/u];
 
 /** Les colonnes du schéma, `schema.table.colonne`, telles que Postgres les nomme. */
 export function columnsOf(source) {
+  return columnsWithLines(source).map(({ column }) => column);
+}
+
+/** Les colonnes du schéma et la ligne (à partir de 1) qui déclare chacune. */
+function columnsWithLines(source) {
   const columns = [];
   let block = null;
-  for (const line of source.split("\n")) {
+  source.split("\n").forEach((line, index) => {
     if (block === null) {
       const start = /^model\s+(\w+)/u.exec(line);
       if (start !== null) {
         block = { table: start[1], schema: null, fields: [] };
       }
-      continue;
+      return;
     }
     if (line.startsWith("}")) {
-      for (const field of block.fields) {
-        columns.push(`${block.schema}.${block.table}.${field}`);
+      for (const { name, line: at } of block.fields) {
+        columns.push({ column: `${block.schema}.${block.table}.${name}`, line: at });
       }
       block = null;
-      continue;
+      return;
     }
-    readBlockLine(line, block);
-  }
+    readBlockLine(line, block, index + 1);
+  });
   return columns;
 }
 
-function readBlockLine(line, block) {
+function readBlockLine(line, block, lineNumber) {
   const trimmed = line.trim();
   const table = /@@map\("([^"]+)"\)/u.exec(trimmed);
   if (table !== null) block.table = table[1];
@@ -165,7 +171,7 @@ function readBlockLine(line, block) {
   // entrée du registre qui le citerait serait une erreur qu'on ne voit pas.
   if (field === null || trimmed.includes("@relation")) return;
   const mapped = /@map\("([^"]+)"\)/u.exec(trimmed);
-  block.fields.push(mapped === null ? field[1] : mapped[1]);
+  block.fields.push({ name: mapped === null ? field[1] : mapped[1], line: lineNumber });
 }
 
 export function isCandidate(qualified) {
@@ -295,12 +301,46 @@ function debtLines(registry) {
   ];
 }
 
+/** Où chaque colonne est déclarée : `Map<schema.table.colonne, { file, line }>`. */
+function schemaLocations(root) {
+  const locations = new Map();
+  for (const file of prismaSchemaFiles(root)) {
+    for (const { column, line } of columnsWithLines(readFileSync(file, "utf8"))) {
+      locations.set(column, { file: rootRelative(file), line });
+    }
+  }
+  return locations;
+}
+
+/**
+ * L'endroit d'un refus : la déclaration Prisma d'une colonne candidate, sinon
+ * la ligne du registre qui cite le sujet du refus, sinon le registre entier.
+ */
+function locate(problem, locations, registryText) {
+  const subject = /^(?:registre — |exclusion — )?([\w.]+) : /u.exec(problem)?.[1];
+  const declared = subject === undefined ? undefined : locations.get(subject);
+  if (declared !== undefined && problem.startsWith(`${subject} : `)) {
+    return { ...declared, message: problem };
+  }
+  const needle = subject === undefined ? '"texteInformation"' : `"${subject}"`;
+  const index = registryText.indexOf(needle);
+  if (index === -1) return { file: REGISTRY_PATH, message: problem };
+  return {
+    file: REGISTRY_PATH,
+    line: registryText.slice(0, index).split("\n").length,
+    message: problem,
+  };
+}
+
 function main() {
-  const registry = JSON.parse(readFileSync(`${ROOT}/${REGISTRY_PATH}`, "utf8"));
+  const registryText = readFileSync(`${ROOT}/${REGISTRY_PATH}`, "utf8");
+  const registry = JSON.parse(registryText);
   const problems = check(registry, prismaSchemaSource(ROOT));
   if (problems.length > 0) {
-    console.error(`\n✗ Le registre RGPD (${REGISTRY_PATH}) ne dit pas ce que le schéma porte.\n`);
-    for (const line of problems) console.error(`   ${line}`);
+    console.error(`\n${FAIL} rgpd-staff — le registre ne dit pas ce que le schéma porte\n`);
+    const locations = schemaLocations(ROOT);
+    // sans ligne : la ligne vient de locate(), absente quand le registre entier est en cause
+    for (const problem of problems) flag(locate(problem, locations, registryText));
     console.error(
       `\n   Le registre est lu par le texte d'information du livreur : une colonne\n` +
         `   personnelle qui n'y est pas est une donnée qu'on ne lui a pas annoncée.\n` +
@@ -309,7 +349,7 @@ function main() {
     process.exit(1);
   }
   console.log(
-    "✓ rgpd-staff : chaque donnée personnelle du staff, des réceptionnaires, des contacts, des tiers et des destinataires d'e-mails est au registre.",
+    `${OK} rgpd-staff : chaque donnée personnelle du staff, des réceptionnaires, des contacts, des tiers et des destinataires d'e-mails est au registre.`,
   );
   for (const line of debtLines(registry)) console.log(line);
 }

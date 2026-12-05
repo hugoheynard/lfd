@@ -30,6 +30,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { FAIL, OK, flag } from "./lib/report.mjs";
+
 /** Les commandes retirées par renommage, et ce qui les remplace (relevé le 2026-11-06). */
 export const RENAMED = {
   "lint:send-now-admitted": "pnpm gate mail-receipt-admitted",
@@ -92,12 +94,16 @@ function main() {
       continue; // supprimé dans l'arbre de travail, pas encore dans l'index
     }
     for (const { line, command, replacement } of staleCitations(text, retired)) {
-      failures.push(`${path}:${line}  pnpm ${command} n'existe plus — écrire : ${replacement}`);
+      failures.push({
+        file: path,
+        line,
+        message: `pnpm ${command} n'existe plus — écrire : ${replacement}`,
+      });
     }
   }
   if (failures.length > 0) {
-    console.error("\n✗ no-stale-commands\n");
-    for (const failure of failures) console.error(`  ${failure}`);
+    console.error(`\n${FAIL} no-stale-commands\n`);
+    for (const { file, line, message } of failures) flag({ file, line, message });
     console.error(
       `\n  ${failures.length} citation(s) d'une commande retirée du package.json racine. ` +
         "Les portes se lancent par `pnpm gate <nom>`, les outils par `pnpm tool <nom>` " +
@@ -106,7 +112,7 @@ function main() {
     process.exit(1);
   }
   console.log(
-    `✓ no-stale-commands : ${files.length} fichier(s) lus, aucune des ${retired.size} commandes retirées n'est citée.`,
+    `${OK} no-stale-commands : ${files.length} fichier(s) lus, aucune des ${retired.size} commandes retirées n'est citée.`,
   );
 }
 

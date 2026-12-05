@@ -37,6 +37,8 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
+import { FAIL, OK, flag } from "./lib/report.mjs";
+
 const ROOT = process.cwd();
 const SCAN = join("apps", "lfd-api", "src");
 
@@ -200,7 +202,7 @@ for (const path of files(join(ROOT, SCAN)).map((path) => relative(ROOT, path))) 
   for (const match of source.matchAll(CALL)) {
     const line = source.slice(0, match.index).split("\n").length;
     if (!ALLOWED.has(path)) {
-      strangers.push(`${path}:${line}  (${match[1]})`);
+      strangers.push({ file: path, line, message: `lit les articles (${match[1]})` });
       continue;
     }
     // L'exemption se lit sur les lignes qui PRÉCÈDENT l'appel : elle porte une
@@ -213,7 +215,7 @@ for (const path of files(join(ROOT, SCAN)).map((path) => relative(ROOT, path))) 
     checked += 1;
     const args = callArguments(source, match.index + match[0].length - 1);
     if (!args.includes("STILL_SOLD")) {
-      unfiltered.push(`${path}:${line}  (${match[1]})`);
+      unfiltered.push({ file: path, line, message: `${match[1]} sans \`STILL_SOLD\`` });
     }
   }
 }
@@ -221,10 +223,10 @@ for (const path of files(join(ROOT, SCAN)).map((path) => relative(ROOT, path))) 
 if (strangers.length > 0 || unfiltered.length > 0) {
   if (strangers.length > 0) {
     console.error(
-      "\n✗ withdrawn-filter : des articles du catalogue sont lus hors des adaptateurs qui portent le filtre.\n",
+      `\n${FAIL} withdrawn-filter : des articles du catalogue sont lus hors des adaptateurs qui portent le filtre.\n`,
     );
     for (const stranger of strangers) {
-      console.error(`    ${stranger}`);
+      flag(stranger);
     }
     console.error(
       "\n  Une lecture qui oublie `STILL_SOLD` remet un article RETIRÉ en vente.",
@@ -233,9 +235,9 @@ if (strangers.length > 0 || unfiltered.length > 0) {
     );
   }
   if (unfiltered.length > 0) {
-    console.error("\n✗ withdrawn-filter : ces lectures ne portent pas `STILL_SOLD`.\n");
+    console.error(`\n${FAIL} withdrawn-filter : ces lectures ne portent pas \`STILL_SOLD\`.\n`);
     for (const read of unfiltered) {
-      console.error(`    ${read}`);
+      flag(read);
     }
     console.error("");
   }
@@ -243,7 +245,7 @@ if (strangers.length > 0 || unfiltered.length > 0) {
 }
 
 console.log(
-  `✓ withdrawn-filter : les ${checked} lectures d'articles portent toutes le filtre du retrait.`,
+  `${OK} withdrawn-filter : les ${checked} lectures d'articles portent toutes le filtre du retrait.`,
 );
 // Comptées et NOMMÉES, jamais tues : une exception qu'on relit à chaque
 // exécution ne dérive pas, une exception tacite si.

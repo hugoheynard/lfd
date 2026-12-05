@@ -27,6 +27,8 @@
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
+import { FAIL, OK, flag, lineAt } from "./lib/report.mjs";
+
 const ROOT = process.cwd();
 
 /** Les manifestes du dépôt : la racine, chaque app, chaque package, la passerelle. */
@@ -77,15 +79,23 @@ for (const [name, seen] of declarations(manifests())) {
 }
 
 if (offenders.length === 0) {
-  console.log("✓ Toute dépendance partagée passe par le catalogue.");
+  console.log(`${OK} catalog-shared-deps : toute dépendance partagée passe par le catalogue.`);
   process.exit(0);
 }
 
-console.error("✗ Dépendances partagées déclarées hors du catalogue :\n");
+/** La ligne où un manifeste déclare `name` (la première clé qui le nomme). */
+function declarationLine(file, name) {
+  const text = readFileSync(join(ROOT, file), "utf8");
+  const index = text.indexOf(`${JSON.stringify(name)}:`);
+  return index === -1 ? undefined : lineAt(text, index);
+}
+
+console.error(
+  `\n${FAIL} catalog-shared-deps : dépendances partagées déclarées hors du catalogue\n`,
+);
 for (const { name, strays } of offenders.sort((a, b) => a.name.localeCompare(b.name))) {
-  console.error(`  ${name}`);
   for (const [file, range] of strays) {
-    console.error(`      ${file} → ${range}`);
+    flag({ file, line: declarationLine(file, name), message: `${name} → ${range}` });
   }
 }
 console.error(

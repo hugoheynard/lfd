@@ -41,5 +41,7 @@ test("platform/database/ et l'écoute sont admis, les tests aussi", () => {
 test("ailleurs, échoue avec le fichier et la ligne", () => {
   const failures = verdict([{ path: "apps/lfd-api/src/staff/x.ts", source: PG }]);
   assert.equal(failures.length, 2);
-  assert.match(failures[0], /staff\/x\.ts:1 {2}importe le paquet `pg`/);
+  assert.equal(failures[0].file, "apps/lfd-api/src/staff/x.ts");
+  assert.equal(failures[0].line, 1);
+  assert.match(failures[0].message, /^importe le paquet `pg`/);
 });

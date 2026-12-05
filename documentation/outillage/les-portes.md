@@ -77,14 +77,34 @@ détecter les **remplace par des blancs** en gardant les sauts de ligne.
 
 1. aucune autre croix ni coche que ✗ et ✓, dans les portes et dans `lib/` ;
 2. chaque entrée du catalogue nomme sa `doc` ;
-3. chaque script importe `./lib/report.mjs` et signale par `flag()` ;
+3. chaque script importe `dev-toolbox/gates/lib/report.mjs` et signale par `flag()` ;
 4. chaque `flag({ … })` écrit en littéral nomme `line`, ou la ligne qui le
    précède dit pourquoi il n'y en a pas : `// sans ligne : <raison>` (une
    entrée de liste admise devenue inutile n'a pas d'endroit dans le code).
 
-2 et 3 partent d'une dette comptée, `dev-toolbox/gates/gate-quality-debt.json`,
-qui ne peut que décroître : une porte mise en règle qui reste inscrite échoue
-aussi. Une porte neuve naît donc au format.
+Il n'y a pas de dette : toutes les portes sont au format (2026-12-05), et
+une porte neuve naît au format ou échoue.
+
+### Les règles qui n'ont pas d'autre doc
+
+Trois portes tiennent une règle qu'aucune doc d'état n'énonçait (relevé le
+2026-12-05). Elles la disent ici, et leur `doc` pointe ce paragraphe.
+
+- **`deployed-app-files` — une app conteneurisée ne déclare pas de `files`.**
+  L'image de production est faite par `pnpm deploy`, qui ne copie que ce
+  que `files` énumère quand il existe. Les clients Prisma sont générés dans
+  `src/` : un `files` ajouté « pour faire propre » les ampute, le build
+  passe, et le container meurt au démarrage. Les paquets de `packages/`,
+  résolus par le workspace, gardent le droit au champ.
+- **`router-links` — un lien absolu mène à une route qui existe.** Un
+  `routerLink="/…"` ou un `router.navigate(["/…"])` mort ne casse ni la
+  compilation ni les tests : il casse au clic. Les liens relatifs et les
+  chemins calculés restent hors de portée.
+- **`pim-data-neutral` — la couche modèle du référentiel front ignore les
+  canaux.** Aucun fichier de `src/app/pim/data/` n'importe de
+  `pim/channels/` ni de `pim/integration/` : un canal lit le catalogue, le
+  catalogue ne décrit pas ses consommateurs. Les écrans, eux, peuvent
+  afficher l'état d'un canal.
 
 ### Ajouter une porte
 

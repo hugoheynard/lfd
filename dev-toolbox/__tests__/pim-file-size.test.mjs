@@ -21,21 +21,36 @@ test("sous le seuil, ou admis : rien à dire", () => {
 });
 
 test("un fichier neuf au-delà du seuil échoue", () => {
-  assert.match(verdict(new Map([["a.ts", LIMIT + 1]]), {}).join(), /découpe-le/u);
+  assert.match(
+    verdict(new Map([["a.ts", LIMIT + 1]]), {})
+      .map((failure) => failure.message)
+      .join(),
+    /découpe-le/u,
+  );
 });
 
 test("la dette : à sa ligne passe, au-dessus échoue, en dessous demande de baisser", () => {
   const debt = { files: { "a.ts": 400 } };
   assert.deepEqual(verdict(new Map([["a.ts", 400]]), debt), []);
-  assert.match(verdict(new Map([["a.ts", 401]]), debt).join(), /ne grossit plus/u);
-  assert.match(verdict(new Map([["a.ts", 350]]), debt).join(), /baisse la ligne/u);
+  assert.match(
+    verdict(new Map([["a.ts", 401]]), debt)
+      .map((failure) => failure.message)
+      .join(),
+    /ne grossit plus/u,
+  );
+  assert.match(
+    verdict(new Map([["a.ts", 350]]), debt)
+      .map((failure) => failure.message)
+      .join(),
+    /baisse la ligne/u,
+  );
 });
 
 test("un fichier résolu ou disparu encore inscrit échoue", () => {
   const debt = { files: { "a.ts": 400, "gone.ts": 500 } };
   const failures = verdict(new Map([["a.ts", 200]]), debt);
   assert.equal(failures.length, 2);
-  assert.match(failures.join(), /retire-le de la dette/u);
+  assert.match(failures.map((failure) => failure.message).join(), /retire-le de la dette/u);
 });
 
 test("un admis sans raison, ou absent, échoue", () => {

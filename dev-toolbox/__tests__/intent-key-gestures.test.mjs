@@ -3,6 +3,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { gestureFailures, randomKeys, verdict } from "../gates/intent-key-gestures.mjs";
+import { located } from "../gates/lib/report.mjs";
+
+/** Un écart tel que la porte l'écrit : `chemin:ligne  message`. */
+const shown = (failure) => `${located(failure.file, failure.line)}  ${failure.message}`;
 
 const GESTURE = {
   command: "apps/lfd-api/src/lafoliecoffee/x/send-thing.command.ts",
@@ -37,7 +41,7 @@ test("refuse : une commande sans clé, ou à clé facultative", () => {
     const failures = gestureFailures(GESTURE, source, CONTROLLER);
     assert.equal(failures.length, 1);
     assert.match(
-      failures[0],
+      shown(failures[0]),
       /send-thing\.command\.ts:1 .*SendThingCommand sans `readonly intentKey: string` obligatoire/,
     );
   }
@@ -51,14 +55,14 @@ test("refuse : un contrôleur qui ne lit pas la clé de la requête", () => {
   );
   assert.equal(failures.length, 1);
   assert.match(
-    failures[0],
+    shown(failures[0]),
     /things\.controller\.ts:3 .*construit sans la clé de la requête.*@IntentKey\(\)/,
   );
 });
 
 test("refuse : une commande ou un contrôleur disparus", () => {
-  assert.match(gestureFailures(GESTURE, null, CONTROLLER)[0], /introuvable/);
-  assert.match(gestureFailures(GESTURE, COMMAND, null)[0], /introuvable/);
+  assert.match(shown(gestureFailures(GESTURE, null, CONTROLLER)[0]), /introuvable/);
+  assert.match(shown(gestureFailures(GESTURE, COMMAND, null)[0]), /introuvable/);
 });
 
 const SENDER = (key) =>
@@ -79,7 +83,7 @@ test("refuse : une clé d'e-mail tirée de l'IdGenerator ou de l'horloge, avec s
     [{ path: "a.ts", source: SENDER("`x:${this.ids.next()}`") }],
     {},
   );
-  assert.match(failures[0], /^a\.ts:3 .*tirée au hasard ou datée/);
+  assert.match(shown(failures[0]), /^a\.ts:3 .*tirée au hasard ou datée/);
 });
 
 test("admet : une clé d'intention ou déterministe, et un fichier sans e-mail", () => {
@@ -92,7 +96,7 @@ test("refuse : une entrée admise qui ne tire plus au hasard", () => {
   const failures = verdict([], () => null, [{ path: "a.ts", source: SENDER("'fixe'") }], {
     "a.ts": "r",
   });
-  assert.match(failures[0], /a\.ts .*retire-le de RANDOM_ADMITTED/);
+  assert.match(shown(failures[0]), /a\.ts .*retire-le de RANDOM_ADMITTED/);
 });
 
 /**

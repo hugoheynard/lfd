@@ -33,11 +33,13 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { classifyDrift, normalizeStatement, splitStatements } from "../ci/migration-drift.mjs";
+import { FAIL, OK, flag, lineAt } from "./lib/report.mjs";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const API = join(ROOT, "apps/lfd-api");
 export const ADMITTED_FILE = "apps/lfd-api/prisma/schema-drift-admitted.json";
 const DEFAULT_SHADOW_URL = "postgresql://lfc:lfc@localhost:5433/lfc_schema_drift_shadow";
+const SCHEMA_DIR = "apps/lfd-api/prisma/schema";
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Lit et valide la liste admise : chaque écart porte sa raison et sa date. */
@@ -75,30 +77,48 @@ export function shadowDatabaseName(url) {
   return name;
 }
 
-/** Le verdict : les lignes à afficher et le code de sortie. */
+/**
+ * Le verdict : les endroits fautifs (`failures`, pour `flag()`), le texte qui
+ * les entoure (`header`, `lines`) et le code de sortie. Un écart non admis
+ * se rapporte au dossier du schéma : il sort d'une comparaison de deux bases,
+ * pas d'une ligne des sources.
+ */
 export function verdict({ unknown, tolerated, stale }) {
+  const header = [];
   const lines = [];
+  const failures = [];
   if (unknown.length > 0) {
-    lines.push(
-      "\n✗ schema-drift : le schéma Prisma ne dit plus ce que les migrations construisent.\n",
+    header.push(
+      `\n${FAIL} schema-drift : le schéma Prisma ne dit plus ce que les migrations construisent.\n`,
     );
-    for (const statement of unknown) lines.push(`  ✗ ${statement};`);
+    for (const statement of unknown) failures.push({ file: SCHEMA_DIR, message: `${statement};` });
     lines.push(
       "\n  Chaque ligne mènerait la base au schéma. La base a raison : corrige le SCHÉMA " +
         "(onDelete, map:, @@index, @default…), sans migration — ou, si l'écart est voulu, " +
         `inscris-le avec sa raison dans ${ADMITTED_FILE}.`,
     );
   }
+  if (stale.length > 0 && header.length === 0) header.push(`\n${FAIL} schema-drift\n`);
   for (const entry of stale) {
-    lines.push(`  ✗ admis mais plus constaté — retire-le de ${ADMITTED_FILE} : ${entry.statement}`);
+    failures.push({
+      file: ADMITTED_FILE,
+      statement: entry.statement,
+      message: `admis mais plus constaté — le retirer : ${entry.statement}`,
+    });
   }
   if (unknown.length === 0 && stale.length === 0) {
     lines.push(
-      `✓ schema-drift : le schéma dit la base (${tolerated.length} écarts admis avec leur raison).`,
+      `${OK} schema-drift : le schéma dit la base (${tolerated.length} écarts admis avec leur raison).`,
     );
-    return { lines, code: 0 };
+    return { header, lines, failures, code: 0 };
   }
-  return { lines, code: 1 };
+  return { header, lines, failures, code: 1 };
+}
+
+/** La ligne d'une entrée admise dans le fichier, si son texte s'y retrouve tel quel. */
+function admittedLine(text, statement) {
+  const index = text.indexOf(JSON.stringify(statement).slice(1, -1));
+  return index === -1 ? undefined : lineAt(text, index);
 }
 
 async function ensureShadowDatabase(url) {
@@ -158,10 +178,17 @@ function diffScript(shadowUrl) {
 async function main() {
   const shadowUrl = process.env["SCHEMA_DRIFT_SHADOW_URL"] ?? DEFAULT_SHADOW_URL;
   await ensureShadowDatabase(shadowUrl);
-  const admitted = parseAdmitted(readFileSync(join(ROOT, ADMITTED_FILE), "utf8"));
+  const admittedText = readFileSync(join(ROOT, ADMITTED_FILE), "utf8");
+  const admitted = parseAdmitted(admittedText);
   const result = classifyDrift(splitStatements(diffScript(shadowUrl)), admitted);
-  const { lines, code } = verdict(result);
-  console.log(lines.join("\n"));
+  const { header, lines, failures, code } = verdict(result);
+  if (header.length > 0) console.error(header.join("\n"));
+  for (const { file, statement, message } of failures) {
+    const line = statement === undefined ? undefined : admittedLine(admittedText, statement);
+    flag({ file, line, message });
+  }
+  if (code === 0) console.log(lines.join("\n"));
+  else if (lines.length > 0) console.error(lines.join("\n"));
   return code;
 }
 
@@ -171,9 +198,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   } catch (error) {
     const detail =
       typeof error.stderr === "string" && error.stderr !== "" ? `\n${error.stderr}` : "";
-    console.error(
-      `\n✗ schema-drift : la comparaison n'a pas pu se faire — ${error.message}${detail}`,
-    );
+    console.error(`\n${FAIL} schema-drift : la comparaison n'a pas pu se faire\n`);
+    // sans ligne : panne de la comparaison (base, prisma), pas d'un fichier fautif
+    flag({ file: SCHEMA_DIR, message: `${error.message}${detail}` });
     process.exitCode = 1;
   }
 }

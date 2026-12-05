@@ -38,6 +38,8 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { FAIL, OK, flag } from "./lib/report.mjs";
+
 const API = "apps/lfd-api";
 const ROOTS = [`${API}/src`, `${API}/test`];
 const DEADLINE = `${API}/src/lafoliecoffee/order-cutoffs/domain/deadline/`;
@@ -108,15 +110,21 @@ export function verdict(files, debt, admitted = {}) {
       continue;
     }
     for (const [line, name] of found) {
-      failures.push(
-        `${path}:${line}  importe ${name} — demander le verdict à \`OrderDeadline\` ` +
+      failures.push({
+        file: path,
+        line,
+        message:
+          `importe ${name} — demander le verdict à \`OrderDeadline\` ` +
           "(lafoliecoffee/order-cutoffs/index.ts) ; la dette ne fait que décroître",
-      );
+      });
     }
   }
   for (const path of debt) {
     if (!indebted.has(path)) {
-      failures.push(`${path}  inscrit en dette mais propre (ou disparu) — le retirer de DEBT`);
+      failures.push({
+        file: path,
+        message: "inscrit en dette mais propre (ou disparu) — le retirer de DEBT",
+      });
     }
   }
   return { failures, remaining };
@@ -147,12 +155,15 @@ function main() {
     try {
       statSync(join(root, entry));
     } catch {
-      failures.push(`${entry}  admis mais introuvable — déplacé ? corriger ADMITTED`);
+      failures.push({
+        file: entry,
+        message: "admis mais introuvable — déplacé ? corriger ADMITTED",
+      });
     }
   }
   if (failures.length > 0) {
-    console.error("\n✗ order-deadline-door\n");
-    for (const failure of failures) console.error(`  ${failure}`);
+    console.error(`\n${FAIL} order-deadline-door\n`);
+    for (const failure of failures) flag(failure);
     console.error(
       `\n  ${failures.length} écart(s). « Trop tard ? » se demande au délai de commande ` +
         "(le-verdict-de-l-heure-limite.md, § 2.5).\n",
@@ -160,7 +171,7 @@ function main() {
     process.exit(1);
   }
   console.log(
-    `✓ order-deadline-door : ${files.length} fichier(s) lus, aucun jugement neuf hors du délai de commande.\n` +
+    `${OK} order-deadline-door : ${files.length} fichier(s) lus, aucun jugement neuf hors du délai de commande.\n` +
       `  Dette : ${remaining.length} fichier(s) lisent encore l'ancien jugement — compté, pas ignoré.`,
   );
   for (const path of remaining) console.log(`    ${path}`);

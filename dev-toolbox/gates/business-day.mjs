@@ -34,6 +34,8 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
+import { FAIL, OK, flag } from "./lib/report.mjs";
+
 const ROOT = process.cwd();
 /**
  * **Le périmètre : là où un jour devient une FENÊTRE DE VALIDITÉ.**
@@ -120,9 +122,14 @@ function isAllowed(relPath) {
   return ALLOWED.some((suffix) => unix.endsWith(suffix));
 }
 
-/** Les commentaires partent : une porte qui lit la prose ne garde rien. */
+/**
+ * Les commentaires partent : une porte qui lit la prose ne garde rien. Un bloc
+ * retiré laisse ses sauts de ligne, pour que la ligne signalée soit la vraie.
+ */
 function withoutComments(source) {
-  return source.replace(/\/\*[\s\S]*?\*\//gu, "").replace(/^\s*\/\/.*$/gmu, "");
+  return source
+    .replace(/\/\*[\s\S]*?\*\//gu, (comment) => comment.replace(/[^\n]/gu, ""))
+    .replace(/^\s*\/\/.*$/gmu, "");
 }
 
 function sourceFiles(directory) {
@@ -145,7 +152,9 @@ let scanned = 0;
 for (const scanRoot of SCAN_ROOTS) {
   const root = join(ROOT, scanRoot);
   if (!statSync(root, { throwIfNoEntry: false })?.isDirectory()) {
-    console.error(`✗ business-day : ${scanRoot} introuvable.`);
+    console.error(`\n${FAIL} business-day\n`);
+    // sans ligne : c'est un dossier du périmètre qui manque, pas une ligne fautive
+    flag({ file: scanRoot, message: "introuvable — le retirer de SCAN_ROOTS s'il a déménagé" });
     process.exit(1);
   }
   for (const file of sourceFiles(root)) {
@@ -164,10 +173,9 @@ for (const scanRoot of SCAN_ROOTS) {
 }
 
 if (offences.length > 0) {
-  console.error("\n✗ business-day\n");
+  console.error(`\n${FAIL} business-day\n`);
   for (const offence of offences) {
-    console.error(`  ${offence.rel}:${offence.line}`);
-    console.error(`    ${offence.text}`);
+    flag({ file: offence.rel, line: offence.line, message: offence.text });
   }
   console.error(
     `\n  ${offences.length} conversion(s) d'un jour en minuit UTC.\n` +
@@ -179,6 +187,6 @@ if (offences.length > 0) {
 }
 
 console.log(
-  `✓ business-day : ${scanned} fichier(s) — aucun jour converti en minuit UTC.\n` +
+  `${OK} business-day : ${scanned} fichier(s) — aucun jour converti en minuit UTC.\n` +
     `  Dérogations déclarées : ${ALLOWED.length} (étiquettes de date, l'instant ne sort pas)`,
 );

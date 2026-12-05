@@ -33,6 +33,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { FAIL, OK, flag } from "./lib/report.mjs";
 import { keyExpression, sources } from "./mail-key-no-pii.mjs";
 import { withoutComments } from "./mail-through-block.mjs";
 
@@ -177,27 +178,40 @@ const REQUIRED_FIELD = /\breadonly\s+intentKey\s*:\s*string\s*[,)\n]/;
 export function gestureFailures(gesture, commandSource, controllerSource) {
   const failures = [];
   if (commandSource === null) {
-    return [`${gesture.command}  introuvable — retire ce geste de GESTURES ou corrige son chemin`];
+    // sans ligne : fichier absent du disque, il n'a pas de ligne
+    return [
+      {
+        file: gesture.command,
+        message: "introuvable — retire ce geste de GESTURES ou corrige son chemin",
+      },
+    ];
   }
   const ctor = constructorOf(withoutComments(commandSource), gesture.className);
   if (ctor === null) {
-    failures.push(`${gesture.command}  classe ${gesture.className} introuvable`);
+    // sans ligne : la classe attendue n'existe pas, il n'y a pas d'endroit à montrer
+    failures.push({ file: gesture.command, message: `classe ${gesture.className} introuvable` });
   } else if (!REQUIRED_FIELD.test(ctor.text)) {
-    failures.push(
-      `${gesture.command}:${ctor.line}  ${gesture.className} sans \`readonly intentKey: string\` obligatoire — ` +
+    failures.push({
+      file: gesture.command,
+      line: ctor.line,
+      message:
+        `${gesture.className} sans \`readonly intentKey: string\` obligatoire — ` +
         "ce geste envoie un e-mail : la clé d'intention de l'écran est son identifiant (revue de S2, cas 4)",
-    );
+    });
   }
   if (controllerSource === null) {
-    failures.push(`${gesture.controller}  introuvable`);
+    // sans ligne : fichier absent du disque, il n'a pas de ligne
+    failures.push({ file: gesture.controller, message: "introuvable" });
     return failures;
   }
   const controller = withoutComments(controllerSource);
   const built = new RegExp(`new\\s+${gesture.className}\\s*\\(`).exec(controller);
   if (built === null) {
-    failures.push(
-      `${gesture.controller}  ne construit pas ${gesture.className} — corrige GESTURES`,
-    );
+    // sans ligne : la construction attendue n'existe pas, il n'y a pas d'endroit à montrer
+    failures.push({
+      file: gesture.controller,
+      message: `ne construit pas ${gesture.className} — corrige GESTURES`,
+    });
     return failures;
   }
   const args = controller.slice(
@@ -205,10 +219,13 @@ export function gestureFailures(gesture, commandSource, controllerSource) {
     keyExpressionUntilClose(controller, built.index + built[0].length).end,
   );
   if (!/@IntentKey\s*\(\s*\)/.test(controller) || !/\bintentKey\b/.test(args)) {
-    failures.push(
-      `${gesture.controller}:${lineOf(controller, built.index)}  ${gesture.className} construit sans la clé de ` +
+    failures.push({
+      file: gesture.controller,
+      line: lineOf(controller, built.index),
+      message:
+        `${gesture.className} construit sans la clé de ` +
         "la requête — lis-la par `@IntentKey() intentKey: string` (en-tête Idempotency-Key) et passe-la à la commande",
-    );
+    });
   }
   return failures;
 }
@@ -299,17 +316,23 @@ export function verdict(gestures, read, files, admitted) {
     seen.add(path);
     if (path in admitted) continue;
     for (const line of lines) {
-      failures.push(
-        `${path}:${line}  clé d'e-mail tirée au hasard ou datée — un double clic enverrait deux e-mails ; ` +
+      failures.push({
+        file: path,
+        line,
+        message:
+          "clé d'e-mail tirée au hasard ou datée — un double clic enverrait deux e-mails ; " +
           "prends la clé d'intention du geste (`command.intentKey`), ou une clé déterministe du fait",
-      );
+      });
     }
   }
   for (const path of Object.keys(admitted)) {
-    if (!seen.has(path))
-      failures.push(
-        `${path}  admis mais ne tire plus de clé au hasard — retire-le de RANDOM_ADMITTED`,
-      );
+    if (!seen.has(path)) {
+      // sans ligne : entrée d'une liste admise devenue inutile, elle n'a pas d'endroit dans le code lu
+      failures.push({
+        file: path,
+        message: "admis mais ne tire plus de clé au hasard — retire-le de RANDOM_ADMITTED",
+      });
+    }
   }
   return failures;
 }
@@ -321,13 +344,13 @@ function main() {
   const files = sources(root);
   const failures = verdict(GESTURES, read, files, RANDOM_ADMITTED);
   if (failures.length > 0) {
-    console.error("\n✗ intent-key-gestures\n");
-    for (const failure of failures) console.error(`  ${failure}`);
+    console.error(`\n${FAIL} intent-key-gestures\n`);
+    for (const failure of failures) flag(failure);
     console.error(`\n  ${failures.length} écart(s) (plan-service-e-mails.md, revue, cas 4).\n`);
     process.exit(1);
   }
   console.log(
-    `✓ intent-key-gestures : ${GESTURES.length} geste(s) du staff portent leur clé d'intention, ` +
+    `${OK} intent-key-gestures : ${GESTURES.length} geste(s) du staff portent leur clé d'intention, ` +
       `aucune clé d'e-mail tirée au hasard hors ${Object.keys(RANDOM_ADMITTED).length} admise(s).`,
   );
 }

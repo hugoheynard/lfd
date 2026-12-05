@@ -56,7 +56,10 @@ import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 
+import { FAIL, OK, flag } from "./lib/report.mjs";
+
 const ROOT = process.cwd();
+const GATE = "dev-toolbox/gates/fold-unknown-attributes.mjs";
 
 /**
  * Résolution depuis une app front et non depuis la racine : `fold-ng` est une
@@ -506,9 +509,12 @@ const malformed = [...DEBT].filter(
   ([rel, count]) => typeof rel !== "string" || !Number.isInteger(count) || count < 1,
 );
 if (malformed.length > 0) {
-  console.error("\n✗ Entrées de DEBT mal formées (attendu : [chemin, entier ≥ 1]) :\n");
+  console.error(
+    `\n${FAIL} fold-unknown-attributes : entrées de DEBT mal formées (attendu : [chemin, entier ≥ 1])\n`,
+  );
   for (const [rel, count] of malformed) {
-    console.error(`  ${JSON.stringify(rel)} → ${JSON.stringify(count)}`);
+    // sans ligne : la dette est une Map construite, son entrée n'a pas d'endroit lisible
+    flag({ file: GATE, message: `DEBT ${JSON.stringify(rel)} → ${JSON.stringify(count)}` });
   }
   process.exit(1);
 }
@@ -529,23 +535,29 @@ for (const [rel, expected] of DEBT) {
 }
 
 if (failures.length > 0) {
-  console.error("\n✗ Attributs inconnus sur un composant fold :\n");
+  console.error(`\n${FAIL} fold-unknown-attributes : attributs inconnus sur un composant fold\n`);
   for (const { rel, hits, expected, drained } of failures) {
     if (drained === true) {
-      console.error(
-        `  ${rel}\n      → ${expected} attendu(s) par la liste, ${hits.length} trouvé(s).\n` +
-          "        Retirer la ligne de DEBT : une dette payée qui reste inscrite ment.\n",
-      );
+      // sans ligne : une entrée de dette devenue inutile, que le fichier compté ne porte plus
+      flag({
+        file: rel,
+        message:
+          `${expected} attendu(s) par DEBT, ${hits.length} trouvé(s) — retirer la ligne de DEBT : ` +
+          "une dette payée qui reste inscrite ment",
+      });
       continue;
     }
-    console.error(`  ${rel} — ${hits.length} trouvé(s), ${expected} toléré(s)`);
     for (const { line, tag, name } of hits) {
-      console.error(`      ${rel}:${line}  <${tag}> ${name}=`);
+      flag({
+        file: rel,
+        line,
+        message: `<${tag}> ${name}= (${hits.length} trouvé(s), ${expected} toléré(s))`,
+      });
     }
-    console.error("");
   }
   console.error(
-    "Un attribut statique inconnu est du HTML valide : Angular l'ignore en\n" +
+    "\n" +
+      "Un attribut statique inconnu est du HTML valide : Angular l'ignore en\n" +
       "silence, et le composant rend son défaut. Rien d'autre ne peut le dire.\n" +
       "Les entrées réelles sont dans les types publiés de fold-ng.\n",
   );
@@ -554,6 +566,6 @@ if (failures.length > 0) {
 
 const debt = [...DEBT.values()].reduce((total, count) => total + count, 0);
 console.log(
-  `✓ fold-unknown-attributes : ${declarations} déclarations lues chez fold, ` +
+  `${OK} fold-unknown-attributes : ${declarations} déclarations lues chez fold, ` +
     `${debt} attribut(s) inconnu(s) dans ${DEBT.size} fichier(s) — compté, en baisse seulement.`,
 );

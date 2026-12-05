@@ -80,6 +80,8 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { FAIL, OK, flag } from "./lib/report.mjs";
+
 const ROOT = process.cwd();
 
 /**
@@ -178,14 +180,17 @@ for (const entry of SCOPE) {
       continue;
     }
     if (failures === 0) {
-      console.error("\n✗ doc-substance\n");
+      console.error(`\n${FAIL} doc-substance\n`);
     }
     failures += 1;
-    console.error(
-      text.trim() === ""
-        ? `  ${doc} — VIDE. Zéro octet de contenu.`
-        : `  ${doc} — ${String(lines)} ligne(s) de substance, il en faut ${String(FLOOR)}.`,
-    );
+    // sans ligne : la maigreur est celle du document entier, aucune ligne n'en est la cause
+    flag({
+      file: doc,
+      message:
+        text.trim() === ""
+          ? "VIDE. Zéro octet de contenu."
+          : `${String(lines)} ligne(s) de substance, il en faut ${String(FLOOR)}.`,
+    });
   }
 }
 
@@ -200,6 +205,6 @@ if (failures > 0) {
 }
 
 console.log(
-  `✓ doc-substance : ${String(checked)} document(s) normatif(s) portent leur contenu.\n` +
+  `${OK} doc-substance : ${String(checked)} document(s) normatif(s) portent leur contenu.\n` +
     `  Le plus maigre : ${thinnest.doc} (${String(thinnest.lines)} lignes, plancher ${String(FLOOR)}).`,
 );

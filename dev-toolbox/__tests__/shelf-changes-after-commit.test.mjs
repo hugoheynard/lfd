@@ -124,7 +124,7 @@ test("verdict : la file d'après validation retirée de DeferredShelfChanges éc
   const hollow =
     "export class DeferredShelfChanges extends ShelfChanges { changed(s) { this.window.record(s); } }";
   const { failures } = verdict([{ path: DEFERRED, source: hollow }]);
-  assert.match(failures[0] ?? "", /AfterCommit/u);
+  assert.match(failures[0]?.message ?? "", /AfterCommit/u);
 });
 
 test("verdict : sans DeferredShelfChanges, la porte refuse de conclure", () => {

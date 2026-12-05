@@ -43,7 +43,7 @@ test("usesReport : il faut l'import ET un appel", () => {
 });
 
 test("une porte en règle passe", () => {
-  assert.deepEqual(verdict([gate("a")], new Map([["g/a.mjs", GOOD]]), { doc: [], flag: [] }), []);
+  assert.deepEqual(verdict([gate("a")], new Map([["g/a.mjs", GOOD]])), []);
 });
 
 test("refuse : sans doc, sans flag, flag sans ligne, symbole étranger", () => {
@@ -53,7 +53,6 @@ test("refuse : sans doc, sans flag, flag sans ligne, symbole étranger", () => {
       ["g/a.mjs", GOOD],
       ["g/b.mjs", 'console.error("✖ x");\nflag({ file });'],
     ]),
-    { doc: [], flag: [] },
   ).map((f) => f.message);
   assert.ok(messages.some((m) => /a : sans `doc`/.test(m)));
   assert.ok(messages.some((m) => /symbole ✖/.test(m)));
@@ -61,29 +60,6 @@ test("refuse : sans doc, sans flag, flag sans ligne, symbole étranger", () => {
   assert.ok(messages.some((m) => /flag\(\) sans `line`/.test(m)));
 });
 
-test("la dette ne peut que décroître : une porte en règle encore inscrite échoue", () => {
-  const messages = verdict([gate("a")], new Map([["g/a.mjs", GOOD]]), {
-    doc: ["a"],
-    flag: ["a", "disparue"],
-  }).map((f) => f.message);
-  assert.ok(messages.some((m) => /a a sa `doc`/.test(m)));
-  assert.ok(messages.some((m) => /a signale par flag/.test(m)));
-  assert.ok(messages.some((m) => /« disparue » n'est plus une porte/.test(m)));
-});
-
-test("une porte inscrite en dette passe tant qu'elle y est", () => {
-  assert.deepEqual(
-    verdict([gate("a", { doc: undefined })], new Map([["g/a.mjs", "console.log(1)"]]), {
-      doc: ["a"],
-      flag: ["a"],
-    }),
-    [],
-  );
-});
-
 test("une porte par commande n'a pas de script à lire", () => {
-  assert.deepEqual(
-    verdict([{ name: "c", command: ["pnpm"], doc: "d.md" }], new Map(), { doc: [], flag: [] }),
-    [],
-  );
+  assert.deepEqual(verdict([{ name: "c", command: ["pnpm"], doc: "d.md" }], new Map()), []);
 });

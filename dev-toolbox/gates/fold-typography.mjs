@@ -38,7 +38,9 @@
  * Usage : `pnpm gate fold-typography`.
  */
 import { readFileSync, readdirSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join } from "node:path";
+
+import { FAIL, OK, flag } from "./lib/report.mjs";
 
 const ROOT = process.cwd();
 
@@ -114,10 +116,10 @@ for (const dir of SCOPE) {
   for (const file of scssFiles(join(ROOT, dir))) {
     for (const [line, message] of findingsIn(file)) {
       if (failures === 0) {
-        console.error("\n✗ fold-typography\n");
+        console.error(`\n${FAIL} fold-typography\n`);
       }
       failures += 1;
-      console.error(`  ${relative(ROOT, file)}:${line}  ${message}`);
+      flag({ file, line, message });
     }
   }
 }
@@ -141,6 +143,6 @@ if (failures) {
 }
 
 console.log(
-  `✓ fold-typography : ${SCOPE.length} dossier(s) drainé(s), 0 littéral.\n` +
+  `${OK} fold-typography : ${SCOPE.length} dossier(s) drainé(s), 0 littéral.\n` +
     `  Hors scope : ${remaining} restants — compté, pas ignoré.`,
 );

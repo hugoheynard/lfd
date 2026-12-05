@@ -26,6 +26,8 @@
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
+import { FAIL, OK, flag, lineAt } from "./lib/report.mjs";
+
 const ROOT = process.cwd();
 
 /**
@@ -39,23 +41,33 @@ const offenders = [];
 for (const app of CONTAINERIZED) {
   const path = join(ROOT, app.manifest);
   if (!existsSync(path)) {
-    console.error(`✗ Manifeste introuvable : ${app.manifest} (app renommée ou supprimée ?)`);
+    console.error(`\n${FAIL} deployed-app-files\n`);
+    // sans ligne : le manifeste lui-même est absent
+    flag({ file: app.manifest, message: "manifeste introuvable (app renommée ou supprimée ?)" });
     process.exit(1);
   }
-  const manifest = JSON.parse(readFileSync(path, "utf8"));
+  const text = readFileSync(path, "utf8");
+  const manifest = JSON.parse(text);
   if (manifest.files !== undefined) {
-    offenders.push(app);
+    const index = text.indexOf('"files":');
+    offenders.push({ ...app, line: index === -1 ? undefined : lineAt(text, index) });
   }
 }
 
 if (offenders.length === 0) {
-  console.log("✓ Aucune app conteneurisée ne restreint ce que `pnpm deploy` emporte.");
+  console.log(
+    `${OK} deployed-app-files : aucune app conteneurisée ne restreint ce que \`pnpm deploy\` emporte.`,
+  );
   process.exit(0);
 }
 
-console.error("✗ Champ `files` sur une app conteneurisée :\n");
+console.error(`\n${FAIL} deployed-app-files : champ \`files\` sur une app conteneurisée\n`);
 for (const app of offenders) {
-  console.error(`  ${app.manifest}`);
+  flag({
+    file: app.manifest,
+    line: app.line,
+    message: `${app.name} restreint ce que \`pnpm deploy\` emporte`,
+  });
 }
 console.error(
   "\n`pnpm deploy` ne copierait alors QUE les entrées listées. Les clients Prisma" +

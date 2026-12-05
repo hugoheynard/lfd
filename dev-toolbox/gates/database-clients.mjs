@@ -31,6 +31,8 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { FAIL, OK, flag } from "./lib/report.mjs";
+
 const SRC = "apps/lfd-api/src";
 
 /** Les seuls endroits qui construisent un client de base. */
@@ -82,7 +84,7 @@ export function clientsIn(raw) {
   return found.sort((a, b) => a.line - b.line);
 }
 
-/** Le verdict, pur. */
+/** Le verdict, pur : `[{ file, line, message }]`. */
 export function verdict(files) {
   const failures = [];
   for (const { path, source } of files) {
@@ -95,9 +97,11 @@ export function verdict(files) {
     }
     if (SKIPPED.some((pattern) => pattern.test(path))) continue;
     for (const { line, what } of clientsIn(source)) {
-      failures.push(
-        `${path}:${line}  ${what} — un client de base ne se construit que dans platform/database/ (ou l'écoute des estampilles)`,
-      );
+      failures.push({
+        file: path,
+        line,
+        message: `${what} — un client de base ne se construit que dans platform/database/ (ou l'écoute des estampilles)`,
+      });
     }
   }
   return failures;
@@ -122,8 +126,8 @@ function main() {
   }));
   const failures = verdict(files);
   if (failures.length > 0) {
-    console.error("\n✗ database-clients\n");
-    for (const failure of failures) console.error(`  ${failure}`);
+    console.error(`\n${FAIL} database-clients\n`);
+    for (const failure of failures) flag(failure);
     console.error(
       `\n  ${failures.length} écart(s). Passer par le client de platform/database/ ` +
         "(plan-l-ecoute-et-les-droits-du-staff.md, § 2.1).\n",
@@ -131,7 +135,7 @@ function main() {
     process.exit(1);
   }
   console.log(
-    `✓ database-clients : ${files.length} fichier(s) lus, aucun client de base hors de platform/database/ et de l'écoute.`,
+    `${OK} database-clients : ${files.length} fichier(s) lus, aucun client de base hors de platform/database/ et de l'écoute.`,
   );
 }
 

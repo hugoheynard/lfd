@@ -3,6 +3,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { piiKeys, verdict } from "../gates/mail-key-no-pii.mjs";
+import { located } from "../gates/lib/report.mjs";
+
+/** Un écart tel que la porte l'écrit : `chemin:ligne  message`. */
+const shown = (failure) => `${located(failure.file, failure.line)}  ${failure.message}`;
 
 const SENDER = (key) =>
   [
@@ -46,5 +50,8 @@ test("ignore : un fichier qui n'envoie pas d'e-mail, et les commentaires", () =>
 
 test("le verdict nomme le fichier, la ligne et la sortie", () => {
   const { failures } = verdict([{ path: "a.ts", source: SENDER("`x:${to}`") }]);
-  assert.match(failures[0], /^a\.ts:4 .*construite avec une adresse \(to\).*identifiant stable/);
+  assert.match(
+    shown(failures[0]),
+    /^a\.ts:4 .*construite avec une adresse \(to\).*identifiant stable/,
+  );
 });

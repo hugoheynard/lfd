@@ -35,6 +35,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { FAIL, OK, flag } from "./lib/report.mjs";
 import { withoutComments } from "./mail-through-block.mjs";
 
 const API_SRC = "apps/lfd-api/src";
@@ -121,26 +122,32 @@ function main() {
     const file = relative(root, path);
     const hits = violationsIn(readFileSync(path, "utf8"));
     if (ADMITTED.has(file)) {
-      if (hits.length === 0)
-        failures.push(
-          `${file} — inscrit dans ADMITTED mais ne journalise plus d'adresse : retirer l'entrée.`,
-        );
+      if (hits.length === 0) {
+        // sans ligne : entrée d'une liste admise devenue inutile, elle n'a pas d'endroit dans le code lu
+        failures.push({
+          file,
+          message: "inscrit dans ADMITTED mais ne journalise plus d'adresse : retirer l'entrée.",
+        });
+      }
       continue;
     }
     for (const { line, snippet } of hits) {
-      failures.push(
-        `${file}:${line} — le journal reçoit \`${snippet}\`, une adresse e-mail.\n` +
+      failures.push({
+        file,
+        line,
+        message:
+          `le journal reçoit \`${snippet}\`, une adresse e-mail.\n` +
           `    Un journal de production est gardé hors du registre RGPD : désigner la personne par son identifiant (compte, contact).`,
-      );
+      });
     }
   }
   if (failures.length > 0) {
-    console.error(`✗ log-no-email : ${failures.length} journal(aux) écrivent une adresse.\n`);
-    for (const f of failures) console.error(`  ${f}`);
+    console.error(`${FAIL} log-no-email : ${failures.length} journal(aux) écrivent une adresse.\n`);
+    for (const failure of failures) flag(failure);
     process.exit(1);
   }
   console.log(
-    `✓ log-no-email : aucun journal n'écrit d'adresse (${ADMITTED.size} fichiers de dev admis).`,
+    `${OK} log-no-email : aucun journal n'écrit d'adresse (${ADMITTED.size} fichiers de dev admis).`,
   );
 }
 

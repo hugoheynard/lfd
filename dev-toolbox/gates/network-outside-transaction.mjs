@@ -51,6 +51,8 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { FAIL, OK, flag } from "./lib/report.mjs";
+
 import { withoutComments } from "./mail-through-block.mjs";
 import {
   CLASS_FILE,
@@ -141,19 +143,20 @@ export function guards(raw) {
   return GUARD.test(withoutComments(raw));
 }
 
-/** Le message d'un adaptateur sans garde : où, quoi, et les deux sorties. */
+/** Le refus d'un adaptateur sans garde : où, quoi, et les deux sorties. */
 export function refusal(path, { line, name }) {
-  return [
-    `${path}:${line}  appel sortant (${name}) sans assertOutsideTransaction`,
+  const message = [
+    `appel sortant (${name}) sans assertOutsideTransaction`,
     "      pourquoi : un appel réseau dans une transaction tient verrous et connexion le temps du tiers, et un ROLLBACK le renie",
     '      sortie 1 : appelle assertOutsideTransaction("<ce qui est appelé>") en tête de chaque méthode qui touche le réseau ' +
       "(platform/database/outside-transaction.ts), avant le test « non configuré »",
     `      sortie 2 : inscris ce fichier dans ADMITTED ou DELEGATED (${SELF}) avec sa raison et la date, ` +
       "s'il ne peut pas s'exécuter dans une transaction ou si un autre fichier garde ses appels",
   ].join("\n");
+  return { file: path, line, message };
 }
 
-/** Le verdict, pur : ce qui échoue, et le relevé des adaptateurs. */
+/** Le verdict, pur : ce qui échoue (`{ file, line?, message }`), et le relevé des adaptateurs. */
 export function verdict(files, admitted, delegated, classes = null) {
   const failures = classes === null ? [] : classificationFailures(files, classes);
   const outbound = new Map();
@@ -172,17 +175,19 @@ export function verdict(files, admitted, delegated, classes = null) {
   }
   for (const path of [...Object.keys(admitted), ...Object.keys(delegated)]) {
     if (!outbound.has(path)) {
-      failures.push(
-        `${path}  inscrit dans ${SELF} mais ne fait plus d'appel sortant (ou disparu) — retire l'entrée`,
-      );
+      failures.push({
+        file: path,
+        message: `inscrit dans ${SELF} mais ne fait plus d'appel sortant (ou disparu) — retire l'entrée`,
+      });
     }
   }
   for (const [path, { guard }] of Object.entries(delegated)) {
     const source = bySource.get(guard);
     if (source === undefined || !guards(source)) {
-      failures.push(
-        `${path}  délégué à ${guard}, qui n'appelle pas assertOutsideTransaction (ou a disparu) — pose la garde là, ou ici`,
-      );
+      failures.push({
+        file: path,
+        message: `délégué à ${guard}, qui n'appelle pas assertOutsideTransaction (ou a disparu) — pose la garde là, ou ici`,
+      });
     }
   }
   return { failures, guarded, outbound: outbound.size };
@@ -215,8 +220,8 @@ function main() {
   const classes = JSON.parse(readFileSync(join(root, CLASS_FILE), "utf8")).packages;
   const { failures, guarded, outbound } = verdict(files, ADMITTED, DELEGATED, classes);
   if (failures.length > 0) {
-    console.error("\n✗ network-outside-transaction\n");
-    for (const failure of failures) console.error(`  ${failure}`);
+    console.error(`\n${FAIL} network-outside-transaction\n`);
+    for (const failure of failures) flag(failure);
     console.error(
       `\n  ${failures.length} écart(s). Aucun appel réseau dans une transaction : ` +
         "documentation/todos/todo-reseau-hors-transaction.md.\n",
@@ -224,7 +229,7 @@ function main() {
     process.exit(1);
   }
   console.log(
-    `✓ network-outside-transaction : ${files.length} fichier(s) lus, ${outbound} font un appel sortant — ` +
+    `${OK} network-outside-transaction : ${files.length} fichier(s) lus, ${outbound} font un appel sortant — ` +
       `${guarded.length} gardés, ${Object.keys(DELEGATED).length} délégués, ${Object.keys(ADMITTED).length} admis ; ${Object.keys(classes).length} paquet(s) classés.`,
   );
 }

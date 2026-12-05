@@ -27,7 +27,9 @@ test("un autre contrôleur qui la pose échoue, avec son fichier", () => {
     { path: "apps/lfd-api/src/lafoliecoffee/orders/http/orders.controller.ts", source: USE },
   ]);
   assert.equal(failures.length, 1);
-  assert.match(failures[0], /orders\.controller\.ts:1 {2}nomme ExportReaderKeyGuard/);
+  assert.match(failures[0]?.file ?? "", /orders\.controller\.ts$/);
+  assert.equal(failures[0]?.line, 1);
+  assert.match(failures[0]?.message ?? "", /nomme ExportReaderKeyGuard/);
 });
 
 test("le module qui en ferait une garde globale échoue", () => {
@@ -38,5 +40,5 @@ test("le module qui en ferait une garde globale échoue", () => {
     },
   ]);
   assert.equal(failures.length, 1);
-  assert.match(failures[0], /APP_GUARD/);
+  assert.match(failures[0]?.message ?? "", /APP_GUARD/);
 });

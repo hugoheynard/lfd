@@ -36,6 +36,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { drawnKeysOf, writeCallsOf } from "./front-intent-keys-calls.mjs";
+import { FAIL, OK, flag } from "./lib/report.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const FRONTS = ["apps/lfd-backoffice-frontend/src", "apps/lfc-ecommerce-frontend/src"];
@@ -106,18 +107,29 @@ export function verdict(faults, admitted) {
       seen.add(key);
       continue;
     }
-    failures.push(
-      fault.kind === "unkeyed"
-        ? `${fault.file}:${fault.line} — ${fault.detail} est « par intention » : passer la clé par intentOptions(intents.keyFor(sujet)) d'une GestureIntents`
-        : `${fault.file}:${fault.line} — clé d'intention tirée au hasard hors de la brique : la demander à une GestureIntents (keyFor/done)`,
-    );
+    failures.push({
+      file: fault.file,
+      line: fault.line,
+      message:
+        fault.kind === "unkeyed"
+          ? `${fault.detail} est « par intention » : passer la clé par intentOptions(intents.keyFor(sujet)) d'une GestureIntents`
+          : "clé d'intention tirée au hasard hors de la brique : la demander à une GestureIntents (keyFor/done)",
+    });
   }
   for (const entry of admitted) {
-    const where = `${ADMITTED_FILE} : ${entry.file} ${entry.kind} ${entry.detail}`;
+    const where = `${entry.file} ${entry.kind} ${entry.detail}`;
     if (!entry.reason?.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(entry.since ?? "")) {
-      failures.push(`${where} — une entrée admise porte sa raison et sa date (since)`);
+      // sans ligne : entrée d'un fichier JSON, désignée par son écart
+      failures.push({
+        file: ADMITTED_FILE,
+        message: `${where} — une entrée admise porte sa raison et sa date (since)`,
+      });
     } else if (!seen.has(admittedKey(entry))) {
-      failures.push(`${where} — ne désigne plus aucun écart : l'en retirer`);
+      // sans ligne : entrée d'une liste admise devenue inutile, désignée par son écart
+      failures.push({
+        file: ADMITTED_FILE,
+        message: `${where} — ne désigne plus aucun écart : l'en retirer`,
+      });
     }
   }
   return { failures, admitted: admitted.length };
@@ -155,8 +167,8 @@ function main() {
   const admitted = JSON.parse(readFileSync(join(ROOT, ADMITTED_FILE), "utf8")).admitted;
   const result = verdict(faults, admitted);
   if (result.failures.length > 0) {
-    console.error("\n✗ front-intent-keys\n");
-    for (const failure of result.failures) console.error(`  ${failure}`);
+    console.error(`\n${FAIL} front-intent-keys\n`);
+    for (const failure of result.failures) flag(failure);
     console.error(
       `\n  ${result.failures.length} faute(s). Doc : documentation/ops/l-idempotence-des-ecritures.md (§ 8, J5)\n`,
     );
@@ -164,7 +176,7 @@ function main() {
   }
   const intent = routes.filter((route) => route.case === "intent").length;
   console.log(
-    `✓ front-intent-keys : les appels des écrans vers les ${intent} route(s) « par intention » passent la clé d'une GestureIntents.\n` +
+    `${OK} front-intent-keys : les appels des écrans vers les ${intent} route(s) « par intention » passent la clé d'une GestureIntents.\n` +
       `  Écarts admis (${ADMITTED_FILE}) : ${result.admitted} — comptés, pas ignorés.`,
   );
 }

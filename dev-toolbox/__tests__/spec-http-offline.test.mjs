@@ -30,7 +30,11 @@ test("un fichier neuf échoue, une entrée admise propre ou disparue aussi", () 
     admitted,
   );
   assert.equal(failures.length, 3);
-  assert.match(failures[0], /^b\.spec\.ts .*ne fournit plus/);
-  assert.match(failures[1], /^c\.spec\.ts:2 /);
-  assert.match(failures[2], /^z\.spec\.ts .*introuvable/);
+  assert.equal(failures[0].file, "b.spec.ts");
+  assert.equal(failures[0].line, undefined);
+  assert.match(failures[0].message, /ne fournit plus/);
+  assert.equal(failures[1].file, "c.spec.ts");
+  assert.equal(failures[1].line, 2);
+  assert.equal(failures[2].file, "z.spec.ts");
+  assert.match(failures[2].message, /introuvable/);
 });

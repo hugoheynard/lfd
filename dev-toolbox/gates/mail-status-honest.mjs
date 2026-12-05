@@ -52,6 +52,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { FAIL, OK, flag } from "./lib/report.mjs";
 import { withoutComments } from "./mail-through-block.mjs";
 
 const API = "apps/lfd-api/src";
@@ -225,28 +226,37 @@ export function verdict(files, debt) {
     if (!inScope(path)) continue;
     for (const field of stageFields(source)) {
       const lie = dishonesty(field);
-      if (lie !== null) failures.push(`${path}:${field.line}  « ${field.name} » ${lie}`);
+      if (lie !== null) {
+        failures.push({ file: path, line: field.line, message: `« ${field.name} » ${lie}` });
+      }
       if (OLD_NAMES.includes(field.name)) counts.set(path, (counts.get(path) ?? 0) + 1);
     }
   }
   for (const [path, count] of counts) {
     const allowed = debt[path]?.count ?? 0;
     if (count > allowed) {
-      failures.push(
-        `${path}  ${count} champ(s) à l'ancien nom (${OLD_NAMES.join(", ")}) pour ${allowed} admis — ` +
+      // sans ligne : le compte de dette se tient par fichier, pas par champ
+      failures.push({
+        file: path,
+        message:
+          `${count} champ(s) à l'ancien nom (${OLD_NAMES.join(", ")}) pour ${allowed} admis — ` +
           "nomme l'étape : mailRequested (mail.send), mailAccepted (sendAndAwaitReceipt), mailDelivered (le suivi)",
-      );
+      });
     } else if (count < allowed) {
-      failures.push(
-        `${path}  ${count} champ(s) à l'ancien nom, ${allowed} inscrits — abaisse le compte dans DEBT (${SELF})`,
-      );
+      // sans ligne : le compte de dette se tient par fichier, pas par champ
+      failures.push({
+        file: path,
+        message: `${count} champ(s) à l'ancien nom, ${allowed} inscrits — abaisse le compte dans DEBT (${SELF})`,
+      });
     }
   }
   for (const path of Object.keys(debt)) {
     if (!counts.has(path)) {
-      failures.push(
-        `${path}  inscrit dans DEBT mais n'a plus d'ancien nom (ou a disparu) — retire-le de DEBT`,
-      );
+      // sans ligne : entrée de dette devenue inutile, elle n'a pas d'endroit dans le code lu
+      failures.push({
+        file: path,
+        message: "inscrit dans DEBT mais n'a plus d'ancien nom (ou a disparu) — retire-le de DEBT",
+      });
     }
   }
   const remaining = [...counts.values()].reduce((sum, count) => sum + count, 0);
@@ -274,8 +284,8 @@ function main() {
     }));
   const { failures, remaining, files: indebted } = verdict(files, DEBT);
   if (failures.length > 0) {
-    console.error("\n✗ mail-status-honest\n");
-    for (const failure of failures) console.error(`  ${failure}`);
+    console.error(`\n${FAIL} mail-status-honest\n`);
+    for (const failure of failures) flag(failure);
     console.error(
       `\n  ${failures.length} écart(s). Un champ qui dit qu'un e-mail est parti nomme son étape ` +
         "(le-suivi-des-e-mails.md, T4).\n",
@@ -283,7 +293,7 @@ function main() {
     process.exit(1);
   }
   console.log(
-    `✓ mail-status-honest : aucun champ d'e-mail tiré du réglage ni d'une simple demande ; ` +
+    `${OK} mail-status-honest : aucun champ d'e-mail tiré du réglage ni d'une simple demande ; ` +
       `dette : ${remaining} champ(s) à l'ancien nom dans ${indebted} fichier(s), qui ne peut que décroître.`,
   );
 }

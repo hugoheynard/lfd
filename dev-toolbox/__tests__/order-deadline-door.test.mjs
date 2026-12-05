@@ -40,6 +40,10 @@ test("le juge est admis, un fichier neuf échoue, une dette propre aussi", () =>
   const { failures, remaining } = verdict(files, ["apps/lfd-api/src/propre.ts"], ADMITTED);
   assert.equal(remaining.length, 0);
   assert.equal(failures.length, 2);
-  assert.match(failures[0], /neuf\.ts:1 {2}importe order-cutoff-guard/);
-  assert.match(failures[1], /propre\.ts {2}inscrit en dette mais propre/);
+  assert.equal(failures[0]?.file, "apps/lfd-api/src/neuf.ts");
+  assert.equal(failures[0]?.line, 1);
+  assert.match(failures[0]?.message ?? "", /importe order-cutoff-guard/);
+  assert.match(failures[1]?.file ?? "", /propre\.ts$/);
+  assert.equal(failures[1]?.line, undefined);
+  assert.match(failures[1]?.message ?? "", /inscrit en dette mais propre/);
 });

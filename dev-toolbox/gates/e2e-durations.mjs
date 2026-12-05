@@ -18,6 +18,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { FAIL, OK, flag, lineAt } from "./lib/report.mjs";
+
 const SUITES_DIR = join("apps", "lfd-api", "test");
 const DURATIONS = join(SUITES_DIR, "e2e-durations.json");
 
@@ -27,13 +29,17 @@ const suites = readdirSync(SUITES_DIR)
   .sort();
 
 let durations;
+let durationsText = "";
 try {
-  durations = JSON.parse(readFileSync(DURATIONS, "utf8"));
+  durationsText = readFileSync(DURATIONS, "utf8");
+  durations = JSON.parse(durationsText);
 } catch (cause) {
-  console.error(
-    `\n✗ ${DURATIONS} illisible ou absent.\n`,
-    cause instanceof Error ? cause.message : "",
-  );
+  console.error(`\n${FAIL} e2e-durations\n`);
+  // sans ligne : le fichier est absent ou ne se lit pas en JSON
+  flag({
+    file: DURATIONS,
+    message: `illisible ou absent — ${cause instanceof Error ? cause.message : ""}`,
+  });
   process.exit(1);
 }
 
@@ -44,15 +50,20 @@ const missing = suites.filter((suite) => !(suite in durations));
 const ghosts = Object.keys(durations).filter((suite) => !suites.includes(suite));
 
 if (missing.length > 0 || ghosts.length > 0) {
-  console.error("\n✗ Le fichier des durées e2e ne colle plus aux suites :\n");
+  console.error(`\n${FAIL} e2e-durations — le fichier des durées ne colle plus aux suites\n`);
   for (const suite of missing) {
-    console.error(`  + ${suite}  (nouvelle, jamais mesurée)`);
+    // sans ligne : la suite entière manque au fichier des durées
+    flag({ file: join("apps", "lfd-api", suite), message: "nouvelle, jamais mesurée" });
   }
   for (const suite of ghosts) {
-    console.error(`  - ${suite}  (mesurée, mais le fichier n'existe plus)`);
+    flag({
+      file: DURATIONS,
+      line: lineAt(durationsText, durationsText.indexOf(JSON.stringify(suite))),
+      message: `${suite} mesurée, mais le fichier n'existe plus`,
+    });
   }
   console.error("\n  pnpm tool e2e:durations-from-ci   (depuis le dernier run CI vert de dev)\n");
   process.exit(1);
 }
 
-console.log(`✓ e2e-durations : les ${String(suites.length)} suites ont leur durée`);
+console.log(`${OK} e2e-durations : les ${String(suites.length)} suites ont leur durée`);

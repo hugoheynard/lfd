@@ -25,6 +25,8 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { FAIL, OK, flag, lineAt } from "./lib/report.mjs";
+
 export const REGISTRY = "apps/lfd-api/src/platform/config/card-accounts.ts";
 export const MIGRATIONS = "apps/lfd-api/prisma/migrations";
 export const CONSTRAINT = "card_payment_account_known";
@@ -100,34 +102,45 @@ export function latestCheck(root) {
   return latest;
 }
 
+/**
+ * La ligne du registre qu'un écart concerne : celle du compte nommé s'il y
+ * est, sinon celle de `CARD_ACCOUNTS`, où il faut l'ajouter.
+ */
+function registryLine(source, problem) {
+  const name = /« ([^»]+) »/u.exec(problem)?.[1];
+  const at = name === undefined ? -1 : source.indexOf(`name: "${name}"`);
+  return lineAt(source, at === -1 ? source.indexOf("export const CARD_ACCOUNTS") : at);
+}
+
 function main() {
   const root = fileURLToPath(new URL("../..", import.meta.url));
-  const registry = registryAccounts(readFileSync(join(root, REGISTRY), "utf8"));
+  const registrySource = readFileSync(join(root, REGISTRY), "utf8");
+  const registry = registryAccounts(registrySource);
   if (registry === null) {
-    console.error(
-      `✗ card-accounts : \`export const CARD_ACCOUNTS = [ … ] as const;\` introuvable dans ${REGISTRY}.`,
-    );
+    console.error(`${FAIL} card-accounts\n`);
+    // sans ligne : c'est la déclaration elle-même qui manque au fichier
+    flag({ file: REGISTRY, message: "`export const CARD_ACCOUNTS = [ … ] as const;` introuvable" });
     process.exit(1);
   }
   const check = latestCheck(root);
   if (check === null) {
-    console.error(
-      `✗ card-accounts : aucune migration ne pose le CHECK ${CONSTRAINT} (${MIGRATIONS}).`,
-    );
+    console.error(`${FAIL} card-accounts\n`);
+    // sans ligne : aucune migration ne porte le CHECK, il n'y a pas d'endroit à montrer
+    flag({ file: MIGRATIONS, message: `aucune migration ne pose le CHECK ${CONSTRAINT}` });
     process.exit(1);
   }
   const problems = accountDrift(registry, check.accounts);
   if (problems.length > 0) {
     console.error(
-      `✗ card-accounts : le registre (${REGISTRY}) et le CHECK de ${check.migration} divergent.\n`,
+      `${FAIL} card-accounts : le registre (${REGISTRY}) et le CHECK de ${check.migration} divergent.\n`,
     );
     for (const problem of problems) {
-      console.error(`  ${problem}`);
+      flag({ file: REGISTRY, line: registryLine(registrySource, problem), message: problem });
     }
     process.exit(1);
   }
   console.log(
-    `✓ card-accounts : ${registry.length} compte(s) — le registre et le CHECK de ${check.migration} s'accordent.`,
+    `${OK} card-accounts : ${registry.length} compte(s) — le registre et le CHECK de ${check.migration} s'accordent.`,
   );
 }
 

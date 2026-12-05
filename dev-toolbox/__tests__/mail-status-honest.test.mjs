@@ -3,9 +3,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { DEBT, inScope, stageFields, verdict } from "../gates/mail-status-honest.mjs";
+import { located } from "../gates/lib/report.mjs";
 
 const PATH = "apps/lfd-api/src/lafoliecoffee/x/application/open.handler.ts";
-const run = (source, debt = {}, path = PATH) => verdict([{ path, source }], debt).failures;
+/** Un écart tel que la porte l'écrit : `chemin:ligne  message`. */
+const shown = (failure) => `${located(failure.file, failure.line)}  ${failure.message}`;
+const run = (source, debt = {}, path = PATH) =>
+  verdict([{ path, source }], debt).failures.map(shown);
 
 test("admet : un champ qui nomme l'étape acceptée, tiré du reçu", () => {
   assert.deepEqual(

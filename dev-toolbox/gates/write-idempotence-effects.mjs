@@ -139,20 +139,27 @@ export function natureFailures(routes, resolveHandler, exceptions) {
     const said = effects
       .map(({ handler, effect }) => `${handler.name} ${effectWords(effect)}`)
       .join(", ");
-    failures.push(
-      `${route.file}:${route.line}  ${route.method} — POST @Idempotent dont le handler ${said} : ` +
+    failures.push({
+      file: route.file,
+      line: route.line,
+      message:
+        `${route.method} — POST @Idempotent dont le handler ${said} : ` +
         `un rejeu le refait. @IntentKey() et runSealed, ou une exception datée dans ${EXCEPTIONS_FILE} qui nomme la clé métier`,
-    );
+    });
   }
   for (const entry of exceptions) {
     if (!isValidException(entry)) {
-      failures.push(
-        `${EXCEPTIONS_FILE}  ${entry.route ?? "?"} — exception sans raison ou sans date vérifiée (AAAA-MM-JJ)`,
-      );
+      // sans ligne : entrée d'un fichier JSON, désignée par sa route
+      failures.push({
+        file: EXCEPTIONS_FILE,
+        message: `${entry.route ?? "?"} — exception sans raison ou sans date vérifiée (AAAA-MM-JJ)`,
+      });
     } else if (!offending.has(entry.route)) {
-      failures.push(
-        `${EXCEPTIONS_FILE}  ${entry.route} — exception qui ne désigne plus un POST « par nature » à effet : l'en retirer`,
-      );
+      // sans ligne : entrée d'une liste admise devenue inutile, désignée par sa route
+      failures.push({
+        file: EXCEPTIONS_FILE,
+        message: `${entry.route} — exception qui ne désigne plus un POST « par nature » à effet : l'en retirer`,
+      });
     }
   }
   return failures;

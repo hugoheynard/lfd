@@ -46,6 +46,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { FAIL, OK, flag, lineAt } from "./lib/report.mjs";
+
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const B2B = join(ROOT, "apps", "lfd-api", "src", "lafoliecoffee");
 const DOMAIN = join(B2B, "pricing", "domain");
@@ -61,8 +63,9 @@ const MATERIALS = join(DOMAIN, "pricing-materials.ts");
 const EXEMPT = new Map();
 
 const source = readFileSync(MATERIALS, "utf8");
+const blockStart = source.indexOf("export interface PricingMaterials {");
 const block = source.slice(
-  source.indexOf("export interface PricingMaterials {"),
+  blockStart,
   source.indexOf("\n}", source.indexOf("export interface PricingMaterials {")),
 );
 
@@ -71,17 +74,18 @@ const block = source.slice(
 // `readonly mercuriale: CompanyMercuriale | null;` → "CompanyMercuriale"
 const FIELD = /readonly\s+(\w+)\s*:\s*([^;]+);/g;
 const families = [];
-for (const [, field, declared] of block.matchAll(FIELD)) {
+for (const match of block.matchAll(FIELD)) {
+  const [, field, declared] = match;
   const type = declared
     .replace(/ScopeIndex<([^>]+)>/, "$1")
     .replace(/readonly\s+([\w]+)\[\]/, "$1")
     .replace(/\s*\|\s*null/, "")
     .trim();
-  families.push({ field, type });
+  families.push({ field, type, line: lineAt(source, blockStart + match.index) });
 }
 
 if (families.length === 0) {
-  console.error("\n✗ dated-decisions : aucun matériau lu — la forme a changé.\n");
+  console.error(`\n${FAIL} dated-decisions : aucun matériau lu — la forme a changé.\n`);
   process.exit(1);
 }
 
@@ -97,7 +101,7 @@ const COMPANIONS = {
 };
 
 const undated = [];
-for (const { field, type } of families) {
+for (const { field, type, line } of families) {
   if (EXEMPT.has(field)) {
     continue;
   }
@@ -107,9 +111,9 @@ for (const { field, type } of families) {
   // qu'à contourner.
   const declaring = declaringFile(type);
   if (declaring === null) {
-    undated.push([field, type, "déclaration introuvable sous domain/"]);
+    undated.push({ field, type, line, why: "déclaration introuvable sous domain/" });
   } else if (!/readonly\s+validFrom\s*:/.test(declaring)) {
-    undated.push([field, type, "aucune fenêtre"]);
+    undated.push({ field, type, line, why: "aucune fenêtre" });
   }
 }
 
@@ -168,9 +172,9 @@ function declaringFile(type) {
 }
 
 if (undated.length > 0) {
-  console.error("\n✗ dated-decisions\n");
-  for (const [field, type, why] of undated) {
-    console.error(`  PricingMaterials.${field} → ${type} : ${why}`);
+  console.error(`\n${FAIL} dated-decisions\n`);
+  for (const { field, type, line, why } of undated) {
+    flag({ file: MATERIALS, line, message: `PricingMaterials.${field} → ${type} : ${why}` });
   }
   console.error(
     "\n  Une décision qui entre dans la résolution doit porter `validFrom` (et\n" +
@@ -182,6 +186,6 @@ if (undated.length > 0) {
 }
 
 console.log(
-  `✓ dated-decisions : les ${String(families.length)} familles de la résolution portent\n` +
+  `${OK} dated-decisions : les ${String(families.length)} familles de la résolution portent\n` +
     `  leur fenêtre — ${families.map((f) => f.type).join(", ")}.`,
 );

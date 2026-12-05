@@ -7,8 +7,18 @@ import {
   DELEGATED,
   firstOutbound,
   guards,
-  verdict,
+  verdict as rawVerdict,
 } from "../gates/network-outside-transaction.mjs";
+import { located } from "../gates/lib/report.mjs";
+
+/** Les échecs tels que `flag()` les écrit : `chemin:ligne  message`. */
+function verdict(...args) {
+  const result = rawVerdict(...args);
+  const failures = result.failures.map(
+    ({ file, line, message }) => `${located(file, line)}  ${message}`,
+  );
+  return { ...result, failures };
+}
 
 const PATH = "apps/lfd-api/src/lafoliecoffee/x/infrastructure/thing.client.ts";
 const UNGUARDED = [
@@ -132,7 +142,7 @@ test("classement : un paquet non classé échoue avec fichier:ligne", () => {
   assert.equal(failures.length, 1);
   assert.match(
     failures[0],
-    /nouvelle dépendance `twilio` importée par .*thing\.client\.ts:2 : classe-la `network` ou `local` dans lint\/dependency-network-class\.json/,
+    /thing\.client\.ts:2 {2}nouvelle dépendance `twilio` importée : classe-la `network` ou `local` dans lint\/dependency-network-class\.json/,
   );
 });
 

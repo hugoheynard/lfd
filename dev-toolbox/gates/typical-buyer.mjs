@@ -30,6 +30,8 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
+import { FAIL, OK, flag, lineAt } from "./lib/report.mjs";
+
 const ROOT = process.cwd();
 const SCAN_ROOT = "apps/lfd-api/src";
 const SKIP_DIRS = new Set(["node_modules", "dist", "client", "coverage", ".turbo", "__tests__"]);
@@ -56,7 +58,8 @@ const GUARDED = [
 
 /** Commentaires retirés : une porte qui lit la PROSE ne garde rien. */
 function withoutComments(source) {
-  return source.replace(/\/\*[\s\S]*?\*\//gu, "").replace(/^\s*\/\/.*$/gmu, "");
+  const blank = (text) => text.replace(/[^\n]/gu, " ");
+  return source.replace(/\/\*[\s\S]*?\*\//gu, blank).replace(/^\s*\/\/.*$/gmu, blank);
 }
 
 /**
@@ -69,20 +72,20 @@ export function valueImports(source) {
   const statics = /^\s*(import|export)\s+(type\s+)?([\s\S]*?)\s*from\s*["']([^"']+)["']/gmu;
   for (const match of code.matchAll(statics)) {
     if (match[2] === undefined) {
-      found.push(match[4]);
+      found.push({ specifier: match[4], line: lineAt(code, match.index + match[0].search(/\S/u)) });
     }
   }
   for (const match of code.matchAll(/\bimport\(\s*["']([^"']+)["']\s*\)/gu)) {
-    found.push(match[1]);
+    found.push({ specifier: match[1], line: lineAt(code, match.index) });
   }
   return found;
 }
 
 /** Les violations d'un fichier : `[{ guarded, specifier }]`. */
 export function violationsOf(rel, source) {
-  return valueImports(source).flatMap((specifier) =>
+  return valueImports(source).flatMap(({ specifier, line }) =>
     GUARDED.filter((guard) => guard.module.test(specifier) && !guard.admits(rel)).map(
-      (guarded) => ({ guarded, specifier }),
+      (guarded) => ({ guarded, specifier, line }),
     ),
   );
 }
@@ -119,7 +122,9 @@ function selfCheck() {
     ([rel, source, expected]) => violationsOf(rel, source).length !== expected,
   );
   if (broken.length > 0) {
-    console.error(`✗ typical-buyer : le détecteur se trompe sur ${broken.length} cas témoin(s) :`);
+    console.error(
+      `${FAIL} typical-buyer : le détecteur se trompe sur ${broken.length} cas témoin(s) :`,
+    );
     for (const [rel, source] of broken) {
       console.error(`    ${rel} ← ${source}`);
     }
@@ -143,13 +148,15 @@ selfCheck();
 
 const root = join(ROOT, SCAN_ROOT);
 if (!statSync(root, { throwIfNoEntry: false })?.isDirectory()) {
-  console.error(`✗ typical-buyer : ${SCAN_ROOT} introuvable.`);
+  console.error(`${FAIL} typical-buyer\n`);
+  // sans ligne : c'est le dossier lu qui manque
+  flag({ file: SCAN_ROOT, message: "introuvable" });
   process.exit(1);
 }
 if (!statSync(join(ROOT, FACTORY), { throwIfNoEntry: false })?.isFile()) {
-  console.error(
-    `✗ typical-buyer : la fabrique ${FACTORY} a disparu — la porte ne garde plus rien.`,
-  );
+  console.error(`${FAIL} typical-buyer\n`);
+  // sans ligne : c'est le fichier gardé qui manque
+  flag({ file: FACTORY, message: "la fabrique a disparu — la porte ne garde plus rien" });
   process.exit(1);
 }
 
@@ -159,10 +166,13 @@ const offenders = sourceFiles(root).flatMap((file) => {
 });
 
 if (offenders.length > 0) {
-  for (const { rel, guarded } of offenders) {
-    console.error(
-      `✗ ${rel}\n    importe en valeur ${guarded.name} ; seul(e) ${guarded.door} le peut.`,
-    );
+  console.error(`\n${FAIL} typical-buyer\n`);
+  for (const { rel, guarded, line } of offenders) {
+    flag({
+      file: rel,
+      line,
+      message: `importe en valeur ${guarded.name} ; seul(e) ${guarded.door} le peut.`,
+    });
   }
   console.error(
     "\n  Un pro type est une société qui n'existe pas : fabriqué hors de l'export staff,\n" +
@@ -172,4 +182,6 @@ if (offenders.length > 0) {
   process.exit(1);
 }
 
-console.log("✓ typical-buyer : le pro type ne se fabrique que dans l'export de la grille de prix.");
+console.log(
+  `${OK} typical-buyer : le pro type ne se fabrique que dans l'export de la grille de prix.`,
+);

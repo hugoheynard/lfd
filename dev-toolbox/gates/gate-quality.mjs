@@ -21,8 +21,8 @@
  *    inutile, un fichier manquant) le dit sur la ligne qui précède l'appel :
  *    `// sans ligne : <raison>`.
  *
- * 2 et 3 partent d'une dette comptée (`gate-quality-debt.json`) qui ne peut
- * que décroître : une porte en règle qui reste inscrite échoue aussi.
+ * Il n'y a pas de dette : toutes les portes sont au format, et une porte
+ * neuve naît au format ou échoue.
  *
  * Usage : `pnpm gate gate-quality`.
  */
@@ -34,7 +34,6 @@ import { FAIL, OK, flag, lineAt } from "./lib/report.mjs";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const HERE = fileURLToPath(new URL(".", import.meta.url));
-const DEBT_FILE = "dev-toolbox/gates/gate-quality-debt.json";
 
 /** Écrits par leur code : la porte ne doit pas se refuser elle-même. */
 export const FOREIGN_SYMBOLS = ["\u2716", "\u274C", "\u2705", "\u2714"];
@@ -95,33 +94,16 @@ export function usesReport(source) {
 }
 
 /**
- * Le verdict. `gates` : le catalogue ; `sources` : `Map<script, texte>` ;
- * `debt` : `{ doc: [noms], flag: [noms] }`. Rend `[{ file, line?, message }]`.
+ * Le verdict. `gates` : le catalogue ; `sources` : `Map<script, texte>`.
+ * Rend `[{ file, line?, message }]`.
  */
-export function verdict(gates, sources, debt) {
+export function verdict(gates, sources) {
   const failures = [];
-  const docDebt = new Set(debt.doc ?? []);
-  const flagDebt = new Set(debt.flag ?? []);
-  const names = new Set(gates.map((gate) => gate.name));
-  for (const name of [...docDebt, ...flagDebt]) {
-    if (!names.has(name)) {
-      failures.push({
-        file: DEBT_FILE,
-        message: `« ${name} » n'est plus une porte : la retirer de la dette`,
-      });
-    }
-  }
   for (const gate of gates) {
-    if (gate.doc === undefined && !docDebt.has(gate.name)) {
+    if (gate.doc === undefined) {
       failures.push({
         file: "lint/lint-backend.json",
         message: `${gate.name} : sans \`doc\` — nommer la doc qui fonde la règle`,
-      });
-    }
-    if (gate.doc !== undefined && docDebt.has(gate.name)) {
-      failures.push({
-        file: DEBT_FILE,
-        message: `${gate.name} a sa \`doc\` : la retirer de la dette « doc »`,
       });
     }
     if (gate.script === undefined) continue;
@@ -133,18 +115,11 @@ export function verdict(gates, sources, debt) {
         message: `symbole ${symbol} — ✗ et ✓ seulement (FAIL, OK de lib/report.mjs)`,
       });
     }
-    const reports = usesReport(source);
-    if (!reports && !flagDebt.has(gate.name)) {
+    if (!usesReport(source)) {
       failures.push({
         file: gate.script,
         message:
           "ne signale pas par flag() de ./lib/report.mjs : pas d'endroit cliquable ni d'annotation CI",
-      });
-    }
-    if (reports && flagDebt.has(gate.name)) {
-      failures.push({
-        file: DEBT_FILE,
-        message: `${gate.name} signale par flag() : la retirer de la dette « flag »`,
       });
     }
     for (const call of flagCalls(source)) {
@@ -177,25 +152,22 @@ function libFailures() {
 
 function main() {
   const gates = JSON.parse(readFileSync(join(ROOT, "lint/lint-backend.json"), "utf8")).gates;
-  const debt = JSON.parse(readFileSync(join(ROOT, DEBT_FILE), "utf8"));
   const sources = new Map();
   for (const gate of gates) {
     if (gate.script !== undefined)
       sources.set(gate.script, readFileSync(join(ROOT, gate.script), "utf8"));
   }
-  const failures = [...verdict(gates, sources, debt), ...libFailures()];
+  const failures = [...verdict(gates, sources), ...libFailures()];
   if (failures.length > 0) {
     console.error(
       `\n${FAIL} gate-quality — une porte rouge doit dire où, au même format partout\n`,
     );
-    // sans ligne : la ligne vient de la violation, absente pour une entrée de catalogue ou de dette
+    // sans ligne : la ligne vient de la violation, absente pour une entrée du catalogue
     for (const failure of failures) flag(failure);
     process.exit(1);
   }
-  const docCount = (debt.doc ?? []).length;
-  const flagCount = (debt.flag ?? []).length;
   console.log(
-    `${OK} gate-quality : ${gates.length} portes lues — dette : ${docCount} sans doc, ${flagCount} sans flag(), en baisse seulement`,
+    `${OK} gate-quality : les ${gates.length} portes disent où, avec une doc, au même format`,
   );
 }
 

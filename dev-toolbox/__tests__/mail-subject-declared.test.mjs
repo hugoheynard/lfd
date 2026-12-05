@@ -3,6 +3,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { callsOf, verdict } from "../gates/mail-subject-declared.mjs";
+import { located } from "../gates/lib/report.mjs";
+
+/** Un écart tel que la porte l'écrit : `chemin:ligne  message`. */
+const shown = (failure) => `${located(failure.file, failure.line)}  ${failure.message}`;
 
 const PATH = "apps/lfd-api/src/lafoliecoffee/orders/application/services/x.ts";
 const NONE = new Map();
@@ -43,21 +47,21 @@ test("admet : `subjects: []` dit qu'une demande n'a pas d'objet", () => {
 test("refuse : une demande sans `subjects` — une clé imbriquée dans `data` ne compte pas", () => {
   const { failures } = verdict([{ path: PATH, source: sender(WITHOUT_SUBJECTS) }], NONE, NO_DEBT);
   assert.equal(failures.length, 1);
-  assert.match(failures[0], /x\.ts:4 {2}mail\.send : demande sans `subjects`/);
+  assert.match(shown(failures[0]), /x\.ts:4 {2}mail\.send : demande sans `subjects`/);
 });
 
 test("refuse : un objet étalé, même s'il porte `subjects` à côté", () => {
   const source = sender(`{ ...demand, subjects: [] }`);
   const { failures } = verdict([{ path: PATH, source }], NONE, NO_DEBT);
   assert.equal(failures.length, 1);
-  assert.match(failures[0], /objet étalé/);
+  assert.match(shown(failures[0]), /objet étalé/);
 });
 
 test("refuse : une demande passée par variable, aux deux gestes", () => {
   const source = sender("demand", "sendAndAwaitReceipt");
   const { failures } = verdict([{ path: PATH, source }], NONE, NO_DEBT);
   assert.equal(failures.length, 1);
-  assert.match(failures[0], /mail\.sendAndAwaitReceipt : argument passé par variable/);
+  assert.match(shown(failures[0]), /mail\.sendAndAwaitReceipt : argument passé par variable/);
 });
 
 test("repère par l'injection : une enveloppe positionnelle d'un service métier n'est pas lue, la porte l'est", () => {
@@ -75,7 +79,7 @@ test("repère par l'injection : une enveloppe positionnelle d'un service métier
   const { failures } = verdict(files, NONE, NO_DEBT);
   assert.equal(failures.length, 1);
   assert.match(
-    failures[0],
+    shown(failures[0]),
     /^apps\/lfd-api\/src\/lafoliecoffee\/orders\/application\/services\/x\.ts:4/,
   );
 });
@@ -116,8 +120,8 @@ test("dette : un inscrit nettoyé échoue, un inscrit disparu aussi", () => {
     new Set([PATH, gone]),
   );
   assert.equal(failures.length, 2);
-  assert.match(failures[0], /retire-le de DEBT/);
-  assert.match(failures[1], /gone\.ts {2}inscrit en dette mais n'injecte plus/);
+  assert.match(shown(failures[0]), /retire-le de DEBT/);
+  assert.match(shown(failures[1]), /gone\.ts {2}inscrit en dette mais n'injecte plus/);
 });
 
 test("admis : sans sujet avec sa raison ; une entrée qui n'injecte plus la porte échoue", () => {
@@ -128,5 +132,5 @@ test("admis : sans sujet avec sa raison ; une entrée qui n'injecte plus la port
   );
   const { failures } = verdict([{ path: PATH, source: "export const x = 1;" }], admitted, NO_DEBT);
   assert.equal(failures.length, 1);
-  assert.match(failures[0], /retire-le d'ADMITTED/);
+  assert.match(shown(failures[0]), /retire-le d'ADMITTED/);
 });

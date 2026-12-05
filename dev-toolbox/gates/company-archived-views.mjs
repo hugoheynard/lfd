@@ -36,6 +36,8 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { FAIL, OK, flag } from "./lib/report.mjs";
+
 const ROOT = process.cwd();
 const SCAN = join("apps", "lfd-api", "src");
 const SKIP_DIRS = new Set(["node_modules", "client", "__tests__"]);
@@ -279,7 +281,8 @@ export function unnamedCalls(files) {
       const where = topLevelWhere(args);
       if (!NAMES_ARCHIVE.some((name) => where.includes(name))) {
         const line = source.slice(0, match.index).split("\n").length;
-        unnamed.set(path, [...(unnamed.get(path) ?? []), `${path}:${line}  (${match[1]})`]);
+        const call = { file: path, line, method: match[1] };
+        unnamed.set(path, [...(unnamed.get(path) ?? []), call]);
       }
     }
   }
@@ -292,19 +295,30 @@ export function verdict(unnamed, admittedList = ADMITTED) {
   for (const [path, calls] of unnamed) {
     const admitted = admittedList.get(path);
     if (admitted === undefined) {
-      failures.push(...calls.map((call) => `${call} — ne nomme pas \`archivedAt\``));
+      failures.push(
+        ...calls.map(({ file, line, method }) => ({
+          file,
+          line,
+          message: `(${method}) ne nomme pas \`archivedAt\``,
+        })),
+      );
     } else if (calls.length > admitted.calls) {
       failures.push(
-        `${path} — ${calls.length} appels sans \`archivedAt\`, ${admitted.calls} admis :\n      ${calls.join("\n      ")}`,
+        ...calls.map(({ file, line, method }) => ({
+          file,
+          line,
+          message: `(${method}) — ${calls.length} appels sans \`archivedAt\`, ${admitted.calls} admis`,
+        })),
       );
     }
   }
   for (const [path, admitted] of admittedList) {
     const found = unnamed.get(path)?.length ?? 0;
     if (found < admitted.calls) {
-      failures.push(
-        `${path} — admis pour ${admitted.calls} appel(s), il n'en reste que ${found} : ajuster ou retirer l'entrée`,
-      );
+      failures.push({
+        file: path,
+        message: `admis pour ${admitted.calls} appel(s), il n'en reste que ${found} : ajuster ou retirer l'entrée`,
+      });
     }
   }
   return failures;
@@ -319,10 +333,10 @@ function main() {
   const failures = verdict(unnamed);
   if (failures.length > 0) {
     console.error(
-      "\n✗ company-archived-views : une liste de sociétés oublie le compte supprimé.\n",
+      `\n${FAIL} company-archived-views : une liste de sociétés oublie le compte supprimé.\n`,
     );
     for (const failure of failures) {
-      console.error(`    ${failure}`);
+      flag(failure);
     }
     console.error(
       "\n  Nommer `archivedAt` dans le `where` (`archivedAt: null` pour écarter un",
@@ -332,7 +346,7 @@ function main() {
   }
   const admittedCalls = [...ADMITTED.values()].reduce((total, entry) => total + entry.calls, 0);
   console.log(
-    `✓ company-archived-views : ${checked} listes de sociétés, ${checked - admittedCalls} nomment le compte supprimé, ${admittedCalls} admises avec leur raison.`,
+    `${OK} company-archived-views : ${checked} listes de sociétés, ${checked - admittedCalls} nomment le compte supprimé, ${admittedCalls} admises avec leur raison.`,
   );
 }
 

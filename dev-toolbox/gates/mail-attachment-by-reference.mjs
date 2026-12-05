@@ -30,6 +30,7 @@
  */
 import { fileURLToPath } from "node:url";
 
+import { FAIL, OK, flag } from "./lib/report.mjs";
 import { sources } from "./mail-key-no-pii.mjs";
 import { withoutComments } from "./mail-through-block.mjs";
 
@@ -70,12 +71,15 @@ export function verdict(files, admitted = ADMITTED) {
       continue;
     }
     for (const line of lines) {
-      failures.push(
-        `${path}:${line}  pièce jointe d'e-mail en octets (\`pdfBase64\`) — ce qui part doit être ` +
+      failures.push({
+        file: path,
+        line,
+        message:
+          "pièce jointe d'e-mail en octets (`pdfBase64`) — ce qui part doit être " +
           "l'exemplaire gardé : range le PDF au stockage des pièces client " +
           "(`CustomerDocumentStore.save`) sous une clé sans donnée personnelle, puis joins sa place " +
           '(`pdfStored: { store: "customer-documents", key }`)',
-      );
+      });
     }
   }
   const seen = new Set(files.map((file) => file.path));
@@ -83,10 +87,13 @@ export function verdict(files, admitted = ADMITTED) {
     if (!seen.has(path)) stale.push(path);
   }
   for (const path of stale) {
-    failures.push(
-      `${path}  inscrit dans la liste admise mais ne joint plus d'octets — retire l'entrée de ` +
+    // sans ligne : entrée d'une liste admise devenue inutile, elle n'a pas d'endroit dans le code lu
+    failures.push({
+      file: path,
+      message:
+        "inscrit dans la liste admise mais ne joint plus d'octets — retire l'entrée de " +
         "`ADMITTED` (dev-toolbox/gates/mail-attachment-by-reference.mjs) : la dette ne fait que décroître",
-    );
+    });
   }
   return { failures, debt };
 }
@@ -95,13 +102,13 @@ function main() {
   const files = sources(process.cwd());
   const { failures, debt } = verdict(files);
   if (failures.length > 0) {
-    console.error("\n✗ mail-attachment-by-reference\n");
-    for (const failure of failures) console.error(`  ${failure}`);
+    console.error(`\n${FAIL} mail-attachment-by-reference\n`);
+    for (const failure of failures) flag(failure);
     console.error(`\n  ${failures.length} écart(s) (plan-service-e-mails.md, revue, cas 7).\n`);
     process.exit(1);
   }
   console.log(
-    `✓ mail-attachment-by-reference : ${files.length} fichier(s) lus ; ` +
+    `${OK} mail-attachment-by-reference : ${files.length} fichier(s) lus ; ` +
       `${debt.length} envoyeur(s) joignent encore des octets (dette datée) :`,
   );
   for (const path of debt) console.log(`    ${path}`);

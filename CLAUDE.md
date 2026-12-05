@@ -273,8 +273,7 @@
 >   même format partout — ✗ et ✓ seulement, une `doc` au catalogue, chaque
 >   violation par `flag()` avec sa ligne ; le lanceur ajoute la règle, la
 >   doc et la commande pour relancer, et pose une annotation GitHub en CI.
->   Les portes pas encore au format sont une dette comptée qui ne peut que
->   décroître.
+>   Toutes les portes y sont, sans dette : une porte neuve naît au format.
 >   C'est la
 >   **seule** correction faite dans le corps, parce qu'un chiffre faux se vérifie
 >   en une commande et trompe tout de suite ;

@@ -24,6 +24,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
+import { FAIL, OK, flag, lineAt } from "./lib/report.mjs";
 import { PRISMA_SCHEMA_DIR, prismaSchemaSource } from "./lib/prisma-schema.mjs";
 
 const ROOT = process.cwd();
@@ -46,10 +47,15 @@ function declaredSchemas() {
   const source = prismaSchemaSource(ROOT);
   const line = /^\s*schemas\s*=\s*\[([^\]]*)\]/m.exec(source);
   if (line === null) {
-    console.error(
-      `\n✗ Aucun \`schemas = [...]\` dans ${PRISMA_SCHEMA_DIR} — la porte ne sait plus`,
-    );
-    console.error("   ce qu'elle surveille, et une porte qui l'ignore ne garde rien.\n");
+    console.error(`\n${FAIL} cross-schema-join\n`);
+    // sans ligne : c'est l'absence de la déclaration qui est en faute
+    flag({
+      file: PRISMA_SCHEMA_DIR,
+      message:
+        "Aucun `schemas = [...]` — la porte ne sait plus ce qu'elle surveille, " +
+        "et une porte qui l'ignore ne garde rien.",
+    });
+    console.error("");
     process.exit(1);
   }
   return [...line[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]);
@@ -91,15 +97,19 @@ for (const absolute of walk(join(ROOT, SRC))) {
       new RegExp(`(?:^|[\\s(",])${schema}\\.`, "u").test(sql),
     );
     if (touched.length > 1) {
-      violations.push({ file: relative(ROOT, absolute), touched });
+      violations.push({
+        file: relative(ROOT, absolute),
+        line: lineAt(source, match.index),
+        touched,
+      });
     }
   }
 }
 
 if (violations.length > 0) {
-  console.error("\n✗ Requêtes brutes qui traversent deux schémas :\n");
-  for (const { file, touched } of violations) {
-    console.error(`   ${file}\n      ${touched.join(" × ")}`);
+  console.error(`\n${FAIL} cross-schema-join : requêtes brutes qui traversent deux schémas\n`);
+  for (const { file, line, touched } of violations) {
+    flag({ file, line, message: `joint ${touched.join(" × ")}` });
   }
   console.error(
     "\n   Une table appartient à UN schéma. Le franchissement passe par un port,\n" +
@@ -108,4 +118,4 @@ if (violations.length > 0) {
   process.exit(1);
 }
 
-console.log("✓ Aucune requête brute ne joint deux schémas.");
+console.log(`${OK} cross-schema-join : aucune requête brute ne joint deux schémas.`);

@@ -17,15 +17,17 @@ import {
   REGENERATE,
   ROOT,
 } from "../accessibilite/rgaa-follow-up.mjs";
+import { FAIL, OK, flag } from "./lib/report.mjs";
 
 const expected = followUpJson();
 const full = join(ROOT, EMBEDDED_PATH);
 if (!existsSync(full) || readFileSync(full, "utf8") !== expected) {
-  console.error(`\n✗ Le suivi d'accessibilité embarqué ne correspond plus à la grille :\n`);
-  console.error(`  ${EMBEDDED_PATH}`);
+  console.error(`\n${FAIL} Le suivi d'accessibilité embarqué ne correspond plus à la grille :\n`);
+  // sans ligne : le fichier généré diffère en bloc de sa régénération, sans ligne fautive
+  flag({ file: EMBEDDED_PATH, message: "diffère du suivi régénéré depuis la grille" });
   console.error(
     `\n  ${GRID_PATH} a changé. Régénérer par \`${REGENERATE}\` et commiter le résultat avec la grille.\n`,
   );
   process.exit(1);
 }
-console.log("✓ rgaa-digest : le suivi d'accessibilité de l'API suit la grille d'audit");
+console.log(`${OK} rgaa-digest : le suivi d'accessibilité de l'API suit la grille d'audit`);

@@ -14,6 +14,10 @@ import {
 } from "../gates/write-idempotence.mjs";
 import { inventoryOf } from "../gates/write-idempotence-inventory.mjs";
 import { joinRoutePath } from "../gates/write-idempotence-paths.mjs";
+import { located } from "../gates/lib/report.mjs";
+
+/** Un écart tel que la porte l'écrit : `chemin:ligne  message`. */
+const shown = (failure) => `${located(failure.file, failure.line)}  ${failure.message}`;
 
 const CONTROLLER_PATH = "apps/lfd-api/src/x/http/things.controller.ts";
 const COMMAND_PATH = "apps/lfd-api/src/x/application/commands/send-thing.command.ts";
@@ -80,7 +84,7 @@ test("refuse : @Idempotent sans raison", () => {
     const route = routeOf(controller(decorators), []);
     assert.equal(route.case, "empty-reason");
     assert.match(
-      verdict([route], []).failures[0],
+      shown(verdict([route], []).failures[0]),
       /things\.controller\.ts:3 {2}send — @Idempotent\(\) sans raison/,
     );
   }
@@ -161,7 +165,7 @@ test("le handler se retrouve par son nom quand l'import passe ailleurs, s'il est
 
 test("refuse : une route non rangée hors de la dette ; l'admet inscrite", () => {
   const route = routeOf(controller("@Post()", "id: string"), []);
-  assert.match(verdict([route], []).failures[0], /send — route d'écriture non rangée/);
+  assert.match(shown(verdict([route], []).failures[0]), /send — route d'écriture non rangée/);
   const debt = debtOf([route]);
   assert.deepEqual(debt, [{ file: CONTROLLER_PATH, method: "send" }]);
   const result = verdict([route], debt);
@@ -178,8 +182,8 @@ test("refuse : une route rangée encore inscrite, une entrée qui ne désigne pl
   const { failures, ranged } = verdict([route], debt);
   assert.equal(ranged.length, 1);
   assert.equal(failures.length, 2);
-  assert.match(failures[0], /rangée \(nature\) mais encore dans/);
-  assert.match(failures[1], /gone — inscrite dans .*plus aucune route/);
+  assert.match(shown(failures[0]), /rangée \(nature\) mais encore dans/);
+  assert.match(shown(failures[1]), /gone — inscrite dans .*plus aucune route/);
 });
 
 test("refuse : runSealed dans un fichier qui ouvre $transaction( en direct", () => {
@@ -190,8 +194,8 @@ test("refuse : runSealed dans un fichier qui ouvre $transaction( en direct", () 
   );
   assert.equal(sealedUnderDirectTransaction(direct), true);
   assert.match(
-    verdict([], [], ["a.handler.ts"]).failures[0],
-    /a\.handler\.ts — runSealed .*\$transaction/,
+    shown(verdict([], [], ["a.handler.ts"]).failures[0]),
+    /a\.handler\.ts {2}runSealed .*\$transaction/,
   );
 });
 
@@ -243,7 +247,7 @@ test("risque assumé : @AcceptedReplay avec raison et décision, rangé à part"
   ]) {
     const route = routeOf(controller(`${bad} @Post()`), []);
     assert.equal(route.case, "empty-reason", bad);
-    assert.match(verdict([route], []).failures[0], /AcceptedReplay/);
+    assert.match(shown(verdict([route], []).failures[0]), /AcceptedReplay/);
   }
 });
 
@@ -309,7 +313,7 @@ test("refuse : une intention dont le sujet n'est qu'un identifiant (même clé, 
     found.map((f) => ({ file: HANDLER_PATH, ...f })),
   );
   assert.equal(failures.length, 1);
-  assert.match(failures[0], /intentSubject/);
+  assert.match(shown(failures[0]), /intentSubject/);
 });
 
 test("admet : un sujet construit par intentSubject, et un littéral qui n'est pas une intention", () => {

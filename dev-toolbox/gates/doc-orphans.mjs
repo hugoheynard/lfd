@@ -18,7 +18,9 @@
  * `documentation/README.md`), ou la supprimer si elle ne sert plus.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { dirname, join, normalize, relative } from "node:path";
+import { dirname, join, normalize } from "node:path";
+
+import { FAIL, OK, flag } from "./lib/report.mjs";
 
 const ROOT = "documentation";
 const ENTRY = normalize(join(ROOT, "README.md"));
@@ -52,13 +54,14 @@ for (const doc of docs) {
 const orphans = docs.filter((doc) => doc !== ENTRY && !cited.has(doc));
 if (orphans.length === 0) {
   console.log(
-    `✓ doc-orphans : les ${String(docs.length)} docs sont citées par au moins une autre.`,
+    `${OK} doc-orphans : les ${String(docs.length)} docs sont citées par au moins une autre.`,
   );
   process.exit(0);
 }
-console.error("\n✗ Docs orphelines — aucune autre doc ne les cite :\n");
+console.error(`\n${FAIL} Docs orphelines — aucune autre doc ne les cite :\n`);
 for (const doc of orphans) {
-  console.error(`  ${relative(".", doc)}`);
+  // sans ligne : une orpheline est un fichier entier qu'aucun lien ne vise
+  flag({ file: doc, message: "aucune autre doc ne la cite" });
 }
 console.error(
   "\n  Citez-la depuis l'index de son dossier (ou documentation/README.md),\n" +

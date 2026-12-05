@@ -32,6 +32,8 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { FAIL, OK, flag } from "./lib/report.mjs";
+
 /**
  * Les fichiers qui somment encore des centimes à l'écran, relevés au premier
  * passage de la porte (2026-11-04). En retirer un = avoir servi son total.
@@ -160,7 +162,7 @@ export function verdict(files, debt) {
   const indebted = new Set();
   for (const { path, source } of files) {
     for (const [line, message] of refusedIn(source)) {
-      failures.push(`${path}:${line}  ${message}`);
+      failures.push({ file: path, line, message });
     }
     const sums = centsSumsIn(source);
     if (sums.length === 0) continue;
@@ -168,15 +170,21 @@ export function verdict(files, debt) {
     if (debt.includes(path)) {
       remaining.push([path, sums.length]);
     } else {
-      failures.push(
-        `${path}:${sums[0]}  somme des centimes à l'écran — servir le total au serveur ` +
-          `(hors liste de dette : une liste qui ne fait que décroître)`,
-      );
+      failures.push({
+        file: path,
+        line: sums[0],
+        message:
+          "somme des centimes à l'écran — servir le total au serveur " +
+          "(hors liste de dette : une liste qui ne fait que décroître)",
+      });
     }
   }
   for (const path of debt) {
     if (!indebted.has(path)) {
-      failures.push(`${path}  inscrit en dette mais propre (ou disparu) — le retirer de DEBT`);
+      failures.push({
+        file: path,
+        message: "inscrit en dette mais propre (ou disparu) — le retirer de DEBT",
+      });
     }
   }
   return { failures, remaining };
@@ -190,8 +198,8 @@ function main() {
   }));
   const { failures, remaining } = verdict(files, DEBT);
   if (failures.length > 0) {
-    console.error("\n✗ front-money-reads\n");
-    for (const failure of failures) console.error(`  ${failure}`);
+    console.error(`\n${FAIL} front-money-reads\n`);
+    for (const failure of failures) flag(failure);
     console.error(
       `\n  ${failures.length} écart(s). Un écran lit ses montants : le serveur les calcule ` +
         `(le-prix-d-un-panier.md).\n`,
@@ -200,7 +208,7 @@ function main() {
   }
   const total = remaining.reduce((sum, [, count]) => sum + count, 0);
   console.log(
-    `✓ front-money-reads : ${files.length} fichier(s) lus, aucune forme refusée.\n` +
+    `${OK} front-money-reads : ${files.length} fichier(s) lus, aucune forme refusée.\n` +
       `  Dette : ${remaining.length} fichier(s), ${total} somme(s) de centimes — compté, pas ignoré.`,
   );
   for (const [path, count] of remaining) console.log(`    ${path}  (${count})`);

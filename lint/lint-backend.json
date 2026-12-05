@@ -6,6 +6,7 @@
       "script": "dev-toolbox/gates/api-types-from-contracts.mjs",
       "holds": "Un front ne redéclare pas les types que l'API lui sert : ils viennent du paquet de contrats.",
       "since": "2026-08-29",
+      "doc": "documentation/ci-cd/pipelines.md",
       "watch": [
         "apps/lfd-backoffice-frontend/src/**",
         "apps/lfc-ecommerce-frontend/src/**",
@@ -17,6 +18,7 @@
       "script": "dev-toolbox/gates/dated-decisions.mjs",
       "holds": "Toute décision qui entre dans la résolution du prix porte une fenêtre de validité.",
       "since": "2026-09-09",
+      "doc": "documentation/pricing/moteur/architecture-clore-nest-pas-ranger.md",
       "watch": ["apps/lfd-api/src/lafoliecoffee/**"]
     },
     {
@@ -24,6 +26,7 @@
       "script": "dev-toolbox/gates/no-direct-env.mjs",
       "holds": "L'environnement ne se lit que par AppConfig, jamais par process.env.",
       "since": "2026-07-21",
+      "doc": "CLAUDE.md",
       "watch": ["apps/**"]
     },
     {
@@ -31,6 +34,7 @@
       "script": "dev-toolbox/gates/no-type-escapes.mjs",
       "holds": "Ni @ts-ignore, ni eslint-disable, ni `as unknown as` hors de la dette comptée.",
       "since": "2026-09-03",
+      "doc": "CLAUDE.md",
       "watch": ["apps/**", "packages/**", "gateway/**"]
     },
     {
@@ -38,6 +42,7 @@
       "script": "dev-toolbox/gates/money-units.mjs",
       "holds": "Un montant en centimes ne se dérive pas d'un prix en millicentimes par une multiplication à la main.",
       "since": "2026-09-06",
+      "doc": "documentation/pricing/README.md",
       "watch": ["apps/**", "packages/**"]
     },
     {
@@ -45,6 +50,7 @@
       "script": "dev-toolbox/gates/price-door.mjs",
       "holds": "Un prix se demande par la porte `Pricer.load`, pas par ses rouages.",
       "since": "2026-09-09",
+      "doc": "documentation/pricing/moteur/architecture-la-porte-du-prix.md",
       "watch": ["apps/lfd-api/**"]
     },
     {
@@ -60,6 +66,7 @@
       "script": "dev-toolbox/gates/price-pipeline.mjs",
       "holds": "Il n'y a qu'un chemin pour fabriquer un prix (`resolvePrice`), et ses entrées sont nommées.",
       "since": "2026-09-08",
+      "doc": "documentation/pricing/moteur/architecture-la-porte-du-prix.md",
       "watch": ["apps/lfd-api/src/**"]
     },
     {
@@ -67,6 +74,7 @@
       "script": "dev-toolbox/gates/prisma-model-ownership.mjs",
       "holds": "Un modèle Prisma n'est lu que par le bloc qui l'écrit.",
       "since": "2026-09-08",
+      "doc": "CLAUDE.md",
       "watch": [
         "apps/lfd-api/src/**",
         "apps/lfd-api/prisma/schema/**",
@@ -79,6 +87,7 @@
       "script": "dev-toolbox/gates/prisma-schema-layout.mjs",
       "holds": "Un fichier du schéma Prisma est rangé sous le dossier du schéma Postgres qu'il déclare.",
       "since": "2026-09-10",
+      "doc": "CLAUDE.md",
       "watch": ["apps/lfd-api/prisma/schema/**"]
     },
     {
@@ -86,6 +95,7 @@
       "script": "dev-toolbox/gates/business-day.mjs",
       "holds": "Un jour se convertit en instant à l'heure de Paris, jamais en UTC.",
       "since": "2026-09-08",
+      "doc": "documentation/pricing/moteur/durcir-le-calcul-des-prix.md",
       "watch": [
         "apps/lfd-backoffice-frontend/src/**",
         "apps/lfc-ecommerce-frontend/src/**",
@@ -97,6 +107,7 @@
       "script": "dev-toolbox/gates/clock-port.mjs",
       "holds": "Le temps et l'aléa passent par un port (Clock, IdGenerator), jamais par new Date() ni Math.random().",
       "since": "2026-09-03",
+      "doc": "CLAUDE.md",
       "watch": ["apps/lfd-api/src/**"]
     },
     {
@@ -104,6 +115,7 @@
       "script": "dev-toolbox/gates/catalog-shared-deps.mjs",
       "holds": "Une dépendance déclarée par deux manifestes prend sa version au catalogue pnpm.",
       "since": "2026-08-19",
+      "doc": "documentation/adr.md",
       "watch": ["**/package.json", "pnpm-workspace.yaml"]
     },
     {
@@ -111,6 +123,7 @@
       "script": "dev-toolbox/gates/catalogue-authority.mjs",
       "holds": "Seul `lafoliecoffee/catalog/` frappe un article scellé du catalogue.",
       "since": "2026-09-09",
+      "doc": "documentation/pricing/moteur/architecture-la-porte-du-prix.md",
       "watch": ["apps/lfd-api/**"]
     },
     {
@@ -134,6 +147,7 @@
       "script": "dev-toolbox/gates/code-language.mjs",
       "holds": "Les identifiants sont en anglais ; la dette des dossiers non drainés est comptée.",
       "since": "2026-08-24",
+      "doc": "documentation/langue-du-code.md",
       "watch": ["apps/**", "packages/**", "documentation/langue-du-code.md"]
     },
     {
@@ -149,6 +163,7 @@
       "script": "dev-toolbox/gates/controller-buses.mjs",
       "holds": "Un contrôleur n'injecte que CommandBus et QueryBus.",
       "since": "2026-09-01",
+      "doc": "CLAUDE.md",
       "watch": ["apps/lfd-api/src/**"]
     },
     {
@@ -240,6 +255,7 @@
       "script": "dev-toolbox/gates/spec-http-offline.mjs",
       "holds": "Une spec front ne joint pas le réseau : qui fournit `provideHttpClient()` fournit aussi `provideHttpClientTesting()`, sauf un faux serveur admis avec sa raison — sans quoi l'API de dev, quand elle tourne, répond à la place de la fixture.",
       "since": "2026-11-19",
+      "doc": "CLAUDE.md",
       "watch": [
         "apps/lfc-ecommerce-frontend/**/*.spec.ts",
         "apps/lfd-backoffice-frontend/**/*.spec.ts",
@@ -341,6 +357,7 @@
       "script": "dev-toolbox/gates/handler-per-file.mjs",
       "holds": "Un seul handler par fichier.",
       "since": "2026-09-09",
+      "doc": "CLAUDE.md",
       "watch": ["apps/lfd-api/src/**"]
     },
     {
@@ -348,6 +365,7 @@
       "script": "dev-toolbox/gates/cross-schema-join.mjs",
       "holds": "Aucune requête SQL brute ne joint deux schémas Postgres.",
       "since": "2026-08-18",
+      "doc": "CLAUDE.md",
       "watch": ["apps/lfd-api/src/**", "apps/lfd-api/prisma/schema/**"]
     },
     {
@@ -355,6 +373,7 @@
       "script": "dev-toolbox/gates/deployed-app-files.mjs",
       "holds": "Une app conteneurisée ne déclare pas de champ `files` dans son manifeste.",
       "since": "2026-08-19",
+      "doc": "documentation/outillage/les-portes.md",
       "watch": ["apps/*/package.json"]
     },
     {
@@ -362,6 +381,7 @@
       "script": "dev-toolbox/gates/doc-references.mjs",
       "holds": "Un fichier nommé dans la documentation existe encore.",
       "since": "2026-09-06",
+      "doc": "CLAUDE.md",
       "watch": ["**"]
     },
     {
@@ -369,6 +389,7 @@
       "script": "dev-toolbox/gates/doc-substance.mjs",
       "holds": "Un document normatif ne se vide pas sans que quelqu'un le décide.",
       "since": "2026-09-07",
+      "doc": "CLAUDE.md",
       "watch": ["documentation/**", "CLAUDE.md", "apps/*/CLAUDE.md"]
     },
     {
@@ -384,6 +405,7 @@
       "script": "dev-toolbox/gates/e2e-durations.mjs",
       "holds": "Chaque suite e2e a sa durée mesurée, pour le découpage en shards.",
       "since": "2026-08-29",
+      "doc": "documentation/ci-cd/pipelines.md",
       "watch": ["apps/lfd-api/test/**"]
     },
     {
@@ -399,6 +421,7 @@
       "script": "dev-toolbox/gates/fold-tokens.mjs",
       "holds": "On ne lit que des variables CSS fold qui existent.",
       "since": "2026-08-15",
+      "doc": "apps/lfc-ecommerce-frontend/CLAUDE.md",
       "watch": ["apps/**", "packages/**"]
     },
     {
@@ -406,6 +429,7 @@
       "script": "dev-toolbox/gates/fold-unknown-attributes.mjs",
       "holds": "Un attribut posé sur un composant fold existe chez fold ; la dette est comptée.",
       "since": "2026-09-10",
+      "doc": "apps/lfc-ecommerce-frontend/CLAUDE.md",
       "watch": ["apps/**", "packages/**"]
     },
     {
@@ -413,6 +437,7 @@
       "script": "dev-toolbox/gates/fold-typography.mjs",
       "holds": "La typographie et les couleurs passent par les tokens fold.",
       "since": "2026-08-23",
+      "doc": "apps/lfc-ecommerce-frontend/CLAUDE.md",
       "watch": [
         "apps/lfd-backoffice-frontend/src/**",
         "apps/lfc-ecommerce-frontend/src/**",
@@ -424,6 +449,7 @@
       "script": "dev-toolbox/gates/import-cycles.mjs",
       "holds": "Aucun cycle d'import entre les modules d'une même app ou d'un même paquet.",
       "since": "2026-08-22",
+      "doc": "CLAUDE.md",
       "watch": ["apps/*/src/**", "packages/*/src/**"]
     },
     {
@@ -431,6 +457,7 @@
       "script": "dev-toolbox/gates/mermaid.mjs",
       "holds": "Un diagramme Mermaid de la documentation se dessine vraiment.",
       "since": "2026-08-31",
+      "doc": "CLAUDE.md",
       "watch": ["**/*.md"]
     },
     {
@@ -438,6 +465,7 @@
       "script": "dev-toolbox/gates/journal-tracked.mjs",
       "holds": "Un handler qui écrit un acte dont on devra répondre le journalise.",
       "since": "2026-08-25",
+      "doc": "documentation/pim/journalisation-et-tracabilite.md",
       "watch": ["apps/lfd-api/src/**"]
     },
     {
@@ -445,6 +473,7 @@
       "script": "dev-toolbox/gates/pim-data-neutral.mjs",
       "holds": "La couche modèle du référentiel côté front ne connaît aucun canal.",
       "since": "2026-08-23",
+      "doc": "documentation/outillage/les-portes.md",
       "watch": ["apps/*/src/app/pim/data/**"]
     },
     {
@@ -452,6 +481,7 @@
       "script": "dev-toolbox/gates/former-channel-name.mjs",
       "holds": "Le nom de l'ancien canal de vente en ligne ne revient pas dans le dépôt.",
       "since": "2026-10-16",
+      "doc": "documentation/pim/retrait-de-l-ancien-canal.md",
       "watch": ["**"]
     },
     {
@@ -459,6 +489,7 @@
       "script": "dev-toolbox/gates/router-links.mjs",
       "holds": "Un lien absolu d'un front mène à une route qui existe.",
       "since": "2026-08-21",
+      "doc": "documentation/outillage/les-portes.md",
       "watch": ["apps/lfd-backoffice-frontend/src/app/**", "apps/lfc-ecommerce-frontend/src/app/**"]
     },
     {
@@ -466,6 +497,7 @@
       "script": "dev-toolbox/gates/sku-never-recycled.mjs",
       "holds": "Un SKU n'est jamais réattribué : aucune suppression physique de produit ou de variante.",
       "since": "2026-09-01",
+      "doc": "documentation/catalogue/catalogue-synchronise.md",
       "watch": ["apps/lfd-api/src/**"]
     },
     {
@@ -545,6 +577,7 @@
       "script": "dev-toolbox/gates/test-dates.mjs",
       "holds": "Aucune date absolue dans une fixture qui sème le journal.",
       "since": "2026-08-29",
+      "doc": "CLAUDE.md",
       "watch": ["apps/*/test/**", "apps/*/src/**"]
     },
     {
@@ -552,6 +585,7 @@
       "script": "dev-toolbox/gates/tests-colocated.mjs",
       "holds": "Un test du backend vit dans un `__tests__/` à côté de ce qu'il teste.",
       "since": "2026-09-03",
+      "doc": "CLAUDE.md",
       "watch": ["apps/lfd-api/src/**", "apps/lfd-api/test/**"]
     },
     {
@@ -559,6 +593,7 @@
       "script": "dev-toolbox/gates/withdrawn-filter.mjs",
       "holds": "Aucune lecture de `catalog_items` n'oublie le retrait (`withdrawnAt: null`).",
       "since": "2026-09-02",
+      "doc": "documentation/catalogue/catalogue-synchronise.md",
       "watch": ["apps/lfd-api/src/**"]
     },
     {
@@ -578,6 +613,7 @@
       "command": ["pnpm", "--filter", "lfd-api", "run", "typecheck:tests"],
       "holds": "Les specs de lfd-api se typent (leur tsconfig propre, que `tsc --noEmit` ne lit pas).",
       "since": "2026-09-12",
+      "doc": "CLAUDE.md",
       "watch": ["apps/lfd-api/src/**", "apps/lfd-api/test/**", "packages/*/src/**"]
     },
     {
@@ -656,6 +692,7 @@
       "script": "dev-toolbox/gates/no-stale-commands.mjs",
       "holds": "Aucune commande retirée du package.json racine n'est encore citée (`pnpm lint:x` → `pnpm gate x`, outils → `pnpm tool`).",
       "since": "2026-11-06",
+      "doc": "CLAUDE.md",
       "watch": ["**"]
     },
     {
@@ -682,6 +719,7 @@
       "script": "dev-toolbox/gates/workflows.mjs",
       "holds": "Les workflows de `.github/workflows/` passent actionlint (binaire épinglé par version et somme) : une expression, une clé ou une entrée fausse est refusée avant que GitHub ne la découvre au lancement.",
       "since": "2026-11-21",
+      "doc": "CLAUDE.md",
       "watch": [".github/workflows/**", "dev-toolbox/gates/workflows.mjs"]
     },
     {
@@ -689,6 +727,7 @@
       "script": "dev-toolbox/gates/company-archived-views.mjs",
       "holds": "Toute liste de sociétés (`company.findMany|count|groupBy|aggregate`) nomme `archivedAt` dans son `where` — un compte supprimé sort des vues du staff — ou figure dans la liste admise avec sa raison.",
       "since": "2026-11-22",
+      "doc": "documentation/comptes-client/supprimer-un-compte.md",
       "watch": ["apps/lfd-api/src/**", "dev-toolbox/gates/company-archived-views.mjs"]
     },
     {
@@ -743,6 +782,7 @@
       "script": "dev-toolbox/gates/schema-drift.mjs",
       "holds": "Le schéma Prisma dit ce que les migrations construisent : rejouées sur une base fantôme, elles ne diffèrent du schéma que par les écarts admis (`apps/lfd-api/prisma/schema-drift-admitted.json`), chacun avec sa raison.",
       "since": "2026-11-22",
+      "doc": "CLAUDE.md",
       "database": true,
       "watch": [
         "apps/lfd-api/prisma/schema/**",

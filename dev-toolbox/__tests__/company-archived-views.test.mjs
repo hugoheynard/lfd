@@ -33,7 +33,7 @@ test("le where de premier niveau s'arrête à sa virgule", () => {
 });
 
 test("un appel hors liste échoue, un compte qui baisse aussi", () => {
-  const unnamed = new Map([["a.ts", ["a.ts:3  (findMany)"]]]);
+  const unnamed = new Map([["a.ts", [{ file: "a.ts", line: 3, method: "findMany" }]]]);
   assert.equal(verdict(unnamed, new Map()).length, 1);
   assert.deepEqual(verdict(unnamed, new Map([["a.ts", { calls: 1, reason: "r" }]])), []);
   assert.equal(verdict(new Map(), new Map([["a.ts", { calls: 1, reason: "r" }]])).length, 1);

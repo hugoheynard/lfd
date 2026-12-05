@@ -100,7 +100,11 @@ export function firstNetworkImport(raw, classes) {
   return hit === undefined ? null : { line: hit.line, name: `paquet réseau ${hit.pkg}` };
 }
 
-/** Les écarts du classement : paquet non classé, entrée morte, classe inconnue. */
+/**
+ * Les écarts du classement : paquet non classé, entrée morte, classe inconnue —
+ * `{ file, line?, message }`. Une entrée du classement n'a pas de ligne : le
+ * fichier est un JSON dont l'écart porte sur une clé.
+ */
 export function classificationFailures(files, classes) {
   const failures = [];
   const used = new Set();
@@ -110,23 +114,29 @@ export function classificationFailures(files, classes) {
       used.add(pkg);
       if (pkg in classes || reported.has(`${pkg}|${path}`)) continue;
       reported.add(`${pkg}|${path}`);
-      failures.push(
-        `nouvelle dépendance \`${pkg}\` importée par ${path}:${line} : ` +
-          `classe-la \`network\` ou \`local\` dans ${CLASS_FILE}`,
-      );
+      failures.push({
+        file: path,
+        line,
+        message: `nouvelle dépendance \`${pkg}\` importée : classe-la \`network\` ou \`local\` dans ${CLASS_FILE}`,
+      });
     }
   }
   for (const [pkg, entry] of Object.entries(classes)) {
     if (entry.class !== "network" && entry.class !== "local") {
-      failures.push(
-        `${CLASS_FILE} : \`${pkg}\` porte la classe « ${entry.class} » — \`network\` ou \`local\` seulement`,
-      );
+      failures.push({
+        file: CLASS_FILE,
+        message: `\`${pkg}\` porte la classe « ${entry.class} » — \`network\` ou \`local\` seulement`,
+      });
     } else if (typeof entry.reason !== "string" || entry.reason.trim() === "") {
-      failures.push(`${CLASS_FILE} : \`${pkg}\` n'a pas de raison — une phrase, en français`);
+      failures.push({
+        file: CLASS_FILE,
+        message: `\`${pkg}\` n'a pas de raison — une phrase, en français`,
+      });
     } else if (!used.has(pkg)) {
-      failures.push(
-        `${CLASS_FILE} : \`${pkg}\` n'est plus importé par apps/lfd-api/src — retire l'entrée`,
-      );
+      failures.push({
+        file: CLASS_FILE,
+        message: `\`${pkg}\` n'est plus importé par apps/lfd-api/src — retire l'entrée`,
+      });
     }
   }
   return failures;

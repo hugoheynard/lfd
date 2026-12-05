@@ -38,6 +38,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { FAIL, OK, flag } from "./lib/report.mjs";
 import { withoutComments } from "./mail-through-block.mjs";
 
 export { withoutComments };
@@ -99,24 +100,28 @@ export function misnamedInjections(raw) {
     .map((match) => ({ line: lineOf(source, match.index), name: match[1] }));
 }
 
-/** Le message d'un appel refusé : où, quoi, pourquoi, et les deux sorties. */
+/** L'écart d'un appel refusé : où, quoi, pourquoi, et les deux sorties. */
 export function refusal(path, { line, template }) {
   const model = template === null ? "modèle non lisible" : `modèle « ${template} »`;
-  return [
-    `${path}:${line}  mail.sendAndAwaitReceipt hors liste (${model})`,
+  const message = [
+    `mail.sendAndAwaitReceipt hors liste (${model})`,
     "      pourquoi : sendAndAwaitReceipt envoie sans outbox : un redémarrage ou une panne de Resend perd l'e-mail, sans relance",
     "      sortie 1 : passe par mail.send dans une unité de travail",
     `      sortie 2 : ajoute ce fichier à ADMITTED (${SELF}) avec sa raison et la date, ` +
       "si un écran lit le reçu ou si un état métier dépend de l'acceptation par Resend",
   ].join("\n");
+  return { file: path, line, message };
 }
 
-/** Le message d'une injection mal nommée. */
+/** L'écart d'une injection mal nommée. */
 export function misnamed(path, { line, name }) {
-  return (
-    `${path}:${line}  la porte Mail est injectée sous le nom « ${name} » — ` +
-    "renomme-la `mail` (`private readonly mail: Mail`) : `this.mail.send(…)` se lit sans contexte"
-  );
+  return {
+    file: path,
+    line,
+    message:
+      `la porte Mail est injectée sous le nom « ${name} » — ` +
+      "renomme-la `mail` (`private readonly mail: Mail`) : `this.mail.send(…)` se lit sans contexte",
+  };
 }
 
 /** Le verdict, pur : ce qui échoue, et le nombre d'appels admis. */
@@ -138,9 +143,12 @@ export function verdict(files, admitted) {
   }
   for (const path of Object.keys(admitted)) {
     if (!callers.has(path)) {
-      failures.push(
-        `${path}  admis mais n'appelle plus mail.sendAndAwaitReceipt (ou disparu) — retire-la de ADMITTED`,
-      );
+      // sans ligne : entrée d'une liste admise devenue inutile, elle n'a pas d'endroit dans le code lu
+      failures.push({
+        file: path,
+        message:
+          "admis mais n'appelle plus mail.sendAndAwaitReceipt (ou disparu) — retire-la de ADMITTED",
+      });
     }
   }
   return { failures, admitted: [...callers].filter((path) => path in admitted), admittedCalls };
@@ -168,8 +176,8 @@ function main() {
   }));
   const { failures, admitted, admittedCalls } = verdict(files, ADMITTED);
   if (failures.length > 0) {
-    console.error("\n✗ mail-receipt-admitted\n");
-    for (const failure of failures) console.error(`  ${failure}`);
+    console.error(`\n${FAIL} mail-receipt-admitted\n`);
+    for (const failure of failures) flag(failure);
     console.error(
       `\n  ${failures.length} écart(s). \`mail.send\` est le geste par défaut ; ` +
         "`mail.sendAndAwaitReceipt` se justifie (plan-service-e-mails.md, C2 et § 21).\n",
@@ -177,7 +185,7 @@ function main() {
     process.exit(1);
   }
   console.log(
-    `✓ mail-receipt-admitted : ${files.length} fichier(s) lus, ${admittedCalls} appel(s) admis de ` +
+    `${OK} mail-receipt-admitted : ${files.length} fichier(s) lus, ${admittedCalls} appel(s) admis de ` +
       `mail.sendAndAwaitReceipt dans ${admitted.length} fichier(s), aucun hors liste, porte injectée sous « mail » partout.`,
   );
 }

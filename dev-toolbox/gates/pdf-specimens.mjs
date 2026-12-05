@@ -37,6 +37,8 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { FAIL, OK, flag, lineAt } from "./lib/report.mjs";
+
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const SRC = join(ROOT, "apps", "lfd-api", "src");
 const KIT = "platform/pdf/paper-pdf-kit.ts";
@@ -127,6 +129,11 @@ function specimenOnScreen(path) {
   return query !== undefined && (routes.get(query) ?? []).some((key) => shown.has(key));
 }
 
+/** Le texte d'un fichier de production, par son chemin sous `src`. */
+function textOf(path) {
+  return files.find((file) => file.path === path)?.text ?? "";
+}
+
 /** Les fichiers (hors le sien) qui appellent ce document. */
 function callersOf(name, home) {
   const call = new RegExp(`\\b${name}\\s*\\(`);
@@ -162,19 +169,31 @@ const missing = [...documents].filter(([name]) => !covered.has(name));
 const orphanKeys = [...shown].filter((key) => !servedKeys.has(key));
 
 if (unnamed.length > 0 || missing.length > 0 || orphanKeys.length > 0) {
-  console.error("\n✗ pdf-specimens\n");
+  console.error(`\n${FAIL} pdf-specimens\n`);
+  const screen = readFileSync(SCREEN_CATALOGUE, "utf8");
+  const screenFrom = screen.indexOf("SPECIMEN_GROUPS");
   for (const key of orphanKeys) {
-    console.error(
-      `  la planche montre « ${key} », qu'aucune route admin/document-specimens ne sert`,
-    );
+    flag({
+      file: SCREEN_CATALOGUE,
+      line: lineAt(screen, screen.indexOf(`'${key}'`, screenFrom)),
+      message: `la planche montre « ${key} », qu'aucune route admin/document-specimens ne sert`,
+    });
   }
   for (const path of unnamed) {
-    console.error(
-      `  ${path}  ouvre un PDF sans exporter de fonction render…Pdf — nommez le document`,
-    );
+    const text = textOf(path);
+    flag({
+      file: join(SRC, path),
+      line: lineAt(text, text.search(OPENS_PDF)),
+      message: "ouvre un PDF sans exporter de fonction render…Pdf — nommez le document",
+    });
   }
   for (const [name, home] of missing) {
-    console.error(`  ${home}  ${name} n'a pas d'exemple visible sur la planche des documents`);
+    const text = textOf(home);
+    flag({
+      file: join(SRC, home),
+      line: lineAt(text, text.search(new RegExp(`function\\s+${name}\\b`))),
+      message: `${name} n'a pas d'exemple visible sur la planche des documents`,
+    });
   }
   console.error(
     "\n  Un document absent de la planche ne se contrôle qu'en le produisant pour\n" +
@@ -187,5 +206,6 @@ if (unnamed.length > 0 || missing.length > 0 || orphanKeys.length > 0) {
 }
 
 console.log(
-  `✓ pdf-specimens : ${String(covered.size)} document(s) sur la planche ; ` + "aucun sans exemple.",
+  `${OK} pdf-specimens : ${String(covered.size)} document(s) sur la planche ; ` +
+    "aucun sans exemple.",
 );

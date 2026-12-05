@@ -29,6 +29,8 @@ import { chmodSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { FAIL, OK, flag } from "./lib/report.mjs";
+
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const VERSION = "1.7.12";
 const SHA256 = {
@@ -77,24 +79,56 @@ async function ensureBinary(key) {
   return binary;
 }
 
+/** Rapporte chaque faute d'actionlint à son endroit ; une sortie illisible passe telle quelle. */
+function reportFindings(run) {
+  let findings;
+  try {
+    findings = JSON.parse(run.stdout);
+  } catch {
+    findings = null;
+  }
+  if (!Array.isArray(findings) || findings.length === 0) {
+    process.stderr.write(run.stdout ?? "");
+    process.stderr.write(run.stderr ?? "");
+    return;
+  }
+  for (const finding of findings) {
+    flag({
+      file: finding.filepath,
+      line: finding.line,
+      column: finding.column,
+      message: `${finding.message} [${finding.kind}]`,
+    });
+  }
+}
+
 async function main() {
   const key = platform();
   if (key === null) {
-    console.error(
-      `✗ workflows : plateforme ${process.platform}/${process.arch} sans binaire épinglé.`,
-    );
+    console.error(`\n${FAIL} workflows\n`);
+    // sans ligne : la porte elle-même n'a pas de binaire pour ce poste
+    flag({
+      file: "dev-toolbox/gates/workflows.mjs",
+      message: `plateforme ${process.platform}/${process.arch} sans binaire épinglé`,
+    });
     process.exit(1);
   }
   const binary = await ensureBinary(key);
-  const run = spawnSync(binary, ["-shellcheck=", "-pyflakes="], { cwd: ROOT, stdio: "inherit" });
+  const run = spawnSync(binary, ["-shellcheck=", "-pyflakes=", "-format", "{{json .}}"], {
+    cwd: ROOT,
+    encoding: "utf8",
+  });
   if (run.status !== 0) {
-    console.error("✗ workflows : actionlint refuse les workflows ci-dessus.");
+    console.error(`\n${FAIL} workflows : actionlint refuse les workflows\n`);
+    reportFindings(run);
     process.exit(1);
   }
-  console.log(`✓ workflows : actionlint ${VERSION} ne trouve rien dans .github/workflows.`);
+  console.log(`${OK} workflows : actionlint ${VERSION} ne trouve rien dans .github/workflows.`);
 }
 
 main().catch((error) => {
-  console.error(`✗ workflows : ${error.message}`);
+  console.error(`\n${FAIL} workflows\n`);
+  // sans ligne : panne de l'outil (téléchargement, somme, extraction), pas d'un workflow
+  flag({ file: "dev-toolbox/gates/workflows.mjs", message: error.message });
   process.exit(1);
 });

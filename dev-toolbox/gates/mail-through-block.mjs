@@ -35,6 +35,8 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { FAIL, OK, flag } from "./lib/report.mjs";
+
 const SRC = "apps/lfd-api/src";
 
 /** Ceux dont le travail EST l'envoi. Une entrée finissant par `/` couvre un dossier. */
@@ -104,15 +106,22 @@ export function verdict(files, debt, admitted = {}) {
       continue;
     }
     for (const [line, token] of found) {
-      failures.push(
-        `${path}:${line}  injecte ${token} — envoyer l'e-mail par la porte \`Mail\` (\`mail.send\`) ` +
+      failures.push({
+        file: path,
+        line,
+        message:
+          `injecte ${token} — envoyer l'e-mail par la porte \`Mail\` (\`mail.send\`) ` +
           "(mail/channels/requests/) ; la dette ne fait que décroître",
-      );
+      });
     }
   }
   for (const path of debt) {
     if (!indebted.has(path)) {
-      failures.push(`${path}  inscrit en dette mais propre (ou disparu) — le retirer de DEBT`);
+      // sans ligne : entrée de dette devenue inutile, elle n'a pas d'endroit dans le code lu
+      failures.push({
+        file: path,
+        message: "inscrit en dette mais propre (ou disparu) — le retirer de DEBT",
+      });
     }
   }
   return { failures, remaining };
@@ -143,12 +152,16 @@ function main() {
     try {
       statSync(join(root, entry));
     } catch {
-      failures.push(`${entry}  admis mais introuvable — déplacé ? corriger ADMITTED`);
+      // sans ligne : chemin admis absent du disque, il n'a pas de ligne
+      failures.push({
+        file: entry,
+        message: "admis mais introuvable — déplacé ? corriger ADMITTED",
+      });
     }
   }
   if (failures.length > 0) {
-    console.error("\n✗ mail-through-block\n");
-    for (const failure of failures) console.error(`  ${failure}`);
+    console.error(`\n${FAIL} mail-through-block\n`);
+    for (const failure of failures) flag(failure);
     console.error(
       `\n  ${failures.length} écart(s). Un e-mail se demande au bloc \`mail\` ` +
         "(plan-service-e-mails.md, S1–S2).\n",
@@ -156,7 +169,7 @@ function main() {
     process.exit(1);
   }
   console.log(
-    `✓ mail-through-block : ${files.length} fichier(s) lus, aucun envoyeur neuf hors du bloc.\n` +
+    `${OK} mail-through-block : ${files.length} fichier(s) lus, aucun envoyeur neuf hors du bloc.\n` +
       `  Dette : ${remaining.length} fichier(s) injectent encore le mailer — compté, pas ignoré.`,
   );
   for (const path of remaining) console.log(`    ${path}`);

@@ -3,6 +3,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { bytesLines, verdict } from "../gates/mail-attachment-by-reference.mjs";
+import { located } from "../gates/lib/report.mjs";
+
+/** Un écart tel que la porte l'écrit : `chemin:ligne  message`. */
+const shown = (failure) => `${located(failure.file, failure.line)}  ${failure.message}`;
 
 const SENDER = (field) =>
   [
@@ -25,9 +29,9 @@ test("refuse : des octets dans une demande hors du bloc, avec fichier:ligne et l
     NONE,
   );
   assert.equal(failures.length, 1);
-  assert.match(failures[0], /^apps\/lfd-api\/src\/lafoliecoffee\/x\.ts:4 /);
-  assert.match(failures[0], /CustomerDocumentStore\.save/);
-  assert.match(failures[0], /pdfStored/);
+  assert.match(shown(failures[0]), /^apps\/lfd-api\/src\/lafoliecoffee\/x\.ts:4 /);
+  assert.match(shown(failures[0]), /CustomerDocumentStore\.save/);
+  assert.match(shown(failures[0]), /pdfStored/);
 });
 
 test("admet : la référence au stockage", () => {
@@ -62,5 +66,5 @@ test("refuse : une entrée admise qui ne joint plus d'octets, ou qui n'existe pl
   ]);
   const { failures } = verdict([{ path, source: STORED }], admitted);
   assert.equal(failures.length, 2);
-  assert.ok(failures.every((failure) => /retire l'entrée/.test(failure)));
+  assert.ok(failures.every((failure) => /retire l'entrée/.test(failure.message)));
 });

@@ -33,6 +33,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { FAIL, OK, flag } from "./lib/report.mjs";
+
 const SCAN_ROOT = "apps/lfd-api/src";
 const SKIP_DIRS = new Set(["node_modules", "dist", "coverage", ".turbo", "__tests__", "client"]);
 
@@ -147,14 +149,14 @@ export function violationsIn(raw, path = "") {
   return found;
 }
 
-/** Le verdict sur des fichiers `{ path, source }` : les échecs, lisibles. */
+/** Le verdict sur des fichiers `{ path, source }` : les échecs, `{ file, line?, message }`. */
 export function verdict(files) {
   const failures = [];
   let emitters = 0;
   let deferred = false;
   for (const { path, source } of files) {
     for (const [line, message] of violationsIn(source, path)) {
-      failures.push(`${path}:${line}  ${message}`);
+      failures.push({ file: path, line, message });
     }
     if (/\.\s*changed\s*\(/.test(withoutComments(source)) && /\bShelfChanges\b/.test(source)) {
       emitters += 1;
@@ -163,14 +165,19 @@ export function verdict(files) {
       deferred = true;
       const code = withoutComments(source);
       if (!/\bAfterCommit\b/.test(code) || !/\.\s*defer\s*\(/.test(code)) {
-        failures.push(
-          `${path}  ne passe plus par \`AfterCommit.defer\` : le signal partirait avant la validation`,
-        );
+        failures.push({
+          file: path,
+          message:
+            "ne passe plus par `AfterCommit.defer` : le signal partirait avant la validation",
+        });
       }
     }
   }
   if (!deferred) {
-    failures.push(`${DEFERRED}  introuvable : la porte ne sait plus quel est le chemin unique`);
+    failures.push({
+      file: DEFERRED,
+      message: "introuvable : la porte ne sait plus quel est le chemin unique",
+    });
   }
   return { failures, emitters };
 }
@@ -195,9 +202,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }));
   const { failures, emitters } = verdict(files);
   if (failures.length > 0) {
-    console.error("\n✗ shelf-changes-after-commit\n");
+    console.error(`\n${FAIL} shelf-changes-after-commit\n`);
     for (const failure of failures) {
-      console.error(`  ${failure}`);
+      flag(failure);
     }
     console.error(
       "\n  Le signal des rayons part par `ShelfChanges`, que `DeferredShelfChanges`\n" +
@@ -208,7 +215,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(1);
   }
   console.log(
-    `✓ shelf-changes-after-commit : ${String(emitters)} fichier(s) émetteur(s), tous après\n` +
+    `${OK} shelf-changes-after-commit : ${String(emitters)} fichier(s) émetteur(s), tous après\n` +
       "  leur écriture ; un seul chemin, `DeferredShelfChanges` → `AfterCommit`.",
   );
 }

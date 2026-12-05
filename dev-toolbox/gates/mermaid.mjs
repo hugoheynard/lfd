@@ -38,6 +38,8 @@ import { existsSync, readFileSync } from "node:fs";
 
 import { JSDOM } from "jsdom";
 
+import { FAIL, OK, flag } from "./lib/report.mjs";
+
 const ROOT = process.cwd();
 
 /**
@@ -103,7 +105,7 @@ for (const file of files) {
     try {
       await mermaid.parse(code);
     } catch (error) {
-      broken.push([`${file}:${line}`, String(error.message).split("\n")[0]]);
+      broken.push({ file, line, message: String(error.message).split("\n")[0] });
       // Un bloc qui ne parse pas n'a pas de règle de portabilité à respecter :
       // le signaler deux fois enverrait chercher deux problèmes là où il y en a
       // un, et le second disparaîtra avec le premier.
@@ -114,16 +116,16 @@ for (const file of files) {
     }
     for (const [offset, text] of code.split("\n").entries()) {
       if (MARKUP.test(text)) {
-        unportable.push([`${file}:${line + offset + 1}`, text.trim()]);
+        unportable.push({ file, line: line + offset + 1, message: text.trim() });
       }
     }
   }
 }
 
 if (broken.length > 0) {
-  console.error("\n✗ Diagrammes qui ne se dessinent pas :\n");
-  for (const [where, message] of broken) {
-    console.error(`  ${where}\n      → ${message}`);
+  console.error(`\n${FAIL} Diagrammes qui ne se dessinent pas :\n`);
+  for (const { file, line, message } of broken) {
+    flag({ file, line, message });
   }
   console.error(
     "\nLe lecteur voit une croix rouge à la place du schéma. Les causes\n" +
@@ -133,9 +135,9 @@ if (broken.length > 0) {
 }
 
 if (unportable.length > 0) {
-  console.error("\n✗ Balisage HTML dans un diagramme d'états :\n");
-  for (const [where, text] of unportable) {
-    console.error(`  ${where}\n      → ${text}`);
+  console.error(`\n${FAIL} Balisage HTML dans un diagramme d'états :\n`);
+  for (const { file, line, message } of unportable) {
+    flag({ file, line, message });
   }
   console.error(
     "\nmermaid 11 le rend, mais les moteurs embarqués de WebStorm et GitHub\n" +
@@ -149,4 +151,4 @@ if (broken.length > 0 || unportable.length > 0) {
   process.exit(1);
 }
 
-console.log(`✓ mermaid : les ${total} diagrammes de ${files.length} fichiers se dessinent`);
+console.log(`${OK} mermaid : les ${total} diagrammes de ${files.length} fichiers se dessinent`);

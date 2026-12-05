@@ -46,12 +46,12 @@ test("dette : un fichier inscrit passe et se compte", () => {
 
 test("dette : un fichier neuf qui injecte le mailer échoue", () => {
   const { failures } = verdict([{ path: "b.ts", source: SENDER }], []);
-  assert.match(failures[0] ?? "", /porte `Mail`/u);
+  assert.match(failures[0]?.message ?? "", /porte `Mail`/u);
 });
 
 test("dette : un fichier inscrit devenu propre échoue, pour qu'on le raye", () => {
   const { failures } = verdict([{ path: "a.ts", source: "const x = 1;\n" }], ["a.ts"]);
-  assert.match(failures[0] ?? "", /propre/u);
+  assert.match(failures[0]?.message ?? "", /propre/u);
 });
 
 test("admis : le bloc mail et le module du mailer ne comptent pas", () => {

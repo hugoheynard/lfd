@@ -27,6 +27,8 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { FAIL, OK, flag } from "./lib/report.mjs";
+
 const ROOTS = ["apps/lfc-ecommerce-frontend", "apps/lfd-backoffice-frontend", "packages"];
 
 /** Les specs dont le sujet est un faux serveur. */
@@ -51,7 +53,7 @@ export function onlineAt(raw) {
   return source.slice(0, real.index).split("\n").length;
 }
 
-/** Le verdict, pur. */
+/** Le verdict, pur : `[{ file, line?, message }]`. */
 export function verdict(files, admitted = {}) {
   const failures = [];
   const seen = new Set();
@@ -60,19 +62,27 @@ export function verdict(files, admitted = {}) {
     if (path in admitted) {
       seen.add(path);
       if (line === null) {
-        failures.push(`${path}  admis mais ne fournit plus le vrai client — le retirer d'ADMITTED`);
+        failures.push({
+          file: path,
+          message: "admis mais ne fournit plus le vrai client — le retirer d'ADMITTED",
+        });
       }
       continue;
     }
     if (line !== null) {
-      failures.push(
-        `${path}:${line}  fournit le vrai HttpClient sans provideHttpClientTesting() — ` +
+      failures.push({
+        file: path,
+        line,
+        message:
+          "fournit le vrai HttpClient sans provideHttpClientTesting() — " +
           "ses requêtes partent vers l'API de dev quand elle tourne",
-      );
+      });
     }
   }
   for (const path of Object.keys(admitted)) {
-    if (!seen.has(path)) failures.push(`${path}  admis mais introuvable — corriger ADMITTED`);
+    if (!seen.has(path)) {
+      failures.push({ file: path, message: "admis mais introuvable — corriger ADMITTED" });
+    }
   }
   return failures;
 }
@@ -96,12 +106,13 @@ function main() {
   }));
   const failures = verdict(files, ADMITTED);
   if (failures.length > 0) {
-    console.error("\n✗ spec-http-offline\n");
-    for (const failure of failures) console.error(`  ${failure}`);
+    console.error(`\n${FAIL} spec-http-offline\n`);
+    // sans ligne : la ligne vient du verdict, absente pour une entrée d'ADMITTED
+    for (const failure of failures) flag(failure);
     console.error(`\n  ${failures.length} écart(s). Une spec front ne joint pas le réseau.\n`);
     process.exit(1);
   }
-  console.log(`✓ spec-http-offline : ${files.length} spec(s) lues, aucune ne joint le réseau.`);
+  console.log(`${OK} spec-http-offline : ${files.length} spec(s) lues, aucune ne joint le réseau.`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

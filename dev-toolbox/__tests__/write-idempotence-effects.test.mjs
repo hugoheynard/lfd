@@ -4,6 +4,10 @@ import assert from "node:assert/strict";
 
 import { caseOf, commandHandlersIn, handlerFor, writeRoutes } from "../gates/write-idempotence.mjs";
 import { effectsOf, natureFailures, networkTypes } from "../gates/write-idempotence-effects.mjs";
+import { located } from "../gates/lib/report.mjs";
+
+/** Un écart tel que la porte l'écrit : `chemin:ligne  message`. */
+const shown = (failure) => `${located(failure.file, failure.line)}  ${failure.message}`;
 
 const CONTROLLER = "apps/lfd-api/src/x/http/things.controller.ts";
 const HANDLER = "apps/lfd-api/src/x/application/commands/send-thing.handler.ts";
@@ -39,7 +43,7 @@ const failuresOf = (verb, handlers, exceptions = []) => {
     ...route,
     case: caseOf(route, handlers),
   }));
-  return natureFailures(routes, (command) => handlerFor(command, handlers), exceptions);
+  return natureFailures(routes, (command) => handlerFor(command, handlers), exceptions).map(shown);
 };
 
 test("effets : ids.next(), mail.send / sendAndAwaitReceipt, un type réseau injecté", () => {

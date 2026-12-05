@@ -44,6 +44,7 @@
  */
 import { fileURLToPath } from "node:url";
 
+import { FAIL, OK, flag } from "./lib/report.mjs";
 import { sources } from "./mail-key-no-pii.mjs";
 import { withoutComments } from "./mail-through-block.mjs";
 
@@ -190,30 +191,36 @@ export function verdict(files, admitted = ADMITTED, debt = DEBT) {
     const defects = calls.filter((call) => call.defect !== null);
     if (debt.has(path)) {
       if (defects.length === 0) {
-        failures.push(
-          `${path}  inscrit en dette mais chaque demande dit son sujet — retire-le de DEBT (${SELF}) : la dette ne fait que décroître`,
-        );
+        // sans ligne : entrée de dette devenue inutile, elle n'a pas d'endroit dans le code lu
+        failures.push({
+          file: path,
+          message: `inscrit en dette mais chaque demande dit son sujet — retire-le de DEBT (${SELF}) : la dette ne fait que décroître`,
+        });
       } else {
         owed.push(path);
       }
       continue;
     }
     for (const { line, gesture, defect } of defects) {
-      failures.push(`${path}:${line}  mail.${gesture} : ${defect}`);
+      failures.push({ file: path, line, message: `mail.${gesture} : ${defect}` });
     }
   }
   for (const path of debt) {
     if (!injecting.has(path)) {
-      failures.push(
-        `${path}  inscrit en dette mais n'injecte plus la porte Mail (ou a disparu) — retire-le de DEBT (${SELF})`,
-      );
+      // sans ligne : entrée de dette devenue inutile, elle n'a pas d'endroit dans le code lu
+      failures.push({
+        file: path,
+        message: `inscrit en dette mais n'injecte plus la porte Mail (ou a disparu) — retire-le de DEBT (${SELF})`,
+      });
     }
   }
   for (const path of admitted.keys()) {
     if (!injecting.has(path)) {
-      failures.push(
-        `${path}  admis mais n'injecte plus la porte Mail (ou a disparu) — retire-le d'ADMITTED (${SELF})`,
-      );
+      // sans ligne : entrée d'une liste admise devenue inutile, elle n'a pas d'endroit dans le code lu
+      failures.push({
+        file: path,
+        message: `admis mais n'injecte plus la porte Mail (ou a disparu) — retire-le d'ADMITTED (${SELF})`,
+      });
     }
   }
   return { failures, debt: owed, checked };
@@ -223,8 +230,8 @@ function main() {
   const files = sources(process.cwd());
   const { failures, debt, checked } = verdict(files);
   if (failures.length > 0) {
-    console.error("\n✗ mail-subject-declared\n");
-    for (const failure of failures) console.error(`  ${failure}`);
+    console.error(`\n${FAIL} mail-subject-declared\n`);
+    for (const failure of failures) flag(failure);
     console.error(
       `\n  ${failures.length} écart(s). Une demande d'e-mail dit ce pour quoi elle part ` +
         "(le-sujet-des-e-mails.md, règle 3).\n",
@@ -232,7 +239,7 @@ function main() {
     process.exit(1);
   }
   console.log(
-    `✓ mail-subject-declared : ${checked} demande(s) lue(s) hors du bloc mail ; ` +
+    `${OK} mail-subject-declared : ${checked} demande(s) lue(s) hors du bloc mail ; ` +
       `${debt.length} envoyeur(s) sans sujet encore (dette datée du 2026-11-08) :`,
   );
   for (const path of debt) console.log(`    ${path}`);

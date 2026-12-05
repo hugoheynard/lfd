@@ -25,6 +25,8 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { FAIL, OK, flag } from "./lib/report.mjs";
+
 const SRC = "apps/lfd-api/src";
 const INFRA = `${SRC}/lafoliecoffee/delivery-notes/infrastructure`;
 
@@ -73,16 +75,19 @@ export function mentionsIn(raw) {
   return [...lines].sort((a, b) => a - b);
 }
 
-/** Le verdict, pur. */
+/** Le verdict, pur : `[{ file, line, message }]`. */
 export function verdict(files) {
   const failures = [];
   for (const { path, source } of files) {
     if (ADMITTED.includes(path)) continue;
     if (SKIPPED.some((pattern) => pattern.test(path))) continue;
     for (const line of mentionsIn(source)) {
-      failures.push(
-        `${path}:${line}  touche delivery_note_version — seuls l'écrivain et le lecteur de l'historique des documents la lisent`,
-      );
+      failures.push({
+        file: path,
+        line,
+        message:
+          "touche delivery_note_version — seuls l'écrivain et le lecteur de l'historique des documents la lisent",
+      });
     }
   }
   return failures;
@@ -104,9 +109,16 @@ function missingAnchors(files) {
   return ANCHORS.flatMap((path) => {
     const file = files.find((candidate) => candidate.path === path);
     if (file === undefined)
-      return [`${path}  introuvable — la table a changé de lecteur ? corriger la porte`];
+      return [
+        { file: path, message: "introuvable — la table a changé de lecteur ? corriger la porte" },
+      ];
     return mentionsIn(file.source).length === 0
-      ? [`${path}  ne touche plus delivery_note_version — retirer l'entrée de la porte`]
+      ? [
+          {
+            file: path,
+            message: "ne touche plus delivery_note_version — retirer l'entrée de la porte",
+          },
+        ]
       : [];
   });
 }
@@ -119,8 +131,8 @@ function main() {
   }));
   const failures = [...missingAnchors(files), ...verdict(files)];
   if (failures.length > 0) {
-    console.error("\n✗ delivery-note-version-readers\n");
-    for (const failure of failures) console.error(`  ${failure}`);
+    console.error(`\n${FAIL} delivery-note-version-readers\n`);
+    for (const failure of failures) flag(failure);
     console.error(
       `\n  ${failures.length} écart(s). Une version de bon ne se lit que par l'historique des documents ` +
         "(reliquat.md, § 7).\n",
@@ -128,7 +140,7 @@ function main() {
     process.exit(1);
   }
   console.log(
-    `✓ delivery-note-version-readers : ${files.length} fichier(s) lus, les versions du bon ne sont lues que par l'historique des documents.`,
+    `${OK} delivery-note-version-readers : ${files.length} fichier(s) lus, les versions du bon ne sont lues que par l'historique des documents.`,
   );
 }
 

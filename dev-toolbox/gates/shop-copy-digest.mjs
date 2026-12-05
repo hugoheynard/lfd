@@ -34,6 +34,7 @@ import {
   vanishedKeys,
 } from "../shop-copy/embedded.mjs";
 import { ROOT } from "../shop-copy/load-ts.mjs";
+import { FAIL, OK, flag } from "./lib/report.mjs";
 
 const { markdown, json } = await buildShopCopyDigest();
 const stale = [
@@ -46,9 +47,12 @@ const stale = [
 
 if (stale.length > 0) {
   console.error(
-    "\n✗ Le recueil des textes de la boutique ne correspond plus aux dictionnaires :\n",
+    `\n${FAIL} Le recueil des textes de la boutique ne correspond plus aux dictionnaires :\n`,
   );
-  for (const [path] of stale) console.error(`  ${path}`);
+  for (const [path] of stale) {
+    // sans ligne : le fichier généré diffère en bloc de sa régénération, sans ligne fautive
+    flag({ file: path, message: "diffère de sa régénération depuis les dictionnaires" });
+  }
   console.error(
     `\n  Un texte a changé dans apps/lfc-ecommerce-frontend/src/app/client/copy/.\n  Régénérer par \`${REGENERATE}\` et commiter le résultat avec le texte.\n`,
   );
@@ -61,21 +65,27 @@ const embedded = staleEmbeddedCopies({
   [RENAMES_PATH]: readFileSync(join(ROOT, RENAMES_PATH), "utf8"),
 });
 if (embedded.length > 0) {
-  console.error("\n✗ Les copies que l'API embarque ne sont plus celles de la boutique :\n");
-  for (const path of embedded) console.error(`  ${path}`);
+  console.error(`\n${FAIL} Les copies que l'API embarque ne sont plus celles de la boutique :\n`);
+  for (const path of embedded) {
+    // sans ligne : la copie embarquée diffère en bloc de la source, sans ligne fautive
+    flag({ file: path, message: "n'est plus la copie à l'octet de la boutique" });
+  }
   console.error(`\n  Régénérer par \`${REGENERATE}\` et commiter les copies avec leur source.\n`);
   process.exit(1);
 }
 
 const vanished = vanishedKeys(committedManifest(), json, renames);
 if (vanished.length > 0) {
-  console.error("\n✗ Des clés du manifeste commité disparaissent sans renommage :\n");
-  for (const key of vanished) console.error(`  ${key}`);
+  console.error(`\n${FAIL} Des clés du manifeste commité disparaissent sans renommage :\n`);
+  for (const key of vanished) {
+    // sans ligne : la clé a disparu du manifeste régénéré, il ne reste aucune ligne où la pointer
+    flag({ file: MANIFEST_PATH, message: `clé « ${key} » disparue sans renommage` });
+  }
   console.error(
     `\n  Un remplacement publié sur l'une d'elles deviendrait orphelin. Déclarer\n  « ancienne → nouvelle » dans ${RENAMES_PATH} — ou « ancienne : null » si le\n  texte est retiré —, puis \`${REGENERATE}\`.\n`,
   );
   process.exit(1);
 }
 console.log(
-  "✓ shop-copy-digest : le recueil, le manifeste et les copies de l'API suivent les dictionnaires ; aucune clé ne disparaît sans renommage",
+  `${OK} shop-copy-digest : le recueil, le manifeste et les copies de l'API suivent les dictionnaires ; aucune clé ne disparaît sans renommage`,
 );

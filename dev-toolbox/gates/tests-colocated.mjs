@@ -29,6 +29,8 @@
 import { readdirSync, statSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
 
+import { FAIL, OK, flag } from "./lib/report.mjs";
+
 const ROOT = process.cwd();
 
 /** Les arbres soumis à la règle. Le backend, et lui seul. */
@@ -62,13 +64,16 @@ for (const scope of SCOPES) {
 }
 
 if (misplaced.length > 0) {
-  console.error("\n✗ Tests hors d'un `__tests__/` :\n");
+  console.error(`\n${FAIL} tests-colocated — tests hors d'un \`__tests__/\`\n`);
   for (const path of misplaced.sort()) {
     const home = join(dirname(path), "__tests__", basename(path));
-    console.error(`   ${path}\n      → ${home}`);
+    // sans ligne : c'est le fichier entier qui est mal rangé
+    flag({ file: path, message: `à déplacer vers ${home}` });
   }
   console.error("\n   `git mv` suffit — en pensant aux imports relatifs, qui gagnent un `../`.");
   process.exit(1);
 }
 
-console.log(`✓ tests-colocated : les ${String(checked)} specs du backend sont dans un __tests__/`);
+console.log(
+  `${OK} tests-colocated : les ${String(checked)} specs du backend sont dans un __tests__/`,
+);

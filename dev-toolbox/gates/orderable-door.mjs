@@ -27,6 +27,8 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { FAIL, OK, flag } from "./lib/report.mjs";
+
 const SRC = "apps/lfd-api/src";
 
 /** Le seul fichier qui lit la marque de réservation à la main. */
@@ -70,10 +72,13 @@ export function verdict(files) {
   for (const { path, source } of files) {
     if (path === DOOR || SKIPPED.some((pattern) => pattern.test(path))) continue;
     for (const line of comparisonsIn(source)) {
-      failures.push(
-        `${path}:${line}  compare la réservation à "other" — lire \`isOrderable\` ` +
+      failures.push({
+        file: path,
+        line,
+        message:
+          'compare la réservation à "other" — lire `isOrderable` ' +
           "(ou `isReservedElsewhere` pour un écran de tarif), catalog/domain/orderable.ts",
-      );
+      });
     }
   }
   return failures;
@@ -100,11 +105,11 @@ function main() {
   try {
     statSync(join(root, DOOR));
   } catch {
-    failures.push(`${DOOR}  introuvable — la porte a déménagé ? corriger DOOR`);
+    failures.push({ file: DOOR, message: "introuvable — la porte a déménagé ? corriger DOOR" });
   }
   if (failures.length > 0) {
-    console.error("\n✗ orderable-door\n");
-    for (const failure of failures) console.error(`  ${failure}`);
+    console.error(`\n${FAIL} orderable-door\n`);
+    for (const failure of failures) flag(failure);
     console.error(
       `\n  ${failures.length} écart(s). « Commandable ? » se lit par isOrderable ` +
         "(carte-des-sites.md, § 3.4).\n",
@@ -112,7 +117,7 @@ function main() {
     process.exit(1);
   }
   console.log(
-    `✓ orderable-door : ${files.length} fichier(s) lus, aucune comparaison à "other" hors de isOrderable.`,
+    `${OK} orderable-door : ${files.length} fichier(s) lus, aucune comparaison à "other" hors de isOrderable.`,
   );
 }
 

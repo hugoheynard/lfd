@@ -15,16 +15,20 @@ import { join } from "node:path";
 
 import { buildMailCopyManifest, MANIFEST_PATH, REGENERATE } from "../mail-copy/build.mjs";
 import { ROOT } from "../shop-copy/load-ts.mjs";
+import { FAIL, OK, flag } from "./lib/report.mjs";
 
 const { count, json } = await buildMailCopyManifest();
 const full = join(ROOT, MANIFEST_PATH);
 
 if (!existsSync(full) || readFileSync(full, "utf8") !== json) {
-  console.error("\n✗ Le manifeste des textes des e-mails ne correspond plus au dictionnaire :\n");
-  console.error(`  ${MANIFEST_PATH}`);
+  console.error(
+    `\n${FAIL} Le manifeste des textes des e-mails ne correspond plus au dictionnaire :\n`,
+  );
+  // sans ligne : le fichier généré diffère en bloc de sa régénération, sans ligne fautive
+  flag({ file: MANIFEST_PATH, message: "diffère du manifeste régénéré" });
   console.error(
     `\n  Un texte, une section ou une variable permise a changé dans apps/lfd-api/src/mail/templates/copy/.\n  Régénérer par \`${REGENERATE}\` et commiter le résultat avec le texte.\n`,
   );
   process.exit(1);
 }
-console.log(`✓ mail-copy-digest : le manifeste suit le dictionnaire (${count} textes)`);
+console.log(`${OK} mail-copy-digest : le manifeste suit le dictionnaire (${count} textes)`);

@@ -32,6 +32,8 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
+import { FAIL, OK, flag } from "./lib/report.mjs";
+
 const ROOT = process.cwd();
 const SCAN_ROOT = "apps/lfd-api/src";
 const SKIP_DIRS = new Set(["node_modules", "dist", "client", "coverage", ".turbo"]);
@@ -86,12 +88,17 @@ function isAllowed(relPath) {
   return ALLOWED.some((suffix) => unix.endsWith(suffix));
 }
 
+/** Les sauts de ligne d'un passage retiré : les numéros de ligne restent justes. */
+function blanks(text) {
+  return text.replace(/[^\n]/gu, "");
+}
+
 /** Commentaires et gabarits retirés : une porte qui lit la PROSE ne garde rien. */
 function withoutNoise(source) {
   return source
-    .replace(/\/\*[\s\S]*?\*\//gu, "")
+    .replace(/\/\*[\s\S]*?\*\//gu, blanks)
     .replace(/^\s*\/\/.*$/gmu, "")
-    .replace(/`[^`]*`/gu, "``");
+    .replace(/`[^`]*`/gu, (template) => `\`\`${blanks(template)}`);
 }
 
 function sourceFiles(directory) {
@@ -111,7 +118,9 @@ function sourceFiles(directory) {
 
 const root = join(ROOT, SCAN_ROOT);
 if (!statSync(root, { throwIfNoEntry: false })?.isDirectory()) {
-  console.error(`✗ clock-port : ${SCAN_ROOT} introuvable.`);
+  console.error(`\n${FAIL} clock-port\n`);
+  // sans ligne : c'est le dossier à lire qui manque, pas une ligne fautive
+  flag({ file: SCAN_ROOT, message: "introuvable — lancer la porte depuis la racine du dépôt" });
   process.exit(1);
 }
 
@@ -132,10 +141,9 @@ for (const file of sourceFiles(root)) {
 }
 
 if (offences.length > 0) {
-  console.error(`✗ clock-port : ${offences.length} lecture(s) du mur hors adaptateur.\n`);
+  console.error(`\n${FAIL} clock-port : ${offences.length} lecture(s) du mur hors adaptateur.\n`);
   for (const { rel, line, text } of offences) {
-    console.error(`  ${rel}:${line}`);
-    console.error(`      ${text.slice(0, 100)}`);
+    flag({ file: rel, line, message: `lit le mur — ${text.slice(0, 100)}` });
   }
   console.error(
     "\n  Le temps et l'aléa passent par un port (CLAUDE.md §3.2) :\n" +
@@ -147,7 +155,9 @@ if (offences.length > 0) {
   process.exit(1);
 }
 
-console.log(`✓ clock-port : les ${scanned} fichiers de production lisent le temps par le port.`);
+console.log(
+  `${OK} clock-port : les ${scanned} fichiers de production lisent le temps par le port.`,
+);
 console.log(
   `  Dérogations déclarées : ${ALLOWED.length} (adaptateurs, ingress, sondes, log, jeton)`,
 );

@@ -57,6 +57,8 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
+import { FAIL, OK, flag } from "./lib/report.mjs";
+
 const ROOT = process.cwd();
 
 /** Les contrôleurs dont la dette est purgée. En ajouter un = l'avoir drainé. */
@@ -243,7 +245,13 @@ function drainedFiles(entry) {
   try {
     stats = statSync(full);
   } catch {
-    console.error(`\n✗ controller-buses\n\n  SCOPE introuvable : ${entry}\n`);
+    console.error(`\n${FAIL} controller-buses\n`);
+    // sans ligne : l'entrée du SCOPE désigne un chemin qui n'existe plus
+    flag({
+      file: entry,
+      message: "SCOPE introuvable — un contrôleur drainé a disparu ou déménagé",
+    });
+    console.error("");
     process.exit(1);
   }
   return stats.isDirectory() ? controllerFiles(full) : [full];
@@ -257,13 +265,16 @@ for (const entry of SCOPE) {
   for (const file of drainedFiles(entry)) {
     for (const [line, type] of findingsIn(file, PORTS, true)) {
       if (failures === 0) {
-        console.error("\n✗ controller-buses\n");
+        console.error(`\n${FAIL} controller-buses\n`);
       }
       failures += 1;
-      console.error(
-        `  ${relative(ROOT, file)}:${line}  injecte ${type} — un contrôleur n'injecte que ` +
+      flag({
+        file: relative(ROOT, file),
+        line,
+        message:
+          `injecte ${type} — un contrôleur n'injecte que ` +
           `CommandBus et QueryBus (lecture : QueryBus ; écriture : CommandBus)`,
-      );
+      });
     }
   }
 }
@@ -292,7 +303,7 @@ if (failures) {
 
 const total = remaining.reduce((sum, [, types]) => sum + types.length, 0);
 console.log(
-  `✓ controller-buses : ${SCOPE.length} contrôleur(s) drainé(s), 0 injection hors bus.\n` +
+  `${OK} controller-buses : ${SCOPE.length} contrôleur(s) drainé(s), 0 injection hors bus.\n` +
     `  Hors scope : ${remaining.length} contrôleur(s), ${total} injection(s) — compté, pas ignoré.`,
 );
 for (const [file, types] of remaining) {
