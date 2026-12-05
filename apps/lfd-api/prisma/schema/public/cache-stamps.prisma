@@ -1,0 +1,24 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// L'estampille générique —
+// `documentation/caching-usage/plan-l-estampille-generique.md`, § 3.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// **Un compteur par sujet de cache** (« companies »…), qui monte à chaque
+/// instruction sur une table mise sous ce sujet.
+///
+/// 🔴 Aucun code ne l'écrit : des déclencheurs `BEFORE … FOR EACH STATEMENT`
+/// posés par `attach_cache_stamp` (migration
+/// `20261205100000_l_estampille_generique`). La brique `platform/cache/` le
+/// lit seulement. Il ne redescend jamais : une réponse rangée sous une valeur
+/// ne peut pas être resservie après une écriture.
+///
+/// `scope` vaut `''` pour un sujet global.
+model CacheStamp {
+  subject String
+  scope   String @default("")
+  value   BigInt @default(0)
+
+  @@id([subject, scope])
+  @@map("cache_stamps")
+  @@schema("public")
+}

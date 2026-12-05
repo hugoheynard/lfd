@@ -40,6 +40,11 @@
       "block": "lafoliecoffee",
       "table": "invoice_order",
       "relation": "invoiceOrder"
+    },
+    "cacheStamp": {
+      "block": "platform",
+      "table": "cache_stamps",
+      "relation": "cacheStamp"
     }
   },
   "files": {},
