@@ -255,7 +255,7 @@
       "script": "dev-toolbox/gates/spec-http-offline.mjs",
       "holds": "Une spec front ne joint pas le réseau : qui fournit `provideHttpClient()` fournit aussi `provideHttpClientTesting()`, sauf un faux serveur admis avec sa raison — sans quoi l'API de dev, quand elle tourne, répond à la place de la fixture.",
       "since": "2026-11-19",
-      "doc": "CLAUDE.md",
+      "doc": "documentation/outillage/les-portes.md",
       "watch": [
         "apps/lfc-ecommerce-frontend/**/*.spec.ts",
         "apps/lfd-backoffice-frontend/**/*.spec.ts",
@@ -720,7 +720,7 @@
       "script": "dev-toolbox/gates/workflows.mjs",
       "holds": "Les workflows de `.github/workflows/` passent actionlint (binaire épinglé par version et somme) : une expression, une clé ou une entrée fausse est refusée avant que GitHub ne la découvre au lancement.",
       "since": "2026-11-21",
-      "doc": "CLAUDE.md",
+      "doc": "documentation/outillage/les-portes.md",
       "watch": [".github/workflows/**", "dev-toolbox/gates/workflows.mjs"]
     },
     {
