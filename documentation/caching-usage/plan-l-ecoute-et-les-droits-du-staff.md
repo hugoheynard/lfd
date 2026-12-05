@@ -61,18 +61,26 @@ flowchart LR
 
 ### 2.1 La connexion
 
-- **L'adresse d'écoute se déduit de `DATABASE_LFD_URL`** (décidé par Hugo le
-  2026-12-05, plutôt qu'une seconde variable) : chez Prisma Postgres, la
-  connexion directe et la connexion par le pooler ne diffèrent **que par le
-  serveur** — `pooled.db.prisma.io` d'un côté, `db.prisma.io` de l'autre ;
-  identifiants, port, base et paramètres sont les mêmes (vérifié le
-  2026-12-05 dans la console, par empreinte des identifiants, sans les lire).
-  L'API retire donc le préfixe `pooled.` du serveur. Une URL sans ce préfixe
-  (le Postgres local) sert telle quelle.
-- **Aucune variable, aucun secret de plus** : `AppConfig` ne lit toujours que
-  `DATABASE_LFD_URL`, et la règle de CLAUDE.md § 1 reste vraie. La
-  déduction vit dans `AppConfig`, à côté du contrôle de l'URL
-  (`postgresUrl`), et ses cas sont testés.
+- **L'adresse d'écoute vient d'un secret, `DATABASE_LFD_LISTEN_URL`, et de
+  lui seul** (décidé par Hugo le 2026-12-05 : une adresse explicite, qu'un
+  changement d'hébergeur ne demande que de mettre à jour ; aucune déduction).
+  Chez Prisma Postgres, c'est la chaîne « connection pooling » coupée de la
+  console (base `LFD_PROD`, _Connect_) : mêmes identifiants que
+  `DATABASE_LFD_URL`, serveur `db.prisma.io` au lieu de `pooled.db.prisma.io`
+  (vérifié le 2026-12-05). Elle passe par `AppConfig` (même contrôle que
+  `postgresUrl`), `RUNTIME_KEYS` de `container/worker.ts` et la boucle de
+  `deploy_lfd_api.yml`. CLAUDE.md § 1 la nomme.
+- **Son absence se sait mécaniquement**, à deux endroits :
+  - **avant de déployer** : le workflow de l'API échoue, avant tout
+    déploiement, si le secret est vide, en le nommant. L'API, elle, ne refuse
+    pas de démarrer sans lui : un oubli ne doit jamais faire tomber la
+    production (la règle du dépôt : un oubli qui empêcherait le démarrage se
+    tient par un contrôle en amont) ;
+  - **en production** : l'état de l'écoute (saine, douteuse, éteinte) est à
+    la Santé, et une ligne d'alerte le dit au démarrage.
+- **Absente** (en local sans la variable, par exemple) : pas d'écoute ; tout
+  sujet poussé relit par requête — juste, mais plus coûteux. En local et en
+  e2e, la variable vaut l'adresse du Postgres de dev.
 - **Le démarrage ne dépend jamais de l'écoute.** Si la connexion directe
   échoue (serveur injoignable depuis le container, refus), l'écoute reste
   « douteuse », tout sujet poussé retombe en relecture par requête, et la
@@ -186,7 +194,9 @@ Régime : **`pushed`** (la règle « aucun sujet ne recule » : aujourd'hui 30 s
 ## 5. L'ordre de déploiement
 
 1. P6 et le sujet `staff` partent ensemble sur `dev`.
-2. **Rien à poser** : l'adresse d'écoute se déduit de `DATABASE_LFD_URL`.
+2. **Hugo pose le secret** `DATABASE_LFD_LISTEN_URL` (la chaîne « pooling
+   off » de la console Prisma : `gh secret set DATABASE_LFD_LISTEN_URL`). Sans
+   lui, le workflow de déploiement de l'API refuse de partir.
    Après le déploiement, la Santé doit montrer l'écoute **saine** ; si elle
    reste douteuse (serveur direct injoignable depuis le container), le staff
    tourne en relecture par requête — sûr, mais plus de lectures — et on
@@ -198,7 +208,7 @@ Régime : **`pushed`** (la règle « aucun sujet ne recule » : aujourd'hui 30 s
 
 | Lot | Contenu                                                                                                                                                                                                                                                                        |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| E1  | L'adresse d'écoute déduite de `DATABASE_LFD_URL` dans `AppConfig` (préfixe `pooled.` retiré), avec ses tests.                                                                                                                                                                  |
+| E1  | L'adresse d'écoute : le secret `DATABASE_LFD_LISTEN_URL` (AppConfig, `RUNTIME_KEYS`, workflow et son contrôle avant déploiement, test `runtime-keys`, CLAUDE.md § 1), sans déduction ; état « éteinte » s'il manque.                                                           |
 | E2  | L'adaptateur `PgStampFeed` (connexion, `LISTEN`, battement, reconnexion, relecture à la reconnexion), le régime `pushed` dans la brique, l'état sur la Santé. Tests : coupure, connexion à moitié ouverte, notification en retard, sa propre écriture d'une requête à l'autre. |
 | E3  | Le sujet `staff` : migration d'attache (quatre tables), registre, résolution d'accès et index des auteurs par `StampedCache`. e2e : un rôle modifié est vu à la requête suivante ; `nav_prefs` n'invalide rien ; la première entrée (liaison) fonctionne.                      |
 
@@ -212,8 +222,8 @@ Régime : **`pushed`** (la règle « aucun sujet ne recule » : aujourd'hui 30 s
   une relecture lancée après réception voit la donnée validée. L'e2e de E2 le
   prouve avec deux connexions distinctes ; il ne peut pas reproduire le pooler
   de Prisma, ni un réplica en retard (il n'y en a pas aujourd'hui).
-- **CLAUDE.md § 1** (« `AppConfig` ne lit que `DATABASE_LFD_URL` ») reste
-  vraie : l'adresse d'écoute en est déduite, pas lue ailleurs.
+- **CLAUDE.md § 1** nomme désormais `DATABASE_LFD_LISTEN_URL` à côté de
+  `DATABASE_LFD_URL` (décidé par Hugo le 2026-12-05).
 - Une coupure d'écoute en production ne s'est jamais produite : le filet n'est
   éprouvé qu'en test.
 
@@ -226,5 +236,4 @@ relire » sans mécanisme pour tomber, la porte réseau qui rougirait à l'impor
 de `pg` — et six sérieux — ordre de la reconnexion, comparaison en chaîne,
 visibilité à travers le pooler, porte des clients de base absente, ordre de
 déploiement à trancher, règle de CLAUDE.md à défaire. Tous intégrés
-ci-dessus ; la dernière est tranchée par Hugo (l'adresse déduite, sans
-seconde variable).
+ci-dessus ; la dernière est tranchée par Hugo (le secret seul, vérifié par le workflow de déploiement).
