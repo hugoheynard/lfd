@@ -304,6 +304,27 @@ mot** : il ne change pas.
   surface staff par société) ne changent pas de forme : les internes non
   pointées sont lues par le lot I, dans son propre écran.
 
+### 2.5 Z2 — le pointage et les clôtures
+
+Relu au bâti (2026-12-05) : **tous les lecteurs suivent déjà, par Z1**, parce
+qu'ils lisent le régime ou le critère que Z1 a changés, jamais un total. Z2
+n'ajoute aucune ligne de production ; il éprouve le chemin.
+
+| Lecteur                                                                                | Ce qu'il lit                                                            | Pourquoi il suit                                                                                                                   |
+| -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| « À constater » (`prisma-unconfirmed-deliveries.reader.ts`)                            | `accountOrderWhere()`                                                   | le critère admet `intended_settlement = 'account'` à total nul                                                                     |
+| Pointage, vue par clôture et par date (`readInvoicingBase`, `PointageClosuresReading`) | l'assiette                                                              | même critère                                                                                                                       |
+| Le geste « Pointer » (`point-orders.handler.ts`, `pointageFaults`, `pointageGapsOf`)   | l'assiette, puis `isBillable`                                           | un bon à zéro est cohérent pour le simulateur (la facture N1 l'émet) ; aucun écart n'est un montant                                |
+| Le juge du livré corrigé (`DeliveredCorrectionJudge`)                                  | `settlementRegime` du sujet (`prisma-shortfall-decision.repository.ts`) | le lecteur passe `intendedSettlement` à `settlementRegimeOf` : `account`                                                           |
+| Le juge du complément (`DeliveredSupplementJudge`)                                     | `regime` de l'origine (`prisma-supplement-origin.reader.ts`)            | idem                                                                                                                               |
+| L'annulation constatée (`cancellation-rule.ts`, `order-cancellation.ts`)               | le régime                                                               | idem ; l'écriture conditionnée (`prisma-order-cancellation.repository.ts`) prend la branche « total nul », qui pose le même tampon |
+| Le solde et sa correction (`OrderBillingCloser`, `AccountOrderSettling`)               | le facturable                                                           | à zéro : `becomeNothingDue()` sur une ligne ouverte, rien sans ligne (Z1)                                                          |
+| L'engagement (`isEngaged`)                                                             | `engagementFrom`                                                        | sans facture ni ligne engagée : `free` (au sens de l'engagement), donc corrigeable                                                 |
+| La clôture de facturation (émission du mois)                                           | l'assiette                                                              | Z1 : ligne `nothing_due` à l'émission, aucun lot                                                                                   |
+| Back-office (onglet Pointage, gestes)                                                  | le contrat servi                                                        | aucun filtre sur le montant ni sur le régime ; rien à changer                                                                      |
+
+Aucune règle d'argent ne change ; aucun contrat ne gagne de valeur.
+
 ### 2.4 Une facture « rien à payer »
 
 Le bloc `invoicing` suppose aujourd'hui que toute facture du mois a une
@@ -386,7 +407,7 @@ type = 380`. **Le canal** : l'émission vit dans `lafoliecoffee`
 | N0 ✅ (2026-12-05, bâti, non déployé) | Les contrats et les fronts savent dire « rien à régler » : `MyInvoiceSettlementStatus` (boutique), `OrderCollectionStateView` (relevé du cycle, back-office) — déploiement 1 | contrats, boutique, back-office |
 | N1 ✅ (2026-12-05, bâti, non déployé) | La facture `nothing_due` (§ 2.4) : colonne, émission, lecteurs de `dueOn === null`, état, documents, avoir à 0                                                               | `invoicing`, `accounting`       |
 | Z1 ✅ (2026-12-05, bâti, non déployé) | Le régime « au compte à zéro » (colonne figée), le critère et ses lecteurs, l'état `nothing_due` des bons (migration, agrégat, assemblage, gestes), les exports              | API, contrats                   |
-| Z2                                    | Le pointage et les clôtures suivent                                                                                                                                          | API, back-office                |
+| Z2 ✅ (2026-12-05, bâti, non déployé) | Le pointage et les clôtures suivent (§ 2.5) : aucun lecteur à changer, des tests aux trois niveaux                                                                           | API, back-office                |
 | O1                                    | Les juges admettent `offered` et `in_house`, sans argent ; le complément offert                                                                                              | API                             |
 | O2                                    | Les dialogues : le récapitulatif d'une offerte ou d'une interne                                                                                                              | back-office                     |
 | I                                     | Pointer les commandes d'un restaurant (§ 2.3), conçu à son ouverture                                                                                                         | API, back-office                |
@@ -554,3 +575,27 @@ d'exclusion remis à null ; le nom du CHECK des lignes.
 - **L'export comptable (VE3)** n'est pas bâti par ce lot : il appartient au
   plan d'une autre session. L'export des ventes ne filtrait déjà pas le
   total : une vente à zéro y figure à 0 € (un test).
+
+## 14. Ce que le bâti de Z2 a appris (2026-12-05)
+
+- **Z1 avait déjà tout fait suivre** : le pointage, « À constater », les deux
+  juges, l'annulation constatée et la clôture lisent le régime ou
+  `accountOrderWhere`, que Z1 a changés. Aucun ne lisait un total. Z2 n'est
+  que des tests : `pointage-batch.spec.ts` (domaine : un bon à zéro sans
+  écart), `delivered-correction-desking.spec.ts` (application : à zéro voulue
+  au compte, corrigeable ; sans règlement voulu, refusée « sans montant »),
+  `account-order-at-zero-pointage.e2e-spec.ts` (pointée, corrigée en livré,
+  close, facturée à zéro, jamais prélevée ; un bon positif dont la correction
+  rend le facturable nul passe sa ligne `due` en `nothing_due`).
+- **La colonne « Touche » du lot (« API, back-office ») était large** :
+  le back-office n'a aucun filtre de montant ni de régime sur ces écrans.
+- **Deux refus restent, et ce sont des règles d'argent** (non touchées) :
+  le remplacement « au prix d'origine » d'une commande à zéro est refusé
+  (`no_target`, `substitution-invoice-target.ts` : la base qui baisse est
+  nulle) ; « au prix du remplacement » passe. Et un complément sur une
+  origine ramenée à zéro par une promotion de panier encore ouverte se
+  chiffre à zéro et est refusé (`SupplementNothingToBillError`) — lu dans le
+  code, pas éprouvé par un test. À trancher
+  par Hugo s'il le faut, hors de ce plan.
+- **Le pointage tombe à la correction** d'un bon à zéro, comme d'un autre :
+  la chute ne lit pas le montant.

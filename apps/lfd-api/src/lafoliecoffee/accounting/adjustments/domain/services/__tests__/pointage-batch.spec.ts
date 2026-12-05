@@ -61,6 +61,29 @@ describe("pointageGapsOf — les écarts de v1", () => {
   });
 });
 
+describe("pointageGapsOf — un bon au compte à zéro (lot Z2)", () => {
+  it("ramené à zéro par une remise, il se pointe comme un bon payant", () => {
+    const zero = order("z");
+    const frozen = {
+      ...zero.frozen,
+      discountCents: 948,
+      vatShares: [{ rate: 5.5, amountCents: 0 }],
+      vatCents: 0,
+      totalCents: 0,
+    };
+    expect(pointageGapsOf({ ...zero, frozen }, false)).toEqual([]);
+    expect(
+      pointageFaults({
+        batch: ["z"],
+        found: [{ ...zero, frozen }],
+        follows: [],
+        payerId: "c_port",
+        openStops: new Set<string>(),
+      }),
+    ).toEqual([]);
+  });
+});
+
 describe("pointageFaults — pourquoi des bons ne se pointent pas", () => {
   const base = { follows: [], payerId: "c_port", openStops: new Set<string>() };
 

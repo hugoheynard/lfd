@@ -1,4 +1,5 @@
 import { OrderNotFoundError } from "../../../../orders/domain/errors/order-errors.js";
+import { settlementRegimeOf } from "../../../../orders/domain/services/settlement-regime.js";
 import { DeliveryNote } from "../../../domain/entities/delivery-note.js";
 import {
   DeliveredCorrectionRefusedError,
@@ -138,6 +139,18 @@ describe("DeliveredCorrectionDesk — l'aperçu", () => {
       kind: "refused",
       code: `delivery_notes.correction.${kind}`,
     });
+  });
+
+  it.each([
+    ["voulue au compte, se corrige", "account" as const, "correctable"],
+    ["sans règlement voulu, reste « sans montant »", null, "refused"],
+  ])("une commande à zéro %s (lot Z2)", async (_label, intended, kind) => {
+    const scene = await correctionScene();
+    // Le régime tel que le lecteur le déduit : `not_required`, total nul.
+    const settlementRegime = settlementRegimeOf("not_required", 0, null, false, intended);
+    scene.subjects.subject = { ...scene.subjects.subject, settlementRegime };
+
+    expect(await scene.desk.preview("ord_1", SIX)).toMatchObject({ kind });
   });
 
   it("refuse une commande dans un devis de période en attente, et nomme le devis", async () => {
