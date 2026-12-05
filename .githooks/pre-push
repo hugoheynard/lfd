@@ -8,17 +8,17 @@
 #
 # ── Deux niveaux, parce qu'il y a deux gestes ───────────────────────────────
 # `dev` ne déploie RIEN : la CI y tourne, et c'est elle qui juge. Le hook n'y
-# fait que les portes du dépôt (`pnpm lint:gates`) et les typechecks de ce qui
-# a changé — ce qui casse le plus souvent la CI, pour quelques dizaines de
-# secondes.
+# fait que les portes du dépôt (`pnpm lint:gates`), les typechecks et les tests
+# de ce qui a changé — ce qui casse le plus souvent la CI.
 #
 # `main` DÉPLOIE. Une promotion vers `main` (`git push origin dev:main`) pousse
 # exactement le `dev` publié ; le hook vérifie que c'est bien lui, et lit ce
 # que la CI a dit de ce commit. Il ne relance rien sur le disque (voir plus bas).
 
 # ── Ce qui reste en CI ──────────────────────────────────────────────────────
-# Le typecheck et l'ESLint type-aware de `lfd-api` coûtent près d'une minute, et
-# les tests bien davantage. Les mettre ici ferait ce que le `pre-commit` refuse.
+# L'ESLint type-aware de `lfd-api`, les suites complètes et le build AOT
+# coûtent des minutes. Les mettre ici ferait ce que le `pre-commit` refuse :
+# seuls les tests liés au diff y tournent.
 #
 # Contourner reste possible — `git push --no-verify` — et c'est voulu : un
 # garde-fou qu'on ne peut pas franchir devient un obstacle qu'on démonte.
@@ -123,6 +123,13 @@ typecheck_if_touched "apps/lfd-backoffice-frontend/" "front admin" \
   pnpm --filter lfd-backoffice-frontend exec tsc -p tsconfig.app.json --noEmit
 typecheck_if_touched "apps/lfc-ecommerce-frontend/" "front boutique" \
   pnpm --filter lfc-ecommerce-frontend exec tsc -p tsconfig.app.json --noEmit
+
+# ── Les tests que le push concerne (2026-12-05) ─────────────────────────────
+# Les specs liées aux sources changées (backend), celles des dossiers touchés
+# (fronts), et le budget de lectures du devis si le chiffrage bouge. Le détail
+# et le pourquoi : dev-toolbox/pre-push-tests.mjs. LFD_PREPUSH_SKIP_TESTS=1
+# les écarte pour un push.
+printf '%s\n' "$CHANGED" | node dev-toolbox/pre-push-tests.mjs
 fi
 
 if [ -z "$promotion" ]; then

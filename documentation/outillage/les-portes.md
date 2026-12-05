@@ -147,6 +147,23 @@ si l'une rougit, avec sa sortie. Une écriture neuve annule la passe en cours.
 Un fichier du backend en concerne une soixantaine, une vingtaine de secondes
 en parallèle ; l'écriture, elle, n'attend pas.
 
+### Au push : les tests que le diff touche
+
+Ce qu'aucune porte ne voit se teste au push vers `dev`, sur le seul diff
+(`dev-toolbox/pre-push-tests.mjs`, branché dans `.githooks/pre-push` après les
+portes et les typechecks) :
+
+- **backend** : `jest --findRelatedTests` sur les sources changées — les
+  specs qui les importent, même de loin (≈ 15 s) ;
+- **fronts** : `ng test --include` sur les dossiers touchés, ou le premier
+  dossier au-dessus qui porte des specs (≈ 50 s, compilation comprise) ;
+- **budget de lectures du devis** : l'e2e `pricing-budget` quand le chiffrage
+  ou le catalogue bouge, si le Postgres de dev tourne et qu'aucune autre
+  chaîne e2e n'y est déjà.
+
+Le build AOT et les suites complètes restent à la CI.
+`LFD_PREPUSH_SKIP_TESTS=1 git push` les écarte pour un push.
+
 ### Ajouter une porte
 
 1. le script dans `dev-toolbox/gates/`, qui signale par `flag()` avec la ligne ;
