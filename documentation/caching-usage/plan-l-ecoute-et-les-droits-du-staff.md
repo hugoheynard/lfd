@@ -61,16 +61,24 @@ flowchart LR
 
 ### 2.1 La connexion
 
-- Une **seconde URL**, `DATABASE_LFD_DIRECT_URL` : un **secret** GitHub (elle
-  porte des identifiants), lue par `AppConfig` (`env-readers.ts`), transmise
-  au container (`RUNTIME_KEYS` de `container/worker.ts`), posée par la boucle
-  de `deploy_lfd_api.yml`. Le test `container/__tests__/runtime-keys.spec.ts`
-  et CLAUDE.md § 1 (« `AppConfig` ne lit que `DATABASE_LFD_URL` ») suivent.
-- **Absente** : si `DATABASE_LFD_URL` n'est pas un pooler (hôte qui ne
-  commence pas par `pooled.`, cas du Postgres local), l'écoute l'emploie ;
-  sinon **pas d'écoute**, et tout sujet reste en relecture par requête. Le
-  démarrage ne dépend jamais de l'écoute, mais une production sans écoute le
-  **dit** : une ligne d'alerte au démarrage, et la Santé l'affiche.
+- **L'adresse d'écoute se déduit de `DATABASE_LFD_URL`** (décidé par Hugo le
+  2026-12-05, plutôt qu'une seconde variable) : chez Prisma Postgres, la
+  connexion directe et la connexion par le pooler ne diffèrent **que par le
+  serveur** — `pooled.db.prisma.io` d'un côté, `db.prisma.io` de l'autre ;
+  identifiants, port, base et paramètres sont les mêmes (vérifié le
+  2026-12-05 dans la console, par empreinte des identifiants, sans les lire).
+  L'API retire donc le préfixe `pooled.` du serveur. Une URL sans ce préfixe
+  (le Postgres local) sert telle quelle.
+- **Aucune variable, aucun secret de plus** : `AppConfig` ne lit toujours que
+  `DATABASE_LFD_URL`, et la règle de CLAUDE.md § 1 reste vraie. La
+  déduction vit dans `AppConfig`, à côté du contrôle de l'URL
+  (`postgresUrl`), et ses cas sont testés.
+- **Le démarrage ne dépend jamais de l'écoute.** Si la connexion directe
+  échoue (serveur injoignable depuis le container, refus), l'écoute reste
+  « douteuse », tout sujet poussé retombe en relecture par requête, et la
+  production le **dit** : une ligne d'alerte, et la Santé l'affiche.
+  ⚠️ Que le container Cloudflare joigne `db.prisma.io:5432` n'est pas
+  vérifié ; la Santé le montrera au premier déploiement, sans risque.
 - **Au réveil du container** (`sleepAfter = "1h"`), l'écoute démarre
   douteuse : les premières requêtes relisent, c'est attendu.
 - **Une seule connexion** `pg.Client` par instance, hors du pool Prisma, sur
@@ -178,13 +186,11 @@ Régime : **`pushed`** (la règle « aucun sujet ne recule » : aujourd'hui 30 s
 ## 5. L'ordre de déploiement
 
 1. P6 et le sujet `staff` partent ensemble sur `dev`.
-2. **Hugo pose le secret** `DATABASE_LFD_DIRECT_URL` (la chaîne « pooling
-   off » de la console Prisma) **avant la promotion sur `main`**. Sans lui,
-   l'écoute est éteinte en production et le staff passe en relecture par
-   requête : immédiat, mais autant ou plus de lectures qu'aujourd'hui, sans
-   gain de sécurité à compenser. Tranché (`vitruve`, 2026-12-05) : **pas
-   d'interrupteur**, l'ordre suffit — le secret d'abord, vérifié sur la Santé,
-   la promotion ensuite.
+2. **Rien à poser** : l'adresse d'écoute se déduit de `DATABASE_LFD_URL`.
+   Après le déploiement, la Santé doit montrer l'écoute **saine** ; si elle
+   reste douteuse (serveur direct injoignable depuis le container), le staff
+   tourne en relecture par requête — sûr, mais plus de lectures — et on
+   corrige avant d'en attendre le gain.
 3. Après déploiement : la Santé montre l'écoute saine ; Sentry montre la
    baisse des `staff_*`.
 
@@ -192,7 +198,7 @@ Régime : **`pushed`** (la règle « aucun sujet ne recule » : aujourd'hui 30 s
 
 | Lot | Contenu                                                                                                                                                                                                                                                                        |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| E1  | La configuration : `DATABASE_LFD_DIRECT_URL` (AppConfig, `RUNTIME_KEYS`, workflow, test, CLAUDE.md § 1).                                                                                                                                                                       |
+| E1  | L'adresse d'écoute déduite de `DATABASE_LFD_URL` dans `AppConfig` (préfixe `pooled.` retiré), avec ses tests.                                                                                                                                                                  |
 | E2  | L'adaptateur `PgStampFeed` (connexion, `LISTEN`, battement, reconnexion, relecture à la reconnexion), le régime `pushed` dans la brique, l'état sur la Santé. Tests : coupure, connexion à moitié ouverte, notification en retard, sa propre écriture d'une requête à l'autre. |
 | E3  | Le sujet `staff` : migration d'attache (quatre tables), registre, résolution d'accès et index des auteurs par `StampedCache`. e2e : un rôle modifié est vu à la requête suivante ; `nav_prefs` n'invalide rien ; la première entrée (liaison) fonctionne.                      |
 
@@ -206,8 +212,8 @@ Régime : **`pushed`** (la règle « aucun sujet ne recule » : aujourd'hui 30 s
   une relecture lancée après réception voit la donnée validée. L'e2e de E2 le
   prouve avec deux connexions distinctes ; il ne peut pas reproduire le pooler
   de Prisma, ni un réplica en retard (il n'y en a pas aujourd'hui).
-- **CLAUDE.md § 1** dit « `AppConfig` ne lit que `DATABASE_LFD_URL` » : la
-  seconde URL défait cette règle. C'est une décision de Hugo, prise avant E1.
+- **CLAUDE.md § 1** (« `AppConfig` ne lit que `DATABASE_LFD_URL` ») reste
+  vraie : l'adresse d'écoute en est déduite, pas lue ailleurs.
 - Une coupure d'écoute en production ne s'est jamais produite : le filet n'est
   éprouvé qu'en test.
 
@@ -220,4 +226,5 @@ relire » sans mécanisme pour tomber, la porte réseau qui rougirait à l'impor
 de `pg` — et six sérieux — ordre de la reconnexion, comparaison en chaîne,
 visibilité à travers le pooler, porte des clients de base absente, ordre de
 déploiement à trancher, règle de CLAUDE.md à défaire. Tous intégrés
-ci-dessus ; la dernière attend Hugo.
+ci-dessus ; la dernière est tranchée par Hugo (l'adresse déduite, sans
+seconde variable).
