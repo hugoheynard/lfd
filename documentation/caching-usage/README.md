@@ -39,6 +39,7 @@ flowchart LR
 | [`le-cache-du-back-office.md`](le-cache-du-back-office.md)                         | ✅ état 2026-11-12    | le back-office relit peu : un numéro par sujet tenu par la base, un veilleur par onglet, l'objet partagé `DayVersions` (numéros et contenus du Catalogue et du PIM), l'onglet Cache de la santé |
 | [`version-par-journee.md`](version-par-journee.md)                                 | ✅ état 2026-11-04    | ne relire que ce qui a bougé, un numéro par journée                                                                                                                                             |
 | [`le-catalogue-en-memoire.md`](le-catalogue-en-memoire.md)                         | ✅ en production      | le catalogue en mémoire, un numéro par contexte tenu par la base ; les deux mémoires d'un prix (catalogue, règles)                                                                              |
+| [`plan-la-societe-en-memoire.md`](plan-la-societe-en-memoire.md)                   | 📐 plan, 2026-12-05   | la société gardée en mémoire sous une estampille tenue par la base : `companies` est 16,7 % des requêtes SQL ; contredit par `vitruve`                                                          |
 
 Les petits restes : [`../todos/todo-cache-restes.md`](../todos/todo-cache-restes.md).
 Ailleurs, à lire avec :
