@@ -641,14 +641,13 @@ describe("le cache des matériaux, vu d'une autre instance", () => {
  * cite, et que l'estimation refuse ce que la passation refuserait. Elle est
  * lue une fois par composition, pas par ligne.
  *
- * 🔴 **De 26 à 25 le 2026-12-05** (la société et les droits du staff en
- * mémoire) : la garde des commandes lit la société en mémoire au lieu de la
- * relire trois fois, et une seule lecture groupée des estampilles
- * (`cache_stamps`, sociétés et staff ensemble) remplace les lectures
- * évitées. Ce nombre est celui du froid : à chaud, la société et la fiche du
- * staff ne sont plus relues du tout.
+ * La garde des commandes lit la société en mémoire, une seule lecture groupée
+ * des estampilles (`cache_stamps`) sert sociétés et staff, et les relations
+ * se chargent par jointure (`relationJoins`, `datasource.prisma`). Ce nombre
+ * est celui du froid : à chaud, la société et la fiche du staff ne sont plus
+ * relues du tout.
  */
-const COLD_ESTIMATE_OPS = 25;
+const COLD_ESTIMATE_OPS = 24;
 
 describe("l'estimation de la saisie", () => {
   async function seedBuyer(): Promise<Record<string, unknown>> {
