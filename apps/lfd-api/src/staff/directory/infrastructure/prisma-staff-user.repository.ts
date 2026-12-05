@@ -44,6 +44,7 @@ import type {
   StaffUserSnapshot,
 } from "../domain/staff-user-state.js";
 import { loadMutationTarget } from "./staff-mutation-target.js";
+import { StaffProfiles } from "./staff-profiles.js";
 import { linkedSubject } from "./staff-subject-aliases.js";
 import {
   identityColumns,
@@ -63,6 +64,8 @@ export class PrismaStaffUserRepository extends StaffUserRepository {
     private readonly prisma: PrismaService,
     private readonly config: AppConfig,
     private readonly clock: Clock,
+    // Le profil de `/admin/me`, gardé sous l'estampille `staff`.
+    private readonly profiles: StaffProfiles,
   ) {
     super();
   }
@@ -78,13 +81,16 @@ export class PrismaStaffUserRepository extends StaffUserRepository {
   }
 
   async me(id: string): Promise<StaffMeView> {
-    // Les préférences ne sont lues QUE par la surface réflexive : l'annuaire les
-    // affiche nulle part, et un `select` partagé les enverrait à tout le monde.
-    const row = await this.prisma.staffUser.findUnique({
-      where: { id },
-      select: { ...SELECT, navPrefs: true },
-    });
-    if (row === null) {
+    // L'identité, le rôle et les dérogations viennent du profil gardé sous
+    // l'estampille `staff` ; les préférences, que l'estampille ne suit pas (elles
+    // changent au fil des clics), se relisent à part, seules. Elles ne sont lues
+    // QUE par la surface réflexive : l'annuaire ne les affiche nulle part.
+    const row = await this.profiles.of(id);
+    const prefs =
+      row === null
+        ? null
+        : await this.prisma.staffUser.findUnique({ where: { id }, select: { navPrefs: true } });
+    if (row === null || prefs === null) {
       throw new StaffUserNotFoundError(id);
     }
     // La MÊME résolution que le guard, secours compris : `/admin/me` répond à
@@ -102,11 +108,12 @@ export class PrismaStaffUserRepository extends StaffUserRepository {
       email: row.email,
       role: role.key,
       roleLabel: role.label,
-      permissions: role.permissions,
+      // Recopiés : le profil gardé est partagé entre les requêtes.
+      permissions: [...role.permissions],
       // Défauts appliqués ici, une fois : `nav_prefs` est `NULL` sur toutes les
       // fiches d'avant la colonne, et laisser passer ce `null` obligerait chaque
       // écran à décider pour son compte de ce que « rien de choisi » veut dire.
-      navPrefs: parseStaffNavPreferences(row.navPrefs),
+      navPrefs: parseStaffNavPreferences(prefs.navPrefs),
     };
   }
 

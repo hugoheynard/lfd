@@ -111,6 +111,34 @@ describe("les droits du staff sous estampille", () => {
     await ctx.asSub(SUB).get("/admin/orders").expect(403);
   });
 
+  it("le profil /admin/me suit un rôle modifié, à la requête suivante", async () => {
+    await accountant();
+    const before = await ctx.asSub(SUB).get("/admin/me").expect(200);
+    expect((before.body as { permissions: string[] }).permissions.length).toBeGreaterThan(0);
+    await ctx.prisma.staffRoleDefinition.update({
+      where: { key: "comptabilite" },
+      data: { grants: [] },
+    });
+    await delivered();
+    // Le rôle vidé ferme toutes les routes du rôle ; /admin/me reste ouvert à
+    // toute fiche active, et dit désormais « aucun droit ».
+    const after = await ctx.asSub(SUB).get("/admin/me").expect(200);
+    expect((after.body as { permissions: string[] }).permissions).toEqual([]);
+  });
+
+  it("le profil /admin/me montre des préférences changées tout de suite, sans estampille", async () => {
+    const id = await accountant();
+    await ctx.asSub(SUB).get("/admin/me").expect(200);
+    await ctx.prisma.staffUser.update({
+      where: { id },
+      data: { navPrefs: { worksheetCategory: "cat_e2e_atelier" } },
+    });
+    const me = await ctx.asSub(SUB).get("/admin/me").expect(200);
+    expect(
+      (me.body as { navPrefs: { worksheetCategory: string | null } }).navPrefs.worksheetCategory,
+    ).toBe("cat_e2e_atelier");
+  });
+
   it("une mise à jour de nav_prefs ne fait pas monter l'estampille", async () => {
     const id = await accountant();
     const before = await staffStamp();

@@ -29,6 +29,7 @@ import { PendingStaffAccessReader } from "./invitations/pending-staff-access.rea
 import { PrismaPendingStaffAccessReader } from "./invitations/prisma-pending-staff-access.reader.js";
 import { AdminStaffUsersController } from "./directory/http/admin-staff-users.controller.js";
 import { PrismaStaffUserRepository } from "./directory/infrastructure/prisma-staff-user.repository.js";
+import { StaffProfiles } from "./directory/infrastructure/staff-profiles.js";
 import { AdminStaffRolesController } from "./permissions/http/admin-staff-roles.controller.js";
 import { AdminCatalogRightTransferController } from "./permissions/http/admin-catalog-right-transfer.controller.js";
 import { GetCatalogRightTransferHandler } from "./permissions/application/get-catalog-right-transfer.handler.js";
@@ -68,6 +69,8 @@ import {
     ListPendingStaffAccessHandler,
     IssueStaffPasswordLinkHandler,
     { provide: StaffUserRepository, useClass: PrismaStaffUserRepository },
+    // Le profil de `/admin/me`, gardé sous l'estampille `staff`.
+    StaffProfiles,
     // Un port à part, et pas une méthode de plus sur l'annuaire : écrire un
     // réglage d'affichage n'a rien à voir avec l'identité ni le périmètre (ISP).
     { provide: StaffNavPreferencesRepository, useClass: PrismaStaffNavPreferencesRepository },

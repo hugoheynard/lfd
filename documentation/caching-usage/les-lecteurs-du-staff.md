@@ -19,15 +19,16 @@ visite, les lectures des tables du staff sont passées de **168 à 30**.
 Les 30 qui restent viennent de **quatre endroits**, aucun n'est la
 vérification des droits :
 
-| Ce qui lit                                            | Lectures sur la visite | Ce qui le débloque                                              |
-| ----------------------------------------------------- | ---------------------- | --------------------------------------------------------------- |
-| La **cloche** (`staff_notifications`)                 | ~17                    | un sujet à elle — ce n'est pas une table des droits (§ 2.1)     |
-| **`GET /admin/me`** (mon profil : rôle, droits)       | 6                      | composer la fiche déjà gardée par la résolution d'accès (§ 2.2) |
-| La **liste des accès en attente**                     | 3                      | une liste gardée sous l'estampille `staff` (§ 2.3)              |
-| Les **livreurs** des tournées (titulaires d'un droit) | 5                      | une liste gardée sous l'estampille `staff` (§ 2.3)              |
+| Ce qui lit                                            | Lectures sur la visite | Ce qui le débloque                                          |
+| ----------------------------------------------------- | ---------------------- | ----------------------------------------------------------- |
+| La **cloche** (`staff_notifications`)                 | ~17                    | un sujet à elle — ce n'est pas une table des droits (§ 2.1) |
+| **`GET /admin/me`** (mon profil : rôle, droits)       | 6 → 1                  | ✅ profil gardé ; reste `nav_prefs`, volontairement (§ 2.2) |
+| La **liste des accès en attente**                     | 3                      | une liste gardée sous l'estampille `staff` (§ 2.3)          |
+| Les **livreurs** des tournées (titulaires d'un droit) | 5                      | une liste gardée sous l'estampille `staff` (§ 2.3)          |
 
 ## 1. Ce qui passe par la mémoire
 
+- **Le profil de `/admin/me`** (`staff/directory/infrastructure/staff-profiles.ts`).
 - **La résolution d'accès** (`staff/permissions/prisma-staff-access.resolver.ts`) :
   la fiche lue par `sub`, avec son rôle et ses dérogations ; la décision se
   rejoue à chaque requête (`828890429`).
@@ -52,19 +53,13 @@ poussé, que la porte des versions lirait au lieu de son agrégat. C'est le
 chantier « la porte des versions lit `cache_stamps` » du plan générique, pas
 un chantier du staff.
 
-### 2.2 `GET /admin/me` — mon profil
+### 2.2 `GET /admin/me` — mon profil ✅
 
-`staff/directory/application/get-staff-me.handler.ts` recharge le **rôle**
-par le dépôt de l'agrégat (`PrismaStaffRoleRepository.load`) et les
-**dérogations** de la personne : deux lectures par appel, alors que la
-résolution d'accès vient de lire et de garder exactement ces données pour la
-même personne, dans la même requête.
-
-**Ce qui le débloque** : que la lecture du profil compose la fiche gardée de
-la résolution d'accès (une lecture nommée du propriétaire, `staff/permissions`)
-au lieu du dépôt de l'agrégat. Petit chantier, même sujet, aucune table
-nouvelle. ⚠️ Le dépôt reste pour l'écriture : un agrégat se charge pour être
-modifié, jamais depuis une mémoire.
+Le profil (identité, rôle, dérogations) passe par `StaffProfiles`
+(`staff/directory/infrastructure/staff-profiles.ts`), gardé sous l'estampille
+`staff`. Il reste **une** lecture par appel : `nav_prefs`, que l'estampille ne
+suit pas parce qu'elle change au fil des clics. ⚠️ Le dépôt reste pour
+l'écriture : un agrégat se charge pour être modifié, jamais depuis une mémoire.
 
 ### 2.3 Les listes
 

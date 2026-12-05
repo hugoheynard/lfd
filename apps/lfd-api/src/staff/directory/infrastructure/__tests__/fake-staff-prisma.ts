@@ -1,3 +1,4 @@
+import { StaffProfiles } from "../staff-profiles.js";
 import {
   legacyRoleSeeds,
   type RoleGrant,
@@ -192,6 +193,8 @@ export async function buildRepo(prisma: object): Promise<StaffUserRepository> {
       // Horloge figée : la vue calcule la péremption d'invitation, et un test
       // qui lit l'heure du système finit par échouer un jour précis.
       { provide: Clock, useValue: new FixedClock(TODAY) },
+      // Ces specs n'éprouvent pas `/admin/me` : le profil gardé n'y est pas lu.
+      { provide: StaffProfiles, useValue: { of: () => Promise.resolve(null) } },
       { provide: StaffUserRepository, useClass: PrismaStaffUserRepository },
     ],
   }).compile();
