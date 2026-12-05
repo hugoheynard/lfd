@@ -21,6 +21,9 @@ const SNAPSHOT_SELECT = {
   formeJuridique: true,
   raisonSociale: true,
   enseigne: true,
+  siren: true,
+  reference: true,
+  preferredPickupAddressId: true,
 } as const;
 
 /**
@@ -74,5 +77,8 @@ async function loadSnapshot(
     formeJuridique: row.formeJuridique,
     raisonSociale: row.raisonSociale,
     enseigne: row.enseigne,
+    siren: row.siren,
+    reference: row.reference,
+    preferredPickupAddressId: row.preferredPickupAddressId,
   });
 }

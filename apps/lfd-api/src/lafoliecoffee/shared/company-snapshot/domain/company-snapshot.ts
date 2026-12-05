@@ -20,6 +20,10 @@ export interface CompanySnapshot {
   readonly formeJuridique: string;
   readonly raisonSociale: string;
   readonly enseigne: string;
+  readonly siren: string;
+  /** La référence client, unique. */
+  readonly reference: string;
+  readonly preferredPickupAddressId: string | null;
 }
 
 /**

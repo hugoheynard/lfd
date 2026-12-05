@@ -165,9 +165,12 @@ const failures = [];
 
 // 1. Le registre et les migrations, dans les deux sens.
 const declared = registrySubjects(readFileSync(join(ROOT, REGISTRY), "utf8"));
-const attached = sourceFiles(join(ROOT, MIGRATIONS), (name) => name === "migration.sql").flatMap(
-  (file) => migrationAttaches(readFileSync(file, "utf8")),
-);
+// Triées par chemin, donc par horodatage : une table rattachée par une
+// migration plus récente (colonnes élargies) garde la DERNIÈRE attache. L'ordre
+// de `readdirSync` n'est pas garanti d'un système de fichiers à l'autre.
+const attached = sourceFiles(join(ROOT, MIGRATIONS), (name) => name === "migration.sql")
+  .sort()
+  .flatMap((file) => migrationAttaches(readFileSync(file, "utf8")));
 const attachKey = (entry) => `${entry.subject} → ${entry.schema}.${entry.table}`;
 const attachedByKey = new Map(attached.map((entry) => [attachKey(entry), entry]));
 const declaredKeys = new Set(declared.map(attachKey));
