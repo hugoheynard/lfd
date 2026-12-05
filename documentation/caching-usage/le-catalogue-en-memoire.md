@@ -95,16 +95,22 @@ par un redémarrage.
 
 ### Ce qui ne passe PAS par la mémoire
 
-- **La passation** d'une commande relit la base et fait foi ; un devis calculé
-  sur un état qui vient de changer est refusé à la passation (409
-  `orders.total_changed`), sans écriture.
+- **La passation** d'une commande, et **l'écriture d'une modification**,
+  relisent la base et font foi ; un devis calculé sur un état qui vient de
+  changer est refusé à l'écriture (409 `orders.total_changed`, par
+  `ensureTotalSeen`), sans écriture. Le calcul est le même que celui du
+  devis : seule la porte d'entrée décide d'où vient le catalogue, et la porte
+  `lint:pricing-snapshot-scope` refuse une écriture qui poserait la portée.
 - **Le stock du jour** : lu en base à la passation, sous verrou
   ([`../limites-de-commande/jour-meme-sur-stock.md`](../limites-de-commande/jour-meme-sur-stock.md)).
 - **Le mur entre sociétés** : les réservations de l'appelant sont relues en
   SQL à chaque requête, filtrées par sa société. La mémoire ne porte que le
   NOMBRE de réservations d'un article, identique pour tous (option (a), Hugo,
   2026-11-05).
-- **Le principal, l'administration, les aperçus du personnel.**
+- **Le principal et l'administration** (listes et fiches du catalogue du
+  staff). Les **devis** du staff, eux, passent par la mémoire comme ceux de la
+  boutique : un devis de modification lisait ~14 fois le catalogue en
+  production avant d'y entrer (Sentry, 14 jours au 2026-12-05).
 - **Les réglages du jour même**, encore lus en base sur le chemin du devis
   (§ 9).
 

@@ -21,8 +21,9 @@
  * injecte une brique de chiffrage ({@link PRICING}) sans appeler
  * `withCatalogueSnapshot(`. Une requête qui passe par une brique qui pose la
  * portée elle-même ({@link CARRIERS}) est en règle ; la porte vérifie alors
- * que la brique la pose bien. Les écritures (`@CommandHandler`) ne sont pas
- * visées : elles relisent la base et refusent un total changé.
+ * que la brique la pose bien. Et l'inverse : une écriture (`@CommandHandler`,
+ * `@EventsHandler`, `@DurableHandler`) qui pose `withCatalogueSnapshot` est
+ * refusée — elle relit la base et refuse un total changé.
  *
  * Usage : `pnpm gate pricing-snapshot-scope`.
  */
@@ -81,18 +82,26 @@ export function injected(source) {
   );
 }
 
-/** Le verdict d'un fichier : `null` s'il est en règle, sinon ce qui manque. */
+/** Les décorateurs d'une écriture : elle relit la base, jamais la mémoire. */
+const WRITERS = /@(?:CommandHandler|EventsHandler|DurableHandler)\s*\(/;
+
+/** Le verdict d'un fichier : `null` s'il est en règle, sinon le refus. */
 export function verdictOf(source) {
   const text = withoutComments(source);
+  const scoped = /\bwithCatalogueSnapshot\s*\(/.test(text);
+  if (WRITERS.test(text)) {
+    return scoped
+      ? "écrit, et pose withCatalogueSnapshot : une écriture relit la base et refuse un total changé"
+      : null;
+  }
   if (!/@QueryHandler\s*\(/.test(text)) {
     return null;
   }
-  const types = injected(source);
-  const pricing = types.filter((type) => PRICING.includes(type));
-  if (pricing.length === 0 || /\bwithCatalogueSnapshot\s*\(/.test(text)) {
+  const pricing = injected(source).filter((type) => PRICING.includes(type));
+  if (pricing.length === 0 || scoped) {
     return null;
   }
-  return pricing;
+  return `chiffre par « ${pricing.join(", ")} » sans withCatalogueSnapshot`;
 }
 
 function sourceFiles(directory) {
@@ -110,7 +119,7 @@ function selfCheck() {
   const cases = [
     [
       `@QueryHandler(Q) class H { constructor(private readonly quoting: OrderQuoting) {} }`,
-      ["OrderQuoting"],
+      "chiffre par « OrderQuoting » sans withCatalogueSnapshot",
     ],
     [
       `@QueryHandler(Q) class H { constructor(private readonly quoting: OrderQuoting) {}
@@ -120,6 +129,14 @@ function selfCheck() {
     [`@CommandHandler(C) class H { constructor(private readonly r: OrderRevising) {} }`, null],
     [`@QueryHandler(Q) class H { constructor(private readonly e: StaffOrderEstimation) {} }`, null],
     [
+      `@CommandHandler(C) class H { execute(c) { return withCatalogueSnapshot(() => this.w(c)); } }`,
+      "écrit, et pose withCatalogueSnapshot : une écriture relit la base et refuse un total changé",
+    ],
+    [
+      `@DurableHandler("x") class H { handle(e) { return withCatalogueSnapshot(() => this.w(e)); } }`,
+      "écrit, et pose withCatalogueSnapshot : une écriture relit la base et refuse un total changé",
+    ],
+    [
       `// @QueryHandler(Q)
        class H { constructor(private readonly r: OrderRevising) {} }`,
       null,
@@ -128,7 +145,7 @@ function selfCheck() {
       `@QueryHandler(Q) class H { constructor(private readonly r: OrderRevising) {}
        // withCatalogueSnapshot(() => x)
      }`,
-      ["OrderRevising"],
+      "chiffre par « OrderRevising » sans withCatalogueSnapshot",
     ],
   ];
   for (const [source, expected] of cases) {
@@ -173,7 +190,7 @@ function main() {
     if (missing === null || path in ADMITTED) {
       continue;
     }
-    failures.push(`  ${path}  chiffre par « ${missing.join(", ")} » sans withCatalogueSnapshot`);
+    failures.push(`  ${path}  ${missing}`);
   }
   for (const path of Object.keys(ADMITTED)) {
     let source = null;
@@ -192,7 +209,8 @@ function main() {
       `\n✗ pricing-snapshot-scope\n\n${failures.join("\n")}\n\n` +
         "  Un devis lit le catalogue en mémoire : envelopper le handler dans\n" +
         "  `withCatalogueSnapshot(() => …)` (`catalog/application/catalogue-snapshot-scope.ts`).\n" +
-        "  Une écriture est un @CommandHandler et relit la base : elle n'est pas visée.\n",
+        "  Une écriture (@CommandHandler, @EventsHandler, @DurableHandler) relit la base :\n" +
+        "  elle ne pose jamais la portée.\n",
     );
     process.exit(1);
   }
