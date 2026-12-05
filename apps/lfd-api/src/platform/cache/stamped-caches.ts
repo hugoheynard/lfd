@@ -2,10 +2,11 @@ import { Inject, Injectable } from "@nestjs/common";
 
 import { CacheOutcomeRecorder } from "../metrics/cache-outcome-recorder.js";
 import { assertDeclared, StampedCacheMisdeclaredError } from "./cache-errors.js";
-import { type CacheSubject } from "./cache-subjects.js";
+import { type CacheRegime, type CacheSubject } from "./cache-subjects.js";
 import { RequestStamps } from "./request-stamps.js";
 import { StampedCache, type StampedCacheDeclaration } from "./stamped-cache.js";
 import { StampedStores } from "./stamped-store.js";
+import { StampFeed } from "./stamp-feed.js";
 import { StampSource } from "./stamp-source.js";
 import { WriteSignal } from "./write-signal.js";
 
@@ -23,12 +24,13 @@ export const CACHE_SUBJECT_REGISTRY = Symbol("CACHE_SUBJECT_REGISTRY");
  * lecture des estampilles d'une requête entre tous ses caches, et porte le
  * seul `forgetAll()` que le harnais e2e appelle : le `TRUNCATE` des tests
  * ramène les compteurs à zéro, et une réponse gardée sous un numéro qui
- * revient serait resservie à la suite suivante.
+ * revient serait resservie à la suite suivante — l'écoute oublie donc aussi
+ * ses estampilles reçues, qui ne savent que monter.
  */
 @Injectable()
 export class StampedCaches {
   private readonly caches: { readonly subject: string; forget(): Promise<void> }[] = [];
-  private readonly declared: ReadonlySet<string>;
+  private readonly declared: ReadonlyMap<string, CacheRegime>;
   private readonly stamps: RequestStamps;
 
   constructor(
@@ -37,9 +39,18 @@ export class StampedCaches {
     signal: WriteSignal,
     private readonly stores: StampedStores,
     private readonly outcomes: CacheOutcomeRecorder,
+    private readonly feed: StampFeed,
   ) {
-    this.declared = new Set(subjects.map((entry) => entry.subject));
-    this.stamps = new RequestStamps(source, signal, () => this.subjectsInUse());
+    this.declared = new Map(
+      subjects.map((entry) => [entry.subject, entry.regime ?? "per-request"] as const),
+    );
+    this.stamps = new RequestStamps(
+      source,
+      signal,
+      () => this.subjectsInUse(),
+      feed,
+      (subject) => this.declared.get(subject) ?? "per-request",
+    );
   }
 
   /** Un cache neuf, sous un sujet déclaré. */
@@ -61,6 +72,8 @@ export class StampedCaches {
 
   /** Oublie tout ce que tous les caches gardent. Réservé aux tests. */
   async forgetAll(): Promise<void> {
+    this.stamps.forget();
+    await this.feed.forget();
     await Promise.all(this.caches.map((cache) => cache.forget()));
   }
 

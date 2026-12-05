@@ -32,6 +32,7 @@ export class LruStampedStore extends StampedStore {
   async getOrLoad<V>(
     key: string,
     load: () => Promise<V>,
+    keep: (value: V) => boolean = () => true,
   ): Promise<{ readonly value: V; readonly loaded: boolean }> {
     const kept = this.kept.get(key) as Boxed<V> | undefined;
     if (kept !== undefined) {
@@ -41,7 +42,7 @@ export class LruStampedStore extends StampedStore {
     if (pending !== undefined) {
       return { value: (await pending).value, loaded: false };
     }
-    const loading = this.loadAndKeep(key, load);
+    const loading = this.loadAndKeep(key, load, keep);
     this.inFlight.set(key, loading);
     return { value: (await loading).value, loaded: true };
   }
@@ -53,11 +54,15 @@ export class LruStampedStore extends StampedStore {
     return Promise.resolve();
   }
 
-  private async loadAndKeep<V>(key: string, load: () => Promise<V>): Promise<Boxed<V>> {
+  private async loadAndKeep<V>(
+    key: string,
+    load: () => Promise<V>,
+    keep: (value: V) => boolean,
+  ): Promise<Boxed<V>> {
     const generation = this.generation;
     try {
       const boxed: Boxed<V> = { value: await load() };
-      if (generation === this.generation) {
+      if (generation === this.generation && keep(boxed.value)) {
         this.kept.set(key, boxed);
       }
       return boxed;

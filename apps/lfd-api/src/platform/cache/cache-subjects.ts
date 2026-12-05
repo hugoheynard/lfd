@@ -9,8 +9,6 @@
  * déclaré sans déclencheur ne serait jamais invalidé ; un déclencheur sans
  * sujet ferait payer des écritures pour rien.
  *
- * Vide tant qu'aucun sujet réel n'est posé : le premier, la société, viendra
- * avec son lot (`documentation/caching-usage/plan-la-societe-en-memoire.md`).
  * La porte lit ce fichier en texte : une entrée garde la forme ci-dessous,
  * chaînes littérales comprises.
  */
@@ -21,10 +19,22 @@ export interface CacheSubjectTable {
   readonly columns?: readonly string[];
 }
 
+/**
+ * Comment une requête apprend l'estampille d'un sujet.
+ *
+ * - `per-request` : relue en base une fois par requête (le défaut) ;
+ * - `pushed` : reçue par l'écoute (`StampFeed`) tant qu'elle est saine, relue
+ *   par requête sinon (plan
+ *   `documentation/caching-usage/plan-l-ecoute-et-les-droits-du-staff.md`, § 2.3).
+ */
+export type CacheRegime = "pushed" | "per-request";
+
 /** Un sujet et les tables qui le rendent faux. */
 export interface CacheSubject {
   readonly subject: string;
   readonly tables: readonly CacheSubjectTable[];
+  /** Absent = `per-request`. */
+  readonly regime?: CacheRegime;
 }
 
 export const CACHE_SUBJECTS: readonly CacheSubject[] = [
@@ -51,6 +61,35 @@ export const CACHE_SUBJECTS: readonly CacheSubject[] = [
           "preferred_pickup_address_id",
         ],
       },
+    ],
+  },
+  {
+    // Les droits du staff (`PrismaStaffAccessResolver`) et l'index des auteurs
+    // (`StaffAuthorIndex`) : la fiche sans ce qui s'écrit au fil des clics, le
+    // rôle, les dérogations, la table des `sub`. Poussé : aucune lecture par
+    // requête tant que rien ne change.
+    subject: "staff",
+    regime: "pushed",
+    tables: [
+      {
+        schema: "public",
+        table: "staff_users",
+        columns: [
+          "id",
+          "first_name",
+          "last_name",
+          "email",
+          "job_title",
+          "role",
+          "role_key",
+          "status",
+          "auth0_id",
+          "invited_at",
+        ],
+      },
+      { schema: "public", table: "staff_role_definitions" },
+      { schema: "public", table: "staff_permission_overrides" },
+      { schema: "public", table: "staff_subject_aliases" },
     ],
   },
 ];

@@ -1,15 +1,12 @@
 import { Injectable } from "@nestjs/common";
 
+import type { StampedCache } from "../../../platform/cache/stamped-cache.js";
+import { StampedCaches } from "../../../platform/cache/stamped-caches.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
-import { Clock } from "../../../platform/time/clock.js";
 import { HELD_ROLE_SELECT, type HeldRoleRow } from "../../permissions/infrastructure/held-role.js";
 
-/**
- * Combien de temps l'index sert sans se relire. Un nom ou un rôle d'auteur
- * changé sur une AUTRE instance s'y voit au plus tard après ce délai ; sur
- * celle-ci, le geste qui l'a changé vide l'index tout de suite.
- */
-export const AUTHOR_INDEX_TTL_MS = 60_000;
+/** La seule clé : l'index entier. */
+const INDEX_KEY = "index";
 
 const AUTHOR_SELECT = {
   id: true,
@@ -35,7 +32,6 @@ interface Snapshot {
   readonly aliasOf: ReadonlyMap<string, string>;
   /** Les références cherchées sans succès depuis cette lecture. */
   readonly unknown: Set<string>;
-  readonly expiresAt: number;
 }
 
 /**
@@ -44,41 +40,45 @@ interface Snapshot {
  * les fiches, à chaque appel, pour des noms qui ne changent presque jamais.
  *
  * L'index tient TOUTES les fiches et tous les `sub` — le staff se compte en
- * dizaines. Il se relit :
- *
- * - après {@link AUTHOR_INDEX_TTL_MS} ;
- * - quand une référence **jamais cherchée depuis la dernière lecture** reste
- *   introuvable : une fiche créée ou liée à l'instant doit se nommer tout de
- *   suite. Une référence déjà cherchée en vain (le `sub` d'un client, un
- *   auteur système) ne relance rien jusqu'à la lecture suivante ;
- * - quand un geste du staff vide les caches d'accès ({@link forgetAll}).
+ * dizaines —, gardé sous l'estampille du sujet `staff` (plan
+ * `documentation/caching-usage/plan-l-ecoute-et-les-droits-du-staff.md`,
+ * § 3.3) : une fiche, un rôle ou un `sub` qui change le fait relire, sur
+ * toutes les instances. Il se relit aussi quand une référence **jamais
+ * cherchée depuis la dernière lecture** reste introuvable. Une référence déjà
+ * cherchée en vain (le `sub` d'un client, un auteur système) ne relance rien
+ * jusqu'à la lecture suivante.
  *
  * Le coût d'une vue ne dépend donc pas de ce qu'elle contient, seulement du
  * moment — ce que `pricing-budget.e2e-spec.ts` demande.
  */
 @Injectable()
 export class StaffAuthorIndex {
-  private snapshot: Snapshot | null = null;
-  private loading: Promise<Snapshot> | null = null;
+  private readonly index: StampedCache<string, Snapshot>;
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly clock: Clock,
-  ) {}
+    caches: StampedCaches,
+  ) {
+    this.index = caches.create({
+      subject: "staff",
+      audience: "staff",
+      capacity: 2,
+      load: () => this.read(),
+    });
+  }
 
   /** Résout chaque référence dans l'ordre du port : id, table des `sub`, `auth0_id`. */
   async rowsFor(references: readonly string[]): Promise<ReadonlyMap<string, AuthorRow>> {
-    let snapshot = await this.current();
+    const kept = await this.index.get(INDEX_KEY);
     const fresh = references.filter(
-      (reference) => resolve(snapshot, reference) === undefined && !snapshot.unknown.has(reference),
+      (reference) => resolve(kept, reference) === undefined && !kept.unknown.has(reference),
     );
-    if (fresh.length > 0) {
-      snapshot = await this.reload(snapshot);
-    }
+    const snapshot = fresh.length > 0 ? await this.read() : kept;
     const found = new Map<string, AuthorRow>();
     for (const reference of references) {
       const row = resolve(snapshot, reference);
       if (row === undefined) {
+        kept.unknown.add(reference);
         snapshot.unknown.add(reference);
       } else {
         found.set(reference, row);
@@ -89,28 +89,7 @@ export class StaffAuthorIndex {
 
   /** Oublie l'index : la prochaine lecture repart de la base. */
   forgetAll(): void {
-    this.snapshot = null;
-  }
-
-  private current(): Promise<Snapshot> {
-    const snapshot = this.snapshot;
-    if (snapshot !== null && snapshot.expiresAt > this.nowMs()) {
-      return Promise.resolve(snapshot);
-    }
-    return this.reload(snapshot);
-  }
-
-  /** Une seule lecture à la fois : des appels simultanés partagent la même. */
-  private reload(seen: Snapshot | null): Promise<Snapshot> {
-    if (this.snapshot !== seen && this.snapshot !== null) {
-      return Promise.resolve(this.snapshot);
-    }
-    if (this.loading === null) {
-      this.loading = this.read().finally(() => {
-        this.loading = null;
-      });
-    }
-    return this.loading;
+    void this.index.forget();
   }
 
   private async read(): Promise<Snapshot> {
@@ -120,19 +99,12 @@ export class StaffAuthorIndex {
     const rows: readonly AuthorRow[] = await this.prisma.staffUser.findMany({
       select: AUTHOR_SELECT,
     });
-    const snapshot: Snapshot = {
+    return {
       byId: new Map(rows.map((row) => [row.id, row])),
       bySub: new Map(rows.flatMap((row) => (row.auth0Id === null ? [] : [[row.auth0Id, row]]))),
       aliasOf: new Map(aliases.map((alias) => [alias.sub, alias.staffUserId])),
       unknown: new Set(),
-      expiresAt: this.nowMs() + AUTHOR_INDEX_TTL_MS,
     };
-    this.snapshot = snapshot;
-    return snapshot;
-  }
-
-  private nowMs(): number {
-    return this.clock.now().getTime();
   }
 }
 

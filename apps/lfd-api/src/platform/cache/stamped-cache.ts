@@ -23,6 +23,12 @@ export interface StampedCacheDeclaration<K extends string, V> {
   readonly capacity: number;
   /** La vraie lecture, en base. */
   readonly load: (key: K) => Promise<V>;
+  /**
+   * Les réponses qui se gardent ; absent = toutes. Une réponse refusée est
+   * rendue puis oubliée : l'appel suivant relit (un `sub` encore inconnu,
+   * dont la première entrée va écrire).
+   */
+  readonly keep?: (value: V) => boolean;
 }
 
 /** Ce que la brique emploie, fourni par le registre. */
@@ -80,6 +86,7 @@ export class StampedCache<K extends string, V> {
     const { value, loaded } = await this.dependencies.store.getOrLoad(
       JSON.stringify([this.subject, this.audience, stamp, key]),
       () => this.declaration.load(key),
+      this.declaration.keep,
     );
     this.record(loaded ? this.loadOutcome(stamp) : "hit");
     return value;

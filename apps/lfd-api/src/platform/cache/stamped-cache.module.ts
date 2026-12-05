@@ -1,11 +1,14 @@
 import { Global, Module } from "@nestjs/common";
 
 import { CACHE_SUBJECTS } from "./cache-subjects.js";
+import { FeedTimers, ListenConnections } from "./listen-connection.js";
 import { LruStampedStores } from "./lru-stamped-store.js";
+import { PgListenConnections, PgStampFeed, SystemFeedTimers } from "./pg-stamp-feed.js";
 import { PrismaStampSource } from "./prisma-stamp-source.js";
 import { PrismaWriteSignal } from "./prisma-write-signal.js";
 import { CACHE_SUBJECT_REGISTRY, StampedCaches } from "./stamped-caches.js";
 import { StampedStores } from "./stamped-store.js";
+import { StampFeed } from "./stamp-feed.js";
 import { StampSource } from "./stamp-source.js";
 import { WriteSignal } from "./write-signal.js";
 
@@ -25,8 +28,12 @@ import { WriteSignal } from "./write-signal.js";
     { provide: StampSource, useClass: PrismaStampSource },
     { provide: WriteSignal, useExisting: PrismaWriteSignal },
     { provide: StampedStores, useClass: LruStampedStores },
+    { provide: ListenConnections, useClass: PgListenConnections },
+    { provide: FeedTimers, useClass: SystemFeedTimers },
+    PgStampFeed,
+    { provide: StampFeed, useExisting: PgStampFeed },
     StampedCaches,
   ],
-  exports: [StampedCaches],
+  exports: [StampedCaches, PgStampFeed],
 })
 export class StampedCacheModule {}

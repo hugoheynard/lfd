@@ -18,11 +18,13 @@ export abstract class StampedStore {
    * `loaded` dit si CET appel a chargé.
    *
    * Une erreur de `load` remonte telle quelle, sans enveloppe : sa catégorie
-   * décide du statut HTTP, et rien n'est gardé.
+   * décide du statut HTTP, et rien n'est gardé. Une réponse que `keep`
+   * refuse est rendue sans être gardée.
    */
   abstract getOrLoad<V>(
     key: string,
     load: () => Promise<V>,
+    keep?: (value: V) => boolean,
   ): Promise<{ readonly value: V; readonly loaded: boolean }>;
 
   /** Oublie tout. Réservé à la remise à zéro des tests. */

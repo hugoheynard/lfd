@@ -54,6 +54,10 @@
       "reason": "Serveur HTTP entrant : il reçoit, il n'appelle pas."
     },
     "@nestjs/throttler": { "class": "local", "reason": "Limitation de débit en mémoire." },
+    "pg": {
+      "class": "network",
+      "reason": "Le pilote Postgres : la connexion d'écoute des estampilles (`LISTEN`, battement, relecture) ouvre une connexion directe hors du pool Prisma, que la garde tient hors transaction."
+    },
     "@prisma/adapter-pg": {
       "class": "local",
       "reason": "Le transport de la base elle-même : c'est la transaction, pas un tiers."

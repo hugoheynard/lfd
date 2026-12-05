@@ -1,3 +1,8 @@
+import { RecordingCacheOutcomes } from "../../metrics/__tests__/metrics-doubles.js";
+import { CACHE_SUBJECTS } from "../cache-subjects.js";
+import { LruStampedStores } from "../lru-stamped-store.js";
+import { StampedCaches } from "../stamped-caches.js";
+import { StampFeed } from "../stamp-feed.js";
 import { StampSource } from "../stamp-source.js";
 import { WriteSignal } from "../write-signal.js";
 import { currentRequestContext } from "../../context/request-context.store.js";
@@ -41,4 +46,36 @@ export class ManualWriteSignal extends WriteSignal {
       this.writes.set(context, (this.writes.get(context) ?? 0) + 1);
     }
   }
+}
+
+/** `StampFeed` posé à la main : `healthy` faux, il ne répond rien (écoute douteuse). */
+export class ManualStampFeed extends StampFeed {
+  readonly stamps = new Map<string, string>();
+  healthy = true;
+  forgotten = 0;
+
+  latest(subject: string): string | null {
+    return this.healthy ? (this.stamps.get(subject) ?? null) : null;
+  }
+
+  forget(): Promise<void> {
+    this.forgotten += 1;
+    return Promise.resolve();
+  }
+}
+
+/**
+ * Un registre de caches de test sur le vrai registre des sujets, estampilles
+ * en mémoire : une suite d'adaptateur fait monter `source.stamps` pour
+ * simuler une écriture vue par la base.
+ */
+export function testStampedCaches(source: InMemoryStampSource): StampedCaches {
+  return new StampedCaches(
+    CACHE_SUBJECTS,
+    source,
+    new ManualWriteSignal(),
+    new LruStampedStores(),
+    new RecordingCacheOutcomes(),
+    new ManualStampFeed(),
+  );
 }

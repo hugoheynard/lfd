@@ -7,16 +7,6 @@
       "reason": "le principal client sous `principal_stamp` : migré vers un sujet au lot P5"
     },
     {
-      "file": "apps/lfd-api/src/staff/permissions/prisma-staff-access.resolver.ts",
-      "since": "2026-12-05",
-      "reason": "les droits du staff gardés 30 s : migrés vers un sujet au lot P5"
-    },
-    {
-      "file": "apps/lfd-api/src/staff/directory/infrastructure/staff-author-index.ts",
-      "since": "2026-12-05",
-      "reason": "l'index des auteurs gardé 60 s : migré vers un sujet au lot P5"
-    },
-    {
       "file": "apps/lfd-api/src/lafoliecoffee/catalog/infrastructure/in-memory-shop-shelf-cache.ts",
       "since": "2026-12-05",
       "reason": "le rayon de la boutique, purgé par `ShelfChanges` et borné par une échéance"

@@ -1,5 +1,7 @@
 import type { RequestContext } from "../context/request-context.js";
 import { currentRequestContext } from "../context/request-context.store.js";
+import type { CacheRegime } from "./cache-subjects.js";
+import type { StampFeed } from "./stamp-feed.js";
 import type { StampSource } from "./stamp-source.js";
 import type { WriteSignal } from "./write-signal.js";
 
@@ -23,14 +25,27 @@ interface RequestMemo {
  *   écriture.
  * - Hors requête (cron, abonné durable, rappel d'après validation) : relue à
  *   chaque appel, jamais gardée — rien ne dirait quand l'oublier.
+ * - Un sujet `pushed` prend l'estampille de l'écoute ({@link StampFeed}) tant
+ *   qu'elle est saine, sans rien lire (plan
+ *   `documentation/caching-usage/plan-l-ecoute-et-les-droits-du-staff.md`,
+ *   § 2.3). Après une écriture dans la requête, sa première lecture relit
+ *   l'estampille en base : si l'écoute la connaît déjà, rien ne reste ;
+ *   sinon l'instance retient un **minimum exigé** pour ce sujet, et toute
+ *   requête relit en base tant que l'écoute ne l'a pas atteint. Une requête
+ *   suivante voit donc sa propre écriture, même avant la notification ; une
+ *   écriture étrangère au sujet ne laisse aucune marque.
  */
 export class RequestStamps {
   private readonly memos = new WeakMap<RequestContext, RequestMemo>();
+  /** Par sujet poussé, l'estampille que l'écoute doit atteindre avant d'être crue seule. */
+  private readonly required = new Map<string, bigint>();
 
   constructor(
     private readonly source: StampSource,
     private readonly signal: WriteSignal,
     private readonly knownSubjects: () => readonly string[],
+    private readonly feed: StampFeed,
+    private readonly regimeOf: (subject: string) => CacheRegime,
   ) {}
 
   /** L'estampille de `subject`, ou `null` s'il n'a pas de ligne en base. */
@@ -41,6 +56,59 @@ export class RequestStamps {
       const stamps = await this.source.read([subject]);
       return stamps.get(subject) ?? null;
     }
+    if (this.regimeOf(subject) === "pushed" && this.feed.latest(subject) !== null) {
+      return this.pushedStamp(context, writes, subject);
+    }
+    return this.readInRequest(context, writes, subject);
+  }
+
+  /** Oublie les minimums exigés. Réservé à la remise à zéro des tests. */
+  forget(): void {
+    this.required.clear();
+  }
+
+  private async pushedStamp(
+    context: RequestContext,
+    writes: number,
+    subject: string,
+  ): Promise<string | null> {
+    const known = this.knownByFeed(subject);
+    if (known !== null && writes === 0 && !this.required.has(subject)) {
+      return known.toString();
+    }
+    const read = await this.readInRequest(context, writes, subject);
+    if (read === null) {
+      return null;
+    }
+    const value = BigInt(read);
+    const after = this.knownByFeed(subject);
+    if (after !== null && after >= value) {
+      return after.toString();
+    }
+    const previous = this.required.get(subject);
+    this.required.set(subject, previous !== undefined && previous > value ? previous : value);
+    return read;
+  }
+
+  /** L'estampille de l'écoute ; un minimum atteint tombe ici. `null` = écoute douteuse. */
+  private knownByFeed(subject: string): bigint | null {
+    const latest = this.feed.latest(subject);
+    if (latest === null) {
+      return null;
+    }
+    const known = BigInt(latest);
+    const required = this.required.get(subject);
+    if (required !== undefined && known >= required) {
+      this.required.delete(subject);
+    }
+    return known;
+  }
+
+  private async readInRequest(
+    context: RequestContext,
+    writes: number,
+    subject: string,
+  ): Promise<string | null> {
     const stamps = await this.memoFor(context, writes, subject).stamps;
     return stamps.get(subject) ?? null;
   }

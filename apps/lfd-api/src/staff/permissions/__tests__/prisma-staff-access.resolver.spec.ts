@@ -6,6 +6,11 @@ import {
 } from "@lfd/contracts";
 import { Test } from "@nestjs/testing";
 
+import {
+  InMemoryStampSource,
+  testStampedCaches,
+} from "../../../platform/cache/__tests__/cache-doubles.js";
+import { StampedCaches } from "../../../platform/cache/stamped-caches.js";
 import { AppConfig } from "../../../platform/config/app-config.js";
 import type { Actor } from "../../../platform/context/request-context.js";
 import { currentRequestContext } from "../../../platform/context/request-context.store.js";
@@ -118,9 +123,11 @@ async function buildResolver(
   prisma: object,
   clock: Clock,
   journal: Journal = new AuthoredJournal(),
+  stamps: InMemoryStampSource = staffStamps(),
 ): Promise<PrismaStaffAccessResolver> {
   const moduleRef = await Test.createTestingModule({
     providers: [
+      { provide: StampedCaches, useValue: testStampedCaches(stamps) },
       { provide: PrismaService, useValue: prisma },
       { provide: Clock, useValue: clock },
       { provide: Journal, useValue: journal },
@@ -130,6 +137,13 @@ async function buildResolver(
     ],
   }).compile();
   return moduleRef.get(PrismaStaffAccessResolver);
+}
+
+/** L'estampille du sujet `staff`, posée : une écriture la fait monter. */
+function staffStamps(): InMemoryStampSource {
+  const source = new InMemoryStampSource();
+  source.stamps.set("staff", "1");
+  return source;
 }
 
 /** Fake Prisma à closures : compte les lectures pour prouver le cache. */
@@ -456,6 +470,7 @@ describe("PrismaStaffAccessResolver — la première entrée au journal", () => 
     );
     const moduleRef = await Test.createTestingModule({
       providers: [
+        { provide: StampedCaches, useValue: testStampedCaches(staffStamps()) },
         { provide: PrismaService, useValue: prisma },
         { provide: Clock, useValue: new MovableClock(NOW) },
         { provide: Journal, useValue: new RecordingJournal(new Error("journal en panne")) },
@@ -475,7 +490,7 @@ describe("PrismaStaffAccessResolver — la première entrée au journal", () => 
 });
 
 describe("PrismaStaffAccessResolver — le cache", () => {
-  it("ne relit pas l'annuaire dans la fenêtre", async () => {
+  it("ne relit pas l'annuaire tant que l'estampille du staff n'a pas bougé", async () => {
     const { prisma, lookups } = fakePrisma(row({ auth0Id: TOKEN.subject }));
     const resolver = await buildResolver(prisma, new MovableClock(NOW));
 
@@ -485,16 +500,31 @@ describe("PrismaStaffAccessResolver — le cache", () => {
     expect(lookups).toEqual(["sub"]);
   });
 
-  it("relit passé le délai — une révocation doit finir par mordre", async () => {
+  it("relit dès que l'estampille monte — une révocation mord à la requête suivante", async () => {
     const { prisma, lookups } = fakePrisma(row({ auth0Id: TOKEN.subject }));
+    const stamps = staffStamps();
+    const resolver = await buildResolver(prisma, new MovableClock(NOW), undefined, stamps);
+
+    await resolver.resolve(TOKEN);
+    stamps.stamps.set("staff", "2");
+    await resolver.resolve(TOKEN);
+
+    expect(lookups).toEqual(["sub", "sub"]);
+  });
+
+  it("rejoue la décision à chaque requête : une invitation expirée sur fiche gardée est refusée", async () => {
+    const { prisma, lookups, updates } = fakePrisma(
+      row({ auth0Id: TOKEN.subject, status: "invited", invitedAt: YESTERDAY }),
+    );
     const clock = new MovableClock(NOW);
     const resolver = await buildResolver(prisma, clock);
 
     await resolver.resolve(TOKEN);
-    clock.advance(31_000);
-    await resolver.resolve(TOKEN);
-
-    expect(lookups).toEqual(["sub", "sub"]);
+    const before = updates.length;
+    clock.advance(30 * DAY_MS);
+    await expect(resolver.resolve(TOKEN)).rejects.toThrow();
+    expect(updates).toHaveLength(before);
+    expect(lookups.filter((lookup) => lookup === "sub").length).toBeLessThanOrEqual(2);
   });
 
   it("oublie sur demande", async () => {
@@ -525,6 +555,7 @@ describe("PrismaStaffAccessResolver — le cache", () => {
 async function observed(prisma: object): Promise<ObservedResolver> {
   const moduleRef = await Test.createTestingModule({
     providers: [
+      { provide: StampedCaches, useValue: testStampedCaches(staffStamps()) },
       { provide: PrismaService, useValue: prisma },
       { provide: Clock, useValue: new MovableClock(NOW) },
       { provide: Journal, useValue: new AuthoredJournal() },
@@ -717,6 +748,7 @@ describe("PrismaStaffAccessResolver — l'invitation expirée", () => {
   async function resolverWithBell(prisma: object, journal: Journal, bell: RecordingBell) {
     const moduleRef = await Test.createTestingModule({
       providers: [
+        { provide: StampedCaches, useValue: testStampedCaches(staffStamps()) },
         { provide: PrismaService, useValue: prisma },
         { provide: Clock, useValue: new MovableClock(NOW) },
         { provide: Journal, useValue: journal },

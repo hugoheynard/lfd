@@ -5,7 +5,7 @@ import { StampedCacheMisdeclaredError } from "../cache-errors.js";
 import { LruStampedStores } from "../lru-stamped-store.js";
 import type { StampedCache } from "../stamped-cache.js";
 import { StampedCaches } from "../stamped-caches.js";
-import { InMemoryStampSource, ManualWriteSignal } from "./cache-doubles.js";
+import { InMemoryStampSource, ManualStampFeed, ManualWriteSignal } from "./cache-doubles.js";
 
 /** Un registre de test : un sujet, une table jetable. */
 const SUBJECTS = [
@@ -34,7 +34,14 @@ function setup(): {
   source.stamps.set("gadgets", "7");
   const signal = new ManualWriteSignal();
   const outcomes = new RecordingCacheOutcomes();
-  const caches = new StampedCaches(SUBJECTS, source, signal, new LruStampedStores(), outcomes);
+  const caches = new StampedCaches(
+    SUBJECTS,
+    source,
+    signal,
+    new LruStampedStores(),
+    outcomes,
+    new ManualStampFeed(),
+  );
   const rows = new Map([["a", "A v1"]]);
   const widgets = caches.create({
     subject: "widgets",
