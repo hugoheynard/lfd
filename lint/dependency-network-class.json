@@ -60,6 +60,10 @@
     },
     "express": { "class": "local", "reason": "Types et middlewares du serveur entrant." },
     "fflate": { "class": "local", "reason": "Compression d'archives en mémoire." },
+    "lru-cache": {
+      "class": "local",
+      "reason": "La mémoire bornée des caches sous estampille (platform/cache/), en processus."
+    },
     "helmet": { "class": "local", "reason": "En-têtes de sécurité des réponses." },
     "jose": {
       "class": "network",

@@ -1,3 +1,4 @@
+import { PrismaWriteSignal } from "../cache/prisma-write-signal.js";
 import type { PrismaService } from "./prisma.service.js";
 import type { SchemaOpsCounter } from "./schema-ops.counter.js";
 
@@ -15,17 +16,31 @@ import type { SchemaOpsCounter } from "./schema-ops.counter.js";
  *    pas le retour : une requête qui lève est déjà payée. Compter après le
  *    `await` sous-estimerait la facture exactement les jours d'incident.
  *
+ * La même extension tient le **signal d'écriture** des caches sous estampille
+ * (`platform/cache/`) : elle voit chaque opération, dans une transaction comme
+ * hors d'elle, SQL brut compris. Une opération qui peut écrire est notée quand
+ * elle part et quand elle rend la main ; une requête relit alors ses
+ * estampilles et voit sa propre écriture.
+ *
  * ⚠️ `$extends` rend un **nouveau** client — il ne modifie pas celui qu'on lui
  * passe. C'est pourquoi le module fournit le résultat sous le jeton
  * `PrismaService` : sans ça, tout le monde continuerait d'injecter le client nu
  * et le compteur resterait à zéro sans que rien ne le signale.
  */
-const extendWithCounter = (client: PrismaService, counter: SchemaOpsCounter) =>
+const extendWithCounter = (
+  client: PrismaService,
+  counter: SchemaOpsCounter,
+  writes: PrismaWriteSignal,
+) =>
   client.$extends({
     query: {
-      $allOperations({ model, args, query }) {
+      $allOperations({ model, operation, args, query }) {
         counter.record(model);
-        return query(args);
+        if (!PrismaWriteSignal.writes(operation)) {
+          return query(args);
+        }
+        writes.note();
+        return query(args).finally(() => writes.note());
       },
     },
   });
@@ -41,6 +56,7 @@ export type CountedPrismaClient = ReturnType<typeof extendWithCounter>;
 export function countedPrisma(
   client: PrismaService,
   counter: SchemaOpsCounter,
+  writes: PrismaWriteSignal,
 ): CountedPrismaClient {
-  return extendWithCounter(client, counter);
+  return extendWithCounter(client, counter, writes);
 }

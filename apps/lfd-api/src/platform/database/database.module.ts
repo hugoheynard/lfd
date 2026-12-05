@@ -7,6 +7,7 @@ import {
   type OnModuleInit,
 } from "@nestjs/common";
 
+import { PrismaWriteSignal } from "../cache/prisma-write-signal.js";
 import { AppConfig } from "../config/app-config.js";
 import { AmbientAfterCommit, AfterCommit } from "./after-commit.js";
 import { configureNetworkCallGuard } from "./outside-transaction.js";
@@ -103,6 +104,7 @@ class NetworkCallGuardSetup implements OnModuleInit {
 @Module({
   providers: [
     SchemaOpsCounter,
+    PrismaWriteSignal,
     PrismaConnection,
     NetworkCallGuardSetup,
     {
@@ -115,13 +117,16 @@ class NetworkCallGuardSetup implements OnModuleInit {
       // routage doit envelopper le comptage, sinon une écriture faite dans une
       // transaction échapperait au compteur.
       provide: PrismaService,
-      inject: [RAW_PRISMA, SchemaOpsCounter],
-      useFactory: (raw: PrismaService, counter: SchemaOpsCounter): CountedPrismaClient =>
-        transactionalPrisma(countedPrisma(raw, counter)),
+      inject: [RAW_PRISMA, SchemaOpsCounter, PrismaWriteSignal],
+      useFactory: (
+        raw: PrismaService,
+        counter: SchemaOpsCounter,
+        writes: PrismaWriteSignal,
+      ): CountedPrismaClient => transactionalPrisma(countedPrisma(raw, counter, writes)),
     },
     { provide: UnitOfWork, useClass: PrismaUnitOfWork },
     { provide: AfterCommit, useClass: AmbientAfterCommit },
   ],
-  exports: [PrismaService, SchemaOpsCounter, UnitOfWork, AfterCommit],
+  exports: [PrismaService, SchemaOpsCounter, PrismaWriteSignal, UnitOfWork, AfterCommit],
 })
 export class DatabaseModule {}

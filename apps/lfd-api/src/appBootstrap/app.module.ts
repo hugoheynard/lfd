@@ -132,6 +132,7 @@ import { envFilePaths } from "../platform/config/env-readers.js";
 import { BusModule } from "../platform/bus/bus.module.js";
 import { ContextModule } from "../platform/context/context.module.js";
 import { MetricsModule } from "../platform/metrics/metrics.module.js";
+import { StampedCacheModule } from "../platform/cache/stamped-cache.module.js";
 import { EventsModule } from "../platform/events/events.module.js";
 import { OutboxModule } from "../platform/outbox/outbox.module.js";
 import { IntentModule } from "../platform/intent/intent.module.js";
@@ -165,6 +166,7 @@ import { DevImpersonation } from "../platform/auth/dev-impersonation.js";
     BusModule,
     ContextModule,
     MetricsModule,
+    StampedCacheModule,
     // Publication d'événements de domaine (@Global) : bus cqrs derrière un port
     // injectable. Les émetteurs publient, le journal croissance écoute.
     EventsModule,

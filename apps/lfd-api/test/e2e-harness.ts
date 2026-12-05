@@ -67,6 +67,7 @@ import { EstablishmentDirectory } from "../src/lafoliecoffee/account/domain/port
 import { MarketDirectory } from "../src/lafoliecoffee/growth/domain/ports/market-directory.js";
 import { BootStopwatch } from "./e2e-boot-log.js";
 import { ensureTestBucket, resetStorage } from "./storage.js";
+import { StampedCaches } from "../src/platform/cache/stamped-caches.js";
 import { seedE2eCatalog } from "./catalog-fixture.js";
 import { CachedPrincipalResolver } from "../src/lafoliecoffee/account/infrastructure/cached-principal.resolver.js";
 import { CatalogueSnapshotStore } from "../src/lafoliecoffee/catalog/infrastructure/catalogue-snapshot/catalogue-snapshot.store.js";
@@ -337,6 +338,10 @@ export async function bootstrapE2e(options: E2eOptions = {}): Promise<E2eContext
         // sinon l'état « éteint » mémorisé par le test d'avant (vu le
         // 2026-11-04 sur shop-catalogue et shop-featured).
         app.get(PublicShelfFlagMemory).forget();
+        // Tous les caches sous estampille, en un appel : le `TRUNCATE` vide
+        // `cache_stamps`, et un numéro qui revient resservirait la réponse
+        // gardée par la suite d'avant.
+        await app.get(StampedCaches).forgetAll();
         await resetStorage();
       }),
     // 🔴 On draine avant de FERMER, pour la même raison qu'avant de vider — et
