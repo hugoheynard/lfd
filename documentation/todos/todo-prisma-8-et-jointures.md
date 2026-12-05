@@ -5,6 +5,10 @@
 > sommes sur **Prisma 7.8.0** (`@prisma/client`, générateur `prisma-client`,
 > `apps/lfd-api/prisma/schema/datasource.prisma`).
 
+> 🔁 **Relu le 2026-12-05** — § « Le point du 2026-12-05 » en fin de Partie 1 :
+> Prisma 8 toujours en release candidate, `$extends` abandonné, et la mesure
+> de ce que les jointures retireraient (~23 % des lectures).
+
 # Partie 1 — L'explication simple
 
 ## Ce qui a déclenché la question
@@ -76,6 +80,49 @@ Quand **les trois** sont vrais :
    la fin annoncée de la maintenance de Prisma 7.
 
 D'ici là, on reste sur Prisma 7.
+
+## Le point du 2026-12-05
+
+**Prisma 8 n'est toujours pas stable** : `8.0.0-rc.28` (bibliothèques) au
+2026-12-03, « No compatibility between release candidates is promised » —
+la sortie annoncée pour octobre n'a pas eu lieu. Prisma 7 sera maintenu
+18 mois après la 8.0. Ce qui a changé pour nous dans ses manques :
+
+| Fonction (Prisma 8)  | État au 2026-12-05                                      | Chez nous                                                                                                                                      |
+| -------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `$extends`           | **abandonné** : remplacé par un middleware              | **un seul** usage, `platform/database/counted-prisma.ts` : le compteur de lectures ET le signal d'écriture des caches — à porter, pas à perdre |
+| niveaux d'isolation  | `isolationLevel` disponible                             | **0** usage                                                                                                                                    |
+| codes `P2002`        | absents (`sqlState` `23505` à la place)                 | **64** usages de `P20xx`                                                                                                                       |
+| écritures imbriquées | partielles (ni `upsert` imbriqué, ni `set`)             | **109** `create` / `connect` imbriqués à trier                                                                                                 |
+| incrément atomique   | autrement (`updateAll` + `fns.raw`)                     | **4**                                                                                                                                          |
+| SQL brut             | à vérifier                                              | **198** `$queryRaw` / `$executeRaw`                                                                                                            |
+| migrations           | plus de `migrate dev` ; `migration plan` + `db migrate` | tout l'historique `migration.sql`                                                                                                              |
+
+**La mesure** (Sentry, 24 h au 2026-12-05, comptes divisés par deux) :
+~58 700 `SELECT`, dont
+
+- **~5 950** `… IN (NULL)` et **~1 000** `… WHERE 1=0` : des relations
+  **vides** que Prisma 7 interroge quand même — elles ne peuvent rien rendre ;
+- **~6 450** chargements de relation par `… _id IN ($…)`, qu'une jointure
+  fondrait dans la requête du parent.
+
+Soit **~13 400 lectures sur 58 700, ~23 %**, sans rien changer au périmètre
+de chaque lecteur (une jointure lit les mêmes tables du même propriétaire).
+C'est plus que tous les caches restants réunis.
+
+**Ce qui en découle** : ne pas attendre Prisma 8. Le client Prisma 7.8 porte
+encore le drapeau `relationJoins` (le générateur ajoute
+`relationLoadStrategy` quand il est posé, vérifié dans
+`node_modules/prisma/build` le 2026-12-05). Reste à prouver qu'il tourne avec
+notre client sans moteur (`prisma-client`, adaptateur `pg`) :
+
+1. une branche, le drapeau posé, `prisma generate` ;
+2. **toutes** les e2e (elles traversent le vrai SQL) ;
+3. vérifier qu'aucun `include` ne suit l'une des six clés étrangères qui
+   traversent un propriétaire (`prisma-model-ownership-debt.json`) : une
+   jointure entre schémas serait la faute que `cross-schema-join` ne voit pas
+   — il ne lit que le SQL écrit à la main ;
+4. déployer, puis comparer Sentry avant / après sur les mêmes écrans.
 
 # Partie 2 — La partie technique
 
