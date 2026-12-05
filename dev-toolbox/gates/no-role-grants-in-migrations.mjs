@@ -19,6 +19,10 @@
  *
  * - les migrations d'avant la bascule — elles sont l'histoire, et un
  *   `migration.sql` appliqué ne se touche pas ;
+ * - **la pose d'une estampille de cache** (`attach_cache_stamp('staff', 'public',
+ *   'staff_role_definitions', …)`) : elle place des déclencheurs sur la table
+ *   pour que le cache des droits se relise quand ils changent — elle n'écrit
+ *   aucun droit ;
  * - **la bascule elle-même** (`20261001130200_la_bascule_des_droits_par_geste`),
  *   seule exception, datée : une ressource qui reprend des routes existantes ne
  *   devait faire perdre l'accès à personne le jour du déploiement.
@@ -39,12 +43,19 @@ const SWITCHOVER = "20261001130200_la_bascule_des_droits_par_geste";
 /** Les tables où vivent les droits d'un rôle et les écarts d'une personne. */
 const GRANT_TABLES = /\b(staff_role_definitions|staff_permission_overrides)\b/g;
 
-/** Le SQL sans ses commentaires de ligne : expliquer la règle n'est pas l'enfreindre. */
+/** Un appel `attach_cache_stamp(…)` : des déclencheurs de cache, pas un droit. */
+const CACHE_STAMP_ATTACH = /"?public"?\."?attach_cache_stamp"?\s*\([^;]*\)/giu;
+
+/**
+ * Le SQL sans ses commentaires de ligne ni ses poses d'estampille : expliquer
+ * la règle n'est pas l'enfreindre, et suivre une table n'est pas l'écrire.
+ */
 function withoutComments(sql) {
   return sql
     .split("\n")
     .map((line) => line.replace(/--.*$/u, ""))
-    .join("\n");
+    .join("\n")
+    .replace(CACHE_STAMP_ATTACH, "");
 }
 
 if (!existsSync(join(MIGRATIONS, SWITCHOVER, "migration.sql"))) {

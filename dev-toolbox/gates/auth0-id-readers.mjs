@@ -58,6 +58,10 @@ const ACCOUNT_DIR = "apps/lfd-api/src/lafoliecoffee/account/";
  */
 const ADMITTED = new Map([
   [
+    "apps/lfd-api/src/platform/cache/cache-subjects.ts",
+    "nomme la colonne `auth0_id` dans le registre des sujets de cache : un changement de cette colonne fait monter l'estampille du sujet `staff` ; le fichier ne lit aucune valeur (2026-12-05)",
+  ],
+  [
     `${ACCOUNT_DIR}infrastructure/customer-principal.resolver.ts`,
     "rapproche le `sub` prouvé du `User` local — c'est la résolution du principal client",
   ],
