@@ -1,6 +1,8 @@
 # Le chiffrage du staff en mémoire
 
-> 📐 **Plan, 2026-12-05.** Rien n'est bâti. Il touche l'argent (le prix servi
+> ✅ **P0 à P4 bâtis le 2026-12-05.** P0 : 12 devis de modification en 14 jours en production, ~14 lectures du catalogue chacun ; aucun devis du staff (simulateur) sur la période.
+>
+> 📐 **Plan, 2026-12-05.** Il touche l'argent (le prix servi
 > par un devis) : contredit par `vitruve` le 2026-12-05 (aucun bloquant ;
 > quatre sérieux, corrigés ci-dessous). Affirmations sur le code
 > relues le 2026-12-05 sur `dev` (`cc38b6644`). Doc d'état de la mémoire :

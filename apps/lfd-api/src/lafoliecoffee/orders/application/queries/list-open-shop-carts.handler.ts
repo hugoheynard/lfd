@@ -1,3 +1,4 @@
+import { withCatalogueSnapshot } from "../../../catalog/application/catalogue-snapshot-scope.js";
 import type { AdminOpenShopCartView } from "@lfd/contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
@@ -26,7 +27,12 @@ export class ListOpenShopCartsHandler implements IQueryHandler<
     private readonly catalog: ProductCatalogReader,
   ) {}
 
-  async execute(): Promise<readonly AdminOpenShopCartView[]> {
+  /** Les noms des produits se lisent dans le catalogue en mémoire ; un article retiré rend `null`, comme en base. */
+  execute(): Promise<readonly AdminOpenShopCartView[]> {
+    return withCatalogueSnapshot(() => this.answer());
+  }
+
+  private async answer(): Promise<readonly AdminOpenShopCartView[]> {
     const carts = await this.carts.list();
     if (carts.length === 0) {
       return [];

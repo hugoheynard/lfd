@@ -1,3 +1,4 @@
+import { withCatalogueSnapshot } from "../../../../catalog/application/catalogue-snapshot-scope.js";
 import { Clock } from "../../../../../platform/time/clock.js";
 import type { OrderRevisionQuoteView } from "@lfd/contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
@@ -37,7 +38,12 @@ export class QuoteOrderRevisionHandler implements IQueryHandler<
     private readonly clock: Clock,
   ) {}
 
-  async execute(query: QuoteOrderRevisionQuery): Promise<OrderRevisionQuoteView> {
+  /** Le devis lit le catalogue en mémoire ; l'écriture de la modification relit la base et refuse un total changé (`ensureTotalSeen`). La portée est posée ici, jamais sur `OrderRevising`, que l'écriture partage. */
+  execute(query: QuoteOrderRevisionQuery): Promise<OrderRevisionQuoteView> {
+    return withCatalogueSnapshot(() => this.answer(query));
+  }
+
+  private async answer(query: QuoteOrderRevisionQuery): Promise<OrderRevisionQuoteView> {
     const current = await this.wall.find(query.orderId, query.actor);
     const scope = await this.revising.ensureRevisable(current, query.actor.kind, "revise");
     // Le devis rend les refus de prix au lieu de les lever (plan des remises

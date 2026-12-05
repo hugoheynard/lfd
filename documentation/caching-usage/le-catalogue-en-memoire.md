@@ -159,8 +159,10 @@ empêche l'API de démarrer.
 - **Une portée explicite** décide qui lit la mémoire :
   `withCatalogueSnapshot`
   (`apps/lfd-api/src/lafoliecoffee/catalog/application/catalogue-snapshot-scope.ts`),
-  posée sur les deux devis de la boutique, l'estimation de la saisie, les
-  suggestions du panier, le rayon public (`/shop/catalogue`), le rayon pro
+  posée sur les deux devis de la boutique, l'estimation de la saisie, le
+  devis du staff et du simulateur (`POST /admin/orders/quote`, et
+  `POST /orders/quote` côté client), les devis de modification et de demande
+  de changement, les paniers ouverts du staff, les suggestions du panier, le rayon public (`/shop/catalogue`), le rayon pro
   recalculé (`RecognisedShelf.read`), la vitrine (`/shop/storefront/:key`,
   `/mine`) et les incontournables. Hors portée, les mêmes lecteurs lisent la
   base.
@@ -190,12 +192,13 @@ incident, et purger fait partie de sa procédure (Hugo, 2026-11-06).
 
 `apps/lfd-api/test/catalogue-reads.e2e-spec.ts` le tient :
 
-| Chemin                          | À chaud                   | À froid                                         |
-| ------------------------------- | ------------------------- | ----------------------------------------------- |
-| devis anonyme                   | 1 (numéros)               | + articles                                      |
-| devis pro, estimation           | 2 (numéros, réservations) | + articles, heure limite                        |
-| rayon public, rayon pro de base | 1                         | 4 (numéros, articles, opérations, heure limite) |
-| rayon d'un pro connecté         | 2                         | 5                                               |
+| Chemin                                    | À chaud                   | À froid                                         |
+| ----------------------------------------- | ------------------------- | ----------------------------------------------- |
+| devis anonyme                             | 1 (numéros)               | + articles                                      |
+| devis pro, estimation, devis du staff     | 2 (numéros, réservations) | + articles, heure limite                        |
+| devis d'une modification (lignes gardées) | 1 (numéros)               | + articles, heure limite                        |
+| rayon public, rayon pro de base           | 1                         | 4 (numéros, articles, opérations, heure limite) |
+| rayon d'un pro connecté                   | 2                         | 5                                               |
 
 ### 6. Les tests qui l'éprouvent
 

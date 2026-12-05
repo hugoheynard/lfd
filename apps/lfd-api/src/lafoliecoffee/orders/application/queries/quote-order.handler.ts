@@ -1,3 +1,4 @@
+import { withCatalogueSnapshot } from "../../../catalog/application/catalogue-snapshot-scope.js";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 import type { OrderQuoteLineView, OrderQuotePayload, OrderQuoteView } from "@lfd/contracts";
 
@@ -50,7 +51,12 @@ export class QuoteOrderHandler implements IQueryHandler<QuoteOrderQuery, OrderQu
     private readonly shelf: ShelfCircuit,
   ) {}
 
-  async execute(query: QuoteOrderQuery): Promise<OrderQuoteView> {
+  /** Le devis lit le catalogue en mémoire, comme ceux de la boutique ; la passation relit la base et refuse un total changé. */
+  execute(query: QuoteOrderQuery): Promise<OrderQuoteView> {
+    return withCatalogueSnapshot(() => this.answer(query));
+  }
+
+  private async answer(query: QuoteOrderQuery): Promise<OrderQuoteView> {
     const { companyId } = query.payload;
     if (!query.asStaff && companyId !== null) {
       // Le MÊME mur que la commande, et par la même fonction : deux règles

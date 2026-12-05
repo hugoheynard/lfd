@@ -1,3 +1,4 @@
+import { withCatalogueSnapshot } from "../../../catalog/application/catalogue-snapshot-scope.js";
 import { Clock } from "../../../../platform/time/clock.js";
 import type { OrderRevisionQuoteView } from "@lfd/contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
@@ -40,7 +41,12 @@ export class QuoteOrderChangeRequestHandler implements IQueryHandler<
     private readonly clock: Clock,
   ) {}
 
-  async execute(query: QuoteOrderChangeRequestQuery): Promise<OrderRevisionQuoteView> {
+  /** Le devis lit le catalogue en mémoire ; rien n'est écrit ici. */
+  execute(query: QuoteOrderChangeRequestQuery): Promise<OrderRevisionQuoteView> {
+    return withCatalogueSnapshot(() => this.answer(query));
+  }
+
+  private async answer(query: QuoteOrderChangeRequestQuery): Promise<OrderRevisionQuoteView> {
     const author = { kind: "customer", userId: query.actorUserId } as const;
     const current = await this.wall.find(query.orderId, author);
     ensureRequestable(current, await this.reading.verdictOf(current, "customer", "request"));

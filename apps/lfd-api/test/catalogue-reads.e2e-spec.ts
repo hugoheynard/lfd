@@ -42,7 +42,15 @@ import { SchemaOpsCounter } from "../src/platform/database/schema-ops.counter.js
 import { Clock } from "../src/platform/time/clock.js";
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
 import { bootstrapE2e, E2E_STAFF_SUB, type E2eContext } from "./e2e-harness.js";
-import { agentsFor, contentOf, shopQuoteBody, staffBody } from "./pricing-golden-master-bodies.js";
+import {
+  agentsFor,
+  contentOf,
+  GOLDEN_DAY,
+  shopQuoteBody,
+  staffBody,
+} from "./pricing-golden-master-bodies.js";
+import { createdIdOf } from "./pricing-golden-master-record.js";
+import { INTENT_KEY, freshIntent } from "./intent-key.js";
 import type { GoldenBasket } from "./pricing-golden-master-corpus.js";
 import {
   BUYER_SUB,
@@ -300,6 +308,53 @@ describe("le budget de l'instantané (M1b) : devis et estimation", () => {
       {
         cold: { versions: 1, reservations: 1, items: 1, cutoffs: 1 },
         warm: { versions: 1, reservations: 1 },
+      },
+    );
+  });
+});
+
+describe("le budget de l'instantané : les devis du staff et de la modification", () => {
+  /** Le devis du panier du staff et du simulateur : celui de l'estimation. */
+  it("le devis du staff : à chaud, 1 numéro + 1 réservations", async () => {
+    await expectReads(
+      () =>
+        agents()
+          .as(E2E_STAFF_SUB)
+          .post("/admin/orders/quote")
+          .send({
+            companyId: scene.pro.companyId,
+            lines: [...BASKET.lines],
+            requestedDeliveryDate: GOLDEN_DAY,
+          }),
+      {
+        cold: { versions: 1, reservations: 1, items: 1, cutoffs: 1 },
+        warm: { versions: 1, reservations: 1 },
+      },
+    );
+  });
+
+  /**
+   * Le devis d'une modification lit la mémoire ; l'écriture qui suit relit la
+   * base. Les lignes sont celles de la commande : des lignes GARDÉES, dont la
+   * réservation est levée (`keptLinesViewer`) — aucune réservation à lire.
+   */
+  it("le devis d'une modification par le client : à chaud, 1 numéro", async () => {
+    const placed = await agents()
+      .as(E2E_STAFF_SUB)
+      .post("/admin/orders")
+      .set(INTENT_KEY, freshIntent())
+      .send(staffBody(scene, BASKET, "account"));
+    const orderId = createdIdOf(placed);
+    expect(orderId).not.toBeNull();
+    await expectReads(
+      () =>
+        agents()
+          .as(BUYER_SUB, scene.pro.companyId)
+          .post(`/orders/${orderId ?? ""}/revisions/quote`)
+          .send(contentOf(scene, BASKET, "pro")),
+      {
+        cold: { versions: 1, items: 1, cutoffs: 1 },
+        warm: { versions: 1 },
       },
     );
   });
