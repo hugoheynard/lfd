@@ -336,6 +336,7 @@
   "test/invitation-expiry.e2e-spec.ts": 6159,
   "test/invoice-basket-discounts.e2e-spec.ts": 6207,
   "test/invoice-dossiers.e2e-spec.ts": 4060,
+  "test/invoice-nothing-due.e2e-spec.ts": 23465,
   "test/invoice-numbering-guards.e2e-spec.ts": 5673,
   "test/invoice-payment-terms.e2e-spec.ts": 4857,
   "test/invoice-reference-transition.e2e-spec.ts": 5000,
