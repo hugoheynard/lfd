@@ -25,9 +25,10 @@
  *
  * **`--stop`** : branché en hook `Stop`. Avant que Claude rende la main, il
  * attend la passe encore en cours, puis relit le verdict de la dernière : une
- * porte rouge empêche de conclure (code 2), une seule fois — à la seconde
- * tentative (`stop_hook_active`), Claude peut rendre la main en disant
- * pourquoi il laisse le rouge. Passe et verdict sont rangés par session : deux
+ * porte rouge empêche de conclure (code 2), une seule fois par verdict — à la
+ * seconde tentative (`stop_hook_active`), et aux fins de tour suivantes tant
+ * qu'aucune écriture neuve n'a relancé les portes, Claude peut rendre la main
+ * en disant pourquoi il laisse le rouge. Passe et verdict sont rangés par session : deux
  * sessions dans le même dépôt ne s'annulent pas.
  */
 import { spawn } from "node:child_process";
@@ -147,7 +148,10 @@ async function beforeStop(input) {
   }
   if (!existsSync(verdict)) return;
   const last = JSON.parse(readFileSync(verdict, "utf8"));
-  if (last.ok) return;
+  if (last.ok || last.shownAtStop === true) return;
+  // Présenté une fois : une fin de tour suivante ne le ressert pas. Seule une
+  // passe neuve, sur une écriture neuve, rouvre le verdict.
+  writeFileSync(verdict, JSON.stringify({ ...last, shownAtStop: true }));
   process.stderr.write(
     `Les portes de la dernière écriture sont rouges — corriger avant de conclure, ou dire pourquoi on les laisse.\n\n${last.text}`,
   );
