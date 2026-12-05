@@ -27,4 +27,27 @@ export interface CacheSubject {
   readonly tables: readonly CacheSubjectTable[];
 }
 
-export const CACHE_SUBJECTS: readonly CacheSubject[] = [];
+export const CACHE_SUBJECTS: readonly CacheSubject[] = [
+  {
+    // La société en mémoire (`lafoliecoffee/shared/company-snapshot/`) : les
+    // colonnes de sa forme gardée, et elles seules, font monter l'estampille.
+    subject: "companies",
+    tables: [
+      {
+        schema: "public",
+        table: "companies",
+        columns: [
+          "id",
+          "status",
+          "archived_at",
+          "parent_company_id",
+          "granted_terms",
+          "direct_debit_blocked_at",
+          "forme_juridique",
+          "raison_sociale",
+          "enseigne",
+        ],
+      },
+    ],
+  },
+];

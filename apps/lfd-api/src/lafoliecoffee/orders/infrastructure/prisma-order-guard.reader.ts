@@ -3,6 +3,7 @@ import { isPublicLegalForm, toLegalForm } from "@lfd/contracts";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { Clock } from "../../../platform/time/clock.js";
+import { CompanySnapshots } from "../../shared/company-snapshot/domain/company-snapshot.js";
 import { standingRole } from "../../shared/company-standing/domain/company-standing.js";
 import { readCompanyStanding } from "../../shared/company-standing/infrastructure/read-company-standing.js";
 import {
@@ -19,6 +20,8 @@ export class PrismaOrderGuardReader extends OrderGuardReader {
   constructor(
     private readonly prisma: PrismaService,
     private readonly clock: Clock,
+    // La société par son identifiant, gardée sous l'estampille `companies`.
+    private readonly companies: CompanySnapshots,
   ) {
     super();
   }
@@ -42,31 +45,22 @@ export class PrismaOrderGuardReader extends OrderGuardReader {
   }
 
   async companyStatusOf(companyId: string): Promise<OrderCompanyStatus | null> {
-    const company = await this.prisma.company.findUnique({
-      where: { id: companyId },
-      select: { status: true },
-    });
+    const company = await this.companies.of(companyId);
     return company?.status ?? null;
   }
 
   async settlesOnAccount(companyId: string): Promise<AccountSettlementStanding> {
-    const company = await this.prisma.company.findUnique({
-      where: { id: companyId },
-      select: { grantedTerms: true, directDebitBlockedAt: true },
-    });
+    const company = await this.companies.of(companyId);
     // Aucun crédit accordé — ou société inconnue : on encaisse tout de suite.
     if (company === null || company.grantedTerms.length === 0) {
       return "none";
     }
     // Le crédit reste accordé ; seul le prélèvement est suspendu.
-    return company.directDebitBlockedAt === null ? "granted" : "blocked";
+    return company.directDebitBlocked ? "blocked" : "granted";
   }
 
   async isPublicPayer(companyId: string): Promise<boolean> {
-    const company = await this.prisma.company.findUnique({
-      where: { id: companyId },
-      select: { formeJuridique: true },
-    });
+    const company = await this.companies.of(companyId);
     const form = company === null ? null : toLegalForm(company.formeJuridique);
     return form !== null && isPublicLegalForm(form);
   }

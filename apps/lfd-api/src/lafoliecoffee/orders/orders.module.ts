@@ -310,6 +310,7 @@ import { PrismaCompanyOrderListReader } from "./infrastructure/prisma-company-or
 import { PrismaCompanyOrderSummaryReader } from "./infrastructure/prisma-company-order-summary.reader.js";
 import { PrismaOrderSummaryRequesterReader } from "./infrastructure/prisma-order-summary-requester.reader.js";
 import { PrismaOrderAccessReader } from "./infrastructure/prisma-order-access.reader.js";
+import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapshot.module.js";
 import { PrismaOrderGuardReader } from "./infrastructure/prisma-order-guard.reader.js";
 import { CounterAccountCeilingCheck } from "./application/services/counter-account-ceiling-check.js";
 import { CounterAccountCeilingReader } from "./domain/ports/counter-account-ceiling.reader.js";
@@ -412,6 +413,8 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
  */
 @Module({
   imports: [
+    // La société par son identifiant, gardée sous estampille (garde des commandes).
+    CompanySnapshotModule,
     BrandModule,
     PickupAddressesModule,
     DeliveryZonesModule,

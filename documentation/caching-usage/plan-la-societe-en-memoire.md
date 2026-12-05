@@ -4,6 +4,17 @@
 > première mesure par route dans Sentry (`../ops/sentry.md`). Rien n'est bâti.
 > Contredit par `vitruve` avant d'être soumis (§ 9).
 
+> 🟦 **Bâti sur `dev` le 2026-12-05 (lots L1 et L2, pas encore en
+> production)** : le sujet `companies` est attaché
+> (`20261205110000_la_societe_sous_estampille`), la société en mémoire vit
+> dans `lafoliecoffee/shared/company-snapshot/` (`CompanySnapshots`), et les
+> trois lectures du lecteur de garde des commandes (statut, conditions
+> accordées et blocage du prélèvement, forme juridique) passent par elle.
+> La quatrième lecture du devis — la position de la personne dans la
+> société (`readCompanyStanding`) — joint les adhésions, que le sujet ne
+> surveille pas : elle reste en base. L3 (les autres lecteurs, la dette de
+> la porte) reste à faire.
+
 ## En bref
 
 La table `companies` est **la plus lue de toute l'application** : 16,7 % de
