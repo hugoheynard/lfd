@@ -49,6 +49,19 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         run: echo "::warning::Déploiement lancé à la main par ${{ github.actor }} — l'attente de la CI est sautée pour ${{ github.sha }}."
 
+      # 0) L'adresse directe de l'écoute des estampilles. L'API démarre sans
+      #    elle (écoute éteinte, droits du staff relus à chaque requête) : un
+      #    oubli ne fait jamais tomber la production, c'est donc ICI qu'il se
+      #    voit, avant tout build et tout déploiement.
+      - name: Vérifier l'adresse d'écoute des estampilles
+        env:
+          DATABASE_LFD_LISTEN_URL: ${{ secrets.DATABASE_LFD_LISTEN_URL }}
+        run: |
+          if [ -z "${DATABASE_LFD_LISTEN_URL}" ]; then
+            echo "::error::DATABASE_LFD_LISTEN_URL absent des secrets GitHub — l'écoute des estampilles serait éteinte. La prendre dans la console Prisma : base LFD_PROD, Connect, « Connection pooling » coupé (connexion directe)."
+            exit 1
+          fi
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -293,8 +306,12 @@ jobs:
           # qu'un envoi. Vide, rien n'est posé et Sentry reste éteint ; une
           # fois posée, la retirer de GitHub ne la retire pas du Worker.
           SENTRY_DSN: ${{ vars.SENTRY_DSN }}
+          # L'adresse DIRECTE de la base pour l'écoute des estampilles
+          # (`LISTEN`, que le pooler ne relaie pas). Vérifiée non vide en tête
+          # du job, avant tout déploiement.
+          DATABASE_LFD_LISTEN_URL: ${{ secrets.DATABASE_LFD_LISTEN_URL }}
         run: |
-          for name in DATABASE_LFD_URL \
+          for name in DATABASE_LFD_URL DATABASE_LFD_LISTEN_URL \
                       AUTH0_DOMAIN AUTH0_AUDIENCE AUTH0_ADMIN_AUDIENCE \
                       AUTH0_M2M_CLIENT_ID AUTH0_M2M_CLIENT_SECRET \
                       AUTH0_STAFF_CONNECTION AUTH0_CUSTOMER_CONNECTION \

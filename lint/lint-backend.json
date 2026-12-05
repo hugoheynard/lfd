@@ -677,6 +677,13 @@
       ]
     },
     {
+      "name": "database-clients",
+      "script": "dev-toolbox/gates/database-clients.mjs",
+      "holds": "Aucun client de base hors de `platform/database/` et de la connexion d'écoute des estampilles (`platform/cache/pg-stamp-feed.ts`) : ni import du paquet `pg`, ni `new Client` / `new Pool`, ni second `PrismaClient` — un second client écrirait sans que le signal d'écriture le voie.",
+      "since": "2026-12-05",
+      "watch": ["apps/lfd-api/src/**", "dev-toolbox/gates/database-clients.mjs"]
+    },
+    {
       "name": "schema-drift",
       "script": "dev-toolbox/gates/schema-drift.mjs",
       "holds": "Le schéma Prisma dit ce que les migrations construisent : rejouées sur une base fantôme, elles ne diffèrent du schéma que par les écarts admis (`apps/lfd-api/prisma/schema-drift-admitted.json`), chacun avec sa raison.",

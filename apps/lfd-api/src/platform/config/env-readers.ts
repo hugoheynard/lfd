@@ -687,3 +687,24 @@ export function postgresUrl(value: string): string {
       "plus joindre depuis le 2026-09-22 (voir documentation/ops/base-de-production.md).",
   );
 }
+
+/**
+ * `DATABASE_LFD_LISTEN_URL` : l'adresse directe de la même base pour l'écoute
+ * des estampilles (décidé par Hugo le 2026-12-05). Posée, elle passe le même
+ * contrôle que `DATABASE_LFD_URL`, et un refus la nomme. Absente : `null`,
+ * l'écoute reste éteinte — un oubli ne fait jamais tomber l'API ; c'est le
+ * workflow de déploiement qui le refuse.
+ */
+export function optionalListenUrl(): string | null {
+  const value = optionalString("DATABASE_LFD_LISTEN_URL");
+  if (value === null) {
+    return null;
+  }
+  if (value.startsWith("postgresql://") || value.startsWith("postgres://")) {
+    return value;
+  }
+  throw new Error(
+    "DATABASE_LFD_LISTEN_URL ne pointe pas vers un Postgres direct (`postgresql://…`). " +
+      "La corriger : console Prisma, base LFD_PROD, Connect, « Connection pooling » coupé.",
+  );
+}

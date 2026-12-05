@@ -104,6 +104,9 @@ process.env["DATABASE_LFD_URL"] ??= DEFAULT_TEST_DATABASE_URL;
 // Le suffixe de worker est posé APRÈS le `??=` : la CI garde le droit de
 // pointer un autre serveur, elle n'a pas celui de faire partager une base.
 process.env["DATABASE_LFD_URL"] = slotDatabaseUrl(process.env["DATABASE_LFD_URL"], workerSlot());
+// L'écoute des estampilles vise la MÊME base jetable : sans pooler en local,
+// l'adresse directe est celle de la base, et les e2e écoutent vraiment.
+process.env["DATABASE_LFD_LISTEN_URL"] = process.env["DATABASE_LFD_URL"];
 process.env["AUTH0_DOMAIN"] ??= "test-tenant.eu.auth0.com";
 process.env["AUTH0_AUDIENCE"] ??= "https://api.test.local";
 

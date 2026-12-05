@@ -257,6 +257,12 @@
 >   avec un sujet inscrit et une audience ; `lru-cache` ne s'importe que dans
 >   `platform/cache/` ; et les caches faits main (une mémoire et une durée de
 >   vie) sont une dette comptée qui ne peut que décroître.
+>   Et **87** depuis le 2026-12-05 avec `lint:database-clients` (plan
+>   `documentation/caching-usage/plan-l-ecoute-et-les-droits-du-staff.md`,
+>   § 2.1) : aucun client de base hors de `platform/database/` et de la
+>   connexion d'écoute des estampilles (`platform/cache/pg-stamp-feed.ts`) —
+>   ni `pg` importé, ni `new Client` / `new Pool`, ni second `PrismaClient` :
+>   un second client écrirait sans que le signal d'écriture des caches le voie.
 >   C'est la
 >   **seule** correction faite dans le corps, parce qu'un chiffre faux se vérifie
 >   en une commande et trompe tout de suite ;
@@ -349,7 +355,7 @@ Bounded contexts distincts, **schémas Postgres séparés dans UNE seule base** 
 
 🔴 **Une seule base, une seule URL, un seul client Prisma.** `prisma/schema/datasource.prisma`
 déclare tous les schémas (`public`, `growth`, `ops`, `pim` et ceux des blocs, `cart` et `legal_entities` compris — la liste fait foi), et `AppConfig` ne lit
-que `DATABASE_LFD_URL`. Le référentiel a eu sa propre base ; il ne l'a plus
+que `DATABASE_LFD_URL` — plus `DATABASE_LFD_LISTEN_URL`, l'adresse directe de la même base pour l'écoute des estampilles, vérifiée par le workflow de déploiement (décidé par Hugo le 2026-12-05). Le référentiel a eu sa propre base ; il ne l'a plus
 depuis B4 (`test/setup-test-database.ts` le dit à sa première ligne de
 commentaire).
 
@@ -1606,7 +1612,7 @@ pnpm --filter lfd-api seed:pim       # catalogue rejoué PAR LE BUS (cible local
 pnpm lint               # turbo, toutes les apps
 pnpm test
 pnpm build
-pnpm lint:gates         # les 86 portes du dépôt, toutes, et un résumé à la fin
+pnpm lint:gates         # les 87 portes du dépôt, toutes, et un résumé à la fin
 pnpm gate <nom>         # une porte (pnpm gate --list : la liste, avec ce qu'elle tient)
 pnpm lint:watch         # relance les portes dont un fichier lu change
 pnpm tool               # les outils occasionnels (digests, carte, axe…) ; pnpm tool <nom>

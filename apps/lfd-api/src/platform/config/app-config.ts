@@ -33,6 +33,7 @@ import {
   optionalString,
   optionalStripeConfig,
   optionalWebPushConfig,
+  optionalListenUrl,
   postgresUrl,
   required,
   type R2StorageState,
@@ -109,11 +110,13 @@ export class AppConfig {
   private readonly diagnosticBaseUrlValue: string | null;
   private readonly exposeDetail: boolean;
   private readonly production: boolean;
+  private readonly listenUrl: string | null;
   private readonly fieldKey: Buffer;
   private readonly fieldKeyIsConfigured: boolean;
 
   constructor() {
     this.database = postgresUrl(required("DATABASE_LFD_URL"));
+    this.listenUrl = optionalListenUrl();
     this.auth0DomainValue = required("AUTH0_DOMAIN");
     this.auth0AudienceValue = required("AUTH0_AUDIENCE");
     this.auth0ConnectionValue =
@@ -322,6 +325,17 @@ export class AppConfig {
    */
   databaseUrl(): string {
     return this.database;
+  }
+
+  /**
+   * L'URL directe de la connexion d'écoute des estampilles (`LISTEN
+   * cache_stamps`, que le pooler ne relaie pas) : `DATABASE_LFD_LISTEN_URL`.
+   * `null` quand elle n'est pas posée : l'écoute reste éteinte et les sujets
+   * poussés relisent par requête. Le workflow de déploiement refuse de
+   * déployer sans elle ; l'API, elle, démarre quand même.
+   */
+  stampListenUrl(): string | null {
+    return this.listenUrl;
   }
 
   /** Tenant Auth0, sans schéma ni slash — ex. `lfc.eu.auth0.com`. */

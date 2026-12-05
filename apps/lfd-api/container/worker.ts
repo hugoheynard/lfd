@@ -74,6 +74,10 @@ export { ContainerProxy } from "@cloudflare/containers";
  */
 const RUNTIME_KEYS = [
   "DATABASE_LFD_URL",
+  // L'adresse directe de la même base, pour l'écoute des estampilles
+  // (`LISTEN`, que le pooler ne relaie pas). Le déploiement la vérifie ;
+  // absente, l'API démarre avec l'écoute éteinte (relecture par requête).
+  "DATABASE_LFD_LISTEN_URL",
   "AUTH0_DOMAIN",
   "AUTH0_AUDIENCE",
   "AUTH0_ADMIN_AUDIENCE",

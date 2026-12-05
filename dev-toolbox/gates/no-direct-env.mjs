@@ -65,6 +65,7 @@ const ALLOWED_SUFFIXES = [
   "src/platform/config/__tests__/env-readers-media-url.spec.ts",
   "src/platform/config/__tests__/env-readers-r2.spec.ts",
   "src/platform/config/__tests__/env-readers-card-accounts.spec.ts",
+  "src/platform/config/__tests__/env-readers-listen-url.spec.ts",
   // Sentry, chargé par `node --import` AVANT l'application : `AppConfig`
   // n'existe pas encore, et l'instrumentation doit précéder les modules
   // qu'elle observe.
