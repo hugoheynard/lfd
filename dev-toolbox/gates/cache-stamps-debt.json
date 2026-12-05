@@ -1,0 +1,46 @@
+{
+  "$comment": "Les caches faits main de apps/lfd-api/src (hors platform/cache/) : un `new Map` ou `new LRUCache` accompagné d'une durée de vie (`TTL`, `expiresAt`, `LIFETIME`). Dette décroissante (plan documentation/caching-usage/plan-l-estampille-generique.md, § 7) : un fichier neuf échoue, un fichier qui ne l'est plus et reste inscrit échoue. Les faux positifs de la lecture textuelle sont inscrits avec leur raison plutôt que masqués. `lruCacheImports` : les fichiers hors de platform/cache/ admis à importer `lru-cache` (aucun au 2026-12-05).",
+  "handMadeCaches": [
+    {
+      "file": "apps/lfd-api/src/lafoliecoffee/account/infrastructure/cached-principal.resolver.ts",
+      "since": "2026-12-05",
+      "reason": "le principal client sous `principal_stamp` : migré vers un sujet au lot P5"
+    },
+    {
+      "file": "apps/lfd-api/src/staff/permissions/prisma-staff-access.resolver.ts",
+      "since": "2026-12-05",
+      "reason": "les droits du staff gardés 30 s : migrés vers un sujet au lot P5"
+    },
+    {
+      "file": "apps/lfd-api/src/staff/directory/infrastructure/staff-author-index.ts",
+      "since": "2026-12-05",
+      "reason": "l'index des auteurs gardé 60 s : migré vers un sujet au lot P5"
+    },
+    {
+      "file": "apps/lfd-api/src/lafoliecoffee/catalog/infrastructure/in-memory-shop-shelf-cache.ts",
+      "since": "2026-12-05",
+      "reason": "le rayon de la boutique, purgé par `ShelfChanges` et borné par une échéance"
+    },
+    {
+      "file": "apps/lfd-api/src/ops/health/ops-health.service.ts",
+      "since": "2026-12-05",
+      "reason": "les sondes sortantes de la Santé gardées 30 s : une mesure, aucune table derrière"
+    },
+    {
+      "file": "apps/lfd-api/src/ops/health/derive-health.ts",
+      "since": "2026-12-05",
+      "reason": "faux positif : `HEARTBEAT_TTL_MS` est la fraîcheur d'un battement, les `Map` sont des index de calcul"
+    },
+    {
+      "file": "apps/lfd-api/src/lafoliecoffee/loyalty/infrastructure/prisma-loyalty-ledger.reader.ts",
+      "since": "2026-12-05",
+      "reason": "faux positif : `expiresAt` est une colonne lue, les `Map` sont des index de calcul"
+    },
+    {
+      "file": "apps/lfd-api/src/invoicing/invoice/infrastructure/prisma-invoice-transfer-settlements.ts",
+      "since": "2026-12-05",
+      "reason": "faux positif : le motif `TTL` vient de `SETTLEMENT_SELECT`, les `Map` sont des index de lecture"
+    }
+  ],
+  "lruCacheImports": []
+}

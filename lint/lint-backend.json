@@ -663,6 +663,20 @@
       "watch": ["apps/lfd-api/src/**", "dev-toolbox/gates/delivery-note-version-readers.mjs"]
     },
     {
+      "name": "cache-stamps",
+      "script": "dev-toolbox/gates/cache-stamps.mjs",
+      "holds": "Un cache sous estampille est accordé à ses déclencheurs : chaque sujet du registre a son `attach_cache_stamp` dans les migrations et inversement, tout cache se crée par le registre avec un sujet et une audience, `lru-cache` ne s'importe que dans `platform/cache/`, et les caches faits main sont une dette qui ne peut que décroître.",
+      "since": "2026-12-05",
+      "watch": [
+        "apps/lfd-api/src/**",
+        "apps/lfd-api/prisma/migrations/**",
+        "packages/**",
+        "gateway/**",
+        "dev-toolbox/gates/cache-stamps.mjs",
+        "dev-toolbox/gates/cache-stamps-debt.json"
+      ]
+    },
+    {
       "name": "schema-drift",
       "script": "dev-toolbox/gates/schema-drift.mjs",
       "holds": "Le schéma Prisma dit ce que les migrations construisent : rejouées sur une base fantôme, elles ne diffèrent du schéma que par les écarts admis (`apps/lfd-api/prisma/schema-drift-admitted.json`), chacun avec sa raison.",

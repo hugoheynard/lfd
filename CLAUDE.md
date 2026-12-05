@@ -249,6 +249,14 @@
 >   § 7) : les versions figées d'un bon de livraison ne sont lues que par
 >   l'écrivain des versions et l'historique des documents — la facture et
 >   « livré = Σ des BL » lisent le bon courant, jamais une version.
+>   Et **86** depuis le 2026-12-05 avec `lint:cache-stamps` (plan
+>   `documentation/caching-usage/plan-l-estampille-generique.md`, § 7) : un
+>   cache sous estampille est accordé à ses déclencheurs — chaque sujet du
+>   registre (`apps/lfd-api/src/platform/cache/cache-subjects.ts`) a son `attach_cache_stamp`
+>   dans les migrations, et inversement ; un cache se crée par `StampedCaches`
+>   avec un sujet inscrit et une audience ; `lru-cache` ne s'importe que dans
+>   `platform/cache/` ; et les caches faits main (une mémoire et une durée de
+>   vie) sont une dette comptée qui ne peut que décroître.
 >   C'est la
 >   **seule** correction faite dans le corps, parce qu'un chiffre faux se vérifie
 >   en une commande et trompe tout de suite ;
@@ -1598,7 +1606,7 @@ pnpm --filter lfd-api seed:pim       # catalogue rejoué PAR LE BUS (cible local
 pnpm lint               # turbo, toutes les apps
 pnpm test
 pnpm build
-pnpm lint:gates         # les 85 portes du dépôt, toutes, et un résumé à la fin
+pnpm lint:gates         # les 86 portes du dépôt, toutes, et un résumé à la fin
 pnpm gate <nom>         # une porte (pnpm gate --list : la liste, avec ce qu'elle tient)
 pnpm lint:watch         # relance les portes dont un fichier lu change
 pnpm tool               # les outils occasionnels (digests, carte, axe…) ; pnpm tool <nom>
