@@ -306,13 +306,14 @@
     {
       "name": "write-idempotence",
       "script": "dev-toolbox/gates/write-idempotence.mjs",
-      "holds": "Chaque route d'écriture dit pourquoi un rejeu ne la refait pas (@Idempotent avec raison, ou @IntentKey et un handler en runSealed), ou figure dans une dette comptée qui ne peut que décroître ; un POST @Idempotent dont le handler crée, envoie un e-mail ou appelle le réseau porte une clé, ou une exception datée.",
+      "holds": "Chaque route d'écriture dit pourquoi un rejeu ne la refait pas (@Idempotent avec raison, ou @IntentKey et un handler en runSealed), ou figure dans une dette comptée qui ne peut que décroître ; chaque route @IntentKey a un scénario de rejeu ou une inscription dans la dette de l'e2e, et ni l'un ni l'autre ne vise une route qui ne l'est plus.",
       "since": "2026-11-12",
       "doc": "documentation/ops/l-idempotence-des-ecritures.md",
       "watch": [
         "apps/lfd-api/src/**",
         "dev-toolbox/gates/write-idempotence-debt.json",
-        "dev-toolbox/gates/write-idempotence-exceptions.json"
+        "dev-toolbox/gates/write-idempotence-exceptions.json",
+        "apps/lfd-api/test/write-replay/**"
       ]
     },
     {
@@ -790,6 +791,52 @@
         "apps/lfd-api/prisma/schema-drift-admitted.json",
         "dev-toolbox/gates/schema-drift.mjs"
       ]
+    },
+    {
+      "name": "copy-labels-coverage",
+      "script": "dev-toolbox/gates/copy-labels-coverage.mjs",
+      "holds": "Chaque segment d'une clé du manifeste des textes de la boutique a son libellé français dans le glossaire du back-office (SHOP_COPY_GLOSSARY ou LABELS).",
+      "since": "2026-12-05",
+      "doc": "documentation/outillage/les-portes.md",
+      "watch": [
+        "apps/lfc-ecommerce-frontend/src/app/client/copy/shop-copy-manifest.json",
+        "apps/lfd-backoffice-frontend/src/app/textes-boutique/rules/**"
+      ]
+    },
+    {
+      "name": "route-access-table",
+      "script": "dev-toolbox/gates/route-access-table.mjs",
+      "holds": "Tout écran de app.routes.ts du back-office figure dans la table des droits (SCREENS, app.routes.spec.ts) sous le droit annoncé ; aucune entrée morte, aucun héritage sans ancêtre gardé.",
+      "since": "2026-12-05",
+      "doc": "documentation/outillage/les-portes.md",
+      "watch": [
+        "apps/lfd-backoffice-frontend/src/app/**/*.routes.ts",
+        "apps/lfd-backoffice-frontend/src/app/dev/**",
+        "apps/lfd-backoffice-frontend/src/app/__tests__/app.routes.spec.ts",
+        "apps/lfd-backoffice-frontend/angular.json"
+      ]
+    },
+    {
+      "name": "runtime-keys",
+      "script": "dev-toolbox/gates/runtime-keys.mjs",
+      "holds": "Les variables lues par la configuration, transmises par le Worker (RUNTIME_KEYS), posées par le déploiement et annoncées par l'audit de démarrage sont les mêmes.",
+      "since": "2026-12-05",
+      "doc": "documentation/outillage/les-portes.md",
+      "watch": [
+        "apps/lfd-api/container/**",
+        "apps/lfd-api/src/platform/config/**",
+        "apps/lfd-api/src/platform/observability/**",
+        "apps/lfd-api/src/platform/startup/**",
+        ".github/workflows/deploy_lfd_api.yml"
+      ]
+    },
+    {
+      "name": "prod-dependencies",
+      "script": "dev-toolbox/gates/prod-dependencies.mjs",
+      "holds": "Tout paquet importé en valeur par apps/lfd-api/src (hors tests) est dans les dependencies de l'API, seules présentes dans l'image de production.",
+      "since": "2026-12-05",
+      "doc": "documentation/outillage/les-portes.md",
+      "watch": ["apps/lfd-api/src/**", "apps/lfd-api/package.json"]
     },
     {
       "name": "gate-quality",

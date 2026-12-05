@@ -58,7 +58,7 @@ const GUARDED = [
 
 /** Commentaires retirés : une porte qui lit la PROSE ne garde rien. */
 function withoutComments(source) {
-  const blank = (text) => text.replace(/[^\n]/gu, " ");
+  const blank = (text) => text.replace(/[^\n]/gu, "");
   return source.replace(/\/\*[\s\S]*?\*\//gu, blank).replace(/^\s*\/\/.*$/gmu, blank);
 }
 
@@ -69,7 +69,7 @@ function withoutComments(source) {
 export function valueImports(source) {
   const code = withoutComments(source);
   const found = [];
-  const statics = /^\s*(import|export)\s+(type\s+)?([\s\S]*?)\s*from\s*["']([^"']+)["']/gmu;
+  const statics = /^[ \t]*(import|export)\s+(type\s+)?([\s\S]*?)\s*from\s*["']([^"']+)["']/gmu;
   for (const match of code.matchAll(statics)) {
     if (match[2] === undefined) {
       found.push({ specifier: match[4], line: lineAt(code, match.index + match[0].search(/\S/u)) });

@@ -41,9 +41,29 @@ export function located(file, line, column) {
 
 /** Le numéro de ligne (à partir de 1) d'une position dans un texte. */
 export function lineAt(text, index) {
-  let line = 1;
-  for (let i = 0; i < index && i < text.length; i += 1) if (text[i] === "\n") line += 1;
-  return line;
+  const starts = lineStarts(text);
+  let low = 0;
+  let high = starts.length - 1;
+  while (low < high) {
+    const middle = (low + high + 1) >> 1;
+    if (starts[middle] <= index) low = middle;
+    else high = middle - 1;
+  }
+  return low + 1;
+}
+
+/**
+ * Les débuts de ligne du dernier texte lu. Une porte demande la ligne de
+ * chaque occurrence d'un même fichier : recompter depuis le début à chaque
+ * appel rendait le coût quadratique (typical-buyer passait de 2 s à 72 s).
+ */
+let cached = { text: "", starts: [0] };
+function lineStarts(text) {
+  if (cached.text === text) return cached.starts;
+  const starts = [0];
+  for (let i = text.indexOf("\n"); i !== -1; i = text.indexOf("\n", i + 1)) starts.push(i + 1);
+  cached = { text, starts };
+  return starts;
 }
 
 function escapeData(text) {

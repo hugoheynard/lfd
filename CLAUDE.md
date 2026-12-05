@@ -274,6 +274,15 @@
 >   violation par `flag()` avec sa ligne ; le lanceur ajoute la règle, la
 >   doc et la commande pour relancer, et pose une annotation GitHub en CI.
 >   Toutes les portes y sont, sans dette : une porte neuve naît au format.
+>   Et **90** à **93** le même jour, tirées des trente derniers échecs de CI
+>   (`documentation/outillage/les-portes.md`) : `lint:copy-labels-coverage`
+>   (un texte de la boutique a son libellé au back-office),
+>   `lint:route-access-table` (un écran du back-office est dans la table des
+>   droits), `lint:runtime-keys` (configuration, Worker, déploiement et audit
+>   disent les mêmes variables) et `lint:prod-dependencies` (un paquet importé
+>   par l'API est une dépendance de production — l'incident `pg` du jour) ;
+>   `lint:write-idempotence` tient aussi la couverture du rejeu. Une règle
+>   qu'une spec tenait seule ne se découvrait qu'en CI.
 >   C'est la
 >   **seule** correction faite dans le corps, parce qu'un chiffre faux se vérifie
 >   en une commande et trompe tout de suite ;
@@ -1623,7 +1632,7 @@ pnpm --filter lfd-api seed:pim       # catalogue rejoué PAR LE BUS (cible local
 pnpm lint               # turbo, toutes les apps
 pnpm test
 pnpm build
-pnpm lint:gates         # les 89 portes du dépôt, toutes, et un résumé à la fin
+pnpm lint:gates         # les 93 portes du dépôt, toutes, et un résumé à la fin
 pnpm gate <nom>         # une porte (pnpm gate --list : la liste, avec ce qu'elle tient)
 pnpm lint:watch         # relance les portes dont un fichier lu change
 pnpm tool               # les outils occasionnels (digests, carte, axe…) ; pnpm tool <nom>

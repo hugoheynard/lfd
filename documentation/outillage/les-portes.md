@@ -44,9 +44,9 @@ rangée par ce qu'elle protège.
 | E-mails                      | mail-through-block, mail-receipt-admitted, mail-status-honest, mail-subject-declared, mail-attachment-by-reference                                                                                                                                                                                                                                                |
 | Cache                        | cache-stamps, shelf-writes, shelf-changes-after-commit, context-version-columns, no-shelf-literals                                                                                                                                                                                                                                                                |
 | Temps                        | clock-port, business-day, test-dates                                                                                                                                                                                                                                                                                                                              |
-| Base et déploiement          | schema-drift, prisma-schema-layout, container-start, deployed-app-files, catalog-shared-deps, workflows, no-direct-env                                                                                                                                                                                                                                            |
+| Base et déploiement          | schema-drift, prisma-schema-layout, container-start, deployed-app-files, catalog-shared-deps, workflows, no-direct-env, runtime-keys, prod-dependencies                                                                                                                                                                                                           |
 | Qualité du code et des tests | no-type-escapes, code-language, tests-colocated, spec-types, spec-http-offline, e2e-durations                                                                                                                                                                                                                                                                     |
-| Front et fold                | fold-tokens, fold-unknown-attributes, fold-typography, router-links, api-types                                                                                                                                                                                                                                                                                    |
+| Front et fold                | fold-tokens, fold-unknown-attributes, fold-typography, router-links, api-types, copy-labels-coverage, route-access-table                                                                                                                                                                                                                                          |
 | Documentation et générés     | doc-references, doc-substance, doc-orphans, mermaid, no-stale-commands, former-channel-name, shop-copy-digest, mail-copy-digest, rgaa-digest, pdf-specimens                                                                                                                                                                                                       |
 | Les portes elles-mêmes       | gate-quality                                                                                                                                                                                                                                                                                                                                                      |
 
@@ -105,6 +105,36 @@ Trois portes tiennent une règle qu'aucune doc d'état n'énonçait (relevé le
   `pim/channels/` ni de `pim/integration/` : un canal lit le catalogue, le
   catalogue ne décrit pas ses consommateurs. Les écrans, eux, peuvent
   afficher l'état d'un canal.
+
+### Les portes tirées des échecs de CI
+
+Le 2026-12-05, les trente derniers échecs de CI ont été relus un à un. La
+moitié venait d'une règle que seule une spec tenait : visible en lisant le
+code, elle ne se découvrait qu'en CI, huit minutes après le push. Quatre
+portes la tiennent désormais en statique, et la spec reste en place.
+
+- **`copy-labels-coverage` — un texte de la boutique a son libellé au
+  back-office.** Chaque segment d'une clé du manifeste des textes a son
+  libellé français dans le glossaire de l'écran « Textes de la boutique » ;
+  sans lui, l'écran montre l'identifiant brut. Six runs tombés.
+- **`route-access-table` — un écran du back-office est dans la table des
+  droits.** Tout écran d'`app.routes.ts` figure dans `SCREENS` sous le droit
+  qu'il annonce : un écran neuf sans ligne y serait ouvert sans que personne
+  l'ait décidé. Trois runs.
+- **`runtime-keys` — la configuration, le Worker, le déploiement et l'audit
+  disent les mêmes variables.** Une variable lue mais jamais transmise vaut
+  vide en production ; une variable transmise que personne ne lit est un
+  secret qui traîne. Trois runs.
+- **`prod-dependencies` — un paquet importé par l'API est une dépendance de
+  production.** L'image ne contient que les `dependencies` : un paquet en
+  `devDependencies` marche partout sauf en production, où l'API ne démarre
+  pas (`pg`, 2026-12-05).
+- **`write-idempotence` tient aussi la couverture du rejeu** : chaque route
+  « par intention » a son scénario de rejeu, ou une ligne de dette. Quatre
+  runs.
+
+Ce qu'aucune porte ne voit : le budget de lectures du devis, les octets d'un
+PDF, un gabarit Angular mal typé — il faut les exécuter.
 
 ### Ajouter une porte
 

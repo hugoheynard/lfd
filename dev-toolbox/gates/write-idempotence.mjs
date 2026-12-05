@@ -53,6 +53,11 @@
  *    L'empreinte du contenu fait refuser ce renvoi en 409. Hors de
  *    `platform/intent/` (le registre lui-même) et du client Prisma généré.
  *
+ * 7. une route « par intention » sans scénario de rejeu ni inscription dans
+ *    la dette de l'e2e, un scénario ou une inscription qui vise une route qui
+ *    ne l'est plus, une inscription qui a son scénario, un plafond désaccordé
+ *    (`write-idempotence-replay.mjs`).
+ *
  * Usage : `pnpm gate write-idempotence` ; `--write-debt` réécrit la liste de
  * dette avec les routes non rangées d'aujourd'hui ; `--inventory [fichier]`
  * écrit l'inventaire JSON des routes rangées (sur la sortie sans fichier),
@@ -73,6 +78,14 @@ import {
   networkTypes,
 } from "./write-idempotence-effects.mjs";
 import { inventoryOf } from "./write-idempotence-inventory.mjs";
+import {
+  REPLAY_DEBT_FILE,
+  REPLAY_REGISTRY,
+  registeredScenarioFiles,
+  replayCoverageFailures,
+  replayDebtIn,
+  scenarioKeysIn,
+} from "./write-idempotence-replay.mjs";
 import { injectableClassesIn, writingServices } from "./write-idempotence-services.mjs";
 import {
   WRITE_VERBS,
@@ -434,6 +447,19 @@ function typescriptFiles(dir) {
   return out;
 }
 
+/** La couverture du rejeu de l'e2e, lue dans ses fichiers (7). */
+function replayFailures(routes) {
+  const read = (path) => readFileSync(join(ROOT, path), "utf8");
+  const scenarios = registeredScenarioFiles(read(REPLAY_REGISTRY)).flatMap((path) =>
+    scenarioKeysIn(path, read(path)),
+  );
+  return replayCoverageFailures(
+    routes,
+    scenarios,
+    replayDebtIn(REPLAY_DEBT_FILE, read(REPLAY_DEBT_FILE)),
+  );
+}
+
 function main(argv) {
   const files = typescriptFiles(join(ROOT, SRC)).map((full) => ({
     path: relative(ROOT, full),
@@ -487,6 +513,7 @@ function main(argv) {
   const exceptions = JSON.parse(readFileSync(join(ROOT, EXCEPTIONS_FILE), "utf8")).exceptions;
   result.failures.push(
     ...natureFailures(routes, (command) => handlerFor(command, handlers), exceptions),
+    ...replayFailures(routes),
   );
   if (result.failures.length > 0) {
     console.error(`\n${FAIL} write-idempotence\n`);
