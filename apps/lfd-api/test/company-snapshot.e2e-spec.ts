@@ -11,6 +11,7 @@ import { bootstrapE2e, type E2eContext } from "./e2e-harness.js";
 import { createCompany } from "./factories.js";
 import { runWithRequestContext } from "../src/platform/context/request-context.store.js";
 import { Clock } from "../src/platform/time/clock.js";
+import { PgStampFeed } from "../src/platform/cache/pg-stamp-feed.js";
 import { CompanySnapshots } from "../src/lafoliecoffee/shared/company-snapshot/domain/company-snapshot.js";
 
 let ctx: E2eContext;
@@ -42,7 +43,37 @@ function inRequest<T>(work: () => Promise<T>): Promise<T> {
   return runWithRequestContext({ now: ctx.app.get(Clock).now(), traceId: "e2e" }, work);
 }
 
+const WAIT_MS = 5_000;
+const POLL_MS = 25;
+
+/** Attend que l'écoute ait reçu l'estampille courante des sociétés. */
+async function delivered(): Promise<void> {
+  const target = (await companiesStamp()) ?? -1n;
+  const feed = ctx.app.get(PgStampFeed);
+  for (let waited = 0; waited < WAIT_MS; waited += POLL_MS) {
+    if (BigInt(feed.latest("companies") ?? "-1") >= target) {
+      return;
+    }
+    await new Promise((resolve) => setTimeout(resolve, POLL_MS));
+  }
+}
+
 describe("la société en mémoire", () => {
+  it("poussée : une société modifiée ailleurs est vue dans la requête suivante, sans relire l'estampille", async () => {
+    const company = await createCompany(ctx.prisma, { status: "active" });
+    await delivered();
+    await inRequest(async () => {
+      expect((await snapshots().of(company.id))?.status).toBe("active");
+    });
+
+    await ctx.prisma.company.update({ where: { id: company.id }, data: { status: "suspended" } });
+    await delivered();
+
+    await inRequest(async () => {
+      expect((await snapshots().of(company.id))?.status).toBe("suspended");
+    });
+  });
+
   it("rend la société, puis la voit changer de statut à la lecture suivante", async () => {
     const company = await createCompany(ctx.prisma, { status: "active" });
 

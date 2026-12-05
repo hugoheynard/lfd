@@ -31,6 +31,12 @@ n'invalide. Chacun entrera quand ce qu'il lit aura son propre sujet.
 
 ## 1. Ceux qui passent par la mémoire
 
+- **Le régime est poussé** depuis le 2026-12-05 : l'estampille arrive par
+  l'écoute, aucune lecture par requête tant qu'aucune société ne change
+  (`plan-l-estampille-generique.md`, § 4 bis).
+- **La liste des commandes du staff** (`orders/…/prisma-admin-order-list.reader.ts`) :
+  les noms de la société et de sa principale, une fois par société de la
+  page. Elle lisait `companies` deux fois par appel (Sentry, 2026-12-05).
 - **La garde des commandes** (`orders/…/prisma-order-guard.reader.ts`) :
   statut, conditions de paiement et blocage du prélèvement, forme juridique
   (`8be4c974b`).

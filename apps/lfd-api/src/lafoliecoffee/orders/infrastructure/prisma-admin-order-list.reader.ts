@@ -4,6 +4,7 @@ import { Injectable } from "@nestjs/common";
 import type { Prisma } from "../../../platform/database/client/client.js";
 import { FIRST_SHIPMENT_RANK } from "../../../production/channels/commerce/index.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
+import { CompanySnapshots } from "../../shared/company-snapshot/domain/company-snapshot.js";
 import {
   AdminOrderListReader,
   type AdminOrderListCriteria,
@@ -54,17 +55,20 @@ const ADMIN_ROW_SELECT = {
   entryShortcut: true,
   createdAt: true,
   externalOrderNumber: true,
-  company: {
-    select: {
-      raisonSociale: true,
-      enseigne: true,
-      parentCompany: { select: { raisonSociale: true, enseigne: true } },
-    },
-  },
   placedBy: { select: { email: true, firstName: true, lastName: true } },
 } satisfies Prisma.OrderSelect;
 
-type AdminRow = Prisma.OrderGetPayload<{ select: typeof ADMIN_ROW_SELECT }>;
+type StoredRow = Prisma.OrderGetPayload<{ select: typeof ADMIN_ROW_SELECT }>;
+
+/** Le nom d'une société, tel que la ligne l'affiche. */
+interface CompanyNames {
+  readonly raisonSociale: string;
+  readonly enseigne: string;
+  readonly parentCompany: { readonly raisonSociale: string; readonly enseigne: string } | null;
+}
+
+/** La ligne lue, et le nom de sa société pris dans la mémoire. */
+type AdminRow = StoredRow & { readonly company: CompanyNames | null };
 
 /**
  * La liste staff, ordonnée `createdAt desc, id desc`, en **deux paginations** :
@@ -82,8 +86,45 @@ type AdminRow = Prisma.OrderGetPayload<{ select: typeof ADMIN_ROW_SELECT }>;
  */
 @Injectable()
 export class PrismaAdminOrderListReader extends AdminOrderListReader {
-  constructor(private readonly prisma: PrismaService) {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly companies: CompanySnapshots,
+  ) {
     super();
+  }
+
+  /**
+   * Les noms des sociétés d'une page, pris dans la société en mémoire : la
+   * liste est relue à chaque changement, et les sociétés ne changent presque
+   * jamais. Une société est demandée une fois par page, quel que soit son
+   * nombre de commandes.
+   */
+  private async named(rows: readonly StoredRow[]): Promise<AdminRow[]> {
+    const ids = [
+      ...new Set(rows.flatMap((row) => (row.companyId === null ? [] : [row.companyId]))),
+    ];
+    const names = new Map<string, CompanyNames | null>(
+      await Promise.all(ids.map(async (id) => [id, await this.namesOf(id)] as const)),
+    );
+    return rows.map((row) => ({
+      ...row,
+      company: row.companyId === null ? null : (names.get(row.companyId) ?? null),
+    }));
+  }
+
+  private async namesOf(companyId: string): Promise<CompanyNames | null> {
+    const company = await this.companies.of(companyId);
+    if (company === null) {
+      return null;
+    }
+    const parent =
+      company.parentCompanyId === null ? null : await this.companies.of(company.parentCompanyId);
+    return {
+      raisonSociale: company.raisonSociale,
+      enseigne: company.enseigne,
+      parentCompany:
+        parent === null ? null : { raisonSociale: parent.raisonSociale, enseigne: parent.enseigne },
+    };
   }
 
   async page(criteria: AdminOrderListCriteria): Promise<AdminOrderListSlice> {
@@ -105,7 +146,7 @@ export class PrismaAdminOrderListReader extends AdminOrderListReader {
       this.prisma.order.count({ where: { AND: filters } }),
     ]);
     return {
-      rows: rows.slice(0, criteria.limit).map(toAdminRow),
+      rows: (await this.named(rows.slice(0, criteria.limit))).map(toAdminRow),
       hasMore: rows.length > criteria.limit,
       total,
     };
@@ -132,7 +173,7 @@ export class PrismaAdminOrderListReader extends AdminOrderListReader {
       where: { id: { in: [...pageIds] } },
       select: ADMIN_ROW_SELECT,
     });
-    const byId = new Map(rows.map((row) => [row.id, row]));
+    const byId = new Map((await this.named(rows)).map((row) => [row.id, row]));
     return {
       rows: pageIds.flatMap((id) => {
         const row = byId.get(id);

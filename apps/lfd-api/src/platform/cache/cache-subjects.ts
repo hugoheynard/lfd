@@ -41,7 +41,10 @@ export const CACHE_SUBJECTS: readonly CacheSubject[] = [
   {
     // La société en mémoire (`lafoliecoffee/shared/company-snapshot/`) : les
     // colonnes de sa forme gardée, et elles seules, font monter l'estampille.
+    // Poussé (plan `plan-l-estampille-generique.md`, § 4 bis) : aucune lecture
+    // par requête tant qu'aucune société ne change.
     subject: "companies",
+    regime: "pushed",
     tables: [
       {
         schema: "public",
