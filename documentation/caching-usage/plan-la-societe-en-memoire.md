@@ -13,7 +13,8 @@
 > La quatrième lecture du devis — la position de la personne dans la
 > société (`readCompanyStanding`) — joint les adhésions, que le sujet ne
 > surveille pas : elle reste en base. L3 (les autres lecteurs, la dette de
-> la porte) reste à faire.
+> la porte) : 22 lecteurs migrés le 2026-12-05 (`705e4532e`) ; le suivi des
+> autres vit dans [`les-lecteurs-de-la-societe.md`](les-lecteurs-de-la-societe.md).
 
 ## En bref
 
