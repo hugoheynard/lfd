@@ -6,9 +6,11 @@
  * appartient.
  *
  * Séparé de la réévaluation (ISP) : elle REFUSE une ligne engagée, parce
- * qu'une révision n'a pas le droit de passer ; le solde, lui, ne refuse
- * rien — il se pose à la remise, et une ligne engagée (ni `due` ni `excluded`) garde
- * simplement son montant.
+ * qu'une révision n'a pas le droit de passer ; le solde, lui, se pose à la
+ * remise, et une ligne engagée (ni `due` ni `excluded`) garde simplement son
+ * montant. Un solde à zéro passe la ligne ouverte en `nothing_due` ; il ne
+ * refuse qu'un cas, nommé : un solde positif sur une ligne `nothing_due`,
+ * terminale (`NothingDueOrderError`).
  *
  * Appelé dans l'unité de travail du solde, sous le verrou de la ligne
  * `orders`, juste après la pose des montants facturables.

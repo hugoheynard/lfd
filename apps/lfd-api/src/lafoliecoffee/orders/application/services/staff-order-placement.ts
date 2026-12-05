@@ -330,6 +330,11 @@ export class StaffOrderPlacement {
     if (overCeiling !== null) {
       throw overCeiling;
     }
+    // Le choix de l'équipe, gardé avant `deferPayment` : une vente au compte
+    // ramenée à zéro par une remise reste une vente au compte.
+    if (settlement !== "offered") {
+      order.intendSettlement(settlement === "account" ? "account" : "card");
+    }
     if (settlement === "account" || order.totalCents <= 0) {
       // Au compte, ou rien à encaisser : un lien de règlement à 0 € enverrait
       // le client sur une page qui n'a rien à lui demander.

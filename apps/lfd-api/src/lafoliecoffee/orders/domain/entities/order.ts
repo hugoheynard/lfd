@@ -84,6 +84,7 @@ import type { ExternalOrderNumber } from "../value-objects/external-order-number
 import { externalOrderNumberFor } from "../services/external-order-number-rule.js";
 import type { OrderBuyerKind } from "../value-objects/order-buyer-kind.js";
 import type { OrderLocale } from "../value-objects/order-locale.js";
+import type { IntendedSettlement } from "../value-objects/intended-settlement.js";
 import type { SettlementVenue } from "../value-objects/settlement-venue.js";
 import { ShopTillOrderShapeError } from "../errors/shop-till-order-errors.js";
 import {
@@ -144,6 +145,8 @@ export class Order {
   private externalOrderNumberValue: ExternalOrderNumber | null = null;
   // Posé par `settleAtShopTill` seulement, à la passation ; `null` sinon.
   private settlementVenueValue: SettlementVenue | null = null;
+  // Posé par `intendSettlement` à la passation ; `null` sinon.
+  private intendedSettlementValue: IntendedSettlement | null = null;
   // Posé par `offerDelivery` seulement — la commande issue d'un reliquat.
   private deliveryOfferedValue = false;
   private constructor(
@@ -241,6 +244,8 @@ export class Order {
     order.budgetCommitment = origin.budgetCommitment;
     order.externalOrderNumberValue = origin.externalOrderNumber;
     order.offerDelivery();
+    // Le complément d'un bon au compte est au compte, comme son origine.
+    order.intendSettlement("account");
     order.deferPayment();
     if (order.totalCents <= 0) {
       throw new SupplementNothingToBillError();
@@ -599,6 +604,22 @@ export class Order {
     return this.deliveryOfferedValue;
   }
 
+  /**
+   * **Le règlement voulu**, décidé à la passation avant le paiement : au
+   * compte ou par carte. Une commande à zéro voulue au compte reste une vente
+   * au compte (`settlementRegimeOf`).
+   *
+   * @throws {InvalidOrderPaymentError} le règlement est déjà décidé.
+   */
+  intendSettlement(intended: IntendedSettlement): void {
+    if (this.payment !== null) {
+      throw new InvalidOrderPaymentError(
+        "Le règlement voulu se décide avant le règlement de la commande.",
+      );
+    }
+    this.intendedSettlementValue = intended;
+  }
+
   /** Règlement **différé** (terme d'entreprise) ou gratuit : rien à encaisser. */
   deferPayment(): void {
     this.payment = { status: "not_required", intentId: null };
@@ -618,6 +639,7 @@ export class Order {
       this.drafted.totalCents,
       this.settlementVenueValue,
       this.offerValue === null ? false : offerMarkOf(this.offerValue.reason.nature),
+      this.intendedSettlementValue,
     );
   }
 
@@ -740,6 +762,7 @@ export class Order {
       offer: this.offerValue,
       paymentStatus: this.payment.status,
       settlementVenue: this.settlementVenueValue,
+      intendedSettlement: this.intendedSettlementValue,
       deliveryOffered: this.deliveryOfferedValue,
       stripePaymentIntentId: this.payment.intentId,
       salesTerms: this.salesTerms,

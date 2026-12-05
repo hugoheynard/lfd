@@ -45,13 +45,16 @@ export async function settleOrder(
   settlement: OrderSettlement | null,
   labelOf: () => Promise<CardPaymentLabel>,
 ): Promise<CardPaymentPreparation | null> {
-  const requiresCard =
-    (await requiresCardFor(
-      ports.guard,
-      { companyId, payerId: order.billedCompanyId, inHouse: order.isInHouse },
-      settlement,
-    )) && order.totalCents > 0;
-  if (!requiresCard) {
+  const cardChosen = await requiresCardFor(
+    ports.guard,
+    { companyId, payerId: order.billedCompanyId, inHouse: order.isInHouse },
+    settlement,
+  );
+  // Gardé AVANT `deferPayment`, qui passe toute commande à zéro en
+  // `not_required` : c'est lui qui fait d'une vente au compte ramenée à zéro
+  // une vente au compte, et non un panier gratuit.
+  order.intendSettlement(cardChosen ? "card" : "account");
+  if (!cardChosen || order.totalCents <= 0) {
     order.deferPayment();
     return null;
   }

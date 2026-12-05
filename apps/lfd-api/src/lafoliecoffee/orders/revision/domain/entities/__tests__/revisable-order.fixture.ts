@@ -96,6 +96,7 @@ export function placed(
     status: "placed",
     paymentStatus: "not_required",
     settlementVenue: null,
+    intendedSettlement: null,
     deliveryOffered: false,
     shortfallDecided: false,
     discountPromotionId: state.discountPromotionId,

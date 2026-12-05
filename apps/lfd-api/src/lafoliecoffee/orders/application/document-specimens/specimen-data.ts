@@ -223,7 +223,7 @@ export function specimenClientSheet(variant: SheetVariant, now: Date): ClientShe
   const settlement =
     variant === "pro"
       ? order.settlementRegime
-      : settlementRegimeOf("paid", state.totalCents, null, false);
+      : settlementRegimeOf("paid", state.totalCents, null, false, null);
   return sheetOf(state, variant, settlement, now);
 }
 

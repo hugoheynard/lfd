@@ -97,6 +97,23 @@ describe("GetSalesExportHandler — les commandes et les lignes", () => {
     expect(view.orders[0]).toMatchObject({ offered: true, offerNature: "in_house", totalTtc: 0 });
   });
 
+  it("sert une vente au compte ramenée à zéro par une remise : une vente, à 0 € (plan des commandes à zéro)", async () => {
+    const zero = anOrder({
+      amounts: {
+        ...anOrder().amounts,
+        discountCents: 1000,
+        vatCents: 0,
+        vatShares: [],
+        totalCents: 0,
+      },
+    });
+
+    const view = await sceneOf({ orders: [zero] }).run();
+
+    expect(view.orders[0]).toMatchObject({ offered: false, totalTtc: 0, totalHt: 0, vat: 0 });
+    expect(dayOf(view, DAY)).toMatchObject({ orders: 1, revenueTtc: 0 });
+  });
+
   it("garde les cinq décimales du prix au kilo d'une vente au poids", async () => {
     const weighed = aLine({ saleUnit: "weight", quantity: 1250, unitPriceMillicents: 1_234_567 });
 

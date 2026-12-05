@@ -252,6 +252,7 @@ function refundPreviewOf(subject: CancellationSubject): AdminCancellationRefund 
       subject.totalCents,
       subject.settlementVenue,
       subject.offered,
+      subject.intendedSettlement,
     ) !== "paid"
   ) {
     return null;

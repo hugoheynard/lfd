@@ -102,6 +102,7 @@ export const REVISABLE_ORDER_SELECT = {
   status: true,
   paymentStatus: true,
   settlementVenue: true,
+  intendedSettlement: true,
   deliveryOffered: true,
   totalCents: true,
   ...ORDER_OFFER_REASON_SELECT,
@@ -175,6 +176,7 @@ export interface RevisableOrderRow {
   readonly status: OrderStatus;
   readonly paymentStatus: PaymentStatus;
   readonly settlementVenue: RevisableOrder["settlementVenue"];
+  readonly intendedSettlement: RevisableOrder["intendedSettlement"];
   readonly deliveryOffered: boolean;
   readonly totalCents: number;
   readonly offerNature: string | null;
@@ -243,6 +245,7 @@ export function toRevisableOrder(row: RevisableOrderRow, refunds: RefundPosition
     status: row.status,
     paymentStatus: row.paymentStatus,
     settlementVenue: row.settlementVenue,
+    intendedSettlement: row.intendedSettlement,
     deliveryOffered: row.deliveryOffered,
     totalCents: row.totalCents,
     ...offerOf(row),

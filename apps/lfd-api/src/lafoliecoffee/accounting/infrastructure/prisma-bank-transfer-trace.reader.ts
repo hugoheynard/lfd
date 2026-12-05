@@ -58,6 +58,11 @@ export class PrismaBankTransferTraceReader extends BankTransferTraceReader {
     }));
   }
 
+  /**
+   * Les bons de chaque facture que le virement doit régler : un bon
+   * `nothing_due` n'a rien à régler, il n'y figure pas — sans quoi la facture
+   * mixte (50 € + 0 €) imputée se lirait `allocation_order_not_settled`.
+   */
   async invoicesOf(invoiceIds: readonly string[]): Promise<readonly InvoiceTrace[]> {
     if (invoiceIds.length === 0) {
       return [];
@@ -73,6 +78,7 @@ export class PrismaBankTransferTraceReader extends BankTransferTraceReader {
         FROM "public"."invoice_order" io
         LEFT JOIN "public"."order_collection" oc ON oc."order_id" = io."order_id"
        WHERE io."invoice_id" = ANY(${invoices.map((header) => header.id)}::text[])
+         AND (oc."state" IS NULL OR oc."state" <> 'nothing_due')
        ORDER BY io."invoice_id", io."position"`;
     const traces = new Map<string, { number: string; orders: InvoiceTrace["orders"][number][] }>(
       invoices.map((header) => [header.id, { number: header.number, orders: [] }]),

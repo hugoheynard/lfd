@@ -71,6 +71,7 @@ export class CancellationRule {
         subject.totalCents,
         subject.settlementVenue,
         subject.offered,
+        subject.intendedSettlement,
       ) !== "account"
     ) {
       return null;

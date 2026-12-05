@@ -91,7 +91,7 @@ export function standingBlockOf(
   if (isCardSettlement(subject.paymentStatus, subject.totalCents)) {
     // Une carte n'est jamais offerte : la marque de l'offre ne change pas ce tri.
     const unsettled =
-      settlementRegimeOf(subject.paymentStatus, subject.totalCents, null, false) === "due";
+      settlementRegimeOf(subject.paymentStatus, subject.totalCents, null, false, null) === "due";
     if (purpose === "request" || unsettled) {
       return { kind: "card_settled", unsettled: purpose === "revise" };
     }
@@ -106,7 +106,8 @@ export function standingBlockOf(
  */
 export function isCardSettlement(paymentStatus: PaymentStatus, totalCents: number): boolean {
   // Une carte n'est jamais offerte : la marque de l'offre ne change pas ce tri.
-  const regime = settlementRegimeOf(paymentStatus, totalCents, null, false);
+  // Ni le lieu ni le règlement voulu ne distinguent une carte.
+  const regime = settlementRegimeOf(paymentStatus, totalCents, null, false, null);
   return regime === "due" || regime === "paid";
 }
 

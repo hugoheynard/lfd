@@ -225,3 +225,41 @@ describe("Order.revise — §9, le bon de fidélité imputé", () => {
     expect(revision.state.deliveryFeeTtcCents).toBeNull();
   });
 });
+
+describe("Order.revise — le règlement voulu (plan des commandes à zéro, § 2.1)", () => {
+  it("une commande VOULUE au compte peut tomber à zéro : elle reste au compte", () => {
+    const account = placed({ intendedSettlement: "account" });
+
+    const revision = Order.revise(
+      account,
+      revised(account, { lines: [line("PAI-001", 1, 0)] }),
+    ).revision;
+
+    expect(revision).toMatchObject({ totalAfterCents: 0, onAccount: true });
+  });
+
+  it("une commande à zéro voulue au compte peut remonter : au compte, avant comme après", () => {
+    const zero = placed(
+      { intendedSettlement: "account" },
+      input({ lines: [line("VIE-001", 10, 0)] }),
+    );
+
+    const revision = Order.revise(
+      zero,
+      revised(zero, { lines: [line("VIE-001", 10, 0), line("PAI-001", 1)] }),
+    ).revision;
+
+    expect(revision.onAccount).toBe(true);
+    expect(revision.totalAfterCents).toBeGreaterThan(0);
+  });
+
+  it("🔴 une commande à zéro dont la carte était choisie ne devient pas payable au compte", () => {
+    const zero = placed({ intendedSettlement: "card" }, input({ lines: [line("VIE-001", 10, 0)] }));
+
+    expect(
+      () =>
+        Order.revise(zero, revised(zero, { lines: [line("VIE-001", 10, 0), line("PAI-001", 1)] }))
+          .revision,
+    ).toThrow(RevisionRequiresPaymentError);
+  });
+});

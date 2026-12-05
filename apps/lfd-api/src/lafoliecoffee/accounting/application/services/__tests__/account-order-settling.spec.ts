@@ -1,5 +1,7 @@
 import { MemoryOrderCollections } from "../../commands/__tests__/collection-doubles.js";
 import { OrderCollection } from "../../../domain/entities/order-collection.js";
+import { NothingDueOrderError } from "../../../domain/errors/nothing-due-errors.js";
+import { AccountOrderRevaluing } from "../account-order-revaluing.js";
 import { AccountOrderSettling } from "../account-order-settling.js";
 
 /**
@@ -46,6 +48,78 @@ describe("AccountOrderSettling — l'encaissement suit le solde", () => {
 
     await new AccountOrderSettling(collections).alignOnSettlement("o1", 400, LATER);
 
+    expect(collections.writes).toBe(0);
+  });
+});
+
+describe("AccountOrderSettling — un solde à zéro n'a rien à régler (plan des commandes à zéro, § 2.1)", () => {
+  it.each(["due", "excluded"] as const)(
+    "une ligne %s passe à « rien à régler », montant 0",
+    async (state) => {
+      const collections = new CountingCollections();
+      const open = OrderCollection.due("o1", 1_000, AT);
+      if (state === "excluded") {
+        open.exclude("no_mandate", AT);
+      }
+      collections.saved.set("o1", open);
+
+      await new AccountOrderSettling(collections).alignOnSettlement("o1", 0, LATER);
+
+      expect(collections.saved.get("o1")?.toPersistence()).toMatchObject({
+        state: "nothing_due",
+        amountCents: 0,
+        exclusionReason: null,
+      });
+      expect(collections.writes).toBe(1);
+    },
+  );
+
+  it("une ligne engagée garde son état et son montant, même à zéro", async () => {
+    const collections = new CountingCollections();
+    const batched = OrderCollection.due("o1", 1_000, AT);
+    batched.batch("lot_1", 1, AT);
+    collections.saved.set("o1", batched);
+
+    await new AccountOrderSettling(collections).alignOnSettlement("o1", 0, LATER);
+
+    expect(collections.saved.get("o1")?.toPersistence()).toMatchObject({
+      state: "batched",
+      amountCents: 1_000,
+    });
+    expect(collections.writes).toBe(0);
+  });
+
+  it("un solde positif sur une ligne « rien à régler » est refusé, en nommant le cas", async () => {
+    const collections = new CountingCollections();
+    collections.saved.set("o1", OrderCollection.nothingDue("o1", AT));
+
+    await expect(
+      new AccountOrderSettling(collections).alignOnSettlement("o1", 400, LATER),
+    ).rejects.toBeInstanceOf(NothingDueOrderError);
+    expect(collections.writes).toBe(0);
+  });
+});
+
+describe("AccountOrderRevaluing — une révision vers zéro (plan des commandes à zéro, § 2.1)", () => {
+  it("une ligne due passe à « rien à régler »", async () => {
+    const collections = new CountingCollections();
+    collections.saved.set("o1", OrderCollection.due("o1", 1_000, AT));
+
+    await new AccountOrderRevaluing(collections).revalue("o1", 0, LATER);
+
+    expect(collections.saved.get("o1")?.toPersistence()).toMatchObject({
+      state: "nothing_due",
+      amountCents: 0,
+    });
+  });
+
+  it("une révision qui remonte un bon « rien à régler » au-dessus de zéro est refusée", async () => {
+    const collections = new CountingCollections();
+    collections.saved.set("o1", OrderCollection.nothingDue("o1", AT));
+
+    await expect(
+      new AccountOrderRevaluing(collections).revalue("o1", 3_000, LATER),
+    ).rejects.toThrow(/annuler et la repasser/);
     expect(collections.writes).toBe(0);
   });
 });

@@ -105,7 +105,8 @@ export class IssueCardInvoiceHandler implements ICommandHandler<
     if (refused !== null) {
       return this.signal(refused);
     }
-    const invoice = await this.requests.invoice(prepared.request);
+    // Une facture carte est déjà réglée : aucune ligne d'encaissement.
+    const invoice = await this.requests.invoice(prepared.request, "none");
     await this.outcomes.recordIssued(prepared.key, invoice.id);
     await this.reconciler.reconcile(prepared.key.orderId);
     return { outcome: "issued", number: invoice.number, message: null };

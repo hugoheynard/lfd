@@ -90,16 +90,18 @@ export class PrismaCollectionCandidatesReader
       const state = stateOf.get(order.id);
       // `settledOn` est posé sur toute l'assiette (`billableOrderWhere`) ; le
       // garde ne sert que le type.
+      // Ce qui est prélevé est ce qui est parti : le montant facturable (E6c2).
+      const frozen = toBillableInvoiceOrder(order);
+      // Un bon à montant facturable nul n'a rien à régler : jamais au lot.
       if (
         order.companyId === null ||
         order.settledOn === null ||
         later.has(order.id) ||
+        frozen.totalCents === 0 ||
         (state !== undefined && !isOpen(state.state))
       ) {
         return [];
       }
-      // Ce qui est prélevé est ce qui est parti : le montant facturable (E6c2).
-      const frozen = toBillableInvoiceOrder(order);
       return [
         {
           orderId: order.id,
@@ -216,6 +218,7 @@ export class PrismaCollectionCandidatesReader
       select: { invoiceId: true, orderId: true },
       orderBy: { position: "asc" },
     });
+    const nothingDue = await this.nothingDueAmong(links.map((link) => link.orderId));
     const rows = (await this.headers.byIds(links.map((link) => link.invoiceId))).map((header) => ({
       ...header,
       orders: links.filter((link) => link.invoiceId === header.id),
@@ -227,6 +230,9 @@ export class PrismaCollectionCandidatesReader
         number: row.number,
         totalCents: row.totalTtcCents,
         orderIds: row.orders.map((order) => order.orderId),
+        collectableOrderIds: row.orders
+          .map((order) => order.orderId)
+          .filter((orderId) => !nothingDue.has(orderId)),
         means: invoiceCollectionMeansOf(row),
       };
       for (const orderId of invoice.orderIds) {
@@ -234,6 +240,15 @@ export class PrismaCollectionCandidatesReader
       }
     }
     return byOrder;
+  }
+
+  /** Les bons qui n'ont rien à régler : leur ligne est `nothing_due`. */
+  private async nothingDueAmong(orderIds: readonly string[]): Promise<ReadonlySet<string>> {
+    const rows = await this.prisma.orderCollection.findMany({
+      where: { orderId: { in: [...orderIds] }, state: "nothing_due" },
+      select: { orderId: true },
+    });
+    return new Set(rows.map((row) => row.orderId));
   }
 
   async liveSchemes(legalEntityId: string, closesAt: Date): Promise<readonly SepaScheme[]> {

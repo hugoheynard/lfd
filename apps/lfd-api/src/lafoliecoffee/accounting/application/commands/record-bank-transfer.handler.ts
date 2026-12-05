@@ -166,7 +166,10 @@ export class RecordBankTransferHandler implements ICommandHandler<
     }
   }
 
-  /** Chaque bon de chaque facture, réglé par le virement — refus de l'agrégat s'il est engagé. */
+  /**
+   * Chaque bon de chaque facture, réglé par le virement — refus de l'agrégat
+   * s'il est engagé. Les bons `nothing_due` sont sautés.
+   */
   private async settleOrders(
     transfer: ReceivedBankTransfer,
     stamp: StaffStamp,
@@ -177,6 +180,11 @@ export class RecordBankTransferHandler implements ICommandHandler<
         const collection = await this.orders.load(orderId);
         if (collection === null) {
           throw new BankTransferOrderOutOfScopeError(invoice.number, orderId);
+        }
+        // Un bon qui n'a rien à régler ne se règle pas : le virement paie les
+        // autres bons de sa facture (une facture mixte 50 € + 0 €).
+        if (collection.stateName === "nothing_due") {
+          continue;
         }
         collection.settleByTransfer(transfer.id, stamp);
         settled.push(collection);

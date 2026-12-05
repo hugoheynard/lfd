@@ -4,8 +4,9 @@ import type { OrderCollection } from "../entities/order-collection.js";
 export abstract class OrderCollectionRepository {
   /**
    * L'état d'une commande prélevable (critère de l'assiette, après le
-   * plancher) — `due` si aucune ligne ; `null` si la commande n'est pas
-   * prélevable du tout.
+   * plancher) — `due` si aucune ligne, `nothing_due` si aucune ligne et un
+   * montant facturable nul ; `null` si la commande n'est pas prélevable du
+   * tout.
    */
   abstract load(orderId: string): Promise<OrderCollection | null>;
 

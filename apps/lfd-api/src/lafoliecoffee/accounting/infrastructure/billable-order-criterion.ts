@@ -23,13 +23,15 @@ const SETTLED = {
  * complet, `settled_on` est la recopie de `received_on` (pré-condition du
  * runbook) : rien ne change de mois.
  *
- * ## Les six critères, et ce que chacun évite
+ * ## Les critères, et ce que chacun évite
  *
- * | Critère                        | Ce qu'il évite                                                  |
- * | ------------------------------ | ---------------------------------------------------------------- |
- * | `payment_status='not_required'`| prélever ce qui a déjà été réglé par carte                      |
- * | `total_cents > 0`              | 🔴 les commandes GRATUITES, qui sont aussi `not_required`        |
- * | `status <> 'cancelled'`        | prélever ce qui n'a rien produit                                |
+ * | Critère                                              | Ce qu'il évite                                              |
+ * | ---------------------------------------------------- | ----------------------------------------------------------- |
+ * | `payment_status='not_required'`                      | prélever ce qui a déjà été réglé par carte                  |
+ * | `total_cents > 0` OU `intended_settlement='account'` | 🔴 les commandes GRATUITES, qui sont aussi `not_required`   |
+ * | `offer_nature IS NULL`                               | facturer une offerte ou une commande interne (total nul)    |
+ * | `settlement_venue IS NULL`                           | facturer ce que la caisse de la boutique encaisse           |
+ * | `status <> 'cancelled'`                              | prélever ce qui n'a rien produit                            |
  * | `company_id IS NOT NULL`       | un bon sans société, que le compte refuse de toute façon        |
  * | `settled_on` dans la fenêtre   | facturer un bon pas encore soldé, ou dans le mauvais mois       |
  * | `billable_total_cents` posé    | facturer ce qui n'est pas parti (le solde n'est pas posé)       |
@@ -62,12 +64,20 @@ const SETTLED = {
  * (index unique `invoice_order_invoiced_once`). Mis ici, « jamais facturé »
  * viderait le lot : il se constitue APRÈS la facture, sur des bons facturés.
  *
- * 🔴 `total_cents > 0` n'est PAS une optimisation. `Order.deferPayment()` est
- * appelé dès que `requiresCard && totalCents > 0` est faux : **toute commande à
- * zéro euro devient `not_required`**, terme ou pas (vérifié le 2026-09-10 dans
- * `place-order.handler.ts`).
+ * 🔴 Le total seul ne dit pas « au compte ». `Order.deferPayment()` est appelé
+ * dès que la carte n'est pas requise OU que le total est nul : **toute commande
+ * à zéro euro devient `not_required`**, terme ou pas. Une commande à zéro
+ * n'est au compte que si sa passation l'a VOULUE au compte
+ * (`intended_settlement = 'account'`, plan `plan-commandes-a-zero-et-offertes.md`,
+ * § 2.1) : une vente ramenée à zéro par une remise se facture et se pointe ;
+ * un panier gratuit, une commande d'avant la colonne (`NULL`), non. Les
+ * offertes et les commandes à régler en boutique sont écartées par leur nom :
+ * elles aussi sont `not_required`, et l'une comme l'autre peut être à zéro.
  *
- * Les deux premiers critères sont la traduction SQL du régime `account` de
+ * Un bon à montant facturable nul est dans l'assiette : sa facture le porte,
+ * et sa ligne d'encaissement est `nothing_due` (jamais prélevé).
+ *
+ * Ces critères sont la traduction SQL du régime `account` de
  * `settlementRegimeOf` (`lafoliecoffee/orders/domain/services/settlement-regime.ts`),
  * que la fiche de commande et les courriels lisent. Les deux changent ensemble.
  *
@@ -152,11 +162,20 @@ export function billableSinceWhere(from: Date): Prisma.OrderWhereInput {
 export function accountOrderWhere(): Prisma.OrderWhereInput {
   return {
     paymentStatus: "not_required",
-    totalCents: { gt: 0 },
     status: { not: "cancelled" },
     companyId: { not: null },
+    offerNature: null,
+    // `shop_till` est la seule valeur du lieu : `NULL` = réglée chez nous.
+    settlementVenue: null,
+    // Sous `AND` : un appelant étale ce critère à côté de son propre `OR`.
+    AND: [ACCOUNT_SALE],
   };
 }
+
+/** Une vente au compte : un total positif, ou un total nul voulu au compte. */
+const ACCOUNT_SALE = {
+  OR: [{ totalCents: { gt: 0 } }, { intendedSettlement: "account" }],
+} as const satisfies Prisma.OrderWhereInput;
 
 /** Le jour de Paris d'un instant, sous la forme d'une colonne `@db.Date`. */
 function parisDayOf(instant: Date): Date {

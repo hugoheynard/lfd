@@ -132,3 +132,37 @@ describe("AccountOrderEngaging.closeForCancellation — fermer la ligne", () => 
     expect(collections.saved.get("o1")?.stateName).toBe("batched");
   });
 });
+
+describe("AccountOrderEngaging — le bon au compte à zéro (plan des commandes à zéro, § 2.1)", () => {
+  it("une ligne « rien à régler » n'engage aucun argent : libre", () => {
+    expect(engagementFrom(line("nothing_due"))).toEqual({ kind: "free" });
+  });
+
+  it("sans ligne et à zéro : l'annulation n'écrit rien", async () => {
+    const collections = new MemoryOrderCollections();
+
+    await new AccountOrderEngaging(new FixedFacts(NOTHING), collections).closeForCancellation(
+      "o1",
+      0,
+      AT,
+    );
+
+    expect(collections.saved.size).toBe(0);
+  });
+
+  it("une ligne « rien à régler » : l'annulation la laisse telle quelle", async () => {
+    const collections = new MemoryOrderCollections();
+    await collections.saveAll([OrderCollection.nothingDue("o1", AT)]);
+
+    await new AccountOrderEngaging(new FixedFacts(NOTHING), collections).closeForCancellation(
+      "o1",
+      0,
+      new Date(AT.getTime() + 1_000),
+    );
+
+    expect(collections.saved.get("o1")?.toPersistence()).toMatchObject({
+      state: "nothing_due",
+      updatedAt: AT,
+    });
+  });
+});

@@ -19,13 +19,23 @@ export class AccountOrderRevaluing extends AccountOrderRevaluation {
     super();
   }
 
-  /** @throws {OrderCollectionTransitionError} la ligne est déjà engagée (lot, prélèvement…). */
+  /**
+   * @throws {OrderCollectionTransitionError} la ligne est déjà engagée (lot, prélèvement…).
+   * @throws {NothingDueOrderError} la ligne n'a rien à régler : un total remonté
+   *         au-dessus de zéro ne la rouvre pas.
+   */
   async revalue(orderId: string, amountCents: number, at: Date): Promise<void> {
     const existing = await this.collections.ofOrder(orderId);
     if (existing === null) {
       return;
     }
-    existing.revalue(amountCents, at);
+    // Un total ramené à zéro n'a plus rien à régler : la ligne change d'état,
+    // elle ne porte jamais un montant nul.
+    if (amountCents === 0) {
+      existing.becomeNothingDue(at);
+    } else {
+      existing.revalue(amountCents, at);
+    }
     await this.collections.saveAll([existing]);
   }
 }

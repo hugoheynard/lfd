@@ -151,6 +151,9 @@ import {
   PrismaOrderNumbersReader,
 } from "./infrastructure/prisma-collection-orders.readers.js";
 import { PrismaOrderCollectionRepository } from "./infrastructure/prisma-order-collection.repository.js";
+import { PrismaOrderBillableAmountsReader } from "./infrastructure/prisma-order-billable-amounts.reader.js";
+import { OrderBillableAmountsReader } from "./domain/ports/order-billable-amounts.reader.js";
+import { NothingDueRecording } from "./application/services/nothing-due-recording.js";
 import { PrismaRecordedClosureReader } from "./infrastructure/prisma-recorded-closure.reader.js";
 
 import { DeclareLegalEntityHandler } from "./application/commands/declare-legal-entity.handler.js";
@@ -323,6 +326,9 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     { provide: IssuedCreditNotesReader, useClass: PrismaIssuedCreditNotesReader },
     // La seule porte par laquelle l'application demande une pièce (§ 3.3).
     OrderInvoiceRequests,
+    // Le bon à zéro reçoit sa ligne `nothing_due` à l'émission (plan des commandes à zéro, § 2.1).
+    { provide: OrderBillableAmountsReader, useClass: PrismaOrderBillableAmountsReader },
+    NothingDueRecording,
     // La facture du mois, et le lot qui encaisse des factures (E4).
     { provide: MonthlyInvoicingReader, useClass: PrismaMonthlyInvoicingReader },
     // L'onglet « Factures » de la procédure lit les mêmes suivis (2026-10-24).

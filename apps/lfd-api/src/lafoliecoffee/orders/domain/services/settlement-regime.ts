@@ -1,5 +1,6 @@
 import { IN_HOUSE_OFFER_NATURE, type PaymentStatus, type SettlementRegime } from "@lfd/contracts";
 
+import type { IntendedSettlement } from "../value-objects/intended-settlement.js";
 import type { SettlementVenue } from "../value-objects/settlement-venue.js";
 
 const DUE: ReadonlySet<PaymentStatus> = new Set<PaymentStatus>(["pending", "failed"]);
@@ -12,7 +13,11 @@ const DUE: ReadonlySet<PaymentStatus> = new Set<PaymentStatus>(["pending", "fail
  * - `due` — un règlement par carte est attendu (`pending`) ou à reprendre
  *   (`failed`) ;
  * - `paid` — encaissé par carte (`refunded` en descend : il a été payé) ;
- * - `free` — total nul, rien à régler ;
+ *   Une commande à total nul l'est aussi quand elle a été VOULUE au compte à
+ *   sa passation (`intended_settlement = 'account'`) : une vente ramenée à
+ *   zéro par une remise reste une vente, facturée et pointée ;
+ * - `free` — total nul, rien à régler, et pas voulue au compte (choix de la
+ *   carte, ou commande d'avant la colonne) ;
  * - `offered` — offerte par l'équipe (`offer_nature` posée) : son total est nul
  *   comme `free`, mais c'est une décision tracée, pas un panier tombé à zéro ;
  * - `in_house` — une commande interne d'un de nos restaurants (`offer_nature`
@@ -23,7 +28,7 @@ const DUE: ReadonlySet<PaymentStatus> = new Set<PaymentStatus>(["pending", "fail
  *   au compte : c'est le LIEU (`settlement_venue`, figé en base à la passation)
  *   qui la distingue, et il prime sur tout le reste.
  *
- * Pourquoi c'est une DÉDUCTION et pas une colonne : `not_required` n'est écrit
+ * Pourquoi c'est une DÉDUCTION : `not_required` n'est écrit
  * que par `Order.deferPayment()` à la passation, et aucune écriture postérieure
  * ne part de `not_required` (`PAID_FROM`, `FAILED_FROM`, `UNSETTLED` de
  * `PrismaOrderRepository` ne partent que de `pending`/`failed`). Le total, lui,
@@ -38,9 +43,9 @@ const DUE: ReadonlySet<PaymentStatus> = new Set<PaymentStatus>(["pending", "fail
  * 2026-10-08).
  *
  * 🔴 Le critère SQL de l'assiette du prélèvement
- * (`accounting/infrastructure/billable-order-criterion.ts` :
- * `payment_status='not_required' ∧ total_cents > 0`) est la TRADUCTION de
- * `account` ici. Les deux changent ensemble.
+ * (`accounting/infrastructure/billable-order-criterion.ts`,
+ * `accountOrderWhere`) est la TRADUCTION de `account` ici. Les deux changent
+ * ensemble.
  *
  * Le type vit dans le contrat (`settlementRegimeSchema`) : la fiche le porte.
  */
@@ -49,6 +54,7 @@ export function settlementRegimeOf(
   totalCents: number,
   venue: SettlementVenue | null,
   offer: OfferMark,
+  intended: IntendedSettlement | null,
 ): SettlementRegime {
   if (offer === IN_HOUSE_OFFER_NATURE) {
     return "in_house";
@@ -60,7 +66,7 @@ export function settlementRegimeOf(
     return "shop_till";
   }
   if (paymentStatus === "not_required") {
-    return totalCents > 0 ? "account" : "free";
+    return totalCents > 0 || intended === "account" ? "account" : "free";
   }
   return DUE.has(paymentStatus) ? "due" : "paid";
 }

@@ -19,6 +19,7 @@ import {
   settlementRegimeOf,
   type OfferMark,
 } from "../../../domain/services/settlement-regime.js";
+import type { IntendedSettlement } from "../../../domain/value-objects/intended-settlement.js";
 import type { SettlementVenue } from "../../../domain/value-objects/settlement-venue.js";
 
 /**
@@ -38,6 +39,8 @@ export interface CancellationState {
   readonly totalCents: number;
   /** Où le règlement se fera hors de chez nous — `shop_till`, ou `null`. */
   readonly settlementVenue: SettlementVenue | null;
+  /** Le règlement voulu à la passation : une vente au compte à zéro est au compte. */
+  readonly intendedSettlement: IntendedSettlement | null;
   /**
    * Offerte par l'équipe, ou commande interne d'un de nos restaurants : rien
    * n'est dû ni facturé (`la-commande-offerte.md`).
@@ -87,6 +90,7 @@ export function cancellationStateOf(
     paymentStatus: subject.paymentStatus,
     totalCents: subject.totalCents,
     settlementVenue: subject.settlementVenue,
+    intendedSettlement: subject.intendedSettlement,
     offered: subject.offered,
     serviceDay: subject.serviceDay,
     fulfillmentMethod: subject.fulfillmentMethod,
@@ -163,6 +167,7 @@ function cancellableRegimeOf(state: CancellationState): CancellableRegime {
     state.totalCents,
     state.settlementVenue,
     state.offered,
+    state.intendedSettlement,
   );
   // Rien n'a été encaissé chez nous, rien ne sera facturé ni prélevé.
   return regime === "shop_till" || isOfferRegime(regime) ? "free" : regime;

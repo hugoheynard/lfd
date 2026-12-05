@@ -226,6 +226,8 @@ export class PrismaOrderRepository extends OrderRepository {
             paymentStatus: state.paymentStatus,
             // Figé ici : la base en refuse toute modification ultérieure.
             settlementVenue: state.settlementVenue,
+            // Figé ici : la base en refuse toute modification ultérieure.
+            intendedSettlement: state.intendedSettlement,
             // Figé ici aussi : la base en refuse toute modification ultérieure.
             deliveryOffered: state.deliveryOffered,
             stripePaymentIntentId: state.stripePaymentIntentId,

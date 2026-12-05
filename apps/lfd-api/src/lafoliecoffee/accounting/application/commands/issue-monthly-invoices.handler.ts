@@ -260,6 +260,7 @@ export class IssueMonthlyInvoicesHandler implements ICommandHandler<
         }
         const invoice = await this.requests.invoice(
           await requestOf(payer, issuance, this.ids.next(), this.requests),
+          "account",
         );
         await this.outcomes.recordIssued(key, invoice.id);
         return {

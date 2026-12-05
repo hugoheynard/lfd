@@ -7,7 +7,8 @@ import { COMMERCIAL_INVOICE } from "../../../invoicing/channels/body/index.js";
  * sans mandat pour la prélever**, et aucun lot ne l'a prise : le dernier
  * moyen vivant de sa fiche (programmé compris) est le virement, il n'a aucun
  * mandat actif, et aucun de ses bons n'est dans un lot, prélevé, retourné,
- * passé en perte ou réglé autrement. La même règle que le lot de prélèvement
+ * passé en perte ou réglé autrement — un bon `nothing_due` (rien à régler,
+ * une facture mixte 50 € + 0 €) ne la retient pas. La même règle que le lot de prélèvement
  * (`currentMeansOf`, `collection-assembly.ts`), qui laisse alors la facture :
  * elle se suit et se règle comme un virement (Hugo, 2026-12-01). Avec un
  * mandat actif, elle reste prélevée (K2) et n'entre pas ici.
@@ -32,7 +33,7 @@ export const PAYER_MOVED_TO_TRANSFER_OF_INVOICE_I = Prisma.sql`(
       JOIN "public"."order_collection" oc ON oc."order_id" = io."order_id"
      WHERE io."invoice_id" = i."id"
        AND io."invoice_type" = ${COMMERCIAL_INVOICE}
-       AND oc."state" NOT IN ('due', 'excluded')))`;
+       AND oc."state" NOT IN ('due', 'excluded', 'nothing_due')))`;
 
 /**
  * **Les pièces données, sous l'alias `i`** — l'identifiant, la société et le

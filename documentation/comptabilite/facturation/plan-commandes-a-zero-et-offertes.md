@@ -385,7 +385,7 @@ type = 380`. **Le canal** : l'émission vit dans `lafoliecoffee`
 | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
 | N0 ✅ (2026-12-05, bâti, non déployé) | Les contrats et les fronts savent dire « rien à régler » : `MyInvoiceSettlementStatus` (boutique), `OrderCollectionStateView` (relevé du cycle, back-office) — déploiement 1 | contrats, boutique, back-office |
 | N1 ✅ (2026-12-05, bâti, non déployé) | La facture `nothing_due` (§ 2.4) : colonne, émission, lecteurs de `dueOn === null`, état, documents, avoir à 0                                                               | `invoicing`, `accounting`       |
-| Z1                                    | Le régime « au compte à zéro » (colonne figée), le critère et ses lecteurs, l'état `nothing_due` des bons (migration, agrégat, assemblage, gestes), les exports              | API, contrats                   |
+| Z1 ✅ (2026-12-05, bâti, non déployé) | Le régime « au compte à zéro » (colonne figée), le critère et ses lecteurs, l'état `nothing_due` des bons (migration, agrégat, assemblage, gestes), les exports              | API, contrats                   |
 | Z2                                    | Le pointage et les clôtures suivent                                                                                                                                          | API, back-office                |
 | O1                                    | Les juges admettent `offered` et `in_house`, sans argent ; le complément offert                                                                                              | API                             |
 | O2                                    | Les dialogues : le récapitulatif d'une offerte ou d'une interne                                                                                                              | back-office                     |
@@ -504,3 +504,53 @@ d'exclusion remis à null ; le nom du CHECK des lignes.
 - **Conformité** : le Factur-X d'une facture à zéro passe le Schematron
   EN 16931, le XSD et le Schematron Factur-X du dépôt ; veraPDF et Mustang
   non lancés.
+
+## 13. Ce que le bâti de Z1 a appris (2026-12-05)
+
+- **Migrations** : `20261205150000_le_reglement_voulu` (l'énumération
+  `IntendedSettlement`, la colonne nullable et le déclencheur
+  `orders_intended_settlement_frozen`, qui la fige comme le lieu de
+  règlement), `20261205150100_l_encaissement_rien_a_regler` (la valeur seule)
+  et `20261205150200_le_montant_d_un_bon_rien_a_regler` (le CHECK
+  `order_collection_amount` retiré et reposé sous le même nom, dans une seule
+  transaction). Retours arrière dans `prisma/rollback/`.
+- **Le règlement voulu est posé par deux chemins**, pas un :
+  `requiresCardFor` (boutique, passation sans personne devant l'écran) et le
+  choix de l'équipe dans `staff-order-placement.ts` (`account` → `account`,
+  `link` → `card`, `offered` → rien). Le complément d'un bon au compte naît
+  `account`. Le particulier de la boutique et l'offerte restent `NULL`.
+- **`accountOrderWhere` met sa disjonction sous `AND`** : un appelant
+  (`prisma-payer-uninvoiced-orders.reader.ts`) étale le critère à côté de son
+  propre `OR`, qui l'aurait écrasée en silence.
+- **Les gestes refusent par l'agrégat, pas avant `load`** : `load` rend
+  `OrderCollection.nothingDue()` pour un bon soldé à zéro sans ligne, et tout
+  geste d'argent sur `nothing_due` lève `NothingDueOrderError` (409, le
+  message du § 2.1) avant toute écriture. Même effet que « lire le montant
+  avant `load` », sans second port. **L'imputation d'un virement ne lève pas** :
+  elle saute le bon `nothing_due` (§ 2.1, paragraphe de l'imputation) — le
+  paragraphe des gestes, qui la citait parmi ceux qui lèvent, contredisait
+  l'autre ; la facture mixte imputée l'a tranché.
+- **Le gel `orders_billable_frozen` ne couvre pas le devis de période avant
+  le solde** : il ne se déclenche que si `billable_total_cents` était déjà
+  posé. Un bon à zéro facturé par devis puis soldé une PREMIÈRE fois au-dessus
+  de zéro n'est pas gelé par la base ; l'agrégat le refuse
+  (`alignOnSettlement` sur `nothing_due` → `NothingDueOrderError`), le solde
+  n'est pas posé et le refus est journalisé par `OrderBillingCloser`
+  (« Solde non posé »). Un facturable qui dépasse un total commandé nul n'a
+  pas de chemin connu ; le cas reste à surveiller.
+- **Le contrôle de cohérence des virements** filtre `nothing_due` dans la
+  lecture (`PrismaBankTransferTraceReader.invoicesOf`), pas dans
+  `bank-transfer-consistency.ts` : les fonctions pures ne voient que les bons
+  à régler.
+- **La facture 380 à TTC nul sans `nothing_due` est refusée par l'agrégat**
+  (§ 12) : aucune émission vivante ne la produit — le mensuel et le devis de
+  période posent `nothing_due` à total nul, la facture carte d'un bon tout
+  remboursé n'est pas émise (`card-invoicing.ts`, `fully_refunded`).
+- **Le récapitulatif du staff n'est pas fait** (§ 12) : dire « rien à
+  régler » demande une valeur neuve de `InvoiceRecapSettlement`, un contrat
+  servi que le back-office lit. Il lui faut son propre premier déploiement
+  (contrat et écran), comme N0 l'a été pour les deux autres — ce plan ne
+  l'avait pas ordonné. D'ici là, une facture `nothing_due` y reste « payée ».
+- **L'export comptable (VE3)** n'est pas bâti par ce lot : il appartient au
+  plan d'une autre session. L'export des ventes ne filtrait déjà pas le
+  total : une vente à zéro y figure à 0 € (un test).

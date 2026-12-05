@@ -1,3 +1,4 @@
+import { billableAmountOf } from "../domain/services/billable-amount.js";
 import { companyDisplayName, vatSharesSchema } from "@lfd/contracts";
 import { Injectable } from "@nestjs/common";
 
@@ -68,7 +69,7 @@ export class PrismaCycleOrdersReader extends CycleOrdersReader {
       },
     });
     // `order_collection` n'a pas de relation vers `orders` (id opaque) : une
-    // seconde lecture. L'absence de ligne vaut `due`.
+    // seconde lecture. L'absence de ligne vaut `due`, ou `nothing_due` à zéro.
     const states = await this.prisma.orderCollection.findMany({
       where: { orderId: { in: rows.map((row) => row.id) } },
       select: { orderId: true, state: true },
@@ -83,7 +84,9 @@ export class PrismaCycleOrdersReader extends CycleOrdersReader {
       billedCompanyId: row.billedCompanyId,
       siteName: row.company === null ? "" : companyDisplayName(row.company),
       ...billableTotalsOf(row),
-      collectionState: stateOf.get(row.id) ?? "due",
+      // Sans ligne, un bon à montant facturable nul n'a rien à régler (critère
+      // unique) : il n'est jamais « à prélever », facturé ou non.
+      collectionState: stateOf.get(row.id) ?? (billableAmountOf(row) === 0 ? "nothing_due" : "due"),
       cancelledAfterInvoicing: isCancelledAfterInvoicing(membership, row.id, row.status),
     }));
   }

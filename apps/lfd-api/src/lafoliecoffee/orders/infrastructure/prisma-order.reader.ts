@@ -61,6 +61,7 @@ import { vatSharesSchema, type VatShareView } from "@lfd/contracts";
 import { orderEntryOriginOf, orderOriginOf } from "../domain/services/order-origin.js";
 import { pickupDiscountBaseOf } from "../domain/services/pickup-discount-base.js";
 import { offerMarkOf, settlementRegimeOf } from "../domain/services/settlement-regime.js";
+import type { IntendedSettlement } from "../domain/value-objects/intended-settlement.js";
 import type { SettlementVenue } from "../domain/value-objects/settlement-venue.js";
 import { ORDER_TTC_TERMS_SELECT, orderTtcTermsFieldOf } from "./order-ttc-terms.columns.js";
 import {
@@ -81,6 +82,7 @@ export interface OrderRow extends FreeDeliveryRow {
   readonly status: OrderStatus;
   readonly paymentStatus: PaymentStatus;
   readonly settlementVenue: SettlementVenue | null;
+  readonly intendedSettlement: IntendedSettlement | null;
   readonly requestedDeliveryDate: Date | null;
   readonly fulfillmentMethod: FulfillmentMethod;
   readonly deliveryAddressId: string | null;
@@ -137,6 +139,7 @@ export const ORDER_SELECT = {
   status: true,
   paymentStatus: true,
   settlementVenue: true,
+  intendedSettlement: true,
   offerNature: true,
   requestedDeliveryDate: true,
   fulfillmentMethod: true,
@@ -590,6 +593,7 @@ export function toOrderView(row: OrderRow, refunds: OrderRefundsReading): OrderV
       row.totalCents,
       row.settlementVenue,
       offerMarkOf(row.offerNature),
+      row.intendedSettlement,
     ),
     requestedDeliveryDate: toIsoDate(row.requestedDeliveryDate),
     fulfillmentMethod: row.fulfillmentMethod,

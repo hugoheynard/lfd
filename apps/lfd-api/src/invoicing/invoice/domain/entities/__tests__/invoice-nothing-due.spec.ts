@@ -54,6 +54,19 @@ describe("Invoice.issue — rien à payer", () => {
     });
   });
 
+  it("🔴 une facture 380 à total nul sans « rien à payer » est refusée : elle appellerait un paiement de 0 €", () => {
+    expect(() =>
+      Invoice.issue(
+        issueInput({
+          ...nothingDueOverrides(),
+          nothingDue: false,
+          dueOn: DUE_ON,
+          paymentMeans: null,
+        }),
+      ),
+    ).toThrow(/total nul : elle s'émet « rien à payer »/);
+  });
+
   it("une facture ordinaire ne l'est pas", () => {
     expect(issuedInvoice().isNothingDue).toBe(false);
     expect(issuedInvoice().toState().nothingDue).toBe(false);

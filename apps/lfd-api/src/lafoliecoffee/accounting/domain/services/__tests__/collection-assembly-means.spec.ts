@@ -48,6 +48,7 @@ function invoice(
     number,
     totalCents: 1_000 * orders.length,
     orderIds: orders.map((o) => o.orderId),
+    collectableOrderIds: orders.map((o) => o.orderId),
     means,
   };
 }

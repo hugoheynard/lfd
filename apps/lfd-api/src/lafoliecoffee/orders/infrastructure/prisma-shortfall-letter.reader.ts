@@ -30,6 +30,7 @@ export class PrismaShortfallLetterReader extends ShortfallLetterReader {
         locale: true,
         paymentStatus: true,
         settlementVenue: true,
+        intendedSettlement: true,
         offerNature: true,
         totalCents: true,
         shortfalls: {
@@ -55,6 +56,7 @@ export class PrismaShortfallLetterReader extends ShortfallLetterReader {
         row.totalCents,
         row.settlementVenue,
         offerMarkOf(row.offerNature),
+        row.intendedSettlement,
       ),
       notified: decision.customerNotifiedAt !== null,
       lines: shortfallLinesOf(lines),

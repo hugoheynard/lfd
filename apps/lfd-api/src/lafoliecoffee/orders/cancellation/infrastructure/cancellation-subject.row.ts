@@ -18,6 +18,7 @@ export const CANCELLATION_SUBJECT_SELECT = {
   status: true,
   paymentStatus: true,
   settlementVenue: true,
+  intendedSettlement: true,
   offerNature: true,
   totalCents: true,
   requestedDeliveryDate: true,
@@ -37,6 +38,7 @@ interface CancellationSubjectRow {
   readonly paymentStatus: CancellationSubject["paymentStatus"];
   readonly totalCents: number;
   readonly settlementVenue: CancellationSubject["settlementVenue"];
+  readonly intendedSettlement: CancellationSubject["intendedSettlement"];
   readonly requestedDeliveryDate: Date | null;
   readonly cancelledAt: Date | null;
   readonly stripePaymentIntentId: string | null;
@@ -63,6 +65,7 @@ export function toCancellationSubject(
     paymentStatus: row.paymentStatus,
     totalCents: row.totalCents,
     settlementVenue: row.settlementVenue,
+    intendedSettlement: row.intendedSettlement,
     offered: offerMarkOf(row.offerNature),
     serviceDay:
       row.requestedDeliveryDate === null

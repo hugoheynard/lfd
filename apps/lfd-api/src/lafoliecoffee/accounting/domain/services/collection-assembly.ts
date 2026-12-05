@@ -144,6 +144,12 @@ export interface CollectableInvoice {
   /** TOUS ses bons : elle ne se prélève qu'entière. */
   readonly orderIds: readonly string[];
   /**
+   * Ses bons À PRÉLEVER : tous, sauf ceux qui n'ont rien à régler
+   * (`nothing_due`). Une facture mixte (50 € + 0 €) se prélève pour son
+   * total quand ses bons à prélever sont tous là.
+   */
+  readonly collectableOrderIds: readonly string[];
+  /**
    * Le moyen qu'elle a figé (K2, K10) : `nothing_due` pour une facture
    * rien à payer ; `bank_transfer` pour le code 58 ; `sepa_debit` sinon —
    * prélèvement sous mandat, ou aucun moyen écrit (sans mandat, ou d'avant
@@ -270,7 +276,7 @@ function collectInvoice(
 ): void {
   const means = invoice.means;
   // Rien à payer : la facture ne se prélève pas, ses bons non plus.
-  if (orders.length !== invoice.orderIds.length || means === "nothing_due") {
+  if (orders.length !== invoice.collectableOrderIds.length || means === "nothing_due") {
     return;
   }
   const context = { ...input, collectionMeansOf: () => means };

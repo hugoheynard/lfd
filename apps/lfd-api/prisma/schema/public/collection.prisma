@@ -11,7 +11,7 @@
 // `20261005140000_le_lot_de_prelevement_fige`, Prisma ne sait pas les exprimer :
 //   · un seul lot NON annulé par (entité, schéma, clôture) — index partiel ;
 //   · un lot déposé porte son instant et son auteur, un lot annulé aussi ;
-//   · un montant de ligne est strictement positif ;
+//   · un montant de ligne est strictement positif, sauf `nothing_due` (0) ;
 //   · une commande `batched`/`collected` cite sa ligne, une `excluded` sa
 //     raison, une `settled_otherwise` sa note et son auteur ;
 //   · `collection_floor` n'a qu'une ligne.
@@ -46,6 +46,10 @@ enum OrderCollectionState {
   /// Réglée par un virement reçu (`le-paiement-par-virement.md`,
   /// V7) : TERMINAL, cite son virement (`bank_transfer_id`, CHECK en base).
   settled_by_transfer
+  /// Son montant facturable est nul (plan `plan-commandes-a-zero-et-offertes.md`,
+  /// § 2.1) : TERMINAL, `amount_cents = 0` (CHECK `order_collection_amount`),
+  /// écrite à l'émission de sa facture. Jamais en lot, jamais réglée.
+  nothing_due
 
   @@schema("public")
 }

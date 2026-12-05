@@ -116,6 +116,19 @@ enum SettlementVenue {
   @@schema("public")
 }
 
+/// **Le règlement voulu à la passation** (plan
+/// `plan-commandes-a-zero-et-offertes.md`, § 2.1) : `account` au compte,
+/// `card` par carte — le choix de `requiresCardFor`, gardé avant que
+/// `deferPayment()` ne passe toute commande à zéro en `not_required`. `NULL`
+/// sur toute commande d'avant la colonne, qui garde son régime. Figé par un
+/// déclencheur (`orders_intended_settlement_frozen`).
+enum IntendedSettlement {
+  account
+  card
+
+  @@schema("public")
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Order — une commande, tenant-scoped
 // ─────────────────────────────────────────────────────────────────────────────
@@ -472,6 +485,10 @@ model Order {
   // Où le règlement se fera hors de chez nous (`SettlementVenue`), `null`
   // sinon. Figé à la passation : un déclencheur refuse sa modification.
   settlementVenue SettlementVenue? @map("settlement_venue")
+
+  // Le règlement voulu à la passation (`IntendedSettlement`), `null` avant la
+  // colonne. Une commande au compte à total nul n'est `account` que par lui.
+  intendedSettlement IntendedSettlement? @map("intended_settlement")
 
   // Le port est offert sur une commande issue d'un reliquat (`documentation/commandes/reliquat/reliquat.md`,
   // décisions 7, 14 et 16), quelle que soit la zone, révision comprise. Figé à

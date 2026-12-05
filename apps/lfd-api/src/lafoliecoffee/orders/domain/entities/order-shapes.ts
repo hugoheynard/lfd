@@ -17,6 +17,7 @@ import type {
 import type { VatShare } from "@lfd/money";
 
 import type { FixedCustomerCancellation } from "../../cancellation/domain/services/customer-cancellation-window.js";
+import type { IntendedSettlement } from "../value-objects/intended-settlement.js";
 import type { SettlementVenue } from "../value-objects/settlement-venue.js";
 import type { FrozenDiscountTerms } from "../services/frozen-discount-terms.js";
 import type { FreeDelivery } from "../value-objects/free-delivery.js";
@@ -349,6 +350,8 @@ export interface OrderToPlace {
   readonly paymentStatus: PaymentStatus;
   /** Où le règlement se fera hors de chez nous, `null` sinon (cf. `SettlementVenue`). */
   readonly settlementVenue: SettlementVenue | null;
+  /** Le règlement voulu à la passation, `null` sinon (cf. `IntendedSettlement`). */
+  readonly intendedSettlement: IntendedSettlement | null;
   /** Le port offert d'une commande issue d'un reliquat, figé à la passation. */
   readonly deliveryOffered: boolean;
   readonly stripePaymentIntentId: string | null;

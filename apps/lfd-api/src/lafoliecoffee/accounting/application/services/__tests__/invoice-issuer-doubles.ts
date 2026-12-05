@@ -1,4 +1,10 @@
-import { UlidSequence } from "../../commands/__tests__/collection-doubles.js";
+import {
+  MemoryOrderCollections,
+  UlidSequence,
+} from "../../commands/__tests__/collection-doubles.js";
+import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
+import { OrderBillableAmountsReader } from "../../../domain/ports/order-billable-amounts.reader.js";
+import { NothingDueRecording } from "../nothing-due-recording.js";
 import {
   FixedSellerSource,
   memoryInvoices,
@@ -57,6 +63,29 @@ export class MemoryInvoiceOrderIds extends InvoiceOrderIdsReader {
   }
 }
 
+/** Les montants facturables des bons, posés par la spec ; un bon absent n'est pas à zéro. */
+export class MemoryOrderBillableAmounts extends OrderBillableAmountsReader {
+  readonly amounts = new Map<string, number>();
+  amountsOf(orderIds: readonly string[]): Promise<ReadonlyMap<string, number>> {
+    return Promise.resolve(
+      new Map(
+        orderIds.flatMap((id) => {
+          const amount = this.amounts.get(id);
+          return amount === undefined ? [] : [[id, amount] as const];
+        }),
+      ),
+    );
+  }
+}
+
+/** L'écrivain des lignes `nothing_due`, sur des doubles ; les spécs relisent `collections`. */
+export function memoryNothingDue(
+  amounts: MemoryOrderBillableAmounts = new MemoryOrderBillableAmounts(),
+  collections: MemoryOrderCollections = new MemoryOrderCollections(),
+): NothingDueRecording {
+  return new NothingDueRecording(amounts, collections, new FixedClock(new Date(0)));
+}
+
 /** Ce que l'émetteur des specs reçoit ; le vendeur, les liens et les identifiants sont ceux des doubles. */
 export type MemoryIssuancePorts = Omit<ChannelIssuancePorts, "ids">;
 
@@ -66,5 +95,6 @@ export function memoryRequests(ports: MemoryIssuancePorts): OrderInvoiceRequests
     memoryInvoices({ ...ports, ids: new UlidSequence() }),
     new MemoryInvoiceOrderLinks(),
     memoryReadiness(ports.sellers),
+    memoryNothingDue(),
   );
 }

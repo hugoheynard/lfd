@@ -25,6 +25,7 @@ import type { RevisableDiscount } from "../../../domain/services/basket-discount
 import type { FixedCustomerCancellation } from "../../../cancellation/domain/services/customer-cancellation-window.js";
 import { isCardSettlement } from "../services/order-revisability.js";
 import { settlementRegimeOf } from "../../../domain/services/settlement-regime.js";
+import type { IntendedSettlement } from "../../../domain/value-objects/intended-settlement.js";
 import type { SettlementVenue } from "../../../domain/value-objects/settlement-venue.js";
 import { ensureShopTillStaysPickup } from "../services/shop-till-revision.js";
 import type { OrderLineSnapshot } from "../../../domain/value-objects/order-line.js";
@@ -73,6 +74,11 @@ export interface RevisableOrder {
   readonly offer?: OrderOfferReason;
   /** Où le règlement se fera hors de chez nous, figé à la passation — `shop_till`, ou `null`. */
   readonly settlementVenue: SettlementVenue | null;
+  /**
+   * Le règlement voulu à la passation, `null` avant la colonne : une commande
+   * voulue au compte reste au compte, total nul compris.
+   */
+  readonly intendedSettlement: IntendedSettlement | null;
   /**
    * Le port offert, figé à la passation d'une commande issue d'un reliquat :
    * la révision force le seuil du franco à 0, quelle que soit la zone.
@@ -257,12 +263,16 @@ export function revisionOf(
     order.totalCents,
     order.settlementVenue,
     offered,
+    order.intendedSettlement,
   );
+  // Le règlement voulu se relit sur la commande : la composition révisée ne
+  // le décide pas.
   const after = settlementRegimeOf(
     state.paymentStatus,
     state.totalCents,
     order.settlementVenue,
     offered,
+    order.intendedSettlement,
   );
   if (before === "free" && after !== "free") {
     throw new RevisionRequiresPaymentError(order.orderId, state.totalCents);

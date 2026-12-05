@@ -64,6 +64,7 @@ export function revisionSettlementOf(
       order.totalCents,
       order.settlementVenue,
       order.offer !== undefined,
+      order.intendedSettlement,
     ) === "due"
   ) {
     return { kind: "card_not_revisable", reason: "unsettled" };

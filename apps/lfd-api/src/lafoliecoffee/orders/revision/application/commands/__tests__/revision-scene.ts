@@ -379,6 +379,7 @@ function seed(): RevisableOrder {
     status: "placed",
     paymentStatus: "not_required",
     settlementVenue: null,
+    intendedSettlement: null,
     deliveryOffered: false,
     shortfallDecided: false,
     // Déjà au Labo, avec sa remise : composer le squelette ne change donc

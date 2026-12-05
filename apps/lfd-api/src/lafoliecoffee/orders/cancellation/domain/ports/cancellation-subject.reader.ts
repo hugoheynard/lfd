@@ -2,6 +2,7 @@ import type { OrderStatus, PaymentStatus } from "@lfd/contracts";
 
 import type { RefundPosition } from "../../../domain/value-objects/refund-position.js";
 import type { OrderSupply } from "../../../domain/value-objects/order-supply.js";
+import type { IntendedSettlement } from "../../../domain/value-objects/intended-settlement.js";
 import type { SettlementVenue } from "../../../domain/value-objects/settlement-venue.js";
 import type { OfferMark } from "../../../domain/services/settlement-regime.js";
 
@@ -36,6 +37,8 @@ export interface CancellationSubject {
   readonly totalCents: number;
   /** Où le règlement se fera hors de chez nous — `shop_till`, ou `null`. */
   readonly settlementVenue: SettlementVenue | null;
+  /** Le règlement voulu à la passation, `null` avant la colonne. */
+  readonly intendedSettlement: IntendedSettlement | null;
   /**
    * Offerte par l'équipe, ou commande interne d'un de nos restaurants : rien
    * n'est dû ni facturé (`la-commande-offerte.md`).

@@ -49,6 +49,7 @@ function invoice(
     number,
     totalCents,
     orderIds: orders.map((o) => o.orderId),
+    collectableOrderIds: orders.map((o) => o.orderId),
     means: "sepa_debit",
   };
 }
@@ -88,6 +89,25 @@ describe("assembleCollection — le lot encaisse des factures émises (E4)", () 
     );
 
     expect(debits.size).toBe(0);
+    expect(exclusions).toEqual([]);
+  });
+
+  it("🔴 une facture mixte (50 € + 0 €) part au lot pour son total : le bon à zéro n'est pas attendu", () => {
+    const paid = order("c_port");
+    const zero = order("c_port");
+    const mixed = {
+      ...invoice("FA-LFD-2026-000004", [paid, zero], 5_000),
+      collectableOrderIds: [paid.orderId],
+    };
+
+    // Le bon `nothing_due` n'est pas un candidat : seul le bon à prélever arrive.
+    const { debits, exclusions } = assembleCollection(
+      input({ orders: [paid], invoices: byOrder([mixed]) }),
+    );
+
+    const [line] = debits.get("B2B") ?? [];
+    expect(line?.amountCents).toBe(5_000);
+    expect(line?.orders.map((o) => o.orderId)).toEqual([paid.orderId]);
     expect(exclusions).toEqual([]);
   });
 

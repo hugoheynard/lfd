@@ -5,6 +5,7 @@ import type { RevisionChange } from "../entities/order-revision.js";
 import { productionOptionsOf } from "../../../domain/services/production-line-options.js";
 import type { OrderLineOptionChoice } from "../../../domain/value-objects/order-line-options.js";
 import { isOfferRegime, settlementRegimeOf } from "../../../domain/services/settlement-regime.js";
+import type { IntendedSettlement } from "../../../domain/value-objects/intended-settlement.js";
 import type { SettlementVenue } from "../../../domain/value-objects/settlement-venue.js";
 
 /**
@@ -37,8 +38,9 @@ export function quantitiesAfterArrestAllowed(
   totalCents: number,
   venue: SettlementVenue | null,
   offered: boolean,
+  intended: IntendedSettlement | null,
 ): boolean {
-  const regime = settlementRegimeOf(paymentStatus, totalCents, venue, offered);
+  const regime = settlementRegimeOf(paymentStatus, totalCents, venue, offered, intended);
   return (
     actorKind === "staff" &&
     (regime === "account" || regime === "shop_till" || isOfferRegime(regime))

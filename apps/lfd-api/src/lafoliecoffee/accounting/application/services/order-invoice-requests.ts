@@ -16,6 +16,15 @@ import {
   type IssuanceReadinessQuery,
 } from "../../../../invoicing/channels/readings/issuance-readiness.js";
 import type { InvoiceRequestRefusal } from "../../../../invoicing/channels/requests/index.js";
+import { NothingDueRecording } from "./nothing-due-recording.js";
+
+/**
+ * Ce que l'émission fait de l'encaissement de ses bons : `account` — une
+ * facture au compte, dont les bons à montant facturable nul reçoivent leur
+ * ligne `nothing_due` ; `none` — une facture déjà réglée (la carte), qui
+ * n'écrit rien.
+ */
+export type InvoiceCollection = "account" | "none";
 
 /** Pourquoi un remboursement réussi reste sans avoir — et qu'un humain doit le voir. */
 export type RefundNotCreditedReason = "account_invoice" | "exceeds_invoice";
@@ -65,6 +74,7 @@ export class OrderInvoiceRequests {
     private readonly issuer: Invoices,
     private readonly links: InvoiceOrderLinks,
     private readonly readiness: IssuanceReadiness,
+    private readonly nothingDue: NothingDueRecording,
   ) {}
 
   /**
@@ -90,10 +100,17 @@ export class OrderInvoiceRequests {
   }
 
   /**
+   * Émet la facture, lie ses bons, et — au compte — écrit la ligne
+   * `nothing_due` de chaque bon à montant facturable nul, dans la même
+   * transaction (plan `plan-commandes-a-zero-et-offertes.md`, § 2.1). Jamais
+   * par `links.link`, que l'avoir emprunte aussi.
+   *
    * @throws {InvoiceIssuanceBlockedError} un refus de l'émission, dit avec ses
    *         phrases (`translatedRefusal`) — sans numéro consommé.
+   * @throws {OrderCollectionTransitionError} un bon à zéro dont la ligne est
+   *         engagée : l'émission entière est défaite.
    */
-  async invoice(request: OrderInvoiceRequest): Promise<Invoice> {
+  async invoice(request: OrderInvoiceRequest, collection: InvoiceCollection): Promise<Invoice> {
     let invoice: Invoice;
     try {
       invoice = await this.issuer.issue(request.invoice);
@@ -101,6 +118,9 @@ export class OrderInvoiceRequests {
       throw translatedRefusal(error);
     }
     await this.links.link(invoice, request.cited);
+    if (collection === "account") {
+      await this.nothingDue.record(request.cited.map((order) => order.orderId));
+    }
     return invoice;
   }
 

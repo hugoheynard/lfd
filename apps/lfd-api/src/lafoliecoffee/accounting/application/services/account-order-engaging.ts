@@ -38,10 +38,20 @@ export class AccountOrderEngaging extends AccountOrderEngagement {
   /**
    * La ligne passe `cancelled` par l'agrégat : `close` refuse tout état
    * autre que `due`/`excluded` — une ligne engagée ne se ferme pas.
+   *
+   * Un bon qui n'a rien à régler n'a rien à fermer : sans ligne et à montant
+   * nul, rien ne s'écrit ; une ligne `nothing_due`, terminale, reste telle
+   * quelle.
    */
   async closeForCancellation(orderId: string, amountCents: number, at: Date): Promise<void> {
     const existing = await this.collections.ofOrder(orderId);
+    if (existing?.stateName === "nothing_due") {
+      return;
+    }
     if (existing === null) {
+      if (amountCents === 0) {
+        return;
+      }
       await this.collections.saveAll([
         OrderCollection.closedAtCancellation(orderId, amountCents, at),
       ]);
@@ -90,6 +100,10 @@ export function engagementFrom(facts: OrderEngagementFacts): AccountEngagement |
       return { kind: "settled_otherwise" };
     case "cancelled":
       return null;
+    // Rien à régler : aucun argent engagé. Une ligne `nothing_due` ne naît
+    // qu'à l'émission de la facture, que `invoice` a déjà lue avant ce choix.
+    case "nothing_due":
+      return { kind: "free" };
     default:
       return facts.rejectedBefore ? { kind: "returned_before" } : { kind: "free" };
   }

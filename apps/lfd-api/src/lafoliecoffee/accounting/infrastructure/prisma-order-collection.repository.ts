@@ -31,9 +31,14 @@ export class PrismaOrderCollectionRepository extends OrderCollectionRepository {
       return null;
     }
     const row = await this.prisma.orderCollection.findUnique({ where: { orderId } });
-    return row === null
-      ? OrderCollection.due(order.id, order.billableTotalCents, this.clock.now())
-      : OrderCollection.rehydrate(toOrderCollectionState(row));
+    if (row !== null) {
+      return OrderCollection.rehydrate(toOrderCollectionState(row));
+    }
+    // Sans ligne, un bon à montant facturable nul n'a rien à régler : tout
+    // geste d'argent le refuse par `NothingDueOrderError`, avant d'écrire.
+    return order.billableTotalCents === 0
+      ? OrderCollection.nothingDue(order.id, this.clock.now())
+      : OrderCollection.due(order.id, order.billableTotalCents, this.clock.now());
   }
 
   async ofOrder(orderId: string): Promise<OrderCollection | null> {

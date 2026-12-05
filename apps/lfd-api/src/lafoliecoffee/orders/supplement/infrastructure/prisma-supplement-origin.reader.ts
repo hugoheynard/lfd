@@ -72,6 +72,7 @@ export class PrismaSupplementOriginReader extends SupplementOriginReader {
         row.totalCents,
         row.settlementVenue,
         offerMarkOf(row.offerNature),
+        row.intendedSettlement,
       ),
       placedAt: row.createdAt,
       handedOverAt: row.handedOverAt,

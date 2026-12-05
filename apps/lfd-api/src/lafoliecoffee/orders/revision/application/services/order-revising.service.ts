@@ -210,6 +210,7 @@ export class OrderRevising {
         order.totalCents,
         order.settlementVenue,
         order.offer !== undefined,
+        order.intendedSettlement,
       );
     const block = standingBlockOf(
       quantities ? { cancellable: true, regime: "account" } : decision,
@@ -570,6 +571,7 @@ function subjectOf(order: RevisableOrder) {
     paymentStatus: order.paymentStatus,
     totalCents: order.totalCents,
     settlementVenue: order.settlementVenue,
+    intendedSettlement: order.intendedSettlement,
     offered: order.offer !== undefined,
     serviceDay: order.serviceDay,
     cancelledAt: order.cancelledAt,

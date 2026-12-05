@@ -68,6 +68,8 @@ export class PrismaTransferSettlementDryRun {
         FROM "public"."invoice_order" io
         LEFT JOIN "public"."order_collection" oc ON oc."order_id" = io."order_id"
        WHERE io."invoice_type" = ${COMMERCIAL_INVOICE}
+         -- Un bon qui n'a rien à régler ne déchire pas sa facture.
+         AND (oc."state" IS NULL OR oc."state" <> 'nothing_due')
        GROUP BY io."invoice_id"
       HAVING count(DISTINCT oc."bank_transfer_id") > 1
           OR (count(oc."bank_transfer_id") > 0 AND count(oc."bank_transfer_id") < count(*))

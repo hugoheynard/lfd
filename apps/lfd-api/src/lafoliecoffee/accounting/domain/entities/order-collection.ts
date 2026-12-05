@@ -2,6 +2,10 @@ import {
   OrderCollectionTransitionError,
   SettlementNoteRequiredError,
 } from "../errors/collection-errors.js";
+import {
+  CollectionAmountNotPositiveError,
+  NothingDueOrderError,
+} from "../errors/nothing-due-errors.js";
 import type { StaffStamp } from "./collection-batch.js";
 
 export type OrderCollectionStateName =
@@ -23,7 +27,13 @@ export type OrderCollectionStateName =
    * Réglée par un virement reçu (`le-paiement-par-virement.md`,
    * V7) : TERMINAL, elle cite son virement. Aucune transition ne la reprend.
    */
-  | "settled_by_transfer";
+  | "settled_by_transfer"
+  /**
+   * Son montant facturable est nul (`plan-commandes-a-zero-et-offertes.md`,
+   * § 2.1) : TERMINAL, montant 0. Écrite à l'émission de sa facture ; jamais
+   * en lot, jamais réglée.
+   */
+  | "nothing_due";
 
 /** Pourquoi une commande a été écartée. Des VALEURS : elles vivent en base. */
 export type CollectionExclusionReason =
@@ -58,6 +68,8 @@ export const SETTLEMENT_NOTE_MAX = 500;
  *
  * L'absence de ligne vaut `due` : `OrderCollection.due()` est ce que
  * l'adaptateur rend pour une commande prélevable qu'aucun lot n'a encore vue.
+ * Un bon à montant facturable nul n'est jamais `due` : il est `nothing_due`,
+ * terminal, et c'est la seule ligne à montant 0.
  * Chaque transition refuse ce que le diagramme n'autorise pas — c'est ici, et
  * pas dans un handler, qu'on apprend qu'une commande prélevée ne se « règle »
  * plus autrement.
@@ -65,7 +77,9 @@ export const SETTLEMENT_NOTE_MAX = 500;
 export class OrderCollection {
   private constructor(private state: OrderCollectionState) {}
 
+  /** @throws {CollectionAmountNotPositiveError} un montant nul ou négatif. */
   static due(orderId: string, amountCents: number, at: Date): OrderCollection {
+    assertPositive(orderId, amountCents);
     return new OrderCollection({
       orderId,
       state: "due",
@@ -85,9 +99,29 @@ export class OrderCollection {
    * (l'absence de ligne vaut `due`) : née fermée (C5.4).
    */
   static closedAtCancellation(orderId: string, amountCents: number, at: Date): OrderCollection {
+    assertPositive(orderId, amountCents);
     const collection = OrderCollection.due(orderId, amountCents, at);
     collection.close(at);
     return collection;
+  }
+
+  /**
+   * **Le bon qui n'a rien à régler**, sans ligne jusque-là : son montant
+   * facturable est nul. Seule fabrique d'un montant 0.
+   */
+  static nothingDue(orderId: string, at: Date): OrderCollection {
+    return new OrderCollection({
+      orderId,
+      state: "nothing_due",
+      batchId: null,
+      lineRank: null,
+      exclusionReason: null,
+      amountCents: 0,
+      settledNote: null,
+      settledByStaffId: null,
+      bankTransferId: null,
+      updatedAt: at,
+    });
   }
 
   static rehydrate(state: OrderCollectionState): OrderCollection {
@@ -114,6 +148,7 @@ export class OrderCollection {
    */
   revalue(amountCents: number, at: Date): void {
     this.assertIn(["due", "excluded"], "changer de montant avec sa commande");
+    assertPositive(this.state.orderId, amountCents);
     this.state = { ...this.state, amountCents, updatedAt: at };
   }
 
@@ -129,10 +164,17 @@ export class OrderCollection {
    * @returns `false` : rien à changer (autre état, ou même montant).
    */
   alignOnSettlement(amountCents: number, at: Date): boolean {
+    if (this.state.state === "nothing_due") {
+      if (amountCents === 0) {
+        return false;
+      }
+      throw new NothingDueOrderError(this.state.orderId);
+    }
     const open = this.state.state === "due" || this.state.state === "excluded";
     if (!open || this.state.amountCents === amountCents) {
       return false;
     }
+    assertPositive(this.state.orderId, amountCents);
     this.state = { ...this.state, amountCents, updatedAt: at };
     return true;
   }
@@ -145,6 +187,34 @@ export class OrderCollection {
   close(at: Date): void {
     this.assertIn(["due", "excluded"], "être fermée par l'annulation de sa commande");
     this.move({ state: "cancelled", batchId: null, lineRank: null, exclusionReason: null }, at);
+  }
+
+  /**
+   * Toute ligne OUVERTE (`due` ou `excluded`) → `nothing_due` : son montant
+   * facturable est devenu nul (révision vers zéro, solde à zéro, émission de
+   * sa facture). La ligne n'est pas supprimée : elle change d'état, son
+   * montant passe à 0 et sa raison d'exclusion s'efface. Déjà `nothing_due` :
+   * rien à faire.
+   *
+   * @returns `false` : elle l'était déjà.
+   * @throws {OrderCollectionTransitionError} une ligne engagée (lot,
+   *         prélèvement, règlement, annulation).
+   */
+  becomeNothingDue(at: Date): boolean {
+    if (this.state.state === "nothing_due") {
+      return false;
+    }
+    this.assertIn(["due", "excluded"], "n'avoir plus rien à régler");
+    this.state = {
+      ...this.state,
+      state: "nothing_due",
+      batchId: null,
+      lineRank: null,
+      exclusionReason: null,
+      amountCents: 0,
+      updatedAt: at,
+    };
+    return true;
   }
 
   /** `batched` → `due` : son lot a été annulé avant dépôt. */
@@ -276,9 +346,20 @@ export class OrderCollection {
     this.state = { ...this.state, ...next, updatedAt: at };
   }
 
+  /** @throws {NothingDueOrderError} la ligne n'a rien à régler — terminal, quel que soit le geste. */
   private assertIn(allowed: readonly OrderCollectionStateName[], gesture: string): void {
+    if (this.state.state === "nothing_due") {
+      throw new NothingDueOrderError(this.state.orderId);
+    }
     if (!allowed.includes(this.state.state)) {
       throw new OrderCollectionTransitionError(this.state.orderId, this.state.state, gesture);
     }
+  }
+}
+
+/** Un montant à encaisser est strictement positif hors de `nothing_due`. */
+function assertPositive(orderId: string, amountCents: number): void {
+  if (!(amountCents > 0)) {
+    throw new CollectionAmountNotPositiveError(orderId, amountCents);
   }
 }

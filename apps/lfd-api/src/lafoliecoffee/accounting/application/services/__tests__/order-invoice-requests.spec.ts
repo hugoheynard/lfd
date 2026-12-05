@@ -21,7 +21,11 @@ import {
   memoryReadiness,
 } from "../../../../../invoicing/channels/__tests__/invoices-doubles.js";
 import { OrderInvoiceRequests } from "../order-invoice-requests.js";
-import { linkedOrderIds, MemoryInvoiceOrderLinks } from "./invoice-issuer-doubles.js";
+import {
+  linkedOrderIds,
+  memoryNothingDue,
+  MemoryInvoiceOrderLinks,
+} from "./invoice-issuer-doubles.js";
 
 /**
  * **La porte des demandes de pièce** (`le-bloc-invoicing.md`, § 2.1 et
@@ -58,7 +62,12 @@ function harness() {
     invoices,
     ids,
     numbering,
-    requests: new OrderInvoiceRequests(issuer, new MemoryInvoiceOrderLinks(), memoryReadiness()),
+    requests: new OrderInvoiceRequests(
+      issuer,
+      new MemoryInvoiceOrderLinks(),
+      memoryReadiness(),
+      memoryNothingDue(),
+    ),
   };
 }
 

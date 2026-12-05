@@ -471,6 +471,32 @@ describe("Order — règlement", () => {
     free.deferPayment();
     expect(free.settlementRegime).toBe("free");
   });
+
+  /** Plan des commandes à zéro, § 2.1 : le règlement voulu se garde avant `deferPayment`. */
+  it("une commande à zéro voulue au compte est au compte, et la persistance le garde", () => {
+    const zero = Order.draft(draftInput({ lines: [food(1, 0, 0)] }));
+    zero.intendSettlement("account");
+    zero.deferPayment();
+
+    expect(zero.settlementRegime).toBe("account");
+    expect(zero.toPersistence().intendedSettlement).toBe("account");
+  });
+
+  it("une commande à zéro dont la carte était choisie reste gratuite", () => {
+    const zero = Order.draft(draftInput({ lines: [food(1, 0, 0)] }));
+    zero.intendSettlement("card");
+    zero.deferPayment();
+
+    expect(zero.settlementRegime).toBe("free");
+  });
+
+  it("le règlement voulu ne se décide plus une fois le règlement posé", () => {
+    const decided = Order.draft(draftInput());
+    decided.deferPayment();
+
+    expect(() => decided.intendSettlement("account")).toThrow(InvalidOrderPaymentError);
+    expect(decided.toPersistence().intendedSettlement).toBeNull();
+  });
 });
 
 /**

@@ -39,6 +39,7 @@ const ADMIN_ROW_SELECT = {
   },
   paymentStatus: true,
   settlementVenue: true,
+  intendedSettlement: true,
   offerNature: true,
   fulfillmentMethod: true,
   requestedDeliveryDate: true,
@@ -310,6 +311,7 @@ function toAdminRow(row: AdminRow): AdminOrderRow {
       row.totalCents,
       row.settlementVenue,
       offerMarkOf(row.offerNature),
+      row.intendedSettlement,
     ),
     fulfillmentMethod: row.fulfillmentMethod,
     fulfillmentDay:

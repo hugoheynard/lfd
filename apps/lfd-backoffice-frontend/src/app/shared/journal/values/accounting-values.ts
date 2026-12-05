@@ -72,6 +72,7 @@ export const ORDER_COLLECTION_STATE = domain(
   {
     due: ORDER_COLLECTION_STATE_LABELS.due,
     excluded: ORDER_COLLECTION_STATE_LABELS.excluded,
+    nothing_due: ORDER_COLLECTION_STATE_LABELS.nothing_due,
   },
 );
 

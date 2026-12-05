@@ -233,9 +233,12 @@ export function assertPrepayment(
 
 /**
  * **Rien à payer** (plan des commandes à zéro, § 2.4) : permis à total nul
- * seulement, et alors sans échéance, sans moyen et sans « déjà payé ». Une
- * facture à payer, elle, porte son échéance — sans quoi elle se lirait comme
- * un avoir. Jugé à l'émission.
+ * seulement, et alors sans échéance, sans moyen et sans « déjà payé ». Dans
+ * l'autre sens, une facture à total nul EST rien à payer : aucune émission ne
+ * produit une facture à zéro qui appelle un paiement (la facture carte d'un
+ * bon tout remboursé n'est pas émise, `card-invoicing.ts`, relu le
+ * 2026-12-05). Une facture à payer porte son échéance — sans quoi elle se
+ * lirait comme un avoir. Jugé à l'émission.
  *
  * @throws {InvalidInvoiceError}
  */
@@ -245,6 +248,13 @@ export function assertNothingDueAtIssue(
   vat: InvoiceVatBreakdown,
 ): void {
   if (!claim.nothingDue) {
+    if (vat.totalCents === 0) {
+      throw new InvalidInvoiceError(
+        "rien à payer",
+        `la facture ${number} est à total nul : elle s'émet « rien à payer », ` +
+          "sans échéance ni moyen de paiement",
+      );
+    }
     if (claim.dueOn === null) {
       throw new InvalidInvoiceError(
         "date d'échéance",

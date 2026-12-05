@@ -113,14 +113,18 @@ export class PrismaInvoiceSettlementFactsReader extends InvoiceSettlementFactsRe
     );
   }
 
-  /** Les pièces dont un bon n'est plus `due` (l'absence de ligne vaut `due`). */
+  /**
+   * Les pièces dont un bon n'est plus `due` (l'absence de ligne vaut `due`).
+   * Un bon `nothing_due` n'a rien à régler : il ne bloque pas sa facture.
+   */
   private async blockedOf(invoiceIds: readonly string[]): Promise<readonly string[]> {
     const rows = await this.prisma.$queryRaw<readonly { readonly invoice_id: string }[]>`
       SELECT DISTINCT io."invoice_id"
         FROM "public"."invoice_order" io
         JOIN "public"."order_collection" oc ON oc."order_id" = io."order_id"
        WHERE io."invoice_id" = ANY(${[...invoiceIds]}::text[])
-         AND oc."state" <> 'due'`;
+         AND oc."state" <> 'due'
+         AND oc."state" <> 'nothing_due'`;
     return rows.map((row) => row.invoice_id);
   }
 }

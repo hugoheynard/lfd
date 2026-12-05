@@ -27,6 +27,7 @@ function invoicedWorld(): { readonly w: World; readonly invoice: CollectableInvo
     number: "FA-LFD-2026-000001",
     totalCents: 1_999,
     orderIds: [a.orderId, b.orderId],
+    collectableOrderIds: [a.orderId, b.orderId],
     means: "sepa_debit",
   };
   w.candidates.orders = [a, b];

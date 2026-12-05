@@ -18,10 +18,29 @@ export class AccountOrderSettling extends AccountOrderSettlement {
     super();
   }
 
+  /**
+   * Un solde à zéro passe une ligne ouverte en `nothing_due` ; une ligne
+   * engagée garde son état.
+   *
+   * @throws {NothingDueOrderError} un solde positif sur une ligne `nothing_due`
+   *         (terminal) : le solde n'est pas posé, et l'erreur le nomme.
+   */
   async alignOnSettlement(orderId: string, amountCents: number, at: Date): Promise<void> {
     const existing = await this.collections.ofOrder(orderId);
-    if (existing?.alignOnSettlement(amountCents, at) === true) {
+    if (existing === null) {
+      return;
+    }
+    const changed =
+      amountCents === 0 && isOpen(existing.stateName)
+        ? existing.becomeNothingDue(at)
+        : existing.alignOnSettlement(amountCents, at);
+    if (changed) {
       await this.collections.saveAll([existing]);
     }
   }
+}
+
+/** Une ligne libre de suivre son bon : ni engagée, ni close. */
+function isOpen(state: string): boolean {
+  return state === "due" || state === "excluded";
 }
