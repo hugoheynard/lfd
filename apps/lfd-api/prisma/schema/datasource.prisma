@@ -58,6 +58,7 @@ generator client {
   moduleFormat        = "esm"
   importFileExtension = "js"
   runtime             = "nodejs"
+  previewFeatures     = ["relationJoins"]
 }
 
 // Prisma 7 : plus d'`url` ici. La connexion est fournie par `prisma.config.ts`
