@@ -61,6 +61,12 @@ export interface CapabilitySnapshot {
    * en local et dans les e2e.
    */
   readonly hasDayVersionsCache: boolean;
+  /**
+   * L'adresse d'écoute des estampilles de cache (`DATABASE_LFD_LISTEN_URL`) :
+   * sans elle, les sujets poussés (les droits du staff) relisent leur
+   * estampille à chaque requête.
+   */
+  readonly hasStampListener: boolean;
 }
 
 /**
@@ -267,6 +273,14 @@ const CHECKS: readonly Check[] = [
       "« Proposer », « Chronométrer » et le simulateur de tournée sont refusés : il n'y a plus de repli à vol d'oiseau (L10b-C5), les tournées existantes restent composables à la main",
     severity: "degraded",
     present: (s) => s.hasRoadRouting,
+  },
+  {
+    capability: "Écoute des estampilles de cache (droits du staff)",
+    setting: "DATABASE_LFD_LISTEN_URL",
+    consequence:
+      "les droits du staff relisent leur estampille à chaque requête au lieu de l'apprendre par l'écoute : justes, mais plus de lectures facturées",
+    severity: "degraded",
+    present: (s) => s.hasStampListener,
   },
   {
     capability: "Vitesse des routes (bouton « Mesurer » de la Santé)",

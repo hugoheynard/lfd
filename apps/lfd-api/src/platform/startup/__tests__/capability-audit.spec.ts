@@ -29,6 +29,7 @@ const ALL_PRESENT: CapabilitySnapshot = {
   hasContainerMetrics: true,
   hasShelfCache: true,
   hasDayVersionsCache: true,
+  hasStampListener: true,
 };
 
 function without(...keys: readonly (keyof CapabilitySnapshot)[]): CapabilitySnapshot {

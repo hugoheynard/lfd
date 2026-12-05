@@ -34,6 +34,26 @@ describe("PrismaWriteSignal", () => {
     });
   });
 
+  /**
+   * Régression : `$queryRaw` est une promesse paresseuse, qui ne part qu'à son
+   * premier `then` ; rendue sans être attendue, la lecture des estampilles
+   * partait hors du marquage et comptait comme une écriture (trois lectures
+   * d'estampille pour un devis au lieu d'une, budget e2e dépassé).
+   */
+  it("ne compte pas une lecture d'estampille paresseuse, qui ne part qu'au then", async () => {
+    let seenAsWrite: boolean | null = null;
+    const lazy: PromiseLike<string> = {
+      then(onFulfilled, onRejected) {
+        seenAsWrite = PrismaWriteSignal.writes("$queryRaw");
+        return Promise.resolve("ok").then(onFulfilled, onRejected);
+      },
+    };
+
+    await readingStamps(() => lazy);
+
+    expect(seenAsWrite).toBe(false);
+  });
+
   it("compte les écritures par requête, et rien hors requête", () => {
     const signal = new PrismaWriteSignal();
     signal.note();

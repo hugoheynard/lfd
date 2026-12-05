@@ -26,9 +26,17 @@ const READ_OPERATIONS: ReadonlySet<string> = new Set([
 /** Marque la lecture des estampilles elle-même, seule requête brute qui ne compte pas. */
 const stampReads = new AsyncLocalStorage<true>();
 
-/** Exécute `read` en le marquant comme la lecture des estampilles. */
-export function readingStamps<T>(read: () => Promise<T>): Promise<T> {
-  return stampReads.run(true, read);
+/**
+ * Exécute `read` en le marquant comme la lecture des estampilles.
+ *
+ * 🔴 La requête est **attendue à l'intérieur** du marquage : une requête
+ * Prisma (`$queryRaw`) est une promesse paresseuse, qui ne part qu'au premier
+ * `then`. Rendue sans être attendue, elle partait hors du marquage, comptait
+ * comme une écriture, et chaque lecture d'estampille faisait relire la
+ * suivante.
+ */
+export function readingStamps<T>(read: () => PromiseLike<T>): Promise<T> {
+  return stampReads.run(true, async () => await read());
 }
 
 /**

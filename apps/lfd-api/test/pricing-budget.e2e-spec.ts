@@ -640,8 +640,15 @@ describe("le cache des matériaux, vu d'une autre instance", () => {
  * parce qu'un payeur sur devis de période ne commande que ce que sa mercuriale
  * cite, et que l'estimation refuse ce que la passation refuserait. Elle est
  * lue une fois par composition, pas par ligne.
+ *
+ * 🔴 **De 26 à 25 le 2026-12-05** (la société et les droits du staff en
+ * mémoire) : la garde des commandes lit la société en mémoire au lieu de la
+ * relire trois fois, et une seule lecture groupée des estampilles
+ * (`cache_stamps`, sociétés et staff ensemble) remplace les lectures
+ * évitées. Ce nombre est celui du froid : à chaud, la société et la fiche du
+ * staff ne sont plus relues du tout.
  */
-const COLD_ESTIMATE_OPS = 26;
+const COLD_ESTIMATE_OPS = 25;
 
 describe("l'estimation de la saisie", () => {
   async function seedBuyer(): Promise<Record<string, unknown>> {
@@ -731,8 +738,17 @@ describe("l'estimation de la saisie", () => {
  * boutique) : le devis lit le payeur, comme la passation, pour prédire le
  * total d'un de nos restaurants (0 €). Une lecture constante — sans elle, la
  * garde du total vu refusait chaque commande interne.
+ *
+ * 🔴 **De 20 à 21 le 2026-12-05** (la société en mémoire,
+ * `documentation/caching-usage/plan-la-societe-en-memoire.md`) : la requête
+ * lit l'estampille groupée des caches (`cache_stamps`) avant de servir la
+ * société de la mémoire. Ce devis ne lisait la société qu'une fois : à froid,
+ * il paie l'estampille sans rien gagner ; à chaud, la société n'est plus
+ * relue. Il redescend à 20 quand l'estampille du principal (`principal_stamp`,
+ * lue à côté) entrera dans la même lecture groupée (plan
+ * `plan-l-estampille-generique.md`, lot P5).
  */
-const COLD_COMPANY_QUOTE_OPS = 20;
+const COLD_COMPANY_QUOTE_OPS = 21;
 
 describe("le devis d'une société, un jour choisi", () => {
   async function seedBuyer(): Promise<string> {

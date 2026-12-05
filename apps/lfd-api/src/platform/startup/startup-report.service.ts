@@ -121,6 +121,7 @@ export class StartupReport implements OnApplicationBootstrap {
       hasAdminBaseUrl: this.config.adminBaseUrl() !== null,
       hasGeocoderUrl: this.config.geocoderUrl() !== null,
       hasRoadRouting: this.config.routePlannerEndpoint() !== null,
+      hasStampListener: this.config.stampListenUrl() !== null,
       hasRouteTimings:
         this.config.diagnosticSecret() !== null && this.config.diagnosticBaseUrl() !== null,
       hasContainerMetrics: this.config.containerMetricsConfig() !== null,
