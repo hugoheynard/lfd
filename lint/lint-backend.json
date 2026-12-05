@@ -684,6 +684,13 @@
       "watch": ["apps/lfd-api/src/**", "dev-toolbox/gates/database-clients.mjs"]
     },
     {
+      "name": "pricing-snapshot-scope",
+      "script": "dev-toolbox/gates/pricing-snapshot-scope.mjs",
+      "holds": "Tout devis lit le catalogue en mémoire : une requête (`@QueryHandler`) qui injecte une brique de chiffrage appelle `withCatalogueSnapshot`, ou passe par une brique qui la pose elle-même ; un devis qui l'oublie reste juste et coûte plus cher sans qu'aucun test ne rougisse.",
+      "since": "2026-12-05",
+      "watch": ["apps/lfd-api/src/**", "dev-toolbox/gates/pricing-snapshot-scope.mjs"]
+    },
+    {
       "name": "schema-drift",
       "script": "dev-toolbox/gates/schema-drift.mjs",
       "holds": "Le schéma Prisma dit ce que les migrations construisent : rejouées sur une base fantôme, elles ne diffèrent du schéma que par les écarts admis (`apps/lfd-api/prisma/schema-drift-admitted.json`), chacun avec sa raison.",
