@@ -137,7 +137,7 @@ Serveur (`apps/lfd-api/src/lafoliecoffee/accounting/adjustments/`) :
 
 ### 2.2 Lot 0 — voir avant de changer
 
-✅ Bâti le 2026-12-06, sauf l'alerte (dernier point).
+✅ Bâti le 2026-12-06.
 
 - ✅ Deux spans Sentry, `pointage.board.read` (la lecture en base) et
   `pointage.board.compute` (le calcul de `closureBoard`), posés par le port
@@ -153,10 +153,13 @@ Serveur (`apps/lfd-api/src/lafoliecoffee/accounting/adjustments/`) :
   avec trois : le coût ne suit pas encore le volume. Chaque lot abaisse son
   plafond. La scène n'a pas de brouillon : le lot 2 y ajoute une scène à
   brouillons pour tenir `engagedAmong`.
-- ⏳ Une alerte Sentry (outil existant) : p95 > 1 s sur une route
-  `/admin/accounting/adjustments/*`, sur une heure. Elle se pose dans
-  l'interface de Sentry, pas dans le code : à faire par Hugo, ou sur son
-  accord.
+- ✅ Une alerte Sentry, posée le 2026-12-06 : le monitor « Pointage et
+  rattrapages : p95 au-dessus de 1 s » (Sentry › Monitors, n° 2830430). Spans,
+  `p95(span.duration)` sur une heure, `is_transaction` et `transaction`
+  contenant `/admin/accounting/adjustments/`, seuil haut 1 000 ms. Il prévient
+  par l'alerte du projet `node-nestjs` (« Send a notification for high
+  priority issues », par e-mail). Dans le filtre, Sentry écrit « contient »
+  sans astérisques : avec, le critère n'attrape rien.
 
 ### 2.2 bis Le calcul refaisait la même chose — corrigé le 2026-12-06
 
