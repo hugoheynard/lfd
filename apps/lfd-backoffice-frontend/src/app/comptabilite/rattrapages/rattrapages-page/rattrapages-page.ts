@@ -26,7 +26,7 @@ import { InHouseTab } from '../in-house-tab/in-house-tab';
 import { MyProposalsTab } from '../my-proposals-tab/my-proposals-tab';
 import { OpenStopsTab } from '../open-stops-tab/open-stops-tab';
 import { ProposalsToApproveTab } from '../proposals-to-approve-tab/proposals-to-approve-tab';
-import { UnconfirmedDeliveriesTab } from '../unconfirmed-deliveries-tab/unconfirmed-deliveries-tab';
+import { UnconfirmedDeliveriesTab } from '../../../commandes/rattrapages/unconfirmed-deliveries-tab/unconfirmed-deliveries-tab';
 
 /**
  * Les onglets de la page, dans l'ordre décidé par Hugo le 2026-11-30 : les

@@ -12,7 +12,6 @@ import type { UnconfirmedDeliveryView } from '@lfd/backoffice-contracts';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,
-  FoldButtonIconComponent,
   FoldDataTableCellDirective,
   FoldDataTableComponent,
   FoldElementTitleComponent,
@@ -29,25 +28,31 @@ import { httpErrorMessage } from '@lfd/endpoints';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { NotifyService } from '../../../notify.service';
-import { AccountingAdjustmentsService } from '../../accounting-adjustments.service';
-import { day, euros } from '../../invoice-dossier-format';
+import { AccountingAdjustmentsService } from '../../../comptabilite/accounting-adjustments.service';
+import { day, euros } from '../../../comptabilite/invoice-dossier-format';
 import {
   HandoverAdjustmentDialog,
   type HandoverAdjustmentDialogData,
-} from '../../../commandes/rattrapages/handover-adjustment-dialog/handover-adjustment-dialog';
+} from '../handover-adjustment-dialog/handover-adjustment-dialog';
 import {
   ObservedCancellationDialog,
   type KeptOrderChoice,
   type ObservedCancellationDialogData,
-} from '../../../commandes/rattrapages/observed-cancellation-dialog/observed-cancellation-dialog';
-import { matchesClient } from '../client-search';
+} from '../observed-cancellation-dialog/observed-cancellation-dialog';
+import { matchesClient } from '../../../comptabilite/rattrapages/client-search';
+import { openOrderSheet } from '../order-sheet-panel/open-order-sheet';
 
+/**
+ * Dans l'ordre de la liste des commandes — Pour le, Mode, Client, Commande,
+ * Total — puis les gestes (décidé par Hugo le 2026-12-06) : en passant d'un
+ * onglet à l'autre, l'œil retrouve chaque colonne à sa place.
+ */
 const COLUMNS: readonly FoldTableColumn[] = [
-  { key: 'order', label: 'Commande' },
-  { key: 'company', label: 'Client', sortable: true },
-  { key: 'day', label: 'Jour demandé', sortable: true },
+  { key: 'day', label: 'Pour le', sortable: true },
   { key: 'mode', label: 'Mode' },
-  { key: 'total', label: 'Total commandé HT', numeric: true },
+  { key: 'company', label: 'Client', sortable: true },
+  { key: 'order', label: 'Commande' },
+  { key: 'total', label: 'Total HT', numeric: true },
   { key: 'actions', label: 'Actions' },
 ];
 
@@ -77,9 +82,14 @@ interface UnconfirmedRow {
 }
 
 /**
- * **Rattrapages › À constater** (doc `le-pointage-et-les-rattrapages.md`) :
- * les bons servis jusqu'à aujourd'hui inclus dont personne n'a constaté le retrait —
- * ils ne sont dans aucune facture tant qu'on ne l'a pas fait. Une livraison
+ * **Commandes › À constater** (doc `le-pointage-et-les-rattrapages.md`,
+ * `plan-rattrapages-dans-commandes.md`, lot R3) : les bons servis jusqu'à
+ * aujourd'hui inclus dont personne n'a constaté le retrait — ils ne sont dans
+ * aucune facture tant qu'on ne l'a pas fait. Tout ce qui attend, le plus
+ * ancien en tête, sans découpe par mois : c'est une liste de choses à faire,
+ * et le compte de l'onglet est celui de la table (décidé par Hugo le
+ * 2026-12-06). Le numéro ouvre la fiche dans un panneau, la liste reste
+ * derrière. Une livraison
  * qui a été sur une tournée se rattrape par l'arrêt de sa tournée : sa ligne
  * mène à « Arrêts ouverts ». Une livraison jamais mise sur une tournée (aucune
  * tournée faite) s'enregistre depuis sa ligne, comme un retrait.
@@ -102,7 +112,6 @@ interface UnconfirmedRow {
     RouterLink,
     FoldBadgeComponent,
     FoldButtonComponent,
-    FoldButtonIconComponent,
     FoldDataTableCellDirective,
     FoldDataTableComponent,
     FoldElementTitleComponent,
@@ -149,32 +158,21 @@ export class UnconfirmedDeliveriesTab {
   protected readonly rowKey = (row: UnconfirmedRow): string => row.orderId;
   /** Le tri de la table : par jour demandé d'abord, le plus ancien en tête. */
   protected readonly sort = signal<FoldTableSort>({ key: 'day', dir: 'asc' });
+  /** Ce qui attend, toutes lignes comprises : le compte de l'onglet. */
+  readonly countChange = output<number>();
 
-  /** Les mois (`AAAA-MM`) qui ont des bons à constater, du plus ancien au plus récent. */
-  private readonly months = computed<readonly string[]>(() =>
-    [...new Set(this.orders().map((order) => monthOf(order.serviceDay)))].sort(),
-  );
-  /** Le mois choisi ; `null` : le plus récent qui a des bons. */
-  private readonly chosenMonth = signal<string | null>(null);
-  /** Le mois montré : celui choisi s'il a encore des bons, sinon le plus récent. */
-  protected readonly month = computed<string | null>(() => {
-    const months = this.months();
-    const chosen = this.chosenMonth();
-    return chosen !== null && months.includes(chosen) ? chosen : (months.at(-1) ?? null);
+  /** « 7 commandes », ou « 2 sur 7 » quand une recherche en écarte. */
+  protected readonly countLabel = computed(() => {
+    const shown = this.rows().length;
+    const all = this.orders().length;
+    const noun = all > 1 ? 'commandes' : 'commande';
+    return shown === all ? `${all} ${noun}` : `${shown} sur ${all} ${noun}`;
   });
-  protected readonly monthLabel = computed(() => {
-    const month = this.month();
-    return month === null ? '' : monthLabelOf(month);
-  });
-  protected readonly previousMonth = computed(() => this.neighbourMonth(-1));
-  protected readonly nextMonth = computed(() => this.neighbourMonth(1));
 
   protected readonly rows = computed<readonly UnconfirmedRow[]>(() =>
     sortRows(
-      this.unsortedRows().filter(
-        (row) =>
-          monthOf(row.order.serviceDay) === this.month() &&
-          matchesClient(this.search(), [row.clientName, row.legalName]),
+      this.unsortedRows().filter((row) =>
+        matchesClient(this.search(), [row.clientName, row.legalName]),
       ),
       this.sort(),
     ),
@@ -206,6 +204,7 @@ export class UnconfirmedDeliveriesTab {
     this.loadError.set(null);
     try {
       this.served.set((await this.api.unconfirmedDeliveries()).orders);
+      this.countChange.emit(this.orders().length);
     } catch (caught) {
       this.loadError.set(httpErrorMessage(caught, 'Les bons à constater sont illisibles.'));
     } finally {
@@ -256,20 +255,13 @@ export class UnconfirmedDeliveriesTab {
     await this.load();
   }
 
-  /** Une flèche : le mois d'avant ou d'après ; rien quand il n'y en a pas. */
-  protected showMonth(month: string | null): void {
-    if (month !== null) {
-      this.chosenMonth.set(month);
-    }
-  }
-
-  private neighbourMonth(step: -1 | 1): string | null {
-    const months = this.months();
-    const month = this.month();
-    if (month === null) {
-      return null;
-    }
-    return months[months.indexOf(month) + step] ?? null;
+  /**
+   * Le numéro : la fiche dans un panneau à droite. Un geste fait dans la fiche
+   * peut avoir soldé la commande : la table se relit à la fermeture.
+   */
+  protected async openOrder(orderId: string): Promise<void> {
+    await openOrderSheet(this.panels, orderId);
+    await this.load();
   }
 
   /** Un clic sur un en-tête : la même colonne inverse le sens, une autre trie en montant. */
@@ -302,25 +294,6 @@ function keptChoicesOf(
       orderId: other.orderId,
       label: `${other.orderNumber} — ${MODE_LABELS[other.fulfillmentMethod].toLowerCase()} le ${day(other.serviceDay)} — ${euros(other.totalHtCents)} HT`,
     }));
-}
-
-/** Longueur de `AAAA-MM`. */
-const MONTH_LENGTH = 7;
-
-/** `AAAA-MM` d'un jour `AAAA-MM-JJ`. */
-function monthOf(day: string): string {
-  return day.slice(0, MONTH_LENGTH);
-}
-
-/** « novembre 2026 » : un mois civil, sans fuseau. */
-const MONTH_FORMAT = new Intl.DateTimeFormat('fr-FR', {
-  month: 'long',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
-
-function monthLabelOf(month: string): string {
-  return MONTH_FORMAT.format(new Date(`${month}-01T00:00:00.000Z`));
 }
 
 /** Compare les noms de client à la française, sans tenir compte des majuscules ni des accents. */

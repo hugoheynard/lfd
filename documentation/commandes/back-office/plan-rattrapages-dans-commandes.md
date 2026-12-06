@@ -166,28 +166,67 @@ Pointage et Restaurants.
   (et le droit de valider les siennes, s'il en est l'auteur). Il réutilise
   `reject-proposal-dialog`.
 
-### 2.5 Lot R3 — les cadrages de la liste
+### 2.5 Lot R3 — deux onglets de plus dans la liste des commandes
 
-- `OrdersScope` reste une écriture des bornes de jour : « À constater »
-  n'en est pas une. On ajoute à côté un **mode de liste** dans l'adresse
-  (`?vue=a-constater`, `?vue=a-valider`). Le mode change le corps de la
-  page, pas les filtres :
-  - `a-constater` rend la table de « À constater » (lecture
-    `unconfirmed-deliveries`, puis `open-stops` en dessous), avec le geste
-    attendu en bouton sur la ligne ;
-  - `a-valider` rend la liste des propositions (lecture `proposals`), et
-    chaque ligne ouvre la fiche en panneau, son bandeau en tête.
-- Les pastilles comptent sans rien charger d'autre : `unconfirmed-deliveries`
-  rend déjà sa liste (le compte s'en déduit), et `proposals` avec
-  `pageSize: 1` rend un total, comme la pastille d'« À valider »
-  aujourd'hui (`countAwaiting`). Elles ne partent **qu'avec le droit**
-  `b2b_accounting_adjustments:read` : sans lui, les deux cadrages sont
-  absents, sans erreur.
-- La recherche de la liste filtre ces deux vues comme elle filtre
-  aujourd'hui les onglets (enseigne ou raison sociale).
-- Un geste fait sur une ligne relit **cette** vue seule. La liste des
-  commandes, si on y revient, se relit par le cran de `CompanyWrites` :
-  `plan-pointage-rapide.md`, lot 4.
+✅ Bâti le 2026-12-06 : `AdjustmentQueues` (les comptes), `ToConfirmView` (la
+table puis les arrêts), `OrderSheetPanel` (la fiche en panneau, son onglet
+tenu par `ORDER_VIEW_TAB_STATE`), dans `commandes/rattrapages/`. Non vérifié
+dans un navigateur branché à l'API : le serveur de dev lancé à côté n'est pas
+autorisé par le CORS, et celui de la pile de Hugo servait une construction
+antérieure. Vérifié par les specs (35 fichiers) et le build AOT.
+
+**Décidé par Hugo le 2026-12-06** : « À constater » garde les colonnes de la
+table d'aujourd'hui, **sans flèches de mois** (tout ce qui attend, le plus
+ancien en tête), et **le numéro de commande ouvre la fiche en panneau**, sans
+quitter la liste.
+
+**Où.** La page Commandes a déjà des onglets de vue (`?view=`) qui ne sont
+pas des listes de commandes : « Brouillons de l'équipe », « Paniers en
+cours ». Les deux vues s'y ajoutent, de la même façon : ni filtres de
+commande, ni cadrage, ni `GET /admin/orders`.
+
+| Onglet                    | `?view=`                 | Ce qu'il rend                                                |
+| ------------------------- | ------------------------ | ------------------------------------------------------------ |
+| À constater · 7           | `to_confirm`             | la table « À constater », puis « Arrêts ouverts » en dessous |
+| Rattrapages à valider · 2 | `adjustments_to_approve` | la liste des propositions à valider, avec Valider et Refuser |
+
+Les deux onglets n'existent qu'avec `b2b_accounting_adjustments:read` ; sans
+lui, ils sont absents et leurs comptes ne partent pas.
+
+**La table « À constater ».** Elle déménage dans
+`commandes/rattrapages/unconfirmed-deliveries-tab/`, et la page de
+Comptabilité la lit de là jusqu'au lot R4 : une seule table, la même dans les
+deux pages.
+
+```
+ Pour le ▲  Mode       Client                       Commande   Total HT   Actions
+ 02/12      Retrait    **Le Fournil du Port**       #10482     184,20 €   [Enregistrer le retrait]
+                       Boulangerie du Port SARL                           Constater l'annulation
+                       Voir la fiche
+```
+
+- Les colonnes suivent l'ordre de la liste des commandes : Pour le, Mode,
+  Client, Commande, Total HT, puis Actions.
+- Le client garde ses trois lignes (enseigne, raison sociale, « Voir la
+  fiche ») et le badge du sous-compte. Les actions ne changent pas.
+- Plus de flèches de mois : la table montre tout ce qui attend. Le compte de
+  l'onglet est donc celui de la table.
+- Le numéro ouvre la fiche (`app-order-view`) dans un panneau à droite
+  (`OrderSheetPanel`). Fermer le panneau relit la table. Dans le panneau,
+  l'onglet ouvert de la fiche (Détail, Documents, Historique) est tenu en
+  mémoire, pas dans l'adresse : celle de la liste ne change pas.
+- La recherche du bandeau filtre la table et les arrêts, par enseigne ou
+  raison sociale, comme dans la page de Comptabilité.
+
+**Les comptes des onglets.** « À constater » compte la liste que rend
+`unconfirmed-deliveries`. « Rattrapages à valider » compte les propositions
+en attente (`proposals`, `pageSize: 1`, le total), comme la pastille de la
+page de Comptabilité. Un geste fait dans l'onglet relit son compte.
+
+**Ce que R3 ne fait pas.** Le bandeau d'une proposition sur la fiche et le
+menu « Rattrapage » sont le lot R2. La liste des propositions est celle de la
+Comptabilité, importée telle quelle ; elle déménage au lot R4 avec ses
+formulations.
 
 ### 2.6 Lot R4 — le pointage ouvre la fiche, et la page se réduit
 

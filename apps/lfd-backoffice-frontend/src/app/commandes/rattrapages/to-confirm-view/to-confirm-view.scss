@@ -1,0 +1,11 @@
+.tcv {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-xl);
+}
+
+.tcv-stops {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}

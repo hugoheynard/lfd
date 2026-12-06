@@ -33,14 +33,16 @@
     }
     <!-- La recherche et le filtre, dans le bandeau ; leur panneau reste dans
          le corps. Les brouillons n'en ont pas. -->
-    @if (!notOrdersTab()) {
+    @if (!notOrdersTab() || adjustmentsTab()) {
       <div class="ol-bar" mastheadBar>
         <fold-search
           class="ol-search"
           [placeholder]="
             narrow()
               ? 'Rechercher…'
-              : 'N° de commande, réf. donnée par le client, société, enseigne…'
+              : adjustmentsTab()
+                ? 'Chercher un client : enseigne ou raison sociale'
+                : 'N° de commande, réf. donnée par le client, société, enseigne…'
           "
           ariaLabel="Rechercher une commande"
           [value]="filters().q ?? ''"
@@ -49,7 +51,7 @@
         />
         <!-- Filtre et statistiques à côté de la recherche ; au téléphone, ils
              montent sur la ligne du cadrage, et la recherche prend la largeur. -->
-        @if (!narrow()) {
+        @if (!narrow() && !adjustmentsTab()) {
           <ng-container *ngTemplateOutlet="filterToggle" />
         }
       </div>
@@ -77,7 +79,17 @@
      collé en haut. La pagination reste visible dessous. -->
 <div #body class="ol-body" data-orders-body>
   <fold-tab-panel class="ol-panel" [tabs]="bar" [key]="tab()">
-    @if (draftsTab()) {
+    @if (toConfirmTab()) {
+      <app-to-confirm-view
+        [search]="adjustmentsSearch()"
+        (countChange)="queues.toConfirm.set($event)"
+      />
+    } @else if (toApproveTab()) {
+      <app-proposals-to-approve-tab
+        [search]="adjustmentsSearch()"
+        (countChange)="queues.toApprove.set($event)"
+      />
+    } @else if (draftsTab()) {
       <app-order-drafts-list />
     } @else if (openCartsTab()) {
       <app-open-shop-carts-list (emptied)="countOpenCarts()" />

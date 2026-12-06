@@ -29,37 +29,22 @@
     (sortChange)="sortBy($event)"
     data-unconfirmed-deliveries
   >
-    <!-- L'en-tête de la table : son titre, le mois, et les flèches qui passent
-         au mois d'avant ou d'après, grisées quand il n'y en a pas (décidé par
-         Hugo le 2026-11-30). -->
+    <!-- Tout ce qui attend, sans découpe par mois (décidé par Hugo le
+         2026-12-06) : le compte de l'onglet est celui de la table. -->
     <fold-element-title
       foldToolbar
       variant="bar"
-      [title]="'Pointage et réconciliation — ' + monthLabel()"
-      data-unconfirmed-month
-    >
-      <div titleAction class="udt-months">
-        <fold-button-icon
-          icon="chevron-left"
-          size="sm"
-          tooltip="Mois précédent"
-          [disabled]="previousMonth() === null"
-          (clicked)="showMonth(previousMonth())"
-          data-month-previous
-        />
-        <fold-button-icon
-          icon="chevron-right"
-          size="sm"
-          tooltip="Mois suivant"
-          [disabled]="nextMonth() === null"
-          (clicked)="showMonth(nextMonth())"
-          data-month-next
-        />
-      </div>
-    </fold-element-title>
+      title="Commandes à constater"
+      [subtitle]="countLabel()"
+      data-unconfirmed-title
+    />
 
+    <!-- Le numéro ouvre la fiche dans un panneau : la liste reste derrière
+         (décidé par Hugo le 2026-12-06). -->
     <ng-template foldCell="order" let-row>
-      <a [routerLink]="['/commandes', of(row).orderId]">{{ of(row).order.orderNumber }}</a>
+      <fold-link [attr.data-open-order]="of(row).orderId" (clicked)="openOrder(of(row).orderId)">
+        {{ of(row).order.orderNumber }}
+      </fold-link>
     </ng-template>
     <!-- L'enseigne en gras, la raison sociale dessous, puis « Voir la fiche »
            en petit (décidé par Hugo le 2026-11-30). -->

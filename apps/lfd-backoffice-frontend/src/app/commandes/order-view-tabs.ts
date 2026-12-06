@@ -1,4 +1,4 @@
-import { inject, type Signal } from '@angular/core';
+import { InjectionToken, inject, signal, type Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import type { FoldTabItem } from 'fold-ng';
@@ -44,12 +44,31 @@ export interface OrderViewTabState {
 }
 
 /**
+ * **L'onglet tenu en mémoire**, pour une fiche ouverte HORS de sa route : dans
+ * le panneau de la liste des commandes, l'adresse est celle de la liste, et
+ * l'onglet de la fiche n'a rien à y écrire. Le panneau fournit ce jeton ;
+ * `injectOrderViewTab` le préfère alors à l'adresse.
+ */
+export const ORDER_VIEW_TAB_STATE = new InjectionToken<OrderViewTabState>('ORDER_VIEW_TAB_STATE');
+
+/** Un état d'onglet en mémoire, qui s'ouvre sur « Détail ». */
+export function localOrderViewTab(): OrderViewTabState {
+  const tab = signal<OrderViewTab>('detail');
+  return { tab: tab.asReadonly(), choose: (next) => tab.set(next) };
+}
+
+/**
  * Lit l'onglet dans l'adresse (`?onglet=`), et en change en la réécrivant sans
  * ajouter d'entrée à l'historique. La page qui porte la barre et la vue qui
  * porte les panneaux lisent la MÊME adresse : un seul état, jamais deux.
- * À appeler dans un contexte d'injection.
+ * Une fiche ouverte dans un panneau lit l'état que le panneau fournit
+ * (`ORDER_VIEW_TAB_STATE`). À appeler dans un contexte d'injection.
  */
 export function injectOrderViewTab(): OrderViewTabState {
+  const local = inject(ORDER_VIEW_TAB_STATE, { optional: true });
+  if (local !== null) {
+    return local;
+  }
   const route = inject(ActivatedRoute);
   const router = inject(Router);
   const tab = toSignal(

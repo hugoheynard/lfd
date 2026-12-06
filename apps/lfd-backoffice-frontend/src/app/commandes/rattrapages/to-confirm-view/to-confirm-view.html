@@ -1,0 +1,17 @@
+<div class="tcv">
+  <app-unconfirmed-deliveries-tab
+    [search]="search()"
+    (countChange)="countChange.emit($event)"
+    (openStops)="showStops()"
+  />
+
+  <section #stops class="tcv-stops" aria-labelledby="tcv-stops-title" data-open-stops-section>
+    <fold-element-title
+      variant="title"
+      headingId="tcv-stops-title"
+      title="Arrêts ouverts"
+      subtitle="Les livraisons qui étaient sur une tournée se rattrapent par l’arrêt de leur tournée."
+    />
+    <app-open-stops-tab [search]="search()" />
+  </section>
+</div>

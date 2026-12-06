@@ -10,9 +10,10 @@ import { describe, expect, it } from 'vitest';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { NotifyService } from '../../../notify.service';
-import { AccountingAdjustmentsService } from '../../accounting-adjustments.service';
-import { HandoverAdjustmentDialog } from '../../../commandes/rattrapages/handover-adjustment-dialog/handover-adjustment-dialog';
-import { ObservedCancellationDialog } from '../../../commandes/rattrapages/observed-cancellation-dialog/observed-cancellation-dialog';
+import { AccountingAdjustmentsService } from '../../../comptabilite/accounting-adjustments.service';
+import { HandoverAdjustmentDialog } from '../handover-adjustment-dialog/handover-adjustment-dialog';
+import { ObservedCancellationDialog } from '../observed-cancellation-dialog/observed-cancellation-dialog';
+import { OrderSheetPanel } from '../order-sheet-panel/order-sheet-panel';
 import { UnconfirmedDeliveriesTab } from './unconfirmed-deliveries-tab';
 
 /**
@@ -145,8 +146,8 @@ describe('UnconfirmedDeliveriesTab', () => {
     expect(names()).toEqual(['Atelier', 'Boulangerie', 'Café']);
   });
 
-  it('s’ouvre sur le mois le plus récent ; les flèches changent de mois, grisées au bord', async () => {
-    const { fixture, page } = await render({
+  it('montre tout ce qui attend, tous mois confondus, sans flèches de mois', async () => {
+    const { page } = await render({
       lists: [
         [
           order({ orderId: 'ord_oct', orderNumber: 'CMD-OCT', serviceDay: '2026-10-28' }),
@@ -155,26 +156,44 @@ describe('UnconfirmedDeliveriesTab', () => {
       ],
       permissions: READER,
     });
-    const title = (): string =>
-      page.querySelector('[data-unconfirmed-month]')?.textContent?.trim() ?? '';
-    const button = (data: string): HTMLButtonElement | null =>
-      page.querySelector<HTMLButtonElement>(`[${data}] button`);
 
-    expect(title()).toContain('Pointage et réconciliation — novembre 2026');
+    expect(page.textContent).toContain('CMD-OCT');
     expect(page.textContent).toContain('CMD-NOV');
-    expect(page.textContent).not.toContain('CMD-OCT');
-    expect(button('data-month-next')?.disabled).toBe(true);
-    expect(button('data-month-previous')?.disabled).toBe(false);
+    expect(page.querySelector('[data-month-previous]')).toBeNull();
+    expect(page.querySelector('[data-unconfirmed-title]')?.textContent).toContain('2 commandes');
+  });
 
-    button('data-month-previous')?.click();
+  it('les colonnes suivent la liste des commandes : Pour le, Mode, Client, Commande, Total HT, Actions', async () => {
+    const { page } = await render({ lists: [[order()]], permissions: READER });
+    const headers = [...page.querySelectorAll('thead th')].map(
+      (th) => th.textContent?.trim() ?? '',
+    );
+    expect(headers).toEqual(['Pour le', 'Mode', 'Client', 'Commande', 'Total HT', 'Actions']);
+  });
+
+  it('dit son compte à la page, pour la pastille de l’onglet', async () => {
+    const { fixture } = await render({
+      lists: [[order(), order({ orderId: 'ord_2', orderNumber: 'CMD-2026-0043' })]],
+      permissions: READER,
+    });
+    const counts: number[] = [];
+    fixture.componentInstance.countChange.subscribe((count) => counts.push(count));
+    await fixture.componentInstance['load']();
+    expect(counts).toEqual([2]);
+  });
+
+  it('le numéro ouvre la fiche dans un panneau, et la table se relit à la fermeture', async () => {
+    const { fixture, page, opened } = await render({
+      lists: [[order()], []],
+      permissions: READER,
+    });
+
+    page.querySelector<HTMLButtonElement>('[data-open-order="ord_1"] button')?.click();
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(title()).toContain('octobre 2026');
-    expect(page.textContent).toContain('CMD-OCT');
-    expect(page.textContent).not.toContain('CMD-NOV');
-    expect(button('data-month-previous')?.disabled).toBe(true);
-    expect(button('data-month-next')?.disabled).toBe(false);
+    expect(opened).toEqual([{ component: OrderSheetPanel, data: { orderId: 'ord_1' } }]);
+    expect(page.textContent).not.toContain('CMD-2026-0042');
   });
 
   it('un retrait partiel dit le jour prévu du reste', async () => {
@@ -267,10 +286,10 @@ describe('UnconfirmedDeliveriesTab', () => {
     expect(page.textContent).toContain('Aucun bon à constater');
   });
 
-  it('le total commandé se dit HT', async () => {
+  it('le total se dit HT, comme dans la liste des commandes', async () => {
     const { page } = await render({ lists: [[order()]], permissions: READER });
 
-    expect(page.textContent).toContain('Total commandé HT');
+    expect(page.textContent).toContain('Total HT');
   });
 
   it('une livraison jamais mise sur une tournée s’enregistre depuis sa ligne', async () => {

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, type Provider } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
@@ -11,6 +11,8 @@ import { SitePaletteService } from '../../shared/logistics-colors/site-palette.s
 import { AdminOrdersService } from '../orders.service';
 import { OrderDraftsService } from '../order-drafts.service';
 import { OpenShopCartsService } from '../open-shop-carts.service';
+import { PermissionsStore } from '../../auth/permissions.store';
+import { AccountingAdjustmentsService } from '../../comptabilite/accounting-adjustments.service';
 import { OrdersListPage } from './orders-list-page';
 
 /**
@@ -69,9 +71,15 @@ class FakeOrders {
   }
 }
 
-async function open(url: string, orders: FakeOrders, openCarts: readonly unknown[] = []) {
+async function open(
+  url: string,
+  orders: FakeOrders,
+  openCarts: readonly unknown[] = [],
+  extra: readonly Provider[] = [],
+) {
   TestBed.configureTestingModule({
     providers: [
+      ...extra,
       provideRouter(
         [
           { path: 'commandes', component: OrdersListPage },
@@ -335,5 +343,81 @@ describe('OrdersListPage — la liste de toutes les commandes', () => {
     const orders = new FakeOrders();
     await open('/commandes?view=nimporte', orders);
     expect(orders.calls.at(-1)).toEqual({ hideCancelled: true, page: 1, limit: 50 });
+  });
+});
+
+/**
+ * Les onglets de rattrapage (`plan-rattrapages-dans-commandes.md`, lot R3) :
+ * ils n'existent qu'avec le droit de lire les rattrapages, et portent leur
+ * compte dans leur pastille.
+ */
+describe('OrdersListPage — les onglets de rattrapage', () => {
+  const adjustments = (unconfirmed: number, pending: number): Provider => ({
+    provide: AccountingAdjustmentsService,
+    useValue: {
+      unconfirmedDeliveries: () =>
+        Promise.resolve({
+          before: '2026-12-06',
+          orders: Array.from({ length: unconfirmed }, (_, index) => ({ orderId: `o${index}` })),
+        }),
+      proposals: (query: { status: string }) =>
+        Promise.resolve({ total: query.status === 'pending' ? pending : 0, proposals: [] }),
+    },
+  });
+  const allowed = (permissions: readonly string[]): Provider => ({
+    provide: PermissionsStore,
+    useValue: { can: (permission: string) => permissions.includes(permission) },
+  });
+  const tabs = (harness: RouterTestingHarness): string =>
+    root(harness).querySelector('[data-tabs="view"]')?.textContent ?? '';
+
+  it('avec le droit, « À constater » et « Rattrapages à valider » portent leur compte', async () => {
+    const harness = await open(
+      '/commandes',
+      new FakeOrders(),
+      [],
+      [adjustments(7, 2), allowed(['b2b_accounting_adjustments:read'])],
+    );
+    expect(tabs(harness)).toMatch(/À constater\s*7/);
+    expect(tabs(harness)).toMatch(/Rattrapages à valider\s*2/);
+  });
+
+  it('sans le droit, ni les onglets ni leurs lectures', async () => {
+    let reads = 0;
+    const harness = await open(
+      '/commandes',
+      new FakeOrders(),
+      [],
+      [
+        {
+          provide: AccountingAdjustmentsService,
+          useValue: {
+            unconfirmedDeliveries: () => {
+              reads += 1;
+              return Promise.resolve({ before: '', orders: [] });
+            },
+            proposals: () => {
+              reads += 1;
+              return Promise.resolve({ total: 0, proposals: [] });
+            },
+          },
+        },
+        allowed([]),
+      ],
+    );
+    expect(tabs(harness)).not.toContain('À constater');
+    expect(reads).toBe(0);
+  });
+
+  it('« À constater » ne lit pas la liste des commandes', async () => {
+    const orders = new FakeOrders();
+    const harness = await open(
+      '/commandes?view=to_confirm',
+      orders,
+      [],
+      [adjustments(0, 0), allowed(['b2b_accounting_adjustments:read'])],
+    );
+    expect(orders.calls).toEqual([]);
+    expect(root(harness).querySelector('app-to-confirm-view')).not.toBeNull();
   });
 });
