@@ -1,0 +1,31 @@
+.iht-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-lg);
+}
+
+.iht-month {
+  display: flex;
+  align-items: center;
+  gap: var(--fold-space-sm);
+}
+
+.iht-month-title {
+  margin: 0;
+}
+
+.iht-lead {
+  margin: 0;
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+}
+
+.iht-pointage {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fold-space-sm);
+}
+
+.iht-pointed {
+  color: var(--fold-color-success);
+}

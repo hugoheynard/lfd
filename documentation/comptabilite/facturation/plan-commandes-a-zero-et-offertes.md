@@ -341,6 +341,50 @@ Vérifié en lisant `closureBoard`, `ClosureBoardSource.read`,
 nouvelle liste, aucun montant facturé, aucune clôture ni aucun prélèvement
 ne change.
 
+### 2.7 Lot I — pointer les commandes d'un restaurant (conçu le 2026-12-05)
+
+Un restaurant n'a pas de clôture de facturation : sa fenêtre est le **mois
+civil de Paris**, celle du récapitulatif des BL (`restaurants-maison.md`, § 3).
+
+- **Le stockage ne change pas.** `order_pointage` ne porte que l'identifiant
+  opaque de la commande, sans payeur ni clôture (vérifié le 2026-12-05,
+  `accounting-adjustments.prisma`) : une interne s'y pointe comme un bon.
+  Aucune migration. Le dépointage (`RetractPointageHandler`, par
+  `liveOf([orderId])`) et la chute d'un pointage après un rattrapage
+  validé valent tels quels.
+- **La lecture** : un port étroit, `InHouseOrdersReader.servedBetween(du, au)`
+  — les commandes `offer_nature = 'in_house'`, pas annulées, dont le jour de
+  service tombe dans `[du, au[` (jours de Paris), remises ou non, avec le
+  restaurant (le payeur figé, sinon la société), la valeur gardée et le jour
+  de remise (`null` : pas encore remise). Il n'emprunte ni
+  `readInvoicingBase`, ni `accountOrderWhere`, ni `PointableOrdersReader`,
+  ni `OfferedOrdersReader`.
+- **La requête** `GetInHousePointageQuery(month)` → par restaurant, ses
+  commandes, chacune avec son pointage vivant, ses brouillons, sa
+  proposition qui attend et ses écarts d'acheminement (arrêt ouvert, non
+  remise) ; un compte « à pointer » par restaurant.
+- **Le geste** `PointInHouseOrdersCommand(restaurantCompanyId, month,
+orderIds, note, intentKey)`, une fois par intention : sous le verrou des
+  lignes `orders` (`OrderRowsLock`), le lot relu par le port, et refusé EN
+  ENTIER si une commande n'est pas une interne de ce restaurant dans ce mois,
+  n'est pas remise, est sur un arrêt ouvert ou attend une proposition — la
+  phrase nomme chaque commande fautive (le modèle de `pointageFaults`) ; les
+  déjà pointées ignorées.
+- **Le fait** `in_house_orders.pointed` (sujet : la société du restaurant ;
+  charge : le mois, les numéros, la note). Pas de `periodClosesAt` : aucune
+  clôture de facturation n'est en jeu.
+- **L'écran** : un onglet « Restaurants » du pointage, par mois, un
+  restaurant par carte, ses commandes avec « Pointer », « Dépointer », et les
+  gestes d'O2 (corriger le livré, complément, remplacement — pas « Constater
+  l'annulation ») ; les gestes d'acheminement après coup s'y ouvrent s'ils
+  admettent une interne, sinon le bâti le note ici sans les élargir.
+- **Rien ne touche l'argent** : aucune lecture de l'assiette, du lot, des
+  suivis de facturation, du blocage par le pointage. Un e2e le vérifie : une
+  interne pointée ne fait naître ni facture, ni ligne d'encaissement, et
+  `PointOrdersHandler` la refuse toujours (« introuvable »).
+- **Droits** : la ressource du pointage, déjà accordée (pas de ressource
+  neuve).
+
 ### 2.5 Z2 — le pointage et les clôtures
 
 Relu au bâti (2026-12-05) : **tous les lecteurs suivent déjà, par Z1**, parce
@@ -447,7 +491,7 @@ type = 380`. **Le canal** : l'émission vit dans `lafoliecoffee`
 | Z2 ✅ (2026-12-05, bâti, non déployé) | Le pointage et les clôtures suivent (§ 2.5) : aucun lecteur à changer, des tests aux trois niveaux                                                                           | API, back-office                |
 | O1 ✅ (2026-12-05, bâti, non déployé) | Les juges admettent `offered` et `in_house`, sans argent ; le complément offert                                                                                              | API                             |
 | O2 ✅ (2026-12-05, bâti, non déployé) | Les dialogues : le récapitulatif d'une offerte ou d'une interne                                                                                                              | back-office                     |
-| I                                     | Pointer les commandes d'un restaurant (§ 2.3), conçu à son ouverture                                                                                                         | API, back-office                |
+| I ✅ (2026-12-05, bâti, non déployé)  | Pointer les commandes d'un restaurant (§ 2.3, § 2.7)                                                                                                                         | API, back-office                |
 | D                                     | La doc d'état ; ce plan retiré                                                                                                                                               | doc                             |
 
 N0 précède N1 (contrat étendu avant d'être servi). N1 précède Z1 : sans lui,
@@ -751,3 +795,35 @@ d'exclusion remis à null ; le nom du CHECK des lignes.
   validée (« Mes propositions ») le dit aussi.
 - **Reste du § 16, inchangé** : le fil d'activité de la valeur réécrite
   (aucun fait), et le remplacement d'une offerte sans test d'API dédié.
+
+## 18. Ce que le bâti du lot I a appris (2026-12-05)
+
+- **Le jour de service est la date demandée** (`requested_delivery_date`) :
+  `InHouseOrdersReader.servedBetween` filtre dessus, `received_on` dit la
+  remise. Les arrêts ouverts se lisent sur la même fenêtre de jours
+  (`OpenStopOrdersReader.orderIdsServedBetween(début, fin du mois)`).
+- **Le lot se relit par le mois entier**, sous le verrou des lignes : le
+  port n'a qu'une méthode (`servedBetween`), et « interne de ce restaurant
+  dans ce mois » est exactement ce qu'il rend. Pas de `amongIds`.
+- **Les écarts sont ceux de l'acheminement seulement** — `delivery_unknown`
+  (pas remise), `open_stop`, `proposal_pending` —, réutilisant les codes et
+  les libellés du pointage par clôture ; aucun écart d'argent.
+- **Le fait** `in_house_orders.pointed` est au catalogue (`month` en chaîne
+  libre, comme le `month` des faits de la facture : un motif y casse la
+  clôture des phrases du back-office), rangé sous « comptabilité » au fil
+  d'activité (préfixe `in_house_orders.`), avec sa phrase.
+- **L'écran** est un onglet de page « Restaurants », après « Pointage » (et
+  non une troisième vue de l'onglet « Pointage », qui est par entité
+  émettrice) : un mois, un restaurant par carte, « Pointer »,
+  « Dépointer » (route commune) et les trois gestes du livré.
+- **Les gestes d'acheminement après coup** (`record-handover-after-the-fact`,
+  `resolve-stop-after-the-fact`) n'ont aucun juge de régime : ils admettent
+  une interne (vérifié le 2026-12-05 en lisant
+  `AttestingHandoverAdjustmentDesk` et `ResolvingStopAdjustmentDesk`). Ils ne
+  s'ouvrent pas encore depuis l'onglet « Restaurants » : leurs dialogues
+  vivent dans « À constater » et « Arrêts ouverts ». À brancher si Hugo le
+  veut.
+- **Aucune migration** ; aucune lecture de l'assiette, du lot ni des suivis
+  de facturation. L'e2e `in-house-orders-pointage` vérifie qu'une interne
+  pointée ne fait naître ni facture ni ligne d'encaissement, et que
+  `PointOrdersHandler` la refuse (« dans aucune facture à venir »).

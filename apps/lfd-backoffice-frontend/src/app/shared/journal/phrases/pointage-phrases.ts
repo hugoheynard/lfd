@@ -54,6 +54,34 @@ const pointed: Phrase = (fact) => {
   );
 };
 
+const RESTAURANT: Noun = { the: 'du restaurant', a: 'd’un restaurant' };
+
+/**
+ * « … a pointé 2 commande(s) du restaurant « X » pour le mois 2026-03 : ORD-1,
+ * ORD-2 » — le pointage d'un restaurant, sans clôture de facturation (plan
+ * `plan-commandes-a-zero-et-offertes.md`, § 2.7).
+ */
+const inHousePointed: Phrase = (fact) => {
+  const orders = strings(fact.payload['orders']);
+  const note = optional(fact.payload['note']);
+  const month = optional(fact.payload['month']);
+  const label = subjectLabelOf(fact);
+  return byActor(
+    fact,
+    [
+      text('a pointé '),
+      value(`${String(orders.length)} commande(s)`),
+      ...(label === null
+        ? [text(` ${RESTAURANT.a}`)]
+        : [text(` ${RESTAURANT.the} « `), subject(fact, label), text(' »')]),
+      ...(month === null ? [] : [text(' pour le mois '), value(month)]),
+      ...(orders.length === 0 ? [] : [text(' : '), name(orders.join(', '))]),
+      ...(note === null ? [] : [text(' — « '), name(note), text(' »')]),
+    ],
+    ['subjectLabel', 'month', 'orders', 'note'],
+  );
+};
+
 /** « … a retiré le pointage du bon « ORD-1 » (dépointé à la main) ». */
 const retracted: Phrase = (fact) => {
   const label = subjectLabelOf(fact);
@@ -88,5 +116,6 @@ const holdSet: Phrase = (fact) =>
 export const POINTAGE_PHRASES = {
   'order_pointage.pointed': pointed,
   'order_pointage.retracted': retracted,
+  'in_house_orders.pointed': inHousePointed,
   'accounting_settings.pointage_hold_set': holdSet,
 } as const satisfies Partial<Record<JournalFactType, Phrase>>;

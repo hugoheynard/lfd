@@ -45,6 +45,12 @@
       }
     </fold-tab-panel>
 
+    <fold-tab-panel [tabs]="bar" key="restaurants">
+      @if (tab() === 'restaurants') {
+        <app-in-house-tab [search]="search()" />
+      }
+    </fold-tab-panel>
+
     <fold-tab-panel [tabs]="bar" key="to-approve">
       @if (tab() === 'to-approve') {
         <app-proposals-to-approve-tab [search]="search()" (countChange)="awaiting.set($event)" />

@@ -368,6 +368,22 @@ export const ACCOUNTING_FACTS = {
     }),
   ),
   /**
+   * Des commandes internes d'un restaurant pointées en un geste, pour un
+   * mois civil de Paris (`plan-commandes-a-zero-et-offertes.md`, § 2.7).
+   * Sujet : la société du restaurant. Aucune clôture de facturation en jeu.
+   * `orders` : les références pointées par ce geste, jamais celles qui
+   * l'étaient déjà.
+   */
+  "in_house_orders.pointed": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      /** `AAAA-MM`, mois civil de Paris — l'écriture que la commande a jugée. */
+      month: z.string().min(1),
+      orders: z.array(z.string().min(1)).min(1),
+      note: z.string(),
+    }),
+  ),
+  /**
    * Le pointage d'un bon ne vaut plus. Sujet : la commande. `cause` : dépointé
    * à la main (`staff`), rattrapé après pointage (`adjusted`), ou son solde
    * corrigé après pointage (`settlement_corrected`).

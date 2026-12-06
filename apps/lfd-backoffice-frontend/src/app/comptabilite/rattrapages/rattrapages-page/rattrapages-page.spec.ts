@@ -19,8 +19,8 @@ import { RattrapagesPage, tabOfParam } from './rattrapages-page';
  * La page porte son titre et ouvre sur « À constater », qui lit sa liste ;
  * « Pointage » s'ouvre par date (le jour et son mini calendrier), ou par
  * clôture avec `?vue=cloture` ; « Par l'arrêt de sa tournée » ouvre « Arrêts
- * ouverts », qui lit la sienne — et seulement alors. « À valider » vient
- * après « Pointage », suivi de « Mes propositions » ; son compteur n'est lu
+ * ouverts », qui lit la sienne — et seulement alors. « Restaurants » suit
+ * « Pointage » ; « À valider » vient ensuite, suivi de « Mes propositions » ; son compteur n'est lu
  * que pour qui peut valider, et l'onglet le tient à jour à chaque lecture.
  */
 describe('RattrapagesPage', () => {
@@ -226,6 +226,7 @@ describe('RattrapagesPage', () => {
     expect(labels).toEqual([
       'À constater',
       'Pointage',
+      'Restaurants',
       'À valider',
       'Mes propositions',
       'Arrêts ouverts',

@@ -22,6 +22,7 @@ import { parisToday } from '../../../shared/paris-today';
 import { AccountingAdjustmentsService } from '../../accounting-adjustments.service';
 import { ClosuresTab, type PointageMode } from '../closures-tab/closures-tab';
 import { FlowRateCard } from '../flow-rate-card/flow-rate-card';
+import { InHouseTab } from '../in-house-tab/in-house-tab';
 import { MyProposalsTab } from '../my-proposals-tab/my-proposals-tab';
 import { OpenStopsTab } from '../open-stops-tab/open-stops-tab';
 import { ProposalsToApproveTab } from '../proposals-to-approve-tab/proposals-to-approve-tab';
@@ -30,11 +31,12 @@ import { UnconfirmedDeliveriesTab } from '../unconfirmed-deliveries-tab/unconfir
 /**
  * Les onglets de la page, dans l'ordre décidé par Hugo le 2026-11-30 : les
  * bons servis à constater d'abord (l'onglet par défaut), le pointage et ce
- * qui reste à y pointer, les propositions à valider et celles de l'appelant,
+ * qui reste à y pointer, le pointage des restaurants à part (plan
+ * `plan-commandes-a-zero-et-offertes.md`, § 2.7), les propositions à valider et celles de l'appelant,
  * les arrêts sans sort des tournées parties, puis les statistiques.
  */
 export type AdjustmentsTab =
-  'to-confirm' | 'closures' | 'to-approve' | 'mine' | 'open-stops' | 'statistics';
+  'to-confirm' | 'closures' | 'restaurants' | 'to-approve' | 'mine' | 'open-stops' | 'statistics';
 
 /**
  * L'onglet tel que l'adresse le nomme (`?onglet=clotures`) : un rechargement
@@ -44,6 +46,7 @@ export type AdjustmentsTab =
 const TAB_PARAMS: Readonly<Record<AdjustmentsTab, string>> = {
   'to-confirm': 'a-constater',
   closures: 'clotures',
+  restaurants: 'restaurants',
   'to-approve': 'a-valider',
   mine: 'mes-propositions',
   'open-stops': 'arrets-ouverts',
@@ -96,6 +99,7 @@ export function dayOfParam(param: string | undefined): string {
     FoldSearchComponent,
     FoldTabPanelComponent,
     FoldTabsComponent,
+    InHouseTab,
     MyProposalsTab,
     OpenStopsTab,
     ProposalsToApproveTab,
@@ -178,6 +182,7 @@ export class RattrapagesPage {
     return [
       { key: 'to-confirm', label: 'À constater' },
       { key: 'closures', label: 'Pointage' },
+      { key: 'restaurants', label: 'Restaurants' },
       { key: 'to-approve', label: 'À valider', badge: awaiting === 0 ? null : awaiting },
       { key: 'mine', label: 'Mes propositions' },
       { key: 'open-stops', label: 'Arrêts ouverts' },

@@ -1,0 +1,158 @@
+<div class="iht-list">
+  <div class="iht-month">
+    <fold-button-icon
+      icon="chevron-left"
+      size="sm"
+      tooltip="Mois précédent"
+      (clicked)="step(-1)"
+      data-month-previous
+    />
+    <h2 class="iht-month-title" data-month-title>{{ title() }}</h2>
+    <fold-button-icon
+      icon="chevron-right"
+      size="sm"
+      tooltip="Mois suivant"
+      (clicked)="step(1)"
+      data-month-next
+    />
+  </div>
+  <p class="iht-lead">
+    Les commandes de nos restaurants, par mois de service. Pointer, c’est constater que ce qui est
+    parti est parti : aucune facture ni prélèvement ne suit.
+  </p>
+
+  @if (loadError(); as message) {
+    <fold-empty-state
+      tone="alert"
+      title="Impossible de lire le pointage des restaurants"
+      [subtitle]="message"
+    >
+      <button foldButton type="button" (click)="load()">Réessayer</button>
+    </fold-empty-state>
+  } @else if (view() === null) {
+    <fold-loading message="Lecture des commandes des restaurants…" />
+  } @else if (cards().length === 0) {
+    <fold-empty-state
+      title="Aucune commande de restaurant ce mois-ci"
+      subtitle="Seules les commandes internes servies dans le mois apparaissent ici."
+    >
+      <fold-icon empty-icon name="company" />
+    </fold-empty-state>
+  } @else {
+    @for (card of cards(); track card.restaurant.companyId) {
+      <fold-card [attr.data-restaurant]="card.restaurant.companyId">
+        <fold-element-title
+          cardHeader
+          variant="title"
+          [title]="card.title"
+          [subtitle]="card.subtitle"
+        >
+          @if (canPoint() && card.pointable.length > 1) {
+            <button
+              titleAction
+              foldButton
+              size="sm"
+              emphasis="outline"
+              type="button"
+              [disabled]="busy() !== null"
+              [attr.data-point-restaurant]="card.restaurant.companyId"
+              (click)="point(card, card.pointable, card.restaurant.companyId)"
+            >
+              {{
+                busy() === card.restaurant.companyId
+                  ? 'Pointage…'
+                  : 'Pointer les ' + card.pointable.length + ' commandes'
+              }}
+            </button>
+          }
+        </fold-element-title>
+
+        <fold-data-table
+          caption="Les commandes de ce restaurant"
+          density="compact"
+          narrowLayout="cards"
+          [columns]="columns"
+          [rows]="card.lines"
+          [rowKey]="lineKey"
+          [attr.data-restaurant-orders]="card.restaurant.companyId"
+        >
+          <ng-template foldCell="served" let-o>{{ line(o).served }}</ng-template>
+          <ng-template foldCell="received" let-o>{{ line(o).received }}</ng-template>
+          <ng-template foldCell="order" let-o>
+            <a [routerLink]="['/commandes', line(o).orderId]">{{ line(o).orderNumber }}</a>
+            @if (line(o).site; as site) {
+              <fold-badge variant="neutral" [content]="'Sous-compte ' + site" />
+            }
+            @for (mark of line(o).draftMarks; track mark) {
+              <fold-badge
+                [content]="mark"
+                variant="warning"
+                [attr.data-order-draft]="line(o).orderId"
+              />
+            }
+          </ng-template>
+          <ng-template foldCell="value" let-o>{{ line(o).value }}</ng-template>
+          <ng-template foldCell="gaps" let-o>{{
+            line(o).gaps.length === 0 ? '—' : line(o).gaps.join(' · ')
+          }}</ng-template>
+          <ng-template foldCell="pointage" let-o>
+            <span class="iht-pointage">
+              @if (line(o).pointed) {
+                <fold-icon
+                  name="check"
+                  class="iht-pointed"
+                  aria-label="Pointée"
+                  [attr.data-order-pointed]="line(o).orderId"
+                />
+              } @else {
+                <fold-badge
+                  content="À pointer"
+                  variant="warning"
+                  [attr.data-order-to-point]="line(o).orderId"
+                />
+              }
+              @if (canPoint()) {
+                @if (line(o).pointable) {
+                  <button
+                    foldButton
+                    size="sm"
+                    emphasis="soft"
+                    type="button"
+                    [disabled]="busy() !== null"
+                    [attr.data-point-order]="line(o).orderId"
+                    (click)="point(card, [line(o)], line(o).orderId)"
+                  >
+                    {{ busy() === line(o).orderId ? 'Pointage…' : 'Pointer' }}
+                  </button>
+                } @else if (line(o).pointed) {
+                  <button
+                    foldButton
+                    size="sm"
+                    emphasis="outline"
+                    intent="neutral"
+                    type="button"
+                    [disabled]="busy() !== null"
+                    [attr.data-retract-order]="line(o).orderId"
+                    (click)="retract(line(o))"
+                  >
+                    {{ busy() === line(o).orderId ? 'Un instant…' : 'Dépointer' }}
+                  </button>
+                }
+              }
+            </span>
+          </ng-template>
+          <ng-template foldCell="actions" let-o>
+            <app-order-adjustment-gestures
+              [order]="line(o).order"
+              [payerName]="card.restaurant.legalName"
+              [siblings]="[]"
+              [disabled]="busy() !== null"
+              [deliveredOnly]="true"
+              (proposed)="onProposed()"
+            />
+          </ng-template>
+        </fold-data-table>
+      </fold-card>
+    }
+  }
+</div>

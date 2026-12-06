@@ -288,6 +288,9 @@ const PREFIXES: Readonly<Record<ActivityModule, readonly string[]>> = {
     // Le pointage d'une commande avant sa facture, posé et retiré sous
     // `b2b_accounting_adjustments` (`le-pointage-et-les-rattrapages.md`).
     "order_pointage.",
+    // Le pointage des commandes d'un restaurant, sous le même droit
+    // (`plan-commandes-a-zero-et-offertes.md`, § 2.7).
+    "in_house_orders.",
     // La validation à deux des rattrapages d'argent : proposée, validée,
     // refusée, retirée, échouée (`le-pointage-et-les-rattrapages.md`).
     "accounting_adjustment_proposal.",

@@ -63,6 +63,11 @@ import { WithoutMoneyRegimesReader } from "./domain/ports/without-money-regimes.
 import { PrismaOfferedOrdersReader } from "./infrastructure/prisma-offered-orders.reader.js";
 import { PrismaWithoutMoneyRegimesReader } from "./infrastructure/prisma-without-money-regimes.reader.js";
 import { OfferedAtClosures } from "./application/services/offered-at-closures.js";
+import { PointInHouseOrdersHandler } from "./application/commands/point-in-house-orders.handler.js";
+import { GetInHousePointageHandler } from "./application/queries/get-in-house-pointage.handler.js";
+import { InHouseOrdersReader } from "./domain/ports/in-house-orders.reader.js";
+import { PrismaInHouseOrdersReader } from "./infrastructure/prisma-in-house-orders.reader.js";
+import { AdminInHousePointageController } from "./http/admin-in-house-pointage.controller.js";
 import { FlowRateReader } from "./domain/ports/flow-rate.reader.js";
 import { LivePointagesReader } from "./domain/ports/live-pointages.reader.js";
 import { PayerTradeNamesReader } from "./domain/ports/payer-trade-names.reader.js";
@@ -147,6 +152,11 @@ export const ACCOUNTING_ADJUSTMENTS_PROVIDERS: readonly Provider[] = [
   OfferedAtClosures,
   PointageClosuresReading,
   PointOrdersHandler,
+  // Le pointage des restaurants (plan `plan-commandes-a-zero-et-offertes.md`,
+  // § 2.7) : sa lecture, sa vue et son geste, à part de l'assiette.
+  { provide: InHouseOrdersReader, useClass: PrismaInHouseOrdersReader },
+  GetInHousePointageHandler,
+  PointInHouseOrdersHandler,
   RetractPointageHandler,
   SetPointageHoldHandler,
   GetPointageHoldHandler,
@@ -203,6 +213,7 @@ export const ACCOUNTING_ADJUSTMENTS_PROVIDERS: readonly Provider[] = [
 export const ACCOUNTING_ADJUSTMENTS_CONTROLLERS: readonly Type[] = [
   AdminAccountingAdjustmentsController,
   AdminAccountingPointageController,
+  AdminInHousePointageController,
   AdminPointageHoldController,
   AdminAdjustmentProposalsController,
   AdminDeliveredCorrectionController,
