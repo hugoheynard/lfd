@@ -180,12 +180,16 @@ section qui déborde dit « (1/2) », « (2/2) » dans son titre. L'ordre :
      commande passée quand elle existait ;
    - une consigne **changée après l'arrêt** ne change pas le dossier figé ;
      les commandes qu'un retirage ajoute la lisent au moment du retirage ;
-   - la commande doit être **rattachée à une adresse du carnet**
-     (`orders.delivery_address_id`). Une adresse libre n'en a pas, et les
-     commandes passées sans personne — panier récurrent, colonne planifiée
-     (`unattended-order-placement.ts`) — recopient l'adresse sans s'y
-     rattacher : elles ne portent **pas** la récupération de contenant
-     (vérifié le 2026-12-06). Non tranché.
+   - une livraison **rattachée à une adresse du carnet**
+     (`orders.delivery_address_id`) prend la consigne de cette adresse.
+     Une livraison qui ne l'est pas — les commandes passées sans personne,
+     panier récurrent ou colonne planifiée, recopient l'adresse sans s'y
+     rattacher (`unattended-order-placement.ts`) — la retrouve dans le carnet
+     de **sa** société, par les lignes postales (rue, code postal, ville,
+     sans casse ni espaces de bord :
+     `apps/lfd-api/src/lafoliecoffee/orders/infrastructure/carnet-crates.ts`).
+     Deux adresses du même carnet aux mêmes lignes : aucune consigne plutôt
+     qu'une devinée. Une adresse libre, hors carnet, n'en porte jamais.
 
 La fiche d'atelier (« ORD-… // Fiche de préparation », clé
 `fiche-atelier-v2.pdf`) et le compte à produire (clé

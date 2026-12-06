@@ -1,3 +1,4 @@
+import { CarnetCrates } from "../carnet-crates.js";
 import { sourcedDayOrderOf, type DayOrderRow } from "../prisma-day-orders.source.js";
 
 /** Une commande de retrait, sans société, sans adresse ni consigne. */
@@ -10,6 +11,7 @@ const ROW: DayOrderRow = {
   deliveryAddressSnapshot: null,
   note: "",
   externalOrderNumber: null,
+  companyId: null,
   deliveryAddress: null,
   fromSubscriptionId: null,
   placedByStaffId: null,
@@ -79,5 +81,60 @@ describe("sourcedDayOrderOf — la récupération de contenant figée au bon", (
     expect(
       sourcedDayOrderOf({ ...ROW, deliveryAddress: CRATE }).order.sheetDetails?.crate,
     ).toBeNull();
+  });
+});
+
+/**
+ * Une livraison passée sans personne (panier récurrent, colonne planifiée)
+ * recopie l'adresse sans s'y rattacher : la consigne se retrouve au carnet de
+ * sa société, par les lignes postales.
+ */
+describe("sourcedDayOrderOf — la récupération de contenant d'une livraison sans adresse rattachée", () => {
+  const SNAPSHOT = {
+    label: "Siège",
+    ligne1: "3 rue du Four",
+    ligne2: "",
+    codePostal: "73320",
+    ville: "Tignes",
+    pays: "FR",
+  };
+  const RECURRING: DayOrderRow = {
+    ...ROW,
+    fulfillmentMethod: "delivery",
+    companyId: "cmp_1",
+    deliveryAddress: null,
+    deliveryAddressSnapshot: SNAPSHOT,
+  };
+  const CARNET_ROW = {
+    companyId: "cmp_1",
+    ligne1: "3 Rue du Four ",
+    codePostal: "73320",
+    ville: "TIGNES",
+    cratePickupMode: "deadline",
+    cratePickupTime: "18:00",
+    cratePickupEnd: null,
+    cratePickupDay: "same_day",
+  };
+
+  it("retrouve la consigne de l'adresse du carnet aux mêmes lignes, sans casse ni espaces", () => {
+    const sourced = sourcedDayOrderOf(RECURRING, new CarnetCrates([CARNET_ROW]));
+    expect(sourced.order.sheetDetails?.crate).toEqual({
+      mode: "deadline",
+      pickupTime: "18:00",
+      pickupEnd: null,
+      pickupDay: "same_day",
+    });
+  });
+
+  it("deux adresses du carnet aux mêmes lignes : aucune consigne plutôt qu'une devinée", () => {
+    const other = { ...CARNET_ROW, cratePickupMode: "fixed", cratePickupTime: "09:00" };
+    const sourced = sourcedDayOrderOf(RECURRING, new CarnetCrates([CARNET_ROW, other]));
+    expect(sourced.order.sheetDetails?.crate).toBeNull();
+  });
+
+  it("ne lit jamais le carnet d'une autre société", () => {
+    const elsewhere = { ...CARNET_ROW, companyId: "cmp_2" };
+    const sourced = sourcedDayOrderOf(RECURRING, new CarnetCrates([elsewhere]));
+    expect(sourced.order.sheetDetails?.crate).toBeNull();
   });
 });
