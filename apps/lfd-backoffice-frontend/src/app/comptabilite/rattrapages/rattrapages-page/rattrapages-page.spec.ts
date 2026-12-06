@@ -12,7 +12,7 @@ import {
   type AdjustmentProposalsRequest,
 } from '../../accounting-adjustments.service';
 import { LegalEntitiesService } from '../../legal-entities.service';
-import { FlowRateCurve } from '../flow-rate-curve/flow-rate-curve';
+import { FlowRateCurve } from '../../../commandes/rattrapages/flow-rate-curve/flow-rate-curve';
 import { RattrapagesPage, tabOfRoute } from './rattrapages-page';
 
 /**

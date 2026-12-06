@@ -7,8 +7,8 @@ import {
   proposal,
   SUBSTITUTION_ACT,
   SUPPLEMENT_ACT,
-} from './__tests__/adjustment-proposal-fixture';
-import { euros } from './invoice-dossier-format';
+} from '../../comptabilite/__tests__/adjustment-proposal-fixture';
+import { euros } from '../../comptabilite/invoice-dossier-format';
 import {
   executingSentence,
   fateSentence,

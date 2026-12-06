@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { FoldElementTitleComponent } from 'fold-ng';
 
-import { OpenStopsTab } from '../../../comptabilite/rattrapages/open-stops-tab/open-stops-tab';
+import { OpenStopsTab } from '../open-stops-tab/open-stops-tab';
 import { UnconfirmedDeliveriesTab } from '../unconfirmed-deliveries-tab/unconfirmed-deliveries-tab';
 
 /**

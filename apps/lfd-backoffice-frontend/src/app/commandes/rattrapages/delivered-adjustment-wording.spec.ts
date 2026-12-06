@@ -7,7 +7,7 @@ import {
   ORIGIN_PLACED_AT,
   SUBSTITUTION_ACT,
   SUPPLEMENT_ACT,
-} from './__tests__/adjustment-proposal-fixture';
+} from '../../comptabilite/__tests__/adjustment-proposal-fixture';
 import {
   billableChange,
   ceilingSentence,
@@ -23,7 +23,7 @@ import {
   unitPriceLabel,
   vatLabel,
 } from './delivered-adjustment-wording';
-import { euros } from './invoice-dossier-format';
+import { euros } from '../../comptabilite/invoice-dossier-format';
 
 /**
  * Les mots des trois rattrapages du livré : chaque motif se propose, le prix

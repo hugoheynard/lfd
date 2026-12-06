@@ -10,13 +10,13 @@ import { NotifyService } from '../../../notify.service';
 import {
   AccountingAdjustmentsService,
   type AdjustmentProposalsRequest,
-} from '../../accounting-adjustments.service';
+} from '../../../comptabilite/accounting-adjustments.service';
 import {
   CORRECTION_ACT,
   proposal,
   proposalsPage,
   SUBSTITUTION_ACT,
-} from '../../__tests__/adjustment-proposal-fixture';
+} from '../../../comptabilite/__tests__/adjustment-proposal-fixture';
 import { MyProposalsTab } from './my-proposals-tab';
 
 /**

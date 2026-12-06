@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { PermissionsStore } from '../../auth/permissions.store';
 import { parisToday } from '../../shared/paris-today';
 import { AccountingAdjustmentsService } from '../accounting-adjustments.service';
-import { flowRatePeriodBounds } from '../flow-rate-wording';
+import { flowRatePeriodBounds } from '../../commandes/rattrapages/flow-rate-wording';
 import { FlowRateTile } from './flow-rate-tile';
 
 /**

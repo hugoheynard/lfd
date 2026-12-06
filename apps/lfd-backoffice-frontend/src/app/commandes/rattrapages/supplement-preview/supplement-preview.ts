@@ -16,7 +16,7 @@ import {
   replayedDiscountSentence,
   unitPriceLabel,
   vatLabel,
-} from '../../../comptabilite/delivered-adjustment-wording';
+} from '../delivered-adjustment-wording';
 import { euros } from '../../../comptabilite/invoice-dossier-format';
 
 const COLUMNS: readonly FoldTableColumn<DeliveredSupplementLineView>[] = [

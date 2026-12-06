@@ -26,8 +26,8 @@ import {
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { NotifyService } from '../../../notify.service';
 import { GestureIntents } from '../../../shared/gesture-intents';
-import { AccountingAdjustmentsService } from '../../accounting-adjustments.service';
-import { fateSentence } from '../../adjustment-proposal-wording';
+import { AccountingAdjustmentsService } from '../../../comptabilite/accounting-adjustments.service';
+import { fateSentence } from '../adjustment-proposal-wording';
 import { ProposalCard } from '../proposal-card/proposal-card';
 
 /** Le paginator parle anglais par défaut ; cet écran, non. */

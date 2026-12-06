@@ -14,7 +14,7 @@ import {
   gestureLabel,
   rateLabel,
   reasonLabel,
-} from '../../flow-rate-wording';
+} from '../flow-rate-wording';
 
 /** Une ligne « combien de gestes, sur combien de commandes ». */
 interface GestureRow {

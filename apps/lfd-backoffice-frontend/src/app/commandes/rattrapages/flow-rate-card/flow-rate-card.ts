@@ -14,7 +14,7 @@ import {
 import { httpErrorMessage } from '@lfd/endpoints';
 
 import { parisToday } from '../../../shared/paris-today';
-import { AccountingAdjustmentsService } from '../../accounting-adjustments.service';
+import { AccountingAdjustmentsService } from '../../../comptabilite/accounting-adjustments.service';
 import {
   countedDaysLabel,
   countsLine,
@@ -24,7 +24,7 @@ import {
   rateLabel,
   unmeasuredSentence,
   type FlowRatePeriod,
-} from '../../flow-rate-wording';
+} from '../flow-rate-wording';
 import { FlowRateCurve } from '../flow-rate-curve/flow-rate-curve';
 import { FlowRateDetail } from '../flow-rate-detail/flow-rate-detail';
 

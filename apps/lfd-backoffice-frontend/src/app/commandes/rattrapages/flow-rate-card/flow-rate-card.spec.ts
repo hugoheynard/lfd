@@ -6,8 +6,8 @@ import { FoldListboxComponent } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 
 import { parisToday } from '../../../shared/paris-today';
-import { AccountingAdjustmentsService } from '../../accounting-adjustments.service';
-import { flowRatePeriodBounds, type FlowRatePeriod } from '../../flow-rate-wording';
+import { AccountingAdjustmentsService } from '../../../comptabilite/accounting-adjustments.service';
+import { flowRatePeriodBounds, type FlowRatePeriod } from '../flow-rate-wording';
 import { FlowRateCurve } from '../flow-rate-curve/flow-rate-curve';
 import { FlowRateCard } from './flow-rate-card';
 

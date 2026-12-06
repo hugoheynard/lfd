@@ -51,7 +51,7 @@ import { AccountingAdjustmentsService } from '../../../comptabilite/accounting-a
 import { AdjustmentDraftSession } from '../adjustment-draft-session';
 import { ADJUSTMENT_PAUSES } from '../adjustment-pauses';
 import { AdjustmentReasonDraft } from '../adjustment-reason-draft';
-import { PROPOSAL_GESTURE_WORDS } from '../../../comptabilite/adjustment-proposal-wording';
+import { PROPOSAL_GESTURE_WORDS } from '../adjustment-proposal-wording';
 import {
   billableChange,
   quantityFieldLabel,
@@ -59,7 +59,7 @@ import {
   SUBSTITUTION_PRICING_LABELS,
   SUBSTITUTION_PRICING_OPTIONS,
   SUBSTITUTION_REASON_OPTIONS,
-} from '../../../comptabilite/delivered-adjustment-wording';
+} from '../delivered-adjustment-wording';
 import type { DeliveredGestureDialogData } from '../delivered-gesture';
 import type { HandedOverNote } from '../handed-over-note';
 import { HandedOverNoteService } from '../handed-over-note.service';
@@ -75,7 +75,7 @@ import {
   type SubstitutionInputState,
   type SubstitutionLineInput,
 } from '../substitution-lines';
-import { WITHOUT_MONEY_GUARDS } from '../../../comptabilite/without-money-wording';
+import { WITHOUT_MONEY_GUARDS } from '../without-money-wording';
 import { SupplementPreview } from '../supplement-preview/supplement-preview';
 import { WithoutMoneyRecap } from '../without-money-recap/without-money-recap';
 

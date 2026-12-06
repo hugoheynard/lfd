@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { FoldPanelBodyComponent, FoldPanelHeaderComponent, FoldPanelHostService } from 'fold-ng';
 
-import { FlowRateCard } from '../../../comptabilite/rattrapages/flow-rate-card/flow-rate-card';
+import { FlowRateCard } from '../flow-rate-card/flow-rate-card';
 
 /**
  * **Passées par le flux, dans un panneau** : le taux de commandes dont le

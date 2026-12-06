@@ -37,13 +37,13 @@ import { httpErrorMessage } from '@lfd/endpoints';
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { roundLabel } from '../../../livraison/delivery-rounds';
 import { NotifyService } from '../../../notify.service';
-import { AccountingAdjustmentsService } from '../../accounting-adjustments.service';
-import { clockLabel } from '../../handover-adjustment-wording';
-import { day } from '../../invoice-dossier-format';
+import { AccountingAdjustmentsService } from '../../../comptabilite/accounting-adjustments.service';
+import { clockLabel } from '../../../comptabilite/handover-adjustment-wording';
+import { day } from '../../../comptabilite/invoice-dossier-format';
 import {
   StopAdjustmentDialog,
   type StopAdjustmentDialogData,
-} from '../../../commandes/rattrapages/stop-adjustment-dialog/stop-adjustment-dialog';
+} from '../stop-adjustment-dialog/stop-adjustment-dialog';
 
 const COLUMNS: readonly FoldTableColumn[] = [
   { key: 'round', label: 'Tournée' },

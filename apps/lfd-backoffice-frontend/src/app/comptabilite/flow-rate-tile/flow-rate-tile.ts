@@ -20,7 +20,7 @@ import {
   measuredSinceLabel,
   rateLabel,
   unmeasuredSentence,
-} from '../flow-rate-wording';
+} from '../../commandes/rattrapages/flow-rate-wording';
 import { openFlowRate } from '../../commandes/rattrapages/flow-rate-panel/flow-rate-panel';
 
 /**

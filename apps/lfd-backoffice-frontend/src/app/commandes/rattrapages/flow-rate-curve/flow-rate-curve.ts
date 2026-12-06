@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import type { FlowRateWeekView } from '@lfd/backoffice-contracts';
 
 import { Chart, type ChartOption } from '../../../shared/chart/chart';
-import { flowRateCurveOption, weekSentence } from '../../flow-rate-chart';
+import { flowRateCurveOption, weekSentence } from '../flow-rate-chart';
 
 /**
  * **La courbe des douze semaines** du taux de commandes passées par le flux

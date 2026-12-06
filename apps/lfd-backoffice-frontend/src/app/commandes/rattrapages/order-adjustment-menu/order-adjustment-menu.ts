@@ -25,7 +25,7 @@ import {
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { NotifyService } from '../../../notify.service';
 import { AccountingAdjustmentsService } from '../../../comptabilite/accounting-adjustments.service';
-import { ProposalCard } from '../../../comptabilite/rattrapages/proposal-card/proposal-card';
+import { ProposalCard } from '../proposal-card/proposal-card';
 import { DeliveredCorrectionDialog } from '../delivered-correction-dialog/delivered-correction-dialog';
 import type { DeliveredGestureDialogData } from '../delivered-gesture';
 import { DeliveredSupplementDialog } from '../delivered-supplement-dialog/delivered-supplement-dialog';

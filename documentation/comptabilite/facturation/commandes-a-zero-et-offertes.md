@@ -217,7 +217,7 @@ comme d'un autre. Éprouvé par `pointage-batch.spec.ts`,
 - `AdjustmentProposalView.withoutMoney` se lit à la liste
   (`WithoutMoneyRegimesReader`), pas figé dans la proposition. La carte, la
   confirmation de validation et « Mes propositions » disent « sans argent ».
-- Front : `comptabilite/without-money-wording.ts`,
+- Front : `commandes/rattrapages/without-money-wording.ts`,
   `rattrapages/without-money-recap/`.
 
 ## 7. L'offerte au pointage, sous son client

@@ -21,7 +21,7 @@ import {
 } from '@lfd/backoffice-contracts';
 import type { FoldSelectOption } from 'fold-ng';
 
-import { civilDayLabel } from './handover-adjustment-wording';
+import { civilDayLabel } from '../../comptabilite/handover-adjustment-wording';
 
 /** Les périodes que l'écran propose. */
 export type FlowRatePeriod = 'this-month' | 'last-month' | 'twelve-weeks';

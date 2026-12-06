@@ -34,7 +34,7 @@ import {
   seenBefore,
   workshopStageSentence,
   type ClosablePreview,
-} from '../../../comptabilite/adjustment-proposal-wording';
+} from '../adjustment-proposal-wording';
 
 /** Un autre bon du même payeur, qu'un doublon peut nommer comme la commande gardée. */
 export interface KeptOrderChoice {

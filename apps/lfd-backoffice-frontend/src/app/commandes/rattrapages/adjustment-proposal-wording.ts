@@ -28,8 +28,8 @@ import {
 } from '@lfd/contracts';
 import type { FoldBadgeVariant, FoldSelectOption } from 'fold-ng';
 
-import { parisMomentLabel } from './handover-adjustment-wording';
-import { euros } from './invoice-dossier-format';
+import { parisMomentLabel } from '../../comptabilite/handover-adjustment-wording';
+import { euros } from '../../comptabilite/invoice-dossier-format';
 
 /** Les causes, dans l'ordre du contrat, comme la liste du dialogue les propose. */
 export const OBSERVED_CANCELLATION_CAUSE_OPTIONS: readonly FoldSelectOption<ObservedCancellationCause>[] =

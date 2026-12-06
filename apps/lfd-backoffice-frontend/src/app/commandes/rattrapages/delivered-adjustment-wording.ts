@@ -33,8 +33,8 @@ import {
 } from '@lfd/contracts';
 import type { FoldSelectOption } from 'fold-ng';
 
-import { civilDayLabel } from './handover-adjustment-wording';
-import { euros } from './invoice-dossier-format';
+import { civilDayLabel } from '../../comptabilite/handover-adjustment-wording';
+import { euros } from '../../comptabilite/invoice-dossier-format';
 
 /** Les motifs d'un livré corrigé, dans l'ordre du contrat. */
 export const DELIVERED_CORRECTION_REASON_OPTIONS: readonly FoldSelectOption<DeliveredCorrectionReasonCode>[] =

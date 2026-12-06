@@ -11,7 +11,7 @@ import {
   type FoldSelectOption,
 } from 'fold-ng';
 
-import { SALE_UNIT_OPTIONS } from '../../../comptabilite/delivered-adjustment-wording';
+import { SALE_UNIT_OPTIONS } from '../delivered-adjustment-wording';
 import type { SupplementLineInput } from '../supplement-lines';
 
 /** Où en est le catalogue où l'on cherche l'article. */

@@ -12,14 +12,14 @@ import { NotifyService } from '../../../notify.service';
 import {
   AccountingAdjustmentsService,
   type AdjustmentProposalsRequest,
-} from '../../accounting-adjustments.service';
+} from '../../../comptabilite/accounting-adjustments.service';
 import {
   CORRECTION_ACT,
   proposal,
   proposalsPage,
   SUPPLEMENT_ACT,
-} from '../../__tests__/adjustment-proposal-fixture';
-import { RejectProposalDialog } from '../../../commandes/rattrapages/reject-proposal-dialog/reject-proposal-dialog';
+} from '../../../comptabilite/__tests__/adjustment-proposal-fixture';
+import { RejectProposalDialog } from '../reject-proposal-dialog/reject-proposal-dialog';
 import { ProposalsToApproveTab } from './proposals-to-approve-tab';
 
 /**

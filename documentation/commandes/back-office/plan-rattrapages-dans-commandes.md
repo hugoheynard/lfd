@@ -291,11 +291,16 @@ du client pour la commande gardée d'un doublon, une offerte ou un restaurant
 maison qui n'acceptent que les gestes du livré. Les retirer aurait fait perdre
 des gestes réels en production. La fiche les offre en plus, pas à la place.
 
-**Reste.** Les composants des propositions (`proposals-to-approve-tab`,
-`my-proposals-tab`, `proposal-card`) et des arrêts (`open-stops-tab`) vivent
-encore sous `comptabilite/rattrapages/`, importés par Commandes. Les ranger
-sous `commandes/rattrapages/`, avec leurs formulations, est un déménagement de
-fichiers sans changement d'écran.
+**Le rangement** (2026-12-06, sans changement d'écran) : les propositions
+(`proposals-to-approve-tab`, `my-proposals-tab`, `proposal-card`), les arrêts
+(`open-stops-tab`), le taux (`flow-rate-card`, `flow-rate-curve`,
+`flow-rate-detail`) et leurs formulations (`adjustment-proposal-wording`,
+`without-money-wording`, `delivered-adjustment-wording`, `flow-rate-wording`,
+`flow-rate-chart`) vivent sous `commandes/rattrapages/`. Restent sous
+`comptabilite/` ce que le pointage lit aussi : `handover-adjustment-wording`,
+`pointage-wording`, `client-search`, et le client HTTP
+`accounting-adjustments.service`, qui parle aux routes
+`/admin/accounting/adjustments` du serveur.
 
 ### 2.7 Ce qui reste à décider après coup : le serveur
 

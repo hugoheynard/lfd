@@ -31,18 +31,18 @@ import {
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { NotifyService } from '../../../notify.service';
 import { GestureIntents } from '../../../shared/gesture-intents';
-import { AccountingAdjustmentsService } from '../../accounting-adjustments.service';
+import { AccountingAdjustmentsService } from '../../../comptabilite/accounting-adjustments.service';
 import {
   executingSentence,
   PROPOSAL_GESTURE_WORDS,
   supplementOrderOf,
-} from '../../adjustment-proposal-wording';
-import { proposalConfirmMessage } from '../../without-money-wording';
+} from '../adjustment-proposal-wording';
+import { proposalConfirmMessage } from '../without-money-wording';
 import { ProposalCard } from '../proposal-card/proposal-card';
 import {
   RejectProposalDialog,
   type RejectProposalDialogData,
-} from '../../../commandes/rattrapages/reject-proposal-dialog/reject-proposal-dialog';
+} from '../reject-proposal-dialog/reject-proposal-dialog';
 
 /** Le paginator parle anglais par défaut ; cet écran, non. */
 const PAGINATOR_LABELS: FoldPaginatorLabels = {

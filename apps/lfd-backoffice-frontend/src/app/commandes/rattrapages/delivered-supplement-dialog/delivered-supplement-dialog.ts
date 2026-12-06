@@ -39,8 +39,8 @@ import { AccountingAdjustmentsService } from '../../../comptabilite/accounting-a
 import { AdjustmentDraftSession } from '../adjustment-draft-session';
 import { ADJUSTMENT_PAUSES } from '../adjustment-pauses';
 import { AdjustmentReasonDraft } from '../adjustment-reason-draft';
-import { PROPOSAL_GESTURE_WORDS } from '../../../comptabilite/adjustment-proposal-wording';
-import { DELIVERED_SUPPLEMENT_REASON_OPTIONS } from '../../../comptabilite/delivered-adjustment-wording';
+import { PROPOSAL_GESTURE_WORDS } from '../adjustment-proposal-wording';
+import { DELIVERED_SUPPLEMENT_REASON_OPTIONS } from '../delivered-adjustment-wording';
 import type { DeliveredGestureDialogData } from '../delivered-gesture';
 import { KeyedPreview } from '../keyed-preview';
 import {
@@ -54,7 +54,7 @@ import {
   type SupplementLineInput,
 } from '../supplement-lines';
 import { SupplementLine, type SupplementCatalogState } from '../supplement-line/supplement-line';
-import { WITHOUT_MONEY_GUARDS } from '../../../comptabilite/without-money-wording';
+import { WITHOUT_MONEY_GUARDS } from '../without-money-wording';
 import { SupplementPreview } from '../supplement-preview/supplement-preview';
 import { WithoutMoneyRecap } from '../without-money-recap/without-money-recap';
 

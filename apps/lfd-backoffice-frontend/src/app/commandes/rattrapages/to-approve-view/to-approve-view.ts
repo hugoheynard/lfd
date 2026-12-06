@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { FoldElementTitleComponent } from 'fold-ng';
 
-import { MyProposalsTab } from '../../../comptabilite/rattrapages/my-proposals-tab/my-proposals-tab';
-import { ProposalsToApproveTab } from '../../../comptabilite/rattrapages/proposals-to-approve-tab/proposals-to-approve-tab';
+import { MyProposalsTab } from '../my-proposals-tab/my-proposals-tab';
+import { ProposalsToApproveTab } from '../proposals-to-approve-tab/proposals-to-approve-tab';
 
 /**
  * **Commandes › Rattrapages à valider** (`plan-rattrapages-dans-commandes.md`,

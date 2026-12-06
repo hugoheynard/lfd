@@ -5,7 +5,7 @@ import {
   proposal,
   SUBSTITUTION_ACT,
   SUPPLEMENT_ACT,
-} from './__tests__/adjustment-proposal-fixture';
+} from '../../comptabilite/__tests__/adjustment-proposal-fixture';
 import { fateSentence } from './adjustment-proposal-wording';
 import { proposalConfirmMessage, proposalWithoutMoneyLine } from './without-money-wording';
 

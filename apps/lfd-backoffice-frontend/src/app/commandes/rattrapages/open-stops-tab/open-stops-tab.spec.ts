@@ -7,8 +7,8 @@ import { describe, expect, it } from 'vitest';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { NotifyService } from '../../../notify.service';
-import { AccountingAdjustmentsService } from '../../accounting-adjustments.service';
-import { StopAdjustmentDialog } from '../../../commandes/rattrapages/stop-adjustment-dialog/stop-adjustment-dialog';
+import { AccountingAdjustmentsService } from '../../../comptabilite/accounting-adjustments.service';
+import { StopAdjustmentDialog } from '../stop-adjustment-dialog/stop-adjustment-dialog';
 import { OpenStopsTab } from './open-stops-tab';
 
 /**

@@ -3,10 +3,7 @@ import type { WithoutMoneyRegime } from '@lfd/contracts';
 import { FoldCalloutComponent, FoldFieldComponent, FoldFieldListComponent } from 'fold-ng';
 
 import { euros } from '../../../comptabilite/invoice-dossier-format';
-import {
-  WITHOUT_MONEY_SENTENCES,
-  WITHOUT_MONEY_VALUE_LABELS,
-} from '../../../comptabilite/without-money-wording';
+import { WITHOUT_MONEY_SENTENCES, WITHOUT_MONEY_VALUE_LABELS } from '../without-money-wording';
 
 /**
  * **Le récapitulatif d'un geste sans argent** (voir
