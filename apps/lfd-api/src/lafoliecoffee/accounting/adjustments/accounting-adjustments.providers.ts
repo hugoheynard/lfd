@@ -74,7 +74,7 @@ import { LivePointagesReader } from "./domain/ports/live-pointages.reader.js";
 import { OrderReceivedOnReader } from "./domain/ports/order-received-on.reader.js";
 import { PrismaOrderReceivedOnReader } from "./infrastructure/prisma-order-received-on.reader.js";
 import { PayerTradeNamesReader } from "./domain/ports/payer-trade-names.reader.js";
-import { PrismaPayerTradeNamesReader } from "./infrastructure/prisma-payer-trade-names.reader.js";
+import { SnapshotPayerTradeNamesReader } from "./infrastructure/snapshot-payer-trade-names.reader.js";
 import { OrderPointageRepository } from "./domain/ports/order-pointage.repository.js";
 import { PointableOrdersReader } from "./domain/ports/pointable-orders.reader.js";
 import { PointageHoldReader, PointageHoldWriter } from "./domain/ports/pointage-hold.store.js";
@@ -144,8 +144,8 @@ export const ACCOUNTING_ADJUSTMENTS_PROVIDERS: readonly Provider[] = [
   { provide: PointageReader, useExisting: PrismaPointageReader },
   { provide: LivePointagesReader, useExisting: PrismaPointageReader },
   { provide: OrderReceivedOnReader, useClass: PrismaOrderReceivedOnReader },
-  PrismaPayerTradeNamesReader,
-  { provide: PayerTradeNamesReader, useExisting: PrismaPayerTradeNamesReader },
+  SnapshotPayerTradeNamesReader,
+  { provide: PayerTradeNamesReader, useExisting: SnapshotPayerTradeNamesReader },
   PrismaClosureBoardReader,
   { provide: ClosureBoardReader, useExisting: PrismaClosureBoardReader },
   { provide: PointableOrdersReader, useExisting: PrismaClosureBoardReader },

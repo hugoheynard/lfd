@@ -56,11 +56,11 @@ export const ADMITTED = new Map([
     },
   ],
   [
-    "apps/lfd-api/src/lafoliecoffee/accounting/adjustments/infrastructure/prisma-payer-trade-names.reader.ts",
+    "apps/lfd-api/src/lafoliecoffee/shared/company-snapshot/infrastructure/stamped-company-snapshots.ts",
     {
-      calls: 2,
+      calls: 1,
       reason:
-        "nomme par identifiant les payeurs et les sous-comptes d'une clôture : un compte supprimé a pu être facturé, ses noms restent à dire",
+        "la société en mémoire, lue par identifiant pour une liste (`ofMany`) : comme `findUnique`, elle rend un compte supprimé avec sa marque `archived` — les noms d'un payeur facturé avant sa suppression restent à dire",
     },
   ],
   [

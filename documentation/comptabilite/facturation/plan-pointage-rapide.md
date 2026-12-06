@@ -243,13 +243,15 @@ pas équivalent, et on s'arrête pour en parler.
   des lectures. Il se juge dans Sentry, sur la profondeur des requêtes en
   série d'une trace `/day`.
 
-**Les noms par le cache `companies` : essayé, retiré.** La société en
-mémoire (`CompanySnapshots`) se lit une par une ; à froid (après un
-déploiement), un pointage de N payeurs y faisait N lectures — le budget l'a
-vu (36 appels avec un payeur, 38 avec trois). Les lectures partant désormais
-ensemble, celle des noms ne coûte plus d'attente à elle seule : le gain était
-nul. Il ne reviendra qu'avec une lecture groupée dans `StampedCache`
-(`getMany`).
+**Les noms par le cache `companies` : branchés, avec une lecture groupée.**
+Un premier essai lisait la société en mémoire une par une : à froid, N
+payeurs coûtaient N lectures, et le budget l'a vu. Le cache sous estampille a
+désormais une lecture groupée (`StampedCache.getMany`, sur
+`StampedStore.getOrLoadMany`) : ce qui est gardé est servi, ce qui est en vol
+est attendu, tout le reste se charge en un appel ; un lot incomplet ou raté
+ne range rien. `CompanySnapshots.ofMany` s'en sert, et les noms du pointage
+(`SnapshotPayerTradeNamesReader`) passent par lui. Budget : le jour 36 (au
+lieu de 37), le mois 37, le même pour deux et six payeurs.
 
 - `ClosureBoardSource.read` : après `orders` puis `follows`, un seul
   `Promise.all` pour les sept lectures indépendantes.

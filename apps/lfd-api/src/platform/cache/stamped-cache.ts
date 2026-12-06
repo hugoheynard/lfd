@@ -1,6 +1,6 @@
 import { isInsideTransaction } from "../database/transaction.store.js";
 import type { CacheOutcomeRecorder } from "../metrics/cache-outcome-recorder.js";
-import { assertDeclared } from "./cache-errors.js";
+import { StampedCacheMisdeclaredError, assertDeclared } from "./cache-errors.js";
 import type { RequestStamps } from "./request-stamps.js";
 import type { StampedStore } from "./stamped-store.js";
 
@@ -23,6 +23,12 @@ export interface StampedCacheDeclaration<K extends string, V> {
   readonly capacity: number;
   /** La vraie lecture, en base. */
   readonly load: (key: K) => Promise<V>;
+  /**
+   * La vraie lecture de plusieurs clés en une fois, pour {@link StampedCache.getMany}.
+   * Elle rend une réponse pour CHAQUE clé demandée (une absence se dit par sa
+   * valeur, comme `load` la dirait). Absente : `getMany` est refusé.
+   */
+  readonly loadMany?: (keys: readonly K[]) => Promise<ReadonlyMap<K, V>>;
   /**
    * Les réponses qui se gardent ; absent = toutes. Une réponse refusée est
    * rendue puis oubliée : l'appel suivant relit (un `sub` encore inconnu,
@@ -90,6 +96,65 @@ export class StampedCache<K extends string, V> {
     );
     this.record(loaded ? this.loadOutcome(stamp) : "hit");
     return value;
+  }
+
+  /**
+   * **Plusieurs réponses, une estampille, au plus une lecture.** Les mêmes
+   * règles que {@link get} — l'estampille lue avant le chargement, rien de la
+   * mémoire dans une transaction, rien de gardé sans estampille — pour une
+   * liste : ce qui est gardé est servi, tout le reste se charge en un appel
+   * à `loadMany`. Le coût ne suit plus la longueur de la liste, même à froid.
+   *
+   * @throws {StampedCacheMisdeclaredError} le cache ne déclare pas `loadMany`.
+   */
+  async getMany(keys: readonly K[]): Promise<ReadonlyMap<K, V>> {
+    const loadMany = this.declaration.loadMany;
+    if (loadMany === undefined) {
+      throw new StampedCacheMisdeclaredError(
+        `le sujet « ${this.subject} » est lu par liste sans déclarer \`loadMany\``,
+      );
+    }
+    const unique = [...new Set(keys)];
+    if (unique.length === 0) {
+      return new Map();
+    }
+    if (isInsideTransaction()) {
+      this.record("in-transaction");
+      return loadMany(unique);
+    }
+    const stamp = await this.dependencies.stamps.stampOf(this.subject);
+    if (stamp === null) {
+      this.record("unstamped");
+      return loadMany(unique);
+    }
+    const storeKeyOf = (key: K): string =>
+      JSON.stringify([this.subject, this.audience, stamp, key]);
+    const byStoreKey = new Map(unique.map((key) => [storeKeyOf(key), key]));
+    const answers = await this.dependencies.store.getOrLoadMany(
+      [...byStoreKey.keys()],
+      async (missing) => {
+        const wanted = missing.flatMap((storeKey) => {
+          const key = byStoreKey.get(storeKey);
+          return key === undefined ? [] : [key];
+        });
+        const found = await loadMany(wanted);
+        return new Map(
+          wanted.flatMap((key) =>
+            found.has(key) ? [[storeKeyOf(key), found.get(key) as V] as const] : [],
+          ),
+        );
+      },
+      this.declaration.keep,
+    );
+    const result = new Map<K, V>();
+    for (const [storeKey, answer] of answers) {
+      const key = byStoreKey.get(storeKey);
+      if (key !== undefined) {
+        result.set(key, answer.value);
+        this.record(answer.loaded ? this.loadOutcome(stamp) : "hit");
+      }
+    }
+    return result;
   }
 
   /** Oublie tout ce que ce cache garde (remise à zéro des tests). */

@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import type { StampedCache } from "../../../../platform/cache/stamped-cache.js";
+import type { Prisma } from "../../../../platform/database/client/client.js";
 import { StampedCaches } from "../../../../platform/cache/stamped-caches.js";
 import { PrismaService } from "../../../../platform/database/prisma.service.js";
 import { CompanySnapshots, type CompanySnapshot } from "../domain/company-snapshot.js";
@@ -48,11 +49,21 @@ export class StampedCompanySnapshots extends CompanySnapshots {
       audience: "staff-and-owner",
       capacity: COMPANY_SNAPSHOT_CAPACITY,
       load: (companyId) => loadSnapshot(prisma, companyId),
+      loadMany: (companyIds) => loadSnapshots(prisma, companyIds),
     });
   }
 
   of(companyId: string): Promise<CompanySnapshot | null> {
     return this.cache.get(companyId);
+  }
+
+  async ofMany(companyIds: readonly string[]): Promise<ReadonlyMap<string, CompanySnapshot>> {
+    const found = await this.cache.getMany(companyIds);
+    return new Map(
+      [...found].flatMap(([companyId, company]) =>
+        company === null ? [] : [[companyId, company] as const],
+      ),
+    );
   }
 }
 
@@ -64,9 +75,31 @@ async function loadSnapshot(
     where: { id: companyId },
     select: SNAPSHOT_SELECT,
   });
-  if (row === null) {
-    return null;
-  }
+  return row === null ? null : snapshotOf(row);
+}
+
+/**
+ * Plusieurs sociétés en une lecture, une réponse par identifiant demandé :
+ * `null` pour une société inconnue, comme {@link loadSnapshot}. Une société
+ * supprimée y est, avec sa marque `archived` — la société désignée par son
+ * identifiant, pas une liste du staff.
+ */
+async function loadSnapshots(
+  prisma: PrismaService,
+  companyIds: readonly string[],
+): Promise<ReadonlyMap<string, CompanySnapshot | null>> {
+  const rows = await prisma.company.findMany({
+    where: { id: { in: [...companyIds] } },
+    select: SNAPSHOT_SELECT,
+  });
+  const byId = new Map(rows.map((row) => [row.id, snapshotOf(row)]));
+  return new Map(companyIds.map((companyId) => [companyId, byId.get(companyId) ?? null]));
+}
+
+/** Une ligne lue avec {@link SNAPSHOT_SELECT}. */
+type SnapshotRow = Prisma.CompanyGetPayload<{ select: typeof SNAPSHOT_SELECT }>;
+
+function snapshotOf(row: SnapshotRow): CompanySnapshot {
   return Object.freeze({
     id: row.id,
     status: row.status,

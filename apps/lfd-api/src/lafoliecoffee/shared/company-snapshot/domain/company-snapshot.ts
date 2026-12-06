@@ -38,4 +38,12 @@ export interface CompanySnapshot {
 export abstract class CompanySnapshots {
   /** La société, ou `null` si aucune ne porte cet identifiant. */
   abstract of(companyId: string): Promise<CompanySnapshot | null>;
+
+  /**
+   * Plusieurs sociétés en une fois : celles qui sont en mémoire, servies, et
+   * toutes les autres en UNE lecture, même à froid. Une société inconnue est
+   * absente de la carte. Pour une liste — les payeurs d'une clôture —, là où
+   * `of` en boucle relirait la base une société à la fois.
+   */
+  abstract ofMany(companyIds: readonly string[]): Promise<ReadonlyMap<string, CompanySnapshot>>;
 }

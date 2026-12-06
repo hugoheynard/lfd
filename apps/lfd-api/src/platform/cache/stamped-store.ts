@@ -27,6 +27,22 @@ export abstract class StampedStore {
     keep?: (value: V) => boolean,
   ): Promise<{ readonly value: V; readonly loaded: boolean }>;
 
+  /**
+   * **Plusieurs clés d'un coup** : celles qu'il garde, servies ; celles dont
+   * une recharge est en vol, attendues ; toutes les autres chargées en UN
+   * appel à `loadMany`, qui rend une réponse pour chacune. Une liste de N
+   * clés coûte donc au plus une lecture, quel que soit N.
+   *
+   * Une erreur de `loadMany` remonte telle quelle, et rien n'est gardé.
+   *
+   * @throws {StampedBatchIncompleteError} `loadMany` a oublié une clé.
+   */
+  abstract getOrLoadMany<V>(
+    keys: readonly string[],
+    loadMany: (missing: readonly string[]) => Promise<ReadonlyMap<string, V>>,
+    keep?: (value: V) => boolean,
+  ): Promise<ReadonlyMap<string, { readonly value: V; readonly loaded: boolean }>>;
+
   /** Oublie tout. Réservé à la remise à zéro des tests. */
   abstract clear(): Promise<void>;
 }

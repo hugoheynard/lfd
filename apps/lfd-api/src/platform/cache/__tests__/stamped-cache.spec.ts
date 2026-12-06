@@ -212,3 +212,76 @@ describe("StampedCache", () => {
     await expect(failing.get("a")).rejects.toBe(failure);
   });
 });
+
+describe("StampedCache.getMany", () => {
+  function many(): {
+    readonly source: InMemoryStampSource;
+    readonly outcomes: RecordingCacheOutcomes;
+    readonly asked: (readonly string[])[];
+    readonly gadgets: StampedCache<string, string>;
+  } {
+    const source = new InMemoryStampSource();
+    source.stamps.set("gadgets", "7");
+    const outcomes = new RecordingCacheOutcomes();
+    const caches = new StampedCaches(
+      SUBJECTS,
+      source,
+      new ManualWriteSignal(),
+      new LruStampedStores(),
+      outcomes,
+      new ManualStampFeed(),
+    );
+    const asked: (readonly string[])[] = [];
+    const gadgets = caches.create({
+      subject: "gadgets",
+      audience: "staff",
+      capacity: 10,
+      load: (id: string) => Promise.resolve(`${id} seul`),
+      loadMany: (ids: readonly string[]) => {
+        asked.push(ids);
+        return Promise.resolve(new Map(ids.map((id) => [id, `${id} v7`])));
+      },
+    });
+    return { source, outcomes, asked, gadgets };
+  }
+
+  it("une liste coûte une lecture, et ce qui est gardé ne se relit pas", async () => {
+    const { asked, gadgets } = many();
+    expect([...(await gadgets.getMany(["a", "b", "a"])).entries()]).toEqual([
+      ["a", "a v7"],
+      ["b", "b v7"],
+    ]);
+    await gadgets.getMany(["a", "b", "c"]);
+    expect(asked).toEqual([["a", "b"], ["c"]]);
+  });
+
+  it("une estampille qui bouge relit toute la liste, en une lecture", async () => {
+    const { asked, gadgets, source } = many();
+    await gadgets.getMany(["a", "b"]);
+    source.stamps.set("gadgets", "8");
+    await gadgets.getMany(["a", "b"]);
+    expect(asked).toEqual([
+      ["a", "b"],
+      ["a", "b"],
+    ]);
+  });
+
+  it("dans une transaction, charge en base sans rien garder", async () => {
+    const { asked, gadgets } = many();
+    await runInTransaction({}, () => gadgets.getMany(["a"]));
+    await gadgets.getMany(["a"]);
+    expect(asked).toEqual([["a"], ["a"]]);
+  });
+
+  it("refuse une liste sur un cache qui ne déclare pas `loadMany`", async () => {
+    const { widgets } = setup();
+    await expect(widgets.getMany(["a"])).rejects.toBeInstanceOf(StampedCacheMisdeclaredError);
+  });
+
+  it("une liste vide ne lit rien, pas même l'estampille", async () => {
+    const { asked, gadgets, source } = many();
+    expect((await gadgets.getMany([])).size).toBe(0);
+    expect(source.reads).toEqual([]);
+    expect(asked).toEqual([]);
+  });
+});

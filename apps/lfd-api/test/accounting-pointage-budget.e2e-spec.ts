@@ -10,8 +10,8 @@
  *
  * Deux thèses :
  *
- * 1. **Le coût ne suit pas le volume.** Trois payeurs et leurs bons coûtent
- *    ce que coûte un payeur et son bon. Une lecture remise « par bon » ou
+ * 1. **Le coût ne suit pas le volume.** Six payeurs et leurs bons coûtent
+ *    ce que coûtent deux payeurs et les leurs. Une lecture remise « par bon » ou
  *    « par payeur » rougit ici, avec le chiffre.
  * 2. **Le coût ne remonte pas.** Les plafonds sont la mesure du jour ; un lot
  *    du plan qui supprime une lecture abaisse le sien. S'il monte, ce n'est
@@ -42,17 +42,21 @@ useCollectionReturnScene();
 const ADJUSTMENTS = "/admin/accounting/adjustments";
 
 /**
- * Les plafonds mesurés le 2026-12-06, avant tout lot du plan. Ce sont des
- * appels ORM, pas des instructions SQL. La vue par clôture coûte moins que le
- * jour parce que sa fenêtre ne porte ici qu'une clôture, sans les offertes ni
- * l'horizon de 36 jours.
+ * Les plafonds, en appels ORM (pas en instructions SQL), relevés le
+ * 2026-12-06. La vue par clôture coûte moins que le jour parce que sa fenêtre
+ * ne porte ici qu'une clôture, sans les offertes ni l'horizon de 36 jours.
  *
- * ⚠️ La scène n'a aucun brouillon : la lecture « engagé ? » faite bon par bon
- * dans `LiveDrafts.among` n'y coûte rien. Le lot 2 du plan la regroupe ; une
- * scène à brouillons s'ajoute alors ici.
+ * Les noms des payeurs viennent de la société en mémoire, lue en UNE fois
+ * pour la liste (`CompanySnapshots.ofMany`), même à froid. Le mois en coûte
+ * une de plus que le jour : une société y est aussi lue seule, au même
+ * instant, par un autre lecteur, et la liste charge le reste à part — un
+ * appel fixe, qui ne suit pas le nombre de payeurs (2 ou 6, même compte).
+ *
+ * ⚠️ La scène n'a aucun brouillon : l'engagement des commandes à brouillon
+ * (`LiveDrafts.among`) n'y coûte rien.
  */
 const CEILINGS = {
-  day: 37,
+  day: 36,
   month: 37,
   closures: 27,
   payer: 35,
@@ -129,13 +133,13 @@ async function costs(entityId: string, payerId: string): Promise<Record<Route, n
 }
 
 describe("le budget d'opérations des lectures du pointage", () => {
-  it("ne dépasse pas les plafonds mesurés, avec un payeur", async () => {
-    const { entityId, payerId } = await scene(1);
+  it("ne dépasse pas les plafonds mesurés, avec deux payeurs", async () => {
+    const { entityId, payerId } = await scene(2);
     expect(await costs(entityId, payerId)).toEqual(CEILINGS);
   });
 
-  it("coûte autant avec trois payeurs qu'avec un seul", async () => {
-    const { entityId, payerId } = await scene(3);
+  it("coûte autant avec six payeurs qu'avec deux", async () => {
+    const { entityId, payerId } = await scene(6);
     expect(await costs(entityId, payerId)).toEqual(CEILINGS);
   });
 });

@@ -36,3 +36,19 @@ export function assertDeclared(declaration: {
     );
   }
 }
+
+/**
+ * Un chargement groupé qui n'a pas rendu toutes les clés demandées. Son
+ * contrat est de répondre pour chacune (une absence se dit par sa propre
+ * valeur, `null` par exemple) : une clé oubliée serait rangée vide, puis
+ * servie comme une réponse.
+ */
+export class StampedBatchIncompleteError extends TechnicalError {
+  constructor(key: string) {
+    super(
+      "STAMPED_BATCH_INCOMPLETE",
+      `Le chargement groupé d'un cache sous estampille n'a rien rendu pour « ${key} ». ` +
+        "Il doit répondre pour chaque clé demandée.",
+    );
+  }
+}
