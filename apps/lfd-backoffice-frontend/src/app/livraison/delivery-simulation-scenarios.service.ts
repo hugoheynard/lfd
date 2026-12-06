@@ -41,13 +41,13 @@ export class DeliverySimulationScenariosService {
   }
 
   async replace(id: string, payload: SaveDeliverySimulationScenarioPayload): Promise<void> {
-    await firstValueFrom(this.http.put(`${SCENARIOS}/${encodeURIComponent(id)}`, payload));
+    await firstValueFrom(this.http.put<void>(`${SCENARIOS}/${encodeURIComponent(id)}`, payload));
   }
 
   /** `intentKey` : la clé du geste — un double clic ne fait qu'une copie. */
   async duplicate(id: string, intentKey: string): Promise<void> {
     await firstValueFrom(
-      this.http.post(
+      this.http.post<CreatedIdResponse>(
         `${SCENARIOS}/${encodeURIComponent(id)}/duplicate`,
         null,
         intentOptions(intentKey),
@@ -56,7 +56,9 @@ export class DeliverySimulationScenariosService {
   }
 
   async archive(id: string): Promise<void> {
-    await firstValueFrom(this.http.post(`${SCENARIOS}/${encodeURIComponent(id)}/archive`, null));
+    await firstValueFrom(
+      this.http.post<void>(`${SCENARIOS}/${encodeURIComponent(id)}/archive`, null),
+    );
   }
 
   fromDay(day: string): Promise<DeliverySimulationFromDayView> {

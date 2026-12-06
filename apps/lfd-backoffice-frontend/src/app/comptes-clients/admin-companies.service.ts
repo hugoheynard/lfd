@@ -7,9 +7,11 @@ import type {
   AdminCompaniesListQuery,
   BillingModeEntityView,
   AccountHolderPayload,
+  ArchiveCompanyPayload,
   BillingAddressPayload,
   ChorusRoutingPayload,
   ChorusServicePayload,
+  CompanyStatusPayload,
   CompanyWarningsCountView,
   CompanyMemberInvitedView,
   CompanyMemberView,
@@ -19,6 +21,7 @@ import type {
   ExternalOrderNumberScopePayload,
   ExternalOrderNumberScopeView,
   FulfillmentPreferencePayload,
+  GrantTermsPayload,
   InitialPayerBillingModePayload,
   InitialPayerBillingModeView,
   InviteCompanyMemberPayload,
@@ -455,7 +458,7 @@ export class AdminCompaniesService {
     await firstValueFrom(
       this.http.patch<void>(
         `${B2B_API_BASE}/admin/companies/${companyId}/granted-terms`,
-        { grantedTerms },
+        { grantedTerms: [...grantedTerms] } satisfies GrantTermsPayload,
         revisionOptions(revision),
       ),
     );
@@ -530,7 +533,7 @@ export class AdminCompaniesService {
       this.http.patch<void>(`${B2B_API_BASE}/admin/companies/${companyId}/status`, {
         action: 'reactivate',
         reason: '',
-      }),
+      } satisfies CompanyStatusPayload),
     );
   }
 
@@ -541,7 +544,9 @@ export class AdminCompaniesService {
    */
   async archive(companyId: string, reason: string): Promise<void> {
     await firstValueFrom(
-      this.http.post<void>(`${B2B_API_BASE}/admin/companies/${companyId}/archive`, { reason }),
+      this.http.post<void>(`${B2B_API_BASE}/admin/companies/${companyId}/archive`, {
+        reason,
+      } satisfies ArchiveCompanyPayload),
     );
   }
 
@@ -565,7 +570,7 @@ export class AdminCompaniesService {
       this.http.patch<void>(`${B2B_API_BASE}/admin/companies/${companyId}/status`, {
         action,
         reason,
-      }),
+      } satisfies CompanyStatusPayload),
     );
   }
 

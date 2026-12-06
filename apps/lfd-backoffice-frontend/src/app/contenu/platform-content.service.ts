@@ -8,6 +8,10 @@ import type {
   LegalDocumentHeading,
   LegalDocumentParagraphCreated,
   LegalDocumentParagraphPayload,
+  LegalDocumentParagraphWritePayload,
+  LegalDocumentPositionPayload,
+  LegalDocumentTitlePayload,
+  LegalRequiredSectionPayload,
   LegalDocumentView,
   LegalDocumentKey,
   LegalSectionKey,
@@ -91,7 +95,10 @@ export class PlatformContentService {
     expectedRevision: number,
   ): Promise<void> {
     await firstValueFrom(
-      this.http.put<void>(`${legalBase(mention)}/title`, { ...title, expectedRevision }),
+      this.http.put<void>(`${legalBase(mention)}/title`, {
+        ...title,
+        expectedRevision,
+      } satisfies LegalDocumentTitlePayload),
     );
   }
 
@@ -106,7 +113,7 @@ export class PlatformContentService {
       this.http.post<LegalDocumentParagraphCreated>(`${legalBase(mention)}/paragraphs`, {
         ...payload,
         expectedRevision,
-      }),
+      } satisfies LegalDocumentParagraphWritePayload),
     );
   }
 
@@ -126,7 +133,7 @@ export class PlatformContentService {
         ...payload,
         section,
         expectedRevision,
-      }),
+      } satisfies LegalRequiredSectionPayload),
     );
   }
 
@@ -140,7 +147,10 @@ export class PlatformContentService {
     expectedRevision: number,
   ): Promise<void> {
     await firstValueFrom(
-      this.http.put<void>(paragraphPath(mention, paragraphId), { ...payload, expectedRevision }),
+      this.http.put<void>(paragraphPath(mention, paragraphId), {
+        ...payload,
+        expectedRevision,
+      } satisfies LegalDocumentParagraphWritePayload),
     );
   }
 
@@ -169,7 +179,7 @@ export class PlatformContentService {
       this.http.put<void>(`${paragraphPath(mention, paragraphId)}/position`, {
         position,
         expectedRevision,
-      }),
+      } satisfies LegalDocumentPositionPayload),
     );
   }
 

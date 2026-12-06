@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
-import type { IngredientView } from '@lfd/pim-contracts';
+import type { IngredientView, SetProductIngredientsPayload } from '@lfd/pim-contracts';
 import { firstValueFrom } from 'rxjs';
 
 import { API_BASE_URL } from '../../../../data/api';
@@ -84,7 +84,9 @@ export class ProductIngredientsStore {
     this.busy.set(true);
     try {
       await firstValueFrom(
-        this.http.put(`${this.base}/products/${productId}/ingredients`, { keys: this.draft() }),
+        this.http.put<void>(`${this.base}/products/${productId}/ingredients`, {
+          keys: [...this.draft()],
+        } satisfies SetProductIngredientsPayload),
       );
       await this.load(productId);
     } finally {

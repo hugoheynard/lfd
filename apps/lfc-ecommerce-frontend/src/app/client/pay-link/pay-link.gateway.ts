@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import type { PayLinkIntent, PayLinkView } from '@lfd/shop-contracts';
+import type { PayLinkIntent, PayLinkTokenPayload, PayLinkView } from '@lfd/shop-contracts';
 import { httpErrorCode } from '@lfd/endpoints';
 import { firstValueFrom } from 'rxjs';
 
@@ -39,7 +39,9 @@ export class PayLinkGateway {
   async view(token: string): Promise<PayLinkViewResult> {
     try {
       const view = await firstValueFrom(
-        this.http.post<PayLinkView>(`${this.base}/pay-links/view`, { token }),
+        this.http.post<PayLinkView>(`${this.base}/pay-links/view`, {
+          token,
+        } satisfies PayLinkTokenPayload),
       );
       return { kind: 'ready', view };
     } catch (error) {
@@ -51,7 +53,9 @@ export class PayLinkGateway {
   async intent(token: string): Promise<PayLinkIntentResult> {
     try {
       const intent = await firstValueFrom(
-        this.http.post<PayLinkIntent>(`${this.base}/pay-links/intent`, { token }),
+        this.http.post<PayLinkIntent>(`${this.base}/pay-links/intent`, {
+          token,
+        } satisfies PayLinkTokenPayload),
       );
       return { kind: 'ready', intent };
     } catch (error) {

@@ -4,6 +4,7 @@ import { httpErrorMessage } from '@lfd/endpoints';
 import type {
   BillingAddressPayload,
   CompanyAddressesView,
+  CreatedAddressResponse,
   DeliveryAddressPayload,
 } from '@lfd/contracts';
 import { firstValueFrom, type Observable } from 'rxjs';
@@ -56,7 +57,7 @@ export class AddressesService {
 
   saveBilling(companyId: string, payload: BillingAddressPayload): Promise<void> {
     return this.write(companyId, (token) =>
-      this.http.patch(
+      this.http.patch<void>(
         `${AUTH_CONFIG.apiBaseUrl}/companies/${companyId}/billing-address`,
         payload,
         headers(token),
@@ -71,7 +72,7 @@ export class AddressesService {
     intentKey: string,
   ): Promise<void> {
     return this.write(companyId, (token) =>
-      this.http.post(
+      this.http.post<CreatedAddressResponse>(
         `${AUTH_CONFIG.apiBaseUrl}/companies/${companyId}/delivery-addresses`,
         payload,
         { headers: { ...headers(token).headers, [INTENT_KEY_HEADER]: intentKey } },
@@ -85,7 +86,7 @@ export class AddressesService {
     payload: DeliveryAddressPayload,
   ): Promise<void> {
     return this.write(companyId, (token) =>
-      this.http.patch(
+      this.http.patch<void>(
         `${AUTH_CONFIG.apiBaseUrl}/companies/${companyId}/delivery-addresses/${addressId}`,
         payload,
         headers(token),
@@ -97,7 +98,7 @@ export class AddressesService {
     this.mutate(
       companyId,
       (token) =>
-        this.http.delete(
+        this.http.delete<void>(
           `${AUTH_CONFIG.apiBaseUrl}/companies/${companyId}/delivery-addresses/${addressId}`,
           headers(token),
         ),
@@ -110,7 +111,7 @@ export class AddressesService {
     this.mutate(
       companyId,
       (token) =>
-        this.http.patch(
+        this.http.patch<void>(
           `${AUTH_CONFIG.apiBaseUrl}/companies/${companyId}/delivery-addresses/${addressId}/default`,
           {},
           headers(token),

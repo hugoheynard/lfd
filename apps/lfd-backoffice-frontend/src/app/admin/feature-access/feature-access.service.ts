@@ -4,6 +4,7 @@ import { firstValueFrom } from 'rxjs';
 
 import type {
   AdminFeatureAccessView,
+  CreatedIdResponse,
   ExemptibleCompanyView,
   FeatureCompanyExemptionPayload,
   FeatureExemptionPayload,
@@ -52,7 +53,7 @@ export class FeatureAccessService {
   async addExemption(key: string, email: string): Promise<AdminFeatureAccessView> {
     const payload: FeatureExemptionPayload = { email };
     await firstValueFrom(
-      this.http.post<unknown>(`${BASE}/${encodeURIComponent(key)}/exemptions`, payload),
+      this.http.post<CreatedIdResponse>(`${BASE}/${encodeURIComponent(key)}/exemptions`, payload),
     );
     return this.board();
   }

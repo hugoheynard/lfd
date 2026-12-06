@@ -4,7 +4,12 @@ import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import type { IssuedInvoiceView, IssuedInvoicesView, OrderInvoicesView } from '@lfd/contracts';
-import type { InvoicePaymentDeclarationState, InvoiceRecapView } from '@lfd/backoffice-contracts';
+import type {
+  DeclareInvoicePaymentPayload,
+  InvoicePaymentDeclarationState,
+  InvoiceRecapView,
+  RecordInvoiceDownloadsPayload,
+} from '@lfd/backoffice-contracts';
 
 import { B2B_API_BASE } from '../api/api-config';
 
@@ -61,7 +66,7 @@ export class IssuedInvoicesService {
     await firstValueFrom(
       this.http.post<void>(
         `${B2B_API_BASE}/admin/accounting/invoice-downloads`,
-        { invoiceIds },
+        { invoiceIds: [...invoiceIds] } satisfies RecordInvoiceDownloadsPayload,
         intentOptions(intentKey),
       ),
     );
@@ -76,7 +81,7 @@ export class IssuedInvoicesService {
     await firstValueFrom(
       this.http.post<void>(
         `${B2B_API_BASE}/admin/accounting/invoices/${encodeURIComponent(invoiceId)}/payment-declarations`,
-        { state },
+        { state } satisfies DeclareInvoicePaymentPayload,
         intentOptions(intentKey),
       ),
     );

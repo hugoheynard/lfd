@@ -152,7 +152,7 @@ export class LoginMethodsService {
     try {
       const token = await firstValueFrom(this.auth.accessToken$());
       await firstValueFrom(
-        this.http.post(PASSWORD_LINK, null, {
+        this.http.post<void>(PASSWORD_LINK, null, {
           headers: {
             ...headers(token).headers,
             [INTENT_KEY_HEADER]: this.intents.keyFor(PASSWORD_LINK_INTENT),

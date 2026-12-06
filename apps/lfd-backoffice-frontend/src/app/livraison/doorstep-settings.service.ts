@@ -21,6 +21,6 @@ export class DoorstepSettingsService {
   }
 
   async save(payload: DoorstepSettingsPayload): Promise<void> {
-    await firstValueFrom(this.http.put(DOORSTEP, payload));
+    await firstValueFrom(this.http.put<void>(DOORSTEP, payload));
   }
 }

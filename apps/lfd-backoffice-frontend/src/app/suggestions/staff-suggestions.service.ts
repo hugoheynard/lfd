@@ -1,6 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import type {
+  SetStaffSuggestionActivePayload,
+  SetStaffSuggestionOrderPayload,
   StaffSuggestionChoicesView,
   StaffSuggestionOrder,
   StaffSuggestionOrderView,
@@ -51,11 +53,18 @@ export class StaffSuggestionsService {
 
   /** Couper (`false`) ou rallumer, sans rien supprimer. */
   setActive(id: string, active: boolean): Promise<StaffSuggestionRuleIdResponse> {
-    return this.put(`${encodeURIComponent(id)}/active`, { active });
+    return this.put(`${encodeURIComponent(id)}/active`, {
+      active,
+    } satisfies SetStaffSuggestionActivePayload);
   }
 
   archive(id: string): Promise<StaffSuggestionRuleIdResponse> {
-    return this.put(`${encodeURIComponent(id)}/archive`, {});
+    return firstValueFrom(
+      this.http.put<StaffSuggestionRuleIdResponse>(
+        this.url(`${encodeURIComponent(id)}/archive`),
+        {},
+      ),
+    );
   }
 
   order(): Promise<StaffSuggestionOrderView> {
@@ -63,7 +72,9 @@ export class StaffSuggestionsService {
   }
 
   setOrder(order: StaffSuggestionOrder): Promise<void> {
-    return firstValueFrom(this.http.put<void>(this.url('order'), { order }));
+    return firstValueFrom(
+      this.http.put<void>(this.url('order'), { order } satisfies SetStaffSuggestionOrderPayload),
+    );
   }
 
   /** Les articles servis et leurs familles, pour l'éditeur. */
@@ -94,7 +105,10 @@ export class StaffSuggestionsService {
     return firstValueFrom(this.http.post<StaffSuggestionPreviewView>(this.url('preview'), payload));
   }
 
-  private put(tail: string, body: object): Promise<StaffSuggestionRuleIdResponse> {
+  private put(
+    tail: string,
+    body: StaffSuggestionRulePayload | SetStaffSuggestionActivePayload,
+  ): Promise<StaffSuggestionRuleIdResponse> {
     return firstValueFrom(this.http.put<StaffSuggestionRuleIdResponse>(this.url(tail), body));
   }
 

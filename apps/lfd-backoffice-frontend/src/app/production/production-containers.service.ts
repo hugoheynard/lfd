@@ -26,10 +26,10 @@ export class ProductionContainersService {
 
   /** `PUT` : un SKU n'a qu'un contenant, le reposer le remplace. */
   async set(sku: string, rule: ProductionContainerRule): Promise<void> {
-    await firstValueFrom(this.http.put(`${CONTAINERS}/${encodeURIComponent(sku)}`, rule));
+    await firstValueFrom(this.http.put<void>(`${CONTAINERS}/${encodeURIComponent(sku)}`, rule));
   }
 
   async remove(sku: string): Promise<void> {
-    await firstValueFrom(this.http.delete(`${CONTAINERS}/${encodeURIComponent(sku)}`));
+    await firstValueFrom(this.http.delete<void>(`${CONTAINERS}/${encodeURIComponent(sku)}`));
   }
 }

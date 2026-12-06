@@ -192,51 +192,51 @@ export class ProvenanceStore {
     const payload: SetIngredientAllergensPayload = none
       ? { codes: [...codes], none }
       : { codes: [...codes] };
-    await firstValueFrom(this.http.put(`${this.base}/ingredients/${key}/allergens`, payload));
+    await firstValueFrom(this.http.put<void>(`${this.base}/ingredients/${key}/allergens`, payload));
     await this.reloadIngredients();
   }
 
   async createAppellation(payload: CreateAppellationPayload): Promise<void> {
-    await firstValueFrom(this.http.post(`${this.base}/appellations`, payload));
+    await firstValueFrom(this.http.post<void>(`${this.base}/appellations`, payload));
     await this.reloadAppellations();
   }
 
   async updateAppellation(code: string, payload: UpdateAppellationPayload): Promise<void> {
-    await firstValueFrom(this.http.put(`${this.base}/appellations/${code}`, payload));
+    await firstValueFrom(this.http.put<void>(`${this.base}/appellations/${code}`, payload));
     // Les deux : un libellé d'appellation s'affiche AUSSI sur ses ingrédients.
     await this.reload();
   }
 
   /** La route garde son `DELETE` : une appellation ne se supprime plus, elle s'archive. */
   async archiveAppellation(code: string): Promise<void> {
-    await firstValueFrom(this.http.delete(`${this.base}/appellations/${code}`));
+    await firstValueFrom(this.http.delete<void>(`${this.base}/appellations/${code}`));
     // Les deux : l'appellation s'affiche AUSSI, archivée, sur ses ingrédients.
     await this.reload();
   }
 
   async restoreAppellation(code: string): Promise<void> {
-    await firstValueFrom(this.http.post(`${this.base}/appellations/${code}/restore`, {}));
+    await firstValueFrom(this.http.post<void>(`${this.base}/appellations/${code}/restore`, {}));
     await this.reload();
   }
 
   async createIngredient(payload: CreateIngredientPayload): Promise<void> {
-    await firstValueFrom(this.http.post(`${this.base}/ingredients`, payload));
+    await firstValueFrom(this.http.post<void>(`${this.base}/ingredients`, payload));
     await this.reload();
   }
 
   async updateIngredient(key: string, payload: UpdateIngredientPayload): Promise<void> {
-    await firstValueFrom(this.http.put(`${this.base}/ingredients/${key}`, payload));
+    await firstValueFrom(this.http.put<void>(`${this.base}/ingredients/${key}`, payload));
     await this.reload();
   }
 
   /** La route garde son `DELETE` : un ingrédient ne se supprime plus, il s'archive. */
   async archiveIngredient(key: string): Promise<void> {
-    await firstValueFrom(this.http.delete(`${this.base}/ingredients/${key}`));
+    await firstValueFrom(this.http.delete<void>(`${this.base}/ingredients/${key}`));
     await this.reload();
   }
 
   async restoreIngredient(key: string): Promise<void> {
-    await firstValueFrom(this.http.post(`${this.base}/ingredients/${key}/restore`, {}));
+    await firstValueFrom(this.http.post<void>(`${this.base}/ingredients/${key}/restore`, {}));
     await this.reload();
   }
 }

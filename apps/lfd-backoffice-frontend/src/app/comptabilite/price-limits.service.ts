@@ -6,6 +6,7 @@ import type {
   FloorClientele,
   PriceLimitsView,
   PriceScopePayload,
+  PricingReasonPayload,
   SetPriceFloorPayload,
 } from '@lfd/contracts';
 
@@ -47,7 +48,8 @@ export class PriceLimitsService {
     payload: SetPriceFloorPayload & { readonly clientele: FloorClientele },
     intentKey: string,
   ): Promise<void> {
-    await firstValueFrom(this.http.put<void>(this.base, payload, intentOptions(intentKey)));
+    const body: SetPriceFloorPayload = payload;
+    await firstValueFrom(this.http.put<void>(this.base, body, intentOptions(intentKey)));
   }
 
   /**
@@ -87,7 +89,7 @@ export class PriceLimitsService {
     await firstValueFrom(
       this.http.post<void>(
         `${this.base}/${floorPath(scope)}/archive`,
-        { reason },
+        { reason } satisfies PricingReasonPayload,
         { params: clienteleParams(clientele) },
       ),
     );

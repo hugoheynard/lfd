@@ -25,7 +25,7 @@ export class AdminDeliveryDoorstepRuleService {
 
   async set(companyId: string, addressId: string, rule: DoorstepRule | null): Promise<void> {
     const payload: AddressDoorstepRulePayload = { rule };
-    await firstValueFrom(this.http.put(this.url(companyId, addressId), payload));
+    await firstValueFrom(this.http.put<void>(this.url(companyId, addressId), payload));
   }
 
   private url(companyId: string, addressId: string): string {

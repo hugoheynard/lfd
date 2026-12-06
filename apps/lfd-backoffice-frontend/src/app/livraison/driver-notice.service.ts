@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import type { MyDriverNoticeView } from '@lfd/backoffice-contracts';
+import type { AcknowledgeDriverNoticePayload, MyDriverNoticeView } from '@lfd/backoffice-contracts';
 import { firstValueFrom } from 'rxjs';
 
 import { B2B_API_BASE } from '../api/api-config';
@@ -22,6 +22,10 @@ export class DriverNoticeService {
 
   /** « J'ai compris » — la version LUE ; rejouée, la route répond pareil. */
   async acknowledge(version: number): Promise<void> {
-    await firstValueFrom(this.http.post(`${MY_NOTICE}/acknowledgement`, { version }));
+    await firstValueFrom(
+      this.http.post<void>(`${MY_NOTICE}/acknowledgement`, {
+        version,
+      } satisfies AcknowledgeDriverNoticePayload),
+    );
   }
 }

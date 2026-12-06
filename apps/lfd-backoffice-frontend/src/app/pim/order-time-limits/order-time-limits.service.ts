@@ -6,6 +6,7 @@ import type {
   EffectiveOrderTimeLimitView,
   GeneralOrderCutoffView,
   OrderTimeLimitListItem,
+  OrderTimeLimitExclusionPayload,
   OrderTimeLimitPayload,
   SetOrderTimeLimitResponse,
 } from '@lfd/pim-contracts';
@@ -43,7 +44,9 @@ export class OrderTimeLimitsService {
   /** Exclut un produit de la limite d'une famille : elle ne le vise plus. */
   async exclude(limitId: string, productId: string): Promise<void> {
     await firstValueFrom(
-      this.http.post<void>(`${this.url()}/${limitId}/exclusions`, { productId }),
+      this.http.post<void>(`${this.url()}/${limitId}/exclusions`, {
+        productId,
+      } satisfies OrderTimeLimitExclusionPayload),
     );
   }
 

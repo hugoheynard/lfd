@@ -1,6 +1,7 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import type {
+  CreatedAddressResponse,
   BillingAddressPayload,
   BillingAddressView,
   CompanyAddressesView,
@@ -125,7 +126,7 @@ export class ClientAddresses {
    */
   async saveBilling(companyId: string, payload: BillingAddressPayload): Promise<string | null> {
     const refusal = await this.write(companyId, (headers) =>
-      this.http.patch(`${this.url(companyId)}/billing-address`, payload, { headers }),
+      this.http.patch<void>(`${this.url(companyId)}/billing-address`, payload, { headers }),
     );
     if (refusal === null) {
       await this.activation.refresh(companyId);
@@ -142,7 +143,7 @@ export class ClientAddresses {
   async addDelivery(companyId: string, payload: DeliveryAddressPayload): Promise<string | null> {
     const subject = `delivery:${companyId}:${JSON.stringify(payload)}`;
     const refusal = await this.write(companyId, (headers) =>
-      this.http.post(`${this.url(companyId)}/delivery-addresses`, payload, {
+      this.http.post<CreatedAddressResponse>(`${this.url(companyId)}/delivery-addresses`, payload, {
         headers: withIntent(headers, this.intents.keyFor(subject)),
       }),
     );
@@ -161,7 +162,7 @@ export class ClientAddresses {
     payload: MemberDeliveryAddressPayload,
   ): Promise<string | null> {
     return this.write(companyId, (headers) =>
-      this.http.patch(`${this.url(companyId)}/delivery-addresses/${addressId}`, payload, {
+      this.http.patch<void>(`${this.url(companyId)}/delivery-addresses/${addressId}`, payload, {
         headers,
       }),
     );
@@ -177,7 +178,7 @@ export class ClientAddresses {
    */
   removeDelivery(companyId: string, addressId: string): Promise<string | null> {
     return this.write(companyId, (headers) =>
-      this.http.delete(`${this.url(companyId)}/delivery-addresses/${addressId}`, { headers }),
+      this.http.delete<void>(`${this.url(companyId)}/delivery-addresses/${addressId}`, { headers }),
     );
   }
 
@@ -188,9 +189,13 @@ export class ClientAddresses {
    */
   makeDefaultDelivery(companyId: string, addressId: string): Promise<string | null> {
     return this.write(companyId, (headers) =>
-      this.http.patch(`${this.url(companyId)}/delivery-addresses/${addressId}/default`, null, {
-        headers,
-      }),
+      this.http.patch<void>(
+        `${this.url(companyId)}/delivery-addresses/${addressId}/default`,
+        null,
+        {
+          headers,
+        },
+      ),
     );
   }
 

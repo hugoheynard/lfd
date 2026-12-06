@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
-import type { PushCapability } from '@lfd/backoffice-contracts';
+import type { PushCapability, PushSubscriptionPayload } from '@lfd/backoffice-contracts';
 import { firstValueFrom } from 'rxjs';
 
 import { B2B_API_BASE } from '../../api/api-config';
@@ -146,7 +146,13 @@ export class PushNotificationsService {
       userVisibleOnly: true,
       applicationServerKey: vapidKeyToBytes(key),
     });
-    await firstValueFrom(this.http.post<void>(PUSH, subscription.toJSON()));
+    const json = subscription.toJSON();
+    // Un champ absent part vide : le serveur le refuse, plutôt qu'on n'en invente un.
+    const payload: PushSubscriptionPayload = {
+      endpoint: json.endpoint ?? '',
+      keys: { p256dh: json.keys?.['p256dh'] ?? '', auth: json.keys?.['auth'] ?? '' },
+    };
+    await firstValueFrom(this.http.post<void>(PUSH, payload));
   }
 
   /**

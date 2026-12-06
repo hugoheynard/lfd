@@ -3,7 +3,10 @@ import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import {
+  type ApproveReviewPayload,
   REVIEW_BATCH_MAX,
+  type SetCatalogFeaturedPayload,
+  type SetMaskingPayload,
   type CatalogAdminItemView,
   type CatalogScreenRowsView,
   type CatalogScreenView,
@@ -69,7 +72,7 @@ export class CatalogueService {
       this.http.put<void>(`${B2B_API_BASE}/admin/catalog/${encodeURIComponent(sku)}/featured`, {
         audience,
         featured,
-      }),
+      } satisfies SetCatalogFeaturedPayload),
     );
   }
 
@@ -100,7 +103,7 @@ export class CatalogueService {
       this.http.put<void>(`${B2B_API_BASE}/admin/catalog/${encodeURIComponent(sku)}/masking`, {
         audience,
         hidden,
-      }),
+      } satisfies SetMaskingPayload),
     );
   }
 
@@ -117,8 +120,8 @@ export class CatalogueService {
       await firstValueFrom(
         this.http.post<void>(`${B2B_API_BASE}/admin/catalog/review/approve`, {
           skus: skus.slice(start, start + REVIEW_BATCH_MAX),
-          audiences,
-        }),
+          audiences: [...audiences],
+        } satisfies ApproveReviewPayload),
       );
     }
   }

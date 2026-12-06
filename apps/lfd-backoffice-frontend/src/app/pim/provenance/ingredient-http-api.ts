@@ -60,17 +60,17 @@ export class IngredientHttpApi {
   }
 
   async create(payload: CreateIngredientPayload): Promise<void> {
-    await firstValueFrom(this.http.post(`${this.base}/ingredients`, payload));
+    await firstValueFrom(this.http.post<void>(`${this.base}/ingredients`, payload));
   }
 
   /** Corrige nom, origine ou description ; la clé reste gelée. */
   async update(key: string, payload: UpdateIngredientPayload): Promise<void> {
-    await firstValueFrom(this.http.put(`${this.base}/ingredients/${key}`, payload));
+    await firstValueFrom(this.http.put<void>(`${this.base}/ingredients/${key}`, payload));
   }
 
   /** La liste ENTIÈRE de ce que la matière contient, pas un delta. */
   async setAllergens(key: string, payload: SetIngredientAllergensPayload): Promise<void> {
-    await firstValueFrom(this.http.put(`${this.base}/ingredients/${key}/allergens`, payload));
+    await firstValueFrom(this.http.put<void>(`${this.base}/ingredients/${key}/allergens`, payload));
   }
 
   /**
@@ -108,6 +108,8 @@ export class IngredientHttpApi {
 
   /** La liste ENTIÈRE et ordonnée de ce que la fiche cite. */
   async setOfProduct(productId: string, payload: SetProductIngredientsPayload): Promise<void> {
-    await firstValueFrom(this.http.put(`${this.base}/products/${productId}/ingredients`, payload));
+    await firstValueFrom(
+      this.http.put<void>(`${this.base}/products/${productId}/ingredients`, payload),
+    );
   }
 }

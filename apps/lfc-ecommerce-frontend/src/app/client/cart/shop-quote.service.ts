@@ -525,7 +525,8 @@ export class ShopQuote {
   ): Observable<ShopQuoteView | MyShopQuoteView> {
     if (!this.auth.isAuthenticated()) {
       // Un bon appartient à une personne : la route anonyme le refuserait.
-      const { voucherId, ...anonymous } = body;
+      const { voucherId, ...rest } = body;
+      const anonymous: ShopQuotePayload = rest;
       return this.http.post<ShopQuoteView>(`${AUTH_CONFIG.apiBaseUrl}/shop/quote`, anonymous);
     }
     return this.auth.accessToken$().pipe(

@@ -267,7 +267,7 @@ export class ClientMandate {
     const subject = `proof|${companyId}|${file.name}|${String(file.size)}|${String(file.lastModified)}`;
     try {
       const headers = withIntent(await this.headers(), this.proofIntents.keyFor(subject));
-      await firstValueFrom(this.http.put(`${this.url(companyId)}/proof`, form, { headers }));
+      await firstValueFrom(this.http.put<void>(`${this.url(companyId)}/proof`, form, { headers }));
     } catch (error) {
       return httpErrorMessage(error);
     }
@@ -311,7 +311,7 @@ export class ClientMandate {
   async saveOptions(companyId: string, payload: SetMandateOptionsPayload): Promise<string | null> {
     try {
       await firstValueFrom(
-        this.http.put(this.optionsUrl(companyId), payload, { headers: await this.headers() }),
+        this.http.put<void>(this.optionsUrl(companyId), payload, { headers: await this.headers() }),
       );
     } catch (error) {
       return httpErrorMessage(error);

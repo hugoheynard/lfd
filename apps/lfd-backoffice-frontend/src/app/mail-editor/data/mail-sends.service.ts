@@ -46,7 +46,7 @@ export class MailSendsService {
   async revealRecipient(id: string, intentKey: string): Promise<MailRecipientView> {
     const at = `${BASE}/${encodeURIComponent(id)}`;
     await firstValueFrom(
-      this.http.post<unknown>(`${at}/recipient-reveal`, null, intentOptions(intentKey)),
+      this.http.post<void>(`${at}/recipient-reveal`, null, intentOptions(intentKey)),
     );
     return firstValueFrom(this.http.get<MailRecipientView>(`${at}/recipient`));
   }

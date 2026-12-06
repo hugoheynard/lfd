@@ -33,7 +33,9 @@ export class NewsletterSignup {
       website,
     };
     try {
-      await firstValueFrom(this.http.post(`${AUTH_CONFIG.apiBaseUrl}/mail/newsletter`, payload));
+      await firstValueFrom(
+        this.http.post<void>(`${AUTH_CONFIG.apiBaseUrl}/mail/newsletter`, payload),
+      );
       return 'sent';
     } catch (error) {
       if (error instanceof HttpErrorResponse && error.status === TOO_MANY_REQUESTS) {

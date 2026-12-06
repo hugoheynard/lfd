@@ -49,15 +49,19 @@ export class DeliverySettingsService {
   }
 
   async updateVehicle(id: string, payload: VehiclePayload): Promise<void> {
-    await firstValueFrom(this.http.put(`${VEHICLES}/${encodeURIComponent(id)}`, payload));
+    await firstValueFrom(this.http.put<void>(`${VEHICLES}/${encodeURIComponent(id)}`, payload));
   }
 
   async retireVehicle(id: string): Promise<void> {
-    await firstValueFrom(this.http.post(`${VEHICLES}/${encodeURIComponent(id)}/retirement`, {}));
+    await firstValueFrom(
+      this.http.post<void>(`${VEHICLES}/${encodeURIComponent(id)}/retirement`, {}),
+    );
   }
 
   async reactivateVehicle(id: string): Promise<void> {
-    await firstValueFrom(this.http.post(`${VEHICLES}/${encodeURIComponent(id)}/reactivation`, {}));
+    await firstValueFrom(
+      this.http.post<void>(`${VEHICLES}/${encodeURIComponent(id)}/reactivation`, {}),
+    );
   }
 
   departure(): Promise<DepartureView> {
@@ -65,6 +69,6 @@ export class DeliverySettingsService {
   }
 
   async setDeparture(payload: DeparturePayload): Promise<void> {
-    await firstValueFrom(this.http.put(DEPARTURE, payload));
+    await firstValueFrom(this.http.put<void>(DEPARTURE, payload));
   }
 }

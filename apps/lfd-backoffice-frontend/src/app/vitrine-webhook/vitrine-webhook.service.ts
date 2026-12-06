@@ -3,6 +3,8 @@ import { inject, Injectable } from '@angular/core';
 import type {
   CreateVitrineSubscriberPayload,
   SendVitrineNoticePayload,
+  SetVitrineContentsPayload,
+  SetVitrineSubscriberActivePayload,
   VitrineNoticeDraftPayload,
   VitrineNoticePreviewView,
   VitrineNoticeSentView,
@@ -13,6 +15,7 @@ import type {
   VitrineDeliveryView,
   VitrineSubscriberView,
 } from '@lfd/backoffice-contracts';
+import type { CreatedIdResponse } from '@lfd/contracts';
 import { firstValueFrom } from 'rxjs';
 
 import { B2B_API_BASE } from '../api/api-config';
@@ -53,12 +56,18 @@ export class VitrineWebhookService {
 
   setContents(id: string, contents: readonly VitrineContent[]): Promise<void> {
     return firstValueFrom(
-      this.http.put<void>(`${this.subscriber(id)}/contents`, { contents: [...contents] }),
+      this.http.put<void>(`${this.subscriber(id)}/contents`, {
+        contents: [...contents],
+      } satisfies SetVitrineContentsPayload),
     );
   }
 
   setActive(id: string, active: boolean): Promise<void> {
-    return firstValueFrom(this.http.put<void>(`${this.subscriber(id)}/active`, { active }));
+    return firstValueFrom(
+      this.http.put<void>(`${this.subscriber(id)}/active`, {
+        active,
+      } satisfies SetVitrineSubscriberActivePayload),
+    );
   }
 
   rotate(id: string): Promise<VitrineCredentialsView> {
@@ -80,7 +89,11 @@ export class VitrineWebhookService {
   /** Un essai, une fois par intention : un double clic n'en envoie pas deux. */
   test(id: string, intentKey: string): Promise<void> {
     return firstValueFrom(
-      this.http.post<unknown>(`${this.subscriber(id)}/test`, null, intentOptions(intentKey)),
+      this.http.post<CreatedIdResponse>(
+        `${this.subscriber(id)}/test`,
+        null,
+        intentOptions(intentKey),
+      ),
     ).then(() => undefined);
   }
 

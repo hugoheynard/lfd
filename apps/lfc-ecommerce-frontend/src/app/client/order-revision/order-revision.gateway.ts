@@ -211,7 +211,11 @@ export class OrderRevisionGateway {
 
   private async post<T>(
     url: string,
-    body: object,
+    body:
+      | OrderRevisionQuotePayload
+      | OrderRevisionPayload
+      | CardIncreasePayload
+      | OrderChangeRequestPayload,
     intentKey: string | null = null,
   ): Promise<RevisionOutcome<T>> {
     try {

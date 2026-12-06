@@ -90,7 +90,7 @@ export class MyDeliveryRoundService {
   /** « Commencer ma tournée », avec la version lue : une tournée modifiée entre-temps est refusée. */
   async depart(roundId: string, payload: DepartDeliveryRoundPayload): Promise<void> {
     await firstValueFrom(
-      this.http.post(`${MY_ROUND}/${encodeURIComponent(roundId)}/departure`, payload),
+      this.http.post<void>(`${MY_ROUND}/${encodeURIComponent(roundId)}/departure`, payload),
     );
   }
 
@@ -143,7 +143,7 @@ export class MyDeliveryRoundService {
     payload: CloseStopWithoutHandoverPayload,
   ): Promise<void> {
     await firstValueFrom(
-      this.http.post(`${stopUrl(roundId, stopId)}/close-without-handover`, payload),
+      this.http.post<void>(`${stopUrl(roundId, stopId)}/close-without-handover`, payload),
     );
   }
 
@@ -156,7 +156,7 @@ export class MyDeliveryRoundService {
     stopId: string,
     payload: DropTransferAtSitePayload,
   ): Promise<void> {
-    await firstValueFrom(this.http.post(`${stopUrl(roundId, stopId)}/site-drop`, payload));
+    await firstValueFrom(this.http.post<void>(`${stopUrl(roundId, stopId)}/site-drop`, payload));
   }
 
   /**
@@ -176,7 +176,7 @@ export class MyDeliveryRoundService {
       body.append('signedSlip', handover.signedSlip, 'bon-signe.jpg');
     }
     appendPosition(body, handover.position);
-    await firstValueFrom(this.http.post(`${stopUrl(roundId, stopId)}/handover`, body));
+    await firstValueFrom(this.http.post<void>(`${stopUrl(roundId, stopId)}/handover`, body));
   }
 
   /**
@@ -188,12 +188,12 @@ export class MyDeliveryRoundService {
     body.append('version', String(deposit.version));
     body.append('photo', deposit.photo, 'depot.jpg');
     appendPosition(body, deposit.position);
-    await firstValueFrom(this.http.post(`${stopUrl(roundId, stopId)}/drop-off`, body));
+    await firstValueFrom(this.http.post<void>(`${stopUrl(roundId, stopId)}/drop-off`, body));
   }
 
   /** « Tournée terminée » (PL2) — rejouée, la route répond pareil. */
   async returnToDepot(roundId: string): Promise<void> {
-    await firstValueFrom(this.http.post(`${roundUrl(roundId)}/return`, null));
+    await firstValueFrom(this.http.post<void>(`${roundUrl(roundId)}/return`, null));
   }
 
   /** La photo d'un signalement de MA tournée, en blob : un `<img src>` nu n'enverrait pas le jeton. */

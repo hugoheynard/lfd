@@ -1,6 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import type { ResupplyArticleView, ResupplyReceiptView } from '@lfd/backoffice-contracts';
+import type {
+  CorrectReceiptLinePayload,
+  ReceiveUnorderedReceiptLinePayload,
+  ResupplyArticleView,
+  ResupplyReceiptView,
+} from '@lfd/backoffice-contracts';
 import { firstValueFrom } from 'rxjs';
 
 import { B2B_API_BASE } from '../../api/api-config';
@@ -40,19 +45,26 @@ export class ResupplyReceiptsService {
     return firstValueFrom(
       this.http.patch<void>(
         `${this.resupply(siteId, resupplyId)}/lines/${encodeURIComponent(sku)}`,
-        { quantity },
+        { quantity } satisfies CorrectReceiptLinePayload,
       ),
     );
   }
 
   receive(siteId: string, day: string, sku: string, quantity: number): Promise<void> {
     return firstValueFrom(
-      this.http.post<void>(`${this.receipt(siteId, day)}/lines`, { sku, quantity }),
+      this.http.post<void>(`${this.receipt(siteId, day)}/lines`, {
+        sku,
+        quantity,
+      } satisfies ReceiveUnorderedReceiptLinePayload),
     );
   }
 
   correct(siteId: string, day: string, sku: string, quantity: number): Promise<void> {
-    return firstValueFrom(this.http.patch<void>(this.line(siteId, day, sku), { quantity }));
+    return firstValueFrom(
+      this.http.patch<void>(this.line(siteId, day, sku), {
+        quantity,
+      } satisfies CorrectReceiptLinePayload),
+    );
   }
 
   withdraw(siteId: string, day: string, sku: string): Promise<void> {

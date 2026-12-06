@@ -12,6 +12,7 @@ import type {
 import type {
   SiteColorsPayload,
   SiteRolesPayload,
+  SiteTableCountPayload,
   SiteTablesView,
   SiteView,
 } from '@lfd/backoffice-contracts';
@@ -85,7 +86,9 @@ export class SitesService {
   /** Le nombre de tables : le serveur en ajoute ou en retire en fin de grille. */
   async setTableCount(id: string, count: number): Promise<void> {
     await firstValueFrom(
-      this.http.put<void>(`${SITES}/${encodeURIComponent(id)}/tables`, { count }),
+      this.http.put<void>(`${SITES}/${encodeURIComponent(id)}/tables`, {
+        count,
+      } satisfies SiteTableCountPayload),
     );
   }
 

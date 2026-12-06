@@ -62,7 +62,7 @@ export class MailEditorService {
 
   /** `400` si le document est refusé, `409` si quelqu'un a écrit entre-temps. L'écran relit. */
   async saveDraft(template: string, payload: MailDocumentDraftPayload): Promise<void> {
-    await firstValueFrom(this.http.put<unknown>(`${templateUrl(template)}/draft`, payload));
+    await firstValueFrom(this.http.put<void>(`${templateUrl(template)}/draft`, payload));
   }
 
   /** Le rendu du serveur, à la demande, pour un cas (S4d) ; rien n'est écrit. `404` cas inconnu. */
@@ -128,16 +128,12 @@ export class MailEditorService {
 
   /** Le brouillon d'une phrase : `400` texte refusé, `409` écrite entre-temps. */
   async savePhraseDraft(template: string, payload: MailPhraseDraftPayload): Promise<void> {
-    await firstValueFrom(
-      this.http.put<unknown>(`${templateUrl(template)}/phrases/drafts`, payload),
-    );
+    await firstValueFrom(this.http.put<void>(`${templateUrl(template)}/phrases/drafts`, payload));
   }
 
   /** Rétablit le texte du code au prochain « Publier » ; `409` sur une révision dépassée. */
   async resetPhrase(template: string, payload: MailPhraseResetPayload): Promise<void> {
-    await firstValueFrom(
-      this.http.post<unknown>(`${templateUrl(template)}/phrases/resets`, payload),
-    );
+    await firstValueFrom(this.http.post<void>(`${templateUrl(template)}/phrases/resets`, payload));
   }
 
   /**
@@ -152,7 +148,7 @@ export class MailEditorService {
     intentKey: string,
   ): Promise<void> {
     await firstValueFrom(
-      this.http.post<unknown>(`${templateUrl(template)}/trials`, payload, intentOptions(intentKey)),
+      this.http.post<void>(`${templateUrl(template)}/trials`, payload, intentOptions(intentKey)),
     );
   }
 }

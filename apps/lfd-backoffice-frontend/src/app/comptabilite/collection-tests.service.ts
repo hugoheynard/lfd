@@ -1,6 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import type {
+  DeclareOwnEstablishmentPayload,
+  MarkCollectionTestRefundedPayload,
   CollectionTestCreatedView,
   CollectionTestDebtorsView,
   CollectionTestsView,
@@ -31,7 +33,11 @@ export class CollectionTestsService {
   }
 
   async declare(companyId: string): Promise<void> {
-    await firstValueFrom(this.http.post<void>(this.establishments, { companyId }));
+    await firstValueFrom(
+      this.http.post<void>(this.establishments, {
+        companyId,
+      } satisfies DeclareOwnEstablishmentPayload),
+    );
   }
 
   async withdraw(companyId: string): Promise<void> {
@@ -89,6 +95,10 @@ export class CollectionTestsService {
   }
 
   async markRefunded(testId: string, refundedOn: string): Promise<void> {
-    await firstValueFrom(this.http.post<void>(`${this.tests}/${testId}/refunded`, { refundedOn }));
+    await firstValueFrom(
+      this.http.post<void>(`${this.tests}/${testId}/refunded`, {
+        refundedOn,
+      } satisfies MarkCollectionTestRefundedPayload),
+    );
   }
 }

@@ -48,7 +48,7 @@ export class MailPreferencesService {
   async revealRecipient(id: string, intentKey: string): Promise<MailPreferenceRecipientView> {
     const at = `${BASE}/${encodeURIComponent(id)}`;
     await firstValueFrom(
-      this.http.post<unknown>(`${at}/recipient-reveal`, null, intentOptions(intentKey)),
+      this.http.post<void>(`${at}/recipient-reveal`, null, intentOptions(intentKey)),
     );
     return firstValueFrom(this.http.get<MailPreferenceRecipientView>(`${at}/recipient`));
   }
@@ -70,12 +70,12 @@ export class MailPreferencesService {
   /** Désinscrit cette ligne à la demande du client (source `staff`, au journal). */
   async unsubscribe(id: string): Promise<void> {
     await firstValueFrom(
-      this.http.post<unknown>(`${BASE}/${encodeURIComponent(id)}/unsubscription`, null),
+      this.http.post<void>(`${BASE}/${encodeURIComponent(id)}/unsubscription`, null),
     );
   }
 
   /** Désinscrit l'adresse donnée par le client — dans le CORPS. */
   async unsubscribeAddress(space: MailSendSpace, address: string): Promise<void> {
-    await firstValueFrom(this.http.post<unknown>(`${BASE}/unsubscriptions`, { space, address }));
+    await firstValueFrom(this.http.post<void>(`${BASE}/unsubscriptions`, { space, address }));
   }
 }

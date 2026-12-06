@@ -3,6 +3,9 @@ import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import type {
+  ConstituteBatchesPayload,
+  RejectBatchByBankPayload,
+  SettleOrderOtherwisePayload,
   CollectionCycleView,
   CollectionPreviewView,
   ConstitutedBatchesView,
@@ -43,7 +46,7 @@ export class CollectionBatchesService {
     return firstValueFrom(
       this.http.post<ConstitutedBatchesView>(
         `${this.base}/batches`,
-        { legalEntityId },
+        { legalEntityId } satisfies ConstituteBatchesPayload,
         intentOptions(intentKey),
       ),
     );
@@ -63,13 +66,15 @@ export class CollectionBatchesService {
       this.http.post<void>(`${this.base}/batches/${batchId}/rejected-by-bank`, {
         attested: true,
         reason,
-      }),
+      } satisfies RejectBatchByBankPayload),
     );
   }
 
   async settleOtherwise(orderId: string, note: string): Promise<void> {
     await firstValueFrom(
-      this.http.post<void>(`${this.base}/orders/${orderId}/settle-otherwise`, { note }),
+      this.http.post<void>(`${this.base}/orders/${orderId}/settle-otherwise`, {
+        note,
+      } satisfies SettleOrderOtherwisePayload),
     );
   }
 

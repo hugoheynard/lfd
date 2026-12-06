@@ -1,6 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import type { RequestKind, RequestReasonPayload, RequestReasonView } from '@lfd/contracts';
+import type {
+  CreatedIdResponse,
+  RequestKind,
+  RequestReasonPayload,
+  RequestReasonView,
+} from '@lfd/contracts';
 import { firstValueFrom } from 'rxjs';
 
 import { B2B_API_BASE } from '../../api/api-config';
@@ -25,7 +30,7 @@ export class RequestReasonsService {
   /** Crée un motif, une fois par intention (`Idempotency-Key`). */
   create(payload: RequestReasonPayload, intentKey: string): Promise<void> {
     return firstValueFrom(
-      this.http.post<unknown>(this.base, payload, intentOptions(intentKey)),
+      this.http.post<CreatedIdResponse>(this.base, payload, intentOptions(intentKey)),
     ).then(() => undefined);
   }
 

@@ -1,6 +1,10 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import type { SiteStockAlertsView, StockAlertLevel } from '@lfd/backoffice-contracts';
+import type {
+  DeclareStockAlertPayload,
+  SiteStockAlertsView,
+  StockAlertLevel,
+} from '@lfd/backoffice-contracts';
 import { firstValueFrom } from 'rxjs';
 
 import { B2B_API_BASE } from '../../api/api-config';
@@ -19,7 +23,12 @@ export class SiteStockAlertsService {
   }
 
   declare(siteId: string, sku: string, level: StockAlertLevel): Promise<void> {
-    return firstValueFrom(this.http.post<void>(this.site(siteId), { sku, level }));
+    return firstValueFrom(
+      this.http.post<void>(this.site(siteId), {
+        sku,
+        level,
+      } satisfies DeclareStockAlertPayload),
+    );
   }
 
   lift(siteId: string, alertId: string): Promise<void> {

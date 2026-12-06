@@ -27,11 +27,11 @@ export class ProductOptionGroupsHttpApi {
     const payload: ActivateProductOptionGroupPayload = {
       variantIds: variantIds === null ? null : [...variantIds],
     };
-    await firstValueFrom(this.http.put(this.url(productId, groupId), payload));
+    await firstValueFrom(this.http.put<void>(this.url(productId, groupId), payload));
   }
 
   async deactivate(productId: string, groupId: string): Promise<void> {
-    await firstValueFrom(this.http.delete(this.url(productId, groupId)));
+    await firstValueFrom(this.http.delete<void>(this.url(productId, groupId)));
   }
 
   private url(productId: string, groupId?: string): string {

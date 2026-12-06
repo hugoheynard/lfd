@@ -4,6 +4,8 @@ import { firstValueFrom } from 'rxjs';
 
 import type {
   AcquisitionMetricsView,
+  AddMarketNafPayload,
+  AddMarketZonePayload,
   MarketAdoptionView,
   MarketConfigView,
   MarketSectorsView,
@@ -29,7 +31,7 @@ export class MarketService {
   }
 
   async addZone(codePostal: string): Promise<MarketConfigView> {
-    return this.post<MarketConfigView>(`${this.base}/zones`, { codePostal });
+    return this.post<MarketConfigView, AddMarketZonePayload>(`${this.base}/zones`, { codePostal });
   }
 
   async removeZone(codePostal: string): Promise<MarketConfigView> {
@@ -37,7 +39,7 @@ export class MarketService {
   }
 
   async addNaf(code: string, label: string): Promise<MarketConfigView> {
-    return this.post<MarketConfigView>(`${this.base}/naf`, { code, label });
+    return this.post<MarketConfigView, AddMarketNafPayload>(`${this.base}/naf`, { code, label });
   }
 
   async removeNaf(code: string): Promise<MarketConfigView> {
@@ -45,7 +47,7 @@ export class MarketService {
   }
 
   async refresh(): Promise<MarketConfigView> {
-    return this.post<MarketConfigView>(`${this.base}/refresh`, {});
+    return this.post<MarketConfigView, Record<string, never>>(`${this.base}/refresh`, {});
   }
 
   adoption(): Promise<MarketAdoptionView> {
@@ -76,7 +78,7 @@ export class MarketService {
     return firstValueFrom(this.http.get<T>(url));
   }
 
-  private async post<T>(url: string, body: unknown): Promise<T> {
+  private async post<T, B>(url: string, body: B): Promise<T> {
     return firstValueFrom(this.http.post<T>(url, body));
   }
 

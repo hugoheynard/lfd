@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import type {
+  DiscardBakehouseResupplyDraftPayload,
   BakehouseResupplyDraftView,
   CreateBakehouseResupplyDraftPayload,
   PlacedSiteResupplyResponse,
@@ -82,7 +83,7 @@ export class BakehouseResuppliesService {
     await firstValueFrom(
       this.http.post<void>(`${this.base()}/drafts/${encodeURIComponent(draftId)}/discard`, {
         version,
-      }),
+      } satisfies DiscardBakehouseResupplyDraftPayload),
     );
   }
 

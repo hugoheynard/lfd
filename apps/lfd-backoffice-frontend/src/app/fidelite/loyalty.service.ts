@@ -4,6 +4,7 @@ import { firstValueFrom } from 'rxjs';
 
 import type {
   AdjustLoyaltyPointsPayload,
+  CancelLoyaltyVoucherPayload,
   LoyaltyBalanceView,
   LoyaltySettingsView,
   LoyaltyVoucherView,
@@ -52,7 +53,9 @@ export class LoyaltyService {
 
   async cancelVoucher(id: string, reason: string): Promise<void> {
     await firstValueFrom(
-      this.http.post<void>(`${this.base}/vouchers/${encodeURIComponent(id)}/cancel`, { reason }),
+      this.http.post<void>(`${this.base}/vouchers/${encodeURIComponent(id)}/cancel`, {
+        reason,
+      } satisfies CancelLoyaltyVoucherPayload),
     );
   }
 }

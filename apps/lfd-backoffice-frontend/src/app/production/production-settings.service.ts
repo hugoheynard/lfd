@@ -1,9 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
+import type { CreatedIdResponse } from '@lfd/contracts';
 import type {
   DossierRecipientPayload,
   DossierRecipientView,
   DossierStaffCandidateView,
+  ProductionClosedDayPayload,
   ProductionDisplayPayload,
   ProductionDossierCopiesPayload,
   ProductionSettingsView,
@@ -43,30 +45,38 @@ export class ProductionSettingsService {
 
   /** Pose le niveau du fournil et sa marge ; par intention. */
   async saveTracking(payload: ProductionTrackingPayload, intentKey: string): Promise<void> {
-    await firstValueFrom(this.http.put(`${SETTINGS}/tracking`, payload, intentOptions(intentKey)));
+    await firstValueFrom(
+      this.http.put<void>(`${SETTINGS}/tracking`, payload, intentOptions(intentKey)),
+    );
   }
 
   async addClosedDay(date: string): Promise<void> {
-    await firstValueFrom(this.http.post(`${SETTINGS}/closed-days`, { date }));
+    await firstValueFrom(
+      this.http.post<void>(`${SETTINGS}/closed-days`, {
+        date,
+      } satisfies ProductionClosedDayPayload),
+    );
   }
 
   async removeClosedDay(date: string): Promise<void> {
-    await firstValueFrom(this.http.delete(`${SETTINGS}/closed-days/${encodeURIComponent(date)}`));
+    await firstValueFrom(
+      this.http.delete<void>(`${SETTINGS}/closed-days/${encodeURIComponent(date)}`),
+    );
   }
 
   /** Les tranches de production (plan `fournil/le-previsionnel.md`, T1). */
   async saveTranches(payload: ProductionTranchesPayload): Promise<void> {
-    await firstValueFrom(this.http.put(`${SETTINGS}/tranches`, payload));
+    await firstValueFrom(this.http.put<void>(`${SETTINGS}/tranches`, payload));
   }
 
   /** Le rangement du fournil : afficher ou non les sous-catégories (2026-10-30). */
   async saveDisplay(payload: ProductionDisplayPayload): Promise<void> {
-    await firstValueFrom(this.http.put(`${SETTINGS}/display`, payload));
+    await firstValueFrom(this.http.put<void>(`${SETTINGS}/display`, payload));
   }
 
   /** Les exemplaires du dossier du jour, réglés pour la maison. */
   async saveDossierCopies(payload: ProductionDossierCopiesPayload): Promise<void> {
-    await firstValueFrom(this.http.put(`${SETTINGS}/dossier-copies`, payload));
+    await firstValueFrom(this.http.put<void>(`${SETTINGS}/dossier-copies`, payload));
   }
 
   /** Les destinataires du dossier du jour (plan `dossier-prod-du-jour.md`, lot E2). */
@@ -81,10 +91,10 @@ export class ProductionSettingsService {
   }
 
   async addDossierRecipient(payload: DossierRecipientPayload): Promise<void> {
-    await firstValueFrom(this.http.post(RECIPIENTS, payload));
+    await firstValueFrom(this.http.post<CreatedIdResponse>(RECIPIENTS, payload));
   }
 
   async removeDossierRecipient(id: string): Promise<void> {
-    await firstValueFrom(this.http.delete(`${RECIPIENTS}/${encodeURIComponent(id)}`));
+    await firstValueFrom(this.http.delete<void>(`${RECIPIENTS}/${encodeURIComponent(id)}`));
   }
 }

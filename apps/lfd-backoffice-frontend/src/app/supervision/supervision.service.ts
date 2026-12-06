@@ -106,7 +106,7 @@ export class SupervisionService {
   /** « Marquer traité » : le problème quitte le rouge, son plafond reste. Par intention. */
   async resolveProductionProblem(id: string, intentKey: string): Promise<void> {
     await firstValueFrom(
-      this.http.post(
+      this.http.post<void>(
         `${B2B_API_BASE}/admin/supervision/production-problems/${encodeURIComponent(id)}/resolve`,
         {},
         intentOptions(intentKey),

@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import type {
+  AccountView,
   CatalogueView,
   DeferredTerm,
   FulfillmentPreferenceView,
@@ -478,7 +479,8 @@ export class AccountService {
    */
   saveMyProfile(draft: UserProfileDraft): Promise<string | null> {
     return this.attempt(
-      (token) => this.http.patch(`${AUTH_CONFIG.apiBaseUrl}/me/profile`, draft, headers(token)),
+      (token) =>
+        this.http.patch<AccountView>(`${AUTH_CONFIG.apiBaseUrl}/me/profile`, draft, headers(token)),
       PROFILE_SAVED,
     );
   }
@@ -699,7 +701,7 @@ export class AccountService {
     draft: HolderDraft | ContactDraft,
     token: string,
   ): Observable<unknown> {
-    return this.http.patch(
+    return this.http.patch<void>(
       `${AUTH_CONFIG.apiBaseUrl}/companies/${companyId}/contact`,
       draft,
       headers(token),
@@ -712,7 +714,7 @@ export class AccountService {
     draft: ContactDraft,
     token: string,
   ): Observable<unknown> {
-    return this.http.patch(
+    return this.http.patch<void>(
       `${AUTH_CONFIG.apiBaseUrl}/companies/${companyId}/contacts/${contactId}`,
       draft,
       headers(token),
@@ -724,7 +726,7 @@ export class AccountService {
     contactId: string,
     token: string,
   ): Observable<unknown> {
-    return this.http.delete(
+    return this.http.delete<void>(
       `${AUTH_CONFIG.apiBaseUrl}/companies/${companyId}/contacts/${contactId}`,
       headers(token),
     );
@@ -735,7 +737,7 @@ export class AccountService {
     form.append('file', file, file.name);
     const subject = `kbis:${companyId}:${file.name}:${file.size}:${file.lastModified}`;
     return this.http
-      .put(
+      .put<void>(
         `${AUTH_CONFIG.apiBaseUrl}/companies/${companyId}/kbis`,
         form,
         this.intentHeaders(token, subject),
@@ -748,7 +750,7 @@ export class AccountService {
     paymentTerm: SettlementMean,
     token: string,
   ): Observable<unknown> {
-    return this.http.patch(
+    return this.http.patch<void>(
       `${AUTH_CONFIG.apiBaseUrl}/companies/${companyId}/payment-term`,
       { paymentTerm },
       headers(token),
@@ -760,7 +762,7 @@ export class AccountService {
     preference: FulfillmentPreferenceView,
     token: string,
   ): Observable<unknown> {
-    return this.http.patch(
+    return this.http.patch<void>(
       `${AUTH_CONFIG.apiBaseUrl}/companies/${companyId}/fulfillment-preference`,
       preference,
       headers(token),
@@ -772,7 +774,7 @@ export class AccountService {
     identity: IdentityDraft,
     token: string,
   ): Observable<unknown> {
-    return this.http.patch(
+    return this.http.patch<void>(
       `${AUTH_CONFIG.apiBaseUrl}/companies/${companyId}/identity`,
       identity,
       headers(token),

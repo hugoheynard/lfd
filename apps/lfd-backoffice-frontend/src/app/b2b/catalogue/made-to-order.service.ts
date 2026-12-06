@@ -7,6 +7,7 @@ import type {
   CompanyReservedArticlesView,
   MadeToOrderMarkView,
   ReservedVisibility,
+  SetReservedVisibilityPayload,
 } from '@lfd/backoffice-contracts';
 
 import { B2B_API_BASE } from '../../api/api-config';
@@ -48,7 +49,9 @@ export class MadeToOrderService {
 
   async setReservedVisibility(article: string, visibility: ReservedVisibility): Promise<void> {
     await firstValueFrom(
-      this.http.put<void>(`${BASE}/${sku(article)}/reserved-visibility`, { visibility }),
+      this.http.put<void>(`${BASE}/${sku(article)}/reserved-visibility`, {
+        visibility,
+      } satisfies SetReservedVisibilityPayload),
     );
   }
 

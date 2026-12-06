@@ -46,7 +46,7 @@ export class MailChartersService {
 
   /** `400` réglage refusé, `409` quelqu'un a écrit entre-temps. L'écran relit. */
   async saveDraft(space: MailSpace, payload: MailCharterDraftPayload): Promise<void> {
-    await firstValueFrom(this.http.put<unknown>(`${BASE}/${space}/draft`, payload));
+    await firstValueFrom(this.http.put<void>(`${BASE}/${space}/draft`, payload));
   }
 
   /** Publie le brouillon enregistré ; `400` contraste ou logo, `409` révision dépassée. */

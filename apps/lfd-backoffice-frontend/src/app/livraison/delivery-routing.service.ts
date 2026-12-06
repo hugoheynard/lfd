@@ -42,7 +42,7 @@ export class DeliveryRoutingService {
 
   async locate(day: string): Promise<void> {
     await firstValueFrom(
-      this.http.post(`${ROUNDS}/locate`, null, { params: new HttpParams().set('day', day) }),
+      this.http.post<void>(`${ROUNDS}/locate`, null, { params: new HttpParams().set('day', day) }),
     );
   }
 
@@ -75,7 +75,7 @@ export class DeliveryRoutingService {
   }
 
   async apply(payload: ApplyDeliveryProposalPayload): Promise<void> {
-    await firstValueFrom(this.http.post(`${ROUNDS}/proposal`, payload));
+    await firstValueFrom(this.http.post<void>(`${ROUNDS}/proposal`, payload));
   }
 
   /**
@@ -95,7 +95,7 @@ export class DeliveryRoutingService {
   }
 
   async saveSettings(payload: DeliveryRoutingSettingsPayload): Promise<void> {
-    await firstValueFrom(this.http.put(SETTINGS, payload));
+    await firstValueFrom(this.http.put<void>(SETTINGS, payload));
   }
 
   /**

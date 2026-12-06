@@ -37,12 +37,15 @@ export class MyDeliveryLoadingService implements LoadingGateway {
   }
 
   async load(roundId: string, payload: LoadDeliveryBinPayload): Promise<void> {
-    await firstValueFrom(this.http.post(`${loadingUrl(roundId)}/bins`, payload));
+    await firstValueFrom(this.http.post<void>(`${loadingUrl(roundId)}/bins`, payload));
   }
 
   async unload(roundId: string, binId: string): Promise<void> {
     await firstValueFrom(
-      this.http.post(`${loadingUrl(roundId)}/bins/${encodeURIComponent(binId)}/unloading`, {}),
+      this.http.post<void>(
+        `${loadingUrl(roundId)}/bins/${encodeURIComponent(binId)}/unloading`,
+        {},
+      ),
     );
   }
 }

@@ -16,6 +16,17 @@ import type {
   CatalogueAudience,
   SetVariantMinQuantitiesPayload,
   SetProductAudiencePayload,
+  AddProductVariantPayload,
+  AlignVariantPayload,
+  CreateProductPayload,
+  ProductEditorialPayload,
+  RenameProductVariantPayload,
+  SaveVariantAllergensPayload,
+  SaveVariantNutritionPayload,
+  SetProductMediaPayload,
+  SetProductVatPayload,
+  SetVariantShopNamePayload,
+  UpdateProductIdentityPayload,
 } from '@lfd/pim-contracts';
 import {
   SOURCE_LOCALE,
@@ -330,7 +341,7 @@ export class ProductHttpApi {
 
   /** Retire la signature — l'inverse de {@link declareReady} (décision de Hugo, 2026-10-26). */
   async withdrawReady(id: string): Promise<void> {
-    await firstValueFrom(this.http.delete(this.url(`products/${id}/ready`)));
+    await firstValueFrom(this.http.delete<void>(this.url(`products/${id}/ready`)));
   }
 
   /**
@@ -347,14 +358,14 @@ export class ProductHttpApi {
           name: input.name,
           kind: input.kind,
           categoryId: input.categoryId,
-          ...(input.allergens === undefined ? {} : { allergens: input.allergens }),
+          ...(input.allergens === undefined ? {} : { allergens: [...input.allergens] }),
           ...(input.mayContain === undefined || input.mayContain.length === 0
             ? {}
-            : { mayContain: input.mayContain }),
+            : { mayContain: [...input.mayContain] }),
           ...(input.descriptionFr === undefined || input.descriptionFr === ''
             ? {}
             : { editorial: { descriptionShort: { fr: input.descriptionFr } } }),
-        },
+        } satisfies CreateProductPayload,
         intentOptions(intentKey),
       ),
     );
@@ -369,7 +380,8 @@ export class ProductHttpApi {
     id: string,
     input: { name: LocalizedText; kind: ProductKind; categoryId: string },
   ): Promise<void> {
-    return this.put(`products/${id}/identity`, input);
+    const payload: UpdateProductIdentityPayload = input;
+    return this.put(`products/${id}/identity`, payload);
   }
 
   /** Où chaque déclinaison de la fiche a déjà servi (`saisir-un-prix.md`, § 3). */
@@ -409,7 +421,7 @@ export class ProductHttpApi {
     const { id } = await firstValueFrom(
       this.http.post<CreatedIdResponse>(
         this.url(`products/${productId}/variants`),
-        { name },
+        { name } satisfies AddProductVariantPayload,
         intentOptions(intentKey),
       ),
     );
@@ -425,7 +437,9 @@ export class ProductHttpApi {
    * pas la façon de l'appeler.
    */
   renameVariant(productId: string, variantId: string, label: string): Promise<void> {
-    return this.put(`products/${productId}/variants/${variantId}/name`, { label });
+    return this.put(`products/${productId}/variants/${variantId}/name`, {
+      label,
+    } satisfies RenameProductVariantPayload);
   }
 
   /**
@@ -433,7 +447,9 @@ export class ProductHttpApi {
    * (`plan-identite-de-declinaison.md`, § 3).
    */
   setVariantShopName(productId: string, variantId: string, name: LocalizedText): Promise<void> {
-    return this.put(`products/${productId}/variants/${variantId}/shop-name`, { name });
+    return this.put(`products/${productId}/variants/${variantId}/shop-name`, {
+      name,
+    } satisfies SetVariantShopNamePayload);
   }
 
   /**
@@ -442,7 +458,7 @@ export class ProductHttpApi {
    */
   async discontinueVariant(productId: string, variantId: string): Promise<void> {
     await firstValueFrom(
-      this.http.post(this.url(`products/${productId}/variants/${variantId}/discontinue`), {}),
+      this.http.post<void>(this.url(`products/${productId}/variants/${variantId}/discontinue`), {}),
     );
   }
 
@@ -452,14 +468,17 @@ export class ProductHttpApi {
    */
   async makeVariantDefault(productId: string, variantId: string): Promise<void> {
     await firstValueFrom(
-      this.http.post(this.url(`products/${productId}/variants/${variantId}/make-default`), {}),
+      this.http.post<void>(
+        this.url(`products/${productId}/variants/${variantId}/make-default`),
+        {},
+      ),
     );
   }
 
   /** **La désarchive** — refusé pour une déclinaison devenue un produit. */
   async restoreVariant(productId: string, variantId: string): Promise<void> {
     await firstValueFrom(
-      this.http.post(this.url(`products/${productId}/variants/${variantId}/restore`), {}),
+      this.http.post<void>(this.url(`products/${productId}/variants/${variantId}/restore`), {}),
     );
   }
 
@@ -486,7 +505,10 @@ export class ProductHttpApi {
     aspect: VariantAspect,
     aligned: boolean,
   ): Promise<void> {
-    return this.put(`products/${productId}/variants/${variantId}/alignment`, { aspect, aligned });
+    return this.put(`products/${productId}/variants/${variantId}/alignment`, {
+      aspect,
+      aligned,
+    } satisfies AlignVariantPayload);
   }
 
   /**
@@ -495,7 +517,7 @@ export class ProductHttpApi {
    * ce qu'il affiche.
    */
   saveVat(id: string, vatByContext: Readonly<Record<string, string>>): Promise<void> {
-    return this.put(`products/${id}/vat`, { vatByContext });
+    return this.put(`products/${id}/vat`, { vatByContext } satisfies SetProductVatPayload);
   }
 
   saveMedia(id: string, media: readonly MediaSlot[]): Promise<void> {
@@ -506,12 +528,22 @@ export class ProductHttpApi {
         name: slot.name,
         ...(slot.alt === undefined ? {} : { alt: slot.alt }),
       })),
-    });
+    } satisfies SetProductMediaPayload);
   }
 
   /** Section Communication — couche éditoriale complète (une requête). */
   saveEditorial(id: string, editorial: EditorialFields): Promise<void> {
-    return this.put(`products/${id}/editorial`, editorial);
+    // `null` et absent se valent côté serveur ; le contrat ne dit que l'absence.
+    const payload: ProductEditorialPayload = {
+      descriptionShort: editorial.descriptionShort ?? undefined,
+      descriptionLong: editorial.descriptionLong ?? undefined,
+      story: editorial.story ?? undefined,
+      pairing: editorial.pairing ?? undefined,
+      brand: editorial.brand,
+      seoTitle: editorial.seoTitle ?? undefined,
+      seoDescription: editorial.seoDescription ?? undefined,
+    };
+    return this.put(`products/${id}/editorial`, payload);
   }
 
   /**
@@ -530,9 +562,9 @@ export class ProductHttpApi {
     input: { allergens: readonly string[]; mayContain: readonly string[] },
   ): Promise<void> {
     return this.put(`products/${id}/variants/${variantId}/allergens`, {
-      allergens: input.allergens,
-      mayContain: input.mayContain,
-    });
+      allergens: [...input.allergens],
+      mayContain: [...input.mayContain],
+    } satisfies SaveVariantAllergensPayload);
   }
 
   /**
@@ -547,36 +579,41 @@ export class ProductHttpApi {
    * et « inconnu » n'est pas « zéro ».
    */
   saveVariantNutrition(id: string, variantId: string, values: NutritionValues): Promise<void> {
-    const nutrition: Record<string, number> = {};
-    for (const [key, value] of Object.entries(values)) {
-      if (value !== null) {
-        nutrition[key] = value;
-      }
-    }
+    // `undefined` ne part pas sur le fil : une valeur inconnue est omise.
+    const nutrition: SaveVariantNutritionPayload = {
+      energyKcal: values.energyKcal ?? undefined,
+      fatG: values.fatG ?? undefined,
+      saturatedFatG: values.saturatedFatG ?? undefined,
+      carbsG: values.carbsG ?? undefined,
+      sugarsG: values.sugarsG ?? undefined,
+      proteinG: values.proteinG ?? undefined,
+      saltG: values.saltG ?? undefined,
+      glycemicIndex: values.glycemicIndex ?? undefined,
+    };
     return this.put(`products/${id}/variants/${variantId}/nutrition`, nutrition);
   }
 
   /** Mise en vente. Le back refuse si une déclinaison active n'a pas de fiche. */
   publish(id: string): Promise<void> {
-    return this.put(`products/${id}/publish`, {});
+    return this.putEmpty(`products/${id}/publish`);
   }
 
   /** Retrait de la vente : le produit redevient brouillon, pas archivé. */
   unpublish(id: string): Promise<void> {
-    return this.put(`products/${id}/unpublish`, {});
+    return this.putEmpty(`products/${id}/unpublish`);
   }
 
   archive(id: string): Promise<void> {
-    return this.put(`products/${id}/archive`, {});
+    return this.putEmpty(`products/${id}/archive`);
   }
 
   /** Supprime une fiche ARCHIVÉE (soft delete) ; le serveur refuse tout autre état (409). */
   async deleteProduct(id: string): Promise<void> {
-    await firstValueFrom(this.http.delete(this.url(`products/${id}`)));
+    await firstValueFrom(this.http.delete<void>(this.url(`products/${id}`)));
   }
 
   restore(id: string): Promise<void> {
-    return this.put(`products/${id}/restore`, {});
+    return this.putEmpty(`products/${id}/restore`);
   }
 
   /**
@@ -688,8 +725,32 @@ export class ProductHttpApi {
     await this.put(`products/${id}/variants/${variantId}/min-quantities`, payload);
   }
 
-  private async put(path: string, body: unknown): Promise<void> {
-    await firstValueFrom(this.http.put(this.url(path), body));
+  private async put(
+    path: string,
+    body:
+      | UpdateProductIdentityPayload
+      | UpdateVariantPricingPayload
+      | RenameProductVariantPayload
+      | SetVariantShopNamePayload
+      | AlignVariantPayload
+      | SetProductVatPayload
+      | SetProductMediaPayload
+      | ProductEditorialPayload
+      | SaveVariantAllergensPayload
+      | SaveVariantNutritionPayload
+      | SetProductOperationOnlyPayload
+      | SetVariantCustomRecipePayload
+      | SetVariantAudiencePayload
+      | SetProductColdRequirementPayload
+      | SetProductAudiencePayload
+      | SetVariantMinQuantitiesPayload,
+  ): Promise<void> {
+    await firstValueFrom(this.http.put<void>(this.url(path), body));
+  }
+
+  /** Les gestes sans corps : publier, retirer, archiver, restaurer. */
+  private async putEmpty(path: string): Promise<void> {
+    await firstValueFrom(this.http.put<void>(this.url(path), {}));
   }
 
   private url(path: string): string {

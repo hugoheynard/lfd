@@ -127,7 +127,7 @@ export class ClientBankAccount {
   async save(companyId: string, payload: SetCompanyBankAccountPayload): Promise<string | null> {
     try {
       await firstValueFrom(
-        this.http.put(this.url(companyId), payload, { headers: await this.headers() }),
+        this.http.put<void>(this.url(companyId), payload, { headers: await this.headers() }),
       );
       return null;
     } catch (error) {

@@ -5,6 +5,11 @@ import type {
   CategoryEditorialPayload,
   CategoryMediaView,
   CategoryView,
+  CreateCategoryPayload,
+  MoveCategoryPayload,
+  RenameCategoryPayload,
+  SetCategoryMediaPayload,
+  SetCategoryVatPayload,
   LocalizedText,
   CatalogueAudience,
   SetCategoryAudiencePayload,
@@ -89,12 +94,12 @@ export class CategoryHttpApi {
         ...(payload.parentId === undefined || payload.parentId === ''
           ? {}
           : { parentId: payload.parentId }),
-      }),
+      } satisfies CreateCategoryPayload),
     );
   }
 
   rename(id: string, name: LocalizedText): Promise<void> {
-    return this.put(`categories/${id}/name`, { name });
+    return this.put(`categories/${id}/name`, { name } satisfies RenameCategoryPayload);
   }
 
   /**
@@ -105,11 +110,11 @@ export class CategoryHttpApi {
    * jamais câblée, et le champ « Parent » était donc réservé à la création.
    */
   move(id: string, parentId: string | null): Promise<void> {
-    return this.put(`categories/${id}/parent`, { parentId });
+    return this.put(`categories/${id}/parent`, { parentId } satisfies MoveCategoryPayload);
   }
 
-  archive(id: string): Promise<void> {
-    return this.put(`categories/${id}/archive`, {});
+  async archive(id: string): Promise<void> {
+    await firstValueFrom(this.http.put<void>(this.url(`categories/${id}/archive`), {}));
   }
 
   /**
@@ -120,7 +125,7 @@ export class CategoryHttpApi {
   setVat(id: string, ids: CategoryVatDraft): Promise<void> {
     return this.put(`categories/${id}/vat`, {
       vatByContext: settledOnly(ids),
-    });
+    } satisfies SetCategoryVatPayload);
   }
 
   /** À qui la famille vend — ses fiches en héritent, sauf dérogation. */
@@ -149,7 +154,7 @@ export class CategoryHttpApi {
         name: slot.name,
         ...(slot.alt === undefined ? {} : { alt: slot.alt }),
       })),
-    });
+    } satisfies SetCategoryMediaPayload);
   }
 
   /*
@@ -159,8 +164,17 @@ export class CategoryHttpApi {
    * par la médiathèque ; une famille ne fait que rattacher une URL.
    */
 
-  private async put(path: string, body: unknown): Promise<void> {
-    await firstValueFrom(this.http.put(this.url(path), body));
+  private async put(
+    path: string,
+    body:
+      | RenameCategoryPayload
+      | MoveCategoryPayload
+      | SetCategoryVatPayload
+      | SetCategoryAudiencePayload
+      | CategoryEditorialPayload
+      | SetCategoryMediaPayload,
+  ): Promise<void> {
+    await firstValueFrom(this.http.put<void>(this.url(path), body));
   }
 
   private url(path: string): string {

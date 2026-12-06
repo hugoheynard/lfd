@@ -6,6 +6,7 @@ import type {
   DeliveryLoadingPlanView,
   DeliveryLoadingRoundView,
   DeliveryPackingRoundsView,
+  DepartDeliveryRoundPayload,
   DeclaredTransferBinsView,
   DeclareTransferBinsPayload,
   LoadDeliveryBinPayload,
@@ -57,7 +58,7 @@ export class DeliveryLoadingService {
   }
 
   async voidBin(binId: string): Promise<void> {
-    await firstValueFrom(this.http.post(`${BINS}/${id(binId)}/cancellation`, {}));
+    await firstValueFrom(this.http.post<void>(`${BINS}/${id(binId)}/cancellation`, {}));
   }
 
   /** Les tournées d'un jour, vues du dépôt — sous `delivery_loading:read` seul. */
@@ -79,17 +80,21 @@ export class DeliveryLoadingService {
   }
 
   async load(roundId: string, payload: LoadDeliveryBinPayload): Promise<void> {
-    await firstValueFrom(this.http.post(`${BASE}/loading/${id(roundId)}/bins`, payload));
+    await firstValueFrom(this.http.post<void>(`${BASE}/loading/${id(roundId)}/bins`, payload));
   }
 
   async unload(roundId: string, binId: string): Promise<void> {
     await firstValueFrom(
-      this.http.post(`${BASE}/loading/${id(roundId)}/bins/${id(binId)}/unloading`, {}),
+      this.http.post<void>(`${BASE}/loading/${id(roundId)}/bins/${id(binId)}/unloading`, {}),
     );
   }
 
   async depart(roundId: string, version: number): Promise<void> {
-    await firstValueFrom(this.http.post(`${BASE}/rounds/${id(roundId)}/departure`, { version }));
+    await firstValueFrom(
+      this.http.post<void>(`${BASE}/rounds/${id(roundId)}/departure`, {
+        version,
+      } satisfies DepartDeliveryRoundPayload),
+    );
   }
 
   /**

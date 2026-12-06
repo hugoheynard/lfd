@@ -7,6 +7,9 @@ import type {
   EditCommerceOperationPayload,
   PrepareCommerceOperationPayload,
   RescheduleCommerceOperationPayload,
+  SetCommerceOperationAudiencePayload,
+  SetCommerceOperationSelectionPayload,
+  SetCommerceOperationVisibilityPayload,
 } from '@lfd/backoffice-contracts';
 import { firstValueFrom } from 'rxjs';
 
@@ -58,24 +61,40 @@ export class CommerceOperationsService {
     key: string,
     audience: CommerceOperationAudience,
   ): Promise<CommerceOperationKeyResponse> {
-    return this.put(key, 'audience', { audience });
+    return this.put(key, 'audience', { audience } satisfies SetCommerceOperationAudiencePayload);
   }
 
   /** Masquer (`true`) ou afficher — réversible, distinct de l'archivage. */
   setVisibility(key: string, hidden: boolean): Promise<CommerceOperationKeyResponse> {
-    return this.put(key, 'visibility', { hidden });
+    return this.put(key, 'visibility', { hidden } satisfies SetCommerceOperationVisibilityPayload);
   }
 
   /** La sélection ENTIÈRE, dans l'ordre du rayon. */
   setSelection(key: string, skus: readonly string[]): Promise<CommerceOperationKeyResponse> {
-    return this.put(key, 'selection', { skus });
+    return this.put(key, 'selection', {
+      skus: [...skus],
+    } satisfies SetCommerceOperationSelectionPayload);
   }
 
   archive(key: string): Promise<CommerceOperationKeyResponse> {
-    return this.put(key, 'archive', {});
+    return firstValueFrom(
+      this.http.put<CommerceOperationKeyResponse>(
+        this.url(`${encodeURIComponent(key)}/archive`),
+        {},
+      ),
+    );
   }
 
-  private put(key: string, section: string, body: object): Promise<CommerceOperationKeyResponse> {
+  private put(
+    key: string,
+    section: string,
+    body:
+      | EditCommerceOperationPayload
+      | RescheduleCommerceOperationPayload
+      | SetCommerceOperationAudiencePayload
+      | SetCommerceOperationVisibilityPayload
+      | SetCommerceOperationSelectionPayload,
+  ): Promise<CommerceOperationKeyResponse> {
     return firstValueFrom(
       this.http.put<CommerceOperationKeyResponse>(
         this.url(`${encodeURIComponent(key)}/${section}`),

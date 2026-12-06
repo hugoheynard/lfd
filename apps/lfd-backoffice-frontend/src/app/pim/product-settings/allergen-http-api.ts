@@ -41,20 +41,20 @@ export class AllergenHttpApi {
   }
 
   async renameCategory(id: string, payload: RenameAllergenCategoryPayload): Promise<void> {
-    await firstValueFrom(this.http.put(this.url(`categories/${id}/name`), payload));
+    await firstValueFrom(this.http.put<void>(this.url(`categories/${id}/name`), payload));
   }
 
   /** Le seul geste qu'une catégorie officielle accepte : ranger, pas réécrire. */
   async moveCategory(id: string, payload: MoveAllergenCategoryPayload): Promise<void> {
-    await firstValueFrom(this.http.put(this.url(`categories/${id}/position`), payload));
+    await firstValueFrom(this.http.put<void>(this.url(`categories/${id}/position`), payload));
   }
 
   async archiveCategory(id: string): Promise<void> {
-    await firstValueFrom(this.http.put(this.url(`categories/${id}/archive`), {}));
+    await firstValueFrom(this.http.put<void>(this.url(`categories/${id}/archive`), {}));
   }
 
   async restoreCategory(id: string): Promise<void> {
-    await firstValueFrom(this.http.put(this.url(`categories/${id}/restore`), {}));
+    await firstValueFrom(this.http.put<void>(this.url(`categories/${id}/restore`), {}));
   }
 
   createEntry(payload: CreateAllergenEntryPayload): Promise<CreatedIdResponse> {
@@ -62,15 +62,15 @@ export class AllergenHttpApi {
   }
 
   async reviseEntry(id: string, payload: ReviseAllergenEntryPayload): Promise<void> {
-    await firstValueFrom(this.http.put(this.url(`entries/${id}`), payload));
+    await firstValueFrom(this.http.put<void>(this.url(`entries/${id}`), payload));
   }
 
   async archiveEntry(id: string): Promise<void> {
-    await firstValueFrom(this.http.put(this.url(`entries/${id}/archive`), {}));
+    await firstValueFrom(this.http.put<void>(this.url(`entries/${id}/archive`), {}));
   }
 
   async restoreEntry(id: string): Promise<void> {
-    await firstValueFrom(this.http.put(this.url(`entries/${id}/restore`), {}));
+    await firstValueFrom(this.http.put<void>(this.url(`entries/${id}/restore`), {}));
   }
 
   private url(path = ''): string {

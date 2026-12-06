@@ -37,11 +37,11 @@ export class BatchShortcutsService {
   }
 
   async update(id: string, payload: UpdateBatchShortcutPayload): Promise<void> {
-    await firstValueFrom(this.http.put(`${SETTINGS}/${encodeURIComponent(id)}`, payload));
+    await firstValueFrom(this.http.put<void>(`${SETTINGS}/${encodeURIComponent(id)}`, payload));
   }
 
   async remove(id: string): Promise<void> {
-    await firstValueFrom(this.http.post(`${SETTINGS}/${encodeURIComponent(id)}/remove`, {}));
+    await firstValueFrom(this.http.post<void>(`${SETTINGS}/${encodeURIComponent(id)}/remove`, {}));
   }
 
   /** Les raccourcis de la fiche d'atelier, par SKU (S2). */

@@ -5,6 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import type {
   PrincipalSitesMenuView,
   SiteMenuState,
+  SiteMenuStatePayload,
   SubAccountMenuPayload,
   SubAccountMenuView,
 } from '@lfd/contracts';
@@ -31,13 +32,19 @@ export class SubAccountMenuService {
 
   /** `204` ; `409` sur une société sans principal. Un refus est relancé. */
   async save(companyId: string, payload: SubAccountMenuPayload, intentKey: string): Promise<void> {
-    await firstValueFrom(this.http.put(this.url(companyId), payload, intentOptions(intentKey)));
+    await firstValueFrom(
+      this.http.put<void>(this.url(companyId), payload, intentOptions(intentKey)),
+    );
   }
 
   /** `204` ; déjà dans cet état, rien n'est fait ; `409` pour reprendre une carte propre absente. */
   async setState(companyId: string, state: SiteMenuState, intentKey: string): Promise<void> {
     await firstValueFrom(
-      this.http.put(`${this.url(companyId)}/state`, { state }, intentOptions(intentKey)),
+      this.http.put<void>(
+        `${this.url(companyId)}/state`,
+        { state } satisfies SiteMenuStatePayload,
+        intentOptions(intentKey),
+      ),
     );
   }
 
@@ -53,7 +60,7 @@ export class SubAccountMenuService {
     intentKey: string,
   ): Promise<void> {
     await firstValueFrom(
-      this.http.put(this.sitesUrl(principalId), payload, intentOptions(intentKey)),
+      this.http.put<void>(this.sitesUrl(principalId), payload, intentOptions(intentKey)),
     );
   }
 

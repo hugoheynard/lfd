@@ -43,14 +43,18 @@ export class PurchaseScenariosService {
   }
 
   async replace(id: string, payload: SavePurchaseScenarioPayload): Promise<void> {
-    await firstValueFrom(this.http.put(`${SCENARIOS}/${encodeURIComponent(id)}`, payload));
+    await firstValueFrom(this.http.put<void>(`${SCENARIOS}/${encodeURIComponent(id)}`, payload));
   }
 
   async archive(id: string): Promise<void> {
-    await firstValueFrom(this.http.post(`${SCENARIOS}/${encodeURIComponent(id)}/archive`, {}));
+    await firstValueFrom(
+      this.http.post<void>(`${SCENARIOS}/${encodeURIComponent(id)}/archive`, {}),
+    );
   }
 
   async reactivate(id: string): Promise<void> {
-    await firstValueFrom(this.http.post(`${SCENARIOS}/${encodeURIComponent(id)}/reactivate`, {}));
+    await firstValueFrom(
+      this.http.post<void>(`${SCENARIOS}/${encodeURIComponent(id)}/reactivate`, {}),
+    );
   }
 }

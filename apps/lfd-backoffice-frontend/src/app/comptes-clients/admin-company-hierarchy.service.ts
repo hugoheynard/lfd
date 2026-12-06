@@ -3,14 +3,19 @@ import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import type {
+  AttachToParentPayload,
   CollectionForm,
+  CollectionFormPayload,
   CompanyFollowAspect,
   CompanyHierarchyView,
   CreatedIdResponse,
   CreateSubAccountPayload,
+  FollowAspectPayload,
+  GroupWithoutDeliveryPayload,
 } from '@lfd/contracts';
 import type {
   SetSubAccountNoticeRulePayload,
+  SetSubAccountNoticesEnabledPayload,
   SubAccountNoticesView,
 } from '@lfd/backoffice-contracts';
 
@@ -64,7 +69,11 @@ export class AdminCompanyHierarchyService {
 
   /** Rattache `companyId` comme sous-compte de `parentId`. */
   async attach(companyId: string, parentId: string): Promise<void> {
-    await firstValueFrom(this.http.post<void>(`${this.base(companyId)}/parent`, { parentId }));
+    await firstValueFrom(
+      this.http.post<void>(`${this.base(companyId)}/parent`, {
+        parentId,
+      } satisfies AttachToParentPayload),
+    );
   }
 
   /** Détache `companyId` de son principal : toutes ses périodes de suivi se ferment. */
@@ -90,13 +99,15 @@ export class AdminCompanyHierarchyService {
       return;
     }
     const url = `${this.base(companyId)}/follows${following ? '' : '/stop'}`;
-    await firstValueFrom(this.http.post<void>(url, { aspect }));
+    await firstValueFrom(this.http.post<void>(url, { aspect } satisfies FollowAspectPayload));
   }
 
   /** La case « Compte de groupe, sans livraison » (§4, R6). */
   async setGroupWithoutDelivery(companyId: string, enabled: boolean): Promise<void> {
     await firstValueFrom(
-      this.http.post<void>(`${this.base(companyId)}/group-without-delivery`, { enabled }),
+      this.http.post<void>(`${this.base(companyId)}/group-without-delivery`, {
+        enabled,
+      } satisfies GroupWithoutDeliveryPayload),
     );
   }
 
@@ -106,7 +117,11 @@ export class AdminCompanyHierarchyService {
    * seul ; reposer la forme en vigueur n'écrit rien.
    */
   async setCollectionForm(companyId: string, form: CollectionForm): Promise<void> {
-    await firstValueFrom(this.http.put<void>(`${this.base(companyId)}/collection-form`, { form }));
+    await firstValueFrom(
+      this.http.put<void>(`${this.base(companyId)}/collection-form`, {
+        form,
+      } satisfies CollectionFormPayload),
+    );
   }
 
   /**
@@ -122,7 +137,9 @@ export class AdminCompanyHierarchyService {
   /** Active ou coupe tous les avis du principal ; rien n'est rattrapé à la réactivation. */
   async setSubAccountNoticesEnabled(companyId: string, enabled: boolean): Promise<void> {
     await firstValueFrom(
-      this.http.put<void>(`${this.base(companyId)}/sub-account-notices/enabled`, { enabled }),
+      this.http.put<void>(`${this.base(companyId)}/sub-account-notices/enabled`, {
+        enabled,
+      } satisfies SetSubAccountNoticesEnabledPayload),
     );
   }
 

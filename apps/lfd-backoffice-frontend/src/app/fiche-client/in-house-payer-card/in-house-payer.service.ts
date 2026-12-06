@@ -22,7 +22,9 @@ export class InHousePayerService {
   /** `204` ; `409` pour un organisme public ou un suivi de facturation entre deux natures. */
   async set(companyId: string, inHouse: boolean, intentKey: string): Promise<void> {
     const payload: InHousePayerPayload = { inHouse };
-    await firstValueFrom(this.http.put(this.url(companyId), payload, intentOptions(intentKey)));
+    await firstValueFrom(
+      this.http.put<void>(this.url(companyId), payload, intentOptions(intentKey)),
+    );
   }
 
   private url(companyId: string): string {

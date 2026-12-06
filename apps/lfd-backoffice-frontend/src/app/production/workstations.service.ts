@@ -3,11 +3,19 @@ import { inject, Injectable } from '@angular/core';
 import { type CreatedIdResponse } from '@lfd/contracts';
 import {
   PRODUCTION_GROUPING_SKUS_MAX,
+  type DeclareWorkstationPayload,
   type PlaceProductsPayload,
+  type ProductionGroupingPayload,
   type ProductionGrouping,
   type ProductionGroupingView,
   type ProductionTrackingLevel,
+  type RenameWorkstationPayload,
+  type ReorderWorkstationProductsPayload,
+  type ReorderWorkstationsPayload,
+  type SetFinishingWorkstationPayload,
+  type SetWorkstationTrackingLevelPayload,
   type UnplacedProductsOfDayView,
+  type WorkstationProductsPayload,
   type WorkstationsPageView,
 } from '@lfd/backoffice-contracts';
 import { firstValueFrom } from 'rxjs';
@@ -36,31 +44,41 @@ export class WorkstationsService {
 
   async declare(name: string, intentKey: string): Promise<string> {
     const created = await firstValueFrom(
-      this.http.post<CreatedIdResponse>(WORKSTATIONS, { name }, intentOptions(intentKey)),
+      this.http.post<CreatedIdResponse>(
+        WORKSTATIONS,
+        { name } satisfies DeclareWorkstationPayload,
+        intentOptions(intentKey),
+      ),
     );
     return created.id;
   }
 
   async rename(id: string, name: string, intentKey: string): Promise<void> {
     await firstValueFrom(
-      this.http.put(
+      this.http.put<void>(
         `${WORKSTATIONS}/${encodeURIComponent(id)}/name`,
-        { name },
+        { name } satisfies RenameWorkstationPayload,
         intentOptions(intentKey),
       ),
     );
   }
 
   async reorder(ids: readonly string[], intentKey: string): Promise<void> {
-    await firstValueFrom(this.http.put(`${WORKSTATIONS}/order`, { ids }, intentOptions(intentKey)));
+    await firstValueFrom(
+      this.http.put<void>(
+        `${WORKSTATIONS}/order`,
+        { ids: [...ids] } satisfies ReorderWorkstationsPayload,
+        intentOptions(intentKey),
+      ),
+    );
   }
 
   /** La pile d'un poste : exactement ses produits, du haut vers le bas. */
   async reorderProducts(id: string, skus: readonly string[], intentKey: string): Promise<void> {
     await firstValueFrom(
-      this.http.put(
+      this.http.put<void>(
         `${WORKSTATIONS}/${encodeURIComponent(id)}/products/order`,
-        { skus },
+        { skus: [...skus] } satisfies ReorderWorkstationProductsPayload,
         intentOptions(intentKey),
       ),
     );
@@ -73,9 +91,9 @@ export class WorkstationsService {
     intentKey: string,
   ): Promise<void> {
     await firstValueFrom(
-      this.http.put(
+      this.http.put<void>(
         `${WORKSTATIONS}/${encodeURIComponent(id)}/tracking-level`,
-        { trackingLevel },
+        { trackingLevel } satisfies SetWorkstationTrackingLevelPayload,
         intentOptions(intentKey),
       ),
     );
@@ -83,7 +101,7 @@ export class WorkstationsService {
 
   async archive(id: string, intentKey: string): Promise<void> {
     await firstValueFrom(
-      this.http.post(
+      this.http.post<void>(
         `${WORKSTATIONS}/${encodeURIComponent(id)}/archive`,
         {},
         intentOptions(intentKey),
@@ -93,7 +111,7 @@ export class WorkstationsService {
 
   async place(payload: PlaceProductsPayload, intentKey: string): Promise<void> {
     await firstValueFrom(
-      this.http.put(`${WORKSTATIONS}/placements`, payload, intentOptions(intentKey)),
+      this.http.put<void>(`${WORKSTATIONS}/placements`, payload, intentOptions(intentKey)),
     );
   }
 
@@ -104,9 +122,9 @@ export class WorkstationsService {
     intentKey: string,
   ): Promise<void> {
     await firstValueFrom(
-      this.http.post(
+      this.http.post<void>(
         `${WORKSTATIONS}/${encodeURIComponent(id)}/products`,
-        { productSkus },
+        { productSkus: [...productSkus] } satisfies WorkstationProductsPayload,
         intentOptions(intentKey),
       ),
     );
@@ -119,9 +137,9 @@ export class WorkstationsService {
     intentKey: string,
   ): Promise<void> {
     await firstValueFrom(
-      this.http.post(
+      this.http.post<void>(
         `${WORKSTATIONS}/${encodeURIComponent(id)}/products/removal`,
-        { productSkus },
+        { productSkus: [...productSkus] } satisfies WorkstationProductsPayload,
         intentOptions(intentKey),
       ),
     );
@@ -130,9 +148,9 @@ export class WorkstationsService {
   /** Ce poste finit désormais ce produit : il doit déjà en être un poste. */
   async setFinishing(id: string, productSku: string, intentKey: string): Promise<void> {
     await firstValueFrom(
-      this.http.put(
+      this.http.put<void>(
         `${WORKSTATIONS}/${encodeURIComponent(id)}/finishing`,
-        { productSku },
+        { productSku } satisfies SetFinishingWorkstationPayload,
         intentOptions(intentKey),
       ),
     );
@@ -147,7 +165,9 @@ export class WorkstationsService {
   grouping(skus: readonly string[]): Promise<ProductionGroupingView> {
     const distinct = [...new Set(skus)].slice(0, PRODUCTION_GROUPING_SKUS_MAX);
     return firstValueFrom(
-      this.http.post<ProductionGroupingView>(`${WORKSTATIONS}/grouping`, { skus: distinct }),
+      this.http.post<ProductionGroupingView>(`${WORKSTATIONS}/grouping`, {
+        skus: distinct,
+      } satisfies ProductionGroupingPayload),
     );
   }
 

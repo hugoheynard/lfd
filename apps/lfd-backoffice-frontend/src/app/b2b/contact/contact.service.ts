@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import type {
   ContactPhonePayload,
+  CreatedIdResponse,
   ContactPhoneView,
   ContactSettingsPayload,
   ContactSettingsView,
@@ -30,7 +31,7 @@ export class ContactService {
   /** Crée un numéro, une fois par intention (`Idempotency-Key`). */
   createPhone(payload: ContactPhonePayload, intentKey: string): Promise<void> {
     return firstValueFrom(
-      this.http.post<unknown>(`${this.base}/phones`, payload, intentOptions(intentKey)),
+      this.http.post<CreatedIdResponse>(`${this.base}/phones`, payload, intentOptions(intentKey)),
     ).then(() => undefined);
   }
 

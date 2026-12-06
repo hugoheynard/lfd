@@ -7,6 +7,11 @@ import {
   type MarketingConsentSpace,
   type MyMarketingPreferencesView,
 } from '@lfd/contracts/shop-values';
+import type {
+  PartnersConsentPayload,
+  SubscribeMarketingPayload,
+  UnsubscribeMarketingPayload,
+} from '@lfd/contracts';
 import { firstValueFrom, type Observable } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 
@@ -77,11 +82,13 @@ export class MarketingPreferences {
       space,
       textVersion: MARKETING_CONSENT_TEXT_VERSIONS.society,
       locale: this.locale.current(),
-    });
+    } satisfies SubscribeMarketingPayload);
   }
 
   unsubscribe(space: MarketingConsentSpace): Promise<boolean> {
-    return this.write('/me/marketing/unsubscriptions', { space });
+    return this.write('/me/marketing/unsubscriptions', {
+      space,
+    } satisfies UnsubscribeMarketingPayload);
   }
 
   /** La case « partenaires » — refusée (409) tant que `partnersOffered` est faux. */
@@ -89,12 +96,15 @@ export class MarketingPreferences {
     return this.write('/me/marketing/partners', {
       textVersion: MARKETING_CONSENT_TEXT_VERSIONS.partners,
       locale: this.locale.current(),
-    });
+    } satisfies PartnersConsentPayload);
   }
 
   private readonly base = AUTH_CONFIG.apiBaseUrl;
 
-  private write(path: string, body: object): Promise<boolean> {
+  private write(
+    path: string,
+    body: SubscribeMarketingPayload | UnsubscribeMarketingPayload | PartnersConsentPayload,
+  ): Promise<boolean> {
     return this.withToken((headers) =>
       this.http.post<void>(`${this.base}${path}`, body, headers),
     ).then(

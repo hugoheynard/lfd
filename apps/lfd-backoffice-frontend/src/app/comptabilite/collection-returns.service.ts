@@ -9,6 +9,7 @@ import type {
   CollectionReturnImportResultView,
   CollectionReturnView,
   RecordCollectionReturnPayload,
+  ResolveCollectionReturnPayload,
 } from '@lfd/backoffice-contracts';
 
 import { B2B_API_BASE } from '../api/api-config';
@@ -53,12 +54,18 @@ export class CollectionReturnsService {
 
   async settleOtherwise(returnId: string, note: string): Promise<void> {
     await firstValueFrom(
-      this.http.post<void>(`${this.base}/${returnId}/settle-otherwise`, { note }),
+      this.http.post<void>(`${this.base}/${returnId}/settle-otherwise`, {
+        note,
+      } satisfies ResolveCollectionReturnPayload),
     );
   }
 
   async writeOff(returnId: string, note: string): Promise<void> {
-    await firstValueFrom(this.http.post<void>(`${this.base}/${returnId}/write-off`, { note }));
+    await firstValueFrom(
+      this.http.post<void>(`${this.base}/${returnId}/write-off`, {
+        note,
+      } satisfies ResolveCollectionReturnPayload),
+    );
   }
 
   /** L'aperçu d'un fichier de la banque — rien n'est écrit. */

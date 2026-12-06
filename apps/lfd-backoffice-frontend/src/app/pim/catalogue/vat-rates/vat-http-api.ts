@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import type { VatRateView } from '@lfd/pim-contracts';
+import type { VatRatePayload, VatRateView } from '@lfd/pim-contracts';
 import { firstValueFrom } from 'rxjs';
 
 import { API_BASE_URL } from '../../data/api';
@@ -29,23 +29,25 @@ export class VatRateHttpApi {
   }
 
   create(input: VatRateInput): Promise<CreatedIdResponse> {
-    return firstValueFrom(this.http.post<CreatedIdResponse>(this.url(''), this.body(input)));
+    const body: VatRatePayload = this.body(input);
+    return firstValueFrom(this.http.post<CreatedIdResponse>(this.url(''), body));
   }
 
   async update(id: string, input: VatRateInput): Promise<void> {
-    await firstValueFrom(this.http.put(this.url(id), this.body(input)));
+    const body: VatRatePayload = this.body(input);
+    await firstValueFrom(this.http.put<void>(this.url(id), body));
   }
 
   /** La route garde son `DELETE` : un taux ne se supprime plus, il s'archive. */
   async archive(id: string): Promise<void> {
-    await firstValueFrom(this.http.delete(this.url(id)));
+    await firstValueFrom(this.http.delete<void>(this.url(id)));
   }
 
   async restore(id: string): Promise<void> {
-    await firstValueFrom(this.http.post(this.url(`${id}/restore`), {}));
+    await firstValueFrom(this.http.post<void>(this.url(`${id}/restore`), {}));
   }
 
-  private body(input: VatRateInput): Record<string, unknown> {
+  private body(input: VatRateInput): VatRatePayload {
     return {
       name: input.name,
       percent: input.percent,

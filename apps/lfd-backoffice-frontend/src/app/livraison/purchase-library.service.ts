@@ -37,22 +37,24 @@ export class PurchaseLibraryService {
   }
 
   async addVehicleCandidate(payload: PurchaseVehicleCandidatePayload): Promise<void> {
-    await firstValueFrom(this.http.post(VEHICLES, payload));
+    await firstValueFrom(this.http.post<void>(VEHICLES, payload));
   }
 
   async updateVehicleCandidate(
     id: string,
     payload: PurchaseVehicleCandidatePayload,
   ): Promise<void> {
-    await firstValueFrom(this.http.put(`${VEHICLES}/${encodeURIComponent(id)}`, payload));
+    await firstValueFrom(this.http.put<void>(`${VEHICLES}/${encodeURIComponent(id)}`, payload));
   }
 
   async archiveVehicleCandidate(id: string): Promise<void> {
-    await firstValueFrom(this.http.post(`${VEHICLES}/${encodeURIComponent(id)}/archive`, {}));
+    await firstValueFrom(this.http.post<void>(`${VEHICLES}/${encodeURIComponent(id)}/archive`, {}));
   }
 
   async reactivateVehicleCandidate(id: string): Promise<void> {
-    await firstValueFrom(this.http.post(`${VEHICLES}/${encodeURIComponent(id)}/reactivate`, {}));
+    await firstValueFrom(
+      this.http.post<void>(`${VEHICLES}/${encodeURIComponent(id)}/reactivate`, {}),
+    );
   }
 
   binCandidates(includeArchived: boolean): Promise<PurchaseBinCandidatesView> {
@@ -62,19 +64,19 @@ export class PurchaseLibraryService {
   }
 
   async addBinCandidate(payload: PurchaseBinCandidatePayload): Promise<void> {
-    await firstValueFrom(this.http.post(BINS, payload));
+    await firstValueFrom(this.http.post<void>(BINS, payload));
   }
 
   async updateBinCandidate(id: string, payload: PurchaseBinCandidatePayload): Promise<void> {
-    await firstValueFrom(this.http.put(`${BINS}/${encodeURIComponent(id)}`, payload));
+    await firstValueFrom(this.http.put<void>(`${BINS}/${encodeURIComponent(id)}`, payload));
   }
 
   async archiveBinCandidate(id: string): Promise<void> {
-    await firstValueFrom(this.http.post(`${BINS}/${encodeURIComponent(id)}/archive`, {}));
+    await firstValueFrom(this.http.post<void>(`${BINS}/${encodeURIComponent(id)}/archive`, {}));
   }
 
   async reactivateBinCandidate(id: string): Promise<void> {
-    await firstValueFrom(this.http.post(`${BINS}/${encodeURIComponent(id)}/reactivate`, {}));
+    await firstValueFrom(this.http.post<void>(`${BINS}/${encodeURIComponent(id)}/reactivate`, {}));
   }
 
   /** Un POST parce que la sélection est un corps, mais une LECTURE : rien n'est écrit. */

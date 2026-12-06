@@ -4,6 +4,7 @@ import type {
   SubscriptionLineView,
   SubscriptionStatus,
   SubscriptionView,
+  SetSubscriptionStatusPayload,
   UpsertOccurrenceOverridePayload,
 } from '@lfd/contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
@@ -80,7 +81,11 @@ export class ClientSubscriptions {
   /** Met en pause ou reprend un panier. */
   setStatus(id: string, status: SubscriptionStatus): Promise<string | null> {
     return this.gesture((headers) =>
-      this.http.patch<void>(this.url(`/${id}/status`), { status }, { headers }),
+      this.http.patch<void>(
+        this.url(`/${id}/status`),
+        { status } satisfies SetSubscriptionStatusPayload,
+        { headers },
+      ),
     );
   }
 

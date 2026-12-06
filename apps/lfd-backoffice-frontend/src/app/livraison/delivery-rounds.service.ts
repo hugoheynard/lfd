@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
+import type { CreatedIdResponse } from '@lfd/contracts';
 import type {
   AssignDeliveryDriverPayload,
   AssignDeliveryStopPayload,
@@ -87,25 +88,29 @@ export class DeliveryRoundsService {
 
   /** `intentKey` : la clé du geste — un double clic n'ouvre pas un second passage. */
   async open(payload: OpenDeliveryRoundPayload, intentKey: string): Promise<void> {
-    await firstValueFrom(this.http.post(ROUNDS, payload, intentOptions(intentKey)));
+    await firstValueFrom(
+      this.http.post<CreatedIdResponse>(ROUNDS, payload, intentOptions(intentKey)),
+    );
   }
 
   async assign(roundId: string, payload: AssignDeliveryStopPayload): Promise<void> {
-    await firstValueFrom(this.http.post(`${ROUNDS}/${encodeURIComponent(roundId)}/stops`, payload));
+    await firstValueFrom(
+      this.http.post<void>(`${ROUNDS}/${encodeURIComponent(roundId)}/stops`, payload),
+    );
   }
 
   async move(roundId: string, stopId: string, payload: MoveDeliveryStopPayload): Promise<void> {
-    await firstValueFrom(this.http.post(`${stopUrl(roundId, stopId)}/move`, payload));
+    await firstValueFrom(this.http.post<void>(`${stopUrl(roundId, stopId)}/move`, payload));
   }
 
   async reorder(roundId: string, payload: ReorderDeliveryRoundPayload): Promise<void> {
     await firstValueFrom(
-      this.http.put(`${ROUNDS}/${encodeURIComponent(roundId)}/sequence`, payload),
+      this.http.put<void>(`${ROUNDS}/${encodeURIComponent(roundId)}/sequence`, payload),
     );
   }
 
   async remove(roundId: string, stopId: string, payload: RemoveDeliveryStopPayload): Promise<void> {
-    await firstValueFrom(this.http.post(`${stopUrl(roundId, stopId)}/removal`, payload));
+    await firstValueFrom(this.http.post<void>(`${stopUrl(roundId, stopId)}/removal`, payload));
   }
 
   /** Qui peut conduire : le droit EFFECTIF `delivery_driving:write` (MT-D2 v2). */
@@ -114,24 +119,28 @@ export class DeliveryRoundsService {
   }
 
   async assignDriver(roundId: string, payload: AssignDeliveryDriverPayload): Promise<void> {
-    await firstValueFrom(this.http.put(`${ROUNDS}/${encodeURIComponent(roundId)}/driver`, payload));
+    await firstValueFrom(
+      this.http.put<void>(`${ROUNDS}/${encodeURIComponent(roundId)}/driver`, payload),
+    );
   }
 
   async unassignDriver(roundId: string, payload: UnassignDeliveryDriverPayload): Promise<void> {
     await firstValueFrom(
-      this.http.post(`${ROUNDS}/${encodeURIComponent(roundId)}/driver/removal`, payload),
+      this.http.post<void>(`${ROUNDS}/${encodeURIComponent(roundId)}/driver/removal`, payload),
     );
   }
 
   /** « Déclarer rentrée » depuis Tournées (PL2), sous `delivery_rounds:write` — rejouée, pareil. */
   async returnToDepot(roundId: string): Promise<void> {
-    await firstValueFrom(this.http.post(`${ROUNDS}/${encodeURIComponent(roundId)}/return`, null));
+    await firstValueFrom(
+      this.http.post<void>(`${ROUNDS}/${encodeURIComponent(roundId)}/return`, null),
+    );
   }
 
   /** « Supprimer la tournée », sous `delivery_rounds:write` : 204, rejouée sans effet. */
   async removeRound(roundId: string, payload: RemoveDeliveryRoundPayload): Promise<void> {
     await firstValueFrom(
-      this.http.post(`${ROUNDS}/${encodeURIComponent(roundId)}/removal`, payload),
+      this.http.post<void>(`${ROUNDS}/${encodeURIComponent(roundId)}/removal`, payload),
     );
   }
 }

@@ -46,11 +46,11 @@ export class BundlesService {
   }
 
   withdraw(key: string): Promise<BundleKeyResponse> {
-    return this.put(key, 'withdraw', {});
+    return this.putEmpty(key, 'withdraw');
   }
 
   backToDraft(key: string): Promise<BundleKeyResponse> {
-    return this.put(key, 'draft', {});
+    return this.putEmpty(key, 'draft');
   }
 
   /** Les articles qu'on peut ajouter (servis au public, hors opérations) — 30 au plus. */
@@ -62,9 +62,20 @@ export class BundlesService {
     );
   }
 
-  private put(key: string, section: string, body: unknown): Promise<BundleKeyResponse> {
+  private put(
+    key: string,
+    section: string,
+    body: EditBundlePresentationPayload | SaveBundleCompositionPayload,
+  ): Promise<BundleKeyResponse> {
     return firstValueFrom(
       this.http.put<BundleKeyResponse>(this.url(`${encodeURIComponent(key)}/${section}`), body),
+    );
+  }
+
+  /** Une transition sans corps : la route n'en lit aucun. */
+  private putEmpty(key: string, section: string): Promise<BundleKeyResponse> {
+    return firstValueFrom(
+      this.http.put<BundleKeyResponse>(this.url(`${encodeURIComponent(key)}/${section}`), {}),
     );
   }
 

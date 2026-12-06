@@ -6,6 +6,7 @@ import type {
   StorefrontPayloadInput,
   StorefrontSettingsView,
   StorefrontView,
+  StorefrontSettingsPayload,
 } from '@lfd/contracts';
 import { firstValueFrom } from 'rxjs';
 
@@ -56,7 +57,9 @@ export class StorefrontService {
   /** Règle la place des allergènes, tout de suite : à part de la révision de la vitrine. */
   async saveAllergenDisplay(allergenDisplay: StorefrontAllergenDisplay): Promise<void> {
     await firstValueFrom(
-      this.http.put<void>(`${B2B_API_BASE}/admin/storefront/settings`, { allergenDisplay }),
+      this.http.put<void>(`${B2B_API_BASE}/admin/storefront/settings`, {
+        allergenDisplay,
+      } satisfies StorefrontSettingsPayload),
     );
   }
 }

@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import type {
   PrincipalSitesMenuView,
   SiteMenuState,
+  SiteMenuStatePayload,
   SubAccountMenuPayload,
   SubAccountMenuView,
 } from '@lfd/contracts';
@@ -38,7 +39,7 @@ export class SiteMenuGateway {
   async save(subAccountId: string, payload: SubAccountMenuPayload): Promise<string | null> {
     try {
       await firstValueFrom(
-        this.http.put(this.url(subAccountId), payload, { headers: await this.headers() }),
+        this.http.put<void>(this.url(subAccountId), payload, { headers: await this.headers() }),
       );
       return null;
     } catch (error) {
@@ -50,9 +51,9 @@ export class SiteMenuGateway {
   async setState(subAccountId: string, state: SiteMenuState): Promise<string | null> {
     try {
       await firstValueFrom(
-        this.http.put(
+        this.http.put<void>(
           `${this.url(subAccountId)}/state`,
-          { state },
+          { state } satisfies SiteMenuStatePayload,
           { headers: await this.headers() },
         ),
       );
@@ -74,7 +75,7 @@ export class SiteMenuGateway {
   async saveSitesMenu(principalId: string, payload: SubAccountMenuPayload): Promise<string | null> {
     try {
       await firstValueFrom(
-        this.http.put(this.sitesUrl(principalId), payload, { headers: await this.headers() }),
+        this.http.put<void>(this.sitesUrl(principalId), payload, { headers: await this.headers() }),
       );
       return null;
     } catch (error) {

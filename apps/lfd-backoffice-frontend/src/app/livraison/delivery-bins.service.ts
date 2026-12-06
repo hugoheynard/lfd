@@ -37,19 +37,19 @@ export class DeliveryBinsService {
   }
 
   async addBinType(payload: BinTypePayload): Promise<void> {
-    await firstValueFrom(this.http.post(BINS, payload));
+    await firstValueFrom(this.http.post<void>(BINS, payload));
   }
 
   async updateBinType(id: string, payload: BinTypePayload): Promise<void> {
-    await firstValueFrom(this.http.put(`${BINS}/${encodeURIComponent(id)}`, payload));
+    await firstValueFrom(this.http.put<void>(`${BINS}/${encodeURIComponent(id)}`, payload));
   }
 
   async archiveBinType(id: string): Promise<void> {
-    await firstValueFrom(this.http.post(`${BINS}/${encodeURIComponent(id)}/archive`, {}));
+    await firstValueFrom(this.http.post<void>(`${BINS}/${encodeURIComponent(id)}/archive`, {}));
   }
 
   async reactivateBinType(id: string): Promise<void> {
-    await firstValueFrom(this.http.post(`${BINS}/${encodeURIComponent(id)}/reactivate`, {}));
+    await firstValueFrom(this.http.post<void>(`${BINS}/${encodeURIComponent(id)}/reactivate`, {}));
   }
 
   capacities(): Promise<BinCapacitiesView> {
@@ -57,7 +57,7 @@ export class DeliveryBinsService {
   }
 
   async setCapacity(payload: SetBinCapacityPayload): Promise<void> {
-    await firstValueFrom(this.http.put(CAPACITIES, payload));
+    await firstValueFrom(this.http.put<void>(CAPACITIES, payload));
   }
 
   /**

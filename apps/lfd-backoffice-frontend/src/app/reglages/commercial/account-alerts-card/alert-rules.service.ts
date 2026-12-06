@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
-import type { AlertRule, AlertRuleView } from '@lfd/backoffice-contracts';
+import type { AlertRule, AlertRuleView, SaveAlertRulePayload } from '@lfd/backoffice-contracts';
 
 import { B2B_API_BASE } from '../../../api/api-config';
 
@@ -32,7 +32,10 @@ export class AlertRulesService {
    */
   async save(rule: AlertRule, expectedUpdatedAt: string | null): Promise<void> {
     await firstValueFrom(
-      this.http.put<void>(`${B2B_API_BASE}/admin/alert-rules`, { rule, expectedUpdatedAt }),
+      this.http.put<void>(`${B2B_API_BASE}/admin/alert-rules`, {
+        rule,
+        expectedUpdatedAt,
+      } satisfies SaveAlertRulePayload),
     );
   }
 }

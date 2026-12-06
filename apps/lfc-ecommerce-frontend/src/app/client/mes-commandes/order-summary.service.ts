@@ -57,13 +57,12 @@ export class OrderSummaryService {
 
   /** Le récapitulatif à l'écran (`format: json`). */
   async summarize(selection: OrderSummarySelection): Promise<CompanyOrderSummaryView> {
+    const body: CompanyOrderSummaryRequest = bodyOf(selection, 'json');
     try {
       return await firstValueFrom(
-        this.http.post<CompanyOrderSummaryView>(
-          this.url(selection.companyId),
-          bodyOf(selection, 'json'),
-          { headers: await this.headers() },
-        ),
+        this.http.post<CompanyOrderSummaryView>(this.url(selection.companyId), body, {
+          headers: await this.headers(),
+        }),
       );
     } catch (error) {
       throw new OrderSummaryRefused(await serverMessageOf(error));
@@ -75,9 +74,10 @@ export class OrderSummaryService {
     selection: OrderSummarySelection,
     format: OrderSummaryFileFormat,
   ): Promise<OrderSummaryFile> {
+    const body: CompanyOrderSummaryRequest = bodyOf(selection, format);
     try {
       const response = await firstValueFrom(
-        this.http.post(this.url(selection.companyId), bodyOf(selection, format), {
+        this.http.post(this.url(selection.companyId), body, {
           headers: await this.headers(),
           responseType: 'blob',
           observe: 'response',

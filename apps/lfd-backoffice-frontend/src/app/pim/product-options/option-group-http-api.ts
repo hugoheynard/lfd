@@ -31,16 +31,16 @@ export class OptionGroupHttpApi {
   }
 
   async update(id: string, payload: OptionGroupPayload): Promise<void> {
-    await firstValueFrom(this.http.put(this.url(id), payload));
+    await firstValueFrom(this.http.put<void>(this.url(id), payload));
   }
 
   /** Le `DELETE` archive : un groupe ne se supprime pas. */
   async archive(id: string): Promise<void> {
-    await firstValueFrom(this.http.delete(this.url(id)));
+    await firstValueFrom(this.http.delete<void>(this.url(id)));
   }
 
   async restore(id: string): Promise<void> {
-    await firstValueFrom(this.http.post(this.url(`${id}/restore`), {}));
+    await firstValueFrom(this.http.post<void>(this.url(`${id}/restore`), {}));
   }
 
   private url(path: string): string {

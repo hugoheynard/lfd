@@ -69,23 +69,23 @@ export class SalesContextAdminStore {
   }
 
   async create(payload: CreateSalesContextPayload): Promise<void> {
-    await firstValueFrom(this.http.post(this.url(''), payload));
+    await firstValueFrom(this.http.post<void>(this.url(''), payload));
     await this.reload();
   }
 
   async update(key: string, payload: UpdateSalesContextPayload): Promise<void> {
-    await firstValueFrom(this.http.put(this.url(key), payload));
+    await firstValueFrom(this.http.put<void>(this.url(key), payload));
     await this.reload();
   }
 
   /** La route garde son `DELETE` : un contexte ne se supprime plus, il s'archive. */
   async archive(key: string): Promise<void> {
-    await firstValueFrom(this.http.delete(this.url(key)));
+    await firstValueFrom(this.http.delete<void>(this.url(key)));
     await this.reload();
   }
 
   async restore(key: string): Promise<void> {
-    await firstValueFrom(this.http.post(this.url(`${key}/restore`), {}));
+    await firstValueFrom(this.http.post<void>(this.url(`${key}/restore`), {}));
     await this.reload();
   }
 

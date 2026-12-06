@@ -43,7 +43,7 @@ export class MailSendersService {
     intentKey: string,
   ): Promise<void> {
     await firstValueFrom(
-      this.http.put<unknown>(`${BASE}/${space}/${nature}`, payload, intentOptions(intentKey)),
+      this.http.put<void>(`${BASE}/${space}/${nature}`, payload, intentOptions(intentKey)),
     );
   }
 }

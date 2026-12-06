@@ -11,6 +11,7 @@ import type {
   PricingBoardView,
   PricingComparisonView,
   PricingJournalPageView,
+  PricingReasonPayload,
   PricingSubjectType,
   SetVolumeLadderPayload,
 } from '@lfd/contracts';
@@ -162,7 +163,7 @@ export class TarificationService {
     await firstValueFrom(
       this.http.post<void>(
         `${B2B_API_BASE}/admin/pricing/rules/${encodeURIComponent(id)}/${verb}`,
-        { reason },
+        { reason } satisfies PricingReasonPayload,
       ),
     );
   }

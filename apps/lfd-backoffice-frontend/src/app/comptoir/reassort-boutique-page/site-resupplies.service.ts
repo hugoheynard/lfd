@@ -2,7 +2,11 @@ import { HttpClient } from '@angular/common/http';
 import { intentOptions } from '../../shared/gesture-intents';
 import { inject, Injectable } from '@angular/core';
 import type {
+  AddSiteResupplyLinePayload,
   AppliedResupplyTemplateResponse,
+  CorrectSiteResupplyLinePayload,
+  NameSiteResupplyPayload,
+  SeenSiteResupplyVersionPayload,
   ApplyResupplyTemplatePayload,
   PlacedSiteResupplyResponse,
   ResupplyTarget,
@@ -45,7 +49,7 @@ export class SiteResuppliesService {
     return firstValueFrom(
       this.http.post<PlacedSiteResupplyResponse>(
         `${this.site(siteId)}/drafts/${target}/lines`,
-        { sku, quantity },
+        { sku, quantity } satisfies AddSiteResupplyLinePayload,
         intentOptions(intentKey),
       ),
     );
@@ -84,7 +88,7 @@ export class SiteResuppliesService {
     return firstValueFrom(
       this.http.put<PlacedSiteResupplyResponse>(`${this.site(siteId)}/drafts/${target}/name`, {
         name,
-      }),
+      } satisfies NameSiteResupplyPayload),
     );
   }
 
@@ -101,7 +105,7 @@ export class SiteResuppliesService {
         {
           quantity,
           version,
-        },
+        } satisfies CorrectSiteResupplyLinePayload,
       ),
     );
   }
@@ -110,7 +114,7 @@ export class SiteResuppliesService {
     return firstValueFrom(
       this.http.post<void>(
         `${this.resupply(siteId, resupplyId)}/lines/${encodeURIComponent(sku)}/withdraw`,
-        { version },
+        { version } satisfies SeenSiteResupplyVersionPayload,
       ),
     );
   }

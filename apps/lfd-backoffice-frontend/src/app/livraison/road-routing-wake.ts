@@ -19,6 +19,6 @@ export class RoadRoutingWake {
   private readonly http = inject(HttpClient);
 
   wake(): void {
-    this.http.post(WAKE, null).subscribe({ error: () => undefined });
+    this.http.post<void>(WAKE, null).subscribe({ error: () => undefined });
   }
 }
