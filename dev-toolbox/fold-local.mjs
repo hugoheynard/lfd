@@ -70,6 +70,8 @@ import {
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { workspacePackageDirs } from "./gates/lib/workspace-packages.mjs";
+
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 /** Le dépôt fold-ng, voisin du monorepo. `FOLD_REPO` pour un autre chemin. */
 const FOLD_REPO = resolve(process.env.FOLD_REPO ?? join(ROOT, "..", "fold-ng"));
@@ -83,10 +85,10 @@ function consumers() {
     if (!existsSync(base)) {
       continue;
     }
-    for (const name of readdirSync(base)) {
-      const link = join(base, name, "node_modules", "fold-ng");
+    for (const dir of workspacePackageDirs(ROOT, group)) {
+      const link = join(dir, "node_modules", "fold-ng");
       if (existsSync(link)) {
-        found.push({ name: `${group}/${name}`, link });
+        found.push({ name: relative(ROOT, dir), link });
       }
     }
   }

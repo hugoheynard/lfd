@@ -95,7 +95,7 @@ flowchart TB
   valeur saisie.
 - Les suggestions (`pricedItems`) suivent le même chemin, sur un lot réduit.
 
-## 3. Ce qui sort (`ShopItemView`, `packages/contracts/src/shop-catalogue.ts`)
+## 3. Ce qui sort (`ShopItemView`, `packages/contracts/shared/src/shop-catalogue.ts`)
 
 | Champ                                                                  | Ce qu'il dit                                                           |
 | ---------------------------------------------------------------------- | ---------------------------------------------------------------------- |

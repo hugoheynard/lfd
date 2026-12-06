@@ -79,19 +79,19 @@ demande dit « pas de factures » pour le public (§6, D0).
 | Trois contextes : `takeaway`, `eatIn`, `b2b` ; le taux se pose par famille et **déroge par fiche, contexte par contexte**                                                           | `documentation/pim/contextes-et-points-de-vente.md` §2-3                                                                                                         |
 | `resolvePrice` est **HT de bout en bout** ; trois portes le tiennent : `lint:price-pipeline`, `lint:catalogue-authority`, `lint:price-door`                                         | `lafoliecoffee/pricing/domain/resolve-price.ts`, `CLAUDE.md` §0                                                                                                  |
 | Le mot **audience** est déjà pris par les règles de prix : `PriceAudience = all                                                                                                     | segment                                                                                                                                                          | company`; une promotion`all` touche pros et public | `lafoliecoffee/pricing/domain/price-rule.ts:42`, `specificity.ts:32` |
-| La vitrine anonyme (`GET /shop/catalogue`) et le devis (`POST /shop/quote`) sont `@Public()` ; leur contrat nomme ses montants HT (`subtotalHtCents`, `unitPriceMillicents` « HT ») | `shop-catalogue.controller.ts:39`, `shop-quote.controller.ts:47`, `packages/contracts/src/shop-quote.ts:94-122`                                                  |
+| La vitrine anonyme (`GET /shop/catalogue`) et le devis (`POST /shop/quote`) sont `@Public()` ; leur contrat nomme ses montants HT (`subtotalHtCents`, `unitPriceMillicents` « HT ») | `shop-catalogue.controller.ts:39`, `shop-quote.controller.ts:47`, `packages/contracts/shared/src/shop-quote.ts:94-122`                                           |
 
 🔴 Si la boutique ouvrait demain au public, un particulier paierait le prix
 pro, au taux de TVA B2B.
 
 ### 2.4 Retrait et production
 
-| Fait                                                                                          | Où                                                                                                   |
-| --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Le jeton de retrait est émis à la passation pour toute commande ; l'écran client du QR existe | `prisma-order.repository.ts`, `client/mes-commandes/retrait-page/`                                   |
-| La ligne de file porte `customerLabel` et `tradeName`, **ni société ni audience**             | `handover/channels/commerce/handover-queue.reader.ts`, `packages/contracts/src/order-handover.ts`    |
-| Son adaptateur et sa projection                                                               | `lafoliecoffee/orders/infrastructure/prisma-handover-queue.reader.ts`, `handover-order.query.ts:158` |
-| La fiche atelier ne porte ni société ni audience                                              | `apps/lfd-api/prisma/schema/production.prisma`                                                       |
+| Fait                                                                                          | Où                                                                                                       |
+| --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Le jeton de retrait est émis à la passation pour toute commande ; l'écran client du QR existe | `prisma-order.repository.ts`, `client/mes-commandes/retrait-page/`                                       |
+| La ligne de file porte `customerLabel` et `tradeName`, **ni société ni audience**             | `handover/channels/commerce/handover-queue.reader.ts`, `packages/contracts/shared/src/order-handover.ts` |
+| Son adaptateur et sa projection                                                               | `lafoliecoffee/orders/infrastructure/prisma-handover-queue.reader.ts`, `handover-order.query.ts:158`     |
+| La fiche atelier ne porte ni société ni audience                                              | `apps/lfd-api/prisma/schema/production.prisma`                                                           |
 
 ## 3. Le tarif public
 

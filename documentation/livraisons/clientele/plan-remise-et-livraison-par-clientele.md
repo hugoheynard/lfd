@@ -233,7 +233,7 @@ au lieu de garder l'ancien décompte, frais de coursier compris.
 en perso et dans une société non active, B2B dans une société active (Q3 ; la
 même `audienceOf` que le serveur, `client/client-audience.service.ts`).
 `pickupDiscountFor(point, audience)` — la règle de
-`packages/contracts/src/pickup.ts` que le serveur applique au devis comme à la
+`packages/contracts/shared/src/pickup.ts` que le serveur applique au devis comme à la
 commande — et
 `bestPickupDiscount(points, audience)` servent la carte de retrait de
 l'accueil, le choix de la maison et la barre de commande ; « Mon espace », qui

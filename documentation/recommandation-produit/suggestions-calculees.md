@@ -20,7 +20,7 @@ Code : `apps/lfd-api/src/lafoliecoffee/recommendations/` (`domain/services/bough
 `domain/ports/co-purchase.reader.ts`, `application/services/bought-with-showcase.ts`),
 l'adaptateur `apps/lfd-api/src/lafoliecoffee/orders/infrastructure/prisma-co-purchase.reader.ts`,
 la carte partagée de la boutique (`client/suggestions/staff-suggestion-card/`).
-Contrat : `packages/contracts/src/cart-suggestions.ts`.
+Contrat : `packages/contracts/shared/src/cart-suggestions.ts`.
 
 ## 1. Le parcours
 
@@ -191,7 +191,7 @@ Code : `apps/lfd-api/src/lafoliecoffee/recommendations/` (`domain/services/usual
 `http/my-shop-usual-suggestions.controller.ts`), l'adaptateur
 `apps/lfd-api/src/lafoliecoffee/orders/infrastructure/prisma-purchase-history.reader.ts`,
 la rangée de la boutique (`client/suggestions/usual-picks/`). Contrat :
-`packages/contracts/src/usual-suggestions.ts`.
+`packages/contracts/shared/src/usual-suggestions.ts`.
 
 ```mermaid
 flowchart TD

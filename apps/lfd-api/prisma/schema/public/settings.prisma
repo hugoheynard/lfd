@@ -626,7 +626,7 @@ model PublicPickupSlotRule {
   pickupAddress   Site   @relation(fields: [pickupAddressId], references: [id], onDelete: Cascade)
 
   /// `null` = tous les jours ; sinon la clé du jour (`mon`…`sun`), celle du
-  /// contrat (`Weekday`, `packages/contracts/src/address.ts`).
+  /// contrat (`Weekday`, `packages/contracts/shared/src/address.ts`).
   weekday String?
 
   /// Bornes locales `HH:MM`, pendule d'Europe/Paris, `start` avant `end`.

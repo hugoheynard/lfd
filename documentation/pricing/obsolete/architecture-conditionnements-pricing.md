@@ -34,7 +34,7 @@
   par `55f2e613`).
 - **Le PIM ne porte AUJOURD'HUI ni prix ni `unitsPerPack`.** Le prix vit dans le
   **seed B2B** (`catalogue-seed.ts`, hardcodé du CSV). Le contrat de commande
-  (`packages/contracts/src/order.ts`) dit déjà « le serveur ré-résout les prix
+  (`packages/contracts/shared/src/order.ts`) dit déjà « le serveur ré-résout les prix
   depuis le catalogue (autorité) » — l'intention est là, le branchement non.
 - Provisoire côté B2B : `FoldProduct` a gagné `step`/`packLabel` + un toggle
   unité↔pack sur la carte. **Ce toggle est un cas particulier** du select de

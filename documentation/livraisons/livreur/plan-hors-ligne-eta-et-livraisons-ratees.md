@@ -340,7 +340,7 @@ temps d'arrêt de l'adresse`, sans nouvel appel ; après ETA3 seulement.
   (`handover/domain/services/handover.ts:63-67`). Le jeton est émis pour les
   deux acheminements (`issuesHandoverToken()` rend `true`,
   `handover.ts:45`) et part dans le courriel de passation ; le contrat client
-  qui dit « `null` en coursier » (`packages/contracts/src/order.ts:710-712`)
+  qui dit « `null` en coursier » (`packages/contracts/shared/src/order.ts:710-712`)
   est périmé. La file du comptoir est « les commandes du jour, tous modes »
   (`handover-order.query.ts:113-118`).
 - **RL1** (décision par défaut du 2026-10-02, **non validée**) : une commande

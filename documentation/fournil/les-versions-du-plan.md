@@ -278,7 +278,7 @@ vérifier entiers.
 ### Les routes
 
 `apps/lfd-api/src/production/plan/http/production-plan-versions.controller.ts`,
-sous `admin/production`. Types et schémas : `packages/contracts/src/production-plan-versions.ts`.
+sous `admin/production`. Types et schémas : `packages/contracts/shared/src/production-plan-versions.ts`.
 
 | route                                                         | droit                         | réponse                                                                                                  |
 | ------------------------------------------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------- |

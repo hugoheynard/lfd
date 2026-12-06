@@ -147,12 +147,12 @@ récapitulatif des particuliers serait une autre route, en TTC. Hors de ce plan.
 - Tests : domaine (`apps/lfd-api/src/lafoliecoffee/orders/domain/services/__tests__/order-summary.spec.ts`), handler
   (`apps/lfd-api/src/lafoliecoffee/orders/application/queries/__tests__/summarize-company-orders.handler.spec.ts`, `list-company-orders.handler.spec.ts`),
   e2e `apps/lfd-api/test/company-order-summary.e2e-spec.ts`, contrat
-  (`packages/contracts/src/__tests__/company-orders.spec.ts`).
+  (`packages/contracts/shared/src/__tests__/company-orders.spec.ts`).
 
 ## 8. R2 — bâti le 2026-10-21 (non commité à l'écriture de ces lignes)
 
 - **Trois formats, une route** : `format` vaut `json` | `pdf` | `csv`
-  (`ORDER_SUMMARY_FORMATS`, `packages/contracts/src/company-orders.ts`). Les
+  (`ORDER_SUMMARY_FORMATS`, `packages/contracts/shared/src/company-orders.ts`). Les
   trois passent par `loadCompanyOrderSummary`
   (`apps/lfd-api/src/lafoliecoffee/orders/application/queries/company-order-summary-support.ts`) :
   mêmes refus (membre, plafond, id hors mur), une seule lecture des commandes.
@@ -247,7 +247,7 @@ final ».
   et bon de fidélité, plancher à zéro, plus livraison et surtaxe — le « Total
   HT » d'un bon au compte (F5), le « Total avant TVA » d'un bon réglé à la
   commande. Aucune TVA ni TTC par bon.
-- **La vue** (`packages/contracts/src/company-orders.ts`) : chaque table de
+- **La vue** (`packages/contracts/shared/src/company-orders.ts`) : chaque table de
   société porte `orders` — ses commandes COMPTÉES (`OrderSummaryOrderView` :
   référence, jour `AAAA-MM-JJ` ou `null`, mode `pickup | delivery`, auteur
   comme la liste C1, `pretaxCents`), par jour croissant, sans date en

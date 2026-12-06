@@ -43,7 +43,7 @@
    `allergenLabels`).
 3. **Commerce** : colonnes additives sur `catalog_items` si les libellés
    traduits doivent être rangés (ou un jsonb unique par langue) ; la vue
-   publique `ShopItemView` (`packages/contracts/src/shop-catalogue.ts`)
+   publique `ShopItemView` (`packages/contracts/shared/src/shop-catalogue.ts`)
    gagne un bloc `allergens` : `{ state: 'declared' | 'none' |
 'precautionary', contains: string[], mayContain: string[] }`, déjà dans
    la langue de la requête. Élargir cette vue est une **décision de

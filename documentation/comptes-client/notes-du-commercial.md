@@ -81,7 +81,7 @@ flowchart LR
 Ressource de permission propre, **`b2b_client_notes`** — pas `b2b_companies`,
 que `comptabilite` et `support` lisent (Hugo, 2026-09-15). Graine des rôles :
 `write` pour `admin` et `commercial`, rien pour les autres
-(`packages/contracts/src/staff-access.ts`). L'onglet « Notes » de la fiche
+(`packages/contracts/shared/src/staff-access.ts`). L'onglet « Notes » de la fiche
 client est gardé par `b2b_client_notes:read` (`fiche-client.routes.ts`).
 **Aucune route côté client.**
 

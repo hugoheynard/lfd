@@ -9,7 +9,7 @@
 >   `lfc_catalog` ; front : `permissionGuard` de `/b2b/reception`, rail
 >   (`workspaces.ts`), les deux `*appCan`, et leurs specs. Commentaires
 >   porteurs redatés.
-> - **`RETIRED_STAFF_RESOURCES`** (`packages/contracts/src/staff-access.ts`,
+> - **`RETIRED_STAFF_RESOURCES`** (`packages/contracts/shared/src/staff-access.ts`,
 >   avec `isRetiredStaffResource` et `GRANTABLE_STAFF_RESOURCES`) :
 >   `b2b_catalog` reste dans `staffResourceSchema`. Ignoré à la résolution
 >   **dans `resolvePermissionsFromGrants`** — la fonction pure que le résolveur
@@ -42,7 +42,7 @@
 > publié », portées ; graine `ROLE_GRANTS` (admin et commercial en écriture,
 > comptabilité en lecture, `b2b_catalog` gardé) ; l'aperçu
 > `GET /admin/staff-access/catalog-right-transfer`
-> (`src/staff/permissions/`, contrat `packages/contracts/src/catalog-right-transfer.ts`) et sa carte
+> (`src/staff/permissions/`, contrat `packages/contracts/shared/src/catalog-right-transfer.ts`) et sa carte
 > sur Admin › Rôles ; la section du runbook. Les gardes n'ont pas bougé.
 > **Écarts au plan, à trancher avant L2** :
 >
@@ -82,7 +82,7 @@ choisit sa sélection dans `GET /admin/catalog`, gardé par `b2b_catalog`.
 
 - **La ressource** est une valeur de l'enum Postgres `StaffResource`
   (`prisma/schema/public/staff.prisma:74`) et de `staffResourceSchema`
-  (`packages/contracts/src/staff-access.ts:167`). Libellé « Catalogue
+  (`packages/contracts/shared/src/staff-access.ts:167`). Libellé « Catalogue
   vendu » (l. 653), portées dans `staff-resource-scopes.ts:89`. Son JSDoc
   dit « le catalogue **vendu** : prix négocié, masquage, mise en avant,
   parité » — le prix négocié n'y est plus depuis le lot D.
@@ -195,7 +195,7 @@ Les deux BLOQUANT ont été rouverts dans le code avant d'être intégrés.
 
 - **Retirer `b2b_catalog` du schéma viderait des rôles entiers** (BLOQUANT).
   Les droits d'un rôle sont relus en bloc par `roleGrantsSchema`
-  (`packages/contracts/src/staff-role.ts:118`, ressource typée par
+  (`packages/contracts/shared/src/staff-role.ts:118`, ressource typée par
   `staffResourceSchema`) : une valeur inconnue fait échouer le tableau
   entier, et `heldRoleGrants` rend alors **aucun droit**
   (`staff/permissions/infrastructure/held-role.ts:99-103`). Le commercial
@@ -226,7 +226,7 @@ Les deux BLOQUANT ont été rouverts dans le code avant d'être intégrés.
   retrait non recopié compte comme un écart. Le §4 « aucun accès gagné »
   n'était vrai qu'à cette condition.
 - **L'inventaire de L2** (SÉRIEUX) s'ajoute :
-  packages/contracts/src/catalog-operations.ts:10 (retiré en X2),
+  packages/contracts/shared/src/catalog-operations.ts:10 (retiré en X2),
   received-operations.service.ts:13 (retiré en X2), `storefront.service.ts:25`
   (commentaires porteurs, à redater) ; trois e2e qui sèment le droit
   (`catalog-delivery-review`, `storefront-catalog`,

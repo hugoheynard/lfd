@@ -260,7 +260,7 @@ WHERE "order_number" = $1 FOR UPDATE`
   - déclencheurs durables : `IssueCardInvoiceOnPaid`, `…OnFulfilled`,
     `…OnRefundSettled` (`accounting/application/handlers/`), liés dans
     `accounting/card-invoice.providers.ts` ;
-  - contrat : `CardInvoiceOutcome` (`packages/contracts/src/issued-invoices.ts:162-170`) ;
+  - contrat : `CardInvoiceOutcome` (`packages/contracts/shared/src/issued-invoices.ts:162-170`) ;
   - back-office : `RETRIED`, un `Record<CardInvoiceOutcome, string>`
     (`apps/lfd-backoffice-frontend/src/app/comptabilite/procedure-de-prelevement/card-invoice-signals/card-invoice-signals.ts:28-36`).
 - **Position carte** : `positionFrom` (`payment/card/infrastructure/settlement-position.ts:26-50`) —
@@ -335,7 +335,7 @@ règle reste pure et sert les deux. Le bon reste refusé, après la carte.
 `order.shortfall_decided` ne gagne aucun champ.
 
 **Le contrat servi.** `CounterIncompleteHandoverRefusal`
-(`packages/contracts/src/counter-incomplete-handover.ts`) gagne `card_unpaid`
+(`packages/contracts/shared/src/counter-incomplete-handover.ts`) gagne `card_unpaid`
 et `card_increase_pending` ; `DECISION_REFUSALS`
 (`counter-incomplete-handover-preview.ts`) les traduit. **`card` n'est plus
 produit** mais reste dans la liste (un contrat servi ne se casse pas sans
@@ -438,7 +438,7 @@ adjustmentRefundedCents` = `return + unattributed`. Elle change le verdict
   partira seule au solde. » Rendue par `IssueCardInvoiceHandler` comme message
   de `awaiting_settlement` (l. 79). **Rien n'est rangé** : le CHECK de
   `card_invoice_outcome` (`issued|blocked`) reste tel quel.
-- `CardInvoiceOutcome` (`packages/contracts/src/issued-invoices.ts:162-170`)
+- `CardInvoiceOutcome` (`packages/contracts/shared/src/issued-invoices.ts:162-170`)
   gagne `"awaiting_settlement"` ; le `Record` `RETRIED` du back-office gagne
   « Solde pas encore posé : la facture partira au solde ».
 
@@ -662,7 +662,7 @@ livraison (Q7), car **F les émettra seul** au prochain réveil ;
   `persist`.
 - `lafoliecoffee/orders/domain/events/order-billing-settled.fact.ts` (nouveau,
   à côté de `order-refund-succeeded.fact.ts`).
-- `packages/contracts/src/issued-invoices.ts` — `CardInvoiceOutcome`.
+- `packages/contracts/shared/src/issued-invoices.ts` — `CardInvoiceOutcome`.
 - `apps/lfd-backoffice-frontend/src/app/comptabilite/procedure-de-prelevement/card-invoice-signals/card-invoice-signals.ts` — `RETRIED`.
 
 #### 3.8 Tests de F
@@ -788,7 +788,7 @@ terminales − billableTotalCents`. Le facturable est **la colonne relue sous
 
 Toute cause : journal `order.shortfall_refund_blocked`, l'abonné **rend
 normalement** ; reçu, journal et adoption sont validés ensemble ; le fait est
-acquitté. Le fait du journal (`packages/contracts/src/journal-facts/order-shortfalls.ts`) :
+acquitté. Le fait du journal (`packages/contracts/shared/src/journal-facts/order-shortfalls.ts`) :
 sujet la **commande** (`subjectType: "order"`, libellé son numéro), payload
 `{ subjectLabel, cause, amountCents | null, stoppedAmount }` — `amountCents`
 `null` quand la cause est jugée avant le calcul, `stoppedAmount` le
@@ -1080,7 +1080,7 @@ plateforme ; signal nouveau pour une facture en attente du solde (§ 3.5).
 | **BLOQUANT — `awaiting_settlement` ni réveillé ni visible** | `order.billing_settled` passe dans F (`persist`, `closed` et `corrected`, `DurablePublisher`) ; abonné `IssueCardInvoiceOnBillingSettled` rejoue `IssueCardInvoiceCommand` ; même bloc `lafoliecoffee`, `@DurableHandler` : `durable-cross-block` passe ; visibilité : réveil automatique, le solde impossible reste listé au rapprochement des BL, pas de signal nouveau ni de migration (§ 3.5) ; nom définitif dès F (§ 11) |
 | S2 — `fully_refunded` change toute commande avec ajustement | Assumé comme la bonne règle, expliqué (ajustement ≠ vente annulée ; le retour a son avoir) ; contre-exemple 100/130/30/80 en test ; non-régression restreinte à « sans ajustement » (§ 3.2, 3.8)                                                                                                                                                                                                                               |
 | S3 — `toBillableInvoiceOrder` ≠ `toFrozenInvoiceOrder`      | Trois écarts nommés ; le livré est juste ; Q5 avant livraison ; non-régression sur le Factur-X entier avec remise de panier et parts de BL (§ 3.3, 3.6, 3.8)                                                                                                                                                                                                                                                                   |
-| S4 — `CardInvoiceOutcome` dans le contrat                   | `packages/contracts/src/issued-invoices.ts:162-170` nommé ; `pnpm test` racine ; back-office avant API (§ 3.2, 3.8, 3.9)                                                                                                                                                                                                                                                                                                       |
+| S4 — `CardInvoiceOutcome` dans le contrat                   | `packages/contracts/shared/src/issued-invoices.ts:162-170` nommé ; `pnpm test` racine ; back-office avant API (§ 3.2, 3.8, 3.9)                                                                                                                                                                                                                                                                                                |
 | E9a — `ensureFirst` « validé seul »                         | Corrigé : validé avec le reçu ou annulé avec tout ; `ofOrder` et `adopt` sans réseau (§ 1, § 4.2)                                                                                                                                                                                                                                                                                                                              |
 | E9a — même verrou à vérifier                                | Vérifié : `prisma-order-revision.repository.ts:47-50` et `prisma-order-shortfall.repository.ts:53-57`, même ligne `orders` (§ 2.2)                                                                                                                                                                                                                                                                                             |
 | E9a — le fait                                               | E9a ne fait plus que s'y abonner (§ 4.1)                                                                                                                                                                                                                                                                                                                                                                                       |
@@ -1135,6 +1135,6 @@ plateforme ; signal nouveau pour une facture en attente du solde (§ 3.5).
 - `payment/card/application/refunds/block-card-refunds.ts`
 - `payment/channels/requests/card-settlement.reader.ts`
 - `platform/outbox/durable-delivery-guard.ts`
-- `packages/contracts/src/issued-invoices.ts`
+- `packages/contracts/shared/src/issued-invoices.ts`
 - `apps/lfd-backoffice-frontend/src/app/comptabilite/procedure-de-prelevement/card-invoice-signals/card-invoice-signals.ts`
 - `dev-toolbox/gates/durable-cross-block.mjs`

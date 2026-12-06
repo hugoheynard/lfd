@@ -1,6 +1,7 @@
 packages:
   - apps/*
   - packages/*
+  - packages/contracts/*
   - gateway
 
 # Shared version floor for the design system, locked once here so every

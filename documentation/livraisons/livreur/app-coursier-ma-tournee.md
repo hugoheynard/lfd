@@ -30,7 +30,7 @@ y **redirigent** (même fichier, enfants de `livraison`).
 
 - **`delivery_driving`** — « Conduire sa tournée » : lire sa tournée, la
   charger, la commencer, lire ses données
-  (`packages/contracts/src/staff-access.ts`, doc de la ressource et libellé).
+  (`packages/contracts/shared/src/staff-access.ts`, doc de la ressource et libellé).
 - **`delivery_doorstep`** — « Gestes à la porte » : arriver, signaler, clore
   sans remise, remettre, déposer, « Tournée terminée » (même fichier).
 - L'**admin** tient les deux en `write` (`ROLE_GRANTS.admin`, même fichier) ;
@@ -252,7 +252,7 @@ livreur prend 403 hors de sa surface).
 ## 5. Ce que le livreur voit, et ce qu'il ne voit pas
 
 Le contrat est `MyDeliveryRoundView` / `MyDeliveryStopView`
-(`packages/contracts/src/delivery-my-round.ts`). Par arrêt : rang, référence,
+(`packages/contracts/shared/src/delivery-my-round.ts`). Par arrêt : rang, référence,
 enseigne (ou nom), adresse, fenêtre convenue, contact, « signature exigée »,
 note de la commande, note livreurs de l'adresse, point GPS et point de
 stationnement, **procédure** (étapes et photos), bacs et bacs froids, clos le,

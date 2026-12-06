@@ -40,7 +40,7 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const require = createRequire(`${root}apps/lfd-api/package.json`);
 const { Client } = require("pg");
-const { listedHolderLegalForm } = await import(`${root}packages/contracts/dist/index.js`);
+const { listedHolderLegalForm } = await import(`${root}packages/contracts/shared/dist/index.js`);
 
 /** Borne d'une saisie « Autre » — `WRITTEN_HOLDER_LEGAL_FORM_MAX_LENGTH` côté serveur. */
 const OTHER_MAX_LENGTH = 12;

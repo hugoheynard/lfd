@@ -240,7 +240,7 @@ sous la carte, dans les mots du refus réel :
   `recurringRefusalOf` rendrait. L'avertissement et le refus ne peuvent pas
   diverger : c'est le même calcul.
 - **Le devis ne le dit pas** : `ShopQuoteLineView`
-  (`packages/contracts/src/shop-quote.ts`) ne porte que quantité et prix
+  (`packages/contracts/shared/src/shop-quote.ts`) ne porte que quantité et prix
   (vérifié le 2026-11-27). D'où la lecture dédiée, servie avec la colonne
   (`GET /planner`) et rejouée après chaque écriture. Elle se demande par
   lot pour toutes les colonnes affichées : une seule lecture du verdict,
@@ -465,7 +465,7 @@ Planifié, non commandé : +70 · +70 · +30 pièces
   colonnes `draft`, en une requête agrégée sur la fenêtre). C'est la figure
   d'`OrderHandoverHistoryReader`. Ni la production ni le commerce ne lisent
   `recurring.planned_days`.
-- **Le contrat** du prévisionnel (`packages/contracts/src/production-forecast.ts`)
+- **Le contrat** du prévisionnel (`packages/contracts/shared/src/production-forecast.ts`)
   gagne `plannedQuantities` par ligne (même longueur que `days`) et
   `plannedUnits` par jour. Ces champs sont additifs : l'écran les ignore tant
   qu'il n'est pas mis à jour.

@@ -133,7 +133,7 @@ Paris** (urgent : argent).
 
 **Lot 1 — les messages de refus disent le jour de Paris.**
 
-- `parisDayOf(instant)` dans `packages/contracts/src/paris-time.ts`, employé par
+- `parisDayOf(instant)` dans `packages/contracts/shared/src/paris-time.ts`, employé par
   `pricer.ts`, `mercuriale-errors.ts`, `shared-errors.ts`.
 - ⚠️ Une fenêtre n'est **pas toujours** posée à minuit de Paris : le domaine ne
   l'impose pas (`admin-pricing.controller.ts` prend l'instant envoyé), la graine

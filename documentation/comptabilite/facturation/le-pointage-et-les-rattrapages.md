@@ -880,7 +880,7 @@ L'écran lit aussi `GET admin/orders/:id` et ses bons de livraison (sous
 « Émettre » appelle `POST admin/accounting/monthly-invoices` (sous
 `b2b_accounting:write`), qui émet la clôture entière de l'entité.
 
-Les contrats vivent dans `packages/contracts/src/` :
+Les contrats vivent dans `packages/contracts/shared/src/` :
 `accounting-adjustment.ts`, `accounting-adjustment-proposal.ts`,
 `accounting-adjustment-flow-rate.ts`, `accounting-pointage.ts`,
 `accounting-delivered-correction.ts`, `accounting-delivered-supplement.ts`,

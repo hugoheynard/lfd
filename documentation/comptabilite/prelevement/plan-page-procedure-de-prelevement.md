@@ -53,28 +53,28 @@ onglet « à faire », recalculé.
 
 ### 1.1 Ce qui se dérive
 
-| Fait                                                                | Lu dans                                                                                                                                                                      |
-| ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| des comptes destinataires sont à exporter                           | `AccountBankExportsView.toExport` (`packages/contracts/src/account-bank-export.ts:40`)                                                                                       |
-| un export de comptes est en vol (préparé, ni importé, ni abandonné) | `inFlightCount` (`:42`), `exports[].importedAt` / `abandonedAt` (`:31-32`)                                                                                                   |
-| des mandats sont à exporter                                         | `MandateBankExportsView.toExportCount` (`packages/contracts/src/mandate-bank-export.ts:33`)                                                                                  |
-| un export de mandats attend « Marquer importé »                     | `exports[].importedAt === null && abandonedAt === null` (`:28`, `:30` — `abandonedAt` depuis P1)                                                                             |
-| le lot de la clôture existe, son état                               | `CollectionCycleView.batches` (`packages/contracts/src/collection-batch.ts:190`) ; `status`, `depositedAt`, `cancelledAt`, `depositable`, `unmandatedCompanies` (`:143-158`) |
-| l'échéance et la limite de dépôt                                    | `requestedCollectionDay`, `depositDeadline` (`:165`, `:178`)                                                                                                                 |
-| les avis du lot                                                     | `lines[].notice` (`:116`)                                                                                                                                                    |
-| les retours enregistrés et leur résolution                          | `BatchCollectionReturnsView.returns[].resolution` (`packages/contracts/src/collection-return.ts:66`)                                                                         |
+| Fait                                                                | Lu dans                                                                                                                                                                             |
+| ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| des comptes destinataires sont à exporter                           | `AccountBankExportsView.toExport` (`packages/contracts/shared/src/account-bank-export.ts:40`)                                                                                       |
+| un export de comptes est en vol (préparé, ni importé, ni abandonné) | `inFlightCount` (`:42`), `exports[].importedAt` / `abandonedAt` (`:31-32`)                                                                                                          |
+| des mandats sont à exporter                                         | `MandateBankExportsView.toExportCount` (`packages/contracts/shared/src/mandate-bank-export.ts:33`)                                                                                  |
+| un export de mandats attend « Marquer importé »                     | `exports[].importedAt === null && abandonedAt === null` (`:28`, `:30` — `abandonedAt` depuis P1)                                                                                    |
+| le lot de la clôture existe, son état                               | `CollectionCycleView.batches` (`packages/contracts/shared/src/collection-batch.ts:190`) ; `status`, `depositedAt`, `cancelledAt`, `depositable`, `unmandatedCompanies` (`:143-158`) |
+| l'échéance et la limite de dépôt                                    | `requestedCollectionDay`, `depositDeadline` (`:165`, `:178`)                                                                                                                        |
+| les avis du lot                                                     | `lines[].notice` (`:116`)                                                                                                                                                           |
+| les retours enregistrés et leur résolution                          | `BatchCollectionReturnsView.returns[].resolution` (`packages/contracts/shared/src/collection-return.ts:66`)                                                                         |
 
 ### 1.2 Ce qui doit être noté — et rien d'autre
 
 Quatre attestations, toutes **par lot**, toutes des gestes hors de l'outil que
 rien ne peut constater :
 
-| Attestation                          | Pourquoi aucune donnée ne la porte                                                                                                                                                                                                                                                                     |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **« Contrôle CSV relu »**            | le téléchargement de `audit.csv` n'écrit rien (une requête, `apps/lfd-api/src/lafoliecoffee/accounting/http/admin-collection-batches.controller.ts:133`) ; et avoir téléchargé n'est pas avoir relu                                                                                                    |
-| **« Remise signée sur CENET »**      | la signature est sur le portail (procédure § 2.8) ; l'outil ne connaît que « Marquer déposé », qui la **précède** (§ 2.7)                                                                                                                                                                              |
-| **« Accusés PSR lus »**              | les PSR ne sont que sur CENET (procédure § 2.9, réponse 24)                                                                                                                                                                                                                                            |
-| **« Retours contrôlés jusqu'au … »** | un import qui ne trouve **aucun** impayé n'écrit rien : la confirmation ne rend que les retours enregistrés (`CollectionReturnImportResultView.recordedIds`, `packages/contracts/src/collection-return.ts:149`), et aucune table ne garde les fichiers importés. Or « aucun impayé » est le cas normal |
+| Attestation                          | Pourquoi aucune donnée ne la porte                                                                                                                                                                                                                                                                            |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **« Contrôle CSV relu »**            | le téléchargement de `audit.csv` n'écrit rien (une requête, `apps/lfd-api/src/lafoliecoffee/accounting/http/admin-collection-batches.controller.ts:133`) ; et avoir téléchargé n'est pas avoir relu                                                                                                           |
+| **« Remise signée sur CENET »**      | la signature est sur le portail (procédure § 2.8) ; l'outil ne connaît que « Marquer déposé », qui la **précède** (§ 2.7)                                                                                                                                                                                     |
+| **« Accusés PSR lus »**              | les PSR ne sont que sur CENET (procédure § 2.9, réponse 24)                                                                                                                                                                                                                                                   |
+| **« Retours contrôlés jusqu'au … »** | un import qui ne trouve **aucun** impayé n'écrit rien : la confirmation ne rend que les retours enregistrés (`CollectionReturnImportResultView.recordedIds`, `packages/contracts/shared/src/collection-return.ts:149`), et aucune table ne garde les fichiers importés. Or « aucun impayé » est le cas normal |
 
 Ce qui **n'est pas** noté, alors que la demande y fait penser :
 
@@ -308,7 +308,7 @@ Gestes : « Importer un fichier de la banque » (déjà là,
 `import-returns-panel`), puis « Contrôle fait : aucun impayé » ou, après un
 import, l'attestation `imported` (posée par la confirmation d'import elle-même,
 pas par une case — S4). ⚠️ La confirmation exige au moins une transaction
-(`endToEndIds.min(1)`, `packages/contracts/src/collection-return.ts:142`) : un fichier lu
+(`endToEndIds.min(1)`, `packages/contracts/shared/src/collection-return.ts:142`) : un fichier lu
 qui ne retient **aucune** ligne ne se confirme pas et n'écrit rien. Ce jour-là
 — le cas normal — c'est la case « Contrôle fait : aucun impayé » qui le
 couvre. Les retours du lot et leurs trois gestes
@@ -347,7 +347,7 @@ Dans cet ordre, le premier qui existe :
 1. le lot **non déposé** (`constituted`, ou clôture passée sans lot) dont la
    **limite de dépôt** est la plus proche — à limite inconnue, l'échéance la
    plus proche (`depositDeadline`, `requestedCollectionDay`,
-   `packages/contracts/src/collection-batch.ts:165`, `:178`) ;
+   `packages/contracts/shared/src/collection-batch.ts:165`, `:178`) ;
 2. le lot déposé le plus ancien dont l'onglet 3 ou 4 n'est pas « fait ».
 
 Le dépôt passe **avant** le suivi des retours : une limite ne se rattrape pas,
@@ -703,7 +703,7 @@ intéressant par période ».
 
 ### 12.1 L'état, calculé au serveur
 
-`CollectionProcedureView.invoices` (`packages/contracts/src/collection-procedure-invoices.ts`),
+`CollectionProcedureView.invoices` (`packages/contracts/shared/src/collection-procedure-invoices.ts`),
 calculé par `ProcedureInvoicesStep` (`apps/lfd-api/src/lafoliecoffee/accounting/application/services/procedure-invoices-step.ts`)
 et décidé par `invoicesStatus` (`apps/lfd-api/src/lafoliecoffee/accounting/domain/services/collection-procedure-invoices.ts`) :
 

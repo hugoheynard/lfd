@@ -22,7 +22,7 @@
 > partout — et elle peut commander ».
 
 - **Plus de case « traiter en pro »** : une société `pending` est pro, sans
-  réglage. `audienceOf` (`packages/contracts/src/customer-audience.ts`)
+  réglage. `audienceOf` (`packages/contracts/shared/src/customer-audience.ts`)
   rend `b2b` pour `pending` comme pour `active` et `suspended` (Q3,
   2026-11-03) ; la remise de retrait, la livraison (frais pro), les CGV pro,
   le contact et l'affichage de la boutique suivent. Le prix des articles,
@@ -124,7 +124,7 @@ Le § 10 affirme que les lecteurs de `audienceOf` (13 selon lui, 9 recomptés au
 société en attente ». **C'est vrai pour l'audience, faux pour le prix.**
 Deux définitions de « pro » coexistent aujourd'hui :
 
-1. **L'audience** — `audienceOf` (`packages/contracts/src/customer-audience.ts:23`)
+1. **L'audience** — `audienceOf` (`packages/contracts/shared/src/customer-audience.ts:23`)
    rend `b2b` pour `active` seulement. Elle pilote la remise et l'ouverture des
    points de retrait, la livraison, les CGV, le contact, et l'écran de la
    boutique (`apps/lfc-ecommerce-frontend/src/app/client/client-audience.service.ts:45`).
@@ -182,7 +182,7 @@ il n'en reste aucun à un argument à la fin de P2.
 
 | #    | Lieu (ouvert)                                                                                                                                                                                                                             | Décide aujourd'hui                                                                                   | Demain                                                                                                                                                                    |
 | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 3.1  | `audienceOf` — `packages/contracts/src/customer-audience.ts:23`                                                                                                                                                                           | `active` seul                                                                                        | devient `pricingAudienceOf`                                                                                                                                               |
+| 3.1  | `audienceOf` — `packages/contracts/shared/src/customer-audience.ts:23`                                                                                                                                                                    | `active` seul                                                                                        | devient `pricingAudienceOf`                                                                                                                                               |
 | 3.2  | `CustomerAudiences.of` — `apps/lfd-api/src/lafoliecoffee/orders/application/services/customer-audiences.service.ts:23-28` (devis, caisse, composition `order-composition.service.ts:158`, retraits `cart-adjustments.service.ts:144-159`) | statut seul                                                                                          | `pricingAudienceOf`, case et tarif de suspension lus par un port (bloc `b2b`)                                                                                             |
 | 3.3  | Catalogue servi — `catalog-viewers.service.ts:33-39`, `shop-catalogue-pricing.service.ts:123-142`                                                                                                                                         | toute société = pro                                                                                  | **la fabrique unique** (ci-dessus) ; lit le statut par `readCompanyStanding` (`lafoliecoffee/shared/company-standing/`) — `lint:company-role-readers`                     |
 | 3.4  | Passation — `place-order.handler.ts` (règlement `:162`)                                                                                                                                                                                   | pas de refus de statut trouvé                                                                        | refuse `terminated` (`CompanyClosedOrderRefusedError`, « Ce compte est clos. Contactez-nous. ») ; `pending`/`suspended` passent, carte seule (3.5)                        |
@@ -227,7 +227,7 @@ suivant. Transitions : `suspend(cause, pricing)` exige `pricing` ;
 Migrations additives, sans écriture dans une table de droits.
 
 **Journal** : `pending_pro_settings.changed` (acteur, avant, après), sur le
-modèle de `packages/contracts/src/journal-facts/production-settings.ts:45` ;
+modèle de `packages/contracts/shared/src/journal-facts/production-settings.ts:45` ;
 le fait de suspension existant gagne le tarif choisi.
 
 ## 5. Qui peut le modifier

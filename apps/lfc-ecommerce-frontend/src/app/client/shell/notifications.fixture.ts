@@ -10,7 +10,7 @@ import type { LocaleCode } from '../client-locale.service';
  * pas de fil client côté serveur** : ni route, ni modèle, ni table — et le seul
  * écran qui pose une cloche met d'ailleurs son compteur à zéro
  * (`commande-page.ts`). Le contrat générique que le back-office utilise
- * (`packages/contracts/src/staff-notification.ts`) s'adresse au STAFF ; le
+ * (`packages/contracts/shared/src/staff-notification.ts`) s'adresse au STAFF ; le
  * réemployer tel quel côté client aurait inventé une frontière au lieu d'une
  * maquette.
  *

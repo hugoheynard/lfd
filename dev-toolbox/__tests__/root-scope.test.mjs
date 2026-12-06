@@ -52,6 +52,6 @@ test("un fichier de racine inconnu relance tout : l'inerte se nomme, le reste es
 
 test("un fichier de paquet n'est pas de la racine : turbo en décide", () => {
   assert.equal(rootFileRelaunchesAll("apps/lfd-api/src/main.ts"), false);
-  assert.equal(rootFileRelaunchesAll("packages/contracts/src/index.ts"), false);
+  assert.equal(rootFileRelaunchesAll("packages/contracts/shared/src/index.ts"), false);
   assert.equal(rootFileRelaunchesAll("gateway/src/index.ts"), false);
 });

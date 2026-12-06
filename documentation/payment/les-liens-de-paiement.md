@@ -196,7 +196,7 @@ sequenceDiagram
 ### 2.4 L'instruction de collecte, neutre du prestataire
 
 Le serveur ne rend jamais un secret propre à Stripe : il rend une union
-fermée, `CardCollection` (`packages/contracts/src/card-collection.ts`), que
+fermée, `CardCollection` (`packages/contracts/shared/src/card-collection.ts`), que
 l'adaptateur de chaque prestataire remplit
 (`payment/card/domain/ports/card-provider-types.ts`).
 
@@ -259,7 +259,7 @@ d'être encaissé ?_
 (`apps/lfd-backoffice-frontend/src/app/comptabilite/liens-de-paiement/`),
 onglets « Commandes à régler » (`orders-to-settle/`) et « Liens libres »
 (`free-links/`, création dans `new-link-panel/`). Contrat :
-`packages/contracts/src/payment-link.ts`.
+`packages/contracts/shared/src/payment-link.ts`.
 
 ### 4.1 L'agrégat et sa table
 
@@ -279,7 +279,7 @@ expired`. Table `public.payment_links`, sans suppression.
 
 Obligatoire à la création : pourquoi on demande ce paiement. Le registre est
 `freeChargeNatureSchema` / `FREE_CHARGE_NATURES`
-(`packages/contracts/src/payment-link.ts`) :
+(`packages/contracts/shared/src/payment-link.ts`) :
 
 `regularization` (Régularisation), `agreed_supplement` (Supplément convenu),
 `balance_after_dispute` (Solde après litige), `deposit` (Acompte), `other`
@@ -401,7 +401,7 @@ prestataire, qu'un remboursement ne rend pas.
   paiement de 1 € »), son objet est celui de tout paiement par lien.
 - **Lister** — `GET admin/payment/link-tests`, droit `pay_link_test:read` :
   l'état (`expired` calculé), les instants, l'auteur nommé, l'adresse tant que
-  l'essai se paie. Contrat : `packages/contracts/src/pay-link-test.ts`.
+  l'essai se paie. Contrat : `packages/contracts/shared/src/pay-link-test.ts`.
 
 ## 5. L'avis à la comptabilité
 

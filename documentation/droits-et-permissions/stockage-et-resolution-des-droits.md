@@ -73,7 +73,7 @@ n'applique pas.
 | `grants` illisibles             | **aucun**, erreur au log avec la clé ; les autres rôles vivent |
 | `role_key` nul (transition, §7) | `ROLE_GRANTS[role]`                                            |
 
-Puis les écarts (`resolvePermissionsFromGrants`, `packages/contracts/src/staff-access.ts`) :
+Puis les écarts (`resolvePermissionsFromGrants`, `packages/contracts/shared/src/staff-access.ts`) :
 
 - **`write` entraîne `read`** : accorder l'écriture accorde la lecture ;
 - les `allow` s'ajoutent d'abord, les `deny` retirent ensuite — **un refus
@@ -162,7 +162,7 @@ code ferait `ROLE_GRANTS[null]`.
 Le repli sur `ROLE_GRANTS` est **retiré** (`staff_users.role_key` est
 `NOT NULL` depuis `20261001130000_la_cle_de_role_est_obligatoire`, zéro fiche
 sans clé relevée en production). `ROLE_GRANTS`
-(`packages/contracts/src/staff-access.ts`) n'est plus qu'une **graine** : il
+(`packages/contracts/shared/src/staff-access.ts`) n'est plus qu'une **graine** : il
 sème une base neuve (`ensureStaffRoleDefinitions`, harnais e2e), il n'est
 jamais lu au runtime. Ajouter une ressource demande désormais :
 

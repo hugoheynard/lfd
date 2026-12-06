@@ -9,7 +9,7 @@
 > **Tout ce qui suit a été relu dans le code le 2026-10-12** (commit
 > `ffa8a1311`, branche `dev`) : l'enum `StaffResource`
 > (`apps/lfd-api/prisma/schema/public/staff.prisma`), les libellés et la graine
-> (`packages/contracts/src/staff-access.ts`), les `@AdminSurface` /
+> (`packages/contracts/shared/src/staff-access.ts`), les `@AdminSurface` /
 > `@RequirePermission` des contrôleurs, et les gardes du back-office
 > (`app.routes.ts`, `b2b/b2b.routes.ts`, `comptabilite/comptabilite.routes.ts`,
 > `admin/admin.routes.ts`, et les appels à `PermissionsStore.can` dans les
@@ -333,7 +333,7 @@ les anciennes adresses sous `/b2b/reglages/` redirigent. Voir
 
 L'accès aux fonctionnalités (`b2b_feature_access`) n'ouvre **pas** la boutique :
 son catalogue ne porte que `customerMandate`, `facebookLogin`, `proSignupCallback`
-et `orderPlanner` (`packages/contracts/src/feature-access.levels.ts`, vérifié le 2026-11-27).
+et `orderPlanner` (`packages/contracts/shared/src/feature-access.levels.ts`, vérifié le 2026-11-27).
 
 <a id="reglement"></a>
 

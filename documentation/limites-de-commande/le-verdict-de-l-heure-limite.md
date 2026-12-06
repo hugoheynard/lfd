@@ -66,7 +66,7 @@ article, la journée, l'instant et la dérogation ouverte, déjà lus.
   dérogation que sur la variante `grace`. La règle n'est pas vérifiée, elle
   est inexprimable.
 - Les trois états et leurs bornes (incluses) vivent dans `decideOrderLimit`
-  (`packages/contracts/src/order-cutoff.ts`), partagé avec les écrans.
+  (`packages/contracts/shared/src/order-cutoff.ts`), partagé avec les écrans.
 
 `priceLateness` ajoute la surtaxe à un verdict en rattrapage qui a une
 dérogation, si un réglage existe. `generalRuleStatus` dit la règle générale
@@ -226,7 +226,7 @@ bloquante pour pouvoir avoir les gestes de réponse ». Un refus qui ne dit pas
 
 **Aujourd'hui**, personne côté serveur ne sait quelle ligne ferme : la garde
 rend une décision agrégée (§ 2.3), et l'avis (`OrderQuoteCutoffView`,
-`packages/contracts/src/order.ts:1600`) n'a que `status` et `until`. La
+`packages/contracts/shared/src/order.ts:1600`) n'a que `status` et `until`. La
 boutique le recalcule **elle-même**, à partir des limites que la vitrine lui
 sert (`decideDayNotice`, entrée `cartLimits`,
 `apps/lfc-ecommerce-frontend/src/app/client/shop/service-day-notice.rules.ts`) :
@@ -304,7 +304,7 @@ l'horizon en **une** requête (`closedBetween(from, to)`). Un jour que
 
 **Le back-office** : le contrat de l'avis (`OrderQuoteCutoffView`) s'étend
 **en ajoutant** (`lines`, `remedies`) ; il n'est servi qu'au staff
-(`packages/contracts/src/order.ts:1613`, `toCustomerQuote` le retire).
+(`packages/contracts/shared/src/order.ts:1613`, `toCustomerQuote` le retire).
 
 **La boutique** ne reçoit aucun avis du serveur : `decideDayNotice`
 (`service-day-notice.ts:70-97`) est un `computed` pur, recalculé à chaque

@@ -116,8 +116,8 @@ testée et administrable** depuis le back-office :
 | Pièce                                                                     | État                                                        |
 | ------------------------------------------------------------------------- | ----------------------------------------------------------- |
 | `model OrderCutoff` (`public/orders.prisma:250`, schéma `public`)         | table `order_cutoffs`                                       |
-| `packages/contracts/src/order-cutoff.ts`                                  | payload Zod, vue, et **deux fonctions pures** de résolution |
-| `packages/contracts/src/__tests__/order-cutoff.spec.ts`                   | 12 tests                                                    |
+| `packages/contracts/shared/src/order-cutoff.ts`                           | payload Zod, vue, et **deux fonctions pures** de résolution |
+| `packages/contracts/shared/src/__tests__/order-cutoff.spec.ts`            | 12 tests                                                    |
 | `GET/PUT /admin/order-cutoffs/general` (collection retirée le 2026-10-21) | muré `@AdminSurface("lfc_order_settings")` (2026-10-13)     |
 | `reglages/commandes/cutoffs-section/`                                     | l'écran de saisie — la ligne générale seule (2026-10-13)    |
 
@@ -152,7 +152,7 @@ avant tout le reste, et c'est la seule chose que le code ne raconte pas.
 ## 2. L'échelle demandée est déjà écrite ailleurs
 
 `global → famille → produit` existe mot pour mot dans le dépôt, du côté des prix
-(`packages/contracts/src/pricing.ts:83`) :
+(`packages/contracts/shared/src/pricing.ts:83`) :
 
 ```ts
 export const PRICE_SCOPE_LABELS: Readonly<Record<PriceScopeType, string>> = {
@@ -200,7 +200,7 @@ tombe avec elle.
 **2. « L'axe point de retrait × jour » lui-même.** Un `PickupAddress` n'est ni un
 lieu de production ni un lieu de livraison : c'est l'endroit où un client vient
 chercher. La conséquence se voyait dans le code — une commande **livrée** ne
-pouvait matcher aucune règle de point (`packages/contracts/src/order-cutoff.ts`),
+pouvait matcher aucune règle de point (`packages/contracts/shared/src/order-cutoff.ts`),
 donc toute la moitié livrée du commerce n'avait qu'une seule limite possible.
 
 Ce qui fait varier une limite, c'est **ce qu'on produit** : la viennoiserie et le
@@ -782,7 +782,7 @@ Les trois gestes, faits, et dans cet ordre :
    d'image, et la panne serait alors silencieuse. Le calcul convertit désormais
    explicitement par `Europe/Paris` — il ne consulte plus le fuseau du process.
 3. **Le runner des contrats tourne en `TZ=UTC`**
-   (`packages/contracts/jest.config.cjs`), c'est-à-dire comme la production. Les
+   (`packages/contracts/shared/jest.config.cjs`), c'est-à-dire comme la production. Les
    assertions portent sur l'instant absolu (`toISOString`), jamais sur
    `getHours()` — qui aurait passé sur un poste réglé sur Paris et nulle part
    ailleurs. Deux cas couvrent **l'été et l'hiver** : un décalage figé en dur
@@ -874,7 +874,7 @@ pense ; le type l'exige.
 ### Il n'y a pas de commande sans date
 
 `orderPayloadSchema` rend `requestedDeliveryDate` **obligatoire**
-(`packages/contracts/src/order.ts`), avec sa raison écrite — « sans date elle
+(`packages/contracts/shared/src/order.ts`), avec sa raison écrite — « sans date elle
 n'entre dans aucune journée de fabrication ». La colonne
 `Order.requestedDeliveryDate` est nullable pour les lignes anciennes, pas pour ce
 qu'on accepte aujourd'hui.
@@ -1026,12 +1026,12 @@ Deux écarts subsistent, et ils sont assumés :
 | Affirmation                                                                  | Vérifié                                                                                                                                            |
 | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `OrderCutoff` existe, point × jour, heure locale                             | `apps/lfd-api/prisma/schema/public/orders.prisma:688` (relu le 2026-10-12 ; l'ancienne référence `:250-1092` est périmée)                          |
-| Résolution en quatre rangs, 12 tests                                         | `packages/contracts/src/order-cutoff.ts`, `__tests__/order-cutoff.spec.ts`                                                                         |
+| Résolution en quatre rangs, 12 tests                                         | `packages/contracts/shared/src/order-cutoff.ts`, `__tests__/order-cutoff.spec.ts`                                                                  |
 | **Aucun appelant** hors spec                                                 | grep `resolveOrderCutoff\|orderCutoffInstant`, hors client généré                                                                                  |
 | `PlaceOrderHandler` ne vérifie que l'appartenance                            | `src/lafoliecoffee/orders/application/commands/place-order.handler.ts`                                                                             |
 | La page réglages porte déjà retraits + limites + zones                       | `apps/lfd-backoffice-frontend/src/app/b2b/reglages/`                                                                                               |
 | `PickupAddress` (public) et `PointOfSale` (pim) sans lien                    | `public/orders.prisma:250` et `:3124` ; grep `PointOfSale` dans `src/lafoliecoffee` : vide                                                         |
-| `PriceScopeType` = global/category/product/variant                           | `packages/contracts/src/pricing.ts:83`                                                                                                             |
+| `PriceScopeType` = global/category/product/variant                           | `packages/contracts/shared/src/pricing.ts:83`                                                                                                      |
 | `Category.parentId` auto-relation                                            | `public/pricing.prisma:118-2845`                                                                                                                   |
 | `ProductKind` = daily / made_to_order / resale                               | `public/pricing.prisma:17`                                                                                                                         |
 | Snapshot en version 7 — l'échelle traverse, plus sa résolution               | `packages/catalog-sync/src/snapshot.ts` ; `__tests__/snapshot.spec.ts`                                                                             |
@@ -1040,16 +1040,16 @@ Deux écarts subsistent, et ils sont assumés :
 | `total = max(0, subtotal − discount) + deliveryFee + lateFee + vat`          | `src/lafoliecoffee/orders/domain/entities/order.ts`                                                                                                |
 | `CartAdjustmentMode` sert déjà à `DeliveryZone` et `PickupAddress`           | `public/orders.prisma:14, 1040, 1104`                                                                                                              |
 | `DELIVERY_VAT_RATE = 20`, terme non-marchandise à son taux                   | `src/lafoliecoffee/orders/domain/services/vat.ts`                                                                                                  |
-| `requestedDeliveryDate` **obligatoire** au contrat, colonne nullable         | `packages/contracts/src/order.ts:114-117` ; `prisma/schema/public/orders.prisma`, section `Order`                                                  |
-| « c'est la journée de production » — l'identité que §5 nuance                | `packages/contracts/src/order.ts:114`                                                                                                              |
+| `requestedDeliveryDate` **obligatoire** au contrat, colonne nullable         | `packages/contracts/shared/src/order.ts:114-117` ; `prisma/schema/public/orders.prisma`, section `Order`                                           |
+| « c'est la journée de production » — l'identité que §5 nuance                | `packages/contracts/shared/src/order.ts:114`                                                                                                       |
 | Aucun plan de production n'existe, seulement une lecture par date            | `src/lafoliecoffee/orders/application/queries/get-production-batch.handler.ts`                                                                     |
 | `placedByStaffId` → origine `back_office`                                    | `src/lafoliecoffee/orders/domain/services/order-origin.ts`                                                                                         |
 | **Aucun `TZ`** dans le `Dockerfile` ni dans `wrangler.jsonc`                 | `apps/lfd-api/Dockerfile`, `apps/lfd-api/wrangler.jsonc`                                                                                           |
 | `lint:clock-port` ne scanne que `apps/lfd-api/src`                           | `dev-toolbox/gates/clock-port.mjs:36`                                                                                                              |
 | `graceMinutes` par rang, migration additive à `0`                            | `prisma/migrations/20260904100000_grace_apres_heure_limite/`                                                                                       |
-| Les trois états, les deux bornes incluses                                    | `packages/contracts/src/__tests__/order-cutoff.spec.ts`                                                                                            |
+| Les trois états, les deux bornes incluses                                    | `packages/contracts/shared/src/__tests__/order-cutoff.spec.ts`                                                                                     |
 | Deux codes distincts (`cutoff.grace` / `cutoff.past`)                        | `src/lafoliecoffee/orders/domain/errors/order-errors.ts` ; `test/order-cutoffs.e2e-spec.ts`                                                        |
-| Une livraison ne peut matcher aucune règle de point                          | `packages/contracts/src/order-cutoff.ts:131`                                                                                                       |
+| Une livraison ne peut matcher aucune règle de point                          | `packages/contracts/shared/src/order-cutoff.ts:131`                                                                                                |
 | L'échelle et l'héritage champ par champ                                      | `src/pim/order-time-limitation/domain/services/__tests__/`                                                                                         |
 | Une règle globale unique, tenue par `coalesce(scope_id,'')`                  | `test/pim-order-time-limits.e2e-spec.ts`                                                                                                           |
 | Une portée contradictoire refusée par la base                                | idem, `CHECK order_time_limit_scope_id_iff_not_global`                                                                                             |

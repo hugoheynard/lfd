@@ -14,7 +14,7 @@ RUN corepack enable
 COPY . .
 RUN pnpm install --frozen-lockfile
 # Types/libs partagés, client Prisma, puis build du backend.
-RUN pnpm -r --filter "./packages/*" run build
+RUN pnpm -r --filter "./packages/**" run build
 RUN pnpm --filter lfd-api exec prisma generate
 RUN pnpm --filter lfd-api run build
 # Dossier autonome (app + deps prod) — voir NOTE pnpm deploy dans CONTAINERIZE-NOTES.
@@ -47,7 +47,7 @@ ENV PORT=8080
 # saison, sur du code inchangé.
 #
 # ⚠️ C'est une ceinture, pas la bretelle. Le calcul lui-même ne s'y fie PAS : il
-# convertit explicitement par `Europe/Paris` (`packages/contracts/src/paris-time.ts`),
+# convertit explicitement par `Europe/Paris` (`packages/contracts/shared/src/paris-time.ts`),
 # parce qu'une variable d'environnement se perd en changeant d'image et que la
 # panne serait alors silencieuse. Les deux, et dans cet ordre.
 ENV TZ=Europe/Paris

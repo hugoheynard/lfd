@@ -11,7 +11,7 @@ Le plan [`plan-remise-et-livraison-par-clientele.md`](plan-remise-et-livraison-p
 range une société dans la clientèle **B2B seulement si elle est active** (Q3,
 tranchée par Hugo le 2026-09-15). Une société `pending`, `suspended` ou
 `terminated` est B2C : pas de remise pro au retrait, et la livraison suit les
-règles des particuliers. La règle est `audienceOf` (`packages/contracts/src/customer-audience.ts`),
+règles des particuliers. La règle est `audienceOf` (`packages/contracts/shared/src/customer-audience.ts`),
 lue par le serveur au devis comme à la commande, et par la boutique pour ce
 qu'elle annonce.
 

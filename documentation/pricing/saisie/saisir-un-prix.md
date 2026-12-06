@@ -261,7 +261,7 @@ que ce que le rôle de la personne permet.
 `@Controller("admin/pricing")`) : `GET /admin/pricing?at=` (la grille
 datée), `GET /admin/pricing/comparison?from=&to=`, `POST
 /admin/pricing/projection` (borne `max(24)` dans
-`priceProjectionPayloadSchema`, `packages/contracts/src/pricing.ts`). La
+`priceProjectionPayloadSchema`, `packages/contracts/shared/src/pricing.ts`). La
 clause « rangée à l'instant lu » s'écrit une fois, dans
 `pricing/infrastructure/archived-at.ts`.
 
@@ -272,7 +272,7 @@ paie pas) ; l'adaptateur `infrastructure/prisma-pricing-board.reader.ts`.
 
 **L'historique du tarif** : la table `catalog_price_history`, une ligne par
 changement, et `canonicalHistoryStartsAt` au fil
-(`packages/contracts/src/pricing.ts`).
+(`packages/contracts/shared/src/pricing.ts`).
 
 **Les écrans** (back-office) : routes dans `app.routes.ts` (`promotions`,
 `promotions/frise`, `promotions/simulateur`) ; les anciennes adresses
@@ -314,7 +314,7 @@ client, celui de son plus petit seuil), puis prend la médiane. La règle
 déclinaison mute par `price()` (`variant.ts`), `ZeroPricePerKgError` refuse un
 kilo à zéro. L'héritage du tarif du défaut est résolu par `resolvedSnapshot`
 (`product.ts`). Le fait de journal `product.pricing_saved` trace les clés dans
-`changes` (`packages/contracts/src/journal-facts/referential-catalogue.ts`,
+`changes` (`packages/contracts/shared/src/journal-facts/referential-catalogue.ts`,
 `pricingChanges`) ; la clé `pricePerKgShown` y reste pour relire les faits
 écrits le 2026-10-29, avant les deux cases.
 
@@ -352,7 +352,7 @@ entière, `proportional`) calcule le kilo après promotion quand la pièce est
 barrée **et** nommée par une promotion. L'ordre de composition du rayon
 (`shop-catalogue-pricing.service.ts`) : prix → noms de promotion → offres
 d'acheminement → prix au kilo. Contrat : `catalogPricePerKgMillicents`,
-`catalogPricePerKgTtcCents` (`packages/contracts/src/shop-catalogue.ts`) ;
+`catalogPricePerKgTtcCents` (`packages/contracts/shared/src/shop-catalogue.ts`) ;
 écran : `shop-price-basis.service.ts` (`perKiloHintLabel`, kilo barré).
 
 **L'écran** : `pim/catalogue/product-form/form-sections/pricing/` (les prix au
@@ -382,7 +382,7 @@ passe la réponse au domaine.
 `sale/get-product-sale-unit-usage.ts`).
 
 **Le panier** : `shop-cart-quoting.service.ts` rend `removedLines` avec la
-raison `sale_unit_changed` (`packages/contracts/src/shop-quote.ts`).
+raison `sale_unit_changed` (`packages/contracts/shared/src/shop-quote.ts`).
 
 **Les e2e** : `test/sale-unit-change.e2e-spec.ts`,
 `test/sale-reference-usage.e2e-spec.ts` (et `pim-sale-unit`,

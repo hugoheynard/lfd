@@ -34,7 +34,7 @@ du colisage au doigt sur tablette, plusieurs postes ouverts au rush.
 - Écran : `apps/lfd-backoffice-frontend/src/app/production/colisage/packing-container-board/packing-container-board.html:43-51`
   écrit `{{ remaining }} en stock` sous chaque ligne, lu dans
   `colisage.ts` (`stockBySku`, la ressource du serveur).
-- Contrat : `packages/contracts/src/production-packing.ts`, `PackingResource`.
+- Contrat : `packages/contracts/shared/src/production-packing.ts`, `PackingResource`.
   Son JSDoc dit « ce que le four a sorti », mais le champ `produced` dit « ce
   que le compte à produire de la journée porte » ; `remaining = produced − allocated`
   (`apps/lfd-api/src/packing/domain/services/packing-board.ts:211`).

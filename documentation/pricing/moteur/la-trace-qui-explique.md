@@ -89,7 +89,7 @@ rien d'autre : ni les règles écartées, ni les noms des autres étages.
   (`prisma-priced-decisions.reader.ts`), qui refuse de reposer une décision sur
   une période où elle a facturé. Ce dernier ne lit **pas** `pricing_rejected` :
   une règle regardée n'a rien facturé.
-- **Le client** : `toCustomerOrder` (`packages/contracts/src/order.ts`) ne
+- **Le client** : `toCustomerOrder` (`packages/contracts/shared/src/order.ts`) ne
   recopie que `basePriceMillicents`, les étages de stage `promotion` (leur
   libellé seul) et `floored`. Pas de `rejected`.
 

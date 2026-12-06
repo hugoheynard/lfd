@@ -166,7 +166,7 @@ commande est passée **par le staff** : l'écran dit « CGV applicables », pas
 « acceptées ». `sales_terms_key` porte un `CHECK` sur les deux valeurs.
 
 **C0′ — Le droit, partout où une ressource s'inscrit à la main** : la liste et
-les libellés (`packages/contracts/src/staff-access.ts`), les scopes
+les libellés (`packages/contracts/shared/src/staff-access.ts`), les scopes
 (`staff-resource-scopes.ts` ; le libellé de `b2b_settings` qui cite les
 mentions est réécrit), la graine `ROLE_GRANTS` (dev et e2e seulement), les
 redirections de `permission.guard.ts`, le `needs` du menu, la table de droits
@@ -205,7 +205,7 @@ par le déplacement des mentions.
 
 **Le contrat.** Les deux passations du CLIENT — `POST /orders` et
 `POST /shop/orders` — portent `salesTerms: { key, revision } | null`
-(`acceptedSalesTermsSchema`, `packages/contracts/src/order.ts`) : le texte et
+(`acceptedSalesTermsSchema`, `packages/contracts/shared/src/order.ts`) : le texte et
 la révision que la boutique a lus avec ce qu'elle a affiché.
 
 - Champ **requis** : un corps qui ne le porte pas est refusé en **400** par

@@ -95,7 +95,7 @@ conversion se rouvre et se relance avant B8, qui refuse s'il en reste une.
 ### 3. Le droit (tout ce qu'il touche)
 
 Ressource `invoicing_v1_conversion` (l'outil est le bloc,
-`staff-access.ts:34-42`). Elle touche, dans `packages/contracts/src/staff-access.ts` :
+`staff-access.ts:34-42`). Elle touche, dans `packages/contracts/shared/src/staff-access.ts` :
 `staffResourceSchema` (l.61), `STAFF_RESOURCE_LABELS` (l.937),
 `ROLE_GRANTS.admin` (l.1094, une graine, qu'un test exige complète) ; les
 portées (`staff-resource-scopes.ts`) ; l'enum Prisma (`staff.prisma:48`) ;

@@ -20,7 +20,7 @@ garantie ; il est fait en plus).
 ## 2. Ce qui existe
 
 - **Le contrat** : `idempotencyKey: z.string().uuid()` dans
-  `placeOrderPayloadSchema` (`packages/contracts/src/order.ts`). Un appel sans
+  `placeOrderPayloadSchema` (`packages/contracts/shared/src/order.ts`). Un appel sans
   clé est **inexprimable** ; la clé est bornée par son type (36 caractères — un
   index btree refuse au-delà de 2704 octets).
 - **La table** `order_idempotency` (`orders.prisma`, `OrderIdempotency`) :

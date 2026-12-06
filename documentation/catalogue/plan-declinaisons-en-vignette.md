@@ -20,7 +20,7 @@
   `!item.isDefault` (`apps/lfd-api/src/lafoliecoffee/catalog/application/shop-catalogue-view.ts`),
   et ses quatre décorations (prix au kilo, limites, langue, tarification) se
   réindexent toutes par SKU **produit** via l'article par défaut.
-- `ShopItemView.sku` est le SKU **produit** (`packages/contracts/src/shop-catalogue.ts`).
+- `ShopItemView.sku` est le SKU **produit** (`packages/contracts/shared/src/shop-catalogue.ts`).
   Le panier, le devis et `POST /orders` le renvoient tel quel ; la boutique
   (`apps/lfc-ecommerce-frontend`) ne fait que le recopier — fiche
   (`PieceRequest.open(sku)`, `/boutique/<slug>/<sku>`), panier, devis : **le

@@ -44,9 +44,11 @@ import { spawn, execSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import * as fs from "node:fs";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rm, watch } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
+
+import { workspacePackageDirs } from "./gates/lib/workspace-packages.mjs";
 import {
   HEALTH_PERIOD_MS,
   SETTLE_MS,
@@ -248,8 +250,8 @@ function watchDist(dir, source) {
 
 function scanPackageDists() {
   if (!existsSync(PACKAGES)) return;
-  for (const entry of readdirSync(PACKAGES, { withFileTypes: true })) {
-    if (entry.isDirectory()) watchDist(join(PACKAGES, entry.name, "dist"), entry.name);
+  for (const dir of workspacePackageDirs(ROOT, "packages")) {
+    watchDist(join(dir, "dist"), relative(PACKAGES, dir));
   }
   for (const dir of watchers.keys()) {
     if (!existsSync(dir)) {

@@ -25,21 +25,19 @@
  * Usage : `pnpm gate catalog-shared-deps` (branché en CI).
  */
 import { readFileSync, readdirSync, existsSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 
 import { FAIL, OK, flag, lineAt } from "./lib/report.mjs";
+import { workspacePackageDirs } from "./lib/workspace-packages.mjs";
 
 const ROOT = process.cwd();
 
 /** Les manifestes du dépôt : la racine, chaque app, chaque package, la passerelle. */
 function manifests() {
   const found = ["package.json"];
-  for (const dir of ["apps", "packages"]) {
-    for (const entry of readdirSync(join(ROOT, dir))) {
-      const file = join(dir, entry, "package.json");
-      if (existsSync(join(ROOT, file))) {
-        found.push(file);
-      }
+  for (const group of ["apps", "packages"]) {
+    for (const dir of workspacePackageDirs(ROOT, group)) {
+      found.push(relative(ROOT, join(dir, "package.json")));
     }
   }
   if (existsSync(join(ROOT, "gateway/package.json"))) {

@@ -55,7 +55,7 @@ une commande, et la comptabilité peut coliser.
   `20260901140000_roles_definis` (liste relevée le 2026-10-01, la dernière
   étant `20261001120100_le_role_livreur`, pas encore en production). Chaque
   ressource neuve a donné « la ressource + son attribution à des rôles ».
-- `ROLE_GRANTS` (`packages/contracts/src/staff-access.ts`) est un **miroir**
+- `ROLE_GRANTS` (`packages/contracts/shared/src/staff-access.ts`) est un **miroir**
   tenu égal à la base par le test de parité des rôles (supprimé depuis, DG4), qui
   rejoue ces migrations.
 - « L'admin couvre tout » est tenu par **une ligne de migration à chaque

@@ -27,13 +27,13 @@
     `{ start, end } | null` ;
   - `slotList` — la forme de CA3b, **une liste** : `{ mode: "everyday", slots: [] }`
     ou `{ mode: "perDay", byDay: { mon: [] | null, … } }`. Facultative et
-    nullable dans le contrat (`packages/contracts/src/address.ts:260`).
+    nullable dans le contrat (`packages/contracts/shared/src/address.ts:260`).
 - `slots` est **obligatoire** dans le contrat (`address.ts:219`).
 - Depuis CA3b, le serveur **dérive** `slots` de `slotList` à chaque écriture
   qui porte une liste (`withSlotList`,
   `lafoliecoffee/account/domain/services/delivery-slot-list.ts`). Une écriture sans
   `slotList` (ancien front) garde la liste rangée.
-- **Les lecteurs** passent par `slotsFor` (`packages/contracts/src/preferred-slots.ts`) :
+- **Les lecteurs** passent par `slotsFor` (`packages/contracts/shared/src/preferred-slots.ts`) :
   `slotList` si elle existe, sinon `slots` lu comme une liste d'un élément.
   Deux lecteurs refont ce repli à la main : la boutique
   (`apps/lfc-ecommerce-frontend/src/app/client/shop/delivery-window.ts:50`,

@@ -95,7 +95,7 @@ Les dimensions passent par les value objects déjà écrits : `CargoFloor`,
 depuis le 2026-10-06 : le value object `BinDimensions`, au centimètre, est
 retiré par `1524cb8c5`), `BinFormat`. Aucune règle n'est redoublée. Le
 contrat garde le nom `BinDimensions` pour la même forme en millimètres
-(`packages/contracts/src/delivery-bins.ts`).
+(`packages/contracts/shared/src/delivery-bins.ts`).
 
 ### B-D2 — Un candidat acheté devient réel en un geste
 

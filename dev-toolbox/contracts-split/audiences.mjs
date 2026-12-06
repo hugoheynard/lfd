@@ -33,7 +33,7 @@ import ts from "typescript";
 import { classify } from "./classify.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
-const CONTRACTS_SRC = realpathSync(join(ROOT, "packages/contracts/src"));
+const CONTRACTS_SRC = realpathSync(join(ROOT, "packages/contracts/shared/src"));
 const OUTPUT = join(ROOT, "dev-toolbox/contracts-split/audiences.json");
 /** Les contrats qu'aucun front n'importe, rangés par l'audience de leur route. */
 const ROUTE_AUDIENCES = join(ROOT, "dev-toolbox/contracts-split/route-audiences.json");
@@ -144,8 +144,11 @@ function declaredFilesReadBy(reader) {
 
 /** Les imports relatifs de chaque fichier de contracts, résolus par le compilateur. */
 function contractsGraph() {
-  const roots = trackedTs("packages/contracts").filter((f) => !f.includes("/__tests__/"));
-  const program = ts.createProgram(roots, compilerOptions("packages/contracts", "tsconfig.json"));
+  const roots = trackedTs("packages/contracts/shared").filter((f) => !f.includes("/__tests__/"));
+  const program = ts.createProgram(
+    roots,
+    compilerOptions("packages/contracts/shared", "tsconfig.json"),
+  );
   const graph = {};
   for (const source of program.getSourceFiles()) {
     const from = realpathSync(source.fileName);

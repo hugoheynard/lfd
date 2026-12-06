@@ -609,7 +609,7 @@ ou un réglage posés depuis. Au-delà, c'est une nouvelle bascule.
    `20261030100000_le_journal_parle_la_reference_de_vente` (le fichier de la
    180000 n'est pas touché — son checksum est inscrit). Même carte. Elle
    réécrit, par un inventaire tiré des schémas de
-   `packages/contracts/src/journal-facts/` (relu le 2026-10-30), les chemins
+   `packages/contracts/shared/src/journal-facts/` (relu le 2026-10-30), les chemins
    où une charge porte une référence de vente : listes de sélection et d'exclusion (`skus`, `hiddenSkus`,
    `excludedSkus`), suggestions (`skus`, `triggerRef`, et leurs `changes`),
    choix des formules, lignes d'échéance et de panier supprimé, révisions et

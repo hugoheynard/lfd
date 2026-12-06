@@ -510,7 +510,7 @@ serveur la traduit en refus lisible.
 Le cœur (proposition, partage, moitiés libres, plan, volume, alertes) est
 **pur** : ni horloge, ni base, ni aléa. Les handlers lisent et traduisent.
 
-**Contrats — `packages/contracts/src/`** : `delivery-bins.ts` (types,
+**Contrats — `packages/contracts/shared/src/`** : `delivery-bins.ts` (types,
 contenances), `delivery-packing.ts` (proposition, moitiés libres),
 `delivery-loading.ts` (déclaration, partage, scan, départ),
 `delivery-loading-plan.ts` (plan), `delivery-settings.ts` (véhicules).

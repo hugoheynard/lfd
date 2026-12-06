@@ -121,7 +121,7 @@ points. Le lot 7 les y inscrit, datés :
 
 ### 1.6 Ce que le dépôt fournit
 
-- **Droits staff** : `packages/contracts/src/staff-access.ts`, qui porte les
+- **Droits staff** : `packages/contracts/shared/src/staff-access.ts`, qui porte les
   ressources, les libellés et `ROLE_GRANTS`.
 - **Section Admin** : `admin/admin.routes.ts`, des vues gardées par
   `permissionGuard`.
@@ -460,7 +460,7 @@ Une ligne dont la clé n'est plus au catalogue est signalée, jamais interprét�
 
 **Le lot 1 démarre seul** (le lot 0, correctif de `/bienvenue`, est retiré le
 2026-09-14 avec elle). Ensuite 2, 4 et 5 dès que le contrat du lot 1
-est posé. Les lots 1 et 2 touchent tous deux `packages/contracts/src/index.ts`,
+est posé. Les lots 1 et 2 touchent tous deux `packages/contracts/shared/src/index.ts`,
 d'où l'ordre. Le lot 2 touche `platform/auth/principal.ts` et le resolver
 d'`account` : aucun autre lot n'y va.
 

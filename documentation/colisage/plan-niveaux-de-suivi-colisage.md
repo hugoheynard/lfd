@@ -172,10 +172,10 @@ plan à part.
     indicateur « décision attendue » ; le dialogue du départ incomplet
     (`handover-shop/incomplete-handover-dialog/`, `handover-detail`) masque son
     bouton sans le droit, et le contrat de l'aperçu
-    (`packages/contracts/src/counter-incomplete-handover.ts`) gagne le refus
+    (`packages/contracts/shared/src/counter-incomplete-handover.ts`) gagne le refus
     « décision du superviseur ».
   - 🔴 **Avant le déploiement** : seul `admin` a `b2b_orders_shortfall` dans
-    la graine (`packages/contracts/src/staff-access.ts`) ; `commercial`,
+    la graine (`packages/contracts/shared/src/staff-access.ts`) ; `commercial`,
     `comptabilite` et `comptoir` ont `handover_counter:write` sans lui. Hugo
     accorde `b2b_orders_shortfall:write` **à l'écran Rôles** (`/admin/roles`)
     aux rôles qui décident — jamais en migration

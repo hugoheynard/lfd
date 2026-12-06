@@ -35,7 +35,7 @@ limite d'article plus tardive ne relâche jamais la règle générale
 `order_cutoffs_general_only` (point ET jour à `NULL`) et l'index unique
 `order_cutoffs_single_rule` (une ligne). Les colonnes restent : une migration
 additive ne les retire pas. `resolveOrderCutoff`
-(`packages/contracts/src/order-cutoff.ts`) ne rend que la règle générale et
+(`packages/contracts/shared/src/order-cutoff.ts`) ne rend que la règle générale et
 ignore une ligne résiduelle à point ou à jour — pour la passation, la boutique,
 le fournil, la relance et la vitrine à la fois. Jusqu'au 2026-10-21, il y avait
 une règle par couple (point, jour), la plus spécifique l'emportant. La

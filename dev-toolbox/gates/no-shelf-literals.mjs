@@ -66,7 +66,7 @@ const LITERAL_ROOTS = [
   "apps/lfd-api/src/lafoliecoffee",
   "apps/lfd-api/src/production",
   "apps/lfd-api/test",
-  "packages/contracts/src",
+  "packages/contracts/shared/src",
   "packages/b2b-ui/src",
 ];
 

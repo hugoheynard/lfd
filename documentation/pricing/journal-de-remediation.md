@@ -296,12 +296,12 @@ au-dessus affirme le contraire.
 Elles ne sont pas des à-côtés : trois d'entre elles **justifient** un mécanisme,
 et c'est la catégorie de commentaire que le dépôt tient pour la plus dangereuse.
 
-| Où                                                          | Ce qui est écrit                                                              | Pourquoi c'est faux                                                                            |
-| ----------------------------------------------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `prisma/schema/public/pricing.prisma` (`promised_quantity`) | « Il sert au SUIVI, **jamais au calcul** : c'est le cumul mesuré qui décide » | `retainedQuantity` fait `max(promis, livré)` — la promesse ouvre le palier dès la 1ʳᵉ commande |
-| `packages/contracts/src/pricing.ts` (`promisedQuantity`)    | « Sert à l'écran, **jamais au calcul** »                                      | idem — la même phrase, dans le contrat servi                                                   |
-| `packages/contracts/src/pricing.ts` (`orderedQuantity`)     | « Mesuré, jamais promis : **c'est lui qui décide du palier** »                | c'est `max(promis, livré)` qui décide ; et sur `category`/`global` ce n'est même pas mesuré    |
-| `volume-commitments.query.ts` (`reached`)                   | « le suivi **s'abstient** plutôt que d'inventer un chiffre »                  | il rend `0`, que la vue présente comme une mesure                                              |
+| Où                                                              | Ce qui est écrit                                                              | Pourquoi c'est faux                                                                            |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `prisma/schema/public/pricing.prisma` (`promised_quantity`)     | « Il sert au SUIVI, **jamais au calcul** : c'est le cumul mesuré qui décide » | `retainedQuantity` fait `max(promis, livré)` — la promesse ouvre le palier dès la 1ʳᵉ commande |
+| `packages/contracts/shared/src/pricing.ts` (`promisedQuantity`) | « Sert à l'écran, **jamais au calcul** »                                      | idem — la même phrase, dans le contrat servi                                                   |
+| `packages/contracts/shared/src/pricing.ts` (`orderedQuantity`)  | « Mesuré, jamais promis : **c'est lui qui décide du palier** »                | c'est `max(promis, livré)` qui décide ; et sur `category`/`global` ce n'est même pas mesuré    |
+| `volume-commitments.query.ts` (`reached`)                       | « le suivi **s'abstient** plutôt que d'inventer un chiffre »                  | il rend `0`, que la vue présente comme une mesure                                              |
 
 Les deux premières sont déjà au registre sous **R20** ; elles sont nommées ici
 parce qu'elles vivent à trois lignes du code qu'on répare, et qu'une doc fausse

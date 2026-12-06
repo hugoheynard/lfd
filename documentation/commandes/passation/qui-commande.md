@@ -66,7 +66,7 @@ site.
 
 ## 1. La grille : `orderingGridOf`
 
-`packages/contracts/src/ordering-grid.values.ts`, sans zod, exportée par le
+`packages/contracts/shared/src/ordering-grid.values.ts`, sans zod, exportée par le
 baril de `@lfd/contracts`. Elle n'a **aucune règle à elle** : chaque case
 appelle les prédicats que la passation appelle — `ordersOpenTo`,
 `deliveryOpenTo`, `pickupOpenTo`, `sameDayOpenTo` (ce dernier et
@@ -88,7 +88,7 @@ par `order-cutoffs/domain/same-day-doors.ts`).
 **L'assemblage** — quels prédicats valent pour quelle case, et les règles qui
 ne sont pas des réglages — est écrit une seconde fois à côté de la passation.
 Ce qui le tient : la table de cas
-`packages/contracts/src/__tests__/ordering-grid.values.spec.ts` (chaque
+`packages/contracts/shared/src/__tests__/ordering-grid.values.spec.ts` (chaque
 réglage fermé tour à tour), et l'e2e `apps/lfd-api/test/ordering-grid.e2e-spec.ts`,
 qui joue une case contre le serveur (livraison fermée aux pros : la grille
 ferme la saisie du commercial, la passation la refuse en 409). Une case que

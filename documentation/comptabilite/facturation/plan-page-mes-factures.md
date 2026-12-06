@@ -16,7 +16,7 @@
   (`domain/services/invoice-access.ts`), mur de données dans
   `PrismaCompanyInvoicesReader.visibleTo` (payeur OU pièce couvrant un bon de la
   société). **Sans pagination, sans filtre**, triée `year asc, rank asc` — le
-  contrat dit « les plus récentes d'abord » (`packages/contracts/src/issued-invoices.ts`) :
+  contrat dit « les plus récentes d'abord » (`packages/contracts/shared/src/issued-invoices.ts`) :
   l'un des deux ment, à corriger dans le lot P1.
 - **Le PDF** `GET /companies/:companyId/invoices/:invoiceId/pdf` (Factur-X
   PDF/A-3 rangé une fois, `invoice.document_key`).
@@ -165,7 +165,7 @@ seule lecture `visibleTo` filtrée par les ids.
 
 ### P1 — le serveur (2026-10-21, non commité à l'écriture)
 
-- **Le contrat** `packages/contracts/src/my-issued-invoices.ts` :
+- **Le contrat** `packages/contracts/shared/src/my-issued-invoices.ts` :
   `MyIssuedInvoiceView` = `IssuedInvoiceSummaryView` + `settlement`
   (`status`, `date`, `otherInvoicesOnDebit`), `MyAmountDueView`,
   `MyIssuedInvoicesView`, et `myInvoicesQuerySchema` (`year`, `month`,
@@ -198,7 +198,7 @@ seule lecture `visibleTo` filtrée par les ids.
   application (`issued-invoice.handlers.spec.ts`, un double
   `FixedSettlementFacts`), e2e `apps/lfd-api/test/my-invoices.e2e-spec.ts` (émise → en lot
   → déposée → rejetée, bon réglé autrement, filtres, 403 / 404), contrat
-  (`packages/contracts/src/__tests__/my-issued-invoices.spec.ts`).
+  (`packages/contracts/shared/src/__tests__/my-issued-invoices.spec.ts`).
 
 **Écarts avec le plan**
 
@@ -219,7 +219,7 @@ seule lecture `visibleTo` filtrée par les ids.
 - **La route** `GET /companies/:companyId/invoices.zip` : soit les filtres de
   la liste (`year`, `month`, `kind` ; aucun = tout ce qui est visible), soit
   `ids=a,b,c` — jamais les deux (400). Forme : `myInvoicesArchiveQuerySchema`
-  (`packages/contracts/src/my-invoices-archive.ts`). Contrôleur QueryBus seul ;
+  (`packages/contracts/shared/src/my-invoices-archive.ts`). Contrôleur QueryBus seul ;
   les refus sortent par `AppErrorFilter`.
 - **Le mur** : `ensureInvoiceAccess` (`owner|billing`), puis UNE lecture
   `CompanyInvoicesReader.visibleTo(companyId, onlyIds?)` — la sélection est
@@ -244,7 +244,7 @@ seule lecture `visibleTo` filtrée par les ids.
 - **Tests** : domaine `domain/services/__tests__/invoice-archive.spec.ts`,
   adaptateur `infrastructure/__tests__/fflate-stored-zip-writer.spec.ts`,
   handler `application/queries/__tests__/invoice-archive.handler.spec.ts`,
-  contrat `packages/contracts/src/__tests__/my-invoices-archive.spec.ts`, e2e
+  contrat `packages/contracts/shared/src/__tests__/my-invoices-archive.spec.ts`, e2e
   `apps/lfd-api/test/my-invoices-archive.e2e-spec.ts` (zip relu, octets égaux
   au PDF servi, STORE, 403/404/400, id d'une autre société refusé, filtre vide).
 

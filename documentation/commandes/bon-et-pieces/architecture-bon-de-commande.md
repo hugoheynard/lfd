@@ -54,7 +54,7 @@ flowchart LR
 La projection est **côté serveur** (`apps/lfd-api/src/lafoliecoffee/orders/domain/services/order-sheet.ts`) :
 une projection front laisserait descendre l'`OrderView` complet, et un client qui
 empile trois commandes reconstituerait la grille tarifaire. Le contrat est
-`packages/contracts/src/order-sheet.ts` (`ClientSheet`, `StaffSheet`,
+`packages/contracts/shared/src/order-sheet.ts` (`ClientSheet`, `StaffSheet`,
 `AtelierSheet`, `SheetVariant`). Trois fonctions nommées, pas d'aiguilleur
 `orderSheetOf(order, audience)` (supprimé : c'est l'appel qu'on ajoute « pour
 factoriser » le jour où une route reçoit une audience).

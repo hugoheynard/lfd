@@ -11,10 +11,10 @@ import { findFaults, lowered, verdict } from "../gates/api-types.mjs";
 /** Un dépôt minuscule : un faux paquet de contrats, un faux HttpClient, un écran. */
 function faultsOf(screen) {
   const root = realpathSync(mkdtempSync(join(tmpdir(), "api-types-")));
-  mkdirSync(join(root, "packages/contracts/src"), { recursive: true });
+  mkdirSync(join(root, "packages/contracts/shared/src"), { recursive: true });
   mkdirSync(join(root, "app"), { recursive: true });
   writeFileSync(
-    join(root, "packages/contracts/src/index.ts"),
+    join(root, "packages/contracts/shared/src/index.ts"),
     `export interface OrderView { readonly id: string }
      export interface OrderPayload { readonly note: string }
      type Infer<T> = T;
@@ -29,13 +29,13 @@ function faultsOf(screen) {
   );
   writeFileSync(
     join(root, "app/local.ts"),
-    `export type { OrderView as Order } from "../packages/contracts/src/index";`,
+    `export type { OrderView as Order } from "../packages/contracts/shared/src/index";`,
   );
   const file = join(root, "app/screen.ts");
   writeFileSync(
     file,
     `import { HttpClient } from "./http";
-     import type { CreatedView, OrderPayload, OrderView } from "../packages/contracts/src/index";
+     import type { CreatedView, OrderPayload, OrderView } from "../packages/contracts/shared/src/index";
      import type { Order } from "./local";
      interface LocalView { readonly id: string }
      declare const http: HttpClient;

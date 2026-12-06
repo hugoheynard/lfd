@@ -14,7 +14,7 @@ courriel de confirmation**. Elle n'existe que le temps d'être payée, sur la pa
 de règlement où mène la passation.
 
 « Réglée » = `paymentStatus ∈ { paid, not_required }` — `isSettled`
-(`packages/contracts/src/order-settlement.values.ts`), une seule définition lue
+(`packages/contracts/shared/src/order-settlement.values.ts`), une seule définition lue
 par le serveur, la vue client et la boutique. Une commande au compte ou
 gratuite naît `not_required` : elle est réglée en naissant.
 

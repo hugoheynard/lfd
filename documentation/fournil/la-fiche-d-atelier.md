@@ -52,7 +52,7 @@ sequenceDiagram
 `GET admin/production/worksheet/current` choisit la journée au serveur, à
 l'heure de Paris : **demain si son plan est arrêté, aujourd'hui sinon**.
 `GET …/worksheet?date=` sert un lien partagé. La réponse
-(`packages/contracts/src/production-worksheet.ts`) dit `relativeDay`.
+(`packages/contracts/shared/src/production-worksheet.ts`) dit `relativeDay`.
 
 | La journée est… | Les lignes viennent de                              | `generatedAt`                            |
 | --------------- | --------------------------------------------------- | ---------------------------------------- |

@@ -21,7 +21,7 @@
 | **Aucune** préférence de notification client, **aucune** cloche client                                                                           | cherché dans `prisma/schema` et `lfc-ecommerce-frontend`                                                                                             |
 | Abonné durable : `@DurableHandler({ type, subscriber })`, au moins une fois, une seule action par la garde du relais                             | `platform/outbox/durable-handler.ts` ; exemples `growth/…/on-order-cancelled.handler.ts`, `loyalty/…/credit-points-on-handover.handler.ts`           |
 | Faits publiés en DURABLE : passation (trois entrées), abandon, annulation, paiement confirmé, **paiement échoué**, prête, retirée, remboursement | `DurablePublisher` dans `orders/application/commands/place-order*.handler.ts`, `abandon-order.handler.ts`, `services/order-cancellation.service.ts`… |
-| Faits **non** durables : abonnements, adresses, contacts, RIB (journal seulement)                                                                | `packages/contracts/src/journal-facts/accounts.ts`                                                                                                   |
+| Faits **non** durables : abonnements, adresses, contacts, RIB (journal seulement)                                                                | `packages/contracts/shared/src/journal-facts/accounts.ts`                                                                                            |
 | Le principal d'une société : `Company.parentCompanyId` ; pas de port de lecture dédié hors du verrou de hiérarchie                               | `account/domain/entities/company.ts`, `account/application/services/account-hierarchy-support.ts`                                                    |
 | Le payeur est déjà COPIÉ sur la commande à la passation (`orders.billed_company_id`)                                                             | `prisma/schema/public/orders.prisma`, `orders/application/services/order-drafting.service.ts`                                                        |
 | Aucun historique des rattachements : `parent_company_id` ne dit que l'état présent                                                               | `account.prisma` ; seules les périodes de `company_follows` sont datées                                                                              |
@@ -272,7 +272,7 @@ sous-compte ». Deux raisons :
   relit jamais `parent_company_id` (§2). Le fait est écrit même sans
   principal : c'est un fait du domaine, pas un avis.
 
-Les noms déjà au journal (`packages/contracts/src/journal-facts/accounts.ts`) :
+Les noms déjà au journal (`packages/contracts/shared/src/journal-facts/accounts.ts`) :
 `company.delivery_address_added|updated|removed`, `company.contact_added|removed`,
 `company.bank_account_changed`, `subscription.created|status_changed|deleted`.
 Les types durables les **réutilisent** — la boîte d'envoi et le journal sont
@@ -432,7 +432,7 @@ pas à la même chose :
   `customer.sub-account-gesture`
   (`apps/lfd-api/src/mail/templates/sub-account-gesture-mail.ts`), union
   `SubAccountGesture` à un membre (`problem_reported`). Liste partagée
-  `SUB_ACCOUNT_NOTICE_KINDS_WITH_MAIL` (`packages/contracts/src/sub-account-notices.ts`),
+  `SUB_ACCOUNT_NOTICE_KINDS_WITH_MAIL` (`packages/contracts/shared/src/sub-account-notices.ts`),
   lue par la carte N3 : la ligne « Problème de commande signalé » s'affiche.
 - **Problème signalé** : fait `order.problem_reported`
   (`apps/lfd-api/src/lafoliecoffee/contact/domain/order-problem-reported.fact.ts`),
@@ -547,7 +547,7 @@ principal, désactivé par défaut**.
   `attach-mandate-proof`) passent par `attachProofToDraft`, dont l'unité de
   travail écrit le fait durable. ⚠️ **Écart au plan v2** : le type est
   `payment_mandate.proof_attached`, le nom que le journal portait DÉJÀ
-  (`packages/contracts/src/journal-facts/accounting.ts`) — la v2 l'annonçait
+  (`packages/contracts/shared/src/journal-facts/accounting.ts`) — la v2 l'annonçait
   neuf sous `company.mandate_proof_attached`, à tort ; la règle « mêmes noms
   qu'au journal » l'emporte. Hugo a gardé l'ancien nom le 2026-10-20.
 - **Le verrou** : ces gestes n'en prenaient aucun sur la ligne du site ;

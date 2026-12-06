@@ -95,7 +95,7 @@ range, reprend ou ajoute ne change de type.
 
 ### L1 — serveur : les prix du rayon d'un client
 
-- Contrat `CustomerShelfPricesView` (`packages/contracts/src/admin-order.ts`) :
+- Contrat `CustomerShelfPricesView` (`packages/contracts/shared/src/admin-order.ts`) :
   `{ items: [{ sku, unitPriceMillicents, struckFromMillicents | null,
 unitPriceTtcCents, struckFromTtcCents | null, lockedReason | null }],
 audience: "pro" | "public" }` (le TTC ajouté au bâti, 2026-11-11 : l'écran

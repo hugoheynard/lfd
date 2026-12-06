@@ -18,7 +18,7 @@ Code : `apps/lfd-api/src/lafoliecoffee/recommendations/` (backend),
 `apps/lfd-backoffice-frontend/src/app/suggestions/` (écran),
 `apps/lfc-ecommerce-frontend/src/app/client/suggestions/` et
 `client/cart/staff-cart-suggestion.service.ts` (boutique). Contrats :
-`packages/contracts/src/staff-suggestions.ts`, `cart-suggestions.ts`,
+`packages/contracts/shared/src/staff-suggestions.ts`, `cart-suggestions.ts`,
 `product-suggestions.ts`, `home-suggestions.ts`, `staff-suggestion-preview.ts`,
 `staff-suggestion-results.ts`, `staff-suggestion-alerts.ts`,
 `staff-suggestion-conditions.ts`.
@@ -81,7 +81,7 @@ clé étrangère : un article retiré ne fait pas disparaître la règle qui le 
 
 Chaque geste est journalisé : `staff_suggestion.created`, `.revised`,
 `.activated`, `.deactivated`, `.archived`, `staff_suggestion_order.changed`
-(`packages/contracts/src/journal-facts/commerce-suggestions.ts`).
+(`packages/contracts/shared/src/journal-facts/commerce-suggestions.ts`).
 
 ### 2.1 Les conditions facultatives (RS8)
 

@@ -90,7 +90,7 @@ appelée par `auth.guard.ts` avec les rattachements que
   par-dessus** un en-tête déjà posé : l'écriture du panier pose l'espace capturé
   au geste, pour qu'un débounce parti après une bascule n'écrive pas les lignes
   d'un espace dans l'autre.
-- La constante vit dans `packages/contracts/src/workspace.ts`, module sans
+- La constante vit dans `packages/contracts/shared/src/workspace.ts`, module sans
   import, et le front l'importe par `@lfd/contracts/workspace` : par le baril,
   zod entrait dans le bundle initial et le déploiement de la boutique a échoué
   sur son budget (2026-09-15).

@@ -186,7 +186,7 @@ données, l'activation) et **P1b** (moyens d'encaissement et carte, D2–D3).
 
 **La nature publique EST la forme juridique** (remplace le booléen de D1 et
 le « présence d'une ligne » : ouvert le 2026-11-18, `LegalForm` de
-`packages/contracts/src/legal-form.ts` pilote déjà la TVA exigée et
+`packages/contracts/shared/src/legal-form.ts` pilote déjà la TVA exigée et
 `activationGate` la checklist). Quatre formes ajoutées, toutes sans TVA
 exigée :
 

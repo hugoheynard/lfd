@@ -201,7 +201,7 @@ de piles, puisque les deux plans n'ont pas les mêmes piles.
 | `apps/lfd-api/src/delivery/domain/services/floor/place-stacks.ts`         | `FloorPlacer` : la pose au sol, rangée par rangée, et `canGrow` |
 | `apps/lfd-api/src/delivery/domain/services/loading-warnings.ts`           | les alertes et leurs phrases                                    |
 | `apps/lfd-api/src/delivery/application/delivery-loading-plan-view.ts`     | le domaine vers le contrat                                      |
-| `packages/contracts/src/delivery-loading-plan.ts`                         | le contrat servi à l'écran                                      |
+| `packages/contracts/shared/src/delivery-loading-plan.ts`                  | le contrat servi à l'écran                                      |
 | `apps/lfd-backoffice-frontend/src/app/livraison/delivery-loading-rows.ts` | l'écran : rangées, prochain bac, consigne                       |
 
 Les cas sont éprouvés dans

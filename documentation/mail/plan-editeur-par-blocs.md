@@ -2322,7 +2322,7 @@ MailCharterFont | null, footer: Localized<string> }` ; couleurs en
   rend la charte de départ telle que l'écran la montre ; `renderCharterOf(settings,
 locale)` la charte publiée telle que le rendu la lit.
 - **Le journal** : `mail_copy.charter_saved`, `mail_copy.charter_published`
-  (`packages/contracts/src/journal-facts/commerce.ts`), sujet
+  (`packages/contracts/shared/src/journal-facts/commerce.ts`), sujet
   `mail_charter`, `subjectLabel` = le nom de l'espace.
 
 **Les routes que C2 branchera** (toutes sous `mail_templates`, contrôleur

@@ -1,9 +1,10 @@
 # Plan — `@lfd/contracts` en trois paquets, un par audience
 
-> **Statut : D0 et D1 bâtis le 2026-12-06** — la répartition se mesure au
+> **Statut : D0, D1 et D2 bâtis le 2026-12-06** — la répartition se mesure au
 > compilateur (`pnpm tool contracts:audiences`, écrite dans
 > `dev-toolbox/contracts-split/audiences.json`) ; les non-contrats sont rentrés
-> dans l'API. D2 à D6 restent à bâtir.
+> dans l'API ; le paquet vit dans `packages/contracts/shared/`. D3 à D6 restent
+> à bâtir.
 
 ## 1. En bref
 
@@ -110,38 +111,49 @@ Chaque lot est un commit (ou une courte série), vert seul, poussable seul.
 Aucun ne casse un contrat servi : ce sont des déplacements de code, pas de
 forme.
 
-| Lot       | Ce qu'il fait                                                                                                                                                                                                                                           | Rayon          |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| **D0**    | Refaire la répartition au compilateur (`ts.createProgram` sur chaque front et ses paquets, symboles résolus jusqu'au fichier de déclaration). Écrire le résultat dans un fichier de répartition (à créer sous dev-toolbox/, lu par D5 et par la porte). | outil seul     |
-| **D1** ✅ | Ranger par sa route chaque contrat qu'aucun front n'importe ; rapatrier dans `apps/lfd-api` ce qui n'est pas un contrat (`weekly-clock`, `catalog-pricing`).                                                                                            | API            |
-| **D2**    | Créer `packages/contracts/` comme dossier : déplacer le paquet actuel dans `packages/contracts/shared/` (nom inchangé), ajouter `packages/contracts/*` aux globs de `pnpm-workspace.yaml`, repointer les chemins en dur (§ 5).                          | config, portes |
-| **D3**    | Créer `shop/` et `backoffice/` **vides de code** : leur `index.ts` réexporte depuis `@lfd/contracts` les noms qui leur reviennent. Armer la porte `contracts-audiences` en mode compté (dette = imports des fronts encore sur le mauvais paquet).       | paquets neufs  |
-| **D4**    | Basculer les imports : le back-office d'abord (201 fichiers, imports mécaniques), puis la boutique. La dette de la porte décroît jusqu'à zéro.                                                                                                          | fronts, API    |
-| **D5**    | Déménager les fichiers : la source passe dans `shop/` ou `backoffice/`, le réexport s'inverse, `index.ts` de `shared/` perd les lignes qui partent. La porte passe en mode strict.                                                                      | paquets        |
-| **D6**    | Mesurer sur la CI : un commit `backoffice/` seul ne lance plus `front-platform-*`. Passer ce plan en doc d'état.                                                                                                                                        | doc            |
+| Lot       | Ce qu'il fait                                                                                                                                                                                                                                                   | Rayon          |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| **D0**    | Refaire la répartition au compilateur (`ts.createProgram` sur chaque front et ses paquets, symboles résolus jusqu'au fichier de déclaration). Écrire le résultat dans un fichier de répartition (à créer sous dev-toolbox/, lu par D5 et par la porte).         | outil seul     |
+| **D1** ✅ | Ranger par sa route chaque contrat qu'aucun front n'importe ; rapatrier dans `apps/lfd-api` ce qui n'est pas un contrat (`weekly-clock`, `catalog-pricing`).                                                                                                    | API            |
+| **D2** ✅ | Le paquet vit dans `packages/contracts/shared/` (nom inchangé) ; `packages/contracts/*` est dans `pnpm-workspace.yaml` ; les chemins écrits en dur sont repointés, et ce qui énumérait `packages/` sur un niveau descend dans un dossier de regroupement (§ 5). | config, portes |
+| **D3**    | Créer `shop/` et `backoffice/` **vides de code** : leur `index.ts` réexporte depuis `@lfd/contracts` les noms qui leur reviennent. Armer la porte `contracts-audiences` en mode compté (dette = imports des fronts encore sur le mauvais paquet).               | paquets neufs  |
+| **D4**    | Basculer les imports : le back-office d'abord (201 fichiers, imports mécaniques), puis la boutique. La dette de la porte décroît jusqu'à zéro.                                                                                                                  | fronts, API    |
+| **D5**    | Déménager les fichiers : la source passe dans `shop/` ou `backoffice/`, le réexport s'inverse, `index.ts` de `shared/` perd les lignes qui partent. La porte passe en mode strict.                                                                              | paquets        |
+| **D6**    | Mesurer sur la CI : un commit `backoffice/` seul ne lance plus `front-platform-*`. Passer ce plan en doc d'état.                                                                                                                                                | doc            |
 
 L'ordre D3 → D4 → D5 (réexporter, basculer, déménager) évite le grand soir :
 à chaque étape, l'ancien et le nouveau chemin d'import marchent tous les deux.
 
-## 5. Ce qui cite `packages/contracts` en dur
+## 5. Ce qui lit `packages/` sans passer par le compilateur
 
-Relevé le 2026-12-06 (`git grep "packages/contracts"` dans `lint/`,
-`dev-toolbox/`, `.github/`) — à repointer en D2 :
+Un paquet qui descend d'un niveau ne casse aucune compilation : ce qui le
+manque se tait. D2 a repointé, le 2026-12-06 :
 
-- `lint/lint-backend.json` — trois `watch`/portées (`packages/contracts/src/**`) ;
-- `dev-toolbox/gates/mail-status-honest.mjs` — `CONTRACTS` et cinq fichiers nommés ;
-- `dev-toolbox/gates/no-shelf-literals.mjs` — une portée ;
-- `dev-toolbox/shop-copy/load-ts.mjs` — l'alias `@lfd/contracts` vers `src/index.ts` ;
-- `dev-toolbox/audits/rib-holder-legal-form.mjs` — un `import()` du `dist` compilé ;
-- `dev-toolbox/__tests__/mail-status-honest.test.mjs` — un chemin de test ;
-- commentaires seulement : `ci.yml`, `affected.mjs`, `last-green-base.mjs`,
-  `rgaa-follow-up.mjs`.
+- **l'image de l'API** — `apps/lfd-api/Dockerfile` construit `./packages/**`
+  (un `./packages/*` laissait `contracts` hors de l'image : l'API ne démarrait
+  pas en production) ;
+- **le cache CI des paquets** — `.github/actions/paquets-construits/action.yml`
+  garde et hache aussi `packages/contracts/*/` (sans quoi un contrat changé
+  resservait un vieux `dist`) ;
+- **les énumérations d'un niveau** — `catalog-shared-deps`, `import-cycles`,
+  `log-no-email`, `fold-local` et la pile de dev (`api-dev.mjs`) passent par
+  `dev-toolbox/gates/lib/workspace-packages.mjs`, qui descend dans un dossier
+  sans `package.json` ;
+- **les `watch`** de `lint/lint-backend.json` qui disaient `packages/*/src/**` ;
+- **les chemins écrits** — `packages/contracts/src/…` est devenu
+  `packages/contracts/shared/src/…` partout hors des `migration.sql` (281
+  occurrences, portes, outils et documentation) ; les `jest.config.cjs` de
+  `b2b-ui` et `catalog-ui` ;
+- **le lockfile** — seuls ses sept chemins changent ; un `pnpm install` libre
+  y avait aussi résolu à nouveau des pairs, retirés.
 
-Après D5, chaque portée qui visait `packages/contracts/src/**` vise
-`packages/contracts/*/src/**`.
+Sur un poste déjà installé, les liens de `node_modules` du paquet déplacé
+gardent leur ancienne profondeur (`@types/node` introuvable) : supprimer
+`packages/contracts/shared/node_modules` et relancer `pnpm install`.
 
-`dev-toolbox/ci/root-scope.mjs` n'a rien à changer : `packages/contracts/shared/…`
-reste sous `packages/`, donc jugé par turbo.
+Après D5, chaque portée qui vise `packages/contracts/shared/src/**` visera
+`packages/contracts/*/src/**`. `dev-toolbox/ci/root-scope.mjs` n'a rien à
+changer : tout reste sous `packages/`, donc jugé par turbo.
 
 ## 6. Risques
 

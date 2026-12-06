@@ -214,7 +214,7 @@ vue admin.
   (`DeliveryZonesService.listFor`).
 
 L'audience d'un acheteur — `pending` compris côté pro — est tenue par
-[`customer-audience.ts`](../../packages/contracts/src/customer-audience.ts).
+[`customer-audience.ts`](../../packages/contracts/shared/src/customer-audience.ts).
 
 ## La promotion « Livraison offerte »
 
@@ -353,7 +353,7 @@ const threshold = tariff.freeDeliveryThresholdCents ?? zone.value.freeDeliveryTh
 
 Le devis de la boutique (`POST /shop/quote`, `/shop/quote/mine`) porte
 `freeDelivery` (`ShopQuoteFreeDeliveryView`,
-[`shop-quote.ts`](../../packages/contracts/src/shop-quote.ts)) :
+[`shop-quote.ts`](../../packages/contracts/shared/src/shop-quote.ts)) :
 
 | Cas                                                      | `freeDelivery`                                                                                                                               |
 | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -381,7 +381,7 @@ ceil(remainingCents × goodsNetTtcCents / goodsNetHtCents)`, le rapport TTC/HT
 
 La vue de commande que les documents lisent porte `freeDelivery`
 (`OrderFreeDeliveryView`,
-[`order-free-delivery.ts`](../../packages/contracts/src/order-free-delivery.ts)) :
+[`order-free-delivery.ts`](../../packages/contracts/shared/src/order-free-delivery.ts)) :
 le barème offert (HT, et TTC figé d'une commande `exact_ht`) et le libellé figé
 de la promotion, absent pour le franco de la route.
 

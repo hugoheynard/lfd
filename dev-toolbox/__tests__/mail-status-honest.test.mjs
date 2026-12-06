@@ -77,7 +77,7 @@ test("ignore : un paramètre de constructeur et un commentaire", () => {
 });
 
 test("portée : contrats et couches servies, pas le domaine ni l'infrastructure ni les tests", () => {
-  assert.equal(inScope("packages/contracts/src/x.ts"), true);
+  assert.equal(inScope("packages/contracts/shared/src/x.ts"), true);
   assert.equal(inScope("apps/lfd-api/src/staff/invitations/open.ts"), true);
   assert.equal(inScope("apps/lfd-api/src/lafoliecoffee/x/domain/n.ts"), false);
   assert.equal(inScope("apps/lfd-api/src/lafoliecoffee/x/infrastructure/n.ts"), false);

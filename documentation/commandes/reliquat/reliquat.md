@@ -70,7 +70,7 @@ Une décision par commande (`ShortfallDecision`,
 `lafoliecoffee/orders/domain/entities/shortfall-decision.ts`, table
 `order_shortfall_decision`, unique par `(order_id, rank)`), définitive. Le
 sort du reste ne prend qu'une valeur : `abandoned` (`shortfallRemainderSchema`,
-`packages/contracts/src/admin-order-detail.ts`). Deux chemins écrivent la même
+`packages/contracts/shared/src/admin-order-detail.ts`). Deux chemins écrivent la même
 décision par `shortfall-departure.ts` (`lafoliecoffee/orders/application/services/`).
 
 ### 2.1 Le manager
@@ -98,7 +98,7 @@ Le corps ne porte pas de rang : une commande part en un seul envoi (§ 8).
 `GET /admin/counter/orders/:orderId/incomplete-handover`
 (`handover_counter:read`, `admin-counter-incomplete-handover.controller.ts`)
 rend `CounterIncompleteHandoverView`
-(`packages/contracts/src/counter-incomplete-handover.ts`) : un `refusal` (ou
+(`packages/contracts/shared/src/counter-incomplete-handover.ts`) : un `refusal` (ou
 `null`), les lignes (`due`, `departing`, `notDeparting`, en grammes au poids)
 et, quand le départ est déjà tranché, `decision` (`decidedAt`,
 `decidedByName`). Rien n'est écrit, rien n'est promis : le geste rejuge sous
@@ -323,7 +323,7 @@ qui est parti, et rembourse son reste carte au solde.
 
 Un particulier ne passe pas par la saisie de l'équipe (elle exige une
 société). Les mêmes routes reçoivent un second corps, reconnu à son `venue`
-(`adminBackorderConvertBodySchema`, `packages/contracts/src/admin-backorder.ts`) :
+(`adminBackorderConvertBodySchema`, `packages/contracts/shared/src/admin-backorder.ts`) :
 `"shop_till"` ou `"offered"`, le point de retrait, le jour, le créneau, le
 total vu, l'acheteur facultatif (absent, l'acheteur d'origine, qui passe le
 mur du particulier). `ConvertParticularBackorderHandler` et

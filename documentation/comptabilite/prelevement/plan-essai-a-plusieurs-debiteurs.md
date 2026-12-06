@@ -40,7 +40,7 @@ une empreinte, un bouton de téléchargement.
   `collection-return-import-support.ts`) — pas par `MsgId`.
   `preview-collection-return-import.handler.ts` affiche `Essai <messageId>`.
 - Idempotence : `runSealed`, sujet = `(companyId, montant, jour, séquence, libellé)`.
-- Contrat : `generateCollectionTestPayloadSchema` (`packages/contracts/src/collection-test.ts`).
+- Contrat : `generateCollectionTestPayloadSchema` (`packages/contracts/shared/src/collection-test.ts`).
 
 ## 1. Ce qu'on bâtit
 
@@ -146,7 +146,7 @@ Bloquants, corrigés ici :
 
 1. **Le journal porte `messageId`** dans `test_generated`, `test_refunded` et
    `test_returned` (`domain/events/collection-test.events.ts:57-117`, contrat
-   `packages/contracts/src/journal-facts/collection-test.ts:20`, obligatoire).
+   `packages/contracts/shared/src/journal-facts/collection-test.ts:20`, obligatoire).
    → Les trois faits gardent `messageId` = **le `MsgId` de l'envoi** (c'est le
    fichier déposé, ce que la banque cite) et gagnent `endToEndId`, qui désigne
    la ligne. Les faits déjà écrits ne changent pas : pour eux, les deux sont

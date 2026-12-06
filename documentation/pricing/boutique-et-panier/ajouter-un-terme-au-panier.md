@@ -116,7 +116,7 @@ ventilateVat({ lines, eligibleDiscountCents | eligibleDiscounts, discountCents, 
 - **Le total ne se recompose jamais** : `computeOrderTotals` rend
   `totalCents` de la ventilation, et `Order` le prend.
 - **Bornes** : une remise est bornée au sous-total (`discountCentsOf`,
-  `packages/contracts/src/cart-adjustment.ts`) ; des frais ne le sont pas
+  `packages/contracts/shared/src/cart-adjustment.ts`) ; des frais ne le sont pas
   (`cartAdjustmentCents`).
 
 **Exemple, tenu par un test** (`packages/money/src/__tests__/exemple-doc.spec.ts`) :
@@ -177,7 +177,7 @@ commande, hors remise, taux par réglage.
 | Le terme dans `lines` au lieu d'`extras` | Il se ferait remiser ; un test doit dire « n'est pas remisé ».                                                    |
 | Un taux par défaut                       | Lever : `MissingLateFeeVatRateError` (`domain/services/vat.ts`) est le modèle.                                    |
 | Un terme à zéro dans la ventilation      | `extrasOf` saute les montants nuls, sans quoi il exigerait un taux.                                               |
-| Le taux recalculé à la relecture         | Figé sur la commande, à côté du montant (`LateFeeAdjustment`, `packages/contracts/src/order-late-fee.ts`).        |
+| Le taux recalculé à la relecture         | Figé sur la commande, à côté du montant (`LateFeeAdjustment`, `packages/contracts/shared/src/order-late-fee.ts`). |
 | Le particulier oublié                    | `exact_ht` ne passe pas par `extrasOf` : le porter dans `composeExactOrder`, ou le refuser par une erreur nommée. |
 | Le « Total HT » faux                     | Ajouter le terme à `orderPretaxCents`.                                                                            |
 | La facture qui ne le connaît pas         | Le découper dans `invoice-order-split.ts`, sinon le contrôle de cohérence signale chaque bon.                     |

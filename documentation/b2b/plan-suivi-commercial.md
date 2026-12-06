@@ -238,7 +238,7 @@ Annuaire — c'est précisément le travail d'annuaire à rendre visible.
   adresse (`lint:log-no-email`).
 - Une **ressource neuve** `b2b_sales_oversight` (lecture) : valeur de l'enum
   `StaffResource` (`staff.prisma`, migration `ALTER TYPE … ADD VALUE` à part),
-  `packages/contracts/src/staff-access.ts` et son test, l'écran des rôles ;
+  `packages/contracts/shared/src/staff-access.ts` et son test, l'écran des rôles ;
   `packages/` bouge, donc la suite racine. La migration ajoute
   la ressource, jamais le droit (`lint:no-role-grants-in-migrations`) : la
   cheffe le reçoit à l'écran des rôles.

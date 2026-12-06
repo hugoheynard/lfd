@@ -77,7 +77,7 @@ Deux natures de gabarit partagent ces écrans, `mercuriale` et `devis`
   (`domain/entities/price-template.ts`). Les invariants de grille sont
   **partagés** (`domain/pricing-grid.ts`, `normalizeGrid`) avec des fabriques
   d'erreurs injectées : chacun refuse dans son vocabulaire.
-- **Le contrat** (`packages/contracts/src/pricing.ts`) : une grille est une
+- **Le contrat** (`packages/contracts/shared/src/pricing.ts`) : une grille est une
   liste de paliers, **12 paliers** par ligne et **300 lignes** au plus ; le
   « prix fixe » est le palier unique à partir de 1. Poser un gabarit ne demande
   que `companyId`, `validFrom`, `validTo` (nullable).

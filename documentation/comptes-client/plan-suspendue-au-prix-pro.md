@@ -69,7 +69,7 @@ a bougé (prix pro). Reste ouvert : voir § 5, note du bâti.
 ## 5. Après `vitruve`, décisions de Hugo (2026-11-03)
 
 `vitruve` : une SECONDE règle « qui est pro » existe, `audienceOf`
-(`packages/contracts/src/customer-audience.ts`, `active` → `b2b`, le reste →
+(`packages/contracts/shared/src/customer-audience.ts`, `active` → `b2b`, le reste →
 `b2c`), qui décide de la clientèle — remise de retrait, frais, CGV, annonce de
 la boutique (`pickupAnnouncementOf`, `servedAsPro`). Ne changer que
 `companyServiceOf` donnerait le prix pro avec les CGV et la remise des

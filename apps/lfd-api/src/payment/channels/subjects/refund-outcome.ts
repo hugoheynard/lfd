@@ -5,7 +5,7 @@ import type { SubjectRefundPosition } from "../requests/card-settlement.reader.j
  * l'argument de `SubjectSettlement.onRefundOutcome`, une union discriminée
  * par `kind`, un type par genre. Chaque genre porte EXACTEMENT ce que les
  * faits du sujet exigent : recopié champ à champ du §3.3, lui-même relu sur
- * `packages/contracts/src/journal-facts/order-refunds.ts`.
+ * `packages/contracts/shared/src/journal-facts/order-refunds.ts`.
  *
  * Tous portent `position` — l'état **recalculé après l'écriture** des lignes
  * de `card-payment`, d'où le sujet tire `refundedCents` — et `requestId`, la

@@ -121,7 +121,7 @@ vérifier »).
   types fermés qui ne dérivent pas de l'enum — `account/domain/value-objects/company-status.ts`,
   `orders/domain/ports/company-status.reader.ts`,
   `shared/company-standing/domain/company-standing.ts`,
-  `packages/contracts/src/customer-sheet.ts` — et `CompanyStatus` apparaît
+  `packages/contracts/shared/src/customer-sheet.ts` — et `CompanyStatus` apparaît
   dans 52 fichiers hors tests (compté par `vitruve` le 2026-11-28). Les
   tests `!== "pending"` (`company.ts:684`, `:1001`) ouvriraient un
   comportement : K1 les revoit un par un.

@@ -5,7 +5,7 @@ import { TechnicalError } from "../../../../platform/shared/errors/app-error.js"
  * Les gestes d'un site sur son carnet de livraison, écrits en DURABLE
  * (`plan-notifications-sous-comptes.md`, N4b). Toute charge porte
  * `siteCompanyId` : la purge du scénario de dev s'en sert pour les effacer. Les noms sont ceux du journal
- * (`packages/contracts/src/journal-facts/accounts.ts`) : un même nom désigne le
+ * (`packages/contracts/shared/src/journal-facts/accounts.ts`) : un même nom désigne le
  * même geste dans les deux registres.
  */
 export const DELIVERY_ADDRESS_ADDED = "company.delivery_address_added";
@@ -23,7 +23,7 @@ export const PRIMARY_CONTACT_CHANGED = "company.primary_contact_changed";
  * Les gestes d'un site sur son RIB et son mandat (N4d) — mêmes noms qu'au
  * journal : `company.bank_account_changed`, et `payment_mandate.proof_attached`
  * pour la preuve (le plan v2 le croyait neuf ; il existait au journal, vérifié
- * le 2026-10-20 dans `packages/contracts/src/journal-facts/accounting.ts`).
+ * le 2026-10-20 dans `packages/contracts/shared/src/journal-facts/accounting.ts`).
  */
 export const BANK_ACCOUNT_CHANGED = "company.bank_account_changed";
 export const MANDATE_PROOF_ATTACHED = "payment_mandate.proof_attached";

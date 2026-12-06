@@ -75,7 +75,7 @@ Constaté : la case recevait « Col Pers SAS » au lieu de « SAS », et le mand
 imprimait le nom du titulaire dans la petite case de la forme. **La règle :
 Titulaire = « Col Pers », Forme = « SAS ».**
 
-- **La liste** (`HOLDER_LEGAL_FORM_LABELS`, `packages/contracts/src/legal-form.ts`) :
+- **La liste** (`HOLDER_LEGAL_FORM_LABELS`, `packages/contracts/shared/src/legal-form.ts`) :
   « M. », « Mme », « Mlle », puis les **libellés** des formes de l'écran
   Identité (`legalFormSchema` / `LEGAL_FORM_LABELS`) — une seule source, une
   forme ajoutée à l'identité apparaît aussi ici. **Exclues** par une liste

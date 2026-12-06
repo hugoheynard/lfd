@@ -121,7 +121,7 @@ une fois connectés. Donc :
 
 - **API** : `ListShopPickupsQuery` (route publique, audience déclarée) et
   `ListMyShopPickupsQuery` (`/mine`, audience établie) rendent
-  `AudiencePickupAddressView` (`packages/contracts/src/pickup.ts`), fabriquée
+  `AudiencePickupAddressView` (`packages/contracts/shared/src/pickup.ts`), fabriquée
   champ par champ par `audiencePickupAddressOf`
   (`apps/lfd-api/src/lafoliecoffee/pickup-addresses/application/audience-pickup-address.ts`). Les
   requêtes de l'équipe (`ListPickupAddressesQuery`,

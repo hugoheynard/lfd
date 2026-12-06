@@ -199,7 +199,7 @@ Vérifié le 2026-10-06.
   livreur reçoit `DriverRoundNotFoundError` (une 404), pas un 403 qui
   confirmerait l'existence.
 - **Les droits scindés** : voir les preuves demande `delivery_proofs` en
-  lecture (`packages/contracts/src/staff-access.ts`) — l'écriture « n'ajoute
+  lecture (`packages/contracts/shared/src/staff-access.ts`) — l'écriture « n'ajoute
   rien » ; voir les commandes ne suffit pas.
 - **La pièce de remise ne voyage pas** : le nom du réceptionnaire, la photo
   et la signature sont écrits dans `order_handover_proof` seul ; l'attestation

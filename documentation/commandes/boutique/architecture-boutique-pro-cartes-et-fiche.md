@@ -24,13 +24,13 @@ règle existante que la fiche conserve. La copie (FR, EN, IT) : `client/copy/`
 Aucune valeur n'est inventée ; un composant n'acquiert pas de champ optionnel
 anticipé (un champ que personne ne remplit est un mensonge de contrat).
 
-| Maquette                              | Décision                                                                                                              | Vérifié le 2026-10-12                                       |
-| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Pastille « Clôture dans N min »       | non rendue (lot serveur)                                                                                              | `ShopItemView` ne porte aucun champ d'échéance              |
-| Pièce (« 65 g »), allergènes          | ligne absente (les allergènes vivent au PIM)                                                                          | aucun champ dans `packages/contracts/src/shop-catalogue.ts` |
-| « 142 emportées la semaine dernière » | absent                                                                                                                | aucune mesure                                               |
-| Fournée                               | rendue (`ovenHoursOf(shelfId)`)                                                                                       |                                                             |
-| Tarif barré / « Prix pro −N % »       | rendu quand `catalogPriceMillicents` est présent ; le pourcentage se **dérive** des deux montants, arrondi à l'entier | `catalogPriceMillicents?` existe                            |
+| Maquette                              | Décision                                                                                                              | Vérifié le 2026-10-12                                              |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Pastille « Clôture dans N min »       | non rendue (lot serveur)                                                                                              | `ShopItemView` ne porte aucun champ d'échéance                     |
+| Pièce (« 65 g »), allergènes          | ligne absente (les allergènes vivent au PIM)                                                                          | aucun champ dans `packages/contracts/shared/src/shop-catalogue.ts` |
+| « 142 emportées la semaine dernière » | absent                                                                                                                | aucune mesure                                                      |
+| Fournée                               | rendue (`ovenHoursOf(shelfId)`)                                                                                       |                                                                    |
+| Tarif barré / « Prix pro −N % »       | rendu quand `catalogPriceMillicents` est présent ; le pourcentage se **dérive** des deux montants, arrondi à l'entier | `catalogPriceMillicents?` existe                                   |
 
 ## 3. Barre « Ma commande » et pied mobile
 

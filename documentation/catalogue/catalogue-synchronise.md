@@ -372,7 +372,7 @@ avec la langue ; les opérations portent déjà leurs trois langues. La route
 reconnue (`/shop/catalogue/mine`) sert le français.
 
 Chaque article de la vue porte aussi son **audience**
-(`ShopItemView.audience`, `packages/contracts/src/shop-catalogue.ts:194`) :
+(`ShopItemView.audience`, `packages/contracts/shared/src/shop-catalogue.ts:194`) :
 `public` ou `both` sur la route publique, `pro` possible sur la route
 reconnue.
 

@@ -313,7 +313,7 @@ stateDiagram-v2
   **attestations**, et un annuaire réécrit ne doit pas réécrire une preuve.
   Avant le 2026-09-18 ils portaient le `sub` Auth0 : les lignes anciennes en
   gardent un (`orders.prisma`, commentaire de `handedOverBy` ; vérifié le
-  2026-10-12). `HandoverVia` : `packages/contracts/src/order-handover.ts`.
+  2026-10-12). `HandoverVia` : `packages/contracts/shared/src/order-handover.ts`.
   `placedByStaffId` fait l'inverse, parce que c'est un affichage.
 - 🔴 **Les trois colonnes `handedOver*` sont une COPIE.** L'attestation vit dans
   `production.order_handover` depuis le 2026-09-07 ; le commerce recopie ce que

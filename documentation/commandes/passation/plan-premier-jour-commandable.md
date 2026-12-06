@@ -25,7 +25,7 @@
 | La journée          | Contrôlée à part : `OrderDrafting.ensureDayOpen` (plan arrêté, jour même) et, pour une commande modifiée, `OrderRevising.ensureDayOpen`.                                                                                                                                                                                       |
 | Jours proposés      | `GET /fulfillment-days` (`order-cutoffs/application/list-fulfillment-days.handler.ts`) : premier jour par point de retrait, d'après les heures limites, le jour même, les plans arrêtés et les fenêtres d'opération. Il ne refuse jamais ; la boutique le lit (`shop/pickup-points.store.ts`).                                 |
 | Admission à l'écran | `GET /order-opening` (les deux booléens) ; quand c'est fermé, `GET /order-admission/mine` ou `POST /order-admission/guest` rendent `{ canOrder }` pour CETTE personne (`shop/order-admission.store.ts`).                                                                                                                       |
-| Journal             | `order_opening.updated` (`packages/contracts/src/journal-facts/orders-production.ts`) : l'état posé et le précédent.                                                                                                                                                                                                           |
+| Journal             | `order_opening.updated` (`packages/contracts/shared/src/journal-facts/orders-production.ts`) : l'état posé et le précédent.                                                                                                                                                                                                    |
 
 ## 2. Le modèle
 

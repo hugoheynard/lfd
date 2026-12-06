@@ -10,7 +10,7 @@
       "watch": [
         "apps/lfd-backoffice-frontend/src/**",
         "apps/lfc-ecommerce-frontend/src/**",
-        "packages/contracts/src/**",
+        "packages/contracts/shared/src/**",
         "packages/pim-contracts/src/**",
         "packages/ops-contract/src/**",
         "packages/mail-blocks/src/**",
@@ -289,7 +289,7 @@
       "holds": "Un champ qui dit qu'un e-mail est parti nomme son étape (demandée, acceptée, remise) ; jamais tiré du réglage du mailer ni d'une simple demande ; anciens noms en dette décroissante.",
       "since": "2026-11-08",
       "doc": "documentation/mail/le-suivi-des-e-mails.md",
-      "watch": ["apps/lfd-api/src/**", "packages/contracts/src/**"]
+      "watch": ["apps/lfd-api/src/**", "packages/contracts/shared/src/**"]
     },
     {
       "name": "mail-subject-declared",
@@ -455,7 +455,7 @@
       "holds": "Aucun cycle d'import entre les modules d'une même app ou d'un même paquet.",
       "since": "2026-08-22",
       "doc": "CLAUDE.md",
-      "watch": ["apps/*/src/**", "packages/*/src/**"]
+      "watch": ["apps/*/src/**", "packages/*/src/**", "packages/contracts/*/src/**"]
     },
     {
       "name": "mermaid",
@@ -562,7 +562,7 @@
         "apps/lfd-api/src/lafoliecoffee/content/**",
         "dev-toolbox/accessibilite/**",
         "dev-toolbox/rgaa-digest.mjs",
-        "packages/contracts/src/**"
+        "packages/contracts/shared/src/**"
       ]
     },
     {
@@ -619,7 +619,12 @@
       "holds": "Les specs de lfd-api se typent (leur tsconfig propre, que `tsc --noEmit` ne lit pas).",
       "since": "2026-09-12",
       "doc": "CLAUDE.md",
-      "watch": ["apps/lfd-api/src/**", "apps/lfd-api/test/**", "packages/*/src/**"]
+      "watch": [
+        "apps/lfd-api/src/**",
+        "apps/lfd-api/test/**",
+        "packages/*/src/**",
+        "packages/contracts/*/src/**"
+      ]
     },
     {
       "name": "cache-control",

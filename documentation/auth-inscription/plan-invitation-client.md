@@ -26,7 +26,7 @@ rien une fois la personne entrée.
   part).
 - **L'état d'accès d'un interlocuteur existe déjà** :
   `contactAccessSchema = none | invited | expired | active` et
-  `CompanyContactView` (`packages/contracts/src/company-member.ts`), calculés par
+  `CompanyContactView` (`packages/contracts/shared/src/company-member.ts`), calculés par
   `projectContacts` (`company-contacts.projection.ts`) — rapprochement sur
   l'adresse normalisée, échéance par `isInvitationExpired` (7 jours depuis le 2026-09-18, 14 avant —
   `platform/shared/invitation/invitation-expiry.ts`). **Lu par le staff

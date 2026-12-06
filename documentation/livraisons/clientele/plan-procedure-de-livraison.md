@@ -181,7 +181,7 @@ chemins identiques ensuite :
 | PUT    | `/delivery-addresses/:addressId/procedure/order`               | JSON `DeliveryProcedureOrderPayload`                       | 204                               |
 | GET    | `/delivery-addresses/:addressId/procedure/steps/:stepId/photo` | —                                                          | octets de l'image, 404 sans photo |
 
-Contrat : `packages/contracts/src/delivery-procedure.ts` (écrit). La vue
+Contrat : `packages/contracts/shared/src/delivery-procedure.ts` (écrit). La vue
 d'adresse gagne `procedureStepCount` (lecteurs client et staff).
 
 ### 2.6 Les écrans

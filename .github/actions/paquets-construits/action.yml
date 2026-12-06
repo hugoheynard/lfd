@@ -23,7 +23,9 @@ runs:
         path: |
           packages/*/dist
           packages/*/tsconfig.tsbuildinfo
-        key: paquets-${{ runner.os }}-${{ hashFiles('.nvmrc', 'pnpm-lock.yaml', 'tsconfig/**', 'packages/*/package.json', 'packages/*/tsconfig*.json', 'packages/*/src/**') }}
+          packages/contracts/*/dist
+          packages/contracts/*/tsconfig.tsbuildinfo
+        key: paquets-${{ runner.os }}-${{ hashFiles('.nvmrc', 'pnpm-lock.yaml', 'tsconfig/**', 'packages/*/package.json', 'packages/*/tsconfig*.json', 'packages/*/src/**', 'packages/contracts/*/package.json', 'packages/contracts/*/tsconfig*.json', 'packages/contracts/*/src/**') }}
     - name: Construire les paquets
       if: steps.cache.outputs.cache-hit != 'true'
       shell: bash

@@ -38,13 +38,14 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { FAIL, OK, flag, lineAt } from "./lib/report.mjs";
+import { workspacePackageDirs } from "./lib/workspace-packages.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 /** Les racines analysées : une app ou un paquet est un graphe à lui seul. */
 const ROOTS = [
   ...listDirs(join(ROOT, "apps")).map((dir) => join(dir, "src")),
-  ...listDirs(join(ROOT, "packages")).map((dir) => join(dir, "src")),
+  ...workspacePackageDirs(ROOT, "packages").map((dir) => join(dir, "src")),
 ];
 
 /** Généré, ou hors du graphe d'exécution de l'app. */

@@ -11,7 +11,7 @@ que pour ce qu'elles apprennent — dernière section.
 
 Périmètre relu : `apps/lfd-backoffice-frontend/src/app/handover-shop/`,
 `apps/lfd-api/src/handover/`, la part de `apps/lfd-api/src/lafoliecoffee/orders/` qui sert
-la remise, `packages/contracts/src/order-handover.ts`.
+la remise, `packages/contracts/shared/src/order-handover.ts`.
 
 ---
 
@@ -113,7 +113,7 @@ client a reçu, et le bouton dit qu'il est tarifé.
 
 ### Le fait
 
-`packages/contracts/src/order-handover.ts` :
+`packages/contracts/shared/src/order-handover.ts` :
 
 ```ts
 export interface HandoverQueueWindowView {

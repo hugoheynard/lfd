@@ -63,7 +63,7 @@ créneau et la fin du dernier compris (Hugo, 2026-12-02).
   frais ; propriétaire `src/lafoliecoffee/delivery-zones/`.
 - Le mode global : `DeliveryAvailability.windowMode` (`slot` | `deadline`,
   défaut `deadline`) ; remplaçable par `delivery_specs.windowMode` de l'adresse
-  (`packages/contracts/src/address.ts`).
+  (`packages/contracts/shared/src/address.ts`).
 - Les fenêtres inscrites : `delivery_specs` (créneaux et
   `deadlines`, `everyday` ou `perDay`).
 - Le juge : `ensureRegisteredWindow` dans

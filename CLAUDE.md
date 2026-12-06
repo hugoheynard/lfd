@@ -939,7 +939,7 @@ pas, une exception tacite si :
   humains francophones. Ses identifiants, eux, suivent la règle.
 - **Une VALEUR de donnée n'est pas un nom.** Les faits passés `tax_regime.*`
   portent encore leur `tag` (`"tva-5-5"`, cf.
-  `packages/contracts/src/journal-facts/tax-regime-retired.ts`) : le champ a
+  `packages/contracts/shared/src/journal-facts/tax-regime-retired.ts`) : le champ a
   quitté le domaine, la valeur reste celle qui a été écrite. Même règle pour les
   clés d'un `jsonb`, les valeurs d'enum Postgres et les noms de dossiers de
   migration. Les renommer est une **migration**, pas un renommage — et elle se

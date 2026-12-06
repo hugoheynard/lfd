@@ -86,7 +86,7 @@ L'« arrondi des lignes » n'existe plus depuis F6 (nul par construction).
 | Lecture | port `InvoiceDossierReader` (même critère de facturation que le lot)                                                                                   |
 | Route   | `GET admin/accounting/invoice-dossiers/companies/:companyId?month=` + `invoice.csv`, `orders.csv`, `lines.csv`, `gaps.csv`, sous `b2b_accounting:read` |
 | Écran   | Comptabilité › Dossier de facturation (`comptabilite/invoice-dossier/`)                                                                                |
-| Contrat | `packages/contracts/src/invoice-dossier.ts` (interfaces seulement)                                                                                     |
+| Contrat | `packages/contracts/shared/src/invoice-dossier.ts` (interfaces seulement)                                                                              |
 
 Le périmètre est celui du relevé et du prélèvement : la société et les sites
 qu'elle réglait à la date du bon (`billedPayerOf`), bons **passés** dans le

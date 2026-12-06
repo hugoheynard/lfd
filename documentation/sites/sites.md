@@ -293,7 +293,7 @@ flowchart LR
 adresse, heures, réduction), `PUT :id/roles` (rôles + `gps`
 facultatif : absent = inchangé, pour que « cocher et poser le point » soit jugé
 en une écriture), `PUT :id/couleurs`, `POST :id/archive`,
-`GET`/`PUT :id/creneaux-publics`. Contrat : `packages/contracts/src/site.ts`.
+`GET`/`PUT :id/creneaux-publics`. Contrat : `packages/contracts/shared/src/site.ts`.
 
 **La page** (`apps/lfd-backoffice-frontend/src/app/reglages/sites/`), une page
 de détail et une `fold-card` par sujet :
@@ -509,7 +509,7 @@ sur place pour les pros (décidé le 2026-10-17).
     **résolu** à la passation (`toSnapshot`, `order-drafting.service.ts` ; un
     client qui n'a rien choisi fige l'id du point présélectionné — le seul
     ouvert, ou son préféré, 2026-10-15). Typé `PickupSnapshot`
-    (`packages/contracts/src/pickup.ts`), `siteId` **facultatif** : pas de
+    (`packages/contracts/shared/src/pickup.ts`), `siteId` **facultatif** : pas de
     rattrapage (Q-S2), les commandes d'avant le lot n'en ont pas, et tout
     lecteur passe par `siteIdOf` (`lafoliecoffee/orders/infrastructure/pickup-site.parse.ts`),
     qui rend `null` ;

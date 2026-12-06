@@ -277,7 +277,7 @@ ne change : l'unité de vente n'y a jamais joué.
 Deux barrières, et chacune a sa clé :
 
 - **la portée** — `promotionScopeMatch`
-  (`packages/contracts/src/promotion-scope.ts`) : le point `line` porte,
+  (`packages/contracts/shared/src/promotion-scope.ts`) : le point `line` porte,
   OBLIGATOIRE, `extendsToWeight`, calculé par promotion
   (`promotionExtendsToWeight(effectKind, hasMinQuantity)`). Le typecheck
   force chaque appelant : le prix (`promotion-as-rule.ts`), le refus de
@@ -774,7 +774,7 @@ pickupId }` ou `{ method: "delivery", zoneId }`. Admission
   reste dans la promotion et n'admet plus rien.
 - **Journal** : les nouveaux faits nomment les points et les zones par leurs
   libellés ; les faits passés restent tels qu'écrits.
-- **Contrat de la boutique** (`packages/contracts/src/promotion-offer.ts`) :
+- **Contrat de la boutique** (`packages/contracts/shared/src/promotion-offer.ts`) :
   depuis le 2026-11-01 ([plan](plan-texte-de-la-vignette.md)), une offre ne
   porte plus d'acheminement — l'effet, le texte réglé dans la langue du rayon
   (`text`, absent = la valeur seule) et les heures. Le serveur a déjà retiré
@@ -1017,7 +1017,7 @@ Le détail (calcul, figé, révision, documents, facture, écrans) vit dans
 ## Limites connues et reste à faire
 
 - **La règle de portée vit en une seule copie** (2026-10-31) :
-  `packages/contracts/src/promotion-scope.ts`, importée par le sous-chemin
+  `packages/contracts/shared/src/promotion-scope.ts`, importée par le sous-chemin
   `@lfd/contracts/promotion-scope` (sans zod) ; le domaine des promotions la
   réexporte, le compteur du back-office (`targeted-promotions/scope-count.ts`)
   la rejoue avec le chemin de familles et l'unité de vente que le catalogue

@@ -133,7 +133,7 @@ gestes est bâtie depuis le 2026-10-06 (YA4, [`gps-y-aller-et-position.md`](gps-
 ## 3. Déclarer un problème
 
 Trois familles, un motif fermé par famille (`DELIVERY_INCIDENT_REASONS`,
-`packages/contracts/src/delivery-doorstep.ts`, vérifié le 2026-10-06), une
+`packages/contracts/shared/src/delivery-doorstep.ts`, vérifié le 2026-10-06), une
 note (≤ 500) et une photo facultatives. Table `delivery.delivery_incident`.
 
 | Famille (`family`)       | Motifs                                                                                          | Porte sur                     |

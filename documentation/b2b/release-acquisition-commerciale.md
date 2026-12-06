@@ -311,7 +311,7 @@ explicite, pas par oubli.
 | --------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | Demande de support (écriture client)    | `account/http/support.controller.ts`, `application/commands/request-activation-support.handler.ts` |
 | Modèle `SupportRequest`                 | `prisma/schema/public/support.prisma` (~l.322)                                                     |
-| Contrat de la demande                   | `packages/contracts/src/support.ts`                                                                |
+| Contrat de la demande                   | `packages/contracts/shared/src/support.ts`                                                         |
 | Lecture admin des sociétés (le booléen) | `account/infrastructure/prisma-admin-company.reader.ts`                                            |
 | Agrégat `Lead` + pipeline               | `growth/domain/entities/lead.ts`                                                                   |
 | Capture / transition de lead            | `growth/application/commands/`                                                                     |

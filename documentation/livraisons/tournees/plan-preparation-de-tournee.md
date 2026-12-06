@@ -483,7 +483,7 @@ d'un électrique en montagne : étape suivante possible).
 
 > **Serveur bâti le 2026-09-29** (non commité à l'écriture de ce bandeau).
 >
-> - **Contrat** (`packages/contracts/src/delivery-settings.ts`) :
+> - **Contrat** (`packages/contracts/shared/src/delivery-settings.ts`) :
 >   `vehiclePayloadSchema` gagne `cargo` et `refrigeration`, entiers,
 >   `nullable().optional()`. ⚠️ **La charge reste complète** : à la correction,
 >   un champ absent vaut `null` et EFFACE — jamais « inchangé ». `VehicleView`
@@ -1090,7 +1090,7 @@ n'est jamais supprimé : archivé.
 > migration `20261007100000_les_bacs_au_millimetre` : une manne à pain mesure
 > 66,5 cm, et le centimètre entier ne savait pas l'écrire). Colonnes
 > `outer_*_mm` et `inner_*_mm`, bornes 10 à 3 000 mm
-> (`packages/contracts/src/delivery-bins.ts`) ; les colonnes `*_cm` restent en
+> (`packages/contracts/shared/src/delivery-bins.ts`) ; les colonnes `*_cm` restent en
 > base, mortes. **Un bac saisi en centimètres devient dix fois trop petit**, et
 > aucune borne ne le voit : 60 tapé pour 60 cm donne 60 mm, dans les bornes.
 > Les véhicules, eux, restent en centimètres (L2b-C1).
@@ -1220,7 +1220,7 @@ calculateur de tournée, hors de ce lot.
 > `admin/delivery/capacities` (grille, `PUT` d'une case, `null` la vide) ;
 > la liste des produits arrive par `DeliveryProductsReader`
 > (`delivery/channels/commerce/`), que le catalogue B2B implémente. Contrat :
-> `packages/contracts/src/delivery-bins.ts`. Faits : `delivery_bin_type.added`
+> `packages/contracts/shared/src/delivery-bins.ts`. Faits : `delivery_bin_type.added`
 > / `.corrected` / `.archived` / `.reactivated`, `delivery_bin_capacity.set`.
 > Tranché au bâti, sans le plan : une contenance ne se POSE pas sur un type
 > archivé (elle s'y vide) ; une case vidée est une ligne supprimée (réglage de
@@ -1275,7 +1275,7 @@ innerBags }` → `{ binId }`), `colisage/bacs/:binId` (le QR ouvert),
 > inchangé : un QR = une moitié ou un bac entier) et
 > `…/bacs/:binId/dechargement`. `admin/delivery/bins` reste le CATALOGUE des
 > types (tranche A) — d'où `colisage/` pour les bacs déclarés. Contrat :
-> `packages/contracts/src/delivery-loading.ts`. Faits : `delivery_bin.declared`
+> `packages/contracts/shared/src/delivery-loading.ts`. Faits : `delivery_bin.declared`
 > (`binType`, `innerBags`, `bins[] = { bin, half }`), `delivery_bin.shared`
 > (neuf), `delivery_bin.voided` / `.loaded` / `.unloaded`, et
 > `delivery_round.departed` dont `bags` devient `bins`.
@@ -1309,7 +1309,7 @@ innerBags }` → `{ binId }`), `colisage/bacs/:binId` (le QR ouvert),
 > les moitiés libres de ses arrêts consécutifs — remplace la recherche front
 > « une requête par tournée ») ; les réponses `{ binIds }` / `{ binId }` des
 > déclarations sont typées au contrat (`DeclaredDeliveryBinsResponse`,
-> `SharedDeliveryBinResponse`). Contrat : `packages/contracts/src/delivery-packing.ts`.
+> `SharedDeliveryBinResponse`). Contrat : `packages/contracts/shared/src/delivery-packing.ts`.
 > Les lignes arrivent par un port NEUF du canal, `DeliveryOrderLinesReader`
 > (SKU, nom figé, quantité — aucun montant), implémenté par le commerce ; le
 > froid par `DeliveryProductsReader` (tranche A). Le cœur est pur, dans
@@ -1328,7 +1328,7 @@ innerBags }` → `{ binId }`), `colisage/bacs/:binId` (le QR ouvert),
 > **(D) serveur bâti le 2026-09-29** (non commité à l'écriture de cette
 > ligne) — le plan de chargement v1, une lecture ; aucune migration. Route
 > `GET admin/delivery/loading/:roundId/plan` → `DeliveryLoadingPlanView`
-> (`packages/contracts/src/delivery-loading-plan.ts`), sous
+> (`packages/contracts/shared/src/delivery-loading-plan.ts`), sous
 > `delivery_loading:read` comme les autres lectures du chargement. Cœur pur :
 > `planLoading` (`apps/lfd-api/src/delivery/domain/services/loading-plan.ts`,
 > volume et alertes à côté). La forme des bacs et la charge du véhicule
@@ -2342,7 +2342,7 @@ déjà ces noms). Enregistré, le scénario garde ces noms — assumé.
 
 **Serveur bâti le 2026-09-29** (L9-C7 et L9-C8, non commité à l'écriture) :
 
-- **Contrat** (`packages/contracts/src/delivery-simulator.ts`) :
+- **Contrat** (`packages/contracts/shared/src/delivery-simulator.ts`) :
   `saveDeliverySimulationScenarioPayloadSchema`, `DeliverySimulationScenarioSummaryView`,
   `DeliverySimulationScenarioView`, `DeliverySimulationFromDayView` ;
   `simulatedStopSchema` gagne `stopMinutes` facultatif (1 à 120), que le

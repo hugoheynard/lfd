@@ -6,7 +6,7 @@ un bon de réduction. Rien n'est pris.
 ## Le constat (ouvert et vérifié le 2026-09-26)
 
 - La remise d'un point de retrait se règle en **pourcentage** ou en **montant
-  fixe** (`packages/contracts/src/cart-adjustment.ts`). Le montant fixe est en
+  fixe** (`packages/contracts/shared/src/cart-adjustment.ts`). Le montant fixe est en
   **centimes HT**, pour toutes les clientèles.
 - `ventilateVat` (`packages/money/src/vat.ts`) le retire du sous-total **HT**,
   au prorata des taux, avant la TVA. Le calcul est juste : c'est l'**unité

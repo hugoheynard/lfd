@@ -90,7 +90,7 @@ jour ») ; y verser une tâche de
 back-office fausserait le score.
 
 **Le KBIS est le premier d'une famille**, et la famille est construite comme
-telle. Quatre motifs, dans `packages/contracts/src/company-warning.ts`, du plus
+telle. Quatre motifs, dans `packages/contracts/shared/src/company-warning.ts`, du plus
 coûteux au moins pressant :
 
 | Motif (`kind`)       | Ce qu'il dit                                                                                                       | `since`                          |
@@ -104,7 +104,7 @@ Le calcul est **une fonction pure côté serveur**, `companyWarnings`
 (`apps/lfd-api/src/lafoliecoffee/account/domain/services/company-warnings.ts`), à côté
 de `activationGate` dont elle reprend la règle du sous-compte. Elle rend un
 tableau **ordonné** (le plus grave d'abord, à gravité égale le plus vieux), et
-`AdminCompanyView` le porte en `warnings` (`packages/contracts/src/admin-company.ts`)
+`AdminCompanyView` le porte en `warnings` (`packages/contracts/shared/src/admin-company.ts`)
 — un tableau, pas un booléen KBIS qu'il aurait fallu défaire au deuxième motif.
 
 Le moyen d'encaissement entre dans `mandat_absent` : un payeur au virement

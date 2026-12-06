@@ -28,7 +28,7 @@ module.exports = {
   // reste : les tests lisent alors les mêmes libellés que la production, au lieu
   // de s'en passer ou d'en recopier une version.
   moduleNameMapper: {
-    '^@lfd/contracts$': '<rootDir>/../contracts/src/index.ts',
+    '^@lfd/contracts$': '<rootDir>/../contracts/shared/src/index.ts',
     // Même raison pour la table des formes de la vitrine, que le contrat lit
     // depuis le 2026-09-24 (`boutique-rayon-layout.md`, D8).
     '^@lfd/storefront-layout$': '<rootDir>/../storefront-layout/src/index.ts',

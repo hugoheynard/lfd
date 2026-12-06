@@ -145,7 +145,7 @@ ce qui sera **fabriqué pour lui**.
 
 ### 2.2 Les pièces, vérifiées le 2026-09-17
 
-- la règle : `packages/contracts/src/order-cutoff.ts` — cinq champs
+- la règle : `packages/contracts/shared/src/order-cutoff.ts` — cinq champs
   (`pickupAddressId`, `weekday`, `daysBefore`, `time`, `graceMinutes`) ;
 - l'ouverture de l'écran :
   `apps/lfd-api/src/lafoliecoffee/order-cutoffs/application/list-fulfillment-days.handler.ts` ;
@@ -375,8 +375,8 @@ sinon la date d'en-tête promet ce qu'une ligne refusera.
 
 ## 8. Le coût du lot 1, fichier par fichier
 
-**La règle** : `packages/contracts/src/order-cutoff.ts` et
-`packages/contracts/src/__tests__/order-cutoff.spec.ts`. Les 25 cas existants
+**La règle** : `packages/contracts/shared/src/order-cutoff.ts` et
+`packages/contracts/shared/src/__tests__/order-cutoff.spec.ts`. Les 25 cas existants
 portent tous sur la branche pro et doivent rester verts sans retouche : c'est la
 preuve que rien n'a bougé pour les clients en service.
 

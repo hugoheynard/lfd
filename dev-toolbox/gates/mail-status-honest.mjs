@@ -33,7 +33,7 @@
  *
  * Le nom d'étape attendu : `mailRequested`, `mailAccepted`, `mailDelivered`.
  *
- * Portée : ce que l'API sert — `packages/contracts/src/**`, et dans
+ * Portée : ce que l'API sert — `packages/contracts/shared/src/**`, et dans
  * `apps/lfd-api/src/**` tout ce qui n'est ni `domain/` ni `infrastructure/`
  * (vues, résultats de commande, réponses — `staff/invitations/` n'a pas de
  * dossier `application/`). Le domaine, l'infrastructure et le
@@ -56,7 +56,7 @@ import { FAIL, OK, flag } from "./lib/report.mjs";
 import { withoutComments } from "./mail-through-block.mjs";
 
 const API = "apps/lfd-api/src";
-const CONTRACTS = "packages/contracts/src";
+const CONTRACTS = "packages/contracts/shared/src";
 const SELF = "dev-toolbox/gates/mail-status-honest.mjs";
 
 /** Les anciens noms : ils ne disent pas l'étape. */
@@ -138,25 +138,25 @@ export const DEBT = {
     count: 2,
     reason: "2026-11-08 — ouverture d'accès d'équipe : mailSent = providerId non nul",
   },
-  "packages/contracts/src/admin-company.ts": {
+  "packages/contracts/shared/src/admin-company.ts": {
     count: 2,
     reason:
       "2026-11-08 — CompanyOpened, HolderAttached : mailSent = acceptée, lu par le back-office",
   },
-  "packages/contracts/src/company-member.ts": {
+  "packages/contracts/shared/src/company-member.ts": {
     count: 1,
     reason: "2026-11-08 — CompanyMemberInvitedView : mailSent = acceptée, lu par le back-office",
   },
-  "packages/contracts/src/created.ts": {
+  "packages/contracts/shared/src/created.ts": {
     count: 1,
     reason: "2026-11-08 — InvitationSentResponse : mailSent = acceptée, lu par le back-office",
   },
-  "packages/contracts/src/journal-facts/production-settings.ts": {
+  "packages/contracts/shared/src/journal-facts/production-settings.ts": {
     count: 1,
     reason:
       "2026-11-08 — fait passé du dossier du fournil : `sent` est une clé de charge déjà écrite",
   },
-  "packages/contracts/src/vitrine.ts": {
+  "packages/contracts/shared/src/vitrine.ts": {
     count: 1,
     reason:
       "2026-11-08 — VitrineNoticeRecipientView : mailSent = acceptée ; colonne du même nom en base",

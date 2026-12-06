@@ -300,7 +300,7 @@ erreur dans ses logs).
   `container/worker.ts` appelle la route chaque nuit.
 - **`packages/contracts`** : `delivery-doorstep.ts` — les champs de position
   sur les trois gestes de clôture et `declareStopArrivalPayloadSchema` ;
-  `packages/contracts/src/delivery-address-suggestions.ts` (§6) ; `MyDeliveryStopView.parking` ; le
+  `packages/contracts/shared/src/delivery-address-suggestions.ts` (§6) ; `MyDeliveryStopView.parking` ; le
   fait `company.delivery_address_point_corrected`.
 - **`apps/lfd-backoffice-frontend`** : `apps/lfd-backoffice-frontend/src/app/livraison/gesture-position.ts`
   (`GesturePositionReader`, `appendPosition`), branché dans `my-round-page`,

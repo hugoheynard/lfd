@@ -83,7 +83,7 @@ secret de paiement vivant.
 | D8  | invité retrouvé                                                                                                            | `prisma-guest-buyer.registrar.ts` (⚠️ l'invité retrouvé garde son ancien prénom et son téléphone : [`todo-adresse-de-la-commande.md`](../la-commande/todo-adresse-de-la-commande.md)) |
 | D7  | courriel « une commande a été passée avec votre adresse »                                                                  | `send-guest-order-notice.handler.ts`, `order-sheet`                                                                                                                                   |
 
-Contrat : `packages/contracts/src/shop-order.ts`. Éprouvé : `test/shop-order.e2e-spec.ts`,
+Contrat : `packages/contracts/shared/src/shop-order.ts`. Éprouvé : `test/shop-order.e2e-spec.ts`,
 `place-shop-order.handler.spec.ts` ; D7 n'est éprouvé qu'en unitaire (le mailer y est
 à blanc).
 

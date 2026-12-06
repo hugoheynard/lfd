@@ -11,7 +11,7 @@
 > `7a96fba28`).
 > **MT1 a été livré SANS migration de rôle** : le texte ci-dessous parle de
 > « deux migrations », de `ROLE_GRANTS` en miroir et d'un test de parité ; tout
-> cela est retiré (`packages/contracts/src/staff-access.ts`, doc de
+> cela est retiré (`packages/contracts/shared/src/staff-access.ts`, doc de
 > `delivery_driving` ; `lint:no-role-grants-in-migrations`). Le rôle `livreur`
 > n'a pas de valeur `StaffRole` : il se crée **à l'écran** avec
 > `delivery_driving` (et `delivery_doorstep`), cf.

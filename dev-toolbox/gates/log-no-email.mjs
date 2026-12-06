@@ -36,6 +36,7 @@ import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { FAIL, OK, flag } from "./lib/report.mjs";
+import { workspacePackageDirs } from "./lib/workspace-packages.mjs";
 import { withoutComments } from "./mail-through-block.mjs";
 
 const API_SRC = "apps/lfd-api/src";
@@ -44,8 +45,8 @@ const PACKAGES = "packages";
 /** Les racines lues : l'API, et le `src/` de chaque paquet. */
 export function sourceRoots(root) {
   const roots = [join(root, API_SRC)];
-  for (const name of readdirSync(join(root, PACKAGES))) {
-    const src = join(root, PACKAGES, name, "src");
+  for (const dir of workspacePackageDirs(root, PACKAGES)) {
+    const src = join(dir, "src");
     try {
       if (statSync(src).isDirectory()) roots.push(src);
     } catch {

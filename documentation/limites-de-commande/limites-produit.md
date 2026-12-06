@@ -159,7 +159,7 @@ permet (§1), avec le droit et un motif ; la règle générale reste le plancher
 
 ## 6. Ce que sert la boutique (depuis `a1e1c62f5`, 2026-10-21)
 
-`ShopItemView.orderTimeLimit` (`packages/contracts/src/shop-catalogue.ts`),
+`ShopItemView.orderTimeLimit` (`packages/contracts/shared/src/shop-catalogue.ts`),
 **facultatif** : `{ daysBefore, time }`, **jamais la grâce**. Posé par
 `withOrderLimits` (`lafoliecoffee/catalog/application/shop-catalogue-order-limits.ts`)
 sur `/shop/catalogue` et `/shop/catalogue/mine`, à partir de la limite résolue
@@ -169,7 +169,7 @@ Il n'est servi que si la limite est **plus stricte** que la règle générale �
 qui est, depuis le 2026-10-21, exactement le cas où elle change la décision de la
 passation
 (`shownItemOrderLimit` / `isStricterOrderLimit`,
-`packages/contracts/src/item-order-limit.ts`) : son instant, pour un même jour
+`packages/contracts/shared/src/item-order-limit.ts`) : son instant, pour un même jour
 de service, tombe plus tôt — comparé en minutes de pendule avant le minuit du
 jour de service. À égalité, rien.
 

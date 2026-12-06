@@ -80,7 +80,7 @@ factories `contact()` et `orderProblem()`, `attachPhoto`, `markHandled`,
 de lecture et d'écriture séparés, un handler par cas. Schéma
 `prisma/schema/public/contact.prisma`, migration `20261009180000_les_demandes_clients`
 (elle remplace quatre migrations du même jour, jamais poussées). Contrats
-`packages/contracts/src/contact.ts` et `contact.values.ts`.
+`packages/contracts/shared/src/contact.ts` et `contact.values.ts`.
 
 **Ajouter un type** (devis, rendez-vous…) : une valeur de `RequestKind`
 (contrat et enum), une variante de détails et son entrée dans les tables du

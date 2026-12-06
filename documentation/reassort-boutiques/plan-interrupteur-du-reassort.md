@@ -40,7 +40,7 @@ flowchart LR
 vive dans Réglages › Production est une place d'interface, pas un
 propriétaire — aucun port ne traverse de bloc.
 
-- **Contrat** : `packages/contracts/src/resupply-switch.ts`
+- **Contrat** : `packages/contracts/shared/src/resupply-switch.ts`
   (`ResupplySwitchView`, `resupplySwitchSchema`).
 - **Table** : `ResupplySwitch` dans `prisma/schema/public/resupply.prisma`,
   `@@map("resupply_switch")`, une ligne au plus (clé fixe), réécrite, jamais

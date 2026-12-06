@@ -199,7 +199,7 @@ sub_account_menu_entry   (id, company_id → sub_account_menu RESTRICT, level, r
 - **Routes** : `GET/PUT /companies/:subAccountId/menu` (principal,
   `@Idempotent`) et `GET/PUT /admin/companies/:companyId/menu` (staff,
   `@IntentKey()` + `runSealed`, parce que le geste envoie un e-mail). Contrat :
-  `packages/contracts/src/sub-account-menu.ts`.
+  `packages/contracts/shared/src/sub-account-menu.ts`.
 - **Lecture** : dans la **même** requête que le lecteur pro, sur ses deux
   chemins de `shared/company-standing/` (`readServedCompany`,
   `readReservationHolders`). `test/pricing-budget.e2e-spec.ts` tient le coût.

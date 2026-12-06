@@ -429,8 +429,8 @@ Pour ne pas les confondre :
 | La tarification                  | `apps/lfd-api/src/lafoliecoffee/pricing/infrastructure/pricing-act.writer.ts`                                                                      |
 | La lecture                       | `apps/lfd-api/src/lafoliecoffee/growth/http/admin-activity.controller.ts`, `infrastructure/activity-journal.where.ts`, `domain/activity-module.ts` |
 | La tranche fiscale               | `apps/lfd-api/src/lafoliecoffee/growth/http/admin-tax-activity.controller.ts`, `domain/activity-slice.ts`                                          |
-| Le contrat                       | `packages/contracts/src/activity-journal.ts`                                                                                                       |
-| Le catalogue des faits (§13)     | `packages/contracts/src/journal-facts/`, `apps/lfd-api/src/platform/journal/journal-fact-check.ts`                                                 |
+| Le contrat                       | `packages/contracts/shared/src/activity-journal.ts`                                                                                                |
+| Le catalogue des faits (§13)     | `packages/contracts/shared/src/journal-facts/`, `apps/lfd-api/src/platform/journal/journal-fact-check.ts`                                          |
 | La table                         | `apps/lfd-api/prisma/schema/growth.prisma` (`ActivityEvent`)                                                                                       |
 
 ---
@@ -531,7 +531,7 @@ sous un `sub` : [`../staff/requetes/inventaire-des-auteurs-staff.sql`](../staff/
 > Livré le 2026-09-19 — lot A du plan
 > [`plan-phrases-du-journal.md`](plan-phrases-du-journal.md) (D1, D2).
 
-**Où.** `@lfd/contracts/journal-facts` (`packages/contracts/src/journal-facts/`),
+**Où.** `@lfd/contracts/journal-facts` (`packages/contracts/shared/src/journal-facts/`),
 une entrée du paquet **à part du baril** : elle embarque zod et tous les
 schémas, et le front de la plateforme n'a pas à les porter. Un fichier par
 famille (référentiel, commerce, comptes, commandes et production, tarification,
@@ -625,7 +625,7 @@ repli pour une personne que la fiche ne connaît plus.
 portent encore l'adresse exemptée — mise de côté par Hugo le 2026-09-19,
 [`todo-derogations-d-acces.md`](../droits-et-permissions/todo-derogations-d-acces.md).
 
-**Ce qui le tient.** `packages/contracts/src/journal-facts/__tests__/closure.spec.ts`, sur le
+**Ce qui le tient.** `packages/contracts/shared/src/journal-facts/__tests__/closure.spec.ts`, sur le
 catalogue entier : chaque type actif porte `subjectLabel` (obligatoire ou
 facultatif), aucune clé ne cite un objet par son seul id, aucune forme
 courante ne porte d'`email` — chaque règle avec sa liste d'exemptions, **et

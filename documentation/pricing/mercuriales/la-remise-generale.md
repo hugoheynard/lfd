@@ -111,7 +111,7 @@ spécificité sur une règle d'étage écrite à la main), audience la société
 scelle (D1) — aucun changement dans `resolve-price.ts`.
 
 La ligne qui décide est trouvée par `decidingScopeRule`
-(`packages/contracts/src/promotion-scope.ts`), la recherche même de la portée
+(`packages/contracts/shared/src/promotion-scope.ts`), la recherche même de la portée
 des promotions, qui la réutilise.
 
 ### 2.1 La fenêtre

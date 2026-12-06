@@ -202,7 +202,7 @@ La raison de l'exception était écrite ici : `OrderView` ne portait pas la
 ventilation de TVA, et basculer la confirmation sur le serveur aurait perdu de
 l'information affichée. **Elle ne tient plus** :
 `OrderView.vatShares` existe
-([`contracts/src/order.ts`](../../packages/contracts/src/order.ts), interface
+([`contracts/shared/src/order.ts`](../../packages/contracts/shared/src/order.ts), interface
 `OrderView`). Le JSDoc de `ClientOrders` dit toujours « Un jour,
 `GET /orders/mine` remplacera cette liste » — rien ne l'en empêche désormais.
 
@@ -222,7 +222,7 @@ La part « récurrent » du tableau de bord croissance vaut donc structurellemen
 ### T11 — 🟡 Les quantités sont bornées, le stock n'existe pas
 
 Borné au contrat : `MAX_LINE_QUANTITY = 10 000` et `MAX_ORDER_LINES = 100`
-([`contracts/src/order.ts`](../../packages/contracts/src/order.ts)), une seule
+([`contracts/shared/src/order.ts`](../../packages/contracts/shared/src/order.ts)), une seule
 définition réutilisée par toutes les portes d'écriture et d'estimation.
 
 Aucun module d'inventaire : rien ne dit qu'un article est disponible, rien ne
