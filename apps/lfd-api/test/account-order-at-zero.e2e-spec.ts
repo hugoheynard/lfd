@@ -1,7 +1,7 @@
 /**
- * E2E de la **commande au compte à zéro** (plan
- * `documentation/comptabilite/facturation/plan-commandes-a-zero-et-offertes.md`,
- * § 2.1, lot Z1).
+ * E2E de la **commande au compte à zéro** (voir
+ * `documentation/comptabilite/facturation/commandes-a-zero-et-offertes.md`,
+ * § 3).
  *
  * Ce que seul le vrai SQL prouve : une commande ramenée à zéro par une remise
  * et voulue au compte entre dans la facture du mois, reçoit à l'émission une

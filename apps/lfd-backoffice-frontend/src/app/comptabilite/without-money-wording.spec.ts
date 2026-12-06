@@ -10,8 +10,8 @@ import { fateSentence } from './adjustment-proposal-wording';
 import { proposalConfirmMessage, proposalWithoutMoneyLine } from './without-money-wording';
 
 /**
- * Une proposition sur une offerte ou une interne (plan
- * `plan-commandes-a-zero-et-offertes.md`, § 2.6) : la confirmation, la carte et
+ * Une proposition sur une offerte ou une interne (voir
+ * `commandes-a-zero-et-offertes.md`, § 6) : la confirmation, la carte et
  * le sort disent « sans argent », jamais « la facture suivra ». Une commande
  * qui paie garde ses mots.
  */

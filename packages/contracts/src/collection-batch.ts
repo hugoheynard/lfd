@@ -79,7 +79,7 @@ export type OrderCollectionStateView =
   | "settled_by_transfer"
   /**
    * Son montant facturable est nul : rien à prélever ni à régler, état
-   * terminal (`plan-commandes-a-zero-et-offertes.md`, § 2.1). Les fronts le
+   * terminal (`commandes-a-zero-et-offertes.md`, § 3). Les fronts le
    * lisent avant que l'API ne l'envoie (§ 0 : étendre, puis servir).
    */
   | "nothing_due";

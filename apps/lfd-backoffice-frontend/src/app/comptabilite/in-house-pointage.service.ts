@@ -10,9 +10,9 @@ import { intentOptions } from '../shared/gesture-intents';
 const IN_HOUSE_URL = `${B2B_API_BASE}/admin/accounting/adjustments/in-house`;
 
 /**
- * **Le pointage des commandes d'un restaurant** (plan
- * `documentation/comptabilite/facturation/plan-commandes-a-zero-et-offertes.md`,
- * § 2.7) — à part du pointage par clôture : un restaurant n'a pas de clôture
+ * **Le pointage des commandes d'un restaurant** (voir
+ * `documentation/comptabilite/facturation/commandes-a-zero-et-offertes.md`,
+ * § 8) — à part du pointage par clôture : un restaurant n'a pas de clôture
  * de facturation. Lire : `b2b_accounting_adjustments:read` ; pointer :
  * `:write`. Dépointer passe par la route commune
  * (`AccountingAdjustmentsService.retractPointage`).

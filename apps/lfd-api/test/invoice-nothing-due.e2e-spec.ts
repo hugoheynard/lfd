@@ -1,7 +1,7 @@
 /**
- * E2E de la **facture rien à payer** (plan
- * `documentation/comptabilite/facturation/plan-commandes-a-zero-et-offertes.md`,
- * § 2.4, lot N1).
+ * E2E de la **facture rien à payer** (voir
+ * `documentation/comptabilite/facturation/commandes-a-zero-et-offertes.md`,
+ * § 1).
  *
  * Ce que seul le vrai SQL prouve : la colonne `nothing_due` s'écrit et se
  * relit par le canal de la facture, et le `CHECK invoice_nothing_due_shape`

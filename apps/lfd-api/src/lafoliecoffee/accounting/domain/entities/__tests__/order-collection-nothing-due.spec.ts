@@ -6,8 +6,8 @@ import {
 import { OrderCollection, type OrderCollectionStateName } from "../order-collection.js";
 
 /**
- * Le bon qui n'a RIEN À RÉGLER (`plan-commandes-a-zero-et-offertes.md`,
- * § 2.1) : une seule voie mène à un montant nul — `nothingDue()` ou
+ * Le bon qui n'a RIEN À RÉGLER (`commandes-a-zero-et-offertes.md`,
+ * § 3) : une seule voie mène à un montant nul — `nothingDue()` ou
  * `becomeNothingDue()` —, et l'état est terminal. Les instants ne sont que
  * recopiés.
  */

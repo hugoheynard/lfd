@@ -4,8 +4,8 @@ import { OrderCollectionTransitionError } from "../../../domain/errors/collectio
 import { MemoryOrderBillableAmounts, memoryNothingDue } from "./invoice-issuer-doubles.js";
 
 /**
- * L'écrivain des lignes `nothing_due` à l'émission (plan
- * `plan-commandes-a-zero-et-offertes.md`, § 2.1) : chaque bon cité à
+ * L'écrivain des lignes `nothing_due` à l'émission (voir
+ * `commandes-a-zero-et-offertes.md`, § 3) : chaque bon cité à
  * montant facturable nul passe par l'agrégat, jamais par un écrasement.
  */
 

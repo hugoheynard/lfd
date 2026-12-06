@@ -30,8 +30,8 @@ import { PointInHouseOrdersCommand } from "./point-in-house-orders.command.js";
 export const POINT_IN_HOUSE_ORDERS_GESTURE = "accounting.adjustments.point-in-house-orders";
 
 /**
- * **Pointer des commandes d'un restaurant** (plan
- * `plan-commandes-a-zero-et-offertes.md`, § 2.7) — le geste à part du
+ * **Pointer des commandes d'un restaurant** (voir
+ * `commandes-a-zero-et-offertes.md`, § 8) — le geste à part du
  * pointage par clôture : il ne lit ni l'assiette, ni le lot, ni les suivis de
  * facturation, et n'emprunte pas `PointOrdersHandler`.
  *

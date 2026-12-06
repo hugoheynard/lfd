@@ -29,8 +29,8 @@ export type OrderCollectionStateName =
    */
   | "settled_by_transfer"
   /**
-   * Son montant facturable est nul (`plan-commandes-a-zero-et-offertes.md`,
-   * § 2.1) : TERMINAL, montant 0. Écrite à l'émission de sa facture ; jamais
+   * Son montant facturable est nul (`commandes-a-zero-et-offertes.md`,
+   * § 3) : TERMINAL, montant 0. Écrite à l'émission de sa facture ; jamais
    * en lot, jamais réglée.
    */
   | "nothing_due";

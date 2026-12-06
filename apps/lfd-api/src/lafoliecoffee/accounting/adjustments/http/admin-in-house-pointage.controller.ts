@@ -16,9 +16,9 @@ import { PointInHouseOrdersCommand } from "../application/commands/point-in-hous
 import { GetInHousePointageQuery } from "../application/queries/get-in-house-pointage.query.js";
 
 /**
- * Surface du **pointage des commandes d'un restaurant** (plan
- * `documentation/comptabilite/facturation/plan-commandes-a-zero-et-offertes.md`,
- * § 2.7) — à part du pointage par clôture : un restaurant n'a pas de
+ * Surface du **pointage des commandes d'un restaurant** (voir
+ * `documentation/comptabilite/facturation/commandes-a-zero-et-offertes.md`,
+ * § 8) — à part du pointage par clôture : un restaurant n'a pas de
  * clôture de facturation. Sous `b2b_accounting_adjustments`, comme le
  * pointage : `GET` demande `:read`, `POST` demande `:write`. Dépointer reste
  * la route commune (`orders/:orderId/pointage/retraction`).

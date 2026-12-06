@@ -112,8 +112,8 @@ export function inHouseCardsOf(view: InHousePointageView, search: string): reado
 }
 
 /**
- * **Rattrapages › Restaurants** (plan `plan-commandes-a-zero-et-offertes.md`,
- * § 2.7) : les commandes de nos restaurants, par mois civil, un restaurant par
+ * **Rattrapages › Restaurants** (voir `commandes-a-zero-et-offertes.md`,
+ * § 8) : les commandes de nos restaurants, par mois civil, un restaurant par
  * carte. Pointer, c'est constater que ce qui est parti est parti — sans
  * argent : aucune facture ni prélèvement ne suit. On y pointe, on y dépointe,
  * et les gestes du livré s'y ouvrent (pas « Constater l'annulation »).

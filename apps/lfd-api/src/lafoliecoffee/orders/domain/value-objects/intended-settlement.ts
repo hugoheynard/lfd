@@ -1,6 +1,6 @@
 /**
- * **Le règlement voulu à la passation** (plan
- * `plan-commandes-a-zero-et-offertes.md`, § 2.1) : `account` au compte,
+ * **Le règlement voulu à la passation** (voir
+ * `commandes-a-zero-et-offertes.md`, § 2) : `account` au compte,
  * `card` par carte — ce que `requiresCardFor` a décidé, avant que
  * `deferPayment()` ne passe toute commande à zéro en `not_required`.
  *

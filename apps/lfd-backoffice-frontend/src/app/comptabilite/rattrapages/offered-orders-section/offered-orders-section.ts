@@ -59,8 +59,8 @@ function linesOf(orders: readonly PointageOfferedOrderView[]): readonly OfferedL
 }
 
 /**
- * **Les offertes d'une clôture, sous leur client** (plan
- * `plan-commandes-a-zero-et-offertes.md`, § 2.6) : à côté des factures, jamais
+ * **Les offertes d'une clôture, sous leur client** (voir
+ * `commandes-a-zero-et-offertes.md`, § 7) : à côté des factures, jamais
  * dedans — ni facturées, ni pointées, ni comptées. Elles ne sont là que pour
  * leurs gestes : « Corriger le livré », « Des articles en plus », « Un
  * article remplacé », qui disent « sans argent ».

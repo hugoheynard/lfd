@@ -18,8 +18,8 @@ export interface InHouseOrder {
 }
 
 /**
- * **Les commandes des restaurants au pointage** (plan
- * `plan-commandes-a-zero-et-offertes.md`, § 2.7) : un port à part de
+ * **Les commandes des restaurants au pointage** (voir
+ * `commandes-a-zero-et-offertes.md`, § 8) : un port à part de
  * l'assiette (`ClosureBoardReader`, `PointableOrdersReader`) et des offertes
  * (`OfferedOrdersReader`). Ce qu'il rend ne se facture ni ne se lote ; il
  * sert la vue par restaurant et le geste qui les pointe.

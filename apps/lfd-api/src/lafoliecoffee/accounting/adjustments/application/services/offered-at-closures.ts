@@ -27,8 +27,8 @@ interface OfferedFacts {
 }
 
 /**
- * **Les offertes des clôtures d'une fenêtre** (plan
- * `plan-commandes-a-zero-et-offertes.md`, § 2.6) : à côté de l'assiette,
+ * **Les offertes des clôtures d'une fenêtre** (voir
+ * `commandes-a-zero-et-offertes.md`, § 7) : à côté de l'assiette,
  * jamais dedans. Les commandes offertes remises dans la période de leur
  * client, chacune sous la clôture où il clôt, avec ses brouillons et la
  * proposition qui l'attend — pour ouvrir ses gestes. Rien de ce qu'elle rend

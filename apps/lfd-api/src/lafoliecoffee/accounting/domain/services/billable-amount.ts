@@ -1,6 +1,6 @@
 /**
- * **Le montant facturable d'un bon** — le critère unique de « zéro » (plan
- * `plan-commandes-a-zero-et-offertes.md`, § 2.1) : le solde une fois posé,
+ * **Le montant facturable d'un bon** — le critère unique de « zéro » (voir
+ * `commandes-a-zero-et-offertes.md`, § 3) : le solde une fois posé,
  * le total commandé avant. Le même à l'émission, dans les gestes et au relevé
  * du cycle.
  */

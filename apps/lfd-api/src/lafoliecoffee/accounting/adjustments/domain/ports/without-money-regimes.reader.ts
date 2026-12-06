@@ -1,8 +1,8 @@
 import type { WithoutMoneyRegime } from "@lfd/contracts";
 
 /**
- * **Quelles commandes n'ont pas d'argent** (plan
- * `plan-commandes-a-zero-et-offertes.md`, § 2.6) : ce que la liste des
+ * **Quelles commandes n'ont pas d'argent** (voir
+ * `commandes-a-zero-et-offertes.md`, § 7) : ce que la liste des
  * propositions lit pour qu'une carte et sa validation disent « sans argent »
  * au lieu de « la facture suivra ». Port étroit : il ne dit rien d'autre de
  * la commande.

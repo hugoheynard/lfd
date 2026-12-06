@@ -245,7 +245,7 @@ export class Order {
 
   /**
    * **Le complément d'une commande offerte ou interne**
-   * (`plan-commandes-a-zero-et-offertes.md`, § 2.2) : ce qui est parti en plus
+   * (`commandes-a-zero-et-offertes.md`, § 5) : ce qui est parti en plus
    * est offert comme son origine. Même composition que {@link supplement}
    * — l'identité recopiée, le panier au jour de la passation de l'origine, le
    * port offert —, puis l'offre de l'origine (sa nature, son texte, son choix

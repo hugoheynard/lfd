@@ -106,8 +106,8 @@ comptable.
 - **Le devis de période** (`period_quote`, numéro `D-<AAAAMMJJ>-<rang>`)
   existe, mais il est taillé pour les payeurs publics : il range des
   **commandes** d'une clôture. Ce n'est pas un devis libre.
-- **Les commandes offertes** : `plan-commandes-a-zero-et-offertes.md` (non
-  bâti) traite la commande offerte, pas une facture.
+- **Les commandes offertes** : [`commandes-a-zero-et-offertes.md`](commandes-a-zero-et-offertes.md)
+  traite la commande offerte, pas une facture.
 
 ## 2. Sur le bloc `invoicing`
 

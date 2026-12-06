@@ -13,8 +13,8 @@ import { GetInHousePointageQuery } from "./get-in-house-pointage.query.js";
 import { inHouseRestaurantsOf } from "./in-house-pointage.view.js";
 
 /**
- * **Le pointage des restaurants d'un mois** (plan
- * `plan-commandes-a-zero-et-offertes.md`, § 2.7) : par restaurant, ses
+ * **Le pointage des restaurants d'un mois** (voir
+ * `commandes-a-zero-et-offertes.md`, § 8) : par restaurant, ses
  * commandes internes servies dans le mois, chacune avec son pointage vivant,
  * ses brouillons, la proposition qui l'attend et ses écarts d'acheminement.
  * Une passe de lectures pour tout le mois ; rien de l'assiette, du lot ni des

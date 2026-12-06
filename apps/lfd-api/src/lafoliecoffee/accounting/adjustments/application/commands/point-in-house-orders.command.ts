@@ -1,7 +1,7 @@
 /**
  * **« Pointer » des commandes d'un restaurant** — la comptabilité constate
- * que ce qui est parti chez un de nos restaurants est parti (plan
- * `plan-commandes-a-zero-et-offertes.md`, § 2.7). Une seule transaction ;
+ * que ce qui est parti chez un de nos restaurants est parti (voir
+ * `commandes-a-zero-et-offertes.md`, § 8). Une seule transaction ;
  * refusé en entier si une commande est fautive ; une commande déjà pointée
  * est ignorée.
  *

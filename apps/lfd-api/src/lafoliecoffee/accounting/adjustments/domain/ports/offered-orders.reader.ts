@@ -17,8 +17,8 @@ export interface OfferedOrder {
 }
 
 /**
- * **Les offertes au pointage** (plan `plan-commandes-a-zero-et-offertes.md`,
- * § 2.6) : un port à part de l'assiette (`ClosureBoardReader`,
+ * **Les offertes au pointage** (voir `commandes-a-zero-et-offertes.md`,
+ * § 7) : un port à part de l'assiette (`ClosureBoardReader`,
  * `PointableOrdersReader`). Ce qu'il rend ne se facture, ne se lote et ne se
  * pointe pas ; il ne sert qu'à ouvrir les gestes d'une offerte sous son
  * client.

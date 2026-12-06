@@ -68,8 +68,8 @@ const SETTLED = {
  * dès que la carte n'est pas requise OU que le total est nul : **toute commande
  * à zéro euro devient `not_required`**, terme ou pas. Une commande à zéro
  * n'est au compte que si sa passation l'a VOULUE au compte
- * (`intended_settlement = 'account'`, plan `plan-commandes-a-zero-et-offertes.md`,
- * § 2.1) : une vente ramenée à zéro par une remise se facture et se pointe ;
+ * (`intended_settlement = 'account'`, voir `commandes-a-zero-et-offertes.md`,
+ * § 2) : une vente ramenée à zéro par une remise se facture et se pointe ;
  * un panier gratuit, une commande d'avant la colonne (`NULL`), non. Les
  * offertes et les commandes à régler en boutique sont écartées par leur nom :
  * elles aussi sont `not_required`, et l'une comme l'autre peut être à zéro.

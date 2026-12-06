@@ -369,7 +369,7 @@ export const ACCOUNTING_FACTS = {
   ),
   /**
    * Des commandes internes d'un restaurant pointées en un geste, pour un
-   * mois civil de Paris (`plan-commandes-a-zero-et-offertes.md`, § 2.7).
+   * mois civil de Paris (`commandes-a-zero-et-offertes.md`, § 8).
    * Sujet : la société du restaurant. Aucune clôture de facturation en jeu.
    * `orders` : les références pointées par ce geste, jamais celles qui
    * l'étaient déjà.

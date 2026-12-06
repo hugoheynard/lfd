@@ -1,8 +1,8 @@
 import { BusinessError, DomainError } from "../../../../platform/shared/errors/app-error.js";
 
 /**
- * Les refus d'un bon **à montant facturable nul** (plan
- * `plan-commandes-a-zero-et-offertes.md`, § 2.1). Lus par la comptabilité,
+ * Les refus d'un bon **à montant facturable nul** (voir
+ * `commandes-a-zero-et-offertes.md`, § 3). Lus par la comptabilité,
  * sans le code sous les yeux.
  */
 

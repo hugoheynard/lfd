@@ -1,6 +1,6 @@
 /**
  * **Le montant facturable des bons**, relu dans la transaction de l'appelant
- * (plan `plan-commandes-a-zero-et-offertes.md`, § 2.1) : le critère unique de
+ * (voir `commandes-a-zero-et-offertes.md`, § 3) : le critère unique de
  * « zéro » — `billable_total_cents` une fois le bon soldé, `total_cents`
  * avant. Un bon à total positif mais à facturable nul (tout retourné, rien
  * remis) est un bon à zéro.

@@ -1,7 +1,7 @@
 /**
  * E2E — **une offerte s'ouvre au pointage, sous son client, sans argent**
- * (plan `documentation/comptabilite/facturation/plan-commandes-a-zero-et-offertes.md`,
- * § 2.6).
+ * (voir `documentation/comptabilite/facturation/commandes-a-zero-et-offertes.md`,
+ * § 7).
  *
  * Ce que seul le vrai serveur prouve :
  * - une commande offerte, remise dans la période du client, apparaît sous la

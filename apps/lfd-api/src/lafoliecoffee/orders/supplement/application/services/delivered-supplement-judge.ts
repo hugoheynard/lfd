@@ -33,8 +33,8 @@ import {
 
 /**
  * Les régimes admis : au compte, et les commandes offertes ou internes, dont
- * le complément est offert comme elles (`plan-commandes-a-zero-et-offertes.md`,
- * § 2.2 et § 2.3). La carte, la caisse de la boutique et le « sans montant »
+ * le complément est offert comme elles (`commandes-a-zero-et-offertes.md`,
+ * § 5). La carte, la caisse de la boutique et le « sans montant »
  * restent refusés : leur argent se règle ailleurs.
  */
 const ADMITTED: ReadonlySet<SettlementRegime> = new Set<SettlementRegime>([

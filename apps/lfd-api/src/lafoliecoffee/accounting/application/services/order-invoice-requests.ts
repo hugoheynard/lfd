@@ -102,7 +102,7 @@ export class OrderInvoiceRequests {
   /**
    * Émet la facture, lie ses bons, et — au compte — écrit la ligne
    * `nothing_due` de chaque bon à montant facturable nul, dans la même
-   * transaction (plan `plan-commandes-a-zero-et-offertes.md`, § 2.1). Jamais
+   * transaction (voir `commandes-a-zero-et-offertes.md`, § 3). Jamais
    * par `links.link`, que l'avoir emprunte aussi.
    *
    * @throws {InvoiceIssuanceBlockedError} un refus de l'émission, dit avec ses

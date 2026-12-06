@@ -152,8 +152,8 @@ export const ACCOUNTING_ADJUSTMENTS_PROVIDERS: readonly Provider[] = [
   OfferedAtClosures,
   PointageClosuresReading,
   PointOrdersHandler,
-  // Le pointage des restaurants (plan `plan-commandes-a-zero-et-offertes.md`,
-  // § 2.7) : sa lecture, sa vue et son geste, à part de l'assiette.
+  // Le pointage des restaurants (voir `commandes-a-zero-et-offertes.md`,
+  // § 8) : sa lecture, sa vue et son geste, à part de l'assiette.
   { provide: InHouseOrdersReader, useClass: PrismaInHouseOrdersReader },
   GetInHousePointageHandler,
   PointInHouseOrdersHandler,

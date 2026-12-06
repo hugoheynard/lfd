@@ -6,8 +6,8 @@ import { euros } from '../../invoice-dossier-format';
 import { WITHOUT_MONEY_SENTENCES, WITHOUT_MONEY_VALUE_LABELS } from '../../without-money-wording';
 
 /**
- * **Le récapitulatif d'un geste sans argent** (plan
- * `plan-commandes-a-zero-et-offertes.md`, § 2.2 et § 2.3) — partagé par
+ * **Le récapitulatif d'un geste sans argent** (voir
+ * `commandes-a-zero-et-offertes.md`, § 5) — partagé par
  * « Corriger le livré », « Des articles en plus » et « Un article remplacé »
  * quand la commande est offerte ou interne : ses totaux disent zéro, et ce
  * récapitulatif dit pourquoi, ce qu'elle vaut (avant et après le geste, ou la

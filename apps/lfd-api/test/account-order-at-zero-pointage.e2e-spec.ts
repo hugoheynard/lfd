@@ -1,8 +1,8 @@
 /**
  * E2E — **une commande au compte à zéro se pointe, se corrige et se clôt**
- * comme une commande au compte (plan
- * `documentation/comptabilite/facturation/plan-commandes-a-zero-et-offertes.md`,
- * § 2.5, lot Z2).
+ * comme une commande au compte (voir
+ * `documentation/comptabilite/facturation/commandes-a-zero-et-offertes.md`,
+ * § 4).
  *
  * Ce que seul le vrai serveur prouve :
  * - une commande ramenée à zéro par une remise de panier (−100 %) et voulue au

@@ -58,8 +58,8 @@ const RESTAURANT: Noun = { the: 'du restaurant', a: 'd’un restaurant' };
 
 /**
  * « … a pointé 2 commande(s) du restaurant « X » pour le mois 2026-03 : ORD-1,
- * ORD-2 » — le pointage d'un restaurant, sans clôture de facturation (plan
- * `plan-commandes-a-zero-et-offertes.md`, § 2.7).
+ * ORD-2 » — le pointage d'un restaurant, sans clôture de facturation (voir
+ * `commandes-a-zero-et-offertes.md`, § 8).
  */
 const inHousePointed: Phrase = (fact) => {
   const orders = strings(fact.payload['orders']);

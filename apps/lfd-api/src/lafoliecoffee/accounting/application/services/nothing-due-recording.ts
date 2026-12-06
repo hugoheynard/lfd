@@ -7,7 +7,7 @@ import { OrderCollectionRepository } from "../../domain/ports/order-collection.r
 
 /**
  * **Le bon à zéro reçoit sa ligne `nothing_due` à l'émission de sa facture**
- * (plan `plan-commandes-a-zero-et-offertes.md`, § 2.1) : un état, pas une
+ * (voir `commandes-a-zero-et-offertes.md`, § 3) : un état, pas une
  * absence — chaque lecteur de `order_collection` lit alors « rien à régler »
  * au lieu d'interpréter l'absence de ligne comme « à prélever ».
  *

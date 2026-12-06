@@ -7,7 +7,7 @@ const KEY_MONTH_DIGITS = 2;
 
 /**
  * **Le mois du pointage d'un restaurant** — le mois civil de Paris, celui du
- * récapitulatif des BL (plan `plan-commandes-a-zero-et-offertes.md`, § 2.7) :
+ * récapitulatif des BL (voir `commandes-a-zero-et-offertes.md`, § 8) :
  * un restaurant n'a pas de clôture de facturation. Ses bornes sont des jours
  * de Paris, `[fromDay, toDay[`.
  */

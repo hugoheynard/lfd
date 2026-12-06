@@ -1,7 +1,7 @@
 /**
  * E2E — **les commandes offertes et internes se corrigent, sans argent**
- * (plan `documentation/comptabilite/facturation/plan-commandes-a-zero-et-offertes.md`,
- * § 2.2 et § 2.3, lot O1).
+ * (voir `documentation/comptabilite/facturation/commandes-a-zero-et-offertes.md`,
+ * § 5).
  *
  * Ce que seul le vrai serveur prouve, par la vraie validation à deux :
  * - une offerte dont le livré est corrigé : son bon passe en version 2 et

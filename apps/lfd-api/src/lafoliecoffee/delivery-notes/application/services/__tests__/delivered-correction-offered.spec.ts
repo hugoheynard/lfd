@@ -10,7 +10,7 @@ import {
 
 /**
  * Le livré corrigé d'une commande **offerte ou interne**
- * (`plan-commandes-a-zero-et-offertes.md`, § 2.2 et § 2.3) : le juge l'admet,
+ * (`commandes-a-zero-et-offertes.md`, § 5) : le juge l'admet,
  * le bon se réécrit et reste à zéro, le solde reste à zéro, et la valeur
  * offerte se recompose sur ce qui est vraiment parti. Aucun montant n'est dû.
  */

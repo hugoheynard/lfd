@@ -54,7 +54,7 @@ export class OrderAdjustmentGestures {
   readonly disabled = input(false);
   /**
    * Une commande offerte, ouverte depuis le pointage sans en faire partie
-   * (plan `plan-commandes-a-zero-et-offertes.md`, § 2.6) : seuls les trois
+   * (voir `commandes-a-zero-et-offertes.md`, § 7) : seuls les trois
    * gestes du livré, jamais « Constater l'annulation ».
    */
   readonly deliveredOnly = input(false);

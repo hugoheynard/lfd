@@ -1,7 +1,7 @@
 /**
  * E2E — **les commandes d'un restaurant se pointent, à part de la facture**
- * (plan `documentation/comptabilite/facturation/plan-commandes-a-zero-et-offertes.md`,
- * § 2.7, lot I).
+ * (voir `documentation/comptabilite/facturation/commandes-a-zero-et-offertes.md`,
+ * § 8).
  *
  * Ce que seul le vrai serveur prouve :
  * - une interne remise apparaît sous son restaurant, dans le mois de son

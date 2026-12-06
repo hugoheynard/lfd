@@ -11,8 +11,8 @@ export interface OfferedAtClosure {
 }
 
 /**
- * **Les offertes d'une clôture** (plan `plan-commandes-a-zero-et-offertes.md`,
- * § 2.6) : celles dont le payeur clôt à `closesAt` et dont le jour de remise
+ * **Les offertes d'une clôture** (voir `commandes-a-zero-et-offertes.md`,
+ * § 7) : celles dont le payeur clôt à `closesAt` et dont le jour de remise
  * tombe dans sa période, `[début, clôture[`. Sans la reprise des bons en
  * retard de l'émission : une offerte n'est jamais facturée, rien n'est à
  * rattraper.

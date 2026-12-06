@@ -8,7 +8,7 @@ import { originRecord, supplementDesk } from "../../__tests__/supplement-doubles
 
 /**
  * Le complément d'une origine **offerte ou interne**
- * (`plan-commandes-a-zero-et-offertes.md`, § 2.2 et § 2.3) : le juge
+ * (`commandes-a-zero-et-offertes.md`, § 5) : le juge
  * l'admet, et le complément naît offert comme elle — sa nature, son texte, son
  * choix de prévenir —, à total nul, sans règlement voulu.
  */

@@ -3,9 +3,9 @@ import { z } from "zod";
 import { pointageMonthQuerySchema, type PointageOrderView } from "./accounting-pointage.js";
 
 /**
- * **Le pointage des commandes d'un restaurant** (plan
- * `documentation/comptabilite/facturation/plan-commandes-a-zero-et-offertes.md`,
- * § 2.7) — à part du pointage par clôture : un restaurant n'a pas de clôture
+ * **Le pointage des commandes d'un restaurant** (voir
+ * `documentation/comptabilite/facturation/commandes-a-zero-et-offertes.md`,
+ * § 8) — à part du pointage par clôture : un restaurant n'a pas de clôture
  * de facturation, sa fenêtre est le mois civil de Paris. Lecture sous
  * `b2b_accounting_adjustments:read`, pointage sous `:write`.
  */

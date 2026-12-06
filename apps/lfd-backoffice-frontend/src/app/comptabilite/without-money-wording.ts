@@ -10,8 +10,8 @@ import { NOT_YET, PROPOSAL_GESTURE_WORDS } from './adjustment-proposal-wording';
 export type WithoutMoneyGesture = 'delivered_correction' | 'delivered_supplement' | 'substitution';
 
 /**
- * **Ce que dit un geste sur une commande sans argent** (plan
- * `plan-commandes-a-zero-et-offertes.md`, § 2.2 et § 2.3) : une commande
+ * **Ce que dit un geste sur une commande sans argent** (voir
+ * `commandes-a-zero-et-offertes.md`, § 5) : une commande
  * offerte ou interne se corrige, mais rien n'y est facturé ni encaissé. La
  * mise en garde ordinaire parle de la facture ; elle tromperait ici.
  */

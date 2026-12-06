@@ -5,8 +5,8 @@ import type { InHouseMonth } from "../value-objects/in-house-month.js";
 import { POINTAGE_GAP_LABELS } from "./pointage-gaps.js";
 
 /**
- * **Les écarts d'une commande interne** (plan
- * `plan-commandes-a-zero-et-offertes.md`, § 2.7) — ceux de l'acheminement
+ * **Les écarts d'une commande interne** (voir
+ * `commandes-a-zero-et-offertes.md`, § 8) — ceux de l'acheminement
  * seulement, aucun d'argent : pas encore remise (`delivery_unknown`), un
  * arrêt resté ouvert (`open_stop`), un rattrapage proposé qui attend sa
  * validation (`proposal_pending`). Une commande qui en porte un ne se pointe

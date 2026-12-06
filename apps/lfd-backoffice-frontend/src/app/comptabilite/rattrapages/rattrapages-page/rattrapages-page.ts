@@ -31,8 +31,8 @@ import { UnconfirmedDeliveriesTab } from '../unconfirmed-deliveries-tab/unconfir
 /**
  * Les onglets de la page, dans l'ordre décidé par Hugo le 2026-11-30 : les
  * bons servis à constater d'abord (l'onglet par défaut), le pointage et ce
- * qui reste à y pointer, le pointage des restaurants à part (plan
- * `plan-commandes-a-zero-et-offertes.md`, § 2.7), les propositions à valider et celles de l'appelant,
+ * qui reste à y pointer, le pointage des restaurants à part (voir
+ * `commandes-a-zero-et-offertes.md`, § 8), les propositions à valider et celles de l'appelant,
  * les arrêts sans sort des tournées parties, puis les statistiques.
  */
 export type AdjustmentsTab =

@@ -44,7 +44,7 @@ export interface JudgedCorrection {
 /**
  * Les régimes admis : au compte, et les commandes offertes ou internes, qui se
  * corrigent sans argent — leur bon reste à zéro, leur valeur offerte suit le
- * livré (`plan-commandes-a-zero-et-offertes.md`, § 2.2 et § 2.3). La carte, la
+ * livré (`commandes-a-zero-et-offertes.md`, § 5). La carte, la
  * caisse de la boutique et le « sans montant » restent refusés : leur argent se
  * règle ailleurs.
  */
