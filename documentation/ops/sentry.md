@@ -89,7 +89,7 @@ catalogue en mémoire (`catalogue/articles`, `catalogue/operations`,
 - La mémoire de requête (`platform/request-memo/`) n'est pas encore comptée.
 
 Pour lire le nombre réel de requêtes SQL, filtrer `origin:auto.db.postgres` :
-chaque requête apparaît aussi sous `auto.db.prisma` (l'opération Prisma qui
+chaque requête apparaît aussi sous `origin:auto.db.prisma` (l'opération Prisma qui
 l'enveloppe), et compter `span.op:db` seul la compte deux fois.
 
 ## Les source maps des fronts
