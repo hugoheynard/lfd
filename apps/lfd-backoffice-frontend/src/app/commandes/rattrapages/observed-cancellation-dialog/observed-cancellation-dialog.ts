@@ -47,7 +47,7 @@ export interface KeptOrderChoice {
  * D'où viennent les bons candidats à la commande gardée : les bons du client
  * dans une clôture, ou ses autres bons « À constater ».
  */
-export type KeptChoicesScope = 'closure' | 'unconfirmed';
+export type KeptChoicesScope = 'closure' | 'unconfirmed' | 'order';
 
 /** Ce que le dialogue reçoit : le bon, son client, et les autres bons de ce client. */
 export interface ObservedCancellationDialogData {
@@ -65,6 +65,8 @@ const NO_KEPT_CHOICE: Readonly<Record<KeptChoicesScope, string>> = {
     'Aucun autre bon de ce client dans cette clôture : la commande gardée se choisit parmi eux. Constatez le doublon depuis la clôture où vit la commande gardée.',
   unconfirmed:
     'Aucun autre bon de ce client n’attend d’être constaté : la commande gardée se choisit parmi eux.',
+  order:
+    'Depuis la fiche, la commande gardée ne se choisit pas : constatez le doublon depuis « À constater » ou depuis la clôture, où les autres bons du client sont listés.',
 };
 
 /** L'aperçu lu pour une cause et une commande gardée : il ne vaut que pour elles. */

@@ -8,6 +8,7 @@ import type {
   AdjustmentProposalApprovalView,
   AdjustmentProposalStatus,
   AdjustmentProposalsView,
+  OrderAdjustmentStateView,
   CreatedIdResponse,
   DeliveredCorrectionPreviewView,
   DeliveredQuantitiesPayload,
@@ -75,6 +76,19 @@ export interface AdjustmentProposalsRequest {
 @Injectable({ providedIn: 'root' })
 export class AccountingAdjustmentsService {
   private readonly http = inject(HttpClient);
+
+  /**
+   * `GET …/orders/:orderId/adjustment-state` — ce que la fiche d'une commande
+   * lit pour offrir ses gestes : sa date de réception, son pointage, la
+   * proposition qui vit.
+   */
+  async orderAdjustmentState(orderId: string): Promise<OrderAdjustmentStateView> {
+    return firstValueFrom(
+      this.http.get<OrderAdjustmentStateView>(
+        `${ADJUSTMENTS_URL}/orders/${encodeURIComponent(orderId)}/adjustment-state`,
+      ),
+    );
+  }
 
   /** `GET …/unconfirmed-deliveries` — les bons servis que personne n'a constatés. */
   async unconfirmedDeliveries(): Promise<UnconfirmedDeliveriesView> {

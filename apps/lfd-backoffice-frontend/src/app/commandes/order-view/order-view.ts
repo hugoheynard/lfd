@@ -50,6 +50,7 @@ import {
 } from '../order-item-limit-overrides-card/order-item-limit-overrides-card';
 import { OrderRefundsCard } from '../order-refunds-card/order-refunds-card';
 import { ORDER_VIEW_TABS, injectOrderViewTab, type OrderViewTab } from '../order-view-tabs';
+import { OrderAdjustmentMenu } from '../rattrapages/order-adjustment-menu/order-adjustment-menu';
 import { AdminOrdersService } from '../orders.service';
 import {
   PriceExplainPanel,
@@ -102,6 +103,7 @@ type LoadState = 'loading' | 'ready' | 'error';
     OrderShortfallLetter,
     OrderBackorderCard,
     OrderAdjustmentCard,
+    OrderAdjustmentMenu,
     OrderBackorderOrigin,
     OrderDeliveredAmounts,
     OrderDepartureHead,

@@ -291,3 +291,20 @@ export interface AdjustmentProposalsView {
   readonly page: number;
   readonly pageSize: number;
 }
+
+/**
+ * `GET admin/accounting/adjustments/orders/:orderId/adjustment-state` — ce que
+ * la fiche d'une commande doit savoir pour offrir ses gestes de rattrapage
+ * (`plan-rattrapages-dans-commandes.md`, lot R2) : la même règle que les
+ * gestes du pointage, lue pour une seule commande. Ce qui ouvre un geste ici
+ * ne le garantit pas : l'aperçu du geste a le dernier mot.
+ */
+export interface OrderAdjustmentStateView {
+  readonly orderId: string;
+  /** `AAAA-MM-JJ` ; `null` : jamais remise. Les gestes du livré la demandent. */
+  readonly receivedOn: string | null;
+  /** Un pointage vivant ferme les gestes jusqu'au dépointage. */
+  readonly pointed: boolean;
+  /** La proposition qui attend sa validation, ou s'exécute ; elle ferme les gestes. */
+  readonly pendingProposal: AdjustmentProposalView | null;
+}

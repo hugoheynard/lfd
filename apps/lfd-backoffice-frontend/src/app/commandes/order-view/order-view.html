@@ -20,6 +20,11 @@
           [revisability]="o.revisability"
           [cancellability]="o.cancellability"
         />
+        <!-- Les gestes de rattrapage, sous l'en-tête : le menu, ou la proposition
+             qui attend sa validation (plan-rattrapages-dans-commandes.md, R2). -->
+        <app-order-adjustment-menu
+          [order]="{ id: o.id, orderNumber: o.orderNumber, customerLabel: o.customerLabel }"
+        />
       }
 
       <!-- Trois onglets : la commande et ce qu'on en fait, ses pièces, son passé.

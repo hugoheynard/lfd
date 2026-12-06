@@ -39,6 +39,7 @@ import { GetFlowRateHandler } from "./application/queries/get-flow-rate.handler.
 import { GetPointageClosurePayerHandler } from "./application/queries/get-pointage-closure-payer.handler.js";
 import { GetPointageHoldHandler } from "./application/queries/get-pointage-hold.handler.js";
 import { ListLivePointagesHandler } from "./application/queries/list-live-pointages.handler.js";
+import { GetOrderAdjustmentStateHandler } from "./application/queries/get-order-adjustment-state.handler.js";
 import { ListAdjustmentProposalsHandler } from "./application/queries/list-adjustment-proposals.handler.js";
 import { ListOpenStopsHandler } from "./application/queries/list-open-stops.handler.js";
 import { ListPointageClosuresHandler } from "./application/queries/list-pointage-closures.handler.js";
@@ -70,6 +71,8 @@ import { PrismaInHouseOrdersReader } from "./infrastructure/prisma-in-house-orde
 import { AdminInHousePointageController } from "./http/admin-in-house-pointage.controller.js";
 import { FlowRateReader } from "./domain/ports/flow-rate.reader.js";
 import { LivePointagesReader } from "./domain/ports/live-pointages.reader.js";
+import { OrderReceivedOnReader } from "./domain/ports/order-received-on.reader.js";
+import { PrismaOrderReceivedOnReader } from "./infrastructure/prisma-order-received-on.reader.js";
 import { PayerTradeNamesReader } from "./domain/ports/payer-trade-names.reader.js";
 import { PrismaPayerTradeNamesReader } from "./infrastructure/prisma-payer-trade-names.reader.js";
 import { OrderPointageRepository } from "./domain/ports/order-pointage.repository.js";
@@ -140,6 +143,7 @@ export const ACCOUNTING_ADJUSTMENTS_PROVIDERS: readonly Provider[] = [
   PrismaPointageReader,
   { provide: PointageReader, useExisting: PrismaPointageReader },
   { provide: LivePointagesReader, useExisting: PrismaPointageReader },
+  { provide: OrderReceivedOnReader, useClass: PrismaOrderReceivedOnReader },
   PrismaPayerTradeNamesReader,
   { provide: PayerTradeNamesReader, useExisting: PrismaPayerTradeNamesReader },
   PrismaClosureBoardReader,
@@ -191,6 +195,7 @@ export const ACCOUNTING_ADJUSTMENTS_PROVIDERS: readonly Provider[] = [
   PreviewDeliveredSupplementHandler,
   PreviewSubstitutionHandler,
   ListAdjustmentProposalsHandler,
+  GetOrderAdjustmentStateHandler,
   // Le brouillon des gestes à articles : une forme par geste, des commandes communes.
   { provide: AdjustmentDraftRepository, useClass: PrismaAdjustmentDraftRepository },
   { provide: OpenDraftsReader, useClass: PrismaOpenDraftsReader },

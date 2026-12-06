@@ -14,6 +14,7 @@
   "test/accounting-adjustments.e2e-spec.ts": 19347,
   "test/accounting-flow-rate.e2e-spec.ts": 19213,
   "test/accounting-legal-entity.e2e-spec.ts": 7132,
+  "test/accounting-order-adjustment-state.e2e-spec.ts": 22808,
   "test/accounting-pointage-budget.e2e-spec.ts": 13846,
   "test/accounting-pointage-card.e2e-spec.ts": 8650,
   "test/accounting-pointage-days.e2e-spec.ts": 9000,

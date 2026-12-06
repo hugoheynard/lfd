@@ -31,6 +31,13 @@
             [revisability]="o.revisability"
             [cancellability]="o.cancellability"
           />
+          <!-- Les gestes de rattrapage, dans la bande : le menu, ou la proposition
+               qui attend sa validation (plan-rattrapages-dans-commandes.md, R2). -->
+          <app-order-adjustment-menu
+            mastheadAction
+            [compact]="true"
+            [order]="{ id: o.id, orderNumber: o.orderNumber, customerLabel: o.customerLabel }"
+          />
         </app-order-masthead>
       }
 

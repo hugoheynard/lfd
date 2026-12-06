@@ -1803,6 +1803,7 @@ export type {
   AdjustmentProposalsQuery,
   AdjustmentProposalStatus,
   AdjustmentProposalsView,
+  OrderAdjustmentStateView,
   AdjustmentProposalView,
   ObservedCancellationActView,
   ObservedCancellationPreviewQuery,

@@ -143,28 +143,47 @@ Pointage et Restaurants.
 
 ### 2.4 Lot R2 — le menu « Rattrapage » de la fiche
 
-- `order-masthead` prend un `fold-dropdown`, « Rattrapage ». Il
-  n'apparaît qu'avec `b2b_accounting_adjustments:write`.
-- **Quels gestes, sur quelle commande** : c'est le serveur qui le dit, pas
-  l'écran. Aujourd'hui, les marques « pointable », « proposé » et
-  « brouillon » arrivent avec la ligne d'un bon dans une clôture. La fiche
-  n'a pas ce contexte. Il faut donc une lecture nommée
-  `GET adjustments/orders/:orderId/gestures`, une `Query` et son handler
-  dans `accounting/adjustments`, qui rend les gestes ouverts sur une
-  commande et pourquoi les autres sont fermés. Elle compose les mêmes
-  règles qu'aujourd'hui (`LiveDrafts`, `PendingProposalsReader`, l'état
-  remis ou non), **sans** passer par le tableau des clôtures. ⚠️ À
-  vérifier au bâti : que chaque règle d'ouverture d'un geste, aujourd'hui
-  appliquée dans `order-adjustment-gestures` côté écran, a bien un
-  équivalent côté serveur. Ce qui n'en a pas s'y écrit, avec un test.
-- Le dialogue s'ouvre par `FoldPanelHostService`, `side: 'right'` (en
-  feuille du bas sur téléphone, comme les statistiques de la liste).
-- Après le geste : la fiche relit sa vue (`AdminOrderView`) et ses gestes.
-  Rien d'autre n'est attendu.
-- Une proposition en attente : un `fold-callout` en tête de la fiche, avec
-  Valider et Refuser pour qui a `b2b_accounting_adjustments_approval:write`
-  (et le droit de valider les siennes, s'il en est l'auteur). Il réutilise
-  `reject-proposal-dialog`.
+✅ Bâti le 2026-12-06.
+
+**Le serveur.** `GET admin/accounting/adjustments/orders/:orderId/adjustment-state`
+(`GetOrderAdjustmentStateQuery`, droit `b2b_accounting_adjustments:read`)
+rend `OrderAdjustmentStateView` : la date de réception de la commande, son
+pointage vivant, et la proposition qui vit (en attente ou en exécution),
+écrite comme dans « Rattrapages à valider ». Trois lectures ensemble
+(`OrderReceivedOnReader`, `LivePointagesReader`, `AdjustmentProposalsReader`
+filtré sur la commande), une quatrième nomme la proposition. Les noms d'une
+proposition se calculent par `proposalPageNamesOf`, partagé avec la liste des
+propositions. 404 sur une commande inconnue.
+
+**La règle des gestes** est celle du pointage (`order-adjustment-gestures`) :
+le droit d'écrire, une commande ni pointée ni sous une proposition vivante ;
+« Corriger le livré », « Des articles en plus » et « Un article remplacé »
+demandent en plus une commande remise. L'état n'ouvre un geste que pour le
+proposer : **l'aperçu du geste a le dernier mot**, et son refus se lit dans le
+dialogue, comme depuis le pointage.
+
+**L'écran.** `OrderAdjustmentMenu` (`commandes/rattrapages/order-adjustment-menu/`) :
+
+- sur la route de la commande, dans la bande de tête, à côté de « Modifier »
+  (`[compact]="true"`) ; dans le panneau de la liste et sous la fiche d'un
+  compte, sous l'en-tête. L'onglet « Détail » n'en reçoit rien : il ne porte
+  rien en pleine largeur au-dessus de ses colonnes ;
+- un `fold-dropdown` « Rattrapage » ; les dialogues s'empilent (`stack`), la
+  fiche ouverte en panneau reste dessous ; une proposition faite se dit et le
+  menu se relit ;
+- une proposition vivante remplace le menu : un badge « Rattrapage à valider »
+  dans la bande de tête, la carte de la proposition (`ProposalCard`) sous
+  l'en-tête. Les deux mènent à `/commandes?view=adjustments_to_approve`, où
+  vivent Valider et Refuser — la validation ne se duplique pas sur la fiche.
+
+**Ce que la fiche ne fait pas.**
+
+- « Constater l'annulation » d'un **doublon** : la commande gardée se choisit
+  parmi les autres bons du client, que la fiche ne liste pas. Le dialogue le
+  dit (`keptScope: 'order'`) et renvoie à « À constater » ou à la clôture.
+- « Enregistrer le retrait » et « Constater l'arrêt » restent sur leurs lignes
+  de « À constater » : ils ne sont pas des propositions, et leur état (servie
+  sans retrait, sur une tournée) n'est pas dans cette lecture.
 
 ### 2.5 Lot R3 — deux onglets de plus dans la liste des commandes
 

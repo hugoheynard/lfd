@@ -6,6 +6,7 @@ import {
   type AdjustmentProposalApprovalView,
   type AdjustmentProposalsQuery,
   type AdjustmentProposalsView,
+  type OrderAdjustmentStateView,
   type CreatedIdResponse,
   type ObservedCancellationPreviewQuery,
   type ObservedCancellationPreviewView,
@@ -30,6 +31,7 @@ import {
 import { ProposeObservedCancellationCommand } from "../application/commands/propose-observed-cancellation.command.js";
 import { RejectProposalCommand } from "../application/commands/reject-proposal.command.js";
 import { WithdrawProposalCommand } from "../application/commands/withdraw-proposal.command.js";
+import { GetOrderAdjustmentStateQuery } from "../application/queries/get-order-adjustment-state.query.js";
 import { ListAdjustmentProposalsQuery } from "../application/queries/list-adjustment-proposals.query.js";
 import { PreviewObservedCancellationQuery } from "../application/queries/preview-observed-cancellation.query.js";
 
@@ -46,6 +48,21 @@ export class AdminAdjustmentProposalsController {
     private readonly commands: CommandBus,
     private readonly queries: QueryBus,
   ) {}
+
+  /**
+   * L'état des rattrapages d'une commande, pour sa fiche : sa date de
+   * réception, son pointage, la proposition qui vit. 404 sur une commande
+   * inconnue.
+   */
+  @Get("orders/:orderId/adjustment-state")
+  state(
+    @StaffUserId() staffUserId: string,
+    @Param("orderId") orderId: string,
+  ): Promise<OrderAdjustmentStateView> {
+    return this.queries.execute<GetOrderAdjustmentStateQuery, OrderAdjustmentStateView>(
+      new GetOrderAdjustmentStateQuery(orderId, staffUserId),
+    );
+  }
 
   /**
    * L'aperçu d'une annulation constatée : le `seen` à proposer, ce qui sera

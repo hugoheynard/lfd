@@ -1,0 +1,66 @@
+@if (loadError(); as message) {
+  <fold-callout variant="alert" data-adjustment-state-error>
+    {{ message }}
+    <button foldButton size="sm" emphasis="outline" type="button" (click)="load()">
+      Réessayer
+    </button>
+  </fold-callout>
+} @else if (state(); as s) {
+  @if (s.pendingProposal && compact()) {
+    <!-- Dans la bande de tête, la proposition tient en un badge qui mène à
+         l'onglet où on la décide. -->
+    <a
+      routerLink="/commandes"
+      [queryParams]="{ view: 'adjustments_to_approve' }"
+      data-adjustment-pending
+      data-adjustment-to-approve-link
+    >
+      <fold-badge variant="warning" content="Rattrapage à valider" />
+    </a>
+  } @else if (s.pendingProposal; as proposal) {
+    <!-- La proposition qui vit, telle que « Rattrapages à valider » la montre :
+         elle se décide là-bas, où vivent Valider et Refuser. -->
+    <div class="oam-proposal" data-adjustment-pending>
+      <fold-callout variant="warning">
+        Un rattrapage attend sa validation : aucun autre geste ne s’offre jusqu’à la décision.
+        <a
+          routerLink="/commandes"
+          [queryParams]="{ view: 'adjustments_to_approve' }"
+          data-adjustment-to-approve-link
+        >
+          Le décider dans « Rattrapages à valider »
+        </a>
+      </fold-callout>
+      <app-proposal-card [proposal]="proposal" />
+    </div>
+  } @else if (open()) {
+    <fold-dropdown placement="bottom-start" ariaLabel="Rattrapages de la commande">
+      <button
+        foldPopoverTrigger="menu"
+        foldButton
+        type="button"
+        emphasis="soft"
+        intent="neutral"
+        size="sm"
+        data-adjustment-menu
+      >
+        <fold-icon name="edit" [size]="16" />
+        Rattrapage
+      </button>
+      @if (handedOver()) {
+        <fold-dropdown-item data-propose-correction (selected)="correct()">
+          Corriger le livré
+        </fold-dropdown-item>
+        <fold-dropdown-item data-propose-supplement (selected)="supplement()">
+          Des articles en plus
+        </fold-dropdown-item>
+        <fold-dropdown-item data-propose-substitution (selected)="substitute()">
+          Un article remplacé
+        </fold-dropdown-item>
+      }
+      <fold-dropdown-item data-propose-cancellation (selected)="cancel()">
+        Constater l’annulation
+      </fold-dropdown-item>
+    </fold-dropdown>
+  }
+}

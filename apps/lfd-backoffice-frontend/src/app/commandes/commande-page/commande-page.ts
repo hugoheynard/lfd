@@ -14,6 +14,7 @@ import { cameFromOrderList } from '../order-list-return';
 import { OrderMasthead } from '../order-masthead/order-masthead';
 import { OrderReviseAction } from '../order-revise-action/order-revise-action';
 import { ORDER_VIEW_TABS, injectOrderViewTab } from '../order-view-tabs';
+import { OrderAdjustmentMenu } from '../rattrapages/order-adjustment-menu/order-adjustment-menu';
 import { OrderViewComponent } from '../order-view/order-view';
 
 /**
@@ -34,6 +35,7 @@ import { OrderViewComponent } from '../order-view/order-view';
   selector: 'app-admin-commande-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    OrderAdjustmentMenu,
     FoldBackLinkComponent,
     FoldPageLayoutComponent,
     FoldPageSectionComponent,

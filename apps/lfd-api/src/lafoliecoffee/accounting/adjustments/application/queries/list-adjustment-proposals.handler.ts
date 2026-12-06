@@ -8,6 +8,7 @@ import { WithoutMoneyRegimesReader } from "../../domain/ports/without-money-regi
 import { AdjustmentGestureExecutors } from "../gestures/adjustment-gesture-executors.js";
 import { adjustmentProposalViewOf } from "./adjustment-proposal.view.js";
 import { ListAdjustmentProposalsQuery } from "./list-adjustment-proposals.query.js";
+import { proposalPageNamesOf } from "./proposal-page-names.js";
 
 /**
  * **Les propositions**, une page : le geste relu par son exécuteur (ce que
@@ -40,25 +41,11 @@ export class ListAdjustmentProposalsHandler implements IQueryHandler<
       page: query.page,
       pageSize: query.pageSize,
     });
-    const orderIds = [...new Set(page.proposals.map((proposal) => proposal.orderId))];
-    const [authors, payerNames, payerTradeNames, withoutMoney] = await Promise.all([
-      this.authors.identify(
-        page.proposals.flatMap((proposal) => [
-          proposal.proposedByStaffId,
-          proposal.decision?.byStaffId ?? null,
-        ]),
-      ),
-      this.payers.payerNamesOf(orderIds),
-      this.payers.payerTradeNamesOf(orderIds),
-      this.withoutMoney.regimesAmong(orderIds),
-    ]);
-    const names = {
-      staffUserId: query.staffUserId,
-      authors,
-      payerNames,
-      payerTradeNames,
-      withoutMoney,
-    };
+    const names = await proposalPageNamesOf(
+      { authors: this.authors, payers: this.payers, withoutMoney: this.withoutMoney },
+      page.proposals,
+      query.staffUserId,
+    );
     return {
       proposals: page.proposals.map((proposal) =>
         adjustmentProposalViewOf(proposal, this.executors.of(proposal.act.gesture), names),
