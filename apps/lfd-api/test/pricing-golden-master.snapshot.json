@@ -1679,10 +1679,41 @@
       }
     },
     "D.revision-quote.staff": {
-      "status": 409,
-      "code": "orders.revise.would_be_free",
-      "amounts": null,
-      "notes": {}
+      "status": 200,
+      "code": null,
+      "amounts": {
+        "vatMethod": null,
+        "subtotalCents": 2770,
+        "discountCents": 2770,
+        "discounts": null,
+        "voucherCents": 0,
+        "deliveryFeeCents": 0,
+        "lateFeeCents": 0,
+        "vat": null,
+        "vatCents": 0,
+        "totalCents": 0,
+        "lines": [
+          {
+            "sku": "VIE-001-1",
+            "quantity": 15,
+            "unitPriceMillicents": 170000,
+            "lineTotalCents": 2550,
+            "lineTotalTtcCents": null
+          },
+          {
+            "sku": "VIE-002-1",
+            "quantity": 1,
+            "unitPriceMillicents": 220000,
+            "lineTotalCents": 220,
+            "lineTotalTtcCents": null
+          }
+        ]
+      },
+      "notes": {
+        "previousTotalCents": 5149,
+        "differenceCents": -5149,
+        "lineRefusals": 0
+      }
     },
     "D.revision.client": {
       "status": 200,
@@ -1737,9 +1768,36 @@
       "notes": {}
     },
     "D.revision.staff": {
-      "status": 409,
-      "code": "orders.revise.would_be_free",
-      "amounts": null,
+      "status": 200,
+      "code": null,
+      "amounts": {
+        "vatMethod": "line_ht",
+        "subtotalCents": 2770,
+        "discountCents": 2770,
+        "discounts": [139, 2631],
+        "voucherCents": 0,
+        "deliveryFeeCents": 0,
+        "lateFeeCents": 0,
+        "vat": [],
+        "vatCents": 0,
+        "totalCents": 0,
+        "lines": [
+          {
+            "sku": "VIE-001-1",
+            "quantity": 15,
+            "unitPriceMillicents": 170000,
+            "lineTotalCents": 2550,
+            "lineTotalTtcCents": null
+          },
+          {
+            "sku": "VIE-002-1",
+            "quantity": 1,
+            "unitPriceMillicents": 220000,
+            "lineTotalCents": 220,
+            "lineTotalTtcCents": null
+          }
+        ]
+      },
       "notes": {}
     },
     "E.admin-orders-estimate.account": {
@@ -22557,10 +22615,41 @@
       }
     },
     "D.revision-quote.staff": {
-      "status": 409,
-      "code": "orders.revise.would_be_free",
-      "amounts": null,
-      "notes": {}
+      "status": 200,
+      "code": null,
+      "amounts": {
+        "vatMethod": null,
+        "subtotalCents": 3920,
+        "discountCents": 3920,
+        "discounts": null,
+        "voucherCents": 0,
+        "deliveryFeeCents": 0,
+        "lateFeeCents": 0,
+        "vat": null,
+        "vatCents": 0,
+        "totalCents": 0,
+        "lines": [
+          {
+            "sku": "PAI-001-1",
+            "quantity": 7,
+            "unitPriceMillicents": 200000,
+            "lineTotalCents": 1400,
+            "lineTotalTtcCents": null
+          },
+          {
+            "sku": "PAI-002-1",
+            "quantity": 14,
+            "unitPriceMillicents": 180000,
+            "lineTotalCents": 2520,
+            "lineTotalTtcCents": null
+          }
+        ]
+      },
+      "notes": {
+        "previousTotalCents": 10455,
+        "differenceCents": -10455,
+        "lineRefusals": 0
+      }
     },
     "D.revision.client": {
       "status": 200,
@@ -22619,9 +22708,36 @@
       "notes": {}
     },
     "D.revision.staff": {
-      "status": 409,
-      "code": "orders.revise.would_be_free",
-      "amounts": null,
+      "status": 200,
+      "code": null,
+      "amounts": {
+        "vatMethod": "line_ht",
+        "subtotalCents": 3920,
+        "discountCents": 3920,
+        "discounts": [3920],
+        "voucherCents": 0,
+        "deliveryFeeCents": 0,
+        "lateFeeCents": 0,
+        "vat": [],
+        "vatCents": 0,
+        "totalCents": 0,
+        "lines": [
+          {
+            "sku": "PAI-001-1",
+            "quantity": 7,
+            "unitPriceMillicents": 200000,
+            "lineTotalCents": 1400,
+            "lineTotalTtcCents": null
+          },
+          {
+            "sku": "PAI-002-1",
+            "quantity": 14,
+            "unitPriceMillicents": 180000,
+            "lineTotalCents": 2520,
+            "lineTotalTtcCents": null
+          }
+        ]
+      },
       "notes": {}
     },
     "E.admin-orders-estimate.account": {

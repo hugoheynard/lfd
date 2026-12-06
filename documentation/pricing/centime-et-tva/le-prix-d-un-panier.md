@@ -132,6 +132,11 @@ défaut, puis prettier.
   **É16** (le devis du simulateur, sans acheminement — § 9).
 - **G3** : TTC = HT + TVA par taux, aucun montant négatif, même panier même
   résultat, ordre du § 2.4.
+- **Une révision par l'équipe jusqu'à 0 €** d'une commande au compte est
+  chiffrée et acceptée : la commande reste au compte (son règlement voulu)
+  et se facture à zéro sans prélèvement, au lieu d'être refusée
+  `orders.revise.would_be_free` (décidé par Hugo le 2026-12-06 ; scénarios
+  `D.revision.staff` et `D.revision-quote.staff`, dans les deux corpus).
 
 Chaque changement du chiffrage passe `pnpm --filter lfd-api test:e2e:orders`
 en local, puis la CI de `dev`.
