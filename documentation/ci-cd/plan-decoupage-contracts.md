@@ -1,10 +1,11 @@
 # Plan — `@lfd/contracts` en trois paquets, un par audience
 
-> **Statut : D0, D1 et D2 bâtis le 2026-12-06** — la répartition se mesure au
-> compilateur (`pnpm tool contracts:audiences`, écrite dans
-> `dev-toolbox/contracts-split/audiences.json`) ; les non-contrats sont rentrés
-> dans l'API ; le paquet vit dans `packages/contracts/shared/`. D3 à D6 restent
-> à bâtir.
+> **Statut : D0 à D3 bâtis le 2026-12-06** — la répartition se mesure au
+> compilateur (`pnpm tool contracts:audiences`) ; les non-contrats sont rentrés
+> dans l'API ; `@lfd/contracts` vit dans `packages/contracts/shared/` ;
+> `@lfd/shop-contracts` et `@lfd/backoffice-contracts` existent et réexportent
+> leurs noms ; la porte `contracts-audiences` tient le mur et compte la dette
+> (6 326 noms dans 3 064 fichiers). D4 à D6 restent à bâtir.
 
 ## 1. En bref
 
@@ -111,15 +112,15 @@ Chaque lot est un commit (ou une courte série), vert seul, poussable seul.
 Aucun ne casse un contrat servi : ce sont des déplacements de code, pas de
 forme.
 
-| Lot       | Ce qu'il fait                                                                                                                                                                                                                                                   | Rayon          |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| **D0**    | Refaire la répartition au compilateur (`ts.createProgram` sur chaque front et ses paquets, symboles résolus jusqu'au fichier de déclaration). Écrire le résultat dans un fichier de répartition (à créer sous dev-toolbox/, lu par D5 et par la porte).         | outil seul     |
-| **D1** ✅ | Ranger par sa route chaque contrat qu'aucun front n'importe ; rapatrier dans `apps/lfd-api` ce qui n'est pas un contrat (`weekly-clock`, `catalog-pricing`).                                                                                                    | API            |
-| **D2** ✅ | Le paquet vit dans `packages/contracts/shared/` (nom inchangé) ; `packages/contracts/*` est dans `pnpm-workspace.yaml` ; les chemins écrits en dur sont repointés, et ce qui énumérait `packages/` sur un niveau descend dans un dossier de regroupement (§ 5). | config, portes |
-| **D3**    | Créer `shop/` et `backoffice/` **vides de code** : leur `index.ts` réexporte depuis `@lfd/contracts` les noms qui leur reviennent. Armer la porte `contracts-audiences` en mode compté (dette = imports des fronts encore sur le mauvais paquet).               | paquets neufs  |
-| **D4**    | Basculer les imports : le back-office d'abord (201 fichiers, imports mécaniques), puis la boutique. La dette de la porte décroît jusqu'à zéro.                                                                                                                  | fronts, API    |
-| **D5**    | Déménager les fichiers : la source passe dans `shop/` ou `backoffice/`, le réexport s'inverse, `index.ts` de `shared/` perd les lignes qui partent. La porte passe en mode strict.                                                                              | paquets        |
-| **D6**    | Mesurer sur la CI : un commit `backoffice/` seul ne lance plus `front-platform-*`. Passer ce plan en doc d'état.                                                                                                                                                | doc            |
+| Lot       | Ce qu'il fait                                                                                                                                                                                                                                                                                                                                                                                                 | Rayon          |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| **D0**    | Refaire la répartition au compilateur (`ts.createProgram` sur chaque front et ses paquets, symboles résolus jusqu'au fichier de déclaration). Écrire le résultat dans un fichier de répartition (à créer sous dev-toolbox/, lu par D5 et par la porte).                                                                                                                                                       | outil seul     |
+| **D1** ✅ | Ranger par sa route chaque contrat qu'aucun front n'importe ; rapatrier dans `apps/lfd-api` ce qui n'est pas un contrat (`weekly-clock`, `catalog-pricing`).                                                                                                                                                                                                                                                  | API            |
+| **D2** ✅ | Le paquet vit dans `packages/contracts/shared/` (nom inchangé) ; `packages/contracts/*` est dans `pnpm-workspace.yaml` ; les chemins écrits en dur sont repointés, et ce qui énumérait `packages/` sur un niveau descend dans un dossier de regroupement (§ 5).                                                                                                                                               | config, portes |
+| **D3** ✅ | `@lfd/shop-contracts` (97 noms, 3 sous-chemins) et `@lfd/backoffice-contracts` (1 739 noms, 4 sous-chemins) RÉEXPORTENT `@lfd/contracts` ; leurs barils se dérivent (`pnpm tool contracts:barrels`), chaque nom rangé selon le fichier qui le DÉCLARE. La porte `contracts-audiences` refuse sans exception qu'un front lise l'autre audience, et compte par fichier les noms encore pris à `@lfd/contracts`. | paquets neufs  |
+| **D4**    | Basculer les imports : le back-office d'abord (201 fichiers, imports mécaniques), puis la boutique. La dette de la porte décroît jusqu'à zéro.                                                                                                                                                                                                                                                                | fronts, API    |
+| **D5**    | Déménager les fichiers : la source passe dans `shop/` ou `backoffice/`, le réexport s'inverse, `index.ts` de `shared/` perd les lignes qui partent. La porte passe en mode strict.                                                                                                                                                                                                                            | paquets        |
+| **D6**    | Mesurer sur la CI : un commit `backoffice/` seul ne lance plus `front-platform-*`. Passer ce plan en doc d'état.                                                                                                                                                                                                                                                                                              | doc            |
 
 L'ordre D3 → D4 → D5 (réexporter, basculer, déménager) évite le grand soir :
 à chaque étape, l'ancien et le nouveau chemin d'import marchent tous les deux.
@@ -169,6 +170,6 @@ changer : tout reste sous `packages/`, donc jugé par turbo.
 
 ## 7. Décisions ouvertes
 
-- **Noms des paquets** : `@lfd/shop-contracts` et `@lfd/backoffice-contracts`
-  (proposés). `staff` ou `internal` ont été évoqués pour le second ; le
-  dossier reste `backoffice/` dans tous les cas.
+- **Noms des paquets** : `@lfd/shop-contracts` et `@lfd/backoffice-contracts`,
+  bâtis au lot D3. `staff` ou `internal` ont été évoqués pour le second ; un
+  renommage reste possible tant que D4 n'a pas basculé les imports.

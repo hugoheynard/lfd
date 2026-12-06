@@ -100,6 +100,11 @@
       "name": "contracts:audiences",
       "run": "node dev-toolbox/contracts-split/audiences.mjs",
       "does": "Mesure au compilateur l'audience de chaque fichier de @lfd/contracts (shared, shop, backoffice, api) et réécrit dev-toolbox/contracts-split/audiences.json ; --check n'écrit rien et sort en 1 si le fichier ne dit plus la mesure. Lot D0 de documentation/ci-cd/plan-decoupage-contracts.md."
+    },
+    {
+      "name": "contracts:barrels",
+      "run": "node dev-toolbox/contracts-split/barrels.mjs",
+      "does": "Réécrit les barils de @lfd/shop-contracts et @lfd/backoffice-contracts (réexports de @lfd/contracts) depuis dev-toolbox/contracts-split/audiences.json ; --check n'écrit rien et sort en 1 si un baril ne dit plus la répartition. Lot D3 de documentation/ci-cd/plan-decoupage-contracts.md."
     }
   ]
 }

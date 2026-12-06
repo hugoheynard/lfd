@@ -1,0 +1,54 @@
+{
+  "name": "@lfd/backoffice-contracts",
+  "version": "1.0.0",
+  "description": "Les contrats de fil que seul le back-office (l'équipe) lit.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.js"
+    },
+    "./shop-copy-preview": {
+      "types": "./src/shop-copy-preview.ts",
+      "import": "./dist/shop-copy-preview.js",
+      "require": "./dist/shop-copy-preview.js"
+    },
+    "./journal-facts": {
+      "types": "./src/journal-facts.ts",
+      "import": "./dist/journal-facts.js",
+      "require": "./dist/journal-facts.js"
+    },
+    "./published-catalog-counts": {
+      "types": "./src/published-catalog-counts.ts",
+      "import": "./dist/published-catalog-counts.js",
+      "require": "./dist/published-catalog-counts.js"
+    },
+    "./promotion-scope": {
+      "types": "./src/promotion-scope.ts",
+      "import": "./dist/promotion-scope.js",
+      "require": "./dist/promotion-scope.js"
+    }
+  },
+  "private": true,
+  "scripts": {
+    "dev:watch": "tsc -b tsconfig.json --watch",
+    "build": "tsc -b tsconfig.json",
+    "lint": "eslint src",
+    "lint:ci": "eslint src",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@lfd/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "@eslint/js": "catalog:",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "eslint-plugin-prettier": "catalog:",
+    "globals": "catalog:",
+    "prettier": "catalog:",
+    "typescript": "catalog:",
+    "typescript-eslint": "catalog:"
+  }
+}

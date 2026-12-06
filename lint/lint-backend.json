@@ -18,6 +18,22 @@
       ]
     },
     {
+      "name": "contracts-audiences",
+      "script": "dev-toolbox/gates/contracts-audiences.mjs",
+      "holds": "Chaque contrat s'importe du paquet de son audience : la boutique ne lit aucun contrat de l'équipe, le back-office aucun contrat de la boutique, b2b-ui et catalog-ui que @lfd/contracts ; un nom d'audience encore pris à @lfd/contracts est une dette comptée par fichier, qui ne peut que baisser ; la répartition et les barils disent la mesure.",
+      "since": "2026-12-06",
+      "doc": "documentation/ci-cd/plan-decoupage-contracts.md",
+      "watch": [
+        "apps/*/src/**",
+        "apps/lfd-api/test/**",
+        "packages/*/src/**",
+        "packages/contracts/*/src/**",
+        "packages/contracts/*/package.json",
+        "dev-toolbox/contracts-split/**",
+        "dev-toolbox/gates/contracts-audiences-debt.json"
+      ]
+    },
+    {
       "name": "dated-decisions",
       "script": "dev-toolbox/gates/dated-decisions.mjs",
       "holds": "Toute décision qui entre dans la résolution du prix porte une fenêtre de validité.",

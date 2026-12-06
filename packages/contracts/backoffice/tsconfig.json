@@ -1,0 +1,18 @@
+{
+  // Les contrats de fil que seul le back-office (l'équipe) lit.
+  // Réexporte aujourd'hui `@lfd/contracts` (lot D3 du découpage par audience) ;
+  // émet des déclarations, et `exports.types` pointe la source in-workspace.
+  "extends": "../../../tsconfig/tsflags.backend.json",
+  "compilerOptions": {
+    "rootDir": "./src",
+    "outDir": "dist",
+    "composite": true,
+    "tsBuildInfoFile": "dist/.tsbuildinfo",
+    "declaration": true,
+    "declarationMap": true,
+    "emitDeclarationOnly": false,
+    "noEmit": false
+  },
+  "include": ["src"],
+  "exclude": ["dist", "node_modules"]
+}
