@@ -11,8 +11,8 @@ import { describe, expect, it } from 'vitest';
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { NotifyService } from '../../../notify.service';
 import { AccountingAdjustmentsService } from '../../accounting-adjustments.service';
-import { HandoverAdjustmentDialog } from '../handover-adjustment-dialog/handover-adjustment-dialog';
-import { ObservedCancellationDialog } from '../observed-cancellation-dialog/observed-cancellation-dialog';
+import { HandoverAdjustmentDialog } from '../../../commandes/rattrapages/handover-adjustment-dialog/handover-adjustment-dialog';
+import { ObservedCancellationDialog } from '../../../commandes/rattrapages/observed-cancellation-dialog/observed-cancellation-dialog';
 import { UnconfirmedDeliveriesTab } from './unconfirmed-deliveries-tab';
 
 /**

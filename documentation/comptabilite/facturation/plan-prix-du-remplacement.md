@@ -205,7 +205,7 @@ du prix dans le contrat et les deux schémas, le récapitulatif.
 
 ## 3. Le geste — ce qui change à l'écran
 
-`apps/lfd-backoffice-frontend/src/app/comptabilite/rattrapages/substitution-dialog/`
+`apps/lfd-backoffice-frontend/src/app/commandes/rattrapages/substitution-dialog/`
 
 1. **La saisie** : l'article remplacé et sa quantité, le remplaçant (recherche
    dans le catalogue) et sa quantité, **le prix** (`fold-radio-group` ou

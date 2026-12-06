@@ -29,7 +29,7 @@ import { InHousePointageService } from '../../in-house-pointage.service';
 import { day, euros } from '../../invoice-dossier-format';
 import { countOf, draftMarksOf, POINTAGE_GAP_LABELS } from '../../pointage-wording';
 import { matchesClient } from '../client-search';
-import { OrderAdjustmentGestures } from '../order-adjustment-gestures/order-adjustment-gestures';
+import { OrderAdjustmentGestures } from '../../../commandes/rattrapages/order-adjustment-gestures/order-adjustment-gestures';
 import { shiftMonth } from '../pointage-calendar/pointage-calendar';
 
 /** Une commande interne telle que la table l'écrit : le gabarit n'indexe rien. */

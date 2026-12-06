@@ -120,12 +120,26 @@ Pointage et Restaurants.
 
 ### 2.3 Lot R1 — les gestes déménagent, sans changer
 
-- Les sept dialogues et `order-adjustment-gestures` passent de
-  `comptabilite/rattrapages/` à `commandes/rattrapages/`, sans changer de
-  comportement. `comptabilite/` les importe depuis là.
-- Leurs specs suivent, sans modification : c'est la preuve que rien n'a
-  bougé (le petit rayon d'impact).
-- Une étape à part, avant tout écran neuf : rien ne change à l'écran.
+✅ Bâti le 2026-12-06.
+
+- Douze composants passent de `comptabilite/rattrapages/` à
+  `commandes/rattrapages/`, sans changer de comportement : les six dialogues
+  de geste, `reject-proposal-dialog`, `order-adjustment-gestures`, et leurs
+  sous-composants (`without-money-recap`, `supplement-preview`,
+  `supplement-line`, `correction-preview`).
+- Dix aides qui ne servent qu'aux gestes les suivent, avec leurs specs :
+  `delivered-gesture`, `adjustment-pauses`, `handed-over-note`,
+  `handed-over-note.service`, `keyed-preview`, `adjustment-reason-draft`,
+  `adjustment-draft-session`, `substitution-lines`, `supplement-lines`,
+  `delivered-correction-draft`.
+- Restent en Comptabilité, parce que le pointage ou les propositions les
+  lisent aussi (vérifié le 2026-12-06) : `accounting-adjustments.service`
+  (le client HTTP des routes `/admin/accounting/adjustments`),
+  `invoice-dossier-format`, et les formulations `adjustment-proposal-wording`,
+  `without-money-wording`, `delivered-adjustment-wording`,
+  `handover-adjustment-wording`. `commandes/rattrapages/` les importe. Les
+  formulations des propositions suivront au lot R3, avec les propositions.
+- Les specs ont suivi sans modification, sauf leurs chemins d'import.
 
 ### 2.4 Lot R2 — le menu « Rattrapage » de la fiche
 

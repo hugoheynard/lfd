@@ -34,12 +34,12 @@ import { day, euros } from '../../invoice-dossier-format';
 import {
   HandoverAdjustmentDialog,
   type HandoverAdjustmentDialogData,
-} from '../handover-adjustment-dialog/handover-adjustment-dialog';
+} from '../../../commandes/rattrapages/handover-adjustment-dialog/handover-adjustment-dialog';
 import {
   ObservedCancellationDialog,
   type KeptOrderChoice,
   type ObservedCancellationDialogData,
-} from '../observed-cancellation-dialog/observed-cancellation-dialog';
+} from '../../../commandes/rattrapages/observed-cancellation-dialog/observed-cancellation-dialog';
 import { matchesClient } from '../client-search';
 
 const COLUMNS: readonly FoldTableColumn[] = [

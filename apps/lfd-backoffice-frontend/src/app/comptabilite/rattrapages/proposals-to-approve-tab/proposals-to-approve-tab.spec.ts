@@ -19,7 +19,7 @@ import {
   proposalsPage,
   SUPPLEMENT_ACT,
 } from '../../__tests__/adjustment-proposal-fixture';
-import { RejectProposalDialog } from '../reject-proposal-dialog/reject-proposal-dialog';
+import { RejectProposalDialog } from '../../../commandes/rattrapages/reject-proposal-dialog/reject-proposal-dialog';
 import { ProposalsToApproveTab } from './proposals-to-approve-tab';
 
 /**

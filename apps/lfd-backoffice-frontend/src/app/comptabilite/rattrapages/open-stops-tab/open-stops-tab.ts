@@ -43,7 +43,7 @@ import { day } from '../../invoice-dossier-format';
 import {
   StopAdjustmentDialog,
   type StopAdjustmentDialogData,
-} from '../stop-adjustment-dialog/stop-adjustment-dialog';
+} from '../../../commandes/rattrapages/stop-adjustment-dialog/stop-adjustment-dialog';
 
 const COLUMNS: readonly FoldTableColumn[] = [
   { key: 'round', label: 'Tournée' },

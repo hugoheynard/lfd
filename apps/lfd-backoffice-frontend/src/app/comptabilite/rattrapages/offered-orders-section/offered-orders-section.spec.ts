@@ -5,7 +5,7 @@ import { FoldPanelHostService } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
-import { DeliveredCorrectionDialog } from '../delivered-correction-dialog/delivered-correction-dialog';
+import { DeliveredCorrectionDialog } from '../../../commandes/rattrapages/delivered-correction-dialog/delivered-correction-dialog';
 import { OfferedOrdersSection } from './offered-orders-section';
 
 /**

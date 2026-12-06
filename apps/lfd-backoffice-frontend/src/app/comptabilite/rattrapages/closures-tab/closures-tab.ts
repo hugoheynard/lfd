@@ -70,9 +70,9 @@ import {
   type VerdictBadge,
 } from '../../pointage-wording';
 import { MonthlyInvoicesService } from '../../monthly-invoices.service';
-import type { KeptOrderChoice } from '../observed-cancellation-dialog/observed-cancellation-dialog';
+import type { KeptOrderChoice } from '../../../commandes/rattrapages/observed-cancellation-dialog/observed-cancellation-dialog';
 import { OfferedOrdersSection } from '../offered-orders-section/offered-orders-section';
-import { OrderAdjustmentGestures } from '../order-adjustment-gestures/order-adjustment-gestures';
+import { OrderAdjustmentGestures } from '../../../commandes/rattrapages/order-adjustment-gestures/order-adjustment-gestures';
 import { dayTitle, PointageCalendar } from '../pointage-calendar/pointage-calendar';
 import { PointageHoldCard } from '../pointage-hold-card/pointage-hold-card';
 

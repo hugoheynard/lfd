@@ -42,7 +42,7 @@ import { ProposalCard } from '../proposal-card/proposal-card';
 import {
   RejectProposalDialog,
   type RejectProposalDialogData,
-} from '../reject-proposal-dialog/reject-proposal-dialog';
+} from '../../../commandes/rattrapages/reject-proposal-dialog/reject-proposal-dialog';
 
 /** Le paginator parle anglais par défaut ; cet écran, non. */
 const PAGINATOR_LABELS: FoldPaginatorLabels = {

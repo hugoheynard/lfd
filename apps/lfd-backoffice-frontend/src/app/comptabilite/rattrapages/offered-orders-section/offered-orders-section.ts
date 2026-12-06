@@ -10,7 +10,7 @@ import {
 
 import { day, euros } from '../../invoice-dossier-format';
 import { draftMarksOf } from '../../pointage-wording';
-import { OrderAdjustmentGestures } from '../order-adjustment-gestures/order-adjustment-gestures';
+import { OrderAdjustmentGestures } from '../../../commandes/rattrapages/order-adjustment-gestures/order-adjustment-gestures';
 
 /** Une offerte telle que la table l'écrit : le gabarit n'indexe rien. */
 interface OfferedLine {
