@@ -729,6 +729,29 @@ describe("Entité juridique — on n'archive pas la dernière", () => {
   });
 
   /**
+   * Régression : le corps était lu champ par champ (`archived === true`), si
+   * bien qu'un corps vide ou mal formé remettait une entité archivée en service
+   * sans rien dire.
+   */
+  it("refuse un corps sans booléen, au lieu de remettre l'entité en service", async () => {
+    const id = await declare();
+    await declare(SIREN_BIS);
+    await staff()
+      .put(`/admin/accounting/legal-entities/${id}/archived`)
+      .send({ archived: true })
+      .expect(204);
+
+    await staff().put(`/admin/accounting/legal-entities/${id}/archived`).send({}).expect(400);
+    await staff()
+      .put(`/admin/accounting/legal-entities/${id}/archived`)
+      .send({ archived: "false" })
+      .expect(400);
+
+    const after = await staff().get(`/admin/accounting/legal-entities/${id}`).expect(200);
+    expect(jsonBody<LegalEntityView>(after).archivedAt).not.toBeNull();
+  });
+
+  /**
    * La vue porte le fait, pour que l'écran désactive le bouton. Un bouton dont
    * la seule issue est un 409 est une affordance qui ment — la règle déjà
    * appliquée au champ ICS refermé.
