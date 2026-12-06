@@ -5,6 +5,7 @@ import {
   alwaysGreenStep,
   dueCumulative,
   hasTimedDeadline,
+  nextDueAfter,
   unautomatedRemainder,
 } from "../always-green.js";
 
@@ -206,5 +207,25 @@ describe("unautomatedRemainder — ce que la fournée automatique ne complétera
     expect(
       unautomatedRemainder({ serviceDay: DAY, counted: 15, deadlines, ceiling: null, output: 15 }),
     ).toBe(0);
+  });
+});
+
+describe("nextDueAfter — la prochaine échéance", () => {
+  it("rend le palier suivant, marge comprise", () => {
+    expect(nextDueAfter(DAY, ["07:00", "11:00"], 15, at("06:00"))).toEqual(at("07:15"));
+    expect(nextDueAfter(DAY, ["11:00", "07:00"], 15, at("07:15"))).toEqual(at("11:15"));
+  });
+
+  it("rend null quand toutes les échéances sont passées", () => {
+    expect(nextDueAfter(DAY, ["07:00", "11:00"], 15, at("11:15"))).toBeNull();
+    expect(nextDueAfter(DAY, [], 15, at("06:00"))).toBeNull();
+  });
+
+  it("plafonne au dernier passage du jour, comme dueCumulative", () => {
+    expect(nextDueAfter(DAY, ["23:50"], 15, at("23:00"))).toEqual(at("23:55"));
+  });
+
+  it("ignore une heure introuvable", () => {
+    expect(nextDueAfter(DAY, ["25:00", "09:00"], 0, at("08:00"))).toEqual(at("09:00"));
   });
 });

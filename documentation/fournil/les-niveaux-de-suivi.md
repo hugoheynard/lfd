@@ -92,6 +92,15 @@ sequenceDiagram
     F-->>M: cloche, et la ligne en rouge en Supervision
 ```
 
+**Le passage ne relit la journée que s'il le faut.** La plupart du temps,
+rien n'est à déclarer : le passage commence par lire le numéro de la journée
+(deux petites lectures) et se repose si ce numéro n'a pas bougé depuis son
+dernier passage complet, si aucun palier n'est devenu échu entre-temps, et si
+ce passage complet a moins de **15 minutes**. Sinon il fait le passage entier.
+Le filet de 15 minutes couvre ce que le numéro ne voit pas (réglages de
+tranche et de marge, problèmes, catalogue) ; une fournée due à l'heure ou à un
+geste du fournil reste déclarée au passage suivant, comme avant.
+
 Une ligne **sans palier à heure** (produit sans tranche horaire, besoins du
 commerce illisibles, ou heure qui n'existe pas le jour du passage à l'heure
 d'été) n'est pas complétée : elle s'affiche « **à confirmer** » dans la
@@ -214,6 +223,18 @@ postes lit le niveau de chacun sur `GET admin/production/workstations`.
   jamais : deux passages sur le même état rejouent la même charge. Un palier
   « la journée » (sans heure) n'échoit jamais, ni une heure inexistante (le
   passage à l'heure d'été).
+- **Décider avant de charger** : `RunAlwaysGreenRoundHandler` lit d'abord le
+  numéro de la journée par le registre des journaux
+  (`DayVersionRegistry.sourceOf("production")` : journaux du fournil et du
+  colisage), puis demande à `AlwaysGreenRoundMemory` (en mémoire de
+  l'instance) s'il peut se reposer : même numéro que le dernier passage
+  complet, aucune échéance atteinte (`nextDueAfter`, calculée sur toutes les
+  tranches lues, avec la même marge et le même plafond de 23 h 55 que
+  `dueCumulative`), moins de `FULL_ROUND_AT_LEAST_EVERY_MS` (15 min). Un
+  passage complet réussi est retenu avec le numéro lu **avant** lui ; une
+  journée en erreur, une ligne en panne ou des étapes en panne ne sont pas
+  retenues. Une instance qui redémarre ne sait rien et fait un passage
+  complet. Mesuré avant : ~48 lectures par passage, ~250 passages par jour.
 - **« À confirmer »** : `UnconfirmedLinesReading`, servi dans
   `ProductionProblemsView.unconfirmed` — ligne en toujours vert, sans palier à
   heure, pas encore sortie jusqu'à `min(compte, plafond)`, journée arrêtée.

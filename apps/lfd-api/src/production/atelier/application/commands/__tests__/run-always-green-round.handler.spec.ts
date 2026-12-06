@@ -1,4 +1,4 @@
-import { localToInstant } from "@lfd/contracts";
+import { DAY_JOURNALS, type DayJournal, localToInstant } from "@lfd/contracts";
 
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
 import {
@@ -25,17 +25,40 @@ import {
 import { DayTrackingLevelsFreezing } from "../../services/day-tracking-levels-freezing.service.js";
 import { RunAlwaysGreenLineCommand } from "../run-always-green-line.command.js";
 import { RunAlwaysGreenRoundHandler } from "../run-always-green-round.handler.js";
+import { DayVersionRegistry } from "../../../../../platform/day-versions/day-version-registry.js";
+import { DayVersionSource } from "../../../../../platform/day-versions/day-version-source.js";
+import { AlwaysGreenRoundMemory } from "../../services/always-green-round-memory.js";
 
 /** Le tour de la fournée automatique (`fournil/les-niveaux-de-suivi.md`), ports doublés. */
 
 /** Les journées arrêtées, par jour. */
 class ArrestedDays extends ProductionDayStatusReader {
+  /** Les journées demandées : un passage qui se repose ne demande rien. */
+  readonly asked: string[] = [];
+
   constructor(private readonly arrested: readonly string[]) {
     super();
   }
 
   isClosed(day: ServiceDay): Promise<boolean> {
+    this.asked.push(day.value);
     return Promise.resolve(this.arrested.includes(day.value));
+  }
+}
+
+/** Le numéro d'une journée, réglé par le test : il monte quand on le dit. */
+class SettableVersions extends DayVersionSource {
+  readonly readers = ["production_plan:read"] as const;
+
+  constructor(
+    readonly journal: DayJournal,
+    private readonly versions: Map<string, number>,
+  ) {
+    super();
+  }
+
+  versionOf(serviceDay: string): Promise<number> {
+    return Promise.resolve(this.versions.get(serviceDay) ?? 0);
   }
 }
 
@@ -93,9 +116,14 @@ function roundOn(options: {
     scene.clock,
   );
   const runner = new Runner((command) => scene.line.execute(command), options.failing);
+  const status = new ArrestedDays(options.arrested ?? [SCENE_DAY]);
+  const versions = new Map<string, number>();
+  const journals = new DayVersionRegistry(
+    DAY_JOURNALS.map((journal) => new SettableVersions(journal, versions)),
+  );
   const round = new RunAlwaysGreenRoundHandler(
     scene.clock,
-    new ArrestedDays(options.arrested ?? [SCENE_DAY]),
+    status,
     freezing,
     scene.days,
     scene.lines,
@@ -107,8 +135,10 @@ function roundOn(options: {
     options.checks === undefined
       ? scene.stepsRound
       : new AlwaysGreenStepsRound(scene.steps.dayReader(), options.checks),
+    journals,
+    new AlwaysGreenRoundMemory(),
   );
-  return { scene, runner, round };
+  return { scene, runner, round, status, versions };
 }
 
 describe("RunAlwaysGreenRoundHandler", () => {
@@ -273,3 +303,59 @@ function afterTheArrest(): number {
   }
   return instant.getTime();
 }
+
+describe("RunAlwaysGreenRoundHandler — décider avant de charger", () => {
+  const MINUTE = 60_000;
+  const later = (scene: { clock: { now(): Date; set(at: Date): void } }, minutes: number) => {
+    scene.clock.set(new Date(scene.clock.now().getTime() + minutes * MINUTE));
+  };
+
+  it("rien n'a bougé : le passage suivant se repose, sans relire la journée", async () => {
+    const { scene, runner, round, status } = roundOn({});
+    await round.execute();
+    const asked = status.asked.length;
+    const ran = runner.calls.length;
+
+    later(scene, 1);
+    const report = await round.execute();
+
+    expect(status.asked.length).toBe(asked);
+    expect(runner.calls.length).toBe(ran);
+    expect(report.days[0]).toMatchObject({ serviceDay: SCENE_DAY, arrested: true, recorded: [] });
+  });
+
+  it("le numéro de la journée a bougé : le passage relit tout", async () => {
+    const { scene, round, status, versions } = roundOn({});
+    await round.execute();
+    const asked = status.asked.length;
+
+    versions.set(SCENE_DAY, 7);
+    later(scene, 1);
+    await round.execute();
+
+    expect(status.asked).toContain(SCENE_DAY);
+    expect(status.asked.length).toBeGreaterThan(asked);
+  });
+
+  it("le filet : quinze minutes après le dernier passage complet, le passage relit tout", async () => {
+    const { scene, round, status } = roundOn({});
+    await round.execute();
+    const asked = status.asked.length;
+
+    later(scene, 15);
+    await round.execute();
+
+    expect(status.asked.length).toBeGreaterThan(asked);
+  });
+
+  it("une ligne en panne : rien n'est retenu, le passage suivant retente", async () => {
+    const { scene, runner, round } = roundOn({ failing: [SCENE_SKU] });
+    await round.execute();
+    const ran = runner.calls.length;
+
+    later(scene, 1);
+    await round.execute();
+
+    expect(runner.calls.length).toBeGreaterThan(ran);
+  });
+});

@@ -1,6 +1,7 @@
 import { Logger } from "@nestjs/common";
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
+import { DayVersionRegistry } from "../../../../platform/day-versions/day-version-registry.js";
 import { Clock } from "../../../../platform/time/clock.js";
 import {
   type ProductionDay,
@@ -14,7 +15,8 @@ import type { LineStepKey } from "../../domain/entities/line-step.js";
 import { ProductionTrackingSettings } from "../../domain/entities/production-tracking-settings.js";
 import { DayProblemsReader } from "../../domain/ports/production-problem.ports.js";
 import { ProductionTrackingSettingsReader } from "../../domain/ports/production-tracking-settings.ports.js";
-import { alwaysGreenStep } from "../../domain/services/always-green.js";
+import { alwaysGreenStep, nextDueAfter } from "../../domain/services/always-green.js";
+import { AlwaysGreenRoundMemory } from "../services/always-green-round-memory.js";
 import { alwaysGreenLineOf, type AlwaysGreenDayReads } from "../services/always-green-line-of.js";
 import { AlwaysGreenLines } from "../services/always-green-lines.service.js";
 import {
@@ -83,6 +85,8 @@ export class RunAlwaysGreenRoundHandler implements ICommandHandler<
     private readonly settings: ProductionTrackingSettingsReader,
     private readonly problems: DayProblemsReader,
     private readonly stepsRound: AlwaysGreenStepsRound,
+    private readonly journals: DayVersionRegistry,
+    private readonly memory: AlwaysGreenRoundMemory,
   ) {}
 
   async execute(): Promise<AlwaysGreenRoundReport> {
@@ -93,7 +97,9 @@ export class RunAlwaysGreenRoundHandler implements ICommandHandler<
       return { days: [] };
     }
     const days: AlwaysGreenDayReport[] = [];
-    for (const day of [todayOf(now), tomorrowOf(now)]) {
+    const served = [todayOf(now), tomorrowOf(now)];
+    this.memory.keepOnly(served);
+    for (const day of served) {
       days.push(await this.forDay(ServiceDay.of(day)));
     }
     return { days };
@@ -109,25 +115,42 @@ export class RunAlwaysGreenRoundHandler implements ICommandHandler<
     };
     let arrested = false;
     try {
+      // Le numéro AVANT tout le reste : une écriture faite pendant le passage
+      // le fera monter, et le passage suivant ne se reposera pas dessus.
+      const version = await this.journals.sourceOf("production").versionOf(day.value);
+      const startedAt = this.clock.now();
+      const resting = this.memory.restingOn(day.value, version, startedAt);
+      if (resting !== null) {
+        return { ...untouched, arrested: resting.arrested, error: null };
+      }
+      const remember = (nextDue: Date | null): void => {
+        this.memory.remember(day.value, { version, at: startedAt, nextDue, arrested });
+      };
       arrested = await this.status.isClosed(day);
       if (!arrested) {
+        remember(null);
         return { ...untouched, arrested, error: null };
       }
       const levels = await this.freezing.freezeIfDue(day);
       if (!mayRunAlwaysGreen(levels)) {
+        remember(null);
         return { ...untouched, arrested, error: null };
       }
       const current = await this.days.load(day);
       const skus = await this.lines.skusOf(day, current, levels);
       const steps = await this.lines.stepsOf(day, current, levels);
       const reads = await this.readsOf(day, skus.length + steps.length > 0);
-      return {
+      const report = {
         serviceDay: day.value,
         arrested,
         error: null,
         ...(await this.runLines(day, current, skus, reads)),
         steps: await this.runSteps(day, current, steps, reads),
       };
+      if (report.failed.length === 0 && report.steps !== null) {
+        remember(nextDueOf(day, reads, startedAt));
+      }
+      return report;
     } catch (error) {
       this.logger.error({
         message: "always_green_day_failed",
@@ -216,4 +239,18 @@ export class RunAlwaysGreenRoundHandler implements ICommandHandler<
       return "failed";
     }
   }
+}
+
+/**
+ * La prochaine échéance de la journée, sur TOUTES les tranches lues : une
+ * sur-approximation, qui fait recharger plus souvent, jamais moins.
+ */
+function nextDueOf(day: ServiceDay, reads: AlwaysGreenDayReads, after: Date): Date | null {
+  if (reads.tranches === null) {
+    return null;
+  }
+  const befores = [...reads.tranches.values()].flatMap((thresholds) =>
+    thresholds.flatMap((threshold) => (threshold.before === null ? [] : [threshold.before])),
+  );
+  return nextDueAfter(day.value, befores, reads.marginMinutes, after);
 }

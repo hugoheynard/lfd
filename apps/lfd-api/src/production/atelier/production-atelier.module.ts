@@ -81,6 +81,7 @@ import { ProductionLineStepsController } from "./http/production-line-steps.cont
 import { MarkStepDoneHandler } from "./application/commands/mark-step-done.handler.js";
 import { MarkStepRedHandler } from "./application/commands/mark-step-red.handler.js";
 import { UndoStepHandler } from "./application/commands/undo-step.handler.js";
+import { AlwaysGreenRoundMemory } from "./application/services/always-green-round-memory.js";
 import { AlwaysGreenStepsRound } from "./application/services/always-green-steps.service.js";
 import { LineStepGestures } from "./application/services/line-step-gestures.service.js";
 import { StepRedsReading } from "./application/services/step-reds-reading.service.js";
@@ -208,6 +209,8 @@ import { ProductionBatchShortcutsModule } from "./production-batch-shortcuts.mod
     UndoStepHandler,
     StepRedsReading,
     AlwaysGreenStepsRound,
+    // La mémoire du dernier passage complet : une instance, toutes les journées.
+    AlwaysGreenRoundMemory,
     { provide: LineStepRepository, useClass: PrismaLineStepRepository },
     { provide: DayLineStepsReader, useClass: PrismaDayLineStepsReader },
     { provide: AutomaticStepChecks, useClass: PrismaAutomaticStepChecks },

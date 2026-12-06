@@ -95,6 +95,36 @@ export function dueCumulative(
   }, 0);
 }
 
+/**
+ * **La prochaine échéance strictement après `after`** : l'instant où un palier
+ * à heure (plus la marge, plafonné au dernier passage du jour, comme
+ * {@link dueCumulative}) devient échu. `null` : plus aucune échéance ce
+ * jour-là. Le passage s'en sert pour ne pas recharger une journée où l'heure
+ * seule ne peut rien rendre échu.
+ */
+export function nextDueAfter(
+  serviceDay: string,
+  befores: readonly string[],
+  marginMinutes: number,
+  after: Date,
+): Date | null {
+  const lastRound = localToInstant(serviceDay, LAST_ROUND_TIME);
+  let next: Date | null = null;
+  for (const before of befores) {
+    const at = localToInstant(serviceDay, before);
+    if (at === null) {
+      continue;
+    }
+    const withMargin = addMinutes(at, marginMinutes);
+    const dueAt =
+      lastRound !== null && withMargin.getTime() > lastRound.getTime() ? lastRound : withMargin;
+    if (dueAt.getTime() > after.getTime() && (next === null || dueAt.getTime() < next.getTime())) {
+      next = dueAt;
+    }
+  }
+  return next;
+}
+
 /** Le pas d'une ligne : rien, à confirmer, ou la fournée à déclarer. */
 export function alwaysGreenStep(line: AlwaysGreenLine, now: Date): AlwaysGreenStep {
   if (line.deadlines === null || !hasTimedDeadline(line.deadlines)) {
