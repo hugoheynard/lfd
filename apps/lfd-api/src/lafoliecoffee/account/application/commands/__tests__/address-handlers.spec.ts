@@ -103,6 +103,7 @@ function addressesRecorder(
           specs: withSlotList(DELIVERY.specs, null),
           depositAllowed: false,
           doorstepRule: null,
+          crateDelivery: null,
           parking: null,
           createdAt: new Date("2026-01-01T08:00:00Z"),
           archivedAt: null,

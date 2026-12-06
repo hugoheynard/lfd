@@ -473,6 +473,32 @@ const deliveryProcedureEdited: Phrase = (fact) =>
   );
 
 /**
+ * « … a réglé la récupération de contenant à 14:30, le jour même, à
+ * l'adresse à Paris (75011) du client « X » » — ou l'a retirée.
+ */
+const deliveryCrateSet: Phrase = (fact) => {
+  const crate = fact.payload['crate'];
+  const moment =
+    crate !== null && typeof crate === 'object' && 'pickupTime' in crate && 'pickupDay' in crate
+      ? `${String(crate.pickupTime)}, ${crate.pickupDay === 'next_day' ? 'le lendemain' : 'le jour même'}`
+      : null;
+  return byActor(
+    fact,
+    [
+      text(
+        moment === null
+          ? 'a retiré la récupération de contenant '
+          : `a réglé la récupération de contenant à ${moment}, `,
+      ),
+      ...deliveryAddress(fact.payload, true),
+      text(' '),
+      ...client(fact, 'of'),
+    ],
+    ['subjectLabel', 'crate', ...ADDRESS_KEYS],
+  );
+};
+
+/**
  * « … a réglé la décision à la porte sur « rapporter » à l'adresse à Paris
  * (75011) du client « X » » — ou l'a rendue au réglage de livraison
  * (`a-la-porte.md`, B3 bis).
@@ -960,6 +986,7 @@ export const ACCOUNTS_PHRASES = {
   'company.delivery_procedure_edited': deliveryProcedureEdited,
   'company.delivery_deposit_set': deliveryDepositSet,
   'company.delivery_doorstep_rule_set': deliveryDoorstepRuleSet,
+  'company.delivery_crate_set': deliveryCrateSet,
   'company.delivery_address_point_corrected': deliveryAddressPointCorrected,
   'company.delivery_procedure_edited_by_staff': deliveryProcedureEdited,
   'company.fulfillment_preference_set': fulfillmentPreferenceSet,

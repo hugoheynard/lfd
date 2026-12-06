@@ -33,6 +33,8 @@ import { PreferFulfillmentByStaffHandler } from "./application/commands/prefer-f
 import { RemoveDeliveryAddressByStaffHandler } from "./application/commands/remove-delivery-address-by-staff.handler.js";
 import { SetDefaultDeliveryByStaffHandler } from "./application/commands/set-default-delivery-by-staff.handler.js";
 import { UpdateDeliveryAddressByStaffHandler } from "./application/commands/update-delivery-address-by-staff.handler.js";
+import { SetDeliveryCrateByStaffHandler } from "./application/commands/set-delivery-crate-by-staff.handler.js";
+import { GetDeliveryCrateForStaffHandler } from "./application/queries/get-delivery-crate-for-staff.handler.js";
 import { SetDeliveryDoorstepRuleByStaffHandler } from "./application/commands/set-delivery-doorstep-rule-by-staff.handler.js";
 import { GetDeliveryDoorstepRuleForStaffHandler } from "./application/queries/get-delivery-doorstep-rule-for-staff.handler.js";
 import { GrantTermsHandler } from "./application/commands/grant-terms.handler.js";
@@ -114,6 +116,7 @@ import { AdminCompanyReader } from "./domain/ports/admin-company.reader.js";
 import { PendingAccessReader } from "./domain/ports/pending-access.reader.js";
 import { CustomerAccessOverviewReader } from "./domain/ports/customer-access-overview.reader.js";
 import { CompanyAddressReader } from "./domain/ports/company-address.reader.js";
+import { DeliveryCrateReader } from "./domain/ports/delivery-crate.reader.js";
 import { DeliveryDoorstepRuleReader } from "./domain/ports/delivery-doorstep-rule.reader.js";
 import { CompanyAddressRepository } from "./domain/ports/company-address.repository.js";
 import { CompanyContactRepository } from "./domain/ports/company-contact.repository.js";
@@ -164,6 +167,7 @@ import { ListPendingAccessHandler } from "./application/queries/list-pending-acc
 import { ListCustomerAccessHandler } from "./application/queries/list-customer-access.handler.js";
 import { IssuePasswordLinkHandler } from "./application/commands/issue-password-link.handler.js";
 import { PrismaCompanyAddressReader } from "./infrastructure/prisma-company-address.reader.js";
+import { PrismaDeliveryCrateReader } from "./infrastructure/prisma-delivery-crate.reader.js";
 import { PrismaDeliveryDoorstepRuleReader } from "./infrastructure/prisma-delivery-doorstep-rule.reader.js";
 import { PrismaCompanyAddressRepository } from "./infrastructure/prisma-company-address.repository.js";
 import { PrismaCompanyContactRepository } from "./infrastructure/prisma-company-contact.repository.js";
@@ -507,6 +511,9 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     SetDeliveryDoorstepRuleByStaffHandler,
     GetDeliveryDoorstepRuleForStaffHandler,
     { provide: DeliveryDoorstepRuleReader, useClass: PrismaDeliveryDoorstepRuleReader },
+    SetDeliveryCrateByStaffHandler,
+    GetDeliveryCrateForStaffHandler,
+    { provide: DeliveryCrateReader, useClass: PrismaDeliveryCrateReader },
     SetDefaultDeliveryByStaffHandler,
     RemoveDeliveryAddressByStaffHandler,
     RequestActivationSupportHandler,

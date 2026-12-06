@@ -64,6 +64,7 @@ function entry(id: string, createdAt: Date, archivedAt: Date | null = null): Del
     specs: withSlotList(payload(false).specs, null),
     depositAllowed: false,
     doorstepRule: null,
+    crateDelivery: null,
     parking: null,
     createdAt,
     archivedAt,

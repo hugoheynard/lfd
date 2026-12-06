@@ -1,8 +1,9 @@
 import type { DeliveryAddressPayload, DeliverySpecs, GpsPoint } from "@lfd/contracts";
-import type { AddressPointKind, DoorstepRule } from "@lfd/backoffice-contracts";
+import type { AddressPointKind, CrateDelivery, DoorstepRule } from "@lfd/backoffice-contracts";
 
 import { CompanyAddressNotFoundError } from "../errors/account-errors.js";
 import { addressPointOf } from "../value-objects/address-point.js";
+import { crateDeliveryOf } from "../value-objects/crate-delivery.js";
 import { linesOf, type PostalLines, specsOf } from "./delivery-address-payload.js";
 
 export type { PostalLines } from "./delivery-address-payload.js";
@@ -23,6 +24,11 @@ export interface DeliveryAddress {
    * (`a-la-porte.md`, B3 bis) ; `null` : hérite du réglage global.
    */
   readonly doorstepRule: DoorstepRule | null;
+  /**
+   * La récupération de contenant : quand le contenant se récupère ; `null` : pas en
+   * caisse. Une consigne affichée seulement, posée par le commercial.
+   */
+  readonly crateDelivery: CrateDelivery | null;
   /**
    * Où le livreur se gare (§6) ; `null` : nulle part de connu. Hors de
    * `specs` pour la raison de {@link depositAllowed}.
@@ -132,6 +138,7 @@ export class DeliveryAddressBook {
       // Personne n'a encore rien autorisé : le dépôt se règle à part.
       depositAllowed: false,
       doorstepRule: null,
+      crateDelivery: null,
       parking: null,
       createdAt,
       archivedAt: null,
@@ -185,6 +192,23 @@ export class DeliveryAddressBook {
       return false;
     }
     entry.doorstepRule = rule;
+    return true;
+  }
+
+  /**
+   * Pose, change ou retire (`null`) la récupération de contenant. Le seul chemin qui
+   * l'écrit ; `false` quand rien ne change.
+   *
+   * @throws {CompanyAddressNotFoundError} l'adresse n'est pas à ce carnet.
+   * @throws {InvalidCratePickupTimeError} une heure qui n'est pas `HH:MM`.
+   */
+  setCrateDelivery(addressId: string, crate: CrateDelivery | null): boolean {
+    const entry = this.require(addressId);
+    const checked = crate === null ? null : crateDeliveryOf(crate);
+    if (canonical(entry.crateDelivery) === canonical(checked)) {
+      return false;
+    }
+    entry.crateDelivery = checked;
     return true;
   }
 
@@ -294,6 +318,7 @@ interface BookEntry {
   specs: DeliverySpecs;
   depositAllowed: boolean;
   doorstepRule: DoorstepRule | null;
+  crateDelivery: CrateDelivery | null;
   parking: GpsPoint | null;
   readonly createdAt: Date;
   archivedAt: Date | null;

@@ -9,6 +9,9 @@ import {
   deliveryStepRevisionFieldsSchema,
 } from "@lfd/contracts";
 import {
+  type AddressCrateDeliveryPayload,
+  addressCrateDeliveryPayloadSchema,
+  type AddressCrateDeliveryView,
   type AddressDoorstepRulePayload,
   addressDoorstepRulePayloadSchema,
   type AddressDoorstepRuleView,
@@ -41,6 +44,8 @@ import { RemoveDeliveryStepByStaffCommand } from "../application/commands/remove
 import { ReorderDeliveryStepsByStaffCommand } from "../application/commands/reorder-delivery-steps-by-staff.command.js";
 import { ReviseDeliveryStepByStaffCommand } from "../application/commands/revise-delivery-step-by-staff.command.js";
 import type { DeliveryStepPhotoDownload } from "../application/queries/delivery-procedure-reading.js";
+import { SetDeliveryCrateByStaffCommand } from "../application/commands/set-delivery-crate-by-staff.command.js";
+import { GetDeliveryCrateForStaffQuery } from "../application/queries/get-delivery-crate-for-staff.query.js";
 import { SetDeliveryDoorstepRuleByStaffCommand } from "../application/commands/set-delivery-doorstep-rule-by-staff.command.js";
 import { GetDeliveryDoorstepRuleForStaffQuery } from "../application/queries/get-delivery-doorstep-rule-for-staff.query.js";
 import { GetDeliveryProcedureForStaffQuery } from "../application/queries/get-delivery-procedure-for-staff.query.js";
@@ -55,6 +60,7 @@ import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.j
 
 const PROCEDURE = ":companyId/delivery-addresses/:addressId/procedure";
 const DOORSTEP_RULE = ":companyId/delivery-addresses/:addressId/doorstep-rule";
+const CRATE_DELIVERY = ":companyId/delivery-addresses/:addressId/crate-delivery";
 
 /**
  * **La procédure de livraison** d'une adresse, côté staff.
@@ -112,6 +118,31 @@ export class AdminCompanyDeliveryProcedureController {
   ): Promise<void> {
     await this.commands.execute<SetDeliveryDoorstepRuleByStaffCommand, void>(
       new SetDeliveryDoorstepRuleByStaffCommand(companyId, addressId, payload.rule),
+    );
+  }
+
+  @Get(CRATE_DELIVERY)
+  async readCrateDelivery(
+    @Param("companyId") companyId: string,
+    @Param("addressId") addressId: string,
+  ): Promise<AddressCrateDeliveryView> {
+    return this.queries.execute<GetDeliveryCrateForStaffQuery, AddressCrateDeliveryView>(
+      new GetDeliveryCrateForStaffQuery(companyId, addressId),
+    );
+  }
+
+  @Put(CRATE_DELIVERY)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Idempotent(
+    "pose la livraison en caisse : rejouée, `setCrateDelivery` ne change rien et le handler sort sans écrire ni journaliser",
+  )
+  async setCrateDelivery(
+    @Param("companyId") companyId: string,
+    @Param("addressId") addressId: string,
+    @Body(new ZodBody(addressCrateDeliveryPayloadSchema)) payload: AddressCrateDeliveryPayload,
+  ): Promise<void> {
+    await this.commands.execute<SetDeliveryCrateByStaffCommand, void>(
+      new SetDeliveryCrateByStaffCommand(companyId, addressId, payload.crate),
     );
   }
 

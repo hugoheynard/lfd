@@ -49,6 +49,7 @@ function bookWith(depositAllowed: boolean): DeliveryAddressBook {
         specs: withSlotList(payload().specs, null),
         depositAllowed,
         doorstepRule: null,
+        crateDelivery: null,
         parking: null,
         createdAt: CREATED,
         archivedAt: null,

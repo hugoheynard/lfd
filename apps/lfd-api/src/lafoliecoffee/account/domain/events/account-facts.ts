@@ -113,6 +113,7 @@ export const ACCOUNT_FACTS = {
    * rapporter sans qu'on demande à personne — « qui l'a réglé » doit répondre.
    */
   deliveryDoorstepRuleSet: "company.delivery_doorstep_rule_set",
+  deliveryCrateSet: "company.delivery_crate_set",
   /**
    * La porte ou le stationnement d'une adresse, corrigé par le bureau depuis
    * une suggestion des livraisons (`gps-y-aller-et-position.md`, §6).

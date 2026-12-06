@@ -985,6 +985,20 @@ export type {
   AddressDoorstepRuleView,
 } from "./delivery-doorstep-rule.js";
 export {
+  CRATE_PICKUP_DAYS,
+  DEFAULT_CRATE_PICKUP_DAY,
+  CRATE_PICKUP_TIME_PATTERN,
+  cratePickupDaySchema,
+  crateDeliverySchema,
+  addressCrateDeliveryPayloadSchema,
+} from "./delivery-crate.js";
+export type {
+  CratePickupDay,
+  CrateDelivery,
+  AddressCrateDeliveryPayload,
+  AddressCrateDeliveryView,
+} from "./delivery-crate.js";
+export {
   STOP_DECISION_OUTCOMES,
   STOP_DECISION_SOURCES,
   STOP_DECISION_PERMISSION,

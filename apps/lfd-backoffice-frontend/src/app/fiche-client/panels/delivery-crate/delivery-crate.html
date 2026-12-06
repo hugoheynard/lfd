@@ -1,0 +1,55 @@
+<div class="crate">
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Lecture de la récupération de contenant…" />
+    }
+    @case ('error') {
+      <fold-callout variant="alert" data-crate-error>
+        La récupération de contenant de cette adresse n’a pas pu être lue.
+      </fold-callout>
+    }
+    @case ('ready') {
+      <fold-checkbox
+        label="Récupération de contenant"
+        hint="La marchandise est laissée dans un contenant, que l’on vient récupérer."
+        [checked]="enabled()"
+        [disabled]="!canEdit() || saving()"
+        (checkedChange)="toggle($event)"
+        data-crate-enabled
+      />
+      @if (enabled()) {
+        <div class="row">
+          <fold-time
+            label="Heure de récupération"
+            required
+            [(value)]="pickupTime"
+            [disabled]="!canEdit() || saving()"
+            data-crate-time
+          />
+          <fold-listbox
+            label="Jour de récupération"
+            [options]="dayOptions"
+            [value]="pickupDay()"
+            [disabled]="!canEdit() || saving()"
+            (selectionChange)="pickupDay.set($event)"
+            data-crate-day
+          />
+        </div>
+        @if (canEdit()) {
+          <button
+            foldButton
+            type="button"
+            [disabled]="!timeValid() || !dirty() || saving()"
+            (click)="save()"
+            data-crate-save
+          >
+            Enregistrer
+          </button>
+        }
+      }
+    }
+  }
+  @if (refusal(); as refusal) {
+    <fold-callout variant="alert" data-crate-refusal>{{ refusal }}</fold-callout>
+  }
+</div>

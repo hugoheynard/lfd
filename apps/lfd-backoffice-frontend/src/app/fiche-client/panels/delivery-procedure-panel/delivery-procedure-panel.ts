@@ -12,6 +12,7 @@ import {
 import { DeliveryProcedureEditor } from '@lfd/b2b-ui/company';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
+import { DeliveryCrate } from '../delivery-crate/delivery-crate';
 import { DeliveryDoorstepRule } from '../delivery-doorstep-rule/delivery-doorstep-rule';
 
 /** Charge d'ouverture : l'adresse, et de quoi prévenir la fiche que son compteur a bougé. */
@@ -54,6 +55,7 @@ export interface AdminDeliveryProcedurePanelData {
     FoldPanelFooterComponent,
     FoldButtonComponent,
     FoldEmptyStateComponent,
+    DeliveryCrate,
     DeliveryDoorstepRule,
     DeliveryProcedureEditor,
   ],
