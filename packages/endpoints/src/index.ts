@@ -148,17 +148,15 @@ export const PROD_FRONT_ORIGINS = {
   // ⚠️ La règle qui en sort : cette valeur ne s'écrit JAMAIS avant d'avoir lu
   // l'adresse que Cloudflare a réellement attribuée.
   b2bFront: "https://lfc-ecommerce.pages.dev",
-  // 🔴 BASCULE EN COURS (2026-08-20) : le projet Pages passe de `lfc-b2b-admin`
-  // à `lfd-backoffice`. Cloudflare ne RENOMME pas un projet — le workflow en
-  // crée un neuf et l'ancien continue de servir — d'où une période où les DEUX
-  // origines existent, et où les deux doivent être autorisées.
+  // Le domaine propre du back-office, branché sur le projet Pages
+  // `lfd-backoffice` par un CNAME à la racine (décidé par Hugo le 2026-12-06 :
+  // c'est l'adresse officielle). Les liens des e-mails du staff, la sonde de la
+  // Santé et l'app iOS la lisent.
   //
-  // ⚠️ Cette valeur est une PRÉDICTION tant que le premier déploiement n'a pas
-  // eu lieu : si `lfd-backoffice` est déjà pris, Cloudflare suffixe le
-  // sous-domaine EN SILENCE — c'est ce qui a donné `lfc-b2b-eu7` et une panne
-  // que personne n'a vue. À confirmer contre le journal du workflow, puis à
-  // corriger ici, AVANT de supprimer l'ancien projet.
-  b2bAdminFront: "https://lfd-backoffice.pages.dev",
+  // ⚠️ Auth0 : ce domaine doit figurer dans les URL de rappel ET les origines
+  // web autorisées de l'application du back-office — oublié, la connexion
+  // échoue au retour.
+  b2bAdminFront: "https://lfd-backoffice.com",
   pimFront: "https://lfc-pim.pages.dev",
 } as const;
 
@@ -208,18 +206,12 @@ const LEGACY_B2B_ADMIN_FRONT = "https://lfc-b2b-admin.pages.dev";
 export const ZONE_CLIENT_FRONT = "https://lafoliecoffee.info";
 
 /**
- * Le domaine propre du back-office (Hugo, 2026-09-29), branché sur le projet
- * Pages `lfd-backoffice` par un CNAME à la racine. Il REJOINT
- * `PROD_FRONT_ORIGINS.b2bAdminFront` le temps de la bascule : les deux
- * adresses servent le même projet, et des onglets restent ouverts sur
- * l'ancienne. Quand Cloudflare Access le protège et que `pages.dev` est
- * redirigé, c'est lui qui deviendra `b2bAdminFront`.
- *
- * ⚠️ Auth0 : ce domaine doit figurer dans les URL de rappel ET les origines
- * web autorisées de l'application du back-office — oublié, la connexion
- * échoue au retour.
+ * L'adresse `pages.dev` du projet Pages `lfd-backoffice`. Elle sert le même
+ * back-office que `PROD_FRONT_ORIGINS.b2bAdminFront` et reste autorisée tant
+ * que des onglets et des liens anciens y mènent. À retirer quand Cloudflare la
+ * redirigera vers le domaine propre.
  */
-export const BACKOFFICE_DOMAIN_FRONT = "https://lfd-backoffice.com";
+const BACKOFFICE_PAGES_FRONT = "https://lfd-backoffice.pages.dev";
 
 /**
  * Origines CORS autorisées **en prod**. Une seule liste, pour la même raison
@@ -229,7 +221,7 @@ export const BACKOFFICE_DOMAIN_FRONT = "https://lfd-backoffice.com";
 export const PROD_CORS_ORIGINS: string[] = [
   PROD_FRONT_ORIGINS.b2bFront,
   PROD_FRONT_ORIGINS.b2bAdminFront,
-  BACKOFFICE_DOMAIN_FRONT,
+  BACKOFFICE_PAGES_FRONT,
   PROD_FRONT_ORIGINS.pimFront,
   LEGACY_B2B_FRONT,
   LEGACY_B2B_ADMIN_FRONT,
