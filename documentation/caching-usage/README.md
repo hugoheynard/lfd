@@ -45,6 +45,7 @@ flowchart LR
 | [`les-lecteurs-de-la-societe.md`](les-lecteurs-de-la-societe.md)                     | 🟡 suivi, 2026-12-05  | qui lit `companies`, qui passe par la mémoire, et ce qui débloquerait les autres ; les secondaires notés au fil de l'eau                                                                        |
 | [`plan-la-societe-en-memoire.md`](plan-la-societe-en-memoire.md)                     | 📐 plan, 2026-12-05   | la société gardée en mémoire sous une estampille tenue par la base : `companies` est 16,7 % des requêtes SQL ; contredit par `vitruve`                                                          |
 | [`plan-les-numeros-de-journee.md`](plan-les-numeros-de-journee.md)                   | 📐 plan, 2026-12-05   | les numéros de journée sans lecture : l'estampille générique verrouillerait les journaux ; un signal sans ligne est recommandé, décision de Hugo attendue                                       |
+| [`plan-la-memoire-de-requete.md`](plan-la-memoire-de-requete.md)                     | 📐 plan, 2026-12-06   | la même question au même lecteur, lue une seule fois par requête : ~4 000 lectures par jour, dont la fiche commande (encaissement relu cinq fois)                                               |
 
 Les petits restes : [`../todos/todo-cache-restes.md`](../todos/todo-cache-restes.md).
 Ailleurs, à lire avec :
