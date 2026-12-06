@@ -198,3 +198,41 @@ describe("InvoicingCalendar.payerPeriodStartContaining — la période d'un sold
     );
   });
 });
+
+/**
+ * Le calendrier retient ce qu'il a répondu (la vue par clôture le questionne
+ * bon par bon) : une réponse retenue doit être celle d'un calendrier neuf, et
+ * l'appelant ne peut pas la corrompre en modifiant la date rendue.
+ */
+describe("InvoicingCalendar — ce qu'il retient", () => {
+  const fresh = (): InvoicingCalendar =>
+    InvoicingCalendar.of(defaultModes(), [WEEKLY_SINCE_AUGUST]);
+
+  it("répond la même chose la seconde fois qu'un calendrier neuf la première", () => {
+    const remembering = fresh();
+    // Deux passes : la seconde lit ce que la première a retenu.
+    for (let pass = 0; pass < 2; pass += 1) {
+      for (const instant of probes()) {
+        const neuf = fresh();
+        for (const payer of ["c_week", "c_other"]) {
+          expect(remembering.closesFor(payer, instant)).toBe(neuf.closesFor(payer, instant));
+        }
+        expect(remembering.closureAfter(instant)).toEqual(neuf.closureAfter(instant));
+      }
+    }
+  });
+
+  it("une date rendue, modifiée par l'appelant, ne change pas la réponse suivante", () => {
+    const calendar = fresh();
+    const closesAt = paris("2026-10-01");
+    const first = calendar.payerPeriodOf("c_week", closesAt);
+    first.startsAt.setTime(0);
+    const after = calendar.closureAfter(closesAt);
+    after.setTime(0);
+
+    expect(calendar.payerPeriodOf("c_week", closesAt)).toEqual(
+      fresh().payerPeriodOf("c_week", closesAt),
+    );
+    expect(calendar.closureAfter(closesAt)).toEqual(fresh().closureAfter(closesAt));
+  });
+});

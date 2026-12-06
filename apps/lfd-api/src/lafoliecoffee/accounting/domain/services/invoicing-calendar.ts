@@ -34,9 +34,21 @@ import {
  * (`ClosureSequence`) : une seule suite de clôtures pour la facture et pour
  * ce qui l'encaisse.
  *
- * Pur et immuable.
+ * Pur et immuable. Il retient ce qu'il a déjà répondu (`closesFor`,
+ * `payerPeriodOf`, `closureAfter`) : la vue par clôture le questionne bon par
+ * bon, et la réponse ne dépend que du payeur et de l'instant. Chaque réponse
+ * parcourt les suites et convertit des dates à l'heure de Paris ; sans cette
+ * mémoire, 2 000 bons sur 6 clôtures coûtaient 800 ms (banc du 2026-12-06,
+ * `plan-pointage-rapide.md`). Immuable, il ne peut rien retenir de faux.
  */
 export class InvoicingCalendar implements ClosureSequence {
+  /** Les réponses déjà calculées, par question : la clé dit la suite et l'instant. */
+  private readonly remembered = {
+    closesFor: new Map<string, boolean>(),
+    periodStart: new Map<string, number>(),
+    closureAfter: new Map<number, number>(),
+  };
+
   private constructor(
     private readonly byDefault: RhythmTimeline,
     private readonly payers: ReadonlyMap<string, PayerTimeline>,
@@ -71,12 +83,30 @@ export class InvoicingCalendar implements ClosureSequence {
    */
   closesFor(payerCompanyId: string, instant: Date): boolean {
     const payer = this.payers.get(payerCompanyId);
-    return payer === undefined ? closesAt(instant, this.byDefault) : knownClosesAt(instant, payer);
+    return remember(
+      this.remembered.closesFor,
+      `${this.suiteKeyOf(payerCompanyId)}|${String(instant.getTime())}`,
+      () =>
+        payer === undefined ? closesAt(instant, this.byDefault) : knownClosesAt(instant, payer),
+    );
   }
 
   /** La période d'un payeur close à `closesAt` : `[sa clôture précédente réelle, closesAt[`. */
   payerPeriodOf(payerCompanyId: string, closesAt: Date): BillingCycle {
-    return { startsAt: previousClosureOf(closesAt, this.timelineOf(payerCompanyId)), closesAt };
+    const startsAt = remember(
+      this.remembered.periodStart,
+      `${this.suiteKeyOf(payerCompanyId)}|${String(closesAt.getTime())}`,
+      () => previousClosureOf(closesAt, this.timelineOf(payerCompanyId)).getTime(),
+    );
+    return { startsAt: new Date(startsAt), closesAt };
+  }
+
+  /**
+   * La suite qu'un payeur suit, comme clé de mémoire : la sienne, ou le
+   * mensuel partagé par tous ceux qui n'ont rien choisi.
+   */
+  private suiteKeyOf(payerCompanyId: string): string {
+    return this.payers.has(payerCompanyId) ? `payer:${payerCompanyId}` : "default";
   }
 
   /**
@@ -162,7 +192,9 @@ export class InvoicingCalendar implements ClosureSequence {
   /** La prochaine clôture du calendrier, strictement après `instant`. */
   closureAfter(instant: Date): Date {
     return new Date(
-      Math.min(...this.sources().map((source) => knownClosureAfter(instant, source).getTime())),
+      remember(this.remembered.closureAfter, instant.getTime(), () =>
+        Math.min(...this.sources().map((source) => knownClosureAfter(instant, source).getTime())),
+      ),
     );
   }
 
@@ -257,4 +289,19 @@ function knownClosureAtOrBefore(now: Date, source: ClosureSource): Date {
     cursor = previousClosureOf(cursor, source);
   }
   return cursor;
+}
+
+/**
+ * La réponse déjà donnée à cette clé, ou celle que `compute` calcule — retenue.
+ * Les dates se retiennent en millisecondes : un `Date` rendu tel quel pourrait
+ * être modifié par l'appelant, et la mémoire avec lui.
+ */
+function remember<K, V>(memory: Map<K, V>, key: K, compute: () => V): V {
+  const known = memory.get(key);
+  if (known !== undefined) {
+    return known;
+  }
+  const value = compute();
+  memory.set(key, value);
+  return value;
 }

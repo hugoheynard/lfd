@@ -18,8 +18,10 @@ import {
   type PayerInvoicePlan,
 } from "../../../domain/services/monthly-invoicing.js";
 import {
+  cycleDaysOf,
   parisDay,
-  pendingOrderIsInCycle,
+  pendingDayIsInCycle,
+  type CycleDays,
   type InvoicingProgress,
 } from "../../../domain/services/pending-order-cycle.js";
 import { splitForPeriodQuotes } from "../../../domain/services/period-quote-split.js";
@@ -125,14 +127,27 @@ function pendingGroups(
   closesAt: Date,
 ): readonly BoardGroup[] {
   const { calendar, progress, follows } = facts;
+  // Le cycle d'un payeur à cette clôture, ses bornes lues une fois : la
+  // réponse ne dépend que du payeur, pas du bon (`null` : il n'y clôt pas).
+  const cycles = new Map<string, CycleDays | null>();
+  const cycleOf = (payerId: string): CycleDays | null => {
+    if (!cycles.has(payerId)) {
+      cycles.set(
+        payerId,
+        calendar.closesFor(payerId, closesAt)
+          ? cycleDaysOf(calendar.payerPeriodOf(payerId, closesAt))
+          : null,
+      );
+    }
+    return cycles.get(payerId) ?? null;
+  };
   const pending = orders.filter((row) => {
-    const payerId = billedPayerOf(row.order, follows);
     const day = row.settledOn ?? row.order.receivedOn;
-    return (
-      day !== null &&
-      calendar.closesFor(payerId, closesAt) &&
-      pendingOrderIsInCycle(day, calendar.payerPeriodOf(payerId, closesAt), progress)
-    );
+    if (day === null) {
+      return false;
+    }
+    const cycle = cycleOf(billedPayerOf(row.order, follows));
+    return cycle !== null && pendingDayIsInCycle(day, cycle, progress);
   });
   const context = facts.contextAt(closesAt);
   const issued = issuedKeysAt(facts.outcomes, closesAt);

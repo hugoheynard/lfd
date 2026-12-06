@@ -60,10 +60,39 @@ export function pendingOrderIsInCycle(
   cycle: BillingCycle,
   progress: InvoicingProgress,
 ): boolean {
-  if (deliveredDay >= parisDay(cycle.closesAt)) {
+  return pendingDayIsInCycle(deliveredDay, cycleDaysOf(cycle), progress);
+}
+
+/** Un cycle, avec ses bornes déjà lues à l'heure de Paris. */
+export interface CycleDays {
+  readonly cycle: BillingCycle;
+  /** `parisDay(cycle.startsAt)`. */
+  readonly startsOn: string;
+  /** `parisDay(cycle.closesAt)`. */
+  readonly closesOn: string;
+}
+
+/** Lit les deux bornes d'un cycle à l'heure de Paris, une fois. */
+export function cycleDaysOf(cycle: BillingCycle): CycleDays {
+  return { cycle, startsOn: parisDay(cycle.startsAt), closesOn: parisDay(cycle.closesAt) };
+}
+
+/**
+ * {@link pendingOrderIsInCycle}, sur un cycle dont les bornes sont déjà lues :
+ * la vue par clôture pose la question pour chaque bon d'un même payeur, et
+ * relire les bornes à chaque bon en faisait l'essentiel du coût (banc du
+ * 2026-12-06, `plan-pointage-rapide.md`). La règle est la même.
+ */
+export function pendingDayIsInCycle(
+  deliveredDay: string,
+  days: CycleDays,
+  progress: InvoicingProgress,
+): boolean {
+  const { cycle } = days;
+  if (deliveredDay >= days.closesOn) {
     return false;
   }
-  const natural = deliveredDay >= parisDay(cycle.startsAt);
+  const natural = deliveredDay >= days.startsOn;
   if (progress.floorDay === null || deliveredDay < progress.floorDay) {
     return natural;
   }

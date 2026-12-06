@@ -158,6 +158,36 @@ Serveur (`apps/lfd-api/src/lafoliecoffee/accounting/adjustments/`) :
   l'interface de Sentry, pas dans le code : à faire par Hugo, ou sur son
   accord.
 
+### 2.2 bis Le calcul refaisait la même chose — corrigé le 2026-12-06
+
+✅ Bâti. Hugo l'a fait remarquer : même sur 36 jours, le calcul aurait dû être
+rapide. Un banc local (hors dépôt, aux fabriques du test du tableau : 2 000
+bons, 60 payeurs dont un tiers à la semaine, 6 clôtures) prenait **800 ms**.
+Le profil CPU l'a dit : `pendingGroups` posait au calendrier, **pour chaque
+bon**, deux questions qui ne dépendent que du payeur et de la clôture
+(`closesFor`, `payerPeriodOf`), puis relisait les bornes de la période à
+l'heure de Paris (`pendingOrderIsInCycle` → `parisDay`). Au fond, `partsOf`
+(`formatToParts`) faisait l'essentiel du temps.
+
+- `InvoicingCalendar` retient ce qu'il a répondu (`closesFor`,
+  `payerPeriodOf`, `closureAfter`) : il est immuable, une réponse retenue ne
+  peut pas devenir fausse. Les dates se retiennent en millisecondes, pour
+  qu'un appelant ne puisse pas corrompre la mémoire.
+- `pendingDayIsInCycle` prend un cycle aux bornes déjà lues (`cycleDaysOf`) ;
+  `pendingOrderIsInCycle` garde sa signature et délègue. Le tableau lit le
+  cycle d'un payeur une fois par clôture.
+
+Mesure, premier calcul (chaque requête a son calendrier) : **829 ms → 38 ms**
+à 2 000 bons, 60 ms à 5 000 bons et 120 payeurs. Le budget d'appels ORM ne
+change pas (aucune lecture en moins). Les tests du domaine (2 945) et les e2e
+du pointage, du budget et de l'émission passent sans modification.
+
+**Ce que ça change au plan.** Le lot 1 (ne chiffrer que les payeurs du jour)
+n'est plus nécessaire pour le calcul : il ne se fera que si Sentry montre
+encore `pointage.board.compute` au-dessus de quelques dizaines de
+millisecondes. Le reste du temps de `/day` est dans les lectures en base
+(lot 2).
+
 ### 2.3 Lot 1 — un périmètre avant de chiffrer (règle 1)
 
 `closureBoard` reçoit un **périmètre** facultatif :
