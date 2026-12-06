@@ -35,6 +35,8 @@ import { classify } from "./classify.mjs";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const CONTRACTS_SRC = realpathSync(join(ROOT, "packages/contracts/src"));
 const OUTPUT = join(ROOT, "dev-toolbox/contracts-split/audiences.json");
+/** Les contrats qu'aucun front n'importe, rangés par l'audience de leur route. */
+const ROUTE_AUDIENCES = join(ROOT, "dev-toolbox/contracts-split/route-audiences.json");
 
 /**
  * Les lecteurs, et l'audience qu'ils portent. `b2b-ui` et `catalog-ui` sont
@@ -180,6 +182,12 @@ function measure() {
     unresolved.push(...missed);
     files.forEach((f) => add(readers, f, reader.audiences));
     entries.forEach((f) => add(entryReaders, f, reader.audiences));
+  }
+  const routes = JSON.parse(readFileSync(ROUTE_AUDIENCES, "utf8"));
+  for (const [file, { audiences }] of Object.entries(routes)) {
+    if (file.startsWith("$")) continue;
+    if (!graph[file]) unresolved.push(`route-audiences.json nomme un fichier absent : ${file}`);
+    add(readers, join(ROOT, file), audiences);
   }
   return { audiences: classify(graph, readers, entryReaders), unresolved };
 }

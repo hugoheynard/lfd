@@ -1,0 +1,31 @@
+{
+  "$comment": "Contrats qu'aucun front n'importe, mais qui décrivent une route servie : leur audience est celle de la route, pas « l'API seule ». Les rapatrier dans l'API graverait l'écart — le front ne pourrait plus jamais typer ce qu'il envoie. Lu par audiences.mjs comme un lecteur direct (la lecture se propage à leurs imports). Relevé le 2026-12-06, décidé par Hugo le même jour.",
+  "packages/contracts/src/billing-cycle.ts": {
+    "audiences": ["backoffice"],
+    "route": "GET /admin/accounting/billing-cycle/current — appelée par comptabilite-dashboard.service.ts"
+  },
+  "packages/contracts/src/my-invoices-archive.ts": {
+    "audiences": ["shop"],
+    "route": "GET /companies/:companyId/invoices.zip — appelée par la page « mes factures » de la boutique"
+  },
+  "packages/contracts/src/order-alerts-query.ts": {
+    "audiences": ["backoffice"],
+    "route": "GET /admin/alerts — la liste des commandes du back-office"
+  },
+  "packages/contracts/src/order-packing.ts": {
+    "audiences": ["backoffice"],
+    "route": "admin-production.controller.ts — le colisage du back-office"
+  },
+  "packages/contracts/src/order-preflight.ts": {
+    "audiences": ["shop"],
+    "route": "POST /orders/preflight — route du client ; aucun front ne l'appelle encore"
+  },
+  "packages/contracts/src/pay-link.ts": {
+    "audiences": ["shop"],
+    "route": "POST /pay-links/view et /intent — appelées par pay-link.gateway.ts de la boutique"
+  },
+  "packages/contracts/src/product-audience.ts": {
+    "audiences": ["shop", "backoffice"],
+    "route": "POST /shop/audience (la boutique) et GET /admin/product-audience (l'équipe)"
+  }
+}
