@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import {
   CUSTOMER_CANCELLATION_MAX_HOURS_BEFORE,
-  type CustomerCancellationSettingsPatch,
   type CustomerCancellationSettingsView,
   type CustomerCancellationStage,
 } from '@lfd/contracts';
+import { type CustomerCancellationSettingsPatch } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,

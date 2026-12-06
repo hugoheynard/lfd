@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { formatMillicents } from '@lfd/b2b-ui/order';
-import type { PromotionDecimalsView } from '@lfd/contracts';
+import type { PromotionDecimalsView } from '@lfd/backoffice-contracts';
 import { FoldCalloutComponent } from 'fold-ng';
 
 /**

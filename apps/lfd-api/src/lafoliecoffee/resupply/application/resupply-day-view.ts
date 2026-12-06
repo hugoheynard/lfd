@@ -1,4 +1,4 @@
-import type { ResupplyDayToProduceView } from "@lfd/contracts";
+import type { ResupplyDayToProduceView } from "@lfd/backoffice-contracts";
 
 import { resupplyTotals } from "../domain/resupply-totals.js";
 import type { PlacedSiteResupplySnapshot } from "../domain/site-resupply.js";

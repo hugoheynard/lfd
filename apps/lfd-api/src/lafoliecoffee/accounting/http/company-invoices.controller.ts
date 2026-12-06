@@ -1,11 +1,11 @@
+import { type IssuedInvoiceView } from "@lfd/contracts";
 import {
   myInvoicesArchiveQuerySchema,
   myInvoicesQuerySchema,
-  type IssuedInvoiceView,
   type MyInvoicesArchiveQuery,
   type MyInvoicesQuery,
   type MyIssuedInvoicesView,
-} from "@lfd/contracts";
+} from "@lfd/shop-contracts";
 import { Controller, Get, Param, Query, Res, StreamableFile } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 import type { Response } from "express";

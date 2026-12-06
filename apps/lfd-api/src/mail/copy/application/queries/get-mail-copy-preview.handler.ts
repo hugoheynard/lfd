@@ -1,4 +1,4 @@
-import type { MailCopyPreviewView } from "@lfd/contracts";
+import type { MailCopyPreviewView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { MailCopyAdminReader } from "../../domain/ports/mail-copy-admin.reader.js";

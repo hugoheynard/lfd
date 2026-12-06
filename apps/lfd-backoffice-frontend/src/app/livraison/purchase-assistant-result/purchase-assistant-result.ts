@@ -3,7 +3,7 @@ import type {
   CargoFloorPayload,
   PurchaseAssistantFormat,
   PurchaseAssistantFormatView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import {
   FoldBadgeComponent,
   FoldCardComponent,

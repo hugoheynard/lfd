@@ -1,4 +1,7 @@
-import type { ProductionGroupingEntryView, ProductionGroupingView } from '@lfd/contracts';
+import type {
+  ProductionGroupingEntryView,
+  ProductionGroupingView,
+} from '@lfd/backoffice-contracts';
 
 /**
  * **Le filtre par poste des réassorts du fournil** (plan

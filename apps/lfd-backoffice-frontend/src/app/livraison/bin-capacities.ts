@@ -4,7 +4,7 @@ import {
   type BinCapacityView,
   type BinProductView,
   type BinTypeView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 /**
  * **La grille des contenances** — bacs × produits, la logique pure de l'écran

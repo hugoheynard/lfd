@@ -1,10 +1,10 @@
+import { type GuestOrderCancellationView } from "@lfd/contracts";
 import {
   type GuestCancellationConfirmPayload,
   guestCancellationConfirmPayloadSchema,
   type GuestCancellationViewPayload,
   guestCancellationViewPayloadSchema,
-  type GuestOrderCancellationView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Header, HttpCode, HttpStatus, Post } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 import { Throttle } from "@nestjs/throttler";

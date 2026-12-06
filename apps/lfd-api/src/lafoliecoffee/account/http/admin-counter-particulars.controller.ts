@@ -1,11 +1,11 @@
+import { type CreatedIdResponse } from "@lfd/contracts";
 import {
   counterParticularCreatePayloadSchema,
   counterParticularSearchQuerySchema,
   type CounterParticularCard,
   type CounterParticularCreatePayload,
   type CounterParticularSearchQuery,
-  type CreatedIdResponse,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, HttpStatus, Post, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

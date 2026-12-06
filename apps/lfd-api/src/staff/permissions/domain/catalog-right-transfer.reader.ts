@@ -1,4 +1,4 @@
-import type { RoleGrants, StaffAction, StaffOverrideEffect } from "@lfd/contracts";
+import type { RoleGrants, StaffAction, StaffOverrideEffect } from "@lfd/backoffice-contracts";
 
 import type { CatalogRightResource } from "./catalog-right-resources.js";
 

@@ -17,7 +17,7 @@ import type {
   SavedResupplyTemplateResponse,
   SiteResuppliesView,
   SiteResupplyDraftView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { Clock } from "../src/platform/time/clock.js";

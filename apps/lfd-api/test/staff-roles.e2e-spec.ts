@@ -22,7 +22,7 @@ import {
   staffRoleSchema,
   type StaffResource,
   type StaffRole,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { bootstrapE2e, type E2eContext } from "./e2e-harness.js";

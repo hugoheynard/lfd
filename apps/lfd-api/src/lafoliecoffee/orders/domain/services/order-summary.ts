@@ -1,7 +1,7 @@
+import { type FulfillmentMethod, type PaymentStatus, type VatShareView } from "@lfd/contracts";
 import {
   type CompanyOrderAuthorView,
   type CompanyOrderSummaryView,
-  type FulfillmentMethod,
   ORDER_SUMMARY_MAX_ORDERS,
   type OrderSummaryBottomView,
   type OrderSummaryCompanyView,
@@ -11,9 +11,7 @@ import {
   type OrderSummaryOrderView,
   type OrderSummaryProductView,
   type OrderSummaryTableView,
-  type PaymentStatus,
-  type VatShareView,
-} from "@lfd/contracts";
+} from "@lfd/shop-contracts";
 import type { SaleUnit } from "@lfd/money";
 
 import {

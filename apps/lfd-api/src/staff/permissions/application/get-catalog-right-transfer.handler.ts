@@ -1,5 +1,5 @@
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
-import type { CatalogRightTransferView } from "@lfd/contracts";
+import type { CatalogRightTransferView } from "@lfd/backoffice-contracts";
 
 import { assessCatalogRightTransfer } from "../domain/catalog-right-transfer.js";
 import { CatalogRightTransferReader } from "../domain/catalog-right-transfer.reader.js";

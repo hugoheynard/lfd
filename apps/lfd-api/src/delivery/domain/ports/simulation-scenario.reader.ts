@@ -1,4 +1,4 @@
-import type { DeliverySimulationScenarioSummaryView } from "@lfd/contracts";
+import type { DeliverySimulationScenarioSummaryView } from "@lfd/backoffice-contracts";
 
 import type { SimulationScenarioContent } from "../entities/simulation-scenario.js";
 

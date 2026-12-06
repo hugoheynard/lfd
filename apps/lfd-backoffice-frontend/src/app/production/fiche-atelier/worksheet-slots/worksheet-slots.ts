@@ -9,7 +9,7 @@ import {
   type FoldMeterTone,
 } from 'fold-ng';
 
-import type { WorkshopLine } from '@lfd/contracts';
+import type { WorkshopLine } from '@lfd/backoffice-contracts';
 
 import { type LineGestures, lineGestures } from '../rules/workshop-line-gestures';
 import { beforeLabel, type DeadlineSlot, type SlotRow, slots } from '../rules/workshop-deadlines';

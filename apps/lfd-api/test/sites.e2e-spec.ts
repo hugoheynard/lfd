@@ -5,13 +5,8 @@
  * couleurs libres (vert / rouge / rose refusés), l'archivage, et ce que le
  * client voit encore — les seuls sites actifs qui remettent.
  */
-import type {
-  CreatedPickupResponse,
-  AudiencePickupAddressView,
-  RoleGrant,
-  SitePaletteView,
-  SiteView,
-} from "@lfd/contracts";
+import type { CreatedPickupResponse, AudiencePickupAddressView } from "@lfd/contracts";
+import type { RoleGrant, SitePaletteView, SiteView } from "@lfd/backoffice-contracts";
 
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
 import { bootstrapE2e, E2E_STAFF_SUB, jsonBody, type E2eContext } from "./e2e-harness.js";

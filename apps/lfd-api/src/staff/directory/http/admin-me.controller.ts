@@ -2,7 +2,7 @@ import {
   staffNavPreferencesPatchSchema,
   type StaffMeView,
   type StaffNavPreferencesPatch,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, Patch } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

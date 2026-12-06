@@ -1,4 +1,4 @@
-import type { PurchaseTablePayload } from "@lfd/contracts";
+import type { PurchaseTablePayload } from "@lfd/backoffice-contracts";
 
 /**
  * **Croiser des véhicules et des formats de bacs** (bibliothèque d'achat,

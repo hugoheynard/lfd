@@ -3,9 +3,9 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { FoldDropdownItemComponent } from 'fold-ng';
+import type { DeliveryIncidentView } from '@lfd/contracts';
 import type {
   DeliveryDayArrestView,
-  DeliveryIncidentView,
   DeliveryPlacementSuggestionsView,
   DeliveryRoundDriverView,
   DeliveryRoundProposalView,
@@ -14,7 +14,7 @@ import type {
   DeliveryRunSheetView,
   StaffPermission,
   VehicleView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 

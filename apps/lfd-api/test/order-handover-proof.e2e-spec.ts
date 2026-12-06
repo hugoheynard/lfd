@@ -8,7 +8,7 @@
  * `delivery_proofs:read` tient la porte (`b2b_orders:read` jusqu'au 2026-10-02).
  */
 import { CommandBus } from "@nestjs/cqrs";
-import type { OrderHandoverProofResponse } from "@lfd/contracts";
+import type { OrderHandoverProofResponse } from "@lfd/backoffice-contracts";
 import type request from "supertest";
 import type { Response } from "supertest";
 

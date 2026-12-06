@@ -13,7 +13,7 @@
  * posée par l'écran Promotions, ouverte assez tôt pour couvrir la passation
  * (trois jours avant le service du mois dernier). Aucune date absolue.
  */
-import type { CycleStatementView, UnpaidTransferInvoicesView } from "@lfd/contracts";
+import type { CycleStatementView, UnpaidTransferInvoicesView } from "@lfd/backoffice-contracts";
 
 import { PricingMaterialsCache } from "../src/lafoliecoffee/pricing/infrastructure/pricing-materials.cache.js";
 import { FIRST_KEY, record, today } from "./bank-transfer-scene.js";

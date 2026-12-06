@@ -11,7 +11,7 @@ import type {
   DevSeedReport,
   MyDeliveryRoundsView,
   MyDeliveryRoundView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { CardProviders } from "../src/payment/card/domain/ports/card-providers.js";
 import { bootstrapE2e, E2E_STAFF_ID, jsonBody, type E2eContext } from "./e2e-harness.js";

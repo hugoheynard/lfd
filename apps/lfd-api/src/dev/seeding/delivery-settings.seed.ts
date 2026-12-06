@@ -1,4 +1,4 @@
-import type { DeliveryRoutingSettingsPayload } from "@lfd/contracts";
+import type { DeliveryRoutingSettingsPayload } from "@lfd/backoffice-contracts";
 
 import { SetRoutingSettingsCommand } from "../../delivery/application/commands/set-routing-settings.command.js";
 import { ROUTING_SETTINGS_KEY } from "../../delivery/infrastructure/routing-settings.key.js";

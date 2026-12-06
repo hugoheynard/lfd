@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import type { RedirectFunction } from '@angular/router';
-import type { StaffPermission } from '@lfd/contracts';
+import type { StaffPermission } from '@lfd/backoffice-contracts';
 import type { FoldViewNavItem } from 'fold-ng';
 
 import { PermissionsStore } from '../../auth/permissions.store';

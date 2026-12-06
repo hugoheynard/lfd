@@ -1,4 +1,4 @@
-import type { BundleChoiceCandidateView } from "@lfd/contracts";
+import type { BundleChoiceCandidateView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { BundleChoiceSearch } from "../../domain/ports/bundle-choice.search.js";

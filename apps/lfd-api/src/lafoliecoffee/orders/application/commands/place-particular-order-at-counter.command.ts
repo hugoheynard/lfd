@@ -1,4 +1,4 @@
-import type { CounterParticularOrderPayload } from "@lfd/contracts";
+import type { CounterParticularOrderPayload } from "@lfd/backoffice-contracts";
 
 /**
  * L'équipe du comptoir **note la commande d'un particulier**, à régler à la

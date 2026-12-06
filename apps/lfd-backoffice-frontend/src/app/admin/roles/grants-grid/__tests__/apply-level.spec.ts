@@ -1,4 +1,4 @@
-import { staffResourceSchema, type RoleGrant } from '@lfd/contracts';
+import { staffResourceSchema, type RoleGrant } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { applyLevel, levelOf } from '../apply-level';

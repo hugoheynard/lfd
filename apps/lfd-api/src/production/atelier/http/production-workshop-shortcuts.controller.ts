@@ -1,4 +1,4 @@
-import type { WorkshopShortcutsView } from "@lfd/contracts";
+import type { WorkshopShortcutsView } from "@lfd/backoffice-contracts";
 import { Controller, Get } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 

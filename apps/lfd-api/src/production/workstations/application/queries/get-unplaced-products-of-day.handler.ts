@@ -1,4 +1,4 @@
-import type { UnplacedProductsOfDayView } from "@lfd/contracts";
+import type { UnplacedProductsOfDayView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import {

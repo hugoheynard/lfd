@@ -1,4 +1,4 @@
-import type { ReservedVisibility } from "@lfd/contracts";
+import type { ReservedVisibility } from "@lfd/backoffice-contracts";
 
 /**
  * Règle ce que voient les pros non réservataires d'un article réservé :

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { instantToLocal, type ShopTillOrdersReportView } from '@lfd/contracts';
+import { instantToLocal } from '@lfd/contracts';
+import { type ShopTillOrdersReportView } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,

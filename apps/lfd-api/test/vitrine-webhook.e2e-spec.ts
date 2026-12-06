@@ -31,7 +31,7 @@ import type {
   VitrineDeliveryView,
   VitrineSubscriberView,
   VitrineTextsView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { verifyVitrineSignature } from "../src/lafoliecoffee/vitrine/domain/services/vitrine-signature.js";
 import {

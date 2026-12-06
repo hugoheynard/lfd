@@ -1,4 +1,4 @@
-import type { DeliveryKeptRoundReason } from "@lfd/contracts";
+import type { DeliveryKeptRoundReason } from "@lfd/backoffice-contracts";
 
 import type { DeliveryOrderFacts } from "../channels/commerce/index.js";
 import { activeOnDay } from "../domain/entities/vehicle.js";

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { FoldBadgeComponent, FoldEmptyStateComponent } from 'fold-ng';
-import type { LeadScoreView, PlayType } from '@lfd/contracts';
+import type { LeadScoreView, PlayType } from '@lfd/backoffice-contracts';
 
 /** Ton fold d'un badge — la file se lit à la couleur avant de se lire au texte. */
 type BadgeVariant = 'neutral' | 'accent' | 'info' | 'warning' | 'alert' | 'success';

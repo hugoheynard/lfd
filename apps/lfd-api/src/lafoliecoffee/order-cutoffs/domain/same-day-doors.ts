@@ -8,4 +8,4 @@ export {
   sameDayOpenTo,
   type SameDayDoor,
   type SameDayDoorSettings,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";

@@ -5,7 +5,7 @@ import type {
   BinTypesView,
   DeliveryRoutingSettingsPayload,
   DeliveryRoutingSettingsView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { FoldListboxComponent, FoldNumberInputComponent } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 

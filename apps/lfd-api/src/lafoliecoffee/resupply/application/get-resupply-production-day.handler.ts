@@ -1,4 +1,4 @@
-import type { ResupplyProductionDayView } from "@lfd/contracts";
+import type { ResupplyProductionDayView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { ClosedPlansReader } from "../../../production/channels/commerce/index.js";

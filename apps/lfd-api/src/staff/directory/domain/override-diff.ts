@@ -1,4 +1,8 @@
-import { staffPermission, type StaffOverride, type StaffPermission } from "@lfd/contracts";
+import {
+  staffPermission,
+  type StaffOverride,
+  type StaffPermission,
+} from "@lfd/backoffice-contracts";
 
 /**
  * Ce qu'une édition fait **réellement** aux dérogations d'une personne,

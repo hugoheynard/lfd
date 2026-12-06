@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import type { LegalEntityView } from '@lfd/contracts';
 import type {
   CollectionBatchView,
   CollectionExclusionView,
   CollectionPreviewView,
   CollectionProcedureStepKeyView,
   CollectionProcedureView,
-  LegalEntityView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldBackLinkComponent,

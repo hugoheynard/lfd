@@ -1,4 +1,4 @@
-import type { CustomerNudgeTraceView, CustomerNudgesView } from "@lfd/contracts";
+import type { CustomerNudgeTraceView, CustomerNudgesView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import {

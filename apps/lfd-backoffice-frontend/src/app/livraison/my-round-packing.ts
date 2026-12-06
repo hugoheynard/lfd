@@ -3,7 +3,7 @@ import type {
   MyDeliverySheetLineView,
   MyDeliveryStopPacking,
   MyDeliveryStopView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import type { FoldBadgeVariant } from 'fold-ng';
 
 /**

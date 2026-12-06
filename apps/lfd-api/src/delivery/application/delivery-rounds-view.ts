@@ -5,7 +5,7 @@ import type {
   DeliveryRoundStopSignal,
   DeliveryRoundStopView,
   DeliveryRoundView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import type { DeliveryOrderFacts, DeliveryOrderRef } from "../channels/commerce/index.js";
 import { activeOnDay } from "../domain/entities/vehicle.js";

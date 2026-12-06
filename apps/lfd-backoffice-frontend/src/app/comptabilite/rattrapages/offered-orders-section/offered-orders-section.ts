@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { PointageOfferedOrderView } from '@lfd/contracts';
+import type { PointageOfferedOrderView } from '@lfd/backoffice-contracts';
 import {
   FoldBadgeComponent,
   FoldDataTableCellDirective,

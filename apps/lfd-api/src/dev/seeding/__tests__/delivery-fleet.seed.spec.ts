@@ -1,4 +1,4 @@
-import type { VehiclePayload } from "@lfd/contracts";
+import type { VehiclePayload } from "@lfd/backoffice-contracts";
 
 import { Vehicle } from "../../../delivery/domain/entities/vehicle.js";
 import { placeStacks } from "../../../delivery/domain/services/floor/place-stacks.js";

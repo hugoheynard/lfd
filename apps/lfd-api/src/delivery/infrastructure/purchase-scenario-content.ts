@@ -1,4 +1,4 @@
-import { purchaseScenarioContentSchema } from "@lfd/contracts";
+import { purchaseScenarioContentSchema } from "@lfd/backoffice-contracts";
 
 import type { PurchaseScenarioStoredContent } from "../domain/entities/purchase-scenario.js";
 import { BIN_GAP_MAX_CM, BIN_GAP_MIN_CM } from "../domain/value-objects/bin-gap.js";

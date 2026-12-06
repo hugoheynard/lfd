@@ -7,14 +7,14 @@
  * archivé (nommé, jamais une 500), les faits relus en base, et les droits du
  * simulateur relus en base (B-D6).
  */
+import type { CreatedIdResponse } from "@lfd/contracts";
 import type {
-  CreatedIdResponse,
   PurchaseScenariosView,
   PurchaseScenarioView,
   PurchaseTableView,
   SavePurchaseScenarioPayload,
-} from "@lfd/contracts";
-import { checkJournalFact } from "@lfd/contracts/journal-facts";
+} from "@lfd/backoffice-contracts";
+import { checkJournalFact } from "@lfd/backoffice-contracts/journal-facts";
 
 import { ADMIN_VERIFIER_OVERRIDE, admin } from "./delivery-rounds-scene.js";
 import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";

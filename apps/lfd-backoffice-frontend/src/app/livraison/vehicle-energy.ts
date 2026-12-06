@@ -1,5 +1,5 @@
-import { VEHICLE_ENERGIES } from '@lfd/contracts';
-import type { VehicleEnergy } from '@lfd/contracts';
+import { VEHICLE_ENERGIES } from '@lfd/backoffice-contracts';
+import type { VehicleEnergy } from '@lfd/backoffice-contracts';
 
 /**
  * **Les mots de l'énergie d'un véhicule** — sortis de `vehicle-load.ts`, qui

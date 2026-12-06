@@ -1,4 +1,4 @@
-import type { DeliveryPackingLineView } from "@lfd/contracts";
+import type { DeliveryPackingLineView } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import {

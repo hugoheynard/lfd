@@ -1,4 +1,7 @@
-import { MADE_TO_ORDER_MAX_PERIOD_DAYS, type MadeToOrderByClientView } from "@lfd/contracts";
+import {
+  MADE_TO_ORDER_MAX_PERIOD_DAYS,
+  type MadeToOrderByClientView,
+} from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { MadeToOrderPeriod } from "../../domain/made-to-order/made-to-order-period.js";

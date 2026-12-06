@@ -1,4 +1,4 @@
-import type { SubAccountNoticeKind } from "@lfd/contracts";
+import type { SubAccountNoticeKind } from "@lfd/backoffice-contracts";
 
 import type { CompanyRole } from "../../../account/domain/value-objects/company-role.js";
 

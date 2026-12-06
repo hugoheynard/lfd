@@ -5,7 +5,7 @@ import {
   SIMULATION_MAX_STOPS,
   SIMULATION_MAX_VEHICLES,
   SIMULATION_MIN_STOP_MINUTES,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import type { ScenarioDraft, SettingsDraft, StopDraft } from './delivery-simulator';
 import { type GpsPoint, parseGps } from './simulator-gps';

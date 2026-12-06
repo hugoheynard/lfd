@@ -1,4 +1,7 @@
-import { supplementDraftPayloadSchema, type SupplementDraftPayload } from "@lfd/contracts";
+import {
+  supplementDraftPayloadSchema,
+  type SupplementDraftPayload,
+} from "@lfd/backoffice-contracts";
 
 import type { GestureDocument } from "../../domain/entities/adjustment-proposal.js";
 import { AdjustmentDraftForm, compactDocument } from "./adjustment-draft-form.js";

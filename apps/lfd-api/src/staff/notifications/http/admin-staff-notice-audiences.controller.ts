@@ -2,7 +2,7 @@ import {
   setStaffNoticeAudiencePayloadSchema,
   type SetStaffNoticeAudiencePayload,
   type StaffNoticeAudiencesView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Put } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { ProductionDayResupply } from '@lfd/contracts';
+import type { ProductionDayResupply } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { BonReassort } from './bon-reassort';

@@ -1,10 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import {
-  companyDisplayName,
-  type CounterCustomerCard,
-  type OrderDraftSummaryView,
-} from '@lfd/contracts';
+import { companyDisplayName, type OrderDraftSummaryView } from '@lfd/contracts';
+import { type CounterCustomerCard } from '@lfd/backoffice-contracts';
 import {
   FoldBackLinkComponent,
   FoldBadgeComponent,

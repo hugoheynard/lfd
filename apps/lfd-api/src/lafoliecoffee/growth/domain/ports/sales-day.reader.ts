@@ -1,4 +1,4 @@
-import type { CompanyContactMode } from "@lfd/contracts";
+import type { CompanyContactMode } from "@lfd/backoffice-contracts";
 
 import type { SalesChannel } from "../sales-oversight.js";
 import type { ParisDay } from "../sales-today.js";

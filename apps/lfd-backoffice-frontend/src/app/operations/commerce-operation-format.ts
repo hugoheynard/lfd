@@ -3,7 +3,7 @@ import type {
   CommerceOperationShopDisplay,
   CommerceOperationState,
   CommerceOperationView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import type { FoldBadgeVariant, FoldSelectOption } from 'fold-ng';
 

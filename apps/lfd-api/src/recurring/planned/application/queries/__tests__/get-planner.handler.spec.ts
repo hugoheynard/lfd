@@ -1,4 +1,4 @@
-import type { PlannedColumnView } from "@lfd/contracts";
+import type { PlannedColumnView } from "@lfd/shop-contracts";
 
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import { FixedStanding } from "../../../../occurrence/application/__tests__/recurring-doubles.js";

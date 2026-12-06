@@ -10,7 +10,7 @@ import {
   departDeliveryRoundPayloadSchema,
   type LoadDeliveryBinPayload,
   loadDeliveryBinPayloadSchema,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 import { z } from "zod";

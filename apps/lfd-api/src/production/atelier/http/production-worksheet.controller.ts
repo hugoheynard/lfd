@@ -11,7 +11,7 @@ import {
   reportWorkshopProblemSchema,
   workshopBatchIdSchema,
   workshopBatchRefSchema,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

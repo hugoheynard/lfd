@@ -1,9 +1,9 @@
+import type { FulfillmentMethod } from "@lfd/contracts";
 import type {
   CompanyOrderAuthorView,
-  FulfillmentMethod,
   OrderSummaryBottomView,
   OrderSummaryOrdersPretaxView,
-} from "@lfd/contracts";
+} from "@lfd/shop-contracts";
 
 import { weekdayShortDate } from "../../../../platform/pdf/paper-pdf-kit.js";
 

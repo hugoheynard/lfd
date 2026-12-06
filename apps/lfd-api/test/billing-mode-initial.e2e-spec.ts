@@ -7,11 +7,8 @@
  * résolue en base, sans `b2b_accounting:write` ; le 409 nommé ; le rejeu
  * identique qui ne réécrit rien.
  */
-import type {
-  BillingModeEntityView,
-  InitialPayerBillingModeView,
-  StaffResource,
-} from "@lfd/contracts";
+import type { BillingModeEntityView, InitialPayerBillingModeView } from "@lfd/contracts";
+import type { StaffResource } from "@lfd/backoffice-contracts";
 
 import { daysAgo, jsonBody } from "./e2e-harness.js";
 import { createCompany } from "./factories.js";

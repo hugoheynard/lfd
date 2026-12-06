@@ -3,7 +3,8 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { PhotoCardViewer, type PhotoCardViewerData } from '@lfd/b2b-ui/photo-cards';
-import type { ClientNoteView, CustomerSheetView, StaffPermission } from '@lfd/contracts';
+import type { CustomerSheetView } from '@lfd/contracts';
+import type { ClientNoteView, StaffPermission } from '@lfd/backoffice-contracts';
 import { FoldPanelHostService, FoldPanelRef, provideFoldInlineConfirmLabels } from 'fold-ng';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 

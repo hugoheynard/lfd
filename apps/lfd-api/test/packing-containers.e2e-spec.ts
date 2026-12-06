@@ -12,11 +12,11 @@
 import { randomUUID } from "node:crypto";
 
 import type {
-  DeliveryBinDetailView,
   OpenedPackingContainer,
   PackingSheet as PackingSheetView,
   ProductionPackingView,
 } from "@lfd/contracts";
+import type { DeliveryBinDetailView } from "@lfd/backoffice-contracts";
 
 import { PackingSheet } from "../src/packing/domain/entities/packing-sheet.js";
 import { PackingSheetRepository } from "../src/packing/domain/ports/packing-sheet.repository.js";

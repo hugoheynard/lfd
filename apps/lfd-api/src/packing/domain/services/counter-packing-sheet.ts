@@ -1,4 +1,4 @@
-import type { CounterPackingSheetView } from "@lfd/contracts";
+import type { CounterPackingSheetView } from "@lfd/backoffice-contracts";
 
 import type { CounterPackingSheetSource } from "../ports/counter-packing-sheet.reader.js";
 import { awaitingOf } from "./packing-board.js";

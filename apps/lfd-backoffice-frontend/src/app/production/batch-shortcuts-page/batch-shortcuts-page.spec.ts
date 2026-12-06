@@ -1,5 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import type { BatchShortcutsSettingsView, ProductionContainerView } from '@lfd/contracts';
+import type {
+  BatchShortcutsSettingsView,
+  ProductionContainerView,
+} from '@lfd/backoffice-contracts';
 import { FoldPanelHostService } from 'fold-ng';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 

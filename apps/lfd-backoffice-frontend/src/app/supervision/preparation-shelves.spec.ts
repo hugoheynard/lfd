@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import type { ProductionWorksheetView, WorkshopGroup, WorkshopLine } from '@lfd/contracts';
+import type {
+  ProductionWorksheetView,
+  WorkshopGroup,
+  WorkshopLine,
+} from '@lfd/backoffice-contracts';
 
 import {
   ALL_SHELVES,

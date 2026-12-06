@@ -1,4 +1,4 @@
-import type { StaffPermission } from "@lfd/contracts";
+import type { StaffPermission } from "@lfd/backoffice-contracts";
 import { Injectable, Logger } from "@nestjs/common";
 
 import { BackgroundWork } from "../../../platform/events/background-work.js";

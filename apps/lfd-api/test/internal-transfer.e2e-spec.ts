@@ -12,12 +12,8 @@
  * Frontières doublées, en plus de la signature staff : la carte routière
  * (OSRM n'est pas lancé en e2e) et le trajet du transfert (T0).
  */
-import type {
-  DayInternalTransfersView,
-  DeliveryLoadingRoundView,
-  DeliveryRoundsDayView,
-  InternalTransferManifestView,
-} from "@lfd/contracts";
+import type { DayInternalTransfersView, InternalTransferManifestView } from "@lfd/contracts";
+import type { DeliveryLoadingRoundView, DeliveryRoundsDayView } from "@lfd/backoffice-contracts";
 
 import {
   RoadTravelTimeReader,

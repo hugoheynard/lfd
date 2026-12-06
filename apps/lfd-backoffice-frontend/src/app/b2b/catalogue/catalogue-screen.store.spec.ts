@@ -5,7 +5,7 @@ import type {
   CatalogScreenView,
   PublishedCellCounts,
   PublishedEntryView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { CatalogueScreenStore } from './catalogue-screen.store';

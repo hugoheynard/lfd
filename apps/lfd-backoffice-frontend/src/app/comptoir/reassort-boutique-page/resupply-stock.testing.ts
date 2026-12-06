@@ -8,7 +8,7 @@ import type {
   SkippedResupplyTemplateLine,
   StockAlertLevel,
   StockAlertView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { parisToday } from '../../shared/paris-today';
 

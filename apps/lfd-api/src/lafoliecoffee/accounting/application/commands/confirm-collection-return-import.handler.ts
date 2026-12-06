@@ -1,4 +1,4 @@
-import type { CollectionReturnImportResultView } from "@lfd/contracts";
+import type { CollectionReturnImportResultView } from "@lfd/backoffice-contracts";
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";

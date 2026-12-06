@@ -5,7 +5,7 @@ import type {
   BillingRhythmKind,
   InitialPayerBillingModeView,
 } from '@lfd/contracts';
-import type { StaffPermission } from '@lfd/contracts';
+import type { StaffPermission } from '@lfd/backoffice-contracts';
 import { FoldListboxComponent } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 

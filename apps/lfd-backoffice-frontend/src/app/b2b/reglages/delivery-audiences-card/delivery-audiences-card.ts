@@ -8,11 +8,8 @@ import {
   output,
   signal,
 } from '@angular/core';
-import type {
-  CustomerAudience,
-  DeliveryAvailabilityPatch,
-  DeliveryAvailabilityView,
-} from '@lfd/contracts';
+import type { CustomerAudience, DeliveryAvailabilityView } from '@lfd/contracts';
+import type { DeliveryAvailabilityPatch } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,

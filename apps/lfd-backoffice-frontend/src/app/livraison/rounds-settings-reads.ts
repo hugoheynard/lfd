@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import type { DeliveryDriverView, VehicleView } from '@lfd/contracts';
+import type { DeliveryDriverView, VehicleView } from '@lfd/backoffice-contracts';
 import type { FoldSelectOption } from 'fold-ng';
 
 import type { MapDeparture } from './delivery-map/delivery-map';

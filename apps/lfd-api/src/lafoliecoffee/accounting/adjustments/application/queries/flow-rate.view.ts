@@ -3,7 +3,7 @@ import type {
   FlowRateDetailView,
   FlowRateView,
   FlowRateWeekView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import type {
   FlowGestureCount,

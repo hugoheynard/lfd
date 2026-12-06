@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { SendReserveToShopPayload } from '@lfd/contracts';
+import type { SendReserveToShopPayload } from '@lfd/backoffice-contracts';
 import { By } from '@angular/platform-browser';
 import { FoldListboxComponent, FoldPanelRef } from 'fold-ng';
 import { describe, expect, it } from 'vitest';

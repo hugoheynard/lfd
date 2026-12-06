@@ -6,7 +6,7 @@ import {
   type StaffRole,
   type StaffStatus,
   type StaffUserPayload,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Test } from "@nestjs/testing";
 
 import { AppConfig } from "../../../../platform/config/app-config.js";

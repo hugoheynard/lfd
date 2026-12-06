@@ -4,7 +4,7 @@ import type {
   DeliveryLoadingPlanStepView,
   DeliveryLoadingPlanVolumeView,
   DeliveryLoadingRoundView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import type { FoldMeterTone } from 'fold-ng';
 
 import { halfLabel } from './delivery-loading';

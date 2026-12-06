@@ -1,9 +1,9 @@
+import { instantToLocal } from "@lfd/contracts";
 import {
-  instantToLocal,
   type DaySupervisionView,
   type LateOrder,
   type ShortfallAwaitingDecision,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { OrderPackingStateReader } from "../../../../packing/channels/commerce/index.js";

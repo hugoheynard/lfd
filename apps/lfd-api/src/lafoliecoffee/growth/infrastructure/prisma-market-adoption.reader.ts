@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import type { MarketAdoptionView } from "@lfd/contracts";
+import type { MarketAdoptionView } from "@lfd/backoffice-contracts";
 
 import type { AddressKind } from "../../../platform/database/client/client.js";
 

@@ -1,6 +1,6 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import type { QualityCheckView, RenderQualityCheckPayload } from '@lfd/contracts';
+import type { QualityCheckView, RenderQualityCheckPayload } from '@lfd/backoffice-contracts';
 import { FoldFileDropzoneComponent, FoldPanelRef } from 'fold-ng';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 

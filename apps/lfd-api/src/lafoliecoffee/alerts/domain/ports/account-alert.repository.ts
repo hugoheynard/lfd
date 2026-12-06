@@ -1,4 +1,4 @@
-import type { AccountAlertView } from "@lfd/contracts";
+import type { AccountAlertView } from "@lfd/backoffice-contracts";
 
 import type { AlertDraft } from "../evaluate-order.js";
 

@@ -12,7 +12,11 @@
  * - la route de l'écran et celle des lignes rendent le numéro courant, et le
  *   sur mesure n'y entre que sous son droit.
  */
-import type { CatalogScreenRowsView, CatalogScreenView, VersionsView } from "@lfd/contracts";
+import type {
+  CatalogScreenRowsView,
+  CatalogScreenView,
+  VersionsView,
+} from "@lfd/backoffice-contracts";
 import { millicentsFromCents } from "@lfd/money";
 import { CATALOG_SNAPSHOT_VERSION, type CatalogSnapshot } from "@lfd/catalog-sync";
 import type request from "supertest";

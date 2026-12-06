@@ -1,5 +1,5 @@
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
-import type { OrderMetricsView } from "@lfd/contracts";
+import type { OrderMetricsView } from "@lfd/backoffice-contracts";
 
 import { OrderMetricsReader } from "../../domain/ports/order-metrics.reader.js";
 import { GetOrderMetricsQuery } from "./get-order-metrics.query.js";

@@ -1,9 +1,5 @@
-import {
-  contentLocales,
-  type ContentLocale,
-  type ShopFeaturedAudience,
-  type ShopFeaturedView,
-} from "@lfd/contracts";
+import { contentLocales, type ContentLocale } from "@lfd/contracts";
+import { type ShopFeaturedAudience, type ShopFeaturedView } from "@lfd/shop-contracts";
 import { Controller, Get, Query, Res } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 import { Throttle } from "@nestjs/throttler";

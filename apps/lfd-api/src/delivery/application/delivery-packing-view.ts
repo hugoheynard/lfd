@@ -4,7 +4,7 @@ import type {
   DeliveryPackingLineView,
   DeliveryPackingShareCandidateView,
   DeliveryPackingUnplacedView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import type { DeliveryOrderFacts } from "../channels/commerce/index.js";
 import type {

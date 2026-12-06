@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { clockTimeSchema, type OrderCutoffSettingsView } from '@lfd/contracts';
+import { clockTimeSchema } from '@lfd/contracts';
+import { type OrderCutoffSettingsView } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldBadgeComponent,

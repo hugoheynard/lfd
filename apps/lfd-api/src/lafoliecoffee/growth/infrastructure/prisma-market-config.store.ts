@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import type { MarketConfigView, MarketZoneCount } from "@lfd/contracts";
+import type { MarketConfigView, MarketZoneCount } from "@lfd/backoffice-contracts";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { MarketConfigStore } from "../domain/ports/market-config.store.js";

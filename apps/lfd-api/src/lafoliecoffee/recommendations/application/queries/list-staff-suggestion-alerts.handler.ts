@@ -1,9 +1,8 @@
+import { instantToLocal, type StaffSuggestionReader } from "@lfd/contracts";
 import {
-  instantToLocal,
   type StaffSuggestionAlertsView,
-  type StaffSuggestionReader,
   type StaffSuggestionRuleAlert,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { Clock } from "../../../../platform/time/clock.js";

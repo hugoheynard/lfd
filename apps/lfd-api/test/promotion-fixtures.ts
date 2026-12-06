@@ -9,7 +9,7 @@
  * Les données de test viennent du geste, jamais d'un `INSERT` qui
  * contournerait l'agrégat (CLAUDE.md § 5).
  */
-import type { PromotionTermsPayload } from "@lfd/contracts";
+import type { PromotionTermsPayload } from "@lfd/backoffice-contracts";
 
 import { daysAgo, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { INTENT_KEY, freshIntent } from "./intent-key.js";

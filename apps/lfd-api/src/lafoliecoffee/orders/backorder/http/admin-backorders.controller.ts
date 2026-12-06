@@ -7,12 +7,14 @@ import {
   type AdminBackorderParticularPlacedResponse,
   type AdminBackorderQuoteBody,
   adminBackorderQuoteBodySchema,
-  type AdminOrderEstimateView,
   type AdminPlacedOrderResponse,
-  hasStaffPermission,
   isParticularBackorderBody,
-  type StaffPermission,
 } from "@lfd/contracts";
+import {
+  type AdminOrderEstimateView,
+  hasStaffPermission,
+  type StaffPermission,
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

@@ -1,4 +1,4 @@
-import type { ActivityQuery } from "@lfd/contracts";
+import type { ActivityQuery } from "@lfd/backoffice-contracts";
 
 /** Query : une page du journal d'activité, filtrée. */
 export class ReadActivityJournalQuery {

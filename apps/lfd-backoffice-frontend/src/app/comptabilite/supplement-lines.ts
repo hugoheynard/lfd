@@ -2,10 +2,9 @@ import type {
   CatalogItemView,
   DeliveredSupplementReasonCode,
   OrderSaleUnit,
-  SupplementDraftLinePayload,
-  SupplementDraftPayload,
   SupplementLinesPayload,
 } from '@lfd/contracts';
+import type { SupplementDraftLinePayload, SupplementDraftPayload } from '@lfd/backoffice-contracts';
 import type { FoldSelectOption } from 'fold-ng';
 
 /**

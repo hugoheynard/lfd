@@ -1,14 +1,16 @@
 import {
+  MANDATE_STATUS_LABELS,
+  SEPA_SCHEME_LABELS,
+  BILLING_RHYTHM_KIND_LABELS,
+} from '@lfd/contracts';
+import {
   COLLECTION_RETURN_KIND_LABELS,
   FREE_CHARGE_NATURES,
   COLLECTION_RETURN_RESOLUTION_LABELS,
   COLLECTION_RETURN_SOURCE_LABELS,
-  MANDATE_STATUS_LABELS,
   ORDER_COLLECTION_STATE_LABELS,
-  SEPA_SCHEME_LABELS,
-  BILLING_RHYTHM_KIND_LABELS,
   TEST_SEQUENCE_LABELS,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { domain, type ValueFamily } from './value-domain';
 

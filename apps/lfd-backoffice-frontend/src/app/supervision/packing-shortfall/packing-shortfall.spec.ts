@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { ShortfallAwaitingDecision, StaffPermission } from '@lfd/contracts';
+import type { ShortfallAwaitingDecision, StaffPermission } from '@lfd/backoffice-contracts';
 import { describe, expect, it, vi } from 'vitest';
 
 import { PermissionsStore } from '../../auth/permissions.store';

@@ -13,7 +13,7 @@ import {
   placeSiteResupplySchema,
   type ResupplyArticleView,
   type ResupplyUsedNamesView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import {
   Body,
   Controller,

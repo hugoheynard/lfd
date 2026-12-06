@@ -18,15 +18,16 @@ import {
   foldToday,
   type FoldCalendarDate,
 } from 'fold-ng';
+import type { AppointmentView } from '@lfd/contracts';
 import type {
-  AppointmentView,
   GrowthStatsView,
   LeadScoreView,
   OrderMetricsView,
   PortfolioMetricsView,
   ProductionForecastView,
-} from '@lfd/contracts';
-import type { CockpitHandoversView, SupportRequestView } from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
+import type { SupportRequestView } from '@lfd/contracts';
+import type { CockpitHandoversView } from '@lfd/backoffice-contracts';
 
 import type { AdminCompany } from '../../comptes-clients/admin-company';
 import { NotifyService } from '../../notify.service';

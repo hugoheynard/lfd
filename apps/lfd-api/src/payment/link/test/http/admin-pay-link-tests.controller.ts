@@ -4,7 +4,7 @@ import {
   createPayLinkTestPayloadSchema,
   type PayLinkTestRecipient,
   type PayLinkTestView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, Post } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

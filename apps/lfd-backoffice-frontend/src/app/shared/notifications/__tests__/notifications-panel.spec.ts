@@ -3,7 +3,7 @@ import { provideRouter } from '@angular/router';
 import { FoldPanelRef } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 
-import type { StaffNotificationsSummary, StaffNotificationView } from '@lfd/contracts';
+import type { StaffNotificationsSummary, StaffNotificationView } from '@lfd/backoffice-contracts';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { MyStaffNotificationsService } from '../my-staff-notifications.service';

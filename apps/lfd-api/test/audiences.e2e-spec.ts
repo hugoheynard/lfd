@@ -12,7 +12,8 @@
  * Les commandes passent par le vrai chemin (plan T, 2026-10-25), antidatées
  * à hier matin ; les montants attendus sont relus sur la commande passée.
  */
-import { addDays, instantToLocal, localToInstant, type AudiencesView } from "@lfd/contracts";
+import { addDays, instantToLocal, localToInstant } from "@lfd/contracts";
+import { type AudiencesView } from "@lfd/backoffice-contracts";
 
 import { CardProviders } from "../src/payment/card/domain/ports/card-providers.js";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";

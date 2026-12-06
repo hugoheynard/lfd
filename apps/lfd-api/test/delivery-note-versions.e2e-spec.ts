@@ -14,7 +14,8 @@
  */
 import { Buffer } from "node:buffer";
 
-import type { ActivityEventView, AdminDeliveryNoteView, AdminOrderView } from "@lfd/contracts";
+import type { AdminOrderView } from "@lfd/contracts";
+import type { ActivityEventView, AdminDeliveryNoteView } from "@lfd/backoffice-contracts";
 import type request from "supertest";
 
 import { MAILER } from "../src/mail/templates/mailer.tokens.js";

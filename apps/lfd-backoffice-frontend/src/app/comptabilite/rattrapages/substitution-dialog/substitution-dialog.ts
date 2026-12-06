@@ -14,12 +14,11 @@ import type {
   DeliveredCorrectionLineView,
   OrderSaleUnit,
   ProposeSubstitutionPayload,
-  SubstitutionDraftPayload,
-  SubstitutionDraftView,
   SubstitutionPreviewView,
   SubstitutionPricing,
   SubstitutionReasonCode,
 } from '@lfd/contracts';
+import type { SubstitutionDraftPayload, SubstitutionDraftView } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,

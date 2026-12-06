@@ -11,11 +11,8 @@
  */
 import { randomUUID } from "node:crypto";
 
-import type {
-  DeliveryBinFreeHalvesView,
-  OpenedPackingContainer,
-  PackingSheet as PackingSheetView,
-} from "@lfd/contracts";
+import type { OpenedPackingContainer, PackingSheet as PackingSheetView } from "@lfd/contracts";
+import type { DeliveryBinFreeHalvesView } from "@lfd/backoffice-contracts";
 
 import { settleCardPayments } from "./card-payments.js";
 import { LOADING, binTypeId } from "./delivery-loading-scene.js";

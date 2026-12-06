@@ -19,7 +19,7 @@ import type {
   StockAlertLevel,
   StockAlertView,
   UnorderedReceiptLineView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,

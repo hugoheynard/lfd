@@ -4,7 +4,7 @@ import type {
   MailSendScope,
   MailSendSpace,
   MailSendState,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 /** Les critères de la liste, déjà validés dans leur forme par le contrôleur. */
 export interface MailSendCriteria {

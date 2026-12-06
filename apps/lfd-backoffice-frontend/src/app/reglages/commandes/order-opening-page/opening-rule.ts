@@ -1,4 +1,5 @@
-import type { CustomerAudience, OrderOpeningExemptionView } from '@lfd/contracts';
+import type { CustomerAudience } from '@lfd/contracts';
+import type { OrderOpeningExemptionView } from '@lfd/backoffice-contracts';
 
 /** Où en est une clientèle, pour son badge : fermée, ouverte sous date, ouverte. */
 export type OpeningState = 'closed' | 'from-date' | 'open';

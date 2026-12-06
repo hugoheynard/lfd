@@ -1,4 +1,4 @@
-import type { OrderCutoffSettingsView } from "@lfd/contracts";
+import type { OrderCutoffSettingsView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { OrderCutoffSettingsReader } from "../domain/order-cutoff-settings.reader.js";

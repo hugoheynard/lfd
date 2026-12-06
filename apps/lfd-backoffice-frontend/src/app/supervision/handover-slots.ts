@@ -1,12 +1,12 @@
 import { instantToLocal, localToInstant } from '@lfd/contracts';
 import type {
-  DaySupervisionView,
   FulfillmentMethod,
   HandoverQueueEntryView,
   OrderClientele,
   HandoverQueueRoundView,
   HandoverQueueView,
 } from '@lfd/contracts';
+import type { DaySupervisionView } from '@lfd/backoffice-contracts';
 
 import { minutesOf } from './packing-cards';
 import { clockLabel, slotTimeLabel } from './supervision-labels';

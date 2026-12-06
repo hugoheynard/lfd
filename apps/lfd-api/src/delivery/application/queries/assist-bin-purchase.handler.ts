@@ -2,7 +2,7 @@ import type {
   PurchaseAssistantFormatView,
   PurchaseAssistantRowView,
   PurchaseAssistantView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { geometryOfFormat } from "../../domain/services/floor/format-geometry.js";

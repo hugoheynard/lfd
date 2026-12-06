@@ -8,8 +8,9 @@
  * canal commerce (le vrai catalogue B2B semé), les faits relus en base, les
  * CHECK de la migration et les droits relus en base.
  */
-import type { BinCapacitiesView, BinTypesView, CreatedIdResponse } from "@lfd/contracts";
-import { checkJournalFact } from "@lfd/contracts/journal-facts";
+import type { CreatedIdResponse } from "@lfd/contracts";
+import type { BinCapacitiesView, BinTypesView } from "@lfd/backoffice-contracts";
+import { checkJournalFact } from "@lfd/backoffice-contracts/journal-facts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { CATALOG_SEED } from "./catalog-seed.js";

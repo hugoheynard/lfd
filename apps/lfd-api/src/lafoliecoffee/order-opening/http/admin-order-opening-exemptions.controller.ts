@@ -1,9 +1,9 @@
+import { type CreatedIdResponse } from "@lfd/contracts";
 import {
-  type CreatedIdResponse,
   type OrderOpeningExemptionPayload,
   orderOpeningExemptionPayloadSchema,
   type OrderOpeningExemptionView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

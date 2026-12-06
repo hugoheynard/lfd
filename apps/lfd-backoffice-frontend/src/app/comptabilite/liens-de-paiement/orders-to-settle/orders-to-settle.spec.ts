@@ -1,7 +1,7 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 
-import type { OrderAwaitingPaymentView, StaffPermission } from '@lfd/contracts';
+import type { OrderAwaitingPaymentView, StaffPermission } from '@lfd/backoffice-contracts';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { NotifyService } from '../../../notify.service';

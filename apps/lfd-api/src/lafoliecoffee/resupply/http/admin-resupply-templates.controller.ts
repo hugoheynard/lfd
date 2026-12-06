@@ -6,7 +6,7 @@ import {
   type ResupplyTemplateContentPayload,
   type ResupplyTemplateView,
   type SavedResupplyTemplateResponse,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import {
   Body,
   Controller,

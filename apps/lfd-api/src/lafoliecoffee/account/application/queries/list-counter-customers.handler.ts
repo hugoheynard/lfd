@@ -1,4 +1,4 @@
-import type { CounterCustomerCard } from "@lfd/contracts";
+import type { CounterCustomerCard } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { CounterCustomerReader } from "../../domain/ports/counter-customer.reader.js";

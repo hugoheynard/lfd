@@ -1,4 +1,4 @@
-import type { VehicleView } from "@lfd/contracts";
+import type { VehicleView } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../platform/database/prisma.service.js";

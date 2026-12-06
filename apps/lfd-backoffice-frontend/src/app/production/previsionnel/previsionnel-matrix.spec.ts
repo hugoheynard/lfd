@@ -1,4 +1,5 @@
-import type { CatalogFamilyView, CatalogItemView, ProductionForecastView } from '@lfd/contracts';
+import type { CatalogFamilyView, CatalogItemView } from '@lfd/contracts';
+import type { ProductionForecastView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { shelfGrouping } from '../__tests__/shelf-grouping-fixture';

@@ -2,8 +2,8 @@ import {
   billingAddressPayloadSchema,
   fulfillmentMethodSchema,
   fulfillmentWindowSchema,
-  type PlannedColumnView,
 } from "@lfd/contracts";
+import { type PlannedColumnView } from "@lfd/shop-contracts";
 import { z } from "zod";
 
 import { CorruptedRecordError } from "../../../platform/database/json-columns.js";

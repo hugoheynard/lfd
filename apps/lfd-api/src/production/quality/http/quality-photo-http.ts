@@ -1,4 +1,4 @@
-import { QUALITY_PHOTO_MAX_BYTES } from "@lfd/contracts";
+import { QUALITY_PHOTO_MAX_BYTES } from "@lfd/backoffice-contracts";
 import { type NestInterceptor, StreamableFile, type Type } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 

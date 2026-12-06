@@ -7,7 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { RegularAbsenteesView, RegularAbsenteeView } from '@lfd/contracts';
+import type { RegularAbsenteesView, RegularAbsenteeView } from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldDataTableCellDirective,

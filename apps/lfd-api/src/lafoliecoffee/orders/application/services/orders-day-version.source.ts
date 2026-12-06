@@ -1,4 +1,4 @@
-import type { DayJournal, StaffPermission } from "@lfd/contracts";
+import type { DayJournal, StaffPermission } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { DayVersionSource } from "../../../../platform/day-versions/day-version-source.js";

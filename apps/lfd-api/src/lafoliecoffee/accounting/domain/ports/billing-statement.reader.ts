@@ -1,4 +1,4 @@
-import type { BillingStatementView } from "@lfd/contracts";
+import type { BillingStatementView } from "@lfd/backoffice-contracts";
 
 /**
  * Port de LECTURE des **arrêtés de facturation** (plan

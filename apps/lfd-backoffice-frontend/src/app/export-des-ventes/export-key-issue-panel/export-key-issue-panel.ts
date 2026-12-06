@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { EXPORT_READER_KEY_IPS_MAX } from '@lfd/contracts';
+import { EXPORT_READER_KEY_IPS_MAX } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,

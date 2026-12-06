@@ -2,7 +2,7 @@ import type {
   CompanyOrderSummaryView,
   OrderSummaryCompanyView,
   OrderSummaryTableView,
-} from "@lfd/contracts";
+} from "@lfd/shop-contracts";
 
 import { CSV_BOM, CSV_SEPARATOR, csvEuros, csvQuoted } from "../../../../platform/csv/csv-cells.js";
 import { parisDateTime } from "../../../../platform/pdf/paper-pdf-kit.js";

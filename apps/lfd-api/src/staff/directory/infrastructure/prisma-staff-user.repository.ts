@@ -6,7 +6,7 @@ import {
   type StaffUserPayload,
   type StaffUserView,
   type UpdateStaffUserPayload,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Injectable, Logger } from "@nestjs/common";
 
 import { AppConfig } from "../../../platform/config/app-config.js";

@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import type { CounterSettingsView, CounterSettingsPayload } from '@lfd/contracts';
+import type { CounterSettingsView, CounterSettingsPayload } from '@lfd/backoffice-contracts';
 import { firstValueFrom } from 'rxjs';
 
 import { B2B_API_BASE } from '../../api/api-config';

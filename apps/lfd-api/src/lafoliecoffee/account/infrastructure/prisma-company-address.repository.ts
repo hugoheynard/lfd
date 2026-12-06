@@ -2,8 +2,8 @@ import {
   type BillingAddressPayload,
   type DeliverySpecs,
   deliverySpecsSchema,
-  doorstepRuleSchema,
 } from "@lfd/contracts";
+import { doorstepRuleSchema } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { AddressKind } from "../../../platform/database/client/client.js";

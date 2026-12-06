@@ -1,6 +1,6 @@
 import { Logger } from "@nestjs/common";
 import { EventsHandler, type IEventHandler } from "@nestjs/cqrs";
-import { staffPermission } from "@lfd/contracts";
+import { staffPermission } from "@lfd/backoffice-contracts";
 
 import { AfterCommit } from "../../../../platform/database/after-commit.js";
 import { BackgroundWork } from "../../../../platform/events/background-work.js";

@@ -1,4 +1,5 @@
-import { weekdayOf, weekdaySchema, type UsualSuggestionReason, type Weekday } from "@lfd/contracts";
+import { weekdayOf, weekdaySchema, type Weekday } from "@lfd/contracts";
+import { type UsualSuggestionReason } from "@lfd/shop-contracts";
 
 /**
  * **« Vos habituels »** (lot R1 de

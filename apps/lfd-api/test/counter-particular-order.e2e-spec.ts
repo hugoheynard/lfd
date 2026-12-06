@@ -9,12 +9,11 @@
  * société refusée par le SQL d'`account`, et le rejeu sur le vrai registre des
  * intentions. Les fenêtres sont relatives (`daysAgo`, `serviceDay`).
  */
+import type { CreatedPickupResponse, PlacedOrderResponse } from "@lfd/contracts";
 import type {
   AdminOrderEstimateView,
   CounterParticularPlacedOrderResponse,
-  CreatedPickupResponse,
-  PlacedOrderResponse,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { PricingMaterialsCache } from "../src/lafoliecoffee/pricing/infrastructure/pricing-materials.cache.js";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";

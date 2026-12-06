@@ -2,7 +2,10 @@
  * E2E de l'outil de prélèvement d'essai — **le retour bancaire** d'un essai.
  * La scène commune vit dans `collection-test-scene.ts`.
  */
-import type { CollectionReturnImportPreviewView, CollectionTestCreatedView } from "@lfd/contracts";
+import type {
+  CollectionReturnImportPreviewView,
+  CollectionTestCreatedView,
+} from "@lfd/backoffice-contracts";
 import { pain002 } from "../src/lafoliecoffee/accounting/domain/services/__tests__/bank-return-file-fixtures.js";
 import { jsonBody } from "./e2e-harness.js";
 import {

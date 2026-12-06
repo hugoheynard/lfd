@@ -1,5 +1,6 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import type { PackingDeliveryNotePrint, StaffNote, StaffPermission } from '@lfd/contracts';
+import type { PackingDeliveryNotePrint } from '@lfd/contracts';
+import type { StaffNote, StaffPermission } from '@lfd/backoffice-contracts';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PermissionsStore } from '../../auth/permissions.store';

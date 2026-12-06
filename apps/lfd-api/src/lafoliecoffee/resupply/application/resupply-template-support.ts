@@ -1,4 +1,4 @@
-import type { SavedResupplyTemplateResponse } from "@lfd/contracts";
+import type { SavedResupplyTemplateResponse } from "@lfd/backoffice-contracts";
 
 import type { ResupplyTemplate } from "../domain/resupply-template.js";
 import { ResupplyTemplateNotFoundError } from "../domain/resupply-template-errors.js";

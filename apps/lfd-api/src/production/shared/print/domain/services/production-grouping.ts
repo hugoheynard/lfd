@@ -1,14 +1,13 @@
+import { type CatalogFamilyNodeView, type CatalogFamilyView } from "@lfd/contracts";
 import {
   SHELF_LABEL_OFF_CATALOG,
   SHELF_LABEL_UNKNOWN,
   UNPLACED_GROUP_SUFFIX,
   UNSHELVED_WORKSHOP_GROUP_KEY,
   WORKSTATION_GROUP_KEY_PREFIX,
-  type CatalogFamilyNodeView,
-  type CatalogFamilyView,
   type WorkshopGroupKind,
   type WorkshopLineRole,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { rootShelvesOf, type ShelfSection } from "./root-shelves.js";
 

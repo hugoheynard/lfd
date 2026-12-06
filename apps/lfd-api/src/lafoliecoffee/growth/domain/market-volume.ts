@@ -1,4 +1,4 @@
-import type { MarketVolumeView } from "@lfd/contracts";
+import type { MarketVolumeView } from "@lfd/backoffice-contracts";
 
 /**
  * **Marché vs volume** (pur) : le marché visé (acteurs, ≈ constant sur la fenêtre) et le

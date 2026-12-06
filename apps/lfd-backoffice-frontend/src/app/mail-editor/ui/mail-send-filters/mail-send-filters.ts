@@ -8,7 +8,7 @@ import {
   type MailSendRefusalCode,
   type MailSendSpace,
   type MailSendState,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { MAIL_SPACE_LABELS } from '@lfd/mail-blocks';
 import {
   FoldButtonComponent,

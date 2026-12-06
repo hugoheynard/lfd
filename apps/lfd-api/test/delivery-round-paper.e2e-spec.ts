@@ -7,7 +7,7 @@
  */
 import { Buffer } from "node:buffer";
 
-import type { StaffRole } from "@lfd/contracts";
+import type { StaffRole } from "@lfd/backoffice-contracts";
 
 import {
   DeliveryNote,

@@ -8,7 +8,7 @@
  * code a été réécrit (surcharge du provider, le fichier n'est pas touché) —
  * c'est le déploiement d'après. Le signal apparaît, « Rétablir » le retire.
  */
-import type { MailCopyAdminView, MailCopyLocaleView } from "@lfd/contracts";
+import type { MailCopyAdminView, MailCopyLocaleView } from "@lfd/backoffice-contracts";
 
 import { MailCopyManifest } from "../src/mail/copy/domain/mail-copy-manifest.js";
 import { embeddedMailCopyManifest } from "../src/mail/copy/infrastructure/embedded-mail-copy-manifest.js";

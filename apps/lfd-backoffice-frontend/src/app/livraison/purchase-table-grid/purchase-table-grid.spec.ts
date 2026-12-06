@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { PurchaseTableCellView, PurchaseTableView } from '@lfd/contracts';
+import type { PurchaseTableCellView, PurchaseTableView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import type { PurchaseTableCriterion } from '../purchase-table';

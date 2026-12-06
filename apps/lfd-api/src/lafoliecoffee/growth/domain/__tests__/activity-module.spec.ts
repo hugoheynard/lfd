@@ -1,4 +1,4 @@
-import { JOURNAL_FACT_TYPES } from "@lfd/contracts/journal-facts";
+import { JOURNAL_FACT_TYPES } from "@lfd/backoffice-contracts/journal-facts";
 
 import { moduleOf, prefixesOf } from "../activity-module.js";
 

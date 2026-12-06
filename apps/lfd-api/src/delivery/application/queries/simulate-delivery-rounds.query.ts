@@ -1,4 +1,4 @@
-import type { DeliverySimulationPayload } from "@lfd/contracts";
+import type { DeliverySimulationPayload } from "@lfd/backoffice-contracts";
 
 /**
  * **Simuler** des tournées sur des arrêts inventés (plan de tournée, lot 9,

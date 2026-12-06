@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import type { PendingReviewView } from '@lfd/contracts';
+import type { PendingReviewView } from '@lfd/backoffice-contracts';
 import { FoldButtonComponent, FoldCalloutComponent } from 'fold-ng';
 
 import type { ShopAudience } from '../catalogue.service';

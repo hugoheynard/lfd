@@ -1,4 +1,4 @@
-import type { ProductionTrackingLevel } from "@lfd/contracts";
+import type { ProductionTrackingLevel } from "@lfd/backoffice-contracts";
 
 /** Poser le niveau de suivi du fournil et sa marge. */
 export class SetProductionTrackingCommand {

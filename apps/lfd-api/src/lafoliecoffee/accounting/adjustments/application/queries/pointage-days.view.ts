@@ -2,7 +2,7 @@ import type {
   PointageClosuresView,
   PointageClosureView,
   PointageDayStatusView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 /**
  * **La vue par jour, tirée de la vue par clôture** (`le-pointage-et-les-rattrapages.md`,

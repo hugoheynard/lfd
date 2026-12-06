@@ -1,6 +1,6 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import type { DeliveryLoadingDayView } from '@lfd/contracts';
+import type { DeliveryLoadingDayView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { DeliveryLoadingService } from '../delivery-loading.service';

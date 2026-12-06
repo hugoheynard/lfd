@@ -1,12 +1,11 @@
+import { addDays, instantToLocal } from "@lfd/contracts";
 import {
-  addDays,
   AUDIENCE_DIMENSIONS,
-  instantToLocal,
   type AudienceCell,
   type AudienceDimension,
   type AudienceSegmentation,
   type AudiencesView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { Clock } from "../../../../platform/time/clock.js";

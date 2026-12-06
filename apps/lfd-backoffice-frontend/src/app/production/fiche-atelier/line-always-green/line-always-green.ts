@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { FoldBadgeComponent, FoldButtonComponent, type FoldBadgeVariant } from 'fold-ng';
 
-import type { WorkshopLine } from '@lfd/contracts';
+import type { WorkshopLine } from '@lfd/backoffice-contracts';
 import { saleQuantityLabel } from '@lfd/b2b-ui/catalog';
 
 import { LineProblemNote } from '../line-problem-note/line-problem-note';

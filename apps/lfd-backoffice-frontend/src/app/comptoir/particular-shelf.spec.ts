@@ -1,4 +1,5 @@
-import type { CatalogItemView, CustomerShelfPriceView } from '@lfd/contracts';
+import type { CatalogItemView } from '@lfd/contracts';
+import type { CustomerShelfPriceView } from '@lfd/backoffice-contracts';
 
 import { particularShelfOf } from './particular-shelf';
 

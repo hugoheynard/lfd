@@ -1,4 +1,5 @@
-import type { CounterPackingSheetView, HandoverQueueEntryView } from '@lfd/contracts';
+import type { HandoverQueueEntryView } from '@lfd/contracts';
+import type { CounterPackingSheetView } from '@lfd/backoffice-contracts';
 import type { FoldCalloutVariant, FoldIconName } from 'fold-ng';
 
 import { clockLabel } from '../../supervision/supervision-labels';

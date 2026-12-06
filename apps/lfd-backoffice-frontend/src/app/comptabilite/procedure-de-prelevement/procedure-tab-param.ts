@@ -1,4 +1,4 @@
-import type { CollectionProcedureStepKeyView } from '@lfd/contracts';
+import type { CollectionProcedureStepKeyView } from '@lfd/backoffice-contracts';
 
 /**
  * Le paramètre `?onglet=` du détail d'une procédure : un lien venu d'ailleurs

@@ -1,10 +1,10 @@
 import { CdkDrag, type CdkDragDrop, CdkDragPlaceholder, CdkDropList } from '@angular/cdk/drag-drop';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import type { DeliveryIncidentView } from '@lfd/contracts';
 import type {
-  DeliveryIncidentView,
   DeliveryRoundTransferStopView,
   SitePaletteEntryView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import type { FoldSelectOption } from 'fold-ng';
 import {
   FoldBadgeComponent,

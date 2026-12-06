@@ -3,7 +3,7 @@ import { FoldButtonComponent, FoldCalloutComponent } from 'fold-ng';
 
 import { SaleQuantityPipe } from '../../../shared/sale-quantity/sale-quantity.pipe';
 
-import type { WorkshopDrift } from '@lfd/contracts';
+import type { WorkshopDrift } from '@lfd/backoffice-contracts';
 
 /**
  * **Le bandeau de version périmée** — ce qui est arrivé depuis le tirage.

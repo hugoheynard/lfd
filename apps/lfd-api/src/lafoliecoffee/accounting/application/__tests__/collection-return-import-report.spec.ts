@@ -1,4 +1,4 @@
-import type { ImportedReturnStatusView } from "@lfd/contracts";
+import type { ImportedReturnStatusView } from "@lfd/backoffice-contracts";
 
 import { importReportOf } from "../collection-return-import-report.js";
 import type { ClassifiedReturn } from "../collection-return-import-support.js";

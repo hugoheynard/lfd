@@ -1,5 +1,5 @@
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
-import { staffPermission } from "@lfd/contracts";
+import { staffPermission } from "@lfd/backoffice-contracts";
 import { mailLabel } from "@lfd/mail-blocks";
 
 import { Clock } from "../../../platform/time/clock.js";

@@ -1,4 +1,4 @@
-import type { EventSummaryView } from "@lfd/contracts";
+import type { EventSummaryView } from "@lfd/backoffice-contracts";
 import { instantToLocal } from "@lfd/contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 

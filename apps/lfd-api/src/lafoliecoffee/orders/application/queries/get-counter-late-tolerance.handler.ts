@@ -1,4 +1,4 @@
-import type { CounterLateToleranceView } from "@lfd/contracts";
+import type { CounterLateToleranceView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { LateToleranceReader } from "../../domain/ports/late-tolerance.reader.js";

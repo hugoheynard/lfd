@@ -3,7 +3,7 @@
  * Prouve que l'agrégat lit le journal + les leads, calcule les KPIs/entonnoirs, et
  * que la route est murée staff.
  */
-import type { GrowthStatsView } from "@lfd/contracts";
+import type { GrowthStatsView } from "@lfd/backoffice-contracts";
 
 import { CardProviders } from "../src/payment/card/domain/ports/card-providers.js";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";

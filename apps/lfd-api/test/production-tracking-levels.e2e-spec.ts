@@ -18,12 +18,9 @@
  * production (`TRACKING_LEVELS_SINCE`) est encore à venir, et aucune journée
  * de test ne serait figée.
  */
-import type {
-  CreatedIdResponse,
-  ProductionTrackingView,
-  WorkstationsPageView,
-} from "@lfd/contracts";
-import { checkJournalFact } from "@lfd/contracts/journal-facts";
+import type { CreatedIdResponse } from "@lfd/contracts";
+import type { ProductionTrackingView, WorkstationsPageView } from "@lfd/backoffice-contracts";
+import { checkJournalFact } from "@lfd/backoffice-contracts/journal-facts";
 
 import { DayTrackingLevelsFreezing } from "../src/production/atelier/application/services/day-tracking-levels-freezing.service.js";
 import { TrackingLevelsCommissioning } from "../src/production/atelier/domain/ports/tracking-levels-commissioning.js";

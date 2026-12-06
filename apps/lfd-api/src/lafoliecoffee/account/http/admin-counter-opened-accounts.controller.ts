@@ -1,4 +1,7 @@
-import type { CounterAccountConversionView, CounterOpenedAccountsView } from "@lfd/contracts";
+import type {
+  CounterAccountConversionView,
+  CounterOpenedAccountsView,
+} from "@lfd/backoffice-contracts";
 import { Controller, Get, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

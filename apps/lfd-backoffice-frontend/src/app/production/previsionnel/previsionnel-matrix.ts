@@ -1,9 +1,9 @@
+import { type OrderSaleUnit } from '@lfd/contracts';
 import {
-  type OrderSaleUnit,
   type ProductionGroupingView,
   type ProductionForecastLine,
   type ProductionForecastView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { saleQuantityLabel } from '@lfd/b2b-ui/catalog';
 
 import type { SlotState } from '../fiche-atelier/rules/workshop-deadlines';

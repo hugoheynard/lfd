@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import type { CatalogRightTransferView } from '@lfd/contracts';
+import type { CatalogRightTransferView } from '@lfd/backoffice-contracts';
 import {
   FoldBadgeComponent,
   FoldCalloutComponent,

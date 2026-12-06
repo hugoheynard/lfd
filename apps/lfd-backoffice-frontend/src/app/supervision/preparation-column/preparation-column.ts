@@ -8,7 +8,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import type { WorkshopLine } from '@lfd/contracts';
+import type { WorkshopLine } from '@lfd/backoffice-contracts';
 import { RouterLink } from '@angular/router';
 import {
   FoldBadgeComponent,

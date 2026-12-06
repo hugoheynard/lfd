@@ -1,6 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 
-import type { ProductionWorksheetView } from '@lfd/contracts';
+import type { ProductionWorksheetView } from '@lfd/backoffice-contracts';
 
 import { dayLabelOf, hourLabel, RELATIVE_DAY_LABEL } from '../../worksheet-day';
 import { WorksheetService } from '../../worksheet.service';

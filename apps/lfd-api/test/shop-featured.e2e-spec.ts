@@ -7,7 +7,7 @@
  * vitrine pro (publication, validation, audience), et elle ne laisse passer
  * AUCUN prix — un prix pro dépend de la société.
  */
-import type { ShopFeaturedView } from "@lfd/contracts";
+import type { ShopFeaturedView } from "@lfd/shop-contracts";
 
 import { InMemoryPublicShelf } from "../src/lafoliecoffee/catalog/application/__tests__/public-shelf-doubles.js";
 import { PublicShelfStateReader } from "../src/lafoliecoffee/catalog/domain/ports/public-shelf-state.reader.js";

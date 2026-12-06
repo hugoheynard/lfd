@@ -1,4 +1,4 @@
-import { RESERVED_VISIBILITIES, type ReservedVisibility } from "@lfd/contracts";
+import { RESERVED_VISIBILITIES, type ReservedVisibility } from "@lfd/backoffice-contracts";
 
 import { TechnicalError } from "../../../platform/shared/errors/app-error.js";
 

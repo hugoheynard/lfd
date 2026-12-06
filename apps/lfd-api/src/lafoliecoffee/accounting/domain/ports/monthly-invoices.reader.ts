@@ -3,7 +3,7 @@ import type {
   MonthlyInvoiceSignalView,
   MonthlyInvoiceView,
   MonthlyPeriodQuoteView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 /** Ce que l'écran lit des factures d'une période. */
 export interface MonthlyInvoicesRead {

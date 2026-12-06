@@ -5,7 +5,7 @@ import {
   type QualityCheckView,
   type QualityTargetPayload,
   type QualityVerdictCode,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import type { QualityBadge } from './quality-badges';
 import { clockLabel } from './supervision-labels';

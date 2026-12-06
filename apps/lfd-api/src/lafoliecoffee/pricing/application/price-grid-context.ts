@@ -1,4 +1,5 @@
-import { instantToLocal, localToInstant, type PriceGridQuestion } from "@lfd/contracts";
+import { instantToLocal, localToInstant } from "@lfd/contracts";
+import { type PriceGridQuestion } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { Clock } from "../../../platform/time/clock.js";

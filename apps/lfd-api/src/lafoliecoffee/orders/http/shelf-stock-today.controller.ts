@@ -1,4 +1,4 @@
-import { shelfStockTodayPickupSchema, type ShelfStockTodayView } from "@lfd/contracts";
+import { shelfStockTodayPickupSchema, type ShelfStockTodayView } from "@lfd/shop-contracts";
 import { Controller, Get, Query } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 import { Throttle } from "@nestjs/throttler";

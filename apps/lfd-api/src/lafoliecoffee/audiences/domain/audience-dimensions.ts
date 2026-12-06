@@ -1,4 +1,4 @@
-import type { AudienceDimension } from "@lfd/contracts";
+import type { AudienceDimension } from "@lfd/backoffice-contracts";
 
 import { ACTIVITY_FAMILIES, activityFamilyOf } from "./activity-families.js";
 import { LOYALTY_TIERS } from "./loyalty-tiers.js";

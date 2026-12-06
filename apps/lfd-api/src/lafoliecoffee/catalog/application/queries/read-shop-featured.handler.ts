@@ -1,4 +1,5 @@
-import type { ShopFeaturedItemView, ShopFeaturedView, ShopItemView } from "@lfd/contracts";
+import type { ShopItemView } from "@lfd/contracts";
+import type { ShopFeaturedItemView, ShopFeaturedView } from "@lfd/shop-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { Clock } from "../../../../platform/time/clock.js";

@@ -1,5 +1,5 @@
 import type { BillingAddressPayload, DeliveryAddressPayload } from "@lfd/contracts";
-import type { JournalFactType } from "@lfd/contracts/journal-facts";
+import type { JournalFactType } from "@lfd/backoffice-contracts/journal-facts";
 
 import { ACCOUNT_FACTS } from "./account-facts.js";
 import { placeOf } from "./address-place.js";

@@ -1,9 +1,9 @@
+import { type CreatedIdResponse } from "@lfd/contracts";
 import {
   type AssignDeliveryDriverPayload,
   assignDeliveryDriverPayloadSchema,
   type AssignDeliveryStopPayload,
   assignDeliveryStopPayloadSchema,
-  type CreatedIdResponse,
   type DeliveryDriversView,
   type DeliveryRoundsDayView,
   type MoveDeliveryStopPayload,
@@ -18,7 +18,7 @@ import {
   reorderDeliveryRoundPayloadSchema,
   type UnassignDeliveryDriverPayload,
   unassignDeliveryDriverPayloadSchema,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import {
   Body,
   Controller,

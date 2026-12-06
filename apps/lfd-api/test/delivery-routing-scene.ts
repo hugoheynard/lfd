@@ -13,7 +13,7 @@ import type {
   DeliveryRoundProposalView,
   DeliveryRoundTimingView,
   TimeDeliveryRoundsPayload,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import type request from "supertest";
 
 import {

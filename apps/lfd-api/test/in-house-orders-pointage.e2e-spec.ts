@@ -17,7 +17,7 @@
  *
  * Doublée : la signature du jeton (le jeton EST le `sub`).
  */
-import type { InHousePointageView } from "@lfd/contracts";
+import type { InHousePointageView } from "@lfd/backoffice-contracts";
 import { CommandBus } from "@nestjs/cqrs";
 
 import { MarkOrderFulfilledCommand } from "../src/lafoliecoffee/orders/application/commands/mark-order-fulfilled.command.js";

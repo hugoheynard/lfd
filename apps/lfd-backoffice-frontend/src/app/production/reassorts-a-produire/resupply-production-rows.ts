@@ -1,10 +1,10 @@
+import type { OrderSaleUnit } from '@lfd/contracts';
 import type {
   LiveStockAlertsView,
-  OrderSaleUnit,
   ResupplyProductionDayView,
   ResupplyTarget,
   StockAlertLevel,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 /** Une colonne de la table : un point (Labo, Village…). */
 export interface ResupplyPoint {

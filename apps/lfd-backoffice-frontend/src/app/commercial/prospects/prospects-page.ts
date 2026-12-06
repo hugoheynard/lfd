@@ -13,7 +13,7 @@ import {
   type FoldTableColumn,
   type FoldTableEmpty,
 } from 'fold-ng';
-import type { ActiveLeadStatus, LeadStatus, ProspectView } from '@lfd/contracts';
+import type { ActiveLeadStatus, LeadStatus, ProspectView } from '@lfd/backoffice-contracts';
 
 import { NotifyService } from '../../notify.service';
 import { LeadsService } from '../leads.service';

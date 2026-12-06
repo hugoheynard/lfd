@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import { PAY_LINK_TEST_DAILY_LIMIT } from "@lfd/contracts";
+import { PAY_LINK_TEST_DAILY_LIMIT } from "@lfd/backoffice-contracts";
 
 import { OpenableUnitOfWork } from "../../../../../mail/channels/requests/__tests__/recording-mail.js";
 import { RecordingStaffMemberMail } from "../../../../../mail/channels/requests/__tests__/recording-staff-member-mail.js";

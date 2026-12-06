@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import type { OpenStopsView, OpenStopView, StaffPermission } from '@lfd/contracts';
+import type { OpenStopsView, OpenStopView } from '@lfd/contracts';
+import type { StaffPermission } from '@lfd/backoffice-contracts';
 import { FoldPanelHostService } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 

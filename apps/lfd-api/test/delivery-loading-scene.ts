@@ -14,7 +14,11 @@
  * chargement, le départ et la porte. Le colisage, lui, est éprouvé par ses
  * propres suites (`packing-*.e2e-spec.ts`).
  */
-import type { BinTypesView, DeliveryLoadingRoundView, DeliveryOrderBinsView } from "@lfd/contracts";
+import type {
+  BinTypesView,
+  DeliveryLoadingRoundView,
+  DeliveryOrderBinsView,
+} from "@lfd/backoffice-contracts";
 import type request from "supertest";
 
 import { BinDesk, type DeskBin } from "../src/packing/channels/delivery/index.js";

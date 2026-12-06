@@ -1,4 +1,7 @@
-import type { CustomerCataloguePricesView, CustomerCataloguePriceView } from '@lfd/contracts';
+import type {
+  CustomerCataloguePricesView,
+  CustomerCataloguePriceView,
+} from '@lfd/backoffice-contracts';
 import { gapBp } from '@lfd/money';
 
 import { lockedLabelOf } from '../../commandes/nouvelle-commande/customer-shelf-prices';

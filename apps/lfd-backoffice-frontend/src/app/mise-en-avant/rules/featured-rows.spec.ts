@@ -1,4 +1,4 @@
-import type { CatalogAdminItemView } from '@lfd/contracts';
+import type { CatalogAdminItemView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { familiesOf, featuredCount, featuredRows, filterRows } from './featured-rows';

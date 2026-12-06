@@ -1,4 +1,4 @@
-import type { CompanyContactMode } from "@lfd/contracts";
+import type { CompanyContactMode } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";

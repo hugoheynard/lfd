@@ -1,4 +1,8 @@
-import type { MadeToOrderByClientView, MadeToOrderClient, MadeToOrderMonth } from "@lfd/contracts";
+import type {
+  MadeToOrderByClientView,
+  MadeToOrderClient,
+  MadeToOrderMonth,
+} from "@lfd/backoffice-contracts";
 
 import type { MadeToOrderClientLine } from "../ports/made-to-order-client.reader.js";
 import type { MadeToOrderMonthTally } from "../ports/made-to-order-monthly.reader.js";

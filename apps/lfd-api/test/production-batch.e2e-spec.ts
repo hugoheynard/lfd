@@ -11,12 +11,8 @@ import { randomUUID } from "node:crypto";
  * carnet, et personne ne l'aurait vu avant qu'un client change son contact
  * entre la commande et la livraison.
  */
-import type {
-  HandoverQueueView,
-  OrderHandoverView,
-  ProductionBatchView,
-  ProductionPackingView,
-} from "@lfd/contracts";
+import type { HandoverQueueView, OrderHandoverView, ProductionPackingView } from "@lfd/contracts";
+import type { ProductionBatchView } from "@lfd/backoffice-contracts";
 
 import { CustomerRole } from "../src/platform/database/client/client.js";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";

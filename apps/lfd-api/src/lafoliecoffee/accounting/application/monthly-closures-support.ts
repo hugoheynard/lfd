@@ -1,4 +1,4 @@
-import type { MonthlyClosureBatchView, MonthlyClosureView } from "@lfd/contracts";
+import type { MonthlyClosureBatchView, MonthlyClosureView } from "@lfd/backoffice-contracts";
 
 import type { ClosureBatchRead } from "../domain/ports/closure-batches.reader.js";
 import type { MonthlyInvoicesRead } from "../domain/ports/monthly-invoices.reader.js";

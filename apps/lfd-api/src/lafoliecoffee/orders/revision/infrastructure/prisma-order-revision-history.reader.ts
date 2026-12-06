@@ -5,8 +5,8 @@ import {
   orderFulfillmentSchema,
   orderSaleUnitSchema,
   type OrderRevisionChange,
-  type ReplacedCompositionView,
 } from "@lfd/contracts";
+import { type ReplacedCompositionView } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 import { z } from "zod";
 

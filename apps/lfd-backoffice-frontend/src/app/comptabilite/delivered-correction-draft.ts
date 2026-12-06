@@ -1,9 +1,8 @@
+import type { DeliveredCorrectionReasonCode, DeliveredQuantitiesPayload } from '@lfd/contracts';
 import type {
   DeliveredCorrectionDraftChange,
   DeliveredCorrectionDraftPayload,
-  DeliveredCorrectionReasonCode,
-  DeliveredQuantitiesPayload,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import type { HandedOverArticle } from './handed-over-note';
 

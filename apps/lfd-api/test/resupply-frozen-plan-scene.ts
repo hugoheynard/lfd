@@ -4,7 +4,7 @@
  * journée servie, deux heures (générale 18:00, réassort 20:00), un point et
  * un article du catalogue semé.
  */
-import type { ResupplyArticleView } from "@lfd/contracts";
+import type { ResupplyArticleView } from "@lfd/backoffice-contracts";
 import { addDays, localToInstant } from "@lfd/contracts";
 import type request from "supertest";
 

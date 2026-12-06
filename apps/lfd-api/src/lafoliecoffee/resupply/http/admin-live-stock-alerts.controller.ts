@@ -1,4 +1,4 @@
-import type { LiveStockAlertsView } from "@lfd/contracts";
+import type { LiveStockAlertsView } from "@lfd/backoffice-contracts";
 import { Controller, Get } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 

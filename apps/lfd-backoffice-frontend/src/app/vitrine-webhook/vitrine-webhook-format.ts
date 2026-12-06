@@ -4,7 +4,7 @@ import type {
   VitrineDeliveryView,
   VitrineElementKeys,
   VitrineSubscriberState,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import type { FoldBadgeVariant } from 'fold-ng';
 
 /** Les cases, dans les mots de l'équipe (plan vitrine, décision 1 du §5). */

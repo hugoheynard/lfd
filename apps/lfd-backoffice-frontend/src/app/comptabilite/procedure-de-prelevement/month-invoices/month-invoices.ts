@@ -1,12 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { instantToLocal, type BudgetCommitmentView } from '@lfd/contracts';
 import {
-  instantToLocal,
-  type BudgetCommitmentView,
   type MonthlyClosureBatchView,
   type MonthlyClosureView,
   type MonthlyInvoiceAutopilotRunView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import {
   FoldCalloutComponent,
   FoldCardComponent,

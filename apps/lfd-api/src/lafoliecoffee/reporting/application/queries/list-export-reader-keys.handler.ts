@@ -1,4 +1,4 @@
-import type { ExportReaderKeyView } from "@lfd/contracts";
+import type { ExportReaderKeyView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { ExportReaderKeyReader } from "../../domain/ports/export-reader-key.reader.js";

@@ -3,7 +3,7 @@ import {
   productionBatchQuerySchema,
   type ProductionBatchView,
   type OrderPackingView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Controller, Get, Param, Query } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 

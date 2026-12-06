@@ -23,7 +23,7 @@ import type {
   CreatedPaymentLink,
   OrderAwaitingPaymentView,
   PaymentLinkView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { PaymentLink } from "../src/lafoliecoffee/payments/domain/entities/payment-link.js";
 import { PaymentLinkRepository } from "../src/lafoliecoffee/payments/domain/ports/payment-link.repository.js";

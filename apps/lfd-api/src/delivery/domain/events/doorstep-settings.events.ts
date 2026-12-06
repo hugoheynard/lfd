@@ -1,5 +1,5 @@
-import type { DoorstepRule } from "@lfd/contracts";
-import type { JournalFactType } from "@lfd/contracts/journal-facts";
+import type { DoorstepRule } from "@lfd/backoffice-contracts";
+import type { JournalFactType } from "@lfd/backoffice-contracts/journal-facts";
 
 import type { JournalFact, JournaledEvent } from "../../../platform/journal/journal-fact.js";
 

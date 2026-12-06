@@ -1,4 +1,4 @@
-import type { VitrineItemView, VitrineNotification } from '@lfd/contracts';
+import type { VitrineItemView, VitrineNotification } from '@lfd/backoffice-contracts';
 
 import { toVitrineXml } from './vitrine-xml';
 

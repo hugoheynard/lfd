@@ -1,4 +1,4 @@
-import type { InvoiceRecapView } from "@lfd/contracts";
+import type { InvoiceRecapView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { StaffAuthorDirectory } from "../../../../staff/directory/domain/staff-author-directory.js";

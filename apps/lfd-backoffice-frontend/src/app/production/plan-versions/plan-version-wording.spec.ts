@@ -4,7 +4,7 @@ import type {
   PlanVersionMarkView,
   PlanVersionShipmentRef,
   PlanVersionView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import {

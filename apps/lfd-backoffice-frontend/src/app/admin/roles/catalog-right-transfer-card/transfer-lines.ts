@@ -3,7 +3,7 @@ import type {
   CatalogRightTransferView,
   StaffAction,
   StaffOverrideEffect,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 /** Ce qu'il reste à faire, dit à qui règle les rôles. */
 const GAP_LABELS: Readonly<Record<CatalogRightGap, string>> = {

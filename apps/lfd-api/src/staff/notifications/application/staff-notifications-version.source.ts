@@ -1,4 +1,8 @@
-import { EVERY_STAFF, type GlobalVersionSubject, type VersionReaders } from "@lfd/contracts";
+import {
+  EVERY_STAFF,
+  type GlobalVersionSubject,
+  type VersionReaders,
+} from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { GlobalVersionSource } from "../../../platform/day-versions/global-version-source.js";

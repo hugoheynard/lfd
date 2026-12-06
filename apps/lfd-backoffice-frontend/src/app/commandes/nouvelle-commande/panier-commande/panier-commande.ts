@@ -25,7 +25,6 @@ import {
 import {
   ITEM_LIMIT_OVERRIDE_REASON_MAX_LENGTH,
   STAFF_SETTLEMENT_LABELS,
-  type AdminOrderEstimateView,
   type BudgetCommitmentRequirementsView,
   type CustomerAudience,
   type DeliveryAddressView,
@@ -34,6 +33,7 @@ import {
   type PickupAddressView,
   type StaffSettlement,
 } from '@lfd/contracts';
+import { type AdminOrderEstimateView } from '@lfd/backoffice-contracts';
 import { NgTemplateOutlet } from '@angular/common';
 import { CartRow } from '@lfd/b2b-ui/cart';
 import { LineOptionsPicker } from '@lfd/b2b-ui/line-options';

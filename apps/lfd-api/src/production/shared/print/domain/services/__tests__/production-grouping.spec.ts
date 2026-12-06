@@ -1,9 +1,9 @@
+import { type CatalogFamilyView } from "@lfd/contracts";
 import {
   SHELF_LABEL_OFF_CATALOG,
   SHELF_LABEL_UNKNOWN,
   UNSHELVED_WORKSHOP_GROUP_KEY,
-  type CatalogFamilyView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import {
   type GroupingArticle,

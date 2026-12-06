@@ -4,7 +4,7 @@ import type {
   MadeToOrderByClientView,
   MadeToOrderMonthWindow,
   MadeToOrderMonthlyView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { MadeToOrderReportsService } from '../made-to-order-reports.service';

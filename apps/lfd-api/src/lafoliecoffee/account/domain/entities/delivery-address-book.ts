@@ -1,10 +1,5 @@
-import type {
-  AddressPointKind,
-  DeliveryAddressPayload,
-  DeliverySpecs,
-  DoorstepRule,
-  GpsPoint,
-} from "@lfd/contracts";
+import type { DeliveryAddressPayload, DeliverySpecs, GpsPoint } from "@lfd/contracts";
+import type { AddressPointKind, DoorstepRule } from "@lfd/backoffice-contracts";
 
 import { CompanyAddressNotFoundError } from "../errors/account-errors.js";
 import { addressPointOf } from "../value-objects/address-point.js";

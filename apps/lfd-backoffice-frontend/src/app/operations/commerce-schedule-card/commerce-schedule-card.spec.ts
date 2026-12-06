@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import type { RescheduleCommerceOperationPayload } from '@lfd/contracts';
+import type { RescheduleCommerceOperationPayload } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { commerceOperation } from '../commerce-operation.testing';

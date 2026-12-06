@@ -2,7 +2,11 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import type { PayLinkTestRecipient, PayLinkTestView, StaffPermission } from '@lfd/contracts';
+import type {
+  PayLinkTestRecipient,
+  PayLinkTestView,
+  StaffPermission,
+} from '@lfd/backoffice-contracts';
 import { FoldListboxComponent } from 'fold-ng';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 

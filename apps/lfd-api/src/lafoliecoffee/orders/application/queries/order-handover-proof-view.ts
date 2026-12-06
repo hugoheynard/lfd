@@ -1,4 +1,4 @@
-import type { OrderHandoverProofView } from "@lfd/contracts";
+import type { OrderHandoverProofView } from "@lfd/backoffice-contracts";
 
 import type { HandoverProofExhibit } from "../../../../handover/channels/commerce/index.js";
 

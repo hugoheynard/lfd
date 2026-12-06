@@ -5,10 +5,10 @@
  */
 import {
   DEFAULT_DELIVERY_AVAILABILITY,
-  type ProductionDueThresholdsView,
   type DeliveryAvailabilityView,
   type PublicDeliveryAvailabilityView,
 } from "@lfd/contracts";
+import { type ProductionDueThresholdsView } from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import {

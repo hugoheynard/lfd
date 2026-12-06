@@ -1,7 +1,7 @@
 import {
   SHOP_COPY_PREVIEW_VIEWPORT_WIDTHS,
   type ShopCopyPreviewViewport,
-} from '@lfd/contracts/shop-copy-preview';
+} from '@lfd/backoffice-contracts/shop-copy-preview';
 
 /** La géométrie de l'iframe réduite : ce qu'elle rend, ce qu'elle occupe, et le facteur. */
 export interface PreviewScale {

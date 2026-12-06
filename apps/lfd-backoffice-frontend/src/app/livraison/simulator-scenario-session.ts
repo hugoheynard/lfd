@@ -4,7 +4,7 @@ import type {
   DeliverySimulationFromDayView,
   DeliverySimulationView,
   SaveDeliverySimulationScenarioPayload,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 
 import { NotifyService } from '../notify.service';

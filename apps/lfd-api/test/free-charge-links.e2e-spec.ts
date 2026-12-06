@@ -19,7 +19,8 @@
  * Frontières doublées : la signature du jeton staff, le prestataire de carte,
  * et la racine publique de l'origine.
  */
-import type { CreatedPaymentLink, PayLinkIntent, PaymentLinkView } from "@lfd/contracts";
+import type { PayLinkIntent } from "@lfd/shop-contracts";
+import type { CreatedPaymentLink, PaymentLinkView } from "@lfd/backoffice-contracts";
 
 import { FixedOrigins } from "../src/payment/link/application/__tests__/pay-link-doubles.js";
 import { PayLinkOrigins } from "../src/payment/link/domain/ports/pay-link-origins.js";

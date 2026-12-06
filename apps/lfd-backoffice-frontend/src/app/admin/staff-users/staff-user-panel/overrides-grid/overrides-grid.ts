@@ -13,7 +13,7 @@ import {
   type RoleGrants,
   type StaffResource,
   type StaffResourceScope,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { FoldBadgeComponent, FoldSelectComponent } from 'fold-ng';
 
 /** Ce que l'écran propose pour une permission : hériter, ou trancher. */

@@ -1,11 +1,13 @@
 import type {
   AdminBackorderParticularConvertPayload,
   AdminBackorderParticularQuotePayload,
+} from "@lfd/contracts";
+import type {
   CounterParticularOrderEstimatePayload,
   CounterParticularOrderPayload,
   OfferedParticularOrderEstimatePayload,
   OfferedParticularOrderPayload,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { OfferedOrderWithoutOfferError } from "../../domain/errors/order-offer-errors.js";
 import type { Backorder } from "../domain/entities/backorder.js";

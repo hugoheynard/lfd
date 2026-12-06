@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { FoldBadgeComponent, type FoldBadgeVariant } from 'fold-ng';
-import { kbisAgeOf, type AdminKbisView } from '@lfd/contracts';
+import { type AdminKbisView } from '@lfd/contracts';
+import { kbisAgeOf } from '@lfd/backoffice-contracts';
 
 import { kbisAgeNote, kbisAgeTone } from '../kbis-age-wording';
 

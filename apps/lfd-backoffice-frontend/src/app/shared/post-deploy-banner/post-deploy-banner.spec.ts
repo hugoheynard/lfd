@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 
-import type { StaffPermission } from '@lfd/contracts';
+import type { StaffPermission } from '@lfd/backoffice-contracts';
 import type { PostDeployOverview } from '@lfd/ops-contract';
 
 import { PermissionsStore } from '../../auth/permissions.store';

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import type { CollectionBatchView } from '@lfd/contracts';
+import type { CollectionBatchView } from '@lfd/backoffice-contracts';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,

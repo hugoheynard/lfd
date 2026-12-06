@@ -7,7 +7,7 @@
  * et son fait dans la même transaction, les CHECK de la table, et le refus
  * d'une saisie hors de 1 à 5 sans rien écrire.
  */
-import type { ProductionSettingsView } from "@lfd/contracts";
+import type { ProductionSettingsView } from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import {

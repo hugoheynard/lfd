@@ -15,7 +15,7 @@
  *
  * Une frontière doublée : la signature du jeton staff.
  */
-import type { InHousePayerView, StaffRole } from "@lfd/contracts";
+import type { InHousePayerView, StaffRole } from "@lfd/backoffice-contracts";
 
 import { InHousePayerReader } from "../src/lafoliecoffee/account/domain/ports/in-house-payer.reader.js";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";

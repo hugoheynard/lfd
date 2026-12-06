@@ -1,4 +1,4 @@
-import type { PromotionAudienceTargetView } from '@lfd/contracts';
+import type { PromotionAudienceTargetView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import {

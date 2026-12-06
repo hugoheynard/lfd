@@ -4,7 +4,7 @@ import type {
   BundleView,
   CreateBundlePayload,
   SaveBundleCompositionPayload,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 /**
  * La composition d'une formule telle qu'on la saisit. Elle se RÉÉCRIT en

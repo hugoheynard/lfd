@@ -1,4 +1,4 @@
-import type { RoleGrant } from '@lfd/contracts';
+import type { RoleGrant } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { grantGroups, RESOURCE_COUNT } from '../grant-chips';

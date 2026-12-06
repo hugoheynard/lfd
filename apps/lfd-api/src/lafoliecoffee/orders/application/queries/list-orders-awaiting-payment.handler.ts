@@ -1,4 +1,4 @@
-import type { OrderAwaitingPaymentView } from "@lfd/contracts";
+import type { OrderAwaitingPaymentView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { OrderMailOrigins } from "../../domain/ports/order-mail-origins.js";

@@ -1,5 +1,5 @@
-import type { StaffOverride, StaffStatus } from "@lfd/contracts";
-import type { JournalFactType } from "@lfd/contracts/journal-facts";
+import type { StaffOverride, StaffStatus } from "@lfd/backoffice-contracts";
+import type { JournalFactType } from "@lfd/backoffice-contracts/journal-facts";
 
 import type { JournalFact } from "../../../platform/journal/journal-fact.js";
 import { viaAgent } from "../../permissions/domain/agent-trace.js";

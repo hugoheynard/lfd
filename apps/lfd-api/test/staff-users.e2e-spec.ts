@@ -5,7 +5,7 @@
  * staff-only (aucune surface publique).
  */
 import { INTENT_KEY, freshIntent } from "./intent-key.js";
-import type { CreatedStaffUserResponse, StaffUserView } from "@lfd/contracts";
+import type { CreatedStaffUserResponse, StaffUserView } from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { bootstrapE2e, E2E_STAFF_EMAIL, jsonBody, type E2eContext } from "./e2e-harness.js";

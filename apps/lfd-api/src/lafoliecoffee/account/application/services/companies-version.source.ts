@@ -1,4 +1,4 @@
-import type { GlobalVersionSubject, StaffPermission } from "@lfd/contracts";
+import type { GlobalVersionSubject, StaffPermission } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { GlobalVersionSource } from "../../../../platform/day-versions/global-version-source.js";

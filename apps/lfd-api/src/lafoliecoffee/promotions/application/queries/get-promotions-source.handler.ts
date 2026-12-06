@@ -1,4 +1,4 @@
-import type { PromotionsSourceView } from "@lfd/contracts";
+import type { PromotionsSourceView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { PromotionsSourceReader } from "../../domain/ports/promotions-source.reader.js";

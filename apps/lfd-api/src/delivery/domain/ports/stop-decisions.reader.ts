@@ -1,4 +1,4 @@
-import type { StopDecisionOutcome, StopDecisionSource } from "@lfd/contracts";
+import type { StopDecisionOutcome, StopDecisionSource } from "@lfd/backoffice-contracts";
 
 /** La décision vivante d'un arrêt, telle que les vues la lisent. */
 export interface StopDecisionRow {

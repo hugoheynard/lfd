@@ -1,4 +1,8 @@
-import type { CatalogAdminItemView, MadeToOrderMarkView, ReservedVisibility } from '@lfd/contracts';
+import type {
+  CatalogAdminItemView,
+  MadeToOrderMarkView,
+  ReservedVisibility,
+} from '@lfd/backoffice-contracts';
 
 /**
  * Les mots du sur mesure, partagés par l'article (catalogue publié) et la

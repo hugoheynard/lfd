@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import { type VehiclePayload, vehicleEnergySchema } from "@lfd/contracts";
+import { type VehiclePayload, vehicleEnergySchema } from "@lfd/backoffice-contracts";
 
 import { AddVehicleCommand } from "../../delivery/application/commands/add-vehicle.command.js";
 import { CorrectVehicleCommand } from "../../delivery/application/commands/correct-vehicle.command.js";

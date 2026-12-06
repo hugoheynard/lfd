@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { AudienceDimension, AudiencePeriod, AudiencesView } from '@lfd/contracts';
+import type { AudienceDimension, AudiencePeriod, AudiencesView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { AudiencesService } from '../audiences.service';

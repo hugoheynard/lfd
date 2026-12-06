@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import type { CounterAccountCeilingView } from '@lfd/contracts';
+import type { CounterAccountCeilingView } from '@lfd/backoffice-contracts';
 import { formatCents } from '@lfd/b2b-ui/order';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {

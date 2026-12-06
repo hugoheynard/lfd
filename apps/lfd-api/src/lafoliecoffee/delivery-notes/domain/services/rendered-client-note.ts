@@ -1,4 +1,4 @@
-import type { ClientNote } from "@lfd/contracts";
+import type { ClientNote } from "@lfd/backoffice-contracts";
 
 import type { NoteAdjustmentHeading } from "./note-adjustment-heading.js";
 import type { ReplacingMention } from "./substitution-mentions.js";

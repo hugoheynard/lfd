@@ -1,6 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import type { DeliveryAddressBookRow, DeliveryDayAddressOrder } from '@lfd/contracts';
+import type { DeliveryAddressBookRow, DeliveryDayAddressOrder } from '@lfd/backoffice-contracts';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,

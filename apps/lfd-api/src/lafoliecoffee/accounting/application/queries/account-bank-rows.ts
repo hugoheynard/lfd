@@ -1,4 +1,4 @@
-import type { AccountBankRowView, AccountBankStandingView } from "@lfd/contracts";
+import type { AccountBankRowView, AccountBankStandingView } from "@lfd/backoffice-contracts";
 
 import { isCorrectable } from "../../domain/entities/bank-line-correction.js";
 import type { KnownAccountStamp } from "../../domain/ports/account-bank-exports.reader.js";

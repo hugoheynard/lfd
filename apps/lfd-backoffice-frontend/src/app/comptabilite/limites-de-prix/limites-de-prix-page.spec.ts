@@ -8,8 +8,8 @@ import type {
   PriceLimitsView,
   PricingBoardView,
   PricingItemView,
-  StaffPermission,
 } from '@lfd/contracts';
+import type { StaffPermission } from '@lfd/backoffice-contracts';
 
 import { PermissionsStore } from '../../auth/permissions.store';
 import { TarificationService } from '../../b2b/tarification/tarification.service';

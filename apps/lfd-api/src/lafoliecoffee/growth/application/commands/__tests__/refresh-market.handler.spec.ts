@@ -1,4 +1,4 @@
-import type { MarketConfigView, MarketZoneCount } from "@lfd/contracts";
+import type { MarketConfigView, MarketZoneCount } from "@lfd/backoffice-contracts";
 
 import { Clock } from "../../../../../platform/time/clock.js";
 import { MarketConfigStore } from "../../../domain/ports/market-config.store.js";

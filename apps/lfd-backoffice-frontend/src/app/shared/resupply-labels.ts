@@ -1,5 +1,6 @@
 import { saleQuantityLabel } from '@lfd/b2b-ui/catalog';
-import { instantToLocal, type OrderSaleUnit, type ResupplyTarget } from '@lfd/contracts';
+import { instantToLocal, type OrderSaleUnit } from '@lfd/contracts';
+import { type ResupplyTarget } from '@lfd/backoffice-contracts';
 
 const DAY_FORMAT = new Intl.DateTimeFormat('fr-FR', {
   weekday: 'long',

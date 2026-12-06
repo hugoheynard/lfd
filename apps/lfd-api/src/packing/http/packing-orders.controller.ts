@@ -5,7 +5,7 @@ import {
   packingProblemBodySchema,
   type PackingFoundBody,
   type PackingProblemBody,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { AdminSurface } from "../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../platform/auth/staff.decorator.js";

@@ -2,7 +2,7 @@ import type {
   BatchAttestationKindView,
   BatchAttestationView,
   CollectionBatchStatusView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { instant } from '../invoice-dossier-format';
 

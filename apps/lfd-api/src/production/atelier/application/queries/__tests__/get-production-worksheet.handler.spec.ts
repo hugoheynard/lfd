@@ -4,13 +4,8 @@ import {
   orderLine,
   producibleOrder,
 } from "../../../../channels/commerce/__tests__/producible-order.fixture.js";
-import {
-  SHELF_LABEL_UNKNOWN,
-  UNSHELVED_WORKSHOP_GROUP_KEY,
-  addDays,
-  instantToLocal,
-  type CatalogFamilyView,
-} from "@lfd/contracts";
+import { addDays, instantToLocal, type CatalogFamilyView } from "@lfd/contracts";
+import { SHELF_LABEL_UNKNOWN, UNSHELVED_WORKSHOP_GROUP_KEY } from "@lfd/backoffice-contracts";
 
 import { InMemoryDisplaySettings } from "../../../../shared/print/application/__tests__/production-display-settings-doubles.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";

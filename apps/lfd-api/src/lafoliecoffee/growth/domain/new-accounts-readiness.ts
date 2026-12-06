@@ -1,4 +1,4 @@
-import type { NewAccountGap, NewAccountReadinessView } from "@lfd/contracts";
+import type { NewAccountGap, NewAccountReadinessView } from "@lfd/backoffice-contracts";
 
 import type { SalesSheet } from "./sales-oversight.js";
 import type { ParisDay } from "./sales-today.js";

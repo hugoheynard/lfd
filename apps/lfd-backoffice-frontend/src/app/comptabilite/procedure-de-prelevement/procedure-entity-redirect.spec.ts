@@ -7,7 +7,7 @@ import {
   convertToParamMap,
   provideRouter,
 } from '@angular/router';
-import type { CollectionProcedureView } from '@lfd/contracts';
+import type { CollectionProcedureView } from '@lfd/backoffice-contracts';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { procedureBatch, procedureView } from '../__tests__/collection-procedure-fixture';

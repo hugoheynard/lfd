@@ -1,4 +1,4 @@
-import { productionBatchQuerySchema } from "@lfd/contracts";
+import { productionBatchQuerySchema } from "@lfd/backoffice-contracts";
 import { Controller, Get, Param, Res, StreamableFile } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 import type { Response } from "express";

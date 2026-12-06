@@ -1,4 +1,4 @@
-import type { PurchaseVehicleCandidateView } from "@lfd/contracts";
+import type { PurchaseVehicleCandidateView } from "@lfd/backoffice-contracts";
 
 import type { PurchaseVehicleCandidateState } from "../domain/entities/purchase-vehicle-candidate.js";
 import { CargoSpace } from "../domain/value-objects/cargo-space.js";

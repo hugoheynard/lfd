@@ -11,13 +11,11 @@
  * jours sont relatifs (`serviceDay`). L'estimation (O7c) rend la valeur
  * offerte que la passation écrit, sans rien écrire.
  */
+import type { AdminOrdersPage, AdminOrderView, CreatedPickupResponse } from "@lfd/contracts";
 import type {
   AdminOrderEstimateView,
-  AdminOrdersPage,
-  AdminOrderView,
-  CreatedPickupResponse,
   OfferedParticularPlacedOrderResponse,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { PricingMaterialsCache } from "../src/lafoliecoffee/pricing/infrastructure/pricing-materials.cache.js";
 import { StaffAccessCache } from "../src/staff/permissions/staff-access-cache.port.js";

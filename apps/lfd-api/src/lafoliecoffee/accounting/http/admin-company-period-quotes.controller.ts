@@ -1,4 +1,4 @@
-import type { CompanyPeriodQuotesView } from "@lfd/contracts";
+import type { CompanyPeriodQuotesView } from "@lfd/backoffice-contracts";
 import { Controller, Get, Param } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 

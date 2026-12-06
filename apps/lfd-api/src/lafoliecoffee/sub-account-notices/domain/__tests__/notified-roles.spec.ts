@@ -1,4 +1,4 @@
-import { subAccountNoticeKindSchema } from "@lfd/contracts";
+import { subAccountNoticeKindSchema } from "@lfd/backoffice-contracts";
 
 import { noticeGrid, notifiedRoles } from "../notified-roles.js";
 import { NOTICE_KINDS, SUB_ACCOUNT_NOTICE_DEFAULTS } from "../sub-account-notice-defaults.js";

@@ -10,7 +10,7 @@
  * retenue déjà posée qu'on ne lève pas en désactivant, et la réactivation,
  * sont dans `handover-quality-hold.e2e-spec.ts`.
  */
-import type { QualityBoardView, QualityControlSettingsView } from "@lfd/contracts";
+import type { QualityBoardView, QualityControlSettingsView } from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import {

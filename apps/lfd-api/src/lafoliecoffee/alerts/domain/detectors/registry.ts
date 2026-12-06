@@ -1,4 +1,9 @@
-import { ALERT_KINDS, type AlertFinding, type AlertKind, type AlertParams } from "@lfd/contracts";
+import {
+  ALERT_KINDS,
+  type AlertFinding,
+  type AlertKind,
+  type AlertParams,
+} from "@lfd/backoffice-contracts";
 
 import type { AlertEvaluationContext } from "./context.js";
 import { detectFirstOrder } from "./first-order.js";

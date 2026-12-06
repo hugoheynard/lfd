@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { PublishedCellState } from '@lfd/contracts';
+import type { PublishedCellState } from '@lfd/backoffice-contracts';
 import { FoldBadgeComponent, FoldButtonComponent, FoldInlineConfirmComponent } from 'fold-ng';
 
 import type { ShopAudience } from '../catalogue.service';

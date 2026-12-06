@@ -1,4 +1,4 @@
-import type { AssignDeliveryStopPayload } from "@lfd/contracts";
+import type { AssignDeliveryStopPayload } from "@lfd/backoffice-contracts";
 
 export class AssignDeliveryStopCommand {
   constructor(

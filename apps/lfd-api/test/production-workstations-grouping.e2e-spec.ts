@@ -7,13 +7,13 @@
  * Le mode prod est posé par le port d'écriture du réglage : la route refuse
  * encore `workstation` tant que les écrans ne suivent pas.
  */
+import type { CreatedIdResponse } from "@lfd/contracts";
 import type {
-  CreatedIdResponse,
   ProductionGroupingView,
   ProductionWorksheetView,
   UnplacedProductsOfDayView,
-} from "@lfd/contracts";
-import { PRODUCTION_GROUPING_SKUS_MAX } from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
+import { PRODUCTION_GROUPING_SKUS_MAX } from "@lfd/backoffice-contracts";
 
 import type { ProducibleOrder } from "../src/production/channels/commerce/index.js";
 import { ProductionDayRepository, ServiceDay } from "../src/production/day/index.js";

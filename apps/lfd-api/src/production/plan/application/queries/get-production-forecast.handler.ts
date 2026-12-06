@@ -1,8 +1,5 @@
-import {
-  instantToLocal,
-  type ProductionForecastDay,
-  type ProductionForecastView,
-} from "@lfd/contracts";
+import { instantToLocal } from "@lfd/contracts";
+import { type ProductionForecastDay, type ProductionForecastView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { Clock } from "../../../../platform/time/clock.js";

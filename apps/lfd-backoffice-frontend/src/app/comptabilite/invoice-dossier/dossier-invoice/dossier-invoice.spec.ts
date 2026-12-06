@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { InvoiceDossierInvoiceView, InvoiceDossierLineView } from '@lfd/contracts';
+import type { InvoiceDossierInvoiceView, InvoiceDossierLineView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { dossier } from '../../__tests__/invoice-dossier-fixture';

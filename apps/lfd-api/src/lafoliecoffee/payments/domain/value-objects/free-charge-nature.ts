@@ -1,4 +1,8 @@
-import { FREE_CHARGE_NATURES, isFreeChargeNature, type FreeChargeNature } from "@lfd/contracts";
+import {
+  FREE_CHARGE_NATURES,
+  isFreeChargeNature,
+  type FreeChargeNature,
+} from "@lfd/backoffice-contracts";
 
 import {
   PaymentLinkNatureCorruptError,

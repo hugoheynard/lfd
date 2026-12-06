@@ -1,4 +1,4 @@
-import type { AlertKind, AlertRule } from "@lfd/contracts";
+import type { AlertKind, AlertRule } from "@lfd/backoffice-contracts";
 
 import type { AlertDraft } from "../evaluate-order.js";
 

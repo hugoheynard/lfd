@@ -1,7 +1,7 @@
 import {
   CLIENT_NOTE_BODY_MAX as CONTRACT_BODY_MAX,
   CLIENT_NOTE_TITLE_MAX as CONTRACT_TITLE_MAX,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { InvalidClientNoteError } from "../../errors/client-notebook-errors.js";
 import {

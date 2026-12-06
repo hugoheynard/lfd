@@ -15,7 +15,7 @@
  * Aucune date absolue : la signature est relative à maintenant, et la cellule
  * F se calcule par la fonction du domaine sur la MÊME constante.
  */
-import type { MandateBankExportCreatedView } from "@lfd/contracts";
+import type { MandateBankExportCreatedView } from "@lfd/backoffice-contracts";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { bootstrapE2e, daysAgo, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { createCompany } from "./factories.js";

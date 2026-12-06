@@ -3,13 +3,15 @@ import { inject, Injectable } from '@angular/core';
 import type {
   CloseStopWithoutHandoverPayload,
   DropTransferAtSitePayload,
-  DepartDeliveryRoundPayload,
   DeliveryIncidentFamily,
   GesturePositionFields,
-  MyDeliveryRoundsView,
-  MyDeliveryRoundView,
   ReportedDeliveryIncidentResponse,
 } from '@lfd/contracts';
+import type {
+  DepartDeliveryRoundPayload,
+  MyDeliveryRoundsView,
+  MyDeliveryRoundView,
+} from '@lfd/backoffice-contracts';
 import { firstValueFrom } from 'rxjs';
 
 import { B2B_API_BASE } from '../api/api-config';

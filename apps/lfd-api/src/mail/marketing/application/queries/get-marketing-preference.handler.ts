@@ -1,4 +1,4 @@
-import type { MailPreferenceDetailView } from "@lfd/contracts";
+import type { MailPreferenceDetailView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { MarketingPreferenceNotFoundError } from "../../domain/errors/marketing-preference-admin.errors.js";

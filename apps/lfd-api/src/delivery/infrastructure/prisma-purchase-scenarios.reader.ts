@@ -1,4 +1,4 @@
-import type { PurchaseScenarioSummaryView } from "@lfd/contracts";
+import type { PurchaseScenarioSummaryView } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../platform/database/prisma.service.js";

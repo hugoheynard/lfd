@@ -1,4 +1,4 @@
-import type { DeliveryOrderRoundPlaceView } from "@lfd/contracts";
+import type { DeliveryOrderRoundPlaceView } from "@lfd/backoffice-contracts";
 
 import type {
   DeliveryLoadingReader,

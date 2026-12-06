@@ -1,4 +1,4 @@
-import { statementPeriodSchema, type InvoiceDossierView } from "@lfd/contracts";
+import { statementPeriodSchema, type InvoiceDossierView } from "@lfd/backoffice-contracts";
 import { Controller, Get, Header, Param, Query, Res } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 import { contentDispositionAttachment, sanitiseFileName } from "@lfd/storage";

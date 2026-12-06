@@ -1,4 +1,4 @@
-import type { ActivationView } from "@lfd/contracts";
+import type { ActivationView } from "@lfd/backoffice-contracts";
 
 /**
  * Port de lecture du **tunnel d'activation** — projection du journal (sujet =

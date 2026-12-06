@@ -1,4 +1,7 @@
-import type { DeliveryLoadingPlanStackView, DeliveryLoadingPlanStepView } from '@lfd/contracts';
+import type {
+  DeliveryLoadingPlanStackView,
+  DeliveryLoadingPlanStepView,
+} from '@lfd/backoffice-contracts';
 
 import { planBinKey } from './delivery-loading-plan';
 

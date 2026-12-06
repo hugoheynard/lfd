@@ -12,15 +12,13 @@
  * période est exclusive, comme la route les attend.
  */
 
+import { addDays, HANDOVER_ADJUSTMENT_REASON_LABELS, weekdayOf } from '@lfd/contracts';
 import {
-  addDays,
-  HANDOVER_ADJUSTMENT_REASON_LABELS,
-  weekdayOf,
   type FlowRateCountsView,
   type FlowRateFulfillment,
   type FlowRateSettlement,
   type FlowRateView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import type { FoldSelectOption } from 'fold-ng';
 
 import { civilDayLabel } from './handover-adjustment-wording';

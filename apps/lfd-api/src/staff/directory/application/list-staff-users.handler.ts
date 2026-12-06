@@ -1,4 +1,4 @@
-import type { StaffUserView } from "@lfd/contracts";
+import type { StaffUserView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { StaffUserRepository } from "../domain/staff-user.repository.js";

@@ -1,4 +1,4 @@
-import type { VitrineCatalogueView, VitrineItemView } from "@lfd/contracts";
+import type { VitrineCatalogueView, VitrineItemView } from "@lfd/backoffice-contracts";
 
 import { VITRINE_XSD } from "../../vitrine-representation.js";
 import { VITRINE_XML_ROOTS } from "../vitrine-xml-shapes.js";

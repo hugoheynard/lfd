@@ -1,10 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import type {
-  DeliveryAvailabilityView,
-  SiteColorsPayload,
-  SiteRolesPayload,
-  SiteView,
-} from '@lfd/contracts';
+import type { DeliveryAvailabilityView } from '@lfd/contracts';
+import type { SiteColorsPayload, SiteRolesPayload, SiteView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { DeliveryAvailabilityService } from '../../../../b2b/reglages/delivery-availability.service';

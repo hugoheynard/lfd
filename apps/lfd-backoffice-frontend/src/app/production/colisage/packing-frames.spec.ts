@@ -1,4 +1,5 @@
-import type { PackingSheet, SitePaletteEntryView } from '@lfd/contracts';
+import type { PackingSheet } from '@lfd/contracts';
+import type { SitePaletteEntryView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { packingFrames } from './packing-frames';

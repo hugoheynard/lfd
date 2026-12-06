@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import type { DeliveryRoundProposalView } from '@lfd/contracts';
+import type { DeliveryRoundProposalView } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 
 import {

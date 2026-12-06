@@ -4,7 +4,7 @@ import {
   type CompanyReservedArticlesView,
   type MadeToOrderMarkView,
   type SetReservedVisibilityPayload,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Put } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

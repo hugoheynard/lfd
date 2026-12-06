@@ -1,4 +1,4 @@
-import type { ResupplyReceiptView } from "@lfd/contracts";
+import type { ResupplyReceiptView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { PackedResuppliesReader } from "../../../packing/channels/commerce/index.js";

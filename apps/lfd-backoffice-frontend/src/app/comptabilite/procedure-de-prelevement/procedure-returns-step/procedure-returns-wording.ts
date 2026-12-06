@@ -1,7 +1,7 @@
 import type {
   CollectionProcedureReturnFiguresView,
   CollectionProcedureReturnsView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { day } from '../../invoice-dossier-format';
 

@@ -10,7 +10,7 @@
  * Les faits s'écrivent par l'adaptateur réel (`ActivityRecorder`) : leur `id`
  * est un vrai ULID, et c'est sur lui que l'ordre et l'ancre reposent.
  */
-import type { ActivityEventView, ActivityPageView } from "@lfd/contracts";
+import type { ActivityEventView, ActivityPageView } from "@lfd/backoffice-contracts";
 
 import { ActivityRecorder } from "../src/lafoliecoffee/growth/domain/ports/activity-recorder.js";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";

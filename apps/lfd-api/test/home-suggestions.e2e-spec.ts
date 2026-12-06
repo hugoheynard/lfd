@@ -6,13 +6,9 @@
  * sur deux places, sans ce qui est au panier — et absente hors de sa période.
  * L'aperçu du staff (RS5) accepte désormais l'accueil.
  */
-import type {
-  HomeSuggestionView,
-  HomeSuggestionsPayload,
-  ShopCatalogueView,
-  StaffSuggestionPreviewView,
-  StaffSuggestionRulePayload,
-} from "@lfd/contracts";
+import type { ShopCatalogueView, StaffSuggestionRulePayload } from "@lfd/contracts";
+import type { HomeSuggestionView, HomeSuggestionsPayload } from "@lfd/shop-contracts";
+import type { StaffSuggestionPreviewView } from "@lfd/backoffice-contracts";
 import request from "supertest";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";

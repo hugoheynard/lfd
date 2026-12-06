@@ -11,12 +11,8 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type {
-  CustomerNudgesView,
-  DayInternalTransfersView,
-  FulfillmentMethod,
-  SitePaletteEntryView,
-} from '@lfd/contracts';
+import type { DayInternalTransfersView, FulfillmentMethod } from '@lfd/contracts';
+import type { CustomerNudgesView, SitePaletteEntryView } from '@lfd/backoffice-contracts';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,

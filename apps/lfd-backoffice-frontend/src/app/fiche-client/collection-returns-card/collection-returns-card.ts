@@ -9,7 +9,7 @@ import {
   untracked,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { CollectionReturnView } from '@lfd/contracts';
+import type { CollectionReturnView } from '@lfd/backoffice-contracts';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,

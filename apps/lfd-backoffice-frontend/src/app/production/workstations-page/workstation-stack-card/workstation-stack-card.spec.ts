@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import type { WorkstationProductView, WorkstationView } from '@lfd/contracts';
+import type { WorkstationProductView, WorkstationView } from '@lfd/backoffice-contracts';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { WorkstationsService } from '../../workstations.service';

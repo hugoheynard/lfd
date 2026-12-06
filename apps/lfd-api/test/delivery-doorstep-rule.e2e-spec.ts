@@ -19,7 +19,7 @@ import type {
   DoorstepRule,
   DoorstepSettingsView,
   MyDeliveryRoundView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import type request from "supertest";
 
 import { MY_ROUND, staffWithRole } from "./delivery-driver-scene.js";

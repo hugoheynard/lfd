@@ -1,7 +1,7 @@
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import type { InvoiceDossierView } from '@lfd/contracts';
+import type { InvoiceDossierView } from '@lfd/backoffice-contracts';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CycleStatementService } from '../../../fiche-client/facturation/cycle-statement.service';

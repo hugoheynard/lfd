@@ -11,10 +11,10 @@ import type {
   StaffSuggestionChoicesView,
   StaffSuggestionOrder,
   StaffSuggestionPlacement,
-  StaffSuggestionPreviewView,
   StaffSuggestionReader,
   StaffSuggestionRuleView,
 } from '@lfd/contracts';
+import type { StaffSuggestionPreviewView } from '@lfd/backoffice-contracts';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,

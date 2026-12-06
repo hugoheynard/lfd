@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { OrderDetail, OrderDetailHead, OrderDocumentsList } from '@lfd/b2b-ui/order';
-import type { StaffPermission } from '@lfd/contracts';
+import type { StaffPermission } from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCardComponent,

@@ -1,4 +1,4 @@
-import type { DeparturePointView, VehicleView } from '@lfd/contracts';
+import type { DeparturePointView, VehicleView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import {

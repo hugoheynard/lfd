@@ -23,16 +23,18 @@ import {
   addDays,
   instantToLocal,
   weekdayOf,
+  type IssuedInvoicesView,
+} from "@lfd/contracts";
+import {
   type CollectionCycleView,
   type CollectionProcedureView,
   type CycleStatementView,
   type InvoiceDossierView,
   type UnconfirmedDeliveriesView,
-  type IssuedInvoicesView,
   type MonthlyInvoiceReportView,
   type MonthlyInvoicesView,
   type StatementCyclesView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { Invoice } from "../src/invoicing/invoice/domain/entities/invoice.js";
 import { InvoiceReader } from "../src/invoicing/invoice/domain/ports/invoice.reader.js";

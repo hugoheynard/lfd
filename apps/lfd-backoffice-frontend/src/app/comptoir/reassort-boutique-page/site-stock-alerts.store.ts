@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import type { StockAlertLevel, StockAlertView } from '@lfd/contracts';
+import type { StockAlertLevel, StockAlertView } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 
 import { SiteStockAlertsService } from './site-stock-alerts.service';

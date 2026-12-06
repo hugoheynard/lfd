@@ -1,4 +1,4 @@
-import type { ReservedVisibility } from "@lfd/contracts";
+import type { ReservedVisibility } from "@lfd/backoffice-contracts";
 
 import { holderIds } from "../../shared/company-standing/domain/reservation-holders.js";
 import { viewerAudience, type CatalogViewer } from "./catalog-viewer.js";

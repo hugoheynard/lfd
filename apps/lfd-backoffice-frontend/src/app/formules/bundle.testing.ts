@@ -1,4 +1,4 @@
-import type { BundleChoiceView, BundleGroupView, BundleView } from '@lfd/contracts';
+import type { BundleChoiceView, BundleGroupView, BundleView } from '@lfd/backoffice-contracts';
 
 /** Un article choisi, admissible par défaut. */
 export function bundleChoice(overrides: Partial<BundleChoiceView> = {}): BundleChoiceView {

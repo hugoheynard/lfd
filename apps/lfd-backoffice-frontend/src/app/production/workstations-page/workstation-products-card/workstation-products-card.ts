@@ -14,7 +14,7 @@ import type {
   OffCatalogArticleView,
   WorkstationProductView,
   WorkstationView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldBadgeComponent,

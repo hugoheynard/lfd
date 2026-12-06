@@ -1,4 +1,4 @@
-import { staffResourceSchema, type RoleGrant, type StaffResource } from '@lfd/contracts';
+import { staffResourceSchema, type RoleGrant, type StaffResource } from '@lfd/backoffice-contracts';
 
 /** Le niveau accordé sur une ressource. `none` n'est pas stocké : c'est l'absence. */
 export type GrantLevel = 'none' | 'read' | 'write';

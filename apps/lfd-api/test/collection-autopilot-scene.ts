@@ -18,7 +18,8 @@
  * dernier 1er du mois atteint, calculé par le domaine, et l'horloge FIXE est
  * posée relativement à elle.
  */
-import type { CollectionCycleView, LegalEntityView } from "@lfd/contracts";
+import type { LegalEntityView } from "@lfd/contracts";
+import type { CollectionCycleView } from "@lfd/backoffice-contracts";
 import type { CollectionAutopilotReport } from "../src/lafoliecoffee/accounting/application/commands/run-collection-autopilot.command.js";
 import { cycleToConstitute } from "../src/lafoliecoffee/accounting/domain/services/billing-cycle.js";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";

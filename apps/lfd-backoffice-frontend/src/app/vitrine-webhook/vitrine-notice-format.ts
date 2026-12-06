@@ -3,7 +3,7 @@ import {
   VITRINE_NOTICE_SUBJECT_MAX_LENGTH,
   type VitrineNoticeView,
   type VitrineSubscriberView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import type { FoldBadgeVariant } from 'fold-ng';
 
 /** Ce que l'écran a saisi pour une annonce. */

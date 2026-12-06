@@ -1,4 +1,4 @@
-import type { ActivityEventView } from "@lfd/contracts";
+import type { ActivityEventView } from "@lfd/backoffice-contracts";
 
 import { OrderNotFoundError } from "../../../domain/errors/order-errors.js";
 import { OrderHistoryReader } from "../../../domain/ports/order-history.reader.js";

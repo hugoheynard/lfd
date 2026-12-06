@@ -3,7 +3,8 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import type { HandoverQueueEntryView, HandoverQueueView, StaffPermission } from '@lfd/contracts';
+import type { HandoverQueueEntryView, HandoverQueueView } from '@lfd/contracts';
+import type { StaffPermission } from '@lfd/backoffice-contracts';
 import { FoldPanelHostService } from 'fold-ng';
 import { describe, expect, it, vi } from 'vitest';
 

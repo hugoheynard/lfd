@@ -1,4 +1,4 @@
-import type { ProductionForecastDay, ProductionForecastDayState } from '@lfd/contracts';
+import type { ProductionForecastDay, ProductionForecastDayState } from '@lfd/backoffice-contracts';
 
 import type { ForecastColumn, ForecastColumnTone, ForecastFootRow } from './forecast-column';
 

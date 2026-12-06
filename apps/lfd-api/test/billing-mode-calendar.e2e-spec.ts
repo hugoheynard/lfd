@@ -4,7 +4,7 @@
  * Découpé de `billing-modes.e2e-spec.ts` le 2026-10-23 ; la scène
  * commune vit dans `billing-mode-scene.ts`.
  */
-import type { BillingRhythmsCalendarView } from "@lfd/contracts";
+import type { BillingRhythmsCalendarView } from "@lfd/backoffice-contracts";
 import { jsonBody } from "./e2e-harness.js";
 import { createCompany } from "./factories.js";
 import {

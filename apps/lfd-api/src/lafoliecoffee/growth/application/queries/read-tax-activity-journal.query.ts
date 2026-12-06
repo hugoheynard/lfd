@@ -1,4 +1,4 @@
-import type { TaxActivityQuery } from "@lfd/contracts";
+import type { TaxActivityQuery } from "@lfd/backoffice-contracts";
 
 /**
  * Query : une page de la **tranche fiscale** du journal — les faits qui

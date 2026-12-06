@@ -1,4 +1,5 @@
-import { type CreatedIdResponse, productionBatchQuerySchema } from "@lfd/contracts";
+import { type CreatedIdResponse } from "@lfd/contracts";
+import { productionBatchQuerySchema } from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Res } from "@nestjs/common";
 import type { StreamableFile } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";

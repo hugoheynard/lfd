@@ -1,5 +1,5 @@
 import { sameSheet } from "../services/same-sheet.js";
-import type { DeliverySimulationPayload } from "@lfd/contracts";
+import type { DeliverySimulationPayload } from "@lfd/backoffice-contracts";
 
 import {
   InvalidSimulationScenarioNameError,

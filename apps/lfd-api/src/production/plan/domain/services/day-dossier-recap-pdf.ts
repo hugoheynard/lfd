@@ -1,4 +1,4 @@
-import type { WorkshopLineRole } from "@lfd/contracts";
+import type { WorkshopLineRole } from "@lfd/backoffice-contracts";
 
 import type { DayDossier, DossierRecapGroup } from "./day-dossier.js";
 import type { MakeRoom } from "./day-dossier-resupplies-pdf.js";

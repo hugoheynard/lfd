@@ -1,4 +1,4 @@
-import type { CreatedPaymentLink } from "@lfd/contracts";
+import type { CreatedPaymentLink } from "@lfd/backoffice-contracts";
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { PayLinks } from "../../../../payment/channels/requests/index.js";

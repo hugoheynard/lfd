@@ -1,16 +1,18 @@
 import type {
-  CarrierNote,
-  CarrierNoteLine,
-  ClientNote,
-  ClientNoteLine,
   SheetCustomer,
   SheetDiscountLine,
   SheetFulfillment,
   SheetMoney,
   SheetVariant,
-  StaffNote,
   VatShareView,
 } from "@lfd/contracts";
+import type {
+  CarrierNote,
+  CarrierNoteLine,
+  ClientNote,
+  ClientNoteLine,
+  StaffNote,
+} from "@lfd/backoffice-contracts";
 import { orderPretaxCents } from "@lfd/money";
 
 import { reprintNeededOf, type DeliveryNoteState } from "../entities/delivery-note.js";

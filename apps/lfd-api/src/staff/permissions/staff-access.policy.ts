@@ -4,7 +4,7 @@ import {
   type RoleGrants,
   type StaffOverride,
   type StaffStatus,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import {
   AdminOverrideRefusedError,

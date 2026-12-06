@@ -1,5 +1,5 @@
 import { inMemoryIntents } from "../../../../platform/intent/__tests__/in-memory-gesture-intent.ledger.js";
-import type { DoorstepRule } from "@lfd/contracts";
+import type { DoorstepRule } from "@lfd/backoffice-contracts";
 
 import { DirectUnitOfWork } from "../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { HeldAfterCommit } from "../../../../platform/database/__tests__/held-after-commit.js";

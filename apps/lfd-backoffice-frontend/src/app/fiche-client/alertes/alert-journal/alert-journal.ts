@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { FoldButtonComponent, FoldCardComponent, FoldElementTitleComponent } from 'fold-ng';
-import type { AccountAlertView } from '@lfd/contracts';
+import type { AccountAlertView } from '@lfd/backoffice-contracts';
 
 import { ALERT_KIND_LABELS } from '../../../shared/alerts/alert-kind-labels';
 

@@ -1,4 +1,4 @@
-import { ORDER_SUMMARY_MAX_ORDERS } from "@lfd/contracts";
+import { ORDER_SUMMARY_MAX_ORDERS } from "@lfd/shop-contracts";
 
 import {
   OrderSummaryOrdersNotFoundError,

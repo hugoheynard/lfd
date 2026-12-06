@@ -1,4 +1,7 @@
-import type { ApplyDeliveryProposalPayload, DeliveryRoundProposalView } from "@lfd/contracts";
+import type {
+  ApplyDeliveryProposalPayload,
+  DeliveryRoundProposalView,
+} from "@lfd/backoffice-contracts";
 import { Injectable, Logger } from "@nestjs/common";
 
 import { DayComposer } from "./day-composer.js";

@@ -20,8 +20,8 @@ import type {
   CreatedPickupResponse,
   AudiencePickupAddressView,
   PlacedOrderResponse,
-  PromotionTermsPayload,
 } from "@lfd/contracts";
+import type { PromotionTermsPayload } from "@lfd/backoffice-contracts";
 
 import { placeShopOrderSeeingTotal } from "./seen-total-shop-command.js";
 import { PlaceShopOrderHandler } from "../src/lafoliecoffee/orders/application/commands/place-shop-order.handler.js";

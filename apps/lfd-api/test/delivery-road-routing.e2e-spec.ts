@@ -9,7 +9,7 @@
  * dans son `.env` (constaté le 2026-09-29) : sans ça, la suite dépendrait du
  * conteneur OSRM allumé ou non.
  */
-import type { DeliverySimulationPayload } from "@lfd/contracts";
+import type { DeliverySimulationPayload } from "@lfd/backoffice-contracts";
 
 import { DistanceMatrix } from "../src/delivery/domain/ports/distance-matrix.js";
 import { RouteGeometry } from "../src/delivery/domain/ports/route-geometry.js";

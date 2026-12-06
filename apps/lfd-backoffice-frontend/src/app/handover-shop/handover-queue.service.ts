@@ -2,12 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
-import type {
-  CounterLateToleranceView,
-  HandoverQueueView,
-  OrderHandoverView,
-  ReceiveTransferPayload,
-} from '@lfd/contracts';
+import type { HandoverQueueView, OrderHandoverView, ReceiveTransferPayload } from '@lfd/contracts';
+import type { CounterLateToleranceView } from '@lfd/backoffice-contracts';
 
 import { B2B_API_BASE } from '../api/api-config';
 

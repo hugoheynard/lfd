@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
-import type { VitrineCredentialsView, VitrineSubscriberView } from '@lfd/contracts';
+import type { VitrineCredentialsView, VitrineSubscriberView } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,

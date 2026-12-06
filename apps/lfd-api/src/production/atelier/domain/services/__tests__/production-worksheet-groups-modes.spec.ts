@@ -1,4 +1,5 @@
-import { UNSHELVED_WORKSHOP_GROUP_KEY, type CatalogFamilyView } from "@lfd/contracts";
+import { type CatalogFamilyView } from "@lfd/contracts";
+import { UNSHELVED_WORKSHOP_GROUP_KEY } from "@lfd/backoffice-contracts";
 
 import type { GroupingSource } from "../../../../shared/print/index.js";
 

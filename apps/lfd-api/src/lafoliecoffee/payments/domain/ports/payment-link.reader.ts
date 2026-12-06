@@ -1,4 +1,4 @@
-import type { FreeChargeNature, PaymentLinkStatus } from "@lfd/contracts";
+import type { FreeChargeNature, PaymentLinkStatus } from "@lfd/backoffice-contracts";
 
 /** Un lien tel que la liste le lit — les auteurs ne sont encore que des ids de fiche. */
 export interface PaymentLinkEntry {

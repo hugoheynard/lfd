@@ -1,4 +1,4 @@
-import type { PointageMonthView } from "@lfd/contracts";
+import type { PointageMonthView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { PointageClosuresReading } from "../services/pointage-closures-reading.js";

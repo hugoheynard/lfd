@@ -2,7 +2,7 @@ import {
   type DeliveryRoutingSettingsPayload,
   deliveryRoutingSettingsPayloadSchema,
   type DeliveryRoutingSettingsView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, HttpStatus, Put } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

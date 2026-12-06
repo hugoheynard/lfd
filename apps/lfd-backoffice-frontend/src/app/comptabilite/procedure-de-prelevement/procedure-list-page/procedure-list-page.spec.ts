@@ -1,10 +1,10 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
+import type { LegalEntityView } from '@lfd/contracts';
 import type {
   CollectionProcedureListView,
   CollectionProcedureView,
-  LegalEntityView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import {

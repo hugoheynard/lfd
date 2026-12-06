@@ -1,10 +1,7 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import type {
-  CompanyMemberInvitedView,
-  CustomerAccessRowView,
-  InviteCompanyMemberPayload,
-} from '@lfd/contracts';
+import type { CompanyMemberInvitedView, InviteCompanyMemberPayload } from '@lfd/contracts';
+import type { CustomerAccessRowView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { AdminCompaniesService } from '../../../comptes-clients/admin-companies.service';

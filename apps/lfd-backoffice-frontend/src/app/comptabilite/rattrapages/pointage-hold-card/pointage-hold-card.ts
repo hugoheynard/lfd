@@ -7,7 +7,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import type { PointageHoldView } from '@lfd/contracts';
+import type { PointageHoldView } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,

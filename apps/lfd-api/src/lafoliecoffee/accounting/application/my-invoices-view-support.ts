@@ -1,8 +1,5 @@
-import type {
-  IssuedInvoiceSummaryView,
-  MyIssuedInvoicesView,
-  MyIssuedInvoiceView,
-} from "@lfd/contracts";
+import type { IssuedInvoiceSummaryView } from "@lfd/contracts";
+import type { MyIssuedInvoicesView, MyIssuedInvoiceView } from "@lfd/shop-contracts";
 
 import type { Invoice } from "../../../invoicing/channels/body/index.js";
 import type { InvoicePeriodsReader } from "../domain/ports/invoice-periods.reader.js";

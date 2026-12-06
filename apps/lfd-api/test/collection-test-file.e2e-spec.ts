@@ -4,7 +4,7 @@
  * `documentation/comptabilite/prelevement/plan-essai-a-plusieurs-debiteurs.md`).
  * La scène commune vit dans `collection-test-scene.ts`.
  */
-import type { CollectionTestCreatedView } from "@lfd/contracts";
+import type { CollectionTestCreatedView } from "@lfd/backoffice-contracts";
 import { sha256Of } from "../src/lafoliecoffee/accounting/domain/services/collection-batch-file.js";
 import { pain008XsdErrors } from "../src/lafoliecoffee/accounting/domain/services/__tests__/pain008-xsd.js";
 import { E2E_STAFF_ID, jsonBody } from "./e2e-harness.js";

@@ -1,5 +1,5 @@
 import { computed, inject, signal, type WritableSignal } from '@angular/core';
-import type { MyDeliveryRoundSummaryView, MyDeliveryRoundView } from '@lfd/contracts';
+import type { MyDeliveryRoundSummaryView, MyDeliveryRoundView } from '@lfd/backoffice-contracts';
 
 import { MyDeliveryRoundService } from './my-delivery-round.service';
 import { parisDayOf } from './run-sheet';

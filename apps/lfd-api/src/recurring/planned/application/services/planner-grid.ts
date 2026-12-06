@@ -1,4 +1,4 @@
-import type { PlannedColumnView, PlannedDayView, PlannedLineCheckView } from "@lfd/contracts";
+import type { PlannedColumnView, PlannedDayView, PlannedLineCheckView } from "@lfd/shop-contracts";
 
 import type {
   PlannedBasketCheckItem,

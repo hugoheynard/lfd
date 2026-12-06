@@ -19,6 +19,8 @@ import {
   weekdayOf,
   type AdjustmentDraftGesture,
   type BillingRhythmKind,
+} from '@lfd/contracts';
+import {
   type MonthlyInvoiceReportView,
   type PointageClosureGroupView,
   type PointageClosureVerdict,
@@ -26,7 +28,7 @@ import {
   type PointageHoldView,
   type PointageMarkView,
   type PointageOrderBlockerCode,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import type { FoldBadgeVariant } from 'fold-ng';
 
 import { civilDayLabel } from './handover-adjustment-wording';

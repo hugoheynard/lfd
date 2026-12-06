@@ -14,7 +14,10 @@
  * ⚠️ Mandats écrits par Prisma : même dette que `mandate-bank-export-scene.ts`.
  * Aucune date comparée à l'horloge.
  */
-import type { AccountBankExportCreatedView, AccountBankExportsView } from "@lfd/contracts";
+import type {
+  AccountBankExportCreatedView,
+  AccountBankExportsView,
+} from "@lfd/backoffice-contracts";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { bootstrapE2e, daysAgo, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { createCompany } from "./factories.js";

@@ -23,14 +23,13 @@
  * Les étapes de la veille (1 à 3) vivent dans `resupply-village-scene.ts`
  * depuis le 2026-11-02 ; celles du jour J restent ici.
  */
+import type { HandoverQueueView, InternalTransferManifestView } from "@lfd/contracts";
 import type {
   DayStockOverviewView,
-  HandoverQueueView,
-  InternalTransferManifestView,
   MyDeliveryRoundView,
   PackingResuppliesView,
   ResupplyReceiptView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { RoadTravelTimeReader } from "../src/delivery/channels/commerce/index.js";
 import { Clock } from "../src/platform/time/clock.js";

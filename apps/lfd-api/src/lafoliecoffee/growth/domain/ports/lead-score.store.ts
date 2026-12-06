@@ -1,4 +1,4 @@
-import type { LeadScoreView } from "@lfd/contracts";
+import type { LeadScoreView } from "@lfd/backoffice-contracts";
 
 /**
  * Port d'**écriture** du read-model `lead_score` (surface séparée de la lecture,

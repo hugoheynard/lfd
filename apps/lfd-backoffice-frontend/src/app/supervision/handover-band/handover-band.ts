@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
-import type { FulfillmentMethod, SitePaletteEntryView } from '@lfd/contracts';
+import type { FulfillmentMethod } from '@lfd/contracts';
+import type { SitePaletteEntryView } from '@lfd/backoffice-contracts';
 import { FoldMultiselectComponent, FoldTabsComponent } from 'fold-ng';
 import type { FoldTabItem } from 'fold-ng';
 

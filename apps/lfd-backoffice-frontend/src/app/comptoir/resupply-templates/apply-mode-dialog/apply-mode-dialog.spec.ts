@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { ResupplyTemplateApplyMode } from '@lfd/contracts';
+import type { ResupplyTemplateApplyMode } from '@lfd/backoffice-contracts';
 import { FoldPanelRef } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 

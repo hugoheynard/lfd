@@ -8,7 +8,8 @@ import {
   type DepartureSheet,
 } from "../../../delivery/channels/commerce/index.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
-import { deliverySpecsSchema, type DoorstepRule, doorstepRuleSchema } from "@lfd/contracts";
+import { deliverySpecsSchema } from "@lfd/contracts";
+import { type DoorstepRule, doorstepRuleSchema } from "@lfd/backoffice-contracts";
 
 import { type AddressLink, snapshotOf } from "./delivery-run-sheet.query.js";
 import { customerLabelOf, expectedOnWhere } from "./handover-order.query.js";

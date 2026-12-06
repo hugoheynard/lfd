@@ -1,4 +1,4 @@
-import type { StaffPermission } from "@lfd/contracts";
+import type { StaffPermission } from "@lfd/backoffice-contracts";
 
 import { StaffPermissionHolders, type StaffPermissionHolder } from "../staff-permission-holders.js";
 

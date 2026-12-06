@@ -1,4 +1,4 @@
-import type { OrderOpeningExemptionView } from "@lfd/contracts";
+import type { OrderOpeningExemptionView } from "@lfd/backoffice-contracts";
 
 import { TechnicalError } from "../../../platform/shared/errors/app-error.js";
 import type { OrderOpeningExemption as OrderOpeningExemptionModel } from "../../../platform/database/client/client.js";

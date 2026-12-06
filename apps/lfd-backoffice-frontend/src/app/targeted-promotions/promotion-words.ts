@@ -1,4 +1,7 @@
-import type { PromotionEffectKindValue, PromotionScopeTargetValue } from '@lfd/contracts';
+import type {
+  PromotionEffectKindValue,
+  PromotionScopeTargetValue,
+} from '@lfd/backoffice-contracts';
 
 import type { DraftFulfillmentKind } from './promotion-draft';
 

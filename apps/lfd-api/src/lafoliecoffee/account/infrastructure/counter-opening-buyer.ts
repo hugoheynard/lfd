@@ -1,4 +1,4 @@
-import type { CounterCustomerBuyer } from "@lfd/contracts";
+import type { CounterCustomerBuyer } from "@lfd/backoffice-contracts";
 
 import type { PrismaService } from "../../../platform/database/prisma.service.js";
 

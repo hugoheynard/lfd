@@ -1,9 +1,5 @@
-import type {
-  AtelierSheet,
-  CatalogFamilyView,
-  CatalogItemView,
-  ProductionDayResupply,
-} from '@lfd/contracts';
+import type { AtelierSheet, CatalogFamilyView, CatalogItemView } from '@lfd/contracts';
+import type { ProductionDayResupply } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import {

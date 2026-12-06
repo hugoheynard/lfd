@@ -1,4 +1,8 @@
-import { ALERT_KINDS, type AccountAlertOverride, type AlertRuleView } from "@lfd/contracts";
+import {
+  ALERT_KINDS,
+  type AccountAlertOverride,
+  type AlertRuleView,
+} from "@lfd/backoffice-contracts";
 
 import type { StoredOverride } from "../account-alert-rules.js";
 

@@ -20,7 +20,7 @@ import {
   type ProductionTrackingLevel,
   type ProductionTrackingView,
   type WorkstationView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { ProductionSettingsService } from '../../../production/production-settings.service';

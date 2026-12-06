@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { DeliveryPlacementSuggestionView } from '@lfd/contracts';
+import type { DeliveryPlacementSuggestionView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { PlacementSuggestion } from './placement-suggestion';

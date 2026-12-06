@@ -25,7 +25,7 @@ import type {
   SectorRevenueView,
   TerminationStatsView,
   ZonePenetrationTrend,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { MarketService } from '../../commercial/market/market.service';
 import { CHURN_COLORS } from './churn-palette';

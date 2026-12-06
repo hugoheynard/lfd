@@ -1,4 +1,5 @@
-import { BUSINESS_TIME_ZONE, type AudienceDimension } from "@lfd/contracts";
+import { BUSINESS_TIME_ZONE } from "@lfd/contracts";
+import { type AudienceDimension } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { Prisma } from "../../../platform/database/client/client.js";

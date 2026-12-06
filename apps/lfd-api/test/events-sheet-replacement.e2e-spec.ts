@@ -11,7 +11,7 @@
  *
  * Doublée : la signature du jeton staff.
  */
-import type { EventCreated, EventDetailView } from "@lfd/contracts";
+import type { EventCreated, EventDetailView } from "@lfd/backoffice-contracts";
 
 import { ProductionDocumentStore } from "../src/platform/storage/production-document-store.js";
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";

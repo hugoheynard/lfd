@@ -2,13 +2,13 @@ import {
   shopCopyDraftPayloadSchema,
   shopCopyHistoryQuerySchema,
   shopCopyResetPayloadSchema,
-  type ActivityPageView,
   type ShopCopyAdminView,
   type ShopCopyDraftPayload,
   type ShopCopyHistoryQuery,
   type ShopCopyPublishedView,
   type ShopCopyResetPayload,
 } from "@lfd/contracts";
+import { type ActivityPageView } from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, Post, Put, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

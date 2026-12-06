@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { ResupplyTarget } from '@lfd/contracts';
+import type { ResupplyTarget } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { buildStockRows } from '../resupply-stock-rows';

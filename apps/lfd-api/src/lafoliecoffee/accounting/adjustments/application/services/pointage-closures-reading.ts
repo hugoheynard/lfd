@@ -1,8 +1,8 @@
+import { localToInstant } from "@lfd/contracts";
 import {
-  localToInstant,
   type PointageClosuresView,
   type PointageOfferedOrderView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { BillingModeDatesReader } from "../../../domain/ports/billing-mode-dates.reader.js";

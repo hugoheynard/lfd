@@ -3,12 +3,12 @@ import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import type {
-  DeliveryBinFreeHalvesView,
   MovePackingPieces,
   OpenedPackingContainer,
   OpenPackingContainer,
   TransferPackingPieces,
 } from '@lfd/contracts';
+import type { DeliveryBinFreeHalvesView } from '@lfd/backoffice-contracts';
 
 import { B2B_API_BASE } from '../api/api-config';
 import { intentOptions } from '../shared/gesture-intents';

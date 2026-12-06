@@ -2,12 +2,12 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
+import type { PeriodQuoteCommitmentPayload } from '@lfd/contracts';
 import type {
   CompanyPeriodQuotesView,
-  PeriodQuoteCommitmentPayload,
   PeriodQuoteCommitmentReceivedView,
   PeriodQuoteResentView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { B2B_API_BASE } from '../api/api-config';
 import { intentOptions } from '../shared/gesture-intents';

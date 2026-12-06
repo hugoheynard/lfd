@@ -1,4 +1,4 @@
-import type { StockAlertView } from "@lfd/contracts";
+import type { StockAlertView } from "@lfd/backoffice-contracts";
 
 import type { StockAlertSnapshot } from "../domain/stock-alert.js";
 

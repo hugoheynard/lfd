@@ -1,4 +1,7 @@
-import type { DeliveryBinFreeHalvesView, DeliveryPackingProposalView } from "@lfd/contracts";
+import type {
+  DeliveryBinFreeHalvesView,
+  DeliveryPackingProposalView,
+} from "@lfd/backoffice-contracts";
 
 import {
   BinDesk,

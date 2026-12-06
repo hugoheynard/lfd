@@ -1,4 +1,4 @@
-import { STAFF_ROLE_LABELS, type StaffRole } from "@lfd/contracts";
+import { STAFF_ROLE_LABELS, type StaffRole } from "@lfd/backoffice-contracts";
 
 import { StaffAuthorDirectory, StaffAuthors, type StaffAuthor } from "../staff-author-directory.js";
 

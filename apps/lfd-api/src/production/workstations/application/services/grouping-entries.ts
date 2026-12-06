@@ -1,4 +1,7 @@
-import type { ProductionGroupingEntryView, ProductionGroupingSectionView } from "@lfd/contracts";
+import type {
+  ProductionGroupingEntryView,
+  ProductionGroupingSectionView,
+} from "@lfd/backoffice-contracts";
 
 import {
   groupingOf,

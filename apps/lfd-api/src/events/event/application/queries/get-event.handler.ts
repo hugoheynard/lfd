@@ -1,4 +1,4 @@
-import type { EventDetailView } from "@lfd/contracts";
+import type { EventDetailView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { EventNotFoundError } from "../../domain/errors/event-errors.js";

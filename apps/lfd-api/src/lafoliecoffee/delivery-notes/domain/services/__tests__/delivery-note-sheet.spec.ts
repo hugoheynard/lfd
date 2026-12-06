@@ -1,4 +1,4 @@
-import type { CarrierNote } from "@lfd/contracts";
+import type { CarrierNote } from "@lfd/backoffice-contracts";
 
 import { DeliveryNote } from "../../entities/delivery-note.js";
 import { DeliveryNoteWithoutTermsError } from "../../errors/delivery-note-errors.js";

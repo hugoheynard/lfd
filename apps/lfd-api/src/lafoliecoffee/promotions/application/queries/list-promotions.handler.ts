@@ -1,4 +1,4 @@
-import type { PromotionListView } from "@lfd/contracts";
+import type { PromotionListView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { Clock } from "../../../../platform/time/clock.js";

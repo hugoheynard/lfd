@@ -1,4 +1,4 @@
-import type { DeadLettersView } from "@lfd/contracts";
+import type { DeadLettersView } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../database/prisma.service.js";

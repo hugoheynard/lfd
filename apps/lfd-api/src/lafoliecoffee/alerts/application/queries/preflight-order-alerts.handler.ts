@@ -1,4 +1,5 @@
-import { type OrderPreflightView, saleUnitOfLine } from "@lfd/contracts";
+import { saleUnitOfLine } from "@lfd/contracts";
+import { type OrderPreflightView } from "@lfd/shop-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { Clock } from "../../../../platform/time/clock.js";

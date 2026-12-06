@@ -1,4 +1,4 @@
-import type { DeliveryPackingProposalView } from "@lfd/contracts";
+import type { DeliveryPackingProposalView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { BinDesk } from "../../channels/delivery/index.js";

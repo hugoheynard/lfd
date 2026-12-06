@@ -7,7 +7,7 @@ import {
   offeredParticularOrderPayloadSchema,
   type OfferedParticularPlacedOrderResponse,
   type StaffPermission,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, HttpCode, HttpStatus, Post } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

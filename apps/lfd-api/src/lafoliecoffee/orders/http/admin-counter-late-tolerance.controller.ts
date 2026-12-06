@@ -1,4 +1,4 @@
-import type { CounterLateToleranceView } from "@lfd/contracts";
+import type { CounterLateToleranceView } from "@lfd/backoffice-contracts";
 import { Controller, Get } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 

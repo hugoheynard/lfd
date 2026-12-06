@@ -1,4 +1,5 @@
-import type { CommerceOperationView, ShopCatalogueView } from "@lfd/contracts";
+import type { ShopCatalogueView } from "@lfd/contracts";
+import type { CommerceOperationView } from "@lfd/backoffice-contracts";
 import request from "supertest";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";

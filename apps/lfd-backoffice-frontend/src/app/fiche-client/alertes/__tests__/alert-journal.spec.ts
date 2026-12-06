@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
-import type { AccountAlertView } from '@lfd/contracts';
+import type { AccountAlertView } from '@lfd/backoffice-contracts';
 
 import { AlertJournal } from '../alert-journal/alert-journal';
 

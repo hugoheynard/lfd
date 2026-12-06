@@ -1,7 +1,4 @@
 import type {
-  PublishedCatalogView,
-  PublishedEntryView,
-  PublishedVariantView,
   SubAccountMenuBody,
   SubAccountMenuEffect,
   SubAccountMenuEntry,
@@ -13,6 +10,11 @@ import type {
   SubAccountMenuView,
   SubAccountOffMenuDisplay,
 } from '@lfd/contracts';
+import type {
+  PublishedCatalogView,
+  PublishedEntryView,
+  PublishedVariantView,
+} from '@lfd/backoffice-contracts';
 
 /**
  * **La carte d'un sous-compte, telle que la fiche client la compose** avant de

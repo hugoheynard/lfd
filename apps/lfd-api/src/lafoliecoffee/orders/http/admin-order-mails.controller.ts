@@ -1,4 +1,4 @@
-import type { OrderMailsView } from "@lfd/contracts";
+import type { OrderMailsView } from "@lfd/backoffice-contracts";
 import { Controller, Get, Param } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 

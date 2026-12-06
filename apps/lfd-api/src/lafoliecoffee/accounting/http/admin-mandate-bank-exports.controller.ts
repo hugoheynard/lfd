@@ -5,7 +5,7 @@ import {
   type MandateBankExportCreatedView,
   type MandateBankExportsView,
   type RejectMandateAtBankPayload,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { contentDispositionAttachment, sanitiseFileName } from "@lfd/storage";
 import {
   Body,

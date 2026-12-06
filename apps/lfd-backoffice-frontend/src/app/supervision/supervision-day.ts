@@ -1,4 +1,5 @@
-import { type DaySupervisionView, instantToLocal } from '@lfd/contracts';
+import { instantToLocal } from '@lfd/contracts';
+import { type DaySupervisionView } from '@lfd/backoffice-contracts';
 
 import { dayLabelOf } from '../production/worksheet-day';
 

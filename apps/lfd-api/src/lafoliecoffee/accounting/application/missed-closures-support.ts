@@ -1,4 +1,4 @@
-import type { CollectionProcedureMissedView } from "@lfd/contracts";
+import type { CollectionProcedureMissedView } from "@lfd/backoffice-contracts";
 
 import type { AutopilotCoverageReader } from "../domain/ports/autopilot-coverage.reader.js";
 import type { CollectionCalendarSettings } from "../domain/services/collection-calendar.js";

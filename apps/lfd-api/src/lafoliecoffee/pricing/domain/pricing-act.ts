@@ -1,4 +1,4 @@
-import type { ActiveJournalFactType } from "@lfd/contracts/journal-facts";
+import type { ActiveJournalFactType } from "@lfd/backoffice-contracts/journal-facts";
 
 import { PricingActNotJournaledError } from "./errors/shared-errors.js";
 

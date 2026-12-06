@@ -2,7 +2,7 @@ import type {
   ArticleReservationView,
   CompanyReservedArticlesView,
   MadeToOrderMarkView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 /**
  * Port de **lecture** du réglage sur mesure, pour le back-office (plan

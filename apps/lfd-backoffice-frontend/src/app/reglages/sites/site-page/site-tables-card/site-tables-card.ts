@@ -7,7 +7,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import type { SiteTableView, SiteView } from '@lfd/contracts';
+import type { SiteTableView, SiteView } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,

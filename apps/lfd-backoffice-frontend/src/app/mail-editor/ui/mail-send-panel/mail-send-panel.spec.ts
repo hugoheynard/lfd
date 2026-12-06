@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import type { MailRecipientView, MailSendDetailView } from '@lfd/contracts';
+import type { MailRecipientView, MailSendDetailView } from '@lfd/backoffice-contracts';
 import { FoldPanelRef } from 'fold-ng';
 import { describe, expect, it, vi } from 'vitest';
 

@@ -1,9 +1,5 @@
-import type {
-  AdminOrderEstimateNotice,
-  AdminOrderEstimatePayload,
-  AdminOrderEstimateView,
-  OrderQuoteCutoffView,
-} from "@lfd/contracts";
+import type { AdminOrderEstimatePayload, OrderQuoteCutoffView } from "@lfd/contracts";
+import type { AdminOrderEstimateNotice, AdminOrderEstimateView } from "@lfd/backoffice-contracts";
 
 import { BusinessError, DomainError } from "../../../../platform/shared/errors/app-error.js";
 import { withCatalogueSnapshot } from "../../../catalog/application/catalogue-snapshot-scope.js";

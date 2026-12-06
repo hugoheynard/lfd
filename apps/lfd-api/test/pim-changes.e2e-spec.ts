@@ -15,7 +15,7 @@
  * - le numéro s'ouvre à chacun des quatre droits, et à eux seuls ;
  * - le balayage machine retire les traces de plus de sept jours.
  */
-import type { StaffResource, VersionsView } from "@lfd/contracts";
+import type { StaffResource, VersionsView } from "@lfd/backoffice-contracts";
 import type request from "supertest";
 
 import { PIM_VERSIONED_TABLES } from "../src/pim/changes/domain/pim-versioned-tables.js";

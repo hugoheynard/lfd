@@ -1,9 +1,6 @@
 import { InMemoryOfferedOptionGroups } from "../../../../catalog/infrastructure/in-memory-offered-option-groups.js";
-import {
-  DEFAULT_DELIVERY_AVAILABILITY,
-  type CounterParticularOrderPayload,
-  type PickupAddressView,
-} from "@lfd/contracts";
+import { DEFAULT_DELIVERY_AVAILABILITY, type PickupAddressView } from "@lfd/contracts";
+import { type CounterParticularOrderPayload } from "@lfd/backoffice-contracts";
 
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { RecordingPublisher } from "../../../../../platform/events/__tests__/recording-publisher.js";

@@ -1,4 +1,4 @@
-import type { BinTypePayload } from "@lfd/contracts";
+import type { BinTypePayload } from "@lfd/backoffice-contracts";
 
 /** Corriger la fiche COMPLÈTE d'un type de bac. */
 export class CorrectBinTypeCommand {

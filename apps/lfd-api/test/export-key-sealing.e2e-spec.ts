@@ -19,7 +19,7 @@
  *
  * Doublée : la signature des jetons staff.
  */
-import type { IssuedExportReaderKeyResponse } from "@lfd/contracts";
+import type { IssuedExportReaderKeyResponse } from "@lfd/backoffice-contracts";
 import { MODULE_PATH, METHOD_METADATA, PATH_METADATA } from "@nestjs/common/constants.js";
 import { RequestMethod } from "@nestjs/common";
 import { ModulesContainer } from "@nestjs/core";

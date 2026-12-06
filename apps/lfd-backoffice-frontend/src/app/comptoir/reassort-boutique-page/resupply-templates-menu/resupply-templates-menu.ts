@@ -18,7 +18,7 @@ import type {
   ResupplyTemplateLineView,
   ResupplyTemplateView,
   SiteResupplyDraftView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { httpErrorCode, httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,

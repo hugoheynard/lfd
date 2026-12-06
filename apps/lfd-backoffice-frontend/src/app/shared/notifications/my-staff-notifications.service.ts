@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
-import type { StaffNotificationsSummary } from '@lfd/contracts';
+import type { StaffNotificationsSummary } from '@lfd/backoffice-contracts';
 
 import { B2B_API_BASE } from '../../api/api-config';
 

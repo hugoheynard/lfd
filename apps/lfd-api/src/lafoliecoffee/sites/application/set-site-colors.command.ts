@@ -1,4 +1,4 @@
-import type { SiteColorsPayload } from "@lfd/contracts";
+import type { SiteColorsPayload } from "@lfd/backoffice-contracts";
 
 /** Commande **staff** : enregistrer en bloc les quatre couleurs d'un site. */
 export class SetSiteColorsCommand {

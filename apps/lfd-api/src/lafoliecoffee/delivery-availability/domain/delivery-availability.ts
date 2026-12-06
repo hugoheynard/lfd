@@ -1,4 +1,5 @@
-import type { DeliveryAvailabilityPatch, WindowMode } from "@lfd/contracts";
+import type { WindowMode } from "@lfd/contracts";
+import type { DeliveryAvailabilityPatch } from "@lfd/backoffice-contracts";
 
 import type { StaffTrace } from "../../account/domain/value-objects/staff-trace.js";
 import { productionMargin } from "./production-margin.js";

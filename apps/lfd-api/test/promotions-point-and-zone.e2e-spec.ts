@@ -17,10 +17,10 @@
 import type {
   CreatedPickupResponse,
   AudiencePickupAddressView,
-  PromotionTermsPayload,
   ShopCatalogueView,
   ShopQuoteView,
 } from "@lfd/contracts";
+import type { PromotionTermsPayload } from "@lfd/backoffice-contracts";
 
 import { PricingMaterialsCache } from "../src/lafoliecoffee/pricing/infrastructure/pricing-materials.cache.js";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";

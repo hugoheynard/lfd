@@ -7,7 +7,10 @@ import {
   output,
   signal,
 } from '@angular/core';
-import type { DossierDispatchView, PlanVersionDossierResendPayload } from '@lfd/contracts';
+import type {
+  DossierDispatchView,
+  PlanVersionDossierResendPayload,
+} from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldBadgeComponent,

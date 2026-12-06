@@ -1,4 +1,4 @@
-import type { WorkshopLine, WorkshopShortcutView } from '@lfd/contracts';
+import type { WorkshopLine, WorkshopShortcutView } from '@lfd/backoffice-contracts';
 
 import type { LinePending } from '../outbox/workshop-outbox';
 import { stepsWaitingLabel } from './workshop-line-gestures';

@@ -1,4 +1,5 @@
-import type { DoorstepRule, GpsPoint } from "@lfd/contracts";
+import type { GpsPoint } from "@lfd/contracts";
+import type { DoorstepRule } from "@lfd/backoffice-contracts";
 import {
   type DeliveryOrderFacts,
   type DeliveryOrderRef,

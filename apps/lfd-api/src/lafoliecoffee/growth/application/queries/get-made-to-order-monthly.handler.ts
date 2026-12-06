@@ -1,4 +1,5 @@
-import { instantToLocal, type MadeToOrderMonthlyView } from "@lfd/contracts";
+import { instantToLocal } from "@lfd/contracts";
+import { type MadeToOrderMonthlyView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { Clock } from "../../../../platform/time/clock.js";

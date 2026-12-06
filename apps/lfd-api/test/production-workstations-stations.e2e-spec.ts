@@ -9,8 +9,8 @@
  * numéro de la carte monte), un fait conforme par geste, et la page qui sert
  * les postes de chaque produit.
  */
-import type { WorkstationsPageView } from "@lfd/contracts";
-import { checkJournalFact } from "@lfd/contracts/journal-facts";
+import type { WorkstationsPageView } from "@lfd/backoffice-contracts";
+import { checkJournalFact } from "@lfd/backoffice-contracts/journal-facts";
 
 import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { ADMIN_VERIFIER_OVERRIDE, admin } from "./delivery-rounds-scene.js";

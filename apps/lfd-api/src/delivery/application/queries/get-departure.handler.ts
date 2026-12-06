@@ -1,4 +1,4 @@
-import type { DepartureView } from "@lfd/contracts";
+import type { DepartureView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { DepartureCandidatesReader } from "../../channels/commerce/index.js";

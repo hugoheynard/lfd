@@ -1,10 +1,9 @@
+import { addDays, instantToLocal } from "@lfd/contracts";
 import {
-  addDays,
-  instantToLocal,
   type CollectionProcedureAccountsView,
   type CollectionProcedureListView,
   type CollectionProcedureMandatesView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { Clock } from "../../../../platform/time/clock.js";

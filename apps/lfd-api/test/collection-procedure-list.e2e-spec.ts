@@ -4,7 +4,10 @@
  * Découpé de `collection-procedure.e2e-spec.ts` le 2026-10-23 ; la scène
  * commune vit dans `collection-procedure-scene.ts`.
  */
-import type { CollectionProcedureListView, CollectionProcedureView } from "@lfd/contracts";
+import type {
+  CollectionProcedureListView,
+  CollectionProcedureView,
+} from "@lfd/backoffice-contracts";
 import { cycleToConstitute } from "../src/lafoliecoffee/accounting/domain/services/billing-cycle.js";
 import { jsonBody } from "./e2e-harness.js";
 import {

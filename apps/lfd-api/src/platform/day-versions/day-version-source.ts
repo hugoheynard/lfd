@@ -1,4 +1,4 @@
-import type { DayJournal, StaffPermission } from "@lfd/contracts";
+import type { DayJournal, StaffPermission } from "@lfd/backoffice-contracts";
 
 import { DAY_VERSIONS_FRESH_MS } from "./day-versions-card.js";
 

@@ -6,8 +6,8 @@ import {
   instantToLocal,
   localToInstant,
   type HandoverAdjustmentReasonCode,
-  type UnconfirmedDeliveryView,
 } from '@lfd/contracts';
+import { type UnconfirmedDeliveryView } from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,

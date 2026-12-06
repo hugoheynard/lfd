@@ -6,7 +6,7 @@ import {
   FoldEmptyStateComponent,
   FoldLoadingStateComponent,
 } from 'fold-ng';
-import type { AlertRule, AlertRuleView } from '@lfd/contracts';
+import type { AlertRule, AlertRuleView } from '@lfd/backoffice-contracts';
 
 import { NotifyService } from '../../../notify.service';
 

@@ -1,4 +1,7 @@
-import { noteCompanyContactPayloadSchema, type NoteCompanyContactPayload } from "@lfd/contracts";
+import {
+  noteCompanyContactPayloadSchema,
+  type NoteCompanyContactPayload,
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
 import { CommandBus } from "@nestjs/cqrs";
 

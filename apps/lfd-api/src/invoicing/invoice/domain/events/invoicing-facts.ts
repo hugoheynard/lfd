@@ -1,4 +1,4 @@
-import type { JournalFactType } from "@lfd/contracts/journal-facts";
+import type { JournalFactType } from "@lfd/backoffice-contracts/journal-facts";
 
 /**
  * Les faits de la **pièce** : son émission et son rendu. Les valeurs sont

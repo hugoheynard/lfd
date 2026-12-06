@@ -11,7 +11,8 @@
  * OSRM n'est pas lancé en e2e ; un trajet fixe de 25 minutes le remplace, au
  * port que la livraison publie (`RoadTravelTimeReader`).
  */
-import type { GpsPoint, ProductionDueThresholdsView } from "@lfd/contracts";
+import type { GpsPoint } from "@lfd/contracts";
+import type { ProductionDueThresholdsView } from "@lfd/backoffice-contracts";
 
 import { RoadTravelTimeReader } from "../src/delivery/channels/commerce/index.js";
 import { CardProviders } from "../src/payment/card/domain/ports/card-providers.js";

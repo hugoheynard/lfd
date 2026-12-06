@@ -1,4 +1,4 @@
-import { favoriteSkuSchema, type MyFavoritesView } from "@lfd/contracts";
+import { favoriteSkuSchema, type MyFavoritesView } from "@lfd/shop-contracts";
 import { Controller, Delete, Get, HttpCode, HttpStatus, Param, Put } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

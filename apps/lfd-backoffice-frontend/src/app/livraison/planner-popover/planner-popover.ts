@@ -11,7 +11,7 @@ import {
   untracked,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import type { DeliveryProposalMode, DeliveryRoundProposalView } from '@lfd/contracts';
+import type { DeliveryProposalMode, DeliveryRoundProposalView } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import type { FoldViewToggleOption } from 'fold-ng';
 import {

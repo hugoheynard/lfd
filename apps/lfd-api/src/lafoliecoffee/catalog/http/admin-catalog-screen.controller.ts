@@ -4,7 +4,7 @@ import {
   type CatalogScreenRowsView,
   type CatalogScreenView,
   type StaffPermission,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Controller, Get, Query } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 

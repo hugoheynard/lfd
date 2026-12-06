@@ -1,11 +1,7 @@
 import { Router, RouterLink } from '@angular/router';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import type {
-  DeliveryIncidentFamily,
-  DriverTransferStopView,
-  MyDeliveryRoundView,
-  MyDeliveryStopView,
-} from '@lfd/contracts';
+import type { DeliveryIncidentFamily, DriverTransferStopView } from '@lfd/contracts';
+import type { MyDeliveryRoundView, MyDeliveryStopView } from '@lfd/backoffice-contracts';
 import type { FoldViewToggleOption } from 'fold-ng';
 import {
   FoldBadgeComponent,

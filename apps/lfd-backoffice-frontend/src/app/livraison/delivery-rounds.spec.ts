@@ -1,4 +1,5 @@
-import type { DeliveryRoundView, HandoverQueueWindowView, VehicleView } from '@lfd/contracts';
+import type { HandoverQueueWindowView } from '@lfd/contracts';
+import type { DeliveryRoundView, VehicleView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import {

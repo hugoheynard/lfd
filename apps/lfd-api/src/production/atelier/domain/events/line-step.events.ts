@@ -1,4 +1,4 @@
-import type { JournalFactType } from "@lfd/contracts/journal-facts";
+import type { JournalFactType } from "@lfd/backoffice-contracts/journal-facts";
 
 import type { JournalFact, JournaledEvent } from "../../../../platform/journal/journal-fact.js";
 import type { LineStepState } from "../entities/line-step.js";

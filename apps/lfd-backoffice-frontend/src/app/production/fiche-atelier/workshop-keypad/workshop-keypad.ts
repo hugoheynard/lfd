@@ -8,7 +8,8 @@ import {
   type FoldPanelDefaults,
 } from 'fold-ng';
 
-import type { OrderSaleUnit, WorkshopLineContainer, WorkshopShortcutView } from '@lfd/contracts';
+import type { OrderSaleUnit } from '@lfd/contracts';
+import type { WorkshopLineContainer, WorkshopShortcutView } from '@lfd/backoffice-contracts';
 import { saleQuantityLabel } from '@lfd/b2b-ui/catalog';
 
 /** Ce que le pavé reçoit de la ligne qui l'ouvre. */

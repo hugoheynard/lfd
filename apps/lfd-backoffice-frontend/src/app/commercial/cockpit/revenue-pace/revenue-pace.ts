@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import type { OrderMetricsView } from '@lfd/contracts';
+import type { OrderMetricsView } from '@lfd/backoffice-contracts';
 
 import { Chart, type ChartOption } from '../../../shared/chart/chart';
 import { revenuePaceOption } from './revenue-pace.chart';

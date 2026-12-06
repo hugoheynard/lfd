@@ -1,4 +1,4 @@
-import type { ActivityEventView } from '@lfd/contracts';
+import type { ActivityEventView } from '@lfd/backoffice-contracts';
 
 /** Un texte changé par une publication : ce que la boutique disait avant, et après. */
 export interface PublishedChange {

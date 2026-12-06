@@ -12,7 +12,11 @@
  * Deux frontières doublées : la signature du jeton staff et la passerelle
  * Stripe. Le reste — guard, bus, domaine, SQL — est réel.
  */
-import type { CounterCustomerCard, CounterCustomerView, StaffRole } from "@lfd/contracts";
+import type {
+  CounterCustomerCard,
+  CounterCustomerView,
+  StaffRole,
+} from "@lfd/backoffice-contracts";
 import type request from "supertest";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";

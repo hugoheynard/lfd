@@ -17,8 +17,8 @@
  * La mise en service est remplacée par une date lointaine, comme dans la
  * suite des niveaux de suivi : sinon aucune journée de test ne serait figée.
  */
-import type { ProductionProblemsView } from "@lfd/contracts";
-import { checkJournalFact } from "@lfd/contracts/journal-facts";
+import type { ProductionProblemsView } from "@lfd/backoffice-contracts";
+import { checkJournalFact } from "@lfd/backoffice-contracts/journal-facts";
 
 import { OutputCorrectionsReader } from "../src/production/channels/packing/index.js";
 import { TrackingLevelsCommissioning } from "../src/production/atelier/domain/ports/tracking-levels-commissioning.js";

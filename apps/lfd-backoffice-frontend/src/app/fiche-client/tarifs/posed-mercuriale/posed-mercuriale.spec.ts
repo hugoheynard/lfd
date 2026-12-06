@@ -1,10 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import type {
-  CustomerCataloguePricesView,
-  PosedMercurialeStatus,
-  PosedMercurialeView,
-  StaffPermission,
-} from '@lfd/contracts';
+import type { PosedMercurialeStatus, PosedMercurialeView } from '@lfd/contracts';
+import type { CustomerCataloguePricesView, StaffPermission } from '@lfd/backoffice-contracts';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { PermissionsStore } from '../../../auth/permissions.store';

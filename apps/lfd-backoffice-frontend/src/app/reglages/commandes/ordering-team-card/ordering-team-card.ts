@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { StaffPermission, StaffRoleView } from '@lfd/contracts';
+import type { StaffPermission, StaffRoleView } from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCardComponent,

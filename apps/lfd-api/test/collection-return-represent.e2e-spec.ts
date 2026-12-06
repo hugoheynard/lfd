@@ -5,7 +5,7 @@
  * Découpé de `collection-returns.e2e-spec.ts` le 2026-10-23 ; la scène
  * commune vit dans `collection-returns-scene.ts`.
  */
-import type { BatchCollectionReturnsView, CollectionReturnView } from "@lfd/contracts";
+import type { BatchCollectionReturnsView, CollectionReturnView } from "@lfd/backoffice-contracts";
 import { daysAgo, jsonBody } from "./e2e-harness.js";
 import { invoicedPayer, setUpEntity } from "./collection-returns-scene.js";
 import {

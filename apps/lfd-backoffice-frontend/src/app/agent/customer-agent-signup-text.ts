@@ -1,10 +1,5 @@
-import type {
-  CustomerRequestView,
-  CycleStatementView,
-  LegalEntityView,
-  PayerBillingModeView,
-  StatementCyclesView,
-} from '@lfd/contracts';
+import type { CustomerRequestView, LegalEntityView, PayerBillingModeView } from '@lfd/contracts';
+import type { CycleStatementView, StatementCyclesView } from '@lfd/backoffice-contracts';
 import { BILLING_RHYTHM_KIND_LABELS } from '@lfd/contracts';
 
 import type { PendingAccess } from '../admin/acces-en-attente/pending-access.model';

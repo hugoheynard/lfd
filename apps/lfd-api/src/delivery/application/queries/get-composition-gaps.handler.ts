@@ -1,4 +1,4 @@
-import type { DeliveryCompositionGapsView } from "@lfd/contracts";
+import type { DeliveryCompositionGapsView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import {

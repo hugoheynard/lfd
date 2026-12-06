@@ -1,9 +1,9 @@
+import type { BudgetCommitmentView } from "@lfd/contracts";
 import type {
-  BudgetCommitmentView,
   MonthlyInvoiceAutopilotOutcomeView,
   MonthlyInvoiceAutopilotRunView,
   MonthlyInvoiceView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { ChorusStandings } from "../../../invoicing/channels/readings/chorus-standings.js";

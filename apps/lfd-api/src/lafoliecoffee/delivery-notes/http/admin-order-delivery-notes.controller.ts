@@ -1,4 +1,4 @@
-import type { AdminDeliveryNoteView } from "@lfd/contracts";
+import type { AdminDeliveryNoteView } from "@lfd/backoffice-contracts";
 import {
   contentDispositionAttachment,
   contentDispositionInline,

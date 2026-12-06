@@ -2,7 +2,7 @@ import type {
   CollectionProcedureRowView,
   CollectionProcedureStageView,
   CollectionProcedureWarningView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import type { FoldBadgeVariant, FoldTableTone } from 'fold-ng';
 
 import { day } from '../invoice-dossier-format';

@@ -1,4 +1,4 @@
-import type { AdminOrderEstimateAmountsView } from '@lfd/contracts';
+import type { AdminOrderEstimateAmountsView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { estimateChangeMessage, estimateChangesOf } from '../estimate-changes';

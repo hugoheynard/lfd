@@ -16,7 +16,7 @@ import {
   ServiceRange,
 } from "../src/production/day/index.js";
 import { PlacedProducts, WorkstationOfProducts } from "../src/production/workstations/index.js";
-import type { ProductionWorksheetView } from "@lfd/contracts";
+import type { ProductionWorksheetView } from "@lfd/backoffice-contracts";
 import {
   ProductionDisplaySettings,
   ProductionDisplaySettingsRepository,

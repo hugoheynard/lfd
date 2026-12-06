@@ -1,5 +1,5 @@
 import { ORDER_OFFER_NATURES } from '@lfd/contracts';
-import type { JournalFactType } from '@lfd/contracts/journal-facts';
+import type { JournalFactType } from '@lfd/backoffice-contracts/journal-facts';
 
 import { count, optional, recordOf, text as orDash } from '../payload-read';
 import {

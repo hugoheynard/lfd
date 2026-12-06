@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
-import type { RoadRoutingReadinessView } from '@lfd/contracts';
+import type { RoadRoutingReadinessView } from '@lfd/backoffice-contracts';
 import { firstValueFrom } from 'rxjs';
 
 import { B2B_API_BASE } from '../api/api-config';

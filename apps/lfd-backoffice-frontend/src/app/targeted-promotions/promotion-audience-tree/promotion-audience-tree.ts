@@ -8,7 +8,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import type { PromotionAudienceTargetView } from '@lfd/contracts';
+import type { PromotionAudienceTargetView } from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,

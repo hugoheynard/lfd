@@ -1,7 +1,8 @@
 import { Component, ErrorHandler } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { OrderDetail } from '@lfd/b2b-ui/order';
-import type { AdminOrderView, StaffPermission } from '@lfd/contracts';
+import type { AdminOrderView } from '@lfd/contracts';
+import type { StaffPermission } from '@lfd/backoffice-contracts';
 import { describe, expect, it, vi } from 'vitest';
 
 import { PermissionsStore } from '../../auth/permissions.store';

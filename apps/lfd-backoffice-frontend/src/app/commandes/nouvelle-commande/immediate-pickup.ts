@@ -4,8 +4,8 @@ import type {
   OrderSaleUnit,
   PickupOpening,
   PickupSlot,
-  ResupplyReceiptLineView,
 } from '@lfd/contracts';
+import type { ResupplyReceiptLineView } from '@lfd/backoffice-contracts';
 import { pickupWindows } from '@lfd/contracts';
 import { saleQuantityLabel } from '@lfd/b2b-ui/catalog';
 

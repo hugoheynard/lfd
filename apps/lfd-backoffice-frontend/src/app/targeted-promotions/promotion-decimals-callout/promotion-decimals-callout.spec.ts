@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { PromotionDecimalsView } from '@lfd/contracts';
+import type { PromotionDecimalsView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { PromotionDecimalsCallout } from './promotion-decimals-callout';

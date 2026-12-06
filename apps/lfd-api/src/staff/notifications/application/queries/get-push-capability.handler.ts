@@ -1,4 +1,4 @@
-import type { PushCapability } from "@lfd/contracts";
+import type { PushCapability } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { StaffPushSender } from "../../domain/ports/staff-push.js";

@@ -4,7 +4,7 @@ import type {
   MailRecipientView,
   MailSendDetailView,
   MailSendListView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, Param, Post, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

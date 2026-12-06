@@ -9,7 +9,8 @@
  * Supervision qui la compte ; et les aperçus qui disent « prête » quand le bac
  * est fermé, avant le clic.
  */
-import type { CustomerOrderDetailView, DaySupervisionView } from "@lfd/contracts";
+import type { CustomerOrderDetailView } from "@lfd/contracts";
+import type { DaySupervisionView } from "@lfd/backoffice-contracts";
 
 import { E2E_STAFF_SUB, jsonBody, type E2eContext } from "./e2e-harness.js";
 import {

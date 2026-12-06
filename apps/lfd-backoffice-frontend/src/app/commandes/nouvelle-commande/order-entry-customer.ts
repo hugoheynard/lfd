@@ -2,9 +2,9 @@ import {
   companyDisplayName,
   type CompanyMemberView,
   type CompanyStatus,
-  type CounterCustomerView,
   type DeliveryAddressView,
 } from '@lfd/contracts';
+import { type CounterCustomerView } from '@lfd/backoffice-contracts';
 
 import type { AdminCompanyDetail } from '../../comptes-clients/admin-company';
 

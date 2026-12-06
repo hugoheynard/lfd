@@ -1,5 +1,5 @@
 import { type Route } from '@angular/router';
-import type { StaffPermission } from '@lfd/contracts';
+import type { StaffPermission } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { routes } from '../app.routes';

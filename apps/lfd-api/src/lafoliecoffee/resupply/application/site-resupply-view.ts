@@ -1,4 +1,4 @@
-import type { SiteResupplyDraftView, SiteResupplyView } from "@lfd/contracts";
+import type { SiteResupplyDraftView, SiteResupplyView } from "@lfd/backoffice-contracts";
 
 import type { PlacedSiteResupplySnapshot, SiteResupplySnapshot } from "../domain/site-resupply.js";
 

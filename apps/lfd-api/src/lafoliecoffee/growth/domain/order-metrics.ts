@@ -1,4 +1,4 @@
-import type { AccountConcentration, OrderMetricsView } from "@lfd/contracts";
+import type { AccountConcentration, OrderMetricsView } from "@lfd/backoffice-contracts";
 
 /** Agrégat quotidien d'une commande pour les métriques de volume/CA. */
 export interface OrderDayTally {

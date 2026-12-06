@@ -1,4 +1,4 @@
-import type { StaffUserPayload } from "@lfd/contracts";
+import type { StaffUserPayload } from "@lfd/backoffice-contracts";
 
 import { normalizeBootstrapEmail } from "../../../platform/config/bootstrap-admin-email.js";
 

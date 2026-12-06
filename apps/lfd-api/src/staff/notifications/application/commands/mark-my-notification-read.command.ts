@@ -1,4 +1,4 @@
-import type { StaffPermission } from "@lfd/contracts";
+import type { StaffPermission } from "@lfd/backoffice-contracts";
 
 /**
  * Commande **staff** : marquer lue une de MES notifications, ou toutes (`id`

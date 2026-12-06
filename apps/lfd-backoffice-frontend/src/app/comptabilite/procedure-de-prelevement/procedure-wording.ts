@@ -1,5 +1,5 @@
+import type { BillingRhythmKind } from '@lfd/contracts';
 import type {
-  BillingRhythmKind,
   CollectionProcedureBatchView,
   CollectionProcedureIdentityView,
   CollectionProcedureInvoicesStateView,
@@ -7,7 +7,7 @@ import type {
   CollectionProcedureStepKeyView,
   CollectionProcedureStepStateView,
   CollectionProcedureView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import type { FoldIconName, FoldTabItem } from 'fold-ng';
 
 import { isDeadBatch } from '../collection-batch-steps';

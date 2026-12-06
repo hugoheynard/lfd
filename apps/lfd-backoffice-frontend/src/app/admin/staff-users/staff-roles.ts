@@ -1,4 +1,4 @@
-import type { StaffRoleView, StaffStatus, StaffUserView } from '@lfd/contracts';
+import type { StaffRoleView, StaffStatus, StaffUserView } from '@lfd/backoffice-contracts';
 
 /** Une entrée du sélecteur de rôle d'une fiche. */
 export interface RoleOption {

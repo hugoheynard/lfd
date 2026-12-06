@@ -1,9 +1,5 @@
-import type {
-  BillingAddressPayload,
-  DeliveryContact,
-  DoorstepRule,
-  GpsPoint,
-} from "@lfd/contracts";
+import type { BillingAddressPayload, DeliveryContact, GpsPoint } from "@lfd/contracts";
+import type { DoorstepRule } from "@lfd/backoffice-contracts";
 
 import type { DepartureWindow } from "../entities/departure-sheet.js";
 

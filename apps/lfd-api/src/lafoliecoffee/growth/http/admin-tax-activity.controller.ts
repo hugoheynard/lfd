@@ -5,7 +5,7 @@ import {
   taxActivityQuerySchema,
   type ActivityPageView,
   type TaxActivityQuery,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { AdminSurface, RequirePermission } from "../../../platform/auth/admin-surface.decorator.js";
 import { ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";

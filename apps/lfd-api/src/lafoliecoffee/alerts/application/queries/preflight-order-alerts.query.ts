@@ -1,4 +1,4 @@
-import type { OrderPreflightPayload } from "@lfd/contracts";
+import type { OrderPreflightPayload } from "@lfd/shop-contracts";
 
 /**
  * Le **contrôle de panier** : ce qu'on dirait au client s'il commandait ça.

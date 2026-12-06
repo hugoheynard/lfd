@@ -1,4 +1,4 @@
-import type { DeliveryUnlocatedReason } from "@lfd/contracts";
+import type { DeliveryUnlocatedReason } from "@lfd/backoffice-contracts";
 
 import type { DepartureCandidatesReader, DeliveryStopPoint } from "../channels/commerce/index.js";
 import { DepartureNotLocatedError } from "../domain/errors/delivery-routing-errors.js";

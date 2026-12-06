@@ -13,7 +13,8 @@
  * passer commande et arrêter le plan, puis avancée au matin de la journée
  * pour envoyer et lancer « au plus tôt ». Aucune date du calendrier.
  */
-import type { PackingResuppliesView, PackingSheet } from "@lfd/contracts";
+import type { PackingSheet } from "@lfd/contracts";
+import type { PackingResuppliesView } from "@lfd/backoffice-contracts";
 import { addDays, localToInstant } from "@lfd/contracts";
 
 import { Clock } from "../src/platform/time/clock.js";

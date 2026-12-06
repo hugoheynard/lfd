@@ -1,4 +1,4 @@
-import type { CollectionTestView, CollectionTestsView } from "@lfd/contracts";
+import type { CollectionTestView, CollectionTestsView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { StaffAuthorDirectory } from "../../../../staff/directory/domain/staff-author-directory.js";

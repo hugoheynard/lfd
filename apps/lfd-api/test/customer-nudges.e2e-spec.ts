@@ -8,7 +8,8 @@
  * réglé après la fin du créneau est lu au réglage et appliqué au serveur,
  * le bon courriel part, et la Supervision relit qui a fait quoi.
  */
-import { localToInstant, type CustomerNudgesView } from "@lfd/contracts";
+import { localToInstant } from "@lfd/contracts";
+import { type CustomerNudgesView } from "@lfd/backoffice-contracts";
 
 import { MAILER } from "../src/mail/templates/mailer.tokens.js";
 import { Clock } from "../src/platform/time/clock.js";

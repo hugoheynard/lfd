@@ -1,4 +1,4 @@
-import type { DeliveryPackingRoundsView } from "@lfd/contracts";
+import type { DeliveryPackingRoundsView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { DeliveryOrdersReader, DeliveryOrderStatesReader } from "../../channels/commerce/index.js";

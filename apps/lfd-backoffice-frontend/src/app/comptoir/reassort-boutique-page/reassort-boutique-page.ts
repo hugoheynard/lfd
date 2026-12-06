@@ -8,7 +8,7 @@ import {
   untracked,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { ResupplyArticleView, ResupplyReceiptView } from '@lfd/contracts';
+import type { ResupplyArticleView, ResupplyReceiptView } from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,

@@ -7,7 +7,7 @@ import { ACTIVITY_TYPES } from "../domain/activity-event.js";
 import { deriveGrowthStats, type GrowthStatsEvent } from "../domain/growth-stats.js";
 import { GrowthStatsReader } from "../domain/ports/growth-stats.reader.js";
 import { LeadReader } from "../domain/ports/lead.reader.js";
-import type { GrowthStatsView } from "@lfd/contracts";
+import type { GrowthStatsView } from "@lfd/backoffice-contracts";
 
 import { abandonedAttemptOrderIds } from "./abandoned-attempt-orders.js";
 

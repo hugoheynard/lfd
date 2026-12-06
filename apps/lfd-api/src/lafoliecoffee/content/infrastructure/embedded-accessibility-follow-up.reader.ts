@@ -3,7 +3,7 @@ import type {
   AccessibilityCorrectionStatus,
   AccessibilityCorrectionView,
   AccessibilityFollowUpView,
-} from "@lfd/contracts";
+} from "@lfd/shop-contracts";
 
 import { AccessibilityFollowUpReader } from "../domain/accessibility-follow-up.reader.js";
 import { InvalidAccessibilityFollowUpError } from "../domain/errors/accessibility-follow-up-errors.js";

@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import type { ProductionDossierPart } from '@lfd/contracts';
+import type { ProductionDossierPart } from '@lfd/backoffice-contracts';
 
 import { DossierPrintService } from '../../dossier-print.service';
 import { GestureIntents } from '../../../shared/gesture-intents';

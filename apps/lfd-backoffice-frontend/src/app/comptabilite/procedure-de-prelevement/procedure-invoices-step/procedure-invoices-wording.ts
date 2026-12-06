@@ -2,7 +2,7 @@ import type {
   CollectionProcedureInvoicesView,
   ProcedureOrderFiguresView,
   ProcedureOrderStatusView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 /**
  * Les mots de l'onglet « Factures » de la procédure (Hugo, 2026-10-24). Le

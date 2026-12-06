@@ -1,4 +1,4 @@
-import { QUALITY_PHOTO_MAX_BYTES as CONTRACT_MAX_BYTES } from "@lfd/contracts";
+import { QUALITY_PHOTO_MAX_BYTES as CONTRACT_MAX_BYTES } from "@lfd/backoffice-contracts";
 
 import { InvalidQualityPhotoError } from "../../errors/quality-record-errors.js";
 import {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { ProductionForecastView } from '@lfd/contracts';
+import type { ProductionForecastView } from '@lfd/backoffice-contracts';
 
 import { dayLabel, tomorrowOrders } from '../cockpit-bar/tomorrow-orders';
 

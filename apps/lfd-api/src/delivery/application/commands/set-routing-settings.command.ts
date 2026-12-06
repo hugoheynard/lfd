@@ -1,4 +1,4 @@
-import type { DeliveryRoutingSettingsPayload } from "@lfd/contracts";
+import type { DeliveryRoutingSettingsPayload } from "@lfd/backoffice-contracts";
 
 /**
  * Poser les réglages du calcul de tournée. Acte **staff** : `staffUserId` est

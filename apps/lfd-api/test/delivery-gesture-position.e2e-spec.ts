@@ -13,7 +13,7 @@
  * - la version courante du texte d'information (v3 depuis le 2026-10-25)
  *   rouvre le dialogue d'un livreur qui avait accusé la précédente.
  */
-import type { MyDriverNoticeView } from "@lfd/contracts";
+import type { MyDriverNoticeView } from "@lfd/backoffice-contracts";
 import type { Response } from "supertest";
 
 import { MY_ROUND, staffWithRole } from "./delivery-driver-scene.js";

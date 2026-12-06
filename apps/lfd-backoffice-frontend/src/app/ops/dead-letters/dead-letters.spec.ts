@@ -1,6 +1,6 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 
-import type { DeadLetterView, DeadLettersView, StaffPermission } from '@lfd/contracts';
+import type { DeadLetterView, DeadLettersView, StaffPermission } from '@lfd/backoffice-contracts';
 
 import { PermissionsStore } from '../../auth/permissions.store';
 import { NotifyService } from '../../notify.service';

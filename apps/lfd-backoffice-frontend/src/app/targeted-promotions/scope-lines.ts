@@ -1,4 +1,4 @@
-import type { PromotionScopeTargetValue } from '@lfd/contracts';
+import type { PromotionScopeTargetValue } from '@lfd/backoffice-contracts';
 
 import type { ScopeArticle } from './catalogue-choices';
 import type { PromotionDraft, PromotionScopeRuleDraft } from './promotion-draft';

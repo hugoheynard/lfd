@@ -1,4 +1,4 @@
-import type { CustomerAccessRowView, CustomerAccessState } from "@lfd/contracts";
+import type { CustomerAccessRowView, CustomerAccessState } from "@lfd/backoffice-contracts";
 
 import type { UserStatus } from "../../../platform/database/client/client.js";
 import { accessKey, personAccessState, type AccessRow } from "./company-contacts.projection.js";

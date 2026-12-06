@@ -1,4 +1,4 @@
-import type { ProductionContainerView } from "@lfd/contracts";
+import type { ProductionContainerView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { ProductionContainerReader } from "../../domain/ports/production-container.reader.js";

@@ -1,4 +1,4 @@
-import type { AlertRule } from "@lfd/contracts";
+import type { AlertRule } from "@lfd/backoffice-contracts";
 
 /**
  * Commande **staff** : régler un type d'alerte pour toute la plateforme. Le type

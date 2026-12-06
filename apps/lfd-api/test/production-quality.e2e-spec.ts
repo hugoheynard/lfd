@@ -13,12 +13,12 @@ import { randomUUID } from "node:crypto";
  *   verdict (D9) ;
  * - l'idempotence par `id` à travers HTTP (D8).
  */
+import type { ProductionPackingView } from "@lfd/contracts";
 import type {
-  ProductionPackingView,
   QualityBoardView,
   QualityChecksView,
   QualityPhotoUploaded,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { CardProviders } from "../src/payment/card/domain/ports/card-providers.js";

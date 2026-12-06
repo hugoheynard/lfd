@@ -1,4 +1,4 @@
-import type { PackingBagLabelsView } from "@lfd/contracts";
+import type { PackingBagLabelsView } from "@lfd/backoffice-contracts";
 
 import { OrderBagLabelReader } from "../../channels/commerce/index.js";
 import { OrderLabelHeadReader } from "../../../production/channels/packing/index.js";

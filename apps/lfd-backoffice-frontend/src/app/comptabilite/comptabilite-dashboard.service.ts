@@ -2,12 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
-import type {
-  BillingRhythmsCalendarView,
-  CatalogSummaryView,
-  CustomerPortfolioView,
-  SepaScheme,
-} from '@lfd/contracts';
+import type { CustomerPortfolioView, SepaScheme } from '@lfd/contracts';
+import type { BillingRhythmsCalendarView, CatalogSummaryView } from '@lfd/backoffice-contracts';
 
 import { B2B_API_BASE } from '../api/api-config';
 import { attachmentFileName } from '../shared/download/content-disposition';

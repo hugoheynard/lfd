@@ -1,11 +1,7 @@
 import { Buffer } from "node:buffer";
 
-import type {
-  ContentLocale,
-  ShopCatalogueView,
-  VitrineDeliveryView,
-  VitrineSubscriberView,
-} from "@lfd/contracts";
+import type { ContentLocale, ShopCatalogueView } from "@lfd/contracts";
+import type { VitrineDeliveryView, VitrineSubscriberView } from "@lfd/backoffice-contracts";
 
 import { AesGcmFieldCipher } from "../../../../../platform/crypto/aes-gcm-field-cipher.js";
 import {

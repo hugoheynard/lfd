@@ -1,4 +1,7 @@
-import { DEFAULT_ORDER_CUTOFF_SETTINGS, type OrderCutoffSettingsView } from "@lfd/contracts";
+import {
+  DEFAULT_ORDER_CUTOFF_SETTINGS,
+  type OrderCutoffSettingsView,
+} from "@lfd/backoffice-contracts";
 
 import { DirectUnitOfWork } from "../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { RecordingPublisher } from "../../../../platform/events/__tests__/recording-publisher.js";

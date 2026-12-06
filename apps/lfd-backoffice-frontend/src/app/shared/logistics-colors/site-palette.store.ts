@@ -1,6 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 
-import type { SitePaletteEntryView } from '@lfd/contracts';
+import type { SitePaletteEntryView } from '@lfd/backoffice-contracts';
 
 import { SitePaletteService } from './site-palette.service';
 

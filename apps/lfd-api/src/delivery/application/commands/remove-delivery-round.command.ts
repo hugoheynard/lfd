@@ -1,4 +1,4 @@
-import type { RemoveDeliveryRoundPayload } from "@lfd/contracts";
+import type { RemoveDeliveryRoundPayload } from "@lfd/backoffice-contracts";
 
 export class RemoveDeliveryRoundCommand {
   constructor(

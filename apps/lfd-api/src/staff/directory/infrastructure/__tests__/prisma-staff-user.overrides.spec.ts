@@ -1,4 +1,4 @@
-import type { StaffOverride } from "@lfd/contracts";
+import type { StaffOverride } from "@lfd/backoffice-contracts";
 
 import { StaffUserChangedSinceReadError } from "../../domain/staff-user-errors.js";
 import {

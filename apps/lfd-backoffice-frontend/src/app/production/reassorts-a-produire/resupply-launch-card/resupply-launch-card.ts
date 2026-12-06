@@ -7,7 +7,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import type { ResupplyProductionDayView } from '@lfd/contracts';
+import type { ResupplyProductionDayView } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,

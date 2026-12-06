@@ -1,4 +1,4 @@
-import type { DayStockOverviewView } from "@lfd/contracts";
+import type { DayStockOverviewView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { PackedResuppliesReader } from "../../../packing/channels/commerce/index.js";

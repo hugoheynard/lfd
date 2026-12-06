@@ -1,5 +1,5 @@
 import { computed, type Signal } from '@angular/core';
-import type { DeliveryLoadingPlanView } from '@lfd/contracts';
+import type { DeliveryLoadingPlanView } from '@lfd/backoffice-contracts';
 
 import { placementLine } from './delivery-loading-placement';
 import {

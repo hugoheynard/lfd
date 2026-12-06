@@ -67,7 +67,7 @@ import { InHousePayerCard } from '../in-house-payer-card/in-house-payer-card';
 import { KbisCertification } from '../kbis-certification/kbis-certification';
 import { frenchDay, kbisAgeNote, kbisAgeTone } from '../../comptes-clients/kbis-age-wording';
 import { parisToday } from '../../shared/paris-today';
-import { kbisAgeOf } from '@lfd/contracts';
+import { kbisAgeOf } from '@lfd/backoffice-contracts';
 import { UncoveredDeliveryAddresses } from '../uncovered-delivery-addresses/uncovered-delivery-addresses';
 import { watchCompanySubjects } from '../../comptes-clients/company-cache/company-subjects';
 import { ReplacedWindowsAddresses } from './replaced-windows-addresses';

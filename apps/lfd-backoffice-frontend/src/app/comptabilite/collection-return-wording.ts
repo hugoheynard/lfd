@@ -3,7 +3,7 @@ import {
   COLLECTION_RETURN_RESOLUTION_LABELS,
   type CollectionReturnResolutionView,
   type CollectionReturnView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { day, euros } from './invoice-dossier-format';
 

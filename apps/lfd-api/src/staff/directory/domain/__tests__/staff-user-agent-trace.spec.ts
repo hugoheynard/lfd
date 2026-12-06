@@ -1,4 +1,4 @@
-import { checkJournalFact } from "@lfd/contracts/journal-facts";
+import { checkJournalFact } from "@lfd/backoffice-contracts/journal-facts";
 
 import {
   assertStaffUserUnchangedSince,

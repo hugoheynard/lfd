@@ -1,5 +1,5 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import type { AdminDeliveryNoteView } from '@lfd/contracts';
+import type { AdminDeliveryNoteView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { NotifyService } from '../../notify.service';

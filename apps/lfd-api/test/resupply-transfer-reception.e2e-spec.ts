@@ -10,7 +10,8 @@
  *
  * L'horloge est gelée la VEILLE de la journée servie (dans une semaine).
  */
-import type { DeliveryRoundsDayView, HandoverQueueView } from "@lfd/contracts";
+import type { HandoverQueueView } from "@lfd/contracts";
+import type { DeliveryRoundsDayView } from "@lfd/backoffice-contracts";
 import { addDays, localToInstant } from "@lfd/contracts";
 
 import { RoadTravelTimeReader } from "../src/delivery/channels/commerce/index.js";

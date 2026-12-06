@@ -1,6 +1,6 @@
 import { inject, Injector } from '@angular/core';
 import { Router, type CanActivateFn, type UrlTree } from '@angular/router';
-import type { StaffPermission } from '@lfd/contracts';
+import type { StaffPermission } from '@lfd/backoffice-contracts';
 
 import { ResupplySwitchStore } from '../shared/resupply-switch/resupply-switch.store';
 import { PermissionsStore } from './permissions.store';

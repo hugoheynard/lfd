@@ -10,14 +10,16 @@ import {
   type OrderQuotePayload,
   type CustomerOrderQuoteView,
   type CustomerOrderView,
-  type CustomerCancelOrderPayload,
-  customerCancelOrderPayloadSchema,
   type CustomerOrderDetailView,
   type OrderCancellability,
   type OrderQuoteView,
   toCustomerQuote,
   toCustomerOrder,
 } from "@lfd/contracts";
+import {
+  type CustomerCancelOrderPayload,
+  customerCancelOrderPayloadSchema,
+} from "@lfd/backoffice-contracts";
 import {
   Body,
   Controller,

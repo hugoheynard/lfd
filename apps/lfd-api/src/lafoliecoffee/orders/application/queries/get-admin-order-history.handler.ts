@@ -1,4 +1,4 @@
-import type { ActivityEventView } from "@lfd/contracts";
+import type { ActivityEventView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { OrderNotFoundError } from "../../domain/errors/order-errors.js";

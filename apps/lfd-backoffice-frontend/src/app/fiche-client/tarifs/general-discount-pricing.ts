@@ -1,5 +1,5 @@
 import type { CompanyPricingCategoryView, GeneralDiscountView } from '@lfd/contracts';
-import { decidingScopeRule } from '@lfd/contracts/promotion-scope';
+import { decidingScopeRule } from '@lfd/backoffice-contracts/promotion-scope';
 import { fromCents, roundToCents, scaleByBasisPoints } from '@lfd/money';
 
 import { floorMillicentsOf } from '../../commercial/tarification/grille/mercuriale-row';

@@ -1,5 +1,5 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import type { VitrineDeliveryView } from '@lfd/contracts';
+import type { VitrineDeliveryView } from '@lfd/backoffice-contracts';
 import { FoldPanelRef } from 'fold-ng';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 

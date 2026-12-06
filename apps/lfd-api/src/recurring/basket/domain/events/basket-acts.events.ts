@@ -1,5 +1,5 @@
 import type { SubscriptionStatus } from "@lfd/contracts";
-import type { JournalFactType } from "@lfd/contracts/journal-facts";
+import type { JournalFactType } from "@lfd/backoffice-contracts/journal-facts";
 
 import type { JournalFact, JournaledEvent } from "../../../../platform/journal/journal-fact.js";
 import type { BasketDecision } from "../entities/basket.js";

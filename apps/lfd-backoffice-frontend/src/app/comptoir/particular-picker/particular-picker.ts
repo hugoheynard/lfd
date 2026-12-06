@@ -7,7 +7,10 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { COUNTER_PARTICULAR_SEARCH_MIN_LENGTH, type CounterParticularCard } from '@lfd/contracts';
+import {
+  COUNTER_PARTICULAR_SEARCH_MIN_LENGTH,
+  type CounterParticularCard,
+} from '@lfd/backoffice-contracts';
 import { httpErrorCode, httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldBadgeComponent,

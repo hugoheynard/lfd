@@ -1,4 +1,4 @@
-import { isJournalFactType } from '@lfd/contracts/journal-facts';
+import { isJournalFactType } from '@lfd/backoffice-contracts/journal-facts';
 import { describe, expect, it } from 'vitest';
 
 import { PHRASES } from '../phrases/phrase-registry';

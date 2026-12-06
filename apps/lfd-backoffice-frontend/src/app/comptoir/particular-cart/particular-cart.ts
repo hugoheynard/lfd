@@ -7,7 +7,8 @@ import {
   output,
   signal,
 } from '@angular/core';
-import type { AdminOrderEstimateView, FulfillmentWindow, PickupAddressView } from '@lfd/contracts';
+import type { FulfillmentWindow, PickupAddressView } from '@lfd/contracts';
+import type { AdminOrderEstimateView } from '@lfd/backoffice-contracts';
 import type { TotalRow } from '@lfd/b2b-ui/order';
 import { orderTotalRows } from '@lfd/b2b-ui/order';
 import { CartRow } from '@lfd/b2b-ui/cart';

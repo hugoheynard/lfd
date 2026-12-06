@@ -9,7 +9,11 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import type { DossierDispatchView, PlanVersionDiffView, PlanVersionView } from '@lfd/contracts';
+import type {
+  DossierDispatchView,
+  PlanVersionDiffView,
+  PlanVersionView,
+} from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,

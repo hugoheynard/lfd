@@ -7,7 +7,8 @@ import {
   linkedSignal,
   signal,
 } from '@angular/core';
-import type { OrderSaleUnit, ProductionContainerView } from '@lfd/contracts';
+import type { OrderSaleUnit } from '@lfd/contracts';
+import type { ProductionContainerView } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,

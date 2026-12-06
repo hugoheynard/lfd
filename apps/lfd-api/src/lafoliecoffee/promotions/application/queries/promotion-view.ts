@@ -3,7 +3,7 @@ import {
   type PromotionLifecycleState,
   type PromotionScopeRuleView,
   type PromotionView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import type { PromotionCatalogue } from "../../domain/ports/promotion-catalogue.reader.js";
 import { describePromotion } from "../../domain/promotion-act.js";

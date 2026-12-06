@@ -8,7 +8,7 @@ import {
   type OrderingGridClient,
   type OrderingGridColumn,
   type OrderingGridRow,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,

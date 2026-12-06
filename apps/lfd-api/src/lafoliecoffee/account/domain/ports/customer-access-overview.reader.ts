@@ -1,4 +1,4 @@
-import type { CustomerAccessRowView } from "@lfd/contracts";
+import type { CustomerAccessRowView } from "@lfd/backoffice-contracts";
 
 export type { CustomerAccessRowView };
 

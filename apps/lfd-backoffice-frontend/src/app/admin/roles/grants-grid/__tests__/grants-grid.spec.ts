@@ -1,5 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { GRANTABLE_STAFF_RESOURCES, STAFF_RESOURCE_SCOPES, type RoleGrant } from '@lfd/contracts';
+import {
+  GRANTABLE_STAFF_RESOURCES,
+  STAFF_RESOURCE_SCOPES,
+  type RoleGrant,
+} from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { GrantsGrid } from '../grants-grid';

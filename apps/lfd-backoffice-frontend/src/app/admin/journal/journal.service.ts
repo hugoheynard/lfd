@@ -1,6 +1,10 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import type { ActivityEventView, ActivityModule, ActivityPageView } from '@lfd/contracts';
+import type {
+  ActivityEventView,
+  ActivityModule,
+  ActivityPageView,
+} from '@lfd/backoffice-contracts';
 import { firstValueFrom } from 'rxjs';
 
 import { B2B_API_BASE } from '../../api/api-config';

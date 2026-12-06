@@ -7,7 +7,7 @@ import type {
   DeparturePointView,
   DepartureView,
   StaffPermission,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { FoldListboxComponent } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 

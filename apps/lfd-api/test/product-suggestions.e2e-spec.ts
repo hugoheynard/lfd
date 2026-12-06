@@ -6,12 +6,8 @@
  * écrite par l'écran du staff, relue par la route publique de la boutique, et
  * l'article rendu au prix de la vitrine — sur X, et sur X seulement.
  */
-import type {
-  ProductSuggestionView,
-  ProductSuggestionsPayload,
-  ShopCatalogueView,
-  StaffSuggestionRulePayload,
-} from "@lfd/contracts";
+import type { ShopCatalogueView, StaffSuggestionRulePayload } from "@lfd/contracts";
+import type { ProductSuggestionView, ProductSuggestionsPayload } from "@lfd/shop-contracts";
 import request from "supertest";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";

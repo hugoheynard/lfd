@@ -6,7 +6,7 @@ import type {
   DeliveryLoadingPlanView,
   DeliveryLoadingRoundView,
   LoadDeliveryBinPayload,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { BinScanner } from '../bin-scanner/bin-scanner';

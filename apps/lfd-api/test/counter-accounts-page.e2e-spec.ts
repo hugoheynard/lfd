@@ -12,14 +12,13 @@
  * La fiche est complétée par Prisma (SIRET, TVA, adresse) : l'édition de la
  * fiche n'est pas le sujet.
  */
+import { instantToLocal, type AdminPlacedOrderResponse } from "@lfd/contracts";
 import {
-  instantToLocal,
-  type AdminPlacedOrderResponse,
   type CounterAccountCeilingView,
   type CounterAccountConversionView,
   type CounterCustomerView,
   type CounterOpenedAccountsView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { jsonBody } from "./e2e-harness.js";
 import { INTENT_KEY, freshIntent } from "./intent-key.js";

@@ -4,7 +4,7 @@ import {
   type AudienceCell,
   type AudienceDimension,
   type AudiencePeriod,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import type { FoldViewToggleOption } from 'fold-ng';
 
 /** 7, 30 ou 90 jours — les choix du sélecteur de période. */

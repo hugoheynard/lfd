@@ -1,5 +1,5 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import type { WorkshopLine, WorkshopLineProblem } from '@lfd/contracts';
+import type { WorkshopLine, WorkshopLineProblem } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { LineProblemNote } from './line-problem-note';

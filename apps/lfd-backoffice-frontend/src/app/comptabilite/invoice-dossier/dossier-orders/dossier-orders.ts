@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import type { InvoiceDossierOrderView, InvoiceDossierView } from '@lfd/contracts';
+import type { InvoiceDossierOrderView, InvoiceDossierView } from '@lfd/backoffice-contracts';
 import {
   FoldBadgeComponent,
   FoldCardComponent,

@@ -1,4 +1,4 @@
-import type { VitrineElementKeys } from "@lfd/contracts";
+import type { VitrineElementKeys } from "@lfd/backoffice-contracts";
 
 import { FixedIdGenerator } from "../../../../../platform/id/fixed-id-generator.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";

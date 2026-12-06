@@ -13,7 +13,7 @@
  * L'horloge est gelée la VEILLE de la journée servie (dans une semaine),
  * puis avancée au matin de la journée pour réceptionner.
  */
-import type { PackingResuppliesView, ResupplyReceiptView } from "@lfd/contracts";
+import type { PackingResuppliesView, ResupplyReceiptView } from "@lfd/backoffice-contracts";
 import { addDays, localToInstant } from "@lfd/contracts";
 
 import { Clock } from "../src/platform/time/clock.js";

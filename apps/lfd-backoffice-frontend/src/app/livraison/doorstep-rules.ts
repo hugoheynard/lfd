@@ -1,4 +1,4 @@
-import type { DoorstepRule } from '@lfd/contracts';
+import type { DoorstepRule } from '@lfd/backoffice-contracts';
 import type { FoldSelectOption } from 'fold-ng';
 
 /**

@@ -11,7 +11,7 @@ import {
   type StaffUserView,
   type UpdateStaffUserPayload,
   updateStaffUserPayloadSchema,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import {
   Body,
   Controller,

@@ -1,4 +1,4 @@
-import { ALERT_KIND_ORDER, type AlertKind } from "@lfd/contracts";
+import { ALERT_KIND_ORDER, type AlertKind } from "@lfd/backoffice-contracts";
 
 /**
  * Le titre d'un type, **côté serveur**.

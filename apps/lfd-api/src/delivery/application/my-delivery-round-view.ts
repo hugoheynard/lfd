@@ -1,13 +1,12 @@
+import type { DeliveryStopOrderState, GpsPoint } from "@lfd/contracts";
 import type {
-  DeliveryStopOrderState,
   DeparturePointView,
-  GpsPoint,
   MyDeliveryRoundFreeze,
   MyDeliveryRoundView,
   MyDeliverySheetLineView,
   MyDeliveryStepView,
   MyDeliveryStopView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import type { DeliveryProcedureStep } from "../channels/commerce/index.js";
 import type { DepartureSheet } from "../domain/entities/departure-sheet.js";

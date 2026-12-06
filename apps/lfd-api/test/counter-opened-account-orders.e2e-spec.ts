@@ -7,11 +7,8 @@
  * prix pro d'un compte actif ; la boutique le refuse au compte ; et la
  * clôture du mois n'émet rien pour lui tout en émettant pour les autres.
  */
-import {
-  instantToLocal,
-  type AdminPlacedOrderResponse,
-  type CounterCustomerView,
-} from "@lfd/contracts";
+import { instantToLocal, type AdminPlacedOrderResponse } from "@lfd/contracts";
+import { type CounterCustomerView } from "@lfd/backoffice-contracts";
 
 import { jsonBody } from "./e2e-harness.js";
 import { INTENT_KEY, freshIntent } from "./intent-key.js";

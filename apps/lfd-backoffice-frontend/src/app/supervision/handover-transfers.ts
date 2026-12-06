@@ -1,5 +1,6 @@
 import { instantToLocal } from '@lfd/contracts';
-import type { DayInternalTransfersView, SitePaletteEntryView } from '@lfd/contracts';
+import type { DayInternalTransfersView } from '@lfd/contracts';
+import type { SitePaletteEntryView } from '@lfd/backoffice-contracts';
 
 import {
   type LogisticsCategory,

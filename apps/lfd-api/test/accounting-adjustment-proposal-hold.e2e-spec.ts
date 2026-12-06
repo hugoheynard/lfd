@@ -10,12 +10,11 @@
  * absent : seule la proposition retient. Aucune date absolue : le mois est le
  * précédent du jour du test, l'horloge celle de la scène.
  */
+import { type CreatedIdResponse, type ObservedCancellationPreviewView } from "@lfd/contracts";
 import {
-  type CreatedIdResponse,
   type MonthlyInvoiceReportView,
-  type ObservedCancellationPreviewView,
   type PointageClosurePayerView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import {
   closesAt,

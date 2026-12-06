@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import type { GlobalVersionSubject } from '@lfd/contracts';
+import type { GlobalVersionSubject } from '@lfd/backoffice-contracts';
 
 import { watchGlobalSubjects } from '../../shared/version/watch-global-subjects';
 import { CompanyWrites } from './company-writes';

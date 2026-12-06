@@ -1,4 +1,4 @@
-import type { PointageGapCode } from "@lfd/contracts";
+import type { PointageGapCode } from "@lfd/backoffice-contracts";
 
 import { isBillable } from "../../../domain/services/invoice-billability.js";
 import type { InvoiceableOrder } from "../../../domain/services/monthly-invoicing.js";

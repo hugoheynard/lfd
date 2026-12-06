@@ -3,7 +3,7 @@ import {
   FLOW_RATE_SETTLEMENTS,
   type FlowRateFulfillment,
   type FlowRateSettlement,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { FlowRateCountsInconsistentError } from "../errors/flow-rate-errors.js";
 

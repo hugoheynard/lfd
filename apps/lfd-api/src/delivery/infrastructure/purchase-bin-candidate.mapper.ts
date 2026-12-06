@@ -1,4 +1,4 @@
-import type { PurchaseBinCandidateView } from "@lfd/contracts";
+import type { PurchaseBinCandidateView } from "@lfd/backoffice-contracts";
 
 import type { PurchaseBinCandidateState } from "../domain/entities/purchase-bin-candidate.js";
 import { BinTypeDimensions } from "../domain/value-objects/bin-type-dimensions.js";

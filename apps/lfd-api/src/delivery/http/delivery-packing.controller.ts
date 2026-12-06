@@ -1,4 +1,4 @@
-import type { DeliveryPackingRoundsView } from "@lfd/contracts";
+import type { DeliveryPackingRoundsView } from "@lfd/backoffice-contracts";
 import { Controller, Get, Query } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 import { z } from "zod";

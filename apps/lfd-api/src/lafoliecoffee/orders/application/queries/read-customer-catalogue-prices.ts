@@ -1,9 +1,8 @@
+import type { ShopCatalogueView, ShopItemView } from "@lfd/contracts";
 import type {
   CustomerCataloguePriceView,
   CustomerCataloguePricesView,
-  ShopCatalogueView,
-  ShopItemView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { Clock } from "../../../../platform/time/clock.js";

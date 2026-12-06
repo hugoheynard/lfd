@@ -1,5 +1,5 @@
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
-import type { PublishedCatalogView } from "@lfd/contracts";
+import type { PublishedCatalogView } from "@lfd/backoffice-contracts";
 
 import { PublishedCatalogReader } from "../../domain/ports/published-catalog.reader.js";
 import { GetPublishedCatalogQuery } from "./get-published-catalog.query.js";

@@ -6,7 +6,7 @@ import {
   type CollectionTestsView,
   type GenerateCollectionTestPayload,
   type MarkCollectionTestRefundedPayload,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { contentDispositionAttachment, sanitiseFileName } from "@lfd/storage";
 import {
   Body,

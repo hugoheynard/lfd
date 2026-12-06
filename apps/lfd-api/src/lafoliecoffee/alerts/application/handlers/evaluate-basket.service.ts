@@ -1,4 +1,4 @@
-import type { AlertKind, AlertRule } from "@lfd/contracts";
+import type { AlertKind, AlertRule } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { activeRulesFor, resolveAccountRules } from "../../domain/account-alert-rules.js";

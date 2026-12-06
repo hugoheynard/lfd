@@ -22,9 +22,9 @@ import {
   type AudiencePickupDiscount,
   type CreatedPickupResponse,
   type AudiencePickupAddressView,
-  type PromotionTermsPayload,
   type ShopQuoteView,
 } from "@lfd/contracts";
+import { type PromotionTermsPayload } from "@lfd/backoffice-contracts";
 
 import { OrderLineClassificationReader } from "../src/lafoliecoffee/orders/domain/ports/order-line-classification.reader.js";
 import { PricingMaterialsCache } from "../src/lafoliecoffee/pricing/infrastructure/pricing-materials.cache.js";

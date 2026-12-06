@@ -1,4 +1,4 @@
-import type { ProductionWorksheetView } from '@lfd/contracts';
+import type { ProductionWorksheetView } from '@lfd/backoffice-contracts';
 
 /**
  * Les petites conversions des postes du fournil : un jour, une heure, et le mot

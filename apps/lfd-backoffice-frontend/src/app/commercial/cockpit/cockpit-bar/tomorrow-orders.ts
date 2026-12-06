@@ -1,4 +1,4 @@
-import type { ProductionForecastView } from '@lfd/contracts';
+import type { ProductionForecastView } from '@lfd/backoffice-contracts';
 
 /**
  * **Ce qui est déjà rentré pour demain**, extrait du prévisionnel du fournil.

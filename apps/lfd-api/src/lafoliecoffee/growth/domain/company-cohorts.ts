@@ -1,4 +1,4 @@
-import type { CohortRow } from "@lfd/contracts";
+import type { CohortRow } from "@lfd/backoffice-contracts";
 
 import { ACTIVITY_TYPES } from "./activity-event.js";
 import { shiftWeek, weekStart, type GrowthStatsEvent } from "./growth-week.js";

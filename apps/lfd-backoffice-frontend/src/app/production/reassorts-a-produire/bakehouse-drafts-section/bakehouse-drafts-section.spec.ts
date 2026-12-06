@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import type { BakehouseResupplyDraftView } from '@lfd/contracts';
+import type { BakehouseResupplyDraftView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { PickupAddressesService } from '../../../b2b/reglages/pickup-addresses.service';

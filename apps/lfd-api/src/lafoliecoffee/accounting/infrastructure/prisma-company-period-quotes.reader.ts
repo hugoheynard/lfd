@@ -1,4 +1,4 @@
-import type { CompanyPeriodQuoteState, CompanyPeriodQuoteView } from "@lfd/contracts";
+import type { CompanyPeriodQuoteState, CompanyPeriodQuoteView } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { InvoiceHeaders } from "../../../invoicing/channels/readings/invoice-headers.js";

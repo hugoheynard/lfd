@@ -1,5 +1,5 @@
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
-import type { CatalogAdminItemView } from "@lfd/contracts";
+import type { CatalogAdminItemView } from "@lfd/backoffice-contracts";
 
 import { CatalogAdminReader } from "../../domain/ports/catalog-admin.reader.js";
 import { ListCatalogQuery } from "./list-catalog.query.js";

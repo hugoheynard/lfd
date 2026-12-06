@@ -7,7 +7,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import type { SaleReferenceDecisionKind, StaffPermission } from '@lfd/contracts';
+import type { SaleReferenceDecisionKind, StaffPermission } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,

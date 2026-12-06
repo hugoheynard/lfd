@@ -2,13 +2,12 @@ import type { DepartureCandidatesReader } from "../channels/commerce/index.js";
 import type { DepartureReader } from "../domain/ports/departure.reader.js";
 import { type GeoPoint, geoPoint } from "../domain/value-objects/geo-point.js";
 import { departureViewOf } from "./departure-view.js";
+import { type BillingAddressPayload, type GpsPoint } from "@lfd/contracts";
 import {
   ADDRESS_POINT_KINDS,
   type AddressPointKind,
-  type BillingAddressPayload,
   type AddressPointSuggestionView,
-  type GpsPoint,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import type {
   DeliveryAddressPointsReader,

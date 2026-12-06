@@ -7,7 +7,7 @@
  * par le vrai serveur alors que les lectures passent, et la lecture ouverte
  * sous chacun des quatre droits quand la pose reste à `production_settings:write`.
  */
-import type { ResupplySwitchView } from "@lfd/contracts";
+import type { ResupplySwitchView } from "@lfd/backoffice-contracts";
 import type request from "supertest";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";

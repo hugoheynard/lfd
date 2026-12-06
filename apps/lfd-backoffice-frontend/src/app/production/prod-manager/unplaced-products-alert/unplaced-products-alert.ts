@@ -9,7 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { UnplacedProductsOfDayView } from '@lfd/contracts';
+import type { UnplacedProductsOfDayView } from '@lfd/backoffice-contracts';
 import { FoldButtonComponent, FoldCalloutComponent } from 'fold-ng';
 
 import { PermissionsStore } from '../../../auth/permissions.store';

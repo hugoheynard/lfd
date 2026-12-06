@@ -3,7 +3,7 @@ import type {
   EVERY_STAFF as EveryStaff,
   GlobalVersionSubject,
   VersionReaders,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { PermissionsStore } from '../../auth/permissions.store';
 import { VersionWatcher } from './version-watcher';

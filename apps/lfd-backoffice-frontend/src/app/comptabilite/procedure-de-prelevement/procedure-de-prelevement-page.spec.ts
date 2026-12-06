@@ -2,17 +2,16 @@ import { vi } from 'vitest';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
+import type { CardInvoiceSignalsView, LegalEntityView } from '@lfd/contracts';
 import type {
   AccountBankExportsView,
-  CardInvoiceSignalsView,
   CollectionCycleView,
   IssueMonthlyInvoicesPayload,
   MonthlyInvoiceReportView,
   CollectionProcedureView,
-  LegalEntityView,
   MandateBankExportsView,
   StaffPermission,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { PermissionsStore } from '../../auth/permissions.store';

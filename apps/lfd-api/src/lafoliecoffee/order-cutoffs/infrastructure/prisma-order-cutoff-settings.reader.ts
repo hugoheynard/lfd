@@ -1,4 +1,7 @@
-import { DEFAULT_ORDER_CUTOFF_SETTINGS, type OrderCutoffSettingsView } from "@lfd/contracts";
+import {
+  DEFAULT_ORDER_CUTOFF_SETTINGS,
+  type OrderCutoffSettingsView,
+} from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";

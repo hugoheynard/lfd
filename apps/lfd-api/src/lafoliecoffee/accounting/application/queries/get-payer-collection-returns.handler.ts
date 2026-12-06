@@ -1,4 +1,4 @@
-import type { CollectionReturnView } from "@lfd/contracts";
+import type { CollectionReturnView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { CollectionReturnsReader } from "../../domain/ports/collection-returns.reader.js";

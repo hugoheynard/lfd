@@ -1,4 +1,8 @@
-import { thresholdForBaseline, type AlertFinding, type QuantityDriftParams } from "@lfd/contracts";
+import {
+  thresholdForBaseline,
+  type AlertFinding,
+  type QuantityDriftParams,
+} from "@lfd/backoffice-contracts";
 
 import type { AlertEvaluationContext, EvaluatedLine } from "./context.js";
 import { deviationPercent, magnitude, mean, rounded } from "./deviation.js";

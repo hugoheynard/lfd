@@ -1,4 +1,4 @@
-import type { PurchaseAssistantPayload } from "@lfd/contracts";
+import type { PurchaseAssistantPayload } from "@lfd/backoffice-contracts";
 
 /**
  * **Comparer des formats de bac** sur un plancher saisi (géométrie du

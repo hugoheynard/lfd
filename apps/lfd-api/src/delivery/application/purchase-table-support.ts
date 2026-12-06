@@ -8,7 +8,7 @@ import type {
   VehicleCargoView,
   VehicleView,
   VehicleWheelArchesView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import {
   PurchaseTableItemArchivedError,

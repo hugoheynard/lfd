@@ -1,4 +1,4 @@
-import type { BankTransferPreviewView } from "@lfd/contracts";
+import type { BankTransferPreviewView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { previewBankTransfer } from "../../domain/entities/received-bank-transfer.js";

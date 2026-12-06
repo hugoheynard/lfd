@@ -7,8 +7,9 @@
  * lue à travers le canal du commerce jusqu'au calcul ; et l'étiquette « hors
  * zone » d'un arrêt glissé à la main, qui ne défait rien.
  */
-import type { CreatedIdResponse, VehiclesView } from "@lfd/contracts";
-import { checkJournalFact } from "@lfd/contracts/journal-facts";
+import type { CreatedIdResponse } from "@lfd/contracts";
+import type { VehiclesView } from "@lfd/backoffice-contracts";
+import { checkJournalFact } from "@lfd/backoffice-contracts/journal-facts";
 
 import { bootstrapE2e, jsonBody, serviceDay, type E2eContext } from "./e2e-harness.js";
 import {

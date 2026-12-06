@@ -6,7 +6,7 @@ import {
   type FoldMeterSegment,
 } from 'fold-ng';
 
-import type { WorkshopBatch, WorkshopLine, WorkshopShortcutView } from '@lfd/contracts';
+import type { WorkshopBatch, WorkshopLine, WorkshopShortcutView } from '@lfd/backoffice-contracts';
 import { saleQuantityLabel } from '@lfd/b2b-ui/catalog';
 
 import { lineBadge } from '../../../supervision/quality-badges';

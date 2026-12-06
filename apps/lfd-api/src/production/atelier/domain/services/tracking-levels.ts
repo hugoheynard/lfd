@@ -1,4 +1,4 @@
-import type { ProductionTrackingLevel } from "@lfd/contracts";
+import type { ProductionTrackingLevel } from "@lfd/backoffice-contracts";
 
 /**
  * **Le niveau de suivi d'une journée et de ses lignes** (

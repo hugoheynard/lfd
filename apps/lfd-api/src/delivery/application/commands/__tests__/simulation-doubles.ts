@@ -1,7 +1,7 @@
 import type {
   DeliverySimulationPayload,
   DeliverySimulationScenarioSummaryView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import {
   SimulationScenario,

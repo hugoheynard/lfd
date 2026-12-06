@@ -10,7 +10,7 @@
  * le « pas de fiche » nommé avant l'arrêt du plan, et un rôle sans le
  * comptoir est refusé.
  */
-import type { CounterPackingSheetView } from "@lfd/contracts";
+import type { CounterPackingSheetView } from "@lfd/backoffice-contracts";
 import type request from "supertest";
 
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";

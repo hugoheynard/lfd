@@ -4,7 +4,7 @@ import {
   type MadeToOrderClientArticle,
   type MadeToOrderMonth,
   type MadeToOrderMonthWindow,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import type { FoldTableColumn } from 'fold-ng';
 
 /** Les fenêtres du rapport mensuel, telles que le sélecteur les propose. */

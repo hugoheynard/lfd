@@ -1,4 +1,4 @@
-import type { PurchaseScenarioSummaryView } from "@lfd/contracts";
+import type { PurchaseScenarioSummaryView } from "@lfd/backoffice-contracts";
 
 import type { PurchaseScenarioStoredContent } from "../entities/purchase-scenario.js";
 

@@ -1,4 +1,4 @@
-import type { CounterParticularOrderPayload } from "@lfd/contracts";
+import type { CounterParticularOrderPayload } from "@lfd/backoffice-contracts";
 import { orderPretaxCents } from "@lfd/money";
 
 import { CommerceOrderPlacedFact } from "../../../../delivery/channels/commerce/index.js";

@@ -13,7 +13,7 @@
  *
  * Doublée : la signature du jeton staff.
  */
-import type { EventCreated, EventDetailView, EventSummaryView } from "@lfd/contracts";
+import type { EventCreated, EventDetailView, EventSummaryView } from "@lfd/backoffice-contracts";
 
 import { ProductionDocumentStore } from "../src/platform/storage/production-document-store.js";
 import { staffWithRole } from "./delivery-driver-scene.js";

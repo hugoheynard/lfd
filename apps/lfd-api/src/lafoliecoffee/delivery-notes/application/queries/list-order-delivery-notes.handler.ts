@@ -1,4 +1,4 @@
-import type { AdminDeliveryNoteView } from "@lfd/contracts";
+import type { AdminDeliveryNoteView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { DeliveryNoteVersionsReader } from "../../domain/ports/delivery-note-versions.reader.js";

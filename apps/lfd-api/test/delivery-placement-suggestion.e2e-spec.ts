@@ -8,7 +8,7 @@
 import type {
   DeliveryPlacementSuggestionsView,
   DeliverySuggestedPlacementView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { bootstrapE2e, jsonBody, serviceDay, type E2eContext } from "./e2e-harness.js";
 import {

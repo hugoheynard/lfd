@@ -9,7 +9,11 @@ import {
   untracked,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { PromotionLifecycleState, PromotionListView, PromotionView } from '@lfd/contracts';
+import type {
+  PromotionLifecycleState,
+  PromotionListView,
+  PromotionView,
+} from '@lfd/backoffice-contracts';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,

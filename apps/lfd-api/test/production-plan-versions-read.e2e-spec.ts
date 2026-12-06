@@ -4,7 +4,11 @@
  * comparaison de la 1 à la 3, les envois du dossier, et le refus sans le
  * droit de lire le plan. Seul le mailer est doublé.
  */
-import type { DossierDispatchView, PlanVersionDiffView, PlanVersionView } from "@lfd/contracts";
+import type {
+  DossierDispatchView,
+  PlanVersionDiffView,
+  PlanVersionView,
+} from "@lfd/backoffice-contracts";
 
 import { MAILER } from "../src/mail/templates/mailer.tokens.js";
 import { DeferredTerm } from "../src/platform/database/client/client.js";

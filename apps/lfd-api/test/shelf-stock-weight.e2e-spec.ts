@@ -15,7 +15,7 @@ import type {
   DayStockOverviewView,
   ResupplyArticleView,
   ResupplyReceiptView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { instantToLocal, localToInstant } from "@lfd/contracts";
 
 import { WEIGHED_GRAVLAX } from "../src/dev/seeding/delivery-day.seed.js";

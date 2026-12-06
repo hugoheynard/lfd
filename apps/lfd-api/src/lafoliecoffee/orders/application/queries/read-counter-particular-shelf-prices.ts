@@ -1,4 +1,4 @@
-import type { CustomerShelfPricesView } from "@lfd/contracts";
+import type { CustomerShelfPricesView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { RecognisedShelf } from "../../../catalog/application/recognised-shelf.service.js";

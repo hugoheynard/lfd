@@ -1,4 +1,4 @@
-import type { StoredSiteView } from "@lfd/contracts";
+import type { StoredSiteView } from "@lfd/backoffice-contracts";
 
 /**
  * **Le port de lecture des sites** — l'écran des réglages et la livraison.

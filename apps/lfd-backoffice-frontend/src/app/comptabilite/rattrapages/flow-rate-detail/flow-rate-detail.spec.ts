@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { FlowRateDetailView } from '@lfd/contracts';
+import type { FlowRateDetailView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { FlowRateDetail } from './flow-rate-detail';

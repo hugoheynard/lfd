@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { CockpitHandoversView } from '@lfd/contracts';
+import type { CockpitHandoversView } from '@lfd/backoffice-contracts';
 
 import { remainingHandovers, todayHandovers } from '../cockpit-bar/today-handovers';
 

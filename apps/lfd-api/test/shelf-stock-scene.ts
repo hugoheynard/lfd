@@ -6,7 +6,7 @@
  * (`OrderRepository.place`). Partagée par `shelf-stock.e2e-spec.ts` et
  * `shelf-stock-weight.e2e-spec.ts`.
  */
-import type { ResupplyArticleView } from "@lfd/contracts";
+import type { ResupplyArticleView } from "@lfd/backoffice-contracts";
 import { instantToLocal } from "@lfd/contracts";
 import { millicentsFromCents } from "@lfd/money";
 

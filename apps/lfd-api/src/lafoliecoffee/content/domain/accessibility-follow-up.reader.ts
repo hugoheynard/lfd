@@ -1,4 +1,4 @@
-import type { AccessibilityFollowUpView } from "@lfd/contracts";
+import type { AccessibilityFollowUpView } from "@lfd/shop-contracts";
 
 /**
  * Port de lecture du **suivi d'accessibilité** de la boutique — les

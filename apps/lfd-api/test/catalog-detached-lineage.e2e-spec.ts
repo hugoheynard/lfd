@@ -10,7 +10,7 @@
  * ne la déplace ; et que la fiche née du détachement, une fois active, porte
  * cette ancienne référence sur son article au commerce (L7 a, b).
  */
-import type { PublishedCatalogView, SaleReferenceDecisionView } from "@lfd/contracts";
+import type { PublishedCatalogView, SaleReferenceDecisionView } from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { CompanyStatus } from "../src/platform/database/client/client.js";

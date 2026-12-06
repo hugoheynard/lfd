@@ -1,4 +1,4 @@
-import type { DeliveryLoadingRoundView } from "@lfd/contracts";
+import type { DeliveryLoadingRoundView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { DriverRoundWall } from "../../domain/ports/driver-round-wall.js";

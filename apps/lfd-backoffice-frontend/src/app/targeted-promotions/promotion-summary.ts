@@ -1,4 +1,4 @@
-import type { PromotionAudienceTargetView } from '@lfd/contracts';
+import type { PromotionAudienceTargetView } from '@lfd/backoffice-contracts';
 
 import { businessDayStart } from '../shared/business-day';
 import { decimalOf, EFFECT_FACTOR, type PromotionDraft } from './promotion-draft';

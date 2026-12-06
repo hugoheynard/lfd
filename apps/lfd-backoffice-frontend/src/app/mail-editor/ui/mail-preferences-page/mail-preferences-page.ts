@@ -6,7 +6,7 @@ import {
   type MailPreferenceSearchView,
   type MailPreferenceStatus,
   type MailSendSpace,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import { MAIL_SPACE_LABELS } from '@lfd/mail-blocks';
 import {

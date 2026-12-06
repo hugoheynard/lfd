@@ -8,8 +8,9 @@
  * le rejeu d'une même clé, et la page servie sur le miroir du commerce sans
  * ses filtres de vente.
  */
-import type { CreatedIdResponse, WorkstationsPageView } from "@lfd/contracts";
-import { checkJournalFact } from "@lfd/contracts/journal-facts";
+import type { CreatedIdResponse } from "@lfd/contracts";
+import type { WorkstationsPageView } from "@lfd/backoffice-contracts";
+import { checkJournalFact } from "@lfd/backoffice-contracts/journal-facts";
 
 import { bootstrapE2e, E2E_STAFF_ID, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { ADMIN_VERIFIER_OVERRIDE, admin } from "./delivery-rounds-scene.js";

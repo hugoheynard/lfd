@@ -1,11 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
-import type {
-  StaffSuggestionChoicesView,
-  StaffSuggestionResultRow,
-  StaffSuggestionRuleAlert,
-  StaffSuggestionRuleView,
-} from '@lfd/contracts';
+import type { StaffSuggestionChoicesView, StaffSuggestionRuleView } from '@lfd/contracts';
+import type { StaffSuggestionResultRow, StaffSuggestionRuleAlert } from '@lfd/backoffice-contracts';
 import {
   FoldCardComponent,
   FoldDisclosureComponent,

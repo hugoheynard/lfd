@@ -6,7 +6,7 @@ import type {
   BinTypesView,
   DeclareTransferBinsPayload,
   DeliveryLoadingTransferStopView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { LabelPrinter } from '../../shared/label-printer/label-printer';
 import { DeliveryBinsService } from '../delivery-bins.service';

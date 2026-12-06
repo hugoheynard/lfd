@@ -1,4 +1,4 @@
-import type { EventDetailView } from "@lfd/contracts";
+import type { EventDetailView } from "@lfd/backoffice-contracts";
 import { instantToLocal } from "@lfd/contracts";
 
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";

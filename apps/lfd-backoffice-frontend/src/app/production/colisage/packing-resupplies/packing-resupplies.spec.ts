@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import type { PackingResupplyView } from '@lfd/contracts';
+import type { PackingResupplyView } from '@lfd/backoffice-contracts';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PackingService } from '../../packing.service';

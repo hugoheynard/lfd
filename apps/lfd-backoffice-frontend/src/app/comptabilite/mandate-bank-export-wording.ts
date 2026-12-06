@@ -1,4 +1,7 @@
-import type { MandateBankExclusionReasonView, MandateBankStandingView } from '@lfd/contracts';
+import type {
+  MandateBankExclusionReasonView,
+  MandateBankStandingView,
+} from '@lfd/backoffice-contracts';
 
 /**
  * Les mots de la carte « Mandats à la banque ». Ici plutôt qu'en valeur du

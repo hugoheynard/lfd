@@ -1,4 +1,4 @@
-import type { StaffNoticeAudiencesView } from "@lfd/contracts";
+import type { StaffNoticeAudiencesView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { StaffNoticeAudienceReader } from "../../domain/notice-audience/staff-notice-audience.ports.js";

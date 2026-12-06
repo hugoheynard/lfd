@@ -1,4 +1,4 @@
-import type { WorkshopBatch, WorkshopLine } from '@lfd/contracts';
+import type { WorkshopBatch, WorkshopLine } from '@lfd/backoffice-contracts';
 
 import { minutesOf } from '../../production/fiche-atelier/rules/workshop-deadlines';
 

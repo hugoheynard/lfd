@@ -1,4 +1,4 @@
-import type { StaffPermission } from "@lfd/contracts";
+import type { StaffPermission } from "@lfd/backoffice-contracts";
 
 /**
  * Requête **staff** : mes notifications — celles adressées à un droit que je

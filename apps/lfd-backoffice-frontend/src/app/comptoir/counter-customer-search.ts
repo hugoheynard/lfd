@@ -1,4 +1,4 @@
-import type { CounterCustomerCard } from '@lfd/contracts';
+import type { CounterCustomerCard } from '@lfd/backoffice-contracts';
 
 /**
  * La **recherche d'un client au comptoir**, sur les cinq champs de sa carte :

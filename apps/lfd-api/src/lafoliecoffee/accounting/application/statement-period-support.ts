@@ -1,4 +1,4 @@
-import type { StatementCycleView } from "@lfd/contracts";
+import type { StatementCycleView } from "@lfd/backoffice-contracts";
 
 import type { Clock } from "../../../platform/time/clock.js";
 import {

@@ -16,7 +16,7 @@ import {
   type StaffRoleView,
   type StaffUserPayload,
   type StaffUserView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldInputComponent,

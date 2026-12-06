@@ -3,12 +3,14 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import type {
   AdjustmentDraftView,
-  DeliveredCorrectionDraftPayload,
   DeliveredCorrectionPreviewView,
   DeliveredQuantitiesPayload,
   ProposeDeliveredCorrectionPayload,
-  SaveDeliveredCorrectionDraftPayload,
 } from '@lfd/contracts';
+import type {
+  DeliveredCorrectionDraftPayload,
+  SaveDeliveredCorrectionDraftPayload,
+} from '@lfd/backoffice-contracts';
 import {
   FoldListboxComponent,
   FoldNumberInputComponent,

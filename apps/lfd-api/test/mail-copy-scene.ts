@@ -4,7 +4,7 @@
  * l'application entière, le transport doublé SOUS le texte effectif, et les
  * gestes que les deux suites partagent.
  */
-import type { MailCopyPreviewView } from "@lfd/contracts";
+import type { MailCopyPreviewView } from "@lfd/backoffice-contracts";
 import type { Mailer, MailReceipt, SendMailArgs } from "@lfd/mailer";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";

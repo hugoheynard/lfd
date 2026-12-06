@@ -3,7 +3,8 @@ import { Router, provideRouter, withComponentInputBinding } from '@angular/route
 import { RouterTestingHarness } from '@angular/router/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { CounterCustomerCard, OrderDraftSummaryView } from '@lfd/contracts';
+import type { OrderDraftSummaryView } from '@lfd/contracts';
+import type { CounterCustomerCard } from '@lfd/backoffice-contracts';
 
 import { OrderDraftsService } from '../../commandes/order-drafts.service';
 

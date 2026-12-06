@@ -1,4 +1,4 @@
-import type { DossierDispatchView } from "@lfd/contracts";
+import type { DossierDispatchView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { StaffContacts } from "../../../../staff/directory/domain/staff-contacts.js";

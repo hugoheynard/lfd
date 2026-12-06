@@ -7,7 +7,7 @@ import type {
   PlanVersionDiffView,
   PlanVersionDossierResendPayload,
   PlanVersionView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { B2B_API_BASE } from '../../api/api-config';
 import { intentOptions } from '../../shared/gesture-intents';

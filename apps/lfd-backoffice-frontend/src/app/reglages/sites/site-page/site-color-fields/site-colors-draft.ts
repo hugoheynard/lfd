@@ -1,4 +1,4 @@
-import type { SiteColorsPayload, SiteView } from '@lfd/contracts';
+import type { SiteColorsPayload, SiteView } from '@lfd/backoffice-contracts';
 
 import { normalizeSiteColor, SITE_COLOR_MESSAGES, siteColorIssue } from '../../site-color';
 

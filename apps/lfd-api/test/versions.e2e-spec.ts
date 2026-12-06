@@ -12,7 +12,7 @@
  *   change quand même le numéro ;
  * - le droit, sujet par sujet.
  */
-import type { VersionsView } from "@lfd/contracts";
+import type { VersionsView } from "@lfd/backoffice-contracts";
 import { Client } from "pg";
 import type request from "supertest";
 

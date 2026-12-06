@@ -1,4 +1,4 @@
-import { PAY_LINK_TEST_DAILY_LIMIT } from "@lfd/contracts";
+import { PAY_LINK_TEST_DAILY_LIMIT } from "@lfd/backoffice-contracts";
 
 import {
   InvalidPayLinkTestError,

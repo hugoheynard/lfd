@@ -9,12 +9,12 @@ import {
   untracked,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { instantToLocal } from '@lfd/contracts';
 import {
-  instantToLocal,
   type CompanyPeriodQuoteState,
   type CompanyPeriodQuoteView,
   type CompanyPeriodQuotesView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,

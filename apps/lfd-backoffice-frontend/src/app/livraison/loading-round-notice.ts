@@ -2,7 +2,7 @@ import type {
   DeliveryLoadingPlanWarningKind,
   DeliveryLoadingRoundView,
   LoadDeliveryBinPayload,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { binCountLabel, binKindLabel } from './delivery-loading';
 import { loadedBinNotice, type LoadingNotice } from './delivery-loading-notice';

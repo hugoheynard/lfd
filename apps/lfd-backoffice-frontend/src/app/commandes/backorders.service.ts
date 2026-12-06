@@ -7,10 +7,10 @@ import type {
   AdminBackorderParticularPlacedResponse,
   AdminBackorderQuoteBody,
   AdminBackorderView,
-  AdminOrderEstimateView,
   AdminPlacedOrderResponse,
   BackorderState,
 } from '@lfd/contracts';
+import type { AdminOrderEstimateView } from '@lfd/backoffice-contracts';
 
 import { B2B_API_BASE } from '../api/api-config';
 import { intentOptions } from '../shared/gesture-intents';

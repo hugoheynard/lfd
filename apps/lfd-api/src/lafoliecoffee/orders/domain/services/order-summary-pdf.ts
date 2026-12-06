@@ -1,6 +1,6 @@
 import type { Buffer } from "node:buffer";
 
-import type { OrderSummaryTableView } from "@lfd/contracts";
+import type { OrderSummaryTableView } from "@lfd/shop-contracts";
 
 import {
   type Doc,

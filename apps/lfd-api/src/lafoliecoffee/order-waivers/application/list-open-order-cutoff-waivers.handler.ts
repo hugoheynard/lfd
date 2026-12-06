@@ -1,4 +1,5 @@
-import { instantToLocal, type OpenOrderCutoffWaiverView } from "@lfd/contracts";
+import { instantToLocal } from "@lfd/contracts";
+import { type OpenOrderCutoffWaiverView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { Clock } from "../../../platform/time/clock.js";

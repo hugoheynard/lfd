@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import type { ComputedSuggestionResultRow } from '@lfd/contracts';
+import type { ComputedSuggestionResultRow } from '@lfd/backoffice-contracts';
 import { FoldCardComponent, FoldElementTitleComponent } from 'fold-ng';
 
 import { addRateLabel, COMPUTED_RESULT_LABELS, revenueLabel } from '../suggestion-results';

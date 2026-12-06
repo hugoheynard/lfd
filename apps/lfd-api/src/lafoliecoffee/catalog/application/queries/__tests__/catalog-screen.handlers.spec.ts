@@ -4,7 +4,7 @@ import type {
   CompanyReservedArticlesView,
   MadeToOrderMarkView,
   StaffPermission,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { ScriptedCallDeadline } from "../../../../../platform/cache-calls/__tests__/cache-call-doubles.js";
 import type { PackedContent } from "../../../../../platform/day-versions/content-compression.js";

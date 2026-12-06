@@ -1,4 +1,4 @@
-import type { ClientOrderingFactsView } from '@lfd/contracts';
+import type { ClientOrderingFactsView } from '@lfd/backoffice-contracts';
 
 import { frenchDay } from './order-opening-page/opening-rule';
 

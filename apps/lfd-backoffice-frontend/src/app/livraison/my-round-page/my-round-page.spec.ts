@@ -1,14 +1,14 @@
 import { provideRouter, Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import type { DeliveryIncidentView } from '@lfd/contracts';
 import type {
-  DeliveryIncidentView,
   DeliveryLoadingRoundView,
   MyDeliveryRoundSummaryView,
   MyDeliveryRoundView,
   MyDeliveryRoundsView,
   StaffPermission,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PermissionsStore } from '../../auth/permissions.store';

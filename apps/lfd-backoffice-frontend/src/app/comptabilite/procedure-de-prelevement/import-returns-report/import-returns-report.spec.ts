@@ -1,5 +1,5 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import type { CollectionReturnImportReportView } from '@lfd/contracts';
+import type { CollectionReturnImportReportView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { ImportReturnsReport } from './import-returns-report';

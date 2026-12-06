@@ -3,7 +3,7 @@ import {
   ROLE_GRANTS,
   legacyRoleSeeds,
   SUPER_ADMIN_ROLE_KEY,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Test } from "@nestjs/testing";
 
 import {

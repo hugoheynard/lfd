@@ -5,7 +5,7 @@ import {
   toRoleGrants,
   type RoleGrant,
   type StaffPermission,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import {
   InvalidStaffRoleError,

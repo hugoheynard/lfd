@@ -8,12 +8,12 @@ import { randomUUID } from "node:crypto";
  * exclues, commande courante exclue), et que la médiane sort de `percentile_cont`
  * et non d'un tri en mémoire.
  */
+import { type OrderPreflightView } from "@lfd/shop-contracts";
 import {
   ALERT_KINDS,
   type AccountAlertView,
-  type OrderPreflightView,
   type PendingAlertCounts,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { CustomerRole, type CompanyStatus } from "../src/platform/database/client/client.js";

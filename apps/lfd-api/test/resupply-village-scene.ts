@@ -9,7 +9,7 @@
 import { Buffer } from "node:buffer";
 import { randomUUID } from "node:crypto";
 
-import type { PackingResuppliesView, ProductionDayResuppliesView } from "@lfd/contracts";
+import type { PackingResuppliesView, ProductionDayResuppliesView } from "@lfd/backoffice-contracts";
 import { addDays, localToInstant } from "@lfd/contracts";
 
 import { WEIGHED_GRAVLAX } from "../src/dev/seeding/delivery-day.seed.js";

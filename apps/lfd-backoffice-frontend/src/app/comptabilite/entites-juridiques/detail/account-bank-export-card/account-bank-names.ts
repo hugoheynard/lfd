@@ -1,4 +1,4 @@
-import type { AccountBankRowView } from '@lfd/contracts';
+import type { AccountBankRowView } from '@lfd/backoffice-contracts';
 
 /** Ce que la colonne « Société » montre d'un compte, ligne par ligne. */
 export interface AccountBankNames {

@@ -1,4 +1,5 @@
-import { type CatalogFamilyView, type WorkshopLineRole, resupplyTitleOf } from "@lfd/contracts";
+import { type CatalogFamilyView } from "@lfd/contracts";
+import { type WorkshopLineRole, resupplyTitleOf } from "@lfd/backoffice-contracts";
 import type { SaleUnit } from "@lfd/money";
 
 import type {

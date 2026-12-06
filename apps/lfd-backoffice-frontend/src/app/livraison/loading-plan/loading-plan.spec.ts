@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { DeliveryLoadingPlanView, DeliveryLoadingRoundView } from '@lfd/contracts';
+import type { DeliveryLoadingPlanView, DeliveryLoadingRoundView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { LoadingPlan } from './loading-plan';

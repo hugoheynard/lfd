@@ -1,5 +1,5 @@
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
-import type { MarketConfigView } from "@lfd/contracts";
+import type { MarketConfigView } from "@lfd/backoffice-contracts";
 
 import { MarketConfigStore } from "../../domain/ports/market-config.store.js";
 import { GetMarketConfigQuery } from "./get-market-config.query.js";

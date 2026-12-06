@@ -4,7 +4,7 @@ import type {
   CollectionBatchAttestationsView,
   CollectionBatchView,
   CollectionProcedureView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,

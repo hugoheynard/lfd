@@ -1,4 +1,4 @@
-import { isSuperAdminRoleKey } from "@lfd/contracts";
+import { isSuperAdminRoleKey } from "@lfd/backoffice-contracts";
 
 import type { StaffRoleDefinition } from "../domain/staff-role-definition.js";
 import { ReservedStaffRoleKeyError, StaffRoleNotFoundError } from "../domain/staff-role-errors.js";

@@ -1,5 +1,5 @@
 import { isOrderable } from "../../../catalog/domain/orderable.js";
-import type { ShelfStockTodayView } from "@lfd/contracts";
+import type { ShelfStockTodayView } from "@lfd/shop-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { CatalogViewers } from "../../../catalog/application/catalog-viewers.service.js";

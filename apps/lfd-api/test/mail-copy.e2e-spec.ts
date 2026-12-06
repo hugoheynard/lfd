@@ -6,7 +6,7 @@
  * publication qui porte le texte publié (C2). L'aperçu, l'essai et le mur :
  * `mail-copy-preview.e2e-spec.ts`.
  */
-import type { MailCopyAdminView } from "@lfd/contracts";
+import type { MailCopyAdminView } from "@lfd/backoffice-contracts";
 
 import { E2E_STAFF_ID, jsonBody } from "./e2e-harness.js";
 import { ADMIN, mailCopyScene, ORDER_PLACED } from "./mail-copy-scene.js";

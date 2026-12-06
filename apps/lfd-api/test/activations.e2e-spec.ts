@@ -4,7 +4,7 @@
  * complétion / adoption-stalled / **adoption+** (self, zéro main du staff), et que
  * la route est murée staff. On sème le journal directement (déterministe).
  */
-import type { ActivationView } from "@lfd/contracts";
+import type { ActivationView } from "@lfd/backoffice-contracts";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { bootstrapE2e, daysAgo, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { createCompany } from "./factories.js";

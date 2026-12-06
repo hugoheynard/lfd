@@ -1,11 +1,7 @@
-import {
-  productUrl,
-  type ShopImageView,
-  type ShopItemView,
-  type VitrineItemView,
-  type VitrineThumbnailView,
-} from "@lfd/contracts";
-import { HOUSE_MARK_HEIGHT, HOUSE_MARK_WIDTH, houseMarkUrl } from "@lfd/contracts/house-mark";
+import { type ShopImageView, type ShopItemView } from "@lfd/contracts";
+import { productUrl } from "@lfd/shop-contracts";
+import { type VitrineItemView, type VitrineThumbnailView } from "@lfd/backoffice-contracts";
+import { HOUSE_MARK_HEIGHT, HOUSE_MARK_WIDTH, houseMarkUrl } from "@lfd/shop-contracts/house-mark";
 import { unitPriceCents } from "@lfd/money";
 
 const CENTS_PER_EURO = 100;

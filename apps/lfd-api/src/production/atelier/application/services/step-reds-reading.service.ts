@@ -1,4 +1,4 @@
-import type { ProductionStepRedView } from "@lfd/contracts";
+import type { ProductionStepRedView } from "@lfd/backoffice-contracts";
 import { Injectable, Logger } from "@nestjs/common";
 
 import type { ProductionDay, ServiceDay } from "../../../day/index.js";

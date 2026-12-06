@@ -11,7 +11,7 @@
  * Le port `WebhookPoster` est joué par un relais qui enregistre sans poster :
  * ce qui part n'est pas le sujet, seulement à QUI on écrit.
  */
-import type { VitrineCredentialsView, VitrineSubscriberView } from "@lfd/contracts";
+import type { VitrineCredentialsView, VitrineSubscriberView } from "@lfd/backoffice-contracts";
 
 import {
   WebhookPoster,

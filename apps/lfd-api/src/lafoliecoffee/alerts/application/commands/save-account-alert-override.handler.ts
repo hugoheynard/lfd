@@ -1,4 +1,4 @@
-import { sameAlertRule } from "@lfd/contracts";
+import { sameAlertRule } from "@lfd/backoffice-contracts";
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { resolveGlobalRules } from "../../domain/alert-rules.js";

@@ -8,7 +8,7 @@ import type {
   DeliveryDriversView,
   MyDeliveryRoundsView,
   MyDeliveryRoundView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import type { Response } from "supertest";
 
 import {

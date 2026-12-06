@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { MonthlyInvoiceReportView } from '@lfd/contracts';
+import type { MonthlyInvoiceReportView } from '@lfd/backoffice-contracts';
 
 import { issuedInvoicesSentence } from './issued-invoices-sentence';
 

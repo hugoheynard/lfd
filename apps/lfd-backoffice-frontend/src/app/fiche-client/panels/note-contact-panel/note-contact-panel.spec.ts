@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import type { NoteCompanyContactPayload } from '@lfd/contracts';
+import type { NoteCompanyContactPayload } from '@lfd/backoffice-contracts';
 import { FoldPanelRef } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 

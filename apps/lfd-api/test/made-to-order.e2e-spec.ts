@@ -14,7 +14,7 @@ import type {
   ArticleReservationView,
   CompanyReservedArticlesView,
   MadeToOrderMarkView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { deliverAsFacts } from "./catalog-facts-delivery.js";

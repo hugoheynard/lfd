@@ -1,4 +1,4 @@
-import type { NewAccountGap } from '@lfd/contracts';
+import type { NewAccountGap } from '@lfd/backoffice-contracts';
 
 /** Le mot de chaque manque, tel que le commercial le règle. Exhaustif. */
 export const GAP_LABELS: Readonly<Record<NewAccountGap, string>> = {

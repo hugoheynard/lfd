@@ -1,4 +1,4 @@
-import type { ProductionTrackingView } from "@lfd/contracts";
+import type { ProductionTrackingView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { Clock } from "../../../../platform/time/clock.js";

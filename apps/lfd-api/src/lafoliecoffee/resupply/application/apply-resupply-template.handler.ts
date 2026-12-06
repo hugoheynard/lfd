@@ -2,7 +2,7 @@ import {
   type AppliedResupplyTemplateResponse,
   RESUPPLY_TEMPLATE_LINE_ISSUES,
   type SkippedResupplyTemplateLine,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { UnitOfWork } from "../../../platform/database/unit-of-work.js";

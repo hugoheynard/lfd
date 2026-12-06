@@ -1,4 +1,4 @@
-import type { CollectionPreviewOpenView } from "@lfd/contracts";
+import type { CollectionPreviewOpenView } from "@lfd/backoffice-contracts";
 
 import { LegalEntityNotFoundError } from "../../../domain/errors/accounting-errors.js";
 import { CollectionFloorMissingError } from "../../../domain/errors/collection-errors.js";

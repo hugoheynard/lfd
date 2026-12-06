@@ -9,14 +9,13 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import type {
-  PublishedCatalogView,
-  PublishedEntryView,
   SubAccountMenuBody,
   SubAccountMenuEntry,
   SubAccountMenuLevel,
   SubAccountMenuMode,
   SubAccountOffMenuDisplay,
 } from '@lfd/contracts';
+import type { PublishedCatalogView, PublishedEntryView } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldBadgeComponent,

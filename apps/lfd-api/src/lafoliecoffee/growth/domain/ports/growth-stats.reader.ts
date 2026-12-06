@@ -1,4 +1,4 @@
-import type { GrowthStatsView } from "@lfd/contracts";
+import type { GrowthStatsView } from "@lfd/backoffice-contracts";
 
 /**
  * Port de lecture des **stats de croissance** (dashboard analytique). L'adaptateur

@@ -1,4 +1,5 @@
-import type { DeliveryPackingRoundView, PackingSheet, SitePaletteEntryView } from '@lfd/contracts';
+import type { PackingSheet } from '@lfd/contracts';
+import type { DeliveryPackingRoundView, SitePaletteEntryView } from '@lfd/backoffice-contracts';
 
 import {
   logisticsCategoryOf,

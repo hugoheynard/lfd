@@ -8,7 +8,7 @@
  * droits se posent comme à l'écran : un rôle créé par l'administrateur, qui ne
  * tient que ce qu'on éprouve.
  */
-import type { ProductionSettingsView, RoleGrant } from "@lfd/contracts";
+import type { ProductionSettingsView, RoleGrant } from "@lfd/backoffice-contracts";
 import { addDays, instantToLocal } from "@lfd/contracts";
 import type request from "supertest";
 

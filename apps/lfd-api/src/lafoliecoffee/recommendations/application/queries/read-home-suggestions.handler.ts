@@ -1,4 +1,4 @@
-import type { HomeSuggestionView } from "@lfd/contracts";
+import type { HomeSuggestionView } from "@lfd/shop-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { homeTriggering, STAFF_HOME_PLACES } from "../../domain/services/home-suggestions.js";

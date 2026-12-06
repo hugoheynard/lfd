@@ -1,4 +1,4 @@
-import type { ShopCopyAudience } from '@lfd/contracts/shop-copy-preview';
+import type { ShopCopyAudience } from '@lfd/backoffice-contracts/shop-copy-preview';
 
 /**
  * **Qui voit quel espace** — la correspondance espace → clientèles, LUE dans

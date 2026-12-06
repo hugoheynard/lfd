@@ -1,4 +1,4 @@
-import type { StaffPermission } from "@lfd/contracts";
+import type { StaffPermission } from "@lfd/backoffice-contracts";
 
 /**
  * **Qui tient effectivement une permission** — un port de LECTURE de

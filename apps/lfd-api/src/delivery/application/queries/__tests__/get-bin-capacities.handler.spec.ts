@@ -1,4 +1,4 @@
-import type { BinTypeView } from "@lfd/contracts";
+import type { BinTypeView } from "@lfd/backoffice-contracts";
 
 import { FixedBinCatalog, FixedDeliveryProducts } from "../../commands/__tests__/bin-doubles.js";
 import { GetBinCapacitiesHandler } from "../get-bin-capacities.handler.js";

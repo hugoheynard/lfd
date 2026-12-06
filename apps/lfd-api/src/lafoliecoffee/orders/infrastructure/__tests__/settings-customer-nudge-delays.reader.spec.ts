@@ -1,4 +1,7 @@
-import { DEFAULT_ORDER_CUTOFF_SETTINGS, type OrderCutoffSettingsView } from "@lfd/contracts";
+import {
+  DEFAULT_ORDER_CUTOFF_SETTINGS,
+  type OrderCutoffSettingsView,
+} from "@lfd/backoffice-contracts";
 
 import { OrderCutoffSettingsReader } from "../../../order-cutoffs/domain/order-cutoff-settings.reader.js";
 import { SettingsCustomerNudgeDelaysReader } from "../settings-customer-nudge-delays.reader.js";

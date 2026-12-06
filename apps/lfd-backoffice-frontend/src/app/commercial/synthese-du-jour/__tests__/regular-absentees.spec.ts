@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import type { RegularAbsenteesView } from '@lfd/contracts';
+import type { RegularAbsenteesView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { RegularAbsentees } from '../regular-absentees/regular-absentees';

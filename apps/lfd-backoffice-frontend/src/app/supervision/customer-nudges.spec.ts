@@ -1,4 +1,4 @@
-import type { CustomerNudgesView } from '@lfd/contracts';
+import type { CustomerNudgesView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { rowNudgeOf } from './customer-nudges';

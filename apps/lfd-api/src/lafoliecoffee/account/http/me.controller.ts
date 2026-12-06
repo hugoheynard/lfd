@@ -1,4 +1,5 @@
-import type { LoginMethodsView, SocietyConsentAnswer } from "@lfd/contracts";
+import type { SocietyConsentAnswer } from "@lfd/contracts";
+import type { LoginMethodsView } from "@lfd/shop-contracts";
 import {
   Body,
   Controller,

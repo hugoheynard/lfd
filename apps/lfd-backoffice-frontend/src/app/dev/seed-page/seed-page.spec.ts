@@ -11,7 +11,7 @@ import type {
   DevScenarioView,
   DevSeedDriverReport,
   DevSeedReport,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { NotifyService } from '../../notify.service';
 import { DevScenarioService } from '../dev-scenario.service';

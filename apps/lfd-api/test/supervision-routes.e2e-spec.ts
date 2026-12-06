@@ -23,12 +23,11 @@ import { randomUUID } from "node:crypto";
  */
 import {
   instantToLocal,
-  type DaySupervisionView,
   type HandoverQueueView,
   type OpenedPackingContainer,
   type ProductionPackingView,
-  type ProductionWorksheetView,
 } from "@lfd/contracts";
+import { type DaySupervisionView, type ProductionWorksheetView } from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { CardProviders } from "../src/payment/card/domain/ports/card-providers.js";

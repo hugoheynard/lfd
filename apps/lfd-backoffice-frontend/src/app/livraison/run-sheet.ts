@@ -1,12 +1,14 @@
 import type {
   DeliveryContact,
-  DeliveryRunSheetRoundView,
-  DeliveryRunSheetStopView,
-  DeliveryRunSheetView,
   GpsPoint,
   HandoverQueueState,
   HandoverQueueWindowView,
 } from '@lfd/contracts';
+import type {
+  DeliveryRunSheetRoundView,
+  DeliveryRunSheetStopView,
+  DeliveryRunSheetView,
+} from '@lfd/backoffice-contracts';
 
 import { fulfillmentWindowLabel, timeLabel } from '../shared/window-label';
 

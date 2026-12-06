@@ -1,4 +1,7 @@
-import { EVENT_FUNCTION_SHEET_FIELD, EVENT_FUNCTION_SHEET_MAX_BYTES } from "@lfd/contracts";
+import {
+  EVENT_FUNCTION_SHEET_FIELD,
+  EVENT_FUNCTION_SHEET_MAX_BYTES,
+} from "@lfd/backoffice-contracts";
 import type { NestInterceptor, Type } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 

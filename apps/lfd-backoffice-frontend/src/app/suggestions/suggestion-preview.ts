@@ -2,12 +2,14 @@ import type {
   ShopItemView,
   StaffSuggestionChoicesView,
   StaffSuggestionOrder,
-  StaffSuggestionPreviewItem,
   StaffSuggestionPlacement,
-  StaffSuggestionPreviewPayload,
   StaffSuggestionReader,
   StaffSuggestionRuleView,
 } from '@lfd/contracts';
+import type {
+  StaffSuggestionPreviewItem,
+  StaffSuggestionPreviewPayload,
+} from '@lfd/backoffice-contracts';
 import { addDays, weekdayOfDate } from '@lfd/contracts';
 import { formatEuros } from '@lfd/catalog-ui';
 import { MILLICENTS_PER_CENT, unitPriceCents } from '@lfd/money';

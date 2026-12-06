@@ -1,4 +1,5 @@
-import type { CartAdjustment, PriceGridBasketPart } from "@lfd/contracts";
+import type { CartAdjustment } from "@lfd/contracts";
+import type { PriceGridBasketPart } from "@lfd/backoffice-contracts";
 
 import { CSV_BOM, CSV_SEPARATOR, csvEuros, csvQuoted } from "../../../platform/csv/csv-cells.js";
 import type { PriceGridBasis, PriceGridRow } from "./price-grid-row.js";

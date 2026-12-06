@@ -8,7 +8,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import type { InHouseRecapSummaryView, PayerInHouseRecapsView } from '@lfd/contracts';
+import type { InHouseRecapSummaryView, PayerInHouseRecapsView } from '@lfd/backoffice-contracts';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,

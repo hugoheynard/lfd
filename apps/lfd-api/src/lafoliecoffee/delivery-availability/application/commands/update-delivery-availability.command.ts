@@ -1,4 +1,4 @@
-import type { DeliveryAvailabilityPatch } from "@lfd/contracts";
+import type { DeliveryAvailabilityPatch } from "@lfd/backoffice-contracts";
 
 /**
  * Ouvrir ou fermer la livraison à une clientèle. Acte **staff** : `staffUserId` est

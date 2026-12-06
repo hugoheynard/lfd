@@ -1,4 +1,4 @@
-import type { InvoicePaymentDeclarationState } from "@lfd/contracts";
+import type { InvoicePaymentDeclarationState } from "@lfd/backoffice-contracts";
 
 /** « Cette facture est impayée » / « elle est payée » — un geste, inscrit au registre. */
 export class DeclareInvoicePaymentCommand {

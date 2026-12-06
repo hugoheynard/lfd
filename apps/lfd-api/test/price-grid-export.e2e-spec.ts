@@ -9,11 +9,8 @@
  */
 import { CustomerRole } from "../src/platform/database/client/client.js";
 import { lineTotalCents, pieces } from "@lfd/money";
-import type {
-  PriceGridExportPayload,
-  PriceGridPromotionsView,
-  ShopCatalogueView,
-} from "@lfd/contracts";
+import type { ShopCatalogueView } from "@lfd/contracts";
+import type { PriceGridExportPayload, PriceGridPromotionsView } from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";

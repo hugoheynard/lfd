@@ -1,4 +1,4 @@
-import type { KbisAge } from '@lfd/contracts';
+import type { KbisAge } from '@lfd/backoffice-contracts';
 
 /**
  * Ce que l'âge d'un extrait KBIS dit en clair, là où il s'affiche : la liste

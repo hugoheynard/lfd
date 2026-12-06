@@ -1,8 +1,5 @@
-import type {
-  CompanyAddressesView,
-  CounterCustomerCard,
-  DeliveryAddressView,
-} from "@lfd/contracts";
+import type { CompanyAddressesView, DeliveryAddressView } from "@lfd/contracts";
+import type { CounterCustomerCard } from "@lfd/backoffice-contracts";
 
 import { KnownInHousePayers } from "../../commands/__tests__/in-house-doubles.js";
 import { Company } from "../../../domain/entities/company.js";

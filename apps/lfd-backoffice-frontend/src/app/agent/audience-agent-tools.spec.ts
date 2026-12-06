@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injector, runInInjectionContext } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import type { AudienceDimension, AudiencePeriod, AudiencesView } from '@lfd/contracts';
+import type { AudienceDimension, AudiencePeriod, AudiencesView } from '@lfd/backoffice-contracts';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { AudiencesService } from '../analytics/audiences/audiences.service';

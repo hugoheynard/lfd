@@ -8,7 +8,7 @@ import type {
   CollectionTestDebtorsView,
   CollectionTestView,
   StaffPermission,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { PermissionsStore } from '../../auth/permissions.store';
 import { NotifyService } from '../../notify.service';

@@ -1,17 +1,19 @@
 import {
-  flowRateQuerySchema,
   openStopsQuerySchema,
   recordHandoverAdjustmentPayloadSchema,
   resolveStopAdjustmentPayloadSchema,
   type CreatedIdResponse,
-  type FlowRateQuery,
-  type FlowRateView,
   type OpenStopsQuery,
   type OpenStopsView,
   type RecordHandoverAdjustmentPayload,
   type ResolveStopAdjustmentPayload,
-  type UnconfirmedDeliveriesView,
 } from "@lfd/contracts";
+import {
+  flowRateQuerySchema,
+  type FlowRateQuery,
+  type FlowRateView,
+  type UnconfirmedDeliveriesView,
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

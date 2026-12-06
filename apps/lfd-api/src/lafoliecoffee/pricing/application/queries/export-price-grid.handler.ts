@@ -1,4 +1,4 @@
-import type { PriceGridExportPayload } from "@lfd/contracts";
+import type { PriceGridExportPayload } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import type { AdmittedPromotion } from "../../../promotions/domain/live-promotion.js";

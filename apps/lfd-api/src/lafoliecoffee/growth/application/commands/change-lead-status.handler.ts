@@ -1,6 +1,6 @@
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
-import type { LeadStatus } from "@lfd/contracts";
+import type { LeadStatus } from "@lfd/backoffice-contracts";
 import { Clock } from "../../../../platform/time/clock.js";
 import { ACTIVITY_TYPES } from "../../domain/activity-event.js";
 import { LeadNotFoundError } from "../../domain/errors/lead-errors.js";

@@ -15,13 +15,8 @@
  * Aucune date absolue : la clôture est celle du mois précédent (la scène des
  * prélèvements), le service trois jours avant.
  */
-import {
-  addDays,
-  instantToLocal,
-  type AdjustmentProposalsView,
-  type PointageClosuresView,
-  type PointageDayView,
-} from "@lfd/contracts";
+import { addDays, instantToLocal, type AdjustmentProposalsView } from "@lfd/contracts";
+import { type PointageClosuresView, type PointageDayView } from "@lfd/backoffice-contracts";
 import { CommandBus } from "@nestjs/cqrs";
 
 import { MarkOrderFulfilledCommand } from "../src/lafoliecoffee/orders/application/commands/mark-order-fulfilled.command.js";

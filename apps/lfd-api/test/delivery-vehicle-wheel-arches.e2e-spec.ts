@@ -6,7 +6,8 @@
  * du journal relue en base, le refus du domaine traduit en 400, et les deux
  * CHECK écrits à la main dans la migration `20260930100000_les_passages_de_roue`.
  */
-import type { CreatedIdResponse, VehiclesView } from "@lfd/contracts";
+import type { CreatedIdResponse } from "@lfd/contracts";
+import type { VehiclesView } from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { bootstrapE2e, E2E_STAFF_SUB, jsonBody, type E2eContext } from "./e2e-harness.js";

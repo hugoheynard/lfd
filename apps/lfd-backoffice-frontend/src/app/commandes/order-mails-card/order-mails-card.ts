@@ -8,7 +8,7 @@ import {
   untracked,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { OrderMailView } from '@lfd/contracts';
+import type { OrderMailView } from '@lfd/backoffice-contracts';
 import { FoldBadgeComponent, FoldButtonComponent, FoldCalloutComponent } from 'fold-ng';
 
 import { PermissionsStore } from '../../auth/permissions.store';

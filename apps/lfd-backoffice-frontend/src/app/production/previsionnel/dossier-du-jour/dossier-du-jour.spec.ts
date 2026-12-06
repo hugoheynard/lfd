@@ -1,10 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import type {
-  AtelierSheet,
-  ProductionBatchView,
-  ProductionDayResuppliesView,
-} from '@lfd/contracts';
+import type { AtelierSheet } from '@lfd/contracts';
+import type { ProductionBatchView, ProductionDayResuppliesView } from '@lfd/backoffice-contracts';
 import { FoldPanelHostService } from 'fold-ng';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 

@@ -5,7 +5,7 @@
  * Découpé de `mandate-bank-exports.e2e-spec.ts` le 2026-10-23 ; la scène
  * commune vit dans `mandate-bank-export-scene.ts`.
  */
-import type { MandateBankExportsView } from "@lfd/contracts";
+import type { MandateBankExportsView } from "@lfd/backoffice-contracts";
 import { signatureDateCell } from "../src/lafoliecoffee/accounting/domain/services/mandate-bank-export-values.js";
 import { jsonBody } from "./e2e-harness.js";
 import {

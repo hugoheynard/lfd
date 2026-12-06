@@ -1,7 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import type { CompanyFollowAspect, StaffPermission, SubAccountView } from '@lfd/contracts';
+import type { CompanyFollowAspect, SubAccountView } from '@lfd/contracts';
+import type { StaffPermission } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { PermissionsStore } from '../../auth/permissions.store';

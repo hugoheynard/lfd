@@ -11,13 +11,8 @@ import {
   type FoldTableSort,
   type FoldTableEmpty,
 } from 'fold-ng';
-import {
-  ORDER_ORIGIN_LABELS,
-  type AccountAlertView,
-  type AdminOrderRow,
-  type AdminOrderSort,
-  type SitePaletteEntryView,
-} from '@lfd/contracts';
+import { ORDER_ORIGIN_LABELS, type AdminOrderRow, type AdminOrderSort } from '@lfd/contracts';
+import { type AccountAlertView, type SitePaletteEntryView } from '@lfd/backoffice-contracts';
 import { isSortableColumn, nextSort } from './orders-table-sort';
 import {
   formatCents,

@@ -1,4 +1,5 @@
-import type { ActivationBlocker, CounterOpenedAccountRow } from '@lfd/contracts';
+import type { ActivationBlocker } from '@lfd/contracts';
+import type { CounterOpenedAccountRow } from '@lfd/backoffice-contracts';
 
 /**
  * Le nom court de chaque empêchement, pour une cellule de table. Les phrases

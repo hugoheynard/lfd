@@ -9,11 +9,8 @@
  * la tournée, que la file du comptoir et la réception les comptent, et qu'une
  * commande du site qu'aucun transfert ne porte encore est refusée au comptoir.
  */
-import type {
-  DeliveryBinDetailView,
-  DeliveryTransferBinsView,
-  HandoverQueueView,
-} from "@lfd/contracts";
+import type { HandoverQueueView } from "@lfd/contracts";
+import type { DeliveryBinDetailView, DeliveryTransferBinsView } from "@lfd/backoffice-contracts";
 
 import { RoadTravelTimeReader } from "../src/delivery/channels/commerce/index.js";
 import { bootstrapE2e, jsonBody, serviceDay, type E2eContext } from "./e2e-harness.js";

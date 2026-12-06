@@ -1,4 +1,4 @@
-import type { DevScenarioPurgeCategory } from "@lfd/contracts";
+import type { DevScenarioPurgeCategory } from "@lfd/backoffice-contracts";
 
 import type { PrismaClient } from "../../../platform/database/client/client.js";
 import type { StorageResetReport } from "../../seeding/storage.seed.js";

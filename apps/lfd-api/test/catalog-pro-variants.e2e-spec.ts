@@ -10,11 +10,11 @@
  */
 import type {
   AdminPlacedOrderResponse,
-  BinCapacitiesView,
   CatalogItemView,
   CreatedIdResponse,
   ShopCatalogueView,
 } from "@lfd/contracts";
+import type { BinCapacitiesView } from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import {

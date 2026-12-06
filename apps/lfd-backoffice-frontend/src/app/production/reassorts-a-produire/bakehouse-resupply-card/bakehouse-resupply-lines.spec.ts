@@ -1,4 +1,4 @@
-import type { ResupplyArticleView } from '@lfd/contracts';
+import type { ResupplyArticleView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { requestedAmountLabel, requestedLines, withQuantity } from './bakehouse-resupply-lines';

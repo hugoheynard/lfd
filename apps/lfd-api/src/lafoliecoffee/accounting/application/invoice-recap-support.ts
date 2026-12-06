@@ -6,7 +6,7 @@ import type {
   InvoiceRecapRowView,
   InvoiceRecapSettlement,
   InvoiceRecapUnpaidReason,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import type { Invoice } from "../../../invoicing/channels/body/index.js";
 import {

@@ -1,12 +1,10 @@
 import { signal } from '@angular/core';
+import type { FulfillmentMethod, OrderLineInput, OrderOfferNature } from '@lfd/contracts';
 import type {
   AdminOrderEstimateNotice,
   CounterParticularOrderEstimatePayload,
-  FulfillmentMethod,
   OfferedParticularOrderEstimatePayload,
-  OrderLineInput,
-  OrderOfferNature,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { offerOf } from '../commandes/nouvelle-commande/draft-payload';
 import { offerReasonIssues } from '../commandes/nouvelle-commande/panier-blockers';

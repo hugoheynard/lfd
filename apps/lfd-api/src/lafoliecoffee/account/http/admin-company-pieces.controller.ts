@@ -1,8 +1,6 @@
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import {
   type BillingAddressPayload,
-  type CertifyKbisPayload,
-  certifyKbisPayloadSchema,
   billingAddressPayloadSchema,
   type CompanyStatusPayload,
   companyStatusPayloadSchema,
@@ -16,6 +14,7 @@ import {
   type FulfillmentPreferencePayload,
   fulfillmentPreferencePayloadSchema,
 } from "@lfd/contracts";
+import { type CertifyKbisPayload, certifyKbisPayloadSchema } from "@lfd/backoffice-contracts";
 import {
   Body,
   Controller,

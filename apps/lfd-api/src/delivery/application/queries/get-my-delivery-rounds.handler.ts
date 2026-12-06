@@ -1,4 +1,4 @@
-import type { MyDeliveryRoundsView } from "@lfd/contracts";
+import type { MyDeliveryRoundsView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { DriverRoundsReader } from "../../domain/ports/driver-rounds.reader.js";

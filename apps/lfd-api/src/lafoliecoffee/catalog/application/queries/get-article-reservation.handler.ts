@@ -1,5 +1,5 @@
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
-import type { ArticleReservationView } from "@lfd/contracts";
+import type { ArticleReservationView } from "@lfd/backoffice-contracts";
 
 import { CatalogItemNotFoundError } from "../../domain/errors/catalog-not-found.error.js";
 import { MadeToOrderAdminReader } from "../../domain/ports/made-to-order-admin.reader.js";

@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { companyDisplayName } from '@lfd/contracts';
 import {
-  companyDisplayName,
   FREE_CHARGE_NATURES,
   PAYMENT_LINK_LABEL_MAX,
   type CreatedPaymentLink,
   type FreeChargeNature,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,

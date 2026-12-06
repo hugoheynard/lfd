@@ -1,4 +1,4 @@
-import { hasStaffPermission, type StaffPermission } from "@lfd/contracts";
+import { hasStaffPermission, type StaffPermission } from "@lfd/backoffice-contracts";
 
 /**
  * **Le droit de passer outre la limite d'un produit**, lu dans les permissions

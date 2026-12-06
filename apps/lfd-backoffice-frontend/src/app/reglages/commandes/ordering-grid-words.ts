@@ -1,5 +1,5 @@
+import type { CustomerAudience } from '@lfd/contracts';
 import type {
-  CustomerAudience,
   OrderingGridCell,
   OrderingGridClient,
   OrderingGridColumn,
@@ -9,7 +9,7 @@ import type {
   OrderingGridSetting,
   OrderingGridState,
   SameDayDoor,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { frenchDay } from './order-opening-page/opening-rule';
 

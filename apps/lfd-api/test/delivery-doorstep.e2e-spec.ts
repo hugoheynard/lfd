@@ -9,10 +9,10 @@
  */
 import type {
   DeliveryIncidentsDayView,
-  MyDeliveryRoundView,
   ReportedDeliveryIncidentResponse,
   UndeliveredStopsView,
 } from "@lfd/contracts";
+import type { MyDeliveryRoundView } from "@lfd/backoffice-contracts";
 import type request from "supertest";
 import type { Response } from "supertest";
 

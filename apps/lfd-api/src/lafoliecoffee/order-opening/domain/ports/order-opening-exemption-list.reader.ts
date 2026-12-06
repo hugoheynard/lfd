@@ -1,4 +1,4 @@
-import type { OrderOpeningExemptionView } from "@lfd/contracts";
+import type { OrderOpeningExemptionView } from "@lfd/backoffice-contracts";
 
 /** Port de **lecture** de l'écran : les exemptions actives, les plus récentes d'abord. */
 export abstract class OrderOpeningExemptionListReader {

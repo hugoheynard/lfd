@@ -1,4 +1,4 @@
-import type { StopDecisionState } from "@lfd/contracts";
+import type { StopDecisionState } from "@lfd/backoffice-contracts";
 
 import { DepositSignatureRequiredError } from "../errors/delivery-doorstep-errors.js";
 import { depositPermitted } from "../services/deposit-rule.js";

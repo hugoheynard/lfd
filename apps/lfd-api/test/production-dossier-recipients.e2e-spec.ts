@@ -6,12 +6,12 @@
  * fiches du personnel sont lues dans l'annuaire par son port ; les droits se
  * posent comme à l'écran, par un rôle qui ne tient que ce qu'on éprouve.
  */
+import type { CreatedIdResponse } from "@lfd/contracts";
 import type {
-  CreatedIdResponse,
   DossierRecipientView,
   DossierStaffCandidateView,
   RoleGrant,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import type request from "supertest";
 
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";

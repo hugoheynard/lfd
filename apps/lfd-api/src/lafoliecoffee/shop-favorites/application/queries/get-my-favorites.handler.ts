@@ -1,4 +1,4 @@
-import type { MyFavoritesView } from "@lfd/contracts";
+import type { MyFavoritesView } from "@lfd/shop-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { ShopFavoritesReader } from "../../domain/ports/shop-favorites.reader.js";

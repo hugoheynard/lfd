@@ -3,7 +3,7 @@ import {
   COLLECTION_RETURN_KIND_LABELS,
   type BankReturnReasonView,
   type CollectionReturnKindView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,

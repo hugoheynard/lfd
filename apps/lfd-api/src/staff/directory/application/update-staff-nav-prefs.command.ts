@@ -1,4 +1,4 @@
-import type { StaffNavPreferencesPatch } from "@lfd/contracts";
+import type { StaffNavPreferencesPatch } from "@lfd/backoffice-contracts";
 
 /**
  * Enregistre une préférence de navigation de la personne connectée.

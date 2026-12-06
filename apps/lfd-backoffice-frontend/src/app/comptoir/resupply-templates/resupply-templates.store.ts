@@ -3,7 +3,7 @@ import type {
   ResupplyTemplateContentPayload,
   ResupplyTemplateView,
   SavedResupplyTemplateResponse,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 
 import { GestureIntents, sentOnce } from '../../shared/gesture-intents';

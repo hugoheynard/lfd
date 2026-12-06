@@ -1,9 +1,8 @@
+import { type GuestOrderAdmissionView, type MyOrderAdmissionView } from "@lfd/contracts";
 import {
   guestOrderAdmissionPayloadSchema,
   type GuestOrderAdmissionPayload,
-  type GuestOrderAdmissionView,
-  type MyOrderAdmissionView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, Header, HttpCode, HttpStatus, Post } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 import { Throttle } from "@nestjs/throttler";

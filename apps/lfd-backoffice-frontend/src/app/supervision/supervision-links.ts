@@ -1,4 +1,4 @@
-import type { StaffPermission } from '@lfd/contracts';
+import type { StaffPermission } from '@lfd/backoffice-contracts';
 
 /**
  * **Les renvois de la Supervision** — ce qui remplace chaque geste de la

@@ -1,4 +1,4 @@
-import type { StaffPermission } from "@lfd/contracts";
+import type { StaffPermission } from "@lfd/backoffice-contracts";
 
 import { BackgroundWork } from "../../../../platform/events/background-work.js";
 import { FixedClock } from "../../../../platform/time/fixed-clock.js";

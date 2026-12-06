@@ -8,11 +8,13 @@ import type {
   PickupAddressUpdatePayload,
   PublicPickupSchedulePayload,
   PublicPickupScheduleView,
+} from '@lfd/contracts';
+import type {
   SiteColorsPayload,
   SiteRolesPayload,
   SiteTablesView,
   SiteView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { B2B_API_BASE } from '../../api/api-config';
 import { intentOptions } from '../../shared/gesture-intents';

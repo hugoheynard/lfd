@@ -1,4 +1,4 @@
-import type { CompanyOrderSummaryView } from "@lfd/contracts";
+import type { CompanyOrderSummaryView } from "@lfd/shop-contracts";
 
 import { OrderCompanyNotFoundError } from "../../domain/errors/order-errors.js";
 import type { CompanyOrderSummaryReader } from "../../domain/ports/company-order-summary.reader.js";

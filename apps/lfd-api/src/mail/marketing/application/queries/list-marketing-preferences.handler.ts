@@ -1,4 +1,4 @@
-import type { MailPreferenceListView } from "@lfd/contracts";
+import type { MailPreferenceListView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { MarketingPreferenceAdminReader } from "../../domain/ports/marketing-preference-admin.reader.js";

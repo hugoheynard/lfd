@@ -1,4 +1,4 @@
-import type { PointageHoldView } from "@lfd/contracts";
+import type { PointageHoldView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { PointageHoldReader } from "../../domain/ports/pointage-hold.store.js";

@@ -17,7 +17,7 @@ import type {
   ResupplyTemplateContentPayload,
   ResupplyTemplateLineView,
   ResupplyTemplateView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { httpErrorCode, httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldBackLinkComponent,

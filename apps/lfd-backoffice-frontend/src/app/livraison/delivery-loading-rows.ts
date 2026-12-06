@@ -4,7 +4,7 @@ import type {
   DeliveryLoadingPlanStepView,
   DeliveryLoadingPlanView,
   LoadDeliveryBinPayload,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { halfLabel } from './delivery-loading';
 import { planBinKey } from './delivery-loading-plan';

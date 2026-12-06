@@ -4,7 +4,7 @@ import type {
   StaffRoleView,
   StaffUserView,
   UpdateStaffUserPayload,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import type { StaffRolesService } from '../admin/roles/staff-roles.service';
 import type { StaffUsersService } from '../admin/staff-users/staff-users.service';

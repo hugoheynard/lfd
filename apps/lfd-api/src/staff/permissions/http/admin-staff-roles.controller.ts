@@ -6,7 +6,7 @@ import {
   type CreateStaffRolePayload,
   type StaffRoleView,
   type UpdateStaffRolePayload,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import {
   Body,
   Controller,

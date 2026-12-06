@@ -1,4 +1,4 @@
-import type { AdminOrderEstimateView } from "@lfd/contracts";
+import type { AdminOrderEstimateView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { OrderGuardReader } from "../../domain/ports/order-guard.reader.js";

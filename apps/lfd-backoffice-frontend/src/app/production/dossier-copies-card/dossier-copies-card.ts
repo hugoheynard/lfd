@@ -8,7 +8,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { MAX_DOSSIER_COPIES, type ProductionDossierCopyCounts } from '@lfd/contracts';
+import { MAX_DOSSIER_COPIES, type ProductionDossierCopyCounts } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,

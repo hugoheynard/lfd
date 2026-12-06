@@ -4,7 +4,7 @@
  * Découpé de `mandate-bank-exports.e2e-spec.ts` le 2026-10-23 ; la scène
  * commune vit dans `mandate-bank-export-scene.ts`.
  */
-import type { MandateBankExportsView } from "@lfd/contracts";
+import type { MandateBankExportsView } from "@lfd/backoffice-contracts";
 import { jsonBody } from "./e2e-harness.js";
 import {
   ctx,

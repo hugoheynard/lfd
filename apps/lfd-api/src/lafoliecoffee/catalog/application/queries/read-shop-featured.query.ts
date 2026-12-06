@@ -1,4 +1,5 @@
-import type { ContentLocale, ShopFeaturedAudience } from "@lfd/contracts";
+import type { ContentLocale } from "@lfd/contracts";
+import type { ShopFeaturedAudience } from "@lfd/shop-contracts";
 
 /**
  * **Les incontournables d'une audience**, pour une page publique — la landing

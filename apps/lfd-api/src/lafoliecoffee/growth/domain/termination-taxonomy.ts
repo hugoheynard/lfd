@@ -1,4 +1,4 @@
-import type { TerminationReason } from "@lfd/contracts";
+import type { TerminationReason } from "@lfd/backoffice-contracts";
 
 /** Un nœud de la taxonomie : un code, un libellé, d'éventuels sous-niveaux. */
 export interface Sub {

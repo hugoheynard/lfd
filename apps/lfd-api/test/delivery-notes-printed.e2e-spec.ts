@@ -8,7 +8,8 @@
  */
 import { Buffer } from "node:buffer";
 
-import type { AdminPlacedOrderResponse, StaffNote } from "@lfd/contracts";
+import type { AdminPlacedOrderResponse } from "@lfd/contracts";
+import type { StaffNote } from "@lfd/backoffice-contracts";
 import { CommandBus } from "@nestjs/cqrs";
 import type request from "supertest";
 

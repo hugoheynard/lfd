@@ -1,4 +1,4 @@
-import type { CollectionReturnView } from "@lfd/contracts";
+import type { CollectionReturnView } from "@lfd/backoffice-contracts";
 
 import type { ReturnableLine } from "../domain/entities/collection-return.js";
 import { representationRefusal } from "../domain/entities/collection-return.js";

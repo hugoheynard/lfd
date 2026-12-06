@@ -1,4 +1,4 @@
-import type { PublishedEntryView } from '@lfd/contracts';
+import type { PublishedEntryView } from '@lfd/backoffice-contracts';
 
 /**
  * **Pourquoi une déclinaison n'est pas proposée aux pros** — une clé par cause

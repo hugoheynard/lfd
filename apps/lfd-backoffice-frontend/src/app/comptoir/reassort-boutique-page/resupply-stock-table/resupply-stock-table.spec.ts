@@ -4,7 +4,7 @@ import type {
   ResupplyArticleView,
   ResupplyReceiptLineView,
   UnorderedReceiptLineView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { FakeTemplatesService } from '../../resupply-templates/resupply-template.testing';

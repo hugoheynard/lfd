@@ -2,7 +2,7 @@ import type {
   CollectionProcedureDebtorAccountView,
   CollectionProcedureDebtorGapView,
   CollectionProcedureDebtorMandateView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 /**
  * Les mots de l'avertissement par débiteur du lot (plan

@@ -1,4 +1,4 @@
-import type { PurchaseVehicleCandidatePayload } from "@lfd/contracts";
+import type { PurchaseVehicleCandidatePayload } from "@lfd/backoffice-contracts";
 
 /** Corriger la fiche ENTIÈRE d'un véhicule candidat. */
 export class CorrectPurchaseVehicleCandidateCommand {

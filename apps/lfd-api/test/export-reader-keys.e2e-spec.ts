@@ -12,7 +12,7 @@
  *
  * Doublée : la signature du jeton staff.
  */
-import type { ExportReaderKeyView, IssuedExportReaderKeyResponse } from "@lfd/contracts";
+import type { ExportReaderKeyView, IssuedExportReaderKeyResponse } from "@lfd/backoffice-contracts";
 
 import { ExportReaderAdmission } from "../src/lafoliecoffee/reporting/application/services/export-reader-admission.js";
 import { staffWithRole } from "./delivery-driver-scene.js";

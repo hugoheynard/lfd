@@ -1,4 +1,4 @@
-import type { SiteResupplyDraftView } from '@lfd/contracts';
+import type { SiteResupplyDraftView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { ARTICLES } from './resupply-stock.testing';

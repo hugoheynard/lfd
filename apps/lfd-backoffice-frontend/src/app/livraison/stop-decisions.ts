@@ -1,5 +1,5 @@
 import type { FoldBadgeVariant } from 'fold-ng';
-import type { StopDecisionView } from '@lfd/contracts';
+import type { StopDecisionView } from '@lfd/backoffice-contracts';
 
 import { parisTimeOf } from './delivery-loading';
 

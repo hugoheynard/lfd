@@ -3,7 +3,7 @@ import {
   type DeliverySimulationPayload,
   deliverySimulationPayloadSchema,
   type DeliverySimulationView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, HttpStatus, Post, Query } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 import { z } from "zod";

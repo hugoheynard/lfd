@@ -15,7 +15,7 @@
  * Modèle : `documentation/droits-et-permissions/architecture-acces-staff.md` §6.
  */
 import { INTENT_KEY, freshIntent } from "./intent-key.js";
-import type { CreatedStaffUserResponse, StaffUserView } from "@lfd/contracts";
+import type { CreatedStaffUserResponse, StaffUserView } from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { DEFAULT_BOOTSTRAP_ADMIN_EMAIL } from "../src/platform/config/bootstrap-admin-email.js";

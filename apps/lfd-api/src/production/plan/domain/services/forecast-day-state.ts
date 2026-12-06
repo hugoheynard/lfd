@@ -1,4 +1,5 @@
-import { addDays, type ProductionForecastDayState } from "@lfd/contracts";
+import { addDays } from "@lfd/contracts";
+import { type ProductionForecastDayState } from "@lfd/backoffice-contracts";
 
 import {
   attemptNeedsHand,

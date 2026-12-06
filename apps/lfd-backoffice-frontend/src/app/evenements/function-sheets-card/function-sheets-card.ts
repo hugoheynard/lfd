@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
-import { EVENT_FUNCTION_SHEET_MAX_BYTES, type FunctionSheetView } from '@lfd/contracts';
+import { EVENT_FUNCTION_SHEET_MAX_BYTES, type FunctionSheetView } from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,

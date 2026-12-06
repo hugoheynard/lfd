@@ -1,4 +1,4 @@
-import type { FlowRateWeekView } from '@lfd/contracts';
+import type { FlowRateWeekView } from '@lfd/backoffice-contracts';
 import type { EChartsOption } from 'echarts';
 
 import { countsLine, rateLabel, weekLabel } from './flow-rate-wording';

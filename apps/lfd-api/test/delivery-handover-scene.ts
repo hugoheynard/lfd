@@ -6,7 +6,7 @@
  *
  * Ce fichier n'est pas une suite (`.ts`, pas `.e2e-spec.ts`).
  */
-import type { MyDeliveryRoundView } from "@lfd/contracts";
+import type { MyDeliveryRoundView } from "@lfd/backoffice-contracts";
 import type request from "supertest";
 
 import { declareBins, loadBin } from "./delivery-loading-scene.js";

@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import type { ActivityEventView, ActivityPageView, ActivityQuery } from "@lfd/contracts";
+import type { ActivityEventView, ActivityPageView, ActivityQuery } from "@lfd/backoffice-contracts";
 
 import { Prisma } from "../../../platform/database/client/client.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";

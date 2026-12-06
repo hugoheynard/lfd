@@ -1,5 +1,5 @@
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
-import type { MadeToOrderMarkView } from "@lfd/contracts";
+import type { MadeToOrderMarkView } from "@lfd/backoffice-contracts";
 
 import { MadeToOrderAdminReader } from "../../domain/ports/made-to-order-admin.reader.js";
 import { ListMadeToOrderMarksQuery } from "./list-made-to-order-marks.query.js";

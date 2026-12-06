@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import type { DeliveryRoundDriverView } from '@lfd/contracts';
+import type { DeliveryRoundDriverView } from '@lfd/backoffice-contracts';
 import { FoldDropdownItemComponent } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 

@@ -2,7 +2,7 @@ import {
   type EnterPackedResupplyLine,
   enterPackedResupplyLineSchema,
   type PackingResuppliesView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, Param, Post, Put } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

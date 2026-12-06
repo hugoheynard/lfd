@@ -1,10 +1,7 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import {
-  DEFAULT_ORDER_CUTOFF_SETTINGS,
-  type OrderCutoffView,
-  type StaffPermission,
-} from '@lfd/contracts';
+import { type OrderCutoffView } from '@lfd/contracts';
+import { DEFAULT_ORDER_CUTOFF_SETTINGS, type StaffPermission } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { PermissionsStore } from '../../../auth/permissions.store';

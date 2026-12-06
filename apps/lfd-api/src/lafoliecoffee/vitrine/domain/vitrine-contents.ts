@@ -1,4 +1,4 @@
-import { vitrineContents, type VitrineContent } from "@lfd/contracts";
+import { vitrineContents, type VitrineContent } from "@lfd/backoffice-contracts";
 
 import { VitrineContentUnknownError } from "./errors/vitrine-errors.js";
 

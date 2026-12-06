@@ -1,4 +1,4 @@
-import type { RescheduleCommerceOperationPayload } from "@lfd/contracts";
+import type { RescheduleCommerceOperationPayload } from "@lfd/backoffice-contracts";
 
 import type { OperationCalendarInput } from "../domain/entities/operation.js";
 import type { OperationScheduleInput } from "../domain/value-objects/operation-schedule.js";

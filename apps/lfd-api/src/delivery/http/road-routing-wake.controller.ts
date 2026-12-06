@@ -1,6 +1,6 @@
 import { Controller, Get, HttpCode, HttpStatus, Post } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
-import type { RoadRoutingReadinessView } from "@lfd/contracts";
+import type { RoadRoutingReadinessView } from "@lfd/backoffice-contracts";
 
 import { AdminSurface, RequirePermission } from "../../platform/auth/admin-surface.decorator.js";
 import { WakeRoadRoutingCommand } from "../application/commands/wake-road-routing.command.js";

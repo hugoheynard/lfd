@@ -1,4 +1,4 @@
-import type { PlannedColumnView } from "@lfd/contracts";
+import type { PlannedColumnView } from "@lfd/shop-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";

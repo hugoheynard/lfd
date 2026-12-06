@@ -8,7 +8,6 @@ import type {
   CloseCompanyMercurialePayload,
   CompanyPricingView,
   CorrectMercurialeWindowPayload,
-  CustomerCataloguePricesView,
   MercurialeDraftResponse,
   MercurialeAmendmentPreviewView,
   MercurialeDraftView,
@@ -16,6 +15,7 @@ import type {
   RenameCompanyMercurialePayload,
   SaveMercurialeDraftPayload,
 } from '@lfd/contracts';
+import type { CustomerCataloguePricesView } from '@lfd/backoffice-contracts';
 
 import { B2B_API_BASE } from '../../api/api-config';
 import { intentOptions } from '../../shared/gesture-intents';

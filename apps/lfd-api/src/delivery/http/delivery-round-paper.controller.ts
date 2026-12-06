@@ -1,4 +1,4 @@
-import { hasStaffPermission, type StaffPermission } from "@lfd/contracts";
+import { hasStaffPermission, type StaffPermission } from "@lfd/backoffice-contracts";
 import { contentDispositionAttachment, sanitiseFileName } from "@lfd/storage";
 import { Controller, Get, Param, Res, StreamableFile } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";

@@ -1,4 +1,4 @@
-import type { ProductionDueThresholdsView } from "@lfd/contracts";
+import type { ProductionDueThresholdsView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { DueThresholdsReader } from "../../../channels/commerce/due-thresholds.reader.js";

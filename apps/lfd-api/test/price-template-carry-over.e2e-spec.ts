@@ -7,7 +7,8 @@
  * panneau des décisions de l'ancienne ne le montre plus, celui de la nouvelle
  * si.
  */
-import type { CreatedIdResponse, SaleReferenceDecisionView } from "@lfd/contracts";
+import type { CreatedIdResponse } from "@lfd/contracts";
+import type { SaleReferenceDecisionView } from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { OutboxRelayTrigger } from "../src/platform/outbox/outbox-relay-trigger.js";

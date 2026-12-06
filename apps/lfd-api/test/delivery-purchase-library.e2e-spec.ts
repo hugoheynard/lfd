@@ -7,14 +7,14 @@
  * relus en base, les droits du simulateur relus en base (B-D6) — et surtout
  * B-D1 : un candidat n'apparaît NI dans la flotte, NI dans le catalogue des bacs.
  */
+import type { CreatedIdResponse } from "@lfd/contracts";
 import type {
   BinTypesView,
-  CreatedIdResponse,
   PurchaseBinCandidatesView,
   PurchaseVehicleCandidatesView,
   VehiclesView,
-} from "@lfd/contracts";
-import { checkJournalFact } from "@lfd/contracts/journal-facts";
+} from "@lfd/backoffice-contracts";
+import { checkJournalFact } from "@lfd/backoffice-contracts/journal-facts";
 
 import { ADMIN_VERIFIER_OVERRIDE, admin, VEHICLES } from "./delivery-rounds-scene.js";
 import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";

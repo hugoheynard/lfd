@@ -1,5 +1,5 @@
 import { searchProducts, type ProductSearchKeys } from '@lfd/b2b-ui/search';
-import type { CatalogAdminItemView } from '@lfd/contracts';
+import type { CatalogAdminItemView } from '@lfd/backoffice-contracts';
 
 import type { ShopAudience } from '../../b2b/catalogue/catalogue.service';
 

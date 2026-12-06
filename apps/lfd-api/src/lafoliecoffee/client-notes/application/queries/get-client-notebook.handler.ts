@@ -1,4 +1,4 @@
-import type { ClientNotebookView } from "@lfd/contracts";
+import type { ClientNotebookView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { ClientNotebookReader } from "../../domain/ports/client-notebook.reader.js";

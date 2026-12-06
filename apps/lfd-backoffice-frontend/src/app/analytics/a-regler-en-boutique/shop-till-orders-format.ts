@@ -1,5 +1,5 @@
 import { formatCents } from '@lfd/b2b-ui/order';
-import type { ShopTillOrdersDay } from '@lfd/contracts';
+import type { ShopTillOrdersDay } from '@lfd/backoffice-contracts';
 import type { FoldTableColumn } from 'fold-ng';
 
 const DAY_LABEL = new Intl.DateTimeFormat('fr-FR', {

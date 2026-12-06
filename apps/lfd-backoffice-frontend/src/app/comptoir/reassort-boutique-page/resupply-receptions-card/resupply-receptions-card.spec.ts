@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { ResupplyReceptionView } from '@lfd/contracts';
+import type { ResupplyReceptionView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { ResupplyReceiptsService } from '../resupply-receipts.service';

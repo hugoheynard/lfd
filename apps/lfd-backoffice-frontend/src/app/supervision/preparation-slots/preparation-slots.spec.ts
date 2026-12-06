@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { ProductionWorksheetView, WorkshopLine } from '@lfd/contracts';
+import type { ProductionWorksheetView, WorkshopLine } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { PreparationSlots } from './preparation-slots';

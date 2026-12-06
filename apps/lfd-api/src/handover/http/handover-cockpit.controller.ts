@@ -1,4 +1,4 @@
-import type { CockpitHandoversView } from "@lfd/contracts";
+import type { CockpitHandoversView } from "@lfd/backoffice-contracts";
 import { Controller, Get, Query } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 import { z } from "zod";

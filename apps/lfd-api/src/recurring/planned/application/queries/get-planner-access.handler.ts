@@ -1,4 +1,4 @@
-import type { PlannerAccessView } from "@lfd/contracts";
+import type { PlannerAccessView } from "@lfd/shop-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { BasketBuyerStanding } from "../../../channels/commerce/basket-buyer-standing.js";

@@ -1,5 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { DEFAULT_AUDIENCE_PERIOD, type AudiencePeriod, type AudiencesView } from '@lfd/contracts';
+import {
+  DEFAULT_AUDIENCE_PERIOD,
+  type AudiencePeriod,
+  type AudiencesView,
+} from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,

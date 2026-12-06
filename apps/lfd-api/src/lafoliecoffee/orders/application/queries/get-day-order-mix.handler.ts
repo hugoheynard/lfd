@@ -1,4 +1,4 @@
-import type { DayOrderMixView } from "@lfd/contracts";
+import type { DayOrderMixView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { DayOrderMixReader } from "../../domain/ports/day-order-mix.reader.js";

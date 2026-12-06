@@ -8,7 +8,7 @@ import {
   type ConstitutedBatchesView,
   type RejectBatchByBankPayload,
   type SettleOrderOtherwisePayload,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { contentDispositionAttachment, sanitiseFileName } from "@lfd/storage";
 import {
   Body,

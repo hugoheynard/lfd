@@ -1,4 +1,4 @@
-import type { StopDecisionView } from '@lfd/contracts';
+import type { StopDecisionView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { decisionBadgeOf, decisionStatusOf } from './stop-decisions';

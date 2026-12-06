@@ -18,7 +18,7 @@ import type {
   ProductionForecastView,
   ResuppliesToProduceView,
   ResupplyProductionDayView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { pdfPages } from "../src/platform/pdf/__tests__/pdf-text.js";
 import { Clock } from "../src/platform/time/clock.js";

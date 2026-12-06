@@ -1,4 +1,5 @@
-import type { DeliveryAddressBookRow, GpsPoint } from '@lfd/contracts';
+import type { GpsPoint } from '@lfd/contracts';
+import type { DeliveryAddressBookRow } from '@lfd/backoffice-contracts';
 
 /** Six décimales : de l'ordre de 10 cm, la précision d'une porte. */
 const GPS_DECIMALS = 6;

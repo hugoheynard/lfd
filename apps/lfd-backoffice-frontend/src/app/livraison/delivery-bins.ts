@@ -7,7 +7,7 @@ import {
   type BinTypeDimensions,
   type BinTypePayload,
   type BinTypeView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 /**
  * **Les types de bacs** — la logique pure de l'écran « Bacs » et de son

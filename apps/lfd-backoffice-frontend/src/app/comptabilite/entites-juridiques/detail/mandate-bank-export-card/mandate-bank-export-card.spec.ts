@@ -1,12 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import type { NamedBlob } from '../../../comptabilite-dashboard.service';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import type { LegalEntityView } from '@lfd/contracts';
 import type {
-  LegalEntityView,
   MandateBankExportsView,
   MandateBankRowView,
   MandateBankStandingView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { FoldPanelHostService } from 'fold-ng';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 

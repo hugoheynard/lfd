@@ -21,7 +21,7 @@ import type {
   DeliveryLoadingPlanView,
   DeliveryLoadingRoundView,
   MyDeliveryRoundView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { dayVersionOf, dayVersionsOf } from "./day-versions-door.js";
 import { bootstrapE2e, jsonBody, serviceDay, type E2eContext } from "./e2e-harness.js";

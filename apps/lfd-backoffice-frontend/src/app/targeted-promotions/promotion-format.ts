@@ -2,7 +2,7 @@ import type {
   PromotionAudienceKindValue,
   PromotionLifecycleState,
   PromotionView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import type { FoldBadgeVariant } from 'fold-ng';
 
 /**

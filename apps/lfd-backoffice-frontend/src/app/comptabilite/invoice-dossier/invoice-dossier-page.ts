@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import type { DirectDebitBlockView, InvoiceDossierView, StatementCycleView } from '@lfd/contracts';
+import type { DirectDebitBlockView } from '@lfd/contracts';
+import type { InvoiceDossierView, StatementCycleView } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import { ActivatedRoute, Router } from '@angular/router';
 import {

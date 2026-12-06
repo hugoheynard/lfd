@@ -1,5 +1,5 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { staffPermission } from "@lfd/contracts";
+import { staffPermission } from "@lfd/backoffice-contracts";
 import { mailLabel } from "@lfd/mail-blocks";
 
 import {

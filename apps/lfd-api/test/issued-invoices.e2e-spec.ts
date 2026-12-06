@@ -21,7 +21,8 @@ import { issueHandBuilt } from "./hand-built-invoice.js";
 import { Buffer } from "node:buffer";
 import { createHash } from "node:crypto";
 
-import type { InvoiceRecapView, IssuedInvoiceView, IssuedInvoicesView } from "@lfd/contracts";
+import type { IssuedInvoiceView, IssuedInvoicesView } from "@lfd/contracts";
+import type { InvoiceRecapView } from "@lfd/backoffice-contracts";
 import { invoiceVatBreakdown } from "@lfd/money";
 import type { SendMailArgs } from "@lfd/mailer";
 

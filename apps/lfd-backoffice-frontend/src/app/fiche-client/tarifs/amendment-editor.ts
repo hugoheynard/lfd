@@ -1,9 +1,6 @@
 import { computed, signal, type Signal } from '@angular/core';
-import type {
-  AmendCompanyMercurialePayload,
-  CompanyPricingCategoryView,
-  PromotionView,
-} from '@lfd/contracts';
+import type { AmendCompanyMercurialePayload, CompanyPricingCategoryView } from '@lfd/contracts';
+import type { PromotionView } from '@lfd/backoffice-contracts';
 import { httpErrorCode, httpErrorMessage } from '@lfd/endpoints';
 
 import { amendmentBody, previewBody } from './amendment-body';

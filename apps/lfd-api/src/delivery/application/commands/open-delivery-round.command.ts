@@ -1,4 +1,4 @@
-import type { OpenDeliveryRoundPayload } from "@lfd/contracts";
+import type { OpenDeliveryRoundPayload } from "@lfd/backoffice-contracts";
 
 /**
  * Ouvrir une tournée — le passage suivant d'un véhicule ce jour-là.

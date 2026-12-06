@@ -15,7 +15,7 @@ import type {
   MailRecipientView,
   MailSendDetailView,
   MailSendListView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { MailRequest } from "../src/mail/requests/domain/entities/mail-request.js";
 import { MailRequestRepository } from "../src/mail/requests/domain/ports/mail-request.repository.js";

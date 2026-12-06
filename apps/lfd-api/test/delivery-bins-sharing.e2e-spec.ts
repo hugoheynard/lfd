@@ -5,7 +5,7 @@
  * consécutifs, « à refaire » après une recomposition et « Partir » qui le
  * refuse, le scan d'une moitié.
  */
-import type { DeliveryBinView } from "@lfd/contracts";
+import type { DeliveryBinView } from "@lfd/backoffice-contracts";
 
 import { bootstrapE2e, serviceDay, type E2eContext } from "./e2e-harness.js";
 import {

@@ -7,7 +7,7 @@
  * `documentation/b2b/plan-auto-acquisition-pro.md`, 2026-10-25). La route est
  * **murée staff**. Les leads sont saisis par la vraie route, pas par Prisma.
  */
-import type { CreatedLeadResponse, ProspectView } from "@lfd/contracts";
+import type { CreatedLeadResponse, ProspectView } from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { bootstrapE2e, daysAgo, jsonBody, type E2eContext } from "./e2e-harness.js";

@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import type { TerminationStatsView } from "@lfd/contracts";
+import type { TerminationStatsView } from "@lfd/backoffice-contracts";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { computeTerminationStats } from "../domain/termination-stats.js";

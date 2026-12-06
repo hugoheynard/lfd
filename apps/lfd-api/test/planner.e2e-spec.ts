@@ -16,14 +16,14 @@
  *   refus ; ouverte, tous passent. Les autres cas l'ouvrent dans leur
  *   préparation.
  */
+import { WORKSPACE_HEADER } from "@lfd/contracts";
 import {
-  WORKSPACE_HEADER,
   type PlannedColumnOpened,
   type PlannedColumnWritten,
   type PlannedRoutingPayload,
   type PlannerAccessView,
   type PlannerView,
-} from "@lfd/contracts";
+} from "@lfd/shop-contracts";
 
 import { CompanyStatus, CustomerRole } from "../src/platform/database/client/client.js";
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";

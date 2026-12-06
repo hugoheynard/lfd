@@ -1,4 +1,4 @@
-import type { DeliveryDriversView } from "@lfd/contracts";
+import type { DeliveryDriversView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { StaffPermissionHolders } from "../../../staff/directory/domain/staff-permission-holders.js";

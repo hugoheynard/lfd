@@ -4,7 +4,7 @@
  * aux deux sites et une livraison particulier, et « Tout recharger » retire les
  * retraits d'avant S2, qui n'ont pas de site.
  */
-import type { DevSeedReport } from "@lfd/contracts";
+import type { DevSeedReport } from "@lfd/backoffice-contracts";
 
 import { CLIENT_RAISON_SOCIALE } from "../src/dev/seeding/client.seed.js";
 import { FEATURED_SKUS } from "../src/dev/seeding/featured.seed.js";

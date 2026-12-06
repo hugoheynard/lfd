@@ -1,8 +1,5 @@
-import {
-  BILLING_RHYTHM_KIND_LABELS,
-  type InvoiceRecapPaymentMeans,
-  type InvoiceRecapRowView,
-} from '@lfd/contracts';
+import { BILLING_RHYTHM_KIND_LABELS } from '@lfd/contracts';
+import { type InvoiceRecapPaymentMeans, type InvoiceRecapRowView } from '@lfd/backoffice-contracts';
 
 const MEANS_LABELS: Readonly<Record<InvoiceRecapPaymentMeans, string>> = {
   sepa_debit: 'Prélèvement SEPA',

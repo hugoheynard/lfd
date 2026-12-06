@@ -1,6 +1,6 @@
 import type { Buffer } from "node:buffer";
 
-import type { ProductionGrouping } from "@lfd/contracts";
+import type { ProductionGrouping } from "@lfd/backoffice-contracts";
 
 import {
   LEFT,

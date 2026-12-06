@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
+import type { DriverTransferStopView, InternalTransferManifestView } from '@lfd/contracts';
 import type {
   DeliveryLoadingBinView,
   DeliveryLoadingStopView,
   DeliveryLoadingTransferStopView,
-  DriverTransferStopView,
-  InternalTransferManifestView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { missingByStop } from './delivery-loading-tiles';
 import { loadingProgress } from './loading-progress';

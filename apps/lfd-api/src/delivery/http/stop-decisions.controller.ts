@@ -1,4 +1,4 @@
-import type { PendingStopDecisionsView } from "@lfd/contracts";
+import type { PendingStopDecisionsView } from "@lfd/backoffice-contracts";
 import {
   Controller,
   Get,

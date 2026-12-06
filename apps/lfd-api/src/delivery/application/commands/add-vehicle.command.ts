@@ -1,4 +1,4 @@
-import type { VehiclePayload } from "@lfd/contracts";
+import type { VehiclePayload } from "@lfd/backoffice-contracts";
 
 /**
  * Faire entrer un véhicule dans la flotte. Rend son identifiant.

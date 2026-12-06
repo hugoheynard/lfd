@@ -13,7 +13,7 @@
  * ⚠️ Mandats écrits par Prisma : même dette que `mandate-bank-export-scene.ts`,
  * dont la mise en place est reprise. Aucune date absolue.
  */
-import type { CollectionProcedureView } from "@lfd/contracts";
+import type { CollectionProcedureView } from "@lfd/backoffice-contracts";
 import { sha256Of } from "../src/lafoliecoffee/accounting/domain/services/collection-batch-file.js";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { E2E_STAFF_ID, bootstrapE2e, daysAgo, jsonBody, type E2eContext } from "./e2e-harness.js";

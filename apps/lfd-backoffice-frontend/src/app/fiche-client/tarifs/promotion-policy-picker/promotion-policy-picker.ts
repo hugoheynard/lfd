@@ -8,7 +8,8 @@ import {
   signal,
   type OnInit,
 } from '@angular/core';
-import type { MercurialePromotionModeValue, PromotionView } from '@lfd/contracts';
+import type { MercurialePromotionModeValue } from '@lfd/contracts';
+import type { PromotionView } from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,

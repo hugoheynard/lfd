@@ -1,4 +1,5 @@
-import type { HandoverQueueView, VersionSubject } from "@lfd/contracts";
+import type { HandoverQueueView } from "@lfd/contracts";
+import type { VersionSubject } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { DayContents } from "../../../platform/day-versions/day-contents.js";

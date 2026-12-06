@@ -4,7 +4,7 @@ import type {
   ResupplyTemplateLineIssue,
   ResupplyTemplateLineView,
   ResupplyTemplateView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 /** Pourquoi une ligne ne s'appliquerait pas aujourd'hui, en mots du comptoir. */
 export const LINE_ISSUE_LABELS: Readonly<Record<ResupplyTemplateLineIssue, string>> = {

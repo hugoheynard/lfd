@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import type { AdminDeliveryNoteView, OrderLineView } from '@lfd/contracts';
+import type { OrderLineView } from '@lfd/contracts';
+import type { AdminDeliveryNoteView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { adminOrder } from '../../commandes/__tests__/admin-order-fixture';

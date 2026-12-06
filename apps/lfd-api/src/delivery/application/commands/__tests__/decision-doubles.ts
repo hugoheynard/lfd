@@ -1,4 +1,4 @@
-import type { DoorstepRule } from "@lfd/contracts";
+import type { DoorstepRule } from "@lfd/backoffice-contracts";
 
 import type { DurableFact } from "../../../../platform/outbox/durable-event.js";
 import { DurablePublisher } from "../../../../platform/outbox/durable-publisher.js";

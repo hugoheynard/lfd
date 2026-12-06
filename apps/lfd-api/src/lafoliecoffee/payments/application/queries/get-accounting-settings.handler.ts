@@ -1,4 +1,4 @@
-import type { AccountingSettingsView } from "@lfd/contracts";
+import type { AccountingSettingsView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { AccountingSettingsReader } from "../../domain/ports/accounting-settings.store.js";

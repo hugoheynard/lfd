@@ -1,4 +1,8 @@
-import type { MarketSectorsView, SectorMovement, ZoneSectorMovements } from "@lfd/contracts";
+import type {
+  MarketSectorsView,
+  SectorMovement,
+  ZoneSectorMovements,
+} from "@lfd/backoffice-contracts";
 
 /** Config d'une zone pour le mix secteurs : code, ville résolue, pool par NAF. */
 export interface SectorZoneConfig {

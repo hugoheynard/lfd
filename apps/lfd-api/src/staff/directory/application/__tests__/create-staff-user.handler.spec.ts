@@ -1,4 +1,4 @@
-import type { StaffUserPayload } from "@lfd/contracts";
+import type { StaffUserPayload } from "@lfd/backoffice-contracts";
 
 import { inMemoryIntents } from "../../../../platform/intent/__tests__/in-memory-gesture-intent.ledger.js";
 import { SealingIntentLedger } from "../../../../platform/intent/__tests__/sealing-intent-ledger.js";

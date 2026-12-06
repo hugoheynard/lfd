@@ -1,6 +1,6 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import type { MyDriverNoticeView } from '@lfd/contracts';
+import type { MyDriverNoticeView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { DriverNoticeService } from '../driver-notice.service';

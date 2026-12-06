@@ -1,4 +1,4 @@
-import type { StaffStatus } from "@lfd/contracts";
+import type { StaffStatus } from "@lfd/backoffice-contracts";
 
 import { RecordingJournal } from "../../../platform/journal/__tests__/recording-journal.js";
 import { IdentitySubjectUnknownError } from "../../../platform/shared/errors/identity-errors.js";

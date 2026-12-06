@@ -8,7 +8,7 @@
  *
  * Le jeton porteur EST le `sub` : chaque rôle est une vraie fiche en base.
  */
-import type { StaffRole } from "@lfd/contracts";
+import type { StaffRole } from "@lfd/backoffice-contracts";
 import type { CapabilitiesReport } from "@lfd/ops-contract";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";

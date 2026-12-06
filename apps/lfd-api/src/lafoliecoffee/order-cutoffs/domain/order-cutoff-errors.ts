@@ -1,4 +1,4 @@
-import { SHELF_HOLD_MINUTES_MAX, SHELF_HOLD_MINUTES_MIN } from "@lfd/contracts";
+import { SHELF_HOLD_MINUTES_MAX, SHELF_HOLD_MINUTES_MIN } from "@lfd/backoffice-contracts";
 
 import { BusinessError, DomainError } from "../../../platform/shared/errors/app-error.js";
 

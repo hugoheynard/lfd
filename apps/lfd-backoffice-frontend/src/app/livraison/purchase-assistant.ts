@@ -3,7 +3,7 @@ import {
   PURCHASE_ASSISTANT_MAX_FORMATS,
   type PurchaseAssistantPayload,
   type VehicleView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { cmToMm, mmToCm } from './delivery-bins';
 

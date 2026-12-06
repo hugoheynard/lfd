@@ -5,7 +5,7 @@
  * Découpé de `collection-tests.e2e-spec.ts` le 2026-10-23 ; la scène
  * commune vit dans `collection-test-scene.ts`.
  */
-import type { OwnEstablishmentsView } from "@lfd/contracts";
+import type { OwnEstablishmentsView } from "@lfd/backoffice-contracts";
 import { signatureDateCell } from "../src/lafoliecoffee/accounting/domain/services/mandate-bank-export-values.js";
 import { E2E_STAFF_ID, jsonBody } from "./e2e-harness.js";
 import {

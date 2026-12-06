@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import type { SiteView } from '@lfd/contracts';
+import type { SiteView } from '@lfd/backoffice-contracts';
 import { AddressView } from '@lfd/b2b-ui/address';
 import { HoursView } from '@lfd/b2b-ui/hours';
 import { postalFrom } from '@lfd/b2b-ui/company';

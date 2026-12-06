@@ -1,7 +1,7 @@
 import type { Route } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 
-import type { StaffPermission } from '@lfd/contracts';
+import type { StaffPermission } from '@lfd/backoffice-contracts';
 
 import { routes } from '../app.routes';
 import type { PermissionGuard } from '../auth/permission.guard';

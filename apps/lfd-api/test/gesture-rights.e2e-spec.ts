@@ -12,7 +12,7 @@
  * absentes, corps invalide) n'est pas le sujet. Un geste fermé se lit 403 :
  * le refus de la garde, avant tout pipe.
  */
-import { DAY_JOURNALS, type VersionsView, type RoleGrant } from "@lfd/contracts";
+import { DAY_JOURNALS, type VersionsView, type RoleGrant } from "@lfd/backoffice-contracts";
 import type request from "supertest";
 
 import {

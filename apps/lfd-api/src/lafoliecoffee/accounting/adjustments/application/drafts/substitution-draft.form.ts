@@ -2,7 +2,7 @@ import {
   substitutionDraftPayloadSchema,
   type SubstitutionDraftLinePayload,
   type SubstitutionDraftPayload,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import type { GestureDocument } from "../../domain/entities/adjustment-proposal.js";
 import { AdjustmentDraftForm, compactDocument } from "./adjustment-draft-form.js";

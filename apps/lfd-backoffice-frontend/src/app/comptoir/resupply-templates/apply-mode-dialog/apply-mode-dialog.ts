@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
-import type { ResupplyTemplateApplyMode } from '@lfd/contracts';
+import type { ResupplyTemplateApplyMode } from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldPanelBodyComponent,

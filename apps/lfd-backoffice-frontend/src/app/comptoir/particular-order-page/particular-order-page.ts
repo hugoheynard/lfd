@@ -2,14 +2,12 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { httpErrorMessage } from '@lfd/endpoints';
+import type { CatalogItemView, FulfillmentWindow, PickupAddressView } from '@lfd/contracts';
 import type {
-  CatalogItemView,
   CounterParticularCard,
   CounterParticularPlacedOrderResponse,
   CustomerShelfPricesView,
-  FulfillmentWindow,
-  PickupAddressView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { formatCents } from '@lfd/b2b-ui/order';
 import {
   FoldBackLinkComponent,

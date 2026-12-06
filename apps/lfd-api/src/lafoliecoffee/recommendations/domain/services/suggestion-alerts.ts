@@ -1,13 +1,11 @@
+import { addDays, weekdayOfDate, type StaffSuggestionReader } from "@lfd/contracts";
 import {
-  addDays,
   STAFF_SUGGESTION_ALERT_HORIZON_DAYS,
-  weekdayOfDate,
   type StaffSuggestionConditionAlert,
   type StaffSuggestionAlertWindow,
   type StaffSuggestionItemAlert,
-  type StaffSuggestionReader,
   type StaffSuggestionRuleAlert,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import type { StaffSuggestionRuleSnapshot } from "../entities/staff-suggestion-rule.js";
 

@@ -1,4 +1,4 @@
-import type { DeliveryDayAddressOrder } from '@lfd/contracts';
+import type { DeliveryDayAddressOrder } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { dayAddressLinesOf, deliveryTimesOf, windowLabelOf } from './address-book-day';

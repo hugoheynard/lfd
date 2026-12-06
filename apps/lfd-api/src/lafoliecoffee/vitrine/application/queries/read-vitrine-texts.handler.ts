@@ -1,4 +1,4 @@
-import type { VitrineTextsView } from "@lfd/contracts";
+import type { VitrineTextsView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { VitrineShowcaseSource } from "../../domain/ports/vitrine-showcase.source.js";

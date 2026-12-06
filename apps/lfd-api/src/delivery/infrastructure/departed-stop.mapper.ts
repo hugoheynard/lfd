@@ -1,9 +1,9 @@
 import {
   billingAddressPayloadSchema,
   deliveryContactSchema,
-  doorstepRuleSchema,
   fulfillmentSourceSchema,
 } from "@lfd/contracts";
+import { doorstepRuleSchema } from "@lfd/backoffice-contracts";
 import { z } from "zod";
 
 import type { DepartedStopRow } from "../domain/ports/driver-rounds.reader.js";

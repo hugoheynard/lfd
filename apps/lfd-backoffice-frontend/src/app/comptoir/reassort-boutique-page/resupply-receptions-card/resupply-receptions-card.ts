@@ -9,7 +9,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import type { ResupplyReceptionLineView, ResupplyReceptionView } from '@lfd/contracts';
+import type { ResupplyReceptionLineView, ResupplyReceptionView } from '@lfd/backoffice-contracts';
 import { saleQuantityLabel } from '@lfd/b2b-ui/catalog';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {

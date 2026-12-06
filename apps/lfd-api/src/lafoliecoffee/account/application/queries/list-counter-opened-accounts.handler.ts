@@ -1,4 +1,4 @@
-import type { CounterOpenedAccountRow, CounterOpenedAccountsView } from "@lfd/contracts";
+import type { CounterOpenedAccountRow, CounterOpenedAccountsView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { CounterAccountOrderCountReader } from "../../../orders/domain/ports/counter-account-order-count.reader.js";

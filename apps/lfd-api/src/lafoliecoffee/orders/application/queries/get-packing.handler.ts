@@ -1,4 +1,4 @@
-import type { OrderPackingView } from "@lfd/contracts";
+import type { OrderPackingView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import {

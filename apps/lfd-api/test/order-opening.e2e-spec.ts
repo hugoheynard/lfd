@@ -14,12 +14,8 @@
  */
 import { randomUUID } from "node:crypto";
 
-import type {
-  CreatedIdResponse,
-  OrderOpeningExemptionView,
-  OrderOpeningView,
-  PublicOrderOpeningView,
-} from "@lfd/contracts";
+import type { CreatedIdResponse, OrderOpeningView, PublicOrderOpeningView } from "@lfd/contracts";
+import type { OrderOpeningExemptionView } from "@lfd/backoffice-contracts";
 
 import { placeShopOrderSeeingTotal } from "./seen-total-shop-command.js";
 import { PlaceShopOrderHandler } from "../src/lafoliecoffee/orders/application/commands/place-shop-order.handler.js";

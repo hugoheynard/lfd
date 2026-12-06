@@ -1,4 +1,4 @@
-import type { DeliverySimulationPayload } from "@lfd/contracts";
+import type { DeliverySimulationPayload } from "@lfd/backoffice-contracts";
 
 import {
   DepartureNotLocatedError,

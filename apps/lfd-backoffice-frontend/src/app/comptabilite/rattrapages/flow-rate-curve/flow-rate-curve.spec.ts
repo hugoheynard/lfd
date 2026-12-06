@@ -1,6 +1,6 @@
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import type { FlowRateWeekView } from '@lfd/contracts';
+import type { FlowRateWeekView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { flowRateCurveOption } from '../../flow-rate-chart';

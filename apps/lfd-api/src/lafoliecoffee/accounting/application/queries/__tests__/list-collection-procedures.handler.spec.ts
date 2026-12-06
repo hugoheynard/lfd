@@ -1,4 +1,5 @@
-import { addDays, type CollectionProcedureListView } from "@lfd/contracts";
+import { addDays } from "@lfd/contracts";
+import { type CollectionProcedureListView } from "@lfd/backoffice-contracts";
 
 import { LegalEntityNotFoundError } from "../../../domain/errors/accounting-errors.js";
 import type { PayerBillingModesReader } from "../../../domain/ports/payer-billing-modes.reader.js";

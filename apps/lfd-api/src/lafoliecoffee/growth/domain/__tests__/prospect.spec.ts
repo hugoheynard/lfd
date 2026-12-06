@@ -1,4 +1,4 @@
-import type { LeadView } from "@lfd/contracts";
+import type { LeadView } from "@lfd/backoffice-contracts";
 
 import { prospectsFrom } from "../prospect.js";
 

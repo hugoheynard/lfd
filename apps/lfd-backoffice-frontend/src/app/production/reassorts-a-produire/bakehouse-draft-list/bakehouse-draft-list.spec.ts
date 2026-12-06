@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { BakehouseResupplyDraftView } from '@lfd/contracts';
+import type { BakehouseResupplyDraftView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { BakehouseDraftList } from './bakehouse-draft-list';

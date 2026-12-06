@@ -1,5 +1,6 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import type { OrderCutoffView, StaffPermission } from '@lfd/contracts';
+import type { OrderCutoffView } from '@lfd/contracts';
+import type { StaffPermission } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { PermissionsStore } from '../../../auth/permissions.store';

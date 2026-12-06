@@ -2,7 +2,8 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { FoldPanelHostService } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 
-import type { LoyaltyBalanceView, StaffPermission } from '@lfd/contracts';
+import type { LoyaltyBalanceView } from '@lfd/contracts';
+import type { StaffPermission } from '@lfd/backoffice-contracts';
 
 import { PermissionsStore } from '../../auth/permissions.store';
 import { NotifyService } from '../../notify.service';

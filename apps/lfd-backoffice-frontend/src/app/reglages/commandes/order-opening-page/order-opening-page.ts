@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { CustomerAudience, OrderOpeningExemptionView, OrderOpeningView } from '@lfd/contracts';
+import type { CustomerAudience, OrderOpeningView } from '@lfd/contracts';
+import type { OrderOpeningExemptionView } from '@lfd/backoffice-contracts';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,

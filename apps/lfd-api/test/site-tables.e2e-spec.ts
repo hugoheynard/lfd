@@ -4,7 +4,8 @@
  * « Sur place » dans les rôles, la grille de tables sous `admin/sites/:id/tables`,
  * ses QR, et les refus qui les lient — sur le vrai Postgres.
  */
-import type { CreatedPickupResponse, SiteTablesView, SiteView } from "@lfd/contracts";
+import type { CreatedPickupResponse } from "@lfd/contracts";
+import type { SiteTablesView, SiteView } from "@lfd/backoffice-contracts";
 
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
 import { bootstrapE2e, E2E_STAFF_SUB, jsonBody, type E2eContext } from "./e2e-harness.js";

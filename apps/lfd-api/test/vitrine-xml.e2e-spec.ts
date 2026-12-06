@@ -14,7 +14,7 @@ import type {
   VitrineCatalogueView,
   VitrineCredentialsView,
   VitrineTextsView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import type { Response, Test } from "supertest";
 
 import { VitrineShopOrigin } from "../src/lafoliecoffee/vitrine/domain/ports/vitrine-shop-origin.js";

@@ -1,4 +1,4 @@
-import type { PurchaseVehicleCandidatesView } from "@lfd/contracts";
+import type { PurchaseVehicleCandidatesView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { PurchaseVehicleCandidatesReader } from "../../domain/ports/purchase-vehicle-candidates.reader.js";

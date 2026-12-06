@@ -1,10 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type {
-  DeliveryAvailabilityPatch,
-  DeliveryAvailabilityView,
-  WindowMode,
-} from '@lfd/contracts';
+import type { DeliveryAvailabilityView, WindowMode } from '@lfd/contracts';
+import type { DeliveryAvailabilityPatch } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,

@@ -1,4 +1,4 @@
-import type { VitrineDeliveryView } from '@lfd/contracts';
+import type { VitrineDeliveryView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { deliverySummary, deliveryTitle } from '../vitrine-webhook-format';

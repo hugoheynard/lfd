@@ -1,4 +1,4 @@
-import type { CollectionBatchView, CollectionLineNoticeView } from "@lfd/contracts";
+import type { CollectionBatchView, CollectionLineNoticeView } from "@lfd/backoffice-contracts";
 
 import type { StoredBatchRejection } from "../domain/ports/collection-batch.reader.js";
 import { depositDeadlineOf } from "../domain/services/collection-calendar.js";

@@ -3,7 +3,7 @@ import {
   COUNTER_INCOMPLETE_HANDOVER_PERMISSION,
   type CounterIncompleteHandoverRefusal,
   type CounterIncompleteHandoverView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,

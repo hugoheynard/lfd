@@ -12,7 +12,7 @@ import type {
   ResupplyArticleView,
   ResupplyTemplateView,
   SavedResupplyTemplateResponse,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import type request from "supertest";
 
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";

@@ -1,4 +1,4 @@
-import type { ClientNoteFields } from "@lfd/contracts";
+import type { ClientNoteFields } from "@lfd/backoffice-contracts";
 
 /**
  * Refait une note — titre, description, photo gardée, retirée ou remplacée —

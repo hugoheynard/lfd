@@ -10,7 +10,7 @@
  * mois ou un jour mal écrit ; 403 sans droit. Aucune date absolue : les jours
  * se tirent de la clôture de la scène.
  */
-import type { PointageDayView, PointageMonthView } from "@lfd/contracts";
+import type { PointageDayView, PointageMonthView } from "@lfd/backoffice-contracts";
 
 import {
   closesAt,

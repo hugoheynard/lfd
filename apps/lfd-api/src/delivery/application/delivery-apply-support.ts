@@ -1,4 +1,4 @@
-import type { ApplyDeliveryProposalPayload } from "@lfd/contracts";
+import type { ApplyDeliveryProposalPayload } from "@lfd/backoffice-contracts";
 
 import type { DeliveryOrdersReader } from "../channels/commerce/index.js";
 import type { DeliveryRound } from "../domain/entities/delivery-round.js";

@@ -1,10 +1,10 @@
 import type {
   BillingAddressPayload,
   DeliveryContact,
-  DoorstepRule,
   FulfillmentSource,
   GpsPoint,
 } from "@lfd/contracts";
+import type { DoorstepRule } from "@lfd/backoffice-contracts";
 
 import {
   DepartureOrderCancelledError,

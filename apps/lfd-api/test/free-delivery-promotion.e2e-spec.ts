@@ -12,12 +12,8 @@
  */
 import { randomUUID } from "node:crypto";
 
-import type {
-  AdminPlacedOrderResponse,
-  PlacedOrderResponse,
-  PromotionTermsPayload,
-  ShopQuoteView,
-} from "@lfd/contracts";
+import type { AdminPlacedOrderResponse, PlacedOrderResponse, ShopQuoteView } from "@lfd/contracts";
+import type { PromotionTermsPayload } from "@lfd/backoffice-contracts";
 
 import { CardProviders } from "../src/payment/card/domain/ports/card-providers.js";
 import { PricingMaterialsCache } from "../src/lafoliecoffee/pricing/infrastructure/pricing-materials.cache.js";

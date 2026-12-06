@@ -1,11 +1,11 @@
 import { Injectable } from "@nestjs/common";
+import { companyDisplayName } from "@lfd/contracts";
 import {
-  companyDisplayName,
   type ArticleReservationView,
   type CompanyReservedArticlesView,
   type MadeToOrderMarkView,
   type ReservedArticleView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { StaffAuthorDirectory } from "../../../staff/directory/domain/staff-author-directory.js";

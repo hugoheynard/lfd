@@ -3,7 +3,7 @@ import {
   type ProductionWorksheetQuery,
   type ProductionWorksheetView,
   productionWorksheetQuerySchema,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Controller, Get, HttpCode, Param, Post, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

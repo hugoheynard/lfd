@@ -3,7 +3,7 @@ import type {
   PointageClosureVerdict,
   PointageGapCode,
   PointageOrderBlockerCode,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import type { BillingCycle } from "../../../domain/services/billing-cycle.js";
 import type { InvoiceIssuanceBlocker } from "../../../domain/services/invoice-issuance-blockers.js";

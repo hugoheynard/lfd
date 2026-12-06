@@ -1,4 +1,4 @@
-import type { BinTypeView, DeliveryPackingProposalView } from '@lfd/contracts';
+import type { BinTypeView, DeliveryPackingProposalView } from '@lfd/backoffice-contracts';
 
 /**
  * **La rangée « + format »** (`colisage.md`, D2, D3 ; lot

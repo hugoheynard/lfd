@@ -4,7 +4,7 @@ import type {
   MailCopyLocaleView,
   MailCopyMailView,
   MailCopyTextView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import type { MailCopyPublicationState } from "../domain/ports/mail-copy-admin.reader.js";
 import type { MailCopyEntryState } from "../domain/mail-copy-entry.js";

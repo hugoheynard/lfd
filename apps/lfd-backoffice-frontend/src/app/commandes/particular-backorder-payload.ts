@@ -2,12 +2,12 @@ import { orderTotalRows, type TotalRow } from '@lfd/b2b-ui/order';
 import type {
   AdminBackorderParticularQuotePayload,
   AdminBackorderView,
-  AdminOrderEstimateAmountsView,
   PickupAddressView,
   BackorderParticularVenue,
   FulfillmentWindow,
   OrderOfferNature,
 } from '@lfd/contracts';
+import type { AdminOrderEstimateAmountsView } from '@lfd/backoffice-contracts';
 
 import { offerReasonIssues } from './nouvelle-commande/panier-blockers';
 import { offerOf } from './nouvelle-commande/draft-payload';

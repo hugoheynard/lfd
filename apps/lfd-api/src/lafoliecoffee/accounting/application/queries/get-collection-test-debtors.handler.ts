@@ -1,4 +1,7 @@
-import type { CollectionTestDebtorView, CollectionTestDebtorsView } from "@lfd/contracts";
+import type {
+  CollectionTestDebtorView,
+  CollectionTestDebtorsView,
+} from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { AppError } from "../../../../platform/shared/errors/app-error.js";

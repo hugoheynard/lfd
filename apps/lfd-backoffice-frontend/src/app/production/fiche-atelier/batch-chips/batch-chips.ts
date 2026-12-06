@@ -5,7 +5,8 @@ import {
   type FoldInlineConfirmLabels,
 } from 'fold-ng';
 
-import type { OrderSaleUnit, WorkshopBatch } from '@lfd/contracts';
+import type { OrderSaleUnit } from '@lfd/contracts';
+import type { WorkshopBatch } from '@lfd/backoffice-contracts';
 import { saleQuantityLabel } from '@lfd/b2b-ui/catalog';
 
 import { hourLabel } from '../../worksheet-day';

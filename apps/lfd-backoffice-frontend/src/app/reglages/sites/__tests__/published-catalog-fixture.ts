@@ -4,7 +4,7 @@ import type {
   PublishedEntryStatus,
   PublishedEntryView,
   PublishedShelfView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 const NO_COUNTS: PublishedCellCounts = {
   inactif: 0,

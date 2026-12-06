@@ -4,7 +4,7 @@ import {
   isDayJournal,
   type VersionSubject,
   type VersionsView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { DomainError } from "../shared/errors/app-error.js";

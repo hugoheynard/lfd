@@ -15,13 +15,13 @@
  * L'horloge est figée et SAUTE d'une étape à l'autre, le jour servi (dans
  * une semaine). Aucune date du calendrier.
  */
+import type { InternalTransferManifestView } from "@lfd/contracts";
 import type {
   DayStockOverviewView,
-  InternalTransferManifestView,
   MyDeliveryRoundView,
   PackingResuppliesView,
   ResupplyReceiptView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { localToInstant } from "@lfd/contracts";
 
 import { RoadTravelTimeReader } from "../src/delivery/channels/commerce/index.js";

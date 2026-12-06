@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { PortfolioMetricsView } from '@lfd/contracts';
+import type { PortfolioMetricsView } from '@lfd/backoffice-contracts';
 
 import { Chart, type ChartOption } from '../../../shared/chart/chart';
 import { remainingHandovers, type TodayHandovers } from './today-handovers';

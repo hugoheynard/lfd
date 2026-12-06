@@ -6,7 +6,7 @@ import {
   type BinCapacitiesView,
   type BinProductView,
   type BinTypeView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldBadgeComponent,

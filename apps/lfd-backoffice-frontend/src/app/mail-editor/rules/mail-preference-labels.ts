@@ -5,7 +5,7 @@ import type {
   MailPreferenceStatus,
   MailSendSpace,
   MailUnsubscribeSource,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import type { MailSendTone } from './mail-send-labels';
 

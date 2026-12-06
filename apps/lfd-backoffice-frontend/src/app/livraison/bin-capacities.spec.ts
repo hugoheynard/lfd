@@ -1,4 +1,4 @@
-import type { BinTypeView } from '@lfd/contracts';
+import type { BinTypeView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import {

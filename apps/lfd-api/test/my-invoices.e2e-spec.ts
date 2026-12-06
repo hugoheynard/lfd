@@ -12,7 +12,7 @@
  * `collection-returns-scene.ts`, dont la scène est reprise. Aucune date
  * absolue : le mois est le PRÉCÉDENT du jour du test.
  */
-import type { MyIssuedInvoicesView } from "@lfd/contracts";
+import type { MyIssuedInvoicesView } from "@lfd/shop-contracts";
 
 import { invoicingMomentOf } from "../src/lafoliecoffee/accounting/domain/services/invoicing-closures.js";
 import { StatementMonth } from "../src/lafoliecoffee/accounting/domain/value-objects/statement-month.js";

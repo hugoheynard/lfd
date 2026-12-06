@@ -1,10 +1,10 @@
 import { saleQuantityLabel } from '@lfd/b2b-ui/catalog';
+import type { OrderSaleUnit } from '@lfd/contracts';
 import type {
-  OrderSaleUnit,
   ProductionDueThresholdsView,
   ProductionForecastView,
   ProductionWorksheetView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { minutesOf, type SlotState, slots } from '../fiche-atelier/rules/workshop-deadlines';
 import { beforeFirstLabel } from './due-thresholds-section/due-thresholds-section';

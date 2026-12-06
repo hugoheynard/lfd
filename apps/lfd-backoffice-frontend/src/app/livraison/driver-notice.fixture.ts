@@ -1,4 +1,4 @@
-import type { DriverNoticeView, MyDriverNoticeView } from '@lfd/contracts';
+import type { DriverNoticeView, MyDriverNoticeView } from '@lfd/backoffice-contracts';
 
 /** Un texte d'information, réduit à ce que les specs lisent. */
 export function driverNoticeOf(version = 1): DriverNoticeView {

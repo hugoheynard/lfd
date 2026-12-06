@@ -2,7 +2,7 @@ import type {
   DeliveredCorrectionDraftPayload,
   SubstitutionDraftPayload,
   SupplementDraftPayload,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import type { z } from "zod";
 
 import type { AdjustmentDraftGesture } from "../../domain/entities/adjustment-draft.js";

@@ -1,10 +1,10 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import type { CreatedIdResponse } from '@lfd/contracts';
 import type {
   BatchAttestationKindView,
   CollectionBatchAttestationsView,
   CollectionBatchStatusView,
-  CreatedIdResponse,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { FoldPanelHostService } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 

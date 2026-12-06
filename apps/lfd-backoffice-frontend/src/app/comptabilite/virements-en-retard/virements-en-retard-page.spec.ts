@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import type { UnpaidTransferInvoicesView } from '@lfd/contracts';
+import type { UnpaidTransferInvoicesView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { BankTransfersService } from '../bank-transfers.service';

@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import type { ProductionDisplayPayload, ProductionDisplayView } from '@lfd/contracts';
+import type { ProductionDisplayPayload, ProductionDisplayView } from '@lfd/backoffice-contracts';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { ProductionSettingsService } from '../../production-settings.service';

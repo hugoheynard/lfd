@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { FoldComboboxComponent } from 'fold-ng';
-import type { BundleChoiceCandidateView } from '@lfd/contracts';
+import type { BundleChoiceCandidateView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { BundlesService } from '../bundles.service';

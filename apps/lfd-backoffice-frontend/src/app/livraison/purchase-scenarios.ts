@@ -3,7 +3,7 @@ import type {
   PurchaseScenarioSummaryView,
   PurchaseTableFormatRef,
   PurchaseTableVehicleRef,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 /**
  * Les dérivations pures des **scénarios d'achat**

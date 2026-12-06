@@ -6,7 +6,7 @@ import type {
   MailSendSpace,
   MailSendState,
   MailSendStepKind,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 /** Les tons d'une pastille d'envoi — ceux de `fold-badge`. */
 export type MailSendTone = 'neutral' | 'info' | 'warning' | 'alert' | 'success';

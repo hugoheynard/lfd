@@ -7,7 +7,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import type { DeliverySimulationFromDayView } from '@lfd/contracts';
+import type { DeliverySimulationFromDayView } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,

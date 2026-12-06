@@ -1,4 +1,4 @@
-import type { DeliverySimulationScenarioView } from "@lfd/contracts";
+import type { DeliverySimulationScenarioView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import {

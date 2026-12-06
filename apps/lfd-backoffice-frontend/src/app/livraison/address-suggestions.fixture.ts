@@ -1,4 +1,4 @@
-import type { AddressPointSuggestionView } from '@lfd/contracts';
+import type { AddressPointSuggestionView } from '@lfd/backoffice-contracts';
 
 /** Une suggestion de « Carnet à corriger », complète, dont on ne précise que ce qui compte. */
 export function suggestionOf(

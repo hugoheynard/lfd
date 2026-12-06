@@ -30,8 +30,8 @@ import {
   type ShopCatalogueView,
   type ShopItemView,
   type ShopQuoteView,
-  type UsualSuggestionView,
 } from "@lfd/contracts";
+import { type UsualSuggestionView } from "@lfd/shop-contracts";
 
 import { CardProviders } from "../src/payment/card/domain/ports/card-providers.js";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";

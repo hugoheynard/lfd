@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { FoldPanelHostService } from 'fold-ng';
 
-import type { WorkshopLine, WorkshopShortcutView } from '@lfd/contracts';
+import type { WorkshopLine, WorkshopShortcutView } from '@lfd/backoffice-contracts';
 
 import { WORKSHOP_NARROW } from '../rules/workshop-view';
 

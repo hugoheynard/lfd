@@ -1,6 +1,6 @@
 import { Buffer } from "node:buffer";
 
-import type { CompanyPeriodQuoteView } from "@lfd/contracts";
+import type { CompanyPeriodQuoteView } from "@lfd/backoffice-contracts";
 
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import type { PeriodQuoteSnapshot } from "../../../domain/entities/period-quote.js";

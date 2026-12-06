@@ -5,7 +5,7 @@ import type {
   ProductionGroupingView,
   ResupplyProductionDayView,
   StaffPermission,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { signal } from '@angular/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 

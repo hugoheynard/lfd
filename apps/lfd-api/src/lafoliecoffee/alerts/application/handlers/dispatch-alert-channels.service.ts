@@ -1,4 +1,4 @@
-import type { AlertKind, AlertRule } from "@lfd/contracts";
+import type { AlertKind, AlertRule } from "@lfd/backoffice-contracts";
 import { Injectable, Logger } from "@nestjs/common";
 
 import { Mail } from "../../../../mail/channels/requests/mail.js";

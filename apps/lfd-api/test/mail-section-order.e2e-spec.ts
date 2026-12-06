@@ -5,7 +5,7 @@
  * qui met l'ordre en service avec les textes, le courriel envoyé APRÈS dans
  * l'ordre publié et sans repère, l'aperçu repéré, l'itinéraire d'un retrait.
  */
-import type { MailCopyAdminView } from "@lfd/contracts";
+import type { MailCopyAdminView } from "@lfd/backoffice-contracts";
 
 import { jsonBody } from "./e2e-harness.js";
 import { ADMIN, mailCopyScene, ORDER_PLACED } from "./mail-copy-scene.js";

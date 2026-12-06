@@ -9,7 +9,7 @@ import type {
   SaleReferenceDecisionKind,
   SaleReferenceDecisionView,
   StaffPermission,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import type { ProductLineageView } from '@lfd/pim-contracts';
 import { describe, expect, it } from 'vitest';
 

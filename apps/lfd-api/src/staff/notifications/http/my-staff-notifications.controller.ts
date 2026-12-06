@@ -1,4 +1,4 @@
-import type { StaffNotificationsSummary, StaffPermission } from "@lfd/contracts";
+import type { StaffNotificationsSummary, StaffPermission } from "@lfd/backoffice-contracts";
 import { Controller, Get, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

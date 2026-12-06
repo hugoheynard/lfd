@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import type { DeliveryZoneView, VehicleView } from '@lfd/contracts';
+import type { DeliveryZoneView } from '@lfd/contracts';
+import type { VehicleView } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldBadgeComponent,

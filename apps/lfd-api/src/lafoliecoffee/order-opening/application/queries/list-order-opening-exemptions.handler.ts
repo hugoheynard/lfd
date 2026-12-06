@@ -1,4 +1,4 @@
-import type { OrderOpeningExemptionView } from "@lfd/contracts";
+import type { OrderOpeningExemptionView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { OrderOpeningExemptionListReader } from "../../domain/ports/order-opening-exemption-list.reader.js";

@@ -16,7 +16,7 @@ import {
   type OpenOrderCutoffWaiverView,
   type OrderCutoffWaiverPayload,
   type OrderCutoffWaiverView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import type { AuthenticatedStaffRequest } from "../../../platform/auth/staff-principal.js";

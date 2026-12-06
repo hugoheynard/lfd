@@ -1,12 +1,12 @@
+import type { AdjustmentDraftGesture } from "@lfd/contracts";
 import type {
-  AdjustmentDraftGesture,
   PointageClosureGroupView,
   PointageClosurePayerGroupView,
   PointageClosureView,
   PointageHoldView,
   PointageMarkView,
   PointageOrderView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import type { LivePointage } from "../../domain/ports/live-pointages.reader.js";
 import type { BoardClosure } from "../../domain/services/closure-board.js";

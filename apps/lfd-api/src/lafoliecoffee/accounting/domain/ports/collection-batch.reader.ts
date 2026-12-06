@@ -1,4 +1,4 @@
-import type { CollectionBatchView, CollectionExclusionView } from "@lfd/contracts";
+import type { CollectionBatchView, CollectionExclusionView } from "@lfd/backoffice-contracts";
 
 import type { BatchCsvLine } from "../services/collection-batch-csv.js";
 import type { LotPayerRef } from "../services/lot-payer-modes.js";

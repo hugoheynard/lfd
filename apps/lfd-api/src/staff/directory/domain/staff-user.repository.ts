@@ -5,7 +5,7 @@ import type {
   StaffUserPayload,
   UpdateStaffUserPayload,
   StaffUserView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import type { StaffUserCreated, StaffUserEdit, StaffUserSnapshot } from "./staff-user-state.js";
 

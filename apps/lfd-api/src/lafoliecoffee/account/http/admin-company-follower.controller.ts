@@ -1,7 +1,7 @@
 import {
   assignCompanyFollowerPayloadSchema,
   type AssignCompanyFollowerPayload,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, HttpCode, HttpStatus, Param, Put } from "@nestjs/common";
 import { CommandBus } from "@nestjs/cqrs";
 

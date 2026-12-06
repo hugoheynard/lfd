@@ -14,7 +14,7 @@
  * par l'agrégat (`Order.draft`) et écrite par le vrai dépôt
  * (`OrderRepository.place`), comme dans `shelf-order-readers.e2e-spec.ts`.
  */
-import type { DayStockOverviewView, ResupplyReceiptView } from "@lfd/contracts";
+import type { DayStockOverviewView, ResupplyReceiptView } from "@lfd/backoffice-contracts";
 import { instantToLocal, localToInstant } from "@lfd/contracts";
 
 import { Order } from "../src/lafoliecoffee/orders/domain/entities/order.js";

@@ -1,4 +1,4 @@
-import type { ProductionTrackingLevel } from "@lfd/contracts";
+import type { ProductionTrackingLevel } from "@lfd/backoffice-contracts";
 
 import type { ProductStation } from "../entities/product-placements.js";
 

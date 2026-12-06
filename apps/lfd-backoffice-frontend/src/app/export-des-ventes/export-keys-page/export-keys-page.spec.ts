@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import type { ExportReaderKeyView, StaffPermission } from '@lfd/contracts';
+import type { ExportReaderKeyView, StaffPermission } from '@lfd/backoffice-contracts';
 import { FoldPanelHostService, provideFoldInlineConfirmLabels } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 

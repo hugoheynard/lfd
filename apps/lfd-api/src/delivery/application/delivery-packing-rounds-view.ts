@@ -2,7 +2,7 @@ import type {
   DeliveryPackingRoundsView,
   DeliveryPackingRoundView,
   DeliveryPackingStopView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import type { StopPlace } from "../domain/entities/shared-bin.js";
 import type { LoadingRoundRow, LoadingStopRow } from "../domain/ports/delivery-loading.reader.js";

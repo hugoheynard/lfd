@@ -1,4 +1,4 @@
-import type { VitrineContent } from "@lfd/contracts";
+import type { VitrineContent } from "@lfd/backoffice-contracts";
 
 /** Déclarer un abonné. Rend son id, son secret et sa clé — montrés une seule fois. */
 export class CreateVitrineSubscriberCommand {

@@ -7,13 +7,12 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import type { DeliveryZoneView, PickupAddressView } from '@lfd/contracts';
 import type {
-  DeliveryZoneView,
-  PickupAddressView,
   PriceGridPromotionView,
   PriceGridPromotionsView,
   PriceGridQuestion,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,

@@ -4,13 +4,13 @@
  * L9-C8) — sur le vrai SQL : l'index partiel du nom, la relecture du `jsonb`,
  * les droits, et la copie d'un jour sans identifiant de commande.
  */
+import type { CreatedIdResponse } from "@lfd/contracts";
 import type {
-  CreatedIdResponse,
   DeliverySimulationFromDayView,
   DeliverySimulationPayload,
   DeliverySimulationScenarioSummaryView,
   DeliverySimulationScenarioView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { bootstrapE2e, jsonBody, serviceDay, type E2eContext } from "./e2e-harness.js";
 import {

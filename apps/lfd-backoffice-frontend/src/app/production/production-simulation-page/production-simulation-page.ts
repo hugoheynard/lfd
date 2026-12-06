@@ -6,7 +6,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import type { ProductionDisplayView, ProductionGrouping } from '@lfd/contracts';
+import type { ProductionDisplayView, ProductionGrouping } from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,

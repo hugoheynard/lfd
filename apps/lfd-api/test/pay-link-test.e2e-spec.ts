@@ -17,8 +17,9 @@
  * le mailer, la racine publique des origines, et l'horloge — décalée pour
  * franchir les 24 heures sans les attendre.
  */
-import type { CreatedPayLinkTest, PayLinkIntent, PayLinkTestView } from "@lfd/contracts";
-import { PAY_LINK_TEST_DAILY_LIMIT } from "@lfd/contracts";
+import type { PayLinkIntent } from "@lfd/shop-contracts";
+import type { CreatedPayLinkTest, PayLinkTestView } from "@lfd/backoffice-contracts";
+import { PAY_LINK_TEST_DAILY_LIMIT } from "@lfd/backoffice-contracts";
 
 import { MAILER } from "../src/mail/templates/mailer.tokens.js";
 import { CardProviders } from "../src/payment/card/domain/ports/card-providers.js";

@@ -6,7 +6,7 @@ import {
   formatVatRate,
 } from '@lfd/b2b-ui/order';
 import { saleQuantityLabel } from '@lfd/b2b-ui/catalog';
-import type { OrderRevisionEntryView, ReplacedCompositionView } from '@lfd/contracts';
+import type { OrderRevisionEntryView, ReplacedCompositionView } from '@lfd/backoffice-contracts';
 
 import { ORDER_REVISION_CHANGE } from '../../shared/journal/values/orders-values';
 

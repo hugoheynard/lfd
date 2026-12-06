@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { formatCents } from '@lfd/b2b-ui/order';
+import { instantToLocal } from '@lfd/contracts';
 import {
   DEFAULT_MADE_TO_ORDER_MONTH_WINDOW,
-  instantToLocal,
   type MadeToOrderByClientView,
   type MadeToOrderClient,
   type MadeToOrderMonthWindow,
   type MadeToOrderMonthlyView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,

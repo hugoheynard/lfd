@@ -3,7 +3,8 @@ import {
   orderLine,
   producibleOrder,
 } from "../../../../channels/commerce/__tests__/producible-order.fixture.js";
-import { instantToLocal, type ProductionWorksheetView } from "@lfd/contracts";
+import { instantToLocal } from "@lfd/contracts";
+import { type ProductionWorksheetView } from "@lfd/backoffice-contracts";
 
 import { InMemoryDisplaySettings } from "../../../../shared/print/application/__tests__/production-display-settings-doubles.js";
 import {

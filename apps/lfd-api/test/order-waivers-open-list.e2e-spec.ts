@@ -7,7 +7,7 @@
  * une colonne DATE), client et auteur nommés — et reste sous
  * `b2b_order_waivers`, pas sous les réglages.
  */
-import type { OpenOrderCutoffWaiverView, RoleGrant } from "@lfd/contracts";
+import type { OpenOrderCutoffWaiverView, RoleGrant } from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import {

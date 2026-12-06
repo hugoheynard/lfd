@@ -8,7 +8,7 @@ import {
   inject,
   input,
 } from '@angular/core';
-import type { AccountConcentration } from '@lfd/contracts';
+import type { AccountConcentration } from '@lfd/backoffice-contracts';
 import { area, line, scaleLinear, select } from 'd3';
 
 /**

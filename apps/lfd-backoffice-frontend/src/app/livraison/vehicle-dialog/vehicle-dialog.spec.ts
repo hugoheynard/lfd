@@ -1,7 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import type { DeliveryZoneView, VehicleEnergy, VehiclePayload, VehicleView } from '@lfd/contracts';
+import type { DeliveryZoneView } from '@lfd/contracts';
+import type { VehicleEnergy, VehiclePayload, VehicleView } from '@lfd/backoffice-contracts';
 import { FoldListboxComponent, FoldMultiselectComponent, FoldPanelRef } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 

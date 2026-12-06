@@ -15,7 +15,8 @@
  */
 import { Buffer } from "node:buffer";
 
-import type { AdminCompanyDetailView, CompanyPeriodQuotesView } from "@lfd/contracts";
+import type { AdminCompanyDetailView } from "@lfd/contracts";
+import type { CompanyPeriodQuotesView } from "@lfd/backoffice-contracts";
 
 import { CustomerRole } from "../src/platform/database/client/client.js";
 import { transferSinceMonthStart } from "./bank-transfer-scene.js";

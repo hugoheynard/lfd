@@ -1,4 +1,8 @@
-import { DEFAULT_DOORSTEP_RULE, type DoorstepRule, type StopDecisionOutcome } from "@lfd/contracts";
+import {
+  DEFAULT_DOORSTEP_RULE,
+  type DoorstepRule,
+  type StopDecisionOutcome,
+} from "@lfd/backoffice-contracts";
 
 /**
  * **La règle d'un arrêt** (`documentation/livraisons/livreur/a-la-porte.md`,

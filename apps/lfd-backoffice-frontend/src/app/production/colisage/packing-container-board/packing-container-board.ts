@@ -11,13 +11,8 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import type {
-  BinTypeView,
-  DeliveryBinFreeHalfView,
-  PackingContainerView,
-  PackingLine,
-  PackingSheet,
-} from '@lfd/contracts';
+import type { PackingContainerView, PackingLine, PackingSheet } from '@lfd/contracts';
+import type { BinTypeView, DeliveryBinFreeHalfView } from '@lfd/backoffice-contracts';
 import { DEFAULT_PACKING_SHOW_MADE_TO_ORDER } from '@lfd/contracts';
 import { saleQuantityLabel } from '@lfd/b2b-ui/catalog';
 import {

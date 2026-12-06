@@ -7,12 +7,8 @@
  * (`placeOrder`, plan T, 2026-10-25) : livrées à Val-d'Isère, au compte, sur
  * l'échéance de l'adresse du carnet.
  */
-import {
-  addDays,
-  type CreatedIdResponse,
-  type DeliveryRoundsDayView,
-  type DeliveryRoundView,
-} from "@lfd/contracts";
+import { addDays, type CreatedIdResponse } from "@lfd/contracts";
+import { type DeliveryRoundsDayView, type DeliveryRoundView } from "@lfd/backoffice-contracts";
 import type request from "supertest";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";

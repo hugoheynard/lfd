@@ -12,14 +12,16 @@
  */
 import {
   localToInstant,
-  type AdminOrderEstimateView,
   type AdminOrderView,
-  type CounterParticularCard,
-  type CounterParticularPlacedOrderResponse,
   type CreatedPickupResponse,
   type HandoverQueueView,
-  type ShopTillOrdersReportView,
 } from "@lfd/contracts";
+import {
+  type AdminOrderEstimateView,
+  type CounterParticularCard,
+  type CounterParticularPlacedOrderResponse,
+  type ShopTillOrdersReportView,
+} from "@lfd/backoffice-contracts";
 
 import { MAILER } from "../src/mail/templates/mailer.tokens.js";
 import { PricingMaterialsCache } from "../src/lafoliecoffee/pricing/infrastructure/pricing-materials.cache.js";

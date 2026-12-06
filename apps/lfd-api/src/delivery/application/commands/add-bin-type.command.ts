@@ -1,4 +1,4 @@
-import type { BinTypePayload } from "@lfd/contracts";
+import type { BinTypePayload } from "@lfd/backoffice-contracts";
 
 /** Faire entrer un type de bac au catalogue. Rend son identifiant. */
 export class AddBinTypeCommand {

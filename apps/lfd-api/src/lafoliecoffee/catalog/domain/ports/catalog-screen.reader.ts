@@ -1,4 +1,4 @@
-import type { CatalogScreenItemView } from "@lfd/contracts";
+import type { CatalogScreenItemView } from "@lfd/backoffice-contracts";
 
 import type { PublishedCatalogSource } from "./published-catalog.reader.js";
 

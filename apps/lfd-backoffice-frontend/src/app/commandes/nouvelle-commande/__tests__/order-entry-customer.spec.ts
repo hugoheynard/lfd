@@ -1,9 +1,9 @@
 import {
   NO_FULFILLMENT_PREFERENCE,
   type CompanyMemberView,
-  type CounterCustomerView,
   type DeliveryAddressView,
 } from '@lfd/contracts';
+import { type CounterCustomerView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import {

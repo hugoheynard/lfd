@@ -1,4 +1,4 @@
-import type { ProductionTrackingLevel } from "@lfd/contracts";
+import type { ProductionTrackingLevel } from "@lfd/backoffice-contracts";
 
 /** Un poste en service et son niveau de suivi propre. */
 export interface WorkstationOwnTrackingLevel {

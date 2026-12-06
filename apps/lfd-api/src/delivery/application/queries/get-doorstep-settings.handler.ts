@@ -1,4 +1,4 @@
-import { DEFAULT_DOORSTEP_RULE, type DoorstepSettingsView } from "@lfd/contracts";
+import { DEFAULT_DOORSTEP_RULE, type DoorstepSettingsView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { DoorstepSettingsReader } from "../../domain/ports/doorstep-settings.reader.js";

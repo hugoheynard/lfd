@@ -1,4 +1,4 @@
-import type { PendingStopDecisionsView } from "@lfd/contracts";
+import type { PendingStopDecisionsView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { DeliveryIncidentsReader } from "../../domain/ports/delivery-incidents.reader.js";

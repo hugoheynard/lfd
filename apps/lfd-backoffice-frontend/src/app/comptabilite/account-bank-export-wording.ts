@@ -2,7 +2,7 @@ import type {
   AccountBankExclusionReasonView,
   AccountBankStandingView,
   KnownBankAccountReasonView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { parisDayLabel } from './mandate-bank-export-wording';
 

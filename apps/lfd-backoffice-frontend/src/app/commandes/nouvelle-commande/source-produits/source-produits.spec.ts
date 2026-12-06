@@ -1,10 +1,6 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import type {
-  CatalogItemView,
-  CustomerShelfPriceView,
-  CustomerShelfPricesView,
-  CustomerSkuStat,
-} from '@lfd/contracts';
+import type { CatalogItemView, CustomerSkuStat } from '@lfd/contracts';
+import type { CustomerShelfPriceView, CustomerShelfPricesView } from '@lfd/backoffice-contracts';
 import { formatCents, formatMillicents } from '@lfd/b2b-ui/order';
 import { beforeEach, describe, expect, it } from 'vitest';
 

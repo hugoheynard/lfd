@@ -1,4 +1,4 @@
-import type { CollectionReturnView } from '@lfd/contracts';
+import type { CollectionReturnView } from '@lfd/backoffice-contracts';
 
 /** Un retour à traiter. Des dates seulement affichées : aucune n'est comparée à l'horloge. */
 export function collectionReturn(

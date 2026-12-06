@@ -1,4 +1,4 @@
-import type { JournalFactType } from "@lfd/contracts/journal-facts";
+import type { JournalFactType } from "@lfd/backoffice-contracts/journal-facts";
 
 import { ACCOUNT_FACTS } from "./account-facts.js";
 import type { NamedRef, PersonRef } from "./journal-names.js";

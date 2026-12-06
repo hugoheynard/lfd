@@ -16,11 +16,8 @@
  * par Prisma : même dette que `collection-batch-scene.ts`. Aucune date absolue : la clôture est le
  * dernier 1er du mois atteint, calculé par le domaine.
  */
-import {
-  instantToLocal,
-  type CollectionCycleView,
-  type ConstitutedBatchesView,
-} from "@lfd/contracts";
+import { instantToLocal } from "@lfd/contracts";
+import { type CollectionCycleView, type ConstitutedBatchesView } from "@lfd/backoffice-contracts";
 import type { SendMailArgs } from "@lfd/mailer";
 import { cycleToConstitute } from "../src/lafoliecoffee/accounting/domain/services/billing-cycle.js";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";

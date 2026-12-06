@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import type { CollectionProcedureBankLimitsView, CollectionProcedureView } from '@lfd/contracts';
+import type {
+  CollectionProcedureBankLimitsView,
+  CollectionProcedureView,
+} from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { collectionBatch } from '../../__tests__/collection-batch-fixture';

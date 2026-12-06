@@ -1,4 +1,4 @@
-import type { SiteStockAlertsView } from "@lfd/contracts";
+import type { SiteStockAlertsView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { StockAlertReader } from "../domain/stock-alert.reader.js";

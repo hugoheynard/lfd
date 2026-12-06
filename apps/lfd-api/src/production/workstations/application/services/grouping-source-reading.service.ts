@@ -1,4 +1,5 @@
-import type { CatalogFamilyView, ProductionGrouping } from "@lfd/contracts";
+import type { CatalogFamilyView } from "@lfd/contracts";
+import type { ProductionGrouping } from "@lfd/backoffice-contracts";
 import { Injectable, Logger } from "@nestjs/common";
 
 import {

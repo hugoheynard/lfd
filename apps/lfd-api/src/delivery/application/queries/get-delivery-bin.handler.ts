@@ -1,4 +1,4 @@
-import type { DeliveryBinDetailView } from "@lfd/contracts";
+import type { DeliveryBinDetailView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { DeliveryOrdersReader } from "../../channels/commerce/index.js";

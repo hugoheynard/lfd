@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import type { CommerceOperationView } from '@lfd/contracts';
+import type { CommerceOperationView } from '@lfd/backoffice-contracts';
 
 /**
  * L'image d'une opération, avec le texte alternatif de la MÉDIATHÈQUE et

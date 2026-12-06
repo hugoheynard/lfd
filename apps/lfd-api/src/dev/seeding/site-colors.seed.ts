@@ -1,4 +1,4 @@
-import type { SiteColorsPayload } from "@lfd/contracts";
+import type { SiteColorsPayload } from "@lfd/backoffice-contracts";
 
 import { SetSiteColorsCommand } from "../../lafoliecoffee/sites/application/set-site-colors.command.js";
 import { LABO, VILLAGE } from "./counter-day.seed.js";

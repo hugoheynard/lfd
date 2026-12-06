@@ -1,4 +1,4 @@
-import type { ActivityPageView, ActivityQuery } from "@lfd/contracts";
+import type { ActivityPageView, ActivityQuery } from "@lfd/backoffice-contracts";
 
 import { StaffAuthorReferences } from "../../../../../staff/directory/domain/staff-author-directory.js";
 import { TAX_JOURNAL_SLICE, type ActivitySlice } from "../../../domain/activity-slice.js";

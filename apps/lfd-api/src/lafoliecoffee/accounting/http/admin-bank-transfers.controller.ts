@@ -5,7 +5,7 @@ import {
   type RecordBankTransferPayload,
   type RecordedBankTransferView,
   type UnpaidTransferInvoicesView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, Param, Post, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

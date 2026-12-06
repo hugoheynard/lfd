@@ -13,8 +13,8 @@ import type {
   LegalDocumentFileHistoryView,
   LegalSectionKey,
   SalesTermsDocument,
-  StaffPermission,
 } from '@lfd/contracts';
+import type { StaffPermission } from '@lfd/backoffice-contracts';
 
 import { PermissionsStore } from '../../auth/permissions.store';
 import { NotifyService } from '../../notify.service';

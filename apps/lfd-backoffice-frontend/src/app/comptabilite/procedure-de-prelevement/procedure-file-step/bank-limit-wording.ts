@@ -2,7 +2,7 @@ import type {
   CollectionProcedureAmountOverLimitView,
   CollectionProcedureDebitOverLimitView,
   CollectionProcedureMonthlyOverLimitView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { euros } from '../../invoice-dossier-format';
 import { periodLabel } from '../../issued-invoice-format';

@@ -1,15 +1,15 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
+import { type CreatedIdResponse } from '@lfd/contracts';
 import {
   PRODUCTION_GROUPING_SKUS_MAX,
-  type CreatedIdResponse,
   type PlaceProductsPayload,
   type ProductionGrouping,
   type ProductionGroupingView,
   type ProductionTrackingLevel,
   type UnplacedProductsOfDayView,
   type WorkstationsPageView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { firstValueFrom } from 'rxjs';
 
 import { B2B_API_BASE } from '../api/api-config';

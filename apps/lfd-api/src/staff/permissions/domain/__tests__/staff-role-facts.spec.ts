@@ -1,4 +1,4 @@
-import { STAFF_RESOURCE_LABELS } from "@lfd/contracts";
+import { STAFF_RESOURCE_LABELS } from "@lfd/backoffice-contracts";
 
 import type { StaffRoleSnapshot } from "../staff-role-definition.js";
 import {

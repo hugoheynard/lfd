@@ -1,4 +1,4 @@
-import type { PriceGridQuestion } from "@lfd/contracts";
+import type { PriceGridQuestion } from "@lfd/backoffice-contracts";
 
 import { livePromotion } from "../../../../promotions/domain/__tests__/live-promotion.fixture.js";
 import { PriceGridZoneNotFoundError } from "../../../domain/errors/price-grid-errors.js";

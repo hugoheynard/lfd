@@ -1,4 +1,7 @@
-import type { DeliveryBinFreeHalvesView, DeliveryPackingProposalView } from "@lfd/contracts";
+import type {
+  DeliveryBinFreeHalvesView,
+  DeliveryPackingProposalView,
+} from "@lfd/backoffice-contracts";
 
 /** Un bac à déclarer pour une commande : un bac entier, ou la moitié gauche d'un bac neuf. */
 export interface BinDeclarationRequest {

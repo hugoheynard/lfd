@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { EditCommerceOperationPayload } from '@lfd/contracts';
+import type { EditCommerceOperationPayload } from '@lfd/backoffice-contracts';
 import { FoldPanelHostService } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 

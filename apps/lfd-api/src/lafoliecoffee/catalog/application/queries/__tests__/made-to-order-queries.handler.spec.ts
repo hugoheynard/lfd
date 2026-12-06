@@ -2,7 +2,7 @@ import type {
   ArticleReservationView,
   CompanyReservedArticlesView,
   MadeToOrderMarkView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { CatalogItemNotFoundError } from "../../../domain/errors/catalog-not-found.error.js";
 import { ReservationCompanyNotFoundError } from "../../../domain/errors/made-to-order-errors.js";

@@ -7,7 +7,7 @@
  * posé en base par « Partir » et la feuille figée dans la même transaction,
  * l'acteur des faits.
  */
-import type { DeliveryBinDetailView, DeliveryLoadingDayView } from "@lfd/contracts";
+import type { DeliveryBinDetailView, DeliveryLoadingDayView } from "@lfd/backoffice-contracts";
 
 import {
   bootstrapE2e,

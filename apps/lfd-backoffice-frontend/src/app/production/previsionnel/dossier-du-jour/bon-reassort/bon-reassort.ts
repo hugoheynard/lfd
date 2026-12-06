@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import type { ProductionDayResupply } from '@lfd/contracts';
+import type { ProductionDayResupply } from '@lfd/backoffice-contracts';
 import { pieceTally } from '@lfd/money';
 
 import { SaleQuantityPipe } from '../../../../shared/sale-quantity/sale-quantity.pipe';

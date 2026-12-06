@@ -1,4 +1,4 @@
-import type { CommerceOperationView } from "@lfd/contracts";
+import type { CommerceOperationView } from "@lfd/backoffice-contracts";
 
 import type { OperationImageLibrary } from "../../channels/media/operation-image-library.js";
 import type { OperationSnapshot } from "../../domain/entities/operation.js";

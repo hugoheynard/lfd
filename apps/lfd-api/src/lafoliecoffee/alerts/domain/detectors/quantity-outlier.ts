@@ -2,7 +2,7 @@ import {
   thresholdForBaseline,
   type AlertFinding,
   type QuantityOutlierParams,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import type { AlertEvaluationContext, EvaluatedLine, ProductNorm } from "./context.js";
 import { deviationPercent, rounded } from "./deviation.js";

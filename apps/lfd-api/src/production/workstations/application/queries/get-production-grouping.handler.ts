@@ -1,4 +1,4 @@
-import type { ProductionGroupingView } from "@lfd/contracts";
+import type { ProductionGroupingView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import {

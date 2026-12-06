@@ -2,7 +2,7 @@ import {
   POINTAGE_GAP_CODES,
   type MonthlyInvoiceReportView,
   type PointageClosureGroupView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import {

@@ -1,4 +1,7 @@
-import type { ResupplyTemplateApplyMode, SkippedResupplyTemplateLine } from "@lfd/contracts";
+import type {
+  ResupplyTemplateApplyMode,
+  SkippedResupplyTemplateLine,
+} from "@lfd/backoffice-contracts";
 
 import { ResupplyArrivalTime } from "../domain/resupply-arrival-time.js";
 import type { ResupplyArticle } from "../domain/resupply-catalogue.js";

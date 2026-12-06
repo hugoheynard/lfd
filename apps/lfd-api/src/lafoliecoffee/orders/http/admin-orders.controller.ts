@@ -7,18 +7,20 @@ import {
   type AdminPlaceOrderPayload,
   adminPlaceOrderPayloadSchema,
   type AdminPlacedOrderResponse,
-  type OrderHandoverProofResponse,
-  type ActivityEventView,
   type AdminOrderView,
   type AdminCancelOrderPayload,
   adminCancelOrderPayloadSchema,
   orderQuotePayloadSchema,
   type OrderQuotePayload,
   type OrderQuoteView,
+} from "@lfd/contracts";
+import {
+  type OrderHandoverProofResponse,
+  type ActivityEventView,
   DELIVERY_PROOF_PERMISSION,
   hasStaffPermission,
   type StaffPermission,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import {
   Body,
   Controller,

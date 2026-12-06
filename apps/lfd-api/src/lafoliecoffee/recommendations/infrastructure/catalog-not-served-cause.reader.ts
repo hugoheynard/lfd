@@ -1,4 +1,5 @@
-import type { CatalogAdminItemView, StaffSuggestionReader } from "@lfd/contracts";
+import type { StaffSuggestionReader } from "@lfd/contracts";
+import type { CatalogAdminItemView } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { CatalogAdminReader } from "../../catalog/domain/ports/catalog-admin.reader.js";

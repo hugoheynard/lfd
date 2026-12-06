@@ -7,7 +7,7 @@ import type {
   DeliveryLoadingStopState,
   DeliveryLoadingStopView,
   LoadDeliveryBinPayload,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 /**
  * **Le chargement, en fonctions pures** (`plan-preparation-de-tournee.md`,

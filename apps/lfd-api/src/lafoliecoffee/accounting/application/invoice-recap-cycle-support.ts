@@ -1,4 +1,4 @@
-import type { InvoiceRecapCycleView } from "@lfd/contracts";
+import type { InvoiceRecapCycleView } from "@lfd/backoffice-contracts";
 
 import type { BillingModeDatesReader } from "../domain/ports/billing-mode-dates.reader.js";
 import type { CollectionBatchReader } from "../domain/ports/collection-batch.reader.js";

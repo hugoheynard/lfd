@@ -1,4 +1,5 @@
-import type { CatalogItemView, CustomerShelfPricesView } from '@lfd/contracts';
+import type { CatalogItemView } from '@lfd/contracts';
+import type { CustomerShelfPricesView } from '@lfd/backoffice-contracts';
 
 /**
  * **La liste d'un particulier au comptoir : son rayon, et rien d'autre**

@@ -1,4 +1,5 @@
-import { type DeliveryAddressBookRow, deliverySpecsSchema, type GpsPoint } from "@lfd/contracts";
+import { deliverySpecsSchema, type GpsPoint } from "@lfd/contracts";
+import { type DeliveryAddressBookRow } from "@lfd/backoffice-contracts";
 
 /** Une adresse du carnet telle que la requête la lit, sans type Prisma. */
 export interface DeliveryAddressBookSource {

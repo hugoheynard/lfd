@@ -1,7 +1,7 @@
 import { Injector, runInInjectionContext } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { resolveStaffPermissions, type StaffRole } from '@lfd/contracts';
+import { resolveStaffPermissions, type StaffRole } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { routes } from '../app.routes';

@@ -4,7 +4,7 @@
  * l'accusé daté par le serveur, le rejeu, la version périmée, le mur (on
  * n'accuse que pour soi) et le droit `delivery_driving`.
  */
-import type { MyDriverNoticeView } from "@lfd/contracts";
+import type { MyDriverNoticeView } from "@lfd/backoffice-contracts";
 
 import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";

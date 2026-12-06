@@ -3,7 +3,7 @@ import type {
   DeliveryLoadingPlanView,
   DeliveryLoadingRoundView,
   DeliveryLoadingStopView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { railTicks } from './rail-ticks';
 

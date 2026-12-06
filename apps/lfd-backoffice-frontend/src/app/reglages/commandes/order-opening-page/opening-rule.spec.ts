@@ -1,4 +1,4 @@
-import type { OrderOpeningExemptionView } from '@lfd/contracts';
+import type { OrderOpeningExemptionView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { firstDayEffect, frenchDay, openingRule } from './opening-rule';

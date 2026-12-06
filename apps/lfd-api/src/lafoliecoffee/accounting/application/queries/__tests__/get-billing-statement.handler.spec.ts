@@ -1,4 +1,4 @@
-import type { BillingStatementView } from "@lfd/contracts";
+import type { BillingStatementView } from "@lfd/backoffice-contracts";
 
 import { BillingStatementNotFoundError } from "../../../domain/errors/billing-statement-errors.js";
 import { BillingStatementReader } from "../../../domain/ports/billing-statement.reader.js";

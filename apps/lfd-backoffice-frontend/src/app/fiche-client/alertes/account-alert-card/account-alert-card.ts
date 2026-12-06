@@ -11,7 +11,7 @@ import type {
   AccountAlertRuleView,
   AlertRule,
   AlertRuleView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { ALERT_KIND_LABELS } from '../../../shared/alerts/alert-kind-labels';
 import { AlertRuleRow } from '../../../shared/alerts/alert-rule-row/alert-rule-row';

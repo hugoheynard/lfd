@@ -1,5 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { FREE_CHARGE_NATURES, type PaymentLinkStatus, type PaymentLinkView } from '@lfd/contracts';
+import {
+  FREE_CHARGE_NATURES,
+  type PaymentLinkStatus,
+  type PaymentLinkView,
+} from '@lfd/backoffice-contracts';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,

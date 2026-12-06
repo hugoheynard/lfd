@@ -5,7 +5,7 @@ import {
   type StaffPermission,
   type StaffRoleView,
   type StaffUserView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { toolGroups } from '../admin/roles/resource-tools';
 

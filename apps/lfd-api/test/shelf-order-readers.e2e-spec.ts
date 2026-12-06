@@ -15,7 +15,7 @@
  * composées par l'agrégat (`Order.draft`, qui juge l'invariant) et écrites par
  * le vrai dépôt (`OrderRepository.place`) — jamais par un INSERT.
  */
-import type { DaySupervisionView } from "@lfd/contracts";
+import type { DaySupervisionView } from "@lfd/backoffice-contracts";
 import { millicentsFromCents } from "@lfd/money";
 
 import { Order } from "../src/lafoliecoffee/orders/domain/entities/order.js";

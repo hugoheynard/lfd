@@ -7,7 +7,7 @@ import {
   type OnInit,
   signal,
 } from '@angular/core';
-import { MAX_DOSSIER_COPIES } from '@lfd/contracts';
+import { MAX_DOSSIER_COPIES } from '@lfd/backoffice-contracts';
 import type {
   PrintOptionRun,
   ProductionDossierCopies,
@@ -15,7 +15,7 @@ import type {
   ProductionPrintOptionsView,
   ProvisionalPrintOrders,
   ProvisionalPrintPayload,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,

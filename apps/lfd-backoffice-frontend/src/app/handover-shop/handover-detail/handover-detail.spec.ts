@@ -3,14 +3,12 @@ import { By } from '@angular/platform-browser';
 import { describe, expect, it } from 'vitest';
 
 import { FoldPanelHostService } from 'fold-ng';
+import type { HandoverQueueEntryView, OrderHandoverLine, OrderHandoverView } from '@lfd/contracts';
 import type {
   CounterIncompleteHandoverView,
   CounterPackingSheetLine,
   CounterPackingSheetView,
-  HandoverQueueEntryView,
-  OrderHandoverLine,
-  OrderHandoverView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { PermissionsStore } from '../../auth/permissions.store';
 import { CounterIncompleteHandoverService } from '../../comptoir/counter-incomplete-handover.service';

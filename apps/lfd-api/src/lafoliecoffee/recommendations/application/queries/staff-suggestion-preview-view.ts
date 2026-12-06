@@ -1,9 +1,9 @@
+import type { CartSuggestionView } from "@lfd/contracts";
 import type {
-  CartSuggestionView,
   StaffSuggestionPreviewItem,
   StaffSuggestionPreviewRule,
   StaffSuggestionPreviewView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import type {
   RuleDiagnosis,

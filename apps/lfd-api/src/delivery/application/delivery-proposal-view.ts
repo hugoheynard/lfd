@@ -5,7 +5,7 @@ import type {
   DeliveryRoundProposalView,
   DeliveryRoutingSettingsView,
   DeliveryTimedRoundView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import type { RoundRow } from "../domain/ports/delivery-rounds.reader.js";
 import type { RouteLine } from "../domain/ports/route-geometry.js";

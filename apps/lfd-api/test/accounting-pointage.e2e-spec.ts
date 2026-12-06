@@ -25,7 +25,7 @@ import {
   type PointageClosurePayerView,
   type PointageClosuresView,
   type PointageHoldView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { AdjustmentDraft } from "../src/lafoliecoffee/accounting/adjustments/domain/entities/adjustment-draft.js";
 import { AdjustmentDraftRepository } from "../src/lafoliecoffee/accounting/adjustments/domain/ports/adjustment-draft.repository.js";

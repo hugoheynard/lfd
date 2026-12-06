@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import type { NewAccountsReadinessView } from '@lfd/contracts';
+import type { NewAccountsReadinessView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { NewAccounts } from '../new-accounts/new-accounts';

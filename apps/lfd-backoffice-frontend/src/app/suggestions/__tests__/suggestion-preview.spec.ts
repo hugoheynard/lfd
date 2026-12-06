@@ -1,4 +1,5 @@
-import type { ShopItemView, StaffSuggestionPreviewStatus } from '@lfd/contracts';
+import type { ShopItemView } from '@lfd/contracts';
+import type { StaffSuggestionPreviewStatus } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { staffSuggestion } from '../staff-suggestion.testing';

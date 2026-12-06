@@ -1,4 +1,5 @@
-import type { AdjustmentDraftGesture, PointageOfferedOrderView } from "@lfd/contracts";
+import type { AdjustmentDraftGesture } from "@lfd/contracts";
+import type { PointageOfferedOrderView } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { BillingFollowsReader } from "../../../domain/ports/monthly-invoicing.reader.js";

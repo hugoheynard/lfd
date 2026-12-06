@@ -1,4 +1,4 @@
-import type { MonthlyInvoiceView } from "@lfd/contracts";
+import type { MonthlyInvoiceView } from "@lfd/backoffice-contracts";
 
 import { InvoicingCalendar } from "../../../domain/services/invoicing-calendar.js";
 import { defaultModes, paris } from "../../../domain/services/__tests__/billing-mode-fixtures.js";

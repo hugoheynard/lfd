@@ -3,7 +3,7 @@ import type {
   StaffStatusChange,
   StaffUserPayload,
   StaffUserView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { StaffAccessCache } from "../../../permissions/staff-access-cache.port.js";

@@ -5,7 +5,7 @@ import {
   type AlertKind,
   type AlertRule,
   type AlertRuleView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { NAMELESS, type AuthorNamer } from "./alert-rules.js";
 

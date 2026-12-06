@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { GRANTABLE_STAFF_RESOURCES, staffResourceSchema, type StaffResource } from '@lfd/contracts';
+import {
+  GRANTABLE_STAFF_RESOURCES,
+  staffResourceSchema,
+  type StaffResource,
+} from '@lfd/backoffice-contracts';
 
 import { toolGroups, toolOf } from '../resource-tools';
 

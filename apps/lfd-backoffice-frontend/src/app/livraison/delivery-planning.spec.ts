@@ -3,7 +3,7 @@ import type {
   DeliveryRoundProposalView,
   DeliveryRoundView,
   DeliveryRoutingSettingsView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import {

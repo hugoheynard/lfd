@@ -1,4 +1,4 @@
-import type { PriceGridQuestion } from "@lfd/contracts";
+import type { PriceGridQuestion } from "@lfd/backoffice-contracts";
 
 /**
  * « Quelles promotions ce public reçoit-il, à cette date, pour cet

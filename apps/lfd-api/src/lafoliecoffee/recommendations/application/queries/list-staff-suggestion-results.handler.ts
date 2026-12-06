@@ -1,4 +1,5 @@
-import { addDays, instantToLocal, type StaffSuggestionResultsView } from "@lfd/contracts";
+import { addDays, instantToLocal } from "@lfd/contracts";
+import { type StaffSuggestionResultsView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { Clock } from "../../../../platform/time/clock.js";

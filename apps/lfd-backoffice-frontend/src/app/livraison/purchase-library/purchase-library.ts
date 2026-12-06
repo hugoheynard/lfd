@@ -1,5 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import type { PurchaseBinCandidateView, PurchaseVehicleCandidateView } from '@lfd/contracts';
+import type {
+  PurchaseBinCandidateView,
+  PurchaseVehicleCandidateView,
+} from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,

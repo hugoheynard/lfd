@@ -10,7 +10,8 @@
  *
  * Aucune date : rien ici ne lit l'horloge.
  */
-import type { InvoiceDossierView, LegalEntityView } from "@lfd/contracts";
+import type { LegalEntityView } from "@lfd/contracts";
+import type { InvoiceDossierView } from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";

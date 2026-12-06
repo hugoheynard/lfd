@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import type { ResupplySwitchView, StaffPermission } from '@lfd/contracts';
+import type { ResupplySwitchView, StaffPermission } from '@lfd/backoffice-contracts';
 
 import { PermissionsStore } from '../../auth/permissions.store';
 import { ResupplySwitchService } from './resupply-switch.service';

@@ -8,7 +8,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import type { SiteView } from '@lfd/contracts';
+import type { SiteView } from '@lfd/backoffice-contracts';
 import { AddressForm, type PostalAddress } from '@lfd/b2b-ui/address';
 import {
   EMPTY_POSTAL_DRAFT,

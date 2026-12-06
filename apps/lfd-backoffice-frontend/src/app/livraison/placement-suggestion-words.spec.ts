@@ -1,4 +1,4 @@
-import type { DeliverySuggestedPlacementView } from '@lfd/contracts';
+import type { DeliverySuggestedPlacementView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { placeLabel, placementSuggestionWords } from './placement-suggestion-words';

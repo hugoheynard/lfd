@@ -1,4 +1,4 @@
-import { DEFAULT_RESUPPLY_CUTOFF_TIME } from "@lfd/contracts";
+import { DEFAULT_RESUPPLY_CUTOFF_TIME } from "@lfd/backoffice-contracts";
 
 import type { DayComposer } from "../../delivery/application/day-composer.js";
 import { CloseProductionDayCommand } from "../../production/plan/index.js";

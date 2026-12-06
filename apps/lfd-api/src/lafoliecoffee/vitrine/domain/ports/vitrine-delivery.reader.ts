@@ -1,4 +1,4 @@
-import type { VitrineDeliveryView } from "@lfd/contracts";
+import type { VitrineDeliveryView } from "@lfd/backoffice-contracts";
 
 /** Port de lecture du journal des envois. */
 export abstract class VitrineDeliveryReader {

@@ -3,7 +3,7 @@ import { Controller, Get } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 
 import { GetCockpitQuery } from "../application/queries/get-cockpit.query.js";
-import type { LeadScoreView } from "@lfd/contracts";
+import type { LeadScoreView } from "@lfd/backoffice-contracts";
 
 /**
  * Surface **staff** du cockpit : la queue « 5 meilleurs coups du jour », lue du

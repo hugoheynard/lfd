@@ -1,4 +1,4 @@
-import type { RegularAbsenteesView } from "@lfd/contracts";
+import type { RegularAbsenteesView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { OrderRhythmReader } from "../../domain/ports/order-rhythm.reader.js";

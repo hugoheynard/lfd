@@ -4,7 +4,7 @@ import type {
   ClientNotebookView,
   ClientNoteView,
   CreatedClientNoteResponse,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import {
   PhotoCardsConflictError,
   PhotoCardsGateway,

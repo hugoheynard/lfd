@@ -5,7 +5,7 @@ import {
   type AccountBankExportsView,
   type DeclareBankAccountKnownPayload,
   type RejectBankAccountPayload,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { contentDispositionAttachment, sanitiseFileName } from "@lfd/storage";
 import {
   Body,

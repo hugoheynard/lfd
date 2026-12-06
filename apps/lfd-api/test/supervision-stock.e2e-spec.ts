@@ -12,7 +12,7 @@ import type {
   ResupplyArticleView,
   ResupplyReceiptView,
   SiteResuppliesView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { instantToLocal, localToInstant } from "@lfd/contracts";
 import type request from "supertest";
 

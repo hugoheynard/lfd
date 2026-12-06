@@ -1,6 +1,6 @@
 import { GestureIntents } from '../../../shared/gesture-intents';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import type { OrderAwaitingPaymentView } from '@lfd/contracts';
+import type { OrderAwaitingPaymentView } from '@lfd/backoffice-contracts';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,

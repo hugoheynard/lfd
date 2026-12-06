@@ -12,7 +12,7 @@ import {
   type StaffMeView,
   type StaffPermission,
   type StaffUserView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import type { StaffPrincipal } from "../src/platform/auth/staff-principal.js";

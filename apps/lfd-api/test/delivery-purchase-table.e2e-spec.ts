@@ -6,7 +6,8 @@
  * adaptateurs, les refus nommés (404, 409) au lieu d'un 500, et qu'aucune
  * table n'est écrite. Mesure aussi le 10 × 10 (le plan ne l'a pas supposé).
  */
-import type { CreatedIdResponse, PurchaseTablePayload, PurchaseTableView } from "@lfd/contracts";
+import type { CreatedIdResponse } from "@lfd/contracts";
+import type { PurchaseTablePayload, PurchaseTableView } from "@lfd/backoffice-contracts";
 
 import {
   ADMIN_VERIFIER_OVERRIDE,

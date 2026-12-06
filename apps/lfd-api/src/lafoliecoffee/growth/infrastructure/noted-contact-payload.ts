@@ -1,4 +1,4 @@
-import { companyContactModeSchema, type CompanyContactMode } from "@lfd/contracts";
+import { companyContactModeSchema, type CompanyContactMode } from "@lfd/backoffice-contracts";
 import { z } from "zod";
 
 /** La charge d'un fait `company.contacted` : le mode et le jour noté de l'échange. */

@@ -1,4 +1,4 @@
-import type { ProductionBatchView } from "@lfd/contracts";
+import type { ProductionBatchView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { OrderReader } from "../../domain/ports/order.reader.js";

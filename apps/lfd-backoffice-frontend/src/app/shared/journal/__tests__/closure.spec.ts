@@ -1,4 +1,4 @@
-import { JOURNAL_FACT_TYPES, JOURNAL_FACTS } from '@lfd/contracts/journal-facts';
+import { JOURNAL_FACT_TYPES, JOURNAL_FACTS } from '@lfd/backoffice-contracts/journal-facts';
 import { describe, expect, it } from 'vitest';
 
 import { KEY_LABELS } from '../key-labels';

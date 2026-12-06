@@ -22,10 +22,9 @@ import {
   type CreatedPickupResponse,
   type FulfillmentWindow,
   type PlacedOrderResponse,
-  type PromotionTermsPayload,
-  type PromotionView,
   type ShopQuoteView,
 } from "@lfd/contracts";
+import { type PromotionTermsPayload, type PromotionView } from "@lfd/backoffice-contracts";
 
 import { PricingMaterialsCache } from "../src/lafoliecoffee/pricing/infrastructure/pricing-materials.cache.js";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";

@@ -3,8 +3,8 @@ import type {
   MercurialePromotionPolicyPayload,
   MercurialePromotionPolicyView,
   PosedMercurialeView,
-  PromotionView,
 } from '@lfd/contracts';
+import type { PromotionView } from '@lfd/backoffice-contracts';
 
 /**
  * **La politique de promotions d'une mercuriale, côté écran**

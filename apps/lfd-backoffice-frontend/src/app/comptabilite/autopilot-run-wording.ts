@@ -1,4 +1,5 @@
-import type { CollectionAutopilotRunView, CollectionBatchView } from '@lfd/contracts';
+import type { CollectionAutopilotRunView } from '@lfd/contracts';
+import type { CollectionBatchView } from '@lfd/backoffice-contracts';
 
 import { longDay } from './collection-month-wording';
 import { instant } from './invoice-dossier-format';

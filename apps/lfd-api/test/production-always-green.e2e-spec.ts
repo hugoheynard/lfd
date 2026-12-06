@@ -14,7 +14,8 @@
  * l'horloge saute au matin de cette journée, à l'heure de la maison. Aucune
  * date du calendrier : tout part de `SERVICE_DAY`.
  */
-import { localToInstant, type ProductionProblemsView } from "@lfd/contracts";
+import { localToInstant } from "@lfd/contracts";
+import { type ProductionProblemsView } from "@lfd/backoffice-contracts";
 
 import { Clock } from "../src/platform/time/clock.js";
 import { FixedClock } from "../src/platform/time/fixed-clock.js";

@@ -5,7 +5,7 @@ import type {
   InvoiceDossierOrderView,
   InvoiceDossierPlaceView,
   InvoiceDossierView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { formatCents } from '@lfd/b2b-ui/order';
 import type { FoldTimelineNode } from 'fold-ng';
 

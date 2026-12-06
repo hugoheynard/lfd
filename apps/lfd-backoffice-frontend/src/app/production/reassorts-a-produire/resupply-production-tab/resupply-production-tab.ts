@@ -11,7 +11,7 @@ import {
 import { ProductSearch } from '@lfd/b2b-ui/catalog';
 import { searchProducts, type ProductSearchKeys } from '@lfd/b2b-ui/search';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import type { LiveStockAlertsView, ResupplyProductionDayView } from '@lfd/contracts';
+import type { LiveStockAlertsView, ResupplyProductionDayView } from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldButtonIconComponent,

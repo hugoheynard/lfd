@@ -1,8 +1,5 @@
-import {
-  instantToLocal,
-  type BillingRhythmKind,
-  type CollectionProcedureRowView,
-} from "@lfd/contracts";
+import { instantToLocal, type BillingRhythmKind } from "@lfd/contracts";
+import { type CollectionProcedureRowView } from "@lfd/backoffice-contracts";
 
 import type { StoredBatchView } from "../domain/ports/collection-batch.reader.js";
 import {

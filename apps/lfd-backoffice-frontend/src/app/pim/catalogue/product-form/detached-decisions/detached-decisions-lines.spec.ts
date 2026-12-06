@@ -1,4 +1,4 @@
-import type { SaleReferenceDecisionView } from '@lfd/contracts';
+import type { SaleReferenceDecisionView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import {

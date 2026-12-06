@@ -1,4 +1,4 @@
-import type { StaffOverride, StaffStatus } from "@lfd/contracts";
+import type { StaffOverride, StaffStatus } from "@lfd/backoffice-contracts";
 import { Injectable, Logger } from "@nestjs/common";
 
 import { StampedCaches } from "../../platform/cache/stamped-caches.js";

@@ -15,14 +15,9 @@ import { randomUUID } from "node:crypto";
  * sources vivent dans deux schémas Postgres différents, et rien d'autre qu'un
  * aller-retour complet ne peut dire qu'elles se recollent.
  */
-import {
-  WORKSPACE_HEADER,
-  addDays,
-  localToInstant,
-  type PlannedColumnOpened,
-  type PlannedRoutingPayload,
-  type ProductionForecastView,
-} from "@lfd/contracts";
+import { WORKSPACE_HEADER, addDays, localToInstant } from "@lfd/contracts";
+import { type PlannedColumnOpened, type PlannedRoutingPayload } from "@lfd/shop-contracts";
+import { type ProductionForecastView } from "@lfd/backoffice-contracts";
 
 import { CustomerRole } from "../src/platform/database/client/client.js";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";

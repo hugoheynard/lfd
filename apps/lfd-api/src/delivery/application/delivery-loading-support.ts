@@ -1,4 +1,4 @@
-import type { LoadDeliveryBinPayload } from "@lfd/contracts";
+import type { LoadDeliveryBinPayload } from "@lfd/backoffice-contracts";
 
 import type { DeliveryOrderFacts, DeliveryOrdersReader } from "../channels/commerce/index.js";
 import type { BinType } from "../domain/entities/bin-type.js";

@@ -1,4 +1,4 @@
-import type { UnconfirmedDeliveriesView } from "@lfd/contracts";
+import type { UnconfirmedDeliveriesView } from "@lfd/backoffice-contracts";
 import { addDays, instantToLocal } from "@lfd/contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 

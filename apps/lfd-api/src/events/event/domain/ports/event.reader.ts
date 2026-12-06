@@ -1,4 +1,4 @@
-import type { EventDetailView, EventSummaryView } from "@lfd/contracts";
+import type { EventDetailView, EventSummaryView } from "@lfd/backoffice-contracts";
 
 /** La fenêtre de la table, bornes comprises (`AAAA-MM-JJ`). */
 export interface EventWindow {

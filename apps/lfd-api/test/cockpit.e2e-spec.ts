@@ -7,7 +7,7 @@
  * recompute (rouvrir le cockpit ne recompte pas l'affichage). On matérialise via
  * le vrai `POST /admin/recompute` pour éprouver la chaîne complète.
  */
-import type { CreatedLeadResponse, LeadScoreView } from "@lfd/contracts";
+import type { CreatedLeadResponse, LeadScoreView } from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { bootstrapE2e, daysAgo, jsonBody, type E2eContext } from "./e2e-harness.js";

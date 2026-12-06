@@ -1,4 +1,4 @@
-import type { PlanVersionPaperView } from "@lfd/contracts";
+import type { PlanVersionPaperView } from "@lfd/backoffice-contracts";
 import { Injectable, Logger } from "@nestjs/common";
 
 import { DocumentStorageUnavailableError } from "../../../../platform/shared/errors/storage-errors.js";

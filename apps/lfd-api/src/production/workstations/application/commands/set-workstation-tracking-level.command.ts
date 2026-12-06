@@ -1,4 +1,4 @@
-import type { ProductionTrackingLevel } from "@lfd/contracts";
+import type { ProductionTrackingLevel } from "@lfd/backoffice-contracts";
 
 /** Régler le niveau de suivi propre d'un poste en service ; `null` : il suit le fournil. */
 export class SetWorkstationTrackingLevelCommand {

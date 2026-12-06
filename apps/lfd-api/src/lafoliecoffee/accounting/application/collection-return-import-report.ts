@@ -2,7 +2,7 @@ import type {
   CollectionReturnImportReportView,
   ImportReportEntryView,
   SetAsideImportReportEntryView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import type { BankReturnFile } from "../domain/services/bank-return-file.js";
 import type { ClassifiedReturn } from "./collection-return-import-support.js";

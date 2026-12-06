@@ -1,4 +1,4 @@
-import type { WorkshopLine } from '@lfd/contracts';
+import type { WorkshopLine } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { type WorkshopRowSources, workshopRows } from './workshop-rows';

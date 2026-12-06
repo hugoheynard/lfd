@@ -17,7 +17,7 @@ import {
   FoldStatusBadgeComponent,
 } from 'fold-ng';
 import { saleQuantityLabel } from '@lfd/b2b-ui/catalog';
-import type { PackingResupplyLineView, PackingResupplyView } from '@lfd/contracts';
+import type { PackingResupplyLineView, PackingResupplyView } from '@lfd/backoffice-contracts';
 
 import { SaleQuantityPipe } from '../../../shared/sale-quantity/sale-quantity.pipe';
 import { PackingService } from '../../packing.service';

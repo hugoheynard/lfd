@@ -6,7 +6,7 @@ import {
   type PublishedEntryView,
   type PublishedShelfFamily,
   type PublishedVariantView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { categoryPathOf } from "@lfd/catalog-sync";
 
 import type {

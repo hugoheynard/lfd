@@ -1,4 +1,4 @@
-import type { UnconfirmedDeliveryView } from "@lfd/contracts";
+import type { UnconfirmedDeliveryView } from "@lfd/backoffice-contracts";
 
 import type { UnconfirmedDelivery } from "../domain/ports/unconfirmed-deliveries.reader.js";
 

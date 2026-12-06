@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import type { OrderCutoffWaiverPayload, OrderCutoffWaiverView } from "@lfd/contracts";
+import type { OrderCutoffWaiverPayload, OrderCutoffWaiverView } from "@lfd/backoffice-contracts";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import {

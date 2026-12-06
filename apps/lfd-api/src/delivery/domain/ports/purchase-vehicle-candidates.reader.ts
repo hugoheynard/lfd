@@ -1,4 +1,4 @@
-import type { PurchaseVehicleCandidateView } from "@lfd/contracts";
+import type { PurchaseVehicleCandidateView } from "@lfd/backoffice-contracts";
 
 /**
  * Port de **lecture** des véhicules candidats — distinct du port d'écriture

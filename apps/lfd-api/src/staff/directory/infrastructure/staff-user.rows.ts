@@ -1,4 +1,9 @@
-import type { StaffOverride, StaffStatus, StaffUserPayload, StaffUserView } from "@lfd/contracts";
+import type {
+  StaffOverride,
+  StaffStatus,
+  StaffUserPayload,
+  StaffUserView,
+} from "@lfd/backoffice-contracts";
 
 import { isInvitationExpired } from "../../../platform/shared/invitation/invitation-expiry.js";
 import {

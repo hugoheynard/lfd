@@ -7,7 +7,7 @@ import {
   linkedSignal,
   signal,
 } from '@angular/core';
-import type { WorkstationProductStationView, WorkstationView } from '@lfd/contracts';
+import type { WorkstationProductStationView, WorkstationView } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,

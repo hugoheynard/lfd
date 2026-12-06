@@ -1,6 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import { DestroyRef, inject, Injectable, PLATFORM_ID } from '@angular/core';
-import type { GlobalVersionSubject } from '@lfd/contracts';
+import type { GlobalVersionSubject } from '@lfd/backoffice-contracts';
 
 import { REFRESH_INTERVAL_MS } from '../periodic-refresh';
 import { type VersionSubject, VersionService } from './version.service';

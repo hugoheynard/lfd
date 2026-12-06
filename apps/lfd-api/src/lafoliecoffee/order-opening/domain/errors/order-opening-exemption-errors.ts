@@ -1,4 +1,4 @@
-import { ORDER_OPENING_EXEMPTION_ERRORS } from "@lfd/contracts";
+import { ORDER_OPENING_EXEMPTION_ERRORS } from "@lfd/backoffice-contracts";
 
 import {
   BusinessError,

@@ -1,4 +1,4 @@
-import type { DevScenarioPurgeCategory, DevScenarioResetReport } from '@lfd/contracts';
+import type { DevScenarioPurgeCategory, DevScenarioResetReport } from '@lfd/backoffice-contracts';
 
 /**
  * « lundi 5 octobre », depuis `AAAA-MM-JJ`.

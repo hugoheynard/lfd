@@ -1,4 +1,5 @@
-import { addDays, instantToLocal, type CollectionExclusionView } from "@lfd/contracts";
+import { addDays, instantToLocal } from "@lfd/contracts";
+import { type CollectionExclusionView } from "@lfd/backoffice-contracts";
 
 import {
   AutopilotCoverageReader,

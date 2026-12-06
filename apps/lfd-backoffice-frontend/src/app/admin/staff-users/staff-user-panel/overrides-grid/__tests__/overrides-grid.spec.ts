@@ -3,7 +3,7 @@ import {
   GRANTABLE_STAFF_RESOURCES,
   STAFF_RESOURCE_SCOPES,
   type StaffOverride,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { OverridesGrid } from '../overrides-grid';

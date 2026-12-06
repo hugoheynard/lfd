@@ -8,7 +8,7 @@ import {
   type CreateBundlePayload,
   type EditBundlePresentationPayload,
   type SaveBundleCompositionPayload,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, Param, Post, Put, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 import { z } from "zod";

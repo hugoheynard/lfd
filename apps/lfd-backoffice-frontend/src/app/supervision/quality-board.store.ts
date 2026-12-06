@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import type { QualityBoardView } from '@lfd/contracts';
+import type { QualityBoardView } from '@lfd/backoffice-contracts';
 import { FoldPanelHostService, type FoldPanelSide } from 'fold-ng';
 
 import { PermissionsStore } from '../auth/permissions.store';

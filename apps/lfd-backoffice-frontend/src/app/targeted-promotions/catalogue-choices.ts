@@ -1,4 +1,4 @@
-import type { PromotionScopeTargetValue, PublishedCatalogView } from '@lfd/contracts';
+import type { PromotionScopeTargetValue, PublishedCatalogView } from '@lfd/backoffice-contracts';
 
 /** Une liste de choix, par groupe — la forme de `fold-multiselect`. */
 export interface ChoiceGroup {

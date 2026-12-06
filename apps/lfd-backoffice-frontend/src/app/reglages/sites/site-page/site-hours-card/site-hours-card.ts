@@ -8,7 +8,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import type { SiteView } from '@lfd/contracts';
+import type { SiteView } from '@lfd/backoffice-contracts';
 import { HoursForm, hoursIssueOf, type HoursEntry } from '@lfd/b2b-ui/hours';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {

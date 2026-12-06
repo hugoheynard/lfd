@@ -3,7 +3,7 @@ import type {
   PriceGridExportPayload,
   PriceGridPromotionView,
   PriceGridQuestion,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 /**
  * **Ce que le panneau d'export tient en main** (`export-grille-de-prix.md`,

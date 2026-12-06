@@ -7,7 +7,7 @@ import type {
   DeliveryRoundProposalView,
   DeliveryRoutingSettingsPayload,
   DeliveryUnlocatedReason,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { fulfillmentWindowLabel } from '../shared/window-label';
 

@@ -1,6 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
 
-import type { DeliveryBinFreeHalvesView, OpenPackingContainer } from '@lfd/contracts';
+import type { OpenPackingContainer } from '@lfd/contracts';
+import type { DeliveryBinFreeHalvesView } from '@lfd/backoffice-contracts';
 
 import { GestureIntents } from '../../shared/gesture-intents';
 import { PackingContainersService } from '../packing-containers.service';

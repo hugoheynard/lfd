@@ -1,4 +1,4 @@
-import type { CockpitHandoverSplitView, CockpitHandoversView } from '@lfd/contracts';
+import type { CockpitHandoverSplitView, CockpitHandoversView } from '@lfd/backoffice-contracts';
 
 /** Un acheminement : ce qui doit sortir aujourd'hui, et ce qui est déjà parti. */
 export type HandoverSplit = CockpitHandoverSplitView;

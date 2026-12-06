@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { ResupplyArticleView } from '@lfd/contracts';
+import type { ResupplyArticleView } from '@lfd/backoffice-contracts';
 import { provideRouter, Router } from '@angular/router';
 import { describe, expect, it, vi } from 'vitest';
 

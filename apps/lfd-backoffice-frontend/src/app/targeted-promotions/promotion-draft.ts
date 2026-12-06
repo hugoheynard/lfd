@@ -4,7 +4,7 @@ import type {
   PromotionScopeTargetValue,
   PromotionTermsPayload,
   PromotionView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { businessDayStart } from '../shared/business-day';
 import { parisToday } from '../shared/paris-today';

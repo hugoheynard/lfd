@@ -1,8 +1,8 @@
+import { instantToLocal } from "@lfd/contracts";
 import {
-  instantToLocal,
   type CollectionProcedureDebtorGapView,
   type CollectionProcedureFileView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { isDeadBatchStatus } from "../domain/entities/collection-batch-status.js";
 import type { StoredBatchView } from "../domain/ports/collection-batch.reader.js";

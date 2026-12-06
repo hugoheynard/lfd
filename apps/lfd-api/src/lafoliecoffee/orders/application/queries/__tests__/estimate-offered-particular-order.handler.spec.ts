@@ -1,4 +1,4 @@
-import type { OfferedParticularOrderEstimatePayload } from "@lfd/contracts";
+import type { OfferedParticularOrderEstimatePayload } from "@lfd/backoffice-contracts";
 
 import {
   CounterBuyerIsCompanyMemberError,

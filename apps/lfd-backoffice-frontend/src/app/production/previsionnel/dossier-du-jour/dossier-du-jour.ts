@@ -25,7 +25,7 @@ import type {
   ProductionBatchView,
   ProductionDayResuppliesView,
   ProductionGroupingView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { FicheProduction } from '../../fiche-production/fiche-production';
 import { productionRecap, recapSkus, resupplyPieces, totalPieces } from '../../production-recap';

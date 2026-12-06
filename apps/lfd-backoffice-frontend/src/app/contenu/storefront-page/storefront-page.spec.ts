@@ -3,12 +3,12 @@ import { TestBed } from '@angular/core/testing';
 import type {
   StorefrontSettingsView,
   StorefrontContent,
-  StaffPermission,
   StorefrontCatalogView,
   StorefrontObjectView,
   StorefrontPayloadInput,
   StorefrontView,
 } from '@lfd/contracts';
+import type { StaffPermission } from '@lfd/backoffice-contracts';
 import { DEFAULT_CAROUSEL } from '@lfd/storefront-layout';
 import { FoldPanelHostService, FoldPanelRef } from 'fold-ng';
 import { describe, expect, it, vi } from 'vitest';

@@ -12,7 +12,7 @@
  *   la nomme — adresse, fenêtre, procédure (§ 4, suite de RL1) ;
  * - « Proposer » de l'autre jour la place, comme une commande du jour.
  */
-import type { DeliveryRoundsDayView, DeliveryRunSheetView } from "@lfd/contracts";
+import type { DeliveryRoundsDayView, DeliveryRunSheetView } from "@lfd/backoffice-contracts";
 
 import { MY_ROUND, staffWithRole } from "./delivery-driver-scene.js";
 import {

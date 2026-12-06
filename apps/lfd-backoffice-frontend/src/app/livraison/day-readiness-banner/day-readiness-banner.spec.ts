@@ -1,5 +1,5 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import type { DeliveryDayArrestView, DeliveryDayReadinessView } from '@lfd/contracts';
+import type { DeliveryDayArrestView, DeliveryDayReadinessView } from '@lfd/backoffice-contracts';
 import { Router } from '@angular/router';
 import { describe, expect, it, vi } from 'vitest';
 

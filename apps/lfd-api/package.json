@@ -55,6 +55,7 @@
   },
   "dependencies": {
     "@aws-sdk/client-s3": "catalog:",
+    "@lfd/backoffice-contracts": "workspace:*",
     "@lfd/catalog-sync": "workspace:*",
     "@lfd/contracts": "workspace:*",
     "@lfd/endpoints": "workspace:*",
@@ -63,6 +64,7 @@
     "@lfd/money": "workspace:*",
     "@lfd/ops-contract": "workspace:*",
     "@lfd/pim-contracts": "workspace:*",
+    "@lfd/shop-contracts": "workspace:*",
     "@lfd/storage": "workspace:*",
     "@lfd/storefront-layout": "workspace:*",
     "@nestjs/common": "catalog:",

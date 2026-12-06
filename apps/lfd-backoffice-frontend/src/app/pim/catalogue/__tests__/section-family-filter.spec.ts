@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import type { ProductSectionFamily, StaffNavPreferencesPatch } from '@lfd/contracts';
+import type { ProductSectionFamily, StaffNavPreferencesPatch } from '@lfd/backoffice-contracts';
 
 import { StaffPrefsService } from '../../../shared/staff-prefs/staff-prefs.service';
 import { SectionFamilyFilterStore } from '../section-family-filter';

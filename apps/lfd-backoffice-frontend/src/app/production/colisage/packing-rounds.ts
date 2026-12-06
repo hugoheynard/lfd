@@ -1,8 +1,5 @@
-import type {
-  DeliveryPackingRoundView,
-  DeliveryPackingStopView,
-  PackingSheet,
-} from '@lfd/contracts';
+import type { PackingSheet } from '@lfd/contracts';
+import type { DeliveryPackingRoundView, DeliveryPackingStopView } from '@lfd/backoffice-contracts';
 
 import { roundLabel } from '../../livraison/delivery-rounds';
 

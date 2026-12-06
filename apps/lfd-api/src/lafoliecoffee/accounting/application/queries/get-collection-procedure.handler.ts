@@ -1,10 +1,9 @@
+import { instantToLocal, localToInstant } from "@lfd/contracts";
 import {
-  instantToLocal,
-  localToInstant,
   type CollectionProcedureView,
   type CollectionProcedureBatchView,
   type CollectionProcedureToPrepareView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { Clock } from "../../../../platform/time/clock.js";

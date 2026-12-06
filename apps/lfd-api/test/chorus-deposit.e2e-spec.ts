@@ -12,7 +12,8 @@
  * Aucune date absolue : le mois est le précédent du jour du test, l'horloge
  * est celle de la scène.
  */
-import { addDays, type ChorusInvoicesView, type UnpaidTransferInvoicesView } from "@lfd/contracts";
+import { addDays, type ChorusInvoicesView } from "@lfd/contracts";
+import { type UnpaidTransferInvoicesView } from "@lfd/backoffice-contracts";
 import { invoiceVatBreakdown } from "@lfd/money";
 
 import { invoiceDocumentOf } from "../src/invoicing/documents/domain/services/invoice-document-of.js";

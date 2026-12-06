@@ -26,7 +26,7 @@ import {
   type QuantityDriftParams,
   type QuantityOutlierParams,
   type SubscriptionChangedParams,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { ALERT_KIND_LABELS, DELIVERY_LABELS } from '../alert-kind-labels';
 import { ThresholdTiersField } from '../threshold-tiers-field/threshold-tiers-field';

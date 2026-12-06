@@ -1,4 +1,4 @@
-import type { AudienceDimension } from "@lfd/contracts";
+import type { AudienceDimension } from "@lfd/backoffice-contracts";
 
 /**
  * Une ligne d'agrégat, telle que la base la rend pour une coupe : la clé

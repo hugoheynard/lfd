@@ -12,7 +12,7 @@ import {
   type FoldViewNavItem,
 } from 'fold-ng';
 
-import type { StaffPermission } from '@lfd/contracts';
+import type { StaffPermission } from '@lfd/backoffice-contracts';
 
 import { PermissionsStore } from '../auth/permissions.store';
 import { PinnedAccountsStore, MAX_PINNED } from '../commercial/cockpit/pinned-store';

@@ -7,7 +7,7 @@ import {
   SUPER_ADMIN_ROLE_LABEL,
   type RoleGrant,
   type StaffRoleView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { AppConfig } from "../../../platform/config/app-config.js";

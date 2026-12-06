@@ -6,7 +6,7 @@ import type {
   ResupplyArticleView,
   CreateBakehouseResupplyDraftPayload,
   UpdateBakehouseResupplyDraftPayload,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { describe, expect, it, vi } from 'vitest';
 
 import { PickupAddressesService } from '../../../b2b/reglages/pickup-addresses.service';

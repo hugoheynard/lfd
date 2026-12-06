@@ -1,4 +1,4 @@
-import type { WorkshopShortcutsView, WorkshopShortcutView } from "@lfd/contracts";
+import type { WorkshopShortcutsView, WorkshopShortcutView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { BatchShortcutReader } from "../../domain/ports/batch-shortcut.reader.js";

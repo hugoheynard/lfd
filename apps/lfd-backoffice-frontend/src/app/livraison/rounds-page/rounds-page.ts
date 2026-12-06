@@ -15,7 +15,7 @@ import { map } from 'rxjs';
 import type {
   DeliveryPlacementSuggestionView,
   DeliveryRoundTransferStopView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,

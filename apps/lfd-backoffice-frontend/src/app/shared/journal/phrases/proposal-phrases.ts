@@ -8,7 +8,7 @@ import {
   SUBSTITUTION_REASON_CODES,
   SUBSTITUTION_REASON_LABELS,
 } from '@lfd/contracts';
-import type { JournalFactType } from '@lfd/contracts/journal-facts';
+import type { JournalFactType } from '@lfd/backoffice-contracts/journal-facts';
 
 import { optional } from '../payload-read';
 import { ADJUSTMENT_PROPOSAL_GESTURE } from '../values/accounting-values';

@@ -10,13 +10,8 @@
  * réouverture de la journée épargne la commande décidée, et le papier
  * imprimé avant la décision est dit à réimprimer.
  */
-import type {
-  AdminOrderView,
-  DeliveryRunSheetView,
-  HandoverQueueView,
-  OrderHandoverView,
-  StaffNote,
-} from "@lfd/contracts";
+import type { AdminOrderView, HandoverQueueView, OrderHandoverView } from "@lfd/contracts";
+import type { DeliveryRunSheetView, StaffNote } from "@lfd/backoffice-contracts";
 
 import { OrderPlanRelease } from "../src/lafoliecoffee/orders/domain/ports/order-plan-release.js";
 import { PackingListWithdrawal } from "../src/packing/domain/ports/packing-list-withdrawal.js";

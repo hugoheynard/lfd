@@ -1,5 +1,5 @@
 import type { ParamMap, Params } from '@angular/router';
-import type { ActivityModule } from '@lfd/contracts';
+import type { ActivityModule } from '@lfd/backoffice-contracts';
 
 import { MODULE_LABELS } from './journal-line';
 

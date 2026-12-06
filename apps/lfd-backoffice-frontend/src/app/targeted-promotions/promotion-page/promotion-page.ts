@@ -10,13 +10,13 @@ import {
   untracked,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import type { MercurialesAcceptingPromotionView } from '@lfd/contracts';
 import type {
-  MercurialesAcceptingPromotionView,
   PromotionDecimalsView,
   PromotionAudienceTargetView,
   PromotionScopeTargetValue,
   PromotionView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldBackLinkComponent,

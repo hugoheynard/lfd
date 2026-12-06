@@ -1,4 +1,4 @@
-import type { PriceGridExportPayload, PriceGridQuestion } from "@lfd/contracts";
+import type { PriceGridExportPayload, PriceGridQuestion } from "@lfd/backoffice-contracts";
 
 import { CSV_BOM } from "../../../../../platform/csv/csv-cells.js";
 import { PRO_ANONYMOUS_VIEWER } from "../../../../catalog/domain/catalog-viewer.js";

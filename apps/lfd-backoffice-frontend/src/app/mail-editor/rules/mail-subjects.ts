@@ -1,4 +1,4 @@
-import type { MailSendSubjectView } from '@lfd/contracts';
+import type { MailSendSubjectView } from '@lfd/backoffice-contracts';
 
 /**
  * **Les types de sujet, dits en français** (`le-sujet-des-e-mails.md`,

@@ -1,4 +1,5 @@
-import type { AddressPointKind, GpsPoint } from "@lfd/contracts";
+import type { GpsPoint } from "@lfd/contracts";
+import type { AddressPointKind } from "@lfd/backoffice-contracts";
 
 /** Ce que le bureau a décidé d'écrire au carnet. */
 export interface DeliveryAddressPointCorrection {

@@ -1,4 +1,4 @@
-import { RESUPPLY_USED_NAMES_MAX, type ResupplyUsedNamesView } from "@lfd/contracts";
+import { RESUPPLY_USED_NAMES_MAX, type ResupplyUsedNamesView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { ResupplyUsedNames } from "../domain/resupply-used-names.js";

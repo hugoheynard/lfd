@@ -11,7 +11,7 @@ import type {
   ProductionProblemView,
   ProductionStepRedView,
   ProductionUnconfirmedLineView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { serverMessageOf } from '../../production/server-message';
 import { hourLabel } from '../../production/worksheet-day';

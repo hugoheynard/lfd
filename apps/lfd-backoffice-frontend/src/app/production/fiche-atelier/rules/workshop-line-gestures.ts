@@ -1,4 +1,4 @@
-import type { ProductionTrackingLevel, WorkshopLine } from '@lfd/contracts';
+import type { ProductionTrackingLevel, WorkshopLine } from '@lfd/backoffice-contracts';
 
 /**
  * **Les gestes qu'une ligne permet, selon son niveau de suivi**

@@ -8,7 +8,7 @@ import {
   FoldElementTitleComponent,
   FoldInputComponent,
 } from 'fold-ng';
-import type { MarketConfigView } from '@lfd/contracts';
+import type { MarketConfigView } from '@lfd/backoffice-contracts';
 
 import { MarketService } from '../../../commercial/market/market.service';
 

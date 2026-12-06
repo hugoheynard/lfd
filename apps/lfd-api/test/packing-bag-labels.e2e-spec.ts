@@ -9,7 +9,8 @@
  */
 import { Buffer } from "node:buffer";
 
-import type { OpenedPackingContainer, PackingBagLabelsView } from "@lfd/contracts";
+import type { OpenedPackingContainer } from "@lfd/contracts";
+import type { PackingBagLabelsView } from "@lfd/backoffice-contracts";
 import type request from "supertest";
 
 import { pdfPages } from "../src/platform/pdf/__tests__/pdf-text.js";

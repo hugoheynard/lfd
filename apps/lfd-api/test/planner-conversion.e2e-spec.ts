@@ -11,12 +11,8 @@
  * une colonne ne donne qu'une commande (`orders_one_per_planned_column`) ;
  * l'issue s'écrit sur la colonne, et la cloche sonne une fois.
  */
-import {
-  WORKSPACE_HEADER,
-  localToInstant,
-  type PlannedColumnOpened,
-  type PlannedRoutingPayload,
-} from "@lfd/contracts";
+import { WORKSPACE_HEADER, localToInstant } from "@lfd/contracts";
+import { type PlannedColumnOpened, type PlannedRoutingPayload } from "@lfd/shop-contracts";
 
 import type { PlannerSweepReport } from "../src/recurring/planned/application/commands/sweep-planned-columns.command.js";
 import { CompanyStatus, CustomerRole } from "../src/platform/database/client/client.js";

@@ -1,9 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import type {
-  CompanyPricingCategoryView,
-  PosedMercurialeView,
-  PromotionView,
-} from '@lfd/contracts';
+import type { CompanyPricingCategoryView, PosedMercurialeView } from '@lfd/contracts';
+import type { PromotionView } from '@lfd/backoffice-contracts';
 import { FoldElementTitleComponent, FoldTimelineComponent, type FoldTimelineNode } from 'fold-ng';
 
 import { amendmentEntry, type AmendmentEntry } from './amendment-lines';

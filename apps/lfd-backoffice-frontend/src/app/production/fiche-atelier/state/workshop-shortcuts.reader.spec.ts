@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { WorkshopShortcutsView } from '@lfd/contracts';
+import type { WorkshopShortcutsView } from '@lfd/backoffice-contracts';
 import { describe, expect, it, vi } from 'vitest';
 
 import { BatchShortcutsService } from '../../batch-shortcuts.service';

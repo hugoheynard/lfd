@@ -1,4 +1,4 @@
-import type { CatalogRightTransferView } from "@lfd/contracts";
+import type { CatalogRightTransferView } from "@lfd/backoffice-contracts";
 import { Controller, Get } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 

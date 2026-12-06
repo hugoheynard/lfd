@@ -1,4 +1,5 @@
-import { addDays, type PointageDayView } from "@lfd/contracts";
+import { addDays } from "@lfd/contracts";
+import { type PointageDayView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { PointageClosuresReading } from "../services/pointage-closures-reading.js";

@@ -1,4 +1,4 @@
-import type { PaymentLinkStatus } from "@lfd/contracts";
+import type { PaymentLinkStatus } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import {

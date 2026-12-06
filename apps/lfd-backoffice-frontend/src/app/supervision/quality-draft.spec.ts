@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { QualityCheckView } from '@lfd/contracts';
+import type { QualityCheckView } from '@lfd/backoffice-contracts';
 
 import {
   blockingImpact,

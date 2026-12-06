@@ -1,4 +1,4 @@
-import { JOURNAL_FACTS } from "@lfd/contracts/journal-facts";
+import { JOURNAL_FACTS } from "@lfd/backoffice-contracts/journal-facts";
 
 import type { DurableDelivery } from "../../../../../platform/outbox/durable-event.js";
 import { OrderNoShowFact } from "../../../../orders/domain/events/order-no-show.fact.js";

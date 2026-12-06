@@ -6,7 +6,7 @@ import {
   type ResupplyArticleView,
   type ResupplyReceiptView,
   resupplyServiceDaySchema,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import {
   Body,
   Controller,

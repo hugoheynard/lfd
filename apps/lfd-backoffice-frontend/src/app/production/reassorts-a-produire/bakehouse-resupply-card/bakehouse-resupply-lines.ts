@@ -1,4 +1,4 @@
-import type { ResupplyArticleView } from '@lfd/contracts';
+import type { ResupplyArticleView } from '@lfd/backoffice-contracts';
 
 import { resupplyLinesAmountLabel } from '../../../shared/resupply-labels';
 

@@ -1,10 +1,10 @@
 import type {
-  CatalogAdminItemView,
   StorefrontCatalogItem,
   StorefrontCatalogOperation,
   StorefrontCatalogShelf,
   StorefrontCatalogView,
 } from "@lfd/contracts";
+import type { CatalogAdminItemView } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { Clock } from "../../../platform/time/clock.js";

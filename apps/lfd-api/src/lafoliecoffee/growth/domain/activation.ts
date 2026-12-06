@@ -1,4 +1,4 @@
-import type { ActivationStatus, ActivationStep, ActivationView } from "@lfd/contracts";
+import type { ActivationStatus, ActivationStep, ActivationView } from "@lfd/backoffice-contracts";
 
 import { ACTIVITY_TYPES } from "./activity-event.js";
 import type { CompanyIdentity } from "./ports/company-namer.js";

@@ -1,9 +1,9 @@
 import type {
-  AccessibilityFollowUpView,
   FooterContentView,
   LegalDocumentKey,
   PublishedLegalDocumentView,
 } from "@lfd/contracts";
+import type { AccessibilityFollowUpView } from "@lfd/shop-contracts";
 import { Controller, Get, Param, Res } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 import { Throttle } from "@nestjs/throttler";

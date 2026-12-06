@@ -1,7 +1,7 @@
 import { GestureIntents } from '../../shared/gesture-intents';
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { STAFF_STATUS_LABELS, type StaffUserView } from '@lfd/contracts';
+import { STAFF_STATUS_LABELS, type StaffUserView } from '@lfd/backoffice-contracts';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,

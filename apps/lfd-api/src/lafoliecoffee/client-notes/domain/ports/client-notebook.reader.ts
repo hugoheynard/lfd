@@ -1,4 +1,4 @@
-import type { ClientNotebookView } from "@lfd/contracts";
+import type { ClientNotebookView } from "@lfd/backoffice-contracts";
 
 /**
  * Port de **lecture** du carnet, prêt pour l'écran.

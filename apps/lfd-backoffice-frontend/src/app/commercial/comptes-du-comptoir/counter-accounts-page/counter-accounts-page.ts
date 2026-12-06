@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { CounterOpenedAccountRow } from '@lfd/contracts';
+import type { CounterOpenedAccountRow } from '@lfd/backoffice-contracts';
 import { formatCents } from '@lfd/b2b-ui/order';
 import {
   FoldButtonComponent,

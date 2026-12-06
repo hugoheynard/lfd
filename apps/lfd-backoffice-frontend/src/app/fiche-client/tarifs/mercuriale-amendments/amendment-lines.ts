@@ -1,4 +1,5 @@
-import type { PosedMercurialeAmendmentView, PromotionView } from '@lfd/contracts';
+import type { PosedMercurialeAmendmentView } from '@lfd/contracts';
+import type { PromotionView } from '@lfd/backoffice-contracts';
 
 import { discountPhrase } from '../general-discount-reading';
 import { POLICY_SUMMARY_LABEL, policyPhrase } from '../promotion-policy';

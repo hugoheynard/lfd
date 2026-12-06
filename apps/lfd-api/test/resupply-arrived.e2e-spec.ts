@@ -10,7 +10,7 @@
  *
  * L'horloge est gelée la VEILLE de la journée servie (dans une semaine).
  */
-import type { ResupplyProductionDayView, ResupplyReceiptView } from "@lfd/contracts";
+import type { ResupplyProductionDayView, ResupplyReceiptView } from "@lfd/backoffice-contracts";
 import { addDays, localToInstant } from "@lfd/contracts";
 import type request from "supertest";
 

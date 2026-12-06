@@ -1,4 +1,4 @@
-import type { BinTypeView } from "@lfd/contracts";
+import type { BinTypeView } from "@lfd/backoffice-contracts";
 
 import type { BinTypeState } from "../domain/entities/bin-type.js";
 import { BinTypeDimensions } from "../domain/value-objects/bin-type-dimensions.js";

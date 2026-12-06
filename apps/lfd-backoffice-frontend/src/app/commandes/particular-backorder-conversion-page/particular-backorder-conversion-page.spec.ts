@@ -1,12 +1,8 @@
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import type {
-  AdminBackorderView,
-  AdminOrderEstimateView,
-  PickupAddressView,
-  StaffPermission,
-} from '@lfd/contracts';
+import type { AdminBackorderView, PickupAddressView } from '@lfd/contracts';
+import type { AdminOrderEstimateView, StaffPermission } from '@lfd/backoffice-contracts';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 

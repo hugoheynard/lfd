@@ -2,7 +2,7 @@ import type {
   VitrineDeliveryKind,
   VitrineDeliveryState,
   VitrineNotification,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import {
   VitrineDeliveryEmptyError,

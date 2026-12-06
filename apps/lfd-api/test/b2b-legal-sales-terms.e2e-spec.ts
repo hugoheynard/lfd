@@ -20,8 +20,8 @@ import type {
   LegalDocumentFileHistoryView,
   LegalDocumentView,
   PublishedLegalDocumentView,
-  RoleGrant,
 } from "@lfd/contracts";
+import type { RoleGrant } from "@lfd/backoffice-contracts";
 
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
 import { bootstrapE2e, E2E_STAFF_SUB, jsonBody, type E2eContext } from "./e2e-harness.js";

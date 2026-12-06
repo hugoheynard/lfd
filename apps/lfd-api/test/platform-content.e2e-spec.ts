@@ -10,12 +10,8 @@
  * 3. le refus du schéma traverse le pipe Zod et le filtre d'erreurs pour
  *    ressortir en `400`, pas en `500`.
  */
-import {
-  DEFAULT_FOOTER_CONTENT,
-  type AccessibilityFollowUpView,
-  type FooterContent,
-  type FooterContentView,
-} from "@lfd/contracts";
+import { DEFAULT_FOOTER_CONTENT, type FooterContent, type FooterContentView } from "@lfd/contracts";
+import { type AccessibilityFollowUpView } from "@lfd/shop-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { bootstrapE2e, jsonBody, E2E_STAFF_SUB, type E2eContext } from "./e2e-harness.js";

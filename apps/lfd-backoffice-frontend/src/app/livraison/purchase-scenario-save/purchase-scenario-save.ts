@@ -3,7 +3,7 @@ import type {
   PurchaseScenarioDisplay,
   PurchaseTablePayload,
   SavePurchaseScenarioPayload,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,

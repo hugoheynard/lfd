@@ -1,4 +1,4 @@
-import type { PublishedEntryView, PublishedVariantView } from '@lfd/contracts';
+import type { PublishedEntryView, PublishedVariantView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { proOfferCauseOf, proOfferNotesOf, settledAtCommerce, type ProOfferTab } from './pro-offer';

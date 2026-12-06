@@ -1,7 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import type { ProductionDossierCopiesPayload, ProductionDossierCopyCounts } from '@lfd/contracts';
+import type {
+  ProductionDossierCopiesPayload,
+  ProductionDossierCopyCounts,
+} from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { FALLBACK_COPIES } from '../dossier-parts';

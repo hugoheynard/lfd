@@ -7,7 +7,7 @@
  * jour futur jugé à l'horloge du serveur, et le compte des adresses vivantes
  * sur la vraie ligne SQL.
  */
-import type { StaffResource } from "@lfd/contracts";
+import type { StaffResource } from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import {

@@ -1,4 +1,4 @@
-import type { ExportReaderKeyView } from '@lfd/contracts';
+import type { ExportReaderKeyView } from '@lfd/backoffice-contracts';
 
 /** Ce que l'écran dit d'une clé : elle ouvre l'export, ou plus. */
 export interface ExportKeyState {

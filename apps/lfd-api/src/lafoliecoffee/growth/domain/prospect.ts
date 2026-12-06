@@ -1,4 +1,9 @@
-import type { ActiveLeadStatus, LeadStatus, LeadView, ProspectView } from "@lfd/contracts";
+import type {
+  ActiveLeadStatus,
+  LeadStatus,
+  LeadView,
+  ProspectView,
+} from "@lfd/backoffice-contracts";
 
 /**
  * Projection **Prospects** — les établissements démarchés qui ne sont pas encore

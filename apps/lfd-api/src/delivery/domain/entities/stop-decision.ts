@@ -1,4 +1,8 @@
-import type { StopDecisionOutcome, StopDecisionSource, StopDecisionState } from "@lfd/contracts";
+import type {
+  StopDecisionOutcome,
+  StopDecisionSource,
+  StopDecisionState,
+} from "@lfd/backoffice-contracts";
 
 import {
   StopDecisionOnClosedStopError,

@@ -4,7 +4,7 @@ import {
   type OrderAlertsQuery,
   orderAlertsQuerySchema,
   type PendingAlertCounts,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Controller, Get, HttpCode, HttpStatus, Param, Post, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

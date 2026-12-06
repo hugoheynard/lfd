@@ -1,4 +1,4 @@
-import type { CounterCustomerCard } from '@lfd/contracts';
+import type { CounterCustomerCard } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { matchesCounterSearch } from './counter-customer-search';

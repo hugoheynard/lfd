@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import type { CaptureLeadPayload } from '@lfd/contracts';
+import type { CaptureLeadPayload } from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldInputComponent,

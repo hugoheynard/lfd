@@ -22,7 +22,7 @@ import type {
   CollectionTestDebtorsView,
   CollectionTestView,
   CollectionTestsView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { sha256Of } from "../src/lafoliecoffee/accounting/domain/services/collection-batch-file.js";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { Clock } from "../src/platform/time/clock.js";

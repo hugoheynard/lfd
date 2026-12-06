@@ -1,9 +1,8 @@
+import { type ProductAudienceCounterView, type ProductAudienceEvent } from "@lfd/contracts";
 import {
   COMPUTED_SUGGESTION_RESULT_KINDS,
   type ComputedSuggestionResultKind,
-  type ProductAudienceCounterView,
-  type ProductAudienceEvent,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import type { SuggestionDayAdds } from "../../domain/services/suggestion-attribution.js";
 

@@ -1,4 +1,4 @@
-import type { DeliveryLoadingPlanView, LoadDeliveryBinPayload } from '@lfd/contracts';
+import type { DeliveryLoadingPlanView, LoadDeliveryBinPayload } from '@lfd/backoffice-contracts';
 
 import { planBinKey } from './delivery-loading-plan';
 import type { BinLocation, NextBin } from './delivery-loading-rows';

@@ -1,4 +1,8 @@
-import type { DayOrderMixRow, DayOrderMixView, OrderAudienceCounts } from "@lfd/contracts";
+import type {
+  DayOrderMixRow,
+  DayOrderMixView,
+  OrderAudienceCounts,
+} from "@lfd/backoffice-contracts";
 
 import type { DayOrderMixEntry } from "../ports/day-order-mix.reader.js";
 

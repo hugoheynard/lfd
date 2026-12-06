@@ -1,4 +1,4 @@
-import { STAFF_RESOURCE_LABELS } from '@lfd/contracts';
+import { STAFF_RESOURCE_LABELS } from '@lfd/backoffice-contracts';
 
 import { domain, type ValueFamily } from './value-domain';
 

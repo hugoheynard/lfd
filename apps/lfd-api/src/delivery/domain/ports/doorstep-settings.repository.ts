@@ -1,4 +1,4 @@
-import type { DoorstepRule } from "@lfd/contracts";
+import type { DoorstepRule } from "@lfd/backoffice-contracts";
 
 import type { DeliveryAuthor } from "../entities/departure-choice.js";
 

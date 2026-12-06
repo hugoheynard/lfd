@@ -14,11 +14,11 @@
  *
  * Doublée : la signature du jeton (le jeton EST le `sub`).
  */
+import type { CreatedIdResponse } from "@lfd/contracts";
 import type {
-  CreatedIdResponse,
   SubstitutionDraftResponse,
   SubstitutionDraftSavedView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import {
   approve,

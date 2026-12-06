@@ -1,4 +1,4 @@
-import type { FunctionSheetUploaded } from "@lfd/contracts";
+import type { FunctionSheetUploaded } from "@lfd/backoffice-contracts";
 import {
   Controller,
   Delete,

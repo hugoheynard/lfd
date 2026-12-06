@@ -1,6 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 
-import type { StaffNotificationView } from '@lfd/contracts';
+import type { StaffNotificationView } from '@lfd/backoffice-contracts';
 
 import { PermissionsStore } from '../../auth/permissions.store';
 import { VersionWatcher } from '../version/version-watcher';

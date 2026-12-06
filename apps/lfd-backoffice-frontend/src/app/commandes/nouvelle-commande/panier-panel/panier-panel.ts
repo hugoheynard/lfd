@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, input, type Signal } from '@angular/core';
 import { FoldPanelHeaderComponent, FoldPanelRef, type FoldPanelDefaults } from 'fold-ng';
 import type {
-  AdminOrderEstimateView,
   BudgetCommitmentRequirementsView,
   CustomerAudience,
   DeliveryAddressView,
@@ -9,6 +8,7 @@ import type {
   DeliveryZoneView,
   PickupAddressView,
 } from '@lfd/contracts';
+import type { AdminOrderEstimateView } from '@lfd/backoffice-contracts';
 
 import type { CartStore } from '../cart.store';
 import type { DraftStore } from '../draft.store';

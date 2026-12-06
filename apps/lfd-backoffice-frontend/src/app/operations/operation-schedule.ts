@@ -1,5 +1,5 @@
 import { instantToLocal, localToInstant, weekdayOf } from '@lfd/contracts';
-import type { RescheduleCommerceOperationPayload } from '@lfd/contracts';
+import type { RescheduleCommerceOperationPayload } from '@lfd/backoffice-contracts';
 
 /**
  * **Les cinq dates d'une opération, telles qu'on les saisit** — en heure de

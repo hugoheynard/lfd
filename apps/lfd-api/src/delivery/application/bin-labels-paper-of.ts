@@ -1,4 +1,4 @@
-import type { DeliveryBinView, DeliveryOrderRoundPlaceView } from "@lfd/contracts";
+import type { DeliveryBinView, DeliveryOrderRoundPlaceView } from "@lfd/backoffice-contracts";
 
 import { BinLabelsNothingToPrintError } from "../domain/errors/delivery-bin-label-errors.js";
 import type { BinLabelSheet, BinLabelsPaper } from "../domain/services/bin-labels-pdf.js";

@@ -7,7 +7,7 @@ import type {
   StaffUserView,
   UpdateStaffRolePayload,
   UpdateStaffUserPayload,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { StaffRolesService } from '../admin/roles/staff-roles.service';

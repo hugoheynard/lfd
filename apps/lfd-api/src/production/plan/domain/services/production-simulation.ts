@@ -1,4 +1,4 @@
-import type { ProductionGrouping, WorkshopGroupKind } from "@lfd/contracts";
+import type { ProductionGrouping, WorkshopGroupKind } from "@lfd/backoffice-contracts";
 
 import type { ProductionLineSnapshot, ProductionOrderSnapshot } from "../../../day/index.js";
 import { groupingOf, type GroupingSource } from "../../../shared/print/index.js";

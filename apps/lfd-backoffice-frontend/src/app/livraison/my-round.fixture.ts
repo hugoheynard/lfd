@@ -2,7 +2,7 @@ import type {
   MyDeliveryRoundView,
   MyDeliverySheetLineView,
   MyDeliveryStopView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 /** Un arrêt de « Ma tournée », complet, dont on ne précise que ce qui compte au test. */
 export function myStopOf(overrides: Partial<MyDeliveryStopView> = {}): MyDeliveryStopView {

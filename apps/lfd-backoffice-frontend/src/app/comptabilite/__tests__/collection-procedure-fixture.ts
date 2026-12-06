@@ -3,7 +3,7 @@ import type {
   CollectionProcedureInvoicesView,
   CollectionProcedureRowView,
   CollectionProcedureView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 /**
  * Une lecture d'état de la procédure (S1), telle que le serveur la rend :

@@ -9,7 +9,7 @@ import type {
   AccountBankExportCreatedView,
   CollectionProcedureView,
   MandateBankExportCreatedView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { daysAgo, jsonBody } from "./e2e-harness.js";
 import {
   ctx,

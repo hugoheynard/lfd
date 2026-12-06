@@ -1,9 +1,6 @@
 import { declareExperimentalWebMcpTool } from '@angular/core';
-import type {
-  StaffSuggestionAlertsView,
-  StaffSuggestionChoicesView,
-  StaffSuggestionRuleView,
-} from '@lfd/contracts';
+import type { StaffSuggestionChoicesView, StaffSuggestionRuleView } from '@lfd/contracts';
+import type { StaffSuggestionAlertsView } from '@lfd/backoffice-contracts';
 
 import type { StaffSuggestionsService } from '../suggestions/staff-suggestions.service';
 import { ALERT_BADGES, alertLines } from '../suggestions/suggestion-alerts';

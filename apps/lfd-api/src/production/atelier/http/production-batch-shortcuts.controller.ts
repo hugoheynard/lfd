@@ -1,11 +1,11 @@
+import { type CreatedIdResponse } from "@lfd/contracts";
 import {
   type BatchShortcutsSettingsView,
   type CreateBatchShortcutPayload,
-  type CreatedIdResponse,
   type UpdateBatchShortcutPayload,
   createBatchShortcutPayloadSchema,
   updateBatchShortcutPayloadSchema,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, Param, Post, Put } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

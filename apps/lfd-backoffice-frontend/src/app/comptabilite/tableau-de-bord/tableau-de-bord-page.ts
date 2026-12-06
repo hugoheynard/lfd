@@ -1,12 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import type { CustomerPortfolioView, LegalEntityView } from '@lfd/contracts';
 import type {
   BillingRhythmsCalendarView,
   CatalogSummaryView,
   CollectionPreviewView,
-  CustomerPortfolioView,
-  LegalEntityView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { NEW_CUSTOMER_WINDOW_DAYS } from '@lfd/contracts';
 import {
   FoldBadgeComponent,

@@ -2,10 +2,9 @@ import {
   addMinutes,
   localToInstant,
   type FulfillmentMethod,
-  type LatenessRule,
   type OrderStatus,
-  type SupervisionStage,
 } from "@lfd/contracts";
+import { type LatenessRule, type SupervisionStage } from "@lfd/backoffice-contracts";
 
 import type { SupervisedOrder } from "../ports/day-supervision.reader.js";
 import type { HandoverQueueWindow } from "../ports/order.reader.js";

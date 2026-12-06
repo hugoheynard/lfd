@@ -3,7 +3,7 @@ import type {
   PurchaseBinCandidateView,
   PurchaseTablePayload,
   PurchaseVehicleCandidateView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { InvalidBinGapError } from "../../../domain/errors/delivery-floor-errors.js";
 import {

@@ -1,4 +1,4 @@
-import type { SitePaletteEntryView } from '@lfd/contracts';
+import type { SitePaletteEntryView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { fulfillmentModeOf } from './fulfillment-mode';

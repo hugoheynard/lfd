@@ -1,4 +1,4 @@
-import type { StaffSuggestionRuleAlert } from '@lfd/contracts';
+import type { StaffSuggestionRuleAlert } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { ALERT_BADGES, alertFilterOf, alertLines } from '../suggestion-alerts';

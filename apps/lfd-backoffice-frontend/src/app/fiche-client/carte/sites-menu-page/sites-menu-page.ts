@@ -7,7 +7,8 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import type { PrincipalSitesMenuView, PublishedCatalogView } from '@lfd/contracts';
+import type { PrincipalSitesMenuView } from '@lfd/contracts';
+import type { PublishedCatalogView } from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,

@@ -7,12 +7,8 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import type {
-  PublishedCatalogView,
-  SiteMenuState,
-  SubAccountMenuBody,
-  SubAccountMenuView,
-} from '@lfd/contracts';
+import type { SiteMenuState, SubAccountMenuBody, SubAccountMenuView } from '@lfd/contracts';
+import type { PublishedCatalogView } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,

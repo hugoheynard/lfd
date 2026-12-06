@@ -1,4 +1,4 @@
-import type { AlertDelivery, AlertRule, AlertThresholdTier } from '@lfd/contracts';
+import type { AlertDelivery, AlertRule, AlertThresholdTier } from '@lfd/backoffice-contracts';
 
 /**
  * Une règle **résumée en quelques lignes lisibles** — ce que la fiche d'un compte

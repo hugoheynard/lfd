@@ -1,4 +1,4 @@
-import { roleGrantsSchema, toRoleGrants, type RoleGrants } from "@lfd/contracts";
+import { roleGrantsSchema, toRoleGrants, type RoleGrants } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";

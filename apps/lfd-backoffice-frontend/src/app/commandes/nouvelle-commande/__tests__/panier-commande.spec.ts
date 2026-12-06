@@ -1,9 +1,6 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import type {
-  AdminOrderEstimateView,
-  DeliveryAvailabilityView,
-  StaffPermission,
-} from '@lfd/contracts';
+import type { DeliveryAvailabilityView } from '@lfd/contracts';
+import type { AdminOrderEstimateView, StaffPermission } from '@lfd/backoffice-contracts';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { PermissionsStore } from '../../../auth/permissions.store';

@@ -2,7 +2,11 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
-import type { GrowthStatsView, OrderMetricsView, TerminationStatsView } from '@lfd/contracts';
+import type {
+  GrowthStatsView,
+  OrderMetricsView,
+  TerminationStatsView,
+} from '@lfd/backoffice-contracts';
 
 import { B2B_API_BASE } from '../../api/api-config';
 

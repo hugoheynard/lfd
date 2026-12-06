@@ -1,4 +1,4 @@
-import type { StaffRoleView } from "@lfd/contracts";
+import type { StaffRoleView } from "@lfd/backoffice-contracts";
 
 /**
  * Port de **lecture** des rôles — ce que l'écran consomme.

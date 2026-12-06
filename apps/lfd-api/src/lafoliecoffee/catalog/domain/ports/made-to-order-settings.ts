@@ -1,4 +1,4 @@
-import type { ReservedVisibility } from "@lfd/contracts";
+import type { ReservedVisibility } from "@lfd/backoffice-contracts";
 
 /**
  * Port d'**écriture** de la visibilité d'un article réservé (plan

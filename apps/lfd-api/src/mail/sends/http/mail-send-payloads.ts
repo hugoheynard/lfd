@@ -4,7 +4,7 @@ import {
   MAIL_SEND_SCOPES,
   MAIL_SEND_SPACES,
   MAIL_SEND_STATES,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { z } from "zod";
 
 /** La page par défaut, et la plus grande admise. */

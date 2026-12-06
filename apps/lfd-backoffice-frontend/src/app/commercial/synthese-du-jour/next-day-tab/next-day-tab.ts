@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import type { DayOrderMixView } from '@lfd/contracts';
+import type { DayOrderMixView } from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldDataTableCellDirective,

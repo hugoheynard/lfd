@@ -1,4 +1,4 @@
-import type { JournalFactType } from "@lfd/contracts/journal-facts";
+import type { JournalFactType } from "@lfd/backoffice-contracts/journal-facts";
 
 /**
  * Les faits du **dépôt sur Chorus Pro**, sous le sujet `invoice`. Les valeurs

@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import type { AdminOrderRow, SitePaletteEntryView } from '@lfd/contracts';
+import type { AdminOrderRow } from '@lfd/contracts';
+import type { SitePaletteEntryView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { OrdersTable } from './orders-table';

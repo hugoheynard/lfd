@@ -4,7 +4,7 @@ import {
   type ComputedSuggestionResultKind,
   type StaffSuggestionResultPeriod,
   type StaffSuggestionResultRow,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import type { FoldViewToggleOption } from 'fold-ng';
 
 /** 7, 30 ou 90 jours — le libellé du sélecteur de période. */

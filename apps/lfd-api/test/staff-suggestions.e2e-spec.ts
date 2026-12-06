@@ -14,10 +14,10 @@
 import type {
   StaffSuggestionCountersView,
   StaffSuggestionOrderView,
-  StaffSuggestionResultsView,
   StaffSuggestionRulePayload,
   StaffSuggestionRuleView,
 } from "@lfd/contracts";
+import type { StaffSuggestionResultsView } from "@lfd/backoffice-contracts";
 
 import request from "supertest";
 

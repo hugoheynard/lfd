@@ -4,13 +4,15 @@ import type {
   CreatedIdResponse,
   MercurialesAcceptingPromotionView,
   PickupAddressView,
+} from '@lfd/contracts';
+import type {
   SitePaletteView,
   PromotionDecimalsView,
   PromotionListView,
   PromotionsSourceView,
   PromotionTermsPayload,
   PromotionView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { firstValueFrom } from 'rxjs';
 
 import { B2B_API_BASE } from '../api/api-config';

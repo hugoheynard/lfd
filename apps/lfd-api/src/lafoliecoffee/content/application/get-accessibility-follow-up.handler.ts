@@ -1,4 +1,4 @@
-import type { AccessibilityFollowUpView } from "@lfd/contracts";
+import type { AccessibilityFollowUpView } from "@lfd/shop-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { AccessibilityFollowUpReader } from "../domain/accessibility-follow-up.reader.js";

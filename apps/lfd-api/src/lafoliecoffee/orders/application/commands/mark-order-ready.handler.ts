@@ -1,4 +1,4 @@
-import type { OrderPackingView } from "@lfd/contracts";
+import type { OrderPackingView } from "@lfd/backoffice-contracts";
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { AfterCommit } from "../../../../platform/database/after-commit.js";

@@ -17,7 +17,7 @@ import type {
   DevScenarioView,
   DevSeedOrdersOnlyReport,
   StaffNote,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { bootstrapE2e, daysAgo, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { ADMIN_VERIFIER_OVERRIDE, admin } from "./delivery-rounds-scene.js";

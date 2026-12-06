@@ -6,7 +6,7 @@
  * Tour manager ne voile rien. Le mur des droits : `delivery_rounds:read`
  * lit, un autre droit 403.
  */
-import type { RoadRoutingReadinessView } from "@lfd/contracts";
+import type { RoadRoutingReadinessView } from "@lfd/backoffice-contracts";
 
 import { staffWithRole } from "./delivery-driver-scene.js";
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";

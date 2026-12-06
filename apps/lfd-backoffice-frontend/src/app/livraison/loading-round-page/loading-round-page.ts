@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import type { DeliveryLoadingRoundView } from '@lfd/contracts';
+import type { DeliveryLoadingRoundView } from '@lfd/backoffice-contracts';
 import { FoldBreadcrumbComponent, type FoldBreadcrumbItem, FoldPageLayoutComponent } from 'fold-ng';
 
 import { PermissionsStore } from '../../auth/permissions.store';

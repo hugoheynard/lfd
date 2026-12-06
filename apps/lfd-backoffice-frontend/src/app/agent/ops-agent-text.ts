@@ -8,7 +8,7 @@ import type {
   TrafficWindow,
 } from '@lfd/ops-contract';
 import { errorRate } from '@lfd/ops-contract';
-import type { DeadLettersView } from '@lfd/contracts';
+import type { DeadLettersView } from '@lfd/backoffice-contracts';
 
 import { REASON_LABEL } from '../ops/reason-label';
 

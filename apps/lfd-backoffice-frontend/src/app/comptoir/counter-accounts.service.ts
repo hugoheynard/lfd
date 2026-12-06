@@ -2,7 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
-import type { CreatedIdResponse, OpenCounterAccountPayload } from '@lfd/contracts';
+import type { CreatedIdResponse } from '@lfd/contracts';
+import type { OpenCounterAccountPayload } from '@lfd/backoffice-contracts';
 
 import { B2B_API_BASE } from '../api/api-config';
 import { intentOptions } from '../shared/gesture-intents';

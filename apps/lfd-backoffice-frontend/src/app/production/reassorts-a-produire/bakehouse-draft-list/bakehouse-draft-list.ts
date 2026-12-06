@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import type { BakehouseResupplyDraftView } from '@lfd/contracts';
+import type { BakehouseResupplyDraftView } from '@lfd/backoffice-contracts';
 import { FoldButtonComponent, FoldInlineConfirmComponent } from 'fold-ng';
 
 /** Les mots des deux visées, comme sur les boutons de la carte. */

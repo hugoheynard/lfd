@@ -1,4 +1,5 @@
-import { addDays, CALENDAR_MONTH_PATTERN, instantToLocal, localToInstant } from "@lfd/contracts";
+import { addDays, instantToLocal, localToInstant } from "@lfd/contracts";
+import { CALENDAR_MONTH_PATTERN } from "@lfd/backoffice-contracts";
 
 import {
   BillingCycleBoundaryError,

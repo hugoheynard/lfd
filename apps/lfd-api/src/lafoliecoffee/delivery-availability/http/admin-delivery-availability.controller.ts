@@ -1,8 +1,8 @@
+import { type DeliveryAvailabilityView } from "@lfd/contracts";
 import {
   type DeliveryAvailabilityPatch,
   deliveryAvailabilityPatchSchema,
-  type DeliveryAvailabilityView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, HttpStatus, Patch } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

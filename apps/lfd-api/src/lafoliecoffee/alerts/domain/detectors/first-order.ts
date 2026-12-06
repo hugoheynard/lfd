@@ -1,4 +1,4 @@
-import type { AlertFinding, FirstOrderParams } from "@lfd/contracts";
+import type { AlertFinding, FirstOrderParams } from "@lfd/backoffice-contracts";
 
 import type { AlertEvaluationContext } from "./context.js";
 

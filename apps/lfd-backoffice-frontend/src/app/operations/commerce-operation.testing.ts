@@ -1,4 +1,4 @@
-import type { CommerceOperationView } from '@lfd/contracts';
+import type { CommerceOperationView } from '@lfd/backoffice-contracts';
 
 /**
  * Une opération du commerce pour les specs de l'écran — les dates n'y sont

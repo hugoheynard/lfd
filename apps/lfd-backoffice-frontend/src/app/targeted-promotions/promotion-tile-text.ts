@@ -2,7 +2,7 @@ import type {
   PromotionEffectKindValue,
   PromotionTermsPayload,
   PromotionView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 /**
  * **Le texte d'une promotion sur les vignettes, côté écran**

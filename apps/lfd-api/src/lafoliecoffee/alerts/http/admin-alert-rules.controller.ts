@@ -3,7 +3,7 @@ import {
   type AlertRuleView,
   type SaveAlertRulePayload,
   saveAlertRulePayloadSchema,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, HttpStatus, Put } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

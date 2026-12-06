@@ -3,8 +3,8 @@ import {
   STAFF_ROLE_LABELS,
   staffRoleSchema,
   type StaffOverride,
-} from "@lfd/contracts";
-import { checkJournalFact } from "@lfd/contracts/journal-facts";
+} from "@lfd/backoffice-contracts";
+import { checkJournalFact } from "@lfd/backoffice-contracts/journal-facts";
 
 import type { OverrideDiff } from "../override-diff.js";
 import {

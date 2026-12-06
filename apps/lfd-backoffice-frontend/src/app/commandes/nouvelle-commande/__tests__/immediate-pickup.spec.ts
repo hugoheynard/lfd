@@ -1,4 +1,5 @@
-import type { PickupSlot, ResupplyReceiptLineView } from '@lfd/contracts';
+import type { PickupSlot } from '@lfd/contracts';
+import type { ResupplyReceiptLineView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import {

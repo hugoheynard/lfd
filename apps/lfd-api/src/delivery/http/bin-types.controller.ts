@@ -1,9 +1,9 @@
+import { type CreatedIdResponse } from "@lfd/contracts";
 import {
   type BinTypePayload,
   binTypePayloadSchema,
   type BinTypesView,
-  type CreatedIdResponse,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Put } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

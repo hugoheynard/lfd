@@ -1,4 +1,4 @@
-import type { OrderMetricsView } from '@lfd/contracts';
+import type { OrderMetricsView } from '@lfd/backoffice-contracts';
 
 /**
  * **L'allure du mois** — le chiffre d'affaires cumulé depuis le 1er, contre le

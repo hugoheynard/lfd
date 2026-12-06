@@ -1,4 +1,4 @@
-import type { ResupplyProductionDayView, ResupplyTarget } from '@lfd/contracts';
+import type { ResupplyProductionDayView, ResupplyTarget } from '@lfd/backoffice-contracts';
 
 import { resupplyLinesAmountLabel } from '../../../shared/resupply-labels';
 

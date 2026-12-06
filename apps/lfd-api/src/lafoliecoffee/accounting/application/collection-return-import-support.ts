@@ -1,4 +1,4 @@
-import type { ImportedReturnStatusView } from "@lfd/contracts";
+import type { ImportedReturnStatusView } from "@lfd/backoffice-contracts";
 
 import { AppError } from "../../../platform/shared/errors/app-error.js";
 import { CollectionReturn, type ReturnableLine } from "../domain/entities/collection-return.js";

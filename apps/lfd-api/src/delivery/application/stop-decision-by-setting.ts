@@ -1,4 +1,4 @@
-import type { StopDecisionOutcome } from "@lfd/contracts";
+import type { StopDecisionOutcome } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import type { JournaledEvent } from "../../platform/journal/journal-fact.js";

@@ -1,13 +1,12 @@
 import {
   adminOrderRevisionPayloadSchema,
   type AdminOrderRevisionPayload,
-  type OrderRevisionEntryView,
   orderRevisionQuotePayloadSchema,
   type OrderRevisedResponse,
   type OrderRevisionQuotePayload,
   type OrderRevisionQuoteView,
-  type StaffPermission,
 } from "@lfd/contracts";
+import { type OrderRevisionEntryView, type StaffPermission } from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

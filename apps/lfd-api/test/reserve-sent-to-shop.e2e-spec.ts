@@ -7,11 +7,11 @@
  * ; le compte du four intact ; aucun réassort proposé au fournil ; la
  * réception au comptoir sans lancement ; le droit `production_resupply:write`.
  */
+import { localToInstant } from "@lfd/contracts";
 import {
-  localToInstant,
   type ResupplyProductionDayView,
   type ResupplyReceiptView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import type request from "supertest";
 
 import { Clock } from "../src/platform/time/clock.js";

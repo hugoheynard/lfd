@@ -1,4 +1,4 @@
-import { POINTAGE_MAX_ORDERS } from "@lfd/contracts";
+import { POINTAGE_MAX_ORDERS } from "@lfd/backoffice-contracts";
 
 import type { BillingFollow } from "../../../domain/ports/statement-billing.reader.js";
 import { billedPayerOf } from "../../../domain/services/billed-payer.js";

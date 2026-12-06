@@ -1,4 +1,4 @@
-import type { SavedResupplyTemplateResponse } from "@lfd/contracts";
+import type { SavedResupplyTemplateResponse } from "@lfd/backoffice-contracts";
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { Clock } from "../../../platform/time/clock.js";

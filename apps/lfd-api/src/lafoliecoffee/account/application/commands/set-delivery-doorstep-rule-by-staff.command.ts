@@ -1,4 +1,4 @@
-import type { DoorstepRule } from "@lfd/contracts";
+import type { DoorstepRule } from "@lfd/backoffice-contracts";
 
 /**
  * Redéfinit sur une adresse — ou rend au réglage global (`null`) — la

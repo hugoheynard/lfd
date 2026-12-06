@@ -1,9 +1,9 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import type { CreatedIdResponse } from '@lfd/contracts';
 import type {
   BatchCollectionReturnsView,
   CollectionProcedureReturnsView,
-  CreatedIdResponse,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { BankReturnChecksService } from '../../bank-return-checks.service';

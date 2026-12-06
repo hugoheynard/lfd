@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import type { WorkshopShortcutView } from '@lfd/contracts';
+import type { WorkshopShortcutView } from '@lfd/backoffice-contracts';
 
 import { BatchShortcutsService } from '../../batch-shortcuts.service';
 

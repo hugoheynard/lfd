@@ -1,8 +1,8 @@
+import { localToInstant } from "@lfd/contracts";
 import {
-  localToInstant,
   type AdminOrderEstimateView,
   type CounterParticularPlacedOrderResponse,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { jsonBody, serviceDay } from "../e2e-harness.js";
 import { createUser } from "../factories.js";

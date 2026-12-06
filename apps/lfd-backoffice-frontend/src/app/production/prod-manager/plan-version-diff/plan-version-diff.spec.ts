@@ -1,5 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import type { PlanVersionDiffView, PlanVersionMarkView, PlanVersionView } from '@lfd/contracts';
+import type {
+  PlanVersionDiffView,
+  PlanVersionMarkView,
+  PlanVersionView,
+} from '@lfd/backoffice-contracts';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { PlanVersionDiff } from './plan-version-diff';

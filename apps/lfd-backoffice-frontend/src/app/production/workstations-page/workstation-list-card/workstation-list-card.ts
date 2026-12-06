@@ -15,7 +15,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import type { WorkstationProductView, WorkstationView } from '@lfd/contracts';
+import type { WorkstationProductView, WorkstationView } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,

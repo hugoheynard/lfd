@@ -3,7 +3,7 @@ import {
   STAFF_RESOURCE_LABELS,
   staffResourceSchema,
   type RoleGrant,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 /** Les domaines ouverts à un niveau donné, dans l'ordre du catalogue. */
 export interface GrantGroup {

@@ -1,4 +1,4 @@
-import { type AddressDoorstepRuleView, doorstepRuleSchema } from "@lfd/contracts";
+import { type AddressDoorstepRuleView, doorstepRuleSchema } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { AddressKind } from "../../../platform/database/client/client.js";

@@ -1,4 +1,4 @@
-import type { SetBinCapacityPayload } from "@lfd/contracts";
+import type { SetBinCapacityPayload } from "@lfd/backoffice-contracts";
 
 /** Poser (`units`) ou retirer (`null`) UNE contenance de la grille. */
 export class SetBinCapacityCommand {

@@ -3,7 +3,7 @@ import type {
   DeliveryRoutingSettingsPayload,
   DeliverySimulationView,
   SimulatedRoundView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import {
   FoldBadgeComponent,
   FoldCalloutComponent,

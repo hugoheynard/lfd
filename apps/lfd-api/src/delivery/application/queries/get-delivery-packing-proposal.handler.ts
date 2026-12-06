@@ -3,7 +3,7 @@ import type {
   BinTypeView,
   DeliveryPackingLineView,
   DeliveryPackingProposalView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import {

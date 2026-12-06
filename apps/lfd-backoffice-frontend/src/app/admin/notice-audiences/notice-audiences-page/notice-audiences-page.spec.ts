@@ -5,7 +5,7 @@ import type {
   StaffNoticeAudienceView,
   StaffNoticeAudiencesView,
   StaffPermission,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { B2B_API_BASE } from '../../../api/api-config';

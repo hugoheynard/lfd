@@ -21,7 +21,7 @@ import type {
   CycleStatementOrderView,
   CycleStatementView,
   StatementCyclesView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { StatementMonth } from "../src/lafoliecoffee/accounting/domain/value-objects/statement-month.js";
 import { CardProviders } from "../src/payment/card/domain/ports/card-providers.js";

@@ -1,5 +1,5 @@
-import type { AddressPointKind } from "@lfd/contracts";
-import type { JournalFactType } from "@lfd/contracts/journal-facts";
+import type { AddressPointKind } from "@lfd/backoffice-contracts";
+import type { JournalFactType } from "@lfd/backoffice-contracts/journal-facts";
 
 import type { JournalFact, JournaledEvent } from "../../../../platform/journal/journal-fact.js";
 import { ACCOUNT_FACTS } from "./account-facts.js";

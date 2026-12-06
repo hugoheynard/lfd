@@ -1,4 +1,4 @@
-import type { DeadLettersView } from "@lfd/contracts";
+import type { DeadLettersView } from "@lfd/backoffice-contracts";
 
 /** Combien de messages morts une lecture rend au plus — l'écran n'en montre pas plus. */
 export const DEAD_LETTERS_LIMIT = 100;

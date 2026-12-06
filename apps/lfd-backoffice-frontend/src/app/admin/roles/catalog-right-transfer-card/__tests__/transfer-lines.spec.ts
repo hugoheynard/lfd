@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { CatalogRightTransferView } from '@lfd/contracts';
+import type { CatalogRightTransferView } from '@lfd/backoffice-contracts';
 
 import { pendingCount, transferLines } from '../transfer-lines';
 

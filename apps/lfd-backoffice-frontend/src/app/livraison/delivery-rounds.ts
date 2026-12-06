@@ -1,3 +1,4 @@
+import type { HandoverQueueWindowView } from '@lfd/contracts';
 import type {
   DeliveryRoundOrderRef,
   DeliveryRoundStopSignal,
@@ -6,9 +7,8 @@ import type {
   DeliveryRoundsDayView,
   DeliveryRunSheetStopView,
   DeliveryRunSheetView,
-  HandoverQueueWindowView,
   VehicleView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { fulfillmentWindowLabel } from '../shared/window-label';
 import { parisDayOf } from './run-sheet';

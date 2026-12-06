@@ -3,7 +3,7 @@ import {
   JOURNAL_UNITS,
   journalPayloadShapes,
   type JournalUnit,
-} from '@lfd/contracts/journal-facts';
+} from '@lfd/backoffice-contracts/journal-facts';
 
 /**
  * **Ce que le moteur de phrases lit d'un schéma de charge** — sa forme, ses

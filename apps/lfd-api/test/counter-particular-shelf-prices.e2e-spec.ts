@@ -10,7 +10,8 @@
  * pros n'y paraît : ni l'article réservé à une société, ni la promotion des
  * pros. Les fenêtres sont relatives (`daysAgo`, dans les termes de promotion).
  */
-import type { CustomerShelfPricesView, RoleGrant, ShopCatalogueView } from "@lfd/contracts";
+import type { ShopCatalogueView } from "@lfd/contracts";
+import type { CustomerShelfPricesView, RoleGrant } from "@lfd/backoffice-contracts";
 
 import { PricingMaterialsCache } from "../src/lafoliecoffee/pricing/infrastructure/pricing-materials.cache.js";
 import { CompanyStatus, CustomerRole } from "../src/platform/database/client/client.js";

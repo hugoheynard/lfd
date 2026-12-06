@@ -1,6 +1,6 @@
 import { inject, Injectable, signal } from '@angular/core';
 
-import type { WorkshopBatch, WorkshopLine } from '@lfd/contracts';
+import type { WorkshopBatch, WorkshopLine } from '@lfd/backoffice-contracts';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { GestureFeedback } from '../../../shared/gesture-feedback/gesture-feedback';

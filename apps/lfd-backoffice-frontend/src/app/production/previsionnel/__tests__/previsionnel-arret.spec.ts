@@ -4,7 +4,7 @@ import type {
   ProductionForecastView,
   ProductionPlanClosure,
   StaffPermission,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { WorkstationsService } from '../../workstations.service';

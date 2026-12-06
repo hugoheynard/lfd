@@ -1,11 +1,11 @@
 import { catalogRootShelves } from '@lfd/b2b-ui/catalog';
+import { type CatalogItemView } from '@lfd/contracts';
 import {
   SHELF_LABEL_OFF_CATALOG,
   SHELF_LABEL_UNKNOWN,
-  type CatalogItemView,
   type ProductionGroupingEntryView,
   type ProductionGroupingView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 /**
  * Le rangement que le serveur rend en **mode boutique** pour ces SKU, à partir

@@ -1,4 +1,4 @@
-import type { CounterSettingsView } from "@lfd/contracts";
+import type { CounterSettingsView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { CounterSites } from "../domain/counter-sites.js";

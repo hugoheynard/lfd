@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import type { ActivityPageView } from '@lfd/contracts';
+import type { ActivityPageView } from '@lfd/backoffice-contracts';
 
 import {
   FoldBadgeComponent,

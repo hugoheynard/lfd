@@ -1,4 +1,4 @@
-import type { PortfolioPulse } from "@lfd/contracts";
+import type { PortfolioPulse } from "@lfd/backoffice-contracts";
 
 /**
  * La **bande de stabilité** : en dessous, on ne bouge pas, on respire.

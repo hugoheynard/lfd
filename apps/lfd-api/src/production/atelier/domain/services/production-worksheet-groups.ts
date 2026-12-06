@@ -1,4 +1,5 @@
-import type { CatalogFamilyView, WorkshopGroupKind, WorkshopLineRole } from "@lfd/contracts";
+import type { CatalogFamilyView } from "@lfd/contracts";
+import type { WorkshopGroupKind, WorkshopLineRole } from "@lfd/backoffice-contracts";
 
 import { linePieces } from "../../../shared/print/index.js";
 import {

@@ -18,7 +18,6 @@ import {
   ITEM_LIMIT_OVERRIDE_REASON_MAX_LENGTH,
   type AdminOrderView,
   type CatalogItemView,
-  type CustomerShelfPricesView,
   type CustomerSkuStat,
   type DeliveryAddressView,
   type DeliveryAvailabilityView,
@@ -28,6 +27,7 @@ import {
   type OrderRevisionQuoteView,
   type PickupAddressView,
 } from '@lfd/contracts';
+import { type CustomerShelfPricesView } from '@lfd/backoffice-contracts';
 import { CartRow } from '@lfd/b2b-ui/cart';
 import { formatCents } from '@lfd/b2b-ui/order';
 import { httpErrorCode, httpErrorMessage } from '@lfd/endpoints';

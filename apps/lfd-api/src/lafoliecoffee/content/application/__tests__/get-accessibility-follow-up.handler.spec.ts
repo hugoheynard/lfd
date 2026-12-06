@@ -1,4 +1,4 @@
-import type { AccessibilityFollowUpView } from "@lfd/contracts";
+import type { AccessibilityFollowUpView } from "@lfd/shop-contracts";
 
 import { AccessibilityFollowUpReader } from "../../domain/accessibility-follow-up.reader.js";
 import { GetAccessibilityFollowUpHandler } from "../get-accessibility-follow-up.handler.js";

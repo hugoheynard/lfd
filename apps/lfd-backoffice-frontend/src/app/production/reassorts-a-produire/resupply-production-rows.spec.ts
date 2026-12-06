@@ -2,7 +2,7 @@ import type {
   LiveStockAlertsView,
   ResupplyProductionDayView,
   SiteResupplyView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { resupplyPoints, resupplyProductionRows } from './resupply-production-rows';

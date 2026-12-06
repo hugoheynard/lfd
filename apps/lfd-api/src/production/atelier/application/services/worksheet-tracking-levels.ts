@@ -1,4 +1,4 @@
-import type { ProductionTrackingLevel } from "@lfd/contracts";
+import type { ProductionTrackingLevel } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import type { ServiceDay } from "../../../day/index.js";

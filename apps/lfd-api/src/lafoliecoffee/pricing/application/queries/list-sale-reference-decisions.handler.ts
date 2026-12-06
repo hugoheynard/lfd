@@ -1,5 +1,5 @@
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
-import type { SaleReferenceDecisionView } from "@lfd/contracts";
+import type { SaleReferenceDecisionView } from "@lfd/backoffice-contracts";
 
 import { Clock } from "../../../../platform/time/clock.js";
 import { PricedCompanyNamer } from "../../domain/ports/priced-company-namer.js";

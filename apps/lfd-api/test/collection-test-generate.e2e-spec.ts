@@ -8,7 +8,7 @@ import type {
   CollectionTestCreatedView,
   CollectionTestDebtorsView,
   CollectionTestsView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { instantToLocal } from "@lfd/contracts";
 import { LOOKALIKE_WINDOW_DAYS } from "../src/lafoliecoffee/accounting/domain/services/collection-test-lookalike.js";
 import { TEST_COLLECTION_MIN_BUSINESS_DAYS } from "../src/lafoliecoffee/accounting/domain/services/collection-test-file.js";

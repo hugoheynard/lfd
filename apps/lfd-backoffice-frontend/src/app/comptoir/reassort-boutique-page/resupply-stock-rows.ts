@@ -1,14 +1,13 @@
 import { searchProducts, type ProductSearchKeys } from '@lfd/b2b-ui/search';
+import type { CatalogFamilyView, OrderSaleUnit } from '@lfd/contracts';
 import type {
-  CatalogFamilyView,
-  OrderSaleUnit,
   ResupplyArticleView,
   ResupplyReceiptLineView,
   ResupplyTarget,
   SiteResupplyDraftView,
   StockAlertLevel,
   UnorderedReceiptLineView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { onShelf } from '../resupply-shelves/resupply-shelves';
 

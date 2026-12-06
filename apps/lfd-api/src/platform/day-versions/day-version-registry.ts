@@ -1,4 +1,4 @@
-import { DAY_JOURNALS, type DayJournal } from "@lfd/contracts";
+import { DAY_JOURNALS, type DayJournal } from "@lfd/backoffice-contracts";
 
 import { TechnicalError } from "../shared/errors/app-error.js";
 import type { DaySubjectVersion } from "./day-content-tag.js";

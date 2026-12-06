@@ -1,4 +1,4 @@
-import type { DeliveryDayAddressOrder } from "@lfd/contracts";
+import type { DeliveryDayAddressOrder } from "@lfd/backoffice-contracts";
 
 /**
  * **Les livraisons d'un jour, vues du carnet** — ce que la livraison DÉCLARE et

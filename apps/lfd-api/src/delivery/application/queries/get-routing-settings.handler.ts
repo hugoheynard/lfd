@@ -1,4 +1,4 @@
-import type { DeliveryRoutingSettingsView } from "@lfd/contracts";
+import type { DeliveryRoutingSettingsView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { RoutingSettingsReader } from "../../domain/ports/routing-settings.reader.js";

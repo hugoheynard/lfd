@@ -1,12 +1,11 @@
+import { type IssuedInvoiceView, type IssuedInvoicesView } from "@lfd/contracts";
 import {
   invoiceRecapArchiveQuerySchema,
   invoiceRecapQuerySchema,
   type InvoiceRecapArchiveQuery,
   type InvoiceRecapQuery,
   type InvoiceRecapView,
-  type IssuedInvoiceView,
-  type IssuedInvoicesView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import {
   Controller,
   Get,

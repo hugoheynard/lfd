@@ -1,4 +1,5 @@
-import type { DeliveryStopOrderState, GpsPoint, MyDeliveryRoundView } from "@lfd/contracts";
+import type { DeliveryStopOrderState, GpsPoint } from "@lfd/contracts";
+import type { MyDeliveryRoundView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import {

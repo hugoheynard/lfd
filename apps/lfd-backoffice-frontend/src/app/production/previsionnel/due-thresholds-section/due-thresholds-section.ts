@@ -7,7 +7,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import type { DueThresholdView, ProductionDueThresholdsView } from '@lfd/contracts';
+import type { DueThresholdView, ProductionDueThresholdsView } from '@lfd/backoffice-contracts';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,

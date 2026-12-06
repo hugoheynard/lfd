@@ -1,5 +1,5 @@
 import { declareExperimentalWebMcpTool, inject } from '@angular/core';
-import type { StaffRoleView, StaffUserView } from '@lfd/contracts';
+import type { StaffRoleView, StaffUserView } from '@lfd/backoffice-contracts';
 
 import { StaffRolesService } from '../admin/roles/staff-roles.service';
 import { StaffUsersService } from '../admin/staff-users/staff-users.service';

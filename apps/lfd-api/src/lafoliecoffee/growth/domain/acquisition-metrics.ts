@@ -1,4 +1,4 @@
-import type { AcquisitionMetricsView } from "@lfd/contracts";
+import type { AcquisitionMetricsView } from "@lfd/backoffice-contracts";
 
 import { ACTIVITY_TYPES } from "./activity-event.js";
 import { dayKey } from "./growth-stats.js";

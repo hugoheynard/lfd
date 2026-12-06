@@ -5,9 +5,8 @@ import type {
   OpenedPackingContainer,
   PackingSheet,
   ProductionPackingView,
-  ProductionWorksheetView,
-  WorkshopLine,
 } from "@lfd/contracts";
+import type { ProductionWorksheetView, WorkshopLine } from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { CardProviders } from "../src/payment/card/domain/ports/card-providers.js";

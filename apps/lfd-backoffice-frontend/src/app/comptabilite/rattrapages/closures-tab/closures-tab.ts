@@ -10,18 +10,17 @@ import {
   untracked,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { addDays, type LegalEntityView } from '@lfd/contracts';
 import {
   POINTAGE_MAX_CLOSURES,
-  addDays,
   POINTAGE_NOTE_MAX,
-  type LegalEntityView,
   type PointageClosureGroupView,
   type PointageClosuresView,
   type PointageClosureView,
   type PointageHoldView,
   type PointageOfferedOrderView,
   type PointageOrderView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldBadgeComponent,

@@ -1,10 +1,10 @@
+import { type OrderPreflightWarning } from "@lfd/shop-contracts";
 import {
   ALERT_KINDS,
   type AlertFinding,
   type AlertKind,
   type AlertRule,
-  type OrderPreflightWarning,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { type SaleUnit, weightLabel } from "@lfd/money";
 

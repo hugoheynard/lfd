@@ -10,7 +10,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { DELIVERY_PROOF_PERMISSION, type OrderHandoverProofView } from '@lfd/contracts';
+import { DELIVERY_PROOF_PERMISSION, type OrderHandoverProofView } from '@lfd/backoffice-contracts';
 import { FoldCalloutComponent, FoldFieldComponent, FoldFieldListComponent } from 'fold-ng';
 
 import { PermissionsStore } from '../../auth/permissions.store';

@@ -19,11 +19,8 @@
  * par le domaine depuis l'instant présent ; les commandes tombent deux jours
  * avant, le plancher trente jours avant.
  */
-import {
-  instantToLocal,
-  type CollectionCycleView,
-  type ConstitutedBatchesView,
-} from "@lfd/contracts";
+import { instantToLocal } from "@lfd/contracts";
+import { type CollectionCycleView, type ConstitutedBatchesView } from "@lfd/backoffice-contracts";
 import { cycleToConstitute } from "../src/lafoliecoffee/accounting/domain/services/billing-cycle.js";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { CustomerRole } from "../src/platform/database/client/client.js";

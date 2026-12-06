@@ -1,5 +1,5 @@
 import type { DeliveryPricingTerms, DeliveryZonePayload } from "@lfd/contracts";
-import { checkJournalFact } from "@lfd/contracts/journal-facts";
+import { checkJournalFact } from "@lfd/backoffice-contracts/journal-facts";
 
 import { DeliveryPricingUpdatedEvent } from "../delivery-pricing.events.js";
 import { DeliveryZoneCreatedEvent, DeliveryZoneUpdatedEvent } from "../delivery-zone.events.js";

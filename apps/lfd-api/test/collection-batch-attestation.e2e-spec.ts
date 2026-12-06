@@ -5,7 +5,7 @@
  * vrai SQL et la vraie chaîne d'accès prouvent : le registre en ajout seul,
  * la dernière ligne qui fait foi relue par la procédure, le mur des droits.
  */
-import type { CollectionProcedureView } from "@lfd/contracts";
+import type { CollectionProcedureView } from "@lfd/backoffice-contracts";
 import { jsonBody } from "./e2e-harness.js";
 import {
   BASE,

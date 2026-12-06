@@ -24,10 +24,9 @@ import {
   type AdjustmentProposalApprovalView,
   type AdjustmentProposalsView,
   type CreatedIdResponse,
-  type FlowRateView,
   type ObservedCancellationPreviewView,
-  type UnconfirmedDeliveriesView,
 } from "@lfd/contracts";
+import { type FlowRateView, type UnconfirmedDeliveriesView } from "@lfd/backoffice-contracts";
 
 import {
   CompanyStatus,

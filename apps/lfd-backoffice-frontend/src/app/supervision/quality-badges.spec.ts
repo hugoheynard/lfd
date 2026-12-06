@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { QualityBoardView, QualityLineStatus } from '@lfd/contracts';
+import type { QualityBoardView, QualityLineStatus } from '@lfd/backoffice-contracts';
 
 import {
   checkSummary,

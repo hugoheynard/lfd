@@ -31,8 +31,8 @@ import {
   type CompanyPricingCategoryView,
   type PosedMercurialeStatus,
   type PosedMercurialeView,
-  type PromotionView,
 } from '@lfd/contracts';
+import { type PromotionView } from '@lfd/backoffice-contracts';
 import { formatEuros } from '@lfd/catalog-ui';
 
 import { PermissionsStore } from '../../../auth/permissions.store';

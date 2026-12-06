@@ -1,7 +1,4 @@
 import {
-  type DeliveryBinFreeHalvesView,
-  type DeliveryPackingProposalView,
-  type PackingBagLabelsView,
   type MovePackingPieces,
   type OpenedPackingContainer,
   type OpenPackingContainer,
@@ -10,6 +7,11 @@ import {
   openPackingContainerSchema,
   transferPackingPiecesSchema,
 } from "@lfd/contracts";
+import {
+  type DeliveryBinFreeHalvesView,
+  type DeliveryPackingProposalView,
+  type PackingBagLabelsView,
+} from "@lfd/backoffice-contracts";
 import { contentDispositionInline, sanitiseFileName } from "@lfd/storage";
 import {
   Body,

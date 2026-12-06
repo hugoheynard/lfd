@@ -1,5 +1,5 @@
 import { createParamDecorator, ForbiddenException, type ExecutionContext } from "@nestjs/common";
-import type { StaffPermission } from "@lfd/contracts";
+import type { StaffPermission } from "@lfd/backoffice-contracts";
 
 import type { AuthenticatedStaffRequest } from "./staff-principal.js";
 

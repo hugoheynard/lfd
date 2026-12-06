@@ -1,4 +1,4 @@
-import type { PackingBagLabelsView } from "@lfd/contracts";
+import type { PackingBagLabelsView } from "@lfd/backoffice-contracts";
 
 import { BRAND_LOGO } from "../../../../platform/brand/__tests__/fixed-brand-logo.js";
 import { pdfPages } from "../../../../platform/pdf/__tests__/pdf-text.js";

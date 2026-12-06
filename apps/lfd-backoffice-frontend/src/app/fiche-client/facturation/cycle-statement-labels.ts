@@ -1,4 +1,4 @@
-import type { StatementCycleView } from '@lfd/contracts';
+import type { StatementCycleView } from '@lfd/backoffice-contracts';
 
 /** Le jour du 15 : loin de toute bascule de fuseau, le mois lu ne peut pas glisser. */
 const MID_MONTH = 15;

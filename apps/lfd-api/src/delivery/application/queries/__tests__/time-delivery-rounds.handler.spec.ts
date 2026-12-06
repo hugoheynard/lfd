@@ -1,4 +1,4 @@
-import type { TimeDeliveryRoundsPayload } from "@lfd/contracts";
+import type { TimeDeliveryRoundsPayload } from "@lfd/backoffice-contracts";
 
 import { FixedClock } from "../../../../platform/time/fixed-clock.js";
 import type { DeliveryStopPoint } from "../../../channels/commerce/index.js";

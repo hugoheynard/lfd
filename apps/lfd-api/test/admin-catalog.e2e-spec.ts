@@ -1,4 +1,5 @@
-import type { CatalogAdminItemView, CatalogItemView, PublishedCatalogView } from "@lfd/contracts";
+import type { CatalogItemView } from "@lfd/contracts";
+import type { CatalogAdminItemView, PublishedCatalogView } from "@lfd/backoffice-contracts";
 import { millicentsFromCents } from "@lfd/money";
 /**
  * E2E du **paramétrage du catalogue** — sur un vrai Postgres.

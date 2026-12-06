@@ -1,4 +1,4 @@
-import type { CommerceOperationView } from "@lfd/contracts";
+import type { CommerceOperationView } from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { MediaStore } from "../src/platform/storage/media-store.js";

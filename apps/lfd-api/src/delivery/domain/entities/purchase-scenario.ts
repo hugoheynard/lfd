@@ -1,5 +1,5 @@
 import { sameSheet } from "../services/same-sheet.js";
-import type { PurchaseScenarioContent } from "@lfd/contracts";
+import type { PurchaseScenarioContent } from "@lfd/backoffice-contracts";
 
 import {
   InvalidPurchaseScenarioNameError,

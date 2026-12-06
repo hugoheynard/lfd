@@ -1,6 +1,6 @@
 import type { z } from "zod";
 
-import { clientNoteSchema, type ClientNote } from "@lfd/contracts";
+import { clientNoteSchema, type ClientNote } from "@lfd/backoffice-contracts";
 
 /**
  * **Le schéma du BL client couvre exactement son type** (`documentation/commandes/reliquat/reliquat.md`, § 7, faille 2). Une version figée du bon passe par `clientNoteSchema` à

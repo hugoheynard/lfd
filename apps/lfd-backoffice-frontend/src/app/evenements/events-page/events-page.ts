@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import type { EventSummaryView } from '@lfd/contracts';
+import type { EventSummaryView } from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCardComponent,

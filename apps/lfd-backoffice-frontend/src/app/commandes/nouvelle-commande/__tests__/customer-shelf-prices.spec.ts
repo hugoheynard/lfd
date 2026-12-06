@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import type { CustomerShelfPriceView, CustomerShelfPricesView } from '@lfd/contracts';
+import type { CustomerShelfPriceView, CustomerShelfPricesView } from '@lfd/backoffice-contracts';
 import { formatCents, formatMillicents } from '@lfd/b2b-ui/order';
 import { describe, expect, it } from 'vitest';
 

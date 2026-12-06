@@ -3,7 +3,7 @@ import {
   type DeclareInvoicePaymentPayload,
   recordInvoiceDownloadsPayloadSchema,
   type RecordInvoiceDownloadsPayload,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import {
   Body,
   Controller,

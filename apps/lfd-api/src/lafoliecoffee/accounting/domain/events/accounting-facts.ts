@@ -1,4 +1,4 @@
-import type { JournalFactType } from "@lfd/contracts/journal-facts";
+import type { JournalFactType } from "@lfd/backoffice-contracts/journal-facts";
 
 /**
  * Les **faits de la comptabilité** sur une entité émettrice : ses réglages de

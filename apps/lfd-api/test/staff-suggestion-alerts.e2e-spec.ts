@@ -9,11 +9,13 @@
  */
 import {
   NO_STAFF_SUGGESTION_CONDITIONS,
-  type CatalogAdminItemView,
   type CreatedPickupResponse,
-  type StaffSuggestionAlertsView,
   type StaffSuggestionRulePayload,
 } from "@lfd/contracts";
+import {
+  type CatalogAdminItemView,
+  type StaffSuggestionAlertsView,
+} from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import {

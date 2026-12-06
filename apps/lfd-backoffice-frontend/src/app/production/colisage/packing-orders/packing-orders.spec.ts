@@ -1,10 +1,6 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import type {
-  DayInternalTransferView,
-  PackingLine,
-  PackingSheet,
-  SitePaletteEntryView,
-} from '@lfd/contracts';
+import type { DayInternalTransferView, PackingLine, PackingSheet } from '@lfd/contracts';
+import type { SitePaletteEntryView } from '@lfd/backoffice-contracts';
 import { By } from '@angular/platform-browser';
 import { FoldIconComponent } from 'fold-ng';
 import { describe, expect, it } from 'vitest';

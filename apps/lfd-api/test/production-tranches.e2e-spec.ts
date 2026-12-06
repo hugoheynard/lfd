@@ -9,7 +9,10 @@
  * écrire, et les seuils du jour RANGÉS selon le mode, à partir des vraies
  * commandes et des vraies marges du commerce.
  */
-import type { ProductionDueThresholdsView, ProductionSettingsView } from "@lfd/contracts";
+import type {
+  ProductionDueThresholdsView,
+  ProductionSettingsView,
+} from "@lfd/backoffice-contracts";
 
 import { CardProviders } from "../src/payment/card/domain/ports/card-providers.js";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";

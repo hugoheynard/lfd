@@ -1,4 +1,4 @@
-import type { DepartureView, DeparturePointView } from "@lfd/contracts";
+import type { DepartureView, DeparturePointView } from "@lfd/backoffice-contracts";
 
 import type { DepartureCandidate } from "../channels/commerce/index.js";
 

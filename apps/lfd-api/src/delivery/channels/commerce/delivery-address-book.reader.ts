@@ -1,4 +1,4 @@
-import type { DeliveryAddressBookRow } from "@lfd/contracts";
+import type { DeliveryAddressBookRow } from "@lfd/backoffice-contracts";
 
 /**
  * **Le carnet des adresses de livraison, entier** — ce que la livraison

@@ -14,7 +14,7 @@
  * composition remplit. Frontières doublées : le prestataire de carte, et la
  * racine publique de l'origine.
  */
-import type { PayLinkIntent, PayLinkView } from "@lfd/contracts";
+import type { PayLinkIntent, PayLinkView } from "@lfd/shop-contracts";
 
 import { PayLinks, SYSTEM_PAY_LINK_AUTHOR } from "../src/payment/channels/requests/index.js";
 import {

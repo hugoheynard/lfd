@@ -7,11 +7,8 @@
  * la même transaction, la forme refusée sans rien écrire, et le réglage servi
  * avec le prévisionnel, que la matrice et le dossier de l'écran lisent.
  */
-import type {
-  CreatedIdResponse,
-  ProductionForecastView,
-  ProductionSettingsView,
-} from "@lfd/contracts";
+import type { CreatedIdResponse } from "@lfd/contracts";
+import type { ProductionForecastView, ProductionSettingsView } from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import {

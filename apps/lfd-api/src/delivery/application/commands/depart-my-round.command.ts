@@ -1,4 +1,4 @@
-import type { DepartDeliveryRoundPayload } from "@lfd/contracts";
+import type { DepartDeliveryRoundPayload } from "@lfd/backoffice-contracts";
 
 /**
  * **« Commencer ma tournée »** — la porte du LIVREUR (plan « Ma tournée »,

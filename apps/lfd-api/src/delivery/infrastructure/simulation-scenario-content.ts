@@ -1,4 +1,4 @@
-import { deliverySimulationPayloadSchema } from "@lfd/contracts";
+import { deliverySimulationPayloadSchema } from "@lfd/backoffice-contracts";
 
 import type { SimulationScenarioContent } from "../domain/entities/simulation-scenario.js";
 

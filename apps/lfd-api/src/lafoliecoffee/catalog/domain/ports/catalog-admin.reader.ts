@@ -1,4 +1,4 @@
-import type { CatalogAdminItemView } from "@lfd/contracts";
+import type { CatalogAdminItemView } from "@lfd/backoffice-contracts";
 
 /**
  * Port de lecture du **paramétrage** — distinct de `CatalogReader` (ISP), et

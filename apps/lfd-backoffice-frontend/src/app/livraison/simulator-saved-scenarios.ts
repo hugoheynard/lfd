@@ -1,4 +1,4 @@
-import { SIMULATION_SCENARIO_NAME_MAX } from '@lfd/contracts';
+import { SIMULATION_SCENARIO_NAME_MAX } from '@lfd/backoffice-contracts';
 
 import type { ScenarioDraft } from './delivery-simulator';
 

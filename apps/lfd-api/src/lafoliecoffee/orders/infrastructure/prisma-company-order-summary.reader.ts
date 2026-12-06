@@ -1,10 +1,10 @@
 import {
-  type CompanyOrderAuthorView,
   companyDisplayName,
   IN_HOUSE_OFFER_NATURE,
   vatSharesSchema,
   type VatShareView,
 } from "@lfd/contracts";
+import { type CompanyOrderAuthorView } from "@lfd/shop-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { OrderStatus, type Prisma } from "../../../platform/database/client/client.js";

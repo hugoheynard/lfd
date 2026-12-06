@@ -3,7 +3,7 @@ import { Buffer } from "node:buffer";
 import {
   CLIENT_NOTE_PHOTO_MAX_BYTES as CONTRACT_PHOTO_MAX_BYTES,
   CLIENT_NOTE_THUMBNAIL_MAX_BYTES as CONTRACT_THUMBNAIL_MAX_BYTES,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import {
   ClientNotePhotoIntentError,

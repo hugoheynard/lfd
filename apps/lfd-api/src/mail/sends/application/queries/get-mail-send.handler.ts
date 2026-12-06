@@ -1,4 +1,4 @@
-import type { MailSendDetailView } from "@lfd/contracts";
+import type { MailSendDetailView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { MailSendNotFoundError } from "../../domain/errors/mail-sends.errors.js";

@@ -1,4 +1,4 @@
-import type { MarketAdoptionView } from "@lfd/contracts";
+import type { MarketAdoptionView } from "@lfd/backoffice-contracts";
 
 /**
  * Port **MarketAdoptionReader** — l'adoption par territoire (pénétration = sociétés

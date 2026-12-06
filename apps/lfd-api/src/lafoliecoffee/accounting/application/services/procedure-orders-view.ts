@@ -1,4 +1,7 @@
-import type { CollectionProcedureInvoicesView, ProcedureOrderView } from "@lfd/contracts";
+import type {
+  CollectionProcedureInvoicesView,
+  ProcedureOrderView,
+} from "@lfd/backoffice-contracts";
 
 /**
  * Les chiffres clés de l'onglet « Factures », comptés sur la liste même qu'il

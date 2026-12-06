@@ -7,7 +7,7 @@
  * `card_payments:write`) et le balayage est celui du bloc
  * (`admin/card-payments/sweep`) ; l'ancienne route par commande est retirée.
  */
-import type { RoleGrant } from "@lfd/contracts";
+import type { RoleGrant } from "@lfd/backoffice-contracts";
 import type request from "supertest";
 
 import { E2E_STAFF_SUB, jsonBody, type E2eContext } from "./e2e-harness.js";

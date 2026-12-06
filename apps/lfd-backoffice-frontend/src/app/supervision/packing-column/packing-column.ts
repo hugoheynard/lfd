@@ -7,11 +7,8 @@ import {
   output,
   signal,
 } from '@angular/core';
-import type {
-  ShortfallAwaitingDecision,
-  SitePaletteEntryView,
-  WithdrawnPackingSheet,
-} from '@lfd/contracts';
+import type { WithdrawnPackingSheet } from '@lfd/contracts';
+import type { ShortfallAwaitingDecision, SitePaletteEntryView } from '@lfd/backoffice-contracts';
 import { RouterLink } from '@angular/router';
 import type { FoldBadgeVariant } from 'fold-ng';
 import {

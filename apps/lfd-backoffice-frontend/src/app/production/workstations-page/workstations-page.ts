@@ -7,7 +7,7 @@ import {
   linkedSignal,
   signal,
 } from '@angular/core';
-import type { ProductionDisplayView, WorkstationsPageView } from '@lfd/contracts';
+import type { ProductionDisplayView, WorkstationsPageView } from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldEmptyStateComponent,

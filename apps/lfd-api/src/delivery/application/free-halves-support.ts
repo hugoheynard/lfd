@@ -1,4 +1,4 @@
-import type { DeliveryOrderRoundPlaceView } from "@lfd/contracts";
+import type { DeliveryOrderRoundPlaceView } from "@lfd/backoffice-contracts";
 
 import type { DeliveryLoadingReader } from "../domain/ports/delivery-loading.reader.js";
 import { type FreeHalfRow, freeHalvesAround } from "../domain/services/free-halves.js";

@@ -14,12 +14,12 @@ import { catchError, of, tap } from 'rxjs';
 import type {
   AdminBackorderParticularQuotePayload,
   AdminBackorderView,
-  AdminOrderEstimateView,
   BackorderParticularVenue,
   FulfillmentWindow,
   OrderOfferNature,
   PickupAddressView,
 } from '@lfd/contracts';
+import type { AdminOrderEstimateView } from '@lfd/backoffice-contracts';
 import {
   FoldBackLinkComponent,
   FoldButtonComponent,

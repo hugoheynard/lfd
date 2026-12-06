@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { MAIL_SEND_SPACES, type MailSendSpace } from '@lfd/contracts';
+import { MAIL_SEND_SPACES, type MailSendSpace } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import { MAIL_SPACE_LABELS } from '@lfd/mail-blocks';
 import {

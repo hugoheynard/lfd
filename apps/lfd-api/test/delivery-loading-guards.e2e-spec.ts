@@ -7,7 +7,7 @@
  * chargé (L4-C5), « Partir » refusé tant qu'un arrêt n'est pas chargé (Q14,
  * L4-C17), et le droit `delivery_loading` (Q21).
  */
-import type { StaffRole } from "@lfd/contracts";
+import type { StaffRole } from "@lfd/backoffice-contracts";
 import type { Response } from "supertest";
 
 import { bootstrapE2e, jsonBody, serviceDay, type E2eContext } from "./e2e-harness.js";

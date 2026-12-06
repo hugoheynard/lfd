@@ -5,7 +5,7 @@ import {
   isDayJournal,
   type VersionReaders,
   type VersionSubject,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import type { DaySubjectVersion } from "./day-content-tag.js";
 import { GLOBAL_SCOPE } from "./day-versions-cache.js";

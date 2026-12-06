@@ -1,4 +1,4 @@
-import type { OrderHandoverProofResponse } from "@lfd/contracts";
+import type { OrderHandoverProofResponse } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { HandoverProofReader } from "../../../../handover/channels/commerce/index.js";

@@ -1,4 +1,4 @@
-import type { JournalUnit } from '@lfd/contracts/journal-facts';
+import type { JournalUnit } from '@lfd/backoffice-contracts/journal-facts';
 import { formatCents, formatMillicents, formatVatPercent } from '@lfd/b2b-ui/order';
 
 /**

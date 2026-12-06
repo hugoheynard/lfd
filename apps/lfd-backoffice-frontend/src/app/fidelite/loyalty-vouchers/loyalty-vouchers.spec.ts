@@ -3,7 +3,8 @@ import { provideRouter } from '@angular/router';
 import { FoldPanelHostService } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 
-import type { LoyaltyVoucherView, StaffPermission } from '@lfd/contracts';
+import type { LoyaltyVoucherView } from '@lfd/contracts';
+import type { StaffPermission } from '@lfd/backoffice-contracts';
 
 import { PermissionsStore } from '../../auth/permissions.store';
 import { NotifyService } from '../../notify.service';

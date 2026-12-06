@@ -1,4 +1,4 @@
-import type { TimeDeliveryRoundsPayload } from "@lfd/contracts";
+import type { TimeDeliveryRoundsPayload } from "@lfd/backoffice-contracts";
 
 import type { DeliveryOrderFacts } from "../channels/commerce/index.js";
 import {

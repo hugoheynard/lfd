@@ -8,7 +8,7 @@
  */
 import { Buffer } from "node:buffer";
 
-import type { ProductionWorksheetView } from "@lfd/contracts";
+import type { ProductionWorksheetView } from "@lfd/backoffice-contracts";
 
 import type { ProducibleOrder } from "../src/production/channels/commerce/index.js";
 import { ProductionDayRepository, ServiceDay } from "../src/production/day/index.js";

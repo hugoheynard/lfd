@@ -3,7 +3,7 @@ import type {
   OrderSummaryCompanyView,
   OrderSummaryOrderView,
   OrderSummaryTableView,
-} from "@lfd/contracts";
+} from "@lfd/shop-contracts";
 
 import {
   type Doc,

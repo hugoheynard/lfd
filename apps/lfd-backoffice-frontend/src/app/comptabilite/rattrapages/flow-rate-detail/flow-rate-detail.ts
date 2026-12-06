@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import type { FlowRateCountsView, FlowRateDetailView } from '@lfd/contracts';
+import type { FlowRateCountsView, FlowRateDetailView } from '@lfd/backoffice-contracts';
 import {
   FoldDataTableCellDirective,
   FoldDataTableComponent,

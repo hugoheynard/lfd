@@ -7,7 +7,7 @@ import {
   CLIENT_NOTE_TITLE_MAX,
   CLIENT_NOTEBOOK_MAX_NOTES,
   type ClientNoteView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import type {
   PhotoCardFormLabels,
   PhotoCardLimits,

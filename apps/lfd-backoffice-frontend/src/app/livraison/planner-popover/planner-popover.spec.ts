@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import type { DeliveryRoundProposalView } from '@lfd/contracts';
+import type { DeliveryRoundProposalView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { NotifyService } from '../../notify.service';

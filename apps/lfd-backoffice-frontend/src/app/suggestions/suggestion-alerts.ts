@@ -1,11 +1,10 @@
+import type { StaffSuggestionChoicesView, StaffSuggestionReader } from '@lfd/contracts';
 import type {
   StaffSuggestionAlertReason,
   StaffSuggestionAlertSeverity,
-  StaffSuggestionChoicesView,
   StaffSuggestionConditionAlert,
-  StaffSuggestionReader,
   StaffSuggestionRuleAlert,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { sitesText } from './suggestion-conditions';
 import { frenchPeriod } from './suggestion-summary';

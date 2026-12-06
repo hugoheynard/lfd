@@ -1,4 +1,5 @@
-import type { PickupAddressUpdatePayload, SiteView } from '@lfd/contracts';
+import type { PickupAddressUpdatePayload } from '@lfd/contracts';
+import type { SiteView } from '@lfd/backoffice-contracts';
 
 /**
  * **La charge du `PATCH` du lieu, depuis l'état ENREGISTRÉ** — puis la seule

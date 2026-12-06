@@ -5,7 +5,7 @@ import type {
   ResupplyArticleView,
   ResupplyTemplateView,
   SavedResupplyTemplateResponse,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 /** Le catalogue du réassort des specs : deux familles. */
 export const ARTICLES: readonly ResupplyArticleView[] = [

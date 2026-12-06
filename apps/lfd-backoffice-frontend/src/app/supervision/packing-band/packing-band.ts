@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
-import type { SitePaletteEntryView } from '@lfd/contracts';
+import type { SitePaletteEntryView } from '@lfd/backoffice-contracts';
 import { FoldMultiselectComponent } from 'fold-ng';
 
 import { fulfillmentModeOf } from '../../shared/logistics-colors/fulfillment-mode';

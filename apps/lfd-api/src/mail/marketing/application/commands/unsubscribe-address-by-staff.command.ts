@@ -1,4 +1,4 @@
-import type { MailSendSpace } from "@lfd/contracts";
+import type { MailSendSpace } from "@lfd/backoffice-contracts";
 
 /**
  * Command : **désinscrire une adresse donnée par le client** (plan de

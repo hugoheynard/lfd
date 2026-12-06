@@ -1,5 +1,5 @@
 import { Injectable, computed, inject, type Signal } from '@angular/core';
-import type { StaffPermission } from '@lfd/contracts';
+import type { StaffPermission } from '@lfd/backoffice-contracts';
 import { legalMentionOrder } from '@lfd/contracts/content-values';
 import type { FoldIconName } from 'fold-ng';
 

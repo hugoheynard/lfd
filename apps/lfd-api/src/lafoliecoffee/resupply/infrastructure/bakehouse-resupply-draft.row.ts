@@ -1,4 +1,4 @@
-import { bakehouseResupplyDraftLineSchema } from "@lfd/contracts";
+import { bakehouseResupplyDraftLineSchema } from "@lfd/backoffice-contracts";
 import { z } from "zod";
 
 import { draftLineOf } from "../domain/bakehouse-resupply-draft-content.js";

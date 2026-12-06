@@ -4,7 +4,7 @@ import type {
   StaffPermission,
   UnconfirmedDeliveriesView,
   UnconfirmedDeliveryView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { FoldPanelHostService } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 

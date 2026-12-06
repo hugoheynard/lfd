@@ -7,13 +7,13 @@ import {
   output,
   signal,
 } from '@angular/core';
+import type { LegalEntityView } from '@lfd/contracts';
 import type {
   AccountBankExportSummaryView,
   AccountBankExportsView,
   AccountBankRowView,
   KnownBankAccountReasonView,
-  LegalEntityView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,

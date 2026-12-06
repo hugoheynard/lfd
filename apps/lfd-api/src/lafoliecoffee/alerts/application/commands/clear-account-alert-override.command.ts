@@ -1,4 +1,4 @@
-import type { AlertKind } from "@lfd/contracts";
+import type { AlertKind } from "@lfd/backoffice-contracts";
 
 /** Commande **staff** : ce compte revient au réglage global pour ce type. */
 export class ClearAccountAlertOverrideCommand {

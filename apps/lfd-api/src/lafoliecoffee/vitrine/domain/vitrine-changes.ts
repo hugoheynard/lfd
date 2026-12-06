@@ -1,4 +1,4 @@
-import type { VitrineElementKeys } from "@lfd/contracts";
+import type { VitrineElementKeys } from "@lfd/backoffice-contracts";
 
 /** Les quatre ensembles d'éléments, sous leur nom du corps de la notification. */
 export const VITRINE_GROUPS = ["items", "operations", "shelves", "texts"] as const;

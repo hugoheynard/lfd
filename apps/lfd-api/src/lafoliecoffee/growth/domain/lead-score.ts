@@ -1,4 +1,9 @@
-import type { ActivationView, LeadScoreView, LeadStatus, LeadView } from "@lfd/contracts";
+import type {
+  ActivationView,
+  LeadScoreView,
+  LeadStatus,
+  LeadView,
+} from "@lfd/backoffice-contracts";
 
 import { deriveActivations } from "./activation.js";
 import type { CompanyIdentity } from "./ports/company-namer.js";

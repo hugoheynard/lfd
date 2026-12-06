@@ -1,4 +1,4 @@
-import type { BinCapacitiesView, BinCapacityView } from '@lfd/contracts';
+import type { BinCapacitiesView, BinCapacityView } from '@lfd/backoffice-contracts';
 
 /**
  * La grille des contenances après l'écriture d'UNE case, sans la relire :

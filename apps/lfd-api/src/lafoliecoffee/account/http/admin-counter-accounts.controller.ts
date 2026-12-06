@@ -1,8 +1,8 @@
+import { type CreatedIdResponse } from "@lfd/contracts";
 import {
   openCounterAccountPayloadSchema,
-  type CreatedIdResponse,
   type OpenCounterAccountPayload,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, HttpCode, HttpStatus, Post } from "@nestjs/common";
 import { CommandBus } from "@nestjs/cqrs";
 

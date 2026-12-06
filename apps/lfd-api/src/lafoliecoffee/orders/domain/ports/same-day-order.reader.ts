@@ -1,4 +1,4 @@
-import type { SameDayProWithoutCredit } from "@lfd/contracts";
+import type { SameDayProWithoutCredit } from "@lfd/backoffice-contracts";
 
 import type { SameDayDoorSettings } from "../../../order-cutoffs/domain/same-day-doors.js";
 

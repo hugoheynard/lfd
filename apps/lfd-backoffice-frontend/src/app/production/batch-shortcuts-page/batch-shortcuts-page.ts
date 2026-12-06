@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { searchProducts } from '@lfd/b2b-ui/search';
+import { type OrderSaleUnit } from '@lfd/contracts';
 import {
   MAX_BATCH_SHORTCUTS_PER_PRODUCT,
   type BatchShortcutArticleView,
   type BatchShortcutsSettingsView,
   type BatchShortcutView,
-  type OrderSaleUnit,
   type ProductionContainerView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { ProductSearch, saleQuantityLabel } from '@lfd/b2b-ui/catalog';
 import {
   FoldBadgeComponent,

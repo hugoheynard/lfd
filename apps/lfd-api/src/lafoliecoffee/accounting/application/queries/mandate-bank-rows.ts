@@ -1,4 +1,4 @@
-import type { MandateBankRowView, MandateBankStandingView } from "@lfd/contracts";
+import type { MandateBankRowView, MandateBankStandingView } from "@lfd/backoffice-contracts";
 
 import {
   BANK_LINE_CORRECTIONS,

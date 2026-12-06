@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import type { InvoiceDossierView } from '@lfd/contracts';
+import type { InvoiceDossierView } from '@lfd/backoffice-contracts';
 import { FoldCardComponent, FoldElementTitleComponent } from 'fold-ng';
 
 import { euros, nonZero, ratePercent, signedEuros } from '../../invoice-dossier-format';

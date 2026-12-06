@@ -1,4 +1,4 @@
-import type { QualityControlSettingsView } from "@lfd/contracts";
+import type { QualityControlSettingsView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { QualityControlSettings } from "../../domain/entities/quality-control-settings.js";

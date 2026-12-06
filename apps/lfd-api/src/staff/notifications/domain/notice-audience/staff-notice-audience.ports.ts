@@ -1,4 +1,4 @@
-import type { StaffNoticeAudiencesView } from "@lfd/contracts";
+import type { StaffNoticeAudiencesView } from "@lfd/backoffice-contracts";
 
 import type { NoticeTargets, StaffNoticeAudience } from "./staff-notice-audience.js";
 

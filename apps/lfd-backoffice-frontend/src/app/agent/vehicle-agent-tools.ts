@@ -1,14 +1,14 @@
 import { declareExperimentalWebMcpTool, inject } from '@angular/core';
-import { VEHICLE_ENERGIES } from '@lfd/contracts';
+import { VEHICLE_ENERGIES } from '@lfd/backoffice-contracts';
+import type { DeliveryZoneView } from '@lfd/contracts';
 import type {
-  DeliveryZoneView,
   VehicleCargoPayload,
   VehicleEnergy,
   VehiclePayload,
   VehicleRefrigerationPayload,
   VehicleView,
   VehicleWheelArchesPayload,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { DeliveryZonesService } from '../b2b/reglages/delivery-zones.service';
 import { DeliverySettingsService } from '../livraison/delivery-settings.service';

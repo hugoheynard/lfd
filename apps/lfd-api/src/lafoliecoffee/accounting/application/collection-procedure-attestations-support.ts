@@ -1,4 +1,4 @@
-import type { CollectionBatchAttestationsView } from "@lfd/contracts";
+import type { CollectionBatchAttestationsView } from "@lfd/backoffice-contracts";
 
 import type { StaffAuthorDirectory } from "../../../staff/directory/domain/staff-author-directory.js";
 import type { CollectionBatchAttestationsReader } from "../domain/ports/collection-batch-attestations.reader.js";

@@ -1,4 +1,4 @@
-import type { PointageGapCode } from "@lfd/contracts";
+import type { PointageGapCode } from "@lfd/backoffice-contracts";
 
 import type { InHouseOrder } from "../ports/in-house-orders.reader.js";
 import type { InHouseMonth } from "../value-objects/in-house-month.js";

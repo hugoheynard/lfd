@@ -1,5 +1,5 @@
 import { type ProductSearchKeys } from '@lfd/b2b-ui/search';
-import type { ResupplyArticleView } from '@lfd/contracts';
+import type { ResupplyArticleView } from '@lfd/backoffice-contracts';
 
 import {
   filterKeysOf,

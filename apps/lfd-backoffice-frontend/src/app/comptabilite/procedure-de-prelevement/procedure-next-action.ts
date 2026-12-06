@@ -1,4 +1,4 @@
-import type { CollectionProcedureRowView } from '@lfd/contracts';
+import type { CollectionProcedureRowView } from '@lfd/backoffice-contracts';
 
 import { day } from '../invoice-dossier-format';
 import { deadlineMissed, nothingToCollect, procedureRowTitle } from './procedure-list-wording';

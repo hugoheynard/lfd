@@ -78,14 +78,11 @@ import {
 import {
   audienceOf,
   DEFAULT_DELIVERY_AVAILABILITY,
-  type AdminOrderEstimateAmountsView,
-  type AdminOrderEstimateView,
   type AdminOrderRow,
   type BillingAddressPayload,
   type BudgetCommitmentRequirementsView,
   type DeliverySpecs,
   type CatalogItemView,
-  type CustomerShelfPricesView,
   type CustomerSkuStat,
   type DeliveryAddressView,
   type DeliveryAvailabilityView,
@@ -94,6 +91,11 @@ import {
   type OrderView,
   type PickupAddressView,
 } from '@lfd/contracts';
+import {
+  type AdminOrderEstimateAmountsView,
+  type AdminOrderEstimateView,
+  type CustomerShelfPricesView,
+} from '@lfd/backoffice-contracts';
 
 import { AdminCompaniesService } from '../../comptes-clients/admin-companies.service';
 import { NotifyService } from '../../notify.service';

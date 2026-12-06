@@ -1,4 +1,8 @@
-import { type DeparturePayload, departurePayloadSchema, type DepartureView } from "@lfd/contracts";
+import {
+  type DeparturePayload,
+  departurePayloadSchema,
+  type DepartureView,
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, HttpStatus, Put } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

@@ -4,7 +4,7 @@ import {
   type PriceGridExportPayload,
   type PriceGridPromotionsView,
   type PriceGridQuestion,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Header, HttpCode, HttpStatus, Post, Res } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 import { contentDispositionAttachment, sanitiseFileName } from "@lfd/storage";

@@ -1,4 +1,5 @@
-import { DAY_JOURNALS, type DayJournal, localToInstant } from "@lfd/contracts";
+import { localToInstant } from "@lfd/contracts";
+import { DAY_JOURNALS, type DayJournal } from "@lfd/backoffice-contracts";
 
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
 import {

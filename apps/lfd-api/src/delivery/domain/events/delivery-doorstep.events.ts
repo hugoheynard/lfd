@@ -1,5 +1,5 @@
-import type { StopDecisionSource } from "@lfd/contracts";
-import type { JournalFactType } from "@lfd/contracts/journal-facts";
+import type { StopDecisionSource } from "@lfd/backoffice-contracts";
+import type { JournalFactType } from "@lfd/backoffice-contracts/journal-facts";
 
 import type { JournalFact, JournaledEvent } from "../../../platform/journal/journal-fact.js";
 import type { DeliveryIncident } from "../entities/delivery-incident.js";

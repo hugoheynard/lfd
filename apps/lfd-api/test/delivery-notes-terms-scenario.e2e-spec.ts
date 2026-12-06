@@ -7,7 +7,7 @@
  *
  * Doublés : ceux de `dev-scenario-stability` (jetons, Stripe, routage).
  */
-import type { DevScenarioResetReport } from "@lfd/contracts";
+import type { DevScenarioResetReport } from "@lfd/backoffice-contracts";
 
 import type { DeliveryNoteReconciliationReport } from "../src/lafoliecoffee/delivery-notes/application/commands/reconcile-delivery-notes.command.js";
 import { bootstrapE2e, jsonBody, watchSeed, type E2eContext } from "./e2e-harness.js";

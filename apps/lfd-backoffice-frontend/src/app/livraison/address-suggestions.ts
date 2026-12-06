@@ -1,4 +1,5 @@
-import type { AddressPointSuggestionView, GpsPoint } from '@lfd/contracts';
+import type { GpsPoint } from '@lfd/contracts';
+import type { AddressPointSuggestionView } from '@lfd/backoffice-contracts';
 
 /**
  * Les mots et les liens de « Carnet à corriger » (`gps-y-aller-et-position.md`,

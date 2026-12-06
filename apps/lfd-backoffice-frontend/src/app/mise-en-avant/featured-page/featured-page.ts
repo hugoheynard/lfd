@@ -9,7 +9,7 @@ import {
 import { ProductSearch } from '@lfd/b2b-ui/catalog';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import type { CatalogAdminItemView } from '@lfd/contracts';
+import type { CatalogAdminItemView } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,

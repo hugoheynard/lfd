@@ -3,7 +3,7 @@ import { By } from '@angular/platform-browser';
 import { FoldPanelRef } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 
-import type { CreatedPaymentLink, CreatePaymentLinkPayload } from '@lfd/contracts';
+import type { CreatedPaymentLink, CreatePaymentLinkPayload } from '@lfd/backoffice-contracts';
 
 import type { AdminCompany } from '../../../comptes-clients/admin-company';
 import { AdminCompaniesService } from '../../../comptes-clients/admin-companies.service';

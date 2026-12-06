@@ -1,4 +1,4 @@
-import type { TimeDeliveryRoundsPayload } from "@lfd/contracts";
+import type { TimeDeliveryRoundsPayload } from "@lfd/backoffice-contracts";
 
 /**
  * **Chronométrer** une composition éditée à la main (plan de tournée, lot 10

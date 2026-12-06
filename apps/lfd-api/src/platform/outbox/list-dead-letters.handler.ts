@@ -1,4 +1,4 @@
-import type { DeadLettersView } from "@lfd/contracts";
+import type { DeadLettersView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { DeadLettersReader } from "./dead-letters.reader.js";

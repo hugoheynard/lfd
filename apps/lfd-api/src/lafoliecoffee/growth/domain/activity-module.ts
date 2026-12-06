@@ -1,4 +1,4 @@
-import type { ActivityModule } from "@lfd/contracts";
+import type { ActivityModule } from "@lfd/backoffice-contracts";
 
 /**
  * À quel **module** appartient un fait du journal, déduit du préfixe de son

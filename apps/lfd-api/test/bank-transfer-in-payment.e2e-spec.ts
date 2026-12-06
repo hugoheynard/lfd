@@ -11,7 +11,7 @@
  * Aucune date absolue : le jour de réception et l'instant d'écriture sont
  * ceux de l'horloge du test.
  */
-import type { RecordedBankTransferView } from "@lfd/contracts";
+import type { RecordedBankTransferView } from "@lfd/backoffice-contracts";
 import { FIRST_KEY, record, today, transferInvoice } from "./bank-transfer-scene.js";
 import { clock, ctx, useCollectionReturnScene } from "./collection-returns-scene.js";
 import { jsonBody } from "./e2e-harness.js";

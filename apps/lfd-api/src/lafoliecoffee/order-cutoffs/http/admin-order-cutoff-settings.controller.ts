@@ -2,7 +2,7 @@ import {
   type OrderCutoffSettingsPatch,
   orderCutoffSettingsPatchSchema,
   type OrderCutoffSettingsView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, HttpStatus, Patch } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

@@ -8,7 +8,8 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import type { DeliveryZoneView, VehicleEnergy, VehiclePayload, VehicleView } from '@lfd/contracts';
+import type { DeliveryZoneView } from '@lfd/contracts';
+import type { VehicleEnergy, VehiclePayload, VehicleView } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldBadgeComponent,

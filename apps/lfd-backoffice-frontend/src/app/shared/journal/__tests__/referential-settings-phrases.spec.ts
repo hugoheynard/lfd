@@ -1,4 +1,4 @@
-import { isJournalFactType, journalPayloadShapes } from '@lfd/contracts/journal-facts';
+import { isJournalFactType, journalPayloadShapes } from '@lfd/backoffice-contracts/journal-facts';
 import { describe, expect, it } from 'vitest';
 
 import { renderFact, type FactInput, type RenderedFact } from '../render-fact';

@@ -7,7 +7,7 @@ import {
 } from '@angular/core';
 import { FoldIconComponent } from 'fold-ng';
 
-import type { PortfolioMetricsView } from '@lfd/contracts';
+import type { PortfolioMetricsView } from '@lfd/backoffice-contracts';
 
 /**
  * La **barre de tête** des Comptes clients : l'état du portefeuille avant la

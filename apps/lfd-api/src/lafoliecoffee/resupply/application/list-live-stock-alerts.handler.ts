@@ -1,4 +1,4 @@
-import type { LiveStockAlertsView } from "@lfd/contracts";
+import type { LiveStockAlertsView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { ResupplySiteLabels } from "../domain/resupply-site-labels.js";

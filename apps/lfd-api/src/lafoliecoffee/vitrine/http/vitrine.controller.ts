@@ -1,11 +1,10 @@
+import { contentLocales, type ContentLocale } from "@lfd/contracts";
 import {
-  contentLocales,
   VITRINE_KEY_HEADER,
-  type ContentLocale,
   type VitrineCatalogueView,
   type VitrineItemView,
   type VitrineTextsView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Controller, Get, Headers, Param, Query, Res, StreamableFile } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 import { Throttle } from "@nestjs/throttler";

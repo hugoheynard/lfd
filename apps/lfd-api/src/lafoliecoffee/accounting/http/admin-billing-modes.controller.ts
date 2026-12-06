@@ -11,15 +11,17 @@ import {
 } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 import {
-  billingRhythmsCalendarQuerySchema,
   setBillingModeDatesPayloadSchema,
   setPayerBillingModePayloadSchema,
-  type BillingRhythmsCalendarQuery,
-  type BillingRhythmsCalendarView,
   type PayerBillingModeView,
   type SetBillingModeDatesPayload,
   type SetPayerBillingModePayload,
 } from "@lfd/contracts";
+import {
+  billingRhythmsCalendarQuerySchema,
+  type BillingRhythmsCalendarQuery,
+  type BillingRhythmsCalendarView,
+} from "@lfd/backoffice-contracts";
 
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../platform/auth/staff.decorator.js";

@@ -14,7 +14,7 @@
  * Aucune date absolue : la clôture est le dernier 1er du mois atteint, calculé
  * par le domaine depuis l'instant présent.
  */
-import type { BillingStatementView, CollectionCycleView } from "@lfd/contracts";
+import type { BillingStatementView, CollectionCycleView } from "@lfd/backoffice-contracts";
 
 import { jsonBody } from "./e2e-harness.js";
 import {

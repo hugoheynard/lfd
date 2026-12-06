@@ -1,11 +1,13 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 import {
-  COUNTER_INCOMPLETE_HANDOVER_PERMISSION,
   counterIncompleteHandoverPayloadSchema,
   type CounterIncompleteHandoverPayload,
-  type CounterIncompleteHandoverView,
 } from "@lfd/contracts";
+import {
+  COUNTER_INCOMPLETE_HANDOVER_PERMISSION,
+  type CounterIncompleteHandoverView,
+} from "@lfd/backoffice-contracts";
 
 import { AdminSurface, RequirePermission } from "../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../platform/auth/staff.decorator.js";

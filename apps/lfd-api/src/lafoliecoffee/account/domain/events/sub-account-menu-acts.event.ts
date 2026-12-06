@@ -1,4 +1,4 @@
-import type { JournalFactType } from "@lfd/contracts/journal-facts";
+import type { JournalFactType } from "@lfd/backoffice-contracts/journal-facts";
 
 import type { MenuBody } from "../entities/menu-body.js";
 import type { SubAccountMenu } from "../entities/sub-account-menu.js";

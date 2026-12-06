@@ -3,7 +3,7 @@ import {
   promotionScopeCovers,
   type PromotionScope,
   type PromotionScopePoint,
-} from '@lfd/contracts/promotion-scope';
+} from '@lfd/backoffice-contracts/promotion-scope';
 
 import type { ScopeArticle } from './catalogue-choices';
 import { targetsFor, type PromotionDraft } from './promotion-draft';

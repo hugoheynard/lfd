@@ -1,4 +1,4 @@
-import type { BillingStatementView } from "@lfd/contracts";
+import type { BillingStatementView } from "@lfd/backoffice-contracts";
 import { Controller, Get, Param } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 

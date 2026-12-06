@@ -1,5 +1,5 @@
 import type { CompanyPricingCategoryView } from '@lfd/contracts';
-import { decidingScopeRule } from '@lfd/contracts/promotion-scope';
+import { decidingScopeRule } from '@lfd/backoffice-contracts/promotion-scope';
 
 import type { DiscountLineForm, GeneralDiscountForm } from './general-discount-form';
 import type { DiscountArticle } from './general-discount-pricing';

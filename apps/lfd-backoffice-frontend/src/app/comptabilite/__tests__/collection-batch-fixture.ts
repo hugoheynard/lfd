@@ -1,4 +1,4 @@
-import type { CollectionBatchView } from '@lfd/contracts';
+import type { CollectionBatchView } from '@lfd/backoffice-contracts';
 
 /**
  * Un lot B2B de septembre, préparé, déposable, fichier PAS encore téléchargé.

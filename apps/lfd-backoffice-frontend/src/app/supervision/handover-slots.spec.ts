@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import type {
-  DaySupervisionView,
-  HandoverQueueEntryView,
-  HandoverQueueWindowView,
-  LateOrder,
-} from '@lfd/contracts';
+import type { HandoverQueueEntryView, HandoverQueueWindowView } from '@lfd/contracts';
+import type { DaySupervisionView, LateOrder } from '@lfd/backoffice-contracts';
 
 import { causeOf, clockOf, handoverBoard, overdueMinutesOf, UNPLACED_LINE } from './handover-slots';
 

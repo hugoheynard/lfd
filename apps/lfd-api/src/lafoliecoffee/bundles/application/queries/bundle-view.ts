@@ -1,4 +1,4 @@
-import type { BundleChoiceView, BundleView } from "@lfd/contracts";
+import type { BundleChoiceView, BundleView } from "@lfd/backoffice-contracts";
 
 import type { BundleSnapshot } from "../../domain/entities/bundle-shapes.js";
 import type { BundleChoiceArticle } from "../../domain/ports/bundle-choice-article.js";

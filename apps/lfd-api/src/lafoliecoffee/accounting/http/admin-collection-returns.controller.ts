@@ -1,3 +1,4 @@
+import { type CreatedIdResponse } from "@lfd/contracts";
 import {
   confirmCollectionReturnImportFieldsSchema,
   recordCollectionReturnPayloadSchema,
@@ -6,10 +7,9 @@ import {
   type CollectionReturnImportPreviewView,
   type CollectionReturnImportResultView,
   type CollectionReturnView,
-  type CreatedIdResponse,
   type RecordCollectionReturnPayload,
   type ResolveCollectionReturnPayload,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import {
   Body,
   Controller,

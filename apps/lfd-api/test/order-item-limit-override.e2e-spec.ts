@@ -11,12 +11,8 @@
  */
 import { randomUUID } from "node:crypto";
 
-import type {
-  AdminOrderEstimateView,
-  AdminOrderView,
-  BillingAddressPayload,
-  StaffAction,
-} from "@lfd/contracts";
+import type { AdminOrderView, BillingAddressPayload } from "@lfd/contracts";
+import type { AdminOrderEstimateView, StaffAction } from "@lfd/backoffice-contracts";
 
 import { CardProviders } from "../src/payment/card/domain/ports/card-providers.js";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";

@@ -1,4 +1,4 @@
-import type { BillingStatementView } from "@lfd/contracts";
+import type { BillingStatementView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { BillingStatementNotFoundError } from "../../domain/errors/billing-statement-errors.js";

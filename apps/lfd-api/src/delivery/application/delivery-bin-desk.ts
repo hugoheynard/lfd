@@ -1,6 +1,9 @@
 import { DeliveryColdSkusReader } from "../channels/commerce/index.js";
 import { DeclaredBinsReader } from "../domain/ports/declared-bins.reader.js";
-import type { DeliveryBinFreeHalvesView, DeliveryPackingProposalView } from "@lfd/contracts";
+import type {
+  DeliveryBinFreeHalvesView,
+  DeliveryPackingProposalView,
+} from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import {

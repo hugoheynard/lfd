@@ -1,4 +1,4 @@
-import { ALERT_KINDS, type AlertKind, type AlertRule } from "@lfd/contracts";
+import { ALERT_KINDS, type AlertKind, type AlertRule } from "@lfd/backoffice-contracts";
 
 import {
   OpenableUnitOfWork,

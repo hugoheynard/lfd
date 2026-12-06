@@ -3,7 +3,7 @@ import type {
   WorkshopBatch,
   WorkshopLine as WorkshopLineView,
   WorkshopShortcutView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { WorkshopKeypadOpener } from '../openers/workshop-keypad-opener';

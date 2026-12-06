@@ -1,4 +1,4 @@
-import type { CounterPackingSheetLine, CounterPackingSheetView } from '@lfd/contracts';
+import type { CounterPackingSheetLine, CounterPackingSheetView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import {

@@ -1,9 +1,5 @@
-import type {
-  DeliveryBinFreeHalfView,
-  PackingContainerView,
-  PackingLine,
-  PackingSheet,
-} from '@lfd/contracts';
+import type { PackingContainerView, PackingLine, PackingSheet } from '@lfd/contracts';
+import type { DeliveryBinFreeHalfView } from '@lfd/backoffice-contracts';
 
 import { halfLabel } from '../../livraison/delivery-loading';
 

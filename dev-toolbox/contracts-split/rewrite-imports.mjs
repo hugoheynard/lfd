@@ -101,7 +101,20 @@ export function rewrite(text, names) {
   return out;
 }
 
-function main(dirs) {
+/**
+ * `--skip <fichier>` : une liste de chemins à ne pas toucher (un par ligne) —
+ * ceux qu'une autre session a en cours dans le même dépôt.
+ */
+function main(args) {
+  const skipAt = args.indexOf("--skip");
+  const skip = new Set(
+    skipAt >= 0
+      ? readFileSync(args[skipAt + 1], "utf8")
+          .split("\n")
+          .filter(Boolean)
+      : [],
+  );
+  const dirs = skipAt >= 0 ? args.filter((_, i) => i !== skipAt && i !== skipAt + 1) : args;
   const names = audienceMap();
   let changed = 0;
   for (const dir of dirs) {
@@ -113,6 +126,7 @@ function main(dirs) {
       .split("\n")
       .filter((f) => /\.tsx?$/u.test(f));
     for (const file of files) {
+      if (skip.has(file)) continue;
       const path = join(ROOT, file);
       const text = readFileSync(path, "utf8");
       const next = rewrite(text, names);

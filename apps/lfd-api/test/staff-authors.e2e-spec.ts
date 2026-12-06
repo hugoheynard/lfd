@@ -12,7 +12,7 @@
  * le courrier.
  */
 import { INTENT_KEY, freshIntent } from "./intent-key.js";
-import type { ActivityPageView, CreatedStaffUserResponse } from "@lfd/contracts";
+import type { ActivityPageView, CreatedStaffUserResponse } from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import type { StaffPrincipal } from "../src/platform/auth/staff-principal.js";

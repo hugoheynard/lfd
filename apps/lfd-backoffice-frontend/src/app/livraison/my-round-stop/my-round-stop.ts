@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
-import type { DeliveryIncidentFamily, MyDeliveryStopView } from '@lfd/contracts';
+import type { DeliveryIncidentFamily } from '@lfd/contracts';
+import type { MyDeliveryStopView } from '@lfd/backoffice-contracts';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { PublishedCatalogView } from '@lfd/contracts';
+import type { PublishedCatalogView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { type MenuDraft, OPEN_DRAFT } from '../sub-account-menu-draft';

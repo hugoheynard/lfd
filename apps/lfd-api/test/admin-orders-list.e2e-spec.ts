@@ -15,8 +15,8 @@ import {
   type AdminOrderRow,
   type AdminOrdersPage,
   type BillingAddressPayload,
-  type RoleGrant,
 } from "@lfd/contracts";
+import { type RoleGrant } from "@lfd/backoffice-contracts";
 import type request from "supertest";
 
 import { CompanyStatus, CustomerRole } from "../src/platform/database/client/client.js";

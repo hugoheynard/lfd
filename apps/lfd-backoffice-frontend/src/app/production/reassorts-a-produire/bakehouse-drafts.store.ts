@@ -1,5 +1,8 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import type { BakehouseResupplyDraftView, SaveBakehouseResupplyDraftPayload } from '@lfd/contracts';
+import type {
+  BakehouseResupplyDraftView,
+  SaveBakehouseResupplyDraftPayload,
+} from '@lfd/backoffice-contracts';
 
 import { ulid } from '../../shared/ulid';
 import { BakehouseResuppliesService } from './bakehouse-resupplies.service';

@@ -12,7 +12,7 @@ import type {
   PublishedCellCounts,
   PublishedEntryView,
   PublishedVariantView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { NotifyService } from '../../../notify.service';

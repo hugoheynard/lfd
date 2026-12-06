@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { DeliveryCompositionGap } from '@lfd/contracts';
+import type { DeliveryCompositionGap } from '@lfd/backoffice-contracts';
 import { FoldButtonComponent, FoldCalloutComponent } from 'fold-ng';
 
 import { DeliveryRoundsService } from '../delivery-rounds.service';

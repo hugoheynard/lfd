@@ -2,7 +2,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import type { HandoverAdjustmentReasonCode, UnconfirmedDeliveryView } from '@lfd/contracts';
+import type { HandoverAdjustmentReasonCode } from '@lfd/contracts';
+import type { UnconfirmedDeliveryView } from '@lfd/backoffice-contracts';
 import {
   FoldDateComponent,
   FoldListboxComponent,

@@ -1,6 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { ProductionAutomaticCloseView, ProductionSettingsView } from '@lfd/contracts';
+import type {
+  ProductionAutomaticCloseView,
+  ProductionSettingsView,
+} from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,

@@ -1,4 +1,4 @@
-import type { ResupplySwitchView } from "@lfd/contracts";
+import type { ResupplySwitchView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { RESUPPLY_ENABLED_BY_DEFAULT } from "../domain/resupply-switch.js";

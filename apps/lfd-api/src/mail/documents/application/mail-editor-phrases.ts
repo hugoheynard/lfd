@@ -11,7 +11,7 @@ import type {
   MailCopyMailView,
   MailCopyTextView,
   MailSectionTextView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { mailCopyAdminView } from "../../copy/application/mail-copy-admin-view.js";
 import type { MailCopyEntryState } from "../../copy/domain/mail-copy-entry.js";

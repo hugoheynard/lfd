@@ -11,7 +11,7 @@ import {
   type SalesOversightChannel,
   type SalesOversightRowView,
   type SalesOversightSignal,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import type { FoldBadgeVariant } from 'fold-ng';
 
 /**

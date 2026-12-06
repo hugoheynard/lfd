@@ -3,7 +3,7 @@ import type {
   QualityCheckView,
   QualityLineStatus,
   QualityOrderStatus,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import type { ProductionDay } from "../../../day/index.js";
 import type { QualityCheck } from "../../domain/entities/quality-check.js";

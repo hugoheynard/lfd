@@ -1,4 +1,4 @@
-import type { ProductionGrouping } from "@lfd/contracts";
+import type { ProductionGrouping } from "@lfd/backoffice-contracts";
 
 /**
  * **Simuler le dossier de prod** (`documentation/fournil/les-postes-du-fournil.md`, § 3.11) : une pièce de chaque article

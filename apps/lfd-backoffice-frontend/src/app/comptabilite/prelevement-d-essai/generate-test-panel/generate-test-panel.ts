@@ -14,7 +14,7 @@ import {
   type CollectionTestDebtorView,
   type CollectionTestDebtorsView,
   type TestSequenceView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,

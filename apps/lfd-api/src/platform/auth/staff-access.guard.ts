@@ -4,7 +4,7 @@ import {
   type StaffAction,
   type StaffPermission,
   type StaffResource,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import {
   ForbiddenException,
   Injectable,

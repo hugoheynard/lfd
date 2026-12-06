@@ -2,10 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
-import type {
-  CounterIncompleteHandoverPayload,
-  CounterIncompleteHandoverView,
-} from '@lfd/contracts';
+import type { CounterIncompleteHandoverPayload } from '@lfd/contracts';
+import type { CounterIncompleteHandoverView } from '@lfd/backoffice-contracts';
 
 import { B2B_API_BASE } from '../api/api-config';
 

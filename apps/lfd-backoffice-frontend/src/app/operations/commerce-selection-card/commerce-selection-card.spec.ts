@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { CatalogAdminItemView } from '@lfd/contracts';
+import type { CatalogAdminItemView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { CatalogueService } from '../../b2b/catalogue/catalogue.service';

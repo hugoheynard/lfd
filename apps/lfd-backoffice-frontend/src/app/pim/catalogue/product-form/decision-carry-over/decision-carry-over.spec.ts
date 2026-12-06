@@ -1,10 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import type {
-  CarryOverDecisionPayload,
-  SaleReferenceDecisionKind,
-  StaffPermission,
-} from '@lfd/contracts';
+import type { CarryOverDecisionPayload } from '@lfd/contracts';
+import type { SaleReferenceDecisionKind, StaffPermission } from '@lfd/backoffice-contracts';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { PermissionsStore } from '../../../../auth/permissions.store';

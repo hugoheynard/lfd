@@ -1,4 +1,4 @@
-import { productSectionFamilySchema } from "@lfd/contracts";
+import { productSectionFamilySchema } from "@lfd/backoffice-contracts";
 
 import {
   EMPTY_STAFF_NAV_PREFERENCES,

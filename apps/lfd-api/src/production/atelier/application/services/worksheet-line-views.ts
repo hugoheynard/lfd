@@ -5,7 +5,7 @@ import type {
   WorkshopLine,
   WorkshopLineProblem,
   WorkshopWaitingOrders,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import type { OvenWaitingOrders } from "../../../channels/packing/oven-waiting-orders.reader.js";
 import { deadlinesOf } from "../../../day/index.js";

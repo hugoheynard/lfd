@@ -1,4 +1,4 @@
-import type { InHousePointageView } from "@lfd/contracts";
+import type { InHousePointageView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { OpenStopOrdersReader } from "../../../../../delivery/channels/commerce/index.js";

@@ -1,4 +1,4 @@
-import type { CompanyContactMode, SalesOversightTodayView } from "@lfd/contracts";
+import type { CompanyContactMode, SalesOversightTodayView } from "@lfd/backoffice-contracts";
 
 import type { SubjectMail } from "../../../../mail/channels/deliveries/mail-subject-deliveries.js";
 import type { SalesSheet } from "../../domain/sales-oversight.js";

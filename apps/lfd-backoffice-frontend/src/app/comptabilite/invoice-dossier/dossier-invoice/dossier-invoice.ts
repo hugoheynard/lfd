@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import type { InvoiceDossierInvoiceView, InvoiceDossierLineView } from '@lfd/contracts';
+import type { InvoiceDossierInvoiceView, InvoiceDossierLineView } from '@lfd/backoffice-contracts';
 import {
   FoldCardComponent,
   FoldDataTableCellDirective,

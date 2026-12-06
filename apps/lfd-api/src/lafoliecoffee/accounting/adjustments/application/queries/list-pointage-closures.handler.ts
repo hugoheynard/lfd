@@ -1,4 +1,4 @@
-import { POINTAGE_MAX_CLOSURES, type PointageClosuresView } from "@lfd/contracts";
+import { POINTAGE_MAX_CLOSURES, type PointageClosuresView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { PointageClosuresReading } from "../services/pointage-closures-reading.js";

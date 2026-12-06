@@ -4,4 +4,4 @@
  * back-office la rejoue, et une seule copie ne peut pas diverger du moteur.
  * Ce module la réexporte pour que le domaine garde son vocabulaire.
  */
-export * from "@lfd/contracts/promotion-scope";
+export * from "@lfd/backoffice-contracts/promotion-scope";

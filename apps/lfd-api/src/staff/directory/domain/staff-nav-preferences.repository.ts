@@ -1,4 +1,4 @@
-import type { StaffNavPreferencesPatch } from "@lfd/contracts";
+import type { StaffNavPreferencesPatch } from "@lfd/backoffice-contracts";
 
 /**
  * Port d'**écriture** des préférences de navigation du staff.

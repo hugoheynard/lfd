@@ -20,7 +20,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { roleGrantsSchema, type RoleGrant } from "@lfd/contracts";
+import { roleGrantsSchema, type RoleGrant } from "@lfd/backoffice-contracts";
 
 import { bootstrapE2e, type E2eContext } from "./e2e-harness.js";
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";

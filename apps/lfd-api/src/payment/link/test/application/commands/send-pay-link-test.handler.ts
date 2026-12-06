@@ -1,4 +1,4 @@
-import type { CreatedPayLinkTest } from "@lfd/contracts";
+import type { CreatedPayLinkTest } from "@lfd/backoffice-contracts";
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { StaffMemberMail } from "../../../../../mail/channels/requests/staff-member-mail.js";

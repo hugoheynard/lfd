@@ -1,4 +1,4 @@
-import type { AccountBankRowView } from '@lfd/contracts';
+import type { AccountBankRowView } from '@lfd/backoffice-contracts';
 
 /** Ce que filtre un chiffre clé : « connus » réunit importés et déclarés. */
 export type AccountBankFilter = 'to_export' | 'in_flight' | 'known';

@@ -1,11 +1,11 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import type { CardInvoiceSignalsView } from '@lfd/contracts';
 import type {
-  CardInvoiceSignalsView,
   CollectionProcedureInvoicesView,
   MonthlyClosureView,
   ProcedureOrderView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { procedureInvoices } from '../../__tests__/collection-procedure-fixture';

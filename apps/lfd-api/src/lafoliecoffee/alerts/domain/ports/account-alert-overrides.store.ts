@@ -1,4 +1,4 @@
-import type { AccountAlertOverride, AlertKind } from "@lfd/contracts";
+import type { AccountAlertOverride, AlertKind } from "@lfd/backoffice-contracts";
 
 import type { StoredOverride } from "../account-alert-rules.js";
 

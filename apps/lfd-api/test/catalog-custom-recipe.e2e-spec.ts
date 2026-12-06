@@ -13,7 +13,8 @@
  * Doublées : la signature des jetons (le jeton EST le `sub`) et le réveil du
  * relais, que la suite livre elle-même (`relayAll`).
  */
-import type { CatalogAdminItemView, MadeToOrderMarkView, ShopCatalogueView } from "@lfd/contracts";
+import type { ShopCatalogueView } from "@lfd/contracts";
+import type { CatalogAdminItemView, MadeToOrderMarkView } from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { CustomerRole } from "../src/platform/database/client/client.js";

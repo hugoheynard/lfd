@@ -2,7 +2,7 @@ import type {
   DeliveryRunSheetAddressBookView,
   DeliveryRunSheetStopView,
   DeliveryRunSheetView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import {

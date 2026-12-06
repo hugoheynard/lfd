@@ -1,4 +1,4 @@
-import type { DepartDeliveryRoundPayload } from "@lfd/contracts";
+import type { DepartDeliveryRoundPayload } from "@lfd/backoffice-contracts";
 
 /** « Partir » : la tournée quitte le dépôt, à la version lue au chargement. */
 export class DepartDeliveryRoundCommand {

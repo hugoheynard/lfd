@@ -6,7 +6,7 @@ import type {
   CollectionCycleView,
   CollectionPreviewView,
   ConstitutedBatchesView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { B2B_API_BASE } from '../api/api-config';
 import { attachmentFileName } from '../shared/download/content-disposition';

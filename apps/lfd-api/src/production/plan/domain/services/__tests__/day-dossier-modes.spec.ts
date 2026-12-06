@@ -1,4 +1,5 @@
-import { SHELF_LABEL_OFF_CATALOG, type CatalogFamilyView } from "@lfd/contracts";
+import { type CatalogFamilyView } from "@lfd/contracts";
+import { SHELF_LABEL_OFF_CATALOG } from "@lfd/backoffice-contracts";
 
 import type { ProductionOrderSnapshot } from "../../../../day/index.js";
 import type { GroupingSource } from "../../../../shared/print/index.js";

@@ -1,5 +1,5 @@
 import { type ProductSearchKeys } from '@lfd/b2b-ui/search';
-import type { BatchShortcutArticleView } from '@lfd/contracts';
+import type { BatchShortcutArticleView } from '@lfd/backoffice-contracts';
 
 /** La puce « Tout » : aucun filtre de famille. Hors de l'espace des identifiants. */
 export const ALL_FAMILIES = '';

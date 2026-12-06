@@ -2,7 +2,7 @@ import type {
   DeliveryLoadingPlanBinView,
   DeliveryLoadingPlanStackView,
   DeliveryLoadingRoundView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { halfLabel, hasBinToRedo } from './delivery-loading';
 import { stopHue } from './delivery-loading-floor';

@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import type { StaffPermission, UnplacedProductsOfDayView } from '@lfd/contracts';
+import type { StaffPermission, UnplacedProductsOfDayView } from '@lfd/backoffice-contracts';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { PermissionsStore } from '../../../auth/permissions.store';

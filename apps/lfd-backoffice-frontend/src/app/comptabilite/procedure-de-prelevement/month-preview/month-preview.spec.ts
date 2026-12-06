@@ -2,7 +2,8 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { CollectionPreviewView, LegalEntityView } from '@lfd/contracts';
+import type { LegalEntityView } from '@lfd/contracts';
+import type { CollectionPreviewView } from '@lfd/backoffice-contracts';
 
 import { ComptabiliteDashboardService } from '../../comptabilite-dashboard.service';
 import { MonthPreview } from './month-preview';

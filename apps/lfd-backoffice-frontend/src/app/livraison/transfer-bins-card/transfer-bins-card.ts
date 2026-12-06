@@ -11,7 +11,7 @@ import {
   DELIVERY_BIN_INNER_BAGS_MAX,
   DELIVERY_BINS_PER_DECLARATION_MAX,
   type DeliveryLoadingTransferStopView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,

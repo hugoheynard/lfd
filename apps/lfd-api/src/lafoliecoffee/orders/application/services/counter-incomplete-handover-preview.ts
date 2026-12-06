@@ -3,7 +3,7 @@ import type {
   CounterIncompleteHandoverLine,
   CounterIncompleteHandoverRefusal,
   CounterIncompleteHandoverView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import type { CounterHandoverPreview } from "../../../../handover/channels/commerce/index.js";
 import type { PackingShortfallPreview } from "../../../../packing/channels/commerce/index.js";

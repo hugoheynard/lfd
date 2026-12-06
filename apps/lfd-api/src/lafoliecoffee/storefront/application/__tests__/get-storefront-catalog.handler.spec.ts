@@ -1,4 +1,4 @@
-import type { CatalogAdminItemView } from "@lfd/contracts";
+import type { CatalogAdminItemView } from "@lfd/backoffice-contracts";
 
 import { FixedClock } from "../../../../platform/time/fixed-clock.js";
 import { receivedNoel } from "../../../catalog/application/commands/__tests__/operation-doubles.js";

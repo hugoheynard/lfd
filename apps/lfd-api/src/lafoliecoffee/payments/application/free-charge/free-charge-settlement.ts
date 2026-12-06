@@ -1,4 +1,4 @@
-import { freeChargeNatureLabel } from "@lfd/contracts";
+import { freeChargeNatureLabel } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import {

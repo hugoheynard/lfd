@@ -2,7 +2,7 @@ import type {
   CollectionProcedureInvoicesView,
   MonthlyClosureView,
   ProcedureOrderView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { instantToLocal } from "@lfd/contracts";
 import { Injectable } from "@nestjs/common";
 

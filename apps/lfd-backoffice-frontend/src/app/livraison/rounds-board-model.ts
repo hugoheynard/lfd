@@ -4,7 +4,7 @@ import type {
   DeliveryRoundTransferStopView,
   DeliveryRoundTimingView,
   DeliveryRunSheetStopView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { type PlannedTiming, timingOf } from './delivery-planning';
 import {

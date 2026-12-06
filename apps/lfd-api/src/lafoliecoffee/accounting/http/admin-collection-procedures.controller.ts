@@ -1,4 +1,4 @@
-import type { CollectionProcedureListView } from "@lfd/contracts";
+import type { CollectionProcedureListView } from "@lfd/backoffice-contracts";
 import { Controller, Get, Query } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 

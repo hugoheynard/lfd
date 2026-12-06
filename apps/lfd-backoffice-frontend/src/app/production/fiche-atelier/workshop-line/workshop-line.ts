@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
-import type { WorkshopBatch, WorkshopLine, WorkshopShortcutView } from '@lfd/contracts';
+import type { WorkshopBatch, WorkshopLine, WorkshopShortcutView } from '@lfd/backoffice-contracts';
 
 import { LineAlwaysGreen } from '../line-always-green/line-always-green';
 import { LineSimple } from '../line-simple/line-simple';

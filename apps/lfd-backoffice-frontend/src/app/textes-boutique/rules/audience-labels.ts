@@ -2,7 +2,7 @@ import type {
   ShopCopyAudience,
   ShopCopyOrderStep,
   ShopCopyOutsideScreen,
-} from '@lfd/contracts/shop-copy-preview';
+} from '@lfd/backoffice-contracts/shop-copy-preview';
 
 /** Les clientèles, dites comme au comptoir. */
 export const AUDIENCE_LABELS: Readonly<Record<ShopCopyAudience, string>> = {

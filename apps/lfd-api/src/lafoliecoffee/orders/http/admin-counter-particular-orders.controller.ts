@@ -6,7 +6,7 @@ import {
   counterParticularOrderPayloadSchema,
   type CounterParticularPlacedOrderResponse,
   type CustomerShelfPricesView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, HttpStatus, Post } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

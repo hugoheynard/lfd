@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { ComputedSuggestionResultRow } from '@lfd/contracts';
+import type { ComputedSuggestionResultRow } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { SuggestionComputedResults } from './suggestion-computed-results';

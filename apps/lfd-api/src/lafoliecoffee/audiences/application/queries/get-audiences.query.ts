@@ -1,4 +1,4 @@
-import type { AudienceDimension, AudiencePeriod } from "@lfd/contracts";
+import type { AudienceDimension, AudiencePeriod } from "@lfd/backoffice-contracts";
 
 /**
  * Les audiences de la clientèle sur les `days` derniers jours métier,

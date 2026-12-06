@@ -2,7 +2,7 @@ import type {
   SalesOversightFollowerOption,
   SalesOversightFollowerView,
   SalesOversightRowView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import type { SubjectMail } from "../../../../mail/channels/deliveries/mail-subject-deliveries.js";
 import type { StaffContact } from "../../../../staff/directory/domain/staff-contacts.js";

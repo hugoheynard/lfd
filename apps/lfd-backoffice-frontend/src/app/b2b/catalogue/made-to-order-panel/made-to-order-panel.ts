@@ -12,7 +12,7 @@ import {
   RESERVED_VISIBILITIES,
   type ArticleReservationView,
   type ReservedVisibility,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,

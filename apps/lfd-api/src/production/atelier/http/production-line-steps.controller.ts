@@ -2,7 +2,7 @@ import {
   type MarkWorkshopStepRed,
   markWorkshopStepRedSchema,
   productionWorksheetQuerySchema,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Delete, HttpCode, Param, Post } from "@nestjs/common";
 import { CommandBus } from "@nestjs/cqrs";
 

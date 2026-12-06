@@ -1,4 +1,4 @@
-import type { LeadStatus } from "@lfd/contracts";
+import type { LeadStatus } from "@lfd/backoffice-contracts";
 
 import { InvalidLeadError, LeadTransitionError } from "../errors/lead-errors.js";
 

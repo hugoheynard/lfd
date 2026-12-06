@@ -1,4 +1,4 @@
-import type { PendingAlertCounts } from "@lfd/contracts";
+import type { PendingAlertCounts } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { AccountAlertRepository } from "../../domain/ports/account-alert.repository.js";

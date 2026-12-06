@@ -1,4 +1,4 @@
-import type { ProductionWorksheetView } from "@lfd/contracts";
+import type { ProductionWorksheetView } from "@lfd/backoffice-contracts";
 
 import { relativeDayOf } from "../../../day/index.js";
 

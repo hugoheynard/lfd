@@ -8,7 +8,8 @@
  * écart entre première et dernière commande, semaines distinctes —, puis la
  * règle du domaine et le seuil appliqués à une vraie réponse.
  */
-import { addDays, instantToLocal, localToInstant, type AudiencesView } from "@lfd/contracts";
+import { addDays, instantToLocal, localToInstant } from "@lfd/contracts";
+import { type AudiencesView } from "@lfd/backoffice-contracts";
 
 import { CardProviders } from "../src/payment/card/domain/ports/card-providers.js";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";

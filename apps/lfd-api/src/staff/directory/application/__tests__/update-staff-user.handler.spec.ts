@@ -1,4 +1,4 @@
-import type { StaffOverride, StaffUserPayload } from "@lfd/contracts";
+import type { StaffOverride, StaffUserPayload } from "@lfd/backoffice-contracts";
 import { Logger } from "@nestjs/common";
 
 import { RecordingJournal } from "../../../../platform/journal/__tests__/recording-journal.js";

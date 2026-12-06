@@ -1,4 +1,4 @@
-import type { SitePaletteEntryView, StoredSiteView } from "@lfd/contracts";
+import type { SitePaletteEntryView, StoredSiteView } from "@lfd/backoffice-contracts";
 
 /** Les deux couleurs de livraison d'un site, une par clientèle. */
 export interface SiteDeliveryColors {

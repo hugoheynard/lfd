@@ -12,7 +12,7 @@ import {
   FoldViewToggleComponent,
 } from 'fold-ng';
 
-import type { WorkshopBatch } from '@lfd/contracts';
+import type { WorkshopBatch } from '@lfd/backoffice-contracts';
 
 import { WorksheetLine } from '../../../production/fiche-atelier/worksheet-line/worksheet-line';
 import { WorkshopKeypadOpener } from '../../../production/fiche-atelier/openers/workshop-keypad-opener';

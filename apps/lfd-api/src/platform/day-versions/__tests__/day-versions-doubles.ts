@@ -4,7 +4,7 @@ import {
   type GlobalVersionSubject,
   type StaffPermission,
   type VersionReaders,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { ScriptedCallDeadline } from "../../cache-calls/__tests__/cache-call-doubles.js";
 import { FixedStopwatch, RecordingTimings } from "../../metrics/__tests__/metrics-doubles.js";

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { DaySupervisionView } from '@lfd/contracts';
+import type { DaySupervisionView } from '@lfd/backoffice-contracts';
 
 import {
   dayDiff,

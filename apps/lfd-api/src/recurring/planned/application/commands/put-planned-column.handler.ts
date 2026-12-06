@@ -1,4 +1,4 @@
-import type { PlannedColumnWritten } from "@lfd/contracts";
+import type { PlannedColumnWritten } from "@lfd/shop-contracts";
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";

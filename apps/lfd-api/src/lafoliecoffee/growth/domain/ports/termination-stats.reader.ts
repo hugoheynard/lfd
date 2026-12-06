@@ -1,4 +1,4 @@
-import type { TerminationStatsView } from "@lfd/contracts";
+import type { TerminationStatsView } from "@lfd/backoffice-contracts";
 
 /**
  * Port **TerminationStatsReader** — analytics de churn : camembert des raisons de

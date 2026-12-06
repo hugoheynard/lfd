@@ -1,4 +1,4 @@
-import type { DeliveryAddressBookRow } from "@lfd/contracts";
+import type { DeliveryAddressBookRow } from "@lfd/backoffice-contracts";
 
 import { DeliveryAddressBookReader } from "../../../channels/commerce/index.js";
 import { GetDeliveryAddressBookHandler } from "../get-delivery-address-book.handler.js";

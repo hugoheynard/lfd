@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { FoldButtonComponent, FoldInfoComponent, FoldNumberInputComponent } from 'fold-ng';
-import type { AlertThresholdTier } from '@lfd/contracts';
+import type { AlertThresholdTier } from '@lfd/backoffice-contracts';
 
 /**
  * Un palier **en cours d'édition** : ses champs peuvent être vides.

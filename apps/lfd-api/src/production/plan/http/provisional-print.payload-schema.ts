@@ -1,4 +1,4 @@
-import type { ProvisionalPrintPayload } from "@lfd/contracts";
+import type { ProvisionalPrintPayload } from "@lfd/backoffice-contracts";
 import { z } from "zod";
 
 import type { ProvisionalChoice } from "../domain/entities/provisional-print.js";

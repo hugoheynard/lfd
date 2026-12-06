@@ -5,7 +5,7 @@ import type {
   LorenzPoint,
   Quantiles,
   VelocityMetric,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { ACTIVITY_TYPES } from "./activity-event.js";
 import { declaredOwnerOf } from "./declared-owner.js";

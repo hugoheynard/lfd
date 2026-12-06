@@ -10,12 +10,12 @@
  * malgré l'index unique partiel ; et les deux droits — régler sous
  * `production_settings`, lire depuis la fiche sous `production_worksheet`.
  */
+import type { CreatedIdResponse } from "@lfd/contracts";
 import type {
   BatchShortcutsSettingsView,
-  CreatedIdResponse,
   RoleGrant,
   WorkshopShortcutsView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import type request from "supertest";
 
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";

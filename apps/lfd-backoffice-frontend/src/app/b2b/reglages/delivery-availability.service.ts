@@ -4,10 +4,10 @@ import { firstValueFrom } from 'rxjs';
 
 import {
   DEFAULT_DELIVERY_AVAILABILITY,
-  type DeliveryAvailabilityPatch,
   type DeliveryAvailabilityView,
   type PublicDeliveryAvailabilityView,
 } from '@lfd/contracts';
+import { type DeliveryAvailabilityPatch } from '@lfd/backoffice-contracts';
 
 import { B2B_API_BASE } from '../../api/api-config';
 

@@ -14,7 +14,7 @@ import {
   type FoldViewToggleOption,
 } from 'fold-ng';
 
-import { SHOP_COPY_AUDIENCES } from '@lfd/contracts/shop-copy-preview';
+import { SHOP_COPY_AUDIENCES } from '@lfd/backoffice-contracts/shop-copy-preview';
 
 import { AUDIENCE_HELP, AUDIENCE_LABELS } from '../../rules/audience-labels';
 import { COPY_LOCALES, LOCALE_LABELS } from '../../rules/copy-text';

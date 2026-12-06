@@ -7,7 +7,8 @@
  * mur du catalogue (sur mesure compris) ; et que l'audience d'un client
  * reconnu se décide au serveur, depuis sa société, sans paramètre.
  */
-import type { FulfillmentDayView, ShelfStockTodayView } from "@lfd/contracts";
+import type { FulfillmentDayView } from "@lfd/contracts";
+import type { ShelfStockTodayView } from "@lfd/shop-contracts";
 import { instantToLocal, localToInstant } from "@lfd/contracts";
 
 import { WEIGHED_GRAVLAX } from "../src/dev/seeding/delivery-day.seed.js";

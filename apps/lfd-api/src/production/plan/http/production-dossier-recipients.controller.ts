@@ -1,10 +1,10 @@
+import { type CreatedIdResponse } from "@lfd/contracts";
 import {
-  type CreatedIdResponse,
   type DossierRecipientPayload,
   type DossierRecipientView,
   type DossierStaffCandidateView,
   dossierRecipientPayloadSchema,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Delete, Get, HttpCode, Param, Post } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

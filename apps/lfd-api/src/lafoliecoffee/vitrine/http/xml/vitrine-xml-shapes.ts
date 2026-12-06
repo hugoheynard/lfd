@@ -7,11 +7,13 @@ import {
   type ShopOperationText,
   type ShopOperationView,
   type ShopShelfView,
+} from "@lfd/contracts";
+import {
   type VitrineCatalogueView,
   type VitrineItemView,
   type VitrineTextsView,
   type VitrineThumbnailView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import {
   listOf,

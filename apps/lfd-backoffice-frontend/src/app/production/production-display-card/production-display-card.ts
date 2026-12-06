@@ -7,7 +7,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import type { ProductionDisplayView } from '@lfd/contracts';
+import type { ProductionDisplayView } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldCalloutComponent,

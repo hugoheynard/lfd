@@ -14,7 +14,7 @@
  *
  * Doublées : la signature des jetons, l'encaisseur de cartes.
  */
-import type { IssuedExportReaderKeyResponse } from "@lfd/contracts";
+import type { IssuedExportReaderKeyResponse } from "@lfd/backoffice-contracts";
 import { addDays, instantToLocal } from "@lfd/contracts";
 
 import { OrderMetricsReader } from "../src/lafoliecoffee/growth/domain/ports/order-metrics.reader.js";

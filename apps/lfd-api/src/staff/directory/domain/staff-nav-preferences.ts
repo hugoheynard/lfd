@@ -2,7 +2,7 @@ import type {
   ProductSectionFamily,
   StaffNavPreferences,
   StaffNavPreferencesPatch,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 /**
  * Les préférences de navigation d'une personne du staff — un sac JSON purement

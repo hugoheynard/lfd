@@ -1,4 +1,4 @@
-import type { ProductionProblemView, ProductionProblemsView } from "@lfd/contracts";
+import type { ProductionProblemView, ProductionProblemsView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { ProductionDayRepository, ServiceDay } from "../../../day/index.js";

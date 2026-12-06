@@ -2,8 +2,8 @@ import {
   carryOverMercurialeLinePayloadSchema,
   type AmendedMercurialeResponse,
   type CarryOverMercurialeLinePayload,
-  type SaleReferenceDecisionView,
 } from "@lfd/contracts";
+import { type SaleReferenceDecisionView } from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

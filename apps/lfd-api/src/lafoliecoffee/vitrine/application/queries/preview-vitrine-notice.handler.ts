@@ -1,4 +1,4 @@
-import type { VitrineNoticePreviewView } from "@lfd/contracts";
+import type { VitrineNoticePreviewView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { VitrineNoticeMailRenderer } from "../../domain/ports/vitrine-notice-mail.renderer.js";

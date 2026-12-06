@@ -11,7 +11,7 @@ import type {
   CatalogAdminItemView,
   CompanyReservedArticlesView,
   ReservedArticleView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,

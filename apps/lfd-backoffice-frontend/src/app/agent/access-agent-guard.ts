@@ -8,7 +8,7 @@ import {
   type StaffResource,
   type StaffRoleView,
   type StaffUserView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 /**
  * **La garde des outils agent des droits** (plan

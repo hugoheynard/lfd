@@ -7,7 +7,7 @@
  * TOUS les paniers, donc tout l'instantané : un tel changement se fait avec
  * `LFD_GOLDEN_MASTER_WRITE=1`, et le diff de l'instantané se relit en entier.
  */
-import type { PromotionTermsPayload } from "@lfd/contracts";
+import type { PromotionTermsPayload } from "@lfd/backoffice-contracts";
 
 import { E2E_FAMILIES } from "./catalog-fixture.js";
 import { anchoredDaysAgo, TEN_PERCENT_SKU } from "./pricing-golden-master-scene.js";

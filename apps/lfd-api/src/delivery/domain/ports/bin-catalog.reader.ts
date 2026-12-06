@@ -1,4 +1,4 @@
-import type { BinCapacityView, BinTypeView } from "@lfd/contracts";
+import type { BinCapacityView, BinTypeView } from "@lfd/backoffice-contracts";
 
 /** Port de **lecture** du catalogue des bacs et de sa grille. */
 export abstract class BinCatalogReader {

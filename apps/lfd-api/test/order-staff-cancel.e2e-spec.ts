@@ -8,7 +8,8 @@
  */
 import { randomUUID } from "node:crypto";
 
-import type { AdminOrderView, PlacedOrderResponse, RoleGrant } from "@lfd/contracts";
+import type { AdminOrderView, PlacedOrderResponse } from "@lfd/contracts";
+import type { RoleGrant } from "@lfd/backoffice-contracts";
 import { CommandBus } from "@nestjs/cqrs";
 import type request from "supertest";
 

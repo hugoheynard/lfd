@@ -1,4 +1,4 @@
-import type { OffCatalogArticleView, UnplacedProductOfDayView } from "@lfd/contracts";
+import type { OffCatalogArticleView, UnplacedProductOfDayView } from "@lfd/backoffice-contracts";
 
 import type { ProductionArticle } from "../../../channels/commerce/index.js";
 import type { WorkstationsOfProducts } from "../../domain/ports/workstation-of-products.js";

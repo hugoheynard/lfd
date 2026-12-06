@@ -1,4 +1,4 @@
-import type { OpenPlannedColumnPayload } from "@lfd/contracts";
+import type { OpenPlannedColumnPayload } from "@lfd/shop-contracts";
 
 /**
  * Ouvre une colonne vide pour un jour et un créneau. `actorUserId` vient du

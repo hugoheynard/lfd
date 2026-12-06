@@ -1,12 +1,7 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import type {
-  AdminBackorderView,
-  AdminOrderEstimateView,
-  DeliveryAddressView,
-  DeliveryZoneView,
-  StaffPermission,
-} from '@lfd/contracts';
+import type { AdminBackorderView, DeliveryAddressView, DeliveryZoneView } from '@lfd/contracts';
+import type { AdminOrderEstimateView, StaffPermission } from '@lfd/backoffice-contracts';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 

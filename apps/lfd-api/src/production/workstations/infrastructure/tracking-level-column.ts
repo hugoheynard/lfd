@@ -1,4 +1,7 @@
-import { PRODUCTION_TRACKING_LEVELS, type ProductionTrackingLevel } from "@lfd/contracts";
+import {
+  PRODUCTION_TRACKING_LEVELS,
+  type ProductionTrackingLevel,
+} from "@lfd/backoffice-contracts";
 
 import { TechnicalError } from "../../../platform/shared/errors/app-error.js";
 

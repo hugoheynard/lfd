@@ -16,7 +16,7 @@ import {
   type PointageClosuresQuery,
   type PointageClosuresView,
   type PointOrdersPayload,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

@@ -1,4 +1,4 @@
-import type { VitrineNoticeView } from "@lfd/contracts";
+import type { VitrineNoticeView } from "@lfd/backoffice-contracts";
 
 import type { VitrineNoticeCandidate } from "../vitrine-notice-audience.js";
 

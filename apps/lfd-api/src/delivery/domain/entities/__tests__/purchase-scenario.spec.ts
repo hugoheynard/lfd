@@ -1,4 +1,4 @@
-import type { PurchaseScenarioContent } from "@lfd/contracts";
+import type { PurchaseScenarioContent } from "@lfd/backoffice-contracts";
 
 import { InvalidBinGapError } from "../../errors/delivery-floor-errors.js";
 import {

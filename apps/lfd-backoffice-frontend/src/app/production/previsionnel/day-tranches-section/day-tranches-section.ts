@@ -7,7 +7,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import type { ProductionWorksheetView } from '@lfd/contracts';
+import type { ProductionWorksheetView } from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCardComponent,

@@ -1,4 +1,4 @@
-import { isJournalFactType } from '@lfd/contracts/journal-facts';
+import { isJournalFactType } from '@lfd/backoffice-contracts/journal-facts';
 
 import { factDetail, type DetailRow } from './detail-rows';
 import { fallbackPhrase } from './fallback-phrase';

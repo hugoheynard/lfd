@@ -23,8 +23,8 @@ import {
   BUDGET_COMMITMENT_ERRORS,
   instantToLocal,
   type ChorusInvoicesView,
-  type MonthlyInvoiceReportView,
 } from "@lfd/contracts";
+import { type MonthlyInvoiceReportView } from "@lfd/backoffice-contracts";
 
 import { CustomerRole } from "../src/platform/database/client/client.js";
 import { transferSinceMonthStart } from "./bank-transfer-scene.js";

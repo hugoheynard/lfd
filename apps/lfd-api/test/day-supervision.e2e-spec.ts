@@ -18,7 +18,8 @@
  * Toutes les dates sont RELATIVES (`serviceDay`) : la vue compare le créneau à
  * l'horloge.
  */
-import { instantToLocal, type DaySupervisionView, type StaffRole } from "@lfd/contracts";
+import { instantToLocal } from "@lfd/contracts";
+import { type DaySupervisionView, type StaffRole } from "@lfd/backoffice-contracts";
 import type request from "supertest";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";

@@ -1,4 +1,4 @@
-import type { LeadView } from "@lfd/contracts";
+import type { LeadView } from "@lfd/backoffice-contracts";
 
 import { deriveGrowthStats, type GrowthStatsEvent } from "../growth-stats.js";
 

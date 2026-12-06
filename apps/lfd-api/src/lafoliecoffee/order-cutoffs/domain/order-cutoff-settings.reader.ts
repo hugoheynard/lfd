@@ -1,4 +1,4 @@
-import type { OrderCutoffSettingsView } from "@lfd/contracts";
+import type { OrderCutoffSettingsView } from "@lfd/backoffice-contracts";
 
 /**
  * Port de **lecture** du jour même. Distinct du port d'écriture (ISP) : ceux

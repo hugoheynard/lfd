@@ -1,6 +1,6 @@
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
-import type { LeadScoreView } from "@lfd/contracts";
+import type { LeadScoreView } from "@lfd/backoffice-contracts";
 import { ACTIVITY_TYPES } from "../../domain/activity-event.js";
 import { ActivityRecorder } from "../../domain/ports/activity-recorder.js";
 import { ArchivedCompaniesReader } from "../../domain/ports/archived-companies.reader.js";

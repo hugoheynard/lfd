@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom, type Observable } from 'rxjs';
 
+import type { CreatedIdResponse } from '@lfd/contracts';
 import type {
   AdminOrderEstimateView,
   CounterParticularCard,
@@ -9,9 +10,8 @@ import type {
   CounterParticularOrderEstimatePayload,
   CounterParticularOrderPayload,
   CounterParticularPlacedOrderResponse,
-  CreatedIdResponse,
   CustomerShelfPricesView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { B2B_API_BASE } from '../api/api-config';
 import { intentOptions } from '../shared/gesture-intents';

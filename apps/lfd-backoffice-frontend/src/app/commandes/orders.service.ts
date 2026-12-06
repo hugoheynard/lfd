@@ -4,8 +4,6 @@ import { inject, Injectable } from '@angular/core';
 import { firstValueFrom, type Observable } from 'rxjs';
 
 import type {
-  AdminOrderEstimateView,
-  ActivityEventView,
   OrderSalesTermsResponse,
   AdminOrdersPage,
   AdminOrdersQuery,
@@ -13,8 +11,6 @@ import type {
   AdminPlaceOrderPayload,
   AdminPlacedOrderResponse,
   LineRuleReconstructionView,
-  OrderHandoverProofResponse,
-  OrderMailsView,
   OrderQuotePayload,
   OrderQuoteView,
   AdminOrderView,
@@ -23,7 +19,6 @@ import type {
   AdminShortfallLetterDraft,
   AdminShortfallLetterPayload,
   OrderRevisedResponse,
-  OrderRevisionEntryView,
   OrderRevisionPayload,
   OrderRevisionQuotePayload,
   OrderRevisionQuoteView,
@@ -33,6 +28,13 @@ import type {
   MyExternalOrderNumberView,
   ReviewOrderPayload,
 } from '@lfd/contracts';
+import type {
+  AdminOrderEstimateView,
+  ActivityEventView,
+  OrderHandoverProofResponse,
+  OrderMailsView,
+  OrderRevisionEntryView,
+} from '@lfd/backoffice-contracts';
 
 import { B2B_API_BASE } from '../api/api-config';
 

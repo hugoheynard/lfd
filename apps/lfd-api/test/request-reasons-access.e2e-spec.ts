@@ -7,7 +7,8 @@
  * reste sous `b2b_contact`, et que la lecture publique des motifs — celle des
  * formulaires de la boutique — ne demande aucun droit.
  */
-import type { CreatedIdResponse, RequestReasonPayload, RoleGrant } from "@lfd/contracts";
+import type { CreatedIdResponse, RequestReasonPayload } from "@lfd/contracts";
+import type { RoleGrant } from "@lfd/backoffice-contracts";
 
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
 import { bootstrapE2e, E2E_STAFF_SUB, jsonBody, type E2eContext } from "./e2e-harness.js";

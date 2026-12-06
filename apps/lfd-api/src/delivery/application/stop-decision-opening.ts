@@ -1,4 +1,4 @@
-import { STOP_DECISION_PERMISSION } from "@lfd/contracts";
+import { STOP_DECISION_PERMISSION } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { AfterCommit } from "../../platform/database/after-commit.js";

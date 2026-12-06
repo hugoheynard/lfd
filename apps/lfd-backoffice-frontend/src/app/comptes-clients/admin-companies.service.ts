@@ -8,7 +8,6 @@ import type {
   BillingModeEntityView,
   AccountHolderPayload,
   BillingAddressPayload,
-  CertifyKbisPayload,
   ChorusRoutingPayload,
   ChorusServicePayload,
   CompanyWarningsCountView,
@@ -23,9 +22,9 @@ import type {
   InitialPayerBillingModePayload,
   InitialPayerBillingModeView,
   InviteCompanyMemberPayload,
-  NoteCompanyContactPayload,
   UpdateIdentityPayload,
 } from '@lfd/contracts';
+import type { CertifyKbisPayload, NoteCompanyContactPayload } from '@lfd/backoffice-contracts';
 import type { CompanyContactDraft, CompanyIdentityDraft } from '@lfd/b2b-ui/company';
 
 import { B2B_API_BASE } from '../api/api-config';

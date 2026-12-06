@@ -1,4 +1,4 @@
-import type { DeliveryRunSheetStopView } from '@lfd/contracts';
+import type { DeliveryRunSheetStopView } from '@lfd/backoffice-contracts';
 
 import { stopNameOf } from './delivery-planning';
 import { broughtBackLabel, windowShortLabel } from './delivery-rounds';

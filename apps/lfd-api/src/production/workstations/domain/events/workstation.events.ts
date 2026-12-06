@@ -1,5 +1,5 @@
-import type { ProductionTrackingLevel } from "@lfd/contracts";
-import type { JournalFactType } from "@lfd/contracts/journal-facts";
+import type { ProductionTrackingLevel } from "@lfd/backoffice-contracts";
+import type { JournalFactType } from "@lfd/backoffice-contracts/journal-facts";
 
 import type { JournalFact, JournaledEvent } from "../../../../platform/journal/journal-fact.js";
 import type { Workstation } from "../entities/workstation-map.js";

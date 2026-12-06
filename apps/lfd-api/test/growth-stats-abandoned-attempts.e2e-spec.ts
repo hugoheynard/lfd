@@ -5,7 +5,7 @@
  * Le fait `order.placed` reste au journal ; c'est la lecture qui l'écarte, et
  * la mesure de l'abandon (`order.abandoned`) reste entière.
  */
-import type { AcquisitionMetricsView, GrowthStatsView } from "@lfd/contracts";
+import type { AcquisitionMetricsView, GrowthStatsView } from "@lfd/backoffice-contracts";
 
 import { CardProviders } from "../src/payment/card/domain/ports/card-providers.js";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";

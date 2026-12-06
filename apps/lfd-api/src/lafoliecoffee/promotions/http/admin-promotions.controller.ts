@@ -1,18 +1,20 @@
 import {
-  archivePromotionPayloadSchema,
   pricingReasonPayloadSchema,
+  type CreatedIdResponse,
+  type PricingReasonPayload,
+} from "@lfd/contracts";
+import {
+  archivePromotionPayloadSchema,
   promotionTermsPayloadSchema,
   revisePromotionPayloadSchema,
   type ArchivePromotionPayload,
-  type CreatedIdResponse,
-  type PricingReasonPayload,
   type PromotionDecimalsView,
   type PromotionListView,
   type PromotionTermsPayload,
   type PromotionView,
   type PromotionsSourceView,
   type RevisePromotionPayload,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import {
   Body,
   Controller,

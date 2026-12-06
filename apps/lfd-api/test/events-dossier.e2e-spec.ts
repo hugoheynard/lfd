@@ -15,7 +15,7 @@
 import { Buffer } from "node:buffer";
 import { randomUUID } from "node:crypto";
 
-import type { EventCreated } from "@lfd/contracts";
+import type { EventCreated } from "@lfd/backoffice-contracts";
 
 import { pdfPages } from "../src/platform/pdf/__tests__/pdf-text.js";
 import {

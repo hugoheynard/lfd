@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import type { DeliveryLoadingPlanView, DeliveryLoadingRoundView } from '@lfd/contracts';
+import type { DeliveryLoadingPlanView, DeliveryLoadingRoundView } from '@lfd/backoffice-contracts';
 import {
   FoldBadgeComponent,
   FoldCardComponent,

@@ -1,9 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import {
-  addDays,
-  type StaffSuggestionRuleAlert,
-  type StaffSuggestionRuleView,
-} from '@lfd/contracts';
+import { addDays, type StaffSuggestionRuleView } from '@lfd/contracts';
+import { type StaffSuggestionRuleAlert } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { parisToday } from '../../shared/paris-today';

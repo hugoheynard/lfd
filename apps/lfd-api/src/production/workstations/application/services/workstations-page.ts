@@ -3,7 +3,7 @@ import type {
   WorkstationProductStationView,
   WorkstationProductView,
   WorkstationsPageView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import type { ProductionArticle } from "../../../channels/commerce/index.js";
 import type { WorkstationListing } from "../../domain/ports/workstation-map.reader.js";

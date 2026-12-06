@@ -14,7 +14,7 @@
  * e2e. La validité de la graine elle-même (ressources connues, pas de
  * doublon) est tenue par `packages/contracts/shared/src/__tests__/staff-role.spec.ts`.
  */
-import { legacyRoleSeeds, roleGrantsSchema, type RoleGrant } from "@lfd/contracts";
+import { legacyRoleSeeds, roleGrantsSchema, type RoleGrant } from "@lfd/backoffice-contracts";
 
 import { resetRolesToSeed } from "../src/dev/seeding/roles.seed.js";
 import { bootstrapE2e, type E2eContext } from "./e2e-harness.js";

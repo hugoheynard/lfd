@@ -4,7 +4,7 @@ import type {
   MailPreferenceDetailView,
   MailPreferenceRecipientView,
   StaffPermission,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { FoldPanelRef } from 'fold-ng';
 import { describe, expect, it, vi } from 'vitest';
 

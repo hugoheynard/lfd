@@ -8,7 +8,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import type { BillingStatementView } from '@lfd/contracts';
+import type { BillingStatementView } from '@lfd/backoffice-contracts';
 import {
   FoldBackLinkComponent,
   FoldBadgeComponent,

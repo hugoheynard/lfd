@@ -12,7 +12,7 @@ import type {
   ProductionForecastView,
   ProductionGroupingView,
   ProductionWorksheetView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,

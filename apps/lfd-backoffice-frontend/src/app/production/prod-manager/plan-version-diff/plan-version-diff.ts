@@ -1,5 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import type { PlanVersionDiffView, PlanVersionMarkView, PlanVersionView } from '@lfd/contracts';
+import type {
+  PlanVersionDiffView,
+  PlanVersionMarkView,
+  PlanVersionView,
+} from '@lfd/backoffice-contracts';
 import { FoldBadgeComponent, FoldCalloutComponent, FoldEmptyStateComponent } from 'fold-ng';
 
 import {

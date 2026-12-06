@@ -1,11 +1,11 @@
+import type { BillingRhythmKind } from "@lfd/contracts";
 import type {
-  BillingRhythmKind,
   CollectionBatchAttestationsView,
   CollectionProcedureAccountsView,
   CollectionProcedureBatchView,
   CollectionProcedureMandatesView,
   CollectionProcedureToPrepareView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import type {
   KnownAccountFingerprints,

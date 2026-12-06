@@ -5,7 +5,7 @@ import {
   type OrderingGridCell,
   type OrderingGridInputs,
   type OrderingGridReason,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { cellSentence, reasonPhrase, settingMarks } from './ordering-grid-words';

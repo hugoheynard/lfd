@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import type { DoorstepRule, StaffPermission } from '@lfd/contracts';
+import type { DoorstepRule, StaffPermission } from '@lfd/backoffice-contracts';
 import { FoldListboxComponent } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 

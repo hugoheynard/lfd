@@ -10,7 +10,8 @@
  * l'arrêt de ma tournée (404) ; et qu'un staff sans `delivery_driving` prend
  * 403.
  */
-import type { CreatedDeliveryStepResponse, MyDeliveryRoundView } from "@lfd/contracts";
+import type { CreatedDeliveryStepResponse } from "@lfd/contracts";
+import type { MyDeliveryRoundView } from "@lfd/backoffice-contracts";
 import type request from "supertest";
 
 import { bootstrapE2e, jsonBody, serviceDay, type E2eContext } from "./e2e-harness.js";

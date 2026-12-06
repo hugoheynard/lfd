@@ -1,4 +1,4 @@
-import type { JournalFactType } from '@lfd/contracts/journal-facts';
+import type { JournalFactType } from '@lfd/backoffice-contracts/journal-facts';
 
 /**
  * **Le nom français de chaque clé de charge** — ce que le détail sous une

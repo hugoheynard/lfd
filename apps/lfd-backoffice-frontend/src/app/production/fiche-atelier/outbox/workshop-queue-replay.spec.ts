@@ -4,7 +4,7 @@ import { EnvironmentInjector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { RecordWorkshopBatch } from '@lfd/contracts';
+import type { RecordWorkshopBatch } from '@lfd/backoffice-contracts';
 
 import { GestureFeedback } from '../../../shared/gesture-feedback/gesture-feedback';
 import { markKey } from '../../worksheet-day';

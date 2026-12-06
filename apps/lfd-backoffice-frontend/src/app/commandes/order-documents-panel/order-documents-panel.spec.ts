@@ -2,12 +2,12 @@ import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { SectionTitle } from '@lfd/b2b-ui/order';
+import type { IssuedInvoiceSummaryView } from '@lfd/contracts';
 import type {
   AdminDeliveryNoteView,
-  IssuedInvoiceSummaryView,
   OrderMailView,
   StaffPermission,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { NgTemplateOutlet } from '@angular/common';
 import { FoldButtonComponent } from 'fold-ng';
 import { describe, expect, it, vi } from 'vitest';

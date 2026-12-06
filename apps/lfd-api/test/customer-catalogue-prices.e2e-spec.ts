@@ -10,12 +10,8 @@
  *
  * Les dates sont relatives à maintenant (`daysAgo`) : aucune n'est écrite en dur.
  */
-import type {
-  CustomerCataloguePricesView,
-  GeneralDiscountPayload,
-  RoleGrant,
-  ShopCatalogueView,
-} from "@lfd/contracts";
+import type { GeneralDiscountPayload, ShopCatalogueView } from "@lfd/contracts";
+import type { CustomerCataloguePricesView, RoleGrant } from "@lfd/backoffice-contracts";
 import type request from "supertest";
 
 import { CustomerRole } from "../src/platform/database/client/client.js";

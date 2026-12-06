@@ -1,4 +1,4 @@
-import type { PlannedColumnView } from "@lfd/contracts";
+import type { PlannedColumnView } from "@lfd/shop-contracts";
 
 import type { IsoDate } from "../../../basket/domain/value-objects/iso-date.js";
 

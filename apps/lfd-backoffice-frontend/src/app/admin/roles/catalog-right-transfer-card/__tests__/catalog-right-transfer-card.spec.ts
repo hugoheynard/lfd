@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 
-import type { CatalogRightTransferView } from '@lfd/contracts';
+import type { CatalogRightTransferView } from '@lfd/backoffice-contracts';
 
 import { StaffRolesService } from '../../staff-roles.service';
 import { CatalogRightTransferCard } from '../catalog-right-transfer-card';

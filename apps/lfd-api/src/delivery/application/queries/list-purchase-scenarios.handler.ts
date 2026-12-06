@@ -1,4 +1,4 @@
-import type { PurchaseScenariosView } from "@lfd/contracts";
+import type { PurchaseScenariosView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { PurchaseScenariosReader } from "../../domain/ports/purchase-scenarios.reader.js";

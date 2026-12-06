@@ -10,7 +10,7 @@ import type {
   PlanVersionShipmentRef,
   PlanVersionUnexplainedExitView,
   PlanVersionView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { saleQuantityLabel } from '@lfd/b2b-ui/catalog';
 
 /**

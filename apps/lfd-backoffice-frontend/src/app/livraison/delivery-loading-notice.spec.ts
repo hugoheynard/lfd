@@ -1,4 +1,4 @@
-import type { DeliveryLoadingPlanStepView } from '@lfd/contracts';
+import type { DeliveryLoadingPlanStepView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import {

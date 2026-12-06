@@ -11,13 +11,11 @@
  * matin ; l'article est marqué par la vraie route du staff ; les montants
  * attendus sont relus sur les lignes passées, jamais recopiés.
  */
+import { addDays, instantToLocal, localToInstant } from "@lfd/contracts";
 import {
-  addDays,
-  instantToLocal,
-  localToInstant,
   type MadeToOrderByClientView,
   type MadeToOrderMonthlyView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { CustomerRole } from "../src/platform/database/client/client.js";

@@ -4,7 +4,7 @@ import type {
   PointageClosureView,
   PointageOfferedOrderView,
   PointageOrderView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { nextMonthStart, windowForReceipts } from "../pointage-day-window.js";
 import { closuresOfDay, daysOfMonth } from "../pointage-days.view.js";

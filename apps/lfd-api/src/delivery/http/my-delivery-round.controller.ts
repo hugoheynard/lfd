@@ -3,7 +3,7 @@ import {
   departDeliveryRoundPayloadSchema,
   type MyDeliveryRoundsView,
   type MyDeliveryRoundView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import {
   Body,
   Controller,

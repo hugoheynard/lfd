@@ -23,12 +23,11 @@ import {
   instantToLocal,
   type AdminCompanyFicheView,
   type ClientSheet,
-  type CollectionCycleView,
-  type ConstitutedBatchesView,
   type CustomerBankAccountSectionView,
   type CustomerBilledToView,
   type DetachedUnpaidOrdersView,
 } from "@lfd/contracts";
+import { type CollectionCycleView, type ConstitutedBatchesView } from "@lfd/backoffice-contracts";
 
 import { cycleToConstitute } from "../src/lafoliecoffee/accounting/domain/services/billing-cycle.js";
 import { MAILER } from "../src/mail/templates/mailer.tokens.js";

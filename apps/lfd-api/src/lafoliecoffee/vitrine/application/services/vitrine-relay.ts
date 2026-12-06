@@ -1,4 +1,4 @@
-import { VITRINE_DELIVERY_HEADER, VITRINE_SIGNATURE_HEADER } from "@lfd/contracts";
+import { VITRINE_DELIVERY_HEADER, VITRINE_SIGNATURE_HEADER } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { FieldCipher } from "../../../../platform/crypto/field-cipher.js";

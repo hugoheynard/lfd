@@ -17,8 +17,9 @@
  * - **la coche d'office** : l'insertion qui ignore le conflit ne touche
  *   jamais une étape déjà présente.
  */
-import type { CreatedIdResponse, ProductionProblemsView } from "@lfd/contracts";
-import { checkJournalFact } from "@lfd/contracts/journal-facts";
+import type { CreatedIdResponse } from "@lfd/contracts";
+import type { ProductionProblemsView } from "@lfd/backoffice-contracts";
+import { checkJournalFact } from "@lfd/backoffice-contracts/journal-facts";
 
 import { AutomaticStepChecks } from "../src/production/atelier/domain/ports/line-step.ports.js";
 import {

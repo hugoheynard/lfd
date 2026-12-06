@@ -1,4 +1,4 @@
-import type { QualityLineStatus } from "@lfd/contracts";
+import type { QualityLineStatus } from "@lfd/backoffice-contracts";
 
 import type { ProductionDay } from "../../../day/index.js";
 

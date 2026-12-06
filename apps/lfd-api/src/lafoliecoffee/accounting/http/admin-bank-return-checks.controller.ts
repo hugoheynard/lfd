@@ -1,10 +1,10 @@
+import { type CreatedIdResponse } from "@lfd/contracts";
 import {
   attestBankReturnCheckPayloadSchema,
   withdrawBankReturnCheckPayloadSchema,
   type AttestBankReturnCheckPayload,
-  type CreatedIdResponse,
   type WithdrawBankReturnCheckPayload,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Post } from "@nestjs/common";
 import { CommandBus } from "@nestjs/cqrs";
 

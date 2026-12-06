@@ -11,7 +11,7 @@
  * Le second arrêt est ajouté à la tournée RÉHYDRATÉE, puis rangé par le vrai
  * adaptateur — jamais par une écriture brute.
  */
-import type { DeliveryDayReadinessView } from "@lfd/contracts";
+import type { DeliveryDayReadinessView } from "@lfd/backoffice-contracts";
 
 import { LearnRetakenPlan } from "../src/delivery/application/handlers/learn-retaken-plan.handler.js";
 import { DeliveryRound } from "../src/delivery/domain/entities/delivery-round.js";

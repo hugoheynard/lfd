@@ -1,6 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
 
-import type { PackingFoundBody, PackingProblemBody, PackingSheet } from '@lfd/contracts';
+import type { PackingSheet } from '@lfd/contracts';
+import type { PackingFoundBody, PackingProblemBody } from '@lfd/backoffice-contracts';
 
 import { GestureIntents } from '../../shared/gesture-intents';
 import { PackingService } from '../packing.service';

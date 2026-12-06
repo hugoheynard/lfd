@@ -7,7 +7,7 @@ import {
   SIMULATION_MAX_VEHICLES,
   SIMULATION_MIN_STOP_MINUTES,
   SIMULATION_SCENARIO_NAME_MAX,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { gpsText } from './simulator-gps';
 

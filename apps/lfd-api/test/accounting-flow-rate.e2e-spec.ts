@@ -26,11 +26,13 @@ import {
   addDays,
   instantToLocal,
   localToInstant,
+  type CreatedPickupResponse,
+} from "@lfd/contracts";
+import {
   type AdminOrderEstimateView,
   type CounterParticularPlacedOrderResponse,
-  type CreatedPickupResponse,
   type FlowRateView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { weekStartOf } from "../src/lafoliecoffee/accounting/adjustments/domain/services/flow-rate-period.js";
 import { PricingMaterialsCache } from "../src/lafoliecoffee/pricing/infrastructure/pricing-materials.cache.js";

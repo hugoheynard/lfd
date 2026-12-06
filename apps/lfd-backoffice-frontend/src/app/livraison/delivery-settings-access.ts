@@ -1,4 +1,4 @@
-import type { StaffPermission } from '@lfd/contracts';
+import type { StaffPermission } from '@lfd/backoffice-contracts';
 
 /**
  * Peut-on LIRE la flotte, le point de départ et les réglages du calcul ?

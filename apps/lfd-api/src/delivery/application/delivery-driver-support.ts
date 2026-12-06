@@ -1,4 +1,4 @@
-import { staffPermission, type StaffPermission } from "@lfd/contracts";
+import { staffPermission, type StaffPermission } from "@lfd/backoffice-contracts";
 
 import {
   type StaffAuthorDirectory,

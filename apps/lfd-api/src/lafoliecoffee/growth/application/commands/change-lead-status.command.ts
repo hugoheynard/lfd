@@ -1,4 +1,4 @@
-import type { LeadStatus } from "@lfd/contracts";
+import type { LeadStatus } from "@lfd/backoffice-contracts";
 
 /**
  * Command : faire **avancer** manuellement un lead dans le pipeline (le staff, après

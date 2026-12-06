@@ -1,4 +1,4 @@
-import type { JournalFactType } from '@lfd/contracts/journal-facts';
+import type { JournalFactType } from '@lfd/backoffice-contracts/journal-facts';
 
 import { optional, strings } from '../payload-read';
 import { byActor, name, text, value, type Noun, type Phrase, type Segment } from '../phrase';

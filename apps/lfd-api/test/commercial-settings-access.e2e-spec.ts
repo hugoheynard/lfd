@@ -8,7 +8,7 @@
  * les ouvrent plus, et que la file des rendez-vous — que le calendrier lit —
  * reste sous `b2b_appointments`.
  */
-import type { RoleGrant } from "@lfd/contracts";
+import type { RoleGrant } from "@lfd/backoffice-contracts";
 
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
 import { bootstrapE2e, E2E_STAFF_SUB, type E2eContext } from "./e2e-harness.js";

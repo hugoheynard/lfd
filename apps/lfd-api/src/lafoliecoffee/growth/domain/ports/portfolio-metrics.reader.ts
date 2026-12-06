@@ -1,4 +1,4 @@
-import type { PortfolioMetricsView } from "@lfd/contracts";
+import type { PortfolioMetricsView } from "@lfd/backoffice-contracts";
 
 /**
  * Port de lecture de l'**état du portefeuille** : combien de comptes servis,

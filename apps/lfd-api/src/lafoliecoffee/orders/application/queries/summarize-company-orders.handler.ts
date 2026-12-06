@@ -1,4 +1,4 @@
-import type { CompanyOrderSummaryView } from "@lfd/contracts";
+import type { CompanyOrderSummaryView } from "@lfd/shop-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { CompanyOrderSummaryReader } from "../../domain/ports/company-order-summary.reader.js";

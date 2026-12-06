@@ -7,7 +7,8 @@
  * qu'elle ne couvre que par « tout sauf » ; un montant et un pourcentage à
  * quantité minimum ne le touchent pas.
  */
-import type { PromotionTermsPayload, ShopCatalogueView, ShopQuoteView } from "@lfd/contracts";
+import type { ShopCatalogueView, ShopQuoteView } from "@lfd/contracts";
+import type { PromotionTermsPayload } from "@lfd/backoffice-contracts";
 
 import { PricingMaterialsCache } from "../src/lafoliecoffee/pricing/infrastructure/pricing-materials.cache.js";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";

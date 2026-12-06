@@ -9,7 +9,6 @@ import type {
   AdjustmentProposalStatus,
   AdjustmentProposalsView,
   CreatedIdResponse,
-  DeliveredCorrectionDraftPayload,
   DeliveredCorrectionPreviewView,
   DeliveredQuantitiesPayload,
   DeliveredSupplementPreviewView,
@@ -19,28 +18,31 @@ import type {
   ProposeDeliveredSupplementPayload,
   ProposeObservedCancellationPayload,
   PreviewSubstitutionPayload,
+  ProposeSubstitutionPayload,
+  RejectAdjustmentProposalPayload,
+  SubstitutionPreviewView,
+  SupplementLinesPayload,
+  OpenStopsView,
+  RecordHandoverAdjustmentPayload,
+  ResolveStopAdjustmentPayload,
+} from '@lfd/contracts';
+import type {
+  DeliveredCorrectionDraftPayload,
   SaveDeliveredCorrectionDraftPayload,
   SaveSubstitutionDraftPayload,
   SaveSupplementDraftPayload,
   SubstitutionDraftResponse,
   SubstitutionDraftSavedView,
-  ProposeSubstitutionPayload,
-  RejectAdjustmentProposalPayload,
-  SubstitutionPreviewView,
   SupplementDraftPayload,
-  SupplementLinesPayload,
   FlowRateView,
-  OpenStopsView,
   PointageClosurePayerView,
   PointageClosuresView,
   PointageDayView,
   PointageMonthView,
   PointageHoldView,
   PointOrdersPayload,
-  RecordHandoverAdjustmentPayload,
-  ResolveStopAdjustmentPayload,
   UnconfirmedDeliveriesView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { B2B_API_BASE } from '../api/api-config';
 import { intentOptions } from '../shared/gesture-intents';

@@ -1,4 +1,4 @@
-import type { DoorstepRule } from "@lfd/contracts";
+import type { DoorstepRule } from "@lfd/backoffice-contracts";
 
 /**
  * Poser le réglage GLOBAL de la décision d'avance à la porte (B3 bis). Acte

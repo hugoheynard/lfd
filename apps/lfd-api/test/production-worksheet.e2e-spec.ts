@@ -13,14 +13,12 @@ import { ulid } from "ulid";
  *   recréée par `save` : une coche perdue là ferait refaire au fournil ce qui
  *   est déjà sorti du four, et aucun test unitaire ne voit cette réécriture.
  */
+import { addDays, localToInstant, type ProductionPackingView } from "@lfd/contracts";
 import {
-  addDays,
-  localToInstant,
   type ProductionContainerView,
-  type ProductionPackingView,
   type ProductionWorksheetRetake,
   type ProductionWorksheetView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { Clock } from "../src/platform/time/clock.js";

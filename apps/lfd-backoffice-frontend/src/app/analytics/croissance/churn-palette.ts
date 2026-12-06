@@ -1,4 +1,4 @@
-import type { TerminationReason } from '@lfd/contracts';
+import type { TerminationReason } from '@lfd/backoffice-contracts';
 
 /**
  * **Palette catégorielle du churn** — une teinte STABLE par catégorie de départ

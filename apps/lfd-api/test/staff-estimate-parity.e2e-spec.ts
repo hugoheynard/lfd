@@ -20,9 +20,9 @@ import {
   addDays,
   instantToLocal,
   localToInstant,
-  type AdminOrderEstimateView,
   type BillingAddressPayload,
 } from "@lfd/contracts";
+import { type AdminOrderEstimateView } from "@lfd/backoffice-contracts";
 
 import { CompanyStatus, CustomerRole } from "../src/platform/database/client/client.js";
 import { Clock } from "../src/platform/time/clock.js";

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { ProductionWorksheetView } from '@lfd/contracts';
+import type { ProductionWorksheetView } from '@lfd/backoffice-contracts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { dayLabelOf } from '../../worksheet-day';

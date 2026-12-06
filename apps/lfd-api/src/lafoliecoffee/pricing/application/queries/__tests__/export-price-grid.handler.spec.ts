@@ -1,4 +1,4 @@
-import type { PriceGridExportPayload } from "@lfd/contracts";
+import type { PriceGridExportPayload } from "@lfd/backoffice-contracts";
 import { ttcCentsFromHtMillicents } from "@lfd/money";
 
 import { CSV_BOM } from "../../../../../platform/csv/csv-cells.js";

@@ -1,4 +1,4 @@
-import type { CarrierNoteLine } from "@lfd/contracts";
+import type { CarrierNoteLine } from "@lfd/backoffice-contracts";
 
 /**
  * **La mention des options d'une ligne de bon** — « Tranchage : 2 × tranché »

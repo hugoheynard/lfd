@@ -1,4 +1,4 @@
-import type { MonthlyInvoiceReportView } from '@lfd/contracts';
+import type { MonthlyInvoiceReportView } from '@lfd/backoffice-contracts';
 
 import { day } from '../invoice-dossier-format';
 import { periodLastDay } from './month-invoices/month-invoices';

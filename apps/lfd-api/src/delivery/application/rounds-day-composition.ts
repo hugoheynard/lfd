@@ -2,7 +2,7 @@ import type {
   DeliveryRoundOrderRef,
   DeliveryRoundTransferStopView,
   DeliveryRoundView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import type { DeliveryOrderRef } from "../channels/commerce/index.js";
 import { orderStopsOf, transferStopsOf } from "../domain/entities/delivery-round-state.js";

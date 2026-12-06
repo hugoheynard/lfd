@@ -1,4 +1,4 @@
-import type { SectorRevenueSeries, SectorRevenueView } from "@lfd/contracts";
+import type { SectorRevenueSeries, SectorRevenueView } from "@lfd/backoffice-contracts";
 
 /**
  * **CA par secteur NAF dans le temps** (pur) : une série par secteur *configuré*

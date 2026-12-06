@@ -1,8 +1,5 @@
-import {
-  SHELF_LABEL_OFF_CATALOG,
-  SHELF_LABEL_UNKNOWN,
-  type CatalogFamilyView,
-} from "@lfd/contracts";
+import { type CatalogFamilyView } from "@lfd/contracts";
+import { SHELF_LABEL_OFF_CATALOG, SHELF_LABEL_UNKNOWN } from "@lfd/backoffice-contracts";
 
 import type { ProductionOrderSnapshot } from "../../../../day/index.js";
 import { dayDossierOf } from "../day-dossier.js";

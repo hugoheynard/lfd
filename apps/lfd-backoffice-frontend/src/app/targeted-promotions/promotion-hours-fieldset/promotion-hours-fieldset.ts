@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import type { PromotionHoursMomentValue, Weekday } from '@lfd/contracts';
+import type { Weekday } from '@lfd/contracts';
+import type { PromotionHoursMomentValue } from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCardComponent,

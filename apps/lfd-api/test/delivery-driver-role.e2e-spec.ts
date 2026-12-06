@@ -10,7 +10,11 @@
  * le monde. Les deux, et pas un seul : depuis l'audit 2026-10-07 (B8), qui
  * conduit sans les gestes à la porte n'est ni proposé ni affecté.
  */
-import { type DeliveryDriversView, roleGrantsSchema, type StaffMeView } from "@lfd/contracts";
+import {
+  type DeliveryDriversView,
+  roleGrantsSchema,
+  type StaffMeView,
+} from "@lfd/backoffice-contracts";
 import type request from "supertest";
 import type { Response } from "supertest";
 

@@ -7,7 +7,7 @@ import type {
   MailPreferenceSearchCreatedView,
   MailPreferenceSearchView,
   MailSendSpace,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { firstValueFrom } from 'rxjs';
 
 import { B2B_API_BASE } from '../../api/api-config';

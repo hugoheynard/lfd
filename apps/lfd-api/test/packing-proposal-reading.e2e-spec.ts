@@ -13,12 +13,12 @@
  * le fournil ait clôturé, et ce n'est pas ce qu'on éprouve ici.
  * Proposer n'écrit rien.
  */
+import type { CreatedIdResponse } from "@lfd/contracts";
 import type {
-  CreatedIdResponse,
   DeliveryBinFreeHalvesView,
   DeliveryPackingProposalView,
   StaffRole,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { bootstrapE2e, jsonBody, serviceDay, type E2eContext } from "./e2e-harness.js";
 import {

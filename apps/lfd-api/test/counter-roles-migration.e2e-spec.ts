@@ -23,7 +23,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { staffRoleSchema, type StaffAction, type StaffRole } from "@lfd/contracts";
+import { staffRoleSchema, type StaffAction, type StaffRole } from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { bootstrapE2e, type E2eContext } from "./e2e-harness.js";

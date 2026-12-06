@@ -1,4 +1,4 @@
-import type { JournalFactType } from '@lfd/contracts/journal-facts';
+import type { JournalFactType } from '@lfd/backoffice-contracts/journal-facts';
 
 import { optional, strings } from '../payload-read';
 import { POINTAGE_RETRACTION_CAUSE } from '../values/accounting-values';

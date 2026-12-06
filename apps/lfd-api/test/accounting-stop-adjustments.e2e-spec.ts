@@ -28,8 +28,8 @@ import {
   localToInstant,
   type CreatedIdResponse,
   type OpenStopsView,
-  type StaffNotificationsSummary,
 } from "@lfd/contracts";
+import { type StaffNotificationsSummary } from "@lfd/backoffice-contracts";
 
 import { OrderHandoverHistoryReader } from "../src/handover/channels/commerce/index.js";
 import type { Instant } from "../src/platform/context/request-context.js";

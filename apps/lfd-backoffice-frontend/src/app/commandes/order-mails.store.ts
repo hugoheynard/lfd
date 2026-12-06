@@ -1,5 +1,5 @@
 import { inject, Injectable, signal } from '@angular/core';
-import type { OrderMailView } from '@lfd/contracts';
+import type { OrderMailView } from '@lfd/backoffice-contracts';
 
 import { AdminOrdersService } from './orders.service';
 

@@ -1,9 +1,9 @@
 import {
   ORDER_OFFER_NOTE_MAX_LENGTH,
-  type AdminOrderEstimateNotice,
   type OrderOfferNature,
   type StaffSettlement,
 } from '@lfd/contracts';
+import { type AdminOrderEstimateNotice } from '@lfd/backoffice-contracts';
 
 import { isBlockingRefusal, refusalViewOf } from './order-estimate';
 

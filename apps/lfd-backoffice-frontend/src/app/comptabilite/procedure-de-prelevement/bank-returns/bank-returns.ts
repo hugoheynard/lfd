@@ -12,7 +12,7 @@ import type {
   BatchCollectionReturnsView,
   CollectionBatchLineView,
   CollectionBatchView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,

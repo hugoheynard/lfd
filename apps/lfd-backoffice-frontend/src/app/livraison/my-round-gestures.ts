@@ -1,9 +1,6 @@
 import { inject, signal, type WritableSignal } from '@angular/core';
-import type {
-  DriverTransferStopView,
-  MyDeliveryRoundView,
-  MyDeliveryStopView,
-} from '@lfd/contracts';
+import type { DriverTransferStopView } from '@lfd/contracts';
+import type { MyDeliveryRoundView, MyDeliveryStopView } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 
 import { DriverNoticeGate } from './driver-notice-gate';

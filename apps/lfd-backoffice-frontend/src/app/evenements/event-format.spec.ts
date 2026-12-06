@@ -1,4 +1,4 @@
-import { EVENT_FUNCTION_SHEET_MAX_BYTES } from '@lfd/contracts';
+import { EVENT_FUNCTION_SHEET_MAX_BYTES } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { applicationsLabel, eventDayLabel, sheetRefusal } from './event-format';

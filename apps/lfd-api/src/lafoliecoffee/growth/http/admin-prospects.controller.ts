@@ -3,7 +3,7 @@ import { Controller, Get } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 
 import { ListProspectsQuery } from "../application/queries/list-prospects.query.js";
-import type { ProspectView } from "@lfd/contracts";
+import type { ProspectView } from "@lfd/backoffice-contracts";
 
 /**
  * Surface **staff** du module croissance : la file des **prospects** — les

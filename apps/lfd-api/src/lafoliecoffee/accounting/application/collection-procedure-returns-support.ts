@@ -2,7 +2,7 @@ import type {
   BankReturnCheckView,
   CollectionProcedureReturnFiguresView,
   CollectionProcedureReturnsView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import type { StaffAuthorDirectory } from "../../../staff/directory/domain/staff-author-directory.js";
 import type { CollectionReturnsReader } from "../domain/ports/collection-returns.reader.js";

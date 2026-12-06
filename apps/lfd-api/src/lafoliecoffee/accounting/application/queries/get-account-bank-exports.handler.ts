@@ -1,4 +1,4 @@
-import type { AccountBankExportsView } from "@lfd/contracts";
+import type { AccountBankExportsView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { accountExportFileNameOf } from "../bank-export-naming-support.js";

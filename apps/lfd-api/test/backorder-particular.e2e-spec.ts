@@ -11,10 +11,8 @@
  *
  * Les jours sont relatifs (`serviceDay`) ; aucune date du calendrier.
  */
-import type {
-  AdminBackorderParticularPlacedResponse,
-  AdminOrderEstimateView,
-} from "@lfd/contracts";
+import type { AdminBackorderParticularPlacedResponse } from "@lfd/contracts";
+import type { AdminOrderEstimateView } from "@lfd/backoffice-contracts";
 
 import { PricingMaterialsCache } from "../src/lafoliecoffee/pricing/infrastructure/pricing-materials.cache.js";
 import { jsonBody, serviceDay, type E2eContext } from "./e2e-harness.js";

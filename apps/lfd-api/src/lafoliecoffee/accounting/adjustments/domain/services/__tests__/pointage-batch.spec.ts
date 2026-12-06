@@ -1,4 +1,4 @@
-import { POINTAGE_MAX_ORDERS } from "@lfd/contracts";
+import { POINTAGE_MAX_ORDERS } from "@lfd/backoffice-contracts";
 
 import { frozenOrder } from "../../../../domain/services/__tests__/collection-fixtures.js";
 import type { InvoiceableOrder } from "../../../../domain/services/monthly-invoicing.js";

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import type { ResupplyTemplateApplyMode } from "@lfd/contracts";
+import type { ResupplyTemplateApplyMode } from "@lfd/backoffice-contracts";
 
 import { DirectUnitOfWork } from "../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { inMemoryIntents } from "../../../../platform/intent/__tests__/in-memory-gesture-intent.ledger.js";

@@ -1,4 +1,7 @@
-import type { MailPreferenceDetailView, MailPreferenceListItemView } from "@lfd/contracts";
+import type {
+  MailPreferenceDetailView,
+  MailPreferenceListItemView,
+} from "@lfd/backoffice-contracts";
 
 import { maskRecipient } from "../../sends/domain/services/recipient-mask.js";
 import type { MarketingPreferenceSnapshot } from "../domain/entities/marketing-preference-state.js";

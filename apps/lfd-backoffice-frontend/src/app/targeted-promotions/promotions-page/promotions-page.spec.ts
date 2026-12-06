@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import type { PromotionListView } from '@lfd/contracts';
+import type { PromotionListView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { promotionView } from '../promotion.testing';

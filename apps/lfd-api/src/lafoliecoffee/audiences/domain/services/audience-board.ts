@@ -3,7 +3,7 @@ import type {
   AudienceDimension,
   AudienceSegmentation,
   AudienceTopFamily,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { hasEnoughClients } from "../audience-anonymity.js";
 import { AUDIENCE_DIMENSION_RULES, type DimensionCell } from "../audience-dimensions.js";

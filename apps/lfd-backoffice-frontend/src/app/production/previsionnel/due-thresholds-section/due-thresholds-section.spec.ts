@@ -1,6 +1,6 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import type { ProductionDueThresholdsView } from '@lfd/contracts';
+import type { ProductionDueThresholdsView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { ProductionService } from '../../production.service';

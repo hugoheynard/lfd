@@ -1,4 +1,4 @@
-import type { EventDetailView, EventSummaryView } from "@lfd/contracts";
+import type { EventDetailView, EventSummaryView } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";

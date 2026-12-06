@@ -13,7 +13,7 @@
  * `documentation/droits-et-permissions/architecture-acces-staff.md` §13.
  */
 import { INTENT_KEY, freshIntent } from "./intent-key.js";
-import type { CreatedStaffUserResponse, StaffUserView } from "@lfd/contracts";
+import type { CreatedStaffUserResponse, StaffUserView } from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { StaffIdentityPort } from "../src/staff/invitations/staff-identity.port.js";

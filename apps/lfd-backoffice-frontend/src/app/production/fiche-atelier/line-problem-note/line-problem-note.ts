@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { FoldCalloutComponent } from 'fold-ng';
 
-import type { WorkshopLine } from '@lfd/contracts';
+import type { WorkshopLine } from '@lfd/backoffice-contracts';
 import { saleQuantityLabel } from '@lfd/b2b-ui/catalog';
 
 import { hourLabel } from '../../worksheet-day';

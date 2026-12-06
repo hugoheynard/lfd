@@ -14,7 +14,7 @@ import {
   orderingGridOf,
   type ClientOrderingFactsView,
   type OrderingGridInputs,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { CompanyStatus, CustomerRole } from "../src/platform/database/client/client.js";
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";

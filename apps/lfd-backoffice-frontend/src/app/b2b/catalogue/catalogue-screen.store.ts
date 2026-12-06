@@ -6,8 +6,11 @@ import {
   type MadeToOrderMarkView,
   type PublishedCatalogView,
   type PublishedEntryView,
-} from '@lfd/contracts';
-import { pendingReviewOf, publishedShelvesOf } from '@lfd/contracts/published-catalog-counts';
+} from '@lfd/backoffice-contracts';
+import {
+  pendingReviewOf,
+  publishedShelvesOf,
+} from '@lfd/backoffice-contracts/published-catalog-counts';
 
 import { CatalogueService } from './catalogue.service';
 import { MadeToOrderService } from './made-to-order.service';

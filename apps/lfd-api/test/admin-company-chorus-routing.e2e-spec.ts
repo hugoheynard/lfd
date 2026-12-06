@@ -9,7 +9,7 @@
  * `b2b_companies` en écriture résolue en base, et la fiche servie au staff —
  * avec la pièce `chorus` qui remplace le KBIS dans le verdict d'activation.
  */
-import type { StaffResource } from "@lfd/contracts";
+import type { StaffResource } from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { CompanyStatus } from "../src/platform/database/client/client.js";

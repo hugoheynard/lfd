@@ -1,6 +1,6 @@
 import type { Buffer } from "node:buffer";
 
-import type { CarrierNote, ClientNote } from "@lfd/contracts";
+import type { CarrierNote, ClientNote } from "@lfd/backoffice-contracts";
 
 import {
   type Doc,

@@ -4,7 +4,7 @@ import type {
   DeliveryProposalMode,
   DeliveryRoutingSettingsPayload,
   DeliveryRoutingSettingsView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,

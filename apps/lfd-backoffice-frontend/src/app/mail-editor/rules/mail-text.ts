@@ -1,4 +1,5 @@
-import type { ContentLocale, MailCopyLocaleView } from '@lfd/contracts';
+import type { ContentLocale } from '@lfd/contracts';
+import type { MailCopyLocaleView } from '@lfd/backoffice-contracts';
 
 import { COPY_LOCALES } from '../../textes-boutique/rules/copy-text';
 

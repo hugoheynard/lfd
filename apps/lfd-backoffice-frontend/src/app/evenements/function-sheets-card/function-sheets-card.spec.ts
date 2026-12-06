@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { FunctionSheetView } from '@lfd/contracts';
+import type { FunctionSheetView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { NotifyService } from '../../notify.service';

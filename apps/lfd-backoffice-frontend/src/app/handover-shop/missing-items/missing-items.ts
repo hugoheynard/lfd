@@ -1,9 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import type {
-  DeliveryRunSheetShortfallView,
-  FulfillmentMethod,
-  PackingAbandonedLine,
-} from '@lfd/contracts';
+import type { FulfillmentMethod, PackingAbandonedLine } from '@lfd/contracts';
+import type { DeliveryRunSheetShortfallView } from '@lfd/backoffice-contracts';
 import { FoldCalloutComponent } from 'fold-ng';
 import { SaleQuantityPipe } from '../../shared/sale-quantity/sale-quantity.pipe';
 

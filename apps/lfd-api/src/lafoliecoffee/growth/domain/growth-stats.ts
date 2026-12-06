@@ -4,7 +4,7 @@ import type {
   GrowthKpis,
   GrowthStatsView,
   LeadView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { ACTIVITY_TYPES } from "./activity-event.js";
 import { shiftWeek, weekStart, type GrowthStatsEvent } from "./growth-week.js";

@@ -1,4 +1,4 @@
-import { CLIENT_NOTEBOOK_MAX_NOTES as CONTRACT_MAX_NOTES } from "@lfd/contracts";
+import { CLIENT_NOTEBOOK_MAX_NOTES as CONTRACT_MAX_NOTES } from "@lfd/backoffice-contracts";
 
 import {
   ClientNotebookFullError,

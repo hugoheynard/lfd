@@ -5,7 +5,7 @@ import type {
   DossierRecipientPayload,
   DossierRecipientView,
   DossierStaffCandidateView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import type { FoldSelectOption } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 

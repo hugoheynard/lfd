@@ -9,7 +9,8 @@
  * Le refus du geste lui-même, et le bac déjà partagé qui reste lisible, sont
  * éprouvés dans `packing-proposal.e2e-spec.ts`, qui sème une journée colisée.
  */
-import type { PackingSettingsView, StaffRole } from "@lfd/contracts";
+import type { PackingSettingsView } from "@lfd/contracts";
+import type { StaffRole } from "@lfd/backoffice-contracts";
 
 import { ADMIN_VERIFIER_OVERRIDE, admin } from "./delivery-rounds-scene.js";
 import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";

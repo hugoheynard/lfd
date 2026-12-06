@@ -1,4 +1,4 @@
-import type { PriceGridExportPayload } from "@lfd/contracts";
+import type { PriceGridExportPayload } from "@lfd/backoffice-contracts";
 
 /**
  * « La grille de prix de ce public, à cette date, pour cet acheminement » —

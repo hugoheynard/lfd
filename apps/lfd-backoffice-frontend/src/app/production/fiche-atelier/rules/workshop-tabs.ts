@@ -1,6 +1,6 @@
 import type { FoldSelectItem, FoldTabItem } from 'fold-ng';
 
-import type { WorkshopGroup, WorkshopLine } from '@lfd/contracts';
+import type { WorkshopGroup, WorkshopLine } from '@lfd/backoffice-contracts';
 import { sectionIntertitles } from '@lfd/b2b-ui/catalog';
 
 /**

@@ -1,4 +1,4 @@
-import type { CounterPackingSheetView } from "@lfd/contracts";
+import type { CounterPackingSheetView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { CounterPackingSheetNotFoundError } from "../../domain/errors/packing-counter-errors.js";

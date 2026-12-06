@@ -18,7 +18,7 @@ import type {
   TerminationStatsView,
   VelocityMetric,
   ZonePenetrationTrend,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import type { EChartsOption } from 'echarts';
 
 import { CHURN_COLORS, CHURN_GLOBAL_COLOR } from './churn-palette';

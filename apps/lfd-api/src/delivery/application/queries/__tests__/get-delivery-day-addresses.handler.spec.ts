@@ -1,4 +1,4 @@
-import type { DeliveryDayAddressOrder } from "@lfd/contracts";
+import type { DeliveryDayAddressOrder } from "@lfd/backoffice-contracts";
 
 import { DeliveryDayOrdersReader } from "../../../channels/commerce/index.js";
 import { GetDeliveryDayAddressesHandler } from "../get-delivery-day-addresses.handler.js";

@@ -18,12 +18,12 @@ import {
   viewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
+import type { DeliveryIncidentView } from '@lfd/contracts';
 import type {
-  DeliveryIncidentView,
   DeliveryPlacementSuggestionView,
   DeliveryRoundTransferStopView,
   SitePaletteEntryView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import type { FoldSelectOption, FoldViewToggleOption } from 'fold-ng';
 import {
   FoldBadgeComponent,

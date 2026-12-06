@@ -1,9 +1,9 @@
+import type { ContentLocale } from '@lfd/contracts';
 import type {
-  ContentLocale,
   MailCopyLocaleView,
   MailCopyTextView,
   MailSectionTextView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 /** Une langue jamais touchée : le texte du code, révision 0. */
 export function mailLocaleView(

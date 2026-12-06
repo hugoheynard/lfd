@@ -2,7 +2,7 @@ import {
   MAX_DOSSIER_COPIES,
   type ProductionDossierCopyCounts,
   type ProductionDossierPart,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 /** Les parties du dossier, dans l'ordre du papier, et leur nom à l'écran. */
 export const DOSSIER_PART_LABELS: readonly {

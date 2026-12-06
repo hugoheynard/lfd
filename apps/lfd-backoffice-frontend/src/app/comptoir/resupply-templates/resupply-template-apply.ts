@@ -4,7 +4,7 @@ import type {
   ResupplyTemplateLineView,
   ResupplyTemplateView,
   SkippedResupplyTemplateLine,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { LINE_ISSUE_LABELS } from './resupply-template-composition';
 

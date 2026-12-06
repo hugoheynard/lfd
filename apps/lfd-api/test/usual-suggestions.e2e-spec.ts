@@ -8,13 +8,8 @@
  * exclusions (annulée, abonnement, plus de douze mois) — puis la route murée
  * seule : un particulier et un invité n'ont rien.
  */
-import {
-  addDays,
-  weekdayOf,
-  type ShopCatalogueView,
-  type UsualSuggestionView,
-  type UsualSuggestionsPayload,
-} from "@lfd/contracts";
+import { addDays, weekdayOf, type ShopCatalogueView } from "@lfd/contracts";
+import { type UsualSuggestionView, type UsualSuggestionsPayload } from "@lfd/shop-contracts";
 import request from "supertest";
 
 import { CommandBus } from "@nestjs/cqrs";

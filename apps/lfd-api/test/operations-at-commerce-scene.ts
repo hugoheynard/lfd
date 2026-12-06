@@ -1,4 +1,4 @@
-import type { PrepareCommerceOperationPayload } from "@lfd/contracts";
+import type { PrepareCommerceOperationPayload } from "@lfd/backoffice-contracts";
 
 import { daysAgo, E2E_STAFF_SUB, jsonBody, serviceDay, type E2eContext } from "./e2e-harness.js";
 

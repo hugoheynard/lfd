@@ -5,11 +5,13 @@ import type {
   CatalogItemView,
   PreviewSubstitutionPayload,
   ProposeSubstitutionPayload,
-  SaveSubstitutionDraftPayload,
-  SubstitutionDraftView,
   SubstitutionPreviewView,
   SubstitutionPricing,
 } from '@lfd/contracts';
+import type {
+  SaveSubstitutionDraftPayload,
+  SubstitutionDraftView,
+} from '@lfd/backoffice-contracts';
 import {
   FoldCheckboxComponent,
   FoldComboboxComponent,

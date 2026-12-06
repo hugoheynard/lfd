@@ -16,7 +16,8 @@ import { randomUUID } from "node:crypto";
  *
  * Deux frontières doublées : la signature du jeton et la passerelle Stripe.
  */
-import type { FulfillmentDayView, OrderCutoffSettingsView } from "@lfd/contracts";
+import type { FulfillmentDayView } from "@lfd/contracts";
+import type { OrderCutoffSettingsView } from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import {

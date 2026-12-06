@@ -1,8 +1,5 @@
-import type {
-  AdjustmentDraftGesture,
-  InHouseOrderView,
-  InHouseRestaurantView,
-} from "@lfd/contracts";
+import type { AdjustmentDraftGesture } from "@lfd/contracts";
+import type { InHouseOrderView, InHouseRestaurantView } from "@lfd/backoffice-contracts";
 
 import type { InHouseOrder } from "../../domain/ports/in-house-orders.reader.js";
 import type { LivePointage } from "../../domain/ports/live-pointages.reader.js";

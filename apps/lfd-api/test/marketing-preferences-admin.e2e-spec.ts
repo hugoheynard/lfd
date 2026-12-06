@@ -17,7 +17,7 @@ import type {
   MailPreferenceSearchCreatedView,
   MailPreferenceSearchView,
   MailSendListView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { MarketingConsent } from "../src/mail/channels/marketing/marketing-consent.js";
 import { MailRequest } from "../src/mail/requests/domain/entities/mail-request.js";

@@ -1,4 +1,8 @@
-import { STAFF_RESOURCE_LABELS, isRetiredStaffResource, type StaffResource } from "@lfd/contracts";
+import {
+  STAFF_RESOURCE_LABELS,
+  isRetiredStaffResource,
+  type StaffResource,
+} from "@lfd/backoffice-contracts";
 
 import { DomainError } from "../../../platform/shared/errors/app-error.js";
 

@@ -3,7 +3,7 @@ import type {
   PlaceProductsPayload,
   WorkstationProductStationView,
   WorkstationView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { FoldPanelRef } from 'fold-ng';
 import { beforeEach, describe, expect, it } from 'vitest';
 

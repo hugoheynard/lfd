@@ -1,4 +1,7 @@
-import { type ProductionSimulationQuery, productionSimulationQuerySchema } from "@lfd/contracts";
+import {
+  type ProductionSimulationQuery,
+  productionSimulationQuerySchema,
+} from "@lfd/backoffice-contracts";
 import { Controller, Get, Query, Res, type StreamableFile } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 import type { Response } from "express";

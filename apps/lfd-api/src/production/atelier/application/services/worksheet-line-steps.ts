@@ -1,4 +1,4 @@
-import type { WorkshopStepState } from "@lfd/contracts";
+import type { WorkshopStepState } from "@lfd/backoffice-contracts";
 
 import type { GroupingSource } from "../../../shared/print/index.js";
 import type { LineStepState } from "../../domain/entities/line-step.js";

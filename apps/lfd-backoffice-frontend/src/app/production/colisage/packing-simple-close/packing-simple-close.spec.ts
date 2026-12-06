@@ -1,11 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import type {
-  PackingFoundBody,
-  PackingLine,
-  PackingProblemBody,
-  PackingSheet,
-} from '@lfd/contracts';
+import type { PackingLine, PackingSheet } from '@lfd/contracts';
+import type { PackingFoundBody, PackingProblemBody } from '@lfd/backoffice-contracts';
 import { FoldPanelHostService } from 'fold-ng';
 import { beforeEach, describe, expect, it } from 'vitest';
 

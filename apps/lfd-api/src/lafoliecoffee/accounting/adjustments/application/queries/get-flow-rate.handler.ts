@@ -1,4 +1,5 @@
-import { FLOW_RATE_WEEKS, instantToLocal, type FlowRateView } from "@lfd/contracts";
+import { instantToLocal } from "@lfd/contracts";
+import { FLOW_RATE_WEEKS, type FlowRateView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { OpenStopOrdersReader } from "../../../../../delivery/channels/commerce/index.js";

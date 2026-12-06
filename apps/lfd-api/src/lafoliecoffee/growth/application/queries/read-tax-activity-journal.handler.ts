@@ -1,6 +1,6 @@
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
-import type { ActivityPageView } from "@lfd/contracts";
+import type { ActivityPageView } from "@lfd/backoffice-contracts";
 
 import { StaffAuthorReferences } from "../../../../staff/directory/domain/staff-author-directory.js";
 import { TAX_JOURNAL_SLICE } from "../../domain/activity-slice.js";

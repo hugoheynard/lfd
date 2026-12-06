@@ -9,10 +9,12 @@
 import {
   NO_STAFF_SUGGESTION_CONDITIONS,
   type CartSuggestionView,
-  type StaffSuggestionPreviewPayload,
-  type StaffSuggestionPreviewView,
   type StaffSuggestionRulePayload,
 } from "@lfd/contracts";
+import {
+  type StaffSuggestionPreviewPayload,
+  type StaffSuggestionPreviewView,
+} from "@lfd/backoffice-contracts";
 import request from "supertest";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";

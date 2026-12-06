@@ -1,4 +1,4 @@
-import type { JournalUnit } from '@lfd/contracts/journal-facts';
+import type { JournalUnit } from '@lfd/backoffice-contracts/journal-facts';
 
 import { keyLabel } from './key-labels';
 import type { Payload } from './payload-read';

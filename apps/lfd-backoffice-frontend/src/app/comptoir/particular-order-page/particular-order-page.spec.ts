@@ -1,14 +1,12 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { NO_PICKUP_DISCOUNTS, type CatalogItemView, type PickupAddressView } from '@lfd/contracts';
 import {
-  NO_PICKUP_DISCOUNTS,
   type AdminOrderEstimateView,
-  type CatalogItemView,
   type CounterParticularCard,
   type CustomerShelfPricesView,
-  type PickupAddressView,
   type StaffPermission,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 

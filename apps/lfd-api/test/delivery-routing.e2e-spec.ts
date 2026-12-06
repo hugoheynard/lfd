@@ -6,7 +6,8 @@
  * RÉSEAU à partir des points GPS du carnet, « Appliquer ». Le harnais ne
  * double qu'Auth0 : sans `BAN_GEOCODER_URL`, le géocodeur est éteint.
  */
-import { type DeliveryRoutingSettingsView, instantToLocal } from "@lfd/contracts";
+import { instantToLocal } from "@lfd/contracts";
+import { type DeliveryRoutingSettingsView } from "@lfd/backoffice-contracts";
 
 import { bootstrapE2e, jsonBody, serviceDay, type E2eContext } from "./e2e-harness.js";
 import {

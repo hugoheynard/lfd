@@ -6,7 +6,7 @@ import {
   captureLeadPayloadSchema,
   type CreatedLeadResponse,
   type LeadView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

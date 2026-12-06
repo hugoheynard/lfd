@@ -2,7 +2,7 @@ import type {
   DeliveryNoPlacementReason,
   DeliveryPlacementSuggestionView,
   DeliverySuggestedPlacementView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 /** Ce que dit l'écran quand aucune place n'est suggérée (CA7) : le cas, et le geste. */
 const NO_PLACE: Readonly<Record<DeliveryNoPlacementReason, string>> = {

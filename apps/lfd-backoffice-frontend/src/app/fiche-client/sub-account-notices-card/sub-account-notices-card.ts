@@ -9,13 +9,12 @@ import {
   untracked,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
+import { COMPANY_ROLE_LABELS, type CompanyMemberRole } from '@lfd/contracts';
 import {
-  COMPANY_ROLE_LABELS,
   SUB_ACCOUNT_NOTICE_KINDS_WITH_MAIL,
-  type CompanyMemberRole,
   type SubAccountNoticeKind,
   type SubAccountNoticeRuleView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,

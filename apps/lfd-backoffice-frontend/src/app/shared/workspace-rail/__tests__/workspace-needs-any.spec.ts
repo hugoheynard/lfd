@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { StaffPermission } from '@lfd/contracts';
+import type { StaffPermission } from '@lfd/backoffice-contracts';
 import { signal } from '@angular/core';
 import { describe, expect, it } from 'vitest';
 

@@ -1,6 +1,6 @@
-import type { CounterCustomerBuyer, CounterCustomerCard } from "@lfd/contracts";
+import type { CounterCustomerBuyer, CounterCustomerCard } from "@lfd/backoffice-contracts";
 
-export type { CounterCustomerCard } from "@lfd/contracts";
+export type { CounterCustomerCard } from "@lfd/backoffice-contracts";
 
 /**
  * La carte servie au détail : celle d'un compte ouvert au comptoir porte

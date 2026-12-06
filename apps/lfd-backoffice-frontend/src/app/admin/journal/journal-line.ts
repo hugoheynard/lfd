@@ -1,4 +1,4 @@
-import type { ActivityEventView, ActivityModule } from '@lfd/contracts';
+import type { ActivityEventView, ActivityModule } from '@lfd/backoffice-contracts';
 
 import { contextWord } from '../../shared/journal/context-word';
 import { count, optional, recordOf, type Payload } from '../../shared/journal/payload-read';

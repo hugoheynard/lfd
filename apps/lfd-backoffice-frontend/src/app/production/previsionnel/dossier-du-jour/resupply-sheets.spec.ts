@@ -1,4 +1,4 @@
-import type { ProductionDayResupply } from '@lfd/contracts';
+import type { ProductionDayResupply } from '@lfd/backoffice-contracts';
 
 import { resupplySheetsOf, resupplySheetTitle, resupplySiteLabel } from './resupply-sheets';
 

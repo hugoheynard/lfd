@@ -1,4 +1,4 @@
-import type { CompanyContactMode } from "@lfd/contracts";
+import type { CompanyContactMode } from "@lfd/backoffice-contracts";
 
 /**
  * Noter un échange avec une société — acte **staff** sur la fiche, sans mur

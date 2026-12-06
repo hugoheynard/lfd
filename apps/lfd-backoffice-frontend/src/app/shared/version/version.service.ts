@@ -1,11 +1,11 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import type { VersionSubject, VersionsView } from '@lfd/contracts';
+import type { VersionSubject, VersionsView } from '@lfd/backoffice-contracts';
 import { firstValueFrom } from 'rxjs';
 
 import { B2B_API_BASE } from '../../api/api-config';
 
-export type { VersionSubject } from '@lfd/contracts';
+export type { VersionSubject } from '@lfd/backoffice-contracts';
 
 /**
  * La **porte unique** des versions — `GET admin/versions`

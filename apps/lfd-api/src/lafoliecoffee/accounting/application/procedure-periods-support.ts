@@ -1,4 +1,4 @@
-import type { CollectionProcedurePeriodView } from "@lfd/contracts";
+import type { CollectionProcedurePeriodView } from "@lfd/backoffice-contracts";
 
 import { periodLabelOf, previousClosureOf } from "../domain/services/invoicing-closures.js";
 import type { ModeTimelines } from "../domain/services/payer-timeline.js";

@@ -1,4 +1,4 @@
-import type { ActivityEventView } from '@lfd/contracts';
+import type { ActivityEventView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { toLine } from '../journal-line';

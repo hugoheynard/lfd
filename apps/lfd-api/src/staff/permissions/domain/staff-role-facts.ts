@@ -3,8 +3,8 @@ import {
   type RoleGrant,
   type StaffAction,
   type StaffResource,
-} from "@lfd/contracts";
-import type { JournalFactType } from "@lfd/contracts/journal-facts";
+} from "@lfd/backoffice-contracts";
+import type { JournalFactType } from "@lfd/backoffice-contracts/journal-facts";
 
 import type { JournalFact } from "../../../platform/journal/journal-fact.js";
 import { viaAgent } from "./agent-trace.js";

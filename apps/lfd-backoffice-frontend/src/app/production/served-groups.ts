@@ -4,7 +4,7 @@ import {
   type ProductionGroupingView,
   type WorkshopGroupKind,
   type WorkshopLineRole,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 /**
  * **Le rangement servi**, appliqué à des lignes d'écran (plan

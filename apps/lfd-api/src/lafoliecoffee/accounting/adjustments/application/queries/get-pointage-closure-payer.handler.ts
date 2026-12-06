@@ -1,4 +1,4 @@
-import type { PointageClosurePayerView } from "@lfd/contracts";
+import type { PointageClosurePayerView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { NotABillingClosureError } from "../../../domain/errors/monthly-invoice-errors.js";

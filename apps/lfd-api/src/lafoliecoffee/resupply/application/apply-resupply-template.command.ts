@@ -1,4 +1,4 @@
-import type { ResupplyTemplateApplyMode } from "@lfd/contracts";
+import type { ResupplyTemplateApplyMode } from "@lfd/backoffice-contracts";
 
 import type { ResupplyTarget } from "../domain/site-resupply.js";
 

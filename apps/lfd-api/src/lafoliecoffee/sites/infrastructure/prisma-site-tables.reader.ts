@@ -1,4 +1,4 @@
-import type { SiteTableView } from "@lfd/contracts";
+import type { SiteTableView } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { AppConfig } from "../../../platform/config/app-config.js";

@@ -13,12 +13,14 @@
 import type {
   AdminOrdersPage,
   AdminOrderView,
-  AdminOrderEstimateView,
-  CounterParticularPlacedOrderResponse,
   CreatedPickupResponse,
   OrderHandoverView,
-  ShopTillOrdersReportView,
 } from "@lfd/contracts";
+import type {
+  AdminOrderEstimateView,
+  CounterParticularPlacedOrderResponse,
+  ShopTillOrdersReportView,
+} from "@lfd/backoffice-contracts";
 
 import { revenueWhere } from "../src/lafoliecoffee/growth/infrastructure/revenue.where.js";
 import { LoyaltySettings } from "../src/lafoliecoffee/loyalty/domain/value-objects/loyalty-settings.js";

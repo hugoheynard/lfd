@@ -6,8 +6,8 @@ import type {
   CompanyHierarchyView,
   LegalEntityView,
   PayerBillingModeView,
-  StaffPermission,
 } from '@lfd/contracts';
+import type { StaffPermission } from '@lfd/backoffice-contracts';
 import { FoldInlineConfirmComponent, FoldListboxComponent } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 

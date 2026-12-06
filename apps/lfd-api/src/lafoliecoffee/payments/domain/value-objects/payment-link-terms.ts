@@ -1,4 +1,4 @@
-import { PAYMENT_LINK_LABEL_MAX } from "@lfd/contracts";
+import { PAYMENT_LINK_LABEL_MAX } from "@lfd/backoffice-contracts";
 
 import {
   InvalidPaymentLinkAmountError,

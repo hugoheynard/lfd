@@ -7,7 +7,8 @@
  *
  * Les fenêtres sont relatives (`daysAgo`) : elles sont jugées à l'horloge.
  */
-import type { PromotionTermsPayload, PromotionView, ShopCatalogueView } from "@lfd/contracts";
+import type { ShopCatalogueView } from "@lfd/contracts";
+import type { PromotionTermsPayload, PromotionView } from "@lfd/backoffice-contracts";
 
 import { PricingMaterialsCache } from "../src/lafoliecoffee/pricing/infrastructure/pricing-materials.cache.js";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";

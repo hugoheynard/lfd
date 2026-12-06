@@ -6,7 +6,7 @@
  * (normalisation de l'adresse et du téléphone, aucun motif `ILIKE`, exclusion
  * des membres d'une société). Seule la signature du jeton staff est doublée.
  */
-import type { CounterParticularCard } from "@lfd/contracts";
+import type { CounterParticularCard } from "@lfd/backoffice-contracts";
 import type request from "supertest";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";

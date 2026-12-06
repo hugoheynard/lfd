@@ -16,7 +16,7 @@
  *   validée pendant que l'arrêt attendait le verrou lui laissait figer, avant
  *   l'heure, une journée qu'il avait crue déjà arrêtée.
  */
-import type { ProductionPlanClosure } from "@lfd/contracts";
+import type { ProductionPlanClosure } from "@lfd/backoffice-contracts";
 
 import { gate, holdDayLock, untilWaiters } from "./day-lock-race.js";
 import { type E2eContext, jsonBody } from "./e2e-harness.js";

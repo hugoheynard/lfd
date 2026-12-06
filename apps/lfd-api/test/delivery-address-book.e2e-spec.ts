@@ -11,7 +11,7 @@
  * - la vue du jour (`/day/:day`) ne rend que les livraisons attendues ce
  *   jour-là, reliées à leur adresse du carnet, avec leur heure convenue.
  */
-import type { DeliveryAddressBookView, DeliveryDayAddressesView } from "@lfd/contracts";
+import type { DeliveryAddressBookView, DeliveryDayAddressesView } from "@lfd/backoffice-contracts";
 
 import { staffWithRole } from "./delivery-driver-scene.js";
 import { ADMIN_VERIFIER_OVERRIDE, forgetCustomer, seedDelivery } from "./delivery-rounds-scene.js";

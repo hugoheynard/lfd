@@ -1,4 +1,4 @@
-import type { ProductionGrouping } from "@lfd/contracts";
+import type { ProductionGrouping } from "@lfd/backoffice-contracts";
 
 /**
  * Poser le rangement du fournil (Réglages › Production, 2026-10-30) — afficher

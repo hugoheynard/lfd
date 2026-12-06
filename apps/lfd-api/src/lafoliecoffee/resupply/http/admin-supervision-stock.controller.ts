@@ -1,4 +1,4 @@
-import { type DayStockOverviewView, resupplyServiceDaySchema } from "@lfd/contracts";
+import { type DayStockOverviewView, resupplyServiceDaySchema } from "@lfd/backoffice-contracts";
 import { Controller, Get, Param } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 

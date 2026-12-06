@@ -1,4 +1,4 @@
-import type { DeliveryDayAddressesView } from "@lfd/contracts";
+import type { DeliveryDayAddressesView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { DeliveryDayOrdersReader } from "../../channels/commerce/index.js";

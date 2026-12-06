@@ -1,4 +1,4 @@
-import type { ClientNoteFields } from "@lfd/contracts";
+import type { ClientNoteFields } from "@lfd/backoffice-contracts";
 import { Logger } from "@nestjs/common";
 
 import type { UnitOfWork } from "../../../../platform/database/unit-of-work.js";

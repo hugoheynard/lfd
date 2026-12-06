@@ -4,7 +4,7 @@ import type {
   PurchaseScenarioContent,
   PurchaseScenarioSummaryView,
   PurchaseVehicleCandidateView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import {
   PurchaseScenario,

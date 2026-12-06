@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import type { ActivityEventView, ActivityPageView } from '@lfd/contracts';
+import type { ActivityEventView, ActivityPageView } from '@lfd/backoffice-contracts';
 import { FoldListboxComponent, FoldPaginatorComponent, FoldSearchComponent } from 'fold-ng';
 import { describe, expect, it, vi } from 'vitest';
 

@@ -1,5 +1,5 @@
 import { Logger } from "@nestjs/common";
-import { checkJournalFact } from "@lfd/contracts/journal-facts";
+import { checkJournalFact } from "@lfd/backoffice-contracts/journal-facts";
 
 import { TechnicalError } from "../shared/errors/app-error.js";
 

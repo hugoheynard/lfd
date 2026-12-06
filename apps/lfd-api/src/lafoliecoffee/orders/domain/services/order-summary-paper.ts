@@ -1,9 +1,9 @@
+import { instantToLocal } from "@lfd/contracts";
 import {
   type CompanyOrderSummaryView,
-  instantToLocal,
   type OrderSummaryBottomView,
   type OrderSummaryExclusionReason,
-} from "@lfd/contracts";
+} from "@lfd/shop-contracts";
 
 import type { OrderSummaryPeriod } from "./order-summary-period.js";
 

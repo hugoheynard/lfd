@@ -13,10 +13,9 @@ import { randomUUID } from "node:crypto";
 import type {
   AdminCompanyDetailView,
   DeliveryProcedureView,
-  DeliveryRunSheetView,
   HandoverQueueView,
-  StaffRole,
 } from "@lfd/contracts";
+import type { DeliveryRunSheetView, StaffRole } from "@lfd/backoffice-contracts";
 
 import { CardProviders } from "../src/payment/card/domain/ports/card-providers.js";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";

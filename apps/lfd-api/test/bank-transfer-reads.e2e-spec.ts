@@ -9,12 +9,11 @@
  * jour du virement, au staff et au client ; le moyen d'encaissement se lit
  * dans l'espace client sous le mur — un membre d'une autre société reçoit 404.
  */
+import type { IssuedInvoiceView, MyCollectionMeansView } from "@lfd/contracts";
 import type {
   BankTransferPreviewView,
-  IssuedInvoiceView,
-  MyCollectionMeansView,
   UnpaidTransferInvoicesView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { CustomerRole } from "../src/platform/database/client/client.js";
 import { ENTITIES, FIRST_KEY, record, today, transferInvoice } from "./bank-transfer-scene.js";
 import { jsonBody } from "./e2e-harness.js";

@@ -2,11 +2,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
-import type {
-  AdjustmentProposalApprovalView,
-  AdjustmentProposalView,
-  StaffPermission,
-} from '@lfd/contracts';
+import type { AdjustmentProposalApprovalView, AdjustmentProposalView } from '@lfd/contracts';
+import type { StaffPermission } from '@lfd/backoffice-contracts';
 import { FoldInlineConfirmComponent, FoldPanelHostService } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 

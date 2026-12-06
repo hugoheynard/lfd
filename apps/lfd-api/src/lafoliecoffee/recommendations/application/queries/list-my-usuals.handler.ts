@@ -1,4 +1,5 @@
-import { instantToLocal, type UsualSuggestionView } from "@lfd/contracts";
+import { instantToLocal } from "@lfd/contracts";
+import { type UsualSuggestionView } from "@lfd/shop-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { Clock } from "../../../../platform/time/clock.js";

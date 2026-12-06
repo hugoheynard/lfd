@@ -4,7 +4,7 @@ import type {
   InvoicePaymentDeclarationState,
   InvoiceRecapRowView,
   InvoiceRecapView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,

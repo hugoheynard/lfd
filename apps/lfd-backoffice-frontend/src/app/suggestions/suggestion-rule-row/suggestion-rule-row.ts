@@ -1,10 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import type {
-  StaffSuggestionChoicesView,
-  StaffSuggestionResultRow,
-  StaffSuggestionRuleAlert,
-  StaffSuggestionRuleView,
-} from '@lfd/contracts';
+import type { StaffSuggestionChoicesView, StaffSuggestionRuleView } from '@lfd/contracts';
+import type { StaffSuggestionResultRow, StaffSuggestionRuleAlert } from '@lfd/backoffice-contracts';
 import { FoldBadgeComponent, FoldButtonComponent, FoldInlineConfirmComponent } from 'fold-ng';
 
 import { parisToday } from '../../shared/paris-today';

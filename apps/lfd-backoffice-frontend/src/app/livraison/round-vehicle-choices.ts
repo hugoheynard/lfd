@@ -1,4 +1,4 @@
-import type { VehicleView } from '@lfd/contracts';
+import type { VehicleView } from '@lfd/backoffice-contracts';
 
 import { type ComposedRound, stopCountLabel } from './delivery-rounds';
 import type { PlannerVehicle } from './planner-popover/planner-popover';

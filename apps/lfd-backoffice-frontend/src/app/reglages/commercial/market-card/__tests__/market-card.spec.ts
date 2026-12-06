@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { MarketConfigView } from '@lfd/contracts';
+import type { MarketConfigView } from '@lfd/backoffice-contracts';
 import { describe, expect, it, vi } from 'vitest';
 
 import { MarketService } from '../../../../commercial/market/market.service';

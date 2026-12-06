@@ -15,7 +15,7 @@
  * Doublées : la signature du jeton, et l'ENVOI Web Push (un tiers distant) —
  * remplacé par un enregistreur qui dit à quels appareils on a écrit.
  */
-import type { StaffNotificationsSummary } from "@lfd/contracts";
+import type { StaffNotificationsSummary } from "@lfd/backoffice-contracts";
 import type request from "supertest";
 
 import {

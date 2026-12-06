@@ -1,4 +1,7 @@
-import { type ProductionWorksheetRetake, productionWorksheetQuerySchema } from "@lfd/contracts";
+import {
+  type ProductionWorksheetRetake,
+  productionWorksheetQuerySchema,
+} from "@lfd/backoffice-contracts";
 import { Controller, Param, Post } from "@nestjs/common";
 import { CommandBus } from "@nestjs/cqrs";
 

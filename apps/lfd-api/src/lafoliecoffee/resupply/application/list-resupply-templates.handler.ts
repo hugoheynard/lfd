@@ -1,4 +1,4 @@
-import type { ResupplyTemplateView } from "@lfd/contracts";
+import type { ResupplyTemplateView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import type { ResupplyArticle } from "../domain/resupply-catalogue.js";

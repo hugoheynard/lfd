@@ -7,7 +7,7 @@
  * L'horloge est figée la veille du jour servi, à midi, puis le matin du jour
  * servi pour un « au plus tôt ». Aucune date du calendrier.
  */
-import type { SiteResuppliesView } from "@lfd/contracts";
+import type { SiteResuppliesView } from "@lfd/backoffice-contracts";
 import { addDays, localToInstant } from "@lfd/contracts";
 
 import { Clock } from "../src/platform/time/clock.js";

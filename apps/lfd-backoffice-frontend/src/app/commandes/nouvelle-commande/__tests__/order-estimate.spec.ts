@@ -1,9 +1,9 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import type { AdminOrderEstimatePayload } from '@lfd/contracts';
 import type {
   AdminOrderEstimateAmountsView,
   AdminOrderEstimateView,
-  AdminOrderEstimatePayload,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { Observable, Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 

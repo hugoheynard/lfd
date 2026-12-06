@@ -1,4 +1,4 @@
-import type { GlobalVersionSubject, VersionReaders } from "@lfd/contracts";
+import type { GlobalVersionSubject, VersionReaders } from "@lfd/backoffice-contracts";
 
 /**
  * **Une source de numéro global** — un sujet dont le numéro ne dépend d'aucune

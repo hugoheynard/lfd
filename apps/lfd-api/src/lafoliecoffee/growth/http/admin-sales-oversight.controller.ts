@@ -5,7 +5,7 @@ import {
   salesOversightQuerySchema,
   type SalesOversightQuery,
   type SalesOversightView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";

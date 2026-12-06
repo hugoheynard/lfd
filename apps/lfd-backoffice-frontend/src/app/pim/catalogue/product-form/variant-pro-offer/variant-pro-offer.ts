@@ -7,7 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import type { PublishedEntryView } from '@lfd/contracts';
+import type { PublishedEntryView } from '@lfd/backoffice-contracts';
 import { FoldCalloutComponent, FoldLinkComponent } from 'fold-ng';
 
 import { CatalogueService } from '../../../../b2b/catalogue/catalogue.service';

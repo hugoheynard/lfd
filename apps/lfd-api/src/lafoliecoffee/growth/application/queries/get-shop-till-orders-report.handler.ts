@@ -1,4 +1,7 @@
-import { SHOP_TILL_ORDERS_MAX_PERIOD_DAYS, type ShopTillOrdersReportView } from "@lfd/contracts";
+import {
+  SHOP_TILL_ORDERS_MAX_PERIOD_DAYS,
+  type ShopTillOrdersReportView,
+} from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import {

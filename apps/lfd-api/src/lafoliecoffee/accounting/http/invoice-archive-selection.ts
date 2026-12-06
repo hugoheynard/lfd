@@ -1,4 +1,4 @@
-import type { MyInvoicesArchiveQuery } from "@lfd/contracts";
+import type { MyInvoicesArchiveQuery } from "@lfd/shop-contracts";
 
 import type { ArchiveSelection } from "../domain/services/invoice-archive.js";
 

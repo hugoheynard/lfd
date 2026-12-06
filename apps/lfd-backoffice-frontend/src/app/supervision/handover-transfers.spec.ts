@@ -1,5 +1,6 @@
 import { localToInstant } from '@lfd/contracts';
-import type { DayInternalTransferView, SitePaletteEntryView } from '@lfd/contracts';
+import type { DayInternalTransferView } from '@lfd/contracts';
+import type { SitePaletteEntryView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { groupOf } from './handover-slots';

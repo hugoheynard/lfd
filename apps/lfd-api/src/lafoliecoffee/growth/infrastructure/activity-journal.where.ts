@@ -1,4 +1,4 @@
-import type { ActivityQuery } from "@lfd/contracts";
+import type { ActivityQuery } from "@lfd/backoffice-contracts";
 
 import { Prisma } from "../../../platform/database/client/client.js";
 import { prefixesOf } from "../domain/activity-module.js";

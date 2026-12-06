@@ -1,9 +1,9 @@
+import type { Weekday } from '@lfd/contracts';
 import type {
   PromotionConditionView,
   PromotionHoursMomentValue,
   PromotionTermsPayload,
-  Weekday,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 /**
  * **Les jours et heures d'une promotion, côté écran**

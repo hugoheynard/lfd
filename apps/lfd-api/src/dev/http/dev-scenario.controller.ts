@@ -2,7 +2,7 @@ import type {
   DevScenarioNextReport,
   DevScenarioResetReport,
   DevScenarioView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Controller, Get, HttpCode, HttpStatus, Post } from "@nestjs/common";
 
 import { AdminSurface } from "../../platform/auth/admin-surface.decorator.js";

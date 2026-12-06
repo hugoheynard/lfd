@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import type { PurchaseScenarioSummaryView } from '@lfd/contracts';
+import type { PurchaseScenarioSummaryView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { NotifyService } from '../../notify.service';

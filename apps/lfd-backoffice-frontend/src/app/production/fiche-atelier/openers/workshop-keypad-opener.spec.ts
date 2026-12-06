@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { FoldPanelHostService } from 'fold-ng';
-import type { WorkshopLine } from '@lfd/contracts';
+import type { WorkshopLine } from '@lfd/backoffice-contracts';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { WORKSHOP_NARROW } from '../rules/workshop-view';

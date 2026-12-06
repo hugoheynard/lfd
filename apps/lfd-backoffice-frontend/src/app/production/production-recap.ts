@@ -1,10 +1,9 @@
+import { type AtelierSheet, type OrderSaleUnit } from '@lfd/contracts';
 import {
-  type AtelierSheet,
-  type OrderSaleUnit,
   type ProductionDayResupply,
   type ProductionGroupingView,
   type WorkshopLineRole,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { saleQuantityLabel } from '@lfd/b2b-ui/catalog';
 
 import { distinctBySku, servedGroups } from './served-groups';

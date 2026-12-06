@@ -13,7 +13,7 @@
  * Les dates sont posées relativement au cycle que le serveur annonce, jamais
  * écrites en dur.
  */
-import type { CycleStatementView } from "@lfd/contracts";
+import type { CycleStatementView } from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { CustomerRole } from "../src/platform/database/client/client.js";

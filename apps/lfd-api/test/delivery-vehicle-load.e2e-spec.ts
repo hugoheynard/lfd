@@ -8,8 +8,9 @@
  * écrits à la main dans la migration — qu'aucune écriture hors de l'agrégat ne
  * pose un véhicule à moitié décrit.
  */
-import type { CreatedIdResponse, VehiclesView } from "@lfd/contracts";
-import { checkJournalFact } from "@lfd/contracts/journal-facts";
+import type { CreatedIdResponse } from "@lfd/contracts";
+import type { VehiclesView } from "@lfd/backoffice-contracts";
+import { checkJournalFact } from "@lfd/backoffice-contracts/journal-facts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { bootstrapE2e, E2E_STAFF_SUB, jsonBody, type E2eContext } from "./e2e-harness.js";

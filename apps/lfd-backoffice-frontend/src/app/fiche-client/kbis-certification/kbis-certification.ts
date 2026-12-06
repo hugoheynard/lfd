@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FoldButtonComponent, FoldCalloutComponent, FoldDateComponent } from 'fold-ng';
-import { kbisAgeOf } from '@lfd/contracts';
+import { kbisAgeOf } from '@lfd/backoffice-contracts';
 
 import { parisToday } from '../../shared/paris-today';
 import { FicheClientFacade } from '../informations/fiche-client.facade';

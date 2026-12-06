@@ -1,5 +1,5 @@
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
-import type { PriceGridPromotionView, PriceGridPromotionsView } from "@lfd/contracts";
+import type { PriceGridPromotionView, PriceGridPromotionsView } from "@lfd/backoffice-contracts";
 
 import type { AdmittedPromotion } from "../../../promotions/domain/live-promotion.js";
 import { effectValueOf } from "../../../promotions/domain/promotion-effect.js";

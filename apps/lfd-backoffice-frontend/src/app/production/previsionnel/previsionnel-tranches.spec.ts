@@ -1,9 +1,8 @@
+import type { CatalogFamilyView, CatalogItemView } from '@lfd/contracts';
 import type {
-  CatalogFamilyView,
-  CatalogItemView,
   ProductionDueThresholdsView,
   ProductionForecastView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { dayTrancheGrid, type TrancheGrid } from './day-tranche-matrix';

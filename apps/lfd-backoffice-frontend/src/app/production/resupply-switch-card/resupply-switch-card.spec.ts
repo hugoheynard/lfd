@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import type { ResupplySwitchView } from '@lfd/contracts';
+import type { ResupplySwitchView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { ResupplySwitchStore } from '../../shared/resupply-switch/resupply-switch.store';

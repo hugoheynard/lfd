@@ -1,4 +1,4 @@
-import type { SubAccountNoticeKind } from "@lfd/contracts";
+import type { SubAccountNoticeKind } from "@lfd/backoffice-contracts";
 
 import { SiteGestureFact } from "../../../account/domain/events/site-gesture.fact.js";
 import type { SubAccountGesture } from "../../../../mail/channels/templates/b2b-mails.js";

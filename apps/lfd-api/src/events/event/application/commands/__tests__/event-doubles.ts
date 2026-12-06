@@ -1,4 +1,4 @@
-import type { EventDetailView, EventSummaryView } from "@lfd/contracts";
+import type { EventDetailView, EventSummaryView } from "@lfd/backoffice-contracts";
 
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { FixedIdGenerator } from "../../../../../platform/id/fixed-id-generator.js";

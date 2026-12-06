@@ -1,4 +1,4 @@
-import type { VehiclePayload } from "@lfd/contracts";
+import type { VehiclePayload } from "@lfd/backoffice-contracts";
 
 /** Corriger la fiche entière d'un véhicule — absent vaut `null` (voir `vehiclePayloadSchema`). */
 export class CorrectVehicleCommand {

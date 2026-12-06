@@ -8,7 +8,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import type { CatalogAdminItemView, CommerceOperationView } from '@lfd/contracts';
+import type { CatalogAdminItemView, CommerceOperationView } from '@lfd/backoffice-contracts';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,

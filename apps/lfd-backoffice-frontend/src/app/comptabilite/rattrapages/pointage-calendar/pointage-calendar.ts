@@ -10,7 +10,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import type { PointageDayStatusView, UnconfirmedDeliveryView } from '@lfd/contracts';
+import type { PointageDayStatusView, UnconfirmedDeliveryView } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import { FoldButtonIconComponent } from 'fold-ng';
 

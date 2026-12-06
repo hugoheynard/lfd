@@ -1,6 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { STAFF_ROLE_KEY_MAX_LENGTH, type RoleGrant, type StaffRoleView } from '@lfd/contracts';
+import {
+  STAFF_ROLE_KEY_MAX_LENGTH,
+  type RoleGrant,
+  type StaffRoleView,
+} from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCardComponent,

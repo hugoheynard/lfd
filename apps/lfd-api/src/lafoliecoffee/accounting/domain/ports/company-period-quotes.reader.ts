@@ -1,4 +1,4 @@
-import type { CompanyPeriodQuoteView } from "@lfd/contracts";
+import type { CompanyPeriodQuoteView } from "@lfd/backoffice-contracts";
 
 /**
  * Port de **lecture** des devis de période d'un payeur, pour sa fiche client

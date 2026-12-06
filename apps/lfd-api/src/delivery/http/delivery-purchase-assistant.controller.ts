@@ -5,7 +5,7 @@ import {
   type PurchaseTablePayload,
   purchaseTablePayloadSchema,
   type PurchaseTableView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, HttpCode, HttpStatus, Post } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 

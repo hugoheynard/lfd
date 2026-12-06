@@ -26,7 +26,7 @@ import {
   WORKSTATION_GROUP_KEY_PREFIX,
   type WorkshopGroup,
   type WorkshopLine,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { StaffPrefsService } from '../../../shared/staff-prefs/staff-prefs.service';
 import { narrowViewport } from '../../../shared/viewport/narrow-viewport';

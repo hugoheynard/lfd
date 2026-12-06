@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import type { DeliveryPlacementSuggestionView } from '@lfd/contracts';
+import type { DeliveryPlacementSuggestionView } from '@lfd/backoffice-contracts';
 import { FoldButtonComponent } from 'fold-ng';
 
 import { placementSuggestionWords } from '../placement-suggestion-words';

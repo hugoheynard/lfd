@@ -1,7 +1,7 @@
 import type {
   DeliveryPlacementSuggestionsView,
   DeliveryPlacementSuggestionView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import type { RoundRow } from "../domain/ports/delivery-rounds.reader.js";
 import type { PlacementSuggestion } from "../domain/services/suggest-placements.js";

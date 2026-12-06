@@ -8,7 +8,7 @@
  * routière est doublée (vol d'oiseau tabulé, `ROAD_ROUTING_OVERRIDES`) : OSRM
  * est une frontière sortante, et ce n'est pas lui que la suite éprouve.
  */
-import type { DeliveryRoundProposalView, DevSeedReport } from "@lfd/contracts";
+import type { DeliveryRoundProposalView, DevSeedReport } from "@lfd/backoffice-contracts";
 
 import { BIN_GAP_DEFAULT_CM } from "../src/delivery/domain/value-objects/bin-gap.js";
 import { planLoading, type PlanStop } from "../src/delivery/domain/services/loading-plan.js";

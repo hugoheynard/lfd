@@ -1,4 +1,4 @@
-import type { SiteTableView } from "@lfd/contracts";
+import type { SiteTableView } from "@lfd/backoffice-contracts";
 
 /**
  * **Le port de lecture de la grille de tables** — l'écran Réglages › Sites.

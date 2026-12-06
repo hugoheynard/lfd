@@ -1,4 +1,5 @@
-import type { ContentLocale, ShopFeaturedAudience } from "@lfd/contracts";
+import type { ContentLocale } from "@lfd/contracts";
+import type { ShopFeaturedAudience } from "@lfd/shop-contracts";
 
 /**
  * **Les incontournables de `GET /shop/featured`, et si Workers Cache peut les

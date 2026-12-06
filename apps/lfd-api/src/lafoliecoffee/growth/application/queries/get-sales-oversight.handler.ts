@@ -4,7 +4,7 @@ import {
   type SalesOversightQuery,
   type SalesOversightView,
   type StaffPermission,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { MailSubjectDeliveries } from "../../../../mail/channels/deliveries/mail-subject-deliveries.js";

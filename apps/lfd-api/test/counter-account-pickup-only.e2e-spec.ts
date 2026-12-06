@@ -7,7 +7,8 @@
  *
  * L'acheteur est celui de la vraie ouverture (§ 3.1) : une fiche invité sans rattachement.
  */
-import { instantToLocal, localToInstant, type AdminOrderEstimateView } from "@lfd/contracts";
+import { instantToLocal, localToInstant } from "@lfd/contracts";
+import { type AdminOrderEstimateView } from "@lfd/backoffice-contracts";
 
 import { Clock } from "../src/platform/time/clock.js";
 import { FixedClock } from "../src/platform/time/fixed-clock.js";

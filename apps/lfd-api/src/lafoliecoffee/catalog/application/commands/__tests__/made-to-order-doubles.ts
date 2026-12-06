@@ -1,4 +1,4 @@
-import type { ReservedVisibility } from "@lfd/contracts";
+import type { ReservedVisibility } from "@lfd/backoffice-contracts";
 
 import type { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
 import type { RecordingPublisher } from "../../../../../platform/events/__tests__/recording-publisher.js";

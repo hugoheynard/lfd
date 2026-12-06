@@ -4,8 +4,8 @@ import type {
   DeliveryProcedureStepView,
   DeliveryProcedureView,
   DeliveryStepFields,
-  StaffPermission,
 } from '@lfd/contracts';
+import type { StaffPermission } from '@lfd/backoffice-contracts';
 import { DELIVERY_PROCEDURE_MAX_STEPS } from '@lfd/contracts';
 import {
   DeliveryProcedureConflictError,

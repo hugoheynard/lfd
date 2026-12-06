@@ -1,4 +1,4 @@
-import type { SectorRevenueView } from '@lfd/contracts';
+import type { SectorRevenueView } from '@lfd/backoffice-contracts';
 
 import type { StatsGrain } from '../../shared/stats-grain/stats-grain';
 

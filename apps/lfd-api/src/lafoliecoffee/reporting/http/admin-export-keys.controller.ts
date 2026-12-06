@@ -3,7 +3,7 @@ import {
   type IssueExportReaderKeyPayload,
   issueExportReaderKeyPayloadSchema,
   type IssuedExportReaderKeyResponse,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

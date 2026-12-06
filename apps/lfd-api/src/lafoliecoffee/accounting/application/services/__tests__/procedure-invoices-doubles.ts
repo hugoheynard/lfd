@@ -1,4 +1,4 @@
-import type { MonthlyInvoiceView } from "@lfd/contracts";
+import type { MonthlyInvoiceView } from "@lfd/backoffice-contracts";
 
 import {
   ClosureBatchesReader,

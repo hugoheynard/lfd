@@ -1,4 +1,4 @@
-import type { CatalogScreenItemView, PublishedCatalogView } from "@lfd/contracts";
+import type { CatalogScreenItemView, PublishedCatalogView } from "@lfd/backoffice-contracts";
 
 /** La clé opaque de l'écran Catalogue dans l'objet — le nom de son sujet. */
 export const CATALOG_SCREEN_CONTENT_KEY = "catalog-admin";

@@ -7,7 +7,7 @@ import {
   output,
   type Type,
 } from '@angular/core';
-import type { PointageOrderView } from '@lfd/contracts';
+import type { PointageOrderView } from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldLinkComponent,

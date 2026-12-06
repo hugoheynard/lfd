@@ -1,4 +1,4 @@
-import type { ProductionTrackingLevel } from "@lfd/contracts";
+import type { ProductionTrackingLevel } from "@lfd/backoffice-contracts";
 
 import { FixedClock } from "../../../../platform/time/fixed-clock.js";
 import type { ServiceDay, TrancheSettingsAuthor } from "../../../day/index.js";

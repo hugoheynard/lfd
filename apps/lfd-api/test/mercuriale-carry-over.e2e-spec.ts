@@ -9,7 +9,8 @@
  * Aucune date absolue : la mercuriale est posée autour de « maintenant »
  * (`daysAgo`), et le report part de maintenant.
  */
-import type { CreatedIdResponse, SaleReferenceDecisionView } from "@lfd/contracts";
+import type { CreatedIdResponse } from "@lfd/contracts";
+import type { SaleReferenceDecisionView } from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { CompanyStatus } from "../src/platform/database/client/client.js";

@@ -5,7 +5,7 @@
  * Découpé de `collection-notices.e2e-spec.ts` le 2026-10-23 ; la scène
  * commune vit dans `collection-notice-scene.ts`.
  */
-import type { ConstitutedBatchesView } from "@lfd/contracts";
+import type { ConstitutedBatchesView } from "@lfd/backoffice-contracts";
 import { jsonBody } from "./e2e-harness.js";
 import {
   BASE,

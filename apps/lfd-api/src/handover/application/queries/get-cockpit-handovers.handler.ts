@@ -1,4 +1,4 @@
-import type { CockpitHandoverSplitView, CockpitHandoversView } from "@lfd/contracts";
+import type { CockpitHandoverSplitView, CockpitHandoversView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { HandoverQueueReader, type HandoverQueueEntry } from "../../channels/commerce/index.js";

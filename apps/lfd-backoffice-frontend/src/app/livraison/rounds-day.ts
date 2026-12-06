@@ -1,9 +1,9 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
+import type { DeliveryIncidentView } from '@lfd/contracts';
 import type {
-  DeliveryIncidentView,
   DeliveryPlacementSuggestionView,
   DeliveryRoundsDayView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import {
   composeDay,

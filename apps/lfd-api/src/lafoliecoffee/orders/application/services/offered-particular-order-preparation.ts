@@ -1,4 +1,4 @@
-import type { OfferedParticularOrderEstimatePayload } from "@lfd/contracts";
+import type { OfferedParticularOrderEstimatePayload } from "@lfd/backoffice-contracts";
 
 import type { ParticularStandingReader } from "../../../account/domain/ports/particular-standing.reader.js";
 import type { PricingCaller } from "../../../pricing/application/pricing-caller.js";

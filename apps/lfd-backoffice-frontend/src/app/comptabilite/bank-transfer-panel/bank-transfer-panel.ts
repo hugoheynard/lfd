@@ -12,7 +12,7 @@ import {
   BANK_TRANSFER_REFERENCE_MAX,
   type BankTransferPreviewView,
   type UnpaidTransferInvoiceView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import type { MailSendListItemView } from '@lfd/contracts';
+import type { MailSendListItemView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { MailSendsTable } from './mail-sends-table';

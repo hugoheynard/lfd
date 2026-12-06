@@ -1,4 +1,4 @@
-import type { CompanyContactMode } from "@lfd/contracts";
+import type { CompanyContactMode } from "@lfd/backoffice-contracts";
 
 import {
   InvalidNotedContactDateError,

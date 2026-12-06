@@ -1,4 +1,4 @@
-import type { LoginMethodsView } from "@lfd/contracts";
+import type { LoginMethodsView } from "@lfd/shop-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { CustomerIdentityPort } from "../../domain/ports/customer-identity.port.js";

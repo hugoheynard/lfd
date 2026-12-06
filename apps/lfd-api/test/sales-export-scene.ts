@@ -4,11 +4,11 @@
  * reprise pour l'export des ventes, qui la sert hors du CA. Elle est passée
  * maintenant : aucune route ne note une commande dans le passé.
  */
+import type { CreatedPickupResponse } from "@lfd/contracts";
 import type {
   AdminOrderEstimateView,
   CounterParticularPlacedOrderResponse,
-  CreatedPickupResponse,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { PricingMaterialsCache } from "../src/lafoliecoffee/pricing/infrastructure/pricing-materials.cache.js";
 import { E2E_STAFF_SUB, jsonBody, serviceDay, type E2eContext } from "./e2e-harness.js";

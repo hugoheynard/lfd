@@ -1,4 +1,4 @@
-import type { VitrineNoticeView, VitrineSubscriberView } from '@lfd/contracts';
+import type { VitrineNoticeView, VitrineSubscriberView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import {

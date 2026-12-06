@@ -1,4 +1,4 @@
-import type { DeliveryRoundView } from '@lfd/contracts';
+import type { DeliveryRoundView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import type { ComposedDay } from './delivery-rounds';

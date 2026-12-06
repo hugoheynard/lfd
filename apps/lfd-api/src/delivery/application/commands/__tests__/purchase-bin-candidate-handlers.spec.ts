@@ -1,4 +1,4 @@
-import type { PurchaseBinCandidatePayload } from "@lfd/contracts";
+import type { PurchaseBinCandidatePayload } from "@lfd/backoffice-contracts";
 
 import { DirectUnitOfWork } from "../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { RecordingPublisher } from "../../../../platform/events/__tests__/recording-publisher.js";

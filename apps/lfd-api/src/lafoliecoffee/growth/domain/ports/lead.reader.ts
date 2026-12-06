@@ -1,4 +1,4 @@
-import type { LeadView } from "@lfd/contracts";
+import type { LeadView } from "@lfd/backoffice-contracts";
 
 /**
  * Port de **lecture** des leads cold (surface séparée de l'écriture, cf.

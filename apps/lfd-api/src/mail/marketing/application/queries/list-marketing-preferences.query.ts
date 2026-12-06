@@ -1,4 +1,4 @@
-import type { MailPreferenceStatus, MailSendSpace } from "@lfd/contracts";
+import type { MailPreferenceStatus, MailSendSpace } from "@lfd/backoffice-contracts";
 
 /** Les critères de la liste, déjà validés dans leur forme par le contrôleur. */
 export interface MarketingPreferenceCriteria {

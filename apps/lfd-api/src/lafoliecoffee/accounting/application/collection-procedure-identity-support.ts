@@ -1,4 +1,5 @@
-import { localToInstant, type CollectionProcedureIdentityView } from "@lfd/contracts";
+import { localToInstant } from "@lfd/contracts";
+import { type CollectionProcedureIdentityView } from "@lfd/backoffice-contracts";
 
 import type { StoredBatchView } from "../domain/ports/collection-batch.reader.js";
 import type { InvoicePeriodsReader } from "../domain/ports/invoice-periods.reader.js";

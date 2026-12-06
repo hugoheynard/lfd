@@ -1,4 +1,4 @@
-import type { CreateStaffRolePayload, UpdateStaffRolePayload } from "@lfd/contracts";
+import type { CreateStaffRolePayload, UpdateStaffRolePayload } from "@lfd/backoffice-contracts";
 
 /** Définit un rôle neuf. La clé est frappée ici, et ne bougera plus. */
 export class CreateStaffRoleCommand {

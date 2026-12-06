@@ -1,4 +1,4 @@
-import { checkJournalFact } from "@lfd/contracts/journal-facts";
+import { checkJournalFact } from "@lfd/backoffice-contracts/journal-facts";
 
 import { StaffRoleChangedSinceReadError } from "../staff-role-errors.js";
 import { StaffRoleDefinition } from "../staff-role-definition.js";

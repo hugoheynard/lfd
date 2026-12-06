@@ -1,15 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { type DeliveryAvailabilityView, type OrderOpeningView } from '@lfd/contracts';
 import {
   orderingGridOf,
   type CounterSettingsView,
-  type DeliveryAvailabilityView,
   type OrderCutoffSettingsView,
   type OrderingGrid,
   type OrderingGridPoint,
   type OrderOpeningExemptionView,
-  type OrderOpeningView,
   type SiteView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,

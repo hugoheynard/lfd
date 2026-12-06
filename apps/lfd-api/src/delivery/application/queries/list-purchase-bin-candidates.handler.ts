@@ -1,4 +1,4 @@
-import type { PurchaseBinCandidatesView } from "@lfd/contracts";
+import type { PurchaseBinCandidatesView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { PurchaseBinCandidatesReader } from "../../domain/ports/purchase-bin-candidates.reader.js";

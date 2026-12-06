@@ -3,7 +3,11 @@
  * lot 9, L9-C1 à L9-C5) : une LECTURE sous `delivery_rounds:read`, sur des
  * arrêts inventés. Rien n'est écrit, rien n'est géocodé.
  */
-import type { DeliverySimulationPayload, DeliverySimulationView, StaffRole } from "@lfd/contracts";
+import type {
+  DeliverySimulationPayload,
+  DeliverySimulationView,
+  StaffRole,
+} from "@lfd/backoffice-contracts";
 
 import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { ADMIN_VERIFIER_OVERRIDE, admin, forgetCustomer } from "./delivery-rounds-scene.js";

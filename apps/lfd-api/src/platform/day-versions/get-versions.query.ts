@@ -1,4 +1,4 @@
-import type { StaffPermission, VersionSubject } from "@lfd/contracts";
+import type { StaffPermission, VersionSubject } from "@lfd/backoffice-contracts";
 
 /**
  * Les numéros des sujets demandés, pour un appelant dont on connaît les

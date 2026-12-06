@@ -8,7 +8,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { BIN_MAX_STACK_MAX, BIN_MAX_STACK_MIN, type BinTypeView } from '@lfd/contracts';
+import { BIN_MAX_STACK_MAX, BIN_MAX_STACK_MIN, type BinTypeView } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldBadgeComponent,

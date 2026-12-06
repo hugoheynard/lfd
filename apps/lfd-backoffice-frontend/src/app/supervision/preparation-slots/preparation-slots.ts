@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import type { ProductionWorksheetView } from '@lfd/contracts';
+import type { ProductionWorksheetView } from '@lfd/backoffice-contracts';
 import { FoldEmptyStateComponent } from 'fold-ng';
 
 import { tranchesNow } from '../../production/previsionnel/day-tranches-section/day-tranches-section';

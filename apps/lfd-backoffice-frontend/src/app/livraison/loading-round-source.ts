@@ -1,5 +1,5 @@
 import { computed, effect, inject, signal, untracked } from '@angular/core';
-import type { DeliveryLoadingPlanView, DeliveryLoadingRoundView } from '@lfd/contracts';
+import type { DeliveryLoadingPlanView, DeliveryLoadingRoundView } from '@lfd/backoffice-contracts';
 
 import { LoadingGateway } from './loading-gateway';
 

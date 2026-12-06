@@ -1,4 +1,4 @@
-import { clientNoteSchema } from "@lfd/contracts";
+import { clientNoteSchema } from "@lfd/backoffice-contracts";
 import { z } from "zod";
 
 import type { Prisma } from "../../../platform/database/client/client.js";

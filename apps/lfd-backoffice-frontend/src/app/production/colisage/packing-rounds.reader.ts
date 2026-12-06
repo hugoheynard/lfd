@@ -1,5 +1,5 @@
 import { inject, Injectable, signal } from '@angular/core';
-import type { DeliveryPackingRoundView } from '@lfd/contracts';
+import type { DeliveryPackingRoundView } from '@lfd/backoffice-contracts';
 
 import { DeliveryLoadingService } from '../../livraison/delivery-loading.service';
 

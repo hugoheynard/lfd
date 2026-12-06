@@ -1,14 +1,16 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import type {
-  BinTypeView,
-  DeliveryBinFreeHalvesView,
   OpenPackingContainer,
   PackingContainerView,
   PackingLine,
   PackingSheet,
-  StaffPermission,
 } from '@lfd/contracts';
+import type {
+  BinTypeView,
+  DeliveryBinFreeHalvesView,
+  StaffPermission,
+} from '@lfd/backoffice-contracts';
 import { provideRouter } from '@angular/router';
 import { By } from '@angular/platform-browser';
 import { FoldIconComponent, FoldPanelHostComponent } from 'fold-ng';

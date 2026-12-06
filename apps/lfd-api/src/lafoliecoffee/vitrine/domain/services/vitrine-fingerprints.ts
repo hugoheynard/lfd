@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 
-import type { ContentLocale, ShopCatalogueView, VitrineElementKeys } from "@lfd/contracts";
+import type { ContentLocale, ShopCatalogueView } from "@lfd/contracts";
+import type { VitrineElementKeys } from "@lfd/backoffice-contracts";
 
 import { VitrineChanges, type VitrineGroup } from "../vitrine-changes.js";
 import type { VitrineContents } from "../vitrine-contents.js";

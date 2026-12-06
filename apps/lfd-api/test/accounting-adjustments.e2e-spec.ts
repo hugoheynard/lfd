@@ -17,14 +17,11 @@
  *
  * Doublée : la signature du jeton (le jeton EST le `sub`).
  */
+import { addDays, instantToLocal, localToInstant, type CreatedIdResponse } from "@lfd/contracts";
 import {
-  addDays,
-  instantToLocal,
-  localToInstant,
-  type CreatedIdResponse,
   type StaffNotificationsSummary,
   type UnconfirmedDeliveriesView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { OrderHandoverHistoryReader } from "../src/handover/channels/commerce/index.js";
 import {

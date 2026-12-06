@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import type { MailPreferenceListItemView } from '@lfd/contracts';
+import type { MailPreferenceListItemView } from '@lfd/backoffice-contracts';
 import { MAIL_SPACE_LABELS } from '@lfd/mail-blocks';
 import {
   FoldBadgeComponent,

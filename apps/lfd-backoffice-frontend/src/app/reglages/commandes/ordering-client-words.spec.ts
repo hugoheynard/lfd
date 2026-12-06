@@ -1,4 +1,4 @@
-import type { ClientOrderingFactsView } from '@lfd/contracts';
+import type { ClientOrderingFactsView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { clientFacts } from './ordering-client-words';

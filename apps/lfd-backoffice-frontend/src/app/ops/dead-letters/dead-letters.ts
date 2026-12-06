@@ -9,7 +9,7 @@ import {
   FoldLoadingStateComponent,
 } from 'fold-ng';
 
-import type { DeadLetterView, DeadLettersView } from '@lfd/contracts';
+import type { DeadLetterView, DeadLettersView } from '@lfd/backoffice-contracts';
 
 import { PermissionsStore } from '../../auth/permissions.store';
 import { NotifyService } from '../../notify.service';

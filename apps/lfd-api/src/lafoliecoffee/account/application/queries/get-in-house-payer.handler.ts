@@ -1,4 +1,4 @@
-import type { InHousePayerView } from "@lfd/contracts";
+import type { InHousePayerView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { CompanyNotFoundError } from "../../domain/errors/account-errors.js";

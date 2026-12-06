@@ -1,4 +1,4 @@
-import { productionBatchQuerySchema } from "@lfd/contracts";
+import { productionBatchQuerySchema } from "@lfd/backoffice-contracts";
 import { Controller, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
 import { CommandBus } from "@nestjs/cqrs";
 

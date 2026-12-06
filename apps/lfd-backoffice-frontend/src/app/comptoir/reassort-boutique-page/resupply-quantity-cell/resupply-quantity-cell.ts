@@ -7,7 +7,7 @@ import {
   linkedSignal,
   signal,
 } from '@angular/core';
-import type { ResupplyTarget, SiteResupplyDraftView } from '@lfd/contracts';
+import type { ResupplyTarget, SiteResupplyDraftView } from '@lfd/backoffice-contracts';
 import { FoldButtonComponent, FoldNumberInputComponent, FoldPanelHostService } from 'fold-ng';
 
 import {

@@ -1,8 +1,5 @@
-import type {
-  CustomerAccessRowView,
-  CustomerAccessState,
-  InviteCompanyMemberPayload,
-} from '@lfd/contracts';
+import type { InviteCompanyMemberPayload } from '@lfd/contracts';
+import type { CustomerAccessRowView, CustomerAccessState } from '@lfd/backoffice-contracts';
 import type { FoldBadgeVariant } from 'fold-ng';
 
 /** Les puces au-dessus de la table. `lapsed` réunit l'expiré et le désactivé. */

@@ -1,4 +1,4 @@
-import type { SiteView } from '@lfd/contracts';
+import type { SiteView } from '@lfd/backoffice-contracts';
 
 /**
  * Les rôles d'un site, en mots, dans l'ordre où on les lit — les MÊMES dans

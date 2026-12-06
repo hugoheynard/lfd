@@ -1,4 +1,5 @@
-import { addDays, instantToLocal, localToInstant, type CompanyContactMode } from "@lfd/contracts";
+import { addDays, instantToLocal, localToInstant } from "@lfd/contracts";
+import { type CompanyContactMode } from "@lfd/backoffice-contracts";
 
 import { WORK_LEVELS, type WorkLevel } from "../../account/domain/services/work-level.js";
 import { SalesDayUnreadableError } from "./errors/sales-oversight-errors.js";

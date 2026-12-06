@@ -1,4 +1,4 @@
-import type { ProductSuggestionView } from "@lfd/contracts";
+import type { ProductSuggestionView } from "@lfd/shop-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import {

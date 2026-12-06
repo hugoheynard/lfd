@@ -1,4 +1,4 @@
-import { STAFF_NOTICE_LABELS } from "@lfd/contracts";
+import { STAFF_NOTICE_LABELS } from "@lfd/backoffice-contracts";
 
 import type { JournalFact } from "../../../../platform/journal/journal-fact.js";
 import type { NoticeAudienceChange, StaffNoticeAudience } from "./staff-notice-audience.js";

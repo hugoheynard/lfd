@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import type { StaffSuggestionRuleView } from '@lfd/contracts';
 import type {
   ComputedSuggestionResultRow,
   StaffPermission,
@@ -7,8 +8,7 @@ import type {
   StaffSuggestionResultPeriod,
   StaffSuggestionResultRow,
   StaffSuggestionResultsView,
-  StaffSuggestionRuleView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { PermissionsStore } from '../../auth/permissions.store';

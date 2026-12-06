@@ -1,6 +1,6 @@
 import { DepartureCandidatesReader } from "../../channels/commerce/index.js";
 import { DepartureReader } from "../../domain/ports/departure.reader.js";
-import type { AddressPointSuggestionsView } from "@lfd/contracts";
+import type { AddressPointSuggestionsView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { Clock } from "../../../platform/time/clock.js";

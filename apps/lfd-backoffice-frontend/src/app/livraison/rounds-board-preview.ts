@@ -1,4 +1,4 @@
-import type { DeliveryRoundProposalView } from '@lfd/contracts';
+import type { DeliveryRoundProposalView } from '@lfd/backoffice-contracts';
 
 import type { PlannedRound, PlannedStop } from './delivery-planning';
 import type { ComposedDay, ComposedRound } from './delivery-rounds';

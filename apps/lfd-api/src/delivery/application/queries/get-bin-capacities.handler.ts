@@ -1,4 +1,4 @@
-import type { BinCapacitiesView } from "@lfd/contracts";
+import type { BinCapacitiesView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { DeliveryProductsReader } from "../../channels/commerce/delivery-products.reader.js";

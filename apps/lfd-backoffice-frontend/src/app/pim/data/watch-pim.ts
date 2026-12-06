@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import type { StaffPermission } from '@lfd/contracts';
+import type { StaffPermission } from '@lfd/backoffice-contracts';
 
 import { PermissionsStore } from '../../auth/permissions.store';
 import { VersionWatcher } from '../../shared/version/version-watcher';

@@ -19,7 +19,7 @@ import {
   type CompanyOrderListItemView,
   type CompanyOrderSummaryView,
   ORDER_SUMMARY_MAX_ORDERS,
-} from "@lfd/contracts";
+} from "@lfd/shop-contracts";
 
 import {
   CustomerRole,

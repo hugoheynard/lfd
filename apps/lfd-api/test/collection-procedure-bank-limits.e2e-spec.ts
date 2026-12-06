@@ -4,7 +4,7 @@
  * base prouve : les plafonds relus sur l'entité, et le cumul sommé sur les
  * lignes rangées des lots de l'entité.
  */
-import type { CollectionProcedureView } from "@lfd/contracts";
+import type { CollectionProcedureView } from "@lfd/backoffice-contracts";
 import { daysAgo, jsonBody } from "./e2e-harness.js";
 import {
   entity,

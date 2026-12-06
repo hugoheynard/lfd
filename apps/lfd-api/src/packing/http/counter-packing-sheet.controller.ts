@@ -1,4 +1,4 @@
-import type { CounterPackingSheetView } from "@lfd/contracts";
+import type { CounterPackingSheetView } from "@lfd/backoffice-contracts";
 import { Controller, Get, Param } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 

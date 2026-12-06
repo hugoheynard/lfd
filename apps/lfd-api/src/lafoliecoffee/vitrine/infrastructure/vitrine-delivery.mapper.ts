@@ -3,7 +3,7 @@ import type {
   VitrineDeliveryState,
   VitrineDeliveryView,
   VitrineElementKeys,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import type { Prisma } from "../../../platform/database/client/client.js";
 import { VitrineChanges, type VitrineChangesShape } from "../domain/vitrine-changes.js";

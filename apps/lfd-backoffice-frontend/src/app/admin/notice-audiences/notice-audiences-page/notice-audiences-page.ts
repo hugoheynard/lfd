@@ -5,7 +5,7 @@ import type {
   StaffNoticeMemberView,
   StaffNoticeRoleView,
   StaffNoticeTemplate,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,

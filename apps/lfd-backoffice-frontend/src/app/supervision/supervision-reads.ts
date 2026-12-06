@@ -1,13 +1,12 @@
 import { signal } from '@angular/core';
+import type { HandoverQueueView, ProductionPackingView } from '@lfd/contracts';
 import type {
   CustomerNudgesView,
   DayStockOverviewView,
   DaySupervisionView,
-  HandoverQueueView,
-  ProductionPackingView,
   ProductionProblemsView,
   ProductionWorksheetView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { afterFailure, type ColumnState, FAILED, LOADING, readInto, ready } from './column-state';
 import type { QualityBoardStore } from './quality-board.store';

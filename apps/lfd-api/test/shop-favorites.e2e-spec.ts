@@ -7,7 +7,7 @@
  * - l'idempotence par la clé primaire : deux PUT font un seul favori ;
  * - un DELETE d'un absent rend 204.
  */
-import type { MyFavoritesView } from "@lfd/contracts";
+import type { MyFavoritesView } from "@lfd/shop-contracts";
 
 import { CompanyStatus, CustomerRole } from "../src/platform/database/client/client.js";
 import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";

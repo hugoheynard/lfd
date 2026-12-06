@@ -1,5 +1,5 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import { type RoleGrant } from '@lfd/contracts';
+import { type RoleGrant } from '@lfd/backoffice-contracts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { toolGroups } from '../../resource-tools';

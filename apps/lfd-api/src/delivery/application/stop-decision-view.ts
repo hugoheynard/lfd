@@ -1,4 +1,4 @@
-import type { StopDecisionView } from "@lfd/contracts";
+import type { StopDecisionView } from "@lfd/backoffice-contracts";
 
 import type { StopDecisionRow } from "../domain/ports/stop-decisions.reader.js";
 

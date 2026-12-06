@@ -20,7 +20,7 @@ import {
   ProbeCounter,
   ProbeHappened,
 } from "./durable-probe.js";
-import type { DeadLettersView } from "@lfd/contracts";
+import type { DeadLettersView } from "@lfd/backoffice-contracts";
 
 import { bootstrapE2e, daysAgo, E2E_STAFF_SUB, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { TEST_RECOMPUTE_TOKEN } from "./setup-env.js";

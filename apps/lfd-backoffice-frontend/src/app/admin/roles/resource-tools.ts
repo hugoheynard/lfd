@@ -5,7 +5,7 @@ import {
   STAFF_RESOURCE_SCOPES,
   type StaffResource,
   type StaffResourceScope,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 /**
  * **À quel outil appartient un domaine de droits.**

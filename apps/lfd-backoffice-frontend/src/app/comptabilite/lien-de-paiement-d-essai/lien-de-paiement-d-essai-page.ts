@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { PAY_LINK_TEST_DAILY_LIMIT, type PayLinkTestView } from '@lfd/contracts';
+import { PAY_LINK_TEST_DAILY_LIMIT, type PayLinkTestView } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldBadgeComponent,

@@ -14,8 +14,8 @@ import type {
   CycleStatementOrderView,
   CycleStatementView,
   StatementCycleView,
-} from '@lfd/contracts';
-import { ORDER_COLLECTION_STATE_LABELS } from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
+import { ORDER_COLLECTION_STATE_LABELS } from '@lfd/backoffice-contracts';
 import { formatCents, formatOrderDate } from '@lfd/b2b-ui/order';
 import {
   FoldBadgeComponent,

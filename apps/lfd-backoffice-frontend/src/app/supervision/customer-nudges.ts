@@ -1,4 +1,4 @@
-import type { CustomerNudgeTraceView, CustomerNudgesView } from '@lfd/contracts';
+import type { CustomerNudgeTraceView, CustomerNudgesView } from '@lfd/backoffice-contracts';
 
 import { factWhen } from '../shared/journal/units';
 import type { SlotRow } from './handover-slots';

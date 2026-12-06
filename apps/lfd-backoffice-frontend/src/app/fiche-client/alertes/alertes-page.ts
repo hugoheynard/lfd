@@ -5,7 +5,7 @@ import type {
   AccountAlertRuleView,
   AccountAlertView,
   AlertKind,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { NotifyService } from '../../notify.service';
 

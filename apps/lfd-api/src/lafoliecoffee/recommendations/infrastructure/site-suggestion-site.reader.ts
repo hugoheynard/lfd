@@ -1,4 +1,5 @@
-import type { StaffSuggestionSiteChoice, StoredSiteView } from "@lfd/contracts";
+import type { StaffSuggestionSiteChoice } from "@lfd/contracts";
+import type { StoredSiteView } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { SiteReader } from "../../sites/domain/site.reader.js";

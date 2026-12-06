@@ -5,7 +5,7 @@ import type {
   SalesOversightRowView,
   SalesOversightView,
   SalesSheetStepsView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { FoldPanelHostService } from 'fold-ng';
 import { BehaviorSubject } from 'rxjs';
 import { describe, expect, it } from 'vitest';

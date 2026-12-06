@@ -17,12 +17,12 @@ import {
   STAFF_SETTLEMENT_LABELS,
   type AdminBackorderQuotePayload,
   type AdminBackorderView,
-  type AdminOrderEstimateView,
   type DeliveryAvailabilityView,
   type DeliveryZoneView,
   type PickupAddressView,
   type StaffSettlement,
 } from '@lfd/contracts';
+import { type AdminOrderEstimateView } from '@lfd/backoffice-contracts';
 import {
   FoldBackLinkComponent,
   FoldButtonComponent,

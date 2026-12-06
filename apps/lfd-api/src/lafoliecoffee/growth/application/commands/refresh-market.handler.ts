@@ -1,5 +1,5 @@
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
-import type { MarketZoneCount } from "@lfd/contracts";
+import type { MarketZoneCount } from "@lfd/backoffice-contracts";
 
 import { Clock } from "../../../../platform/time/clock.js";
 import { MarketConfigStore } from "../../domain/ports/market-config.store.js";

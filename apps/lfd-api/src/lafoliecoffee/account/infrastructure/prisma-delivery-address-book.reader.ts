@@ -1,4 +1,4 @@
-import type { DeliveryAddressBookRow } from "@lfd/contracts";
+import type { DeliveryAddressBookRow } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { DeliveryAddressBookReader } from "../../../delivery/channels/commerce/index.js";

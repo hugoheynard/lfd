@@ -1,10 +1,10 @@
+import type { GpsPoint } from '@lfd/contracts';
 import type {
-  GpsPoint,
   SiteRolesPayload,
   SiteSupply,
   SiteTransferMode,
   SiteView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 /** Les rôles tels que l'écran les édite : exactement la charge du `PUT`. */
 export function rolesOf(site: SiteView): SiteRolesPayload {

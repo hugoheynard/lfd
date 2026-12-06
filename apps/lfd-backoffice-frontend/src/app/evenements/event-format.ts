@@ -1,4 +1,4 @@
-import { EVENT_FUNCTION_SHEET_MAX_BYTES } from '@lfd/contracts';
+import { EVENT_FUNCTION_SHEET_MAX_BYTES } from '@lfd/backoffice-contracts';
 
 /** Le nom des applications qu'un événement concerne. */
 const APPLICATION_LABELS: Readonly<Record<string, string>> = {

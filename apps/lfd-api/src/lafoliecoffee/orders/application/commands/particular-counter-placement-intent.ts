@@ -1,4 +1,4 @@
-import type { CounterParticularOrderPayload } from "@lfd/contracts";
+import type { CounterParticularOrderPayload } from "@lfd/backoffice-contracts";
 
 import type { GestureIntent, IntentRecord } from "../../../../platform/intent/gesture-intent.js";
 import { intentSubject } from "../../../../platform/intent/intent-subject.js";

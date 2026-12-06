@@ -3,7 +3,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 
-import type { BillingStatementView } from '@lfd/contracts';
+import type { BillingStatementView } from '@lfd/backoffice-contracts';
 
 import { BillingStatementsService } from '../billing-statements.service';
 import { ArreteDeFacturationPage } from './arrete-de-facturation-page';

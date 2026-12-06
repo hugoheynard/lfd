@@ -1,4 +1,4 @@
-import type { ResupplyReceptionView, UnorderedReceiptView } from "@lfd/contracts";
+import type { ResupplyReceptionView, UnorderedReceiptView } from "@lfd/backoffice-contracts";
 
 import {
   expectedLinesOf,

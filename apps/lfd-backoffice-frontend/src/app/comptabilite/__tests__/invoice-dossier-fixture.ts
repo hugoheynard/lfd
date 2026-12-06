@@ -1,4 +1,4 @@
-import type { InvoiceDossierOrderView, InvoiceDossierView } from '@lfd/contracts';
+import type { InvoiceDossierOrderView, InvoiceDossierView } from '@lfd/backoffice-contracts';
 
 /** Un bon minimal, retiré au comptoir, ventilé. */
 export function dossierOrder(

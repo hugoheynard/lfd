@@ -1,5 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
-import type { CollectionProcedureInvoicesView, ProcedureOrderStatusView } from '@lfd/contracts';
+import type {
+  CollectionProcedureInvoicesView,
+  ProcedureOrderStatusView,
+} from '@lfd/backoffice-contracts';
 import { FoldButtonComponent, FoldCalloutComponent } from 'fold-ng';
 
 import { CardInvoiceSignals } from '../card-invoice-signals/card-invoice-signals';

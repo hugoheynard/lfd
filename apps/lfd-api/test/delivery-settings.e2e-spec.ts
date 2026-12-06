@@ -13,11 +13,9 @@
 import type {
   CreatedIdResponse,
   CreatedPickupResponse,
-  DepartureView,
   AudiencePickupAddressView,
-  StaffRole,
-  VehiclesView,
 } from "@lfd/contracts";
+import type { DepartureView, StaffRole, VehiclesView } from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import {

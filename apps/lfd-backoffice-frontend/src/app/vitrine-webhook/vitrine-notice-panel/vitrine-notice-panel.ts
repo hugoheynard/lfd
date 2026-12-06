@@ -9,7 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { DomSanitizer, type SafeResourceUrl } from '@angular/platform-browser';
-import type { VitrineNoticePreviewView, VitrineSubscriberView } from '@lfd/contracts';
+import type { VitrineNoticePreviewView, VitrineSubscriberView } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,

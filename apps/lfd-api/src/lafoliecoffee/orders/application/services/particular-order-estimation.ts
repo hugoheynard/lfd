@@ -1,4 +1,4 @@
-import type { AdminOrderEstimateNotice, AdminOrderEstimateView } from "@lfd/contracts";
+import type { AdminOrderEstimateNotice, AdminOrderEstimateView } from "@lfd/backoffice-contracts";
 
 import { BusinessError, DomainError } from "../../../../platform/shared/errors/app-error.js";
 import {

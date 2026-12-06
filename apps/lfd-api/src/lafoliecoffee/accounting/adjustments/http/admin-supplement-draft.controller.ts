@@ -1,10 +1,9 @@
+import { type AdjustmentDraftResponse, type AdjustmentDraftSavedView } from "@lfd/contracts";
 import {
   saveSupplementDraftPayloadSchema,
-  type AdjustmentDraftResponse,
-  type AdjustmentDraftSavedView,
   type SaveSupplementDraftPayload,
   type SupplementDraftPayload,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Put } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

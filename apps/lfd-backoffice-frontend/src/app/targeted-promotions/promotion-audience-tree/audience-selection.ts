@@ -1,4 +1,7 @@
-import type { PromotionAudienceKindValue, PromotionAudienceTargetView } from '@lfd/contracts';
+import type {
+  PromotionAudienceKindValue,
+  PromotionAudienceTargetView,
+} from '@lfd/backoffice-contracts';
 
 /**
  * **Le public de l'éditeur, en cases à cocher en étages** (`documentation/promotions/promotions.md`, § 2.1, lot L8b) — pur.

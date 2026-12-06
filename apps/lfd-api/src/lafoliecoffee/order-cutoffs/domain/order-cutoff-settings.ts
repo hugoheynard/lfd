@@ -2,7 +2,7 @@ import {
   type SameDayProWithoutCredit,
   SHELF_HOLD_MINUTES_MAX,
   SHELF_HOLD_MINUTES_MIN,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import type { StaffTrace } from "../../account/domain/value-objects/staff-trace.js";
 import {

@@ -1,4 +1,4 @@
-import type { PromotionTermsPayload } from "@lfd/contracts";
+import type { PromotionTermsPayload } from "@lfd/backoffice-contracts";
 
 import { PromotionMissingTargetIdError } from "../domain/errors/promotion-errors.js";
 import type { PromotionAudience } from "../domain/promotion-audience.js";

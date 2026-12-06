@@ -1,4 +1,4 @@
-import { MAIL_PREFERENCE_STATUSES, MAIL_SEND_SPACES } from "@lfd/contracts";
+import { MAIL_PREFERENCE_STATUSES, MAIL_SEND_SPACES } from "@lfd/backoffice-contracts";
 import { z } from "zod";
 
 /** La page par défaut, et la plus grande admise — celles du suivi des envois. */

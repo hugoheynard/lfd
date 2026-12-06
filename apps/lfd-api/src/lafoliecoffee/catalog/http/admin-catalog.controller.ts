@@ -8,7 +8,7 @@ import {
   type PublishedCatalogView,
   type SetMaskingPayload,
   type SetCatalogFeaturedPayload,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import {
   Body,
   Controller,

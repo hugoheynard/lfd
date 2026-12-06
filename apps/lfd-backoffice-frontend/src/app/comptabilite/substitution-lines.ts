@@ -1,11 +1,13 @@
 import type {
   OrderSaleUnit,
   PreviewSubstitutionPayload,
-  SubstitutionDraftLinePayload,
-  SubstitutionDraftPayload,
   SubstitutionPricing,
   SubstitutionReasonCode,
 } from '@lfd/contracts';
+import type {
+  SubstitutionDraftLinePayload,
+  SubstitutionDraftPayload,
+} from '@lfd/backoffice-contracts';
 
 import { ADJUSTMENT_PAUSES, type AdjustmentPauses } from './adjustment-pauses';
 import type { HandedOverArticle } from './handed-over-note';

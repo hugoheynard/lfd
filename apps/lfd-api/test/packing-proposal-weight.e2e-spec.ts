@@ -11,7 +11,8 @@
  */
 import { randomUUID } from "node:crypto";
 
-import type { DeliveryPackingProposalView, PackingSheet as PackingSheetView } from "@lfd/contracts";
+import type { PackingSheet as PackingSheetView } from "@lfd/contracts";
+import type { DeliveryPackingProposalView } from "@lfd/backoffice-contracts";
 import { htMillicentsOf } from "@lfd/pim-contracts";
 
 import { settleCardPayments } from "./card-payments.js";

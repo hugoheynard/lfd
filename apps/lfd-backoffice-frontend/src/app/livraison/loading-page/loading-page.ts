@@ -8,7 +8,7 @@ import {
   untracked,
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import type { DeliveryLoadingRoundSummaryView } from '@lfd/contracts';
+import type { DeliveryLoadingRoundSummaryView } from '@lfd/backoffice-contracts';
 import type { FoldViewToggleOption } from 'fold-ng';
 import {
   FoldBadgeComponent,

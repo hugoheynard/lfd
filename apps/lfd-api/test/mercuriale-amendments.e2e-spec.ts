@@ -12,11 +12,8 @@
  */
 import { randomUUID } from "node:crypto";
 
-import type {
-  CompanyPricingView,
-  CreatedIdResponse,
-  SaleReferenceDecisionView,
-} from "@lfd/contracts";
+import type { CompanyPricingView, CreatedIdResponse } from "@lfd/contracts";
+import type { SaleReferenceDecisionView } from "@lfd/backoffice-contracts";
 import { millicentsFromCents } from "@lfd/money";
 
 import { ProductCatalogReader } from "../src/lafoliecoffee/catalog/domain/ports/product-catalog.reader.js";

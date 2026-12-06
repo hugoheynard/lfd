@@ -1,6 +1,6 @@
 import type { Buffer } from "node:buffer";
 
-import type { PackingBagLabelsView, PackingBagLabelView } from "@lfd/contracts";
+import type { PackingBagLabelsView, PackingBagLabelView } from "@lfd/backoffice-contracts";
 
 import {
   drawLabelHeader,

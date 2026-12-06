@@ -1,4 +1,4 @@
-import type { PromotionConditionView } from '@lfd/contracts';
+import type { PromotionConditionView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import {

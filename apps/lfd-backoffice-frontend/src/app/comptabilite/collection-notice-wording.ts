@@ -1,4 +1,4 @@
-import type { CollectionBatchView, CollectionLineNoticeView } from '@lfd/contracts';
+import type { CollectionBatchView, CollectionLineNoticeView } from '@lfd/backoffice-contracts';
 
 /**
  * Les mots de l'**avis de prélèvement** d'une ligne (plan

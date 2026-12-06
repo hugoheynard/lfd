@@ -1,4 +1,4 @@
-import type { ProductionDayStatus } from "@lfd/contracts";
+import type { ProductionDayStatus } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { PendingCommerceOrdersReader } from "../../../channels/commerce/pending-orders.reader.js";

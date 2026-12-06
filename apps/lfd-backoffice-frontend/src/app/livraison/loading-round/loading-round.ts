@@ -8,7 +8,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import type { DeliveryLoadingRoundView } from '@lfd/contracts';
+import type { DeliveryLoadingRoundView } from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,

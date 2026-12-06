@@ -12,7 +12,7 @@
  *
  * Doublée : la signature du jeton staff.
  */
-import type { StaffNoticeAudiencesView } from "@lfd/contracts";
+import type { StaffNoticeAudiencesView } from "@lfd/backoffice-contracts";
 
 import { StaffNoticeRecipients } from "../src/staff/notifications/domain/ports/staff-notice-recipients.js";
 import { staffWithRole } from "./delivery-driver-scene.js";

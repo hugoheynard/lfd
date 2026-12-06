@@ -1,4 +1,8 @@
-import type { MailSectionOrderView, MailSectionTextView, MailSectionView } from "@lfd/contracts";
+import type {
+  MailSectionOrderView,
+  MailSectionTextView,
+  MailSectionView,
+} from "@lfd/backoffice-contracts";
 
 import type { MailCopyManifest } from "../domain/mail-copy-manifest.js";
 import {

@@ -10,7 +10,7 @@
  * Aucune date absolue : la limite attendue est recalculée par le domaine
  * depuis l'échéance servie.
  */
-import type { BillingRhythmsCalendarView } from "@lfd/contracts";
+import type { BillingRhythmsCalendarView } from "@lfd/backoffice-contracts";
 
 import { depositDeadlineOf } from "../src/lafoliecoffee/accounting/domain/services/collection-calendar.js";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";

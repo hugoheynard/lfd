@@ -7,7 +7,7 @@ import {
   type ProductionPlanReopening,
   productionBatchQuerySchema,
   productionForecastQuerySchema,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Controller, Get, Param, Post, Query, Res, StreamableFile } from "@nestjs/common";
 import type { Response } from "express";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";

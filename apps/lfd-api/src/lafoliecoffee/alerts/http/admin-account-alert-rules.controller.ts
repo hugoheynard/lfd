@@ -5,7 +5,7 @@ import {
   type AccountAlertOverride,
   type AccountAlertRuleView,
   type AlertKind,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import {
   BadRequestException,
   Body,

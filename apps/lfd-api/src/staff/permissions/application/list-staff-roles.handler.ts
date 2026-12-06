@@ -1,5 +1,5 @@
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
-import type { StaffRoleView } from "@lfd/contracts";
+import type { StaffRoleView } from "@lfd/backoffice-contracts";
 
 import { StaffRoleReader } from "../domain/staff-role.reader.js";
 import { ListStaffRolesQuery } from "./list-staff-roles.query.js";

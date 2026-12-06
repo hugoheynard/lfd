@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import type { AcquisitionMetricsView } from "@lfd/contracts";
+import type { AcquisitionMetricsView } from "@lfd/backoffice-contracts";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { Clock } from "../../../platform/time/clock.js";

@@ -1,4 +1,4 @@
-import type { ProductionUnconfirmedLineView } from "@lfd/contracts";
+import type { ProductionUnconfirmedLineView } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { deadlinesOf, type ProductionDay, type ServiceDay } from "../../../day/index.js";

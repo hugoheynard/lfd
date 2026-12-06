@@ -1,11 +1,9 @@
+import type { DeliverySlot, PreferredDeadlines, PreferredSlots } from '@lfd/contracts';
 import type {
   DeliveryAddressBookRow,
   DeliveryDayAddressOrder,
   DeliveryDayWindow,
-  DeliverySlot,
-  PreferredDeadlines,
-  PreferredSlots,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 /**
  * **Une ligne de la table des adresses** — celle du registre général, ou celle

@@ -1,3 +1,4 @@
+import { toCustomerOrder } from "@lfd/contracts";
 import {
   type CompanyOrderListItemView,
   type CompanyOrderSummaryRequest,
@@ -5,8 +6,7 @@ import {
   type CompanyOrderSummaryView,
   type CompanyOrdersQuery,
   companyOrdersQuerySchema,
-  toCustomerOrder,
-} from "@lfd/contracts";
+} from "@lfd/shop-contracts";
 import { contentDispositionAttachment, sanitiseFileName } from "@lfd/storage";
 import {
   Body,

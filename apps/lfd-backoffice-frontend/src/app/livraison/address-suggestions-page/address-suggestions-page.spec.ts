@@ -1,6 +1,9 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import type { AddressPointDecisionPayload, AddressPointSuggestionsView } from '@lfd/contracts';
+import type {
+  AddressPointDecisionPayload,
+  AddressPointSuggestionsView,
+} from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { suggestionOf } from '../address-suggestions.fixture';

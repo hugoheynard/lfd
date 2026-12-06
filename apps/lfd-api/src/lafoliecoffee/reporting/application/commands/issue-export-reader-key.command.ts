@@ -1,4 +1,4 @@
-import type { IssueExportReaderKeyPayload } from "@lfd/contracts";
+import type { IssueExportReaderKeyPayload } from "@lfd/backoffice-contracts";
 
 /**
  * Créer une clé de lecture de l'export des ventes. Rend son id et, cette

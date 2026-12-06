@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { WorkshopBatch } from '@lfd/contracts';
+import type { WorkshopBatch } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { hourLabel } from '../../worksheet-day';

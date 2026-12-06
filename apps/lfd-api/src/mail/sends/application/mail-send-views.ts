@@ -1,4 +1,4 @@
-import type { MailSendDetailView, MailSendListItemView } from "@lfd/contracts";
+import type { MailSendDetailView, MailSendListItemView } from "@lfd/backoffice-contracts";
 
 import { natureOf } from "../../templates/sections/mail-block-declarations.js";
 import type { MailSendRecord } from "../domain/ports/mail-send.reader.js";

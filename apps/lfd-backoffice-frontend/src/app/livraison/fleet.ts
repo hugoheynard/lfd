@@ -1,4 +1,4 @@
-import type { DeparturePointView, VehicleView } from '@lfd/contracts';
+import type { DeparturePointView, VehicleView } from '@lfd/backoffice-contracts';
 
 /** La flotte coupée en deux : ce qui roule, et ce qui a été retiré. */
 export interface Fleet {

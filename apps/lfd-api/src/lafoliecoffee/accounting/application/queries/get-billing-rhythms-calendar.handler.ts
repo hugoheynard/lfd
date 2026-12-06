@@ -1,5 +1,6 @@
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
-import { instantToLocal, type BillingRhythmsCalendarView } from "@lfd/contracts";
+import { instantToLocal } from "@lfd/contracts";
+import { type BillingRhythmsCalendarView } from "@lfd/backoffice-contracts";
 
 import { Clock } from "../../../../platform/time/clock.js";
 import { LegalEntityNotFoundError } from "../../domain/errors/accounting-errors.js";

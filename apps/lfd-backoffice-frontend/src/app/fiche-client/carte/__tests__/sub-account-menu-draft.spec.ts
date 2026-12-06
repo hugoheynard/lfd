@@ -3,7 +3,7 @@ import type {
   PublishedCellCounts,
   PublishedEntryView,
   PublishedVariantView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import {

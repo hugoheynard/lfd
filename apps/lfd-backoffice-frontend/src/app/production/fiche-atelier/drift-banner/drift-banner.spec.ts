@@ -1,5 +1,5 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import type { WorkshopDrift } from '@lfd/contracts';
+import type { WorkshopDrift } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { DriftBanner } from './drift-banner';

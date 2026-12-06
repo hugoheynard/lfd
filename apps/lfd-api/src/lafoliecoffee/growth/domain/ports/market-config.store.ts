@@ -1,4 +1,4 @@
-import type { MarketConfigView, MarketZoneCount } from "@lfd/contracts";
+import type { MarketConfigView, MarketZoneCount } from "@lfd/backoffice-contracts";
 
 /**
  * Port **MarketConfigStore** — persistance de la config marché (zones ciblées + NAF

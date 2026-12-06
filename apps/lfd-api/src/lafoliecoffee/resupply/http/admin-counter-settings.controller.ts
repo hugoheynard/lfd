@@ -2,7 +2,7 @@ import {
   type CounterSettingsView,
   type CounterSettingsPayload,
   counterSettingsSchema,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Put } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

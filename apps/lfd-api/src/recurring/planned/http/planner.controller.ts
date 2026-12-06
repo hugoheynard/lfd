@@ -9,7 +9,7 @@ import {
   type PlannerQuery,
   type PlannerView,
   type PutPlannedColumnPayload,
-} from "@lfd/contracts";
+} from "@lfd/shop-contracts";
 import {
   Body,
   Controller,

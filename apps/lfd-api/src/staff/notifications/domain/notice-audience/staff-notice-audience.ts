@@ -1,4 +1,4 @@
-import { STAFF_NOTICE_TEMPLATES, type StaffNoticeTemplate } from "@lfd/contracts";
+import { STAFF_NOTICE_TEMPLATES, type StaffNoticeTemplate } from "@lfd/backoffice-contracts";
 
 import {
   ArchivedNoticeRoleError,

@@ -1,4 +1,4 @@
-import type { LeadStatus, LeadView } from "@lfd/contracts";
+import type { LeadStatus, LeadView } from "@lfd/backoffice-contracts";
 
 import { Lead } from "../domain/entities/lead.js";
 

@@ -1,4 +1,4 @@
-import type { MyIssuedInvoicesView } from "@lfd/contracts";
+import type { MyIssuedInvoicesView } from "@lfd/shop-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { Clock } from "../../../../platform/time/clock.js";

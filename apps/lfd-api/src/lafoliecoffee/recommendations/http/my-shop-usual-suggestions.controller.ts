@@ -2,7 +2,7 @@ import {
   usualSuggestionsPayloadSchema,
   type UsualSuggestionsPayload,
   type UsualSuggestionView,
-} from "@lfd/contracts";
+} from "@lfd/shop-contracts";
 import { Body, Controller, HttpCode, HttpStatus, Post } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 

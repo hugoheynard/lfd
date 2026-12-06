@@ -1,11 +1,7 @@
 import { Component, input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import type {
-  CompanyPricingView,
-  MercurialeDraftView,
-  PosedMercurialeView,
-  StaffPermission,
-} from '@lfd/contracts';
+import type { CompanyPricingView, MercurialeDraftView, PosedMercurialeView } from '@lfd/contracts';
+import type { StaffPermission } from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,

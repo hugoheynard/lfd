@@ -9,7 +9,8 @@
  * `backorder-opening.e2e-spec.ts` ; ici, ce qui compte est ce que sa
  * transformation facture.
  */
-import type { AdminOrderEstimateView, AdminPlacedOrderResponse } from "@lfd/contracts";
+import type { AdminPlacedOrderResponse } from "@lfd/contracts";
+import type { AdminOrderEstimateView } from "@lfd/backoffice-contracts";
 
 import { Backorder } from "../src/lafoliecoffee/orders/backorder/domain/entities/backorder.js";
 import { BackorderRepository } from "../src/lafoliecoffee/orders/backorder/domain/ports/backorder.repository.js";

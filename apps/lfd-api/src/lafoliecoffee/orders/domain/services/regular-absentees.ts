@@ -1,4 +1,4 @@
-import type { RegularAbsenteeView } from "@lfd/contracts";
+import type { RegularAbsenteeView } from "@lfd/backoffice-contracts";
 
 import type { OrderedDay } from "../ports/order-rhythm.reader.js";
 

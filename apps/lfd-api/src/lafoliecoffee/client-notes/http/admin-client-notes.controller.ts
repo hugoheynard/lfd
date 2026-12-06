@@ -7,7 +7,7 @@ import {
   type ClientNoteRevisionFields,
   clientNoteRevisionFieldsSchema,
   type CreatedClientNoteResponse,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import {
   Body,
   Controller,

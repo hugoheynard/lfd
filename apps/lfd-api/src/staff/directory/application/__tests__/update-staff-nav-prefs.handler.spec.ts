@@ -1,4 +1,4 @@
-import type { StaffNavPreferencesPatch } from "@lfd/contracts";
+import type { StaffNavPreferencesPatch } from "@lfd/backoffice-contracts";
 
 import { StaffNavPreferencesRepository } from "../../domain/staff-nav-preferences.repository.js";
 import { UpdateStaffNavPrefsCommand } from "../update-staff-nav-prefs.command.js";

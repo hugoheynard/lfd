@@ -8,4 +8,4 @@ export type {
   InHouseRecapSummaryView,
   PayerInHouseRecapsView,
   RevisedInHouseRecapView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";

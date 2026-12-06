@@ -2,7 +2,7 @@ import {
   homeSuggestionsPayloadSchema,
   type HomeSuggestionsPayload,
   type HomeSuggestionView,
-} from "@lfd/contracts";
+} from "@lfd/shop-contracts";
 import { Body, Controller, HttpCode, HttpStatus, Post } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 

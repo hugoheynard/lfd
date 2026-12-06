@@ -11,11 +11,11 @@ import {
 import { maxError } from '@angular/forms/signals';
 import type {
   AdjustmentDraftView,
-  DeliveredCorrectionDraftPayload,
   DeliveredCorrectionPreviewView,
   DeliveredCorrectionReasonCode,
   ProposeDeliveredCorrectionPayload,
 } from '@lfd/contracts';
+import type { DeliveredCorrectionDraftPayload } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,

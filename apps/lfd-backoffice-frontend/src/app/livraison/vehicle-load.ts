@@ -6,7 +6,7 @@ import type {
   VehicleView,
   VehicleWheelArchesPayload,
   VehicleWheelArchesView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { energyBadgeLabel } from './vehicle-energy';
 

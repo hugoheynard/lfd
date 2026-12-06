@@ -1,9 +1,5 @@
-import type {
-  BillingAddressPayload,
-  DriverTransferStopView,
-  GpsPoint,
-  MyDeliveryStopView,
-} from '@lfd/contracts';
+import type { BillingAddressPayload, DriverTransferStopView, GpsPoint } from '@lfd/contracts';
+import type { MyDeliveryStopView } from '@lfd/backoffice-contracts';
 
 /**
  * **Partir vers les arrêts** — les liens de navigation de « Ma tournée »

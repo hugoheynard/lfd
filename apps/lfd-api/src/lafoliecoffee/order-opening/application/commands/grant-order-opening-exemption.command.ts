@@ -1,4 +1,4 @@
-import type { OrderOpeningExemptionPayload } from "@lfd/contracts";
+import type { OrderOpeningExemptionPayload } from "@lfd/backoffice-contracts";
 
 /**
  * Laisser une société ou une adresse commander malgré la fermeture de sa

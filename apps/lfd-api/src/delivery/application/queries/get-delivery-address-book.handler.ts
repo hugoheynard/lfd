@@ -1,4 +1,4 @@
-import type { DeliveryAddressBookView } from "@lfd/contracts";
+import type { DeliveryAddressBookView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { DeliveryAddressBookReader } from "../../channels/commerce/index.js";

@@ -10,7 +10,7 @@ import {
   type StaffNavPreferencesPatch,
   type WorkshopGroup,
   type WorkshopLine,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { type VersionWatch, VersionWatcher } from '../../../shared/version/version-watcher';

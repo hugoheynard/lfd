@@ -9,7 +9,7 @@
  * site vient du commerce par le canal ; que la feuille de route imprime
  * l'arrêt ; et qu'un rôle de chargement seul lit les formats de bac.
  */
-import type { BinTypesView, MyDeliveryRoundView } from "@lfd/contracts";
+import type { BinTypesView, MyDeliveryRoundView } from "@lfd/backoffice-contracts";
 
 import { RoadTravelTimeReader } from "../src/delivery/channels/commerce/index.js";
 import { pdfPages } from "../src/platform/pdf/__tests__/pdf-text.js";

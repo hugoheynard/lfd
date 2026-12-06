@@ -334,6 +334,9 @@ importers:
       '@aws-sdk/client-s3':
         specifier: 'catalog:'
         version: 3.1097.0
+      '@lfd/backoffice-contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts/backoffice
       '@lfd/catalog-sync':
         specifier: workspace:*
         version: link:../../packages/catalog-sync
@@ -358,6 +361,9 @@ importers:
       '@lfd/pim-contracts':
         specifier: workspace:*
         version: link:../../packages/pim-contracts
+      '@lfd/shop-contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts/shop
       '@lfd/storage':
         specifier: workspace:*
         version: link:../../packages/storage
@@ -596,6 +602,9 @@ importers:
       '@lfd/b2b-ui':
         specifier: workspace:*
         version: link:../../packages/b2b-ui
+      '@lfd/backoffice-contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts/backoffice
       '@lfd/catalog-ui':
         specifier: workspace:*
         version: link:../../packages/catalog-ui

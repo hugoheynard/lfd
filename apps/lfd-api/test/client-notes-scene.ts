@@ -7,7 +7,11 @@
  * agent, la lecture du bucket, et le semis d'un agent d'un rôle donné. Chaque
  * suite garde son propre `bootstrapE2e`.
  */
-import type { ClientNotebookView, CreatedClientNoteResponse, StaffRole } from "@lfd/contracts";
+import type {
+  ClientNotebookView,
+  CreatedClientNoteResponse,
+  StaffRole,
+} from "@lfd/backoffice-contracts";
 import type request from "supertest";
 
 import { pngOf } from "./delivery-procedure-scene.js";

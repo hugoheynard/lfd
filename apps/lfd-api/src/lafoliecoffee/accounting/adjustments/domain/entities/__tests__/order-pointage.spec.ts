@@ -1,4 +1,4 @@
-import { POINTAGE_NOTE_MAX } from "@lfd/contracts";
+import { POINTAGE_NOTE_MAX } from "@lfd/backoffice-contracts";
 
 import { OrderPointage } from "../order-pointage.js";
 import {

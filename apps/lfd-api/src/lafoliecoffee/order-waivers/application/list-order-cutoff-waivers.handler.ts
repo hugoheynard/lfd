@@ -1,4 +1,4 @@
-import type { OrderCutoffWaiverView } from "@lfd/contracts";
+import type { OrderCutoffWaiverView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { OrderCutoffWaiverRepository } from "../domain/order-cutoff-waiver.repository.js";

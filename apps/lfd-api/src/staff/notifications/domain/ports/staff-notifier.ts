@@ -1,4 +1,4 @@
-import type { StaffNotificationView, StaffPermission } from "@lfd/contracts";
+import type { StaffNotificationView, StaffPermission } from "@lfd/backoffice-contracts";
 
 /** Un fait à annoncer à l'équipe. Tout y est **déjà figé**, prêt à afficher. */
 export interface StaffNotice {

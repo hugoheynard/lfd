@@ -1,7 +1,7 @@
 import { GestureIntents } from '../../shared/gesture-intents';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import type { CustomerAccessRowView } from '@lfd/contracts';
+import type { CustomerAccessRowView } from '@lfd/backoffice-contracts';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,

@@ -1,4 +1,4 @@
-import type { MailAudience, MailFamily } from '@lfd/contracts';
+import type { MailAudience, MailFamily } from '@lfd/backoffice-contracts';
 import type { MailNature } from '@lfd/mail-blocks';
 
 /** Les intitulés des e-mails vivent dans `@lfd/mail-blocks` : une seule source, que l'API lit aussi. */

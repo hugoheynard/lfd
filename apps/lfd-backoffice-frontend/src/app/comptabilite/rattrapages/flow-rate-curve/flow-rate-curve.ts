@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import type { FlowRateWeekView } from '@lfd/contracts';
+import type { FlowRateWeekView } from '@lfd/backoffice-contracts';
 
 import { Chart, type ChartOption } from '../../../shared/chart/chart';
 import { flowRateCurveOption, weekSentence } from '../../flow-rate-chart';

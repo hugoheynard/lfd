@@ -8,7 +8,7 @@ import {
   planVersionParamSchema,
   planVersionRangeQuerySchema,
   productionBatchQuerySchema,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import {
   Body,
   Controller,

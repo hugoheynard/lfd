@@ -7,7 +7,8 @@
  * `delivery_rounds` (Q12), et deux déplacements croisés qui ne
  * s'interbloquent pas (C13).
  */
-import { addDays, instantToLocal, type StaffRole } from "@lfd/contracts";
+import { addDays, instantToLocal } from "@lfd/contracts";
+import { type StaffRole } from "@lfd/backoffice-contracts";
 
 import { bootstrapE2e, serviceDay, type E2eContext } from "./e2e-harness.js";
 import {

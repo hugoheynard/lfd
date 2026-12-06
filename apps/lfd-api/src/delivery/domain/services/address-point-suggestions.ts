@@ -1,4 +1,4 @@
-import type { AddressPointKind, AddressPointReference } from "@lfd/contracts";
+import type { AddressPointKind, AddressPointReference } from "@lfd/backoffice-contracts";
 
 import type { GeoPoint } from "../value-objects/geo-point.js";
 

@@ -8,7 +8,7 @@ import {
   type OnInit,
   signal,
 } from '@angular/core';
-import type { QualityCheckView, QualityVerdictCode } from '@lfd/contracts';
+import type { QualityCheckView, QualityVerdictCode } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import { requiredError } from '@angular/forms/signals';
 import type { FoldTimelineNode } from 'fold-ng';

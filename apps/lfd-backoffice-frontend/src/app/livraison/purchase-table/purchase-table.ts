@@ -7,7 +7,7 @@ import {
   type PurchaseScenarioView,
   type PurchaseTablePayload,
   type PurchaseTableView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldBadgeComponent,

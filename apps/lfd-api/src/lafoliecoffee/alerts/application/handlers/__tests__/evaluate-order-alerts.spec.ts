@@ -1,4 +1,4 @@
-import { ALERT_KINDS, type AccountAlertOverride } from "@lfd/contracts";
+import { ALERT_KINDS, type AccountAlertOverride } from "@lfd/backoffice-contracts";
 
 import type { Clock } from "../../../../../platform/time/clock.js";
 import type { StoredOverride } from "../../../domain/account-alert-rules.js";

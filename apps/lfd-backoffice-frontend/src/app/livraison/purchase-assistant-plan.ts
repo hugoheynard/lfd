@@ -1,4 +1,7 @@
-import type { PurchaseAssistantFormatView, PurchaseAssistantRowView } from '@lfd/contracts';
+import type {
+  PurchaseAssistantFormatView,
+  PurchaseAssistantRowView,
+} from '@lfd/backoffice-contracts';
 
 import { centimetres, MM_PER_CM, mmToCm } from './delivery-bins';
 

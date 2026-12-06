@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { MailRecipientView, MailSendDetailView } from '@lfd/contracts';
+import type { MailRecipientView, MailSendDetailView } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import { MAIL_SPACE_LABELS } from '@lfd/mail-blocks';
 import {

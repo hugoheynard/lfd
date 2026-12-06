@@ -7,7 +7,7 @@
  * mandat, KBIS, carnet, commandes — et les cartes et le filtre de prochaine
  * étape appliqués à ce que la base rend.
  */
-import type { SalesOversightRowView, SalesOversightView } from "@lfd/contracts";
+import type { SalesOversightRowView, SalesOversightView } from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { LATEST_DELIVERY_FULFILLMENT } from "./delivery-deadline-fixture.js";

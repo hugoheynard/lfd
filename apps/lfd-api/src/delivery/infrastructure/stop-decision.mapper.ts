@@ -3,7 +3,7 @@ import {
   STOP_DECISION_SOURCES,
   type StopDecisionOutcome,
   type StopDecisionSource,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 /**
  * Les valeurs fermées de `delivery.stop_decision`, relues. La base les tient

@@ -1,10 +1,7 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import type {
-  AdminOrderCancellability,
-  AdminOrderRevisability,
-  StaffPermission,
-} from '@lfd/contracts';
+import type { AdminOrderCancellability, AdminOrderRevisability } from '@lfd/contracts';
+import type { StaffPermission } from '@lfd/backoffice-contracts';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { PermissionsStore } from '../../auth/permissions.store';

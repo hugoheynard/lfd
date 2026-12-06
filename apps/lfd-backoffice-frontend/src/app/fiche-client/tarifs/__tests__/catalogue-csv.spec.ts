@@ -1,4 +1,7 @@
-import type { CustomerCataloguePriceView, CustomerCataloguePricesView } from '@lfd/contracts';
+import type {
+  CustomerCataloguePriceView,
+  CustomerCataloguePricesView,
+} from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { catalogueCsv, catalogueFileName, priceOrigin } from '../catalogue-csv';

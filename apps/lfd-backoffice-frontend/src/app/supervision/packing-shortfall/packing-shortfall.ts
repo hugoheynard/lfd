@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
-import type { AdminOrderShortfall, ShortfallAwaitingDecision } from '@lfd/contracts';
+import type { AdminOrderShortfall } from '@lfd/contracts';
+import type { ShortfallAwaitingDecision } from '@lfd/backoffice-contracts';
 import { saleQuantityLabel } from '@lfd/b2b-ui/catalog';
 import { FoldBadgeComponent } from 'fold-ng';
 

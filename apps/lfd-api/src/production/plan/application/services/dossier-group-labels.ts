@@ -1,4 +1,4 @@
-import type { ProductionGrouping } from "@lfd/contracts";
+import type { ProductionGrouping } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import {

@@ -1,4 +1,4 @@
-import type { MonthlyPeriodQuoteView } from "@lfd/contracts";
+import type { MonthlyPeriodQuoteView } from "@lfd/backoffice-contracts";
 
 import type { PrismaService } from "../../../platform/database/prisma.service.js";
 import { AWAITING_QUOTE_STATE } from "./prisma-period-quote.repository.js";

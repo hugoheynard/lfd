@@ -13,7 +13,7 @@
  */
 import { randomUUID } from "node:crypto";
 
-import type { CreatedPaymentLink } from "@lfd/contracts";
+import type { CreatedPaymentLink } from "@lfd/backoffice-contracts";
 
 import type { PendingCardPaymentsSweepReport } from "../src/payment/card/application/commands/sweep-pending-card-payments.command.js";
 import { CardProviders } from "../src/payment/card/domain/ports/card-providers.js";

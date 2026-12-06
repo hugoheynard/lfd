@@ -18,7 +18,7 @@ import type {
   ResupplyTemplateApplyMode,
   ResupplyTemplateView,
   SaveBakehouseResupplyDraftPayload,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { NgTemplateOutlet } from '@angular/common';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {

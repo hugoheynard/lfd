@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
-import type { AlertThresholdTier } from '@lfd/contracts';
+import type { AlertThresholdTier } from '@lfd/backoffice-contracts';
 
 import { ThresholdTiersField } from '../threshold-tiers-field/threshold-tiers-field';
 

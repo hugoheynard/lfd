@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
-import type { ResupplyArticleView } from '@lfd/contracts';
+import type { ResupplyArticleView } from '@lfd/backoffice-contracts';
 import { FoldButtonComponent, FoldNumberInputComponent, FoldPanelHostService } from 'fold-ng';
 
 import {

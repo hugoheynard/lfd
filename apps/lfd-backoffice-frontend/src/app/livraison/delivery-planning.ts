@@ -6,7 +6,7 @@ import type {
   DeliveryRoundTimingView,
   DeliveryRunSheetStopView,
   TimeDeliveryRoundsPayload,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import type { ComposedDay } from './delivery-rounds';
 

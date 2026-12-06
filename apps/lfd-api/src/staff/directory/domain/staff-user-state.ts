@@ -1,4 +1,4 @@
-import type { StaffStatus } from "@lfd/contracts";
+import type { StaffStatus } from "@lfd/backoffice-contracts";
 
 import type { OverrideDiff } from "./override-diff.js";
 

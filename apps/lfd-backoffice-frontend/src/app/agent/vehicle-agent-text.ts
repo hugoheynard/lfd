@@ -1,4 +1,5 @@
-import type { DeliveryZoneView, VehicleView, VehiclesView } from '@lfd/contracts';
+import type { DeliveryZoneView } from '@lfd/contracts';
+import type { VehicleView, VehiclesView } from '@lfd/backoffice-contracts';
 
 import { splitFleet } from '../livraison/fleet';
 import { energyLabel } from '../livraison/vehicle-energy';

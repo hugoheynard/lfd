@@ -6,15 +6,14 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { type StaffSuggestionChoicesView, type StaffSuggestionRuleView } from '@lfd/contracts';
 import {
   DEFAULT_STAFF_SUGGESTION_RESULT_PERIOD,
   type ComputedSuggestionResultRow,
-  type StaffSuggestionChoicesView,
   type StaffSuggestionResultPeriod,
   type StaffSuggestionResultRow,
   type StaffSuggestionRuleAlert,
-  type StaffSuggestionRuleView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,

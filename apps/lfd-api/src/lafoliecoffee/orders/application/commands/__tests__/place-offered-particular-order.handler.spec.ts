@@ -1,4 +1,4 @@
-import type { OfferedParticularOrderPayload } from "@lfd/contracts";
+import type { OfferedParticularOrderPayload } from "@lfd/backoffice-contracts";
 
 import { CommerceOrderPlacedFact } from "../../../../../delivery/channels/commerce/index.js";
 import { OfferNotPermittedError } from "../../../domain/errors/order-offer-errors.js";

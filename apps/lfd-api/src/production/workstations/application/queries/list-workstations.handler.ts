@@ -1,4 +1,4 @@
-import type { WorkstationsPageView } from "@lfd/contracts";
+import type { WorkstationsPageView } from "@lfd/backoffice-contracts";
 import { addDays } from "@lfd/contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 

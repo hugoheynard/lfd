@@ -1,4 +1,5 @@
-import type { DeliveryPackingRoundView, PackingSheet } from '@lfd/contracts';
+import type { PackingSheet } from '@lfd/contracts';
+import type { DeliveryPackingRoundView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import {

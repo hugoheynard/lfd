@@ -1,4 +1,4 @@
-import type { MailSectionTextView } from '@lfd/contracts';
+import type { MailSectionTextView } from '@lfd/backoffice-contracts';
 
 import { pathLabel } from './mail-labels';
 

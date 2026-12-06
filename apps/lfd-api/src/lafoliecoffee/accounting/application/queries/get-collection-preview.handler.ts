@@ -3,7 +3,7 @@ import type {
   CollectionPreviewLineView,
   CollectionPreviewOpenView,
   CollectionPreviewView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { Clock } from "../../../../platform/time/clock.js";

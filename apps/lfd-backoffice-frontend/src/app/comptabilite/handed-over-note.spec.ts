@@ -1,4 +1,5 @@
-import type { AdminDeliveryNoteView, OrderLineView } from '@lfd/contracts';
+import type { OrderLineView } from '@lfd/contracts';
+import type { AdminDeliveryNoteView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { handedOverNoteOf } from './handed-over-note';

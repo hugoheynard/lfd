@@ -1,12 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FoldBadgeComponent, FoldButtonComponent, FoldButtonIconComponent } from 'fold-ng';
+import { BILLING_RHYTHM_KIND_LABELS, type BillingRhythmKind } from '@lfd/contracts';
 import {
-  BILLING_RHYTHM_KIND_LABELS,
-  type BillingRhythmKind,
   type BillingRhythmPeriodView,
   type BillingRhythmsCalendarView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { isPooled, pooledTitle } from '../procedure-de-prelevement/procedure-wording';
 import { DEPOSIT_CUTOFF_ANCHOR } from '../deposit-cutoff-anchor';

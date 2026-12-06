@@ -1,4 +1,4 @@
-import { RESUPPLY_USED_NAMES_MAX, type SiteResuppliesView } from "@lfd/contracts";
+import { RESUPPLY_USED_NAMES_MAX, type SiteResuppliesView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { Clock } from "../../../platform/time/clock.js";

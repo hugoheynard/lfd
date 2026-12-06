@@ -1,4 +1,4 @@
-import type { MailSendListView } from "@lfd/contracts";
+import type { MailSendListView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { InvalidMailSendPeriodError } from "../../domain/errors/mail-sends.errors.js";

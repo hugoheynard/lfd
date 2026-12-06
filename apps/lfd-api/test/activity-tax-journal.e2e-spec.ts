@@ -13,8 +13,8 @@
  * fiscaux sans route simple à rejouer, et témoins hors tranche — s'écrivent par
  * l'adaptateur réel (`ActivityRecorder`), comme `activity-pages`.
  */
-import type { ActivityEventView, ActivityPageView } from "@lfd/contracts";
-import type { JournalFactType } from "@lfd/contracts/journal-facts";
+import type { ActivityEventView, ActivityPageView } from "@lfd/backoffice-contracts";
+import type { JournalFactType } from "@lfd/backoffice-contracts/journal-facts";
 
 import { ActivityRecorder } from "../src/lafoliecoffee/growth/domain/ports/activity-recorder.js";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";

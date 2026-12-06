@@ -21,7 +21,7 @@ import type {
   PortfolioMetricsView,
   SectorRevenueView,
   TerminationStatsView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 /**
  * Surface **staff** du dashboard de croissance (`GET /admin/growth/stats`) : KPIs,

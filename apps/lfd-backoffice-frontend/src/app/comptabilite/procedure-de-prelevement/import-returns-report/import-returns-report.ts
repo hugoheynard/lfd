@@ -3,7 +3,7 @@ import type {
   CollectionReturnImportReportView,
   ImportReportEntryView,
   SetAsideImportReportEntryView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import {
   FoldCalloutComponent,
   FoldDataTableCellDirective,

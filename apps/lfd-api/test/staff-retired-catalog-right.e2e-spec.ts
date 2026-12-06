@@ -12,7 +12,7 @@
  * Les rôles qui la portent sont posés en base, comme la production les garde
  * — l'écran refuse désormais de les écrire.
  */
-import type { StaffMeView, StaffRoleView, StaffUserView } from "@lfd/contracts";
+import type { StaffMeView, StaffRoleView, StaffUserView } from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { bootstrapE2e, E2E_STAFF_SUB, jsonBody, type E2eContext } from "./e2e-harness.js";

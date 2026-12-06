@@ -9,7 +9,11 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import type { DeliveryCompositionGap, DeliveryDayArrestView, DeliveryDayDue } from '@lfd/contracts';
+import type {
+  DeliveryCompositionGap,
+  DeliveryDayArrestView,
+  DeliveryDayDue,
+} from '@lfd/backoffice-contracts';
 import { Router } from '@angular/router';
 import { FoldButtonComponent, FoldCalloutComponent, FoldLinkComponent } from 'fold-ng';
 

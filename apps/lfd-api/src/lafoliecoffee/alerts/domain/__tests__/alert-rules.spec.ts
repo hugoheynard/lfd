@@ -1,4 +1,4 @@
-import { ALERT_KINDS, ALERT_KIND_ORDER } from "@lfd/contracts";
+import { ALERT_KINDS, ALERT_KIND_ORDER } from "@lfd/backoffice-contracts";
 
 import { resolveGlobalRules, type StoredAlertRule } from "../alert-rules.js";
 

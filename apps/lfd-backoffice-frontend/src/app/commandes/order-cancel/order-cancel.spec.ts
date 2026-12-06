@@ -1,10 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import type {
-  AdminOrderCancellability,
-  AdminOrderRevisability,
-  StaffPermission,
-} from '@lfd/contracts';
+import type { AdminOrderCancellability, AdminOrderRevisability } from '@lfd/contracts';
+import type { StaffPermission } from '@lfd/backoffice-contracts';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PermissionsStore } from '../../auth/permissions.store';

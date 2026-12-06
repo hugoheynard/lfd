@@ -6,7 +6,7 @@ import {
   type AlertParams,
   type AlertRule,
   type AlertRuleView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 /**
  * Une règle telle qu'elle **sort de la base**.

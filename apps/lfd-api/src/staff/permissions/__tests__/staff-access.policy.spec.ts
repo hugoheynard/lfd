@@ -1,4 +1,9 @@
-import { ROLE_GRANTS, type RoleGrants, type StaffOverride, type StaffRole } from "@lfd/contracts";
+import {
+  ROLE_GRANTS,
+  type RoleGrants,
+  type StaffOverride,
+  type StaffRole,
+} from "@lfd/backoffice-contracts";
 
 import {
   assertEditAllowed,

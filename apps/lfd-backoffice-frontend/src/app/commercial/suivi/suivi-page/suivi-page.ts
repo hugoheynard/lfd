@@ -18,7 +18,7 @@ import {
   type SalesOversightCard,
   type SalesOversightRowView,
   type SalesOversightView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { httpErrorCode } from '@lfd/endpoints';
 import {
   FoldBadgeComponent,

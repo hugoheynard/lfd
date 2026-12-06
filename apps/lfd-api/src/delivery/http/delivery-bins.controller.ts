@@ -1,4 +1,4 @@
-import type { DeliveryBinDetailView, DeliveryOrderBinsView } from "@lfd/contracts";
+import type { DeliveryBinDetailView, DeliveryOrderBinsView } from "@lfd/backoffice-contracts";
 import { Controller, Get, HttpCode, HttpStatus, Param, Post, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 import { z } from "zod";

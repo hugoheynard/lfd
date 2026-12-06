@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import type { BakehouseResupplyDraftView } from '@lfd/contracts';
+import type { BakehouseResupplyDraftView } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import { FoldCalloutComponent } from 'fold-ng';
 

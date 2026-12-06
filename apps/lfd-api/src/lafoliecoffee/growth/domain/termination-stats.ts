@@ -5,7 +5,7 @@ import type {
   TerminationRecovery,
   TerminationStatsView,
   TerminationSubReasonCount,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { weekStart } from "./growth-stats.js";
 import { buildRecoveryReaction, buildRecoveryReactionByWeek } from "./recovery-reaction.js";

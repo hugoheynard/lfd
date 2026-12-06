@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import type { VitrineCredentialsView } from '@lfd/contracts';
+import type { VitrineCredentialsView } from '@lfd/backoffice-contracts';
 import { FoldCalloutComponent, FoldInputComponent } from 'fold-ng';
 
 /**

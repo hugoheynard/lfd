@@ -1,4 +1,4 @@
-import type { StaffPermission, StaffResource } from "@lfd/contracts";
+import type { StaffPermission, StaffResource } from "@lfd/backoffice-contracts";
 import { applyDecorators, SetMetadata, UseGuards } from "@nestjs/common";
 
 import { AdminAuthGuard } from "./admin-auth.guard.js";

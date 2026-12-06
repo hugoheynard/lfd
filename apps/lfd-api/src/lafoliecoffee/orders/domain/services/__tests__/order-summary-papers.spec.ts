@@ -1,4 +1,4 @@
-import type { CompanyOrderSummaryView, OrderSummaryCompanyView } from "@lfd/contracts";
+import type { CompanyOrderSummaryView, OrderSummaryCompanyView } from "@lfd/shop-contracts";
 
 import { renderOrderSummaryCsv } from "../order-summary-csv.js";
 import { type OrderSummaryPaper, orderSummaryFileName } from "../order-summary-paper.js";

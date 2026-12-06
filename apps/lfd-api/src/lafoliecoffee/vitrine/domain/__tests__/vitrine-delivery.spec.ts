@@ -1,4 +1,4 @@
-import type { VitrineElementKeys } from "@lfd/contracts";
+import type { VitrineElementKeys } from "@lfd/backoffice-contracts";
 
 import {
   VitrineDeliveryEmptyError,

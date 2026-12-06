@@ -1,4 +1,4 @@
-import type { ApplyDeliveryProposalPayload } from "@lfd/contracts";
+import type { ApplyDeliveryProposalPayload } from "@lfd/backoffice-contracts";
 
 import type { DeliveryStopPoint } from "../../../channels/commerce/index.js";
 import { StraightLineDistanceMatrix } from "../../../domain/ports/__tests__/road-routing-doubles.js";

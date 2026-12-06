@@ -1,4 +1,7 @@
-import type { CollectionReturnImportPreviewView, ImportedReturnView } from "@lfd/contracts";
+import type {
+  CollectionReturnImportPreviewView,
+  ImportedReturnView,
+} from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { Clock } from "../../../../platform/time/clock.js";

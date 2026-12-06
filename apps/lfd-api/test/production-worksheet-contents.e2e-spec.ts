@@ -11,7 +11,7 @@ import { ulid } from "ulid";
  * - la fiche datée et la colonne Préparation de la Supervision rendent les
  *   mêmes octets : elles partagent la clé `worksheet`.
  */
-import type { ProductionWorksheetView } from "@lfd/contracts";
+import type { ProductionWorksheetView } from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { CardProviders } from "../src/payment/card/domain/ports/card-providers.js";

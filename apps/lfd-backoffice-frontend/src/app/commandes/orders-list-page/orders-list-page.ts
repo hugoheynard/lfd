@@ -13,7 +13,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import type { AccountAlertView, AdminOrderRow, AdminOrderSort } from '@lfd/contracts';
+import type { AdminOrderRow, AdminOrderSort } from '@lfd/contracts';
+import type { AccountAlertView } from '@lfd/backoffice-contracts';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   FoldButtonComponent,

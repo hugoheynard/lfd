@@ -7,7 +7,10 @@ import {
   input,
   signal,
 } from '@angular/core';
-import type { MailPreferenceDetailView, MailPreferenceRecipientView } from '@lfd/contracts';
+import type {
+  MailPreferenceDetailView,
+  MailPreferenceRecipientView,
+} from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import { MAIL_SPACE_LABELS } from '@lfd/mail-blocks';
 import {

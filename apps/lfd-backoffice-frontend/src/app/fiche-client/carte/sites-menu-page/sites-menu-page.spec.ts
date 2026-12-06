@@ -3,9 +3,9 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import type {
   CustomerSheetView,
   PrincipalSitesMenuView,
-  PublishedCatalogView,
   SubAccountMenuPayload,
 } from '@lfd/contracts';
+import type { PublishedCatalogView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { PermissionsStore } from '../../../auth/permissions.store';

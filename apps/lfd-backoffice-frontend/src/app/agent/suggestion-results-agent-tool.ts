@@ -1,11 +1,11 @@
 import { declareExperimentalWebMcpTool } from '@angular/core';
+import { type StaffSuggestionRuleView } from '@lfd/contracts';
 import {
   DEFAULT_STAFF_SUGGESTION_RESULT_PERIOD,
   STAFF_SUGGESTION_RESULT_PERIODS,
   type StaffSuggestionResultPeriod,
   type StaffSuggestionResultsView,
-  type StaffSuggestionRuleView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import type { StaffSuggestionsService } from '../suggestions/staff-suggestions.service';
 import {

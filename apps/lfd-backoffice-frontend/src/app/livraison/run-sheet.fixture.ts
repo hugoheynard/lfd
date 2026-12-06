@@ -1,4 +1,4 @@
-import type { DeliveryRunSheetStopView } from '@lfd/contracts';
+import type { DeliveryRunSheetStopView } from '@lfd/backoffice-contracts';
 
 /** Un arrêt de feuille de route pour les specs — livré le matin, sans rien d'autre. */
 export function stopOf(

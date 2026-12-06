@@ -1,4 +1,4 @@
-import type { WorkshopGroup, WorkshopLine, WorkshopSection } from '@lfd/contracts';
+import type { WorkshopGroup, WorkshopLine, WorkshopSection } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { groupOptions, groupTabs, intertitlesOf } from './workshop-tabs';

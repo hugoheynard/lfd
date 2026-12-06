@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import type { OpenCounterAccountPayload } from '@lfd/contracts';
+import type { OpenCounterAccountPayload } from '@lfd/backoffice-contracts';
 import { FoldPanelRef } from 'fold-ng';
 import { beforeEach, describe, expect, it } from 'vitest';
 

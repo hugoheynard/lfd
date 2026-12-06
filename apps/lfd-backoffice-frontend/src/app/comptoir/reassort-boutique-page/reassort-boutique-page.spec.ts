@@ -8,7 +8,7 @@ import type {
   ResupplyReceptionView,
   StaffPermission,
   UnorderedReceiptLineView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { By } from '@angular/platform-browser';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 

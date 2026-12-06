@@ -1,4 +1,4 @@
-import type { DevScenarioStep, DevScenarioStepView } from "@lfd/contracts";
+import type { DevScenarioStep, DevScenarioStepView } from "@lfd/backoffice-contracts";
 
 /**
  * **Où en est le scénario du jour**, déduit de ce que la base porte — jamais

@@ -5,7 +5,8 @@
  * `b2b_storefront`, brouillon à révision (409), « Publier » en une
  * transaction avec un fait avant/après.
  */
-import type { ActivityPageView, PublishedShopCopyView, ShopCopyAdminView } from "@lfd/contracts";
+import type { PublishedShopCopyView, ShopCopyAdminView } from "@lfd/contracts";
+import type { ActivityPageView } from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { SchemaOpsCounter } from "../src/platform/database/schema-ops.counter.js";

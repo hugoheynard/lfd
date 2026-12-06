@@ -4,7 +4,7 @@ import {
   toRoleGrants,
   type RoleGrants,
   type StaffRole,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import type { PrismaService } from "../../../platform/database/prisma.service.js";
 import { keepsDirectory } from "../staff-access.policy.js";

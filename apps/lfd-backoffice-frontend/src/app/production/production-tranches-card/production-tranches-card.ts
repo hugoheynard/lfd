@@ -13,7 +13,7 @@ import {
   MAX_FIXED_TRANCHES,
   type ProductionTrancheMode,
   type ProductionTranchesView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,

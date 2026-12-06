@@ -1,4 +1,4 @@
-import type { PromotionView } from '@lfd/contracts';
+import type { PromotionView } from '@lfd/backoffice-contracts';
 
 /** Une promotion de ligne active, « −20 % · tout le monde · tous acheminements ». */
 export function promotionView(over: Partial<PromotionView> = {}): PromotionView {

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { CatalogScreenItemView, MadeToOrderMarkView } from '@lfd/contracts';
+import type { CatalogScreenItemView, MadeToOrderMarkView } from '@lfd/backoffice-contracts';
 import { formatEuros } from '@lfd/catalog-ui';
 import { htMillicentsOf, MILLICENTS_PER_CENT, ttcCentsFromHtMillicents } from '@lfd/money';
 import {

@@ -14,7 +14,8 @@
  * absolue : le mois est le PRÉCÉDENT du jour du test, l'horloge FIXE est
  * posée relativement à lui.
  */
-import type { CollectionCycleView, MyIssuedInvoicesView } from "@lfd/contracts";
+import type { MyIssuedInvoicesView } from "@lfd/shop-contracts";
+import type { CollectionCycleView } from "@lfd/backoffice-contracts";
 
 import { invoicingMomentOf } from "../src/lafoliecoffee/accounting/domain/services/invoicing-closures.js";
 import { StatementMonth } from "../src/lafoliecoffee/accounting/domain/value-objects/statement-month.js";

@@ -14,8 +14,8 @@ import type {
   OrderLineView,
   OrderSaleUnit,
   SettlementRegime,
-  StaffNote,
 } from '@lfd/contracts';
+import type { StaffNote } from '@lfd/backoffice-contracts';
 import { saleQuantityLabel } from '@lfd/b2b-ui/catalog';
 import { httpErrorMessage } from '@lfd/endpoints';
 import { FoldButtonComponent, FoldCalloutComponent, FoldInlineConfirmComponent } from 'fold-ng';

@@ -1,5 +1,8 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { COLLECTION_EXCLUSION_REASON_LABELS, type CollectionExclusionView } from '@lfd/contracts';
+import {
+  COLLECTION_EXCLUSION_REASON_LABELS,
+  type CollectionExclusionView,
+} from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCardComponent,

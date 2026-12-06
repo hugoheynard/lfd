@@ -1,4 +1,4 @@
-import { legacyRoleSeeds } from "@lfd/contracts";
+import { legacyRoleSeeds } from "@lfd/backoffice-contracts";
 
 import type { PrismaClient } from "../../platform/database/client/client.js";
 

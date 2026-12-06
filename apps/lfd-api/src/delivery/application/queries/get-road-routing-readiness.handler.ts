@@ -1,5 +1,5 @@
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
-import type { RoadRoutingReadinessView } from "@lfd/contracts";
+import type { RoadRoutingReadinessView } from "@lfd/backoffice-contracts";
 
 import { RoadRoutingReadiness } from "../../domain/ports/road-routing-readiness.js";
 import { GetRoadRoutingReadinessQuery } from "./get-road-routing-readiness.query.js";

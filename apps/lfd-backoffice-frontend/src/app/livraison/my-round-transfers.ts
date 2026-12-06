@@ -1,4 +1,5 @@
-import type { DriverTransferStopView, MyDeliveryStopView } from '@lfd/contracts';
+import type { DriverTransferStopView } from '@lfd/contracts';
+import type { MyDeliveryStopView } from '@lfd/backoffice-contracts';
 
 /**
  * **Les arrêts de transfert dans « Ma tournée »** (plan du transfert interne,

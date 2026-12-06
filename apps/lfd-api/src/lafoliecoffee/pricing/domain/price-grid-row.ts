@@ -4,7 +4,8 @@ import {
   saleQuantity,
   ttcCentsFromHtMillicents,
 } from "@lfd/money";
-import type { CartAdjustment, PriceGridBasketPart } from "@lfd/contracts";
+import type { CartAdjustment } from "@lfd/contracts";
+import type { PriceGridBasketPart } from "@lfd/backoffice-contracts";
 
 import type { AdmittedPromotion } from "../../promotions/domain/live-promotion.js";
 import {

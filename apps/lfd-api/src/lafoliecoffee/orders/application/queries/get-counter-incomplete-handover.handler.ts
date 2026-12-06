@@ -1,4 +1,4 @@
-import type { CounterIncompleteHandoverView } from "@lfd/contracts";
+import type { CounterIncompleteHandoverView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { CounterHandoverPreviewReader } from "../../../../handover/channels/commerce/index.js";

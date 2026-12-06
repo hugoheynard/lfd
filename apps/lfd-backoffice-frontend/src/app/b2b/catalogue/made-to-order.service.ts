@@ -7,7 +7,7 @@ import type {
   CompanyReservedArticlesView,
   MadeToOrderMarkView,
   ReservedVisibility,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { B2B_API_BASE } from '../../api/api-config';
 

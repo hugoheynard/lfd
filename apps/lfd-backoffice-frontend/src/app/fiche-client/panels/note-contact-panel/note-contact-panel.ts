@@ -3,7 +3,7 @@ import {
   COMPANY_CONTACT_MODES,
   type CompanyContactMode,
   type NoteCompanyContactPayload,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,

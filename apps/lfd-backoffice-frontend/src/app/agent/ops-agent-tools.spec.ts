@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injector, runInInjectionContext } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import type { DeadLettersView } from '@lfd/contracts';
+import type { DeadLettersView } from '@lfd/backoffice-contracts';
 import type {
   CapabilitiesReport,
   EcosystemHealth,

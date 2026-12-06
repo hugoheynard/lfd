@@ -1,4 +1,4 @@
-import type { PlannerView } from "@lfd/contracts";
+import type { PlannerView } from "@lfd/shop-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { Clock } from "../../../../platform/time/clock.js";

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { PointageDayStatusView, UnconfirmedDeliveryView } from '@lfd/contracts';
+import type { PointageDayStatusView, UnconfirmedDeliveryView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { AccountingAdjustmentsService } from '../../accounting-adjustments.service';

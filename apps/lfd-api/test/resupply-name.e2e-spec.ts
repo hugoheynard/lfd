@@ -16,7 +16,7 @@ import type {
   ResupplyArticleView,
   ResupplyUsedNamesView,
   SiteResuppliesView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { addDays, localToInstant } from "@lfd/contracts";
 
 import { Clock } from "../src/platform/time/clock.js";

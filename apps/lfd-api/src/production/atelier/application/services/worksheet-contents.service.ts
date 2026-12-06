@@ -1,4 +1,4 @@
-import type { DayJournal, ProductionWorksheetView } from "@lfd/contracts";
+import type { DayJournal, ProductionWorksheetView } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { DayContents } from "../../../../platform/day-versions/day-contents.js";

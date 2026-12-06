@@ -1,12 +1,12 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import type {
-  ActivityPageView,
   ShopCopyAdminView,
   ShopCopyDraftPayload,
   ShopCopyPublishedView,
   ShopCopyResetPayload,
 } from '@lfd/contracts';
+import type { ActivityPageView } from '@lfd/backoffice-contracts';
 import { firstValueFrom } from 'rxjs';
 
 import { B2B_API_BASE } from '../../api/api-config';

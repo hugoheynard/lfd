@@ -1,6 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { InHouseOrderView, InHousePointageView, InHouseRestaurantView } from '@lfd/contracts';
+import type {
+  InHouseOrderView,
+  InHousePointageView,
+  InHouseRestaurantView,
+} from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldBadgeComponent,

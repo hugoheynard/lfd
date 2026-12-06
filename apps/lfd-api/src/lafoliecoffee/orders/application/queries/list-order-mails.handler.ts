@@ -1,4 +1,4 @@
-import type { OrderMailView, OrderMailsView } from "@lfd/contracts";
+import type { OrderMailView, OrderMailsView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import {

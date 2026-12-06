@@ -1,4 +1,4 @@
-import type { PurchaseBinCandidateView } from "@lfd/contracts";
+import type { PurchaseBinCandidateView } from "@lfd/backoffice-contracts";
 
 /**
  * Port de **lecture** des formats de bacs candidats — distinct du port

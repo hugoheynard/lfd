@@ -1,4 +1,5 @@
-import type { BinTypePayload, OpenPackingContainer } from "@lfd/contracts";
+import type { OpenPackingContainer } from "@lfd/contracts";
+import type { BinTypePayload } from "@lfd/backoffice-contracts";
 
 import { AddBinTypeCommand } from "../../delivery/application/commands/add-bin-type.command.js";
 import { ReactivateBinTypeCommand } from "../../delivery/application/commands/reactivate-bin-type.command.js";

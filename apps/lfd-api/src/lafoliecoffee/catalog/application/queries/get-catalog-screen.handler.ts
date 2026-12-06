@@ -3,7 +3,7 @@ import {
   hasStaffPermission,
   type MadeToOrderMarkView,
   type StaffPermission,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { CatalogAdminChangeVersionReader } from "../../domain/ports/catalog-admin-change-version.reader.js";

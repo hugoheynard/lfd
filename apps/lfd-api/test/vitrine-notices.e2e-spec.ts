@@ -14,7 +14,7 @@ import type {
   VitrineCredentialsView,
   VitrineNoticePreviewView,
   VitrineNoticeView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { MAILER } from "../src/mail/templates/mailer.tokens.js";
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";

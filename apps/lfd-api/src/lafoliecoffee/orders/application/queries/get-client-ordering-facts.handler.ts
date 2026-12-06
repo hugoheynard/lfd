@@ -1,4 +1,4 @@
-import type { ClientOrderingFactsView } from "@lfd/contracts";
+import type { ClientOrderingFactsView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { InHousePayerReader } from "../../../account/domain/ports/in-house-payer.reader.js";

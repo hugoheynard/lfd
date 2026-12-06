@@ -33,12 +33,8 @@ import type {
   AdminCompanyFicheView,
   AdminCompanyView,
 } from "../domain/ports/admin-company.reader.js";
-import {
-  accountHolderPayloadSchema,
-  hasStaffPermission,
-  type AccountHolderPayload,
-  type StaffPermission,
-} from "@lfd/contracts";
+import { accountHolderPayloadSchema, type AccountHolderPayload } from "@lfd/contracts";
+import { hasStaffPermission, type StaffPermission } from "@lfd/backoffice-contracts";
 import {
   adminCompaniesListQuery,
   adminCreateCompanyPayload,

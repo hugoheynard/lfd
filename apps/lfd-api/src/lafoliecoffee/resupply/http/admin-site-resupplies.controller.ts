@@ -16,7 +16,7 @@ import {
   type SendSiteResupplyPayload,
   sendSiteResupplySchema,
   type SiteResuppliesView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import {
   Body,
   Controller,

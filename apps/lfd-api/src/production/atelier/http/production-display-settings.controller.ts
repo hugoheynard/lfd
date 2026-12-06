@@ -1,4 +1,7 @@
-import { type ProductionDisplayPayload, productionDisplayPayloadSchema } from "@lfd/contracts";
+import {
+  type ProductionDisplayPayload,
+  productionDisplayPayloadSchema,
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, HttpCode, Put } from "@nestjs/common";
 import { CommandBus } from "@nestjs/cqrs";
 

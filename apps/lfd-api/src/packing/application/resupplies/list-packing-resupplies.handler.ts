@@ -1,4 +1,4 @@
-import type { PackingResuppliesView, PackingResupplyView } from "@lfd/contracts";
+import type { PackingResuppliesView, PackingResupplyView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { type PackingResupplySnapshot, titleOf } from "../../domain/entities/packing-resupply.js";

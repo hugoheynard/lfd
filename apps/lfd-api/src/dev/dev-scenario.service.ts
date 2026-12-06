@@ -3,7 +3,7 @@ import type {
   DevScenarioResetReport,
   DevScenarioStep,
   DevScenarioView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 import { CommandBus } from "@nestjs/cqrs";
 

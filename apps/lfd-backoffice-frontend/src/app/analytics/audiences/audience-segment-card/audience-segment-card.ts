@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import type { AudienceCell } from '@lfd/contracts';
+import type { AudienceCell } from '@lfd/backoffice-contracts';
 import {
   FoldCardComponent,
   FoldDataTableCellDirective,

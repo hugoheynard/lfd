@@ -1,4 +1,4 @@
-import type { OwnEstablishmentsView } from "@lfd/contracts";
+import type { OwnEstablishmentsView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { StaffAuthorDirectory } from "../../../../staff/directory/domain/staff-author-directory.js";

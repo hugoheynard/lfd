@@ -1,4 +1,4 @@
-import type { PaymentLinkView } from "@lfd/contracts";
+import type { PaymentLinkView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { PayLinks } from "../../../../payment/channels/requests/index.js";

@@ -5,8 +5,8 @@ import {
   type ContactSettingsPayload,
   type ContactPhoneView,
   type ContactSettingsView,
-  type StaffPermission,
 } from '@lfd/contracts';
+import { type StaffPermission } from '@lfd/backoffice-contracts';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { describe, expect, it } from 'vitest';

@@ -1,4 +1,4 @@
-import type { AlertKind } from '@lfd/contracts';
+import type { AlertKind } from '@lfd/backoffice-contracts';
 import type { FoldIconName } from 'fold-ng';
 
 /** Comment un type d'alerte s'écrit à l'écran. Le vocabulaire vit dans le contrat. */

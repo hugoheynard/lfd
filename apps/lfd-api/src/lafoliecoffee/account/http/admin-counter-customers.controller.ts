@@ -1,4 +1,4 @@
-import type { CounterCustomerCard, CounterCustomerView } from "@lfd/contracts";
+import type { CounterCustomerCard, CounterCustomerView } from "@lfd/backoffice-contracts";
 import { Controller, Get, Param } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 

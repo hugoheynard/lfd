@@ -10,7 +10,8 @@
  * (`counter-accounts-page.e2e-spec.ts`). L'acheteur
  * est celui de la vraie ouverture (§ 3.1).
  */
-import { instantToLocal, type AdminOrderEstimateView } from "@lfd/contracts";
+import { instantToLocal } from "@lfd/contracts";
+import { type AdminOrderEstimateView } from "@lfd/backoffice-contracts";
 
 import { jsonBody } from "./e2e-harness.js";
 import { INTENT_KEY, freshIntent } from "./intent-key.js";

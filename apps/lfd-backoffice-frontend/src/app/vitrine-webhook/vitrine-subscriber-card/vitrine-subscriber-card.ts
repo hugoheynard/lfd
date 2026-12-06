@@ -1,5 +1,9 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { vitrineContents, type VitrineContent, type VitrineSubscriberView } from '@lfd/contracts';
+import {
+  vitrineContents,
+  type VitrineContent,
+  type VitrineSubscriberView,
+} from '@lfd/backoffice-contracts';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,

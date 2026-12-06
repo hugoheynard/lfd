@@ -1,4 +1,4 @@
-import type { ResupplyTarget, SiteResuppliesView } from "@lfd/contracts";
+import type { ResupplyTarget, SiteResuppliesView } from "@lfd/backoffice-contracts";
 import type request from "supertest";
 
 import { jsonBody, type E2eContext } from "./e2e-harness.js";

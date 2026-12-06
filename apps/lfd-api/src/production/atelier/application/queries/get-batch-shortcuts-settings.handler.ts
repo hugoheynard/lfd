@@ -1,4 +1,4 @@
-import type { BatchShortcutsSettingsView } from "@lfd/contracts";
+import type { BatchShortcutsSettingsView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { SellableArticlesReader } from "../../../channels/commerce/sellable-articles.reader.js";

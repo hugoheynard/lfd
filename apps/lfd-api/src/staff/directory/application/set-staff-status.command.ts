@@ -1,4 +1,4 @@
-import type { StaffStatusChange } from "@lfd/contracts";
+import type { StaffStatusChange } from "@lfd/backoffice-contracts";
 
 /**
  * Suspendre une personne, ou la réintégrer.

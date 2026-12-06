@@ -7,12 +7,12 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { orderDocumentFileName } from '@lfd/contracts';
 import {
-  orderDocumentFileName,
   type AdminDeliveryNoteView,
   type DeliveryNoteStatusView,
   type StaffNote,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { FoldButtonComponent, FoldCalloutComponent } from 'fold-ng';
 
 import { NotifyService } from '../../notify.service';

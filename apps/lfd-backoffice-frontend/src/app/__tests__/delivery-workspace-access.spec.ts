@@ -6,7 +6,7 @@ import {
   resolveStaffPermissions,
   type StaffPermission,
   type StaffRole,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { routes } from '../app.routes';

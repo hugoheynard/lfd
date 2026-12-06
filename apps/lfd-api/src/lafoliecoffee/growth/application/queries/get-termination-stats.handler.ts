@@ -1,5 +1,5 @@
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
-import type { TerminationStatsView } from "@lfd/contracts";
+import type { TerminationStatsView } from "@lfd/backoffice-contracts";
 
 import { TerminationStatsReader } from "../../domain/ports/termination-stats.reader.js";
 import { GetTerminationStatsQuery } from "./get-termination-stats.query.js";

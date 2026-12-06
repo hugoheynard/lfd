@@ -1,5 +1,5 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import type { OrderRevisionEntryView } from '@lfd/contracts';
+import type { OrderRevisionEntryView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { AdminOrdersService } from '../orders.service';

@@ -15,7 +15,11 @@ import { INTENT_KEY, freshIntent } from "./intent-key.js";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import type { ActivityEventView, ActivityPageView, CreatedStaffUserResponse } from "@lfd/contracts";
+import type {
+  ActivityEventView,
+  ActivityPageView,
+  CreatedStaffUserResponse,
+} from "@lfd/backoffice-contracts";
 import { decodeTime, ulid } from "ulid";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";

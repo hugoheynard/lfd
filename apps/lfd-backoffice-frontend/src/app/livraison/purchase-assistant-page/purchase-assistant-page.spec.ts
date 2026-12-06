@@ -6,7 +6,7 @@ import type {
   PurchaseAssistantPayload,
   PurchaseAssistantView,
   VehiclesView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { DeliveryBinsService } from '../delivery-bins.service';

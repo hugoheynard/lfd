@@ -8,7 +8,7 @@
 import type {
   CollectionReturnImportPreviewView,
   CollectionReturnImportResultView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import {
   camt054,
   pain002,

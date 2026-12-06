@@ -1,4 +1,4 @@
-import { resupplyTemplateLineSchema } from "@lfd/contracts";
+import { resupplyTemplateLineSchema } from "@lfd/backoffice-contracts";
 import { z } from "zod";
 
 import type { ResupplyListLine } from "../domain/resupply-line-list.js";

@@ -1,5 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import type { ProductionPrintOptionsView, ProvisionalPrintPayload } from '@lfd/contracts';
+import type {
+  ProductionPrintOptionsView,
+  ProvisionalPrintPayload,
+} from '@lfd/backoffice-contracts';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { DossierPrintService } from '../../dossier-print.service';

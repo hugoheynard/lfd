@@ -5,7 +5,7 @@ import type {
   CatalogRightTransferView,
   StaffAction,
   StaffOverrideEffect,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import {
   CATALOG_RESOURCE,

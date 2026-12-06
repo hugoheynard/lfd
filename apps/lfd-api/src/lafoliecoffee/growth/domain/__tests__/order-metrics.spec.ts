@@ -1,4 +1,4 @@
-import type { AccountConcentration } from "@lfd/contracts";
+import type { AccountConcentration } from "@lfd/backoffice-contracts";
 
 import { computeOrderMetrics, type OrderDayTally } from "../order-metrics.js";
 

@@ -3,7 +3,7 @@ import {
   DeliveryProductsReader,
   type DeliveryProduct,
 } from "../../../channels/commerce/index.js";
-import type { BinCapacityView, BinTypeView } from "@lfd/contracts";
+import type { BinCapacityView, BinTypeView } from "@lfd/backoffice-contracts";
 
 import type { BinCapacity } from "../../../domain/entities/bin-capacity.js";
 import { BinType, type BinTypeSpec } from "../../../domain/entities/bin-type.js";

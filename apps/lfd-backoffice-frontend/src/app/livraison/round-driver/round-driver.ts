@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import type { DeliveryRoundDriverView } from '@lfd/contracts';
+import type { DeliveryRoundDriverView } from '@lfd/backoffice-contracts';
 import type { FoldSelectOption } from 'fold-ng';
 import {
   FoldAvatarComponent,

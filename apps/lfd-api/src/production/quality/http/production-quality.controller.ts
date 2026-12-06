@@ -8,7 +8,7 @@ import {
   qualityPhotoPositionSchema,
   type RenderQualityCheckPayload,
   renderQualityCheckSchema,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import {
   Body,
   Controller,

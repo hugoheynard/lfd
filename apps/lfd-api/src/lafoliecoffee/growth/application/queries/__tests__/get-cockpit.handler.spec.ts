@@ -1,4 +1,4 @@
-import type { LeadScoreView } from "@lfd/contracts";
+import type { LeadScoreView } from "@lfd/backoffice-contracts";
 
 import { LeadScoreReader } from "../../../domain/ports/lead-score.reader.js";
 import { GetCockpitHandler } from "../get-cockpit.handler.js";

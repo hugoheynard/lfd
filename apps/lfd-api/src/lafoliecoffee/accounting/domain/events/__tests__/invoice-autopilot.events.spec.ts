@@ -1,4 +1,4 @@
-import { JOURNAL_FACTS } from "@lfd/contracts/journal-facts";
+import { JOURNAL_FACTS } from "@lfd/backoffice-contracts/journal-facts";
 
 import { InvoiceAutopilotRanEvent, InvoiceSignalledEvent } from "../invoice-autopilot.events.js";
 

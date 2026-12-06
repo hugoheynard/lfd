@@ -1,10 +1,9 @@
+import { type AdminOrderEstimatePayload, adminOrderEstimatePayloadSchema } from "@lfd/contracts";
 import {
   type AdminOrderEstimateView,
-  type AdminOrderEstimatePayload,
-  adminOrderEstimatePayloadSchema,
   hasStaffPermission,
   type StaffPermission,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, HttpCode, HttpStatus, Post } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 

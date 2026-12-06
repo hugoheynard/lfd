@@ -3,7 +3,7 @@ import {
   DELIVERY_BINS_PER_DECLARATION_MAX,
   type DeclareTransferBinsPayload,
   type DeliveryLoadingTransferStopView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 /**
  * **Les bacs d'un arrêt de transfert, vus du chargement** (plan du transfert

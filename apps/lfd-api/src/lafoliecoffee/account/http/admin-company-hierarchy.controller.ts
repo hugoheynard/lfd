@@ -4,15 +4,14 @@ import {
   createSubAccountPayloadSchema,
   followAspectPayloadSchema,
   groupWithoutDeliveryPayloadSchema,
-  hasStaffPermission,
   type AttachToParentPayload,
   type CollectionFormPayload,
   type CreatedIdResponse,
   type CreateSubAccountPayload,
   type FollowAspectPayload,
   type GroupWithoutDeliveryPayload,
-  type StaffPermission,
 } from "@lfd/contracts";
+import { hasStaffPermission, type StaffPermission } from "@lfd/backoffice-contracts";
 import { Body, Controller, HttpCode, HttpStatus, Param, Post, Put } from "@nestjs/common";
 import { CommandBus } from "@nestjs/cqrs";
 

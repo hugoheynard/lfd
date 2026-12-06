@@ -1,4 +1,4 @@
-import type { LivePointagesView } from "@lfd/contracts";
+import type { LivePointagesView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { LivePointagesReader } from "../../domain/ports/live-pointages.reader.js";

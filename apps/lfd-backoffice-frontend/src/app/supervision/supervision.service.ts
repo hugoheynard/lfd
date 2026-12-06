@@ -2,15 +2,14 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
+import type { HandoverQueueView, ProductionPackingView } from '@lfd/contracts';
 import type {
   CustomerNudgesView,
   DayStockOverviewView,
   DaySupervisionView,
-  HandoverQueueView,
-  ProductionPackingView,
   ProductionProblemsView,
   ProductionWorksheetView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { B2B_API_BASE } from '../api/api-config';
 import { intentOptions } from '../shared/gesture-intents';

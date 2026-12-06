@@ -14,11 +14,8 @@
  */
 import { randomUUID } from "node:crypto";
 
-import {
-  type CompanyOrderListItemView,
-  type CreatedIdResponse,
-  WORKSPACE_HEADER,
-} from "@lfd/contracts";
+import { type CreatedIdResponse, WORKSPACE_HEADER } from "@lfd/contracts";
+import { type CompanyOrderListItemView } from "@lfd/shop-contracts";
 
 import {
   CompanyStatus,

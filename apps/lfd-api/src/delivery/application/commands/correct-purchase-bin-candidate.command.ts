@@ -1,4 +1,4 @@
-import type { PurchaseBinCandidatePayload } from "@lfd/contracts";
+import type { PurchaseBinCandidatePayload } from "@lfd/backoffice-contracts";
 
 /** Corriger la fiche ENTIÈRE d'un format de bac candidat. */
 export class CorrectPurchaseBinCandidateCommand {

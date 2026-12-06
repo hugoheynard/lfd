@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { LeadScoreStore } from "../domain/ports/lead-score.store.js";
-import type { LeadScoreView } from "@lfd/contracts";
+import type { LeadScoreView } from "@lfd/backoffice-contracts";
 
 /**
  * Adaptateur Prisma du read-model `lead_score`. `replaceAll` est **tout-ou-rien** :

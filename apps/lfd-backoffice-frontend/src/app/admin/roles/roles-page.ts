@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { isSuperAdminRoleKey, type StaffRoleView } from '@lfd/contracts';
+import { isSuperAdminRoleKey, type StaffRoleView } from '@lfd/backoffice-contracts';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,

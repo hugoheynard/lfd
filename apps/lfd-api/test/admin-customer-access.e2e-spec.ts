@@ -6,7 +6,7 @@
  * réelle — la première connexion posée par la résolution du principal, une
  * seule fois — et que la route est sous le droit des comptes clients.
  */
-import type { CustomerAccessRowView, RoleGrant } from "@lfd/contracts";
+import type { CustomerAccessRowView, RoleGrant } from "@lfd/backoffice-contracts";
 
 import { CustomerRole, UserStatus } from "../src/platform/database/client/client.js";
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";

@@ -1,4 +1,4 @@
-import type { BinTypeView, VehicleView } from "@lfd/contracts";
+import type { BinTypeView, VehicleView } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { DeliveryColdSkusReader, DeliveryOrderLinesReader } from "../channels/commerce/index.js";

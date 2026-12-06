@@ -1,4 +1,4 @@
-import { RESUPPLY_NAME_MAX } from "@lfd/contracts";
+import { RESUPPLY_NAME_MAX } from "@lfd/backoffice-contracts";
 
 import { ResupplyNameTooLongError } from "./site-resupply-errors.js";
 

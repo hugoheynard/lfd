@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
+import type { CartSuggestionView } from '@lfd/contracts';
 import type {
-  CartSuggestionView,
   StaffSuggestionPreviewPayload,
   StaffSuggestionPreviewView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { staffSuggestion } from '../staff-suggestion.testing';

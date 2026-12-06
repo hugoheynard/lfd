@@ -5,7 +5,7 @@ import {
   type RegularAbsenteesQuery,
   regularAbsenteesQuerySchema,
   type RegularAbsenteesView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Controller, Get, Query } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 

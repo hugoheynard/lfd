@@ -16,7 +16,7 @@
  * Écriture Prisma assumée : le point (`site.create`), faute de route de
  * création dans le harnais du fournil — la forme de `resupply-labo-flow`.
  */
-import type { ResupplyProductionDayView } from "@lfd/contracts";
+import type { ResupplyProductionDayView } from "@lfd/backoffice-contracts";
 import { localToInstant } from "@lfd/contracts";
 
 import { Clock } from "../src/platform/time/clock.js";

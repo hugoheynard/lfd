@@ -5,7 +5,7 @@ import type {
   StaffNotificationsSummary,
   StaffNotificationView,
   StaffPermission,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { MyStaffNotificationsService } from '../my-staff-notifications.service';

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { WorkshopLine } from '@lfd/contracts';
+import type { WorkshopLine } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { LineSimple } from './line-simple';

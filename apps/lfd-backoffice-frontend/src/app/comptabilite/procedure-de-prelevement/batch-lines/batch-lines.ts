@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { CollectionBatchLineView, CollectionBatchView } from '@lfd/contracts';
+import type { CollectionBatchLineView, CollectionBatchView } from '@lfd/backoffice-contracts';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,

@@ -1,11 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 
-import type {
-  OfferedOptionGroupView,
-  CustomerShelfPriceView,
-  CustomerShelfPricesView,
-  ShopItemLockedReason,
-} from '@lfd/contracts';
+import type { OfferedOptionGroupView, ShopItemLockedReason } from '@lfd/contracts';
+import type { CustomerShelfPriceView, CustomerShelfPricesView } from '@lfd/backoffice-contracts';
 import { formatCents, formatMillicents } from '@lfd/b2b-ui/order';
 
 import { serverMessageOf } from '../../production/server-message';

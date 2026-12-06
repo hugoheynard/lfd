@@ -3,7 +3,7 @@ import { Controller, Get } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 
 import { ListActivationsQuery } from "../application/queries/list-activations.query.js";
-import type { ActivationView } from "@lfd/contracts";
+import type { ActivationView } from "@lfd/backoffice-contracts";
 
 /**
  * Surface **staff** : le **tunnel d'activation** (complétion des pièces,

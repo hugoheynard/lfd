@@ -1,4 +1,4 @@
-import type { DeliveryAddressBookRow } from '@lfd/contracts';
+import type { DeliveryAddressBookRow } from '@lfd/backoffice-contracts';
 
 /** Une adresse du carnet, complète, dont on ne précise que ce qui compte. */
 export function addressBookRowOf(

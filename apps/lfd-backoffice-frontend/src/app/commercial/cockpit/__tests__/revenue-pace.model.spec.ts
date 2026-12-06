@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { OrderMetricsView } from '@lfd/contracts';
+import type { OrderMetricsView } from '@lfd/backoffice-contracts';
 
 import { euros, revenuePace } from '../revenue-pace/revenue-pace.model';
 

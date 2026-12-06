@@ -1,4 +1,4 @@
-import { DEFAULT_ORDER_CUTOFF_SETTINGS } from "@lfd/contracts";
+import { DEFAULT_ORDER_CUTOFF_SETTINGS } from "@lfd/backoffice-contracts";
 
 import {
   InvalidLateToleranceError,

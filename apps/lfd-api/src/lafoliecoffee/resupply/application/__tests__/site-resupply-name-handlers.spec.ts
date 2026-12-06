@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { FixedResupplyArrivals } from "./resupply-arrival-doubles.js";
 import { DirectUnitOfWork } from "../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { inMemoryIntents } from "../../../../platform/intent/__tests__/in-memory-gesture-intent.ledger.js";
-import { RESUPPLY_NAME_MAX, RESUPPLY_USED_NAMES_MAX } from "@lfd/contracts";
+import { RESUPPLY_NAME_MAX, RESUPPLY_USED_NAMES_MAX } from "@lfd/backoffice-contracts";
 
 import { FixedIdGenerator } from "../../../../platform/id/fixed-id-generator.js";
 import { FixedClock } from "../../../../platform/time/fixed-clock.js";

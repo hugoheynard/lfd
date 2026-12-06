@@ -6,7 +6,11 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import type { PurchaseAssistantPayload, PurchaseAssistantView, VehicleView } from '@lfd/contracts';
+import type {
+  PurchaseAssistantPayload,
+  PurchaseAssistantView,
+  VehicleView,
+} from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,

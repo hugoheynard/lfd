@@ -6,7 +6,7 @@
  * `lead.captured`**, et la lecture rend la file. La saisie invalide (raison
  * sociale vide) est **rejetée** par la validation Zod (400).
  */
-import type { CreatedLeadResponse, LeadView } from "@lfd/contracts";
+import type { CreatedLeadResponse, LeadView } from "@lfd/backoffice-contracts";
 import { EventBus } from "@nestjs/cqrs";
 
 import { UserRegisteredEvent } from "../src/lafoliecoffee/account/domain/events/user-registered.event.js";

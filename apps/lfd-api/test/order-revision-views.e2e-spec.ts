@@ -18,9 +18,8 @@ import {
   type AdminOrderView,
   type AdminPlacedOrderResponse,
   type CustomerOrderDetailView,
-  type OrderRevisionEntryView,
-  type RoleGrant,
 } from "@lfd/contracts";
+import { type OrderRevisionEntryView, type RoleGrant } from "@lfd/backoffice-contracts";
 import { randomUUID } from "node:crypto";
 import type request from "supertest";
 

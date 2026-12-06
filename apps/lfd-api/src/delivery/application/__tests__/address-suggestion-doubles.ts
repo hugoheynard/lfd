@@ -1,5 +1,6 @@
 import { FixedDeparture } from "../commands/__tests__/routing-doubles.js";
-import type { AddressPointKind, BillingAddressPayload, GpsPoint } from "@lfd/contracts";
+import type { BillingAddressPayload, GpsPoint } from "@lfd/contracts";
+import type { AddressPointKind } from "@lfd/backoffice-contracts";
 
 import { DirectUnitOfWork } from "../../../platform/database/__tests__/direct-unit-of-work.js";
 import { FixedIdGenerator } from "../../../platform/id/fixed-id-generator.js";

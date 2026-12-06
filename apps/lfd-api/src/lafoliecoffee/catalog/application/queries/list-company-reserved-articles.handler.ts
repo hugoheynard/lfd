@@ -1,5 +1,5 @@
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
-import type { CompanyReservedArticlesView } from "@lfd/contracts";
+import type { CompanyReservedArticlesView } from "@lfd/backoffice-contracts";
 
 import { ReservationCompanyNotFoundError } from "../../domain/errors/made-to-order-errors.js";
 import { MadeToOrderAdminReader } from "../../domain/ports/made-to-order-admin.reader.js";

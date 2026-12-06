@@ -8,13 +8,8 @@ import {
   FoldTabsComponent,
   type FoldTabItem,
 } from 'fold-ng';
-import type {
-  AdminOrderRow,
-  CatalogItemView,
-  CustomerShelfPricesView,
-  CustomerSkuStat,
-  OrderView,
-} from '@lfd/contracts';
+import type { AdminOrderRow, CatalogItemView, CustomerSkuStat, OrderView } from '@lfd/contracts';
+import type { CustomerShelfPricesView } from '@lfd/backoffice-contracts';
 import {
   CatalogShelfNav,
   catalogShelves,

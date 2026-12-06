@@ -2,7 +2,7 @@ import type {
   InvoiceDossierHistoryEventView,
   InvoiceDossierOrderView,
   InvoiceDossierView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { OrderDeliveryHistoryReader } from "../../../../delivery/channels/commerce/index.js";

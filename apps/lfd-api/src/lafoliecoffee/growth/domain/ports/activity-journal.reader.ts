@@ -1,4 +1,4 @@
-import type { ActivityQuery, ActivityPageView } from "@lfd/contracts";
+import type { ActivityQuery, ActivityPageView } from "@lfd/backoffice-contracts";
 
 import type { ActivitySlice } from "../activity-slice.js";
 

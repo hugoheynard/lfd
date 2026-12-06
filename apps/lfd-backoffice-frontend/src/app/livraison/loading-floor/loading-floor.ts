@@ -3,7 +3,7 @@ import type {
   DeliveryLoadingPlanFloorView,
   DeliveryLoadingPlanStackView,
   DeliveryLoadingPlanStepView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { FoldButtonComponent } from 'fold-ng';
 

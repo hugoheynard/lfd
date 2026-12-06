@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { PortfolioMetricsView } from '@lfd/contracts';
+import type { PortfolioMetricsView } from '@lfd/backoffice-contracts';
 
 import { PendingAlertsService } from '../../shared/alerts/pending-alerts.service';
 import { PortfolioMetricsService } from '../portfolio-metrics.service';

@@ -7,7 +7,7 @@ import type {
   DayStockSiteView,
   ResupplyOrigin,
   StockAlertLevel,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import type { FoldBadgeVariant, FoldViewToggleOption } from 'fold-ng';
 import {
   FoldBadgeComponent,

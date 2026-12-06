@@ -39,7 +39,7 @@ import { AdminCompaniesService } from './admin-companies.service';
 import { COMPANY_LIST_MAX_AGE_MS, CompanyListStore } from './company-cache/company-list.store';
 import { watchCompanySubjects } from './company-cache/company-subjects';
 import { STATUS_LABELS, type AdminCompany, type CompanyStatus } from './admin-company';
-import type { PortfolioMetricsView } from '@lfd/contracts';
+import type { PortfolioMetricsView } from '@lfd/backoffice-contracts';
 
 import { matchesCompanySearch } from './company-search';
 import { companyDisplayName } from '@lfd/contracts';

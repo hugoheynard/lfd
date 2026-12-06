@@ -1,6 +1,6 @@
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
-import type { ProspectView } from "@lfd/contracts";
+import type { ProspectView } from "@lfd/backoffice-contracts";
 import { prospectsFrom } from "../../domain/prospect.js";
 import { LeadReader } from "../../domain/ports/lead.reader.js";
 import { ListProspectsQuery } from "./list-prospects.query.js";

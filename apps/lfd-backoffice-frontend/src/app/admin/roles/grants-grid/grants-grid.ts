@@ -1,5 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, model, signal } from '@angular/core';
-import { type RoleGrant, type StaffResource, type StaffResourceScope } from '@lfd/contracts';
+import {
+  type RoleGrant,
+  type StaffResource,
+  type StaffResourceScope,
+} from '@lfd/backoffice-contracts';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   FoldBadgeComponent,

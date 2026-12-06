@@ -1,4 +1,4 @@
-import type { CollectionBatchView } from '@lfd/contracts';
+import type { CollectionBatchView } from '@lfd/backoffice-contracts';
 
 /**
  * **Ce qu'un lot permet, dans l'ordre de la procédure** — partagé par

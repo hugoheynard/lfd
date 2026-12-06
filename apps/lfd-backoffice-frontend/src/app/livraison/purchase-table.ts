@@ -8,7 +8,7 @@ import type {
   PurchaseTableView,
   PurchaseVehicleCandidateView,
   VehicleView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { formatLiters, measuredVehicles } from './purchase-assistant';
 import { costLabel, costPerLiterLabel, priceLabel } from './purchase-price';

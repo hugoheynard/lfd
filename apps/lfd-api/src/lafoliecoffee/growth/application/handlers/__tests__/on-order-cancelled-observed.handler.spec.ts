@@ -1,4 +1,4 @@
-import { JOURNAL_FACTS } from "@lfd/contracts/journal-facts";
+import { JOURNAL_FACTS } from "@lfd/backoffice-contracts/journal-facts";
 
 import { OrderCancelledEvent } from "../../../../orders/cancellation/domain/events/order-cancelled.event.js";
 import { RecordingActivityRecorder } from "../../../domain/ports/__tests__/recording-activity-recorder.js";

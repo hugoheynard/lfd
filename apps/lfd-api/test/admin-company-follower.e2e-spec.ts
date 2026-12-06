@@ -7,7 +7,7 @@
  * `save`, le fait `company.follower_changed` écrit sous l'acteur, la page qui
  * relit le nouveau suiveur, et le signal d'une inscription laissée sans suivi.
  */
-import type { SalesOversightView, StaffResource } from "@lfd/contracts";
+import type { SalesOversightView, StaffResource } from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import {

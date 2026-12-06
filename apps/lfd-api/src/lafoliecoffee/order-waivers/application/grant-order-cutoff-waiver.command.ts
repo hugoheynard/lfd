@@ -1,4 +1,4 @@
-import type { OrderCutoffWaiverPayload } from "@lfd/contracts";
+import type { OrderCutoffWaiverPayload } from "@lfd/backoffice-contracts";
 
 /** Accorde une dérogation à un client pour une journée d'acheminement. */
 export class GrantOrderCutoffWaiverCommand {

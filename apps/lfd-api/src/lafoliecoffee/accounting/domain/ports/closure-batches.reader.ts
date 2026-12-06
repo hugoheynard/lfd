@@ -1,4 +1,4 @@
-import type { MonthlyClosureBatchView } from "@lfd/contracts";
+import type { MonthlyClosureBatchView } from "@lfd/backoffice-contracts";
 
 /** Un lot, rattaché à la clôture qui le ferme. */
 export interface ClosureBatchRead {

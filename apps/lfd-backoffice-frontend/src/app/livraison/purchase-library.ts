@@ -5,7 +5,7 @@ import {
   type PurchaseBinCandidateView,
   type PurchaseVehicleCandidatePayload,
   type PurchaseVehicleCandidateView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { cmToMm, mmToCm } from './delivery-bins';
 import { centsToEurosInput, parseEurosToCents } from './purchase-price';

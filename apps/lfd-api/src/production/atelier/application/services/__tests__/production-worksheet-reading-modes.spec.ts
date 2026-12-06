@@ -1,7 +1,8 @@
 import { InMemoryLineSteps, noLineSteps } from "../../__tests__/line-step-doubles.js";
 import type { DayLineStepsReader } from "../../../domain/ports/line-step.ports.js";
 import { InMemoryProblems } from "../../__tests__/problem-doubles.js";
-import { instantToLocal, type CatalogFamilyView, type WorkshopLine } from "@lfd/contracts";
+import { instantToLocal, type CatalogFamilyView } from "@lfd/contracts";
+import { type WorkshopLine } from "@lfd/backoffice-contracts";
 
 import { FixedDueThresholds } from "../../../../channels/commerce/__tests__/due-thresholds-doubles.js";
 import {

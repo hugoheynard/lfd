@@ -1,4 +1,4 @@
-import type { LeadScoreView, LeadView } from "@lfd/contracts";
+import type { LeadScoreView, LeadView } from "@lfd/backoffice-contracts";
 
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import type { LeadEvent } from "../../../domain/lead-score.js";

@@ -8,13 +8,8 @@ import {
   type FoldViewToggleOption,
 } from 'fold-ng';
 
-import type {
-  DayInternalTransferView,
-  DeliveryPackingRoundView,
-  PackingLine,
-  PackingSheet,
-  SitePaletteEntryView,
-} from '@lfd/contracts';
+import type { DayInternalTransferView, PackingLine, PackingSheet } from '@lfd/contracts';
+import type { DeliveryPackingRoundView, SitePaletteEntryView } from '@lfd/backoffice-contracts';
 
 import { methodLabel, type PackingStack } from '../../packing-board';
 import { ClienteleBadge } from '../clientele-badge/clientele-badge';

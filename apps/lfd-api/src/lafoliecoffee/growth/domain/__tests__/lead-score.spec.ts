@@ -154,7 +154,7 @@ describe("deriveLeadScores", () => {
   });
 });
 
-import type { LeadView } from "@lfd/contracts";
+import type { LeadView } from "@lfd/backoffice-contracts";
 
 function coldLead(overrides: Partial<LeadView> = {}): LeadView {
   return {

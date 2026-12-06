@@ -11,12 +11,8 @@
  *
  * Deux frontières doublées : la signature du jeton et la passerelle Stripe.
  */
-import {
-  instantToLocal,
-  localToInstant,
-  type AdminOrderEstimateView,
-  type HandoverQueueView,
-} from "@lfd/contracts";
+import { instantToLocal, localToInstant, type HandoverQueueView } from "@lfd/contracts";
+import { type AdminOrderEstimateView } from "@lfd/backoffice-contracts";
 import type request from "supertest";
 
 import { DayShelfStock } from "../src/lafoliecoffee/resupply/application/day-shelf-stock.js";

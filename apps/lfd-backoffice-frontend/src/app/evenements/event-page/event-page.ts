@@ -9,7 +9,7 @@ import {
   untracked,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import type { EventDetailView, ReviseEventPayload } from '@lfd/contracts';
+import type { EventDetailView, ReviseEventPayload } from '@lfd/backoffice-contracts';
 import {
   FoldBackLinkComponent,
   FoldButtonComponent,

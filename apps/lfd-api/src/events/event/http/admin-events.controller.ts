@@ -8,7 +8,7 @@ import {
   listEventsQuerySchema,
   type ReviseEventPayload,
   reviseEventPayloadSchema,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import {
   Body,
   Controller,

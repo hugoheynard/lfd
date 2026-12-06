@@ -1,4 +1,5 @@
-import { type CustomerAudience, pickupOpenTo, type SiteView } from '@lfd/contracts';
+import { type CustomerAudience, pickupOpenTo } from '@lfd/contracts';
+import { type SiteView } from '@lfd/backoffice-contracts';
 
 /**
  * Une clientèle sans site de retrait, telle que Réglages › Sites la signale.

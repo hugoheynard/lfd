@@ -1,4 +1,4 @@
-import type { StoredSiteView } from "@lfd/contracts";
+import type { StoredSiteView } from "@lfd/backoffice-contracts";
 
 import { SiteReader } from "../../../sites/domain/site.reader.js";
 import {

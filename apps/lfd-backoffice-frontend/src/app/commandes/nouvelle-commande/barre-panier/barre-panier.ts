@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import type { AdminOrderEstimateView, PickupAddressView } from '@lfd/contracts';
+import type { PickupAddressView } from '@lfd/contracts';
+import type { AdminOrderEstimateView } from '@lfd/backoffice-contracts';
 
 import type { CartStore } from '../cart.store';
 import type { DraftStore } from '../draft.store';

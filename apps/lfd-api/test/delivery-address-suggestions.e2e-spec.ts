@@ -12,7 +12,8 @@
  * - « Ignorer » ne la repropose pas ;
  * - seul qui organise les tournées (`delivery_rounds:write`) voit la liste.
  */
-import type { AddressPointSuggestionsView, GpsPoint } from "@lfd/contracts";
+import type { GpsPoint } from "@lfd/contracts";
+import type { AddressPointSuggestionsView } from "@lfd/backoffice-contracts";
 
 import { MY_ROUND, staffWithRole } from "./delivery-driver-scene.js";
 import {

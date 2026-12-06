@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { LeadScoreReader } from "../domain/ports/lead-score.reader.js";
-import type { LeadScoreView, PlayType } from "@lfd/contracts";
+import type { LeadScoreView, PlayType } from "@lfd/backoffice-contracts";
 
 /** Valeurs valides — narrowing défensif à la lecture (le read-model n'a pas de contrainte SQL). */
 const PLAYS: readonly PlayType[] = ["rescue", "nurture"];

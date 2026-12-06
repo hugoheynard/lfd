@@ -7,7 +7,7 @@
  *
  * Une frontière doublée : la signature du jeton staff (le jeton EST le `sub`).
  */
-import type { CompanyOrderSummaryView } from "@lfd/contracts";
+import type { CompanyOrderSummaryView } from "@lfd/shop-contracts";
 
 import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { type InHouseBuyer, inHouseBuyer, internalOrder } from "./in-house-recap-scene.js";

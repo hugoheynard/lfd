@@ -14,7 +14,7 @@
  * - les courses : décision refusée sur un arrêt clos ou une tournée rentrée,
  *   dépôt refusé une fois rapportée.
  */
-import type { MyDeliveryRoundView, PendingStopDecisionsView } from "@lfd/contracts";
+import type { MyDeliveryRoundView, PendingStopDecisionsView } from "@lfd/backoffice-contracts";
 import type request from "supertest";
 import type { Response } from "supertest";
 

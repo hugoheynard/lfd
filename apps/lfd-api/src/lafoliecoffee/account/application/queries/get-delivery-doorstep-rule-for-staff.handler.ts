@@ -1,4 +1,4 @@
-import type { AddressDoorstepRuleView } from "@lfd/contracts";
+import type { AddressDoorstepRuleView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { CompanyAddressNotFoundError } from "../../domain/errors/account-errors.js";

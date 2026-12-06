@@ -1,4 +1,4 @@
-import type { JournalFactType } from '@lfd/contracts/journal-facts';
+import type { JournalFactType } from '@lfd/backoffice-contracts/journal-facts';
 
 import { count, optional, recordOf } from '../payload-read';
 import { BIN_HALF } from '../values/orders-values';

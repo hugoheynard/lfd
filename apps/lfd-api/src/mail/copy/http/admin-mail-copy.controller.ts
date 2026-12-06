@@ -14,7 +14,7 @@ import {
   type MailCopyTrialPayload,
   type MailSectionOrderDraftPayload,
   type MailSectionOrderResetPayload,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, Post, Put, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

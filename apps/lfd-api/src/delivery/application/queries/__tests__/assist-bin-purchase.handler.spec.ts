@@ -1,4 +1,4 @@
-import type { PurchaseAssistantPayload } from "@lfd/contracts";
+import type { PurchaseAssistantPayload } from "@lfd/backoffice-contracts";
 
 import { InvalidCargoDimensionsError } from "../../../domain/errors/delivery-errors.js";
 import { InvalidBinMaxStackError } from "../../../domain/errors/delivery-bin-errors.js";

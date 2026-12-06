@@ -4,7 +4,7 @@
  * destinataires d'une ligne, au rendu de l'export des RIB, sans figer ni
  * marquer aucun export, et journalisé.
  */
-import type { AccountBankExportsView } from "@lfd/contracts";
+import type { AccountBankExportsView } from "@lfd/backoffice-contracts";
 import { jsonBody } from "./e2e-harness.js";
 import {
   ACCOUNTANT,

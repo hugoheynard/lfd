@@ -1,13 +1,15 @@
 import {
   pickupOpenTo,
   pickupSlots,
-  type AdminOrderEstimateNotice,
-  type CounterParticularOrderEstimatePayload,
   type FulfillmentWindow,
   type OrderLineInput,
   type PickupAddressView,
   type PickupSlot,
 } from '@lfd/contracts';
+import {
+  type AdminOrderEstimateNotice,
+  type CounterParticularOrderEstimatePayload,
+} from '@lfd/backoffice-contracts';
 
 /**
  * **La saisie d'une commande particulier au comptoir, sans les articles** —

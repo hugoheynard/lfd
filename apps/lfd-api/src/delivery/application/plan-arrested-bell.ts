@@ -1,4 +1,4 @@
-import type { StaffPermission } from "@lfd/contracts";
+import type { StaffPermission } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { AfterCommit } from "../../platform/database/after-commit.js";

@@ -8,7 +8,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import type { CommerceOperationAudience, CommerceOperationView } from '@lfd/contracts';
+import type { CommerceOperationAudience, CommerceOperationView } from '@lfd/backoffice-contracts';
 import {
   FoldBackLinkComponent,
   FoldBadgeComponent,

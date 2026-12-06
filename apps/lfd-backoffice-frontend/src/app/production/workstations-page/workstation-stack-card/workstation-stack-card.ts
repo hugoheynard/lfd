@@ -13,7 +13,7 @@ import type {
   WorkstationProductStationView,
   WorkstationProductView,
   WorkstationView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { httpErrorCode, httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldBadgeComponent,

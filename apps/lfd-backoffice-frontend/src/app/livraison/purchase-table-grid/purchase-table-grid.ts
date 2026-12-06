@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import type { PurchaseTableView } from '@lfd/contracts';
+import type { PurchaseTableView } from '@lfd/backoffice-contracts';
 import {
   FoldBadgeComponent,
   FoldDataTableCellDirective,

@@ -1,7 +1,7 @@
 import {
   VITRINE_NOTICE_MESSAGE_MAX_LENGTH,
   VITRINE_NOTICE_SUBJECT_MAX_LENGTH,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { VitrineSubscriberNotFoundError } from "../errors/vitrine-errors.js";
 import {

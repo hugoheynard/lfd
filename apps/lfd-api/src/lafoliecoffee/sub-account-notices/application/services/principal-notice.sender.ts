@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import type { SubAccountNoticeKind } from "@lfd/contracts";
+import type { SubAccountNoticeKind } from "@lfd/backoffice-contracts";
 
 import { AcceptedMembersReader } from "../../../account/domain/ports/accepted-members.reader.js";
 import { CompanyLifecycleReader } from "../../../account/domain/ports/company-lifecycle.reader.js";

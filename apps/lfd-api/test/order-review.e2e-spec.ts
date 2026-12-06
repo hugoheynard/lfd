@@ -9,12 +9,8 @@ import { randomUUID } from "node:crypto";
  * la porte refuse qui n'a pas le droit ; et viser acquitte les alertes de la
  * commande par la boîte d'envoi.
  */
-import {
-  type AccountAlertView,
-  type AdminOrderView,
-  type AdminOrdersPage,
-  type RoleGrant,
-} from "@lfd/contracts";
+import { type AdminOrderView, type AdminOrdersPage } from "@lfd/contracts";
+import { type AccountAlertView, type RoleGrant } from "@lfd/backoffice-contracts";
 import type request from "supertest";
 
 import { CompanyStatus, CustomerRole } from "../src/platform/database/client/client.js";

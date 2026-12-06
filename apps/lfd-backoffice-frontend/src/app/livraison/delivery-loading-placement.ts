@@ -2,7 +2,7 @@ import type {
   DeliveryLoadingPlanBinView,
   DeliveryLoadingPlanOverArchView,
   DeliveryLoadingPlanView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { planBinKey } from './delivery-loading-plan';
 import { floorRows, type StackTile, stackTiles } from './delivery-loading-rows';

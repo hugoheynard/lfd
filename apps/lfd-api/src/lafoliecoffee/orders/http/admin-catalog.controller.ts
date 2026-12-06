@@ -1,8 +1,5 @@
-import {
-  type CatalogItemView,
-  type CustomerShelfPricesView,
-  type CustomerSkuStat,
-} from "@lfd/contracts";
+import { type CatalogItemView, type CustomerSkuStat } from "@lfd/contracts";
+import { type CustomerShelfPricesView } from "@lfd/backoffice-contracts";
 import { Controller, Get, Param } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { ProcedureOrderStatusView, ProcedureOrderView } from '@lfd/contracts';
+import type { ProcedureOrderStatusView, ProcedureOrderView } from '@lfd/backoffice-contracts';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,

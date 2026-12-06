@@ -1,5 +1,5 @@
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
-import type { MarketVolumeView } from "@lfd/contracts";
+import type { MarketVolumeView } from "@lfd/backoffice-contracts";
 
 import { MarketVolumeReader } from "../../domain/ports/market-volume.reader.js";
 import { GetMarketVolumeQuery } from "./get-market-volume.query.js";

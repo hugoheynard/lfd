@@ -1,4 +1,4 @@
-import type { FreeChargeNature, PaymentLinkStatus } from "@lfd/contracts";
+import type { FreeChargeNature, PaymentLinkStatus } from "@lfd/backoffice-contracts";
 
 import {
   PaymentLinkChannelCorruptError,

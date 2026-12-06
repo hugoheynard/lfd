@@ -1,4 +1,4 @@
-import type { ActivityEventView } from "@lfd/contracts";
+import type { ActivityEventView } from "@lfd/backoffice-contracts";
 
 /**
  * Port de **lecture** de l'historique d'une commande : les faits du journal

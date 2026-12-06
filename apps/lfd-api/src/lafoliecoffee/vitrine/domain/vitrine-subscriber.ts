@@ -1,4 +1,4 @@
-import type { VitrineContent } from "@lfd/contracts";
+import type { VitrineContent } from "@lfd/backoffice-contracts";
 
 import {
   VitrineSubscriberDescriptionTooLongError,

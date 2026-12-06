@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 
-import type { MonthlyClosureView } from '@lfd/contracts';
+import type { MonthlyClosureView } from '@lfd/backoffice-contracts';
 
 import { MonthInvoices, autopilotSentence, commitmentLabel } from './month-invoices';
 

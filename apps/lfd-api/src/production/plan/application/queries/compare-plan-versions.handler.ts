@@ -1,4 +1,4 @@
-import type { PlanVersionDiffView, PlanVersionMarkView } from "@lfd/contracts";
+import type { PlanVersionDiffView, PlanVersionMarkView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { PlanVersionComparison, ServiceDay } from "../../../day/index.js";

@@ -4,7 +4,7 @@ import {
   type SetSubAccountNoticeRulePayload,
   type SetSubAccountNoticesEnabledPayload,
   type SubAccountNoticesView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Put } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

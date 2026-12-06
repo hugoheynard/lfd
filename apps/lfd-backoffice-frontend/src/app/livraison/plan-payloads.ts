@@ -2,7 +2,7 @@ import type {
   ApplyDeliveryProposalPayload,
   DeliveryRoundProposalView,
   TimeDeliveryRoundsPayload,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import type { PlannedRound } from './delivery-planning';
 

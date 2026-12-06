@@ -1,4 +1,4 @@
-import type { DeliveryDayAddressOrder } from "@lfd/contracts";
+import type { DeliveryDayAddressOrder } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { DeliveryDayOrdersReader } from "../../../delivery/channels/commerce/index.js";

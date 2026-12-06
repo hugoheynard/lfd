@@ -6,7 +6,7 @@ import {
   productionClosedDayPayloadSchema,
   productionDossierCopiesPayloadSchema,
   productionTranchesPayloadSchema,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

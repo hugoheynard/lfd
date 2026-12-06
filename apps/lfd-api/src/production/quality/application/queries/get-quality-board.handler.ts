@@ -1,4 +1,4 @@
-import type { QualityBoardView } from "@lfd/contracts";
+import type { QualityBoardView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { QualityControlSettings } from "../../domain/entities/quality-control-settings.js";

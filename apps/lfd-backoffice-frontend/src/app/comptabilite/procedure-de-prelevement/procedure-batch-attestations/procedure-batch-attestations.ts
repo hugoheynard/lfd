@@ -11,7 +11,7 @@ import type {
   BatchAttestationKindView,
   CollectionBatchAttestationsView,
   CollectionBatchStatusView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { FoldButtonComponent, FoldCalloutComponent, FoldPanelHostService } from 'fold-ng';
 
 import { httpErrorMessage } from '@lfd/endpoints';

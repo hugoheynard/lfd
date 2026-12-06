@@ -3,7 +3,11 @@
  * G-D3) : une LECTURE sous `delivery_rounds:read`, sur un plancher et des
  * formats saisis. Ni table, ni journal.
  */
-import type { PurchaseAssistantPayload, PurchaseAssistantView, StaffRole } from "@lfd/contracts";
+import type {
+  PurchaseAssistantPayload,
+  PurchaseAssistantView,
+  StaffRole,
+} from "@lfd/backoffice-contracts";
 
 import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { ADMIN_VERIFIER_OVERRIDE, admin, forgetCustomer } from "./delivery-rounds-scene.js";

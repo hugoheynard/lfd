@@ -1,5 +1,5 @@
 import type { CollectionForm, CompanyFollowAspect } from "@lfd/contracts";
-import type { JournalFactType } from "@lfd/contracts/journal-facts";
+import type { JournalFactType } from "@lfd/backoffice-contracts/journal-facts";
 
 import { ACCOUNT_FACTS } from "./account-facts.js";
 import type { NamedRef } from "./journal-names.js";

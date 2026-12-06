@@ -1,4 +1,4 @@
-import type { DayJournal, VersionsView } from "@lfd/contracts";
+import type { DayJournal, VersionsView } from "@lfd/backoffice-contracts";
 import type request from "supertest";
 
 import { jsonBody } from "./e2e-harness.js";

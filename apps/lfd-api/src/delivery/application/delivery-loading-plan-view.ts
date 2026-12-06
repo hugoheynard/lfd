@@ -2,7 +2,7 @@ import type {
   DeliveryLoadingPlanFloorView,
   DeliveryLoadingPlanPlacementView,
   DeliveryLoadingPlanView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import type { LoadingRoundRow } from "../domain/ports/delivery-loading.reader.js";
 import type { StackPlacement } from "../domain/services/floor/place-stacks.js";

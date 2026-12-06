@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { StaffNotificationView } from '@lfd/contracts';
+import type { StaffNotificationView } from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   type FoldPanelDefaults,

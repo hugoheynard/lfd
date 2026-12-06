@@ -24,12 +24,8 @@
  * scènes du livreur sèment leurs propres commandes, hors du périmètre du
  * dossier (comptes au paiement par carte) — même dette.
  */
-import {
-  addDays,
-  instantToLocal,
-  type CycleStatementView,
-  type InvoiceDossierView,
-} from "@lfd/contracts";
+import { addDays, instantToLocal } from "@lfd/contracts";
+import { type CycleStatementView, type InvoiceDossierView } from "@lfd/backoffice-contracts";
 
 import { CardProviders } from "../src/payment/card/domain/ports/card-providers.js";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";

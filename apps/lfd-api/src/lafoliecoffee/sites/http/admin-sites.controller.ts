@@ -7,13 +7,15 @@ import {
   type PublicPickupSchedulePayload,
   publicPickupSchedulePayloadSchema,
   type PublicPickupScheduleView,
+} from "@lfd/contracts";
+import {
   type SiteColorsPayload,
   type SitePaletteView,
   siteColorsPayloadSchema,
   type SiteRolesPayload,
   siteRolesPayloadSchema,
   type SiteView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import {
   Body,
   Controller,

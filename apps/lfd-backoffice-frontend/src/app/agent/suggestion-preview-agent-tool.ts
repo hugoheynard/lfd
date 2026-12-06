@@ -4,10 +4,10 @@ import {
   STAFF_SUGGESTION_READERS,
   type StaffSuggestionChoicesView,
   type StaffSuggestionPlacement,
-  type StaffSuggestionPreviewView,
   type StaffSuggestionReader,
   type StaffSuggestionRuleView,
 } from '@lfd/contracts';
+import { type StaffSuggestionPreviewView } from '@lfd/backoffice-contracts';
 
 import type { StaffSuggestionsService } from '../suggestions/staff-suggestions.service';
 import {

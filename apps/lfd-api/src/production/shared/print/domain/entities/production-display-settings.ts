@@ -1,4 +1,4 @@
-import type { ProductionGrouping } from "@lfd/contracts";
+import type { ProductionGrouping } from "@lfd/backoffice-contracts";
 
 /** L'état tel qu'il se pose, se lit et se journalise. */
 export interface ProductionDisplaySettingsState {

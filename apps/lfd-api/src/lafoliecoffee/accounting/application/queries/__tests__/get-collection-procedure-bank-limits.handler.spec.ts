@@ -1,4 +1,4 @@
-import type { CollectionBatchLineView } from "@lfd/contracts";
+import type { CollectionBatchLineView } from "@lfd/backoffice-contracts";
 
 import { addDays } from "@lfd/contracts";
 

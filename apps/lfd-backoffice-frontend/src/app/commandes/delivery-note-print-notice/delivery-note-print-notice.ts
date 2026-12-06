@@ -7,7 +7,8 @@ import {
   output,
   signal,
 } from '@angular/core';
-import type { PackingDeliveryNotePrint, StaffNote } from '@lfd/contracts';
+import type { PackingDeliveryNotePrint } from '@lfd/contracts';
+import type { StaffNote } from '@lfd/backoffice-contracts';
 import { FoldBadgeComponent, FoldButtonComponent, FoldCalloutComponent } from 'fold-ng';
 
 import { PermissionsStore } from '../../auth/permissions.store';

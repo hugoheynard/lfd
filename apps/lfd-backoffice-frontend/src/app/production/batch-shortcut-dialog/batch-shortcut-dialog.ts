@@ -7,12 +7,12 @@ import {
   linkedSignal,
   signal,
 } from '@angular/core';
+import { type OrderSaleUnit } from '@lfd/contracts';
 import {
   BATCH_SHORTCUT_LABEL_MAX,
   DEFAULT_BATCH_SHORTCUT_LABEL,
   type BatchShortcutView,
-  type OrderSaleUnit,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,

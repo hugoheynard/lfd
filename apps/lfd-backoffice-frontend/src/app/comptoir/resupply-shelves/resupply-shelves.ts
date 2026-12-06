@@ -1,6 +1,6 @@
 import { shelfTreeOf, UNKNOWN_FAMILY_LABEL } from '@lfd/b2b-ui/catalog';
 import { searchProducts } from '@lfd/b2b-ui/search';
-import type { ResupplyArticleView } from '@lfd/contracts';
+import type { ResupplyArticleView } from '@lfd/backoffice-contracts';
 
 import {
   ALL_FAMILIES,

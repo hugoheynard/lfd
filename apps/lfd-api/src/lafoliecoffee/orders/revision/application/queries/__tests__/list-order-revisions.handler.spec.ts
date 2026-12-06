@@ -1,4 +1,4 @@
-import type { ReplacedCompositionView } from "@lfd/contracts";
+import type { ReplacedCompositionView } from "@lfd/backoffice-contracts";
 
 import {
   authorsKnownAs,

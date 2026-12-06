@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { MailSendListItemView } from '@lfd/contracts';
+import type { MailSendListItemView } from '@lfd/backoffice-contracts';
 import { MAIL_SPACE_LABELS } from '@lfd/mail-blocks';
 import {
   FoldBadgeComponent,

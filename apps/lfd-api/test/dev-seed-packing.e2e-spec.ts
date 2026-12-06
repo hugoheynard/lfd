@@ -8,7 +8,7 @@
  * cette journée naît au colisage ; ce qui suit prouve qu'elle s'y joue de bout
  * en bout, boîte d'envoi comprise, et que rien n'y reste en souffrance.
  */
-import type { DevSeedReport } from "@lfd/contracts";
+import type { DevSeedReport } from "@lfd/backoffice-contracts";
 
 import { CardProviders } from "../src/payment/card/domain/ports/card-providers.js";
 import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";

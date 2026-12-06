@@ -7,12 +7,8 @@
  * remplace, la fermeture complète l'efface — et la page Commandes, la fiche
  * et la Supervision le montrent.
  */
-import type {
-  AdminOrderView,
-  AdminOrdersPage,
-  DaySupervisionView,
-  PackingSheet,
-} from "@lfd/contracts";
+import type { AdminOrderView, AdminOrdersPage, PackingSheet } from "@lfd/contracts";
+import type { DaySupervisionView } from "@lfd/backoffice-contracts";
 
 import type { E2eContext } from "./e2e-harness.js";
 import { jsonBody } from "./e2e-harness.js";

@@ -1,4 +1,4 @@
-import type { WorkshopLine } from '@lfd/contracts';
+import type { WorkshopLine } from '@lfd/backoffice-contracts';
 
 /**
  * **Les paliers d'une ligne, côté écran** (plan

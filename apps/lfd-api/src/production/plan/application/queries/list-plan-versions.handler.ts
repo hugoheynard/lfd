@@ -1,4 +1,4 @@
-import type { PlanVersionAuthorView, PlanVersionView } from "@lfd/contracts";
+import type { PlanVersionAuthorView, PlanVersionView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { StaffContacts } from "../../../../staff/directory/domain/staff-contacts.js";

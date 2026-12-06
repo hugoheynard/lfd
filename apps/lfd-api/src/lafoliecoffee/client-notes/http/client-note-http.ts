@@ -1,4 +1,4 @@
-import { CLIENT_NOTE_PHOTO_MAX_BYTES } from "@lfd/contracts";
+import { CLIENT_NOTE_PHOTO_MAX_BYTES } from "@lfd/backoffice-contracts";
 import type { NestInterceptor, Type } from "@nestjs/common";
 import { FileFieldsInterceptor } from "@nestjs/platform-express";
 

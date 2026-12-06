@@ -1,7 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injector, runInInjectionContext } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import type { DeliveryZoneView, VehiclePayload, VehicleView } from '@lfd/contracts';
+import type { DeliveryZoneView } from '@lfd/contracts';
+import type { VehiclePayload, VehicleView } from '@lfd/backoffice-contracts';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { DeliveryZonesService } from '../b2b/reglages/delivery-zones.service';

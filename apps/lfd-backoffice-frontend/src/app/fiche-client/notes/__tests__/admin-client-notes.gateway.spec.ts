@@ -2,7 +2,7 @@ import { HttpClient, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { PhotoCardsConflictError, PhotoCardsWriteError } from '@lfd/b2b-ui/photo-cards';
-import type { ClientNotebookView } from '@lfd/contracts';
+import type { ClientNotebookView } from '@lfd/backoffice-contracts';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { AdminClientNotesGateway } from '../admin-client-notes.gateway';

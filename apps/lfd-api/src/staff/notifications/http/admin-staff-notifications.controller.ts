@@ -1,5 +1,5 @@
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
-import type { StaffNotificationsSummary } from "@lfd/contracts";
+import type { StaffNotificationsSummary } from "@lfd/backoffice-contracts";
 import { Controller, Get, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

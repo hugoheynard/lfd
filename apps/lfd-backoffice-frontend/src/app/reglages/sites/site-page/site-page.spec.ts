@@ -8,10 +8,8 @@ import type {
   PickupAddressPayload,
   PickupAddressUpdatePayload,
   PublicPickupScheduleView,
-  SiteColorsPayload,
-  SiteRolesPayload,
-  SiteView,
 } from '@lfd/contracts';
+import type { SiteColorsPayload, SiteRolesPayload, SiteView } from '@lfd/backoffice-contracts';
 import { postalDraftFrom } from '@lfd/b2b-ui/company';
 import { describe, expect, it, vi } from 'vitest';
 

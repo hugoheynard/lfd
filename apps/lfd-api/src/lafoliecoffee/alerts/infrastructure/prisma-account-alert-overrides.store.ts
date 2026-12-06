@@ -4,7 +4,7 @@ import {
   alertParamsSchema,
   type AccountAlertOverride,
   type AlertKind,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Injectable, Logger } from "@nestjs/common";
 
 import { Prisma } from "../../../platform/database/client/client.js";

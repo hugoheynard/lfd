@@ -1,4 +1,4 @@
-import type { SiteView } from "@lfd/contracts";
+import type { SiteView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { DepartureSiteReader } from "../../../delivery/channels/commerce/index.js";

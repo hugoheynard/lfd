@@ -1,4 +1,4 @@
-import type { ActivityPageView } from "@lfd/contracts";
+import type { ActivityPageView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { ActivityJournalReader } from "../../../growth/domain/ports/activity-journal.reader.js";

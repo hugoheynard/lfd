@@ -13,8 +13,8 @@ import type {
   OrderHandoverLine,
   OrderHandoverView,
   PackingAbandonedLine,
-  CounterPackingSheetView,
 } from '@lfd/contracts';
+import type { CounterPackingSheetView } from '@lfd/backoffice-contracts';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,

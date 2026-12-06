@@ -7,7 +7,7 @@ import type {
   StaffPermission,
   StatementCycleView,
   StatementCyclesView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { PermissionsStore } from '../../../auth/permissions.store';

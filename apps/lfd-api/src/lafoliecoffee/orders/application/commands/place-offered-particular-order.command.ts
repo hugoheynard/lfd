@@ -1,4 +1,4 @@
-import type { OfferedParticularOrderPayload } from "@lfd/contracts";
+import type { OfferedParticularOrderPayload } from "@lfd/backoffice-contracts";
 
 /**
  * L'équipe **offre une commande à un particulier**

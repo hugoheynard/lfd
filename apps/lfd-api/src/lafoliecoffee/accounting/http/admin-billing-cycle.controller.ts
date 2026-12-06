@@ -1,4 +1,5 @@
-import { sepaSchemeSchema, type BillingCycleView, type SepaScheme } from "@lfd/contracts";
+import { sepaSchemeSchema, type SepaScheme } from "@lfd/contracts";
+import { type BillingCycleView } from "@lfd/backoffice-contracts";
 import { Controller, Get, Header, Query, Res } from "@nestjs/common";
 import { contentDispositionAttachment, sanitiseFileName } from "@lfd/storage";
 import type { Response } from "express";

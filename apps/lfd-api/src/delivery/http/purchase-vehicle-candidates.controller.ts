@@ -1,11 +1,11 @@
+import { type CreatedIdResponse } from "@lfd/contracts";
 import {
-  type CreatedIdResponse,
   type PurchaseVehicleCandidatePayload,
   purchaseVehicleCandidatePayloadSchema,
   type PurchaseLibraryListQuery,
   purchaseLibraryListQuerySchema,
   type PurchaseVehicleCandidatesView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import {
   Body,
   Controller,

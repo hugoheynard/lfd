@@ -1,4 +1,5 @@
-import type { AdminDeliveryNoteView, OrderLineView, OrderSaleUnit } from '@lfd/contracts';
+import type { OrderLineView, OrderSaleUnit } from '@lfd/contracts';
+import type { AdminDeliveryNoteView } from '@lfd/backoffice-contracts';
 
 /** Un article de la commande, ce qu'elle en porte et ce que son bon remis en dit. */
 export interface HandedOverArticle {

@@ -1,4 +1,4 @@
-import type { UnassignDeliveryDriverPayload } from "@lfd/contracts";
+import type { UnassignDeliveryDriverPayload } from "@lfd/backoffice-contracts";
 
 /** Retirer le livreur d'une tournée encore au dépôt (plan « Ma tournée », MT-D2). */
 export class UnassignDeliveryDriverCommand {

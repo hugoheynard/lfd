@@ -3,7 +3,7 @@ import type {
   PriceGridExportPayload,
   PriceGridPromotionsView,
   PriceGridQuestion,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { FoldPanelRef } from 'fold-ng';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 

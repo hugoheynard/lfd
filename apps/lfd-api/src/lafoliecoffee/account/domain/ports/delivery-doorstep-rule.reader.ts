@@ -1,4 +1,4 @@
-import type { AddressDoorstepRuleView } from "@lfd/contracts";
+import type { AddressDoorstepRuleView } from "@lfd/backoffice-contracts";
 
 /**
  * Port de **lecture** de la décision réglée d'avance d'une adresse

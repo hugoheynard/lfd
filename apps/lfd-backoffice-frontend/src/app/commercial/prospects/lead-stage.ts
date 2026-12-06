@@ -1,5 +1,5 @@
 import type { FoldIconName } from 'fold-ng';
-import type { ActiveLeadStatus, LeadStatus } from '@lfd/contracts';
+import type { ActiveLeadStatus, LeadStatus } from '@lfd/backoffice-contracts';
 
 /** Ton fold d'un badge — accepté par `fold-badge [variant]`. */
 export type BadgeVariant = 'neutral' | 'accent' | 'info' | 'warning' | 'alert' | 'success';

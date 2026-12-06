@@ -1,9 +1,5 @@
-import {
-  addDays,
-  AUDIENCE_DIMENSIONS,
-  instantToLocal,
-  type AudienceDimension,
-} from "@lfd/contracts";
+import { addDays, instantToLocal } from "@lfd/contracts";
+import { AUDIENCE_DIMENSIONS, type AudienceDimension } from "@lfd/backoffice-contracts";
 
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import {

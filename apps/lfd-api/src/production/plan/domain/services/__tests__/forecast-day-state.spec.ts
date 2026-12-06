@@ -1,4 +1,5 @@
-import { localToInstant, type ProductionForecastDayState } from "@lfd/contracts";
+import { localToInstant } from "@lfd/contracts";
+import { type ProductionForecastDayState } from "@lfd/backoffice-contracts";
 
 import type { AttemptTrace } from "../auto-close-round.js";
 import {

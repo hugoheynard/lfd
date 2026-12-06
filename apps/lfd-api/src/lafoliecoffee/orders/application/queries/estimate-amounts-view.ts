@@ -1,4 +1,4 @@
-import type { AdminOrderEstimateAmountsView } from "@lfd/contracts";
+import type { AdminOrderEstimateAmountsView } from "@lfd/backoffice-contracts";
 import { orderPretaxCents } from "@lfd/money";
 
 import type { OrderAmountsReading } from "../../domain/entities/order-amounts-reading.js";

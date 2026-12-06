@@ -13,9 +13,9 @@ import type {
   CreatedPickupResponse,
   AudiencePickupAddressView,
   AudiencePickupDiscount,
-  PromotionTermsPayload,
   ShopQuoteView,
 } from "@lfd/contracts";
+import type { PromotionTermsPayload } from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { PricingMaterialsCache } from "../src/lafoliecoffee/pricing/infrastructure/pricing-materials.cache.js";

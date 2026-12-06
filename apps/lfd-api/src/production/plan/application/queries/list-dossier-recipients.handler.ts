@@ -1,4 +1,4 @@
-import type { DossierRecipientView } from "@lfd/contracts";
+import type { DossierRecipientView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import {

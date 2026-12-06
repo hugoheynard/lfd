@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import type { CatalogScreenItemView } from "@lfd/contracts";
+import type { CatalogScreenItemView } from "@lfd/backoffice-contracts";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { TechnicalError } from "../../../platform/shared/errors/app-error.js";

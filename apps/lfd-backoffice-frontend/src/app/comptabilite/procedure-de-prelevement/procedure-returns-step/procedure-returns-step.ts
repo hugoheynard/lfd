@@ -12,7 +12,7 @@ import type {
   BankReturnCheckView,
   CollectionBatchView,
   CollectionProcedureReturnsView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { FoldButtonComponent, FoldCalloutComponent, FoldPanelHostService } from 'fold-ng';
 
 import { httpErrorMessage } from '@lfd/endpoints';

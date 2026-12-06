@@ -1,4 +1,4 @@
-import type { StaffUserPayload, UpdateStaffUserPayload } from "@lfd/contracts";
+import type { StaffUserPayload, UpdateStaffUserPayload } from "@lfd/backoffice-contracts";
 
 /**
  * Commandes **staff** de gestion de l'annuaire des users staff.

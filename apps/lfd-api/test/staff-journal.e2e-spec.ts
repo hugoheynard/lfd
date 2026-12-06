@@ -12,7 +12,7 @@
  * frontières sortantes.
  */
 import { INTENT_KEY, freshIntent } from "./intent-key.js";
-import type { CreatedStaffUserResponse } from "@lfd/contracts";
+import type { CreatedStaffUserResponse } from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { MAILER } from "../src/mail/templates/mailer.tokens.js";

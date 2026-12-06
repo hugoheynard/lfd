@@ -1,11 +1,8 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import type {
-  DeliveryAddressBookView,
-  DeliveryDayAddressesView,
-  DeliveryProcedureView,
-} from '@lfd/contracts';
+import type { DeliveryProcedureView } from '@lfd/contracts';
+import type { DeliveryAddressBookView, DeliveryDayAddressesView } from '@lfd/backoffice-contracts';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { B2B_API_BASE } from '../../api/api-config';

@@ -1,4 +1,4 @@
-import type { SavedBakehouseResupplyDraftResponse } from "@lfd/contracts";
+import type { SavedBakehouseResupplyDraftResponse } from "@lfd/backoffice-contracts";
 
 import type { BakehouseResupplyDraft } from "../domain/bakehouse-resupply-draft.js";
 import { BakehouseResupplyDraftNotFoundError } from "../domain/bakehouse-resupply-draft-errors.js";

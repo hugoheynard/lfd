@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import type { InvoiceRecapView } from '@lfd/contracts';
+import type { InvoiceRecapView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { IssuedInvoicesService } from '../issued-invoices.service';

@@ -1,4 +1,4 @@
-import type { MandateBankExportsView, MandateBankStandingView } from "@lfd/contracts";
+import type { MandateBankExportsView, MandateBankStandingView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { mandateExportFileNameOf } from "../bank-export-naming-support.js";

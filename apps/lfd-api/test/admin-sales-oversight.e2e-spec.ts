@@ -7,7 +7,7 @@
  * SQL, les envois de l'accès lus au bloc `mail`, et l'absence de toute
  * coordonnée du prospect dans ce qui est servi.
  */
-import type { SalesOversightView } from "@lfd/contracts";
+import type { SalesOversightView } from "@lfd/backoffice-contracts";
 
 import { MailRequest } from "../src/mail/requests/domain/entities/mail-request.js";
 import { MailRequestRepository } from "../src/mail/requests/domain/ports/mail-request.repository.js";

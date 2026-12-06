@@ -3,7 +3,7 @@ import {
   type PayLinkTokenPayload,
   payLinkTokenPayloadSchema,
   type PayLinkView,
-} from "@lfd/contracts";
+} from "@lfd/shop-contracts";
 import { Body, Controller, Header, HttpCode, HttpStatus, Post } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 import { Throttle } from "@nestjs/throttler";

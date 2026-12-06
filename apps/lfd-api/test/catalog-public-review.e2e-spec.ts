@@ -10,7 +10,7 @@
  */
 import { randomUUID } from "node:crypto";
 
-import type { PublishedCatalogView } from "@lfd/contracts";
+import type { PublishedCatalogView } from "@lfd/backoffice-contracts";
 
 import { CardProviders } from "../src/payment/card/domain/ports/card-providers.js";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";

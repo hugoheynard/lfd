@@ -14,11 +14,11 @@
  * La scène (payeur au virement, facture émise) est `bank-transfer-scene.ts`.
  * Aucune date absolue : l'échéance est relue sur la facture émise.
  */
+import type { MyIssuedInvoicesView } from "@lfd/shop-contracts";
 import type {
-  MyIssuedInvoicesView,
   RecordedBankTransferView,
   UnpaidTransferInvoicesView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import {
   daysLateOf,
   transferOverdueFrom,

@@ -1,4 +1,7 @@
-import { type ProductionDayResuppliesView, productionBatchQuerySchema } from "@lfd/contracts";
+import {
+  type ProductionDayResuppliesView,
+  productionBatchQuerySchema,
+} from "@lfd/backoffice-contracts";
 import { Controller, Get, Param } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 

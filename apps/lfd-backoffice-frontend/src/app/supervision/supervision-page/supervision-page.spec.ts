@@ -4,18 +4,17 @@ import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import type { HandoverQueueView, ProductionPackingView } from '@lfd/contracts';
 import type {
   DayStockOverviewView,
   DeliveryCompositionGapsView,
   DaySupervisionView,
-  HandoverQueueView,
   QualityBoardView,
-  ProductionPackingView,
   ProductionWorksheetView,
   WorkshopLine,
   StaffPermission,
   StaffRole,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { FoldPanelHostService } from 'fold-ng';
 

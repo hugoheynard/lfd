@@ -1,19 +1,19 @@
 import { NotifyService } from '../../../notify.service';
 import { provideRouter } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
+import type { LegalEntityView } from '@lfd/contracts';
 import type {
-  LegalEntityView,
   PointageClosureGroupView,
   PointageClosuresView,
   PointageClosureView,
   PointageOfferedOrderView,
   PointageOrderView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { By } from '@angular/platform-browser';
 import { FoldListboxComponent, FoldPanelHostService } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 
-import type { StaffPermission } from '@lfd/contracts';
+import type { StaffPermission } from '@lfd/backoffice-contracts';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { AccountingAdjustmentsService } from '../../accounting-adjustments.service';

@@ -16,8 +16,8 @@ import {
   type DeliveredSupplementReasonCode,
   type OrderSaleUnit,
   type ProposeDeliveredSupplementPayload,
-  type SupplementDraftPayload,
 } from '@lfd/contracts';
+import { type SupplementDraftPayload } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,

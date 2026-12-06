@@ -1,5 +1,5 @@
 import { inject, Injectable, signal } from '@angular/core';
-import type { CollectionBatchView } from '@lfd/contracts';
+import type { CollectionBatchView } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import { FoldPanelHostService } from 'fold-ng';
 

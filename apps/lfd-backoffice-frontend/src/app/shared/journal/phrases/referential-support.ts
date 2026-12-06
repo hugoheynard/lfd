@@ -13,7 +13,7 @@ import {
   type PhraseFact,
   type Segment,
 } from '../phrase';
-import type { JournalUnit } from '@lfd/contracts/journal-facts';
+import type { JournalUnit } from '@lfd/backoffice-contracts/journal-facts';
 
 /**
  * **Les briques des phrases du référentiel** — partagées par

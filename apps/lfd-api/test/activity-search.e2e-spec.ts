@@ -12,7 +12,11 @@
  * Doublés, et eux seuls : le fournisseur d'identité et le courrier.
  */
 import { INTENT_KEY, freshIntent } from "./intent-key.js";
-import type { ActivityEventView, ActivityPageView, CreatedStaffUserResponse } from "@lfd/contracts";
+import type {
+  ActivityEventView,
+  ActivityPageView,
+  CreatedStaffUserResponse,
+} from "@lfd/backoffice-contracts";
 
 import { ActivityRecorder } from "../src/lafoliecoffee/growth/domain/ports/activity-recorder.js";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";

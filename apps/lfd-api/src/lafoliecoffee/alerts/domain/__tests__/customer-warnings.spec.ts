@@ -1,4 +1,9 @@
-import { ALERT_KINDS, type AlertFinding, type AlertKind, type AlertRule } from "@lfd/contracts";
+import {
+  ALERT_KINDS,
+  type AlertFinding,
+  type AlertKind,
+  type AlertRule,
+} from "@lfd/backoffice-contracts";
 
 import { customerWarnings } from "../customer-warnings.js";
 import type { AlertDraft } from "../evaluate-order.js";

@@ -23,7 +23,7 @@ import {
   IdentityProofVerifier,
   type IdentityProof,
 } from "../src/lafoliecoffee/account/domain/ports/identity-proof.verifier.js";
-import type { LoginMethodsView } from "@lfd/contracts";
+import type { LoginMethodsView } from "@lfd/shop-contracts";
 import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { createUser } from "./factories.js";
 import { INTENT_KEY, freshIntent } from "./intent-key.js";

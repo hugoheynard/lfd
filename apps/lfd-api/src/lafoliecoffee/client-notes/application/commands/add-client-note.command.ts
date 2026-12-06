@@ -1,4 +1,4 @@
-import type { ClientNoteFields } from "@lfd/contracts";
+import type { ClientNoteFields } from "@lfd/backoffice-contracts";
 
 /**
  * Ajoute une note au carnet d'un client, **par un agent**. Rend l'id de la note.

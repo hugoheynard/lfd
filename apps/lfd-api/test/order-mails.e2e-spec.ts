@@ -14,7 +14,7 @@ import type {
   MailSendListView,
   OrderMailsView,
   RoleGrant,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import type { MailReceipt, SendMailArgs } from "@lfd/mailer";
 import type request from "supertest";
 

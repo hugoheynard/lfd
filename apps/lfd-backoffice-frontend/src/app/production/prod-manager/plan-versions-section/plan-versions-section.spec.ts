@@ -1,5 +1,9 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import type { DossierDispatchView, PlanVersionDiffView, PlanVersionView } from '@lfd/contracts';
+import type {
+  DossierDispatchView,
+  PlanVersionDiffView,
+  PlanVersionView,
+} from '@lfd/backoffice-contracts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PlanVersionsService } from '../../plan-versions/plan-versions.service';

@@ -1,4 +1,4 @@
-import type { MailSendDelivery, MailSendState, OrderMailView } from '@lfd/contracts';
+import type { MailSendDelivery, MailSendState, OrderMailView } from '@lfd/backoffice-contracts';
 
 /** La teinte d'un état d'e-mail, celle des badges fold. */
 export type OrderMailTone = 'neutral' | 'info' | 'success' | 'warning' | 'alert';

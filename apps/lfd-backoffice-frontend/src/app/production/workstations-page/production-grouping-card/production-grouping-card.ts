@@ -9,7 +9,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import type { ProductionDisplayView, ProductionGrouping } from '@lfd/contracts';
+import type { ProductionDisplayView, ProductionGrouping } from '@lfd/backoffice-contracts';
 import { RouterLink } from '@angular/router';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {

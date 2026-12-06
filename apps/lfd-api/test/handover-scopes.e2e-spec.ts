@@ -12,7 +12,8 @@ import { randomUUID } from "node:crypto";
  * Les droits sont posés par DÉROGATION sur une fiche `communication`, qui
  * n'en tient aucun des trois par son rôle.
  */
-import type { CockpitHandoversView, HandoverQueueView, StaffResource } from "@lfd/contracts";
+import type { HandoverQueueView } from "@lfd/contracts";
+import type { CockpitHandoversView, StaffResource } from "@lfd/backoffice-contracts";
 
 import { CardProviders } from "../src/payment/card/domain/ports/card-providers.js";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";

@@ -1,13 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { type LegalEntityView, type SepaScheme } from '@lfd/contracts';
 import {
   COLLECTION_EXCLUSION_REASON_LABELS,
   type CollectionExclusionView,
   type CollectionPreviewOpenView,
   type CollectionPreviewView,
-  type LegalEntityView,
-  type SepaScheme,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,

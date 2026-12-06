@@ -1,6 +1,5 @@
 import {
   adjustmentProposalsQuerySchema,
-  hasStaffPermission,
   observedCancellationPreviewQuerySchema,
   proposeObservedCancellationPayloadSchema,
   rejectAdjustmentProposalPayloadSchema,
@@ -12,8 +11,8 @@ import {
   type ObservedCancellationPreviewView,
   type ProposeObservedCancellationPayload,
   type RejectAdjustmentProposalPayload,
-  type StaffPermission,
 } from "@lfd/contracts";
+import { hasStaffPermission, type StaffPermission } from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

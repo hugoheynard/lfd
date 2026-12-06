@@ -1,4 +1,4 @@
-import type { RoleGrant } from '@lfd/contracts';
+import type { RoleGrant } from '@lfd/backoffice-contracts';
 
 import type { ParsedPermission } from './access-agent-guard';
 

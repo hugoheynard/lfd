@@ -10,7 +10,6 @@ import {
   type AmendedMercurialeResponse,
   type CloseCompanyMercurialePayload,
   type CompanyPricingView,
-  type CustomerCataloguePricesView,
   type CorrectMercurialeWindowPayload,
   type MercurialeAmendmentPreviewView,
   type MercurialeDraftResponse,
@@ -19,6 +18,7 @@ import {
   type RenameCompanyMercurialePayload,
   type SaveMercurialeDraftPayload,
 } from "@lfd/contracts";
+import { type CustomerCataloguePricesView } from "@lfd/backoffice-contracts";
 import {
   Body,
   Controller,

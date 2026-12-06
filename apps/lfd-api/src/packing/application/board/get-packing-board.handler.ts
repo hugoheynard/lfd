@@ -1,4 +1,5 @@
-import type { DayJournal, ProductionPackingView } from "@lfd/contracts";
+import type { ProductionPackingView } from "@lfd/contracts";
+import type { DayJournal } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { DayContents } from "../../../platform/day-versions/day-contents.js";

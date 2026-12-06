@@ -3,16 +3,15 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
-import { AGENT_TOOL_HEADER } from '@lfd/contracts';
+import { AGENT_TOOL_HEADER } from '@lfd/backoffice-contracts';
+import type { InvitationSentResponse, IssuedLinkResponse } from '@lfd/contracts';
 import type {
   CreatedStaffUserResponse,
-  InvitationSentResponse,
-  IssuedLinkResponse,
   StaffStatusChange,
   StaffUserPayload,
   StaffUserView,
   UpdateStaffUserPayload,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { B2B_API_BASE } from '../../api/api-config';
 

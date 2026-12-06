@@ -1,4 +1,7 @@
-import type { SaleReferenceDecisionKind, SaleReferenceDecisionView } from '@lfd/contracts';
+import type {
+  SaleReferenceDecisionKind,
+  SaleReferenceDecisionView,
+} from '@lfd/backoffice-contracts';
 
 const KIND_LABELS: Readonly<Record<SaleReferenceDecisionKind, string>> = {
   mercuriale: 'Mercuriale',

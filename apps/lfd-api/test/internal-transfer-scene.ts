@@ -6,7 +6,8 @@
  * `internal-transfer.e2e-spec.ts` au lot T3, pour que les bacs du transfert
  * aient leur propre suite.
  */
-import type { DeclaredTransferBinsView, GpsPoint } from "@lfd/contracts";
+import type { GpsPoint } from "@lfd/contracts";
+import type { DeclaredTransferBinsView } from "@lfd/backoffice-contracts";
 
 import { RoadTravelTimeReader } from "../src/delivery/channels/commerce/index.js";
 import { jsonBody, type E2eContext } from "./e2e-harness.js";

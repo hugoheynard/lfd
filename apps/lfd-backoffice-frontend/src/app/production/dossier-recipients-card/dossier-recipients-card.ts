@@ -7,7 +7,7 @@ import {
   type OnInit,
   signal,
 } from '@angular/core';
-import type { DossierRecipientView, DossierStaffCandidateView } from '@lfd/contracts';
+import type { DossierRecipientView, DossierStaffCandidateView } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldBadgeComponent,

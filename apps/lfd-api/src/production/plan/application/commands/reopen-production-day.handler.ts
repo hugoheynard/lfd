@@ -1,4 +1,4 @@
-import type { ProductionPlanReopening } from "@lfd/contracts";
+import type { ProductionPlanReopening } from "@lfd/backoffice-contracts";
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";

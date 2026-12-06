@@ -1,14 +1,12 @@
 import { Buffer } from "node:buffer";
 import { randomUUID } from "node:crypto";
 
+import type { AdminOrderView, OpenedPackingContainer, PackingSheet } from "@lfd/contracts";
 import type {
-  AdminOrderView,
   DaySupervisionView,
-  OpenedPackingContainer,
-  PackingSheet,
   ProductionForecastView,
   ProductionWorksheetView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { htMillicentsOf } from "@lfd/pim-contracts";
 
 import { pdfPages } from "../src/platform/pdf/__tests__/pdf-text.js";

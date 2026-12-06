@@ -17,7 +17,7 @@ import type {
   SavedResupplyTemplateResponse,
   SiteResuppliesView,
   SiteResupplyDraftView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import type request from "supertest";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";

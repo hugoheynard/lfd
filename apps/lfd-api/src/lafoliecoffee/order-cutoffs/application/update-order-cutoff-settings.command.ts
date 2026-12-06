@@ -1,4 +1,4 @@
-import type { OrderCutoffSettingsPatch } from "@lfd/contracts";
+import type { OrderCutoffSettingsPatch } from "@lfd/backoffice-contracts";
 
 /**
  * Autoriser ou non les commandes pour le jour même. Acte **staff** :

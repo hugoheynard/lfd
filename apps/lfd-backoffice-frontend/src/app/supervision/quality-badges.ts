@@ -4,7 +4,7 @@ import type {
   QualityOrderStatus,
   QualityTargetPayload,
   QualityVerdictCode,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import type { FoldBadgeVariant } from 'fold-ng';
 
 /**

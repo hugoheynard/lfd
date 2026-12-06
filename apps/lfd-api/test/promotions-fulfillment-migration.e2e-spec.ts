@@ -16,7 +16,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import type { CreatedPickupResponse, PromotionTermsPayload, PromotionView } from "@lfd/contracts";
+import type { CreatedPickupResponse } from "@lfd/contracts";
+import type { PromotionTermsPayload, PromotionView } from "@lfd/backoffice-contracts";
 
 import { PricingMaterialsCache } from "../src/lafoliecoffee/pricing/infrastructure/pricing-materials.cache.js";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";

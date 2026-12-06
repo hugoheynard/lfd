@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import type { ShopTillOrdersReportView } from '@lfd/contracts';
+import type { ShopTillOrdersReportView } from '@lfd/backoffice-contracts';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ShopTillOrdersService } from '../shop-till-orders.service';

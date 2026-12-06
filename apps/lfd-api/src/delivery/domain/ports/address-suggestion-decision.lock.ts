@@ -1,4 +1,4 @@
-import type { AddressPointKind } from "@lfd/contracts";
+import type { AddressPointKind } from "@lfd/backoffice-contracts";
 
 /**
  * **Le verrou des décisions sur une suggestion** (adresse, sorte de point).

@@ -4,7 +4,7 @@ import type {
   PendingStopDecisionsView,
   PendingStopDecisionView,
   StaffPermission,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { By } from '@angular/platform-browser';
 import { FoldListboxComponent } from 'fold-ng';
 import { describe, expect, it } from 'vitest';

@@ -5,7 +5,7 @@
  * Découpé de `collection-batches.e2e-spec.ts` le 2026-10-23 ; scène commune
  * dans `collection-batch-scene.ts`.
  */
-import type { CollectionPreviewView } from "@lfd/contracts";
+import type { CollectionPreviewView } from "@lfd/backoffice-contracts";
 import { cycleAt } from "../src/lafoliecoffee/accounting/domain/services/billing-cycle.js";
 import { daysAgo, jsonBody } from "./e2e-harness.js";
 import {

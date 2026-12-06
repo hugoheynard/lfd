@@ -7,7 +7,7 @@
  * arrêt chargé n'est jamais déplacé, un départ sans GPS renvoie au réglage, et
  * les droits sont ceux de la composition (L7-C7).
  */
-import type { StaffRole } from "@lfd/contracts";
+import type { StaffRole } from "@lfd/backoffice-contracts";
 import type { Response } from "supertest";
 
 import { bootstrapE2e, jsonBody, serviceDay, type E2eContext } from "./e2e-harness.js";

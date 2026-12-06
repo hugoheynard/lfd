@@ -1,4 +1,4 @@
-import type { StaffNoticeAudiencesView } from "@lfd/contracts";
+import type { StaffNoticeAudiencesView } from "@lfd/backoffice-contracts";
 
 import { DirectUnitOfWork } from "../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { RecordingJournal } from "../../../../platform/journal/__tests__/recording-journal.js";

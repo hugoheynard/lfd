@@ -1,4 +1,8 @@
-import type { DayOrderMixRow, DayOrderMixView, OrderAudienceCounts } from '@lfd/contracts';
+import type {
+  DayOrderMixRow,
+  DayOrderMixView,
+  OrderAudienceCounts,
+} from '@lfd/backoffice-contracts';
 
 /** Une ligne du tableau J+1, avec ses deux points de comparaison. */
 export interface OrderMixTableRow {

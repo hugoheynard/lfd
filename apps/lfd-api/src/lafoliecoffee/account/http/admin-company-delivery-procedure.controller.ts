@@ -1,7 +1,4 @@
 import {
-  type AddressDoorstepRulePayload,
-  addressDoorstepRulePayloadSchema,
-  type AddressDoorstepRuleView,
   type CreatedDeliveryStepResponse,
   type DeliveryProcedureOrderPayload,
   deliveryProcedureOrderPayloadSchema,
@@ -11,6 +8,11 @@ import {
   type DeliveryStepRevisionFields,
   deliveryStepRevisionFieldsSchema,
 } from "@lfd/contracts";
+import {
+  type AddressDoorstepRulePayload,
+  addressDoorstepRulePayloadSchema,
+  type AddressDoorstepRuleView,
+} from "@lfd/backoffice-contracts";
 import {
   Body,
   Controller,

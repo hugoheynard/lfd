@@ -3,7 +3,7 @@ import {
   resupplyServiceDaySchema,
   type SendReserveToShopPayload,
   sendReserveToShopSchema,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Param, Post, UseGuards } from "@nestjs/common";
 import { CommandBus } from "@nestjs/cqrs";
 

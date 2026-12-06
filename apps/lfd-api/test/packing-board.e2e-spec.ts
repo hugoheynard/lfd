@@ -15,9 +15,9 @@ import { randomUUID } from "node:crypto";
 import type {
   OpenedPackingContainer,
   PackingSheet as PackingSheetView,
-  ProductionDayStatus,
   ProductionPackingView,
 } from "@lfd/contracts";
+import type { ProductionDayStatus } from "@lfd/backoffice-contracts";
 
 import { settleCardPayments } from "./card-payments.js";
 import { binTypeId, loadBin } from "./delivery-loading-scene.js";

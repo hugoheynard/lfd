@@ -1,4 +1,4 @@
-import { PRODUCTION_GROUPINGS, type ProductionGrouping } from "@lfd/contracts";
+import { PRODUCTION_GROUPINGS, type ProductionGrouping } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../../platform/database/prisma.service.js";

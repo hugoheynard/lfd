@@ -1,4 +1,4 @@
-import type { OrderAwaitingPaymentView } from "@lfd/contracts";
+import type { OrderAwaitingPaymentView } from "@lfd/backoffice-contracts";
 import { Controller, Get, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

@@ -1,8 +1,5 @@
-import {
-  instantToLocal,
-  type CartSuggestionView,
-  type StaffSuggestionPreviewView,
-} from "@lfd/contracts";
+import { instantToLocal, type CartSuggestionView } from "@lfd/contracts";
+import { type StaffSuggestionPreviewView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { Clock } from "../../../../platform/time/clock.js";

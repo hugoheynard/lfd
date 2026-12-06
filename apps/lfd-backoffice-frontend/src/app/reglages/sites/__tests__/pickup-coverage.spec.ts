@@ -1,4 +1,4 @@
-import type { SiteView } from '@lfd/contracts';
+import type { SiteView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { pickupGaps } from '../pickup-coverage';

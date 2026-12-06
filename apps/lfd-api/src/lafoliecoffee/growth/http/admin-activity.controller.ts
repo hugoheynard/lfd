@@ -1,7 +1,11 @@
 import { Controller, Get, Query } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 
-import { activityQuerySchema, type ActivityPageView, type ActivityQuery } from "@lfd/contracts";
+import {
+  activityQuerySchema,
+  type ActivityPageView,
+  type ActivityQuery,
+} from "@lfd/backoffice-contracts";
 
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";

@@ -6,8 +6,8 @@ import type {
   PickupDiscountProductRule,
   PickupDiscounts,
   PickupDiscountScope,
-  PublishedCatalogView,
 } from '@lfd/contracts';
+import type { PublishedCatalogView } from '@lfd/backoffice-contracts';
 import { pickupDiscountHasRules } from '@lfd/contracts';
 import { formatAdjustmentValue } from '@lfd/b2b-ui/pricing';
 

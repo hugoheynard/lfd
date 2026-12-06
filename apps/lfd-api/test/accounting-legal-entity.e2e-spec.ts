@@ -15,7 +15,8 @@
  * Une seule frontière doublée : le verifier staff. Tout le reste est réel — le
  * SQL, les contraintes, le filtre d'erreurs, la résolution d'accès.
  */
-import { instantToLocal, type BillingCycleView, type LegalEntityView } from "@lfd/contracts";
+import { instantToLocal, type LegalEntityView } from "@lfd/contracts";
+import { type BillingCycleView } from "@lfd/backoffice-contracts";
 
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { bootstrapE2e, daysAgo, jsonBody, type E2eContext } from "./e2e-harness.js";

@@ -7,10 +7,12 @@ import {
   type CatalogItemView,
   type DeliveredSupplementPreviewView,
   type ProposeDeliveredSupplementPayload,
-  type SaveSupplementDraftPayload,
-  type SupplementDraftPayload,
   type SupplementLinesPayload,
 } from '@lfd/contracts';
+import {
+  type SaveSupplementDraftPayload,
+  type SupplementDraftPayload,
+} from '@lfd/backoffice-contracts';
 import {
   FoldComboboxComponent,
   FoldInputComponent,

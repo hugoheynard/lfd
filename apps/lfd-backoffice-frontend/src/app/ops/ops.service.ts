@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
-import type { DeadLettersView } from '@lfd/contracts';
+import type { DeadLettersView } from '@lfd/backoffice-contracts';
 import type {
   CacheMetricsReport,
   CapabilitiesReport,

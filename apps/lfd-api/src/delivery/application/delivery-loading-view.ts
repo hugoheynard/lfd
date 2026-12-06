@@ -6,7 +6,7 @@ import type {
   DeliveryLoadingRoundView,
   DeliveryLoadingStopView,
   DeliveryOrderBinsView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import type { DeliveryOrderFacts } from "../channels/commerce/index.js";
 import { loadingStateOf, type StopLoadingState } from "../domain/entities/departure-readiness.js";

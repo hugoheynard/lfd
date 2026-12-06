@@ -1,6 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import type { CreateEventPayload, EventSummaryView, StaffPermission } from '@lfd/contracts';
+import type {
+  CreateEventPayload,
+  EventSummaryView,
+  StaffPermission,
+} from '@lfd/backoffice-contracts';
 import { describe, expect, it, vi, type MockInstance } from 'vitest';
 
 import { PermissionsStore } from '../../auth/permissions.store';

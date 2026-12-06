@@ -3,7 +3,7 @@ import {
   statementPeriodSchema,
   type CycleStatementView,
   type StatementCyclesView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { Controller, Get, Header, Param, Query, Res } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 import { contentDispositionAttachment, sanitiseFileName } from "@lfd/storage";

@@ -13,7 +13,7 @@
  * Le jour du comptoir est celui de l'horloge : gelée le jour de service de la
  * scène, à midi — laissée à aujourd'hui pour « un autre jour ».
  */
-import type { CounterIncompleteHandoverView } from "@lfd/contracts";
+import type { CounterIncompleteHandoverView } from "@lfd/backoffice-contracts";
 import { localToInstant } from "@lfd/contracts";
 import type request from "supertest";
 

@@ -2,13 +2,13 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
+import type { ProductionPackingView } from '@lfd/contracts';
 import type {
   EnterPackedResupplyLine,
   PackingFoundBody,
   PackingProblemBody,
   PackingResuppliesView,
-  ProductionPackingView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import { B2B_API_BASE } from '../api/api-config';
 import { intentOptions } from '../shared/gesture-intents';

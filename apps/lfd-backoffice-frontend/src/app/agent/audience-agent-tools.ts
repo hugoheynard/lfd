@@ -7,7 +7,7 @@ import {
   type AudienceDimension,
   type AudiencePeriod,
   type AudiencesView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 
 import {
   anonymityHelp,

@@ -3,7 +3,7 @@ import {
   type DeliverySimulationPayload,
   SIMULATION_MAX_STOP_MINUTES,
   SIMULATION_MIN_STOP_MINUTES,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { Clock } from "../../../platform/time/clock.js";

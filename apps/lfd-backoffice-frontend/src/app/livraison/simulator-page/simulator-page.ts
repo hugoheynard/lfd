@@ -1,5 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import type { DeliverySimulationFromDayView, VehicleView, VehiclesView } from '@lfd/contracts';
+import type {
+  DeliverySimulationFromDayView,
+  VehicleView,
+  VehiclesView,
+} from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldBadgeComponent,

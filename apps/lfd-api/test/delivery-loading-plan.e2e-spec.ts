@@ -4,7 +4,8 @@
  * partagé en haut de la pile du premier arrêt, les bacs annulés exclus, le
  * volume face au véhicule, le plan vide lisible, et le droit `delivery_loading`.
  */
-import type { CreatedIdResponse, DeliveryLoadingPlanView, StaffRole } from "@lfd/contracts";
+import type { CreatedIdResponse } from "@lfd/contracts";
+import type { DeliveryLoadingPlanView, StaffRole } from "@lfd/backoffice-contracts";
 
 import { bootstrapE2e, jsonBody, serviceDay, type E2eContext } from "./e2e-harness.js";
 import {

@@ -1,4 +1,4 @@
-import type { MailRecipientSearchView } from "@lfd/contracts";
+import type { MailRecipientSearchView } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
 import { Clock } from "../../../../platform/time/clock.js";

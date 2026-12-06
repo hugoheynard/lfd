@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import type { OrderCutoffSettingsPatch, OrderCutoffSettingsView } from '@lfd/contracts';
+import type { OrderCutoffSettingsPatch, OrderCutoffSettingsView } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,

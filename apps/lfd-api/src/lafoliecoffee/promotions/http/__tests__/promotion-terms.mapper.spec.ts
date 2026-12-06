@@ -1,4 +1,4 @@
-import { promotionTermsPayloadSchema, type PromotionTermsPayload } from "@lfd/contracts";
+import { promotionTermsPayloadSchema, type PromotionTermsPayload } from "@lfd/backoffice-contracts";
 
 import {
   PromotionAudienceDuplicateCompanyError,

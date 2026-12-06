@@ -16,7 +16,7 @@
  * des commandes — et tire les trois papiers d'une démo, pour que le stockage ait
  * quelque chose à rendre.
  */
-import type { DevScenarioResetReport } from "@lfd/contracts";
+import type { DevScenarioResetReport } from "@lfd/backoffice-contracts";
 
 import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { ADMIN_VERIFIER_OVERRIDE, admin } from "./delivery-rounds-scene.js";

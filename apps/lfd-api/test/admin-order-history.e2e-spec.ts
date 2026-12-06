@@ -8,7 +8,7 @@ import { randomUUID } from "node:crypto";
  * d'une AUTRE commande du même client n'y entre pas, l'ordre, le 404 et la
  * porte `b2b_orders:read`.
  */
-import type { ActivityEventView, RoleGrant } from "@lfd/contracts";
+import type { ActivityEventView, RoleGrant } from "@lfd/backoffice-contracts";
 import type request from "supertest";
 
 import { CardProviders } from "../src/payment/card/domain/ports/card-providers.js";

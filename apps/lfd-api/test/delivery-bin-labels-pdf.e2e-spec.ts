@@ -11,7 +11,7 @@
  */
 import { Buffer } from "node:buffer";
 
-import type { RoleGrant } from "@lfd/contracts";
+import type { RoleGrant } from "@lfd/backoffice-contracts";
 import type request from "supertest";
 
 import { RoadTravelTimeReader } from "../src/delivery/channels/commerce/index.js";

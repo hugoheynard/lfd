@@ -1,4 +1,4 @@
-import type { ShopTillOrdersDay } from "@lfd/contracts";
+import type { ShopTillOrdersDay } from "@lfd/backoffice-contracts";
 
 import { dayNumberOf } from "../made-to-order/made-to-order-period.js";
 import { ShopTillOrdersReportPeriodError } from "../errors/shop-till-orders-report-errors.js";

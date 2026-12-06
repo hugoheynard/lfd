@@ -1,4 +1,5 @@
-import type { OrderClientele, OrderRevisionChange, ReplacedCompositionView } from "@lfd/contracts";
+import type { OrderClientele, OrderRevisionChange } from "@lfd/contracts";
+import type { ReplacedCompositionView } from "@lfd/backoffice-contracts";
 
 /**
  * Une modification telle que l'historique la garde (`public.order_revision`).

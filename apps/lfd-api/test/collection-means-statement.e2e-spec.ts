@@ -11,7 +11,7 @@
  * même dette que les mandats de la scène. Aucune date absolue : tout se
  * compte depuis la clôture que la scène calcule.
  */
-import type { CollectionPreviewView } from "@lfd/contracts";
+import type { CollectionPreviewView } from "@lfd/backoffice-contracts";
 import { jsonBody } from "./e2e-harness.js";
 import {
   BASE,

@@ -9,7 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import type { SiteColorsPayload, SiteRolesPayload, SiteView } from '@lfd/contracts';
+import type { SiteColorsPayload, SiteRolesPayload, SiteView } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldBadgeComponent,

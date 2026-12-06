@@ -7,7 +7,7 @@ import type {
   DeliveryLoadingRoundView,
   LoadDeliveryBinPayload,
   StaffPermission,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { PermissionsStore } from '../../auth/permissions.store';

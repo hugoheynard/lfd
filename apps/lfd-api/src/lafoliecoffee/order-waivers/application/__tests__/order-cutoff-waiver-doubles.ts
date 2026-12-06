@@ -1,4 +1,4 @@
-import type { OrderCutoffWaiverPayload, OrderCutoffWaiverView } from "@lfd/contracts";
+import type { OrderCutoffWaiverPayload, OrderCutoffWaiverView } from "@lfd/backoffice-contracts";
 
 import {
   OpenWaiverAlreadyExistsError,

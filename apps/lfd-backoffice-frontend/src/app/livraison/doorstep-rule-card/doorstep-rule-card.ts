@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import type { DoorstepRule, DoorstepSettingsView } from '@lfd/contracts';
+import type { DoorstepRule, DoorstepSettingsView } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,

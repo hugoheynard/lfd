@@ -5,7 +5,7 @@ import type {
   CreateResupplyTemplatePayload,
   ResupplyTemplateView,
   SavedResupplyTemplateResponse,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { firstValueFrom } from 'rxjs';
 
 import { B2B_API_BASE } from '../../api/api-config';

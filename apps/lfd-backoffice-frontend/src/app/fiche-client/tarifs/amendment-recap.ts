@@ -1,8 +1,5 @@
-import type {
-  GeneralDiscountView,
-  MercurialeAmendmentPreviewView,
-  PromotionView,
-} from '@lfd/contracts';
+import type { GeneralDiscountView, MercurialeAmendmentPreviewView } from '@lfd/contracts';
+import type { PromotionView } from '@lfd/backoffice-contracts';
 import { formatEuros } from '@lfd/catalog-ui';
 
 import {

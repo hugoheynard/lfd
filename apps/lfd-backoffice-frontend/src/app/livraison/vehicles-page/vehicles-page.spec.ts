@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import type { DeliveryZoneView, StaffPermission, VehicleView } from '@lfd/contracts';
+import type { DeliveryZoneView } from '@lfd/contracts';
+import type { StaffPermission, VehicleView } from '@lfd/backoffice-contracts';
 import { FoldPanelHostService } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 

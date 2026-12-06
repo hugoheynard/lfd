@@ -1,4 +1,4 @@
-import type { StaffNotificationsSummary } from "@lfd/contracts";
+import type { StaffNotificationsSummary } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { StaffAuthorDirectory } from "../../../directory/domain/staff-author-directory.js";

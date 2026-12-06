@@ -1,4 +1,4 @@
-import type { InvoicePaymentDeclarationState } from "@lfd/contracts";
+import type { InvoicePaymentDeclarationState } from "@lfd/backoffice-contracts";
 
 /** Un geste « impayée / payée » du staff sur une pièce. */
 export interface InvoicePaymentDeclaration {

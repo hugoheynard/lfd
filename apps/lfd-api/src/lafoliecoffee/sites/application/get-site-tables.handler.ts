@@ -1,4 +1,4 @@
-import type { SiteTablesView } from "@lfd/contracts";
+import type { SiteTablesView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { PickupAddressNotFoundError } from "../../pickup-addresses/domain/pickup-errors.js";

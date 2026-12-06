@@ -15,11 +15,8 @@
  */
 import { randomUUID } from "node:crypto";
 
-import type {
-  FulfillmentDayView,
-  PlaceShopOrderPayload,
-  ResupplyReceiptView,
-} from "@lfd/contracts";
+import type { FulfillmentDayView, PlaceShopOrderPayload } from "@lfd/contracts";
+import type { ResupplyReceiptView } from "@lfd/backoffice-contracts";
 import { instantToLocal, localToInstant } from "@lfd/contracts";
 
 import { placeShopOrderSeeingTotal, type Unseen } from "./seen-total-shop-command.js";

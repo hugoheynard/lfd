@@ -1,4 +1,4 @@
-import type { AdminOrderEstimateAmountsView } from '@lfd/contracts';
+import type { AdminOrderEstimateAmountsView } from '@lfd/backoffice-contracts';
 import { formatCents } from '@lfd/b2b-ui/order';
 
 /**

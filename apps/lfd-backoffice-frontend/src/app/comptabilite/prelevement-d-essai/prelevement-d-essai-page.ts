@@ -5,7 +5,7 @@ import {
   type CollectionTestDebtorsView,
   type CollectionTestStatusView,
   type CollectionTestView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,

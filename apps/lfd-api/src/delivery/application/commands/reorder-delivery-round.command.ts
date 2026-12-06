@@ -1,4 +1,4 @@
-import type { ReorderDeliveryRoundPayload } from "@lfd/contracts";
+import type { ReorderDeliveryRoundPayload } from "@lfd/backoffice-contracts";
 
 export class ReorderDeliveryRoundCommand {
   constructor(

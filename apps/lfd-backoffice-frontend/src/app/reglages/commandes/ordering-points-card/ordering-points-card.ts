@@ -8,12 +8,12 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { pickupOpenTo } from '@lfd/contracts';
 import {
-  pickupOpenTo,
   type CounterSettingsView,
   type CounterSiteSettingsView,
   type SiteView,
-} from '@lfd/contracts';
+} from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldBadgeComponent,

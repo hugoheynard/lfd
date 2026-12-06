@@ -3,7 +3,7 @@ import type {
   RecoveryReactionByWeek,
   RecoveryReactionSeries,
   RecoveryReactionStat,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { weekStart } from "./growth-stats.js";
 import { normalizeReason, REASONS } from "./termination-taxonomy.js";

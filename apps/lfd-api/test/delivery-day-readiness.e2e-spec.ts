@@ -11,7 +11,8 @@
  * CA6b : un vrai retirage publie `production.day_retaken` avec les commandes
  * absorbées ; l'abonné du retirage les ajoute et sonne le seul delta.
  */
-import { instantToLocal, type DeliveryDayReadinessView } from "@lfd/contracts";
+import { instantToLocal } from "@lfd/contracts";
+import { type DeliveryDayReadinessView } from "@lfd/backoffice-contracts";
 
 import { LEARN_ARRESTED_PLAN } from "../src/delivery/application/handlers/learn-arrested-plan.handler.js";
 import { LEARN_RETAKEN_PLAN } from "../src/delivery/application/handlers/learn-retaken-plan.handler.js";

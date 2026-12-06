@@ -9,7 +9,7 @@ import {
   type StaffOverride,
   type StaffPermission,
   type StaffRole,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 /**
  * **Le rôle qu'une fiche porte, lu en base** — et ce qu'il accorde.

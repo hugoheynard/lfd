@@ -1,10 +1,5 @@
-import type {
-  ContentLocale,
-  ShopCatalogueView,
-  ShopItemView,
-  VitrineCatalogueView,
-  VitrineItemView,
-} from "@lfd/contracts";
+import type { ContentLocale, ShopCatalogueView, ShopItemView } from "@lfd/contracts";
+import type { VitrineCatalogueView, VitrineItemView } from "@lfd/backoffice-contracts";
 
 import type { VitrineContents } from "../vitrine-contents.js";
 import { vitrineItemOf, type VitrineItemContext } from "./vitrine-item.js";

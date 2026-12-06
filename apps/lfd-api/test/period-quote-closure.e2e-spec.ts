@@ -16,13 +16,13 @@
  * Aucune date absolue comparée à l'horloge : le mois est le précédent du jour
  * du test, l'horloge est celle de la scène.
  */
+import { CHORUS_ROUTING_ERRORS } from "@lfd/contracts";
 import {
-  CHORUS_ROUTING_ERRORS,
   type CycleStatementView,
   type InvoiceDossierView,
   type MonthlyInvoiceReportView,
   type MonthlyInvoicesView,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { invoicingMomentOf } from "../src/lafoliecoffee/accounting/domain/services/invoicing-closures.js";
 import { CustomerRole } from "../src/platform/database/client/client.js";

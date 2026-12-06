@@ -1,4 +1,7 @@
-import type { ProductionGroupingEntryView, ProductionGroupingView } from '@lfd/contracts';
+import type {
+  ProductionGroupingEntryView,
+  ProductionGroupingView,
+} from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { distinctBySku, servedGroups, UNGROUPED_KEY } from './served-groups';

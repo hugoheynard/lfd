@@ -1,4 +1,4 @@
-import type { DayOrderMixView } from '@lfd/contracts';
+import type { DayOrderMixView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { deltaLabel, orderMixRows } from '../order-mix-rows';
