@@ -1,7 +1,7 @@
 import type {
   CustomerCancellationReasonCode,
   CustomerCancellationRefusal,
-} from '@lfd/contracts/shop-values';
+} from '@lfd/shop-contracts/shop-values';
 
 import type { LocaleCode } from '../../client-locale.service';
 

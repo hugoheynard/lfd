@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
-import type { FulfillmentWindow, PlannerView } from '@lfd/contracts';
+import type { FulfillmentWindow } from '@lfd/contracts';
+import type { PlannerView } from '@lfd/shop-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 
 import { OrderContextStore } from '../order-context.store';

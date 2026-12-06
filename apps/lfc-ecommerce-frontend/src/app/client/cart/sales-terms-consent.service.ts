@@ -1,7 +1,7 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import type { SalesTermsDocument } from '@lfd/contracts/content-values';
 // Types seulement : rien du baril n'entre au démarrage (budget `cloudflare`).
-import type { AcceptedSalesTerms } from '@lfd/contracts/shop-values';
+import type { AcceptedSalesTerms } from '@lfd/shop-contracts/shop-values';
 
 import { ClientAudience } from '../client-audience.service';
 import { ClientLegalDocuments } from '../client-legal-documents.service';

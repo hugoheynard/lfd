@@ -2,13 +2,15 @@ import type {
   BillingAddressPayload,
   FulfillmentMethod,
   FulfillmentWindow,
+  ShopQuotePayload,
+} from '@lfd/contracts';
+import type {
   PlannedColumnStatus,
   PlannedColumnView,
   PlannedLineCheckView,
   PlannedRoutingView,
   PlannerView,
-  ShopQuotePayload,
-} from '@lfd/contracts';
+} from '@lfd/shop-contracts';
 
 import type { ServiceChoice } from '../order-context.store';
 

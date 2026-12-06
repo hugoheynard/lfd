@@ -3,7 +3,7 @@ import {
   CUSTOMER_CANCEL_CODE_PREFIX,
   type CustomerCancellationRefusal,
   type OrderCancellability,
-} from '@lfd/contracts/shop-values';
+} from '@lfd/shop-contracts/shop-values';
 
 import type { LocaleCode } from '../client-locale.service';
 import { fill } from '../copy/client-copy.service';

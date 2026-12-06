@@ -1,7 +1,7 @@
 // Types seulement depuis le baril ; les VALEURS viennent de l'entrée sans zod
 // (budget `cloudflare` : une valeur du baril au démarrage embarque zod).
 import type { SocietyConsentAnswer } from '@lfd/contracts';
-import { MARKETING_CONSENT_TEXT_VERSIONS } from '@lfd/contracts/shop-values';
+import { MARKETING_CONSENT_TEXT_VERSIONS } from '@lfd/shop-contracts/shop-values';
 
 import type { LocaleCode } from '../client-locale.service';
 import type { MarketingConsentCopy } from '../copy/screens/marketing-consent.copy';

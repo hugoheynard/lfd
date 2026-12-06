@@ -1,5 +1,5 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import type { CompanyOrderSummaryView } from '@lfd/contracts';
+import type { CompanyOrderSummaryView } from '@lfd/shop-contracts';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { NO_DAYS } from '../client-order-history.service';

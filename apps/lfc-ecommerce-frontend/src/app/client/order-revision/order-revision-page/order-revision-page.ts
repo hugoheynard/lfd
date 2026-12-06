@@ -22,7 +22,7 @@ import {
   ORDER_TOTAL_CHANGED,
   type OrderRevisionCardRefusal,
   type OrderRevisionQuoteSettlement,
-} from '@lfd/contracts/shop-values';
+} from '@lfd/shop-contracts/shop-values';
 import {
   FoldButtonComponent,
   FoldButtonIconComponent,

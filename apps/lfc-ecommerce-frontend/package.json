@@ -37,6 +37,7 @@
     "@capacitor/ios": "catalog:",
     "@lfd/b2b-ui": "workspace:*",
     "@lfd/contracts": "workspace:*",
+    "@lfd/shop-contracts": "workspace:*",
     "@lfd/endpoints": "workspace:*",
     "@lfd/front-ops": "workspace:*",
     "@lfd/money": "workspace:*",

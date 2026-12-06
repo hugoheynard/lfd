@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import type { LoginMethodsView } from '@lfd/contracts';
+import type { LoginMethodsView } from '@lfd/shop-contracts';
 import {
   FOLD_INLINE_CONFIRM_DEFAULT_LABELS,
   FOLD_INLINE_CONFIRM_LABELS,

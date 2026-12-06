@@ -2,11 +2,8 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import type {
-  CompanyView,
-  ProductSuggestionView as ShopSuggestion,
-  ShopItemView,
-} from '@lfd/contracts';
+import type { CompanyView, ShopItemView } from '@lfd/contracts';
+import type { ProductSuggestionView as ShopSuggestion } from '@lfd/shop-contracts';
 
 import { ClientCompany } from '../../client-company.service';
 import { FR } from '../../copy/fr';

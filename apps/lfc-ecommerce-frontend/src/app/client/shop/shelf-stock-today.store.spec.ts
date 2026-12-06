@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import type { ShelfStockTodayView } from '@lfd/contracts';
+import type { ShelfStockTodayView } from '@lfd/shop-contracts';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
 

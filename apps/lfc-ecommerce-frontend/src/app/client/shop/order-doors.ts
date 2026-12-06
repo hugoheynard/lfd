@@ -3,7 +3,7 @@ import { instantToLocal, type PublicPickupSlot } from '@lfd/contracts';
 // Par le sous-chemin `shop-values`, sans zod : la même règle que le serveur
 // applique au refus, et un sous-chemin qui reste léger si ce module (lazy
 // aujourd'hui) devenait un jour initial (budget `cloudflare`).
-import { deliveryOpenTo } from '@lfd/contracts/shop-values';
+import { deliveryOpenTo } from '@lfd/shop-contracts/shop-values';
 import { FoldPanelHostService } from 'fold-ng';
 
 import { ClientAudience } from '../client-audience.service';

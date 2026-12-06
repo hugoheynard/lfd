@@ -1,12 +1,11 @@
 import type {
   BudgetCommitmentView,
-  CompanyOrderAuthorView,
-  CompanyOrderSiteView,
   CustomerOrderView,
   CartAdjustment,
   FulfillmentWindow,
 } from '@lfd/contracts';
-import { isSettled } from '@lfd/contracts/shop-values';
+import type { CompanyOrderAuthorView, CompanyOrderSiteView } from '@lfd/shop-contracts';
+import { isSettled } from '@lfd/shop-contracts/shop-values';
 
 import { formatWindow } from '../format-hour';
 import { discountLinesOf, type HistoryDiscountLine } from './order-discount-lines';

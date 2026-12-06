@@ -3,7 +3,8 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import type { FulfillmentWindow, PlannerView, ShopItemView } from '@lfd/contracts';
+import type { FulfillmentWindow, ShopItemView } from '@lfd/contracts';
+import type { PlannerView } from '@lfd/shop-contracts';
 
 import { plannerCopy } from '../../copy/screens/planner.copy';
 import { OrderContextStore, type ServiceChoice } from '../../order-context.store';

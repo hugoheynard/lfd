@@ -5,7 +5,7 @@ import {
   DEFAULT_ORDER_OPENING,
   ordersOpenTo,
   type PublicOrderOpeningView,
-} from '@lfd/contracts/shop-values';
+} from '@lfd/shop-contracts/shop-values';
 import { firstValueFrom } from 'rxjs';
 
 import { AUTH_CONFIG } from '../../auth/auth.config';

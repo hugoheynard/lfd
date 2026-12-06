@@ -1,14 +1,13 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
+import type { MyShopQuoteView, ShopQuotePayload } from '@lfd/contracts';
 import type {
-  MyShopQuoteView,
   OpenPlannedColumnPayload,
   PlannedColumnOpened,
   PlannedColumnWritten,
   PlannerView,
   PutPlannedColumnPayload,
-  ShopQuotePayload,
-} from '@lfd/contracts';
+} from '@lfd/shop-contracts';
 import { firstValueFrom, type Observable } from 'rxjs';
 
 import { AUTH_CONFIG } from '../../auth/auth.config';

@@ -1,5 +1,5 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import type { OrderCancellability } from '@lfd/contracts/shop-values';
+import type { OrderCancellability } from '@lfd/shop-contracts/shop-values';
 import { FoldPanelHostService } from 'fold-ng';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 

@@ -1,15 +1,13 @@
 import type { HttpClient } from '@angular/common/http';
+import type { CartSuggestionsPayload, CartSuggestionView, ShopItemView } from '@lfd/contracts';
 import type {
-  CartSuggestionsPayload,
-  CartSuggestionView,
   HomeSuggestionsPayload,
   HomeSuggestionView,
   ProductSuggestionsPayload,
   ProductSuggestionView,
-  ShopItemView,
   UsualSuggestionsPayload,
   UsualSuggestionView,
-} from '@lfd/contracts';
+} from '@lfd/shop-contracts';
 import { firstValueFrom, type Observable } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
 

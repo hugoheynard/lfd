@@ -1,4 +1,4 @@
-import type { SuggestionReason } from '@lfd/contracts';
+import type { SuggestionReason } from '@lfd/shop-contracts';
 
 import type { AudienceOrigin } from '../audience/product-audience-queue';
 

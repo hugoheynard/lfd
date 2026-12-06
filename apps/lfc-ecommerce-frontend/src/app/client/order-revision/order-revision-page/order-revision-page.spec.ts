@@ -7,7 +7,7 @@ import type {
   OrderRevisionQuoteView,
   AudiencePickupAddressView,
 } from '@lfd/contracts';
-import { ORDER_TOTAL_CHANGED } from '@lfd/contracts/shop-values';
+import { ORDER_TOTAL_CHANGED } from '@lfd/shop-contracts/shop-values';
 import { By } from '@angular/platform-browser';
 import { FoldNumberInputComponent } from 'fold-ng';
 import { of } from 'rxjs';

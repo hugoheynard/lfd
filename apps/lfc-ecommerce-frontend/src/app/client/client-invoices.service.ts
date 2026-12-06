@@ -1,6 +1,7 @@
 import { HttpClient, HttpErrorResponse, HttpHeaders, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import type { IssuedInvoiceView, MyIssuedInvoicesView } from '@lfd/contracts';
+import type { IssuedInvoiceView } from '@lfd/contracts';
+import type { MyIssuedInvoicesView } from '@lfd/shop-contracts';
 import { firstValueFrom } from 'rxjs';
 
 import { AUTH_CONFIG } from '../auth/auth.config';

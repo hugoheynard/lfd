@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import type { LoginMethodsView } from '@lfd/contracts';
+import type { LoginMethodsView } from '@lfd/shop-contracts';
 import { signal, type Type } from '@angular/core';
 import { FoldPanelHostService } from 'fold-ng';
 import { afterEach, vi } from 'vitest';

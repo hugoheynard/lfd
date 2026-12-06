@@ -10,7 +10,7 @@ import {
 import { instantToLocal } from '@lfd/contracts';
 import type { DeliveryAddressView, FulfillmentWindow } from '@lfd/contracts';
 // Sans zod, par le sous-chemin : ce dialogue s'ouvre depuis l'accueil (budget `cloudflare`).
-import { resolveWindowMode } from '@lfd/contracts/shop-values';
+import { resolveWindowMode } from '@lfd/shop-contracts/shop-values';
 import {
   FoldButtonComponent,
   FoldEmptyStateComponent,

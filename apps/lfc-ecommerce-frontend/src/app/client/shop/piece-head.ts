@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { inject, Injectable } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
-import { productUrl, SHOP_PATH } from '@lfd/contracts/product-path';
+import { productUrl, SHOP_PATH } from '@lfd/shop-contracts/product-path';
 import type { ShopItemView } from '@lfd/contracts';
 import { ZONE_CLIENT_FRONT } from '@lfd/endpoints';
 

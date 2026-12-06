@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { PlannedLineCheckView } from '@lfd/contracts';
+import type { PlannedLineCheckView } from '@lfd/shop-contracts';
 import {
   FoldButtonComponent,
   FoldButtonIconComponent,

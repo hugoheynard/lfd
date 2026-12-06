@@ -1,10 +1,7 @@
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
-import type {
-  CompanyOrderListItemView,
-  CompanyOrderSiteView,
-  CustomerOrderView,
-} from '@lfd/contracts';
+import type { CustomerOrderView } from '@lfd/contracts';
+import type { CompanyOrderListItemView, CompanyOrderSiteView } from '@lfd/shop-contracts';
 // Par le sous-chemin sans zod : le compte des commandes est lu par le menu, au démarrage.
 import { PERSONAL_WORKSPACE } from '@lfd/contracts/workspace';
 import { firstValueFrom, type Observable } from 'rxjs';

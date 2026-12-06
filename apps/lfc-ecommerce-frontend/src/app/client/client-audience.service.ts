@@ -4,7 +4,7 @@ import {
   audienceOf,
   type CustomerAudience,
   pickupAnnouncementOf,
-} from '@lfd/contracts/shop-values';
+} from '@lfd/shop-contracts/shop-values';
 
 import { AuthFacade } from '../auth/auth.facade';
 import { ClientContext } from './client-context.service';

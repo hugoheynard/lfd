@@ -9,7 +9,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import type { UsualSuggestionView } from '@lfd/contracts';
+import type { UsualSuggestionView } from '@lfd/shop-contracts';
 // Par le sous-chemin sans zod : l'accueil est au démarrage.
 import { PERSONAL_WORKSPACE } from '@lfd/contracts/workspace';
 import { defer, type Observable } from 'rxjs';

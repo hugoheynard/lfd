@@ -18,7 +18,7 @@ import {
   ORDER_TOTAL_CHANGED,
   SALES_TERMS_OUTDATED,
   SERVICE_DAY_BEFORE_FIRST_ORDERABLE_DAY,
-} from '@lfd/contracts/shop-values';
+} from '@lfd/shop-contracts/shop-values';
 import { httpErrorCode, httpErrorMessage } from '@lfd/endpoints';
 import { unitPriceCents } from '@lfd/money';
 import { firstValueFrom } from 'rxjs';

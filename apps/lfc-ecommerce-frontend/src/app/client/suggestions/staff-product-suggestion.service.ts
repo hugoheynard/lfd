@@ -9,7 +9,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import type { ProductSuggestionView } from '@lfd/contracts';
+import type { ProductSuggestionView } from '@lfd/shop-contracts';
 import { defer, type Observable } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 

@@ -3,7 +3,7 @@ import type {
   PlannedLineCheckView,
   PlannedRoutingView,
   PlannerView,
-} from '@lfd/contracts';
+} from '@lfd/shop-contracts';
 
 /**
  * **Les données de test du planificateur** — une vue telle que `GET /planner`

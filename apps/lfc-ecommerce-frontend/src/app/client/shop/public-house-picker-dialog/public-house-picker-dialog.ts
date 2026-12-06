@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import type { AudiencePickupAddressView } from '@lfd/contracts';
 // Par le sous-chemin sans zod : la même règle que la caisse (budget `cloudflare`).
-import { preselectedPickupId } from '@lfd/contracts/shop-values';
+import { preselectedPickupId } from '@lfd/shop-contracts/shop-values';
 import {
   FoldPanelBodyComponent,
   type FoldPanelDefaults,

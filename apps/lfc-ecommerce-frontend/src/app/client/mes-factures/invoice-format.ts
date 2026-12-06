@@ -1,9 +1,5 @@
-import type {
-  IssuedInvoiceLineView,
-  IssuedInvoiceSummaryView,
-  MyInvoiceSettlementStatus,
-  MyInvoiceSettlementView,
-} from '@lfd/contracts';
+import type { IssuedInvoiceLineView, IssuedInvoiceSummaryView } from '@lfd/contracts';
+import type { MyInvoiceSettlementStatus, MyInvoiceSettlementView } from '@lfd/shop-contracts';
 import type { FoldBadgeVariant } from 'fold-ng';
 
 import type { LocaleCode } from '../client-locale.service';

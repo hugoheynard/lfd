@@ -9,7 +9,7 @@ import {
 } from './client/client-workspace.guard';
 import { ClientShell } from './client/shell/client-shell';
 import { pageTitle } from './client/client-title.strategy';
-import { PRODUCT_SEGMENT } from '@lfd/contracts/product-path';
+import { PRODUCT_SEGMENT } from '@lfd/shop-contracts/product-path';
 import { PIECE_SKU_PARAM } from './client/shop/piece-route';
 import { noProVisitGuard } from './client/shop/pro-visit.guard';
 import { settleGuard } from './client/commande/reglement-page/settle.guard';

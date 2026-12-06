@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import type { UsualSuggestionView } from '@lfd/contracts';
+import type { UsualSuggestionView } from '@lfd/shop-contracts';
 
 import { ClientCopyService } from '../../copy/client-copy.service';
 import { UsualGroupCard, type UsualGroup } from '../usual-group-card/usual-group-card';

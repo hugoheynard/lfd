@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { isPlatformBrowser } from '@angular/common';
 import { inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
-import type { AccessibilityFollowUpView } from '@lfd/contracts';
+import type { AccessibilityFollowUpView } from '@lfd/shop-contracts';
 
 import { AUTH_CONFIG } from '../auth/auth.config';
 

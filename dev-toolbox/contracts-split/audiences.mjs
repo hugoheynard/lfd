@@ -50,6 +50,13 @@ const READERS = [
   { dir: "packages/catalog-ui", tsconfig: "tsconfig.json", audiences: ["shop", "backoffice"] },
 ];
 
+/**
+ * Les paquets d'où un lecteur prend un contrat : `@lfd/contracts` et les deux
+ * paquets d'audience, qui réexportent ses fichiers — le vérificateur suit le
+ * réexport jusqu'au fichier qui déclare.
+ */
+const CONTRACT_PACKAGES = ["@lfd/contracts", "@lfd/shop-contracts", "@lfd/backoffice-contracts"];
+
 const isContractsFile = (fileName) => fileName.startsWith(CONTRACTS_SRC + "/");
 const toRepo = (fileName) => relative(ROOT, fileName);
 
@@ -102,7 +109,9 @@ function declaredFilesReadBy(reader) {
       const spec =
         node.moduleSpecifier ?? (ts.isImportTypeNode(node) ? node.argument?.literal : undefined);
       const fromContracts =
-        spec && ts.isStringLiteral(spec) && spec.text.startsWith("@lfd/contracts");
+        spec &&
+        ts.isStringLiteral(spec) &&
+        CONTRACT_PACKAGES.some((pkg) => spec.text === pkg || spec.text.startsWith(`${pkg}/`));
       // Le point d'entrée lui-même (le baril, `shop-values`…) est lu : un
       // sous-chemin qui ne fait que réexporter doit suivre ceux qui l'importent,
       // même si le vérificateur saute par-dessus pour aller au fichier qui déclare.
@@ -112,6 +121,25 @@ function declaredFilesReadBy(reader) {
         ?.map((d) => realpathSync(d.getSourceFile().fileName))
         .filter(isContractsFile)
         .forEach((f) => entries.add(f));
+      // Un sous-chemin d'un paquet d'audience (`@lfd/shop-contracts/shop-values`)
+      // réexporte le point d'entrée de même nom de `@lfd/contracts` : c'est lui
+      // qui est lu.
+      if (fromContracts && !ts.isImportTypeNode(node)) {
+        const shared = spec.text.replace(
+          /^@lfd\/(shop|backoffice)-contracts\//u,
+          "@lfd/contracts/",
+        );
+        if (shared !== spec.text) {
+          const resolved = ts.resolveModuleName(
+            shared,
+            source.fileName,
+            program.getCompilerOptions(),
+            ts.sys,
+          ).resolvedModule?.resolvedFileName;
+          if (resolved && isContractsFile(realpathSync(resolved)))
+            entries.add(realpathSync(resolved));
+        }
+      }
       if (fromContracts && ts.isImportDeclaration(node)) {
         const bindings = node.importClause?.namedBindings;
         if (bindings && ts.isNamedImports(bindings)) {

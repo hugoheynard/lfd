@@ -1,6 +1,7 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import type { CardCollection, PayLinkView } from '@lfd/contracts';
+import type { CardCollection } from '@lfd/contracts';
+import type { PayLinkView } from '@lfd/shop-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { payLinkCopy } from '../../copy/screens/pay-link.copy';

@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
-import type { MyFavoritesView } from '@lfd/contracts';
+import type { MyFavoritesView } from '@lfd/shop-contracts';
 import { firstValueFrom, type Observable } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
 

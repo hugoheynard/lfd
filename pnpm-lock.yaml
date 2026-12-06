@@ -246,6 +246,9 @@ importers:
       '@lfd/ops-contract':
         specifier: workspace:*
         version: link:../../packages/ops-contract
+      '@lfd/shop-contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts/shop
       '@lfd/storefront-layout':
         specifier: workspace:*
         version: link:../../packages/storefront-layout

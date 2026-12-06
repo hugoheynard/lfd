@@ -1,13 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import type { ShopItemView, ShopQuotePayload } from '@lfd/contracts';
 import type {
   OpenPlannedColumnPayload,
   PlannerView,
   PutPlannedColumnPayload,
-  ShopItemView,
-  ShopQuotePayload,
-} from '@lfd/contracts';
+} from '@lfd/shop-contracts';
 
 import { OrderContextStore, type ServiceChoice } from '../order-context.store';
 import { ShopCatalogue } from '../shop/shop-catalogue.store';

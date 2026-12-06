@@ -1,4 +1,5 @@
-import type { IssuedInvoiceView, MyIssuedInvoiceView } from '@lfd/contracts';
+import type { IssuedInvoiceView } from '@lfd/contracts';
+import type { MyIssuedInvoiceView } from '@lfd/shop-contracts';
 
 /**
  * Des pièces de « Mes factures » pour les specs (E6). Les dates ne sont

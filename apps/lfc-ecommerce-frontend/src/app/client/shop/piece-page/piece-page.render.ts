@@ -22,7 +22,7 @@
  * `<title>` est REMPLACÉ, pas doublé — l'app les réécrit sans en ajouter.
  */
 
-import { productUrl } from '@lfd/contracts/product-path';
+import { productUrl } from '@lfd/shop-contracts/product-path';
 
 import { imageAlt } from '../image-alt';
 

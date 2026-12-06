@@ -8,7 +8,10 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { OrderChangeRequestStatusView, OrderRevisability } from '@lfd/contracts/shop-values';
+import type {
+  OrderChangeRequestStatusView,
+  OrderRevisability,
+} from '@lfd/shop-contracts/shop-values';
 import { FoldButtonComponent } from 'fold-ng';
 
 import { ClientLocale } from '../../client-locale.service';

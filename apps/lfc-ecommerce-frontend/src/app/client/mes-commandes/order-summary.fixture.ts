@@ -2,7 +2,7 @@ import type {
   CompanyOrderSummaryView,
   OrderSummaryBottomView,
   OrderSummaryOrdersPretaxView,
-} from '@lfd/contracts';
+} from '@lfd/shop-contracts';
 
 /** Un bas de facture, en centimes. */
 export const BOTTOM: OrderSummaryBottomView = {

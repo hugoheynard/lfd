@@ -7,7 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { orderDocumentFileName } from '@lfd/contracts/shop-values';
+import { orderDocumentFileName } from '@lfd/shop-contracts/shop-values';
 import {
   FoldButtonComponent,
   FoldElementTitleComponent,

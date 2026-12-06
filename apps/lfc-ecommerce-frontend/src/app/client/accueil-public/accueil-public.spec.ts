@@ -14,7 +14,7 @@ import {
   pickupAnnouncementOf,
   DEFAULT_DELIVERY_AVAILABILITY,
   type DeliveryAvailabilityView,
-} from '@lfd/contracts/shop-values';
+} from '@lfd/shop-contracts/shop-values';
 import { PERSONAL_WORKSPACE } from '@lfd/contracts/workspace';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -32,7 +32,7 @@ import { CartFulfillmentDays } from '../shop/cart-fulfillment-days.service';
 import { ShopCatalogue } from '../shop/shop-catalogue.store';
 import { ShopPriceBasis } from '../shop/shop-price-basis.service';
 import { ShopWarmup } from '../shop/warmup/shop-warmup';
-import type { AudienceContactSettingsView } from '@lfd/contracts/shop-values';
+import type { AudienceContactSettingsView } from '@lfd/shop-contracts/shop-values';
 import { ContactSettingsStore, NO_CONTACT_SETTINGS } from '../shop/contact-settings.store';
 import type { StorefrontPageState } from '../shop/storefront/shop-storefront.store';
 import { ShopStorefront } from '../shop/storefront/shop-storefront.store';

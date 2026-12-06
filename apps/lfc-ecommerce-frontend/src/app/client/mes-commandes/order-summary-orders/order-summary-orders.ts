@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import type { CompanyOrderSummaryView } from '@lfd/contracts';
+import type { CompanyOrderSummaryView } from '@lfd/shop-contracts';
 import {
   FoldDataTableComponent,
   FoldDisclosureComponent,

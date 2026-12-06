@@ -9,11 +9,8 @@ import {
   untracked,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import type {
-  AudiencePickupAddressView,
-  ShopFeaturedItemView,
-  ShopImageView,
-} from '@lfd/contracts';
+import type { AudiencePickupAddressView, ShopImageView } from '@lfd/contracts';
+import type { ShopFeaturedItemView } from '@lfd/shop-contracts';
 import {
   FoldButtonComponent,
   FoldHeroCardComponent,

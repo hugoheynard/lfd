@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import type { LegalDocumentView } from '@lfd/contracts';
-import type { CustomerAudience } from '@lfd/contracts/shop-values';
+import type { CustomerAudience } from '@lfd/shop-contracts/shop-values';
 
 import { AUTH_CONFIG } from '../../auth/auth.config';
 import { ClientAudience } from '../client-audience.service';

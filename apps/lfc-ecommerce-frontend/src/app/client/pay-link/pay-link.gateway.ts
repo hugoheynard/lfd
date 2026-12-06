@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import type { PayLinkIntent, PayLinkView } from '@lfd/contracts';
+import type { PayLinkIntent, PayLinkView } from '@lfd/shop-contracts';
 import { httpErrorCode } from '@lfd/endpoints';
 import { firstValueFrom } from 'rxjs';
 

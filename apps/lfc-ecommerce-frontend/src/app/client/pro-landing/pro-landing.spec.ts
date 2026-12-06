@@ -3,7 +3,8 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import type { AudiencePickupAddressView, CartAdjustment, ShopFeaturedView } from '@lfd/contracts';
+import type { AudiencePickupAddressView, CartAdjustment } from '@lfd/contracts';
+import type { ShopFeaturedView } from '@lfd/shop-contracts';
 import { FoldPanelHostService } from 'fold-ng';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 

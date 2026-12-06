@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import type { UsualSuggestionView } from '@lfd/contracts';
+import type { UsualSuggestionView } from '@lfd/shop-contracts';
 import { FoldIconComponent } from 'fold-ng';
 
 import { ClientCopyService, fill } from '../../copy/client-copy.service';

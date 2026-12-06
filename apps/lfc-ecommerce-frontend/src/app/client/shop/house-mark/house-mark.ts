@@ -1,5 +1,5 @@
 import { computed, Directive, input } from '@angular/core';
-import { HOUSE_MARK_PATH } from '@lfd/contracts/house-mark';
+import { HOUSE_MARK_PATH } from '@lfd/shop-contracts/house-mark';
 
 /**
  * Le logo de la maison — le bonhomme au croissant, sans texte — servi depuis

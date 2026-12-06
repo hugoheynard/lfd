@@ -12,7 +12,7 @@ import {
   CUSTOMER_CANCELLATION_REASON_CODES,
   CUSTOMER_CANCELLATION_REASON_MAX_LENGTH,
   type CustomerCancellationReasonCode,
-} from '@lfd/contracts/shop-values';
+} from '@lfd/shop-contracts/shop-values';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,

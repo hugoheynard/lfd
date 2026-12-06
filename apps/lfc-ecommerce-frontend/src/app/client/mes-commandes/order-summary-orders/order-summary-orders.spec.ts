@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { CompanyOrderSummaryView } from '@lfd/contracts';
+import type { CompanyOrderSummaryView } from '@lfd/shop-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { BOTTOM, ORDERS_PRETAX, SUMMARY } from '../order-summary.fixture';

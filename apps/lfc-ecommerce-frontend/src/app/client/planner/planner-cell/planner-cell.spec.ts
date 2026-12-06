@@ -2,7 +2,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import type { PlannedColumnView, PlannedLineCheckView, ShopItemView } from '@lfd/contracts';
+import type { ShopItemView } from '@lfd/contracts';
+import type { PlannedColumnView, PlannedLineCheckView } from '@lfd/shop-contracts';
 
 import { plannerCopy } from '../../copy/screens/planner.copy';
 import { ShopCatalogue } from '../../shop/shop-catalogue.store';

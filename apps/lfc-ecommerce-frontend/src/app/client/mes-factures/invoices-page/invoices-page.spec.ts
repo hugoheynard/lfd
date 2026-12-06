@@ -1,6 +1,6 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import type { MyIssuedInvoicesView } from '@lfd/contracts';
+import type { MyIssuedInvoicesView } from '@lfd/shop-contracts';
 import { FoldDataTableComponent, FoldListboxComponent, FoldPanelHostService } from 'fold-ng';
 import { afterEach, vi } from 'vitest';
 

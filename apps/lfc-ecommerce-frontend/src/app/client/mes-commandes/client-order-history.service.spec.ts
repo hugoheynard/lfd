@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import type { CompanyOrderListItemView } from '@lfd/contracts';
+import type { CompanyOrderListItemView } from '@lfd/shop-contracts';
 import { WORKSPACE_HEADER } from '@lfd/contracts/workspace';
 import { throwError } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';

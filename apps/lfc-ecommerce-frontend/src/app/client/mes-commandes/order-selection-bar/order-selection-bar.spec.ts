@@ -1,5 +1,5 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { ORDER_SUMMARY_MAX_ORDERS } from '@lfd/contracts';
+import { ORDER_SUMMARY_MAX_ORDERS } from '@lfd/shop-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { FR } from '../../copy/fr';

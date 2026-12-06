@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import type { ContactMessagePayload } from '@lfd/contracts';
 // Valeurs par le sous-chemin sans zod : la carte qui ouvre ce dialogue est sur l'accueil (budget `cloudflare`).
-import { CONTACT_BOUNDS, type PublicRequestReasonView } from '@lfd/contracts/shop-values';
+import { CONTACT_BOUNDS, type PublicRequestReasonView } from '@lfd/shop-contracts/shop-values';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,

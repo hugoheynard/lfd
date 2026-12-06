@@ -8,7 +8,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import type { OrderCancellability } from '@lfd/contracts/shop-values';
+import type { OrderCancellability } from '@lfd/shop-contracts/shop-values';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,

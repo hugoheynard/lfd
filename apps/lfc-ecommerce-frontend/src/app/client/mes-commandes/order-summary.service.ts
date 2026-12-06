@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import type { CompanyOrderSummaryRequest, CompanyOrderSummaryView } from '@lfd/contracts';
+import type { CompanyOrderSummaryRequest, CompanyOrderSummaryView } from '@lfd/shop-contracts';
 import { firstValueFrom } from 'rxjs';
 
 import { AUTH_CONFIG } from '../../auth/auth.config';

@@ -8,11 +8,8 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import type {
-  IssuedInvoiceView,
-  MyInvoiceSettlementStatus,
-  MyInvoiceSettlementView,
-} from '@lfd/contracts';
+import type { IssuedInvoiceView } from '@lfd/contracts';
+import type { MyInvoiceSettlementStatus, MyInvoiceSettlementView } from '@lfd/shop-contracts';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,

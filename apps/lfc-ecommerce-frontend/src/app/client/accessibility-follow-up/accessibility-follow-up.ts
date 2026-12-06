@@ -3,7 +3,7 @@ import type {
   AccessibilityAuditView,
   AccessibilityCorrectionStatus,
   AccessibilityCorrectionView,
-} from '@lfd/contracts';
+} from '@lfd/shop-contracts';
 import {
   FoldBadgeComponent,
   FoldCalloutComponent,

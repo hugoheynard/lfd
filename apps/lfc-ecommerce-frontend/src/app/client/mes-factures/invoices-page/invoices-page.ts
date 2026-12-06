@@ -7,7 +7,8 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import type { CompanyMemberRole, MyIssuedInvoiceView, MyIssuedInvoicesView } from '@lfd/contracts';
+import type { CompanyMemberRole } from '@lfd/contracts';
+import type { MyIssuedInvoiceView, MyIssuedInvoicesView } from '@lfd/shop-contracts';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,

@@ -13,7 +13,7 @@ import type {
   CompanyOrderSummaryView,
   OrderSummaryProductView,
   OrderSummaryTableView,
-} from '@lfd/contracts';
+} from '@lfd/shop-contracts';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,

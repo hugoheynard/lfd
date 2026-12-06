@@ -1,8 +1,5 @@
-import type {
-  CompanyOrderAuthorView,
-  FulfillmentMethod,
-  OrderSummaryTableView,
-} from '@lfd/contracts';
+import type { FulfillmentMethod } from '@lfd/contracts';
+import type { CompanyOrderAuthorView, OrderSummaryTableView } from '@lfd/shop-contracts';
 
 import type { LocaleCode } from '../client-locale.service';
 import { fill } from '../copy/client-copy.service';

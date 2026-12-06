@@ -2,7 +2,7 @@ import { Location } from '@angular/common';
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, UrlTree } from '@angular/router';
-import { productPath, SHOP_PATH } from '@lfd/contracts/product-path';
+import { productPath, SHOP_PATH } from '@lfd/shop-contracts/product-path';
 import { filter, map } from 'rxjs';
 
 import { PieceHead } from './piece-head';

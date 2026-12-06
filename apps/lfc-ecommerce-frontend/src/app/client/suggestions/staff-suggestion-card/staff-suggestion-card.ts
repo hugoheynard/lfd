@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
-import type { SuggestionReason, SuggestionView } from '@lfd/contracts';
+import type { SuggestionReason, SuggestionView } from '@lfd/shop-contracts';
 import { FoldBadgeComponent, FoldIconComponent } from 'fold-ng';
 
 import { ProductAudience } from '../../audience/product-audience.service';

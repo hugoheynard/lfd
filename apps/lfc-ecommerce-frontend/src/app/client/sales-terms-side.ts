@@ -1,5 +1,5 @@
 import type { SalesTermsDocument } from '@lfd/contracts/content-values';
-import type { CustomerAudience } from '@lfd/contracts/shop-values';
+import type { CustomerAudience } from '@lfd/shop-contracts/shop-values';
 
 /**
  * **Le côté des CGV qu'on lit** — particulier ou pro (plan

@@ -1,4 +1,4 @@
-import type { LoginMethodsView } from '@lfd/contracts';
+import type { LoginMethodsView } from '@lfd/shop-contracts';
 
 import { EMAIL_CODE_CONNECTION, FACEBOOK_CONNECTION, GOOGLE_CONNECTION } from '../auth/auth.config';
 import type { AccountCopy } from '../client/copy/screens/account.copy';

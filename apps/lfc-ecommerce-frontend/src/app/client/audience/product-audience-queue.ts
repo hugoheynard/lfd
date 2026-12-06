@@ -1,11 +1,11 @@
 import type { HttpClient } from '@angular/common/http';
-import { MAX_AUDIENCE_EVENTS_PER_BATCH } from '@lfd/contracts/shop-values';
+import { MAX_AUDIENCE_EVENTS_PER_BATCH } from '@lfd/shop-contracts/shop-values';
 import type {
   ProductAudienceBatchPayload,
   ProductAudienceEvent,
   ProductAudienceEventInput,
   ProductAudienceSource,
-} from '@lfd/contracts/shop-values';
+} from '@lfd/shop-contracts/shop-values';
 
 import { AUTH_CONFIG } from '../../auth/auth.config';
 

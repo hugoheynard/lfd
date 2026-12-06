@@ -2,7 +2,8 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import type { StaffSuggestionView, SuggestionView } from '@lfd/contracts';
+import type { StaffSuggestionView } from '@lfd/contracts';
+import type { SuggestionView } from '@lfd/shop-contracts';
 import { FoldPanelHostService } from 'fold-ng';
 import { vi } from 'vitest';
 

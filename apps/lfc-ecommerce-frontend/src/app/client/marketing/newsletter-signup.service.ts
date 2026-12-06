@@ -2,7 +2,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import type { NewsletterSignupPayload } from '@lfd/contracts';
 // La valeur par l'entrée sans zod : le pied de page est sur tous les écrans.
-import { MARKETING_CONSENT_TEXT_VERSIONS } from '@lfd/contracts/shop-values';
+import { MARKETING_CONSENT_TEXT_VERSIONS } from '@lfd/shop-contracts/shop-values';
 import { firstValueFrom } from 'rxjs';
 
 import { AUTH_CONFIG } from '../../auth/auth.config';

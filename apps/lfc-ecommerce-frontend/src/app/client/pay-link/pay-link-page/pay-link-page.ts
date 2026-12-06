@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { Meta } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
-import type { PayLinkView } from '@lfd/contracts';
+import type { PayLinkView } from '@lfd/shop-contracts';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,

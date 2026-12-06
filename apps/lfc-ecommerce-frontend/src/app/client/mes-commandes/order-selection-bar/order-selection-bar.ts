@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
-import { ORDER_SUMMARY_MAX_ORDERS } from '@lfd/contracts';
+import { ORDER_SUMMARY_MAX_ORDERS } from '@lfd/shop-contracts';
 import { FoldButtonComponent, FoldCalloutComponent } from 'fold-ng';
 
 import { ClientCopyService, fill } from '../../copy/client-copy.service';

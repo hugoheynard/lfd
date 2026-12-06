@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import type { UsualSuggestionReason, UsualSuggestionView } from '@lfd/contracts';
-import type { ProductAudienceEvent } from '@lfd/contracts/shop-values';
+import type { UsualSuggestionReason, UsualSuggestionView } from '@lfd/shop-contracts';
+import type { ProductAudienceEvent } from '@lfd/shop-contracts/shop-values';
 import { of } from 'rxjs';
 
 import { AuthFacade } from '../../../auth/auth.facade';

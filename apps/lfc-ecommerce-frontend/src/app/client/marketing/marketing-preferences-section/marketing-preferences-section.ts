@@ -3,7 +3,7 @@ import type {
   MarketingConsentSpace,
   MarketingPreferenceState,
   MyMarketingSpaceView,
-} from '@lfd/contracts/shop-values';
+} from '@lfd/shop-contracts/shop-values';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,

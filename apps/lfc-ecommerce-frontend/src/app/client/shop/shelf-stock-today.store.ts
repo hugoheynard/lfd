@@ -2,7 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 // Un TYPE seulement : la boutique ne prend aucune valeur du baril au démarrage
 // (budget `cloudflare`).
-import type { OrderSaleUnit, ShelfStockTodayView } from '@lfd/contracts';
+import type { OrderSaleUnit } from '@lfd/contracts';
+import type { ShelfStockTodayView } from '@lfd/shop-contracts';
 import { WORKSPACE_HEADER } from '@lfd/contracts/workspace';
 import { firstValueFrom } from 'rxjs';
 import { switchMap } from 'rxjs/operators';

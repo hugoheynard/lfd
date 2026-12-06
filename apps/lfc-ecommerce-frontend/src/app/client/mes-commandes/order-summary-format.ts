@@ -1,4 +1,4 @@
-import type { OrderSummaryBottomView, OrderSummaryExclusionReason } from '@lfd/contracts';
+import type { OrderSummaryBottomView, OrderSummaryExclusionReason } from '@lfd/shop-contracts';
 
 import type { LocaleCode } from '../client-locale.service';
 import { fill } from '../copy/client-copy.service';

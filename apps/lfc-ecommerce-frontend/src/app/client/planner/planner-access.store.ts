@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 // Type seul : aucune valeur du baril n'entre ici (budget `cloudflare`).
-import type { PlannerAccessView } from '@lfd/contracts';
+import type { PlannerAccessView } from '@lfd/shop-contracts';
 import { map, type Observable, switchMap } from 'rxjs';
 
 import { AUTH_CONFIG } from '../../auth/auth.config';

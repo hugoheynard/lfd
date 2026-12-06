@@ -1,4 +1,4 @@
-import type { PlannedColumnStatus } from '@lfd/contracts';
+import type { PlannedColumnStatus } from '@lfd/shop-contracts';
 
 import type { LocaleCode } from '../../client-locale.service';
 
