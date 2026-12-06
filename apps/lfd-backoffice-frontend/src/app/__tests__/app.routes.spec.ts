@@ -60,6 +60,7 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   // Les rattrapages dans la liste des commandes (plan-rattrapages-dans-commandes.md) :
   // les deux droits, cumulés.
   'commandes/a-constater': ['b2b_orders:read', 'b2b_accounting_adjustments:read'],
+  'commandes/a-reprendre': ['b2b_subscriptions:read'],
   'commandes/rattrapages-a-valider': ['b2b_orders:read', 'b2b_accounting_adjustments:read'],
   'commandes/:orderId': 'b2b_orders:read',
   'commandes/:orderId/modifier': 'b2b_place_order:write',

@@ -85,6 +85,27 @@
       </fold-callout>
     }
 
+    @if (plannedColumnDay(); as day) {
+      <!-- La saisie reprend une commande planifiée manquée sans mode ni heure :
+           la passer la rend commandée. « Détacher » en fait une saisie ordinaire. -->
+      <fold-callout variant="accent" data-planned-column>
+        <strong>Reprise de la commande planifiée du {{ day }}.</strong> Choisissez le mode et
+        l’heure avec le client ; la commande planifiée deviendra commandée.
+        <div actions>
+          <button
+            foldButton
+            emphasis="outline"
+            intent="neutral"
+            size="sm"
+            (click)="onDetachPlannedColumn()"
+            data-detach-planned-column
+          >
+            Détacher
+          </button>
+        </div>
+      </fold-callout>
+    }
+
     @if (shelfPricesIssue(); as issue) {
       <!-- Sans la table du client, la liste reste au prix d'étiquette : on le
            dit, pour qu'il ne soit jamais lu comme le sien. -->

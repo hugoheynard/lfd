@@ -1,0 +1,69 @@
+<fold-page-layout icon="calendar" title="Commandes planifiées à reprendre">
+  <p description>
+    Des commandes remplies par le client dans son planificateur sans mode ni heure, et manquées à la
+    fermeture du jour. Appelez le client, puis reprenez-la en saisie pour convenir du mode et de
+    l’heure.
+  </p>
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement des commandes à reprendre…" />
+    }
+    @case ('error') {
+      <fold-empty-state
+        tone="alert"
+        title="Impossible de lire les commandes à reprendre"
+        [subtitle]="loadError() ?? 'La liste n’a pas pu être lue.'"
+      >
+        <button foldButton (click)="load()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (resumeError(); as message) {
+        <fold-callout variant="alert" announce data-resume-error>{{ message }}</fold-callout>
+      }
+      @if (rows().length === 0) {
+        <fold-empty-state
+          title="Aucune commande planifiée à reprendre"
+          subtitle="Toutes les commandes planifiées à venir ont leur mode et leur heure."
+        >
+          <fold-icon empty-icon name="calendar" />
+        </fold-empty-state>
+      } @else {
+        <ul class="list" data-unrouted-columns>
+          @for (row of rows(); track row.columnId) {
+            <li>
+              <fold-card [attr.data-unrouted-column]="row.columnId">
+                <fold-element-title
+                  cardHeader
+                  variant="title"
+                  [level]="2"
+                  [title]="row.companyName"
+                  [subtitle]="row.day"
+                >
+                  @if (canResume) {
+                    <button
+                      titleAction
+                      foldButton
+                      size="sm"
+                      [disabled]="resuming() !== null"
+                      (click)="resume(row.columnId)"
+                      data-resume-column
+                    >
+                      {{ resuming() === row.columnId ? 'Reprise…' : 'Reprendre en saisie' }}
+                    </button>
+                  }
+                </fold-element-title>
+                <ul class="lines">
+                  @for (line of row.lines; track $index) {
+                    <li>{{ line }}</li>
+                  }
+                </ul>
+              </fold-card>
+            </li>
+          }
+        </ul>
+      }
+    }
+  }
+</fold-page-layout>

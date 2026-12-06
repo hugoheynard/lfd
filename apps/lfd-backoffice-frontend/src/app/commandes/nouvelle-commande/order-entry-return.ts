@@ -42,6 +42,7 @@ export function returnTargetOf(raw: string | undefined): string {
 /** Le libellé du retour, dans les mots de l'écran d'où l'on vient. */
 export function returnLabelOf(target: string): string {
   if (target === '/comptoir' || target.startsWith('/comptoir/')) return 'Retour au comptoir';
+  if (target === '/commandes/a-reprendre') return 'Retour aux commandes à reprendre';
   if (target === '/commandes' || target.startsWith('/commandes?')) return 'Retour aux commandes';
   if (/^\/comptes-clients\/[^/?]+\/commandes$/u.test(target)) return 'Ses commandes';
   return 'Retour';

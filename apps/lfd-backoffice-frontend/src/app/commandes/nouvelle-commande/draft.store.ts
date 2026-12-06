@@ -49,6 +49,19 @@ export interface DraftSnapshot {
   readonly offerNotifiesCustomer: boolean;
   /** Le motif du dépassement des limites de produit ; vide sans dépassement. */
   readonly itemLimitReason: string;
+  /** La commande planifiée que la saisie reprend ; absente pour une saisie ordinaire. */
+  readonly plannedColumn?: PlannedColumnRef;
+}
+
+/**
+ * **La commande planifiée manquée que la saisie reprend**
+ * (`plan-reprise-commande-sans-creneau.md`, § 3.3) : son identifiant, renvoyé
+ * à chaque enregistrement et à la passation, et son jour, pour le bandeau.
+ */
+export interface PlannedColumnRef {
+  readonly id: string;
+  /** `AAAA-MM-JJ` : le jour de service de la colonne, celui du brouillon repris. */
+  readonly day: string;
 }
 
 /**
@@ -140,6 +153,13 @@ export class DraftStore {
   readonly itemLimitReasonAsked = signal(false);
 
   /**
+   * La commande planifiée reprise, `null` pour une saisie ordinaire. Elle
+   * voyage avec le brouillon conservé et la passation ; « Détacher » la
+   * retire, et la saisie redevient ordinaire.
+   */
+  readonly plannedColumn = signal<PlannedColumnRef | null>(null);
+
+  /**
    * L'acheminement **résolu** par le sélecteur (point, adresse, tranche, et ce
    * qui manque encore) — `null` tant qu'il n'a rien émis. Une dérivation, pas
    * une décision : hors du brouillon conservé. Il vit ici et non dans la
@@ -180,6 +200,7 @@ export class DraftStore {
       offerNote: this.offerNote(),
       offerNotifiesCustomer: this.offerNotifiesCustomer(),
       itemLimitReason: this.itemLimitReason(),
+      ...plannedColumnOf(this.plannedColumn()),
     };
   }
 
@@ -197,6 +218,7 @@ export class DraftStore {
     this.offerNature.set(snapshot.offerNature);
     this.offerNote.set(snapshot.offerNote);
     this.offerNotifiesCustomer.set(snapshot.offerNotifiesCustomer);
+    this.plannedColumn.set(snapshot.plannedColumn ?? null);
     // Un motif gardé dit que l'équipe avait choisi de passer outre.
     this.itemLimitReason.set(snapshot.itemLimitReason);
     this.itemLimitOverriding.set(snapshot.itemLimitReason.trim() !== '');
@@ -232,6 +254,13 @@ export class DraftStore {
     });
     this.dateProposed.set(true);
   }
+}
+
+/** La clé omise quand la saisie ne reprend aucune commande planifiée. */
+function plannedColumnOf(ref: PlannedColumnRef | null): {
+  readonly plannedColumn?: PlannedColumnRef;
+} {
+  return ref === null ? {} : { plannedColumn: ref };
 }
 
 /**

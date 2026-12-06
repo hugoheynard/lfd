@@ -516,6 +516,19 @@ export const routes: Routes = [
       import('./commandes/orders-list-page/orders-list-page').then((m) => m.OrdersListPage),
   },
   {
+    // Les commandes planifiées manquées sans mode ni heure, à reprendre en
+    // saisie (plan-reprise-commande-sans-creneau.md, § 3.1) : sous le droit
+    // des paniers des pros, celui de la cloche qui y mène. AVANT
+    // `commandes/:orderId`.
+    path: 'commandes/a-reprendre',
+    canActivate: [permissionGuard('b2b_subscriptions:read')],
+    title: 'Commandes planifiées à reprendre — LFC B2B admin',
+    loadComponent: () =>
+      import('./commandes/unrouted-columns-page/unrouted-columns-page').then(
+        (m) => m.UnroutedColumnsPage,
+      ),
+  },
+  {
     // Le détail d'une commande vit AUSSI hors de la fiche client : une commande
     // « zéro friction » n'a pas d'entreprise, donc pas de fiche où la loger.
     //

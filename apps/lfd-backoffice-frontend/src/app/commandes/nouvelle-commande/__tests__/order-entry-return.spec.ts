@@ -29,6 +29,7 @@ describe('l’origine de la saisie à part', () => {
     expect(returnLabelOf('/comptoir')).toBe('Retour au comptoir');
     expect(returnLabelOf('/comptoir/retrait')).toBe('Retour au comptoir');
     expect(returnLabelOf('/commandes')).toBe('Retour aux commandes');
+    expect(returnLabelOf('/commandes/a-reprendre')).toBe('Retour aux commandes à reprendre');
     expect(returnLabelOf('/supervision')).toBe('Retour');
   });
 

@@ -22,7 +22,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { catchError, firstValueFrom, of, tap } from 'rxjs';
 
-import { buyerOf, composedDraftOf, placePayloadOf } from './draft-payload';
+import { buyerOf, composedDraftOf, placePayloadOf, plannedColumnPayloadOf } from './draft-payload';
+import { plannedDayLabel } from '../planned-column-words';
 import {
   budgetCommitmentPayloadOf,
   commitmentOnQuote,
@@ -389,6 +390,11 @@ export class NouvelleCommandePage {
   protected readonly savingDraft = signal(false);
   /** Le brouillon repris à l'ouverture, pour le dire à l'écran. Vide sinon. */
   protected readonly resumedAt = signal('');
+  /** Le jour de la commande planifiée que la saisie reprend, `null` pour une saisie ordinaire. */
+  protected readonly plannedColumnDay = computed(() => {
+    const ref = this.draft.plannedColumn();
+    return ref === null || ref.day === '' ? null : plannedDayLabel(ref.day);
+  });
 
   /**
    * La source ouverte. Le **catalogue** par défaut : c'est la seule qui a
@@ -746,6 +752,14 @@ export class NouvelleCommandePage {
     });
   }
 
+  /**
+   * « Détacher » : la saisie devient une commande ordinaire, et la commande
+   * planifiée reste manquée. Le prochain enregistrement l'omet.
+   */
+  protected onDetachPlannedColumn(): void {
+    this.draft.plannedColumn.set(null);
+  }
+
   /** Jette le brouillon, et repart d'un écran vide. */
   protected async onDropDraft(): Promise<void> {
     this.cart.clear();
@@ -941,6 +955,9 @@ export class NouvelleCommandePage {
             this.draft.itemLimitOverriding(),
             this.draft.itemLimitReason(),
           ),
+          // La commande planifiée reprise : à la passation seule — la colonne
+          // devient commandée avec elle, l'estimation ne la lit pas.
+          ...plannedColumnPayloadOf(this.draft.plannedColumn()),
         },
         this.placeIntents.keyFor(PLACE_INTENT),
       );

@@ -70,6 +70,19 @@
           (click)="mobileNavOpen.set(false)"
         ></a>
       }
+      @if (canSeeUnroutedColumns()) {
+        <!-- Les commandes planifiées à reprendre. La même entrée est aux tuiles. -->
+        <a
+          fold-menu-item
+          icon="calendar"
+          label="Commandes à reprendre"
+          routerLink="/commandes/a-reprendre"
+          routerLinkActive
+          #unroutedRla="routerLinkActive"
+          [active]="unroutedRla.isActive"
+          (click)="mobileNavOpen.set(false)"
+        ></a>
+      }
 
       @if (canSeeOperationsApps()) {
         <!-- APP EXPLOITATION — les postes du jour, de la supervision au
@@ -948,6 +961,19 @@
           routerLinkActive
           #backordersTile="routerLinkActive"
           [active]="backordersTile.isActive"
+          (click)="mobileNavOpen.set(false)"
+        ></a>
+      }
+      @if (canSeeUnroutedColumns()) {
+        <!-- La MÊME entrée qu'au rail : les deux arbres ne partagent pas leur modèle. -->
+        <a
+          fold-nav-tile
+          icon="calendar"
+          label="Commandes à reprendre"
+          routerLink="/commandes/a-reprendre"
+          routerLinkActive
+          #unroutedTile="routerLinkActive"
+          [active]="unroutedTile.isActive"
           (click)="mobileNavOpen.set(false)"
         ></a>
       }

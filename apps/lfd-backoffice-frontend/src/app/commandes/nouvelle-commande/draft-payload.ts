@@ -16,7 +16,7 @@ import type {
 import { firstSaleQuantityOf, saleStepOf } from '@lfd/b2b-ui/catalog';
 
 import { requestedLineOf, type CartLine } from './cart.store';
-import { NEW_ADDRESS, type DraftSnapshot } from './draft.store';
+import { NEW_ADDRESS, type DraftSnapshot, type PlannedColumnRef } from './draft.store';
 import type { OrderEntryKind } from './immediate-pickup';
 import type { FulfillmentChoice } from './acheminement-commande/acheminement-commande';
 import type { OrderEntryBuyer } from './order-entry-customer';
@@ -114,7 +114,20 @@ export function draftPayloadOf(
     // HT affiché, que rien ne relit sinon la liste des brouillons.
     lines: lines.map(requestedLineOf),
     estimatedPretaxCents,
+    // Le `PUT` réécrit tout le payload : la commande planifiée reprise y
+    // retourne à chaque enregistrement, sinon elle se perdrait.
+    ...plannedColumnPayloadOf(draft.plannedColumn ?? null),
   };
+}
+
+/**
+ * La commande planifiée reprise, pour le brouillon comme pour la passation :
+ * la clé est omise pour une saisie ordinaire (ou détachée).
+ */
+export function plannedColumnPayloadOf(ref: PlannedColumnRef | null): {
+  readonly plannedColumnId?: string;
+} {
+  return ref === null ? {} : { plannedColumnId: ref.id };
 }
 
 /**
@@ -181,6 +194,16 @@ export function draftSnapshotOf(
     offerNote: view.offerNote,
     offerNotifiesCustomer: view.offerNotifiesCustomer,
     itemLimitReason: view.itemLimitOverrideReason,
+    // Une reprise de commande planifiée garde sa colonne ; son jour est celui
+    // du brouillon que le serveur a créé, celui de la colonne.
+    ...(view.plannedColumnId === undefined
+      ? {}
+      : {
+          plannedColumn: {
+            id: view.plannedColumnId,
+            day: view.requestedDeliveryDate ?? '',
+          },
+        }),
   };
 }
 

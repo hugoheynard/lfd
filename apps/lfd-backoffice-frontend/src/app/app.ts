@@ -199,6 +199,10 @@ export class App {
    * route, pour que l'entrée ne mène jamais à une redirection muette.
    */
   protected readonly canSeeOrders = computed(() => this.permissions.can('b2b_orders:read'));
+  /** Les commandes planifiées à reprendre : le droit même de la route, celui de la cloche. */
+  protected readonly canSeeUnroutedColumns = computed(() =>
+    this.permissions.can('b2b_subscriptions:read'),
+  );
   /** Le fournil lit les commandes ; il n'a rien à voir avec le commercial. */
   /**
    * Analytics lit le même droit que Commercial (`growth:read`) — c'est la même

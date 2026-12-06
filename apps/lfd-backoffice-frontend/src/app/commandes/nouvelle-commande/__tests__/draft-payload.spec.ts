@@ -10,6 +10,7 @@ import {
   draftSnapshotOf,
   offerOf,
   placePayloadOf,
+  plannedColumnPayloadOf,
   pretaxToKeepOf,
   restoreLines,
 } from '../draft-payload';
@@ -476,5 +477,39 @@ describe('le motif du dépassement des limites — gardé avec le brouillon', ()
     reopened.restore(draftSnapshotOf(viewOf({}), []));
     expect(reopened.itemLimitReason()).toBe('');
     expect(reopened.itemLimitOverriding()).toBe(false);
+  });
+});
+
+describe('la commande planifiée reprise — gardée avec le brouillon', () => {
+  it('reprise, elle revient à chaque enregistrement et part à la passation', () => {
+    const draft = new DraftStore();
+    draft.restore(
+      draftSnapshotOf(
+        viewOf({ plannedColumnId: 'col_1', requestedDeliveryDate: '2026-12-07' }),
+        [],
+      ),
+    );
+    expect(draft.plannedColumn()).toEqual({ id: 'col_1', day: '2026-12-07' });
+
+    expect(draftPayloadOf(draft.snapshot(), [], []).plannedColumnId).toBe('col_1');
+    expect(plannedColumnPayloadOf(draft.plannedColumn())).toEqual({ plannedColumnId: 'col_1' });
+  });
+
+  it('détachée, la clé disparaît du brouillon comme de la passation', () => {
+    const draft = new DraftStore();
+    draft.restore(draftSnapshotOf(viewOf({ plannedColumnId: 'col_1' }), []));
+    draft.plannedColumn.set(null);
+
+    expect('plannedColumnId' in draftPayloadOf(draft.snapshot(), [], [])).toBe(false);
+    expect(plannedColumnPayloadOf(draft.plannedColumn())).toEqual({});
+  });
+
+  it('une saisie ordinaire n’en porte jamais, et une remise à zéro l’efface', () => {
+    const draft = new DraftStore();
+    expect('plannedColumnId' in draftPayloadOf(draft.snapshot(), [], [])).toBe(false);
+
+    draft.restore(draftSnapshotOf(viewOf({ plannedColumnId: 'col_1' }), []));
+    draft.reset();
+    expect(draft.plannedColumn()).toBeNull();
   });
 });
