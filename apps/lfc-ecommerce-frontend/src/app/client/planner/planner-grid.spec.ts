@@ -1,12 +1,16 @@
 import {
   blockingSkusOf,
+  canAddDay,
+  firstFreeDay,
   cellKey,
   cellOfColumn,
   dayRefusalOf,
   distinctWindows,
   isEditable,
+  isWindowTaken,
   nearestClose,
   nextDay,
+  draftCell,
   withQuantity,
 } from './planner-grid';
 import { lineCheck, plannedColumn, PLANNER_DAY, PLANNER_NEXT_DAY } from './planner.fixture';
@@ -120,5 +124,31 @@ describe('La grille du planificateur', () => {
     expect(lines).toEqual([{ sku: 'VIE-001', quantity: 6 }]);
     expect(withQuantity(lines, 'VIE-001', 8)).toEqual([{ sku: 'VIE-001', quantity: 8 }]);
     expect(withQuantity(lines, 'VIE-001', 0)).toEqual([]);
+  });
+
+  it('un jour qui a déjà une commande sur un créneau le refuse, sauf à celle qu’on change', () => {
+    const early = { start: '07:00', end: '09:00' };
+    const cells = [draftCell('a', PLANNER_DAY, early, null)];
+
+    expect(isWindowTaken(cells, PLANNER_DAY, early, null)).toBe(true);
+    expect(isWindowTaken(cells, PLANNER_DAY, early, 'a')).toBe(false);
+    expect(isWindowTaken(cells, PLANNER_NEXT_DAY, early, null)).toBe(false);
+    expect(isWindowTaken(cells, PLANNER_DAY, { start: '11:00', end: '12:00' }, null)).toBe(false);
+  });
+
+  it('le premier jour libre saute les jours affichés, jusqu’à l’horizon', () => {
+    expect(firstFreeDay('2031-03-04', '2031-03-06', ['2031-03-04'])).toBe('2031-03-05');
+    expect(firstFreeDay('2031-03-04', '2031-03-05', ['2031-03-04', '2031-03-05'])).toBeNull();
+    expect(firstFreeDay('2031-03-04', null, [])).toBeNull();
+  });
+
+  it('un jour choisi s’ajoute seulement dans les bornes et s’il n’est pas déjà là', () => {
+    const shown = ['2031-03-04'];
+    expect(canAddDay('2031-03-06', '2031-03-04', '2031-03-30', shown)).toBe(true);
+    expect(canAddDay('2031-03-04', '2031-03-04', '2031-03-30', shown)).toBe(false);
+    expect(canAddDay('2031-03-03', '2031-03-04', '2031-03-30', shown)).toBe(false);
+    expect(canAddDay('2031-03-31', '2031-03-04', '2031-03-30', shown)).toBe(false);
+    expect(canAddDay('', '2031-03-04', '2031-03-30', shown)).toBe(false);
+    expect(canAddDay('2031-03-06', '2031-03-04', null, shown)).toBe(false);
   });
 });

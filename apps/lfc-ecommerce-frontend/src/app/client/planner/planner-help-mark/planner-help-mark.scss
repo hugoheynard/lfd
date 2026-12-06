@@ -1,0 +1,12 @@
+// La pastille prend sa place dans le flux de sa zone : elle ne couvre jamais
+// un texte ni un contrôle. Dans une colonne, elle se range à droite.
+:host {
+  display: inline-flex;
+  align-self: flex-end;
+}
+
+.explanation {
+  max-width: 18rem;
+  padding: var(--fold-space-sm);
+  font-size: var(--fold-text-sm);
+}

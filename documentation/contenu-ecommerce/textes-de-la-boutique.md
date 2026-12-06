@@ -4,7 +4,7 @@
 >
 > La base de la reformulation (plan [`plan-textes-de-la-boutique.md`](plan-textes-de-la-boutique.md), §7 bis). Il dit le texte **du code**. `∅` : la clé manque dans cette langue ; `_(vide)_` : elle y vaut la chaîne vide.
 
-## Sommaire — 2133 textes
+## Sommaire — 2210 textes
 
 Clés présentes dans une langue et absentes d'une autre : 0.
 
@@ -48,13 +48,13 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [Le compte pro — l’écran](#espace-proaccount) | `proAccount` | 27 |
 | [Mes sites — la carte de chaque site, réglée par le compte principal](#espace-sitemenu) | `siteMenu` | 78 |
 | [Mes paniers récurrents — les paniers et leurs prochaines commandes](#espace-recurringbaskets) | `recurringBaskets` | 65 |
-| [Planificateur — les commandes des pros préparées jour par jour](#espace-planner) | `planner` | 51 |
+| [Planificateur — les commandes des pros préparées jour par jour](#espace-planner) | `planner` | 128 |
 | [La procédure de livraison d’une adresse](#espace-deliveryprocedure) | `deliveryProcedure` | 47 (+ 3 non recensé) |
 | [Le dialogue « Nous écrire »](#espace-contactdialog) | `contactDialog` | 25 |
 | [Les cases des e-mails marketing, « Mes e-mails » et le pied de page](#espace-marketingconsent) | `marketingConsent` | 29 |
 | [Les documents légaux](#espace-legaldocument) | `legalDocument` | 14 |
 | [Le suivi des corrections d’accessibilité — sous la déclaration](#espace-accessibilityfollowup) | `accessibilityFollowUp` | 28 |
-| **Total** | | **2133** |
+| **Total** | | **2210** |
 
 ## Le parcours de commande
 
@@ -2327,42 +2327,110 @@ Source : `screens/recurring-baskets.copy.ts` · 65 textes.
 
 ### Planificateur — les commandes des pros préparées jour par jour — `planner`
 
-Source : `screens/planner.copy.ts` · 51 textes.
+Source : `screens/planner.copy.ts` · 128 textes.
 
 | Clé | FR | EN | IT | Variables |
 | --- | --- | --- | --- | --- |
 | `planner.title` | Planificateur | Planner | Pianificatore |  |
 | `planner.lead` | Préparez vos commandes jour par jour : chaque case devient une commande quand ce jour ferme. | Prepare your orders day by day: each cell becomes an order when that day closes. | Preparate i vostri ordini giorno per giorno: ogni casella diventa un ordine quando quel giorno chiude. |  |
+| `planner.betaBadge` | Bêta exclusive | Exclusive beta | Beta esclusiva |  |
+| `planner.helpOn` | Activer l’aide | Turn help on | Attiva l’aiuto |  |
+| `planner.helpOff` | Masquer l’aide | Hide help | Nascondi l’aiuto |  |
+| `planner.helpMarkName` | Aide, étape {n} : {title} | Help, step {n}: {title} | Aiuto, passo {n}: {title} | `{n}` `{title}` |
+| `planner.helpSteps.0.title` | Favoris | Favourites | Preferiti |  |
+| `planner.helpSteps.0.text` | Cherchez un produit ou prenez un favori. Le + l’ajoute à une commande d’un jour. | Search for a product or take a favourite. The + adds it to an order for a day. | Cercate un prodotto o prendete un preferito. Il + lo aggiunge a un ordine di un giorno. |  |
+| `planner.helpSteps.1.title` | Période | Period | Periodo |  |
+| `planner.helpSteps.1.text` | Choisissez la période : 7 jours à partir de la date, ‹ › pour avancer ou reculer, ou ajoutez un jour précis. | Choose the period: 7 days from the date, ‹ › to move back or forward, or add a specific day. | Scegliete il periodo: 7 giorni dalla data, ‹ › per andare avanti o indietro, oppure aggiungete un giorno preciso. |  |
+| `planner.helpSteps.2.title` | Un jour | A day | Un giorno |  |
+| `planner.helpSteps.2.text` | Chaque colonne est un jour. Il peut porter plusieurs commandes ; + Une commande en ajoute une. | Each column is a day. It can hold several orders; + An order adds one. | Ogni colonna è un giorno. Può contenere più ordini; + Un ordine ne aggiunge uno. |  |
+| `planner.helpSteps.3.title` | En-tête de commande | Order header | Intestazione dell’ordine |  |
+| `planner.helpSteps.3.text` | Choisissez le mode (retrait ou livraison), le lieu et l’heure. Sans eux, la commande ne passera pas. | Choose the service (pickup or delivery), the place and the time. Without them, the order will not go through. | Scegliete la modalità (ritiro o consegna), il luogo e l’ora. Senza di essi, l’ordine non passerà. |  |
+| `planner.helpSteps.4.title` | Articles | Items | Articoli |  |
+| `planner.helpSteps.4.text` | Réglez les quantités avec − et +. Tout est enregistré au fil de l’eau. | Set the quantities with − and +. Everything is saved as you go. | Regolate le quantità con − e +. Tutto viene salvato man mano. |  |
+| `planner.helpSteps.5.title` | Heure limite | Cut-off time | Ora limite |  |
+| `planner.helpSteps.5.text` | La commande part toute seule à l’heure indiquée. Après, elle n’est plus modifiable. | The order is placed on its own at the time shown. After that, it can no longer be changed. | L’ordine parte da solo all’ora indicata. Dopo, non è più modificabile. |  |
+| `planner.helpSteps.6.title` | Copier / Coller | Copy / Paste | Copia / Incolla |  |
+| `planner.helpSteps.6.text` | Copiez une commande, même déjà passée ou faite en boutique, puis collez-la dans un autre jour. | Copy an order, even one already placed or made in the shop, then paste it into another day. | Copiate un ordine, anche già effettuato o fatto in negozio, poi incollatelo in un altro giorno. |  |
+| `planner.helpSteps.7.title` | Badges | Badges | Badge |  |
+| `planner.helpSteps.7.text` | Planifiée : faite ici. Directe : passée en boutique. Commandée : partie en production. | Planned: made here. Direct: placed in the shop. Ordered: sent to production. | Pianificato: fatto qui. Diretto: effettuato in negozio. Ordinato: partito in produzione. |  |
+| `planner.beta` | Le planificateur est en bêta, ouvert à quelques clients pour le moment. Une difficulté ? Écrivez au service commercial. | The planner is a beta feature, open to a few customers for now. Any difficulty? Write to our sales team. | Il pianificatore è in versione beta, aperto per ora ad alcuni clienti. Qualche difficoltà? Scrivete al servizio commerciale. |  |
 | `planner.loading` | Chargement du planificateur… | Loading the planner… | Caricamento del pianificatore… |  |
 | `planner.loadFailedTitle` | Le planificateur n’a pas pu être chargé | The planner could not be loaded | Non è stato possibile caricare il pianificatore |  |
 | `planner.loadFailedBody` | Vérifiez votre connexion, puis réessayez. | Check your connection, then try again. | Verificate la connessione, poi riprovate. |  |
 | `planner.retry` | Réessayer | Try again | Riprova |  |
 | `planner.fromLabel` | À partir du | Starting on | A partire dal |  |
 | `planner.pickup` | Retrait | Pickup | Ritiro |  |
+| `planner.pickupAt` | Retrait · {place} | Pickup · {place} | Ritiro · {place} | `{place}` |
 | `planner.deliveryTo` | Livraison à {city} | Delivery to {city} | Consegna a {city} | `{city}` |
-| `planner.noRoutingTitle` | Choisissez d’abord votre mode de service | First choose how you are served | Scegliete prima la modalità di servizio |  |
-| `planner.noRouting` | Le planificateur reprend le retrait ou la livraison choisis dans la boutique. | The planner uses the pickup or delivery chosen in the shop. | Il pianificatore riprende il ritiro o la consegna scelti nel negozio. |  |
-| `planner.chooseService` | Choisir dans la boutique | Choose in the shop | Scegliere nel negozio |  |
+| `planner.searchLabel` | Rechercher un produit | Search for a product | Cerca un prodotto |  |
+| `planner.searchPlaceholder` | Nom ou référence | Name or reference | Nome o riferimento |  |
+| `planner.searchEmpty` | Aucun produit | No product | Nessun prodotto |  |
+| `planner.searchResults` | produits | products | prodotti |  |
 | `planner.favoritesTitle` | Favoris | Favourites | Preferiti |  |
 | `planner.favoritesEmpty` | Aucun favori dans cet espace. Le cœur d’un article l’ajoute ici. | No favourites in this space. An item’s heart adds it here. | Nessun preferito in questo spazio. Il cuore di un articolo lo aggiunge qui. |  |
 | `planner.addItems` | Ajouter des articles | Add items | Aggiungere articoli |  |
 | `planner.notOrderableOn` | Pas commandable {days} | Not orderable {days} | Non ordinabile {days} | `{days}` |
-| `planner.addTo` | Ajouter à… | Add to… | Aggiungi a… |  |
+| `planner.tooLateFor` | Il est trop tard pour commander ou modifier pour le {days}. Contactez le service commercial. | It’s too late to order or change anything for {days}. Please contact our sales team. | È troppo tardi per ordinare o modificare per {days}. Contattate il servizio commerciale. | `{days}` |
+| `planner.writeSales` | Écrire au service commercial | Write to our sales team | Scrivere al servizio commerciale |  |
 | `planner.addToName` | Ajouter {name} à un jour | Add {name} to a day | Aggiungi {name} a un giorno | `{name}` |
 | `planner.moveTo` | Déplacer vers… | Move to… | Sposta a… |  |
 | `planner.remove` | Retirer | Remove | Togli |  |
 | `planner.lineActionsName` | Actions sur {name} | Actions on {name} | Azioni su {name} | `{name}` |
 | `planner.increaseName` | Plus de {name} | More {name} | Più {name} | `{name}` |
 | `planner.decreaseName` | Moins de {name} | Less {name} | Meno {name} | `{name}` |
-| `planner.addDay` | Un jour de plus | One more day | Un giorno in più |  |
+| `planner.orderActionsName` | Actions de la commande : {name} | Order actions: {name} | Azioni dell’ordine: {name} | `{name}` |
+| `planner.copyOrder` | Copier | Copy | Copia |  |
+| `planner.pasteOrder` | Coller | Paste | Incolla |  |
+| `planner.copyName` | Copier la commande : {name} | Copy the order: {name} | Copia l’ordine: {name} | `{name}` |
+| `planner.pasteName` | Coller la commande copiée dans : {name} | Paste the copied order into: {name} | Incolla l’ordine copiato in: {name} | `{name}` |
+| `planner.copied` | Commande copiée : choisissez « Coller » sur une autre commande. | Order copied: choose “Paste” on another order. | Ordine copiato: scegliete «Incolla» su un altro ordine. |  |
+| `planner.pasted` | Commande collée. | Order pasted. | Ordine incollato. |  |
+| `planner.pastedLinesOnly` | Commande collée : ce créneau a déjà une commande ce jour-là, seuls les articles ont été ajoutés. | Order pasted: this day already has an order in that time slot, so only the items were added. | Ordine incollato: questo giorno ha già un ordine in quella fascia, sono stati aggiunti solo gli articoli. |  |
+| `planner.cancelCopy` | Annuler la copie | Cancel the copy | Annulla la copia |  |
+| `planner.today` | Aujourd’hui | Today | Oggi |  |
+| `planner.addNextDay` | Ajouter le {day} | Add {day} | Aggiungi {day} | `{day}` |
+| `planner.previousWeek` | 7 jours précédents | Previous 7 days | 7 giorni precedenti |  |
+| `planner.nextWeek` | 7 jours suivants | Next 7 days | 7 giorni successivi |  |
+| `planner.originPlanned` | Planifiée | Planned | Pianificato |  |
+| `planner.originDirect` | Directe | Direct | Diretto |  |
+| `planner.directUnavailable` | Les commandes passées en boutique ne sont pas disponibles pour l’instant. | Orders placed in the shop are not available for now. | Gli ordini effettuati nel negozio non sono disponibili per ora. |  |
+| `planner.removeTitle` | Supprimer cette commande | Delete this order | Elimina questo ordine |  |
+| `planner.removeAction` | Supprimer | Delete | Elimina |  |
+| `planner.removeMessage` | La commande et ses articles quittent le planificateur. | The order and its items leave the planner. | L’ordine e i suoi articoli escono dal pianificatore. |  |
+| `planner.removeConfirm` | Supprimer | Delete | Elimina |  |
+| `planner.removeBusy` | Suppression… | Deleting… | Eliminazione… |  |
+| `planner.removeGroup` | Confirmer la suppression | Confirm the deletion | Conferma l’eliminazione |  |
+| `planner.removed` | Commande supprimée. | Order deleted. | Ordine eliminato. |  |
+| `planner.removeFailed` | La commande n’a pas été supprimée : {message} | The order was not deleted: {message} | L’ordine non è stato eliminato: {message} | `{message}` |
+| `planner.addDayLabel` | Ajouter un jour | Add a day | Aggiungi un giorno |  |
+| `planner.addDayHint` | Le jour choisi s’ajoute seul ; un jour déjà affiché est ignoré. | Only the chosen day is added; a day already shown is ignored. | Si aggiunge solo il giorno scelto; un giorno già mostrato è ignorato. |  |
+| `planner.allDaysShown` | Tous les jours jusqu’au {day} sont déjà affichés. | Every day up to {day} is already shown. | Tutti i giorni fino al {day} sono già mostrati. | `{day}` |
 | `planner.noMoreDays` | On ne prépare pas plus loin pour l’instant. | You cannot plan further ahead for now. | Per ora non si pianifica oltre. |  |
-| `planner.addSlot` | Un créneau | A time slot | Una fascia oraria |  |
-| `planner.addSlotMenu` | Ajouter un créneau | Add a time slot | Aggiungi una fascia oraria |  |
-| `planner.noMoreSlots` | Tous les créneaux sont déjà là. | All time slots are already shown. | Tutte le fasce orarie sono già presenti. |  |
-| `planner.noSlotTitle` | Aucun créneau choisi | No time slot chosen | Nessuna fascia oraria scelta |  |
-| `planner.noSlot` | Ajoutez un créneau : chaque créneau est une rangée, et chaque case une commande. | Add a time slot: each slot is a row, and each cell an order. | Aggiungete una fascia oraria: ogni fascia è una riga, e ogni casella un ordine. |  |
+| `planner.chooseRouting` | Choisir le mode et l’heure | Choose the service and time | Scegliere la modalità e l’ora |  |
+| `planner.change` | Changer | Change | Cambia |  |
+| `planner.choose` | Choisir | Choose | Scegli |  |
+| `planner.changeName` | Mode et heure de la commande : {name} | Service and time of the order: {name} | Modalità e ora dell’ordine: {name} | `{name}` |
+| `planner.chooseBefore` | Choisissez le mode et l’heure avant {when} : sans eux, cette commande ne passera pas. | Choose the service and time before {when}: without them, this order will not go through. | Scegliete la modalità e l’ora prima di {when}: senza di esse, questo ordine non passerà. | `{when}` |
+| `planner.chooseBeforeUnknown` | Choisissez le mode et l’heure : sans eux, cette commande ne passera pas. | Choose the service and time: without them, this order will not go through. | Scegliete la modalità e l’ora: senza di esse, questo ordine non passerà. |  |
+| `planner.addOrder` | Une commande | An order | Un ordine |  |
+| `planner.orderTitle` | Mode et heure de la commande | Service and time of the order | Modalità e ora dell’ordine |  |
+| `planner.orderSubtitle` | Chaque commande a son mode de service et son heure. | Each order has its own service and time. | Ogni ordine ha la sua modalità di servizio e la sua ora. |  |
+| `planner.confirm` | Valider | Confirm | Conferma |  |
+| `planner.methodLabel` | Mode de service | Service | Modalità di servizio |  |
+| `planner.methodPickup` | Retrait | Pickup | Ritiro |  |
+| `planner.methodDelivery` | Livraison | Delivery | Consegna |  |
+| `planner.pickupPointLabel` | Point de retrait | Pickup point | Punto di ritiro |  |
+| `planner.deliveryAddressLabel` | Adresse de livraison | Delivery address | Indirizzo di consegna |  |
+| `planner.windowLabel` | Créneau | Time slot | Fascia oraria |  |
+| `planner.choosePlaceholder` | Choisir… | Choose… | Scegliere… |  |
+| `planner.noPickupPoint` | Aucun point de retrait ne vous est proposé. | No pickup point is offered to you. | Nessun punto di ritiro vi è proposto. |  |
+| `planner.noDeliveryAddress` | Votre carnet n’a aucune adresse de livraison : ajoutez-en une depuis Mon compte. | Your address book has no delivery address: add one from My account. | La vostra rubrica non ha indirizzi di consegna: aggiungetene uno da Il mio account. |  |
+| `planner.windowsLoading` | Lecture des créneaux… | Reading the time slots… | Lettura delle fasce orarie… |  |
+| `planner.noWindow` | Ce lieu ne propose aucun créneau. | This place offers no time slot. | Questo luogo non propone fasce orarie. |  |
+| `planner.windowTaken` | Ce jour a déjà une commande sur ce créneau. | This day already has an order in this time slot. | Questo giorno ha già un ordine in questa fascia oraria. |  |
+| `planner.cancel` | Annuler | Cancel | Annulla |  |
+| `planner.close` | Fermer | Close | Chiudi |  |
 | `planner.before` | avant | before | prima delle |  |
-| `planner.slotColumn` | Créneau | Time slot | Fascia oraria |  |
 | `planner.daysNav` | Jours | Days | Giorni |  |
 | `planner.totalHt` | {amount} HT | {amount} excl. VAT | {amount} IVA escl. | `{amount}` |
 | `planner.indicative` | Prix indicatif | Indicative price | Prezzo indicativo |  |
@@ -2376,6 +2444,15 @@ Source : `screens/planner.copy.ts` · 51 textes.
 | `planner.states.placed` | Commandée | Ordered | Ordinato |  |
 | `planner.states.refused` | Non passée | Not placed | Non passato |  |
 | `planner.states.missed` | Manquée | Missed | Mancato |  |
+| `planner.directStates.placed` | Enregistrée | Registered | Registrata |  |
+| `planner.directStates.confirmed` | Au fournil | In the bakehouse | In forno |  |
+| `planner.directStates.in_production` | En route | On the way | In viaggio |  |
+| `planner.directStates.ready` | Prête | Ready | Pronto |  |
+| `planner.directStates.partially_handed_over` | En partie retirée | Partly collected | Ritirato in parte |  |
+| `planner.directStates.fulfilled` | Retirée | Collected | Ritirato |  |
+| `planner.directStates.no_show` | Non retirée | Not collected | Non ritirato |  |
+| `planner.directDelivered.fulfilled` | Livrée | Delivered | Consegnato |  |
+| `planner.directDelivered.partially_handed_over` | En partie livrée | Partly delivered | Consegnato in parte |  |
 | `planner.viewOrder` | Voir la commande | View the order | Vedi l’ordine |  |
 | `planner.blockingOne` | 1 article empêche la commande | 1 item prevents the order | 1 articolo impedisce l’ordine |  |
 | `planner.blockingMany` | {n} articles empêchent la commande | {n} items prevent the order | {n} articoli impediscono l’ordine | `{n}` |

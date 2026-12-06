@@ -11,13 +11,96 @@
   <fold-element-title
     cardHeader
     variant="title"
+    data-planner-card-heading
+    class="help-zone"
+    [class.is-helped]="helps(4)"
     [level]="4"
-    [title]="totalText()"
-    [subtitle]="copy().indicative"
-  />
+    [title]="heading()"
+    [subtitle]="ready() && cell().origin === 'planned' ? subtitle() : undefined"
+  >
+    <span
+      titleAction
+      class="card-actions"
+      [class.help-zone]="helps(7)"
+      [class.is-helped]="helps(7)"
+    >
+      @if (helps(4)) {
+        <app-planner-help-mark [step]="4" [label]="helpName(4)" [text]="helpText(4)" />
+      }
+      @if (helps(7)) {
+        <app-planner-help-mark [step]="7" [label]="helpName(7)" [text]="helpText(7)" />
+      }
+      @if (canPaste()) {
+        <button
+          foldButton
+          emphasis="solid"
+          intent="primary"
+          size="sm"
+          type="button"
+          data-planner-paste
+          [attr.aria-label]="named(copy().pasteName, label())"
+          (click)="pasteOrder.emit()"
+        >
+          {{ copy().pasteOrder }}
+        </button>
+      }
+      @if (cell().lines.length > 0 || editable()) {
+        <fold-dropdown [ariaLabel]="named(copy().orderActionsName, label())">
+          <fold-button-icon
+            foldPopoverTrigger="menu"
+            icon="more-vertical"
+            size="sm"
+            data-planner-order-actions
+            [tooltip]="named(copy().orderActionsName, label())"
+          />
+          @if (editable()) {
+            <fold-dropdown-item icon="edit" data-planner-change (selected)="change.emit()">
+              {{ ready() ? copy().change : copy().choose }}
+            </fold-dropdown-item>
+          }
+          @if (cell().lines.length > 0) {
+            <fold-dropdown-item icon="copy" data-planner-copy (selected)="copyOrder.emit()">
+              {{ copy().copyOrder }}
+            </fold-dropdown-item>
+          }
+        </fold-dropdown>
+      }
+    </span>
+  </fold-element-title>
+
+  <div class="badges help-zone" [class.is-helped]="helps(8)">
+    <fold-badge
+      data-planner-origin
+      [variant]="cell().origin === 'planned' ? 'info' : 'accent'"
+      [content]="cell().origin === 'planned' ? copy().originPlanned : copy().originDirect"
+    />
+    @if (stateText(); as state) {
+      <fold-badge data-planner-state [variant]="stateVariant()" [content]="state" />
+    }
+    @if (helps(8)) {
+      <app-planner-help-mark [step]="8" [label]="helpName(8)" [text]="helpText(8)" />
+    }
+  </div>
 
   @if (dropState() !== null && dropState() !== '') {
     <fold-callout variant="info" data-planner-drop-refusal>{{ dropState() }}</fold-callout>
+  }
+
+  @if (!ready() && rows().length > 0 && editable()) {
+    <fold-callout variant="warning" data-planner-not-saved>
+      {{ chooseBeforeText() }}
+      <button
+        actions
+        foldButton
+        emphasis="soft"
+        intent="neutral"
+        size="sm"
+        type="button"
+        (click)="change.emit()"
+      >
+        {{ copy().choose }}
+      </button>
+    </fold-callout>
   }
 
   @if (rows().length === 0) {
@@ -25,7 +108,12 @@
       <p class="hint">{{ dropState() === '' ? copy().dropHere : copy().emptyCell }}</p>
     }
   } @else {
-    <ul class="lines">
+    @if (helps(5)) {
+      <div class="help-row">
+        <app-planner-help-mark [step]="5" [label]="helpName(5)" [text]="helpText(5)" />
+      </div>
+    }
+    <ul class="lines help-zone" [class.is-helped]="helps(5)">
       @for (row of rows(); track row.sku) {
         <li
           class="line"
@@ -98,14 +186,14 @@
         {{ blockingText() }}
       </fold-callout>
     }
-    @if (stateText(); as state) {
-      <span class="state" data-planner-state>{{ state }}</span>
+    @if (stateText() !== null) {
       @if (cell().status === 'placed' && cell().orderId; as orderId) {
         <a
           foldButton
-          emphasis="soft"
-          intent="neutral"
+          emphasis="solid"
+          intent="primary"
           size="sm"
+          data-planner-view-order
           [routerLink]="['/mes-commandes', orderId]"
         >
           {{ copy().viewOrder }}
@@ -115,8 +203,11 @@
         <fold-callout variant="warning" appearance="flat">{{ refusal.reason }}</fold-callout>
       }
     } @else if (cell().lines.length > 0) {
-      <span class="converts" data-planner-converts>
+      <span class="converts help-zone" [class.is-helped]="helps(6)" data-planner-converts>
         {{ editable() ? convertsText() : copy().frozen }}
+        @if (helps(6)) {
+          <app-planner-help-mark [step]="6" [label]="helpName(6)" [text]="helpText(6)" />
+        }
       </span>
     }
   </div>

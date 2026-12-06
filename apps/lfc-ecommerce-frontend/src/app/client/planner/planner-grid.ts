@@ -31,13 +31,17 @@ export interface PlannerLine {
 }
 
 /**
- * **Une case**, telle que l'écran la tient. `columnId` à `null` : rien n'est
- * encore enregistré (une case vide n'est qu'un emplacement, § 3.2).
+ * **Une commande** d'un jour — une carte de la pile de ce jour, telle que
+ * l'écran la tient (décidé par Hugo le 2026-12-06 : chaque commande porte son
+ * mode de service et son heure). `columnId` à `null` : rien n'est encore
+ * enregistré ; `window` ou `routing` à `null` : le mode et l'heure restent à
+ * choisir, et rien ne s'y dépose.
  */
 export interface PlannerCell {
   readonly key: string;
   readonly day: string;
-  readonly window: FulfillmentWindow;
+  readonly window: FulfillmentWindow | null;
+  readonly routing: PlannerRouting | null;
   readonly columnId: string | null;
   readonly version: number | null;
   readonly status: PlannedColumnStatus;
@@ -45,23 +49,82 @@ export interface PlannerCell {
   readonly convertsAt: string | null;
   readonly orderId: string | null;
   readonly refusal: { readonly cause: string; readonly reason: string } | null;
+  /**
+   * D'où vient la commande : du planificateur, ou passée directement en
+   * boutique (lecture seule, montrée dans la pile de son jour).
+   */
+  readonly origin: 'planned' | 'direct';
+  /** Où en est une commande directe, dans les mots du commerce ; absent d'une commande planifiée. */
+  readonly directStatus?: PlannerDirectStatus;
 }
+
+/** Le statut servi d'une commande directe. */
+export type PlannerDirectStatus = PlannerView['directOrders'][number]['status'];
 
 /** La clé d'un créneau : `07:00-09:00`, ou `-09:00` sans borne basse. */
 export function windowKey(window: FulfillmentWindow): string {
   return `${window.start ?? ''}-${window.end}`;
 }
 
-/** La clé d'une case : le jour et le créneau. */
+/**
+ * La clé d'une commande qui a son créneau : le jour et le créneau — le serveur
+ * n'en tient qu'une par jour et par créneau.
+ */
 export function cellKey(day: string, window: FulfillmentWindow): string {
   return `${day}|${windowKey(window)}`;
 }
 
 /** Le lendemain d'un jour `AAAA-MM-JJ`, compté en UTC : une date nue n'a pas de fuseau. */
 export function nextDay(day: string): string {
+  return shiftDay(day, 1);
+}
+
+/** Le jour `n` jours plus tard (ou plus tôt si `n` est négatif), compté en UTC. */
+export function shiftDay(day: string, n: number): string {
   const instant = new Date(`${day}T12:00:00.000Z`);
-  instant.setUTCDate(instant.getUTCDate() + 1);
+  instant.setUTCDate(instant.getUTCDate() + n);
   return instant.toISOString().slice(0, 10);
+}
+
+/**
+ * **Le premier jour qu'on peut encore ajouter**, entre `from` et `limit`
+ * compris, hors des jours déjà affichés — ou `null` s'il n'y en a plus (ou
+ * pas d'horizon connu).
+ */
+export function firstFreeDay(
+  from: string,
+  limit: string | null,
+  shown: readonly string[],
+): string | null {
+  if (limit === null || from === '') {
+    return null;
+  }
+  const taken = new Set(shown);
+  for (let day = from; day <= limit; day = nextDay(day)) {
+    if (!taken.has(day)) {
+      return day;
+    }
+  }
+  return null;
+}
+
+/**
+ * **Un jour choisi s'ajoute-t-il ?** Une date `AAAA-MM-JJ`, dans les bornes,
+ * et pas déjà affichée : le jour s'ajoute seul, sans ceux d'avant.
+ */
+export function canAddDay(
+  day: string,
+  from: string,
+  limit: string | null,
+  shown: readonly string[],
+): boolean {
+  return (
+    /^\d{4}-\d{2}-\d{2}$/u.test(day) &&
+    limit !== null &&
+    day >= from &&
+    day <= limit &&
+    !shown.includes(day)
+  );
 }
 
 /** Les créneaux triés par heure de fin, puis de début. */
@@ -82,12 +145,22 @@ export function distinctWindows(
   return sortWindows([...seen.values()]);
 }
 
-/** La case d'une colonne du serveur. */
+/** La clé d'une commande enregistrée sans créneau : le jour et sa colonne. */
+export function columnKey(day: string, columnId: string): string {
+  return `${day}|@${columnId}`;
+}
+
+/**
+ * La commande d'une colonne du serveur. Une colonne encore sans acheminement
+ * se clé par son identifiant : elle n'a pas de créneau.
+ */
 export function cellOfColumn(column: PlannedColumnView): PlannerCell {
+  const routing = column.routing;
   return {
-    key: cellKey(column.day, column.routing.window),
+    key: routing === null ? columnKey(column.day, column.id) : cellKey(column.day, routing.window),
     day: column.day,
-    window: column.routing.window,
+    window: routing?.window ?? null,
+    routing: routing === null ? null : routingOfColumn(routing),
     columnId: column.id,
     version: column.version,
     status: column.status,
@@ -95,25 +168,22 @@ export function cellOfColumn(column: PlannedColumnView): PlannerCell {
     convertsAt: column.convertsAt,
     orderId: column.orderId,
     refusal: column.refusal,
+    origin: 'planned',
   };
 }
 
-/** Le jour et le créneau d'une clé de case — l'inverse de {@link cellKey}. */
-export function placeOfKey(key: string): {
-  readonly day: string;
-  readonly window: FulfillmentWindow;
-} {
-  const [day = '', slot = ''] = key.split('|');
-  const [start = '', end = ''] = slot.split('-');
-  return { day, window: { start: start === '' ? null : start, end } };
-}
-
-/** Une case sans rien d'enregistré. */
-export function emptyCell(day: string, window: FulfillmentWindow): PlannerCell {
+/** Une commande sans rien d'enregistré. */
+export function draftCell(
+  key: string,
+  day: string,
+  window: FulfillmentWindow | null,
+  routing: PlannerRouting | null,
+): PlannerCell {
   return {
-    key: cellKey(day, window),
+    key,
     day,
     window,
+    routing,
     columnId: null,
     version: null,
     status: 'draft',
@@ -121,20 +191,20 @@ export function emptyCell(day: string, window: FulfillmentWindow): PlannerCell {
     convertsAt: null,
     orderId: null,
     refusal: null,
+    origin: 'planned',
   };
+}
+
+/** Le mode et l'heure sont choisis : la commande peut s'ouvrir et se chiffrer. */
+export function isReady(
+  cell: PlannerCell,
+): cell is PlannerCell & { window: FulfillmentWindow; routing: PlannerRouting } {
+  return cell.window !== null && cell.routing !== null;
 }
 
 /** Toutes les colonnes de la vue, à plat. */
 export function columnsOf(view: PlannerView): readonly PlannedColumnView[] {
   return view.days.flatMap((day) => day.columns);
-}
-
-/**
- * L'acheminement que le planificateur reprend : celui de la première colonne
- * enregistrée (chaque colonne porte le sien, § 3.2), sinon `null`.
- */
-export function routingOfView(view: PlannerView): PlannedRoutingView | null {
-  return columnsOf(view)[0]?.routing ?? null;
 }
 
 /**
@@ -181,6 +251,20 @@ export function dayRefusalOf(
       check.blocking !== null,
   );
   return blocked?.blocking?.reason ?? null;
+}
+
+/**
+ * **Les jours où aucun favori ne passe** — un jour fermé : la raison est la
+ * même pour tous. Sans favori, rien ne permet de le dire : aucun jour.
+ */
+export function daysClosedForAll(
+  checks: readonly PlannedLineCheckView[],
+  favorites: readonly string[],
+  days: readonly string[],
+): readonly string[] {
+  return favorites.length === 0
+    ? []
+    : days.filter((day) => favorites.every((sku) => dayRefusalOf(checks, sku, day) !== null));
 }
 
 /**
@@ -234,8 +318,12 @@ export interface PlannerRouting {
   readonly pickupAddressId: string | null;
 }
 
-/** La demande de devis d'une case : ses lignes, son acheminement, son jour et son créneau. */
-export function quotePayload(cell: PlannerCell, routing: PlannerRouting): ShopQuotePayload {
+/** La demande de devis d'une commande : ses lignes, son acheminement, son jour et son créneau. */
+export function quotePayload(
+  cell: PlannerCell,
+  routing: PlannerRouting,
+  window: FulfillmentWindow,
+): ShopQuotePayload {
   const fulfillment: ShopQuotePayload['fulfillment'] =
     routing.method === 'delivery' && routing.deliveryAddress !== null
       ? { method: 'delivery', codePostal: routing.deliveryAddress.codePostal }
@@ -244,27 +332,65 @@ export function quotePayload(cell: PlannerCell, routing: PlannerRouting): ShopQu
     lines: cell.lines.map((line) => ({ sku: line.sku, quantity: line.quantity })),
     fulfillment,
     requestedDeliveryDate: cell.day,
-    requestedWindow: cell.window,
+    requestedWindow: window,
   };
 }
 
-/**
- * L'acheminement du planificateur : celui des colonnes enregistrées (chaque
- * colonne porte le sien, § 3.2), sinon le mode de service choisi dans la
- * boutique. `null` : rien n'est choisi, rien ne s'ouvre.
- */
-export function plannerRoutingOf(
-  saved: PlannedRoutingView | null,
-  choice: ServiceChoice | null,
-): PlannerRouting | null {
-  if (saved !== null) {
-    const { method, deliveryAddress, pickupAddressId } = saved;
-    return { method, deliveryAddress, pickupAddressId };
-  }
+/** L'acheminement d'une colonne, sans son créneau. */
+export function routingOfColumn(routing: PlannedRoutingView): PlannerRouting {
+  const { method, deliveryAddress, pickupAddressId } = routing;
+  return { method, deliveryAddress, pickupAddressId };
+}
+
+/** L'acheminement du mode de service choisi dans la boutique, ou `null`. */
+export function routingOfChoice(choice: ServiceChoice | null): PlannerRouting | null {
   if (choice === null) {
     return null;
   }
   return choice.mode === 'pickup'
     ? { method: 'pickup', deliveryAddress: null, pickupAddressId: choice.pickupAddressId }
     : { method: 'delivery', deliveryAddress: choice.deliveryAddress, pickupAddressId: null };
+}
+
+/** L'acheminement complet d'une case : celui de sa rangée, sur son créneau. */
+export function routingAt(routing: PlannerRouting, window: FulfillmentWindow): PlannedRoutingView {
+  return { ...routing, window };
+}
+
+/**
+ * **Ce jour a-t-il déjà une commande sur ce créneau ?** — hors `exceptKey`,
+ * celle qu'on change. Le serveur tient l'unicité (société, jour, créneau)
+ * quel que soit le mode.
+ */
+export function isWindowTaken(
+  cells: readonly PlannerCell[],
+  day: string,
+  window: FulfillmentWindow,
+  exceptKey: string | null,
+): boolean {
+  const key = windowKey(window);
+  return cells.some(
+    (cell) =>
+      cell.day === day &&
+      cell.key !== exceptKey &&
+      cell.window !== null &&
+      windowKey(cell.window) === key,
+  );
+}
+
+/** L'adresse postale d'une adresse du carnet, telle que l'acheminement la recopie. */
+export function postalOf(address: BillingAddressPayload): BillingAddressPayload {
+  const { label, ligne1, ligne2, codePostal, ville, pays } = address;
+  return { label, ligne1, ligne2, codePostal, ville, pays };
+}
+
+/** Deux adresses désignent-elles le même lieu ? (Le libellé ne compte pas.) */
+export function samePlace(a: BillingAddressPayload, b: BillingAddressPayload): boolean {
+  return (
+    a.ligne1 === b.ligne1 &&
+    a.ligne2 === b.ligne2 &&
+    a.codePostal === b.codePostal &&
+    a.ville === b.ville &&
+    a.pays === b.pays
+  );
 }

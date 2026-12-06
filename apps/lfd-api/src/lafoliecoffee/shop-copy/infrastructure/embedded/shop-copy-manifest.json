@@ -13704,6 +13704,153 @@
           "variables": []
         },
         {
+          "key": "planner.betaBadge",
+          "fr": "Bêta exclusive",
+          "en": "Exclusive beta",
+          "it": "Beta esclusiva",
+          "variables": []
+        },
+        {
+          "key": "planner.helpOn",
+          "fr": "Activer l’aide",
+          "en": "Turn help on",
+          "it": "Attiva l’aiuto",
+          "variables": []
+        },
+        {
+          "key": "planner.helpOff",
+          "fr": "Masquer l’aide",
+          "en": "Hide help",
+          "it": "Nascondi l’aiuto",
+          "variables": []
+        },
+        {
+          "key": "planner.helpMarkName",
+          "fr": "Aide, étape {n} : {title}",
+          "en": "Help, step {n}: {title}",
+          "it": "Aiuto, passo {n}: {title}",
+          "variables": ["n", "title"]
+        },
+        {
+          "key": "planner.helpSteps.0.title",
+          "fr": "Favoris",
+          "en": "Favourites",
+          "it": "Preferiti",
+          "variables": []
+        },
+        {
+          "key": "planner.helpSteps.0.text",
+          "fr": "Cherchez un produit ou prenez un favori. Le + l’ajoute à une commande d’un jour.",
+          "en": "Search for a product or take a favourite. The + adds it to an order for a day.",
+          "it": "Cercate un prodotto o prendete un preferito. Il + lo aggiunge a un ordine di un giorno.",
+          "variables": []
+        },
+        {
+          "key": "planner.helpSteps.1.title",
+          "fr": "Période",
+          "en": "Period",
+          "it": "Periodo",
+          "variables": []
+        },
+        {
+          "key": "planner.helpSteps.1.text",
+          "fr": "Choisissez la période : 7 jours à partir de la date, ‹ › pour avancer ou reculer, ou ajoutez un jour précis.",
+          "en": "Choose the period: 7 days from the date, ‹ › to move back or forward, or add a specific day.",
+          "it": "Scegliete il periodo: 7 giorni dalla data, ‹ › per andare avanti o indietro, oppure aggiungete un giorno preciso.",
+          "variables": []
+        },
+        {
+          "key": "planner.helpSteps.2.title",
+          "fr": "Un jour",
+          "en": "A day",
+          "it": "Un giorno",
+          "variables": []
+        },
+        {
+          "key": "planner.helpSteps.2.text",
+          "fr": "Chaque colonne est un jour. Il peut porter plusieurs commandes ; + Une commande en ajoute une.",
+          "en": "Each column is a day. It can hold several orders; + An order adds one.",
+          "it": "Ogni colonna è un giorno. Può contenere più ordini; + Un ordine ne aggiunge uno.",
+          "variables": []
+        },
+        {
+          "key": "planner.helpSteps.3.title",
+          "fr": "En-tête de commande",
+          "en": "Order header",
+          "it": "Intestazione dell’ordine",
+          "variables": []
+        },
+        {
+          "key": "planner.helpSteps.3.text",
+          "fr": "Choisissez le mode (retrait ou livraison), le lieu et l’heure. Sans eux, la commande ne passera pas.",
+          "en": "Choose the service (pickup or delivery), the place and the time. Without them, the order will not go through.",
+          "it": "Scegliete la modalità (ritiro o consegna), il luogo e l’ora. Senza di essi, l’ordine non passerà.",
+          "variables": []
+        },
+        {
+          "key": "planner.helpSteps.4.title",
+          "fr": "Articles",
+          "en": "Items",
+          "it": "Articoli",
+          "variables": []
+        },
+        {
+          "key": "planner.helpSteps.4.text",
+          "fr": "Réglez les quantités avec − et +. Tout est enregistré au fil de l’eau.",
+          "en": "Set the quantities with − and +. Everything is saved as you go.",
+          "it": "Regolate le quantità con − e +. Tutto viene salvato man mano.",
+          "variables": []
+        },
+        {
+          "key": "planner.helpSteps.5.title",
+          "fr": "Heure limite",
+          "en": "Cut-off time",
+          "it": "Ora limite",
+          "variables": []
+        },
+        {
+          "key": "planner.helpSteps.5.text",
+          "fr": "La commande part toute seule à l’heure indiquée. Après, elle n’est plus modifiable.",
+          "en": "The order is placed on its own at the time shown. After that, it can no longer be changed.",
+          "it": "L’ordine parte da solo all’ora indicata. Dopo, non è più modificabile.",
+          "variables": []
+        },
+        {
+          "key": "planner.helpSteps.6.title",
+          "fr": "Copier / Coller",
+          "en": "Copy / Paste",
+          "it": "Copia / Incolla",
+          "variables": []
+        },
+        {
+          "key": "planner.helpSteps.6.text",
+          "fr": "Copiez une commande, même déjà passée ou faite en boutique, puis collez-la dans un autre jour.",
+          "en": "Copy an order, even one already placed or made in the shop, then paste it into another day.",
+          "it": "Copiate un ordine, anche già effettuato o fatto in negozio, poi incollatelo in un altro giorno.",
+          "variables": []
+        },
+        {
+          "key": "planner.helpSteps.7.title",
+          "fr": "Badges",
+          "en": "Badges",
+          "it": "Badge",
+          "variables": []
+        },
+        {
+          "key": "planner.helpSteps.7.text",
+          "fr": "Planifiée : faite ici. Directe : passée en boutique. Commandée : partie en production.",
+          "en": "Planned: made here. Direct: placed in the shop. Ordered: sent to production.",
+          "it": "Pianificato: fatto qui. Diretto: effettuato in negozio. Ordinato: partito in produzione.",
+          "variables": []
+        },
+        {
+          "key": "planner.beta",
+          "fr": "Le planificateur est en bêta, ouvert à quelques clients pour le moment. Une difficulté ? Écrivez au service commercial.",
+          "en": "The planner is a beta feature, open to a few customers for now. Any difficulty? Write to our sales team.",
+          "it": "Il pianificatore è in versione beta, aperto per ora ad alcuni clienti. Qualche difficoltà? Scrivete al servizio commerciale.",
+          "variables": []
+        },
+        {
           "key": "planner.loading",
           "fr": "Chargement du planificateur…",
           "en": "Loading the planner…",
@@ -13746,6 +13893,13 @@
           "variables": []
         },
         {
+          "key": "planner.pickupAt",
+          "fr": "Retrait · {place}",
+          "en": "Pickup · {place}",
+          "it": "Ritiro · {place}",
+          "variables": ["place"]
+        },
+        {
           "key": "planner.deliveryTo",
           "fr": "Livraison à {city}",
           "en": "Delivery to {city}",
@@ -13753,24 +13907,31 @@
           "variables": ["city"]
         },
         {
-          "key": "planner.noRoutingTitle",
-          "fr": "Choisissez d’abord votre mode de service",
-          "en": "First choose how you are served",
-          "it": "Scegliete prima la modalità di servizio",
+          "key": "planner.searchLabel",
+          "fr": "Rechercher un produit",
+          "en": "Search for a product",
+          "it": "Cerca un prodotto",
           "variables": []
         },
         {
-          "key": "planner.noRouting",
-          "fr": "Le planificateur reprend le retrait ou la livraison choisis dans la boutique.",
-          "en": "The planner uses the pickup or delivery chosen in the shop.",
-          "it": "Il pianificatore riprende il ritiro o la consegna scelti nel negozio.",
+          "key": "planner.searchPlaceholder",
+          "fr": "Nom ou référence",
+          "en": "Name or reference",
+          "it": "Nome o riferimento",
           "variables": []
         },
         {
-          "key": "planner.chooseService",
-          "fr": "Choisir dans la boutique",
-          "en": "Choose in the shop",
-          "it": "Scegliere nel negozio",
+          "key": "planner.searchEmpty",
+          "fr": "Aucun produit",
+          "en": "No product",
+          "it": "Nessun prodotto",
+          "variables": []
+        },
+        {
+          "key": "planner.searchResults",
+          "fr": "produits",
+          "en": "products",
+          "it": "prodotti",
           "variables": []
         },
         {
@@ -13802,10 +13963,17 @@
           "variables": ["days"]
         },
         {
-          "key": "planner.addTo",
-          "fr": "Ajouter à…",
-          "en": "Add to…",
-          "it": "Aggiungi a…",
+          "key": "planner.tooLateFor",
+          "fr": "Il est trop tard pour commander ou modifier pour le {days}. Contactez le service commercial.",
+          "en": "It’s too late to order or change anything for {days}. Please contact our sales team.",
+          "it": "È troppo tardi per ordinare o modificare per {days}. Contattate il servizio commerciale.",
+          "variables": ["days"]
+        },
+        {
+          "key": "planner.writeSales",
+          "fr": "Écrire au service commercial",
+          "en": "Write to our sales team",
+          "it": "Scrivere al servizio commerciale",
           "variables": []
         },
         {
@@ -13851,11 +14019,193 @@
           "variables": ["name"]
         },
         {
-          "key": "planner.addDay",
-          "fr": "Un jour de plus",
-          "en": "One more day",
-          "it": "Un giorno in più",
+          "key": "planner.orderActionsName",
+          "fr": "Actions de la commande : {name}",
+          "en": "Order actions: {name}",
+          "it": "Azioni dell’ordine: {name}",
+          "variables": ["name"]
+        },
+        {
+          "key": "planner.copyOrder",
+          "fr": "Copier",
+          "en": "Copy",
+          "it": "Copia",
           "variables": []
+        },
+        {
+          "key": "planner.pasteOrder",
+          "fr": "Coller",
+          "en": "Paste",
+          "it": "Incolla",
+          "variables": []
+        },
+        {
+          "key": "planner.copyName",
+          "fr": "Copier la commande : {name}",
+          "en": "Copy the order: {name}",
+          "it": "Copia l’ordine: {name}",
+          "variables": ["name"]
+        },
+        {
+          "key": "planner.pasteName",
+          "fr": "Coller la commande copiée dans : {name}",
+          "en": "Paste the copied order into: {name}",
+          "it": "Incolla l’ordine copiato in: {name}",
+          "variables": ["name"]
+        },
+        {
+          "key": "planner.copied",
+          "fr": "Commande copiée : choisissez « Coller » sur une autre commande.",
+          "en": "Order copied: choose “Paste” on another order.",
+          "it": "Ordine copiato: scegliete «Incolla» su un altro ordine.",
+          "variables": []
+        },
+        {
+          "key": "planner.pasted",
+          "fr": "Commande collée.",
+          "en": "Order pasted.",
+          "it": "Ordine incollato.",
+          "variables": []
+        },
+        {
+          "key": "planner.pastedLinesOnly",
+          "fr": "Commande collée : ce créneau a déjà une commande ce jour-là, seuls les articles ont été ajoutés.",
+          "en": "Order pasted: this day already has an order in that time slot, so only the items were added.",
+          "it": "Ordine incollato: questo giorno ha già un ordine in quella fascia, sono stati aggiunti solo gli articoli.",
+          "variables": []
+        },
+        {
+          "key": "planner.cancelCopy",
+          "fr": "Annuler la copie",
+          "en": "Cancel the copy",
+          "it": "Annulla la copia",
+          "variables": []
+        },
+        {
+          "key": "planner.today",
+          "fr": "Aujourd’hui",
+          "en": "Today",
+          "it": "Oggi",
+          "variables": []
+        },
+        {
+          "key": "planner.addNextDay",
+          "fr": "Ajouter le {day}",
+          "en": "Add {day}",
+          "it": "Aggiungi {day}",
+          "variables": ["day"]
+        },
+        {
+          "key": "planner.previousWeek",
+          "fr": "7 jours précédents",
+          "en": "Previous 7 days",
+          "it": "7 giorni precedenti",
+          "variables": []
+        },
+        {
+          "key": "planner.nextWeek",
+          "fr": "7 jours suivants",
+          "en": "Next 7 days",
+          "it": "7 giorni successivi",
+          "variables": []
+        },
+        {
+          "key": "planner.originPlanned",
+          "fr": "Planifiée",
+          "en": "Planned",
+          "it": "Pianificato",
+          "variables": []
+        },
+        {
+          "key": "planner.originDirect",
+          "fr": "Directe",
+          "en": "Direct",
+          "it": "Diretto",
+          "variables": []
+        },
+        {
+          "key": "planner.directUnavailable",
+          "fr": "Les commandes passées en boutique ne sont pas disponibles pour l’instant.",
+          "en": "Orders placed in the shop are not available for now.",
+          "it": "Gli ordini effettuati nel negozio non sono disponibili per ora.",
+          "variables": []
+        },
+        {
+          "key": "planner.removeTitle",
+          "fr": "Supprimer cette commande",
+          "en": "Delete this order",
+          "it": "Elimina questo ordine",
+          "variables": []
+        },
+        {
+          "key": "planner.removeAction",
+          "fr": "Supprimer",
+          "en": "Delete",
+          "it": "Elimina",
+          "variables": []
+        },
+        {
+          "key": "planner.removeMessage",
+          "fr": "La commande et ses articles quittent le planificateur.",
+          "en": "The order and its items leave the planner.",
+          "it": "L’ordine e i suoi articoli escono dal pianificatore.",
+          "variables": []
+        },
+        {
+          "key": "planner.removeConfirm",
+          "fr": "Supprimer",
+          "en": "Delete",
+          "it": "Elimina",
+          "variables": []
+        },
+        {
+          "key": "planner.removeBusy",
+          "fr": "Suppression…",
+          "en": "Deleting…",
+          "it": "Eliminazione…",
+          "variables": []
+        },
+        {
+          "key": "planner.removeGroup",
+          "fr": "Confirmer la suppression",
+          "en": "Confirm the deletion",
+          "it": "Conferma l’eliminazione",
+          "variables": []
+        },
+        {
+          "key": "planner.removed",
+          "fr": "Commande supprimée.",
+          "en": "Order deleted.",
+          "it": "Ordine eliminato.",
+          "variables": []
+        },
+        {
+          "key": "planner.removeFailed",
+          "fr": "La commande n’a pas été supprimée : {message}",
+          "en": "The order was not deleted: {message}",
+          "it": "L’ordine non è stato eliminato: {message}",
+          "variables": ["message"]
+        },
+        {
+          "key": "planner.addDayLabel",
+          "fr": "Ajouter un jour",
+          "en": "Add a day",
+          "it": "Aggiungi un giorno",
+          "variables": []
+        },
+        {
+          "key": "planner.addDayHint",
+          "fr": "Le jour choisi s’ajoute seul ; un jour déjà affiché est ignoré.",
+          "en": "Only the chosen day is added; a day already shown is ignored.",
+          "it": "Si aggiunge solo il giorno scelto; un giorno già mostrato è ignorato.",
+          "variables": []
+        },
+        {
+          "key": "planner.allDaysShown",
+          "fr": "Tous les jours jusqu’au {day} sont déjà affichés.",
+          "en": "Every day up to {day} is already shown.",
+          "it": "Tutti i giorni fino al {day} sono già mostrati.",
+          "variables": ["day"]
         },
         {
           "key": "planner.noMoreDays",
@@ -13865,52 +14215,172 @@
           "variables": []
         },
         {
-          "key": "planner.addSlot",
-          "fr": "Un créneau",
-          "en": "A time slot",
-          "it": "Una fascia oraria",
+          "key": "planner.chooseRouting",
+          "fr": "Choisir le mode et l’heure",
+          "en": "Choose the service and time",
+          "it": "Scegliere la modalità e l’ora",
           "variables": []
         },
         {
-          "key": "planner.addSlotMenu",
-          "fr": "Ajouter un créneau",
-          "en": "Add a time slot",
-          "it": "Aggiungi una fascia oraria",
+          "key": "planner.change",
+          "fr": "Changer",
+          "en": "Change",
+          "it": "Cambia",
           "variables": []
         },
         {
-          "key": "planner.noMoreSlots",
-          "fr": "Tous les créneaux sont déjà là.",
-          "en": "All time slots are already shown.",
-          "it": "Tutte le fasce orarie sono già presenti.",
+          "key": "planner.choose",
+          "fr": "Choisir",
+          "en": "Choose",
+          "it": "Scegli",
           "variables": []
         },
         {
-          "key": "planner.noSlotTitle",
-          "fr": "Aucun créneau choisi",
-          "en": "No time slot chosen",
-          "it": "Nessuna fascia oraria scelta",
+          "key": "planner.changeName",
+          "fr": "Mode et heure de la commande : {name}",
+          "en": "Service and time of the order: {name}",
+          "it": "Modalità e ora dell’ordine: {name}",
+          "variables": ["name"]
+        },
+        {
+          "key": "planner.chooseBefore",
+          "fr": "Choisissez le mode et l’heure avant {when} : sans eux, cette commande ne passera pas.",
+          "en": "Choose the service and time before {when}: without them, this order will not go through.",
+          "it": "Scegliete la modalità e l’ora prima di {when}: senza di esse, questo ordine non passerà.",
+          "variables": ["when"]
+        },
+        {
+          "key": "planner.chooseBeforeUnknown",
+          "fr": "Choisissez le mode et l’heure : sans eux, cette commande ne passera pas.",
+          "en": "Choose the service and time: without them, this order will not go through.",
+          "it": "Scegliete la modalità e l’ora: senza di esse, questo ordine non passerà.",
           "variables": []
         },
         {
-          "key": "planner.noSlot",
-          "fr": "Ajoutez un créneau : chaque créneau est une rangée, et chaque case une commande.",
-          "en": "Add a time slot: each slot is a row, and each cell an order.",
-          "it": "Aggiungete una fascia oraria: ogni fascia è una riga, e ogni casella un ordine.",
+          "key": "planner.addOrder",
+          "fr": "Une commande",
+          "en": "An order",
+          "it": "Un ordine",
           "variables": []
         },
+        {
+          "key": "planner.orderTitle",
+          "fr": "Mode et heure de la commande",
+          "en": "Service and time of the order",
+          "it": "Modalità e ora dell’ordine",
+          "variables": []
+        },
+        {
+          "key": "planner.orderSubtitle",
+          "fr": "Chaque commande a son mode de service et son heure.",
+          "en": "Each order has its own service and time.",
+          "it": "Ogni ordine ha la sua modalità di servizio e la sua ora.",
+          "variables": []
+        },
+        {
+          "key": "planner.confirm",
+          "fr": "Valider",
+          "en": "Confirm",
+          "it": "Conferma",
+          "variables": []
+        },
+        {
+          "key": "planner.methodLabel",
+          "fr": "Mode de service",
+          "en": "Service",
+          "it": "Modalità di servizio",
+          "variables": []
+        },
+        {
+          "key": "planner.methodPickup",
+          "fr": "Retrait",
+          "en": "Pickup",
+          "it": "Ritiro",
+          "variables": []
+        },
+        {
+          "key": "planner.methodDelivery",
+          "fr": "Livraison",
+          "en": "Delivery",
+          "it": "Consegna",
+          "variables": []
+        },
+        {
+          "key": "planner.pickupPointLabel",
+          "fr": "Point de retrait",
+          "en": "Pickup point",
+          "it": "Punto di ritiro",
+          "variables": []
+        },
+        {
+          "key": "planner.deliveryAddressLabel",
+          "fr": "Adresse de livraison",
+          "en": "Delivery address",
+          "it": "Indirizzo di consegna",
+          "variables": []
+        },
+        {
+          "key": "planner.windowLabel",
+          "fr": "Créneau",
+          "en": "Time slot",
+          "it": "Fascia oraria",
+          "variables": []
+        },
+        {
+          "key": "planner.choosePlaceholder",
+          "fr": "Choisir…",
+          "en": "Choose…",
+          "it": "Scegliere…",
+          "variables": []
+        },
+        {
+          "key": "planner.noPickupPoint",
+          "fr": "Aucun point de retrait ne vous est proposé.",
+          "en": "No pickup point is offered to you.",
+          "it": "Nessun punto di ritiro vi è proposto.",
+          "variables": []
+        },
+        {
+          "key": "planner.noDeliveryAddress",
+          "fr": "Votre carnet n’a aucune adresse de livraison : ajoutez-en une depuis Mon compte.",
+          "en": "Your address book has no delivery address: add one from My account.",
+          "it": "La vostra rubrica non ha indirizzi di consegna: aggiungetene uno da Il mio account.",
+          "variables": []
+        },
+        {
+          "key": "planner.windowsLoading",
+          "fr": "Lecture des créneaux…",
+          "en": "Reading the time slots…",
+          "it": "Lettura delle fasce orarie…",
+          "variables": []
+        },
+        {
+          "key": "planner.noWindow",
+          "fr": "Ce lieu ne propose aucun créneau.",
+          "en": "This place offers no time slot.",
+          "it": "Questo luogo non propone fasce orarie.",
+          "variables": []
+        },
+        {
+          "key": "planner.windowTaken",
+          "fr": "Ce jour a déjà une commande sur ce créneau.",
+          "en": "This day already has an order in this time slot.",
+          "it": "Questo giorno ha già un ordine in questa fascia oraria.",
+          "variables": []
+        },
+        {
+          "key": "planner.cancel",
+          "fr": "Annuler",
+          "en": "Cancel",
+          "it": "Annulla",
+          "variables": []
+        },
+        { "key": "planner.close", "fr": "Fermer", "en": "Close", "it": "Chiudi", "variables": [] },
         {
           "key": "planner.before",
           "fr": "avant",
           "en": "before",
           "it": "prima delle",
-          "variables": []
-        },
-        {
-          "key": "planner.slotColumn",
-          "fr": "Créneau",
-          "en": "Time slot",
-          "it": "Fascia oraria",
           "variables": []
         },
         { "key": "planner.daysNav", "fr": "Jours", "en": "Days", "it": "Giorni", "variables": [] },
@@ -13996,6 +14466,69 @@
           "fr": "Manquée",
           "en": "Missed",
           "it": "Mancato",
+          "variables": []
+        },
+        {
+          "key": "planner.directStates.placed",
+          "fr": "Enregistrée",
+          "en": "Registered",
+          "it": "Registrata",
+          "variables": []
+        },
+        {
+          "key": "planner.directStates.confirmed",
+          "fr": "Au fournil",
+          "en": "In the bakehouse",
+          "it": "In forno",
+          "variables": []
+        },
+        {
+          "key": "planner.directStates.in_production",
+          "fr": "En route",
+          "en": "On the way",
+          "it": "In viaggio",
+          "variables": []
+        },
+        {
+          "key": "planner.directStates.ready",
+          "fr": "Prête",
+          "en": "Ready",
+          "it": "Pronto",
+          "variables": []
+        },
+        {
+          "key": "planner.directStates.partially_handed_over",
+          "fr": "En partie retirée",
+          "en": "Partly collected",
+          "it": "Ritirato in parte",
+          "variables": []
+        },
+        {
+          "key": "planner.directStates.fulfilled",
+          "fr": "Retirée",
+          "en": "Collected",
+          "it": "Ritirato",
+          "variables": []
+        },
+        {
+          "key": "planner.directStates.no_show",
+          "fr": "Non retirée",
+          "en": "Not collected",
+          "it": "Non ritirato",
+          "variables": []
+        },
+        {
+          "key": "planner.directDelivered.fulfilled",
+          "fr": "Livrée",
+          "en": "Delivered",
+          "it": "Consegnato",
+          "variables": []
+        },
+        {
+          "key": "planner.directDelivered.partially_handed_over",
+          "fr": "En partie livrée",
+          "en": "Partly delivered",
+          "it": "Consegnato in parte",
           "variables": []
         },
         {

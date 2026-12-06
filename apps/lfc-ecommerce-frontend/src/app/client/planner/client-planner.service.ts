@@ -41,7 +41,11 @@ export class ClientPlanner {
 
   /** Ouvre la colonne d'un jour sur un créneau ; redemander la même rend celle qui existe. */
   async open(payload: OpenPlannedColumnPayload, keepalive = false): Promise<PlannedColumnOpened> {
-    const subject = `${payload.day}|${payload.routing.window.start ?? ''}-${payload.routing.window.end}`;
+    // L'écran n'ouvre qu'une colonne qui a son acheminement ; sans lui, le
+    // sujet se réduit au jour.
+    const window = payload.routing?.window;
+    const subject =
+      window === undefined ? payload.day : `${payload.day}|${window.start ?? ''}-${window.end}`;
     const key = this.intents.keyFor(subject);
     const opened = await this.call((headers) =>
       this.http.post<PlannedColumnOpened>(this.url('/columns'), payload, {

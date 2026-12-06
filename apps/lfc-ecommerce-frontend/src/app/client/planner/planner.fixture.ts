@@ -26,6 +26,7 @@ export function plannedColumn(overrides: Partial<PlannedColumnView> = {}): Plann
     id: 'col_1',
     day: PLANNER_DAY,
     version: 1,
+    origin: 'planned',
     status: 'draft',
     routing: PLANNER_ROUTING,
     lines: [{ sku: 'VIE-001', quantity: 10 }],
@@ -52,11 +53,14 @@ export function plannerView(overrides: Partial<PlannerView> = {}): PlannerView {
   const column = plannedColumn();
   return {
     from: PLANNER_DAY,
+    to: '2031-03-10',
     lastPlannableDay: '2031-03-30',
     shownDays: [PLANNER_DAY],
     days: [{ day: PLANNER_DAY, columns: [column] }],
     favorites: ['VIE-001', 'PAI-001'],
     checks: [],
+    directOrders: [],
+    directOrdersUnavailable: false,
     ...overrides,
   };
 }

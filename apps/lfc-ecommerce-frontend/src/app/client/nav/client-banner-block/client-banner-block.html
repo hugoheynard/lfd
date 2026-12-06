@@ -7,7 +7,10 @@
       @if (kicker()) {
         <p class="kicker">{{ kicker() }}</p>
       }
-      <h1 class="title">{{ title() }}</h1>
+      <!-- `[banner-title-aside]` : une marque courte sur la ligne du titre (le
+           planificateur, « Bêta exclusive »). Rien de projeté = rien dans le
+           DOM : les autres écrans gardent exactement le même titre. -->
+      <h1 class="title">{{ title() }}<ng-content select="[banner-title-aside]" /></h1>
       @if (lead()) {
         <p class="lead">{{ lead() }}</p>
       }

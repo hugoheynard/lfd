@@ -7,8 +7,8 @@ import type { PlannedColumnView, PlannedLineCheckView } from '@lfd/shop-contract
 
 import { plannerCopy } from '../../copy/screens/planner.copy';
 import { ShopCatalogue } from '../../shop/shop-catalogue.store';
-import type { CellTotal } from '../planner-board.store';
-import { cellOfColumn } from '../planner-grid';
+import { type CellTotal, cellOfDirect } from '../planner-cards';
+import { cellOfColumn, type PlannerCell } from '../planner-grid';
 import { lineCheck, plannedColumn } from '../planner.fixture';
 import { PlannerCellComponent, type PlannerTarget } from './planner-cell';
 
@@ -21,6 +21,7 @@ let fixture: ComponentFixture<PlannerCellComponent>;
 const el = (): HTMLElement => fixture.nativeElement as HTMLElement;
 
 interface Render {
+  readonly cell?: PlannerCell;
   readonly column?: PlannedColumnView;
   readonly checks?: readonly PlannedLineCheckView[];
   readonly total?: CellTotal;
@@ -41,8 +42,12 @@ function render(options: Render = {}): void {
     ],
   });
   fixture = TestBed.createComponent(PlannerCellComponent);
-  fixture.componentRef.setInput('cell', cellOfColumn(options.column ?? plannedColumn()));
+  fixture.componentRef.setInput(
+    'cell',
+    options.cell ?? cellOfColumn(options.column ?? plannedColumn()),
+  );
   fixture.componentRef.setInput('label', 'mar. 4 mars, 7 h – 9 h');
+  fixture.componentRef.setInput('heading', 'Retrait · Le Labo · 7 h – 9 h');
   fixture.componentRef.setInput('checks', options.checks ?? []);
   fixture.componentRef.setInput('total', options.total);
   fixture.componentRef.setInput('editable', options.editable ?? true);
@@ -133,12 +138,86 @@ describe('PlannerCellComponent', () => {
 
     expect(el().querySelector('[data-planner-state]')?.textContent).toContain(COPY.states.placed);
     expect(el().querySelector('a')?.getAttribute('href')).toBe('/mes-commandes/ord_42');
-    expect(el().querySelector('fold-button-icon')).toBeNull();
+    expect(el().querySelector('fold-button-icon[icon="plus"]')).toBeNull();
+    expect(el().querySelector('[data-planner-change]')).toBeNull();
+  });
+
+  /**
+   * Régression : une commande directe se disait « Commandée » quel que soit son
+   * statut, même retirée ou livrée.
+   */
+  it('une commande directe dit où elle en est, avec les mots de « Mes commandes »', () => {
+    const direct = {
+      origin: 'direct' as const,
+      id: 'ord_7',
+      orderNumber: 'C-7',
+      day: '2031-03-04',
+      routing: {
+        method: 'delivery' as const,
+        deliveryAddress: null,
+        pickupAddressId: null,
+        window: null,
+      },
+      lines: [{ sku: 'VIE-001', quantity: 6 }],
+    };
+    render({ cell: cellOfDirect({ ...direct, status: 'fulfilled' }), editable: false });
+    expect(el().querySelector('[data-planner-state]')?.textContent).toContain(
+      COPY.directDelivered.fulfilled,
+    );
+
+    render({ cell: cellOfDirect({ ...direct, status: 'confirmed' }), editable: false });
+    expect(el().querySelector('[data-planner-state]')?.textContent).toContain(
+      COPY.directStates.confirmed,
+    );
   });
 
   it('une case gelée mais pas encore commandée dit de modifier la commande', () => {
     render({ editable: false });
 
     expect(el().querySelector('[data-planner-converts]')?.textContent).toContain(COPY.frozen);
+  });
+
+  it('remplie sans mode ni heure, elle dit de les choisir avant son gel', () => {
+    const convertsAt = new Date(Date.now() + 86_400_000).toISOString();
+    render({ column: plannedColumn({ routing: null, convertsAt }) });
+
+    const callout = el().querySelector('[data-planner-not-saved]')?.textContent ?? '';
+    expect(callout).toContain(COPY.chooseBefore.split('{when}')[0] ?? '');
+    expect(callout).not.toContain('{when}');
+  });
+
+  it('manquée faute de mode et d’heure, elle dit pourquoi', () => {
+    const reason = 'Mode et heure jamais choisis avant la fermeture du jour.';
+    render({
+      column: plannedColumn({
+        routing: null,
+        status: 'missed',
+        refusal: { cause: 'no_routing', reason },
+      }),
+      editable: false,
+    });
+
+    expect(el().querySelector('[data-planner-state]')?.textContent).toContain(COPY.states.missed);
+    expect(el().textContent).toContain(reason);
+    expect(el().querySelector('[data-planner-not-saved]')).toBeNull();
+  });
+
+  it('commandée : badges sous le titre, « Voir la commande » en pied, un seul menu en tête', () => {
+    render({ column: plannedColumn({ status: 'placed', orderId: 'ord_1' }), editable: false });
+
+    const head = el().querySelector('[data-planner-card-heading]');
+    expect(head?.querySelector('fold-badge')).toBeNull();
+    expect(el().querySelector('.badges [data-planner-state]')?.textContent).toContain(
+      COPY.states.placed,
+    );
+    expect(el().querySelector('.badges [data-planner-origin]')?.textContent).toContain(
+      COPY.originPlanned,
+    );
+    expect(el().querySelector('.foot [data-planner-view-order]')?.getAttribute('href')).toBe(
+      '/mes-commandes/ord_1',
+    );
+    expect(head?.querySelectorAll('[foldbutton], fold-button-icon')).toHaveLength(1);
+    expect(head?.querySelector('[data-planner-copy]')).not.toBeNull();
+    expect(head?.querySelector('[data-planner-change]')).toBeNull();
   });
 });

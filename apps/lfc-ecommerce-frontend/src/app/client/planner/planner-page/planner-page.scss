@@ -3,6 +3,19 @@
   background: var(--fold-color-bg-page);
 }
 
+// La marque « Bêta exclusive », sur la ligne du titre du bandeau : un écart
+// intérieur (pas de marge), et la typographie du titre n'y déteint pas. Faute
+// de place, elle passe à la ligne avec le texte.
+.beta-mark {
+  display: inline-block;
+  padding-inline-start: var(--fold-space-sm);
+  vertical-align: middle;
+  text-transform: none;
+  letter-spacing: normal;
+  line-height: normal;
+  white-space: nowrap;
+}
+
 .page {
   display: flex;
   flex-direction: column;
@@ -17,32 +30,71 @@
   gap: var(--fold-space-lg);
 }
 
-.site {
-  margin: 0;
-  color: var(--fold-color-text-secondary);
-  font-weight: var(--fold-weight-medium);
+.period {
+  display: flex;
+  gap: var(--fold-space-xs);
 }
 
-// La grille : les favoris, la colonne des créneaux, un jour par colonne,
-// puis « ＋ ». Chaque élément y est placé explicitement par le gabarit.
+// Les favoris à gauche sur toute la hauteur, puis les jours, trois par rangée
+// au bureau : le quatrième passe à la ligne (Hugo, 2026-12-06).
 .board {
   display: grid;
-  grid-template-columns:
-    minmax(12rem, 16rem) auto repeat(var(--planner-days, 1), minmax(14rem, 1fr))
-    auto;
-  align-items: stretch;
+  grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
+  align-items: start;
   gap: var(--fold-space-sm);
-  overflow-x: auto;
+}
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+}
+
+// Le quadrillage fin entre les jours (Hugo, 2026-12-06) : des démarcations
+// INTÉRIEURES seulement. Un jour porte un filet à sa gauche s'il n'ouvre pas sa
+// rangée, et au-dessus s'il n'est pas dans la première : rien sur le pourtour,
+// rien sous une rangée incomplète, et le « + » (qui n'est pas un `.day`) n'en
+// porte aucun.
+.days > .day:not(:nth-child(3n + 1)) {
+  border-inline-start: 1px solid var(--fold-color-border-subtle);
+}
+
+.days > .day:nth-child(n + 4) {
+  border-block-start: 1px solid var(--fold-color-border-subtle);
+}
+
+.days > .day {
+  padding: var(--fold-space-sm);
+}
+
+// Le « + » qui suit le dernier jour : un petit bouton carré, en haut de sa
+// cellule, à la hauteur des en-têtes de jour — pas un cadre.
+.next-day {
+  align-self: start;
+  justify-self: start;
+  padding: var(--fold-space-sm);
+}
+
+// Un jour : son en-tête de marque, sa pile de commandes, « ＋ Une commande ».
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-sm);
+  min-width: 0;
 }
 
 .favorites {
-  grid-column: 1;
+  align-self: stretch;
   display: flex;
   flex-direction: column;
   gap: var(--fold-space-sm);
   padding: var(--fold-space-sm);
   border-radius: var(--fold-radius-md);
   background: var(--fold-color-surface-subtle);
+}
+
+.search {
+  width: 100%;
 }
 
 .favorite-list {
@@ -76,32 +128,18 @@
   font-size: var(--fold-text-sm);
 }
 
-.corner,
-.slot {
-  align-self: start;
-  color: var(--fold-color-text-secondary);
-  font-size: var(--fold-text-sm);
-  font-weight: var(--fold-weight-semibold);
-  white-space: nowrap;
-}
-
 .day-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fold-space-xs);
   margin: 0;
+  padding: var(--fold-space-xs) var(--fold-space-sm);
+  border-radius: var(--fold-radius-sm);
+  background: var(--fold-color-primary);
+  color: var(--fold-color-on-primary);
   font-size: var(--fold-text-md);
   font-weight: var(--fold-weight-semibold);
-}
-
-.add-day,
-.add-slot {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--fold-space-xs);
-}
-
-.hint {
-  color: var(--fold-color-text-muted);
-  font-size: var(--fold-text-xs);
 }
 
 // Les onglets des jours ne servent qu'en pile.
@@ -115,13 +153,26 @@
     display: block;
   }
 
-  .board {
+  .board,
+  .days {
     display: flex;
     flex-direction: column;
   }
 
-  .corner,
   .is-off {
     display: none;
   }
+
+  // Un jour à la fois : pas de quadrillage.
+  .days > .day {
+    padding: 0;
+    border: 0;
+  }
+}
+
+// Le mode d'aide : la zone se marque d'une bordure dorée (le jaune d'alerte de
+// fold) et porte sa pastille dans son flux ; rien ne bloque l'usage.
+.help-zone.is-helped {
+  outline: 2px solid var(--fold-color-warning);
+  outline-offset: 2px;
 }

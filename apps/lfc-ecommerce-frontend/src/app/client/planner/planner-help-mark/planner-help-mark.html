@@ -1,0 +1,26 @@
+<fold-popover class="mark" placement="bottom-end" [autoFocus]="false" [(open)]="open">
+  <button
+    foldButton
+    foldPopoverTrigger
+    emphasis="solid"
+    intent="warning"
+    size="sm"
+    shape="pill"
+    type="button"
+    data-planner-help-mark
+    [attr.data-step]="step()"
+    [attr.aria-label]="name()"
+    [attr.aria-describedby]="explanationId"
+    (mouseenter)="show()"
+    (mouseleave)="hide()"
+    (focus)="show()"
+    (blur)="hide()"
+    (click)="show($event)"
+    (keydown.escape)="hide()"
+  >
+    {{ step() }}
+  </button>
+  <div foldPopoverPanel class="explanation" role="tooltip" [id]="explanationId">
+    {{ text() }}
+  </div>
+</fold-popover>

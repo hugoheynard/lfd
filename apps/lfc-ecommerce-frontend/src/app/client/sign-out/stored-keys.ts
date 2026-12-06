@@ -36,6 +36,9 @@ export const ERASED_ON_SIGN_OUT: readonly KeyRule[] = [
   exact('lfc.guest.identity'),
   // Les favoris d'un visiteur (`client/shop/shop-favorites.store.ts`) : posés dans l'espace à la connexion.
   exact('lfc.favorites'),
+  // L'aide du planificateur allumée ou non (`client/planner/`) : une préférence
+  // de la personne, qui ne passe pas à la suivante sur ce poste.
+  exact('lfc.planner.help'),
   // L'espace retenu de la dernière visite (`client/client-context.service.ts`, lot e).
   exact('lfc.workspace-hint'),
   // Le mode de connexion du dernier départ (`auth/auth-redirect.ts`).

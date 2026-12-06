@@ -6,31 +6,40 @@ import { httpErrorMessage } from '@lfd/endpoints';
 
 import { OrderContextStore } from '../order-context.store';
 import { firstQuantityOf } from '../shop/sale-unit';
+import { parisDayOf } from '../shop/shelf-stock-today.store';
+import { ShopClock } from '../shop/shop-clock';
 import { ShopCatalogue } from '../shop/shop-catalogue.store';
 import { ClientPlanner } from './client-planner.service';
 import {
+  cardsOfDay,
+  draftKey,
+  latestRouting,
+  mergeReceived,
+  rekeyed,
+  type CellTotal,
+  pasted,
+  type PasteOutcome,
+  type PlannerChoice,
+  type PlannerClipboard,
+  type PlannerDrag,
+} from './planner-cards';
+import {
   cellKey,
-  cellOfColumn,
-  columnsOf,
-  distinctWindows,
-  emptyCell,
-  placeOfKey,
-  plannerRoutingOf,
-  quotePayload,
-  routingOfView,
+  columnKey,
+  daysClosedForAll,
+  draftCell,
+  isEditable,
+  isReady,
+  routingOfChoice,
+  shiftDay,
   withQuantity,
   type PlannerCell,
   type PlannerRouting,
 } from './planner-grid';
+import { quoteTotal, writeColumn } from './planner-writes';
 
-/** Le total d'une case : en centimes HT, en cours, ou indisponible. */
-export type CellTotal = number | 'pending' | 'failed';
-
-/** Ce qu'on glisse : un article, et la case d'où il vient (`null` : des favoris). */
-export interface PlannerDrag {
-  readonly sku: string;
-  readonly from: string | null;
-}
+/** La période affichée : sept jours à partir de la date de départ (Hugo, 2026-12-06). */
+export const PERIOD_DAYS = 7;
 
 export type PlannerStatus = 'loading' | 'failed' | 'ready';
 
@@ -38,22 +47,26 @@ export type PlannerStatus = 'loading' | 'failed' | 'ready';
 export const WRITE_DELAY_MS = 800;
 
 /**
- * **L'état de la grille du planificateur** (plan
+ * **L'état du planificateur** (plan
  * `documentation/commandes/planificateur/plan-planificateur-de-commandes.md`,
  * § 6.1) — fourni par la page, une instance par visite.
  *
- * Chaque geste change la case tout de suite, et la marque à écrire. Après une
- * courte attente, chaque case modifiée part entière (`PUT`, avec sa version),
- * ouverte d'abord si rien n'était enregistré ; puis la vue se relit — la
- * vérification du serveur suit chaque écriture — et seules les cases écrites
- * redemandent leur devis. Un 409 (gel, ou version dépassée par un autre
- * onglet) relit tout : ce que le serveur tient fait foi.
+ * Chaque jour porte une pile de commandes, chacune avec son mode de service
+ * et son heure (décidé par Hugo le 2026-12-06). Un jour sans commande en
+ * montre une vide, préremplie : rien ne s'écrit tant qu'elle est vide.
+ *
+ * Chaque geste change la commande tout de suite, et la marque à écrire. Après
+ * une courte attente, chaque commande modifiée part entière (`PUT`, avec sa
+ * version), ouverte d'abord si rien n'était enregistré ; puis la vue se relit
+ * et seules les commandes écrites redemandent leur devis. Un 409 (gel, ou
+ * version dépassée par un autre onglet) relit tout : le serveur fait foi.
  */
 @Injectable()
 export class PlannerBoard {
   private readonly planner = inject(ClientPlanner);
   private readonly catalogue = inject(ShopCatalogue);
   private readonly context = inject(OrderContextStore);
+  private readonly clock = inject(ShopClock);
 
   readonly from = signal('');
   readonly status = signal<PlannerStatus>('loading');
@@ -64,45 +77,89 @@ export class PlannerBoard {
   /** Vrai après un 409 : la grille a été relue, et l'écran le dit. */
   readonly reloadedAfterConflict = signal(false);
   readonly dragging = signal<PlannerDrag | null>(null);
+  /** Le presse-papier de la page : une commande copiée, ou rien. */
+  readonly clipboard = signal<PlannerClipboard | null>(null);
 
   private readonly extraDays = signal<readonly string[]>([]);
-  private readonly extraWindows = signal<readonly FulfillmentWindow[]>([]);
+  /** Le dernier mode choisi dans cette visite : il préremplit la commande suivante. */
+  private readonly lastChosen = signal<PlannerRouting | null>(null);
   private readonly dirty = new Set<string>();
   private timer: ReturnType<typeof setTimeout> | null = null;
   private inFlight = 0;
+  private rank = 0;
 
-  /**
-   * L'acheminement : celui des colonnes enregistrées, sinon le mode de service
-   * choisi dans la boutique. `null` : rien n'est choisi, rien ne s'ouvre.
-   */
-  readonly routing = computed<PlannerRouting | null>(() => {
-    const view = this.view();
-    return plannerRoutingOf(view === null ? null : routingOfView(view), this.context.choice());
-  });
+  /** Le préremplissage : le choix de la boutique, sinon le dernier mode choisi. */
+  readonly prefillRouting = computed<PlannerRouting | null>(
+    () => routingOfChoice(this.context.choice()) ?? this.lastChosen() ?? latestRouting(this.view()),
+  );
 
   /** Les jours affichés : ceux du serveur, puis ceux ajoutés par « ＋ ». */
   readonly days = computed<readonly string[]>(() => {
     const served = this.view()?.shownDays ?? [];
-    return [...new Set([...served, ...this.extraDays()])].sort();
+    const from = this.periodStart();
+    const end = this.periodEnd();
+    // La première colonne est toujours le début de la période — aujourd'hui à l'ouverture.
+    return [...new Set([from, ...served, ...this.extraDays()])]
+      .filter((day) => day >= from && day <= end)
+      .sort();
   });
 
-  /** Les rangées : les créneaux enregistrés, celui du choix, et ceux ajoutés. */
-  readonly windows = computed<readonly FulfillmentWindow[]>(() => {
-    const saved = [...this.cells().values()].map((cell) => cell.window);
-    const chosen = this.context.choice()?.window ?? null;
-    return distinctWindows([
-      ...saved,
-      ...(chosen === null ? [] : [chosen]),
-      ...this.extraWindows(),
-    ]);
+  /** La période affichée : celle que le serveur a servie, sinon sept jours depuis `from`. */
+  readonly periodStart = computed(() => this.view()?.from ?? this.from());
+
+  readonly periodEnd = computed(() => {
+    const start = this.periodStart();
+    return this.view()?.to ?? (start === '' ? '' : shiftDay(start, PERIOD_DAYS - 1));
   });
+
+  /**
+   * Les commandes de chaque jour ; un jour à venir sans commande en montre une
+   * vide. Un jour passé se consulte seulement : il montre ce qu'il porte.
+   */
+  readonly stacks = computed<ReadonlyMap<string, readonly PlannerCell[]>>(() => {
+    const cells = [...this.cells().values()];
+    const today = this.today();
+    const closed = new Set(this.closedDays());
+    const window = this.context.choice()?.window ?? null;
+    return new Map(
+      this.days().map((day) => {
+        const cards = cardsOfDay(cells, day);
+        return [
+          day,
+          cards.length > 0 || !acceptsOrders(day, today, closed)
+            ? cards
+            : [this.placeholder(day, window, this.prefillRouting())],
+        ];
+      }),
+    );
+  });
+
+  /** Le jour de Paris, qui sépare ce qui se consulte de ce qui se prépare. */
+  readonly today = computed(() => parisDayOf(this.clock.now()));
+
+  /** Les jours où aucun favori ne passe (fermés), d'après les vérifications servies. */
+  readonly closedDays = computed(() =>
+    daysClosedForAll(this.checks(), this.favorites(), this.days()),
+  );
+
+  /** Ce jour accepte-t-il encore une commande ? Ni passé, ni fermé. */
+  acceptsOrders(day: string): boolean {
+    return acceptsOrders(day, this.today(), new Set(this.closedDays()));
+  }
+
+  /** Toutes les commandes affichées, à plat. */
+  readonly allCards = computed<readonly PlannerCell[]>(() => [...this.stacks().values()].flat());
 
   readonly favorites = computed<readonly string[]>(() => this.view()?.favorites ?? []);
   readonly checks = computed(() => this.view()?.checks ?? []);
   readonly lastPlannableDay = computed(() => this.view()?.lastPlannableDay ?? null);
 
-  cellAt(day: string, window: FulfillmentWindow): PlannerCell {
-    return this.cells().get(cellKey(day, window)) ?? emptyCell(day, window);
+  cardsOf(day: string): readonly PlannerCell[] {
+    return this.stacks().get(day) ?? [];
+  }
+
+  card(key: string): PlannerCell | null {
+    return this.allCards().find((cell) => cell.key === key) ?? null;
   }
 
   async load(from: string): Promise<void> {
@@ -112,8 +169,7 @@ export class PlannerBoard {
     this.from.set(from);
     this.status.set(this.view() === null ? 'loading' : this.status());
     try {
-      const view = await this.planner.read(from);
-      this.receive(view);
+      this.receive(await this.planner.read(from));
       this.status.set('ready');
       void this.quote([...this.cells().keys()]);
     } catch {
@@ -125,11 +181,51 @@ export class PlannerBoard {
     this.extraDays.update((days) => [...days, day]);
   }
 
-  addWindow(window: FulfillmentWindow): void {
-    this.extraWindows.update((windows) => [...windows, window]);
+  /** « ＋ Une commande » : une carte vide de plus ce jour-là, au mode prérempli, sans heure. */
+  addCard(day: string): string {
+    const shown = this.cardsOf(day);
+    const next = new Map(this.cells());
+    for (const cell of shown) {
+      next.set(cell.key, cell);
+    }
+    this.rank += 1;
+    const added = this.placeholder(day, null, this.prefillRouting(), this.rank);
+    next.set(added.key, added);
+    this.cells.set(next);
+    return added.key;
   }
 
-  /** Copie un favori dans une case, à sa première quantité (le minimum de l'article). */
+  /**
+   * **Donne son mode et son heure à une commande.** Une commande jamais
+   * écrite change sur place ; une commande enregistrée part tout de suite
+   * avec son nouvel acheminement. Rend la nouvelle clé, ou `null` si la
+   * commande ne s'écrit plus (commandée, gelée).
+   */
+  async choose(key: string, choice: PlannerChoice, now: Date): Promise<string | null> {
+    await this.flushNow();
+    const card = this.cells().get(key) ?? this.card(key);
+    if (card === null || !isEditable(card, now)) {
+      return null;
+    }
+    this.lastChosen.set(choice.routing);
+    const moved: PlannerCell = {
+      ...card,
+      key: cellKey(card.day, choice.window),
+      window: choice.window,
+      routing: choice.routing,
+    };
+    this.cells.set(rekeyed(this.cells(), key, moved));
+    this.dirty.delete(key);
+    if (card.columnId !== null) {
+      await this.writeAll([moved.key], false);
+    } else if (moved.lines.length > 0) {
+      this.dirty.add(moved.key);
+      this.schedule();
+    }
+    return moved.key;
+  }
+
+  /** Copie un favori dans une commande, à sa première quantité (le minimum de l'article). */
   add(sku: string, key: string): void {
     const item = this.catalogue.itemOf(sku);
     const first = item === null ? 1 : firstQuantityOf(item);
@@ -142,15 +238,12 @@ export class PlannerBoard {
     });
   }
 
-  /** Déplace une ligne d'une case à l'autre ; la quantité s'ajoute à celle déjà là. */
+  /** Déplace une ligne d'une commande à l'autre ; la quantité s'ajoute à celle déjà là. */
   move(sku: string, from: string, to: string): void {
-    if (from === to) {
+    if (from === to || this.card(to) === null) {
       return;
     }
-    const moved =
-      this.cells()
-        .get(from)
-        ?.lines.find((line) => line.sku === sku)?.quantity ?? 0;
+    const moved = this.card(from)?.lines.find((line) => line.sku === sku)?.quantity ?? 0;
     if (moved === 0) {
       return;
     }
@@ -166,6 +259,71 @@ export class PlannerBoard {
   }
 
   /**
+   * **Supprime une commande.** Ses écritures en attente sont annulées d'abord
+   * (aucun `PUT` ne la rouvrirait) ; enregistrée, elle est retirée au serveur
+   * puis la grille se relit ; jamais écrite, elle quitte la pile sans appel.
+   * Rend la phrase du refus, ou `null`.
+   */
+  async remove(key: string): Promise<string | null> {
+    this.dirty.delete(key);
+    const cell = this.cells().get(key) ?? this.card(key);
+    if (this.clipboard()?.from === key) {
+      this.clipboard.set(null);
+    }
+    if (cell === null) {
+      return null;
+    }
+    const next = new Map(this.cells());
+    next.delete(key);
+    if (cell.columnId === null) {
+      this.cells.set(next);
+      return null;
+    }
+    try {
+      await this.planner.withdraw(cell.columnId);
+      this.cells.set(next);
+      return null;
+    } catch (error) {
+      return httpErrorMessage(error);
+    } finally {
+      await this.refresh();
+    }
+  }
+
+  /** Copie une commande dans le presse-papier de la page (lignes, mode et heure). */
+  copy(key: string): void {
+    const cell = this.card(key);
+    if (cell !== null && cell.lines.length > 0) {
+      this.clipboard.set({
+        from: key,
+        lines: cell.lines,
+        window: cell.window,
+        routing: cell.routing,
+      });
+    }
+  }
+
+  /**
+   * Colle la copie sur une commande encore écrivable : ses lignes s'ajoutent,
+   * et une commande sans mode ni heure prend ceux de la copie si le créneau
+   * est libre ce jour-là. `null` : rien à coller, ou commande figée.
+   */
+  paste(key: string, now: Date): PasteOutcome | null {
+    const clip = this.clipboard();
+    const target = this.card(key);
+    if (clip === null || target === null || key === clip.from || !isEditable(target, now)) {
+      return null;
+    }
+    const { cell, outcome } = pasted(target, clip, this.cardsOf(target.day));
+    this.cells.set(rekeyed(this.cells(), key, cell));
+    this.dirty.delete(key);
+    this.dirty.add(cell.key);
+    this.writeError.set(null);
+    this.schedule();
+    return outcome;
+  }
+
+  /**
    * Écrit tout de suite ce qui attend — à la sortie de la page, ou quand
    * l'onglet se cache ou se ferme (`keepalive` : la requête survit à la page).
    */
@@ -174,17 +332,34 @@ export class PlannerBoard {
       clearTimeout(this.timer);
       this.timer = null;
     }
-    return this.flush(keepalive);
+    const keys = [...this.dirty];
+    this.dirty.clear();
+    return keys.length === 0 ? Promise.resolve() : this.writeAll(keys, keepalive);
   }
 
-  /** Un geste n'est pas encore enregistré : en attente, ou en route. */
+  /**
+   * Un geste n'est pas encore enregistré : en attente, ou en route.
+   */
   hasUnsavedWrites(): boolean {
     return this.dirty.size > 0 || this.inFlight > 0;
   }
 
+  /** Une carte affichée mais pas encore tenue : un jour vide, ou « ＋ Une commande ». */
+  private placeholder(
+    day: string,
+    window: FulfillmentWindow | null,
+    routing: PlannerRouting | null,
+    rank = 0,
+  ): PlannerCell {
+    const key = window !== null && routing !== null ? cellKey(day, window) : draftKey(day, rank);
+    return draftCell(key, day, window, routing);
+  }
+
   private edit(key: string, change: (lines: PlannerCell['lines']) => PlannerCell['lines']): void {
-    const place = placeOfKey(key);
-    const cell = this.cells().get(key) ?? emptyCell(place.day, place.window);
+    const cell = this.card(key);
+    if (cell === null) {
+      return;
+    }
     const next = new Map(this.cells());
     next.set(key, { ...cell, lines: change(cell.lines) });
     this.cells.set(next);
@@ -199,16 +374,11 @@ export class PlannerBoard {
     }
     this.timer = setTimeout(() => {
       this.timer = null;
-      void this.flush();
+      void this.flushNow();
     }, WRITE_DELAY_MS);
   }
 
-  private async flush(keepalive = false): Promise<void> {
-    const keys = [...this.dirty];
-    this.dirty.clear();
-    if (keys.length === 0) {
-      return;
-    }
+  private async writeAll(keys: readonly string[], keepalive: boolean): Promise<void> {
     let conflict = false;
     this.inFlight += 1;
     try {
@@ -233,37 +403,22 @@ export class PlannerBoard {
 
   private async writeCell(key: string, keepalive: boolean): Promise<void> {
     const cell = this.cells().get(key);
-    const routing = this.routing();
-    if (cell === undefined || routing === null) {
+    const written = cell === undefined ? null : await writeColumn(this.planner, cell, keepalive);
+    if (cell === undefined || written === null) {
       return;
     }
-    const full = { ...routing, window: cell.window };
-    let columnId = cell.columnId;
-    let version = cell.version;
-    if (columnId === null || version === null) {
-      if (cell.lines.length === 0) {
-        return;
-      }
-      const opened = await this.planner.open({ day: cell.day, routing: full }, keepalive);
-      columnId = opened.id;
-      version = opened.version;
+    const latest = { ...(this.cells().get(key) ?? cell), ...written };
+    // Sans créneau, la commande se clé par sa colonne, comme à la relecture.
+    const saved = isReady(latest)
+      ? latest
+      : { ...latest, key: columnKey(latest.day, written.columnId) };
+    this.cells.set(rekeyed(this.cells(), key, saved));
+    if (saved.key !== key && this.dirty.delete(key)) {
+      this.dirty.add(saved.key);
     }
-    const written = await this.planner.write(
-      columnId,
-      {
-        version,
-        routing: full,
-        lines: cell.lines.map((line) => ({ sku: line.sku, quantity: line.quantity })),
-      },
-      keepalive,
-    );
-    const latest = this.cells().get(key) ?? cell;
-    const next = new Map(this.cells());
-    next.set(key, { ...latest, columnId, version: written.version });
-    this.cells.set(next);
   }
 
-  /** Relit la vue sans toucher aux cases modifiées depuis. */
+  /** Relit la vue sans toucher aux commandes modifiées depuis. */
   private async refresh(): Promise<void> {
     try {
       this.receive(await this.planner.read(this.from()));
@@ -274,38 +429,17 @@ export class PlannerBoard {
 
   private receive(view: PlannerView): void {
     this.view.set(view);
-    const next = new Map<string, PlannerCell>();
-    for (const column of columnsOf(view)) {
-      const cell = cellOfColumn(column);
-      next.set(cell.key, cell);
-    }
-    for (const key of this.dirty) {
-      const pending = this.cells().get(key);
-      if (pending !== undefined) {
-        next.set(key, pending);
-      }
-    }
-    this.cells.set(next);
+    this.cells.set(mergeReceived(view, this.cells(), this.dirty));
   }
 
-  /** Le devis des cases données, une requête par case (§ 4, coût de l'écran). */
+  /** Le devis des commandes données, une requête par commande (§ 4, coût de l'écran). */
   private async quote(keys: readonly string[]): Promise<void> {
-    const routing = this.routing();
     await Promise.all(
       keys.map(async (key) => {
         const cell = this.cells().get(key);
-        if (cell === undefined) {
-          return;
-        }
-        if (cell.lines.length === 0 || routing === null) {
-          this.setTotal(key, 0);
-          return;
-        }
-        this.setTotal(key, 'pending');
-        try {
-          this.setTotal(key, await this.planner.quote(quotePayload(cell, routing)));
-        } catch {
-          this.setTotal(key, 'failed');
+        if (cell !== undefined) {
+          this.setTotal(key, 'pending');
+          this.setTotal(key, await quoteTotal(this.planner, cell));
         }
       }),
     );
@@ -316,4 +450,13 @@ export class PlannerBoard {
     next.set(key, total);
     this.totals.set(next);
   }
+}
+
+/**
+ * Un jour passé se consulte seulement ; un jour fermé pour tous les favoris
+ * (aujourd'hui comme à venir) n'accepte plus rien. Sans favori, rien de servi
+ * ne le dit : le jour reste ouvert, et le refus du serveur parlera.
+ */
+function acceptsOrders(day: string, today: string, closed: ReadonlySet<string>): boolean {
+  return day >= today && !closed.has(day);
 }

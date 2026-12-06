@@ -1,0 +1,85 @@
+<fold-panel-header
+  [title]="copy().orderTitle"
+  [subtitle]="copy().orderSubtitle"
+  [closeLabel]="copy().close"
+/>
+
+<fold-panel-body>
+  <fold-listbox
+    data-planner-order-method
+    [label]="copy().methodLabel"
+    [options]="methods()"
+    [value]="method()"
+    (selectionChange)="chooseMethod($event)"
+  />
+
+  @if (places().length === 0) {
+    <fold-callout variant="info" data-planner-order-no-place>
+      {{ method() === 'pickup' ? copy().noPickupPoint : copy().noDeliveryAddress }}
+    </fold-callout>
+  } @else {
+    <fold-listbox
+      data-planner-order-place
+      [label]="method() === 'pickup' ? copy().pickupPointLabel : copy().deliveryAddressLabel"
+      [placeholder]="copy().choosePlaceholder"
+      [options]="places()"
+      [value]="placeId()"
+      (selectionChange)="placeId.set($event)"
+    />
+  }
+
+  @if (placeId() !== null) {
+    @if (windowsLoading()) {
+      <fold-loading [message]="copy().windowsLoading" />
+    } @else if (windowOptions().length === 0) {
+      <fold-callout variant="info" data-planner-order-no-window>{{ copy().noWindow }}</fold-callout>
+    } @else {
+      <fold-listbox
+        data-planner-order-window
+        [label]="copy().windowLabel"
+        [placeholder]="copy().choosePlaceholder"
+        [options]="windowOptions()"
+        [value]="window()"
+        (selectionChange)="window.set($event)"
+      />
+    }
+  }
+
+  @if (taken()) {
+    <fold-callout variant="alert" announce data-planner-order-taken>
+      {{ copy().windowTaken }}
+    </fold-callout>
+  }
+  @if (data().remove !== null) {
+    @if (removeRefusal(); as message) {
+      <fold-callout variant="alert" announce data-planner-remove-refusal>
+        {{ copy().removeFailed.replace('{message}', message) }}
+      </fold-callout>
+    }
+    <fold-danger-zone
+      appearance="section"
+      data-planner-remove
+      [title]="copy().removeTitle"
+      [actionLabel]="copy().removeAction"
+      (confirmed)="remove()"
+    >
+      <p>{{ copy().removeMessage }}</p>
+    </fold-danger-zone>
+  }
+</fold-panel-body>
+
+<fold-panel-footer>
+  <button foldButton emphasis="outline" intent="neutral" type="button" (click)="cancel()">
+    {{ copy().cancel }}
+  </button>
+  <button
+    foldButton
+    intent="primary"
+    type="button"
+    data-planner-order-confirm
+    [disabled]="!canConfirm()"
+    (click)="confirm()"
+  >
+    {{ copy().confirm }}
+  </button>
+</fold-panel-footer>

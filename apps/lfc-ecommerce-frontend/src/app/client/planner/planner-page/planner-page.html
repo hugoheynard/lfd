@@ -1,8 +1,20 @@
 <ng-template clientBanner>
-  <app-client-banner-block [title]="copy().title" [lead]="copy().lead" />
+  <app-client-banner-block [title]="copy().title" [lead]="copy().lead">
+    <span banner-title-aside class="beta-mark">
+      <fold-badge data-planner-beta-badge variant="warning" [content]="copy().betaBadge" />
+    </span>
+  </app-client-banner-block>
 </ng-template>
 
 <div class="page">
+  <fold-callout variant="info" data-planner-beta>
+    {{ copy().beta }}
+    @if (salesEmail(); as email) {
+      <a actions foldButton emphasis="soft" intent="neutral" size="sm" [href]="'mailto:' + email">
+        {{ email }}
+      </a>
+    }
+  </fold-callout>
   @switch (board.status()) {
     @case ('loading') {
       <fold-loading [message]="copy().loading" />
@@ -20,17 +32,73 @@
       </fold-empty-state>
     }
     @default {
-      <div class="top">
+      <div class="top help-zone" [class.is-helped]="helpOn()">
+        @if (helpOn()) {
+          <app-planner-help-mark
+            [step]="2"
+            [label]="helpName(2)"
+            [text]="copy().helpSteps[1]?.text ?? ''"
+          />
+        }
         <fold-date
           type="date"
           size="sm"
           [label]="copy().fromLabel"
           [value]="board.from()"
-          [min]="today()"
           [max]="board.lastPlannableDay() ?? undefined"
           (valueChange)="changeFrom($event)"
         />
-        <p class="site" data-planner-site>{{ siteLine() }}</p>
+        <div class="period">
+          <button
+            foldButton
+            emphasis="soft"
+            intent="neutral"
+            size="sm"
+            icon="chevron-left"
+            type="button"
+            data-planner-previous
+            (click)="shiftPeriod(-1)"
+          >
+            {{ copy().previousWeek }}
+          </button>
+          <button
+            foldButton
+            emphasis="soft"
+            intent="neutral"
+            size="sm"
+            iconTrailing="chevron-right"
+            type="button"
+            data-planner-next
+            [disabled]="!canGoNext()"
+            (click)="shiftPeriod(1)"
+          >
+            {{ copy().nextWeek }}
+          </button>
+        </div>
+        <button
+          foldButton
+          emphasis="soft"
+          intent="neutral"
+          size="sm"
+          type="button"
+          data-planner-help-toggle
+          [attr.aria-pressed]="helpOn()"
+          (click)="toggleHelp()"
+        >
+          {{ helpOn() ? copy().helpOff : copy().helpOn }}
+        </button>
+        <fold-date
+          type="date"
+          size="sm"
+          data-planner-add-day
+          [label]="copy().addDayLabel"
+          [hint]="addDayHint()"
+          [value]="pickedDay()"
+          [min]="addDayFloor()"
+          [max]="board.lastPlannableDay() ?? undefined"
+          [disabled]="!canPickDay()"
+          (valueChange)="addDay($event)"
+        />
       </div>
 
       @if (board.writeError(); as message) {
@@ -38,18 +106,33 @@
           {{ copy().saveFailed.replace('{message}', message) }}
         </fold-callout>
       }
+      @if (board.clipboard() !== null || clipboardNotice() !== null) {
+        <fold-callout variant="info" announce data-planner-clipboard>
+          {{ clipboardNotice() }}
+          @if (board.clipboard() !== null) {
+            <button
+              actions
+              foldButton
+              emphasis="soft"
+              intent="neutral"
+              size="sm"
+              type="button"
+              data-planner-cancel-copy
+              (click)="cancelCopy()"
+            >
+              {{ copy().cancelCopy }}
+            </button>
+          }
+        </fold-callout>
+      }
+      @if (board.view()?.directOrdersUnavailable) {
+        <fold-callout variant="alert" data-planner-direct-unavailable>
+          {{ copy().directUnavailable }}
+        </fold-callout>
+      }
       @if (board.reloadedAfterConflict()) {
         <fold-callout variant="info" announce data-planner-reloaded>
           {{ copy().reloaded }}
-        </fold-callout>
-      }
-
-      @if (board.routing() === null) {
-        <fold-callout variant="warning" data-planner-no-routing>
-          <strong>{{ copy().noRoutingTitle }}</strong> {{ copy().noRouting }}
-          <a actions foldButton emphasis="soft" intent="neutral" size="sm" routerLink="/boutique">
-            {{ copy().chooseService }}
-          </a>
         </fold-callout>
       }
 
@@ -61,18 +144,92 @@
         (activeKeyChange)="activeDay.set($event)"
       />
 
-      <div class="board" [style.--planner-days]="days().length">
+      <div class="board">
         <section
-          class="favorites"
-          [style.grid-row]="'1 / span ' + (windows().length + 1)"
+          class="favorites help-zone"
+          [class.is-helped]="helpOn()"
           [attr.aria-label]="copy().favoritesTitle"
         >
+          @if (helpOn()) {
+            <app-planner-help-mark
+              [step]="1"
+              [label]="helpName(1)"
+              [text]="copy().helpSteps[0]?.text ?? ''"
+            />
+          }
+          <fold-combobox
+            class="search"
+            filter="none"
+            clearOnSelect
+            data-planner-search
+            [label]="copy().searchLabel"
+            [placeholder]="copy().searchPlaceholder"
+            [emptyText]="copy().searchEmpty"
+            [resultLabel]="copy().searchResults"
+            [options]="searchOptions()"
+            (searchChange)="searchQuery.set($event)"
+            (selectionChange)="pickFound($event)"
+          />
+          @if (found(); as product) {
+            <ul class="favorite-list">
+              <li
+                class="favorite"
+                draggable="true"
+                [attr.data-planner-found]="product.sku"
+                (dragstart)="startFavoriteDrag($event, product.sku)"
+                (dragend)="endDrag()"
+              >
+                <div class="favorite-head">
+                  <span class="favorite-name">{{ product.name }}</span>
+                  <fold-dropdown
+                    [ariaLabel]="copy().addToName.replace('{name}', product.name)"
+                    [(open)]="foundMenuOpen"
+                  >
+                    <fold-button-icon
+                      foldPopoverTrigger="menu"
+                      icon="plus"
+                      size="sm"
+                      [tooltip]="copy().addToName.replace('{name}', product.name)"
+                    />
+                    @for (target of targetsFrom(null)(product.sku); track target.key) {
+                      <fold-dropdown-item
+                        icon="plus"
+                        [disabled]="target.refusal !== null"
+                        [attr.data-planner-add]="target.key"
+                        (selected)="addTo(product.sku, target.key)"
+                      >
+                        {{ target.label }}
+                        @if (target.refusal !== null) {
+                          — {{ target.refusal }}
+                        }
+                      </fold-dropdown-item>
+                    }
+                  </fold-dropdown>
+                </div>
+              </li>
+            </ul>
+          }
           @if (favoriteRows().length === 0) {
             <fold-empty-state [title]="copy().favoritesTitle" [subtitle]="copy().favoritesEmpty">
               <fold-icon empty-icon name="heart" />
             </fold-empty-state>
           } @else {
             <fold-element-title variant="title" [level]="3" [title]="copy().favoritesTitle" />
+            @if (favoritesNotice(); as notice) {
+              <fold-callout variant="warning" data-planner-favorites-notice>
+                {{ notice }}
+                @if (salesEmail(); as email) {
+                  <fold-button-icon
+                    actions
+                    icon="mail"
+                    size="sm"
+                    data-planner-write-sales
+                    [tooltip]="copy().writeSales"
+                    (clicked)="writeSales(email)"
+                  />
+                }
+              </fold-callout>
+            }
             <ul class="favorite-list">
               @for (favorite of favoriteRows(); track favorite.sku) {
                 <li
@@ -85,17 +242,12 @@
                   <div class="favorite-head">
                     <span class="favorite-name">{{ favorite.name }}</span>
                     <fold-dropdown [ariaLabel]="copy().addToName.replace('{name}', favorite.name)">
-                      <button
+                      <fold-button-icon
                         foldPopoverTrigger="menu"
-                        foldButton
-                        type="button"
-                        emphasis="soft"
-                        intent="neutral"
+                        icon="plus"
                         size="sm"
-                        [attr.aria-label]="copy().addToName.replace('{name}', favorite.name)"
-                      >
-                        {{ copy().addTo }}
-                      </button>
+                        [tooltip]="copy().addToName.replace('{name}', favorite.name)"
+                      />
                       @for (target of targetsFrom(null)(favorite.sku); track target.key) {
                         <fold-dropdown-item
                           icon="plus"
@@ -134,101 +286,79 @@
           </a>
         </section>
 
-        <span class="corner" [style.grid-row]="1" [style.grid-column]="2">
-          {{ copy().slotColumn }}
-        </span>
-
-        @for (day of days(); track day; let col = $index) {
-          <h3
-            class="day-head"
-            [class.is-off]="day !== activeDay()"
-            [style.grid-row]="1"
-            [style.grid-column]="col + 3"
-          >
-            {{ dayLabel(day) }}
-          </h3>
-        }
-
-        <div
-          class="add-day"
-          [style.grid-row]="'1 / span ' + (windows().length + 1)"
-          [style.grid-column]="days().length + 3"
-        >
-          <button
-            foldButton
-            emphasis="soft"
-            intent="neutral"
-            size="sm"
-            icon="plus"
-            type="button"
-            data-planner-add-day
-            [disabled]="nextDayToAdd() === null"
-            (click)="addDay()"
-          >
-            {{ copy().addDay }}
-          </button>
-          @if (nextDayToAdd() === null) {
-            <span class="hint">{{ copy().noMoreDays }}</span>
+        <div class="days">
+          @for (day of days(); track day) {
+            <section
+              class="day help-zone"
+              [class.is-helped]="helpOn() && day === days()[0]"
+              [class.is-off]="day !== activeDay()"
+              [attr.data-planner-day]="day"
+              [attr.aria-labelledby]="'planner-day-' + day"
+            >
+              @if (helpOn() && day === days()[0]) {
+                <app-planner-help-mark
+                  [step]="3"
+                  [label]="helpName(3)"
+                  [text]="copy().helpSteps[2]?.text ?? ''"
+                />
+              }
+              <h3 class="day-head" [id]="'planner-day-' + day">
+                {{ dayLabel(day) }}
+                @if (day === today()) {
+                  <fold-badge data-planner-today variant="neutral" [content]="copy().today" />
+                }
+              </h3>
+              @for (cell of board.cardsOf(day); track cell.key) {
+                <app-planner-cell
+                  [cell]="cell"
+                  [label]="cellLabel(cell)"
+                  [heading]="heading(cell)"
+                  [checks]="board.checks()"
+                  [total]="board.totals().get(cell.key)"
+                  [editable]="editable(cell)"
+                  [targetsFor]="targetsFrom(cell.key)"
+                  [dropState]="dropState(cell)"
+                  [canPaste]="canPaste(cell)"
+                  [helpSteps]="helpOn() ? helpStepsOf(cell.key) : []"
+                  (quantityChange)="board.setQuantity(cell.key, $event.sku, $event.quantity)"
+                  (moveLine)="board.move($event.sku, cell.key, $event.to)"
+                  (lineDragStart)="board.dragging.set({ sku: $event, from: cell.key })"
+                  (lineDragEnd)="endDrag()"
+                  (dropped)="dropOn(cell)"
+                  (change)="change(cell)"
+                  (copyOrder)="copyOrder(cell)"
+                  (pasteOrder)="pasteOrder(cell)"
+                />
+              }
+              @if (acceptsOrders(day)) {
+                <button
+                  foldButton
+                  emphasis="soft"
+                  intent="neutral"
+                  size="sm"
+                  icon="plus"
+                  type="button"
+                  data-planner-add-order
+                  (click)="addCard(day)"
+                >
+                  {{ copy().addOrder }}
+                </button>
+              }
+            </section>
+          }
+          @if (nextDayTile(); as next) {
+            <div class="next-day">
+              <fold-button-icon
+                icon="plus"
+                shape="square"
+                size="md"
+                data-planner-next-day
+                [tooltip]="copy().addNextDay.replace('{day}', dayLabel(next))"
+                (clicked)="addNextDay()"
+              />
+            </div>
           }
         </div>
-
-        @for (window of windows(); track cellKeyOf('', window); let row = $index) {
-          <span class="slot" [style.grid-row]="row + 2" [style.grid-column]="2">
-            {{ windowLabel(window) }}
-          </span>
-          @for (day of days(); track day; let col = $index) {
-            @let cell = cellOf(day, window);
-            <app-planner-cell
-              [class.is-off]="day !== activeDay()"
-              [style.grid-row]="row + 2"
-              [style.grid-column]="col + 3"
-              [cell]="cell"
-              [label]="cellLabel(cell)"
-              [checks]="board.checks()"
-              [total]="board.totals().get(cell.key)"
-              [editable]="editable(cell)"
-              [targetsFor]="targetsFrom(cell.key)"
-              [dropState]="dropState(cell)"
-              (quantityChange)="board.setQuantity(cell.key, $event.sku, $event.quantity)"
-              (moveLine)="board.move($event.sku, cell.key, $event.to)"
-              (lineDragStart)="board.dragging.set({ sku: $event, from: cell.key })"
-              (lineDragEnd)="endDrag()"
-              (dropped)="dropOn(cell)"
-            />
-          }
-        }
-      </div>
-
-      @if (windows().length === 0) {
-        <fold-empty-state [title]="copy().noSlotTitle" [subtitle]="copy().noSlot">
-          <fold-icon empty-icon name="clock" />
-        </fold-empty-state>
-      }
-
-      <div class="add-slot">
-        <fold-dropdown [ariaLabel]="copy().addSlotMenu">
-          <button
-            foldPopoverTrigger="menu"
-            foldButton
-            emphasis="soft"
-            intent="neutral"
-            size="sm"
-            icon="plus"
-            type="button"
-            data-planner-add-slot
-            [disabled]="freeSlots().length === 0"
-          >
-            {{ copy().addSlot }}
-          </button>
-          @for (slot of freeSlots(); track cellKeyOf('', slot)) {
-            <fold-dropdown-item icon="clock" (selected)="board.addWindow(slot)">
-              {{ windowLabel(slot) }}
-            </fold-dropdown-item>
-          }
-        </fold-dropdown>
-        @if (freeSlots().length === 0) {
-          <span class="hint">{{ copy().noMoreSlots }}</span>
-        }
       </div>
     }
   }

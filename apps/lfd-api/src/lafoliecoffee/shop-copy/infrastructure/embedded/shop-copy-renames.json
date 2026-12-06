@@ -1,6 +1,17 @@
 {
   "$comment": "Renommages des clés du manifeste des textes, ancienne → nouvelle, ou ancienne → null pour un texte retiré du code (son remplacement reste orphelin : jamais servi, montré à l'éditeur). L'API reporte les renommages au démarrage ; lint:shop-copy-digest refuse qu'une clé commitée disparaisse sans entrée ici. Plan : documentation/contenu-ecommerce/plan-textes-de-la-boutique.md, §10.",
   "renames": {
+    "planner.noRoutingTitle": null,
+    "planner.noRouting": null,
+    "planner.chooseService": null,
+    "planner.addSlotMenu": null,
+    "planner.noMoreSlots": null,
+    "planner.addTo": null,
+    "planner.addSlot": null,
+    "planner.noSlotTitle": null,
+    "planner.noSlot": null,
+    "planner.slotColumn": null,
+    "planner.addDay": null,
     "deliveryAddress.when.other": null,
     "orders.revision.reviseCardIncreaseNote": null,
     "orders.revision.card.notYet": null,
