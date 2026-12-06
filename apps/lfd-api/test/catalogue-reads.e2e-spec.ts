@@ -360,6 +360,23 @@ describe("le budget de l'instantané : les devis du staff et de la modification"
   });
 });
 
+describe("l'audience de la boutique : le catalogue en mémoire", () => {
+  /**
+   * Régression : la vérification « ces produits existent-ils ? » lisait le
+   * catalogue en base deux fois par lot, une par audience.
+   */
+  it("à chaud, 1 numéro ; à froid, + les articles", async () => {
+    await expectReads(
+      () =>
+        agents()
+          .anonymous()
+          .post("/shop/audience")
+          .send({ events: [{ sku: "VIE-001-1", event: "product_viewed" }] }),
+      { cold: { versions: 1, items: 1 }, warm: { versions: 1 } },
+    );
+  });
+});
+
 /**
  * La marque `Server-Timing` `catalogue` (« Mesurer avant de bâtir », plan des
  * matériaux) : le temps mural des lectures du catalogue, et leur nombre en

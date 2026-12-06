@@ -1,10 +1,13 @@
 # La mémoire de requête
 
-> ✅ **R1 à R3 bâtis le 2026-12-06** : la brique (`platform/request-memo/`),
+> ✅ **R1 à R4 bâtis le 2026-12-06** : la brique (`platform/request-memo/`),
 > l'encaissement (la fiche commande lit l'argent carte **1 fois au lieu de 5**,
 > tenu par `admin-orders.e2e-spec.ts`) et la société servie des lecteurs du
-> catalogue (`PrismaServedCompanyReader`). Restent R4 (l'audience de la
-> boutique) et R5 (la mesure après déploiement).
+> catalogue (`PrismaServedCompanyReader`). R4 bâti le même jour : l'audience de
+> la boutique ne déduplique pas, elle lit le catalogue en mémoire
+> (`CatalogAudienceSkuReader`, comme les suggestions) — 2 lectures du catalogue
+> par lot avant, 0 à chaud après, tenu par `catalogue-reads.e2e-spec.ts`.
+> Reste R5 (la mesure après déploiement).
 >
 > 📐 **Plan, 2026-12-06.** Mesure Sentry du 2026-12-06 (40
 > routes les plus appelées, deux requêtes récentes chacune, après les
