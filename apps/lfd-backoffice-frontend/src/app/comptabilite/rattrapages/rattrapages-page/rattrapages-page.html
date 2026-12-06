@@ -1,15 +1,13 @@
-<fold-page-layout title="Pointage et réconciliation" separator>
+<fold-page-layout title="Pointage" separator>
   <p description>
-    Ce que l’équipe a oublié d’enregistrer, rattrapé après coup avec son motif. Chaque rattrapage
-    est signalé au superviseur.
+    Les bons vérifiés avant que la facture parte. Ce qui reste à constater et les rattrapages à
+    valider vivent dans Commandes.
   </p>
 
-  <!-- Une recherche de client pour tous les onglets qui listent des clients :
-       « À constater » et « Pointage » filtrent leur liste, les onglets paginés
-       la passent au serveur, avant la pagination. -->
+  <!-- Une recherche de client commune aux deux onglets : chacun filtre sa liste. -->
   <fold-search
     placeholder="Chercher un client : enseigne ou raison sociale"
-    ariaLabel="Chercher un client dans les rattrapages"
+    ariaLabel="Chercher un client dans le pointage"
     [value]="search()"
     (valueChange)="onSearch($event)"
     data-adjustments-search
@@ -22,16 +20,10 @@
       size="compact"
       activeStyle="fill"
       background="surface"
-      [tabs]="tabs()"
+      [tabs]="tabs"
       [activeKey]="tab()"
       (activeKeyChange)="select($event)"
     />
-
-    <fold-tab-panel [tabs]="bar" key="to-confirm">
-      @if (tab() === 'to-confirm') {
-        <app-unconfirmed-deliveries-tab [search]="search()" (openStops)="select('open-stops')" />
-      }
-    </fold-tab-panel>
 
     <fold-tab-panel [tabs]="bar" key="closures">
       @if (tab() === 'closures') {
@@ -48,30 +40,6 @@
     <fold-tab-panel [tabs]="bar" key="restaurants">
       @if (tab() === 'restaurants') {
         <app-in-house-tab [search]="search()" />
-      }
-    </fold-tab-panel>
-
-    <fold-tab-panel [tabs]="bar" key="to-approve">
-      @if (tab() === 'to-approve') {
-        <app-proposals-to-approve-tab [search]="search()" (countChange)="awaiting.set($event)" />
-      }
-    </fold-tab-panel>
-
-    <fold-tab-panel [tabs]="bar" key="mine">
-      @if (tab() === 'mine') {
-        <app-my-proposals-tab [search]="search()" />
-      }
-    </fold-tab-panel>
-
-    <fold-tab-panel [tabs]="bar" key="open-stops">
-      @if (tab() === 'open-stops') {
-        <app-open-stops-tab [search]="search()" />
-      }
-    </fold-tab-panel>
-
-    <fold-tab-panel [tabs]="bar" key="statistics">
-      @if (tab() === 'statistics') {
-        <app-flow-rate-card />
       }
     </fold-tab-panel>
   </fold-nav-layout>

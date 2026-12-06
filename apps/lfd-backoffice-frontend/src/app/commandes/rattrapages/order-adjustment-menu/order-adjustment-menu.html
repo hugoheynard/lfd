@@ -10,8 +10,7 @@
     <!-- Dans la bande de tête, la proposition tient en un badge qui mène à
          l'onglet où on la décide. -->
     <a
-      routerLink="/commandes"
-      [queryParams]="{ view: 'adjustments_to_approve' }"
+      routerLink="/commandes/rattrapages-a-valider"
       data-adjustment-pending
       data-adjustment-to-approve-link
     >
@@ -23,11 +22,7 @@
     <div class="oam-proposal" data-adjustment-pending>
       <fold-callout variant="warning">
         Un rattrapage attend sa validation : aucun autre geste ne s’offre jusqu’à la décision.
-        <a
-          routerLink="/commandes"
-          [queryParams]="{ view: 'adjustments_to_approve' }"
-          data-adjustment-to-approve-link
-        >
+        <a routerLink="/commandes/rattrapages-a-valider" data-adjustment-to-approve-link>
           Le décider dans « Rattrapages à valider »
         </a>
       </fold-callout>

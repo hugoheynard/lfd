@@ -1,6 +1,7 @@
 import { type Routes } from '@angular/router';
 
 import { permissionGuard } from '../auth/permission.guard';
+import { legacyAdjustmentsRedirect } from './rattrapages/rattrapages-page/legacy-adjustments.redirect';
 
 /**
  * Les routes de l'**espace Comptabilité**.
@@ -74,16 +75,33 @@ export const comptabiliteRoutes: Routes = [
           ),
       },
       {
-        // LES RATTRAPAGES — ce que l'équipe a oublié d'enregistrer, rattrapé
-        // après coup avec son motif. Son propre droit,
-        // `b2b_accounting_adjustments` ; les gestes demandent `:write`, et
-        // l'écran les masque sans.
-        // Plan : documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md (§ 19, § 21).
-        path: 'rattrapages',
+        // LE POINTAGE — les bons vérifiés avant que la facture parte, par date
+        // ou par clôture. Son propre droit, `b2b_accounting_adjustments` ; les
+        // gestes demandent `:write`, et l'écran les masque sans
+        // (le-pointage-et-les-rattrapages.md). L'onglet est dans le chemin.
+        path: 'pointage',
         canActivate: [permissionGuard('b2b_accounting_adjustments:read')],
-        title: 'Pointage et réconciliation — LFC B2B admin',
+        title: 'Pointage — LFC B2B admin',
+        data: { pointageTab: 'closures' },
         loadComponent: () =>
           import('./rattrapages/rattrapages-page/rattrapages-page').then((m) => m.RattrapagesPage),
+      },
+      {
+        // Le pointage des restaurants maison (commandes-a-zero-et-offertes.md, § 8).
+        path: 'pointage/restaurants',
+        canActivate: [permissionGuard('b2b_accounting_adjustments:read')],
+        title: 'Pointage des restaurants — LFC B2B admin',
+        data: { pointageTab: 'restaurants' },
+        loadComponent: () =>
+          import('./rattrapages/rattrapages-page/rattrapages-page').then((m) => m.RattrapagesPage),
+      },
+      {
+        // L'ANCIENNE PAGE, en production jusqu'au 2026-12-06 : chacun de ses
+        // onglets mène à son nouvel endroit, dans Commandes ou sous le
+        // pointage (plan-rattrapages-dans-commandes.md, lot R4).
+        path: 'rattrapages',
+        pathMatch: 'full',
+        redirectTo: legacyAdjustmentsRedirect,
       },
       {
         // Les factures d'organismes publics à déposer sur Chorus Pro, puis

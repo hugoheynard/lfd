@@ -84,38 +84,51 @@ flowchart LR
 facturé, relevé ou prélevé est refusé, avec sa phrase : la sortie serait un
 avoir émis par l'équipe, qui n'existe pas encore.
 
-### L'écran : Comptabilité › Pointage et réconciliation
+### Les écrans : Commandes, et Comptabilité › Pointage
 
-La page dit en tête : « Ce que l'équipe a oublié d'enregistrer, rattrapé après
-coup avec son motif. Chaque rattrapage est signalé au superviseur. » Sous ce
-titre, une recherche de client, puis six onglets, dans cet ordre : « À
-constater » (celui qui s'ouvre), « Pointage », « À valider », « Mes
-propositions », « Arrêts ouverts » et « Statistiques » (décidé par Hugo le
-2026-11-30).
+Les rattrapages sont des gestes de la **commande**, le pointage un geste de la
+**facture** (décidé par Hugo le 2026-12-06,
+[`plan-rattrapages-dans-commandes.md`](../../commandes/back-office/plan-rattrapages-dans-commandes.md)).
+Chacun vit là où on le cherche :
 
-- **L'onglet ouvert, la vue, le jour et la recherche sont dans l'adresse**
-  (`?onglet=clotures`, `a-valider`, `mes-propositions`, `arrets-ouverts`,
-  `statistiques` ; `?vue=cloture` ; `?jour=AAAA-MM-JJ` ; `?client=…`) : un
-  rechargement ou un lien retombe sur la même vue.
+| Où                                           | Adresse                              | Ce qu'on y fait                                              |
+| -------------------------------------------- | ------------------------------------ | ------------------------------------------------------------ |
+| Commandes › onglet « À constater »           | `/commandes/a-constater`             | enregistrer un retrait, constater un arrêt ou une annulation |
+| Commandes › onglet « Rattrapages à valider » | `/commandes/rattrapages-a-valider`   | valider, refuser ; « Mes propositions » dessous              |
+| la fiche d'une commande                      | `/commandes/:id`, ou en panneau      | le menu « Rattrapage », ou la proposition qui attend         |
+| Commandes › statistiques                     | panneau de la liste                  | le taux « Passées par le flux »                              |
+| Comptabilité › Pointage                      | `/comptabilite/pointage`             | pointer, par date ou par clôture                             |
+| Comptabilité › Pointage › Restaurants        | `/comptabilite/pointage/restaurants` | pointer les restaurants maison                               |
+
+- **Les anciennes adresses mènent toujours quelque part** :
+  `/comptabilite/rattrapages?onglet=…` redirige vers la nouvelle place de
+  chaque onglet, avec le client cherché (`legacyAdjustmentsRedirect`).
+- **La vue, le jour et la recherche du pointage sont dans l'adresse**
+  (`?vue=cloture` ; `?jour=AAAA-MM-JJ` ; `?client=…`) ; dans Commandes, la
+  recherche est le `?q=` de la liste. Un rechargement ou un lien retombe sur
+  la même vue.
 - **La recherche de client** cherche l'enseigne ou la raison sociale, sans
-  casse ni accent. « À constater » et « Pointage » filtrent leur liste. Les
-  onglets paginés la passent au serveur, avant la pagination (`q`) : « À
-  valider » et « Mes propositions » par le nom du payeur que dit le commerce,
-  « Arrêts ouverts » par le nom figé au départ de la tournée. Le compteur de
-  « À valider » ne suit pas la recherche.
+  casse ni accent. « À constater » et le pointage filtrent leur liste. Les
+  listes paginées la passent au serveur, avant la pagination (`q`) : les
+  propositions par le nom du payeur que dit le commerce, les arrêts ouverts
+  par le nom figé au départ de la tournée. Le compteur des rattrapages à
+  valider ne suit pas la recherche.
+- **Un numéro de commande ouvre sa fiche dans un panneau**, la liste ou le
+  pointage restant derrière ; la fermer relit la liste.
 
-#### Onglet « À constater » (par défaut)
+#### Commandes › « À constater »
 
 Les bons servis jusqu'à aujourd'hui **inclus** dont personne n'a enregistré le retrait : ceux du jour à acheminer y sont aussi (décidé par Hugo le 2026-11-30).
 C'est là que vit une commande qui ne partira jamais : elle n'est dans aucune
 clôture, qui ne prend que des bons soldés ou remis.
 
-- La table se lit sans carte autour, **un mois à la fois**. Son en-tête dit
-  « Pointage et réconciliation — novembre 2026 » ; deux flèches passent au
-  mois d'avant ou d'après, grisées quand aucun bon n'y attend. Elle s'ouvre
-  sur le mois le plus récent qui a des bons.
+- La table se lit sans carte autour, **tout ce qui attend à la fois**, sans
+  découpe par mois : le compte de l'onglet est celui de la table (décidé par
+  Hugo le 2026-12-06). Ses colonnes suivent la liste des commandes : Pour le,
+  Mode, Client, Commande, Total HT, Actions.
 - Elle se **trie par jour demandé** (le plus ancien d'abord, par défaut) **ou
   par client**, d'un clic sur l'en-tête.
+- Les **arrêts ouverts** suivent sous la table, sur la même page.
 - Chaque ligne dit le client : l'**enseigne en gras**, la raison sociale
   dessous (quand elle en diffère), puis un petit lien **« Voir la fiche »**.
   Le total commandé est **HT**, par la règle du bon imprimé.
@@ -124,8 +137,9 @@ clôture, qui ne prend que des bons soldés ou remis.
   n'en a fait) a son bouton **« Enregistrer la livraison »** : le même geste,
   au jour déclaré.
 - Une commande en livraison qui **a été sur une tournée**, même retirée
-  ensuite, dit « Par l'arrêt de sa tournée » et mène à l'onglet « Arrêts
-  ouverts », parce que son jour de réception doit être celui de la tournée.
+  ensuite, dit « Par l'arrêt de sa tournée » et fait défiler jusqu'aux
+  arrêts ouverts, parce que son jour de réception doit être celui de la
+  tournée.
 - Toute ligne, retrait ou livraison, a aussi un lien discret **« Constater
   l'annulation »**, pour un doublon, une commande ni livrée ni remise par nous,
   un client absent, ou une autre raison (« Autre », précision obligatoire). La
@@ -137,7 +151,7 @@ clôture, qui ne prend que des bons soldés ou remis.
   la place du lien. Le serveur le sait (`proposalPendingSince`) : la ligne le
   dit aussi à la prochaine ouverture.
 
-#### Onglet « Pointage » — par date, ou par clôture
+#### Comptabilité › Pointage — par date, ou par clôture
 
 Une bascule en tête de l'onglet, « Par date » (celle qui s'ouvre) ou « Par
 clôture » (décidé par Hugo le 2026-12-03 : une bascule qui change la mise en
@@ -221,10 +235,11 @@ Ce qui part ensemble à chaque facture, et ce qui reste à pointer.
 - Au pied de l'onglet, pour qui a le droit d'écrire en Comptabilité,
   l'interrupteur **« Le pointage retient la facture »**.
 
-#### Onglet « À valider »
+#### Commandes › « Rattrapages à valider »
 
 Les rattrapages d'argent proposés par quelqu'un et qui attendent qu'une
 **autre** personne les valide. Le compteur de l'onglet dit combien attendent.
+Dessous, « Mes propositions ».
 
 - D'abord les validations restées « en cours » (une panne au milieu), avec
   « Recharger » et « Valider de nouveau pour l'achever ».
@@ -237,18 +252,30 @@ Les rattrapages d'argent proposés par quelqu'un et qui attendent qu'une
   droit de valider ses propres rattrapages, et « Refuser » jamais : l'auteur
   retire.
 
-#### Onglet « Mes propositions »
+#### « Mes propositions », sous les rattrapages à valider
 
 Toutes les propositions de la personne connectée, décidées comprises, avec
 leur sort en une phrase (« Validée : … », la note d'un refus, le message d'un
 échec), et **« Retirer »** sur celles qui attendent encore.
 
-#### Onglet « Arrêts ouverts »
+#### Les arrêts ouverts, sous « À constater »
 
 Les arrêts des tournées parties qui n'ont pas de sort (le même critère que
 « Non remis » à la livraison), paginés, avec **« Constater l'arrêt »**.
 
-#### Onglet « Statistiques », et la tuile du tableau de bord
+#### Le menu « Rattrapage » de la fiche d'une commande
+
+Dans la bande de tête de la commande (sous l'en-tête quand la fiche est en
+panneau ou sous un compte). Il offre les gestes que le pointage offre sur la
+ligne du bon : le droit d'écrire, une commande ni pointée ni sous une
+proposition vivante, et une commande remise pour « Corriger le livré »,
+« Des articles en plus » et « Un article remplacé ». « Constater
+l'annulation » d'un doublon se fait depuis « À constater » ou la clôture, où
+les autres bons du client se choisissent. Une proposition vivante remplace le
+menu et mène aux rattrapages à valider. L'état vient de
+`GET adjustments/orders/:orderId/adjustment-state`.
+
+#### « Passées par le flux », et la tuile du tableau de bord
 
 La part des commandes **passées par le flux** sans rattrapage, sur « Ce
 mois-ci » (par défaut), « Le mois dernier » ou « Les 12 dernières semaines » ;
@@ -256,8 +283,9 @@ la courbe des douze dernières semaines ; et le détail par geste, par motif,
 par mode et par règlement, toujours affiché.
 
 Le tableau de bord de la Comptabilité porte une tuile « Passées par le flux »
-(le mois en cours) dont « Voir les statistiques » ouvre cet onglet
-(`?onglet=statistiques`), pour qui a le droit de la voir.
+(le mois en cours) dont « Voir les statistiques » ouvre le taux dans un
+panneau ; les statistiques de la liste des commandes l'ouvrent aussi. Pour
+qui a le droit de le voir.
 
 ### La clôture et le pointage
 
@@ -720,24 +748,24 @@ de valider ses propres rattrapages, sans quoi personne ne peut valider.
 
 ### Je veux… → où, quel geste
 
-| Je veux…                                                   | Où                                                          | Le geste                                      |
-| ---------------------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------- |
-| voir ce qui part à la prochaine facture, client par client | Pointage et réconciliation › Pointage                       | lire la clôture, chercher le client           |
-| dire « vu, c'est bon » avant la facture                    | Pointage › la ligne du bon (note : « Ajouter une note »)    | « Pointer », ou « Pointer les N bons »        |
-| revenir sur un pointage                                    | Pointage › la ligne du bon                                  | « Dépointer »                                 |
-| voir si une commande est pointée                           | Commandes, et l'onglet Commandes d'un compte                | colonne « Pointée » : coche verte ou tiret    |
-| faire partir une facture retenue, une fois tout pointé     | Pointage › sous la ligne de la facture retenue              | « Émettre la facture de cette clôture »       |
-| arrêter de retenir les factures                            | Pointage, au pied                                           | éteindre « Le pointage retient la facture »   |
-| enregistrer un retrait au comptoir jamais saisi            | Pointage et réconciliation › À constater                    | « Enregistrer le retrait »                    |
-| fermer un arrêt de tournée resté ouvert                    | Pointage et réconciliation › Arrêts ouverts                 | « Constater l'arrêt »                         |
-| dire qu'il est parti moins que commandé                    | Pointage › la ligne d’un bon remis, colonne « Rattrapages » | « Corriger le livré », puis une validation    |
-| facturer des articles livrés en plus                       | Pointage › la ligne d’un bon remis, colonne « Rattrapages » | « Des articles en plus », puis une validation |
-| dire qu'un article a été remplacé                          | Pointage › la ligne d’un bon remis, colonne « Rattrapages » | « Un article remplacé », puis une validation  |
-| annuler un doublon ou une commande jamais honorée          | Pointage et réconciliation › À constater                    | « Constater l'annulation », puis validation   |
-| valider ou refuser ce que les autres ont proposé           | Pointage et réconciliation › À valider                      | « Valider » ou « Refuser »                    |
-| suivre mes propositions, en retirer une                    | Pointage et réconciliation › Mes propositions               | lire le sort, « Retirer »                     |
-| savoir si l'équipe suit le flux                            | Pointage et réconciliation › Statistiques ; tableau de bord | la carte du taux, la tuile                    |
-| corriger une facture déjà émise                            | —                                                           | n'existe pas (l'avoir de l'équipe)            |
+| Je veux…                                                   | Où                                                            | Le geste                                      |
+| ---------------------------------------------------------- | ------------------------------------------------------------- | --------------------------------------------- |
+| voir ce qui part à la prochaine facture, client par client | Comptabilité › Pointage                                       | lire la clôture, chercher le client           |
+| dire « vu, c'est bon » avant la facture                    | Pointage › la ligne du bon (note : « Ajouter une note »)      | « Pointer », ou « Pointer les N bons »        |
+| revenir sur un pointage                                    | Pointage › la ligne du bon                                    | « Dépointer »                                 |
+| voir si une commande est pointée                           | Commandes, et l'onglet Commandes d'un compte                  | colonne « Pointée » : coche verte ou tiret    |
+| faire partir une facture retenue, une fois tout pointé     | Pointage › sous la ligne de la facture retenue                | « Émettre la facture de cette clôture »       |
+| arrêter de retenir les factures                            | Pointage, au pied                                             | éteindre « Le pointage retient la facture »   |
+| enregistrer un retrait au comptoir jamais saisi            | Commandes › À constater                                       | « Enregistrer le retrait »                    |
+| fermer un arrêt de tournée resté ouvert                    | Commandes › À constater, les arrêts ouverts                   | « Constater l'arrêt »                         |
+| dire qu'il est parti moins que commandé                    | Pointage › la ligne d’un bon remis, colonne « Rattrapages »   | « Corriger le livré », puis une validation    |
+| facturer des articles livrés en plus                       | Pointage › la ligne d’un bon remis, colonne « Rattrapages »   | « Des articles en plus », puis une validation |
+| dire qu'un article a été remplacé                          | Pointage › la ligne d’un bon remis, colonne « Rattrapages »   | « Un article remplacé », puis une validation  |
+| annuler un doublon ou une commande jamais honorée          | Commandes › À constater                                       | « Constater l'annulation », puis validation   |
+| valider ou refuser ce que les autres ont proposé           | Commandes › Rattrapages à valider                             | « Valider » ou « Refuser »                    |
+| suivre mes propositions, en retirer une                    | Commandes › Rattrapages à valider, mes propositions           | lire le sort, « Retirer »                     |
+| savoir si l'équipe suit le flux                            | Commandes › statistiques ; tableau de bord de la Comptabilité | la carte du taux, la tuile                    |
+| corriger une facture déjà émise                            | —                                                             | n'existe pas (l'avoir de l'équipe)            |
 
 ## Partie 2 — la technique
 

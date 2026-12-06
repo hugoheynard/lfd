@@ -65,8 +65,8 @@ import { SitePaletteStore } from '../../shared/logistics-colors/site-palette.sto
 import { AdminOrdersService } from '../orders.service';
 import { OrderDraftsList } from '../order-drafts-list/order-drafts-list';
 import { OpenShopCartsList } from '../open-shop-carts-list/open-shop-carts-list';
-import { ProposalsToApproveTab } from '../../comptabilite/rattrapages/proposals-to-approve-tab/proposals-to-approve-tab';
 import { AdjustmentQueues } from '../rattrapages/adjustment-queues';
+import { ToApproveView } from '../rattrapages/to-approve-view/to-approve-view';
 import { ToConfirmView } from '../rattrapages/to-confirm-view/to-confirm-view';
 import { OrdersTable } from '../orders-table/orders-table';
 import { PointedOrders } from '../orders-table/pointed-orders';
@@ -160,6 +160,16 @@ const OPEN_CARTS_TAB = 'open_carts';
  */
 const TO_CONFIRM_TAB = 'to_confirm';
 const TO_APPROVE_TAB = 'adjustments_to_approve';
+
+/**
+ * Chaque onglet de rattrapage a son chemin, qui dit où l'on est (décidé par
+ * Hugo le 2026-12-06) : la vue arrive par la donnée de la route
+ * (`adjustmentsView`), pas par un paramètre.
+ */
+const ADJUSTMENTS_PATHS: Readonly<Record<typeof TO_CONFIRM_TAB | typeof TO_APPROVE_TAB, string>> = {
+  [TO_CONFIRM_TAB]: '/commandes/a-constater',
+  [TO_APPROVE_TAB]: '/commandes/rattrapages-a-valider',
+};
 
 /** La largeur de la feuille des filtres ; au téléphone, elle prend l'écran. */
 const FILTERS_SHEET_WIDTH = 490;
@@ -264,7 +274,7 @@ function sameFilters(left: OrderListFilters, right: OrderListFilters): boolean {
     FoldTabPanelComponent,
     OrderDraftsList,
     OpenShopCartsList,
-    ProposalsToApproveTab,
+    ToApproveView,
     ToConfirmView,
     FoldTabsComponent,
     OrdersListMasthead,
@@ -277,6 +287,8 @@ function sameFilters(left: OrderListFilters, right: OrderListFilters): boolean {
 export class OrdersListPage {
   // Les paramètres d'URL, sous les noms mêmes de `GET /admin/orders`.
   readonly view = input<string>();
+  /** La donnée de la route d'un onglet de rattrapage : `/commandes/a-constater`… */
+  readonly adjustmentsView = input<string>();
   readonly clientele = input<string>();
   readonly method = input<string>();
   readonly status = input<string>();
@@ -528,9 +540,9 @@ export class OrdersListPage {
   /** L'onglet des paniers en cours : pas plus de filtres que les brouillons. */
   protected readonly openCartsTab = computed(() => this.view() === OPEN_CARTS_TAB);
   /** « À constater » : la table des commandes servies sans retrait constaté. */
-  protected readonly toConfirmTab = computed(() => this.view() === TO_CONFIRM_TAB);
+  protected readonly toConfirmTab = computed(() => this.adjustmentsView() === TO_CONFIRM_TAB);
   /** « Rattrapages à valider » : les propositions qui attendent leur validation. */
-  protected readonly toApproveTab = computed(() => this.view() === TO_APPROVE_TAB);
+  protected readonly toApproveTab = computed(() => this.adjustmentsView() === TO_APPROVE_TAB);
   /** Un onglet de rattrapage : la recherche du bandeau, et rien d'autre. */
   protected readonly adjustmentsTab = computed(() => this.toConfirmTab() || this.toApproveTab());
   /** Le client cherché dans un onglet de rattrapage. */
@@ -849,7 +861,7 @@ export class OrdersListPage {
       // Un onglet de rattrapage n'a pas de filtres de commande : la recherche seule.
       void this.router.navigate([], {
         relativeTo: this.route,
-        queryParams: { view: this.view(), q: term === '' ? null : term },
+        queryParams: { q: term === '' ? null : term },
         replaceUrl: true,
       });
       return;
@@ -868,17 +880,12 @@ export class OrdersListPage {
     if (this.tab() === DRAFTS_TAB) {
       void this.countDrafts();
     }
-    if (
-      tab === DRAFTS_TAB ||
-      tab === OPEN_CARTS_TAB ||
-      tab === TO_CONFIRM_TAB ||
-      tab === TO_APPROVE_TAB
-    ) {
-      void this.router.navigate([], {
-        relativeTo: this.route,
-        queryParams: { view: tab },
-        replaceUrl: true,
-      });
+    if (tab === TO_CONFIRM_TAB || tab === TO_APPROVE_TAB) {
+      void this.router.navigate([ADJUSTMENTS_PATHS[tab]], { replaceUrl: true });
+      return;
+    }
+    if (tab === DRAFTS_TAB || tab === OPEN_CARTS_TAB) {
+      void this.router.navigate(['/commandes'], { queryParams: { view: tab }, replaceUrl: true });
       return;
     }
     if (tab === PAYMENT_FAILED_TAB) {
@@ -918,8 +925,9 @@ export class OrdersListPage {
    * Sans `page` : un autre filtre, c'est repartir de la première.
    */
   private apply(change: Partial<OrderListFilters>): void {
-    void this.router.navigate([], {
-      relativeTo: this.route,
+    // Toujours vers `/commandes` : depuis un onglet de rattrapage, un filtre de
+    // commande ramène à la liste.
+    void this.router.navigate(['/commandes'], {
       queryParams: filtersToParams({ ...this.filters(), ...change }),
       replaceUrl: true,
     });

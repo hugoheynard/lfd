@@ -85,7 +85,7 @@
         (countChange)="queues.toConfirm.set($event)"
       />
     } @else if (toApproveTab()) {
-      <app-proposals-to-approve-tab
+      <app-to-approve-view
         [search]="adjustmentsSearch()"
         (countChange)="queues.toApprove.set($event)"
       />

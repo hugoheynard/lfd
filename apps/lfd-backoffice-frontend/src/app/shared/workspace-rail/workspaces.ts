@@ -881,11 +881,12 @@ export const COMPTABILITE_VIEWS: readonly WorkspaceView[] = [
     needs: 'b2b_accounting:read',
   },
   {
-    // Ce que l'équipe a oublié d'enregistrer, rattrapé après coup — son propre
-    // droit (plan `le-pointage-et-les-rattrapages.md`).
+    // Les bons vérifiés avant que la facture parte — son propre droit
+    // (`le-pointage-et-les-rattrapages.md`). Les rattrapages, eux, vivent
+    // dans Commandes (plan `plan-rattrapages-dans-commandes.md`).
     key: 'rattrapages',
-    label: 'Pointage et réconciliation',
-    link: '/comptabilite/rattrapages',
+    label: 'Pointage',
+    link: '/comptabilite/pointage',
     icon: 'wrench',
     needs: 'b2b_accounting_adjustments:read',
   },

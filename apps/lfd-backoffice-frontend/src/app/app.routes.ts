@@ -489,6 +489,32 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./commandes/orders-list-page/orders-list-page').then((m) => m.OrdersListPage),
   },
+  // Les rattrapages, dans la liste des commandes (plan-rattrapages-dans-commandes.md) :
+  // leur propre chemin, qui dit où l'on est, et le droit des rattrapages en plus
+  // de celui des commandes. AVANT `commandes/:orderId`, qui les prendrait pour
+  // un identifiant. `adjustmentsView` arrive dans l'`input()` du même nom.
+  {
+    path: 'commandes/a-constater',
+    canActivate: [
+      permissionGuard('b2b_orders:read'),
+      permissionGuard('b2b_accounting_adjustments:read'),
+    ],
+    title: 'À constater — LFC B2B admin',
+    data: { adjustmentsView: 'to_confirm' },
+    loadComponent: () =>
+      import('./commandes/orders-list-page/orders-list-page').then((m) => m.OrdersListPage),
+  },
+  {
+    path: 'commandes/rattrapages-a-valider',
+    canActivate: [
+      permissionGuard('b2b_orders:read'),
+      permissionGuard('b2b_accounting_adjustments:read'),
+    ],
+    title: 'Rattrapages à valider — LFC B2B admin',
+    data: { adjustmentsView: 'adjustments_to_approve' },
+    loadComponent: () =>
+      import('./commandes/orders-list-page/orders-list-page').then((m) => m.OrdersListPage),
+  },
   {
     // Le détail d'une commande vit AUSSI hors de la fiche client : une commande
     // « zéro friction » n'a pas d'entreprise, donc pas de fiche où la loger.

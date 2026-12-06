@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import type { FlowRateView } from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
@@ -7,6 +6,7 @@ import {
   FoldCardComponent,
   FoldElementTitleComponent,
   FoldLoadingStateComponent,
+  FoldPanelHostService,
 } from 'fold-ng';
 
 import { httpErrorMessage } from '@lfd/endpoints';
@@ -21,6 +21,7 @@ import {
   rateLabel,
   unmeasuredSentence,
 } from '../flow-rate-wording';
+import { openFlowRate } from '../../commandes/rattrapages/flow-rate-panel/flow-rate-panel';
 
 /**
  * **La tuile « Passées par le flux »** du tableau de bord de la Comptabilité
@@ -35,7 +36,6 @@ import {
   selector: 'app-flow-rate-tile',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    RouterLink,
     FoldButtonComponent,
     FoldCalloutComponent,
     FoldCardComponent,
@@ -48,6 +48,12 @@ import {
 export class FlowRateTile {
   private readonly api = inject(AccountingAdjustmentsService);
   private readonly permissions = inject(PermissionsStore);
+  private readonly panels = inject(FoldPanelHostService);
+
+  /** Le détail du taux, dans un panneau : la page des rattrapages ne l'a plus. */
+  protected openDetail(): void {
+    openFlowRate(this.panels);
+  }
 
   protected readonly visible = computed(() =>
     this.permissions.can('b2b_accounting_adjustments:read'),

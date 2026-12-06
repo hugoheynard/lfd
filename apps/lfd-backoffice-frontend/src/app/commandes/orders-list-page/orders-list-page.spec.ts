@@ -83,6 +83,11 @@ async function open(
       provideRouter(
         [
           { path: 'commandes', component: OrdersListPage },
+          {
+            path: 'commandes/a-constater',
+            component: OrdersListPage,
+            data: { adjustmentsView: 'to_confirm' },
+          },
           { path: 'commandes/:orderId', component: Blank },
         ],
         withComponentInputBinding(),
@@ -412,7 +417,7 @@ describe('OrdersListPage — les onglets de rattrapage', () => {
   it('« À constater » ne lit pas la liste des commandes', async () => {
     const orders = new FakeOrders();
     const harness = await open(
-      '/commandes?view=to_confirm',
+      '/commandes/a-constater',
       orders,
       [],
       [adjustments(0, 0), allowed(['b2b_accounting_adjustments:read'])],

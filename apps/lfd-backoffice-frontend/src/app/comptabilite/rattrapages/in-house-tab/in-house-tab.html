@@ -79,7 +79,11 @@
           <ng-template foldCell="served" let-o>{{ line(o).served }}</ng-template>
           <ng-template foldCell="received" let-o>{{ line(o).received }}</ng-template>
           <ng-template foldCell="order" let-o>
-            <a [routerLink]="['/commandes', line(o).orderId]">{{ line(o).orderNumber }}</a>
+            <fold-link
+              [attr.data-open-order]="line(o).orderId"
+              (clicked)="openOrder(line(o).orderId)"
+              >{{ line(o).orderNumber }}</fold-link
+            >
             @if (line(o).site; as site) {
               <fold-badge variant="neutral" [content]="'Sous-compte ' + site" />
             }

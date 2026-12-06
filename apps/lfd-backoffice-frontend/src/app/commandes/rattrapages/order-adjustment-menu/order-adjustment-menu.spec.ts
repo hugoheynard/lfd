@@ -96,7 +96,7 @@ describe('OrderAdjustmentMenu', () => {
     expect(page.querySelector('[data-adjustment-menu]')).toBeNull();
     expect(page.querySelector('[data-adjustment-pending]')).not.toBeNull();
     expect(page.querySelector('[data-adjustment-to-approve-link]')?.getAttribute('href')).toBe(
-      '/commandes?view=adjustments_to_approve',
+      '/commandes/rattrapages-a-valider',
     );
   });
 

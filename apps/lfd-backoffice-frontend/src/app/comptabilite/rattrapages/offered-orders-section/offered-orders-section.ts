@@ -1,16 +1,18 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import type { PointageOfferedOrderView } from '@lfd/backoffice-contracts';
 import {
   FoldBadgeComponent,
   FoldDataTableCellDirective,
   FoldDataTableComponent,
+  FoldLinkComponent,
+  FoldPanelHostService,
   type FoldTableColumn,
 } from 'fold-ng';
 
 import { day, euros } from '../../invoice-dossier-format';
 import { draftMarksOf } from '../../pointage-wording';
 import { OrderAdjustmentGestures } from '../../../commandes/rattrapages/order-adjustment-gestures/order-adjustment-gestures';
+import { openOrderSheet } from '../../../commandes/rattrapages/order-sheet-panel/open-order-sheet';
 
 /** Une offerte telle que la table l'écrit : le gabarit n'indexe rien. */
 interface OfferedLine {
@@ -69,11 +71,11 @@ function linesOf(orders: readonly PointageOfferedOrderView[]): readonly OfferedL
   selector: 'app-offered-orders-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    FoldLinkComponent,
     FoldBadgeComponent,
     FoldDataTableCellDirective,
     FoldDataTableComponent,
     OrderAdjustmentGestures,
-    RouterLink,
   ],
   templateUrl: './offered-orders-section.html',
   styleUrl: './offered-orders-section.scss',
@@ -83,6 +85,20 @@ export class OfferedOrdersSection {
   readonly disabled = input(false);
   /** Une proposition est faite. */
   readonly proposed = output();
+  /** La fiche ouverte depuis un numéro s'est fermée : le pointage se relit. */
+  readonly sheetClosed = output();
+
+  private readonly sheetPanels = inject(FoldPanelHostService);
+
+  /**
+   * Le numéro : la fiche dans un panneau, le pointage reste derrière ; la
+   * section parente relit le pointage à la fermeture
+   * (`plan-rattrapages-dans-commandes.md`, lot R4).
+   */
+  protected async openOrder(orderId: string): Promise<void> {
+    await openOrderSheet(this.sheetPanels, orderId);
+    this.sheetClosed.emit();
+  }
 
   protected readonly columns = COLUMNS;
   protected readonly lines = computed(() => linesOf(this.orders()));

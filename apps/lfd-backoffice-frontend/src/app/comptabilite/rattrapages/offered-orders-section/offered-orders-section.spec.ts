@@ -102,6 +102,6 @@ describe('OfferedOrdersSection', () => {
   it('une proposition qui attend : plus aucun geste', async () => {
     const { page } = await render([offered({ gaps: ['proposal_pending'] })]);
 
-    expect(page.querySelector('button')).toBeNull();
+    expect(page.querySelector('app-order-adjustment-gestures button')).toBeNull();
   });
 });

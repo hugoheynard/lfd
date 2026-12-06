@@ -24,15 +24,16 @@
       }
 
       <div class="frt-actions">
-        <a
+        <button
           foldButton
           emphasis="outline"
           intent="neutral"
-          routerLink="/comptabilite/rattrapages"
-          [queryParams]="{ onglet: 'statistiques' }"
+          type="button"
+          data-flow-rate-open
+          (click)="openDetail()"
         >
           Voir les statistiques
-        </a>
+        </button>
       </div>
     </div>
   </fold-card>

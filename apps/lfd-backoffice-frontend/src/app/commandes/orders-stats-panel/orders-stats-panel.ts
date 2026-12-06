@@ -3,8 +3,12 @@ import {
   FoldCardComponent,
   FoldPanelBodyComponent,
   FoldPanelHeaderComponent,
+  FoldPanelHostService,
   FoldPanelRef,
 } from 'fold-ng';
+
+import { PermissionsStore } from '../../auth/permissions.store';
+import { openFlowRate } from '../rattrapages/flow-rate-panel/flow-rate-panel';
 
 import { NO_FILTERS, filtersToQuery, type OrderListFilters } from '../order-list-filters';
 import { AdminOrdersService } from '../orders.service';
@@ -46,6 +50,20 @@ export class OrdersStatsPanel {
 
   private readonly ref = inject(FoldPanelRef<OrderListFilters>);
   private readonly orders = inject(AdminOrdersService);
+  private readonly panels = inject(FoldPanelHostService);
+
+  /**
+   * « Passées par le flux » : le taux des rattrapages, qui a quitté la page de
+   * la Comptabilité pour les statistiques des commandes (décidé par Hugo le
+   * 2026-12-06). Sous le droit de lire les rattrapages.
+   */
+  protected readonly canReadFlowRate = inject(PermissionsStore).can(
+    'b2b_accounting_adjustments:read',
+  );
+
+  protected openFlowRate(): void {
+    openFlowRate(this.panels);
+  }
 
   protected readonly stats = signal<readonly CountedStat[]>([]);
 

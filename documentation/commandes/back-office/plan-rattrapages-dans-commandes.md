@@ -173,7 +173,7 @@ dialogue, comme depuis le pointage.
   menu se relit ;
 - une proposition vivante remplace le menu : un badge « Rattrapage à valider »
   dans la bande de tête, la carte de la proposition (`ProposalCard`) sous
-  l'en-tête. Les deux mènent à `/commandes?view=adjustments_to_approve`, où
+  l'en-tête. Les deux mènent à `/commandes/rattrapages-a-valider`, où
   vivent Valider et Refuser — la validation ne se duplique pas sur la fiche.
 
 **Ce que la fiche ne fait pas.**
@@ -199,15 +199,15 @@ table d'aujourd'hui, **sans flèches de mois** (tout ce qui attend, le plus
 ancien en tête), et **le numéro de commande ouvre la fiche en panneau**, sans
 quitter la liste.
 
-**Où.** La page Commandes a déjà des onglets de vue (`?view=`) qui ne sont
-pas des listes de commandes : « Brouillons de l'équipe », « Paniers en
-cours ». Les deux vues s'y ajoutent, de la même façon : ni filtres de
-commande, ni cadrage, ni `GET /admin/orders`.
+**Où.** La page Commandes a déjà des onglets qui ne sont pas des listes de
+commandes : « Brouillons de l'équipe », « Paniers en cours ». Les deux vues
+s'y ajoutent : ni filtres de commande, ni cadrage, ni `GET /admin/orders`.
+Chacune a son chemin (lot R4).
 
-| Onglet                    | `?view=`                 | Ce qu'il rend                                                |
-| ------------------------- | ------------------------ | ------------------------------------------------------------ |
-| À constater · 7           | `to_confirm`             | la table « À constater », puis « Arrêts ouverts » en dessous |
-| Rattrapages à valider · 2 | `adjustments_to_approve` | la liste des propositions à valider, avec Valider et Refuser |
+| Onglet                    | Adresse                            | Ce qu'il rend                                                |
+| ------------------------- | ---------------------------------- | ------------------------------------------------------------ |
+| À constater · 7           | `/commandes/a-constater`           | la table « À constater », puis « Arrêts ouverts » en dessous |
+| Rattrapages à valider · 2 | `/commandes/rattrapages-a-valider` | la liste des propositions à valider, avec Valider et Refuser |
 
 Les deux onglets n'existent qu'avec `b2b_accounting_adjustments:read` ; sans
 lui, ils sont absents et leurs comptes ne partent pas.
@@ -247,27 +247,55 @@ menu « Rattrapage » sont le lot R2. La liste des propositions est celle de la
 Comptabilité, importée telle quelle ; elle déménage au lot R4 avec ses
 formulations.
 
-### 2.6 Lot R4 — le pointage ouvre la fiche, et la page se réduit
+### 2.6 Lot R4 — la page de la Comptabilité se réduit au pointage
 
-- Dans `closures-tab`, `in-house-tab` et `offered-orders-section`, un clic
-  sur un bon ouvre `app-order-view` en panneau à droite
-  (`FoldPanelHostService`, `width: 'lg'`). Le menu « Rattrapage » de la
-  fiche porte les gestes. `order-adjustment-gestures` sort de ces trois
-  écrans. Après un geste, le panneau se ferme sur la relecture du jour ou
-  de la clôture, comme aujourd'hui.
-- La page de Comptabilité perd « À constater », « Arrêts ouverts »,
-  « À valider », « Mes propositions » et « Statistiques ». Son entrée du menu devient
-  « Pointage ». Son onglet par défaut devient Pointage.
-- **Les adresses d'aujourd'hui continuent de marcher.**
-  `/comptabilite/rattrapages?onglet=<a-constater|arrets-ouverts>`
-  redirige vers `/commandes?vue=a-constater`, et `onglet=<a-valider|mes-propositions>`
-  vers `/commandes?vue=a-valider`. La cloche des rattrapages et celle des
-  propositions pointent vers ces nouvelles adresses. ⚠️ À vérifier au
-  bâti : les liens que les notifications **déjà écrites en base** portent.
-  S'ils visent l'ancienne adresse, la redirection les couvre ; elle ne se
-  retire pas tant qu'il en reste.
-- L'entrée « Rattrapages » de la recherche globale et de la documentation
-  intégrée suit le même chemin.
+✅ Bâti le 2026-12-06.
+
+**Des adresses qui disent où l'on est** (décidé par Hugo le 2026-12-06) :
+
+| Écran                                 | Adresse                              |
+| ------------------------------------- | ------------------------------------ |
+| Commandes › À constater               | `/commandes/a-constater`             |
+| Commandes › Rattrapages à valider     | `/commandes/rattrapages-a-valider`   |
+| Comptabilité › Pointage               | `/comptabilite/pointage`             |
+| Comptabilité › Pointage › Restaurants | `/comptabilite/pointage/restaurants` |
+
+Les deux onglets de Commandes sont des routes à elles, déclarées avant
+`commandes/:orderId`, qui portent la vue en donnée (`adjustmentsView`) et
+cumulent le droit des commandes et celui des rattrapages. Le pointage porte
+son onglet de la même façon (`pointageTab`). Les filtres restent des
+paramètres : `?vue=cloture`, `?jour=`, `?client=` au pointage, `?q=` dans
+Commandes.
+
+**L'ancienne page** `/comptabilite/rattrapages`, en production, n'est plus
+qu'une redirection (`legacyAdjustmentsRedirect`) : chaque `?onglet=` mène à sa
+nouvelle place, le client cherché suit, et le jour et la vue suivent le
+pointage. La cloche des propositions menait déjà à la fiche de la commande,
+qui porte désormais la proposition : rien n'y change.
+
+**Ce qui a déménagé.**
+
+- La page de la Comptabilité garde « Pointage » et « Restaurants ». Son entrée
+  du menu s'appelle « Pointage ».
+- « Rattrapages à valider » montre aussi « Mes propositions », dessous : l'auteur
+  n'a souvent pas le droit de valider, et y lit le sort des siennes.
+- Le taux « Passées par le flux » s'ouvre en panneau (`FlowRatePanel`), depuis
+  les statistiques de la liste des commandes et depuis la tuile du tableau de
+  bord de la Comptabilité.
+- Dans le pointage (`closures-tab`, `in-house-tab`, `offered-orders-section`),
+  le numéro d'un bon ouvre sa fiche en panneau.
+
+**Écart au plan, assumé.** Les gestes de rattrapage **restent sur les lignes
+du pointage** : la clôture sait ce que la fiche ne sait pas — les autres bons
+du client pour la commande gardée d'un doublon, une offerte ou un restaurant
+maison qui n'acceptent que les gestes du livré. Les retirer aurait fait perdre
+des gestes réels en production. La fiche les offre en plus, pas à la place.
+
+**Reste.** Les composants des propositions (`proposals-to-approve-tab`,
+`my-proposals-tab`, `proposal-card`) et des arrêts (`open-stops-tab`) vivent
+encore sous `comptabilite/rattrapages/`, importés par Commandes. Les ranger
+sous `commandes/rattrapages/`, avec leurs formulations, est un déménagement de
+fichiers sans changement d'écran.
 
 ### 2.7 Ce qui reste à décider après coup : le serveur
 

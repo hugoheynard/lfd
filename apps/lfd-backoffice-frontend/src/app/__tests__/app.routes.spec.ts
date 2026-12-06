@@ -57,6 +57,10 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   'comptes-clients/nouveau': 'b2b_companies:write',
   // La liste de TOUTES les commandes (page-commandes.md, C2).
   commandes: 'b2b_orders:read',
+  // Les rattrapages dans la liste des commandes (plan-rattrapages-dans-commandes.md) :
+  // les deux droits, cumulés.
+  'commandes/a-constater': ['b2b_orders:read', 'b2b_accounting_adjustments:read'],
+  'commandes/rattrapages-a-valider': ['b2b_orders:read', 'b2b_accounting_adjustments:read'],
   'commandes/:orderId': 'b2b_orders:read',
   'commandes/:orderId/modifier': 'b2b_place_order:write',
   // Transformer un reliquat en commande, pro ou particulier : c'est passer une
@@ -98,8 +102,10 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   'comptabilite/nos-etablissements': 'collection_test:read',
   // Le lien de paiement d'essai (doc payment/les-liens-de-paiement.md, § 4 bis), son propre droit.
   'comptabilite/lien-de-paiement-d-essai': 'pay_link_test:read',
-  // Les rattrapages (comptabilite/facturation/le-pointage-et-les-rattrapages.md), leur propre droit.
-  'comptabilite/rattrapages': 'b2b_accounting_adjustments:read',
+  // Le pointage (comptabilite/facturation/le-pointage-et-les-rattrapages.md), son propre droit.
+  // L'ancienne adresse `comptabilite/rattrapages` n'est plus qu'une redirection.
+  'comptabilite/pointage': 'b2b_accounting_adjustments:read',
+  'comptabilite/pointage/restaurants': 'b2b_accounting_adjustments:read',
   // Son propre droit, venu des Réglages le 2026-09-29 : ni `b2b_settings`, que
   // le commercial lit, ni `b2b_accounting`.
   'comptabilite/surtaxe-de-retard': 'b2b_late_fee:read',

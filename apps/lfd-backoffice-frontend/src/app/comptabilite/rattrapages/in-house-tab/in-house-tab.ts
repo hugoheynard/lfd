@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import type {
   InHouseOrderView,
   InHousePointageView,
@@ -16,7 +15,9 @@ import {
   FoldElementTitleComponent,
   FoldEmptyStateComponent,
   FoldIconComponent,
+  FoldLinkComponent,
   FoldLoadingStateComponent,
+  FoldPanelHostService,
   type FoldTableColumn,
 } from 'fold-ng';
 
@@ -31,6 +32,7 @@ import { countOf, draftMarksOf, POINTAGE_GAP_LABELS } from '../../pointage-wordi
 import { matchesClient } from '../client-search';
 import { OrderAdjustmentGestures } from '../../../commandes/rattrapages/order-adjustment-gestures/order-adjustment-gestures';
 import { shiftMonth } from '../pointage-calendar/pointage-calendar';
+import { openOrderSheet } from '../../../commandes/rattrapages/order-sheet-panel/open-order-sheet';
 
 /** Une commande interne telle que la table l'écrit : le gabarit n'indexe rien. */
 export interface InHouseLine {
@@ -126,6 +128,7 @@ export function inHouseCardsOf(view: InHousePointageView, search: string): reado
   selector: 'app-in-house-tab',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    FoldLinkComponent,
     FoldBadgeComponent,
     FoldButtonComponent,
     FoldButtonIconComponent,
@@ -137,7 +140,6 @@ export function inHouseCardsOf(view: InHousePointageView, search: string): reado
     FoldIconComponent,
     FoldLoadingStateComponent,
     OrderAdjustmentGestures,
-    RouterLink,
   ],
   templateUrl: './in-house-tab.html',
   styleUrl: './in-house-tab.scss',
@@ -175,6 +177,18 @@ export class InHouseTab {
     this.month.set(shiftMonth(this.month(), months));
     this.view.set(null);
     this.loadError.set(null);
+    await this.load();
+  }
+
+  private readonly sheetPanels = inject(FoldPanelHostService);
+
+  /**
+   * Le numéro : la fiche dans un panneau, le pointage reste derrière ; un
+   * geste fait dans la fiche se relit à la fermeture
+   * (`plan-rattrapages-dans-commandes.md`, lot R4).
+   */
+  protected async openOrder(orderId: string): Promise<void> {
+    await openOrderSheet(this.sheetPanels, orderId);
     await this.load();
   }
 

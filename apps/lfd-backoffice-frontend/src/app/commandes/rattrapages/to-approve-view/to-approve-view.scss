@@ -1,0 +1,11 @@
+.tav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-xl);
+}
+
+.tav-mine {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}

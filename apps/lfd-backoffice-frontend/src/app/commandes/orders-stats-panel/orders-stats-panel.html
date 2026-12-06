@@ -18,5 +18,19 @@
         </fold-card>
       </li>
     }
+    @if (canReadFlowRate) {
+      <li>
+        <fold-card
+          padding="md"
+          [interactive]="true"
+          ariaLabel="Passées par le flux : afficher le taux"
+          (activated)="openFlowRate()"
+          data-stat="flow-rate"
+        >
+          <span class="osp-label">Passées par le flux</span>
+          <span class="osp-label">Voir le taux ›</span>
+        </fold-card>
+      </li>
+    }
   </ul>
 </fold-panel-body>

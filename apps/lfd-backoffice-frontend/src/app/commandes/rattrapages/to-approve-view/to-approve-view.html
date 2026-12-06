@@ -1,0 +1,13 @@
+<div class="tav">
+  <app-proposals-to-approve-tab [search]="search()" (countChange)="countChange.emit($event)" />
+
+  <section class="tav-mine" aria-labelledby="tav-mine-title" data-my-proposals-section>
+    <fold-element-title
+      variant="title"
+      headingId="tav-mine-title"
+      title="Mes propositions"
+      subtitle="Le sort de chacune, décidées comprises."
+    />
+    <app-my-proposals-tab [search]="search()" />
+  </section>
+</div>

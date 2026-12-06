@@ -283,7 +283,7 @@ describe('ClosuresTab', () => {
     });
     const { page } = await render({ views: [viewOf([upcoming({ groups: [withOrders] })])] });
 
-    const numbers = [...page.querySelectorAll('[data-group-orders] a')].map((el) =>
+    const numbers = [...page.querySelectorAll('[data-group-orders] [data-open-order]')].map((el) =>
       el.textContent?.trim(),
     );
     expect(numbers).toEqual(['ORD-a', 'ORD-b', 'ORD-c']);

@@ -18,7 +18,9 @@
   </ng-template>
   <ng-template foldCell="received" let-o>{{ line(o).received }}</ng-template>
   <ng-template foldCell="order" let-o>
-    <a [routerLink]="['/commandes', line(o).orderId]">{{ line(o).orderNumber }}</a>
+    <fold-link [attr.data-open-order]="line(o).orderId" (clicked)="openOrder(line(o).orderId)">{{
+      line(o).orderNumber
+    }}</fold-link>
     <fold-badge content="Offerte" variant="info" [attr.data-offered-order]="line(o).orderId" />
     @for (mark of line(o).draftMarks; track mark) {
       <fold-badge [content]="mark" variant="warning" [attr.data-order-draft]="line(o).orderId" />

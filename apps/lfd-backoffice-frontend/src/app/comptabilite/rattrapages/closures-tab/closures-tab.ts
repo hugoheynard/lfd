@@ -26,9 +26,9 @@ import {
   FoldBadgeComponent,
   FoldButtonComponent,
   FoldButtonIconComponent,
-  FoldChoiceRowComponent,
   FoldCalloutComponent,
   FoldCardComponent,
+  FoldChoiceRowComponent,
   FoldDataTableCellDirective,
   FoldDataTableComponent,
   FoldDataTableRowDetailDirective,
@@ -36,9 +36,11 @@ import {
   FoldElementTitleComponent,
   FoldEmptyStateComponent,
   FoldIconComponent,
+  FoldLinkComponent,
   FoldListboxComponent,
-  FoldTextareaComponent,
   FoldLoadingStateComponent,
+  FoldPanelHostService,
+  FoldTextareaComponent,
   type FoldChoiceOption,
   type FoldSelectOption,
   type FoldTableColumn,
@@ -75,6 +77,7 @@ import { OfferedOrdersSection } from '../offered-orders-section/offered-orders-s
 import { OrderAdjustmentGestures } from '../../../commandes/rattrapages/order-adjustment-gestures/order-adjustment-gestures';
 import { dayTitle, PointageCalendar } from '../pointage-calendar/pointage-calendar';
 import { PointageHoldCard } from '../pointage-hold-card/pointage-hold-card';
+import { openOrderSheet } from '../../../commandes/rattrapages/order-sheet-panel/open-order-sheet';
 
 /** La vue du pointage : par date (par défaut) ou par clôture. */
 export type PointageMode = 'date' | 'closure';
@@ -217,6 +220,7 @@ interface ClosureCard {
   selector: 'app-closures-tab',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    FoldLinkComponent,
     FoldBadgeComponent,
     FoldButtonComponent,
     FoldButtonIconComponent,
@@ -420,6 +424,18 @@ export class ClosuresTab {
     }
     this.entityId.set(entityId);
     this.view.set(null);
+    await this.load();
+  }
+
+  private readonly sheetPanels = inject(FoldPanelHostService);
+
+  /**
+   * Le numéro : la fiche dans un panneau, le pointage reste derrière ; un
+   * geste fait dans la fiche se relit à la fermeture
+   * (`plan-rattrapages-dans-commandes.md`, lot R4).
+   */
+  protected async openOrder(orderId: string): Promise<void> {
+    await openOrderSheet(this.sheetPanels, orderId);
     await this.load();
   }
 

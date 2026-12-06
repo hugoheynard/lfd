@@ -90,7 +90,7 @@ describe('FlowRateTile', () => {
     expect(calls).toEqual([]);
   });
 
-  it('dit le taux du mois avec ses comptes, et renvoie à la page', async () => {
+  it('dit le taux du mois avec ses comptes, et ouvre son détail en panneau', async () => {
     const { page, calls } = await render(READ, () => Promise.resolve(flowRate()));
 
     expect(calls).toEqual([flowRatePeriodBounds('this-month', parisToday())]);
@@ -98,8 +98,8 @@ describe('FlowRateTile', () => {
     expect(page.querySelector('[data-flow-rate-tile-counts]')?.textContent?.trim()).toBe(
       '184 commandes servies · 9 rattrapées · 6 en souffrance · 169 passées',
     );
-    expect(page.querySelector('a')?.getAttribute('href')).toBe(
-      '/comptabilite/rattrapages?onglet=statistiques',
+    expect(page.querySelector('[data-flow-rate-open]')?.textContent).toContain(
+      'Voir les statistiques',
     );
   });
 
@@ -123,7 +123,9 @@ describe('FlowRateTile', () => {
     );
 
     expect(page.querySelector('[data-flow-rate-tile-error]')).not.toBeNull();
-    expect(page.querySelector('a')?.textContent).toContain('Voir les statistiques');
+    expect(page.querySelector('[data-flow-rate-open]')?.textContent).toContain(
+      'Voir les statistiques',
+    );
 
     fail = false;
     await retry();

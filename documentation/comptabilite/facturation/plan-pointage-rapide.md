@@ -1,7 +1,7 @@
-# Plan — Pointage et réconciliation, rapide de bout en bout
+# Plan — le pointage, rapide de bout en bout
 
 📐 Plan du 2026-12-06, rien de bâti. Il rend rapide toute la page
-Comptabilité › Pointage et réconciliation
+Comptabilité › Pointage (`/comptabilite/pointage`)
 ([`le-pointage-et-les-rattrapages.md`](le-pointage-et-les-rattrapages.md)) :
 le serveur, l'écran et la façon dont ils se relisent. Ce que la page affiche
 ne change pas. « À constater » et les gestes partent dans Commandes
