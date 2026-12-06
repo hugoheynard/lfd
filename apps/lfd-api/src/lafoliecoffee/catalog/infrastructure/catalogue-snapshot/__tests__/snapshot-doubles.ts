@@ -4,6 +4,8 @@ import { Test } from "@nestjs/testing";
 import { AppConfig } from "../../../../../platform/config/app-config.js";
 import { runWithRequestContext } from "../../../../../platform/context/request-context.store.js";
 import { PrismaService } from "../../../../../platform/database/prisma.service.js";
+import { CacheOutcomeRecorder } from "../../../../../platform/metrics/cache-outcome-recorder.js";
+import { RecordingCacheOutcomes } from "../../../../../platform/metrics/__tests__/metrics-doubles.js";
 import { withCatalogueSnapshot } from "../../../application/catalogue-snapshot-scope.js";
 import { CatalogueSnapshotStore } from "../catalogue-snapshot.store.js";
 
@@ -292,6 +294,7 @@ export async function snapshotModule(
       ...providers,
       { provide: PrismaService, useValue: base },
       { provide: AppConfig, useValue: new SnapshotConfig(options.memory ?? true) },
+      { provide: CacheOutcomeRecorder, useValue: new RecordingCacheOutcomes() },
     ],
   }).compile();
   return { base, moduleRef, store: moduleRef.get(CatalogueSnapshotStore) };

@@ -68,6 +68,30 @@ production.
 - Côté Sentry (projet `node-nestjs`, région UE) : nettoyage des données côté
   serveur et filtres par défaut actifs, stockage des adresses IP bloqué.
 
+## Les caches dans Sentry
+
+L'écran **Caches** de Sentry donne, route par route, la part des
+consultations servies par un cache. L'API la lui signale par un span
+`cache.get` (attribut `cache.hit`) à chaque passage, depuis un seul point :
+`ReportedCacheOutcomes` (`apps/lfd-api/src/platform/metrics/`) compte les
+issues pour l'onglet Cache de la Santé ET les signale
+(`SentryCacheLookupReporter`, `platform/observability/`). Tout cache qui
+compte ses issues est donc couvert : estampilles (staff, société, cloche),
+règles de prix, client, écrans de journée, rayons, et les morceaux du
+catalogue en mémoire (`catalogue/articles`, `catalogue/operations`,
+`catalogue/cutoff`).
+
+- Servi : `hit`, `memory` ; non servi : `miss`, `stale`, `stamp_moved`,
+  `load`, `in-transaction`, `unstamped`, `fallback`, `unreadable`. La vie de
+  l'écoute (`connected`, `heartbeat`…) n'est pas un passage.
+- La clé du span est le **nom** du cache, jamais la clé consultée : un
+  identifiant de personne ne part pas chez Sentry.
+- La mémoire de requête (`platform/request-memo/`) n'est pas encore comptée.
+
+Pour lire le nombre réel de requêtes SQL, filtrer `origin:auto.db.postgres` :
+chaque requête apparaît aussi sous `auto.db.prisma` (l'opération Prisma qui
+l'enveloppe), et compter `span.op:db` seul la compte deux fois.
+
 ## Les source maps des fronts
 
 Le build `cloudflare` des deux fronts produit des cartes « cachées »

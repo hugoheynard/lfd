@@ -35,17 +35,26 @@ export class VersionedChunkMemory<T> {
   private kept: Kept<T> | null = null;
   private loading: Loading<T> | null = null;
 
+  /**
+   * @param onLookup prévenu à chaque consultation sous un numéro : `true` si le
+   *   morceau gardé (ou en chargement) a servi, `false` s'il a fallu le lire.
+   */
+  constructor(private readonly onLookup: (hit: boolean) => void = () => undefined) {}
+
   /** Le morceau sous ce numéro, chargé au plus une fois. */
   of(version: bigint | null, load: () => Promise<T>): Promise<T> {
     if (version === null) {
       return load();
     }
     if (this.kept !== null && this.kept.version === version) {
+      this.onLookup(true);
       return Promise.resolve(this.kept.value);
     }
     if (this.loading !== null && this.loading.version === version) {
+      this.onLookup(true);
       return this.loading.done;
     }
+    this.onLookup(false);
     return this.lead(version, load);
   }
 

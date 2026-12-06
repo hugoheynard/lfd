@@ -1,3 +1,4 @@
+import { CacheOutcomeRecorder } from "../../../../platform/metrics/cache-outcome-recorder.js";
 import { Injectable } from "@nestjs/common";
 
 import { AppConfig } from "../../../../platform/config/app-config.js";
@@ -46,15 +47,26 @@ interface PerRequest {
  */
 @Injectable()
 export class CatalogueSnapshotStore {
-  private readonly articleMemory = new VersionedChunkMemory<SnapshotArticles>();
-  private readonly cutoffMemory = new VersionedChunkMemory<SnapshotGeneralCutoff>();
-  private readonly operationMemory = new VersionedChunkMemory<SnapshotOperations>();
+  private readonly articleMemory: VersionedChunkMemory<SnapshotArticles>;
+  private readonly cutoffMemory: VersionedChunkMemory<SnapshotGeneralCutoff>;
+  private readonly operationMemory: VersionedChunkMemory<SnapshotOperations>;
   private readonly perRequest = new WeakMap<object, PerRequest>();
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly config: AppConfig,
-  ) {}
+    outcomes: CacheOutcomeRecorder,
+  ) {
+    // Chaque morceau compte ses passages : la Santé et l'écran « Caches » de Sentry.
+    const counted =
+      (name: string) =>
+      (hit: boolean): void => {
+        outcomes.record(name, hit ? "hit" : "miss");
+      };
+    this.articleMemory = new VersionedChunkMemory(counted("catalogue/articles"));
+    this.cutoffMemory = new VersionedChunkMemory(counted("catalogue/cutoff"));
+    this.operationMemory = new VersionedChunkMemory(counted("catalogue/operations"));
+  }
 
   /** L'instantané sert-il cette lecture ? Sinon, l'adaptateur lit la base. */
   serves(): boolean {
