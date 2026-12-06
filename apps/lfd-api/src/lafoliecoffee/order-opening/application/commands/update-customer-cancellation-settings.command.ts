@@ -1,4 +1,4 @@
-import type { CustomerCancellationSettingsPatch } from "@lfd/backoffice-contracts";
+import type { CustomerCancellationSettingsPatch } from "@lfd/contracts";
 
 /**
  * Ouvrir, fermer ou régler l'annulation par les particuliers. Acte **staff** :

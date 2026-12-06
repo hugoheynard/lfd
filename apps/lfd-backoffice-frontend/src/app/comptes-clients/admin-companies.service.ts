@@ -15,7 +15,11 @@ import type {
   CompanyWarningsCountView,
   CompanyMemberInvitedView,
   CompanyMemberView,
+  AdditionalContactPayloadInput,
+  AdminCreateCompanyPayloadInput,
+  ContactPayloadInput,
   CreatedIdResponse,
+  IssuedPasswordLinkView,
   DeferredTerm,
   DeliveryAddressPayload,
   ExternalOrderNumberScopePayload,
@@ -119,7 +123,7 @@ export class AdminCompaniesService {
     /** `false` : le détenteur est ouvert sans e-mail (enseigne démarchée). */
     readonly announceHolder?: boolean | undefined;
   }): Promise<CompanyOpened> {
-    const body = {
+    const body: AdminCreateCompanyPayloadInput = {
       ...input.identity,
       primaryContact: input.contact,
       ...(input.announceHolder === false ? { announceHolder: false } : {}),
@@ -212,7 +216,7 @@ export class AdminCompaniesService {
     await firstValueFrom(
       this.http.patch<void>(
         `${B2B_API_BASE}/admin/companies/${companyId}/contact`,
-        payload,
+        payload satisfies ContactPayloadInput,
         revisionOptions(revision),
       ),
     );
@@ -224,7 +228,7 @@ export class AdminCompaniesService {
    */
   async addContact(
     companyId: string,
-    payload: CompanyContactDraft,
+    payload: AdditionalContactPayloadInput,
     intentKey: string,
   ): Promise<void> {
     await firstValueFrom(
@@ -240,7 +244,7 @@ export class AdminCompaniesService {
   async updateContact(
     companyId: string,
     contactId: string,
-    payload: CompanyContactDraft,
+    payload: AdditionalContactPayloadInput,
   ): Promise<void> {
     await firstValueFrom(
       this.http.patch<void>(
@@ -437,10 +441,10 @@ export class AdminCompaniesService {
    * Fabrique un lien de mot de passe **frais** pour une personne en attente —
    * le repli quand l'e-mail n'est pas parti. Même route que la file.
    */
-  async issueAccessLink(userId: string): Promise<{ url: string; expiresAt: string }> {
+  async issueAccessLink(userId: string): Promise<IssuedPasswordLinkView> {
     return shownOnce(this.linkIntents, userId, (key) =>
       firstValueFrom(
-        this.http.post<{ url: string; expiresAt: string }>(
+        this.http.post<IssuedPasswordLinkView>(
           `${B2B_API_BASE}/admin/access-pending/${userId}/link`,
           {},
           intentOptions(key),

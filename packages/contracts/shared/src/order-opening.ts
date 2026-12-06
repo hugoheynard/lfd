@@ -1,22 +1,12 @@
 import { z } from "zod";
 
-import { guestBuyerSchema } from "@lfd/contracts";
+import { guestBuyerSchema } from "./shop-order.js";
 
 /**
  * Contrat de fil de **l'ouverture de la boutique à la commande** : le schéma
  * du patch, et le reste par réexport depuis `order-opening.values.ts` (sans
  * zod, pour la boutique).
  */
-export {
-  DEFAULT_ORDER_OPENING,
-  ORDERS_CLOSED_FOR_AUDIENCE,
-  ordersOpenTo,
-  SERVICE_DAY_BEFORE_FIRST_ORDERABLE_DAY,
-  type GuestOrderAdmissionView,
-  type MyOrderAdmissionView,
-  type OrderOpeningView,
-  type PublicOrderOpeningView,
-} from "@lfd/contracts";
 
 /**
  * Un premier jour commandable : une chaîne, ou `null` pour le retirer. La forme

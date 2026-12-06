@@ -5,6 +5,7 @@ import type {
   MailSendDetailView,
   MailSendListView,
 } from "@lfd/backoffice-contracts";
+import { type MailSearchPayload, mailSearchPayloadSchema } from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, Param, Post, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
@@ -18,12 +19,7 @@ import { GetMailSearchResultsQuery } from "../application/queries/get-mail-searc
 import { GetMailRecipientQuery } from "../application/queries/get-mail-recipient.query.js";
 import { GetMailSendQuery } from "../application/queries/get-mail-send.query.js";
 import { ListMailSendsQuery } from "../application/queries/list-mail-sends.query.js";
-import {
-  type MailSearchPayload,
-  mailSearchPayloadSchema,
-  type MailSendsQueryParams,
-  mailSendsQuerySchema,
-} from "./mail-send-payloads.js";
+import { type MailSendsQueryParams, mailSendsQuerySchema } from "./mail-send-payloads.js";
 
 function dateOrNull(value: string | undefined): Date | null {
   return value === undefined ? null : new Date(value);

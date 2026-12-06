@@ -1,6 +1,7 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import type { CustomerCancellationSettingsView } from '@lfd/contracts';
-import type { CustomerCancellationSettingsPatch, StaffPermission } from '@lfd/backoffice-contracts';
+import type { StaffPermission } from '@lfd/backoffice-contracts';
+import type { CustomerCancellationSettingsPatch } from '@lfd/contracts';
 import { describe, expect, it } from 'vitest';
 
 import { PermissionsStore } from '../../../auth/permissions.store';

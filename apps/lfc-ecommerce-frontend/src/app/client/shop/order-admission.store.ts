@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 // Types seuls, par le sous-chemin sans zod (budget `cloudflare`).
+import type { GuestOrderAdmissionPayload } from '@lfd/contracts';
 import type { GuestOrderAdmissionView, MyOrderAdmissionView } from '@lfd/contracts/shop-values';
 import { firstValueFrom, map, type Observable, switchMap } from 'rxjs';
 
@@ -221,7 +222,7 @@ export class OrderAdmissionStore {
       const view = await firstValueFrom(
         this.http.post<GuestOrderAdmissionView>(`${AUTH_CONFIG.apiBaseUrl}/order-admission/guest`, {
           email: email.trim(),
-        }),
+        } satisfies GuestOrderAdmissionPayload),
       );
       this.guestAnswers.update((answers) =>
         new Map(answers).set(key, {

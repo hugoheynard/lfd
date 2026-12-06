@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 /**
  * **Les points d'ancrage de publication du catalogue**, tels qu'un écran les
  * lit.
@@ -219,3 +221,25 @@ export interface CatalogRevisionTakenView {
   readonly label: string | null;
   readonly created: boolean;
 }
+
+/**
+ * `POST /pim/catalogue/revisions` — poser un point d'ancrage. Le nom est
+ * facultatif à la pose : on pose souvent des repères, et forcer un nom ferait
+ * écrire « test » quatre-vingt-dix fois.
+ */
+export const takeRevisionPayloadSchema = z.object({
+  label: z.string().trim().min(1).max(120).nullish(),
+  note: z.string().trim().min(1).max(2_000).nullish(),
+});
+export type TakeRevisionPayload = z.infer<typeof takeRevisionPayloadSchema>;
+
+/**
+ * `PATCH /pim/catalogue/revisions/:reference/label` — nommer une ancre muette.
+ * Le nom est **obligatoire** ici : on ne vient sur cette route que pour nommer.
+ */
+export const nameRevisionPayloadSchema = z.object({
+  label: z.string().trim().min(1).max(120),
+  /** Le POURQUOI. Facultatif : on peut nommer sans avoir plus à dire. */
+  note: z.string().trim().min(1).max(2_000).nullish(),
+});
+export type NameRevisionPayload = z.infer<typeof nameRevisionPayloadSchema>;

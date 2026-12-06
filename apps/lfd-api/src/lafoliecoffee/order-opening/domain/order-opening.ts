@@ -1,5 +1,5 @@
 import type { OrderOpeningView } from "@lfd/contracts";
-import type { OrderOpeningPatch } from "@lfd/backoffice-contracts";
+import type { OrderOpeningPatch } from "@lfd/contracts";
 
 import type { StaffTrace } from "../../account/domain/value-objects/staff-trace.js";
 import { firstServiceDayOf } from "./first-service-day.js";

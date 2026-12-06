@@ -11,11 +11,11 @@ import {
   UpdatePrimaryContactCommand,
 } from "../application/commands/contact-commands.js";
 import {
-  additionalContactPayload,
-  contactPayload,
+  additionalContactPayloadSchema,
+  contactPayloadSchema,
   type AdditionalContactPayload,
   type ContactPayload,
-} from "./payloads.js";
+} from "@lfd/contracts";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
 
@@ -45,7 +45,7 @@ export class CompanyContactsController {
   async updatePrimaryContact(
     @CurrentUser() user: Principal,
     @Param("companyId") companyId: string,
-    @Body(new ZodBody(contactPayload)) payload: ContactPayload,
+    @Body(new ZodBody(contactPayloadSchema)) payload: ContactPayload,
   ): Promise<void> {
     await this.commands.execute<UpdatePrimaryContactCommand, void>(
       new UpdatePrimaryContactCommand(user.userId, companyId, payload),
@@ -58,7 +58,7 @@ export class CompanyContactsController {
   async addContact(
     @CurrentUser() user: Principal,
     @Param("companyId") companyId: string,
-    @Body(new ZodBody(additionalContactPayload)) payload: AdditionalContactPayload,
+    @Body(new ZodBody(additionalContactPayloadSchema)) payload: AdditionalContactPayload,
     @IntentKey() intentKey: string,
   ): Promise<CreatedContactResponse> {
     const id = await this.commands.execute<AddCompanyContactCommand, string>(
@@ -76,7 +76,7 @@ export class CompanyContactsController {
     @CurrentUser() user: Principal,
     @Param("companyId") companyId: string,
     @Param("contactId") contactId: string,
-    @Body(new ZodBody(additionalContactPayload)) payload: AdditionalContactPayload,
+    @Body(new ZodBody(additionalContactPayloadSchema)) payload: AdditionalContactPayload,
   ): Promise<void> {
     await this.commands.execute<UpdateCompanyContactCommand, void>(
       new UpdateCompanyContactCommand(user.userId, companyId, contactId, payload, payload.role),

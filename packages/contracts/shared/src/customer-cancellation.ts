@@ -1,6 +1,9 @@
 import { z } from "zod";
 
-import { CUSTOMER_CANCELLATION_REASON_CODES, CUSTOMER_CANCELLATION_STAGES } from "@lfd/contracts";
+import {
+  CUSTOMER_CANCELLATION_REASON_CODES,
+  CUSTOMER_CANCELLATION_STAGES,
+} from "./customer-cancellation.values.js";
 
 /**
  * Contrat de fil de **l'annulation par le client** (lot C6) : les schémas des
@@ -11,23 +14,6 @@ import { CUSTOMER_CANCELLATION_REASON_CODES, CUSTOMER_CANCELLATION_STAGES } from
  * liste sont refusés par le domaine (`CustomerCancellationReason`), avec une
  * phrase.
  */
-export {
-  CUSTOMER_CANCEL_CODE_PREFIX,
-  CUSTOMER_CANCELLATION_MAX_HOURS_BEFORE,
-  CUSTOMER_CANCELLATION_REASON_CODES,
-  CUSTOMER_CANCELLATION_REASON_MAX_LENGTH,
-  CUSTOMER_CANCELLATION_REFUSALS,
-  CUSTOMER_CANCELLATION_STAGES,
-  DEFAULT_CUSTOMER_CANCELLATION_SETTINGS,
-  type CustomerCancellationMoney,
-  type CustomerCancellationReasonCode,
-  type CustomerCancellationRefusal,
-  type CustomerCancellationSettingsView,
-  type CustomerCancellationStage,
-  type GuestOrderCancellationView,
-  type OrderCancellability,
-  type CustomerOrderDetailView,
-} from "@lfd/contracts";
 
 /** `POST /orders/:id/cancel` — le motif est facultatif (Q-C6.1). */
 export const customerCancelOrderPayloadSchema = z.object({

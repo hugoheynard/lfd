@@ -5,6 +5,12 @@ import type {
   MailPreferenceSearchCreatedView,
   MailPreferenceSearchView,
 } from "@lfd/backoffice-contracts";
+import {
+  type PreferenceSearchPayload,
+  preferenceSearchPayloadSchema,
+  type StaffUnsubscribePayload,
+  staffUnsubscribePayloadSchema,
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, Param, Post, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
@@ -23,10 +29,6 @@ import { ListMarketingPreferencesQuery } from "../application/queries/list-marke
 import {
   type MailPreferencesQueryParams,
   mailPreferencesQuerySchema,
-  type PreferenceSearchPayload,
-  preferenceSearchPayloadSchema,
-  type StaffUnsubscribePayload,
-  staffUnsubscribePayloadSchema,
 } from "./admin-marketing-preference-payloads.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 

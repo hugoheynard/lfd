@@ -9,7 +9,7 @@ import type { PendingAccessView } from "../domain/ports/pending-access.reader.js
 import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
 import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
-import { issuePasswordLinkPayload, type IssuePasswordLinkPayload } from "./payloads.js";
+import { issuePasswordLinkPayloadSchema, type IssuePasswordLinkPayload } from "@lfd/contracts";
 
 /**
  * Surface **staff** des accès à remettre à la main — le canal de secours quand
@@ -47,7 +47,7 @@ export class AdminAccessPendingController {
     @StaffUserId() staffUserId: string,
     @IntentKey() intentKey: string,
     @Param("userId") userId: string,
-    @Body(new ZodBody(issuePasswordLinkPayload)) payload: IssuePasswordLinkPayload,
+    @Body(new ZodBody(issuePasswordLinkPayloadSchema)) payload: IssuePasswordLinkPayload,
   ): Promise<IssuedPasswordLink> {
     return this.commands.execute<IssuePasswordLinkCommand, IssuedPasswordLink>(
       new IssuePasswordLinkCommand(userId, payload?.companyId ?? null, staffUserId, intentKey),

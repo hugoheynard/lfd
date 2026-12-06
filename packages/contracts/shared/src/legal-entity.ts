@@ -713,3 +713,11 @@ export const INVOICE_PREFIX_MAX_LENGTH = 6;
 /** Poser le préfixe. La FORME seulement — l'agrégat juge les lettres et le gel. */
 export const setInvoicePrefixPayloadSchema = z.strictObject({ prefix: z.string() });
 export type SetInvoicePrefixPayload = z.infer<typeof setInvoicePrefixPayloadSchema>;
+
+/**
+ * `PUT /admin/legal-entities/:id/archived` — archiver une société émettrice, ou
+ * la remettre en service. Un booléen explicite : un corps absent ou mal formé
+ * est refusé, il ne vaut pas « en service ».
+ */
+export const setLegalEntityArchivedPayloadSchema = z.object({ archived: z.boolean() });
+export type SetLegalEntityArchivedPayload = z.infer<typeof setLegalEntityArchivedPayloadSchema>;

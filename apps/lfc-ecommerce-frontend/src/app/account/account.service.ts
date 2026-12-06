@@ -2,11 +2,20 @@ import { HttpClient } from '@angular/common/http';
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import type {
   AccountView,
+  AdditionalContactPayloadInput,
   CatalogueView,
+  ContactPayloadInput,
+  CreateCompanyPayloadInput,
+  CreatedIdResponse,
+  DeclareEstablishmentPayloadInput,
+  DeclaredEstablishmentView,
   DeferredTerm,
   FulfillmentPreferenceView,
   UpdateIdentityPayload,
+  UpdateIdentityPayloadInput,
+  UpdateNavPrefsPayload,
   UpdatePaymentTermPayload,
+  UpdateProfilePayloadInput,
 } from '@lfd/contracts';
 import type { SocietyConsentAnswer } from '@lfd/contracts';
 import { PERSONAL_WORKSPACE } from '@lfd/contracts/workspace';
@@ -170,7 +179,8 @@ export class AccountService {
   /** Enregistre le profil (opération → toast) ; l'état est remplacé par le compte relu. */
   saveProfile(draft: UserProfileDraft, consent?: SocietyConsentAnswer): void {
     // La case des offres, portée par le seul geste d'inscription (lot C2).
-    const body = consent === undefined ? draft : { ...draft, marketingConsent: consent };
+    const body: UpdateProfilePayloadInput =
+      consent === undefined ? draft : { ...draft, marketingConsent: consent };
     this._status.set('loading');
     this.auth
       .accessToken$()
@@ -209,7 +219,7 @@ export class AccountService {
         switchMap((token) =>
           this.http.patch<Account>(
             `${AUTH_CONFIG.apiBaseUrl}/me/nav-prefs`,
-            { catalogueView: view },
+            { catalogueView: view } satisfies UpdateNavPrefsPayload,
             headers(token),
           ),
         ),
@@ -279,7 +289,7 @@ export class AccountService {
           switchMap((token) =>
             this.http.patch<Account>(
               `${AUTH_CONFIG.apiBaseUrl}/me/nav-prefs`,
-              { workspace },
+              { workspace } satisfies UpdateNavPrefsPayload,
               headers(token),
             ),
           ),
@@ -333,13 +343,18 @@ export class AccountService {
     consent?: SocietyConsentAnswer,
   ): Promise<DeclarationOutcome> {
     // La case des offres, cochée ou non sur la porte pro (lot C2).
-    const body = consent === undefined ? draft : { ...draft, marketingConsent: consent };
+    const body: DeclareEstablishmentPayloadInput =
+      consent === undefined ? draft : { ...draft, marketingConsent: consent };
     return firstValueFrom(
       this.auth
         .accessToken$()
         .pipe(
           switchMap((token) =>
-            this.http.post(`${AUTH_CONFIG.apiBaseUrl}/me/establishment`, body, headers(token)),
+            this.http.post<DeclaredEstablishmentView>(
+              `${AUTH_CONFIG.apiBaseUrl}/me/establishment`,
+              body,
+              headers(token),
+            ),
           ),
         ),
     ).then(
@@ -362,8 +377,13 @@ export class AccountService {
     this.mutate(
       (token) => {
         const subject = `company:${JSON.stringify(draft)}`;
+        const payload: CreateCompanyPayloadInput = draft;
         return this.http
-          .post(`${AUTH_CONFIG.apiBaseUrl}/companies`, draft, this.intentHeaders(token, subject))
+          .post<CreatedIdResponse>(
+            `${AUTH_CONFIG.apiBaseUrl}/companies`,
+            payload,
+            this.intentHeaders(token, subject),
+          )
           .pipe(tap(() => this.intents.done(subject)));
       },
       'Entreprise créée.',
@@ -480,12 +500,22 @@ export class AccountService {
   saveMyProfile(draft: UserProfileDraft): Promise<string | null> {
     return this.attempt(
       (token) =>
-        this.http.patch<AccountView>(`${AUTH_CONFIG.apiBaseUrl}/me/profile`, draft, headers(token)),
+        this.http.patch<AccountView>(
+          `${AUTH_CONFIG.apiBaseUrl}/me/profile`,
+          draft satisfies UpdateProfilePayloadInput,
+          headers(token),
+        ),
       PROFILE_SAVED,
     );
   }
 
-  addContact(companyId: string, draft: ContactDraft, onDone?: () => void): void {
+  /**
+   * Un contact additionnel s'envoie avec son rôle CHOISI : le corps est celui du
+   * contrat, où le rôle est obligatoire. Le brouillon d'un formulaire (rôle
+   * encore vide) ne passe pas — l'écran l'écarte avant, et le compilateur le
+   * vérifie.
+   */
+  addContact(companyId: string, draft: AdditionalContactPayloadInput, onDone?: () => void): void {
     this.mutate((token) => this.postContact(companyId, draft, token), CONTACT_ADDED, onDone);
   }
 
@@ -494,14 +524,14 @@ export class AccountService {
    * cas : `null` au succès, le **message du serveur** à l'échec — pour le
    * panneau d'ajout de `/mon-compte`, qui montre le refus là où l'on corrige.
    */
-  saveContact(companyId: string, draft: ContactDraft): Promise<string | null> {
+  saveContact(companyId: string, draft: AdditionalContactPayloadInput): Promise<string | null> {
     return this.attempt((token) => this.postContact(companyId, draft, token), CONTACT_ADDED);
   }
 
   updateContact(
     companyId: string,
     contactId: string,
-    draft: ContactDraft,
+    draft: AdditionalContactPayloadInput,
     onDone?: () => void,
   ): void {
     this.mutate(
@@ -519,7 +549,7 @@ export class AccountService {
   saveContactEdit(
     companyId: string,
     contactId: string,
-    draft: ContactDraft,
+    draft: AdditionalContactPayloadInput,
   ): Promise<string | null> {
     return this.attempt(
       (token) => this.patchContact(companyId, contactId, draft, token),
@@ -675,10 +705,14 @@ export class AccountService {
     );
   }
 
-  private postContact(companyId: string, draft: ContactDraft, token: string): Observable<unknown> {
+  private postContact(
+    companyId: string,
+    draft: AdditionalContactPayloadInput,
+    token: string,
+  ): Observable<unknown> {
     const subject = `contact:${companyId}:${JSON.stringify(draft)}`;
     return this.http
-      .post(
+      .post<CreatedIdResponse>(
         `${AUTH_CONFIG.apiBaseUrl}/companies/${companyId}/contacts`,
         draft,
         this.intentHeaders(token, subject),
@@ -701,9 +735,10 @@ export class AccountService {
     draft: HolderDraft | ContactDraft,
     token: string,
   ): Observable<unknown> {
+    const payload: ContactPayloadInput = draft;
     return this.http.patch<void>(
       `${AUTH_CONFIG.apiBaseUrl}/companies/${companyId}/contact`,
-      draft,
+      payload,
       headers(token),
     );
   }
@@ -711,7 +746,7 @@ export class AccountService {
   private patchContact(
     companyId: string,
     contactId: string,
-    draft: ContactDraft,
+    draft: AdditionalContactPayloadInput,
     token: string,
   ): Observable<unknown> {
     return this.http.patch<void>(
@@ -774,9 +809,10 @@ export class AccountService {
     identity: IdentityDraft,
     token: string,
   ): Observable<unknown> {
+    const payload: UpdateIdentityPayloadInput = identity;
     return this.http.patch<void>(
       `${AUTH_CONFIG.apiBaseUrl}/companies/${companyId}/identity`,
-      identity,
+      payload,
       headers(token),
     );
   }

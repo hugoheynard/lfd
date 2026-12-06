@@ -68,6 +68,11 @@ test("void, un fichier et un corps vide passent", () => {
   assert.deepEqual(faultsOf(`http.post<void>("/f", new FormData());`), []);
 });
 
+test("le JSON.stringify d'un corps de contrat passe, celui d'un littéral non", () => {
+  assert.deepEqual(faultsOf(`http.post<void>("/o", JSON.stringify(payload));`), []);
+  assert.equal(faultsOf(`http.post<void>("/o", JSON.stringify({ note: "x" }));`).length, 1);
+});
+
 test("un appel sans type de réponse est refusé", () => {
   assert.equal(faultsOf(`http.get("/o");`).length, 1);
 });

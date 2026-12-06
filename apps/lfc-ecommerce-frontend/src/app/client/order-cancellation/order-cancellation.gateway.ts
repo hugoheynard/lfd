@@ -1,6 +1,9 @@
 import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import type {
+  CustomerCancelOrderPayload,
+  GuestCancellationConfirmPayload,
+  GuestCancellationViewPayload,
   CustomerOrderDetailView,
   GuestOrderCancellationView,
   OrderCancellability,
@@ -58,9 +61,13 @@ export class OrderCancellationGateway {
   async cancel(orderId: string, reason: CancelReason): Promise<CancelOutcome> {
     try {
       await firstValueFrom(
-        this.http.post<void>(`${this.base}/orders/${encodeURIComponent(orderId)}/cancel`, reason, {
-          headers: await this.bearer(),
-        }),
+        this.http.post<void>(
+          `${this.base}/orders/${encodeURIComponent(orderId)}/cancel`,
+          reason satisfies CustomerCancelOrderPayload,
+          {
+            headers: await this.bearer(),
+          },
+        ),
       );
       return { kind: 'done' };
     } catch (error) {
@@ -75,7 +82,7 @@ export class OrderCancellationGateway {
         this.http.post<GuestOrderCancellationView>(`${this.base}/shop/orders/cancellation/view`, {
           orderId: link.orderId,
           token: link.token,
-        }),
+        } satisfies GuestCancellationViewPayload),
       );
       return { kind: 'ready', view };
     } catch (error) {
@@ -91,7 +98,7 @@ export class OrderCancellationGateway {
           orderId: link.orderId,
           token: link.token,
           ...reason,
-        }),
+        } satisfies GuestCancellationConfirmPayload),
       );
       return { kind: 'done' };
     } catch (error) {

@@ -4,6 +4,8 @@ import type {
   CatalogRevisionDiffView,
   CatalogRevisionRowView,
   CatalogRevisionTakenView,
+  NameRevisionPayload,
+  TakeRevisionPayload,
 } from '@lfd/pim-contracts';
 import { firstValueFrom } from 'rxjs';
 
@@ -25,7 +27,11 @@ export class RevisionsHttpApi {
   }
 
   take(label: string | null): Promise<CatalogRevisionTakenView> {
-    return firstValueFrom(this.http.post<CatalogRevisionTakenView>(this.url(), { label }));
+    return firstValueFrom(
+      this.http.post<CatalogRevisionTakenView>(this.url(), {
+        label,
+      } satisfies TakeRevisionPayload),
+    );
   }
 
   /**
@@ -36,7 +42,9 @@ export class RevisionsHttpApi {
    */
   async name(reference: string, label: string): Promise<void> {
     await firstValueFrom(
-      this.http.patch<void>(`${this.url()}/${encodeURIComponent(reference)}/label`, { label }),
+      this.http.patch<void>(`${this.url()}/${encodeURIComponent(reference)}/label`, {
+        label,
+      } satisfies NameRevisionPayload),
     );
   }
 

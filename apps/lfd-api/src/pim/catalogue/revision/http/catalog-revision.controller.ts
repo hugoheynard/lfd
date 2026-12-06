@@ -1,6 +1,11 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
-import { z } from "zod";
+import {
+  nameRevisionPayloadSchema,
+  takeRevisionPayloadSchema,
+  type NameRevisionPayload,
+  type TakeRevisionPayload,
+} from "@lfd/pim-contracts";
 
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
@@ -24,22 +29,6 @@ import { Idempotent } from "../../../../platform/shared/http/idempotent.decorato
  * Le libellé qu'on donne à une ancre. Facultatif : la plupart des captures sont
  * des repères, et forcer un nom ferait écrire « test » quatre-vingt-dix fois.
  */
-/**
- * Le nom qu'on donne à une ancre muette. **Obligatoire** ici, contrairement à
- * la pose : on ne vient sur cette route que pour nommer.
- */
-const nameRevisionPayloadSchema = z.object({
-  label: z.string().trim().min(1).max(120),
-  /** Le POURQUOI. Facultatif : on peut nommer sans avoir plus à dire. */
-  note: z.string().trim().min(1).max(2_000).nullish(),
-});
-type NameRevisionPayload = z.infer<typeof nameRevisionPayloadSchema>;
-
-const takeRevisionPayloadSchema = z.object({
-  label: z.string().trim().min(1).max(120).nullish(),
-  note: z.string().trim().min(1).max(2_000).nullish(),
-});
-type TakeRevisionPayload = z.infer<typeof takeRevisionPayloadSchema>;
 
 /**
  * **Poser un point d'ancrage sur le catalogue.**

@@ -1,4 +1,5 @@
-import { DEFAULT_ORDER_OPENING, orderOpeningPatchSchema, ordersOpenTo } from "../order-opening.js";
+import { orderOpeningPatchSchema } from "../order-opening.js";
+import { DEFAULT_ORDER_OPENING, ordersOpenTo } from "../order-opening.values.js";
 
 describe("l'ouverture de la boutique à la commande", () => {
   /** Rien ne se ferme au déploiement : la fermeture est un geste du staff. */

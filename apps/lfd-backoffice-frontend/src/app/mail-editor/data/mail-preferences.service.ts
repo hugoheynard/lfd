@@ -7,6 +7,8 @@ import type {
   MailPreferenceSearchCreatedView,
   MailPreferenceSearchView,
   MailSendSpace,
+  PreferenceSearchPayload,
+  StaffUnsubscribePayload,
 } from '@lfd/backoffice-contracts';
 import { firstValueFrom } from 'rxjs';
 
@@ -58,7 +60,7 @@ export class MailPreferencesService {
     const { id } = await firstValueFrom(
       this.http.post<MailPreferenceSearchCreatedView>(
         `${BASE}/searches`,
-        { address },
+        { address } satisfies PreferenceSearchPayload,
         intentOptions(intentKey),
       ),
     );
@@ -76,6 +78,11 @@ export class MailPreferencesService {
 
   /** Désinscrit l'adresse donnée par le client — dans le CORPS. */
   async unsubscribeAddress(space: MailSendSpace, address: string): Promise<void> {
-    await firstValueFrom(this.http.post<void>(`${BASE}/unsubscriptions`, { space, address }));
+    await firstValueFrom(
+      this.http.post<void>(`${BASE}/unsubscriptions`, {
+        space,
+        address,
+      } satisfies StaffUnsubscribePayload),
+    );
   }
 }

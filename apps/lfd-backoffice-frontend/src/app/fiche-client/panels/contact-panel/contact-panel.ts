@@ -148,12 +148,22 @@ export class AdminContactPanel {
       await this.service.updatePrimaryContact(companyId, payload, revision);
       return;
     }
+    // Un interlocuteur additionnel part avec son rôle choisi ; le vide est déjà
+    // refusé par la validation du panneau, et ne part jamais.
+    const role = payload.role;
+    if (role === '') {
+      return;
+    }
     if (target.contactId === null) {
-      await this.service.addContact(companyId, payload, this.intents.keyFor(ADD_CONTACT_INTENT));
+      await this.service.addContact(
+        companyId,
+        { ...payload, role },
+        this.intents.keyFor(ADD_CONTACT_INTENT),
+      );
       this.intents.done(ADD_CONTACT_INTENT);
       return;
     }
-    await this.service.updateContact(companyId, target.contactId, payload);
+    await this.service.updateContact(companyId, target.contactId, { ...payload, role });
   }
 
   protected cancel(): void {

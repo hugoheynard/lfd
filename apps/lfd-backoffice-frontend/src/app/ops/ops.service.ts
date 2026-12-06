@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
-import type { DeadLettersView } from '@lfd/backoffice-contracts';
+import type { DeadLettersView, ReplayOutboxPayload } from '@lfd/backoffice-contracts';
 import type {
   CacheMetricsReport,
   CapabilitiesReport,
@@ -79,7 +79,10 @@ export class OpsService {
   /** Rejoue UN couple message × abonné. 404 : couple inconnu ; 409 : déjà livré. */
   replay(eventId: string, subscriber: string): Promise<void> {
     return firstValueFrom(
-      this.http.post<void>(`${B2B_API_BASE}/admin/outbox/replay`, { eventId, subscriber }),
+      this.http.post<void>(`${B2B_API_BASE}/admin/outbox/replay`, {
+        eventId,
+        subscriber,
+      } satisfies ReplayOutboxPayload),
     );
   }
 }

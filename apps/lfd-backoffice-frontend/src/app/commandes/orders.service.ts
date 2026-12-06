@@ -29,11 +29,12 @@ import type {
   ReviewOrderPayload,
 } from '@lfd/contracts';
 import type {
-  AdminOrderEstimateView,
   ActivityEventView,
+  AdminOrderEstimateView,
   OrderHandoverProofResponse,
   OrderMailsView,
   OrderRevisionEntryView,
+  SettleElsewherePayload,
 } from '@lfd/backoffice-contracts';
 
 import { B2B_API_BASE } from '../api/api-config';
@@ -331,7 +332,7 @@ export class AdminOrdersService {
     await firstValueFrom(
       this.http.post<void>(
         `${B2B_API_BASE}/admin/card-payments/refund-requests/${encodeURIComponent(requestId)}/settle-elsewhere`,
-        { reason },
+        { reason } satisfies SettleElsewherePayload,
       ),
     );
   }

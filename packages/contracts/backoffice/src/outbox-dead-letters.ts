@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 /**
  * **Un message mort** de la boîte d'envoi : un fait durable qu'UN abonné n'a
  * pas reçu après tous ses essais
@@ -29,3 +31,14 @@ export interface DeadLettersView {
   /** Vrai quand la borne a coupé la liste : il en reste d'autres. */
   readonly truncated: boolean;
 }
+
+/**
+ * `POST /admin/outbox/replay` — rejouer UNE lettre morte, pour UN abonné.
+ * L'identifiant du fait et le nom de l'abonné suffisent : le fait est relu en
+ * base, on ne le réécrit pas depuis l'écran.
+ */
+export const replayOutboxPayloadSchema = z.object({
+  eventId: z.string().min(1),
+  subscriber: z.string().min(1),
+});
+export type ReplayOutboxPayload = z.infer<typeof replayOutboxPayloadSchema>;

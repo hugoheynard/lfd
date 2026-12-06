@@ -22,6 +22,7 @@ import type {
   SetMandateSchemePayload,
   SetPreNotificationPayload,
   SetTransferDueDaysPayload,
+  SetLegalEntityArchivedPayload,
 } from '@lfd/contracts';
 
 import { B2B_API_BASE } from '../api/api-config';
@@ -277,6 +278,10 @@ export class LegalEntitiesService {
   }
 
   async setArchived(id: string, archived: boolean): Promise<void> {
-    await firstValueFrom(this.http.put<void>(`${this.base}/${id}/archived`, { archived }));
+    await firstValueFrom(
+      this.http.put<void>(`${this.base}/${id}/archived`, {
+        archived,
+      } satisfies SetLegalEntityArchivedPayload),
+    );
   }
 }

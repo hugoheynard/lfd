@@ -1,6 +1,11 @@
 import { Body, Controller, HttpCode, HttpStatus, Param, Put } from "@nestjs/common";
 import { CommandBus } from "@nestjs/cqrs";
-import { correctLegalEntityPayloadSchema, type CorrectLegalEntityPayload } from "@lfd/contracts";
+import {
+  correctLegalEntityPayloadSchema,
+  setLegalEntityArchivedPayloadSchema,
+  type CorrectLegalEntityPayload,
+  type SetLegalEntityArchivedPayload,
+} from "@lfd/contracts";
 
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
@@ -48,7 +53,10 @@ export class AdminLegalEntityIdentityController {
   @Idempotent(
     "pose un état : rejouée, l'entité est déjà archivée (sa date ne bouge pas) ou déjà en service, et rien n'est écrit ni journalisé",
   )
-  async setArchived(@Param("id") id: string, @Body("archived") archived: boolean): Promise<void> {
-    await this.commands.execute(new SetLegalEntityArchivedCommand(id, archived === true));
+  async setArchived(
+    @Param("id") id: string,
+    @Body(new ZodBody(setLegalEntityArchivedPayloadSchema)) body: SetLegalEntityArchivedPayload,
+  ): Promise<void> {
+    await this.commands.execute(new SetLegalEntityArchivedCommand(id, body.archived));
   }
 }

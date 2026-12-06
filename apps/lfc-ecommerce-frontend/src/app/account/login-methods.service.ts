@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
+import type { LinkLoginMethodPayload } from '@lfd/contracts';
 import type { LoginMethodsView } from '@lfd/shop-contracts';
 import { httpErrorCode, httpErrorMessage } from '@lfd/endpoints';
 import { firstValueFrom } from 'rxjs';
@@ -101,7 +102,7 @@ export class LoginMethodsService {
       const methods = await firstValueFrom(
         this.http.post<LoginMethodsView>(
           IDENTITIES,
-          { idToken: proof },
+          { idToken: proof } satisfies LinkLoginMethodPayload,
           {
             headers: {
               ...headers(token).headers,

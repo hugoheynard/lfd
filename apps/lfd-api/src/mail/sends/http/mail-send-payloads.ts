@@ -30,11 +30,3 @@ export const mailSendsQuerySchema = z.strictObject({
 });
 
 export type MailSendsQueryParams = z.infer<typeof mailSendsQuerySchema>;
-
-/**
- * Le CORPS de `POST /admin/mail/sends/searches` : l'adresse ne voyage jamais
- * dans une URL. Sa règle (un @, 320 caractères) est celle du domaine.
- */
-export const mailSearchPayloadSchema = z.strictObject({ address: z.string() });
-
-export type MailSearchPayload = z.infer<typeof mailSearchPayloadSchema>;

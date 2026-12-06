@@ -1,4 +1,4 @@
-import type { OrderOpeningPatch } from "@lfd/backoffice-contracts";
+import type { OrderOpeningPatch } from "@lfd/contracts";
 
 /**
  * Ouvrir ou fermer la boutique à la commande pour une clientèle. Acte

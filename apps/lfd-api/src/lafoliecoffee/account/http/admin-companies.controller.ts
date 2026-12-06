@@ -35,12 +35,8 @@ import type {
 } from "../domain/ports/admin-company.reader.js";
 import { accountHolderPayloadSchema, type AccountHolderPayload } from "@lfd/contracts";
 import { hasStaffPermission, type StaffPermission } from "@lfd/backoffice-contracts";
-import {
-  adminCompaniesListQuery,
-  adminCreateCompanyPayload,
-  type AdminCompaniesListQueryParams,
-  type AdminCreateCompanyPayload,
-} from "./payloads.js";
+import { adminCompaniesListQuery, type AdminCompaniesListQueryParams } from "./payloads.js";
+import { adminCreateCompanyPayloadSchema, type AdminCreateCompanyPayload } from "@lfd/contracts";
 
 /**
  * Surface **admin** (staff) : la **liste** des comptes clients et leur
@@ -169,7 +165,7 @@ export class AdminCompaniesController {
   async create(
     @StaffUserId() staffUserId: string,
     @IntentKey() intentKey: string,
-    @Body(new ZodBody(adminCreateCompanyPayload)) payload: AdminCreateCompanyPayload,
+    @Body(new ZodBody(adminCreateCompanyPayloadSchema)) payload: AdminCreateCompanyPayload,
   ): Promise<CompanyOpened> {
     return await this.commands.execute<CreateCompanyByStaffCommand, CompanyOpened>(
       new CreateCompanyByStaffCommand(

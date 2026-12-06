@@ -31,15 +31,15 @@ import type { NavPreferencesPatch } from "../domain/value-objects/nav-preference
 import { featureSubjectOf } from "../../feature-access/http/feature-subject.js";
 import { PasswordLinkThrottleGuard } from "./password-link-throttle.guard.js";
 import {
-  declareEstablishmentPayload,
+  declareEstablishmentPayloadSchema,
   type DeclareEstablishmentPayload,
-  linkLoginMethodPayload,
+  linkLoginMethodPayloadSchema,
   type LinkLoginMethodPayload,
-  updateNavPrefsPayload,
+  updateNavPrefsPayloadSchema,
   type UpdateNavPrefsPayload,
-  updateProfilePayload,
+  updateProfilePayloadSchema,
   type UpdateProfilePayload,
-} from "./payloads.js";
+} from "@lfd/contracts";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { AcceptedReplay } from "../../../platform/shared/http/accepted-replay.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
@@ -84,7 +84,7 @@ export class MeController {
   )
   async updateProfile(
     @CurrentUser() user: Principal,
-    @Body(new ZodBody(updateProfilePayload)) payload: UpdateProfilePayload,
+    @Body(new ZodBody(updateProfilePayloadSchema)) payload: UpdateProfilePayload,
   ): Promise<AccountView> {
     await this.commands.execute<UpdateMyProfileCommand, void>(
       new UpdateMyProfileCommand(
@@ -112,7 +112,7 @@ export class MeController {
   )
   async declareEstablishment(
     @CurrentUser() user: Principal,
-    @Body(new ZodBody(declareEstablishmentPayload)) payload: DeclareEstablishmentPayload,
+    @Body(new ZodBody(declareEstablishmentPayloadSchema)) payload: DeclareEstablishmentPayload,
   ): Promise<DeclaredEstablishmentResponse> {
     const companyId = await this.commands.execute<DeclareMyEstablishmentCommand, string>(
       new DeclareMyEstablishmentCommand(
@@ -139,7 +139,7 @@ export class MeController {
   )
   async updateNavPrefs(
     @CurrentUser() user: Principal,
-    @Body(new ZodBody(updateNavPrefsPayload)) payload: UpdateNavPrefsPayload,
+    @Body(new ZodBody(updateNavPrefsPayloadSchema)) payload: UpdateNavPrefsPayload,
   ): Promise<AccountView> {
     await this.commands.execute<UpdateNavPreferencesCommand, void>(
       new UpdateNavPreferencesCommand(
@@ -188,7 +188,7 @@ export class MeController {
   @HttpCode(HttpStatus.OK)
   async linkIdentity(
     @CurrentUser() user: Principal,
-    @Body(new ZodBody(linkLoginMethodPayload)) payload: LinkLoginMethodPayload,
+    @Body(new ZodBody(linkLoginMethodPayloadSchema)) payload: LinkLoginMethodPayload,
     @IntentKey() intentKey: string,
   ): Promise<LoginMethodsView> {
     await this.commands.execute<LinkLoginMethodCommand, void>(

@@ -115,6 +115,7 @@ export {
 export {
   assignCreditorIdentifierPayloadSchema,
   correctLegalEntityPayloadSchema,
+  setLegalEntityArchivedPayloadSchema,
   declareLegalEntityPayloadSchema,
   legalAddressPayloadSchema,
   setCreditorAccountPayloadSchema,
@@ -204,6 +205,7 @@ export type {
 export type {
   AssignCreditorIdentifierPayload,
   CorrectLegalEntityPayload,
+  SetLegalEntityArchivedPayload,
   DeclareLegalEntityPayload,
   LastClosurePeriodView,
   LegalEntityView,
@@ -261,6 +263,7 @@ export type {
   Settlement,
   GrantTermsPayload,
   UpdateIdentityPayload,
+  UpdateIdentityPayloadInput,
   UpdatePaymentTermPayload,
 } from "./company.js";
 export {
@@ -1903,3 +1906,53 @@ export { SUPPLEMENT_DRAFT_LINES_MAX } from "./accounting-delivered-supplement.js
 export type { DiscountAudiences } from "./pickup-discount-audiences.js";
 export { lineOptionMentionSchema, type LineOptionMention } from "./line-option-mention.js";
 export { SHORTFALL_REFUND_CAUSES } from "./admin-order-detail.js";
+
+export {
+  additionalContactPayloadSchema,
+  adminCreateCompanyPayloadSchema,
+  blockDirectDebitPayloadSchema,
+  contactPayloadSchema,
+  createCompanyPayloadSchema,
+  declareEstablishmentPayloadSchema,
+  issuePasswordLinkPayloadSchema,
+  linkLoginMethodPayloadSchema,
+  updateNavPrefsPayloadSchema,
+  updateProfilePayloadSchema,
+} from "./account-payloads.js";
+export type {
+  AdditionalContactPayload,
+  AdditionalContactPayloadInput,
+  AdminCreateCompanyPayload,
+  AdminCreateCompanyPayloadInput,
+  BlockDirectDebitPayload,
+  ContactPayload,
+  ContactPayloadInput,
+  CreateCompanyPayload,
+  CreateCompanyPayloadInput,
+  DeclareEstablishmentPayload,
+  DeclareEstablishmentPayloadInput,
+  DeclaredEstablishmentView,
+  IssuePasswordLinkPayload,
+  IssuedPasswordLinkView,
+  LinkLoginMethodPayload,
+  UpdateNavPrefsPayload,
+  UpdateProfilePayload,
+  UpdateProfilePayloadInput,
+} from "./account-payloads.js";
+
+// Les gestes que la boutique envoie et que l'équipe règle : annulation, admission d'un invité.
+export {
+  customerCancelOrderPayloadSchema,
+  customerCancellationReasonCodeSchema,
+  customerCancellationSettingsPatchSchema,
+  guestCancellationConfirmPayloadSchema,
+  guestCancellationViewPayloadSchema,
+} from "./customer-cancellation.js";
+export type {
+  CustomerCancelOrderPayload,
+  CustomerCancellationSettingsPatch,
+  GuestCancellationConfirmPayload,
+  GuestCancellationViewPayload,
+} from "./customer-cancellation.js";
+export { guestOrderAdmissionPayloadSchema, orderOpeningPatchSchema } from "./order-opening.js";
+export type { GuestOrderAdmissionPayload, OrderOpeningPatch } from "./order-opening.js";

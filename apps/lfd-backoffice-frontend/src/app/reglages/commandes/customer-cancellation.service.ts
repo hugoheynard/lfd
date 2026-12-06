@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import type { CustomerCancellationSettingsView } from '@lfd/contracts';
-import type { CustomerCancellationSettingsPatch } from '@lfd/backoffice-contracts';
+import type { CustomerCancellationSettingsPatch } from '@lfd/contracts';
 import { firstValueFrom } from 'rxjs';
 
 import { B2B_API_BASE } from '../../api/api-config';

@@ -4,6 +4,7 @@ import type {
   MailRecipientSearchCreatedView,
   MailRecipientSearchView,
   MailRecipientView,
+  MailSearchPayload,
   MailSendDetailView,
   MailSendListView,
 } from '@lfd/backoffice-contracts';
@@ -56,7 +57,7 @@ export class MailSendsService {
     const { id } = await firstValueFrom(
       this.http.post<MailRecipientSearchCreatedView>(
         `${BASE}/searches`,
-        { address },
+        { address } satisfies MailSearchPayload,
         intentOptions(intentKey),
       ),
     );

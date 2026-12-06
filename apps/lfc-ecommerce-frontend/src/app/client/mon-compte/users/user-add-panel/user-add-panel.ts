@@ -89,6 +89,10 @@ export class UserAddPanel {
       return;
     }
     const draft = this.draft();
+    const role = draft.role;
+    if (role === '') {
+      return;
+    }
     this.saving.set(true);
     this.refusal.set(null);
     const refusal = await this.account.saveContact(this.data().companyId, {
@@ -97,7 +101,7 @@ export class UserAddPanel {
       fonction: draft.fonction.trim(),
       email: draft.email.trim(),
       phone: draft.phone.trim(),
-      role: draft.role,
+      role,
     });
     this.saving.set(false);
     if (refusal === null) {

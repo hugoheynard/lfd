@@ -20,7 +20,7 @@ import {
 } from "../application/commands/company-settings-commands.js";
 import { CreateCompanyCommand } from "../application/commands/create-company.command.js";
 import { GetMyCompanyActivationQuery } from "../application/queries/get-my-company-activation.query.js";
-import { createCompanyPayload, type CreateCompanyPayload } from "./payloads.js";
+import { createCompanyPayloadSchema, type CreateCompanyPayload } from "@lfd/contracts";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
 
@@ -51,7 +51,7 @@ export class CompaniesController {
   @HttpCode(HttpStatus.CREATED)
   async create(
     @CurrentUser() user: Principal,
-    @Body(new ZodBody(createCompanyPayload)) payload: CreateCompanyPayload,
+    @Body(new ZodBody(createCompanyPayloadSchema)) payload: CreateCompanyPayload,
     @IntentKey() intentKey: string,
   ): Promise<CreatedCompanyResponse> {
     const id = await this.commands.execute<CreateCompanyCommand, string>(

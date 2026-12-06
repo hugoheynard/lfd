@@ -12,11 +12,11 @@ import { UpdateContactByStaffCommand } from "../application/commands/update-cont
 import { UpdatePrimaryContactByStaffCommand } from "../application/commands/update-primary-contact-by-staff.command.js";
 import type { CreatedContactResponse } from "./company-contacts.controller.js";
 import {
-  additionalContactPayload,
-  contactPayload,
+  additionalContactPayloadSchema,
+  contactPayloadSchema,
   type AdditionalContactPayload,
   type ContactPayload,
-} from "./payloads.js";
+} from "@lfd/contracts";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 
 /**
@@ -39,7 +39,7 @@ export class AdminCompanyContactsController {
   )
   async updatePrimary(
     @Param("companyId") companyId: string,
-    @Body(new ZodBody(contactPayload)) payload: ContactPayload,
+    @Body(new ZodBody(contactPayloadSchema)) payload: ContactPayload,
     @ExpectedRevision() expectedRevision: number | null,
   ): Promise<void> {
     await this.commands.execute<UpdatePrimaryContactByStaffCommand, void>(
@@ -52,7 +52,7 @@ export class AdminCompanyContactsController {
   @HttpCode(HttpStatus.CREATED)
   async add(
     @Param("companyId") companyId: string,
-    @Body(new ZodBody(additionalContactPayload)) payload: AdditionalContactPayload,
+    @Body(new ZodBody(additionalContactPayloadSchema)) payload: AdditionalContactPayload,
     @StaffUserId() staffUserId: string,
     @IntentKey() intentKey: string,
   ): Promise<CreatedContactResponse> {
@@ -69,7 +69,7 @@ export class AdminCompanyContactsController {
   async update(
     @Param("companyId") companyId: string,
     @Param("contactId") contactId: string,
-    @Body(new ZodBody(additionalContactPayload)) payload: AdditionalContactPayload,
+    @Body(new ZodBody(additionalContactPayloadSchema)) payload: AdditionalContactPayload,
   ): Promise<void> {
     await this.commands.execute<UpdateContactByStaffCommand, void>(
       new UpdateContactByStaffCommand(companyId, contactId, payload, payload.role),

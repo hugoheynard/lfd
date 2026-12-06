@@ -2,7 +2,7 @@ import {
   CUSTOMER_CANCELLATION_MAX_HOURS_BEFORE,
   type CustomerCancellationStage,
 } from "@lfd/contracts";
-import { type CustomerCancellationSettingsPatch } from "@lfd/backoffice-contracts";
+import { type CustomerCancellationSettingsPatch } from "@lfd/contracts";
 
 import { DomainError } from "../../../platform/shared/errors/app-error.js";
 import type { StaffTrace } from "../../account/domain/value-objects/staff-trace.js";

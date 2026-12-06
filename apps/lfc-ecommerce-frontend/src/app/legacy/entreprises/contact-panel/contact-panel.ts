@@ -112,10 +112,18 @@ export class ContactPanel {
 
     if (data.target.kind === 'primary') {
       this.account.updatePrimaryContact(data.companyId, draft, close);
-    } else if (data.target.contactId === null) {
-      this.account.addContact(data.companyId, draft, close);
+      return;
+    }
+    // Un contact additionnel part avec son rôle choisi ; le vide est déjà
+    // refusé par `canSubmit`.
+    const role = draft.role;
+    if (role === '') {
+      return;
+    }
+    if (data.target.contactId === null) {
+      this.account.addContact(data.companyId, { ...draft, role }, close);
     } else {
-      this.account.updateContact(data.companyId, data.target.contactId, draft, close);
+      this.account.updateContact(data.companyId, data.target.contactId, { ...draft, role }, close);
     }
   }
 

@@ -1,7 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import type { CreatedIdResponse } from '@lfd/contracts';
-import type { CatalogReemissionView, LatestCatalogReemissionView } from '@lfd/pim-contracts';
+import type {
+  CatalogReemissionView,
+  LatestCatalogReemissionView,
+  ReemitCatalogPayload,
+} from '@lfd/pim-contracts';
 import { firstValueFrom } from 'rxjs';
 
 import { intentOptions } from '../../../shared/gesture-intents';
@@ -27,7 +31,7 @@ export class ReemissionHttpApi {
     const created = await firstValueFrom(
       this.http.post<CreatedIdResponse>(
         this.base,
-        productId === null ? {} : { productId },
+        (productId === null ? {} : { productId }) satisfies ReemitCatalogPayload,
         intentOptions(intentKey),
       ),
     );

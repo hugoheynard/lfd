@@ -1,5 +1,5 @@
 import { type OrderOpeningView } from "@lfd/contracts";
-import { type OrderOpeningPatch, orderOpeningPatchSchema } from "@lfd/backoffice-contracts";
+import { type OrderOpeningPatch, orderOpeningPatchSchema } from "@lfd/contracts";
 import { Body, Controller, Get, HttpCode, HttpStatus, Patch } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 

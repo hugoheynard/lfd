@@ -1,3 +1,7 @@
+import {
+  type SettleElsewherePayload,
+  settleElsewherePayloadSchema,
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
 import { CommandBus } from "@nestjs/cqrs";
 
@@ -7,10 +11,6 @@ import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js
 import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { RetryCardRefundCommand } from "../application/commands/retry-card-refund.command.js";
 import { SettleCardRefundElsewhereCommand } from "../application/commands/settle-card-refund-elsewhere.command.js";
-import {
-  type SettleElsewherePayload,
-  settleElsewherePayloadSchema,
-} from "./card-refund-payloads.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 
 /**

@@ -16,10 +16,7 @@ import {
   toCustomerQuote,
   toCustomerOrder,
 } from "@lfd/contracts";
-import {
-  type CustomerCancelOrderPayload,
-  customerCancelOrderPayloadSchema,
-} from "@lfd/backoffice-contracts";
+import { type CustomerCancelOrderPayload, customerCancelOrderPayloadSchema } from "@lfd/contracts";
 import {
   Body,
   Controller,

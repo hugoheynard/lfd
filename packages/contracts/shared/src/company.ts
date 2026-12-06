@@ -79,6 +79,8 @@ export const updateIdentityPayloadSchema = z.object({
   siren: z.string().default(""),
 });
 export type UpdateIdentityPayload = z.infer<typeof updateIdentityPayloadSchema>;
+/** Ce qu'un écran a le droit d'envoyer : les champs à défaut y sont facultatifs. */
+export type UpdateIdentityPayloadInput = z.input<typeof updateIdentityPayloadSchema>;
 
 /**
  * Terme **souhaité** par le client. C'est une demande : le commercial l'accorde

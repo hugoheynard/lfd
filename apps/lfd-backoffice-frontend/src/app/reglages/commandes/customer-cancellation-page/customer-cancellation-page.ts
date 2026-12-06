@@ -4,7 +4,7 @@ import {
   type CustomerCancellationSettingsView,
   type CustomerCancellationStage,
 } from '@lfd/contracts';
-import { type CustomerCancellationSettingsPatch } from '@lfd/backoffice-contracts';
+import { type CustomerCancellationSettingsPatch } from '@lfd/contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,

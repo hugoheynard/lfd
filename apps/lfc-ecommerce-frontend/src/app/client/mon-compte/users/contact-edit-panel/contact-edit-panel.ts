@@ -200,15 +200,20 @@ export class ContactEditPanel {
       email: draft.email.trim(),
       phone: draft.phone.trim(),
     };
+    // Un contact additionnel part avec son rôle choisi ; le vide est déjà
+    // refusé par la validation du panneau, et ne part jamais.
+    const role = draft.role;
+    let request: () => Promise<string | null>;
+    if (contactId === null) {
+      request = () => this.account.saveHolder(companyId, details);
+    } else if (role === '') {
+      return;
+    } else {
+      request = () => this.account.saveContactEdit(companyId, contactId, { ...details, role });
+    }
     this.saving.set(true);
     this.refusal.set(null);
-    const refusal =
-      contactId === null
-        ? await this.account.saveHolder(companyId, details)
-        : await this.account.saveContactEdit(companyId, contactId, {
-            ...details,
-            role: draft.role,
-          });
+    const refusal = await request();
     this.saving.set(false);
     if (refusal === null) {
       this.ref.close(true);

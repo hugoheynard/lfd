@@ -1,8 +1,12 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 import type { CreatedIdResponse } from "@lfd/contracts";
-import type { CatalogReemissionView, LatestCatalogReemissionView } from "@lfd/pim-contracts";
-import { z } from "zod";
+import {
+  reemitCatalogPayloadSchema,
+  type CatalogReemissionView,
+  type LatestCatalogReemissionView,
+  type ReemitCatalogPayload,
+} from "@lfd/pim-contracts";
 
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { IntentKey } from "../../../../platform/shared/http/intent-key.decorator.js";
@@ -10,11 +14,6 @@ import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { GetCatalogReemissionQuery } from "../application/get-catalog-reemission.js";
 import { GetLatestCatalogReemissionQuery } from "../application/get-latest-catalog-reemission.js";
 import { StartCatalogReemissionCommand } from "../application/start-catalog-reemission.js";
-
-const reemitPayload = z.object({
-  /** Une fiche ; absent ou `null` = tout le catalogue. */
-  productId: z.string().min(1).nullish(),
-});
 
 /**
  * La réémission du catalogue, **suivie comme un travail** (2026-10-18).
@@ -39,7 +38,7 @@ export class B2bReemitController {
   @Post()
   @HttpCode(HttpStatus.ACCEPTED)
   async reemit(
-    @Body(new ZodBody(reemitPayload)) body: z.infer<typeof reemitPayload>,
+    @Body(new ZodBody(reemitCatalogPayloadSchema)) body: ReemitCatalogPayload,
     @IntentKey() intentKey: string,
   ): Promise<CreatedIdResponse> {
     const id = await this.commands.execute<StartCatalogReemissionCommand, string>(

@@ -8,7 +8,7 @@ import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { BlockDirectDebitCommand } from "../application/commands/block-direct-debit.command.js";
 import { UnblockDirectDebitCommand } from "../application/commands/unblock-direct-debit.command.js";
 import { ListDirectDebitBlocksQuery } from "../application/queries/list-direct-debit-blocks.query.js";
-import { blockDirectDebitPayload, type BlockDirectDebitPayload } from "./payloads.js";
+import { blockDirectDebitPayloadSchema, type BlockDirectDebitPayload } from "@lfd/contracts";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 
 /**
@@ -51,7 +51,7 @@ export class AdminDirectDebitBlocksController {
   async block(
     @StaffUserId() staffUserId: string,
     @Param("companyId") companyId: string,
-    @Body(new ZodBody(blockDirectDebitPayload)) payload: BlockDirectDebitPayload,
+    @Body(new ZodBody(blockDirectDebitPayloadSchema)) payload: BlockDirectDebitPayload,
   ): Promise<void> {
     await this.commands.execute<BlockDirectDebitCommand, void>(
       new BlockDirectDebitCommand(companyId, staffUserId, payload.reason),

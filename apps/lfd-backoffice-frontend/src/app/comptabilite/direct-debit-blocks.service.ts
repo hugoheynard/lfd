@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
-import type { DirectDebitBlockView } from '@lfd/contracts';
+import type { BlockDirectDebitPayload, DirectDebitBlockView } from '@lfd/contracts';
 
 import { B2B_API_BASE } from '../api/api-config';
 
@@ -24,7 +24,11 @@ export class DirectDebitBlocksService {
   }
 
   async block(companyId: string, reason: string): Promise<void> {
-    await firstValueFrom(this.http.post<void>(`${this.base}/${companyId}`, { reason }));
+    await firstValueFrom(
+      this.http.post<void>(`${this.base}/${companyId}`, {
+        reason,
+      } satisfies BlockDirectDebitPayload),
+    );
   }
 
   async unblock(companyId: string): Promise<void> {

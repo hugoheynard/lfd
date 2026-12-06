@@ -354,3 +354,8 @@ export type {
   VariantAllergenPropagationView,
 } from "./ingredient-allergen-propagation.js";
 export type { ProductSaleUnitUsageView, VariantSaleUnitUsageView } from "./sale-unit-usage.js";
+
+export { nameRevisionPayloadSchema, takeRevisionPayloadSchema } from "./catalog-revision.js";
+export type { NameRevisionPayload, TakeRevisionPayload } from "./catalog-revision.js";
+export { reemitCatalogPayloadSchema } from "./b2b-channel.js";
+export type { ReemitCatalogPayload } from "./b2b-channel.js";

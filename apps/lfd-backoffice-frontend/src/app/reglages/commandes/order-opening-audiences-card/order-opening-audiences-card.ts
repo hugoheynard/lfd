@@ -9,7 +9,8 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { CustomerAudience, OrderOpeningView } from '@lfd/contracts';
-import type { OrderOpeningExemptionView, OrderOpeningPatch } from '@lfd/backoffice-contracts';
+import type { OrderOpeningExemptionView } from '@lfd/backoffice-contracts';
+import type { OrderOpeningPatch } from '@lfd/contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldBadgeComponent,

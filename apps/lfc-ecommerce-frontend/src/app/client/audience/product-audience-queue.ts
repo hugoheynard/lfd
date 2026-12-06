@@ -28,9 +28,9 @@ export interface AudienceOrigin {
 /** Ce que la file sait faire du réseau — doublé dans les tests. */
 export interface AudienceTransport {
   /** Envoi ordinaire, pendant la visite. */
-  send(body: string): void;
+  send(batch: ProductAudienceBatchPayload): void;
   /** Envoi de départ (`pagehide`) : la page ne survivra pas à une réponse. */
-  sendOnLeave(body: string): void;
+  sendOnLeave(batch: ProductAudienceBatchPayload): void;
 }
 
 /** Ce que la file sait faire du temps — doublé dans les tests. */
@@ -89,11 +89,10 @@ export class ProductAudienceQueue {
         events: this.pending.splice(0, MAX_AUDIENCE_EVENTS_PER_BATCH),
         batchId: this.newBatchId(),
       };
-      const body = JSON.stringify(payload);
       if (leaving) {
-        this.transport.sendOnLeave(body);
+        this.transport.sendOnLeave(payload);
       } else {
-        this.transport.send(body);
+        this.transport.send(payload);
       }
     }
   }
@@ -103,21 +102,22 @@ const AUDIENCE_URL = `${AUTH_CONFIG.apiBaseUrl}/shop/audience`;
 
 /**
  * Le réseau réel. `text/plain` partout : c'est le seul type qu'une balise
- * envoie sans pré-vol CORS, et le serveur relit ce texte en JSON. Un échec
- * est avalé : c'est une mesure, jamais un geste du client.
+ * envoie sans pré-vol CORS, et le serveur relit ce texte en JSON — le lot est
+ * donc sérialisé ici, au dernier moment, et pas par la file. Un échec est
+ * avalé : c'est une mesure, jamais un geste du client.
  */
 function browserTransport(http: HttpClient): AudienceTransport {
   return {
-    send: (body) => {
+    send: (batch: ProductAudienceBatchPayload) => {
       http
-        .post<void>(AUDIENCE_URL, body, {
+        .post<void>(AUDIENCE_URL, JSON.stringify(batch), {
           headers: { 'Content-Type': 'text/plain' },
           keepalive: true,
         })
         .subscribe({ error: () => undefined });
     },
-    sendOnLeave: (body) => {
-      navigator.sendBeacon(AUDIENCE_URL, new Blob([body], { type: 'text/plain' }));
+    sendOnLeave: (batch: ProductAudienceBatchPayload) => {
+      navigator.sendBeacon(AUDIENCE_URL, new Blob([JSON.stringify(batch)], { type: 'text/plain' }));
     },
   };
 }

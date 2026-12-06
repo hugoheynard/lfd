@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 /**
  * Contrat de fil du **canal plateforme B2B**, côté PIM : ce que l'écran échange
  * avec son backend au sujet du canal.
@@ -53,3 +55,9 @@ export interface CatalogReemissionView {
 export interface LatestCatalogReemissionView {
   readonly job: CatalogReemissionView | null;
 }
+
+/** `POST /pim/channels/b2b/reemit` — une fiche, ou (absent / `null`) tout le catalogue. */
+export const reemitCatalogPayloadSchema = z.object({
+  productId: z.string().min(1).nullish(),
+});
+export type ReemitCatalogPayload = z.infer<typeof reemitCatalogPayloadSchema>;

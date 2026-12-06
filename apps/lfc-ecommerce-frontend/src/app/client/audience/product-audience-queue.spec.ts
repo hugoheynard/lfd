@@ -1,3 +1,4 @@
+import type { ProductAudienceBatchPayload } from '@lfd/contracts';
 import { MAX_AUDIENCE_EVENTS_PER_BATCH } from '@lfd/contracts/shop-values';
 
 import {
@@ -8,13 +9,13 @@ import {
 } from './product-audience-queue';
 
 class RecordingTransport implements AudienceTransport {
-  readonly sent: string[] = [];
-  readonly onLeave: string[] = [];
-  send(body: string): void {
-    this.sent.push(body);
+  readonly sent: ProductAudienceBatchPayload[] = [];
+  readonly onLeave: ProductAudienceBatchPayload[] = [];
+  send(batch: ProductAudienceBatchPayload): void {
+    this.sent.push(batch);
   }
-  sendOnLeave(body: string): void {
-    this.onLeave.push(body);
+  sendOnLeave(batch: ProductAudienceBatchPayload): void {
+    this.onLeave.push(batch);
   }
 }
 
@@ -45,7 +46,7 @@ describe('ProductAudienceQueue', () => {
     queue.record('PAI-001', 'suggestion_shown', { source: 'staff', placement: '01jrule' });
     timer.fire();
 
-    expect(transport.sent.map((body) => JSON.parse(body))).toEqual([
+    expect(transport.sent).toEqual([
       {
         events: [
           { sku: 'PAI-001', event: 'suggestion_shown', source: 'staff', placement: '01jrule' },
@@ -66,7 +67,7 @@ describe('ProductAudienceQueue', () => {
     expect(timer.delays).toEqual([AUDIENCE_FLUSH_DELAY_MS]);
 
     timer.fire();
-    expect(transport.sent.map((body) => JSON.parse(body))).toEqual([
+    expect(transport.sent).toEqual([
       {
         events: [
           { sku: 'VIE-001', event: 'product_viewed', source: 'none' },
@@ -117,6 +118,6 @@ describe('ProductAudienceQueue', () => {
     queue.record('VIE-001', 'product_viewed');
     timer.fire();
 
-    expect(transport.sent.map((body) => JSON.parse(body).batchId)).toEqual(['lot-1', 'lot-2']);
+    expect(transport.sent.map((batch) => batch.batchId)).toEqual(['lot-1', 'lot-2']);
   });
 });

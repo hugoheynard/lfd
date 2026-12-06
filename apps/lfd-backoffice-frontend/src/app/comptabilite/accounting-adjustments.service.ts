@@ -14,6 +14,8 @@ import type {
   DeliveredSupplementPreviewView,
   ObservedCancellationCause,
   ObservedCancellationPreviewView,
+  PreviewDeliveredCorrectionPayload,
+  PreviewDeliveredSupplementPayload,
   ProposeDeliveredCorrectionPayload,
   ProposeDeliveredSupplementPayload,
   ProposeObservedCancellationPayload,
@@ -41,6 +43,7 @@ import type {
   PointageMonthView,
   PointageHoldView,
   PointOrdersPayload,
+  SetPointageHoldPayload,
   UnconfirmedDeliveriesView,
 } from '@lfd/backoffice-contracts';
 
@@ -274,7 +277,7 @@ export class AccountingAdjustmentsService {
     return firstValueFrom(
       this.http.post<DeliveredCorrectionPreviewView>(
         `${orderGestureUrl(orderId, 'delivered-correction')}/preview`,
-        { departing },
+        { departing } satisfies PreviewDeliveredCorrectionPayload,
       ),
     );
   }
@@ -337,7 +340,7 @@ export class AccountingAdjustmentsService {
     return firstValueFrom(
       this.http.post<DeliveredSupplementPreviewView>(
         `${orderGestureUrl(orderId, 'supplement')}/preview`,
-        { lines },
+        { lines } satisfies PreviewDeliveredSupplementPayload,
       ),
     );
   }
@@ -508,7 +511,10 @@ export class AccountingAdjustmentsService {
    */
   private async propose(
     gestureUrl: string,
-    payload: object,
+    payload:
+      | ProposeDeliveredCorrectionPayload
+      | ProposeDeliveredSupplementPayload
+      | ProposeSubstitutionPayload,
     intentKey: string,
   ): Promise<CreatedIdResponse> {
     return firstValueFrom(
@@ -530,7 +536,9 @@ export class AccountingAdjustmentsService {
    * le même état posé deux fois n'écrit rien.
    */
   async setPointageHold(holds: boolean): Promise<void> {
-    await firstValueFrom(this.http.put<void>(POINTAGE_HOLD_URL, { holds }));
+    await firstValueFrom(
+      this.http.put<void>(POINTAGE_HOLD_URL, { holds } satisfies SetPointageHoldPayload),
+    );
   }
 }
 

@@ -24,8 +24,10 @@
  *    contrat : le serveur renvoie une vue nommée (`CreatedView`…).
  * 2. **Le corps** d'un `post` / `put` / `patch` est d'un type de contrat :
  *    une variable ou un paramètre DÉCLARÉ de ce type, ou un littéral
- *    `satisfies` ce type, ou un `FormData` (l'envoi d'un fichier). Un type inféré ne compte pas : il ne dit rien du
- *    contrat, il dit ce que l'écran a assemblé.
+ *    `satisfies` ce type, ou un `FormData` (l'envoi d'un fichier), ou le
+ *    `JSON.stringify` d'une valeur d'un type de contrat (un corps
+ *    `text/plain`). Un type inféré ne compte pas : il ne dit rien du contrat,
+ *    il dit ce que l'écran a assemblé.
  *
  * Le type est jugé sur ce qui est ÉCRIT, chaque nom résolu jusqu'à sa
  * déclaration : `type X = z.infer<…>` perd son nom dans le type calculé. Un
@@ -179,6 +181,15 @@ function bodyIsContract(checker, body) {
     return true;
   if (ts.isObjectLiteralExpression(body) && body.properties.length === 0) return true;
   if (ts.isSatisfiesExpression(body)) return isContractNode(checker, body.type, false);
+  // Un corps sérialisé à la main (`text/plain` d'une balise sans pré-vol CORS) :
+  // c'est ce qu'on sérialise qui doit être d'un type de contrat.
+  if (
+    ts.isCallExpression(body) &&
+    body.expression.getText() === "JSON.stringify" &&
+    body.arguments.length === 1
+  ) {
+    return bodyIsContract(checker, body.arguments[0]);
+  }
   // L'envoi d'un fichier : un formulaire multipart n'a pas de forme JSON.
   if (checker.typeToString(checker.getTypeAtLocation(body)) === "FormData") return true;
   if (ts.isIdentifier(body)) {
