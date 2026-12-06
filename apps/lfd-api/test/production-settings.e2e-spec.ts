@@ -97,6 +97,7 @@ describe("l'arrêt automatique, lu de l'heure limite générale", () => {
         deliveryNotes: 2,
         resupplies: 1,
         functionSheets: 1,
+        crates: 1,
       },
     });
   });
