@@ -59,11 +59,13 @@ export class PointageClosuresReading {
     to: string,
     max: number,
   ): Promise<PointageClosuresView> {
-    await this.source.assertEntity(legalEntityId);
-    const calendar = await readInvoicingCalendar(
-      { modeDates: this.modeDates, payerModes: this.payerModes },
-      legalEntityId,
-    );
+    const [, calendar] = await Promise.all([
+      this.source.assertEntity(legalEntityId),
+      readInvoicingCalendar(
+        { modeDates: this.modeDates, payerModes: this.payerModes },
+        legalEntityId,
+      ),
+    ]);
     const window = closuresInWindow(calendar, midnightOf(from), midnightOf(to), max);
     const facts = await this.tracer.trace(BOARD_READ.op, BOARD_READ.name, () =>
       this.source.read(legalEntityId, calendar, window.closures),

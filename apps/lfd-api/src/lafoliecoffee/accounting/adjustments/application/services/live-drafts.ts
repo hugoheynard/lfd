@@ -19,7 +19,8 @@ import { OpenDraftsReader } from "../../domain/ports/open-drafts.reader.js";
  *
  * Une lecture des brouillons pour tous les gestes demandés, puis
  * l'engagement lu une fois par commande qui en porte un — pas une fois par
- * brouillon : une commande peut en porter un par geste.
+ * brouillon : une commande peut en porter un par geste. Ces lectures-là
+ * partent ensemble.
  */
 @Injectable()
 export class LiveDrafts {
@@ -34,12 +35,17 @@ export class LiveDrafts {
     gestures: readonly AdjustmentDraftGesture[],
   ): Promise<readonly AdjustmentDraftState[]> {
     const open = await this.open.openAmong(orderIds, gestures);
-    const engaged = new Set<string>();
-    for (const orderId of new Set(open.map((draft) => draft.orderId))) {
-      if (await this.engagements.isEngaged(orderId)) {
-        engaged.add(orderId);
-      }
-    }
+    // Une commande par vérification, lancées ensemble : un seul temps
+    // d'attente. Les brouillons ouverts sont rares ; une lecture « pour
+    // toutes » demanderait de réécrire la règle du solde, qui vit chez les
+    // bons de livraison.
+    const drafted = [...new Set(open.map((draft) => draft.orderId))];
+    const answers = await Promise.all(
+      drafted.map(async (orderId) => [orderId, await this.engagements.isEngaged(orderId)] as const),
+    );
+    const engaged = new Set(
+      answers.filter(([, isEngaged]) => isEngaged).map(([orderId]) => orderId),
+    );
     return open.filter((draft) => !engaged.has(draft.orderId));
   }
 

@@ -225,6 +225,32 @@ pas équivalent, et on s'arrête pour en parler.
 
 ### 2.4 Lot 2 — les lectures ensemble (règle 4)
 
+✅ Bâti le 2026-12-06, sauf `OfferedAtClosures` (point 3) et `engagedAmong`
+(point 4, remplacé).
+
+- `ClosureBoardSource.read` lit en **trois vagues** au lieu de dix lectures
+  en série : le plancher, l'avancement, les issues rangées et les émetteurs ;
+  puis les bons et leurs rattachements ; puis les faits du mois, les
+  pointages, les propositions et les arrêts ouverts, ensemble.
+- `PointageClosuresReading` et la fiche d'un payeur vérifient l'entité et
+  lisent le calendrier ensemble ; la fiche lit ensemble pointages,
+  brouillons et réglage.
+- `LiveDrafts.among` vérifie l'engagement des commandes à brouillon
+  **ensemble**, une lecture par commande. Une lecture « pour toutes »
+  demanderait de réécrire la règle du solde, qui vit chez les bons de
+  livraison ; les brouillons ouverts sont rares.
+- Le nombre d'appels ORM ne change pas (37) : ce lot gagne de l'attente, pas
+  des lectures. Il se juge dans Sentry, sur la profondeur des requêtes en
+  série d'une trace `/day`.
+
+**Les noms par le cache `companies` : essayé, retiré.** La société en
+mémoire (`CompanySnapshots`) se lit une par une ; à froid (après un
+déploiement), un pointage de N payeurs y faisait N lectures — le budget l'a
+vu (36 appels avec un payeur, 38 avec trois). Les lectures partant désormais
+ensemble, celle des noms ne coûte plus d'attente à elle seule : le gain était
+nul. Il ne reviendra qu'avec une lecture groupée dans `StampedCache`
+(`getMany`).
+
 - `ClosureBoardSource.read` : après `orders` puis `follows`, un seul
   `Promise.all` pour les sept lectures indépendantes.
 - `PointageClosuresReading.read` et `GetPointageClosurePayerHandler` :

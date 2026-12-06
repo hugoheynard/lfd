@@ -70,7 +70,15 @@ export class ClosureBoardSource {
     const now = this.clock.now();
     const last = closures.at(-1);
     const first = closures[0];
-    const floor = await this.reader.invoicingFloor();
+    // Trois vagues, chacune lancée d'un coup : ce que rien n'attend, puis les
+    // bons (qui attendent le plancher) et leurs rattachements, puis tout ce
+    // qui ne lit que les bons. Une lecture coûte surtout son aller-retour.
+    const [floor, progress, outcomes, sellers] = await Promise.all([
+      this.reader.invoicingFloor(),
+      this.board.progress(),
+      first === undefined ? Promise.resolve([]) : this.board.outcomesSince(legalEntityId, first),
+      this.issuers.activeIssuers(),
+    ]);
     const orders =
       floor === null || last === undefined || floor.getTime() >= last.getTime()
         ? []
@@ -82,29 +90,33 @@ export class ClosureBoardSource {
       orders.map((row) => row.order),
       follows,
     );
-    const facts = await readMonthlyFacts(
-      {
-        reader: this.reader,
-        buyers: this.buyers,
-        mandates: this.mandates,
-        means: this.means,
-        requirements: this.requirements,
-      },
-      payerOrders,
-      now,
-      legalEntityId,
-    );
-    const sellers = await this.issuers.activeIssuers();
     const ids = orders.map((row) => row.order.orderId);
+    const [facts, unpointed, pendingProposals, openStops] = await Promise.all([
+      readMonthlyFacts(
+        {
+          reader: this.reader,
+          buyers: this.buyers,
+          mandates: this.mandates,
+          means: this.means,
+          requirements: this.requirements,
+        },
+        payerOrders,
+        now,
+        legalEntityId,
+      ),
+      this.pointage.unpointedAmong(ids),
+      this.proposals.pendingAmong(ids),
+      this.openStopsOf(floor, last),
+    ]);
     return {
       calendar,
       orders,
       follows,
-      progress: await this.board.progress(),
-      outcomes: first === undefined ? [] : await this.board.outcomesSince(legalEntityId, first),
-      unpointed: await this.pointage.unpointedAmong(ids),
-      pendingProposals: await this.proposals.pendingAmong(ids),
-      openStops: await this.openStopsOf(floor, last),
+      progress,
+      outcomes,
+      unpointed,
+      pendingProposals,
+      openStops,
       contextAt: (closesAt) => ({
         legalEntityId,
         ...monthlyContextOf(

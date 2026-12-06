@@ -50,12 +50,14 @@ export class GetPointageClosurePayerHandler implements IQueryHandler<
   ) {}
 
   async execute(query: GetPointageClosurePayerQuery): Promise<PointageClosurePayerView> {
-    await this.source.assertEntity(query.legalEntityId);
     const closesAt = parsePeriodClosure(query.closesAt);
-    const calendar = await readInvoicingCalendar(
-      { modeDates: this.modeDates, payerModes: this.payerModes },
-      query.legalEntityId,
-    );
+    const [, calendar] = await Promise.all([
+      this.source.assertEntity(query.legalEntityId),
+      readInvoicingCalendar(
+        { modeDates: this.modeDates, payerModes: this.payerModes },
+        query.legalEntityId,
+      ),
+    ]);
     if (!calendar.isClosure(closesAt)) {
       throw new NotABillingClosureError(closesAt);
     }
@@ -69,14 +71,17 @@ export class GetPointageClosurePayerHandler implements IQueryHandler<
       (group) => group.payerId === query.payerCompanyId,
     );
     const ids = groups.flatMap((group) => group.orders.map((row) => row.order.orderId));
-    const live = await this.pointages.liveOf(ids);
+    const [live, drafted, hold] = await Promise.all([
+      this.pointages.liveOf(ids),
+      this.drafts.gesturesAmong(ids),
+      this.holds.read(),
+    ]);
     const byOrder = new Map(live.map((pointage) => [pointage.orderId, pointage]));
-    const drafted = await this.drafts.gesturesAmong(ids);
     return {
       entityId: query.legalEntityId,
       ...(closure === undefined ? frameOf(closesAt, facts.now) : closureFrameOf(closure)),
       payerCompanyId: query.payerCompanyId,
-      hold: holdViewOf(await this.holds.read()),
+      hold: holdViewOf(hold),
       groups: groups.map((group) => payerGroupViewOf(group, byOrder, drafted)),
     };
   }
