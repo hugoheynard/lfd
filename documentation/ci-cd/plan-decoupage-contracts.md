@@ -1,8 +1,8 @@
 # Plan — `@lfd/contracts` en trois paquets, un par audience
 
-> **Statut : doc-first, rien n'est bâti** (rédigé le 2026-12-06). Les mesures
-> ci-dessous ont été faites par expressions régulières ; le lot D0 les refait
-> au compilateur avant tout déménagement.
+> **Statut : D0 bâti le 2026-12-06** — la répartition se mesure au compilateur
+> (`pnpm tool contracts:audiences`, écrite dans
+> `dev-toolbox/contracts-split/audiences.json`). D1 à D6 restent à bâtir.
 
 ## 1. En bref
 
@@ -46,15 +46,17 @@ back-office.
 
 ## 2. La répartition mesurée
 
-Méthode : les noms que chaque front importe de `@lfd/contracts` (et de ses
-sous-chemins), rattachés au fichier qui les exporte, puis la fermeture par les
-imports relatifs. Les paquets embarqués comptent pour le front qui les
+Méthode (`dev-toolbox/contracts-split/audiences.mjs`) : les noms que chaque front importe de `@lfd/contracts` (et de ses
+sous-chemins), résolus par le vérificateur de types jusqu'au fichier qui les
+déclare, puis la fermeture par les imports relatifs. Un point d'entrée (le
+baril, `shop-values`…) est lu par qui l'importe, sans propager sa lecture à ce
+qu'il réexporte. Les paquets embarqués comptent pour le front qui les
 embarque : `b2b-ui`, `catalog-ui`, `storefront-layout` pour la boutique ;
 `b2b-ui`, `catalog-ui` pour le back-office.
 
 | Lu par                    | Fichiers | Destination                        |
 | ------------------------- | -------: | ---------------------------------- |
-| les deux fronts           |      111 | `shared/`                          |
+| les deux fronts           |      112 | `shared/`                          |
 | la boutique seule         |       17 | `shop/`                            |
 | le back-office seul       |      201 | `backoffice/`                      |
 | aucun front (l'API seule) |       10 | rapatriés dans `apps/lfd-api` (D1) |
@@ -71,7 +73,8 @@ ailleurs. Et l'API importe les trois paquets : les isoler n'éviterait aucun job
 Les dix candidats (`billing-cycle`, `catalog-pricing`, `my-invoices-archive`,
 `order-alerts-query`, `order-packing`, `order-preflight`, `packing-bag-labels`,
 `pay-link`, `product-audience`, `weekly-clock`) sont **suspects** : plusieurs
-noms évoquent une page de front (`my-invoices-archive`, `pay-link`). D0 tranche.
+noms évoquaient une page de front (`my-invoices-archive`, `pay-link`). Le
+compilateur confirme : aucun front n'en importe un nom, par aucun chemin.
 
 ## 3. Les règles
 

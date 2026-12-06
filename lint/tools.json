@@ -95,6 +95,11 @@
       "name": "ci:failures",
       "run": "node dev-toolbox/ci/ci-failures.mjs",
       "does": "Les N derniers runs de CI en échec (10 par défaut) : le job et l'étape tombés, et les lignes qui disent l'erreur — pour se demander, à chacun, quelle porte ou quel test au pre-push l'aurait vu."
+    },
+    {
+      "name": "contracts:audiences",
+      "run": "node dev-toolbox/contracts-split/audiences.mjs",
+      "does": "Mesure au compilateur l'audience de chaque fichier de @lfd/contracts (shared, shop, backoffice, api) et réécrit dev-toolbox/contracts-split/audiences.json ; --check n'écrit rien et sort en 1 si le fichier ne dit plus la mesure. Lot D0 de documentation/ci-cd/plan-decoupage-contracts.md."
     }
   ]
 }
