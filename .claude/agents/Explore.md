@@ -89,7 +89,7 @@ Beaucoup de réponses sont **là** plutôt que dans une app :
 | `storage`, `mailer`    | adaptateurs R2 / Resend                                             |
 
 Règle utile : **un type de réponse d'API se cherche dans un paquet de contrats,
-pas dans le contrôleur.** Le gate `api-types-from-contracts.mjs` l'impose.
+pas dans le contrôleur.** La porte `api-types` l’impose.
 
 ## Les deux sources de vérité qu'on oublie
 

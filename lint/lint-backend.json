@@ -3,14 +3,18 @@
   "gates": [
     {
       "name": "api-types",
-      "script": "dev-toolbox/gates/api-types-from-contracts.mjs",
-      "holds": "Un front ne redéclare pas les types que l'API lui sert : ils viennent du paquet de contrats.",
+      "script": "dev-toolbox/gates/api-types.mjs",
+      "holds": "Ce qui passe sur le fil est typé par le contrat, dans les deux sens : chaque appel HTTP d'un front nomme le type de sa réponse et de son corps, pris dans un paquet de contrats (void et fichiers exceptés), sauf dette comptée par fichier qui ne peut que baisser.",
       "since": "2026-08-29",
       "doc": "documentation/ci-cd/pipelines.md",
       "watch": [
         "apps/lfd-backoffice-frontend/src/**",
         "apps/lfc-ecommerce-frontend/src/**",
-        "packages/contracts/src/**"
+        "packages/contracts/src/**",
+        "packages/pim-contracts/src/**",
+        "packages/ops-contract/src/**",
+        "packages/mail-blocks/src/**",
+        "dev-toolbox/gates/api-types-debt.json"
       ]
     },
     {

@@ -13,7 +13,7 @@ import { API_BASE_URL } from '../data/api';
  * Accès aux **révisions du catalogue** — les points d'ancrage de publication.
  *
  * Aucune forme de vue déclarée ici : elles viennent du contrat. Le front ne
- * redit pas ce que l'API affirme (cf. `lint:api-types-from-contracts`).
+ * redit pas ce que l'API affirme (cf. `lint:api-types`).
  */
 @Injectable({ providedIn: 'root' })
 export class RevisionsHttpApi {

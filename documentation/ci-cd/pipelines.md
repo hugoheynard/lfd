@@ -102,15 +102,28 @@ continue de compiler, tranquillement faux, jusqu'à ce que l'écran affiche
 `undefined` en production. Le compilateur ne peut rien dire, parce qu'on ne lui
 a jamais appris que les deux formes parlaient de la même chose.
 
-`lint:api-types` exige donc que le paramètre de type d'un appel HTTP vienne d'un
-paquet `@lfd/*`. Un objet anonyme (`post<{ id: string }>`) est refusé au même
-titre : une forme anonyme est une forme redéclarée, elle se passe seulement de
-nom.
+`lint:api-types` exige donc que **ce qui passe sur le fil soit typé par le
+contrat, dans les deux sens** (décidé par Hugo le 2026-12-06). La porte lit les
+deux fronts au compilateur, appel par appel :
 
-**État au 2026-08-29** : 99 appels conformes, **32 dettes**. Elles sont
-DÉCLARÉES fichier par fichier dans la porte plutôt que tolérées en silence, et
-la porte refuse que le solde monte. Elle refuse aussi qu'une tolérance devenue
-inutile survive — sinon la dette affichée cesserait de dire la dette réelle.
+- **la réponse** nomme son type, et ce type vient d'un paquet de contrats
+  (`@lfd/contracts`, `@lfd/pim-contracts`, `@lfd/ops-contract`,
+  `@lfd/mail-blocks`). Seuls `void` et un fichier (`Blob`, `responseType`) s'en
+  passent. Un appel sans type, un objet anonyme (`post<{ id: string }>`) ou un
+  `string` nu sont refusés : une forme anonyme est une forme redéclarée ;
+- **le corps** d'un `post`, `put` ou `patch` est une variable ou un paramètre
+  DÉCLARÉ d'un type de contrat, ou un littéral qui `satisfies` ce type. Un
+  modèle de formulaire envoyé tel quel n'est pas un contrat.
+
+Le type est jugé sur ce qui est écrit, chaque nom résolu jusqu'à sa
+déclaration : un ré-export local (`export type { Account } from '@lfd/contracts'`)
+passe, un `type X = z.infer<…>` aussi.
+
+**La dette** (`dev-toolbox/gates/api-types-debt.json`) compte les appels
+fautifs par fichier : 278 appels dans 89 fichiers au 2026-12-06. Un fichier
+hors liste en faute échoue, un fichier qui en gagne échoue, et un fichier qui
+en perd doit voir son compte baissé (`node dev-toolbox/gates/api-types.mjs
+--write-debt`, qui refuse de monter).
 
 Rembourser une ligne, c'est déplacer la forme dans `@lfd/contracts` et
 l'importer des deux côtés. Ça se fait un fichier à la fois.
