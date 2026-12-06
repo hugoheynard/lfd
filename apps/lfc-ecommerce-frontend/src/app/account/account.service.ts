@@ -6,6 +6,7 @@ import type {
   DeferredTerm,
   FulfillmentPreferenceView,
   UpdateIdentityPayload,
+  UpdatePaymentTermPayload,
 } from '@lfd/contracts';
 import type { SocietyConsentAnswer } from '@lfd/contracts';
 import { PERSONAL_WORKSPACE } from '@lfd/contracts/workspace';
@@ -30,7 +31,6 @@ import type {
   CompanyDraft,
   ContactDraft,
   NavPreferences,
-  SettlementMean,
   UserProfileDraft,
 } from './account.model';
 
@@ -399,7 +399,7 @@ export class AccountService {
     return this.attempt((token) => this.patchIdentity(companyId, identity, token), IDENTITY_SAVED);
   }
 
-  requestSettlementMean(companyId: string, paymentTerm: SettlementMean, onDone?: () => void): void {
+  requestSettlementMean(companyId: string, paymentTerm: DeferredTerm, onDone?: () => void): void {
     this.mutate(
       (token) => this.patchPaymentTerm(companyId, paymentTerm, token),
       TERM_REQUESTED,
@@ -747,12 +747,12 @@ export class AccountService {
 
   private patchPaymentTerm(
     companyId: string,
-    paymentTerm: SettlementMean,
+    paymentTerm: DeferredTerm,
     token: string,
   ): Observable<unknown> {
     return this.http.patch<void>(
       `${AUTH_CONFIG.apiBaseUrl}/companies/${companyId}/payment-term`,
-      { paymentTerm },
+      { paymentTerm } satisfies UpdatePaymentTermPayload,
       headers(token),
     );
   }

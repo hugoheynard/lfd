@@ -1,7 +1,7 @@
 {
   "$comment": "Les appels des écrans pas encore typés par un contrat, comptés par fichier (pnpm gate api-types). Une dette qui ne peut que décroître : `node dev-toolbox/gates/api-types.mjs --write-debt` la réécrit à la baisse, jamais à la main pour ajouter.",
   "files": {
-    "apps/lfc-ecommerce-frontend/src/app/account/account.service.ts": 14,
+    "apps/lfc-ecommerce-frontend/src/app/account/account.service.ts": 13,
     "apps/lfc-ecommerce-frontend/src/app/account/login-methods.service.ts": 1,
     "apps/lfc-ecommerce-frontend/src/app/client/audience/product-audience-queue.ts": 1,
     "apps/lfc-ecommerce-frontend/src/app/client/order-cancellation/order-cancellation.gateway.ts": 3,
