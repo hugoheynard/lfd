@@ -111,6 +111,8 @@ export {
   putPlannedColumnPayloadSchema,
   type OpenPlannedColumnPayload,
   type PlannerAccessView,
+  type PlannerDirectOrderStatus,
+  type PlannerDirectOrderView,
   type PlannedColumnOpened,
   type PlannedColumnStatus,
   type PlannedColumnView,

@@ -54,6 +54,10 @@ class ScriptedDeadline extends OrderDeadline {
   generalRuleStatuses(): Promise<ReadonlyMap<string, OrderCutoffStatus>> {
     return Promise.resolve(new Map());
   }
+
+  generalRuleLimits(): Promise<ReadonlyMap<string, Date | null>> {
+    return Promise.resolve(new Map());
+  }
 }
 
 const CATALOG = new InMemoryProductCatalog(

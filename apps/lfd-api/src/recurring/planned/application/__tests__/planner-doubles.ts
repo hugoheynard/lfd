@@ -5,6 +5,12 @@ import {
   type PlannedBasketCheckRequest,
   type PlannedLineCheck,
 } from "../../../channels/commerce/planned-basket-check.js";
+import {
+  CompanyDirectOrders,
+  type CompanyDirectOrder,
+  type CompanyDirectOrdersPeriod,
+} from "../../../channels/commerce/company-direct-orders.js";
+import { PlannedDayClosures } from "../../../channels/commerce/planned-day-closures.js";
 import { PlannerAccess, type PlannerCaller } from "../../../channels/commerce/planner-access.js";
 import { PlannerFavoriteSkus } from "../../../channels/commerce/planner-favorite-skus.js";
 import { PlannedColumn } from "../../domain/entities/planned-column.js";
@@ -72,8 +78,12 @@ export class InMemoryPlannedColumns extends PlannedColumnRepository {
   }
 }
 
-function slotOf(day: PlannedColumn): PlannedColumnSlot {
+/** Le créneau d'une colonne ; `null` sans acheminement — comme l'index partiel, rien n'y entre en collision. */
+function slotOf(day: PlannedColumn): PlannedColumnSlot | null {
   const { companyId, serviceDay, routing } = day.snapshot();
+  if (routing === null) {
+    return null;
+  }
   return {
     companyId,
     serviceDay,
@@ -82,8 +92,11 @@ function slotOf(day: PlannedColumn): PlannedColumnSlot {
   };
 }
 
-function sameSlot(day: PlannedColumn, slot: PlannedColumnSlot): boolean {
+function sameSlot(day: PlannedColumn, slot: PlannedColumnSlot | null): boolean {
   const mine = slotOf(day);
+  if (mine === null || slot === null) {
+    return false;
+  }
   return (
     mine.companyId === slot.companyId &&
     mine.serviceDay.equals(slot.serviceDay) &&
@@ -173,5 +186,56 @@ export class FixedPlannerAccess extends PlannerAccess {
   isOpenFor(caller: PlannerCaller): Promise<boolean> {
     this.asked.push(caller);
     return Promise.resolve(this.open);
+  }
+}
+
+/**
+ * La fermeture générale de chaque jour, écrite à la main (aucune par
+ * défaut : la veille à 23 h 45 s'applique). `failing` simule une panne du
+ * commerce ; les questions sont gardées.
+ */
+export class FixedDayClosures extends PlannedDayClosures {
+  readonly asked: (readonly string[])[] = [];
+
+  constructor(
+    private readonly closures: Readonly<Record<string, Date>> = {},
+    private readonly failing = false,
+  ) {
+    super();
+  }
+
+  closuresOf(days: readonly string[]): Promise<ReadonlyMap<string, Date | null>> {
+    this.asked.push(days);
+    if (this.failing) {
+      return Promise.reject(new TypeError("commerce injoignable"));
+    }
+    return Promise.resolve(new Map(days.map((day) => [day, this.closures[day] ?? null])));
+  }
+}
+
+/**
+ * Les commandes directes posées à la main, par société ; la période filtre
+ * comme la requête du commerce. `failing` simule une panne.
+ */
+export class FixedDirectOrders extends CompanyDirectOrders {
+  readonly asked: CompanyDirectOrdersPeriod[] = [];
+
+  constructor(
+    private readonly orders: Readonly<Record<string, readonly CompanyDirectOrder[]>> = {},
+    private readonly failing = false,
+  ) {
+    super();
+  }
+
+  ofPeriod(period: CompanyDirectOrdersPeriod): Promise<readonly CompanyDirectOrder[]> {
+    this.asked.push(period);
+    if (this.failing) {
+      return Promise.reject(new TypeError("commerce injoignable"));
+    }
+    return Promise.resolve(
+      (this.orders[period.companyId] ?? []).filter(
+        (order) => order.serviceDay >= period.from && order.serviceDay <= period.to,
+      ),
+    );
   }
 }

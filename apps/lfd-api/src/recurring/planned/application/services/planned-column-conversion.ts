@@ -44,9 +44,14 @@ export class PlannedColumnConversion {
 
   /** Présente la colonne au commerce, puis inscrit l'issue. */
   async convert(column: PlannedColumn): Promise<ConversionResult> {
+    const request = placementRequestOf(column);
+    if (request === null) {
+      // Le mode et l'heure n'ont jamais été choisis : rien à présenter, la colonne est manquée.
+      return this.miss(column);
+    }
     let outcome: PlannedColumnPlacementOutcome;
     try {
-      outcome = await this.placement.place(placementRequestOf(column));
+      outcome = await this.placement.place(request);
     } catch (error) {
       this.logger.error(
         `Colonne planifiée ${column.id} du ${column.serviceDay.value} interrompue, reprise au prochain passage : ${String(error)}`,
@@ -63,10 +68,16 @@ export class PlannedColumnConversion {
     return (await this.settle(column, issue)) ? "refused" : "lost";
   }
 
-  /** La fermeture est passée sans conversion : manquée, jamais rattrapée. */
+  /**
+   * La fermeture est passée sans conversion : manquée, jamais rattrapée. Une
+   * colonne sans acheminement y porte sa trace (`no_routing`) ; la cloche
+   * sonne comme pour toute manquée, le client n'a pas d'e-mail.
+   */
   async miss(column: PlannedColumn): Promise<ConversionResult> {
     column.markMissed();
-    return (await this.settle(column, { kind: "missed" })) ? "missed" : "lost";
+    const trace = column.snapshot().refusal;
+    const issue = trace === null ? { kind: "missed" as const } : { kind: "missed" as const, trace };
+    return (await this.settle(column, issue)) ? "missed" : "lost";
   }
 
   /**
@@ -102,9 +113,15 @@ export class PlannedColumnConversion {
   }
 }
 
-/** Ce que le commerce reçoit : la colonne telle que l'écran la montrait au gel. */
-function placementRequestOf(column: PlannedColumn): PlannedColumnPlacementRequest {
+/**
+ * Ce que le commerce reçoit : la colonne telle que l'écran la montrait au gel ;
+ * `null` pour une colonne sans acheminement.
+ */
+function placementRequestOf(column: PlannedColumn): PlannedColumnPlacementRequest | null {
   const { companyId, buyerUserId, routing, lines } = column.snapshot();
+  if (routing === null) {
+    return null;
+  }
   return {
     columnId: column.id,
     serviceDay: column.serviceDay.value,

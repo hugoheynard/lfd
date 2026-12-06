@@ -32,7 +32,8 @@ const OPEN_COLUMN_GESTURE = "planner.columns.open";
 /**
  * **Ouvre une colonne** pour un jour et un créneau. Un jour porte au plus une
  * colonne vivante par créneau : si elle existe déjà, elle est rendue telle
- * quelle. **Une fois par intention** : la clé de l'écran est réclamée avant
+ * quelle. Sans acheminement, la colonne s'ouvre sans créneau, et un jour peut
+ * en porter plusieurs. **Une fois par intention** : la clé de l'écran est réclamée avant
  * l'écriture et scellée dans sa transaction ; un double envoi rend la colonne
  * déjà ouverte, même si une autre a pris son créneau entre-temps.
  *
@@ -84,12 +85,16 @@ export class OpenPlannedColumnHandler implements ICommandHandler<
     const serviceDay = IsoDate.fromString(payload.day);
     const now = this.clock.now();
     return this.uow.run(async () => {
-      const existing = await this.columns.loadSlot({
-        companyId,
-        serviceDay,
-        windowStart: payload.routing.window.start,
-        windowEnd: payload.routing.window.end,
-      });
+      // Sans acheminement, pas de créneau à retrouver : chaque brouillon est le sien.
+      const existing =
+        payload.routing === null
+          ? null
+          : await this.columns.loadSlot({
+              companyId,
+              serviceDay,
+              windowStart: payload.routing.window.start,
+              windowEnd: payload.routing.window.end,
+            });
       if (existing !== null) {
         const found = { id: existing.id, version: existing.version };
         await seal(found);

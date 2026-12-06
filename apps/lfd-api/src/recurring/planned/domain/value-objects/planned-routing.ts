@@ -1,5 +1,14 @@
+import type { BillingAddressPayload, FulfillmentMethod, FulfillmentWindow } from "@lfd/contracts";
+
 import { InvalidPlannedRoutingError } from "../errors/planned-column-errors.js";
-import type { PlannedRouting } from "../entities/planned-column.js";
+
+/** L'acheminement d'une colonne, recopié à chaque écriture. */
+export interface PlannedRouting {
+  readonly method: FulfillmentMethod;
+  readonly deliveryAddress: BillingAddressPayload | null;
+  readonly pickupAddressId: string | null;
+  readonly window: FulfillmentWindow;
+}
 
 /**
  * Un acheminement remis en forme : une livraison exige son adresse et n'a pas

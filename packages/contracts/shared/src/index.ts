@@ -864,6 +864,8 @@ export type {
   OrderDraftSummaryContent,
   OrderDraftSummaryView,
   OrderDraftView,
+  UnroutedPlannedColumnDrafted,
+  UnroutedPlannedColumnView,
 } from "./admin-order.js";
 export type {
   HandoverQueueEntryView,

@@ -24,6 +24,13 @@ export {
   type PlannedLineBlocking,
   type PlannedLineCheck,
 } from "./planned-basket-check.js";
+export { PlannedDayClosures } from "./planned-day-closures.js";
+export {
+  CompanyDirectOrders,
+  type CompanyDirectOrder,
+  type CompanyDirectOrdersPeriod,
+  type DirectOrderStatus,
+} from "./company-direct-orders.js";
 export { PlannerFavoriteSkus } from "./planner-favorite-skus.js";
 export { PlannerAccess, type PlannerCaller } from "./planner-access.js";
 export {
@@ -69,3 +76,12 @@ export {
 export { RecurringBasketCounts } from "./recurring-basket-counts.js";
 export { RecurringSkuUsage } from "./recurring-sku-usage.js";
 export { type PlannedQuantity, PlannedQuantitiesReader } from "./planned-quantities.js";
+export { type UnroutedMissedColumn, UnroutedMissedColumns } from "./unrouted-missed-columns.js";
+/**
+ * Ce que le bloc fait pour le commerce (déclaré et implémenté par lui) : la
+ * reprise d'une colonne manquée par une commande de l'équipe.
+ */
+export {
+  PlannedColumnRecovery,
+  type PlannedColumnRecoveryRequest,
+} from "./planned-column-recovery.js";

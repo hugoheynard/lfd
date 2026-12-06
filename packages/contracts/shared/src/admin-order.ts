@@ -262,6 +262,9 @@ export const adminOrderEntryShape = {
   ...orderContentShape,
 };
 
+/** L'identifiant opaque d'une colonne du planificateur, tel que la saisie le reprend. */
+const plannedColumnIdSchema = z.string().trim().min(1, "commande planifiée requise");
+
 export const adminPlaceOrderPayloadSchema = z
   .object({
     ...adminOrderEntryShape,
@@ -272,6 +275,10 @@ export const adminPlaceOrderPayloadSchema = z
     // l'entrée partagée : un reliquat reprend celle de sa commande d'origine,
     // l'estimation ne la lit pas.
     externalOrderNumber: z.string("référence de commande : un texte").optional(),
+    // La commande planifiée manquée que cette saisie reprend
+    // (`plan-reprise-commande-sans-creneau.md`, § 3.3) : la colonne devient
+    // commandée avec elle, dans sa transaction. Absente : une saisie ordinaire.
+    plannedColumnId: plannedColumnIdSchema.optional(),
   })
   .refine(hasAddressWhenDelivered, deliveryAddressIssue())
   .refine(hasPickupPointWhenPickedUp, pickupPointIssue())
@@ -448,6 +455,15 @@ export const orderDraftPayloadSchema = z.object({
    * attend le prix d'une saisie complète avant d'enregistrer.
    */
   estimatedPretaxCents: z.number().int().nonnegative().nullable().default(null),
+  /**
+   * La commande planifiée manquée que cette saisie reprend
+   * (`plan-reprise-commande-sans-creneau.md`, § 3.3). Absente : une saisie
+   * ordinaire. Le `PUT` réécrit tout le payload — la saisie le renvoie tel
+   * qu'elle l'a repris, et « Détacher » l'omet ; il disparaît avec le
+   * brouillon jeté après la passation. Additif : les brouillons déjà stockés
+   * ne le portent pas.
+   */
+  plannedColumnId: plannedColumnIdSchema.optional(),
 });
 export type OrderDraftPayload = z.infer<typeof orderDraftPayloadSchema>;
 
@@ -512,4 +528,29 @@ export interface OrderDraftSummaryView {
   readonly savedAt: string;
   /** « Prénom Nom » de qui l'a enregistré, ou `null` si la fiche ne le dit plus. */
   readonly savedByName: string | null;
+}
+
+/**
+ * **Une commande planifiée à reprendre**, vue de l'équipe
+ * (`GET /admin/planner/unrouted`) : manquée parce que le client n'a jamais
+ * choisi son mode ni son heure, son jour pas encore passé.
+ */
+export interface UnroutedPlannedColumnView {
+  readonly columnId: string;
+  readonly companyId: string;
+  /** Le nom d'affichage de la société, `null` si elle ne se relit plus. */
+  readonly companyName: string | null;
+  /** L'acheteur de la colonne : celui de la commande reprise. */
+  readonly buyerUserId: string;
+  /** `AAAA-MM-JJ`. */
+  readonly serviceDay: string;
+  readonly lines: readonly { readonly sku: string; readonly quantity: number }[];
+}
+
+/**
+ * Ce que « Reprendre en saisie » rend (`POST /admin/planner/unrouted/:columnId/draft`) :
+ * la société dont le brouillon vient d'être créé — l'écran ouvre sa saisie.
+ */
+export interface UnroutedPlannedColumnDrafted {
+  readonly companyId: string;
 }

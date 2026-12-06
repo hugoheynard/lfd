@@ -7,10 +7,17 @@ export const PLANNED_COLUMN_MISSED = "recurring.planned_column_missed";
 
 export type PlannedColumnIssueType = typeof PLANNED_COLUMN_REFUSED | typeof PLANNED_COLUMN_MISSED;
 
-/** L'issue : refusée par la passation (sa cause et sa phrase), ou manquée. */
+/**
+ * L'issue : refusée par la passation (sa cause et sa phrase), ou manquée —
+ * avec sa trace quand le client n'a jamais choisi son mode et son heure.
+ */
 export type PlannedColumnIssue =
   | { readonly kind: "refused"; readonly cause: string; readonly reason: string }
-  | { readonly kind: "missed" };
+  | {
+      readonly kind: "missed";
+      /** Absente pour une manquée sans trace : le balayage n'a pas tourné à temps. */
+      readonly trace?: { readonly cause: string; readonly reason: string };
+    };
 
 /**
  * **Une colonne planifiée qui ne devient pas une commande** — écrite par le
@@ -45,10 +52,7 @@ export class PlannedColumnIssueFact implements DurableEvent {
     return {
       type: this.type,
       key: `${this.type}:${this.columnId}`,
-      payload:
-        this.issue.kind === "refused"
-          ? { ...base, cause: this.issue.cause, reason: this.issue.reason }
-          : base,
+      payload: { ...base, ...causeOf(this.issue) },
     };
   }
 
@@ -72,14 +76,24 @@ export class PlannedColumnIssueFact implements DurableEvent {
   }
 }
 
+/** La cause et la phrase écrites dans la charge, quand l'issue en a. */
+function causeOf(issue: PlannedColumnIssue): Readonly<Record<string, string>> {
+  if (issue.kind === "refused") {
+    return { cause: issue.cause, reason: issue.reason };
+  }
+  return issue.trace ?? {};
+}
+
 function issueOf(
   type: string,
   payload: Readonly<Record<string, unknown>>,
 ): PlannedColumnIssue | null {
-  if (type === PLANNED_COLUMN_MISSED) {
-    return { kind: "missed" };
-  }
   const { cause, reason } = payload;
+  if (type === PLANNED_COLUMN_MISSED) {
+    return isText(cause) && isText(reason)
+      ? { kind: "missed", trace: { cause, reason } }
+      : { kind: "missed" };
+  }
   if (type !== PLANNED_COLUMN_REFUSED || !isText(cause) || !isText(reason)) {
     return null;
   }

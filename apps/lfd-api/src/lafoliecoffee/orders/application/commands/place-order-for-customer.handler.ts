@@ -28,6 +28,7 @@ import { IdGenerator } from "../../../../platform/id/id-generator.js";
 import { CounterAccountCeilingCheck } from "../services/counter-account-ceiling-check.js";
 import { ExternalOrderNumberPolicy } from "../../domain/ports/external-order-number-policy.js";
 import { ItemLimitOverrideRecorder } from "../../domain/ports/item-limit-override.recorder.js";
+import { PlannedColumnRecovery } from "../../../../recurring/channels/commerce/index.js";
 
 /**
  * Passe une commande **au nom d'un client**, depuis le back-office.
@@ -50,7 +51,8 @@ import { ItemLimitOverrideRecorder } from "../../domain/ports/item-limit-overrid
  *
  * La passation elle-même est {@link StaffOrderPlacement}, que la
  * transformation d'un reliquat partage ; ce handler y ajoute l'intention et
- * la politique ordinaire.
+ * la politique ordinaire — et, quand la saisie reprend une commande planifiée
+ * manquée, la colonne qu'elle solde dans sa transaction.
  */
 @CommandHandler(PlaceOrderForCustomerCommand)
 export class PlaceOrderForCustomerHandler implements ICommandHandler<
@@ -80,6 +82,8 @@ export class PlaceOrderForCustomerHandler implements ICommandHandler<
     ceiling?: CounterAccountCeilingCheck,
     // Facultatif pour les doubles des suites ; Nest l'injecte toujours.
     externalOrderNumbers?: ExternalOrderNumberPolicy,
+    // Facultatif pour les doubles des suites ; Nest l'injecte toujours.
+    plannedColumns?: PlannedColumnRecovery,
   ) {
     this.placement = new StaffOrderPlacement({
       guard,
@@ -99,6 +103,7 @@ export class PlaceOrderForCustomerHandler implements ICommandHandler<
       recipients,
       ...(ceiling === undefined ? {} : { ceiling }),
       ...(externalOrderNumbers === undefined ? {} : { externalOrderNumbers }),
+      ...(plannedColumns === undefined ? {} : { plannedColumns }),
     });
   }
 
@@ -127,6 +132,10 @@ export class PlaceOrderForCustomerHandler implements ICommandHandler<
             payload: command.payload,
             exceedItemLimits: command.exceedItemLimits,
             chargesCounterAccounts: command.chargesCounterAccounts,
+            // La commande planifiée reprise (§ 3.3) : seule cette saisie la porte.
+            ...(command.payload.plannedColumnId === undefined
+              ? {}
+              : { plannedColumnId: command.payload.plannedColumnId }),
           },
           PLACEMENT_POLICY,
           ORDINARY_STAFF_PLACEMENT,

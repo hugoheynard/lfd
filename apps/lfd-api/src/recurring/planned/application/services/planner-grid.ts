@@ -11,7 +11,11 @@ export interface PlannerGridInput {
   readonly from: IsoDate;
   readonly today: IsoDate;
   readonly last: IsoDate;
+  /** Le dernier jour de la période servie. */
+  readonly to: IsoDate;
   readonly columns: readonly PlannedColumnView[];
+  /** Les jours qui ont une commande directe dans la période. */
+  readonly directDays: readonly string[];
 }
 
 /**
@@ -27,17 +31,21 @@ export function visibleColumns(
 }
 
 /**
- * Les jours affichés : le jour de départ (s'il est encore planifiable), puis
- * chaque jour qui a une colonne en brouillon. Triés, sans doublon.
+ * Les jours affichés de la période : le jour de départ s'il est planifiable
+ * (ramené à aujourd'hui s'il est passé, et seulement si aujourd'hui est dans
+ * la période : un jour vide passé ne s'affiche pas), chaque jour à venir qui
+ * a une colonne en brouillon, chaque jour — passé compris — qui a une colonne
+ * passée, refusée ou manquée, et chaque jour qui a une commande directe : une
+ * commande reste visible (demandé par Hugo le 2026-12-06). Triés, sans doublon.
  */
 export function shownDays(input: PlannerGridInput): string[] {
   const start = input.from.isBefore(input.today) ? input.today : input.from;
-  const shown = new Set<string>();
-  if (!start.isAfter(input.last)) {
+  const shown = new Set<string>(input.directDays);
+  if (!start.isAfter(input.last) && !start.isAfter(input.to)) {
     shown.add(start.value);
   }
   for (const column of input.columns) {
-    if (column.status === "draft" && column.day >= input.today.value) {
+    if (column.status !== "draft" || column.day >= input.today.value) {
       shown.add(column.day);
     }
   }
@@ -58,15 +66,17 @@ export function groupByDay(columns: readonly PlannedColumnView[]): PlannedDayVie
 /**
  * La grille à vérifier (§ 4 bis) : chaque ligne d'une colonne en brouillon
  * d'un jour affiché, par colonne ; et chaque favori de la société, pour
- * chaque jour affiché.
+ * chaque jour affiché encore à venir. Un jour passé n'est qu'un historique :
+ * rien n'y est vérifié.
  */
 export function gridItems(
   shown: readonly string[],
   columns: readonly PlannedColumnView[],
   favorites: readonly string[],
+  today: IsoDate,
 ): PlannedBasketCheckItem[] {
   const items: PlannedBasketCheckItem[] = [];
-  for (const day of shown) {
+  for (const day of shown.filter((shownDay) => shownDay >= today.value)) {
     for (const column of columns) {
       if (column.day === day && column.status === "draft") {
         column.lines.forEach((line) =>

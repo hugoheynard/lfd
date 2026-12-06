@@ -7,7 +7,7 @@ import { type PlannedColumnView } from "@lfd/shop-contracts";
 import { z } from "zod";
 
 import { CorruptedRecordError } from "../../../platform/database/json-columns.js";
-import type { Prisma } from "../../../platform/database/client/client.js";
+import { Prisma } from "../../../platform/database/client/client.js";
 import { IsoDate } from "../../basket/domain/value-objects/iso-date.js";
 import { OCCURRENCE_REFUSAL_CAUSES } from "../../occurrence/domain/refusal-cause.js";
 import {
@@ -15,10 +15,11 @@ import {
   type PlannedColumnSnapshot,
   type PlannedRouting,
 } from "../domain/entities/planned-column.js";
+import { NO_ROUTING_CAUSE } from "../domain/value-objects/planned-column-cause.js";
 import { PlannedLine } from "../domain/value-objects/planned-line.js";
 
 const statusSchema = z.enum(["draft", "placed", "refused", "missed", "withdrawn"]);
-const causeSchema = z.enum(OCCURRENCE_REFUSAL_CAUSES);
+const causeSchema = z.enum([...OCCURRENCE_REFUSAL_CAUSES, NO_ROUTING_CAUSE]);
 const linesSchema = z.array(z.object({ sku: z.string(), quantity: z.number().int() }));
 const routingSchema = z.object({
   method: fulfillmentMethodSchema,
@@ -50,7 +51,7 @@ export function plannedColumnFromRow(row: PlannedColumnRow): PlannedColumn {
     buyerUserId: row.userId,
     companyId: row.companyId,
     serviceDay: IsoDate.fromDate(row.serviceDay),
-    routing: routingSchema.parse(row.routing),
+    routing: row.routing === null ? null : routingSchema.parse(row.routing),
     lines: linesSchema.parse(row.lines).map((line) => PlannedLine.create(line.sku, line.quantity)),
     status: statusSchema.parse(row.status),
     convertsAt: row.convertsAt,
@@ -72,6 +73,7 @@ export function plannedColumnView(row: PlannedColumnRow): PlannedColumnView {
     throw new CorruptedRecordError("planned_columns.status");
   }
   return {
+    origin: "planned",
     id: snapshot.id,
     day: snapshot.serviceDay.value,
     version: snapshot.version,
@@ -88,9 +90,9 @@ export function plannedColumnView(row: PlannedColumnRow): PlannedColumnView {
 export function plannedColumnFields(snapshot: PlannedColumnSnapshot) {
   return {
     userId: snapshot.buyerUserId,
-    windowStart: snapshot.routing.window.start,
-    windowEnd: snapshot.routing.window.end,
-    routing: routingJson(snapshot.routing),
+    windowStart: snapshot.routing?.window.start ?? null,
+    windowEnd: snapshot.routing?.window.end ?? null,
+    routing: snapshot.routing === null ? Prisma.DbNull : routingJson(snapshot.routing),
     lines: snapshot.lines.map((line) => ({ sku: line.sku, quantity: line.quantity })),
     status: snapshot.status,
     convertsAt: snapshot.convertsAt,

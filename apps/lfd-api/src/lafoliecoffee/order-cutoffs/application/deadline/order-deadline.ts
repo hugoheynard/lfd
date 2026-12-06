@@ -64,4 +64,15 @@ export abstract class OrderDeadline {
     serviceDays: readonly string[],
     at: Date,
   ): Promise<ReadonlyMap<string, OrderCutoffStatus>>;
+
+  /**
+   * L'instant limite de la règle générale seule, pour chacune de ces journées
+   * — la fermeture générale qui gèle une commande planifiée sans mode ni
+   * heure. La limite, pas la fin du rattrapage : une machine ne dépense
+   * jamais de dérogation. `null` : aucune règle ce jour-là.
+   */
+  abstract generalRuleLimits(
+    serviceDays: readonly string[],
+    at: Date,
+  ): Promise<ReadonlyMap<string, Date | null>>;
 }

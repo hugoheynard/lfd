@@ -7,10 +7,13 @@ import { CatalogBasketArticles } from "../lafoliecoffee/catalog/application/cata
 import { CatalogModule } from "../lafoliecoffee/catalog/catalog.module.js";
 import { FeatureAccessModule } from "../lafoliecoffee/feature-access/feature-access.module.js";
 import { FeatureAccessPlannerAccess } from "../lafoliecoffee/feature-access/infrastructure/feature-access-planner-access.js";
+import { CommercePlannedDayClosures } from "../lafoliecoffee/order-cutoffs/infrastructure/planned-day-closures.reader.js";
+import { OrderCutoffsModule } from "../lafoliecoffee/order-cutoffs/order-cutoffs.module.js";
 import { OrdersBasketSalesTerms } from "../lafoliecoffee/orders/application/services/orders-basket-sales-terms.js";
 import { CommercePlannedBasketCheck } from "../lafoliecoffee/orders/application/services/commerce-planned-basket-check.js";
 import { CommercePlannedColumnPlacement } from "../lafoliecoffee/orders/application/services/commerce-planned-column-placement.js";
 import { RecurringOccurrencePlacement } from "../lafoliecoffee/orders/application/services/recurring-occurrence-placement.js";
+import { PrismaCompanyDirectOrders } from "../lafoliecoffee/orders/infrastructure/prisma-company-direct-orders.reader.js";
 import { OrdersModule } from "../lafoliecoffee/orders/orders.module.js";
 import { SiteBasketPickupPoints } from "../lafoliecoffee/pickup-addresses/infrastructure/site-basket-pickup-points.js";
 import { PickupAddressesModule } from "../lafoliecoffee/pickup-addresses/pickup-addresses.module.js";
@@ -22,8 +25,10 @@ import {
   BasketBuyerStanding,
   BasketPickupPoints,
   BasketSalesTerms,
+  CompanyDirectOrders,
   OccurrencePlacement,
   PlannedBasketCheck,
+  PlannedDayClosures,
   PlannerAccess,
   PlannedColumnPlacement,
   PlannerFavoriteSkus,
@@ -34,7 +39,7 @@ import { CompanySnapshotModule } from "../lafoliecoffee/shared/company-snapshot/
  * **Le fil des paniers récurrents, relié** (plan `plan-bloc-recurrent.md`,
  * § 6.1) : les ports que `recurring/channels/commerce/` déclare, branchés sur
  * leurs implémentations du commerce — la passation d'une échéance, les CGV et
- * ce que dirait la passation d'un panier planifié et sa passation (`orders`), l'acheteur et son adresse (`account`), les articles (`catalog`), les points de
+ * ce que dirait la passation d'un panier planifié et sa passation (`orders`), la fermeture générale d'un jour (`order-cutoffs`), les commandes directes d'une société (`orders`), l'acheteur et son adresse (`account`), les articles (`catalog`), les points de
  * retrait (`pickup-addresses`), les favoris de la société (`shop-favorites`),
  * et l'ouverture du planificateur (clé `orderPlanner`, `feature-access`).
  *
@@ -51,12 +56,15 @@ import { CompanySnapshotModule } from "../lafoliecoffee/shared/company-snapshot/
     PickupAddressesModule,
     ShopFavoritesModule,
     FeatureAccessModule,
+    OrderCutoffsModule,
   ],
   providers: [
     { provide: OccurrencePlacement, useExisting: RecurringOccurrencePlacement },
     { provide: BasketSalesTerms, useExisting: OrdersBasketSalesTerms },
     { provide: PlannedBasketCheck, useExisting: CommercePlannedBasketCheck },
     { provide: PlannedColumnPlacement, useExisting: CommercePlannedColumnPlacement },
+    { provide: PlannedDayClosures, useClass: CommercePlannedDayClosures },
+    { provide: CompanyDirectOrders, useClass: PrismaCompanyDirectOrders },
     { provide: BasketBuyerStanding, useClass: AccountBasketBuyerStanding },
     { provide: BasketBuyerContacts, useClass: AccountBasketBuyerContacts },
     { provide: BasketArticles, useClass: CatalogBasketArticles },
@@ -69,6 +77,8 @@ import { CompanySnapshotModule } from "../lafoliecoffee/shared/company-snapshot/
     BasketSalesTerms,
     PlannedBasketCheck,
     PlannedColumnPlacement,
+    PlannedDayClosures,
+    CompanyDirectOrders,
     BasketBuyerStanding,
     BasketBuyerContacts,
     BasketArticles,

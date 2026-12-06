@@ -50,6 +50,8 @@ describe("PlannedColumnIssueBell — une commande planifiée non passée sonne p
       kind: "recurring.planned_column_missed",
       subject: expect.stringContaining("Commande planifiée manquée") as string,
       body: expect.stringContaining("Appelez le client") as string,
+      // Sans trace, elle n'est pas dans la liste de reprise : la fiche de la société.
+      link: "/comptes-clients/chalet",
     });
   });
 });
@@ -69,5 +71,36 @@ describe("PlannedColumnIssueFact — relu tel qu'écrit", () => {
         payload: { columnId: "col_1" },
       }),
     ).toThrow("illisible");
+  });
+});
+
+describe("Une colonne manquée sans acheminement", () => {
+  const TRACE = {
+    cause: "no_routing",
+    reason: "Mode et heure jamais choisis avant la fermeture du jour.",
+  };
+
+  it("sonne comme une manquée, avec sa phrase et le geste du staff", async () => {
+    const { notifier, bell } = build();
+    await bell.ring(fact({ kind: "missed", trace: TRACE }), AT);
+    expect(notifier.notices[0]).toMatchObject({
+      kind: "recurring.planned_column_missed",
+      subject: expect.stringContaining("Commande planifiée manquée") as string,
+      body: expect.stringMatching(/^Mode et heure jamais choisis.*Appelez le client/u) as string,
+      link: "/commandes/a-reprendre",
+    });
+  });
+
+  it("fait l'aller-retour par la boîte d'envoi avec sa trace", () => {
+    const written = fact({ kind: "missed", trace: TRACE }).durableFact();
+    expect(written.payload).toMatchObject(TRACE);
+    expect(PlannedColumnIssueFact.fromDelivery(written)).toEqual(
+      fact({ kind: "missed", trace: TRACE }),
+    );
+  });
+
+  it("une manquée sans trace se relit sans trace", () => {
+    const written = fact({ kind: "missed" }).durableFact();
+    expect(PlannedColumnIssueFact.fromDelivery(written)).toEqual(fact({ kind: "missed" }));
   });
 });

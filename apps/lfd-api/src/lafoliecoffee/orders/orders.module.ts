@@ -60,6 +60,10 @@ import {
   ORDER_BACKORDER_PROVIDERS,
 } from "./backorder/backorder.providers.js";
 import {
+  ORDER_PLANNED_RECOVERY_CONTROLLERS,
+  ORDER_PLANNED_RECOVERY_PROVIDERS,
+} from "./planned-recovery/planned-recovery.providers.js";
+import {
   ORDER_SHORTFALL_CONTROLLERS,
   ORDER_SHORTFALL_EXPORTS,
   ORDER_SHORTFALL_PROVIDERS,
@@ -461,6 +465,7 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     // « Voir pour un client » de la page « Qui commande » (qui-commande.md, § 6).
     AdminOrderingGridController,
     ...ORDER_BACKORDER_CONTROLLERS,
+    ...ORDER_PLANNED_RECOVERY_CONTROLLERS,
     // La commande d'un particulier notée au comptoir, réglée à la caisse de la boutique.
     AdminCounterParticularOrdersController,
     AdminOfferedParticularOrdersController,
@@ -580,6 +585,7 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     ...CARD_INCREASE_PROVIDERS,
     ...ORDER_SHORTFALL_PROVIDERS,
     ...ORDER_BACKORDER_PROVIDERS,
+    ...ORDER_PLANNED_RECOVERY_PROVIDERS,
     ...ORDER_BUDGET_COMMITMENT_PROVIDERS,
     ...ORDER_EXTERNAL_ORDER_NUMBER_PROVIDERS,
     ...ORDER_REVIEW_PROVIDERS,

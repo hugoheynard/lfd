@@ -7,6 +7,7 @@ import type { IdGenerator } from "../../../../platform/id/id-generator.js";
 import type { DurablePublisher } from "../../../../platform/outbox/durable-publisher.js";
 import type { Clock } from "../../../../platform/time/clock.js";
 import { CommerceOrderPlacedFact } from "../../../../delivery/channels/commerce/index.js";
+import type { PlannedColumnRecovery } from "../../../../recurring/channels/commerce/index.js";
 import type {
   CardPayments,
   PreparedCardPayment,
@@ -47,6 +48,7 @@ import {
   type CounterAccountCeilingCheck,
 } from "./counter-account-ceiling-check.js";
 import type { AdminPlaceOrderPayload } from "@lfd/contracts";
+import { PlannedColumnRecoveryUnwiredError } from "../../domain/errors/planned-column-recovery-unwired.error.js";
 
 /** Ce que la passation de l'équipe lit et écrit. */
 export interface StaffOrderPlacementPorts {
@@ -70,6 +72,11 @@ export interface StaffOrderPlacementPorts {
   readonly ceiling?: Pick<CounterAccountCeilingCheck, "refusalFor">;
   /** Le réglage « Ce client donne une référence de commande » ; absent, aucune société n'en donne. */
   readonly externalOrderNumbers?: ExternalOrderNumberPolicy;
+  /**
+   * La reprise d'une colonne du planificateur ; absente, une saisie qui en
+   * nomme une est refusée plutôt que passée sans la solder.
+   */
+  readonly plannedColumns?: PlannedColumnRecovery;
 }
 
 /** Une saisie de l'équipe : qui saisit, ce qu'il saisit, et son droit de passer une limite. */
@@ -85,6 +92,13 @@ export interface StaffPlacementRequest {
    * ordinaire, dont la référence se juge contre le réglage (§ 2).
    */
   readonly inherited?: { readonly externalOrderNumber: ExternalOrderNumber | null };
+  /**
+   * La commande planifiée manquée que la saisie reprend
+   * (`plan-reprise-commande-sans-creneau.md`, § 3.3) : sa provenance, et la
+   * colonne soldée dans la transaction. Seule la saisie pour un client la
+   * renseigne ; le comptoir, l'offerte et le reliquat n'en passent jamais.
+   */
+  readonly plannedColumnId?: string;
 }
 
 /**
@@ -240,7 +254,7 @@ export class StaffOrderPlacement {
       return await ports.unitOfWork.run(async () => {
         await binding.beforePlace();
         await ports.drafting.holdSupply(order, payload.requestedDeliveryDate);
-        const written = await ports.orders.place(order);
+        const written = await this.placeWithProvenance(order, request);
         // La dérogation se dépense avec la commande : une course perdue
         // annule l'une et l'autre, et la clé d'intention est rendue.
         if (debts.waiverUsed !== null) {
@@ -267,6 +281,35 @@ export class StaffOrderPlacement {
       }
       throw error;
     }
+  }
+
+  /**
+   * La commande, et la colonne qu'elle reprend s'il y en a une. L'unicité de
+   * la provenance répond d'abord à une colonne déjà servie
+   * (`PlannedColumnAlreadyServedError`) ; la colonne refuse ensuite ce
+   * qu'elle ne peut pas devenir. Un refus annule la transaction : aucune
+   * commande sans sa colonne, ni l'inverse.
+   */
+  private async placeWithProvenance(
+    order: Order,
+    request: StaffPlacementRequest,
+  ): Promise<PlacedOrder> {
+    const columnId = request.plannedColumnId;
+    if (columnId === undefined) {
+      return this.ports.orders.place(order);
+    }
+    const recovery = this.ports.plannedColumns;
+    if (recovery === undefined) {
+      throw new PlannedColumnRecoveryUnwiredError();
+    }
+    const written = await this.ports.orders.place(order, { plannedColumnId: columnId });
+    await recovery.recover({
+      companyId: request.payload.companyId,
+      columnId,
+      orderId: written.id,
+      serviceDay: request.payload.requestedDeliveryDate,
+    });
+    return written;
   }
 
   /**

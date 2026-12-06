@@ -118,25 +118,33 @@ recurring.planned_columns   (bâtie sous ce nom)
   company_id         la société, NON nul : pros seulement
   site_key           le site choisi (opaque, cf. Q4)
   service_day        AAAA-MM-JJ
-  routing            jsonb : méthode, adresse ou point de retrait, créneau
+  routing            jsonb : méthode, adresse ou point de retrait, créneau ;
+                     nul tant que le client ne l'a pas choisi
   lines              jsonb : [{ sku, quantity }]
   status             draft | placed | refused | missed
   converts_at        l'instant de gel et de conversion (§ 4)
   order_id           opaque, posé à la conversion
   refusal_cause      code stable, refusal_reason la phrase
   version            entier, pour l'écriture concurrente (deux onglets)
-  window_start, window_end   le créneau, sorti du routing pour l'unicité
+  window_start, window_end   le créneau, sorti du routing pour l'unicité ;
+                     nuls avec lui (CHECK planned_columns_routing_shape)
   UNIQUE (company_id, service_day, window_start, window_end)
-    -- partielle : hors colonnes retirées ; le site est la société
+    -- partielle : hors colonnes retirées et hors colonnes sans créneau ;
+    -- le site est la société
 
 les favoris : public.shop_favorite, déjà en production (§ 6.2)
 ```
 
-**L'acheminement est porté par la colonne, pas seulement par l'écran.** La
-première ligne de l'écran le choisit pour tout le planificateur, mais chaque
-colonne le recopie à son écriture. Changer de site ou de créneau ne réécrit
-pas en silence les jours déjà remplis : l'écran propose « appliquer aux jours
-ouverts ».
+**L'acheminement est porté par chaque colonne** (Hugo, 2026-12-06) : chaque
+commande d'un jour a son propre mode de service, son lieu et son créneau,
+choisis dans la page. Une colonne peut être **enregistrée avant ce choix**,
+dès son premier article : elle n'a alors ni acheminement ni créneau, n'est pas
+chiffrée (les frais en dépendent), et se gèle à la **fermeture générale** du
+jour (`PlannedDayClosures`, déclaré dans `recurring/channels/commerce/` et
+fait par le commerce avec la règle de la boutique ; la veille à 23 h 45 si
+aucune règle n'existe). Gelée sans acheminement, elle devient `missed` avec
+`refusal_cause = 'no_routing'` et sa phrase, et la cloche du staff sonne.
+Une fois choisi, l'acheminement se change (`reroute`) mais ne s'efface plus.
 
 **Plusieurs commandes dans une journée (Hugo, 2026-11-27).** Un pro qui a
 deux créneaux le même jour (7 h – 9 h et 11 h – 12 h, par exemple) a deux
@@ -145,27 +153,26 @@ fermeture. Une colonne est donc identifiée par son id, et l'unicité porte sur
 le jour **et** le créneau : deux colonnes au même créneau seraient deux
 commandes indiscernables.
 
-**À l'écran, un créneau est une rangée** (Hugo, 2026-11-27) : les jours
-restent en colonnes, et chaque créneau ajoute une rangée sous la première.
-Chaque case (jour × créneau) est un panier, et devient une commande.
+**À l'écran, un jour est une colonne, et chaque commande une carte**
+(Hugo, 2026-12-06). Chaque jour affiche d'office une commande vide ;
+« ＋ Une commande » en ajoute une sous les autres.
 
 ```
-              │ lun. 1 déc.     │ mar. 2 déc.     │ mer. 3 déc.     │
-──────────────┼─────────────────┼─────────────────┼─────────────────┤
- 7 h – 9 h    │ 84,20 € HT      │ 0,00 € HT       │ 61,00 € HT      │
-              │ Croissant ×40   │                 │ Baguette ×30    │
-──────────────┼─────────────────┼─────────────────┼─────────────────┤
- 11 h – 12 h  │ 31,50 € HT      │                 │                 │
-              │ Baguette ×15    │                 │                 │
-──────────────┴─────────────────┴─────────────────┴─────────────────┘
- ＋ un créneau (une rangée de plus)
+ lun. 7 déc.                       │ mer. 9 déc.
+┌──────────────────────────────┐   │ ┌──────────────────────────────┐
+│ Retrait · Le Labo · 8 h–8 h 30│   │ │ Choisir le mode et l'heure   │
+│ [Copier] [Changer]           │   │ │ ⚠ Choisissez avant mar. 18:00 │
+│ ┌ Ficelle artisane   ×1 − + ┐ │   │ │ ┌ Ficelle artisane   ×1 − + ┐ │
+│ └───────────────────────────┘ │   │ │ └───────────────────────────┘ │
+└──────────────────────────────┘   │ └──────────────────────────────┘
+  ＋ Une commande                   │   ＋ Une commande
 ```
 
-Une rangée vide n'est qu'un emplacement : rien n'est enregistré tant que la
-case n'a pas de ligne. La liste d'envies reste une colonne à gauche, sur
-toute la hauteur.
+Une carte vide n'est qu'un emplacement : rien n'est enregistré tant qu'elle
+n'a pas d'article. Deux commandes d'un même jour ne peuvent pas avoir le même
+créneau (refus « … a déjà une commande sur ce créneau »).
 
-Les routes suivent : `POST /planner/columns` (jour + créneau),
+Les routes suivent : `POST /planner/columns` (jour, acheminement facultatif),
 `PUT /planner/columns/:id`, `DELETE /planner/columns/:id` (colonne encore en
 brouillon et non gelée).
 
@@ -365,19 +372,28 @@ Le commerce implémente `PlannedDayPlacement`, sur le modèle exact de
   conversion des cases déjà remplies. La résolution vit au commerce
   (`feature-access`) ; le bloc la demande par le port `PlannerAccess` de
   `recurring/channels/commerce/`, relié dans `appBootstrap/recurring-feed.module.ts`.
-- **Ligne 1** : la date de départ, puis le site et son acheminement, repris du
-  site choisi.
-- **Ligne 2** : la colonne « Liste d'envies », puis une colonne par jour à
-  partir de la date de départ, puis « ＋ » qui ajoute le jour suivant.
+- **En haut** : la date de départ, et « Ajouter un jour », un choix de date
+  (jusqu'au dernier jour planifiable) qui ajoute ce jour seul. Un jour déjà
+  affiché est ignoré ; le contrôle s'éteint quand tous les jours sont là.
+- **Dessous** : la colonne des favoris (un « + » par article ouvre le menu
+  des commandes), puis une colonne par jour avec sa pile de commandes.
   L'écran s'ouvre sur un seul jour, comme demandé.
-- **« ＋ un créneau »** sous la grille ajoute une rangée, sur un créneau du
-  site pas encore pris. La rangée porte son créneau à gauche.
-- **En tête de chaque jour** : la date ; **en tête de chaque case** : le total HT du devis, marqué
+- **En tête de chaque commande** : mode · lieu · créneau, ou « Choisir le
+  mode et l'heure » ; « Changer » ouvre un dialogue fold (mode, point de
+  retrait ou adresse du carnet, créneau proposé par ce lieu). Une commande
+  sans choix qui porte un article montre un avertissement avec son heure de
+  gel. Chaque ligne d'article est une petite carte.
+- **Copier / Coller** : « Copier » sur une commande garnie, puis « Coller »
+  (bouton plein) sur toute autre commande modifiable : les articles
+  s'ajoutent, et une commande sans choix prend le mode et le créneau copiés
+  sauf si ce créneau est déjà pris ce jour-là. Échap annule la copie.
+- **En tête de chaque jour** : la date ; **sous l'en-tête de chaque commande** : le total HT du devis, marqué
   indicatif. Les lignes bloquantes sont en avertissement, avec leur
   explication (§ 4 bis). En pied : l'heure de conversion, ou l'état
   (« Commandée », avec un lien vers la commande, « Non passée », « Manquée »).
-- **Un jour fermé ou non servi** n'est pas proposé par « ＋ » : on saute au
-  jour servi suivant, lu par `list-fulfillment-days.handler.ts`.
+- **Un jour fermé ou non servi** : le choix de date ne l'écarte pas encore
+  (`fold-date` ne sait pas désactiver une date précise). Reste à faire :
+  refuser ce jour à l'ajout, d'après `list-fulfillment-days.handler.ts`.
 - **Le glisser-déposer** : de la liste d'envies vers un jour (copie, quantité
   par défaut : le premier palier de l'article), et d'un jour à l'autre
   (déplacement). La quantité se règle dans la carte avec − et ＋. Je propose
@@ -489,6 +505,23 @@ lecture seule, et les refus mis en évidence, comme les paniers récurrents.
 
 L1 et L2 d'abord, parce que l'écran sans conversion serait un tableau qui
 promet une commande qu'il ne passe pas.
+
+**À faire, noté par Hugo le 2026-12-06 (pas bâti)** : une colonne gelée
+sans mode ni heure (manquée `no_routing` à la fermeture générale) doit entrer
+dans les **commandes potentielles** du fournil, et le commercial doit pouvoir
+**finir la saisie pendant le rattrapage** (choisir le mode et l'heure à la
+place du client, puis la faire passer). Aujourd'hui elle devient manquée et
+seule la cloche du staff le dit. Plan de la reprise : [`plan-reprise-commande-sans-creneau.md`](plan-reprise-commande-sans-creneau.md).
+
+**Le rappel avant le gel** (décidé par Hugo le 2026-12-06, sur dev) : une
+colonne remplie, sans mode ni heure, dont le gel tombe dans les **trois
+heures**, sonne la cloche du staff (`recurring.planned_column_unrouted`,
+droit `b2b_subscriptions:read`) pour qu'il appelle le client ; le client ne
+reçoit pas d'e-mail. La route du cron des cinq minutes lance
+`RemindUnroutedPlannedColumnsCommand` après le balayage, qui a rangé le gel à
+jour ; une notice par colonne et par instant de gel (anti-doublon de la
+cloche). Une colonne déjà acheminée dont un article bloquerait n'est pas
+rappelée : sa carte le dit.
 
 ## 8. Les décisions (prises par Hugo le 2026-11-27 : les propositions)
 

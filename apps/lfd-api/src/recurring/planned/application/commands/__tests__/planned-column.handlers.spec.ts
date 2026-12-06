@@ -21,6 +21,7 @@ import { PlannerWall } from "../../services/planner-wall.js";
 import {
   FixedPlannerAccess,
   InMemoryPlannedColumns,
+  FixedDayClosures,
   RecordingBasketCheck,
 } from "../../__tests__/planner-doubles.js";
 import { OpenPlannedColumnCommand } from "../open-planned-column.command.js";
@@ -64,7 +65,13 @@ function scene(access = new FixedPlannerAccess()) {
       new FixedIdGenerator("col"),
       clock,
     ),
-    put: new PutPlannedColumnHandler(wall, columns, new ConversionSchedule(check), uow, clock),
+    put: new PutPlannedColumnHandler(
+      wall,
+      columns,
+      new ConversionSchedule(check, new FixedDayClosures()),
+      uow,
+      clock,
+    ),
     withdraw: new WithdrawPlannedColumnHandler(wall, columns, uow, clock),
   };
 }

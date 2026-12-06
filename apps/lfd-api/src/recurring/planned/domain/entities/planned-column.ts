@@ -1,16 +1,29 @@
-import type { BillingAddressPayload, FulfillmentMethod, FulfillmentWindow } from "@lfd/contracts";
-
 import type { IsoDate } from "../../../basket/domain/value-objects/iso-date.js";
-import type { OccurrenceRefusalCause } from "../../../occurrence/domain/refusal-cause.js";
 import {
   PlannedColumnAlreadySettledError,
   PlannedColumnBeyondHorizonError,
   PlannedColumnFrozenError,
   PlannedColumnInPastError,
   PlannedColumnWithoutCompanyError,
+  PlannedRoutingRequiredError,
 } from "../errors/planned-column-errors.js";
+import {
+  PlannedColumnDayMismatchError,
+  PlannedColumnNotRecoverableError,
+} from "../errors/planned-column-recovery-errors.js";
+import {
+  NO_ROUTING_CAUSE,
+  NO_ROUTING_REASON,
+  type PlannedColumnCause,
+} from "../value-objects/planned-column-cause.js";
 import { PlannedLine } from "../value-objects/planned-line.js";
-import { normalizeRouting, sameRouting } from "../value-objects/planned-routing.js";
+import {
+  normalizeRouting,
+  type PlannedRouting,
+  sameRouting,
+} from "../value-objects/planned-routing.js";
+
+export type { PlannedRouting } from "../value-objects/planned-routing.js";
 
 /** Combien de jours à l'avance une colonne peut être préparée (Q5, Hugo, 2026-11-27). */
 export const PLANNING_HORIZON_DAYS = 28;
@@ -27,17 +40,9 @@ export const PLANNING_HORIZON_DAYS = 28;
  */
 export type PlannedColumnStatus = "draft" | "placed" | "refused" | "missed" | "withdrawn";
 
-/** L'acheminement d'une colonne, recopié à chaque écriture. */
-export interface PlannedRouting {
-  readonly method: FulfillmentMethod;
-  readonly deliveryAddress: BillingAddressPayload | null;
-  readonly pickupAddressId: string | null;
-  readonly window: FulfillmentWindow;
-}
-
-/** Ce qu'une colonne a reçu de la passation quand elle a été refusée. */
+/** Ce qu'une colonne a reçu de la passation quand elle a été refusée, ou sa trace de manquée. */
 export interface PlannedColumnRefusal {
-  readonly cause: OccurrenceRefusalCause;
+  readonly cause: PlannedColumnCause;
   readonly reason: string;
 }
 
@@ -56,7 +61,8 @@ export interface PlannedColumnSnapshot {
   readonly buyerUserId: string;
   readonly companyId: string;
   readonly serviceDay: IsoDate;
-  readonly routing: PlannedRouting;
+  /** `null` tant que le client n'a pas choisi son mode et son heure. */
+  readonly routing: PlannedRouting | null;
   readonly lines: readonly PlannedLine[];
   readonly status: PlannedColumnStatus;
   readonly convertsAt: Date | null;
@@ -72,7 +78,8 @@ export interface OpenPlannedColumnInput {
   readonly buyerUserId: string;
   readonly companyId: string;
   readonly serviceDay: IsoDate;
-  readonly routing: PlannedRouting;
+  /** `null` : le brouillon s'enregistre avant le choix du mode et de l'heure. */
+  readonly routing: PlannedRouting | null;
 }
 
 /**
@@ -102,7 +109,7 @@ export class PlannedColumn {
     ensureWithinHorizon(input.serviceDay, today);
     return new PlannedColumn({
       ...input,
-      routing: normalizeRouting(input.routing),
+      routing: input.routing === null ? null : normalizeRouting(input.routing),
       lines: [],
       status: "draft",
       convertsAt: null,
@@ -145,6 +152,11 @@ export class PlannedColumn {
     return this.state.lines.length > 0;
   }
 
+  /** Le mode et l'heure sont choisis : la colonne peut devenir une commande. */
+  get hasRouting(): boolean {
+    return this.state.routing !== null;
+  }
+
   get convertsAt(): Date | null {
     return this.state.convertsAt;
   }
@@ -172,16 +184,26 @@ export class PlannedColumn {
   }
 
   /**
-   * Change l'acheminement de la colonne. Rend `false` quand rien ne change.
+   * Change l'acheminement de la colonne, ou le choisit pour la première fois.
+   * Rend `false` quand rien ne change. Un acheminement choisi ne se retire
+   * pas : on en choisit un autre.
    *
    * @throws {PlannedColumnFrozenError} plus en brouillon, ou instant de conversion atteint.
    * @throws {PlannedColumnInPastError} le jour est passé.
    * @throws {InvalidPlannedRoutingError} une livraison sans adresse.
+   * @throws {PlannedRoutingRequiredError} retirer un acheminement déjà choisi.
    */
-  reroute(routing: PlannedRouting, moment: PlannedColumnMoment): boolean {
+  reroute(routing: PlannedRouting | null, moment: PlannedColumnMoment): boolean {
     this.ensureEditable(moment);
+    const current = this.state.routing;
+    if (routing === null) {
+      if (current !== null) {
+        throw new PlannedRoutingRequiredError(this.state.serviceDay.value);
+      }
+      return false;
+    }
     const next = normalizeRouting(routing);
-    if (sameRouting(this.state.routing, next)) {
+    if (current !== null && sameRouting(current, next)) {
       return false;
     }
     this.state = { ...this.state, routing: next };
@@ -239,8 +261,35 @@ export class PlannedColumn {
     this.settle({ status: "refused", orderId: null, refusal });
   }
 
+  /**
+   * La fermeture est passée sans conversion. Une colonne dont le mode et
+   * l'heure n'ont jamais été choisis porte sa trace : c'est la seule raison
+   * qu'elle ne soit pas devenue une commande.
+   */
   markMissed(): void {
-    this.settle({ status: "missed", orderId: null, refusal: null });
+    const refusal: PlannedColumnRefusal | null =
+      this.state.routing === null ? { cause: NO_ROUTING_CAUSE, reason: NO_ROUTING_REASON } : null;
+    this.settle({ status: "missed", orderId: null, refusal });
+  }
+
+  /**
+   * L'équipe reprend une colonne manquée faute de mode et d'heure : la
+   * commande qu'elle a saisie pour ce jour la solde. Transition à part de
+   * `settle`, qui n'accepte qu'un brouillon. La cause **et** la phrase
+   * s'effacent : une commandée ne porte pas de trace de manquée.
+   *
+   * @throws {PlannedColumnNotRecoverableError} la colonne n'est pas manquée sans mode ni heure.
+   * @throws {PlannedColumnDayMismatchError} la commande sert un autre jour que la colonne.
+   */
+  recover(orderId: string, serviceDay: IsoDate): void {
+    const { status, refusal } = this.state;
+    if (status !== "missed" || refusal?.cause !== NO_ROUTING_CAUSE) {
+      throw new PlannedColumnNotRecoverableError(this.state.id);
+    }
+    if (!serviceDay.equals(this.state.serviceDay)) {
+      throw new PlannedColumnDayMismatchError(this.state.serviceDay.value);
+    }
+    this.state = { ...this.state, status: "placed", orderId, refusal: null };
   }
 
   private settle(outcome: Pick<PlannedColumnSnapshot, "status" | "orderId" | "refusal">): void {

@@ -47,7 +47,12 @@ import {
   type OrderCompanyStatus,
   type OrderRole,
 } from "../../../domain/ports/order-guard.reader.js";
-import { OrderRepository } from "../../../domain/ports/order.repository.js";
+import { OrderRepository, type OrderProvenance } from "../../../domain/ports/order.repository.js";
+import {
+  PlannedColumnRecovery,
+  type PlannedColumnRecoveryRequest,
+} from "../../../../../recurring/channels/commerce/index.js";
+import { PlannedColumnRecoveryUnwiredError } from "../../../domain/errors/planned-column-recovery-unwired.error.js";
 import { type UnsealedCatalogItem } from "../../../../catalog/domain/ports/product-catalog.reader.js";
 import {
   type DeliveryDefaults,
@@ -369,9 +374,13 @@ function payments(
   return new PreparingCardPayments(sink);
 }
 
-function repo(sink: { placed: OrderToPlace | null }): OrderRepository {
+function repo(
+  sink: { placed: OrderToPlace | null },
+  seen: { provenance: OrderProvenance | undefined } = { provenance: undefined },
+): OrderRepository {
   return {
-    place: (order) => {
+    place: (order, provenance) => {
+      seen.provenance = provenance;
       sink.placed = order.toPersistence();
       return Promise.resolve({ id: "order_1", orderNumber: "ORD-1" });
     },
@@ -451,6 +460,8 @@ interface HandlerOptions {
   readonly overrides?: RecordingOverrides;
   readonly unitOfWork?: TrackingUnitOfWork;
   readonly inHouse?: KnownInHousePayers;
+  readonly orders?: OrderRepository;
+  readonly plannedColumns?: PlannedColumnRecovery;
 }
 
 /** Ce que le constructeur de la composition lit des options d'un cas. */
@@ -536,7 +547,7 @@ function handler(
   return new SeeingPlaceOrderForCustomerHandler(
     guardDouble,
     draftingFor(guardDouble, options),
-    repo(sink),
+    options.orders ?? repo(sink),
     options.payments ?? payments(),
     options.events ?? new RecordingPublisher(),
     new FakeConfig(clientBaseUrl),
@@ -550,6 +561,9 @@ function handler(
     options.overrides ?? new RecordingOverrides(),
     new FixedIdGenerator("ovr"),
     options.recipients ?? new FixedRecipients(),
+    undefined,
+    undefined,
+    options.plannedColumns,
   );
 }
 
@@ -2134,5 +2148,78 @@ describe("PlaceOrderForCustomerHandler — la commande interne d'un restaurant m
 
     expect(sink.placed?.offer).toBeNull();
     expect(sink.placed?.totalCents).toBe(400);
+  });
+});
+
+/** La reprise d'une colonne, enregistrée ; un refus scripté se lève à sa place. */
+class RecordingRecovery extends PlannedColumnRecovery {
+  readonly recovered: PlannedColumnRecoveryRequest[] = [];
+
+  constructor(private readonly refusal: Error | null = null) {
+    super();
+  }
+
+  recover(request: PlannedColumnRecoveryRequest): Promise<void> {
+    if (this.refusal !== null) {
+      return Promise.reject(this.refusal);
+    }
+    this.recovered.push(request);
+    return Promise.resolve();
+  }
+}
+
+class ColumnRefusedError extends Error {}
+
+describe("PlaceOrderForCustomerHandler — la reprise d'une commande planifiée (§ 3.3–3.4)", () => {
+  it("porte la colonne en provenance, et la solde avec la commande, au jour de la saisie", async () => {
+    const sink = { placed: null as OrderToPlace | null };
+    const seen: { provenance: OrderProvenance | undefined } = { provenance: undefined };
+    const recovery = new RecordingRecovery();
+
+    await handler(guard("orders"), sink, {
+      orders: repo(sink, seen),
+      plannedColumns: recovery,
+    }).execute(placement("staff_1", payload({ plannedColumnId: "col_1" })));
+
+    expect(seen.provenance).toEqual({ plannedColumnId: "col_1" });
+    expect(recovery.recovered).toEqual([
+      { companyId: "c1", columnId: "col_1", orderId: "order_1", serviceDay: "2026-09-01" },
+    ]);
+  });
+
+  it("une saisie ordinaire ne porte aucune provenance et ne touche aucune colonne", async () => {
+    const sink = { placed: null as OrderToPlace | null };
+    const seen: { provenance: OrderProvenance | undefined } = { provenance: undefined };
+    const recovery = new RecordingRecovery();
+
+    await handler(guard("orders"), sink, {
+      orders: repo(sink, seen),
+      plannedColumns: recovery,
+    }).execute(placement("staff_1", payload()));
+
+    expect(seen.provenance).toBeUndefined();
+    expect(recovery.recovered).toEqual([]);
+  });
+
+  it("le refus de la colonne remonte de la transaction de la commande, tel quel", async () => {
+    const sink = { placed: null as OrderToPlace | null };
+    const refusal = new ColumnRefusedError("colonne refusée");
+
+    await expect(
+      handler(guard("orders"), sink, {
+        plannedColumns: new RecordingRecovery(refusal),
+      }).execute(placement("staff_1", payload({ plannedColumnId: "col_1" }))),
+    ).rejects.toBe(refusal);
+  });
+
+  it("sans reprise branchée, une saisie qui nomme une colonne est refusée", async () => {
+    const sink = { placed: null as OrderToPlace | null };
+
+    await expect(
+      handler(guard("orders"), sink).execute(
+        placement("staff_1", payload({ plannedColumnId: "col_1" })),
+      ),
+    ).rejects.toBeInstanceOf(PlannedColumnRecoveryUnwiredError);
+    expect(sink.placed).toBeNull();
   });
 });

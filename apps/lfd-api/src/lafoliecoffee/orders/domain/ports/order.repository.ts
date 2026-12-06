@@ -28,7 +28,14 @@ export interface PlannedColumnProvenance {
   readonly plannedColumnId: string;
 }
 
-/** Une provenance de commande passée par une machine : une échéance, ou une colonne. */
+/**
+ * **D'où vient une commande** quand elle sert une échéance ou une colonne du
+ * planificateur. Une provenance de colonne vient de la conversion automatique
+ * **ou** de la reprise par l'équipe d'une colonne manquée
+ * (`plan-reprise-commande-sans-creneau.md`, § 3.3) : ses lecteurs lisent la
+ * colonne, pas qui a passé la commande — `prisma-company-direct-orders.reader.ts`
+ * et `prisma-planned-column-order.reader.ts` (vérifié le 2026-12-06).
+ */
 export type OrderProvenance = RecurringProvenance | PlannedColumnProvenance;
 
 /** Ce que la passation renvoie : l'id technique et le numéro humain. */

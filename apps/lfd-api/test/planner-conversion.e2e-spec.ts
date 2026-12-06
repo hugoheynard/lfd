@@ -12,7 +12,11 @@
  * l'issue s'écrit sur la colonne, et la cloche sonne une fois.
  */
 import { WORKSPACE_HEADER, localToInstant } from "@lfd/contracts";
-import { type PlannedColumnOpened, type PlannedRoutingPayload } from "@lfd/shop-contracts";
+import {
+  type PlannedColumnOpened,
+  type PlannedRoutingPayload,
+  type PlannerView,
+} from "@lfd/shop-contracts";
 
 import type { PlannerSweepReport } from "../src/recurring/planned/application/commands/sweep-planned-columns.command.js";
 import { CompanyStatus, CustomerRole } from "../src/platform/database/client/client.js";
@@ -157,6 +161,27 @@ describe("planner — la conversion", () => {
 
     expect(await sweep()).toMatchObject({ due: 0, placed: 0 });
     expect(await ctx.prisma.order.count()).toBe(1);
+  });
+
+  it("le lendemain du jour servi, la commande passée reste au tableau, en lecture seule", async () => {
+    const id = await column(["VIE-001-1"]);
+    clock.set(beforeDay(1, "11:50"));
+    expect(await sweep()).toMatchObject({ placed: 1 });
+
+    // Le lendemain du jour servi : le départ de la lecture est « hier ».
+    clock.set(beforeDay(-1, "10:00"));
+    const response = await ctx
+      .asSub(BUYER)
+      .get(`/planner?from=${DAY}`)
+      .set(WORKSPACE_HEADER, companyId)
+      .expect(200);
+    const view = jsonBody<PlannerView>(response);
+    expect(view.shownDays).toContain(DAY);
+    expect(view.days.find((day) => day.day === DAY)?.columns).toEqual([
+      expect.objectContaining({ id, status: "placed" }),
+    ]);
+    expect(view.checks.filter((check) => check.day === DAY)).toEqual([]);
+    await put(id, 2, ["VIE-001-1"]).expect(409);
   });
 
   it("refuse l'écriture du client une fois l'instant atteint (409)", async () => {

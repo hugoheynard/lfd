@@ -23,13 +23,19 @@ import { RecurringBasketCounts } from "./channels/commerce/recurring-basket-coun
 import { RecurringSkuUsage } from "./channels/commerce/recurring-sku-usage.js";
 import { PlannedQuantitiesReader } from "./channels/commerce/planned-quantities.js";
 import { PrismaPlannedQuantitiesReader } from "./planned/infrastructure/prisma-planned-quantities.reader.js";
+import { PlannedColumnRecovery } from "./channels/commerce/planned-column-recovery.js";
+import { UnroutedMissedColumns } from "./channels/commerce/unrouted-missed-columns.js";
+import { RepositoryPlannedColumnRecovery } from "./planned/application/services/planned-column-recovery.js";
+import { PrismaUnroutedMissedColumns } from "./planned/infrastructure/prisma-unrouted-missed-columns.reader.js";
 import { OpenPlannedColumnHandler } from "./planned/application/commands/open-planned-column.handler.js";
 import { PutPlannedColumnHandler } from "./planned/application/commands/put-planned-column.handler.js";
 import { WithdrawPlannedColumnHandler } from "./planned/application/commands/withdraw-planned-column.handler.js";
 import { GetPlannerAccessHandler } from "./planned/application/queries/get-planner-access.handler.js";
 import { GetPlannerHandler } from "./planned/application/queries/get-planner.handler.js";
 import { ConversionSchedule } from "./planned/application/services/conversion-schedule.js";
+import { RemindUnroutedPlannedColumnsHandler } from "./planned/application/commands/remind-unrouted-planned-columns.handler.js";
 import { SweepPlannedColumnsHandler } from "./planned/application/commands/sweep-planned-columns.handler.js";
+import { PlannedColumnRoutingReminder } from "./planned/application/services/planned-column-routing-reminder.js";
 import { RingOnPlannedColumnMissed } from "./planned/application/handlers/ring-on-planned-column-missed.handler.js";
 import { RingOnPlannedColumnRefused } from "./planned/application/handlers/ring-on-planned-column-refused.handler.js";
 import { PlannedColumnConversion } from "./planned/application/services/planned-column-conversion.js";
@@ -98,6 +104,8 @@ import {
     ConversionSchedule,
     // La conversion des colonnes (L2) : le balayage, l'issue, la cloche du staff.
     SweepPlannedColumnsHandler,
+    RemindUnroutedPlannedColumnsHandler,
+    PlannedColumnRoutingReminder,
     PlannedColumnConversion,
     PlannedColumnIssueBell,
     RingOnPlannedColumnRefused,
@@ -123,7 +131,16 @@ import {
     { provide: RecurringBasketCounts, useClass: PrismaRecurringBasketCounts },
     { provide: RecurringSkuUsage, useClass: PrismaRecurringSkuUsage },
     { provide: PlannedQuantitiesReader, useClass: PrismaPlannedQuantitiesReader },
+    // La reprise d'une commande planifiée manquée sans mode ni heure, par l'équipe.
+    { provide: UnroutedMissedColumns, useClass: PrismaUnroutedMissedColumns },
+    { provide: PlannedColumnRecovery, useClass: RepositoryPlannedColumnRecovery },
   ],
-  exports: [RecurringBasketCounts, RecurringSkuUsage, PlannedQuantitiesReader],
+  exports: [
+    RecurringBasketCounts,
+    RecurringSkuUsage,
+    PlannedQuantitiesReader,
+    UnroutedMissedColumns,
+    PlannedColumnRecovery,
+  ],
 })
 export class RecurringModule {}

@@ -60,21 +60,26 @@ const plannedLinePayloadSchema = z.object({
 /**
  * `POST /planner/columns` — ouvre une colonne vide pour un jour, sur un
  * créneau (dans `routing.window`). Un jour porte au plus une colonne par
- * créneau : redemander la même rend celle qui existe.
+ * créneau : redemander la même rend celle qui existe. `routing` absent ou
+ * `null` : un brouillon dont le mode et l'heure se choisiront plus tard
+ * (décidé par Hugo le 2026-12-06) — plusieurs peuvent coexister le même jour ;
+ * encore sans acheminement à la fermeture, il est manqué.
  */
 export const openPlannedColumnPayloadSchema = z.object({
   day: plannerDaySchema,
-  routing: plannedRoutingSchema,
+  routing: plannedRoutingSchema.nullable().default(null),
 });
 export type OpenPlannedColumnPayload = z.infer<typeof openPlannedColumnPayloadSchema>;
 
 /**
  * `PUT /planner/columns/:id` — la colonne **entière**, avec la version lue.
  * Une colonne vide est permise : elle reste un brouillon et ne se commande pas.
+ * `routing` absent ou `null` laisse une colonne sans acheminement telle quelle ;
+ * sur une colonne qui en a un, il est refusé (409 `planner.routing.required`).
  */
 export const putPlannedColumnPayloadSchema = z.object({
   version: z.number().int().positive(),
-  routing: plannedRoutingSchema,
+  routing: plannedRoutingSchema.nullable().default(null),
   lines: z.array(plannedLinePayloadSchema).max(PLANNER_MAX_LINES),
 });
 export type PutPlannedColumnPayload = z.infer<typeof putPlannedColumnPayloadSchema>;
@@ -102,16 +107,58 @@ export interface PlannedRoutingView {
 
 /** Une colonne, telle que l'écran la lit. */
 export interface PlannedColumnView {
+  /** Une commande du planificateur, convertie ou non. */
+  readonly origin: "planned";
   readonly id: string;
   readonly day: string;
   readonly version: number;
   readonly status: PlannedColumnStatus;
-  readonly routing: PlannedRoutingView;
+  /** `null` : le mode et l'heure ne sont pas encore choisis. */
+  readonly routing: PlannedRoutingView | null;
   readonly lines: readonly { readonly sku: string; readonly quantity: number }[];
   /** L'instant de gel et de conversion (ISO), `null` tant qu'il n'est pas calculé. */
   readonly convertsAt: string | null;
   readonly orderId: string | null;
+  /**
+   * La cause et la phrase d'un refus ; aussi d'une colonne manquée sans
+   * acheminement (`cause: "no_routing"`). `null` pour les autres.
+   */
   readonly refusal: { readonly cause: string; readonly reason: string } | null;
+}
+
+/**
+ * Où en est une commande directe — le statut du commerce, ni brouillon ni
+ * annulée (celles-là ne sont pas servies).
+ */
+export type PlannerDirectOrderStatus =
+  | "placed"
+  | "confirmed"
+  | "in_production"
+  | "ready"
+  | "partially_handed_over"
+  | "fulfilled"
+  | "no_show";
+
+/**
+ * **Une commande passée en direct** (boutique, panier) par la société, hors
+ * planificateur — en lecture seule, pour la recopier dans une colonne
+ * (décidé par Hugo le 2026-12-06).
+ */
+export interface PlannerDirectOrderView {
+  readonly origin: "direct";
+  readonly id: string;
+  readonly orderNumber: string;
+  /** Le jour servi, `AAAA-MM-JJ`. */
+  readonly day: string;
+  readonly routing: {
+    readonly method: FulfillmentMethod;
+    readonly deliveryAddress: BillingAddressPayload | null;
+    readonly pickupAddressId: string | null;
+    /** `null` : la commande n'a convenu aucun créneau. */
+    readonly window: FulfillmentWindow | null;
+  };
+  readonly lines: readonly { readonly sku: string; readonly quantity: number }[];
+  readonly status: PlannerDirectOrderStatus;
 }
 
 /** Les colonnes d'un jour, par créneau. */
@@ -153,12 +200,21 @@ export interface PlannerAccessView {
 
 export interface PlannerView {
   readonly from: string;
+  /** Le dernier jour de la période servie : `from` + 6 (sept jours). */
+  readonly to: string;
   /** Le dernier jour qu'on peut préparer (aujourd'hui + l'horizon). */
   readonly lastPlannableDay: string;
-  /** Les jours affichés : le jour de départ, puis ceux qui ont une colonne en brouillon. */
+  /**
+   * Les jours affichés de la période : le jour de départ s'il est planifiable,
+   * ceux qui ont une colonne, et ceux qui ont une commande directe.
+   */
   readonly shownDays: readonly string[];
   readonly days: readonly PlannedDayView[];
   /** Les favoris de la société (la colonne de gauche, § 6.2), du plus récent au plus ancien. */
   readonly favorites: readonly string[];
   readonly checks: readonly PlannedLineCheckView[];
+  /** Les commandes directes de la société sur la période, par jour puis numéro. */
+  readonly directOrders: readonly PlannerDirectOrderView[];
+  /** Vrai quand le commerce n'a pas répondu : `directOrders` est vide faute de réponse. */
+  readonly directOrdersUnavailable: boolean;
 }

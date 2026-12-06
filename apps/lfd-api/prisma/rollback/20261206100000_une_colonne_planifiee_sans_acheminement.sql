@@ -1,0 +1,33 @@
+-- RETOUR ARRIÈRE de 20261206100000_une_colonne_planifiee_sans_acheminement
+-- (documentation/commandes/planificateur/plan-planificateur-de-commandes.md, § 3.2).
+--
+-- 🔴 NON APPLIQUÉ, et Prisma ne le lit pas. La migration reste inscrite
+-- « appliquée ».
+--
+-- Préalable : plus AUCUNE colonne sans acheminement, ni manquée avec une
+-- cause. Les brouillons sans acheminement se retirent (statut `withdrawn`,
+-- jamais de DELETE) après avoir prévenu les clients ; les manquées
+-- `no_routing` ne peuvent pas recevoir d'acheminement inventé : le retour
+-- arrière s'arrête là tant qu'il en existe, sur décision de Hugo.
+--
+--   SELECT count(*) FROM "recurring"."planned_columns"
+--    WHERE "routing" IS NULL OR ("status" = 'missed' AND "refusal_cause" IS NOT NULL);
+--
+-- Puis, si le compte est nul :
+--
+--   CREATE UNIQUE INDEX "planned_columns_one_per_window" ON "recurring"."planned_columns"
+--     ("company_id", "service_day", "window_start", "window_end") NULLS NOT DISTINCT
+--     WHERE "status" <> 'withdrawn';
+--   DROP INDEX "recurring"."planned_columns_one_per_chosen_window";
+--   ALTER TABLE "recurring"."planned_columns" ADD CONSTRAINT "planned_columns_outcome_shape" CHECK (
+--     ("status" = 'placed' AND "order_id" IS NOT NULL AND "refusal_cause" IS NULL)
+--     OR ("status" = 'refused' AND "order_id" IS NULL
+--       AND "refusal_cause" IS NOT NULL AND "refusal_reason" IS NOT NULL)
+--     OR ("status" IN ('draft', 'missed', 'withdrawn')
+--       AND "order_id" IS NULL AND "refusal_cause" IS NULL)
+--   );
+--   ALTER TABLE "recurring"."planned_columns" DROP CONSTRAINT "planned_columns_outcome_shape_v2";
+--   ALTER TABLE "recurring"."planned_columns" DROP CONSTRAINT "planned_columns_routing_shape";
+--   ALTER TABLE "recurring"."planned_columns"
+--     ALTER COLUMN "routing" SET NOT NULL,
+--     ALTER COLUMN "window_end" SET NOT NULL;

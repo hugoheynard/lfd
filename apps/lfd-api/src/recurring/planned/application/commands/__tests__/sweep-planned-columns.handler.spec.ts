@@ -12,7 +12,11 @@ import { PlannedColumn } from "../../../domain/entities/planned-column.js";
 import { PlannedLine } from "../../../domain/value-objects/planned-line.js";
 import { ConversionSchedule } from "../../services/conversion-schedule.js";
 import { PlannedColumnConversion } from "../../services/planned-column-conversion.js";
-import { InMemoryPlannedColumns, RecordingBasketCheck } from "../../__tests__/planner-doubles.js";
+import {
+  FixedDayClosures,
+  InMemoryPlannedColumns,
+  RecordingBasketCheck,
+} from "../../__tests__/planner-doubles.js";
 import { SweepPlannedColumnsHandler } from "../sweep-planned-columns.handler.js";
 
 // Les instants ne sont comparés qu'à l'horloge doublée : « aujourd'hui » = 2026-12-01 à Paris.
@@ -69,7 +73,7 @@ function scene(answers: ConstructorParameters<typeof ScriptedPlacement>[0] = {})
   });
   const handler = new SweepPlannedColumnsHandler(
     columns,
-    new ConversionSchedule(check),
+    new ConversionSchedule(check, new FixedDayClosures()),
     new PlannedColumnConversion(placement, columns, durable, new DirectUnitOfWork(), clock),
     clock,
   );

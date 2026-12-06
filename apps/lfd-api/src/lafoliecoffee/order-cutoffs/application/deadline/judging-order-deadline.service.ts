@@ -2,6 +2,7 @@ import type { OrderCutoffStatus } from "@lfd/contracts";
 import { Injectable } from "@nestjs/common";
 
 import {
+  generalRuleLimit,
   generalRuleStatus,
   judgeOrderDeadline,
   priceLateness,
@@ -72,6 +73,14 @@ export class JudgingOrderDeadline extends OrderDeadline {
   ): Promise<ReadonlyMap<string, OrderCutoffStatus>> {
     const rules = await this.rules.list();
     return new Map(serviceDays.map((day) => [day, generalRuleStatus(rules, day, at)]));
+  }
+
+  async generalRuleLimits(
+    serviceDays: readonly string[],
+    at: Date,
+  ): Promise<ReadonlyMap<string, Date | null>> {
+    const rules = await this.rules.list();
+    return new Map(serviceDays.map((day) => [day, generalRuleLimit(rules, day, at)]));
   }
 
   private waiverFor(question: OrderDeadlineQuestion): Promise<WaiverAvailable | null> {

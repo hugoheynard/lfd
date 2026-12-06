@@ -188,6 +188,19 @@ export function generalRuleStatus(
 }
 
 /**
+ * L'instant limite de la règle générale seule pour une journée — la limite,
+ * pas la fin du rattrapage. `null` : aucune règle, ou heure inexistante ce
+ * jour-là.
+ */
+export function generalRuleLimit(
+  generalRules: readonly OrderCutoffView[],
+  serviceDay: string,
+  at: Date,
+): Date | null {
+  return decideOrderCutoff(generalRules, serviceDay, at).limit;
+}
+
+/**
  * La surtaxe d'un verdict en rattrapage dont une dérogation ferait passer.
  * Sans dérogation, ou sans réglage, rien : rattraper sans facturer est un
  * choix valable, et inventer un montant facturerait une décision que personne

@@ -51,6 +51,7 @@ export class PutPlannedColumnHandler implements ICommandHandler<
    * @throws {PlannedColumnFrozenError} la colonne se commande ou s'est commandée.
    * @throws {PlannedColumnVersionConflictError} écrite ailleurs depuis la lecture.
    * @throws {PlannedWindowTakenError} le nouveau créneau est occupé par une autre colonne.
+   * @throws {PlannedRoutingRequiredError} retirer un acheminement déjà choisi.
    */
   async execute(command: PutPlannedColumnCommand): Promise<PlannedColumnWritten> {
     const companyId = await this.wall.companyOf(command.actorUserId, command.companyId);

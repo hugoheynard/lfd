@@ -83,7 +83,17 @@ export class PlannedWindowTakenError extends BusinessError {
   constructor(readonly day: string) {
     super(
       "planner.window.taken",
-      `Le ${day} a déjà une colonne sur ce créneau : complétez-la, ou choisissez un autre créneau.`,
+      `Le ${day} a déjà une commande sur ce créneau : complétez-la, ou choisissez un autre créneau.`,
+    );
+  }
+}
+
+/** Un mode et une heure choisis ne se retirent pas : la colonne ne se commanderait plus. */
+export class PlannedRoutingRequiredError extends BusinessError {
+  constructor(readonly day: string) {
+    super(
+      "planner.routing.required",
+      `La colonne du ${day} a déjà son mode et son heure : choisissez-en d'autres, ou retirez la colonne.`,
     );
   }
 }

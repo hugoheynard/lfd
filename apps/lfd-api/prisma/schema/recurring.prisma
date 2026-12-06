@@ -125,12 +125,15 @@ model PlannedColumn {
   serviceDay    DateTime  @map("service_day") @db.Date
   /// Le créneau, sorti de `routing` pour l'unicité : `null` = « avant `window_end` ».
   windowStart   String?   @map("window_start")
-  windowEnd     String    @map("window_end")
-  /// `{ method, deliveryAddress, pickupAddressId, window }`, recopié à chaque écriture.
-  routing       Json
+  /// `null` avec `routing` : le client n'a pas encore choisi son mode et son heure.
+  windowEnd     String?   @map("window_end")
+  /// `{ method, deliveryAddress, pickupAddressId, window }`, recopié à chaque écriture ;
+  /// `null` tant que le mode et l'heure ne sont pas choisis (CHECK `planned_columns_routing_shape`).
+  routing       Json?
   /// `[{ sku, quantity }]`, dans l'ordre de la colonne.
   lines         Json
-  /// draft | placed | refused | missed | withdrawn — CHECK en base.
+  /// draft | placed | refused | missed | withdrawn — CHECK en base. Une manquée
+  /// sans acheminement porte `refusal_cause = 'no_routing'`.
   status        String    @default("draft")
   /// L'instant de gel et de conversion ; `null` tant qu'il n'est pas calculé.
   convertsAt    DateTime? @map("converts_at") @db.Timestamptz(6)
