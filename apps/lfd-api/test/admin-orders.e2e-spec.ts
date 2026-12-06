@@ -22,6 +22,8 @@ import type {
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import { CompanyStatus, CustomerRole } from "../src/platform/database/client/client.js";
 import { CardProviders } from "../src/payment/card/domain/ports/card-providers.js";
+import { SchemaOpsCounter } from "../src/platform/database/schema-ops.counter.js";
+import { SystemClock } from "../src/platform/time/system-clock.js";
 import { bootstrapE2e, jsonBody, serviceDay, type E2eContext } from "./e2e-harness.js";
 import { attachTo, createCompany, createUser } from "./factories.js";
 import { cardGatewayDouble } from "./order-factory.js";
@@ -73,11 +75,25 @@ const fakeGateway = cardGatewayDouble("pi_e2e");
 
 let ctx: E2eContext;
 
+/** Les modèles lus, dans l'ordre : de quoi compter ce qu'une route relit. */
+class ModelTrace extends SchemaOpsCounter {
+  readonly models: string[] = [];
+
+  override record(model: string | undefined): void {
+    this.models.push(model ?? "(sans modèle)");
+    super.record(model);
+  }
+}
+
+let trace: ModelTrace;
+
 beforeAll(async () => {
+  trace = new ModelTrace(new SystemClock());
   ctx = await bootstrapE2e({
     overrides: [
       { token: AdminTokenVerifier, value: stubAdminVerifier },
       { token: CardProviders, value: fakeGateway },
+      { token: SchemaOpsCounter, value: trace },
     ],
   });
 });
@@ -266,6 +282,36 @@ describe("GET /admin/orders/:id", () => {
     const order = jsonBody<OrderView>(await staff().get(`/admin/orders/${placed.id}`).expect(200));
 
     expect(order.orderNumber).toBe(placed.orderNumber);
+  });
+
+  /**
+   * Régression : les rubriques de la fiche demandaient chacune l'argent carte
+   * de la commande, et la même lecture partait cinq fois par ouverture.
+   */
+  it("lit l'argent carte de la commande une seule fois par ouverture", async () => {
+    await seedPickup();
+    const company = await createCompany(ctx.prisma, { status: CompanyStatus.active });
+    const member = await createUser(ctx.prisma, { auth0Sub: MEMBER });
+    await attachTo(ctx.prisma, member.id, company.id, CustomerRole.owner);
+    const placed = jsonBody<PlacedOrderResponse>(
+      await ctx
+        .asSub(MEMBER)
+        .post("/orders")
+        .send({
+          ...pickupContent(),
+          companyId: company.id,
+          lines: [{ sku: "VIE-001-1", quantity: 2 }],
+        })
+        .expect(201),
+    );
+    await ctx.drain();
+
+    const from = trace.models.length;
+    await staff().get(`/admin/orders/${placed.id}`).expect(200);
+    const read = trace.models.slice(from);
+
+    expect(read.filter((model) => model === "CardPayment")).toHaveLength(1);
+    expect(read.filter((model) => model === "CardRefundRequest")).toHaveLength(1);
   });
 
   /** Une commande pro, passée par un membre dont on connaît le téléphone. */

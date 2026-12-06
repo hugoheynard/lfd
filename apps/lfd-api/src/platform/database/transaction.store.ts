@@ -1,6 +1,8 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { Logger } from "@nestjs/common";
 
+import { afterRequestCommit } from "../request-memo/request-memo-window.js";
+
 /**
  * L'**unité de travail ambiante** : le client de transaction en cours, porté par
  * un `AsyncLocalStorage`.
@@ -70,6 +72,9 @@ export class CommitQueue {
    * réponse : ce qui est validé l'est, et sa réparation est le rejeu du geste.
    */
   flush(): void {
+    // La transaction est validée : ce que la mémoire de requête a lu avant ne
+    // sert plus.
+    afterRequestCommit();
     const callbacks = this.pending.splice(0);
     storage.exit(() => {
       for (const { callback, label } of callbacks) {

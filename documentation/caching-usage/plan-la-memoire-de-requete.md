@@ -1,10 +1,17 @@
 # La mémoire de requête
 
-> 📐 **Plan, 2026-12-06.** Rien n'est bâti. Mesure Sentry du 2026-12-06 (40
+> ✅ **R1 à R3 bâtis le 2026-12-06** : la brique (`platform/request-memo/`),
+> l'encaissement (la fiche commande lit l'argent carte **1 fois au lieu de 5**,
+> tenu par `admin-orders.e2e-spec.ts`) et la société servie des lecteurs du
+> catalogue (`PrismaServedCompanyReader`). Restent R4 (l'audience de la
+> boutique) et R5 (la mesure après déploiement).
+>
+> 📐 **Plan, 2026-12-06.** Mesure Sentry du 2026-12-06 (40
 > routes les plus appelées, deux requêtes récentes chacune, après les
 > jointures) ; affirmations relues dans le code le même jour. Il touche à la
 > lecture de l'encaissement, que l'annulation et le remboursement consultent :
-> contredit par `vitruve` avant de bâtir.
+> contredit par `vitruve` le 2026-12-06 (deux bloquants, trois sérieux,
+> tranchés au § 3).
 
 # Partie 1 — L'explication simple
 
@@ -66,25 +73,35 @@ une écriture, il doit lire ce qu'elle vient d'écrire.
 
 ## 3. La brique
 
-`platform/request-memo/` — technique pure, aucun métier :
+`platform/request-memo/` — technique pure, aucun métier. Contredite par
+`vitruve` le 2026-12-06 : deux bloquants, trois sérieux, tous tranchés ici.
 
-- `memoInRequest(scope, key, load)` : dans une requête (contexte présent),
-  hors transaction (`isInsideTransaction()`), la clé
-  `[scope, writesInRequest(), key]` partage **la promesse** : deux appels
-  parallèles n'en lancent qu'un. Hors requête, dans une transaction, ou sans
-  signal d'écriture : `load()`, sans rien garder.
-- Le nombre d'écritures de la requête entre dans la clé : une écriture faite
-  entre deux appels change la clé, et la seconde question relit.
-- La mémoire vit dans une `WeakMap` indexée par l'objet du contexte de
-  requête : elle meurt avec lui, sans nettoyage.
-- Une réponse rejetée n'est pas gardée.
-- La réponse est partagée entre appelants : l'adaptateur rend des objets que
-  personne ne mute (lignes du domaine en lecture seule) — à vérifier par
-  lecteur, sinon la geler.
+- **Bornée à la réponse HTTP.** Le middleware de requête ouvre la mémoire et
+  la ferme quand la réponse est partie (`finish` / `close`). Ce n'est pas le
+  contexte de requête qui la borne : l'outbox est réveillée dans ce contexte
+  (`outbox-relay.ts`, `wake()`) et ses livraisons tournent après la réponse ;
+  la clôture automatique crée son propre contexte pour toute une clôture.
+  Sans réponse HTTP ouverte, pas de mémoire.
+- **Jamais dans une transaction** (`isInsideTransaction()`, vrai aussi dans
+  la file d'après validation), **et une validation la vide** : les deux points
+  de validation (`UnitOfWork.run`, `transactional-prisma.ts`) font monter une
+  génération qui entre dans la clé. Une lecture parallèle lancée avant la
+  validation ne sert donc à personne après.
+- **Une écriture la vide aussi** : le nombre d'écritures de la requête
+  (`writesInRequest()`) entre dans la clé. Le SQL brut compte comme une
+  écriture, ce qui ne peut que faire relire.
+- **Clé** : la génération, le nombre d'écritures, puis la clé du lecteur —
+  pour un lot de sujets, la liste **triée** de leurs clés.
+- **Typée sans conversion** : chaque lecteur déclare une fois son
+  `MemoScope<T>`, qui range ses promesses dans sa propre table typée.
+- **La réponse n'est jamais partagée telle quelle** : ce qui est gardé, ce
+  sont les lignes brutes de la base ; chaque appelant reconstruit ses objets à
+  partir d'elles. Une rubrique qui trierait son tableau sur place ne touche
+  que le sien.
+- Une lecture rejetée n'est pas gardée.
 
 Elle se pose **à la main**, dans l'adaptateur, autour de la lecture qui se
-répète — pas par décorateur sur tous les ports : un lecteur qui n'a pas de
-doublon n'a pas à payer de clé.
+répète — pas par décorateur sur tous les ports.
 
 ## 4. Les lots
 

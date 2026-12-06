@@ -1,5 +1,6 @@
-import type { NextFunction, Request, Response } from "express";
+import type { NextFunction, Request } from "express";
 
+import { runInRequestMemoWindow } from "../request-memo/request-memo-window.js";
 import { runWithRequestContext } from "./request-context.store.js";
 import { extractOrCreateTraceId } from "./trace-context.js";
 
@@ -19,12 +20,15 @@ import { extractOrCreateTraceId } from "./trace-context.js";
  */
 export function requestContextMiddleware(
   req: Pick<Request, "headers">,
-  _res: Response,
+  res: { once(event: "close", listener: () => void): unknown },
   next: NextFunction,
 ): void {
   const traceId = extractOrCreateTraceId(req.headers["traceparent"]);
   const now = new Date();
   runWithRequestContext({ now, traceId }, () => {
-    next();
+    // La mémoire de requête vit le temps de la réponse, pas du contexte.
+    runInRequestMemoWindow(res, () => {
+      next();
+    });
   });
 }

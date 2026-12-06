@@ -1,4 +1,6 @@
-import type { NextFunction, Request, Response } from "express";
+import { EventEmitter } from "node:events";
+
+import type { NextFunction, Request } from "express";
 
 import { requestContextMiddleware } from "../request-context.middleware.js";
 import { currentRequestContext } from "../request-context.store.js";
@@ -15,7 +17,7 @@ function fakeRequest(headers: Record<string, string | undefined>): Pick<Request,
  * temps métier et de la traçabilité.
  */
 describe("requestContextMiddleware", () => {
-  const res = {} as Response;
+  const res = new EventEmitter();
 
   /** Exécute le middleware et capture le contexte vu à l'intérieur de `next`. */
   function run(headers: Record<string, string | undefined>): RequestContext | null {

@@ -34,6 +34,6 @@ import { WriteSignal } from "./write-signal.js";
     { provide: StampFeed, useExisting: PgStampFeed },
     StampedCaches,
   ],
-  exports: [StampedCaches, PgStampFeed],
+  exports: [StampedCaches, PgStampFeed, WriteSignal],
 })
 export class StampedCacheModule {}

@@ -1,6 +1,8 @@
 import { Injectable } from "@nestjs/common";
 
+import { WriteSignal } from "../../../platform/cache/write-signal.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
+import { MemoScope } from "../../../platform/request-memo/request-memo.js";
 import { WallClock } from "../../../platform/time/wall-clock.js";
 import {
   type CardPaymentLine,
@@ -22,8 +24,13 @@ import {
   anotherRemainderInProgress,
   refundableCentsOf,
 } from "../domain/services/refund-siblings.js";
-import { toDomain } from "./card-payment-rows.js";
-import { lineOf, requestOf } from "./card-refund-rows.js";
+import { type CardPaymentRow, toDomain } from "./card-payment-rows.js";
+import {
+  type CardRefundRequestRow,
+  type CardRefundRow,
+  lineOf,
+  requestOf,
+} from "./card-refund-rows.js";
 import { byType, groupBy, positionFrom, subjectKey } from "./settlement-position.js";
 
 /** Une ligne du carnet, avec le paiement qu'elle rembourse. */
@@ -41,6 +48,20 @@ interface Batch {
 
 const EMPTY: Batch = { payments: new Map(), refunds: new Map(), requests: new Map() };
 
+/** Les lignes brutes d'un lot : ce que la mémoire de requête garde, gelé. */
+interface SettlementRows {
+  readonly payments: readonly CardPaymentRow[];
+  readonly refunds: readonly CardRefundRow[];
+  readonly requests: readonly CardRefundRequestRow[];
+}
+
+/**
+ * La fiche d'une commande demande l'argent carte de la même commande par
+ * plusieurs rubriques, en parallèle : la mémoire de requête le lit une fois.
+ * Elle ne garde que les lignes brutes ; chaque appel reconstruit ses objets.
+ */
+const CARD_MONEY_ROWS = new MemoScope<SettlementRows>("payment.card.settlement");
+
 /**
  * **L'argent carte de sujets, par lot** (plan M2, §3.3) — trois requêtes pour
  * tous les sujets demandés : leurs paiements, puis le carnet et les demandes
@@ -53,6 +74,7 @@ export class PrismaCardSettlementReader extends CardSettlementReader {
   constructor(
     private readonly prisma: PrismaService,
     private readonly wall: WallClock,
+    private readonly writes: WriteSignal,
   ) {
     super();
   }
@@ -130,16 +152,36 @@ export class PrismaCardSettlementReader extends CardSettlementReader {
     if (subjects.length === 0) {
       return EMPTY;
     }
-    const payments = (
-      await this.prisma.cardPayment.findMany({
-        where: { OR: byType(subjects) },
-        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      })
-    ).map(toDomain);
+    const rows = await this.rowsOf(subjects);
+    const payments = rows.payments.map(toDomain);
     const subjectOf = new Map(
       payments.map((payment) => [payment.id, subjectKey(payment.subject.type, payment.subject.id)]),
     );
-    const paymentIds = [...subjectOf.keys()];
+    const refunds = rows.refunds;
+    const requests = rows.requests;
+    return {
+      payments: groupBy(payments.map(paymentLineOf), (line) => subjectOf.get(line.paymentId)),
+      refunds: groupBy(
+        refunds.map((row) => ({ paymentId: row.paymentId, line: lineOf(row) })),
+        (refund) => subjectOf.get(refund.paymentId),
+      ),
+      requests: groupBy(requests.map(requestOf), (request) => subjectOf.get(request.paymentId)),
+    };
+  }
+
+  private rowsOf(subjects: readonly CardSubject[]): Promise<SettlementRows> {
+    return CARD_MONEY_ROWS.read(batchKey(subjects), this.writes.writesInRequest(), () =>
+      this.loadRows(subjects),
+    );
+  }
+
+  /** Trois requêtes pour tous les sujets : leurs paiements, puis le carnet et les demandes. */
+  private async loadRows(subjects: readonly CardSubject[]): Promise<SettlementRows> {
+    const payments = await this.prisma.cardPayment.findMany({
+      where: { OR: byType(subjects) },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    });
+    const paymentIds = payments.map((row) => row.id);
     const [refunds, requests] = await Promise.all([
       this.prisma.cardRefund.findMany({
         where: { paymentId: { in: paymentIds } },
@@ -150,15 +192,20 @@ export class PrismaCardSettlementReader extends CardSettlementReader {
         orderBy: [{ requestedAt: "asc" }, { id: "asc" }],
       }),
     ]);
-    return {
-      payments: groupBy(payments.map(paymentLineOf), (line) => subjectOf.get(line.paymentId)),
-      refunds: groupBy(
-        refunds.map((row) => ({ paymentId: row.paymentId, line: lineOf(row) })),
-        (refund) => subjectOf.get(refund.paymentId),
-      ),
-      requests: groupBy(requests.map(requestOf), (request) => subjectOf.get(request.paymentId)),
-    };
+    return Object.freeze({
+      payments: Object.freeze(payments.map((row) => Object.freeze(row))),
+      refunds: Object.freeze(refunds.map((row) => Object.freeze(row))),
+      requests: Object.freeze(requests.map((row) => Object.freeze(row))),
+    });
   }
+}
+
+/** La clé d'un lot : ses sujets triés, pour qu'un même lot dans un autre ordre la partage. */
+function batchKey(subjects: readonly CardSubject[]): string {
+  return subjects
+    .map((subject) => subjectKey(subject.type, subject.id))
+    .sort()
+    .join("\u0001");
 }
 
 function paymentLineOf(payment: CardPayment): CardPaymentLine {
