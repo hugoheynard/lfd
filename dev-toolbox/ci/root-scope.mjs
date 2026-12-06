@@ -24,11 +24,16 @@
  *   outils de `pnpm tool`, qu'aucun workflow n'appelle (vérifié le 2026-12-06).
  *   `migration-drift.mjs`, lui, relance tout : la porte `schema-drift`
  *   l'importe et tourne dans le job e2e.
+ * - `pnpm-lock.yaml` : turbo le lit lui-même et rattache chaque dépendance
+ *   changée aux paquets qui l'installent (ajouter `pg` à l'API désigne l'API et
+ *   la boutique, pas les huit autres — vérifié le 2026-12-06, turbo 2.10.5) ;
+ *   un lockfile illisible, il désigne tout. Le catalogue (`pnpm-workspace.yaml`)
+ *   et `package.json` racine relancent toujours tout.
  * - `.github/workflows/` autres que `ci.yml` : déploiements et sondes, qu'un
  *   job de `ci.yml` n'exécute pas.
  *
  * Ce qui relance tout : le reste de `dev-toolbox/ci/` (les jobs l’exécutent),
- * `ci.yml`, `.github/actions/`, le lockfile, le catalogue, les tsconfig,
+ * `ci.yml`, `.github/actions/`, le catalogue, les tsconfig,
  * Prettier, `turbo.json`, `package.json`, `docker-compose.dev.yml` — et tout
  * le reste.
  */
@@ -46,6 +51,8 @@ const INERT_ROOT = [
   /^lint\//u,
   /^dev-toolbox\/(?!ci\/)/u,
   /^\.github\/workflows\/(?!ci\.yml$)/u,
+  // Turbo rattache lui-même chaque dépendance changée à ses paquets.
+  /^pnpm-lock\.yaml$/u,
   // Outils lancés à la main (`pnpm tool`), testés dans `gates`.
   /^dev-toolbox\/ci\/(ci-failures|e2e-durations-from-ci)\.mjs$/u,
 ];

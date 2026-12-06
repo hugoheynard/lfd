@@ -20,6 +20,7 @@ test("la consigne, les portes et les outils locaux ne relancent pas tout", () =>
     "dev-toolbox/__tests__/root-scope.test.mjs",
     ".github/workflows/deploy_lfd_api.yml",
     "dev-toolbox/ci/ci-failures.mjs",
+    "pnpm-lock.yaml",
   ]) {
     assert.equal(rootFileRelaunchesAll(file), false, file);
   }
@@ -32,7 +33,6 @@ test("ce que les jobs exécutent ou compilent relance tout", () => {
     "dev-toolbox/ci/migration-drift.mjs",
     ".github/workflows/ci.yml",
     ".github/actions/paquets-construits/action.yml",
-    "pnpm-lock.yaml",
     "pnpm-workspace.yaml",
     "tsconfig.base.json",
     "tsconfig/tsflags.backend.json",
