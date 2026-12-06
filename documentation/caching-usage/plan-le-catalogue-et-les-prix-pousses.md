@@ -1,8 +1,10 @@
 # Le catalogue et les prix poussés
 
 > ⏸ **Plan, 2026-12-06 — arrêté après contradiction.** Rien n'est bâti.
-> `vitruve` y a trouvé deux bloquants (§ 5) ; la suite est une décision de
-> Hugo. Il touche à ce qu'un devis affiche (les prix). Mesure Sentry
+> `vitruve` y a trouvé deux bloquants (§ 5). **Décidé par Hugo le
+> 2026-12-06 : on laisse** — la garantie des articles réservés vaut plus que
+> ~4 900 lectures par jour. À rouvrir seulement si la mesure d'un jour ouvré
+> le demande. Il touche à ce qu'un devis affiche (les prix). Mesure Sentry
 > du 2026-12-06 ; affirmations relues dans le code le même jour. Docs d'état :
 > [`le-catalogue-en-memoire.md`](le-catalogue-en-memoire.md),
 > [`plan-l-estampille-generique.md`](plan-l-estampille-generique.md).
