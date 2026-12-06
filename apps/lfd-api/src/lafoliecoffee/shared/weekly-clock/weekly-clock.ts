@@ -1,6 +1,10 @@
-import type { Weekday } from "./address.js";
-import { weekdayOfDate } from "./order-cutoff.js";
-import { instantToLocal, minutesOfDay, type LocalMoment } from "./paris-time.js";
+import {
+  instantToLocal,
+  minutesOfDay,
+  weekdayOfDate,
+  type LocalMoment,
+  type Weekday,
+} from "@lfd/contracts";
 
 /**
  * **L'heure murale de la semaine, à Paris** — le seul juge de « tel jour, de
@@ -8,10 +12,11 @@ import { instantToLocal, minutesOfDay, type LocalMoment } from "./paris-time.js"
  * promotions à jours et heures (`documentation/promotions/plan-jours-et-heures.md`,
  * § 8 « un seul évaluateur de Paris »).
  *
- * Extrait de `suggestion-conditions-gate.ts` le 2026-10-31 plutôt que réécrit :
- * deux lectures de « est-ce dans la plage ? » finiraient par diverger sur la
- * borne de fin ou sur une bascule d'heure, et l'écart ne se verrait qu'un
- * dimanche par an.
+ * Un seul juge, et non une lecture par contexte : deux lectures de « est-ce
+ * dans la plage ? » finiraient par diverger sur la borne de fin ou sur une
+ * bascule d'heure, et l'écart ne se verrait qu'un dimanche par an. Il vit dans
+ * le commerce, qui seul le lit ; ses briques de temps (`instantToLocal`,
+ * `weekdayOfDate`) restent dans `@lfd/contracts`, que les fronts lisent aussi.
  *
  * L'heure est MURALE : la lecture passe par `instantToLocal`, donc une plage
  * de 2 h à 3 h n'existe pas le dernier dimanche de mars, et vaut deux fois le

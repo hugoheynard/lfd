@@ -5,7 +5,6 @@ import { OrderTotalChangedError } from "../../../domain/errors/order-total-chang
 import {
   addDays,
   DEFAULT_DELIVERY_AVAILABILITY,
-  type CatalogPricing,
   type DeliveryAvailabilityView,
   type DeliveryZoneView,
   type PickupAddressView,
@@ -130,6 +129,7 @@ import {
 } from "../../services/__tests__/basket-promotions.doubles.js";
 import { UnboundedNegotiatedScope } from "../../services/__tests__/negotiated-scope.doubles.js";
 import { FixedZoneWindows } from "../../services/__tests__/zone-windows.doubles.js";
+import type { CatalogPricing } from "../../../../catalog/domain/catalog-pricing.js";
 
 /**
  * **La commande sans compte**, éprouvée là où elle décide — plan

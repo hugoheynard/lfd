@@ -1,5 +1,3 @@
-import type { CatalogPricing } from "@lfd/contracts";
-
 import {
   FixedStopwatch,
   RecordingTimings,
@@ -29,6 +27,7 @@ import { ShopCataloguePricing } from "../shop-catalogue-pricing.service.js";
 import { GivenPricesPerKg } from "./price-per-kg-doubles.js";
 import { catalogItem, InMemoryCatalogOperations } from "./sale-operations-doubles.js";
 import type { SellableOperation } from "../../domain/ports/catalog-operations.reader.js";
+import type { CatalogPricing } from "../../domain/catalog-pricing.js";
 
 /**
  * Le VRAI calcul du rayon, doublé à ses ports — pour éprouver le cache contre

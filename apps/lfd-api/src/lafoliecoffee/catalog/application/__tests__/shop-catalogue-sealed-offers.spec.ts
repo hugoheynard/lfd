@@ -1,5 +1,3 @@
-import type { CatalogPricing } from "@lfd/contracts";
-
 import {
   FixedStopwatch,
   RecordingTimings,
@@ -30,6 +28,7 @@ import { ShopCatalogueOffers } from "../shop-catalogue-offers.js";
 import { ShopCataloguePricing } from "../shop-catalogue-pricing.service.js";
 import { catalogItem, InMemoryCatalogOperations } from "./sale-operations-doubles.js";
 import { GivenPricesPerKg } from "./price-per-kg-doubles.js";
+import type { CatalogPricing } from "../../domain/catalog-pricing.js";
 
 /**
  * **Le rayon ne mentionne pas ce que la mercuriale exclut**

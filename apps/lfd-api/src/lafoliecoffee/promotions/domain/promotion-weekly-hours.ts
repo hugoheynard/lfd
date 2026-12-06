@@ -1,14 +1,12 @@
-import {
-  clockRangeCovers,
-  minutesOfDay,
-  weeklyMomentOf,
-  weeklyMomentOfLocal,
-  type LocalMoment,
-  type Weekday,
-  type WeeklyMoment,
-} from "@lfd/contracts";
+import { minutesOfDay, type LocalMoment, type Weekday } from "@lfd/contracts";
 
 import { PromotionInvalidHoursError } from "./errors/promotion-hours-errors.js";
+import {
+  clockRangeCovers,
+  weeklyMomentOf,
+  weeklyMomentOfLocal,
+  type WeeklyMoment,
+} from "../../shared/weekly-clock/weekly-clock.js";
 
 /**
  * **Une promotion récurrente : jours et heures**

@@ -2,7 +2,6 @@ import { InMemoryOfferedOptionGroups } from "../../../../../catalog/infrastructu
 import { orderPretaxCents } from "@lfd/money";
 import {
   DEFAULT_DELIVERY_AVAILABILITY,
-  type CatalogPricing,
   type DeliveryZoneView,
   type PickupAddressView,
 } from "@lfd/contracts";
@@ -96,6 +95,7 @@ import {
 } from "../../../../application/services/__tests__/basket-promotions.doubles.js";
 import { UnboundedNegotiatedScope } from "../../../../application/services/__tests__/negotiated-scope.doubles.js";
 import { FixedZoneWindows } from "../../../../application/services/__tests__/zone-windows.doubles.js";
+import type { CatalogPricing } from "../../../../../catalog/domain/catalog-pricing.js";
 
 /**
  * **La scène de la modification d'une commande** (voir

@@ -1113,8 +1113,6 @@ export {
   weekdayOf,
 } from "./paris-time.js";
 export type { LocalMoment } from "./paris-time.js";
-export { clockRangeCovers, weeklyMomentOf, weeklyMomentOfLocal } from "./weekly-clock.js";
-export type { ClockRange, WeeklyMoment } from "./weekly-clock.js";
 export { productionForecastQuerySchema } from "./production-forecast.js";
 export type {
   ProductionForecastDay,
@@ -1615,7 +1613,6 @@ export type {
   OrderRefundStatus,
   OrderRefundView,
 } from "./order.js";
-export type { CatalogPricing } from "./catalog-pricing.js";
 export { PUBLISHED_CELL_STATES } from "./published-catalog.js";
 export type {
   PendingReviewView,

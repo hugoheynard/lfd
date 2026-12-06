@@ -1,5 +1,3 @@
-import { weeklyMomentOfLocal } from "@lfd/contracts";
-
 import {
   schedulePhrase,
   weeklyHoursCover,
@@ -9,6 +7,7 @@ import { SlotOutsidePromotionHoursError } from "../errors/fulfillment-promotion-
 import { replayableDiscountsOf } from "./basket-discount-replay.js";
 import { stillApplied, type RevisedFulfillment } from "./fulfillment-promotion.js";
 import { handoverMomentOf } from "./handover-moment.js";
+import { weeklyMomentOfLocal } from "../../../shared/weekly-clock/weekly-clock.js";
 
 /**
  * **L9, le créneau** (`documentation/promotions/plan-jours-et-heures.md`,

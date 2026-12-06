@@ -124,7 +124,6 @@ import { PlaceOrderForCustomerHandler } from "../place-order-for-customer.handle
 import { SeeingPlaceOrderForCustomerHandler, UNSEEN_TOTAL_CENTS } from "./seeing-total-handlers.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import { CanonicalPriceHistoryReader } from "../../../../catalog/domain/ports/canonical-price-history.reader.js";
-import type { CatalogPricing } from "@lfd/contracts";
 import { VIENNOISERIES } from "../../../../catalog/domain/__tests__/families.fixture.js";
 import { ownPricingParties } from "../../../../pricing/application/__tests__/pricing-parties.doubles.js";
 import { CommerceOrderPlacedFact } from "../../../../../delivery/channels/commerce/index.js";
@@ -142,6 +141,7 @@ import {
   deliveryFeePromotions,
 } from "../../services/__tests__/basket-promotions.doubles.js";
 import { FixedZoneWindows } from "../../services/__tests__/zone-windows.doubles.js";
+import type { CatalogPricing } from "../../../../catalog/domain/catalog-pricing.js";
 
 /**
  * L'historique du tarif canonique — **jamais consulté ici** : ces cas ne posent

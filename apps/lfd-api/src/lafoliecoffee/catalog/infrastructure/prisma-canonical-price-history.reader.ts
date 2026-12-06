@@ -1,8 +1,8 @@
 import { Injectable } from "@nestjs/common";
-import type { CatalogPricing } from "@lfd/contracts";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { CanonicalPriceHistoryReader } from "../domain/ports/canonical-price-history.reader.js";
+import type { CatalogPricing } from "../domain/catalog-pricing.js";
 
 @Injectable()
 export class PrismaCanonicalPriceHistoryReader extends CanonicalPriceHistoryReader {

@@ -43,7 +43,6 @@
   "packages/contracts/src/cart-adjustment.ts": "shared",
   "packages/contracts/src/cart-suggestions.ts": "shared",
   "packages/contracts/src/catalog-admin.ts": "backoffice",
-  "packages/contracts/src/catalog-pricing.ts": "api",
   "packages/contracts/src/catalog-reservation.ts": "backoffice",
   "packages/contracts/src/catalog-right-transfer.ts": "backoffice",
   "packages/contracts/src/catalog-screen.ts": "backoffice",
@@ -238,7 +237,7 @@
   "packages/contracts/src/order.ts": "shared",
   "packages/contracts/src/ordering-grid.values.ts": "backoffice",
   "packages/contracts/src/outbox-dead-letters.ts": "backoffice",
-  "packages/contracts/src/packing-bag-labels.ts": "api",
+  "packages/contracts/src/packing-bag-labels.ts": "backoffice",
   "packages/contracts/src/packing-containers.ts": "shared",
   "packages/contracts/src/packing-resupplies.ts": "backoffice",
   "packages/contracts/src/packing-settings.ts": "shared",
@@ -337,6 +336,5 @@
   "packages/contracts/src/usual-suggestions.ts": "shop",
   "packages/contracts/src/versions.ts": "backoffice",
   "packages/contracts/src/vitrine.ts": "backoffice",
-  "packages/contracts/src/weekly-clock.ts": "api",
   "packages/contracts/src/workspace.ts": "shared"
 }

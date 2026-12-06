@@ -1,7 +1,6 @@
 import { InMemoryOfferedOptionGroups } from "../../../../catalog/infrastructure/in-memory-offered-option-groups.js";
 import {
   type AudiencePickupDiscount,
-  type CatalogPricing,
   DEFAULT_DELIVERY_AVAILABILITY,
   type DeliveryAvailabilityView,
   type DeliveryVatMode,
@@ -60,6 +59,7 @@ import { UnboundedNegotiatedScope } from "./negotiated-scope.doubles.js";
 import type { OrderPayerReader } from "../../../domain/ports/order-payer.reader.js";
 import { ownPayers } from "../../commands/__tests__/payer-doubles.js";
 import type { NegotiatedScope } from "../../../domain/ports/negotiated-scope.js";
+import type { CatalogPricing } from "../../../../catalog/domain/catalog-pricing.js";
 
 /**
  * Le devis de la boutique monté sur ses VRAIS services, ports doublés à la

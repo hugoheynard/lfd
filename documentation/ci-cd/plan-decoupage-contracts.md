@@ -1,8 +1,9 @@
 # Plan — `@lfd/contracts` en trois paquets, un par audience
 
-> **Statut : D0 bâti le 2026-12-06** — la répartition se mesure au compilateur
-> (`pnpm tool contracts:audiences`, écrite dans
-> `dev-toolbox/contracts-split/audiences.json`). D1 à D6 restent à bâtir.
+> **Statut : D0 et D1 bâtis le 2026-12-06** — la répartition se mesure au
+> compilateur (`pnpm tool contracts:audiences`, écrite dans
+> `dev-toolbox/contracts-split/audiences.json`) ; les non-contrats sont rentrés
+> dans l'API. D2 à D6 restent à bâtir.
 
 ## 1. En bref
 
@@ -54,27 +55,34 @@ qu'il réexporte. Les paquets embarqués comptent pour le front qui les
 embarque : `b2b-ui`, `catalog-ui`, `storefront-layout` pour la boutique ;
 `b2b-ui`, `catalog-ui` pour le back-office.
 
-| Lu par                    | Fichiers | Destination                        |
-| ------------------------- | -------: | ---------------------------------- |
-| les deux fronts           |      112 | `shared/`                          |
-| la boutique seule         |       17 | `shop/`                            |
-| le back-office seul       |      201 | `backoffice/`                      |
-| aucun front (l'API seule) |       10 | rapatriés dans `apps/lfd-api` (D1) |
+| Lu par                                   | Fichiers | Destination   |
+| ---------------------------------------- | -------: | ------------- |
+| les deux fronts (ou leurs deux routes)   |      115 | `shared/`     |
+| la boutique seule (ou une de ses routes) |       18 | `shop/`       |
+| le back-office seul (ou une route admin) |      205 | `backoffice/` |
 
-Sur 340 fichiers `.ts` hors tests, `index.ts` (4 167 lignes) compris.
+Sur 338 fichiers `.ts` hors tests, `index.ts` (4 164 lignes) compris.
 
 Exemples, pour l'authentification : `account`, `feature-access`,
 `feature-access.levels` → `shared/` ; `login-method` → `shop/` ;
 `staff-access`, `customer-access`, `counter-account` → `backoffice/`.
 
-**Pourquoi pas un quatrième paquet « API seule »** : un contrat que personne ne
-lit de l'autre côté du fil n'est pas un contrat, c'est du code de l'API rangé
-ailleurs. Et l'API importe les trois paquets : les isoler n'éviterait aucun job.
-Les dix candidats (`billing-cycle`, `catalog-pricing`, `my-invoices-archive`,
-`order-alerts-query`, `order-packing`, `order-preflight`, `packing-bag-labels`,
-`pay-link`, `product-audience`, `weekly-clock`) sont **suspects** : plusieurs
-noms évoquaient une page de front (`my-invoices-archive`, `pay-link`). Le
-compilateur confirme : aucun front n'en importe un nom, par aucun chemin.
+**Un contrat qu'aucun front n'importe suit l'audience de sa route** (décidé par
+Hugo le 2026-12-06). Huit fichiers décrivent une route servie qu'un front
+appelle sans en importer le type, ou pas encore : `billing-cycle`,
+`order-alerts-query`, `order-packing`, `packing-bag-labels` (routes `admin/…`),
+`my-invoices-archive`, `order-preflight`, `pay-link` (routes du client),
+`product-audience` (une route de chaque côté). Les rapatrier dans l'API
+graverait l'écart. `dev-toolbox/contracts-split/route-audiences.json` les
+nomme, chacun avec sa route ; la porte `api-types` tient désormais que tout
+appel des fronts est typé par le contrat, et cette liste se videra à mesure
+que les fronts importeront leurs types.
+
+**Ce qui n'était pas un contrat est rentré dans l'API** (D1) : `weekly-clock`
+(l'heure murale de Paris, lue par les promotions, les suggestions et les
+commandes) vit dans `lafoliecoffee/shared/weekly-clock/` ; `catalog-pricing`
+(le couple prix + taux d'une ligne facturable, lu par le port de l'historique
+des prix) dans `lafoliecoffee/catalog/domain/`.
 
 ## 3. Les règles
 
@@ -102,15 +110,15 @@ Chaque lot est un commit (ou une courte série), vert seul, poussable seul.
 Aucun ne casse un contrat servi : ce sont des déplacements de code, pas de
 forme.
 
-| Lot    | Ce qu'il fait                                                                                                                                                                                                                                           | Rayon          |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| **D0** | Refaire la répartition au compilateur (`ts.createProgram` sur chaque front et ses paquets, symboles résolus jusqu'au fichier de déclaration). Écrire le résultat dans un fichier de répartition (à créer sous dev-toolbox/, lu par D5 et par la porte). | outil seul     |
-| **D1** | Rapatrier dans `apps/lfd-api` chaque fichier que seule l'API lit (couche `http/` ou `domain/` du bloc qui l'emploie). Un commit par bloc.                                                                                                               | API            |
-| **D2** | Créer `packages/contracts/` comme dossier : déplacer le paquet actuel dans `packages/contracts/shared/` (nom inchangé), ajouter `packages/contracts/*` aux globs de `pnpm-workspace.yaml`, repointer les chemins en dur (§ 5).                          | config, portes |
-| **D3** | Créer `shop/` et `backoffice/` **vides de code** : leur `index.ts` réexporte depuis `@lfd/contracts` les noms qui leur reviennent. Armer la porte `contracts-audiences` en mode compté (dette = imports des fronts encore sur le mauvais paquet).       | paquets neufs  |
-| **D4** | Basculer les imports : le back-office d'abord (201 fichiers, imports mécaniques), puis la boutique. La dette de la porte décroît jusqu'à zéro.                                                                                                          | fronts, API    |
-| **D5** | Déménager les fichiers : la source passe dans `shop/` ou `backoffice/`, le réexport s'inverse, `index.ts` de `shared/` perd les lignes qui partent. La porte passe en mode strict.                                                                      | paquets        |
-| **D6** | Mesurer sur la CI : un commit `backoffice/` seul ne lance plus `front-platform-*`. Passer ce plan en doc d'état.                                                                                                                                        | doc            |
+| Lot       | Ce qu'il fait                                                                                                                                                                                                                                           | Rayon          |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| **D0**    | Refaire la répartition au compilateur (`ts.createProgram` sur chaque front et ses paquets, symboles résolus jusqu'au fichier de déclaration). Écrire le résultat dans un fichier de répartition (à créer sous dev-toolbox/, lu par D5 et par la porte). | outil seul     |
+| **D1** ✅ | Ranger par sa route chaque contrat qu'aucun front n'importe ; rapatrier dans `apps/lfd-api` ce qui n'est pas un contrat (`weekly-clock`, `catalog-pricing`).                                                                                            | API            |
+| **D2**    | Créer `packages/contracts/` comme dossier : déplacer le paquet actuel dans `packages/contracts/shared/` (nom inchangé), ajouter `packages/contracts/*` aux globs de `pnpm-workspace.yaml`, repointer les chemins en dur (§ 5).                          | config, portes |
+| **D3**    | Créer `shop/` et `backoffice/` **vides de code** : leur `index.ts` réexporte depuis `@lfd/contracts` les noms qui leur reviennent. Armer la porte `contracts-audiences` en mode compté (dette = imports des fronts encore sur le mauvais paquet).       | paquets neufs  |
+| **D4**    | Basculer les imports : le back-office d'abord (201 fichiers, imports mécaniques), puis la boutique. La dette de la porte décroît jusqu'à zéro.                                                                                                          | fronts, API    |
+| **D5**    | Déménager les fichiers : la source passe dans `shop/` ou `backoffice/`, le réexport s'inverse, `index.ts` de `shared/` perd les lignes qui partent. La porte passe en mode strict.                                                                      | paquets        |
+| **D6**    | Mesurer sur la CI : un commit `backoffice/` seul ne lance plus `front-platform-*`. Passer ce plan en doc d'état.                                                                                                                                        | doc            |
 
 L'ordre D3 → D4 → D5 (réexporter, basculer, déménager) évite le grand soir :
 à chaque étape, l'ancien et le nouveau chemin d'import marchent tous les deux.

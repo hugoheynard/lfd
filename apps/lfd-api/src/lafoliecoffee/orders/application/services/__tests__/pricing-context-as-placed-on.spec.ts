@@ -1,11 +1,10 @@
-import type { CatalogPricing } from "@lfd/contracts";
-
 import { CanonicalPriceHistoryReader } from "../../../../catalog/domain/ports/canonical-price-history.reader.js";
 import { DatedPublicPriceUnsupportedError } from "../../../domain/errors/dated-public-price.error.js";
 import type { OrderContent } from "../order-content.js";
 import { loadedOrRefused, type PricingRequest } from "../pricing-context.service.js";
 import { pricingContextOf } from "./pricing-context.doubles.js";
 import { PRICED_AT } from "./shop-cart-quoting.doubles.js";
+import type { CatalogPricing } from "../../../../catalog/domain/catalog-pricing.js";
 
 /**
  * **La variante datée du chargement** (`le-pointage-et-les-rattrapages.md`) : le panier d'un complément constaté après coup se charge comme à la

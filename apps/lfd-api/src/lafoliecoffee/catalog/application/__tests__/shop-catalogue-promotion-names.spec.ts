@@ -1,4 +1,4 @@
-import type { CatalogPricing, ContentLocale, ShopItemView } from "@lfd/contracts";
+import type { ContentLocale, ShopItemView } from "@lfd/contracts";
 
 import { pickupsOpenToAll } from "../../../pickup-addresses/application/__tests__/pickup-address-doubles.js";
 import { GivenDeliveryAvailability } from "../../../delivery-availability/domain/ports/__tests__/delivery-availability-doubles.js";
@@ -38,6 +38,7 @@ import { ShopCatalogueOffers } from "../shop-catalogue-offers.js";
 import { ShopCataloguePricing } from "../shop-catalogue-pricing.service.js";
 import { catalogItem, InMemoryCatalogOperations } from "./sale-operations-doubles.js";
 import { GivenPricesPerKg } from "./price-per-kg-doubles.js";
+import type { CatalogPricing } from "../../domain/catalog-pricing.js";
 
 /**
  * **Le nom d'une baisse au rayon** (règle de Hugo, 2026-11-02) : celui de la

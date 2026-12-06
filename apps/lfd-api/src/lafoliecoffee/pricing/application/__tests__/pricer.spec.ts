@@ -47,7 +47,6 @@ import type { PriceRule, ScopedPriceFloor } from "../../domain/price-rule.js";
 import { DuplicateArticleError } from "../../domain/pricing-errors.js";
 import type { VolumeCommitment } from "../../domain/volume-commitment.js";
 import { CanonicalPriceHistoryReader } from "../../../catalog/domain/ports/canonical-price-history.reader.js";
-import type { CatalogPricing } from "@lfd/contracts";
 import type { VolumeLadder } from "../../domain/volume-ladder.js";
 import { EmptyLotError, type PricedLot } from "../priced-lot.js";
 import { NoCanonicalPriceAtError, Pricer } from "../pricer.js";
@@ -60,6 +59,7 @@ import {
 import { linePromotionSupply } from "../../../promotions/application/__tests__/promotion-supply.doubles.js";
 import { livePromotion } from "../../../promotions/domain/__tests__/live-promotion.fixture.js";
 import type { LivePromotion } from "../../../promotions/domain/live-promotion.js";
+import type { CatalogPricing } from "../../../catalog/domain/catalog-pricing.js";
 
 // ── L'instant, et les fenêtres ────────────────────────────────────────────
 //

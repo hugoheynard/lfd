@@ -1,7 +1,6 @@
 import { InMemoryOfferedOptionGroups } from "../../../../catalog/infrastructure/in-memory-offered-option-groups.js";
 import {
   DEFAULT_DELIVERY_AVAILABILITY,
-  type CatalogPricing,
   type CounterParticularOrderPayload,
   type PickupAddressView,
 } from "@lfd/contracts";
@@ -60,6 +59,7 @@ import { openPlanGate } from "./plan-doubles.js";
 import { RecordingDurable } from "./durable-doubles.js";
 import { UnboundedNegotiatedScope } from "../../services/__tests__/negotiated-scope.doubles.js";
 import { FixedZoneWindows } from "../../services/__tests__/zone-windows.doubles.js";
+import type { CatalogPricing } from "../../../../catalog/domain/catalog-pricing.js";
 
 /**
  * La scène de la commande d'un particulier notée au comptoir : le handler, son

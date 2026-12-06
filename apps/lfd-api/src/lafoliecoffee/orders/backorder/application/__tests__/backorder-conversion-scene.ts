@@ -3,7 +3,6 @@ import {
   DEFAULT_DELIVERY_AVAILABILITY,
   type AdminBackorderConvertPayload,
   type AdminBackorderQuotePayload,
-  type CatalogPricing,
   type DeliveryZoneView,
   type LateFeeAdjustment,
   type OrderCutoffView,
@@ -83,6 +82,7 @@ import { ConvertBackorderHandler } from "../commands/convert-backorder.handler.j
 import { QuoteBackorderHandler } from "../queries/quote-backorder.handler.js";
 import { InMemoryBackorders, FixedBackorderReplays } from "./backorder-conversion-doubles.js";
 import { FixedZoneWindows } from "../../../application/services/__tests__/zone-windows.doubles.js";
+import type { CatalogPricing } from "../../../../catalog/domain/catalog-pricing.js";
 
 /**
  * **La transformation d'un reliquat, sur la VRAIE composition** : les deux

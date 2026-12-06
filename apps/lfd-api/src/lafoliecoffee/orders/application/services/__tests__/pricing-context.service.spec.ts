@@ -1,5 +1,3 @@
-import type { CatalogPricing } from "@lfd/contracts";
-
 import { TechnicalError } from "../../../../../platform/shared/errors/app-error.js";
 import { Clock } from "../../../../../platform/time/clock.js";
 import { UnknownSkuError } from "../../../../catalog/domain/errors/unknown-sku.error.js";
@@ -13,6 +11,7 @@ import type { OrderContent } from "../order-content.js";
 import { loadedOrRefused, type PricingRequest } from "../pricing-context.service.js";
 import { CountedPoints, LABO, pricingContextOf, ZONE } from "./pricing-context.doubles.js";
 import { PRICED_AT } from "./shop-cart-quoting.doubles.js";
+import type { CatalogPricing } from "../../../../catalog/domain/catalog-pricing.js";
 
 /**
  * `PricingContext` — plan `documentation/pricing/centime-et-tva/le-prix-d-un-panier.md`,

@@ -20,6 +20,10 @@
     "audiences": ["shop"],
     "route": "POST /orders/preflight — route du client ; aucun front ne l'appelle encore"
   },
+  "packages/contracts/src/packing-bag-labels.ts": {
+    "audiences": ["backoffice"],
+    "route": "GET /admin/packing/:date/orders/:orderId/bag-labels — le colisage du back-office"
+  },
   "packages/contracts/src/pay-link.ts": {
     "audiences": ["shop"],
     "route": "POST /pay-links/view et /intent — appelées par pay-link.gateway.ts de la boutique"

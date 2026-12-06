@@ -5,7 +5,7 @@ import { shelfPromotionOffers } from "../../../../promotions/application/__tests
 import { FixedLineClassifications } from "../../../../orders/domain/ports/__tests__/line-classification-doubles.js";
 import { pickupsOpenToAll } from "../../../../pickup-addresses/application/__tests__/pickup-address-doubles.js";
 import { GivenDeliveryAvailability } from "../../../../delivery-availability/domain/ports/__tests__/delivery-availability-doubles.js";
-import type { CatalogPricing, OrderCutoffView } from "@lfd/contracts";
+import type { OrderCutoffView } from "@lfd/contracts";
 
 import {
   FixedStopwatch,
@@ -39,6 +39,7 @@ import { CatalogViewers } from "../../catalog-viewers.service.js";
 import { InMemoryServedCompanies } from "../../../infrastructure/in-memory-served-companies.js";
 import { viewerAudience, type CatalogViewer } from "../../../domain/catalog-viewer.js";
 import { noLinePromotionSupply } from "../../../../promotions/application/__tests__/promotion-supply.doubles.js";
+import type { CatalogPricing } from "../../../domain/catalog-pricing.js";
 
 /**
  * La vitrine sans jeton, publique ou pro (2026-10-19) — montée sur la VRAIE

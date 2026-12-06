@@ -1,5 +1,4 @@
 import {
-  clockRangeCovers,
   STAFF_SUGGESTION_WEEKDAYS,
   type StaffSuggestionConditions,
   type StaffSuggestionPlacement,
@@ -14,6 +13,7 @@ import {
   SuggestionCartConditionPlacementError,
   SuggestionHoursReversedError,
 } from "../errors/suggestion-condition-errors.js";
+import { clockRangeCovers } from "../../../shared/weekly-clock/weekly-clock.js";
 
 /** Le plus haut seuil de panier admis : 10 000 €, au-delà c'est une faute de frappe. */
 export const MAX_SUGGESTION_CART_THRESHOLD_CENTS = 1_000_000;

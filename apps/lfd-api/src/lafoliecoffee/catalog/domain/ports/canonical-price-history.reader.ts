@@ -1,4 +1,4 @@
-import type { CatalogPricing } from "@lfd/contracts";
+import type { CatalogPricing } from "../catalog-pricing.js";
 
 /**
  * Port de **lecture** de l'historique du tarif canonique.

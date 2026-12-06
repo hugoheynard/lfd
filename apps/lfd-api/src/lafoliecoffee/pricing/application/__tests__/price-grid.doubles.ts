@@ -1,5 +1,3 @@
-import type { CatalogPricing } from "@lfd/contracts";
-
 import {
   FixedStopwatch,
   RecordingTimings,
@@ -39,6 +37,7 @@ import { PriceGridPromotions } from "../price-grid-promotions.js";
 import { Pricer } from "../pricer.js";
 import { PricingMaterialsLoader } from "../pricing-materials.loader.js";
 import { ownPricingParties } from "./pricing-parties.doubles.js";
+import type { CatalogPricing } from "../../../catalog/domain/catalog-pricing.js";
 
 /**
  * **Les doublés de la grille de prix** — chacun hérite du port qu'il joue.

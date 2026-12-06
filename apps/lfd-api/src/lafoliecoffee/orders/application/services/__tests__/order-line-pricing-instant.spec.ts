@@ -1,5 +1,4 @@
 import { InMemoryOfferedOptionGroups } from "../../../../catalog/infrastructure/in-memory-offered-option-groups.js";
-import type { CatalogPricing } from "@lfd/contracts";
 
 import { Clock } from "../../../../../platform/time/clock.js";
 import {
@@ -18,6 +17,7 @@ import { DatedPublicPriceUnsupportedError } from "../../../domain/errors/dated-p
 import { OrderLinePricing } from "../order-line-pricing.service.js";
 import { catalogItem, PRICED_AT } from "./shop-cart-quoting.doubles.js";
 import { UnboundedNegotiatedScope } from "./negotiated-scope.doubles.js";
+import type { CatalogPricing } from "../../../../catalog/domain/catalog-pricing.js";
 
 /**
  * **L'instant d'une lecture « maintenant »**, hors requête.

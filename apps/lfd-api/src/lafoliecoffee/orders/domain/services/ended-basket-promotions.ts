@@ -1,5 +1,3 @@
-import { weeklyMomentOf } from "@lfd/contracts";
-
 import type { AdmittedPromotion } from "../../../promotions/domain/live-promotion.js";
 import { weeklyHoursOf } from "../../../promotions/domain/promotion-condition.js";
 import type { ServedPromotionLabel } from "../../../promotions/domain/promotion-labels.js";
@@ -9,6 +7,7 @@ import {
 } from "../../../promotions/domain/promotion-weekly-hours.js";
 import type { OrderLineClassification } from "../ports/order-line-classification.reader.js";
 import { chooseBasketPromotion, type BasketLine } from "./basket-promotion-choice.js";
+import { weeklyMomentOf } from "../../../shared/weekly-clock/weekly-clock.js";
 
 /** Une remise à heures qui a pris fin aujourd'hui, et l'heure de sa fin (`HH:MM`). */
 export interface EndedBasketPromotion {
