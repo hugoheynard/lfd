@@ -53,8 +53,8 @@ model ProductionDay {
   /// effacé, les clients peuvent de nouveau commander pour ce jour. L'auteur
   /// est l'id de la fiche staff. `null` tous les deux = jamais rouverte ; le
   /// journal (`production_day.reopened`) garde chacune.
-  reopenedAt DateTime? @map("reopened_at")
-  reopenedBy String?   @map("reopened_by")
+  reopenedAt     DateTime? @map("reopened_at")
+  reopenedBy     String?   @map("reopened_by")
   /// L'instant de l'arrêt que la dernière réouverture a défait. Le commerce a
   /// confirmé les commandes de cet arrêt à cet instant précis ; le nouvel
   /// arrêt le lit pour refuser de passer tant qu'il ne les a pas remises en
@@ -179,6 +179,12 @@ model ProductionOrder {
   /// commande figée avant la colonne. Une correction après l'arrêt ne la
   /// change pas — elle ne change pas la fabrication.
   externalOrderNumber String?  @map("external_order_number")
+  /// La RÉCUPÉRATION DE CONTENANT de l'adresse livrée, figée à l'arrêt avec
+  /// le reste du bon (décidé par Hugo le 2026-12-06) : `HH:mm`, et `same_day`
+  /// ou `next_day`. Les deux ensemble ou aucun (CHECK). `null` : retrait, sans
+  /// contenant, ou commande figée avant la colonne. Imprimée en fin de dossier.
+  cratePickupTime     String?  @map("crate_pickup_time") @db.VarChar(5)
+  cratePickupDay      String?  @map("crate_pickup_day") @db.VarChar(16)
 
   /// Le COLISAGE, tel que le fournil le constate. `null` = pas encore fermé.
   ///
@@ -895,6 +901,7 @@ model ProductionDossierCopySettings {
   deliveryNotes    Int      @default(2) @map("delivery_notes") @db.SmallInt
   resupplies       Int      @default(1) @db.SmallInt
   functionSheets   Int      @default(1) @map("function_sheets") @db.SmallInt
+  crates           Int      @default(1) @db.SmallInt
   updatedAt        DateTime @map("updated_at") @db.Timestamptz(6)
   /// Qui l'a posé : l'id de fiche survit à tout, le nom est un instantané.
   updatedByStaffId String   @map("updated_by_staff_id")

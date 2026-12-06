@@ -58,6 +58,7 @@
   "packages/contracts/backoffice/src/delivery-address-suggestions.ts": "backoffice",
   "packages/contracts/backoffice/src/delivery-availability.ts": "backoffice",
   "packages/contracts/backoffice/src/delivery-bins.ts": "backoffice",
+  "packages/contracts/backoffice/src/delivery-crate.ts": "backoffice",
   "packages/contracts/backoffice/src/delivery-day-readiness.ts": "backoffice",
   "packages/contracts/backoffice/src/delivery-doorstep-rule.ts": "backoffice",
   "packages/contracts/backoffice/src/delivery-driver-notice.ts": "backoffice",

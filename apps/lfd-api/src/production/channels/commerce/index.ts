@@ -19,6 +19,7 @@ export {
   type Clientele,
   DayOrdersReader,
   type OrderSheetDetails,
+  type SheetCrate,
   type ProducibleLine,
   type ProductionLineOption,
   type ProducibleOrder,

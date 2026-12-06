@@ -70,6 +70,7 @@ export const SPECIMEN_ORDER: ProductionOrderSnapshot = {
     note: "",
     recurring: false,
     externalOrderNumber: "PO-EXEMPLE-0778",
+    crate: null,
   },
 };
 

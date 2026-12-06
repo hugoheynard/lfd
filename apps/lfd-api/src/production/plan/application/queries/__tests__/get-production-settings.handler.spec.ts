@@ -51,6 +51,7 @@ describe("GetProductionSettingsHandler", () => {
         deliveryNotes: 2,
         resupplies: 1,
         functionSheets: 1,
+        crates: 1,
       },
     });
   });
@@ -80,6 +81,7 @@ describe("GetProductionSettingsHandler", () => {
         deliveryNotes: 2,
         resupplies: 1,
         functionSheets: 1,
+        crates: 1,
       },
     });
   });

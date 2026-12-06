@@ -185,6 +185,7 @@ const DOSSIER_COPY_PARTS: readonly (readonly [string, string])[] = [
   ['deliveryNotes', 'BL'],
   ['resupplies', 'fiches de réassort'],
   ['functionSheets', 'fiches de fonction'],
+  ['crates', 'récupération de contenant'],
 ];
 
 /** « BL ×3, fiches de commande ×2 » — seules les parties à plus d'un exemplaire. */

@@ -10,6 +10,8 @@ import { drawDossierCover } from "./day-dossier-cover-pdf.js";
 import { drawOrder, lotBanner } from "./day-dossier-order-sheet-pdf.js";
 import { drawRecapGroup } from "./day-dossier-recap-pdf.js";
 import { drawResupplySheet } from "./day-dossier-resupplies-pdf.js";
+import { cratePickupsOf } from "./day-dossier-crates.js";
+import { drawCratePickups } from "./day-dossier-crates-pdf.js";
 import {
   FUNCTION_SHEET_BAND,
   type PreparedEventSheets,
@@ -163,6 +165,19 @@ export async function renderDayDossierPdf(
           pages,
           print.functionSheets ?? [],
           copies("functionSheets"),
+        );
+      }
+      // La dernière partie : la récupération de contenant (Hugo, 2026-12-06).
+      // Sans contenant à récupérer, aucune page : un lot ordinaire n'en a pas.
+      const pickups = cratePickupsOf(stamp.serviceDay, dossier.sheets);
+      const crateCopies = pickups.length === 0 ? 0 : copies("crates");
+      for (let copy = 0; copy < crateCopies; copy += 1) {
+        drawCratePickups(
+          doc,
+          pickups,
+          pages.open("Récupération de contenant"),
+          lotBanner(stamp),
+          room,
         );
       }
       // Une impression provisoire n'a pas de bandeau : son tampon le remplace.
@@ -354,7 +369,7 @@ export function drawRecapWithCalendars(
  * inatteignables les dossiers rangés des journées sans version (§ 1.10). Une
  * impression provisoire n'est pas archivée ici : elle ne la fait pas monter.
  */
-export const DOSSIER_LAYOUT_VERSION = "v16";
+export const DOSSIER_LAYOUT_VERSION = "v17";
 
 /** Le tirage dans le nom : l'arrêt, puis le dernier retirage s'il y en a un. */
 function printRunStamp(closedAt: Date, retakenAt: Date | null): string {

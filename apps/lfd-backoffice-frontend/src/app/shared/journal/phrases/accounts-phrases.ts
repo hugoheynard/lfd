@@ -38,7 +38,7 @@ import {
 } from '../values/accounts-values';
 import { PICKUP_POINT } from './orders-phrases';
 import { labelIn } from '../values';
-import { DOORSTEP_RULE } from '../values/orders-values';
+import { CRATE_PICKUP_DAY, DOORSTEP_RULE } from '../values/orders-values';
 
 /**
  * **Les comptes et les paniers** — une société, les personnes qui y entrent,
@@ -477,19 +477,18 @@ const deliveryProcedureEdited: Phrase = (fact) =>
  * l'adresse à Paris (75011) du client « X » » — ou l'a retirée.
  */
 const deliveryCrateSet: Phrase = (fact) => {
-  const crate = fact.payload['crate'];
-  const moment =
-    crate !== null && typeof crate === 'object' && 'pickupTime' in crate && 'pickupDay' in crate
-      ? `${String(crate.pickupTime)}, ${crate.pickupDay === 'next_day' ? 'le lendemain' : 'le jour même'}`
-      : null;
+  const crate = recordOf(fact.payload['crate']);
+  const time = crate?.['pickupTime'];
   return byActor(
     fact,
     [
-      text(
-        moment === null
-          ? 'a retiré la récupération de contenant '
-          : `a réglé la récupération de contenant à ${moment}, `,
-      ),
+      ...(typeof time === 'string'
+        ? [
+            text(`a réglé la récupération de contenant à ${time}, `),
+            valueIn(CRATE_PICKUP_DAY, crate?.['pickupDay'], { inSentence: true }),
+            text(', '),
+          ]
+        : [text('a retiré la récupération de contenant ')]),
       ...deliveryAddress(fact.payload, true),
       text(' '),
       ...client(fact, 'of'),

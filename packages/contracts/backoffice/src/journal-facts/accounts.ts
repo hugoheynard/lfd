@@ -8,7 +8,7 @@ import {
   SUB_ACCOUNT_OFF_MENU_DISPLAYS,
 } from "@lfd/contracts";
 import { DOORSTEP_RULES } from "../delivery-doorstep-rule.js";
-import { CRATE_PICKUP_DAYS, CRATE_PICKUP_TIME_PATTERN } from "../delivery-crate.js";
+import { CRATE_PICKUP_DAYS } from "../delivery-crate.js";
 import { ADDRESS_POINT_KINDS } from "../delivery-address-suggestions.js";
 import { companyMemberRoleSchema } from "@lfd/contracts";
 import { fulfillmentMethodSchema } from "@lfd/contracts";
@@ -442,7 +442,7 @@ export const ACCOUNTS_AND_CARTS_FACTS = {
       address: deliveryAddress(),
       crate: z
         .object({
-          pickupTime: z.string().regex(CRATE_PICKUP_TIME_PATTERN),
+          pickupTime: z.string(),
           pickupDay: z.enum(CRATE_PICKUP_DAYS),
         })
         .nullable(),

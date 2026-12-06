@@ -62,7 +62,7 @@ describe('DossierWhole', () => {
     expect(await whole.pdf('2026-11-29')).toBe(PROVISIONAL);
     expect(calls.drawn).toEqual([
       {
-        parts: ['cover', 'recap', 'calendar', 'orders', 'deliveryNotes', 'resupplies'],
+        parts: ['cover', 'recap', 'calendar', 'orders', 'deliveryNotes', 'resupplies', 'crates'],
         groups: 'all',
         orders: { kind: 'all' },
       },

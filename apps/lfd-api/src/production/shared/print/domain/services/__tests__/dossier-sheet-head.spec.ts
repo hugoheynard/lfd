@@ -15,6 +15,7 @@ const DETAILS: OrderSheetDetails = {
   note: "Sonner deux fois",
   recurring: true,
   externalOrderNumber: null,
+  crate: null,
 };
 
 function order(overrides: Partial<ProductionOrderSnapshot> = {}): ProductionOrderSnapshot {

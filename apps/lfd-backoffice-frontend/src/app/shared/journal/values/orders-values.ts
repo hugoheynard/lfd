@@ -83,6 +83,12 @@ export const DOORSTEP_RULE = domain('décision réglée d’avance à la porte',
   bring_back: 'Rapporter',
 });
 
+/** Le jour de la récupération de contenant (`company.delivery_crate_set`, 2026-12-06). */
+export const CRATE_PICKUP_DAY = domain('jour de récupération du contenant', {
+  same_day: 'le jour même',
+  next_day: 'le lendemain',
+});
+
 /**
  * La portée de la remise d'un point de retrait (`pickup_address.*`, `promotions.md`, § 2.17, 2026-10-22).
  */
@@ -374,6 +380,7 @@ export const ORDERS_VALUES: ValueFamily = {
     TRANSFER_FROZEN_STATE,
     STOP_DECISION_SOURCE,
     DOORSTEP_RULE,
+    CRATE_PICKUP_DAY,
     PICKUP_DISCOUNT_SCOPE,
     ADDRESS_POINT_KIND,
     BIN_LOAD_VIA,

@@ -81,6 +81,17 @@ export interface SheetContact {
 }
 
 /**
+ * **La récupération de contenant** de l'adresse livrée, figée à l'arrêt
+ * (décidé par Hugo le 2026-12-06) : le contenant laissé se récupère à
+ * `pickupTime` (`HH:mm`), le jour de la journée ou le lendemain. Une
+ * consigne imprimée en fin de dossier, rien de plus.
+ */
+export interface SheetCrate {
+  readonly pickupTime: string;
+  readonly pickupDay: "same_day" | "next_day";
+}
+
+/**
  * **Ce que le bon de commande imprime, au-delà de l'étiquette** — figé à
  * l'arrêt pour que le dossier envoyé soit le même papier que l'impression de
  * l'écran (plan `documentation/fournil/dossier-prod-du-jour.md`, E1b,
@@ -119,6 +130,11 @@ export interface OrderSheetDetails {
    * fabrication (`reference-de-commande-du-client.md`, § 4).
    */
   readonly externalOrderNumber: string | null;
+  /**
+   * La récupération de contenant de l'adresse livrée ; `null` en retrait,
+   * sans contenant, ou commande figée avant la colonne.
+   */
+  readonly crate: SheetCrate | null;
 }
 
 /**

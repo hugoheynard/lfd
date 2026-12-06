@@ -16,6 +16,7 @@ export const DOSSIER_PART_LABELS: readonly {
   { part: 'deliveryNotes', label: 'BL' },
   { part: 'resupplies', label: 'Fiches de réassort' },
   { part: 'functionSheets', label: 'Fiches de fonction' },
+  { part: 'crates', label: 'Récupération de contenant' },
 ];
 
 /**
@@ -30,6 +31,7 @@ export const FALLBACK_COPIES: ProductionDossierCopyCounts = {
   deliveryNotes: 2,
   resupplies: 1,
   functionSheets: 1,
+  crates: 1,
 };
 
 /** Un nombre d'exemplaires que le serveur admet : un entier de 1 au plafond. */

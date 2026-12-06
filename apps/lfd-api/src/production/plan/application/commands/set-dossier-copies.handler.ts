@@ -7,6 +7,7 @@ import { StaffAuthorDirectory } from "../../../../staff/directory/domain/staff-a
 import { DossierCopySettings } from "../../domain/entities/dossier-copy-settings.js";
 import { DossierCopySettingsUpdatedEvent } from "../../domain/events/dossier-copy-settings.events.js";
 import { DossierCopySettingsReader } from "../../domain/ports/dossier-copy-settings.reader.js";
+import { DEFAULT_DOSSIER_COPIES } from "../../domain/services/day-dossier-selection.js";
 import { DossierCopySettingsRepository } from "../../domain/ports/dossier-copy-settings.repository.js";
 import { SetDossierCopiesCommand } from "./set-dossier-copies.command.js";
 
@@ -28,9 +29,15 @@ export class SetDossierCopiesHandler implements ICommandHandler<SetDossierCopies
   ) {}
 
   async execute(command: SetDossierCopiesCommand): Promise<void> {
-    const next = DossierCopySettings.of(command.copies);
+    const { copies } = command;
+    // Jugée AVANT toute lecture, avec le défaut à la place d'un nombre absent.
+    DossierCopySettings.of({ ...copies, crates: copies.crates ?? DEFAULT_DOSSIER_COPIES.crates });
     await this.uow.run(async () => {
       const previous = (await this.reader.current()) ?? DossierCopySettings.defaults();
+      const next = DossierCopySettings.of({
+        ...copies,
+        crates: copies.crates ?? previous.copies.crates,
+      });
       if (previous.equals(next)) {
         return;
       }

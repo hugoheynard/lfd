@@ -10,10 +10,18 @@ import type { ProductionGrouping } from "./production-settings.js";
  * - `orders` : la fiche de chaque commande ;
  * - `deliveryNotes` : le BL de transport derrière elle ;
  * - `resupplies` : la fiche de chaque réassort ;
- * - `functionSheets` : les fiches de fonction des événements du jour, à la fin.
+ * - `functionSheets` : les fiches de fonction des événements du jour ;
+ * - `crates` : la récupération de contenant, la dernière page.
  */
 export type ProductionDossierPart =
-  "cover" | "recap" | "calendar" | "orders" | "deliveryNotes" | "resupplies" | "functionSheets";
+  | "cover"
+  | "recap"
+  | "calendar"
+  | "orders"
+  | "deliveryNotes"
+  | "resupplies"
+  | "functionSheets"
+  | "crates";
 
 /**
  * **Le nombre d'exemplaires de chaque partie** : chaque document de la partie

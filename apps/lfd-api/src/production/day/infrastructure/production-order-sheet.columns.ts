@@ -1,4 +1,8 @@
-import type { Clientele, OrderSheetDetails } from "../../channels/commerce/day-orders.reader.js";
+import type {
+  Clientele,
+  OrderSheetDetails,
+  SheetCrate,
+} from "../../channels/commerce/day-orders.reader.js";
 
 /**
  * **Le bon figé à l'arrêt, colonne par colonne** (E1b, 2026-10-06) — les deux
@@ -25,6 +29,8 @@ export const SHEET_COLUMNS = {
   note: true,
   recurring: true,
   externalOrderNumber: true,
+  cratePickupTime: true,
+  cratePickupDay: true,
 } as const;
 
 /** Les colonnes telles que la base les rend — toutes nullables. */
@@ -45,6 +51,8 @@ export interface SheetRow {
   readonly note: string | null;
   readonly recurring: boolean | null;
   readonly externalOrderNumber: string | null;
+  readonly cratePickupTime: string | null;
+  readonly cratePickupDay: string | null;
 }
 
 /** Ligne → bloc du domaine ; `null` pour une commande figée avant le lot. */
@@ -79,6 +87,7 @@ export function sheetDetailsOf(row: SheetRow): OrderSheetDetails | null {
     note: row.note ?? "",
     recurring: row.recurring ?? false,
     externalOrderNumber: row.externalOrderNumber,
+    crate: crateOf(row.cratePickupTime, row.cratePickupDay),
   };
 }
 
@@ -101,6 +110,8 @@ export function sheetRowOf(details: OrderSheetDetails | null): SheetRow {
     note: details?.note ?? null,
     recurring: details?.recurring ?? null,
     externalOrderNumber: details?.externalOrderNumber ?? null,
+    cratePickupTime: details?.crate?.pickupTime ?? null,
+    cratePickupDay: details?.crate?.pickupDay ?? null,
   };
 }
 
@@ -110,4 +121,15 @@ export function sheetRowOf(details: OrderSheetDetails | null): SheetRow {
  */
 export function clienteleOf(value: string | null): Clientele | null {
   return value === "pro" || value === "public" ? value : null;
+}
+
+/**
+ * Les deux colonnes de la récupération de contenant, ensemble ou rien (un
+ * CHECK le tient en base, comme les deux valeurs du jour).
+ */
+function crateOf(time: string | null, day: string | null): SheetCrate | null {
+  if (time === null || day === null) {
+    return null;
+  }
+  return { pickupTime: time, pickupDay: day === "next_day" ? "next_day" : "same_day" };
 }

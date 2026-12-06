@@ -59,7 +59,7 @@ export class DossierCopiesCard {
   protected readonly busy = signal(false);
   protected readonly refusal = signal<string | null>(null);
 
-  /** Les sept nombres valides, ou `null` : un champ vide ou hors de 1 à 5. */
+  /** Les huit nombres valides, ou `null` : un champ vide ou hors de 1 à 5. */
   private readonly valid = computed(() => countsOf(this.draft()));
 
   protected readonly dirty = computed(() =>
@@ -93,9 +93,10 @@ export class DossierCopiesCard {
   }
 }
 
-/** Les sept nombres, ou `null` dès qu'un champ est vide ou hors de 1 à 5. */
+/** Les huit nombres, ou `null` dès qu'un champ est vide ou hors de 1 à 5. */
 function countsOf(draft: CopyDraft): ProductionDossierCopyCounts | null {
-  const { cover, recap, calendar, orders, deliveryNotes, resupplies, functionSheets } = draft;
+  const { cover, recap, calendar, orders, deliveryNotes, resupplies, functionSheets, crates } =
+    draft;
   if (
     isCopyCount(cover) &&
     isCopyCount(recap) &&
@@ -103,9 +104,10 @@ function countsOf(draft: CopyDraft): ProductionDossierCopyCounts | null {
     isCopyCount(orders) &&
     isCopyCount(deliveryNotes) &&
     isCopyCount(resupplies) &&
-    isCopyCount(functionSheets)
+    isCopyCount(functionSheets) &&
+    isCopyCount(crates)
   ) {
-    return { cover, recap, calendar, orders, deliveryNotes, resupplies, functionSheets };
+    return { cover, recap, calendar, orders, deliveryNotes, resupplies, functionSheets, crates };
   }
   return null;
 }

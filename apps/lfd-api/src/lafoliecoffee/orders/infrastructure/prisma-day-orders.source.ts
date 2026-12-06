@@ -3,7 +3,11 @@ import { Injectable } from "@nestjs/common";
 
 import type { Prisma } from "../../../platform/database/client/client.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
-import type { OrderSheetDetails, ServiceDay } from "../../../production/channels/commerce/index.js";
+import type {
+  OrderSheetDetails,
+  ServiceDay,
+  SheetCrate,
+} from "../../../production/channels/commerce/index.js";
 import { DayOrdersSource, type SourcedDayOrder } from "../domain/ports/day-orders.source.js";
 import { contactOf, pickupLabelOf } from "./atelier-sheet-parts.js";
 import { fulfillmentOf } from "./order-fulfillment.parse.js";
@@ -80,6 +84,8 @@ export const DAY_ORDER_SELECT = {
   deliveryAddressSnapshot: true,
   note: true,
   externalOrderNumber: true,
+  // La récupération de contenant, lue sur l'adresse livrée et figée au bon.
+  deliveryAddress: { select: { cratePickupTime: true, cratePickupDay: true } },
   fromSubscriptionId: true,
   placedByStaffId: true,
   clientele: true,
@@ -204,6 +210,10 @@ interface SheetSource {
   readonly deliveryAddressSnapshot: unknown;
   readonly note: string;
   readonly externalOrderNumber: string | null;
+  readonly deliveryAddress: {
+    readonly cratePickupTime: string | null;
+    readonly cratePickupDay: string | null;
+  } | null;
   readonly fromSubscriptionId: string | null;
   readonly placedByStaffId: string | null;
   readonly company:
@@ -254,7 +264,18 @@ function sheetDetailsOf(row: SheetSource): OrderSheetDetails {
     note: row.note,
     recurring: row.placedByStaffId === null && row.fromSubscriptionId !== null,
     externalOrderNumber: row.externalOrderNumber,
+    crate: row.fulfillmentMethod === "delivery" ? crateOf(row.deliveryAddress) : null,
   };
+}
+
+/** Les deux colonnes de l'adresse, ensemble ou rien (CHECK `addresses_crate_pickup_pair`). */
+function crateOf(address: SheetSource["deliveryAddress"]): SheetCrate | null {
+  const time = address?.cratePickupTime ?? null;
+  const day = address?.cratePickupDay ?? null;
+  if (time === null || day === null) {
+    return null;
+  }
+  return { pickupTime: time, pickupDay: day === "next_day" ? "next_day" : "same_day" };
 }
 
 /** La raison sociale — ou la personne, sur une commande sans société (`customerLabelOf`). */

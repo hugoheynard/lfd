@@ -87,6 +87,7 @@ describe("renderDayDossierPdf — le bon figé à l'arrêt (E1b)", () => {
         note: "Sonner deux fois",
         recurring: true,
         externalOrderNumber: null,
+        crate: null,
       },
     };
     const pages = pdfPages(
@@ -150,6 +151,7 @@ describe("renderDayDossierPdf — la référence de commande du client (§ 4)", 
         note: "",
         recurring: false,
         externalOrderNumber,
+        crate: null,
       },
     };
   }
@@ -343,7 +345,7 @@ describe("renderDayDossierPdf", () => {
 describe("dayDossierPdfKey — la version de mise en page", () => {
   it("n'est plus la clé d'avant E1b : un dossier archivé à l'ancien papier n'est jamais resservi", () => {
     expect(dayDossierPdfKey(DAY, CLOSED, null)).not.toBe(`${DAY}/dossier-du-jour.pdf`);
-    expect(dayDossierPdfKey(DAY, CLOSED, RETAKEN)).toContain("-v16-arret-");
+    expect(dayDossierPdfKey(DAY, CLOSED, RETAKEN)).toContain("-v17-arret-");
   });
 });
 
@@ -351,7 +353,7 @@ describe("dayDossierPdfKey", () => {
   it("une clé pour la clôture, une autre par retirage : le complément n'écrase pas l'original", () => {
     const original = dayDossierPdfKey(DAY, CLOSED, null);
     const completed = dayDossierPdfKey(DAY, CLOSED, RETAKEN);
-    expect(original).toBe(`${DAY}/dossier-du-jour-v16-arret-2026-10-07T18-00-00-000Z.pdf`);
+    expect(original).toBe(`${DAY}/dossier-du-jour-v17-arret-2026-10-07T18-00-00-000Z.pdf`);
     expect(completed).not.toBe(original);
     expect(completed.startsWith(`${DAY}/`)).toBe(true);
   });

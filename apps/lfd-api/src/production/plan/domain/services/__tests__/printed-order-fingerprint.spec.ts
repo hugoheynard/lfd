@@ -33,6 +33,7 @@ const SHEET = {
   note: "Sonner deux fois",
   recurring: false,
   externalOrderNumber: null,
+  crate: null,
 };
 
 /**

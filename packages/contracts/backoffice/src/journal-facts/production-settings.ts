@@ -21,6 +21,8 @@ const dossierCopies = () =>
     deliveryNotes: count(),
     resupplies: count(),
     functionSheets: count(),
+    // Absent des faits écrits avant la partie « récupération de contenant ».
+    crates: count().optional(),
   });
 
 const closeSettings = () =>

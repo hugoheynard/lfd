@@ -21,10 +21,10 @@ describe("dayDossierPdfKey — par version", () => {
 
   it("une journée sans version garde la clé par tirage d'avant, que les papiers rangés gardent", () => {
     expect(dayDossierPdfKey(DAY, CLOSED, null, null)).toBe(
-      `${DAY}/dossier-du-jour-v16-arret-2026-11-27T18-00-00-000Z.pdf`,
+      `${DAY}/dossier-du-jour-v17-arret-2026-11-27T18-00-00-000Z.pdf`,
     );
     expect(dayDossierPdfKey(DAY, CLOSED, RETAKEN, null)).toBe(
-      `${DAY}/dossier-du-jour-v16-arret-2026-11-27T18-00-00-000Z-retirage-2026-11-27T19-10-00-000Z.pdf`,
+      `${DAY}/dossier-du-jour-v17-arret-2026-11-27T18-00-00-000Z-retirage-2026-11-27T19-10-00-000Z.pdf`,
     );
   });
 });

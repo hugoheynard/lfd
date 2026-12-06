@@ -28,6 +28,7 @@ const DETAILS: OrderSheetDetails = {
   note: "",
   recurring: false,
   externalOrderNumber: null,
+  crate: null,
 };
 
 function order(externalOrderNumber: string | null): ProductionOrderSnapshot {

@@ -57,6 +57,8 @@ export interface ProductionDossierCopyCounts {
   readonly deliveryNotes: number;
   readonly resupplies: number;
   readonly functionSheets: number;
+  /** La récupération de contenant, la dernière page. */
+  readonly crates: number;
 }
 
 /**
@@ -183,6 +185,9 @@ export const productionDossierCopiesPayloadSchema = z
     deliveryNotes: copyCount,
     resupplies: copyCount,
     functionSheets: copyCount,
+    // Facultatif : un écran servi avant la partie ne l'envoie pas, et garde
+    // alors le nombre enregistré.
+    crates: copyCount.optional(),
   })
   .strict();
 export type ProductionDossierCopiesPayload = z.infer<typeof productionDossierCopiesPayloadSchema>;

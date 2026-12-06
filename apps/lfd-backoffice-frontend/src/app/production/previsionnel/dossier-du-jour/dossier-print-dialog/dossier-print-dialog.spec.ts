@@ -164,7 +164,7 @@ describe('DossierPrintDialog — avant l’arrêt', () => {
     await settle();
 
     expect(api.draws[0]?.payload).toEqual({
-      parts: ['cover', 'recap', 'calendar', 'orders', 'deliveryNotes', 'resupplies'],
+      parts: ['cover', 'recap', 'calendar', 'orders', 'deliveryNotes', 'resupplies', 'crates'],
       groups: 'all',
       orders: { kind: 'all' },
     });
@@ -234,6 +234,7 @@ describe('DossierPrintDialog — avant l’arrêt', () => {
       'Fiches de commande',
       'BL',
       'Fiches de réassort',
+      'Récupération de contenant',
     ]) {
       checkbox(el(), label).click();
     }
@@ -444,7 +445,7 @@ describe('DossierPrintDialog — après l’arrêt', () => {
     await settle();
 
     expect(api.frozen[0]).toEqual({
-      parts: ['recap', 'calendar', 'orders', 'deliveryNotes', 'resupplies'],
+      parts: ['recap', 'calendar', 'orders', 'deliveryNotes', 'resupplies', 'crates'],
       groups: ['Pains'],
     });
   });
@@ -512,6 +513,7 @@ describe('DossierPrintDialog — les exemplaires de la maison', () => {
     deliveryNotes: 3,
     resupplies: 1,
     functionSheets: 1,
+    crates: 1,
   };
   const ARRESTED_HOUSE: ProductionPrintOptionsView = {
     ...OPEN_DAY,

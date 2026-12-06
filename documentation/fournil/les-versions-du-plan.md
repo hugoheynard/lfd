@@ -393,7 +393,7 @@ commerce.
 - **Nom d'auteur vide pour l'équipe** sur une révision ou un retrait : le
   commerce ne connaît pas le nom de son staff, `recorded_by_name` est nul ;
   l'écran le relit dans l'annuaire du jour, et dit « l'équipe » à défaut.
-- **La clé du dossier contient `DOSSIER_LAYOUT_VERSION`** (`v16`), dans la
+- **La clé du dossier contient `DOSSIER_LAYOUT_VERSION`** (`v17`), dans la
   clé par version comme dans la clé par tirage : le jour où la mise en page
   monte, les dossiers déjà rangés se diront « non rangé » et les journées
   sans version perdront les leurs. Il faudra figer la constante pour les

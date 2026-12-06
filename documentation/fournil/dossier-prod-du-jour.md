@@ -21,10 +21,10 @@ On n'imprime pas depuis le navigateur : le papier est toujours le PDF du
 serveur.
 
 Le PDF serveur ne bouge plus une fois tiré : il est archivé
-(`<jour>/dossier-du-jour-v16.pdf`, `DOSSIER_LAYOUT_VERSION` dans
+(`<jour>/dossier-du-jour-v17.pdf`, `DOSSIER_LAYOUT_VERSION` dans
 `day-dossier-pdf.ts`). Après un retirage qui ajoute des commandes, un second
 dossier « complété » est archivé à côté
-(`<jour>/dossier-du-jour-v16-retirage-<instant>.pdf`) ; l'original reste. Le
+(`<jour>/dossier-du-jour-v17-retirage-<instant>.pdf`) ; l'original reste. Le
 dossier ne porte **aucun prix ni total en euros** : le fournil fabrique, il ne
 facture pas.
 
@@ -48,7 +48,8 @@ flowchart LR
 Le bouton « Imprimer le dossier » ouvre une **fenêtre**. On y choisit :
 
 - les **parties** : couverture, totaux par rayon, calendriers par tranche,
-  fiches de commande, BL, fiches de réassort, fiches de fonction ;
+  fiches de commande, BL, fiches de réassort, fiches de fonction,
+  récupération de contenant ;
 - les **rayons ou postes** : tous, ou une liste ;
 - les **commandes** : toutes, celles **nouvelles ou modifiées depuis
   l'impression #N**, ou des commandes choisies une à une.
@@ -153,6 +154,18 @@ section qui déborde dit « (1/2) », « (2/2) » dans son titre. L'ordre :
    PDF illisible prend une page « Fiche illisible : <nom> » à sa place ; des
    événements muets laissent partir le dossier sans les fiches, **non
    archivé**, et le pied le dit.
+6. **La récupération de contenant** — la dernière page, « Récupération de
+   contenant » (décidé par Hugo le 2026-12-06). Sur la fiche d'une adresse
+   de livraison (fiche client › procédure de livraison), le commercial coche
+   « Récupération de contenant » et donne l'heure et le jour : le jour même
+   (par défaut) ou le lendemain. C'est une consigne affichée seulement : elle
+   ne change pas les tournées. À l'arrêt, le commerce la recopie dans le bon
+   de chaque livraison (`OrderSheetDetails.crate`,
+   `production_order.crate_pickup_time` / `crate_pickup_day`) ; la page liste
+   les moments par jour puis par heure, avec l'enseigne, la raison sociale et
+   l'adresse (`apps/lfd-api/src/production/plan/domain/services/day-dossier-crates.ts`). Un lot sans contenant n'a pas cette
+   page. Une consigne changée après l'arrêt ne change pas le dossier figé.
+   Les exemplaires se règlent comme les autres parties.
 
 La fiche d'atelier (« ORD-… // Fiche de préparation », clé
 `fiche-atelier-v2.pdf`) et le compte à produire (clé

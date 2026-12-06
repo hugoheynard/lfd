@@ -13,7 +13,8 @@ import { DossierSelectionUnknownError } from "../errors/dossier-selection-errors
  * - `orders` : la fiche de chaque commande ;
  * - `deliveryNotes` : le BL de transport derrière elle ;
  * - `resupplies` : la fiche de chaque réassort ;
- * - `functionSheets` : les fiches de fonction des événements du jour, à la fin.
+ * - `functionSheets` : les fiches de fonction des événements du jour ;
+ * - `crates` : la récupération de contenant, la dernière page.
  */
 export type DossierPart = (typeof DOSSIER_PARTS)[number];
 
@@ -26,6 +27,7 @@ export const DOSSIER_PARTS = [
   "deliveryNotes",
   "resupplies",
   "functionSheets",
+  "crates",
 ] as const;
 
 /**
@@ -45,6 +47,7 @@ export const DEFAULT_DOSSIER_COPIES: Readonly<Record<DossierPart, number>> = {
   deliveryNotes: 2,
   resupplies: 1,
   functionSheets: 1,
+  crates: 1,
 };
 
 /** Au-delà, c'est une faute de frappe, pas un tirage. */
