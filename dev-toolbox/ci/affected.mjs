@@ -34,9 +34,12 @@
  * `apps/`, `packages/`, `gateway/`) ; ce qui l'y relie — références, orphelins,
  * Mermaid, recueils générés (`rgaa-digest`, `shop-copy-digest`) — est tenu
  * par les portes du job global, qui tourne à chaque push. Un fichier de la
- * racine HORS de `documentation/` relance toujours tout.
+ * racine relance tout, sauf ceux que `root-scope.mjs` nomme inertes (consigne
+ * de l'assistant, portes, outils locaux — décidé par Hugo le 2026-12-06).
  */
 import { execFileSync } from "node:child_process";
+
+import { rootFileRelaunchesAll } from "./root-scope.mjs";
 
 /** Les jobs de `ci.yml`, et les paquets qui les concernent. */
 const AREAS = {
@@ -72,21 +75,6 @@ const PATH_AREAS = {
 const ALL = Object.fromEntries(
   [...Object.keys(AREAS), ...Object.keys(PATH_AREAS)].map((key) => [key, true]),
 );
-
-/** Les dossiers des paquets du workspace (`pnpm-workspace.yaml`). */
-const PACKAGE_ROOTS = [/^apps\/[^/]+\//u, /^packages\/[^/]+\//u, /^gateway\//u];
-
-/**
- * Ce fichier rattache-t-il le diff à la racine pour une AUTRE raison que la
- * documentation ? Un fichier hors de tout paquet et hors de `documentation/`
- * (la CI, une porte, le lockfile, un fichier de config racine) : oui.
- */
-function touchesRootBeyondDocs(file) {
-  if (PACKAGE_ROOTS.some((root) => root.test(file))) {
-    return false;
-  }
-  return !file.startsWith("documentation/");
-}
 
 /** Les fichiers modifiés depuis la base. Lève si git ne sait pas comparer. */
 function changedFiles(base) {
@@ -128,8 +116,11 @@ function decide(base) {
   } catch {
     return { areas: ALL, why: `git n'a pas su comparer à « ${base} »` };
   }
-  if (packages.includes("//") && files.some(touchesRootBeyondDocs)) {
-    return { areas: ALL, why: "la racine du dépôt est touchée (CI, gates, lockfile…)" };
+  if (packages.includes("//") && files.some(rootFileRelaunchesAll)) {
+    return {
+      areas: ALL,
+      why: `la racine du dépôt est touchée : ${files.filter(rootFileRelaunchesAll).slice(0, 5).join(", ")}`,
+    };
   }
   packages = packages.filter((name) => name !== "//");
   const areas = Object.fromEntries([
