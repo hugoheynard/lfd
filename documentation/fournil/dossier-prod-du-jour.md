@@ -168,9 +168,24 @@ section qui déborde dit « (1/2) », « (2/2) » dans son titre. L'ordre :
    « 14 h 30 », « avant 18 h 00 », écrits comme la fenêtre du bon — avec
    l'enseigne, la raison sociale et l'adresse
    (`apps/lfd-api/src/production/plan/domain/services/day-dossier-crates.ts`).
-   Un lot sans contenant n'a pas cette page. Une consigne changée après
-   l'arrêt ne change pas le dossier figé. Les exemplaires se règlent comme
-   les autres parties.
+   Un lot sans contenant n'a pas cette page. Les exemplaires se règlent
+   comme les autres parties.
+
+   **Quand la consigne compte.** Elle se lit sur l'adresse **à l'arrêt du
+   plan**, pas au passage de la commande :
+   - une commande passée **avant** que la consigne soit posée la porte quand
+     même, si la consigne est posée au moment de l'arrêt ; une commande
+     passée **après** la porte de même ;
+   - une consigne **retirée avant l'arrêt** ne sort pas, même pour une
+     commande passée quand elle existait ;
+   - une consigne **changée après l'arrêt** ne change pas le dossier figé ;
+     les commandes qu'un retirage ajoute la lisent au moment du retirage ;
+   - la commande doit être **rattachée à une adresse du carnet**
+     (`orders.delivery_address_id`). Une adresse libre n'en a pas, et les
+     commandes passées sans personne — panier récurrent, colonne planifiée
+     (`unattended-order-placement.ts`) — recopient l'adresse sans s'y
+     rattacher : elles ne portent **pas** la récupération de contenant
+     (vérifié le 2026-12-06). Non tranché.
 
 La fiche d'atelier (« ORD-… // Fiche de préparation », clé
 `fiche-atelier-v2.pdf`) et le compte à produire (clé
