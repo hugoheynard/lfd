@@ -9,6 +9,7 @@ import {
   CacheLookupReporter,
   SentryCacheLookupReporter,
 } from "../observability/cache-lookup-reporter.js";
+import { SentryWorkTracer, WorkTracer } from "../observability/work-tracer.js";
 import { MonotonicStopwatch } from "./monotonic-stopwatch.js";
 import { Stopwatch } from "./stopwatch.js";
 import { TimingRecorder } from "./timing-recorder.js";
@@ -36,6 +37,8 @@ import { TimingWindowReader } from "./timing-window.reader.js";
     { provide: CacheOutcomeRecorder, useClass: ReportedCacheOutcomes },
     { provide: CacheOutcomeReader, useExisting: InMemoryCacheOutcomes },
     { provide: Stopwatch, useClass: MonotonicStopwatch },
+    // Un calcul long nommé dans la trace Sentry (le tableau des clôtures).
+    { provide: WorkTracer, useClass: SentryWorkTracer },
   ],
   exports: [
     TimingRecorder,
@@ -43,6 +46,7 @@ import { TimingWindowReader } from "./timing-window.reader.js";
     CacheOutcomeRecorder,
     CacheOutcomeReader,
     Stopwatch,
+    WorkTracer,
   ],
 })
 export class MetricsModule {}

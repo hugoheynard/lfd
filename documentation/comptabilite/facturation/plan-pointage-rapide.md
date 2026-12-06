@@ -137,16 +137,26 @@ Serveur (`apps/lfd-api/src/lafoliecoffee/accounting/adjustments/`) :
 
 ### 2.2 Lot 0 — voir avant de changer
 
-- Un span Sentry autour de `closureBoard` (`pointage.board.compute`) et un
-  autour de `ClosureBoardSource.read` (`pointage.board.read`). Le trou de
-  1,4 s porte alors un nom, et chaque lot se juge sur ces deux spans.
-- Une e2e « budget » par route du tableau : elle compte les requêtes SQL
-  d'un appel sur le corpus de l'e2e du pointage (par l'événement `query` du
-  client) et échoue au-delà d'un plafond. Le plafond de départ est la mesure
-  du jour ; chaque lot l'abaisse. C'est une porte, pas une relecture : une
-  régression de nombre de requêtes rougit au push.
-- Une alerte Sentry (outil existant) : p95 > 1 s sur une route
-  `/admin/accounting/adjustments/*`, sur une heure.
+✅ Bâti le 2026-12-06, sauf l'alerte (dernier point).
+
+- ✅ Deux spans Sentry, `pointage.board.read` (la lecture en base) et
+  `pointage.board.compute` (le calcul de `closureBoard`), posés par le port
+  `WorkTracer` (`platform/observability/work-tracer.ts`) dans
+  `PointageClosuresReading` et `GetPointageClosurePayerHandler`. Les noms
+  vivent dans `closure-board-spans.ts`. Le trou de 1,4 s porte alors un nom,
+  et chaque lot se juge sur ces deux spans.
+- ✅ L'e2e budget `test/accounting-pointage-budget.e2e-spec.ts`. Elle compte
+  les **appels ORM** (`SchemaOpsCounter`, l'unité que Prisma Postgres
+  facture, comme `pricing-budget.e2e-spec.ts`), pas les instructions SQL.
+  Plafonds mesurés le 2026-12-06 : le jour 37, le mois 37, la vue par
+  clôture 27, la fiche d'un payeur 35. Le même chiffre avec un payeur et
+  avec trois : le coût ne suit pas encore le volume. Chaque lot abaisse son
+  plafond. La scène n'a pas de brouillon : le lot 2 y ajoute une scène à
+  brouillons pour tenir `engagedAmong`.
+- ⏳ Une alerte Sentry (outil existant) : p95 > 1 s sur une route
+  `/admin/accounting/adjustments/*`, sur une heure. Elle se pose dans
+  l'interface de Sentry, pas dans le code : à faire par Hugo, ou sur son
+  accord.
 
 ### 2.3 Lot 1 — un périmètre avant de chiffrer (règle 1)
 

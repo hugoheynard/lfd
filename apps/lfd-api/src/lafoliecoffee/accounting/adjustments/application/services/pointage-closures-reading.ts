@@ -5,6 +5,8 @@ import {
 } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
+import { WorkTracer } from "../../../../../platform/observability/work-tracer.js";
+
 import { BillingModeDatesReader } from "../../../domain/ports/billing-mode-dates.reader.js";
 import { PayerBillingModesReader } from "../../../domain/ports/payer-billing-modes.reader.js";
 import { readInvoicingCalendar } from "../../../application/invoicing-calendar-support.js";
@@ -18,6 +20,7 @@ import { closureViewOf, holdViewOf, payerGroupViewOf } from "../queries/closure-
 import { ClosureBoardSource } from "./closure-board-source.js";
 import { LiveDrafts } from "./live-drafts.js";
 import { OfferedAtClosures } from "./offered-at-closures.js";
+import { BOARD_COMPUTE, BOARD_READ } from "./closure-board-spans.js";
 
 /** Minuit de Paris, le début d'un jour. */
 const MIDNIGHT = "00:00";
@@ -41,6 +44,7 @@ export class PointageClosuresReading {
     private readonly pointages: LivePointagesReader,
     private readonly drafts: LiveDrafts,
     private readonly offered: OfferedAtClosures,
+    private readonly tracer: WorkTracer,
   ) {}
 
   /**
@@ -61,8 +65,12 @@ export class PointageClosuresReading {
       legalEntityId,
     );
     const window = closuresInWindow(calendar, midnightOf(from), midnightOf(to), max);
-    const facts = await this.source.read(legalEntityId, calendar, window.closures);
-    const boards = closureBoard(facts, window.closures);
+    const facts = await this.tracer.trace(BOARD_READ.op, BOARD_READ.name, () =>
+      this.source.read(legalEntityId, calendar, window.closures),
+    );
+    const boards = this.tracer.trace(BOARD_COMPUTE.op, BOARD_COMPUTE.name, () =>
+      closureBoard(facts, window.closures),
+    );
     const groups = boards.flatMap((closure) => closure.groups);
     const payerIds = [...new Set(groups.map((group) => group.payerId))];
     const orderIds = groups.flatMap((group) => group.orders.map((row) => row.order.orderId));

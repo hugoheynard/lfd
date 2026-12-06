@@ -1,6 +1,8 @@
 import type { PointageClosurePayerView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
+import { WorkTracer } from "../../../../../platform/observability/work-tracer.js";
+
 import { NotABillingClosureError } from "../../../domain/errors/monthly-invoice-errors.js";
 import { BillingModeDatesReader } from "../../../domain/ports/billing-mode-dates.reader.js";
 import { PayerBillingModesReader } from "../../../domain/ports/payer-billing-modes.reader.js";
@@ -14,6 +16,7 @@ import { LivePointagesReader } from "../../domain/ports/live-pointages.reader.js
 import { PointageHoldReader } from "../../domain/ports/pointage-hold.store.js";
 import { closureBoard } from "../../domain/services/closure-board.js";
 import { ClosureBoardSource } from "../services/closure-board-source.js";
+import { BOARD_COMPUTE, BOARD_READ } from "../services/closure-board-spans.js";
 import { closureFrameOf, holdViewOf, payerGroupViewOf } from "./closure-board.view.js";
 import { GetPointageClosurePayerQuery } from "./get-pointage-closure-payer.query.js";
 
@@ -43,6 +46,7 @@ export class GetPointageClosurePayerHandler implements IQueryHandler<
     private readonly holds: PointageHoldReader,
     private readonly pointages: LivePointagesReader,
     private readonly drafts: LiveDrafts,
+    private readonly tracer: WorkTracer,
   ) {}
 
   async execute(query: GetPointageClosurePayerQuery): Promise<PointageClosurePayerView> {
@@ -55,8 +59,12 @@ export class GetPointageClosurePayerHandler implements IQueryHandler<
     if (!calendar.isClosure(closesAt)) {
       throw new NotABillingClosureError(closesAt);
     }
-    const facts = await this.source.read(query.legalEntityId, calendar, [closesAt]);
-    const [closure] = closureBoard(facts, [closesAt]);
+    const facts = await this.tracer.trace(BOARD_READ.op, BOARD_READ.name, () =>
+      this.source.read(query.legalEntityId, calendar, [closesAt]),
+    );
+    const [closure] = this.tracer.trace(BOARD_COMPUTE.op, BOARD_COMPUTE.name, () =>
+      closureBoard(facts, [closesAt]),
+    );
     const groups = (closure?.groups ?? []).filter(
       (group) => group.payerId === query.payerCompanyId,
     );
