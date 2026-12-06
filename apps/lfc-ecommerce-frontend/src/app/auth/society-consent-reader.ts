@@ -1,6 +1,6 @@
 import type { SocietyConsentAnswer } from '@lfd/contracts';
 // La valeur par l'entrée sans zod : la façade est chargée au démarrage.
-import { MARKETING_CONSENT_TEXT_VERSIONS } from '@lfd/shop-contracts/shop-values';
+import { MARKETING_CONSENT_TEXT_VERSIONS } from '@lfd/contracts/shop-values';
 
 /** Les langues d'une case — celles du contrat, vérifiées par le compilateur. */
 const CONSENT_LOCALES = [

@@ -1,8 +1,5 @@
 // Types par le sous-chemin sans zod (budget `cloudflare`).
-import type {
-  OrderChangeRequestStatusView,
-  OrderRevisability,
-} from '@lfd/shop-contracts/shop-values';
+import type { OrderChangeRequestStatusView, OrderRevisability } from '@lfd/contracts/shop-values';
 
 import type { LocaleCode } from '../client-locale.service';
 import { fill } from '../copy/client-copy.service';

@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import type { AudienceContactSettingsView } from '@lfd/shop-contracts/shop-values';
+import type { AudienceContactSettingsView } from '@lfd/contracts/shop-values';
 import { WORKSPACE_HEADER } from '@lfd/contracts/workspace';
 import { of } from 'rxjs';
 import { describe, expect, it } from 'vitest';

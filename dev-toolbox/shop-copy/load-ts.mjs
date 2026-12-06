@@ -21,6 +21,8 @@ const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 
 const ALIASES = {
   "@lfd/contracts": join(ROOT, "packages/contracts/shared/src/index.ts"),
+  "@lfd/shop-contracts": join(ROOT, "packages/contracts/shop/src/index.ts"),
+  "@lfd/backoffice-contracts": join(ROOT, "packages/contracts/backoffice/src/index.ts"),
   "@lfd/b2b-ui/company": join(
     ROOT,
     "packages/b2b-ui/src/company/delivery-procedure/delivery-procedure.labels.ts",

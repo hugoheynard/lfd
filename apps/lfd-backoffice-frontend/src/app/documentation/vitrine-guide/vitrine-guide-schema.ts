@@ -1,7 +1,7 @@
 /**
  * **Le schéma de données servi à l'agence du site vitrine**, en tableaux.
  *
- * Recopié des types de `packages/contracts/shared/src/vitrine.ts` et
+ * Recopié des types de `packages/contracts/backoffice/src/vitrine.ts` et
  * `packages/contracts/shared/src/shop-catalogue.ts` (relus le 2026-10-18 ; champs de l’agence ajoutés le 2026-10-23). Ce n'est
  * pas une source : un champ ajouté au contrat n'apparaît ici que si quelqu'un
  * l'y écrit. Les valeurs de `type` sont celles du fil JSON, pas de TypeScript.

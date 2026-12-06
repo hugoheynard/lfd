@@ -227,7 +227,7 @@ suivant. Transitions : `suspend(cause, pricing)` exige `pricing` ;
 Migrations additives, sans écriture dans une table de droits.
 
 **Journal** : `pending_pro_settings.changed` (acteur, avant, après), sur le
-modèle de `packages/contracts/shared/src/journal-facts/production-settings.ts:45` ;
+modèle de `packages/contracts/backoffice/src/journal-facts/production-settings.ts:45` ;
 le fait de suspension existant gagne le tarif choisi.
 
 ## 5. Qui peut le modifier

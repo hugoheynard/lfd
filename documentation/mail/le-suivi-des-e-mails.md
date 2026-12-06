@@ -55,7 +55,7 @@ flowchart LR
 | La fiche (une demande d'e-mail) | `mail.mail_request` (`apps/lfd-api/prisma/schema/mail.prisma`), agrégat `MailRequest` (`apps/lfd-api/src/mail/requests/domain/entities/mail-request.ts`)                         |
 | Les retours rangés              | `mail.mail_delivery_event`, contexte `apps/lfd-api/src/mail/deliveries/`                                                                                                         |
 | Le webhook Resend               | `apps/lfd-api/src/mail/deliveries/http/resend-webhook.controller.ts`, route `webhooks/resend` ; la signature Svix reste vérifiée par `platform/mailer/webhook/svix-signature.ts` |
-| Les lectures et la révélation   | contexte `apps/lfd-api/src/mail/sends/`, routes `/admin/mail/sends/*`, contrats `packages/contracts/shared/src/mail-sends.ts`                                                    |
+| Les lectures et la révélation   | contexte `apps/lfd-api/src/mail/sends/`, routes `/admin/mail/sends/*`, contrats `packages/contracts/backoffice/src/mail-sends.ts`                                                |
 | Les consultations               | `mail.mail_recipient_reveal`, `mail.mail_recipient_search`, `mail.mail_recipient_search_hit`                                                                                     |
 | L'écran                         | `apps/lfd-backoffice-frontend/src/app/mail-editor/ui/mail-sends-page/` (et `mail-sends-table/`, `mail-send-filters/`, `mail-send-panel/`), route `/emails/envois`                |
 | La porte                        | `dev-toolbox/gates/mail-status-honest.mjs` (`lint:mail-status-honest`)                                                                                                           |

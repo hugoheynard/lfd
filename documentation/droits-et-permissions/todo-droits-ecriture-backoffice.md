@@ -29,7 +29,7 @@ la Comptabilité ; tout le monde peut lire.
 
 | Pièce                                                                                                           | Où                                                        |
 | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| Ressource `pim_tax`, détachée de `pim_catalog`                                                                  | `packages/contracts/shared/src/staff-access.ts`           |
+| Ressource `pim_tax`, détachée de `pim_catalog`                                                                  | `packages/contracts/backoffice/src/staff-access.ts`       |
 | `comptabilite` porte `pim_tax: "write"`                                                                         | `ROLE_GRANTS`                                             |
 | `@AdminSurface("pim_tax")` sur le contrôleur ; l'action se déduit du verbe — `GET` → `read`, le reste → `write` | `src/pim/reference/vat-rates/http/vat-rate.controller.ts` |
 | L'écran cache la création et la colonne d'actions sans `pim_tax:write`                                          | `vat-rates-page.ts`, `vat-rate-table.ts`                  |

@@ -192,7 +192,7 @@ elles restent ouvertes aux professionnels ».
   — la garde ; l'erreur dans `domain/errors/orders-closed-for-audience.error.ts`.
 - `apps/lfd-api/src/lafoliecoffee/order-opening/domain/order-opening-exemption.ts` —
   l'agrégat des exemptions ; `order-admission.ts` — la règle de passation.
-- `packages/contracts/shared/src/order-opening-exemptions.ts` — vue, forme de l'ajout,
+- `packages/contracts/backoffice/src/order-opening-exemptions.ts` — vue, forme de l'ajout,
   codes de refus.
 - `packages/contracts/shared/src/order-opening{,.values}.ts` — vues, défaut,
   `ordersOpenTo`, code du refus (sans zod pour la boutique, par `shop-values`).

@@ -1,10 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 // Types seuls, par le sous-chemin sans zod (budget `cloudflare`).
-import type {
-  GuestOrderAdmissionView,
-  MyOrderAdmissionView,
-} from '@lfd/shop-contracts/shop-values';
+import type { GuestOrderAdmissionView, MyOrderAdmissionView } from '@lfd/contracts/shop-values';
 import { firstValueFrom, map, type Observable, switchMap } from 'rxjs';
 
 import { AUTH_CONFIG } from '../../auth/auth.config';

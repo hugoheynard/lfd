@@ -119,7 +119,7 @@ Et les deux colonnes ne sont pas les mêmes parce que les deux références ne s
 valent pas — voir §2. La baisse de `quantity_drift` a sa propre échelle
 (`dropTiers`, tableau du §2).
 
-Deux invariants tenus par le contrat (`tiersSchema`, dans `packages/contracts/shared/src/account-alert.ts`) : les bornes
+Deux invariants tenus par le contrat (`tiersSchema`, dans `packages/contracts/backoffice/src/account-alert.ts`) : les bornes
 sont **strictement croissantes**, et le **dernier palier est ouvert**. Sans ce
 dernier, une norme au-dessus du plus haut seuil ne serait couverte par rien — et
 la règle se tairait précisément sur les plus gros volumes, ceux qui coûtent.
@@ -132,7 +132,7 @@ même écart. Décoché, l'écran de réglages le dit là où on le décoche.
 
 C'est un type **montrable au client** (`customerShowable`), mais **aucun type
 n'est coché « client » par défaut** : `customerVisible` vaut `false` pour tous
-dans `ALERT_KINDS` (`packages/contracts/shared/src/account-alert-rule.ts`). Parler au
+dans `ALERT_KINDS` (`packages/contracts/backoffice/src/account-alert-rule.ts`). Parler au
 client se décide en Réglages, jamais par défaut.
 
 > **Conséquence assumée : `quantity_drift` ne détecte pas un arrêt.** Un client qui

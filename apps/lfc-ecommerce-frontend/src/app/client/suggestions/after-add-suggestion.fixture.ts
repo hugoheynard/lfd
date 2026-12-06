@@ -6,7 +6,7 @@ import {
   type TestRequest,
 } from '@angular/common/http/testing';
 import type { CartSuggestionView } from '@lfd/contracts';
-import type { ProductAudienceEvent } from '@lfd/shop-contracts/shop-values';
+import type { ProductAudienceEvent } from '@lfd/contracts/shop-values';
 import { of } from 'rxjs';
 
 import { AuthFacade } from '../../auth/auth.facade';

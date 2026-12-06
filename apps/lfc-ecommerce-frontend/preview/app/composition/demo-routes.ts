@@ -2,18 +2,17 @@ import type {
   ActivationGate,
   AudienceContactSettingsView,
   FeatureLevelsView,
-  MyFavoritesView,
   MyExternalOrderNumberView,
   MyMarketingPreferencesView,
   PlacedOrderResponse,
   PublicStorefrontPageView,
   PublishedLegalDocumentView,
   PublishedShopCopyView,
-  PlannerAccessView,
   ShopCartResponse,
   ShopCartView,
   ShopOptionGroupsView,
 } from '@lfd/contracts';
+import type { MyFavoritesView, PlannerAccessView } from '@lfd/shop-contracts';
 import { DEFAULT_LEGAL_DOCUMENT } from '@lfd/contracts';
 import { audienceOf, pickupOpenTo } from '@lfd/contracts/shop-values';
 

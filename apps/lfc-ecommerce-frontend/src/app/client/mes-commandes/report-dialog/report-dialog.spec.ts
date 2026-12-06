@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import type { CustomerAudience, PublicRequestReasonView } from '@lfd/shop-contracts/shop-values';
+import type { CustomerAudience, PublicRequestReasonView } from '@lfd/contracts/shop-values';
 import { FoldPanelRef } from 'fold-ng';
 import { beforeEach, describe, expect, it } from 'vitest';
 

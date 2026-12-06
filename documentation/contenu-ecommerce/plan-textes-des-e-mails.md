@@ -145,7 +145,7 @@ anglais et en italien :
   `POST /admin/mail-copy/publications`,
   `GET /admin/mail-copy/previews?mail=&locale=&source=draft|published`,
   `POST /admin/mail-copy/trials` ; contrats dans
-  `packages/contracts/shared/src/mail-copy.ts`.
+  `packages/contracts/backoffice/src/mail-copy.ts`.
 - **Le journal** : `mail_copy.published` (avant/après de chaque texte) et
   `mail_copy.trial_sent` (e-mail, langue, source), phrases au back-office
   dans `shared/journal/phrases/storefront-phrases.ts`.

@@ -9,7 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import type { GuestOrderCancellationView } from '@lfd/shop-contracts/shop-values';
+import type { GuestOrderCancellationView } from '@lfd/contracts/shop-values';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,

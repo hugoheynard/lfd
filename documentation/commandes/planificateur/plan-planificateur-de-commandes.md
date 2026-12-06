@@ -465,7 +465,7 @@ Planifié, non commandé : +70 · +70 · +30 pièces
   colonnes `draft`, en une requête agrégée sur la fenêtre). C'est la figure
   d'`OrderHandoverHistoryReader`. Ni la production ni le commerce ne lisent
   `recurring.planned_days`.
-- **Le contrat** du prévisionnel (`packages/contracts/shared/src/production-forecast.ts`)
+- **Le contrat** du prévisionnel (`packages/contracts/backoffice/src/production-forecast.ts`)
   gagne `plannedQuantities` par ligne (même longueur que `days`) et
   `plannedUnits` par jour. Ces champs sont additifs : l'écran les ignore tant
   qu'il n'est pas mis à jour.

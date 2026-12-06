@@ -33,7 +33,11 @@ import ts from "typescript";
 import { classify } from "./classify.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
-const CONTRACTS_SRC = realpathSync(join(ROOT, "packages/contracts/shared/src"));
+/** Les trois paquets de contrats, et l'audience que chacun porte. */
+const CONTRACT_DIRS = { shared: "shared", shop: "shop", backoffice: "backoffice" };
+const CONTRACTS_SRCS = Object.keys(CONTRACT_DIRS).map((dir) =>
+  realpathSync(join(ROOT, "packages/contracts", dir, "src")),
+);
 const OUTPUT = join(ROOT, "dev-toolbox/contracts-split/audiences.json");
 /** Les contrats qu'aucun front n'importe, rangés par l'audience de leur route. */
 const ROUTE_AUDIENCES = join(ROOT, "dev-toolbox/contracts-split/route-audiences.json");
@@ -44,6 +48,14 @@ const ROUTE_AUDIENCES = join(ROOT, "dev-toolbox/contracts-split/route-audiences.
  */
 const READERS = [
   { dir: "apps/lfc-ecommerce-frontend", tsconfig: "tsconfig.app.json", audiences: ["shop"] },
+  // L'aperçu des textes de la boutique : une app à part (hors de `src/`), que
+  // l'éditeur du back-office pilote — elle lit les contrats de la boutique.
+  {
+    dir: "apps/lfc-ecommerce-frontend",
+    sub: "preview",
+    tsconfig: "tsconfig.preview.json",
+    audiences: ["shop"],
+  },
   { dir: "packages/storefront-layout", tsconfig: "tsconfig.json", audiences: ["shop"] },
   { dir: "apps/lfd-backoffice-frontend", tsconfig: "tsconfig.app.json", audiences: ["backoffice"] },
   { dir: "packages/b2b-ui", tsconfig: "tsconfig.json", audiences: ["shop", "backoffice"] },
@@ -57,11 +69,13 @@ const READERS = [
  */
 const CONTRACT_PACKAGES = ["@lfd/contracts", "@lfd/shop-contracts", "@lfd/backoffice-contracts"];
 
-const isContractsFile = (fileName) => fileName.startsWith(CONTRACTS_SRC + "/");
+const isContractsFile = (fileName) => CONTRACTS_SRCS.some((src) => fileName.startsWith(`${src}/`));
+/** Le paquet où vit un fichier de contrats : `shared`, `shop` ou `backoffice`. */
+const packageAudience = (repoFile) => repoFile.split("/")[2];
 const toRepo = (fileName) => relative(ROOT, fileName);
 
-function trackedTs(dir) {
-  return execFileSync("git", ["ls-files", "--", `${dir}/src`], { cwd: ROOT, encoding: "utf8" })
+function trackedTs(dir, sub = "src") {
+  return execFileSync("git", ["ls-files", "--", `${dir}/${sub}`], { cwd: ROOT, encoding: "utf8" })
     .split("\n")
     .filter((f) => /\.tsx?$/u.test(f) && !f.endsWith(".d.ts"))
     .map((f) => join(ROOT, f));
@@ -85,7 +99,7 @@ function compilerOptions(dir, tsconfig) {
 /** Les fichiers de contracts qui déclarent ce qu'importe un lecteur. */
 function declaredFilesReadBy(reader) {
   const program = ts.createProgram(
-    trackedTs(reader.dir),
+    trackedTs(reader.dir, reader.sub),
     compilerOptions(reader.dir, reader.tsconfig),
   );
   const checker = program.getTypeChecker();
@@ -121,7 +135,7 @@ function declaredFilesReadBy(reader) {
         ?.map((d) => realpathSync(d.getSourceFile().fileName))
         .filter(isContractsFile)
         .forEach((f) => entries.add(f));
-      // Un sous-chemin d'un paquet d'audience (`@lfd/shop-contracts/shop-values`)
+      // Un sous-chemin d'un paquet d'audience (`@lfd/backoffice-contracts/journal-facts`)
       // réexporte le point d'entrée de même nom de `@lfd/contracts` : c'est lui
       // qui est lu.
       if (fromContracts && !ts.isImportTypeNode(node)) {
@@ -170,37 +184,69 @@ function declaredFilesReadBy(reader) {
   return { files: found, entries, unresolved };
 }
 
-/** Les imports relatifs de chaque fichier de contracts, résolus par le compilateur. */
+/**
+ * Les imports de chaque fichier de contrats, dans ses trois paquets : relatifs
+ * (résolus), et entre paquets (`@lfd/contracts` → le fichier qui DÉCLARE
+ * chaque nom importé). Sans les seconds, un fichier partagé lu seulement par un
+ * fichier de la boutique passerait pour « lu par personne ».
+ */
 function contractsGraph() {
-  const roots = trackedTs("packages/contracts/shared").filter((f) => !f.includes("/__tests__/"));
+  const roots = Object.keys(CONTRACT_DIRS).flatMap((dir) =>
+    trackedTs(`packages/contracts/${dir}`).filter((f) => !f.includes("/__tests__/")),
+  );
   const program = ts.createProgram(
     roots,
     compilerOptions("packages/contracts/shared", "tsconfig.json"),
   );
+  const checker = program.getTypeChecker();
   const graph = {};
+  const pureReexports = new Set();
   for (const source of program.getSourceFiles()) {
     const from = realpathSync(source.fileName);
     if (!isContractsFile(from)) continue;
+    if (
+      source.statements.length > 0 &&
+      source.statements.every((st) => ts.isExportDeclaration(st) && st.moduleSpecifier)
+    ) {
+      pureReexports.add(toRepo(from));
+    }
     const deps = new Set();
     for (const statement of source.statements) {
       const spec = statement.moduleSpecifier;
-      if (!spec || !ts.isStringLiteral(spec) || !spec.text.startsWith(".")) continue;
-      const resolved = ts.resolveModuleName(
-        spec.text,
-        source.fileName,
-        program.getCompilerOptions(),
-        ts.sys,
-      );
-      const target = resolved.resolvedModule?.resolvedFileName;
-      if (target) deps.add(toRepo(realpathSync(target)));
+      if (!spec || !ts.isStringLiteral(spec)) continue;
+      if (spec.text.startsWith(".")) {
+        const target = ts.resolveModuleName(
+          spec.text,
+          source.fileName,
+          program.getCompilerOptions(),
+          ts.sys,
+        ).resolvedModule?.resolvedFileName;
+        if (target) deps.add(toRepo(realpathSync(target)));
+        continue;
+      }
+      if (!CONTRACT_PACKAGES.some((pkg) => spec.text === pkg || spec.text.startsWith(`${pkg}/`)))
+        continue;
+      const clause = ts.isImportDeclaration(statement)
+        ? statement.importClause?.namedBindings
+        : statement.exportClause;
+      if (!clause || !(ts.isNamedImports(clause) || ts.isNamedExports(clause))) continue;
+      for (const element of clause.elements) {
+        let symbol = checker.getSymbolAtLocation(element.propertyName ?? element.name);
+        if (symbol && symbol.flags & ts.SymbolFlags.Alias)
+          symbol = checker.getAliasedSymbol(symbol);
+        for (const d of symbol?.declarations ?? []) {
+          const file = realpathSync(d.getSourceFile().fileName);
+          if (isContractsFile(file)) deps.add(toRepo(file));
+        }
+      }
     }
     graph[toRepo(from)] = [...deps];
   }
-  return graph;
+  return { graph, pureReexports };
 }
 
 function measure() {
-  const graph = contractsGraph();
+  const { graph, pureReexports } = contractsGraph();
   const readers = {};
   const entryReaders = {};
   const unresolved = [];
@@ -220,7 +266,7 @@ function measure() {
     if (!graph[file]) unresolved.push(`route-audiences.json nomme un fichier absent : ${file}`);
     add(readers, join(ROOT, file), audiences);
   }
-  return { audiences: classify(graph, readers, entryReaders), unresolved };
+  return { audiences: classify(graph, readers, entryReaders, pureReexports), unresolved };
 }
 
 const { audiences, unresolved } = measure();
@@ -232,8 +278,19 @@ console.error(`Fichiers : ${Object.keys(audiences).length} — ${JSON.stringify(
 if (unresolved.length > 0) {
   console.error(`Imports non résolus (${unresolved.length}) :\n  ${unresolved.join("\n  ")}`);
 }
+// Un fichier rangé dans le paquet d'une autre audience que la sienne : le
+// déménager (un index de paquet n'a pas d'audience à lui).
+const misplaced = Object.entries(audiences).filter(
+  ([file, audience]) => !file.endsWith("/src/index.ts") && packageAudience(file) !== audience,
+);
+for (const [file, audience] of misplaced) {
+  console.error(
+    `${file} est lu par « ${audience} » : il appartient à ${audience === "api" ? "l'API" : `packages/contracts/${audience}/`}`,
+  );
+}
 const json = JSON.stringify(audiences, null, 2) + "\n";
 if (process.argv.includes("--check")) {
+  if (misplaced.length > 0) process.exit(1);
   const written = readFileSync(OUTPUT, "utf8");
   if (written !== json) {
     console.error("audiences.json ne dit plus la mesure : pnpm tool contracts:audiences");
@@ -243,4 +300,4 @@ if (process.argv.includes("--check")) {
   writeFileSync(OUTPUT, json);
   console.error(`Écrit : ${toRepo(OUTPUT)}`);
 }
-process.exit(unresolved.length > 0 ? 1 : 0);
+process.exit(unresolved.length > 0 || misplaced.length > 0 ? 1 : 0);

@@ -44,7 +44,7 @@ import { VitrineSequenceDiagram } from '../vitrine-sequence-diagram/vitrine-sequ
  * Markdown — généré par `buildVitrineGuideMarkdown` depuis les mêmes sources
  * que ce gabarit (`../vitrine-guide/`), pour qu'aucun texte n'existe deux fois.
  *
- * Sources relues le 2026-10-18 : `packages/contracts/shared/src/vitrine.ts`,
+ * Sources relues le 2026-10-18 : `packages/contracts/backoffice/src/vitrine.ts`,
  * `shop-catalogue.ts`, `apps/lfd-api/src/lafoliecoffee/vitrine/` (contrôleur, signature,
  * relais, livraison) et `platform/outbox/retry-policy.ts`. Un changement de
  * l'un d'eux laisse cette page dire l'ancien contrat : la relire alors.

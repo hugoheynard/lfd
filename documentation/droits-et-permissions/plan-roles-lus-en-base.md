@@ -117,7 +117,7 @@ UPDATE OF role`, `role_key := role::text` quand `role` n'est pas nul). Sans
 
 Dans une seule requête : la fiche, sa définition (`grants`, `archivedAt`), ses
 écarts. Puis `resolveRolePermissions(roleKey, grants, écarts)` — la fonction
-existe déjà (`packages/contracts/shared/src/staff-role.ts`) et traite `superadmin`.
+existe déjà (`packages/contracts/backoffice/src/staff-role.ts`) et traite `superadmin`.
 
 | Cas                                                         | Droits                                                                    |
 | ----------------------------------------------------------- | ------------------------------------------------------------------------- |

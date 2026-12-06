@@ -11,7 +11,7 @@ import type {
 import {
   DEFAULT_DELIVERY_AVAILABILITY,
   type PublicDeliveryAvailabilityView,
-} from '@lfd/shop-contracts/shop-values';
+} from '@lfd/contracts/shop-values';
 import { firstValueFrom, switchMap } from 'rxjs';
 
 import { AUTH_CONFIG } from '../../auth/auth.config';

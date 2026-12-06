@@ -9,15 +9,10 @@
       "import": "./dist/index.js",
       "require": "./dist/index.js"
     },
-    "./shop-copy-preview": {
-      "types": "./src/shop-copy-preview.ts",
-      "import": "./dist/shop-copy-preview.js",
-      "require": "./dist/shop-copy-preview.js"
-    },
     "./journal-facts": {
-      "types": "./src/journal-facts.ts",
-      "import": "./dist/journal-facts.js",
-      "require": "./dist/journal-facts.js"
+      "types": "./src/journal-facts/index.ts",
+      "import": "./dist/journal-facts/index.js",
+      "require": "./dist/journal-facts/index.js"
     },
     "./published-catalog-counts": {
       "types": "./src/published-catalog-counts.ts",
@@ -36,18 +31,23 @@
     "build": "tsc -b tsconfig.json",
     "lint": "eslint src",
     "lint:ci": "eslint src",
-    "clean": "rm -rf dist"
+    "clean": "rm -rf dist",
+    "test": "NODE_OPTIONS=--experimental-vm-modules jest"
   },
   "dependencies": {
-    "@lfd/contracts": "workspace:*"
+    "@lfd/contracts": "workspace:*",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@eslint/js": "catalog:",
+    "@types/jest": "catalog:",
     "@types/node": "catalog:",
     "eslint": "catalog:",
     "eslint-plugin-prettier": "catalog:",
     "globals": "catalog:",
+    "jest": "catalog:",
     "prettier": "catalog:",
+    "ts-jest": "catalog:",
     "typescript": "catalog:",
     "typescript-eslint": "catalog:"
   }

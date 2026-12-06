@@ -1,12 +1,9 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, realpathSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import ts from "typescript";
-
-import { barrel, namesByAudience } from "../contracts-split/barrels.mjs";
 import { faultsIn, packageOf, verdict } from "../gates/contracts-audiences.mjs";
 import { workspacePackageDirs } from "../gates/lib/workspace-packages.mjs";
 
@@ -82,36 +79,6 @@ test("la dette ne peut que baisser", () => {
     stale: [],
   });
   assert.deepEqual(verdict({}, { "a.ts": 2 }), { over: [], stale: ["a.ts"] });
-});
-
-/**
- * Régression : le baril rangeait un nom selon le module que l'index cite (un
- * module de réexport « back-office »), et la boutique se voyait refuser une
- * valeur partagée qu'elle lisait légitimement.
- */
-test("le baril range un nom selon le fichier qui le DÉCLARE, à travers les réexports", () => {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), "barrels-")));
-  writeFileSync(join(root, "values.ts"), `export const CLOSED = "closed";`);
-  writeFileSync(
-    join(root, "staff.ts"),
-    `export { CLOSED } from "./values";\nexport interface StaffView { id: string }`,
-  );
-  writeFileSync(
-    join(root, "index.ts"),
-    `export { CLOSED } from "./staff";\nexport type { StaffView } from "./staff";`,
-  );
-  const index = join(root, "index.ts");
-  const program = ts.createProgram([index], { noEmit: true });
-  const audience = { "values.ts": "shared", "staff.ts": "backoffice" };
-  const names = namesByAudience(program, index, (file) => audience[file.slice(root.length + 1)]);
-  assert.deepEqual(names, {
-    shared: { values: ["CLOSED"], types: [] },
-    backoffice: { values: [], types: ["StaffView"] },
-  });
-  assert.match(
-    barrel(names.backoffice, "@lfd/contracts"),
-    /export type \{\n {2}StaffView,\n\} from "@lfd\/contracts";/u,
-  );
 });
 
 test("un dossier sans package.json regroupe des paquets, lus un niveau plus bas", () => {

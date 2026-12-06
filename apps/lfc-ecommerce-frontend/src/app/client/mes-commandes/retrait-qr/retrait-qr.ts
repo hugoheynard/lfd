@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { CustomerOrderView } from '@lfd/contracts';
-import { isSettled } from '@lfd/shop-contracts/shop-values';
+import { isSettled } from '@lfd/contracts/shop-values';
 import { FoldButtonComponent, FoldDisclosureComponent, FoldLoadingStateComponent } from 'fold-ng';
 import { QrCode } from '@lfd/b2b-ui/order';
 

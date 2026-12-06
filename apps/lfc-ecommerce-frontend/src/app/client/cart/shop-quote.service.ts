@@ -13,7 +13,7 @@ import type {
 import {
   DELIVERY_CLOSED_FOR_AUDIENCE,
   PICKUP_CLOSED_FOR_AUDIENCE,
-} from '@lfd/shop-contracts/shop-values';
+} from '@lfd/contracts/shop-values';
 import { httpErrorCode, httpErrorMessage } from '@lfd/endpoints';
 import {
   catchError,

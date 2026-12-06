@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import type { ProductSuggestionView } from '@lfd/shop-contracts';
-import type { ProductAudienceEvent } from '@lfd/shop-contracts/shop-values';
+import type { ProductAudienceEvent } from '@lfd/contracts/shop-values';
 import { signal } from '@angular/core';
 import { WORKSPACE_HEADER } from '@lfd/contracts/workspace';
 import { of } from 'rxjs';

@@ -86,7 +86,7 @@ flowchart LR
 Le registre des natures est distinct de `FREE_CHARGE_NATURES`, qui qualifie
 un encaissement sans commande : deux questions différentes.
 
-Le contrat du particulier : `packages/contracts/shared/src/offered-particular-order.ts`
+Le contrat du particulier : `packages/contracts/backoffice/src/offered-particular-order.ts`
 (`offeredParticularOrderPayloadSchema`, motif toujours exigé ;
 `offeredParticularOrderEstimatePayloadSchema`, motif facultatif).
 
@@ -141,7 +141,7 @@ une promotion à 100 %.
 
 `b2b_offer_order` est une valeur de `StaffResource`
 (`prisma/schema/public/staff.prisma`), inscrite dans
-`packages/contracts/shared/src/staff-access.ts` (« Offrir une commande », portée
+`packages/contracts/backoffice/src/staff-access.ts` (« Offrir une commande », portée
 `write`). La migration ne l'accorde à aucun rôle (`lint:no-role-grants-in-migrations`) :
 il s'accorde à l'écran des rôles.
 
@@ -180,7 +180,7 @@ Les gestes communs aux deux passations vivent dans `order-offering.ts` :
 
 ### 2.6 Les faits
 
-`packages/contracts/shared/src/journal-facts/order-offers.ts` :
+`packages/contracts/backoffice/src/journal-facts/order-offers.ts` :
 
 - `order.offered` — à la passation : commande, qui a offert, nature, valeur
   TTC et TVA.

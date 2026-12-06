@@ -81,7 +81,7 @@ Trois idées tiennent l'ensemble :
   `accounting/domain/services/invoice-settlement.ts`, distinct de `settled`
   (« soldé » veut dire `billable_total_cents` posé). Il sort des impayés au
   virement et des relances ; le contrat `MyInvoiceSettlementStatus`
-  (`packages/contracts/shared/src/my-issued-invoices.ts`) le porte, et le montant dû
+  (`packages/contracts/shop/src/my-issued-invoices.ts`) le porte, et le montant dû
   du registre ne le compte pas.
 - **L'avoir à zéro** : `assertWithinCorrected` (`invoice-invariants.ts`) le
   permet contre une facture `nothing_due`, et seulement elle. La facture à
@@ -166,7 +166,7 @@ l'absence à sa façon (« à prélever », facture mixte sortie du lot).
 - **Le relevé du cycle** (`prisma-cycle-orders.reader.ts`) lit l'état, et
   un bon à zéro pas encore facturé s'y lit `nothing_due`. Contrat
   `OrderCollectionStateView` et son libellé « Rien à régler » dans
-  `packages/contracts/shared/src/collection-batch.ts`.
+  `packages/contracts/backoffice/src/collection-batch.ts`.
 - **Après un avoir à zéro**, le bon reste `nothing_due` et lié à sa facture
   (`invoice_order_invoiced_once`) : irréversible, comme tout bon facturé puis
   annulé par avoir.
@@ -234,7 +234,7 @@ comme d'un autre. Éprouvé par `pointage-batch.spec.ts`,
 - **Affichée, pas pointée** : aucune ligne `order_pointage`, aucun compte
   « à pointer » ; la vue par jour garde la clôture, le calendrier ne compte
   pas ses jours. Contrat : `PointageClosureView.offered`,
-  `PointageOfferedOrderView` (`packages/contracts/shared/src/accounting-pointage.ts`).
+  `PointageOfferedOrderView` (`packages/contracts/backoffice/src/accounting-pointage.ts`).
   Gestes : corriger le livré, complément, remplacement — pas « Constater
   l'annulation ».
 - Le panneau d'un payeur (`GetPointageClosurePayerHandler`) ne la sert pas :
@@ -264,7 +264,7 @@ refacturation reste hors du système (`restaurants-maison.md`, § 4).
   (`admin-in-house-pointage.controller.ts`), sous la ressource du pointage.
 - **Fait** `in_house_orders.pointed` (sujet : la société du restaurant ;
   charge : le mois, les numéros, la note), au catalogue
-  (`packages/contracts/shared/src/journal-facts/accounting.ts`), rangé sous
+  (`packages/contracts/backoffice/src/journal-facts/accounting.ts`), rangé sous
   « comptabilité » au fil d'activité, avec sa phrase
   (`shared/journal/phrases/pointage-phrases.ts`).
 - **Écran** : onglet « Restaurants » des rattrapages

@@ -208,7 +208,7 @@ de santé, pas une pastille sur le schéma.
   `isExhausted`, lue et non recopiée). Les plus récents d'abord, bornés à 100
   (`truncated` le dit). **Le corps du fait n'est pas servi** : il peut porter
   des identifiants métier, et le rejeu n'en a pas besoin. Contrat
-  `DeadLettersView` (`packages/contracts/shared/src/outbox-dead-letters.ts`).
+  `DeadLettersView` (`packages/contracts/backoffice/src/outbox-dead-letters.ts`).
 - **Rejeu** : la route du §8, `POST /admin/outbox/replay`, sous
   `ops_health:write` ; l'écran ne montre le bouton qu'avec ce droit.
 - **Écran** : une section « Messages morts » de `/sante` — par ligne, le fait

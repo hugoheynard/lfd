@@ -6,7 +6,7 @@ import {
   SHOP_MARKETING_SPACE,
   type MarketingConsentSpace,
   type MyMarketingPreferencesView,
-} from '@lfd/shop-contracts/shop-values';
+} from '@lfd/contracts/shop-values';
 import { firstValueFrom, type Observable } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 

@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import type { MarketingPreferenceState } from '@lfd/shop-contracts/shop-values';
+import type { MarketingPreferenceState } from '@lfd/contracts/shop-values';
 import { of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 

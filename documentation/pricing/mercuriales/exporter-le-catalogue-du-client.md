@@ -51,7 +51,7 @@ catalogue` sinon ;
   (`ReadCustomerShelfPricesQuery`). Rien n'est recalculé — une seule
   arithmétique. Société inconnue → 404, résiliée ou supprimée → 409
   (`servedServiceForStaff`, partagé avec la saisie).
-- **La forme** : `CustomerCataloguePricesView` (`packages/contracts/shared/src/admin-order-estimate.ts`)
+- **La forme** : `CustomerCataloguePricesView` (`packages/contracts/backoffice/src/admin-order-estimate.ts`)
   — `at` (l'instant des prix), `audience`, et par article le prix HT
   (millicentimes), TTC (centimes), le tarif barré, la TVA, l'unité, le
   minimum, les promotions, le verrou. Rangés par rayon (`cataloguePricesOf`).

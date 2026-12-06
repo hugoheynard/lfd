@@ -12,7 +12,7 @@
  * Ce qui reste à garder : une base semée a exactement les rôles de la graine,
  * avec exactement leurs droits — c'est sur elle que tournent le dev et les
  * e2e. La validité de la graine elle-même (ressources connues, pas de
- * doublon) est tenue par `packages/contracts/shared/src/__tests__/staff-role.spec.ts`.
+ * doublon) est tenue par `packages/contracts/backoffice/src/__tests__/staff-role.spec.ts`.
  */
 import { legacyRoleSeeds, roleGrantsSchema, type RoleGrant } from "@lfd/backoffice-contracts";
 

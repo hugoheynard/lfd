@@ -335,7 +335,7 @@ règle reste pure et sert les deux. Le bon reste refusé, après la carte.
 `order.shortfall_decided` ne gagne aucun champ.
 
 **Le contrat servi.** `CounterIncompleteHandoverRefusal`
-(`packages/contracts/shared/src/counter-incomplete-handover.ts`) gagne `card_unpaid`
+(`packages/contracts/backoffice/src/counter-incomplete-handover.ts`) gagne `card_unpaid`
 et `card_increase_pending` ; `DECISION_REFUSALS`
 (`counter-incomplete-handover-preview.ts`) les traduit. **`card` n'est plus
 produit** mais reste dans la liste (un contrat servi ne se casse pas sans
@@ -788,7 +788,7 @@ terminales − billableTotalCents`. Le facturable est **la colonne relue sous
 
 Toute cause : journal `order.shortfall_refund_blocked`, l'abonné **rend
 normalement** ; reçu, journal et adoption sont validés ensemble ; le fait est
-acquitté. Le fait du journal (`packages/contracts/shared/src/journal-facts/order-shortfalls.ts`) :
+acquitté. Le fait du journal (`packages/contracts/backoffice/src/journal-facts/order-shortfalls.ts`) :
 sujet la **commande** (`subjectType: "order"`, libellé son numéro), payload
 `{ subjectLabel, cause, amountCents | null, stoppedAmount }` — `amountCents`
 `null` quand la cause est jugée avant le calcul, `stoppedAmount` le

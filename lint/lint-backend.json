@@ -10,7 +10,7 @@
       "watch": [
         "apps/lfd-backoffice-frontend/src/**",
         "apps/lfc-ecommerce-frontend/src/**",
-        "packages/contracts/shared/src/**",
+        "packages/contracts/*/src/**",
         "packages/pim-contracts/src/**",
         "packages/ops-contract/src/**",
         "packages/mail-blocks/src/**",
@@ -305,7 +305,7 @@
       "holds": "Un champ qui dit qu'un e-mail est parti nomme son étape (demandée, acceptée, remise) ; jamais tiré du réglage du mailer ni d'une simple demande ; anciens noms en dette décroissante.",
       "since": "2026-11-08",
       "doc": "documentation/mail/le-suivi-des-e-mails.md",
-      "watch": ["apps/lfd-api/src/**", "packages/contracts/shared/src/**"]
+      "watch": ["apps/lfd-api/src/**", "packages/contracts/*/src/**"]
     },
     {
       "name": "mail-subject-declared",
@@ -578,7 +578,7 @@
         "apps/lfd-api/src/lafoliecoffee/content/**",
         "dev-toolbox/accessibilite/**",
         "dev-toolbox/rgaa-digest.mjs",
-        "packages/contracts/shared/src/**"
+        "packages/contracts/*/src/**"
       ]
     },
     {

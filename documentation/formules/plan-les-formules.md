@@ -11,7 +11,7 @@
 > porté par l'agrégat, `public` seule valeur admise. Le statut ne connaît que
 > `draft` et `withdrawn` : `on_sale` exige un prix et viendra avec lui. Droit
 > `shop_bundles`, accordé à l'écran. Routes `/admin/bundles` et
-> `/admin/bundle-choices` (contrat `packages/contracts/shared/src/bundles.ts`).
+> `/admin/bundle-choices` (contrat `packages/contracts/backoffice/src/bundles.ts`).
 > Rien côté boutique, panier, devis ni commande.
 
 > 🔁 **Relu contre le code le 2026-10-17** (dépôt `dev`, après le lot D, le

@@ -145,7 +145,7 @@ Cinq sérieux, intégrés ainsi :
    `packages/pim-contracts/src/product.ts:405` et `:646` ; au back-office
    `pim/data/models.ts`, `product-form-store.ts`, `product-form-page.ts`,
    `product-http-api.ts` ; au journal
-   `packages/contracts/shared/src/journal-facts/referential-catalogue.ts:489` (nouveau
+   `packages/contracts/backoffice/src/journal-facts/referential-catalogue.ts:489` (nouveau
    fait `variantCustomRecipeChanged`), `content-facts.ts:110`,
    `revision/domain/attribution.ts:108`, `pim-journal.ts:133` ; au semis
    `prisma/seed-pim/capabilities.ts:42-45` (appelle la commande retirée),

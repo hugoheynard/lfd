@@ -191,7 +191,7 @@ Code : `apps/lfd-api/src/lafoliecoffee/recommendations/` (`domain/services/usual
 `http/my-shop-usual-suggestions.controller.ts`), l'adaptateur
 `apps/lfd-api/src/lafoliecoffee/orders/infrastructure/prisma-purchase-history.reader.ts`,
 la rangée de la boutique (`client/suggestions/usual-picks/`). Contrat :
-`packages/contracts/shared/src/usual-suggestions.ts`.
+`packages/contracts/shop/src/usual-suggestions.ts`.
 
 ```mermaid
 flowchart TD

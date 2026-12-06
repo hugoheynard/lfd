@@ -314,7 +314,7 @@ client, celui de son plus petit seuil), puis prend la médiane. La règle
 déclinaison mute par `price()` (`variant.ts`), `ZeroPricePerKgError` refuse un
 kilo à zéro. L'héritage du tarif du défaut est résolu par `resolvedSnapshot`
 (`product.ts`). Le fait de journal `product.pricing_saved` trace les clés dans
-`changes` (`packages/contracts/shared/src/journal-facts/referential-catalogue.ts`,
+`changes` (`packages/contracts/backoffice/src/journal-facts/referential-catalogue.ts`,
 `pricingChanges`) ; la clé `pricePerKgShown` y reste pour relire les faits
 écrits le 2026-10-29, avant les deux cases.
 

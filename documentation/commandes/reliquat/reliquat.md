@@ -98,7 +98,7 @@ Le corps ne porte pas de rang : une commande part en un seul envoi (§ 8).
 `GET /admin/counter/orders/:orderId/incomplete-handover`
 (`handover_counter:read`, `admin-counter-incomplete-handover.controller.ts`)
 rend `CounterIncompleteHandoverView`
-(`packages/contracts/shared/src/counter-incomplete-handover.ts`) : un `refusal` (ou
+(`packages/contracts/backoffice/src/counter-incomplete-handover.ts`) : un `refusal` (ou
 `null`), les lignes (`due`, `departing`, `notDeparting`, en grammes au poids)
 et, quand le départ est déjà tranché, `decision` (`decidedAt`,
 `decidedByName`). Rien n'est écrit, rien n'est promis : le geste rejuge sous

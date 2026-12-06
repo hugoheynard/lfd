@@ -47,7 +47,7 @@ Cas d'usage réel du 2026-11-11 : sur Les Tommeuses, la baguette était à
   trace (`pricing`, `OrderLinePricingTrace`). `OrderAmountsReading`
   (`orders/domain/entities/order-amounts-reading.ts`, ~l. 81) n'en garde que
   `basePriceMillicents`, que l'écran affiche en prix barré
-  (`AdminOrderEstimateLineView`, `packages/contracts/shared/src/admin-order-estimate.ts`).
+  (`AdminOrderEstimateLineView`, `packages/contracts/backoffice/src/admin-order-estimate.ts`).
 - Le chemin du prix : composant `PricePath`
   (`b2b/tarification/price-path/price-path.ts`, entrée `PriceChain`), utilisé
   par la composition des mercuriales et par le panneau « Pourquoi ce prix ? »

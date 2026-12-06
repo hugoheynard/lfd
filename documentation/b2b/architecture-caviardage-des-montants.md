@@ -92,7 +92,7 @@ en existe) est **explicite et courte**, jamais un `if` dans l'intercepteur.
 ## 5. Le mur
 
 Une ressource **`amounts`**, en lecture, dans le catalogue de
-[`staff-access.ts`](../../packages/contracts/shared/src/staff-access.ts).
+[`staff-access.ts`](../../packages/contracts/backoffice/src/staff-access.ts).
 
 - elle se dérogé par personne avec le mécanisme existant — « Marc voit les
   montants bien que son rôle ne les voie pas » — sans inventer un second modèle ;

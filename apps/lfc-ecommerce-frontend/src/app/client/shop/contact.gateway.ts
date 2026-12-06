@@ -1,7 +1,7 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import type { ContactMessagePayload, RequestKind } from '@lfd/contracts';
-import type { CustomerAudience, PublicRequestReasonView } from '@lfd/shop-contracts/shop-values';
+import type { CustomerAudience, PublicRequestReasonView } from '@lfd/contracts/shop-values';
 import { httpErrorMessage } from '@lfd/endpoints';
 import { firstValueFrom } from 'rxjs';
 

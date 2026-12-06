@@ -112,7 +112,7 @@ la changer ne touche ni la requête ni l'écran.
 
 | Couche      | Fichier                                                                                                 |
 | ----------- | ------------------------------------------------------------------------------------------------------- |
-| Contrat     | `packages/contracts/shared/src/audiences.ts` — `GET /admin/audiences?days=&dimension=`                  |
+| Contrat     | `packages/contracts/backoffice/src/audiences.ts` — `GET /admin/audiences?days=&dimension=`              |
 | Domaine     | `lafoliecoffee/audiences/domain/` — seuil (`AUDIENCE_MIN_CLIENTS`), coupes, tranches, paliers, NAF      |
 | Application | `lafoliecoffee/audiences/application/queries/get-audiences.*`                                           |
 | Lecture SQL | `lafoliecoffee/orders/infrastructure/prisma-audience-order.reader.ts` — un `GROUP BY` par lecture       |

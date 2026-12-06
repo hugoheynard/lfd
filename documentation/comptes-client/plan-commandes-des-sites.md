@@ -190,7 +190,7 @@ le site et par l'équipe. Une annulation par un membre du site garde son texte.
   `companyId` de la demande) ; `ReportOrderProblemCommand` ne reçoit plus de
   société, la route ne lit plus `ActingCompany`.
 - **La liste** `GET /companies/:companyId/orders?site=…` : contrat
-  `CompanyOrderListItemView` (`packages/contracts/shared/src/company-orders.ts`) =
+  `CompanyOrderListItemView` (`packages/contracts/shop/src/company-orders.ts`) =
   `CustomerOrderView` + `site` (`null` pour la société listée) + `author`
   (`team` | nom du client, §7.6). Port `CompanyOrderListReader` ; le mur des
   sites est DANS le `where` (parent actuel = la société listée, demandeur

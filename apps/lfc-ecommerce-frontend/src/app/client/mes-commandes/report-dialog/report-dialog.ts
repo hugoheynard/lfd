@@ -8,10 +8,7 @@ import {
   signal,
 } from '@angular/core';
 // Valeurs par le sous-chemin sans zod (budget `cloudflare`).
-import {
-  REQUEST_PHOTO_BOUNDS,
-  type PublicRequestReasonView,
-} from '@lfd/shop-contracts/shop-values';
+import { REQUEST_PHOTO_BOUNDS, type PublicRequestReasonView } from '@lfd/contracts/shop-values';
 import {
   FoldButtonComponent,
   FoldButtonIconComponent,

@@ -1,30 +1,30 @@
 {
   "$comment": "Contrats qu'aucun front n'importe, mais qui décrivent une route servie : leur audience est celle de la route, pas « l'API seule ». Les rapatrier dans l'API graverait l'écart — le front ne pourrait plus jamais typer ce qu'il envoie. Lu par audiences.mjs comme un lecteur direct (la lecture se propage à leurs imports). Relevé le 2026-12-06, décidé par Hugo le même jour.",
-  "packages/contracts/shared/src/billing-cycle.ts": {
+  "packages/contracts/backoffice/src/billing-cycle.ts": {
     "audiences": ["backoffice"],
     "route": "GET /admin/accounting/billing-cycle/current — appelée par comptabilite-dashboard.service.ts"
   },
-  "packages/contracts/shared/src/my-invoices-archive.ts": {
+  "packages/contracts/shop/src/my-invoices-archive.ts": {
     "audiences": ["shop"],
     "route": "GET /companies/:companyId/invoices.zip — appelée par la page « mes factures » de la boutique"
   },
-  "packages/contracts/shared/src/order-alerts-query.ts": {
+  "packages/contracts/backoffice/src/order-alerts-query.ts": {
     "audiences": ["backoffice"],
     "route": "GET /admin/alerts — la liste des commandes du back-office"
   },
-  "packages/contracts/shared/src/order-packing.ts": {
+  "packages/contracts/backoffice/src/order-packing.ts": {
     "audiences": ["backoffice"],
     "route": "admin-production.controller.ts — le colisage du back-office"
   },
-  "packages/contracts/shared/src/order-preflight.ts": {
+  "packages/contracts/shop/src/order-preflight.ts": {
     "audiences": ["shop"],
     "route": "POST /orders/preflight — route du client ; aucun front ne l'appelle encore"
   },
-  "packages/contracts/shared/src/packing-bag-labels.ts": {
+  "packages/contracts/backoffice/src/packing-bag-labels.ts": {
     "audiences": ["backoffice"],
     "route": "GET /admin/packing/:date/orders/:orderId/bag-labels — le colisage du back-office"
   },
-  "packages/contracts/shared/src/pay-link.ts": {
+  "packages/contracts/shop/src/pay-link.ts": {
     "audiences": ["shop"],
     "route": "POST /pay-links/view et /intent — appelées par pay-link.gateway.ts de la boutique"
   },

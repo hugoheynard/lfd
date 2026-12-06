@@ -550,7 +550,7 @@ le sujet.
 
 #### 2.7.9 Le journal
 
-`packages/contracts/shared/src/journal-facts/order-card-increases.ts`, phrases au
+`packages/contracts/backoffice/src/journal-facts/order-card-increases.ts`, phrases au
 back-office (`shared/journal/phrases/card-increase-phrases.ts`) :
 `order.card_increase_proposed`, `_paid`, `_applied`, `_refused` (avec
 `refusal`), `_abandoned` (avec la cause), `_stalled`, `_closed`,

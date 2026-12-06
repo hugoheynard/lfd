@@ -144,7 +144,7 @@ voit pas.
 
 Cinq rôles : `admin`, `commercial`, `comptabilite`, `support`, `dev`. Une fiche
 en porte **un seul** (colonne `role`, enum `StaffRole`). Ce que chacun ouvre est
-défini dans le code, par `ROLE_GRANTS` (`packages/contracts/shared/src/staff-access.ts`) :
+défini dans le code, par `ROLE_GRANTS` (`packages/contracts/backoffice/src/staff-access.ts`) :
 typé, testé, relu en revue avec les écrans qu'il gouverne.
 
 ### Dérogation — un écart par personne
@@ -222,7 +222,7 @@ ressource et action.
 > **2026-10-02 — ce que chaque droit ouvre, en clair.** Le libellé d'écran
 > (`STAFF_RESOURCE_LABELS`) ne dit plus seul ce qu'on accorde : chaque ressource
 > porte aussi deux phrases, ce que la **lecture** ouvre et ce que l'**écriture**
-> ajoute (`STAFF_RESOURCE_SCOPES`, `packages/contracts/shared/src/staff-resource-scopes.ts`),
+> ajoute (`STAFF_RESOURCE_SCOPES`, `packages/contracts/backoffice/src/staff-resource-scopes.ts`),
 > établies depuis les gardes du code ce jour-là et affichées sous le libellé dans
 > l'éditeur de rôle et la grille des dérogations. ⚠️ Ce tableau-ci n'est pas à
 > jour (vingt-huit lignes, quarante-deux ressources au 2026-10-02) : la table des

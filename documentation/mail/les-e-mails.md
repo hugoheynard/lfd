@@ -353,7 +353,7 @@ Conséquences à connaître :
 Schémas : `apps/lfd-api/prisma/schema/mail.prisma` et
 `apps/lfd-api/prisma/schema/public/mail-copy.prisma`. La ressource
 `mail_templates` (libellé « Modèles d'e-mails »,
-`packages/contracts/shared/src/staff-access.ts`) est ajoutée par migration ; le droit
+`packages/contracts/backoffice/src/staff-access.ts`) est ajoutée par migration ; le droit
 se donne à l'écran des rôles.
 
 ### Les paquets

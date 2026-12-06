@@ -51,7 +51,7 @@ flowchart LR
 ### La matrice
 
 `GET admin/production/forecast?from=&to=` (`GetProductionForecastHandler`,
-contrat `packages/contracts/shared/src/production-forecast.ts`).
+contrat `packages/contracts/backoffice/src/production-forecast.ts`).
 
 - `ServiceRange` (`day/domain/value-objects/service-range.value-object.ts`) refuse
   une fin avant le début et plus de 31 jours ; l'arithmétique des jours se fait
@@ -148,7 +148,7 @@ dans la dernière, signalé (`undated`). Sans aucune heure réglée : une seule
 tranche, la journée, et l'écran mène au réglage.
 
 `GET admin/production/batch/:date/due-thresholds` rend
-`ProductionDueThresholdsView` (`packages/contracts/shared/src/production-due-thresholds.ts`),
+`ProductionDueThresholdsView` (`packages/contracts/backoffice/src/production-due-thresholds.ts`),
 déjà rangée, avec `trancheMode` et `fixedTranches`. Les écrans :
 `previsionnel/day-tranches-section/`, `day-tranche-wall/`,
 `due-thresholds-section/` ; la fiche d'atelier en tire ses paliers ; le

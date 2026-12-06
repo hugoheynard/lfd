@@ -71,7 +71,7 @@ sequenceDiagram
 
 ### 2.1 Des sujets, journaliers ou globaux
 
-Le fil (`packages/contracts/shared/src/versions.ts`) connaît deux portées :
+Le fil (`packages/contracts/backoffice/src/versions.ts`) connaît deux portées :
 
 - **journalière** — les journaux de journée `DAY_JOURNALS` (`orders`,
   `production`, `delivery`, `my-round`), dont le numéro dépend d'une journée

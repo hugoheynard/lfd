@@ -293,7 +293,7 @@ flowchart LR
 adresse, heures, réduction), `PUT :id/roles` (rôles + `gps`
 facultatif : absent = inchangé, pour que « cocher et poser le point » soit jugé
 en une écriture), `PUT :id/couleurs`, `POST :id/archive`,
-`GET`/`PUT :id/creneaux-publics`. Contrat : `packages/contracts/shared/src/site.ts`.
+`GET`/`PUT :id/creneaux-publics`. Contrat : `packages/contracts/backoffice/src/site.ts`.
 
 **La page** (`apps/lfd-backoffice-frontend/src/app/reglages/sites/`), une page
 de détail et une `fold-card` par sujet :

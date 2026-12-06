@@ -81,7 +81,7 @@ clé étrangère : un article retiré ne fait pas disparaître la règle qui le 
 
 Chaque geste est journalisé : `staff_suggestion.created`, `.revised`,
 `.activated`, `.deactivated`, `.archived`, `staff_suggestion_order.changed`
-(`packages/contracts/shared/src/journal-facts/commerce-suggestions.ts`).
+(`packages/contracts/backoffice/src/journal-facts/commerce-suggestions.ts`).
 
 ### 2.1 Les conditions facultatives (RS8)
 

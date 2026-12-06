@@ -5,7 +5,7 @@ import {
   DEFAULT_CONTACT_SETTINGS,
   type AudienceContactSettingsView,
   type ContactLocalizedText,
-} from '@lfd/shop-contracts/shop-values';
+} from '@lfd/contracts/shop-values';
 import type { Observable } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 

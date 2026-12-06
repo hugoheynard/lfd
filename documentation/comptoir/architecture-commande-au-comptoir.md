@@ -35,14 +35,14 @@ flowchart LR
   (`CounterCustomerView` : `settlesOnAccount`, adresses, acheteurs). Une société
   inconnue **ou non active** rend un 404 (`CounterCustomerNotFoundError`) : le
   comptoir ne distingue pas un compte suspendu d'un compte absent. Contrat :
-  `packages/contracts/shared/src/counter-customer.ts`.
+  `packages/contracts/backoffice/src/counter-customer.ts`.
 - **`settlesOnAccount` est calculé par le serveur**, à partir de l'agrégat, au lieu
   d'exposer les conditions accordées : le comptoir n'a pas à lire le crédit, seulement
   à savoir s'il peut proposer « au compte ».
 - **Ouverture de la livraison** : la route publique `GET /delivery-availability`
   suffit, aucune route neuve.
 - **Droits** : `b2b_counter` est une valeur de `StaffResource`
-  (`packages/contracts/shared/src/staff-access.ts`), et un rôle `comptoir` existe.
+  (`packages/contracts/backoffice/src/staff-access.ts`), et un rôle `comptoir` existe.
 - **Front** : la saisie est une page à part, `/nouvelle-commande` (choix pro ou
   particulier, `/pro`, `/particulier`, `/:id` — décidé par Hugo le 2026-11-21).
   Elle s'ouvre par le même dialogue (pro ou particulier) depuis la liste des

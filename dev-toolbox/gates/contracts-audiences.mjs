@@ -7,8 +7,7 @@
  * `@lfd/contracts` se coupe en trois : `@lfd/contracts` (ce que les deux fronts
  * lisent), `@lfd/shop-contracts` (la boutique seule), `@lfd/backoffice-contracts`
  * (l'équipe seule). La répartition est mesurée au compilateur
- * (`dev-toolbox/contracts-split/audiences.json`) et les deux paquets neufs en
- * sont dérivés (`barrels.mjs`).
+ * (`dev-toolbox/contracts-split/audiences.json`).
  *
  * ## Ce qui est refusé sans exception
  *
@@ -20,14 +19,14 @@
  *
  * ## Ce qui est compté, en baisse seulement
  *
- * Un nom de `shop` ou de `backoffice` encore importé de `@lfd/contracts` (ou
- * d'un de ses sous-chemins) au lieu de son paquet. Tant que la source vit dans
- * `@lfd/contracts` (lots D3–D4), l'ancien chemin marche ; au lot D5 il cessera
- * de marcher, et la dette doit être nulle avant. `contracts-audiences-debt.json`
- * compte ces noms par fichier ; `--write-debt` la réécrit à la baisse.
+ * Un nom de `shop` ou de `backoffice` importé de `@lfd/contracts` : depuis que
+ * chaque fichier vit dans le paquet de son audience, l'import ne compile plus,
+ * et la dette (`contracts-audiences-debt.json`) est vide. Elle reste lue pour
+ * qu'un écart futur se compte au lieu de passer.
  *
- * La porte vérifie aussi que `audiences.json` et les barils disent encore la
- * mesure : un nouvel import qui changerait une audience se voit à l'écriture.
+ * La porte vérifie aussi que `audiences.json` dit encore la mesure, et
+ * qu'aucun fichier n'est rangé dans le paquet d'une autre audience : un nouvel
+ * import qui change une audience se voit à l'écriture, et dit où déménager.
  *
  * Lecture syntaxique (pas de vérificateur de types) : un import nomme ses noms,
  * et la répartition dit à qui chacun appartient.
@@ -57,6 +56,7 @@ export const PACKAGE_OF = {
 /** Qui lit quoi : l'audience des lecteurs, par dossier. */
 export const READERS = [
   { dir: "apps/lfc-ecommerce-frontend/src", audience: "shop" },
+  { dir: "apps/lfc-ecommerce-frontend/preview", audience: "shop" },
   { dir: "packages/storefront-layout/src", audience: "shop" },
   { dir: "apps/lfd-backoffice-frontend/src", audience: "backoffice" },
   { dir: "packages/b2b-ui/src", audience: "shared" },
@@ -186,17 +186,13 @@ export function verdict(counts, debt) {
   return { over, stale };
 }
 
-/** La répartition et les barils écrits disent-ils encore la mesure ? Les messages d'écart. */
+/** La répartition écrite dit-elle encore la mesure, chaque fichier dans son paquet ? Les messages d'écart. */
 function staleDerivations() {
   const stale = [];
   for (const [script, message] of [
     [
       "dev-toolbox/contracts-split/audiences.mjs",
-      "audiences.json ne dit plus la mesure — pnpm tool contracts:audiences",
-    ],
-    [
-      "dev-toolbox/contracts-split/barrels.mjs",
-      "un baril ne dit plus la répartition — pnpm tool contracts:barrels",
+      "audiences.json ne dit plus la mesure, ou un fichier est dans le paquet d'une autre audience — node dev-toolbox/contracts-split/audiences.mjs (il dit lequel)",
     ],
   ]) {
     try {

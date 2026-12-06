@@ -43,3 +43,19 @@ test("un cycle d'imports converge", () => {
   const graph = { "a.ts": ["b.ts"], "b.ts": ["a.ts"] };
   assert.deepEqual(classify(graph, { "a.ts": ["shop"] }), { "a.ts": "shop", "b.ts": "shop" });
 });
+
+/**
+ * Régression : `shop-values`, la vitrine sans zod que seule la boutique lit,
+ * partait dans `@lfd/shop-contracts` ; ses réexports passaient alors par le
+ * baril de `@lfd/contracts`, et zod entrait dans le paquet initial de la
+ * boutique (budget dépassé de 181 ko).
+ */
+test("un fichier qui ne fait que réexporter vit là où vivent ses cibles", () => {
+  const graph = { "vitrine.ts": ["a.values.ts"], "a.values.ts": [], "login.ts": [] };
+  const readers = { "a.values.ts": ["shop", "backoffice"], "login.ts": ["shop"] };
+  const entries = { "vitrine.ts": ["shop"] };
+  const pure = new Set(["vitrine.ts"]);
+  assert.equal(classify(graph, readers, entries, pure)["vitrine.ts"], "shared");
+  const shopOnly = { "vitrine.ts": ["login.ts"], "login.ts": [] };
+  assert.equal(classify(shopOnly, { "login.ts": ["shop"] }, entries, pure)["vitrine.ts"], "shop");
+});

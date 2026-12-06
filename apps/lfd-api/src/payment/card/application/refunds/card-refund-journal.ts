@@ -5,7 +5,7 @@ import type { CardRefundRequest } from "../../domain/entities/card-refund-reques
  * **Les faits de journal de `card-payment`** (plan M2, §3.3) — sous le sujet
  * `card_payment`, la demande en identifiant, le sujet de l'argent en libellé
  * (`describe`). Aucun identifiant du prestataire dans la charge (catalogue
- * `packages/contracts/shared/src/journal-facts/card-payment.ts`).
+ * `packages/contracts/backoffice/src/journal-facts/card-payment.ts`).
  */
 const SUBJECT = "card_payment";
 

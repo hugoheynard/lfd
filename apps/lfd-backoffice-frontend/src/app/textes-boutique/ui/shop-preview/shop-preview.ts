@@ -15,7 +15,7 @@ import {
   SHOP_COPY_OUTSIDE_SCREENS,
   type ShopCopyOrderStep,
   type ShopCopyOutsideScreen,
-} from '@lfd/backoffice-contracts/shop-copy-preview';
+} from '@lfd/contracts/shop-copy-preview';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,

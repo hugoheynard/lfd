@@ -323,7 +323,7 @@ Ce sont exactement ceux qui lisent ces écrans aujourd'hui par
 `b2b_settings: read`. Pour le commercial (vitruve S5), la graine dit qu'il
 « doit pouvoir dire à un client si la boutique est ouverte » : c'est la
 **lecture** de `lfc_order_opening` qui le tient. La graine `ROLE_GRANTS`
-(`packages/contracts/shared/src/staff-access.ts`, qui n'accorde aujourd'hui
+(`packages/contracts/backoffice/src/staff-access.ts`, qui n'accorde aujourd'hui
 `lfc_order_settings` qu'à l'admin, l. 753) suit le même tableau — elle ne sert
 qu'aux bases vierges, dev et e2e.
 

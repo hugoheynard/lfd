@@ -6,7 +6,7 @@ import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import type { LegalDocumentView } from '@lfd/contracts';
 import type { SalesTermsDocument } from '@lfd/contracts/content-values';
-import type { CustomerAudience } from '@lfd/shop-contracts/shop-values';
+import type { CustomerAudience } from '@lfd/contracts/shop-values';
 
 import { AUTH_CONFIG } from '../../auth/auth.config';
 import { ClientAudience } from '../client-audience.service';

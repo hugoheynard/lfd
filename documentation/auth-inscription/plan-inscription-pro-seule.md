@@ -121,7 +121,7 @@ points. Le lot 7 les y inscrit, datés :
 
 ### 1.6 Ce que le dépôt fournit
 
-- **Droits staff** : `packages/contracts/shared/src/staff-access.ts`, qui porte les
+- **Droits staff** : `packages/contracts/backoffice/src/staff-access.ts`, qui porte les
   ressources, les libellés et `ROLE_GRANTS`.
 - **Section Admin** : `admin/admin.routes.ts`, des vues gardées par
   `permissionGuard`.

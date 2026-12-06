@@ -286,7 +286,7 @@ façon synchrone : le commerce publie ses propres faits (`order.paid`,
 eux qu'écoutent ses abonnés et la facturation.
 
 Le **journal** du bloc (sujet `card_payment`, phrases dans
-`packages/contracts/shared/src/journal-facts/card-payment.ts`) :
+`packages/contracts/backoffice/src/journal-facts/card-payment.ts`) :
 `card_payment.issued`, `attempt_failed`, `retried`, `stopped`,
 `settled_elsewhere`, `unmatched`.
 

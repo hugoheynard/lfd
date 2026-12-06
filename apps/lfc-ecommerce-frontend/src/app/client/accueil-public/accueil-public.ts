@@ -45,7 +45,7 @@ import { ClientOrderHistory } from '../mes-commandes/client-order-history.servic
 import { LiveOrdersWell } from '../mes-commandes/live-orders-well/live-orders-well';
 import { isLive, rowCopyOf, trackedOf } from '../mes-commandes/order-rows';
 import { ClientCart } from '../cart/client-cart.service';
-import { CONTACT_CARD_DEFAULTS } from '@lfd/shop-contracts/shop-values';
+import { CONTACT_CARD_DEFAULTS } from '@lfd/contracts/shop-values';
 import { ContactBand } from '../shop/contact-band/contact-band';
 import { ContactSettingsStore, contactFor, localizedOr } from '../shop/contact-settings.store';
 import { ShopCatalogue } from '../shop/shop-catalogue.store';

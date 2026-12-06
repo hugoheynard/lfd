@@ -14,9 +14,13 @@
  * @param {Record<string, string[]>} graph fichier → fichiers qu'il importe
  * @param {Record<string, string[]>} directReaders fichier → audiences qui en importent un nom
  * @param {Record<string, string[]>} [entryReaders] point d'entrée → audiences qui l'importent
+ * @param {Set<string>} [pureReexports] les fichiers qui ne font que réexporter
+ *   (`shop-values`, la vitrine sans zod) : ils vivent là où vivent leurs cibles
+ *   — une vitrine de valeurs partagées que seule la boutique lit reste partagée,
+ *   sans quoi son paquet l'obligerait à passer par le baril qui embarque zod.
  * @returns {Record<string, "shared" | "shop" | "backoffice" | "api">} trié par chemin
  */
-export function classify(graph, directReaders, entryReaders = {}) {
+export function classify(graph, directReaders, entryReaders = {}, pureReexports = new Set()) {
   const readers = Object.fromEntries(
     Object.keys(graph).map((file) => [file, new Set(directReaders[file] ?? [])]),
   );
@@ -47,9 +51,15 @@ export function classify(graph, directReaders, entryReaders = {}) {
         : set.has("backoffice")
           ? "backoffice"
           : "api";
+  const audience = (file) => {
+    const own = audienceOf(new Set([...readers[file], ...entryOnly[file]]));
+    if (!pureReexports.has(file) || readers[file].size > 0) return own;
+    const targets = graph[file].map((dep) => audienceOf(readers[dep] ?? new Set()));
+    return targets.length > 0 && targets.every((t) => t === "shared") ? "shared" : own;
+  };
   return Object.fromEntries(
     Object.keys(readers)
       .sort()
-      .map((file) => [file, audienceOf(new Set([...readers[file], ...entryOnly[file]]))]),
+      .map((file) => [file, audience(file)]),
   );
 }

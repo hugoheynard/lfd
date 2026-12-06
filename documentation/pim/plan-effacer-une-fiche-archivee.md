@@ -65,7 +65,7 @@ partira d'un statut déjà posé.
   `prisma-published-allergens.reader.ts`, `repository-allergen-matrix.source.ts`,
   `allergen-matrix.ts`, `catalog-facts.ts`, `catalog-product-changed.fact.ts`.
 - Journal : `"product.archived": labelled(skuAndName())`
-  (`packages/contracts/shared/src/journal-facts/referential-catalogue.ts:512`).
+  (`packages/contracts/backoffice/src/journal-facts/referential-catalogue.ts:512`).
 - Front : `pim/catalogue/product-status.ts` et `products-page/*` portent le
   filtre par statut.
 

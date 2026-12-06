@@ -9,9 +9,17 @@
       "class": "local",
       "reason": "Calculs purs sur l'instantané du catalogue, sans client."
     },
+    "@lfd/backoffice-contracts": {
+      "class": "local",
+      "reason": "Schémas Zod et constantes que seul le back-office (l'équipe) lit."
+    },
     "@lfd/contracts": {
       "class": "local",
       "reason": "Schémas Zod et constantes partagés avec les fronts."
+    },
+    "@lfd/shop-contracts": {
+      "class": "local",
+      "reason": "Schémas Zod et constantes que seule la boutique lit."
     },
     "@lfd/endpoints": {
       "class": "local",

@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
-import type { GuestOrderCancellationView } from '@lfd/shop-contracts/shop-values';
+import type { GuestOrderCancellationView } from '@lfd/contracts/shop-values';
 import { FoldPanelHostService } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 

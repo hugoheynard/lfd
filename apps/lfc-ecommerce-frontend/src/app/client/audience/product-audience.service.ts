@@ -1,7 +1,7 @@
 import { inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import type { ProductAudienceEvent } from '@lfd/shop-contracts/shop-values';
+import type { ProductAudienceEvent } from '@lfd/contracts/shop-values';
 
 import type { AudienceOrigin } from './product-audience-queue';
 

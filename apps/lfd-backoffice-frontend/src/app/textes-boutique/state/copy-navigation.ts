@@ -1,9 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import type { ContentLocale, ShopCopyEntryView } from '@lfd/contracts';
-import {
-  SHOP_COPY_AUDIENCES,
-  type ShopCopyAudience,
-} from '@lfd/backoffice-contracts/shop-copy-preview';
+import { SHOP_COPY_AUDIENCES, type ShopCopyAudience } from '@lfd/contracts/shop-copy-preview';
 
 import { matchesSearch } from '../rules/copy-search';
 import { COPY_LOCALES } from '../rules/copy-text';

@@ -33,7 +33,7 @@
  *
  * Le nom d'étape attendu : `mailRequested`, `mailAccepted`, `mailDelivered`.
  *
- * Portée : ce que l'API sert — `packages/contracts/shared/src/**`, et dans
+ * Portée : ce que l'API sert — le `src/` des trois paquets de `packages/contracts/`, et dans
  * `apps/lfd-api/src/**` tout ce qui n'est ni `domain/` ni `infrastructure/`
  * (vues, résultats de commande, réponses — `staff/invitations/` n'a pas de
  * dossier `application/`). Le domaine, l'infrastructure et le
@@ -56,7 +56,12 @@ import { FAIL, OK, flag } from "./lib/report.mjs";
 import { withoutComments } from "./mail-through-block.mjs";
 
 const API = "apps/lfd-api/src";
-const CONTRACTS = "packages/contracts/shared/src";
+/** Les trois paquets de contrats (partagé, boutique, équipe). */
+const CONTRACTS = [
+  "packages/contracts/shared/src",
+  "packages/contracts/shop/src",
+  "packages/contracts/backoffice/src",
+];
 const SELF = "dev-toolbox/gates/mail-status-honest.mjs";
 
 /** Les anciens noms : ils ne disent pas l'étape. */
@@ -151,12 +156,12 @@ export const DEBT = {
     count: 1,
     reason: "2026-11-08 — InvitationSentResponse : mailSent = acceptée, lu par le back-office",
   },
-  "packages/contracts/shared/src/journal-facts/production-settings.ts": {
+  "packages/contracts/backoffice/src/journal-facts/production-settings.ts": {
     count: 1,
     reason:
       "2026-11-08 — fait passé du dossier du fournil : `sent` est une clé de charge déjà écrite",
   },
-  "packages/contracts/shared/src/vitrine.ts": {
+  "packages/contracts/backoffice/src/vitrine.ts": {
     count: 1,
     reason:
       "2026-11-08 — VitrineNoticeRecipientView : mailSent = acceptée ; colonne du même nom en base",
@@ -212,7 +217,7 @@ export function dishonesty({ name, value }) {
 /** Dans la portée : ce que l'API sert. */
 export function inScope(path) {
   if (path.includes("/__tests__/") || path.endsWith(".spec.ts")) return false;
-  if (path.startsWith(`${CONTRACTS}/`)) return true;
+  if (CONTRACTS.some((dir) => path.startsWith(`${dir}/`))) return true;
   if (!path.startsWith(`${API}/`) || path.startsWith(`${API}/platform/database/client/`))
     return false;
   return !/\/(?:domain|infrastructure)\//.test(path);
@@ -276,7 +281,7 @@ function typescriptFiles(dir) {
 
 function main() {
   const root = process.cwd();
-  const files = [API, CONTRACTS]
+  const files = [API, ...CONTRACTS]
     .flatMap((dir) => typescriptFiles(join(root, dir)))
     .map((full) => ({
       path: relative(root, full).replace(/\\/g, "/"),

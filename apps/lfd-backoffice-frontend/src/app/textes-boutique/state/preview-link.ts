@@ -9,7 +9,7 @@ import {
   type ShopCopyPreviewStep,
   type ShopCopyPreviewShowMessage,
   type ShopCopyPreviewViewport,
-} from '@lfd/backoffice-contracts/shop-copy-preview';
+} from '@lfd/contracts/shop-copy-preview';
 
 import { previewOrigin, SHOP_PREVIEW_URL_TOKEN } from '../data/shop-preview-config';
 import { missingVariables } from '../rules/copy-text';

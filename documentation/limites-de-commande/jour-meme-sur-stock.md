@@ -163,7 +163,7 @@ flowchart LR
   | reste sous `ShelfStockLock`                 | —         | oui (`ensureShelfStockCovers`)                     |
 
 - **La clientèle** : `sameDayDoorOf` / `sameDayOpenTo`
-  (`packages/contracts/shared/src/same-day-doors.values.ts:24`, `:40`) — trois portes :
+  (`packages/contracts/backoffice/src/same-day-doors.values.ts:24`, `:40`) — trois portes :
   particulier, pro en ligne, comptoir. 🔴 **Le comptoir est toujours ouvert
   à une commande sur stock** (Hugo, 2026-11-26) : le « Retrait immédiat »
   est le recours de l'équipe pour les cas particuliers, et
@@ -319,7 +319,7 @@ sequenceDiagram
   (`lafoliecoffee/orders/http/shelf-stock-today.controller.ts:25-31`, public, throttlé) et
   `GET /shelf-stock/today/mine?pickupAddressId=…`
   (`my-shelf-stock-today.controller.ts:16-20`, muré). Contrat
-  `packages/contracts/shared/src/shelf-stock-today.ts` : `{ sku, saleUnit, left }[]`,
+  `packages/contracts/shop/src/shelf-stock-today.ts` : `{ sku, saleUnit, left }[]`,
   vide à chaque refus (plan non arrêté, porte fermée, plus de créneau),
   réduit aux articles servis à l'appelant (`shelfLeftFor`,
   `lafoliecoffee/orders/domain/services/shelf-left-today.ts:27`).

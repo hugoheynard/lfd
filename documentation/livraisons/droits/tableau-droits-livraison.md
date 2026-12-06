@@ -49,7 +49,7 @@
 > procédures : « c'est commercial qui fait les write, seulement commercial ».
 >
 > Droits actuels relevés dans `ROLE_GRANTS`
-> (`packages/contracts/shared/src/staff-access.ts`) le 2026-10-01. Rappel : en
+> (`packages/contracts/backoffice/src/staff-access.ts`) le 2026-10-01. Rappel : en
 > production, c'est `staff_role_definitions` qui fait foi.
 
 ## Lecture

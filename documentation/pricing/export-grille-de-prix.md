@@ -24,7 +24,7 @@ flowchart LR
 
 ## 2. Ce qu'on choisit
 
-1. **Pour qui** (`priceGridAudienceSchema`, `packages/contracts/shared/src/price-grid.ts`) :
+1. **Pour qui** (`priceGridAudienceSchema`, `packages/contracts/backoffice/src/price-grid.ts`) :
    « Pros (société active) » (`pro_active`), « Pros en cours d'inscription »
    (`pro_pending`), « Particuliers inscrits », « Particuliers sans compte »,
    ou **une société précise** — sa mercuriale et son réglage de promotions

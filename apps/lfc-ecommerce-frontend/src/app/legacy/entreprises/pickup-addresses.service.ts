@@ -1,7 +1,7 @@
 import { computed, inject, Injectable } from '@angular/core';
 import type { AudiencePickupAddressView } from '@lfd/contracts';
 // Par le sous-chemin sans zod, comme le reste de la boutique (budget `cloudflare`).
-import { preselectedPickupId } from '@lfd/shop-contracts/shop-values';
+import { preselectedPickupId } from '@lfd/contracts/shop-values';
 
 import { ServicePoints } from '../../client/shop/pickup-points.store';
 

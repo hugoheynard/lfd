@@ -3,7 +3,7 @@ import {
   isShopCopyPreviewMessage,
   SHOP_COPY_PREVIEW_SOURCE,
   type ShopCopyPreviewOutbound,
-} from '@lfd/backoffice-contracts/shop-copy-preview';
+} from '@lfd/contracts/shop-copy-preview';
 
 import { COPY_LOCALES } from './copy-text';
 

@@ -5,7 +5,7 @@ import type {
   FulfillmentWindow,
 } from '@lfd/contracts';
 import type { CompanyOrderAuthorView, CompanyOrderSiteView } from '@lfd/shop-contracts';
-import { isSettled } from '@lfd/shop-contracts/shop-values';
+import { isSettled } from '@lfd/contracts/shop-values';
 
 import { formatWindow } from '../format-hour';
 import { discountLinesOf, type HistoryDiscountLine } from './order-discount-lines';
