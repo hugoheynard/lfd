@@ -53,17 +53,32 @@ function order(reference: string, sheet: OrderSheetDetails | null): ProductionOr
 describe("cratePickupsOf", () => {
   it("range par jour puis par heure, le lendemain après la journée, sans les commandes sans contenant", () => {
     const pickups = cratePickupsOf(DAY, [
-      order("ORD-3", details({ crate: { pickupTime: "08:00", pickupDay: "next_day" } })),
-      order("ORD-2", details({ crate: { pickupTime: "16:30", pickupDay: "same_day" } })),
-      order("ORD-1", details({ crate: { pickupTime: "11:00", pickupDay: "same_day" } })),
+      order(
+        "ORD-3",
+        details({
+          crate: { mode: "fixed", pickupTime: "08:00", pickupEnd: null, pickupDay: "next_day" },
+        }),
+      ),
+      order(
+        "ORD-2",
+        details({
+          crate: { mode: "deadline", pickupTime: "16:30", pickupEnd: null, pickupDay: "same_day" },
+        }),
+      ),
+      order(
+        "ORD-1",
+        details({
+          crate: { mode: "slot", pickupTime: "11:00", pickupEnd: "12:30", pickupDay: "same_day" },
+        }),
+      ),
       order("ORD-4", details()),
       order("ORD-5", null),
     ]);
 
-    expect(pickups.map((pickup) => [pickup.day, pickup.time, pickup.reference])).toEqual([
-      [DAY, "11:00", "ORD-1"],
-      [DAY, "16:30", "ORD-2"],
-      ["2026-10-09", "08:00", "ORD-3"],
+    expect(pickups.map((pickup) => [pickup.day, pickup.moment, pickup.reference])).toEqual([
+      [DAY, "11 h 00 – 12 h 30", "ORD-1"],
+      [DAY, "avant 16 h 30", "ORD-2"],
+      ["2026-10-09", "8 h 00", "ORD-3"],
     ]);
     expect(pickups[0]).toMatchObject({
       tradeName: "Hôtel des Trois Ponts",
@@ -106,7 +121,14 @@ describe("la partie « Récupération de contenant » du dossier", () => {
 
   it("ferme le dossier : l'heure, le client et l'adresse, sous le jour", async () => {
     const dossier = dayDossierOf(
-      [order("ORD-1", details({ crate: { pickupTime: "14:30", pickupDay: "next_day" } }))],
+      [
+        order(
+          "ORD-1",
+          details({
+            crate: { mode: "slot", pickupTime: "14:00", pickupEnd: "16:00", pickupDay: "next_day" },
+          }),
+        ),
+      ],
       new Map(),
     );
     const pages = pdfPages(await renderDayDossierPdf(dossier, STAMP, PRINT));
@@ -114,7 +136,9 @@ describe("la partie « Récupération de contenant » du dossier", () => {
 
     expect(last).toContain("Récupération de contenant");
     expect(last).toContain("Vendredi 9 octobre 2026");
-    expect(last).toContain("14:30");
+    // Le tiret du créneau s'imprime ; l'extraction de texte ne le rend pas.
+    expect(last).toContain("14 h 00");
+    expect(last).toContain("16 h 00");
     expect(last).toContain("Hôtel des Trois Ponts");
     expect(last).toContain("SAS Trois Ponts");
     expect(last).toContain("73320 Tignes");

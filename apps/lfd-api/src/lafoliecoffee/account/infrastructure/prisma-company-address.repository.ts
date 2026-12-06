@@ -3,7 +3,7 @@ import {
   type DeliverySpecs,
   deliverySpecsSchema,
 } from "@lfd/contracts";
-import { crateDeliverySchema, doorstepRuleSchema } from "@lfd/backoffice-contracts";
+import { doorstepRuleSchema } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { AddressKind } from "../../../platform/database/client/client.js";
@@ -15,6 +15,7 @@ import {
 } from "../domain/entities/delivery-address-book.js";
 import { DeliveryAddressBookStaleError } from "../domain/errors/account-errors.js";
 import { CompanyAddressRepository } from "../domain/ports/company-address.repository.js";
+import { CRATE_COLUMNS, crateDeliveryOfRow, crateRowOf } from "./crate-delivery.columns.js";
 
 /** Colonnes postales communes, extraites d'une charge validée. */
 function postal(payload: BillingAddressPayload): {
@@ -47,7 +48,9 @@ interface DeliveryRow {
   readonly deliverySpecs: unknown;
   readonly depositAllowed: boolean;
   readonly doorstepRule: string | null;
+  readonly cratePickupMode: string | null;
   readonly cratePickupTime: string | null;
+  readonly cratePickupEnd: string | null;
   readonly cratePickupDay: string | null;
   readonly parkingLat: number | null;
   readonly parkingLng: number | null;
@@ -81,14 +84,7 @@ function toDomain(row: DeliveryRow): DeliveryAddress {
     depositAllowed: row.depositAllowed,
     // Un CHECK tient la valeur en base : une autre lève plutôt que d'être devinée.
     doorstepRule: row.doorstepRule === null ? null : doorstepRuleSchema.parse(row.doorstepRule),
-    // Un CHECK tient les deux ensemble, et leur forme : une autre lève.
-    crateDelivery:
-      row.cratePickupTime === null || row.cratePickupDay === null
-        ? null
-        : crateDeliverySchema.parse({
-            pickupTime: row.cratePickupTime,
-            pickupDay: row.cratePickupDay,
-          }),
+    crateDelivery: crateDeliveryOfRow(row),
     // Un CHECK tient les deux ensemble : l'un sans l'autre n'existe pas en base.
     parking:
       row.parkingLat === null || row.parkingLng === null
@@ -124,8 +120,7 @@ const BOOK_COLUMNS = {
   deliverySpecs: true,
   depositAllowed: true,
   doorstepRule: true,
-  cratePickupTime: true,
-  cratePickupDay: true,
+  ...CRATE_COLUMNS,
   parkingLat: true,
   parkingLng: true,
   isDefault: true,
@@ -269,8 +264,7 @@ export class PrismaCompanyAddressRepository extends CompanyAddressRepository {
           // De même : seul `setDoorstepRule` le change (B3 bis).
           doorstepRule: entry.doorstepRule,
           // De même : seul `setCrateDelivery` la change.
-          cratePickupTime: entry.crateDelivery?.pickupTime ?? null,
-          cratePickupDay: entry.crateDelivery?.pickupDay ?? null,
+          ...crateRowOf(entry.crateDelivery),
           // De même : seul `correctPoint` le change (§6).
           parkingLat: entry.parking?.lat ?? null,
           parkingLng: entry.parking?.lng ?? null,

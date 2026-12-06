@@ -1,3 +1,4 @@
+import type { SheetCrate } from "../../../channels/commerce/day-orders.reader.js";
 import type { ProductionOrderSnapshot } from "../../../day/index.js";
 
 /**
@@ -7,8 +8,10 @@ import type { ProductionOrderSnapshot } from "../../../day/index.js";
 export interface CratePickup {
   /** Le jour de la récupération, `YYYY-MM-DD` : la journée, ou le lendemain. */
   readonly day: string;
-  /** `HH:mm`. */
+  /** `HH:mm` : l'heure fixe, le début du créneau ou l'échéance — la clé du tri. */
   readonly time: string;
+  /** Le moment tel qu'il s'imprime : « 14 h 30 », « 14 h 00 – 16 h 00 », « avant 18 h 00 ». */
+  readonly moment: string;
   readonly reference: string;
   /** L'enseigne, `""` sans enseigne. */
   readonly tradeName: string;
@@ -37,6 +40,7 @@ export function cratePickupsOf(
     pickups.push({
       day: crate.pickupDay === "next_day" ? nextDayOf(serviceDay) : serviceDay,
       time: crate.pickupTime,
+      moment: momentOf(crate),
       reference: order.reference,
       tradeName: details.tradeName,
       legalName: details.legalName,
@@ -54,6 +58,26 @@ export function cratePickupsOf(
       left.time.localeCompare(right.time) ||
       left.reference.localeCompare(right.reference),
   );
+}
+
+/**
+ * Le moment d'une récupération, écrit comme la fenêtre du bon (« 8 h 00 –
+ * 10 h 00 », « avant 10 h 00 ») : une seule écriture des heures par dossier.
+ */
+export function momentOf(crate: SheetCrate): string {
+  if (crate.mode === "deadline") {
+    return `avant ${timeLabel(crate.pickupTime)}`;
+  }
+  if (crate.mode === "slot" && crate.pickupEnd !== null) {
+    return `${timeLabel(crate.pickupTime)} – ${timeLabel(crate.pickupEnd)}`;
+  }
+  return timeLabel(crate.pickupTime);
+}
+
+/** « 8 h 30 » à partir de « 08:30 », comme la fenêtre du bon (`dossier-sheet-head.ts`). */
+function timeLabel(time: string): string {
+  const [hours = "", minutes = "00"] = time.split(":");
+  return `${String(Number(hours))} h ${minutes}`;
 }
 
 const MONTHS_IN_YEAR = 12;

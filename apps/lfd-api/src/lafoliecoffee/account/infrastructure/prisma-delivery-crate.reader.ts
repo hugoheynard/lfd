@@ -1,9 +1,10 @@
-import { type AddressCrateDeliveryView, crateDeliverySchema } from "@lfd/backoffice-contracts";
+import type { AddressCrateDeliveryView } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { AddressKind } from "../../../platform/database/client/client.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { DeliveryCrateReader } from "../domain/ports/delivery-crate.reader.js";
+import { CRATE_COLUMNS, crateDeliveryOfRow } from "./crate-delivery.columns.js";
 
 /** Adaptateur Prisma : une ligne, sous le mur de la société. */
 @Injectable()
@@ -15,20 +16,11 @@ export class PrismaDeliveryCrateReader extends DeliveryCrateReader {
   async crateOf(companyId: string, addressId: string): Promise<AddressCrateDeliveryView | null> {
     const row = await this.prisma.address.findFirst({
       where: { id: addressId, companyId, kind: AddressKind.delivery, archivedAt: null },
-      select: { cratePickupTime: true, cratePickupDay: true },
+      select: CRATE_COLUMNS,
     });
     if (row === null) {
       return null;
     }
-    // Un CHECK tient les deux ensemble, et leur forme : une autre lève.
-    return {
-      crate:
-        row.cratePickupTime === null || row.cratePickupDay === null
-          ? null
-          : crateDeliverySchema.parse({
-              pickupTime: row.cratePickupTime,
-              pickupDay: row.cratePickupDay,
-            }),
-    };
+    return { crate: crateDeliveryOfRow(row) };
   }
 }

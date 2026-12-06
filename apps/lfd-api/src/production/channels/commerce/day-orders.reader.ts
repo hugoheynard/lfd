@@ -82,12 +82,17 @@ export interface SheetContact {
 
 /**
  * **La récupération de contenant** de l'adresse livrée, figée à l'arrêt
- * (décidé par Hugo le 2026-12-06) : le contenant laissé se récupère à
- * `pickupTime` (`HH:mm`), le jour de la journée ou le lendemain. Une
+ * (décidé par Hugo le 2026-12-06) : à une heure fixe (`fixed`), dans un
+ * créneau (`slot`, de `pickupTime` à `pickupEnd`) ou avant une échéance
+ * (`deadline`), le jour de la journée ou le lendemain. Heures `HH:mm`. Une
  * consigne imprimée en fin de dossier, rien de plus.
  */
 export interface SheetCrate {
+  readonly mode: "fixed" | "slot" | "deadline";
+  /** L'heure fixe, le début du créneau, ou l'échéance. */
   readonly pickupTime: string;
+  /** La fin du créneau ; `null` hors créneau. */
+  readonly pickupEnd: string | null;
   readonly pickupDay: "same_day" | "next_day";
 }
 

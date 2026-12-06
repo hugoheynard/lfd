@@ -987,6 +987,9 @@ export type {
 export {
   CRATE_PICKUP_DAYS,
   DEFAULT_CRATE_PICKUP_DAY,
+  CRATE_PICKUP_MODES,
+  DEFAULT_CRATE_PICKUP_MODE,
+  cratePickupModeSchema,
   CRATE_PICKUP_TIME_PATTERN,
   cratePickupDaySchema,
   crateDeliverySchema,
@@ -994,6 +997,7 @@ export {
 } from "./delivery-crate.js";
 export type {
   CratePickupDay,
+  CratePickupMode,
   CrateDelivery,
   AddressCrateDeliveryPayload,
   AddressCrateDeliveryView,

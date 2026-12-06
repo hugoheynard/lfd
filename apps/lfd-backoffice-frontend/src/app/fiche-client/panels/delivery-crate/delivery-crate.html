@@ -18,14 +18,31 @@
         data-crate-enabled
       />
       @if (enabled()) {
+        <fold-listbox
+          label="Moment de récupération"
+          [options]="modeOptions"
+          [value]="mode()"
+          [disabled]="!canEdit() || saving()"
+          (selectionChange)="mode.set($event)"
+          data-crate-mode
+        />
         <div class="row">
           <fold-time
-            label="Heure de récupération"
+            [label]="timeLabel()"
             required
             [(value)]="pickupTime"
             [disabled]="!canEdit() || saving()"
             data-crate-time
           />
+          @if (mode() === 'slot') {
+            <fold-time
+              label="Et"
+              required
+              [(value)]="pickupEnd"
+              [disabled]="!canEdit() || saving()"
+              data-crate-end
+            />
+          }
           <fold-listbox
             label="Jour de récupération"
             [options]="dayOptions"
@@ -35,11 +52,16 @@
             data-crate-day
           />
         </div>
+        @if (slotBackwards()) {
+          <fold-callout appearance="inset" variant="warning" data-crate-slot-problem>
+            La fin du créneau doit venir après son début.
+          </fold-callout>
+        }
         @if (canEdit()) {
           <button
             foldButton
             type="button"
-            [disabled]="!timeValid() || !dirty() || saving()"
+            [disabled]="!formValid() || !dirty() || saving()"
             (click)="save()"
             data-crate-save
           >

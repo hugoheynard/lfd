@@ -196,11 +196,12 @@ export class DeliveryAddressBook {
   }
 
   /**
-   * Pose, change ou retire (`null`) la récupération de contenant. Le seul chemin qui
-   * l'écrit ; `false` quand rien ne change.
+   * Pose, change ou retire (`null`) la récupération de contenant — heure fixe,
+   * créneau ou échéance. Le seul chemin qui l'écrit ; `false` quand rien ne change.
    *
    * @throws {CompanyAddressNotFoundError} l'adresse n'est pas à ce carnet.
    * @throws {InvalidCratePickupTimeError} une heure qui n'est pas `HH:MM`.
+   * @throws {InvalidCratePickupSlotError} un créneau qui ne finit pas après son début.
    */
   setCrateDelivery(addressId: string, crate: CrateDelivery | null): boolean {
     const entry = this.require(addressId);

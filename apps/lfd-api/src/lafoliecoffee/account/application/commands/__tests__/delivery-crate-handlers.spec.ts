@@ -1,7 +1,10 @@
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { RecordingPublisher } from "../../../../../platform/events/__tests__/recording-publisher.js";
 import { CompanyAddressNotFoundError } from "../../../domain/errors/account-errors.js";
-import { InvalidCratePickupTimeError } from "../../../domain/errors/crate-delivery-errors.js";
+import {
+  InvalidCratePickupSlotError,
+  InvalidCratePickupTimeError,
+} from "../../../domain/errors/crate-delivery-errors.js";
 import { SetDeliveryCrateByStaffCommand } from "../set-delivery-crate-by-staff.command.js";
 import { SetDeliveryCrateByStaffHandler } from "../set-delivery-crate-by-staff.handler.js";
 import {
@@ -29,7 +32,12 @@ function build() {
 }
 
 const ADDRESS = { id: "a1", ville: DELIVERY.ville, codePostal: DELIVERY.codePostal };
-const NEXT_DAY = { pickupTime: "14:30", pickupDay: "next_day" } as const;
+const NEXT_DAY = {
+  mode: "slot",
+  pickupTime: "14:00",
+  pickupEnd: "16:00",
+  pickupDay: "next_day",
+} as const;
 
 describe("la récupération de contenant d'une adresse, par le commercial", () => {
   it("se pose puis se retire : un fait chaque fois", async () => {
@@ -72,11 +80,29 @@ describe("la récupération de contenant d'une adresse, par le commercial", () =
     await expect(
       staff.execute(
         new SetDeliveryCrateByStaffCommand("c1", "a1", {
+          mode: "fixed",
           pickupTime: "25:00",
+          pickupEnd: null,
           pickupDay: "same_day",
         }),
       ),
     ).rejects.toBeInstanceOf(InvalidCratePickupTimeError);
+    expect(addresses.writes).toEqual([]);
+  });
+
+  it("refuse un créneau qui ne finit pas après son début, sans rien écrire", async () => {
+    const { staff, addresses } = build();
+
+    await expect(
+      staff.execute(
+        new SetDeliveryCrateByStaffCommand("c1", "a1", {
+          mode: "slot",
+          pickupTime: "16:00",
+          pickupEnd: "14:00",
+          pickupDay: "same_day",
+        }),
+      ),
+    ).rejects.toBeInstanceOf(InvalidCratePickupSlotError);
     expect(addresses.writes).toEqual([]);
   });
 

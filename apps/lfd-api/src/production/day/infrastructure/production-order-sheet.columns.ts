@@ -29,7 +29,9 @@ export const SHEET_COLUMNS = {
   note: true,
   recurring: true,
   externalOrderNumber: true,
+  cratePickupMode: true,
   cratePickupTime: true,
+  cratePickupEnd: true,
   cratePickupDay: true,
 } as const;
 
@@ -51,7 +53,9 @@ export interface SheetRow {
   readonly note: string | null;
   readonly recurring: boolean | null;
   readonly externalOrderNumber: string | null;
+  readonly cratePickupMode: string | null;
   readonly cratePickupTime: string | null;
+  readonly cratePickupEnd: string | null;
   readonly cratePickupDay: string | null;
 }
 
@@ -87,7 +91,7 @@ export function sheetDetailsOf(row: SheetRow): OrderSheetDetails | null {
     note: row.note ?? "",
     recurring: row.recurring ?? false,
     externalOrderNumber: row.externalOrderNumber,
-    crate: crateOf(row.cratePickupTime, row.cratePickupDay),
+    crate: crateOf(row),
   };
 }
 
@@ -110,7 +114,9 @@ export function sheetRowOf(details: OrderSheetDetails | null): SheetRow {
     note: details?.note ?? null,
     recurring: details?.recurring ?? null,
     externalOrderNumber: details?.externalOrderNumber ?? null,
+    cratePickupMode: details?.crate?.mode ?? null,
     cratePickupTime: details?.crate?.pickupTime ?? null,
+    cratePickupEnd: details?.crate?.pickupEnd ?? null,
     cratePickupDay: details?.crate?.pickupDay ?? null,
   };
 }
@@ -124,12 +130,21 @@ export function clienteleOf(value: string | null): Clientele | null {
 }
 
 /**
- * Les deux colonnes de la récupération de contenant, ensemble ou rien (un
- * CHECK le tient en base, comme les deux valeurs du jour).
+ * Les colonnes de la récupération de contenant, ensemble ou rien : les CHECK
+ * de `production_order` tiennent la forme, et un mode absent est une heure
+ * fixe (le seul mode qui existait avant la colonne).
  */
-function crateOf(time: string | null, day: string | null): SheetCrate | null {
-  if (time === null || day === null) {
+function crateOf(row: SheetRow): SheetCrate | null {
+  if (row.cratePickupTime === null || row.cratePickupDay === null) {
     return null;
   }
-  return { pickupTime: time, pickupDay: day === "next_day" ? "next_day" : "same_day" };
+  return {
+    mode:
+      row.cratePickupMode === "slot" || row.cratePickupMode === "deadline"
+        ? row.cratePickupMode
+        : "fixed",
+    pickupTime: row.cratePickupTime,
+    pickupEnd: row.cratePickupEnd,
+    pickupDay: row.cratePickupDay === "next_day" ? "next_day" : "same_day",
+  };
 }

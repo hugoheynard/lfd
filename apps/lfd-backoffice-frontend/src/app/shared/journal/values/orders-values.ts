@@ -89,6 +89,13 @@ export const CRATE_PICKUP_DAY = domain('jour de récupération du contenant', {
   next_day: 'le lendemain',
 });
 
+/** Le moment de la récupération de contenant (`company.delivery_crate_set`, 2026-12-06). */
+export const CRATE_PICKUP_MODE = domain('moment de récupération du contenant', {
+  slot: 'dans un créneau',
+  fixed: 'à heure fixe',
+  deadline: 'avant une heure',
+});
+
 /**
  * La portée de la remise d'un point de retrait (`pickup_address.*`, `promotions.md`, § 2.17, 2026-10-22).
  */
@@ -381,6 +388,7 @@ export const ORDERS_VALUES: ValueFamily = {
     STOP_DECISION_SOURCE,
     DOORSTEP_RULE,
     CRATE_PICKUP_DAY,
+    CRATE_PICKUP_MODE,
     PICKUP_DISCOUNT_SCOPE,
     ADDRESS_POINT_KIND,
     BIN_LOAD_VIA,

@@ -85,7 +85,14 @@ export const DAY_ORDER_SELECT = {
   note: true,
   externalOrderNumber: true,
   // La récupération de contenant, lue sur l'adresse livrée et figée au bon.
-  deliveryAddress: { select: { cratePickupTime: true, cratePickupDay: true } },
+  deliveryAddress: {
+    select: {
+      cratePickupMode: true,
+      cratePickupTime: true,
+      cratePickupEnd: true,
+      cratePickupDay: true,
+    },
+  },
   fromSubscriptionId: true,
   placedByStaffId: true,
   clientele: true,
@@ -211,7 +218,9 @@ interface SheetSource {
   readonly note: string;
   readonly externalOrderNumber: string | null;
   readonly deliveryAddress: {
+    readonly cratePickupMode: string | null;
     readonly cratePickupTime: string | null;
+    readonly cratePickupEnd: string | null;
     readonly cratePickupDay: string | null;
   } | null;
   readonly fromSubscriptionId: string | null;
@@ -268,14 +277,23 @@ function sheetDetailsOf(row: SheetSource): OrderSheetDetails {
   };
 }
 
-/** Les deux colonnes de l'adresse, ensemble ou rien (CHECK `addresses_crate_pickup_pair`). */
+/**
+ * Les colonnes de l'adresse, ensemble ou rien (CHECK `addresses_crate_pickup_shape`) ;
+ * un mode absent est une heure fixe.
+ */
 function crateOf(address: SheetSource["deliveryAddress"]): SheetCrate | null {
   const time = address?.cratePickupTime ?? null;
   const day = address?.cratePickupDay ?? null;
-  if (time === null || day === null) {
+  if (address === null || time === null || day === null) {
     return null;
   }
-  return { pickupTime: time, pickupDay: day === "next_day" ? "next_day" : "same_day" };
+  const mode = address.cratePickupMode;
+  return {
+    mode: mode === "slot" || mode === "deadline" ? mode : "fixed",
+    pickupTime: time,
+    pickupEnd: address.cratePickupEnd,
+    pickupDay: day === "next_day" ? "next_day" : "same_day",
+  };
 }
 
 /** La raison sociale — ou la personne, sur une commande sans société (`customerLabelOf`). */

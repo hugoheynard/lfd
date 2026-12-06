@@ -157,15 +157,20 @@ section qui déborde dit « (1/2) », « (2/2) » dans son titre. L'ordre :
 6. **La récupération de contenant** — la dernière page, « Récupération de
    contenant » (décidé par Hugo le 2026-12-06). Sur la fiche d'une adresse
    de livraison (fiche client › procédure de livraison), le commercial coche
-   « Récupération de contenant » et donne l'heure et le jour : le jour même
-   (par défaut) ou le lendemain. C'est une consigne affichée seulement : elle
-   ne change pas les tournées. À l'arrêt, le commerce la recopie dans le bon
-   de chaque livraison (`OrderSheetDetails.crate`,
-   `production_order.crate_pickup_time` / `crate_pickup_day`) ; la page liste
-   les moments par jour puis par heure, avec l'enseigne, la raison sociale et
-   l'adresse (`apps/lfd-api/src/production/plan/domain/services/day-dossier-crates.ts`). Un lot sans contenant n'a pas cette
-   page. Une consigne changée après l'arrêt ne change pas le dossier figé.
-   Les exemplaires se règlent comme les autres parties.
+   « Récupération de contenant » et dit le moment : **dans un créneau** (par
+   défaut, « Récupération entre » deux heures), **à heure fixe** ou **avant
+   une heure** (l'échéance), le jour même (par défaut) ou le lendemain. Un
+   créneau finit après son début. C'est une consigne affichée seulement :
+   elle ne change pas les tournées. À l'arrêt, le commerce la recopie dans
+   le bon de chaque livraison (`OrderSheetDetails.crate` : mode, heure, fin
+   du créneau, jour ; colonnes `crate_pickup_*` de `production_order`) ; la
+   page liste les moments par jour puis par heure — « 14 h 00 – 16 h 00 »,
+   « 14 h 30 », « avant 18 h 00 », écrits comme la fenêtre du bon — avec
+   l'enseigne, la raison sociale et l'adresse
+   (`apps/lfd-api/src/production/plan/domain/services/day-dossier-crates.ts`).
+   Un lot sans contenant n'a pas cette page. Une consigne changée après
+   l'arrêt ne change pas le dossier figé. Les exemplaires se règlent comme
+   les autres parties.
 
 La fiche d'atelier (« ORD-… // Fiche de préparation », clé
 `fiche-atelier-v2.pdf`) et le compte à produire (clé

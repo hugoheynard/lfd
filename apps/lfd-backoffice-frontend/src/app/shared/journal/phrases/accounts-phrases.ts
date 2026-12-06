@@ -473,22 +473,23 @@ const deliveryProcedureEdited: Phrase = (fact) =>
   );
 
 /**
- * « … a réglé la récupération de contenant à 14:30, le jour même, à
- * l'adresse à Paris (75011) du client « X » » — ou l'a retirée.
+ * « … a réglé la récupération de contenant entre 14:00 et 16:00, le
+ * lendemain, à l'adresse à Paris (75011) du client « X » » — à 14:30, avant
+ * 18:00 — ou l'a retirée.
  */
 const deliveryCrateSet: Phrase = (fact) => {
   const crate = recordOf(fact.payload['crate']);
-  const time = crate?.['pickupTime'];
+  const moment = crate === null ? null : crateMomentOf(crate);
   return byActor(
     fact,
     [
-      ...(typeof time === 'string'
-        ? [
-            text(`a réglé la récupération de contenant à ${time}, `),
+      ...(moment === null
+        ? [text('a retiré la récupération de contenant ')]
+        : [
+            text(`a réglé la récupération de contenant ${moment}, `),
             valueIn(CRATE_PICKUP_DAY, crate?.['pickupDay'], { inSentence: true }),
             text(', '),
-          ]
-        : [text('a retiré la récupération de contenant ')]),
+          ]),
       ...deliveryAddress(fact.payload, true),
       text(' '),
       ...client(fact, 'of'),
@@ -496,6 +497,19 @@ const deliveryCrateSet: Phrase = (fact) => {
     ['subjectLabel', 'crate', ...ADDRESS_KEYS],
   );
 };
+
+/** « entre 14:00 et 16:00 », « à 14:30 », « avant 18:00 » ; `null` sans heure lisible. */
+function crateMomentOf(crate: Payload): string | null {
+  const time = crate['pickupTime'];
+  if (typeof time !== 'string') {
+    return null;
+  }
+  const end = crate['pickupEnd'];
+  if (crate['mode'] === 'slot' && typeof end === 'string') {
+    return `entre ${time} et ${end}`;
+  }
+  return crate['mode'] === 'deadline' ? `avant ${time}` : `à ${time}`;
+}
 
 /**
  * « … a réglé la décision à la porte sur « rapporter » à l'adresse à Paris

@@ -40,7 +40,12 @@ describe("sourcedDayOrderOf — « hors plan » servi au fournil", () => {
 });
 
 describe("sourcedDayOrderOf — la récupération de contenant figée au bon", () => {
-  const CRATE = { cratePickupTime: "14:30", cratePickupDay: "next_day" };
+  const CRATE = {
+    cratePickupMode: "slot",
+    cratePickupTime: "14:00",
+    cratePickupEnd: "16:00",
+    cratePickupDay: "next_day",
+  };
 
   it("une livraison recopie celle de son adresse", () => {
     const sourced = sourcedDayOrderOf({
@@ -49,7 +54,9 @@ describe("sourcedDayOrderOf — la récupération de contenant figée au bon", (
       deliveryAddress: CRATE,
     });
     expect(sourced.order.sheetDetails?.crate).toEqual({
-      pickupTime: "14:30",
+      mode: "slot",
+      pickupTime: "14:00",
+      pickupEnd: "16:00",
       pickupDay: "next_day",
     });
   });
@@ -58,7 +65,12 @@ describe("sourcedDayOrderOf — la récupération de contenant figée au bon", (
     const sourced = sourcedDayOrderOf({
       ...ROW,
       fulfillmentMethod: "delivery",
-      deliveryAddress: { cratePickupTime: null, cratePickupDay: null },
+      deliveryAddress: {
+        cratePickupMode: null,
+        cratePickupTime: null,
+        cratePickupEnd: null,
+        cratePickupDay: null,
+      },
     });
     expect(sourced.order.sheetDetails?.crate).toBeNull();
   });

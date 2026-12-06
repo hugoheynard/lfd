@@ -180,11 +180,15 @@ model ProductionOrder {
   /// change pas — elle ne change pas la fabrication.
   externalOrderNumber String?  @map("external_order_number")
   /// La RÉCUPÉRATION DE CONTENANT de l'adresse livrée, figée à l'arrêt avec
-  /// le reste du bon (décidé par Hugo le 2026-12-06) : `HH:mm`, et `same_day`
-  /// ou `next_day`. Les deux ensemble ou aucun (CHECK). `null` : retrait, sans
-  /// contenant, ou commande figée avant la colonne. Imprimée en fin de dossier.
+  /// le reste du bon (décidé par Hugo le 2026-12-06) : le mode (`fixed`,
+  /// `slot`, `deadline`), l'heure fixe, le début du créneau ou l'échéance
+  /// (`HH:mm`), la fin d'un créneau, et `same_day` ou `next_day`. Tenues
+  /// ensemble par des CHECK. `null` : retrait, sans contenant, ou commande
+  /// figée avant la colonne. Imprimée en fin de dossier.
   cratePickupTime     String?  @map("crate_pickup_time") @db.VarChar(5)
   cratePickupDay      String?  @map("crate_pickup_day") @db.VarChar(16)
+  cratePickupMode     String?  @map("crate_pickup_mode") @db.VarChar(16)
+  cratePickupEnd      String?  @map("crate_pickup_end") @db.VarChar(5)
 
   /// Le COLISAGE, tel que le fournil le constate. `null` = pas encore fermé.
   ///

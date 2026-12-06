@@ -8,7 +8,7 @@ import {
   SUB_ACCOUNT_OFF_MENU_DISPLAYS,
 } from "@lfd/contracts";
 import { DOORSTEP_RULES } from "../delivery-doorstep-rule.js";
-import { CRATE_PICKUP_DAYS } from "../delivery-crate.js";
+import { CRATE_PICKUP_DAYS, CRATE_PICKUP_MODES } from "../delivery-crate.js";
 import { ADDRESS_POINT_KINDS } from "../delivery-address-suggestions.js";
 import { companyMemberRoleSchema } from "@lfd/contracts";
 import { fulfillmentMethodSchema } from "@lfd/contracts";
@@ -432,8 +432,9 @@ export const ACCOUNTS_AND_CARTS_FACTS = {
     }),
   ),
   /**
-   * La récupération de contenant d'une adresse, posée, changée — ou retirée
-   * (`crate: null`) — par le commercial. Une consigne affichée seulement.
+   * La récupération de contenant d'une adresse — heure fixe, créneau ou
+   * échéance —, posée, changée ou retirée (`crate: null`) par le commercial.
+   * Une consigne affichée seulement.
    * Né le 2026-12-06 : aucune forme d'avant.
    */
   "company.delivery_crate_set": fact(
@@ -442,7 +443,9 @@ export const ACCOUNTS_AND_CARTS_FACTS = {
       address: deliveryAddress(),
       crate: z
         .object({
+          mode: z.enum(CRATE_PICKUP_MODES),
           pickupTime: z.string(),
+          pickupEnd: z.string().nullable(),
           pickupDay: z.enum(CRATE_PICKUP_DAYS),
         })
         .nullable(),

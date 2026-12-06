@@ -12,8 +12,8 @@ import {
 } from "../../../../platform/pdf/paper-pdf-kit.js";
 import type { MakeRoom } from "./day-dossier-resupplies-pdf.js";
 
-const TIME_WIDTH = 18 * MM;
-const CLIENT_WIDTH = 70 * MM;
+const TIME_WIDTH = 42 * MM;
+const CLIENT_WIDTH = 58 * MM;
 const ROW_GAP = 3 * MM;
 const LINE_HEIGHT = 4.6 * MM;
 
@@ -21,7 +21,8 @@ const LINE_HEIGHT = 4.6 * MM;
  * **La récupération de contenant** — la dernière partie du dossier (décidé par
  * Hugo le 2026-12-06) : tous les moments où l'on récupère un contenant laissé
  * en livraison, groupés par jour, dans l'ordre des heures. Chaque ligne dit
- * l'heure, le client (enseigne, raison sociale dessous) et l'adresse.
+ * le moment (heure fixe, créneau ou « avant » une échéance), le client
+ * (enseigne, raison sociale dessous) et l'adresse.
  *
  * L'appelant ne l'appelle pas sur une liste vide : un lot sans contenant
  * n'a pas cette page. Rend le `y` sous la dernière ligne.
@@ -58,7 +59,7 @@ function rowHeight(pickup: CratePickup): number {
 }
 
 function drawRow(doc: Doc, pickup: CratePickup, top: number): number {
-  put(doc, pickup.time, LEFT, top, { size: 13, bold: true });
+  put(doc, pickup.moment, LEFT, top, { size: 11, bold: true, width: TIME_WIDTH - 2 * MM });
   const clientX = LEFT + TIME_WIDTH;
   const first = pickup.tradeName === "" ? pickup.legalName : pickup.tradeName;
   put(doc, first, clientX, top, { size: 11, bold: true, width: CLIENT_WIDTH });

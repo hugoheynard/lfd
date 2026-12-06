@@ -761,13 +761,19 @@ model Address {
   parkingLat Float? @map("parking_lat")
   parkingLng Float? @map("parking_lng")
 
-  // la RÉCUPÉRATION DE CONTENANT : le contenant se récupère à `cratePickupTime`
-  // (`HH:MM`), le jour même ou le lendemain (`same_day` | `next_day`). Les
-  // deux ensemble ou aucun (CHECK `addresses_crate_pickup_pair`) ; nulles :
-  // aucun contenant à récupérer. Une consigne affichée seulement. Des COLONNES, pour
-  // la raison de `depositAllowed`. Écrites par le carnet seul (`setCrateDelivery`).
+  // La RÉCUPÉRATION DE CONTENANT : à une heure fixe, dans un créneau ou avant
+  // une échéance (`HH:MM`), le jour même ou le lendemain (`same_day` |
+  // `next_day`). Toutes nulles : aucun contenant à récupérer (CHECK
+  // `addresses_crate_pickup_pair` et `addresses_crate_pickup_shape`). Une
+  // consigne affichée seulement. Des COLONNES, pour la raison de
+  // `depositAllowed`. Écrites par le carnet seul (`setCrateDelivery`).
   cratePickupTime String? @map("crate_pickup_time") @db.VarChar(5)
   cratePickupDay  String? @map("crate_pickup_day") @db.VarChar(16)
+  // Le MODE (`fixed`, `slot`, `deadline`) : `cratePickupTime` est l'heure
+  // fixe, le début du créneau ou l'échéance ; `cratePickupEnd` la fin du
+  // créneau, et d'un créneau seulement.
+  cratePickupMode String? @map("crate_pickup_mode") @db.VarChar(16)
+  cratePickupEnd  String? @map("crate_pickup_end") @db.VarChar(5)
 
   // Pas de DELETE physique : on archive.
   archivedAt DateTime? @map("archived_at")
