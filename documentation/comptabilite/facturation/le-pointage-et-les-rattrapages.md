@@ -150,6 +150,36 @@ clôture, qui ne prend que des bons soldés ou remis.
   reste jusqu'à la validation, et dit **« Annulation proposée, à valider »** à
   la place du lien. Le serveur le sait (`proposalPendingSince`) : la ligne le
   dit aussi à la prochaine ouverture.
+- **Plusieurs commandes d'un coup.** Avec le droit d'écrire, chaque ligne a
+  sa case, et l'en-tête une case **« Tout cocher »**. Une ligne « Par l'arrêt
+  de sa tournée » ne se coche pas : la table ne sait pas griser une case ligne
+  par ligne, donc la sélection l'écarte aussitôt, et la case d'en-tête reste à
+  l'état partiel quand une telle ligne est là. Une recherche n'envoie que les
+  lignes cochées qu'elle montre. Les boutons par ligne restent.
+- Tant qu'une ligne est cochée, une **barre d'action remplace le titre** :
+  « 12 commandes sélectionnées », un bouton dont le libellé suit la sélection
+  (« Enregistrer le retrait », « Enregistrer la livraison », ou « Enregistrer
+  le retrait et la livraison »), et « Tout désélectionner ».
+- Le bouton ouvre **la boîte en lot** : les commandes visées en tête (la liste
+  se replie au-delà de cinq), **un seul motif** et sa précision pour tout le
+  lot. Le jour et l'heure ne s'offrent que si **toutes les commandes ont le
+  même jour prévu** ; sinon la boîte dit « Chacune à son jour prévu » et
+  chaque commande est reçue à son propre jour, heure non connue — un instant
+  d'un jour ne décide jamais par mégarde de la facture d'une commande prévue
+  un autre jour.
+- L'envoi part **par tranches de 50**, une à une, chacune avec sa clé
+  d'intention fabriquée à l'ouverture de la boîte ; la boîte montre
+  l'avancement (« 50 / 120 »). Chaque commande est jugée pour elle seule.
+- Au retour, la table se relit. Les commandes **enregistrées** sortent ;
+  celles qu'un autre geste enregistre déjà se décochent ; une commande
+  **refusée reste cochée**, avec sous sa ligne la phrase que le geste unitaire
+  aurait montrée. Un bandeau résume : « 11 commandes enregistrées. 1 refusée :
+  voir sous la ligne. »
+- Sur une **coupure** (réseau, délai, panne), les tranches restantes ne
+  partent pas, la table se relit, et le bandeau dit « L'enregistrement s'est
+  interrompu : les commandes encore dans la table n'ont pas été
+  enregistrées. » Une boîte rouverte est une intention neuve ; une commande
+  déjà enregistrée et recochée est refusée par la règle (« déjà retirée »).
 
 #### Comptabilité › Pointage — par date, ou par clôture
 

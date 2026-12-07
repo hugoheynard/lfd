@@ -8,18 +8,23 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import type { RecordHandoverBatchResult } from '@lfd/contracts';
 import type { UnconfirmedDeliveryView } from '@lfd/backoffice-contracts';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,
+  FoldCalloutComponent,
   FoldDataTableCellDirective,
   FoldDataTableComponent,
+  FoldDataTableRowNoteDirective,
   FoldElementTitleComponent,
   FoldEmptyStateComponent,
   FoldIconComponent,
   FoldLinkComponent,
   FoldLoadingStateComponent,
   FoldPanelHostService,
+  type FoldCalloutVariant,
+  type FoldDataTableLabels,
   type FoldTableColumn,
   type FoldTableSort,
 } from 'fold-ng';
@@ -34,6 +39,16 @@ import {
   HandoverAdjustmentDialog,
   type HandoverAdjustmentDialogData,
 } from '../handover-adjustment-dialog/handover-adjustment-dialog';
+import {
+  HandoverBatchDialog,
+  type HandoverBatchDialogData,
+  type HandoverBatchOutcome,
+} from '../handover-batch-dialog/handover-batch-dialog';
+import {
+  BATCH_INTERRUPTED_MESSAGE,
+  batchGestureLabel,
+  batchSummary,
+} from '../handover-batch-wording';
 import {
   ObservedCancellationDialog,
   type KeptOrderChoice,
@@ -60,6 +75,15 @@ const MODE_LABELS: Readonly<Record<UnconfirmedDeliveryView['fulfillmentMethod'],
   pickup: 'Retrait',
   delivery: 'Livraison',
 };
+
+/** La case d'en-tête, dite en français (fold la dit en anglais par défaut). */
+const TABLE_LABELS: Partial<FoldDataTableLabels> = { selectAll: 'Tout cocher' };
+
+/** Le bandeau qui suit un lot : ce qui est passé, ce qui reste, ou la coupure. */
+interface BatchBanner {
+  readonly variant: FoldCalloutVariant;
+  readonly text: string;
+}
 
 /** Une ligne telle que la table l'écrit : le gabarit n'indexe rien. */
 interface UnconfirmedRow {
@@ -104,6 +128,14 @@ interface UnconfirmedRow {
  * proposition attend le dit (« Annulation proposée, à valider ») dès que la
  * liste est relue — après la proposition, sans recharger la page — et
  * n'offre pas d'en proposer une seconde.
+ *
+ * Avec le droit d'écrire, les lignes se cochent (« tout cocher » compris) et
+ * une barre d'action remplace le titre : « Enregistrer » en lot, au libellé
+ * qui suit la sélection. Une ligne « par l'arrêt de sa tournée » ne se coche
+ * pas : le serveur la refuserait, et fold ne sait pas griser une case ligne
+ * par ligne — la sélection l'écarte aussitôt. Au retour d'un lot, la table se
+ * relit ; une commande refusée reste cochée avec sa raison sous la ligne, et
+ * un bandeau résume.
  */
 @Component({
   selector: 'app-unconfirmed-deliveries-tab',
@@ -112,8 +144,10 @@ interface UnconfirmedRow {
     RouterLink,
     FoldBadgeComponent,
     FoldButtonComponent,
+    FoldCalloutComponent,
     FoldDataTableCellDirective,
     FoldDataTableComponent,
+    FoldDataTableRowNoteDirective,
     FoldElementTitleComponent,
     FoldEmptyStateComponent,
     FoldIconComponent,
@@ -195,8 +229,112 @@ export class UnconfirmedDeliveriesTab {
     })),
   );
 
+  protected readonly tableLabels = TABLE_LABELS;
+  /** Le numéro de commande nomme la case de sa ligne. */
+  protected readonly selectionLabel = (row: UnconfirmedRow): string =>
+    `Cocher la commande ${row.order.orderNumber}`;
+
+  /** Les commandes cochées, par identifiant — jamais une ligne « par l'arrêt ». */
+  protected readonly selection = signal<ReadonlySet<string | number>>(new Set());
+  /** Les refus du dernier lot, par commande : la note sous la ligne. */
+  protected readonly refusals = signal<ReadonlyMap<string, string>>(new Map());
+  protected readonly banner = signal<BatchBanner | null>(null);
+
+  /** Les lignes que le lot peut prendre : toutes, sauf celles « par l'arrêt ». */
+  private readonly selectableIds = computed(
+    () =>
+      new Set(
+        this.unsortedRows()
+          .filter((row) => !row.byStop)
+          .map((row) => row.orderId),
+      ),
+  );
+  /** Les commandes cochées ET visibles : une recherche n'envoie pas ce qu'elle cache. */
+  protected readonly selectedOrders = computed(() =>
+    this.rows()
+      .filter((row) => this.selection().has(row.orderId))
+      .map((row) => row.order),
+  );
+  protected readonly selectionCountLabel = computed(() => {
+    const count = this.selectedOrders().length;
+    return count > 1 ? `${count} commandes sélectionnées` : '1 commande sélectionnée';
+  });
+  protected readonly batchLabel = computed(() =>
+    batchGestureLabel(this.selectedOrders().map((order) => order.fulfillmentMethod)),
+  );
+  protected readonly hasNote = (row: UnconfirmedRow): boolean => this.refusals().has(row.orderId);
+
   constructor() {
     void this.load();
+  }
+
+  /**
+   * La sélection que la table propose, moins ce qui ne se coche pas : « tout
+   * cocher » prend toutes les lignes, l'onglet en retire aussitôt les lignes
+   * « par l'arrêt ». Une ligne décochée perd sa note de refus.
+   */
+  protected select(keys: ReadonlySet<string | number>): void {
+    const allowed = this.selectableIds();
+    const next = new Set([...keys].filter((key) => allowed.has(String(key))));
+    this.selection.set(next);
+    this.refusals.update((notes) => new Map([...notes].filter(([orderId]) => next.has(orderId))));
+  }
+
+  protected clearSelection(): void {
+    this.select(new Set());
+  }
+
+  /**
+   * « Enregistrer » en lot : la boîte envoie, la table relit. Les commandes
+   * enregistrées sortent ; les refusées restent cochées avec leur raison ;
+   * celles qu'un autre geste enregistre déjà se décochent.
+   */
+  protected async recordBatch(): Promise<void> {
+    const orders = this.selectedOrders();
+    if (orders.length === 0) {
+      return;
+    }
+    const outcome = await this.panels.open<HandoverBatchDialogData, HandoverBatchOutcome>(
+      HandoverBatchDialog,
+      { data: { orders } },
+    ).closed;
+    if (outcome === undefined) {
+      return;
+    }
+    this.apply(outcome.results);
+    this.banner.set(
+      outcome.interrupted
+        ? { variant: 'alert', text: BATCH_INTERRUPTED_MESSAGE }
+        : {
+            variant: outcome.results.some((result) => result.outcome === 'refused')
+              ? 'warning'
+              : 'success',
+            text: batchSummary(outcome.results),
+          },
+    );
+    await this.load();
+  }
+
+  /** Range le sort de chaque commande : sortie, cochée avec sa raison, ou décochée. */
+  private apply(results: readonly RecordHandoverBatchResult[]): void {
+    const recorded = results.filter((result) => result.outcome === 'recorded');
+    const notes = new Map<string, string>();
+    for (const result of results) {
+      if (result.outcome === 'refused') {
+        notes.set(result.orderId, result.message);
+      }
+    }
+    const settled = new Set(
+      results.filter((result) => result.outcome !== 'refused').map((result) => result.orderId),
+    );
+    this.recorded.update((ids) => new Set([...ids, ...recorded.map((result) => result.orderId)]));
+    this.selection.update((keys) => new Set([...keys].filter((key) => !settled.has(String(key)))));
+    this.refusals.set(notes);
+  }
+
+  /** La raison du refus d'une ligne, pour sa note. */
+  protected refusalOf(row: UnconfirmedRow): string {
+    return this.refusals().get(row.orderId) ?? '';
   }
 
   protected async load(): Promise<void> {
@@ -205,6 +343,8 @@ export class UnconfirmedDeliveriesTab {
     try {
       this.served.set((await this.api.unconfirmedDeliveries()).orders);
       this.countChange.emit(this.orders().length);
+      // Une commande sortie de la table ne reste pas cochée en coulisse.
+      this.select(this.selection());
     } catch (caught) {
       this.loadError.set(httpErrorMessage(caught, 'Les bons à constater sont illisibles.'));
     } finally {

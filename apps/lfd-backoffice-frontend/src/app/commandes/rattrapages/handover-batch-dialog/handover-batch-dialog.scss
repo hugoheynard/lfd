@@ -1,0 +1,19 @@
+.hbd-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-lg);
+}
+
+.hbd-orders {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-xs);
+  margin: 0;
+  padding-inline-start: var(--fold-space-lg);
+}
+
+.hbd-moment {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fold-space-md);
+}

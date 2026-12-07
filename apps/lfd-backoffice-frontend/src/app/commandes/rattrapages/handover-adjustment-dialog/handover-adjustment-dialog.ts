@@ -4,7 +4,6 @@ import {
   HANDOVER_ADJUSTMENT_REASON_CODES,
   HANDOVER_ADJUSTMENT_REASON_LABELS,
   instantToLocal,
-  localToInstant,
   type HandoverAdjustmentReasonCode,
 } from '@lfd/contracts';
 import { type UnconfirmedDeliveryView } from '@lfd/backoffice-contracts';
@@ -29,6 +28,7 @@ import { httpErrorMessage } from '@lfd/endpoints';
 import { GestureIntents } from '../../../shared/gesture-intents';
 import { AccountingAdjustmentsService } from '../../../comptabilite/accounting-adjustments.service';
 import { receptionSentence } from '../../../comptabilite/handover-adjustment-wording';
+import { readHandoverMoment, type HandoverMomentReading } from '../handover-moment';
 
 /** Ce que le dialogue reçoit : le bon à constater, et l'instant présent pour les tests. */
 export interface HandoverAdjustmentDialogData {
@@ -36,12 +36,6 @@ export interface HandoverAdjustmentDialogData {
   /** L'instant présent — injecté pour que le test ne lise pas le mur. */
   readonly now?: Date;
 }
-
-/** L'heure saisie, lue : inconnue, un instant, ou ce qui l'empêche. */
-type MomentReading =
-  | { readonly kind: 'unknown' }
-  | { readonly kind: 'known'; readonly iso: string; readonly day: string }
-  | { readonly kind: 'problem'; readonly text: string };
 
 const REASON_OPTIONS: readonly FoldSelectOption<HandoverAdjustmentReasonCode>[] =
   HANDOVER_ADJUSTMENT_REASON_CODES.map((code) => ({
@@ -137,32 +131,14 @@ export class HandoverAdjustmentDialog implements FoldPanelContent<HandoverAdjust
   );
 
   /** L'heure saisie : rien, un instant de Paris, ou la phrase qui dit ce qui manque. */
-  protected readonly moment = computed<MomentReading>(() => {
-    const day = this.day();
-    const time = this.time();
-    if (day === '' && time === '') {
-      return { kind: 'unknown' };
-    }
-    if (day === '' || time === '') {
-      return {
-        kind: 'problem',
-        text: 'Renseignez le jour et l’heure, ou laissez les deux vides : l’heure sera « non connue ».',
-      };
-    }
-    const instant = localToInstant(day, time);
-    if (instant === null) {
-      return { kind: 'problem', text: 'Cette heure n’existe pas à Paris ce jour-là.' };
-    }
-    if (instant.getTime() > this.now().getTime()) {
-      return {
-        kind: 'problem',
-        text: this.isDelivery()
-          ? 'L’heure de la livraison ne peut pas être dans le futur.'
-          : 'L’heure du retrait ne peut pas être dans le futur.',
-      };
-    }
-    return { kind: 'known', iso: instant.toISOString(), day };
-  });
+  protected readonly moment = computed<HandoverMomentReading>(() =>
+    readHandoverMoment(
+      this.day(),
+      this.time(),
+      this.now(),
+      this.isDelivery() ? 'de la livraison' : 'du retrait',
+    ),
+  );
 
   protected readonly momentProblem = computed(() => {
     const moment = this.moment();

@@ -27,6 +27,8 @@ import type {
   SupplementLinesPayload,
   OpenStopsView,
   RecordHandoverAdjustmentPayload,
+  RecordHandoverBatchPayload,
+  RecordHandoverBatchResponse,
   ResolveStopAdjustmentPayload,
 } from '@lfd/contracts';
 import type {
@@ -111,6 +113,28 @@ export class AccountingAdjustmentsService {
       this.http.post<CreatedIdResponse>(
         `${ADJUSTMENTS_URL}/orders/${encodeURIComponent(orderId)}/handover`,
         payload,
+        intentOptions(intentKey),
+      ),
+    );
+  }
+
+  /**
+   * `POST …/handovers` — « Enregistrer le retrait » de plusieurs commandes
+   * d'un coup (au plus `HANDOVER_BATCH_MAX_ORDERS`), un motif et une heure
+   * pour toutes, une clé d'intention pour l'appel. `200` dès que le lot est
+   * jugé : le sort de chaque commande est dans `results`. 400 seulement sur
+   * un lot mal formé ou un motif invalide, qui ne touche à rien.
+   */
+  async recordHandovers(
+    orderIds: readonly string[],
+    payload: Omit<RecordHandoverBatchPayload, 'orderIds'>,
+    intentKey: string,
+  ): Promise<RecordHandoverBatchResponse> {
+    const body: RecordHandoverBatchPayload = { ...payload, orderIds: [...orderIds] };
+    return firstValueFrom(
+      this.http.post<RecordHandoverBatchResponse>(
+        `${ADJUSTMENTS_URL}/handovers`,
+        body,
         intentOptions(intentKey),
       ),
     );

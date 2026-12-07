@@ -5,13 +5,18 @@ import type {
   UnconfirmedDeliveriesView,
   UnconfirmedDeliveryView,
 } from '@lfd/backoffice-contracts';
-import { FoldPanelHostService } from 'fold-ng';
+import { By } from '@angular/platform-browser';
+import { FoldDataTableComponent, FoldPanelHostService } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { NotifyService } from '../../../notify.service';
 import { AccountingAdjustmentsService } from '../../../comptabilite/accounting-adjustments.service';
 import { HandoverAdjustmentDialog } from '../handover-adjustment-dialog/handover-adjustment-dialog';
+import {
+  HandoverBatchDialog,
+  type HandoverBatchOutcome,
+} from '../handover-batch-dialog/handover-batch-dialog';
 import { ObservedCancellationDialog } from '../observed-cancellation-dialog/observed-cancellation-dialog';
 import { OrderSheetPanel } from '../order-sheet-panel/order-sheet-panel';
 import { UnconfirmedDeliveriesTab } from './unconfirmed-deliveries-tab';
@@ -22,7 +27,9 @@ import { UnconfirmedDeliveriesTab } from './unconfirmed-deliveries-tab';
  * un retrait enregistré fait sortir la ligne et le dit par un toast ;
  * « Constater l'annulation » s'offre sur toute ligne, retrait ou livraison,
  * avec les autres lignes du même client pour la commande gardée, et une
- * proposition faite se dit puis relit l'onglet.
+ * proposition faite se dit puis relit l'onglet. En lot : « tout cocher »
+ * écarte les lignes « par l'arrêt », la barre remplace le titre, une
+ * commande refusée reste cochée avec sa raison, une coupure se dit.
  */
 
 // Des jours seulement affichés : aucun n'est comparé à l'horloge.
@@ -49,6 +56,8 @@ interface Setup {
   readonly lists: readonly (readonly UnconfirmedDeliveryView[])[] | 'fail';
   readonly permissions: readonly StaffPermission[];
   readonly dialogOutcome?: boolean | undefined;
+  /** Ce que rend la boîte du lot. */
+  readonly batchOutcome?: HandoverBatchOutcome | undefined;
 }
 
 async function render(setup: Setup) {
@@ -85,7 +94,11 @@ async function render(setup: Setup) {
         useValue: {
           open: (component: unknown, options: { data: unknown }) => {
             opened.push({ component, data: options.data });
-            return { closed: Promise.resolve(setup.dialogOutcome) };
+            return {
+              closed: Promise.resolve(
+                component === HandoverBatchDialog ? setup.batchOutcome : setup.dialogOutcome,
+              ),
+            };
           },
         },
       },
@@ -467,5 +480,140 @@ describe('UnconfirmedDeliveriesTab', () => {
 
     expect(toasts).toEqual([]);
     expect(page.textContent).toContain('CMD-2026-0042');
+  });
+
+  describe('en lot', () => {
+    const pickup = order();
+    const byStop = order({
+      orderId: 'ord_stop',
+      orderNumber: 'CMD-2026-0050',
+      fulfillmentMethod: 'delivery',
+      everOnRound: true,
+    });
+    const delivery = order({
+      orderId: 'ord_free',
+      orderNumber: 'CMD-2026-0051',
+      fulfillmentMethod: 'delivery',
+      everOnRound: false,
+    });
+
+    function table(fixture: Awaited<ReturnType<typeof render>>['fixture']) {
+      return fixture.debugElement.query(By.directive(FoldDataTableComponent))
+        .componentInstance as FoldDataTableComponent<unknown>;
+    }
+
+    it('la case d’en-tête ne coche pas les lignes « par l’arrêt de sa tournée »', async () => {
+      const { fixture, page } = await render({
+        lists: [[pickup, byStop, delivery]],
+        permissions: WRITER,
+      });
+
+      table(fixture).toggleAll();
+      fixture.detectChanges();
+
+      expect([...table(fixture).selected()].sort()).toEqual(['ord_1', 'ord_free']);
+      expect(page.querySelector('[data-batch-count]')?.textContent).toContain(
+        '2 commandes sélectionnées',
+      );
+      expect(page.querySelector('[data-batch-record]')?.textContent?.trim()).toBe(
+        'Enregistrer le retrait et la livraison',
+      );
+    });
+
+    it('la barre remplace le titre tant qu’une ligne est cochée', async () => {
+      const { fixture, page } = await render({ lists: [[pickup]], permissions: WRITER });
+
+      expect(page.querySelector('[data-unconfirmed-title]')).not.toBeNull();
+      expect(page.querySelector('[data-batch-bar]')).toBeNull();
+
+      table(fixture).toggleAll();
+      fixture.detectChanges();
+      expect(page.querySelector('[data-unconfirmed-title]')).toBeNull();
+      expect(page.querySelector('[data-batch-record]')?.textContent?.trim()).toBe(
+        'Enregistrer le retrait',
+      );
+
+      page.querySelector<HTMLButtonElement>('[data-batch-clear]')?.click();
+      fixture.detectChanges();
+      expect(page.querySelector('[data-batch-bar]')).toBeNull();
+      expect(page.querySelector('[data-unconfirmed-title]')).not.toBeNull();
+    });
+
+    it('sans le droit d’écrire, aucune case', async () => {
+      const { fixture } = await render({ lists: [[pickup]], permissions: READER });
+
+      expect(table(fixture).selectable()).toBe(false);
+    });
+
+    it('une commande refusée reste cochée avec sa raison ; les autres se décochent', async () => {
+      const busy = order({ orderId: 'ord_busy', orderNumber: 'CMD-2026-0052' });
+      const { fixture, page, opened } = await render({
+        lists: [
+          [pickup, delivery, busy],
+          [delivery, busy],
+        ],
+        permissions: WRITER,
+        batchOutcome: {
+          interrupted: false,
+          results: [
+            { orderId: 'ord_1', outcome: 'recorded', adjustmentId: 'adj_1' },
+            { orderId: 'ord_free', outcome: 'refused', message: 'Commande non réglée.' },
+            { orderId: 'ord_busy', outcome: 'in_flight' },
+          ],
+        },
+      });
+      table(fixture).toggleAll();
+      fixture.detectChanges();
+
+      page.querySelector<HTMLButtonElement>('[data-batch-record]')?.click();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(opened[0]?.component).toBe(HandoverBatchDialog);
+      expect([...table(fixture).selected()]).toEqual(['ord_free']);
+      expect(page.querySelector('[data-batch-refusal="ord_free"]')?.textContent).toContain(
+        'Commande non réglée.',
+      );
+      expect(page.textContent).not.toContain('CMD-2026-0042');
+      expect(page.querySelector('[data-batch-banner]')?.textContent).toContain(
+        '1 commande enregistrée. 1 refusée : voir sous la ligne.',
+      );
+    });
+
+    it('une coupure le dit, et la table se relit', async () => {
+      const { fixture, page } = await render({
+        lists: [[pickup, delivery], [delivery]],
+        permissions: WRITER,
+        batchOutcome: {
+          interrupted: true,
+          results: [{ orderId: 'ord_1', outcome: 'recorded', adjustmentId: 'adj_1' }],
+        },
+      });
+      table(fixture).toggleAll();
+      fixture.detectChanges();
+
+      page.querySelector<HTMLButtonElement>('[data-batch-record]')?.click();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(page.querySelector('[data-batch-banner]')?.textContent).toContain(
+        "L'enregistrement s'est interrompu",
+      );
+      expect(page.textContent).not.toContain('CMD-2026-0042');
+      expect(page.textContent).toContain('CMD-2026-0051');
+    });
+
+    it('une boîte fermée sans enregistrer garde la sélection, sans bandeau', async () => {
+      const { fixture, page } = await render({ lists: [[pickup]], permissions: WRITER });
+      table(fixture).toggleAll();
+      fixture.detectChanges();
+
+      page.querySelector<HTMLButtonElement>('[data-batch-record]')?.click();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect([...table(fixture).selected()]).toEqual(['ord_1']);
+      expect(page.querySelector('[data-batch-banner]')).toBeNull();
+    });
   });
 });

@@ -1,3 +1,17 @@
+.udt-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+/* La barre d'action, à la place du titre : le compte, puis les gestes. */
+.udt-selection-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fold-space-md);
+}
+
 /* Le client sur trois lignes : l'enseigne en gras, la raison sociale, puis
    « Voir la fiche » en petit. */
 .udt-client {

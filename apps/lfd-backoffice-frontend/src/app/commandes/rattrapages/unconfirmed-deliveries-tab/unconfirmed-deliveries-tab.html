@@ -1,129 +1,175 @@
-@if (loading() && orders().length === 0) {
-  <fold-loading message="Lecture des bons à constater…" />
-} @else if (loadError(); as message) {
-  <fold-empty-state
-    tone="alert"
-    title="Impossible de lire les bons à constater"
-    [subtitle]="message"
-  >
-    <button foldButton (click)="load()">Réessayer</button>
-  </fold-empty-state>
-} @else if (orders().length === 0) {
-  <fold-empty-state
-    title="Aucun bon à constater"
-    subtitle="Toutes les commandes servies jusqu’à aujourd’hui ont leur retrait enregistré : aucune ne manque à une facture."
-  >
-    <fold-icon empty-icon name="check" />
-  </fold-empty-state>
-} @else {
-  <!-- Sans carte autour, et triable par jour demandé ou par client (décidé par
+<div class="udt-body">
+  @if (banner(); as summary) {
+    <fold-callout [variant]="summary.variant" announce data-batch-banner>
+      {{ summary.text }}
+    </fold-callout>
+  }
+  @if (loading() && orders().length === 0) {
+    <fold-loading message="Lecture des bons à constater…" />
+  } @else if (loadError(); as message) {
+    <fold-empty-state
+      tone="alert"
+      title="Impossible de lire les bons à constater"
+      [subtitle]="message"
+    >
+      <button foldButton (click)="load()">Réessayer</button>
+    </fold-empty-state>
+  } @else if (orders().length === 0) {
+    <fold-empty-state
+      title="Aucun bon à constater"
+      subtitle="Toutes les commandes servies jusqu’à aujourd’hui ont leur retrait enregistré : aucune ne manque à une facture."
+    >
+      <fold-icon empty-icon name="check" />
+    </fold-empty-state>
+  } @else {
+    <!-- Sans carte autour, et triable par jour demandé ou par client (décidé par
        Hugo le 2026-11-30). -->
-  <fold-data-table
-    caption="Les commandes servies dont personne n’a constaté le retrait"
-    narrowLayout="cards"
-    zebra
-    [columns]="columns"
-    [rows]="rows()"
-    [rowKey]="rowKey"
-    [sort]="sort()"
-    (sortChange)="sortBy($event)"
-    data-unconfirmed-deliveries
-  >
-    <!-- Tout ce qui attend, sans découpe par mois (décidé par Hugo le
-         2026-12-06) : le compte de l'onglet est celui de la table. -->
-    <fold-element-title
-      foldToolbar
-      variant="bar"
-      title="Commandes à constater"
-      [subtitle]="countLabel()"
-      data-unconfirmed-title
-    />
-
-    <!-- Le numéro ouvre la fiche dans un panneau : la liste reste derrière
-         (décidé par Hugo le 2026-12-06). -->
-    <ng-template foldCell="order" let-row>
-      <fold-link [attr.data-open-order]="of(row).orderId" (clicked)="openOrder(of(row).orderId)">
-        {{ of(row).order.orderNumber }}
-      </fold-link>
-    </ng-template>
-    <!-- L'enseigne en gras, la raison sociale dessous, puis « Voir la fiche »
-           en petit (décidé par Hugo le 2026-11-30). -->
-    <ng-template foldCell="company" let-row>
-      <span class="udt-client">
-        <span class="udt-client-name" data-client-name>{{ of(row).clientName }}</span>
-        <span class="udt-client-legal" data-client-legal>{{ of(row).legalName }}</span>
-        @if (of(row).order.parentCompanyName; as parent) {
-          <!-- Un sous-compte se rattache à son principal (Hugo, 2026-11-30). -->
-          <fold-badge
-            variant="neutral"
-            [content]="'Sous-compte de ' + parent"
-            data-sub-account-of
-          />
-        }
-        <a
-          class="udt-client-sheet"
-          [routerLink]="['/comptes-clients', of(row).order.companyId]"
-          data-client-sheet
-        >
-          Voir la fiche
-        </a>
-      </span>
-    </ng-template>
-    <ng-template foldCell="day" let-row>
-      {{ of(row).day }}
-      @if (of(row).remainder; as remainder) {
-        <span data-unconfirmed-remainder>— {{ remainder }}</span>
-      }
-    </ng-template>
-    <ng-template foldCell="mode" let-row>{{ of(row).mode }}</ng-template>
-    <ng-template foldCell="total" let-row>{{ of(row).total }}</ng-template>
-    <ng-template foldCell="actions" let-row>
-      <div class="udt-actions">
-        <!-- Une livraison qui a été sur une tournée se rattrape par l'arrêt de
-               sa tournée : le jour de réception doit être celui de la tournée, et
-               le serveur refuse ici. Une livraison jamais mise sur une tournée
-               s'enregistre comme un retrait. -->
-        @if (of(row).byStop) {
-          <fold-link
-            trailingIcon="chevron-right"
-            (clicked)="openStops.emit()"
-            data-delivery-by-stop
-          >
-            Par l'arrêt de sa tournée
-          </fold-link>
-        } @else if (canWrite()) {
+    <fold-data-table
+      caption="Les commandes servies dont personne n’a constaté le retrait"
+      narrowLayout="cards"
+      zebra
+      [columns]="columns"
+      [rows]="rows()"
+      [rowKey]="rowKey"
+      [sort]="sort()"
+      (sortChange)="sortBy($event)"
+      [selectable]="canWrite()"
+      [selected]="selection()"
+      (selectedChange)="select($event)"
+      [selectionLabel]="selectionLabel"
+      [labels]="tableLabels"
+      [rowNote]="hasNote"
+      data-unconfirmed-deliveries
+    >
+      @if (selectedOrders().length > 0) {
+        <!-- La barre d'action remplace le titre tant qu'une ligne est cochée. -->
+        <div foldToolbar class="udt-selection-bar" data-batch-bar>
+          <span data-batch-count>{{ selectionCountLabel() }}</span>
+          <button foldButton size="sm" type="button" (click)="recordBatch()" data-batch-record>
+            {{ batchLabel() }}
+          </button>
           <button
             foldButton
             size="sm"
-            emphasis="soft"
+            emphasis="outline"
+            intent="neutral"
             type="button"
-            [attr.data-record-handover]="of(row).orderId"
-            (click)="record(of(row).order)"
+            (click)="clearSelection()"
+            data-batch-clear
           >
-            {{ of(row).recordLabel }}
+            Tout désélectionner
           </button>
-        }
-        @if (of(row).order.proposalPendingSince !== null) {
-          <!-- Une proposition attend : la ligne le dit dès la relecture, sans
-                 recharger la page, et n'en offre pas une seconde. -->
-          <fold-badge
-            radius="square"
-            variant="warning"
-            content="Annulation proposée, à valider"
-            data-proposal-pending
-          />
-        } @else if (canWrite()) {
-          <!-- Un lien discret : le geste est rare, et il ne doit pas voler la
-                 vedette à l'enregistrement (décidé par Hugo le 2026-11-30). -->
-          <fold-link
-            tone="muted"
-            [attr.data-propose-cancellation]="of(row).orderId"
-            (clicked)="cancel(of(row).order)"
+        </div>
+      } @else {
+        <!-- Tout ce qui attend, sans découpe par mois (décidé par Hugo le
+           2026-12-06) : le compte de l'onglet est celui de la table. -->
+        <fold-element-title
+          foldToolbar
+          variant="bar"
+          title="Commandes à constater"
+          [subtitle]="countLabel()"
+          data-unconfirmed-title
+        />
+      }
+
+      <!-- Le refus d'un lot, sous sa ligne restée cochée : la même phrase que
+         le geste unitaire. -->
+      <ng-template foldRowNote let-row>
+        <fold-callout
+          appearance="inset"
+          variant="alert"
+          [attr.data-batch-refusal]="of(row).orderId"
+        >
+          {{ refusalOf(of(row)) }}
+        </fold-callout>
+      </ng-template>
+
+      <!-- Le numéro ouvre la fiche dans un panneau : la liste reste derrière
+         (décidé par Hugo le 2026-12-06). -->
+      <ng-template foldCell="order" let-row>
+        <fold-link [attr.data-open-order]="of(row).orderId" (clicked)="openOrder(of(row).orderId)">
+          {{ of(row).order.orderNumber }}
+        </fold-link>
+      </ng-template>
+      <!-- L'enseigne en gras, la raison sociale dessous, puis « Voir la fiche »
+           en petit (décidé par Hugo le 2026-11-30). -->
+      <ng-template foldCell="company" let-row>
+        <span class="udt-client">
+          <span class="udt-client-name" data-client-name>{{ of(row).clientName }}</span>
+          <span class="udt-client-legal" data-client-legal>{{ of(row).legalName }}</span>
+          @if (of(row).order.parentCompanyName; as parent) {
+            <!-- Un sous-compte se rattache à son principal (Hugo, 2026-11-30). -->
+            <fold-badge
+              variant="neutral"
+              [content]="'Sous-compte de ' + parent"
+              data-sub-account-of
+            />
+          }
+          <a
+            class="udt-client-sheet"
+            [routerLink]="['/comptes-clients', of(row).order.companyId]"
+            data-client-sheet
           >
-            Constater l’annulation
-          </fold-link>
+            Voir la fiche
+          </a>
+        </span>
+      </ng-template>
+      <ng-template foldCell="day" let-row>
+        {{ of(row).day }}
+        @if (of(row).remainder; as remainder) {
+          <span data-unconfirmed-remainder>— {{ remainder }}</span>
         }
-      </div>
-    </ng-template>
-  </fold-data-table>
-}
+      </ng-template>
+      <ng-template foldCell="mode" let-row>{{ of(row).mode }}</ng-template>
+      <ng-template foldCell="total" let-row>{{ of(row).total }}</ng-template>
+      <ng-template foldCell="actions" let-row>
+        <div class="udt-actions">
+          <!-- Une livraison qui a été sur une tournée se rattrape par l'arrêt de
+               sa tournée : le jour de réception doit être celui de la tournée, et
+               le serveur refuse ici. Une livraison jamais mise sur une tournée
+               s'enregistre comme un retrait. -->
+          @if (of(row).byStop) {
+            <fold-link
+              trailingIcon="chevron-right"
+              (clicked)="openStops.emit()"
+              data-delivery-by-stop
+            >
+              Par l'arrêt de sa tournée
+            </fold-link>
+          } @else if (canWrite()) {
+            <button
+              foldButton
+              size="sm"
+              emphasis="soft"
+              type="button"
+              [attr.data-record-handover]="of(row).orderId"
+              (click)="record(of(row).order)"
+            >
+              {{ of(row).recordLabel }}
+            </button>
+          }
+          @if (of(row).order.proposalPendingSince !== null) {
+            <!-- Une proposition attend : la ligne le dit dès la relecture, sans
+                 recharger la page, et n'en offre pas une seconde. -->
+            <fold-badge
+              radius="square"
+              variant="warning"
+              content="Annulation proposée, à valider"
+              data-proposal-pending
+            />
+          } @else if (canWrite()) {
+            <!-- Un lien discret : le geste est rare, et il ne doit pas voler la
+                 vedette à l'enregistrement (décidé par Hugo le 2026-11-30). -->
+            <fold-link
+              tone="muted"
+              [attr.data-propose-cancellation]="of(row).orderId"
+              (clicked)="cancel(of(row).order)"
+            >
+              Constater l’annulation
+            </fold-link>
+          }
+        </div>
+      </ng-template>
+    </fold-data-table>
+  }
+</div>

@@ -1,0 +1,107 @@
+<fold-panel-header [title]="title()" [subtitle]="subtitle()" closeLabel="Fermer" />
+
+<fold-panel-body>
+  <div class="hbd-body">
+    @if (folded()) {
+      <fold-disclosure data-batch-orders-folded>
+        <span summary>Les {{ total() }} commandes visées</span>
+        <ul class="hbd-orders" data-batch-orders>
+          @for (line of lines(); track line.orderId) {
+            <li>{{ line.text }}</li>
+          }
+        </ul>
+      </fold-disclosure>
+    } @else {
+      <ul class="hbd-orders" data-batch-orders>
+        @for (line of lines(); track line.orderId) {
+          <li>{{ line.text }}</li>
+        }
+      </ul>
+    }
+
+    <fold-listbox
+      label="Motif"
+      required
+      placeholder="Choisir un motif"
+      [options]="reasonOptions"
+      [value]="reasonCode()"
+      (selectionChange)="reasonCode.set($event)"
+      data-batch-reason-code
+    />
+    <fold-textarea
+      label="Précision"
+      [required]="asksText()"
+      [optional]="!asksText()"
+      [hint]="reasonHint()"
+      [(value)]="reason"
+      data-batch-reason
+    />
+    @if (reasonTooLong()) {
+      <fold-callout appearance="inset" variant="warning">
+        Le texte dépasse {{ reasonMax }} caractères.
+      </fold-callout>
+    }
+
+    <!-- Un instant commun ne s'offre que si toutes les commandes ont le même
+         jour prévu : sinon il déciderait par mégarde de leur facture. -->
+    @if (sharedDay() !== null) {
+      <div class="hbd-moment" data-batch-moment>
+        <fold-date
+          [label]="dayLabel()"
+          optional
+          hint="Heure de Paris, la même pour toutes. Vides tous les deux : le jour prévu, heure non connue."
+          [max]="today()"
+          [(value)]="day"
+          data-batch-day
+        />
+        <fold-time label="Heure" optional [(value)]="time" data-batch-time />
+      </div>
+    }
+    @if (momentProblem(); as problem) {
+      <fold-callout appearance="inset" variant="warning" data-batch-moment-problem>
+        {{ problem }}
+      </fold-callout>
+    }
+
+    @if (sentence(); as text) {
+      <fold-callout appearance="inset" variant="info" data-batch-sentence>
+        {{ text }}
+      </fold-callout>
+    }
+
+    @if (saving()) {
+      <fold-callout appearance="inset" variant="info" announce data-batch-progress>
+        Enregistrement : {{ sent() }} / {{ total() }}
+      </fold-callout>
+    }
+
+    @if (error(); as message) {
+      <fold-callout appearance="inset" variant="alert" announce data-batch-error>
+        {{ message }}
+      </fold-callout>
+    }
+  </div>
+</fold-panel-body>
+
+<fold-panel-footer align="end">
+  <button
+    foldButton
+    emphasis="outline"
+    intent="neutral"
+    type="button"
+    [disabled]="saving()"
+    (click)="close()"
+  >
+    Annuler
+  </button>
+  <button
+    foldButton
+    type="button"
+    data-batch-submit
+    [disabled]="!canSubmit()"
+    [loading]="saving()"
+    (click)="submit()"
+  >
+    {{ title() }}
+  </button>
+</fold-panel-footer>
