@@ -3,11 +3,8 @@ import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angul
 import type { InvoiceRecapRowView, InvoiceRecapView } from '@lfd/backoffice-contracts';
 import { describe, expect, it, vi } from 'vitest';
 
-import { saveBlob } from '../../shared/download/save-blob';
 import { IssuedInvoicesService } from '../issued-invoices.service';
 import { RecapDesFacturesPage } from './recap-des-factures-page';
-
-vi.mock('../../shared/download/save-blob', () => ({ saveBlob: vi.fn() }));
 
 /** Des jours seulement affichés ou comparés entre eux : aucun n'est comparé à l'horloge. */
 function row(overrides: Partial<InvoiceRecapRowView> & { invoiceId: string }): InvoiceRecapRowView {
@@ -226,6 +223,16 @@ describe('RecapDesFacturesPage', () => {
   });
 
   it('zip : un appel par mois de la sélection, factures-AAMM.zip', async () => {
+    // Le nom du fichier se lit sur le lien que `saveBlob` clique : le lanceur
+    // de tests d'Angular refuse un `vi.mock` d'import relatif.
+    const names: string[] = [];
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:recap');
+    vi.spyOn(URL, 'revokeObjectURL').mockReturnValue(undefined);
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      names.push(this.download);
+    });
     const h = await render([RECENT, OLDER]);
     await h.click('Charger plus');
     for (const box of h.page().querySelectorAll<HTMLInputElement>('fold-checkbox input')) {
@@ -237,7 +244,6 @@ describe('RecapDesFacturesPage', () => {
     expect(h.archives).toHaveLength(2);
     expect([...(h.archives[0]?.ids ?? [])].sort()).toEqual(['a', 'b']);
     expect(h.archives[1]?.ids).toEqual(['c']);
-    const names = vi.mocked(saveBlob).mock.calls.map((call) => call[1]);
     expect(names).toContain(
       `factures-${h.asked[0]?.slice(2, 4) ?? ''}${h.asked[0]?.slice(5, 7) ?? ''}.zip`,
     );
