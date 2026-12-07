@@ -347,7 +347,7 @@ export class GrantAccountAccess extends AccountAccessGranter implements AccountA
             firstName: input.firstName,
             companyName: input.companyName,
             email: input.email,
-            signInUrl: this.emailCodeSignInUrl(),
+            signInUrl: this.emailCodeSignInUrl(input.email),
             passwordSetupUrl,
           },
         }),
@@ -356,13 +356,23 @@ export class GrantAccountAccess extends AccountAccessGranter implements AccountA
   }
 
   /**
-   * L'entrée par code de la boutique, que l'invitation propose d'abord
-   * (2026-10-09) — ou `null` sans racine publique configurée, et l'e-mail
-   * retombe sur le lien de mot de passe seul.
+   * L'entrée par code de la boutique, que l'invitation propose d'abord — ou
+   * `null` sans racine publique configurée, et l'e-mail retombe sur le lien de
+   * mot de passe seul.
+   *
+   * L'adresse invitée voyage dans le **fragment** (`#…`), pour que l'écran de
+   * connexion la pré-remplisse : sans elle, l'invité tapait l'adresse qu'il
+   * utilise d'habitude et entrait dans un compte neuf, sans société (décidé
+   * par Hugo le 2026-12-07). Le fragment n'est envoyé à aucun serveur — ni
+   * proxy, ni journal, ni `Referer` — il ne reste que dans l'historique du
+   * navigateur.
    */
-  private emailCodeSignInUrl(): string | null {
+  private emailCodeSignInUrl(email: string): string | null {
     const root = this.config.clientBaseUrl();
-    return root === null ? null : `${root.replace(/\/+$/u, "")}${EMAIL_CODE_ENTRY_PATH}`;
+    if (root === null) {
+      return null;
+    }
+    return `${root.replace(/\/+$/u, "")}${EMAIL_CODE_ENTRY_PATH}#${encodeURIComponent(email)}`;
   }
 
   /**
@@ -405,7 +415,7 @@ export class GrantAccountAccess extends AccountAccessGranter implements AccountA
 /**
  * La route de la boutique qui part aussitôt sur la connexion par code
  * (`apps/lfc-ecommerce-frontend/src/app/app.routes.ts`, `connexion/code`).
- * Aucune adresse dans l'URL : la boutique ne souffle pas de `login_hint`.
+ * L'adresse suit dans le fragment, jamais dans le chemin ni la requête.
  */
 const EMAIL_CODE_ENTRY_PATH = "/connexion/code";
 

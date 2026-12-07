@@ -273,9 +273,8 @@ describe("GrantAccountAccess — personne inconnue", () => {
 });
 
 /**
- * L'invitation passe au code e-mail (Hugo, 2026-10-09) : elle propose d'abord
- * `/connexion/code` — sans l'adresse dans l'URL —, et garde le lien de mot de
- * passe en second.
+ * L'invitation propose d'abord `/connexion/code`, l'adresse invitée dans le
+ * fragment seulement, et garde le lien de mot de passe en second.
  */
 describe("GrantAccountAccess — l'entrée par code proposée d'abord", () => {
   it("joint l'entrée par code de la boutique, ET le lien de mot de passe", async () => {
@@ -283,9 +282,22 @@ describe("GrantAccountAccess — l'entrée par code proposée d'abord", () => {
 
     await granter(new FakeMembers(), mailer).service.grant(INPUT);
 
-    expect(sent[0]?.signInUrl).toBe("https://boutique.lfc.test/connexion/code");
+    expect(sent[0]?.signInUrl).toBe("https://boutique.lfc.test/connexion/code#camille%40halles.fr");
     expect(sent[0]?.carriesPasswordLink).toBe(true);
-    expect(String(sent[0]?.signInUrl)).not.toContain(INPUT.email);
+  });
+
+  /**
+   * Régression : l'invité tapait une autre adresse à la connexion et entrait
+   * dans un compte neuf, sans société (CCAS, 2026-12-07).
+   */
+  it("porte l'adresse invitée dans le fragment, jamais dans le chemin ni la requête", async () => {
+    const { mailer, sent } = fakeMailer();
+
+    await granter(new FakeMembers(), mailer).service.grant(INPUT);
+
+    const url = new URL(String(sent[0]?.signInUrl));
+    expect(decodeURIComponent(url.hash.slice(1))).toBe(INPUT.email);
+    expect(url.pathname + url.search).not.toContain("halles");
   });
 
   it("sans racine cliente, pas d'entrée par code : le lien de mot de passe seul", async () => {

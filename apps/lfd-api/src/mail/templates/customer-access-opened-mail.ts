@@ -28,9 +28,9 @@ export interface CustomerAccessOpenedMailData {
  * avec votre adresse, vous recevrez un code », et le mot de passe devient un
  * lien secondaire tant que le ticket est émis.
  *
- * Le bouton ne porte PAS l'adresse : `/connexion/code` part chez Auth0 sans
- * `login_hint`, pour ne pas semer l'adresse dans une URL. Elle est écrite dans
- * le corps, d'où la personne la recopie.
+ * Le bouton porte l'adresse invitée dans son fragment (`/connexion/code#…`),
+ * que la boutique souffle à Auth0 en `login_hint` : l'écran de connexion
+ * s'ouvre pré-rempli. Elle reste aussi écrite dans le corps.
  *
  * L'invité qui entre par code n'obtient pas un second compte : sa première
  * entrée rattache le compte de l'invitation (`unknown-subject-admission.ts`).
