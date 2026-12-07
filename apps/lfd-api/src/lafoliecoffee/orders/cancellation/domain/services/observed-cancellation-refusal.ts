@@ -5,14 +5,10 @@
  * (`le-pointage-et-les-rattrapages.md`).
  */
 export type ObservedClosureBlock =
-  /** Un arrêt vivant porte la commande : retirer de la tournée, ou constater l'arrêt. */
-  | {
-      readonly kind: "live_stop";
-      readonly vehicleName: string;
-      readonly serviceDay: string;
-      readonly departed: boolean;
-    }
-  /** Un bac de livraison vivant est chargé, ou sa tournée est partie. */
+  /**
+   * Un bac de livraison vivant est chargé sur une tournée du jour ou à venir,
+   * pas partie : la livraison n'y touche pas (il est peut-être dans le camion).
+   */
   | { readonly kind: "delivery_bin_loaded" }
   /** La feuille a été colisée par l'ancien poste. */
   | { readonly kind: "counted_sheet" }
@@ -24,21 +20,11 @@ export type ObservedClosureBlock =
   /** La commande gardée est déjà constatée doublon de celle-ci. */
   | { readonly kind: "duplicate_crossed" };
 
-/** `AAAA-MM-JJ` → `JJ/MM`, sans fuseau : un jour de tournée n'en a pas. */
-function dayShort(day: string): string {
-  const [, month = "", dayOfMonth = ""] = day.split("-");
-  return `${dayOfMonth}/${month}`;
-}
-
 /** La phrase du refus. */
 export function observedClosureRefusalOf(block: ObservedClosureBlock): string {
   switch (block.kind) {
-    case "live_stop":
-      return block.departed
-        ? `Cette commande est sur la tournée « ${block.vehicleName} » du ${dayShort(block.serviceDay)}, partie, et son arrêt n'est pas constaté : rien n'a été annulé. Constatez d'abord l'arrêt (Rapportée) dans les Arrêts ouverts, puis recommencez.`
-        : `Cette commande est sur la tournée « ${block.vehicleName} » du ${dayShort(block.serviceDay)}, qui n'est pas partie : rien n'a été annulé. Retirez-la de la tournée (« Retirer de la tournée », dans les Tournées ; si son bac est chargé, « Décharger » d'abord, dans le Chargement), puis recommencez.`;
     case "delivery_bin_loaded":
-      return "Un bac de livraison de cette commande est chargé dans un véhicule, ou sa tournée est partie : rien n'a été annulé. Déchargez le bac au dépôt (« Décharger », dans le Chargement), puis recommencez ; si la tournée est partie, constatez d'abord l'arrêt (Rapportée) dans les Arrêts ouverts.";
+      return "Un bac de livraison de cette commande est chargé sur une tournée du jour ou à venir, qui n'est pas partie : il est peut-être dans le véhicule, rien n'a été annulé. Vérifiez le véhicule, déchargez le bac (« Décharger », dans le Chargement) et retirez la commande de la tournée (« Retirer de la tournée », dans les Tournées), puis recommencez.";
     case "counted_sheet":
       return "Cette commande a été colisée par l'ancien poste : constatez-la à la main avec la Supervision. Rien n'a été annulé.";
     case "duplicate_of_itself":

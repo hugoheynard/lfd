@@ -130,6 +130,14 @@ export { OpenStopOrdersReader } from "./open-stop-orders.reader.js";
 // L'annulation constatée (le-pointage-et-les-rattrapages.md) : déclaré
 // ET implémenté par la livraison, lu par le commerce avant d'annuler.
 export { OrderLiveStopReader, type OrderLiveStop } from "./order-live-stop.reader.js";
+// Le constat prévient la livraison : déclaré ET implémenté par la livraison,
+// appelé par les deux constats du commerce dans leur transaction.
+export {
+  ObservedOrderRoundDesk,
+  type ObservedOrder,
+  type ObservedOrderRoundOutcome,
+  type OrderObservation,
+} from "./observed-order-round.desk.js";
 // Les bons à constater : une livraison jamais mise sur une tournée se
 // rattrape depuis sa ligne. Déclaré ET implémenté par la livraison.
 export { OrdersOnRoundReader } from "./orders-on-round.reader.js";

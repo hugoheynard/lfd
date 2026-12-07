@@ -5,7 +5,7 @@ import type { UnconfirmedDelivery } from "../domain/ports/unconfirmed-deliveries
 /** Le bon à constater tel que l'écran le lit — sans la passation ni le payeur figé, qui ne servent qu'au tri. */
 /** Ce que d'autres que le commerce disent de la ligne. */
 export interface UnconfirmedDeliveryStanding {
-  /** La livraison a eu au moins un arrêt de tournée. */
+  /** La livraison a eu au moins un arrêt sur une tournée partie : elle se rattrape par cet arrêt. */
   readonly everOnRound: boolean;
   /** L'instant d'un rattrapage proposé qui attend sa validation ; `null` : aucun. */
   readonly proposedAt: Date | null;

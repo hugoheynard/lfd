@@ -4,21 +4,26 @@ export interface OrderLiveStop {
   /** `AAAA-MM-JJ` — le jour de la tournée. */
   readonly serviceDay: string;
   readonly passage: number;
-  /** La tournée est partie : l'arrêt se constate (Arrêts ouverts), il ne se retire plus. */
+  /** La tournée est partie : l'arrêt se clôt (Arrêts ouverts, ou un constat), il ne se retire plus. */
   readonly departed: boolean;
+  /**
+   * Un constat rangerait la tournée lui-même (`ObservedOrderRoundDesk`) :
+   * partie (l'arrêt se clôt) ou jamais partie d'un jour passé (l'arrêt est
+   * retiré, ses bacs déchargés) — la règle du guichet, au jour de Paris de
+   * l'horloge. Faux pour une tournée du jour ou à venir, laissée intacte.
+   */
+  readonly settledByObservation: boolean;
 }
 
 /**
  * **« Cette commande est-elle sur une tournée ? »** — publié par la
- * livraison pour l'annulation constatée du commerce
- * (`le-pointage-et-les-rattrapages.md`) : un arrêt vivant (ni retiré
- * ni clos) refuse, et la sortie dépend de la tournée — la retirer de la
- * tournée au dépôt, ou constater l'arrêt d'une tournée partie. Déclaré ET
- * implémenté par la livraison, de la forme de `OpenStopsReader`.
+ * livraison pour le commerce : l'arrêt vivant (ni retiré ni clos) d'une
+ * commande, et de quoi nommer sa tournée. Déclaré ET implémenté par la
+ * livraison, de la forme de `OpenStopsReader`.
  *
- * Une LECTURE sans le verrou de la tournée : un arrêt ajouté entre la lecture
- * et la validation de l'annulation fait refuser « Partir »
- * (`DepartureOrderCancelledError`), qui a sa sortie.
+ * Une LECTURE, sans le verrou de la tournée : l'aperçu de l'annulation
+ * constatée y lit ce que le geste fera ; le geste lui-même passe par
+ * `ObservedOrderRoundDesk`, qui verrouille la tournée et la range.
  */
 export abstract class OrderLiveStopReader {
   /** L'arrêt vivant de la commande, tous jours confondus (I3 : un au plus), ou `null`. */

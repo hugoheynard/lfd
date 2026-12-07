@@ -1,6 +1,9 @@
 import {
+  ObservedOrderRoundDesk,
   OrderLiveStopReader,
+  type ObservedOrder,
   type OrderLiveStop,
+  type ObservedOrderRoundOutcome,
 } from "../../../../../../delivery/channels/commerce/index.js";
 import {
   UndeliveredClosurePreviewReader,
@@ -102,6 +105,24 @@ export class FixedLiveStop extends OrderLiveStopReader {
 
   liveStopOf(): Promise<OrderLiveStop | null> {
     return Promise.resolve(this.stop);
+  }
+}
+
+/** Le guichet de la livraison : il trace le constat reçu, et rend l'issue donnée d'avance. */
+export class RecordingRoundDesk extends ObservedOrderRoundDesk {
+  readonly observed: ObservedOrder[] = [];
+
+  constructor(
+    private readonly trace: string[],
+    private readonly outcome: ObservedOrderRoundOutcome = { kind: "none" },
+  ) {
+    super();
+  }
+
+  observe(observed: ObservedOrder): Promise<ObservedOrderRoundOutcome> {
+    this.trace.push(`rounds:${observed.observation}:${observed.orderId}`);
+    this.observed.push(observed);
+    return Promise.resolve(this.outcome);
   }
 }
 

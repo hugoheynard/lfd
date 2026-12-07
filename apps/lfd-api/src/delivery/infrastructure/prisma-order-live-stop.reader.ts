@@ -1,10 +1,13 @@
+import { instantToLocal } from "@lfd/contracts";
 import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../platform/database/prisma.service.js";
+import { Clock } from "../../platform/time/clock.js";
 import {
   OrderLiveStopReader,
   type OrderLiveStop,
 } from "../channels/commerce/order-live-stop.reader.js";
+import { observedRoundDispositionOf } from "../domain/services/observed-round-disposition.js";
 import { LIVE_STOP } from "./delivery-round.writes.js";
 import { ORDER_STOP } from "./order-stop.js";
 
@@ -15,7 +18,10 @@ import { ORDER_STOP } from "./order-stop.js";
  */
 @Injectable()
 export class PrismaOrderLiveStopReader extends OrderLiveStopReader {
-  constructor(private readonly prisma: PrismaService) {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly clock: Clock,
+  ) {
     super();
   }
 
@@ -32,6 +38,15 @@ export class PrismaOrderLiveStopReader extends OrderLiveStopReader {
       return null;
     }
     const { vehicleName, serviceDay, passage, departedAt } = stop.round;
-    return { vehicleName, serviceDay, passage, departed: departedAt !== null };
+    const departed = departedAt !== null;
+    const today = instantToLocal(this.clock.now()).day;
+    const disposition = observedRoundDispositionOf(departed, serviceDay, today);
+    return {
+      vehicleName,
+      serviceDay,
+      passage,
+      departed,
+      settledByObservation: disposition !== "leave",
+    };
   }
 }

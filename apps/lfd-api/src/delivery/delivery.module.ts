@@ -140,6 +140,7 @@ import {
 import { STOP_ADJUSTMENT_PROVIDERS } from "./stop-adjustment.providers.js";
 import { ListingOpenStops } from "./application/listing-open-stops.js";
 import { ResolvingStopAdjustmentDesk } from "./application/resolving-stop-adjustment.desk.js";
+import { ObservingOrderRoundDesk } from "./application/observing-order-round.desk.js";
 
 /**
  * **La livraison** — les bases paramétrables des tournées (la flotte et le
@@ -295,6 +296,7 @@ import { ResolvingStopAdjustmentDesk } from "./application/resolving-stop-adjust
     ResupplyTransfersAtCounter,
     ResolvingStopAdjustmentDesk,
     ListingOpenStops,
+    ObservingOrderRoundDesk,
   ],
 })
 export class DeliveryModule {}

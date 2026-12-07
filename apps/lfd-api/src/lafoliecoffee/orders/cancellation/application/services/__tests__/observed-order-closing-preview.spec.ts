@@ -114,3 +114,41 @@ describe("ObservedOrderClosing.preview — l'aperçu, sans rien écrire", () => 
     });
   });
 });
+
+/**
+ * L'aperçu dit ce que le geste fera : quand le constat range lui-même la
+ * tournée (partie, ou jamais partie d'un jour passé), le bac chargé ne retient
+ * plus l'annulation — le guichet décharge ou clôt avant le colisage.
+ */
+describe("ObservedOrderClosing.preview — un bac chargé sur une tournée", () => {
+  const loaded = { ...OPEN_SHEET, verdict: "delivery_bin_loaded" } as const;
+  const stop = { vehicleName: "Kangoo", serviceDay: "2026-10-13", passage: 1 };
+
+  it.each([
+    ["partie", { ...stop, departed: true, settledByObservation: true }],
+    ["jamais partie, d'un jour passé", { ...stop, departed: false, settledByObservation: true }],
+  ] as const)("%s : le refus n'est pas annoncé", async (_, liveStop) => {
+    const { closing } = scene({
+      inscribed: { ord_1: "2026-10-13" },
+      packingPreview: loaded,
+      liveStop,
+    });
+
+    await expect(closing.preview("ord_1", "not_delivered_by_us", null)).resolves.toMatchObject({
+      kind: "closable",
+    });
+  });
+
+  it("du jour, pas partie : le refus du colisage est annoncé", async () => {
+    const { closing } = scene({
+      inscribed: { ord_1: "2026-10-13" },
+      packingPreview: loaded,
+      liveStop: { ...stop, departed: false, settledByObservation: false },
+    });
+
+    await expect(closing.preview("ord_1", "not_delivered_by_us", null)).resolves.toMatchObject({
+      kind: "refused",
+      code: "orders.observed_cancel.delivery_bin_loaded",
+    });
+  });
+});

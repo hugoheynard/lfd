@@ -15,6 +15,11 @@ import {
   type StaffNotice,
 } from "../../../../../../staff/notifications/domain/ports/staff-notifier.js";
 import {
+  ObservedOrderRoundDesk,
+  type ObservedOrder,
+  type ObservedOrderRoundOutcome,
+} from "../../../../../../delivery/channels/commerce/index.js";
+import {
   HandoverAdjustmentDesk,
   type HandoverAdjustmentDeclaration,
   type RecordedHandoverAdjustment,
@@ -94,6 +99,24 @@ class RecordingDesk extends HandoverAdjustmentDesk {
   }
 }
 
+/** Le guichet de la livraison : il note le constat reçu, et s'il l'a été dans l'unité. */
+class RecordingRoundDesk extends ObservedOrderRoundDesk {
+  readonly calls: { readonly observed: ObservedOrder; readonly inUnit: boolean }[] = [];
+
+  constructor(
+    private readonly log: string[],
+    private readonly uow: TrackingUnitOfWork,
+  ) {
+    super();
+  }
+
+  observe(observed: ObservedOrder): Promise<ObservedOrderRoundOutcome> {
+    this.log.push("rounds");
+    this.calls.push({ observed, inUnit: this.uow.open });
+    return Promise.resolve({ kind: "none" });
+  }
+}
+
 class RecordingLedger extends AccountingAdjustmentLedger {
   readonly recorded: { readonly adjustment: AccountingAdjustment; readonly inUnit: boolean }[] = [];
 
@@ -146,6 +169,7 @@ function scene() {
   const log: string[] = [];
   const uow = new TrackingUnitOfWork();
   const desk = new RecordingDesk(log, uow);
+  const rounds = new RecordingRoundDesk(log, uow);
   const ledger = new RecordingLedger(log, uow);
   const notifier = new RecordingNotifier();
   const afterCommit = new HeldAfterCommit();
@@ -153,6 +177,7 @@ function scene() {
   const pointages = new MemoryPointages();
   const handler = new RecordHandoverAfterTheFactHandler(
     desk,
+    rounds,
     ledger,
     new AdjustmentBell(notifier, new OneAuthor(), afterCommit, new BackgroundWork()),
     new PointageFall(pointages, new StepRowsLock({ log: [] }), new RecordingPublisher()),
@@ -161,7 +186,7 @@ function scene() {
     new FixedClock(NOW),
     uow,
   );
-  return { log, uow, desk, ledger, notifier, afterCommit, pointages, handler };
+  return { log, uow, desk, rounds, ledger, notifier, afterCommit, pointages, handler };
 }
 
 function command(
@@ -189,7 +214,7 @@ describe("RecordHandoverAfterTheFactHandler", () => {
     const id = await handler.execute(command());
 
     expect(id).toBe("adj_000001");
-    expect(log).toEqual(["desk", "trace"]);
+    expect(log).toEqual(["desk", "rounds", "trace"]);
     expect(uow.runs).toBe(1);
     expect(desk.calls).toEqual([
       {
@@ -262,6 +287,25 @@ describe("RecordHandoverAfterTheFactHandler", () => {
     // L'intention rendue : le même écran peut réessayer avec la même clé.
     desk.refuse = false;
     await expect(handler.execute(command())).resolves.toBe("adj_000001");
+  });
+
+  it("prévient la livraison (`received`) au nom de l'auteur, dans l'unité, après le retrait", async () => {
+    const { handler, rounds } = scene();
+
+    await handler.execute(command());
+
+    expect(rounds.calls).toEqual([
+      { observed: { orderId: "ord_1", observation: "received", staffUserId: STAFF }, inUnit: true },
+    ]);
+  });
+
+  it("un refus du retrait ne prévient pas la livraison", async () => {
+    const { handler, desk, rounds } = scene();
+    desk.refuse = true;
+
+    await expect(handler.execute(command())).rejects.toThrow(/déjà été retirée/u);
+
+    expect(rounds.calls).toEqual([]);
   });
 
   it("un motif « Autre » sans texte est refusé avant tout appel au retrait", async () => {

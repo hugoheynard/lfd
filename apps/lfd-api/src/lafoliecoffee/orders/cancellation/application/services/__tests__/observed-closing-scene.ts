@@ -45,6 +45,7 @@ import {
   FixedPackingPreview,
   FixedParties,
   ObservedCancellations,
+  RecordingRoundDesk,
   RecordingRowsLock,
   ScriptedCaptured,
 } from "./observed-cancellation-doubles.js";
@@ -73,10 +74,10 @@ export interface Scene {
   readonly stripe?: CardPaymentCancellation;
   readonly captured?: readonly number[];
   readonly parties?: readonly DuplicateParty[];
-  readonly liveStop?: OrderLiveStop | null;
   readonly packing?: UndeliveredClosureOutcome;
   readonly packingPreview?: UndeliveredSheetPreview;
   readonly inscribed?: Readonly<Record<string, string>>;
+  readonly liveStop?: OrderLiveStop | null;
 }
 
 export function scene(options: Scene = {}) {
@@ -113,9 +114,11 @@ export function scene(options: Scene = {}) {
   );
   const parties = new FixedParties(options.parties ?? []);
   const packingPreview = new FixedPackingPreview(options.packingPreview ?? OPEN_SHEET);
+  const rounds = new RecordingRoundDesk(trace);
   const judge = new ObservedCancellationJudge(
     parties,
     new ScriptedCaptured(options.captured ?? [0], trace),
+    rounds,
     new FixedLiveStop(options.liveStop ?? null),
     new RecordingRowsLock(trace),
   );
@@ -128,7 +131,18 @@ export function scene(options: Scene = {}) {
     core,
     new OncePerIntent(ledger, new FixedClock(NOW)),
   );
-  return { closing, trace, rows, gateway, durable, ledger, packing, packingPreview, parties };
+  return {
+    closing,
+    trace,
+    rows,
+    gateway,
+    durable,
+    ledger,
+    packing,
+    packingPreview,
+    parties,
+    rounds,
+  };
 }
 
 /** Une carte non payée, avec son intention : `seen` tel que l'aperçu le donne. */

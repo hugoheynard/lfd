@@ -104,16 +104,16 @@ describe("OrderHandover.attestAfterTheFact", () => {
     expect(refusal).toThrow(/Décidez d'abord le départ incomplet/u);
   });
 
-  it("refuse une livraison qui a été sur une tournée : elle se rattrape par son arrêt", () => {
+  it("refuse une livraison qui a été sur une tournée partie : elle se rattrape par son arrêt", () => {
     const refusal = () => attest({ fulfillmentMethod: "delivery" });
 
     expect(refusal).toThrow(HandoverRefusedError);
     expect(refusal).toThrow(
-      "Cette commande est en livraison : son retrait se rattrape par l'arrêt de sa tournée, onglet Arrêts ouverts. Le jour de réception doit être celui de la tournée.",
+      "Cette commande est partie en livraison : son retrait se rattrape par l'arrêt de sa tournée, onglet Arrêts ouverts (« Constater l'arrêt »). Le jour de réception doit être celui de la tournée.",
     );
   });
 
-  it("une livraison jamais mise sur une tournée s'enregistre au jour déclaré, avec sa marque", () => {
+  it("une livraison qu'aucune tournée partie n'a emportée s'enregistre au jour déclaré, avec sa marque", () => {
     const handover = attest({ fulfillmentMethod: "delivery" }, FREE, "staff-1", false);
 
     expect(handover).toMatchObject({ handedOverAt: DECLARED, via: "manual" });

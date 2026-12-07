@@ -1,5 +1,6 @@
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
+import { ObservedOrderRoundDesk } from "../../../../../delivery/channels/commerce/index.js";
 import { HandoverAdjustmentDesk } from "../../../../../handover/channels/commerce/index.js";
 import { UnitOfWork } from "../../../../../platform/database/unit-of-work.js";
 import { IdGenerator } from "../../../../../platform/id/id-generator.js";
@@ -24,9 +25,10 @@ export const RECORD_HANDOVER_AFTER_THE_FACT_GESTURE = "accounting.adjustments.re
  *
  * Le motif se juge d'abord, avant la transaction. Puis une transaction :
  * le guichet du retrait atteste (verrou de la commande, règle du comptoir,
- * fait `handover.handed_over` à l'instant déclaré), la trace
- * `accounting_adjustment` s'écrit, l'intention se scelle. Le retrait et sa
- * trace partent ensemble, ou aucun. La cloche sonne après la validation :
+ * fait `handover.handed_over` à l'instant déclaré), le guichet de la livraison
+ * est prévenu (`received`) et range la tournée restée au dépôt qui porte
+ * encore la commande, la trace `accounting_adjustment` s'écrit, l'intention se
+ * scelle. Le retrait, la tournée et la trace partent ensemble, ou aucun. La cloche sonne après la validation :
  * un geste refusé ne prévient personne.
  *
  * Une fois par intention : un double clic rend le même rattrapage ; la même
@@ -34,7 +36,7 @@ export const RECORD_HANDOVER_AFTER_THE_FACT_GESTURE = "accounting.adjustments.re
  *
  * Rend l'identifiant du rattrapage tracé.
  *
- * @throws {AdjustmentReasonInvalidError} et les refus du guichet du retrait.
+ * @throws {AdjustmentReasonInvalidError} et les refus des guichets du retrait et de la livraison.
  */
 @CommandHandler(RecordHandoverAfterTheFactCommand)
 export class RecordHandoverAfterTheFactHandler implements ICommandHandler<
@@ -43,6 +45,7 @@ export class RecordHandoverAfterTheFactHandler implements ICommandHandler<
 > {
   constructor(
     private readonly desk: HandoverAdjustmentDesk,
+    private readonly rounds: ObservedOrderRoundDesk,
     private readonly ledger: AccountingAdjustmentLedger,
     private readonly bell: AdjustmentBell,
     private readonly fall: PointageFall,
@@ -81,6 +84,11 @@ export class RecordHandoverAfterTheFactHandler implements ICommandHandler<
       const recorded = await this.desk.recordAfterTheFact(command.orderId, command.staffUserId, {
         handedOverAt: command.handedOverAt,
         reason: reason.describe(),
+      });
+      await this.rounds.observe({
+        orderId: command.orderId,
+        observation: "received",
+        staffUserId: command.staffUserId,
       });
       const adjustment = AccountingAdjustment.handoverRecorded({
         id: this.ids.next(),

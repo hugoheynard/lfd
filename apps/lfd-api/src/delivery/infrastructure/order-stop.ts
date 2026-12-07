@@ -9,6 +9,13 @@
  */
 export const ORDER_STOP = { kind: "order" } as const;
 
+/**
+ * **Les arrêts d'une tournée partie** : la commande est sortie du dépôt. Une
+ * tournée restée au dépôt n'a rien remis à la porte — l'historique du retrait
+ * après coup et la liste des bons à constater ne la comptent pas.
+ */
+export const ON_DEPARTED_ROUND = { round: { departedAt: { not: null } } } as const;
+
 /** Les lignes qui portent une commande, typées comme telles. */
 export function orderStopsOnly<T extends { readonly orderId: string | null }>(
   rows: readonly T[],

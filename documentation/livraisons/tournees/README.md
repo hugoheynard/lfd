@@ -19,3 +19,5 @@ Le calcul des tournées : la composition automatique à l'arrêt du plan, l'algo
 
 Les autres thèmes du dossier, et les documents qui touchent la livraison sans
 en être le sujet, sont listés dans l'[index du dossier](../README.md).
+
+- [`le-constat-range-la-tournee.md`](le-constat-range-la-tournee.md) — ✅ bâti (2026-12-07) : un constat d'annulation ou de retrait n'est plus refusé par une tournée ; il la range dans sa transaction (partie : arrêt clos ; jamais partie d'un jour passé : arrêt retiré, bac déchargé ; du jour : cloche à la répartition).

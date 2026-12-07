@@ -1,13 +1,10 @@
-import {
-  ObservedClosureRefusedError,
-  ObservedSeenChangedError,
-} from "../../../domain/errors/observed-cancellation-errors.js";
+import { ObservedSeenChangedError } from "../../../domain/errors/observed-cancellation-errors.js";
 import { cancellationSubject } from "../../commands/__tests__/cancellation-doubles.js";
 import { cancelledEventOf, NOW, READY, request, scene, STAFF } from "./observed-closing-scene.js";
 
 /**
  * **L'annulation constatée, par son port** (`le-pointage-et-les-rattrapages.md` « Tests de V1 », révisés par le § 30) : `seen` jugé avant Stripe puis
- * sous verrou, le doublon sous les deux verrous, l'arrêt vivant, le silence
+ * sous verrou, le doublon sous les deux verrous, la livraison prévenue, le silence
  * par défaut, la cause écrite, et l'intention scellée dans la transaction.
  */
 
@@ -23,6 +20,7 @@ describe("ObservedOrderClosing.close — le geste", () => {
       "rows:ord_1",
       "lock:ord_1",
       "captured:ord_1",
+      "rounds:cancelled:ord_1",
       "withdraw:2026-10-13:ord_1",
       "packing-close:2026-10-13:ord_1",
       "cancel:ord_1",
@@ -101,20 +99,18 @@ describe("ObservedOrderClosing.close — le geste", () => {
     expect(rows.records).toEqual([]);
   });
 
-  it("un arrêt vivant sur une tournée au dépôt : refus qui dit la sortie, rien d'écrit", async () => {
-    const { closing, rows, packing } = scene({
-      liveStop: { vehicleName: "Kangoo", serviceDay: "2026-10-13", passage: 1, departed: false },
-    });
+  it("la livraison est prévenue au nom de l'auteur, sous verrou, AVANT le colisage", async () => {
+    const { closing, rounds, trace } = scene();
 
-    const refusal = await closing.close(request()).catch((error: unknown) => error);
+    await closing.close(request());
 
-    expect(refusal).toBeInstanceOf(ObservedClosureRefusedError);
-    expect(refusal).toMatchObject({ code: "orders.observed_cancel.live_stop" });
-    expect(refusal instanceof Error ? refusal.message : "").toContain(
-      "« Retirer de la tournée », dans les Tournées",
+    expect(rounds.observed).toEqual([
+      { orderId: "ord_1", observation: "cancelled", staffUserId: STAFF },
+    ]);
+    expect(trace.indexOf("rounds:cancelled:ord_1")).toBeGreaterThan(trace.indexOf("lock:ord_1"));
+    expect(trace.indexOf("rounds:cancelled:ord_1")).toBeLessThan(
+      trace.indexOf("withdraw:2026-10-13:ord_1"),
     );
-    expect(packing.closures).toEqual([]);
-    expect(rows.records).toEqual([]);
   });
 
   it("le colisage refuse un bac chargé : la transaction ne franchit pas", async () => {

@@ -2,11 +2,12 @@ import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../platform/database/prisma.service.js";
 import { OrdersOnRoundReader } from "../channels/commerce/orders-on-round.reader.js";
-import { ORDER_STOP, orderStopsOnly } from "./order-stop.js";
+import { ON_DEPARTED_ROUND, ORDER_STOP, orderStopsOnly } from "./order-stop.js";
 
 /**
- * « Lesquelles ont déjà été sur une tournée ? », une lecture pour tout le
- * lot : tout arrêt de commande compte, vivant, retiré ou clos.
+ * « Lesquelles ont été sur une tournée partie ? », une lecture pour tout le
+ * lot : tout arrêt de commande d'une tournée partie compte, vivant, retiré ou
+ * clos. Le filtre est celui de `PrismaOrderRoundHistoryReader`.
  */
 @Injectable()
 export class PrismaOrdersOnRoundReader extends OrdersOnRoundReader {
@@ -19,7 +20,7 @@ export class PrismaOrdersOnRoundReader extends OrdersOnRoundReader {
       return new Set();
     }
     const rows = await this.prisma.deliveryRoundStop.findMany({
-      where: { orderId: { in: [...orderIds] }, ...ORDER_STOP },
+      where: { orderId: { in: [...orderIds] }, ...ORDER_STOP, ...ON_DEPARTED_ROUND },
       select: { orderId: true },
       distinct: ["orderId"],
     });

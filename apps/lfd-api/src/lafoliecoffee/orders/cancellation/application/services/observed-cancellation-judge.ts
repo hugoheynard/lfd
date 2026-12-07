@@ -1,6 +1,9 @@
 import { Injectable } from "@nestjs/common";
 
-import { OrderLiveStopReader } from "../../../../../delivery/channels/commerce/index.js";
+import {
+  ObservedOrderRoundDesk,
+  OrderLiveStopReader,
+} from "../../../../../delivery/channels/commerce/index.js";
 import { OrderRowsLock } from "../../../../accounting/domain/ports/order-rows-lock.js";
 import { OrderNotFoundError } from "../../../domain/errors/order-errors.js";
 import {
@@ -23,14 +26,19 @@ import type { ObservedCancellationSteps } from "./observed-cancellation-steps.js
 
 /**
  * **Les règles du geste constaté**, partagées par l'aperçu (sans verrou) et
- * par le geste (hors verrou, puis sous verrou) — `le-pointage-et-les-rattrapages.md` B2, S3 : l'issue et `seen` par UNE fonction pure, la garde du doublon,
- * l'arrêt vivant. Elles disent donc la même chose aux deux moments.
+ * par le geste (hors verrou, puis sous verrou) — `le-pointage-et-les-rattrapages.md` B2, S3 : l'issue et `seen` par UNE fonction pure, la garde du doublon.
+ * Elles disent donc la même chose aux deux moments.
+ *
+ * Une tournée ne refuse pas le constat : il dit ce qui s'est passé, et prévient
+ * la livraison sous le verrou de la commande (`ObservedOrderRoundDesk`), qui
+ * range elle-même la tournée — avant le colisage, qui relit alors les bacs.
  */
 @Injectable()
 export class ObservedCancellationJudge {
   constructor(
     private readonly parties: DuplicatePartyReader,
     private readonly captured: CapturedCardReader,
+    private readonly rounds: ObservedOrderRoundDesk,
     private readonly stops: OrderLiveStopReader,
     private readonly rows: OrderRowsLock,
   ) {}
@@ -62,17 +70,15 @@ export class ObservedCancellationJudge {
     }
   }
 
-  /** @throws {ObservedClosureRefusedError} un arrêt vivant porte la commande. */
-  async ensureNoLiveStop(orderId: string): Promise<void> {
-    const stop = await this.stops.liveStopOf(orderId);
-    if (stop !== null) {
-      throw new ObservedClosureRefusedError(orderId, {
-        kind: "live_stop",
-        vehicleName: stop.vehicleName,
-        serviceDay: stop.serviceDay,
-        departed: stop.departed,
-      });
-    }
+  /**
+   * Le constat rangerait-il lui-même la tournée de la commande — partie, ou
+   * jamais partie d'un jour passé ? Alors le guichet de la livraison clôt ou
+   * retire l'arrêt AVANT le colisage, et un bac encore chargé ne le retient
+   * pas : l'aperçu ne doit pas annoncer ce refus. La règle est celle de la
+   * livraison, lue telle qu'elle la publie.
+   */
+  async roundSettledByObservation(orderId: string): Promise<boolean> {
+    return (await this.stops.liveStopOf(orderId))?.settledByObservation === true;
   }
 
   /** @throws {ObservedClosureRefusedError} la garde du doublon refuse. */
@@ -96,13 +102,15 @@ export class ObservedCancellationJudge {
   /**
    * Les étapes que le noyau appelle pour CE geste (§ 30 B2, S3) : `seen`
    * avant Stripe ; les deux lignes `orders` par ordre d'identifiant ; puis,
-   * sous ces verrous, `seen`, le doublon et l'arrêt vivant — avant toute
-   * écriture ; l'intention scellée dans la transaction.
+   * sous ces verrous, `seen` et le doublon, enfin la livraison prévenue au nom
+   * de `staffUserId` — avant le colisage ; l'intention scellée dans la
+   * transaction.
    */
   stepsFor(
     orderId: string,
     target: ObservedCancellationTarget,
     seen: ObservedCancellationSeen,
+    staffUserId: string,
     seal: () => Promise<void>,
   ): ObservedCancellationSteps {
     const rows = target.keptOrderId === null ? [orderId] : [orderId, target.keptOrderId];
@@ -112,7 +120,11 @@ export class ObservedCancellationJudge {
       underLock: async (locked, regime, intentClosed) => {
         await this.ensureSeen(locked, regime, seen, intentClosed);
         await this.ensureDuplicate(locked.orderId, target);
-        await this.ensureNoLiveStop(locked.orderId);
+        await this.rounds.observe({
+          orderId: locked.orderId,
+          observation: "cancelled",
+          staffUserId,
+        });
       },
       sealWithin: seal,
     };

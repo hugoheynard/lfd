@@ -28,11 +28,12 @@ export const AFTER_THE_FACT_VIA: HandoverVia = "manual";
 const DELIVERY: HandoverSubject["fulfillmentMethod"] = "delivery";
 
 /**
- * Une livraison qui a été sur une tournée ne s'enregistre pas au comptoir
- * après coup : son jour est celui de la tournée.
+ * Une livraison qui a été sur une tournée PARTIE ne s'enregistre pas au
+ * comptoir après coup : elle est sortie du dépôt, son arrêt dit ce qui s'est
+ * passé à la porte, et son jour de réception est celui de la tournée.
  */
 const DELIVERY_AFTER_THE_FACT =
-  "Cette commande est en livraison : son retrait se rattrape par l'arrêt de sa tournée, onglet Arrêts ouverts. Le jour de réception doit être celui de la tournée.";
+  "Cette commande est partie en livraison : son retrait se rattrape par l'arrêt de sa tournée, onglet Arrêts ouverts (« Constater l'arrêt »). Le jour de réception doit être celui de la tournée.";
 
 /**
  * Le manque qui attend sa décision, dit à la comptabilité : elle n'enregistre
@@ -60,11 +61,14 @@ export function candidateOf(
 /**
  * Le refus d'un retrait enregistré après coup **au comptoir** (rang 1), ou
  * `null` : l'état d'abord (la règle de tout retrait), puis la livraison qui a
- * été sur une tournée — elle se rattrape par l'arrêt de sa tournée —, puis le
- * manque à décider. Une livraison qui n'a jamais été sur une tournée (aucune
- * tournée faite) n'a pas d'arrêt : elle s'enregistre ici, au jour déclaré.
+ * été sur une tournée partie — elle se rattrape par l'arrêt de sa tournée —,
+ * puis le manque à décider. Une livraison dont aucune tournée n'est partie
+ * (aucune tournée faite, ou des tournées restées au dépôt) n'a pas d'arrêt à
+ * constater : elle s'enregistre ici, au jour déclaré, et le constat prévient
+ * la livraison, qui range la tournée restée au dépôt.
  *
- * @param everOnRound la commande a eu au moins un arrêt, quel qu'il soit.
+ * @param everOnRound la commande a eu un arrêt, quel qu'il soit, sur une
+ *   tournée partie.
  */
 export function counterAfterTheFactRefusal(
   subject: HandoverSubject,

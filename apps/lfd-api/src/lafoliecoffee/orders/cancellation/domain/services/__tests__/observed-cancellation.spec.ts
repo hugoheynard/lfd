@@ -154,17 +154,10 @@ describe("duplicateBlockOf — la garde du doublon", () => {
 
 describe("observedClosureRefusalOf — chaque refus nomme sa sortie", () => {
   it.each<[ObservedClosureBlock, string]>([
-    [
-      { kind: "live_stop", vehicleName: "Kangoo", serviceDay: "2026-10-13", departed: false },
-      "« Retirer de la tournée », dans les Tournées",
-    ],
-    [
-      { kind: "live_stop", vehicleName: "Kangoo", serviceDay: "2026-10-13", departed: true },
-      "Constatez d'abord l'arrêt (Rapportée) dans les Arrêts ouverts",
-    ],
+    [{ kind: "delivery_bin_loaded" }, "tournée du jour ou à venir, qui n'est pas partie"],
     [
       { kind: "delivery_bin_loaded" },
-      "Déchargez le bac au dépôt (« Décharger », dans le Chargement)",
+      "déchargez le bac (« Décharger », dans le Chargement) et retirez la commande de la tournée",
     ],
     [
       { kind: "counted_sheet" },
@@ -173,17 +166,6 @@ describe("observedClosureRefusalOf — chaque refus nomme sa sortie", () => {
     [{ kind: "duplicate_other_payer" }, "n'a pas le même payeur"],
   ])("%j", (block, exit) => {
     expect(observedClosureRefusalOf(block)).toContain(exit);
-  });
-
-  it("l'arrêt nomme la tournée et son jour, sans fuseau", () => {
-    expect(
-      observedClosureRefusalOf({
-        kind: "live_stop",
-        vehicleName: "Kangoo",
-        serviceDay: "2026-10-13",
-        departed: false,
-      }),
-    ).toContain("« Kangoo » du 13/10");
   });
 });
 

@@ -172,6 +172,11 @@ export class StopLoading {
       .map((bin) => bin.code);
   }
 
+  /** Les bacs chargés dans cet arrêt — ce qu'un retrait d'office doit décharger d'abord. */
+  get loadedBinIds(): readonly string[] {
+    return this.snapshot.bins.map((bin) => bin.id).filter((id) => this.isLoaded(id));
+  }
+
   isLoaded(binId: string): boolean {
     return (this.loads.get(binId)?.loadedAt ?? null) !== null;
   }

@@ -39,7 +39,7 @@ export const CLOSE_UNDELIVERED_ORDER_GESTURE = "orders.close-undelivered";
 
 /**
  * L'implémentation de {@link ObservedOrderClosure} : l'aperçu interroge la
- * règle, la garde du doublon, la tournée et le colisage sans rien écrire ; le
+ * règle, la garde du doublon et le colisage sans rien écrire ; le
  * geste est le noyau de l'annulation sous l'autorisation `observed`, scellé
  * par l'intention que l'appelant fournit (`OncePerIntent.runSealed`).
  */
@@ -70,7 +70,6 @@ export class ObservedOrderClosing extends ObservedOrderClosure {
     try {
       const regime = await this.rule.regimeOf(subject, OBSERVED);
       await this.judge.ensureDuplicate(orderId, target);
-      await this.judge.ensureNoLiveStop(orderId);
       const workshops = await this.workshopsOf(subject);
       return {
         kind: "closable",
@@ -126,8 +125,25 @@ export class ObservedOrderClosing extends ObservedOrderClosure {
         cause: target.cause,
         keptOrderId: target.keptOrderId,
         notifyCustomer: request.notifyCustomer,
-        steps: this.judge.stepsFor(request.orderId, target, request.seen, seal),
+        steps: this.judge.stepsFor(
+          request.orderId,
+          target,
+          request.seen,
+          request.staffUserId,
+          seal,
+        ),
       },
+    );
+  }
+
+  /** Le refus du colisage est-il levé par le constat lui-même ? */
+  private async annulled(
+    subject: CancellationSubject,
+    sheet: { readonly verdict: string },
+  ): Promise<boolean> {
+    return (
+      sheet.verdict === "delivery_bin_loaded" &&
+      (await this.judge.roundSettledByObservation(subject.orderId))
     );
   }
 
@@ -139,6 +155,10 @@ export class ObservedOrderClosing extends ObservedOrderClosure {
    * l'appelle pas (`OrderWorkshopWithdrawal`). Une commande de vitrine, ou
    * sans jour, n'a rien au colisage : rien n'y est mis de côté.
    *
+   * Un bac hors de portée ne refuse pas quand le constat range lui-même la
+   * tournée (partie, ou jamais partie d'un jour passé) : le geste décharge ou
+   * clôt avant le colisage.
+   *
    * @throws {ObservedClosureRefusedError} un bac hors de portée, l'ancien poste.
    */
   private async workshopsOf(
@@ -149,7 +169,7 @@ export class ObservedOrderClosing extends ObservedOrderClosure {
     }
     const inscribed = (await this.inscriptions.inscribedDayOf(subject.orderId)) !== null;
     const sheet = await this.packing.previewOf(subject.serviceDay, subject.orderId);
-    if (inscribed && sheet.verdict !== "closable") {
+    if (inscribed && sheet.verdict !== "closable" && !(await this.annulled(subject, sheet))) {
       throw new ObservedClosureRefusedError(subject.orderId, { kind: sheet.verdict });
     }
     return { workshop: observedWorkshopOf(inscribed, sheet.packedAt), goods: sheet.goods };
