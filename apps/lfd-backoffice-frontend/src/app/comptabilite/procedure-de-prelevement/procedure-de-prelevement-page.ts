@@ -33,6 +33,7 @@ import { MandateBankExportCard } from '../entites-juridiques/detail/mandate-bank
 import { LegalEntitiesService } from '../legal-entities.service';
 import { MonthlyInvoicesService } from '../monthly-invoices.service';
 import { NotifyService } from '../../notify.service';
+import { GestureIntents, sentOnce } from '../../shared/gesture-intents';
 import { issuedInvoicesSentence } from './issued-invoices-sentence';
 import { ExcludedOrders } from './excluded-orders/excluded-orders';
 import { MonthPreview } from './month-preview/month-preview';
@@ -118,6 +119,8 @@ export class ProcedureDePrelevementPage {
   private readonly notify = inject(NotifyService);
   private readonly panels = inject(FoldPanelHostService);
   protected readonly gestures = inject(CollectionBatchGestures);
+  /** Les intentions de « Envoyer aux clients », une par clôture. */
+  private readonly noticeIntents = new GestureIntents();
 
   protected readonly listRoute = PROCEDURE_LIST_ROUTE;
   protected readonly entities = signal<readonly LegalEntityView[]>([]);
@@ -227,6 +230,27 @@ export class ProcedureDePrelevementPage {
         async () => {
           const report = await this.invoicesApi.issue({ legalEntityId: entityId, periodClosesAt });
           this.notify.success(issuedInvoicesSentence(report, periodClosesAt));
+        },
+        () => this.refresh(),
+      );
+    }
+  }
+
+  /**
+   * « Envoyer N factures aux clients » (§ 14.5) : une clé d'intention par
+   * clôture, gardée jusqu'au succès — un double clic n'envoie rien deux fois,
+   * un clic après succès redemande (une demande perdue se redemande).
+   */
+  protected async sendInvoiceNotices(periodClosesAt: string): Promise<void> {
+    const entityId = this.entityId();
+    if (entityId !== null) {
+      await this.gestures.run(
+        'invoices',
+        async () => {
+          await sentOnce(this.noticeIntents, `${entityId}@${periodClosesAt}`, (intentKey) =>
+            this.procedureApi.sendInvoiceNotices(entityId, periodClosesAt, intentKey),
+          );
+          this.notify.success('L’envoi des factures aux clients est demandé.');
         },
         () => this.refresh(),
       );

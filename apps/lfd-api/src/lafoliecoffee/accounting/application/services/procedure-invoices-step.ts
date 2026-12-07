@@ -86,10 +86,13 @@ export class ProcedureInvoicesStep {
     ]);
     const closure = closureView(calendar, closesAt, read, batches, now);
     const orders = await this.ordersOf(calendar, closure, closesAt, now);
+    // Les retenues lues avec les factures de la clôture (`MonthlyInvoiceView.notice`).
+    const toSendCount = read.invoices.filter((invoice) => (invoice.notice ?? null) !== null).length;
     const status = invoicesStatus({
       reached: closure.reached,
       open: closure.open,
       statuses: orders.map((order) => order.status),
+      toSendCount,
     });
     // Compté seulement quand l'onglet est à faire : c'est là que le badge et
     // le bouton le montrent, et le tableau coûte une dizaine de lectures.
@@ -97,7 +100,7 @@ export class ProcedureInvoicesStep {
       status.state === "to_do"
         ? await this.upcoming.count(legalEntityId, calendar, closesAt)
         : null;
-    return { ...status, ...procedureOrdersView(orders), upcomingInvoices, closure };
+    return { ...status, ...procedureOrdersView(orders), upcomingInvoices, toSendCount, closure };
   }
 
   /** Les commandes de la période, par jour demandé puis par numéro ; aucune avant la mise en service. */

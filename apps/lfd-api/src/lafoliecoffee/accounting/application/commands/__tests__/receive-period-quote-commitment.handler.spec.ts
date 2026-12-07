@@ -220,3 +220,22 @@ describe("ReceivePeriodQuoteCommitmentHandler — la référence de commande du 
     expect(pretax.reduce((total, cents) => total + cents, 0)).toBe(state?.vat.taxableBaseCents);
   });
 });
+
+describe("ReceivePeriodQuoteCommitmentHandler — l'e-mail retenu (§ 14.5, B2)", () => {
+  it("interrupteur coupé : la facture du devis est retenue dans sa transaction", async () => {
+    const w = commitmentWorld({ autopilot: false });
+
+    const invoiceId = await receive(w);
+
+    expect([...w.holds.rows.keys()]).toEqual([invoiceId]);
+    expect(w.holds.rows.get(invoiceId)).toMatchObject({ sentAt: null, sendRequestedAt: null });
+  });
+
+  it("interrupteur ouvert : rien n'est retenu", async () => {
+    const w = commitmentWorld({ autopilot: true });
+
+    await receive(w);
+
+    expect(w.holds.rows.size).toBe(0);
+  });
+});

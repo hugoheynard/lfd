@@ -214,4 +214,21 @@ describe("closureInvoiceRows — les factures d'une clôture, une ligne par fact
       ["Le Port", "Boulangerie du Port", 0],
     ]);
   });
+
+  it("recopie la retenue de l'e-mail d'une facture émise ; null pour les lignes à venir (§ 14)", () => {
+    const rows = closureInvoiceRows(
+      input({ board: board([group()]), issued: [{ ...ISSUED, notice: "send_requested" }] }),
+    );
+
+    expect(rows.map((row) => [row.status, row.notice])).toEqual([
+      ["issued", "send_requested"],
+      ["to_issue", null],
+    ]);
+  });
+
+  it("une facture émise sans retenue lue dit null", () => {
+    const rows = closureInvoiceRows(input({ issued: [ISSUED] }));
+
+    expect(rows.map((row) => row.notice)).toEqual([null]);
+  });
 });

@@ -261,6 +261,27 @@ model InvoiceMonthlyOutcome {
   @@schema("public")
 }
 
+/// L'e-mail « Votre facture » RETENU hors du mode automatique (plan
+/// `plan-page-procedure-de-prelevement.md`, § 14) : écrite par la comptabilité
+/// dans la transaction de la facture, quand l'interrupteur est coupé. Sans clé
+/// étrangère : la pièce est au bloc de la facture. L'index partiel
+/// `invoice_notice_hold_unsent_idx` (`sent_at IS NULL`) est posé en SQL.
+model InvoiceNoticeHold {
+  invoiceId       String    @id @map("invoice_id")
+  legalEntityId   String    @map("legal_entity_id")
+  /// La clôture de l'issue (`MonthlyInvoiceOutcomeKey.periodClosesAt`) : la clé de l'envoi.
+  periodClosesAt  DateTime  @map("period_closes_at") @db.Timestamptz(3)
+  heldAt          DateTime  @map("held_at") @db.Timestamptz(3)
+  /// « Envoyer aux clients » : le clic et son auteur, posés ensemble.
+  sendRequestedAt DateTime? @map("send_requested_at") @db.Timestamptz(3)
+  sendRequestedBy String?   @map("send_requested_by")
+  /// L'e-mail DEMANDÉ — posé dans la transaction qui écrit les demandes.
+  sentAt          DateTime? @map("sent_at") @db.Timestamptz(3)
+
+  @@map("invoice_notice_hold")
+  @@schema("public")
+}
+
 /// UNE tentative du passage automatique de la facture par (entité, clôture) — R3.
 model InvoiceAutopilotRun {
   legalEntityId  String   @map("legal_entity_id")

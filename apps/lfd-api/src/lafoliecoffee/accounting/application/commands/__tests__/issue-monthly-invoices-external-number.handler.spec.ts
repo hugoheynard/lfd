@@ -40,6 +40,7 @@ import {
 } from "./monthly-invoice-doubles.js";
 import { RecordingDurable } from "./notice-doubles.js";
 import { MemoryPeriodQuotes } from "./period-quote-doubles.js";
+import { noticeHolding } from "../../services/__tests__/invoice-notice-hold-doubles.js";
 
 /**
  * **La référence de commande du client à l'émission** (plan
@@ -125,6 +126,7 @@ function harness() {
       durable,
       uow,
     ),
+    noticeHolding(),
     pointage,
     proposals,
     new UlidSequence(),

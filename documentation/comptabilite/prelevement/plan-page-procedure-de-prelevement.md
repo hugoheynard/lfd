@@ -893,3 +893,121 @@ que la table (`UpcomingInvoicesCounter`, implémenté par
 `ClosureUpcomingInvoices`), lu **seulement quand l'onglet est « à faire »** :
 le tableau coûte une dizaine de lectures, et ailleurs rien ne l'affiche. Un
 devis de période n'est pas compté ; un groupe repris non plus.
+
+## 14. Émettre, puis envoyer : deux gestes hors du mode automatique (plan, 2026-12-07)
+
+**Le besoin (Hugo, 2026-12-07).** Quand l'émission automatique est coupée
+(`InvoiceAutopilotSwitch`, `INVOICE_AUTOPILOT=off`), « Émettre » et « Envoyer
+aux clients » sont deux gestes : on émet, on relit la table du § 13, puis on
+envoie. En automatique, rien ne change : la facture part à son émission.
+
+**Aujourd'hui.** Toute facture 380 publie `invoice.issued` dans la transaction
+de son numéro ; l'abonné durable `SendInvoiceNotice`
+(`accounting.send-invoice-notice`) rend le PDF puis envoie « Votre facture »
+(`InvoiceNoticeSender.send`). Rien ne distingue l'origine.
+
+### 14.1 La retenue de l'e-mail, écrite avec la facture
+
+- Une table de la comptabilité, `invoice_notice_hold` (`invoice_id` clé
+  primaire, `legal_entity_id`, `period_closes_at`, `held_at`, `released_at`
+  nullable, `released_by` nullable) — migration additive.
+- `IssueMonthlyInvoicesHandler.issueFor` y écrit une ligne **dans la
+  transaction de la facture**, quand l'interrupteur est coupé. Le passage
+  automatique (`BusAutomaticMonthlyInvoicer`) ne retient rien : l'interrupteur
+  est alors ouvert. Ni la facture carte, ni celle d'un devis de période ne
+  passent par là : elles partent comme avant.
+- `SendInvoiceNotice` relit la retenue avant d'envoyer : une facture retenue et
+  non relâchée n'envoie rien (le PDF est rendu quand même). Le fait étant
+  livré après la validation de la transaction, la ligne est déjà là.
+
+### 14.2 « Envoyer aux clients »
+
+- Commande `ReleaseClosureInvoiceNoticesCommand(legalEntityId, periodClosesAt,
+staffUserId, intentKey)`, sous l'écriture `b2b_accounting`, clé
+  d'intention : relâche toutes les retenues de la clôture (`released_at`,
+  `released_by`) et publie, dans la même transaction, un fait durable
+  `invoice.notice_released` par facture.
+- Un abonné durable de ce fait fait ce que fait `SendInvoiceNotice` (PDF puis
+  e-mail, `InvoiceNoticeSender.send`, clé d'idempotence de l'envoi
+  d'origine) : un redémarrage ne perd pas l'envoi.
+- Aucune retenue à relâcher : 409 nommé (« rien à envoyer »).
+
+### 14.3 Ce que l'écran en dit
+
+- La table du § 13 : une facture émise retenue dit « Émise · pas envoyée »
+  (`MonthlyInvoiceView.noticeHeld`, champ ajouté).
+- L'onglet reste « à faire » tant qu'une facture de la clôture est retenue
+  (raison `invoices_to_send`, valeur ajoutée), et le badge les compte.
+- Le bouton « Envoyer N factures aux clients » paraît quand N > 0, sous
+  l'écriture.
+
+### 14.4 Ce que ça ne change pas
+
+- « Mes factures » montre la facture dès son émission : seul l'e-mail attend.
+- L'avis de prélèvement (pré-notification) est un autre e-mail, envoyé à la
+  préparation du lot ; il ne dépend pas de cette retenue.
+- Le renvoi d'une facture (`ResendInvoiceNoticeCommand`) reste possible ; il
+  relâche la retenue de cette facture.
+- Basculer l'interrupteur sur `on` ne relâche rien : les retenues restent à
+  envoyer à la main.
+
+### 14.5 La contradiction de `vitruve` (2026-12-07), et ce qui change
+
+Le § 14.1 à 14.4 se lit **avec** les corrections suivantes, qui l'emportent.
+
+- **B1 — un envoi relâché perdu au redémarrage serait invisible.** La retenue
+  ne porte plus `released_at` mais deux colonnes :
+  `send_requested_at` / `send_requested_by` (le clic) et `sent_at` (l'e-mail
+  DEMANDÉ). `sent_at` est posé **dans la transaction de
+  `InvoiceNoticeSender.send`**, celle qui écrit les demandes d'e-mail et le
+  fait `invoice.notice_sent` — par un rappel passé à `send`, jamais avant. Une
+  facture « à envoyer » est une retenue dont `sent_at` est nul, que l'envoi
+  ait été demandé ou non : une demande perdue reste visible (« envoi demandé,
+  pas parti »), et le bouton la redemande (nouvelle clé d'intention).
+- **B2 — le devis de période échappait au geste.** Sa facture
+  (`PeriodQuoteInvoicing.invoice`, appelée par
+  `ReceivePeriodQuoteCommitmentHandler`) est rangée « émise » à la clôture :
+  elle est **retenue aussi**, sous la même règle, dans la même transaction.
+  La facture carte, hors clôture, part comme avant.
+- **S1 — le critère.** Hugo a dit « quand on n'est pas en automatique » :
+  c'est l'interrupteur, pas l'acteur. Interrupteur ouvert, un clic de
+  rattrapage part tout de suite, comme le passage automatique — c'est voulu.
+- **S2 — le renvoi.** `ResendInvoiceNoticeHandler` pose `sent_at` (s'il est
+  nul) dans son `seal`, après l'envoi accepté ; un refus ne le pose pas.
+- **S3 — où se lit la retenue.** Dans `handle`, dans la transaction du reçu :
+  une lecture en échec lève, le reçu n'est pas validé, le relais rejoue.
+  Retenue non envoyée : le PDF est rendu, rien n'est envoyé.
+- **S4 — les cas aux bords.** Une facture émise avant le déploiement n'a pas
+  de retenue : elle est envoyée, comme aujourd'hui. Une émission partielle
+  (des payeurs signalés) retient ce qu'elle a émis ; « Envoyer » prend toutes
+  les retenues non envoyées de la clôture, quel que soit le réglage au moment
+  de leur émission.
+- **Mineurs.** `period_closes_at` est recopié de la clé de l'issue
+  (`MonthlyInvoiceOutcomeKey.periodClosesAt`) au même instant ; c'est la clé
+  de la relâche, la seule lue. La raison `invoices_to_send` est ajoutée au
+  contrat ; l'écran tolère une raison qu'il ne connaît pas (phrase neutre).
+
+**La table** : `invoice_notice_hold` (`invoice_id` PK, `legal_entity_id`,
+`period_closes_at`, `held_at`, `send_requested_at` null, `send_requested_by`
+null, `sent_at` null), index (`legal_entity_id`, `period_closes_at`) partiel
+sur `sent_at IS NULL`. Écrite et lue par la comptabilité seule.
+
+**La relâche** : `RequestClosureInvoiceNoticesCommand` pose
+`send_requested_*` sur les retenues non envoyées de la clôture et publie
+`invoice.notice_send_requested` (`{ invoiceId }`, clé
+`invoice.notice_send_requested:<invoiceId>:<intention>`) dans la même
+transaction ; un abonné durable `accounting.send-held-invoice-notice` fait ce
+que fait `SendInvoiceNotice` (PDF, puis `send` avec le rappel qui pose
+`sent_at`). Une retenue déjà envoyée (`sent_at` posé) n'envoie rien.
+
+### 14.6 Bâti (2026-12-07), et ce qui reste
+
+- **Le nom du champ** : le contrat dit `MonthlyInvoiceView.notice`
+  (`held` / `send_requested` / `null`) et `ClosureInvoiceRowView.notice` ; le
+  § 14.3 disait `noticeHeld`.
+- **Personne à prévenir** : sans destinataire, rien n'est demandé, `sent_at`
+  reste nul et la facture reste « à envoyer » — visible, à corriger sur la
+  fiche du payeur puis à renvoyer.
+- **L'interrupteur va devenir un réglage par entité**
+  (`../facturation/plan-emission-automatique-au-reglage.md`) : `holdIfManual`
+  est un second lecteur à y basculer.

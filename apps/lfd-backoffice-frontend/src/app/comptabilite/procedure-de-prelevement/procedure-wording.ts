@@ -130,10 +130,12 @@ export function followedHeadline(batch: CollectionProcedureBatchView): string {
  */
 export function invoicesBadge(invoices: CollectionProcedureView['invoices']): number {
   const upcoming = invoices.upcomingInvoices;
+  // Les émises retenues comptent aussi : elles attendent « Envoyer » (§ 14).
+  const toSend = invoices.toSendCount ?? 0;
   if (upcoming === undefined || upcoming === null) {
-    return invoices.figures.receiptConfirmed + invoices.figures.receiptToConfirm;
+    return invoices.figures.receiptConfirmed + invoices.figures.receiptToConfirm + toSend;
   }
-  return upcoming.toIssue + upcoming.retained;
+  return upcoming.toIssue + upcoming.retained + toSend;
 }
 
 /** La barre d'onglets : l'état en icône, le nombre en attente en badge (§ 4.2). */

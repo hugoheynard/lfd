@@ -71,6 +71,7 @@ function issuedRow(
     ttcCents: amounts?.ttcCents ?? invoice.totalCents,
     status: "issued",
     number: invoice.number,
+    notice: invoice.notice ?? null,
     ...NO_BLOCKERS,
   };
 }
@@ -92,6 +93,7 @@ function shelvedRow(
     ttcCents: quote.totalCents,
     status: "quote_shelved",
     number: `${quote.number} · v${quote.version}`,
+    notice: null,
     ...NO_BLOCKERS,
   };
 }
@@ -111,6 +113,7 @@ function upcomingRow(group: BoardGroup, input: ClosureInvoiceRowsInput): Closure
     ttcCents: vat.totalCents,
     status: retained ? "retained" : group.periodQuote ? "period_quote" : "to_issue",
     number: null,
+    notice: null,
     orderBlockers: [...group.orderBlockers],
     payerBlockers: group.payerBlockers.map(({ code, message }) => ({ code, message })),
     retainedMessage: group.retainedMessage,

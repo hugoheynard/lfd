@@ -236,6 +236,7 @@ export type {
   MonthlyClosureView,
   MonthlyInvoiceReportView,
   MonthlyInvoiceSignalView,
+  InvoiceNoticeHoldView,
   MonthlyInvoiceView,
   MonthlyInvoicesView,
   MonthlyPeriodQuoteView,

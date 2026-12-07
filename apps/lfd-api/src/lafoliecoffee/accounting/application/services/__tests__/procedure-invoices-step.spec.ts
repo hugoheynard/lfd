@@ -227,4 +227,34 @@ describe("ProcedureInvoicesStep — l'onglet Factures de la procédure", () => {
 
     expect(await read(world, paris("2026-10-15"))).toMatchObject({ reason: "no_closure" });
   });
+
+  it("tout facturé mais des e-mails retenus : à faire, à envoyer, et compté (§ 14)", async () => {
+    const world = invoicesStepWorld();
+    world.invoices.floorAt = FLOOR;
+    world.invoices.invoices = [
+      { ...invoice("inv1", "FA-LFD-2026-000001"), notice: "held" },
+      { ...invoice("inv2", "FA-LFD-2026-000002"), notice: "send_requested" },
+      { ...invoice("inv3", "FA-LFD-2026-000003"), notice: null },
+    ];
+    world.orders.rows = [
+      procedureRow("a", { invoice: { invoiceId: "inv1", number: "FA-LFD-2026-000001" } }),
+    ];
+
+    const view = await read(world);
+
+    expect(view).toMatchObject({ state: "to_do", reason: "invoices_to_send", toSendCount: 2 });
+  });
+
+  it("rien de retenu : fait, et le compte dit zéro", async () => {
+    const world = invoicesStepWorld();
+    world.invoices.floorAt = FLOOR;
+    world.invoices.invoices = [invoice("inv1", "FA-LFD-2026-000001")];
+    world.orders.rows = [
+      procedureRow("a", { invoice: { invoiceId: "inv1", number: "FA-LFD-2026-000001" } }),
+    ];
+
+    const view = await read(world);
+
+    expect(view).toMatchObject({ state: "done", reason: "all_invoiced", toSendCount: 0 });
+  });
 });

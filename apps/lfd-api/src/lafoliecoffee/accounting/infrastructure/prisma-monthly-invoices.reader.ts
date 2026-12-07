@@ -2,6 +2,7 @@ import type { BudgetCommitmentView } from "@lfd/contracts";
 import type {
   MonthlyInvoiceAutopilotOutcomeView,
   MonthlyInvoiceAutopilotRunView,
+  InvoiceNoticeHoldView,
   MonthlyInvoiceView,
 } from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
@@ -34,7 +35,7 @@ const OUTCOMES: readonly MonthlyInvoiceAutopilotOutcomeView[] = [
 
 /**
  * Les issues d'une clôture, leurs factures, ses devis de période en attente
- * (P2 bis), et la tentative automatique — quatre lectures, puis trois pour
+ * (P2 bis), la tentative automatique et les e-mails retenus (§ 14) — cinq lectures, puis trois pour
  * les factures émises (leur tête au canal de la facture) ; deux de plus
  * quand un payeur est signalé (E10).
  */
@@ -49,7 +50,7 @@ export class PrismaMonthlyInvoicesReader extends MonthlyInvoicesReader {
   }
 
   async ofPeriod(legalEntityId: string, periodClosesAt: Date): Promise<MonthlyInvoicesRead> {
-    const [floor, outcomes, run, periodQuotes] = await Promise.all([
+    const [floor, outcomes, run, periodQuotes, holds] = await Promise.all([
       // `findFirst`, jamais `findUnique` : Prisma regroupe les `findUnique`
       // simultanés en un `id: { in: [...] }`, qu'une clé booléenne refuse
       // (« Unknown argument `in` ») — la vue lit une clôture par carte, en
@@ -63,7 +64,13 @@ export class PrismaMonthlyInvoicesReader extends MonthlyInvoicesReader {
         where: { legalEntityId_periodClosesAt: { legalEntityId, periodClosesAt } },
       }),
       awaitingPeriodQuotesOf(this.prisma, legalEntityId, periodClosesAt),
+      // Les e-mails retenus non envoyés de la clôture (§ 14.5) : l'index partiel.
+      this.prisma.invoiceNoticeHold.findMany({
+        where: { legalEntityId, periodClosesAt, sentAt: null },
+        select: { invoiceId: true, sendRequestedAt: true },
+      }),
     ]);
+    const notices = new Map(holds.map((hold) => [hold.invoiceId, noticeOf(hold)]));
     const blocked = outcomes.filter((row) => row.outcome === BLOCKED_OUTCOME);
     const issued = await monthlyIssuedInvoices(
       this.prisma,
@@ -77,7 +84,12 @@ export class PrismaMonthlyInvoicesReader extends MonthlyInvoicesReader {
       invoices: outcomes.flatMap((row): MonthlyInvoiceView[] =>
         row.outcome !== ISSUED_OUTCOME || row.invoiceId === null
           ? []
-          : [monthlyInvoiceViewOf(row, issued(row.invoiceId))],
+          : [
+              {
+                ...monthlyInvoiceViewOf(row, issued(row.invoiceId)),
+                notice: notices.get(row.invoiceId) ?? null,
+              },
+            ],
       ),
       signaled: (await this.stillCarried(blocked, periodClosesAt)).map((row) => ({
         payerCompanyId: row.payerCompanyId,
@@ -219,6 +231,11 @@ function monthlyInvoiceViewOf(
     ...commitmentViewOf(row),
     ...chorusViewOf(invoice),
   };
+}
+
+/** Une retenue non envoyée : demandée ou pas encore. */
+function noticeOf(hold: { readonly sendRequestedAt: Date | null }): InvoiceNoticeHoldView {
+  return hold.sendRequestedAt === null ? "held" : "send_requested";
 }
 
 function dayOf(column: Date): string {

@@ -110,6 +110,7 @@
                   [canWrite]="canWrite()"
                   [pending]="gestures.pending() === 'invoices'"
                   (issue)="issueInvoices($event)"
+                  (send)="sendInvoiceNotices($event)"
                 />
               }
               @case ('file') {

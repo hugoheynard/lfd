@@ -40,6 +40,20 @@
     </div>
   }
 
+  @if (sendable(); as send) {
+    <div>
+      <button
+        foldButton
+        icon="mail"
+        [loading]="pending()"
+        (click)="onSend(send.closesAt)"
+        data-send-invoice-notices
+      >
+        {{ send.label }}
+      </button>
+    </div>
+  }
+
   @if (view().closure; as closure) {
     @if (legalEntityId(); as entity) {
       @if (closure.open) {

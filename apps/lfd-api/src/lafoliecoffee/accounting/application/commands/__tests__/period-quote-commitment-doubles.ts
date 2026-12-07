@@ -14,6 +14,10 @@ import { CREDITOR } from "../../../domain/services/__tests__/collection-fixtures
 import type { InvoiceableOrder } from "../../../domain/services/monthly-invoicing.js";
 import type { CollectionMeans } from "../../../domain/value-objects/collection-means.js";
 import { memoryRequests } from "../../services/__tests__/invoice-issuer-doubles.js";
+import {
+  MemoryInvoiceNoticeHolds,
+  noticeHolding,
+} from "../../services/__tests__/invoice-notice-hold-doubles.js";
 import { PeriodQuoteInvoicePlanner } from "../../services/period-quote-invoice-planner.js";
 import { PeriodQuoteInvoicing } from "../../services/period-quote-invoicing.js";
 import {
@@ -103,8 +107,11 @@ export function commitmentWorld(
     readonly meansFrom?: Date;
     /** Les références de commande du client que les commandes portaient au rangement. */
     readonly externalOrderNumbers?: ReadonlyMap<string, string>;
+    /** L'interrupteur de l'émission automatique ; ouvert par défaut. */
+    readonly autopilot?: boolean;
   } = {},
 ) {
+  const holds = new MemoryInvoiceNoticeHolds();
   const withReference = (order: InvoiceableOrder): InvoiceableOrder => {
     const externalOrderNumber = options.externalOrderNumbers?.get(order.orderId);
     return externalOrderNumber === undefined ? order : { ...order, externalOrderNumber };
@@ -172,6 +179,7 @@ export function commitmentWorld(
     planner,
     requests,
     outcomes,
+    noticeHolding(holds, options.autopilot ?? true, clock),
     new UlidSequence(),
     clock,
     uow,
@@ -196,5 +204,6 @@ export function commitmentWorld(
     taking,
     ledger,
     handler,
+    holds,
   };
 }

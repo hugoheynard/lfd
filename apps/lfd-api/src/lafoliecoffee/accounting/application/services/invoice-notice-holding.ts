@@ -1,0 +1,41 @@
+import { Injectable } from "@nestjs/common";
+
+import { Clock } from "../../../../platform/time/clock.js";
+import { InvoiceAutopilotSwitch } from "../../domain/ports/invoice-autopilot-switch.js";
+import { InvoiceNoticeHolder } from "../../domain/ports/invoice-notice-holds.js";
+import type { MonthlyInvoiceOutcomeKey } from "../../domain/ports/monthly-invoice-outcomes.js";
+
+/**
+ * **Retenir l'e-mail d'une facture de clôture hors du mode automatique**
+ * (plan `plan-page-procedure-de-prelevement.md`, § 14.1 et 14.5, B2 et S1).
+ *
+ * Le critère est l'interrupteur, pas l'acteur (décidé par Hugo le
+ * 2026-12-07) : coupé, émettre et envoyer sont deux gestes ; ouvert, la
+ * facture part à son émission — un clic de rattrapage compris.
+ *
+ * Appelé dans la transaction de l'émission, juste après l'issue rangée : la
+ * retenue tombe avec la facture, et le fait `invoice.issued`, livré après la
+ * validation, la trouve déjà. Les deux émetteurs d'une facture de clôture
+ * l'appellent (`IssueMonthlyInvoicesHandler`, `PeriodQuoteInvoicing`) ; la
+ * facture carte, hors clôture, part comme avant.
+ */
+@Injectable()
+export class InvoiceNoticeHolding {
+  constructor(
+    private readonly autopilot: InvoiceAutopilotSwitch,
+    private readonly holder: InvoiceNoticeHolder,
+    private readonly clock: Clock,
+  ) {}
+
+  async holdIfManual(key: MonthlyInvoiceOutcomeKey, invoiceId: string): Promise<void> {
+    if (this.autopilot.enabled()) {
+      return;
+    }
+    await this.holder.hold({
+      invoiceId,
+      legalEntityId: key.legalEntityId,
+      periodClosesAt: key.periodClosesAt,
+      heldAt: this.clock.now(),
+    });
+  }
+}

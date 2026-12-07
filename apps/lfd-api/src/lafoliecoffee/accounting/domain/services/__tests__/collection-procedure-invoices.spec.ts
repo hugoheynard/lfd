@@ -5,7 +5,7 @@ import {
   type ProcedureOrderFacts,
 } from "../collection-procedure-invoices.js";
 
-const FACTS: InvoicesFacts = { reached: true, open: true, statuses: [] };
+const FACTS: InvoicesFacts = { reached: true, open: true, statuses: [], toSendCount: 0 };
 
 const NOTHING: ProcedureOrderFacts = {
   invoiced: false,
@@ -110,5 +110,33 @@ describe("l'état de l'onglet Factures de la procédure", () => {
       reason: "all_invoiced",
     });
     expect(invoicesStatus(FACTS)).toEqual({ state: "done", reason: "all_invoiced" });
+  });
+
+  it("tout facturé mais des e-mails retenus pas partis : à faire, envoyer (§ 14)", () => {
+    expect(invoicesStatus({ ...FACTS, statuses: ["invoiced"], toSendCount: 2 })).toEqual({
+      state: "to_do",
+      reason: "invoices_to_send",
+    });
+  });
+
+  it("un geste de réception passe avant l'envoi", () => {
+    expect(invoicesStatus({ ...FACTS, statuses: ["receipt_confirmed"], toSendCount: 2 })).toEqual({
+      state: "to_do",
+      reason: "receipts_to_invoice",
+    });
+  });
+
+  it("une partielle reste partielle, même avec des e-mails retenus", () => {
+    expect(invoicesStatus({ ...FACTS, statuses: ["awaiting_remainder"], toSendCount: 1 })).toEqual({
+      state: "partial",
+      reason: "awaiting_remainders",
+    });
+  });
+
+  it("une clôture à venir reste verrouillée, quoi qu'il soit retenu", () => {
+    expect(invoicesStatus({ ...FACTS, reached: false, toSendCount: 1 })).toEqual({
+      state: "locked",
+      reason: "not_yet_issuable",
+    });
   });
 });

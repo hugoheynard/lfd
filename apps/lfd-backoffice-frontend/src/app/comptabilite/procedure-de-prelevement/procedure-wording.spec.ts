@@ -133,6 +133,19 @@ describe('le badge de l’onglet Factures (Hugo, 2026-12-07)', () => {
     const tab = procedureTabs(view).find((item) => item.key === 'invoices');
     expect(tab).toMatchObject({ badge: 3 });
   });
+  it('compte aussi les factures émises qui attendent « Envoyer » (§ 14)', () => {
+    const view = procedureView({
+      invoices: procedureInvoices({
+        state: 'to_do',
+        reason: 'invoices_to_send',
+        figures: { invoiced: 4, receiptConfirmed: 0, receiptToConfirm: 0, awaitingRemainder: 0 },
+        upcomingInvoices: { toIssue: 0, retained: 0 },
+        toSendCount: 4,
+      }),
+    });
+    const tab = procedureTabs(view).find((item) => item.key === 'invoices');
+    expect(tab).toMatchObject({ badge: 4 });
+  });
 });
 
 describe('l’onglet Factures « partiel » (décision de Hugo du 2026-10-26)', () => {

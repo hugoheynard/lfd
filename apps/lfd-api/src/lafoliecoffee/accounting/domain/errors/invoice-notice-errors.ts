@@ -32,3 +32,16 @@ export class InvoiceNoticeResendRefusedError extends BusinessError {
     );
   }
 }
+
+/**
+ * « Envoyer aux clients » sans rien à envoyer : toutes les factures de la
+ * clôture sont parties, ou aucune n'a été retenue (émises en automatique).
+ */
+export class NoInvoiceNoticeToSendError extends BusinessError {
+  constructor() {
+    super(
+      "accounting.invoice.no_notice_to_send",
+      "Aucune facture de cette clôture n'attend d'être envoyée. Recharger la page : un autre envoi est peut-être déjà parti. Pour renvoyer une facture précise, utiliser « Renvoyer » sur sa fiche.",
+    );
+  }
+}

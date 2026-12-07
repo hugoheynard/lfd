@@ -12,7 +12,7 @@ import {
 import { CollectionProcedureService } from '../../collection-procedure.service';
 import { euros } from '../../invoice-dossier-format';
 import { clientNames, type ClientNames } from '../client-names';
-import { STATUS_LABELS, STATUS_VARIANTS, dayLabel, reasonsOf } from './closure-invoices-wording';
+import { STATUS_VARIANTS, dayLabel, reasonsOf, statusBadgeOf } from './closure-invoices-wording';
 
 const COLUMNS: readonly FoldTableColumn[] = [
   { key: 'client', label: 'Client' },
@@ -41,6 +41,7 @@ export interface ClosureInvoiceLine extends ClientNames {
 
 /** Une ligne du serveur, mise en mots. */
 export function lineOf(row: ClosureInvoiceRowView): ClosureInvoiceLine {
+  const badge = statusBadgeOf(row);
   return {
     ...clientNames(row.tradeName, row.legalName),
     key: row.key,
@@ -50,8 +51,8 @@ export function lineOf(row: ClosureInvoiceRowView): ClosureInvoiceLine {
     ht: row.htCents === null ? '—' : euros(row.htCents),
     vat: row.vatCents === null ? '—' : euros(row.vatCents),
     ttc: euros(row.ttcCents),
-    statusLabel: STATUS_LABELS[row.status],
-    statusVariant: STATUS_VARIANTS[row.status],
+    statusLabel: badge.label,
+    statusVariant: badge.variant,
     number: row.number,
     reasons: reasonsOf(row),
   };

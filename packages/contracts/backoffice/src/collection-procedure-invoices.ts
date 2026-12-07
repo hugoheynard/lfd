@@ -22,6 +22,8 @@ import type { MonthlyClosureView } from "./monthly-invoices.js";
  * - `awaiting_remainders` — rien n'est à confirmer ni à facturer, mais des
  *   commandes attendent leur reste (état `partial`, décision de Hugo du
  *   2026-10-26) ;
+ * - `invoices_to_send` — tout est facturé, mais des factures émises hors du
+ *   mode automatique attendent « Envoyer aux clients » (§ 14) ;
  * - `all_invoiced` — toutes les commandes de la période sont facturées ;
  * - `no_closure` — aucune clôture à montrer, ou la clôture n'est pas une
  *   clôture de facturation du calendrier : rien ne s'y émet.
@@ -32,6 +34,7 @@ export type CollectionProcedureInvoicesReasonView =
   | "receipts_to_confirm"
   | "receipts_to_invoice"
   | "awaiting_remainders"
+  | "invoices_to_send"
   | "all_invoiced"
   | "no_closure";
 
@@ -111,6 +114,12 @@ export interface CollectionProcedureInvoicesView {
    * d'une réponse d'avant ce champ.
    */
   readonly upcomingInvoices?: UpcomingInvoicesView | null;
+  /**
+   * Les factures émises de la clôture dont l'e-mail est retenu et pas encore
+   * parti (§ 14) — ce que « Envoyer aux clients » prendrait. Absent d'une
+   * réponse d'avant ce champ.
+   */
+  readonly toSendCount?: number;
   /** La clôture, telle que la carte de ses factures la lit ; `null` sans clôture. */
   readonly closure: MonthlyClosureView | null;
 }

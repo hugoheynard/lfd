@@ -85,6 +85,12 @@ class FakeProcedure {
     this.asked.push({ address, batchId });
     return Promise.resolve(this.view);
   }
+  readonly sent: { readonly entity: string; readonly closesAt: string; readonly key: string }[] =
+    [];
+  sendInvoiceNotices(entity: string, closesAt: string, key: string): Promise<void> {
+    this.sent.push({ entity, closesAt, key });
+    return Promise.resolve();
+  }
 }
 
 /** L'adresse du détail : la procédure d'octobre, sur le lot `b1`. */
@@ -388,6 +394,21 @@ describe('la page « Procédure de prélèvement »', () => {
 
     expect(invoices.issued).toEqual([
       { legalEntityId: 'le1', periodClosesAt: '2026-10-31T23:00:00.000Z' },
+    ]);
+    expect(procedure.reads).toBeGreaterThan(reads);
+  });
+
+  it('« Envoyer aux clients » demande l’envoi de la clôture sous une clé, puis relit l’état', async () => {
+    procedure.view = procedureView({ arrivalStep: 'invoices' });
+    const fixture = await render();
+    const reads = procedure.reads;
+    const step = fixture.debugElement.query(By.css('app-procedure-invoices-step'));
+
+    (step.componentInstance as ProcedureInvoicesStep).send.emit('2026-10-31T23:00:00.000Z');
+    await fixture.whenStable();
+
+    expect(procedure.sent).toEqual([
+      { entity: 'le1', closesAt: '2026-10-31T23:00:00.000Z', key: expect.any(String) },
     ]);
     expect(procedure.reads).toBeGreaterThan(reads);
   });

@@ -9,6 +9,7 @@ import {
 } from "../../../../platform/outbox/durable-handler.js";
 import { INVOICE_ISSUED, InvoiceIssuedFact } from "../../../../invoicing/channels/facts/index.js";
 import { InvoiceDocuments } from "../../../../invoicing/channels/documents/invoice-documents.js";
+import { InvoiceNoticeHoldReader } from "../../domain/ports/invoice-notice-holds.js";
 import { InvoiceNoticeSender } from "../services/invoice-notice-sender.js";
 
 /** Nom STABLE de l'abonné — clé de son reçu dans la boîte d'envoi. */
@@ -33,6 +34,14 @@ export const SEND_INVOICE_NOTICE = "accounting.send-invoice-notice";
  * est journalisé, et l'e-mail part quand même, sans pièce : la facture ne
  * dépend pas de son PDF pour être due.
  *
+ * **Une facture retenue n'envoie rien** (plan
+ * `plan-page-procedure-de-prelevement.md`, § 14.5, S3) : émise interrupteur
+ * coupé, son e-mail attend « Envoyer aux clients ». La retenue se lit ICI,
+ * dans la transaction du reçu — une lecture en échec lève, le reçu n'est pas
+ * validé, et le relais rejoue. Le PDF est rendu quand même : la facture est
+ * dans « Mes factures » dès son émission. Une facture sans retenue (le mode
+ * automatique, ou émise avant la retenue) part comme toujours.
+ *
  * ⚠️ Un redémarrage entre la validation du reçu et l'envoi ne laisse aucune
  * trace d'envoi au journal : la facture, elle, reste dans « Mes factures ».
  * Le staff peut renvoyer l'e-mail (`ResendInvoiceNoticeCommand`, E6 (b)).
@@ -45,26 +54,38 @@ export class SendInvoiceNotice implements DurableSubscriber {
   constructor(
     private readonly documents: InvoiceDocuments,
     private readonly sender: InvoiceNoticeSender,
+    private readonly holds: InvoiceNoticeHoldReader,
     private readonly afterCommit: AfterCommit,
     private readonly work: BackgroundWork,
   ) {}
 
-  handle(delivery: DurableDelivery): Promise<void> {
+  async handle(delivery: DurableDelivery): Promise<void> {
     const fact = InvoiceIssuedFact.fromPayload(delivery.payload);
-    this.afterCommit.defer(
-      () => this.work.track(this.sendLogged(fact.invoiceId), SEND_INVOICE_NOTICE),
-      SEND_INVOICE_NOTICE,
-    );
-    return Promise.resolve();
+    const held = await this.holds.isUnsent(fact.invoiceId);
+    const work = held ? this.renderLogged(fact.invoiceId) : this.sendLogged(fact.invoiceId);
+    this.afterCommit.defer(() => this.work.track(work(), SEND_INVOICE_NOTICE), SEND_INVOICE_NOTICE);
+  }
+
+  /** La facture retenue : son PDF seulement. Ne lève jamais. */
+  private renderLogged(invoiceId: string): () => Promise<void> {
+    return async () => {
+      try {
+        await this.documents.ensureRendered(invoiceId);
+      } catch (cause: unknown) {
+        this.logger.error(`Facture ${invoiceId} : PDF non rendu (e-mail retenu)`, cause);
+      }
+    };
   }
 
   /** Ne lève jamais : l'issue est au journal, un incident est journalisé. */
-  private async sendLogged(invoiceId: string): Promise<void> {
-    try {
-      const document = await this.documents.ensureRendered(invoiceId);
-      await this.sender.send(invoiceId, document);
-    } catch (cause: unknown) {
-      this.logger.error(`Facture ${invoiceId} : e-mail « votre facture » non envoyé`, cause);
-    }
+  private sendLogged(invoiceId: string): () => Promise<void> {
+    return async () => {
+      try {
+        const document = await this.documents.ensureRendered(invoiceId);
+        await this.sender.send(invoiceId, document);
+      } catch (cause: unknown) {
+        this.logger.error(`Facture ${invoiceId} : e-mail « votre facture » non envoyé`, cause);
+      }
+    };
   }
 }

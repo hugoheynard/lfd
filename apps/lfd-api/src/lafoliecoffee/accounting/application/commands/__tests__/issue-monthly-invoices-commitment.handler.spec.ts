@@ -46,6 +46,7 @@ import {
 import { CurrentExternalNumbers } from "./external-number-doubles.js";
 import { MemoryPeriodQuotes } from "./period-quote-doubles.js";
 import { RecordingDurable } from "./notice-doubles.js";
+import { noticeHolding } from "../../services/__tests__/invoice-notice-hold-doubles.js";
 
 /**
  * **Une facture par engagement budgétaire** (plan
@@ -157,6 +158,7 @@ function harness(
       new RecordingDurable(),
       uow,
     ),
+    noticeHolding(),
     pointage,
     proposals,
     new UlidSequence(),

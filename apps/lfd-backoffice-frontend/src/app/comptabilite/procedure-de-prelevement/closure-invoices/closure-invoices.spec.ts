@@ -22,6 +22,7 @@ const TO_ISSUE: ClosureInvoiceRowView = {
   orderBlockers: [],
   payerBlockers: [],
   retainedMessage: null,
+  notice: null,
 };
 
 const ISSUED: ClosureInvoiceRowView = {
@@ -127,5 +128,25 @@ describe('lineOf — une ligne mise en mots', () => {
       'Le payeur n’a pas de numéro de TVA.',
       'Refus rangé.',
     ]);
+  });
+});
+
+describe('lineOf — la retenue de l’e-mail (plan § 14.5)', () => {
+  it('une émise retenue dit « Émise · pas envoyée »', () => {
+    expect(lineOf({ ...ISSUED, notice: 'held' })).toMatchObject({
+      statusLabel: 'Émise · pas envoyée',
+      statusVariant: 'warning',
+    });
+  });
+
+  it('une émise dont l’envoi est demandé le dit, pas encore parti', () => {
+    expect(lineOf({ ...ISSUED, notice: 'send_requested' })).toMatchObject({
+      statusLabel: 'Envoi demandé, pas encore parti',
+      statusVariant: 'info',
+    });
+  });
+
+  it('une émise envoyée reste « Émise »', () => {
+    expect(lineOf(ISSUED)).toMatchObject({ statusLabel: 'Émise', statusVariant: 'success' });
   });
 });

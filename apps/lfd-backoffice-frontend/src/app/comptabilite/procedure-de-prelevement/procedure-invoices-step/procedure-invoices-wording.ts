@@ -70,6 +70,11 @@ function plural(count: number, one: string, many: string): string {
   return `${String(count)} ${count > 1 ? many : one}`;
 }
 
+/** Le bouton « Envoyer aux clients » (plan § 14), compté. */
+export function sendLabel(count: number): string {
+  return `Envoyer ${plural(count, 'facture', 'factures')} aux clients`;
+}
+
 /**
  * La phrase d'état, unique : « 12 facturées, 2 réceptions confirmées à
  * facturer, 3 réceptions à confirmer » ; « Toutes les commandes de la période
@@ -84,9 +89,22 @@ export function invoicesSentence(view: CollectionProcedureInvoicesView): string 
     // Décision de Hugo du 2026-10-26 : l'onglet ne dit pas « fait » tant qu'un reste attend.
     case 'awaiting_remainders':
       return `${PARTIAL_HEAD} ${figuresSentence(view.figures)}`;
+    case 'invoices_to_send':
+      return toSendSentence(view.toSendCount);
+    // Les autres raisons, et une raison qu'un serveur plus neuf aurait ajoutée :
+    // les chiffres, qui restent vrais.
     default:
       return figuresSentence(view.figures);
   }
+}
+
+function toSendSentence(count: number | undefined): string {
+  if (count === undefined || count === 0) {
+    return 'Des factures émises attendent d’être envoyées aux clients.';
+  }
+  return count > 1
+    ? `${String(count)} factures émises attendent d’être envoyées aux clients.`
+    : '1 facture émise attend d’être envoyée au client.';
 }
 
 function figuresSentence(figures: ProcedureOrderFiguresView): string {

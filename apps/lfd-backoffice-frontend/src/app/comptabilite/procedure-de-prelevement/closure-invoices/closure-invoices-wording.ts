@@ -1,4 +1,8 @@
-import type { ClosureInvoiceRowView, ClosureInvoiceStatusView } from '@lfd/backoffice-contracts';
+import type {
+  ClosureInvoiceRowView,
+  ClosureInvoiceStatusView,
+  InvoiceNoticeHoldView,
+} from '@lfd/backoffice-contracts';
 
 import { day } from '../../invoice-dossier-format';
 import { POINTAGE_ORDER_BLOCKER_LABELS } from '../../pointage-wording';
@@ -20,6 +24,34 @@ export const STATUS_VARIANTS: Readonly<
   period_quote: 'neutral',
   quote_shelved: 'neutral',
 };
+
+type StatusVariant = (typeof STATUS_VARIANTS)[ClosureInvoiceStatusView];
+
+/**
+ * Une facture émise dont l'e-mail est retenu (plan § 14.5) : émise hors du
+ * mode automatique, elle attend « Envoyer aux clients » ; une demande perdue
+ * reste visible.
+ */
+export const NOTICE_LABELS: Readonly<Record<InvoiceNoticeHoldView, string>> = {
+  held: 'Émise · pas envoyée',
+  send_requested: 'Envoi demandé, pas encore parti',
+};
+
+export const NOTICE_VARIANTS: Readonly<Record<InvoiceNoticeHoldView, StatusVariant>> = {
+  held: 'warning',
+  send_requested: 'info',
+};
+
+/** Le badge de statut : celui de la retenue d'e-mail l'emporte sur « Émise ». */
+export function statusBadgeOf(row: Pick<ClosureInvoiceRowView, 'status' | 'notice'>): {
+  readonly label: string;
+  readonly variant: StatusVariant;
+} {
+  if (row.status === 'issued' && row.notice !== null) {
+    return { label: NOTICE_LABELS[row.notice], variant: NOTICE_VARIANTS[row.notice] };
+  }
+  return { label: STATUS_LABELS[row.status], variant: STATUS_VARIANTS[row.status] };
+}
 
 /** Le jour de la ligne, dit avec ce qu'il est : réel, prévu, ou une limite. */
 export function dayLabel(row: Pick<ClosureInvoiceRowView, 'day' | 'dayKind'>): string {

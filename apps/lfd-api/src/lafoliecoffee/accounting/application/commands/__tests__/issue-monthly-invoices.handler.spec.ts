@@ -60,6 +60,10 @@ import {
 } from "./monthly-invoice-doubles.js";
 import { CurrentExternalNumbers } from "./external-number-doubles.js";
 import { MemoryPeriodQuotes } from "./period-quote-doubles.js";
+import {
+  MemoryInvoiceNoticeHolds,
+  noticeHolding,
+} from "../../services/__tests__/invoice-notice-hold-doubles.js";
 
 /**
  * La facture par période (lot E4, par clôture depuis R3) — l'orchestration,
@@ -146,6 +150,8 @@ function harness(
     means?: PayerMeansStore;
     /** L'émetteur ; par défaut, échéance au virement à 15 jours. */
     creditor?: CreditorSnapshot;
+    /** L'interrupteur de l'émission automatique ; ouvert par défaut. */
+    autopilot?: boolean;
     /** Le lecteur de l'émetteur, quand le test change le réglage entre deux passages. */
     creditors?: CreditorReader;
   } = {},
@@ -160,6 +166,7 @@ function harness(
   const events = new RecordingPublisher();
   const uow = new DirectUnitOfWork();
   const durable = new RecordingDurable();
+  const holds = new MemoryInvoiceNoticeHolds();
   const requests = memoryRequests({
     numbering: new CountingNumbering(),
     invoices: invoices,
@@ -204,6 +211,7 @@ function harness(
       durable,
       uow,
     ),
+    noticeHolding(holds, options.autopilot ?? true, clock),
     pointage,
     proposals,
     new UlidSequence(),
@@ -213,7 +221,19 @@ function harness(
   );
   const run = () =>
     handler.execute(new IssueMonthlyInvoicesCommand(ENTITY_ID, options.closure ?? CLOSURE));
-  return { reader, invoices, outcomes, events, durable, mandates, run, steps, cancelled, pointage };
+  return {
+    reader,
+    invoices,
+    outcomes,
+    events,
+    durable,
+    mandates,
+    run,
+    steps,
+    cancelled,
+    pointage,
+    holds,
+  };
 }
 
 const CHALET_FOLLOWS_PRINCIPAL = {
@@ -583,6 +603,7 @@ describe("IssueMonthlyInvoices — la facture du mois (E4)", () => {
           new RecordingDurable(),
           new DirectUnitOfWork(),
         ),
+        noticeHolding(),
         pointage,
         proposals,
         new UlidSequence(),
@@ -1068,5 +1089,35 @@ describe("IssueMonthlyInvoices — le total nul ne doit rien (plan des commandes
       nothingDue: false,
       dueOn: "2026-10-15",
     });
+  });
+});
+
+describe("IssueMonthlyInvoices — l'e-mail retenu hors du mode automatique (§ 14)", () => {
+  it("interrupteur coupé : chaque facture émise est retenue, sous la clôture de son issue", async () => {
+    const h = harness({ autopilot: false });
+    h.reader.orders = [bon("c_principal"), bon("c_port")];
+
+    await h.run();
+
+    const ids = h.invoices.inserted.map((invoice) => invoice.id).sort();
+    expect([...h.holds.rows.keys()].sort()).toEqual(ids);
+    for (const hold of h.holds.rows.values()) {
+      expect(hold).toMatchObject({
+        legalEntityId: ENTITY_ID,
+        periodClosesAt: new Date(CLOSURE),
+        heldAt: AFTER_MOMENT,
+        sentAt: null,
+      });
+    }
+  });
+
+  it("interrupteur ouvert : rien n'est retenu, la facture part à son émission", async () => {
+    const h = harness({ autopilot: true });
+    h.reader.orders = [bon("c_principal")];
+
+    await h.run();
+
+    expect(h.invoices.inserted).toHaveLength(1);
+    expect(h.holds.rows.size).toBe(0);
   });
 });

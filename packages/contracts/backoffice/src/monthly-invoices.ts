@@ -37,7 +37,17 @@ export interface MonthlyInvoiceView {
    * (plan `plan-clients-publics-chorus.md`, T3′) ; absent pour toute autre.
    */
   readonly chorus?: ChorusDepositStatusView;
+  /**
+   * L'e-mail « Votre facture » retenu hors du mode automatique (plan
+   * `plan-page-procedure-de-prelevement.md`, § 14) : `held` — pas encore
+   * demandé ; `send_requested` — demandé, pas encore parti. Absent ou `null` :
+   * envoyé, ou jamais retenu.
+   */
+  readonly notice?: InvoiceNoticeHoldView | null;
 }
+
+/** L'état d'un e-mail de facture retenu (§ 14). */
+export type InvoiceNoticeHoldView = "held" | "send_requested";
 
 /** Un payeur signalé : sa facture n'est pas partie, et pourquoi. */
 export interface MonthlyInvoiceSignalView {

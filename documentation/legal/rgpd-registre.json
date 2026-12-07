@@ -1377,6 +1377,15 @@
       "information": false
     },
     {
+      "colonne": "public.invoice_notice_hold.send_requested_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a demandé l'envoi des e-mails « Votre facture » retenus d'une clôture (« Envoyer aux clients », `invoice_notice_hold`, plan-page-procedure-de-prelevement.md § 14).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "public.invoice_payment_declaration.declared_by_staff_id",
       "personne": "staff",
       "categorie": "auteur-geste",

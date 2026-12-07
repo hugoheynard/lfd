@@ -15,6 +15,7 @@ import {
   figureOf,
   invoicesSentence,
   issueLabel,
+  sendLabel,
 } from './procedure-invoices-wording';
 
 /**
@@ -23,6 +24,7 @@ import {
  *
  * 1. une phrase d'état et trois chiffres clés, qui filtrent la liste ;
  * 2. « Émettre les factures des réceptions confirmées (N) », seulement si N > 0 ;
+ *    « Envoyer N factures aux clients » quand des émises sont retenues (§ 14) ;
  * 3. les factures de la clôture, une ligne par facture, émises et à venir
  *    (Hugo, 2026-12-07 ; plan § 13), puis le détail : UNE liste des
  *    commandes de la période, un statut chacune ;
@@ -31,8 +33,8 @@ import {
  *
  * Les commandes écartées du lot vivent dans l'onglet « Fichier de
  * prélèvement ». L'état, les statuts et les nombres viennent du serveur
- * (`view`) : rien n'est recalculé ici. « Émettre » remonte à la page, qui
- * appelle l'émission de la période et relit l'état.
+ * (`view`) : rien n'est recalculé ici. « Émettre » et « Envoyer » remontent à la
+ * page, qui appelle le geste et relit l'état.
  */
 @Component({
   selector: 'app-procedure-invoices-step',
@@ -57,6 +59,8 @@ export class ProcedureInvoicesStep {
 
   /** La clôture à émettre (ISO). */
   readonly issue = output<string>();
+  /** La clôture dont envoyer les factures retenues (ISO, plan § 14). */
+  readonly send = output<string>();
 
   /** Le statut qui filtre la liste ; `null` : toutes. */
   protected readonly filter = signal<ProcedureOrderStatusView | null>(null);
@@ -89,6 +93,19 @@ export class ProcedureInvoicesStep {
         }
       : null;
   });
+
+  /** Des factures émises retenues : « Envoyer N factures aux clients », sous l'écriture. */
+  protected readonly sendable = computed(() => {
+    const closure = this.view().closure;
+    const count = this.view().toSendCount ?? 0;
+    return this.canWrite() && closure !== null && count > 0
+      ? { closesAt: closure.periodClosesAt, label: sendLabel(count) }
+      : null;
+  });
+
+  protected onSend(closesAt: string): void {
+    this.send.emit(closesAt);
+  }
 
   protected onIssue(closesAt: string): void {
     this.issue.emit(closesAt);

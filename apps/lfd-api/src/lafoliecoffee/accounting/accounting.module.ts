@@ -27,6 +27,7 @@ import {
 import { COLLECTION_RETURN_PROVIDERS } from "./collection-return.providers.js";
 import { AdminCollectionReturnsController } from "./http/admin-collection-returns.controller.js";
 import { ISSUED_INVOICE_PROVIDERS } from "./issued-invoice.providers.js";
+import { INVOICE_NOTICE_HOLD_PROVIDERS } from "./invoice-notice-hold.providers.js";
 import { Module } from "@nestjs/common";
 
 import { OrdersModule } from "../orders/orders.module.js";
@@ -353,6 +354,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     CollectionNoticeSender,
     SendCollectionNotice,
     ...ISSUED_INVOICE_PROVIDERS,
+    ...INVOICE_NOTICE_HOLD_PROVIDERS,
     ...CARD_INVOICE_PROVIDERS,
     ...PERIOD_QUOTE_PROVIDERS,
     ...UNCONFIRMED_DELIVERIES_PROVIDERS,

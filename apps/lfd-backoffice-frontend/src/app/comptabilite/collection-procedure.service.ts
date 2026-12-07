@@ -8,6 +8,14 @@ import type {
 import { firstValueFrom } from 'rxjs';
 
 import { B2B_API_BASE } from '../api/api-config';
+import { intentOptions } from '../shared/gesture-intents';
+
+/**
+ * Le chemin de « Envoyer aux clients » (plan § 14.5), sous `admin/accounting`.
+ * La route est bâtie en parallèle côté API : une constante, pour la corriger
+ * d'un mot si elle diffère.
+ */
+export const SEND_INVOICE_NOTICES_PATH = 'collection-procedure/send-invoice-notices';
 
 /**
  * Ce qu'une lecture de procédure désigne : la procédure de la table
@@ -21,7 +29,7 @@ export type ProcedureAddress =
  * **La procédure de prélèvement** — la table des procédures (§ 11) et la
  * lecture d'état d'une procédure (plan
  * `documentation/comptabilite/prelevement/plan-page-procedure-de-prelevement.md`,
- * S1). Des lectures seulement : les gestes restent aux cartes et aux lots.
+ * S1), et « Envoyer aux clients » les factures retenues d'une clôture (§ 14).
  */
 @Injectable({ providedIn: 'root' })
 export class CollectionProcedureService {
@@ -57,6 +65,25 @@ export class CollectionProcedureService {
       this.http.get<ClosureInvoicesTableView>(`${this.base}/collection-procedure/invoices-table`, {
         params,
       }),
+    );
+  }
+
+  /**
+   * « Envoyer aux clients » (§ 14.5) : demande l'e-mail « Votre facture » de
+   * toutes les factures retenues et non envoyées de la clôture, une fois par
+   * intention (`Idempotency-Key`). 409 nommé quand rien n'est à envoyer.
+   */
+  async sendInvoiceNotices(
+    legalEntityId: string,
+    periodClosesAt: string,
+    intentKey: string,
+  ): Promise<void> {
+    await firstValueFrom(
+      this.http.post<void>(
+        `${this.base}/${SEND_INVOICE_NOTICES_PATH}`,
+        { legalEntityId, periodClosesAt },
+        intentOptions(intentKey),
+      ),
     );
   }
 }

@@ -64,7 +64,7 @@ const MIXED = procedureInvoices({
 function boot(
   view: CollectionProcedureInvoicesView,
   canWrite = true,
-): { fixture: ComponentFixture<ProcedureInvoicesStep>; issued: string[] } {
+): { fixture: ComponentFixture<ProcedureInvoicesStep>; issued: string[]; sent: string[] } {
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     providers: [
@@ -82,8 +82,10 @@ function boot(
   fixture.componentRef.setInput('canWrite', canWrite);
   const issued: string[] = [];
   fixture.componentInstance.issue.subscribe((closesAt) => issued.push(closesAt));
+  const sent: string[] = [];
+  fixture.componentInstance.send.subscribe((closesAt) => sent.push(closesAt));
   fixture.detectChanges();
-  return { fixture, issued };
+  return { fixture, issued, sent };
 }
 
 const root = (fixture: ComponentFixture<ProcedureInvoicesStep>): HTMLElement =>
@@ -217,5 +219,57 @@ describe('l’onglet Factures de la procédure', () => {
       ),
     ).toBeNull();
     expect(root(boot(MIXED, false).fixture).querySelector('[data-issue-invoices]')).toBeNull();
+  });
+});
+
+describe('« Envoyer aux clients » (plan § 14)', () => {
+  const TO_SEND_BASE = {
+    state: 'to_do',
+    reason: 'invoices_to_send',
+    orders: [order('a', 'invoiced', { invoiceNumber: 'FA-LFD-2026-000001' })],
+    figures: { invoiced: 1, receiptConfirmed: 0, receiptToConfirm: 0, awaitingRemainder: 0 },
+    issuableCount: 0,
+    closure: CLOSURE,
+  } as const satisfies Partial<CollectionProcedureInvoicesView>;
+  const TO_SEND = procedureInvoices({ ...TO_SEND_BASE, toSendCount: 3 });
+
+  it('la phrase d’état dit les factures qui attendent l’envoi', () => {
+    const { fixture } = boot(TO_SEND);
+    expect(root(fixture).querySelector('[data-invoices-reason]')?.textContent?.trim()).toBe(
+      '3 factures émises attendent d’être envoyées aux clients.',
+    );
+  });
+
+  it('le bouton dit combien, et émet la clôture', () => {
+    const { fixture, sent } = boot(TO_SEND);
+    const button = root(fixture).querySelector<HTMLButtonElement>('[data-send-invoice-notices]');
+    expect(button?.textContent?.trim()).toBe('Envoyer 3 factures aux clients');
+
+    button?.click();
+
+    expect(sent).toEqual([CLOSURE.periodClosesAt]);
+  });
+
+  it('au singulier pour une seule facture', () => {
+    const { fixture } = boot({ ...TO_SEND, toSendCount: 1 });
+    expect(root(fixture).querySelector('[data-send-invoice-notices]')?.textContent?.trim()).toBe(
+      'Envoyer 1 facture aux clients',
+    );
+  });
+
+  it('caché sans facture à envoyer, sans le compte, ou sans le droit d’écrire', () => {
+    expect(
+      root(boot({ ...TO_SEND, toSendCount: 0 }).fixture).querySelector(
+        '[data-send-invoice-notices]',
+      ),
+    ).toBeNull();
+    expect(
+      root(boot(procedureInvoices(TO_SEND_BASE)).fixture).querySelector(
+        '[data-send-invoice-notices]',
+      ),
+    ).toBeNull();
+    expect(
+      root(boot(TO_SEND, false).fixture).querySelector('[data-send-invoice-notices]'),
+    ).toBeNull();
   });
 });

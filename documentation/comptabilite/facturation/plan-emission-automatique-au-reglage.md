@@ -306,3 +306,11 @@ Non vérifié, à regarder au bâti : l'état de `invoice_autopilot_run` et
 d'`invoicing_floor` en production (sans effet avec le filtre) ; les suites
 `collection-autopilot-*` et `collection-procedure-list` (§ 2.4) ;
 `invoice-autopilot.controller.ts` au-delà de sa route.
+
+**Un second lecteur de l'interrupteur (ajouté le 2026-12-07).** La retenue de
+l'e-mail « Votre facture » lit aussi `InvoiceAutopilotSwitch.enabled()`
+(`apps/lfd-api/src/lafoliecoffee/accounting/application/services/invoice-notice-holding.ts`,
+`holdIfManual`) : interrupteur coupé, une facture de clôture émise attend
+« Envoyer aux clients » (`../prelevement/plan-page-procedure-de-prelevement.md`,
+§ 14). En passant au réglage par entité, ce lecteur prend le réglage de
+**l'entité de la facture**, comme le passage automatique.

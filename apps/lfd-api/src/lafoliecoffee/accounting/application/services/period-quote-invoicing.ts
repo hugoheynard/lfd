@@ -11,6 +11,7 @@ import { PeriodQuoteOrdersReader } from "../../domain/ports/period-quote-orders.
 import { PeriodQuoteRepository } from "../../domain/ports/period-quote.repository.js";
 import { QuotedOrdersCommitment } from "../../domain/ports/quoted-orders-commitment.js";
 import { requestOf, outcomeKey } from "../monthly-invoice-issuance.js";
+import { InvoiceNoticeHolding } from "./invoice-notice-holding.js";
 import { OrderInvoiceRequests } from "./order-invoice-requests.js";
 import { PeriodQuoteInvoicePlanner } from "./period-quote-invoice-planner.js";
 
@@ -48,7 +49,8 @@ export interface InvoicedPeriodQuote {
  *    un seul groupe, jamais `withoutMovedCommitments` contre le plan d'avant
  *    l'écriture (`PeriodQuoteInvoicePlanner`) ;
  * 5. la facture émise (`OrderInvoiceRequests`, son fait `invoice.issued` avec elle),
- *    son issue `issued` rangée sous sa clé ;
+ *    son issue `issued` rangée sous sa clé, son e-mail retenu hors du mode
+ *    automatique (`InvoiceNoticeHolding`, comme à la clôture) ;
  * 6. le devis `invoiced`, sa facture posée.
  *
  * Un refus à n'importe quelle étape défait tout : le devis reste en attente.
@@ -64,6 +66,7 @@ export class PeriodQuoteInvoicing {
     private readonly planner: PeriodQuoteInvoicePlanner,
     private readonly requests: OrderInvoiceRequests,
     private readonly outcomes: MonthlyInvoiceOutcomes,
+    private readonly notices: InvoiceNoticeHolding,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
     private readonly uow: UnitOfWork,
@@ -100,7 +103,9 @@ export class PeriodQuoteInvoicing {
         await requestOf(group, issuance, this.ids.next(), this.requests),
         "account",
       );
-      await this.outcomes.recordIssued(outcomeKey(group, issuance), invoice.id);
+      const key = outcomeKey(group, issuance);
+      await this.outcomes.recordIssued(key, invoice.id);
+      await this.notices.holdIfManual(key, invoice.id);
       const invoiced = quote.invoiced(invoice.id);
       await this.quotes.recordInvoiced(invoiced);
       return {

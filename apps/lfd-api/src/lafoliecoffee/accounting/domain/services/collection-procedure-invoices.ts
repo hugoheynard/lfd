@@ -65,7 +65,9 @@ export function procedureOrderStatus(facts: ProcedureOrderFacts): ProcedureOrder
  * - `awaiting_remainders` — rien n'est à confirmer ni à facturer, mais des
  *   commandes attendent leur reste : l'onglet est « partiel », pas « fait »
  *   (décision de Hugo du 2026-10-26) ;
- * - `all_invoiced` — tout est facturé ;
+ * - `invoices_to_send` — tout est facturé, mais des factures émises hors du
+ *   mode automatique attendent « Envoyer aux clients » (§ 14) ;
+ * - `all_invoiced` — tout est facturé, et tout est envoyé ;
  * - `no_closure` — la page n'a aucune clôture à montrer.
  */
 export type InvoicesReason =
@@ -74,6 +76,7 @@ export type InvoicesReason =
   | "receipts_to_confirm"
   | "receipts_to_invoice"
   | "awaiting_remainders"
+  | "invoices_to_send"
   | "all_invoiced"
   | "no_closure";
 
@@ -83,6 +86,8 @@ export interface InvoicesFacts {
   /** La clôture suit la mise en service : elle se facture. */
   readonly open: boolean;
   readonly statuses: readonly ProcedureOrderStatus[];
+  /** Les factures émises de la clôture dont l'e-mail retenu n'est pas parti (§ 14.5). */
+  readonly toSendCount: number;
 }
 
 /**
@@ -99,7 +104,9 @@ export type InvoicesStepState = ProcedureStepState | "partial";
  * « Fait » quand plus aucune commande n'est « à confirmer », « confirmée non
  * facturée » ni en attente de son reste ; « à faire » tant qu'un geste
  * attend ; « partiel » quand seul le reste attend ; « verrouillé » tant que
- * la clôture est à venir. Confirmer passe en premier : c'est le premier geste — la réception
+ * la clôture est à venir. Une clôture toute facturée dont des e-mails
+ * retenus ne sont pas partis reste « à faire » : envoyer est le dernier
+ * geste (§ 14). Confirmer passe en premier : c'est le premier geste — la réception
  * confirmée fait entrer la commande dans l'assiette, puis l'émission la facture.
  */
 export function invoicesStatus(facts: InvoicesFacts): {
@@ -120,6 +127,9 @@ export function invoicesStatus(facts: InvoicesFacts): {
   }
   if (facts.statuses.includes("awaiting_remainder")) {
     return { state: "partial", reason: "awaiting_remainders" };
+  }
+  if (facts.toSendCount > 0) {
+    return { state: "to_do", reason: "invoices_to_send" };
   }
   return { state: "done", reason: "all_invoiced" };
 }

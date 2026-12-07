@@ -1,5 +1,6 @@
 import type { PointageOrderBlockerCode } from "./accounting-pointage.js";
 import type { InvoiceIssuanceBlockerView } from "./invoice-dossier.js";
+import type { InvoiceNoticeHoldView } from "./monthly-invoices.js";
 
 /**
  * **Les factures d'une clôture, une ligne par facture** — la table de l'onglet
@@ -51,6 +52,8 @@ export interface ClosureInvoiceRowView {
   readonly number: string | null;
   readonly orderBlockers: readonly PointageOrderBlockerCode[];
   readonly payerBlockers: readonly InvoiceIssuanceBlockerView[];
+  /** L'e-mail d'une facture émise retenu (§ 14) ; `null` : parti, jamais retenu, ou à venir. */
+  readonly notice: InvoiceNoticeHoldView | null;
   /** Le refus rangé à la dernière émission, en clair ; `null` sans. */
   readonly retainedMessage: string | null;
 }

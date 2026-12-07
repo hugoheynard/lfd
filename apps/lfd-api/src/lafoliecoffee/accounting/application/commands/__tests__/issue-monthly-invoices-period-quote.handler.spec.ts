@@ -47,6 +47,7 @@ import {
 import { RecordingDurable } from "./notice-doubles.js";
 import { CurrentExternalNumbers } from "./external-number-doubles.js";
 import { MemoryPeriodQuotes } from "./period-quote-doubles.js";
+import { noticeHolding } from "../../services/__tests__/invoice-notice-hold-doubles.js";
 
 /**
  * **Le devis de période à la clôture** (plan `plan-clients-publics-chorus.md`,
@@ -160,6 +161,7 @@ function harness() {
       durable,
       uow,
     ),
+    noticeHolding(),
     pointage,
     proposals,
     new UlidSequence(),

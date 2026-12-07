@@ -95,11 +95,16 @@ export class InvoiceNoticeSender {
    * demande refusée annule le tout et lève : l'abonné le journalise.
    *
    * @param document le PDF rendu, ou `null` (rendu en échec) : sa clé est relue sur la facture.
+   * @param onRequested appelé DANS la transaction des demandes, après elles et
+   *   leur fait, quand au moins un e-mail est demandé : l'envoi d'une facture
+   *   retenue y pose `sent_at` (§ 14.5, B1), jamais avant. Personne à
+   *   prévenir : rien n'est demandé, il n'est pas appelé.
    * @returns les destinataires ; `null` si rien n'était à envoyer (avoir, facture absente).
    */
   async send(
     invoiceId: string,
     document: InvoiceDocument | null,
+    onRequested: () => Promise<void> = () => Promise.resolve(),
   ): Promise<readonly InvoiceRecipient[] | null> {
     const subject = await this.subjectOf(invoiceId);
     if (subject === null) {
@@ -128,6 +133,9 @@ export class InvoiceNoticeSender {
         });
       }
       await this.journal(invoice, recipients, recipients.length === 0 ? NO_RECIPIENT : null, false);
+      if (recipients.length > 0) {
+        await onRequested();
+      }
     });
     return recipients;
   }

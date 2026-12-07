@@ -64,6 +64,7 @@ import { closureIssuance, readIssuingParties } from "../closure-issuance.js";
 import { readInvoicingCalendar } from "../invoicing-calendar-support.js";
 import { liveGroupUnderLock } from "../live-invoice-group.js";
 import { unique } from "../unique-ids.js";
+import { InvoiceNoticeHolding } from "../services/invoice-notice-holding.js";
 import { OrderInvoiceRequests } from "../services/order-invoice-requests.js";
 import { PeriodQuoteShelver } from "../services/period-quote-shelver.js";
 import { IssueMonthlyInvoicesCommand } from "./issue-monthly-invoices.command.js";
@@ -106,7 +107,10 @@ import { IssueMonthlyInvoicesCommand } from "./issue-monthly-invoices.command.js
  * - un bon tenu d'être pointé et qui ne l'est pas retient la facture de son
  *   groupe (`order_not_pointed`), avant tout devis, relu sous le verrou
  *   (`le-pointage-et-les-rattrapages.md`) ; de même un bon qu'un
- *   rattrapage d'argent proposé attend de valider (`adjustment_pending`, § 29).
+ *   rattrapage d'argent proposé attend de valider (`adjustment_pending`, § 29) ;
+ * - interrupteur de l'émission automatique coupé : l'e-mail de la facture est
+ *   retenu dans sa transaction (`InvoiceNoticeHolding`), jusqu'à « Envoyer
+ *   aux clients ».
  *
  * ⚠️ L'échéance est celle du calendrier AU JOUR de l'émission : un lot
  * préparé tard (D4) prélève après elle ; la facture ne se réécrit pas.
@@ -135,6 +139,7 @@ export class IssueMonthlyInvoicesHandler implements ICommandHandler<
     private readonly externalNumbers: OrderExternalNumbersReader,
     private readonly requirements: PayerCommitmentRequirementsReader,
     private readonly quotes: PeriodQuoteShelver,
+    private readonly notices: InvoiceNoticeHolding,
     private readonly pointage: PointageReader,
     private readonly proposals: PendingProposalsReader,
     private readonly ids: IdGenerator,
@@ -263,6 +268,7 @@ export class IssueMonthlyInvoicesHandler implements ICommandHandler<
           "account",
         );
         await this.outcomes.recordIssued(key, invoice.id);
+        await this.notices.holdIfManual(key, invoice.id);
         return {
           kind: "issued",
           payerCompanyId: payerId,
