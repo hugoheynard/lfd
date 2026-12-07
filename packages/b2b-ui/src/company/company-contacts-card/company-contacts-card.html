@@ -44,6 +44,11 @@
               <fold-dropdown-item icon="edit" (selected)="editContact.emit(card.contactId)">
                 Modifier
               </fold-dropdown-item>
+              @if (card.isPrimary && canChangeHolderEmail()) {
+                <fold-dropdown-item icon="mail" (selected)="changeHolderEmail.emit()">
+                  Changer l'adresse du détenteur
+                </fold-dropdown-item>
+              }
               @if (!card.isPrimary) {
                 <fold-dropdown-item icon="bin" tone="danger" (selected)="askRemove(card)">
                   Supprimer

@@ -450,6 +450,31 @@ describe('les personnes d’un client', () => {
     );
   });
 
+  it('dit un transfert de détention par les noms, le nouveau détenteur puis l’ancien', () => {
+    expect(
+      sentence(
+        company('company.ownership_transferred', {
+          subjectLabel: CAFE,
+          from: { id: 'usr_1', name: 'Jean Dupont' },
+          to: { id: 'usr_2', name: 'Lou Martin' },
+        }),
+      ),
+    ).toBe(
+      'Colette Martin a transféré la détention du client « Café des Halles » à Lou Martin (détenteur jusque-là : Jean Dupont)',
+    );
+    expect(
+      sentence(
+        company('company.ownership_transferred', {
+          subjectLabel: CAFE,
+          from: { id: 'usr_1' },
+          to: { id: 'usr_2' },
+        }),
+      ),
+    ).toBe(
+      'Colette Martin a transféré la détention du client « Café des Halles » à une personne (identifiant usr_2) (détenteur jusque-là : une personne (identifiant usr_1))',
+    );
+  });
+
   it('dit un RIB par sa fin et son titulaire, jamais l’IBAN', () => {
     const first = company('company.bank_account_changed', {
       subjectLabel: CAFE,

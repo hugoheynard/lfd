@@ -957,6 +957,26 @@ const companyFollowerChanged: Phrase = (fact) => {
   return byActor(fact, [...head, ...previous], ['subjectLabel', 'before', 'after']);
 };
 
+/**
+ * « … a transféré la détention du client « X » à Lou Martin (détenteur
+ * jusque-là : Jean Dupont) ».
+ * Les personnes par leur nom, jamais par leur adresse : la charge n'en porte pas.
+ */
+const ownershipTransferred: Phrase = (fact) =>
+  byActor(
+    fact,
+    [
+      text('a transféré la détention '),
+      ...client(fact, 'of'),
+      text(' à '),
+      ...citePerson(fact.payload['to']),
+      text(' (détenteur jusque-là : '),
+      ...citePerson(fact.payload['from']),
+      text(')'),
+    ],
+    ['subjectLabel', 'from', 'to'],
+  );
+
 export const ACCOUNTS_PHRASES = {
   'company.declared': companyDeclared,
   'company.step_reached': (fact) =>
@@ -1008,6 +1028,7 @@ export const ACCOUNTS_PHRASES = {
   'company.contact_removed': onContact('a retiré', 'of'),
   'company.primary_contact_changed': onClient('a changé l’interlocuteur principal ', 'of'),
   'company.access_opened': accessOpened,
+  'company.ownership_transferred': ownershipTransferred,
   'company.bank_account_changed': bankAccountChanged,
   'company.client_note_edited_by_staff': clientNoteEdited,
 

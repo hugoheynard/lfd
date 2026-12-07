@@ -1,0 +1,48 @@
+<fold-panel-header
+  title="Changer l'adresse du détenteur"
+  subtitle="La détention passe au compte de la nouvelle adresse."
+/>
+
+<div class="body">
+  @if (refusal(); as message) {
+    <fold-callout variant="alert" [announce]="true">{{ message }}</fold-callout>
+  }
+
+  @if (step() === 'form') {
+    <lfd-contact-fields [value]="draft()" (valueChange)="draft.set($event)" />
+  } @else {
+    <fold-field-list>
+      <fold-field label="Ancienne adresse" [empty]="!previousEmail()">{{
+        previousEmail()
+      }}</fold-field>
+      <fold-field label="Nouvelle adresse">{{ nextEmail() }}</fold-field>
+    </fold-field-list>
+    <fold-callout variant="warning" data-transfer-consequences>
+      Un lien d'accès part à la nouvelle adresse. L'ancien détenteur reste gestionnaire. Le mandat
+      de prélèvement à signer partira désormais à la nouvelle adresse, ainsi que les avis de
+      prélèvement et les factures si la société n'a pas de contact facturation.
+    </fold-callout>
+  }
+</div>
+
+<footer class="foot">
+  @if (step() === 'form') {
+    <button foldButton emphasis="outline" intent="neutral" (click)="cancel()">Annuler</button>
+    <button foldButton intent="primary" [disabled]="!canContinue()" (click)="review()">
+      Continuer
+    </button>
+  } @else {
+    <button
+      foldButton
+      emphasis="outline"
+      intent="neutral"
+      [disabled]="submitting()"
+      (click)="back()"
+    >
+      Retour
+    </button>
+    <button foldButton intent="primary" [disabled]="submitting()" (click)="confirm()">
+      Transférer la détention
+    </button>
+  }
+</footer>

@@ -55,6 +55,12 @@ export class CompanyContactsCard {
    * `kbisEmptyHint` sur la carte d'identité. Le défaut parle du **compte**, pas
    * de celui qui le regarde : il tient donc sur les deux surfaces.
    */
+  /**
+   * Propose « Changer l'adresse du détenteur » sur la carte du détenteur. Côté
+   * staff seulement : changer cette adresse transfère la détention, ce n'est
+   * pas une correction de texte.
+   */
+  readonly canChangeHolderEmail = input(false);
   readonly emptyHint = input(
     "Aucun contact enregistré. Le détenteur en devient un dès qu'il est rattaché.",
   );
@@ -63,6 +69,8 @@ export class CompanyContactsCard {
   readonly add = output<void>();
   /** Éditer un contact — `null` = le contact principal. */
   readonly editContact = output<string | null>();
+  /** Changer l'adresse du détenteur — le transfert de détention. */
+  readonly changeHolderEmail = output<void>();
   /** Supprimer un contact additionnel (confirmé). */
   readonly removeContact = output<string>();
   /**

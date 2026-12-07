@@ -279,6 +279,8 @@
           <lfd-company-contacts-card
             [contacts]="fiche.contacts()"
             [canManage]="canManage()"
+            [canChangeHolderEmail]="canManage()"
+            (changeHolderEmail)="fiche.changeHolderEmail()"
             (add)="fiche.addContact()"
             (editContact)="fiche.editContact($event)"
             (removeContact)="fiche.removeContact($event)"

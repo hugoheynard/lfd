@@ -41,6 +41,7 @@ import type {
   AdminCompanyDetail,
   CompanyOpened,
   HolderAttached,
+  HolderTransferred,
 } from './admin-company';
 
 /**
@@ -154,6 +155,34 @@ export class AdminCompaniesService {
         `${B2B_API_BASE}/admin/companies/${companyId}/holder`,
         payload,
         intentOptions(intentKey),
+      ),
+    );
+  }
+
+  /**
+   * **Change l'adresse du détenteur** — c'est-à-dire transfère la détention au
+   * compte de la nouvelle adresse (créé s'il n'existe pas). L'ancien détenteur
+   * reste gestionnaire.
+   *
+   * Porte les deux en-têtes : la révision lue (`If-Match`, la fiche change) et
+   * la clé d'intention (`Idempotency-Key`, un e-mail d'accès peut partir).
+   */
+  async transferHolder(
+    companyId: string,
+    payload: CompanyContactDraft,
+    revision: number | null,
+    intentKey: string,
+  ): Promise<HolderTransferred> {
+    let headers = intentOptions(intentKey).headers;
+    const ifMatch = revisionOptions(revision).headers?.get('If-Match');
+    if (ifMatch !== undefined && ifMatch !== null) {
+      headers = headers.set('If-Match', ifMatch);
+    }
+    return firstValueFrom(
+      this.http.post<HolderTransferred>(
+        `${B2B_API_BASE}/admin/companies/${companyId}/holder/transfer`,
+        payload satisfies ContactPayloadInput,
+        { headers },
       ),
     );
   }

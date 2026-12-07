@@ -64,3 +64,17 @@ export const FOLLOW_ASPECT_LABELS: Readonly<Record<CompanyFollowAspect, string>>
   pricing: 'Tarif',
   contacts: 'Contacts',
 };
+
+/**
+ * Ce que le **transfert de détention** rapporte (`POST …/holder/transfer`).
+ *
+ * Écrit ici et non dans `@lfd/contracts` : l'API le déclare sur son handler
+ * (`HolderEmailChanged`, `change-holder-email.handler.ts`), le seul lecteur est
+ * cet écran (vérifié le 2026-12-07).
+ */
+export interface HolderTransferred {
+  /** `unchanged` : l'adresse saisie est déjà celle du compte détenteur. */
+  readonly outcome: 'unchanged' | 'transferred';
+  /** Faux si l'e-mail au nouveau détenteur n'a pas été accepté, ou n'avait pas à partir. */
+  readonly mailAccepted: boolean;
+}

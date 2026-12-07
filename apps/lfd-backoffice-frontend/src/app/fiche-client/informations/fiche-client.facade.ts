@@ -270,6 +270,11 @@ export class FicheClientFacade {
     this.afterPanel((company) => this.panels.openContact(company, contactId, false));
   }
 
+  /** Change l'adresse du détenteur (transfert de détention), puis relit la fiche. */
+  changeHolderEmail(): void {
+    this.afterPanel((company) => this.panels.openHolderTransfer(company));
+  }
+
   /** Le panneau d'un nouvel interlocuteur. */
   addContact(): void {
     this.afterPanel((company) => this.panels.openContact(company, null, true));

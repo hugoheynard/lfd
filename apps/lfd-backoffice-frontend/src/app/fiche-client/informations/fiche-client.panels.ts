@@ -20,6 +20,7 @@ import { AdminContactPanel, type AdminContactTarget } from '../panels/contact-pa
 import { AdminDeliveryProcedurePanel } from '../panels/delivery-procedure-panel/delivery-procedure-panel';
 import { AdminDetenteurPanel } from '../panels/detenteur-panel/detenteur-panel';
 import { AdminIdentitePanel } from '../panels/identite-panel/identite-panel';
+import { HolderTransferPanel } from '../panels/holder-transfer-panel/holder-transfer-panel';
 import type { HolderChoice } from '../holder-picker/holder-picker';
 
 /**
@@ -103,6 +104,22 @@ export class FicheClientPanels {
       data: { companyId: company.id },
     }).closed;
     return isHolderChoice(closed) ? closed : null;
+  }
+
+  /**
+   * **Changer l'adresse du détenteur** — le transfert de détention, prérempli
+   * avec le détenteur actuel. Rend la promesse de fermeture : la fiche se relit
+   * derrière, quoi qu'il s'y soit passé.
+   */
+  openHolderTransfer(company: AdminCompanyDetail): Promise<unknown> {
+    return this.panels.open(HolderTransferPanel, {
+      ...FORM_PANEL,
+      data: {
+        companyId: company.id,
+        revision: company.revision,
+        current: contactTargetOf(company, null, false).initial,
+      },
+    }).closed;
   }
 
   /**
