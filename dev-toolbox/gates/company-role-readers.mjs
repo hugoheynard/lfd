@@ -58,6 +58,12 @@ const QUERY =
  */
 const ADMITTED = new Map([
   [
+    "apps/lfd-api/src/lafoliecoffee/account/infrastructure/prisma-company-ownership-transfer.ts",
+    "le transfert de détention par le staff : constate si la cible détient déjà la société " +
+      "après une rétrogradation sans effet (« déjà fait » ou course perdue) ; il n'ouvre ni ne " +
+      "ferme aucun accès par cette lecture",
+  ],
+  [
     "apps/lfd-api/src/lafoliecoffee/account/infrastructure/prisma-invitation-renewal.ts",
     "le renvoi d'une invitation par le staff : retrouve le rattachement NON accepté à " +
       "rafraîchir ; il n'ouvre ni ne ferme aucun accès client",

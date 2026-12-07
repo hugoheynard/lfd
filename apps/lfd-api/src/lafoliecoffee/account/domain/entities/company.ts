@@ -703,6 +703,28 @@ export class Company {
   }
 
   /**
+   * Confie la détention à une **autre personne** : le contact principal devient
+   * celui du nouveau détenteur, adresse comprise.
+   *
+   * Distinct de `changePrimaryContact`, qui corrige les coordonnées de la même
+   * personne : l'adresse du détenteur est son adresse de connexion, et en
+   * changer, c'est donner l'espace au compte de cette adresse. Ce geste-ci
+   * accompagne donc toujours le transfert du rattachement `owner` ; il ne
+   * compare pas l'ancienne adresse de la fiche, qui peut déjà être celle de la
+   * cible quand la fiche a divergé du compte.
+   *
+   * @throws {CounterAccountHasNoMembersError} un compte comptoir n'a pas de membres.
+   * @throws {CompanyHasNoHolderError} aucun détenteur à remplacer : le rattacher.
+   */
+  transferHolder(contact: CompanyContact): void {
+    this.ensureAdmitsMembers();
+    if (this.contactValue === null) {
+      throw new CompanyHasNoHolderError(this.identityId ?? "");
+    }
+    this.contactValue = contact;
+  }
+
+  /**
    * Édite l'identité **souple** (enseigne + TVA). L'identité légale reste figée.
    *
    * Le numéro de TVA est contrôlé ({@link normalizedVatNumber}) et comparé au

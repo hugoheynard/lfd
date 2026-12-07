@@ -153,6 +153,12 @@ export const ACCOUNT_FACTS = {
   paymentTermRequested: "company.payment_term_requested",
   /** Un accès à l'espace de la société est ouvert à une personne. */
   accessOpened: "company.access_opened",
+  /**
+   * La détention passe à un autre compte (« Changer l'adresse du détenteur ») :
+   * l'ancien reste gestionnaire. Les deux personnes par leur id, jamais par
+   * leur adresse.
+   */
+  ownershipTransferred: "company.ownership_transferred",
 
   /** La personne modifie son profil — les champs, pas leurs valeurs. */
   profileUpdated: "user.profile_updated",

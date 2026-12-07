@@ -539,6 +539,13 @@ export const ACCOUNTS_AND_CARTS_FACTS = {
       payload({ userId: ref("user"), role: z.string() }),
     ],
   ),
+  /**
+   * La détention passe d'un compte à un autre ; l'ancien détenteur reste
+   * gestionnaire. Ni l'une ni l'autre adresse : les personnes par leur id.
+   */
+  "company.ownership_transferred": fact(
+    payload({ subjectLabel: subjectLabel(), from: person("user"), to: person("user") }),
+  ),
   "company.bank_account_changed": labelled({
     bankAccountId: ref("company_bank_account"),
     /** `null` sur un premier dépôt. */

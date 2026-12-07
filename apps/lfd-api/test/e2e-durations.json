@@ -36,6 +36,7 @@
   "test/admin-company-noted-contacts.e2e-spec.ts": 11965,
   "test/admin-company-pieces.e2e-spec.ts": 6463,
   "test/admin-customer-access.e2e-spec.ts": 4468,
+  "test/admin-holder-transfer.e2e-spec.ts": 15436,
   "test/admin-open-shop-carts.e2e-spec.ts": 4800,
   "test/admin-order-drafts.e2e-spec.ts": 3982,
   "test/admin-order-history.e2e-spec.ts": 3207,

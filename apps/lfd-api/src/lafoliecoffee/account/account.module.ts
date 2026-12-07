@@ -45,6 +45,9 @@ import { UploadKbisByStaffHandler } from "./application/commands/upload-kbis-by-
 import { PreferFulfillmentHandler } from "./application/commands/prefer-fulfillment.handler.js";
 import { AddDeliveryAddressHandler } from "./application/commands/add-delivery-address.handler.js";
 import { AttachAccountHolderHandler } from "./application/commands/attach-account-holder.handler.js";
+import { ChangeHolderEmailHandler } from "./application/commands/change-holder-email.handler.js";
+import { CompanyOwnershipTransfer } from "./domain/ports/company-ownership-transfer.js";
+import { PrismaCompanyOwnershipTransfer } from "./infrastructure/prisma-company-ownership-transfer.js";
 import { CreateCompanyByStaffHandler } from "./application/commands/create-company-by-staff.handler.js";
 import { CreateCompanyHandler } from "./application/commands/create-company.handler.js";
 import { RemoveCompanyContactHandler } from "./application/commands/remove-company-contact.handler.js";
@@ -430,6 +433,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     CreateCompanyHandler,
     CreateCompanyByStaffHandler,
     AttachAccountHolderHandler,
+    ChangeHolderEmailHandler,
     ListCompanyMembersHandler,
     InviteCompanyMemberHandler,
     UpdatePrimaryContactByStaffHandler,
@@ -440,6 +444,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     CompanyOpeningReplay,
     // La même instance, vue par le geste qui envoie après sa transaction (cas 9).
     { provide: AccountAccessOpener, useExisting: AccountAccessGranter },
+    { provide: CompanyOwnershipTransfer, useClass: PrismaCompanyOwnershipTransfer },
     // Le carnet d'interlocuteurs : ses deux règles (une adresse, un rôle) valent
     // pour les deux portes, elles ne vivent donc pas dans les handlers.
     CompanyContactBook,

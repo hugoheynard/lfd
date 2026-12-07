@@ -151,7 +151,7 @@ const HOLDER_IN_BOOK_REFUSAL =
   "Cette adresse est celle du compte qui détient cette société : il figure déjà en tête " +
   "de la fiche, et son rôle ne se change pas depuis les interlocuteurs. Si l'adresse " +
   "affichée pour le détenteur n'est plus la bonne, corriger le contact principal ; pour " +
-  "confier la détention à une autre personne, passer par le support.";
+  "confier la détention à une autre personne, « Changer l'adresse du détenteur ».";
 
 /** Deux adresses sont la même boîte, quelle qu'en soit la casse. */
 function sameAddress(left: string, right: string): boolean {

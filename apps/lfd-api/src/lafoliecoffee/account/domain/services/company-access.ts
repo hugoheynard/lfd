@@ -96,8 +96,8 @@ export function ensureNoRivalOwner(
     companyId,
     "L'accès détenteur de cette société appartient déjà à un autre compte. " +
       "Corriger l'adresse sur la fiche ne le déplace pas : le lien doit être renvoyé " +
-      "à l'adresse qui a ouvert l'accès. Pour changer d'adresse, il faut aujourd'hui " +
-      "passer par le support — le transfert de détention n'existe pas encore.",
+      "à l'adresse qui a ouvert l'accès. Pour confier l'espace à une autre adresse, " +
+      "utiliser « Changer l'adresse du détenteur » sur la carte du détenteur.",
   );
 }
 

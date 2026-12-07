@@ -10,6 +10,8 @@ import { AddContactByStaffCommand } from "../application/commands/add-contact-by
 import { RemoveContactByStaffCommand } from "../application/commands/remove-contact-by-staff.command.js";
 import { UpdateContactByStaffCommand } from "../application/commands/update-contact-by-staff.command.js";
 import { UpdatePrimaryContactByStaffCommand } from "../application/commands/update-primary-contact-by-staff.command.js";
+import { ChangeHolderEmailCommand } from "../application/commands/change-holder-email.command.js";
+import type { HolderEmailChanged } from "../application/commands/change-holder-email.handler.js";
 import type { CreatedContactResponse } from "./company-contacts.controller.js";
 import {
   additionalContactPayloadSchema,
@@ -44,6 +46,32 @@ export class AdminCompanyContactsController {
   ): Promise<void> {
     await this.commands.execute<UpdatePrimaryContactByStaffCommand, void>(
       new UpdatePrimaryContactByStaffCommand(companyId, payload, expectedRevision),
+    );
+  }
+
+  /**
+   * **Changer l'adresse du détenteur** : la détention passe au compte de la
+   * nouvelle adresse (ouvert s'il n'existe pas), l'ancien détenteur reste
+   * gestionnaire. Le corps est le contact complet du nouveau détenteur.
+   *
+   * `409` si la fiche a changé depuis sa lecture (`If-Match`), si le détenteur
+   * a changé pendant le geste, ou si l'adresse est celle d'un compte actif non
+   * prouvé.
+   */
+  @Post("holder/transfer")
+  @HttpCode(HttpStatus.OK)
+  @Idempotent(
+    "une fois par intention (OncePerIntent.run) ; rejouée après coup, la cible détient déjà la société et le geste ne fait rien, ni accès rouvert ni e-mail renvoyé",
+  )
+  async transferHolder(
+    @Param("companyId") companyId: string,
+    @Body(new ZodBody(contactPayloadSchema)) payload: ContactPayload,
+    @ExpectedRevision() expectedRevision: number | null,
+    @StaffUserId() staffUserId: string,
+    @IntentKey() intentKey: string,
+  ): Promise<HolderEmailChanged> {
+    return this.commands.execute<ChangeHolderEmailCommand, HolderEmailChanged>(
+      new ChangeHolderEmailCommand(companyId, payload, expectedRevision, intentKey, staffUserId),
     );
   }
 

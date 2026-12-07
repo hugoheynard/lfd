@@ -443,8 +443,8 @@ export class HolderRoleLockedError extends BusinessError {
   constructor(
     readonly companyId: string,
     explanation = "Ce compte détient la société : son rôle ne se change pas ici. " +
-      "Pour confier la détention à une autre personne, passer par le support — " +
-      "le transfert de détention n'existe pas encore.",
+      "Pour confier la détention à une autre personne, utiliser « Changer l'adresse " +
+      "du détenteur » sur la carte du détenteur.",
   ) {
     super("account.company.holder_role_locked", explanation);
   }
