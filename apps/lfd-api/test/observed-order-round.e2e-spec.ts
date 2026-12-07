@@ -1,6 +1,6 @@
 /**
  * E2E du **constat qui prévient la livraison** (`ObservedOrderRoundDesk`,
- * `documentation/livraisons/tournees/plan-le-constat-previent-la-livraison.md`).
+ * `documentation/livraisons/tournees/le-constat-range-la-tournee.md`).
  *
  * Ce que seul le vrai Postgres prouve :
  * - une livraison sur une tournée d'HIER restée au dépôt, son bac chargé :
