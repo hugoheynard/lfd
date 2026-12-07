@@ -50,6 +50,8 @@ export class PrismaOrderBillableReader extends OrderBillableReader {
       lateFeeCents: row.billableLateFeeCents,
       vatCents: row.billableVatCents,
       totalCents: row.billableTotalCents,
+      // Le HT du solde : le TTC posé moins la TVA posée, au serveur.
+      pretaxCents: row.billableTotalCents - row.billableVatCents,
       settledOn: row.settledOn.toISOString().slice(0, CIVIL_DAY_LENGTH),
     };
   }

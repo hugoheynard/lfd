@@ -293,6 +293,12 @@ export interface AdminOrderBillable {
   readonly lateFeeCents: number;
   readonly vatCents: number;
   readonly totalCents: number;
+  /**
+   * Le total HT facturable, calculé par le serveur : l'écran ne soustrait pas
+   * la TVA lui-même (`le-prix-d-un-panier.md`). Absent d'une réponse d'avant
+   * ce champ.
+   */
+  readonly pretaxCents?: number;
   readonly settledOn: string;
 }
 

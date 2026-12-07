@@ -42,11 +42,12 @@ export function billedTotalRow(
   billable: AdminOrderBillable | null,
 ): TotalRow | null {
   if (billable === null || billable.totalCents === order.totalCents) return null;
-  return order.settlement === 'account'
+  if (order.settlement === 'account' && billable.pretaxCents === undefined) return null;
+  return order.settlement === 'account' && billable.pretaxCents !== undefined
     ? {
         key: 'billed',
         label: 'Facturé HT',
-        value: formatCents(billable.totalCents - billable.vatCents),
+        value: formatCents(billable.pretaxCents),
         strong: false,
       }
     : {

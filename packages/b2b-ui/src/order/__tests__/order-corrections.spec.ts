@@ -30,6 +30,7 @@ const BILLABLE: AdminOrderBillable = {
   lateFeeCents: 0,
   vatCents: 275,
   totalCents: 5_275,
+  pretaxCents: 5_000,
   settledOn: '2026-12-01',
 };
 
@@ -92,6 +93,18 @@ describe('billedTotalRow', () => {
   });
 
   it('se tait sans facturable, ou quand il égale le commandé', () => {
+    // Une réponse d'avant `pretaxCents` : l'écran ne recalcule pas le HT, il se tait.
+    const withoutPretax: AdminOrderBillable = {
+      subtotalCents: BILLABLE.subtotalCents,
+      discountCents: BILLABLE.discountCents,
+      voucherDiscountCents: BILLABLE.voucherDiscountCents,
+      deliveryFeeCents: BILLABLE.deliveryFeeCents,
+      lateFeeCents: BILLABLE.lateFeeCents,
+      vatCents: BILLABLE.vatCents,
+      totalCents: BILLABLE.totalCents,
+      settledOn: BILLABLE.settledOn,
+    };
+    expect(billedTotalRow({ settlement: 'account', totalCents: 8_000 }, withoutPretax)).toBeNull();
     expect(billedTotalRow({ settlement: 'paid', totalCents: 8_000 }, null)).toBeNull();
     expect(billedTotalRow({ settlement: 'paid', totalCents: 5_275 }, BILLABLE)).toBeNull();
   });
