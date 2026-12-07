@@ -63,6 +63,7 @@ export type {
   CollectionProcedureReturnFiguresView,
   BankReturnCheckView,
   AttestBankReturnCheckPayload,
+  SendInvoiceNoticesPayload,
   WithdrawBankReturnCheckPayload,
 } from "./collection-procedure.js";
 export type {
@@ -88,6 +89,7 @@ export type {
 } from "./collection-procedure-invoices.js";
 export {
   attestBankReturnCheckPayloadSchema,
+  sendInvoiceNoticesPayloadSchema,
   withdrawBankReturnCheckPayloadSchema,
 } from "./collection-procedure.js";
 export type {

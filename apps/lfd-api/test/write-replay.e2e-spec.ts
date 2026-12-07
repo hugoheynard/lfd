@@ -29,7 +29,13 @@
 import { bootstrapE2e, type E2eContext } from "./e2e-harness.js";
 import { INTENT_KEY, freshIntent } from "./intent-key.js";
 import { databaseState, stateDelta } from "./write-replay/database-state.js";
-import { REPLAY_OVERRIDES, cards, clock, customerIdentity } from "./write-replay/doubles.js";
+import {
+  REPLAY_OVERRIDES,
+  cards,
+  clock,
+  customerIdentity,
+  invoiceAutopilot,
+} from "./write-replay/doubles.js";
 import { intentRoutes, matchesPath, type InventoryRoute } from "./write-replay/inventory.js";
 import { REPLAY_DEBT, REPLAY_DEBT_CEILING } from "./write-replay/replay-debt.js";
 import { COMPANY_WITHOUT_SIRET } from "./write-replay/account-scenarios.js";
@@ -111,6 +117,7 @@ describe("rejeu d'une route « par intention » — la même clé ne refait rien
     cards.provider.states.clear();
     cards.provider.refundIssuances.splice(0);
     customerIdentity.methods = [];
+    invoiceAutopilot.on = true;
     await ctx.reset();
   });
 

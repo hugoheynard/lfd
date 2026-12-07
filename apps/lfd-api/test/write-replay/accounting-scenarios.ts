@@ -23,6 +23,7 @@ import {
 import { serviceDay } from "../e2e-harness.js";
 import { attachTo, createCompany, createUser } from "../factories.js";
 import { pickupSite, placeOrder } from "../order-factory.js";
+import { invoiceAutopilot } from "./doubles.js";
 import { routeKey, STAFF, type ScenarioSet } from "./scenario.js";
 import {
   ENTITIES,
@@ -93,6 +94,20 @@ export const ACCOUNTING_SCENARIOS: ScenarioSet = {
       sub: STAFF,
       path: "/admin/accounting/collection/batches",
       body: { legalEntityId: entityId },
+    };
+  },
+
+  // La clôture émise interrupteur coupé : ses e-mails sont retenus. Le rejeu
+  // rend la même réponse sans redemander d'envoi.
+  [routeKey(`${HTTP}/admin-collection-procedure.controller.ts`, "sendInvoiceNotices")]: async (
+    world,
+  ) => {
+    invoiceAutopilot.on = false;
+    const { entityId, closesAt } = await invoicedWorld(world);
+    return {
+      sub: STAFF,
+      path: "/admin/accounting/collection-procedure/send-invoice-notices",
+      body: { legalEntityId: entityId, periodClosesAt: closesAt.toISOString() },
     };
   },
 

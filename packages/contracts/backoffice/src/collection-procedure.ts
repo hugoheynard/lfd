@@ -192,6 +192,17 @@ export const withdrawBankReturnCheckPayloadSchema = z.object({
 });
 export type WithdrawBankReturnCheckPayload = z.infer<typeof withdrawBankReturnCheckPayloadSchema>;
 
+/**
+ * `POST admin/accounting/collection-procedure/send-invoice-notices` —
+ * « Envoyer aux clients » (plan `plan-page-procedure-de-prelevement.md`,
+ * § 14) : la clôture dont les e-mails retenus partent. La forme seulement.
+ */
+export const sendInvoiceNoticesPayloadSchema = z.strictObject({
+  legalEntityId: z.string().min(1),
+  periodClosesAt: z.iso.datetime(),
+});
+export type SendInvoiceNoticesPayload = z.infer<typeof sendInvoiceNoticesPayloadSchema>;
+
 /** Un lot, tel que la tête de la page le liste. */
 export interface CollectionProcedureBatchView {
   readonly id: string;

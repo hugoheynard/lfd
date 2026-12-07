@@ -1,7 +1,11 @@
-import type { ClosureInvoicesTableView, CollectionProcedureView } from "@lfd/backoffice-contracts";
+import {
+  sendInvoiceNoticesPayloadSchema,
+  type ClosureInvoicesTableView,
+  type CollectionProcedureView,
+  type SendInvoiceNoticesPayload,
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, HttpStatus, Post, Query } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
-import { z } from "zod";
 
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
@@ -13,14 +17,6 @@ import {
   GetCollectionProcedureQuery,
 } from "../application/queries/collection-procedure-queries.js";
 import { parseProcedureId } from "../domain/services/collection-procedure-id.js";
-
-/** La FORME du clic seulement : la clôture et ses retenues, c'est la commande qui les lit. */
-const sendInvoiceNoticesPayloadSchema = z.strictObject({
-  legalEntityId: z.string().min(1),
-  periodClosesAt: z.iso.datetime(),
-});
-
-type SendInvoiceNoticesPayload = z.infer<typeof sendInvoiceNoticesPayloadSchema>;
 
 /**
  * **La procédure de prélèvement** — la lecture d'état de la page du même nom

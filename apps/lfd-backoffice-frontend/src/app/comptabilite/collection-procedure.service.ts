@@ -4,6 +4,7 @@ import type {
   ClosureInvoicesTableView,
   CollectionProcedureListView,
   CollectionProcedureView,
+  SendInvoiceNoticesPayload,
 } from '@lfd/backoffice-contracts';
 import { firstValueFrom } from 'rxjs';
 
@@ -81,7 +82,7 @@ export class CollectionProcedureService {
     await firstValueFrom(
       this.http.post<void>(
         `${this.base}/${SEND_INVOICE_NOTICES_PATH}`,
-        { legalEntityId, periodClosesAt },
+        { legalEntityId, periodClosesAt } satisfies SendInvoiceNoticesPayload,
         intentOptions(intentKey),
       ),
     );
