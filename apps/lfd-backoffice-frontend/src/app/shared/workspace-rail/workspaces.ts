@@ -389,8 +389,10 @@ function underSection(section: string, views: readonly WorkspaceView[]): Workspa
  */
 export const EXPLOITATION_VIEWS: readonly WorkspaceView[] = [
   // L'ORDRE DES SECTIONS (Hugo, 2026-10-13) : Commandes, Production,
-  // Livraison, Colisage (2026-10-25), Comptoir (2026-11-19), Commercial, Sites — puis Légal (2026-10-15). `/reglages` mène à la première vue ouverte
-  // dans cet ordre (`firstReglagesView`).
+  // Livraison, Colisage (2026-10-25), Comptoir (2026-11-19), Commercial,
+  // Sites, Comptabilité (2026-12-07, à confirmer par Hugo) — puis Légal
+  // (2026-10-15). `/reglages` mène à la première vue ouverte dans cet ordre
+  // (`firstReglagesView`).
   // RÉGLAGES › COMMANDES (plan-reglages-commandes.md, lot O1b, 2026-10-13) —
   // venues de la section « Réglages » de l'E-commerce, chacune sous son droit.
   // Dans l'ordre de la vie d'une commande : peut-on commander, jusqu'à quand,
@@ -519,6 +521,18 @@ export const EXPLOITATION_VIEWS: readonly WorkspaceView[] = [
     icon: 'map-pin',
     section: 'Sites',
     needs: 'lfc_site_settings:read',
+  },
+  // RÉGLAGES › COMPTABILITÉ — l'émission automatique des factures, entité
+  // par entité, sous `b2b_accounting:read` comme sa route d'API
+  // (`documentation/comptabilite/facturation/facture-emise.md`). Une table
+  // pour le rail ET le lanceur mobile.
+  {
+    key: 'reglages-facturation-automatique',
+    label: 'Facturation automatique',
+    link: '/reglages/comptabilite/facturation-automatique',
+    icon: 'receipt',
+    section: 'Comptabilité',
+    needs: 'b2b_accounting:read',
   },
   // RÉGLAGES › LÉGAL (Hugo, 2026-10-15) — les cinq mentions légales, venues de
   // E-commerce › Contenu, sous LEUR droit, `lfc_legal:read` (plan

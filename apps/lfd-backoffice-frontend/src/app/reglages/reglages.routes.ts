@@ -27,6 +27,7 @@ export function legalMentionTitle(route: ActivatedRouteSnapshot): string {
  * Les **Réglages** : Réglages › Sites (lot S1 du plan des sites, 2026-10-13),
  * Réglages › Commandes (`plan-reglages-commandes.md`, lot O1b, 2026-10-13),
  * Réglages › Commercial (Hugo, 2026-10-13, venu de l'espace Commercial),
+ * Réglages › Comptabilité (l'émission automatique des factures),
  * Réglages › Légal (Hugo, 2026-10-15, venu de E-commerce › Contenu),
  * et les anciennes adresses des écrans partis le 2026-10-10.
  */
@@ -65,8 +66,8 @@ export const reglagesRoutes: Routes = [
       { path: 'retraits-livraisons', redirectTo: '/reglages/sites' },
 
       // La surtaxe de retard est partie en Comptabilité, sous son propre droit
-      // `b2b_late_fee` (Hugo, 2026-09-29). Absolue, sans quoi elle resterait
-      // sous le mur `b2b_settings` de ce parent.
+      // `b2b_late_fee` (Hugo, 2026-09-29). Absolue : elle mène hors des
+      // Réglages, à l'écran qui porte ce droit.
       { path: 'surtaxe-de-retard', redirectTo: '/comptabilite/surtaxe-de-retard' },
 
       // Partis le 2026-10-10 (Hugo) : la facturation explique, elle va à la
@@ -346,6 +347,19 @@ export const reglagesRoutes: Routes = [
         loadComponent: () =>
           import('../b2b/demandes/request-reasons-page/request-reasons-page').then(
             (m) => m.RequestReasonsPage,
+          ),
+      },
+
+      // RÉGLAGES › COMPTABILITÉ — l'émission automatique des factures, par
+      // entité. Sous `b2b_accounting:read`, comme `GET admin/accounting/
+      // auto-invoicing` ; les boutons demandent `:write`, comme la bascule.
+      {
+        path: 'comptabilite/facturation-automatique',
+        canActivate: [permissionGuard('b2b_accounting:read')],
+        title: 'Facturation automatique — LFC B2B admin',
+        loadComponent: () =>
+          import('./comptabilite/auto-invoicing-page/auto-invoicing-page').then(
+            (m) => m.AutoInvoicingPage,
           ),
       },
 

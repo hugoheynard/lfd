@@ -450,6 +450,8 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   'reglages/colisage': 'delivery_settings:read',
   // Réglages › Comptoir (2026-11-19) : le droit des réglages de commande.
   'reglages/comptoir/suivi-du-stock': 'lfc_order_settings:read',
+  // Réglages › Comptabilité : le droit de la comptabilité, comme la route d'API.
+  'reglages/comptabilite/facturation-automatique': 'b2b_accounting:read',
   // Un QR de sa propre origine et un mode d'emploi : rien à garder.
   'app-mobile': OPEN,
   // 🔴 **L'outillage de développement**, et son absence de garde est le point.

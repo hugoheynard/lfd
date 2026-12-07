@@ -1,6 +1,6 @@
 # Plan — l'émission automatique des factures, un réglage à l'écran
 
-📐 Plan du 2026-12-07, rien de bâti. Demandé par Hugo le 2026-12-06 : « le
+✅ Bâti le 2026-12-07 (lots A1 à A4), pas encore poussé ni déployé : à transformer en doc d'état une fois en production. Demandé par Hugo le 2026-12-06 : « le
 réglage factu auto doit aller dans Réglages › Comptabilité, plus de switch
 variable ».
 
