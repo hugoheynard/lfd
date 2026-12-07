@@ -1,6 +1,8 @@
 # Changer l'adresse du détenteur — plan (doc-first, 2026-12-07)
 
-> 📐 **Doc-first** : rien n'est bâti. Les décisions marquées **Q** attendent Hugo.
+> 📐 **Doc-first** : rien n'est bâti. Q1 à Q4 tranchées par Hugo le 2026-12-07,
+> comme proposé (§ 4). Ordre de construction : L2 et L2b d'abord (ils règlent le
+> CCAS), puis L1 (front, puis API), L3, L4, L5.
 
 ## 1. En deux mots
 
@@ -176,7 +178,7 @@ mise à jour de masse. Le CCAS sera le premier : `cuisine@…` y a un compte
 `invited`, donc le geste lui renverra un lien, et `dumont.c@…` restera
 gestionnaire.
 
-## 4. Décisions pour Hugo
+## 4. Décisions (tranchées par Hugo le 2026-12-07, comme proposé)
 
 - **Q1 — Le staff peut-il transférer la détention d'un espace dont le
   détenteur est déjà entré ?** C'est le scénario d'une prise de compte par
