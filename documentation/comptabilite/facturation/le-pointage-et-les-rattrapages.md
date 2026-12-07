@@ -1346,9 +1346,9 @@ geste qui la toucherait refuse, en le disant.
   un brouillon d'un autre geste, et le refus ou le retrait d'une proposition
   née d'un tel brouillon répondrait 500.
 
-## Tous les rattrapages sur la fiche de commande (plan, 2026-12-07)
+## Tous les rattrapages sur la fiche de commande (✅ en production le 2026-12-07)
 
-📐 Demandé par Hugo le 2026-12-07 : « une page commande doit avoir toutes les
+Demandé par Hugo le 2026-12-07 : « une page commande doit avoir toutes les
 informations de rattrapage ». Le cas qui l'a montré : ORD-154, 80 pains
 commandés, un livré corrigé à 50 (« Autre — réalité »). La facture portait 50,
 juste ; la fiche disait 80 et 81,86 € HT, et la carte « Rattrapages sur cette
@@ -1379,8 +1379,14 @@ commande » ne disait pas ce que la correction avait changé.
 
 - Le fil est une lecture **publiée par la comptabilité**, propriétaire du
   registre, des propositions et des brouillons (« le propriétaire parle de ce
-  qui est à lui ») : un port étroit « les rattrapages de cette commande », une
-  requête par table, appelé par `GetAdminOrderHandler`.
+  qui est à lui ») : `OrderAdjustmentTrailReader.trailOf`, une requête par
+  table, appelé par `GetAdminOrderHandler` et mis en vue par
+  `adjustmentTrailViewOf`.
+- **Aucun geste compté deux fois** : une proposition validée écrit sa trace
+  au registre avec son `proposal_id` ; le fil la raconte par sa proposition
+  (qui a proposé, qui a validé) et omet la ligne du registre qui la porte.
+- Le montant « Facturé » et son HT sont servis par l'API
+  (`AdminOrderBillable.pretaxCents`) : l'écran ne soustrait rien.
 - Les articles d'une correction se lisent au propriétaire des bons de
   livraison (`OrderCorrectionsReader`), nommés par les lignes de la commande.
 - Réservé au back-office : le motif est un mot de l'équipe, comme la carte

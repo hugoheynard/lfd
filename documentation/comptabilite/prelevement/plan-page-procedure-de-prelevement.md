@@ -797,217 +797,105 @@ Décisions de Hugo, bâties :
   `receipts_to_confirm`, `receipts_to_invoice` remplacent
   `unconfirmed_deliveries`, `missing_invoices`.
 - **Le geste** : « Confirmer la réception » par ligne (vers la commande) ;
-  « Émettre les factures des réceptions confirmées (N) » en tête, seulement
-  si N > 0 (N = réceptions confirmées qui ont leur jour), appelle l'émission
-  existante de la période. La carte de la clôture n'a plus de bouton.
+  « Émettre N factures » en tête (N : les factures qui partiront, § 13.1),
+  seulement s'il y a des réceptions confirmées qui ont leur jour, appelle
+  l'émission existante de la période. La carte de la clôture n'a plus de bouton.
 - **L'état** : « fait » quand plus rien n'est à confirmer ni confirmé non
   facturé.
 - Les **commandes écartées du lot** passent dans l'onglet « Fichier de
   prélèvement » ; les factures carte signalées restent sous la liste.
 
-## 13. Les factures de la clôture, une ligne par facture (plan, 2026-12-07)
+## 13. Les factures de la clôture, une ligne par facture (✅ en production le 2026-12-07)
 
-**Le besoin (Hugo, 2026-12-07).** La table du § 12.4 liste des
-**commandes** et leur réception : elle ne dit pas quelles factures partiront.
-L'onglet « Factures » gagne, au-dessus d'elle, la table des **factures** de la
-clôture — une ligne par facture, émise ou à venir :
+**Pourquoi (Hugo, 2026-12-07).** La table des commandes (§ 12.4) dit les
+réceptions, pas les factures qui partiront. Au-dessus d'elle, l'onglet
+« Factures » montre une ligne par facture de la clôture, émise ou à venir.
 
-| Colonne            | Facture émise                                                         | Facture à venir                                                                               |
-| ------------------ | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Client             | enseigne en gras, raison sociale dessous — celles du **payeur** légal | idem                                                                                          |
-| Jour de la facture | `issuedOn` réel                                                       | la veille de la clôture (`invoicingMomentOf`), dit « prévue »                                 |
-| Commandes          | `orderCount`                                                          | les bons **facturables** du groupe                                                            |
-| HT / TVA / TTC     | figés sur la pièce (`InvoiceHeaders`)                                 | `simulateInvoiceDossier(billable).invoice.vat` : `taxableBaseCents`, `vatCents`, `totalCents` |
-| Statut             | « Émise » + numéro                                                    | « À émettre », « Retenue » + raison, « Devis de période »                                     |
+| Colonne            | Facture émise                                                                                            | Facture à venir                                                                                                           |
+| ------------------ | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Client             | enseigne en gras, raison sociale dessous — celles d'aujourd'hui du **payeur** légal (`PayerNamesReader`) | idem                                                                                                                      |
+| Jour de la facture | `issuedOn` réel                                                                                          | « prévue le » la veille de la clôture ; une facture retenue d'une clôture passée : « à émettre avant le » `retainedUntil` |
+| Commandes          | `orderCount`                                                                                             | les bons **facturables** du groupe                                                                                        |
+| HT / TVA / TTC     | figés sur la pièce (`InvoiceHeaders`)                                                                    | `simulateInvoiceDossier` sur les seuls bons facturables — l'arithmétique de l'émission                                    |
+| Statut             | « Émise » + numéro, « Émise · pas envoyée » (§ 14)                                                       | « À émettre », « Retenue » + raisons, « Devis de période »                                                                |
 
-La table des commandes reste dessous, comme détail : elle porte « Confirmer la
-réception ».
+- **D'où viennent les lignes à venir.** Du tableau des clôtures du pointage
+  (`closureBoard`, lu pour la seule clôture) : l'onglet et le pointage montrent
+  les mêmes factures. Un bon du groupe porte `billable` : le montant se calcule
+  sur ceux-là seulement, sans refaire le tri de l'émission.
+- **Ce que la table ne montre pas.** Un groupe « repris » (ses bons sont partis
+  sur une facture suivante, qui a sa ligne). Les avoirs (mis de côté par Hugo).
+- **Ce qu'elle ne promet pas.** Les factures à venir sont rangées comme le
+  pointage les range, et chiffrées à la lecture : une annulation peut encore
+  retirer un bon, une numérotation peut encore refuser. Une note le dit sous la
+  table. Le tableau du pointage et l'émission sont deux lectures distinctes ;
+  aucun test de parité ne les lie.
+- **Un devis de période rangé** n'a que son TTC : HT et TVA s'écrivent « — ».
+- **Où.** Route `GET admin/accounting/collection-procedure/invoices-table`
+  (`GetClosureInvoicesTableHandler`), calcul pur `closureInvoiceRows` ; écran
+  `procedure-de-prelevement/closure-invoices/`.
 
-### 13.1 D'où vient chaque ligne — rien de recalculé à côté
+### 13.1 Le badge et le bouton comptent des factures
 
-- **Les factures à venir** sont celles du **tableau des clôtures** du pointage
-  (`closureBoard`, `ClosureBoardSource.read(entité, calendrier, [clôture])`),
-  appelé pour cette seule clôture. Il range déjà les bons comme l'émission les
-  rangerait (`ordersByPayer`, `planMonthlyInvoices`, pointage, propositions,
-  `splitForPeriodQuotes`) et juge chaque groupe (`will_leave` / `retained`,
-  ses bloqueurs). L'onglet et le pointage montrent donc **la même chose**.
-- **Leurs montants** : `simulateInvoiceDossier` sur les `frozen` des bons
-  facturables — l'arithmétique qui facture (`requestOf` puis
-  `invoiceFromDossier`). Les bons non facturables sont hors du montant, comme
-  à l'émission.
-- **Les factures émises** : `closure.invoices` (déjà lu par l'onglet), leurs
-  trois montants lus par le canal de la facture (`InvoiceHeaders.byIds`, une
-  requête) — figés, jamais recalculés.
-- **Un devis de période rangé** : `closure.periodQuotes`, TTC seul (la pièce
-  n'est pas une facture) ; HT et TVA écrits « — ».
-- **Les noms** : un port étroit `PayerNamesReader` (enseigne + raison
-  sociale par identifiant de société, une requête), implémenté sur `company`.
+Le badge de l'onglet « Factures » compte les factures qui vont être produites
+— celles qui partiront, celles qu'un manque retient — plus celles qui
+attendent « Envoyer » (§ 14). Le bouton dit « Émettre N factures ». Le compte
+(`upcomingInvoices`, `UpcomingInvoicesCounter`) se lit sur le même tableau,
+**seulement quand l'onglet est « à faire »** : le tableau coûte une dizaine
+de lectures, et ailleurs rien ne l'affiche.
 
-### 13.2 Ce que ça coûte
+## 14. Émettre, puis envoyer (✅ en production le 2026-12-07)
 
-Le tableau lit ~10 requêtes (trois vagues parallèles) ; plus `InvoiceHeaders`
-et les noms. L'onglet « Factures » se lit à son ouverture : une lecture
-séparée (`GET …/invoices-table`), chargée par l'onglet seul, pour ne pas
-alourdir les autres.
+**Pourquoi (Hugo, 2026-12-07).** Hors du mode automatique, émettre et envoyer
+aux clients sont deux gestes : on émet, on relit la table du § 13, puis on
+envoie. En automatique, la facture part à son émission.
 
-### 13.3 Ce qui n'est pas dit
+**Le critère** est le réglage de l'émission automatique **de l'entité de la
+facture** (Réglages › Comptabilité ; `AutoInvoicingStateReader`,
+`../facturation/plan-emission-automatique-au-reglage.md`). Éteint — le défaut —
+une facture de clôture (`IssueMonthlyInvoicesHandler`, ou la facture d'un
+devis de période, `PeriodQuoteInvoicing`) est émise avec son e-mail **retenu** :
+une ligne `invoice_notice_hold`, écrite dans la transaction de la facture
+(`InvoiceNoticeHolding.holdIfManual`). La facture carte, hors clôture, part
+toujours tout de suite. « Mes factures » montre la facture dès son émission :
+seul l'e-mail attend.
 
-- La table **ne prédit pas** les refus de numérotation ou de base : une
-  facture « À émettre » peut encore être signalée à l'émission.
-- La date d'une facture à venir est celle du calendrier ; émise en retard,
-  elle portera le jour réel.
-- Les avoirs ne sont pas dans la table (mis de côté par Hugo, 2026-12-07).
+```mermaid
+sequenceDiagram
+  participant S as Staff
+  participant E as Émission
+  participant H as invoice_notice_hold
+  participant N as Abonnés de l'e-mail
+  S->>E: Émettre
+  E->>H: retenue, dans la transaction de la facture
+  E-->>N: invoice.issued
+  N->>N: PDF rendu, aucun e-mail (retenue non envoyée)
+  S->>H: Envoyer aux clients (send_requested_at)
+  H-->>N: invoice.notice_send_requested, par facture
+  N->>H: e-mail demandé, sent_at posé dans la même transaction
+```
 
-### 13.4 La contradiction de `vitruve` (2026-12-07), et ce qui change
-
-- **B1 — les bons facturables ne se lisent pas sur le groupe** : `groupFrame`
-  mêle `billable` et `unbillable`. **Corrigé** : `BoardOrder` gagne
-  `billable: boolean`, posé par `groupFrame` depuis le `PayerInvoicePlan`
-  (champ ajouté, le pointage n'en lit rien). Le montant se calcule sur les
-  seuls bons `billable`, sans refaire le tri.
-- **B2 — les groupes « repris »** (`verdict: "resumed"`, sans bons) : leurs
-  bons sont partis sur une facture suivante, qui a sa propre ligne là où elle
-  a été émise. **Ils ne sont pas dans la table.**
-- **S3 — la date d'une facture retenue** : « à émettre avant le
-  `retainedUntil` » ; « — » quand il est inconnu. La veille de la clôture
-  n'est écrite que pour une facture « À émettre » d'une clôture pas encore
-  passée.
-- **S4 — deux reconstitutions** : la table montre **ce que montre le
-  pointage**, pas une preuve de ce que `prepare` émettra. Écrit sous la table ;
-  aucun test de parité avec `prepare` dans ce lot.
-- **S5 — montants indicatifs** : jusqu'à l'émission, une annulation retire des
-  bons sous le verrou. Écrit sous la table : « montants des factures à venir :
-  indicatifs, à la lecture ».
-- **S6 — devis de période pas encore rangé** : montants simulés comme une
-  facture, statut « Devis de période ». Une fois rangé : TTC seul.
-- **Mineurs** : `payerName` du groupe est la raison sociale figée ; le port
-  `PayerNamesReader` apporte l'enseigne et la raison sociale d'aujourd'hui,
-  pour les deux sortes de lignes.
-
-### 13.5 Le badge et le bouton comptent des factures (Hugo, 2026-12-07)
-
-Le badge de l'onglet « Factures » dit les factures qui vont être produites —
-celles qui partiront et celles qu'un manque retient — et le bouton dit
-« Émettre N factures ». Le compte (`upcomingInvoices`) vient du même tableau
-que la table (`UpcomingInvoicesCounter`, implémenté par
-`ClosureUpcomingInvoices`), lu **seulement quand l'onglet est « à faire »** :
-le tableau coûte une dizaine de lectures, et ailleurs rien ne l'affiche. Un
-devis de période n'est pas compté ; un groupe repris non plus.
-
-## 14. Émettre, puis envoyer : deux gestes hors du mode automatique (plan, 2026-12-07)
-
-**Le besoin (Hugo, 2026-12-07).** Quand l'émission automatique est coupée
-(`InvoiceAutopilotSwitch`, `INVOICE_AUTOPILOT=off`), « Émettre » et « Envoyer
-aux clients » sont deux gestes : on émet, on relit la table du § 13, puis on
-envoie. En automatique, rien ne change : la facture part à son émission.
-
-**Aujourd'hui.** Toute facture 380 publie `invoice.issued` dans la transaction
-de son numéro ; l'abonné durable `SendInvoiceNotice`
-(`accounting.send-invoice-notice`) rend le PDF puis envoie « Votre facture »
-(`InvoiceNoticeSender.send`). Rien ne distingue l'origine.
-
-### 14.1 La retenue de l'e-mail, écrite avec la facture
-
-- Une table de la comptabilité, `invoice_notice_hold` (`invoice_id` clé
-  primaire, `legal_entity_id`, `period_closes_at`, `held_at`, `released_at`
-  nullable, `released_by` nullable) — migration additive.
-- `IssueMonthlyInvoicesHandler.issueFor` y écrit une ligne **dans la
-  transaction de la facture**, quand l'interrupteur est coupé. Le passage
-  automatique (`BusAutomaticMonthlyInvoicer`) ne retient rien : l'interrupteur
-  est alors ouvert. Ni la facture carte, ni celle d'un devis de période ne
-  passent par là : elles partent comme avant.
-- `SendInvoiceNotice` relit la retenue avant d'envoyer : une facture retenue et
-  non relâchée n'envoie rien (le PDF est rendu quand même). Le fait étant
-  livré après la validation de la transaction, la ligne est déjà là.
-
-### 14.2 « Envoyer aux clients »
-
-- Commande `ReleaseClosureInvoiceNoticesCommand(legalEntityId, periodClosesAt,
-staffUserId, intentKey)`, sous l'écriture `b2b_accounting`, clé
-  d'intention : relâche toutes les retenues de la clôture (`released_at`,
-  `released_by`) et publie, dans la même transaction, un fait durable
-  `invoice.notice_released` par facture.
-- Un abonné durable de ce fait fait ce que fait `SendInvoiceNotice` (PDF puis
-  e-mail, `InvoiceNoticeSender.send`, clé d'idempotence de l'envoi
-  d'origine) : un redémarrage ne perd pas l'envoi.
-- Aucune retenue à relâcher : 409 nommé (« rien à envoyer »).
-
-### 14.3 Ce que l'écran en dit
-
-- La table du § 13 : une facture émise retenue dit « Émise · pas envoyée »
-  (`MonthlyInvoiceView.noticeHeld`, champ ajouté).
-- L'onglet reste « à faire » tant qu'une facture de la clôture est retenue
-  (raison `invoices_to_send`, valeur ajoutée), et le badge les compte.
-- Le bouton « Envoyer N factures aux clients » paraît quand N > 0, sous
-  l'écriture.
-
-### 14.4 Ce que ça ne change pas
-
-- « Mes factures » montre la facture dès son émission : seul l'e-mail attend.
-- L'avis de prélèvement (pré-notification) est un autre e-mail, envoyé à la
-  préparation du lot ; il ne dépend pas de cette retenue.
-- Le renvoi d'une facture (`ResendInvoiceNoticeCommand`) reste possible ; il
-  relâche la retenue de cette facture.
-- Basculer l'interrupteur sur `on` ne relâche rien : les retenues restent à
-  envoyer à la main.
-
-### 14.5 La contradiction de `vitruve` (2026-12-07), et ce qui change
-
-Le § 14.1 à 14.4 se lit **avec** les corrections suivantes, qui l'emportent.
-
-- **B1 — un envoi relâché perdu au redémarrage serait invisible.** La retenue
-  ne porte plus `released_at` mais deux colonnes :
-  `send_requested_at` / `send_requested_by` (le clic) et `sent_at` (l'e-mail
-  DEMANDÉ). `sent_at` est posé **dans la transaction de
-  `InvoiceNoticeSender.send`**, celle qui écrit les demandes d'e-mail et le
-  fait `invoice.notice_sent` — par un rappel passé à `send`, jamais avant. Une
-  facture « à envoyer » est une retenue dont `sent_at` est nul, que l'envoi
-  ait été demandé ou non : une demande perdue reste visible (« envoi demandé,
-  pas parti »), et le bouton la redemande (nouvelle clé d'intention).
-- **B2 — le devis de période échappait au geste.** Sa facture
-  (`PeriodQuoteInvoicing.invoice`, appelée par
-  `ReceivePeriodQuoteCommitmentHandler`) est rangée « émise » à la clôture :
-  elle est **retenue aussi**, sous la même règle, dans la même transaction.
-  La facture carte, hors clôture, part comme avant.
-- **S1 — le critère.** Hugo a dit « quand on n'est pas en automatique » :
-  c'est l'interrupteur, pas l'acteur. Interrupteur ouvert, un clic de
-  rattrapage part tout de suite, comme le passage automatique — c'est voulu.
-- **S2 — le renvoi.** `ResendInvoiceNoticeHandler` pose `sent_at` (s'il est
-  nul) dans son `seal`, après l'envoi accepté ; un refus ne le pose pas.
-- **S3 — où se lit la retenue.** Dans `handle`, dans la transaction du reçu :
-  une lecture en échec lève, le reçu n'est pas validé, le relais rejoue.
-  Retenue non envoyée : le PDF est rendu, rien n'est envoyé.
-- **S4 — les cas aux bords.** Une facture émise avant le déploiement n'a pas
-  de retenue : elle est envoyée, comme aujourd'hui. Une émission partielle
-  (des payeurs signalés) retient ce qu'elle a émis ; « Envoyer » prend toutes
-  les retenues non envoyées de la clôture, quel que soit le réglage au moment
-  de leur émission.
-- **Mineurs.** `period_closes_at` est recopié de la clé de l'issue
-  (`MonthlyInvoiceOutcomeKey.periodClosesAt`) au même instant ; c'est la clé
-  de la relâche, la seule lue. La raison `invoices_to_send` est ajoutée au
-  contrat ; l'écran tolère une raison qu'il ne connaît pas (phrase neutre).
-
-**La table** : `invoice_notice_hold` (`invoice_id` PK, `legal_entity_id`,
-`period_closes_at`, `held_at`, `send_requested_at` null, `send_requested_by`
-null, `sent_at` null), index (`legal_entity_id`, `period_closes_at`) partiel
-sur `sent_at IS NULL`. Écrite et lue par la comptabilité seule.
-
-**La relâche** : `RequestClosureInvoiceNoticesCommand` pose
-`send_requested_*` sur les retenues non envoyées de la clôture et publie
-`invoice.notice_send_requested` (`{ invoiceId }`, clé
-`invoice.notice_send_requested:<invoiceId>:<intention>`) dans la même
-transaction ; un abonné durable `accounting.send-held-invoice-notice` fait ce
-que fait `SendInvoiceNotice` (PDF, puis `send` avec le rappel qui pose
-`sent_at`). Une retenue déjà envoyée (`sent_at` posé) n'envoie rien.
-
-### 14.6 Bâti (2026-12-07), et ce qui reste
-
-- **Le nom du champ** : le contrat dit `MonthlyInvoiceView.notice`
-  (`held` / `send_requested` / `null`) et `ClosureInvoiceRowView.notice` ; le
-  § 14.3 disait `noticeHeld`.
-- **Personne à prévenir** : sans destinataire, rien n'est demandé, `sent_at`
-  reste nul et la facture reste « à envoyer » — visible, à corriger sur la
-  fiche du payeur puis à renvoyer.
-- **L'interrupteur va devenir un réglage par entité**
-  (`../facturation/plan-emission-automatique-au-reglage.md`) : `holdIfManual`
-  est un second lecteur à y basculer.
+- **La retenue** : `invoice_notice_hold` (`invoice_id`, entité, clôture,
+  `held_at`, `send_requested_at`/`send_requested_by`, `sent_at`). Une facture
+  « à envoyer » est une retenue sans `sent_at`, que l'envoi ait été demandé ou
+  non.
+- **`sent_at` n'est posé qu'avec l'e-mail** : dans la transaction de
+  `InvoiceNoticeSender.send` qui écrit les demandes d'e-mail. Un envoi perdu
+  (redémarrage entre le reçu et l'envoi) reste donc visible — « Envoi demandé,
+  pas encore parti » — et le bouton le redemande.
+- **« Envoyer N factures aux clients »** : `POST
+admin/accounting/collection-procedure/send-invoice-notices`, une fois par
+  intention ; 409 nommé quand rien n'attend. L'abonné durable
+  `accounting.send-held-invoice-notice` envoie, avec la clé d'idempotence de
+  l'envoi d'origine ; une retenue déjà envoyée n'envoie rien.
+- **Le renvoi d'une facture** (`ResendInvoiceNoticeCommand`) pose `sent_at` à
+  son sceau, après l'envoi accepté.
+- **À l'écran** : la table dit « Émise · pas envoyée » ou « Envoi demandé, pas
+  encore parti » ; l'onglet reste « à faire » (raison `invoices_to_send`) et
+  le badge les compte.
+- **Personne à prévenir** : rien n'est demandé, `sent_at` reste nul, la facture
+  reste « à envoyer » — corriger le contact de facturation, puis renvoyer.
+- **Les bords** : une facture émise avant la retenue n'en a pas et a été
+  envoyée comme avant ; « Envoyer » prend toutes les retenues non envoyées de
+  la clôture, quel que soit le réglage au moment de leur émission. Allumer
+  l'automatique ne relâche rien.

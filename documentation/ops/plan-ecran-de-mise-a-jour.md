@@ -150,7 +150,7 @@ exemptés.
 
 ## 4. Où on en est (2026-12-07)
 
-- **Bâti — plus de page blanche.** `PermissionsStore` lit `/admin/me` avec un
+- **✅ En production le 2026-12-07 — plus de page blanche.** `PermissionsStore` lit `/admin/me` avec un
   délai (`PERMISSIONS_READ_TIMEOUT_MS`, 35 s) : passé, l'écran de panne
   existant paraît. Pendant la lecture, la coquille montre « Chargement de vos
   accès… » (`fold-loading-state`) au lieu d'un contenu vide.
