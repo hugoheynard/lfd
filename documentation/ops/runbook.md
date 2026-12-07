@@ -399,6 +399,28 @@ clés de l'espace à la mauvaise personne. Remonter la liste, faire trancher, pu
 rétrograder les perdants (`role = 'admin'`, qui garde l'accès sans la détention)
 dans une migration qui précède celle-ci.
 
+## Recenser les fiches dont l'adresse du détenteur diverge de son compte
+
+La fiche d'une société porte l'adresse de son contact détenteur
+(`companies.contact_email`) ; le compte détenteur porte la sienne
+(`users.email` du membre `owner`). Quand les deux diffèrent, la personne de la
+fiche se connecte et n'arrive pas dans l'espace pro. Lecture seule :
+
+```sql
+SELECT c.reference, c.raison_sociale, c.contact_email AS fiche, u.email AS compte, u.status
+  FROM public.companies c
+  JOIN public.memberships m ON m.company_id = c.id AND m.role = 'owner'
+  JOIN public.users u ON u.id = m.user_id
+ WHERE lower(trim(c.contact_email)) <> lower(trim(u.email))
+ ORDER BY c.raison_sociale;
+```
+
+**Chaque ligne se règle à l'écran, une par une** : fiche client → onglet
+Informations → carte « Détenteur du compte » → « Changer l'adresse du
+détenteur », avec l'adresse que le client utilise réellement (demander, ne pas
+supposer : la fiche peut être la fausse). Jamais un `UPDATE` de masse : le
+transfert rattache le compte, prévient les bonnes personnes et écrit le journal.
+
 ## Avant de déployer « le staff n'entre plus par son adresse »
 
 Lot 0 de [`plan-connexion-sociale.md`](../auth-inscription/plan-connexion-sociale.md)
