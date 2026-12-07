@@ -58,6 +58,7 @@ import { FicheClientStore } from './fiche-client.store';
 import { followsBilling, openingSteps } from './activation-steps';
 import type { AdminCompanyDetail } from '../../comptes-clients/admin-company';
 import { SiteIdentityCard } from '../site-identity-card/site-identity-card';
+import { SiteNameCard } from '../site-name-card/site-name-card';
 import { ChorusRoutingCard } from '../chorus-routing-card/chorus-routing-card';
 import { ChorusServiceCard } from '../chorus-service-card/chorus-service-card';
 import { ExternalOrderNumberCard } from '../external-order-number-card/external-order-number-card';
@@ -134,6 +135,7 @@ import { ReplacedWindowsAddresses } from './replaced-windows-addresses';
     PaiementSection,
     FollowParentToggle,
     SiteIdentityCard,
+    SiteNameCard,
     SitePaymentNote,
     UncoveredDeliveryAddresses,
   ],

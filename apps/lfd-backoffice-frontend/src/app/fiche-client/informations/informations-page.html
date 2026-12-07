@@ -161,6 +161,13 @@
         } @else if (isSite()) {
           <!-- Un SITE n'a pas d'identité propre : celle de son principal, en
                lecture, sans KBIS ni édition (sous-comptes §2.1 bis). -->
+          @if (fiche.company(); as c) {
+            <app-site-name-card
+              [name]="c.enseigne"
+              [canManage]="canManage()"
+              (rename)="fiche.renameSite()"
+            />
+          }
           @if (principal(); as p) {
             <app-site-identity-card [principal]="p" />
           }

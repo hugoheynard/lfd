@@ -1,0 +1,25 @@
+<fold-panel-header title="Renommer le site" subtitle="Le nom que l'équipe et le client lisent." />
+
+<fold-panel-body>
+  @if (stale()) {
+    <fold-callout variant="warning" data-stale>
+      Cette fiche a changé depuis que vous l'avez ouverte : relisez-la avant d'enregistrer. Votre
+      saisie n'a pas été enregistrée.
+    </fold-callout>
+  }
+  <fold-input label="Nom du site" [value]="name()" (valueChange)="setName($event)" data-name />
+  @if (refusal(); as message) {
+    <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+  }
+</fold-panel-body>
+
+<fold-panel-footer>
+  <button foldButton emphasis="outline" intent="neutral" (click)="cancel()">Annuler</button>
+  @if (stale()) {
+    <button foldButton intent="primary" (click)="reread()">Relire la fiche</button>
+  } @else {
+    <button foldButton intent="primary" [disabled]="!canSave() || submitting()" (click)="submit()">
+      Enregistrer
+    </button>
+  }
+</fold-panel-footer>

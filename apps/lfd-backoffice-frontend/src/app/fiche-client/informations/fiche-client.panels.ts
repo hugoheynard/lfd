@@ -19,7 +19,11 @@ import { adminDeliveryProcedureGateway } from '../../comptes-clients/admin-deliv
 import { AdminContactPanel, type AdminContactTarget } from '../panels/contact-panel/contact-panel';
 import { AdminDeliveryProcedurePanel } from '../panels/delivery-procedure-panel/delivery-procedure-panel';
 import { AdminDetenteurPanel } from '../panels/detenteur-panel/detenteur-panel';
-import { AdminIdentitePanel } from '../panels/identite-panel/identite-panel';
+import {
+  AdminIdentitePanel,
+  type AdminIdentitePanelData,
+} from '../panels/identite-panel/identite-panel';
+import { SiteNamePanel } from '../panels/site-name-panel/site-name-panel';
 import { HolderTransferPanel } from '../panels/holder-transfer-panel/holder-transfer-panel';
 import type { HolderChoice } from '../holder-picker/holder-picker';
 
@@ -61,16 +65,7 @@ export class FicheClientPanels {
     if (key === 'vat' || key === 'legal') {
       return this.panels.open(AdminIdentitePanel, {
         ...FORM_PANEL,
-        data: {
-          companyId: company.id,
-          enseigne: company.enseigne,
-          vatNumber: company.vatNumber,
-          raisonSociale: company.raisonSociale,
-          formeJuridique: company.formeJuridique,
-          siret: company.siret,
-          siren: company.siren,
-          revision: company.revision,
-        },
+        data: identityData(company),
       }).closed;
     }
     if (key === 'billing') {
@@ -104,6 +99,11 @@ export class FicheClientPanels {
       data: { companyId: company.id },
     }).closed;
     return isHolderChoice(closed) ? closed : null;
+  }
+
+  /** **Renommer un site** : son nom est son enseigne, le reste repart tel que lu. */
+  openSiteName(company: AdminCompanyDetail): Promise<unknown> {
+    return this.panels.open(SiteNamePanel, { ...FORM_PANEL, data: identityData(company) }).closed;
   }
 
   /**
@@ -188,6 +188,20 @@ export class FicheClientPanels {
       },
     }).closed;
   }
+}
+
+/** L'identité courante, telle que lue, et la révision de la fiche. */
+function identityData(company: AdminCompanyDetail): AdminIdentitePanelData {
+  return {
+    companyId: company.id,
+    enseigne: company.enseigne,
+    vatNumber: company.vatNumber,
+    raisonSociale: company.raisonSociale,
+    formeJuridique: company.formeJuridique,
+    siret: company.siret,
+    siren: company.siren,
+    revision: company.revision,
+  };
 }
 
 /**

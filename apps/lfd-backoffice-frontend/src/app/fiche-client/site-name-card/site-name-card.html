@@ -1,0 +1,23 @@
+<fold-card data-site-name>
+  <fold-element-title
+    cardHeader
+    variant="title"
+    icon="company"
+    [title]="name()"
+    subtitle="Nom du site"
+  >
+    @if (canManage()) {
+      <button
+        foldButton
+        titleAction
+        emphasis="outline"
+        intent="neutral"
+        (click)="rename.emit()"
+        data-rename-site
+      >
+        <fold-icon name="edit" />
+        Renommer le site
+      </button>
+    }
+  </fold-element-title>
+</fold-card>

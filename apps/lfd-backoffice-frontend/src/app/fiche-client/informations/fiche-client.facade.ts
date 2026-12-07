@@ -275,6 +275,11 @@ export class FicheClientFacade {
     this.afterPanel((company) => this.panels.openHolderTransfer(company));
   }
 
+  /** Renomme un site (son enseigne), puis relit la fiche. */
+  renameSite(): void {
+    this.afterPanel((company) => this.panels.openSiteName(company));
+  }
+
   /** Le panneau d'un nouvel interlocuteur. */
   addContact(): void {
     this.afterPanel((company) => this.panels.openContact(company, null, true));
