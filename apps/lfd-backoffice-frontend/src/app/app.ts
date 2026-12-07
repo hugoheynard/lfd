@@ -36,6 +36,7 @@ import {
   FoldNavSectionComponent,
   FoldNavTileComponent,
   FoldPanelHostComponent,
+  FoldLoadingStateComponent,
   FoldSpinnerComponent,
   FoldSurfaceDirective,
   FoldToastContainerComponent,
@@ -92,6 +93,7 @@ import { UserMenu } from './shared/user-menu/user-menu';
     FoldNavSectionComponent,
     FoldNavTileComponent,
     FoldPanelHostComponent,
+    FoldLoadingStateComponent,
     FoldSpinnerComponent,
     FoldSurfaceDirective,
     FoldToastContainerComponent,
@@ -498,6 +500,8 @@ export class App {
 
   /** `/admin/me` n'a pas répondu (réseau, 5xx) : on ne sait rien, on le dit. */
   protected readonly backofficeUnavailable = this.permissions.unavailable;
+  /** Les droits se lisent : la coquille le montre au lieu d'une page vide. */
+  protected readonly permissionsLoading = this.permissions.loading;
 
   /**
    * Repart vers Auth0 et revient sur la page en cours. Un geste de la

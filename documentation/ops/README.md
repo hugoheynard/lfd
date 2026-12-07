@@ -57,6 +57,10 @@ app iPhone) et
 
 ## Ce qui reste ouvert
 
+- **Chaque déploiement de l'API coupe le service** le temps que le conteneur
+  neuf démarre (30 s d'habitude, 3 à 4 min le 2026-12-07) : plan
+  [`plan-ecran-de-mise-a-jour.md`](plan-ecran-de-mise-a-jour.md) — « mise à
+  jour en cours » distinct de « en panne ».
 - `container/` **échappe à ESLint et Prettier** dans les deux backends.
 - `LEGACY_B2B_FRONT` (`lfc-b2b.pages.dev`) reste autorisée en CORS : une build
   qu'aucun workflow ne met à jour.

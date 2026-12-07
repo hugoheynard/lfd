@@ -877,6 +877,10 @@
       >
         <button foldButton (click)="retryPermissions()">Réessayer</button>
       </fold-empty-state>
+    } @else if (permissionsLoading()) {
+      <!-- Les pages attendent les droits derrière leur garde : sans cet écran,
+           le contenu restait vide tant que l'API ne répondait pas. -->
+      <fold-loading message="Chargement de vos accès…" data-permissions-loading />
     } @else if (noAccess()) {
       <fold-empty-state
         icon="shield"

@@ -1,9 +1,17 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import type { StaffMeView, StaffPermission } from '@lfd/backoffice-contracts';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, timeout } from 'rxjs';
 
 import { B2B_API_BASE } from '../api/api-config';
+
+/**
+ * Au-delà, la lecture des droits est tenue pour en panne. Pendant la bascule
+ * d'un déploiement de l'API, une requête restait pendante plusieurs minutes et
+ * l'écran restait blanc (2026-12-07) ; la bibliothèque des conteneurs attend
+ * jusqu'à ~28 s avant de répondre d'elle-même, d'où la marge.
+ */
+export const PERMISSIONS_READ_TIMEOUT_MS = 35_000;
 
 /** Où en est la lecture de « qui je suis ». */
 type LoadState = 'idle' | 'loading' | 'ready' | 'denied' | 'expired' | 'unavailable';
@@ -21,7 +29,8 @@ type FailedState = 'denied' | 'expired' | 'unavailable';
  * - `403` : `StaffAccessGuard` ne connaît pas cette personne, ou la sait
  *   suspendue (vérifié le 2026-10-27 dans `staff-access.guard.ts` :
  *   `ForbiddenException` ; le `401` est réservé au jeton par `admin-auth.guard.ts`).
- * - le reste (statut `0`, `5xx`, erreur hors HTTP) : le back-office ne répond pas.
+ * - le reste (statut `0`, `5xx`, délai dépassé, erreur hors HTTP) : le
+ *   back-office ne répond pas.
  */
 function classifyFailure(error: unknown): FailedState {
   if (!(error instanceof HttpErrorResponse)) {
@@ -80,7 +89,10 @@ export class PermissionsStore {
    */
   readonly expired = computed(() => this.state() === 'expired');
 
-  /** Le back-office ne répond pas (réseau, `5xx`) — on ne sait rien des droits. */
+  /** La lecture est en cours : l'écran montre qu'il attend, jamais une page vide. */
+  readonly loading = computed(() => this.state() === 'loading');
+
+  /** Le back-office ne répond pas (réseau, `5xx`, délai) — on ne sait rien des droits. */
   readonly unavailable = computed(() => this.state() === 'unavailable');
 
   /** Les permissions effectives, déjà résolues par le serveur. */
@@ -117,7 +129,11 @@ export class PermissionsStore {
   private async load(): Promise<void> {
     this.state.set('loading');
     try {
-      const me = await firstValueFrom(this.http.get<StaffMeView>(`${B2B_API_BASE}/admin/me`));
+      const me = await firstValueFrom(
+        this.http
+          .get<StaffMeView>(`${B2B_API_BASE}/admin/me`)
+          .pipe(timeout({ first: PERMISSIONS_READ_TIMEOUT_MS })),
+      );
       this.me.set(me);
       this.state.set('ready');
     } catch (error: unknown) {

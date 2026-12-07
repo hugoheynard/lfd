@@ -2,10 +2,10 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import type { StaffMeView } from '@lfd/backoffice-contracts';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { B2B_API_BASE } from '../../api/api-config';
-import { PermissionsStore } from '../permissions.store';
+import { PERMISSIONS_READ_TIMEOUT_MS, PermissionsStore } from '../permissions.store';
 import { staffAuthInterceptor } from '../staff-auth.interceptor';
 import { StaffToken } from '../staff-token';
 
@@ -244,5 +244,29 @@ describe('PermissionsStore — le jeton silencieux échoue', () => {
 
     expect(local.expired()).toBe(true);
     expect(local.denied()).toBe(false);
+  });
+});
+
+/**
+ * Régression : pendant la bascule d'un déploiement de l'API, `/admin/me`
+ * restait pendant plusieurs minutes et le back-office restait blanc (2026-12-07).
+ */
+describe('PermissionsStore — une API qui ne répond pas', () => {
+  it("montre qu'il lit, puis passe en panne au-delà du délai, sans jamais rester blanc", async () => {
+    vi.useFakeTimers();
+    try {
+      const loading = store.ensureLoaded();
+      const pending = ctrl.expectOne(`${B2B_API_BASE}/admin/me`);
+      expect(store.loading()).toBe(true);
+
+      await vi.advanceTimersByTimeAsync(PERMISSIONS_READ_TIMEOUT_MS);
+      await loading;
+
+      expect(pending.cancelled).toBe(true);
+      expect(store.loading()).toBe(false);
+      expect(store.unavailable()).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
