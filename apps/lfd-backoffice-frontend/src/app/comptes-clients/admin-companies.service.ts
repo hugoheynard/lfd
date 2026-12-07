@@ -31,7 +31,11 @@ import type {
   InviteCompanyMemberPayload,
   UpdateIdentityPayload,
 } from '@lfd/contracts';
-import type { CertifyKbisPayload, NoteCompanyContactPayload } from '@lfd/backoffice-contracts';
+import type {
+  CertifyKbisPayload,
+  HolderTransferredView,
+  NoteCompanyContactPayload,
+} from '@lfd/backoffice-contracts';
 import type { CompanyContactDraft, CompanyIdentityDraft } from '@lfd/b2b-ui/company';
 
 import { B2B_API_BASE } from '../api/api-config';
@@ -179,7 +183,7 @@ export class AdminCompaniesService {
       headers = headers.set('If-Match', ifMatch);
     }
     return firstValueFrom(
-      this.http.post<HolderTransferred>(
+      this.http.post<HolderTransferredView>(
         `${B2B_API_BASE}/admin/companies/${companyId}/holder/transfer`,
         payload satisfies ContactPayloadInput,
         { headers },

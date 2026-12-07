@@ -2191,3 +2191,5 @@ export type {
   AutoInvoicingView,
   SetAutoInvoicingPayload,
 } from "./auto-invoicing.js";
+
+export type { HolderTransferredView } from "./holder-transfer.js";
