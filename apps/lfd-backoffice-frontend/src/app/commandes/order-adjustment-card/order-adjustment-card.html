@@ -43,11 +43,38 @@
       }
     </div>
   </fold-card>
-} @else if (origin(); as o) {
+} @else if (showOriginCard()) {
+  @let o = origin();
   <fold-card data-adjustment-card="origin">
     <fold-element-title variant="title" title="Rattrapages sur cette commande" [level]="2" />
     <div class="oac-body">
-      @if (o.supplements.length > 0) {
+      @if (trail().length > 0) {
+        <section class="oac-group" aria-labelledby="oac-trail-title">
+          <h3 class="oac-heading" id="oac-trail-title">Fil des rattrapages</h3>
+          <ol class="oac-list" data-adjustment-trail>
+            @for (entry of trail(); track $index) {
+              @let state = trailState(entry.state);
+              <li class="oac-correction" data-adjustment-trail-entry>
+                <span class="oac-correction-head">
+                  <span data-trail-kind>{{ trailKindLabel(entry.kind) }}</span>
+                  <fold-badge [variant]="state.variant" [content]="state.label" data-trail-state />
+                </span>
+                <span class="oac-muted" data-trail-by>{{ whoWhen(entry.byName, entry.at) }}</span>
+                @if (entry.reason; as reason) {
+                  <span data-trail-reason>{{ reason }}</span>
+                }
+                @if (decisionLine(entry); as decision) {
+                  <span class="oac-muted" data-trail-decision>{{ decision }}</span>
+                }
+                @if (entry.refusal; as refusal) {
+                  <span data-trail-refusal>Motif du refus : {{ refusal }}</span>
+                }
+              </li>
+            }
+          </ol>
+        </section>
+      }
+      @if (o && o.supplements.length > 0) {
         <section class="oac-group" aria-labelledby="oac-supplements-title">
           <h3 class="oac-heading" id="oac-supplements-title">Compléments</h3>
           <ul class="oac-list" data-adjustment-supplements>
@@ -64,7 +91,7 @@
           </ul>
         </section>
       }
-      @if (o.corrections.length > 0) {
+      @if (o && o.corrections.length > 0) {
         <section class="oac-group" aria-labelledby="oac-corrections-title">
           <h3 class="oac-heading" id="oac-corrections-title">Corrections du livré</h3>
           <ul class="oac-list" data-adjustment-corrections>
@@ -79,6 +106,13 @@
                   />
                 </span>
                 <span>{{ correction.reason }}</span>
+                @if (correction.articles?.length) {
+                  <ul class="oac-list" aria-label="Articles corrigés" data-correction-articles>
+                    @for (article of correction.articles; track article.sku) {
+                      <li>{{ correctedArticleLabel(article) }}</li>
+                    }
+                  </ul>
+                }
                 @if (correction.supplementOrderId; as supplementId) {
                   <a
                     [routerLink]="['/commandes', supplementId]"

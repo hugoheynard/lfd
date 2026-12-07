@@ -1,3 +1,5 @@
+import type { DepartingQuantity } from "../../../orders/domain/entities/shortfall-decision.js";
+
 /**
  * **Une correction du livré d'une commande**, telle que les bons de livraison
  * la publient (`delivery_note_correction`) : la fiche commande la montre à
@@ -14,6 +16,11 @@ export interface OrderCorrectionRecord {
   readonly proposalId: string;
   /** Elle vaut encore : aucune correction plus récente ne l'a remplacée. */
   readonly current: boolean;
+  /**
+   * Ce qui est vraiment parti selon elle, `[{ sku, quantity }]` : chaque
+   * article de la commande, une fois ; des grammes pour un article au poids.
+   */
+  readonly departing: readonly DepartingQuantity[];
 }
 
 /**

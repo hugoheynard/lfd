@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import type {
+  AdminOrderAdjustments,
+  AdminOrderBillable,
   BillingAddressPayload,
   CustomerOrderLineView,
   CustomerOrderView,
@@ -47,6 +49,7 @@ import {
 } from '../order-timeline';
 import { QrCode } from '../qr-code/qr-code';
 import { saleQuantityLabel } from '../../catalog/sale-terms';
+import { billedTotalRow, correctedLineLabels } from '../order-corrections';
 
 /**
  * Un document rattaché à une commande (bon de livraison, facture…).
@@ -375,6 +378,26 @@ export class OrderDetail {
   readonly departed = input<ReadonlyMap<string, DepartedCell> | null>(null);
 
   /**
+   * **Les rattrapages de la commande** (`AdminOrderView.adjustments`) — côté
+   * staff : une ligne que la correction du livré en vigueur a changée dit
+   * « 80 commandés · 50 livrés ». `null` par défaut, et ignoré hors de
+   * `audience="staff"` : le client ne voit pas les rattrapages de l'équipe.
+   */
+  readonly adjustments = input<AdminOrderAdjustments | null>(null);
+
+  /**
+   * **Le facturable** (`AdminOrderView.billable`) — côté staff : les montants
+   * gagnent une ligne « Facturé » quand il diffère du total commandé. `null`
+   * par défaut, et ignoré hors de `audience="staff"`.
+   */
+  readonly billable = input<AdminOrderBillable | null>(null);
+
+  /** « 80 commandés · 50 livrés », par SKU — vide hors du staff. */
+  protected readonly correctedLines = computed<ReadonlyMap<string, string>>(() =>
+    this.audience() === 'staff' ? correctedLineLabels(this.adjustments()) : new Map(),
+  );
+
+  /**
    * L'URL que le **QR de retrait** encode, ou `null` pour ne rien afficher.
    *
    * Construite par l'app, pas ici : elle pointe vers l'app **admin** (c'est le
@@ -483,9 +506,12 @@ export class OrderDetail {
   protected readonly inHouseMention = IN_HOUSE_ORDER_MENTION;
 
   /** Le récapitulatif des montants — assemblé par `orderTotalRows`, pas ici. */
-  protected readonly totals = computed<readonly TotalRow[]>(() =>
-    orderTotalRows(this.order(), this.locale()),
-  );
+  protected readonly totals = computed<readonly TotalRow[]>(() => {
+    const rows = orderTotalRows(this.order(), this.locale());
+    const billed =
+      this.audience() === 'staff' ? billedTotalRow(this.order(), this.billable()) : null;
+    return billed === null ? rows : [...rows, billed];
+  });
 
   /** SKU ajoutés pour cette échéance vis-à-vis du gabarit récurrent. */
   protected readonly addedSkus = computed<ReadonlySet<string>>(

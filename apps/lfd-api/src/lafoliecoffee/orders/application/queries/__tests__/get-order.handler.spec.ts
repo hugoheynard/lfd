@@ -79,6 +79,10 @@ import {
   OrderBackorderReader,
   type OrderBackorders,
 } from "../../../backorder/domain/ports/order-backorder.reader.js";
+import {
+  NoOrderAdjustmentTrail,
+  OrderAdjustmentTrailReader,
+} from "../../../../accounting/adjustments/domain/ports/order-adjustment-trail.reader.js";
 import { OrderAdjustmentsReading } from "../../../supplement/application/services/order-adjustments-reading.js";
 import {
   adjustmentsReading,
@@ -350,6 +354,7 @@ function adminHandler(
   backorders: OrderBackorderReader = new FixedOrderBackorders(),
   billables: OrderBillableReader = new FixedBillable(),
   adjustments: OrderAdjustmentsReading = adjustmentsReading(),
+  adjustmentTrail: OrderAdjustmentTrailReader = new NoOrderAdjustmentTrail(),
 ): GetAdminOrderHandler {
   const subjects = new FixedSubjects(subject, others);
   const inscriptions = new FixedInscription(inscribedDay);
@@ -386,6 +391,7 @@ function adminHandler(
     backorders,
     billables,
     adjustments,
+    adjustmentTrail,
   );
 }
 
@@ -467,6 +473,7 @@ describe("GetAdminOrderHandler", () => {
       backorderOrigin: null,
       billable: null,
       adjustments: null,
+      adjustmentTrail: [],
     });
   });
 

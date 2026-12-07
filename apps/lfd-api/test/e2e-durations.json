@@ -38,6 +38,7 @@
   "test/admin-customer-access.e2e-spec.ts": 4468,
   "test/admin-holder-transfer.e2e-spec.ts": 15436,
   "test/admin-open-shop-carts.e2e-spec.ts": 4800,
+  "test/admin-order-adjustment-trail.e2e-spec.ts": 14530,
   "test/admin-order-drafts.e2e-spec.ts": 3982,
   "test/admin-order-history.e2e-spec.ts": 3207,
   "test/admin-orders-list.e2e-spec.ts": 9471,

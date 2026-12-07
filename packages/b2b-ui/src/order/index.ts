@@ -35,6 +35,7 @@ export {
   IN_HOUSE_AMOUNT_WORD,
 } from './order-format';
 export { resolveZoneForPostalCode } from './delivery-zone';
+export { billedTotalRow, correctedLineLabels } from './order-corrections';
 export { entryPriceOf, orderTotalRows, priceStepLabels, wasFloored } from './order-pricing';
 export type { OrderTotalsSource, TotalRow } from './order-pricing';
 export { buildTimeline, canSettle, toTimelineNodes } from './order-timeline';

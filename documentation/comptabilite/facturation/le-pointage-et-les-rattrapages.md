@@ -1345,3 +1345,48 @@ geste qui la toucherait refuse, en le disant.
   commit de ce brouillon commun, pas en dessous : l'ancien mapper lève sur
   un brouillon d'un autre geste, et le refus ou le retrait d'une proposition
   née d'un tel brouillon répondrait 500.
+
+## Tous les rattrapages sur la fiche de commande (plan, 2026-12-07)
+
+📐 Demandé par Hugo le 2026-12-07 : « une page commande doit avoir toutes les
+informations de rattrapage ». Le cas qui l'a montré : ORD-154, 80 pains
+commandés, un livré corrigé à 50 (« Autre — réalité »). La facture portait 50,
+juste ; la fiche disait 80 et 81,86 € HT, et la carte « Rattrapages sur cette
+commande » ne disait pas ce que la correction avait changé.
+
+### Ce que la fiche montre
+
+1. **La carte « Rattrapages sur cette commande »** devient le fil complet, du
+   plus ancien au plus récent (`AdminOrderView.adjustmentTrail`) :
+   - les gestes du registre (`accounting_adjustment`) : retrait enregistré
+     après coup, issue d'un arrêt constaté (remis, déjà remis, rapporté,
+     commande annulée), annulation constatée ;
+   - les propositions (`accounting_adjustment_proposal`) de tous gestes, avec
+     leur état — en attente, validée, refusée (et sa note), retirée,
+     échouée (et le refus du propriétaire) ;
+   - un brouillon ouvert (`accounting_adjustment_draft`) : qui, depuis quand ;
+   - pour chacun : qui, quand, le motif, et qui a décidé.
+2. **Une correction du livré dit ce qu'elle a changé** :
+   `AdminOriginCorrection.articles` — par article, commandé et livré, lus
+   dans `delivery_note_correction.departing` rapporté aux lignes de la
+   commande ; seuls les articles qui diffèrent.
+3. **La composition** marque une ligne corrigée : « 80 commandés · 50 livrés »,
+   d'après la correction en vigueur.
+4. **Les montants** disent « Facturé » (`AdminOrderView.billable`, déjà servi)
+   dès qu'il diffère du commandé.
+
+### Qui lit quoi
+
+- Le fil est une lecture **publiée par la comptabilité**, propriétaire du
+  registre, des propositions et des brouillons (« le propriétaire parle de ce
+  qui est à lui ») : un port étroit « les rattrapages de cette commande », une
+  requête par table, appelé par `GetAdminOrderHandler`.
+- Les articles d'une correction se lisent au propriétaire des bons de
+  livraison (`OrderCorrectionsReader`), nommés par les lignes de la commande.
+- Réservé au back-office : le motif est un mot de l'équipe, comme la carte
+  d'aujourd'hui.
+
+### Ce qui ne change pas
+
+Aucune donnée, aucune facture, aucun geste : de l'affichage. Les champs sont
+ajoutés au contrat, rien n'est retiré.

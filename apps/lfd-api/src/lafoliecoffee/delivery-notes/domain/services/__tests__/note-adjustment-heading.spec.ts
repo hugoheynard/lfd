@@ -24,6 +24,7 @@ const CORRECTION: OrderCorrectionRecord = {
   recordedByStaffId: "staff",
   proposalId: "prop_1",
   current: true,
+  departing: [{ sku: "VIE-001-1", quantity: 3 }],
 };
 
 const ORIGIN_NOTE = { orderId: "origin", rank: 1, status: "handed_over" };

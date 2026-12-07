@@ -82,6 +82,66 @@ export interface AdminOriginCorrection {
   /** Le complément écrit avec elle (un remplacement d'article), `null` pour « Corriger le livré ». */
   readonly supplementOrderId: string | null;
   readonly approval: AdminAdjustmentApproval | null;
+  /**
+   * Ce qu'elle a changé, article par article : commandé, livré selon elle
+   * (Hugo, 2026-12-07 — « une page commande doit avoir toutes les
+   * informations de rattrapage »). Seuls les articles dont le livré diffère du
+   * commandé. Absent d'une réponse d'avant ce champ.
+   */
+  readonly articles?: readonly AdminCorrectedArticle[];
+}
+
+/** Un article corrigé : commandé, livré. Des grammes pour un article au poids. */
+export interface AdminCorrectedArticle {
+  readonly sku: string;
+  readonly productName: string;
+  readonly saleUnit: OrderSaleUnit;
+  readonly ordered: number;
+  readonly delivered: number;
+}
+
+/**
+ * Un geste de rattrapage sur la commande, quel qu'il soit et où qu'il en soit
+ * (`le-pointage-et-les-rattrapages.md`) :
+ * - les gestes du registre (`accounting_adjustment`) : un retrait enregistré
+ *   après coup, l'issue d'un arrêt constaté, une annulation constatée ;
+ * - les propositions, de leur dépôt à leur issue (validée, refusée, retirée,
+ *   échouée) ;
+ * - un brouillon ouvert, pas encore proposé.
+ */
+export type AdminAdjustmentTrailKind =
+  | "handover_recorded"
+  | "stop_handed_over"
+  | "stop_already_handed_over"
+  | "stop_brought_back"
+  | "stop_order_cancelled"
+  | "observed_cancellation"
+  | "delivered_correction"
+  | "supplement"
+  | "substitution";
+
+/**
+ * Où en est-il : `done` — fait (geste immédiat, ou proposition validée) ;
+ * `pending` — proposé, attend sa validation ; `rejected`, `withdrawn`,
+ * `failed` — proposé, sans suite ; `draft` — saisie commencée, pas proposée.
+ */
+export type AdminAdjustmentTrailState =
+  "done" | "pending" | "rejected" | "withdrawn" | "failed" | "draft";
+
+export interface AdminAdjustmentTrailEntry {
+  readonly kind: AdminAdjustmentTrailKind;
+  readonly state: AdminAdjustmentTrailState;
+  /** ISO 8601 — le geste, la proposition, ou la dernière saisie du brouillon. */
+  readonly at: string;
+  /** Qui l'a fait, proposé ou saisi ; `null` si la fiche n'est plus. */
+  readonly byName: string | null;
+  /** Le motif en toutes lettres ; `null` pour un brouillon sans motif. */
+  readonly reason: string | null;
+  /** Décidée (validée, refusée, retirée, échouée) : par qui, quand ; `null` sinon. */
+  readonly decidedByName: string | null;
+  readonly decidedAt: string | null;
+  /** La note d'un refus, ou le refus du propriétaire d'une proposition échouée. */
+  readonly refusal: string | null;
 }
 
 /** **Cette commande a reçu des rattrapages** : ses compléments et ses corrections. */

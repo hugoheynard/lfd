@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import type {
   AdminAdjustmentApproval,
+  AdminAdjustmentTrailEntry,
   AdminOrderAdjustments,
   AdminSupplementAdjustment,
 } from '@lfd/contracts';
@@ -9,11 +10,15 @@ import { describe, expect, it } from 'vitest';
 
 import { OrderAdjustmentCard } from './order-adjustment-card';
 
-function mount(adjustments: AdminOrderAdjustments | null): HTMLElement {
+function mount(
+  adjustments: AdminOrderAdjustments | null,
+  trail: readonly AdminAdjustmentTrailEntry[] = [],
+): HTMLElement {
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({ providers: [provideRouter([])] });
   const fixture = TestBed.createComponent(OrderAdjustmentCard);
   fixture.componentRef.setInput('adjustments', adjustments);
+  fixture.componentRef.setInput('trail', trail);
   fixture.detectChanges();
   return fixture.nativeElement as HTMLElement;
 }
@@ -171,5 +176,141 @@ describe('OrderAdjustmentCard — le rattrapage d’une commande', () => {
     const el = mount({ role: 'origin', supplements: [], corrections: [] });
     expect(el.querySelector('[data-adjustment-corrections]')).toBeNull();
     expect(el.querySelector('[data-adjustment-supplements]')).toBeNull();
+  });
+
+  describe('le fil des rattrapages', () => {
+    function entry(over: Partial<AdminAdjustmentTrailEntry> = {}): AdminAdjustmentTrailEntry {
+      return {
+        kind: 'delivered_correction',
+        state: 'done',
+        at: '2026-11-30T12:00:00.000Z',
+        byName: 'Léa',
+        reason: 'Autre — réalité',
+        decidedByName: null,
+        decidedAt: null,
+        refusal: null,
+        ...over,
+      };
+    }
+
+    it('fait paraître la carte sur un fil seul, sans rattrapage fait', () => {
+      const el = mount(null, [entry({ state: 'pending', kind: 'supplement' })]);
+      expect(el.querySelector('[data-adjustment-card="origin"]')).not.toBeNull();
+      expect(el.querySelector('[data-adjustment-corrections]')).toBeNull();
+      expect(squash(el.querySelector('[data-trail-kind]')?.textContent)).toBe(
+        'Des articles en plus',
+      );
+    });
+
+    it('rend chaque entrée dans l’ordre servi : geste, état, qui, motif, décision, refus', () => {
+      const el = mount({ role: 'origin', supplements: [], corrections: [] }, [
+        entry({ kind: 'handover_recorded', reason: null, byName: null }),
+        entry({
+          kind: 'substitution',
+          state: 'rejected',
+          decidedByName: 'Hugo',
+          decidedAt: '2026-12-01T12:00:00.000Z',
+          refusal: 'Pas de rupture ce jour-là',
+        }),
+      ]);
+      const items = [...el.querySelectorAll('[data-adjustment-trail-entry]')];
+      expect(items).toHaveLength(2);
+      expect(squash(items[0]?.querySelector('[data-trail-kind]')?.textContent)).toBe(
+        'Retrait enregistré après coup',
+      );
+      expect(squash(items[0]?.querySelector('[data-trail-by]')?.textContent)).toMatch(
+        /^Le 30\/11\/2026 à \d\d:00$/u,
+      );
+      expect(items[0]?.querySelector('[data-trail-reason]')).toBeNull();
+      expect(items[0]?.querySelector('[data-trail-decision]')).toBeNull();
+      expect(squash(items[1]?.querySelector('[data-trail-kind]')?.textContent)).toBe(
+        'Un article remplacé',
+      );
+      expect(squash(items[1]?.querySelector('[data-trail-by]')?.textContent)).toMatch(/^Léa, le /u);
+      expect(squash(items[1]?.querySelector('[data-trail-reason]')?.textContent)).toBe(
+        'Autre — réalité',
+      );
+      expect(squash(items[1]?.querySelector('[data-trail-decision]')?.textContent)).toMatch(
+        /^Décidé par Hugo le 01\/12\/2026/u,
+      );
+      expect(squash(items[1]?.querySelector('[data-trail-refusal]')?.textContent)).toBe(
+        'Motif du refus : Pas de rupture ce jour-là',
+      );
+    });
+
+    it.each([
+      ['done', 'Fait'],
+      ['pending', 'En attente de validation'],
+      ['rejected', 'Refusé'],
+      ['withdrawn', 'Retiré'],
+      ['failed', 'Échoué'],
+      ['draft', 'Brouillon'],
+    ] as const)('dit l’état %s : « %s »', (state, label) => {
+      const el = mount(null, [entry({ state })]);
+      expect(squash(el.querySelector('[data-trail-state]')?.textContent)).toBe(label);
+    });
+
+    it.each([
+      ['handover_recorded', 'Retrait enregistré après coup'],
+      ['stop_handed_over', 'Arrêt constaté : remis'],
+      ['stop_already_handed_over', 'Arrêt constaté : déjà remis'],
+      ['stop_brought_back', 'Arrêt constaté : rapporté'],
+      ['stop_order_cancelled', 'Arrêt constaté : commande annulée'],
+      ['observed_cancellation', 'Annulation constatée'],
+      ['delivered_correction', 'Livré corrigé'],
+      ['supplement', 'Des articles en plus'],
+      ['substitution', 'Un article remplacé'],
+    ] as const)('nomme le geste %s : « %s »', (kind, label) => {
+      const el = mount(null, [entry({ kind })]);
+      expect(squash(el.querySelector('[data-trail-kind]')?.textContent)).toBe(label);
+    });
+  });
+
+  it('une correction liste ce qu’elle a changé, unité au poids comprise', () => {
+    const el = mount({
+      role: 'origin',
+      supplements: [],
+      corrections: [
+        {
+          recordedAt: '2026-11-30T12:00:00.000Z',
+          reason: 'Autre — réalité',
+          current: true,
+          supplementOrderId: null,
+          approval: null,
+          articles: [
+            {
+              sku: 'BUR',
+              productName: 'Pain burger',
+              saleUnit: 'piece',
+              ordered: 80,
+              delivered: 50,
+            },
+            { sku: 'COM', productName: 'Comté', saleUnit: 'weight', ordered: 1250, delivered: 750 },
+          ],
+        },
+      ],
+    });
+    const items = [...el.querySelectorAll('[data-correction-articles] li')].map((li) =>
+      squash(li.textContent),
+    );
+    expect(items[0]).toBe('Pain burger : 80 → 50');
+    expect(items[1]).toMatch(/^Comté : 1,25\skg → 750\sg$/u);
+  });
+
+  it('une correction sans articles servis ne montre pas de liste', () => {
+    const el = mount({
+      role: 'origin',
+      supplements: [],
+      corrections: [
+        {
+          recordedAt: '2026-11-30T12:00:00.000Z',
+          reason: 'Autre',
+          current: true,
+          supplementOrderId: null,
+          approval: null,
+        },
+      ],
+    });
+    expect(el.querySelector('[data-correction-articles]')).toBeNull();
   });
 });

@@ -5,6 +5,7 @@ import {
   OrderCorrectionsReader,
   type OrderCorrectionRecord,
 } from "../domain/ports/order-corrections.reader.js";
+import { correctedDepartingOf } from "./delivered-correction.rows.js";
 
 /**
  * L'adaptateur de {@link OrderCorrectionsReader} : une lecture de
@@ -32,8 +33,13 @@ export class PrismaOrderCorrectionsReader extends OrderCorrectionsReader {
         recordedByStaffId: true,
         proposalId: true,
         replacedAt: true,
+        departing: true,
       },
     });
-    return rows.map(({ replacedAt, ...row }) => ({ ...row, current: replacedAt === null }));
+    return rows.map(({ replacedAt, departing, ...row }) => ({
+      ...row,
+      current: replacedAt === null,
+      departing: correctedDepartingOf(row.orderId, departing),
+    }));
   }
 }

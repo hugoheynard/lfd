@@ -144,6 +144,7 @@ export function correctionRecord(
     recordedByStaffId: "staff_author",
     proposalId: "prop_1",
     current: true,
+    departing: [],
     ...overrides,
   };
 }

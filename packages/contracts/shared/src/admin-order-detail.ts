@@ -2,7 +2,10 @@ import { z } from "zod";
 
 import type { AdminBackorderOriginView, AdminBackorderView } from "./admin-backorder.js";
 import type { AdminOrderCardIncrease } from "./admin-order-card-increase.js";
-import type { AdminOrderAdjustments } from "./admin-order-adjustments.js";
+import type {
+  AdminAdjustmentTrailEntry,
+  AdminOrderAdjustments,
+} from "./admin-order-adjustments.js";
 import type { OrderOfferNature } from "./admin-order.js";
 import type { AdminOrderReviewState } from "./order-review.js";
 import type { CompanyMemberRole } from "./company-member.js";
@@ -152,6 +155,12 @@ export interface AdminOrderView extends OrderView {
    * Facultatif : un serveur plus ancien ne le sert pas.
    */
   readonly billable?: AdminOrderBillable | null;
+  /**
+   * Tous les rattrapages de la commande, du plus ancien au plus récent : les
+   * gestes faits, les propositions quelle que soit leur issue, et un brouillon
+   * ouvert. Absent d'une réponse d'avant ce champ.
+   */
+  readonly adjustmentTrail?: readonly AdminAdjustmentTrailEntry[];
 }
 
 /** Une commande déclarée non retirée, telle que la fiche la raconte. */

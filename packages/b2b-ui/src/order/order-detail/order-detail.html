@@ -123,6 +123,11 @@
                       </span>
                       <!-- Le SKU sous le nom quand sa colonne a cédé la place (colonne étroite). -->
                       <span class="od-article-sku" data-article-sku>{{ line.sku }}</span>
+                      @if (correctedLines().get(line.sku); as corrected) {
+                        <span class="od-article-option" [attr.data-line-corrected]="line.sku">{{
+                          corrected
+                        }}</span>
+                      }
                       @for (mention of optionMentions(line); track $index) {
                         <span class="od-article-option" data-line-option>{{ mention }}</span>
                       }

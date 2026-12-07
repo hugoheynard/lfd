@@ -15,10 +15,19 @@ import type {
   AdminAdjustmentArticle,
   AdminAdjustmentGesture,
   AdminAdjustmentPair,
+  AdminAdjustmentTrailEntry,
+  AdminAdjustmentTrailKind,
+  AdminAdjustmentTrailState,
+  AdminCorrectedArticle,
   AdminOrderAdjustments,
   SubstitutionReadPricing,
 } from '@lfd/contracts';
-import { FoldBadgeComponent, FoldCardComponent, FoldElementTitleComponent } from 'fold-ng';
+import {
+  FoldBadgeComponent,
+  FoldCardComponent,
+  FoldElementTitleComponent,
+  type FoldBadgeVariant,
+} from 'fold-ng';
 
 /** Le format des dates de la fiche (cf. `order-departure-head`). */
 const SHEET_DATE_FORMAT = "dd/MM/yyyy 'à' HH:mm";
@@ -26,6 +35,31 @@ const SHEET_DATE_FORMAT = "dd/MM/yyyy 'à' HH:mm";
 const GESTURE_LABELS: Readonly<Record<AdminAdjustmentGesture, string>> = {
   supplement: 'Des articles en plus',
   substitution: 'Un article remplacé',
+};
+
+/** Le geste d'une entrée du fil, en mots de l'équipe. */
+const TRAIL_KIND_LABELS: Readonly<Record<AdminAdjustmentTrailKind, string>> = {
+  handover_recorded: 'Retrait enregistré après coup',
+  stop_handed_over: 'Arrêt constaté : remis',
+  stop_already_handed_over: 'Arrêt constaté : déjà remis',
+  stop_brought_back: 'Arrêt constaté : rapporté',
+  stop_order_cancelled: 'Arrêt constaté : commande annulée',
+  observed_cancellation: 'Annulation constatée',
+  delivered_correction: 'Livré corrigé',
+  supplement: 'Des articles en plus',
+  substitution: 'Un article remplacé',
+};
+
+/** Où en est une entrée du fil : le mot du badge et sa teinte. */
+const TRAIL_STATES: Readonly<
+  Record<AdminAdjustmentTrailState, { readonly label: string; readonly variant: FoldBadgeVariant }>
+> = {
+  done: { label: 'Fait', variant: 'success' },
+  pending: { label: 'En attente de validation', variant: 'warning' },
+  rejected: { label: 'Refusé', variant: 'alert' },
+  withdrawn: { label: 'Retiré', variant: 'neutral' },
+  failed: { label: 'Échoué', variant: 'alert' },
+  draft: { label: 'Brouillon', variant: 'info' },
 };
 
 const PRICING_LABELS: Readonly<Record<SubstitutionReadPricing, string>> = {
@@ -43,7 +77,8 @@ function articleLabel(article: AdminAdjustmentArticle): string {
  * **Le rattrapage d'une commande**, en tête de sa fiche
  * (`AdminOrderView.adjustments`) : sur un complément, d'où il vient, par quel
  * geste, à quel prix et pourquoi ; sur une commande d'origine, les compléments
- * nés d'elle et les corrections de son livré. Le motif est un mot de l'équipe :
+ * nés d'elle, les corrections de son livré (et ce qu'elles ont changé), et le
+ * fil de tous ses rattrapages, faits, proposés ou en brouillon. Le motif est un mot de l'équipe :
  * cette carte n'existe qu'au back-office. Rien sans rattrapage.
  */
 @Component({
@@ -56,6 +91,13 @@ function articleLabel(article: AdminAdjustmentArticle): string {
 export class OrderAdjustmentCard {
   readonly adjustments = input.required<AdminOrderAdjustments | null>();
 
+  /**
+   * **Le fil des rattrapages** (`AdminOrderView.adjustmentTrail`), du plus
+   * ancien au plus récent, tel que le serveur l'ordonne : gestes faits,
+   * propositions quelle que soit leur issue, brouillon ouvert. Vide par défaut.
+   */
+  readonly trail = input<readonly AdminAdjustmentTrailEntry[]>([]);
+
   private readonly locale = inject(LOCALE_ID);
 
   protected readonly supplement = computed(() => {
@@ -67,6 +109,46 @@ export class OrderAdjustmentCard {
     const adjustments = this.adjustments();
     return adjustments?.role === 'origin' ? adjustments : null;
   });
+
+  /**
+   * La carte « Rattrapages sur cette commande » paraît dès qu'il y a de quoi
+   * la remplir : des rattrapages faits, ou un fil (un geste en attente, un
+   * brouillon). Un complément garde sa propre carte.
+   */
+  protected readonly showOriginCard = computed(
+    () => this.supplement() === null && (this.origin() !== null || this.trail().length > 0),
+  );
+
+  protected trailKindLabel(kind: AdminAdjustmentTrailKind): string {
+    return TRAIL_KIND_LABELS[kind];
+  }
+
+  protected trailState(state: AdminAdjustmentTrailState): {
+    readonly label: string;
+    readonly variant: FoldBadgeVariant;
+  } {
+    return TRAIL_STATES[state];
+  }
+
+  /** « Léa, le 30/11/2026 à 12:00 » — un nom absent se tait. */
+  protected whoWhen(name: string | null, iso: string): string {
+    return name === null ? `Le ${this.at(iso)}` : `${name}, le ${this.at(iso)}`;
+  }
+
+  /** « Décidé par Hugo le … » ; `null` tant que rien n'est décidé. */
+  protected decisionLine(entry: AdminAdjustmentTrailEntry): string | null {
+    if (entry.decidedAt === null) return null;
+    const by = entry.decidedByName === null ? '' : ` par ${entry.decidedByName}`;
+    return `Décidé${by} le ${this.at(entry.decidedAt)}`;
+  }
+
+  /** « Pain burger : 80 → 50 », « Comté : 1,25 kg → 750 g ». */
+  protected correctedArticleLabel(article: AdminCorrectedArticle): string {
+    return (
+      `${article.productName} : ${saleQuantityLabel(article.ordered, article.saleUnit)} → ` +
+      saleQuantityLabel(article.delivered, article.saleUnit)
+    );
+  }
 
   protected gestureLabel(gesture: AdminAdjustmentGesture): string {
     return GESTURE_LABELS[gesture];
