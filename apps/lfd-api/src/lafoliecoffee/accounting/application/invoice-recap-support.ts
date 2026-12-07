@@ -168,6 +168,8 @@ export function recapRowOf(
     paymentMeans: state.paymentMeans === null ? "none" : MEANS_BY_CODE[state.paymentMeans.code],
     cycle,
     ...settlementOf(invoice.isCreditNote, facts),
+    // La règle est celle du bloc de la facture : le récap la lit, il ne la recopie pas.
+    acquitted: invoice.isAcquitted,
     fileName: file.fileName,
     downloads: file.downloads,
     declarations: file.declarations,

@@ -9,3 +9,18 @@ export class CreditNotePaymentDeclarationError extends BusinessError {
     );
   }
 }
+
+/**
+ * Une facture acquittée (payée par carte à la commande, en entier) ne se
+ * déclare pas impayée : l'argent est reçu, et le dire impayé ferait relancer
+ * un client qui a payé. « Payée » reste permis — il ne contredit rien.
+ */
+export class AcquittedInvoiceUnpaidDeclarationError extends BusinessError {
+  constructor(readonly invoiceNumber: string) {
+    super(
+      "invoicing.invoice.acquitted_cannot_be_unpaid",
+      "Cette facture a été payée par carte à la commande : elle ne peut pas être déclarée impayée. " +
+        "Un remboursement passe par un avoir.",
+    );
+  }
+}

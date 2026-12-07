@@ -19,6 +19,7 @@
  * VRAIES commandes du bus. Le total attendu est relu sur la commande.
  */
 import { CommandBus } from "@nestjs/cqrs";
+import type { InvoiceRecapView } from "@lfd/backoffice-contracts";
 
 import { billableOrderWhere } from "../src/lafoliecoffee/accounting/infrastructure/billable-order-criterion.js";
 import { MarkOrderFulfilledCommand } from "../src/lafoliecoffee/orders/application/commands/mark-order-fulfilled.command.js";
@@ -257,6 +258,36 @@ describe("la facture carte (E5a)", () => {
       .get(`/admin/accounting/invoices/${invoice?.id ?? ""}`)
       .expect(200);
     expect(jsonBody<{ paidOn: string | null }>(detail).paidOn).not.toBeNull();
+  });
+
+  it("acquittée : « impayée » refusée en 409, « payée » acceptée, et le récap la dit acquittée (§ 3)", async () => {
+    await entity();
+    const order = await proOrder();
+    await handOver(order);
+    await pay(order);
+    const [invoice] = await piecesOf(order.orderId);
+    const declarations = `/admin/accounting/invoices/${invoice?.id ?? ""}/payment-declarations`;
+
+    const refused = await staff()
+      .post(declarations)
+      .set(INTENT_KEY, freshIntent())
+      .send({ state: "unpaid" })
+      .expect(409);
+    expect(jsonBody<{ code: string }>(refused).code).toBe(
+      "invoicing.invoice.acquitted_cannot_be_unpaid",
+    );
+    await staff()
+      .post(declarations)
+      .set(INTENT_KEY, freshIntent())
+      .send({ state: "paid" })
+      .expect(204);
+
+    const month = invoice?.issuedOn.toISOString().slice(0, 7) ?? "";
+    const recap = await staff().get(`/admin/accounting/invoice-recap?month=${month}`).expect(200);
+    const row = jsonBody<InvoiceRecapView>(recap).rows.find(
+      (line) => line.invoiceId === invoice?.id,
+    );
+    expect(row).toMatchObject({ acquitted: true, settlement: "paid" });
   });
 
   it("paiement puis retrait : la même facture, une seule, quel que soit le nombre de passes", async () => {

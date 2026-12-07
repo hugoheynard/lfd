@@ -6,16 +6,9 @@
   margin-block-end: var(--fold-space-md);
 }
 
-.month-bar {
+.load-more {
   display: flex;
-  align-items: center;
-  gap: var(--fold-space-sm);
-}
-
-.month-label {
-  min-inline-size: 10rem;
-  text-align: center;
-  text-transform: capitalize;
+  justify-content: center;
 }
 
 .two-lines {

@@ -29,6 +29,7 @@ import {
 } from "../../../documents/domain/entities/invoice-document-invariants.js";
 import { distinctDeliveryAddress, issuableParties } from "./invoice-parties.js";
 import {
+  BANK_CARD,
   COMMERCIAL_INVOICE,
   CREDIT_NOTE,
   INVOICE_BODY_V2,
@@ -243,6 +244,20 @@ export class Invoice {
   /** Acquittée à l'émission (E5a) : une facture carte. */
   get isPrepaid(): boolean {
     return this.state.prepayment !== null;
+  }
+
+  /**
+   * **Acquittée** : payée par carte à la commande, en entier — moyen figé
+   * carte ET déjà payé égal au TTC. Le paiement est un fait bancaire, pas une
+   * déclaration : ni le bureau ni le récap ne peuvent la dire impayée, un
+   * remboursement passe par un avoir. Une facture au moyen carte prépayée en
+   * partie n'est pas acquittée : son reste se déclare comme les autres.
+   */
+  get isAcquitted(): boolean {
+    return (
+      this.state.paymentMeans?.code === BANK_CARD &&
+      this.state.prepayment?.amountCents === this.state.vat.totalCents
+    );
   }
 
   /** La forme persistée — l'adaptateur (E2) et le rendu Factur-X (E3a) la lisent, rien d'autre. */

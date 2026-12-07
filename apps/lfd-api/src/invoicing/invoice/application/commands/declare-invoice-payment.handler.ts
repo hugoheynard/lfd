@@ -6,7 +6,10 @@ import { NOTHING_TO_REPLAY, OncePerIntent } from "../../../../platform/intent/on
 import { intentSubject } from "../../../../platform/intent/intent-subject.js";
 import { Clock } from "../../../../platform/time/clock.js";
 import { InvoiceNotFoundError } from "../../domain/errors/invoice-not-found.error.js";
-import { CreditNotePaymentDeclarationError } from "../../domain/errors/invoice-payment-declaration-errors.js";
+import {
+  AcquittedInvoiceUnpaidDeclarationError,
+  CreditNotePaymentDeclarationError,
+} from "../../domain/errors/invoice-payment-declaration-errors.js";
 import { InvoicePaymentDeclarationLog } from "../../domain/ports/invoice-payment-declarations.js";
 import { InvoiceReader } from "../../domain/ports/invoice.reader.js";
 import { DeclareInvoicePaymentCommand } from "./declare-invoice-payment.command.js";
@@ -21,6 +24,8 @@ import { DeclareInvoicePaymentCommand } from "./declare-invoice-payment.command.
  *   jamais réécrit.
  * @throws {InvoiceNotFoundError} la pièce n'existe pas.
  * @throws {CreditNotePaymentDeclarationError} c'est un avoir.
+ * @throws {AcquittedInvoiceUnpaidDeclarationError} « impayée » sur une facture
+ *   acquittée ; les gestes déjà inscrits ne sont pas réécrits.
  */
 @CommandHandler(DeclareInvoicePaymentCommand)
 export class DeclareInvoicePaymentHandler implements ICommandHandler<
@@ -59,6 +64,9 @@ export class DeclareInvoicePaymentHandler implements ICommandHandler<
     }
     if (invoice.isCreditNote) {
       throw new CreditNotePaymentDeclarationError(invoice.toState().number);
+    }
+    if (command.state === "unpaid" && invoice.isAcquitted) {
+      throw new AcquittedInvoiceUnpaidDeclarationError(invoice.number);
     }
     await this.uow.run(async () => {
       await this.log.record({

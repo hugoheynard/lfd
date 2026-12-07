@@ -121,6 +121,13 @@ export interface InvoiceRecapRowView {
   /** `null` : aucun lot de prélèvement vivant ne la porte. */
   readonly cycle: InvoiceRecapCycleView | null;
   readonly settlement: InvoiceRecapSettlement;
+  /**
+   * Acquittée : payée par carte à la commande, prépayée en entier à son
+   * émission. Elle ne se déclare pas impayée (le bloc de la facture le
+   * refuse) ; l'écran n'en offre pas le geste. Absent d'une réponse d'avant
+   * ce champ (plan `plan-recap-des-factures.md`, § 3).
+   */
+  readonly acquitted?: boolean;
   /** `null` sauf pour `unpaid`. */
   readonly unpaidReason: InvoiceRecapUnpaidReason | null;
   /** Les gestes « impayée / payée » du staff, le plus récent d'abord. */

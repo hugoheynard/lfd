@@ -31,7 +31,13 @@ import {
   StorePayerModesReader,
 } from "../../commands/__tests__/billing-mode-doubles.js";
 import { FixedBatches, stored } from "./collection-procedure-doubles.js";
-import { fileNamesOf, fileStemOf, monthBounds, settlementOf } from "../../invoice-recap-support.js";
+import {
+  fileNamesOf,
+  fileStemOf,
+  monthBounds,
+  recapRowOf,
+  settlementOf,
+} from "../../invoice-recap-support.js";
 import { recapArchiveName } from "../export-invoice-recap-archive.handler.js";
 import { GetInvoiceRecapHandler } from "../get-invoice-recap.handler.js";
 import { GetInvoiceRecapQuery } from "../issued-invoice-queries.js";
@@ -262,5 +268,26 @@ describe("settlementOf", () => {
       settlement: "not_applicable",
       unpaidReason: null,
     });
+  });
+});
+
+describe("recapRowOf — acquitted", () => {
+  const FILE = { fileName: "f.pdf", downloads: [], declarations: [] };
+  const NO_FACTS = { unresolvedReturn: false, declared: null };
+
+  it("lit le prédicat du bloc de la facture : carte prépayée en entier oui, le reste non", () => {
+    const ttc = DEBIT.toState().vat.totalCents;
+    const paid = Invoice.issue(
+      issueInput({
+        id: "inv_7",
+        number: InvoiceNumber.compose("LFD", 2026, 7),
+        paymentMeans: { code: "48" },
+        prepayment: { amountCents: ttc, paidOn: DEBIT.toState().issuedOn },
+      }),
+    );
+    const rowOf = (invoice: Invoice): boolean | undefined =>
+      recapRowOf(invoice, null, null, null, NO_FACTS, FILE).acquitted;
+
+    expect([paid, CARD, DEBIT].map(rowOf)).toEqual([true, false, false]);
   });
 });

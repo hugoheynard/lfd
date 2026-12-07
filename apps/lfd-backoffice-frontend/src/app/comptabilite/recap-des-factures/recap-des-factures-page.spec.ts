@@ -1,120 +1,232 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-import type { InvoiceRecapView } from '@lfd/backoffice-contracts';
-import { describe, expect, it } from 'vitest';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
+import type { InvoiceRecapRowView, InvoiceRecapView } from '@lfd/backoffice-contracts';
+import { describe, expect, it, vi } from 'vitest';
 
+import { saveBlob } from '../../shared/download/save-blob';
 import { IssuedInvoicesService } from '../issued-invoices.service';
 import { RecapDesFacturesPage } from './recap-des-factures-page';
 
-/** Des jours seulement affichés : aucun n'est comparé à l'horloge. */
-const VIEW: InvoiceRecapView = {
-  month: '2026-10',
-  rows: [
-    {
-      invoiceId: 'inv_1',
-      number: 'FA-LFD-2026-000001',
-      kind: 'invoice',
-      clientName: 'Le Bistrot',
-      legalName: 'Bistrot du Port SARL',
-      issuedOn: '2026-10-01',
-      periodLabel: 'du 1er au 30 septembre 2026',
-      totalTtcCents: 12_000,
-      paymentMeans: 'sepa_debit',
-      cycle: {
-        code: 'PRL-261001-MQ',
-        periods: [
-          { mode: 'monthly', label: 'du 1er au 30 septembre 2026' },
-          { mode: 'semimonthly', label: 'du 16 au 30 septembre 2026' },
-        ],
-        collectionDay: '2026-10-10',
-      },
-      settlement: 'unpaid',
-      unpaidReason: 'bank_return',
-      declarations: [],
-      fileName: 'Le Bistrot-Bistrot du Port SARL-0926.pdf',
-      downloads: [
-        { byName: 'Léa Martin', at: '2026-10-02T08:00:00.000Z' },
-        { byName: 'Paul Roux', at: '2026-10-01T08:00:00.000Z' },
-      ],
-      documentAvailable: true,
-    },
-    {
-      invoiceId: 'inv_2',
-      number: 'FA-LFD-2026-000002',
-      kind: 'invoice',
-      clientName: null,
-      legalName: 'Café Rouge SAS',
-      issuedOn: '2026-10-12',
-      periodLabel: null,
-      totalTtcCents: 3_000,
-      paymentMeans: 'card',
-      cycle: null,
-      settlement: 'paid',
-      unpaidReason: null,
-      declarations: [{ state: 'paid', byName: 'Léa Martin', at: '2026-10-03T08:00:00.000Z' }],
-      fileName: 'Café Rouge SAS-1026.pdf',
-      downloads: [],
-      documentAvailable: false,
-    },
-  ],
-  netTtcCents: 15_000,
-  unpaidTtcCents: 12_000,
-};
+vi.mock('../../shared/download/save-blob', () => ({ saveBlob: vi.fn() }));
 
-async function render(view: InvoiceRecapView, asked: string[] = []): Promise<string> {
+/** Des jours seulement affichés ou comparés entre eux : aucun n'est comparé à l'horloge. */
+function row(overrides: Partial<InvoiceRecapRowView> & { invoiceId: string }): InvoiceRecapRowView {
+  return {
+    number: `FA-${overrides.invoiceId}`,
+    kind: 'invoice',
+    clientName: 'Le Bistrot',
+    legalName: 'Bistrot du Port SARL',
+    issuedOn: '2026-10-01',
+    periodLabel: 'du 1er au 30 septembre 2026',
+    totalTtcCents: 12_000,
+    paymentMeans: 'sepa_debit',
+    cycle: null,
+    settlement: 'paid',
+    unpaidReason: null,
+    declarations: [],
+    fileName: 'x.pdf',
+    downloads: [],
+    documentAvailable: true,
+    ...overrides,
+  };
+}
+
+const RECENT = [
+  row({
+    invoiceId: 'a',
+    issuedOn: '2026-10-12',
+    settlement: 'unpaid',
+    unpaidReason: 'bank_return',
+  }),
+  row({
+    invoiceId: 'b',
+    issuedOn: '2026-10-20',
+    clientName: null,
+    legalName: 'Café Rouge SAS',
+    paymentMeans: 'card',
+    acquitted: true,
+    declarations: [{ state: 'unpaid', byName: 'Léa Martin', at: '2026-10-21T08:00:00.000Z' }],
+  }),
+];
+const OLDER = [
+  row({
+    invoiceId: 'c',
+    issuedOn: '2026-09-05',
+    kind: 'credit_note',
+    totalTtcCents: 2_000,
+    settlement: 'not_applicable',
+  }),
+];
+
+interface Harness {
+  readonly page: () => HTMLElement;
+  readonly asked: string[];
+  readonly archives: { month: string; ids: readonly string[] }[];
+  readonly navigate: ReturnType<typeof vi.spyOn>;
+  readonly settle: () => Promise<void>;
+  readonly click: (label: string) => Promise<void>;
+}
+
+/** `answers[i]` répond au i-ème mois demandé ; une `Error` le fait échouer. */
+async function render(
+  answers: readonly (readonly InvoiceRecapRowView[] | Error)[],
+  params: Record<string, string> = {},
+): Promise<Harness> {
+  const asked: string[] = [];
+  const archives: { month: string; ids: readonly string[] }[] = [];
   TestBed.configureTestingModule({
     imports: [RecapDesFacturesPage],
     providers: [
       provideRouter([]),
       {
+        provide: ActivatedRoute,
+        useValue: { snapshot: { queryParamMap: convertToParamMap(params) } },
+      },
+      {
         provide: IssuedInvoicesService,
         useValue: {
-          recap: (month: string) => {
+          recap: (month: string): Promise<InvoiceRecapView> => {
+            const answer = answers[asked.length] ?? [];
             asked.push(month);
-            return Promise.resolve(view);
+            return answer instanceof Error
+              ? Promise.reject(answer)
+              : Promise.resolve({ month, rows: answer, netTtcCents: 0, unpaidTtcCents: 0 });
           },
+          recapArchive: (month: string, ids: readonly string[]) => {
+            archives.push({ month, ids });
+            return Promise.resolve(new Blob());
+          },
+          recordDownloads: () => Promise.resolve(),
         },
       },
     ],
   });
+  const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
   const fixture = TestBed.createComponent(RecapDesFacturesPage);
-  await fixture.whenStable();
-  fixture.detectChanges();
-  return (fixture.nativeElement as HTMLElement).textContent ?? '';
+  const settle = async (): Promise<void> => {
+    for (let i = 0; i < 5; i++) {
+      await fixture.whenStable();
+      fixture.detectChanges();
+    }
+  };
+  await settle();
+  const page = (): HTMLElement => fixture.nativeElement as HTMLElement;
+  const click = async (label: string): Promise<void> => {
+    const button = [...page().querySelectorAll('button')].find((b) =>
+      (b.textContent ?? '').includes(label),
+    );
+    if (button === undefined) throw new Error(`pas de bouton « ${label} »`);
+    button.click();
+    await settle();
+  };
+  return { page, asked, archives, navigate, settle, click };
 }
 
 describe('RecapDesFacturesPage', () => {
-  it('rend le client sur deux lignes, la période, le TTC, le moyen, le cycle et le PDF', async () => {
-    const asked: string[] = [];
-    const text = await render(VIEW, asked);
+  it('lit le mois en cours, puis le précédent à « Charger plus », la plus récente en haut', async () => {
+    const h = await render([RECENT, OLDER]);
+    expect(h.asked).toHaveLength(1);
+    expect(h.asked[0]).toMatch(/^\d{4}-\d{2}$/);
 
-    expect(asked).toHaveLength(1);
-    expect(asked[0]).toMatch(/^\d{4}-\d{2}$/);
-    expect(text).toContain('Le Bistrot');
-    expect(text).toContain('Bistrot du Port SARL');
-    expect(text).toContain('Café Rouge SAS');
-    expect(text).toContain('du 1er au 30 septembre 2026');
-    expect(text).toContain('120,00');
-    expect(text).toContain('Prélèvement SEPA');
-    expect(text).toContain('Carte bancaire');
-    expect(text).toContain('PRL-261001-MQ');
-    expect(text).toContain('du 16 au 30 septembre 2026');
-    expect(text).toContain('Retélécharger');
-    expect(text).toContain('par Léa Martin le');
-    expect(text).toContain('2 téléchargements');
-    expect(text).toContain('Déclarer payée');
-    expect(text).toContain('Déclarer impayée');
-    expect(text).toContain('Déclarée payée par Léa Martin');
-    expect(text).toContain('Télécharger la sélection (0)');
-    expect(text).toContain('PDF pas encore produit');
-    expect(text).toContain('150,00');
-    expect(text).toContain('Impayée — rejet bancaire');
-    expect(text).toContain('Payée');
+    await h.click('Charger plus');
+
+    expect(h.asked).toHaveLength(2);
+    const text = h.page().textContent ?? '';
+    expect(text.indexOf('FA-b')).toBeLessThan(text.indexOf('FA-a'));
+    expect(text.indexOf('FA-a')).toBeLessThan(text.indexOf('FA-c'));
+    expect(text).toContain('3 pièces');
   });
 
-  it('sans pièce : l’état vide le dit', async () => {
-    const text = await render({ month: '2026-10', rows: [], netTtcCents: 0, unpaidTtcCents: 0 });
+  it('dit les totaux des pièces affichées : net = factures − avoirs, impayé', async () => {
+    const h = await render([RECENT, OLDER]);
+    await h.click('Charger plus');
 
-    expect(text).toContain('Aucune pièce émise');
+    const text = h.page().textContent ?? '';
+    expect(text).toContain('3 pièces');
+    expect(text).toMatch(/Net TTC : 220,00/);
+    expect(text).toMatch(/Impayé : 120,00/);
+  });
+
+  it('carte acquittée : « Payée », pas de « Déclarer impayée », l’ancien geste reste lu', async () => {
+    const h = await render([[RECENT[1] ?? row({ invoiceId: 'z' })]]);
+    const text = h.page().textContent ?? '';
+
+    expect(text).toContain('Payée');
+    expect(text).not.toContain('Déclarer impayée');
+    expect(text).toContain('Déclarée impayée par Léa Martin');
+  });
+
+  it('un mois en échec : alerte, les lignes restent, « Réessayer » relit ce mois', async () => {
+    const h = await render([RECENT, new Error('panne'), OLDER]);
+    await h.click('Charger plus');
+
+    expect(h.page().querySelector('fold-callout')).not.toBeNull();
+    expect(h.page().textContent).toContain('FA-a');
+
+    await h.click('Réessayer');
+
+    expect(h.asked[2]).toBe(h.asked[1]);
+    expect(h.page().textContent).toContain('FA-c');
+    expect(h.page().querySelector('fold-callout')).toBeNull();
+  });
+
+  it('lit les filtres dans l’adresse, et y écrit chaque changement', async () => {
+    const h = await render([RECENT], { etat: 'unpaid', client: 'bistrot' });
+    let text = h.page().textContent ?? '';
+    expect(text).toContain('FA-a');
+    expect(text).not.toContain('FA-b');
+    expect(text).toContain('1 pièce ·');
+
+    const input = [...h.page().querySelectorAll('fold-input input')][0] as HTMLInputElement;
+    input.value = 'café';
+    input.dispatchEvent(new Event('input'));
+    await h.settle();
+
+    expect(h.navigate).toHaveBeenLastCalledWith(
+      [],
+      expect.objectContaining({
+        queryParams: expect.objectContaining({ client: 'café', etat: 'unpaid' }) as unknown,
+      }),
+    );
+    text = h.page().textContent ?? '';
+    expect(text).not.toContain('FA-a');
+  });
+
+  it('le moyen « Avoir » se lit sur le genre de la pièce', async () => {
+    const h = await render([RECENT, OLDER], { moyen: 'credit_note' });
+    await h.click('Charger plus');
+    const text = h.page().textContent ?? '';
+
+    expect(text).toContain('FA-c');
+    expect(text).not.toContain('FA-a');
+  });
+
+  it('un « Du » plus ancien que le mois chargé charge les mois qui manquent, puis s’arrête', async () => {
+    const h = await render([RECENT, OLDER, [], [], []], { du: '2000-01-01' });
+    // Borne des mois vides : la liste ne remonte pas jusqu'à l'an 2000.
+    expect(h.asked.length).toBeGreaterThan(2);
+    expect(h.asked.length).toBeLessThanOrEqual(26);
+    expect(h.page().textContent).toContain('Plus de pièce avant');
+  });
+
+  it('zip : un appel par mois de la sélection, factures-AAMM.zip', async () => {
+    const h = await render([RECENT, OLDER]);
+    await h.click('Charger plus');
+    for (const box of h.page().querySelectorAll<HTMLInputElement>('fold-checkbox input')) {
+      box.click();
+    }
+    await h.settle();
+    await h.click('Télécharger la sélection');
+
+    expect(h.archives).toHaveLength(2);
+    expect([...(h.archives[0]?.ids ?? [])].sort()).toEqual(['a', 'b']);
+    expect(h.archives[1]?.ids).toEqual(['c']);
+    const names = vi.mocked(saveBlob).mock.calls.map((call) => call[1]);
+    expect(names).toContain(
+      `factures-${h.asked[0]?.slice(2, 4) ?? ''}${h.asked[0]?.slice(5, 7) ?? ''}.zip`,
+    );
+    expect(names).toContain(
+      `factures-${h.asked[1]?.slice(2, 4) ?? ''}${h.asked[1]?.slice(5, 7) ?? ''}.zip`,
+    );
   });
 });
