@@ -852,7 +852,7 @@ envoie. En automatique, la facture part à son émission.
 
 **Le critère** est le réglage de l'émission automatique **de l'entité de la
 facture** (Réglages › Comptabilité ; `AutoInvoicingStateReader`,
-`../facturation/plan-emission-automatique-au-reglage.md`). Éteint — le défaut —
+`../facturation/facture-emise.md`). Éteint — le défaut —
 une facture de clôture (`IssueMonthlyInvoicesHandler`, ou la facture d'un
 devis de période, `PeriodQuoteInvoicing`) est émise avec son e-mail **retenu** :
 une ligne `invoice_notice_hold`, écrite dans la transaction de la facture

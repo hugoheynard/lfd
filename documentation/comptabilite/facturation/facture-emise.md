@@ -41,18 +41,46 @@ dans [`facture-carte-et-remboursements.md`](facture-carte-et-remboursements.md).
 
 > 🔴 **L'émission automatique est un réglage par entité émettrice, éteint par
 > défaut** (`entity_invoicing_settings` ; facture au bouton décidée par Hugo le
-> 2026-12-01, réglage demandé le 2026-12-06). Une entité sans ligne est
-> éteinte : le passage de 23h55 et son rattrapage horaire ne lui tentent rien,
-> et une facture s'émet par le bouton du staff, la même commande. Le staff qui
-> a `b2b_accounting:write` l'allume ou l'éteint par
-> `PUT /admin/accounting/legal-entities/:id/auto-invoicing` (faits
-> `legal_entity.auto_invoicing_enabled|disabled`) ; `GET
-/admin/accounting/auto-invoicing` dit l'état et la prochaine émission de
-> chaque entité. L'écran **Réglages › Comptabilité › Facturation automatique**
-> n'est pas encore bâti (lot A4 de `plan-emission-automatique-au-reglage.md`).
-> **Allumer ne rattrape pas le passé** : seules les clôtures dont l'émission
-> tombe après l'instant d'allumage partent toutes seules. Le reste de ce
-> document décrit le passage pour une entité allumée.
+> 2026-12-01, réglage à l'écran demandé le 2026-12-06). Une entité sans ligne
+> est éteinte : le passage de 23h55 et son rattrapage horaire ne lui tentent
+> rien, et une facture s'émet par le bouton du staff, la même commande.
+
+```mermaid
+flowchart LR
+  R["Réglages › Comptabilité<br/>Facturation automatique"] --> S["entity_invoicing_settings<br/>auto_invoicing_since"]
+  C["passage de 23h55<br/>et rattrapage horaire"] --> S
+  S -->|allumée, émission après l'allumage| E["émet la clôture,<br/>l'e-mail part"]
+  S -->|éteinte| B["rien : le bouton,<br/>e-mail retenu"]
+```
+
+- **L'écran** : Réglages › Comptabilité › Facturation automatique
+  (`/reglages/comptabilite/facturation-automatique`), une carte par entité
+  vivante — son état, la date de la prochaine émission. Lu sous
+  `b2b_accounting:read` ; « Activer » (avec confirmation, qui dit la date) et
+  « Désactiver » sous `b2b_accounting:write`.
+- **L'API** : `PUT /admin/accounting/legal-entities/:id/auto-invoicing`
+  (`SetAutoInvoicingCommand`, faits
+  `legal_entity.auto_invoicing_enabled|disabled`) ; `GET
+/admin/accounting/auto-invoicing` (`ListAutoInvoicingQuery`). Deux
+  bascules simultanées : la seconde est refusée
+  (`AutoInvoicingChangedConcurrentlyError`, 409). Une table à part de
+  `entity_collection_settings` : le verrou de version du prélèvement n'est
+  pas partagé.
+- **Allumer ne rattrape pas le passé** : une clôture n'est tentée que si son
+  émission (23h55 la veille) tombe après l'instant d'allumage
+  (`attemptableAfterEnabling`, appliqué après `closuresToAttempt`). Éteindre
+  efface l'instant ; rallumer en pose un neuf, et ce qui est tombé entre-temps
+  reste au bouton.
+- **Le bouton et le passage sur une même clôture** : le passage émet ce que
+  le bouton n'a pas émis (un payeur débloqué depuis), et saute le reste.
+- **L'e-mail suit le réglage au moment de l'émission** : allumée, toute
+  facture de clôture part à son émission, y compris une facture d'une
+  clôture d'avant l'allumage émise au bouton ; éteinte, il est retenu
+  jusqu'à « Envoyer aux clients » (`InvoiceNoticeHolding`).
+- **Une entité archivée** reste basculable ; sans effet, puisque le passage
+  ne lit que les entités vivantes (comme le prélèvement automatique).
+
+Le reste de ce document décrit le passage pour une entité allumée.
 
 ## Le cycle
 

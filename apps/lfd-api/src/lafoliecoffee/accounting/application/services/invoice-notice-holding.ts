@@ -13,7 +13,7 @@ import type { MonthlyInvoiceOutcomeKey } from "../../domain/ports/monthly-invoic
  * 2026-12-07) : coupé, émettre et envoyer sont deux gestes ; ouvert, la
  * facture part à son émission — un clic de rattrapage compris. L'interrupteur
  * est le réglage de l'émission automatique de l'entité de la facture
- * (`plan-emission-automatique-au-reglage.md`).
+ * (`facture-emise.md`, « L'émission automatique est un réglage »).
  *
  * Appelé dans la transaction de l'émission, juste après l'issue rangée : la
  * retenue tombe avec la facture, et le fait `invoice.issued`, livré après la
