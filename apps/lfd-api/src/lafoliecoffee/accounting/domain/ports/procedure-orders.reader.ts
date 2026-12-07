@@ -18,6 +18,8 @@ export interface ProcedureOrderRow {
   readonly orderNumber: string;
   readonly companyId: string;
   readonly companyName: string;
+  /** L'enseigne ; `""` quand la fiche n'en porte pas. */
+  readonly tradeName: string;
   /** `AAAA-MM-JJ` ; `null` : aucun jour demandé. */
   readonly serviceDay: string | null;
   readonly fulfillmentMethod: "pickup" | "delivery";

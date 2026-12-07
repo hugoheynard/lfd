@@ -9,7 +9,14 @@
   <ng-template foldCell="order" let-row>
     <a [routerLink]="['/commandes', row.orderId]">{{ row.orderNumber }}</a>
   </ng-template>
-  <ng-template foldCell="company" let-row>{{ row.companyName }}</ng-template>
+  <ng-template foldCell="company" let-row>
+    <span class="po-client" data-order-client>
+      <strong data-order-trade-name>{{ row.primaryName }}</strong>
+      @if (row.secondaryName !== null) {
+        <span data-order-legal-name>{{ row.secondaryName }}</span>
+      }
+    </span>
+  </ng-template>
   <ng-template foldCell="day" let-row>{{ row.day }}</ng-template>
   <ng-template foldCell="total" let-row>{{ row.total }}</ng-template>
   <ng-template foldCell="status" let-row>

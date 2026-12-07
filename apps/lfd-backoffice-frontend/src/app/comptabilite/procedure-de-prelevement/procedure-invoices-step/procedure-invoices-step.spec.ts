@@ -36,6 +36,7 @@ function order(
     orderId,
     orderNumber: `ORD-${orderId}`,
     companyName: 'Hôtel du Port',
+    tradeName: 'Le Port',
     serviceDay: '2026-10-20',
     fulfillmentMethod: 'delivery',
     totalCents: 1_200,

@@ -54,6 +54,8 @@ export interface ProcedureOrderView {
   readonly orderId: string;
   readonly orderNumber: string;
   readonly companyName: string;
+  /** L'enseigne du client ; `""` quand la fiche n'en porte pas. `companyName` est la raison sociale. */
+  readonly tradeName: string;
   /**
    * `AAAA-MM-JJ` — le jour de retrait ou de livraison demandé, à défaut le
    * jour de réception ; `null` sans l'un ni l'autre.

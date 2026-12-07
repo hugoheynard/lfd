@@ -358,6 +358,7 @@ describe('la page « Procédure de prélèvement »', () => {
             orderId: 'o1',
             orderNumber: 'ORD-001',
             companyName: 'Hôtel du Port',
+            tradeName: '',
             serviceDay: '2026-10-20',
             fulfillmentMethod: 'pickup',
             totalCents: 1_200,

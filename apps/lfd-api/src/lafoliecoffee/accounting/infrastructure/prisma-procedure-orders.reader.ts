@@ -84,7 +84,7 @@ export class PrismaProcedureOrdersReader extends ProcedureOrdersReader {
         handedOverAt: true,
         settledOn: true,
         status: true,
-        company: { select: { raisonSociale: true } },
+        company: { select: { raisonSociale: true, enseigne: true } },
         deliveryNotes: {
           where: { rank: { gt: FIRST_RANK }, status: { in: [...PENDING_NOTE_STATUSES] } },
           orderBy: { serviceDay: "asc" },
@@ -103,6 +103,7 @@ export class PrismaProcedureOrdersReader extends ProcedureOrdersReader {
               orderNumber: row.orderNumber,
               companyId: row.companyId,
               companyName: row.company?.raisonSociale ?? "",
+              tradeName: row.company?.enseigne ?? "",
               serviceDay: dayOf(row.requestedDeliveryDate),
               fulfillmentMethod: row.fulfillmentMethod === "pickup" ? "pickup" : "delivery",
               // Ce que la facture porte ; le total commandé tant que rien n'est soldé.

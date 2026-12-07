@@ -137,6 +137,7 @@ function orderView(row: ProcedureOrderRow): ProcedureOrderView {
     orderId: row.orderId,
     orderNumber: row.orderNumber,
     companyName: row.companyName,
+    tradeName: row.tradeName,
     serviceDay: row.serviceDay ?? row.receivedOn,
     fulfillmentMethod: row.fulfillmentMethod,
     totalCents: row.totalCents,

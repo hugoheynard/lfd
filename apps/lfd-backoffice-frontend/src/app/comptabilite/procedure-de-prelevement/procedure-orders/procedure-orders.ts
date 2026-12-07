@@ -49,6 +49,7 @@ const STATUS_VARIANTS: Readonly<Record<ProcedureOrderStatusView, 'warning' | 'in
     FoldDataTableComponent,
   ],
   templateUrl: './procedure-orders.html',
+  styleUrl: './procedure-orders.scss',
 })
 export class ProcedureOrders {
   readonly orders = input.required<readonly ProcedureOrderView[]>();
@@ -60,6 +61,7 @@ export class ProcedureOrders {
   protected readonly rows = computed(() =>
     this.orders().map((order) => ({
       ...order,
+      ...namesOf(order),
       day: order.serviceDay === null ? '—' : day(order.serviceDay),
       total: euros(order.totalCents),
       statusLabel: STATUS_LABELS[order.status],
@@ -67,4 +69,20 @@ export class ProcedureOrders {
       statusVariant: STATUS_VARIANTS[order.status],
     })),
   );
+}
+
+/**
+ * L'enseigne en tête, la raison sociale dessous (Hugo, 2026-12-07) : on
+ * reconnaît le client à son enseigne, on le facture à sa raison sociale. Sans
+ * enseigne, ou quand elle répète la raison sociale, une seule ligne.
+ */
+export function namesOf(order: Pick<ProcedureOrderView, 'tradeName' | 'companyName'>): {
+  readonly primaryName: string;
+  readonly secondaryName: string | null;
+} {
+  const trade = order.tradeName.trim();
+  if (trade === '' || trade === order.companyName.trim()) {
+    return { primaryName: order.companyName, secondaryName: null };
+  }
+  return { primaryName: trade, secondaryName: order.companyName };
 }

@@ -68,6 +68,7 @@ export function procedureRow(
     orderNumber: `ORD-${orderId}`,
     companyId: "c1",
     companyName: "Hôtel du Port",
+    tradeName: "",
     serviceDay: "2026-10-12",
     fulfillmentMethod: "delivery",
     totalCents: 1200,
