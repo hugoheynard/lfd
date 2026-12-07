@@ -72,8 +72,8 @@ function reversedOrder(key: keyof B2bMails): readonly LayoutSectionId[] {
   );
 }
 
-it("couvre les 43 e-mails du registre", () => {
-  expect(KEYS).toHaveLength(43);
+it("couvre les 44 e-mails du registre", () => {
+  expect(KEYS).toHaveLength(44);
 });
 
 describe.each(KEYS)("le document de départ de « %s »", (key) => {

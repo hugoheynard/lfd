@@ -373,6 +373,18 @@
       "attachmentsSha256": "d9fd8a13837ada8c57c1476624a60e085272932d2196e572a7b9d2b3d83e71f7"
     }
   },
+  "customer.holder-transferred": {
+    "named": {
+      "subject": "La détention de l'espace Refuge du Col a changé",
+      "htmlSha256": "c945878bf90cdb890fdebdc783af34fd0eefd3a52223281c229022e4782f48af",
+      "attachmentsSha256": "d9fd8a13837ada8c57c1476624a60e085272932d2196e572a7b9d2b3d83e71f7"
+    },
+    "anonymous": {
+      "subject": "La détention de l'espace Refuge du Col a changé",
+      "htmlSha256": "89d1fcfe0a1799dc15723594ec9ffb66bafad22c9a558e7e938882de6d77b183",
+      "attachmentsSha256": "d9fd8a13837ada8c57c1476624a60e085272932d2196e572a7b9d2b3d83e71f7"
+    }
+  },
   "customer.order-placed-with-your-email": {
     "named": {
       "subject": "Une commande vient d'être passée avec votre adresse",

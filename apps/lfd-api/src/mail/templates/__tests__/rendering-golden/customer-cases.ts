@@ -64,6 +64,7 @@ export const CUSTOMER_CASES: Pick<
   | "customer.sub-account-gesture"
   | "customer.access-opened"
   | "customer.company-attached"
+  | "customer.holder-transferred"
   | "customer.order-placed-with-your-email"
   | "customer.login-method-linked"
   | "customer.password-reset"
@@ -225,6 +226,18 @@ export const CUSTOMER_CASES: Pick<
   "customer.company-attached": {
     named: { firstName: "Jeanne", companyName: "Refuge du Col" },
     anonymous: { firstName: "", companyName: "Refuge du Col" },
+  },
+  "customer.holder-transferred": {
+    named: {
+      firstName: "Jeanne",
+      companyName: "Refuge du Col",
+      newHolderEmail: "cuisine@refuge.test",
+    },
+    anonymous: {
+      firstName: "",
+      companyName: "Refuge du Col",
+      newHolderEmail: "cuisine@refuge.test",
+    },
   },
   "customer.order-placed-with-your-email": {
     named: { firstName: "Jeanne" },

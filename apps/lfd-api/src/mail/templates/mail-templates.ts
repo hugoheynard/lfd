@@ -16,6 +16,7 @@ import type { MailCopy, OrderSettlementCopy } from "./copy/mail-copy.model.js";
 import { renderCollectionNoticeMail } from "./collection-notice-mail.js";
 import { renderCustomerRequestMail } from "./customer-request-mail.js";
 import { renderCustomerAccessOpenedMail } from "./customer-access-opened-mail.js";
+import { renderHolderTransferredMail } from "./holder-transferred-mail.js";
 import { renderInvoiceIssuedMail } from "./invoice-issued-mail.js";
 import { renderPeriodQuoteMail } from "./period-quote-mail.js";
 import { renderInHouseRecapMail } from "./in-house-recap-mail.js";
@@ -554,6 +555,7 @@ export function b2bMailTemplates(brand: MailBranding): TemplateRegistry<B2bMails
       };
     },
     "customer.access-opened": (data) => renderCustomerAccessOpenedMail(data, customerMail),
+    "customer.holder-transferred": (data) => renderHolderTransferredMail(data, customerMail),
     "customer.marketing-confirm": (data) => renderMarketingConfirmMail(data, customerMail),
     "customer.recurring-sales-terms-changed": (data) =>
       renderRecurringSalesTermsChangedMail(data, customerMail),

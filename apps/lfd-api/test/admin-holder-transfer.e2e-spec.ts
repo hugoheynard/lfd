@@ -123,11 +123,24 @@ describe("POST /admin/companies/:companyId/holder/transfer", () => {
     expect(text).not.toContain("dumont.c@ccas.fr");
   });
 
+  it("prévient l'ancien détenteur à l'adresse de son compte, et lui seul", async () => {
+    await transfer().expect(200);
+
+    const notices = await ctx.prisma.mailRequest.findMany({
+      where: { template: "customer.holder-transferred" },
+      select: { recipient: true },
+    });
+    expect(notices).toEqual([{ recipient: "dumont.c@ccas.fr" }]);
+  });
+
   it("C0 — la même adresse, à la casse près : rien ne bouge", async () => {
     const response = await transfer({ ...NEXT, email: " Dumont.C@CCAS.fr" }).expect(200);
 
     expect(jsonBody<{ outcome: string }>(response).outcome).toBe("unchanged");
     expect(await rolesOf()).toEqual({ [formerId]: "owner" });
+    expect(
+      await ctx.prisma.mailRequest.count({ where: { template: "customer.holder-transferred" } }),
+    ).toBe(0);
   });
 
   it("transfère à un compte invité (lien renvoyé à la boîte), sans en créer un second", async () => {

@@ -2,6 +2,7 @@ import type { ClientSheet, ContentLocale } from "@lfd/contracts";
 
 import type { CollectionNoticeMailData } from "../../templates/collection-notice-mail.js";
 import type { CustomerAccessOpenedMailData } from "../../templates/customer-access-opened-mail.js";
+import type { HolderTransferredMailData } from "../../templates/holder-transferred-mail.js";
 import type { CustomerRequestMailData } from "../../templates/customer-request-mail.js";
 import type { DeliveryEnRouteMailData } from "../../templates/delivery-en-route-mail.js";
 import type { InvoiceIssuedMailData } from "../../templates/invoice-issued-mail.js";
@@ -375,6 +376,15 @@ export interface B2bMails {
     readonly firstName: string;
     readonly companyName: string;
   };
+  /**
+   * **La détention de l'espace est passée à une autre adresse.** Destinataire :
+   * l'ANCIEN détenteur, à l'adresse de son compte, après le transfert fait par
+   * l'équipe (`documentation/comptes-client/plan-changer-l-adresse-du-detenteur.md`).
+   *
+   * Il reste gestionnaire : l'avis lui dit ce qui a changé, et quoi faire si
+   * ce n'est pas voulu. Aucun lien ni jeton : il entre comme avant.
+   */
+  "customer.holder-transferred": HolderTransferredMailData;
   /**
    * **Une commande vient d'être passée avec votre adresse** — destinataire : le
    * propriétaire du compte, jamais celui qui commande (plan

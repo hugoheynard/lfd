@@ -47,6 +47,7 @@ export const MAIL_LINK_CARDS: { readonly [K in keyof B2bMails]: MailLinkCards } 
     },
   },
   "customer.company-attached": {},
+  "customer.holder-transferred": {},
   "customer.login-method-linked": {},
   "customer.password-reset": { cta: { label: "Nouveau mot de passe" } },
   "customer.marketing-confirm": { cta: { label: "Confirmer l'inscription" } },

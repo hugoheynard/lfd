@@ -112,6 +112,11 @@ const DECLARED_VARIABLES = {
     title: ["firstName"],
     attached: ["company"],
   },
+  "customer.holder-transferred": {
+    subject: ["company"],
+    title: ["firstName"],
+    transferred: ["company", "email"],
+  },
   "customer.login-method-linked": {
     subject: ["method"],
     title: ["firstName"],

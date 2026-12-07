@@ -67,6 +67,24 @@ export interface CompanyAttachedCopy {
   readonly footer: string;
 }
 
+/**
+ * **La détention de l'espace est passée à une autre adresse** — l'avis à
+ * l'ancien détenteur, qui reste gestionnaire.
+ */
+export interface HolderTransferredCopy {
+  /** Le sous-titre du bandeau d'en-tête, sous l'enseigne — rendu en capitales. */
+  readonly kicker: string;
+  /** `{company}`. */
+  readonly subject: string;
+  /** `{firstName}`. */
+  readonly title: string;
+  readonly titleWithoutName: string;
+  /** `{company}`, `{email}` — l'adresse du nouveau détenteur. */
+  readonly transferred: string;
+  readonly stillManager: string;
+  readonly footer: string;
+}
+
 /** **Une méthode de connexion a été ajoutée** — la seule alerte d'une porte de plus. */
 export interface LoginMethodLinkedCopy {
   /** Le sous-titre du bandeau d'en-tête, sous l'enseigne — rendu en capitales. */
@@ -199,6 +217,7 @@ export interface RecurringSalesTermsChangedCopy {
 export interface AccountMailsCopy {
   readonly "customer.access-opened": CustomerAccessOpenedCopy;
   readonly "customer.company-attached": CompanyAttachedCopy;
+  readonly "customer.holder-transferred": HolderTransferredCopy;
   readonly "customer.login-method-linked": LoginMethodLinkedCopy;
   readonly "customer.password-reset": CustomerPasswordResetCopy;
   readonly "customer.marketing-confirm": MarketingConfirmCopy;

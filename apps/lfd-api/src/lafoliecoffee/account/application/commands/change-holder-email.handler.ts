@@ -19,6 +19,7 @@ import { CompanyRepository } from "../../domain/ports/company.repository.js";
 import { ContactDetails } from "../../domain/value-objects/contact-details.js";
 import type { Company } from "../../domain/entities/company.js";
 import { AccountAccessOpener, type AccessOpening } from "../services/account-access-opener.js";
+import { FormerHolderNotice } from "../services/former-holder-notice.js";
 import { ChangeHolderEmailCommand } from "./change-holder-email.command.js";
 
 /** Les issues du geste : rien à faire (même compte), ou détention transférée. */
@@ -60,8 +61,10 @@ const UNCHANGED: HolderEmailChanged = { outcome: "unchanged", mailAccepted: fals
  * 3. **Une transaction** : rétrograder l'ancien, promouvoir la cible, la fiche
  *    (sous la révision lue), le fait. Si elle échoue, la cible reste
  *    gestionnaire — un état sûr, que le même geste achève.
- * 4. **L'e-mail en dernier**, après la validation : il n'annonce rien qui n'a
- *    pas eu lieu.
+ * 4. **Les e-mails en dernier**, après la validation : ils n'annoncent rien
+ *    qui n'a pas eu lieu. L'accès à la nouvelle adresse, puis l'avis à
+ *    l'ancien détenteur — seulement si CE geste a transféré (une détention
+ *    déjà passée n'en renvoie pas). Un échec de l'avis ne défait rien.
  *
  * `@hors-transaction` l'ouverture d'accès passe par le fournisseur d'identité
  * et l'e-mail par le bloc `mail`.
@@ -79,6 +82,7 @@ export class ChangeHolderEmailHandler implements ICommandHandler<
     private readonly events: DomainEventPublisher,
     private readonly uow: UnitOfWork,
     private readonly intents: OncePerIntent,
+    private readonly formerHolder: FormerHolderNotice,
   ) {}
 
   execute(command: ChangeHolderEmailCommand): Promise<HolderEmailChanged> {
@@ -115,25 +119,60 @@ export class ChangeHolderEmailHandler implements ICommandHandler<
     company.ensureReadAt(command.expectedRevision);
 
     const opened = await this.openTargetAccess(command, company, contact);
-    await this.uow.run(async () => {
+    const transferred = await this.commitTransfer(command, company, owner.userId, {
+      formerContact,
+      contact,
+      targetUserId: opened.userId,
+    });
+    const mailAccepted = await opened.announce();
+    if (transferred) {
+      await this.formerHolder.notify({
+        companyId: command.companyId,
+        companyName: company.displayName(),
+        formerHolderUserId: owner.userId,
+        newHolderEmail: contact.email.value,
+        intentKey: command.intentKey,
+      });
+    }
+    return { outcome: "transferred", mailAccepted };
+  }
+
+  /**
+   * La transaction : rétrograder, promouvoir, la fiche, le fait. Rend `false`
+   * quand la détention était déjà passée (rejeu après un échec plus loin) —
+   * rien n'est réécrit, et l'avis à l'ancien détenteur ne repart pas.
+   */
+  private commitTransfer(
+    command: ChangeHolderEmailCommand,
+    company: Company,
+    formerUserId: string,
+    holders: {
+      readonly formerContact: ContactDetails | null;
+      readonly contact: ContactDetails;
+      readonly targetUserId: string;
+    },
+  ): Promise<boolean> {
+    return this.uow.run(async () => {
       const outcome = await this.ownership.transferOwnership(
         command.companyId,
-        owner.userId,
-        opened.userId,
+        formerUserId,
+        holders.targetUserId,
       );
       if (outcome === "already_done") {
-        return;
+        return false;
       }
       await this.companies.save(company);
       await this.events.publishTraced(
         new CompanyOwnershipTransferredEvent(
           companyNamed(command.companyId, company),
-          formerContact === null ? { id: owner.userId } : contactRef(owner.userId, formerContact),
-          contactRef(opened.userId, contact),
+          holders.formerContact === null
+            ? { id: formerUserId }
+            : contactRef(formerUserId, holders.formerContact),
+          contactRef(holders.targetUserId, holders.contact),
         ),
       );
+      return true;
     });
-    return { outcome: "transferred", mailAccepted: await opened.announce() };
   }
 
   /** L'ouverture d'accès existante, en gestionnaire : la promotion vient ensuite. */

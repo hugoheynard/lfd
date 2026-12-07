@@ -90,6 +90,7 @@ export const CUSTOMER_CASE_TABLES: Pick<
   | "customer.sub-account-gesture"
   | "customer.access-opened"
   | "customer.company-attached"
+  | "customer.holder-transferred"
   | "customer.login-method-linked"
   | "customer.password-reset"
   | "customer.marketing-confirm"
@@ -256,6 +257,11 @@ export const CUSTOMER_CASE_TABLES: Pick<
   },
   "customer.company-attached": greetingTable(
     "customer.company-attached",
+    (data) => data.firstName,
+    (data) => ({ ...data, firstName: "" }),
+  ),
+  "customer.holder-transferred": greetingTable(
+    "customer.holder-transferred",
     (data) => data.firstName,
     (data) => ({ ...data, firstName: "" }),
   ),

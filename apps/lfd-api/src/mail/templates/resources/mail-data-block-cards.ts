@@ -124,6 +124,7 @@ export const MAIL_DATA_BLOCK_CARDS: { readonly [K in keyof B2bMails]: MailDataBl
   },
   "customer.access-opened": {},
   "customer.company-attached": {},
+  "customer.holder-transferred": {},
   "customer.login-method-linked": {},
   "customer.password-reset": {},
   "customer.marketing-confirm": {},

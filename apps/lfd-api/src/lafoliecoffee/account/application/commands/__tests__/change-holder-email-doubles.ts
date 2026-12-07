@@ -1,3 +1,7 @@
+import {
+  OpenableUnitOfWork,
+  RecordingMail,
+} from "../../../../../mail/channels/requests/__tests__/recording-mail.js";
 import { RecordingPublisher } from "../../../../../platform/events/__tests__/recording-publisher.js";
 import { UnitOfWork } from "../../../../../platform/database/unit-of-work.js";
 import { inMemoryIntents } from "../../../../../platform/intent/__tests__/in-memory-gesture-intent.ledger.js";
@@ -12,8 +16,11 @@ import {
   type OwnershipTransferOutcome,
 } from "../../../domain/ports/company-ownership-transfer.js";
 import { CompanyRepository, type KbisLocation } from "../../../domain/ports/company.repository.js";
+import { UserMailboxReader } from "../../../domain/ports/user-mailbox.reader.js";
+import type { UserProfileRecord } from "../../../domain/ports/user-profile.repository.js";
 import { ContactDetails } from "../../../domain/value-objects/contact-details.js";
 import { AccountAccessOpener, type AccessOpening } from "../../services/account-access-opener.js";
+import { FormerHolderNotice } from "../../services/former-holder-notice.js";
 import type { AccessToGrant } from "../../services/grant-account-access.service.js";
 import { ChangeHolderEmailHandler } from "../change-holder-email.handler.js";
 
@@ -194,6 +201,24 @@ export class MarkedUnitOfWork extends UnitOfWork {
   }
 }
 
+/** Le compte de l'ancien détenteur, tel que son profil le rend. */
+export const FORMER_MAILBOX: UserProfileRecord = {
+  userId: "user_former",
+  firstName: "Christophe",
+  lastName: "Dumont",
+  email: "dumont.c@ccas.fr",
+  phone: "",
+};
+
+export class Mailboxes extends UserMailboxReader {
+  constructor(private readonly record: UserProfileRecord | null) {
+    super();
+  }
+  findById(userId: string): Promise<UserProfileRecord | null> {
+    return Promise.resolve(this.record?.userId === userId ? this.record : null);
+  }
+}
+
 export interface Setup {
   readonly owner?: KnownAccount | null;
   readonly target?: KnownAccount | null;
@@ -201,6 +226,8 @@ export interface Setup {
   readonly access?: string | Error;
   readonly transfer?: OwnershipTransferOutcome | Error;
   readonly saveFails?: Error;
+  readonly formerMailbox?: UserProfileRecord | null;
+  readonly noticeFails?: Error;
 }
 
 export function build(setup: Setup = {}) {
@@ -213,6 +240,10 @@ export function build(setup: Setup = {}) {
   const access = new Access(calls, setup.access ?? "user_target");
   const transfer = new Transfer(calls, setup.transfer ?? "done");
   const events = new RecordingPublisher();
+  // Une unité de travail à part : l'avis ne s'écrit pas dans celle du transfert.
+  const noticeWork = new OpenableUnitOfWork();
+  const mail = new RecordingMail(noticeWork);
+  mail.failWith = setup.noticeFails ?? null;
   const handler = new ChangeHolderEmailHandler(
     companies,
     new Members(setup.owner === undefined ? OWNER : setup.owner, setup.target ?? null),
@@ -221,6 +252,11 @@ export function build(setup: Setup = {}) {
     events,
     new MarkedUnitOfWork(calls),
     inMemoryIntents(),
+    new FormerHolderNotice(
+      new Mailboxes(setup.formerMailbox === undefined ? FORMER_MAILBOX : setup.formerMailbox),
+      mail,
+      noticeWork,
+    ),
   );
-  return { handler, calls, companies, access, transfer, events };
+  return { handler, calls, companies, access, transfer, events, mail };
 }

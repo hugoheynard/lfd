@@ -36,6 +36,20 @@ export const ACCOUNT_MAILS_IT: AccountMailsCopy = {
       "nulla di nuovo da creare.",
     footer: "Non si aspettava questo collegamento? Risponda a questa e-mail, lo rimuoveremo.",
   },
+  "customer.holder-transferred": {
+    kicker: "Titolarità trasferita",
+    subject: "La titolarità dello spazio {company} è cambiata",
+    title: "Buongiorno, {firstName}",
+    titleWithoutName: "Buongiorno",
+    transferred:
+      "La titolarità dello spazio professionale {company} è passata all'indirizzo {email}, " +
+      "su richiesta rivolta al team La Folie Coffee.",
+    stillManager:
+      "Lei resta gestore di questo spazio: vi accede come prima, con le sue credenziali abituali.",
+    footer:
+      "Questo cambiamento non era voluto? Risponda a questa e-mail o contatti La Folie Coffee: " +
+      "verificheremo insieme cosa è successo.",
+  },
   "customer.login-method-linked": {
     kicker: "Accesso aggiunto",
     subject: "Un accesso {method} è stato aggiunto al suo account",

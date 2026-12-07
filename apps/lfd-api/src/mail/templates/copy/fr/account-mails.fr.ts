@@ -40,6 +40,21 @@ export const ACCOUNT_MAILS_FR: AccountMailsCopy = {
       "rien de nouveau à créer.",
     footer: "Vous n'attendiez pas ce rattachement ? Répondez à cet e-mail, nous le retirerons.",
   },
+  "customer.holder-transferred": {
+    kicker: "Détention transférée",
+    subject: "La détention de l'espace {company} a changé",
+    title: "Bonjour, {firstName}",
+    titleWithoutName: "Bonjour",
+    transferred:
+      "La détention de l'espace professionnel {company} est passée à l'adresse {email}, " +
+      "à la demande faite à l'équipe La Folie Coffee.",
+    stillManager:
+      "Vous restez gestionnaire de cet espace : vous y entrez comme avant, avec vos " +
+      "identifiants habituels.",
+    footer:
+      "Ce changement n'est pas voulu ? Répondez à cet e-mail ou contactez La Folie Coffee : " +
+      "nous regarderons ensemble ce qui s'est passé.",
+  },
   "customer.login-method-linked": {
     kicker: "Connexion ajoutée",
     subject: "Une connexion {method} a été ajoutée à votre compte",

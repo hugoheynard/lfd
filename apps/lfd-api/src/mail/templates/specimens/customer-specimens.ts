@@ -32,6 +32,7 @@ export const CUSTOMER_SPECIMENS: Pick<
   | "customer.sub-account-gesture"
   | "customer.access-opened"
   | "customer.company-attached"
+  | "customer.holder-transferred"
   | "customer.login-method-linked"
   | "customer.password-reset"
   | "customer.marketing-confirm"
@@ -141,6 +142,14 @@ export const CUSTOMER_SPECIMENS: Pick<
   "customer.company-attached": {
     family: "account",
     data: () => ({ firstName: SPECIMEN_MARK, companyName: COMPANY }),
+  },
+  "customer.holder-transferred": {
+    family: "account",
+    data: () => ({
+      firstName: SPECIMEN_MARK,
+      companyName: COMPANY,
+      newHolderEmail: "exemple@exemple.invalid",
+    }),
   },
   "customer.login-method-linked": {
     family: "account",

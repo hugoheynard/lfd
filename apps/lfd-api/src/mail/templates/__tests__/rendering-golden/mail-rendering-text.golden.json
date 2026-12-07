@@ -253,6 +253,14 @@
       "textSha256": "6908ca085f332b51edddbe188bf42c1a02ff51121280a26d8e0ee2649d99a76b"
     }
   },
+  "customer.holder-transferred": {
+    "named": {
+      "textSha256": "a74bb3a347575cc11fa621a6580c0cbe9dedcd7b56f13289b326f523254908a5"
+    },
+    "anonymous": {
+      "textSha256": "cbce55f2f7ec027f656d2d30a397066593878487386e48cd68b50d91107c1fef"
+    }
+  },
   "customer.order-placed-with-your-email": {
     "named": {
       "textSha256": "0c562f7d75a58da31c3e4ca2cdabec81d95c073760e2babe2d913638e9cd9c14"

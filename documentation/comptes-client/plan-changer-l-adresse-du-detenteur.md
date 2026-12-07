@@ -112,11 +112,12 @@ vérifié le 2026-12-07) — aucun droit neuf, aucune migration de droits.
    (son rôle suit : `admin`), et le fait `company.ownership_transferred`, sans
    adresse en clair.
 4. **Après la validation** : l'e-mail du compte cible (étape 2), et un avis à
-   l'**ancien** détenteur s'il est déjà entré (`users.status = 'active'` avec un
-   `sub` — le marqueur canonique d'une première entrée,
-   `unknown-subject-admission.ts` l. 70-72 ; ni `accepted_at` ni
-   `first_login_at`, qui ont été remplis par migration et mentent sur les
-   comptes anciens).
+   l'**ancien** détenteur (`customer.holder-transferred`) dès que son compte
+   a une adresse, entré ou non : c'est l'adresse lue sur son **compte**
+   (`users.email`), pas sur la fiche, qui peut diverger. L'avis part dans sa
+   propre unité de travail, après celle du transfert ; un échec est journalisé
+   et ne défait pas le transfert. Il ne part que si CE geste a transféré
+   (ni `unchanged`, ni `already_done`).
 
 L'ancien détenteur reste **gestionnaire** de la société (**Q2**). Le staff le
 retire ensuite par le geste existant s'il le faut.
@@ -196,7 +197,12 @@ gestionnaire.
 ## 5. Lots
 
 1. **L1** — refus de 3.1 dans l'agrégat, comparaison sur la forme normalisée
-   (une casse ou un blanc ne sont pas un changement). **Le front d'abord** :
+   (une casse ou un blanc ne sont pas un changement), **à l'adresse du compte
+   `owner`** et non à la colonne de la fiche : depuis L4 le formulaire est
+   pré-rempli avec l'adresse du compte, et une fiche divergente prendrait
+   sinon un 409 sans que rien n'ait changé. Front bâti (2026-12-07,
+   `cea4c5221`) ; **reste à faire : le refus côté API**, dans un déploiement
+   postérieur au front. **Le front d'abord** :
    l'e-mail passe en lecture seule dans les deux formulaires (back-office et
    espace client), déployé AVANT le refus côté API — un front en ligne qui
    renvoie l'e-mail ne doit pas prendre un 409. Message de 3.4.
@@ -210,9 +216,24 @@ gestionnaire.
    « Changer l'adresse du détenteur » ouvre un dialogue (adresse, puis
    confirmation qui nomme l'ancienne et la nouvelle adresse et ce qui partira
    à la nouvelle). Refus du serveur dans le dialogue.
-4. **L3** — avis à l'ancien détenteur (modèle neuf dans `mail`).
-5. **L4** — 3.3 selon Q4.
-6. **L5** — requête de recensement 3.5 dans le runbook, puis le CCAS à l'écran.
+4. **L3** — avis à l'ancien détenteur (modèle neuf dans `mail`) — bâti (2026-12-07).
+5. **L4** — 3.3 selon Q4, en trois déploiements :
+   - **basculer les lectures** — bâti (2026-12-07) : la fiche
+     staff (contact principal, carte détenteur, liste), `GET /me`, la fiche
+     commerciale, « Accès clients » et le destinataire du mandat lisent
+     `users.email` du membre `owner` dans leur requête
+     (`account/infrastructure/holder-email.projection.ts`), la fiche à défaut
+     de détenteur rattaché. Restent sur la colonne, à dessein : les
+     avertissements (`hasHolder`, une présence), le suivi commercial (une
+     présence), les comptes comptoir (sans membres), la réhydratation de
+     l'agrégat ;
+   - **reste à faire — cesser d'écrire** `companies.contact_email` pour le
+     détenteur (les gestes qui la posent : déclaration, `attachHolder`,
+     `transferHolder`, `changePrimaryContact`), une fois la bascule en ligne ;
+   - **reste à faire — resserrer** : déprécier la colonne (migration
+     additive d'abord, suppression dans un déploiement à part).
+6. **L5** — requête de recensement 3.5 dans le runbook, puis le CCAS à l'écran —
+   fait (2026-12-07, `f1a327fc2` ; CCAS transféré à l'écran le même jour).
 
 Aucune migration de schéma pour L1 à L3. L4 en porte une si Q4 choisit la
 lecture sur le compte.

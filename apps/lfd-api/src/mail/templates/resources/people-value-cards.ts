@@ -105,6 +105,7 @@ export const PEOPLE_VALUE_CARDS: Pick<
       "customer.mandate-to-sign": SAME_SENSE,
       "customer.access-opened": SAME_SENSE,
       "customer.company-attached": SAME_SENSE,
+      "customer.holder-transferred": SAME_SENSE,
       "staff.account-alert": SAME_SENSE,
     },
   },
@@ -118,6 +119,14 @@ export const PEOPLE_VALUE_CARDS: Pick<
     label: "Adresse e-mail du destinataire",
     description: "L'adresse avec laquelle la personne se connecte par code.",
     example: "exemple@exemple.invalid",
+    senses: {
+      "customer.access-opened": SAME_SENSE,
+      "customer.holder-transferred": {
+        label: "Adresse du nouveau détenteur",
+        description: "L'adresse à laquelle la détention de l'espace est passée.",
+        example: "exemple@exemple.invalid",
+      },
+    },
   },
   figures: {
     label: "Chiffres du plan",
@@ -133,6 +142,7 @@ export const PEOPLE_VALUE_CARDS: Pick<
       "customer.order-placed-with-your-email": RECIPIENT,
       "customer.access-opened": RECIPIENT,
       "customer.company-attached": RECIPIENT,
+      "customer.holder-transferred": RECIPIENT,
       "customer.login-method-linked": RECIPIENT,
       "staff.invited": RECIPIENT,
       "staff.password-reset": RECIPIENT,

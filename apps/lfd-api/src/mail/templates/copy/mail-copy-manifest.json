@@ -1568,6 +1568,57 @@
         "fr": "Vous n'attendiez pas ce rattachement ? Répondez à cet e-mail, nous le retirerons."
       }
     },
+    "customer.holder-transferred": {
+      "kicker": {
+        "variables": [],
+        "required": [],
+        "fr": "Détention transférée"
+      },
+      "subject": {
+        "variables": [
+          "company"
+        ],
+        "required": [
+          "company"
+        ],
+        "fr": "La détention de l'espace {company} a changé"
+      },
+      "title": {
+        "variables": [
+          "firstName"
+        ],
+        "required": [
+          "firstName"
+        ],
+        "fr": "Bonjour, {firstName}"
+      },
+      "titleWithoutName": {
+        "variables": [],
+        "required": [],
+        "fr": "Bonjour"
+      },
+      "transferred": {
+        "variables": [
+          "company",
+          "email"
+        ],
+        "required": [
+          "company",
+          "email"
+        ],
+        "fr": "La détention de l'espace professionnel {company} est passée à l'adresse {email}, à la demande faite à l'équipe La Folie Coffee."
+      },
+      "stillManager": {
+        "variables": [],
+        "required": [],
+        "fr": "Vous restez gestionnaire de cet espace : vous y entrez comme avant, avec vos identifiants habituels."
+      },
+      "footer": {
+        "variables": [],
+        "required": [],
+        "fr": "Ce changement n'est pas voulu ? Répondez à cet e-mail ou contactez La Folie Coffee : nous regarderons ensemble ce qui s'est passé."
+      }
+    },
     "customer.login-method-linked": {
       "kicker": {
         "variables": [],

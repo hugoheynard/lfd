@@ -36,6 +36,20 @@ export const ACCOUNT_MAILS_EN: AccountMailsCopy = {
       "nothing new to create.",
     footer: "Not expecting this link? Reply to this email and we will remove it.",
   },
+  "customer.holder-transferred": {
+    kicker: "Ownership transferred",
+    subject: "The ownership of the {company} space has changed",
+    title: "Hello, {firstName}",
+    titleWithoutName: "Hello",
+    transferred:
+      "The ownership of the {company} business space has passed to {email}, " +
+      "at the request made to the La Folie Coffee team.",
+    stillManager:
+      "You remain a manager of this space: you sign in as before, with your usual details.",
+    footer:
+      "Was this change not intended? Reply to this email or contact La Folie Coffee: " +
+      "we will look into it with you.",
+  },
   "customer.login-method-linked": {
     kicker: "Sign-in method added",
     subject: "A {method} sign-in has been added to your account",

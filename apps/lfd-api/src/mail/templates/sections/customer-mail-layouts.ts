@@ -51,6 +51,7 @@ export const CUSTOMER_MAIL_LAYOUTS: Readonly<
     | "customer.mandate-to-sign"
     | "customer.access-opened"
     | "customer.company-attached"
+    | "customer.holder-transferred"
     | "customer.login-method-linked"
     | "customer.password-reset"
     | "customer.marketing-confirm"
@@ -236,6 +237,15 @@ export const CUSTOMER_MAIL_LAYOUTS: Readonly<
     sections: [
       { id: "title", texts: NAMED_TITLE },
       { id: "body", texts: texts("attached", "nothingToCreate") },
+      { id: "footer", texts: texts("footer") },
+    ],
+  },
+  "customer.holder-transferred": {
+    subject: SUBJECT,
+    header: KICKER,
+    sections: [
+      { id: "title", texts: NAMED_TITLE },
+      { id: "body", texts: texts("transferred", "stillManager") },
       { id: "footer", texts: texts("footer") },
     ],
   },

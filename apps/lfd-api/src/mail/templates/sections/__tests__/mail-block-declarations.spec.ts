@@ -31,8 +31,8 @@ function brandOf(html: string): string | null {
 const MAILS = mailKeys();
 
 describe("les déclarations de l'éditeur par blocs (S4a)", () => {
-  it("couvrent les 43 e-mails du registre", () => {
-    expect(MAILS).toHaveLength(43);
+  it("couvrent les 44 e-mails du registre", () => {
+    expect(MAILS).toHaveLength(44);
     expect(new Set(MAILS)).toEqual(new Set(Object.keys(MAIL_LAYOUTS)));
   });
 
@@ -46,10 +46,10 @@ describe("les déclarations de l'éditeur par blocs (S4a)", () => {
     expect([...mailBlockDeclarationOf(mail).locales]).toEqual(expected);
   });
 
-  it("24 e-mails partent en français seul", () => {
+  it("25 e-mails partent en français seul", () => {
     const frenchOnly = MAILS.filter((mail) => mailBlockDeclarationOf(mail).locales.length === 1);
 
-    expect(frenchOnly).toHaveLength(24);
+    expect(frenchOnly).toHaveLength(25);
   });
 
   it.each(MAILS)("%s : sa charte est celle de la coquille qui le rend", (mail) => {

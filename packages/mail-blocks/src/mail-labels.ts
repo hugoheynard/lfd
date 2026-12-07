@@ -137,6 +137,11 @@ const MAIL_LABELS: Readonly<Record<string, MailLabel>> = {
     recipient: "Le client",
     moment: "quand une société de plus apparaît dans son espace",
   },
+  "customer.holder-transferred": {
+    title: "Détention de l’espace transférée",
+    recipient: "L’ancien détenteur",
+    moment: "quand l’équipe confie la détention de son espace à une autre adresse",
+  },
   "customer.login-method-linked": {
     title: "Méthode de connexion ajoutée",
     recipient: "Le client",
