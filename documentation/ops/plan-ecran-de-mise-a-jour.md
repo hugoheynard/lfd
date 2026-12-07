@@ -64,7 +64,7 @@ sequenceDiagram
 
 ### 2.2 La décision, pure et testée
 
-`container/availability.ts`, sous `container/__tests__/` comme `edge-guard.ts` :
+Une fonction pure à ajouter à côté de `edge-guard.ts` (dans `apps/lfd-api/container/`), testée comme lui :
 
 ```
 availabilityOf({ now, deployedAt, running, internal })
