@@ -5,6 +5,16 @@
   padding: var(--fold-space-lg);
 }
 
+/* Sous l'e-mail figé du détenteur : pourquoi, et le geste qui le change. */
+.email-note {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--fold-space-xs);
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+}
+
 .foot {
   display: flex;
   justify-content: flex-end;

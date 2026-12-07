@@ -139,6 +139,11 @@ export interface AccountCopy {
   readonly contactEditTitle: string;
   /** Le détenteur sur la fiche de la société n'est PAS l'adresse de connexion, et on le dit. */
   readonly contactEditHolderSubtitle: string;
+  /**
+   * Sous l'e-mail du détenteur, en lecture seule : cette adresse est sa connexion,
+   * et la changer transfère la détention — un geste de l'équipe, pas de l'espace.
+   */
+  readonly contactEditHolderEmailNote: string;
   readonly contactEditSubtitle: string;
   readonly contactEditFailed: string;
   /** Le retrait d'un contact, confirmé en place (`fold-inline-confirm`). */

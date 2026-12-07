@@ -5,3 +5,10 @@
   min-height: 0;
   height: 100%;
 }
+
+/* Sous l'e-mail figé du détenteur : à qui demander le changement. */
+.email-note {
+  margin: 0;
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+}

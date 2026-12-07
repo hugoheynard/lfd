@@ -9236,6 +9236,13 @@
           "variables": []
         },
         {
+          "key": "account.contactEditHolderEmailNote",
+          "fr": "C’est l’adresse de connexion du détenteur : il la change lui-même dans « Mes informations ».",
+          "en": "This is the holder’s sign-in address: they change it themselves in “My details”.",
+          "it": "È l’indirizzo di accesso del titolare: lo cambia lui stesso in «I miei dati personali».",
+          "variables": []
+        },
+        {
           "key": "account.contactEditSubtitle",
           "fr": "Ses coordonnées, et ce qu’il fait pour la société.",
           "en": "Their details, and what they do for the company.",

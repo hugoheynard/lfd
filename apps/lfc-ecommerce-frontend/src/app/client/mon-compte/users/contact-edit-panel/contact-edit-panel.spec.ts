@@ -123,6 +123,15 @@ describe('ContactEditPanel', () => {
       expect(el().querySelector('fold-listbox')).toBeNull();
     });
 
+    it('fige l’e-mail, laisse le reste éditable, et dit à qui demander le changement', () => {
+      expect(fields().emailReadOnly()).toBe(true);
+      expect(fields().readOnly()).toBe(false);
+      expect(el().querySelector<HTMLInputElement>('input[type="email"]')?.readOnly).toBe(true);
+      expect(el().querySelector('.email-note')?.textContent).toContain(
+        FR.account.contactEditHolderEmailNote,
+      );
+    });
+
     it('préremplit les coordonnées que la fiche montrait', () => {
       expect(fields().value()).toEqual({
         firstName: 'Hugo',
@@ -172,6 +181,11 @@ describe('ContactEditPanel', () => {
   describe('un contact du carnet', () => {
     beforeEach(() => {
       fixture = boot(AS_CONTACT);
+    });
+
+    it('garde son e-mail éditable, sans la note du détenteur', () => {
+      expect(fields().emailReadOnly()).toBe(false);
+      expect(el().querySelector('.email-note')).toBeNull();
     });
 
     it('se titre « contact », préremplit le rôle et le propose', () => {

@@ -2,6 +2,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import type { DeferredTerm, DeliveryAddressView, FulfillmentPreferenceView } from '@lfd/contracts';
 import { isCompanyIdentityOpenable, type CompanyIdentityDraft } from '@lfd/b2b-ui/company';
 
+import { CHANGE_HOLDER_EMAIL } from '../panels/contact-panel/contact-panel';
 import type { InitialBillingMode } from '../facturation/initial-billing-mode';
 import type { HolderChoice } from '../holder-picker/holder-picker';
 import { FicheClientActions } from './fiche-client.actions';
@@ -267,7 +268,14 @@ export class FicheClientFacade {
 
   /** Le panneau d'un interlocuteur existant (`null` = le détenteur). */
   editContact(contactId: string | null): void {
-    this.afterPanel((company) => this.panels.openContact(company, contactId, false));
+    this.afterPanel(async (company) => {
+      const closed = await this.panels.openContact(company, contactId, false);
+      // L'e-mail du détenteur est figé dans le panneau : son bouton y ferme
+      // en demandant le transfert, le même geste que celui de la carte.
+      if (closed === CHANGE_HOLDER_EMAIL) {
+        await this.panels.openHolderTransfer(company);
+      }
+    });
   }
 
   /** Change l'adresse du détenteur (transfert de détention), puis relit la fiche. */

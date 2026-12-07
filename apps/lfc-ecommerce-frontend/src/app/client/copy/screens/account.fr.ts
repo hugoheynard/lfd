@@ -124,6 +124,8 @@ export const ACCOUNT_FR: AccountCopy = {
   contactEditTitle: 'Modifier le contact',
   contactEditHolderSubtitle:
     'Les coordonnées du détenteur sur la fiche de la société. Elles ne changent pas son adresse de connexion : celle-ci se change dans « Mes informations ».',
+  contactEditHolderEmailNote:
+    'C’est l’adresse de connexion du détenteur : il la change lui-même dans « Mes informations ».',
   contactEditSubtitle: 'Ses coordonnées, et ce qu’il fait pour la société.',
   contactEditFailed: 'Le contact n’a pas été enregistré.',
   contactRemove: 'Supprimer',

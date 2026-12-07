@@ -124,6 +124,8 @@ export const ACCOUNT_IT: AccountCopy = {
   contactEditTitle: 'Modificare il contatto',
   contactEditHolderSubtitle:
     'I recapiti del titolare sulla scheda della società. Non cambiano il suo indirizzo di accesso: quello si cambia in «I miei dati personali».',
+  contactEditHolderEmailNote:
+    'È l’indirizzo di accesso del titolare: lo cambia lui stesso in «I miei dati personali».',
   contactEditSubtitle: 'I suoi recapiti, e che cosa fa per la società.',
   contactEditFailed: 'Il contatto non è stato registrato.',
   contactRemove: 'Eliminare',

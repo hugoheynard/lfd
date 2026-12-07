@@ -41,6 +41,15 @@ export class ContactFields {
   readonly readOnly = input(false);
 
   /**
+   * L'e-mail seul en lecture seule, le reste éditable — pour le **détenteur** :
+   * son adresse est son adresse de connexion, et la changer transfère la
+   * détention, ce n'est pas une correction de texte. L'écran hôte dit sous le
+   * champ comment la changer, par le contenu projeté `[emailNote]`. Le brouillon
+   * garde l'adresse lue : la charge envoyée la porte inchangée.
+   */
+  readonly emailReadOnly = input(false);
+
+  /**
    * Les mots du fragment, options de rôle comprises. Le défaut est le français
    * d'avant l'entrée : le back-office ne passe rien ; l'app cliente passe sa langue.
    */

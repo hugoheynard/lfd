@@ -25,8 +25,15 @@
     (valueChange)="draft.set($event)"
     [withRole]="!isHolder()"
     [readOnly]="readOnly()"
+    [emailReadOnly]="isHolder()"
     [labels]="t().account.contactFields"
-  />
+  >
+    <!-- L'adresse du détenteur est sa connexion : la changer transfère la
+         détention, un geste de l'équipe — pas de libre-service ici. -->
+    @if (isHolder() && !readOnly()) {
+      <p emailNote class="email-note">{{ t().account.contactEditHolderEmailNote }}</p>
+    }
+  </lfd-contact-fields>
 
   <!-- SUPPRIMER vit ici, jamais en ligne dans une liste (règle « Saisir »). -->
   @if (canRemove()) {

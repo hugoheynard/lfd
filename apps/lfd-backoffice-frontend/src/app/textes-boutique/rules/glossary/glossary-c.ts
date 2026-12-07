@@ -82,6 +82,7 @@ export const GLOSSARY_C: Readonly<Record<string, string>> = {
   conflict: 'Conflit — rechargé',
   contact: 'Nous contacter',
   contactEditFailed: 'Contact non enregistré',
+  contactEditHolderEmailNote: 'Modifier le détenteur — note sous l’e-mail',
   contactEditHolderSubtitle: 'Modifier le détenteur — sous-titre',
   contactEditHolderTitle: 'Modifier le détenteur — titre',
   contactEditSubtitle: 'Modifier le contact — sous-titre',

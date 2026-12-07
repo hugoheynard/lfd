@@ -4,12 +4,15 @@
 <fold-input
   type="email"
   required
-  [readOnly]="readOnly()"
+  [readOnly]="readOnly() || emailReadOnly()"
   [label]="labels().email"
   [hint]="labels().emailHint"
   [value]="value().email"
   (valueChange)="setEmail($event)"
 />
+<!-- Ce que l'écran hôte dit sous un e-mail figé : le geste qui le change, ou à
+     qui le demander. -->
+<ng-content select="[emailNote]" />
 
 @if (withRole()) {
   <fold-listbox

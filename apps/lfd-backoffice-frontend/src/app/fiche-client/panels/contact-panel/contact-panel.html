@@ -10,7 +10,31 @@
       saisie n'a pas été enregistrée.
     </fold-callout>
   }
-  <lfd-contact-fields [value]="draft()" (valueChange)="draft.set($event)" [withRole]="withRole()" />
+  <lfd-contact-fields
+    [value]="draft()"
+    (valueChange)="draft.set($event)"
+    [withRole]="withRole()"
+    [emailReadOnly]="isHolder()"
+  >
+    @if (isHolder()) {
+      <div emailNote class="email-note">
+        <span
+          >L'adresse du détenteur est son adresse de connexion : la changer transfère la
+          détention.</span
+        >
+        <button
+          foldButton
+          type="button"
+          emphasis="soft"
+          size="sm"
+          icon="mail"
+          (click)="changeHolderEmail()"
+        >
+          Changer l'adresse du détenteur
+        </button>
+      </div>
+    }
+  </lfd-contact-fields>
 </div>
 
 <footer class="foot">

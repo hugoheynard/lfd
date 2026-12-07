@@ -27,6 +27,12 @@ import { isStaleSheet } from '../../../comptes-clients/sheet-revision';
 import { NotifyService } from '../../../notify.service';
 import { GestureIntents } from '../../../shared/gesture-intents';
 
+/**
+ * La fermeture qui demande « Changer l'adresse du détenteur » : l'e-mail du
+ * détenteur est figé ici, et la fiche enchaîne sur le transfert de détention.
+ */
+export const CHANGE_HOLDER_EMAIL = 'change-holder-email';
+
 /** Le sujet de l'intention : un seul ajout par panneau ouvert. */
 const ADD_CONTACT_INTENT = 'add-contact';
 
@@ -102,6 +108,13 @@ export class AdminContactPanel {
     return target.contactId === null ? 'Nouveau contact' : 'Modifier le contact';
   });
 
+  /**
+   * L'e-mail du détenteur est son adresse de connexion : il se lit ici, et se
+   * change par le transfert de détention. Les autres champs restent éditables,
+   * et la charge envoyée porte l'adresse inchangée.
+   */
+  protected readonly isHolder = computed(() => this.data().target.kind === 'primary');
+
   /** Le détenteur n'a pas de rôle à choisir : le sien est constaté. */
   protected readonly withRole = computed(() => this.data().target.kind === 'additional');
 
@@ -164,6 +177,11 @@ export class AdminContactPanel {
       return;
     }
     await this.service.updateContact(companyId, target.contactId, { ...payload, role });
+  }
+
+  /** Ferme sans rien écrire, en demandant à la fiche le transfert de détention. */
+  protected changeHolderEmail(): void {
+    this.ref.close(CHANGE_HOLDER_EMAIL);
   }
 
   protected cancel(): void {

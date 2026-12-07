@@ -4,7 +4,7 @@
 >
 > La base de la reformulation (plan [`plan-textes-de-la-boutique.md`](plan-textes-de-la-boutique.md), §7 bis). Il dit le texte **du code**. `∅` : la clé manque dans cette langue ; `_(vide)_` : elle y vaut la chaîne vide.
 
-## Sommaire — 2210 textes
+## Sommaire — 2211 textes
 
 Clés présentes dans une langue et absentes d'une autre : 0.
 
@@ -43,7 +43,7 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [Annuler une commande — Mes commandes et la page invité](#espace-ordercancel) | `orderCancel` | 57 |
 | [Payer par lien — la page publique /payer](#espace-paylink) | `payLink` | 24 |
 | [Fidélité](#espace-loyalty) | `loyalty` | 38 |
-| [Mon compte (factures comprises)](#espace-account) | `account` | 539 |
+| [Mon compte (factures comprises)](#espace-account) | `account` | 540 |
 | [Le compte pro — le dictionnaire général](#espace-pro) | `pro` | 8 |
 | [Le compte pro — l’écran](#espace-proaccount) | `proAccount` | 27 |
 | [Mes sites — la carte de chaque site, réglée par le compte principal](#espace-sitemenu) | `siteMenu` | 78 |
@@ -54,7 +54,7 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [Les cases des e-mails marketing, « Mes e-mails » et le pied de page](#espace-marketingconsent) | `marketingConsent` | 29 |
 | [Les documents légaux](#espace-legaldocument) | `legalDocument` | 14 |
 | [Le suivi des corrections d’accessibilité — sous la déclaration](#espace-accessibilityfollowup) | `accessibilityFollowUp` | 28 |
-| **Total** | | **2210** |
+| **Total** | | **2211** |
 
 ## Le parcours de commande
 
@@ -1565,7 +1565,7 @@ Source : `screens/loyalty.copy.ts` · 38 textes.
 
 ### Mon compte (factures comprises) — `account`
 
-Source : `screens/account.{fr,en,it}.ts · screens/account-invoices.copy.ts` · 539 textes.
+Source : `screens/account.{fr,en,it}.ts · screens/account-invoices.copy.ts` · 540 textes.
 
 | Clé | FR | EN | IT | Variables |
 | --- | --- | --- | --- | --- |
@@ -1651,6 +1651,7 @@ Source : `screens/account.{fr,en,it}.ts · screens/account-invoices.copy.ts` · 
 | `account.contactEditHolderTitle` | Modifier le détenteur | Edit the holder | Modificare il titolare |  |
 | `account.contactEditTitle` | Modifier le contact | Edit the contact | Modificare il contatto |  |
 | `account.contactEditHolderSubtitle` | Les coordonnées du détenteur sur la fiche de la société. Elles ne changent pas son adresse de connexion : celle-ci se change dans « Mes informations ». | The holder’s details on the company record. They do not change their sign-in address: that one is changed under “My details”. | I recapiti del titolare sulla scheda della società. Non cambiano il suo indirizzo di accesso: quello si cambia in «I miei dati personali». |  |
+| `account.contactEditHolderEmailNote` | C’est l’adresse de connexion du détenteur : il la change lui-même dans « Mes informations ». | This is the holder’s sign-in address: they change it themselves in “My details”. | È l’indirizzo di accesso del titolare: lo cambia lui stesso in «I miei dati personali». |  |
 | `account.contactEditSubtitle` | Ses coordonnées, et ce qu’il fait pour la société. | Their details, and what they do for the company. | I suoi recapiti, e che cosa fa per la società. |  |
 | `account.contactEditFailed` | Le contact n’a pas été enregistré. | The contact was not saved. | Il contatto non è stato registrato. |  |
 | `account.contactRemove` | Supprimer | Delete | Eliminare |  |

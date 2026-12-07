@@ -123,6 +123,8 @@ export const ACCOUNT_EN: AccountCopy = {
   contactEditTitle: 'Edit the contact',
   contactEditHolderSubtitle:
     'The holder’s details on the company record. They do not change their sign-in address: that one is changed under “My details”.',
+  contactEditHolderEmailNote:
+    'This is the holder’s sign-in address: they change it themselves in “My details”.',
   contactEditSubtitle: 'Their details, and what they do for the company.',
   contactEditFailed: 'The contact was not saved.',
   contactRemove: 'Delete',
