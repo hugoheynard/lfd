@@ -39,12 +39,20 @@ dans [`facture-carte-et-remboursements.md`](facture-carte-et-remboursements.md).
   admet des décimales (Q5).
 - **Une facture par (payeur légal, mandat effectif)**, émise à **23h55** (Paris).
 
-> 🔴 **L'émission automatique est coupée** (décidé par Hugo le 2026-12-01). Le
-> passage de 23h55 et son rattrapage horaire ne tentent rien tant que
-> `INVOICE_AUTOPILOT` ne vaut pas `on` (`off` par défaut, donc en production) :
-> une facture s'émet par le bouton du staff, la même commande. Le reste de ce
-> document décrit le passage tel qu'il tourne quand on le rallume ; les e2e
-> l'allument (`test/setup-env.ts`).
+> 🔴 **L'émission automatique est un réglage par entité émettrice, éteint par
+> défaut** (`entity_invoicing_settings` ; facture au bouton décidée par Hugo le
+> 2026-12-01, réglage demandé le 2026-12-06). Une entité sans ligne est
+> éteinte : le passage de 23h55 et son rattrapage horaire ne lui tentent rien,
+> et une facture s'émet par le bouton du staff, la même commande. Le staff qui
+> a `b2b_accounting:write` l'allume ou l'éteint par
+> `PUT /admin/accounting/legal-entities/:id/auto-invoicing` (faits
+> `legal_entity.auto_invoicing_enabled|disabled`) ; `GET
+/admin/accounting/auto-invoicing` dit l'état et la prochaine émission de
+> chaque entité. L'écran **Réglages › Comptabilité › Facturation automatique**
+> n'est pas encore bâti (lot A4 de `plan-emission-automatique-au-reglage.md`).
+> **Allumer ne rattrape pas le passé** : seules les clôtures dont l'émission
+> tombe après l'instant d'allumage partent toutes seules. Le reste de ce
+> document décrit le passage pour une entité allumée.
 
 ## Le cycle
 
@@ -207,8 +215,10 @@ branche dans l'automatisme des factures
 - **Le moment** : `PERIOD_INVOICE_TIME` = 23:55 la veille de la clôture ouvre
   l'émission ET le bouton (`PeriodNotYetInvoiceableError` avant). Le cron UTC tombe deux fois ; le
   handler décide sur l'heure de Paris. Le passage horaire du lot (`15 * * * *`)
-  garde la facture en tête, en rattrapage seulement. Une tentative par (entité,
-  clôture) dans `invoice_autopilot_run`. Ne dépend pas de « préparer le lot tout
+  garde la facture en tête, en rattrapage seulement. Seules les entités au
+  réglage allumé sont tentées, relu à chaque passage, et seulement pour les
+  clôtures dont l'émission tombe après l'allumage (`attemptableAfterEnabling`).
+  Une tentative par (entité, clôture) dans `invoice_autopilot_run`. Ne dépend pas de « préparer le lot tout
   seul ». L'émission refuse sous une entité qui n'est pas la seule
   (`NotTheInvoicingEntityError`).
 - **Jamais d'antidate** : `issued_on` = dernier jour du mois si l'émission a lieu

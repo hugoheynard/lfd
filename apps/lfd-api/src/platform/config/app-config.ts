@@ -26,7 +26,6 @@ import {
   optionalManagementCredentials,
   optionalMediaPublicBaseUrl,
   optionalPort,
-  optionalInvoiceAutopilot,
   optionalNetworkCallMode,
   optionalPurgeMode,
   optionalR2Storage,
@@ -104,7 +103,6 @@ export class AppConfig {
   private readonly outboxPurgeModeValue: PurgeMode;
   private readonly mailRequestPurgeModeValue: PurgeMode;
   private readonly networkCallModeValue: NetworkCallMode;
-  private readonly invoiceAutopilotValue: boolean;
   private readonly routePlannerEndpointValue: RoutePlannerEndpoint | null;
   private readonly diagnosticSecretValue: string | null;
   private readonly diagnosticBaseUrlValue: string | null;
@@ -151,7 +149,6 @@ export class AppConfig {
     this.outboxPurgeModeValue = optionalPurgeMode("OUTBOX_PURGE");
     this.mailRequestPurgeModeValue = optionalPurgeMode("MAIL_REQUEST_PURGE");
     this.networkCallModeValue = optionalNetworkCallMode();
-    this.invoiceAutopilotValue = optionalInvoiceAutopilot();
     this.revisionValue = optionalString("APP_REVISION") ?? "inconnue";
     this.production = (process.env["NODE_ENV"]?.trim() ?? "") === "production";
     this.routePlannerEndpointValue = resolveRoutePlannerEndpoint({
@@ -454,14 +451,6 @@ export class AppConfig {
    */
   networkCallMode(): NetworkCallMode {
     return this.networkCallModeValue;
-  }
-
-  /**
-   * L'émission automatique des factures — `INVOICE_AUTOPILOT`, `off` par
-   * défaut : la facture est un geste du staff (décidé par Hugo le 2026-12-01).
-   */
-  invoiceAutopilotEnabled(): boolean {
-    return this.invoiceAutopilotValue;
   }
 
   /** Le même cran pour le suivi des e-mails — `MAIL_REQUEST_PURGE`, `dry-run` par défaut. */

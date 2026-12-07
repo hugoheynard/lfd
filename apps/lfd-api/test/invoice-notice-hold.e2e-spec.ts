@@ -3,7 +3,8 @@
  * `documentation/comptabilite/prelevement/plan-page-procedure-de-prelevement.md`,
  * § 14 et 14.5).
  *
- * Ce que seul le vrai SQL prouve : interrupteur coupé, la retenue s'écrit
+ * Ce que seul le vrai SQL prouve : émission automatique éteinte (le défaut
+ * d'une entité, aucune ligne de réglage), la retenue s'écrit
  * avec la facture et l'abonné de l'émission n'envoie rien ; la table des
  * factures la lit ; « Envoyer aux clients » pose la demande sous l'écriture
  * et le mur des retenues non envoyées (`updateManyAndReturn`), publie son
@@ -19,7 +20,6 @@
 import type { SendMailArgs } from "@lfd/mailer";
 import type { MonthlyInvoicesView } from "@lfd/backoffice-contracts";
 
-import { InvoiceAutopilotSwitch } from "../src/lafoliecoffee/accounting/domain/ports/invoice-autopilot-switch.js";
 import { invoicingMomentOf } from "../src/lafoliecoffee/accounting/domain/services/invoicing-closures.js";
 import { StatementMonth } from "../src/lafoliecoffee/accounting/domain/value-objects/statement-month.js";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
@@ -53,9 +53,6 @@ const stubAdminVerifier = {
     Promise.resolve({ subject: "staff-e2e", scopes: [] }),
 };
 
-/** L'émission automatique coupée : émettre et envoyer sont deux gestes. */
-const manualSwitch = { enabled: (): boolean => false };
-
 type SentMail = SendMailArgs<B2bMails>;
 const sentMails: SentMail[] = [];
 const recordingMailer = {
@@ -76,7 +73,6 @@ beforeAll(async () => {
       { token: AdminTokenVerifier, value: stubAdminVerifier },
       { token: MAILER, value: recordingMailer },
       { token: Clock, value: clock },
-      { token: InvoiceAutopilotSwitch, value: manualSwitch },
     ],
   });
 });
@@ -182,7 +178,7 @@ function send(entityId: string, intent = freshIntent()) {
     .send({ legalEntityId: entityId, periodClosesAt: closesAt.toISOString() });
 }
 
-describe("Émettre, puis envoyer (§ 14) — interrupteur coupé", () => {
+describe("Émettre, puis envoyer (§ 14) — émission automatique éteinte", () => {
   it("la facture est émise retenue ; « Envoyer aux clients » la fait partir une fois", async () => {
     const id = await entity();
     const payerId = await payerWithOrder(id);
@@ -234,5 +230,31 @@ describe("Émettre, puis envoyer (§ 14) — interrupteur coupé", () => {
       .send({ legalEntityId: id, periodClosesAt: closesAt.toISOString() })
       .expect(400);
     await send(id).expect(409);
+  });
+});
+
+describe("Émettre, puis envoyer (§ 14) — émission automatique allumée pour l'entité", () => {
+  it("la facture part à son émission, sans retenue, même émise au bouton", async () => {
+    const id = await entity();
+    const payerId = await payerWithOrder(id);
+    await staff()
+      .put(`${ENTITIES}/${id}/auto-invoicing`)
+      .set(INTENT_KEY, freshIntent())
+      .send({ enabled: true })
+      .expect(204);
+
+    await staff()
+      .post(MONTHLY)
+      .send({ legalEntityId: id, periodClosesAt: closesAt.toISOString() })
+      .expect(200);
+    await ctx.drain();
+
+    const invoice = await ctx.prisma.invoice.findFirstOrThrow({
+      where: { payerCompanyId: payerId },
+    });
+    expect(await ctx.prisma.invoiceNoticeHold.count()).toBe(0);
+    expect(invoiceMails().map((mail) => mail.idempotencyKey ?? "")).toEqual([
+      expect.stringMatching(new RegExp(`^invoice\\.notice:${invoice.id}:`, "u")),
+    ]);
   });
 });

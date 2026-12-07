@@ -680,6 +680,18 @@ export const ACCOUNTING_PHRASES = {
     nothing,
     [],
   ),
+  'legal_entity.auto_invoicing_enabled': onEntity(
+    'a allumé l’émission automatique des factures',
+    'de',
+    (fact) => [text(', à partir du '), inUnit('instant', fact.payload['since'])],
+    ['since'],
+  ),
+  'legal_entity.auto_invoicing_disabled': onEntity(
+    'a éteint l’émission automatique des factures',
+    'de',
+    nothing,
+    [],
+  ),
   'legal_entity.invoice_payment_terms_changed': onEntity(
     'a réglé les mentions de paiement de la facture',
     'de',

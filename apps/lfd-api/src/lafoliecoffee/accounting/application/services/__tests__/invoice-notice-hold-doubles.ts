@@ -1,5 +1,5 @@
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
-import { InvoiceAutopilotSwitch } from "../../../domain/ports/invoice-autopilot-switch.js";
+import { AutoInvoicingStateReader } from "../../../domain/ports/auto-invoicing-state.reader.js";
 import {
   type InvoiceNoticeHold,
   InvoiceNoticeHoldReader,
@@ -63,22 +63,22 @@ export class MemoryInvoiceNoticeHolds extends InvoiceNoticeHoldReader {
   }
 }
 
-/** L'interrupteur de l'émission automatique, posé par le test. */
-export class FixedAutopilotSwitch extends InvoiceAutopilotSwitch {
+/** Le réglage de l'émission automatique, le même pour toute entité, posé par le test. */
+export class FixedAutoInvoicingState extends AutoInvoicingStateReader {
   constructor(private readonly on: boolean) {
     super();
   }
 
-  enabled(): boolean {
-    return this.on;
+  enabledFor(): Promise<boolean> {
+    return Promise.resolve(this.on);
   }
 }
 
-/** La retenue câblée sur une table en mémoire ; interrupteur ouvert par défaut. */
+/** La retenue câblée sur une table en mémoire ; émission automatique allumée par défaut. */
 export function noticeHolding(
   holds: MemoryInvoiceNoticeHolds = new MemoryInvoiceNoticeHolds(),
   autopilot = true,
   clock = new FixedClock(new Date(0)),
 ): InvoiceNoticeHolding {
-  return new InvoiceNoticeHolding(new FixedAutopilotSwitch(autopilot), holds, clock);
+  return new InvoiceNoticeHolding(new FixedAutoInvoicingState(autopilot), holds, clock);
 }

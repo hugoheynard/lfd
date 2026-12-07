@@ -52,6 +52,7 @@
   "test/appointments.e2e-spec.ts": 8044,
   "test/audiences-stay-profile.e2e-spec.ts": 6013,
   "test/audiences.e2e-spec.ts": 5464,
+  "test/auto-invoicing.e2e-spec.ts": 23300,
   "test/b2b-legal-documents.e2e-spec.ts": 4678,
   "test/b2b-legal-sales-terms.e2e-spec.ts": 5006,
   "test/b2b-legal-sections.e2e-spec.ts": 3791,

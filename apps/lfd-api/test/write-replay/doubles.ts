@@ -10,7 +10,6 @@ import { AdminTokenVerifier } from "../../src/platform/auth/admin-token.verifier
 import { VerifiedSendingDomains } from "../../src/mail/senders/domain/ports/verified-sending-domains.js";
 import { POST_DEPLOY_OPERATIONS } from "../../src/platform/post-deploy/post-deploy-operation.js";
 import { MAILER } from "../../src/mail/templates/mailer.tokens.js";
-import { InvoiceAutopilotSwitch } from "../../src/lafoliecoffee/accounting/domain/ports/invoice-autopilot-switch.js";
 import { Clock } from "../../src/platform/time/clock.js";
 import { FixedClock } from "../../src/platform/time/fixed-clock.js";
 import type { E2eOverride } from "../e2e-harness.js";
@@ -94,22 +93,6 @@ export const cards = cardGatewayDouble("pi_replay");
 /** L'horloge de la suite, remise à maintenant avant chaque scénario. */
 export const clock = new FixedClock(new Date());
 
-/**
- * L'interrupteur de l'émission automatique, réglable par scénario : allumé
- * comme le reste des e2e (`setup-env.ts`), coupé par celui qui a besoin d'une
- * facture dont l'e-mail est retenu (« Envoyer aux clients »). Remis allumé
- * avant chaque scénario.
- */
-export class SwitchableInvoiceAutopilot extends InvoiceAutopilotSwitch {
-  on = true;
-
-  enabled(): boolean {
-    return this.on;
-  }
-}
-
-export const invoiceAutopilot = new SwitchableInvoiceAutopilot();
-
 export const REPLAY_OVERRIDES: readonly E2eOverride[] = [
   { token: AdminTokenVerifier, value: stubAdminVerifier },
   { token: MAILER, value: recordingMailer },
@@ -119,6 +102,5 @@ export const REPLAY_OVERRIDES: readonly E2eOverride[] = [
   { token: CustomerIdentityPort, value: customerIdentity },
   { token: StaffIdentityPort, value: staffIdentity },
   { token: Clock, value: clock },
-  { token: InvoiceAutopilotSwitch, value: invoiceAutopilot },
   { token: POST_DEPLOY_OPERATIONS, value: REPLAY_POST_DEPLOY_OPERATIONS },
 ];

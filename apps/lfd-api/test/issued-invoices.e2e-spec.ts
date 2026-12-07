@@ -112,7 +112,7 @@ function invoiceMails(): readonly SentMail[] {
   return sentMails.filter((mail) => mail.template === "customer.invoice-issued");
 }
 
-/** L'entité, complète, mentions de facture posées. */
+/** L'entité, complète, mentions de facture posées, émission automatique allumée. */
 async function entity(): Promise<string> {
   const response = await staff()
     .post(ENTITIES)
@@ -149,6 +149,13 @@ async function entity(): Promise<string> {
     .expect(204);
   // Le préfixe de numéro (lot ZA) : sans lui, l'entité n'émet pas.
   await staff().put(`${ENTITIES}/${id}/invoice-prefix`).send({ prefix: "LFD" }).expect(204);
+  // L'émission automatique allumée : « Votre facture » part à l'émission, sans
+  // retenue — l'envoi retenu a sa suite (`invoice-notice-hold.e2e-spec.ts`).
+  await staff()
+    .put(`${ENTITIES}/${id}/auto-invoicing`)
+    .set(INTENT_KEY, freshIntent())
+    .send({ enabled: true })
+    .expect(204);
   return id;
 }
 

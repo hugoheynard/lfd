@@ -604,27 +604,6 @@ export function optionalNetworkCallMode(): NetworkCallMode {
   );
 }
 
-/**
- * **L'émission automatique des factures** — `INVOICE_AUTOPILOT`, `off` par
- * défaut : une facture s'émet par le bouton du staff (décidé par Hugo le
- * 2026-12-01). `on` rallume le passage de 23h55 et son rattrapage horaire.
- * Une valeur inconnue refuse de démarrer : une faute de frappe ne doit pas
- * émettre des factures en silence.
- */
-export function optionalInvoiceAutopilot(): boolean {
-  const value = process.env["INVOICE_AUTOPILOT"]?.trim().toLowerCase() ?? "";
-  if (value === "" || value === "off") {
-    return false;
-  }
-  if (value === "on") {
-    return true;
-  }
-  throw new Error(
-    `INVOICE_AUTOPILOT vaut « ${value} » : seules « off » et « on » sont admises. ` +
-      "Corriger la variable, ou la retirer pour revenir au défaut (off : les factures s'émettent au bouton).",
-  );
-}
-
 /** AES-256 : la clé fait 32 octets, ni plus ni moins. */
 const FIELD_ENCRYPTION_KEY_BYTES = 32;
 

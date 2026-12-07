@@ -140,6 +140,21 @@ model EntityCollectionSettings {
   @@schema("public")
 }
 
+/// Les réglages de la FACTURATION d'une entité émettrice — une ligne créée à
+/// la première bascule ; sans ligne, l'émission automatique est éteinte.
+/// Séparés de ceux du prélèvement : leur verrou et leur métier sont autres.
+model EntityInvoicingSettings {
+  legalEntityId      String    @id @map("legal_entity_id")
+  /// NULL : éteint ; une date : allumé depuis cet instant (rien d'avant ne part).
+  autoInvoicingSince DateTime? @map("auto_invoicing_since") @db.Timestamptz(3)
+  /// Le verrou optimiste de la bascule.
+  version            Int       @default(0)
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("entity_invoicing_settings")
+  @@schema("public")
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // PaymentMandate — l'autorisation de prélever, PAS les coordonnées bancaires
 // ─────────────────────────────────────────────────────────────────────────────

@@ -23,7 +23,6 @@ import {
 import { serviceDay } from "../e2e-harness.js";
 import { attachTo, createCompany, createUser } from "../factories.js";
 import { pickupSite, placeOrder } from "../order-factory.js";
-import { invoiceAutopilot } from "./doubles.js";
 import { routeKey, STAFF, type ScenarioSet } from "./scenario.js";
 import {
   ENTITIES,
@@ -55,6 +54,13 @@ export const ACCOUNTING_SCENARIOS: ScenarioSet = {
         ],
       };
     },
+
+  // Allumer l'émission automatique : rejouée, la bascule ne réécrit ni ne
+  // journalise rien.
+  [routeKey(`${HTTP}/admin-auto-invoicing.controller.ts`, "setAutoInvoicing")]: async ({ ctx }) => {
+    const id = await declaredEntity(ctx);
+    return { sub: STAFF, path: `${ENTITIES}/${id}/auto-invoicing`, body: { enabled: true } };
+  },
 
   [routeKey(`${HTTP}/admin-account-bank-exports.controller.ts`, "export")]: async ({ ctx }) => {
     const entityId = await completeEntity(ctx);
@@ -97,12 +103,11 @@ export const ACCOUNTING_SCENARIOS: ScenarioSet = {
     };
   },
 
-  // La clôture émise interrupteur coupé : ses e-mails sont retenus. Le rejeu
-  // rend la même réponse sans redemander d'envoi.
+  // La clôture émise, émission automatique éteinte (le défaut) : ses e-mails
+  // sont retenus. Le rejeu rend la même réponse sans redemander d'envoi.
   [routeKey(`${HTTP}/admin-collection-procedure.controller.ts`, "sendInvoiceNotices")]: async (
     world,
   ) => {
-    invoiceAutopilot.on = false;
     const { entityId, closesAt } = await invoicedWorld(world);
     return {
       sub: STAFF,

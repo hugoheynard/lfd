@@ -125,6 +125,22 @@ describe('l’entité émettrice', () => {
     );
   });
 
+  it('dit l’allumage et l’extinction de l’émission automatique des factures', () => {
+    expect(
+      sentence(
+        entity('legal_entity.auto_invoicing_enabled', {
+          subjectLabel: ENTITY,
+          since: '2026-12-01T09:30:00.000Z',
+        }),
+      ),
+    ).toContain(
+      'Colette Martin a allumé l’émission automatique des factures de l’entité émettrice « La Folie Douce SAS », à partir du ',
+    );
+    expect(sentence(entity('legal_entity.auto_invoicing_disabled', { subjectLabel: ENTITY }))).toBe(
+      'Colette Martin a éteint l’émission automatique des factures de l’entité émettrice « La Folie Douce SAS »',
+    );
+  });
+
   it('dit les mentions de paiement de la facture, et « à renseigner » tel quel', () => {
     expect(
       sentence(

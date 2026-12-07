@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { Clock } from "../../../../platform/time/clock.js";
-import { InvoiceAutopilotSwitch } from "../../domain/ports/invoice-autopilot-switch.js";
+import { AutoInvoicingStateReader } from "../../domain/ports/auto-invoicing-state.reader.js";
 import { InvoiceNoticeHolder } from "../../domain/ports/invoice-notice-holds.js";
 import type { MonthlyInvoiceOutcomeKey } from "../../domain/ports/monthly-invoice-outcomes.js";
 
@@ -11,7 +11,9 @@ import type { MonthlyInvoiceOutcomeKey } from "../../domain/ports/monthly-invoic
  *
  * Le critère est l'interrupteur, pas l'acteur (décidé par Hugo le
  * 2026-12-07) : coupé, émettre et envoyer sont deux gestes ; ouvert, la
- * facture part à son émission — un clic de rattrapage compris.
+ * facture part à son émission — un clic de rattrapage compris. L'interrupteur
+ * est le réglage de l'émission automatique de l'entité de la facture
+ * (`plan-emission-automatique-au-reglage.md`).
  *
  * Appelé dans la transaction de l'émission, juste après l'issue rangée : la
  * retenue tombe avec la facture, et le fait `invoice.issued`, livré après la
@@ -22,13 +24,13 @@ import type { MonthlyInvoiceOutcomeKey } from "../../domain/ports/monthly-invoic
 @Injectable()
 export class InvoiceNoticeHolding {
   constructor(
-    private readonly autopilot: InvoiceAutopilotSwitch,
+    private readonly autoInvoicing: AutoInvoicingStateReader,
     private readonly holder: InvoiceNoticeHolder,
     private readonly clock: Clock,
   ) {}
 
   async holdIfManual(key: MonthlyInvoiceOutcomeKey, invoiceId: string): Promise<void> {
-    if (this.autopilot.enabled()) {
+    if (await this.autoInvoicing.enabledFor(key.legalEntityId)) {
       return;
     }
     await this.holder.hold({

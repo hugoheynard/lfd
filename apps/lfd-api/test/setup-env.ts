@@ -230,12 +230,6 @@ export const TEST_RECOMPUTE_TOKEN = "test-recompute-secret";
 process.env["RECOMPUTE_TOKEN"] = TEST_RECOMPUTE_TOKEN;
 
 /**
- * L'émission automatique des factures, coupée en production depuis le
- * 2026-12-01 : les suites éprouvent le passage, donc l'allument.
- */
-process.env["INVOICE_AUTOPILOT"] = "on";
-
-/**
  * Le journal est **strict** dans les tests : un fait dont le type n'est pas au
  * catalogue (`@lfd/contracts/journal-facts`), ou dont la charge ne suit pas son
  * schéma, lève au lieu d'être signalé (D2 du plan

@@ -30,6 +30,9 @@ export const ACCOUNTING_FACTS = {
   /** La constitution automatique est activée — des lots partiront sans clic. */
   autoCollectionEnabled: "legal_entity.auto_collection_enabled",
   autoCollectionDisabled: "legal_entity.auto_collection_disabled",
+  /** L'émission automatique des factures est allumée — des factures partiront sans clic. */
+  autoInvoicingEnabled: "legal_entity.auto_invoicing_enabled",
+  autoInvoicingDisabled: "legal_entity.auto_invoicing_disabled",
   /**
    * Le schéma des mandats à venir bascule — CORE ↔ interentreprises. Les
    * brouillons de l'entité deviennent caducs dans la même transaction ; les

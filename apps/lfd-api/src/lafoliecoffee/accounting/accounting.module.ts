@@ -106,8 +106,8 @@ import { RunInvoiceAutopilotHandler } from "./application/commands/run-invoice-a
 import { GetMonthlyInvoicesHandler } from "./application/queries/get-monthly-invoices.handler.js";
 import { BusAutomaticMonthlyInvoicer } from "./application/services/bus-automatic-monthly-invoicer.js";
 import { AutomaticMonthlyInvoicer } from "./domain/ports/automatic-monthly-invoicer.js";
-import { InvoiceAutopilotSwitch } from "./domain/ports/invoice-autopilot-switch.js";
-import { ConfigInvoiceAutopilotSwitch } from "./infrastructure/config-invoice-autopilot-switch.js";
+import { AUTO_INVOICING_PROVIDERS } from "./auto-invoicing.providers.js";
+import { AdminAutoInvoicingController } from "./http/admin-auto-invoicing.controller.js";
 import { InvoiceAutopilotRuns } from "./domain/ports/invoice-autopilot-runs.js";
 import { MonthlyInvoiceOutcomes } from "./domain/ports/monthly-invoice-outcomes.js";
 import { MonthlyInvoicesReader } from "./domain/ports/monthly-invoices.reader.js";
@@ -246,6 +246,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     // recouvrent pas, donc l'ordre ne décide de rien.
     AdminLegalEntitiesController,
     AdminLegalEntityBankingController,
+    AdminAutoInvoicingController,
     AdminLegalEntityDocumentsController,
     AdminBillingCycleController,
     AdminCycleStatementsController,
@@ -342,7 +343,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     { provide: ClosureBatchesReader, useClass: PrismaClosureBatchesReader },
     { provide: InvoiceAutopilotRuns, useClass: PrismaInvoiceAutopilotRuns },
     { provide: AutomaticMonthlyInvoicer, useClass: BusAutomaticMonthlyInvoicer },
-    { provide: InvoiceAutopilotSwitch, useClass: ConfigInvoiceAutopilotSwitch },
+    ...AUTO_INVOICING_PROVIDERS,
     IssueMonthlyInvoicesHandler,
     RunInvoiceAutopilotHandler,
     GetMonthlyInvoicesHandler,

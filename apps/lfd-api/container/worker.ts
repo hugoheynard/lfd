@@ -198,10 +198,6 @@ const RUNTIME_KEYS = [
   "OUTBOX_PURGE",
   "MAIL_REQUEST_PURGE",
   "NETWORK_IN_TRANSACTION",
-  // L'émission automatique de la facture du mois : absente, `off` — la facture
-  // s'émet au bouton (décidé par Hugo le 2026-12-01). L'allumer est une
-  // décision ; le workflow de déploiement ne la pose pas.
-  "INVOICE_AUTOPILOT",
   // L'adresse d'envoi de Sentry (erreurs et traces, requêtes à la base
   // comprises). Absente, Sentry reste éteint : la posée est une décision.
   "SENTRY_DSN",

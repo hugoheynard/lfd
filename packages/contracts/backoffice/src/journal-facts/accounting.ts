@@ -217,6 +217,15 @@ export const ACCOUNTING_FACTS = {
   "legal_entity.auto_collection_enabled": labelled({}),
   "legal_entity.auto_collection_disabled": labelled({}),
   /**
+   * L'émission automatique des factures, allumée ou éteinte. `since` :
+   * l'instant d'allumage — seules les clôtures dont l'émission tombe après
+   * partent toutes seules.
+   */
+  "legal_entity.auto_invoicing_enabled": fact(
+    payload({ subjectLabel: subjectLabel(), since: instant() }),
+  ),
+  "legal_entity.auto_invoicing_disabled": fact(payload({ subjectLabel: subjectLabel() })),
+  /**
    * Les mentions de paiement de la facture APRÈS le changement (plan
    * `facture-emise.md`). Chacune nulle = « à renseigner ».
    */

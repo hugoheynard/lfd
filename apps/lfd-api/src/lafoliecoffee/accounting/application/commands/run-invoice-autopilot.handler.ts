@@ -10,12 +10,13 @@ import {
 } from "../../domain/events/invoice-autopilot.events.js";
 import { InvoicingNotYetOpenError } from "../../domain/errors/monthly-invoice-errors.js";
 import { AutomaticMonthlyInvoicer } from "../../domain/ports/automatic-monthly-invoicer.js";
+import { AutoInvoicingEntitiesReader } from "../../domain/ports/auto-invoicing-entities.reader.js";
 import { BillingModeDatesReader } from "../../domain/ports/billing-mode-dates.reader.js";
-import { InvoiceAutopilotSwitch } from "../../domain/ports/invoice-autopilot-switch.js";
 import { InvoiceAutopilotRuns } from "../../domain/ports/invoice-autopilot-runs.js";
 import { InvoiceIssuersReader } from "../../domain/ports/invoice-issuers.reader.js";
 import { InvoicingFloorReader } from "../../domain/ports/invoicing-floor.reader.js";
 import { PayerBillingModesReader } from "../../domain/ports/payer-billing-modes.reader.js";
+import { attemptableAfterEnabling } from "../../domain/services/auto-invoicing-window.js";
 import type { BillingCycle } from "../../domain/services/billing-cycle.js";
 import type { MonthlyInvoiceReport } from "../../domain/services/monthly-invoice-report.js";
 import {
@@ -44,11 +45,19 @@ interface Issuer {
  * issue est rangée (`invoice_autopilot_run`) et journalisée
  * (`invoice.autopilot_ran`) dans la même transaction, comme le prélèvement.
  *
- * Gardé par l'interrupteur `InvoiceAutopilotSwitch`, coupé par défaut : la
- * facture est un geste du staff (décidé par Hugo le 2026-12-01). Coupé, le
- * passage ne tente rien et ne range aucune trace. Le passage se tait
- * sur une clôture déjà tentée, et ne retente jamais : le bouton reste ouvert
- * pour reprendre les payeurs signalés.
+ * Seules les entités dont l'émission automatique est ALLUMÉE sont tentées
+ * (`entity_invoicing_settings`, éteinte par défaut : la facture est un geste
+ * du staff tant qu'on ne l'allume pas à l'écran). Le réglage est relu à
+ * chaque passage. Une entité éteinte ne range aucune trace.
+ *
+ * **Pas de rattrapage de l'avant-allumage** : parmi les clôtures rendues par
+ * `closuresToAttempt`, seules celles dont l'émission (23h55 la veille) tombe
+ * après l'instant d'allumage sont tentées (`attemptableAfterEnabling`) ; les
+ * autres restent au bouton. Le passage ne regarde que ses propres tentatives :
+ * une clôture d'après l'allumage déjà émise au bouton est tentée quand même,
+ * et n'émet que pour les payeurs restés de côté (un bon n'est facturé qu'une
+ * fois). Le passage se tait sur une clôture déjà tentée, et ne retente
+ * jamais : le bouton reste ouvert pour reprendre les payeurs signalés.
  */
 @CommandHandler(RunInvoiceAutopilotCommand)
 export class RunInvoiceAutopilotHandler implements ICommandHandler<
@@ -67,18 +76,23 @@ export class RunInvoiceAutopilotHandler implements ICommandHandler<
     private readonly events: DomainEventPublisher,
     private readonly clock: Clock,
     private readonly uow: UnitOfWork,
-    private readonly autopilot: InvoiceAutopilotSwitch,
+    private readonly enabledEntities: AutoInvoicingEntitiesReader,
   ) {}
 
   async execute(): Promise<InvoiceAutopilotReport> {
-    if (!this.autopilot.enabled()) {
+    const enabled = await this.enabledEntities.enabled();
+    if (enabled.size === 0) {
       return { runs: [] };
     }
     const now = this.clock.now();
     const floor = await this.floors.floor();
     const reports: InvoiceAutopilotRunReport[] = [];
     for (const issuer of await this.issuers.activeIssuers()) {
-      for (const period of await this.periodsOf(issuer.legalEntityId, now, floor)) {
+      const since = enabled.get(issuer.legalEntityId);
+      if (since === undefined) {
+        continue;
+      }
+      for (const period of await this.periodsOf(issuer.legalEntityId, now, floor, since)) {
         const report = await this.tryClosure(issuer, period, now);
         if (report !== null) {
           reports.push(report);
@@ -91,21 +105,24 @@ export class RunInvoiceAutopilotHandler implements ICommandHandler<
   /**
    * Les clôtures à tenter, chacune avec la période qu'en dit le journal (la
    * plus longue qui s'y clôt) : depuis la dernière tentée, ou le plancher, le
-   * plus tard des deux.
+   * plus tard des deux — puis seulement celles dont l'émission tombe après
+   * l'allumage.
    */
   private async periodsOf(
     legalEntityId: string,
     now: Date,
     floor: Date | null,
+    since: Date,
   ): Promise<readonly BillingCycle[]> {
     const calendar = await readInvoicingCalendar(
       { modeDates: this.modeDates, payerModes: this.payerModes },
       legalEntityId,
     );
     const last = await this.runs.lastAttempted(legalEntityId);
-    return calendar
-      .closuresToAttempt(now, latest(last, floor))
-      .map((closesAt) => calendar.periodOf(closesAt));
+    return attemptableAfterEnabling(
+      calendar.closuresToAttempt(now, latest(last, floor)),
+      since,
+    ).map((closesAt) => calendar.periodOf(closesAt));
   }
 
   /** Une clôture : tentée une fois, son issue rangée et journalisée ensemble. */

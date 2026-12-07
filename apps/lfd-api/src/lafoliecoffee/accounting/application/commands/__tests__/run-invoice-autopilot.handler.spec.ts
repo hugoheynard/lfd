@@ -4,6 +4,7 @@ import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import { SELLER_FACTS } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
 import { InvoicingNotYetOpenError } from "../../../domain/errors/monthly-invoice-errors.js";
 import { AutomaticMonthlyInvoicer } from "../../../domain/ports/automatic-monthly-invoicer.js";
+import { AutoInvoicingEntitiesReader } from "../../../domain/ports/auto-invoicing-entities.reader.js";
 import {
   InvoiceAutopilotRuns,
   type SettledInvoiceAutopilotOutcome,
@@ -22,8 +23,10 @@ import {
 
 /**
  * Le passage automatique de la facture par période (E4, par clôture depuis
- * R3). L'horloge est fixe et posée par rapport aux clôtures : le 30 septembre
- * 2026 à 23h55, heure de Paris (E4b), sauf mention.
+ * R3), entité par entité selon son réglage d'émission automatique. L'horloge
+ * est fixe et posée par rapport aux clôtures : le 30 septembre 2026 à 23h55,
+ * heure de Paris (E4b), sauf mention. Les instants d'allumage ne se comparent
+ * qu'à elle et aux clôtures.
  */
 
 const AT_MOMENT = new Date("2026-09-30T21:55:00.000Z");
@@ -40,6 +43,19 @@ const WEEKLY: PayerModeSegments = {
     { effectiveFrom: paris("2026-08-01"), mode: "weekly", writtenAt: paris("2026-08-01") },
   ],
 };
+
+/** Allumée bien avant toutes les clôtures des cas : rien n'est filtré par l'allumage. */
+const LONG_AGO = paris("2025-01-01");
+
+/** Les entités allumées, avec leur instant d'allumage, posées par le test. */
+class FixedEnabledEntities extends AutoInvoicingEntitiesReader {
+  constructor(private readonly entities: ReadonlyMap<string, Date>) {
+    super();
+  }
+  enabled(): Promise<ReadonlyMap<string, Date>> {
+    return Promise.resolve(this.entities);
+  }
+}
 
 class MemoryRuns extends InvoiceAutopilotRuns {
   readonly rows = new Map<string, { outcome: string; message: string | null }>();
@@ -100,14 +116,12 @@ interface Calendar {
   readonly payers?: readonly PayerModeSegments[];
   /** Le plancher ; absent : aucun rattrapage depuis lui. */
   readonly floor?: Date | null;
+  /** L'instant d'allumage de l'entité ; `null` : éteinte. Absent : allumée depuis longtemps. */
+  readonly since?: Date | null;
 }
 
-function harness(
-  answer: () => MonthlyInvoiceReport,
-  at = AT_MOMENT,
-  calendar: Calendar = {},
-  switchedOn = true,
-) {
+function harness(answer: () => MonthlyInvoiceReport, at = AT_MOMENT, calendar: Calendar = {}) {
+  const since = calendar.since === undefined ? LONG_AGO : calendar.since;
   const runs = new MemoryRuns();
   const invoicer = new ScriptedInvoicer(answer);
   const events = new RecordingPublisher();
@@ -121,14 +135,14 @@ function harness(
     events,
     new FixedClock(at),
     new DirectUnitOfWork(),
-    { enabled: () => switchedOn },
+    new FixedEnabledEntities(new Map(since === null ? [] : [[ENTITY, since]])),
   );
   return { runs, invoicer, events, handler };
 }
 
 describe("RunInvoiceAutopilot — une tentative par (entité, clôture)", () => {
-  it("l'interrupteur coupé : rien n'est tenté, rien n'est rangé ni journalisé", async () => {
-    const { runs, invoicer, events, handler } = harness(() => ISSUED, AT_MOMENT, {}, false);
+  it("une entité éteinte : rien n'est tenté, rien n'est rangé ni journalisé", async () => {
+    const { runs, invoicer, events, handler } = harness(() => ISSUED, AT_MOMENT, { since: null });
 
     expect(await handler.execute()).toEqual({ runs: [] });
     expect(invoicer.calls).toEqual([]);
@@ -410,5 +424,86 @@ describe("RunInvoiceAutopilot — une tentative par (entité, clôture)", () => 
 
     expect(h.invoicer.calls).toHaveLength(MAX_CLOSURES_PER_PASS);
     expect(h.invoicer.calls[0]).toBe(`${ENTITY}:2026-01-11T23:00:00.000Z`);
+  });
+});
+
+describe("RunInvoiceAutopilot — pas de rattrapage de l'avant-allumage", () => {
+  it("allumée en cours de mois : les clôtures manquées d'avant restent au bouton, seule la suivante part", async () => {
+    // Le 1er décembre 2026 à 9h : octobre, novembre et décembre jamais tentés,
+    // l'entité allumée le 15 octobre — seule l'émission du 31 octobre puis du 30 novembre tombent après.
+    const h = harness(() => ISSUED, new Date("2026-12-01T08:00:00.000Z"), {
+      floor: new Date(SEP_1),
+      since: paris("2026-10-15", "10:00"),
+    });
+
+    await h.handler.execute();
+
+    expect(h.invoicer.calls).toEqual([`${ENTITY}:${NOV_1}`, `${ENTITY}:${DEC_1}`]);
+  });
+
+  it("allumée la veille à 23h50 : la clôture de minuit part à 23h55", async () => {
+    const h = harness(() => ISSUED, AT_MOMENT, { since: paris("2026-09-30", "23:50") });
+
+    await h.handler.execute();
+
+    expect(h.invoicer.calls).toEqual([`${ENTITY}:${OCT_1}`]);
+  });
+
+  it("allumée la veille à 23h56 : la clôture est filtrée au passage horaire suivant, et à chaque autre", async () => {
+    const since = paris("2026-09-30", "23:56");
+    // Le passage horaire de 00h15 le 1er octobre, puis celui de 10h15.
+    const midnight = harness(() => ISSUED, paris("2026-10-01", "00:15"), { since });
+    const morning = harness(() => ISSUED, paris("2026-10-01", "10:15"), { since });
+
+    expect((await midnight.handler.execute()).runs).toEqual([]);
+    expect((await morning.handler.execute()).runs).toEqual([]);
+    expect(midnight.invoicer.calls).toEqual([]);
+    expect(midnight.runs.rows.size).toBe(0);
+    expect(midnight.events.traced).toEqual([]);
+  });
+
+  it("une clôture d'après l'allumage déjà émise au bouton est tentée : seul le payeur resté de côté est émis", async () => {
+    // Le bouton a émis c_port ; c_quai, bloqué alors, est débloqué depuis.
+    const h = harness(() => ({
+      ...ISSUED,
+      issued: [{ payerCompanyId: "c_quai", number: "FA-LFD-2026-000002", issuedOn: "2026-09-30" }],
+      blocked: [],
+      alreadyInvoiced: 1,
+    }));
+
+    const report = await h.handler.execute();
+
+    expect(h.invoicer.calls).toEqual([`${ENTITY}:${OCT_1}`]);
+    expect(report.runs).toEqual([
+      { legalEntityId: ENTITY, periodClosesAt: OCT_1, outcome: "issued" },
+    ]);
+    expect(h.events.traced[0]?.journalFact().payload).toMatchObject({
+      issuedCount: 1,
+      signalledCount: 0,
+    });
+  });
+
+  it("une entité allumée parmi d'autres émetteurs éteints : seule elle est tentée", async () => {
+    const runs = new MemoryRuns();
+    const invoicer = new ScriptedInvoicer(() => ISSUED);
+    const handler = new RunInvoiceAutopilotHandler(
+      new FixedIssuers([
+        SELLER_FACTS,
+        { ...SELLER_FACTS, legalEntityId: "le_off", name: "Éteinte" },
+      ]),
+      new FixedModeDates(),
+      new FixedPayerModes(),
+      new FixedFloor(null),
+      runs,
+      invoicer,
+      new RecordingPublisher(),
+      new FixedClock(AT_MOMENT),
+      new DirectUnitOfWork(),
+      new FixedEnabledEntities(new Map([[ENTITY, LONG_AGO]])),
+    );
+
+    await handler.execute();
+
+    expect(invoicer.calls).toEqual([`${ENTITY}:${OCT_1}`]);
   });
 });

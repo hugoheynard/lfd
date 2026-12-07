@@ -153,7 +153,7 @@ function staff(): ReturnType<E2eContext["asSub"]> {
   return ctx.asSub("staff-e2e");
 }
 
-/** L'entité, complète, mentions de facture posées, automatisme activé. */
+/** L'entité, complète, mentions de facture posées, prélèvement et facturation automatiques allumés. */
 async function entity(): Promise<string> {
   const response = await staff()
     .post(ENTITIES)
@@ -183,7 +183,24 @@ async function entity(): Promise<string> {
   await staff().put(`${ENTITIES}/${id}/invoice-payment-terms`).send(TERMS).expect(204);
   await staff().put(`${ENTITIES}/${id}/invoice-prefix`).send({ prefix: "LFD" }).expect(204);
   await staff().put(`${ENTITIES}/${id}/auto-collection`).send({ enabled: true }).expect(204);
+  await enableAutoInvoicing(id);
   return id;
+}
+
+/**
+ * Allume l'émission automatique par la vraie route, l'horloge reculée bien
+ * avant le plancher : toutes les clôtures que la suite attend tombent après
+ * l'allumage. L'horloge est rendue ensuite.
+ */
+async function enableAutoInvoicing(id: string): Promise<void> {
+  const now = clock.now();
+  clock.set(new Date(month.cycle().startsAt.getTime() - 60 * DAY_MS));
+  await staff()
+    .put(`${ENTITIES}/${id}/auto-invoicing`)
+    .set(INTENT_KEY, freshIntent())
+    .send({ enabled: true })
+    .expect(204);
+  clock.set(now);
 }
 
 /**
