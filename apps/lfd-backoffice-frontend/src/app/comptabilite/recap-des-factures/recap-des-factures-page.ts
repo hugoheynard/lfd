@@ -65,14 +65,15 @@ import {
 const COLUMNS: readonly FoldTableColumn[] = [
   { key: 'select', label: 'Sélection' },
   { key: 'issued', label: 'Émise le' },
-  { key: 'invoice', label: 'Pièce' },
+  // La référence et son PDF ensemble (Hugo, 2026-12-07) : c'est ce que le
+  // comptable cherche et rapproche, il la lit en tête de ligne.
+  { key: 'invoice', label: 'Facture' },
   { key: 'client', label: 'Client' },
-  { key: 'period', label: 'Période facturée' },
   { key: 'amount', label: 'Montant TTC', numeric: true },
+  { key: 'period', label: 'Période facturée' },
   { key: 'means', label: 'Moyen de paiement' },
   { key: 'unpaid', label: 'État' },
   { key: 'cycle', label: 'Cycle de prélèvement' },
-  { key: 'pdf', label: 'Facture' },
 ];
 
 /** Au-delà de tant de mois d'affilée sans pièce, la liste s'arrête : rien n'a été émis avant. */
@@ -312,6 +313,14 @@ export class RecapDesFacturesPage {
     }
     const picked = choice === 'all' ? pool : pool.filter((row) => cycleKey(row) === choice);
     this.selected.set(new Set(picked.map((row) => row.invoiceId)));
+  }
+
+  /** « Télécharger FA-… », puis « — déjà téléchargée par X le … » : ce que l'icône seule ne montre pas. */
+  protected downloadLabel(row: InvoiceRecapRowView): string {
+    const last = row.downloads[0];
+    return last === undefined
+      ? `Télécharger ${row.number}`
+      : `Télécharger ${row.number} — déjà téléchargée ${byLine(last)}`;
   }
 
   protected async download(row: InvoiceRecapRowView): Promise<void> {

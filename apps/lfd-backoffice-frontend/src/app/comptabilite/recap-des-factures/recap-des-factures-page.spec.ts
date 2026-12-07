@@ -209,6 +209,22 @@ describe('RecapDesFacturesPage', () => {
     expect(h.page().textContent).toContain('Plus de pièce avant');
   });
 
+  it('télécharge par l’icône seule, qui dit la pièce et son dernier téléchargement', async () => {
+    const downloaded = row({
+      invoiceId: 'd',
+      downloads: [{ byName: 'Léa Martin', at: '2026-10-21T08:00:00.000Z' }],
+    });
+    const h = await render([[row({ invoiceId: 'e' }), downloaded]]);
+
+    const fresh = h.page().querySelector<HTMLButtonElement>('[data-download="e"]');
+    const again = h.page().querySelector<HTMLButtonElement>('[data-download="d"]');
+    expect(fresh?.textContent?.trim()).toBe('');
+    expect(fresh?.getAttribute('aria-label')).toBe('Télécharger FA-e');
+    expect(again?.getAttribute('aria-label')).toMatch(
+      /^Télécharger FA-d — déjà téléchargée par Léa Martin le /u,
+    );
+  });
+
   it('zip : un appel par mois de la sélection, factures-AAMM.zip', async () => {
     const h = await render([RECENT, OLDER]);
     await h.click('Charger plus');

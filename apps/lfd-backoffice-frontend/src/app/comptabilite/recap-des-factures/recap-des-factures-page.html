@@ -103,11 +103,31 @@
             </span>
           </ng-template>
           <ng-template foldCell="invoice" let-row>
-            <span class="two-lines">
-              <a [routerLink]="['/comptabilite/factures', of(row).invoiceId]">{{
-                of(row).number
-              }}</a>
-              <span class="secondary">{{ kindLabel(of(row).kind) }}</span>
+            <span class="invoice-ref">
+              <span class="two-lines">
+                <a [routerLink]="['/comptabilite/factures', of(row).invoiceId]">{{
+                  of(row).number
+                }}</a>
+                <span class="secondary">{{ kindLabel(of(row).kind) }}</span>
+              </span>
+              @if (of(row).documentAvailable) {
+                <!-- L'icône seule (Hugo, 2026-12-07) : le dernier téléchargement
+                     reste dit, dans l'infobulle et le nom accessible. -->
+                <button
+                  foldButton
+                  type="button"
+                  size="sm"
+                  icon="download"
+                  [emphasis]="of(row).downloads.length > 0 ? 'soft' : 'outline'"
+                  [disabled]="busy() === of(row).invoiceId"
+                  [attr.aria-label]="downloadLabel(of(row))"
+                  [attr.title]="downloadLabel(of(row))"
+                  [attr.data-download]="of(row).invoiceId"
+                  (click)="download(of(row))"
+                ></button>
+              } @else {
+                <span class="secondary">PDF pas encore produit</span>
+              }
             </span>
           </ng-template>
           <ng-template foldCell="period" let-row>
@@ -169,42 +189,6 @@
               </span>
             } @else {
               —
-            }
-          </ng-template>
-          <ng-template foldCell="pdf" let-row>
-            @if (of(row).documentAvailable) {
-              <span class="two-lines">
-                <button
-                  foldButton
-                  type="button"
-                  size="sm"
-                  [emphasis]="of(row).downloads.length > 0 ? 'soft' : 'outline'"
-                  [class.already]="of(row).downloads.length > 0"
-                  [disabled]="busy() === of(row).invoiceId"
-                  (click)="download(of(row))"
-                >
-                  <fold-icon name="download" />
-                  {{ of(row).downloads.length > 0 ? 'Retélécharger' : 'Télécharger' }}
-                </button>
-                @if (of(row).downloads[0]; as last) {
-                  @if (of(row).downloads.length === 1) {
-                    <span class="secondary">{{ byLine(last) }}</span>
-                  } @else {
-                    <fold-disclosure>
-                      <span summary class="secondary">
-                        {{ byLine(last) }} · {{ of(row).downloads.length }} téléchargements
-                      </span>
-                      <ol class="history">
-                        @for (entry of of(row).downloads; track entry.at) {
-                          <li>{{ byLine(entry) }}</li>
-                        }
-                      </ol>
-                    </fold-disclosure>
-                  }
-                }
-              </span>
-            } @else {
-              <span class="secondary">PDF pas encore produit</span>
             }
           </ng-template>
         </fold-data-table>
