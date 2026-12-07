@@ -392,7 +392,18 @@ export class OrderDetail {
     () => this.handoverUrl() !== null && this.order().handedOverAt === null,
   );
 
-  /** « Retirée le 12 août, 09:14 », ou `null` tant que la remise n'a pas eu lieu. */
+  /**
+   * Les mots de la remise faite : une commande en livraison est **livrée**,
+   * même quand sa remise a été enregistrée après coup, sans tournée (Hugo,
+   * 2026-12-07) ; une commande en retrait est **retirée**.
+   */
+  protected readonly handoverWords = computed(() =>
+    this.order().fulfillmentMethod === 'delivery'
+      ? { title: 'Livraison', done: 'Livrée le' }
+      : { title: 'Retrait', done: 'Retirée le' },
+  );
+
+  /** « 12 août, 09:14 », ou `null` tant que la remise n'a pas eu lieu. */
   protected readonly handedOverAt = computed<string | null>(() => {
     const at = this.order().handedOverAt;
     if (at === null) return null;

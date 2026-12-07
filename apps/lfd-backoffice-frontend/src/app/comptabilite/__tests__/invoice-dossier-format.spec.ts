@@ -85,6 +85,29 @@ describe('la mise en mots du dossier de facturation', () => {
     ).toBe('Retiré au comptoir (saisie)');
   });
 
+  it('dit « livraison » pour une commande livrée sans tournée, jamais « comptoir »', () => {
+    const at = '2026-12-01T00:00:00.000Z';
+    const manual = { kind: 'handed_over', at, serviceDay: null, via: 'manual' } as const;
+    expect(historyLabel({ ...manual, afterTheFact: null }, 'delivery')).toBe(
+      'Livraison saisie à la main (sans tournée)',
+    );
+    expect(
+      historyLabel(
+        {
+          ...manual,
+          afterTheFact: { recordedAt: at, reason: 'Livreur sans téléphone', timeKnown: false },
+        },
+        'delivery',
+      ),
+    ).toBe('Livraison enregistrée après coup (sans tournée)');
+    expect(historyLabel({ ...manual, via: 'scan', afterTheFact: null }, 'delivery')).toBe(
+      'Retiré au comptoir (scan)',
+    );
+    expect(historyLabel({ ...manual, afterTheFact: null }, 'pickup')).toBe(
+      'Retiré au comptoir (saisie)',
+    );
+  });
+
   it('fait une frise inerte, qui nomme la tournée d’un fait de livraison', () => {
     const order = dossierOrder({
       history: [

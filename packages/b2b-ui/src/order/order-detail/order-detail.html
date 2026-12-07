@@ -281,18 +281,18 @@
           } @else if (handedOverAt(); as at) {
             @if (framed()) {
               <fold-card>
-                <lfd-section-title title="Retrait" />
+                <lfd-section-title [title]="handoverWords().title" />
                 <p class="od-handover-done">
                   <fold-icon name="check" size="sm" aria-hidden="true" />
-                  Retirée le {{ at }}
+                  {{ handoverWords().done }} {{ at }}
                 </p>
               </fold-card>
             } @else {
               <section class="od-card">
-                <lfd-section-title title="Retrait" />
+                <lfd-section-title [title]="handoverWords().title" />
                 <p class="od-handover-done">
                   <fold-icon name="check" size="sm" aria-hidden="true" />
-                  Retirée le {{ at }}
+                  {{ handoverWords().done }} {{ at }}
                 </p>
               </section>
             }

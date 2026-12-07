@@ -112,10 +112,27 @@ export function placeLabel(place: InvoiceDossierPlaceView): string {
   return where === '' ? `${mode}, adresse illisible` : `${mode} : ${where}`;
 }
 
-/** Ce que dit un fait de la frise, et comment il a été constaté. */
-export function historyLabel(event: InvoiceDossierHistoryEventView): string {
+/**
+ * Ce que dit un fait de la frise, et comment il a été constaté.
+ *
+ * Une commande **en livraison** qui n'a jamais eu de tournée se remet par le
+ * rattrapage « Enregistrer le retrait », ou par une saisie à la main : le
+ * fait est un retrait, mais la commande a été livrée. Seul un scan au
+ * comptoir reste « retiré au comptoir » : le client est venu. La frise le dit ainsi, sans inventer
+ * de départ ni de dépôt à la porte (Hugo, 2026-12-07).
+ */
+export function historyLabel(
+  event: InvoiceDossierHistoryEventView,
+  method: InvoiceDossierPlaceView['method'] = 'pickup',
+): string {
   switch (event.kind) {
     case 'handed_over':
+      if (method === 'delivery' && event.afterTheFact !== null) {
+        return 'Livraison enregistrée après coup (sans tournée)';
+      }
+      if (method === 'delivery' && event.via === 'manual') {
+        return 'Livraison saisie à la main (sans tournée)';
+      }
       return event.via === 'manual'
         ? 'Retiré au comptoir (saisie)'
         : event.via === 'scan'
@@ -142,8 +159,8 @@ export function historyNodes(order: InvoiceDossierOrderView): readonly FoldTimel
     clickable: false,
     label:
       event.serviceDay === null
-        ? historyLabel(event)
-        : `${historyLabel(event)} — tournée du ${day(event.serviceDay)}`,
+        ? historyLabel(event, order.place.method)
+        : `${historyLabel(event, order.place.method)} — tournée du ${day(event.serviceDay)}`,
     displayDate: instant(event.at),
   }));
 }
