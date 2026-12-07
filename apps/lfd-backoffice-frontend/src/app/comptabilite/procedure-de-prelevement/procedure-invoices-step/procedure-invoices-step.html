@@ -40,6 +40,18 @@
     </div>
   }
 
+  @if (view().closure; as closure) {
+    @if (legalEntityId(); as entity) {
+      @if (closure.open) {
+        <app-closure-invoices
+          [legalEntityId]="entity"
+          [periodClosesAt]="closure.periodClosesAt"
+          [stamp]="view()"
+        />
+      }
+    }
+  }
+
   @if (view().orders.length > 0) {
     <app-procedure-orders [orders]="orders()" />
   }

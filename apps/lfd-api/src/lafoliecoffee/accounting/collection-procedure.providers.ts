@@ -5,6 +5,9 @@ import { AttestCollectionBatchHandler } from "./application/commands/attest-coll
 import { WithdrawCollectionBatchAttestationHandler } from "./application/commands/withdraw-collection-batch-attestation.handler.js";
 import { WithdrawBankReturnCheckHandler } from "./application/commands/withdraw-bank-return-check.handler.js";
 import { GetCollectionProcedureHandler } from "./application/queries/get-collection-procedure.handler.js";
+import { GetClosureInvoicesTableHandler } from "./application/queries/get-closure-invoices-table.handler.js";
+import { PayerNamesReader } from "./domain/ports/payer-names.reader.js";
+import { PrismaPayerNamesReader } from "./infrastructure/prisma-payer-names.reader.js";
 import { ListCollectionProceduresHandler } from "./application/queries/list-collection-procedures.handler.js";
 import { BankReturnCheckRepository } from "./domain/ports/bank-return-check.repository.js";
 import { BankReturnChecksReader } from "./domain/ports/bank-return-checks.reader.js";
@@ -29,6 +32,8 @@ import { PrismaCollectionBatchAttestationsReader } from "./infrastructure/prisma
 export const COLLECTION_PROCEDURE_PROVIDERS: readonly Provider[] = [
   GetCollectionProcedureHandler,
   ListCollectionProceduresHandler,
+  GetClosureInvoicesTableHandler,
+  { provide: PayerNamesReader, useClass: PrismaPayerNamesReader },
   AttestBankReturnCheckHandler,
   WithdrawBankReturnCheckHandler,
   { provide: BankReturnCheckRepository, useClass: PrismaBankReturnCheckRepository },

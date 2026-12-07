@@ -804,3 +804,82 @@ Décisions de Hugo, bâties :
   facturé.
 - Les **commandes écartées du lot** passent dans l'onglet « Fichier de
   prélèvement » ; les factures carte signalées restent sous la liste.
+
+## 13. Les factures de la clôture, une ligne par facture (plan, 2026-12-07)
+
+**Le besoin (Hugo, 2026-12-07).** La table du § 12.4 liste des
+**commandes** et leur réception : elle ne dit pas quelles factures partiront.
+L'onglet « Factures » gagne, au-dessus d'elle, la table des **factures** de la
+clôture — une ligne par facture, émise ou à venir :
+
+| Colonne            | Facture émise                                                         | Facture à venir                                                                               |
+| ------------------ | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Client             | enseigne en gras, raison sociale dessous — celles du **payeur** légal | idem                                                                                          |
+| Jour de la facture | `issuedOn` réel                                                       | la veille de la clôture (`invoicingMomentOf`), dit « prévue »                                 |
+| Commandes          | `orderCount`                                                          | les bons **facturables** du groupe                                                            |
+| HT / TVA / TTC     | figés sur la pièce (`InvoiceHeaders`)                                 | `simulateInvoiceDossier(billable).invoice.vat` : `taxableBaseCents`, `vatCents`, `totalCents` |
+| Statut             | « Émise » + numéro                                                    | « À émettre », « Retenue » + raison, « Devis de période »                                     |
+
+La table des commandes reste dessous, comme détail : elle porte « Confirmer la
+réception ».
+
+### 13.1 D'où vient chaque ligne — rien de recalculé à côté
+
+- **Les factures à venir** sont celles du **tableau des clôtures** du pointage
+  (`closureBoard`, `ClosureBoardSource.read(entité, calendrier, [clôture])`),
+  appelé pour cette seule clôture. Il range déjà les bons comme l'émission les
+  rangerait (`ordersByPayer`, `planMonthlyInvoices`, pointage, propositions,
+  `splitForPeriodQuotes`) et juge chaque groupe (`will_leave` / `retained`,
+  ses bloqueurs). L'onglet et le pointage montrent donc **la même chose**.
+- **Leurs montants** : `simulateInvoiceDossier` sur les `frozen` des bons
+  facturables — l'arithmétique qui facture (`requestOf` puis
+  `invoiceFromDossier`). Les bons non facturables sont hors du montant, comme
+  à l'émission.
+- **Les factures émises** : `closure.invoices` (déjà lu par l'onglet), leurs
+  trois montants lus par le canal de la facture (`InvoiceHeaders.byIds`, une
+  requête) — figés, jamais recalculés.
+- **Un devis de période rangé** : `closure.periodQuotes`, TTC seul (la pièce
+  n'est pas une facture) ; HT et TVA écrits « — ».
+- **Les noms** : un port étroit `PayerNamesReader` (enseigne + raison
+  sociale par identifiant de société, une requête), implémenté sur `company`.
+
+### 13.2 Ce que ça coûte
+
+Le tableau lit ~10 requêtes (trois vagues parallèles) ; plus `InvoiceHeaders`
+et les noms. L'onglet « Factures » se lit à son ouverture : une lecture
+séparée (`GET …/invoices-table`), chargée par l'onglet seul, pour ne pas
+alourdir les autres.
+
+### 13.3 Ce qui n'est pas dit
+
+- La table **ne prédit pas** les refus de numérotation ou de base : une
+  facture « À émettre » peut encore être signalée à l'émission.
+- La date d'une facture à venir est celle du calendrier ; émise en retard,
+  elle portera le jour réel.
+- Les avoirs ne sont pas dans la table (mis de côté par Hugo, 2026-12-07).
+
+### 13.4 La contradiction de `vitruve` (2026-12-07), et ce qui change
+
+- **B1 — les bons facturables ne se lisent pas sur le groupe** : `groupFrame`
+  mêle `billable` et `unbillable`. **Corrigé** : `BoardOrder` gagne
+  `billable: boolean`, posé par `groupFrame` depuis le `PayerInvoicePlan`
+  (champ ajouté, le pointage n'en lit rien). Le montant se calcule sur les
+  seuls bons `billable`, sans refaire le tri.
+- **B2 — les groupes « repris »** (`verdict: "resumed"`, sans bons) : leurs
+  bons sont partis sur une facture suivante, qui a sa propre ligne là où elle
+  a été émise. **Ils ne sont pas dans la table.**
+- **S3 — la date d'une facture retenue** : « à émettre avant le
+  `retainedUntil` » ; « — » quand il est inconnu. La veille de la clôture
+  n'est écrite que pour une facture « À émettre » d'une clôture pas encore
+  passée.
+- **S4 — deux reconstitutions** : la table montre **ce que montre le
+  pointage**, pas une preuve de ce que `prepare` émettra. Écrit sous la table ;
+  aucun test de parité avec `prepare` dans ce lot.
+- **S5 — montants indicatifs** : jusqu'à l'émission, une annulation retire des
+  bons sous le verrou. Écrit sous la table : « montants des factures à venir :
+  indicatifs, à la lecture ».
+- **S6 — devis de période pas encore rangé** : montants simulés comme une
+  facture, statut « Devis de période ». Une fois rangé : TTC seul.
+- **Mineurs** : `payerName` du groupe est la raison sociale figée ; le port
+  `PayerNamesReader` apporte l'enseigne et la raison sociale d'aujourd'hui,
+  pour les deux sortes de lignes.

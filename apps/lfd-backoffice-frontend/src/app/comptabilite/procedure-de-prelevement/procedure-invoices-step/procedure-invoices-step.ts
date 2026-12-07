@@ -6,6 +6,7 @@ import type {
 import { FoldButtonComponent, FoldCalloutComponent } from 'fold-ng';
 
 import { CardInvoiceSignals } from '../card-invoice-signals/card-invoice-signals';
+import { ClosureInvoices } from '../closure-invoices/closure-invoices';
 import { MonthInvoices } from '../month-invoices/month-invoices';
 import { ProcedureOrders } from '../procedure-orders/procedure-orders';
 import {
@@ -22,7 +23,9 @@ import {
  *
  * 1. une phrase d'état et trois chiffres clés, qui filtrent la liste ;
  * 2. « Émettre les factures des réceptions confirmées (N) », seulement si N > 0 ;
- * 3. UNE liste des commandes de la période, un statut chacune ;
+ * 3. les factures de la clôture, une ligne par facture, émises et à venir
+ *    (Hugo, 2026-12-07 ; plan § 13), puis le détail : UNE liste des
+ *    commandes de la période, un statut chacune ;
  * 4. la carte de la clôture (ses factures, ses signalements, ses lots) ;
  * 5. les factures carte qui ne sont pas parties.
  *
@@ -36,6 +39,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CardInvoiceSignals,
+    ClosureInvoices,
     FoldButtonComponent,
     FoldCalloutComponent,
     MonthInvoices,
@@ -46,6 +50,8 @@ import {
 })
 export class ProcedureInvoicesStep {
   readonly view = input.required<CollectionProcedureInvoicesView>();
+  /** L'entité de la procédure ; `null` : la table des factures ne se lit pas. */
+  readonly legalEntityId = input<string | null>(null);
   readonly canWrite = input(false);
   readonly pending = input(false);
 

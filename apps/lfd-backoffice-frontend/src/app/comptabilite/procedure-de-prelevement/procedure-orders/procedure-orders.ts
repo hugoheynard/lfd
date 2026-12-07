@@ -10,6 +10,7 @@ import {
 } from 'fold-ng';
 
 import { day, euros } from '../../invoice-dossier-format';
+import { clientNames, type ClientNames } from '../client-names';
 import { STATUS_LABELS } from '../procedure-invoices-step/procedure-invoices-wording';
 
 const COLUMNS: readonly FoldTableColumn[] = [
@@ -71,18 +72,7 @@ export class ProcedureOrders {
   );
 }
 
-/**
- * L'enseigne en tête, la raison sociale dessous (Hugo, 2026-12-07) : on
- * reconnaît le client à son enseigne, on le facture à sa raison sociale. Sans
- * enseigne, ou quand elle répète la raison sociale, une seule ligne.
- */
-export function namesOf(order: Pick<ProcedureOrderView, 'tradeName' | 'companyName'>): {
-  readonly primaryName: string;
-  readonly secondaryName: string | null;
-} {
-  const trade = order.tradeName.trim();
-  if (trade === '' || trade === order.companyName.trim()) {
-    return { primaryName: order.companyName, secondaryName: null };
-  }
-  return { primaryName: trade, secondaryName: order.companyName };
+/** Les deux lignes du client d'une commande — cf. {@link clientNames}. */
+export function namesOf(order: Pick<ProcedureOrderView, 'tradeName' | 'companyName'>): ClientNames {
+  return clientNames(order.tradeName, order.companyName);
 }

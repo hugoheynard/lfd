@@ -1,0 +1,159 @@
+import type {
+  ClosureInvoiceRowView,
+  MonthlyInvoiceView,
+  MonthlyPeriodQuoteView,
+} from "@lfd/backoffice-contracts";
+import { instantToLocal } from "@lfd/contracts";
+
+import type { BoardClosure } from "../../adjustments/domain/services/closure-board.js";
+import type { BoardGroup } from "../../adjustments/domain/services/closure-board-group.js";
+import type { PayerNames } from "../../domain/ports/payer-names.reader.js";
+import { simulateInvoiceDossier } from "../../domain/services/invoice-dossier.js";
+import { lastDayOf } from "../../domain/services/invoicing-closures.js";
+
+/** Les trois montants figés d'une pièce émise (`InvoiceHeaders`). */
+export interface IssuedAmounts {
+  readonly htCents: number;
+  readonly vatCents: number;
+  readonly ttcCents: number;
+}
+
+/** Ce que la table d'une clôture assemble — tout est lu, rien n'est recalculé ici que la facture à venir. */
+export interface ClosureInvoiceRowsInput {
+  readonly closesAt: Date;
+  /** La clôture du tableau du pointage pour `closesAt` ; `undefined` : aucune. */
+  readonly board: BoardClosure | undefined;
+  readonly issued: readonly MonthlyInvoiceView[];
+  readonly issuedAmounts: ReadonlyMap<string, IssuedAmounts>;
+  readonly shelvedQuotes: readonly MonthlyPeriodQuoteView[];
+  readonly names: ReadonlyMap<string, PayerNames>;
+}
+
+/**
+ * **Les factures d'une clôture, une ligne par facture**
+ * (`plan-page-procedure-de-prelevement.md`, § 13) : les émises avec leurs
+ * montants figés, les devis rangés, puis les factures à venir du tableau du
+ * pointage, chiffrées par `simulateInvoiceDossier` sur leurs seuls bons
+ * facturables — l'arithmétique de l'émission (`requestOf`).
+ *
+ * Un groupe « repris » n'a pas de ligne : ses bons sont partis sur une facture
+ * suivante, qui a la sienne là où elle a été émise (§ 13.4, B2).
+ */
+export function closureInvoiceRows(
+  input: ClosureInvoiceRowsInput,
+): readonly ClosureInvoiceRowView[] {
+  const upcoming = (input.board?.groups ?? [])
+    .filter((group) => group.verdict !== "resumed")
+    .map((group) => upcomingRow(group, input));
+  return [
+    ...byClient([
+      ...input.issued.map((invoice) => issuedRow(invoice, input)),
+      ...input.shelvedQuotes.map((quote) => shelvedRow(quote, input)),
+    ]),
+    ...byClient(upcoming),
+  ];
+}
+
+function issuedRow(
+  invoice: MonthlyInvoiceView,
+  input: ClosureInvoiceRowsInput,
+): ClosureInvoiceRowView {
+  const amounts = input.issuedAmounts.get(invoice.invoiceId);
+  return {
+    key: `issued:${invoice.invoiceId}`,
+    payerCompanyId: invoice.payerCompanyId,
+    ...namesOf(invoice.payerCompanyId, invoice.payerName, input.names),
+    day: invoice.issuedOn,
+    dayKind: "issued",
+    orderCount: invoice.orderCount,
+    htCents: amounts?.htCents ?? null,
+    vatCents: amounts?.vatCents ?? null,
+    ttcCents: amounts?.ttcCents ?? invoice.totalCents,
+    status: "issued",
+    number: invoice.number,
+    ...NO_BLOCKERS,
+  };
+}
+
+function shelvedRow(
+  quote: MonthlyPeriodQuoteView,
+  input: ClosureInvoiceRowsInput,
+): ClosureInvoiceRowView {
+  return {
+    key: `quote:${quote.quoteId}`,
+    payerCompanyId: quote.payerCompanyId,
+    ...namesOf(quote.payerCompanyId, quote.payerName, input.names),
+    day: instantToLocal(new Date(quote.createdAt)).day,
+    dayKind: "shelved",
+    orderCount: quote.orderCount,
+    // Un devis n'est pas une facture : il ne porte que son TTC (§ 13.4, S6).
+    htCents: null,
+    vatCents: null,
+    ttcCents: quote.totalCents,
+    status: "quote_shelved",
+    number: `${quote.number} · v${quote.version}`,
+    ...NO_BLOCKERS,
+  };
+}
+
+function upcomingRow(group: BoardGroup, input: ClosureInvoiceRowsInput): ClosureInvoiceRowView {
+  const billable = group.orders.filter((row) => row.billable).map((row) => row.order.frozen);
+  const { vat } = simulateInvoiceDossier(billable).invoice;
+  const retained = group.verdict === "retained";
+  return {
+    key: `upcoming:${group.payerId}:${group.mandateReference ?? ""}:${group.budgetCommitmentNumber ?? ""}`,
+    payerCompanyId: group.payerId,
+    ...namesOf(group.payerId, group.payerName, input.names),
+    ...dayOf(group, input),
+    orderCount: billable.length,
+    htCents: vat.taxableBaseCents,
+    vatCents: vat.vatCents,
+    ttcCents: vat.totalCents,
+    status: retained ? "retained" : group.periodQuote ? "period_quote" : "to_issue",
+    number: null,
+    orderBlockers: [...group.orderBlockers],
+    payerBlockers: group.payerBlockers.map(({ code, message }) => ({ code, message })),
+    retainedMessage: group.retainedMessage,
+  };
+}
+
+/**
+ * Avant le passage de la clôture, toute facture à venir est prévue la veille
+ * de la clôture ; après, une facture retenue est à émettre avant le passage de
+ * la clôture suivante du payeur (§ 13.4, S3).
+ */
+function dayOf(
+  group: BoardGroup,
+  input: ClosureInvoiceRowsInput,
+): Pick<ClosureInvoiceRowView, "day" | "dayKind"> {
+  if (input.board?.passed !== true || group.verdict !== "retained") {
+    return { day: lastDayOf(input.closesAt), dayKind: "planned" };
+  }
+  const until = group.retainedUntil;
+  return { day: until === null ? null : instantToLocal(until).day, dayKind: "before" };
+}
+
+/** Les noms d'aujourd'hui ; à défaut, la raison sociale que la pièce ou l'issue a figée. */
+function namesOf(
+  payerId: string,
+  frozenName: string,
+  names: ReadonlyMap<string, PayerNames>,
+): Pick<ClosureInvoiceRowView, "tradeName" | "legalName"> {
+  const known = names.get(payerId);
+  return known === undefined
+    ? { tradeName: "", legalName: frozenName }
+    : { tradeName: known.tradeName, legalName: known.legalName };
+}
+
+function byClient(rows: readonly ClosureInvoiceRowView[]): readonly ClosureInvoiceRowView[] {
+  return [...rows].sort(
+    (a, b) =>
+      displayName(a).localeCompare(displayName(b), "fr") || a.key.localeCompare(b.key, "fr"),
+  );
+}
+
+function displayName(row: ClosureInvoiceRowView): string {
+  return row.tradeName.trim() === "" ? row.legalName : row.tradeName;
+}
+
+const NO_BLOCKERS = { orderBlockers: [], payerBlockers: [], retainedMessage: null } as const;

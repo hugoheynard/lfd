@@ -1,9 +1,12 @@
-import type { CollectionProcedureView } from "@lfd/backoffice-contracts";
+import type { ClosureInvoicesTableView, CollectionProcedureView } from "@lfd/backoffice-contracts";
 import { Controller, Get, Query } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
-import { GetCollectionProcedureQuery } from "../application/queries/collection-procedure-queries.js";
+import {
+  GetClosureInvoicesTableQuery,
+  GetCollectionProcedureQuery,
+} from "../application/queries/collection-procedure-queries.js";
 import { parseProcedureId } from "../domain/services/collection-procedure-id.js";
 
 /**
@@ -38,6 +41,21 @@ export class AdminCollectionProcedureController {
         batchId === undefined || batchId === "" ? null : batchId,
         address.closureDay,
       ),
+    );
+  }
+
+  /**
+   * Les factures d'une clôture, une ligne par facture (§ 13) : émises et à
+   * venir. `periodClosesAt` est l'instant ISO de la clôture ; 409 s'il n'en
+   * est pas une, 404 si l'entité n'existe pas.
+   */
+  @Get("invoices-table")
+  invoicesTable(
+    @Query("legalEntityId") legalEntityId: string | undefined,
+    @Query("periodClosesAt") periodClosesAt: string | undefined,
+  ): Promise<ClosureInvoicesTableView> {
+    return this.queries.execute<GetClosureInvoicesTableQuery, ClosureInvoicesTableView>(
+      new GetClosureInvoicesTableQuery(legalEntityId ?? "", periodClosesAt ?? ""),
     );
   }
 }

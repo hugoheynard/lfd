@@ -72,6 +72,12 @@ export type {
   CollectionProcedureMonthlyOverLimitView,
 } from "./collection-procedure-bank-limits.js";
 export type {
+  ClosureInvoiceDayKindView,
+  ClosureInvoiceRowView,
+  ClosureInvoiceStatusView,
+  ClosureInvoicesTableView,
+} from "./closure-invoices-table.js";
+export type {
   CollectionProcedureInvoicesReasonView,
   CollectionProcedureInvoicesStateView,
   CollectionProcedureInvoicesView,

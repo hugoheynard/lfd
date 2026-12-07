@@ -1,0 +1,61 @@
+import type { PointageOrderBlockerCode } from "./accounting-pointage.js";
+import type { InvoiceIssuanceBlockerView } from "./invoice-dossier.js";
+
+/**
+ * **Les factures d'une clôture, une ligne par facture** — la table de l'onglet
+ * « Factures » de la procédure de prélèvement (plan
+ * `documentation/comptabilite/prelevement/plan-page-procedure-de-prelevement.md`,
+ * § 13). Types seulement. Montants en centimes.
+ *
+ * Une facture émise dit ses montants figés ; une facture à venir dit ceux que
+ * le calcul de l'émission donne à la lecture — indicatifs jusqu'à l'émission.
+ */
+
+/**
+ * - `issued` — émise ;
+ * - `to_issue` — partira à l'émission de la clôture ;
+ * - `retained` — un manque la retient (`orderBlockers`, `payerBlockers`, `retainedMessage`) ;
+ * - `period_quote` — partira en devis de période (payeur public) ;
+ * - `quote_shelved` — rangée dans un devis de période, en attente de l'engagement.
+ */
+export type ClosureInvoiceStatusView =
+  "issued" | "to_issue" | "retained" | "period_quote" | "quote_shelved";
+
+/**
+ * Ce que dit le jour de la ligne :
+ * - `issued` — le jour d'émission réel ;
+ * - `planned` — la veille de la clôture, jour prévu de l'émission ;
+ * - `before` — à émettre avant ce jour (une facture retenue) ;
+ * - `shelved` — le jour où le devis a été rangé.
+ */
+export type ClosureInvoiceDayKindView = "issued" | "planned" | "before" | "shelved";
+
+export interface ClosureInvoiceRowView {
+  /** Unique dans la table. */
+  readonly key: string;
+  readonly payerCompanyId: string;
+  /** L'enseigne d'aujourd'hui ; `""` sans enseigne. */
+  readonly tradeName: string;
+  /** La raison sociale d'aujourd'hui ; celle figée sur la pièce si la société n'est plus lue. */
+  readonly legalName: string;
+  /** `AAAA-MM-JJ` ; `null` : inconnu (une facture retenue sans clôture suivante connue). */
+  readonly day: string | null;
+  readonly dayKind: ClosureInvoiceDayKindView;
+  readonly orderCount: number;
+  /** `null` : la pièce ne le porte pas (devis rangé, TTC seul). */
+  readonly htCents: number | null;
+  readonly vatCents: number | null;
+  readonly ttcCents: number;
+  readonly status: ClosureInvoiceStatusView;
+  /** Le numéro de la facture ou du devis ; `null` à venir. */
+  readonly number: string | null;
+  readonly orderBlockers: readonly PointageOrderBlockerCode[];
+  readonly payerBlockers: readonly InvoiceIssuanceBlockerView[];
+  /** Le refus rangé à la dernière émission, en clair ; `null` sans. */
+  readonly retainedMessage: string | null;
+}
+
+export interface ClosureInvoicesTableView {
+  /** Émises d'abord, puis à venir ; dans chaque part, par client. */
+  readonly rows: readonly ClosureInvoiceRowView[];
+}

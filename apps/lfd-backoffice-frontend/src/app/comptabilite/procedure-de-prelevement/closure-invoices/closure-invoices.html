@@ -1,0 +1,46 @@
+@if (error(); as message) {
+  <fold-callout variant="alert" data-closure-invoices-error>{{ message }}</fold-callout>
+}
+@if (lines().length > 0) {
+  <div class="ci-stack">
+    <fold-data-table
+      caption="Les factures de la clôture"
+      narrowLayout="cards"
+      [columns]="columns"
+      [rows]="lines()"
+      [rowKey]="rowKey"
+      data-closure-invoices
+    >
+      <ng-template foldCell="client" let-row>
+        <span class="ci-client" data-invoice-client>
+          <strong data-invoice-trade-name>{{ row.primaryName }}</strong>
+          @if (row.secondaryName !== null) {
+            <span data-invoice-legal-name>{{ row.secondaryName }}</span>
+          }
+        </span>
+      </ng-template>
+      <ng-template foldCell="day" let-row>{{ row.day }}</ng-template>
+      <ng-template foldCell="orders" let-row>{{ row.orderCount }}</ng-template>
+      <ng-template foldCell="ht" let-row>{{ row.ht }}</ng-template>
+      <ng-template foldCell="vat" let-row>{{ row.vat }}</ng-template>
+      <ng-template foldCell="ttc" let-row>{{ row.ttc }}</ng-template>
+      <ng-template foldCell="status" let-row>
+        <span class="ci-status" [attr.data-invoice-status]="row.status">
+          <fold-badge [variant]="row.statusVariant" [content]="row.statusLabel" />
+          @if (row.number !== null) {
+            <span data-invoice-number>{{ row.number }}</span>
+          }
+          @for (reason of row.reasons; track $index) {
+            <span data-invoice-reason>{{ reason }}</span>
+          }
+        </span>
+      </ng-template>
+    </fold-data-table>
+    @if (upcoming()) {
+      <fold-callout variant="info" data-closure-invoices-note>
+        Les factures à venir sont rangées comme le pointage les range, et leurs montants sont
+        calculés à la lecture : ils restent indicatifs jusqu’à l’émission.
+      </fold-callout>
+    }
+  </div>
+}

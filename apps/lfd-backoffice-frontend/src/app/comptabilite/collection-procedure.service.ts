@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import type {
+  ClosureInvoicesTableView,
   CollectionProcedureListView,
   CollectionProcedureView,
 } from '@lfd/backoffice-contracts';
@@ -43,6 +44,19 @@ export class CollectionProcedureService {
     const params = { legalEntityId, includeClosed: String(includeClosed) };
     return firstValueFrom(
       this.http.get<CollectionProcedureListView>(`${this.base}/collection-procedures`, { params }),
+    );
+  }
+
+  /** Les factures d'une clôture, une ligne par facture (§ 13) : émises et à venir. */
+  async invoicesTable(
+    legalEntityId: string,
+    periodClosesAt: string,
+  ): Promise<ClosureInvoicesTableView> {
+    const params = { legalEntityId, periodClosesAt };
+    return firstValueFrom(
+      this.http.get<ClosureInvoicesTableView>(`${this.base}/collection-procedure/invoices-table`, {
+        params,
+      }),
     );
   }
 }

@@ -27,6 +27,7 @@
   "packages/contracts/backoffice/src/catalog-right-transfer.ts": "backoffice",
   "packages/contracts/backoffice/src/catalog-screen.ts": "backoffice",
   "packages/contracts/backoffice/src/client-notes.ts": "backoffice",
+  "packages/contracts/backoffice/src/closure-invoices-table.ts": "backoffice",
   "packages/contracts/backoffice/src/cockpit-handovers.ts": "backoffice",
   "packages/contracts/backoffice/src/collection-batch-attestation.ts": "backoffice",
   "packages/contracts/backoffice/src/collection-batch.ts": "backoffice",

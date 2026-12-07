@@ -106,6 +106,7 @@
                 <!-- Même verrouillé : les réceptions se confirment avant la clôture. -->
                 <app-procedure-invoices-step
                   [view]="state.invoices"
+                  [legalEntityId]="state.legalEntityId"
                   [canWrite]="canWrite()"
                   [pending]="gestures.pending() === 'invoices'"
                   (issue)="issueInvoices($event)"

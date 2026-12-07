@@ -16,6 +16,11 @@ import { pointageGapsOf } from "./pointage-gaps.js";
 /** Un bon d'une facture de la vue : le bon, son jour de solde, ses écarts. */
 export interface BoardOrder {
   readonly order: InvoiceableOrder;
+  /**
+   * Le bon entre dans la facture (`PayerInvoicePlan.billable`) ; `false` : signalé
+   * et laissé hors d'elle. Le montant d'une facture à venir se lit sur ceux-là.
+   */
+  readonly billable: boolean;
   readonly settledOn: string | null;
   readonly gaps: readonly PointageGapCode[];
 }
@@ -140,6 +145,7 @@ function groupFrame(
   | "toPointCount"
   | "payerBlockers"
 > {
+  const billable = new Set(group.billable.map((order) => order.orderId));
   const orders = [...group.billable, ...group.unbillable];
   return {
     payerId: group.payerId,
@@ -150,6 +156,7 @@ function groupFrame(
     period: judgement.period,
     orders: orders.map((order) => ({
       order,
+      billable: billable.has(order.orderId),
       settledOn: judgement.settledOn.get(order.orderId) ?? null,
       gaps: pointageGapsOf(order, judgement.openStops.has(order.orderId)),
     })),

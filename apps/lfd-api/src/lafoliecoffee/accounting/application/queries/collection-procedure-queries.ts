@@ -24,3 +24,15 @@ export class ListCollectionProceduresQuery {
     readonly includeClosed: boolean,
   ) {}
 }
+
+/**
+ * **Les factures d'une clôture, une ligne par facture** (plan
+ * `plan-page-procedure-de-prelevement.md`, § 13) : `periodClosesAt` est
+ * l'instant ISO de la clôture de la procédure.
+ */
+export class GetClosureInvoicesTableQuery {
+  constructor(
+    readonly legalEntityId: string,
+    readonly periodClosesAt: string,
+  ) {}
+}

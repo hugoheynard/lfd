@@ -1,0 +1,131 @@
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import type { ClosureInvoiceRowView, ClosureInvoicesTableView } from '@lfd/backoffice-contracts';
+import { describe, expect, it } from 'vitest';
+
+import { CollectionProcedureService } from '../../collection-procedure.service';
+import { ClosureInvoices, lineOf } from './closure-invoices';
+
+/** Des jours seulement affichés : aucun n'est comparé à l'horloge. */
+const TO_ISSUE: ClosureInvoiceRowView = {
+  key: 'upcoming:c_port::',
+  payerCompanyId: 'c_port',
+  tradeName: 'Le Port',
+  legalName: 'Boulangerie du Port SARL',
+  day: '2030-03-31',
+  dayKind: 'planned',
+  orderCount: 4,
+  htCents: 10_000,
+  vatCents: 550,
+  ttcCents: 10_550,
+  status: 'to_issue',
+  number: null,
+  orderBlockers: [],
+  payerBlockers: [],
+  retainedMessage: null,
+};
+
+const ISSUED: ClosureInvoiceRowView = {
+  ...TO_ISSUE,
+  key: 'issued:inv_1',
+  tradeName: '',
+  legalName: 'Chalet SAS',
+  dayKind: 'issued',
+  status: 'issued',
+  number: 'FA-LFD-2030-000001',
+};
+
+interface World {
+  readonly fixture: ComponentFixture<ClosureInvoices>;
+  readonly asked: string[];
+}
+
+async function boot(read: () => Promise<ClosureInvoicesTableView>): Promise<World> {
+  const asked: string[] = [];
+  TestBed.resetTestingModule();
+  TestBed.configureTestingModule({
+    providers: [
+      {
+        provide: CollectionProcedureService,
+        useValue: {
+          invoicesTable: (legalEntityId: string, periodClosesAt: string) => {
+            asked.push(`${legalEntityId}@${periodClosesAt}`);
+            return read();
+          },
+        } satisfies Pick<CollectionProcedureService, 'invoicesTable'>,
+      },
+    ],
+  });
+  const fixture = TestBed.createComponent(ClosureInvoices);
+  fixture.componentRef.setInput('legalEntityId', 'le_1');
+  fixture.componentRef.setInput('periodClosesAt', '2030-03-31T22:00:00.000Z');
+  await fixture.whenStable();
+  fixture.detectChanges();
+  return { fixture, asked };
+}
+
+const element = (world: World): HTMLElement => world.fixture.nativeElement as HTMLElement;
+const texts = (world: World, selector: string): string[] =>
+  [...element(world).querySelectorAll(selector)].map((node) => node.textContent?.trim() ?? '');
+
+describe('ClosureInvoices — les factures de la clôture', () => {
+  it('nomme le client par son enseigne en gras, sa raison sociale dessous', async () => {
+    const world = await boot(() => Promise.resolve({ rows: [TO_ISSUE] }));
+
+    expect(world.asked).toEqual(['le_1@2030-03-31T22:00:00.000Z']);
+    expect(texts(world, '[data-invoice-trade-name]')).toEqual(['Le Port']);
+    expect(texts(world, '[data-invoice-legal-name]')).toEqual(['Boulangerie du Port SARL']);
+  });
+
+  it('dit les factures à venir indicatives, pas une table toute émise', async () => {
+    const upcoming = await boot(() => Promise.resolve({ rows: [ISSUED, TO_ISSUE] }));
+    expect(element(upcoming).querySelector('[data-closure-invoices-note]')).not.toBeNull();
+
+    const issued = await boot(() => Promise.resolve({ rows: [ISSUED] }));
+    expect(element(issued).querySelector('[data-closure-invoices-note]')).toBeNull();
+    expect(texts(issued, '[data-invoice-number]')).toEqual(['FA-LFD-2030-000001']);
+  });
+
+  it('dit son échec sans inventer une table vide', async () => {
+    const world = await boot(() => Promise.reject(new Error('panne')));
+
+    expect(element(world).querySelector('[data-closure-invoices-error]')).not.toBeNull();
+    expect(element(world).querySelector('[data-closure-invoices]')).toBeNull();
+  });
+});
+
+describe('lineOf — une ligne mise en mots', () => {
+  it('écrit les trois montants, le jour prévu et le statut', () => {
+    expect(lineOf(TO_ISSUE)).toMatchObject({
+      primaryName: 'Le Port',
+      day: expect.stringMatching(/^prévue le /),
+      statusLabel: 'À émettre',
+      reasons: [],
+    });
+    expect(lineOf(TO_ISSUE).ht).toContain('100,00');
+  });
+
+  it('écrit « — » quand la pièce ne porte ni HT ni TVA (un devis rangé)', () => {
+    const line = lineOf({ ...ISSUED, status: 'quote_shelved', htCents: null, vatCents: null });
+    expect([line.ht, line.vat]).toEqual(['—', '—']);
+  });
+
+  it("dit ce qui retient une facture, et jusqu'à quand", () => {
+    const line = lineOf({
+      ...TO_ISSUE,
+      status: 'retained',
+      day: '2030-04-30',
+      dayKind: 'before',
+      orderBlockers: ['order_not_pointed'],
+      payerBlockers: [
+        { code: 'buyer_vat_missing', message: 'Le payeur n’a pas de numéro de TVA.' },
+      ],
+      retainedMessage: 'Refus rangé.',
+    });
+    expect(line.day).toMatch(/^à émettre avant le /);
+    expect(line.reasons).toEqual([
+      'des bons restent à pointer',
+      'Le payeur n’a pas de numéro de TVA.',
+      'Refus rangé.',
+    ]);
+  });
+});
