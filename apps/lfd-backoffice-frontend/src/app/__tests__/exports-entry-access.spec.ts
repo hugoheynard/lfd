@@ -43,6 +43,7 @@ function configureApp(granted: readonly StaffPermission[]): void {
         useValue: {
           can: (permission: StaffPermission) => granted.includes(permission),
           loaded: signal(true),
+          loading: signal(false),
           expired: signal(false),
           unavailable: signal(false),
           permissions: signal(granted),
