@@ -73,7 +73,7 @@ describe("la fiche de commande dit tous ses rattrapages", () => {
           articles: [
             {
               sku: CROISSANT,
-              productName: expect.any(String),
+              productName: expect.any(String) as string,
               saleUnit: "piece",
               ordered: 5,
               delivered: 3,

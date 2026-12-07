@@ -250,7 +250,15 @@ describe("« Engagement reçu » : du devis à la facture", () => {
       }),
     ]);
 
-    // La facture part comme toute facture : son PDF rendu, son avis demandé.
+    // La facture part comme toute facture de clôture : son PDF rendu, son
+    // e-mail retenu hors du mode automatique, puis demandé par « Envoyer aux
+    // clients » (plan-page-procedure-de-prelevement.md, § 14.5).
+    await ctx.drain();
+    await staff()
+      .post("/admin/accounting/collection-procedure/send-invoice-notices")
+      .set(INTENT_KEY, freshIntent())
+      .send({ legalEntityId: entityId, periodClosesAt: closesAt.toISOString() })
+      .expect(204);
     await ctx.drain();
     const rendered = await ctx.prisma.invoice.findUniqueOrThrow({ where: { id: invoiceId } });
     expect(rendered.documentKey).not.toBeNull();

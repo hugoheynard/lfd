@@ -72,6 +72,19 @@ async function issue(entityId: string): Promise<void> {
     .expect(200);
 }
 
+/**
+ * « Envoyer aux clients » : hors du mode automatique (le défaut d'une entité),
+ * l'émission retient l'e-mail de la facture jusqu'à ce geste (plan
+ * `plan-page-procedure-de-prelevement.md`, § 14).
+ */
+async function sendNotices(entityId: string): Promise<void> {
+  await staff()
+    .post("/admin/accounting/collection-procedure/send-invoice-notices")
+    .set(INTENT_KEY, freshIntent())
+    .send({ legalEntityId: entityId, periodClosesAt: closesAt.toISOString() })
+    .expect(204);
+}
+
 /** Le lot du 1er, deux heures après la clôture. */
 async function constitute(entityId: string, expected: 201 | 409): Promise<void> {
   clock.set(new Date(closesAt.getTime() + 2 * HOUR_MS));
@@ -113,6 +126,8 @@ describe("la facture d'une période au virement (K10)", () => {
     await transferSinceMonthStart(entityId, payer);
 
     await issue(entityId);
+    await ctx.drain();
+    await sendNotices(entityId);
     await ctx.drain();
 
     const invoice = await ctx.prisma.invoice.findFirstOrThrow({
