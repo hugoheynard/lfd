@@ -30,6 +30,7 @@ import { AccountingAdjustmentLedger } from "../../../domain/ports/accounting-adj
 import { RecordingPublisher } from "../../../../../../platform/events/__tests__/recording-publisher.js";
 import { MemoryPointages, StepRowsLock } from "../../__tests__/pointage-doubles.js";
 import { AdjustmentBell } from "../../services/adjustment-bell.js";
+import { HandoverAfterTheFactRecorder } from "../../services/handover-after-the-fact-recorder.js";
 import { PointageFall } from "../../services/pointage-fall.js";
 import { RecordHandoverAfterTheFactCommand } from "../record-handover-after-the-fact.command.js";
 import { RecordHandoverAfterTheFactHandler } from "../record-handover-after-the-fact.handler.js";
@@ -176,15 +177,17 @@ function scene() {
   // Le journal d'étapes du pointage est à part : les ordres déjà vérifiés ici ne bougent pas.
   const pointages = new MemoryPointages();
   const handler = new RecordHandoverAfterTheFactHandler(
-    desk,
-    rounds,
-    ledger,
-    new AdjustmentBell(notifier, new OneAuthor(), afterCommit, new BackgroundWork()),
-    new PointageFall(pointages, new StepRowsLock({ log: [] }), new RecordingPublisher()),
+    new HandoverAfterTheFactRecorder(
+      desk,
+      rounds,
+      ledger,
+      new AdjustmentBell(notifier, new OneAuthor(), afterCommit, new BackgroundWork()),
+      new PointageFall(pointages, new StepRowsLock({ log: [] }), new RecordingPublisher()),
+      new FixedIdGenerator("adj"),
+      new FixedClock(NOW),
+      uow,
+    ),
     inMemoryIntents(),
-    new FixedIdGenerator("adj"),
-    new FixedClock(NOW),
-    uow,
   );
   return { log, uow, desk, rounds, ledger, notifier, afterCommit, pointages, handler };
 }

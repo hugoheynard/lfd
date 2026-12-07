@@ -266,6 +266,37 @@ export const ACCOUNTING_SCENARIOS: ScenarioSet = {
     };
   },
 
+  // Enregistrer le retrait de plusieurs commandes : le rejeu rend les mêmes
+  // sorts, ne regrave rien, ne retrace rien, ne resonne pas.
+  [routeKey(
+    "lafoliecoffee/accounting/adjustments/http/admin-accounting-adjustments.controller.ts",
+    "recordHandovers",
+  )]: async ({ ctx }) => {
+    const company = await createCompany(ctx.prisma, { status: CompanyStatus.active });
+    await ctx.prisma.company.update({
+      where: { id: company.id },
+      data: { grantedTerms: [DeferredTerm.monthly] },
+    });
+    const buyer = await createUser(ctx.prisma, { auth0Sub: "auth0|rattrapage-lot-rejeu" });
+    await attachTo(ctx.prisma, buyer.id, company.id, CustomerRole.owner);
+    const pickupSiteId = await pickupSite(ctx.prisma);
+    const orderIds: string[] = [];
+    for (let index = 0; index < 2; index += 1) {
+      const order = await placeOrder(ctx, {
+        buyerUserId: buyer.id,
+        companyId: company.id,
+        settlement: "account",
+        fulfillment: { method: "pickup", pickupSiteId },
+      });
+      orderIds.push(order.id);
+    }
+    return {
+      sub: STAFF,
+      path: "/admin/accounting/adjustments/handovers",
+      body: { orderIds, reasonCode: "scan_missed", reason: "lecteur en panne" },
+    };
+  },
+
   // Constater un arrêt resté ouvert : le rejeu ne reclôt rien, ne republie pas
   // le retour au dépôt, ne retrace rien, ne resonne pas.
   [routeKey(

@@ -1762,10 +1762,12 @@ export {
   ADJUSTMENT_REASON_TEXT_MAX,
   HANDOVER_ADJUSTMENT_REASON_CODES,
   HANDOVER_ADJUSTMENT_REASON_LABELS,
+  HANDOVER_BATCH_MAX_ORDERS,
   OPEN_STOPS_DEFAULT_PAGE_SIZE,
   OPEN_STOPS_MAX_PAGE_SIZE,
   openStopsQuerySchema,
   recordHandoverAdjustmentPayloadSchema,
+  recordHandoverBatchPayloadSchema,
   resolveStopAdjustmentPayloadSchema,
   STOP_ADJUSTMENT_OUTCOMES,
 } from "./accounting-adjustment.js";
@@ -1775,6 +1777,9 @@ export type {
   OpenStopsView,
   OpenStopView,
   RecordHandoverAdjustmentPayload,
+  RecordHandoverBatchPayload,
+  RecordHandoverBatchResponse,
+  RecordHandoverBatchResult,
   ResolveStopAdjustmentPayload,
   StopAdjustmentOutcome,
 } from "./accounting-adjustment.js";

@@ -66,6 +66,54 @@ export const recordHandoverAdjustmentPayloadSchema = z.strictObject({
 export type RecordHandoverAdjustmentPayload = z.infer<typeof recordHandoverAdjustmentPayloadSchema>;
 
 /**
+ * Un lot de « Enregistrer le retrait » tient au plus ce nombre de commandes :
+ * chaque commande a sa transaction, la borne tient la durée de la requête
+ * (une cinquantaine de gestes en 10 à 15 s, loin de la coupure de la
+ * passerelle). L'écran découpe une sélection plus large en appels successifs.
+ */
+export const HANDOVER_BATCH_MAX_ORDERS = 50;
+
+/**
+ * `POST admin/accounting/adjustments/handovers` — « Enregistrer le retrait »
+ * de plusieurs commandes d'un coup, sous `b2b_accounting_adjustments:write`,
+ * avec une clé d'intention pour l'appel (`Idempotency-Key`).
+ *
+ * Un seul motif et une seule heure pour le lot ; `handedOverAt` absent ou
+ * `null` : chaque commande est reçue à son propre jour prévu, « heure non
+ * connue ». Les doublons sont retirés par le serveur ; le lot vide ou trop
+ * large est refusé par le domaine.
+ *
+ * Réponse `200` : {@link RecordHandoverBatchResponse}, même si toutes les
+ * commandes sont refusées — le refus est dans le résultat de chacune.
+ */
+export const recordHandoverBatchPayloadSchema = z.strictObject({
+  orderIds: z.array(z.string().min(1)).min(1).max(HANDOVER_BATCH_MAX_ORDERS),
+  reasonCode: z.enum(HANDOVER_ADJUSTMENT_REASON_CODES),
+  reason: z.string().max(ADJUSTMENT_REASON_TEXT_MAX).default(""),
+  handedOverAt: z.iso.datetime({ offset: true }).nullable().default(null),
+});
+export type RecordHandoverBatchPayload = z.infer<typeof recordHandoverBatchPayloadSchema>;
+
+/**
+ * Le sort d'une commande du lot :
+ *
+ * - `recorded` : enregistrée, elle quitte « À constater » ;
+ * - `refused` : la règle l'a refusée, avec la phrase que le geste unitaire
+ *   aurait montrée ;
+ * - `in_flight` : un autre appel l'enregistre au même moment (double clic,
+ *   appel relancé) — l'écran relit la table.
+ */
+export type RecordHandoverBatchResult =
+  | { readonly orderId: string; readonly outcome: "recorded"; readonly adjustmentId: string }
+  | { readonly orderId: string; readonly outcome: "refused"; readonly message: string }
+  | { readonly orderId: string; readonly outcome: "in_flight" };
+
+/** La réponse d'un lot : un résultat par commande, dans l'ordre reçu, sans doublon. */
+export interface RecordHandoverBatchResponse {
+  readonly results: readonly RecordHandoverBatchResult[];
+}
+
+/**
  * Ce qu'on constate d'un **arrêt resté ouvert** d'une tournée partie
  * (§ 13.2, R2, révisé au § 18) :
  *

@@ -13,6 +13,9 @@ const AUDIENCE: StaffPermission = "b2b_accounting_adjustments:read";
 const KIND = "accounting.adjustment";
 const RUNG = "accounting-adjustment-bell";
 
+/** Où mène la notice d'un lot : la liste « À constater » des commandes. */
+const TO_CONFIRM_LINK = "/commandes/a-constater";
+
 /**
  * Ce que la cloche dit d'un rattrapage : son objet, et sa phrase, l'auteur
  * nommé à l'envoi. Chaque geste écrit la sienne (`adjustment-notices.ts`) :
@@ -20,6 +23,21 @@ const RUNG = "accounting-adjustment-bell";
  */
 export interface AdjustmentNotice {
   readonly adjustment: AccountingAdjustment;
+  readonly subject: string;
+  /** La phrase, `author` étant le nom de qui a fait le geste (son id faute de nom). */
+  readonly bodyBy: (author: string) => string;
+}
+
+/**
+ * Ce que la cloche dit d'un **lot** de rattrapages : une notice pour l'appel
+ * entier, plutôt qu'une par commande. Sa clé est celle de l'appel — un appel
+ * rejoué ne sonne qu'une fois.
+ */
+export interface AdjustmentBatchNotice {
+  readonly staffUserId: string;
+  /** La clé d'intention de l'appel groupé. */
+  readonly batchKey: string;
+  readonly occurredAt: Date;
   readonly subject: string;
   /** La phrase, `author` étant le nom de qui a fait le geste (son id faute de nom). */
   readonly bodyBy: (author: string) => string;
@@ -48,24 +66,61 @@ export class AdjustmentBell {
   ) {}
 
   ringAfterCommit(notice: AdjustmentNotice): void {
-    this.afterCommit.defer(() => this.work.track(this.ring(notice), RUNG), RUNG);
+    const { adjustment } = notice;
+    this.defer({
+      staffUserId: adjustment.staffUserId,
+      intentKey: adjustment.intentKey,
+      occurredAt: adjustment.recordedAt,
+      subject: notice.subject,
+      bodyBy: notice.bodyBy,
+      link: `/commandes/${adjustment.orderId}`,
+    });
   }
 
-  private async ring(notice: AdjustmentNotice): Promise<void> {
-    const { adjustment } = notice;
+  /**
+   * Sonne la notice d'un lot, une fois les commandes validées chacune dans sa
+   * transaction : l'appelant n'est plus dans aucune, et la notice part tout
+   * de suite (en arrière-plan).
+   */
+  ringBatchAfterCommit(notice: AdjustmentBatchNotice): void {
+    this.defer({
+      staffUserId: notice.staffUserId,
+      intentKey: notice.batchKey,
+      occurredAt: notice.occurredAt,
+      subject: notice.subject,
+      bodyBy: notice.bodyBy,
+      link: TO_CONFIRM_LINK,
+    });
+  }
+
+  private defer(ringing: Ringing): void {
+    this.afterCommit.defer(() => this.work.track(this.ring(ringing), RUNG), RUNG);
+  }
+
+  private async ring(ringing: Ringing): Promise<void> {
     const author =
-      (await this.authors.identify([adjustment.staffUserId])).nameOf(adjustment.staffUserId) ??
-      adjustment.staffUserId;
+      (await this.authors.identify([ringing.staffUserId])).nameOf(ringing.staffUserId) ??
+      ringing.staffUserId;
     await this.notifier.notify([
       {
         kind: KIND,
-        subject: notice.subject,
-        body: notice.bodyBy(author),
-        link: `/commandes/${adjustment.orderId}`,
-        idempotencyKey: `${KIND}:${adjustment.staffUserId}:${adjustment.intentKey}`,
-        occurredAt: adjustment.recordedAt,
+        subject: ringing.subject,
+        body: ringing.bodyBy(author),
+        link: ringing.link,
+        idempotencyKey: `${KIND}:${ringing.staffUserId}:${ringing.intentKey}`,
+        occurredAt: ringing.occurredAt,
         audience: AUDIENCE,
       },
     ]);
   }
+}
+
+/** Ce qu'une sonnerie envoie, d'un rattrapage ou d'un lot. */
+interface Ringing {
+  readonly staffUserId: string;
+  readonly intentKey: string;
+  readonly occurredAt: Date;
+  readonly subject: string;
+  readonly bodyBy: (author: string) => string;
+  readonly link: string;
 }

@@ -264,7 +264,7 @@ Dans `commandes/rattrapages/unconfirmed-deliveries-tab/` :
   (le prédicat `rowNote` choisit les lignes refusées, le gabarit
   `rowNoteTpl` affiche le message), et afficher le bandeau de résumé.
 
-### 6 bis. La cloche — à décider par Hugo
+### 6 bis. La cloche — une notice par lot
 
 Chaque rattrapage sonne la cloche du back-office : la clé de la notice est
 `${KIND}:${staff}:${intentKey}` (`adjustment-bell.ts`), et chaque commande du
@@ -278,8 +278,12 @@ de la comptabilité. Deux choix :
   un drapeau « ne pas sonner », et le handler groupé sonne une fois après le
   dernier commit.
 
-Recommandation : **(b)**. 50 notifications identiques noient la cloche, et
-on finirait par l'ignorer.
+**Décidé par Hugo le 2026-12-07 : (b).** Une notice par appel groupé, sonnée
+après le dernier commit, seulement si au moins une commande a été
+enregistrée. Elle nomme le nombre et les numéros (les cinq premiers, puis
+« et N autres »), le motif, et renvoie vers « À constater ». Sa clé est
+`accounting.adjustment:<auteur>:<clé du lot>` : un appel rejoué ne sonne
+qu'une fois. Le geste unitaire sonne comme aujourd'hui.
 
 ### 7. Les tests
 

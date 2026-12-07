@@ -5,7 +5,8 @@ import {
 } from "@lfd/contracts";
 
 import type { AccountingAdjustment } from "../../domain/entities/accounting-adjustment.js";
-import type { AdjustmentNotice } from "./adjustment-bell.js";
+import type { AdjustmentReason } from "../../domain/value-objects/adjustment-reason.js";
+import type { AdjustmentBatchNotice, AdjustmentNotice } from "./adjustment-bell.js";
 
 /**
  * **Les mots de la cloche des rattrapages**, un par geste — la cloche les
@@ -43,6 +44,46 @@ export function recordedHandoverNotice(facts: RecordedHandoverFacts): Adjustment
     bodyBy: (author) =>
       `${author} a enregistré le retrait de ${facts.reference} (${time}). Motif : ${facts.adjustment.reason.describe()}.`,
   };
+}
+
+/** Un lot de retraits rattrapés, tel que la cloche le dit. */
+export interface RecordedHandoverBatchFacts {
+  readonly staffUserId: string;
+  /** La clé d'intention de l'appel groupé. */
+  readonly batchKey: string;
+  readonly occurredAt: Date;
+  readonly reason: AdjustmentReason;
+  /** Les commandes enregistrées, nommées par leur numéro, dans l'ordre reçu. */
+  readonly references: readonly string[];
+}
+
+/** Au-delà, la notice d'un lot dit « et N autres ». */
+const BATCH_NAMED_REFERENCES = 5;
+
+/** « Enregistrer le retrait » de plusieurs commandes : une notice pour l'appel. */
+export function recordedHandoverBatchNotice(
+  facts: RecordedHandoverBatchFacts,
+): AdjustmentBatchNotice {
+  const count = facts.references.length;
+  const retraits = count === 1 ? "1 retrait" : `${String(count)} retraits`;
+  return {
+    staffUserId: facts.staffUserId,
+    batchKey: facts.batchKey,
+    occurredAt: facts.occurredAt,
+    subject: `Rattrapage : ${retraits} enregistré${count === 1 ? "" : "s"} après coup`,
+    bodyBy: (author) =>
+      `${author} a enregistré après coup ${retraits} : ${namedReferences(facts.references)}. Motif : ${facts.reason.describe()}.`,
+  };
+}
+
+/** Les cinq premiers numéros, puis « et N autres ». */
+function namedReferences(references: readonly string[]): string {
+  const named = references.slice(0, BATCH_NAMED_REFERENCES).join(", ");
+  const rest = references.length - BATCH_NAMED_REFERENCES;
+  if (rest <= 0) {
+    return named;
+  }
+  return `${named} et ${rest === 1 ? "1 autre" : `${String(rest)} autres`}`;
 }
 
 /** Un arrêt constaté, tel que la cloche le dit. */

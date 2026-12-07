@@ -1,11 +1,15 @@
 import {
   openStopsQuerySchema,
   recordHandoverAdjustmentPayloadSchema,
+  recordHandoverBatchPayloadSchema,
   resolveStopAdjustmentPayloadSchema,
   type CreatedIdResponse,
   type OpenStopsQuery,
   type OpenStopsView,
   type RecordHandoverAdjustmentPayload,
+  type RecordHandoverBatchPayload,
+  type RecordHandoverBatchResponse,
+  type RecordHandoverBatchResult,
   type ResolveStopAdjustmentPayload,
 } from "@lfd/contracts";
 import {
@@ -23,6 +27,7 @@ import { IntentKey } from "../../../../platform/shared/http/intent-key.decorator
 import { ZodBody, ZodQuery } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { ListUnconfirmedDeliveriesQuery } from "../../application/queries/list-unconfirmed-deliveries.query.js";
 import { RecordHandoverAfterTheFactCommand } from "../application/commands/record-handover-after-the-fact.command.js";
+import { RecordHandoversAfterTheFactCommand } from "../application/commands/record-handovers-after-the-fact.command.js";
 import {
   ResolveStopAfterTheFactCommand,
   type StopAfterTheFactOutcome,
@@ -82,6 +87,39 @@ export class AdminAccountingAdjustmentsController {
       ),
     );
     return { id };
+  }
+
+  /**
+   * « Enregistrer le retrait » de plusieurs commandes d'un coup : un motif et
+   * une heure pour le lot (sans heure, chacune à son jour prévu), chaque
+   * commande jugée et écrite pour elle seule. 200 dès que le lot est jugé,
+   * avec le sort de chacune (`recorded`, `refused` et sa phrase, `in_flight`)
+   * dans l'ordre reçu ; 400 sur un lot vide ou de plus de 50 commandes, ou un
+   * motif incomplet, sans rien écrire. Une clé d'intention par appel
+   * (`Idempotency-Key`) : l'appel rejoué ne réécrit rien.
+   */
+  @Post("handovers")
+  @HttpCode(HttpStatus.OK)
+  async recordHandovers(
+    @StaffUserId() staffUserId: string,
+    @IntentKey() intentKey: string,
+    @Body(new ZodBody(recordHandoverBatchPayloadSchema))
+    payload: RecordHandoverBatchPayload,
+  ): Promise<RecordHandoverBatchResponse> {
+    const results = await this.commands.execute<
+      RecordHandoversAfterTheFactCommand,
+      readonly RecordHandoverBatchResult[]
+    >(
+      new RecordHandoversAfterTheFactCommand(
+        payload.orderIds,
+        staffUserId,
+        intentKey,
+        payload.reasonCode,
+        payload.reason,
+        payload.handedOverAt === null ? null : new Date(payload.handedOverAt),
+      ),
+    );
+    return { results };
   }
 
   /**

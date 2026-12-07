@@ -869,6 +869,7 @@ intention (`runSealed`).
 | --------------------------------------------------------------------- | ----------------------------------- | ------------------------------------------------------------ |
 | `GET adjustments/unconfirmed-deliveries`                              | `adjustments:read`                  | « À constater »                                              |
 | `POST adjustments/orders/:orderId/handover`                           | `adjustments:write`                 | enregistrer le retrait                                       |
+| `POST adjustments/handovers`                                          | `adjustments:write`                 | enregistrer le retrait de 50 commandes au plus, `200`        |
 | `GET adjustments/open-stops?page=&pageSize=&q=`                       | `adjustments:read`                  | « Arrêts ouverts »                                           |
 | `POST adjustments/stops/:stopId`                                      | `adjustments:write`                 | constater l'arrêt                                            |
 | `GET adjustments/flow-rate?from=&to=`                                 | `adjustments:read`                  | le taux (400 jours au plus)                                  |
@@ -918,14 +919,45 @@ Les contrats vivent dans `packages/contracts/shared/src/` :
 
 **Enregistrer le retrait**
 (`application/commands/record-handover-after-the-fact.handler.ts` dans
-`accounting/adjustments/`) :
+`accounting/adjustments/`, le geste dans
+`application/services/handover-after-the-fact-recorder.ts`) :
 
-1. le motif se juge avant toute transaction (`AdjustmentReason.of`) ;
-2. une unité de travail : `HandoverAdjustmentDesk.recordAfterTheFact` (le
-   retrait verrouille la commande, applique la règle du comptoir, grave le
-   retrait à l'instant déclaré et émet `handover.handed_over`), la trace,
-   `PointageFall.drop`, le sceau de l'intention ;
-3. la cloche après la validation.
+1. le motif se juge avant toute intention ni transaction
+   (`AdjustmentReason.of`) ;
+2. une unité de travail (`HandoverAfterTheFactRecorder.recordOnce`) :
+   `HandoverAdjustmentDesk.recordAfterTheFact` (le retrait verrouille la
+   commande, applique la règle du comptoir, grave le retrait à l'instant
+   déclaré et émet `handover.handed_over`), `ObservedOrderRoundDesk.observe`,
+   la trace, `PointageFall.drop`, le sceau de l'intention ;
+3. la cloche après la validation, une notice par commande.
+
+**Enregistrer le retrait en lot**
+(`record-handovers-after-the-fact.handler.ts`, route `POST
+adjustments/handovers`) : le même geste, commande par commande.
+
+1. le lot sans doublon, dans l'ordre reçu, au plus
+   `HANDOVER_BATCH_MAX_ORDERS` (50, `handoverBatchOf`), et le motif se jugent
+   une fois : un refus est un 400 qui ne touche à rien ;
+2. les commandes **en série**, chacune dans SA transaction par
+   `HandoverAfterTheFactRecorder` sans sonner : le lot ne tient jamais les
+   verrous de deux commandes à la fois. Chaque commande a sa propre
+   intention, sous le nom du geste unitaire, avec une clé dérivée — UUID v5,
+   espace = la clé de l'appel, nom = la commande : l'appel rejoué rend les
+   rattrapages gardés sans rien réécrire, une commande refusée se réessaie ;
+3. le sort de chacune : `recorded` ; `in_flight` sur une erreur d'intention
+   (`GestureInFlightError`, `IntentKeyReusedError`,
+   `IntentAlreadySealedError`), testée en premier ; `refused` sur une
+   `DomainError` ou une `BusinessError`, avec la phrase du geste unitaire.
+   Toute autre erreur remonte et interrompt le lot : une panne ne se range
+   jamais en refus, et les commandes déjà enregistrées le restent ;
+4. une notice de cloche pour l'appel, si cet appel a écrit au moins une
+   commande (`recordedHandoverBatchNotice` : le nombre, les cinq premiers
+   numéros puis « et N autres », le motif), vers `/commandes/a-constater`,
+   clé `accounting.adjustment:<auteur>:<clé de l'appel>`. Un appel rejoué,
+   qui ne rend que des rattrapages gardés, ne sonne pas.
+
+La réponse est `200` dès que le lot est jugé, même tout refusé : le refus est
+dans `results`, un par commande, dans l'ordre reçu.
 
 La règle du retrait est `counterAfterTheFactRefusal`
 (`apps/lfd-api/src/handover/domain/services/order-handover-rules.ts`) :

@@ -10,3 +10,13 @@ export class AdjustmentReasonInvalidError extends DomainError {
     super("accounting.adjustment.reason_invalid", reason);
   }
 }
+
+/**
+ * **Un lot de « Enregistrer le retrait » vide, ou trop large** : un 400,
+ * rien n'est enregistré, la phrase dit combien cocher.
+ */
+export class HandoverBatchInvalidError extends DomainError {
+  constructor(reason: string) {
+    super("accounting.adjustment.handover_batch_invalid", reason);
+  }
+}

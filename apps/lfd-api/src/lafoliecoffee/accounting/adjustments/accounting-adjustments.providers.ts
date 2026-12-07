@@ -25,6 +25,8 @@ import { ProposeObservedCancellationHandler } from "./application/commands/propo
 import { RejectProposalHandler } from "./application/commands/reject-proposal.handler.js";
 import { WithdrawProposalHandler } from "./application/commands/withdraw-proposal.handler.js";
 import { RecordHandoverAfterTheFactHandler } from "./application/commands/record-handover-after-the-fact.handler.js";
+import { RecordHandoversAfterTheFactHandler } from "./application/commands/record-handovers-after-the-fact.handler.js";
+import { HandoverAfterTheFactRecorder } from "./application/services/handover-after-the-fact-recorder.js";
 import { ResolveStopAfterTheFactHandler } from "./application/commands/resolve-stop-after-the-fact.handler.js";
 import { RetractPointageHandler } from "./application/commands/retract-pointage.handler.js";
 import { SetPointageHoldHandler } from "./application/commands/set-pointage-hold.handler.js";
@@ -133,7 +135,9 @@ export const ACCOUNTING_ADJUSTMENTS_PROVIDERS: readonly Provider[] = [
   { provide: AccountingAdjustmentLedger, useClass: PrismaAccountingAdjustmentLedger },
   { provide: FlowRateReader, useClass: PrismaFlowRateReader },
   AdjustmentBell,
+  HandoverAfterTheFactRecorder,
   RecordHandoverAfterTheFactHandler,
+  RecordHandoversAfterTheFactHandler,
   ResolveStopAfterTheFactHandler,
   ListOpenStopsHandler,
   GetFlowRateHandler,
