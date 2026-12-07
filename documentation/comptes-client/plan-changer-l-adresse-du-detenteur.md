@@ -73,12 +73,13 @@ titulaire change sa propre adresse, depuis son profil.
 
 `ChangeHolderEmailCommand(companyId, newEmail, expectedRevision, intentKey, actorStaffId)`,
 une fois par intention (`OncePerIntent`, comme `AttachAccountHolderHandler`).
-Ressource : celle de l'édition du détenteur aujourd'hui, à confirmer en lisant
-le contrôleur avant L2 (aucun droit neuf, aucune migration de droits).
+Ressource : `b2b_companies`, celle de l'édition du détenteur aujourd'hui
+(`admin-company-contacts.controller.ts`, `@AdminSurface("b2b_companies")`,
+vérifié le 2026-12-07) — aucun droit neuf, aucune migration de droits.
 
 1. **C0** — la nouvelle adresse est celle du détenteur, sur la forme normalisée
    de `findAccountByEmail` : rien, pas de fait.
-2. **Le compte cible passe par `GrantAccountAccess`**, rôle `owner`, comme
+2. **Le compte cible passe par `GrantAccountAccess`**, rôle **`admin`**, comme
    l'ouverture d'accès d'aujourd'hui (`grant-account-access.service.ts`,
    l. 130-175). Elle tient déjà tous les cas du compte cible, et leurs gardes :
    - inconnu → identité provisionnée, lien d'accès ;
@@ -88,8 +89,15 @@ le contrôleur avant L2 (aucun droit neuf, aucune migration de droits).
    - actif, adresse **non** prouvée (inscription libre) → refus
      `AccountEmailUnverifiedError` : taper une adresse ne donne pas une société ;
    - désactivé → refus.
-     Le service gagne un mode « transfert », qui lève `ensureNoRivalOwner` et
-     `ensureHolderKeepsOwnership` (l. 325-329) **pour ce seul appelant**.
+     🔴 **Rôle `admin`, pas `owner`** : le service rattache la cible
+     **immédiatement** (`attach`, l. 315-318), hors de toute transaction. La
+     rattacher `owner` alors que l'ancien l'est encore heurterait l'index
+     `memberships_one_owner` — et `ensureNoRivalOwner` le refuse déjà. Elle entre
+     donc gestionnaire, et l'étape 3 la promeut. Le service ne change pas ; son
+     e-mail dit « accès ouvert », et la promotion arrive quelques millisecondes
+     plus tard. Si l'étape 3 échoue, la cible reste gestionnaire : un état sûr,
+     qu'un nouvel essai du geste achève (l'ouverture d'accès est idempotente sur
+     l'adresse).
 3. **Une transaction** : `transferOwnership(companyId, fromUserId, toUserId)`,
    écriture nommée et conditionnée — rétrograder
    `WHERE company_id = $c AND user_id = $from AND role = 'owner'`, **puis**
@@ -115,13 +123,27 @@ Ce que ce geste ne touche pas : `users.email` de personne, Auth0 de personne
 (hors le provisionnement d'une identité neuve), le registre marketing (il suit
 chaque compte, et aucun compte ne change d'adresse).
 
-**Ce qu'il change par effet** — à dire au staff dans la confirmation :
+**Ce qu'il change par effet** — vérifié le 2026-12-07, à dire au staff dans la
+confirmation (« Ce qui partira désormais à la nouvelle adresse ») :
 
-- les avis de mandat SEPA partent à l'adresse du contact détenteur
-  (`prisma-payment-mandate.repository.ts`, l. 217-228) : ils suivent la nouvelle
-  adresse ;
-- les sous-comptes qui héritent du détenteur du principal
-  (`customer-access-row.projection.ts`, l. 101-106) voient le nouveau.
+- **le mandat de prélèvement à signer** part à l'adresse de la fiche
+  (`send-mandate.handler.ts` l. 157-172, qui lit `contactEmail` par
+  `prisma-payment-mandate.repository.ts` l. 210-228) ;
+- **les avis de prélèvement et les factures** partent aux contacts
+  `billing` de la société, et, faute d'en avoir, au **compte détenteur**
+  (`users.email` du membre `owner` — `collection-notice-recipient.ts` l. 54-58,
+  `prisma-payer-notice-contacts.reader.ts`). Ils suivent donc le transfert dès
+  qu'aucun contact `billing` n'est posé.
+
+Aujourd'hui, une fiche divergente envoie le mandat à une adresse et les avis
+de prélèvement à l'autre : le CCAS est dans ce cas.
+
+Les sous-comptes ne copient pas le détenteur du principal à leur création
+(`create-sub-account.handler.ts`, vérifié le 2026-12-07) : ceux qui l'héritent
+le lisent à l'affichage (`customer-access-row.projection.ts` l. 101-106) et
+voient le nouveau sans rien faire.
+
+Annuler un transfert, c'est refaire le geste avec l'ancienne adresse.
 
 ### 3.3 L'écart inverse : le détenteur change son adresse dans son profil
 
@@ -176,13 +198,19 @@ gestionnaire.
    l'e-mail passe en lecture seule dans les deux formulaires (back-office et
    espace client), déployé AVANT le refus côté API — un front en ligne qui
    renvoie l'e-mail ne doit pas prendre un 409. Message de 3.4.
-2. **L2** — geste 3.2 : mode transfert de `GrantAccountAccess`,
-   `transferOwnership`, `Company.transferHolder`, carte du carnet. e2e sur le
-   vrai Postgres : index, course entre deux transferts, mur (`company_id` dans
-   chaque `WHERE`), cible invitée, cible non prouvée refusée.
-3. **L3** — avis à l'ancien détenteur (modèle neuf dans `mail`).
-4. **L4** — 3.3 selon Q4.
-5. **L5** — requête de recensement 3.5 dans le runbook, puis le CCAS à l'écran.
+2. **L2** — geste 3.2 : `GrantAccountAccess` en `admin`, `transferOwnership`,
+   `Company.transferHolder`, carte du carnet, fait `company.ownership_transferred`
+   et son entrée dans `packages/contracts/backoffice/src/journal-facts/` (forme
+   et libellé du journal). e2e sur le vrai Postgres : index, course entre deux
+   transferts, mur (`company_id` dans chaque `WHERE`), cible invitée, cible non
+   prouvée refusée, reprise après un échec de l'étape 3.
+3. **L2b** — l'écran du back-office : sur la carte « Détenteur du compte »,
+   « Changer l'adresse du détenteur » ouvre un dialogue (adresse, puis
+   confirmation qui nomme l'ancienne et la nouvelle adresse et ce qui partira
+   à la nouvelle). Refus du serveur dans le dialogue.
+4. **L3** — avis à l'ancien détenteur (modèle neuf dans `mail`).
+5. **L4** — 3.3 selon Q4.
+6. **L5** — requête de recensement 3.5 dans le runbook, puis le CCAS à l'écran.
 
 Aucune migration de schéma pour L1 à L3. L4 en porte une si Q4 choisit la
 lecture sur le compte.
@@ -200,12 +228,18 @@ Repris dans ce plan :
   `GrantAccountAccess` s'appliquent.
 - **S2** — « déjà entré » se lit sur `users.status`.
 - **S3** — l'invitation expirée se renouvelle par `GrantAccountAccess`.
-- **S5** — avis de mandat, sous-comptes, carte du carnet : nommés en 3.2.
+- **S5** — mandat, avis de prélèvement, sous-comptes, carte du carnet : nommés
+  et vérifiés en 3.2.
 - **S6** — course : fermée par l'écriture conditionnée et `expectedRevision`.
 - **S7** — ordre front puis back en L1, comparaison normalisée.
 
 Assumé, pas réglé :
 
 - **S4** — l'écart profil → fiche reste jusqu'à L4.
-- Le comportement réel du tenant Auth0 n'est plus en jeu (B3 contourné) ;
-  la copie du détenteur dans un sous-compte à sa création n'a pas été ouverte.
+- Le comportement réel du tenant Auth0 n'est plus en jeu (B3 contourné).
+
+Vérifié après coup (2026-12-07) : `users.email` n'est écrit que par
+`prisma-user-profile.repository.ts` (le profil) et à la création du compte ;
+les autres écritures de `users` touchent le statut, le `sub` ou la preuve.
+Relecture à froid : la cible était rattachée `owner` à l'étape 2, ce que l'index
+refusait — corrigé (`admin`, puis promotion).
