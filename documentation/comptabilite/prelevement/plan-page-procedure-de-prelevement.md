@@ -883,3 +883,13 @@ alourdir les autres.
 - **Mineurs** : `payerName` du groupe est la raison sociale figée ; le port
   `PayerNamesReader` apporte l'enseigne et la raison sociale d'aujourd'hui,
   pour les deux sortes de lignes.
+
+### 13.5 Le badge et le bouton comptent des factures (Hugo, 2026-12-07)
+
+Le badge de l'onglet « Factures » dit les factures qui vont être produites —
+celles qui partiront et celles qu'un manque retient — et le bouton dit
+« Émettre N factures ». Le compte (`upcomingInvoices`) vient du même tableau
+que la table (`UpcomingInvoicesCounter`, implémenté par
+`ClosureUpcomingInvoices`), lu **seulement quand l'onglet est « à faire »** :
+le tableau coûte une dizaine de lectures, et ailleurs rien ne l'affiche. Un
+devis de période n'est pas compté ; un groupe repris non plus.

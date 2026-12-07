@@ -103,6 +103,20 @@ export interface CollectionProcedureInvoicesView {
    * réceptions confirmées qui ont leur jour de réception.
    */
   readonly issuableCount: number;
+  /**
+   * Les factures à venir de la clôture (§ 13), comptées comme la table des
+   * factures les range : celles que « Émettre » produira (`toIssue`) et celles
+   * qu'un manque retient (`retained`). Sert au badge de l'onglet et au bouton.
+   * `null` quand l'onglet n'est pas « à faire » : rien n'est compté. Absent
+   * d'une réponse d'avant ce champ.
+   */
+  readonly upcomingInvoices?: UpcomingInvoicesView | null;
   /** La clôture, telle que la carte de ses factures la lit ; `null` sans clôture. */
   readonly closure: MonthlyClosureView | null;
+}
+
+/** Le compte des factures à venir d'une clôture (§ 13). */
+export interface UpcomingInvoicesView {
+  readonly toIssue: number;
+  readonly retained: number;
 }

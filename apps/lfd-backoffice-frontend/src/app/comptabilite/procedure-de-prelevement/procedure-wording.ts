@@ -123,6 +123,19 @@ export function followedHeadline(batch: CollectionProcedureBatchView): string {
   return `Prélèvement SEPA ${batch.scheme}${when} · ${deadlineLabel(batch)}.`;
 }
 
+/**
+ * Le badge de l'onglet « Factures » : les factures qui vont être produites —
+ * celles qui partiront et celles qu'un manque retient (Hugo, 2026-12-07,
+ * § 13). Une réponse d'avant ce compte retombe sur les commandes en attente.
+ */
+export function invoicesBadge(invoices: CollectionProcedureView['invoices']): number {
+  const upcoming = invoices.upcomingInvoices;
+  if (upcoming === undefined || upcoming === null) {
+    return invoices.figures.receiptConfirmed + invoices.figures.receiptToConfirm;
+  }
+  return upcoming.toIssue + upcoming.retained;
+}
+
 /** La barre d'onglets : l'état en icône, le nombre en attente en badge (§ 4.2). */
 export function procedureTabs(
   view: CollectionProcedureView,
@@ -130,10 +143,7 @@ export function procedureTabs(
   const badges: Readonly<Record<CollectionProcedureStepKeyView, number | null>> = {
     accounts: view.accounts.state === 'to_do' ? view.accounts.toExportCount : null,
     mandates: view.mandates.state === 'to_do' ? view.mandates.toExportCount : null,
-    invoices:
-      view.invoices.state === 'to_do'
-        ? view.invoices.figures.receiptConfirmed + view.invoices.figures.receiptToConfirm
-        : null,
+    invoices: view.invoices.state === 'to_do' ? invoicesBadge(view.invoices) : null,
     file: null,
     returns: view.returns.pendingReturnCount > 0 ? view.returns.pendingReturnCount : null,
   };

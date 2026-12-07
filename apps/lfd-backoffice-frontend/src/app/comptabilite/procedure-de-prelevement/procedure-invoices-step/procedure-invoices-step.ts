@@ -83,7 +83,10 @@ export class ProcedureInvoicesStep {
     const closure = this.view().closure;
     const count = this.view().issuableCount;
     return this.canWrite() && closure !== null && closure.open && closure.reached && count > 0
-      ? { closesAt: closure.periodClosesAt, label: issueLabel(count) }
+      ? {
+          closesAt: closure.periodClosesAt,
+          label: issueLabel(count, this.view().upcomingInvoices?.toIssue ?? null),
+        }
       : null;
   });
 

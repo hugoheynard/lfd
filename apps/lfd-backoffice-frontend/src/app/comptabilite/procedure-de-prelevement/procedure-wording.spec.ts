@@ -120,6 +120,21 @@ describe('l’onglet Factures dans la barre', () => {
   });
 });
 
+describe('le badge de l’onglet Factures (Hugo, 2026-12-07)', () => {
+  it('compte les factures qui vont être produites : celles qui partiront et les retenues', () => {
+    const view = procedureView({
+      invoices: procedureInvoices({
+        state: 'to_do',
+        reason: 'receipts_to_invoice',
+        figures: { invoiced: 0, receiptConfirmed: 9, receiptToConfirm: 4, awaitingRemainder: 0 },
+        upcomingInvoices: { toIssue: 2, retained: 1 },
+      }),
+    });
+    const tab = procedureTabs(view).find((item) => item.key === 'invoices');
+    expect(tab).toMatchObject({ badge: 3 });
+  });
+});
+
 describe('l’onglet Factures « partiel » (décision de Hugo du 2026-10-26)', () => {
   it('ne porte pas la coche du « fait » : son icône dit le partiel, sans badge', () => {
     const view = procedureView({

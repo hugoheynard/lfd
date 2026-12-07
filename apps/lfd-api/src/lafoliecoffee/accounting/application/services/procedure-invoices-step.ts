@@ -8,6 +8,7 @@ import { Injectable } from "@nestjs/common";
 
 import { ClosureBatchesReader } from "../../domain/ports/closure-batches.reader.js";
 import { BillingFollowsReader } from "../../domain/ports/monthly-invoicing.reader.js";
+import { UpcomingInvoicesCounter } from "../../domain/ports/upcoming-invoices.counter.js";
 import { MonthlyInvoicesReader } from "../../domain/ports/monthly-invoices.reader.js";
 import {
   ProcedureOrdersReader,
@@ -37,6 +38,7 @@ const NO_ORDERS = {
   orders: [],
   figures: { invoiced: 0, receiptConfirmed: 0, receiptToConfirm: 0, awaitingRemainder: 0 },
   issuableCount: 0,
+  upcomingInvoices: null,
 } as const;
 
 const NO_CLOSURE: CollectionProcedureInvoicesView = {
@@ -68,6 +70,7 @@ export class ProcedureInvoicesStep {
     private readonly batches: ClosureBatchesReader,
     private readonly follows: BillingFollowsReader,
     private readonly orders: ProcedureOrdersReader,
+    private readonly upcoming: UpcomingInvoicesCounter,
   ) {}
 
   async read(query: ProcedureInvoicesQuery): Promise<CollectionProcedureInvoicesView> {
@@ -88,7 +91,13 @@ export class ProcedureInvoicesStep {
       open: closure.open,
       statuses: orders.map((order) => order.status),
     });
-    return { ...status, ...procedureOrdersView(orders), closure };
+    // Compté seulement quand l'onglet est à faire : c'est là que le badge et
+    // le bouton le montrent, et le tableau coûte une dizaine de lectures.
+    const upcomingInvoices =
+      status.state === "to_do"
+        ? await this.upcoming.count(legalEntityId, calendar, closesAt)
+        : null;
+    return { ...status, ...procedureOrdersView(orders), upcomingInvoices, closure };
   }
 
   /** Les commandes de la période, par jour demandé puis par numéro ; aucune avant la mise en service. */

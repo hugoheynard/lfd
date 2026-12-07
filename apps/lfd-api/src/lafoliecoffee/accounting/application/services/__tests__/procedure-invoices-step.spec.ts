@@ -85,6 +85,26 @@ describe("ProcedureInvoicesStep — l'onglet Factures de la procédure", () => {
     expect(view).toMatchObject({ state: "to_do", reason: "receipts_to_confirm" });
   });
 
+  it("compte les factures à venir quand l'onglet est à faire, pas autrement", async () => {
+    const world = invoicesStepWorld();
+    world.invoices.floorAt = FLOOR;
+    world.orders.rows = [procedureRow("given", { serviceDay: "2026-10-12" })];
+    world.upcoming.result = { toIssue: 2, retained: 1 };
+
+    const view = await read(world);
+
+    expect(view).toMatchObject({
+      state: "to_do",
+      upcomingInvoices: { toIssue: 2, retained: 1 },
+    });
+    expect(world.upcoming.asked).toEqual([OCTOBER_CLOSURE]);
+
+    const done = invoicesStepWorld();
+    done.invoices.floorAt = FLOOR;
+    expect(await read(done)).toMatchObject({ state: "done", upcomingInvoices: null });
+    expect(done.upcoming.asked).toEqual([]);
+  });
+
   /**
    * Décision de Hugo du 2026-10-26 : une commande en partie retirée paraît
    * « partielle, reste à relivrer », avec le jour du reste ; elle n'est ni

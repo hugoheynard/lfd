@@ -15,6 +15,11 @@ import {
   type ProcedureOrdersScope,
 } from "../../../domain/ports/procedure-orders.reader.js";
 import type { BillingFollow } from "../../../domain/ports/statement-billing.reader.js";
+import {
+  UpcomingInvoicesCounter,
+  type UpcomingInvoices,
+} from "../../../domain/ports/upcoming-invoices.counter.js";
+import type { InvoicingCalendar } from "../../../domain/services/invoicing-calendar.js";
 import { ProcedureInvoicesStep } from "../procedure-invoices-step.js";
 
 /**
@@ -83,10 +88,32 @@ export function procedureRow(
   };
 }
 
+/** Le compte des factures à venir : fixé par le test, et chaque demande retenue. */
+export class FixedUpcomingInvoices extends UpcomingInvoicesCounter {
+  result: UpcomingInvoices = { toIssue: 0, retained: 0 };
+  readonly asked: Date[] = [];
+
+  count(
+    _legalEntityId: string,
+    _calendar: InvoicingCalendar,
+    closesAt: Date,
+  ): Promise<UpcomingInvoices> {
+    this.asked.push(closesAt);
+    return Promise.resolve(this.result);
+  }
+}
+
 export function invoicesStepWorld() {
   const invoices = new FixedPeriodInvoices();
   const follows = new FixedFollows();
   const orders = new FixedProcedureOrders();
-  const step = new ProcedureInvoicesStep(invoices, new NoClosureBatches(), follows, orders);
-  return { invoices, follows, orders, step };
+  const upcoming = new FixedUpcomingInvoices();
+  const step = new ProcedureInvoicesStep(
+    invoices,
+    new NoClosureBatches(),
+    follows,
+    orders,
+    upcoming,
+  );
+  return { invoices, follows, orders, upcoming, step };
 }

@@ -194,6 +194,12 @@ describe('l’onglet Factures de la procédure', () => {
     expect(issued).toEqual([CLOSURE.periodClosesAt]);
   });
 
+  it('dit combien de factures il produira quand le serveur les a comptées', () => {
+    const { fixture } = boot({ ...MIXED, upcomingInvoices: { toIssue: 3, retained: 1 } });
+    const button = root(fixture).querySelector<HTMLButtonElement>('[data-issue-invoices]');
+    expect(button?.textContent?.trim()).toBe('Émettre 3 factures');
+  });
+
   it('pas de bouton à N = 0, même avec des réceptions confirmées sans jour de réception', () => {
     const { fixture } = boot({ ...MIXED, issuableCount: 0 });
     expect(root(fixture).querySelector('[data-issue-invoices]')).toBeNull();

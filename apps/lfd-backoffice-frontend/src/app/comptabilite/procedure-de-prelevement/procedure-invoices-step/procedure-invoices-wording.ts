@@ -54,8 +54,16 @@ export function figureOf(
 export const PARTIAL_HEAD = 'Partiel — des commandes attendent leur reste :';
 
 /** Le libellé du bouton global, compté. */
-export function issueLabel(count: number): string {
-  return `Émettre les factures des réceptions confirmées (${String(count)})`;
+/**
+ * Le bouton « Émettre » dit combien de factures il produira (Hugo,
+ * 2026-12-07) ; sans ce compte (réponse d'avant), combien de réceptions il
+ * prendra.
+ */
+export function issueLabel(count: number, invoices: number | null = null): string {
+  if (invoices === null) {
+    return `Émettre les factures des réceptions confirmées (${String(count)})`;
+  }
+  return `Émettre ${plural(invoices, 'facture', 'factures')}`;
 }
 
 function plural(count: number, one: string, many: string): string {

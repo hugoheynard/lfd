@@ -84,6 +84,7 @@ export type {
   ProcedureOrderFiguresView,
   ProcedureOrderStatusView,
   ProcedureOrderView,
+  UpcomingInvoicesView,
 } from "./collection-procedure-invoices.js";
 export {
   attestBankReturnCheckPayloadSchema,
