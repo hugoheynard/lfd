@@ -832,6 +832,10 @@ export type {
   AdminAdjustmentPair,
   AdminOrderAdjustments,
   AdminOriginAdjustments,
+  AdminAdjustmentTrailEntry,
+  AdminAdjustmentTrailKind,
+  AdminAdjustmentTrailState,
+  AdminCorrectedArticle,
   AdminOriginCorrection,
   AdminOriginSupplement,
   AdminSupplementAdjustment,
@@ -1959,9 +1963,3 @@ export type {
 } from "./customer-cancellation.js";
 export { guestOrderAdmissionPayloadSchema, orderOpeningPatchSchema } from "./order-opening.js";
 export type { GuestOrderAdmissionPayload, OrderOpeningPatch } from "./order-opening.js";
-export { setAutoInvoicingPayloadSchema } from "./auto-invoicing.js";
-export type {
-  AutoInvoicingEntityView,
-  AutoInvoicingView,
-  SetAutoInvoicingPayload,
-} from "./auto-invoicing.js";

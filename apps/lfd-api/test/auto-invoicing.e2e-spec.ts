@@ -14,7 +14,7 @@
  * FIXE est posée relativement à lui. ⚠️ Mandats, retraits, plancher, droits :
  * écrits par Prisma, même dette que `collection-returns-scene.ts`.
  */
-import type { AutoInvoicingView } from "@lfd/contracts";
+import type { AutoInvoicingView } from "@lfd/backoffice-contracts";
 
 import { EntityInvoicingSettingsRepository } from "../src/lafoliecoffee/accounting/domain/ports/entity-invoicing-settings.repository.js";
 import { AutoInvoicingChangedConcurrentlyError } from "../src/lafoliecoffee/accounting/domain/errors/entity-invoicing-settings-errors.js";

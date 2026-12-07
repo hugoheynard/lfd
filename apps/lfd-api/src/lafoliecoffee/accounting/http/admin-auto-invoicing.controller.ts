@@ -4,7 +4,7 @@ import {
   setAutoInvoicingPayloadSchema,
   type AutoInvoicingView,
   type SetAutoInvoicingPayload,
-} from "@lfd/contracts";
+} from "@lfd/backoffice-contracts";
 
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../platform/auth/staff.decorator.js";

@@ -1,5 +1,5 @@
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
-import type { AutoInvoicingEntityView, AutoInvoicingView } from "@lfd/contracts";
+import type { AutoInvoicingEntityView, AutoInvoicingView } from "@lfd/backoffice-contracts";
 
 import { EntitiesInService } from "../../../../legal-entities/channels/readings/entities-in-service.js";
 import { Clock } from "../../../../platform/time/clock.js";

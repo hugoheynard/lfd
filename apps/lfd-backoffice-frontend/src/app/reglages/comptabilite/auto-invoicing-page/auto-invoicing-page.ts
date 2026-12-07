@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import type { AutoInvoicingEntityView, AutoInvoicingView } from '@lfd/contracts';
+import type { AutoInvoicingEntityView, AutoInvoicingView } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,

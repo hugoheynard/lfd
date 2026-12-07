@@ -15,6 +15,7 @@
   "packages/contracts/backoffice/src/admin-order-estimate.ts": "backoffice",
   "packages/contracts/backoffice/src/agent-tool.ts": "backoffice",
   "packages/contracts/backoffice/src/audiences.ts": "backoffice",
+  "packages/contracts/backoffice/src/auto-invoicing.ts": "backoffice",
   "packages/contracts/backoffice/src/bakehouse-resupply-draft.ts": "backoffice",
   "packages/contracts/backoffice/src/bank-transfer.ts": "backoffice",
   "packages/contracts/backoffice/src/billing-cycle.ts": "backoffice",

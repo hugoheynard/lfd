@@ -45,7 +45,7 @@ flowchart LR
 
 ### 2.1 L'état vérifié le 2026-12-07
 
-- **Le port** `InvoiceAutopilotSwitch` (`accounting/domain/ports/invoice-autopilot-switch.ts`) :
+- **Le port** `InvoiceAutopilotSwitch` (retiré par le lot A3) :
   `enabled(): boolean`, global. Son seul adaptateur, `ConfigInvoiceAutopilotSwitch`,
   lit `AppConfig.invoiceAutopilotEnabled()`, qui lit `INVOICE_AUTOPILOT`
   (`platform/config/env-readers.ts`). Branché dans `accounting.module.ts`.

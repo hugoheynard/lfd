@@ -2184,3 +2184,10 @@ export type {
   NewAccountReadinessView,
   NewAccountsReadinessView,
 } from "./new-accounts-readiness.js";
+
+export { setAutoInvoicingPayloadSchema } from "./auto-invoicing.js";
+export type {
+  AutoInvoicingEntityView,
+  AutoInvoicingView,
+  SetAutoInvoicingPayload,
+} from "./auto-invoicing.js";
