@@ -215,6 +215,13 @@ export class PrismaPaymentMandateRepository extends PaymentMandateRepository {
         raisonSociale: true,
         enseigne: true,
         contactEmail: true,
+        // Le compte du détenteur : c'est à son adresse de connexion que part le
+        // mandat. Un détenteur au plus par société (`memberships_one_owner`).
+        memberships: {
+          where: { role: "owner" },
+          select: { user: { select: { email: true } } },
+          take: 1,
+        },
         reference: true,
         siren: true,
       },
@@ -225,7 +232,9 @@ export class PrismaPaymentMandateRepository extends PaymentMandateRepository {
           companyName: row.raisonSociale,
           // La règle de `Company.displayName()` : l'enseigne, à défaut la raison sociale.
           displayName: row.enseigne === "" ? row.raisonSociale : row.enseigne,
-          email: row.contactEmail,
+          // L'adresse du compte détenteur ; la fiche seulement pour une société
+          // qui n'a pas de rattachement `owner`.
+          email: row.memberships[0]?.user.email ?? row.contactEmail,
           reference: row.reference,
           siren: row.siren,
         };

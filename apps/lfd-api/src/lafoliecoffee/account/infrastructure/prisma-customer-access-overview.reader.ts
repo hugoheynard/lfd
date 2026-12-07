@@ -16,6 +16,7 @@ const HOLDER_SELECT = {
   contactTelephone: true,
   memberships: {
     select: {
+      role: true,
       invitedAt: true,
       acceptedAt: true,
       user: {

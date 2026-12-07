@@ -24,6 +24,7 @@ import { dossierPieces } from "../domain/services/dossier-pieces.js";
 import { requiresVatNumber } from "../domain/value-objects/vat-liability.js";
 import { isPublicFormeJuridique } from "../domain/value-objects/public-nature.js";
 import { projectContacts } from "./company-contacts.projection.js";
+import { holderEmailOf } from "./holder-email.projection.js";
 import { CHORUS_SERVICE_SELECT, chorusServiceView } from "./chorus-service.projection.js";
 import { readHierarchy } from "./company-hierarchy.projection.js";
 
@@ -220,7 +221,7 @@ export class PrismaAdminCompanyReader extends AdminCompanyReader {
       hasBankAccount: row.bankAccount !== null,
       addresses,
       contacts: projectContacts(
-        row,
+        { ...row, contactEmail: holderEmailOf(row) },
         book,
         access.map((membership) => ({
           ...membership.user,
@@ -350,7 +351,8 @@ function toView(company: CompanyRow, now: Date, ledger: WarningLedger): AdminCom
       firstName: company.contactPrenom,
       lastName: company.contactNom,
       fonction: company.contactFonction,
-      email: company.contactEmail,
+      // L'adresse du compte détenteur, la fiche à défaut (`holderEmailOf`).
+      email: holderEmailOf(company),
       phone: company.contactTelephone,
     },
     kbis:

@@ -330,6 +330,7 @@
   "test/handover-queue-contents.e2e-spec.ts": 4530,
   "test/handover-scopes.e2e-spec.ts": 3201,
   "test/handover-shipments-counter.e2e-spec.ts": 4161,
+  "test/holder-email-on-account.e2e-spec.ts": 4500,
   "test/home-suggestions.e2e-spec.ts": 2839,
   "test/in-house-order.e2e-spec.ts": 4000,
   "test/in-house-orders-pointage.e2e-spec.ts": 13604,

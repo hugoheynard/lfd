@@ -29,6 +29,7 @@ const ROW: CompanyViewRow = {
   contactFonction: "Gérante",
   contactEmail: "camille@halles.fr",
   contactTelephone: "01 42 71 08 44",
+  memberships: [],
   follows: [],
   contacts: [
     {
@@ -186,6 +187,15 @@ describe("toCompanyView", () => {
         role: "orders",
       },
     ]);
+  });
+
+  it("lit l'adresse du détenteur sur son COMPTE quand la fiche en garde une autre", () => {
+    const view = toCompanyView("owner", {
+      ...ROW,
+      memberships: [{ user: { email: "dumont@halles.fr" } }],
+    });
+
+    expect(view.primaryContact).toMatchObject({ firstName: "Camille", email: "dumont@halles.fr" });
   });
 
   it("dérive prélèvement suspendu, TVA exigée et préférence d'acheminement", () => {

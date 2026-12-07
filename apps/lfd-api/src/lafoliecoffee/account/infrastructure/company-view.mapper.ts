@@ -3,6 +3,7 @@ import type { CustomerRole } from "../../../platform/database/client/client.js";
 import type { CompanyView, ContactView } from "../domain/ports/account.reader.js";
 import { isPublicFormeJuridique } from "../domain/value-objects/public-nature.js";
 import { requiresVatNumber } from "../domain/value-objects/vat-liability.js";
+import { holderEmailOf, OWNER_ACCOUNT_EMAIL } from "./holder-email.projection.js";
 
 /** La période « maison » en cours d'une société, s'il y en a une. */
 const IN_HOUSE_LIVE = {
@@ -45,6 +46,8 @@ export const COMPANY_VIEW_SELECT = {
   contactFonction: true,
   contactEmail: true,
   contactTelephone: true,
+  // L'adresse du détenteur se lit sur son compte (`holderEmailOf`).
+  memberships: OWNER_ACCOUNT_EMAIL,
   // Le principal suivi en `billing` (période ouverte) : c'est le PAYEUR. Sa
   // nature décide de la carte, et son crédit décide du « au compte » — la
   // passation lit le même payeur (`accountStanding`). Une période s'ouvre et
@@ -122,7 +125,7 @@ export function toCompanyView(role: CustomerRole, company: CompanyViewRow): Comp
       firstName: company.contactPrenom,
       lastName: company.contactNom,
       fonction: company.contactFonction,
-      email: company.contactEmail,
+      email: holderEmailOf(company),
       phone: company.contactTelephone,
     },
     contacts: company.contacts.map(toContactView),

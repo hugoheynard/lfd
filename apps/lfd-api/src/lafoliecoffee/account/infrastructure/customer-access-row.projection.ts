@@ -1,9 +1,10 @@
 import type { CustomerAccessRowView, CustomerAccessState } from "@lfd/backoffice-contracts";
 
-import type { UserStatus } from "../../../platform/database/client/client.js";
+import type { CustomerRole, UserStatus } from "../../../platform/database/client/client.js";
 import { accessKey, personAccessState, type AccessRow } from "./company-contacts.projection.js";
 
 type MembershipRow = {
+  readonly role: CustomerRole;
   readonly invitedAt: Date;
   readonly acceptedAt: Date | null;
   readonly user: {
@@ -14,7 +15,10 @@ type MembershipRow = {
   };
 };
 
-/** Ce qui désigne un détenteur : le contact aplati et les rattachements où chercher son accès. */
+/**
+ * Ce qui désigne un détenteur : le contact aplati et les rattachements — le
+ * membre `owner` y donne l'adresse, les autres l'accès des gestionnaires.
+ */
 interface HolderSource {
   readonly contactPrenom: string;
   readonly contactNom: string;
@@ -47,10 +51,11 @@ interface PersonRow extends AccessRow {
 /**
  * Une ligne de la page « Accès clients ».
  *
- * Le détenteur est celui de la fiche — l'adresse aplatie sur la société — et
- * son accès se retrouve parmi les rattachements par l'adresse normalisée,
- * exactement comme `projectContacts` : deux rapprochements différents feraient
- * dire deux choses à la fiche et à la table pour la même personne. L'état, lui,
+ * L'adresse du détenteur est celle du compte de son membre `owner`, la fiche à
+ * défaut (`holderAddress`, la règle de `holderEmailOf`) ; son accès se
+ * retrouve parmi les rattachements par l'adresse normalisée, exactement comme
+ * `projectContacts` : deux rapprochements différents feraient dire deux choses
+ * à la fiche et à la table pour la même personne. L'état, lui,
  * vient de `personAccessState`, la même règle d'échéance que l'entrée.
  *
  * Un sous-compte qui suit les contacts de son principal, ou qui n'a pas de
@@ -65,7 +70,7 @@ export function toCustomerAccessRow(
 ): CustomerAccessRowView {
   const inheritFrom = inheritedSource(row);
   const source: HolderSource = inheritFrom ?? row;
-  const holderKey = accessKey(source.contactEmail);
+  const holderKey = accessKey(holderAddress(source));
   const holderAccess =
     holderKey === ""
       ? undefined
@@ -102,8 +107,18 @@ function inheritedSource(row: CustomerAccessCompanyRow): CustomerAccessCompanyRo
     return null;
   }
   const follows = row.contactsFollowedFrom.includes(parent.id);
-  const ownless = accessKey(row.contactEmail) === "" && accessKey(parent.contactEmail) !== "";
+  const ownless = accessKey(holderAddress(row)) === "" && accessKey(holderAddress(parent)) !== "";
   return follows || ownless ? parent : null;
+}
+
+/**
+ * L'adresse du détenteur : celle du compte `owner`, la fiche à défaut — la règle
+ * de `holderEmailOf`, appliquée ici sur TOUS les rattachements que la page lit
+ * déjà, plutôt que sur une seconde sélection du seul `owner`.
+ */
+function holderAddress(source: HolderSource): string {
+  const owner = source.memberships.find((membership) => membership.role === "owner");
+  return owner?.user.email ?? source.contactEmail;
 }
 
 function peopleOf(source: HolderSource): readonly PersonRow[] {
@@ -118,7 +133,7 @@ function holderView(source: HolderSource): CustomerAccessRowView["holder"] {
   return {
     firstName: source.contactPrenom,
     lastName: source.contactNom,
-    email: source.contactEmail,
+    email: holderAddress(source),
     phone: source.contactTelephone,
   };
 }

@@ -13,9 +13,11 @@ type Membership = CustomerAccessCompanyRow["memberships"][number];
 function member(
   email: string,
   overrides: Partial<Membership["user"]> = {},
-  invitation: Partial<Pick<Membership, "invitedAt" | "acceptedAt">> = {},
+  invitation: Partial<Pick<Membership, "invitedAt" | "acceptedAt" | "role">> = {},
 ): Membership {
   return {
+    // `admin` par défaut : ces cas rapprochent le détenteur par l'adresse de la fiche.
+    role: invitation.role ?? "admin",
     invitedAt: invitation.invitedAt ?? daysBefore(1),
     acceptedAt: invitation.acceptedAt ?? null,
     user: {
@@ -198,6 +200,34 @@ describe("toCustomerAccessRow", () => {
       );
 
       expect(row).toMatchObject({ holder: null, state: "no_holder" });
+    });
+  });
+
+  describe("l'adresse du détenteur se lit sur son compte", () => {
+    const OWNER = member("dumont@test.fr", ACTIVE, { ...ENTERED, role: "owner" });
+
+    it("montre l'adresse du compte `owner` et son accès, même quand la fiche en garde une autre", () => {
+      const row = toCustomerAccessRow(
+        company({ memberships: [OWNER, member("camille@test.fr")] }),
+        NOW,
+      );
+
+      expect(row.holder).toMatchObject({ firstName: "Camille", email: "dumont@test.fr" });
+      expect(row).toMatchObject({ state: "active", otherMembers: 1 });
+    });
+
+    it("garde un détenteur à un site sans contact propre, dont le compte `owner` existe", () => {
+      const row = toCustomerAccessRow(
+        company({
+          contactEmail: "",
+          memberships: [OWNER],
+          parentCompany: { ...company({ id: "p1" }), id: "p1", enseigne: "", raisonSociale: "P" },
+        }),
+        NOW,
+      );
+
+      expect(row).toMatchObject({ holderInheritedFrom: null, state: "active" });
+      expect(row.holder?.email).toBe("dumont@test.fr");
     });
   });
 });

@@ -9,6 +9,7 @@ import { CustomerSheetReader } from "../domain/ports/customer-sheet.reader.js";
 import { commercialTimeline } from "../domain/services/commercial-timeline.js";
 import { averageTicket, spendTrend, trendWindows } from "../domain/services/customer-stats.js";
 import { companyStatusOf } from "./company-status.js";
+import { holderEmailOf, OWNER_ACCOUNT_EMAIL } from "./holder-email.projection.js";
 
 /**
  * Combien de commandes récentes la fiche montre — de quoi ouvrir la conversation.
@@ -63,6 +64,8 @@ export class PrismaCustomerSheetReader extends CustomerSheetReader {
       where: { id: companyId },
       include: {
         parentCompany: { select: { id: true, enseigne: true, raisonSociale: true } },
+        // L'adresse du détenteur se lit sur son compte (`holderEmailOf`).
+        memberships: OWNER_ACCOUNT_EMAIL,
         // Le suivi `billing` qui agit à `now` fait du sous-compte un SITE (T29).
         follows: {
           where: {
@@ -124,7 +127,7 @@ export class PrismaCustomerSheetReader extends CustomerSheetReader {
       createdAt: company.createdAt.toISOString(),
       activatedAt: company.activatedAt?.toISOString() ?? null,
       contactName: `${company.contactPrenom} ${company.contactNom}`.trim(),
-      contactEmail: company.contactEmail,
+      contactEmail: holderEmailOf(company),
       contactPhone: company.contactTelephone,
       parent: sheetParentOf(company.parentCompany, company.follows.length > 0),
       stats: {
