@@ -83,6 +83,7 @@
   "packages/contracts/backoffice/src/dev-seed.ts": "backoffice",
   "packages/contracts/backoffice/src/export-reader-keys.ts": "backoffice",
   "packages/contracts/backoffice/src/growth.ts": "backoffice",
+  "packages/contracts/backoffice/src/holder-transfer.ts": "backoffice",
   "packages/contracts/backoffice/src/in-house-payer.ts": "backoffice",
   "packages/contracts/backoffice/src/in-house-recap.ts": "backoffice",
   "packages/contracts/backoffice/src/index.ts": "backoffice",
