@@ -379,7 +379,7 @@ export interface B2bMails {
   /**
    * **La détention de l'espace est passée à une autre adresse.** Destinataire :
    * l'ANCIEN détenteur, à l'adresse de son compte, après le transfert fait par
-   * l'équipe (`documentation/comptes-client/plan-changer-l-adresse-du-detenteur.md`).
+   * l'équipe (`documentation/comptes-client/adresse-du-detenteur.md`, § 2.3).
    *
    * Il reste gestionnaire : l'avis lui dit ce qui a changé, et quoi faire si
    * ce n'est pas voulu. Aucun lien ni jeton : il entre comme avant.

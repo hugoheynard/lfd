@@ -25,7 +25,7 @@ export interface HolderEmailSource {
  * `owner`), pas le texte de la fiche — c'est par elle qu'il se connecte, et le
  * détenteur qui change d'adresse depuis son profil ne réécrit pas la fiche
  * (décidé par Hugo le 2026-12-07,
- * `documentation/comptes-client/plan-changer-l-adresse-du-detenteur.md`, Q4).
+ * `documentation/comptes-client/adresse-du-detenteur.md`, § 2.1).
  *
  * Sans rattachement `owner` (une société qui n'a pas de détenteur), la fiche
  * reste la seule source : `companies.contact_email`, vide le plus souvent.

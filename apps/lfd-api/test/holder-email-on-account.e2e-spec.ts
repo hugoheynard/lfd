@@ -3,8 +3,8 @@
  *
  * L'adresse du détenteur est celle de son compte (`users.email` du membre
  * `owner`), plus le texte de la fiche (`companies.contact_email`) : décidé par
- * Hugo le 2026-12-07 (Q4 de
- * `documentation/comptes-client/plan-changer-l-adresse-du-detenteur.md`).
+ * Hugo le 2026-12-07 (`documentation/comptes-client/adresse-du-detenteur.md`,
+ * § 2.1).
  * Ce que seul le vrai SQL prouve : chaque lecture joint le membre `owner`
  * dans SA requête, et une société sans détenteur garde la fiche.
  *

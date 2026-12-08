@@ -2,8 +2,8 @@ import type { ContactDetailsInput } from "../../domain/value-objects/contact-det
 
 /**
  * **Changer l'adresse du détenteur** — c'est-à-dire confier la détention au
- * compte de la nouvelle adresse (plan
- * `documentation/comptes-client/plan-changer-l-adresse-du-detenteur.md`, § 3.2).
+ * compte de la nouvelle adresse (`documentation/comptes-client/adresse-du-detenteur.md`,
+ * § 2.3).
  *
  * L'adresse du détenteur sur la fiche EST son adresse de connexion : on ne
  * renomme jamais le compte d'un autre, on transfère. Le geste reçoit donc le

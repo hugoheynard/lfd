@@ -16,8 +16,8 @@ export interface HolderTransferNotice {
 
 /**
  * **L'avis à l'ancien détenteur** qu'une détention vient de quitter son
- * compte (`documentation/comptes-client/plan-changer-l-adresse-du-detenteur.md`,
- * § 3.2, étape 4). Il reste gestionnaire : l'avis lui dit à quelle adresse
+ * compte (`documentation/comptes-client/adresse-du-detenteur.md`,
+ * § 2.3, étape 4). Il reste gestionnaire : l'avis lui dit à quelle adresse
  * la détention est passée, et de nous contacter si ce n'est pas voulu.
  *
  * Appelé APRÈS la transaction du transfert, dans sa propre unité de travail :
