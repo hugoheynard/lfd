@@ -30,6 +30,15 @@
       @if (helps(7)) {
         <app-planner-help-mark [step]="7" [label]="helpName(7)" [text]="helpText(7)" />
       }
+      @if (selectable()) {
+        <fold-checkbox
+          size="sm"
+          data-planner-select
+          [ariaLabel]="named(copy().selectOrderName, label())"
+          [checked]="selected()"
+          (checkedChange)="selectedChange.emit($event)"
+        />
+      }
       @if (canPaste()) {
         <button
           foldButton

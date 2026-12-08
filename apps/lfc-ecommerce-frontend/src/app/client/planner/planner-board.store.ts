@@ -36,6 +36,7 @@ import {
   type PlannerCell,
   type PlannerRouting,
 } from './planner-grid';
+import { clipboardOf, pasteSet } from './planner-clipboard';
 import { quoteTotal, writeColumn } from './planner-writes';
 
 /** La période affichée : sept jours à partir de la date de départ (Hugo, 2026-12-06). */
@@ -77,7 +78,7 @@ export class PlannerBoard {
   /** Vrai après un 409 : la grille a été relue, et l'écran le dit. */
   readonly reloadedAfterConflict = signal(false);
   readonly dragging = signal<PlannerDrag | null>(null);
-  /** Le presse-papier de la page : une commande copiée, ou rien. */
+  /** Le presse-papier de la page : un ensemble de commandes copiées, ou rien. */
   readonly clipboard = signal<PlannerClipboard | null>(null);
 
   private readonly extraDays = signal<readonly string[]>([]);
@@ -267,7 +268,8 @@ export class PlannerBoard {
   async remove(key: string): Promise<string | null> {
     this.dirty.delete(key);
     const cell = this.cells().get(key) ?? this.card(key);
-    if (this.clipboard()?.from === key) {
+    const clip = this.clipboard();
+    if (clip !== null && clip.items.length === 1 && clip.items[0]?.from === key) {
       this.clipboard.set(null);
     }
     if (cell === null) {
@@ -290,37 +292,100 @@ export class PlannerBoard {
     }
   }
 
-  /** Copie une commande dans le presse-papier de la page (lignes, mode et heure). */
+  /** Copie une commande dans le presse-papier de la page : un ensemble d'un élément. */
   copy(key: string): void {
-    const cell = this.card(key);
-    if (cell !== null && cell.lines.length > 0) {
-      this.clipboard.set({
-        from: key,
-        lines: cell.lines,
-        window: cell.window,
-        routing: cell.routing,
-      });
+    this.copySet([key]);
+  }
+
+  /** Copie ces commandes (les garnies seules), chacune avec son écart depuis le premier jour. */
+  copySet(keys: readonly string[]): number {
+    const cells = keys.flatMap((key) => {
+      const cell = this.card(key);
+      return cell === null ? [] : [cell];
+    });
+    const clip = clipboardOf(cells);
+    if (clip !== null) {
+      this.clipboard.set(clip);
     }
+    return clip?.items.length ?? 0;
   }
 
   /**
    * Colle la copie sur une commande encore écrivable : ses lignes s'ajoutent,
    * et une commande sans mode ni heure prend ceux de la copie si le créneau
-   * est libre ce jour-là. `null` : rien à coller, ou commande figée.
+   * est libre ce jour-là. `null` : rien à coller (ou un ensemble de plusieurs
+   * commandes, qui se colle sur un jour), ou commande figée.
    */
   paste(key: string, now: Date): PasteOutcome | null {
-    const clip = this.clipboard();
+    const items = this.clipboard()?.items ?? [];
+    const item = items.length === 1 ? items[0] : undefined;
     const target = this.card(key);
-    if (clip === null || target === null || key === clip.from || !isEditable(target, now)) {
+    if (item === undefined || target === null || key === item.from || !isEditable(target, now)) {
       return null;
     }
-    const { cell, outcome } = pasted(target, clip, this.cardsOf(target.day));
+    const { cell, outcome } = pasted(target, item, this.cardsOf(target.day));
     this.cells.set(rekeyed(this.cells(), key, cell));
     this.dirty.delete(key);
     this.dirty.add(cell.key);
     this.writeError.set(null);
     this.schedule();
     return outcome;
+  }
+
+  /**
+   * **« Coller ici »** : l'ensemble copié à partir de `anchor`, en NOUVELLES
+   * commandes (rien n'est écrasé). Un jour visé hors de la période affichée,
+   * passé ou fermé est sauté, comme une ligne fermée ce jour-là. `null` : rien
+   * de copié.
+   */
+  pasteFrom(
+    anchor: string,
+  ): { readonly pasted: number; readonly skipped: number; readonly skippedLines: number } | null {
+    const clip = this.clipboard();
+    if (clip === null) {
+      return null;
+    }
+    const result = pasteSet(clip, anchor, {
+      cells: [...this.cells().values()],
+      checks: this.checks(),
+      accepts: (day) => this.acceptsPasteOn(day),
+      rank: this.rank,
+    });
+    this.rank = result.rank;
+    const next = new Map(this.cells());
+    for (const card of result.cards) {
+      next.set(card.key, card);
+      this.dirty.add(card.key);
+    }
+    const shown = new Set(this.days());
+    const added = [...new Set(result.cards.map((card) => card.day))].filter((d) => !shown.has(d));
+    if (added.length > 0) {
+      this.extraDays.update((days) => [...days, ...added]);
+    }
+    this.cells.set(next);
+    if (result.cards.length > 0) {
+      this.writeError.set(null);
+      this.schedule();
+    }
+    return {
+      pasted: result.cards.length,
+      skipped: result.skippedOrders,
+      skippedLines: result.skippedLines,
+    };
+  }
+
+  /**
+   * Un jour visé par un collage : dans la période affichée et l'horizon, et
+   * accepté comme une colonne affichée (ni passé, ni fermé pour tous les
+   * favoris — la même lecture que `closedDays`, sur ce seul jour).
+   */
+  private acceptsPasteOn(day: string): boolean {
+    const limit = this.lastPlannableDay();
+    if (day < this.periodStart() || day > this.periodEnd() || (limit !== null && day > limit)) {
+      return false;
+    }
+    const closed = daysClosedForAll(this.checks(), this.favorites(), [day]);
+    return acceptsOrders(day, this.today(), new Set(closed));
   }
 
   /**

@@ -8,6 +8,7 @@ import {
   FoldButtonIconComponent,
   FoldCalloutComponent,
   FoldCardComponent,
+  FoldCheckboxComponent,
   FoldDropdownComponent,
   FoldDropdownItemComponent,
   FoldElementTitleComponent,
@@ -83,6 +84,7 @@ interface LineRow {
     FoldButtonIconComponent,
     FoldCalloutComponent,
     FoldCardComponent,
+    FoldCheckboxComponent,
     FoldDropdownComponent,
     FoldDropdownItemComponent,
     FoldElementTitleComponent,
@@ -106,6 +108,9 @@ export class PlannerCellComponent {
   readonly dropState = input<string | null>(null);
   /** Une commande est copiée, et celle-ci peut la recevoir. */
   readonly canPaste = input(false);
+  /** La commande est garnie : elle porte une case pour la sélection. */
+  readonly selectable = input(false);
+  readonly selected = input(false);
   /** Les étapes du mode d'aide que cette commande porte (vide : aide masquée). */
   readonly helpSteps = input<readonly number[]>([]);
 
@@ -118,6 +123,7 @@ export class PlannerCellComponent {
   readonly change = output<void>();
   readonly copyOrder = output<void>();
   readonly pasteOrder = output<void>();
+  readonly selectedChange = output<boolean>();
 
   protected readonly copy = screenCopy('planner', plannerCopy);
   private readonly catalogue = inject(ShopCatalogue);

@@ -125,6 +125,36 @@
           }
         </fold-callout>
       }
+      @if (selectedCount() > 0) {
+        <fold-callout variant="info" data-planner-selection>
+          {{ selectionText() }}
+          <button
+            actions
+            foldButton
+            emphasis="solid"
+            intent="primary"
+            size="sm"
+            icon="copy"
+            type="button"
+            data-planner-copy-selection
+            (click)="copySelection()"
+          >
+            {{ copy().copySelection }}
+          </button>
+          <button
+            actions
+            foldButton
+            emphasis="soft"
+            intent="neutral"
+            size="sm"
+            type="button"
+            data-planner-clear-selection
+            (click)="clearSelection()"
+          >
+            {{ copy().clearSelection }}
+          </button>
+        </fold-callout>
+      }
       @if (board.view()?.directOrdersUnavailable) {
         <fold-callout variant="alert" data-planner-direct-unavailable>
           {{ copy().directUnavailable }}
@@ -303,11 +333,35 @@
                 />
               }
               <h3 class="day-head" [id]="'planner-day-' + day">
+                @if (hasFilled(day)) {
+                  <fold-checkbox
+                    size="sm"
+                    [attr.data-planner-select-day]="day"
+                    [ariaLabel]="copy().selectDayName.replace('{day}', dayLabel(day))"
+                    [checked]="dayState(day) === 'all'"
+                    [indeterminate]="dayState(day) === 'some'"
+                    (checkedChange)="toggleDay(day, $event)"
+                  />
+                }
                 {{ dayLabel(day) }}
                 @if (day === today()) {
                   <fold-badge data-planner-today variant="neutral" [content]="copy().today" />
                 }
               </h3>
+              @if (canPasteHere(day)) {
+                <button
+                  foldButton
+                  emphasis="solid"
+                  intent="primary"
+                  size="sm"
+                  type="button"
+                  [attr.data-planner-paste-here]="day"
+                  [attr.aria-label]="copy().pasteHereName.replace('{day}', dayLabel(day))"
+                  (click)="pasteHere(day)"
+                >
+                  {{ copy().pasteHere }}
+                </button>
+              }
               @for (cell of board.cardsOf(day); track cell.key) {
                 <app-planner-cell
                   [cell]="cell"
@@ -319,6 +373,9 @@
                   [targetsFor]="targetsFrom(cell.key)"
                   [dropState]="dropState(cell)"
                   [canPaste]="canPaste(cell)"
+                  [selectable]="selectable(cell)"
+                  [selected]="selected().has(cell.key)"
+                  (selectedChange)="toggleSelected(cell.key, $event)"
                   [helpSteps]="helpOn() ? helpStepsOf(cell.key) : []"
                   (quantityChange)="board.setQuantity(cell.key, $event.sku, $event.quantity)"
                   (moveLine)="board.move($event.sku, cell.key, $event.to)"

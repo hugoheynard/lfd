@@ -71,6 +71,23 @@ export interface PlannerCopy {
   /** Collée sur une commande sans mode, mais ce créneau est déjà pris ce jour-là. */
   readonly pastedLinesOnly: string;
   readonly cancelCopy: string;
+  /** La case d'une commande : `{name}` la commande ; celle d'un jour : `{day}`. */
+  readonly selectOrderName: string;
+  readonly selectDayName: string;
+  /** La barre de sélection : `{n}` le nombre de commandes cochées. */
+  readonly selectedOne: string;
+  readonly selectedMany: string;
+  readonly copySelection: string;
+  readonly clearSelection: string;
+  /** Plusieurs commandes copiées : `{n}` leur nombre. */
+  readonly copiedSet: string;
+  /** « Coller ici » sur un jour ; son nom accessible : `{day}` le jour. */
+  readonly pasteHere: string;
+  readonly pasteHereName: string;
+  /** Ce qu'a fait « Coller ici » : `{pasted}` commandes collées, `{skipped}` sautées. */
+  readonly pastedSet: string;
+  /** Les articles laissés de côté, fermés ce jour-là : `{n}`. */
+  readonly skippedLines: string;
   /** Le badge du jour courant, dans son en-tête. */
   readonly today: string;
   /** La tuile « + » : `{day}` le jour qu'elle ajoute. */
@@ -235,11 +252,23 @@ const FR: PlannerCopy = {
   pasteOrder: 'Coller',
   copyName: 'Copier la commande : {name}',
   pasteName: 'Coller la commande copiée dans : {name}',
-  copied: 'Commande copiée : choisissez « Coller » sur une autre commande.',
+  copied:
+    'Commande copiée : choisissez « Coller » sur une autre commande, ou « Coller ici » sur un jour.',
   pasted: 'Commande collée.',
   pastedLinesOnly:
     'Commande collée : ce créneau a déjà une commande ce jour-là, seuls les articles ont été ajoutés.',
   cancelCopy: 'Annuler la copie',
+  selectOrderName: 'Sélectionner la commande : {name}',
+  selectDayName: 'Sélectionner les commandes du {day}',
+  selectedOne: '1 commande sélectionnée',
+  selectedMany: '{n} commandes sélectionnées',
+  copySelection: 'Copier la sélection',
+  clearSelection: 'Tout décocher',
+  copiedSet: '{n} commandes copiées : choisissez « Coller ici » sur un jour.',
+  pasteHere: 'Coller ici',
+  pasteHereName: 'Coller la copie à partir du {day}',
+  pastedSet: 'Collées : {pasted}. Sautées : {skipped} (jour passé, fermé ou hors de la période).',
+  skippedLines: 'Articles laissés de côté, car fermés ce jour-là : {n}.',
   today: 'Aujourd’hui',
   addNextDay: 'Ajouter le {day}',
   previousWeek: '7 jours précédents',
@@ -384,11 +413,22 @@ const EN: PlannerCopy = {
   pasteOrder: 'Paste',
   copyName: 'Copy the order: {name}',
   pasteName: 'Paste the copied order into: {name}',
-  copied: 'Order copied: choose “Paste” on another order.',
+  copied: 'Order copied: choose “Paste” on another order, or “Paste here” on a day.',
   pasted: 'Order pasted.',
   pastedLinesOnly:
     'Order pasted: this day already has an order in that time slot, so only the items were added.',
   cancelCopy: 'Cancel the copy',
+  selectOrderName: 'Select the order: {name}',
+  selectDayName: 'Select the orders of {day}',
+  selectedOne: '1 order selected',
+  selectedMany: '{n} orders selected',
+  copySelection: 'Copy the selection',
+  clearSelection: 'Clear all',
+  copiedSet: '{n} orders copied: choose “Paste here” on a day.',
+  pasteHere: 'Paste here',
+  pasteHereName: 'Paste the copy starting on {day}',
+  pastedSet: 'Pasted: {pasted}. Skipped: {skipped} (past, closed or outside the period).',
+  skippedLines: 'Items left out, closed on that day: {n}.',
   today: 'Today',
   addNextDay: 'Add {day}',
   previousWeek: 'Previous 7 days',
@@ -532,11 +572,22 @@ const IT: PlannerCopy = {
   pasteOrder: 'Incolla',
   copyName: 'Copia l’ordine: {name}',
   pasteName: 'Incolla l’ordine copiato in: {name}',
-  copied: 'Ordine copiato: scegliete «Incolla» su un altro ordine.',
+  copied: 'Ordine copiato: scegliete «Incolla» su un altro ordine, o «Incolla qui» su un giorno.',
   pasted: 'Ordine incollato.',
   pastedLinesOnly:
     'Ordine incollato: questo giorno ha già un ordine in quella fascia, sono stati aggiunti solo gli articoli.',
   cancelCopy: 'Annulla la copia',
+  selectOrderName: 'Seleziona l’ordine: {name}',
+  selectDayName: 'Seleziona gli ordini del {day}',
+  selectedOne: '1 ordine selezionato',
+  selectedMany: '{n} ordini selezionati',
+  copySelection: 'Copia la selezione',
+  clearSelection: 'Deseleziona tutto',
+  copiedSet: '{n} ordini copiati: scegliete «Incolla qui» su un giorno.',
+  pasteHere: 'Incolla qui',
+  pasteHereName: 'Incolla la copia a partire dal {day}',
+  pastedSet: 'Incollati: {pasted}. Saltati: {skipped} (giorno passato, chiuso o fuori periodo).',
+  skippedLines: 'Articoli tralasciati, chiusi quel giorno: {n}.',
   today: 'Oggi',
   addNextDay: 'Aggiungi {day}',
   previousWeek: '7 giorni precedenti',

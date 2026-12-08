@@ -14062,9 +14062,9 @@
         },
         {
           "key": "planner.copied",
-          "fr": "Commande copiée : choisissez « Coller » sur une autre commande.",
-          "en": "Order copied: choose “Paste” on another order.",
-          "it": "Ordine copiato: scegliete «Incolla» su un altro ordine.",
+          "fr": "Commande copiée : choisissez « Coller » sur une autre commande, ou « Coller ici » sur un jour.",
+          "en": "Order copied: choose “Paste” on another order, or “Paste here” on a day.",
+          "it": "Ordine copiato: scegliete «Incolla» su un altro ordine, o «Incolla qui» su un giorno.",
           "variables": []
         },
         {
@@ -14087,6 +14087,83 @@
           "en": "Cancel the copy",
           "it": "Annulla la copia",
           "variables": []
+        },
+        {
+          "key": "planner.selectOrderName",
+          "fr": "Sélectionner la commande : {name}",
+          "en": "Select the order: {name}",
+          "it": "Seleziona l’ordine: {name}",
+          "variables": ["name"]
+        },
+        {
+          "key": "planner.selectDayName",
+          "fr": "Sélectionner les commandes du {day}",
+          "en": "Select the orders of {day}",
+          "it": "Seleziona gli ordini del {day}",
+          "variables": ["day"]
+        },
+        {
+          "key": "planner.selectedOne",
+          "fr": "1 commande sélectionnée",
+          "en": "1 order selected",
+          "it": "1 ordine selezionato",
+          "variables": []
+        },
+        {
+          "key": "planner.selectedMany",
+          "fr": "{n} commandes sélectionnées",
+          "en": "{n} orders selected",
+          "it": "{n} ordini selezionati",
+          "variables": ["n"]
+        },
+        {
+          "key": "planner.copySelection",
+          "fr": "Copier la sélection",
+          "en": "Copy the selection",
+          "it": "Copia la selezione",
+          "variables": []
+        },
+        {
+          "key": "planner.clearSelection",
+          "fr": "Tout décocher",
+          "en": "Clear all",
+          "it": "Deseleziona tutto",
+          "variables": []
+        },
+        {
+          "key": "planner.copiedSet",
+          "fr": "{n} commandes copiées : choisissez « Coller ici » sur un jour.",
+          "en": "{n} orders copied: choose “Paste here” on a day.",
+          "it": "{n} ordini copiati: scegliete «Incolla qui» su un giorno.",
+          "variables": ["n"]
+        },
+        {
+          "key": "planner.pasteHere",
+          "fr": "Coller ici",
+          "en": "Paste here",
+          "it": "Incolla qui",
+          "variables": []
+        },
+        {
+          "key": "planner.pasteHereName",
+          "fr": "Coller la copie à partir du {day}",
+          "en": "Paste the copy starting on {day}",
+          "it": "Incolla la copia a partire dal {day}",
+          "variables": ["day"]
+        },
+        {
+          "key": "planner.pastedSet",
+          "fr": "Collées : {pasted}. Sautées : {skipped} (jour passé, fermé ou hors de la période).",
+          "en": "Pasted: {pasted}. Skipped: {skipped} (past, closed or outside the period).",
+          "it": "Incollati: {pasted}. Saltati: {skipped} (giorno passato, chiuso o fuori periodo).",
+          "variables": ["pasted", "skipped"]
+        },
+        {
+          "key": "planner.skippedLines",
+          "fr": "Articles laissés de côté, car fermés ce jour-là : {n}.",
+          "en": "Items left out, closed on that day: {n}.",
+          "it": "Articoli tralasciati, chiusi quel giorno: {n}.",
+          "variables": ["n"]
         },
         {
           "key": "planner.today",

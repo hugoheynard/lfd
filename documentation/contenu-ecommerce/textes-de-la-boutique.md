@@ -4,7 +4,7 @@
 >
 > La base de la reformulation (plan [`plan-textes-de-la-boutique.md`](plan-textes-de-la-boutique.md), §7 bis). Il dit le texte **du code**. `∅` : la clé manque dans cette langue ; `_(vide)_` : elle y vaut la chaîne vide.
 
-## Sommaire — 2211 textes
+## Sommaire — 2222 textes
 
 Clés présentes dans une langue et absentes d'une autre : 0.
 
@@ -48,13 +48,13 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [Le compte pro — l’écran](#espace-proaccount) | `proAccount` | 27 |
 | [Mes sites — la carte de chaque site, réglée par le compte principal](#espace-sitemenu) | `siteMenu` | 78 |
 | [Mes paniers récurrents — les paniers et leurs prochaines commandes](#espace-recurringbaskets) | `recurringBaskets` | 65 |
-| [Planificateur — les commandes des pros préparées jour par jour](#espace-planner) | `planner` | 128 |
+| [Planificateur — les commandes des pros préparées jour par jour](#espace-planner) | `planner` | 139 |
 | [La procédure de livraison d’une adresse](#espace-deliveryprocedure) | `deliveryProcedure` | 47 (+ 3 non recensé) |
 | [Le dialogue « Nous écrire »](#espace-contactdialog) | `contactDialog` | 25 |
 | [Les cases des e-mails marketing, « Mes e-mails » et le pied de page](#espace-marketingconsent) | `marketingConsent` | 29 |
 | [Les documents légaux](#espace-legaldocument) | `legalDocument` | 14 |
 | [Le suivi des corrections d’accessibilité — sous la déclaration](#espace-accessibilityfollowup) | `accessibilityFollowUp` | 28 |
-| **Total** | | **2211** |
+| **Total** | | **2222** |
 
 ## Le parcours de commande
 
@@ -2328,7 +2328,7 @@ Source : `screens/recurring-baskets.copy.ts` · 65 textes.
 
 ### Planificateur — les commandes des pros préparées jour par jour — `planner`
 
-Source : `screens/planner.copy.ts` · 128 textes.
+Source : `screens/planner.copy.ts` · 139 textes.
 
 | Clé | FR | EN | IT | Variables |
 | --- | --- | --- | --- | --- |
@@ -2384,10 +2384,21 @@ Source : `screens/planner.copy.ts` · 128 textes.
 | `planner.pasteOrder` | Coller | Paste | Incolla |  |
 | `planner.copyName` | Copier la commande : {name} | Copy the order: {name} | Copia l’ordine: {name} | `{name}` |
 | `planner.pasteName` | Coller la commande copiée dans : {name} | Paste the copied order into: {name} | Incolla l’ordine copiato in: {name} | `{name}` |
-| `planner.copied` | Commande copiée : choisissez « Coller » sur une autre commande. | Order copied: choose “Paste” on another order. | Ordine copiato: scegliete «Incolla» su un altro ordine. |  |
+| `planner.copied` | Commande copiée : choisissez « Coller » sur une autre commande, ou « Coller ici » sur un jour. | Order copied: choose “Paste” on another order, or “Paste here” on a day. | Ordine copiato: scegliete «Incolla» su un altro ordine, o «Incolla qui» su un giorno. |  |
 | `planner.pasted` | Commande collée. | Order pasted. | Ordine incollato. |  |
 | `planner.pastedLinesOnly` | Commande collée : ce créneau a déjà une commande ce jour-là, seuls les articles ont été ajoutés. | Order pasted: this day already has an order in that time slot, so only the items were added. | Ordine incollato: questo giorno ha già un ordine in quella fascia, sono stati aggiunti solo gli articoli. |  |
 | `planner.cancelCopy` | Annuler la copie | Cancel the copy | Annulla la copia |  |
+| `planner.selectOrderName` | Sélectionner la commande : {name} | Select the order: {name} | Seleziona l’ordine: {name} | `{name}` |
+| `planner.selectDayName` | Sélectionner les commandes du {day} | Select the orders of {day} | Seleziona gli ordini del {day} | `{day}` |
+| `planner.selectedOne` | 1 commande sélectionnée | 1 order selected | 1 ordine selezionato |  |
+| `planner.selectedMany` | {n} commandes sélectionnées | {n} orders selected | {n} ordini selezionati | `{n}` |
+| `planner.copySelection` | Copier la sélection | Copy the selection | Copia la selezione |  |
+| `planner.clearSelection` | Tout décocher | Clear all | Deseleziona tutto |  |
+| `planner.copiedSet` | {n} commandes copiées : choisissez « Coller ici » sur un jour. | {n} orders copied: choose “Paste here” on a day. | {n} ordini copiati: scegliete «Incolla qui» su un giorno. | `{n}` |
+| `planner.pasteHere` | Coller ici | Paste here | Incolla qui |  |
+| `planner.pasteHereName` | Coller la copie à partir du {day} | Paste the copy starting on {day} | Incolla la copia a partire dal {day} | `{day}` |
+| `planner.pastedSet` | Collées : {pasted}. Sautées : {skipped} (jour passé, fermé ou hors de la période). | Pasted: {pasted}. Skipped: {skipped} (past, closed or outside the period). | Incollati: {pasted}. Saltati: {skipped} (giorno passato, chiuso o fuori periodo). | `{pasted}` `{skipped}` |
+| `planner.skippedLines` | Articles laissés de côté, car fermés ce jour-là : {n}. | Items left out, closed on that day: {n}. | Articoli tralasciati, chiusi quel giorno: {n}. | `{n}` |
 | `planner.today` | Aujourd’hui | Today | Oggi |  |
 | `planner.addNextDay` | Ajouter le {day} | Add {day} | Aggiungi {day} | `{day}` |
 | `planner.previousWeek` | 7 jours précédents | Previous 7 days | 7 giorni precedenti |  |

@@ -506,6 +506,46 @@ describe('PlannerBoard', () => {
     ]);
   });
 
+  it('un ensemble de plusieurs commandes ne se colle pas sur une commande', async () => {
+    const board = boardWith(plannerView());
+    await board.load(PLANNER_DAY);
+    const added = board.addCard(PLANNER_DAY);
+    board.setQuantity(added, 'PAI-001', 2);
+    board.copySet([cellKey(PLANNER_DAY, SLOT), added]);
+
+    expect(board.clipboard()?.items).toHaveLength(2);
+    expect(board.paste(board.addCard(PLANNER_DAY), new Date())).toBeNull();
+  });
+
+  it('« Coller ici » crée de nouvelles commandes à l’écart gardé et les écrit', async () => {
+    const board = boardWith(
+      plannerView({
+        days: [
+          { day: PLANNER_DAY, columns: [plannedColumn()] },
+          {
+            day: PLANNER_NEXT_DAY,
+            columns: [plannedColumn({ id: 'col_2', day: PLANNER_NEXT_DAY })],
+          },
+        ],
+        shownDays: [PLANNER_DAY, PLANNER_NEXT_DAY],
+      }),
+    );
+    await board.load(PLANNER_DAY);
+    board.copySet([cellKey(PLANNER_DAY, SLOT), cellKey(PLANNER_NEXT_DAY, SLOT)]);
+
+    // Le 10 tombe en fin de période : le 11 est hors de la période affichée.
+    expect(board.pasteFrom('2031-03-10')).toEqual({ pasted: 1, skipped: 1, skippedLines: 0 });
+    expect(board.days()).toContain('2031-03-10');
+    expect(board.card(cellKey('2031-03-10', SLOT))?.lines).toEqual([
+      { sku: 'VIE-001', quantity: 10 },
+    ]);
+    // Rien n'est écrasé : les commandes copiées restent.
+    expect(board.card(cellKey(PLANNER_DAY, SLOT))?.columnId).toBe('col_1');
+    expect(board.hasUnsavedWrites()).toBe(true);
+    await board.flushNow();
+    expect(opened).toHaveLength(1);
+  });
+
   it('supprimer une commande enregistrée la retire au serveur, sans PUT qui la rouvrirait', async () => {
     const board = boardWith(plannerView());
     await board.load(PLANNER_DAY);

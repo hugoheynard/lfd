@@ -16,6 +16,7 @@ import {
   FoldButtonComponent,
   FoldButtonIconComponent,
   FoldCalloutComponent,
+  FoldCheckboxComponent,
   FoldComboboxComponent,
   FoldDateComponent,
   FoldDropdownComponent,
@@ -101,6 +102,7 @@ interface FavoriteRow {
     FoldButtonComponent,
     FoldButtonIconComponent,
     FoldCalloutComponent,
+    FoldCheckboxComponent,
     FoldComboboxComponent,
     FoldDateComponent,
     FoldDropdownComponent,
@@ -495,10 +497,105 @@ export class PlannerPage {
     }
   }
 
-  /** Une copie se colle sur toute AUTRE commande encore écrivable. */
+  /** Une copie d'UNE commande se colle sur toute AUTRE commande encore écrivable. */
   protected canPaste(cell: PlannerCell): boolean {
-    const clip = this.board.clipboard();
-    return clip !== null && clip.from !== cell.key && this.editable(cell);
+    const items = this.board.clipboard()?.items ?? [];
+    return items.length === 1 && items[0]?.from !== cell.key && this.editable(cell);
+  }
+
+  /** Les commandes cochées, par clé. */
+  protected readonly selected = signal<ReadonlySet<string>>(new Set());
+
+  /** Les commandes cochées encore affichées (une clé change quand la commande s'écrit). */
+  protected readonly selectedCount = computed(
+    () => this.board.allCards().filter((cell) => this.selected().has(cell.key)).length,
+  );
+
+  protected readonly selectionText = computed(() => {
+    const n = this.selectedCount();
+    const copy = this.copy();
+    return n === 1 ? copy.selectedOne : copy.selectedMany.replace('{n}', String(n));
+  });
+
+  /** Une commande se coche quand elle est garnie. */
+  protected selectable(cell: PlannerCell): boolean {
+    return cell.lines.length > 0;
+  }
+
+  protected toggleSelected(key: string, on: boolean): void {
+    const next = new Set(this.selected());
+    if (on) {
+      next.add(key);
+    } else {
+      next.delete(key);
+    }
+    this.selected.set(next);
+  }
+
+  /** La case d'un jour : `all`, `some` ou `none` de ses commandes garnies cochées. */
+  protected dayState(day: string): 'all' | 'some' | 'none' {
+    const keys = this.filledKeys(day);
+    const on = keys.filter((key) => this.selected().has(key)).length;
+    return on === 0 ? 'none' : on === keys.length ? 'all' : 'some';
+  }
+
+  protected hasFilled(day: string): boolean {
+    return this.filledKeys(day).length > 0;
+  }
+
+  /** Cocher un jour coche toutes ses commandes garnies ; le décocher les décoche. */
+  protected toggleDay(day: string, on: boolean): void {
+    const next = new Set(this.selected());
+    for (const key of this.filledKeys(day)) {
+      if (on) {
+        next.add(key);
+      } else {
+        next.delete(key);
+      }
+    }
+    this.selected.set(next);
+  }
+
+  protected clearSelection(): void {
+    this.selected.set(new Set());
+  }
+
+  protected copySelection(): void {
+    const count = this.board.copySet([...this.selected()]);
+    if (count > 0) {
+      this.clipboardNotice.set(
+        count === 1 ? this.copy().copied : this.copy().copiedSet.replace('{n}', String(count)),
+      );
+    }
+    this.clearSelection();
+  }
+
+  /** « Coller ici » : sur un jour qui accepte des commandes, tant qu'un ensemble est copié. */
+  protected canPasteHere(day: string): boolean {
+    return this.board.clipboard() !== null && this.acceptsOrders(day);
+  }
+
+  protected pasteHere(day: string): void {
+    const result = this.board.pasteFrom(day);
+    if (result === null) {
+      return;
+    }
+    const copy = this.copy();
+    const said = copy.pastedSet
+      .replace('{pasted}', String(result.pasted))
+      .replace('{skipped}', String(result.skipped));
+    this.clipboardNotice.set(
+      result.skippedLines === 0
+        ? said
+        : `${said} ${copy.skippedLines.replace('{n}', String(result.skippedLines))}`,
+    );
+  }
+
+  private filledKeys(day: string): readonly string[] {
+    return this.board
+      .cardsOf(day)
+      .filter((cell) => this.selectable(cell))
+      .map((cell) => cell.key);
   }
 
   protected cancelCopy(): void {

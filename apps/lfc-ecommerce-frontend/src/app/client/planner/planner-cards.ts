@@ -130,13 +130,23 @@ export function rekeyed(
   return next;
 }
 
-/** Une commande copiée : ses lignes, et son mode et son heure s'ils sont choisis. */
-export interface PlannerClipboard {
+/** Une commande copiée : ses lignes, son mode et son heure s'ils sont choisis, et son écart. */
+export interface PlannerClipboardItem {
   /** La commande copiée : on ne la colle pas sur elle-même. */
   readonly from: string;
   readonly lines: PlannerCell['lines'];
   readonly window: FulfillmentWindow | null;
   readonly routing: PlannerRouting | null;
+  /** L'écart en jours depuis le premier jour copié (0 pour celui-ci). */
+  readonly offsetDays: number;
+}
+
+/**
+ * **Le presse-papier de la page** : un ensemble de commandes copiées.
+ * « Copier » sur une commande en fait un ensemble d'un élément.
+ */
+export interface PlannerClipboard {
+  readonly items: readonly PlannerClipboardItem[];
 }
 
 /** Ce qu'a fait un collage : tout, ou les lignes seules (créneau déjà pris ce jour-là). */
@@ -150,7 +160,7 @@ export type PasteOutcome = 'pasted' | 'linesOnly';
  */
 export function pasted(
   target: PlannerCell,
-  clip: PlannerClipboard,
+  clip: PlannerClipboardItem,
   dayCards: readonly PlannerCell[],
 ): { readonly cell: PlannerCell; readonly outcome: PasteOutcome } {
   let lines = target.lines;

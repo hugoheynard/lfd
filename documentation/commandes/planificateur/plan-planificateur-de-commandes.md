@@ -387,6 +387,30 @@ Le commerce implémente `PlannedDayPlacement`, sur le modèle exact de
   (bouton plein) sur toute autre commande modifiable : les articles
   s'ajoutent, et une commande sans choix prend le mode et le créneau copiés
   sauf si ce créneau est déjà pris ce jour-là. Échap annule la copie.
+- **Copier un ensemble, coller à partir d'un jour** (décidé par Hugo le
+  2026-12-06, à la place de « copier une semaine » ; pas de modèle
+  enregistré). Front seulement, aucune route ni migration :
+  - **Choisir** : une case par commande garnie et une case par jour (qui
+    coche toutes ses commandes garnies). Dès qu'une case est cochée, une
+    barre dit « {n} commandes sélectionnées » avec « Copier la sélection »
+    et « Tout décocher ».
+  - **Le presse-papier** devient un ensemble : chaque élément garde ses
+    lignes, son mode, son créneau et son **écart en jours** depuis le
+    premier jour copié. « Copier » sur une seule commande est un ensemble
+    d'un élément : le « Coller » sur une commande reste ce qu'il était.
+  - **Coller ici** : sur chaque jour qui accepte des commandes, tant qu'un
+    ensemble est copié. Le premier jour copié tombe sur ce jour, les autres
+    gardent leur écart. Coller le même ensemble sur plusieurs jours, c'est
+    répéter le geste : « coller un jour sur plusieurs jours » n'a pas de
+    contrôle à part.
+  - **Rien n'est écrasé** : chaque élément devient une **nouvelle**
+    commande du jour visé, qui garde le mode et le créneau copiés si ce
+    créneau est libre ce jour-là, sinon reste sans choix.
+  - **Ce qui ne passe pas est sauté et dit** : un jour visé hors de la
+    période affichée, passé ou fermé (`acceptsOrders`) ; une ligne que les
+    vérifications servies ferment ce jour-là. Le bandeau du presse-papier
+    dit ce qui a été collé et ce qui a été sauté, en nombres.
+  - Échap annule la copie, comme avant.
 - **En tête de chaque jour** : la date ; **sous l'en-tête de chaque commande** : le total HT du devis, marqué
   indicatif. Les lignes bloquantes sont en avertissement, avec leur
   explication (§ 4 bis). En pied : l'heure de conversion, ou l'état
