@@ -31,6 +31,7 @@ import { OrderIntake } from "./order-intake.service.js";
 import { orderCardLabel } from "./order-card-label.js";
 import { settleOrder } from "./order-settlement.js";
 import { recurringRefusalOf, type RecurringRefusal } from "./recurring-refusal.js";
+import { UnattendedOrdering } from "./unattended-ordering.js";
 
 /** Une commande passée par une machine se règle au compte, et seulement au compte (Q2, Hugo, 2026-11-23). */
 const ON_ACCOUNT = "account";
@@ -73,7 +74,7 @@ export type UnattendedBuyerRefusal = "public_payer" | "buyer_left";
  * rien écrire. Une erreur technique remonte, et le balayage réessaie.
  */
 @Injectable()
-export class UnattendedOrderPlacement {
+export class UnattendedOrderPlacement extends UnattendedOrdering {
   constructor(
     private readonly guard: OrderGuardReader,
     private readonly intake: OrderIntake,
@@ -87,7 +88,9 @@ export class UnattendedOrderPlacement {
     private readonly durable: DurablePublisher,
     private readonly events: DomainEventPublisher,
     private readonly clock: Clock,
-  ) {}
+  ) {
+    super();
+  }
 
   /**
    * **La garde de l'acheteur** : un payeur public ne commande pas par une

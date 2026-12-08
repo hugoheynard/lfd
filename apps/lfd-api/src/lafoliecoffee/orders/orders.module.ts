@@ -169,6 +169,7 @@ import { CommercePlannedBasketCheck } from "./application/services/commerce-plan
 import { RecurringOccurrencePlacement } from "./application/services/recurring-occurrence-placement.js";
 import { CommercePlannedColumnPlacement } from "./application/services/commerce-planned-column-placement.js";
 import { UnattendedOrderPlacement } from "./application/services/unattended-order-placement.js";
+import { UnattendedOrdering } from "./application/services/unattended-ordering.js";
 import { CommercePlannedOrderingGates } from "./application/services/commerce-planned-ordering-gates.js";
 import { PlannedOrderingGates } from "./application/services/planned-ordering-gates.js";
 import { PlannedColumnOrderReader } from "./domain/ports/planned-column-order.reader.js";
@@ -542,6 +543,7 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     // Ce que les paniers récurrents déclarent et que le commerce implémente
     // (`recurring/channels/commerce/`), relié par `appBootstrap/recurring-feed.module.ts`.
     UnattendedOrderPlacement,
+    { provide: UnattendedOrdering, useExisting: UnattendedOrderPlacement },
     RecurringOccurrencePlacement,
     CommercePlannedColumnPlacement,
     OrdersBasketSalesTerms,

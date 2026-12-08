@@ -6,7 +6,7 @@ import {
   type PlannedColumnPlacementRequest,
 } from "../../../../recurring/channels/commerce/index.js";
 import { PLANNED_BUYER_LEFT, PLANNED_PUBLIC_PAYER } from "./planned-column-refusals.js";
-import { UnattendedOrderPlacement } from "./unattended-order-placement.js";
+import { UnattendedOrdering } from "./unattended-ordering.js";
 
 /**
  * **Passe une colonne du planificateur** — l'implémentation, par le commerce,
@@ -22,7 +22,7 @@ import { UnattendedOrderPlacement } from "./unattended-order-placement.js";
  */
 @Injectable()
 export class CommercePlannedColumnPlacement extends PlannedColumnPlacement {
-  constructor(private readonly unattended: UnattendedOrderPlacement) {
+  constructor(private readonly unattended: UnattendedOrdering) {
     super();
   }
 
