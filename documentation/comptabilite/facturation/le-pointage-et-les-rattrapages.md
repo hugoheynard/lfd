@@ -151,7 +151,7 @@ clôture, qui ne prend que des bons soldés ou remis.
   la place du lien. Le serveur le sait (`proposalPendingSince`) : la ligne le
   dit aussi à la prochaine ouverture.
 - **Plusieurs commandes d'un coup.** Avec le droit d'écrire, chaque ligne a
-  sa case, et l'en-tête une case **« Tout cocher »**. Une ligne « Par l'arrêt
+  sa case, et l'en-tête une case **« Tout sélectionner »**. Une ligne « Par l'arrêt
   de sa tournée » ne se coche pas : la table ne sait pas griser une case ligne
   par ligne, donc la sélection l'écarte aussitôt, et la case d'en-tête reste à
   l'état partiel quand une telle ligne est là. Une recherche n'envoie que les

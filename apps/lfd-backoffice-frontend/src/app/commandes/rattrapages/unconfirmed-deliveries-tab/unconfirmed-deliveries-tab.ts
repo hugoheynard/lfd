@@ -24,7 +24,6 @@ import {
   FoldLoadingStateComponent,
   FoldPanelHostService,
   type FoldCalloutVariant,
-  type FoldDataTableLabels,
   type FoldTableColumn,
   type FoldTableSort,
 } from 'fold-ng';
@@ -75,9 +74,6 @@ const MODE_LABELS: Readonly<Record<UnconfirmedDeliveryView['fulfillmentMethod'],
   pickup: 'Retrait',
   delivery: 'Livraison',
 };
-
-/** La case d'en-tête, dite en français (fold la dit en anglais par défaut). */
-const TABLE_LABELS: Partial<FoldDataTableLabels> = { selectAll: 'Tout cocher' };
 
 /** Le bandeau qui suit un lot : ce qui est passé, ce qui reste, ou la coupure. */
 interface BatchBanner {
@@ -229,7 +225,6 @@ export class UnconfirmedDeliveriesTab {
     })),
   );
 
-  protected readonly tableLabels = TABLE_LABELS;
   /** Le numéro de commande nomme la case de sa ligne. */
   protected readonly selectionLabel = (row: UnconfirmedRow): string =>
     `Cocher la commande ${row.order.orderNumber}`;
