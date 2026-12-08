@@ -298,3 +298,83 @@ describe("planner — les colonnes non passées", () => {
     ).toBe(1);
   });
 });
+
+/**
+ * Ce que la colonne portait à la saisie n'est plus vrai au gel : le balayage
+ * ne commande rien, inscrit un refus que le personnel peut lire sans le code,
+ * et la cloche sonne une fois.
+ */
+describe("planner — ce qui change entre la saisie et le gel", () => {
+  /** Le refus nommé, aucune commande, la phrase lisible, la cloche une seule fois. */
+  async function expectRefused(id: string, cause: string, reason: RegExp): Promise<void> {
+    expect(await sweep()).toMatchObject({ due: 1, placed: 0, refused: 1, failed: 0 });
+    const written = await stored(id);
+    expect(written).toMatchObject({ status: "refused", refusalCause: cause, orderId: null });
+    expect(written.refusalReason).toMatch(reason);
+    expect(await ctx.prisma.order.count()).toBe(0);
+
+    await relayOutbox();
+    await relayOutbox();
+    expect(
+      await ctx.prisma.staffNotification.count({
+        where: { kind: "recurring.planned_column_refused" },
+      }),
+    ).toBe(1);
+    // Un refus est définitif : le balayage suivant ne la reprend pas.
+    expect(await sweep()).toMatchObject({ due: 0, placed: 0 });
+    expect(await ctx.prisma.order.count()).toBe(0);
+  }
+
+  it("un article retiré de la vente entre la saisie et le gel : refus nommé, aucune commande", async () => {
+    const id = await column(["VIE-001-1", "PAI-001-1"]);
+    await ctx.prisma.catalogItem.delete({ where: { sku: "VIE-001-1" } });
+    clock.set(beforeDay(1, "11:50"));
+
+    // Jamais une commande amputée : l'autre article, encore vendable, ne part pas seul.
+    await expectRefused(id, "unavailable_sku", /VIE-001-1/);
+  });
+
+  it("un article sans prix au gel n'est pas servi : refus nommé, aucune commande", async () => {
+    const id = await column(["VIE-001-1"]);
+    await ctx.prisma.catalogItem.update({
+      where: { sku: "VIE-001-1" },
+      data: { priceMillicents: null },
+    });
+    clock.set(beforeDay(1, "11:50"));
+
+    await expectRefused(id, "unavailable_sku", /VIE-001-1/);
+  });
+
+  it("le point de retrait archivé entre la saisie et le gel : refus nommé, aucune commande", async () => {
+    const id = await column(["VIE-001-1"]);
+    await ctx.prisma.site.update({ where: { id: pickupId }, data: { archivedAt: new Date() } });
+    clock.set(beforeDay(1, "11:50"));
+
+    await expectRefused(id, "order_refused", /retrait/);
+  });
+
+  it("le point de retrait qui ne remet plus : refus nommé, aucune commande", async () => {
+    const id = await column(["VIE-001-1"]);
+    await ctx.prisma.site.update({ where: { id: pickupId }, data: { pickup: false } });
+    clock.set(beforeDay(1, "11:50"));
+
+    await expectRefused(id, "order_refused", /retrait/);
+  });
+
+  it("un autre point reste ouvert, le point choisi est fermé : la colonne n'est pas reportée sur lui", async () => {
+    const id = await column(["VIE-001-1"]);
+    await ctx.prisma.site.create({
+      data: {
+        label: "Boutique",
+        ligne1: "8 rue du Pain",
+        codePostal: "75003",
+        ville: "Paris",
+        pays: "France",
+      },
+    });
+    await ctx.prisma.site.update({ where: { id: pickupId }, data: { archivedAt: new Date() } });
+    clock.set(beforeDay(1, "11:50"));
+
+    await expectRefused(id, "order_refused", /retrait/);
+  });
+});
