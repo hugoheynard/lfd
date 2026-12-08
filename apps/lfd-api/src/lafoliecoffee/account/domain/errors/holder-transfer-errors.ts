@@ -38,3 +38,32 @@ export class HolderTransferRaceLostError extends BusinessError {
     );
   }
 }
+
+/**
+ * « Modifier » le détenteur, depuis le back-office, avec une autre adresse que
+ * celle de son compte : corriger le texte ne déplacerait pas la clé de
+ * l'espace, et la fiche mentirait sur qui se connecte.
+ */
+export class HolderEmailChangeRequiresTransferError extends BusinessError {
+  constructor(readonly companyId: string) {
+    super(
+      "account.company.holder_email_change_requires_transfer",
+      "L'adresse du détenteur est son adresse de connexion : la modifier ici ne déplace pas son accès. " +
+        "Pour confier l'espace à une autre adresse, utiliser « Changer l'adresse du détenteur » sur la carte du détenteur.",
+    );
+  }
+}
+
+/**
+ * Le même refus, depuis l'espace client : seul le détenteur change sa propre
+ * adresse de connexion, depuis son profil.
+ */
+export class HolderEmailChangedByMemberError extends BusinessError {
+  constructor(readonly companyId: string) {
+    super(
+      "account.company.holder_email_changed_by_member",
+      "L'adresse du détenteur est son adresse de connexion : elle ne se modifie pas ici. " +
+        "Le détenteur la change lui-même dans « Mes informations ».",
+    );
+  }
+}

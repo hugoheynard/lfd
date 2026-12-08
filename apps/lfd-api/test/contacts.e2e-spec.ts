@@ -74,7 +74,13 @@ describe("contact principal (carte « Admin du compte entreprise »)", () => {
     await ctx
       .asSub(ADMIN)
       .patch(`/companies/${companyId}/contact`)
-      .send({ ...CONTACT, firstName: "Camille", lastName: "Rousseau-Benali" })
+      // L'adresse reste celle du compte détenteur : ce geste ne la déplace pas.
+      .send({
+        ...CONTACT,
+        firstName: "Camille",
+        lastName: "Rousseau-Benali",
+        email: "gerant@pqmarais.fr",
+      })
       .expect(200);
 
     const company = await companyOf(ADMIN);

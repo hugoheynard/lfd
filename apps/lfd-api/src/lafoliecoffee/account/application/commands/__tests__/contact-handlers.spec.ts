@@ -26,6 +26,7 @@ import { journalNames } from "./member-acts-doubles.js";
 import { silentGestures } from "./site-gesture-doubles.js";
 import { randomUUID } from "node:crypto";
 import { inMemoryIntents } from "../../../../../platform/intent/__tests__/in-memory-gesture-intent.ledger.js";
+import { FixedHolderAccountEmail } from "./holder-account-email-doubles.js";
 
 /** Les noms que les faits figent : lus dans une société témoin, sans rien écrire. */
 function names() {
@@ -155,6 +156,7 @@ describe("handlers de contacts — le mur owner/admin", () => {
       new RecordingPublisher(),
       new DirectUnitOfWork(),
       silentGestures(),
+      new FixedHolderAccountEmail(null),
     );
 
     await handler.execute(new UpdatePrimaryContactCommand("u1", "c1", DETAILS));

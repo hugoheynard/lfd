@@ -15,6 +15,7 @@ import { UpdatePrimaryContactByStaffCommand } from "../update-primary-contact-by
 import { UpdatePrimaryContactByStaffHandler } from "../update-primary-contact-by-staff.handler.js";
 import { AddressReaderWithA1, InMemoryCompanies } from "./member-acts-doubles.js";
 import { silentGestures } from "./site-gesture-doubles.js";
+import { FixedHolderAccountEmail } from "./holder-account-email-doubles.js";
 
 /** L'instant des voisins de facturation : relu tel quel, jamais comparé. */
 const NATURE_CLOCK = new FixedClock(new Date(0));
@@ -66,9 +67,13 @@ function build() {
         new KnownInHousePayers(),
       ).execute(new UpdateIdentityByStaffCommand("c1", IDENTITY, revision)),
     contact: (revision) =>
-      new UpdatePrimaryContactByStaffHandler(companies, events, uow, silentGestures()).execute(
-        new UpdatePrimaryContactByStaffCommand("c1", HOLDER, revision),
-      ),
+      new UpdatePrimaryContactByStaffHandler(
+        companies,
+        events,
+        uow,
+        silentGestures(),
+        new FixedHolderAccountEmail(null),
+      ).execute(new UpdatePrimaryContactByStaffCommand("c1", HOLDER, revision)),
     terms: (revision) =>
       new GrantTermsHandler(companies, events, uow).execute(
         new GrantTermsCommand("c1", ["monthly"], revision),

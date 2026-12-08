@@ -6,6 +6,7 @@ import { CompanyNotFoundError } from "../../domain/errors/account-errors.js";
 import { PrimaryContactChangedByStaffEvent } from "../../domain/events/staff-contact-acts.event.js";
 import { companyNamed } from "../../domain/events/journal-names.js";
 import { CompanyRepository } from "../../domain/ports/company.repository.js";
+import { HolderAccountEmailReader } from "../../domain/ports/holder-account-email.reader.js";
 import { ContactDetails } from "../../domain/value-objects/contact-details.js";
 import { UpdatePrimaryContactByStaffCommand } from "./update-primary-contact-by-staff.command.js";
 import { PRIMARY_CONTACT_CHANGED } from "../../domain/events/site-gesture.fact.js";
@@ -27,6 +28,7 @@ export class UpdatePrimaryContactByStaffHandler implements ICommandHandler<
     private readonly events: DomainEventPublisher,
     private readonly uow: UnitOfWork,
     private readonly gestures: SiteGesturePublisher,
+    private readonly holderAccounts: HolderAccountEmailReader,
   ) {}
 
   async execute(command: UpdatePrimaryContactByStaffCommand): Promise<void> {
@@ -34,8 +36,9 @@ export class UpdatePrimaryContactByStaffHandler implements ICommandHandler<
     if (company === null) {
       throw new CompanyNotFoundError(command.companyId);
     }
+    const holderAccountEmail = await this.holderAccounts.holderAccountEmailOf(command.companyId);
     // Rejouer le geste ne change rien : ni écriture, ni fait au journal.
-    if (!company.changePrimaryContact(ContactDetails.create(command.details))) {
+    if (!company.changePrimaryContact(ContactDetails.create(command.details), holderAccountEmail)) {
       return;
     }
     // Après la méthode métier : un rejeu à l'identique n'a rien changé et

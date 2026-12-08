@@ -59,6 +59,7 @@ import {
 import { silentGestures } from "./site-gesture-doubles.js";
 import { randomUUID } from "node:crypto";
 import { inMemoryIntents } from "../../../../../platform/intent/__tests__/in-memory-gesture-intent.ledger.js";
+import { FixedHolderAccountEmail } from "./holder-account-email-doubles.js";
 
 /** L'instant des voisins de facturation : relu tel quel, jamais comparé. */
 const NATURE_CLOCK = new FixedClock(new Date(0));
@@ -249,9 +250,14 @@ describe("les contacts, par le client", () => {
       names,
       silentGestures(),
     ).execute(new RemoveCompanyContactCommand("u1", "c1", contactId));
-    await new UpdatePrimaryContactHandler(member, companies, events, uow, silentGestures()).execute(
-      new UpdatePrimaryContactCommand("u1", "c1", details),
-    );
+    await new UpdatePrimaryContactHandler(
+      member,
+      companies,
+      events,
+      uow,
+      silentGestures(),
+      new FixedHolderAccountEmail(null),
+    ).execute(new UpdatePrimaryContactCommand("u1", "c1", details));
 
     expect(events.traced.map((event) => event.journalFact())).toEqual([
       fact("company.contact_added", { contact: karim(contactId), role: "orders" }),

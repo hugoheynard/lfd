@@ -44,6 +44,7 @@ import {
 } from "./member-acts-doubles.js";
 import { FixedSitePrincipals } from "./site-gesture-doubles.js";
 import { randomUUID } from "node:crypto";
+import { FixedHolderAccountEmail } from "./holder-account-email-doubles.js";
 
 /**
  * N4c (`plan-notifications-sous-comptes.md`) : les contacts n'avaient AUCUN
@@ -122,9 +123,14 @@ async function customerGestures(b: Built): Promise<string> {
     b.names,
     b.gestures,
   ).execute(new RemoveCompanyContactCommand("u1", "c1", contactId));
-  await new UpdatePrimaryContactHandler(member, b.companies, b.events, b.uow, b.gestures).execute(
-    new UpdatePrimaryContactCommand("u1", "c1", DETAILS),
-  );
+  await new UpdatePrimaryContactHandler(
+    member,
+    b.companies,
+    b.events,
+    b.uow,
+    b.gestures,
+    new FixedHolderAccountEmail(null),
+  ).execute(new UpdatePrimaryContactCommand("u1", "c1", DETAILS));
   return contactId;
 }
 
@@ -143,9 +149,13 @@ async function teamGestures(b: Built): Promise<string> {
   await new RemoveContactByStaffHandler(b.contacts, b.events, b.uow, b.names, b.gestures).execute(
     new RemoveContactByStaffCommand("c1", contactId),
   );
-  await new UpdatePrimaryContactByStaffHandler(b.companies, b.events, b.uow, b.gestures).execute(
-    new UpdatePrimaryContactByStaffCommand("c1", DETAILS),
-  );
+  await new UpdatePrimaryContactByStaffHandler(
+    b.companies,
+    b.events,
+    b.uow,
+    b.gestures,
+    new FixedHolderAccountEmail(null),
+  ).execute(new UpdatePrimaryContactByStaffCommand("c1", DETAILS));
   return contactId;
 }
 

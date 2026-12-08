@@ -39,6 +39,8 @@ const STREET = "9 rue de la Roquette";
 const EMAIL = "karim.benali@exemple.fr";
 const PHONE = "06 12 34 56 78";
 const NEW_EMAIL = "camille.nouvelle@exemple.fr";
+/** L'adresse du compte détenteur : « Modifier le détenteur » ne la déplace pas. */
+const OWNER_EMAIL = "camille@ancienne.fr";
 const PDF = Buffer.from("%PDF-1.4\nfake kbis", "latin1");
 /** Le nom de la société semée — sa raison sociale, faute d'enseigne. */
 const COMPANY_NAME = "Café de Test SAS";
@@ -90,7 +92,7 @@ beforeEach(async () => {
   await ctx.reset();
   await repairJournal();
   identity.refuses = false;
-  ownerId = (await createUser(ctx.prisma, { auth0Sub: OWNER, email: "camille@ancienne.fr" })).id;
+  ownerId = (await createUser(ctx.prisma, { auth0Sub: OWNER, email: OWNER_EMAIL })).id;
   // En attente : le client saisit encore sa TVA. Son SIREN (732 829 320) porte FR44.
   companyId = (
     await createCompany(ctx.prisma, { status: CompanyStatus.pending, siret: "73282932000009" })
@@ -289,7 +291,10 @@ describe("le client, sur le compte de sa société", () => {
       .set(INTENT_KEY, freshIntent())
       .send({ ...CONTACT, role: "orders" })
       .expect(201);
-    await owner().patch(`/companies/${companyId}/contact`).send(CONTACT).expect(200);
+    await owner()
+      .patch(`/companies/${companyId}/contact`)
+      .send({ ...CONTACT, email: OWNER_EMAIL })
+      .expect(200);
     await owner()
       .patch("/me/profile")
       .send({ firstName: "Camille", lastName: "Durand", email: NEW_EMAIL, phone: PHONE })
@@ -303,7 +308,7 @@ describe("le client, sur le compte de sa société", () => {
       ville: "Paris",
       codePostal: "75011",
     });
-    for (const secret of [EMAIL, NEW_EMAIL, PHONE, STREET, "Roquette", OWNER]) {
+    for (const secret of [EMAIL, NEW_EMAIL, OWNER_EMAIL, PHONE, STREET, "Roquette", OWNER]) {
       expect(text).not.toContain(secret);
     }
   });

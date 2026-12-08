@@ -55,16 +55,22 @@ describe("Company — un geste déjà dans cet état est inchangé", () => {
   // Régression : rejouer « modifier le détenteur » réécrivait et journalisait à chaque appel.
   it("changePrimaryContact : mêmes coordonnées → inchangé ; seul le téléphone change → changé", () => {
     const target = company();
-    expect(target.changePrimaryContact(ContactDetails.create({ ...CONTACT }))).toBe(false);
+    expect(target.changePrimaryContact(ContactDetails.create({ ...CONTACT }), null)).toBe(false);
     expect(
-      target.changePrimaryContact(ContactDetails.create({ ...CONTACT, phone: "06 99 88 77 66" })),
+      target.changePrimaryContact(
+        ContactDetails.create({ ...CONTACT, phone: "06 99 88 77 66" }),
+        null,
+      ),
     ).toBe(true);
     expect(target.contact?.phone.value).not.toBe(ContactDetails.create(CONTACT).phone.value);
   });
 
   it("changePrimaryContact : seule la fonction change → changé", () => {
     expect(
-      company().changePrimaryContact(ContactDetails.create({ ...CONTACT, fonction: "Achats" })),
+      company().changePrimaryContact(
+        ContactDetails.create({ ...CONTACT, fonction: "Achats" }),
+        null,
+      ),
     ).toBe(true);
   });
 

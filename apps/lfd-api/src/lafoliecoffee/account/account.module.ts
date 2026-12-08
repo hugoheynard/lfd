@@ -132,6 +132,8 @@ import {
 import { AccountAccessOpener } from "./application/services/account-access-opener.js";
 import { FormerHolderNotice } from "./application/services/former-holder-notice.js";
 import { UserMailboxReader } from "./domain/ports/user-mailbox.reader.js";
+import { HolderAccountEmailReader } from "./domain/ports/holder-account-email.reader.js";
+import { PrismaHolderAccountEmailReader } from "./infrastructure/prisma-holder-account-email.reader.js";
 import {
   AccountAccessGranter,
   GrantAccountAccess,
@@ -448,6 +450,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     { provide: AccountAccessOpener, useExisting: AccountAccessGranter },
     FormerHolderNotice,
     { provide: UserMailboxReader, useExisting: UserProfileRepository },
+    { provide: HolderAccountEmailReader, useClass: PrismaHolderAccountEmailReader },
     { provide: CompanyOwnershipTransfer, useClass: PrismaCompanyOwnershipTransfer },
     // Le carnet d'interlocuteurs : ses deux règles (une adresse, un rôle) valent
     // pour les deux portes, elles ne vivent donc pas dans les handlers.

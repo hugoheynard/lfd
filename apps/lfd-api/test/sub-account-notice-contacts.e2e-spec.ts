@@ -117,7 +117,11 @@ describe("les contacts d'un site", () => {
       .send({ ...CONTACT, phone: "06 12 88 54 31" })
       .expect(200);
     await site.delete(`/companies/${s.site}/contacts/${id}`).expect(204);
-    await site.patch(`/companies/${s.site}/contact`).send(CONTACT).expect(200);
+    // L'adresse reste celle du compte détenteur du site : ce geste ne la déplace pas.
+    await site
+      .patch(`/companies/${s.site}/contact`)
+      .send({ ...CONTACT, email: mailOf(s.housekeeper) })
+      .expect(200);
     await ctx.drain();
 
     // Un avis par geste : l'ordre de la boîte d'envoi n'est pas promis.

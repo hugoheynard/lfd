@@ -53,6 +53,7 @@ import {
   OwnerMembership,
 } from "./member-acts-doubles.js";
 import { silentGestures } from "./site-gesture-doubles.js";
+import { FixedHolderAccountEmail } from "./holder-account-email-doubles.js";
 
 /** L'instant des voisins de facturation : relu tel quel, jamais comparé. */
 const NATURE_CLOCK = new FixedClock(new Date(0));
@@ -119,6 +120,7 @@ describe("rejouer un geste du client qui ne change rien", () => {
       b.events,
       b.uow,
       silentGestures(),
+      new FixedHolderAccountEmail(null),
     );
     await expectReplayIsNoop(b, () =>
       handler.execute(new UpdatePrimaryContactCommand("u1", "c1", HOLDER)),
@@ -210,6 +212,7 @@ describe("rejouer un geste du staff qui ne change rien", () => {
       b.events,
       b.uow,
       silentGestures(),
+      new FixedHolderAccountEmail(null),
     );
     await expectReplayIsNoop(b, () =>
       primary.execute(new UpdatePrimaryContactByStaffCommand("c1", HOLDER)),

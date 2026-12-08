@@ -6,6 +6,7 @@ import { PrimaryContactChangedByMemberEvent } from "../../domain/events/member-a
 import { companyNamed } from "../../domain/events/journal-names.js";
 import { CompanyNotFoundError } from "../../domain/errors/account-errors.js";
 import { CompanyRepository } from "../../domain/ports/company.repository.js";
+import { HolderAccountEmailReader } from "../../domain/ports/holder-account-email.reader.js";
 import { MembershipReader } from "../../domain/ports/membership.reader.js";
 import { ensureCompanyAdmin } from "../../domain/services/company-access.js";
 import { ContactDetails } from "../../domain/value-objects/contact-details.js";
@@ -33,6 +34,7 @@ export class UpdatePrimaryContactHandler implements ICommandHandler<
     private readonly events: DomainEventPublisher,
     private readonly uow: UnitOfWork,
     private readonly gestures: SiteGesturePublisher,
+    private readonly holderAccounts: HolderAccountEmailReader,
   ) {}
 
   async execute(command: UpdatePrimaryContactCommand): Promise<void> {
@@ -45,8 +47,14 @@ export class UpdatePrimaryContactHandler implements ICommandHandler<
     if (company === null) {
       throw new CompanyNotFoundError(command.companyId);
     }
+    const holderAccountEmail = await this.holderAccounts.holderAccountEmailOf(command.companyId);
     // Rejouer le geste ne change rien : ni écriture, ni fait au journal.
-    if (!company.changePrimaryContact(ContactDetails.create(command.details))) {
+    if (
+      !company.changePrimaryContactAsMember(
+        ContactDetails.create(command.details),
+        holderAccountEmail,
+      )
+    ) {
       return;
     }
     await this.uow.run(async () => {

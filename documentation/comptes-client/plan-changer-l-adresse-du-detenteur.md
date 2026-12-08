@@ -1,6 +1,6 @@
 # Changer l'adresse du détenteur — plan (doc-first, 2026-12-07)
 
-> 📐 **Doc-first** : rien n'est bâti. Q1 à Q4 tranchées par Hugo le 2026-12-07,
+> ✅ **Bâti (2026-12-08)** — l'état de chaque lot est au § 5. Q1 à Q4 tranchées par Hugo le 2026-12-07,
 > comme proposé (§ 4). Ordre de construction : L2 et L2b d'abord (ils règlent le
 > CCAS), puis L1 (front, puis API), L3, L4, L5.
 
@@ -55,11 +55,16 @@ flowchart TD
 
 ### 3.1 Interdire l'écart, plutôt que le rattraper
 
-`Company.changePrimaryContact` **refuse** un contact dont l'e-mail diffère de
-celui en place : `HolderEmailChangeRequiresTransferError` (409), dont le message
-nomme le geste de sortie — « l'adresse du détenteur est son adresse de
-connexion : utiliser “Changer l'adresse du détenteur” ». Nom, prénom, fonction
-et téléphone restent éditables comme aujourd'hui.
+`Company.changePrimaryContact` (staff) et `changePrimaryContactAsMember`
+(espace client) **refusent** un contact dont l'e-mail diffère de celui du
+**compte** détenteur (`users.email` du membre `owner`, lu par le port étroit
+`HolderAccountEmailReader`), sur la forme normalisée — une casse ou un blanc ne
+sont pas un changement. Le staff prend `HolderEmailChangeRequiresTransferError`
+(409, « … utiliser “Changer l'adresse du détenteur” sur la carte du
+détenteur »), le client `HolderEmailChangedByMemberError` (409, « le détenteur
+la change lui-même dans “Mes informations” »). Sans membre `owner` (compte
+comptoir, détenteur pas encore rattaché), l'adresse reste éditable. Nom,
+prénom, fonction et téléphone restent éditables.
 
 Le formulaire « Modifier » de la carte détenteur (back-office et espace client)
 rend l'e-mail **en lecture seule**, avec le lien vers le geste.
@@ -161,9 +166,10 @@ Annuler un transfert, c'est refaire le geste avec l'ancienne adresse.
   source de l'adresse du détenteur ; les lectures (`company-contacts.projection.ts`
   l. 101-115, `customer-access-row.projection.ts` l. 68-75, les avis de mandat)
   joignent le membre `owner` au lieu de chercher l'adresse de la fiche parmi
-  les membres. Plus d'écart possible, plus de synchronisation. C'est une bascule
-  en trois déploiements (étendre, basculer, resserrer) : la colonne reste, n'est
-  plus lue, puis se déprécie.
+  les membres. Plus d'écart possible, plus de synchronisation. La colonne
+  reste : elle est l'adresse **prévue** du détenteur tant qu'aucun compte
+  n'est rattaché `owner` (fiche déclarée, accès pas encore ouvert, compte
+  comptoir sans membres), et c'est elle que vise « ouvrir l'accès ».
 
 ### 3.4 Le message du refus actuel
 
@@ -201,8 +207,8 @@ gestionnaire.
    `owner`** et non à la colonne de la fiche : depuis L4 le formulaire est
    pré-rempli avec l'adresse du compte, et une fiche divergente prendrait
    sinon un 409 sans que rien n'ait changé. Front bâti (2026-12-07,
-   `cea4c5221`) ; **reste à faire : le refus côté API**, dans un déploiement
-   postérieur au front. **Le front d'abord** :
+   `cea4c5221`) ; API bâtie (2026-12-08), dans un déploiement postérieur au
+   front. **Le front d'abord** :
    l'e-mail passe en lecture seule dans les deux formulaires (back-office et
    espace client), déployé AVANT le refus côté API — un front en ligne qui
    renvoie l'e-mail ne doit pas prendre un 409. Message de 3.4.
@@ -217,26 +223,26 @@ gestionnaire.
    confirmation qui nomme l'ancienne et la nouvelle adresse et ce qui partira
    à la nouvelle). Refus du serveur dans le dialogue.
 4. **L3** — avis à l'ancien détenteur (modèle neuf dans `mail`) — bâti (2026-12-07).
-5. **L4** — 3.3 selon Q4, en trois déploiements :
-   - **basculer les lectures** — bâti (2026-12-07) : la fiche
-     staff (contact principal, carte détenteur, liste), `GET /me`, la fiche
-     commerciale, « Accès clients » et le destinataire du mandat lisent
-     `users.email` du membre `owner` dans leur requête
-     (`account/infrastructure/holder-email.projection.ts`), la fiche à défaut
-     de détenteur rattaché. Restent sur la colonne, à dessein : les
-     avertissements (`hasHolder`, une présence), le suivi commercial (une
-     présence), les comptes comptoir (sans membres), la réhydratation de
-     l'agrégat ;
-   - **reste à faire — cesser d'écrire** `companies.contact_email` pour le
-     détenteur (les gestes qui la posent : déclaration, `attachHolder`,
-     `transferHolder`, `changePrimaryContact`), une fois la bascule en ligne ;
-   - **reste à faire — resserrer** : déprécier la colonne (migration
-     additive d'abord, suppression dans un déploiement à part).
+5. **L4** — 3.3 selon Q4 — bâti (2026-12-07) : la fiche
+   staff (contact principal, carte détenteur, liste), `GET /me`, la fiche
+   commerciale, « Accès clients » et le destinataire du mandat lisent
+   `users.email` du membre `owner` dans leur requête
+   (`account/infrastructure/holder-email.projection.ts`), la colonne à défaut
+   de détenteur rattaché. Restent sur la colonne, à dessein : les
+   avertissements (`hasHolder`, une présence), le suivi commercial (une
+   présence), les comptes comptoir (sans membres), la réhydratation de
+   l'agrégat.
+   **La colonne `companies.contact_email` ne se supprime pas** (vérifié le
+   2026-12-08) : elle est obligatoire en base et porte la seule adresse des
+   fiches sans détenteur rattaché (3.3). Une fois un détenteur rattaché, elle
+   n'est plus lue pour son adresse ; « Modifier » ne peut plus l'en écarter
+   (L1), le transfert la réécrit, et seul un changement d'adresse dans le
+   profil la laisse en retard — sans effet, puisque personne ne la lit alors.
+   Ni « cesser d'écrire », ni dépréciation : il n'y a pas de migration.
 6. **L5** — requête de recensement 3.5 dans le runbook, puis le CCAS à l'écran —
    fait (2026-12-07, `f1a327fc2` ; CCAS transféré à l'écran le même jour).
 
-Aucune migration de schéma pour L1 à L3. L4 en porte une si Q4 choisit la
-lecture sur le compte.
+Aucune migration de schéma dans ce chantier.
 
 ## 6. Contradiction (vitruve, 2026-12-07)
 
@@ -258,7 +264,7 @@ Repris dans ce plan :
 
 Assumé, pas réglé :
 
-- **S4** — l'écart profil → fiche reste jusqu'à L4.
+- **S4** — l'écart profil → fiche reste en base, mais n'est plus lu (L4).
 - Le comportement réel du tenant Auth0 n'est plus en jeu (B3 contourné).
 
 Vérifié après coup (2026-12-07) : `users.email` n'est écrit que par

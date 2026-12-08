@@ -211,7 +211,7 @@ describe("Company.attachHolder", () => {
     // de l'espace — un détenteur affiché, incapable d'entrer.
     const company = Company.declare(identity, null, "self");
 
-    expect(() => company.changePrimaryContact(contact)).toThrow(CompanyHasNoHolderError);
+    expect(() => company.changePrimaryContact(contact, null)).toThrow(CompanyHasNoHolderError);
   });
 
   it("bloque l'activation tant que personne n'est rattaché", () => {

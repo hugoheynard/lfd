@@ -117,3 +117,50 @@ describe("sans détenteur rattaché, la fiche reste la source", () => {
     expect(holder?.email).toBe(bare.contactEmail);
   });
 });
+
+describe("« Modifier le détenteur » ne déplace pas son adresse de connexion", () => {
+  const HOLDER = { firstName: "Christophe", lastName: "Dumont", phone: "06 11 22 33 44" };
+
+  it("fiche divergente : renvoyer l'adresse du compte, à la casse près, passe (staff et client)", async () => {
+    await staff()
+      .patch(`/admin/companies/${companyId}/contact`)
+      .send({ ...HOLDER, email: " Dumont.C@CCAS.fr" })
+      .expect(200);
+    await ctx
+      .asSub(OWNER_SUB)
+      .patch(`/companies/${companyId}/contact`)
+      .send({ ...HOLDER, email: ACCOUNT_EMAIL })
+      .expect(200);
+
+    const company = await ctx.prisma.company.findUniqueOrThrow({ where: { id: companyId } });
+    expect(company.contactEmail).toBe(ACCOUNT_EMAIL);
+  });
+
+  it("une autre adresse est refusée en 409, la fiche reste intacte (staff et client)", async () => {
+    const byStaff = await staff()
+      .patch(`/admin/companies/${companyId}/contact`)
+      .send({ ...HOLDER, email: "autre@ccas.fr" })
+      .expect(409);
+    expect(byStaff.body).toMatchObject({
+      code: "account.company.holder_email_change_requires_transfer",
+    });
+    const byMember = await ctx
+      .asSub(OWNER_SUB)
+      .patch(`/companies/${companyId}/contact`)
+      .send({ ...HOLDER, email: "autre@ccas.fr" })
+      .expect(409);
+    expect(byMember.body).toMatchObject({ code: "account.company.holder_email_changed_by_member" });
+
+    const company = await ctx.prisma.company.findUniqueOrThrow({ where: { id: companyId } });
+    expect(company.contactEmail).toBe(SHEET_EMAIL);
+  });
+
+  it("sans détenteur rattaché, l'adresse reste éditable par le staff", async () => {
+    const bare = await createCompany(ctx.prisma);
+
+    await staff()
+      .patch(`/admin/companies/${bare.id}/contact`)
+      .send({ ...HOLDER, email: "autre@ccas.fr" })
+      .expect(200);
+  });
+});

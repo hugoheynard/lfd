@@ -29,6 +29,10 @@ import { EmailAddress } from "../value-objects/email-address.js";
 import { PersonName } from "../value-objects/person-name.js";
 import { PhoneNumber } from "../value-objects/phone-number.js";
 import { contactSnapshotOf, sameContact } from "../value-objects/contact-details.js";
+import {
+  HolderEmailChangedByMemberError,
+  HolderEmailChangeRequiresTransferError,
+} from "../errors/holder-transfer-errors.js";
 import { LegalRegistration } from "../value-objects/legal-registration.js";
 import { ensurePublicNatureKept, isPublicFormeJuridique } from "../value-objects/public-nature.js";
 import { ChorusRouting, type ChorusRoutingInput } from "../value-objects/chorus-routing.js";
@@ -783,9 +787,45 @@ export class Company {
   /**
    * Remplace le contact **principal** (toujours présent — jamais supprimé).
    *
+   * L'adresse du détenteur est son adresse de connexion : ce geste corrige la
+   * personne, il ne déplace pas son accès. Il refuse donc une adresse autre
+   * que celle du **compte** détenteur (`holderAccountEmail`, `users.email` du
+   * membre `owner`), comparée sur la forme normalisée — une casse ou un blanc
+   * ne sont pas un changement. On compare au compte et non à la fiche : une
+   * fiche divergente, pré-remplie depuis le compte, ne doit pas prendre un
+   * refus sans que rien n'ait changé. Sans compte détenteur (`null` : compte
+   * comptoir, détenteur pas encore rattaché), l'adresse reste éditable.
+   *
    * @returns `false` quand les coordonnées sont déjà celles-là : rien n'a changé.
+   * @throws {CompanyHasNoHolderError} aucun détenteur sur la fiche.
+   * @throws {HolderEmailChangeRequiresTransferError} l'adresse diffère du compte.
    */
-  changePrimaryContact(contact: CompanyContact): boolean {
+  changePrimaryContact(contact: CompanyContact, holderAccountEmail: string | null): boolean {
+    if (movesHolderEmail(contact, holderAccountEmail)) {
+      throw new HolderEmailChangeRequiresTransferError(this.identityId ?? "");
+    }
+    return this.replacePrimaryContact(contact);
+  }
+
+  /**
+   * La même correction, **par un membre** depuis son espace : la sortie n'est
+   * pas le transfert (un geste du staff), c'est le détenteur qui change sa
+   * propre adresse dans « Mes informations ».
+   *
+   * @throws {CompanyHasNoHolderError}
+   * @throws {HolderEmailChangedByMemberError} l'adresse diffère du compte.
+   */
+  changePrimaryContactAsMember(
+    contact: CompanyContact,
+    holderAccountEmail: string | null,
+  ): boolean {
+    if (movesHolderEmail(contact, holderAccountEmail)) {
+      throw new HolderEmailChangedByMemberError(this.identityId ?? "");
+    }
+    return this.replacePrimaryContact(contact);
+  }
+
+  private replacePrimaryContact(contact: CompanyContact): boolean {
     // On **corrige** un détenteur, on ne le crée pas : le désigner ouvre un
     // accès, et ce geste-là ne le fait pas. Sans ce refus, « modifier le
     // détenteur » sur une société qui n'en a pas posait un nom en fiche sans
@@ -1449,4 +1489,15 @@ function capped(value: string, field: string): string {
     throw new InvalidCompanyIdentityError(field, `au plus ${TEXT_MAX_LENGTH} caractères`);
   }
   return value;
+}
+
+/**
+ * La saisie déplace-t-elle l'adresse du détenteur hors de son compte ?
+ * L'adresse du contact est déjà normalisée par `EmailAddress` ; celle du compte
+ * l'est ici, pour ne pas refuser une casse ou un blanc.
+ */
+function movesHolderEmail(contact: CompanyContact, holderAccountEmail: string | null): boolean {
+  return (
+    holderAccountEmail !== null && contact.email.value !== holderAccountEmail.trim().toLowerCase()
+  );
 }

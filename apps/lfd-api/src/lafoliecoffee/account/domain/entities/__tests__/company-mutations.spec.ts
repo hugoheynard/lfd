@@ -79,6 +79,7 @@ describe("Company — reconstitution + mutations souples", () => {
     const company = reconstituted();
     company.changePrimaryContact(
       ContactDetails.create({ ...CONTACT, firstName: "Léa", email: "lea@pqmarais.fr" }),
+      null,
     );
     expect(company.toPersistence().contact).toMatchObject({
       firstName: "Léa",
