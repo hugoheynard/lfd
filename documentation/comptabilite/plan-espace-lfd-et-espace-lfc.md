@@ -1,0 +1,282 @@
+# Plan — deux espaces au back-office : Finance (la société), et La Folie Coffee
+
+> 📝 **Plan, rien n'est bâti** (2026-12-10). Demandé par Hugo le 2026-12-10 :
+> un sélecteur en tête du menu principal entre un « vrai » espace comptabilité
+> de la société et l'espace de l'application La Folie Coffee. Contredit par
+> `vitruve` le 2026-12-10 : deux bloquants et quatre sérieux, tous repris
+> ci-dessous (§ 3).
+
+## Partie 1 — l'idée, simplement
+
+Aujourd'hui le back-office est **une seule application** : tout ce qu'on voit
+est « La Folie Coffee », y compris la comptabilité. Or une partie de la
+comptabilité n'appartient pas à La Folie Coffee : **la société** (ses entités
+juridiques, sa suite de factures, son compte en banque) restera la même le jour
+où une autre application vendra.
+
+On coupe donc le back-office en **deux espaces**, choisis par un sélecteur en
+haut du menu :
+
+```mermaid
+flowchart TB
+  S{{"Sélecteur en tête du menu"}}
+  S -->|"La Folie Coffee"| LFC
+  S -->|"Finance — la société"| FIN
+
+  subgraph LFC["Espace La Folie Coffee (le menu d'aujourd'hui)"]
+    direction TB
+    C1["Commercial · Commandes · Reliquats"]
+    C2["Production · Livraison · Colisage · Comptoir"]
+    C3["Catalogue · Gestion boutique · Réglages"]
+    C4["Comptabilité LFC<br/>prélèvement, virements en retard,<br/>pointage, surtaxe, dossier de facturation"]
+  end
+
+  subgraph FIN["Espace Finance (neuf)"]
+    direction TB
+    D1["Entités juridiques<br/>identité, logo, compte créancier"]
+    D2["Factures et avoirs<br/>récap, téléchargement, export VE3, Chorus Pro"]
+    D3["Encaissement<br/>liens de paiement et leur essai"]
+    D4["Admin<br/>staff, rôles, journal"]
+  end
+```
+
+Trois règles simples :
+
+1. **Le critère de tri** : une vue va dans Finance si elle aurait le **même sens
+   pour une autre application qui vend**. Une facture oui ; le blocage du
+   prélèvement d'un client au crédit mensuel LFC non. ⚠️ Le prélèvement
+   lui-même passerait le critère, mais sa mécanique vit encore dans le commerce
+   (`lafoliecoffee/accounting`) : il reste LFC **tant que son code y reste**, et
+   rejoindra Finance avec lui. Le critère dit où va une vue ; le code dit quand.
+2. **Les vues de la société prennent une adresse `/finance/…`**, et l'ancienne
+   adresse `/comptabilite/…` redirige pour toujours : un lien déjà parti (une
+   notification de la cloche, un favori) continue de marcher. Le sélecteur se
+   règle tout seul d'après l'adresse ouverte.
+3. **Qui n'a accès qu'à un côté ne voit pas de sélecteur.** Le commercial ne
+   quitte jamais La Folie Coffee ; la comptable vit surtout dans Finance.
+
+### Ce que la vérification a appris (et qui limite le premier pas)
+
+Le front range bien les vues ; **le backend, lui, ne les sert pas encore depuis
+les blocs transverses**. Sur les routes `admin/accounting/*` relevées le
+2026-12-10, la grande majorité est servie par `lafoliecoffee/accounting` — y
+compris le récap des factures, l'export VE3 et sept contrôleurs montés sous
+`admin/accounting/legal-entities`. Seuls l'identité, le logo, le compte
+créancier, l'émetteur, le téléchargement des pièces, Chorus et l'essai de lien
+de paiement viennent de `legal-entities`, `invoicing` ou `payment`.
+
+```mermaid
+flowchart LR
+  subgraph Front["Back-office : espace visé"]
+    FL["Espace Finance"]
+    FC["Espace LFC"]
+  end
+  subgraph Back["API : bloc qui sert la route aujourd'hui"]
+    T["legal-entities · invoicing · payment<br/>(transverses)"]
+    A["lafoliecoffee/accounting<br/>(application)"]
+  end
+  FL -->|"identité, créancier, pièces, Chorus"| T
+  FL -.->|"récap factures, export VE3<br/>à convertir plus tard"| A
+  FC --> A
+```
+
+**Conséquence assumée** : ce chantier est un **rangement d'écrans**, pas un
+déménagement de code. Une vue Finance peut, un temps, lire une route servie par le
+commerce (flèche pointillée) ; la conversion de ces routes vers `invoicing` est
+le point ouvert « conversion invoicing sur ordre », hors de ce plan. Le
+rangement ne la précipite pas, et ne la bloque pas.
+
+## Partie 2 — technique, vérifiée dans le code
+
+### 2.1 L'existant (ouvert le 2026-12-10)
+
+- Le menu principal est **écrit à la main** dans
+  `apps/lfd-backoffice-frontend/src/app/app.html` (`fold-menu railPrimary`,
+  une entrée `fold-menu-item` par destination, la marque `rail-brand` dans le
+  créneau `header`), et **une deuxième fois** dans les tuiles
+  `fold-nav-launcher` du mobile (dette connue, CLAUDE.md du back-office).
+- Les vues des espaces sont des **tables** dans
+  `shared/workspace-rail/workspaces.ts` (`WORKSPACES`, `COMPTABILITE_VIEWS`,
+  `ADMIN_VIEWS`…), lues par le rail secondaire et le lanceur mobile.
+- L'espace Comptabilité : `comptabilite/comptabilite.routes.ts`, garde
+  `b2b_accounting:read` à l'entrée ; quinze entrées dans `COMPTABILITE_VIEWS`,
+  davantage de routes (fiches, redirections).
+- fold-ng offre `fold-view-toggle` (choix unique segmenté) ; reste à vérifier
+  son rendu dans le rail **replié** du `fold-menu`.
+
+### 2.2 Le tri vue par vue
+
+Bloc = celui qui sert la route principale de la vue aujourd'hui.
+
+| Vue (`/comptabilite/…`)                                  | Bloc qui la sert                                                      | Espace                  | Note                                                                                                                             |
+| -------------------------------------------------------- | --------------------------------------------------------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `entites-juridiques` (liste)                             | `lafoliecoffee/accounting` (`admin-legal-entities`)                   | **Finance**             | liste et déclaration ; à convertir vers `legal-entities` plus tard                                                               |
+| `entites-juridiques/:id` (fiche)                         | mixte                                                                 | **coupée en deux**      | voir § 2.3                                                                                                                       |
+| `recap-des-factures`, `factures/:id`                     | `lafoliecoffee/accounting` + `invoicing` (téléchargement)             | **Finance**             | une seule suite par société                                                                                                      |
+| export VE3 (bouton du récap)                             | `lafoliecoffee/accounting` (`admin-ledger-export`)                    | **Finance**             | suit le récap                                                                                                                    |
+| `chorus-pro`                                             | `invoicing/transmission`                                              | **Finance**             |                                                                                                                                  |
+| `liens-de-paiement`                                      | `lafoliecoffee/payments`, `lafoliecoffee/orders`                      | **Finance**             | décidé par Hugo le 2026-12-10 (Q4) : un lien recevra une destination au choix ; servi par le commerce tant que ce n'est pas bâti |
+| `lien-de-paiement-d-essai`                               | `payment/link/test`                                                   | **Finance**             | essai du moyen, sans commande                                                                                                    |
+| `prelevement-d-essai`, `nos-etablissements`              | `lafoliecoffee/accounting` (`collection-tests`, `own-establishments`) | **LFC**                 | le prélèvement vit dans le commerce tant que sa mécanique n'est pas sortie (CLAUDE.md, `payment`)                                |
+| `procedure-de-prelevement` (+ `:id`, `entite/:entityId`) | `lafoliecoffee/accounting`                                            | **LFC**                 |                                                                                                                                  |
+| `blocages-prelevement`                                   | `lafoliecoffee/account`                                               | **LFC**                 | crédit mensuel des clients                                                                                                       |
+| `virements-en-retard`                                    | `lafoliecoffee/accounting` (`transfer-invoices/unpaid`)               | **LFC**                 | conditions de paiement LFC                                                                                                       |
+| `pointage`, `pointage/restaurants`, `rattrapages`        | `lafoliecoffee/accounting/adjustments`                                | **LFC**                 |                                                                                                                                  |
+| `surtaxe-de-retard`                                      | commerce (`b2b_late_fee`)                                             | **LFC**                 |                                                                                                                                  |
+| `dossier-de-facturation`, `arretes-de-facturation/:id`   | `lafoliecoffee/accounting`                                            | **LFC**                 | bons, retraits, livraisons LFC                                                                                                   |
+| `planche-des-documents`                                  | sept blocs (`admin/document-specimens`)                               | **LFC**                 | bons LFC surtout ; la facture Factur-X y figure aussi                                                                            |
+| `tableau-de-bord`                                        | `lafoliecoffee/accounting`                                            | **LFC**, puis à scinder | un tableau de bord Finance naîtra avec l'espace, sur des lectures déjà publiées                                                  |
+| Réglages › facturation automatique                       | `lafoliecoffee/accounting` (`monthly-invoices/autopilot`)             | **LFC**                 | reste dans Réglages                                                                                                              |
+| Admin (staff, rôles, journal…)                           | `staff`                                                               | **Finance**             | le personnel est celui de la société — décidé par Hugo le 2026-12-10 (Q2) ; adresses `/admin/…` inchangées                       |
+
+### 2.3 La fiche d'une entité, coupée en deux
+
+⚠️ **La fiche se charge aujourd'hui par une seule route du commerce**
+(`detail/legal-entity-detail-page.ts:177`, `this.api.one(id)` →
+`lafoliecoffee/accounting`, `admin-legal-entities`), et cet objet nourrit
+toutes les cartes ; déclarer, corriger et archiver passent par la même. Couper
+l'écran sans couper ce chargement laisserait la fiche Finance dépendre du commerce
+pour s'afficher. D'où **L3a** : `legal-entities` publie la lecture de la fiche
+(identité, statut, archivage) et ses gestes, servis par lui ; **L3b** seulement
+coupe l'écran. Tant que L3a n'est pas bâti, la fiche reste entière, sous
+`/finance/…`, avec ses cartes LFC.
+
+Sur `entites-juridiques/:id`, deux familles de routes cohabitent :
+
+- **la société** — identité, logo, compte créancier et sa revue, émetteur de
+  factures, conditions imprimées de la facture (`invoice-terms-card`)
+  (`legal-entities/entity`, `legal-entities/creditor`, `invoicing/issuer`)
+  → **fiche Finance** ;
+- **le prélèvement LFC sur ce créancier** — défauts du mandat, schéma,
+  pré-notification, calendrier, plafonds de la banque, prélèvement automatique,
+  exports RIB et mandats, modes de facturation, moyens des payeurs
+  , virements reçus et échéance du virement (`transfer-due-card`, route
+  `…/bank-transfers`) (`lafoliecoffee/accounting`) → **onglet de la Comptabilité LFC**, ouvert par
+  entité (`/comptabilite/procedure-de-prelevement/entite/:entityId` existe
+  déjà comme porte d'entrée par entité).
+
+La fiche Finance porte un lien « Prélèvement La Folie Coffee sur cette entité »
+quand l'utilisateur a le droit ; la fiche LFC rappelle l'entité par son nom et
+renvoie à la fiche Finance.
+
+### 2.4 Le sélecteur
+
+```mermaid
+sequenceDiagram
+  participant U as Staff
+  participant R as Routeur
+  participant S as AppSpaceStore
+  participant M as Menu principal
+  U->>R: ouvre /comptabilite/entites-juridiques/E1 (notification de la cloche)
+  R->>R: redirige vers /finance/entites-juridiques/E1
+  R->>S: l'URL appartient à l'espace Finance
+  S->>M: affiche les entrées de Finance
+  U->>S: choisit La Folie Coffee
+  S->>R: navigue vers l'atterrissage LFC
+  S->>M: affiche les entrées de LFC
+```
+
+- **L'espace actif se déduit de l'URL**, jamais d'un état mémorisé : une table
+  `APP_SPACES` dit, pour chaque espace, ses préfixes d'URL et ses entrées de
+  menu. La préférence enregistrée ne sert qu'à l'atterrissage sur `/`.
+- **Les droits ne se recopient pas.** Une entrée de `APP_SPACES` porte le
+  `needs` de la vue qu'elle ouvre — le même que le `permissionGuard` de sa
+  route, comme `WorkspaceView` le fait déjà — et un spec vérifie que chaque
+  entrée et sa route disent le même droit. Un espace n'apparaît au sélecteur
+  que si l'une de ses entrées est ouverte : quelqu'un qui n'a que l'Admin ne
+  voit pas l'espace Finance.
+- **Une seule table pour le rail ET le lanceur mobile.** Décrire le menu par une
+  table, comme `WORKSPACES`, solde au passage la dette « deux arbres de
+  navigation » pour ce qui bouge ici.
+- **Emplacement : le créneau `header` du menu principal**, à la place de la
+  marque (`app.html`, `<a header class="rail-brand">`) — décidé avec Hugo le
+  2026-12-10. La marque **devient** le sélecteur : sa pastille dit l'espace
+  ouvert (« LFC », « FIN »), le nom de l'espace la suit quand le menu est
+  déployé, et un clic ouvre un `fold-dropdown` qui liste les espaces ouverts à
+  l'utilisateur. Replié, il ne reste que la pastille : le sélecteur tient dans
+  la largeur du rail, ce qu'un `fold-view-toggle` à deux segments ne ferait pas
+  — et un troisième espace n'ajoute qu'une ligne au menu déroulant.
+- **Le retour à l'accueil** que portait la marque passe dans le menu déroulant
+  (chaque espace y mène à son atterrissage).
+- **Mobile** : le même sélecteur en tête du lanceur `fold-nav-launcher`.
+- Si `fold-dropdown` ne sait pas s'ancrer dans le créneau `header` d'un rail
+  replié, c'est un chantier fold d'abord (`fold-local`), L0.
+- **Visibilité** : le sélecteur ne s'affiche que si l'utilisateur ouvre au moins
+  une entrée de chaque espace.
+
+### 2.5 Adresses (en release : rien ne casse)
+
+- L'espace Finance prend le préfixe **`/finance/…`** : `/finance/entites-juridiques`,
+  `/finance/factures`, `/finance/chorus-pro`, `/finance/lien-de-paiement-d-essai`.
+- Chaque ancienne adresse `/comptabilite/<vue Finance>` **redirige**, sur le modèle
+  de `legacyAdjustmentsRedirect`. Les liens déjà partis par e-mail (factures,
+  avis) continuent de marcher.
+- Les vues LFC gardent `/comptabilite/…` : rien ne bouge pour elles.
+- **Aucune route d'API ne change.** Deux constantes de l'API, en revanche,
+  écrivent une adresse du back-office dans une notification persistée, et
+  passent à `/finance/…` dans L2 (les notifications déjà écrites passent par la
+  redirection) :
+  `legal-entities/creditor/application/handlers/ring-creditor-account-review.handler.ts`
+  et `payment/link/test/domain/pay-link-test-subject.ts`. Aucune adresse du
+  back-office n'a été trouvée dans `mail/templates/` (2026-12-10).
+
+### 2.6 Les droits
+
+- Aujourd'hui tout est sous `b2b_accounting:read`, plus `b2b_accounting_adjustments`,
+  `collection_test`, `pay_link_test` et `b2b_late_fee`.
+- **Une ressource `company_finance`** (décidé par Hugo le 2026-12-10, Q3),
+  ajoutée à `StaffResource` par une migration additive, **accordée à l'écran**
+  (`/admin/staff-roles`), jamais par la migration. Trois déploiements :
+  1. **étendre** — la ressource existe ; les routes des vues Finance acceptent
+     `company_finance` **ou** leur droit actuel ;
+  2. **basculer** — Hugo accorde `company_finance` aux rôles à l'écran ; les
+     gardes du front lisent `company_finance` ;
+  3. **resserrer** — les routes n'acceptent plus que `company_finance`.
+- Les droits propres restent : `pay_link_test` sur l'essai, `staff_access` et
+  consorts sur l'Admin. `company_finance` ouvre l'espace, il ne remplace pas
+  les murs plus étroits.
+- Le sélecteur et les redirections, eux, ne changent pas qui voit quoi.
+
+### 2.7 Lots
+
+| Lot | Contenu                                                                                                                       | Rayon                                                                                       |
+| --- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| L0  | fold : `fold-dropdown` ancré dans le `header` d'un `fold-menu` replié ; sinon créneau fold                                    | fold-ng                                                                                     |
+| L1  | `APP_SPACES` + `AppSpaceStore` (espace déduit de l'URL), menu et lanceur lus de la table                                      | `app.html` entier (~1 500 lignes de gabarit, rail et lanceur), `shared/` — le plus gros lot |
+| L2  | espace Finance : routes `/finance/…`, `FINANCE_VIEWS`, redirections permanentes, les deux constantes de notification de l'API | `comptabilite/`, routes, 2 fichiers API                                                     |
+| L3a | `legal-entities` publie la lecture et les gestes de la fiche                                                                  | API `legal-entities`                                                                        |
+| L3b | fiche entité coupée en deux (§ 2.3)                                                                                           | `entites-juridiques/`                                                                       |
+| L4  | tableau de bord Finance (factures du mois, Chorus en attente, comptes créanciers à revoir)                                    | neuf                                                                                        |
+| L5  | ressource `company_finance` en trois déploiements (§ 2.6) — `vitruve` à nouveau avant de bâtir                                | API + migration + écrans                                                                    |
+
+Tests : un spec par composant neuf ; un spec de la table (chaque préfixe
+d'URL appartient à un seul espace, chaque ancienne adresse a sa redirection) ;
+les e2e existants des écrans déplacés restent verts sans modification.
+
+### 2.8 Décisions de Hugo (2026-12-10)
+
+- **Q1 — le nom** : **Finance**. Préfixe d'adresse `/finance/…`.
+- **Q2 — l'Admin** (staff, rôles, journal) **passe dans Finance** : le
+  personnel appartient à la société, pas à l'application. Ses adresses
+  `/admin/…` restent ; seul le menu les range sous Finance.
+- **Q3 — un droit propre** : **`company_finance`** (§ 2.6, L5).
+- **Q4 — les liens de paiement** : **Finance**, puisqu'un lien recevra une
+  destination au choix. La destination n'est pas bâtie : la vue déménage,
+  ses routes restent servies par le commerce jusque-là.
+- **Q5 — le Catalogue** : **La Folie Coffee** pour le moment, seule application
+  qui a un catalogue.
+
+## 3. Objections de `vitruve` (2026-12-10) et leur sort
+
+| Objection                                                                                              | Sort                                                                                                                               |
+| ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| BLOQUANT — le plan disait « les adresses ne bougent pas » et les déplaçait sous `/finance/…`           | tranché : elles bougent, l'ancienne redirige pour toujours (règle 2, § 2.5)                                                        |
+| BLOQUANT — la fiche entité se charge par une seule route du commerce                                   | L3 coupé en L3a (lecture publiée par `legal-entities`) puis L3b (écran) ; cartes `invoice-terms` et `transfer-due` rangées (§ 2.3) |
+| SÉRIEUX — les liens réellement partis sont des notifications de la cloche, écrites par l'API           | les deux constantes passent à `/finance/…` dans L2 ; la mention d'un e-mail de facture est retirée                                 |
+| SÉRIEUX — un staff qui n'a que l'Admin verrait un sélecteur vers des 403                               | `APP_SPACES` porte le droit de chaque route, vérifié par spec ; un espace sans entrée ouverte n'apparaît pas (§ 2.4)               |
+| SÉRIEUX — l'essai de lien en Finance, l'essai de prélèvement en LFC : tri par bloc, pas par le critère | assumé et écrit : le critère dit où, le code dit quand (règle 1)                                                                   |
+| SÉRIEUX — L1 sous-estimé                                                                               | rayon corrigé (§ 2.7)                                                                                                              |
+| MINEUR — « quinze vues »                                                                               | précisé : quinze entrées de menu, davantage de routes                                                                              |
+
+Non vérifié : l'ancrage de `fold-dropdown` dans le rail replié (L0), les e2e
+front qui naviguent vers `/comptabilite/…`, et qui sert `mandate-settings`.
