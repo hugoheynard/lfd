@@ -1,6 +1,7 @@
 # Plan — l'activation automatique des sites portés par leur principal
 
-> 📐 Doc-first, 2026-12-10. Demandé par Hugo à partir de deux commandes réelles
+> 🟦 Bâti sur dev le 2026-12-10 (lots 1 à 4), non déployé. Reste : l'historique
+> commercial de la fiche (voir § 2.8). Plan d'origine : 2026-12-10. Demandé par Hugo à partir de deux commandes réelles
 > (ORD-424, ORD-459). Rien n'est bâti.
 
 ## Partie 1 — l'explication simple
@@ -237,3 +238,19 @@ pour le champ `mode`, et l'union `CompanyStatus` servie à la boutique.
 4. **Boutique** : `settlesOnAccount` et le message au panier.
 
 Les lots 1, 2 et 4 ferment le cas réel ; 3 le rend lisible.
+
+**Écarts du bâti (2026-12-10).**
+
+- Le formulaire de création d'un site n'a pas de champ de contact : un site
+  neuf n'est jamais joignable, et le déclencheur de création ne s'allume pas
+  seul. Le cas réel se ferme au contact que l'équipe saisit ensuite.
+- La règle « peut régler au compte » (`accountStanding`, `settlingStatusOf`,
+  `creditStandingOf`) vit dans `src/lafoliecoffee/shared/account-settlement/`,
+  lue par `orders` et par la fiche servie à la boutique : une seule règle, et
+  `account` n'importe pas `orders`.
+- `tryActivate(siteId, by: StaffTrace)` : l'auteur suffit, la cause est dans
+  le fait.
+- **Reste** : l'historique commercial de la fiche
+  (`customer-timeline/timeline-nodes.ts`) dit encore « Compte activé » sans
+  « automatiquement » : `CustomerTimelineEntry` ne porte pas la charge du
+  fait, il faut un champ de contrat. Le journal, lui, le dit.

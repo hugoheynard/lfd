@@ -124,6 +124,20 @@ describe('la déclaration et l’activation d’un client', () => {
     );
   });
 
+  it('dit qu’un site porté a été activé automatiquement, et par quel principal', () => {
+    const activated = company('company.activated', {
+      subjectLabel: CAFE,
+      activatedAt: '2026-09-19T08:00:00.000Z',
+      mode: 'carried',
+      carriedBy: { id: 'c_principal', name: 'Hôtels Alpins' },
+    });
+
+    expect(sentence(activated)).toBe(
+      'Colette Martin a activé automatiquement le compte du client « Café des Halles », porté par Hôtels Alpins',
+    );
+    expect(labels(activated)).toEqual(['Activé le']);
+  });
+
   it('dit la date de délivrance de l’extrait certifié, quand le fait la porte', () => {
     expect(
       sentence(

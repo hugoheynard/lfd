@@ -423,6 +423,28 @@ const directDebitBlocked: Phrase = (fact) => {
   );
 };
 
+/**
+ * « … a activé le compte du client « X » » — ou, pour un site porté par son
+ * principal actif, « … a activé automatiquement le compte du client « X »,
+ * porté par « Y » » : le geste de l'équipe a rendu l'activation possible, il ne
+ * l'a pas cliquée. Une charge sans `mode` est une activation manuelle.
+ */
+const companyActivated: Phrase = (fact) => {
+  const carrier = fact.payload['mode'] === 'carried' ? nameOf(fact.payload['carriedBy']) : null;
+  return carrier === null
+    ? byActor(fact, [text('a activé le compte '), ...client(fact, 'of')], ['subjectLabel', 'mode'])
+    : byActor(
+        fact,
+        [
+          text('a activé automatiquement le compte '),
+          ...client(fact, 'of'),
+          text(', porté par '),
+          name(carrier),
+        ],
+        ['subjectLabel', 'mode', 'carriedBy'],
+      );
+};
+
 /** « … a enregistré l'adresse de facturation du client « X », à Paris (75011) ». */
 const billingAddressSaved: Phrase = (fact) => {
   const place = placeOf(fact.payload);
@@ -990,7 +1012,7 @@ export const ACCOUNTS_PHRASES = {
       ],
       ['subjectLabel', 'step'],
     ),
-  'company.activated': onClient('a activé le compte ', 'of'),
+  'company.activated': companyActivated,
   'company.kbis_certified': kbisCertified,
   'company.kbis_revoked': kbisRevoked,
   'company.kbis_uploaded': kbisUploaded,

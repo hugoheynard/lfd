@@ -57,6 +57,15 @@ export class ActivationAside {
    * (`[activationChoice]`) au-dessus du bouton, qui attend qu'il soit fait.
    */
   readonly modeMissing = input(false);
+  /**
+   * Le principal qui **porte** ce site (son nom d'usage) — vide hors site. Il
+   * nomme le porteur d'une activation automatique et d'un site porté en attente.
+   */
+  readonly carrier = input('');
+  /** Le serveur dit le site porté par un principal actif (`gate.carried`). */
+  readonly carried = input(false);
+  /** Le numéro de téléphone fait-il partie de ce qui bloque ? */
+  readonly phoneMissing = input(false);
 
   readonly activate = output<void>();
   readonly reactivate = output<void>();
@@ -80,6 +89,21 @@ export class ActivationAside {
   });
 
   /**
+   * « Porté par Hôtels Alpins : il ne manque qu'un clic pour l'activer » — un
+   * site porté en attente n'a rien d'autre à fournir qu'un numéro, et le dire
+   * évite de chercher une pièce qui n'existe pas. Vide hors de ce cas.
+   */
+  protected readonly carriedHint = computed(() => {
+    if (!this.pending() || !this.carried()) {
+      return '';
+    }
+    const who = this.carrier() === '' ? 'Porté par son principal' : `Porté par ${this.carrier()}`;
+    return this.phoneMissing()
+      ? `${who} : il ne manque qu'un numéro de téléphone pour l'activer.`
+      : `${who} : il ne manque qu'un clic pour l'activer.`;
+  });
+
+  /**
    * « Ouvert par Camille Rousseau (commercial), le 12/08/2026 » — ou la date
    * seule, ou rien.
    *
@@ -94,6 +118,9 @@ export class ActivationAside {
     }
     const date = new Date(trace.at).toLocaleDateString('fr-FR');
     const name = trace.by?.name ?? '';
+    if (trace.mode === 'carried') {
+      return carriedLabel(date, this.carrier(), name);
+    }
     if (name === '') {
       return `Ouvert le ${date}.`;
     }
@@ -101,4 +128,14 @@ export class ActivationAside {
     const who = role === '' ? name : `${name} (${role})`;
     return `Ouvert par ${who}, le ${date}.`;
   });
+}
+
+/**
+ * « Activé automatiquement le 12/08/2026 — porté par Hôtels Alpins (geste de
+ * Camille Rousseau). » Ce qui manque se tait plutôt que de s'inventer.
+ */
+function carriedLabel(date: string, carrier: string, author: string): string {
+  const by = carrier === '' ? '' : ` — porté par ${carrier}`;
+  const gesture = author === '' ? '' : ` (geste de ${author})`;
+  return `Activé automatiquement le ${date}${by}${gesture}.`;
 }

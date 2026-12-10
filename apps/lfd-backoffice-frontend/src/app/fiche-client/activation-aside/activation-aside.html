@@ -32,6 +32,9 @@
       Activer le compte
     </button>
 
+    @if (carriedHint(); as hint) {
+      <p class="why" data-activation-carried>{{ hint }}</p>
+    }
     <!-- Un bouton grisé muet est une impasse : on ne sait pas quoi corriger. -->
     @if (blockedReason(); as reason) {
       <p class="why">{{ reason }}</p>

@@ -19,6 +19,9 @@ function render(options: {
   readonly remaining?: number;
   readonly activation?: ActivationTrace | null;
   readonly modeMissing?: boolean;
+  readonly carrier?: string;
+  readonly carried?: boolean;
+  readonly phoneMissing?: boolean;
 }): Rendered {
   const fixture = TestBed.createComponent(ActivationAside);
   fixture.componentRef.setInput('status', options.status);
@@ -27,6 +30,9 @@ function render(options: {
   fixture.componentRef.setInput('remaining', options.remaining ?? 0);
   fixture.componentRef.setInput('activation', options.activation ?? null);
   fixture.componentRef.setInput('modeMissing', options.modeMissing ?? false);
+  fixture.componentRef.setInput('carrier', options.carrier ?? '');
+  fixture.componentRef.setInput('carried', options.carried ?? false);
+  fixture.componentRef.setInput('phoneMissing', options.phoneMissing ?? false);
   const activations: number[] = [];
   const reactivations: number[] = [];
   fixture.componentInstance.activate.subscribe(() => activations.push(1));
@@ -104,6 +110,47 @@ describe('rail Activation du compte', () => {
     });
 
     expect(host.textContent).toContain('Ouvert par Camille Rousseau (commercial), le 12/08/2026');
+  });
+
+  it('dit une activation automatique, son porteur et le geste qui l’a permise', () => {
+    const { host } = render({
+      status: 'active',
+      carrier: 'Hôtels Alpins',
+      activation: {
+        at: '2026-08-12T09:00:00.000Z',
+        by: { name: 'Camille Rousseau', role: 'commercial' },
+        mode: 'carried',
+      },
+    });
+    expect(host.querySelector('.trace')?.textContent?.trim()).toBe(
+      'Activé automatiquement le 12/08/2026 — porté par Hôtels Alpins (geste de Camille Rousseau).',
+    );
+  });
+
+  it('dit qu’un site porté en attente n’attend que son téléphone', () => {
+    const { host, button } = render({
+      status: 'pending',
+      carrier: 'Hôtels Alpins',
+      carried: true,
+      phoneMissing: true,
+      blockedReason: 'Il manque un numéro de téléphone.',
+    });
+    expect(button.textContent).toContain('Activer');
+    expect(host.querySelector('[data-activation-carried]')?.textContent?.trim()).toBe(
+      "Porté par Hôtels Alpins : il ne manque qu'un numéro de téléphone pour l'activer.",
+    );
+  });
+
+  it('dit qu’un site porté complet n’attend qu’un clic', () => {
+    const { host } = render({
+      status: 'pending',
+      canActivate: true,
+      carrier: 'Hôtels Alpins',
+      carried: true,
+    });
+    expect(host.querySelector('[data-activation-carried]')?.textContent?.trim()).toBe(
+      "Porté par Hôtels Alpins : il ne manque qu'un clic pour l'activer.",
+    );
   });
 
   it("se contente de la date quand l'annuaire ne connaissait pas l'agent", () => {
