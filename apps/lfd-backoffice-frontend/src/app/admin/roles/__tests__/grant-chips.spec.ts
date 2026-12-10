@@ -160,8 +160,10 @@ describe('grantGroups', () => {
    * 88 le 2026-12-04 : `invoicing_v1_conversion`, la conversion des factures v1,
    * puis 87 le même jour : elle est faite, la ressource est retirée
    * (comptabilite/facturation/le-bloc-invoicing.md, § 9.1).
+   * 88 le 2026-12-10 : `company_finance`, l'espace Finance de la société
+   * (comptabilite/plan-espace-lfd-et-espace-lfc.md, § 2.10).
    */
   it('compte les domaines du catalogue', () => {
-    expect(RESOURCE_COUNT).toBe(87);
+    expect(RESOURCE_COUNT).toBe(88);
   });
 });
