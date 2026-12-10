@@ -29,8 +29,8 @@ export const financeRoutes: Routes = [
           ),
       },
       {
-        // La fiche reste entière tant que `legal-entities` ne sert pas sa
-        // lecture (L3a) : ses cartes du prélèvement LFC y sont encore.
+        // La société seule, lue chez `legal-entities` ; son prélèvement LFC
+        // est sous `/comptabilite/entites/:id/prelevement`.
         path: 'entites-juridiques/:id',
         title: 'Entité juridique — LFC B2B admin',
         loadComponent: () =>

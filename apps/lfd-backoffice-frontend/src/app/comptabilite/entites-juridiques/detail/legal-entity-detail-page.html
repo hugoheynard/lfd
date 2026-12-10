@@ -32,14 +32,20 @@
   }
 
   @if (entity(); as entity) {
-    <!-- Le mandat d'exemple : ses deux gestes et leur règle vivent dans leur
-         composant ; un échec revient ici, dans le même callout que les autres. -->
-    <app-sample-mandate-actions
-      pageActions
-      [entity]="entity"
-      [busy]="busy()"
-      (failed)="error.set($event)"
-    />
+    <!-- Ce que La Folie Coffee règle sur cette entité vit sur sa propre fiche,
+         sous le mur de la Comptabilité LFC : le lien ne s'offre qu'à qui le
+         franchit. -->
+    @if (canSeeCollection()) {
+      <a
+        foldButton
+        pageActions
+        emphasis="outline"
+        [routerLink]="['/comptabilite/entites', entity.id, 'prelevement']"
+        data-collection-link
+      >
+        Prélèvement La Folie Coffee sur cette entité
+      </a>
+    }
   }
 
   @if (error(); as message) {
@@ -155,79 +161,6 @@
     <fold-card>
       <app-creditor-account-card [entity]="entity" [busy]="busy()" (saved)="runSaved($event)" />
     </fold-card>
-
-    <!-- Après le compte créancier : on sait QUI encaisse et sur quel compte,
-         on décide maintenant de quoi aura l'air le papier qu'on fait signer. -->
-    <fold-card>
-      <app-mandate-settings-card [entity]="entity" [busy]="busy()" (saved)="runSaved($event)" />
-    </fold-card>
-
-    <!-- Les dates des modes AVANT le prélèvement : ce sont elles qui posent
-         les clôtures que le calendrier de prélèvement compte ensuite (plan
-         `plan-rythme-de-facturation.md`, §16). -->
-    <fold-card>
-      <app-billing-modes-card [entity]="entity" [busy]="busy()" (saved)="runSaved($event)" />
-    </fold-card>
-
-    <!-- Le délai de notification vit DANS cette carte depuis le 2026-10-24 :
-         un seul nombre de jours fixe l'avis et l'échéance. -->
-    <fold-card>
-      <app-collection-settings-card [entity]="entity" [busy]="busy()" (saved)="runSaved($event)" />
-    </fold-card>
-
-    <!-- Le virement après le prélèvement : son échéance se compte depuis
-         l'émission, pas depuis la clôture. -->
-    <fold-card>
-      <app-transfer-due-card [entity]="entity" [busy]="busy()" (saved)="runSaved($event)" />
-    </fold-card>
-
-    <!-- Après le prélèvement : ce que chaque FACTURE de l'entité imprimera sur
-         le paiement — pénalités, indemnité, escompte (plan
-         `facture-emise.md`). Les saisies d'encaissement
-         restent au-dessus, dans l'ordre où on les règle. -->
-    <fold-card>
-      <app-invoice-terms-card [entity]="entity" [busy]="busy()" (saved)="runSaved($event)" />
-    </fold-card>
-
-    <!-- Le préfixe de numéro des factures (plan `plan-zero-faille.md`, lot
-         ZA) : sans lui l'entité n'émet pas, et il se fige à la première
-         pièce. Juste après les mentions : tous deux s'impriment sur la facture. -->
-    <fold-card>
-      <app-invoice-prefix-card [entity]="entity" [busy]="busy()" (saved)="runSaved($event)" />
-    </fold-card>
-
-    <!-- Les comptes et les mandats à porter à la banque : un RENVOI, plus
-         deux cartes (décision du 2026-10-24). Leurs gestes vivent dans les
-         onglets 1 et 2 de la procédure de prélèvement ; les montrer aussi ici
-         faisait deux endroits pour le même fichier. Les nombres sont ceux du
-         serveur. -->
-    @if (bankPendingFailed()) {
-      <fold-callout appearance="inset" variant="alert">
-        Comptes et mandats à la banque&nbsp;: lecture impossible.
-      </fold-callout>
-    } @else if (bankPending(); as pending) {
-      @if (pending.accounts + pending.mandates > 0) {
-        <fold-callout appearance="inset" variant="neutral">
-          Comptes et mandats à la banque&nbsp;: {{ pending.accounts }} compte(s) et
-          {{ pending.mandates }} mandat(s) à exporter.
-          <a
-            foldButton
-            actions
-            emphasis="outline"
-            size="sm"
-            [routerLink]="['/comptabilite/procedure-de-prelevement/entite', entity.id]"
-            [queryParams]="{ onglet: pending.accounts > 0 ? 'comptes' : 'mandats' }"
-            data-bank-pending-link
-          >
-            Ouvrir la procédure
-          </a>
-        </fold-callout>
-      } @else {
-        <fold-callout appearance="inset" variant="neutral">
-          Comptes et mandats à la banque&nbsp;: à jour.
-        </fold-callout>
-      }
-    }
 
     <!-- 🔴 La ZONE DE DANGER de cette fiche, et elle se voit AVANT le clic :
          `fold-danger-zone` pose un cadre d'alerte et son propre titre, ce qui

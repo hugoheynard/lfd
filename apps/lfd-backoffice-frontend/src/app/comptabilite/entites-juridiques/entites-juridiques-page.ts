@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import type { DeclareLegalEntityPayload, LegalEntityView } from '@lfd/contracts';
+import type { DeclareLegalEntityPayload, LegalEntityRecordView } from '@lfd/contracts';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,
@@ -19,6 +19,7 @@ import {
 import { httpErrorMessage } from '@lfd/endpoints';
 
 import { LegalEntitiesService } from '../legal-entities.service';
+import { LegalEntityRecordsService } from '../legal-entity-records.service';
 import { legalEntityStateLabel, legalEntityStateVariant } from '../legal-entity-state';
 import { DeclarePanel } from './declare-panel/declare-panel';
 import { GestureIntents } from '../../shared/gesture-intents';
@@ -65,13 +66,14 @@ import { GestureIntents } from '../../shared/gesture-intents';
 })
 export class EntitesJuridiquesPage {
   private readonly api = inject(LegalEntitiesService);
+  private readonly records = inject(LegalEntityRecordsService);
   /** Une déclaration par intention : un réessai après une coupure rend la même entité. */
   private readonly declareIntents = new GestureIntents();
   private readonly router = inject(Router);
   private readonly panels = inject(FoldPanelHostService);
   private readonly toasts = inject(FoldToastService);
 
-  protected readonly entities = signal<readonly LegalEntityView[]>([]);
+  protected readonly entities = signal<readonly LegalEntityRecordView[]>([]);
   protected readonly loading = signal(true);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -85,10 +87,10 @@ export class EntitesJuridiquesPage {
     { key: 'account', label: 'Compte' },
   ];
 
-  protected readonly rowKey = (entity: LegalEntityView): string => entity.id;
+  protected readonly rowKey = (entity: LegalEntityRecordView): string => entity.id;
 
   /** La ligne entière ouvre la fiche — le nom n'est plus une cible à viser. */
-  protected open(entity: LegalEntityView): void {
+  protected open(entity: LegalEntityRecordView): void {
     void this.router.navigate(['/finance/entites-juridiques', entity.id]);
   }
 
@@ -114,7 +116,7 @@ export class EntitesJuridiquesPage {
     this.loading.set(true);
     this.error.set(null);
     try {
-      this.entities.set(await this.api.list());
+      this.entities.set(await this.records.list());
     } catch (caught) {
       this.error.set(httpErrorMessage(caught, 'Entités juridiques illisibles.'));
     } finally {
@@ -126,11 +128,11 @@ export class EntitesJuridiquesPage {
   // rend la ligne typée au passage — plutôt que d'indexer un Record avec `any`.
   // La formulation, elle, est PARTAGÉE avec la fiche de détail : deux
   // définitions de « peut encaisser » finiraient par diverger.
-  protected stateVariant(entity: LegalEntityView): FoldBadgeVariant {
+  protected stateVariant(entity: LegalEntityRecordView): FoldBadgeVariant {
     return legalEntityStateVariant(entity);
   }
 
-  protected stateLabel(entity: LegalEntityView): string {
+  protected stateLabel(entity: LegalEntityRecordView): string {
     return legalEntityStateLabel(entity);
   }
 
@@ -150,7 +152,7 @@ export class EntitesJuridiquesPage {
       // Une écriture, puis une RELECTURE : `canCollect` et `missingToCollect`
       // sont calculés par l'agrégat, et les deviner ici les ferait diverger au
       // premier ajout de condition.
-      this.entities.set(await this.api.list());
+      this.entities.set(await this.records.list());
     } catch (caught) {
       this.error.set(httpErrorMessage(caught, 'Enregistrement impossible.'));
     } finally {

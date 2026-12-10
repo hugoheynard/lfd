@@ -102,6 +102,17 @@ export const comptabiliteRoutes: Routes = [
           ),
       },
       {
+        // LE PRÉLÈVEMENT LFC SUR UNE ENTITÉ — ce que l'application règle sur
+        // ce créancier ; la société elle-même se règle sous `/finance`
+        // (plan-espace-lfd-et-espace-lfc.md, § 2.3).
+        path: 'entites/:id/prelevement',
+        title: 'Prélèvement par entité — LFC B2B admin',
+        loadComponent: () =>
+          import('./entites-juridiques/legal-entity-collection-page/legal-entity-collection-page').then(
+            (m) => m.LegalEntityCollectionPage,
+          ),
+      },
+      {
         // LA PROCÉDURE EN COURS D'UNE ENTITÉ — un renvoi, sans écran : la
         // fiche de l'entité ne connaît pas l'identifiant de sa procédure.
         // `?onglet=` suit le renvoi (2026-10-24). Chargé à la demande : la

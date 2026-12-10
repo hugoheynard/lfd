@@ -1,0 +1,108 @@
+<!-- Même en-tête que la fiche Finance : une pile de cartes, chacune pose son
+     sol. Le retour mène à la société, dont ces réglages dépendent. -->
+<fold-page-layout
+  [title]="entity() === null ? 'Prélèvement' : 'Prélèvement — ' + entity()?.name"
+  headerBleed
+  separator
+>
+  <fold-back-link
+    pageEyebrow
+    icon="arrow-back"
+    label="Fiche de l'entité"
+    [routerLink]="['/finance/entites-juridiques', id()]"
+  />
+
+  @if (entity() !== null) {
+    <fold-badge titleBadge [content]="stateLabel()" [variant]="stateVariant()" radius="pill" />
+  }
+
+  @if (entity(); as entity) {
+    <span pageSubtitle>La Folie Coffee · {{ entity.legalForm }} · SIREN {{ entity.siren }}</span>
+  }
+
+  @if (entity(); as entity) {
+    <app-sample-mandate-actions
+      pageActions
+      [entity]="entity"
+      [busy]="busy()"
+      (failed)="error.set($event)"
+    />
+  }
+
+  @if (error(); as message) {
+    @if (entity() !== null) {
+      <fold-callout appearance="inset" variant="alert" announce>{{ message }}</fold-callout>
+    }
+  }
+
+  @if (loading()) {
+    <fold-loading message="Lecture de l'entité…" />
+  } @else if (entity() === null) {
+    <fold-empty-state tone="alert" title="Entité introuvable" [subtitle]="error() ?? ''">
+      <button foldButton (click)="load(id())">Réessayer</button>
+    </fold-empty-state>
+  } @else if (entity(); as entity) {
+    <!-- Sur ce créancier : d'abord à quoi ressemble le papier qu'on fait signer. -->
+    <fold-card>
+      <app-mandate-settings-card [entity]="entity" [busy]="busy()" (saved)="runSaved($event)" />
+    </fold-card>
+
+    <!-- Les dates des modes AVANT le prélèvement : ce sont elles qui posent
+         les clôtures que le calendrier de prélèvement compte ensuite. -->
+    <fold-card>
+      <app-billing-modes-card [entity]="entity" [busy]="busy()" (saved)="runSaved($event)" />
+    </fold-card>
+
+    <!-- Un seul nombre de jours fixe l'avis et l'échéance. -->
+    <fold-card>
+      <app-collection-settings-card [entity]="entity" [busy]="busy()" (saved)="runSaved($event)" />
+    </fold-card>
+
+    <!-- Le virement après le prélèvement : son échéance se compte depuis
+         l'émission, pas depuis la clôture. -->
+    <fold-card>
+      <app-transfer-due-card [entity]="entity" [busy]="busy()" (saved)="runSaved($event)" />
+    </fold-card>
+
+    <!-- Ce que chaque facture imprimera sur le paiement, puis le préfixe de
+         sa numérotation : tous deux s'impriment sur la facture. -->
+    <fold-card>
+      <app-invoice-terms-card [entity]="entity" [busy]="busy()" (saved)="runSaved($event)" />
+    </fold-card>
+
+    <fold-card>
+      <app-invoice-prefix-card [entity]="entity" [busy]="busy()" (saved)="runSaved($event)" />
+    </fold-card>
+
+    <!-- Les comptes et les mandats à porter à la banque : un RENVOI. Leurs
+         gestes vivent dans les onglets 1 et 2 de la procédure de
+         prélèvement ; les nombres sont ceux du serveur. -->
+    @if (bankPendingFailed()) {
+      <fold-callout appearance="inset" variant="alert">
+        Comptes et mandats à la banque&nbsp;: lecture impossible.
+      </fold-callout>
+    } @else if (bankPending(); as pending) {
+      @if (pending.accounts + pending.mandates > 0) {
+        <fold-callout appearance="inset" variant="neutral">
+          Comptes et mandats à la banque&nbsp;: {{ pending.accounts }} compte(s) et
+          {{ pending.mandates }} mandat(s) à exporter.
+          <a
+            foldButton
+            actions
+            emphasis="outline"
+            size="sm"
+            [routerLink]="['/comptabilite/procedure-de-prelevement/entite', entity.id]"
+            [queryParams]="{ onglet: pending.accounts > 0 ? 'comptes' : 'mandats' }"
+            data-bank-pending-link
+          >
+            Ouvrir la procédure
+          </a>
+        </fold-callout>
+      } @else {
+        <fold-callout appearance="inset" variant="neutral">
+          Comptes et mandats à la banque&nbsp;: à jour.
+        </fold-callout>
+      }
+    }
+  }
+</fold-page-layout>

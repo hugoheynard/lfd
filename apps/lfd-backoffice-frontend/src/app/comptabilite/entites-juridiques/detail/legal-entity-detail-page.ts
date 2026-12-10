@@ -7,7 +7,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import type { DeclareLegalEntityPayload, LegalEntityView } from '@lfd/contracts';
+import type { DeclareLegalEntityPayload, LegalEntityRecordView } from '@lfd/contracts';
 import {
   FoldBackLinkComponent,
   FoldBadgeComponent,
@@ -32,22 +32,22 @@ import { httpErrorMessage } from '@lfd/endpoints';
 
 import { DeclarePanel } from '../declare-panel/declare-panel';
 import { LegalEntitiesService } from '../../legal-entities.service';
-import { MandateSettingsCard } from './mandate-settings-card/mandate-settings-card';
+import { LegalEntityRecordsService } from '../../legal-entity-records.service';
 import { CreditorAccountCard } from './creditor-account-card/creditor-account-card';
-import { BillingModesCard } from './billing-modes-card/billing-modes-card';
-import { CollectionSettingsCard } from './collection-settings-card/collection-settings-card';
-import { TransferDueCard } from './transfer-due-card/transfer-due-card';
-import { InvoicePrefixCard } from './invoice-prefix-card/invoice-prefix-card';
-import { InvoiceTermsCard } from './invoice-terms-card/invoice-terms-card';
 import { RouterLink } from '@angular/router';
-import { AccountBankExportsService } from '../../account-bank-exports.service';
-import { MandateBankExportsService } from '../../mandate-bank-exports.service';
 import { legalEntityStateLabel, legalEntityStateVariant } from '../../legal-entity-state';
-import { SampleMandateActions } from './sample-mandate-actions/sample-mandate-actions';
 import { GestureIntents } from '../../../shared/gesture-intents';
+import { PermissionsStore } from '../../../auth/permissions.store';
 
 /**
- * **La fiche d'une entité juridique** — tout ce qui se règle sur un émetteur.
+ * **La fiche Finance d'une entité juridique** — la société seule : identité,
+ * ICS, compte créancier et sa revue, archivage.
+ *
+ * Elle se charge chez `legal-entities` (`LegalEntityRecordView`), sans le
+ * commerce. Ce que La Folie Coffee règle sur cette entité — mandats,
+ * prélèvement, facturation — vit sur sa propre fiche
+ * (`legal-entity-collection-page`, sous `/comptabilite/entites/:id/prelevement`),
+ * qu'un lien ouvre à qui a le droit.
  *
  * ## Trois réglages, trois traitements différents
  *
@@ -61,10 +61,6 @@ import { GestureIntents } from '../../../shared/gesture-intents';
  *
  * Le compte, et son IBAN qui ne revient jamais du serveur, vivent dans
  * `CreditorAccountCard`.
- *
- * ## Le mandat d'exemple suit `canCollect`, jamais l'envie
- *
- * Ses deux gestes vivent dans `SampleMandateActions`, qui le justifie.
  *
  * ## L'archivage est la zone de danger de cette fiche
  *
@@ -94,13 +90,6 @@ import { GestureIntents } from '../../../shared/gesture-intents';
     FoldInlineConfirmComponent,
     FoldInputComponent,
     CreditorAccountCard,
-    SampleMandateActions,
-    MandateSettingsCard,
-    BillingModesCard,
-    CollectionSettingsCard,
-    TransferDueCard,
-    InvoicePrefixCard,
-    InvoiceTermsCard,
     RouterLink,
     FoldLoadingStateComponent,
     FoldPageLayoutComponent,
@@ -115,13 +104,13 @@ export class LegalEntityDetailPage {
   private readonly declareIntents = new GestureIntents();
   private readonly toasts = inject(FoldToastService);
   private readonly panels = inject(FoldPanelHostService);
-  private readonly accountExports = inject(AccountBankExportsService);
-  private readonly mandateExports = inject(MandateBankExportsService);
+  private readonly records = inject(LegalEntityRecordsService);
+  private readonly permissions = inject(PermissionsStore);
 
   /** L'identifiant de la route (`withComponentInputBinding`). */
   readonly id = input.required<string>();
 
-  protected readonly entity = signal<LegalEntityView | null>(null);
+  protected readonly entity = signal<LegalEntityRecordView | null>(null);
   protected readonly loading = signal(true);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -133,16 +122,10 @@ export class LegalEntityDetailPage {
   protected readonly vatDraft = signal<string | null>(null);
 
   /**
-   * Ce qui reste à porter à la banque — deux nombres LUS au serveur, jamais
-   * recomptés ici. Les gestes vivent dans les onglets 1 et 2 de la procédure
-   * de prélèvement (décision du 2026-10-24) ; la fiche n'en garde qu'un renvoi.
-   * `null` tant que la lecture n'a pas abouti.
+   * Le prélèvement La Folie Coffee sur cette entité : sa fiche est sous le mur
+   * de la Comptabilité LFC, le lien ne s'offre qu'à qui le franchit.
    */
-  protected readonly bankPending = signal<{
-    readonly accounts: number;
-    readonly mandates: number;
-  } | null>(null);
-  protected readonly bankPendingFailed = signal(false);
+  protected readonly canSeeCollection = computed(() => this.permissions.can('b2b_accounting:read'));
 
   /**
    * L'état affiché à côté du titre — la MÊME formulation que la colonne « État »
@@ -165,7 +148,6 @@ export class LegalEntityDetailPage {
     effect(() => {
       const id = this.id();
       void this.load(id);
-      void this.loadBankPending(id);
     });
   }
 
@@ -174,7 +156,7 @@ export class LegalEntityDetailPage {
     this.loadFailed.set(false);
     this.error.set(null);
     try {
-      const loaded = await this.api.one(id);
+      const loaded = await this.records.one(id);
       this.entity.set(loaded);
     } catch (caught) {
       this.loadFailed.set(true);
@@ -184,29 +166,12 @@ export class LegalEntityDetailPage {
     }
   }
 
-  private async loadBankPending(id: string): Promise<void> {
-    this.bankPending.set(null);
-    this.bankPendingFailed.set(false);
-    try {
-      const [accounts, mandates] = await Promise.all([
-        this.accountExports.of(id),
-        this.mandateExports.of(id),
-      ]);
-      this.bankPending.set({
-        accounts: accounts.toExport.length,
-        mandates: mandates.toExportCount,
-      });
-    } catch {
-      this.bankPendingFailed.set(true);
-    }
-  }
-
   /** Le capital, en euros — il est porté en centimes, comme tout l'argent du dépôt. */
   protected euros(cents: number): string {
     return (cents / 100).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
   }
 
-  protected async assignIcs(entity: LegalEntityView): Promise<void> {
+  protected async assignIcs(entity: LegalEntityRecordView): Promise<void> {
     const ics = this.icsDraft().trim();
     if (ics === '') {
       return;
@@ -244,7 +209,7 @@ export class LegalEntityDetailPage {
   }
 
   /** Corrige le seul numéro de TVA : le reste de l'identité est renvoyé tel quel. */
-  protected async saveVat(entity: LegalEntityView): Promise<void> {
+  protected async saveVat(entity: LegalEntityRecordView): Promise<void> {
     const vatNumber = (this.vatDraft() ?? entity.vatNumber).trim();
     await this.run(
       () =>
@@ -267,7 +232,7 @@ export class LegalEntityDetailPage {
     this.vatDraft.set(null);
   }
 
-  protected async setArchived(entity: LegalEntityView, archived: boolean): Promise<void> {
+  protected async setArchived(entity: LegalEntityRecordView, archived: boolean): Promise<void> {
     await this.run(
       () => this.api.setArchived(entity.id, archived),
       archived ? 'Entité archivée.' : 'Entité remise en service.',
@@ -278,7 +243,7 @@ export class LegalEntityDetailPage {
    * Exécute ce qu'une carte fille demande, puis relit — comme les gestes de la
    * page elle-même.
    *
-   * La carte des mandats n'appelle pas `run` directement : elle **décrit** son
+   * La carte du compte n'appelle pas `run` directement : elle **décrit** son
    * geste et le remonte. C'est la page qui détient l'état de chargement, le
    * message d'erreur et la relecture ; les dupliquer dans chaque carte ferait
    * deux façons de dire « enregistré », et deux entités relues différemment.
@@ -291,7 +256,8 @@ export class LegalEntityDetailPage {
   }
 
   /**
-   * Une écriture, puis une **relecture** — jamais une mise à jour locale.
+   * Une écriture, puis une **relecture** de la fiche de la société — jamais
+   * une mise à jour locale.
    *
    * Le serveur seul sait ce que l'entité est devenue : `canCollect` et
    * `missingToCollect` sont calculés par l'agrégat, et les deviner ici les
@@ -303,7 +269,7 @@ export class LegalEntityDetailPage {
     try {
       await action();
       this.toasts.show(said, 'success');
-      const reloaded = await this.api.one(this.id());
+      const reloaded = await this.records.one(this.id());
       this.entity.set(reloaded);
     } catch (caught) {
       this.error.set(httpErrorMessage(caught, 'Enregistrement impossible.'));

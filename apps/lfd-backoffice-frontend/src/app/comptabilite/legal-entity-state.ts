@@ -1,4 +1,4 @@
-import type { LegalEntityView } from '@lfd/contracts';
+import type { LegalEntityRecordView } from '@lfd/contracts';
 import type { FoldBadgeVariant } from 'fold-ng';
 
 /**
@@ -14,7 +14,7 @@ import type { FoldBadgeVariant } from 'fold-ng';
  * L'archivage passe avant tout le reste : une entité archivée n'émet plus, que
  * son bloc créancier soit complet ou non.
  */
-export function legalEntityStateLabel(entity: LegalEntityView): string {
+export function legalEntityStateLabel(entity: LegalEntityRecordView): string {
   if (entity.archivedAt !== null) {
     return 'Archivée';
   }
@@ -22,7 +22,7 @@ export function legalEntityStateLabel(entity: LegalEntityView): string {
 }
 
 /** La couleur du même état — voir {@link legalEntityStateLabel}. */
-export function legalEntityStateVariant(entity: LegalEntityView): FoldBadgeVariant {
+export function legalEntityStateVariant(entity: LegalEntityRecordView): FoldBadgeVariant {
   if (entity.archivedAt !== null) {
     return 'neutral';
   }

@@ -9,7 +9,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import type { LegalEntityView } from '@lfd/contracts';
+import type { LegalEntityRecordView } from '@lfd/contracts';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,
@@ -56,7 +56,7 @@ import { CreditorAccountPending } from '../creditor-account-pending/creditor-acc
 export class CreditorAccountCard {
   private readonly api = inject(LegalEntitiesService);
 
-  readonly entity = input.required<LegalEntityView>();
+  readonly entity = input.required<LegalEntityRecordView>();
   readonly busy = input(false);
 
   /** Ce que le geste a fait, pour que la page relise et annonce. */
@@ -138,7 +138,7 @@ export class CreditorAccountCard {
     });
   }
 
-  private fillDrafts(entity: LegalEntityView): void {
+  private fillDrafts(entity: LegalEntityRecordView): void {
     this.bicDraft.set(entity.creditorBic);
     this.holderDraft.set(entity.creditorAccountHolder);
     this.line1Draft.set(entity.creditorAccountLine1);

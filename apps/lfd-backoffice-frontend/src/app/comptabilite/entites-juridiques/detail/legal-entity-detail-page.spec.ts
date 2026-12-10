@@ -1,6 +1,5 @@
 import { FoldInputComponent } from 'fold-ng';
 import { By } from '@angular/platform-browser';
-import { HttpErrorResponse } from '@angular/common/http';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { FoldPanelHostService, FoldPanelRef } from 'fold-ng';
@@ -13,22 +12,16 @@ import type {
 } from '@lfd/contracts';
 
 import { LegalEntitiesService } from '../../legal-entities.service';
-import { AccountBankExportsService } from '../../account-bank-exports.service';
-import { MandateBankExportsService } from '../../mandate-bank-exports.service';
+import { LegalEntityRecordsService } from '../../legal-entity-records.service';
+import { PermissionsStore } from '../../../auth/permissions.store';
 import { LegalEntityDetailPage } from './legal-entity-detail-page';
-import { MandatePanel, type MandatePanelData } from './mandate-panel/mandate-panel';
+import type { MandatePanelData } from './mandate-panel/mandate-panel';
 
 /**
  * Ce que ces cas tiennent, et que ni `tsc` ni le build AOT ne peuvent dire :
  *
- * - 🔴 **les DEUX boutons du mandat sont inactifs tant que l'entité ne peut pas
- *   encaisser.** Le serveur répond 409, et un bouton actif dont la seule issue
- *   est une erreur est une affordance qui ment ;
- * - 🔴 **« Voir » ouvre le panneau AVEC les octets reçus**, et « Télécharger »
- *   ne l'ouvre pas. C'est ce qui distingue les deux gestes depuis que le
- *   document se regarde dans la page, et rien dans les types ne le dirait ;
- * - **« Voir » demande encore la variante `inline`** au serveur : c'est la
- *   seule chose qui distingue les deux requêtes côté back ;
+ * - **la fiche Finance se charge chez `legal-entities`** et ne porte plus les
+ *   cartes du prélèvement LFC — un lien y mène, à qui a le droit ;
  * - **le champ ICS disparaît une fois l'ICS posé**, pour la même raison ;
  * - 🔴 **aucun IBAN ne s'affiche.** Le champ est vide même compte enregistré :
  *   l'IBAN ne revient d'aucune route ;
@@ -118,14 +111,8 @@ const COMPLETE: Partial<LegalEntityView> = {
   missingToCollect: [],
 };
 
-/** Le message de `CollectionBeforeNoticeError`, recopié : l'écran le montre TEL QUEL. */
-const COLLECTION_REFUSAL =
-  "L'échéance à la clôture + 4 jours tomberait avant la fin du délai de pré-notification de 14 jours.";
-
 class FakeLegalEntities {
   row: LegalEntityView = entity();
-  /** Les options reçues par chaque appel au mandat, dans l'ordre. */
-  readonly mandateCalls: { readonly inline?: boolean }[] = [];
   /** Les déclarations reçues — la sortie offerte quand l'archivage est fermé. */
   readonly declared: DeclareLegalEntityPayload[] = [];
 
@@ -144,18 +131,6 @@ class FakeLegalEntities {
   declare(payload: DeclareLegalEntityPayload): Promise<LegalEntityView> {
     this.declared.push(payload);
     return Promise.resolve(this.row);
-  }
-
-  /** Le refus du serveur, tel qu'il arrive — le 409 de l'agrégat. */
-  setCollectionSchedule(): Promise<void> {
-    return Promise.reject(
-      new HttpErrorResponse({ status: 409, error: { message: COLLECTION_REFUSAL } }),
-    );
-  }
-
-  sampleMandate(_id: string, options: { readonly inline?: boolean } = {}): Promise<Blob> {
-    this.mandateCalls.push(options);
-    return Promise.resolve(new Blob(['%PDF-1.4'], { type: 'application/pdf' }));
   }
 }
 
@@ -196,7 +171,7 @@ const archiveButton = (
 async function render(
   api: FakeLegalEntities,
   panels: FakePanels = new FakePanels(),
-  bank: { readonly accounts: number; readonly mandates: number } = { accounts: 0, mandates: 0 },
+  granted = true,
 ): Promise<ComponentFixture<LegalEntityDetailPage>> {
   TestBed.configureTestingModule({
     imports: [LegalEntityDetailPage],
@@ -205,16 +180,8 @@ async function render(
     providers: [
       { provide: LegalEntitiesService, useValue: api },
       { provide: FoldPanelHostService, useValue: panels },
-      // Le renvoi « Comptes et mandats à la banque » ne lit que ces deux
-      // nombres : le stub ne rend rien d'autre.
-      {
-        provide: AccountBankExportsService,
-        useValue: { of: () => Promise.resolve({ toExport: Array(bank.accounts).fill({}) }) },
-      },
-      {
-        provide: MandateBankExportsService,
-        useValue: { of: () => Promise.resolve({ toExportCount: bank.mandates }) },
-      },
+      { provide: LegalEntityRecordsService, useValue: api },
+      { provide: PermissionsStore, useValue: { can: () => granted } },
       provideRouter([]),
     ],
   });
@@ -228,23 +195,6 @@ async function render(
 
 const text = (fixture: ComponentFixture<LegalEntityDetailPage>): string =>
   (fixture.nativeElement as HTMLElement).textContent ?? '';
-
-/**
- * Les deux boutons du mandat, NOMMÉS — et l'ordre du gabarit vérifié au passage
- * : « Voir » d'abord, parce que c'est le geste courant.
- */
-const mandateButtons = (
-  fixture: ComponentFixture<LegalEntityDetailPage>,
-): { readonly view: HTMLButtonElement; readonly download: HTMLButtonElement } => {
-  const buttons = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>(
-    'app-sample-mandate-actions button',
-  );
-  const [view, download] = [...buttons];
-  if (view === undefined || download === undefined || buttons.length !== 2) {
-    throw new Error(`La page porte ${buttons.length} bouton(s) de mandat au lieu de deux.`);
-  }
-  return { view, download };
-};
 
 describe('LegalEntityDetailPage', () => {
   afterEach(() => {
@@ -280,63 +230,6 @@ describe('LegalEntityDetailPage', () => {
     });
   });
 
-  it('refuse les DEUX gestes du mandat tant que l’entité ne peut pas encaisser', async () => {
-    const fixture = await render(new FakeLegalEntities());
-
-    const buttons = mandateButtons(fixture);
-    expect([buttons.view.disabled, buttons.download.disabled]).toEqual([true, true]);
-    expect(text(fixture)).toContain('Incomplète');
-    expect(text(fixture)).toContain("l'identifiant créancier (ICS)");
-  });
-
-  it('ouvre les deux gestes dès que l’entité peut encaisser', async () => {
-    const api = new FakeLegalEntities();
-    api.row = entity(COMPLETE);
-
-    const fixture = await render(api);
-
-    const buttons = mandateButtons(fixture);
-    expect([buttons.view.disabled, buttons.download.disabled]).toEqual([false, false]);
-    expect(buttons.view.textContent).toContain('Voir le mandat SEPA');
-    expect(text(fixture)).toContain('Peut encaisser');
-  });
-
-  it('« Voir » ouvre le panneau du mandat avec le document reçu', async () => {
-    const api = new FakeLegalEntities();
-    api.row = entity(COMPLETE);
-    const panels = new FakePanels();
-    const fixture = await render(api, panels);
-
-    mandateButtons(fixture).view.click();
-    await fixture.whenStable();
-
-    expect(panels.opened).toHaveLength(1);
-    expect(panels.opened[0]?.component).toBe(MandatePanel);
-    expect(panels.opened[0]?.data ?? {}).toMatchObject({
-      entityName: 'La Folie Douce',
-      fileName: 'mandat-sepa-exemple.pdf',
-    });
-    // Les octets passés au panneau sont CEUX que le serveur vient de rendre :
-    // le panneau ne refait aucune requête, et fabrique son URL d'objet dessus.
-    expect(panels.opened[0]?.data?.blob).toBeInstanceOf(Blob);
-  });
-
-  it('« Télécharger » n’ouvre aucun panneau, et seul « Voir » demande la variante inline', async () => {
-    const api = new FakeLegalEntities();
-    api.row = entity(COMPLETE);
-    const panels = new FakePanels();
-    const fixture = await render(api, panels);
-    const buttons = mandateButtons(fixture);
-
-    buttons.view.click();
-    await fixture.whenStable();
-    buttons.download.click();
-    await fixture.whenStable();
-
-    expect(api.mandateCalls).toEqual([{ inline: true }, { inline: false }]);
-    expect(panels.opened).toHaveLength(1);
-  });
-
   it('l’état ne se lit qu’une fois : le badge est dans l’en-tête, pas dans la section', async () => {
     const api = new FakeLegalEntities();
     api.row = entity(COMPLETE);
@@ -370,23 +263,6 @@ describe('LegalEntityDetailPage', () => {
       'Pays',
       'IBAN',
       'BIC',
-      // ⚠️ La carte des réglages de mandat en ajoute un depuis le 2026-09-12 :
-      // le commentaire au-dessus disait « les seuls champs restants sont ceux
-      // du COMPTE », et ce n'est plus vrai. Ce que ce test tient reste le même —
-      // aucun champ ICS une fois l'ICS posé.
-      'Description du contrat',
-      // L'heure limite de dépôt (carte du prélèvement automatique, 2026-10-08)
-      // n'est plus un `fold-input` depuis le 2026-10-24 : c'est un contrôle
-      // d'heure (`fold-time`), et ce n'est pas un champ ICS.
-      // Et la carte des mentions de la facture quatre depuis le 2026-10-08
-      // (facture-emise.md) — aucun n'est un champ ICS.
-      'Taux BCE de référence (%)',
-      'Taux des pénalités de retard (%)',
-      'Indemnité forfaitaire de recouvrement (€)',
-      'Escompte pour paiement anticipé',
-      // Et la carte de la numérotation un depuis le 2026-10-22 (lot ZA) : le
-      // préfixe libre de l'entité fixture — toujours pas un champ ICS.
-      'Préfixe des factures',
     ]);
     expect(text(fixture)).toContain('Il ne se remplace pas');
   });
@@ -540,63 +416,42 @@ describe('LegalEntityDetailPage', () => {
     expect(text(fixture)).toContain('Remettre en service');
   });
 
-  it('affiche tel quel le refus du serveur sur le calendrier de prélèvement', async () => {
+  it('dit ce qui manque pour encaisser, rédigé par le serveur', async () => {
     const fixture = await render(new FakeLegalEntities());
-    const save = [
-      ...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>(
-        'app-collection-settings-card button',
-      ),
-    ].find((button) => (button.textContent ?? '').trim() === 'Enregistrer');
 
-    save?.click();
-    await fixture.whenStable();
-    fixture.detectChanges();
-
-    expect(text(fixture)).toContain(COLLECTION_REFUSAL);
+    expect(text(fixture)).toContain('Incomplète');
+    expect(text(fixture)).toContain("l'identifiant créancier (ICS)");
   });
 
-  describe('le renvoi vers la procédure de prélèvement', () => {
-    it("n'affiche plus les cartes d'export : elles vivent dans la procédure", async () => {
-      const fixture = await render(new FakeLegalEntities());
-      const host = fixture.nativeElement as HTMLElement;
+  it('ne porte plus les cartes du prélèvement LFC', async () => {
+    const fixture = await render(new FakeLegalEntities());
+    const host = fixture.nativeElement as HTMLElement;
 
-      expect(host.querySelector('app-account-bank-export-card')).toBeNull();
-      expect(host.querySelector('app-mandate-bank-export-card')).toBeNull();
-    });
+    for (const card of [
+      'app-sample-mandate-actions',
+      'app-mandate-settings-card',
+      'app-billing-modes-card',
+      'app-collection-settings-card',
+      'app-transfer-due-card',
+      'app-invoice-terms-card',
+      'app-invoice-prefix-card',
+    ]) {
+      expect(host.querySelector(card)).toBeNull();
+    }
+  });
 
-    it('dit « à jour » sans lien quand rien ne reste à exporter', async () => {
-      const fixture = await render(new FakeLegalEntities());
+  it('mène au prélèvement La Folie Coffee de l’entité', async () => {
+    const fixture = await render(new FakeLegalEntities());
+    const link = (fixture.nativeElement as HTMLElement).querySelector('[data-collection-link]');
 
-      expect(text(fixture)).toContain('Comptes et mandats à la banque\u00a0: à jour.');
-      expect(text(fixture)).not.toContain('Ouvrir la procédure');
-    });
+    expect(link?.getAttribute('href')).toBe('/comptabilite/entites/le1/prelevement');
+  });
 
-    it('nomme les deux nombres du serveur et renvoie vers la procédure de l’entité', async () => {
-      const fixture = await render(new FakeLegalEntities(), new FakePanels(), {
-        accounts: 2,
-        mandates: 3,
-      });
-      const link = [
-        ...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLAnchorElement>('a'),
-      ].find((anchor) => (anchor.textContent ?? '').includes('Ouvrir la procédure'));
+  it('n’offre pas le lien sans le droit de la Comptabilité LFC', async () => {
+    const fixture = await render(new FakeLegalEntities(), new FakePanels(), false);
 
-      expect(text(fixture)).toContain('2 compte(s) et');
-      expect(text(fixture)).toContain('3 mandat(s) à exporter');
-      expect(link?.getAttribute('href')).toBe(
-        '/comptabilite/procedure-de-prelevement/entite/le1?onglet=comptes',
-      );
-    });
-
-    it('sans compte à exporter, renvoie à l’onglet Mandats', async () => {
-      const fixture = await render(new FakeLegalEntities(), new FakePanels(), {
-        accounts: 0,
-        mandates: 3,
-      });
-      const link = (fixture.nativeElement as HTMLElement).querySelector('[data-bank-pending-link]');
-
-      expect(link?.getAttribute('href')).toBe(
-        '/comptabilite/procedure-de-prelevement/entite/le1?onglet=mandats',
-      );
-    });
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('[data-collection-link]'),
+    ).toBeNull();
   });
 });

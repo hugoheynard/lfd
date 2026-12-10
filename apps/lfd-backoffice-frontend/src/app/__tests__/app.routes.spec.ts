@@ -89,6 +89,7 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   'comptabilite/tableau-de-bord': null,
   'comptabilite/blocages-prelevement': null,
   'comptabilite/virements-en-retard': null,
+  'comptabilite/entites/:id/prelevement': null,
   'comptabilite/procedure-de-prelevement': null,
   'comptabilite/procedure-de-prelevement/:id': null,
   'comptabilite/arretes-de-facturation/:id': null,

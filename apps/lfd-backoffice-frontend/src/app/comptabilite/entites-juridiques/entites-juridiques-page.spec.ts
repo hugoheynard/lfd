@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { LegalEntityView } from '@lfd/contracts';
 
 import { LegalEntitiesService } from '../legal-entities.service';
+import { LegalEntityRecordsService } from '../legal-entity-records.service';
 import { EntitesJuridiquesPage } from './entites-juridiques-page';
 
 /**
@@ -105,7 +106,11 @@ class FakeLegalEntities {
 async function render(api: FakeLegalEntities): Promise<ComponentFixture<EntitesJuridiquesPage>> {
   TestBed.configureTestingModule({
     imports: [EntitesJuridiquesPage],
-    providers: [{ provide: LegalEntitiesService, useValue: api }, provideRouter([])],
+    providers: [
+      { provide: LegalEntitiesService, useValue: api },
+      { provide: LegalEntityRecordsService, useValue: api },
+      provideRouter([]),
+    ],
   });
   const fixture: ComponentFixture<EntitesJuridiquesPage> =
     TestBed.createComponent(EntitesJuridiquesPage);
