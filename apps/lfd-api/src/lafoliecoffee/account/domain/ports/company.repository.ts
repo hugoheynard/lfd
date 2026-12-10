@@ -2,7 +2,10 @@ import type { Company } from "../entities/company.js";
 
 /** Port d'**écriture** des sociétés. */
 export abstract class CompanyRepository {
-  /** Vrai si une société porte déjà ce SIRET (forme normalisée, 14 chiffres). */
+  /**
+   * Vrai si une société NON SUPPRIMÉE porte déjà ce SIRET (forme normalisée,
+   * 14 chiffres) : un compte supprimé libère le sien.
+   */
   abstract existsBySiret(siret: string): Promise<boolean>;
 
   /**

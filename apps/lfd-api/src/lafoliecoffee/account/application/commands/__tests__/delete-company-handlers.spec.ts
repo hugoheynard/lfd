@@ -7,11 +7,13 @@ import { CompanyNotFoundError } from "../../../domain/errors/account-errors.js";
 import {
   CompanyHasOrdersError,
   CompanyNotDeletedError,
+  DeletedCompanySiretTakenError,
   PrincipalWithSitesCannotBeDeletedError,
 } from "../../../domain/errors/deletion-errors.js";
 import { AccountHierarchyLock } from "../../../domain/ports/account-hierarchy.lock.js";
 import { CompanyRepository } from "../../../domain/ports/company.repository.js";
 import { CompanyRowLock } from "../../../domain/ports/company-row.lock.js";
+import { SiretHolderReader, type SiretHolder } from "../../../domain/ports/siret-holder.reader.js";
 import { StaffDirectory, type StaffIdentity } from "../../../domain/ports/staff-directory.js";
 import { CompanyDeletion } from "../../../domain/value-objects/company-deletion.js";
 import { HierarchyPlace } from "../../../domain/value-objects/hierarchy-place.js";
@@ -201,28 +203,46 @@ describe("DeleteCompanyHandler", () => {
   });
 });
 
+class FixedSiretHolders extends SiretHolderReader {
+  asked: { readonly siret: string; readonly except: string } | null = null;
+  constructor(
+    private readonly holder: SiretHolder | null,
+    private readonly calls: Calls,
+  ) {
+    super();
+  }
+  activeHolderOtherThan(siret: string, exceptCompanyId: string): Promise<SiretHolder | null> {
+    this.calls.push("siretHolder");
+    this.asked = { siret, except: exceptCompanyId };
+    return Promise.resolve(this.holder);
+  }
+}
+
 describe("RestoreCompanyHandler", () => {
-  function restoreHandler(stored: Company | null) {
+  function restoreHandler(stored: Company | null, holder: SiretHolder | null = null) {
     const calls: Calls = [];
     const companies = new RecordingCompanies(stored, calls);
     const events = new RecordingPublisher();
+    const siretHolders = new FixedSiretHolders(holder, calls);
     const handler = new RestoreCompanyHandler(
       companies,
       new RecordingLock(stored !== null, calls),
+      siretHolders,
       events,
       new DirectUnitOfWork(),
     );
-    return { handler, companies, events, calls };
+    return { handler, companies, events, calls, siretHolders };
   }
 
   it("restaure le compte sous le verrou et inscrit le fait", async () => {
-    const { handler, companies, events, calls } = restoreHandler(
+    const { handler, companies, events, calls, siretHolders } = restoreHandler(
       company(CompanyDeletion.reconstitute(NOW, "staff_1", null, "Doublon")),
     );
 
     await handler.execute(new RestoreCompanyCommand("c1"));
 
-    expect(calls).toEqual(["lock", "load", "save"]);
+    expect(calls).toEqual(["lock", "load", "siretHolder", "save"]);
+    expect(siretHolders.asked).toEqual({ siret: "81245678900021", except: "c1" });
     expect(companies.saved?.toPersistence().deletion).toBeNull();
     expect(events.factTypes()).toEqual(["company.unarchived"]);
   });
@@ -233,6 +253,23 @@ describe("RestoreCompanyHandler", () => {
     await expect(handler.execute(new RestoreCompanyCommand("c1"))).rejects.toBeInstanceOf(
       CompanyNotDeletedError,
     );
+    expect(events.factTypes()).toEqual([]);
+  });
+
+  it("refuse, en nommant l'autre compte, un SIRET repris depuis la suppression", async () => {
+    const { handler, companies, events } = restoreHandler(
+      company(CompanyDeletion.reconstitute(NOW, "staff_1", null, "Doublon")),
+      { reference: "C-7K2Q", name: "Chalet des Cimes" },
+    );
+
+    const refusal = handler.execute(new RestoreCompanyCommand("c1"));
+
+    await expect(refusal).rejects.toBeInstanceOf(DeletedCompanySiretTakenError);
+    await expect(refusal).rejects.toMatchObject({ code: "account.restore.siret_taken" });
+    await expect(refusal).rejects.toThrow(
+      "81245678900021 est désormais porté par le compte C-7K2Q (Chalet des Cimes)",
+    );
+    expect(companies.saved).toBeNull();
     expect(events.factTypes()).toEqual([]);
   });
 });

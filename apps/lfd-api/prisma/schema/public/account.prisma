@@ -350,10 +350,11 @@ model Company {
   /// Le réglage « ce client donne un numéro de commande » — au plus un.
   externalOrderNumber CompanyExternalOrderNumber?
 
-  // Unicité du SIRET : index PARTIEL (`siret <> ''`), donc invisible du schéma
-  // Prisma — il vit dans la migration `20260811160000_unicite_siret_et_interlocuteur`.
-  // Le SIRET est facultatif à l'ouverture ; les chaînes vides sont des absences,
-  // pas des doublons.
+  // Unicité du SIRET : index PARTIEL (`siret <> '' AND archived_at IS NULL`),
+  // donc invisible du schéma Prisma — il vit dans la migration
+  // `20261210090000_le_siret_d_un_compte_supprime_se_libere`. Le SIRET est
+  // facultatif à l'ouverture ; les chaînes vides sont des absences, pas des
+  // doublons ; un compte supprimé garde son SIRET mais ne le retient plus.
   @@index([siret])
   @@index([siren])
   @@index([parentCompanyId])

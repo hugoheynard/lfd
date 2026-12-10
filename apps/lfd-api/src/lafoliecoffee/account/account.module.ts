@@ -292,7 +292,9 @@ import { CompanyParentReader } from "./domain/ports/company-parent.reader.js";
 import { SitePrincipalLock } from "./domain/ports/site-principal.lock.js";
 import { PrismaSitePrincipalLock } from "./infrastructure/prisma-site-principal.lock.js";
 import { CompanyRowLock } from "./domain/ports/company-row.lock.js";
+import { SiretHolderReader } from "./domain/ports/siret-holder.reader.js";
 import { PrismaCompanyRowLock } from "./infrastructure/prisma-company-row.lock.js";
+import { PrismaSiretHolderReader } from "./infrastructure/prisma-siret-holder.reader.js";
 import { SiteGesturePublisher } from "./application/services/site-gesture.publisher.js";
 import { SubAccountNoticeRulesReader } from "./domain/ports/sub-account-notice-rules.reader.js";
 import { SubAccountNoticeRulesWriter } from "./domain/ports/sub-account-notice-rules.writer.js";
@@ -678,6 +680,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     { provide: CompanyParentReader, useClass: PrismaCompanyParentReader },
     { provide: SitePrincipalLock, useClass: PrismaSitePrincipalLock },
     { provide: CompanyRowLock, useClass: PrismaCompanyRowLock },
+    { provide: SiretHolderReader, useClass: PrismaSiretHolderReader },
     SiteGesturePublisher,
     { provide: CompanyLifecycleReader, useClass: PrismaCompanyLifecycleReader },
     { provide: SubAccountNoticeRulesReader, useClass: PrismaSubAccountNoticeRulesReader },

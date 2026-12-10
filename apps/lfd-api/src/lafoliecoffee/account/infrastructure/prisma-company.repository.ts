@@ -88,7 +88,9 @@ export class PrismaCompanyRepository extends CompanyRepository {
 
   async existsBySiret(siret: string): Promise<boolean> {
     const found = await this.prisma.company.findFirst({
-      where: { siret },
+      // Un compte supprimé libère son SIRET : la règle de l'index
+      // `companies_siret_unique_when_known`.
+      where: { siret, archivedAt: null },
       select: { id: true },
     });
     return found !== null;
@@ -313,10 +315,16 @@ export class PrismaCompanyRepository extends CompanyRepository {
       ...(state.statusChange ?? {}),
     };
     if (Object.keys(data).length > 0) {
-      await this.write(id, data, {
-        revision: company.readAt,
-        status: state.statusChange === null ? null : (loaded?.status ?? null),
-      });
+      try {
+        await this.write(id, data, {
+          revision: company.readAt,
+          status: state.statusChange === null ? null : (loaded?.status ?? null),
+        });
+      } catch (error) {
+        // Le filet de l'index : une correction d'identité ou une restauration
+        // qui croise un SIRET pris entre la lecture et l'écriture.
+        throw translateSiretClash(error, company.siretDigits);
+      }
     }
     this.loaded.set(company, { columns, status: state.status });
     // Statut, rattachement, conditions : le rayon de la société et de ses sites.

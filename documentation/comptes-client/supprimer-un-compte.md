@@ -20,6 +20,10 @@ Deux gestes de fin de vie, et ils ne disent pas la même chose :
   payée par lui (un brouillon ne compte pas). On résilie alors.
 - **Un site ne se supprime pas**, ni un principal qui a des sites : on
   détache d'abord.
+- **Son SIRET se libère** : il reste sur la fiche, mais un autre compte peut
+  le prendre. Si c'est arrivé, **la restauration est refusée** et nomme le
+  compte qui le porte : on corrige ou on vide le SIRET de l'un des deux, puis
+  on restaure.
 - **Une suspension** est toujours un geste humain, et se lève à la main.
 
 ```mermaid
@@ -54,6 +58,14 @@ d'auteur sont au registre RGPD.
 - `DeleteCompanyHandler`, dans une transaction : verrou de la hiérarchie,
   ligne `companies` en `FOR UPDATE`, lecture des commandes, agrégat,
   sauvegarde, faits `company.archived` (avec le motif) / `company.unarchived` (`RestoreCompanyHandler`) — valeurs écrites, elles gardent leur nom.
+- Le SIRET : l'index unique partiel `companies_siret_unique_when_known` porte
+  `siret <> '' AND archived_at IS NULL` (migration
+  `20261210090000_le_siret_d_un_compte_supprime_se_libere`), et
+  `CompanyRepository.existsBySiret` dit la même règle. `RestoreCompanyHandler`,
+  sous le verrou de ligne, lit `SiretHolderReader.activeHolderOtherThan` et
+  refuse par `DeletedCompanySiretTakenError` (409,
+  `account.restore.siret_taken`). En filet, `save()` traduit une violation de
+  l'index en `SiretAlreadyRegisteredError` (409), comme la création.
 - Routes : `POST /admin/companies/:id/delete` (`{ reason }`) et
   `/restore`, `@Idempotent`, droit `b2b_companies` en écriture (celui du
   changement de statut).

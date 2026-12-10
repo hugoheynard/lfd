@@ -83,3 +83,21 @@ export class DeletedPrincipalCannotReceiveSitesError extends BusinessError {
     );
   }
 }
+
+/**
+ * Le SIRET du compte supprimé a été repris par un autre compte (409) : deux
+ * comptes non supprimés ne portent pas le même SIRET.
+ */
+export class DeletedCompanySiretTakenError extends BusinessError {
+  constructor(
+    readonly companyId: string,
+    readonly siret: string,
+    readonly holder: { readonly reference: string; readonly name: string },
+  ) {
+    super(
+      "account.restore.siret_taken",
+      `Le SIRET ${siret} est désormais porté par le compte ${holder.reference} (${holder.name}). ` +
+        "Corrigez ou videz le SIRET de l'un des deux avant de restaurer ce compte.",
+    );
+  }
+}
