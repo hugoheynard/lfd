@@ -80,6 +80,7 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   candidates: 'Articles candidats',
   carbsG: 'Glucides',
   cartWithoutFamilyId: 'Sans article de la famille',
+  carriedBy: 'Porté par',
   category: 'Catégorie',
   categoryRules: 'Règles par famille',
   categoryId: 'Famille',

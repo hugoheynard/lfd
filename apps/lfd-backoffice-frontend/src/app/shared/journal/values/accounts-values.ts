@@ -30,6 +30,12 @@ export const ACTIVATION_STEP = domain('pièce d’activation', {
 
 export const DEFERRED_TERM = domain('condition de règlement', DEFERRED_TERM_LABELS);
 
+/** Comment un compte s'est activé (`company.activated`) : le clic, ou porté par son principal. */
+export const COMPANY_ACTIVATION_MODE = domain('activation d’un compte', {
+  manual: 'Activé à la main',
+  carried: 'Porté par son principal',
+});
+
 /** Le geste sur le statut d'un compte (`company.status_changed`). */
 export const COMPANY_STATUS_ACTION = domain('geste sur un compte', {
   suspend: 'Suspension',
@@ -213,6 +219,7 @@ export const ACCOUNTS_VALUES: ValueFamily = {
   enums: [
     DECLARED_VIA,
     ACTIVATION_STEP,
+    COMPANY_ACTIVATION_MODE,
     DEFERRED_TERM,
     COMPANY_STATUS_ACTION,
     FULFILLMENT_METHOD,
