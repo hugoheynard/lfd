@@ -198,19 +198,4 @@ describe("supprimer un compte", () => {
     expect(await ctx.prisma.activityEvent.count({ where: { type: "company.unarchived" } })).toBe(1);
     await staff().post(`/admin/companies/${company.id}/restore`).expect(409);
   });
-
-  // Les chemins `archive` et `unarchive` restent servis tant que le back-office
-  // en ligne les appelle : ils se retirent au déploiement suivant.
-  it("sert encore les anciens chemins `archive` et `unarchive`", async () => {
-    const company = await createCompany(ctx.prisma);
-
-    await staff()
-      .post(`/admin/companies/${company.id}/archive`)
-      .send({ reason: REASON })
-      .expect(204);
-    expect(await ctx.prisma.activityEvent.count({ where: { type: "company.archived" } })).toBe(1);
-
-    await staff().post(`/admin/companies/${company.id}/unarchive`).expect(204);
-    expect(await ctx.prisma.activityEvent.count({ where: { type: "company.unarchived" } })).toBe(1);
-  });
 });

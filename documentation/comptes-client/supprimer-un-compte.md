@@ -69,9 +69,6 @@ d'auteur sont au registre RGPD.
 - Routes : `POST /admin/companies/:id/delete` (`{ reason }`) et
   `/restore`, `@Idempotent`, droit `b2b_companies` en écriture (celui du
   changement de statut).
-  Les anciens chemins `archive` et `unarchive` restent servis par le même
-  contrôleur le temps d'un déploiement, tant que le back-office en ligne les
-  appelle ; ils se retirent au déploiement suivant.
 
 ### 2.3 Le mur : « la société est fermée »
 

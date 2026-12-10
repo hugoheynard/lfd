@@ -16,11 +16,6 @@ import { RestoreCompanyCommand } from "../application/commands/restore-company.c
  * Même surface et même droit que la suspension et la résiliation
  * (`b2b_companies`, en écriture par le verbe) : ce sont les gestes de fin de vie
  * du même compte. Le contrôleur ne fait que le transport.
- *
- * Les chemins `archive` et `unarchive` restent servis à côté de `delete` et
- * `restore` le temps d'un déploiement : le back-office en ligne appelle encore
- * les anciens jusqu'à ce que le front qui appelle les nouveaux soit déployé.
- * Ils se retirent au déploiement suivant.
  */
 @Controller("admin/companies")
 @AdminSurface("b2b_companies")
@@ -28,7 +23,7 @@ export class AdminCompanyDeletionController {
   constructor(private readonly commands: CommandBus) {}
 
   /** Supprime un compte qui n'a jamais commandé ; le motif est obligatoire. */
-  @Post([":companyId/delete", ":companyId/archive"])
+  @Post(":companyId/delete")
   @HttpCode(HttpStatus.NO_CONTENT)
   @Idempotent(
     "supprime un compte : rejouée, le compte est déjà supprimé et le geste est refusé sans rien écrire",
@@ -44,7 +39,7 @@ export class AdminCompanyDeletionController {
   }
 
   /** Restaure un compte supprimé : il revient dans les listes, son statut intact. */
-  @Post([":companyId/restore", ":companyId/unarchive"])
+  @Post(":companyId/restore")
   @HttpCode(HttpStatus.NO_CONTENT)
   @Idempotent(
     "restaure un compte supprimé : rejouée, le compte n'est plus supprimé et le geste est refusé sans rien écrire",
