@@ -459,6 +459,10 @@ export const EN: ClientCopy = {
     payHintInHouse: 'Internal order — not invoiced: nothing to pay.',
     publicAccountUnavailable:
       'Your organisation pays on account only, and that account cannot settle today. Contact us to restore it: the order cannot be paid by card.',
+    accountPendingValidation:
+      'Your account is being validated by our team. You will be able to order on account as soon as it opens; until then, payment is by card.',
+    accountSuspendedHint:
+      'Your account is suspended: ordering on account is not possible for now. Contact our team to restore it; until then, payment is by card.',
     commitmentTitle: 'Your purchase order',
     commitmentNumber: 'Commitment number',
     commitmentNumberRequiredHint: 'Required by your organisation: it is on your purchase order.',

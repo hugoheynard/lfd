@@ -31,6 +31,7 @@ import {
   payerIsInHouse,
   payerIsPublic,
   settlesOnAccount,
+  accountAwaitingOpening,
 } from '../../../account/settles-on-account';
 import { ClientCompany } from '../../client-company.service';
 import { formatCents } from '../../format-money';
@@ -225,6 +226,12 @@ export class CartDialog {
    * la comptabilité ferme aussi l'option (`settlesOnAccount`).
    */
   protected readonly mayUseAccount = computed(() => settlesOnAccount(this.firm.company()));
+
+  /**
+   * Le mensuel est accordé mais le site n'est pas (ou plus) ouvert au compte :
+   * le statut qui l'explique, pour dire pourquoi « Ajouter au compte » manque.
+   */
+  protected readonly accountAwaiting = computed(() => accountAwaitingOpening(this.firm.company()));
 
   /**
    * **Un organisme public ne paie jamais par carte** (plan clients publics,

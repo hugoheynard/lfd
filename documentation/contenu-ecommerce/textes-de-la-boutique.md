@@ -4,7 +4,7 @@
 >
 > La base de la reformulation (plan [`plan-textes-de-la-boutique.md`](plan-textes-de-la-boutique.md), §7 bis). Il dit le texte **du code**. `∅` : la clé manque dans cette langue ; `_(vide)_` : elle y vaut la chaîne vide.
 
-## Sommaire — 2222 textes
+## Sommaire — 2224 textes
 
 Clés présentes dans une langue et absentes d'une autre : 0.
 
@@ -31,7 +31,7 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [Choix de l’heure — le sélecteur de créneau](#espace-slotpicker) | `slotPicker` | 15 |
 | [Choix de l’heure — l’étape du créneau](#espace-slotstep) | `slotStep` | 11 |
 | [Choix de l’heure — le rappel téléphonique](#espace-rappel) | `rappel` | 12 |
-| [Panier, connexion et saisie invité](#espace-cart) | `cart` | 124 |
+| [Panier, connexion et saisie invité](#espace-cart) | `cart` | 126 |
 | [Règlement](#espace-pay) | `pay` | 21 |
 | [Confirmation](#espace-done) | `done` | 34 |
 | [Confirmation — le QR de retrait](#espace-qr) | `qr` | 12 |
@@ -54,7 +54,7 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [Les cases des e-mails marketing, « Mes e-mails » et le pied de page](#espace-marketingconsent) | `marketingConsent` | 29 |
 | [Les documents légaux](#espace-legaldocument) | `legalDocument` | 14 |
 | [Le suivi des corrections d’accessibilité — sous la déclaration](#espace-accessibilityfollowup) | `accessibilityFollowUp` | 28 |
-| **Total** | | **2222** |
+| **Total** | | **2224** |
 
 ## Le parcours de commande
 
@@ -751,7 +751,7 @@ Source : `fr.ts · en.ts · it.ts` · 12 textes.
 
 ### Panier, connexion et saisie invité — `cart`
 
-Source : `fr.ts · en.ts · it.ts` · 124 textes.
+Source : `fr.ts · en.ts · it.ts` · 126 textes.
 
 | Clé | FR | EN | IT | Variables |
 | --- | --- | --- | --- | --- |
@@ -820,6 +820,8 @@ Source : `fr.ts · en.ts · it.ts` · 124 textes.
 | `cart.settleAccount` | Ajouter au compte | Add to the account | Aggiungi al conto |  |
 | `cart.payHintPublic` | Au compte — facture déposée sur Chorus Pro, réglée par virement. | On account — invoice filed on Chorus Pro, paid by bank transfer. | Sul conto — fattura depositata su Chorus Pro, saldata con bonifico. |  |
 | `cart.publicAccountUnavailable` | Votre organisme règle uniquement au compte, et ce compte ne peut pas régler aujourd’hui. Contactez-nous pour le rétablir : la commande ne peut pas se payer par carte. | Your organisation pays on account only, and that account cannot settle today. Contact us to restore it: the order cannot be paid by card. | Il vostro ente paga solo sul conto, e questo conto oggi non può saldare. Ci contatti per ripristinarlo: l’ordine non può essere pagato con carta. |  |
+| `cart.accountPendingValidation` | Votre compte est en cours de validation par notre équipe. Vous pourrez commander au compte dès son ouverture ; d’ici là, le règlement se fait par carte. | Your account is being validated by our team. You will be able to order on account as soon as it opens; until then, payment is by card. | Il vostro conto è in corso di validazione da parte del nostro team. Potrete ordinare sul conto appena sarà aperto; nel frattempo, il pagamento avviene con carta. |  |
+| `cart.accountSuspendedHint` | Votre compte est suspendu : la commande au compte n’est pas possible pour l’instant. Contactez notre équipe pour le rétablir ; d’ici là, le règlement se fait par carte. | Your account is suspended: ordering on account is not possible for now. Contact our team to restore it; until then, payment is by card. | Il vostro conto è sospeso: per ora non è possibile ordinare sul conto. Contattate il nostro team per ripristinarlo; nel frattempo, il pagamento avviene con carta. |  |
 | `cart.settleInHouse` | Passer la commande interne | Place the internal order | Invia l’ordine interno |  |
 | `cart.payHintInHouse` | Commande interne — sans facturation : rien n’est à régler. | Internal order — not invoiced: nothing to pay. | Ordine interno — senza fatturazione: nulla da pagare. |  |
 | `cart.commitmentTitle` | Votre bon de commande | Your purchase order | Il vostro buono d’ordine |  |

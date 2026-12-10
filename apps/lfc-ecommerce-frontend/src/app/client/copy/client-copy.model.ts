@@ -962,6 +962,13 @@ export interface ClientCopy {
     /** Un organisme public dont le compte ne règle pas : ni compte, ni carte — pas de bouton. */
     readonly publicAccountUnavailable: string;
     /**
+     * Le mensuel est accordé, mais le site attend sa validation : le serveur ne
+     * l'ouvre pas encore au compte. La carte reste proposée.
+     */
+    readonly accountPendingValidation: string;
+    /** Même cas, société suspendue : renvoie à l'équipe, la carte reste proposée. */
+    readonly accountSuspendedHint: string;
+    /**
      * **Un de nos restaurants** (payeur marqué « maison ») : sa commande est
      * interne, sans facturation. Un seul bouton, sans carte ni compte, et la
      * note dit pourquoi rien n'est à régler.

@@ -249,6 +249,20 @@
         </button>
       </div>
     } @else {
+      <!-- Le crédit est accordé mais le site n'est pas ouvert au compte : on dit
+         pourquoi le bouton « au compte » manque ; la carte reste proposée. -->
+      @switch (accountAwaiting()) {
+        @case ('pending') {
+          <fold-callout variant="info" data-account-pending>
+            {{ t().cart.accountPendingValidation }}
+          </fold-callout>
+        }
+        @case ('suspended') {
+          <fold-callout variant="info" data-account-suspended>
+            {{ t().cart.accountSuspendedHint }}
+          </fold-callout>
+        }
+      }
       <button
         class="pay"
         type="button"

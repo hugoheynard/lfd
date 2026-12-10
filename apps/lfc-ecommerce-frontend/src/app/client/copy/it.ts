@@ -464,6 +464,10 @@ export const IT: ClientCopy = {
     payHintInHouse: 'Ordine interno — senza fatturazione: nulla da pagare.',
     publicAccountUnavailable:
       'Il vostro ente paga solo sul conto, e questo conto oggi non può saldare. Ci contatti per ripristinarlo: l’ordine non può essere pagato con carta.',
+    accountPendingValidation:
+      'Il vostro conto è in corso di validazione da parte del nostro team. Potrete ordinare sul conto appena sarà aperto; nel frattempo, il pagamento avviene con carta.',
+    accountSuspendedHint:
+      'Il vostro conto è sospeso: per ora non è possibile ordinare sul conto. Contattate il nostro team per ripristinarlo; nel frattempo, il pagamento avviene con carta.',
     commitmentTitle: 'Il vostro buono d’ordine',
     commitmentNumber: 'N. di impegno',
     commitmentNumberRequiredHint: 'Richiesto dal vostro ente: è indicato sul buono d’ordine.',

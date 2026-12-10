@@ -7,6 +7,7 @@ import {
   settlementSummary,
   settlesOnAccount,
 } from './account.model';
+import { accountAwaitingOpening } from './settles-on-account';
 
 const GRANTED: CompanyView = TOMMEUSES;
 const SUSPENDED: CompanyView = { ...TOMMEUSES, directDebitBlocked: true };
@@ -36,5 +37,35 @@ describe('le règlement au compte', () => {
   it('ne résume pas un crédit suspendu parmi les moyens de règlement', () => {
     expect(settlementSummary(GRANTED)).toContain(' · ');
     expect(settlementSummary(SUSPENDED)).toBe('À la commande');
+  });
+});
+
+/** Le serveur sert le verdict de la passation (`accountSettlement`) : il prime sur le calcul local. */
+describe('le verdict du serveur sur le règlement au compte', () => {
+  it('suit `accountSettlement` quand il est servi, même mensuel accordé', () => {
+    expect(settlesOnAccount({ ...GRANTED, accountSettlement: 'granted' })).toBe(true);
+    expect(settlesOnAccount({ ...GRANTED, status: 'pending', accountSettlement: 'none' })).toBe(
+      false,
+    );
+    expect(settlesOnAccount({ ...GRANTED, accountSettlement: 'blocked' })).toBe(false);
+  });
+
+  it('dit le prélèvement suspendu sur « blocked », et sur lui seul', () => {
+    expect(directDebitSuspended({ ...GRANTED, accountSettlement: 'blocked' })).toBe(true);
+    expect(directDebitSuspended({ ...SUSPENDED, accountSettlement: 'none' })).toBe(false);
+  });
+
+  it('nomme le statut qui retient un mensuel accordé', () => {
+    expect(
+      accountAwaitingOpening({ ...GRANTED, status: 'pending', accountSettlement: 'none' }),
+    ).toBe('pending');
+    expect(
+      accountAwaitingOpening({ ...GRANTED, status: 'suspended', accountSettlement: 'none' }),
+    ).toBe('suspended');
+    expect(
+      accountAwaitingOpening({ ...NONE, status: 'pending', accountSettlement: 'none' }),
+    ).toBeNull();
+    expect(accountAwaitingOpening({ ...GRANTED, status: 'pending' })).toBeNull();
+    expect(accountAwaitingOpening(null)).toBeNull();
   });
 });

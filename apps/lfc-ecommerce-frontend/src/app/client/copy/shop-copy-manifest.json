@@ -4135,6 +4135,20 @@
           "variables": []
         },
         {
+          "key": "cart.accountPendingValidation",
+          "fr": "Votre compte est en cours de validation par notre équipe. Vous pourrez commander au compte dès son ouverture ; d’ici là, le règlement se fait par carte.",
+          "en": "Your account is being validated by our team. You will be able to order on account as soon as it opens; until then, payment is by card.",
+          "it": "Il vostro conto è in corso di validazione da parte del nostro team. Potrete ordinare sul conto appena sarà aperto; nel frattempo, il pagamento avviene con carta.",
+          "variables": []
+        },
+        {
+          "key": "cart.accountSuspendedHint",
+          "fr": "Votre compte est suspendu : la commande au compte n’est pas possible pour l’instant. Contactez notre équipe pour le rétablir ; d’ici là, le règlement se fait par carte.",
+          "en": "Your account is suspended: ordering on account is not possible for now. Contact our team to restore it; until then, payment is by card.",
+          "it": "Il vostro conto è sospeso: per ora non è possibile ordinare sul conto. Contattate il nostro team per ripristinarlo; nel frattempo, il pagamento avviene con carta.",
+          "variables": []
+        },
+        {
           "key": "cart.settleInHouse",
           "fr": "Passer la commande interne",
           "en": "Place the internal order",

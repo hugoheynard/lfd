@@ -457,6 +457,10 @@ export const FR: ClientCopy = {
     payHintPublic: 'Au compte — facture déposée sur Chorus Pro, réglée par virement.',
     publicAccountUnavailable:
       'Votre organisme règle uniquement au compte, et ce compte ne peut pas régler aujourd’hui. Contactez-nous pour le rétablir : la commande ne peut pas se payer par carte.',
+    accountPendingValidation:
+      'Votre compte est en cours de validation par notre équipe. Vous pourrez commander au compte dès son ouverture ; d’ici là, le règlement se fait par carte.',
+    accountSuspendedHint:
+      'Votre compte est suspendu : la commande au compte n’est pas possible pour l’instant. Contactez notre équipe pour le rétablir ; d’ici là, le règlement se fait par carte.',
     settleInHouse: 'Passer la commande interne',
     payHintInHouse: 'Commande interne — sans facturation : rien n’est à régler.',
     commitmentTitle: 'Votre bon de commande',

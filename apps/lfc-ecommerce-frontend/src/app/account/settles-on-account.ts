@@ -22,7 +22,27 @@ export const MONTHLY: DeferredTerm = 'monthly';
  * et lire ce champ seul proposerait un règlement que le serveur refuse.
  */
 export function settlesOnAccount(company: CompanyView | null): boolean {
-  return company !== null && company.grantedTerms.includes(MONTHLY) && !company.directDebitBlocked;
+  if (company === null) return false;
+  // Le serveur tranche par la règle de la passation (statut du site puis du
+  // payeur, crédit et prélèvement du payeur) ; un serveur sans le champ
+  // retombe sur le calcul local.
+  if (company.accountSettlement !== undefined) return company.accountSettlement === 'granted';
+  return company.grantedTerms.includes(MONTHLY) && !company.directDebitBlocked;
+}
+
+/**
+ * **Le compte attend son ouverture, ou est suspendu** : le mensuel figure dans
+ * `grantedTerms`, mais le serveur dit que ce site ne règle pas au compte
+ * (`accountSettlement: "none"`) à cause du statut de la société. Rend le statut
+ * qui explique le refus, `null` sinon — la carte reste proposée.
+ */
+export function accountAwaitingOpening(
+  company: CompanyView | null,
+): 'pending' | 'suspended' | null {
+  if (company === null || company.accountSettlement !== 'none') return null;
+  if (!company.grantedTerms.includes(MONTHLY)) return null;
+  if (company.status === 'pending' || company.status === 'suspended') return company.status;
+  return null;
 }
 
 /**
@@ -31,6 +51,9 @@ export function settlesOnAccount(company: CompanyView | null): boolean {
  * prélèvement à suspendre.
  */
 export function directDebitSuspended(company: CompanyView | null): boolean {
+  if (company !== null && company.accountSettlement !== undefined) {
+    return company.accountSettlement === 'blocked';
+  }
   return (
     company !== null &&
     !payerIsPublic(company) &&

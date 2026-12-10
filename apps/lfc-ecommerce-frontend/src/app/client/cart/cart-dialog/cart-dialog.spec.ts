@@ -86,6 +86,10 @@ interface Monde {
   readonly granted?: readonly string[];
   /** La comptabilité a suspendu le prélèvement (`directDebitBlocked`). */
   readonly blocked?: boolean;
+  /** Le statut de la société ; absent = champ non servi. */
+  readonly status?: 'pending' | 'active' | 'suspended';
+  /** Le verdict du serveur (`accountSettlement`) ; absent = serveur ancien. */
+  readonly settlement?: 'granted' | 'blocked' | 'none';
   /** Le payeur est un organisme public (`payerIsPublic`). */
   readonly publicPayer?: boolean;
   /** Le payeur est un de nos restaurants (`payerIsInHouse`). */
@@ -191,6 +195,8 @@ function boot({
   panier = true,
   granted = [],
   blocked = false,
+  status,
+  settlement,
   publicPayer = false,
   inHousePayer = false,
   opening,
@@ -258,6 +264,8 @@ function boot({
               : {
                   grantedTerms: granted,
                   directDebitBlocked: blocked,
+                  ...(status === undefined ? {} : { status }),
+                  ...(settlement === undefined ? {} : { accountSettlement: settlement }),
                   payerIsPublic: publicPayer,
                   payerIsInHouse: inHousePayer,
                 },
@@ -638,6 +646,50 @@ describe('le panier demande COMMENT régler, à qui a le choix', () => {
     el(fixture).querySelector<HTMLButtonElement>('button.pay')?.click();
     await Promise.resolve();
     expect(regle).not.toContain('account');
+  });
+
+  /** Le site attend sa validation : le serveur dit `none` malgré le mensuel. */
+  it('🔴 site en attente : pas « au compte », le message de validation, la carte reste', () => {
+    const fixture = boot({
+      auth: RECONNU,
+      granted: ['monthly'],
+      status: 'pending',
+      settlement: 'none',
+    });
+
+    expect(el(fixture).textContent).not.toContain(FR.cart.settleAccount);
+    expect(el(fixture).querySelector('[data-account-pending]')?.textContent).toContain(
+      FR.cart.accountPendingValidation,
+    );
+    expect(el(fixture).querySelector('button.pay')).not.toBeNull();
+  });
+
+  it('🔴 site suspendu : renvoie à l’équipe, la carte reste', () => {
+    const fixture = boot({
+      auth: RECONNU,
+      granted: ['monthly'],
+      status: 'suspended',
+      settlement: 'none',
+    });
+
+    expect(el(fixture).textContent).not.toContain(FR.cart.settleAccount);
+    expect(el(fixture).querySelector('[data-account-suspended]')?.textContent).toContain(
+      FR.cart.accountSuspendedHint,
+    );
+  });
+
+  it('le serveur dit « granted » : les deux boutons, aucun message', () => {
+    const fixture = boot({
+      auth: RECONNU,
+      granted: ['monthly'],
+      status: 'active',
+      settlement: 'granted',
+    });
+
+    expect(el(fixture).textContent).toContain(FR.cart.settleAccount);
+    expect(
+      el(fixture).querySelector('[data-account-pending], [data-account-suspended]'),
+    ).toBeNull();
   });
 
   it('🔴 envoie « account » quand on ajoute au compte', async () => {
