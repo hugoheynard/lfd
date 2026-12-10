@@ -43,7 +43,7 @@ export class OrderMasthead {
     return { value: formatCents(total.cents), basis: total.basis };
   });
 
-  protected readonly statusLabel = computed(() => orderStatusLabel(this.order().status));
+  protected readonly statusLabel = computed(() => orderStatusLabel(this.order()));
   protected readonly statusVariant = computed(() => orderStatusVariant(this.order().status));
   protected readonly paymentLabel = computed(() => settlementStatusLabel(this.order()));
   protected readonly paymentVariant = computed(() => settlementStatusVariant(this.order()));

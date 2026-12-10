@@ -31,7 +31,7 @@ import {
 export class OrderDetailHead {
   readonly order = input.required<CustomerOrderView>();
 
-  protected readonly statusLabel = computed(() => orderStatusLabel(this.order().status));
+  protected readonly statusLabel = computed(() => orderStatusLabel(this.order()));
   protected readonly statusVariant = computed(() => orderStatusVariant(this.order().status));
   protected readonly paymentLabel = computed(() => settlementStatusLabel(this.order()));
   protected readonly paymentVariant = computed(() => settlementStatusVariant(this.order()));

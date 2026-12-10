@@ -103,7 +103,7 @@ export class CustomerSheet {
 
   /** Le mot français, partagé avec l'écran du client — cf. `@lfd/b2b-ui/order`. */
   protected orderLabel(status: CustomerOrderLine['status']): string {
-    return orderStatusLabel(status);
+    return orderStatusLabel({ status });
   }
 
   protected orderTone(status: CustomerOrderLine['status']): ReturnType<typeof orderStatusVariant> {

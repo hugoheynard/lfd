@@ -9,14 +9,33 @@ import {
 
 describe('orderStatusLabel — plan E7 reliquat', () => {
   it('dit « En partie retirée », en attente : un reste n’est pas encore parti', () => {
-    expect(orderStatusLabel('partially_handed_over')).toBe('En partie retirée');
+    expect(orderStatusLabel({ status: 'partially_handed_over' })).toBe('En partie retirée');
     expect(orderStatusVariant('partially_handed_over')).toBe('warning');
+  });
+});
+
+describe('orderStatusLabel — une commande close selon son mode', () => {
+  it('dit « Livrée » pour une livraison et « Retirée » pour un retrait', () => {
+    expect(orderStatusLabel({ status: 'fulfilled', fulfillmentMethod: 'delivery' })).toBe('Livrée');
+    expect(orderStatusLabel({ status: 'fulfilled', fulfillmentMethod: 'pickup' })).toBe('Retirée');
+  });
+});
+
+describe('orderStatusLabel — une annulation nomme son auteur', () => {
+  it('dit qui a annulé, et « Annulée » seul pour une annulation automatique', () => {
+    expect(orderStatusLabel({ status: 'cancelled', cancelledBy: 'staff' })).toBe(
+      'Annulée par l’équipe',
+    );
+    expect(orderStatusLabel({ status: 'cancelled', cancelledBy: 'customer' })).toBe(
+      'Annulée par le client',
+    );
+    expect(orderStatusLabel({ status: 'cancelled', cancelledBy: null })).toBe('Annulée');
   });
 });
 
 describe('orderStatusLabel — la commande que le client n’est pas venu retirer', () => {
   it('dit « Non retirée », en échec comme une annulée', () => {
-    expect(orderStatusLabel('no_show')).toBe('Non retirée');
+    expect(orderStatusLabel({ status: 'no_show' })).toBe('Non retirée');
     expect(orderStatusVariant('no_show')).toBe('alert');
   });
 });

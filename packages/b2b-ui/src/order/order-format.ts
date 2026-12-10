@@ -65,8 +65,38 @@ const PAYMENT: Readonly<Record<PaymentStatus, Labelled>> = {
   refunded: { label: 'Remboursée', variant: 'neutral' },
 };
 
-export function orderStatusLabel(status: OrderStatus): string {
-  return STATUS[status].label;
+/**
+ * Ce qu'il faut savoir d'une commande pour dire où elle en est. Le mode et
+ * l'auteur d'une annulation sont facultatifs : un écran qui ne les sert pas
+ * lit le mot générique de la table.
+ */
+export interface OrderProgress {
+  readonly status: OrderStatus;
+  readonly fulfillmentMethod?: FulfillmentMethod | undefined;
+  readonly cancelledBy?: 'staff' | 'customer' | null | undefined;
+}
+
+const CANCELLED_BY: Readonly<Record<'staff' | 'customer', string>> = {
+  staff: 'Annulée par l’équipe',
+  customer: 'Annulée par le client',
+};
+
+const PICKED_UP_LABEL = 'Retirée';
+
+/**
+ * Le mot de l'avancement, résolu en un seul endroit. Une commande close se
+ * dit selon son mode : « Livrée » partie chez le client, « Retirée » quand il
+ * est venu la chercher. Une annulation nomme son auteur quand on le connaît ;
+ * une annulation automatique reste « Annulée ».
+ */
+export function orderStatusLabel(order: OrderProgress): string {
+  if (order.status === 'fulfilled' && order.fulfillmentMethod === 'pickup') {
+    return PICKED_UP_LABEL;
+  }
+  if (order.status === 'cancelled' && order.cancelledBy != null) {
+    return CANCELLED_BY[order.cancelledBy];
+  }
+  return STATUS[order.status].label;
 }
 
 export function orderStatusVariant(status: OrderStatus): FoldBadgeVariant {

@@ -216,5 +216,7 @@ export const CLIENTELE_CHOICES = withAny(
   (v) => CLIENTELE_LABELS[v],
 );
 export const METHOD_CHOICES = withAny('Tous', keysOf(METHOD_LABELS), (v) => METHOD_LABELS[v]);
-export const STATUS_CHOICES = withAny('Tous', keysOf(STATUSES), orderStatusLabel);
+export const STATUS_CHOICES = withAny('Tous', keysOf(STATUSES), (status) =>
+  orderStatusLabel({ status }),
+);
 export const PAYMENT_CHOICES = withAny('Tous', keysOf(PAYMENT_STATUSES), paymentStatusLabel);
