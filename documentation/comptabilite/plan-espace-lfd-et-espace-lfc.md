@@ -1,10 +1,12 @@
 # Plan — deux espaces au back-office : Finance (la société), et La Folie Coffee
 
-> 📝 **Plan, rien n'est bâti** (2026-12-10). Demandé par Hugo le 2026-12-10 :
-> un sélecteur en tête du menu principal entre un « vrai » espace comptabilité
-> de la société et l'espace de l'application La Folie Coffee. Contredit par
-> `vitruve` le 2026-12-10 : deux bloquants et quatre sérieux, tous repris
-> ci-dessous (§ 3).
+> 🟡 **Bâti sur `dev` le 2026-12-10** (L0 à L5, étape 1 « étendre » de L5).
+> Demandé par Hugo le 2026-12-10 ; contredit par `vitruve` (§ 3, § 2.10).
+> **Reste** : L5 étape 2 (Hugo accorde `company_finance` à l'écran,
+> `/admin/staff-roles`) puis étape 3 (resserrer) ; ramener côté Finance les
+> conditions imprimées, le préfixe des factures et le logo (§ 2.3) ; le récap
+> des factures exige encore `b2b_accounting` (route partagée). Ce plan devient
+> une doc d'état une fois l'étape 3 faite.
 
 ## Partie 1 — l'idée, simplement
 
