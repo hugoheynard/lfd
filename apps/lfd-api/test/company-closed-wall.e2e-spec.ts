@@ -69,7 +69,7 @@ beforeEach(async () => {
 });
 
 function archive(id: string) {
-  return ctx.asSub(E2E_STAFF_SUB).post(`/admin/companies/${id}/archive`).send({ reason: REASON });
+  return ctx.asSub(E2E_STAFF_SUB).post(`/admin/companies/${id}/delete`).send({ reason: REASON });
 }
 
 async function myCompanyIds(sub = MEMBER): Promise<string[]> {

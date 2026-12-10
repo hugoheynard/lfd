@@ -187,13 +187,13 @@ export class FicheClientActions {
   }
 
   /** Supprime un compte créé par erreur ou en double ; le serveur dit ce qui retient. */
-  archive(company: AdminCompanyDetail, reason: string): Promise<boolean> {
-    return this.run(() => this.service.archive(company.id, reason), 'Compte supprimé.');
+  delete(company: AdminCompanyDetail, reason: string): Promise<boolean> {
+    return this.run(() => this.service.delete(company.id, reason), 'Compte supprimé.');
   }
 
-  /** Rend un compte supprimé aux listes, son statut intact. */
-  unarchive(company: AdminCompanyDetail): Promise<boolean> {
-    return this.run(() => this.service.unarchive(company.id), 'Compte rétabli.');
+  /** Restaure un compte supprimé dans les listes, son statut intact. */
+  restore(company: AdminCompanyDetail): Promise<boolean> {
+    return this.run(() => this.service.restore(company.id), 'Compte restauré.');
   }
 
   /** Accorde (ou retire) les crédits de règlement — l'ensemble complet part. */

@@ -9,7 +9,7 @@ function render(archivedByName: string | null, reason: string | null) {
   fixture.componentRef.setInput('archivedByName', archivedByName);
   fixture.componentRef.setInput('reason', reason);
   const restores: number[] = [];
-  fixture.componentInstance.unarchive.subscribe(() => restores.push(1));
+  fixture.componentInstance.restore.subscribe(() => restores.push(1));
   fixture.detectChanges();
   return { host: fixture.nativeElement as HTMLElement, restores };
 }
@@ -30,7 +30,7 @@ describe('bandeau du compte supprimé', () => {
     expect(host.textContent).not.toContain('par');
   });
 
-  it('« Rétablir le compte » demande le rétablissement', () => {
+  it('« Restaurer le compte » demande la restauration', () => {
     const { host, restores } = render('Camille Rousseau', 'Doublon');
     (host.querySelector('button') as HTMLButtonElement).click();
     expect(restores).toEqual([1]);

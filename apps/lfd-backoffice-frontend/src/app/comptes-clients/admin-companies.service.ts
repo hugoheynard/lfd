@@ -7,7 +7,7 @@ import type {
   AdminCompaniesListQuery,
   BillingModeEntityView,
   AccountHolderPayload,
-  ArchiveCompanyPayload,
+  DeleteCompanyPayload,
   BillingAddressPayload,
   ChorusRoutingPayload,
   ChorusServicePayload,
@@ -575,22 +575,22 @@ export class AdminCompaniesService {
   }
 
   /**
-   * **Supprime** un compte créé par erreur ou en double (un archivage : rien
-   * n'est effacé). Le serveur refuse un compte qui a des commandes, un site, ou
+   * **Supprime** un compte créé par erreur ou en double (suppression douce :
+   * rien n'est effacé). Le serveur refuse un compte qui a des commandes, un site, ou
    * un principal qui a des sites. Route `@Idempotent` : pas de clé d'intention.
    */
-  async archive(companyId: string, reason: string): Promise<void> {
+  async delete(companyId: string, reason: string): Promise<void> {
     await firstValueFrom(
-      this.http.post<void>(`${B2B_API_BASE}/admin/companies/${companyId}/archive`, {
+      this.http.post<void>(`${B2B_API_BASE}/admin/companies/${companyId}/delete`, {
         reason,
-      } satisfies ArchiveCompanyPayload),
+      } satisfies DeleteCompanyPayload),
     );
   }
 
-  /** **Rétablit** un compte supprimé : il revient dans les listes, son statut intact. */
-  async unarchive(companyId: string): Promise<void> {
+  /** **Restaure** un compte supprimé : il revient dans les listes, son statut intact. */
+  async restore(companyId: string): Promise<void> {
     await firstValueFrom(
-      this.http.post<void>(`${B2B_API_BASE}/admin/companies/${companyId}/unarchive`, null),
+      this.http.post<void>(`${B2B_API_BASE}/admin/companies/${companyId}/restore`, null),
     );
   }
 

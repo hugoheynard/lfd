@@ -192,7 +192,7 @@ describe("la page « Comptes du comptoir » — GET /admin/counter-opened-accoun
     const archived = await openedCounterAccount("Kiosque supprimé");
     // Supprimé par le vrai geste : il n'a jamais commandé.
     await staff()
-      .post(`/admin/companies/${archived.id}/archive`)
+      .post(`/admin/companies/${archived.id}/delete`)
       .send({ reason: "Ouvert par erreur" })
       .expect(204);
     await createCompany(ctx.prisma, { enseigne: "Café actif" });

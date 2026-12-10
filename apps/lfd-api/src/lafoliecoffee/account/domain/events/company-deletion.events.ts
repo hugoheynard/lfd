@@ -5,10 +5,10 @@ import type { NamedRef } from "./journal-names.js";
 import { CompanyStaffAct } from "./staff-acts.event.js";
 
 /**
- * L'équipe a supprimé (archivé) un compte qui n'a jamais commandé. Le motif
- * part dans la charge : c'est lui qu'on relit avant de rendre le compte.
+ * L'équipe a supprimé un compte qui n'a jamais commandé. Le motif
+ * part dans la charge : c'est lui qu'on relit avant de restaurer le compte.
  */
-export class CompanyArchivedEvent extends CompanyStaffAct {
+export class CompanyDeletedEvent extends CompanyStaffAct {
   constructor(
     company: NamedRef,
     readonly reason: string,
@@ -23,8 +23,8 @@ export class CompanyArchivedEvent extends CompanyStaffAct {
   }
 }
 
-/** L'équipe a rendu un compte supprimé ; son statut n'a pas bougé. */
-export class CompanyUnarchivedEvent extends CompanyStaffAct {
+/** L'équipe a restauré un compte supprimé ; son statut n'a pas bougé. */
+export class CompanyRestoredEvent extends CompanyStaffAct {
   constructor(company: NamedRef) {
     super(company);
   }

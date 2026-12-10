@@ -3,7 +3,7 @@ import { FoldButtonComponent, FoldCalloutComponent } from 'fold-ng';
 
 /**
  * Le bandeau d'un compte **supprimé**, en tête de fiche : quand, par qui, pour
- * quel motif — et le geste qui le rend aux listes. Présentation seule : la
+ * quel motif — et le geste qui le restaure dans les listes. Présentation seule : la
  * fiche le pose quand `archivedAt` est renseigné.
  */
 @Component({
@@ -18,7 +18,7 @@ export class DeletedAccountBanner {
   readonly archivedByName = input<string | null>(null);
   readonly reason = input<string | null>(null);
 
-  readonly unarchive = output<void>();
+  readonly restore = output<void>();
 
   /**
    * La suite de « Compte supprimé » : la date, puis l'auteur et le motif quand

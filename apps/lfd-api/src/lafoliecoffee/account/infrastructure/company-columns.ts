@@ -1,6 +1,6 @@
 import type { Company, CompanySoftState } from "../domain/entities/company.js";
 import type { CompanyOpening } from "../domain/value-objects/company-opening.js";
-import { CompanyArchive } from "../domain/value-objects/company-archive.js";
+import { CompanyDeletion } from "../domain/value-objects/company-deletion.js";
 import { DirectDebitBlock } from "../domain/value-objects/direct-debit-block.js";
 import { KbisDeposit } from "../domain/value-objects/kbis-deposit.js";
 
@@ -31,7 +31,7 @@ export function companyColumnsOf(state: ReturnType<Company["toPersistence"]>) {
     deliverySignatureRequired: state.fulfillmentPreference.signatureRequired,
     ...kbisColumns(state.kbis),
     ...directDebitBlockColumns(state.directDebitBlock),
-    ...archiveColumns(state.archive),
+    ...deletionColumns(state.deletion),
     followedByStaffId: state.followedByStaffId,
   };
 }
@@ -238,8 +238,8 @@ export function directDebitBlockColumns(block: DirectDebitBlock | null): DirectD
   };
 }
 
-/** Les colonnes de la suppression (archivage) d'une ligne `companies`. */
-interface ArchiveRow {
+/** Les colonnes de la suppression douce d'une ligne `companies`. */
+interface DeletionRow {
   readonly archivedAt: Date | null;
   readonly archivedByStaffId: string | null;
   readonly archivedByName: string | null;
@@ -250,11 +250,11 @@ interface ArchiveRow {
  * Ligne → suppression, ou `null`. L'instant et le motif sont nuls ou posés
  * ensemble (contrainte `companies_archive_complete`) ; l'auteur est facultatif.
  */
-export function archiveOf(row: ArchiveRow): CompanyArchive | null {
+export function deletionOf(row: DeletionRow): CompanyDeletion | null {
   if (row.archivedAt === null || row.archiveReason === null) {
     return null;
   }
-  return CompanyArchive.reconstitute(
+  return CompanyDeletion.reconstitute(
     row.archivedAt,
     row.archivedByStaffId,
     row.archivedByName,
@@ -262,12 +262,12 @@ export function archiveOf(row: ArchiveRow): CompanyArchive | null {
   );
 }
 
-/** Suppression → colonnes, toujours les quatre : rendre le compte les remet à `null` ensemble. */
-export function archiveColumns(archive: CompanyArchive | null): ArchiveRow {
+/** Suppression → colonnes, toujours les quatre : restaurer le compte les remet à `null` ensemble. */
+export function deletionColumns(deletion: CompanyDeletion | null): DeletionRow {
   return {
-    archivedAt: archive?.archivedAt ?? null,
-    archivedByStaffId: archive?.byStaffId ?? null,
-    archivedByName: archive?.byName ?? null,
-    archiveReason: archive?.reason ?? null,
+    archivedAt: deletion?.deletedAt ?? null,
+    archivedByStaffId: deletion?.byStaffId ?? null,
+    archivedByName: deletion?.byName ?? null,
+    archiveReason: deletion?.reason ?? null,
   };
 }

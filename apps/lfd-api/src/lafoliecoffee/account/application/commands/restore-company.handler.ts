@@ -3,19 +3,19 @@ import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { DomainEventPublisher } from "../../../../platform/events/domain-event-publisher.js";
 import { CompanyNotFoundError } from "../../domain/errors/account-errors.js";
-import { CompanyUnarchivedEvent } from "../../domain/events/company-archive.events.js";
+import { CompanyRestoredEvent } from "../../domain/events/company-deletion.events.js";
 import { companyNamed } from "../../domain/events/journal-names.js";
 import { CompanyRepository } from "../../domain/ports/company.repository.js";
 import { CompanyRowLock } from "../../domain/ports/company-row.lock.js";
-import { UnarchiveCompanyCommand } from "./unarchive-company.command.js";
+import { RestoreCompanyCommand } from "./restore-company.command.js";
 
 /**
- * Rend un compte supprimé : l'agrégat refuse un compte qui ne l'est pas. Sous
+ * Restaure un compte supprimé : l'agrégat refuse un compte qui ne l'est pas. Sous
  * le même verrou de ligne que la suppression : deux clics simultanés ne
- * journalisent pas deux retours.
+ * journalisent pas deux restaurations.
  */
-@CommandHandler(UnarchiveCompanyCommand)
-export class UnarchiveCompanyHandler implements ICommandHandler<UnarchiveCompanyCommand, void> {
+@CommandHandler(RestoreCompanyCommand)
+export class RestoreCompanyHandler implements ICommandHandler<RestoreCompanyCommand, void> {
   constructor(
     private readonly companies: CompanyRepository,
     private readonly lock: CompanyRowLock,
@@ -23,7 +23,7 @@ export class UnarchiveCompanyHandler implements ICommandHandler<UnarchiveCompany
     private readonly uow: UnitOfWork,
   ) {}
 
-  async execute(command: UnarchiveCompanyCommand): Promise<void> {
+  async execute(command: RestoreCompanyCommand): Promise<void> {
     await this.uow.run(async () => {
       if (!(await this.lock.lock(command.companyId))) {
         throw new CompanyNotFoundError(command.companyId);
@@ -32,10 +32,10 @@ export class UnarchiveCompanyHandler implements ICommandHandler<UnarchiveCompany
       if (company === null) {
         throw new CompanyNotFoundError(command.companyId);
       }
-      company.unarchive();
+      company.restore();
       await this.companies.save(company);
       await this.events.publishTraced(
-        new CompanyUnarchivedEvent(companyNamed(command.companyId, company)),
+        new CompanyRestoredEvent(companyNamed(command.companyId, company)),
       );
     });
   }

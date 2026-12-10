@@ -46,16 +46,16 @@ import {
 } from "../value-objects/kbis-deposit.js";
 import { DirectDebitBlock } from "../value-objects/direct-debit-block.js";
 import { HierarchyPlace } from "../value-objects/hierarchy-place.js";
-import { CompanyArchive } from "../value-objects/company-archive.js";
+import { CompanyDeletion } from "../value-objects/company-deletion.js";
 import {
-  CompanyAlreadyArchivedError,
+  CompanyAlreadyDeletedError,
   CompanyHasOrdersError,
-  ArchivedCompanyCannotBeAttachedError,
-  ArchivedPrincipalCannotReceiveSitesError,
-  CompanyNotArchivedError,
-  PrincipalWithSitesCannotBeArchivedError,
-  SiteCannotBeArchivedError,
-} from "../errors/archive-errors.js";
+  DeletedCompanyCannotBeAttachedError,
+  DeletedPrincipalCannotReceiveSitesError,
+  CompanyNotDeletedError,
+  PrincipalWithSitesCannotBeDeletedError,
+  SiteCannotBeDeletedError,
+} from "../errors/deletion-errors.js";
 import { UnsavedParentCompanyError } from "../errors/hierarchy-errors.js";
 import {
   DirectDebitAlreadyBlockedError,
@@ -170,8 +170,8 @@ export interface ReconstituteCompanyInput {
   readonly declaredVia?: CompanyDeclarationChannel | null;
   /** Qui l'a ouverte et qui la suit, **facultatif** : absent = ni auteur ni suiveur connus. */
   readonly opening?: CompanyOpening;
-  /** La suppression (archivage), **facultative** : absente = compte non supprimé. */
-  readonly archive?: CompanyArchive | null;
+  /** La suppression douce, **facultative** : absente = compte non supprimé. */
+  readonly deletion?: CompanyDeletion | null;
   /**
    * La révision lue, **facultative** : absente = 0, celle d'une fiche jamais
    * réécrite depuis la colonne.
@@ -252,8 +252,8 @@ export interface CompanySoftState {
   readonly statusChange: { readonly status: CompanyStatus } | null;
   /** Le commercial qui suit la fiche, ou `null` — l'auteur, lui, ne s'écrit qu'à la naissance. */
   readonly followedByStaffId: string | null;
-  /** La suppression (archivage), ou `null` — les quatre colonnes ensemble. */
-  readonly archive: CompanyArchive | null;
+  /** La suppression douce, ou `null` — les quatre colonnes ensemble. */
+  readonly deletion: CompanyDeletion | null;
 }
 
 /**
@@ -305,8 +305,8 @@ export class Company {
     private readonly declaredViaValue: CompanyDeclarationChannel | null,
     /** Qui l'a ouverte (fait de naissance) et qui la suit. */
     private openingValue: CompanyOpening,
-    /** La suppression (archivage), ou `null` : le compte est dans les listes. */
-    private archiveValue: CompanyArchive | null,
+    /** La suppression douce, ou `null` : le compte est dans les listes. */
+    private deletionValue: CompanyDeletion | null,
     /** La révision chargée : celle contre laquelle une fiche lue se compare. */
     private readonly revisionValue = 0,
   ) {
@@ -462,7 +462,7 @@ export class Company {
       input.hierarchy ?? HierarchyPlace.standalone(),
       input.declaredVia ?? null,
       input.opening ?? CompanyOpening.none(),
-      input.archive ?? null,
+      input.deletion ?? null,
       input.revision ?? 0,
     );
   }
@@ -1175,11 +1175,11 @@ export class Company {
     }
     // Un compte supprimé n'entre dans aucune hiérarchie : ni comme site, ni
     // comme principal (un principal supprimé n'a pas de sites).
-    if (this.archiveValue !== null) {
-      throw new ArchivedCompanyCannotBeAttachedError(this.identityId ?? "");
+    if (this.deletionValue !== null) {
+      throw new DeletedCompanyCannotBeAttachedError(this.identityId ?? "");
     }
-    if (parent.archiveValue !== null) {
-      throw new ArchivedPrincipalCannotReceiveSitesError(parent.identityId);
+    if (parent.deletionValue !== null) {
+      throw new DeletedPrincipalCannotReceiveSitesError(parent.identityId);
     }
     this.hierarchyValue = this.hierarchyValue.attachTo(
       this.identityId,
@@ -1311,12 +1311,12 @@ export class Company {
   }
 
   /** La suppression en cours, ou `null` : le compte est dans les listes. */
-  get archiveRecord(): CompanyArchive | null {
-    return this.archiveValue;
+  get deletionRecord(): CompanyDeletion | null {
+    return this.deletionValue;
   }
 
   /**
-   * **Supprime** le compte (« Supprimer le compte ») : un archivage, rien n'est
+   * **Supprime** le compte (« Supprimer le compte ») : une suppression douce, rien n'est
    * effacé et le statut ne bouge pas. Réservé à un compte qui n'a jamais
    * commandé — dans aucun sens : un compte qui a servi se résilie, il ne
    * disparaît pas des listes. Un site se détache d'abord de son principal, et
@@ -1326,13 +1326,13 @@ export class Company {
    * le verrou de la ligne `companies` ; les sites, sous le verrou de la
    * hiérarchie (`AccountHierarchyLock`).
    *
-   * @throws {CompanyAlreadyArchivedError} déjà supprimé : le premier motif reste.
-   * @throws {SiteCannotBeArchivedError} un site rattaché à un principal.
-   * @throws {PrincipalWithSitesCannotBeArchivedError} un principal qui a des sites.
+   * @throws {CompanyAlreadyDeletedError} déjà supprimé : le premier motif reste.
+   * @throws {SiteCannotBeDeletedError} un site rattaché à un principal.
+   * @throws {PrincipalWithSitesCannotBeDeletedError} un principal qui a des sites.
    * @throws {CompanyHasOrdersError} le compte a des commandes.
-   * @throws {InvalidArchiveReasonError} motif vide ou trop long.
+   * @throws {InvalidDeletionReasonError} motif vide ou trop long.
    */
-  archive(input: {
+  delete(input: {
     readonly at: Date;
     readonly byStaffId: string | null;
     readonly byName: string | null;
@@ -1340,32 +1340,32 @@ export class Company {
     readonly hasOrders: boolean;
   }): void {
     const id = this.identityId ?? "";
-    if (this.archiveValue !== null) {
-      throw new CompanyAlreadyArchivedError(id);
+    if (this.deletionValue !== null) {
+      throw new CompanyAlreadyDeletedError(id);
     }
     if (this.hierarchyValue.parentCompanyId !== null) {
-      throw new SiteCannotBeArchivedError(id);
+      throw new SiteCannotBeDeletedError(id);
     }
     if (this.hierarchyValue.hasSubAccounts) {
-      throw new PrincipalWithSitesCannotBeArchivedError(id);
+      throw new PrincipalWithSitesCannotBeDeletedError(id);
     }
     if (input.hasOrders) {
       throw new CompanyHasOrdersError(id);
     }
-    this.archiveValue = CompanyArchive.record(input);
+    this.deletionValue = CompanyDeletion.record(input);
   }
 
   /**
-   * **Rend** un compte supprimé : il revient dans les listes, avec le statut
+   * **Restaure** un compte supprimé : il revient dans les listes, avec le statut
    * qu'il avait — la suppression ne l'a pas touché.
    *
-   * @throws {CompanyNotArchivedError} le compte n'est pas supprimé.
+   * @throws {CompanyNotDeletedError} le compte n'est pas supprimé.
    */
-  unarchive(): void {
-    if (this.archiveValue === null) {
-      throw new CompanyNotArchivedError(this.identityId ?? "");
+  restore(): void {
+    if (this.deletionValue === null) {
+      throw new CompanyNotDeletedError(this.identityId ?? "");
     }
-    this.archiveValue = null;
+    this.deletionValue = null;
   }
 
   private requireStatus(expected: CompanyStatus, message: string): void {
@@ -1414,7 +1414,7 @@ export class Company {
           ? { status: this.statusValue }
           : null,
       followedByStaffId: this.openingValue.followerStaffId,
-      archive: this.archiveValue,
+      deletion: this.deletionValue,
     };
   }
 }

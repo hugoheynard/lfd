@@ -1,6 +1,6 @@
-<fold-callout variant="warning" icon="archive">
+<fold-callout variant="warning" icon="bin">
   <strong>Compte supprimé</strong> {{ details() }}
-  <button foldButton actions size="sm" icon="undo" (click)="unarchive.emit()">
-    Rétablir le compte
+  <button foldButton actions size="sm" icon="undo" (click)="restore.emit()">
+    Restaurer le compte
   </button>
 </fold-callout>

@@ -28,7 +28,7 @@ const REASON_LABELS: Readonly<Record<Exclude<DeletionReasonChoice, 'other'>, str
  * Distincte de la résiliation (rail Activation) : supprimer retire des listes
  * un compte créé par erreur ou en double, qui n'a jamais commandé ; résilier
  * clôt la relation avec un client qui part. Rien n'est effacé — le compte se
- * rétablit.
+ * restaure.
  *
  * Le bouton se désarme sur ce que la fiche sait déjà (des commandes, un site,
  * un principal qui a des sites) et dit pourquoi. Le serveur décide quand même :
@@ -50,7 +50,7 @@ const REASON_LABELS: Readonly<Record<Exclude<DeletionReasonChoice, 'other'>, str
 export class AccountDeletionZone {
   readonly company = input.required<AdminCompanyDetail>();
   /** Le motif — le libellé choisi, ou le texte saisi sous « Autre ». */
-  readonly archive = output<string>();
+  readonly delete = output<string>();
 
   protected readonly options: readonly FoldSelectItem<DeletionReasonChoice>[] = [
     { value: 'duplicate', label: REASON_LABELS.duplicate },
@@ -96,7 +96,7 @@ export class AccountDeletionZone {
   protected confirm(): void {
     const reason = this.reason();
     if (reason !== null && this.blocker() === null) {
-      this.archive.emit(reason);
+      this.delete.emit(reason);
     }
   }
 }

@@ -53,7 +53,7 @@ async function list(query = ""): Promise<readonly AdminCompanyView[]> {
 /** Supprime par la route : la vraie transaction, le vrai CHECK. */
 async function archive(companyId: string): Promise<void> {
   await staff()
-    .post(`/admin/companies/${companyId}/archive`)
+    .post(`/admin/companies/${companyId}/delete`)
     .send({ reason: "Doublon" })
     .expect(204);
 }
@@ -104,7 +104,7 @@ describe("un compte supprimé quitte les vues du staff", () => {
   it("le désarchiver le remet dans la liste", async () => {
     const ids = await seedThree();
 
-    await staff().post(`/admin/companies/${ids.archived}/unarchive`).expect(204);
+    await staff().post(`/admin/companies/${ids.archived}/restore`).expect(204);
 
     expect((await list()).map((row) => row.id)).toContain(ids.archived);
     expect(await list("?archived=only")).toEqual([]);

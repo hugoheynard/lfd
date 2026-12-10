@@ -237,7 +237,7 @@ import { AdminCompanyContactsController } from "./http/admin-company-contacts.co
 import { AdminCompanyNotedContactsController } from "./http/admin-company-noted-contacts.controller.js";
 import { AdminCompanyFollowerController } from "./http/admin-company-follower.controller.js";
 import { AdminCompanyPiecesController } from "./http/admin-company-pieces.controller.js";
-import { AdminCompanyArchiveController } from "./http/admin-company-archive.controller.js";
+import { AdminCompanyDeletionController } from "./http/admin-company-deletion.controller.js";
 import { AdminCompanyChorusRoutingController } from "./http/admin-company-chorus-routing.controller.js";
 import { RecordChorusRoutingHandler } from "./application/commands/record-chorus-routing.handler.js";
 import { ChorusRoutingRepository } from "./domain/ports/chorus-routing.repository.js";
@@ -256,8 +256,8 @@ import { AdminCustomerAccessController } from "./http/admin-customer-access.cont
 import { AdminSupportController } from "./http/admin-support.controller.js";
 import { SupportController } from "./http/support.controller.js";
 import { ChangeCompanyStatusHandler } from "./application/commands/change-company-status.handler.js";
-import { ArchiveCompanyHandler } from "./application/commands/archive-company.handler.js";
-import { UnarchiveCompanyHandler } from "./application/commands/unarchive-company.handler.js";
+import { DeleteCompanyHandler } from "./application/commands/delete-company.handler.js";
+import { RestoreCompanyHandler } from "./application/commands/restore-company.handler.js";
 import { GetCustomerSheetHandler } from "./application/queries/get-customer-sheet.handler.js";
 import { CustomerSheetReader } from "./domain/ports/customer-sheet.reader.js";
 import { PrismaCustomerSheetReader } from "./infrastructure/prisma-customer-sheet.reader.js";
@@ -381,7 +381,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     AdminCompanyNotedContactsController,
     AdminCompanyFollowerController,
     AdminCompanyPiecesController,
-    AdminCompanyArchiveController,
+    AdminCompanyDeletionController,
     AdminCompanyChorusRoutingController,
     AdminCompanyChorusServiceController,
     CompanyDeliveryProcedureController,
@@ -501,8 +501,8 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     { provide: CompanyFollowsRepository, useClass: PrismaCompanyFollowsRepository },
     { provide: CollectionFormRepository, useClass: PrismaCollectionFormRepository },
     ChangeCompanyStatusHandler,
-    ArchiveCompanyHandler,
-    UnarchiveCompanyHandler,
+    DeleteCompanyHandler,
+    RestoreCompanyHandler,
     GetCustomerSheetHandler,
     UploadKbisByStaffHandler,
     CertifyKbisHandler,

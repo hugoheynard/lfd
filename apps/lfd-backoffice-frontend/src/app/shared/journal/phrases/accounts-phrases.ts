@@ -1008,7 +1008,7 @@ export const ACCOUNTS_PHRASES = {
   'company.in_house_declared': onClient('a marqué « restaurant maison » ', 'the'),
   'company.in_house_withdrawn': onClient('a retiré la nature « restaurant maison » ', 'to'),
   'company.archived': companyArchived,
-  'company.unarchived': onClient('a rendu le compte supprimé ', 'of'),
+  'company.unarchived': onClient('a restauré le compte supprimé ', 'of'),
   'company.contacted': companyContacted,
   'company.follower_changed': companyFollowerChanged,
   'company.billing_address_saved': billingAddressSaved,

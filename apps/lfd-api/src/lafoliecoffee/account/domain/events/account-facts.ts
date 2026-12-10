@@ -70,9 +70,9 @@ export const ACCOUNT_FACTS = {
   inHouseDeclared: "company.in_house_declared",
   /** L'équipe retire la nature « maison ». */
   inHouseWithdrawn: "company.in_house_withdrawn",
-  /** L'équipe supprime (archive) un compte qui n'a jamais commandé. */
+  /** L'équipe supprime un compte qui n'a jamais commandé. */
   archived: "company.archived",
-  /** L'équipe rend un compte supprimé. */
+  /** L'équipe restaure un compte supprimé. */
   unarchived: "company.unarchived",
   /** Un membre de l'équipe a noté un échange avec la société — suivi commercial. */
   companyContacted: "company.contacted",

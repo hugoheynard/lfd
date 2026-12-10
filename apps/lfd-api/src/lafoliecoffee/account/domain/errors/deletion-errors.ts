@@ -1,7 +1,7 @@
 import { BusinessError, DomainError } from "../../../../platform/shared/errors/app-error.js";
 
 /** Le motif d'une suppression de compte est mal formé (400) : vide, ou trop long. */
-export class InvalidArchiveReasonError extends DomainError {
+export class InvalidDeletionReasonError extends DomainError {
   constructor(reason: string) {
     super("account.archive.invalid_reason", `Motif de la suppression du compte : ${reason}`);
   }
@@ -21,7 +21,7 @@ export class CompanyHasOrdersError extends BusinessError {
 }
 
 /** Le compte est un site rattaché à un principal (409) : il se détache d'abord. */
-export class SiteCannotBeArchivedError extends BusinessError {
+export class SiteCannotBeDeletedError extends BusinessError {
   constructor(readonly companyId: string) {
     super(
       "account.archive.is_site",
@@ -31,21 +31,21 @@ export class SiteCannotBeArchivedError extends BusinessError {
 }
 
 /** Le compte est déjà supprimé (409) : on n'écrase pas le motif ni l'auteur du premier geste. */
-export class CompanyAlreadyArchivedError extends BusinessError {
+export class CompanyAlreadyDeletedError extends BusinessError {
   constructor(readonly companyId: string) {
     super(
       "account.archive.already_archived",
-      "Ce compte est déjà supprimé. Rendez-le d'abord si vous voulez changer le motif.",
+      "Ce compte est déjà supprimé. Restaurez-le d'abord si vous voulez changer le motif.",
     );
   }
 }
 
-/** Le compte n'est pas supprimé (409) : il n'y a rien à rendre. */
-export class CompanyNotArchivedError extends BusinessError {
+/** Le compte n'est pas supprimé (409) : il n'y a rien à restaurer. */
+export class CompanyNotDeletedError extends BusinessError {
   constructor(readonly companyId: string) {
     super(
       "account.archive.not_archived",
-      "Ce compte n'est pas supprimé : il est déjà dans la liste des clients, il n'y a rien à rendre.",
+      "Ce compte n'est pas supprimé : il est déjà dans la liste des clients, il n'y a rien à restaurer.",
     );
   }
 }
@@ -55,18 +55,18 @@ export class CompanyNotArchivedError extends BusinessError {
  * tant qu'ils y sont — le pendant d'un site, qui se détache d'abord.
  * Décidé par Hugo le 2026-11-22.
  */
-export class PrincipalWithSitesCannotBeArchivedError extends BusinessError {
+export class PrincipalWithSitesCannotBeDeletedError extends BusinessError {
   constructor(readonly companyId: string) {
     super("account.archive.has_sites", "Ce compte a des sites rattachés : détachez-les d'abord.");
   }
 }
 
-/** Une société supprimée ne se rattache pas comme site (409) : elle se rend d'abord. */
-export class ArchivedCompanyCannotBeAttachedError extends BusinessError {
+/** Une société supprimée ne se rattache pas comme site (409) : elle se restaure d'abord. */
+export class DeletedCompanyCannotBeAttachedError extends BusinessError {
   constructor(readonly companyId: string) {
     super(
       "account.archive.attach_archived",
-      "Ce compte est supprimé : il ne peut pas devenir le site d'une fiche principale. Rendez-le depuis sa fiche, puis rattachez-le.",
+      "Ce compte est supprimé : il ne peut pas devenir le site d'une fiche principale. Restaurez-le depuis sa fiche, puis rattachez-le.",
     );
   }
 }
@@ -75,11 +75,11 @@ export class ArchivedCompanyCannotBeAttachedError extends BusinessError {
  * Une fiche principale supprimée ne reçoit pas de site (409) : un principal
  * supprimé n'a pas de sites, par la règle même de la suppression.
  */
-export class ArchivedPrincipalCannotReceiveSitesError extends BusinessError {
+export class DeletedPrincipalCannotReceiveSitesError extends BusinessError {
   constructor(readonly companyId: string) {
     super(
       "account.archive.parent_archived",
-      "La fiche principale choisie est supprimée : elle ne peut pas recevoir de site. Rendez-la depuis sa fiche, ou choisissez-en une autre.",
+      "La fiche principale choisie est supprimée : elle ne peut pas recevoir de site. Restaurez-la depuis sa fiche, ou choisissez-en une autre.",
     );
   }
 }

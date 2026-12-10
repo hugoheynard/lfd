@@ -91,7 +91,7 @@ function render(company: Partial<AdminCompanyDetail> = {}): Rendered {
   const fixture = TestBed.createComponent(AccountDeletionZone);
   fixture.componentRef.setInput('company', { ...COMPANY, ...company });
   const emitted: string[] = [];
-  fixture.componentInstance.archive.subscribe((reason) => emitted.push(reason));
+  fixture.componentInstance.delete.subscribe((reason) => emitted.push(reason));
   fixture.detectChanges();
   const host = fixture.nativeElement as HTMLElement;
   const zone = fixture.componentInstance;

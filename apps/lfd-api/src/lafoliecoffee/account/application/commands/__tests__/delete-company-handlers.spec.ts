@@ -6,25 +6,25 @@ import { Company } from "../../../domain/entities/company.js";
 import { CompanyNotFoundError } from "../../../domain/errors/account-errors.js";
 import {
   CompanyHasOrdersError,
-  CompanyNotArchivedError,
-  PrincipalWithSitesCannotBeArchivedError,
-} from "../../../domain/errors/archive-errors.js";
+  CompanyNotDeletedError,
+  PrincipalWithSitesCannotBeDeletedError,
+} from "../../../domain/errors/deletion-errors.js";
 import { AccountHierarchyLock } from "../../../domain/ports/account-hierarchy.lock.js";
 import { CompanyRepository } from "../../../domain/ports/company.repository.js";
 import { CompanyRowLock } from "../../../domain/ports/company-row.lock.js";
 import { StaffDirectory, type StaffIdentity } from "../../../domain/ports/staff-directory.js";
-import { CompanyArchive } from "../../../domain/value-objects/company-archive.js";
+import { CompanyDeletion } from "../../../domain/value-objects/company-deletion.js";
 import { HierarchyPlace } from "../../../domain/value-objects/hierarchy-place.js";
-import { ArchiveCompanyCommand } from "../archive-company.command.js";
-import { ArchiveCompanyHandler } from "../archive-company.handler.js";
-import { UnarchiveCompanyCommand } from "../unarchive-company.command.js";
-import { UnarchiveCompanyHandler } from "../unarchive-company.handler.js";
+import { DeleteCompanyCommand } from "../delete-company.command.js";
+import { DeleteCompanyHandler } from "../delete-company.handler.js";
+import { RestoreCompanyCommand } from "../restore-company.command.js";
+import { RestoreCompanyHandler } from "../restore-company.handler.js";
 
 // L'instant de la suppression est relu tel quel, jamais comparé à l'horloge.
 const NOW = new Date("2026-11-22T09:00:00.000Z");
 const ENSEIGNE = "Ferme du Col";
 
-function company(archive: CompanyArchive | null = null, hasSubAccounts = false): Company {
+function company(deletion: CompanyDeletion | null = null, hasSubAccounts = false): Company {
   return Company.reconstitute({
     id: "c1",
     raisonSociale: "Ferme du Col SAS",
@@ -40,7 +40,7 @@ function company(archive: CompanyArchive | null = null, hasSubAccounts = false):
     activatedBy: null,
     suspensionCause: null,
     nafCode: "",
-    archive,
+    deletion,
     hierarchy: HierarchyPlace.reconstitute({
       parentCompanyId: null,
       hasSubAccounts,
@@ -125,7 +125,7 @@ class KnownStaff extends StaffDirectory {
   }
 }
 
-function archiveHandler(input: {
+function deleteHandler(input: {
   readonly stored: Company | null;
   readonly exists?: boolean;
   readonly hasOrders?: boolean;
@@ -133,7 +133,7 @@ function archiveHandler(input: {
   const calls: Calls = [];
   const companies = new RecordingCompanies(input.stored, calls);
   const events = new RecordingPublisher();
-  const handler = new ArchiveCompanyHandler(
+  const handler = new DeleteCompanyHandler(
     companies,
     new RecordingHierarchy(calls),
     new RecordingLock(input.exists ?? true, calls),
@@ -146,15 +146,15 @@ function archiveHandler(input: {
   return { handler, companies, events, calls };
 }
 
-describe("ArchiveCompanyHandler", () => {
+describe("DeleteCompanyHandler", () => {
   it("verrouille la hiérarchie puis la ligne, lit les commandes, supprime et inscrit le fait avec le motif", async () => {
-    const { handler, companies, events, calls } = archiveHandler({ stored: company() });
+    const { handler, companies, events, calls } = deleteHandler({ stored: company() });
 
-    await handler.execute(new ArchiveCompanyCommand("c1", " Doublon ", "staff_1"));
+    await handler.execute(new DeleteCompanyCommand("c1", " Doublon ", "staff_1"));
 
     expect(calls).toEqual(["hierarchy", "lock", "load", "hasOrders", "save"]);
-    expect(companies.saved?.toPersistence().archive).toMatchObject({
-      archivedAt: NOW,
+    expect(companies.saved?.toPersistence().deletion).toMatchObject({
+      deletedAt: NOW,
       byStaffId: "staff_1",
       byName: "Camille Durand",
       reason: "Doublon",
@@ -167,32 +167,32 @@ describe("ArchiveCompanyHandler", () => {
   });
 
   it("refuse un compte qui a des commandes : rien n'est sauvé, rien n'est inscrit", async () => {
-    const { handler, companies, events } = archiveHandler({
+    const { handler, companies, events } = deleteHandler({
       stored: company(),
       hasOrders: true,
     });
 
     await expect(
-      handler.execute(new ArchiveCompanyCommand("c1", "Doublon", "staff_1")),
+      handler.execute(new DeleteCompanyCommand("c1", "Doublon", "staff_1")),
     ).rejects.toBeInstanceOf(CompanyHasOrdersError);
     expect(companies.saved).toBeNull();
     expect(events.factTypes()).toEqual([]);
   });
 
   it("société inconnue au verrou : 404 avant toute lecture", async () => {
-    const { handler, calls } = archiveHandler({ stored: null, exists: false });
+    const { handler, calls } = deleteHandler({ stored: null, exists: false });
 
     await expect(
-      handler.execute(new ArchiveCompanyCommand("ghost", "Doublon", "staff_1")),
+      handler.execute(new DeleteCompanyCommand("ghost", "Doublon", "staff_1")),
     ).rejects.toBeInstanceOf(CompanyNotFoundError);
     expect(calls).toEqual(["hierarchy", "lock"]);
   });
 
   it("refuse un principal qui a des sites rattachés, en disant de les détacher", async () => {
-    const { handler, companies, events } = archiveHandler({ stored: company(null, true) });
+    const { handler, companies, events } = deleteHandler({ stored: company(null, true) });
 
-    const refused = handler.execute(new ArchiveCompanyCommand("c1", "Doublon", "staff_1"));
-    await expect(refused).rejects.toBeInstanceOf(PrincipalWithSitesCannotBeArchivedError);
+    const refused = handler.execute(new DeleteCompanyCommand("c1", "Doublon", "staff_1"));
+    await expect(refused).rejects.toBeInstanceOf(PrincipalWithSitesCannotBeDeletedError);
     await expect(refused).rejects.toThrow(
       "Ce compte a des sites rattachés : détachez-les d'abord.",
     );
@@ -201,12 +201,12 @@ describe("ArchiveCompanyHandler", () => {
   });
 });
 
-describe("UnarchiveCompanyHandler", () => {
-  function unarchiveHandler(stored: Company | null) {
+describe("RestoreCompanyHandler", () => {
+  function restoreHandler(stored: Company | null) {
     const calls: Calls = [];
     const companies = new RecordingCompanies(stored, calls);
     const events = new RecordingPublisher();
-    const handler = new UnarchiveCompanyHandler(
+    const handler = new RestoreCompanyHandler(
       companies,
       new RecordingLock(stored !== null, calls),
       events,
@@ -215,23 +215,23 @@ describe("UnarchiveCompanyHandler", () => {
     return { handler, companies, events, calls };
   }
 
-  it("rend le compte sous le verrou et inscrit le fait", async () => {
-    const { handler, companies, events, calls } = unarchiveHandler(
-      company(CompanyArchive.reconstitute(NOW, "staff_1", null, "Doublon")),
+  it("restaure le compte sous le verrou et inscrit le fait", async () => {
+    const { handler, companies, events, calls } = restoreHandler(
+      company(CompanyDeletion.reconstitute(NOW, "staff_1", null, "Doublon")),
     );
 
-    await handler.execute(new UnarchiveCompanyCommand("c1"));
+    await handler.execute(new RestoreCompanyCommand("c1"));
 
     expect(calls).toEqual(["lock", "load", "save"]);
-    expect(companies.saved?.toPersistence().archive).toBeNull();
+    expect(companies.saved?.toPersistence().deletion).toBeNull();
     expect(events.factTypes()).toEqual(["company.unarchived"]);
   });
 
   it("refuse un compte qui n'est pas supprimé", async () => {
-    const { handler, events } = unarchiveHandler(company());
+    const { handler, events } = restoreHandler(company());
 
-    await expect(handler.execute(new UnarchiveCompanyCommand("c1"))).rejects.toBeInstanceOf(
-      CompanyNotArchivedError,
+    await expect(handler.execute(new RestoreCompanyCommand("c1"))).rejects.toBeInstanceOf(
+      CompanyNotDeletedError,
     );
     expect(events.factTypes()).toEqual([]);
   });

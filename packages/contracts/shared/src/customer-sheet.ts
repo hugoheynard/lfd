@@ -226,9 +226,9 @@ export const companyStatusPayloadSchema = z
 export type CompanyStatusPayload = z.infer<typeof companyStatusPayloadSchema>;
 
 /**
- * « Supprimer le compte » (un archivage) : le motif, obligatoire. L'écran le
+ * « Supprimer le compte » (suppression douce : rien n'est effacé) : le motif, obligatoire. L'écran le
  * choisit dans une courte liste (« Doublon », « Créé par erreur ») ou le
  * saisit (« Autre ») ; le domaine refuse un motif vide ou trop long.
  */
-export const archiveCompanyPayloadSchema = z.object({ reason: z.string() });
-export type ArchiveCompanyPayload = z.infer<typeof archiveCompanyPayloadSchema>;
+export const deleteCompanyPayloadSchema = z.object({ reason: z.string() });
+export type DeleteCompanyPayload = z.infer<typeof deleteCompanyPayloadSchema>;

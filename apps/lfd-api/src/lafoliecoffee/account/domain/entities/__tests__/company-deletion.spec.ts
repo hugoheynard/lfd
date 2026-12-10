@@ -1,15 +1,15 @@
 import { Company } from "../company.js";
 import {
-  ArchivedCompanyCannotBeAttachedError,
-  ArchivedPrincipalCannotReceiveSitesError,
-  CompanyAlreadyArchivedError,
+  DeletedCompanyCannotBeAttachedError,
+  DeletedPrincipalCannotReceiveSitesError,
+  CompanyAlreadyDeletedError,
   CompanyHasOrdersError,
-  CompanyNotArchivedError,
-  InvalidArchiveReasonError,
-  PrincipalWithSitesCannotBeArchivedError,
-  SiteCannotBeArchivedError,
-} from "../../errors/archive-errors.js";
-import { CompanyArchive } from "../../value-objects/company-archive.js";
+  CompanyNotDeletedError,
+  InvalidDeletionReasonError,
+  PrincipalWithSitesCannotBeDeletedError,
+  SiteCannotBeDeletedError,
+} from "../../errors/deletion-errors.js";
+import { CompanyDeletion } from "../../value-objects/company-deletion.js";
 import { HierarchyPlace } from "../../value-objects/hierarchy-place.js";
 
 // L'instant n'est relu que tel quel, jamais comparé à l'horloge.
@@ -19,7 +19,7 @@ function company(over: {
   readonly id?: string;
   readonly hasSubAccounts?: boolean;
   readonly parentCompanyId?: string | null;
-  readonly archive?: CompanyArchive | null;
+  readonly deletion?: CompanyDeletion | null;
 }): Company {
   return Company.reconstitute({
     id: over.id ?? "c1",
@@ -36,7 +36,7 @@ function company(over: {
     activatedBy: null,
     suspensionCause: null,
     nafCode: "",
-    archive: over.archive ?? null,
+    deletion: over.deletion ?? null,
     hierarchy: HierarchyPlace.reconstitute({
       parentCompanyId: over.parentCompanyId ?? null,
       hasSubAccounts: over.hasSubAccounts ?? false,
@@ -53,15 +53,15 @@ const GESTURE = {
   hasOrders: false,
 };
 
-describe("Company.archive", () => {
+describe("Company.delete", () => {
   it("supprime un compte sans commande : instant, auteur, motif nettoyé, statut intact", () => {
     const subject = company({});
 
-    subject.archive(GESTURE);
+    subject.delete(GESTURE);
 
     const state = subject.toPersistence();
-    expect(state.archive).toMatchObject({
-      archivedAt: AT,
+    expect(state.deletion).toMatchObject({
+      deletedAt: AT,
       byStaffId: "staff_1",
       byName: "Camille Durand",
       reason: "Doublon de La Ferme du Col",
@@ -73,62 +73,62 @@ describe("Company.archive", () => {
   it("garde l'auteur sans nom quand l'annuaire ne le connaît pas", () => {
     const subject = company({});
 
-    subject.archive({ ...GESTURE, byName: "  " });
+    subject.delete({ ...GESTURE, byName: "  " });
 
-    expect(subject.archiveRecord?.byName).toBeNull();
+    expect(subject.deletionRecord?.byName).toBeNull();
   });
 
   it("refuse un compte qui a des commandes, et dit de le résilier", () => {
     const subject = company({});
 
-    expect(() => subject.archive({ ...GESTURE, hasOrders: true })).toThrow(
+    expect(() => subject.delete({ ...GESTURE, hasOrders: true })).toThrow(
       new CompanyHasOrdersError("c1").message,
     );
-    expect(subject.archiveRecord).toBeNull();
+    expect(subject.deletionRecord).toBeNull();
   });
 
   it("refuse un site rattaché à un principal", () => {
     const subject = company({ parentCompanyId: "principal" });
 
-    expect(() => subject.archive(GESTURE)).toThrow(SiteCannotBeArchivedError);
+    expect(() => subject.delete(GESTURE)).toThrow(SiteCannotBeDeletedError);
   });
 
   it("refuse un principal qui a des sites, en disant de les détacher", () => {
     const subject = company({ hasSubAccounts: true });
 
-    expect(() => subject.archive(GESTURE)).toThrow(
-      new PrincipalWithSitesCannotBeArchivedError("c1").message,
+    expect(() => subject.delete(GESTURE)).toThrow(
+      new PrincipalWithSitesCannotBeDeletedError("c1").message,
     );
-    expect(subject.archiveRecord).toBeNull();
+    expect(subject.deletionRecord).toBeNull();
   });
 
   it("refuse un compte déjà supprimé : le premier motif reste", () => {
-    const first = CompanyArchive.reconstitute(AT, "staff_0", null, "Créé par erreur");
-    const subject = company({ archive: first });
+    const first = CompanyDeletion.reconstitute(AT, "staff_0", null, "Créé par erreur");
+    const subject = company({ deletion: first });
 
-    expect(() => subject.archive(GESTURE)).toThrow(CompanyAlreadyArchivedError);
-    expect(subject.archiveRecord?.reason).toBe("Créé par erreur");
+    expect(() => subject.delete(GESTURE)).toThrow(CompanyAlreadyDeletedError);
+    expect(subject.deletionRecord?.reason).toBe("Créé par erreur");
   });
 
   it.each(["", "   "])("refuse un motif vide (%j)", (reason) => {
-    expect(() => company({}).archive({ ...GESTURE, reason })).toThrow(InvalidArchiveReasonError);
+    expect(() => company({}).delete({ ...GESTURE, reason })).toThrow(InvalidDeletionReasonError);
   });
 
   it("refuse un motif trop long", () => {
-    expect(() => company({}).archive({ ...GESTURE, reason: "x".repeat(501) })).toThrow(
-      InvalidArchiveReasonError,
+    expect(() => company({}).delete({ ...GESTURE, reason: "x".repeat(501) })).toThrow(
+      InvalidDeletionReasonError,
     );
   });
 });
 
 describe("Company.attachTo — un compte supprimé hors de toute hiérarchie", () => {
-  const archived = CompanyArchive.reconstitute(AT, "staff_0", null, "Doublon");
+  const deleted = CompanyDeletion.reconstitute(AT, "staff_0", null, "Doublon");
 
   it("refuse de rattacher un compte supprimé comme site", () => {
-    const site = company({ archive: archived });
+    const site = company({ deletion: deleted });
 
     expect(() => site.attachTo(company({ id: "principal" }))).toThrow(
-      ArchivedCompanyCannotBeAttachedError,
+      DeletedCompanyCannotBeAttachedError,
     );
     expect(site.parentCompanyId).toBeNull();
   });
@@ -136,13 +136,13 @@ describe("Company.attachTo — un compte supprimé hors de toute hiérarchie", (
   it("refuse de rattacher un site à une fiche principale supprimée", () => {
     const site = company({});
 
-    expect(() => site.attachTo(company({ id: "principal", archive: archived }))).toThrow(
-      ArchivedPrincipalCannotReceiveSitesError,
+    expect(() => site.attachTo(company({ id: "principal", deletion: deleted }))).toThrow(
+      DeletedPrincipalCannotReceiveSitesError,
     );
     expect(site.parentCompanyId).toBeNull();
   });
 
-  it("rattache un compte rendu", () => {
+  it("rattache un compte restauré", () => {
     const site = company({});
 
     site.attachTo(company({ id: "principal" }));
@@ -151,18 +151,18 @@ describe("Company.attachTo — un compte supprimé hors de toute hiérarchie", (
   });
 });
 
-describe("Company.unarchive", () => {
-  it("rend un compte supprimé", () => {
+describe("Company.restore", () => {
+  it("restaure un compte supprimé", () => {
     const subject = company({
-      archive: CompanyArchive.reconstitute(AT, "staff_0", null, "Doublon"),
+      deletion: CompanyDeletion.reconstitute(AT, "staff_0", null, "Doublon"),
     });
 
-    subject.unarchive();
+    subject.restore();
 
-    expect(subject.toPersistence().archive).toBeNull();
+    expect(subject.toPersistence().deletion).toBeNull();
   });
 
   it("refuse un compte qui n'est pas supprimé", () => {
-    expect(() => company({}).unarchive()).toThrow(CompanyNotArchivedError);
+    expect(() => company({}).restore()).toThrow(CompanyNotDeletedError);
   });
 });

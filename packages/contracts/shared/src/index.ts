@@ -942,10 +942,10 @@ export {
   companyStatusSchema,
   companyStatusActionSchema,
   companyStatusPayloadSchema,
-  archiveCompanyPayloadSchema,
+  deleteCompanyPayloadSchema,
 } from "./customer-sheet.js";
 export type {
-  ArchiveCompanyPayload,
+  DeleteCompanyPayload,
   CompanyStatus,
   CompanyStatusAction,
   CompanyStatusPayload,

@@ -95,14 +95,14 @@ class ScriptedActions extends FicheClientActions {
     return Promise.resolve(this.succeeds);
   }
 
-  archivedWith: string[] = [];
+  deletedWith: string[] = [];
 
-  override archive(_company: AdminCompanyDetail, reason: string): Promise<boolean> {
-    this.archivedWith.push(reason);
+  override delete(_company: AdminCompanyDetail, reason: string): Promise<boolean> {
+    this.deletedWith.push(reason);
     return Promise.resolve(this.succeeds);
   }
 
-  override unarchive(): Promise<boolean> {
+  override restore(): Promise<boolean> {
     return Promise.resolve(this.succeeds);
   }
 
@@ -193,7 +193,7 @@ describe('façade — un geste réussi recharge la fiche', () => {
   });
 });
 
-describe('façade — « Supprimer le compte » et « Rétablir »', () => {
+describe('façade — « Supprimer le compte » et « Restaurer »', () => {
   beforeEach(() => {
     TestBed.resetTestingModule();
   });
@@ -202,9 +202,9 @@ describe('façade — « Supprimer le compte » et « Rétablir »', () => {
     const { facade, loads } = setup({ succeeds: true });
     await facade.reload();
 
-    await facade.archive('Doublon');
+    await facade.delete('Doublon');
 
-    expect(injected(FicheClientActions, ScriptedActions).archivedWith).toEqual(['Doublon']);
+    expect(injected(FicheClientActions, ScriptedActions).deletedWith).toEqual(['Doublon']);
     expect(loads()).toBe(2);
   });
 
@@ -212,16 +212,16 @@ describe('façade — « Supprimer le compte » et « Rétablir »', () => {
     const { facade, loads } = setup({ succeeds: false });
     await facade.reload();
 
-    await facade.archive('Doublon');
+    await facade.delete('Doublon');
 
     expect(loads()).toBe(1);
   });
 
-  it('rétablir recharge la fiche', async () => {
+  it('restaurer recharge la fiche', async () => {
     const { facade, loads } = setup({ succeeds: true });
     await facade.reload();
 
-    await facade.unarchive();
+    await facade.restore();
 
     expect(loads()).toBe(2);
   });

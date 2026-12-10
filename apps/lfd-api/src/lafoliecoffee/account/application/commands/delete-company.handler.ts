@@ -5,16 +5,16 @@ import { DomainEventPublisher } from "../../../../platform/events/domain-event-p
 import { Clock } from "../../../../platform/time/clock.js";
 import { CompanyHasOrdersReader } from "../../../orders/domain/ports/company-has-orders.reader.js";
 import { CompanyNotFoundError } from "../../domain/errors/account-errors.js";
-import { CompanyArchivedEvent } from "../../domain/events/company-archive.events.js";
+import { CompanyDeletedEvent } from "../../domain/events/company-deletion.events.js";
 import { companyNamed } from "../../domain/events/journal-names.js";
 import { AccountHierarchyLock } from "../../domain/ports/account-hierarchy.lock.js";
 import { CompanyRepository } from "../../domain/ports/company.repository.js";
 import { CompanyRowLock } from "../../domain/ports/company-row.lock.js";
 import { StaffDirectory } from "../../domain/ports/staff-directory.js";
-import { ArchiveCompanyCommand } from "./archive-company.command.js";
+import { DeleteCompanyCommand } from "./delete-company.command.js";
 
 /**
- * Supprime (archive) un compte qui n'a jamais commandé. Le handler ne décide
+ * Supprime un compte qui n'a jamais commandé. Le handler ne décide
  * de rien : il verrouille la hiérarchie puis la ligne de la société, lit chez
  * les commandes si elle en a, et l'agrégat tranche — déjà supprimé, site,
  * principal qui a des sites, commandes, motif.
@@ -27,8 +27,8 @@ import { ArchiveCompanyCommand } from "./archive-company.command.js";
  * prend pas celui de la hiérarchie : aucun cycle d'attente. Aucun mur membership : l'auth staff garde
  * la route en amont.
  */
-@CommandHandler(ArchiveCompanyCommand)
-export class ArchiveCompanyHandler implements ICommandHandler<ArchiveCompanyCommand, void> {
+@CommandHandler(DeleteCompanyCommand)
+export class DeleteCompanyHandler implements ICommandHandler<DeleteCompanyCommand, void> {
   constructor(
     private readonly companies: CompanyRepository,
     private readonly hierarchy: AccountHierarchyLock,
@@ -40,7 +40,7 @@ export class ArchiveCompanyHandler implements ICommandHandler<ArchiveCompanyComm
     private readonly uow: UnitOfWork,
   ) {}
 
-  async execute(command: ArchiveCompanyCommand): Promise<void> {
+  async execute(command: DeleteCompanyCommand): Promise<void> {
     // Le nom est figé ici, hors transaction : l'annuaire n'a rien à verrouiller.
     const agent = await this.staff.identify(command.staffUserId);
     await this.uow.run(async () => {
@@ -52,7 +52,7 @@ export class ArchiveCompanyHandler implements ICommandHandler<ArchiveCompanyComm
       if (company === null) {
         throw new CompanyNotFoundError(command.companyId);
       }
-      company.archive({
+      company.delete({
         at: this.clock.now(),
         byStaffId: command.staffUserId,
         byName: agent?.name ?? null,
@@ -61,9 +61,9 @@ export class ArchiveCompanyHandler implements ICommandHandler<ArchiveCompanyComm
       });
       await this.companies.save(company);
       await this.events.publishTraced(
-        new CompanyArchivedEvent(
+        new CompanyDeletedEvent(
           companyNamed(command.companyId, company),
-          company.archiveRecord?.reason ?? command.reason,
+          company.deletionRecord?.reason ?? command.reason,
         ),
       );
     });

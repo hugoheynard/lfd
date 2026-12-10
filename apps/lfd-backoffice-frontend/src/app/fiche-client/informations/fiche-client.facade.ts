@@ -170,12 +170,12 @@ export class FicheClientFacade {
     return this.mutate((company) => this.actions.terminate(company));
   }
 
-  archive(reason: string): Promise<void> {
-    return this.mutate((company) => this.actions.archive(company, reason));
+  delete(reason: string): Promise<void> {
+    return this.mutate((company) => this.actions.delete(company, reason));
   }
 
-  unarchive(): Promise<void> {
-    return this.mutate((company) => this.actions.unarchive(company));
+  restore(): Promise<void> {
+    return this.mutate((company) => this.actions.restore(company));
   }
 
   grantTerms(terms: readonly DeferredTerm[]): Promise<void> {

@@ -13,7 +13,7 @@ Deux gestes de fin de vie, et ils ne disent pas la même chose :
 | **Supprimer le compte** | il a été créé par erreur ou en double, et n'a jamais commandé | **non**                         | non                            |
 
 - **Supprimer** est un _soft delete_ : rien n'est effacé, le compte se
-  **rétablit**, et le filtre « Supprimés » de la liste des clients le retrouve.
+  **restaure**, et le filtre « Supprimés » de la liste des clients le retrouve.
 - **Un motif est obligatoire** : « Doublon », « Créé par erreur », ou
   « Autre » avec un texte. Il part au journal.
 - **Une commande l'empêche** — passée par le compte, pour lui comme site, ou
@@ -26,7 +26,7 @@ Deux gestes de fin de vie, et ils ne disent pas la même chose :
 flowchart LR
   A[Compte] -->|a des commandes| R[Résilier : reste listé, accès fermé]
   A -->|aucune commande| S[Supprimer : sort des listes, accès fermé]
-  S -->|Rétablir| A
+  S -->|Restaurer| A
 ```
 
 ## 2. Technique
@@ -43,20 +43,23 @@ d'auteur sont au registre RGPD.
 
 ### 2.2 Le geste
 
-- `Company.archive({ at, byStaffId, byName, reason, hasOrders })` refuse : un
+- `Company.delete({ at, byStaffId, byName, reason, hasOrders })` refuse : un
   compte déjà supprimé, un site, un principal qui a des sites, un compte qui a
   des commandes (`CompanyHasOrdersError`, 409, « Résiliez-le »), un motif vide
-  ou de plus de 500 caractères. `unarchive()` le rétablit.
+  ou de plus de 500 caractères. `restore()` le restaure.
 - « A-t-il des commandes ? » est une lecture publiée par les commandes
   (`orders/domain/ports/company-has-orders.reader.ts`) : une commande non
   brouillon où la société est `company_id`, `principal_company_id` ou
   `billed_company_id`.
-- `ArchiveCompanyHandler`, dans une transaction : verrou de la hiérarchie,
+- `DeleteCompanyHandler`, dans une transaction : verrou de la hiérarchie,
   ligne `companies` en `FOR UPDATE`, lecture des commandes, agrégat,
-  sauvegarde, faits `company.archived` (avec le motif) / `company.unarchived`.
-- Routes : `POST /admin/companies/:id/archive` (`{ reason }`) et
-  `/unarchive`, `@Idempotent`, droit `b2b_companies` en écriture (celui du
+  sauvegarde, faits `company.archived` (avec le motif) / `company.unarchived` (`RestoreCompanyHandler`) — valeurs écrites, elles gardent leur nom.
+- Routes : `POST /admin/companies/:id/delete` (`{ reason }`) et
+  `/restore`, `@Idempotent`, droit `b2b_companies` en écriture (celui du
   changement de statut).
+  Les anciens chemins `archive` et `unarchive` restent servis par le même
+  contrôleur le temps d'un déploiement, tant que le back-office en ligne les
+  appelle ; ils se retirent au déploiement suivant.
 
 ### 2.3 Le mur : « la société est fermée »
 
@@ -108,7 +111,7 @@ Fiche client, onglet Informations : la `fold-danger-zone` « Supprimer le
 compte » (`fiche-client/account-deletion-zone/`), désarmée avec sa phrase
 quand il y a des commandes, un principal ou des sites ; un compte supprimé
 montre un bandeau (`deleted-account-banner/`) avec la date, l'auteur, le motif
-et « Rétablir le compte ». Le rail « État du compte » porte, lui, mettre en
+et « Restaurer le compte ». Le rail « État du compte » porte, lui, mettre en
 pause, réactiver et résilier.
 
 ## 3. Reste à faire
