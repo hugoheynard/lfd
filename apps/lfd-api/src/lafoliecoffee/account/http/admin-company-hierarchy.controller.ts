@@ -108,9 +108,10 @@ export class AdminCompanyHierarchyController {
   async follow(
     @Param("companyId") companyId: string,
     @Body(new ZodBody(followAspectPayloadSchema)) payload: FollowAspectPayload,
+    @StaffUserId() staffUserId: string,
   ): Promise<void> {
     await this.commands.execute<FollowParentCommand, void>(
-      new FollowParentCommand(companyId, payload.aspect),
+      new FollowParentCommand(companyId, payload.aspect, staffUserId),
     );
   }
 

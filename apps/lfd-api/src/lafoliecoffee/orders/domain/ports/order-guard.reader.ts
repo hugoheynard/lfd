@@ -1,3 +1,4 @@
+import type { AccountSettlementStanding } from "../../../shared/account-settlement/account-settlement.js";
 import { CompanyStatusReader } from "./company-status.reader.js";
 
 export type { OrderCompanyStatus } from "./company-status.reader.js";
@@ -7,9 +8,10 @@ export type OrderRole = "owner" | "admin" | "orders" | "billing";
 
 /**
  * Où en est le règlement au compte d'une société : accordé, accordé mais
- * prélèvement bloqué par la comptabilité, ou jamais accordé.
+ * prélèvement bloqué par la comptabilité, ou jamais accordé. Le type est
+ * celui de la règle partagée avec la boutique.
  */
-export type AccountSettlementStanding = "granted" | "blocked" | "none";
+export type { AccountSettlementStanding };
 
 /**
  * Port de **lecture** des garde-fous d'une commande : le rôle du demandeur dans

@@ -333,6 +333,12 @@ export interface ActivationTraceView {
   /** ISO. */
   readonly at: string;
   readonly by: StaffActorView | null;
+  /**
+   * La forme de l'activation : le clic « Activer » (`manual`), ou un site porté
+   * par son principal actif (`carried`), activé au geste de `by`. Absente d'un
+   * serveur plus ancien, et `manual` pour une activation antérieure à la forme.
+   */
+  readonly mode?: "manual" | "carried";
 }
 
 /**
@@ -373,6 +379,12 @@ export interface ActivationGate {
   readonly blocking: readonly ActivationBlocker[];
   /** L'état pièce par pièce — de quoi dresser la liste, sans la redéduire. */
   readonly checklist: readonly ActivationCheck[];
+  /**
+   * Le site suit la facturation de son principal, et ce principal est actif :
+   * il n'a rien d'autre à fournir qu'un numéro, et s'activera de lui-même au
+   * geste de l'équipe qui le saisit. Absent d'un serveur plus ancien.
+   */
+  readonly carried?: boolean;
 }
 
 /**

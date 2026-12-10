@@ -34,7 +34,7 @@ flowchart LR
 ## 2. Ce qui existe (ouvert le 2026-11-28)
 
 - **Le crédit** se juge dans `accountStanding`
-  (`apps/lfd-api/src/lafoliecoffee/orders/application/services/order-settlement.ts:166`) :
+  (`apps/lfd-api/src/lafoliecoffee/shared/account-settlement/account-settlement.ts:63`) :
   société **`active`** (et payeur actif, `settlingStatusOf`) **et**
   `settlesOnAccount` du payeur. Sinon `TermsNotGrantedError`.
 - **`settlesOnAccount`** (`prisma-order-guard.reader.ts:49`) lit

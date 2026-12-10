@@ -12,11 +12,11 @@ import {
   PublicBuyerAccountUnavailableError,
   PublicBuyerCardRefusedError,
 } from "../../domain/errors/public-buyer-errors.js";
-import type { OrderCompanyStatus } from "../../domain/ports/company-status.reader.js";
-import type {
-  AccountSettlementStanding,
-  OrderGuardReader,
-} from "../../domain/ports/order-guard.reader.js";
+import {
+  accountStanding,
+  type SettlementParties,
+} from "../../../shared/account-settlement/account-settlement.js";
+import type { OrderGuardReader } from "../../domain/ports/order-guard.reader.js";
 import { ORDER_CARD_SUBJECT_TYPE, orderCardTag } from "./order-card-subject.js";
 
 /** Les deux ports dont la décision de règlement a besoin, et eux seuls. */
@@ -144,63 +144,13 @@ function inHouseBuyerRequiresCard(settlement: OrderSettlement | null): false {
   return false;
 }
 
-/** La société qui commande, et le payeur copié sur la commande. */
-export interface SettlementParties {
-  readonly companyId: string | null;
-  /** `null` sans société ; la société elle-même quand elle paie seule. */
-  readonly payerId: string | null;
-}
-
 /**
- * Une société **active** dont le PAYEUR a un crédit accordé, et un
- * prélèvement non bloqué, peut régler au compte.
- *
- * 🔴 Les termes lus sont ceux du payeur (`sous-comptes.md` §2.3, T44) :
- * un site qui suit `billing` commande au compte de son principal. Le statut
- * lu est celui de la société qui commande — un site en attente ne commande
- * pas au compte de qui que ce soit — PUIS celui du payeur
- * ({@link settlingStatusOf}) : un principal suspendu après la passation ne
- * règle plus au compte (Hugo, 2026-11-03,
- * `documentation/comptes-client/plan-suspendue-au-prix-pro.md` § 5, décision 2).
- *
- * Sans entreprise, ou entreprise non activée : jamais. Le crédit se négocie
- * avec une société cliente, pas avec un panier.
+ * La règle elle-même vit dans `lafoliecoffee/shared/account-settlement/` :
+ * la boutique la lit aussi (la `CompanyView`), et `account` n'importe pas
+ * `orders`. Ses appelants de la passation l'importent d'ici.
  */
-export async function accountStanding(
-  guard: SettlementPorts["guard"],
-  parties: SettlementParties,
-): Promise<AccountSettlementStanding> {
-  const { companyId } = parties;
-  if (companyId === null) {
-    return "none";
-  }
-  const status = await settlingStatusOf(
-    guard,
-    companyId,
-    parties.payerId,
-    await guard.companyStatusOf(companyId),
-  );
-  return status === "active" ? guard.settlesOnAccount(parties.payerId ?? companyId) : "none";
-}
-
-/**
- * **Le statut qui juge le crédit** : celui de la société qui commande, déjà
- * lu par l'appelant, puis celui du PAYEUR quand c'en est un autre (décision
- * 2 du plan `plan-suspendue-au-prix-pro.md`, 2026-11-03). Une suspension ne
- * touche plus qu'au crédit, et le crédit est celui du payeur : un site actif
- * dont le principal payeur est suspendu ne règle plus au compte.
- *
- * Le payeur n'est relu que s'il est distinct et que la société est active —
- * la lecture du statut d'une société qui paie seule ne double pas.
- */
-export async function settlingStatusOf(
-  guard: Pick<SettlementPorts["guard"], "companyStatusOf">,
-  companyId: string,
-  payerId: string | null,
-  status: OrderCompanyStatus | null,
-): Promise<OrderCompanyStatus | null> {
-  if (status !== "active" || payerId === null || payerId === companyId) {
-    return status;
-  }
-  return guard.companyStatusOf(payerId);
-}
+export {
+  accountStanding,
+  settlingStatusOf,
+  type SettlementParties,
+} from "../../../shared/account-settlement/account-settlement.js";

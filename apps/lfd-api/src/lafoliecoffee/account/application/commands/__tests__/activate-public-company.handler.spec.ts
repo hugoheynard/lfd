@@ -1,3 +1,4 @@
+import { inertCarriedCascade } from "./carried-activation-doubles.js";
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { RecordingPublisher } from "../../../../../platform/events/__tests__/recording-publisher.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
@@ -181,6 +182,7 @@ function handler(formeJuridique: string): {
     new RecordingHierarchyLock(log),
     new FollowsReaderOver(new InMemoryFollows(log)),
     opening,
+    inertCarriedCascade(),
   );
   return {
     run: () => activate.execute(new ActivateCompanyByStaffCommand("ecole", "staff_1")),

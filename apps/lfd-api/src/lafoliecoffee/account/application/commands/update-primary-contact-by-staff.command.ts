@@ -12,6 +12,8 @@ import type { ContactDetailsInput } from "../../domain/value-objects/contact-det
 export class UpdatePrimaryContactByStaffCommand {
   constructor(
     readonly companyId: string,
+    /** L'agent : l'auteur de l'activation qu'un numéro saisi peut causer. */
+    readonly staffUserId: string,
     readonly details: ContactDetailsInput,
     /**
      * La révision de la fiche lue par l'écran (`If-Match`), ou `null` : rien

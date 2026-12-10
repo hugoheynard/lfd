@@ -1,3 +1,4 @@
+import { activationModeOf } from "../domain/value-objects/activation-mode.js";
 import type { ChorusRoutingView } from "@lfd/contracts";
 import { Injectable } from "@nestjs/common";
 
@@ -58,6 +59,7 @@ const COMPANY_SELECT = {
   activatedByStaffId: true,
   activatedByName: true,
   activatedByRole: true,
+  activationMode: true,
   suspensionCause: true,
   // Préférence d'acheminement : lue sur la fiche seulement, mais si peu coûteuse
   // (trois colonnes, aucune jointure) qu'un second select ne se justifierait pas.
@@ -242,6 +244,7 @@ export class PrismaAdminCompanyReader extends AdminCompanyReader {
                       name: row.activatedByName ?? "",
                       role: row.activatedByRole ?? "",
                     },
+              mode: activationModeOf(row.activationMode) ?? "manual",
             },
       suspensionCause: row.suspensionCause,
       fulfillmentPreference: {

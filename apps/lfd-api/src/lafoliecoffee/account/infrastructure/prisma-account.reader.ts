@@ -12,7 +12,12 @@ import {
   type StoredAccountView,
 } from "../domain/ports/account.reader.js";
 import { parseNavPreferences } from "../domain/value-objects/nav-preferences.js";
-import { COMPANY_VIEW_SELECT, toCompanyView } from "./company-view.mapper.js";
+import {
+  accountSettlementOf,
+  COMPANY_VIEW_SELECT,
+  toCompanyView,
+  type CompanyViewRow,
+} from "./company-view.mapper.js";
 
 /**
  * Lecture du compte en **trois lectures indépendantes, lancées ensemble** : la
@@ -93,7 +98,7 @@ export class PrismaAccountReader extends AccountReader {
       orderBy: { createdAt: "asc" },
       select: { role: true, company: { select: COMPANY_VIEW_SELECT } },
     });
-    return rows.map(({ role, company }) => toCompanyView(role, company));
+    return Promise.all(rows.map(({ role, company }) => companyViewOf(role, company)));
   }
 
   /**
@@ -112,18 +117,29 @@ export class PrismaAccountReader extends AccountReader {
       select: COMPANY_VIEW_SELECT,
     });
     const byId = new Map(rows.map((company) => [company.id, company]));
-    return reachable.flatMap(({ companyId, via, role, readsBilling }) => {
-      const company = byId.get(companyId);
-      // Absente entre les deux lectures : pas de société inventée.
-      return company === undefined
-        ? []
-        : [
-            {
-              company: toCompanyView(role, company),
-              via: { companyId: via.companyId, name: via.name },
-              canReadBilling: readsBilling,
-            },
-          ];
-    });
+    const sites = await Promise.all(
+      reachable.map(async ({ companyId, via, role, readsBilling }) => {
+        const company = byId.get(companyId);
+        // Absente entre les deux lectures : pas de société inventée.
+        return company === undefined
+          ? []
+          : [
+              {
+                company: await companyViewOf(role, company),
+                via: { companyId: via.companyId, name: via.name },
+                canReadBilling: readsBilling,
+              },
+            ];
+      }),
+    );
+    return sites.flat();
   }
+}
+
+/** La vue d'une société, avec le règlement au compte jugé par la règle de la passation. */
+async function companyViewOf(
+  role: Parameters<typeof toCompanyView>[0],
+  company: CompanyViewRow,
+): Promise<CompanyView> {
+  return { ...toCompanyView(role, company), accountSettlement: await accountSettlementOf(company) };
 }

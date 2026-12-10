@@ -4,6 +4,11 @@ import type { CompanyView, ContactView } from "../domain/ports/account.reader.js
 import { isPublicFormeJuridique } from "../domain/value-objects/public-nature.js";
 import { requiresVatNumber } from "../domain/value-objects/vat-liability.js";
 import { holderEmailOf, OWNER_ACCOUNT_EMAIL } from "./holder-email.projection.js";
+import {
+  accountStanding,
+  creditStandingOf,
+  type AccountSettlementStanding,
+} from "../../shared/account-settlement/account-settlement.js";
 
 /** La période « maison » en cours d'une société, s'il y en a une. */
 const IN_HOUSE_LIVE = {
@@ -55,8 +60,10 @@ export const COMPANY_VIEW_SELECT = {
   follows: {
     where: { aspect: "billing", validTo: null },
     select: {
+      parentId: true,
       parent: {
         select: {
+          status: true,
           formeJuridique: true,
           grantedTerms: true,
           directDebitBlockedAt: true,
@@ -162,5 +169,44 @@ function toContactView(row: CompanyViewRow["contacts"][number]): ContactView {
     email: row.email,
     phone: row.telephone,
     role: row.role,
+  };
+}
+
+/**
+ * **Le règlement au compte que la passation accorderait** à cette société —
+ * par `accountStanding`, la fonction même qui jugera la commande, sur ce que
+ * la ligne a déjà lu (la société, et le principal qu'elle suit en
+ * facturation : le payeur). Aucune lecture de plus.
+ */
+export function accountSettlementOf(company: CompanyViewRow): Promise<AccountSettlementStanding> {
+  const follow = company.follows[0] ?? null;
+  const parties = new Map<string, SettlingParty>([[company.id, settlingPartyOf(company)]]);
+  if (follow !== null) {
+    parties.set(follow.parentId, settlingPartyOf(follow.parent));
+  }
+  return accountStanding(
+    {
+      companyStatusOf: (id) => Promise.resolve(parties.get(id)?.status ?? null),
+      settlesOnAccount: (id) => Promise.resolve(creditStandingOf(parties.get(id) ?? null)),
+    },
+    { companyId: company.id, payerId: follow?.parentId ?? company.id },
+  );
+}
+
+interface SettlingParty {
+  readonly status: string;
+  readonly grantedTerms: readonly string[];
+  readonly directDebitBlocked: boolean;
+}
+
+function settlingPartyOf(row: {
+  readonly status: string;
+  readonly grantedTerms: readonly string[];
+  readonly directDebitBlockedAt: Date | null;
+}): SettlingParty {
+  return {
+    status: row.status,
+    grantedTerms: row.grantedTerms,
+    directDebitBlocked: row.directDebitBlockedAt !== null,
   };
 }

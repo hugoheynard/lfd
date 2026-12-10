@@ -43,9 +43,10 @@ export class AdminCompanyContactsController {
     @Param("companyId") companyId: string,
     @Body(new ZodBody(contactPayloadSchema)) payload: ContactPayload,
     @ExpectedRevision() expectedRevision: number | null,
+    @StaffUserId() staffUserId: string,
   ): Promise<void> {
     await this.commands.execute<UpdatePrimaryContactByStaffCommand, void>(
-      new UpdatePrimaryContactByStaffCommand(companyId, payload, expectedRevision),
+      new UpdatePrimaryContactByStaffCommand(companyId, staffUserId, payload, expectedRevision),
     );
   }
 
@@ -98,9 +99,10 @@ export class AdminCompanyContactsController {
     @Param("companyId") companyId: string,
     @Param("contactId") contactId: string,
     @Body(new ZodBody(additionalContactPayloadSchema)) payload: AdditionalContactPayload,
+    @StaffUserId() staffUserId: string,
   ): Promise<void> {
     await this.commands.execute<UpdateContactByStaffCommand, void>(
-      new UpdateContactByStaffCommand(companyId, contactId, payload, payload.role),
+      new UpdateContactByStaffCommand(companyId, contactId, payload, payload.role, staffUserId),
     );
   }
 

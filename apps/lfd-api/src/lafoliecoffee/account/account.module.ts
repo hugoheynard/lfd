@@ -212,6 +212,12 @@ import { CompanyFollowsReader } from "./domain/ports/company-follows.reader.js";
 import { CompanyFollowsRepository } from "./domain/ports/company-follows.repository.js";
 import { PrismaAccountHierarchyLock } from "./infrastructure/prisma-account-hierarchy.lock.js";
 import { PrismaCompanyFollowsReader } from "./infrastructure/prisma-company-follows.reader.js";
+import { CompanyReachability } from "./domain/ports/company-reachability.js";
+import { PendingCarriedSitesReader } from "./domain/ports/pending-carried-sites.reader.js";
+import { PrismaCompanyReachability } from "./infrastructure/prisma-company-reachability.js";
+import { PrismaPendingCarriedSitesReader } from "./infrastructure/prisma-pending-carried-sites.reader.js";
+import { CarriedSiteActivation } from "./application/services/carried-site-activation.js";
+import { CarriedSitesCascade } from "./application/services/carried-sites-cascade.js";
 import { BillingNatureNeighboursReader } from "./domain/ports/billing-nature-neighbours.reader.js";
 import { PrismaBillingNatureNeighboursReader } from "./infrastructure/prisma-billing-nature-neighbours.reader.js";
 import { InHouseBillingNeighboursReader } from "./domain/ports/in-house-billing-neighbours.reader.js";
@@ -492,6 +498,10 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     SetGroupWithoutDeliveryHandler,
     { provide: AccountHierarchyLock, useClass: PrismaAccountHierarchyLock },
     { provide: CompanyFollowsReader, useClass: PrismaCompanyFollowsReader },
+    { provide: CompanyReachability, useClass: PrismaCompanyReachability },
+    { provide: PendingCarriedSitesReader, useClass: PrismaPendingCarriedSitesReader },
+    CarriedSiteActivation,
+    CarriedSitesCascade,
     { provide: BillingNatureNeighboursReader, useClass: PrismaBillingNatureNeighboursReader },
     // La nature « maison » (restaurants-maison.md) : un dépôt, et trois lectures étroites.
     { provide: InHousePayerRepository, useClass: PrismaInHousePayerRepository },

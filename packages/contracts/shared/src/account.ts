@@ -149,6 +149,16 @@ export interface CompanyView {
    * l'identité, l'extrait KBIS et l'adresse de facturation sont les siens.
    */
   readonly payerName?: string | null;
+  /**
+   * Le règlement au compte, jugé par le serveur avec la règle même de la
+   * passation : le statut de la société, puis celui du payeur, puis le crédit
+   * et le prélèvement du payeur. `granted` : « Ajouter au compte » passera ;
+   * `blocked` : crédit accordé, prélèvement bloqué ; `none` : la carte seule
+   * (compte en attente, suspendu, ou sans crédit). Un site en attente sous un
+   * principal qui a du crédit est donc `none`. Absent d'un serveur plus
+   * ancien : la boutique retombe alors sur `grantedTerms`.
+   */
+  readonly accountSettlement?: "granted" | "blocked" | "none";
   /** Rôle de la personne dans CETTE société. */
   readonly role: CompanyMemberRole;
   /** Contact **principal** (carte « Admin du compte entreprise »), toujours présent. */

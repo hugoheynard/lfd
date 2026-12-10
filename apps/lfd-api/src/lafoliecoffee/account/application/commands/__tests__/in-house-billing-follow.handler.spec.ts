@@ -1,3 +1,4 @@
+import { inertCarriedActivation } from "./carried-activation-doubles.js";
 import type { CreateSubAccountPayload } from "@lfd/contracts";
 
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
@@ -58,6 +59,8 @@ function follow(inHouse: readonly string[]): {
     new DirectUnitOfWork(),
     new RecordingPricingJournal(),
     new KnownInHousePayers(inHouse),
+    inertCarriedActivation(),
+    new KnownStaff(),
   );
   return { handler, follows: w.follows };
 }
@@ -66,16 +69,16 @@ describe("Suivre la facturation d'un principal — même nature maison (D3)", ()
   it("refuse un site non maison sous un principal maison, sans rien écrire", async () => {
     const { handler, follows } = follow(["groupe"]);
 
-    await expect(handler.execute(new FollowParentCommand("chalet", "billing"))).rejects.toThrow(
-      BillingFollowAcrossInHouseError,
-    );
+    await expect(
+      handler.execute(new FollowParentCommand("chalet", "billing", "staff_1")),
+    ).rejects.toThrow(BillingFollowAcrossInHouseError);
     expect(follows.saved).toEqual([]);
   });
 
   it("admet deux comptes maison", async () => {
     const { handler, follows } = follow(["groupe", "chalet"]);
 
-    await handler.execute(new FollowParentCommand("chalet", "billing"));
+    await handler.execute(new FollowParentCommand("chalet", "billing", "staff_1"));
 
     expect(follows.saved).toHaveLength(1);
   });
@@ -83,7 +86,7 @@ describe("Suivre la facturation d'un principal — même nature maison (D3)", ()
   it("un autre aspect ne lit pas la nature maison", async () => {
     const { handler, follows } = follow(["groupe"]);
 
-    await handler.execute(new FollowParentCommand("chalet", "contacts"));
+    await handler.execute(new FollowParentCommand("chalet", "contacts", "staff_1"));
 
     expect(follows.saved).toHaveLength(1);
   });
@@ -103,6 +106,7 @@ describe("Suivre la facturation d'un principal — même nature maison (D3)", ()
       inMemoryIntents(),
       new KnownStaff(),
       new KnownInHousePayers(["groupe"]),
+      inertCarriedActivation(),
     );
     const payload: CreateSubAccountPayload = {
       raisonSociale: "",

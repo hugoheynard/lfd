@@ -26,6 +26,9 @@ import { StaffDirectory } from "../../domain/ports/staff-directory.js";
 import { ensureBillingFollowKeepsInHouse } from "../../domain/services/in-house-billing-follow.js";
 import { CompanyOpening } from "../../domain/value-objects/company-opening.js";
 import { loadCompany, named } from "../services/account-hierarchy-support.js";
+import { CarriedSiteActivation } from "../services/carried-site-activation.js";
+import { staffTraceOf } from "../services/staff-trace-of.js";
+import type { StaffTrace } from "../../domain/value-objects/staff-trace.js";
 import { CreateSubAccountCommand } from "./create-sub-account.command.js";
 
 /** Le nom stable du geste, dans le registre des intentions. */
@@ -62,6 +65,7 @@ export class CreateSubAccountHandler implements ICommandHandler<CreateSubAccount
     private readonly intents: OncePerIntent,
     private readonly staff: StaffDirectory,
     private readonly inHouse: InHousePayerReader,
+    private readonly carried: CarriedSiteActivation,
   ) {}
 
   execute(command: CreateSubAccountCommand): Promise<string> {
@@ -85,12 +89,8 @@ export class CreateSubAccountHandler implements ICommandHandler<CreateSubAccount
     if (aspects.includes("pricing") && !command.mayDecidePricing) {
       throw new PricingFollowNotAllowedError();
     }
-    const company = Company.declare(
-      command.payload,
-      null,
-      "staff",
-      await this.siteOpenedBy(command.staffUserId),
-    );
+    const author = await staffTraceOf(this.staff, command.staffUserId);
+    const company = Company.declare(command.payload, null, "staff", siteOpenedBy(author));
     const siret = company.siret;
     if (siret !== null && (await this.companies.existsBySiret(siret.value))) {
       throw new SiretAlreadyRegisteredError(siret.value);
@@ -127,22 +127,17 @@ export class CreateSubAccountHandler implements ICommandHandler<CreateSubAccount
           ? this.pricingJournal.followStarted({ child, parent: named(parent), validFrom: now })
           : this.events.publishTraced(new ParentFollowedEvent(child, named(parent), aspect, now)));
       }
+      // Un site qui suit la facturation d'un principal actif, et joignable,
+      // n'a rien d'autre à fournir : il s'active au geste de celui qui le crée.
+      if (aspects.includes("billing")) {
+        await this.carried.tryActivate(id, author);
+      }
       await seal(id);
       return id;
     });
     // Le fait d'entonnoir, best-effort comme à toute création staff.
     this.events.publish(new CompanyDeclaredEvent(companyId, company.displayName(), "staff", null));
     return companyId;
-  }
-
-  /**
-   * Un site garde son auteur, nom figé à cet instant, mais aucun suiveur : le
-   * suivi commercial est celui du principal. Inconnu de l'annuaire, le nom
-   * reste vide — on n'invente pas de nom.
-   */
-  private async siteOpenedBy(staffUserId: string): Promise<CompanyOpening> {
-    const author = await this.staff.identify(staffUserId);
-    return CompanyOpening.siteOpenedBy({ staffUserId, name: author?.name ?? null });
   }
 
   /**
@@ -163,4 +158,16 @@ export class CreateSubAccountHandler implements ICommandHandler<CreateSubAccount
     book.add(this.ids.next(), address, now);
     await this.addresses.saveDeliveryBook(book);
   }
+}
+
+/**
+ * Un site garde son auteur, nom figé à cet instant, mais aucun suiveur : le
+ * suivi commercial est celui du principal. Inconnu de l'annuaire, le nom
+ * reste vide — on n'invente pas de nom.
+ */
+function siteOpenedBy(author: StaffTrace): CompanyOpening {
+  return CompanyOpening.siteOpenedBy({
+    staffUserId: author.staffUserId,
+    name: author.name === "" ? null : author.name,
+  });
 }

@@ -24,6 +24,7 @@ import {
 import { CompanyOpening } from "../value-objects/company-opening.js";
 import type { CompanyStatus } from "../value-objects/company-status.js";
 import type { StaffTrace } from "../value-objects/staff-trace.js";
+import type { ActivationMode } from "../value-objects/activation-mode.js";
 import type { SuspensionCause } from "../value-objects/suspension-cause.js";
 import { EmailAddress } from "../value-objects/email-address.js";
 import { PersonName } from "../value-objects/person-name.js";
@@ -144,6 +145,8 @@ export interface ReconstituteCompanyInput {
   readonly activatedAt: Date | null;
   /** Qui a activé, à quel titre — `null` pour les activations antérieures à la trace. */
   readonly activatedBy: StaffTrace | null;
+  /** La forme de l'activation, **facultative** : absente = antérieure à la colonne. */
+  readonly activationMode?: ActivationMode | null;
   /** Ce qui a coupé l'accès — `null` hors suspension (cf. {@link SuspensionCause}). */
   readonly suspensionCause: SuspensionCause | null;
   /** Code NAF résolu depuis le SIRET, ou vide si pas encore connu. */
@@ -216,6 +219,8 @@ export interface CompanySoftState {
   readonly status: CompanyStatus;
   readonly activatedAt: Date | null;
   readonly activatedBy: StaffTrace | null;
+  /** `null` tant que jamais activée, ou activée avant que la forme s'écrive. */
+  readonly activationMode: ActivationMode | null;
   readonly suspensionCause: SuspensionCause | null;
   /** Code NAF résolu depuis le SIRET, ou vide si pas encore connu. */
   readonly nafCode: string;
@@ -313,6 +318,9 @@ export class Company {
     this.loadedHierarchy = hierarchyValue;
     this.loadedStatus = statusValue;
   }
+
+  /** La forme de la dernière activation — posée par `activate` ou `activateAsCarried`. */
+  private activationModeValue: ActivationMode | null = null;
 
   /** Le statut tel que chargé : `toPersistence` ne l'écrit que s'il a bougé. */
   private readonly loadedStatus: CompanyStatus;
@@ -441,7 +449,7 @@ export class Company {
 
   /** Reconstitue une société depuis la base (déjà valide — ses VOs revalident). */
   static reconstitute(input: ReconstituteCompanyInput): Company {
-    return new Company(
+    const company = new Company(
       input.id,
       input.raisonSociale,
       input.enseigne,
@@ -465,6 +473,8 @@ export class Company {
       input.deletion ?? null,
       input.revision ?? 0,
     );
+    company.activationModeValue = input.activationMode ?? null;
+    return company;
   }
 
   /** La révision chargée — celle que l'écran lit avec la fiche. */
@@ -1125,9 +1135,56 @@ export class Company {
     this.statusValue = "active";
     this.activatedAtValue = activatedAt;
     this.activatedByValue = by;
-    if (this.isPublic) {
+    this.activationModeValue = "manual";
+    // Un site porté règle avec son principal : il n'ouvre jamais son propre
+    // crédit, même de forme publique — sans quoi la boutique lui proposerait
+    // un compte que personne ne lui a accordé.
+    if (this.isPublic && !carried) {
       this.openPublicAccount();
     }
+  }
+
+  /**
+   * **Active un site porté** par son principal : il suit sa facturation, le
+   * principal est actif, et le site est joignable. Il n'a alors rien d'autre à
+   * fournir — son identité légale, son détenteur et son règlement sont ceux du
+   * principal (`sous-comptes.md` § 2.1 bis) — et le clic « Activer » ne
+   * contrôlerait rien de plus. Le geste de l'équipe qui rend ces conditions
+   * vraies l'active donc, et `by` est son auteur.
+   *
+   * Ne lève jamais : hors des conditions, rien ne change et la réponse est
+   * `false`, car le geste qui l'appelle (créer un site, saisir un numéro…) ne
+   * doit pas échouer pour autant. Seul un compte `pending` s'y prête : un
+   * compte du comptoir suit sa propre conversion, à la différence de
+   * {@link activate}. Il n'ouvre jamais de crédit propre.
+   *
+   * @returns `true` si le site vient de passer actif.
+   */
+  activateAsCarried(
+    activatedAt: Date,
+    reachable: boolean,
+    carrier: Company | null,
+    by: StaffTrace,
+  ): boolean {
+    // Un site supprimé (archivé) sort des listes : rien ne le rouvre en douce.
+    if (
+      this.statusValue !== "pending" ||
+      this.deletionValue !== null ||
+      !reachable ||
+      !this.isLegallyCarriedBy(carrier)
+    ) {
+      return false;
+    }
+    this.statusValue = "active";
+    this.activatedAtValue = activatedAt;
+    this.activatedByValue = by;
+    this.activationModeValue = "carried";
+    return true;
+  }
+
+  /** La forme de la dernière activation, ou `null` (jamais, ou avant la colonne). */
+  get activationMode(): ActivationMode | null {
+    return this.activationModeValue;
   }
 
   /**
@@ -1399,6 +1456,7 @@ export class Company {
       status: this.statusValue,
       activatedAt: this.activatedAtValue,
       activatedBy: this.activatedByValue,
+      activationMode: this.activationModeValue,
       suspensionCause: this.suspensionCauseValue,
       nafCode: this.nafCodeValue,
       kbis: this.kbisValue,

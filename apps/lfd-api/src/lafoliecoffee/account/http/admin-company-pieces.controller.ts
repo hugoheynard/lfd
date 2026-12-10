@@ -265,9 +265,10 @@ export class AdminCompanyPiecesController {
   async changeStatus(
     @Param("companyId") companyId: string,
     @Body(new ZodBody(companyStatusPayloadSchema)) payload: CompanyStatusPayload,
+    @StaffUserId() staffUserId: string,
   ): Promise<void> {
     await this.commands.execute<ChangeCompanyStatusCommand, void>(
-      new ChangeCompanyStatusCommand(companyId, payload.action, payload.reason),
+      new ChangeCompanyStatusCommand(companyId, payload.action, payload.reason, staffUserId),
     );
   }
 

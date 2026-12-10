@@ -1,3 +1,9 @@
+import {
+  FixedPendingSites,
+  inertCarriedActivation,
+  inertCarriedCascade,
+} from "./carried-activation-doubles.js";
+import { CarriedSitesCascade } from "../../services/carried-sites-cascade.js";
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { RecordingPublisher } from "../../../../../platform/events/__tests__/recording-publisher.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
@@ -138,6 +144,7 @@ class NoStaff extends StaffDirectory {
 function handler(
   parent: Company,
   parentStatus: "active" | "pending",
+  cascade: CarriedSitesCascade = inertCarriedCascade(),
 ): {
   readonly run: () => Promise<void>;
   readonly log: CallLog;
@@ -171,6 +178,7 @@ function handler(
     new RecordingHierarchyLock(log),
     reader,
     opening,
+    cascade,
   );
   return {
     run: () => activate.execute(new ActivateCompanyByStaffCommand("chalet", "staff_1")),
@@ -208,5 +216,15 @@ describe("Activer un sous-compte qui suit la facturation (sous-comptes §2.1 bis
 
     await expect(run()).rejects.toThrow(CompanyActivationBlockedError);
     expect(companies.saved).toEqual([]);
+  });
+
+  it("cherche ensuite les sites que le compte activé porte, dans la même transaction", async () => {
+    const sites = new FixedPendingSites();
+    const cascade = new CarriedSitesCascade(sites, inertCarriedActivation(), clock);
+    const { run } = handler(principalCompany("active"), "active", cascade);
+
+    await run();
+
+    expect(sites.asked).toEqual(["chalet"]);
   });
 });

@@ -6,5 +6,7 @@ export class ChangeCompanyStatusCommand {
     readonly companyId: string,
     readonly action: CompanyStatusAction,
     readonly reason: string,
+    /** L'agent : l'auteur des activations portées qu'une réactivation cause. */
+    readonly staffUserId: string,
   ) {}
 }

@@ -1,3 +1,4 @@
+import { inertCarriedActivation } from "./carried-activation-doubles.js";
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { KnownInHousePayers } from "./in-house-doubles.js";
 import { RecordingPublisher } from "../../../../../platform/events/__tests__/recording-publisher.js";
@@ -71,6 +72,8 @@ function follow(w: World) {
     new DirectUnitOfWork(),
     w.pricing,
     new KnownInHousePayers(),
+    inertCarriedActivation(),
+    new KnownStaff(),
   );
 }
 
@@ -91,7 +94,7 @@ describe("le suivi du tarif, au journal des prix", () => {
   it("suivre `pricing` l'inscrit au journal des prix, pas au fait général du compte", async () => {
     const w = world([principalCompany(), chaletCompany()]);
 
-    await follow(w).execute(new FollowParentCommand("chalet", "pricing"));
+    await follow(w).execute(new FollowParentCommand("chalet", "pricing", "staff_1"));
 
     expect(w.pricing.started).toEqual([{ child: CHILD, parent: PARENT, validFrom: clock.now() }]);
     expect(w.events.factTypes()).toEqual([]);
@@ -111,7 +114,7 @@ describe("le suivi du tarif, au journal des prix", () => {
   it("les autres aspects gardent leur fait général et n'écrivent rien au journal des prix", async () => {
     const w = world([principalCompany(), chaletCompany()]);
 
-    await follow(w).execute(new FollowParentCommand("chalet", "contacts"));
+    await follow(w).execute(new FollowParentCommand("chalet", "contacts", "staff_1"));
 
     expect(w.events.factTypes()).toEqual(["company.parent_followed"]);
     expect(w.pricing.started).toEqual([]);
@@ -133,6 +136,7 @@ describe("le suivi du tarif, au journal des prix", () => {
       inMemoryIntents(),
       new KnownStaff(),
       new KnownInHousePayers(),
+      inertCarriedActivation(),
     ).execute(
       new CreateSubAccountCommand(
         "groupe",

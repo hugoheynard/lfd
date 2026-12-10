@@ -1,3 +1,5 @@
+import { inertCarriedCascade } from "./carried-activation-doubles.js";
+import { CallLog, KnownStaff, RecordingHierarchyLock } from "./hierarchy-doubles.js";
 import type { BillingAddressPayload, DeliveryAddressPayload } from "@lfd/contracts";
 
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
@@ -135,9 +137,14 @@ describe("Les actes du staff au journal", () => {
   it("nomme la suspension — c'est le fait dont on demande l'auteur le jour même", async () => {
     const events = new RecordingPublisher();
 
-    await new ChangeCompanyStatusHandler(companies(), events, new DirectUnitOfWork()).execute(
-      new ChangeCompanyStatusCommand("c1", "suspend", "impayés répétés"),
-    );
+    await new ChangeCompanyStatusHandler(
+      companies(),
+      events,
+      new DirectUnitOfWork(),
+      new RecordingHierarchyLock(new CallLog()),
+      new KnownStaff(),
+      inertCarriedCascade(),
+    ).execute(new ChangeCompanyStatusCommand("c1", "suspend", "impayés répétés", "staff_1"));
 
     expect(events.factTypes()).toEqual(["company.status_changed"]);
     expect(events.traced[0]?.journalFact().payload).toEqual({

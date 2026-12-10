@@ -9,5 +9,7 @@ export class FollowParentCommand {
   constructor(
     readonly companyId: string,
     readonly aspect: CompanyFollowAspect,
+    /** L'agent du geste : l'auteur de l'activation qu'un suivi `billing` peut causer. */
+    readonly staffUserId: string,
   ) {}
 }

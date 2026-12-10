@@ -23,6 +23,7 @@ export function companyColumnsOf(state: ReturnType<Company["toPersistence"]>) {
     activatedByStaffId: state.activatedBy?.staffUserId ?? null,
     activatedByName: state.activatedBy?.name ?? null,
     activatedByRole: state.activatedBy?.role ?? null,
+    activationMode: state.activationMode,
     suspensionCause: state.suspensionCause,
     nafCode: state.nafCode,
     preferredFulfillmentMethod: state.fulfillmentPreference.method,

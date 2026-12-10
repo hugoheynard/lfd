@@ -11,6 +11,7 @@ import {
   asStaff,
   isoDay,
   place,
+  SEED_STAFF_SUB,
   type SeedContext,
   type SeedLine,
   shiftDays,
@@ -68,7 +69,12 @@ export async function playWeek(
   const group = week.fate === "group";
   if (group) {
     const from = new Date(week.opensAt.getTime() + HOUR_MS);
-    await followGroupBilling(context, actors, from, FollowParentCommand);
+    await followGroupBilling(
+      context,
+      actors,
+      from,
+      (id) => new FollowParentCommand(id, "billing", SEED_STAFF_SUB),
+    );
   }
   for (const [name, companyId] of actors.hotels) {
     await placeWeekOrder(context, companyId, name, week.closesAt);
@@ -79,7 +85,12 @@ export async function playWeek(
     // APRÈS le dépôt : le principal n'est jamais débité pour un site qui ne
     // le suit plus au jour du lot (`payer_detached`, sous-comptes §2.1 quater).
     const until = new Date(week.closesAt.getTime() + DEPOSIT_DELAY_MS + HOUR_MS);
-    await followGroupBilling(context, actors, until, StopFollowingParentCommand);
+    await followGroupBilling(
+      context,
+      actors,
+      until,
+      (id) => new StopFollowingParentCommand(id, "billing"),
+    );
   }
   return { week, batchIds };
 }
@@ -111,10 +122,10 @@ async function followGroupBilling(
   context: SeedContext,
   actors: CycleActors,
   at: Date,
-  Gesture: typeof FollowParentCommand | typeof StopFollowingParentCommand,
+  gesture: (companyId: string) => FollowParentCommand | StopFollowingParentCommand,
 ): Promise<void> {
   for (const companyId of actors.hotels.values()) {
-    await asStaff(at, () => context.commands.execute(new Gesture(companyId, "billing")));
+    await asStaff(at, () => context.commands.execute(gesture(companyId)));
   }
   await context.settle();
 }

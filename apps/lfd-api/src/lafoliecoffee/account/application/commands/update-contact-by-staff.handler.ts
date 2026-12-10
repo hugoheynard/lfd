@@ -10,8 +10,17 @@ import { AccountJournalNames } from "../services/account-journal-names.service.j
 import { contactRef } from "../../domain/events/journal-names.js";
 import { CONTACT_UPDATED } from "../../domain/events/site-gesture.fact.js";
 import { SiteGesturePublisher } from "../services/site-gesture.publisher.js";
+import { AccountHierarchyLock } from "../../domain/ports/account-hierarchy.lock.js";
+import { StaffDirectory } from "../../domain/ports/staff-directory.js";
+import { CarriedSiteActivation } from "../services/carried-site-activation.js";
+import { staffTraceOf } from "../services/staff-trace-of.js";
 
-/** Remplace un interlocuteur additionnel et son rôle, à la place du client. */
+/**
+ * Remplace un interlocuteur additionnel et son rôle, à la place du client.
+ *
+ * Un numéro saisi peut porter le site (cf. `AddContactByStaffHandler`) : le
+ * verrou de la hiérarchie est pris avant toute lecture.
+ */
 @CommandHandler(UpdateContactByStaffCommand)
 export class UpdateContactByStaffHandler implements ICommandHandler<
   UpdateContactByStaffCommand,
@@ -23,12 +32,17 @@ export class UpdateContactByStaffHandler implements ICommandHandler<
     private readonly uow: UnitOfWork,
     private readonly names: AccountJournalNames,
     private readonly gestures: SiteGesturePublisher,
+    private readonly lock: AccountHierarchyLock,
+    private readonly staff: StaffDirectory,
+    private readonly carried: CarriedSiteActivation,
   ) {}
 
   async execute(command: UpdateContactByStaffCommand): Promise<void> {
     const details = ContactDetails.create(command.details);
-    const company = await this.names.company(command.companyId);
+    const by = await staffTraceOf(this.staff, command.staffUserId);
     await this.uow.run(async () => {
+      await this.lock.acquire();
+      const company = await this.names.company(command.companyId);
       // Rejouer le geste ne change rien : ni fait au journal.
       if (!(await this.book.replace(command.companyId, command.contactId, details, command.role))) {
         return;
@@ -46,6 +60,7 @@ export class UpdateContactByStaffHandler implements ICommandHandler<
           command.role,
         ),
       );
+      await this.carried.tryActivate(command.companyId, by);
     });
   }
 }

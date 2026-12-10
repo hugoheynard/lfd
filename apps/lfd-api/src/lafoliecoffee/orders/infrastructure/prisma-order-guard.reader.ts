@@ -12,6 +12,7 @@ import {
   type OrderCompanyStatus,
   type OrderRole,
 } from "../domain/ports/order-guard.reader.js";
+import { creditStandingOf } from "../../shared/account-settlement/account-settlement.js";
 import { counterOpeningBuyerRole } from "./counter-opening-buyer-role.js";
 
 /** Adaptateur Prisma des garde-fous : rôle du membre + statut de l'entreprise. */
@@ -50,13 +51,9 @@ export class PrismaOrderGuardReader extends OrderGuardReader {
   }
 
   async settlesOnAccount(companyId: string): Promise<AccountSettlementStanding> {
-    const company = await this.companies.of(companyId);
-    // Aucun crédit accordé — ou société inconnue : on encaisse tout de suite.
-    if (company === null || company.grantedTerms.length === 0) {
-      return "none";
-    }
-    // Le crédit reste accordé ; seul le prélèvement est suspendu.
-    return company.directDebitBlocked ? "blocked" : "granted";
+    // Aucun crédit accordé — ou société inconnue : on encaisse tout de suite ;
+    // un prélèvement bloqué garde le crédit. La règle est partagée avec la boutique.
+    return creditStandingOf(await this.companies.of(companyId));
   }
 
   async isPublicPayer(companyId: string): Promise<boolean> {

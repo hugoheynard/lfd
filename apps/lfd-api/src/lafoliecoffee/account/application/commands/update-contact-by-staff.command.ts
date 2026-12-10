@@ -16,5 +16,7 @@ export class UpdateContactByStaffCommand {
     readonly contactId: string,
     readonly details: ContactDetailsInput,
     readonly role: AssignableRole,
+    /** L'agent : l'auteur de l'activation qu'un numéro saisi peut causer. */
+    readonly staffUserId: string,
   ) {}
 }

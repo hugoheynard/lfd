@@ -2,6 +2,7 @@ import { Controller, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
 import { CommandBus } from "@nestjs/cqrs";
 
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
+import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
 import { FollowParentCommand } from "../application/commands/follow-parent.command.js";
 import { StopFollowingParentCommand } from "../application/commands/stop-following-parent.command.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
@@ -27,9 +28,12 @@ export class AdminCompanyPricingFollowController {
   @Idempotent(
     "ouvre le suivi du tarif : rejoué, il est déjà suivi, `follow` rend faux et le handler sort sans écrire ni journaliser",
   )
-  async follow(@Param("companyId") companyId: string): Promise<void> {
+  async follow(
+    @Param("companyId") companyId: string,
+    @StaffUserId() staffUserId: string,
+  ): Promise<void> {
     await this.commands.execute<FollowParentCommand, void>(
-      new FollowParentCommand(companyId, "pricing"),
+      new FollowParentCommand(companyId, "pricing", staffUserId),
     );
   }
 

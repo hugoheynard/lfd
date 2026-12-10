@@ -209,11 +209,15 @@ describe("Le chalet sans SIRET (sous-comptes §2.1 bis)", () => {
       })
       .expect(201);
 
+    // Porté et désormais joignable, le chalet s'active au numéro saisi : le clic
+    // « Activer » n'aurait rien contrôlé de plus (activation d'un site porté).
     expect((await fiche(chalet)).gate.blocking).toEqual([]);
-    await admin().post(`/admin/companies/${chalet}/activate`).expect(204);
-    expect((await ctx.prisma.company.findUniqueOrThrow({ where: { id: chalet } })).status).toBe(
-      "active",
-    );
+    expect(
+      await ctx.prisma.company.findUniqueOrThrow({
+        where: { id: chalet },
+        select: { status: true, activationMode: true },
+      }),
+    ).toEqual({ status: "active", activationMode: "carried" });
     // La liste dit « non concerné » pour son SIRET et son KBIS.
     expect((await listed(chalet))?.legalIdentityCarriedByParent).toBe(true);
     expect((await listed(groupe))?.legalIdentityCarriedByParent).toBe(false);

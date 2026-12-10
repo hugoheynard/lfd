@@ -1,3 +1,4 @@
+import { inertCarriedActivation } from "./carried-activation-doubles.js";
 import type { CreateSubAccountPayload } from "@lfd/contracts";
 
 import { KnownInHousePayers } from "./in-house-doubles.js";
@@ -100,6 +101,7 @@ function createHandler(w: World): CreateSubAccountHandler {
     inMemoryIntents(),
     new KnownStaff(new Map([["staff_1", { name: "Lou Martin", role: "Commerciale" }]])),
     new KnownInHousePayers(),
+    inertCarriedActivation(),
   );
 }
 
@@ -368,6 +370,8 @@ describe("Suivre et cesser de suivre", () => {
       new DirectUnitOfWork(),
       w.pricing,
       new KnownInHousePayers(),
+      inertCarriedActivation(),
+      new KnownStaff(),
     );
   }
   function stopHandler(w: World): StopFollowingParentHandler {
@@ -386,7 +390,7 @@ describe("Suivre et cesser de suivre", () => {
   it("ouvre la période à l'instant de la requête", async () => {
     const w = world([principalCompany(), chaletCompany()]);
 
-    await followHandler(w).execute(new FollowParentCommand("chalet", "contacts"));
+    await followHandler(w).execute(new FollowParentCommand("chalet", "contacts", "staff_1"));
 
     expect(w.log.calls[0]).toBe("lock");
     expect(w.follows.saved[0]?.followsAt("contacts", clock.now())?.validFrom).toEqual(clock.now());
@@ -396,7 +400,7 @@ describe("Suivre et cesser de suivre", () => {
   it("suivre ce qu'on suit déjà ne s'inscrit pas", async () => {
     const w = world([principalCompany(), chaletCompany()], [chaletFollowing()]);
 
-    await followHandler(w).execute(new FollowParentCommand("chalet", "billing"));
+    await followHandler(w).execute(new FollowParentCommand("chalet", "billing", "staff_1"));
 
     expect(w.follows.saved).toEqual([]);
     expect(w.events.factTypes()).toEqual([]);

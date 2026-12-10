@@ -177,7 +177,17 @@ export const ACCOUNTS_AND_CARTS_FACTS = {
     [payload({ via: z.enum(["self", "staff"]), ownerUserId: ref("user").nullable() })],
   ),
   "company.step_reached": labelled({ step: z.enum(["vat", "kbis", "billing", "delivery"]) }),
-  "company.activated": labelled({ activatedAt: instant() }),
+  /**
+   * `mode` : le clic « Activer » (`manual`), ou un site porté par son principal
+   * actif (`carried`), activé au geste de l'équipe qui l'a rendu possible ;
+   * `carriedBy` nomme alors ce principal. Absent : un fait écrit avant que la
+   * forme s'écrive, donc `manual`.
+   */
+  "company.activated": labelled({
+    activatedAt: instant(),
+    mode: z.enum(["manual", "carried"]).optional(),
+    carriedBy: named("company").optional(),
+  }),
   /**
    * `issuedOn` : la date de délivrance lue en tête de l'extrait (`AAAA-MM-JJ`) ;
    * absente des faits écrits avant qu'elle se saisisse.

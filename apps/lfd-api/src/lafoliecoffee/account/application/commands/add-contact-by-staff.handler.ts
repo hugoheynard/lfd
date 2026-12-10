@@ -12,6 +12,10 @@ import { AccountJournalNames } from "../services/account-journal-names.service.j
 import { contactRef } from "../../domain/events/journal-names.js";
 import { CONTACT_ADDED } from "../../domain/events/site-gesture.fact.js";
 import { SiteGesturePublisher } from "../services/site-gesture.publisher.js";
+import { AccountHierarchyLock } from "../../domain/ports/account-hierarchy.lock.js";
+import { StaffDirectory } from "../../domain/ports/staff-directory.js";
+import { CarriedSiteActivation } from "../services/carried-site-activation.js";
+import { staffTraceOf } from "../services/staff-trace-of.js";
 
 /** Le nom stable du geste, dans le registre des intentions. */
 const ADD_CONTACT_GESTURE = "account.add-contact-by-staff";
@@ -23,6 +27,11 @@ const ADD_CONTACT_GESTURE = "account.add-contact-by-staff";
  * scellée dans la transaction de l'ajout ; un double clic rend le contact déjà
  * ajouté, sans second contact ni second fait. Le sujet est la société et
  * l'empreinte de la saisie : la même clé sur un autre contact est refusée (409).
+ *
+ * **Un numéro saisi peut porter le site** : un site qui suit la facturation
+ * d'un principal actif n'attendait que lui, et s'active dans la transaction
+ * de l'ajout, au nom de l'agent (`CarriedSiteActivation`). D'où le verrou de
+ * la hiérarchie, pris dans la transaction scellée et avant toute lecture.
  *
  * @throws {GestureInFlightError} la même clé est encore en vol.
  * @throws {IntentKeyReusedError} la clé a servi pour un autre ajout.
@@ -36,6 +45,9 @@ export class AddContactByStaffHandler implements ICommandHandler<AddContactBySta
     private readonly names: AccountJournalNames,
     private readonly gestures: SiteGesturePublisher,
     private readonly intents: OncePerIntent,
+    private readonly lock: AccountHierarchyLock,
+    private readonly staff: StaffDirectory,
+    private readonly carried: CarriedSiteActivation,
   ) {}
 
   execute(command: AddContactByStaffCommand): Promise<string> {
@@ -56,8 +68,10 @@ export class AddContactByStaffHandler implements ICommandHandler<AddContactBySta
     seal: (contactId: string) => Promise<void>,
   ): Promise<string> {
     const details = ContactDetails.create(command.details);
-    const company = await this.names.company(command.companyId);
+    const by = await staffTraceOf(this.staff, command.staffUserId);
     return await this.uow.run(async () => {
+      await this.lock.acquire();
+      const company = await this.names.company(command.companyId);
       const contactId = await this.book.add(command.companyId, details, command.role);
       await this.gestures.publish({
         type: CONTACT_ADDED,
@@ -68,6 +82,7 @@ export class AddContactByStaffHandler implements ICommandHandler<AddContactBySta
       await this.events.publishTraced(
         new ContactAddedByStaffEvent(company, contactRef(contactId, details), command.role),
       );
+      await this.carried.tryActivate(command.companyId, by);
       await seal(contactId);
       return contactId;
     });

@@ -11,6 +11,9 @@ import { CompanyRepository } from "../../domain/ports/company.repository.js";
 import { InHousePayerReader } from "../../domain/ports/in-house-payer.reader.js";
 import { PricingFollowJournal } from "../../domain/ports/pricing-follow.journal.js";
 import { loadCompany, loadParentOf, named } from "../services/account-hierarchy-support.js";
+import { CarriedSiteActivation } from "../services/carried-site-activation.js";
+import { staffTraceOf } from "../services/staff-trace-of.js";
+import { StaffDirectory } from "../../domain/ports/staff-directory.js";
 import { FollowParentCommand } from "./follow-parent.command.js";
 
 /**
@@ -20,6 +23,10 @@ import { FollowParentCommand } from "./follow-parent.command.js";
  * comptes (`restaurants-maison.md`).
  *
  * Idempotent : suivre ce qu'on suit déjà ne rouvre rien et ne s'inscrit pas.
+ *
+ * Commencer à suivre `billing` d'un principal actif porte le site : joignable
+ * et en attente, il s'active dans la même transaction, au nom de l'agent
+ * (`CarriedSiteActivation`).
  */
 @CommandHandler(FollowParentCommand)
 export class FollowParentHandler implements ICommandHandler<FollowParentCommand, void> {
@@ -32,9 +39,12 @@ export class FollowParentHandler implements ICommandHandler<FollowParentCommand,
     private readonly uow: UnitOfWork,
     private readonly pricingJournal: PricingFollowJournal,
     private readonly inHouse: InHousePayerReader,
+    private readonly carried: CarriedSiteActivation,
+    private readonly staff: StaffDirectory,
   ) {}
 
   async execute(command: FollowParentCommand): Promise<void> {
+    const by = await staffTraceOf(this.staff, command.staffUserId);
     await this.uow.run(async () => {
       await this.lock.acquire();
       const child = await loadCompany(this.companies, command.companyId);
@@ -67,6 +77,9 @@ export class FollowParentHandler implements ICommandHandler<FollowParentCommand,
       await this.events.publishTraced(
         new ParentFollowedEvent(named(child), named(parent), command.aspect, now),
       );
+      if (command.aspect === "billing") {
+        await this.carried.tryActivate(child.id, by);
+      }
     });
   }
 }

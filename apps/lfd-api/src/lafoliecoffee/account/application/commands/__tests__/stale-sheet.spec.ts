@@ -1,3 +1,4 @@
+import { inertStaffContactPorts } from "./carried-activation-doubles.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import { KnownInHousePayers } from "./in-house-doubles.js";
 import { FixedNatureNeighbours } from "./hierarchy-doubles.js";
@@ -73,7 +74,8 @@ function build() {
         uow,
         silentGestures(),
         new FixedHolderAccountEmail(null),
-      ).execute(new UpdatePrimaryContactByStaffCommand("c1", HOLDER, revision)),
+        ...inertStaffContactPorts(),
+      ).execute(new UpdatePrimaryContactByStaffCommand("c1", "staff_1", HOLDER, revision)),
     terms: (revision) =>
       new GrantTermsHandler(companies, events, uow).execute(
         new GrantTermsCommand("c1", ["monthly"], revision),

@@ -16,6 +16,7 @@ import {
 import { CompanyRepository, type KbisLocation } from "../domain/ports/company.repository.js";
 import { CompanyOpening } from "../domain/value-objects/company-opening.js";
 import { ContactDetails } from "../domain/value-objects/contact-details.js";
+import { activationModeOf } from "../domain/value-objects/activation-mode.js";
 import { HierarchyPlace } from "../domain/value-objects/hierarchy-place.js";
 import {
   deletionOf,
@@ -251,6 +252,7 @@ export class PrismaCompanyRepository extends CompanyRepository {
               name: row.activatedByName ?? "",
               role: row.activatedByRole ?? "",
             },
+      activationMode: activationModeOf(row.activationMode),
       suspensionCause: row.suspensionCause,
       declaredVia: row.declaredVia,
       opening: CompanyOpening.reconstitute(row),

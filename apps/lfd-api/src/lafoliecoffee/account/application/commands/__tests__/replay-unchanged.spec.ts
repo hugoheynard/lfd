@@ -1,3 +1,4 @@
+import { inertStaffContactPorts } from "./carried-activation-doubles.js";
 import { FixedNatureNeighbours } from "./hierarchy-doubles.js";
 import { KnownInHousePayers } from "./in-house-doubles.js";
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
@@ -213,9 +214,10 @@ describe("rejouer un geste du staff qui ne change rien", () => {
       b.uow,
       silentGestures(),
       new FixedHolderAccountEmail(null),
+      ...inertStaffContactPorts(),
     );
     await expectReplayIsNoop(b, () =>
-      primary.execute(new UpdatePrimaryContactByStaffCommand("c1", HOLDER)),
+      primary.execute(new UpdatePrimaryContactByStaffCommand("c1", "staff_1", HOLDER)),
     );
     const contact = new UpdateContactByStaffHandler(
       b.book,
@@ -223,9 +225,10 @@ describe("rejouer un geste du staff qui ne change rien", () => {
       b.uow,
       b.names,
       silentGestures(),
+      ...inertStaffContactPorts(),
     );
     await expectReplayIsNoop(b, () =>
-      contact.execute(new UpdateContactByStaffCommand("c1", "ct_1", HOLDER_2, "orders")),
+      contact.execute(new UpdateContactByStaffCommand("c1", "ct_1", HOLDER_2, "orders", "staff_1")),
     );
   });
 

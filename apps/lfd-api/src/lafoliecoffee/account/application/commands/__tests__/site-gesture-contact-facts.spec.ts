@@ -1,3 +1,4 @@
+import { inertStaffContactPorts } from "./carried-activation-doubles.js";
 import { RecordingPublisher } from "../../../../../platform/events/__tests__/recording-publisher.js";
 import { FixedIdGenerator } from "../../../../../platform/id/fixed-id-generator.js";
 import {
@@ -142,10 +143,16 @@ async function teamGestures(b: Built): Promise<string> {
     b.names,
     b.gestures,
     inMemoryIntents(),
+    ...inertStaffContactPorts(),
   ).execute(new AddContactByStaffCommand("c1", DETAILS, "orders", "staff_1", INTENT_KEY));
-  await new UpdateContactByStaffHandler(b.book, b.events, b.uow, b.names, b.gestures).execute(
-    new UpdateContactByStaffCommand("c1", contactId, DETAILS, "admin"),
-  );
+  await new UpdateContactByStaffHandler(
+    b.book,
+    b.events,
+    b.uow,
+    b.names,
+    b.gestures,
+    ...inertStaffContactPorts(),
+  ).execute(new UpdateContactByStaffCommand("c1", contactId, DETAILS, "admin", "staff_1"));
   await new RemoveContactByStaffHandler(b.contacts, b.events, b.uow, b.names, b.gestures).execute(
     new RemoveContactByStaffCommand("c1", contactId),
   );
@@ -155,7 +162,8 @@ async function teamGestures(b: Built): Promise<string> {
     b.uow,
     b.gestures,
     new FixedHolderAccountEmail(null),
-  ).execute(new UpdatePrimaryContactByStaffCommand("c1", DETAILS));
+    ...inertStaffContactPorts(),
+  ).execute(new UpdatePrimaryContactByStaffCommand("c1", "staff_1", DETAILS));
   return contactId;
 }
 
@@ -193,6 +201,7 @@ describe("les gestes sur les contacts écrivent un fait durable (N4c)", () => {
       b.names,
       b.gestures,
       inMemoryIntents(),
+      ...inertStaffContactPorts(),
     );
     const command = (): AddContactByStaffCommand =>
       new AddContactByStaffCommand("c1", DETAILS, "orders", "staff_1", INTENT_KEY);

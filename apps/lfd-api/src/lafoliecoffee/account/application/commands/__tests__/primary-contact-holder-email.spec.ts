@@ -1,3 +1,4 @@
+import { inertStaffContactPorts } from "./carried-activation-doubles.js";
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { RecordingPublisher } from "../../../../../platform/events/__tests__/recording-publisher.js";
 import {
@@ -36,6 +37,7 @@ function build(holderEmail: string | null) {
     new DirectUnitOfWork(),
     silentGestures(),
     holder,
+    ...inertStaffContactPorts(),
   );
   const byMember = new UpdatePrimaryContactHandler(
     new OwnerMembership(),
@@ -53,7 +55,10 @@ describe("« Modifier le détenteur » ne déplace pas son adresse de connexion"
     const b = build(ACCOUNT_EMAIL);
     await expect(
       b.byStaff.execute(
-        new UpdatePrimaryContactByStaffCommand("c1", { ...DETAILS, email: "autre@pqmarais.fr" }),
+        new UpdatePrimaryContactByStaffCommand("c1", "staff_1", {
+          ...DETAILS,
+          email: "autre@pqmarais.fr",
+        }),
       ),
     ).rejects.toThrow(HolderEmailChangeRequiresTransferError);
     expect(b.holder.asked).toEqual(["c1"]);
@@ -74,7 +79,10 @@ describe("« Modifier le détenteur » ne déplace pas son adresse de connexion"
   it("fiche divergente : renvoyer l'adresse du compte, à la casse près, est accepté", async () => {
     const b = build(ACCOUNT_EMAIL);
     await b.byStaff.execute(
-      new UpdatePrimaryContactByStaffCommand("c1", { ...DETAILS, email: " Camille.R@PQmarais.fr" }),
+      new UpdatePrimaryContactByStaffCommand("c1", "staff_1", {
+        ...DETAILS,
+        email: " Camille.R@PQmarais.fr",
+      }),
     );
     expect(b.companies.saved).toHaveLength(1);
     expect(b.companies.saved[0]?.contact?.email.value).toBe(ACCOUNT_EMAIL);

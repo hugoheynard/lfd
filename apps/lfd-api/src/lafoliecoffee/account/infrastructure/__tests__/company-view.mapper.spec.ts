@@ -1,4 +1,4 @@
-import { toCompanyView, type CompanyViewRow } from "../company-view.mapper.js";
+import { accountSettlementOf, toCompanyView, type CompanyViewRow } from "../company-view.mapper.js";
 
 /** L'instant du dépôt n'est comparé à aucune horloge : il est seulement recopié. */
 const UPLOADED = new Date(0);
@@ -55,7 +55,9 @@ describe("toCompanyView", () => {
       formeJuridique: "",
       follows: [
         {
+          parentId: "c_principal",
           parent: {
+            status: "active" as const,
             formeJuridique: "public_state",
             grantedTerms: [],
             directDebitBlockedAt: null,
@@ -79,7 +81,9 @@ describe("toCompanyView", () => {
       grantedTerms: [],
       follows: [
         {
+          parentId: "c_principal",
           parent: {
+            status: "active" as const,
             formeJuridique: "SAS",
             grantedTerms: ROW.grantedTerms,
             directDebitBlockedAt: null,
@@ -100,7 +104,9 @@ describe("toCompanyView", () => {
       ...site,
       follows: [
         {
+          parentId: "c_principal",
           parent: {
+            status: "active" as const,
             formeJuridique: "SAS",
             grantedTerms: ROW.grantedTerms,
             directDebitBlockedAt: UPLOADED,
@@ -121,7 +127,9 @@ describe("toCompanyView", () => {
       ...ROW,
       follows: [
         {
+          parentId: "c_principal",
           parent: {
+            status: "active" as const,
             formeJuridique: "SAS",
             grantedTerms: [],
             directDebitBlockedAt: null,
@@ -141,7 +149,9 @@ describe("toCompanyView", () => {
       ...ROW,
       follows: [
         {
+          parentId: "c_principal",
           parent: {
+            status: "active" as const,
             formeJuridique: "SAS",
             grantedTerms: [],
             directDebitBlockedAt: null,
@@ -155,7 +165,7 @@ describe("toCompanyView", () => {
     expect(toCompanyView("owner", site).payerName).toBe("Chalets du Lac");
     const unnamed = {
       ...site,
-      follows: [{ parent: { ...site.follows[0]!.parent, enseigne: " " } }],
+      follows: [{ parentId: "c_principal", parent: { ...site.follows[0]!.parent, enseigne: " " } }],
     };
     expect(toCompanyView("owner", unnamed).payerName).toBe("Chalets SAS");
   });
@@ -221,5 +231,59 @@ describe("toCompanyView", () => {
     expect(
       toCompanyView("owner", { ...deposited, kbisCertifiedAt: UPLOADED }).kbis?.certified,
     ).toBe(true);
+  });
+});
+
+describe("accountSettlementOf — la règle de la passation, servie à la boutique", () => {
+  function site(
+    status: CompanyViewRow["status"],
+    parent: { readonly status: CompanyViewRow["status"]; readonly blocked?: boolean },
+  ): CompanyViewRow {
+    return {
+      ...ROW,
+      status,
+      grantedTerms: [],
+      follows: [
+        {
+          parentId: "c_principal",
+          parent: {
+            status: parent.status,
+            formeJuridique: "SAS",
+            grantedTerms: ["monthly"],
+            directDebitBlockedAt: parent.blocked === true ? UPLOADED : null,
+            inHouse: [],
+            enseigne: "Purple Ski",
+            raisonSociale: "Purple Ski SAS",
+          },
+        },
+      ],
+    };
+  }
+
+  it("une société active avec crédit : accordé", async () => {
+    await expect(accountSettlementOf(ROW)).resolves.toBe("granted");
+  });
+
+  /** Régression : un site en attente voyait « Ajouter au compte » sur le crédit de son principal. */
+  it("un site en attente sous un principal qui a du crédit : rien", async () => {
+    await expect(accountSettlementOf(site("pending", { status: "active" }))).resolves.toBe("none");
+  });
+
+  it("un site actif dont le payeur est suspendu : rien", async () => {
+    await expect(accountSettlementOf(site("active", { status: "suspended" }))).resolves.toBe(
+      "none",
+    );
+  });
+
+  it("un site actif sous un principal au prélèvement bloqué : bloqué", async () => {
+    await expect(
+      accountSettlementOf(site("active", { status: "active", blocked: true })),
+    ).resolves.toBe("blocked");
+  });
+
+  it("un site actif porté par un principal actif à crédit : accordé", async () => {
+    await expect(accountSettlementOf(site("active", { status: "active" }))).resolves.toBe(
+      "granted",
+    );
   });
 });

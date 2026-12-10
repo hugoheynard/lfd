@@ -20,6 +20,7 @@ import { CompanyFollowsReader } from "../../domain/ports/company-follows.reader.
 import { PublicPayerOpening } from "../../domain/ports/public-payer-opening.js";
 import type { Company } from "../../domain/entities/company.js";
 import { activationGate } from "../../domain/services/activation-gate.js";
+import { CarriedSitesCascade } from "../services/carried-sites-cascade.js";
 import { ActivateCompanyByStaffCommand } from "./activate-company.command.js";
 
 /**
@@ -42,6 +43,11 @@ import { ActivateCompanyByStaffCommand } from "./activate-company.command.js";
  * tranche : un « cesser de suivre » ou un « détacher » concurrent passe avant
  * ou après, jamais au milieu.
  *
+ * **Principal** : ses sites en attente qui suivent sa facturation, joignables,
+ * s'activent dans la même transaction et au nom du même agent
+ * (`CarriedSitesCascade`) — un site créé sous un principal en attente
+ * n'attend plus un second clic.
+ *
  * **Organisme public** (forme juridique publique) : l'agrégat lui accorde le
  * compte, et le virement est posé chez chaque entité émettrice en service
  * (`PublicPayerOpening`), dans la même transaction.
@@ -61,6 +67,7 @@ export class ActivateCompanyByStaffHandler implements ICommandHandler<
     private readonly lock: AccountHierarchyLock,
     private readonly follows: CompanyFollowsReader,
     private readonly publicPayers: PublicPayerOpening,
+    private readonly cascade: CarriedSitesCascade,
   ) {}
 
   async execute(command: ActivateCompanyByStaffCommand): Promise<void> {
@@ -116,6 +123,7 @@ export class ActivateCompanyByStaffHandler implements ICommandHandler<
       await this.events.publishTraced(
         new CompanyActivatedEvent(companyNamed(command.companyId, company), activatedAt),
       );
+      await this.cascade.activateSitesOf(command.companyId, by);
     });
   }
 

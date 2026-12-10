@@ -270,6 +270,11 @@ model Company {
   activatedByStaffId String? @map("activated_by_staff_id")
   activatedByName    String? @map("activated_by_name")
   activatedByRole    String? @map("activated_by_role")
+  /// La forme de l'activation : `manual` (le clic « Activer ») ou `carried`
+  /// (un site porté par son principal actif, activé au geste qui l'a rendu
+  /// possible). `null` se lit `manual`. Liste admise :
+  /// `CHECK companies_activation_mode_known`.
+  activationMode     String? @map("activation_mode")
 
   /// Le compte PRINCIPAL dont celui-ci est un sous-compte, ou `null`
   /// (`documentation/comptes-client/sous-comptes.md`, §1–§2). La STRUCTURE actuelle,

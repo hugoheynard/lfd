@@ -166,7 +166,7 @@ async function attachHotel(
       await commands.execute(new AttachToParentCommand(row.id, groupId));
     }
     // Idempotent dans le handler : suivre ce qu'on suit déjà ne rouvre rien.
-    await commands.execute(new FollowParentCommand(row.id, "pricing"));
+    await commands.execute(new FollowParentCommand(row.id, "pricing", SEED_STAFF_SUB));
   });
   return row.id;
 }

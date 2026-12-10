@@ -112,6 +112,7 @@ export function activationGate(company: AdminCompanyDetailView): ActivationGate 
     canActivate: company.status === "pending" && blocking.length === 0,
     blocking,
     checklist,
+    carried,
   };
 }
 
