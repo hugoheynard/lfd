@@ -1,8 +1,8 @@
 # Plan — l'activation automatique des sites portés par leur principal
 
-> 🟦 Bâti sur dev le 2026-12-10 (lots 1 à 4), non déployé. Reste : l'historique
-> commercial de la fiche (voir § 2.8). Plan d'origine : 2026-12-10. Demandé par Hugo à partir de deux commandes réelles
-> (ORD-424, ORD-459). Rien n'est bâti.
+> 🟦 Bâti sur dev le 2026-12-10 (lots 1 à 4), non déployé. Reste : le lot 5,
+> l'historique commercial de la fiche (fin du document). Demandé par Hugo à
+> partir de deux commandes réelles (ORD-424, ORD-459).
 
 ## Partie 1 — l'explication simple
 
@@ -250,7 +250,48 @@ Les lots 1, 2 et 4 ferment le cas réel ; 3 le rend lisible.
   `account` n'importe pas `orders`.
 - `tryActivate(siteId, by: StaffTrace)` : l'auteur suffit, la cause est dans
   le fait.
-- **Reste** : l'historique commercial de la fiche
-  (`customer-timeline/timeline-nodes.ts`) dit encore « Compte activé » sans
-  « automatiquement » : `CustomerTimelineEntry` ne porte pas la charge du
-  fait, il faut un champ de contrat. Le journal, lui, le dit.
+- **Reste** : le lot 5 ci-dessous.
+
+### Lot 5 — l'historique commercial dit « automatiquement »
+
+**En clair.** Dans la colonne « Historique » de la fiche client, la ligne
+d'activation d'un site porté dit aujourd'hui « Compte activé — Céline Noyel ».
+C'est faux à moitié : Céline n'a pas cliqué « Activer », elle a saisi un
+téléphone, et le site s'est activé seul. La ligne doit dire « Compte activé
+automatiquement — porté par PURPLE SKI ». Le journal le dit déjà ; l'historique
+ne le peut pas, parce que l'entrée qu'il reçoit ne porte que le type, l'instant
+et l'auteur, jamais le contenu du fait.
+
+**Technique (vérifié le 2026-12-10).**
+
+- Contrat — `packages/contracts/shared/src/customer-sheet.ts`,
+  `CustomerTimelineEntry` gagne un champ **optionnel** :
+
+  ```ts
+  /** Pour `company.activated` seulement : le site s'est activé porté par son principal. */
+  readonly carriedBy?: { readonly id: string; readonly name: string } | undefined;
+  ```
+
+  Optionnel, donc le back-office en ligne n'est pas cassé : il l'ignore. Un champ
+  nommé, pas un `payload` brut : la fiche ne sert que ce que l'écran met en mots
+  (« Chaque audience, son information »).
+
+- Lecture — `prisma-customer-sheet.reader.ts` ajoute `payload: true` au
+  `select` de l'`activityEvent` (même requête, une colonne de plus, toujours
+  bornée à 30 lignes). Le lecteur extrait `carriedBy` **seulement** quand
+  `type === "company.activated"` et `payload.mode === "carried"`, en lisant la
+  charge par le schéma Zod du fait (`journal-facts/accounts.ts`) ; une charge
+  qui ne passe pas le schéma donne `undefined`, jamais une erreur (un vieux
+  fait sans `mode` est un clic manuel).
+- Domaine — `RawTimelineEntry` et `commercialTimeline` recopient `carriedBy`
+  sans le juger ; `outcomeOf` n'en dépend pas.
+- Écran — `timeline-nodes.ts` : quand `carriedBy` est présent, le libellé
+  devient « Compte activé automatiquement » et le détail « porté par
+  {name} » ; l'auteur reste affiché comme « geste de {actorName} », comme dans
+  l'encart d'activation (`activation-aside`). Le résumé texte de l'agent
+  (`customer-agent-text.ts`) n'est pas touché : il lit `activation`, qui porte
+  déjà `mode`.
+- Tests — `commercial-timeline.spec` (recopie), un cas du lecteur dans l'e2e
+  `carried-site-activation` (la fiche du site rend `carriedBy` = le principal),
+  `timeline-nodes.spec` (les deux libellés).
+- Ni migration, ni fait nouveau, ni changement de droit.
