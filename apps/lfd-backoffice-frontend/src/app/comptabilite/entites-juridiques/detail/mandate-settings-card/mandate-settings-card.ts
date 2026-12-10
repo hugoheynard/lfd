@@ -8,9 +8,8 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import {
-  LEGAL_ENTITY_LOGO_ACCEPTED_TYPES,
-  LEGAL_ENTITY_LOGO_MAX_BYTES,
   MANDATE_PAYMENT_TYPE_LABELS,
   mandatePaymentTypeSchema,
   SEPA_SCHEME_LABELS,
@@ -21,7 +20,6 @@ import {
 } from '@lfd/contracts';
 import {
   FoldButtonComponent,
-  FoldCalloutComponent,
   FoldInputComponent,
   FoldListboxComponent,
   FoldPageSectionComponent,
@@ -34,12 +32,11 @@ import {
   MandateSchemeDialog,
   type MandateSchemeDialogData,
 } from '../mandate-scheme-dialog/mandate-scheme-dialog';
-import { GestureIntents } from '../../../../shared/gesture-intents';
 
 /**
  * **Ce qui façonne les mandats d'une entité** : leur schéma (CORE ou
- * interentreprises), son logo, la description du contrat (zone 20) et le type
- * de paiement (zone 12).
+ * interentreprises), la description du contrat (zone 20) et le type de
+ * paiement (zone 12). Le logo de l'en-tête s'y voit en lecture seule.
  *
  * ## Le schéma ne s'enregistre pas avec le reste
  *
@@ -49,20 +46,11 @@ import { GestureIntents } from '../../../../shared/gesture-intents';
  * sous le bouton « Enregistrer » des deux autres réglages ferait basculer le
  * prélèvement d'un client au passage d'une correction de description.
  *
- * ## Les trois vont ensemble, et ce n'est pas un fourre-tout
+ * ## Le logo se règle sur la fiche Finance
  *
- * Chacun se voit sur le même papier, et nulle part ailleurs. Un logo n'est ni
- * une mention légale ni une coordonnée bancaire : il n'a de sens que parce qu'un
- * mandat porte une cellule d'en-tête. Les séparer ferait trois cartes qui
- * répondent toutes à « à quoi ressemblera le mandat que je fais signer ».
- *
- * ## 🔴 L'import du logo n'existait NULLE PART
- *
- * Le backend sert `POST/GET/DELETE :id/logo` depuis le 2026-09-10, et aucun
- * écran ne les appelait — seul le semis de développement attachait un logo
- * (constaté le 2026-09-12). Sur une base réelle, tous les mandats sortaient donc
- * avec leur cellule vide, sans que rien ne le signale : un mandat sans logo
- * reste valide, et c'est exactement ce qui rendait l'absence indolore.
+ * Il est celui de la société, pas un réglage du prélèvement : il se dépose et
+ * se retire sur la fiche Finance de l'entité (`LegalEntityLogoCard`). Ici, la
+ * vignette dit seulement ce que portera l'en-tête du mandat, et un lien y mène.
  *
  * ## Ce qui n'est PAS gelé après le premier mandat
  *
@@ -77,18 +65,16 @@ import { GestureIntents } from '../../../../shared/gesture-intents';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FoldPageSectionComponent,
-    FoldCalloutComponent,
     FoldInputComponent,
     FoldListboxComponent,
     FoldButtonComponent,
+    RouterLink,
   ],
   templateUrl: './mandate-settings-card.html',
   styleUrl: './mandate-settings-card.scss',
 })
 export class MandateSettingsCard {
   private readonly api = inject(LegalEntitiesService);
-  /** Un dépôt de logo par intention : un double envoi ne redépose rien. */
-  private readonly logoIntents = new GestureIntents();
   private readonly panels = inject(FoldPanelHostService);
 
   readonly entity = input.required<LegalEntityView>();
@@ -96,9 +82,6 @@ export class MandateSettingsCard {
 
   /** Ce que le geste a fait, pour que la page relise et annonce. */
   readonly saved = output<{ readonly action: () => Promise<unknown>; readonly said: string }>();
-
-  protected readonly accepted = LEGAL_ENTITY_LOGO_ACCEPTED_TYPES.join(',');
-  protected readonly maxBytes = LEGAL_ENTITY_LOGO_MAX_BYTES;
 
   protected readonly descriptionDraft = signal('');
   protected readonly paymentTypeDraft = signal<MandatePaymentType>('recurrent');
@@ -190,36 +173,6 @@ export class MandateSettingsCard {
           paymentType: this.paymentTypeDraft(),
         }),
       said: 'Réglages de mandat enregistrés.',
-    });
-  }
-
-  protected uploadLogo(event: Event): void {
-    const picker = event.target as HTMLInputElement;
-    const file = picker.files?.[0];
-    if (file === undefined) {
-      return;
-    }
-    // Vidé TOUT DE SUITE : sans ça, rechoisir le même fichier après un refus
-    // n'émet aucun `change`, et l'écran paraît ne rien faire.
-    picker.value = '';
-    const id = this.entity().id;
-    // Un fichier choisi est une intention : un autre fichier en est une autre.
-    const subject = `${id}|${file.name}|${String(file.size)}|${String(file.lastModified)}`;
-    const key = this.logoIntents.keyFor(subject);
-    this.saved.emit({
-      action: async () => {
-        await this.api.setLogo(id, file, key);
-        this.logoIntents.done(subject);
-      },
-      said: 'Logo attaché — les mandats de cette entité le porteront.',
-    });
-  }
-
-  protected removeLogo(): void {
-    const id = this.entity().id;
-    this.saved.emit({
-      action: () => this.api.removeLogo(id),
-      said: 'Logo retiré. Les mandats restent valides, leur cellule sera vide.',
     });
   }
 

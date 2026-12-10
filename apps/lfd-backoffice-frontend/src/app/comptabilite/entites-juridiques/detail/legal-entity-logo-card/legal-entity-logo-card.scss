@@ -1,0 +1,36 @@
+/* Les blocs de la carte se séparent par le gap, jamais par une marge. */
+.lg-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.lg-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--fold-space-md);
+  flex-wrap: wrap;
+}
+
+.lg-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 9rem;
+  height: 5rem;
+  border: 1px solid var(--fold-color-border-subtle);
+  border-radius: var(--fold-radius-sm);
+  background: var(--fold-color-surface-sunken);
+  overflow: hidden;
+}
+
+.lg-img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.lg-empty {
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+}

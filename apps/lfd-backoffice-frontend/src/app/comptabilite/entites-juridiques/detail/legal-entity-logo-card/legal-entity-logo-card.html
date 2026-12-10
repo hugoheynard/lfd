@@ -1,0 +1,53 @@
+<fold-page-section
+  title="Logo"
+  description="Il s'imprime dans la cellule d'en-tête des mandats de cette entité."
+  separator
+>
+  <div class="lg-stack">
+    <div class="lg-row">
+      <!-- Un cadre de taille FIXE : le logo vit dans une cellule du mandat, et
+           le montrer à sa taille réelle ferait sauter la mise en page. -->
+      <div class="lg-frame">
+        @if (preview(); as src) {
+          <img class="lg-img" [src]="src" alt="Logo imprimé sur les mandats" />
+        } @else {
+          <span class="lg-empty">Aucun logo</span>
+        }
+      </div>
+
+      @if (canWrite() && hasLogo()) {
+        <button
+          foldButton
+          size="sm"
+          emphasis="outline"
+          intent="neutral"
+          [disabled]="busy()"
+          (click)="remove()"
+        >
+          Retirer
+        </button>
+      }
+    </div>
+
+    @if (canWrite()) {
+      <fold-file-dropzone
+        [accept]="accepted"
+        [multiple]="false"
+        [label]="hasLogo() ? 'Remplacer le logo' : 'Importer un logo'"
+        [hint]="hint"
+        [busy]="busy()"
+        busyLabel="Envoi du logo…"
+        (filesPicked)="upload($event)"
+      />
+    }
+
+    @if (!hasLogo()) {
+      <!-- Dit, parce qu'un mandat sans logo reste VALIDE : l'absence est
+           indolore et se découvre sur un papier déjà parti chez un client. -->
+      <fold-callout appearance="inset" variant="info">
+        Sans logo, les mandats sortent avec leur en-tête vide. Ils restent parfaitement valides —
+        c'est pour cela que l'oubli ne se voit pas tout seul.
+      </fold-callout>
+    }
+  </div>
+</fold-page-section>

@@ -1,15 +1,14 @@
 <fold-page-section title="Mandats SEPA" separator>
   <p class="ms-said">
-    Ce que porteront les mandats de cette entité&nbsp;: leur schéma, son logo en en-tête, la
-    description du contrat et le régime de paiement. Les
-    <strong>quatre sont les mêmes pour tous ses clients</strong>
+    Ce que porteront les mandats de cette entité&nbsp;: leur schéma, la description du contrat et le
+    régime de paiement. Les <strong>trois sont les mêmes pour tous ses clients</strong>
     — ce qui se règle par dossier, c'est le numéro de contrat et le code du débiteur, sur la fiche
     du client.
   </p>
 
-  <!-- LE LOGO. Il n'avait aucun écran jusqu'au 2026-09-12 : le serveur le
-       servait, le semis l'attachait, et sur une base réelle tous les mandats
-       sortaient avec leur cellule vide sans que rien ne le dise. -->
+  <!-- LE LOGO, en lecture : il est celui de la société et se règle sur la
+       fiche Finance. Il reste visible ici parce qu'il s'imprime dans l'en-tête
+       du mandat. -->
   <div class="ms-logo">
     <div class="ms-logo-frame">
       @if (logoPreview(); as src) {
@@ -21,38 +20,20 @@
 
     <div class="ms-logo-side">
       <p class="ms-hint">
-        Il s'imprime dans la cellule d'en-tête du mandat. PNG ou JPEG,
-        {{ maxBytes / 1024 / 1024 }}&nbsp;Mo au maximum.
+        Il s'imprime dans la cellule d'en-tête du mandat. Il se dépose et se retire sur la fiche
+        Finance de l'entité.
       </p>
-      <div class="ms-logo-actions">
-        <label class="ms-pick">
-          <input type="file" [accept]="accepted" (change)="uploadLogo($event)" />
-          <span>{{ entity().hasLogo ? 'Remplacer le logo' : 'Importer un logo' }}</span>
-        </label>
-        @if (entity().hasLogo) {
-          <button
-            foldButton
-            size="sm"
-            emphasis="outline"
-            intent="neutral"
-            [disabled]="busy()"
-            (click)="removeLogo()"
-          >
-            Retirer
-          </button>
-        }
-      </div>
+      <a
+        foldButton
+        size="sm"
+        emphasis="outline"
+        [routerLink]="['/finance/entites-juridiques', entity().id]"
+        data-logo-link
+      >
+        Régler le logo sur la fiche Finance
+      </a>
     </div>
   </div>
-
-  @if (!entity().hasLogo) {
-    <!-- Dit, parce qu'un mandat sans logo reste VALIDE : l'absence est indolore
-         et se découvre sur un papier déjà parti chez un client. -->
-    <fold-callout appearance="inset" variant="info">
-      Sans logo, les mandats sortent avec leur en-tête vide. Ils restent parfaitement valides —
-      c'est pour cela que l'oubli ne se voit pas tout seul.
-    </fold-callout>
-  }
 
   <!-- LE SCHÉMA. Hors du bouton « Enregistrer » : il s'écrit après une
        confirmation qui en nomme les conséquences (mandat-deux-schemas). -->

@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type {
   CorrectLegalEntityPayload,
   DeclareLegalEntityPayload,
+  InvoiceIssuerView,
   LegalEntityView,
 } from '@lfd/contracts';
 
@@ -118,6 +119,27 @@ class FakeLegalEntities {
 
   one(): Promise<LegalEntityView> {
     return Promise.resolve(this.row);
+  }
+
+  /** Les lectures de l'émetteur et du logo — routes servies sous `b2b_accounting` seul. */
+  readonly issuerReads: string[] = [];
+  readonly logoReads: string[] = [];
+
+  invoiceIssuer(id: string): Promise<InvoiceIssuerView> {
+    this.issuerReads.push(id);
+    return Promise.resolve({
+      legalEntityId: id,
+      invoicePaymentTerms: this.row.invoicePaymentTerms,
+      invoicePrefix: this.row.invoicePrefix,
+      invoicePrefixFrozen: this.row.invoicePrefixFrozen,
+      transferDueDaysAfterIssue: this.row.transferDueDaysAfterIssue,
+      missingToInvoice: this.row.missingToInvoice,
+    });
+  }
+
+  logo(id: string): Promise<Blob> {
+    this.logoReads.push(id);
+    return Promise.resolve(new Blob(['png']));
   }
 
   /** Les corrections d'identité reçues, dans l'ordre. */
@@ -248,12 +270,15 @@ describe('LegalEntityDetailPage', () => {
     api.row = entity({ ics: 'FR72ZZZ123456' });
 
     const fixture = await render(api);
-    const inputs = (fixture.nativeElement as HTMLElement).querySelectorAll('fold-input');
+    // Les cartes de la facturation ont leurs propres champs : hors sujet ici.
+    const inputs = [
+      ...(fixture.nativeElement as HTMLElement).querySelectorAll('fold-input'),
+    ].filter((field) => field.closest('app-invoice-terms-card, app-invoice-prefix-card') === null);
 
     expect(text(fixture)).toContain('FR72ZZZ123456');
     // Les seuls champs restants sont ceux du COMPTE — la recopie du RIB. Un
     // champ ICS ouvert promettrait un geste que le serveur refuse en 409.
-    expect([...inputs].map((field) => field.getAttribute('label'))).toEqual([
+    expect(inputs.map((field) => field.getAttribute('label'))).toEqual([
       'Numéro de TVA intracommunautaire',
       'Titulaire du compte',
       'Adresse',
@@ -433,11 +458,44 @@ describe('LegalEntityDetailPage', () => {
       'app-billing-modes-card',
       'app-collection-settings-card',
       'app-transfer-due-card',
-      'app-invoice-terms-card',
-      'app-invoice-prefix-card',
     ]) {
       expect(host.querySelector(card)).toBeNull();
     }
+  });
+
+  it('porte le logo, les mentions et le préfixe des factures, lus chez l’émetteur', async () => {
+    const api = new FakeLegalEntities();
+    const fixture = await render(api);
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(api.issuerReads).toEqual(['le1']);
+    expect(host.querySelector('app-legal-entity-logo-card')).not.toBeNull();
+    expect(host.querySelector('app-invoice-terms-card')).not.toBeNull();
+    expect(host.querySelector('app-invoice-prefix-card')).not.toBeNull();
+  });
+
+  it('sans b2b_accounting:read : ni carte de la facturation ni du logo, et aucun appel', async () => {
+    const api = new FakeLegalEntities();
+    api.row = entity({ hasLogo: true });
+    const fixture = await render(api, new FakePanels(), false);
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(api.issuerReads).toEqual([]);
+    expect(api.logoReads).toEqual([]);
+    expect(host.querySelector('app-legal-entity-logo-card')).toBeNull();
+    expect(host.querySelector('app-invoice-terms-card')).toBeNull();
+    expect(host.querySelector('app-invoice-prefix-card')).toBeNull();
+  });
+
+  it('une lecture de l’émetteur en échec laisse la fiche et le dit', async () => {
+    const api = new FakeLegalEntities();
+    api.invoiceIssuer = (): Promise<InvoiceIssuerView> => Promise.reject(new Error('500'));
+    const fixture = await render(api);
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(host.querySelector('[data-issuer-failed]')).not.toBeNull();
+    expect(host.querySelector('app-invoice-terms-card')).toBeNull();
+    expect(text(fixture)).toContain('Identité');
   });
 
   it('mène au prélèvement La Folie Coffee de l’entité', async () => {

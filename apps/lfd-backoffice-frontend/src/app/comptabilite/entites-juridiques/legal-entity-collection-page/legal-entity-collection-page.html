@@ -64,16 +64,6 @@
       <app-transfer-due-card [entity]="entity" [busy]="busy()" (saved)="runSaved($event)" />
     </fold-card>
 
-    <!-- Ce que chaque facture imprimera sur le paiement, puis le préfixe de
-         sa numérotation : tous deux s'impriment sur la facture. -->
-    <fold-card>
-      <app-invoice-terms-card [entity]="entity" [busy]="busy()" (saved)="runSaved($event)" />
-    </fold-card>
-
-    <fold-card>
-      <app-invoice-prefix-card [entity]="entity" [busy]="busy()" (saved)="runSaved($event)" />
-    </fold-card>
-
     <!-- Les comptes et les mandats à porter à la banque : un RENVOI. Leurs
          gestes vivent dans les onglets 1 et 2 de la procédure de
          prélèvement ; les nombres sont ceux du serveur. -->

@@ -8,7 +8,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import type { LegalEntityView } from '@lfd/contracts';
+import type { InvoiceIssuerView } from '@lfd/contracts';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,
@@ -47,7 +47,7 @@ import { LegalEntitiesService } from '../../../legal-entities.service';
 export class InvoicePrefixCard {
   private readonly api = inject(LegalEntitiesService);
 
-  readonly entity = input.required<LegalEntityView>();
+  readonly issuer = input.required<InvoiceIssuerView>();
   readonly busy = input(false);
 
   /** Ce que le geste a fait, pour que la page relise et annonce. */
@@ -64,13 +64,13 @@ export class InvoicePrefixCard {
   });
 
   protected readonly current = computed(() => {
-    const prefix = this.entity().invoicePrefix;
+    const prefix = this.issuer().invoicePrefix;
     return prefix === null ? null : numberOf(prefix);
   });
 
   constructor() {
     effect(() => {
-      this.draft.set(this.entity().invoicePrefix ?? '');
+      this.draft.set(this.issuer().invoicePrefix ?? '');
     });
   }
 
@@ -79,7 +79,7 @@ export class InvoicePrefixCard {
     if (prefix === '') {
       return;
     }
-    const id = this.entity().id;
+    const id = this.issuer().legalEntityId;
     this.saved.emit({
       action: () => this.api.setInvoicePrefix(id, { prefix }),
       said: 'Préfixe de numéro enregistré.',

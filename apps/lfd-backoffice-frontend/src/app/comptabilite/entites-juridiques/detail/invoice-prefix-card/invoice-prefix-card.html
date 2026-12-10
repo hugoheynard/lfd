@@ -4,11 +4,11 @@
   separator
 >
   <div class="ip-stack">
-    @if (entity().invoicePrefixFrozen) {
+    @if (issuer().invoicePrefixFrozen) {
       <div class="ip-current" data-invoice-prefix-frozen>
         <fold-input
           label="Préfixe des factures"
-          [value]="entity().invoicePrefix ?? ''"
+          [value]="issuer().invoicePrefix ?? ''"
           [disabled]="true"
         />
         <span class="ip-number">{{ current() }}</span>
@@ -19,7 +19,7 @@
         Pour numéroter sous un autre préfixe, déclarez une seconde entité juridique.
       </p>
     } @else {
-      @if (entity().invoicePrefix === null) {
+      @if (issuer().invoicePrefix === null) {
         <fold-callout variant="warning" data-invoice-prefix-missing>
           Aucun préfixe&nbsp;: cette entité ne peut pas émettre de facture tant qu’il n’est pas
           posé.

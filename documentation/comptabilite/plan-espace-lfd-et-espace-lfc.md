@@ -3,8 +3,7 @@
 > 🟡 **Bâti sur `dev` le 2026-12-10** (L0 à L5, étape 1 « étendre » de L5).
 > Demandé par Hugo le 2026-12-10 ; contredit par `vitruve` (§ 3, § 2.10).
 > **Reste** : L5 étape 2 (Hugo accorde `company_finance` à l'écran,
-> `/admin/staff-roles`) puis étape 3 (resserrer) ; ramener côté Finance les
-> conditions imprimées, le préfixe des factures et le logo (§ 2.3) ; le récap
+> `/admin/staff-roles`) puis étape 3 (resserrer) ; le récap
 > des factures exige encore `b2b_accounting` (route partagée). Ce plan devient
 > une doc d'état une fois l'étape 3 faite.
 
@@ -160,11 +159,12 @@ seconde application vendra, cette déclaration deviendra un canal déclaré par
 identité, TVA, ICS, compte créancier et sa revue, archivage ; la fiche LFC
 (`/comptabilite/entites/:id/prelevement`) lit l'ancienne route et porte le
 mandat, les modes de facturation, le calendrier, le prélèvement automatique,
-l'échéance du virement. **Reste à ramener côté Finance** : les conditions
-imprimées de la facture et le préfixe des factures (`invoicing/issuer` ne sert
-aucune lecture ; il faut une lecture de l'émetteur), et le logo (il vit dans
-la carte des réglages du mandat ; il faut une carte à lui). En attendant, ils
-sont sur la fiche LFC, sous le même droit : personne ne les perd.
+l'échéance du virement. Les conditions imprimées, le préfixe des factures
+et le logo sont sur la fiche Finance : `invoicing` sert
+`GET admin/accounting/legal-entities/:id/invoice-issuer` (`InvoiceIssuerView`,
+dont `missingToInvoice`, phrasé par `invoicing` lui-même), et le logo a sa
+carte. Ces trois cartes exigent `b2b_accounting` : leurs contrôleurs servent
+aussi l'échéance du virement et le prélèvement, côté LFC.
 
 Sur `entites-juridiques/:id`, deux familles de routes cohabitent :
 

@@ -7,7 +7,11 @@ import {
   input,
   signal,
 } from '@angular/core';
-import type { DeclareLegalEntityPayload, LegalEntityRecordView } from '@lfd/contracts';
+import type {
+  DeclareLegalEntityPayload,
+  InvoiceIssuerView,
+  LegalEntityRecordView,
+} from '@lfd/contracts';
 import {
   FoldBackLinkComponent,
   FoldBadgeComponent,
@@ -34,6 +38,9 @@ import { DeclarePanel } from '../declare-panel/declare-panel';
 import { LegalEntitiesService } from '../../legal-entities.service';
 import { LegalEntityRecordsService } from '../../legal-entity-records.service';
 import { CreditorAccountCard } from './creditor-account-card/creditor-account-card';
+import { InvoicePrefixCard } from './invoice-prefix-card/invoice-prefix-card';
+import { InvoiceTermsCard } from './invoice-terms-card/invoice-terms-card';
+import { LegalEntityLogoCard } from './legal-entity-logo-card/legal-entity-logo-card';
 import { RouterLink } from '@angular/router';
 import { legalEntityStateLabel, legalEntityStateVariant } from '../../legal-entity-state';
 import { GestureIntents } from '../../../shared/gesture-intents';
@@ -41,7 +48,8 @@ import { PermissionsStore } from '../../../auth/permissions.store';
 
 /**
  * **La fiche Finance d'une entité juridique** — la société seule : identité,
- * ICS, compte créancier et sa revue, archivage.
+ * ICS, compte créancier et sa revue, logo, émetteur des factures (mentions et
+ * préfixe), archivage.
  *
  * Elle se charge chez `legal-entities` (`LegalEntityRecordView`), sans le
  * commerce. Ce que La Folie Coffee règle sur cette entité — mandats,
@@ -61,6 +69,14 @@ import { PermissionsStore } from '../../../auth/permissions.store';
  *
  * Le compte, et son IBAN qui ne revient jamais du serveur, vivent dans
  * `CreditorAccountCard`.
+ *
+ * ## Le logo et l'émetteur des factures, sous `b2b_accounting`
+ *
+ * Leurs routes (`…/logo`, `…/invoice-issuer` et ses deux PUT) n'acceptent que
+ * `b2b_accounting` : sans `b2b_accounting:read`, ni les cartes ni leurs appels
+ * — un détenteur du seul `company_finance` n'essuierait que des 403. L'émetteur
+ * se lit à part (`InvoiceIssuerView`, servi par `invoicing`) ; son échec laisse
+ * la fiche à l'écran et le dit.
  *
  * ## L'archivage est la zone de danger de cette fiche
  *
@@ -90,6 +106,9 @@ import { PermissionsStore } from '../../../auth/permissions.store';
     FoldInlineConfirmComponent,
     FoldInputComponent,
     CreditorAccountCard,
+    InvoicePrefixCard,
+    InvoiceTermsCard,
+    LegalEntityLogoCard,
     RouterLink,
     FoldLoadingStateComponent,
     FoldPageLayoutComponent,
@@ -117,15 +136,22 @@ export class LegalEntityDetailPage {
   /** L'échec de la LECTURE, distinct d'un échec d'écriture : rien à l'écran. */
   protected readonly loadFailed = signal(false);
 
+  /** L'émetteur des factures ; `null` tant qu'il n'est pas lu, ou sans le droit. */
+  protected readonly issuer = signal<InvoiceIssuerView | null>(null);
+  /** La lecture de l'émetteur a échoué : la fiche reste, les deux cartes non. */
+  protected readonly issuerFailed = signal(false);
+
   protected readonly icsDraft = signal('');
   /** La saisie du numéro de TVA ; `null` tant qu'on n'y a pas touché. */
   protected readonly vatDraft = signal<string | null>(null);
 
   /**
-   * Le prélèvement La Folie Coffee sur cette entité : sa fiche est sous le mur
-   * de la Comptabilité LFC, le lien ne s'offre qu'à qui le franchit.
+   * Le mur de `b2b_accounting` : le lien vers le prélèvement La Folie Coffee,
+   * le logo et l'émetteur des factures ne s'offrent qu'à qui le franchit.
    */
-  protected readonly canSeeCollection = computed(() => this.permissions.can('b2b_accounting:read'));
+  protected readonly canReadAccounting = computed(() =>
+    this.permissions.can('b2b_accounting:read'),
+  );
 
   /**
    * Les gestes de la fiche partent sur `admin/accounting/legal-entities`, qui
@@ -162,6 +188,7 @@ export class LegalEntityDetailPage {
     this.loading.set(true);
     this.loadFailed.set(false);
     this.error.set(null);
+    void this.loadIssuer(id);
     try {
       const loaded = await this.records.one(id);
       this.entity.set(loaded);
@@ -170,6 +197,19 @@ export class LegalEntityDetailPage {
       this.error.set(httpErrorMessage(caught, 'Entité illisible.'));
     } finally {
       this.loading.set(false);
+    }
+  }
+
+  /** Lue à part : un échec ne cache pas la fiche, il est dit en bandeau. */
+  private async loadIssuer(id: string): Promise<void> {
+    if (!this.canReadAccounting()) {
+      return;
+    }
+    try {
+      this.issuer.set(await this.api.invoiceIssuer(id));
+      this.issuerFailed.set(false);
+    } catch {
+      this.issuerFailed.set(true);
     }
   }
 
@@ -276,7 +316,10 @@ export class LegalEntityDetailPage {
     try {
       await action();
       this.toasts.show(said, 'success');
-      const reloaded = await this.records.one(this.id());
+      const [reloaded] = await Promise.all([
+        this.records.one(this.id()),
+        this.loadIssuer(this.id()),
+      ]);
       this.entity.set(reloaded);
     } catch (caught) {
       this.error.set(httpErrorMessage(caught, 'Enregistrement impossible.'));

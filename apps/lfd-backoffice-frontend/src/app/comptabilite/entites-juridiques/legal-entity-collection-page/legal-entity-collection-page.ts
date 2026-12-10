@@ -30,8 +30,6 @@ import { legalEntityStateLabel, legalEntityStateVariant } from '../../legal-enti
 import { MandateBankExportsService } from '../../mandate-bank-exports.service';
 import { BillingModesCard } from '../detail/billing-modes-card/billing-modes-card';
 import { CollectionSettingsCard } from '../detail/collection-settings-card/collection-settings-card';
-import { InvoicePrefixCard } from '../detail/invoice-prefix-card/invoice-prefix-card';
-import { InvoiceTermsCard } from '../detail/invoice-terms-card/invoice-terms-card';
 import { MandateSettingsCard } from '../detail/mandate-settings-card/mandate-settings-card';
 import { SampleMandateActions } from '../detail/sample-mandate-actions/sample-mandate-actions';
 import { TransferDueCard } from '../detail/transfer-due-card/transfer-due-card';
@@ -42,8 +40,9 @@ import { TransferDueCard } from '../detail/transfer-due-card/transfer-due-card';
  * facturation, virements, et ce qui reste à porter à la banque.
  *
  * Elle se charge par la vue composée du commerce (`LegalEntityView`) : ces
- * réglages sont les siens. La société elle-même — identité, ICS, compte —
- * se règle sur la fiche Finance, à laquelle l'en-tête renvoie.
+ * réglages sont les siens. La société elle-même — identité, ICS, compte,
+ * logo, mentions et préfixe des factures — se règle sur la fiche Finance, à
+ * laquelle l'en-tête renvoie.
  *
  * ## Le mandat d'exemple suit `canCollect`, jamais l'envie
  *
@@ -67,8 +66,6 @@ import { TransferDueCard } from '../detail/transfer-due-card/transfer-due-card';
     BillingModesCard,
     CollectionSettingsCard,
     TransferDueCard,
-    InvoiceTermsCard,
-    InvoicePrefixCard,
   ],
   templateUrl: './legal-entity-collection-page.html',
 })

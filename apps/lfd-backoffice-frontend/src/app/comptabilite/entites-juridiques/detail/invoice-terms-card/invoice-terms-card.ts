@@ -8,7 +8,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import type { LegalEntityView, SetInvoicePaymentTermsPayload } from '@lfd/contracts';
+import type { InvoiceIssuerView, SetInvoicePaymentTermsPayload } from '@lfd/contracts';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,
@@ -38,10 +38,10 @@ import { LegalEntitiesService } from '../../../legal-entities.service';
  * n'est posé tant que personne n'a enregistré. Le taux BCE varie, il n'est pas
  * écrit dans le code : la personne le lit et le tape, la carte fait l'addition.
  *
- * ## Ce qui manque vient du serveur
+ * ## Lue chez l'émetteur
  *
- * `missingToInvoice` est rédigé par le domaine — la même règle que celle qui
- * refusera d'émettre. Le récrire ici en ferait une seconde définition.
+ * La carte lit `InvoiceIssuerView`, servie par `invoicing` : la fiche Finance
+ * l'affiche sans passer par la vue du commerce.
  *
  * Un champ vide = « à renseigner » : il part `null`, et n'efface rien d'autre.
  */
@@ -61,7 +61,7 @@ import { LegalEntitiesService } from '../../../legal-entities.service';
 export class InvoiceTermsCard {
   private readonly api = inject(LegalEntitiesService);
 
-  readonly entity = input.required<LegalEntityView>();
+  readonly issuer = input.required<InvoiceIssuerView>();
   readonly busy = input(false);
 
   /** Ce que le geste a fait, pour que la page relise et annonce. */
@@ -93,7 +93,7 @@ export class InvoiceTermsCard {
 
   constructor() {
     effect(() => {
-      const terms = this.entity().invoicePaymentTerms;
+      const terms = this.issuer().invoicePaymentTerms;
       this.rateDraft.set(
         terms.latePenaltyRateBasisPoints === null
           ? ''
@@ -125,7 +125,7 @@ export class InvoiceTermsCard {
       recoveryIndemnityCents: indemnity,
       earlyPaymentDiscount: discount === '' ? null : discount,
     };
-    const id = this.entity().id;
+    const id = this.issuer().legalEntityId;
     this.saved.emit({
       action: () => this.api.setInvoicePaymentTerms(id, payload),
       said: 'Mentions de la facture enregistrées.',

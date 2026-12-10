@@ -35,7 +35,7 @@
     <!-- Ce que La Folie Coffee règle sur cette entité vit sur sa propre fiche,
          sous le mur de la Comptabilité LFC : le lien ne s'offre qu'à qui le
          franchit. -->
-    @if (canSeeCollection()) {
+    @if (canReadAccounting()) {
       <a
         foldButton
         pageActions
@@ -167,6 +167,43 @@
     <fold-card>
       <app-creditor-account-card [entity]="entity" [busy]="busy()" (saved)="runSaved($event)" />
     </fold-card>
+
+    <!-- Le logo et l'émetteur des factures : servis sous `b2b_accounting`
+         seul. Sans ce droit, ni carte ni appel. -->
+    @if (canReadAccounting()) {
+      <fold-card>
+        <app-legal-entity-logo-card
+          [entityId]="entity.id"
+          [hasLogo]="entity.hasLogo"
+          [busy]="busy()"
+          [canWrite]="canWrite()"
+          (saved)="runSaved($event)"
+        />
+      </fold-card>
+
+      @if (issuerFailed()) {
+        <fold-callout appearance="inset" variant="alert" data-issuer-failed>
+          Mentions et numérotation des factures&nbsp;: lecture impossible.
+        </fold-callout>
+      } @else if (issuer(); as issuer) {
+        <!-- Sans le droit d'écrire, les champs se lisent et rien ne part. -->
+        <fold-card>
+          <app-invoice-terms-card
+            [issuer]="issuer"
+            [busy]="busy() || !canWrite()"
+            (saved)="runSaved($event)"
+          />
+        </fold-card>
+
+        <fold-card>
+          <app-invoice-prefix-card
+            [issuer]="issuer"
+            [busy]="busy() || !canWrite()"
+            (saved)="runSaved($event)"
+          />
+        </fold-card>
+      }
+    }
 
     <!-- 🔴 La ZONE DE DANGER de cette fiche, et elle se voit AVANT le clic :
          `fold-danger-zone` pose un cadre d'alerte et son propre titre, ce qui

@@ -9,6 +9,7 @@ import type {
   CorrectLegalEntityPayload,
   CreatedIdResponse,
   DeclareLegalEntityPayload,
+  InvoiceIssuerView,
   LegalEntityView,
   MandateSchemeUsageView,
   SetAutoCollectionPayload,
@@ -236,6 +237,15 @@ export class LegalEntitiesService {
   /** Activer ou désactiver la constitution automatique — un geste à part, journalisé. */
   async setAutoCollection(id: string, payload: SetAutoCollectionPayload): Promise<void> {
     await firstValueFrom(this.http.put<void>(`${this.base}/${id}/auto-collection`, payload));
+  }
+
+  /**
+   * L'émetteur des factures de l'entité — mentions de paiement et préfixe —,
+   * servi par `invoicing` sous `b2b_accounting` seul : la fiche Finance le lit
+   * sans passer par la vue du commerce.
+   */
+  async invoiceIssuer(id: string): Promise<InvoiceIssuerView> {
+    return firstValueFrom(this.http.get<InvoiceIssuerView>(`${this.base}/${id}/invoice-issuer`));
   }
 
   /**

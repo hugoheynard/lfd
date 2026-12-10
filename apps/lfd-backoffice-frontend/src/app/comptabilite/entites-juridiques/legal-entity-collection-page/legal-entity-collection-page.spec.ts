@@ -212,6 +212,16 @@ describe('LegalEntityCollectionPage', () => {
     vi.restoreAllMocks();
   });
 
+  it('ne porte plus les réglages de la société : mentions, préfixe, logo', async () => {
+    const fixture = await render(new FakeLegalEntities());
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(host.querySelector('app-invoice-terms-card')).toBeNull();
+    expect(host.querySelector('app-invoice-prefix-card')).toBeNull();
+    expect(host.querySelector('app-legal-entity-logo-card')).toBeNull();
+    expect(host.querySelector('app-transfer-due-card')).not.toBeNull();
+  });
+
   it('renvoie à la fiche Finance de la société', async () => {
     const fixture = await render(new FakeLegalEntities());
     const back = (fixture.nativeElement as HTMLElement).querySelector('fold-back-link a');

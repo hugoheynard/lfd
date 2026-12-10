@@ -22,11 +22,6 @@
   max-width: 65ch;
 }
 
-.it-list {
-  margin: 0;
-  padding-inline-start: var(--fold-space-lg);
-}
-
 .it-row {
   display: flex;
   align-items: flex-start;
@@ -50,4 +45,9 @@
 .it-actions {
   display: flex;
   justify-content: flex-end;
+}
+
+.it-list {
+  margin: 0;
+  padding-inline-start: var(--fold-space-lg);
 }

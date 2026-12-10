@@ -2,6 +2,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import type { LegalEntityView, SepaScheme, SetMandateSchemePayload } from '@lfd/contracts';
 import { FoldListboxComponent, FoldPanelHostService } from 'fold-ng';
+import { provideRouter } from '@angular/router';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { LegalEntitiesService } from '../../../legal-entities.service';
@@ -122,6 +123,7 @@ function boot(current: SepaScheme = 'B2B'): ComponentFixture<MandateSettingsCard
           },
         },
       },
+      provideRouter([]),
     ],
   });
   const fixture = TestBed.createComponent(MandateSettingsCard);
@@ -246,6 +248,7 @@ describe('MandateSettingsCard — la vignette du logo', () => {
           },
         },
         { provide: FoldPanelHostService, useValue: { open: () => undefined } },
+        provideRouter([]),
       ],
     });
     const fixture = TestBed.createComponent(MandateSettingsCard);

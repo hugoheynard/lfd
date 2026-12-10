@@ -1,79 +1,24 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import type { LegalEntityView, SetInvoicePaymentTermsPayload } from '@lfd/contracts';
+import type { InvoiceIssuerView, SetInvoicePaymentTermsPayload } from '@lfd/contracts';
 import { FoldInputComponent } from 'fold-ng';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { LegalEntitiesService } from '../../../legal-entities.service';
 import { InvoiceTermsCard } from './invoice-terms-card';
 
-function entity(over: Partial<LegalEntityView> = {}): LegalEntityView {
+function issuer(over: Partial<InvoiceIssuerView> = {}): InvoiceIssuerView {
   return {
-    id: 'le1',
-    name: 'La Folie Douce',
-    legalForm: 'SAS',
-    siren: '552100554',
-    vatNumber: '',
-    rcs: '',
-    shareCapitalCents: 0,
-    addressLine1: '12 rue du Fournil',
-    addressLine2: '',
-    postalCode: '73000',
-    city: 'Chambéry',
-    countryCode: 'FR',
-    ics: '',
-    creditorBic: '',
-    creditorAccountHolder: '',
-    creditorAccountLine1: '',
-    creditorAccountLine2: '',
-    creditorAccountPostalCode: '',
-    creditorAccountCity: '',
-    creditorAccountCountryCode: '',
-    creditorAccountLast4: '',
-    creditorIdentityFrozen: false,
-    pendingCreditorAccount: null,
-    preNotificationDays: 14,
-    autoCollectionEnabled: false,
-    autoCollectionDelayHours: 1,
-    billingModes: [],
-    lastClosure: '2026-09-30T22:00:00.000Z',
-    lastClosurePeriod: {
-      closesAt: '2026-09-30T22:00:00.000Z',
-      startsAt: '2026-08-31T22:00:00.000Z',
-      label: 'du 1er au 30 septembre 2026',
-    },
-    collectionDaysAfterClosure: null,
-    depositCutoff: null,
-    bankCollectionLimits: {
-      CORE: { perDebitCents: null, perRemittanceCents: null, monthlyCents: null },
-      B2B: { perDebitCents: null, perRemittanceCents: null, monthlyCents: null },
-    },
-    nextCollection: {
-      closesAt: '2026-10-31T23:00:00.000Z',
-      plannedConstitutionAt: '2026-11-01T00:00:00.000Z',
-      collectionDay: '2026-11-16',
-      depositDeadline: null,
-      tightDepositMargin: null,
-    },
-    mandateContractDescription: '',
-    mandatePaymentType: 'recurrent',
-    mandateScheme: 'B2B',
-    archivedAt: null,
-    canCollect: false,
-    hasLogo: false,
-    lastAutopilotRun: null,
-    isLastActive: false,
-    payersWithoutModeCount: 0,
-    missingToCollect: [],
+    legalEntityId: 'le1',
     invoicePaymentTerms: {
       latePenaltyRateBasisPoints: null,
       recoveryIndemnityCents: null,
       earlyPaymentDiscount: null,
     },
-    missingToInvoice: [],
     invoicePrefix: 'LFD',
     invoicePrefixFrozen: false,
     transferDueDaysAfterIssue: 15,
+    missingToInvoice: [],
     ...over,
   };
 }
@@ -85,7 +30,7 @@ interface Wire {
 
 let wire: Wire;
 
-function boot(over: Partial<LegalEntityView> = {}): ComponentFixture<InvoiceTermsCard> {
+function boot(over: Partial<InvoiceIssuerView> = {}): ComponentFixture<InvoiceTermsCard> {
   wire = { terms: [], saved: [] };
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
@@ -103,7 +48,7 @@ function boot(over: Partial<LegalEntityView> = {}): ComponentFixture<InvoiceTerm
     ],
   });
   const fixture = TestBed.createComponent(InvoiceTermsCard);
-  fixture.componentRef.setInput('entity', entity(over));
+  fixture.componentRef.setInput('issuer', issuer(over));
   fixture.componentInstance.saved.subscribe((request) => wire.saved.push(request));
   fixture.detectChanges();
   return fixture;

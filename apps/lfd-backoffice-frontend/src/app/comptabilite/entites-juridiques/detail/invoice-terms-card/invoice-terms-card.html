@@ -4,14 +4,14 @@
   separator
 >
   <div class="it-stack">
-    <!-- Rédigé par le serveur (`missingToInvoice`) : la même règle que celle
-         qui refusera d'émettre. -->
-    @if (entity().missingToInvoice.length > 0) {
+    <!-- Rédigé par le serveur (`missingToInvoice`, servi par invoicing) : la
+         même règle que celle qui refusera d'émettre. -->
+    @if (issuer().missingToInvoice.length > 0) {
       <fold-callout variant="warning" data-invoice-terms-missing>
         <div class="it-block">
           <strong>Une facture de cette entité ne pourrait pas être émise&nbsp;:</strong>
           <ul class="it-list">
-            @for (missing of entity().missingToInvoice; track missing) {
+            @for (missing of issuer().missingToInvoice; track missing) {
               <li>{{ missing }}</li>
             }
           </ul>
