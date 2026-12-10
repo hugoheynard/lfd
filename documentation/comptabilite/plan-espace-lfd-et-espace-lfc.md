@@ -199,8 +199,25 @@ sequenceDiagram
 - **Le retour à l'accueil** que portait la marque passe dans le menu déroulant
   (chaque espace y mène à son atterrissage).
 - **Mobile** : le même sélecteur en tête du lanceur `fold-nav-launcher`.
-- Si `fold-dropdown` ne sait pas s'ancrer dans le créneau `header` d'un rail
-  replié, c'est un chantier fold d'abord (`fold-local`), L0.
+- **L0, lu dans `fold-ng` 0.39.1 le 2026-12-10 : aucun chantier fold n'est
+  nécessaire.**
+  - `fold-menu` projette `[header]` : un `<fold-dropdown header>` y prend la
+    place de `<a header class="rail-brand">`.
+  - Le panneau de `fold-dropdown` est un `fold-popover` rendu dans la **top
+    layer** (attribut `popover`) : il sort du rail replié sans être coupé par
+    son `overflow`, et se replace seul s'il manque de place.
+  - Le déclencheur doit être un vrai contrôle focalisable portant
+    `foldPopoverTrigger="menu"` : un `<button>` qui contient la pastille et,
+    menu déployé, le nom de l'espace. Clavier (↑/↓, `Échap`), focus rendu au
+    déclencheur et `role="menu"` sont fournis par fold.
+  - `fold-dropdown-item` émet `(selected)` et ne connaît pas de lien : le choix
+    d'un espace fait `router.navigate` vers son atterrissage.
+  - **Une limite** : `fold-dropdown-item` n'a ni `checked` ni `aria-current`.
+    L'espace ouvert se marque par son icône (`check`) et par un libellé
+    accessible (« Finance, espace ouvert »). Un état `checked`
+    (`menuitemradio`) serait plus juste : petit chantier fold **facultatif**,
+    qui ne bloque pas L1.
+  - Non éprouvé à l'écran : rien n'est bâti tant que L1 n'a pas commencé.
 - **Visibilité** : le sélecteur ne s'affiche que si l'utilisateur ouvre au moins
   une entrée de chaque espace.
 
@@ -278,5 +295,5 @@ les e2e existants des écrans déplacés restent verts sans modification.
 | SÉRIEUX — L1 sous-estimé                                                                               | rayon corrigé (§ 2.7)                                                                                                              |
 | MINEUR — « quinze vues »                                                                               | précisé : quinze entrées de menu, davantage de routes                                                                              |
 
-Non vérifié : l'ancrage de `fold-dropdown` dans le rail replié (L0), les e2e
+Non vérifié : le rendu à l'écran du sélecteur (L1), les e2e
 front qui naviguent vers `/comptabilite/…`, et qui sert `mandate-settings`.
