@@ -62,4 +62,18 @@ describe("commercialTimeline", () => {
     const timeline = commercialTimeline([entry("appointment.honored", "2026-03-01T10:00:00.000Z")]);
     expect(timeline[0]?.outcome).toBeNull();
   });
+
+  it("recopie le principal porteur d'une activation, sans le juger", () => {
+    const carrier = { id: "cmp_principal", name: "PURPLE SKI" };
+    const timeline = commercialTimeline([
+      { ...entry("company.activated", "2026-03-01T10:00:00.000Z"), carriedBy: carrier },
+    ]);
+    expect(timeline[0]?.carriedBy).toEqual(carrier);
+    expect(timeline[0]?.outcome).toBeNull();
+  });
+
+  it("n'écrit pas `carriedBy` sur une entrée qui n'en porte pas", () => {
+    const timeline = commercialTimeline([entry("company.activated", "2026-03-01T10:00:00.000Z")]);
+    expect(timeline[0]).not.toHaveProperty("carriedBy");
+  });
 });

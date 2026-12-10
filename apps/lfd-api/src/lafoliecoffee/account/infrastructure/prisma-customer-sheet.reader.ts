@@ -8,6 +8,7 @@ import { RecurringBasketCounts } from "../../../recurring/channels/commerce/inde
 import { CustomerSheetReader } from "../domain/ports/customer-sheet.reader.js";
 import { commercialTimeline } from "../domain/services/commercial-timeline.js";
 import { averageTicket, spendTrend, trendWindows } from "../domain/services/customer-stats.js";
+import { activationCarrierOf } from "./activation-carrier.projection.js";
 import { companyStatusOf } from "./company-status.js";
 import { holderEmailOf, OWNER_ACCOUNT_EMAIL } from "./holder-email.projection.js";
 
@@ -112,6 +113,7 @@ export class PrismaCustomerSheetReader extends CustomerSheetReader {
             occurredAt: true,
             actorType: true,
             actorName: true,
+            payload: true,
           },
         }),
       ]);
@@ -138,7 +140,12 @@ export class PrismaCustomerSheetReader extends CustomerSheetReader {
         trend: spendTrend(last30, previous30),
       },
       recentOrders: recentOrders.map(toOrderLine),
-      timeline: commercialTimeline(timeline),
+      timeline: commercialTimeline(
+        timeline.map(({ payload, ...entry }) => ({
+          ...entry,
+          carriedBy: activationCarrierOf(entry.type, payload),
+        })),
+      ),
     };
   }
 

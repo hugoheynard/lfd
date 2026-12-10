@@ -1,6 +1,7 @@
 import {
   TIMELINE_OUTCOME_TYPES,
   type CustomerTimelineEntry,
+  type TimelineCarrier,
   type TimelineOutcome,
 } from "@lfd/contracts";
 
@@ -34,6 +35,8 @@ export interface RawTimelineEntry {
   readonly actorType: string;
   /** Nom figé de l'acteur, `null` quand on ne l'a pas su (ou pas encore gardé). */
   readonly actorName?: string | null;
+  /** Le principal qui a porté une activation ; recopié sans être jugé. */
+  readonly carriedBy?: TimelineCarrier | undefined;
 }
 
 /**
@@ -54,6 +57,7 @@ export function commercialTimeline(entries: readonly RawTimelineEntry[]): Custom
     actorType: entry.actorType,
     actorName: entry.actorName ?? "",
     outcome: outcomeOf(entry, chronological),
+    ...(entry.carriedBy === undefined ? {} : { carriedBy: entry.carriedBy }),
   }));
   return withOutcome.reverse();
 }

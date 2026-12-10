@@ -28,3 +28,11 @@
   font-size: var(--fold-text-xs, 0.75rem);
   font-weight: 550;
 }
+
+/* Le complément du fait (« porté par … ») : il qualifie le titre, il se lit
+   avec lui, avant l'auteur. */
+.ct-detail {
+  display: block;
+  color: var(--fold-color-text);
+  font-size: var(--fold-text-xs, 0.75rem);
+}

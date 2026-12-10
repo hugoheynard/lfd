@@ -1,7 +1,6 @@
 # Plan — l'activation automatique des sites portés par leur principal
 
-> 🟦 Bâti sur dev le 2026-12-10 (lots 1 à 4), non déployé. Reste : le lot 5,
-> l'historique commercial de la fiche (fin du document). Demandé par Hugo à
+> 🟦 Bâti sur dev le 2026-12-10 (lots 1 à 5), non déployé. Demandé par Hugo à
 > partir de deux commandes réelles (ORD-424, ORD-459).
 
 ## Partie 1 — l'explication simple
@@ -250,7 +249,8 @@ Les lots 1, 2 et 4 ferment le cas réel ; 3 le rend lisible.
   `account` n'importe pas `orders`.
 - `tryActivate(siteId, by: StaffTrace)` : l'auteur suffit, la cause est dans
   le fait.
-- **Reste** : le lot 5 ci-dessous.
+- Le lot 5 ci-dessous est bâti (2026-12-10) ; l'auteur s'écrit « Équipe —
+  geste de {nom} », la frise ne nommant d'ordinaire que la nature de l'acteur.
 
 ### Lot 5 — l'historique commercial dit « automatiquement »
 

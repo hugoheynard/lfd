@@ -110,6 +110,19 @@ export interface CustomerTimelineEntry {
    * `null` quand rien n'a suivi : c'est une information, pas un trou.
    */
   readonly outcome: TimelineOutcome | null;
+  /**
+   * Pour `company.activated` seulement : le site s'est activé **porté par son
+   * principal**, sans geste « Activer ». Absent pour un clic manuel et pour un
+   * fait écrit avant que le mode s'écrive. Un champ nommé plutôt que la charge
+   * brute : la fiche ne sert que ce que l'écran met en mots.
+   */
+  readonly carriedBy?: TimelineCarrier | undefined;
+}
+
+/** Le principal qui a porté l'activation d'un site, avec son nom du moment. */
+export interface TimelineCarrier {
+  readonly id: string;
+  readonly name: string;
 }
 
 /** Le jalon qui a suivi une interaction, et combien de jours après. */

@@ -15,6 +15,9 @@
         @let row = byKey().get(n.key);
         <span class="ct-title">{{ n.label }}</span>
         @if (row) {
+          @if (row.detail) {
+            <span class="ct-detail">{{ row.detail }}</span>
+          }
           <span class="ct-actor">{{ row.actor }}</span>
           @if (row.outcome) {
             <span class="ct-outcome">→ {{ row.outcome }}</span>

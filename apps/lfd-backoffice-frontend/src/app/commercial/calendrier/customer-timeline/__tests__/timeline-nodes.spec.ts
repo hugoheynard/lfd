@@ -66,4 +66,23 @@ describe('timelineNodes', () => {
       'Commande passée',
     );
   });
+
+  it('dit qu’une activation portée s’est faite AUTOMATIQUEMENT, et par qui elle est portée', () => {
+    const carried: CustomerTimelineEntry = {
+      ...entry('company.activated', 'staff'),
+      actorName: 'Céline Noyel',
+      carriedBy: { id: 'cmp_principal', name: 'PURPLE SKI' },
+    };
+    const [row] = timelineRows([carried]);
+    expect(row?.title).toBe('Compte activé automatiquement');
+    expect(row?.detail).toBe('porté par PURPLE SKI');
+    expect(row?.actor).toBe('Équipe — geste de Céline Noyel');
+  });
+
+  it('garde « Compte activé » sans détail pour une activation manuelle', () => {
+    const [row] = timelineRows([{ ...entry('company.activated', 'staff'), actorName: 'Céline' }]);
+    expect(row?.title).toBe('Compte activé');
+    expect(row?.detail).toBeNull();
+    expect(row?.actor).toBe('Équipe');
+  });
 });

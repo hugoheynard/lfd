@@ -956,6 +956,7 @@ export type {
   CustomerSpendTrend,
   CustomerStats,
   CustomerTimelineEntry,
+  TimelineCarrier,
   TimelineOutcome,
 } from "./customer-sheet.js";
 export {

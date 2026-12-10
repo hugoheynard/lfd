@@ -66,6 +66,27 @@ export interface TimelineRow {
   readonly actor: string;
   /** Ce que l'interaction a produit, déjà mis en mots ; `null` si rien. */
   readonly outcome: string | null;
+  /** Un complément du fait — « porté par PURPLE SKI » ; `null` si rien. */
+  readonly detail: string | null;
+}
+
+/**
+ * Le libellé d'une activation **portée par son principal** : personne n'a
+ * cliqué « Activer », le site s'est activé à la saisie d'un numéro. Dire
+ * seulement « Compte activé » laisserait croire à un geste qui n'a pas eu lieu.
+ */
+const CARRIED_ACTIVATION_LABEL = 'Compte activé automatiquement';
+
+/**
+ * Qui a agi. Sur une activation portée, l'auteur n'a pas activé : il a fait le
+ * geste qui l'a déclenchée — dit comme dans l'encart d'activation.
+ */
+function actorOf(entry: CustomerTimelineEntry): string {
+  const nature = ACTOR[entry.actorType] ?? entry.actorType;
+  if (entry.carriedBy === undefined || entry.actorName === '') {
+    return nature;
+  }
+  return `${nature} — geste de ${entry.actorName}`;
 }
 
 /** Ce qu'a produit une interaction, en une formule courte. */
@@ -82,13 +103,15 @@ function outcomeOf(entry: CustomerTimelineEntry): string | null {
 export function timelineRows(entries: readonly CustomerTimelineEntry[]): TimelineRow[] {
   return entries.map((entry) => {
     const known = KNOWN[entry.type];
+    const carrier = entry.carriedBy;
     return {
       key: entry.id,
-      title: known?.label ?? entry.type,
+      title: carrier === undefined ? (known?.label ?? entry.type) : CARRIED_ACTIVATION_LABEL,
       icon: known?.icon ?? 'clock',
       date: new Date(entry.occurredAt),
-      actor: ACTOR[entry.actorType] ?? entry.actorType,
+      actor: actorOf(entry),
       outcome: outcomeOf(entry),
+      detail: carrier === undefined ? null : `porté par ${carrier.name}`,
     };
   });
 }

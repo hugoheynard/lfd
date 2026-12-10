@@ -12,7 +12,12 @@ import { randomUUID } from "node:crypto";
  * Le principal est écrit par la factory (même dette que `sous-comptes`) ; le
  * site, son interlocuteur et la commande passent par HTTP.
  */
-import type { AccountView, AdminCompanyFicheView, CreatedIdResponse } from "@lfd/contracts";
+import type {
+  AccountView,
+  AdminCompanyFicheView,
+  CreatedIdResponse,
+  CustomerSheetView,
+} from "@lfd/contracts";
 
 import { MAILER } from "../src/mail/templates/mailer.tokens.js";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
@@ -158,6 +163,19 @@ describe("un site porté par son principal actif", () => {
 
     await placeOnAccount().expect(201);
     expect(await ctx.prisma.order.count({ where: { companyId: matcha } })).toBe(1);
+  });
+
+  it("l'historique de la fiche client nomme le principal qui a porté l'activation", async () => {
+    const parent = await principal();
+    const matcha = await site(parent);
+
+    await addPhone(matcha);
+
+    const sheet = jsonBody<CustomerSheetView>(
+      await admin().get(`/admin/companies/${matcha}/customer-sheet`).expect(200),
+    );
+    const activated = sheet.timeline.find((entry) => entry.type === "company.activated");
+    expect(activated?.carriedBy).toEqual({ id: parent, name: "Purple Ski" });
   });
 
   it("sans numéro, reste en attente : la boutique ne propose pas le compte, la passation le refuse", async () => {
