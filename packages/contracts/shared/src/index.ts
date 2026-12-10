@@ -238,6 +238,7 @@ export type {
   InitialPayerBillingModeView,
   BillingModeEntityView,
   InvoicePaymentTermsView,
+  InvoiceIssuerView,
   SetInvoicePaymentTermsPayload,
   SetInvoicePrefixPayload,
   LegalEntityRecordView,

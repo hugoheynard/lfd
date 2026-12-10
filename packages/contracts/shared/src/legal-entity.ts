@@ -741,6 +741,22 @@ export interface InvoicePaymentTermsView {
 }
 
 /**
+ * **L'émetteur des factures d'une entité**, servi par le bloc `invoicing`
+ * (`GET admin/accounting/legal-entities/:id/invoice-issuer`). Mêmes valeurs et
+ * même sémantique que les champs homonymes de `LegalEntityView` : la fiche
+ * Finance les lit sans passer par le commerce.
+ */
+export interface InvoiceIssuerView {
+  readonly legalEntityId: string;
+  readonly invoicePaymentTerms: InvoicePaymentTermsView;
+  /** `null` tant qu'il n'est pas posé, et l'entité n'émet pas. */
+  readonly invoicePrefix: string | null;
+  /** Vrai dès la première pièce émise : le préfixe ne change plus. */
+  readonly invoicePrefixFrozen: boolean;
+  readonly transferDueDaysAfterIssue: number;
+}
+
+/**
  * Régler les mentions de paiement. La FORME seulement — les bornes sont
  * opposées par l'agrégat. Sans `.default()` : un écran ancien qui omettrait un
  * champ ne doit pas effacer une mention réglée.

@@ -32,6 +32,7 @@ import { PrismaInvoiceReader } from "./invoice/infrastructure/prisma-invoice.rea
 import { PrismaInvoiceRepository } from "./invoice/infrastructure/prisma-invoice.repository.js";
 import { SetInvoicePaymentTermsHandler } from "./issuer/application/commands/set-invoice-payment-terms.handler.js";
 import { SetInvoicePrefixHandler } from "./issuer/application/commands/set-invoice-prefix.handler.js";
+import { GetInvoiceIssuerHandler } from "./issuer/application/queries/get-invoice-issuer.handler.js";
 import { SetTransferDueDaysHandler } from "./issuer/application/commands/set-transfer-due-days.handler.js";
 import { InvoiceIssuerSettingsRepository } from "./issuer/domain/ports/invoice-issuer-settings.repository.js";
 import { PrismaInvoiceIssuerSettingsRepository } from "./issuer/infrastructure/prisma-invoice-issuer-settings.repository.js";
@@ -69,6 +70,7 @@ export const INVOICING_HANDLERS: readonly Provider[] = [
   RecordInvoiceDownloadHandler,
   RenderCreditNoteDocument,
   GetIssuedInvoiceDocumentHandler,
+  GetInvoiceIssuerHandler,
 ];
 
 /**

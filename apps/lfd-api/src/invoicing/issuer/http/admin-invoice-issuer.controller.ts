@@ -1,6 +1,7 @@
-import { Body, Controller, HttpCode, HttpStatus, Param, Put } from "@nestjs/common";
-import { CommandBus } from "@nestjs/cqrs";
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Put } from "@nestjs/common";
+import { CommandBus, QueryBus } from "@nestjs/cqrs";
 import {
+  type InvoiceIssuerView,
   setInvoicePaymentTermsPayloadSchema,
   type SetInvoicePaymentTermsPayload,
   setInvoicePrefixPayloadSchema,
@@ -17,10 +18,12 @@ import {
   SetInvoicePrefixCommand,
   SetTransferDueDaysCommand,
 } from "../application/commands/issuer-commands.js";
+import { GetInvoiceIssuerQuery } from "../application/queries/get-invoice-issuer.query.js";
 
 /**
  * **Les réglages de l'émetteur** (`invoice_issuer`) : ce qui s'imprime sur la
- * facture — mentions de paiement, échéance au virement, préfixe de numéro.
+ * facture — mentions de paiement, échéance au virement, préfixe de numéro —,
+ * lus et posés ici.
  *
  * Même adresse de base et même ressource de permission que la fiche de la
  * société, que l'application sert : Nest route par chemin complet, et les
@@ -29,7 +32,22 @@ import {
 @Controller("admin/accounting/legal-entities")
 @AdminSurface("b2b_accounting")
 export class AdminInvoiceIssuerController {
-  constructor(private readonly commands: CommandBus) {}
+  constructor(
+    private readonly commands: CommandBus,
+    private readonly queries: QueryBus,
+  ) {}
+
+  /**
+   * L'émetteur de l'entité : mentions, préfixe et son gel, échéance au virement —
+   * les valeurs mêmes de la fiche du commerce, sans passer par lui. 404 si
+   * l'entité n'existe pas.
+   */
+  @Get(":id/invoice-issuer")
+  async invoiceIssuer(@Param("id") id: string): Promise<InvoiceIssuerView> {
+    return this.queries.execute<GetInvoiceIssuerQuery, InvoiceIssuerView>(
+      new GetInvoiceIssuerQuery(id),
+    );
+  }
 
   /**
    * Les mentions de paiement de la facture : taux des pénalités de retard (points
