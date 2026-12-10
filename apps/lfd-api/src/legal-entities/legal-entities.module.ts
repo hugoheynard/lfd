@@ -24,9 +24,12 @@ import { SetLegalEntityArchivedHandler } from "./entity/application/commands/set
 import { SetLegalEntityLogoHandler } from "./entity/application/commands/set-legal-entity-logo.handler.js";
 import { DeclareLegalEntityGesture } from "./entity/application/declare-legal-entity.js";
 import { GetLegalEntityLogoHandler } from "./entity/application/queries/get-legal-entity-logo.handler.js";
+import { GetLegalEntityRecordHandler } from "./entity/application/queries/get-legal-entity-record.handler.js";
+import { ListLegalEntityRecordsHandler } from "./entity/application/queries/list-legal-entity-records.handler.js";
 import { LegalEntityRepository } from "./entity/domain/ports/legal-entity.repository.js";
 import { AdminLegalEntityIdentityController } from "./entity/http/admin-legal-entity-identity.controller.js";
 import { AdminLegalEntityLogoController } from "./entity/http/admin-legal-entity-logo.controller.js";
+import { AdminLegalEntityRecordsController } from "./entity/http/admin-legal-entity-records.controller.js";
 import { PrismaEntitiesInService } from "./entity/infrastructure/prisma-entities-in-service.js";
 import { PrismaEntityIds } from "./entity/infrastructure/prisma-entity-ids.js";
 import { PrismaEntityLogo } from "./entity/infrastructure/prisma-entity-logo.js";
@@ -48,13 +51,16 @@ import { PrismaPrintableIdentity } from "./entity/infrastructure/prisma-printabl
  *
  * Ses écrans gardent leurs adresses (`admin/accounting/legal-entities`) : les
  * contrôleurs du bloc y portent ce qui touche la société ; ceux de
- * l'application, la fiche composée, la déclaration et les réglages (§ 3).
+ * l'application, la fiche composée, la déclaration et les réglages (§ 3). La
+ * fiche de la société seule se lit aussi sous `admin/legal-entities`, servie
+ * par le bloc.
  */
 @Global()
 @Module({
   controllers: [
     AdminLegalEntityIdentityController,
     AdminLegalEntityLogoController,
+    AdminLegalEntityRecordsController,
     AdminCreditorAccountController,
     AdminCreditorAccountReviewController,
   ],
@@ -74,6 +80,8 @@ import { PrismaPrintableIdentity } from "./entity/infrastructure/prisma-printabl
     SetLegalEntityLogoHandler,
     RemoveLegalEntityLogoHandler,
     GetLegalEntityLogoHandler,
+    GetLegalEntityRecordHandler,
+    ListLegalEntityRecordsHandler,
     AssignCreditorIdentifierHandler,
     SetCreditorAccountHandler,
     ConfirmCreditorAccountHandler,

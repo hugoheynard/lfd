@@ -240,6 +240,7 @@ export type {
   InvoicePaymentTermsView,
   SetInvoicePaymentTermsPayload,
   SetInvoicePrefixPayload,
+  LegalEntityRecordView,
 } from "./legal-entity.js";
 export {
   fulfillmentPreferencePayloadSchema,

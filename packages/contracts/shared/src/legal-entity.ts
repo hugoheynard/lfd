@@ -385,6 +385,55 @@ export interface LegalEntityView {
 }
 
 /**
+ * **La fiche de la société seule** — ce que sert `legal-entities` sous
+ * `admin/legal-entities`, sans rien de l'application qui vend : identité,
+ * siège, ICS, compte créancier confirmé, gel du titulaire, compte en attente,
+ * archivage et capacité d'encaisser.
+ *
+ * Un sous-ensemble de `LegalEntityView`, champ pour champ et sous les mêmes
+ * noms : la fiche Finance se charge sans le commerce, et l'écran qui lisait la
+ * vue composée n'a rien à réapprendre. Le prélèvement, la facturation et les
+ * réglages de l'application restent sur `LegalEntityView`.
+ */
+export interface LegalEntityRecordView {
+  readonly id: string;
+  readonly name: string;
+  readonly legalForm: string;
+  readonly siren: string;
+  readonly vatNumber: string;
+  readonly rcs: string;
+  readonly shareCapitalCents: number;
+  readonly addressLine1: string;
+  readonly addressLine2: string;
+  readonly postalCode: string;
+  readonly city: string;
+  readonly countryCode: string;
+  /** `""` tant que la Banque de France ne l'a pas rendu. */
+  readonly ics: string;
+  /** Quatre caractères de l'IBAN confirmé, `""` sans compte. Jamais plus. */
+  readonly creditorAccountLast4: string;
+  readonly creditorBic: string;
+  readonly creditorAccountHolder: string;
+  readonly creditorAccountLine1: string;
+  readonly creditorAccountLine2: string;
+  readonly creditorAccountPostalCode: string;
+  readonly creditorAccountCity: string;
+  readonly creditorAccountCountryCode: string;
+  /** Vrai dès le premier mandat frappé : titulaire et adresse ne changent plus. */
+  readonly creditorIdentityFrozen: boolean;
+  /** La modification du compte qui attend un second membre, ou `null`. */
+  readonly pendingCreditorAccount: PendingCreditorAccountView | null;
+  /** ISO, ou `null` en service. */
+  readonly archivedAt: string | null;
+  readonly canCollect: boolean;
+  /** Ce qui manque pour encaisser, rédigé par le domaine. */
+  readonly missingToCollect: readonly string[];
+  readonly hasLogo: boolean;
+  /** La seule entité en service : l'archiver est refusé. */
+  readonly isLastActive: boolean;
+}
+
+/**
  * Les bornes du **logo de l'entité**, exportées pour que l'écran les énonce sans
  * les réinventer.
  *

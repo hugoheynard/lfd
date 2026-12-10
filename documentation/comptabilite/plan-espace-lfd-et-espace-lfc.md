@@ -141,6 +141,18 @@ pour s'afficher. D'où **L3a** : `legal-entities` publie la lecture de la fiche
 coupe l'écran. Tant que L3a n'est pas bâti, la fiche reste entière, sous
 `/finance/…`, avec ses cartes LFC.
 
+**L3a bâti le 2026-12-10** : `GET admin/legal-entities` et
+`GET admin/legal-entities/:id`, servis par `legal-entities`, rendent
+`LegalEntityRecordView` (la société seule, mêmes noms de champs que
+`LegalEntityView`, qui ne change pas). **La déclaration reste au commerce**
+(décision de conception du 2026-12-10) : son handler enchaîne, dans une seule
+transaction, la déclaration de la société, l'ouverture de l'émetteur au bloc
+`invoicing` et les réglages de prélèvement du commerce ; `legal-entities` ne
+peut importer ni l'un ni l'autre. Le bouton « Déclarer une entité » de Finance
+appelle donc toujours `POST admin/accounting/legal-entities`. Le jour où une
+seconde application vendra, cette déclaration deviendra un canal déclaré par
+`legal-entities` que chaque application implémente.
+
 Sur `entites-juridiques/:id`, deux familles de routes cohabitent :
 
 - **la société** — identité, logo, compte créancier et sa revue, émetteur de
@@ -316,6 +328,74 @@ Bâtis ensemble : un sélecteur sans espace Finance n'aurait rien à proposer.
   `/comptabilite/<vue>` redirigent, paramètres et requête compris.
 - Les `routerLink` internes vers ces vues passent à `/finance/…` ; les deux
   constantes de notification de l'API aussi (§ 2.5).
+
+### 2.10 Conception de L5 — le droit `company_finance` (2026-12-10, à contredire)
+
+**Ce que le droit ouvre** : les écrans de l'espace Finance — entités
+juridiques, récap et fiche des factures, export VE3, Chorus Pro, liens de
+paiement. Pas l'Admin, qui garde ses droits (`staff_access` et voisins) ; pas
+l'essai de lien, qui garde `pay_link_test`.
+
+**Ce qui existe pour le faire** (lu le 2026-12-10) :
+
+- `StaffResource` est une enum Postgres
+  (`apps/lfd-api/prisma/schema/public/staff.prisma`) ; une valeur s'y ajoute
+  par migration additive, sans écrire dans `staff_role_definitions` ni dans
+  `staff_permission_overrides` (CLAUDE.md, § 3).
+- `@AdminSurface(resource)` pose UNE ressource par contrôleur, l'action se
+  déduisant du verbe ; `RequireAnyPermission(a, …)` accepte l'une OU l'autre
+  sur une méthode
+  (`apps/lfd-api/src/platform/auth/admin-surface.decorator.ts`).
+
+**Le problème qui fixe la forme** : plusieurs routes lues par un écran Finance
+sont aussi lues par un écran LFC (la fiche entité côté commerce est lue par la
+procédure de prélèvement ; le téléchargement des pièces par la fiche client).
+Une route partagée ne peut donc pas passer à `company_finance` seul : elle
+accepte **l'un ou l'autre**, durablement. Seules les routes que **seul** un
+écran Finance lit se resserrent.
+
+**Contredit par `vitruve` le 2026-12-10 — la forme « une permission par
+méthode » est abandonnée.** Une permission explicite REMPLACE l'action déduite
+du verbe (`staff-access.guard.ts:63-65`, `explicit ?? resourcePermission`) :
+poser `RequireAnyPermission` à la main sur 149 méthodes ouvrirait un `POST` en
+`:read` à la première faute, sans porte pour le voir, et écraserait les
+exigences déjà posées par méthode (`RequirePermission("b2b_accounting:write")`
+sur les exports, `RequireAnyPermission` sur les arrêtés).
+
+**Forme retenue (à bâtir seulement après accord de Hugo)**
+
+- **Le mur reste au contrôleur, l'action reste au verbe.** `@AdminSurface`
+  accepte une **liste** de ressources : `@AdminSurface("company_finance",
+"b2b_accounting")` exige `<l'une>:<action du verbe>`. Fail-closed comme
+  aujourd'hui. Les méthodes qui portent une permission explicite la gardent ;
+  pour elles, la liste explicite s'écrit en entier, et une porte vérifie
+  qu'aucune méthode d'un contrôleur multi-ressource ne demande `:read` sur un
+  verbe d'écriture.
+- **Seuls les contrôleurs que SEULS des écrans Finance lisent** passent à la
+  liste. Un contrôleur partagé avec un écran LFC **ne bouge pas** : pas d'« un
+  ou l'autre » durable, donc pas de droit qui ne serait plus qu'un affichage.
+  Conséquence assumée : tant qu'un écran Finance lit une route partagée, il
+  exige encore `b2b_accounting`, et `company_finance` seul ne suffit pas à y
+  travailler. Le resserrement suit la conversion des routes (L3a en est le
+  modèle : une route servie par son propriétaire, lue par Finance seul).
+- **Migration isolée** : seule dans son dossier,
+  `ALTER TYPE "public"."StaffResource" ADD VALUE IF NOT EXISTS
+'company_finance';` sur le modèle de `20261204100000_…`.
+- **Ce qu'une ressource neuve touche** : `STAFF_RESOURCES` et ses libellés
+  (`packages/contracts/backoffice/src/staff-access.ts`), les portées
+  (`staff-resource-scopes.ts`), la graine admin (un test exige qu'elle couvre
+  tout), `route-access-table`. L'admin n'est pas calculé : en production, le
+  droit s'accorde à l'écran.
+- **Le front** : `AppSpaceStore` ouvre Finance sur `company_finance` OU
+  `b2b_accounting` ; chaque vue garde le droit exact de la route qu'elle lit.
+
+**Les trois déploiements**, inchangés dans leur principe : étendre (ressource
+
+- contrôleurs Finance-seuls en liste), basculer (à l'écran), resserrer (les
+  contrôleurs Finance-seuls n'acceptent plus que `company_finance`).
+
+**Retour arrière** : la valeur d'enum reste, inerte ; les contrôleurs
+reprennent leur ressource unique. Aucune donnée n'est déplacée.
 
 ## 3. Objections de `vitruve` (2026-12-10) et leur sort
 
