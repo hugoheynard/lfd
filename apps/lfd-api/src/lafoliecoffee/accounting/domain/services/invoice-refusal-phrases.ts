@@ -1,16 +1,16 @@
-import { PAYMENT_TERM_LABELS } from "../../../../invoicing/channels/issuer/index.js";
-import type {
-  CommitmentField,
-  InvoiceRequestRefusal,
-  InvoiceRequestRefusalCode,
-  SellerIdentityField,
+import {
+  phraseOfSellerRefusal,
+  type CommitmentField,
+  type InvoiceRequestRefusal,
+  type InvoiceRequestRefusalCode,
 } from "../../../../invoicing/channels/requests/index.js";
 
 /**
  * **La phrase d'un refus de l'émission** : le code vient de la demande
- * refusée (`invoice-request-refusals.ts`), la phrase renvoie aux écrans de
- * l'application — c'est elle qui sait où l'on corrige
- * (`le-bloc-invoicing.md`, § 2.1).
+ * refusée (`invoice-request-refusals.ts`). Les manques du vendeur se disent
+ * par la phrase que le bloc de la facture publie (`phraseOfSellerRefusal`) ;
+ * ceux de l'acheteur et des bons renvoient aux écrans de l'application, qui
+ * sait où l'on corrige (`le-bloc-invoicing.md`, § 2.1).
  */
 export function phraseOfRefusal<C extends InvoiceRequestRefusalCode>(
   refusal: InvoiceRequestRefusal<C>,
@@ -24,23 +24,11 @@ type PhraseBook = {
 };
 
 const PHRASES: PhraseBook = {
-  no_issuer: () =>
-    "Aucune entité émettrice n'est en service : en déclarer une (ou en remettre une en " +
-    "service) dans Comptabilité › Entités juridiques.",
-  issuer_archived: ({ entityName }) =>
-    `L'entité « ${entityName} » est archivée : une entité archivée n'émet plus rien.`,
-  seller_incomplete: ({ entityName, missing }) =>
-    `La fiche de l'entité « ${entityName} » est incomplète ` +
-    `(${missing.map((field) => IDENTITY_LABELS[field]).join(", ")}) : ` +
-    "la compléter dans Comptabilité › Entités juridiques.",
-  payment_terms_missing: ({ entityName, missing }) =>
-    `Les mentions de paiement de l'entité « ${entityName} » ne sont pas renseignées ` +
-    `(${missing.map((term) => PAYMENT_TERM_LABELS[term]).join(", ")}) : les saisir ` +
-    "sur sa fiche, carte « Mentions de la facture ».",
-  invoice_prefix_missing: ({ entityName }) =>
-    `L'entité « ${entityName} » n'a pas de préfixe de numéro de facture : le poser ` +
-    "sur sa fiche (Comptabilité › Entités juridiques), carte « Numérotation des factures ». " +
-    "Il ne se change plus après la première facture.",
+  no_issuer: phraseOfSellerRefusal,
+  issuer_archived: phraseOfSellerRefusal,
+  seller_incomplete: phraseOfSellerRefusal,
+  payment_terms_missing: phraseOfSellerRefusal,
+  invoice_prefix_missing: phraseOfSellerRefusal,
   buyer_unknown: () =>
     "Le client payeur est introuvable dans l'annuaire : la facture n'a pas d'acheteur.",
   buyer_siren_missing: ({ buyerName }) =>
@@ -72,11 +60,6 @@ const PHRASES: PhraseBook = {
       "puis relancez la facture."
     );
   },
-};
-
-const IDENTITY_LABELS: Readonly<Record<SellerIdentityField, string>> = {
-  rcs: "le RCS",
-  vat_number: "le numéro de TVA intracommunautaire",
 };
 
 const COMMITMENT_LABELS: Readonly<Record<CommitmentField, string>> = {

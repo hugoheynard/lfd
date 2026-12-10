@@ -22,6 +22,10 @@ export {
   type CreditNoteRefusalCode,
 } from "../../invoice/domain/errors/credit-note-request-errors.js";
 export * from "../../invoice/domain/services/invoice-request-refusals.js";
+export {
+  phraseOfSellerRefusal,
+  sellerMissingToInvoice,
+} from "../../invoice/domain/services/seller-refusal-phrases.js";
 export { partyRefusals } from "../../invoice/domain/entities/invoice-parties.js";
 export {
   composedInvoiceSeller,

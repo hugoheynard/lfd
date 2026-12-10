@@ -80,9 +80,23 @@ describe("L'émetteur des factures — admin/accounting/legal-entities/:id/invoi
       invoicePrefix: sheet.invoicePrefix,
       invoicePrefixFrozen: sheet.invoicePrefixFrozen,
       transferDueDaysAfterIssue: sheet.transferDueDaysAfterIssue,
+      missingToInvoice: sheet.missingToInvoice,
     });
     expect(issuer.invoicePrefix).toBe("LFD");
     expect(issuer.invoicePrefixFrozen).toBe(false);
+  });
+
+  it("dit ce qui manque pour facturer comme la fiche du commerce, entité fraîche", async () => {
+    const id = await declare();
+    const base = `/admin/accounting/legal-entities/${id}`;
+
+    const issuer = jsonBody<InvoiceIssuerView>(
+      await admin().get(`${base}/invoice-issuer`).expect(200),
+    );
+    const sheet = jsonBody<LegalEntityView>(await admin().get(base).expect(200));
+
+    expect(issuer.missingToInvoice.length).toBeGreaterThan(0);
+    expect(issuer.missingToInvoice).toEqual(sheet.missingToInvoice);
   });
 
   it("refuse en 404 un identifiant qui ne désigne aucune société", async () => {

@@ -125,15 +125,23 @@ export interface PayerCommitmentRequirement {
   readonly serviceCodeRequired: boolean;
 }
 
+/** Les codes que `sellerRefusals` peut rendre : les manques du vendeur. */
+export type SellerRefusalCode =
+  | "no_issuer"
+  | "issuer_archived"
+  | "seller_incomplete"
+  | "payment_terms_missing"
+  | "invoice_prefix_missing";
+
 /** La part du vendeur seule. `null` : aucune entité en service. */
 export function sellerRefusals(
   seller: InvoiceSellerFacts | null,
-): readonly InvoiceRequestRefusal[] {
+): readonly InvoiceRequestRefusal<SellerRefusalCode>[] {
   if (seller === null) {
     return [{ code: "no_issuer" }];
   }
   const entityName = seller.name;
-  const refusals: InvoiceRequestRefusal[] = [];
+  const refusals: InvoiceRequestRefusal<SellerRefusalCode>[] = [];
   if (seller.archived) {
     refusals.push({ code: "issuer_archived", entityName });
   }

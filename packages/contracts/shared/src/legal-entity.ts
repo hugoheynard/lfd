@@ -754,6 +754,11 @@ export interface InvoiceIssuerView {
   /** Vrai dès la première pièce émise : le préfixe ne change plus. */
   readonly invoicePrefixFrozen: boolean;
   readonly transferDueDaysAfterIssue: number;
+  /**
+   * Ce qui manque à l'entité pour facturer, en phrases (identité, mentions,
+   * préfixe, archivage) ; vide : elle peut émettre.
+   */
+  readonly missingToInvoice: readonly string[];
 }
 
 /**

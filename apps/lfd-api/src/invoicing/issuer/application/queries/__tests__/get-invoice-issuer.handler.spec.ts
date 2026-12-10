@@ -1,5 +1,6 @@
 import {
   declaredEntity,
+  type DeclaredEntity,
   FixedIdentities,
 } from "../../../../../legal-entities/channels/__tests__/printable-identity-doubles.js";
 import {
@@ -38,8 +39,12 @@ function recordOf(overrides: Partial<IssuerSettingsRecord> = {}): IssuerSettings
   };
 }
 
-function handlerWith(records: readonly IssuerSettingsRecord[], withEntity = true) {
-  const entities = withEntity ? new FixedIdentities(declaredEntity()) : new FixedIdentities();
+function handlerWith(
+  records: readonly IssuerSettingsRecord[],
+  withEntity = true,
+  entity: DeclaredEntity = declaredEntity(),
+) {
+  const entities = withEntity ? new FixedIdentities(entity) : new FixedIdentities();
   const settings = new FixedIssuerSettings(records);
   return { handler: new GetInvoiceIssuerHandler(entities, settings), settings };
 }
@@ -69,6 +74,10 @@ describe("GetInvoiceIssuerHandler", () => {
       invoicePrefix: "LFD",
       invoicePrefixFrozen: true,
       transferDueDaysAfterIssue: 30,
+      missingToInvoice: [
+        "La fiche de l'entité « La Folie Douce » est incomplète (le RCS, le numéro de TVA " +
+          "intracommunautaire) : la compléter dans Comptabilité › Entités juridiques.",
+      ],
     });
     expect(settings.asked).toEqual([["le1"]]);
   });
@@ -102,5 +111,53 @@ describe("GetInvoiceIssuerHandler", () => {
     await expect(handler.execute(new GetInvoiceIssuerQuery("le1"))).rejects.toBeInstanceOf(
       InvoiceIssuerMissingError,
     );
+  });
+
+  describe("ce qui manque pour facturer", () => {
+    const complete = declaredEntity({
+      rcs: "RCS Chambéry 552 100 554",
+      vatNumber: "FR40552100554",
+    });
+    const settled = {
+      invoicePrefix: "LFD",
+      invoiceLatePenaltyRateBasisPoints: 1_415,
+      invoiceRecoveryIndemnityCents: 4_000,
+      invoiceEarlyPaymentDiscount: "néant",
+    };
+
+    it("ne nomme rien quand l'identité, les mentions et le préfixe sont posés", async () => {
+      const { handler } = handlerWith([recordOf(settled)], true, complete);
+
+      const view = await handler.execute(new GetInvoiceIssuerQuery("le1"));
+
+      expect(view.missingToInvoice).toEqual([]);
+    });
+
+    it("nomme le préfixe absent, avec le geste qui le pose", async () => {
+      const { handler } = handlerWith(
+        [recordOf({ ...settled, invoicePrefix: null })],
+        true,
+        complete,
+      );
+
+      const view = await handler.execute(new GetInvoiceIssuerQuery("le1"));
+
+      expect(view.missingToInvoice).toEqual([
+        "L'entité « La Folie Douce » n'a pas de préfixe de numéro de facture : le poser " +
+          "sur sa fiche (Comptabilité › Entités juridiques), carte « Numérotation des factures ». " +
+          "Il ne se change plus après la première facture.",
+      ]);
+    });
+
+    it("nomme l'identité incomplète, champ par champ", async () => {
+      const { handler } = handlerWith([recordOf(settled)], true, { ...complete, rcs: "" });
+
+      const view = await handler.execute(new GetInvoiceIssuerQuery("le1"));
+
+      expect(view.missingToInvoice).toEqual([
+        "La fiche de l'entité « La Folie Douce » est incomplète (le RCS) : " +
+          "la compléter dans Comptabilité › Entités juridiques.",
+      ]);
+    });
   });
 });
