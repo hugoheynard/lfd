@@ -1,0 +1,120 @@
+import {
+  EntityMonthLedger,
+  type LedgerPiece,
+} from "../../../../../invoicing/channels/readings/index.js";
+import { EntityNames } from "../../../../../legal-entities/channels/readings/index.js";
+import { LegalEntityNotFoundError } from "../../../domain/errors/accounting-errors.js";
+import { UnknownVatRateInLedgerError } from "../../../domain/errors/ledger-export-errors.js";
+import { ExportLedgerHandler } from "../export-ledger.handler.js";
+import { ExportLedgerQuery } from "../ledger-export-queries.js";
+
+const ENTITY = "le_matrice";
+const BOM = "﻿";
+const HEADER = `"Journal";"Date";"N° pièce";"Compte";"Libellé écriture";"Débit";"Crédit"`;
+
+class KnownEntities extends EntityNames {
+  constructor(private readonly known: readonly string[]) {
+    super();
+  }
+
+  namesOf(ids: readonly string[]): Promise<ReadonlyMap<string, string>> {
+    return Promise.resolve(
+      new Map(ids.filter((id) => this.known.includes(id)).map((id) => [id, `Société ${id}`])),
+    );
+  }
+}
+
+class MonthLedger extends EntityMonthLedger {
+  readonly calls: { readonly entity: string; readonly year: number; readonly month: number }[] = [];
+
+  constructor(private readonly pieces: readonly LedgerPiece[]) {
+    super();
+  }
+
+  of(entity: string, year: number, month: number): Promise<readonly LedgerPiece[]> {
+    this.calls.push({ entity, year, month });
+    return Promise.resolve(this.pieces);
+  }
+}
+
+function piece(overrides: Partial<LedgerPiece> = {}): LedgerPiece {
+  return {
+    id: "inv_1",
+    number: "FA-2026-000001",
+    type: "380",
+    issuedOn: "2026-03-02",
+    buyerName: "JACQUES CHIRAC SAS",
+    totalHtCents: 10_000,
+    totalVatCents: 2_000,
+    totalTtcCents: 12_000,
+    vatShares: [{ rate: 20, taxableBaseCents: 10_000, vatCents: 2_000 }],
+    ...overrides,
+  };
+}
+
+function handler(
+  pieces: readonly LedgerPiece[],
+  known = [ENTITY],
+): {
+  readonly handler: ExportLedgerHandler;
+  readonly ledger: MonthLedger;
+} {
+  const ledger = new MonthLedger(pieces);
+  return { handler: new ExportLedgerHandler(new KnownEntities(known), ledger), ledger };
+}
+
+describe("ExportLedgerHandler", () => {
+  it("refuse une société inconnue par un 404 nommé, sans lire les pièces", async () => {
+    const { handler: subject, ledger } = handler([piece()], []);
+
+    await expect(subject.execute(new ExportLedgerQuery(ENTITY, 2026, 3))).rejects.toBeInstanceOf(
+      LegalEntityNotFoundError,
+    );
+    expect(ledger.calls).toEqual([]);
+  });
+
+  it("rend l'en-tête seul pour un mois sans pièce, nommé VE3-AAAA-MM", async () => {
+    const { handler: subject, ledger } = handler([]);
+
+    const file = await subject.execute(new ExportLedgerQuery(ENTITY, 2026, 3));
+
+    expect(file).toEqual({ csv: `${BOM}${HEADER}\r\n`, fileName: "VE3-2026-03.csv" });
+    expect(ledger.calls).toEqual([{ entity: ENTITY, year: 2026, month: 3 }]);
+  });
+
+  it("écrit une facture au débit client et un avoir au crédit client", async () => {
+    const { handler: subject } = handler([
+      piece(),
+      piece({
+        id: "inv_2",
+        number: "AV-2026-000002",
+        type: "381",
+        totalHtCents: 1_000,
+        totalVatCents: 200,
+        totalTtcCents: 1_200,
+        vatShares: [{ rate: 20, taxableBaseCents: 1_000, vatCents: 200 }],
+      }),
+    ]);
+
+    const { csv } = await subject.execute(new ExportLedgerQuery(ENTITY, 2026, 3));
+
+    expect(csv.split("\r\n").slice(1, -1)).toEqual([
+      `"VE3";"02/03/2026";"FA-2026-000001";"CLFCBTOB";"JACQUES CHIRAC SAS";120,00;`,
+      `"VE3";"02/03/2026";"FA-2026-000001";"701400";"JACQUES CHIRAC SAS";;100,00`,
+      `"VE3";"02/03/2026";"FA-2026-000001";"445700";"JACQUES CHIRAC SAS";;20,00`,
+      `"VE3";"02/03/2026";"AV-2026-000002";"CLFCBTOB";"JACQUES CHIRAC SAS";;12,00`,
+      `"VE3";"02/03/2026";"AV-2026-000002";"701400";"JACQUES CHIRAC SAS";10,00;`,
+      `"VE3";"02/03/2026";"AV-2026-000002";"445700";"JACQUES CHIRAC SAS";2,00;`,
+    ]);
+  });
+
+  it("refuse le mois entier quand une pièce porte un taux sans compte", async () => {
+    const { handler: subject } = handler([
+      piece({ vatShares: [{ rate: 2.1, taxableBaseCents: 10_000, vatCents: 2_000 }] }),
+    ]);
+
+    await expect(subject.execute(new ExportLedgerQuery(ENTITY, 2026, 3))).rejects.toBeInstanceOf(
+      UnknownVatRateInLedgerError,
+    );
+  });
+});

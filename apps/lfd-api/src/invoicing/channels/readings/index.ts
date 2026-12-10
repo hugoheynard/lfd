@@ -7,6 +7,7 @@
  * - `InvoiceHeaders` — la tête de plusieurs pièces, par identifiant ;
  * - `PayerInvoices` — les pièces d'un payeur ∪ celles que l'appelant ajoute ;
  * - `EntityYearInvoices` — la suite des pièces d'une société pour une année ;
+ * - `EntityMonthLedger` — les pièces d'une société pour un mois, ventilées par taux ;
  * - `InvoiceRecap` — les pièces émises entre deux jours ;
  * - `IssuedCreditNotes` — les avoirs émis dans une période ;
  * - `IssuerSettings` — les réglages d'émission de plusieurs sociétés ;
@@ -21,6 +22,7 @@
  * demande ici. Cf. `documentation/comptabilite/facturation/le-bloc-invoicing.md`, § 3.
  */
 export { ChorusStandings } from "./chorus-standings.js";
+export { EntityMonthLedger, type LedgerPiece, type LedgerVatShare } from "./entity-month-ledger.js";
 export { EntityYearInvoices } from "./entity-year-invoices.js";
 export { InvoiceDownloads, type InvoiceDownloadEntry } from "./invoice-downloads.js";
 export { InvoiceById } from "./invoice-by-id.js";

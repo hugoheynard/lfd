@@ -1,0 +1,66 @@
+import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
+
+import {
+  EntityMonthLedger,
+  type LedgerPiece,
+} from "../../../../invoicing/channels/readings/index.js";
+import { EntityNames } from "../../../../legal-entities/channels/readings/index.js";
+import { LegalEntityNotFoundError } from "../../domain/errors/accounting-errors.js";
+import { ledgerCsv } from "../../domain/services/ledger-csv.js";
+import { ledgerEntries, type LedgerDocument } from "../../domain/services/ledger-entries.js";
+import { ExportLedgerQuery } from "./ledger-export-queries.js";
+
+/** `381` : un avoir (UNTDID 1001). */
+const CREDIT_NOTE = "381";
+
+/** Le fichier et le nom qu'on propose au navigateur. */
+export interface LedgerFile {
+  readonly csv: string;
+  readonly fileName: string;
+}
+
+/**
+ * Le journal VE3 d'une société pour un mois : la lecture nommée du bloc
+ * `invoicing`, puis le service pur qui écrit chaque pièce. Un mois sans pièce
+ * rend l'en-tête seul ; une société inconnue est un 404, jamais un fichier
+ * vide qu'on prendrait pour un mois calme.
+ *
+ * @throws {LegalEntityNotFoundError} l'identifiant ne désigne aucune société.
+ */
+@QueryHandler(ExportLedgerQuery)
+export class ExportLedgerHandler implements IQueryHandler<ExportLedgerQuery, LedgerFile> {
+  constructor(
+    private readonly entities: EntityNames,
+    private readonly ledger: EntityMonthLedger,
+  ) {}
+
+  async execute(query: ExportLedgerQuery): Promise<LedgerFile> {
+    const names = await this.entities.namesOf([query.legalEntityId]);
+    if (!names.has(query.legalEntityId)) {
+      throw new LegalEntityNotFoundError(query.legalEntityId);
+    }
+    const pieces = await this.ledger.of(query.legalEntityId, query.year, query.month);
+    const monthTag = `${String(query.year)}-${String(query.month).padStart(2, "0")}`;
+    return {
+      csv: ledgerCsv(ledgerEntries(pieces.map(ledgerDocumentOf))),
+      fileName: `VE3-${monthTag}.csv`,
+    };
+  }
+}
+
+function ledgerDocumentOf(piece: LedgerPiece): LedgerDocument {
+  return {
+    kind: piece.type === CREDIT_NOTE ? "credit_note" : "invoice",
+    number: piece.number,
+    issuedOn: piece.issuedOn,
+    buyerName: piece.buyerName,
+    totalHtCents: piece.totalHtCents,
+    totalVatCents: piece.totalVatCents,
+    totalTtcCents: piece.totalTtcCents,
+    categories: piece.vatShares.map((share) => ({
+      ratePercent: share.rate,
+      taxableBaseCents: share.taxableBaseCents,
+      vatCents: share.vatCents,
+    })),
+  };
+}

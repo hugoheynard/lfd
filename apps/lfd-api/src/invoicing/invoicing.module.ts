@@ -14,6 +14,7 @@ import {
   TRANSMISSION_PROVIDERS,
 } from "./transmission/transmission.providers.js";
 
+import { EntityMonthLedger } from "./channels/readings/entity-month-ledger.js";
 import { EntityYearInvoices } from "./channels/readings/entity-year-invoices.js";
 import { InvoiceDownloads } from "./channels/readings/invoice-downloads.js";
 import { InvoiceById } from "./channels/readings/invoice-by-id.js";
@@ -27,6 +28,7 @@ import { SellerIssuanceReadiness } from "./invoice/application/seller-issuance-r
 import { PayerInvoices } from "./channels/readings/payer-invoices.js";
 import { TransferInvoiceCandidates } from "./channels/readings/transfer-invoice-candidates.js";
 import { PrismaInvoiceDownloads } from "./invoice/infrastructure/prisma-invoice-downloads.js";
+import { PrismaEntityMonthLedger } from "./invoice/infrastructure/prisma-entity-month-ledger.js";
 import { PrismaEntityYearInvoices } from "./invoice/infrastructure/prisma-entity-year-invoices.js";
 import { PrismaInvoiceById } from "./invoice/infrastructure/prisma-invoice-by-id.js";
 import { PrismaInvoiceHeaders } from "./invoice/infrastructure/prisma-invoice-headers.js";
@@ -58,6 +60,7 @@ const READINGS = [
   { provide: InvoiceHeaders, useClass: PrismaInvoiceHeaders },
   { provide: PayerInvoices, useClass: PrismaPayerInvoices },
   { provide: EntityYearInvoices, useClass: PrismaEntityYearInvoices },
+  { provide: EntityMonthLedger, useClass: PrismaEntityMonthLedger },
   { provide: InvoiceDownloads, useClass: PrismaInvoiceDownloads },
   { provide: InvoiceRecap, useClass: PrismaInvoiceRecap },
   { provide: IssuedCreditNotes, useClass: PrismaIssuedCreditNotes },
