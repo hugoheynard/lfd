@@ -29,6 +29,20 @@ export class InvalidInvoicePrefixError extends DomainError {
 }
 
 /**
+ * Une application émettrice mal formée : c'est le code de l'application qui
+ * demande la pièce qui l'a écrite, personne au bureau ne la saisit.
+ */
+export class InvalidIssuingApplicationError extends DomainError {
+  constructor(readonly raw: string) {
+    super(
+      "accounting.invoice.issuing_application_invalid",
+      `Application émettrice « ${raw} » invalide : un identifiant en minuscules, ` +
+        "par exemple lafoliecoffee. L'application qui demande la facture doit être corrigée.",
+    );
+  }
+}
+
+/**
  * Le préfixe d'une entité qui a déjà émis : chaque pièce l'imprime, et la
  * suite de ses numéros doit se lire d'un seul tenant (lot ZA).
  */

@@ -7,6 +7,7 @@ const COLUMNS = {
   number: "FA-LFD-2026-000001",
   type: "380",
   legalEntityId: "le_1",
+  issuingApplication: "lafoliecoffee",
   payerCompanyId: "co_1",
   issuedOn: DAY,
   dueOn: null,

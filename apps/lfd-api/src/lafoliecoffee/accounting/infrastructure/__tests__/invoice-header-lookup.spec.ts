@@ -23,6 +23,7 @@ function header(id: string, number: string): InvoiceHeader {
     number,
     type: "380",
     legalEntityId: "le_1",
+    issuingApplication: "lafoliecoffee",
     payerCompanyId: "co_1",
     issuedOn: new Date("2026-01-15T00:00:00.000Z"),
     dueOn: null,

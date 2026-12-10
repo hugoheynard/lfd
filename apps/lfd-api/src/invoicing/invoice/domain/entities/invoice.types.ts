@@ -237,6 +237,11 @@ export interface InvoiceHead {
   readonly correctedInvoiceId: string | null;
   readonly correctedInvoiceNumber: string | null;
   readonly legalEntityId: string;
+  /**
+   * L'application qui a vendu la pièce (`IssuingApplication`), recopiée de la
+   * demande ; un avoir porte celle de la facture qu'il corrige.
+   */
+  readonly issuingApplication: string;
   /** `AAAA-MM-JJ`. */
   readonly issuedOn: string;
   /** `AAAA-MM-JJ` ; `null` pour un avoir ou une facture rien à payer (`nothingDue`). */

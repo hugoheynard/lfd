@@ -41,7 +41,7 @@ interface LedgerRow {
 
 /**
  * Une requête, bornée sur `issued_on` (`DATE`, déjà un jour local, rendue à
- * minuit UTC) et sur la société, dans l'ordre des rangs. La ventilation et
+ * minuit UTC), sur la société et sur l'application émettrice, dans l'ordre des rangs. La ventilation et
  * l'acheteur se relisent par les schémas de l'émission
  * (`invoice-json.schema.ts`) : une pièce hors schéma refuse le mois entier.
  */
@@ -51,10 +51,16 @@ export class PrismaEntityMonthLedger extends EntityMonthLedger {
     super();
   }
 
-  async of(legalEntityId: string, year: number, month: number): Promise<readonly LedgerPiece[]> {
+  async of(
+    legalEntityId: string,
+    issuingApplication: string,
+    year: number,
+    month: number,
+  ): Promise<readonly LedgerPiece[]> {
     const rows = await this.prisma.invoice.findMany({
       where: {
         legalEntityId,
+        issuingApplication,
         issuedOn: { gte: firstDayOf(year, month), lt: firstDayOf(year, month + 1) },
       },
       select: LEDGER_SELECT,

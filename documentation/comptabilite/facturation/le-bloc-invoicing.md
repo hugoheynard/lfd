@@ -129,9 +129,20 @@ sequenceDiagram
 - **`InvoiceRequest`** ne connaît ni commande ni vendeur : société,
   jour, acheteur figé (sa sorte et un `payerRef` opaque), lignes, pièces
   citées, notes, moyen de paiement, échéance, prépaiement, engagement
-  budgétaire, adresse de livraison. Le **vendeur** est composé par le bloc,
+  budgétaire, adresse de livraison, et **l'application émettrice**
+  (`issuingApplication`, requise). Le **vendeur** est composé par le bloc,
   dans la transaction. Le **logo** est lu au rendu (sa clé est unique par
   société et écrasée à chaque dépôt : la figer ne figerait pas l'image).
+- **L'application émettrice** est une valeur opaque que le bloc recopie
+  sans l'interpréter, dans la colonne `invoice.issuing_application`
+  (`lafoliecoffee`, posée par `OrderInvoiceRequests`). Le value object
+  `IssuingApplication` n'en juge que la forme ; la liste admise est le
+  `CHECK invoice_issuing_application_known`, qu'une application nouvelle
+  étend par migration. Ni imprimée ni dans le Factur-X : c'est une donnée
+  de gestion, que l'export comptable lit (`EntityMonthLedger`). Un avoir
+  porte celle de la facture qu'il corrige. La colonne garde un défaut
+  `lafoliecoffee` le temps de la bascule ; il sera retiré par une migration
+  suivante, après quoi une émission qui l'oublierait échouera en base.
 - **Les refus** sont des codes (`seller_incomplete:vat_number`…), tous
   ensemble, dans une `InvoiceRequestRefusedError` (409). Les phrases sont à
   l'application, qui les traduit.
@@ -188,6 +199,7 @@ Un port étroit par capacité, chacun implémenté par la requête qu'aurait
 | `InvoiceHeaders`             | la tête de plusieurs pièces, par identifiant                               |
 | `PayerInvoices`              | les pièces d'un payeur ∪ les identifiants que l'appelant ajoute            |
 | `EntityYearInvoices`         | la suite des pièces d'une société pour une année                           |
+| `EntityMonthLedger`          | les pièces d'une société et d'une application pour un mois (l'export VE3)  |
 | `InvoiceRecap`               | les pièces émises entre deux jours                                         |
 | `IssuedCreditNotes`          | les avoirs émis dans une période (l'export des ventes)                     |
 | `IssuerSettings`             | les réglages d'émission de plusieurs sociétés                              |

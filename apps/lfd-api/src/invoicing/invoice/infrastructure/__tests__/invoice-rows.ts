@@ -34,6 +34,8 @@ export function rowOf(invoice: Invoice, correctsNumber: string | null = null): I
   return {
     id: data.id,
     legalEntityId: data.legalEntityId,
+    // Optionnelle pour Prisma (défaut de bascule) : relue sur l'agrégat, qui la porte toujours.
+    issuingApplication: invoice.toState().issuingApplication,
     number: data.number,
     invoicePrefix: data.invoicePrefix,
     year: data.year,

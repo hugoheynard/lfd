@@ -18,6 +18,7 @@ import { CardProviders } from "../src/payment/card/domain/ports/card-providers.j
 import { prepareCardInvoice } from "../src/lafoliecoffee/accounting/application/card-invoice-support.js";
 import { ISSUE_CARD_INVOICE_ON_BILLING_SETTLED } from "../src/lafoliecoffee/accounting/application/handlers/issue-card-invoice-on-billing-settled.handler.js";
 import { CardInvoicingReader } from "../src/lafoliecoffee/accounting/domain/ports/card-invoicing.reader.js";
+import { LAFOLIECOFFEE_ISSUING_APPLICATION } from "../src/lafoliecoffee/accounting/domain/services/issuing-application.js";
 import { CreditorReader } from "../src/lafoliecoffee/accounting/domain/ports/creditor.reader.js";
 import { Invoice } from "../src/invoicing/invoice/domain/entities/invoice.js";
 import { InvoiceIssuersReader } from "../src/lafoliecoffee/accounting/domain/ports/invoice-issuers.reader.js";
@@ -308,7 +309,13 @@ describe("la non-régression du contenu (lot F, § 3.3)", () => {
         throw new TypeError("L'entité émettrice de la facture carte doit se relire.");
       }
       return renderFacturXml(
-        Invoice.issue({ ...request, number, sellerFacts: seller.facts, seller: seller.seller }),
+        Invoice.issue({
+          ...request,
+          issuingApplication: LAFOLIECOFFEE_ISSUING_APPLICATION,
+          number,
+          sellerFacts: seller.facts,
+          seller: seller.seller,
+        }),
       );
     };
 

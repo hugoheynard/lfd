@@ -4,7 +4,11 @@ import type { Invoice } from "../../../../invoicing/channels/body/index.js";
 import type { InvoiceRequest } from "../../../../invoicing/channels/requests/index.js";
 import { InvoiceOrderLinks } from "../../domain/ports/invoice-order-links.js";
 import { referenceOf, type CitedOrder } from "../../domain/services/guarded-order-references.js";
-import type { OrderInvoiceRequest } from "../../domain/services/invoice-from-dossier.js";
+import type {
+  ApplicationInvoiceRequest,
+  OrderInvoiceRequest,
+} from "../../domain/services/invoice-from-dossier.js";
+import { LAFOLIECOFFEE_ISSUING_APPLICATION } from "../../domain/services/issuing-application.js";
 import {
   CreditNoteRequestRefusedError,
   type CreditNoteRefusalCode,
@@ -64,6 +68,8 @@ export type OrderCreditNoteOutcome =
  * - **Un avoir** ne passe pas par les gardes, comme il ne l'a jamais fait.
  *   L'émission le refuse par code avant de prendre un numéro, et le refus
  *   devient le signal du rapprochement : la boucle de l'appelant continue.
+ * - **L'application émettrice** est posée ici, à `lafoliecoffee`, sur toute
+ *   demande de facture ; un avoir hérite de celle de la facture corrigée.
  *
  * Elle s'exécute dans l'unité de travail de l'appelant (l'émetteur la
  * rejoint).
@@ -91,9 +97,9 @@ export class OrderInvoiceRequests {
    *
    * @throws {InvoiceIssuanceBlockedError} un refus de l'émission, dit avec ses phrases.
    */
-  async check(request: InvoiceRequest): Promise<void> {
+  async check(request: ApplicationInvoiceRequest): Promise<void> {
     try {
-      await this.issuer.check(request);
+      await this.issuer.check(issuedByThisApplication(request));
     } catch (error: unknown) {
       throw translatedRefusal(error);
     }
@@ -113,7 +119,7 @@ export class OrderInvoiceRequests {
   async invoice(request: OrderInvoiceRequest, collection: InvoiceCollection): Promise<Invoice> {
     let invoice: Invoice;
     try {
-      invoice = await this.issuer.issue(request.invoice);
+      invoice = await this.issuer.issue(issuedByThisApplication(request.invoice));
     } catch (error: unknown) {
       throw translatedRefusal(error);
     }
@@ -140,4 +146,9 @@ export class OrderInvoiceRequests {
       throw error;
     }
   }
+}
+
+/** La demande telle que l'émetteur la reçoit : vendue par La Folie Coffee. */
+function issuedByThisApplication(request: ApplicationInvoiceRequest): InvoiceRequest {
+  return { ...request, issuingApplication: LAFOLIECOFFEE_ISSUING_APPLICATION };
 }

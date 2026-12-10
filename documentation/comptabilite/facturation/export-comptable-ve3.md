@@ -66,9 +66,15 @@ Un avoir (type 381) inverse débit et crédit, sous son propre numéro.
   à `legal-entities`, chaque application déclare ses comptes, et un export
   par société les assemble.
 
-- **Une entité émettrice = une seule application.** Une pièce ne dit pas
-  quelle application l'a vendue : tant que seule La Folie Coffee émet, tout
-  part en « BTOB - ventes PF ».
+- **L'export lit les pièces d'une société ET d'une application.** Chaque
+  pièce porte l'application qui l'a vendue (`invoice.issuing_application`,
+  figée à l'émission, recopiée par l'avoir) ; `EntityMonthLedger.of(société,
+application, année, mois)` filtre en base, et le handler de l'export ne
+  demande que `lafoliecoffee` (`LAFOLIECOFFEE_ISSUING_APPLICATION`) : les
+  comptes `LFC_BTOB_SALES_ACCOUNTS` ne valent que pour ses pièces, qui
+  partent toutes en « BTOB - ventes PF ». Une seule application émet
+  aujourd'hui (le `CHECK invoice_issuing_application_known` n'en admet
+  qu'une) : l'écran ne propose pas de choix.
 
 ### 2.2 Les montants
 

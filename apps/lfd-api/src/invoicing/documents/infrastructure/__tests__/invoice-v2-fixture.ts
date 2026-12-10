@@ -28,6 +28,8 @@ const fixtureRowSchema = z
   .object({
     id: z.string(),
     legalEntityId: z.string(),
+    // Les pièces de la fixture précèdent la colonne : La Folie Coffee, la seule.
+    issuingApplication: z.string().default("lafoliecoffee"),
     number: z.string(),
     invoicePrefix: z.string(),
     year: z.number().int(),

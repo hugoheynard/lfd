@@ -26,6 +26,11 @@ export interface IssueInvoiceInput {
   readonly id: string;
   /** Attribué par le compteur de l'entité (E2), dans la transaction de l'émission. */
   readonly number: InvoiceNumber;
+  /**
+   * L'application qui vend (`IssuingApplication`, forme jugée à l'émission) ;
+   * requise : une pièce ne dira jamais ce qu'elle n'a pas dit à l'émission.
+   */
+  readonly issuingApplication: string;
   readonly issuedOn: string;
   /** `null` seulement quand la facture ne doit rien (`nothingDue`). */
   readonly dueOn: string | null;

@@ -15,9 +15,16 @@ import type { InvoiceLineInput } from "../../../../invoicing/channels/body/index
 import { invoiceDocumentLinesOf } from "./invoice-document-lines.js";
 import { billedUnitPriceMillicents } from "./invoice-net-price.js";
 import type { Invoice as ComputedInvoice, InvoiceLine } from "./invoice-dossier.types.js";
+import { LAFOLIECOFFEE_ISSUING_APPLICATION } from "./issuing-application.js";
 
-/** Tout ce que l'émission ajoute à la facture calculée — sauf les lignes et la ventilation. */
-export type InvoiceFromDossierInput = Omit<IssueInvoiceInput, "lines" | "vat" | "orders"> & {
+/**
+ * Tout ce que l'émission ajoute à la facture calculée — sauf les lignes, la
+ * ventilation et l'application émettrice, qui est toujours celle-ci.
+ */
+export type InvoiceFromDossierInput = Omit<
+  IssueInvoiceInput,
+  "lines" | "vat" | "orders" | "issuingApplication"
+> & {
   /** Les bons cités, leurs gardes jugées sur le chemin de l'émetteur (`guardOrders`). */
   readonly orders: GuardedOrderReferences;
   /** `simulateInvoiceDossier(bons).invoice` — calculée UNE fois, jamais recalculée ici. */
@@ -37,12 +44,18 @@ export type DossierRequestInput = Omit<
 };
 
 /**
+ * Une demande de facture telle que l'application la compose : sans
+ * l'application émettrice, que `OrderInvoiceRequests` pose à la porte.
+ */
+export type ApplicationInvoiceRequest = Omit<InvoiceRequest, "issuingApplication">;
+
+/**
  * Une demande de facture de l'application : ce que l'émission reçoit, et les
  * bons cités, au même rang que ses pièces citées, que l'application range
  * dans `invoice_order` une fois la pièce émise (`le-bloc-invoicing.md`, § 2.1).
  */
 export interface OrderInvoiceRequest {
-  readonly invoice: InvoiceRequest;
+  readonly invoice: ApplicationInvoiceRequest;
   readonly cited: readonly CitedOrder[];
 }
 
@@ -115,7 +128,13 @@ export function invoiceFromDossier(input: InvoiceFromDossierInput): Invoice {
     legalEntityId: seller.legalEntityId,
   }).invoice;
   try {
-    return specimenInvoice({ ...request, number, seller, sellerFacts });
+    return specimenInvoice({
+      ...request,
+      issuingApplication: LAFOLIECOFFEE_ISSUING_APPLICATION,
+      number,
+      seller,
+      sellerFacts,
+    });
   } catch (error: unknown) {
     throw translatedRefusal(error);
   }

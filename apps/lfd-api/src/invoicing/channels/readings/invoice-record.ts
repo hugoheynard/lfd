@@ -13,6 +13,11 @@ export interface InvoiceHeader {
   /** `380` facture, `381` avoir. */
   readonly type: string;
   readonly legalEntityId: string;
+  /**
+   * L'application qui a vendu la pièce (`lafoliecoffee`) — opaque pour le
+   * bloc ; un avoir porte celle de la facture qu'il corrige.
+   */
+  readonly issuingApplication: string;
   /** Le payeur légal, identifiant opaque (`buyer.companyId`). */
   readonly payerCompanyId: string;
   readonly issuedOn: Date;

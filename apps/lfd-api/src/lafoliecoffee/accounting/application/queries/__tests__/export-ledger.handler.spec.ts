@@ -25,14 +25,24 @@ class KnownEntities extends EntityNames {
 }
 
 class MonthLedger extends EntityMonthLedger {
-  readonly calls: { readonly entity: string; readonly year: number; readonly month: number }[] = [];
+  readonly calls: {
+    readonly entity: string;
+    readonly application: string;
+    readonly year: number;
+    readonly month: number;
+  }[] = [];
 
   constructor(private readonly pieces: readonly LedgerPiece[]) {
     super();
   }
 
-  of(entity: string, year: number, month: number): Promise<readonly LedgerPiece[]> {
-    this.calls.push({ entity, year, month });
+  of(
+    entity: string,
+    application: string,
+    year: number,
+    month: number,
+  ): Promise<readonly LedgerPiece[]> {
+    this.calls.push({ entity, application, year, month });
     return Promise.resolve(this.pieces);
   }
 }
@@ -79,7 +89,17 @@ describe("ExportLedgerHandler", () => {
     const file = await subject.execute(new ExportLedgerQuery(ENTITY, 2026, 3));
 
     expect(file).toEqual({ csv: `${BOM}${HEADER}\r\n`, fileName: "VE3-2026-03.csv" });
-    expect(ledger.calls).toEqual([{ entity: ENTITY, year: 2026, month: 3 }]);
+    expect(ledger.calls).toEqual([
+      { entity: ENTITY, application: "lafoliecoffee", year: 2026, month: 3 },
+    ]);
+  });
+
+  it("ne demande que les pièces vendues par La Folie Coffee, seules à aller sur ses comptes", async () => {
+    const { handler: subject, ledger } = handler([piece()]);
+
+    await subject.execute(new ExportLedgerQuery(ENTITY, 2026, 3));
+
+    expect(ledger.calls.map((call) => call.application)).toEqual(["lafoliecoffee"]);
   });
 
   it("écrit une facture au débit client et un avoir au crédit client", async () => {

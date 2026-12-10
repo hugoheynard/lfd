@@ -7,6 +7,7 @@ import {
 import { EntityNames } from "../../../../legal-entities/channels/readings/index.js";
 import { LegalEntityNotFoundError } from "../../domain/errors/accounting-errors.js";
 import { ledgerCsv } from "../../domain/services/ledger-csv.js";
+import { LAFOLIECOFFEE_ISSUING_APPLICATION } from "../../domain/services/issuing-application.js";
 import { ledgerEntries, type LedgerDocument } from "../../domain/services/ledger-entries.js";
 import { ExportLedgerQuery } from "./ledger-export-queries.js";
 
@@ -21,7 +22,9 @@ export interface LedgerFile {
 
 /**
  * Le journal VE3 d'une société pour un mois : la lecture nommée du bloc
- * `invoicing`, puis le service pur qui écrit chaque pièce. Un mois sans pièce
+ * `invoicing`, puis le service pur qui écrit chaque pièce. Seules les pièces
+ * vendues par La Folie Coffee y entrent : ses comptes de ventes ne valent que
+ * pour elles. Un mois sans pièce
  * rend l'en-tête seul ; une société inconnue est un 404, jamais un fichier
  * vide qu'on prendrait pour un mois calme.
  *
@@ -39,7 +42,12 @@ export class ExportLedgerHandler implements IQueryHandler<ExportLedgerQuery, Led
     if (!names.has(query.legalEntityId)) {
       throw new LegalEntityNotFoundError(query.legalEntityId);
     }
-    const pieces = await this.ledger.of(query.legalEntityId, query.year, query.month);
+    const pieces = await this.ledger.of(
+      query.legalEntityId,
+      LAFOLIECOFFEE_ISSUING_APPLICATION,
+      query.year,
+      query.month,
+    );
     const monthTag = `${String(query.year)}-${String(query.month).padStart(2, "0")}`;
     return {
       csv: ledgerCsv(ledgerEntries(pieces.map(ledgerDocumentOf))),

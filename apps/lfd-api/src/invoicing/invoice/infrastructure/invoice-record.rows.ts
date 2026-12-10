@@ -7,6 +7,7 @@ export const INVOICE_HEADER_SELECT = {
   number: true,
   type: true,
   legalEntityId: true,
+  issuingApplication: true,
   payerCompanyId: true,
   issuedOn: true,
   dueOn: true,

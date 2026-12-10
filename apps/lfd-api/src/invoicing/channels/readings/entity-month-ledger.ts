@@ -24,18 +24,26 @@ export interface LedgerPiece {
 }
 
 /**
- * **Les pièces émises d'une société pour un mois civil** — factures et
- * avoirs, dans l'ordre des rangs, avec leur ventilation par taux relue par
+ * **Les pièces émises d'une société par une application pour un mois civil**
+ * — factures et avoirs, dans l'ordre des rangs, avec leur ventilation par taux relue par
  * le bloc qui l'écrit : l'export comptable ne relit pas le JSON de la pièce
- * avec une seconde définition.
+ * avec une seconde définition. Une application ne reçoit que ses pièces :
+ * ses comptes de ventes ne valent que pour elles, et une seconde application
+ * émettant sous la même société a sa propre liste.
  */
 export abstract class EntityMonthLedger {
   /**
-   * `month` de 1 à 12. Un mois sans pièce rend une liste vide ; une société
+   * `issuingApplication` : la valeur opaque que l'application pose sur ses
+   * demandes (`lafoliecoffee`). `month` de 1 à 12. Un mois sans pièce rend une liste vide ; une société
    * inconnue aussi — son existence se juge au canal `legal-entities`.
    *
    * @throws {UnreadableInvoiceError} une pièce dont la ventilation ou
    *   l'acheteur sort du schéma : tout le mois est refusé, jamais rendu à moitié.
    */
-  abstract of(legalEntityId: string, year: number, month: number): Promise<readonly LedgerPiece[]>;
+  abstract of(
+    legalEntityId: string,
+    issuingApplication: string,
+    year: number,
+    month: number,
+  ): Promise<readonly LedgerPiece[]>;
 }

@@ -51,6 +51,7 @@ export interface InvoiceSource {
   readonly correctsInvoiceId: string | null;
   readonly corrects: { readonly number: string } | null;
   readonly legalEntityId: string;
+  readonly issuingApplication: string;
   readonly issuedOn: Date;
   readonly dueOn: Date | null;
   readonly seller: unknown;
@@ -92,6 +93,7 @@ export function toInvoiceCreate(invoice: Invoice): Prisma.InvoiceUncheckedCreate
   return {
     id: state.id,
     legalEntityId: state.legalEntityId,
+    issuingApplication: state.issuingApplication,
     number: state.number,
     invoicePrefix: number.prefix,
     year: number.year,
@@ -168,6 +170,7 @@ function toInvoiceHead(row: InvoiceSource): InvoiceHead {
     correctedInvoiceId: row.correctsInvoiceId,
     correctedInvoiceNumber: row.corrects?.number ?? null,
     legalEntityId: row.legalEntityId,
+    issuingApplication: row.issuingApplication,
     issuedOn: dayOf(row.issuedOn),
     dueOn: row.dueOn === null ? null : dayOf(row.dueOn),
     seller: read(invoiceSellerSchema, row.seller, "seller"),

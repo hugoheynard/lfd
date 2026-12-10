@@ -4,6 +4,7 @@ import {
 } from "../errors/invoice-errors.js";
 import { settlementKindOf } from "../services/invoice-request-refusals.js";
 import { InvoiceNumber } from "../../../numbering/domain/value-objects/invoice-number.js";
+import { IssuingApplication } from "../value-objects/issuing-application.js";
 import type { IssueCreditNoteInput, IssueInvoiceInput } from "./invoice-inputs.js";
 import {
   assertNothingDueAtIssue,
@@ -103,6 +104,7 @@ export class Invoice {
         correctedInvoiceId: null,
         correctedInvoiceNumber: null,
         legalEntityId,
+        issuingApplication: IssuingApplication.of(input.issuingApplication).value,
         issuedOn: input.issuedOn,
         dueOn: input.dueOn,
         ...parties,
@@ -145,6 +147,8 @@ export class Invoice {
     assertTotals(number, input.lines, input.vat);
     const prior = input.priorCreditNotes.map((note) => note.state.vat);
     assertWithinCorrected(corrected, prior, input.vat);
+    // La tête recopiée porte l'application de la facture corrigée : un avoir
+    // est vendu par qui a vendu la facture, la demande ne la porte pas.
     const { bodyVersion: _version, lines: _lines, ...head } = corrected;
     return new Invoice(
       {
