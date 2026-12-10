@@ -4,6 +4,7 @@ import type { InvoiceRecapRowView, InvoiceRecapView } from '@lfd/backoffice-cont
 import { describe, expect, it, vi } from 'vitest';
 
 import { IssuedInvoicesService } from '../issued-invoices.service';
+import { LegalEntitiesService } from '../legal-entities.service';
 import { RecapDesFacturesPage } from './recap-des-factures-page';
 
 /** Des jours seulement affichés ou comparés entre eux : aucun n'est comparé à l'horloge. */
@@ -75,6 +76,8 @@ async function render(
     imports: [RecapDesFacturesPage],
     providers: [
       provideRouter([]),
+      // La barre d'export comptable lit les entités : aucune ici.
+      { provide: LegalEntitiesService, useValue: { list: () => Promise.resolve([]) } },
       {
         provide: ActivatedRoute,
         useValue: { snapshot: { queryParamMap: convertToParamMap(params) } },

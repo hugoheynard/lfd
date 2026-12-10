@@ -12,6 +12,8 @@ import type {
 } from '@lfd/backoffice-contracts';
 
 import { B2B_API_BASE } from '../api/api-config';
+import { attachmentFileName } from '../shared/download/content-disposition';
+import type { NamedBlob } from './comptabilite-dashboard.service';
 
 /**
  * Les **factures émises** (plan `documentation/comptabilite/facturation/facture-emise.md`) : celles d'une société pour l'onglet « Facturation » de sa fiche, et
@@ -59,6 +61,29 @@ export class IssuedInvoicesService {
         responseType: 'blob',
       }),
     );
+  }
+
+  /**
+   * `GET admin/accounting/ledger-export?entity&month` — l'export comptable VE3
+   * du mois d'une entité émettrice, nommé par le serveur (`VE3-AAAA-MM.csv`).
+   * Un refus (taux inconnu, entité inconnue) arrive en `Blob` : le lire avec
+   * `blobRefusalMessage`.
+   */
+  async ledgerExport(entityId: string, month: string): Promise<NamedBlob> {
+    const response = await firstValueFrom(
+      this.http.get(`${B2B_API_BASE}/admin/accounting/ledger-export`, {
+        params: { entity: entityId, month },
+        responseType: 'blob',
+        observe: 'response',
+      }),
+    );
+    if (response.body === null) {
+      throw new Error('Le fichier est arrivé sans contenu.');
+    }
+    return {
+      blob: response.body,
+      fileName: attachmentFileName(response.headers.get('Content-Disposition')),
+    };
   }
 
   /** `POST admin/accounting/invoice-downloads` — « j'ai téléchargé ces PDF », une fois par intention. */

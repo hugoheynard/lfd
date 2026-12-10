@@ -62,6 +62,7 @@ import {
   recapTotalsOf,
   STATE_FILTER_OPTIONS,
 } from './recap-filters';
+import { LedgerExportBar } from './ledger-export-bar/ledger-export-bar';
 
 const COLUMNS: readonly FoldTableColumn[] = [
   { key: 'select', label: 'Sélection' },
@@ -109,6 +110,7 @@ const downloadSubject = (ids: readonly string[]): string => `download:${[...ids]
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CompanyCell,
+    LedgerExportBar,
     RouterLink,
     FoldBadgeComponent,
     FoldButtonComponent,

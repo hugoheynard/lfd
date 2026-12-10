@@ -1,0 +1,39 @@
+<div class="ledger-export">
+  <div class="ledger-export-row">
+    <fold-listbox
+      label="Entité émettrice"
+      placeholder="Choisir…"
+      [options]="entityOptions()"
+      [value]="entityId()"
+      (selectionChange)="chooseEntity($event)"
+    />
+    <fold-listbox
+      label="Mois"
+      [options]="monthOptions"
+      [value]="month()"
+      (selectionChange)="chooseMonth($event)"
+    />
+    <button
+      foldButton
+      type="button"
+      size="sm"
+      emphasis="outline"
+      data-ledger-export
+      [disabled]="!canExport()"
+      [loading]="busy()"
+      (click)="download()"
+    >
+      <fold-icon name="download" /> Export comptable du mois
+    </button>
+  </div>
+
+  @if (entitiesError(); as message) {
+    <fold-callout variant="alert" announce>
+      {{ message }}
+      <button actions foldButton type="button" size="sm" (click)="loadEntities()">Réessayer</button>
+    </fold-callout>
+  }
+  @if (exportError(); as message) {
+    <fold-callout variant="alert" announce data-ledger-export-error>{{ message }}</fold-callout>
+  }
+</div>

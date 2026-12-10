@@ -6,6 +6,8 @@
     l'historique&nbsp;; rien n'est effacé.
   </p>
 
+  <app-ledger-export-bar />
+
   <div class="toolbar">
     <fold-date label="Du" [value]="filters().from" (valueChange)="setFilter('from', $event)" />
     <fold-date label="Au" [value]="filters().to" (valueChange)="setFilter('to', $event)" />
