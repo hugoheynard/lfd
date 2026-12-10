@@ -45,7 +45,9 @@ function filterOf(value: string | undefined): string | null {
  * ordinaire, sans XML : le portail refuse une Factur-X déposée à la main.
  */
 @Controller("admin/accounting/chorus/invoices")
-@AdminSurface("b2b_accounting")
+// Lu par l'espace Finance seul : `company_finance` y est accepté à côté de
+// `b2b_accounting` (plan-espace-lfd-et-espace-lfc.md, § 2.10).
+@AdminSurface("company_finance", "b2b_accounting")
 export class AdminChorusDepositsController {
   constructor(
     private readonly commands: CommandBus,

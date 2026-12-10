@@ -160,6 +160,11 @@ export const STAFF_RESOURCE_SCOPES: Readonly<Record<StaffResource, StaffResource
     write:
       "Modifier nos entités émettrices — dont le compte qui reçoit l'argent —, créer ou annuler un lien de paiement, régler la fidélité. Ne donne pas le blocage du prélèvement, qui a son propre droit.",
   },
+  company_finance: {
+    read: "Ouvrir l'espace Finance : nos entités juridiques, le récapitulatif et la fiche des factures, l'export VE3, Chorus Pro et les liens de paiement — pour les écrans dont les adresses l'acceptent déjà. Ne donne ni l'essai d'un lien, ni l'administration du personnel.",
+    write:
+      "Agir dans l'espace Finance là où ses adresses l'acceptent déjà. Les gestes qui ont leur propre droit le gardent.",
+  },
   b2b_accounting_adjustments: {
     read: "Voir la page Rattrapages — les bons servis que personne n'a constatés — et recevoir la cloche de chaque rattrapage fait par l'équipe, avec son motif.",
     write:

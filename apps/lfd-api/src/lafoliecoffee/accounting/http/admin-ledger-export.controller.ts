@@ -33,7 +33,9 @@ type LedgerExportQuery = z.output<typeof ledgerExportQuerySchema>;
  * société et par mois, que le cabinet importe tel quel.
  */
 @Controller("admin/accounting")
-@AdminSurface("b2b_accounting")
+// Lu par l'espace Finance seul : `company_finance` y est accepté à côté de
+// `b2b_accounting` (plan-espace-lfd-et-espace-lfc.md, § 2.10).
+@AdminSurface("company_finance", "b2b_accounting")
 export class AdminLedgerExportController {
   constructor(private readonly queries: QueryBus) {}
 

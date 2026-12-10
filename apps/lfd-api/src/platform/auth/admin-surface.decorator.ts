@@ -25,14 +25,25 @@ export { ADMIN_PERMISSION_KEY, ADMIN_RESOURCE_KEY, ADMIN_SELF_KEY };
  * et {@link RequirePermission} couvre l'exception (un `POST` qui ne fait que
  * chercher, par exemple).
  *
+ * **Plusieurs ressources** : `@AdminSurface("company_finance", "b2b_accounting")`
+ * exige `<l'une>:<action du verbe>`. C'est la forme d'une bascule de droit :
+ * le nouveau droit est accepté à côté de l'ancien, sans toucher à l'action que
+ * le verbe déduit (`plan-espace-lfd-et-espace-lfc.md`, § 2.10). Une méthode à
+ * permission explicite garde sa liste telle quelle — la porte
+ * `admin-surface-write-not-read` y refuse un `:read` sur un verbe d'écriture.
+ *
  * **Fail-closed** : une route admin sans ressource déclarée est refusée. Ajouter
  * un contrôleur en oubliant ce décorateur donne un `403`, jamais un accès.
  */
-export function AdminSurface(resource: StaffResource): ClassDecorator {
+export function AdminSurface(
+  first: StaffResource,
+  ...others: readonly StaffResource[]
+): ClassDecorator {
+  const resources: readonly StaffResource[] = [first, ...others];
   return applyDecorators(
     Public(),
     UseGuards(AdminAuthGuard, StaffAccessGuard),
-    SetMetadata(ADMIN_RESOURCE_KEY, resource),
+    SetMetadata(ADMIN_RESOURCE_KEY, resources),
   );
 }
 

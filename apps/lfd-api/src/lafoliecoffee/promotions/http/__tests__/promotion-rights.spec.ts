@@ -28,7 +28,9 @@ describe("l'écran Promotions — le seul endroit, sous b2b_pricing", () => {
   const proto = AdminPromotionsController.prototype;
 
   it("est déclaré sur la ressource des règles de prix", () => {
-    expect(Reflect.getMetadata(ADMIN_RESOURCE_KEY, AdminPromotionsController)).toBe("b2b_pricing");
+    expect(Reflect.getMetadata(ADMIN_RESOURCE_KEY, AdminPromotionsController)).toEqual([
+      "b2b_pricing",
+    ]);
   });
 
   it.each(WRITES)(

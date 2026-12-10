@@ -15,7 +15,9 @@ import { ListOrdersAwaitingPaymentQuery } from "../application/queries/list-orde
  * règlement. Les liens libres (§2b) sont dans `payments`, sous le même préfixe.
  */
 @Controller("admin/accounting/payment-links/orders")
-@AdminSurface("b2b_accounting")
+// Lu par l'espace Finance seul : `company_finance` y est accepté à côté de
+// `b2b_accounting` (plan-espace-lfd-et-espace-lfc.md, § 2.10).
+@AdminSurface("company_finance", "b2b_accounting")
 export class AdminOrderPaymentLinksController {
   constructor(
     private readonly queries: QueryBus,

@@ -73,6 +73,21 @@ class ProbeEitherController {
   }
 }
 
+/** Une surface en bascule : le droit neuf est accepté à côté de l'ancien. */
+@Controller("admin/probe-finance")
+@AdminSurface("company_finance", "b2b_accounting")
+class ProbeManyResourcesController {
+  @Get()
+  read(): string {
+    return "read";
+  }
+
+  @Post()
+  write(): string {
+    return "write";
+  }
+}
+
 /** Surface réflexive AVEC une exigence explicite : la plus stricte l'emporte. */
 @Controller("admin/probe-me")
 @AdminSelfSurface()
@@ -109,6 +124,7 @@ async function bootWith(permissions: readonly StaffPermission[]): Promise<INestA
     controllers: [
       ProbeOrdersController,
       ProbeEitherController,
+      ProbeManyResourcesController,
       ProbeReflexiveController,
       ProbeUndeclaredController,
     ],
@@ -204,6 +220,44 @@ describe("StaffAccessGuard — l'une OU l'autre permission", () => {
     app = await bootWith(["b2b_orders:read", "delivery_loading:read"]);
 
     await request(app.getHttpServer()).get("/admin/probe-fleet").expect(403);
+  });
+});
+
+describe("StaffAccessGuard — une surface à plusieurs ressources", () => {
+  let app: INestApplication<App>;
+
+  afterEach(async () => {
+    await app.close();
+  });
+
+  it("laisse lire avec la première ressource seule", async () => {
+    app = await bootWith(["company_finance:read"]);
+
+    await request(app.getHttpServer()).get("/admin/probe-finance").expect(200);
+  });
+
+  it("laisse lire avec la seconde seule", async () => {
+    app = await bootWith(["b2b_accounting:read"]);
+
+    await request(app.getHttpServer()).get("/admin/probe-finance").expect(200);
+  });
+
+  it("garde l'action du verbe : la lecture de l'une n'ouvre pas l'écriture", async () => {
+    app = await bootWith(["company_finance:read", "b2b_accounting:read"]);
+
+    await request(app.getHttpServer()).post("/admin/probe-finance").expect(403);
+  });
+
+  it("laisse écrire avec l'écriture de l'une", async () => {
+    app = await bootWith(["company_finance:read", "company_finance:write"]);
+
+    await request(app.getHttpServer()).post("/admin/probe-finance").expect(201);
+  });
+
+  it("refuse qui n'a aucune des ressources", async () => {
+    app = await bootWith(["b2b_orders:read", "b2b_orders:write"]);
+
+    await request(app.getHttpServer()).get("/admin/probe-finance").expect(403);
   });
 });
 

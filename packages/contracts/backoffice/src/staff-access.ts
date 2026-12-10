@@ -278,6 +278,16 @@ export const staffResourceSchema = z.enum([
    */
   "b2b_accounting",
   /**
+   * **La finance de la société** — l'espace Finance du back-office : entités
+   * juridiques, factures, export VE3, Chorus Pro, liens de paiement (décidé par
+   * Hugo le 2026-12-10, `documentation/comptabilite/plan-espace-lfd-et-espace-lfc.md`,
+   * § 2.6). Elle ouvre l'espace, elle ne remplace pas les murs plus étroits
+   * (`pay_link_test`, `staff_access`). Tant que la bascule n'est pas faite, les
+   * routes que seul cet espace lit l'acceptent À CÔTÉ de leur droit actuel.
+   * Accordée à l'écran.
+   */
+  "company_finance",
+  /**
    * **Les rattrapages de la comptabilité** — enregistrer après coup un geste
    * que l'équipe a oublié (un retrait d'abord), avec son motif
    * (`documentation/comptabilite/facturation/le-pointage-et-les-rattrapages.md`). Détachée de `b2b_accounting` : un rattrapage écrit un fait chez son
@@ -997,6 +1007,7 @@ export const STAFF_RESOURCE_LABELS: Readonly<Record<StaffResource, string>> = {
   b2b_support: "Demandes clients",
   b2b_payments: "Moyens de paiement",
   b2b_accounting: "Comptabilité",
+  company_finance: "Finance de la société",
   b2b_accounting_adjustments: "Rattrapages",
   b2b_accounting_adjustments_approval: "Validation des rattrapages",
   b2b_accounting_adjustments_self_approval: "Valider ses propres rattrapages",
@@ -1165,6 +1176,9 @@ export const ROLE_GRANTS: Readonly<Record<StaffRole, RoleGrants>> = {
     b2b_support: "write",
     b2b_payments: "write",
     b2b_accounting: "write",
+    // L'administrateur seul (2026-12-10, espace Finance, L5) : en production,
+    // accordée à l'écran.
+    company_finance: "write",
     // L'administrateur seul (2026-11-29, rattrapages, P3) : en production,
     // accordée à l'écran.
     b2b_accounting_adjustments: "write",

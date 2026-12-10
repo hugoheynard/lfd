@@ -153,6 +153,17 @@ appelle donc toujours `POST admin/accounting/legal-entities`. Le jour où une
 seconde application vendra, cette déclaration deviendra un canal déclaré par
 `legal-entities` que chaque application implémente.
 
+**L3b bâti le 2026-12-10** : la fiche Finance
+(`/finance/entites-juridiques/:id`) lit `admin/legal-entities/:id` et porte
+identité, TVA, ICS, compte créancier et sa revue, archivage ; la fiche LFC
+(`/comptabilite/entites/:id/prelevement`) lit l'ancienne route et porte le
+mandat, les modes de facturation, le calendrier, le prélèvement automatique,
+l'échéance du virement. **Reste à ramener côté Finance** : les conditions
+imprimées de la facture et le préfixe des factures (`invoicing/issuer` ne sert
+aucune lecture ; il faut une lecture de l'émetteur), et le logo (il vit dans
+la carte des réglages du mandat ; il faut une carte à lui). En attendant, ils
+sont sur la fiche LFC, sous le même droit : personne ne les perd.
+
 Sur `entites-juridiques/:id`, deux familles de routes cohabitent :
 
 - **la société** — identité, logo, compte créancier et sa revue, émetteur de
@@ -396,6 +407,35 @@ sur les exports, `RequireAnyPermission` sur les arrêtés).
 
 **Retour arrière** : la valeur d'enum reste, inerte ; les contrôleurs
 reprennent leur ressource unique. Aucune donnée n'est déplacée.
+
+#### Contrôleurs Finance seuls (vérifié le 2026-12-10)
+
+Chaque route cherchée dans tout `lfd-backoffice-frontend/src` et
+`lfc-ecommerce-frontend/src` (specs exclues), appelant par appelant.
+
+**Retenus** — `@AdminSurface("company_finance", "b2b_accounting")`, aucun n'a de
+permission explicite par méthode :
+
+| Contrôleur                                           | Routes                                     | Seul appelant                                                       |
+| ---------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------- |
+| `legal-entities/…/admin-legal-entity-records`        | `GET admin/legal-entities`, `/:id`         | `legal-entity-records.service` (entités juridiques, liste et fiche) |
+| `invoicing/…/admin-chorus-deposits`                  | `admin/accounting/chorus/invoices/*`       | `chorus-deposits.service` (Chorus Pro)                              |
+| `lafoliecoffee/payments/…/admin-payment-links`       | `admin/accounting/payment-links`           | `payment-links.service` (liens de paiement)                         |
+| `lafoliecoffee/orders/…/admin-order-payment-links`   | `admin/accounting/payment-links/orders`    | idem                                                                |
+| `lafoliecoffee/payments/…/admin-accounting-settings` | `GET`/`PUT admin/accounting/settings`      | idem (`free-links`, le plafond d'un lien)                           |
+| `lafoliecoffee/accounting/…/admin-ledger-export`     | `GET admin/accounting/ledger-export` (VE3) | `ledger-export-bar` (récap des factures)                            |
+
+**Écartés** — lus aussi par un écran LFC :
+
+| Contrôleur                                                                                                                                                          | Appelant LFC                                                                                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `admin-issued-invoices` (récap, fiche facture, renvoi de l'avis)                                                                                                    | `GET admin/companies/:id/invoices` : `fiche-client/issued-invoices-card`, `fiche-client/facturation`, `agent/customer-agent-tools`                                                               |
+| `admin-issued-pieces` (PDF, téléchargements, déclarations de paiement)                                                                                              | `GET …/invoices/:id/pdf` : `fiche-client/issued-invoices-card`, `commandes/order-invoices-card`                                                                                                  |
+| `admin-card-invoices` (`orders/:id/invoices`)                                                                                                                       | `commandes/order-invoices-card`, `procedure-de-prelevement/card-invoice-signals`                                                                                                                 |
+| les contrôleurs `admin/accounting/legal-entities` (identité, logo, compte créancier, banque, exports, émetteur, modes de facturation, pièces, moyen d'encaissement) | `legal-entities.service` et les exports : `procedure-de-prelevement`, `tableau-de-bord`, `rattrapages/closures-tab`, `fiche-client/payer-billing-mode-*`, `fiche-client/collection-means-choice` |
+
+La porte `admin-surface-write-not-read` refuse, sur un contrôleur à plusieurs
+ressources, une écriture dont la permission explicite demande `:read`.
 
 ## 3. Objections de `vitruve` (2026-12-10) et leur sort
 

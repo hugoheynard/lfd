@@ -112,6 +112,10 @@ enum StaffResource {
   b2b_support
   b2b_payments
   b2b_accounting
+  /// LA FINANCE DE LA SOCIÉTÉ — l'espace Finance du back-office (2026-12-10,
+  /// `documentation/comptabilite/plan-espace-lfd-et-espace-lfc.md` § 2.10).
+  /// Accordée à l'écran.
+  company_finance
   /// LES RATTRAPAGES DE LA COMPTABILITÉ — enregistrer après coup un geste
   /// oublié (un retrait d'abord), avec son motif ; `:read` voit la page et
   /// reçoit la cloche (2026-11-29, `le-pointage-et-les-rattrapages.md`).

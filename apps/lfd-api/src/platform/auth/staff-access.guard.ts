@@ -62,7 +62,7 @@ export class StaffAccessGuard implements CanActivate {
     const explicit = this.declaredPermissions(context);
     const required: readonly StaffPermission[] | null =
       explicit ??
-      (this.isReflexive(context) ? null : [this.resourcePermission(context, request.method)]);
+      (this.isReflexive(context) ? null : this.resourcePermissions(context, request.method));
 
     const access = await this.resolver.resolve(principal);
     if (access === null) {
@@ -96,16 +96,23 @@ export class StaffAccessGuard implements CanActivate {
     );
   }
 
-  /** À défaut de déclaration : la ressource de la surface, et le verbe pour l'action. */
-  private resourcePermission(context: ExecutionContext, method: string): StaffPermission {
-    const resource = this.reflector.getAllAndOverride<StaffResource | undefined>(
+  /**
+   * À défaut de déclaration : les ressources de la surface (l'une suffit), et
+   * le verbe pour l'action — la même pour chacune.
+   */
+  private resourcePermissions(
+    context: ExecutionContext,
+    method: string,
+  ): readonly StaffPermission[] {
+    const resources = this.reflector.getAllAndOverride<readonly StaffResource[] | undefined>(
       ADMIN_RESOURCE_KEY,
       [context.getHandler(), context.getClass()],
     );
-    if (resource === undefined) {
+    if (resources === undefined || resources.length === 0) {
       throw new ForbiddenException("Surface admin sans ressource déclarée.");
     }
-    return staffPermission(resource, actionFor(method));
+    const action = actionFor(method);
+    return resources.map((resource) => staffPermission(resource, action));
   }
 }
 

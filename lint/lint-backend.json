@@ -187,6 +187,14 @@
       "watch": ["apps/lfd-api/src/**"]
     },
     {
+      "name": "admin-surface-write-not-read",
+      "script": "dev-toolbox/gates/admin-surface-write-not-read.mjs",
+      "holds": "Dans un contrôleur dont @AdminSurface nomme plusieurs ressources, une méthode POST/PUT/PATCH/DELETE ne demande jamais une permission explicite en :read.",
+      "since": "2026-12-10",
+      "doc": "documentation/outillage/les-portes.md",
+      "watch": ["apps/lfd-api/src/**/*.controller.ts"]
+    },
+    {
       "name": "front-money-reads",
       "script": "dev-toolbox/gates/front-money-reads.mjs",
       "holds": "Un écran lit ses montants, il ne les calcule pas.",
