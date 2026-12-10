@@ -77,7 +77,7 @@ const SUCCESS: Readonly<Record<ChorusGesture, string>> = {
  * § 6 quinquies) : les factures d'organismes publics à déposer à la main sur
  * le portail, puis celles déposées — leur échéance effective (dépôt + délai),
  * leur rejet, leur mise en paiement. Les gestes demandent
- * `b2b_accounting:write` ; l'écran les masque sans ce droit.
+ * `company_finance:write` ; l'écran les masque sans ce droit.
  */
 @Component({
   selector: 'app-chorus-pro-page',
@@ -112,11 +112,8 @@ export class ChorusProPage {
   protected readonly downloading = signal<string | null>(null);
   protected readonly tab = signal<ChorusQueue>('to-deposit');
 
-  /** Le contrôleur accepte l'une OU l'autre ressource (`@AdminSurface` à liste). */
-  protected readonly canWrite = computed(
-    () =>
-      this.permissions.can('company_finance:write') || this.permissions.can('b2b_accounting:write'),
-  );
+  /** Le contrôleur est Finance seul : `company_finance:write`. */
+  protected readonly canWrite = computed(() => this.permissions.can('company_finance:write'));
   protected readonly tabs = computed<readonly FoldTabItem<ChorusQueue>[]>(() => [
     { key: 'to-deposit', label: 'À déposer', badge: this.toDeposit().length },
     { key: 'deposited', label: 'Déposées', badge: this.deposited().length },

@@ -1,8 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
-import type { InvoiceRecapRowView, InvoiceRecapView } from '@lfd/backoffice-contracts';
+import type {
+  InvoiceRecapRowView,
+  InvoiceRecapView,
+  StaffPermission,
+} from '@lfd/backoffice-contracts';
 import { describe, expect, it, vi } from 'vitest';
 
+import { PermissionsStore } from '../../auth/permissions.store';
 import { IssuedInvoicesService } from '../issued-invoices.service';
 import { LegalEntitiesService } from '../legal-entities.service';
 import { RecapDesFacturesPage } from './recap-des-factures-page';
@@ -69,6 +74,7 @@ interface Harness {
 async function render(
   answers: readonly (readonly InvoiceRecapRowView[] | Error)[],
   params: Record<string, string> = {},
+  permissions: readonly StaffPermission[] = ['b2b_accounting:read', 'company_finance:read'],
 ): Promise<Harness> {
   const asked: string[] = [];
   const archives: { month: string; ids: readonly string[] }[] = [];
@@ -76,6 +82,10 @@ async function render(
     imports: [RecapDesFacturesPage],
     providers: [
       provideRouter([]),
+      {
+        provide: PermissionsStore,
+        useValue: { can: (p: StaffPermission): boolean => permissions.includes(p) },
+      },
       // La barre d'export comptable lit les entités : aucune ici.
       { provide: LegalEntitiesService, useValue: { list: () => Promise.resolve([]) } },
       {
@@ -123,6 +133,19 @@ async function render(
 }
 
 describe('RecapDesFacturesPage', () => {
+  it('b2b_accounting seul voit le récap, sans la barre d’export VE3 (route Finance seule)', async () => {
+    const h = await render([RECENT], {}, ['b2b_accounting:read']);
+
+    expect(h.asked).toHaveLength(1);
+    expect(h.page().querySelector('[data-ledger-export]')).toBeNull();
+  });
+
+  it('avec company_finance:read, la barre d’export VE3 s’offre', async () => {
+    const h = await render([RECENT]);
+
+    expect(h.page().querySelector('[data-ledger-export]')).not.toBeNull();
+  });
+
   it('lit le mois en cours, puis le précédent à « Charger plus », la plus récente en haut', async () => {
     const h = await render([RECENT, OLDER]);
     expect(h.asked).toHaveLength(1);

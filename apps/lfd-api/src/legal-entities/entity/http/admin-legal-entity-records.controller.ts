@@ -17,9 +17,8 @@ import {
  * qu'un écran en ligne lit. Même surface que les écrans voisins de l'entité.
  */
 @Controller("admin/legal-entities")
-// Lu par l'espace Finance seul : `company_finance` y est accepté à côté de
-// `b2b_accounting` (plan-espace-lfd-et-espace-lfc.md, § 2.10).
-@AdminSurface("company_finance", "b2b_accounting")
+// Lu par l'espace Finance seul : le droit est `company_finance`.
+@AdminSurface("company_finance")
 export class AdminLegalEntityRecordsController {
   constructor(private readonly queries: QueryBus) {}
 

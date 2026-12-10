@@ -11,13 +11,12 @@ import { ListOrdersAwaitingPaymentQuery } from "../application/queries/list-orde
 /**
  * Surface **comptabilité** des commandes à régler par carte (plan liens de
  * paiement §2a). Elle vit dans `orders` parce que la commande y vit ; elle
- * déclare pourtant `b2b_accounting` — c'est la comptabilité qui relance un
+ * déclare pourtant `company_finance` — c'est la Finance qui relance un
  * règlement. Les liens libres (§2b) sont dans `payments`, sous le même préfixe.
  */
 @Controller("admin/accounting/payment-links/orders")
-// Lu par l'espace Finance seul : `company_finance` y est accepté à côté de
-// `b2b_accounting` (plan-espace-lfd-et-espace-lfc.md, § 2.10).
-@AdminSurface("company_finance", "b2b_accounting")
+// Lu par l'espace Finance seul : le droit est `company_finance`.
+@AdminSurface("company_finance")
 export class AdminOrderPaymentLinksController {
   constructor(
     private readonly queries: QueryBus,

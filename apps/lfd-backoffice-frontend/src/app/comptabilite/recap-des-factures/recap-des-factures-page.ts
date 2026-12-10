@@ -35,6 +35,7 @@ import {
 
 import { httpErrorMessage } from '@lfd/endpoints';
 
+import { PermissionsStore } from '../../auth/permissions.store';
 import { NotifyService } from '../../notify.service';
 import { saveBlob } from '../../shared/download/save-blob';
 import { GestureIntents } from '../../shared/gesture-intents';
@@ -141,6 +142,13 @@ export class RecapDesFacturesPage {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly intents = new GestureIntents();
+  private readonly permissions = inject(PermissionsStore);
+
+  /**
+   * L'export VE3 part sur une route Finance seule : sans `company_finance:read`,
+   * ni la barre ni son appel. Le récap, lui, reste sous `b2b_accounting`.
+   */
+  protected readonly canExportLedger = computed(() => this.permissions.can('company_finance:read'));
 
   /** Les mois chargés, du plus récent au plus ancien. */
   protected readonly months = signal<readonly LoadedMonth[]>([]);

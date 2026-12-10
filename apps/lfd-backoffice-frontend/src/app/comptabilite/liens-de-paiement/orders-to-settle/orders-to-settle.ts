@@ -71,11 +71,8 @@ export class OrdersToSettle {
   /** La commande dont le renvoi est en vol. */
   protected readonly pending = signal<string | null>(null);
 
-  /** Renvoyer un e-mail est un geste : `company_finance:write` ou `b2b_accounting:write`. Copier ne l'est pas. */
-  protected readonly canWrite = computed(
-    () =>
-      this.permissions.can('company_finance:write') || this.permissions.can('b2b_accounting:write'),
-  );
+  /** Renvoyer un e-mail est un geste : `company_finance:write`. Copier ne l'est pas. */
+  protected readonly canWrite = computed(() => this.permissions.can('company_finance:write'));
 
   protected readonly columns = BASE_COLUMNS;
   protected readonly rowKey = (row: OrderAwaitingPaymentView): string => row.orderId;

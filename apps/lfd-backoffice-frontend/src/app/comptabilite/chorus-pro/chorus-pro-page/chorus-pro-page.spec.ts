@@ -73,8 +73,8 @@ async function render(
 describe('ChorusProPage', () => {
   it('la file « À déposer » montre la facture, son engagement et le geste', async () => {
     const page = await render({ 'to-deposit': [row({}, 'FA-1')], deposited: [] }, [
-      'b2b_accounting:read',
-      'b2b_accounting:write',
+      'company_finance:read',
+      'company_finance:write',
     ]);
 
     expect(page.textContent).toContain('chorus-pro.gouv.fr');
@@ -87,7 +87,7 @@ describe('ChorusProPage', () => {
   it('le PDF à déposer est demandé à la route Chorus, jamais la Factur-X gardée', async () => {
     requestedPdfs.length = 0;
     const page = await render({ 'to-deposit': [row({}, 'FA-1')], deposited: [] }, [
-      'b2b_accounting:read',
+      'company_finance:read',
     ]);
 
     const button = page.querySelector<HTMLButtonElement>('[data-chorus-pdf]');
@@ -100,15 +100,24 @@ describe('ChorusProPage', () => {
 
   it('sans le droit d’écrire, aucun geste', async () => {
     const page = await render({ 'to-deposit': [row({}, 'FA-1')], deposited: [] }, [
-      'b2b_accounting:read',
+      'company_finance:read',
     ]);
 
     expect(page.querySelector('[data-chorus-deposit]')).toBeNull();
     expect(page.querySelector('[data-chorus-pdf]')).not.toBeNull();
   });
 
+  it('b2b_accounting:write seul ne porte plus aucun geste : la route est Finance seule', async () => {
+    const page = await render({ 'to-deposit': [row({}, 'FA-1')], deposited: [] }, [
+      'b2b_accounting:read',
+      'b2b_accounting:write',
+    ]);
+
+    expect(page.querySelector('[data-chorus-deposit]')).toBeNull();
+  });
+
   it('une lecture refusée se dit, avec « Réessayer »', async () => {
-    const page = await render('fail', ['b2b_accounting:read']);
+    const page = await render('fail', ['company_finance:read']);
 
     expect(page.textContent).toContain('Impossible de lire les factures Chorus');
     expect(page.textContent).toContain('Réessayer');

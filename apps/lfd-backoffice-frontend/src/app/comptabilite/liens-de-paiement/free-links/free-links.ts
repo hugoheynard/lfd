@@ -120,11 +120,8 @@ export class FreeLinks {
   protected readonly savingCap = signal(false);
   protected readonly capError = signal<string | null>(null);
 
-  /** Le contrôleur accepte l'une OU l'autre ressource (`@AdminSurface` à liste). */
-  protected readonly canWrite = computed(
-    () =>
-      this.permissions.can('company_finance:write') || this.permissions.can('b2b_accounting:write'),
-  );
+  /** Le contrôleur est Finance seul : `company_finance:write`. */
+  protected readonly canWrite = computed(() => this.permissions.can('company_finance:write'));
 
   /**
    * Créer un lien demande aussi de choisir la société, donc de lire les

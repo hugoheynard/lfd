@@ -1,9 +1,10 @@
 import type { StaffPermission } from '@lfd/backoffice-contracts';
 
 /**
- * Les droits qui ouvrent `/finance` — sa garde, l'un OU l'autre
- * (`plan-espace-lfd-et-espace-lfc.md`, § 2.10). `b2b_accounting` reste admis
- * tant que la bascule vers `company_finance` n'est pas faite à l'écran.
+ * Les droits qui ouvrent `/finance` — sa garde : ceux d'au moins une vue
+ * Finance. `company_finance` ouvre les vues Finance seules, `b2b_accounting` le
+ * récap et la fiche des factures, dont les routes sont partagées avec La Folie
+ * Coffee.
  */
 export const FINANCE_GATE: readonly StaffPermission[] = [
   'company_finance:read',

@@ -517,8 +517,8 @@ export class App {
   );
 
   /**
-   * La **Comptabilité de la société** (espace Finance) : `company_finance` OU
-   * `b2b_accounting`, la garde de `/finance`. Chaque vue garde ensuite le droit
+   * La **Comptabilité de la société** (espace Finance) : la garde de
+   * `/finance`, tenue par le droit d'au moins une vue Finance. Chaque vue garde ensuite le droit
    * exact des routes d'API qu'elle lit (`FINANCE_VIEWS`).
    */
   protected readonly canSeeFinance = computed(() =>

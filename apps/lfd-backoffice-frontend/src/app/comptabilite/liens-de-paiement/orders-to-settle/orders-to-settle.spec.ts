@@ -52,7 +52,7 @@ class FakeApi {
 
 async function render(
   api: FakeApi,
-  permissions: readonly StaffPermission[] = ['b2b_accounting:read', 'b2b_accounting:write'],
+  permissions: readonly StaffPermission[] = ['company_finance:read', 'company_finance:write'],
 ): Promise<ComponentFixture<OrdersToSettle>> {
   TestBed.configureTestingModule({
     imports: [OrdersToSettle],
@@ -103,9 +103,15 @@ describe('OrdersToSettle', () => {
   });
 
   it('sans droit d’écriture, copier reste, renvoyer disparaît', async () => {
-    const fixture = await render(new FakeApi(), ['b2b_accounting:read']);
+    const fixture = await render(new FakeApi(), ['company_finance:read']);
 
     expect(buttons(fixture, 'Copier le lien')).toHaveLength(1);
+    expect(buttons(fixture, 'Renvoyer par e-mail')).toHaveLength(0);
+  });
+
+  it('b2b_accounting:write seul ne renvoie plus : la route est Finance seule', async () => {
+    const fixture = await render(new FakeApi(), ['b2b_accounting:read', 'b2b_accounting:write']);
+
     expect(buttons(fixture, 'Renvoyer par e-mail')).toHaveLength(0);
   });
 

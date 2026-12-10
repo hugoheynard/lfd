@@ -40,14 +40,13 @@ function filterOf(value: string | undefined): string | null {
 
 /**
  * **Le dépôt sur Chorus Pro, à la main** (plan `plan-clients-publics-chorus.md`,
- * § 6 quinquies). Lire : `b2b_accounting:read` ; noter un geste :
- * `b2b_accounting:write` (déduits du verbe). Le PDF à déposer est un PDF
+ * § 6 quinquies). Lire : `company_finance:read` ; noter un geste :
+ * `company_finance:write` (déduits du verbe). Le PDF à déposer est un PDF
  * ordinaire, sans XML : le portail refuse une Factur-X déposée à la main.
  */
 @Controller("admin/accounting/chorus/invoices")
-// Lu par l'espace Finance seul : `company_finance` y est accepté à côté de
-// `b2b_accounting` (plan-espace-lfd-et-espace-lfc.md, § 2.10).
-@AdminSurface("company_finance", "b2b_accounting")
+// Lu par l'espace Finance seul : le droit est `company_finance`.
+@AdminSurface("company_finance")
 export class AdminChorusDepositsController {
   constructor(
     private readonly commands: CommandBus,

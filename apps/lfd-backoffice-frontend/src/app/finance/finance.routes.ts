@@ -8,10 +8,11 @@ import { anyPermissionGuard, permissionGuard } from '../auth/permission.guard';
  *
  * Chaque écran exige exactement ce qu'exigent les routes d'API qu'il lit
  * (`documentation/comptabilite/plan-espace-lfd-et-espace-lfc.md`, § 2.10) :
- * `company_finance:read` OU `b2b_accounting:read` à l'entrée — le tableau de
- * bord, les entités, Chorus Pro et les liens de paiement ne lisent que des
- * contrôleurs Finance seuls ; `b2b_accounting:read` seul sur le récap et la
- * fiche d'une facture, dont les routes sont partagées avec La Folie Coffee ;
+ * l'un ou l'autre droit à l'entrée, qui ouvre au moins une vue ;
+ * `company_finance:read` sur le tableau de bord, les entités, Chorus Pro et
+ * les liens de paiement, qui ne lisent que des contrôleurs Finance seuls ;
+ * `b2b_accounting:read` sur le récap et la fiche d'une facture, dont les
+ * routes sont partagées avec La Folie Coffee ;
  * `pay_link_test:read` en plus sur l'essai. Les anciennes adresses redirigent
  * (`legacy-finance.redirect.ts`).
  */
@@ -25,6 +26,7 @@ export const financeRoutes: Routes = [
       { path: '', pathMatch: 'full', redirectTo: 'tableau-de-bord' },
       {
         path: 'tableau-de-bord',
+        canActivate: [permissionGuard('company_finance:read')],
         title: 'Tableau de bord Finance — LFC B2B admin',
         loadComponent: () =>
           import('./finance-dashboard-page/finance-dashboard-page').then(
@@ -33,6 +35,7 @@ export const financeRoutes: Routes = [
       },
       {
         path: 'entites-juridiques',
+        canActivate: [permissionGuard('company_finance:read')],
         title: 'Entités juridiques — LFC B2B admin',
         loadComponent: () =>
           import('../comptabilite/entites-juridiques/entites-juridiques-page').then(
@@ -43,6 +46,7 @@ export const financeRoutes: Routes = [
         // La société seule, lue chez `legal-entities` ; son prélèvement LFC
         // est sous `/comptabilite/entites/:id/prelevement`.
         path: 'entites-juridiques/:id',
+        canActivate: [permissionGuard('company_finance:read')],
         title: 'Entité juridique — LFC B2B admin',
         loadComponent: () =>
           import('../comptabilite/entites-juridiques/detail/legal-entity-detail-page').then(
@@ -71,6 +75,7 @@ export const financeRoutes: Routes = [
       },
       {
         path: 'chorus-pro',
+        canActivate: [permissionGuard('company_finance:read')],
         title: 'Chorus Pro — LFC B2B admin',
         loadComponent: () =>
           import('../comptabilite/chorus-pro/chorus-pro-page/chorus-pro-page').then(
@@ -81,6 +86,7 @@ export const financeRoutes: Routes = [
         // Servis par le commerce tant que la destination au choix n'est pas
         // bâtie (décidé par Hugo le 2026-12-10, Q4).
         path: 'liens-de-paiement',
+        canActivate: [permissionGuard('company_finance:read')],
         title: 'Liens de paiement — LFC B2B admin',
         loadComponent: () =>
           import('../comptabilite/liens-de-paiement/liens-de-paiement-page').then(

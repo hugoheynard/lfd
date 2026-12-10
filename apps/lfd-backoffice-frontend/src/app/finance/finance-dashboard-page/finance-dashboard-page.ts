@@ -35,9 +35,8 @@ interface PendingPayments {
  * **Finance › Tableau de bord** — ce qui attend un geste, entité par entité.
  *
  * Bâti sur trois lectures qui existent déjà, toutes servies par des contrôleurs
- * Finance seuls (`plan-espace-lfd-et-espace-lfc.md`, § 2.10) — donc ouvertes à
- * qui franchit la garde de `/finance`, et chaque tuile mène à un écran que la
- * même garde ouvre :
+ * Finance seuls — l'écran exige donc `company_finance:read`, le droit de
+ * chacune, et chaque tuile mène à un écran que ce même droit ouvre :
  *
  * - `admin/legal-entities` : l'état de chaque entité (`canCollect`, rédigé par
  *   le serveur) et le compte créancier en attente de revue ;

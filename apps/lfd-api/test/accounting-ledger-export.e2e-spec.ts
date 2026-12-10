@@ -172,7 +172,7 @@ function frenchDay(day: string): string {
 }
 
 describe("GET /admin/accounting/ledger-export — le journal VE3 du mois", () => {
-  it("refuse un membre du staff sans b2b_accounting (403)", async () => {
+  it("refuse un membre du staff sans company_finance (403)", async () => {
     const entityId = await declareEntity("La Folie Douce", "552100554", "LFD");
     await ctx.prisma.staffUser.create({
       data: {

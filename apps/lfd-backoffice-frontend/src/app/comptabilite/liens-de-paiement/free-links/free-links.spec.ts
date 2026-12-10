@@ -15,7 +15,7 @@ import { capOf, FreeLinks, natureLabelOf } from './free-links';
 
 /**
  * Ce que ces cas tiennent : chaque colonne rend quelque chose, seul un lien
- * ouvert s'annule, sans `b2b_accounting:write` aucun geste, et le plafond vide
+ * ouvert s'annule, sans `company_finance:write` aucun geste, et le plafond vide
  * part en `null` — jamais en 0.
  */
 
@@ -73,8 +73,8 @@ class FakeApi {
 async function render(
   api: FakeApi,
   permissions: readonly StaffPermission[] = [
-    'b2b_accounting:read',
-    'b2b_accounting:write',
+    'company_finance:read',
+    'company_finance:write',
     'b2b_companies:read',
   ],
   opened: unknown[] = [],
@@ -182,13 +182,24 @@ describe('FreeLinks', () => {
   });
 
   it('sans droit d’écriture, ni annuler, ni créer, ni plafond à éditer', async () => {
-    const fixture = await render(new FakeApi(), ['b2b_accounting:read']);
+    const fixture = await render(new FakeApi(), ['company_finance:read']);
 
     expect(buttons(fixture, 'Annuler')).toHaveLength(0);
     expect(buttons(fixture, 'Nouveau lien')).toHaveLength(0);
     expect(buttons(fixture, 'Enregistrer le plafond')).toHaveLength(0);
     // Copier reste offert sans droit d'écriture, pour le seul lien qui a une URL.
     expect(buttons(fixture, 'Copier le lien')).toHaveLength(1);
+  });
+
+  it('b2b_accounting:write seul ne porte plus aucun geste : la route est Finance seule', async () => {
+    const fixture = await render(new FakeApi(), [
+      'b2b_accounting:read',
+      'b2b_accounting:write',
+      'b2b_companies:read',
+    ]);
+
+    expect(buttons(fixture, 'Annuler')).toHaveLength(0);
+    expect(buttons(fixture, 'Nouveau lien')).toHaveLength(0);
   });
 
   it('sans lecture des comptes clients, « Nouveau lien » ne s’offre pas', async () => {

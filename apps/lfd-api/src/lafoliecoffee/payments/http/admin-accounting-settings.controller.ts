@@ -16,12 +16,11 @@ import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.j
 /**
  * Les **réglages de la comptabilité** — aujourd'hui le seul plafond d'un lien
  * libre (Hugo, 2026-09-25 : « `null` si pas de plafond »). Droit
- * `b2b_accounting`, comme les liens qu'il borne.
+ * `company_finance`, comme les liens qu'il borne.
  */
 @Controller("admin/accounting/settings")
-// Lu par l'espace Finance seul : `company_finance` y est accepté à côté de
-// `b2b_accounting` (plan-espace-lfd-et-espace-lfc.md, § 2.10).
-@AdminSurface("company_finance", "b2b_accounting")
+// Lu par l'espace Finance seul : le droit est `company_finance`.
+@AdminSurface("company_finance")
 export class AdminAccountingSettingsController {
   constructor(
     private readonly queries: QueryBus,

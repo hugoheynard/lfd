@@ -957,8 +957,8 @@ export const COMPTABILITE_VIEWS: readonly WorkspaceView[] = [
  * Les vues de l'**espace Finance** — la société : qui émet, ce qui est émis,
  * et comment on se fait régler. Mêmes droits que leurs routes
  * (`finance/finance.routes.ts`), donc que les routes d'API qu'elles lisent :
- * `company_finance` OU `b2b_accounting` là où tout est Finance seul
- * (`plan-espace-lfd-et-espace-lfc.md`, § 2.10).
+ * `company_finance` sur les routes que seule Finance lit, `b2b_accounting`
+ * sur celles qu'elle partage avec La Folie Coffee.
  */
 export const FINANCE_VIEWS: readonly WorkspaceView[] = [
   {
@@ -967,14 +967,14 @@ export const FINANCE_VIEWS: readonly WorkspaceView[] = [
     label: 'Tableau de bord',
     link: '/finance/tableau-de-bord',
     icon: 'dashboard',
-    needsAny: ['company_finance:read', 'b2b_accounting:read'],
+    needs: 'company_finance:read',
   },
   {
     key: 'entites-juridiques',
     label: 'Entités juridiques',
     link: '/finance/entites-juridiques',
     icon: 'company',
-    needsAny: ['company_finance:read', 'b2b_accounting:read'],
+    needs: 'company_finance:read',
   },
   {
     // Les pièces émises d'un mois, toutes sociétés, et leur PDF. Ses routes
@@ -991,14 +991,14 @@ export const FINANCE_VIEWS: readonly WorkspaceView[] = [
     label: 'Chorus Pro',
     link: '/finance/chorus-pro',
     icon: 'receipt',
-    needsAny: ['company_finance:read', 'b2b_accounting:read'],
+    needs: 'company_finance:read',
   },
   {
     key: 'liens-de-paiement',
     label: 'Liens de paiement',
     link: '/finance/liens-de-paiement',
     icon: 'credit-card',
-    needsAny: ['company_finance:read', 'b2b_accounting:read'],
+    needs: 'company_finance:read',
   },
   {
     // Son propre droit : `pay_link_test` (doc `payment/les-liens-de-paiement.md`, § 4 bis).

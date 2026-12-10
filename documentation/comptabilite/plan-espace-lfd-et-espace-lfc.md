@@ -1,11 +1,11 @@
 # Plan — deux espaces au back-office : Finance (la société), et La Folie Coffee
 
-> 🟡 **Bâti sur `dev` le 2026-12-10** (L0 à L5, étape 1 « étendre » de L5).
-> Demandé par Hugo le 2026-12-10 ; contredit par `vitruve` (§ 3, § 2.10).
-> **Reste** : L5 étape 2 (Hugo accorde `company_finance` à l'écran,
-> `/admin/staff-roles`) puis étape 3 (resserrer) ; le récap
-> des factures exige encore `b2b_accounting` (route partagée). Ce plan devient
-> une doc d'état une fois l'étape 3 faite.
+> 🟡 **Bâti et en production le 2026-12-10** (L0 à L5). `company_finance`
+> accordé aux rôles par Hugo le 2026-12-10 ; **resserré** le même jour : les
+> contrôleurs Finance seuls n'acceptent plus que `company_finance`. Le récap
+> et la fiche des factures, l'émetteur, le logo et la déclaration restent sous
+> `b2b_accounting` (routes partagées avec La Folie Coffee). Ce plan devient
+> une doc d'état.
 
 ## Partie 1 — l'idée, simplement
 

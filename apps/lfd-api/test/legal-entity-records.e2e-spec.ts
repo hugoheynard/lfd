@@ -3,7 +3,7 @@
  * `GET admin/legal-entities` et `GET admin/legal-entities/:id`.
  *
  * Ce que ces e2e éprouvent et qu'aucun test unitaire ne peut prouver : la
- * route est montée et gardée par la surface `b2b_accounting`, la fiche ne
+ * route est montée et gardée par la surface `company_finance`, la fiche ne
  * porte rien du commerce, l'absence remonte en 404 à travers le filtre
  * d'erreurs, et l'IBAN ne ressort que par ses quatre derniers caractères.
  */
@@ -112,7 +112,7 @@ describe("La fiche de la société — admin/legal-entities", () => {
     await admin().get("/admin/legal-entities/inconnue").expect(404);
   });
 
-  it("refuse en 403 un membre sans le droit de la comptabilité", async () => {
+  it("refuse en 403 un membre sans le droit de la Finance", async () => {
     const id = await declare("La Folie Douce", SIREN);
     await admin()
       .post("/admin/staff-roles")

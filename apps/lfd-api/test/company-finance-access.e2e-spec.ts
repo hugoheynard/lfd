@@ -1,8 +1,7 @@
 /**
- * E2E du droit **`company_finance`**, étape « étendre » : les contrôleurs que
- * seul l'espace Finance lit l'acceptent à côté de `b2b_accounting` ; ceux qu'un
- * écran LFC lit aussi n'exigent que `b2b_accounting`
- * (`documentation/comptabilite/plan-espace-lfd-et-espace-lfc.md`, § 2.10).
+ * E2E du droit **`company_finance`** : les contrôleurs que seul l'espace
+ * Finance lit n'exigent que `company_finance` ; ceux qu'un écran LFC lit aussi
+ * n'exigent que `b2b_accounting`.
  *
  * Ce que seul l'e2e prouve : la valeur d'enum existe en base (le rôle qui la
  * porte se crée et se relit), et le mur des vrais contrôleurs lit la liste.
@@ -38,7 +37,7 @@ beforeEach(async () => {
   await ctx.reset();
 });
 
-describe("company_finance — l'étape « étendre »", () => {
+describe("company_finance — le droit de l'espace Finance", () => {
   it("ouvre une route Finance seule, et pas une route partagée avec LFC", async () => {
     const sub = await staffWith(ctx, "finance-seule", [
       { resource: "company_finance", action: "read" },
@@ -48,19 +47,19 @@ describe("company_finance — l'étape « étendre »", () => {
     await ctx.asSub(sub).get(SHARED).expect(403);
   });
 
-  it("laisse b2b_accounting:read lire les deux, comme avant", async () => {
+  it("refuse une route Finance seule à b2b_accounting:read, qui lit toujours la route partagée", async () => {
     const sub = await staffWith(ctx, "comptable-lecture", [
       { resource: "b2b_accounting", action: "read" },
     ]);
 
-    await ctx.asSub(sub).get(FINANCE_ONLY).expect(200);
+    await ctx.asSub(sub).get(FINANCE_ONLY).expect(403);
     await ctx.asSub(sub).get(SHARED).expect(200);
   });
 
-  it("refuse une écriture d'un contrôleur à plusieurs ressources à qui ne fait que lire", async () => {
+  it("refuse une écriture Finance à qui ne fait que lire", async () => {
     const sub = await staffWith(ctx, "finance-lecture", [
       { resource: "company_finance", action: "read" },
-      { resource: "b2b_accounting", action: "read" },
+      { resource: "b2b_accounting", action: "write" },
     ]);
 
     await ctx.asSub(sub).post(`${FINANCE_ONLY}/inconnu/cancel`).send({}).expect(403);

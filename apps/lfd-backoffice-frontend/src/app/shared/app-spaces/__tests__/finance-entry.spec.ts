@@ -64,7 +64,7 @@ function guardsOf(route: Route | undefined): readonly (readonly StaffPermission[
 
 const FINANCE_ONLY = ['tableau-de-bord', 'entites-juridiques', 'chorus-pro', 'liens-de-paiement'];
 
-describe("l'espace Finance — ouvert par company_finance ou b2b_accounting", () => {
+describe("l'espace Finance — ouvert par le droit d'au moins une vue", () => {
   it('company_finance seul : les vues Finance seules, et le tableau de bord pour atterrir', () => {
     expect(finance(['company_finance:read'])).toEqual({
       views: FINANCE_ONLY,
@@ -72,17 +72,19 @@ describe("l'espace Finance — ouvert par company_finance ou b2b_accounting", ()
     });
   });
 
-  it('b2b_accounting seul : toutes les vues, le récap des factures compris', () => {
+  it('b2b_accounting seul : le récap des factures seul, plus aucune vue Finance seule', () => {
     expect(finance(['b2b_accounting:read'])).toEqual({
-      views: [...FINANCE_ONLY.slice(0, 2), 'recap-des-factures', ...FINANCE_ONLY.slice(2)],
-      entry: '/finance/tableau-de-bord',
+      views: ['recap-des-factures'],
+      entry: '/finance/recap-des-factures',
     });
   });
 
-  it('les deux : les mêmes vues que b2b_accounting', () => {
-    expect(finance(['company_finance:read', 'b2b_accounting:read']).views).toEqual(
-      finance(['b2b_accounting:read']).views,
-    );
+  it('les deux : toutes les vues, le récap des factures compris', () => {
+    expect(finance(['company_finance:read', 'b2b_accounting:read']).views).toEqual([
+      ...FINANCE_ONLY.slice(0, 2),
+      'recap-des-factures',
+      ...FINANCE_ONLY.slice(2),
+    ]);
   });
 
   it("aucun : l'Admin si elle est ouverte, sinon pas d'espace Finance", () => {
@@ -94,17 +96,22 @@ describe("l'espace Finance — ouvert par company_finance ou b2b_accounting", ()
     expect(finance(['pay_link_test:read']).entry).toBeNull();
   });
 
-  it('company_finance seul ne voit aucune vue dont la route lui serait fermée', () => {
-    const granted: readonly StaffPermission[] = ['company_finance:read'];
-    const parent = financeRoutes.find((route) => route.path === 'finance');
-    for (const key of finance(granted).views) {
-      const child = parent?.children?.find((route) => route.path === key);
-      const required = [...guardsOf(parent), ...guardsOf(child)];
-      expect(child, key).toBeDefined();
-      expect(
-        required.every((anyOf) => anyOf.some((permission) => granted.includes(permission))),
-        key,
-      ).toBe(true);
-    }
-  });
+  const alone: readonly (readonly StaffPermission[])[] = [
+    ['company_finance:read'],
+    ['b2b_accounting:read'],
+  ];
+  for (const granted of alone) {
+    it(`${granted.join(', ')} seul ne voit aucune vue dont la route lui serait fermée`, () => {
+      const parent = financeRoutes.find((route) => route.path === 'finance');
+      for (const key of finance(granted).views) {
+        const child = parent?.children?.find((route) => route.path === key);
+        const required = [...guardsOf(parent), ...guardsOf(child)];
+        expect(child, key).toBeDefined();
+        expect(
+          required.every((anyOf) => anyOf.some((permission) => granted.includes(permission))),
+          key,
+        ).toBe(true);
+      }
+    });
+  }
 });
